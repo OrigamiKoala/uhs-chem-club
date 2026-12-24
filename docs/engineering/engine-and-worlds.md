@@ -435,16 +435,13 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `addWorldVariation`) go on AFTER the build, on the material and its kit-made `__vc` twin, because `Material.clone`
   copies `userData` (the patch flags) but not `onBeforeCompile`. A material that had no maps is given a neutral
   procedural set (`grainSurface`) graded to the photo's mean, so the slot exists to swap into and the tone holds.
-- **Bellows realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-bellows.md`).** Third user of `texture-pack.js`, through
-  `dressWorld` (`BellowsWorld.initPacks`): six Poly Haven packs in `public/textures/bellows/` (1.6 MB, T4 only, graded
-  by `tools/textures/prep_bellows.py`; painted packs carry metalness 0). The bench plate is its own clone
-  (`M.benchTop`, passed as `mats.top` in `stations.js`), so no photo or world variation reaches it. Reusable pieces in
-  `bellows/decks.js`: `chamferBox` (a 28-triangle box chamfered on every edge; `bucketer().box` uses it for any slab
-  or member at least 0.18 m thick and 1.2 m long), and two per-geometry flags `flush` reads — `userData.smooth`
-  (keep the piece's own normals instead of flat shading: spheres, drums, bladders, clouds) and `userData.ownUV` (keep
-  its own uvs instead of `worldUV`: the sphere's plates laid in courses). `plant.js` `billowPuff` makes a cumulus
-  puff (displaced, flat-based, smooth); `turned` builds a lathe body band by band so flanges keep crisp edges.
-  Contact shade is baked into the deck plate's vertex colour (`contactShapes` / `contactShade`).
+- **Bellows photographed (2026-12-23, `docs/plans/bellows-photoreal.md`; replaces the realism pass of 2026-11-27).** Every surface, the sky and the loose
+  props are scans, and the cloud sea is rendered offline (`tools/scans/clouds/clouds.cpp`): a panorama with its distances, a near relief and cards for the
+  great heads, drawn by `bellows/atmosphere.js` as light only, taking none. `bellows/parts.js` holds the sections and fittings everything is built from
+  (`bucketer`, `flush`, `chamferBox`, `turned`, `tube`); `flush` merges them per material and cell and records each piece's own box in
+  `userData.partBoxes`, which `tools/lib/overlap.mjs` reads. `skin.js` and `pictures.js` are thin files over `materials/scan-skin.js`, `scan-pictures.js`
+  and `scan-props.js`. The bench plate keeps its own plain material (`M.benchTop`), so no photo reaches it. `cullFar` in
+  `bellows.js` hides a room's machinery past 55 m and a cell of clutter past 60 m.
 - **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and `ember/ground.js` now serves Cinderhalo).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
   (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
@@ -623,7 +620,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   in metres from each face's facing): the deck plate as one vertex-coloured tread-plate mesh worn bright on the lines between doorways, slabs and beam grids, catwalk trusses,
   four-chord lattice legs down into the cloud, railings with a pooled lamp every 12 m, the gas mains, the plinth cast round the hall, the sphere and its skirt, the drum with its
   door slot and the parked piston (Bench 3's roof), the cold box's casing, the gondola hung from its bag (no legs), the cradle and its curtain under the other bag (Bench 5's roof
-  is the bag's belly, `bagBelly`). `plant.js` keeps the Compressor (on the plinth at (0, 2, -10); its rod and wheel are the movers), the pad and the cumulus heads; `vista.js` is
+  is the bag's belly, `bagBelly`). `plant.js` keeps the Compressor (on the plinth at (0, 2, -10); its rod and wheel are the movers) and the pad; `props.js` stands the loose gear; `vista.js` is
   the far country. Cover: `lib/cover.js`, 9 boxes, one of them the drum's whole foot (seen over the meter house's 2.6 m partitions). The Compressor is fought on the apron
   (`BOSS_ARENA_SPOTS['boss-compressor']` unchanged at `[0, 0, 20]`, player `[0, 1.6, 34]`). Traps met: a round structure round a rectangular room leaves a ring between them
   that is seen from inside, so cover the whole structure; a host's forward lamps hang past 3 m in front of the plate, so the extents run to 6 m.

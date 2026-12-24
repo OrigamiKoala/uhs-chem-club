@@ -36,6 +36,9 @@ export const LEVEL = { stage: 0, sphere: 8, tower: -4, holder: -8, moor: 4, crad
 export const PAD = [6, 76];
 export const PAD_R = 8.4;
 
+/** The square of the works the deck's own map covers (`deck.jpg`, drawn from this plan by `tools/scans/bellows_deck_plan.mjs`): metres a side, and its middle. */
+export const DECK_MAP = { m: 176, c: [0, 14] };
+
 /** The player lands on the stage, at the head of the catwalk, looking north to the apron and the tower. */
 export const SPAWN = [-2, 1.6, 60];
 export const SPAWN_LOOK = [0, 4, 20];
@@ -297,7 +300,8 @@ export function makeWorksPlan() {
   }
 
   /** Cover-mask boxes (`lib/cover.js`): every roofed volume, and the piston holder's whole foot under its piston. */
-  function coverSpec() {
+  /** The air under each roof (`lib/cover.js`), and where the sun (`sun`: the way to it) comes in. */
+  function coverSpec(sun = null) {
     const boxes = roofedVols.map(v => {
       const f = v.floor;
       const lo = f.y1 === undefined ? f.y0 : Math.min(f.y0, f.y1);
@@ -305,18 +309,36 @@ export function makeWorksPlan() {
       return {
         id: v.id,
         min: [v.rect.minX - 0.2, lo - 0.3, v.rect.minZ - 0.2],
-        max: [v.rect.maxX + 0.2, hi + (v.roof ?? 5.2) + 0.3, v.rect.maxZ + 0.2],
-        sky: v.sky ?? 0.25
+        // The curtain hangs from the bag's belly, higher at the walls than over the plate.
+        max: [v.rect.maxX + 0.2, hi + (v.roof ?? 5.2) + (v.id === 'room-5' ? 2 : 0.3), v.rect.maxZ + 0.2],
+        sky: Math.max(0.26, (v.sky ?? 0.25) * 1.3)
       };
     });
-    const R = HOLDER.r;
-    boxes.push({
-      id: 'holder-foot',
-      min: [HOLDER.x - R - 0.2, LEVEL.holder - 0.3, HOLDER.z - R - 0.2],
-      max: [HOLDER.x + R - 0.2, LEVEL.holder + 5.2 + 0.6, HOLDER.z + R + 0.2],
-      sky: 0.16
-    });
-    return { boxes, openings: [] };
+    // The drum's foot round the meter house, seen over the partitions: boxes stepped round the inside of its shell.
+    for (const [hx, hz] of [[8, 8], [8.7, 7.2], [7.2, 8.7], [9.3, 6.4], [6.4, 9.3], [10.1, 5.05], [5.05, 10.1], [10.6, 3.9], [3.9, 10.6]]) {
+      boxes.push({
+        id: 'holder-foot',
+        min: [HOLDER.x - hx, LEVEL.holder - 0.3, HOLDER.z - hz],
+        max: [HOLDER.x + hx, LEVEL.holder + 5.8, HOLDER.z + hz],
+        sky: 0.26
+      });
+    }
+    // The doors and windows the sun comes in by: those on a wall that looks toward it. Its light may land anywhere in the room behind.
+    const openings = [];
+    if (sun) {
+      for (const v of roofedVols.filter(r => r.kind === 'room')) {
+        const y0 = v.floor.y0, reach = { min: [v.rect.minX - 0.6, y0 - 0.5, v.rect.minZ - 0.6], max: [v.rect.maxX + 0.6, y0 + (v.roof ?? 5.2), v.rect.maxZ + 0.6] };
+        for (const o of v.openings) {
+          const alongZ = o.side.endsWith('X'), out = o.side.startsWith('min') ? -1 : 1;
+          if (work.byId.get(o.to)?.kind === 'passage' || (alongZ ? sun.x : sun.z) * out < 0.12) continue;
+          const [sill, head] = o.kind === 'window' ? [1.15, 3.1] : [0, 4.4], at = v.rect[o.side] + out * WALL_HALF;
+          openings.push(alongZ
+            ? { axis: 'x', at, lo: [y0 + sill, o.lo], hi: [y0 + head, o.hi], reach }
+            : { axis: 'z', at, lo: [o.lo, y0 + sill], hi: [o.hi, y0 + head], reach });
+        }
+      }
+    }
+    return { boxes, openings };
   }
 
   /** Every gap that is not a way through, with the floor at both ends: the rails and the gondola's windows. */

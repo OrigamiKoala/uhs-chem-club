@@ -1,23 +1,17 @@
 /**
- * bellows/effects.js — The moving air over the deck.
+ * bellows/effects.js — The moving air over the works.
  *
- * Two things move of their own accord in Bellows besides the cloud and the
- * Compressor's own rod and wheel. Spindrift: pale wisps of cloud torn off the sea
- * and blown across the deck, wrapped round the eye so the player is always
- * standing in them. And the plumes: steam off the exhaust stack and the vent
- * stacks, rising from each mouth, spreading and thinning with age.
- *
- * They are SMALL, SOFT and DIM: nothing blooms, and no point is bright enough to
- * read as a lamp (CLAUDE.md §1).
+ * Two things move of their own accord in Bellows besides the Compressor's own rod and wheel. Torn cloud, carried past below the decks on the
+ * wind (`atmosphere.js` `createWisps`). And the plumes: steam off the exhaust stack and the vent stacks, rising from each mouth, spreading and
+ * thinning with age.
  */
 
 import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
-import { useComputeParticles, createComputeAirField, createComputePlumes } from '../gpu/compute-particles.js';
+import { useComputeParticles, createComputePlumes } from '../gpu/compute-particles.js';
 import { canvas2d } from '../materials/pbr-kit.js';
+import { createWisps } from './atmosphere.js';
 
-const WISPS = 360;
-const SPAN = 40;        // the box round the eye the spindrift lives in, metres
 const PUFFS = 26;       // per plume
 
 function rng(seed) {
@@ -48,37 +42,20 @@ function softPuff(size = 128) {
   return t;
 }
 
-/** @param {{ heightAt?: Function, t4?: boolean, vents?: number[][], renderer?: any }} opts vents are world-space mouths */
-export function createBellowsEffects({ heightAt, t4 = false, vents = [], renderer = null } = {}) {
+/** @param {{ t4?: boolean, vents?: number[][], renderer?: any }} opts vents are world-space mouths */
+export function createBellowsEffects({ t4 = false, vents = [], renderer = null } = {}) {
   const group = new THREE.Group();
   group.name = 'bellows-effects';
   const wind = new THREE.Vector2(0.9, 0.35);
 
   if (useComputeParticles(renderer)) {
-    const r = rng(0xb3110);
     const pr = rng(0x57ea3);
     const puffTex = softPuff(128);
     const windLen = Math.hypot(wind.x, wind.y);
     const windDir = { x: wind.x / windLen, z: wind.y / windLen };
 
-    const wisps = createComputeAirField({
-      renderer,
-      name: 'bellows-spindrift-gpu',
-      count: 4000,
-      box: { x: SPAN, y: 9, z: SPAN },
-      wind: windDir,
-      windSpeed: 2.3,
-      swirl: 0.22,
-      fallSpeed: 0.0,
-      yMode: 'ground',
-      yOffset: 0.4,
-      color: 0xe9eef7,
-      size: 0.16,
-      opacity: 0.26,
-      map: puffTex,
-      rng: r
-    });
-    group.add(wisps.mesh);
+    const wisps = createWisps(t4 ? 26 : 12);
+    group.add(wisps);
 
     let plumes = null;
     if (vents.length) {
@@ -119,38 +96,13 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [], rendere
       group,
       setViewportHeight(h) { plumes?.setViewportHeight(h); },
       update(delta, time, cameraPos) {
-        if (cameraPos) {
-          const ground = heightAt ? heightAt(cameraPos.x, cameraPos.z) : 0;
-          wisps.uOpacity.value = 0.24 + 0.05 * Math.sin(time * 0.7);
-          wisps.update(delta, time, cameraPos, ground);
-        }
         plumes?.update(delta, time, cameraPos);
       },
-      dispose() { wisps.dispose(); plumes?.dispose(); puffTex.dispose(); }
+      dispose() { wisps.geometry.dispose(); wisps.material.dispose(); plumes?.dispose(); puffTex.dispose(); }
     };
   }
 
-  /* ---- spindrift ---- */
-  const n = t4 ? WISPS : 90;
-  const r = rng(0xb3110);
-  const pos = new Float32Array(n * 3);
-  const seed = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    pos[i * 3] = (r() - 0.5) * SPAN;
-    pos[i * 3 + 1] = r() * 9;
-    pos[i * 3 + 2] = (r() - 0.5) * SPAN;
-    seed[i] = r();
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
-  const mat = new THREE.PointsMaterial({
-    color: 0xe9eef7, size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0.28,
-    depthWrite: false, fog: false
-  });
-  const wisps = new PointSprites(geo, mat);
-  wisps.frustumCulled = false;
-  wisps.userData.phys = 'ambient';
-  wisps.userData.noWeather = true;
+  const wisps = createWisps(t4 ? 26 : 12);
   group.add(wisps);
 
   /* ---- plumes ---- */
@@ -171,27 +123,12 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [], rendere
   plumes.userData.noWeather = true;
   if (plumeN) group.add(plumes);
 
-  const live = geo.attributes.position;
   const plive = pgeo.attributes.position;
 
   return {
     group,
     setViewportHeight() {},
-    update(delta, time, cameraPos) {
-      if (cameraPos) {
-        const ground = heightAt ? heightAt(cameraPos.x, cameraPos.z) : 0;
-        for (let i = 0; i < n; i++) {
-          const s = seed[i];
-          let x = pos[i * 3] + (wind.x * (0.6 + s)) * delta * 2.2;
-          let y = pos[i * 3 + 1] + Math.sin(time * 0.4 + s * 30) * 0.004;
-          let z = pos[i * 3 + 2] + (wind.y * (0.6 + s)) * delta * 2.2;
-          if (x > SPAN / 2) x -= SPAN; else if (x < -SPAN / 2) x += SPAN;
-          if (z > SPAN / 2) z -= SPAN; else if (z < -SPAN / 2) z += SPAN;
-          pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
-          live.setXYZ(i, cameraPos.x + x, ground + 0.4 + y, cameraPos.z + z);
-        }
-        live.needsUpdate = true;
-      }
+    update(delta, time) {
       // Each puff rises from its vent, drifting down the wind and widening as it ages.
       for (let v = 0; v < vents.length; v++) {
         const [vx, vy, vz] = vents[v];
@@ -209,8 +146,7 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [], rendere
         }
       }
       if (plumeN) plive.needsUpdate = true;
-      mat.opacity = 0.24 + 0.05 * Math.sin(time * 0.7);
     },
-    dispose() { geo.dispose(); mat.dispose(); pgeo.dispose(); pmat.dispose(); }
+    dispose() { wisps.geometry.dispose(); wisps.material.dispose(); pgeo.dispose(); pmat.dispose(); }
   };
 }

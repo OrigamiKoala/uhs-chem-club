@@ -45,10 +45,19 @@ const EMBER = {
   in1: [-5, 46, 1.6, -5, 54, 19.2], in2: [27, 49.1, 1.6, 37, 49.1, 19.2], in3: [51, 21, 1.6, 51, 30, 13.2], in4: [5.5, 21, 1.6, 5.5, 30, 13.2],
   in5: [-28.8, -3, 1.6, -28.8, 6, 7.4], in6: [15, 1.1, 1.6, 5, 1.1, 7.2], in7: [36, -27.5, 1.6, 36, -18, 1.6], out4: [5.5, 27, 1.6, 5.5, 0, 12]
 };
-export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL }, ember: { unit: 'unit05', views: EMBER } };
+const BELLOWS = {
+  spawn: [-2, 60, 1.6, 0, 20, 4], deck: [2, 64, 1.6, 3, 56, 0], apron: [6, 34, 1.7, 0, -10, 9], stage: [16, 90, 1.7, -20, 40, 4], pad: [-14, 88, 1.7, 6, 76, 0],
+  west: [-20, 30, 1.7, -75, 25, 16], sphere: [-56, 38, 1.7, -75, 25, 18], tower: [16, -30, 1.7, 0, -10, 8], holder: [-8, -46, 1.7, -34, -55, 4],
+  moor: [46, 10, 1.7, 67, 25, 16], cold: [46, -34, 1.7, 57, -63, 26], cradle: [-46, 80, 1.7, -67, 69, 3], rail: [12, 38, 1.7, 40, 60, -8], sea: [23, 92, 1.7, 80, 160, -20],
+  over: [60, 120, '@60', -10, 0, 0], under: [-52, 86, '@-22', 0, 60, -4], sun: [22, 70, 1.7, -60, 48, 20], up: [-8, 36, 1.7, 0, -10, 22],
+  in1: [-69.2, 27.6, 1.7, -78.4, 24.4, 9.6], in2: [5.6, -15, 1.7, -3.4, -17.6, -2.4], in3: [-28.4, -53, 1.7, -37.4, -55.6, -6.4],
+  in4: [60, 27.4, 1.7, 72.4, 24.6, 5.8], in5: [-64.6, 74.6, 1.7, -67.4, 65.6, -3.2], in6: [59.4, -57.6, 1.7, 56.4, -66.4, 13.8]
+};
+export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL }, bellows: { unit: 'unit04', views: BELLOWS }, ember: { unit: 'unit05', views: EMBER } };
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
-const WORLD = String(flag('world', 'tallow')), { unit: UNIT, views: VIEWS } = WORLDS[WORLD];
+const WORLD = String(flag('world', process.env.STILLS_WORLD || 'tallow')), { unit: UNIT, views: VIEWS } = WORLDS[WORLD];
+export { VIEWS };
 const [out, ...names] = args.filter(a => !a.startsWith('--'));
 const [W, H] = String(flag('size', flag('phone') ? '844x390' : '1280x720')).split('x').map(Number);
 const views = (names.length ? names : Object.keys(VIEWS)).map(v => {

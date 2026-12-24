@@ -1,7 +1,7 @@
 /**
- * tallow/shafts.js — the sun in the dust of the halls.
+ * lib/shafts.js — the sun in a room's dust (Tallow's halls, Bellows' rooms).
  *
- * Where the sun comes into a room (a lost roof sheet, a doorway: `hall-plan.js` hallOpenings) the salt hanging in the air is lit along the
+ * Where the sun comes into a room (a lost roof sheet, a doorway: the openings the cover mask takes, `lib/cover.js`) the dust hanging in the air is lit along the
  * whole way it falls. Each room's air is one box, drawn from inside, and for each pixel the length of the view ray that lies in sunlit air
  * is worked out exactly: an opening carried along the sun's direction is a slanted prism, and a ray and a prism meet as a ray and a box do
  * once both are sheared upright. Nothing is marched and nothing is drawn where no sun falls.

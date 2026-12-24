@@ -92,7 +92,7 @@ import {
 import { picture, prepare, fetchSkins } from './tallow/pictures.js';
 import { buildClutter, pieceGeometry } from './tallow/props.js';
 import { floodWithBrine } from './tallow/brine.js';
-import { buildShaft } from './tallow/shafts.js';
+import { buildShaft } from './lib/shafts.js';
 import { wearSkin } from './tallow/skin.js';
 import { createTallowEffects } from './tallow/effects.js';
 import {

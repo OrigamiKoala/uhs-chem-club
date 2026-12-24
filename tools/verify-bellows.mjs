@@ -167,7 +167,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a world string');
   const tooLong = world.sites.filter(s => s.label.split(/\s+/).length > 6).map(s => s.label);
   check(tooLong.length === 0, 'every site label is short enough to read at a glance', tooLong.join(', '));
-  const files = ['bellows.js', 'bellows/plant.js', 'bellows/stations.js', 'bellows/decks.js', 'bellows/vista.js', 'bellows/effects.js', 'bellows/works-plan.js'];
+  const files = ['bellows.js', 'bellows/plant.js', 'bellows/stations.js', 'bellows/decks.js', 'bellows/vista.js', 'bellows/effects.js', 'bellows/works-plan.js', 'bellows/parts.js', 'bellows/props.js', 'bellows/skin.js', 'bellows/pictures.js'];
   const signs = files.filter(f => /\bplacard\b|\bsign\(|\.tag\(/.test(readFileSync(join(root, 'src/three', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   check(signs.length === 0, 'no builder stands a sign in the world', `a sign is built in: ${signs.join(', ')}`);
 }
@@ -196,7 +196,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
   const voyage = readFileSync(join(root, 'src/three/voyage.js'), 'utf8');
   check(/bellows:\s*\{\s*key: 'bellows', name: 'Bellows', hash: '#\/learn\/unit04'/.test(voyage), 'the voyage flies to Bellows and lands on #/learn/unit04', 'voyage.js has no Bellows destination');
   const stage = readFileSync(join(root, 'src/three/stage.js'), 'utf8');
-  check(/bellows: \(\) => import\("\.\/bellows\.js"\)\.then\(m => m\.BellowsWorld\)/.test(stage) && /this\.bellowsWorld = this\.warmWorld\(new W\(this\.renderer\)/.test(stage) && /enterBellowsScene/.test(stage) && /w === this\.bellowsWorld/.test(stage) && /setBellowsSiteComplete/.test(stage) && /key === "bellows"\) return BELLOWS_EXPOSURE/.test(stage),
+  check(/bellows: \(\) => import\("\.\/bellows\.js"\)\.then\(m => m\.prepare\(\)\.then\(\(\) => m\.BellowsWorld\)\)/.test(stage) && /this\.bellowsWorld = this\.warmWorld\(new W\(this\.renderer\)/.test(stage) && /enterBellowsScene/.test(stage) && /w === this\.bellowsWorld/.test(stage) && /setBellowsSiteComplete/.test(stage) && /key === "bellows"\) return BELLOWS_EXPOSURE/.test(stage),
     'stage.js builds, enters, warms and lights Bellows like the other Learn worlds', 'stage.js is missing a Bellows hook');
 }
 
