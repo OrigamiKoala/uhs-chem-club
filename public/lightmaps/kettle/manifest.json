@@ -22,8 +22,8 @@
     "softDeg": 0.85,
     "sunToSky": 7.384
   },
-  "hash": "465444:70c67e04:6b05f30d",
-  "groundHash": "149840:8d7ebeab:5e1879c8",
+  "hash": "465444:3c99015b:4049e6eb",
+  "groundHash": "149840:187023f8:9f83155c",
   "occluderTriangles": 465444,
   "coverBoxes": 17,
   "mean": {
@@ -31,7 +31,7 @@
     "sky": 0.914,
     "bounce": 0.052
   },
-  "bytes": 1298958,
+  "bytes": 1301345,
   "command": "node tools/bake-lightmaps.mjs kettle",
   "probes": {
     "version": 7,
@@ -54,18 +54,18 @@
     "hMin": -0.228,
     "hMax": 17.895,
     "rays": 192,
-    "hash": "465444:70c67e04:6b05f30d",
+    "hash": "465444:3c99015b:4049e6eb",
     "probes": {
-      "traced": 192548,
-      "solid": 230,
+      "traced": 192549,
+      "solid": 229,
       "cover": 1116,
       "shutIn": 587,
       "shutInRind": 249,
       "neutral": 0,
-      "facesBeyondSheets": 6521
+      "facesBeyondSheets": 6517
     },
     "mean": 0.913,
     "min": 0.2,
-    "bytes": 579365
+    "bytes": 581725
   }
 }

@@ -161,7 +161,10 @@ export function buildKettleTerrainGeometry(field, data, plan) {
       const cx = (axis[i] + axis[i + 1]) / 2, cz = (axis[j] + axis[j + 1]) / 2;
       if (rooms.some(r => cx > r.minX && cx < r.maxX && cz > r.minZ && cz < r.maxZ)) continue;   // a room's floor is the works' own
       const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-      index.push(a, c, b, b, c, d);
+      // Split along the contour: a slope the sun only grazes is then lit in bands, not in steps.
+      const y = q => positions[q * 3 + 1];
+      if (Math.abs(y(a) - y(d)) < Math.abs(y(b) - y(c))) index.push(a, c, d, a, d, b);
+      else index.push(a, c, b, b, c, d);
     }
   }
   const geo = new THREE.BufferGeometry();
