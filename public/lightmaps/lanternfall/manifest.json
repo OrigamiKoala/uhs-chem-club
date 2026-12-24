@@ -19,26 +19,26 @@
       0.77299,
       -0.57974
     ],
-    "softDeg": 0.85,
-    "sunToSky": 3.054
+    "softDeg": 1.9,
+    "sunToSky": 3.257
   },
-  "hash": "141402:b37a512d:39b8d2d5",
-  "groundHash": "42278:91df689c:7e8e6950",
-  "occluderTriangles": 141402,
+  "hash": "324654:d3580748:f6d8ea96",
+  "groundHash": "94710:3891ef4:303e2734",
+  "occluderTriangles": 324654,
   "coverBoxes": 10,
   "mean": {
-    "sun": 0.921,
-    "sky": 0.763,
-    "bounce": 0.251
+    "sun": 0.94,
+    "sky": 0.884,
+    "bounce": 0.128
   },
-  "bytes": 1598507,
+  "bytes": 1482557,
   "command": "node tools/bake-lightmaps.mjs lanternfall",
   "probes": {
     "version": 7,
     "file": "probes.png",
     "n": 147,
     "layers": 9,
-    "cell": 1.4965986394557824,
+    "cell": 1.496599,
     "bias": 0.8,
     "layerHeights": [
       0.4,
@@ -51,21 +51,21 @@
       10.48,
       12.88
     ],
-    "hMin": -0.6,
-    "hMax": 72.025,
+    "hMin": -0.137,
+    "hMax": 47.435,
     "rays": 192,
-    "hash": "141402:b37a512d:39b8d2d5",
+    "hash": "324654:d3580748:f6d8ea96",
     "probes": {
-      "traced": 191578,
-      "solid": 42,
-      "cover": 2858,
-      "shutIn": 3,
-      "shutInRind": 3,
+      "traced": 192599,
+      "solid": 164,
+      "cover": 1691,
+      "shutIn": 27,
+      "shutInRind": 27,
       "neutral": 0,
-      "facesBeyondSheets": 9865
+      "facesBeyondSheets": 9875
     },
-    "mean": 0.862,
+    "mean": 0.904,
     "min": 0.2,
-    "bytes": 572034
+    "bytes": 590322
   }
 }

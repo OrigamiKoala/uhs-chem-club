@@ -412,6 +412,11 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`userData.skin`, `skinMean`) lays them by world metres: a material's `color` is only a tint, so anything that wants its colour must
   multiply by `skinMean` (the light bake and the pixel map do). A hall's `roofLights` in `hall-plan.js` move its roof sheets, its cover openings, its sun shafts
   and the light on its floor together. `world.eye` scales the exposure of the world's own draw (halls 1.7, pit 2.1, more on the pooled lamp tier).
+- **Lanternfall photographed (2026-12-23, `docs/plans/lanternfall-photoreal.md`).** Tallow's method, now shared in `src/three/materials/` (`pictures.js`, `skin.js`,
+  `pieces.js`). The far country is measured elevation as a polar map from the lake (`vista.js`; its box is `vistaMesh.userData.box`). `glacier-plan.js` lifts are blends, so
+  two slopes never meet in a crease. `kit.js` `Buckets.build` takes `cell` (split by map square) and a shadow test. `lookIn` in `lanternfall.js` draws a room only from inside
+  or in front of its door: anything new in a room must be a child of its host group to be hidden with it. Snow and ice give the 3D Off map their night colours in
+  `userData.onMap`. The pass below is retired but for its `plate` pack (Thornmere) and `chunkGeometry`.
 - **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
   Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief
