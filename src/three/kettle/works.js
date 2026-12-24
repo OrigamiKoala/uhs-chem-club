@@ -29,7 +29,7 @@ import { WALL_T } from './works-plan.js';
 import { kitFor, slabGeometry } from './kit.js';
 import { gearFor } from './gear.js';
 import { wallGeometry, wallMaterial } from './grime.js';
-import { buildShaft } from '../tallow/shafts.js';
+import { buildShaft } from '../lib/shafts.js';
 import { roofSpec, planWindows } from './roof-plan.js';
 
 /** Brick stands this high over a hall's floor before the sheet starts. */
