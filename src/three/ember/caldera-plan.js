@@ -50,8 +50,8 @@ export const ARENA = {
 };
 
 /** Far caldera landmarks: lava lake and active cone on the caldera floor. */
-export const LAKE = { x: -12, z: -155, rx: 75, rz: 45 };
-export const CONE = { x: 68, z: -310, radius: 130, height: 175, crater: 18 };
+export const LAKE = { x: -14, z: -174, rx: 92, rz: 74 };
+export const CONE = { x: 130, z: -354, radius: 146, height: 104, crater: 27 };
 
 /** Thickness of gallery front walls (separating each room from its switchback road) and retaining edge. */
 export const WALL_T = 0.6;
@@ -411,100 +411,140 @@ export function makeCalderaPlan() {
     cap: v.room.floor + v.room.top + ROOF_LIFT[v.room.shell] + 0.08
   }));
 
+  /**
+   * THE HILLSIDE IS A STACK OF LAVA FLOWS. Each flow is six metres thick: its top is a bench of cinder, its front a near-vertical face, and the
+   * roads run along the foot of the faces, as roads in such country do. `benchTop` is the top a point stands on before any road is cut; where a
+   * graded ramp runs along a bench's outer edge the bench comes down with it, so no bank stands between the ramp and the view.
+   */
+  const ramp = (x, x0, x1, y0, y1) => y0 + (y1 - y0) * Math.max(0, Math.min(1, (x - x0) / (x1 - x0)));
+  const benchTop = [
+    x => (x < -30 ? LEVEL[0] : ramp(x, -16, 14, LEVEL[1], LEVEL[0])),
+    x => (x > 82 ? LEVEL[1] : ramp(x, 46, 76, LEVEL[1], LEVEL[2])),
+    x => (x < -62 ? LEVEL[2] : ramp(x, -56, -26, LEVEL[3], LEVEL[2])),
+    x => (x > 70 ? LEVEL[3] : ramp(x, 34, 64, LEVEL[3], LEVEL[4]))
+  ];
+  /** Where each flow's front stands when no road is cut into it: behind the back edge of the road below, wandering as the flow stopped. */
+  const FRONT_Z = [43.6, 19.6, -4.4, -27.6];
+  const frontZ = (i, x) => FRONT_Z[i] + (fbm2(x * 0.07 + 3.1, i * 7.7, 151, 3) - 0.35) * 4.2;
+
+  /** A flow's face, `t` metres in from its foot: how high it has risen. Steep, with ledges where one flow unit lies on another. */
+  function face(t, x, z) {
+    if (t <= 0) return 0;
+    const steep = 2.6 + 2.2 * fbm2(x * 0.23, z * 0.23, 157, 2);
+    const h = t * steep, st = 1.9 + 0.9 * fbm2(x * 0.05, z * 0.05, 163, 2);
+    return h * 0.55 + (Math.floor(h / st) + smooth(0.55, 1, (h / st) % 1)) * st * 0.45;
+  }
+
+  /** Ground made level for the plant that stands on it off the road: [x, z, radius]. Each lies at the bench height of its own middle. */
+  const LEVELLED = [
+    [-42, 74, 6], [-66, 68, 6], [-44, -44, 10.8], [-44, -22, 4.6], [-78, 18, 2.6], [-82, 66, 2.6], [-48, 104, 2.6], [84, 98, 2],
+    [-31.5, -54, 4.8], [96, 66, 3.4], [-78, -42, 3.4], [86, -40, 4.6], [-42, 38, 3.2], [86, -56, 3], [-44, 62, 4.2], [44, -56, 4.2]
+  ];
+
+  /** The plant terrace's rim over the caldera, and the 20 m wall under it. */
+  const rimZ = x => -74.4 - 3.4 * fbm2(x * 0.05 + 9, 1.7, 167, 3) + 9 * smooth(52, 108, Math.abs(x)) * fbm2(x * 0.021, 5.3, 173, 2);
+
+  /** The benches with no road cut into them. */
+  function benches(x, z) {
+    let y = LEVEL[0];
+    for (let i = 0; i < 4; i++) {
+      const top = benchTop[i](x), low = LEVEL[i + 1], t = z - frontZ(i, x);
+      if (z >= [58, 34, 10, -14][i]) break;
+      // On a bench, or on its face, or below it (the next bench down answers for that).
+      y = Math.min(top, low + face(t, x, z));
+      if (t > 0) break;
+    }
+    // Cinder drifts lie on the flat; they never stand over a road's edge by more than a hand.
+    return y + (fbm2(x * 0.09, z * 0.09, 19, 4) - 0.62) * 0.85 + (fbm2(x * 0.6, z * 0.6, 23, 2) - 0.5) * 0.12;
+  }
+
   /** The natural caldera landform outside the walkable volumes. */
   function landHeight(x, z) {
-    // 1. Base terraced caldera wall stepping down from south (+z) to north (-z).
-    // Steps sit at the z lines between switchback terraces: 58, 34, 10, -14, -72.
-    let y;
-    if (z >= 58) {
-      y = LEVEL[0];
-    } else if (z >= 34) {
-      y = LEVEL[1] + (LEVEL[0] - LEVEL[1]) * smooth(42.5, 57.5, z);
-    } else if (z >= 10) {
-      y = LEVEL[2] + (LEVEL[1] - LEVEL[2]) * smooth(18.5, 33.5, z);
-    } else if (z >= -14) {
-      y = LEVEL[3] + (LEVEL[2] - LEVEL[3]) * smooth(-5.5, 9.5, z);
-    } else if (z >= -72) {
-      y = LEVEL[4] + (LEVEL[3] - LEVEL[4]) * smooth(-29.5, -14.5, z);
-    } else {
-      // Sheer drop past the north overlook rail (z = -72) down 20 m to the caldera floor.
-      const drop = smooth(-72, -88, z);
-      const ledge = Math.floor(drop * 3) / 3 * 0.3 + drop * 0.7;
-      y = LEVEL[4] + (CALDERA_FLOOR - LEVEL[4]) * ledge;
+    let y = benches(x, z);
+    for (const [px, pz, r] of LEVELLED) {
+      const d = Math.hypot(x - px, z - pz);
+      if (d < r + 3) y += (benches(px, pz) - y) * (1 - smooth(r, r + 3, d));
     }
 
-    // Add natural volcanic roughness on the unwalked cliff bands and flanks.
-    const rockNoise = (fbm2(x * 0.04, z * 0.04, 19, 3) - 0.5) * 2.2;
-    if (z >= -76 && z <= 96 && Math.abs(x) <= 105) {
-      y += rockNoise * 0.45;
+    const edge = rimZ(x);
+    if (z < edge) {
+      // A sheer wall of flows, then the apron of blocks that has come off it.
+      const t = edge - z;
+      const wall = Math.max(-13.4 + 2.4 * fbm2(x * 0.06, 2.2, 179, 2), -face(t * 1.15, x, z)), apron = -10.5 - (t - 3) * 0.62 + (fbm2(x * 0.22, z * 0.22, 181, 3) - 0.5) * 1.6;
+      y = Math.max(CALDERA_FLOOR - 1.5, Math.min(y + wall, Math.max(LEVEL[4] + wall, LEVEL[4] + Math.min(0, apron))));
+      if (t > 3.6) y = Math.min(y, LEVEL[4] + apron);
     }
 
-    // 2. Caldera floor details north of z = -80: lava lake basin and volcanic cone.
-    if (z < -76) {
-      const floorBlend = smooth(-76, -94, z);
-      let floorY = CALDERA_FLOOR
+    // The caldera's floor north of the wall: old flows, a levee round the lava lake, and the cone.
+    if (z < -80) {
+      let floorY = CALDERA_FLOOR + 0.6
         + (fbm2(x * 0.025, z * 0.025, 61, 4) - 0.5) * 4.5
-        + (ridge2(x * 0.08, z * 0.08, 63, 2) - 0.5) * 1.1;
-
-      // Flatten into the lava lake ellipse.
-      const le = ((x - LAKE.x) / LAKE.rx) ** 2 + ((z - LAKE.z) / LAKE.rz) ** 2;
-      floorY = (CALDERA_FLOOR - 0.7) + (floorY - (CALDERA_FLOOR - 0.7)) * smooth(0.85, 1.45, le);
-
-      // Volcanic cone rising out of the far caldera floor.
+        + (ridge2(x * 0.08, z * 0.08, 63, 3) - 0.5) * 1.5 * smooth(CONE.radius - 14, CONE.radius + 8, Math.hypot(x - CONE.x, z - CONE.z));
+      const shore = 1 + (fbm2(x * 0.03, z * 0.03, 191, 4) - 0.5) * 0.34;
+      const le = (((x - LAKE.x) / LAKE.rx) ** 2 + ((z - LAKE.z) / LAKE.rz) ** 2) / shore;
+      floorY = (CALDERA_FLOOR - 1.6) + (floorY - (CALDERA_FLOOR - 1.6)) * smooth(0.80, 1.02, le);
+      floorY += 1.3 * Math.exp(-(((le - 1.08) / 0.09) ** 2)) * (0.4 + fbm2(x * 0.11, z * 0.11, 193, 2));
       const rc = Math.hypot(x - CONE.x, z - CONE.z);
       if (rc < CONE.radius) {
-        // Realism pass: the angle is taken as (cos, sin), so the gullies have no seam where atan2 wraps; flow lobes
-        // and levees run down the mid-flanks, rills score the upper cone, and old flow fronts step the profile.
+        // The angle is taken as (cos, sin), so the gullies have no seam where atan2 wraps.
         const ca = (x - CONE.x) / (rc || 1), sa = (z - CONE.z) / (rc || 1);
         const t = rc / CONE.radius;
-        const gully = 0.84 + 0.32 * ridge2(ca * 4.1 + 11, sa * 4.1 + rc * 0.018, 67, 3);
-        let h = CONE.height * Math.pow(1 - t, 1.5) * gully;
-        h += 9 * (ridge2(ca * 9 + rc * 0.01, sa * 9 - rc * 0.012, 73, 2) - 0.45) * Math.sin(Math.PI * Math.min(1, t * 1.15));
-        h += 3 * (fbm2(x * 0.09, z * 0.09, 79, 3) - 0.5) * (1 - t);
-        const st = 11;
-        const stepped = Math.floor(h / st) * st + smooth(0.6, 1, (h / st) % 1) * st;
-        h = h * 0.8 + stepped * 0.2;
-        if (rc < CONE.crater) h -= (1 - (rc / CONE.crater) ** 2) * 34;
-        else h = Math.max(0, h);
-        floorY += h;
+        // Loose scoria at the angle it lies at, a long apron, and a rim lower where the last flow broke out.
+        const gully = 1 + 0.10 * (ridge2(ca * 4.1 + 11, sa * 4.1 + rc * 0.018, 67, 3) - 0.5) * Math.min(1, t * 3);
+        const rim = 1 - 0.16 * Math.max(0, -ca * 0.86 + sa * 0.5) ** 2 + 0.10 * (fbm2(ca * 1.7 + 5, sa * 1.7, 71, 3) - 0.5);
+        const q = Math.max(0, 1 - Math.max(rc, CONE.crater) / CONE.radius) / (1 - CONE.crater / CONE.radius);
+        let h = CONE.height * 0.86 * rim * gully * (0.8 * q + 0.2 * q * q);
+        if (rc < CONE.crater) h -= (1 - (rc / CONE.crater) ** 2) * 26;
+        floorY += h * smooth(1.0, 1.9, le);
       }
-      y = y * (1 - floorBlend) + floorY * floorBlend;
+      const w = smooth(-84, -97, z);
+      y = Math.min(y, y * (1 - w) + floorY * w) * (1 - w) + floorY * w;
     }
 
-    // 3. Outer caldera amphitheatre walls (south behind the rim, east/west flanks, far north rim).
-    // Centered around the lava lake so the whole world sits inside one great volcanic caldera.
-    const cx = 0, cz = -160;
-    const dCal = Math.hypot(x - cx, z - cz);
-    const nx = (x - cx) / (dCal || 1), nz = (z - cz) / (dCal || 1);
-    const az = Math.atan2(x - cx, z - cz);
-    const sunward = Math.max(0, nx * SUN_PLAN[0] + nz * SUN_PLAN[1]);
-
-    // South wall rises behind z > 94; east/west walls rise past |x| > 108; far north wall rises past dCal > 360.
-    const southRise = smooth(94, 340, z);
-    const eastRise = smooth(104, 320, x);
-    const westRise = smooth(-92, -320, x);
-    const farRim = smooth(350, 620, dCal);
-    const wallP = Math.max(southRise, eastRise * 0.9, westRise * 0.75, farRim);
-
-    if (wallP > 0) {
-      const H = 175 + 85 * fbm2(az * 2.2 + 3, 4.7, 43, 3) - 105 * sunward * sunward;
-      let wall = H * Math.pow(wallP, 1.3);
-      // Stepped lava-flow ledges in the caldera walls.
-      const step = 20;
-      const stepped = Math.floor(wall / step) * step + smooth(0.55, 1, (wall / step) % 1) * step;
-      wall = wall * 0.52 + stepped * 0.48;
-      wall += (ridge2(x * 0.017, z * 0.017, 47, 4) - 0.5) * 32 * wallP;
-      y += wall;
+    // THE CALDERA'S WALL, one ring round the lake and the benches: a scalloped rim, as old slides leave it, lower toward the sun.
+    const cx = x - 4, cz = z + 130, dCal = Math.hypot(cx, cz), nx = cx / (dCal || 1), nz = cz / (dCal || 1);
+    if (dCal > 190) {
+      const sunward = Math.max(0, nx * SUN_PLAN[0] + nz * SUN_PLAN[1]);
+      const inner = 262 - 128 * Math.min(0, nz) + 34 * Math.abs(nx) + (fbm2(nx * 1.9 + 7, nz * 1.9, 43, 4) - 0.5) * 150 + (fbm2(x * 0.012, z * 0.012, 47, 4) - 0.5) * 46;
+      const p = smooth(inner - 14, inner + 172 + 60 * fbm2(nx * 3.1, nz * 3.1, 199, 2), dCal);
+      if (p > 0) {
+        const H = 172 + 110 * fbm2(nx * 2.4 + 3, nz * 2.4 + 4.7, 43, 3) - 165 * sunward ** 1.6;
+        // A long apron of fallen rock, then the cliffs it fell from: as high up the wall as the slides have left them.
+        const foot = 0.30 + 0.22 * fbm2(nx * 3.7 + 1, nz * 3.7, 211, 3), brk = 0.40 + 0.22 * fbm2(nx * 2.9 + 9, nz * 2.9, 213, 3);
+        let wall = H * (foot * Math.min(1, p / brk) + (1 - foot) * (0.72 * smooth(brk - 0.03, brk + 0.24, p) + 0.28 * smooth(brk + 0.24, 1, p)));
+        // Flow on flow: a face, a ledge of its rubble, a face.
+        const st = 17, h = wall + (fbm2(x * 0.02, z * 0.02, 53, 3) - 0.5) * 22;
+        wall = wall * 0.45 + (wall - h + Math.floor(h / st) * st + smooth(0.45, 1, (((h / st) % 1) + 1) % 1) * st) * 0.55;
+        y += Math.max(0, wall) + (ridge2(x * 0.017, z * 0.017, 47, 4) - 0.5) * 26 * p;
+      }
     }
 
-    return bankGalleries(x, z, y);
+    return bankGalleries(x, z, cutForRoads(x, z, y));
+  }
+
+  /** Roads and yards, and the level pockets the turbine hall and the caldera main (which runs behind the arena) were blasted for. */
+  const POCKETS = [[27.4, -30, 44.6, -15.8], [-29, -30, 24, -26.4], [19.5, -30, 28, -20.4]];
+  const cuts = [...openVols, ...POCKETS.map(([minX, minZ, maxX, maxZ]) => ({ rect: { minX, minZ, maxX, maxZ }, floor: { y0: LEVEL[4] } }))];
+
+  /** The rock is cut back round every road and yard: from the back of the retaining wall it rises as a face, whatever stood there before. */
+  function cutForRoads(x, z, y) {
+    for (const v of cuts) {
+      const r = v.rect, dx = Math.max(r.minX - x, 0, x - r.maxX), dz = Math.max(0, r.minZ - z, z - r.maxZ);
+      const d = Math.hypot(dx, dz);
+      if (d > 9 || d <= 0) continue;
+      const f = floorOf(v, Math.max(r.minX, Math.min(r.maxX, x)), Math.max(r.minZ, Math.min(r.maxZ, z)));
+      if (y <= f - 0.1) continue;
+      const back = 0.72 + 1.5 * smooth(0.42, 0.75, fbm2(x * 0.16, z * 0.16, 197, 3));
+      const top = f - 0.12 + face(d - back, x, z);
+      if (y > top) y = top;
+    }
+    return y;
   }
 
   /**
-   * GALLERIES CUT INTO THE CLIFF (realism pass, docs/plans/realism-ember.md). Every gallery but the turbine hall is
-   * hollowed into the wall, so the cliff is banked up round its sides and back to just over its roof and only the
-   * portal face shows; the ground runs on over the roof (`buriedRooms`, `terrain.js`). Only raises, only outside the
-   * walk (inside a walk volume `height` never reads this), and never in front of the facade plane.
+   * GALLERIES CUT INTO THE CLIFF. Every gallery but the turbine hall is hollowed into a flow, so the rock stands up round its sides and back
+   * to just over its roof and only the portal face shows; the ground runs on over the roof (`buriedRooms`, `terrain.js`). Only raises, only
+   * outside the walk (inside a walk volume `height` never reads this), and never in front of the facade plane.
    */
   function bankGalleries(x, z, y) {
     for (const g of buried) {
@@ -513,8 +553,8 @@ export function makeCalderaPlan() {
       const dx = Math.max(r.minX - WALL_T - x, 0, x - r.maxX - WALL_T);
       const dz = Math.max(0, z - r.maxZ - WALL_T);
       const d = Math.hypot(dx, dz);
-      if (d > 5) continue;
-      const w = 1 - smooth(0.5, 5, d + (fbm2(x * 0.4, z * 0.4, 71, 2) - 0.5) * 1.2);
+      if (d > 4.2) continue;
+      const w = 1 - smooth(0.5, 3.6, d + (fbm2(x * 0.4, z * 0.4, 71, 2) - 0.5) * 1.4);
       if (g.cap > y) y += (g.cap - y) * w;
     }
     return y;

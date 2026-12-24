@@ -5,8 +5,9 @@
 
 import { pictureSet, plain } from '../materials/pictures.js';
 import { preparePieces } from './props.js';
+import { REAL } from './real-folder.js';
 
-export const REAL = '/textures/tallow/real';
+export { REAL };
 const EARLY = {
   // Pale at the horizon (row 0 is v = 0), blue above: sqrt(L / 6) as sky.jpg holds it.
   sky: () => plain([[92, 92, 90], [90, 92, 93], [74, 80, 88], [62, 70, 82], [54, 63, 78], [48, 58, 74]], false),

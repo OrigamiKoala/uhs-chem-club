@@ -3,8 +3,7 @@
  *
  * All are scans of real ones (CC0; `tools/scans/prep_tallow_props.mjs`, public/textures/tallow/LICENSE.md). Sixteen of them share one
  * picture, so the yard's clutter is one material and bakes into the same merged ground patches as the rest of the plant. The shapes come
- * with the sky and the ground, before the world is built (`preparePieces`, from pictures.js `prepare`); in the Node checks, or if they do
- * not come, a box of the piece's true size stands in, so the walk's colliders and the overlap checks are the same either way.
+ * with the sky and the ground, before the world is built (`preparePieces`, from pictures.js `prepare`; `scan/pieces.js`).
  *
  * WHERE THEY STAND. Against walls and in corners, never on a bench's ground, a crew member's round or the guide's way in. What stands above
  * the shin is collided; the rest is stepped over.

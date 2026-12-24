@@ -11,3 +11,5 @@
 - `lanternfall-procedural/`: Lanternfall as it was before its scanned surfaces (`docs/plans/lanternfall-photoreal.md`): `atmosphere.js`, `effects.js`, `ground.js`,
   `props.js`, `stations.js`, `lanternfall.js`, and the five 1K packs it no longer reads in `textures/` (`snow`, `rock`, `till`, `timber`, `sheet`; `plate` stays, Thornmere
   uses it). They are kept to read; their imports are not kept working.
+- `ember-procedural/`: Ember Reach as it was before its scanned surfaces (`docs/plans/ember-photoreal.md`): its painted ground, sky, materials and
+  the five 1K packs in `textures/`. See its own README.

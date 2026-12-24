@@ -19,26 +19,26 @@
       0.38652,
       0.43607
     ],
-    "softDeg": 0.85,
-    "sunToSky": 4.575
+    "softDeg": 1.2,
+    "sunToSky": 4.493
   },
-  "hash": "193586:ff65fd35:434d81b4",
-  "groundHash": "87082:e14d553c:505b452a",
-  "occluderTriangles": 193586,
+  "hash": "458574:6dd216e0:3258f6de",
+  "groundHash": "300784:63a8029b:d4088f00",
+  "occluderTriangles": 458574,
   "coverBoxes": 14,
   "mean": {
-    "sun": 0.747,
-    "sky": 0.821,
-    "bounce": 0.186
+    "sun": 0.728,
+    "sky": 0.854,
+    "bounce": 0.012
   },
-  "bytes": 1714667,
+  "bytes": 1072748,
   "command": "node tools/bake-lightmaps.mjs ember",
   "probes": {
     "version": 7,
     "file": "probes.png",
     "n": 147,
     "layers": 9,
-    "cell": 1.4965986394557824,
+    "cell": 1.496599,
     "bias": 0.8,
     "layerHeights": [
       0.4,
@@ -51,21 +51,21 @@
       10.48,
       12.88
     ],
-    "hMin": -20.727,
+    "hMin": -20.25,
     "hMax": 25.3,
     "rays": 192,
-    "hash": "193586:ff65fd35:434d81b4",
+    "hash": "458574:6dd216e0:3258f6de",
     "probes": {
-      "traced": 194007,
-      "solid": 249,
-      "cover": 67,
-      "shutIn": 158,
-      "shutInRind": 124,
+      "traced": 194013,
+      "solid": 253,
+      "cover": 66,
+      "shutIn": 149,
+      "shutInRind": 117,
       "neutral": 0,
-      "facesBeyondSheets": 7843
+      "facesBeyondSheets": 6090
     },
-    "mean": 0.865,
+    "mean": 0.86,
     "min": 0.2,
-    "bytes": 679524
+    "bytes": 645585
   }
 }

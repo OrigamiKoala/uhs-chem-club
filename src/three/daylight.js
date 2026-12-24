@@ -36,7 +36,6 @@ export const RATIO = Object.freeze({
   // Clear air, a strong sun.
   bellows: 5.0,      // above the cloud sea, high white sun, deep sky
   quicklight: 4.5,
-  ember: 4.0,
   teeter: 4.0,
   brinewire: 4.0,
   cinderhalo: 4.0,
@@ -45,6 +44,7 @@ export const RATIO = Object.freeze({
   ligar: 1.5,        // the sun is 11 degrees up, dimmed by its long way through the dust, under a sky still bright
   mirrowen: 3.5,     // low morning sun through pale haze
   kettle: 3.5,
+  ember: 1.7,        // high cloud and the caldera's own fume over the sun
   tallow: 4.2,       // the veil softens the sun
   verdigris: 3.0,    // damp sky
   lodestone: 3.0,    // low red sun near the horizon

@@ -1,12 +1,9 @@
 /**
- * ember/terrain.js — Ember Reach's caldera wall, switchback terraces, room shells, lake and cone.
+ * ember/terrain.js — Ember Reach's built shells and its far plant. The ground itself is `land.js`, the rock faces are `scarps.js`.
  *
- * ONE HEIGHT FUNCTION (`caldera-plan.js` `plan.height(x, z)`), ONE TERRAIN MESH to the horizon (±900 m).
- * Grid lines are snapped onto every walk-volume and room boundary so terrace edges and room cutouts
- * are clean without jagged triangles. Roofed rooms and their doorway passages are cut out of the terrain
- * mesh and built as crisp architectural shells (`phys: 'ground'`, merged per material) — seven distinct
- * room architectures (`ribs`, `sinterArch`, `brickVault`, `overhang`, `gantry`, `baffle`, `turbineHall`),
- * plus retaining walls along every cliff step and open 1.05 m steel railings along every lake-facing drop.
+ * Roofed rooms and their doorway passages are crisp architectural shells (`phys: 'ground'`, merged per material), seven of them (`ribs`, `sinterArch`,
+ * `brickVault`, `overhang`, `gantry`, `baffle`, `turbineHall`), with retaining walls along every step of the slope and open 1.05 m steel railings along
+ * every lake-facing drop. `buildRibbon` and `buildDisc` lay flat strips and rounds on any height field; other worlds use them.
  */
 
 import * as THREE from 'three';
@@ -20,212 +17,6 @@ const smooth = (a, b, t) => {
   const x = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return x * x * (3 - 2 * x);
 };
-const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-
-/* ======================================================================
-   GRID AXES — fine across the caldera wall, exact on every volume edge
-   ====================================================================== */
-
-function mergeLines(base, extras, eps = 0.08) {
-  const all = [...base, ...extras].sort((a, b) => a - b);
-  const out = [];
-  for (const v of all) {
-    if (!out.length || v - out[out.length - 1] > eps) out.push(v);
-  }
-  return out;
-}
-
-/**
- * Grid lines along one axis: `step` apart out to `core`, then each `growth` times the last out to `reach`, plus every
- * snap. `bands` ([min, max, step]) add evenly spaced lines over a far landform that needs the resolution (the cone):
- * the realism pass lowered the growth from 1.24 and added the cone's band, so the caldera walls and the cone carry
- * their ledges, flows and gullies instead of reading as smooth sheets at 30–60 m cells.
- */
-function axisLines(core = 104, step = 4, reach = 900, snaps = [], { growth = 1.24, bands = [] } = {}) {
-  const pos = [];
-  for (let v = 0; v <= core; v += step) pos.push(v);
-  let v = core, s = step;
-  while (v < reach) { s *= growth; v = Math.min(reach, v + s); pos.push(v); }
-  const base = [...pos.slice(1).reverse().map(p => -p), ...pos];
-  const extra = [];
-  for (const [a, b, st] of bands) for (let x = a; x <= b; x += st) extra.push(x);
-  return mergeLines(mergeLines(base, extra, st0(bands)), snaps, 0.12);
-}
-const st0 = bands => Math.min(2, ...bands.map(b => b[2] * 0.45));
-
-/* ======================================================================
-   VERTEX COLOURING — volcanic basalt, banded tuff, cinder road, sulphur
-   ====================================================================== */
-
-const C = {
-  sinter: [0.92, 0.89, 0.82],
-  cinder: [0.28, 0.25, 0.24],
-  basalt: [0.23, 0.21, 0.21],
-  flow: [0.14, 0.13, 0.135],
-  tuffA: [0.58, 0.46, 0.36],
-  tuffB: [0.40, 0.34, 0.30],
-  tuffC: [0.70, 0.56, 0.42],
-  scoria: [0.42, 0.23, 0.17],
-  sulphur: [0.98, 0.86, 0.38],
-  ochre: [0.88, 0.62, 0.38]
-};
-
-function groundTint(x, z, y, slope, plan, data, marks) {
-  const inWalk = Boolean(plan.volumeAt(x, z));
-  let c;
-
-  if (inWalk) {
-    // Compacted dark cinder haul road with subtle wheel-track darkening and dusty sinter shoulders.
-    const n = fbm2(x * 0.09, z * 0.09, 31, 2);
-    const track = 0.5 + 0.5 * Math.cos(z * 1.45 + x * 0.12);
-    c = mix3(C.cinder, C.tuffB, n * 0.28 + track * 0.14);
-  } else if (z < -76) {
-    // Caldera floor: dark cooled basalt flow, reddening toward the lava lake and cone.
-    const n = fbm2(x * 0.04, z * 0.04, 83, 3);
-    c = mix3(C.flow, C.basalt, n);
-    const L = data.lake;
-    const le = ((x - L.x) / L.rx) ** 2 + ((z - L.z) / L.rz) ** 2;
-    if (le < 2.2) c = mix3(c, C.scoria, (1 - smooth(0.85, 2.2, le)) * 0.65);
-    const Co = data.cone;
-    const rc = Math.hypot(x - Co.x, z - Co.z);
-    if (rc < Co.radius) c = mix3(c, C.scoria, (1 - smooth(Co.radius * 0.2, Co.radius, rc)) * 0.45);
-  } else {
-    // Stepped caldera wall and outer amphitheatre: stratified basalt flows and ochre tuff bands in section.
-    const strata = Math.sin(y * 0.42 + fbm2(x * 0.018, z * 0.018, 89, 2) * 3.0);
-    const tuff = strata > 0.15 ? mix3(C.tuffB, C.tuffA, strata) : mix3(C.tuffB, C.basalt, Math.min(1, -strata * 0.9 + 0.15));
-    const cap = mix3(C.sinter, C.tuffC, fbm2(x * 0.03, z * 0.03, 97, 2));
-    c = mix3(cap, tuff, smooth(0.06, 0.34, slope));
-    // Lower cliff ledges dusted with warm ochre fume.
-    if (y > -18 && y < 22) {
-      c = mix3(c, C.ochre, smooth(22, -6, y) * (1 - smooth(0.15, 0.55, slope)) * 0.24);
-    }
-  }
-
-  // Vent field mineral marks (sulphur round fumaroles).
-  for (const mk of marks) {
-    const d = Math.hypot(x - mk.x, z - mk.z);
-    if (d < mk.r) {
-      const t = (1 - smooth(mk.r * 0.2, mk.r, d)) * mk.w;
-      c = mix3(c, mk.col, t);
-    }
-  }
-
-  const grain = 0.92 + fbm2(x * 0.14, z * 0.14, 101, 2) * 0.16;
-  return [c[0] * grain, c[1] * grain, c[2] * grain];
-}
-
-/* ======================================================================
-   TERRAIN MESH (with exact cutouts over roofed rooms)
-   ====================================================================== */
-
-export function buildEmberTerrainGeometry(plan, data) {
-  const holes = plan.roomHoles();
-  const snapX = [], snapZ = [];
-  for (const v of plan.volumes) {
-    snapX.push(v.rect.minX, v.rect.maxX);
-    snapZ.push(v.rect.minZ, v.rect.maxZ);
-  }
-  for (const h of holes) {
-    snapX.push(h.minX, h.maxX);
-    snapZ.push(h.minZ, h.maxZ);
-  }
-  const cone = data.cone;
-  const xs = axisLines(104, 4, 900, snapX, { growth: 1.13, bands: [[cone.x - cone.radius - 10, cone.x + cone.radius + 10, 6]] });
-  const zs = axisLines(104, 4, 900, snapZ, { growth: 1.13, bands: [[cone.z - cone.radius - 10, cone.z + cone.radius + 10, 6]] });
-  const nx = xs.length, nz = zs.length;
-
-  const marks = [];
-  for (const lm of data.landmarks || []) {
-    if (lm.asset === 'fumarole' || lm.asset === 'sulfur-mound') {
-      marks.push({ x: lm.pos[0], z: lm.pos[2], r: 4.5, col: C.sulphur, w: 0.72 });
-    }
-  }
-
-  // A gallery buried in the cliff (`caldera-plan.js` `bankGalleries`) is not cut out: the ground runs on over its roof
-  // at the banked height. Only the cell in front of its facade over the doorway stays open, so the portal shows.
-  const buried = plan.buriedRooms ? plan.buriedRooms() : [];
-  const inBuried = (x, z) => buried.find(g => x >= g.rect.minX - 0.2 && x <= g.rect.maxX + 0.2 &&
-    z >= g.rect.minZ - 0.2 && z <= g.rect.maxZ + 0.2);
-  const inHoleRaw = (x, z) => holes.some(h => x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ);
-  const inHole = (x, z) => inHoleRaw(x, z) && !inBuried(x, z);
-  const onHoleRim = (x, z) => holes.some(h =>
-    x >= h.minX - 0.15 && x <= h.maxX + 0.15 && z >= h.minZ - 0.15 && z <= h.maxZ + 0.15 && !inHole(x, z)
-  );
-
-  const pos = new Float32Array(nx * nz * 3);
-  const uv = new Float32Array(nx * nz * 2);
-  const col = new Float32Array(nx * nz * 3);
-
-  for (let j = 0; j < nz; j++) {
-    const z = zs[j];
-    for (let i = 0; i < nx; i++) {
-      const x = xs[i];
-      // Vertices right on a room cutout rim take landHeight so cliffs seal cleanly over the gallery roof.
-      const y = inBuried(x, z) || (onHoleRim(x, z) && !plan.volumeAt(x, z)) ? plan.landHeight(x, z) : plan.height(x, z);
-      const k = j * nx + i;
-      pos[k * 3] = x;
-      pos[k * 3 + 1] = y;
-      pos[k * 3 + 2] = z;
-      uv[k * 2] = x * 0.08;
-      uv[k * 2 + 1] = z * 0.08;
-    }
-  }
-
-  const idx = [];
-  for (let j = 0; j < nz - 1; j++) {
-    const zc = (zs[j] + zs[j + 1]) * 0.5;
-    for (let i = 0; i < nx - 1; i++) {
-      const xc = (xs[i] + xs[i + 1]) * 0.5;
-      if (inHole(xc, zc)) continue;
-      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
-  }
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-
-  const norm = geo.attributes.normal;
-  for (let j = 0; j < nz; j++) {
-    const z = zs[j];
-    for (let i = 0; i < nx; i++) {
-      const x = xs[i];
-      const k = j * nx + i;
-      const y = pos[k * 3 + 1];
-      const slope = 1 - Math.max(0, norm.getY(k));
-      const [r, g, b] = groundTint(x, z, y, slope, plan, data, marks);
-      col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
-    }
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return geo;
-}
-
-/* ======================================================================
-   LAVA LAKE ELLIPSE
-   ====================================================================== */
-
-export function buildLakeGeometry(lake) {
-  const geo = new THREE.CircleGeometry(1, 56);
-  geo.rotateX(-Math.PI / 2);
-  const p = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) * lake.rx;
-    const z = p.getZ(i) * lake.rz;
-    p.setXYZ(i, x, 0, z);
-    uv.setXY(i, x * 0.032, z * 0.032);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-/* ======================================================================
-   CALDERA ARCHITECTURAL SHELLS (rooms, retaining walls, kerbs, railings)
-   All tagged `phys: 'ground'` and merged by material for minimal draw calls.
-   ====================================================================== */
 
 /**
  * Arris radius (m) per shell material (realism pass): poured concrete and laid brick have a chamfered or worn edge,
@@ -603,32 +394,6 @@ export function buildCalderaShells(ctx, plan) {
 }
 
 /**
- * A far basalt spire (realism pass): a tapered column broken into ledges and buttresses by seeded noise in angle and
- * height, instead of a seven-sided prism. Far country only (`phys: 'ambient'`).
- */
-function addSpire(buckets, rTop, rBot, h, x, y, z, rx, ry, rz, seed) {
-  const g = new THREE.CylinderGeometry(rTop, rBot, h, 28, 24, false);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
-    const r = Math.hypot(px, pz);
-    if (r < 1e-4) continue;
-    const ca = px / r, sa = pz / r;
-    const t = py / h + 0.5;
-    const ledge = Math.floor(t * 7) / 7;
-    const k = 0.72 + 0.5 * fbm2(ca * 2.6 + seed * 7, sa * 2.6 + t * 3.1, 131 + seed, 3) + 0.12 * Math.sin((t - ledge) * Math.PI);
-    const nr = r * k;
-    pos.setXYZ(i, ca * nr, py + (fbm2(ca * 3 + seed, sa * 3, 137, 2) - 0.5) * 2.5 * (t > 0.98 ? 1 : 0), sa * nr);
-  }
-  g.computeVertexNormals();
-  if (rx || ry || rz) g.rotateX(rx).rotateY(ry).rotateZ(rz);
-  g.translate(x, y, z);
-  let arr = buckets.get('rock');
-  if (!arr) { arr = []; buckets.set('rock', arr); }
-  arr.push(g);
-}
-
-/**
  * Far-country landmarks beyond the walk (`phys: 'ambient'`, merged per material):
  * one volcanic/geothermal landmark per quarter of the horizon.
  */
@@ -640,22 +405,20 @@ export function buildCalderaVista(ctx, plan) {
 
   const buckets = new Map();
 
-  // 1. North-West: jagged basalt caldera spires rising out of the cooled lava floor (eroded columns, not prisms).
-  const nwY = plan.height(-175, -210);
-  addSpire(buckets, 4, 24, 68, -175, nwY + 32, -210, 0, 0, 0, 1);
-  addSpire(buckets, 2.5, 14, 44, -158, nwY + 20, -200, 0.12, 0.4, -0.15, 2);
+  // (The north-west's basalt pinnacles are scanned rock: `scarps.js`.)
 
-  // 2. East: geothermal ridge derrick & high vent stack on the east caldera wall bench
+  // 1. East: geothermal ridge derrick & high vent stack on the east caldera wall bench
   const eY = plan.height(185, -90);
   addBox(buckets, 'concrete', 14, 6, 14, 185, eY + 2, -90);
   addCyl(buckets, 'rusted', 1.6, 2.2, 34, 10, 185, eY + 22, -90);
   addBox(buckets, 'darkSteel', 18, 2.5, 2.5, 185, eY + 12, -90);
 
-  // 3. South: high ridge collector & relay mast cresting the south caldera rim
+  // 2. South: high ridge collector & relay mast cresting the south caldera rim
   const sY = plan.height(8, 205);
   addBox(buckets, 'concrete', 10, 4, 10, 8, sY + 1, 205);
   addCyl(buckets, 'darkSteel', 0.45, 1.4, 38, 8, 8, sY + 21, 205);
-  addBox(buckets, 'steel', 12, 0.8, 0.8, 8, sY + 31, 205);
+  for (const [y, w] of [[14, 3.4], [20, 2.8], [26, 2.4], [31, 5.2], [33.4, 3.6], [35.8, 2.2]]) addBox(buckets, 'steel', w, 0.35, 0.35, 8, sY + y, 205);
+  for (const [dx, y, r] of [[1.6, 17, 1.7], [-1.5, 22.5, 1.3], [1.3, 27.5, 1.0]]) addCyl(buckets, 'steel', r, r * 0.35, 0.7, 14, 8 + dx, sY + y, 204.2);
 
   for (const [matKey, geos] of buckets) {
     const merged = mergeGeometries(geos, false);

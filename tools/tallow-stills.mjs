@@ -1,6 +1,6 @@
 /**
- * tallow-stills.mjs — short headless stills of Tallow (unit01), or with `--world=lanternfall` Lanternfall (unit02), from fixed eye-level
- * views, with what each view costs to draw.
+ * tallow-stills.mjs — short headless stills of Tallow (unit01), Lanternfall (`--world=lanternfall`), or Ember Reach (`--world=ember`),
+ * from fixed eye-level views, with what each view costs to draw.
  *
  * Starts its own server (own port and cache, closed at the end). The page is the real game at 3D On; the camera is stood at each place.
  * It also runs on a machine with no GPU (`--soft`): Chromium's software WebGPU is let past the app's weak-GPU check, so the desktop picture
@@ -36,7 +36,16 @@ for (const [i, s] of lanternfallData.sites.entries()) {
   LANTERNFALL[`in${i + 1}`] = [...at(7.4, 1.8), `@${y + 1.6}`, ...at(-3, -0.4), y + 1.9];
   LANTERNFALL[`side${i + 1}`] = [...at(5.6, -4.2), `@${y + 1.6}`, ...at(-1, 6), y + 2.2];
 }
-export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL } };
+// Ember Reach: `@y` heights are absolute, for the views that stand off the walk.
+const EMBER = {
+  spawn: [26, 66, 1.6, -6, 60, 24.8], rim: [30, 60, 1.6, -10, -150, -14], pad: [48, 66, 1.6, 66, 78, 24.4], ramp1: [12, 62, 1.6, -30, 58, 17],
+  road1: [-14, 38, 1.6, 30, 42, 19.5], cliff1: [16, 35.5, 1.6, 14, 44, 21], road2: [70, 14, 1.6, 10, 16, 13.5], road3: [-50, -10, 1.6, 10, -8, 8],
+  arena: [0, -42, 1.6, 0, -120, -8], lake: [-10, -70.5, 1.6, -12, -155, -20], hall: [28, -38, 1.6, 40, -28, 3], plant: [10, -36, 1.6, -26, -54, 3],
+  ground: [2, 15, 1.6, 3, 12.5, 12], up: [0, -50, 1.6, 20, 20, 12],
+  in1: [-5, 46, 1.6, -5, 54, 19.2], in2: [27, 49.1, 1.6, 37, 49.1, 19.2], in3: [51, 21, 1.6, 51, 30, 13.2], in4: [5.5, 21, 1.6, 5.5, 30, 13.2],
+  in5: [-28.8, -3, 1.6, -28.8, 6, 7.4], in6: [15, 1.1, 1.6, 5, 1.1, 7.2], in7: [36, -27.5, 1.6, 36, -18, 1.6], out4: [5.5, 27, 1.6, 5.5, 0, 12]
+};
+export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL }, ember: { unit: 'unit05', views: EMBER } };
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
 const WORLD = String(flag('world', 'tallow')), { unit: UNIT, views: VIEWS } = WORLDS[WORLD];
@@ -88,6 +97,8 @@ try {
   const came = await within(page.waitForFunction(`!!(${find})`, null, { timeout: 90000 }), 90000);
   if (came === 'lost' || came === 'late') { at(`no world: ${came}`); await done(1); }
   at('world built');
+  // Software drawing: no frames of the game's own from here on, so the pictures' uploads have the machine to themselves.
+  if (soft) await page.evaluate(() => { window.__avalonStage.isPaused = true; });
   if (!soft) await page.waitForFunction(() => { const l = document.querySelector('.loading-screen'); return !l || !l.classList.contains('is-active') || getComputedStyle(l).opacity === '0'; }, null, { timeout: 150000 }).catch(() => at('still loading'));
   // Software drawing: the loop's own frames would only stand in the way of the loading.
   if (soft) await page.evaluate(() => { window.__avalonStage.isPaused = true; });
