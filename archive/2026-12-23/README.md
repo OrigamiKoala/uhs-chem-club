@@ -8,3 +8,6 @@
 - `tallow-procedural/`: Tallow as it was before its scanned surfaces (`docs/plans/tallow-photoreal.md`). `surfaces.js`, `terrain.js`, `atmosphere.js`,
   `plant.js` and `tallow.js` hold the retired parts: `saltCrust`, `saltGrain`, the painted sky and its gradient, `castConcrete`, `plantKitMaterials`,
   `platedMetal` and the 1K packs in `textures/`. They are kept to read; their imports are not kept working.
+- `kettle-procedural/`: Kettle as it was before its scanned surfaces (`docs/plans/kettle-photoreal.md`). The seven files hold the retired parts: the painted
+  sky, `patchKettleGround` and its `kheap` attribute, the road ribbons, the boxed furnace, runner, crane and smoke, the material dictionary built from
+  `kettle-textures.js`, and five of the 1K packs in `textures/`. They are kept to read; their imports are not kept working.

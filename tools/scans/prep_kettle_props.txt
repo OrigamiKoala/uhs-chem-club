@@ -1,0 +1,27 @@
+# Kettle's scanned props, in the order of the squares of props_c / props_n (8 x 3, left to right from the top).
+# name  asset[/the material taken]  triangles  [bare: only its shape is used, in one of the world's own skins]
+stove barrel_stove 2400
+vice bench_vice_01 1600
+cart industrial_storage_cart 3000
+walllamp industrial_wall_lamp/industrial_wall_lamp 1500
+jug metal_jug 560
+desk metal_office_desk 1500
+stool metal_stool_02 900
+stoolb metal_stool_03 1100
+toolbox metal_toolbox 900
+press old_drill_press 3600
+crane overhead_crane/overhead_crane 9000
+welder portable_welding_cart/portable_welding_cart 3200
+ladder wooden_ladder 1600
+oilcan small_oil_can_01 700
+crate wooden_crate_01 760
+box wooden_military_crate 1000
+cask wine_barrel_01 900
+bucket wooden_bucket_02 700
+gas propane_tank 800
+drum Barrel_01 900
+cabinet utility_box_01 1100
+hammer sledgehammer_01 900
+wrench pipe_wrench 600
+case old_military_crate 1000
+rocka namaqualand_boulder_02 1200 bare

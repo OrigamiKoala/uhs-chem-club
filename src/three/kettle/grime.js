@@ -19,7 +19,11 @@
 
 import * as THREE from 'three';
 import { addPatch, sharedUniforms } from '../gpu/patch.js';
-import { texture, uniform, vec4, mix, positionWorld } from 'three/tsl';
+import { max,
+  texture, uniform, vec2, vec3, vec4, float, mix, positionWorld, smoothstep, attribute, normalize, cameraViewMatrix, uv, floor, fract, sin, dot, min, clamp
+} from 'three/tsl';
+import { weatherNoise, weatherFbm } from '../gpu/tsl-lib.js';
+import { wearSkin } from './skin.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -85,18 +89,131 @@ export function wallGeometry({ centre, size, floorAt, roof, into }) {
 }
 
 const WALL_MATS = new WeakMap();
-/** The wall's own copy of a surface material, reading vertex colour (the grime). Shares every map. */
+/**
+ * The wall's own copy of a surface, reading its vertex colour as DIRT rather than as a tint: the damp at its foot and the soot under its roof
+ * break up over the bricks, water has run down through both, and a hand above the damp the flat's own soda has come out of the wall as a pale
+ * bloom (this is a building standing on a salt flat).
+ */
 export function wallMaterial(m, own) {
   if (!m) return m;
   if (!WALL_MATS.has(m)) {
-    const c = m.clone();
-    c.vertexColors = true;
+    const [name, o] = m.userData.skinSpec;
+    const c = new THREE.MeshStandardMaterial({ color: m.color, metalness: m.metalness, roughness: m.roughness, side: m.side });
     c.name = `${m.name || 'wall'}-grimed`;
-    c.userData = { ...m.userData, grimeOf: m };
+    wearSkin(c, name, o);
+    c.vertexColors = true;
+    addPatch(c, {
+      key: 'kt-wall-grime', share: '',
+      color(col) {
+        const dirt = float(1.0).sub(attribute('color', 'vec3').r).toVar();
+        const P = positionWorld, along = P.x.add(P.z);
+        const n = weatherFbm(vec2(along.mul(0.36), P.y.mul(0.3)));
+        const run = weatherNoise(vec2(along.mul(4.3), P.y.mul(0.11))).mul(0.6).add(weatherNoise(vec2(along.mul(11.0), P.y.mul(0.19))).mul(0.4));
+        const k = smoothstep(0.02, 0.62, dirt.add(n.sub(0.5).mul(0.26)).add(run.sub(0.52).mul(0.42)));
+        const bloom = smoothstep(0.05, 0.13, dirt).mul(float(1.0).sub(smoothstep(0.2, 0.34, dirt))).mul(smoothstep(0.5, 0.72, n)).mul(smoothstep(4.0, 1.2, P.y));
+        // Smoke has greyed what the sun has not: the brick's red and the rust's orange are both half under it.
+        const grey = dot(col.rgb, vec3(0.3, 0.59, 0.11));
+        const rgb = mix(col.rgb, vec3(1.0, 0.965, 0.92).mul(grey), k.mul(0.35).add(0.3)).mul(mix(vec3(1.0), vec3(0.42, 0.4, 0.38), k));
+        // (The vertex colour itself is multiplied in after this: taken out, so the dirt is laid once.)
+        return vec4(mix(rgb, vec3(0.34, 0.32, 0.28), bloom.mul(0.42)).div(max(attribute('color', 'vec3'), 0.05)), col.a);
+      }
+    });
     own?.(c);
     WALL_MATS.set(m, c);
   }
   return WALL_MATS.get(m);
+}
+
+/* ------------------------------------------------------------------ floors, liquids, glass */
+
+/**
+ * A works floor: soot trodden into it along the ways, oil where machines have dripped, and water lying in its low places, still and dark, with
+ * the room's lamps in it. Stacks on a skin.
+ */
+export function wornFloor(mat, { wet = 1 } = {}) {
+  let S = null;
+  const at = () => S || (S = (() => {
+    const P = positionWorld.xz;
+    const slow = weatherFbm(P.mul(0.17).add(2.7));
+    const fine = weatherFbm(P.mul(0.95).add(11.0));
+    const oil = smoothstep(0.6, 0.74, fine.mul(0.7).add(slow.mul(0.32))).toVar('ktOil');
+    const pool = wet > 0 ? smoothstep(0.615, 0.65, slow.add(fine.sub(0.5).mul(0.12))).mul(wet).toVar('ktPool') : float(0.0);
+    const damp = wet > 0 ? smoothstep(0.55, 0.62, slow.add(fine.sub(0.5).mul(0.12))).mul(wet).toVar('ktDamp') : float(0.0);
+    const soot = smoothstep(0.35, 0.75, weatherFbm(P.mul(0.4).sub(4.0))).toVar('ktSoot');
+    return { oil, pool, damp, soot };
+  })());
+  addPatch(mat, {
+    key: `kt-floor:${wet > 0 ? wet : 0}`, share: '',
+    setup() { S = null; },
+    color(c) {
+      const s = at();
+      const rgb = c.rgb.mul(mix(vec3(1.0), vec3(0.58, 0.55, 0.52), s.soot)).mul(mix(1.0, 0.45, s.oil)).mul(mix(1.0, 0.62, s.damp)).mul(mix(1.0, 0.6, s.pool));
+      return vec4(rgb, c.a);
+    },
+    roughness: r => { const s = at(); return mix(mix(mix(r, r.mul(0.6), s.damp), 0.34, s.oil.mul(0.8)), 0.035, s.pool); },
+    normal: n => mix(n, normalize(cameraViewMatrix.mul(vec4(0.0, 1.0, 0.0, 0.0)).xyz), at().pool.mul(0.97)),
+    // What stands over a puddle in here is a black roof, not the sky the environment map holds.
+    indirect: () => ({ diffuse: float(1.0), specular: mix(0.5, 0.16, at().pool) })
+  });
+  return mat;
+}
+
+/** A still, dirty liquid: scum and dust drawn out over it in rafts, clear dark water between. */
+export function scummed(mat, hex) {
+  const C = new THREE.Color(hex);
+  const raft = () => {
+    const P = positionWorld.xz;
+    const w = vec2(weatherNoise(P.mul(0.7)), weatherNoise(P.mul(0.7).add(4.0))).mul(1.6);
+    return smoothstep(0.54, 0.62, weatherFbm(P.mul(0.8).add(w)));
+  };
+  addPatch(mat, {
+    key: `kt-scum:${hex}`, share: '',
+    color: c => vec4(mix(c.rgb, vec3(C.r, C.g, C.b).mul(weatherNoise(positionWorld.xz.mul(9.0)).mul(0.5).add(0.6)), raft().mul(0.8)), c.a),
+    roughness: r => mix(r, 0.85, raft())
+  });
+  return mat;
+}
+
+/**
+ * A works window: small panes in iron bars. Its uvs count panes. Every pane is its own old glass, set a hair out of true (so each holds a
+ * different bit of the sky), furred with soot from its corners in; one here and there is gone and boarded or black. `inside`: the daylight that
+ * the dirt lets through.
+ */
+export function windowGlass(mat, inside = false) {
+  const h = (p, k) => fract(sin(dot(p, vec2(12.9898, 78.233)).add(k)).mul(43758.5453));
+  let S = null;
+  const at = () => S || (S = (() => {
+    const id = floor(uv()).toVar('ktPaneId'), f = fract(uv()).toVar('ktPaneF');
+    const edge = min(min(f.x, float(1.0).sub(f.x)).mul(0.75), min(f.y, float(1.0).sub(f.y))).toVar();
+    const bar = float(1.0).sub(smoothstep(0.03, 0.045, edge)).toVar('ktBar');
+    const a = h(id, 0.0), b = h(id, 2.3);
+    const lost = smoothstep(0.93, 0.931, a);
+    const dirt = clamp(float(1.0).sub(smoothstep(0.03, 0.3, edge)).mul(0.6).add(b.mul(0.6)).add(weatherFbm(uv().mul(1.7)).sub(0.4).mul(0.9)), 0.0, 1.0).toVar('ktDirt');
+    return { bar, a, b, lost, dirt };
+  })());
+  addPatch(mat, {
+    key: `kt-window:${inside ? 1 : 0}`, share: '',
+    setup() { S = null; },
+    color(c) {
+      const s = at();
+      const glass = mix(c.rgb, vec3(0.085, 0.078, 0.066), s.dirt);
+      return vec4(mix(mix(glass, vec3(0.05, 0.04, 0.032), s.lost), vec3(0.035, 0.028, 0.024), s.bar), c.a);
+    },
+    roughness: r => { const s = at(); return mix(r.add(s.dirt.mul(0.55)), 0.85, clamp(s.bar.add(s.lost), 0.0, 1.0)); },
+    normal: n => {
+      const s = at();
+      const tilt = cameraViewMatrix.mul(vec4(s.a.sub(0.5), s.b.sub(0.5), s.a.sub(s.b).mul(0.5), 0.0)).xyz;
+      return normalize(n.add(tilt.mul(0.07).mul(float(1.0).sub(s.bar))));
+    },
+    ...(inside ? {
+      emissive(e) {
+        const s = at();
+        const through = float(1.0).sub(s.dirt.mul(0.86)).mul(float(1.0).sub(s.bar)).mul(float(1.0).sub(s.lost.mul(0.97)));
+        return e.mul(mix(vec3(0.78, 0.6, 0.38), vec3(1.0), float(1.0).sub(s.dirt))).mul(through);
+      }
+    } : {})
+  });
+  return mat;
 }
 
 /* ------------------------------------------------------------------ contact */
