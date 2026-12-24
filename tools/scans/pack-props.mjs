@@ -1,10 +1,10 @@
 /**
- * scans/pack-props.mjs — a world's scanned props, cut down and packed into one file (used by prep_tallow_props.mjs and prep_bellows_props.mjs).
+ * scans/pack-props.mjs — cut a set of scanned glTF props down and pack them into one file, for the prep_*_props.mjs scripts.
  *
- * Every piece shares one picture (a square sheet, `grid` x `grid`, laid in the order of `pieces`), so its uvs are moved into its own square here
- * and a world's whole clutter is one material. Positions are 16-bit inside the piece's own box, normals 8-bit, uvs 16-bit over the sheet. A
- * piece stands with its middle over the origin and its foot at y 0; the JSON gives its size (the walk's colliders, the overlap checks and Node's
- * stand-ins read it) and where its numbers lie in props.bin.
+ * Every piece shares one picture (a square sheet, `grid` x `grid`, default 4), so its uvs are moved into its own square here and a world's
+ * whole clutter is one material. `pieces` is name: [asset, nodes (null: all), triangles, square (default: its place in the list)]; `bare`
+ * pieces wear a skin of the world's own and keep their uvs. Positions are 16-bit inside the piece's own box, normals 8-bit, uvs 16-bit over
+ * the sheet. A piece stands with its middle over the origin and its foot at y 0; the JSON gives its size and where its numbers lie in props.bin.
  */
 import fs from 'node:fs';
 import { simplify } from './simplify.mjs';
@@ -43,16 +43,16 @@ function read(dl, asset, names) {
   return m;
 }
 /**
- * @param {{ dl: string, out: string, json: string, grid: number, pieces: object, bare?: object }} o
- *   pieces — name: [asset, nodes (null: all), triangles], in the order of the sheet's squares, left to right from the top.
+ * @param {{ dl: string, out: string, json: string, grid?: number, pieces: object, bare?: object }} o
+ *   pieces — name: [asset, nodes (null: all), triangles, square?], in the order of the sheet's squares, left to right from the top.
  *   bare — the same, for pieces of which only the shape is used (they wear one of the world's own skins).
  */
-export function packProps({ dl, out, json, grid, pieces, bare = {} }) {
+export function packProps({ dl, out, json, grid = 4, pieces, bare = {} }) {
   const chunks = []; let size = 0;
   const put = t => { const b = Buffer.from(t.buffer, t.byteOffset, t.byteLength), o = size, pad = (4 - (b.length % 4)) % 4; chunks.push(b, Buffer.alloc(pad)); size += b.length + pad; return o; };
   const man = {};
-  Object.entries({ ...pieces, ...bare }).forEach(([name, [asset, nodes, budget]], k) => {
-    const own = name in bare; let m = read(dl, asset, nodes); const was = m.idx.length / 3;
+  Object.entries({ ...pieces, ...bare }).forEach(([name, [asset, nodes, budget, square]], i) => {
+    const own = name in bare, k = square ?? i; let m = read(dl, asset, nodes); const was = m.idx.length / 3;
     if (budget < was) m = simplify(m, budget);
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < m.pos.length; i++) { lo[i % 3] = Math.min(lo[i % 3], m.pos[i]); hi[i % 3] = Math.max(hi[i % 3], m.pos[i]); }
     const mid = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], span = Math.max(...hi.map((v, i) => v - lo[i]));

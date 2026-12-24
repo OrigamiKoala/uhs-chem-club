@@ -1,13 +1,13 @@
 /**
- * tallow-stills.mjs — short headless stills of Tallow (unit01), Lanternfall (`--world=lanternfall`), Bellows (`--world=bellows`),
- * Ember Reach (`--world=ember`), or Kettle (`--world=kettle`), from fixed eye-level views, with what each view costs to draw.
+ * photo-stills.mjs — short headless stills of a photographed world (Tallow, Lanternfall, Bellows, Ember Reach, Kettle, Verdigris)
+ * from fixed eye-level views, with what each view costs to draw.
  *
  * Starts its own server (own port and cache, closed at the end). The page is the real game at 3D On; the camera is stood at each place.
  * It also runs on a machine with no GPU (`--soft`): Chromium's software WebGPU is let past the app's weak-GPU check, so the desktop picture
  * (TRAA, occlusion, clustered lamps) is what is saved. That takes seconds a frame; the frame times it gives mean nothing, the draw and
  * triangle counts do.
  *
- *   node tools/tallow-stills.mjs <outdir> [view ...] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031] [--world=tallow]
+ *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` eye height over the ground, `@y` absolute; `ty` absolute)
  */
 import { createRequire } from 'node:module';
@@ -53,7 +53,22 @@ const BELLOWS = {
   in1: [-69.2, 27.6, 1.7, -78.4, 24.4, 9.6], in2: [5.6, -15, 1.7, -3.4, -17.6, -2.4], in3: [-28.4, -53, 1.7, -37.4, -55.6, -6.4],
   in4: [60, 27.4, 1.7, 72.4, 24.6, 5.8], in5: [-64.6, 74.6, 1.7, -67.4, 65.6, -3.2], in6: [59.4, -57.6, 1.7, 56.4, -66.4, 13.8]
 };
-export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL }, bellows: { unit: 'unit04', views: BELLOWS }, ember: { unit: 'unit05', views: EMBER } };
+const VERDIGRIS = {
+  spawn: [63, 42, 1.65, 36, 40, 1.6], stage: [84, 70, 1.65, 50, 30, 2], w1: [50, 45, 1.65, 20, 34, 3], reeds: [36, 56, 1.65, 60, 90, 0.5], bridge: [12, 52, 1.65, 12, 30, 3],
+  gate: [12, 42, 1.65, 12, 20, 2], ward: [12, 21, 1.65, -10, -30, 4], keep: [-4, -5.2, 1.65, 13, -28, 5], west: [-37.6, 0, 1.65, -54, 24, 5], north: [-17, -30, 1.65, -8, -62, 5],
+  pump: [30, -34, 1.65, 26, -66, 1], breach: [-28, -50, 1.65, -40, -66, 1], tower: [20, 20, 1.65, 40, 20, 5], water: [12, 10, 1.65, 6, 6, -0.6], plank: [44, 45, 1.65, 41, 45.4, 0],
+  far: [90, 60, 1.65, 200, 20, 6], stair: [-3.6, -4.4, 1.65, -3.6, 6, -1.6],
+  r1: [17.2, 31.8, 1.65, 26, 31.8, 1.4], r2: [34.8, 20, 1.65, 44, 20, '3.4'], r3: [-3.6, 9.6, 1.65, -3.6, 18, '-1.3'], r4: [-54, 21, 1.65, -54, 30, '4.2'], r5: [-37.6, -34.8, 1.65, -37.6, -44, '-0.6'],
+  r9: [29.2, -5.2, 1.65, 38, -5.2, '-1'], r6: [7.2, -28, 1.65, 17, -28, '6.4'], r7: [-7.4, -57.8, 1.65, -7.4, -67, '2.6'], r8: [-43.4, -56, 1.65, -53, -56, '-2.2'],
+  r3b: [2, 12, 1.65, -12, 15, '-1.4'], r8b: [-54, -52, 1.65, -44, -61, '-2.4']
+};
+export const WORLDS = {
+  tallow: { unit: 'unit01', views: TALLOW },
+  lanternfall: { unit: 'unit02', views: LANTERNFALL },
+  bellows: { unit: 'unit04', views: BELLOWS },
+  ember: { unit: 'unit05', views: EMBER },
+  verdigris: { unit: 'unit09', views: VERDIGRIS }
+};
 // Kettle (unit07): the yard and the halls, then every bay from inside its door (in1..in7) and across it (side1..side7).
 {
   const { default: kettle } = await import('../src/three/world-data/kettle.json', { with: { type: 'json' } });
@@ -123,12 +138,10 @@ try {
   const came = await within(page.waitForFunction(`!!(${find})`, null, { timeout: 90000 }), 90000);
   if (came === 'lost' || came === 'late') { at(`no world: ${came}`); await done(1); }
   at('world built');
-  // Software drawing: no frames of the game's own from here on, so the pictures' uploads have the machine to themselves.
+  // Drawn in software a frame takes seconds: nothing is drawn while the pictures come.
   if (soft) await page.evaluate(() => { window.__avalonStage.isPaused = true; });
   if (!soft) await page.waitForFunction(() => { const l = document.querySelector('.loading-screen'); return !l || !l.classList.contains('is-active') || getComputedStyle(l).opacity === '0'; }, null, { timeout: 150000 }).catch(() => at('still loading'));
-  // Software drawing: the loop's own frames would only stand in the way of the loading.
-  if (soft) await page.evaluate(() => { window.__avalonStage.isPaused = true; });
-  await page.evaluate(f => { const w = (0, eval)(f); return Promise.race([Promise.all([w.packsReady, w.scansReady, w.bake?.ready, new Promise(r => setTimeout(r, 2500))]), new Promise(r => setTimeout(r, 60000))]).then(() => 0); }, find);
+  await page.evaluate(f => { const w = (0, eval)(f); return Promise.race([Promise.all([w.packsReady, w.scansReady, w.skinsReady, w.bake?.ready, new Promise(r => setTimeout(r, 2500))]), new Promise(r => setTimeout(r, 60000))]).then(() => 0); }, find);
   at('loaded');
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' }).catch(() => {});
   for (const [name, [x, z, h, tx, tz, ty]] of views) {

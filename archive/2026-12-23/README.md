@@ -19,3 +19,6 @@
 - `kettle-procedural/`: Kettle as it was before its scanned surfaces (`docs/plans/kettle-photoreal.md`). The seven files hold the retired parts: the painted
   sky, `patchKettleGround` and its `kheap` attribute, the road ribbons, the boxed furnace, runner, crane and smoke, the material dictionary built from
   `kettle-textures.js`, and five of the 1K packs in `textures/`. They are kept to read; their imports are not kept working.
+- `verdigris-procedural/`: Verdigris as it was before its photographed surfaces (`docs/plans/verdigris-photoreal.md`): the world, its terrain, plant,
+  stations and painted sky under `src/`, with `grime.js` and `verdigris-textures.js`, and the 1K wall, dressed and planks packs in `textures/` (the brick
+  pack stays live, for Thornmere). They are kept to read; their imports are not kept working.
