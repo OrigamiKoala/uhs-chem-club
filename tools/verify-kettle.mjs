@@ -14,8 +14,8 @@
  *  - THE PLAYER CAN WALK TO EVERY BENCH, to the pad and to the Golem's ground, and nowhere they should not: the ground is
  *    flood-filled from the spawn against the real colliders; no reachable cell drops off a ledge; neither heap can be
  *    stood on; nothing reachable is lower than the cellar or higher than the charge bank.
- *  - ONLY LAMPS ARE LIT: every emissive material is a lamp's filament or the furnace's iron (the one declared fire);
- *    the lamps and the fire share three real lights and there is no other point light.
+ *  - ONLY LAMPS ARE LIT: every emissive material is a lamp's filament or the furnace's iron (the one declared fire),
+ *    or the inside of a window, which is as bright as the day behind its dirt; the lamps and the fire share three real lights and there is no other point light.
  *  - A HOST STANDS INSIDE ITS OWN ROOM. THE GOLEM'S GROUND IS THE ONE `boss-arena.js` NAMES, and it is open.
  *  - No player-facing string carries emoji; no sign stands in the works.
  *
@@ -269,8 +269,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
           if (m && !m.transparent && m.depthWrite === false && o !== built.sky) opaqueNoDepth.add(m);
         }
       });
-      const strangers = [...lit].filter(m => m !== built.M.lantern && m !== built.M.iron);
-      check(strangers.length === 0 && lit.has(built.M.iron), `${lit.size} emissive materials: the lamps' filament and the furnace's iron; nothing else in the world is lit`, `${strangers.length} emissive material(s) that are neither a lamp nor the furnace's iron`);
+      const strangers = [...lit].filter(m => m !== built.M.lantern && m !== built.M.iron && m !== built.M.pane);
+      check(strangers.length === 0 && lit.has(built.M.iron), `${lit.size} emissive materials: the lamps' filament, the furnace's iron, and the day coming through the windows' dirt; nothing else in the world is lit`, `${strangers.length} emissive material(s) that are neither a lamp, the furnace's iron nor a window's daylight`);
       let realLights = 0;
       built.scene.traverse(o => { if (o.isPointLight) realLights++; });
       const { FURNACE_FIRE } = await import('../src/three/kettle/plant.js');

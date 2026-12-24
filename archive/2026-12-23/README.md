@@ -16,3 +16,6 @@
 - `bellows-procedural/`: Bellows as it was before its scanned surfaces and rendered cloud (`docs/plans/bellows-photoreal.md`): `bellows.js` and its
   `atmosphere.js` (the painted sky, the shader cloud sea), `decks.js`, `plant.js` (the polygon cloud heads, the painted landing pad), `vista.js`,
   `stations.js`, `effects.js` (spindrift) and the six 1K packs with their script in `textures/`. Kept to read; their imports are not kept working.
+- `kettle-procedural/`: Kettle as it was before its scanned surfaces (`docs/plans/kettle-photoreal.md`). The seven files hold the retired parts: the painted
+  sky, `patchKettleGround` and its `kheap` attribute, the road ribbons, the boxed furnace, runner, crane and smoke, the material dictionary built from
+  `kettle-textures.js`, and five of the 1K packs in `textures/`. They are kept to read; their imports are not kept working.

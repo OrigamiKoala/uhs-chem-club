@@ -457,8 +457,13 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `ROUND` (concrete and brick shells become `RoundedBoxGeometry` within their own bounds), `addTube` (round rail and
   posts), `axisLines({ growth, bands })` (denser far grid plus an even band over the cone). The shells draw with their
   own clones (`SHELL_MAT` -> `M.shell*`, world box uvs and world variation), so plant props and hosts keep theirs.
+- **Kettle photographed (2026-12-23, `docs/plans/kettle-photoreal.md`).** Every surface, the sky and the loose things are scans; it replaces the pass below
+  except for the kit, the grime's vertex colours and the contact map. `kettle/skin.js` + `pictures.js` are instances of the shared `materials/skin.js`,
+  `materials/pictures.js` and `materials/pieces.js` (as Tallow's). A material that wears a skin keeps `vertexColors` for the pixel map and the light bake and divides
+  the colour out again in its patch, because three multiplies it in after the colour hook. `kettle/gear.js` holds machinery made of the kit (`lathe`, `run`,
+  `gallery`, `heap`, `strew`, scanned `piece`); `roof-plan.js` says where the gables and the windows are; a new window needs no other list.
 - **Kettle realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
-  six Poly Haven packs in `public/textures/kettle/` (2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
+  six Poly Haven packs (since archived but for Thornmere's `concrete`; 2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
   building material re-tinted to its old paint (old colour over the pack's linear mean). Reusable pieces:
   `kettle/kit.js` BUILT SHAPES, opt-in per world (`w.builtKit = true`; Verdigris, Brinewire, Lodestone, Quicklight and
   Teeter share the kit and get the old stock geometry): `chamferBoxGeometry` (44 triangles, chamfered edges, flat

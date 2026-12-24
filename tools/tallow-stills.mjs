@@ -1,6 +1,6 @@
 /**
- * tallow-stills.mjs — short headless stills of Tallow (unit01), Lanternfall (`--world=lanternfall`), or Ember Reach (`--world=ember`),
- * from fixed eye-level views, with what each view costs to draw.
+ * tallow-stills.mjs — short headless stills of Tallow (unit01), Lanternfall (`--world=lanternfall`), Bellows (`--world=bellows`),
+ * Ember Reach (`--world=ember`), or Kettle (`--world=kettle`), from fixed eye-level views, with what each view costs to draw.
  *
  * Starts its own server (own port and cache, closed at the end). The page is the real game at 3D On; the camera is stood at each place.
  * It also runs on a machine with no GPU (`--soft`): Chromium's software WebGPU is let past the app's weak-GPU check, so the desktop picture
@@ -54,6 +54,23 @@ const BELLOWS = {
   in4: [60, 27.4, 1.7, 72.4, 24.6, 5.8], in5: [-64.6, 74.6, 1.7, -67.4, 65.6, -3.2], in6: [59.4, -57.6, 1.7, 56.4, -66.4, 13.8]
 };
 export const WORLDS = { tallow: { unit: 'unit01', views: TALLOW }, lanternfall: { unit: 'unit02', views: LANTERNFALL }, bellows: { unit: 'unit04', views: BELLOWS }, ember: { unit: 'unit05', views: EMBER } };
+// Kettle (unit07): the yard and the halls, then every bay from inside its door (in1..in7) and across it (side1..side7).
+{
+  const { default: kettle } = await import('../src/three/world-data/kettle.json', { with: { type: 'json' } });
+  const views = {
+    spawn: [0, 76, 1.6, 0, 40, 5], front: [-9, 58, 1.6, 1, 44, 5], gate: [1.5, 50, 1.6, 0, 20, 4], nave: [-2, 40, 1.6, 0, -30, 5], mid: [2.5, 4, 1.6, -1, -40, 5], back: [-1, -30, 1.6, 0, 46, 5],
+    cast: [-6, -40, 1.6, 2, -64, 3], fire: [-3.5, -55, 1.6, 2, -64, 1.2], castback: [6, -60, 1.6, -6, -30, 5], yard: [30, 60, 1.6, 0, 20, 6], pad: [34, 74, 1.6, 56, 78, 1], tip: [-20, 74, 1.6, -76, 60, 6],
+    ore: [42, 20, 1.6, 72, -30, 8], west: [-46, 4, 1.6, -20, -30, 6], south: [0, 60, 1.6, 40, 200, 8], ground: [2, 74, 1.6, 2.6, 71, 0], lobby: [-9, 14, 1.6, -28, 8, 2], ramp: [9, 23, 1.6, 10, 0, 5], pitdown: [14, -40, 1.6, 28, -42, -1],
+    tap: [-2.2, -61, 1.6, 0.3, -64, 0.7], runner: [6, -54.6, 1.6, 9, -57.5, 0.2], crane: [-1, -10, 1.6, 0.6, -16, 9], ladle: [21, -53, -0.6, 14, -58, 0.2], far: [-46, -20, 1.6, -300, -60, 20], farn: [40, -78, 1.6, 0, -400, 25],
+    furnace: [-40, -70, 1.6, 0, -72, 14], up: [0, 20, 1.6, -4, -4, 13], wall: [-4, 34, 1.6, -6, 35.5, 1.6]
+  };
+  for (const [i, s] of kettle.sites.entries()) {
+    const [x, y, z] = s.pos, fx = (s.approachPos[0] - x) / 4.6, fz = (s.approachPos[2] - z) / 4.6, at = (f, r) => [x + fx * f + fz * r, z + fz * f - fx * r];
+    views[`in${i + 1}`] = [...at(7.2, 1.8), `@${y + 1.6}`, ...at(-3, -0.4), y + 1.7];
+    views[`side${i + 1}`] = [...at(5.4, -4.4), `@${y + 1.6}`, ...at(-1, 6), y + 1.8];
+  }
+  WORLDS.kettle = { unit: 'unit07', views };
+}
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
 const WORLD = String(flag('world', process.env.STILLS_WORLD || 'tallow')), { unit: UNIT, views: VIEWS } = WORLDS[WORLD];
