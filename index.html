@@ -49,6 +49,7 @@
   <link rel="stylesheet" href="/src/styles/calculator.css">
   <link rel="stylesheet" href="/src/styles/pwa-install.css">
   <link rel="stylesheet" href="/src/styles/mobile-native.css">
+  <link rel="stylesheet" href="/src/styles/mobile-bench.css">
   <link rel="stylesheet" href="/src/styles/pixel.css">
   <link rel="stylesheet" href="/src/styles/site-tour.css">
 </head>
@@ -58,8 +59,25 @@
 
   <!-- Covers the screen while a 3D scene is built (src/ui/loading-screen.js).
        Up from the first paint so the page never shows a frozen half-built screen on load. -->
-  <div id="loading-screen" class="loading-screen is-active" role="status" aria-live="polite" aria-busy="true">
+  <div id="loading-screen" class="loading-screen is-active is-first" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-plate">
+      <!-- Only the first plate, only on a phone held upright, in place of the word below. -->
+      <div class="loading-turn">
+        <div class="orientation-anim-wrap" aria-hidden="true">
+          <div class="phone-rotate-glyph">
+            <svg class="phone-svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"></line>
+            </svg>
+          </div>
+          <div class="rotate-arrow-glyph">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+          </div>
+        </div>
+        <span class="loading-turn-text">Turn your phone sideways for the best experience</span>
+      </div>
       <span class="loading-label">Loading</span>
       <span class="loading-track" aria-hidden="true"><span class="loading-sweep"></span></span>
     </div>
@@ -296,27 +314,6 @@
   <div id="modal-container" class="modal-container hidden" role="dialog" aria-modal="true" aria-label="Dialog"></div>
 
   <!-- Orientation Guard for Mobile Screens -->
-  <div id="orientation-guard" class="orientation-guard" aria-live="assertive" role="region" aria-label="Orientation Advisory">
-    <div class="glass-panel orientation-card">
-      <div class="orientation-anim-wrap" aria-hidden="true">
-        <div class="phone-rotate-glyph">
-          <svg class="phone-svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
-            <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"></line>
-          </svg>
-        </div>
-        <div class="rotate-arrow-glyph">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-          </svg>
-        </div>
-      </div>
-      <div class="orientation-content">
-        <h2 class="orientation-title" style="margin: 0;">Rotate your device to landscape.</h2>
-      </div>
-    </div>
-  </div>
-
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

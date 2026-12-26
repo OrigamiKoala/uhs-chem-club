@@ -610,10 +610,10 @@ const BELLOWS = [
   ['q4-mixtures', 4, 1, "Dalton's Law", 'Partial Pressures Add', 'The total pressure of a mixture of gases is the sum of the partial pressures of its gases.'],
   ['q4-mixtures', 4, 3, 'Mole Fraction', 'A Share of the Moles', 'The moles of one substance in a mixture divided by the total moles. A partial pressure is the mole fraction times the total pressure.'],
   ['q5-speed', 5, 4, 'Effusion', 'Through a Pinhole', 'The escape of a gas through a very small hole. A lighter gas effuses faster because its particles move faster.'],
-  ['q5-speed', 5, 5, "Graham's Law", 'Rate Against Molar Mass', 'The rate of effusion is inversely proportional to the square root of the molar mass. This goes beyond the exam.'],
+  ['q5-speed', 5, 5, "Graham's Law", 'Rate Against Molar Mass', 'The rate of effusion is inversely proportional to the square root of the molar mass.'],
   ['q5-speed', 5, 7, 'Diffusion', 'A Random Walk of Collisions', 'The spreading of one substance through another by the random motion of its particles. It is slow because each collision turns the particle aside.'],
   ['q6-real', 6, 4, 'Ideal Gas and Real Gas', 'Where the Law Stops', 'An ideal gas has particles with no size and no attractions. Every actual gas is a real gas, which departs from the gas law at high pressure and low temperature.'],
-  ['q6-real', 6, 7, 'van der Waals Equation', 'Two Corrections', 'The gas law corrected for the volume of the particles and for the attractions between them: (P + an²/V²)(V − nb) = nRT. This goes beyond the exam.']
+  ['q6-real', 6, 7, 'van der Waals Equation', 'Two Corrections', 'The gas law corrected for the volume of the particles and for the attractions between them: (P + an²/V²)(V − nb) = nRT.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of BELLOWS) {

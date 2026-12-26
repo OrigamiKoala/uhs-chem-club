@@ -14,7 +14,7 @@ writing world code. This file is the short list of what binds a side-quest world
   `src/three/world-data/erebus.json`, `tools/generate-erebus-world.mjs`. Its sites are stage sites
   (`{ id: 'site-1', stage: 1, pos, approachPos, label }`), `[E]` on one fires `pylon:interact`, and
   `setClearedStages(set)` changes what stands there.
-- **Lodestone**, the most recent world built to the current rules: `src/three/lodestone.js`,
+- **Lodestone**, a complete Learn world with benches: `src/three/lodestone.js`,
   `src/three/lodestone/`, `tools/gen-lodestone-layout.mjs`, `tools/verify-lodestone.mjs`. Copy its
   structure for the generator and the verify script. To find everything a world touches:
 
@@ -59,8 +59,9 @@ for it.
   and tray/plate edges), and every site can be walked to from the spawn.
 - **Clean exit cameras.** Leaving a site or stage must orient the player's camera along the walkable path
   toward the next landmark — never 1 m from a blank wall, drum, or crate.
-- **Only lamps are lit.** A lamp is a `lampMark` in the world's `LampPool` with a fixed light count; a
-  changed count recompiles every material. Never add a `PointLight`. Lighting a cleared site must reuse
+- **Only lamps are lit.** A lamp is a `lampMark` in the world's `LampPool`. On desktop WebGPU every lamp has its
+  own clustered light; on WebGL 2 and phones the pool holds a fixed number, because a changed count recompiles
+  every material. Never add a `PointLight`. Lighting a cleared site must reuse
   pool lamps, not add lights.
 - **Draw calls are the budget.** Static props go through `mergeStatic` and `consolidateStatic`; anything
   that moves or is addressed later (a site's cleared state) is marked `noMerge` or `mover`. Shadow maps
@@ -87,7 +88,7 @@ for it.
 - `src/ui/galaxy-map.js` and `src/screens/starmap.js`: the planet's plate (`verify:galaxy`).
 - `src/story/saga.js`: the world's arrival lines and clue.
 - `src/media/manifest.js`: only if a cinematic is added; a missing cinematic must not block play.
-- `package.json`: `verify:<world>` and its place in the `verify` chain.
+- `package.json`: a `verify:<world>` script. `npm run verify` runs every `verify:*` script by itself.
 
 ## Checks
 

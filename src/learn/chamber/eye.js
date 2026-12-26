@@ -64,3 +64,16 @@ export class Eye {
   }
 }
 export const FOV_DEG = FOV * 180 / Math.PI;
+
+/**
+ * The part of a W by H glass that nothing covers. The card stands on the left of a laptop, along the foot of an upright phone and on the right
+ * of a phone held sideways, where a boss's plate stands over it. Each of `top`, `card`, `panel` and `plate` is { l, t, r, b, w } or null.
+ */
+export function freeBox(W, H, { top = null, card = null, panel = null, plate = null }) {
+  let l = 0; let t = top ? top.b : 0; let R = W; let b = H;
+  if (card) { if (card.w > W * 0.55) b = Math.min(b, card.t); else if (card.b - card.t > H * 0.2) { if (card.l > W - card.r) R = Math.min(R, card.l); else l = Math.max(l, card.r); } }
+  if (panel) { if (panel.w > W * 0.7) t = Math.max(t, panel.b); else R = Math.min(R, panel.l); }
+  if (plate && plate.t < H * 0.4 && plate.l < R - 20 && plate.r > l + 20) t = Math.max(t, plate.b);
+  if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
+  return { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 };
+}

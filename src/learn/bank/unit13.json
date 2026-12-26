@@ -305,6 +305,614 @@
           "explanation": "Protons collect in the weaker acid, the one with the higher pKa. That is the acid with 4.8, where the proton is on oxygen."
         }
       ]
+    },
+    "s2-nucleophiles": {
+      "problems": [
+        {
+          "id": "s2-nucleophiles#b1",
+          "quest": "s2-nucleophiles",
+          "question": "Which particle could act as a nucleophile?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{CH4}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{NH4+}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{H+}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{NH3}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Nitrogen in $\\ce{NH3}$ has a lone pair to give. The other three have no lone pair at all."
+        },
+        {
+          "id": "s2-nucleophiles#b2",
+          "quest": "s2-nucleophiles",
+          "question": "Two ions attack the same open carbon in water: $\\ce{CH3O-}$ and $\\ce{CH3S-}$. Which is faster, and why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{CH3O-}$, because oxygen pulls harder"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH3S-}$, because sulfur holds its pairs more loosely"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{CH3O-}$, because it is smaller"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because both have the same charge"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The charge is the same, so size decides. Sulfur is larger, holds its outer pairs more loosely and gives one sooner."
+        },
+        {
+          "id": "s2-nucleophiles#b3",
+          "quest": "s2-nucleophiles",
+          "question": "Which molecule reacts slowest in a one-step substitution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCBr}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(C)Br}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(C)Br}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCBr}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Three carbon groups sit on the carbon that holds bromine, so nothing can get behind it."
+        },
+        {
+          "id": "s2-nucleophiles#b4",
+          "quest": "s2-nucleophiles",
+          "question": "Cyanide, $\\ce{CN-}$, replaces the chlorine in $\\smiles{CC[C@H](C)Cl}$ in one step. What is true of the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Its new group points to the side opposite the old one"
+            },
+            {
+              "id": "b",
+              "label": "Its new group points the same way as the old one"
+            },
+            {
+              "id": "c",
+              "label": "It is an equal mixture of two forms"
+            },
+            {
+              "id": "d",
+              "label": "It still contains chlorine"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The nucleophile comes in from behind, so the carbon turns over. One step gives one form, not a mixture."
+        },
+        {
+          "id": "s2-nucleophiles#b5",
+          "quest": "s2-nucleophiles",
+          "question": "Which group leaves a carbon most readily?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{F-}$, whose acid has a pKa of 3.2"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{OH-}$, whose acid has 15.7"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NH2-}$, whose acid has 38"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Br-}$, whose acid has $-9$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The lower the pKa of its acid, the more readily an ion holds the pair it takes. The strongest acid here is $\\ce{HBr}$."
+        },
+        {
+          "id": "s2-nucleophiles#b6",
+          "quest": "s2-nucleophiles",
+          "question": "An alcohol does not react with $\\ce{NaBr}$ alone, but it does once strong acid is added. What does the acid do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It makes bromide a stronger nucleophile"
+            },
+            {
+              "id": "b",
+              "label": "It takes a proton from the carbon"
+            },
+            {
+              "id": "c",
+              "label": "It puts a proton on oxygen, so water can leave"
+            },
+            {
+              "id": "d",
+              "label": "It dissolves the alcohol"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\ce{OH-}$ is a poor leaving group. With an extra proton on oxygen, the group leaves as neutral water, a weak base."
+        },
+        {
+          "id": "s2-nucleophiles#b7",
+          "quest": "s2-nucleophiles",
+          "question": "The rate of a substitution does not change when the amount of nucleophile is doubled. What does that show?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The nucleophile takes no part in the slow step"
+            },
+            {
+              "id": "b",
+              "label": "The nucleophile is a strong base"
+            },
+            {
+              "id": "c",
+              "label": "The reaction happens in one step"
+            },
+            {
+              "id": "d",
+              "label": "The carbon turns over every time"
+            }
+          ],
+          "answer": "a",
+          "explanation": "If the nucleophile were in the slow step, more of it would speed the reaction up. So the leaving group goes first, by itself."
+        },
+        {
+          "id": "s2-nucleophiles#b8",
+          "quest": "s2-nucleophiles",
+          "question": "Which carbocation has the lowest energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC[CH2+]}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC[CH+]CC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C[C+](C)CC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C[CH+]CC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Its positive carbon has three carbon neighbors that spread the charge. The others have one or two."
+        },
+        {
+          "id": "s2-nucleophiles#b9",
+          "quest": "s2-nucleophiles",
+          "question": "In a one-step elimination, where does the base take the hydrogen from?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The carbon that holds the leaving group"
+            },
+            {
+              "id": "b",
+              "label": "A carbon next to the one with the leaving group, on the opposite side"
+            },
+            {
+              "id": "c",
+              "label": "Any carbon in the molecule"
+            },
+            {
+              "id": "d",
+              "label": "The leaving group itself"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The double bond forms between neighboring carbons. The pair of the bond to hydrogen has to push the group out from the side opposite it."
+        },
+        {
+          "id": "s2-nucleophiles#b10",
+          "quest": "s2-nucleophiles",
+          "question": "$\\smiles{CCC(C)(C)Br}$ reacts once with a small strong base and once with a bulky one. How do the main products compare?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The small base gives the alkene with more carbon groups on its double bond"
+            },
+            {
+              "id": "b",
+              "label": "The bulky base gives the alkene with more carbon groups on its double bond"
+            },
+            {
+              "id": "c",
+              "label": "Both give the same alkene"
+            },
+            {
+              "id": "d",
+              "label": "Only the small base gives an alkene"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A small base gives mostly the alkene of lower energy. A bulky base takes a hydrogen from the outside and gives the other one."
+        },
+        {
+          "id": "s2-nucleophiles#b11",
+          "quest": "s2-nucleophiles",
+          "question": "$\\smiles{CCCCCBr}$ is mixed with $\\ce{I-}$, a weak base that attacks well. What is the main result?",
+          "options": [
+            {
+              "id": "a",
+              "label": "An alkene, by a one-step elimination"
+            },
+            {
+              "id": "b",
+              "label": "A carbocation that rearranges"
+            },
+            {
+              "id": "c",
+              "label": "No reaction"
+            },
+            {
+              "id": "d",
+              "label": "A one-step substitution"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The carbon with bromine is open, and iodide attacks well but hardly takes protons. So it replaces bromine in one step."
+        },
+        {
+          "id": "s2-nucleophiles#b12",
+          "quest": "s2-nucleophiles",
+          "question": "A crowded bromide sits in warm water, with no strong base. A mixture of an alcohol and an alkene forms. What happens when the flask is made hotter?",
+          "options": [
+            {
+              "id": "a",
+              "label": "More of the product is the alcohol"
+            },
+            {
+              "id": "b",
+              "label": "More of the product is the alkene"
+            },
+            {
+              "id": "c",
+              "label": "Only the bromide is left"
+            },
+            {
+              "id": "d",
+              "label": "The mixture stays the same"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Losing a proton leaves more separate particles than taking on water does. Heat favors the path that makes more particles."
+        }
+      ]
+    },
+    "s3-groups": {
+      "problems": [
+        {
+          "id": "s3-groups#b1",
+          "quest": "s3-groups",
+          "question": "Which molecule is an ester?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCC(=O)CC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCOC(=O)CC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCCC(=O)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCOCC}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "An ester has a carbonyl carbon with an oxygen beside it, and that oxygen goes on to another carbon."
+        },
+        {
+          "id": "s3-groups#b2",
+          "quest": "s3-groups",
+          "question": "Which carbonyl carbon takes a pair most readily from a nucleophile?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)C(=O)N}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(C)C(=O)OC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)C(=O)C(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)C=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The aldehyde has only one carbon group in the way. In the amide and the ester, a lone pair beside the carbonyl makes its carbon less positive."
+        },
+        {
+          "id": "s3-groups#b3",
+          "quest": "s3-groups",
+          "question": "$\\ce{BH4-}$ is added to $\\smiles{CC1CCC(=O)CC1}$, and then water. What is the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC1CCC(O)CC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC1CCCCC1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC1CCC(=O)OCC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC1CCC(C)(O)CC1}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Hydride adds to the carbonyl carbon, and the oxygen then takes a proton. The ketone becomes an alcohol."
+        },
+        {
+          "id": "s3-groups#b4",
+          "quest": "s3-groups",
+          "question": "$\\smiles{CN}$ and $\\smiles{CCCC(=O)CCC}$ react in weak acid, and water leaves. What forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCC(O)(CCC)NC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC(CCC)NC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCC(=NC)CCC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCC(=O)NCCC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The nitrogen joins the carbonyl carbon and the oxygen leaves as water. That puts a double bond between carbon and nitrogen: an imine."
+        },
+        {
+          "id": "s3-groups#b5",
+          "quest": "s3-groups",
+          "question": "Which molecule reacts fastest with water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCC(=O)N}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC(=O)Cl}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCC(=O)OC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCC(=O)[O-]}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Chloride leaves most readily, and chlorine gives the least help to the carbonyl carbon. That carbon is the most open to attack."
+        },
+        {
+          "id": "s3-groups#b6",
+          "quest": "s3-groups",
+          "question": "Plenty of $\\ce{CH3MgBr}$ is added to $\\smiles{CCCCC(=O)OCC}$, and acid at the end. What is the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCC(=O)C}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCCC(C)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCCC(=O)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCCC(C)(C)O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The first carbon group pushes out $\\ce{CH3CH2O-}$ and leaves a ketone. The ketone reacts again, so two $\\ce{CH3}$ groups end up on the same carbon."
+        },
+        {
+          "id": "s3-groups#b7",
+          "quest": "s3-groups",
+          "question": "Which alcohol does $\\ce{CrO3}$ in acid water leave unchanged?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCC(C)(C)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(C)CO}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)C(C)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCCCO}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The carbon that holds this $\\ce{OH}$ has no hydrogen to lose, so it cannot be oxidized. The other three each have one or two."
+        },
+        {
+          "id": "s3-groups#b8",
+          "quest": "s3-groups",
+          "question": "Which molecule does $\\ce{AlH4-}$ reduce, but $\\ce{BH4-}$ hardly at all?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCC=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCOCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC(=O)OCC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(=O)CCC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\ce{BH4-}$ is mild: it reduces aldehydes and ketones, and leaves an ester nearly untouched. Neither one reduces an ether."
+        },
+        {
+          "id": "s3-groups#b9",
+          "quest": "s3-groups",
+          "question": "Base takes one proton from $\\smiles{CCC(=O)CC(=O)OC}$. Which hydrogen goes most readily?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One on the carbon between the two carbonyls"
+            },
+            {
+              "id": "b",
+              "label": "One on the $\\ce{CH2}$ beside the ketone alone"
+            },
+            {
+              "id": "c",
+              "label": "One on the $\\ce{CH3}$ at the far left"
+            },
+            {
+              "id": "d",
+              "label": "One on the $\\ce{OCH3}$ group"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The charge left between two carbonyls is shared by both oxygens. The $\\ce{CH2}$ on the ketone's other side has only one carbonyl to share with."
+        },
+        {
+          "id": "s3-groups#b10",
+          "quest": "s3-groups",
+          "question": "Two molecules of $\\smiles{CCCCC=O}$ join in cold base in an aldol reaction. What is the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCC(O)CCCCC=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCCC(O)C(O)CCCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCCC(=O)OCCCCC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCCC(O)C(CCC)C=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The enolate attacks with the carbon next to its carbonyl. The new bond joins that carbon to the other molecule's carbonyl carbon."
+        },
+        {
+          "id": "s3-groups#b11",
+          "quest": "s3-groups",
+          "question": "$\\ce{BH4-}$ is added to $\\smiles{CC(=O)CCCCCC(=O)OC}$, and then water. What is the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(=O)CCCCCCO}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(O)CCCCCC(=O)OC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(O)CCCCCCO}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCCCCCC(=O)OC}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$\\ce{BH4-}$ reduces the ketone and leaves the ester as it was."
+        },
+        {
+          "id": "s3-groups#b12",
+          "quest": "s3-groups",
+          "question": "A Grignard reagent is to be made from $\\smiles{OCCCCCBr}$. Why is its $\\ce{OH}$ covered first?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The $\\ce{OH}$ would leave as water"
+            },
+            {
+              "id": "b",
+              "label": "Magnesium cannot reach the bromine past it"
+            },
+            {
+              "id": "c",
+              "label": "The carbon on magnesium would take the proton of the $\\ce{OH}$"
+            },
+            {
+              "id": "d",
+              "label": "The $\\ce{OH}$ would be oxidized to an aldehyde"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Carbon on magnesium is a very strong base. It takes the nearest acidic proton before it can add to anything else."
+        }
+      ]
     }
   }
 }

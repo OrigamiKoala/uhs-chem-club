@@ -20,6 +20,7 @@ import { shapes } from './plant.js';
 import { rootGeometry } from './trunk.js';
 import { LIVING, DEAD } from './trees.js';
 import { rng, part } from '../ember/kit.js';
+import { STATIONS, ELDER } from './regions/grove-plan.js';
 
 const { cyl, box, tree, limb, between } = shapes;
 const no = false;
@@ -28,6 +29,7 @@ const BODIES = {
   channels(ctx, g, r, at) {
     const { M } = ctx;
     for (const h of Object.values(REGION_HOSTS)) {
+      if (h.region !== at.id) continue;
       const y = landHeight(h.centre[0], h.centre[1]), x = h.centre[0] - at.x, z = h.centre[1] - at.z;
       cyl(ctx, g, 7.4, 7.6, 5.4, M.timberDark, x, y + 2.5, z, 12, no); cyl(ctx, g, 1.2, 8.0, 1.6, M.timber, x, y + 5.9, z, 12, no);
     }
@@ -36,12 +38,17 @@ const BODIES = {
     g.add(limb(ctx, [s[0] - d[1] * 5, 15.5, s[1] + d[0] * 5], [s[0] + d[1] * 5, 15.5, s[1] - d[0] * 5], 0.42, 0.42, M.barkDarkV, { seed: 6, cols: 10, rows: 6 }));
     void r;
   },
-  grove(ctx, g, r) {
+  grove(ctx, g) {
     const { M } = ctx;
-    const trees = [];
-    for (let i = 0; i < 26; i++) { const a = i * 2.399, d = 6 + 8 * Math.sqrt(i); trees.push({ kind: LIVING[i % 3], x: Math.cos(a) * d, y: TAR_LEVEL - 2, z: Math.sin(a) * d, s: 0.85 + r() * 0.4, tall: 0.9 + r() * 0.25, turn: r() * 6.28 }); }
-    g.add(ctx.forest.stand(trees, 'grove-trees'));
-    for (let i = 0; i < 14; i++) { const a = i * 2.399, d = 9 + 9 * Math.sqrt(i); if (i % 3 === 0) cyl(ctx, g, 2.4, 2.5, 0.5, M.rusted, Math.cos(a) * d, 2.4, Math.sin(a) * d, 18, no); }
+    // The trees themselves stand always (`regions/grove-plan.js`); this is the rooms between them, and the floor high on the Elder.
+    const at = Object.fromEntries(STATIONS.map(s => [s.structure, s])), low = (id, y) => [at[id].at[0], at[id].top + y, at[id].at[1]];
+    cyl(ctx, g, 8.6, 8.6, 6.5, M.timber, ...low('great-vat', 3.2), 24, no);
+    cyl(ctx, g, 0.5, 8.0, 2.8, M.timber, ...low('four-trunks', 6.4), 20, no); cyl(ctx, g, 7.5, 7.5, 2.7, M.bark, ...low('four-trunks', 1.3), 12, no);
+    for (const s of [-1, 1]) { const p = at['press-house'], yaw = Math.atan2(p.face[0], p.face[1]), m = box(ctx, g, 8.6, 0.3, 14.2, M.timber, p.at[0] + Math.cos(yaw) * s * 3.4, p.top + 7.1, p.at[1] - Math.sin(yaw) * s * 3.4, no); m.rotation.order = 'YXZ'; m.rotation.set(0, yaw, -s * 0.55); if (s > 0) box(ctx, g, 13.3, 5, 13.2, M.sack, p.at[0], p.top + 2.4, p.at[1], no).rotation.y = yaw; }
+    cyl(ctx, g, 1.2, 9.2, 6.4, M.bark, ...low('turf-house', 3.0), 18, no);
+    cyl(ctx, g, 1.5, 8.4, 4.4, M.sack, ...low('canvas-house', 5.3), 14, no);
+    cyl(ctx, g, 4.6, 7.0, 6.4, M.bark, ...low('bark-house', 3.1), 14, no);
+    cyl(ctx, g, 5.0, 5.0, 0.2, M.timber, ELDER.u, 8.6, ELDER.v, 20, no);
   },
   pools(ctx, g, r) {
     const trees = [];

@@ -17,15 +17,15 @@ The standard is one sentence from the first audit: **figuring out the game must 
 learning the chemistry.** Any idiot should be able to play it. The audience is 12 to 17 and has never taken
 chemistry.
 
-## Coverage is mandatory: EVERY SINGLE stage
+## Cover every stage
 
-The owner wants detailed notes on everything. A review that samples stages is a failed review.
+This review exists so that the owner's next audit finds less, so play every stage instead of sampling.
 
 - **Make a checklist first** from the quest files (`src/learn/quests/<unit>/*.js`, `meta.stageCount`) and
   the curriculum: every quest, every stage number, plus each quest's question card, opening scene,
   reward cards, explainers and Vess debrief. Keep it in the scratchpad and tick items off only when you
   have seen them on screen.
-- **Every stage gets all of this, no exceptions:** the prompt, the tour (every step), the bench
+- **Every stage gets all of this:** the prompt, the tour (every step), the bench
   screenshot, each instrument used, a plausible wrong answer and its miss message, hint rungs 1 to 3
   (rung 3 may need two wrong answers), then the correct solve, the reward card or explainer to its end,
   and the debrief after the last stage. Predict stages and typed stages are not exempt.
@@ -67,7 +67,7 @@ and its Case Pin) is still checked in full.
 
 1. **Checklist, then loop.** For each quest in curriculum order: travel directly to the bench with
    `window.__goDirect('<unitNN>/<questId>')` (bypassing pre-flight and travel), wait for the bench to settle,
-   read the question card, press Start, press TOUR and read every step (loop over buttons in `javascript_exec`
+   read the question card, press Start, press TOUR and read every step (loop over buttons in `javascript_tool`
    to read all steps at once, then also look at the pointer animation with two or three screenshots),
    then play stage 1 to the end, press "Next stage", and repeat for every stage in order. Finish with the
    reward card, explainer and Vess debrief (click Next through every slide, screenshot each at 0.7 scale).
@@ -142,7 +142,7 @@ Do these in order and note as you go, not at the end.
 
 1. **Arrive.** Walk up or teleport. Watch the opening scene and read the question card. Ask: does the
    question follow from the story's premise, and does it lead to what this bench teaches? (The basalt note
-   in `docs/feedback-11-21.md` is the model failure.)
+   in `docs/archive/2026-12-09/feedback/feedback-11-21.md` is the model failure.)
 2. **Read the prompt before touching anything.** Can you say, in your own words, what you are being asked
    to find, and what the words in it mean? Every unfamiliar word, made-up name, or term used before it was
    introduced is a note. Does the prompt hold every fact you need (a ratio such as "2 OH⁻ per
@@ -300,5 +300,5 @@ the few notes that block play outright (a stage that cannot be passed, a control
 ## Depth to aim for
 
 The owner's audits run to roughly one note per stage plus several per quest on tours, explainers and
-debriefs: 40 to 80 notes for a world (Teeter on 12-10 drew about 55, Verdigris on 12-16 about 45). If you finish a world with ten, you skimmed. Go back to the
-stages you passed fastest; those are usually where the answer was given away or the step was busywork.
+debriefs: 40 to 80 notes for a world (Teeter on 12-10 drew about 55, Verdigris on 12-16 about 45). A much shorter list usually means some stages went by too fast: go back to the
+stages you passed fastest; those are usually where the answer was given away or the step was busywork. In the feedback file, write only problems you found.

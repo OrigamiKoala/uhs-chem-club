@@ -1,6 +1,6 @@
 ---
 name: quest-builder
-description: Design and build a complete Avalon side quest (a paid Contract like Quest 1, The Charge Gardens of Erebus) - a puzzle game with its own mechanic and its own walkable world that teaches one chemistry idea to a student who has never taken chemistry. Use this whenever the task is to add, design, plan, extend or rework a side quest, contract, campaign quest, competition quest, "something like Erebus", or a recruiting game for the club, even if the word "quest" is not used. Not for Learn-track benches or worlds (those follow docs/world-build-prompt.md).
+description: Design and build a complete Avalon side quest (a paid Contract like Quest 1, The Charge Gardens of Erebus) - a puzzle game with its own mechanic and its own walkable world that teaches one chemistry idea to a student who has never taken chemistry. Use this whenever the task is to add, design, plan, extend or rework a side quest, contract, campaign quest, competition quest, "something like Erebus", or a recruiting game for the club, even if the word "quest" is not used. Not for Learn-track benches or worlds (those follow "Building a Learn world" in PRODUCT.md).
 ---
 
 # Quest Builder
@@ -32,7 +32,7 @@ Do not reopen these. They were asked and answered.
 |---|---|
 | Mechanic | Each side quest gets **its own** puzzle mechanic, designed around its concept. Do not reuse the Erebus arrow chamber. |
 | Scope of one run | **Full build, no design checkpoint.** Spec, code, server data, 3D Off twin, world, story, checks, docs, in one autonomous run. |
-| XP | **Pays XP like Erebus** and feeds Standings: flat, once per stage, graded by the server. |
+| XP | **Pays XP like Erebus**, toward the player's level: flat, once per stage, graded by the server. |
 | Place | **Its own walkable 3D world**, built to the world rules, with the puzzle entered from sites on the ground. |
 | Audience | Ages 12 to 17, **no chemistry assumed at all**. |
 
@@ -49,9 +49,8 @@ Read `CLAUDE.md` and `PRODUCT.md` first; they win over this file. The ones that 
 
 - **No browser testing.** The owner play-tests. You verify with Node scripts and the individual
   `npm run verify:<name>` scripts.
-- **`npm run build` and the full `npm run verify` empty `dist/`**, where the owner keeps reference art.
-  Run individual verify scripts. If you must build, first copy anything in `dist/` that is not build
-  output to a scratch directory and put it back afterwards.
+- **`npm run build` and the full `npm run verify` empty `dist/`.** It holds only build output, so there is nothing to
+  save first. Reference art lives in `assets-src/art/`.
 - **Archive, never delete.** Retired code, docs or checks move under `archive/<date>/` with a README.
 - **The Learn track pays no XP.** Nothing in `src/learn/` may call `session.addXp`, `api.gradeStage` or
   `api.completeQuest`. Side quest code lives outside `src/learn/` and imports nothing that would pull XP
@@ -216,8 +215,8 @@ because it reads it from the same stage data. Nothing a player can grind.
 
 Erebus pays 650 XP over 20 stages on a rising ladder (15, 15, 20, 20, 25, 25, 30, 30, 30, 35, 35, 35, 35,
 40, 40, 40, 40, 45, 45, 50) plus a completion bonus of 65. Default to the same shape: 12 to 20 stages,
-25 to 35 minutes, a ladder that rises with difficulty, a total near 650 so no contract outweighs
-another in Standings, and a completion bonus of a tenth. Record the figures in the spec, `PRODUCT.md`
+25 to 35 minutes, a ladder that rises with difficulty, a total near 650 so no contract is worth
+much more than another, and a completion bonus of a tenth. Record the figures in the spec, `PRODUCT.md`
 and the Contract Board card, and name the total in the final report, since it is a competition fact the
 owner may want to change.
 

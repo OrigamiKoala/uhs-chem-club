@@ -17,7 +17,7 @@
 | **D6** | **Nomenclature:** Plain industrial English. | *The Fifth* (revealed as *The Catalyst* in Unit 11), *spoil*, *salt husk*, *lamp moth*, *basalt warden*, *The Hopper*, *Case File*. Real chemistry terms from stage one; no fantasy coinage or ciphers. |
 | **D7** | **Star Map Navigation:** Two tabs: `Story` (Learn worlds) and `Contracts` (Campaign sectors and side postings). | Nav remains synchronized with page headers. |
 | **D8** | **Pedagogical Alignment:** Encounters are scientific trials, not obstacle combat. | Teach chemistry clearly using real concepts from stage one; never spoon-feed answers. The specimen provides evidence; the student tests and applies concepts to deduce the answer. If you can delete the specimen and the chemistry is unchanged, the trial is decoration. |
-| **D9** | **Physical Reaction Intuition:** No organic chemistry jargon overload. | Elementary/middle schoolers explore organic reactions via tangible physical mechanics (attraction, limited bond seats, 3D crowding, leaving seats, helper pieces) rather than being scared away by college organic chemistry nomenclature ("alkyl halide", "carbonyl", "nucleophile", "SN1/SN2"). |
+| **D9** | **Physical Reaction Intuition:** No organic chemistry jargon overload. | Elementary/middle schoolers explore organic reactions via tangible physical mechanics (attraction, limited bond seats, 3D crowding, leaving seats, helper pieces) rather than being scared away by college organic chemistry nomenclature ("alkyl halide", "carbonyl", "nucleophile", "SN1/SN2"). Thornmere is the exception: it teaches the big names, each shown before it is named. |
 | **D10** | **Visual and Hands-On Discovery:** Interactive instruments over text walls. | Students discover chemistry through direct manipulation of 3D molecules, dials, and bench instruments to solve story problems, not reading dense textbook lectures. |
 
 ---
@@ -111,7 +111,7 @@ Act IV: WHAT ARE THEY BUILDING? (Units 12–14: Lodestone, Thornmere, Cinder Hal
 
 ### Episode Kit per World (Low-Text Standard)
 Every world acts as a grounded, low-text investigative episode:
-1. **Arrival & Mission (2 lines max, no 3-paragraph walls):** One short sentence stating the concrete mystery on this world (`arrival`), plus one sentence stating what we are testing or fixing (`objective`). Both are said by Vess as subtitles over the world's arrival cutscene (`src/ui/cutscene/`): the incident is shown happening, then the world's own short story plays out on arrival (each world's is different: a chase, a rescue, a blackout, a stakeout), ending on the clue. Show the lore in the picture; the lines stay short.
+1. **Arrival & Mission (2 lines max, no 3-paragraph walls):** One short sentence stating the concrete mystery on this world (`arrival`), plus one sentence stating what we are testing or fixing (`objective`). Both are said by Vess as subtitles over the world's briefing film (`tools/briefing-films/`, played by `src/ui/cutscene-player.js`): the incident is shown happening, then the world's own short story plays out on arrival (each world's is different: a chase, a rescue, a blackout, a stakeout), ending on the clue. Show the lore in the picture; the lines stay short.
 2. **Stage 1 Quest Hooks (`stage-story.js`):** One concrete sentence on Stage 1 only, using visible props and zero fancy jargon.
 3. **Four Honest Quest Roles (`quest-story.js`):** Every quest is tagged `Direct Clue`, `Station Fix`, `Toolkit`, or `Boss Payoff`. Foundational `Toolkit` benches never get contrived villain excuses and omit a Case Pin.
 4. **Case Pins (`quest-story.js`):** Short plain takeaways (≤16 words, no `"Filed:"` prefix) stamped to the Case Board on `Direct Clue`, `Station Fix`, and `Boss Payoff` quests.
@@ -237,7 +237,7 @@ A lead or a step that uses a word below carries that gate in its `requires`. Che
 
 ### Epilogue: "The Crews Come Home" (after the Cinder Halo boss)
 
-A 2D canvas cutscene, paced Next/Back/Skip; reduced motion shows last frames. Vess speaks every line as a subtitle.
+A film, made the way the briefings are (`tools/briefing-films/`) and paced Next/Back/Skip; reduced motion shows last frames. Vess speaks every line as a subtitle.
 
 - **Baseline (always, and the whole ending at 3D Off or with no thread complete):** the core is shut down and cooling; Fifth crews walk
   up the Avalon's ramp and are given blankets and medics; the Council's charter seal is shown under the manifest page. Lines: "The core

@@ -34,7 +34,7 @@ Quick reference for club officers during live showcase meetings or quest release
 2. If you choose to raise the cap:
    - Open **Avalon DB** spreadsheet -> `Config` tab.
    - Change `team_slot_cap` from `12` to `14` or `16`.
-   - **Rule:** Always raise all 4 teams equally, or team normalization will skew leaderboards.
+   - **Rule:** Always raise all 4 teams equally, or the server's normalized guild scores will be skewed.
 
 ---
 
@@ -42,7 +42,7 @@ Quick reference for club officers during live showcase meetings or quest release
 
 1. Open `#/admin` -> **Force Rename**.
 2. Enter the player's ID or name, provide a replacement (e.g. `Explorer-42`), and enter the reason.
-3. Changes immediately apply to all public leaderboards.
+3. The new name applies at once everywhere it is shown.
 4. The replacement is permanently recorded in the `NameHistory` and `AuditLog` tabs.
 
 ---

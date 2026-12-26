@@ -1,0 +1,198 @@
+{
+ "fps": 24,
+ "films": {
+  "intro": {
+   "worlds": [
+    "tallow",
+    "bellows",
+    "kettle"
+   ],
+   "shots": [
+    { "dur": 6.4, "say": 0 },
+    { "dur": 7.6, "say": 1 },
+    { "dur": 8, "say": 2 },
+    { "dur": 6.4, "say": 3 }
+   ]
+  },
+  "erebus": {
+   "place": "Charge Gardens",
+   "worlds": [
+    "erebus"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5 },
+    { "dur": 4.8 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit01": {
+   "place": "Salt refinery",
+   "worlds": [
+    "tallow"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit02": {
+   "place": "Glacier lighthouses",
+   "worlds": [
+    "lanternfall"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.2 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit03": {
+   "place": "Basalt quarry",
+   "worlds": [
+    "ligar"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.6 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit04": {
+   "place": "Cloud-deck fuel rig",
+   "worlds": [
+    "bellows"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit05": {
+   "place": "Volcano heat pipes",
+   "worlds": [
+    "ember"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit06": {
+   "place": "Shipping canals",
+   "worlds": [
+    "mirrowen"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5, "say": "The Avalon settles onto the quay beside the locked supply boats." },
+    { "dur": 5.6, "say": "Even the icebreaker tug rides up onto the barrier without leaving a crack." },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit07": {
+   "place": "Iron foundry",
+   "worlds": [
+    "kettle"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5 },
+    { "dur": 5.6 },
+    { "dur": 5, "say": "objective" }
+   ]
+  },
+  "unit08": {
+   "place": "Salt ponds",
+   "worlds": [
+    "teeter"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5 },
+    { "dur": 5.6 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit09": {
+   "place": "Marsh radio fort",
+   "worlds": [
+    "verdigris"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5 },
+    { "dur": 5.6 },
+    { "dur": 4.8, "say": "objective" }
+   ]
+  },
+  "unit10": {
+   "place": "Salt marsh grid",
+   "worlds": [
+    "brinewire"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 5, "say": "objective" }
+   ]
+  },
+  "unit11": {
+   "place": "Fuel towers",
+   "worlds": [
+    "quicklight"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 5, "say": "objective" }
+   ]
+  },
+  "unit12": {
+   "place": "Iron canyon",
+   "worlds": [
+    "lodestone"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.6 },
+    { "dur": 5, "say": "objective" }
+   ]
+  },
+  "unit13": {
+   "place": "Swamp outpost",
+   "worlds": [
+    "thornmere"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.6 },
+    { "dur": 5, "say": "objective" }
+   ]
+  },
+  "unit14": {
+   "place": "Old reactor station",
+   "worlds": [
+    "cinderhalo"
+   ],
+   "shots": [
+    { "dur": 5.2, "say": "arrival" },
+    { "dur": 5.4 },
+    { "dur": 5.6 },
+    { "dur": 5, "say": "objective" }
+   ]
+  }
+ }
+}

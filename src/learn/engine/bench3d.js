@@ -26,7 +26,8 @@ import { boltLine } from '../../three/materials/pbr-kit.js';
 import { registerBenchViewer, unregisterBenchViewer, takeGaze, cameraShake } from './bench-host.js';
 import { soundscape } from '../../audio/soundscape.js';
 import { FoeLayer3D } from './encounter3d.js';
-import { planLeanIn, chromeReserve, PLATE_ZONE, LEAN } from './lean.js';
+import { planLeanIn, leanFov, chromeReserve, PLATE_ZONE, LEAN } from './lean.js';
+import { phoneView } from '../../ui/phone-view.js';
 import { getRoom } from './rooms.js';
 import { TEXT_RES, TEXT_ANISO } from './text-res.js';
 export { TEXT_RES, TEXT_ANISO };
@@ -1109,6 +1110,7 @@ export class BenchViewer3D {
     const choice = rect(document.querySelector('.lq-tchoice .lq-pickbar:not([hidden])'));
     const top = Math.min(dock ? dock.top : Infinity, choice ? choice.top : Infinity);
     if (Number.isFinite(top)) out.bottom = Math.max(0, Math.ceil(vp.h - top) + 6);
+    this.reservePhone(vp, out, rect);
     // The briefing docks down one edge on stage 1 (and only there, plan §2): the
     // table belongs in the rest of the width.
     const modal = document.getElementById?.('modal-container');
@@ -1122,6 +1124,22 @@ export class BenchViewer3D {
   }
 
   /**
+   * A phone has no glass to spare for a plate over the table (`styles/mobile-bench.css`): sideways the answers, the messages and the
+   * tour card stand in a column down the right edge, upright they stand on the dock, and the table is framed clear of all of them.
+   */
+  reservePhone(vp, out, rect) {
+    const view = phoneView();
+    if (!view) return;
+    const row = rect(document.querySelector('.lq-tdock-row'));
+    const beside = ['.lq-tchoice', '.lq-tmsg', '.lq-tour-card'].map(s => rect(document.querySelector(s))).filter(Boolean);
+    if (row) out.bottom = Math.ceil(vp.h - row.top) + 6;
+    if (view === 'sideways') { for (const b of beside) out.right = Math.max(out.right, Math.ceil(vp.w - b.left) + 6); return; }
+    for (const b of beside) out.bottom = Math.max(out.bottom, Math.ceil(vp.h - b.top) + 6);
+    const boss = rect(document.querySelector('.boss-hud'));
+    if (boss) out.top = Math.max(out.top, Math.ceil(boss.bottom) + 6);
+  }
+
+  /**
    * Solve the leaned-in pose for the current glass and chrome (bench frame).
    * @param {{zones?: object[], viewport?: {w: number, h: number}, reserve?: object, pitchDeg?: number}} [opts]
    */
@@ -1129,7 +1147,8 @@ export class BenchViewer3D {
     const viewport = opts.viewport || this.leanViewport();
     const reserve = opts.reserve || this.measureLeanReserve(viewport);
     const zones = opts.zones || this.leanZones || [PLATE_ZONE];
-    const pose = planLeanIn({ zones, viewport, reserve, fov: this.camera.fov || 55, pitchDeg: opts.pitchDeg ?? this.leanPitchDeg, minDist: opts.minDist ?? this.leanMinDist, frontZ: opts.frontZ ?? this.leanFrontZ });
+    const fov = leanFov(this._standFov || this.camera.fov || 55, viewport);
+    const pose = planLeanIn({ zones, viewport, reserve, fov, pitchDeg: opts.pitchDeg ?? (viewport.h > viewport.w ? Math.max(LEAN.uprightPitchDeg, this.leanPitchDeg ?? 0) : this.leanPitchDeg), minDist: opts.minDist ?? this.leanMinDist, frontZ: opts.frontZ ?? (viewport.h > viewport.w ? null : this.leanFrontZ) });
     pose.key = JSON.stringify([viewport, reserve, zones]);
     return pose;
   }
@@ -1164,9 +1183,10 @@ export class BenchViewer3D {
     const first = !this.leaning;
     if (first) {
       this._standY = cam.position.y;
+      this._standFov = cam.fov;
       this.lean = {
         pose, t: 0, tween, sinceFit: 0, key: pose.key,
-        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(),
+        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(), fromFov: cam.fov,
         look: { yaw: 0, pitch: 0, release: false }, ref: null, wrote: null
       };
       this.leaning = true;
@@ -1182,7 +1202,7 @@ export class BenchViewer3D {
       // A re-solve (the chrome moved): fly on from wherever the camera is.
       Object.assign(this.lean, {
         pose, t: 0, tween: opts.instant ? 0 : Math.min(tween, 0.25), key: pose.key,
-        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(), released: false, hold: null, touched: false
+        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(), fromFov: cam.fov, released: false, hold: null, touched: false
       });
       this._syncedLeanToFps = false;
       this.playerControlled = false;
@@ -1222,6 +1242,8 @@ export class BenchViewer3D {
     this.lean = null;
     this.leaning = false;
     this.gaze = null;
+    this.setFov(this._standFov);
+    this._standFov = null;
     if (typeof document !== 'undefined') document.body?.classList?.remove?.('bench-leaning');
     if (walked && this.inWorld) {
       this.playerControlled = true;
@@ -1238,6 +1260,12 @@ export class BenchViewer3D {
       this.applyCamera();
     }
     this.onLeanChange?.(false);
+  }
+
+  setFov(fov) {
+    if (!fov || this.camera.fov === fov) return;
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
   }
 
   /** A drag on empty table while leaned in: swing a little, settle back on release. */
@@ -1316,6 +1344,7 @@ export class BenchViewer3D {
     const e = t * t * (3 - 2 * t);
     cam.position.lerpVectors(L.fromPos, toPos, e);
     cam.quaternion.slerpQuaternions(L.fromQuat, toQuat, e);
+    this.setFov(L.fromFov + (L.pose.fov - L.fromFov) * e);
     if (t >= 1 && this.inWorld && this.fpsControls && !this._syncedLeanToFps) {
       this._syncedLeanToFps = true;
       this.fpsControls.syncFromCamera();
@@ -1428,8 +1457,8 @@ export class BenchViewer3D {
   refitLean() {
     const L = this.lean;
     if (!L) return;
-    const pose = this.solveLean();
-    if (pose.key === L.key) return;
+    const viewport = this.leanViewport();
+    if (JSON.stringify([viewport, this.measureLeanReserve(viewport), this.leanZones || [PLATE_ZONE]]) === L.key) return;
     this.leanIn({});
   }
 
@@ -1438,7 +1467,8 @@ export class BenchViewer3D {
     const L = this.lean;
     if (!L) return;
     L.sinceFit += delta;
-    if (!L.released && L.sinceFit > 0.2) {
+    // Once the player has turned the view it is theirs, except on a phone, where a plate would then stand on the table.
+    if (L.sinceFit > 0.2 && (!L.touched || phoneView())) {
       L.sinceFit = 0;
       this.refitLean();
     }
@@ -1601,6 +1631,7 @@ export class BenchViewer3D {
     if (this.leaning && typeof document !== 'undefined') document.body?.classList?.remove?.('bench-leaning');
     this.lean = null;
     this.leaning = false;
+    this.setFov(this._standFov);
     window.removeEventListener('keydown', this._onLeanKey);
     this.hideInstrumentHalos();
     unregisterBenchViewer(this);

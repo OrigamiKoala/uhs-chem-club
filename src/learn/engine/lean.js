@@ -32,6 +32,8 @@ export const LEAN = Object.freeze({
   /** A table with its instrument at the near edge and its options beyond (`table/near.js`): looked at more from above, so
    * the far words lose less to the slant (about a sixth more height at the far edge, the near edge as it was). */
   nearPitchDeg: 63,
+  /** On a glass taller than it is wide the table is as wide as the glass and has height to spare: looked at from higher up, it takes more of it. */
+  uprightPitchDeg: 74,
   minDist: 0.8,
   maxDist: 9,
   /** Fraction of the free glass left empty round the zones. */
@@ -57,6 +59,19 @@ export function chromeReserve(w, h) {
 }
 
 const DEG = Math.PI / 180;
+
+/** The narrowest field across, in degrees, and the tallest a phone held upright may open to for it. */
+const UPRIGHT_ACROSS = 50;
+const UPRIGHT_MAX = 94;
+
+/**
+ * The vertical field a leaned-in camera takes. On a glass taller than it is wide the standing field is so narrow across that the whole
+ * table would need the camera metres back, through the wall behind the player; it opens until the table fits from the usual distance.
+ */
+export function leanFov(standing, { w, h }) {
+  if (w >= h) return standing;
+  return Math.max(standing, Math.min(UPRIGHT_MAX, 2 * Math.atan(Math.tan(UPRIGHT_ACROSS * DEG / 2) * h / w) / DEG));
+}
 
 /** The corners of every used zone, on the plate's surface. */
 function cornersOf(zones, y) {

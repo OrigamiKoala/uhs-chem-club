@@ -22,16 +22,16 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "509516:348009b:79c4e2cb",
+  "hash": "508764:57ae1513:f7c1b305",
   "groundHash": "40528:1764b892:39c36cfd",
-  "occluderTriangles": 509516,
+  "occluderTriangles": 508764,
   "coverBoxes": 8,
   "mean": {
     "sun": 0.904,
     "sky": 0.921,
     "bounce": 0.08
   },
-  "bytes": 723399,
+  "bytes": 723323,
   "command": "node tools/bake-lightmaps.mjs thornmere",
   "probes": {
     "version": 7,
@@ -54,7 +54,7 @@
     "hMin": -1.534,
     "hMax": 5.6,
     "rays": 192,
-    "hash": "509516:348009b:79c4e2cb",
+    "hash": "508764:57ae1513:f7c1b305",
     "probes": {
       "traced": 186680,
       "solid": 1211,
@@ -62,10 +62,10 @@
       "shutIn": 381,
       "shutInRind": 330,
       "neutral": 0,
-      "facesBeyondSheets": 8182
+      "facesBeyondSheets": 8180
     },
     "mean": 0.98,
     "min": 0.2,
-    "bytes": 761167
+    "bytes": 760818
   }
 }

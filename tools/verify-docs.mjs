@@ -2,13 +2,15 @@
  * verify-docs.mjs — the docs may not drift from the code.
  *
  * Holds PRODUCT.md's counts to the curriculum registry, keeps retired wording out of the
- * four live docs, and checks that every file path the docs name still exists.
+ * live docs, and checks that every file path the docs name still exists. A missing path that
+ * git ignores is skipped: it is made on each machine, so a fresh checkout does not have it.
  *
  * Run with `npm run verify:docs`.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +85,9 @@ const LIVE_DOCS = ['PRODUCT.md', 'CLAUDE.md', 'DESIGN.md', 'README.md', 'docs/en
 /* ---- every path a doc names still exists ---- */
 {
   const roots = /^(docs|src|tools|archive|apps-script|api|public|assets-src)\//;
+  // Asked with and without the end slash: an ignore rule for a folder does not match a missing path without one.
+  const ignored = p => spawnSync('git', ['check-ignore', '--', p, `${p.replace(/\/$/, '')}/`], { cwd: root }).status === 0;
+  const skipped = new Set();
   let bad = 0, seen = 0;
   for (const f of LIVE_DOCS) {
     const text = read(f);
@@ -91,10 +96,12 @@ const LIVE_DOCS = ['PRODUCT.md', 'CLAUDE.md', 'DESIGN.md', 'README.md', 'docs/en
       if (!roots.test(p) || /[*<>{}…\[]|\.\.\.|\$/.test(p)) continue;
       seen++;
       const hit = fs.existsSync(path.join(root, p)) || fs.existsSync(path.join(root, p.replace(/\/$/, '')));
+      if (!hit && ignored(p)) { seen--; skipped.add(p); continue; }
       if (!hit) { fail(`${f} names ${p}, which does not exist`); bad++; }
     }
   }
   if (!bad) ok(`${seen} file paths named in the live docs all exist`);
+  if (skipped.size) ok(`skipped, not on this machine and ignored by git: ${[...skipped].join(', ')}`);
 }
 
 /* ---- the chain runs this check ---- */

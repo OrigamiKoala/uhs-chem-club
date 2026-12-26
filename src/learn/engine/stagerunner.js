@@ -644,8 +644,9 @@ export function createRunner(container, ctx, cfg) {
         skin: ctx?.world?.id || cfg.skin || (typeof location !== 'undefined' && location.hash.match(/unit\d+/)?.[0]) || null
       });
     }
-    tabletop.setState(viewOf(state.table), { stageIndex: index, newStage: true, undo: history.length });
+    // The choice bar first: the table is framed in the glass it leaves.
     showChoice();
+    tabletop.setState(viewOf(state.table), { stageIndex: index, newStage: true, undo: history.length });
     // A built bench takes a while to stand up; say so until its first frames are drawn, so a black pane is not read as a broken one.
     if (benchesAre3D() && typeof document !== 'undefined' && !(tabletop.elapsed > 0.1) && !document.querySelector('.lq-building')) {
       const note = document.createElement('p');

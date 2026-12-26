@@ -92,7 +92,7 @@ Update in the same bench step: `meta.stageCount`; `SOLUTIONS` and `MISSES`; `VOC
 
 Archive what you remove under `archive/2026-11-11/<world>/` with a `README.md` saying what it was and why it went (never `git rm` working code or docs; `archive/` is not built or verified).
 
-**Shared files: do not edit them.** `CLAUDE.md`, `PRODUCT.md`, `docs/plans/world-plans.md`, `docs/engineering/engine-and-worlds.md`, `docs/AP-coverage-audit.md` and `docs/general-problems.md` are reconciled once, by the close-out session, from the world files. Put count changes, doctrine changes and engine lessons under "For close-out" in your world file. The exception is a count that a check you must run compares against (`verify:docs` reads the `facts` comment in `PRODUCT.md`): change that one value and note it.
+**Shared files: do not edit them.** `CLAUDE.md`, `PRODUCT.md`, `docs/archive/2026-12-09/plans/world-plans.md`, `docs/engineering/engine-and-worlds.md`, `docs/archive/2026-12-13/AP-coverage-audit.md` and `docs/archive/2026-12-13/general-problems.md` are reconciled once, by the close-out session, from the world files. Put count changes, doctrine changes and engine lessons under "For close-out" in your world file. The exception is a count that a check you must run compares against (`verify:docs` reads the `facts` comment in `PRODUCT.md`): change that one value and note it.
 
 Shared code (`src/learn/engine/`, `src/learn/table/*.js` outside your world's kits, `tools/verify-learn.mjs`, `tools/verify-table.mjs`, `tools/verify-bench.mjs`): change only what your world needs, keep every other world's behaviour, and list each change under "For close-out". `atoms.js` and `mass.js` serve Tallow, Ligar and Kettle; `eqdata.js` serves Teeter and Verdigris; `pans-3d.js` serves Teeter, Ember Reach and Mirrowen.
 
@@ -100,10 +100,10 @@ Do not `git stash`. Do not commit unless the prompt you were given says to.
 
 ## 8. Checks
 
-Run parts singly; `npm run verify` stops at the first failure and ends with a build. Baseline results from before the pass are in `PROGRESS.md`: a failure listed there is not yours, and you do not need to rediscover it.
+Run parts singly while you work; `npm run verify` runs every check, lists all the failures, and builds only if they all pass. Baseline results from before the pass are in `PROGRESS.md`: a failure listed there is not yours, and you do not need to rediscover it.
 
 - After each bench: `npm run verify:learn`, `npm run verify:table`, `npm run verify:<world>`.
-- Once at the end of the world: those three, plus `npm run verify:teaching`, `npm run verify:bench`, `npm run verify:story`, `npm run verify:docs`, `npm run build`. The build wipes `dist/`; if `dist/art` exists, move it out first and put it back after.
+- Once at the end of the world: those three, plus `npm run verify:teaching`, `npm run verify:bench`, `npm run verify:story`, `npm run verify:docs`, `npm run build`. The build empties `dist/`, which holds only build output.
 - Do not weaken the XP, answer-leak, overlap, geometry or phone-size checks. A teaching ratchet or word check that blocks a real improvement may be changed; say so in the world file.
 - Report only what you ran. If a check fails and you could not fix it, say so with the failing line.
 
@@ -112,7 +112,7 @@ Run parts singly; `npm run verify` stops at the first failure and ends with a bu
 Usage is limited. Read what the step needs and nothing more.
 
 - Find faults with `teaching-report`, not by reading quest files end to end. Read a quest file one bench at a time, in chunks.
-- Do not read: `docs/general-problems.md`, the audits (`docs/*-audit.md`), the 2026-11-06 records (`docs/teaching-pass/<World>.md`), `docs/archive/`, `docs/plans/*`, `PRODUCT.md`, or other worlds' quest files. Your world file already carries what matters from them. Open one only when the world file points to a section of it.
+- Do not read: `docs/archive/2026-12-13/general-problems.md`, the audits (`docs/*-audit.md`), the 2026-11-06 records (`docs/teaching-pass/<World>.md`), `docs/archive/`, `docs/plans/*`, `PRODUCT.md`, or other worlds' quest files. Your world file already carries what matters from them. Open one only when the world file points to a section of it.
 - Do not print whole check logs; pipe to `tail -30` or grep for `FAIL`.
 - Write to the world file and `PROGRESS.md` after every bench, so a session that is cut off can be resumed by a new one.
 

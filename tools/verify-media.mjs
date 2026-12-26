@@ -1,11 +1,12 @@
 /**
- * verify-media.mjs — Integrity check for pixel-art loops, cinematics, and video-free codebase.
+ * verify-media.mjs — Integrity check for pixel-art loops and cinematics, and that the only videos are the briefing films.
  *
  * Verifies that:
  * 1. Every entry in MEDIA_MANIFEST has required fields (id, kind, scene, poster) and maps to a scene in PIXEL_SCENES.
  * 2. Every cinematic has a positive duration and a non-empty, well-formed caption track.
  * 3. Every pixel scene renders cleanly (no throws, no NaN coordinates, draws pixels) across sample timestamps.
- * 4. No generated .mp4/.webm files remain under public/ or assets-src/, and no <video or /video/ markup exists in src/.
+ * 4. No .mp4/.webm files are under public/ or assets-src/, and no <video or /video/ markup is in src/, but for the briefing films: the ones
+ *    named in src/ui/cutscene/films.json, played by src/ui/cutscene-player.js (`verify:films` checks the films themselves).
  */
 
 import fs from 'fs';
@@ -17,6 +18,7 @@ import { PIXEL_SCENES } from '../src/pixel/scenes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
+const BRIEFINGS = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)));
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };
@@ -130,7 +132,7 @@ function walkFiles(dir, out = []) {
 
 for (const dir of ['public', 'assets-src']) {
   for (const file of walkFiles(path.join(ROOT, dir))) {
-    if (/\.(mp4|webm|mov)$/i.test(file)) {
+    if (/\.(mp4|webm|mov)$/i.test(file) && !BRIEFINGS.has(path.relative(ROOT, file))) {
       fail(`video/media file still exists: ${path.relative(ROOT, file)}`);
     }
   }
@@ -140,7 +142,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'))) {
   if (!/\.(js|mjs|css|html)$/i.test(file)) continue;
   const text = fs.readFileSync(file, 'utf8');
   const codeOnly = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-  if (/<video\b/i.test(codeOnly)) {
+  if (/<video\b/i.test(codeOnly) && path.relative(ROOT, file) !== 'src/ui/cutscene-player.js') {
     fail(`<video> tag found in ${path.relative(ROOT, file)}`);
   }
   if (/\/video\/[a-z0-9_-]+\.(mp4|webm|jpg)/i.test(codeOnly)) {
@@ -149,7 +151,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'))) {
 }
 
 if (failures === 0) {
-  ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; zero video assets`);
+  ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; no video but the ${BRIEFINGS.size} briefing films`);
 }
 
 console.log(`\n${failures === 0 ? 'MEDIA OK' : failures + ' PROBLEM(S) FOUND'}`);

@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { keepDroppedArt } from './tools/lib/keep-dropped-art.mjs';
 
 export default defineConfig({
   // ONE COPY OF THREE. Every bare `three` import (ours and the addons') resolves to the WebGPU build,
@@ -16,6 +17,7 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000
   },
   plugins: [
+    keepDroppedArt(),
     {
       name: 'api-middleware',
       configureServer(server) {

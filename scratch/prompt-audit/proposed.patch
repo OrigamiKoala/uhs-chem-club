@@ -1,0 +1,280 @@
+--- a/.agents/skills/playtest-review/SKILL.md
++++ b/.agents/skills/playtest-review/SKILL.md
+@@ -19,5 +19,5 @@
+ 
+-## Coverage is mandatory: EVERY SINGLE stage
++## Cover every stage
+ 
+-The owner wants detailed notes on everything. A review that samples stages is a failed review.
++This review exists so that the owner's next audit finds less, so play every stage instead of sampling.
+ 
+@@ -27,3 +27,3 @@
+   have seen them on screen.
+-- **Every stage gets all of this, no exceptions:** the prompt, the tour (every step), the bench
++- **Every stage gets all of this:** the prompt, the tour (every step), the bench
+   screenshot, each instrument used, a plausible wrong answer and its miss message, hint rungs 1 to 3
+@@ -69,3 +69,3 @@
+    `window.__goDirect('<unitNN>/<questId>')` (bypassing pre-flight and travel), wait for the bench to settle,
+-   read the question card, press Start, press TOUR and read every step (loop over buttons in `javascript_exec`
++   read the question card, press Start, press TOUR and read every step (loop over buttons in `javascript_tool`
+    to read all steps at once, then also look at the pointer animation with two or three screenshots),
+@@ -144,3 +144,3 @@
+    question follow from the story's premise, and does it lead to what this bench teaches? (The basalt note
+-   in `docs/feedback-11-21.md` is the model failure.)
++   in `docs/archive/2026-12-09/feedback/feedback-11-21.md` is the model failure.)
+ 2. **Read the prompt before touching anything.** Can you say, in your own words, what you are being asked
+@@ -302,3 +302,3 @@
+ The owner's audits run to roughly one note per stage plus several per quest on tours, explainers and
+-debriefs: 40 to 80 notes for a world (Teeter on 12-10 drew about 55, Verdigris on 12-16 about 45). If you finish a world with ten, you skimmed. Go back to the
+-stages you passed fastest; those are usually where the answer was given away or the step was busywork.
++debriefs: 40 to 80 notes for a world (Teeter on 12-10 drew about 55, Verdigris on 12-16 about 45). A much shorter list usually means some stages went by too fast: go back to the
++stages you passed fastest; those are usually where the answer was given away or the step was busywork. In the feedback file, write only problems you found.
+--- a/.agents/skills/quest-builder/SKILL.md
++++ b/.agents/skills/quest-builder/SKILL.md
+@@ -2,3 +2,3 @@
+ name: quest-builder
+-description: Design and build a complete Avalon side quest (a paid Contract like Quest 1, The Charge Gardens of Erebus) - a puzzle game with its own mechanic and its own walkable world that teaches one chemistry idea to a student who has never taken chemistry. Use this whenever the task is to add, design, plan, extend or rework a side quest, contract, campaign quest, competition quest, "something like Erebus", or a recruiting game for the club, even if the word "quest" is not used. Not for Learn-track benches or worlds (those follow docs/world-build-prompt.md).
++description: Design and build a complete Avalon side quest (a paid Contract like Quest 1, The Charge Gardens of Erebus) - a puzzle game with its own mechanic and its own walkable world that teaches one chemistry idea to a student who has never taken chemistry. Use this whenever the task is to add, design, plan, extend or rework a side quest, contract, campaign quest, competition quest, "something like Erebus", or a recruiting game for the club, even if the word "quest" is not used. Not for Learn-track benches or worlds (those follow "Building a Learn world" in PRODUCT.md).
+ ---
+--- a/.agents/skills/quest-builder/references/erebus-anatomy.md
++++ b/.agents/skills/quest-builder/references/erebus-anatomy.md
+@@ -154,9 +154,7 @@
+ 
+-At the time of writing:
++As of 2026-12-26:
+ 
+-- **Client:** `screens/quest.js` (`QUEST_ID`), `router.js` (`/quest`, `voyageTargetFor`), `session.js`
+-  (stage reached, `avalon_q1_stage_reached`), `guest.js`, `screens/contracts.js` (a literal `CONTRACTS`
+-  array and stat row), `starmap.js`, `bridge.js`, `quarters.js`, `casefile.js`, `demo.js`,
+-  `story/lore.js`, `ui/field-manual.js`, `ui/gardens-map.js`, `three/stage.js` (`worldFor`,
+-  `enterWorldScene`).
++- **Client:** `session.js` (`avalon_q1_stage_reached` and the saved `q1` progress), `guest.js` (a missing id
++  means `q1`), `ui/field-manual-terms.js`. The quest screen is archived, `#/quest` redirects to
++  `#/contracts`, and `screens/contracts.js` holds the board's cards.
+ - **Proxy:** `api/[...route].js` answers every quest route from `CANONICAL_STAGES_20` and ignores the
+@@ -165,4 +163,3 @@
+   to `q1`; `Db.gs` and `Events.gs` read `active_quest`.
+-- **Checks:** `verify-stages.mjs`, `verify-flows.mjs`, `verify-sync.mjs`, `verify-story.mjs`,
+-  `verify-geometry.mjs`.
++- **Checks:** `verify-flows.mjs`, `verify-sync.mjs`.
+ 
+@@ -170,3 +167,3 @@
+ 
+-Leave Erebus's own files where they are; give it a registry entry that points at them. New quests go in
++Erebus's quest code is archived; leave it there and give it no registry entry. New quests go in
+ their own folder. If an earlier run of this skill already built this, follow what exists instead.
+@@ -193,3 +190,3 @@
+   id, including a retired one.
+-- **Route:** `#/contract/:questId`, rendered by the registry entry's `screen.js`. `#/quest` stays Erebus.
++- **Route:** `#/contract/:questId`, rendered by the registry entry's `screen.js`. `#/quest` redirects to the Contracts board.
+ - **One source for stage data.** `stages.js` is it. The proxy imports it (as `verify-stages.mjs` already
+@@ -229,3 +226,3 @@
+ answer and require a refusal); the 3D Off view produces the same payload for the same solution; XP sums
+-to the registry's total; the generated server file is current. Add it to the `verify` chain in
+-`package.json`.
++to the registry's total; the generated server file is current. Add it to
++`package.json` as `verify:<questId>`; `npm run verify` runs every `verify:*` script.
+--- a/.agents/skills/quest-builder/references/game-design.md
++++ b/.agents/skills/quest-builder/references/game-design.md
+@@ -23,4 +23,4 @@
+ Do not pick a concept another contract already covers (Erebus: charge attraction, steric crowding,
+-mechanism order). A Learn world covering the same topic is fine: the Learn road teaches it rigorously
+-with real terms; a side quest lets someone feel it with none.
++mechanism order). A Learn world covering the same topic is fine: the Learn road teaches it
++rigorously and in full; a side quest lets someone feel one idea of it, with each real term glossed where it is first needed.
+ 
+@@ -96,3 +96,3 @@
+ | Reaction rate and collisions | Only hits that are hard enough and aimed right react | Aim and set speed so pieces meet at the right face; crowding and heat change the odds |
+-| Gas behaviour | Moving particles push on walls; less room or more speed means more push | Size and heat chambers so a piston or valve reaches a mark without bursting |
++| Gas behaviour | Moving particles hitting the walls make pressure; a smaller volume or faster particles means more pressure | Size and heat chambers so a piston or valve reaches a mark without bursting |
+ | Polymers | The same link, repeated; two-ended pieces chain, three-ended pieces net | Choose and join pieces to grow a chain with a wanted stiffness or stretch |
+--- a/.agents/skills/quest-builder/references/world-build.md
++++ b/.agents/skills/quest-builder/references/world-build.md
+@@ -61,4 +61,5 @@
+   toward the next landmark — never 1 m from a blank wall, drum, or crate.
+-- **Only lamps are lit.** A lamp is a `lampMark` in the world's `LampPool` with a fixed light count; a
+-  changed count recompiles every material. Never add a `PointLight`. Lighting a cleared site must reuse
++- **Only lamps are lit.** A lamp is a `lampMark` in the world's `LampPool`. On desktop WebGPU every lamp has its
++  own clustered light; on WebGL 2 and phones the pool holds a fixed number, because a changed count recompiles
++  every material. Never add a `PointLight`. Lighting a cleared site must reuse
+   pool lamps, not add lights.
+@@ -89,3 +90,3 @@
+ - `src/media/manifest.js`: only if a cinematic is added; a missing cinematic must not block play.
+-- `package.json`: `verify:<world>` and its place in the `verify` chain.
++- `package.json`: a `verify:<world>` script. `npm run verify` runs every `verify:*` script by itself.
+ 
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -9 +9,2 @@
+ - `quest-builder`: design and build a side quest (a paid Contract, as the archived Quest 1, The Charge Gardens of Erebus, was).
++- `playtest-review`: play a Learn world, quest or screen in the browser as a student and write a feedback file. It changes no code.
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -10,3 +10,3 @@
+ - `docs/archive/2026-12-09/plans/world-plans.md` — World plans, CED maps, and tabletop kits (archived).
+-- `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
++- `docs/teaching-pass/BRIEF.md` — Teaching standard and text rules (the pass itself finished 2026-11-12; its record is `PROGRESS.md`).
+ - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
+--- a/PRODUCT.md
++++ b/PRODUCT.md
+@@ -28,3 +28,3 @@
+ 2. **Never give away answers.** The bench holds the evidence and the player deduces the answer. "Never give away answers" must never be over-applied into "never explain". Explaining the concept and the instrument is not giving away the answer: teach the idea on one case (via a brief stage briefing of at most two sentences or a predict lead clip on a neighbouring case), then ask the student to solve a different case. Two kinds of information are kept apart:
+-   - *How a tool works and how to answer* (what a key does, how to place a piece, what "Submit" grades): always given, on the object (captions, notes, legends), in stage briefings, and via Tour, never behind a hint.
++   - *How a tool works and how to answer* (what a key does, how to place a piece, what "Submit" grades): always given, by the tool's own look and a short label where it needs one, in stage briefings, and in the Tour, never behind a hint. How-to sentences and legends are not printed on the table.
+    - *Which move solves the stage*: never given. Prompts state the objective (what we are trying to find out before touching anything), never the route; hints spend all three rungs on building understanding.
+@@ -33,3 +33,3 @@
+ 5. **Predict only where it pays, and predict first.** A prediction is asked on each quest's click stage and on a new case of an idea already worked out. It is never asked on every stage, and never graded: the test is what is graded, and the guess only comes back on screen. **The bench is separated into two parts.** A *predict stage* shows only the question and the guesses (model cards, tokens, a slot) and no instrument, tool or runnable control, and the player cannot go on until they have committed a guess; the *next stage* brings the instrument, shows the locked guess in its prompt, and its reward says whether the test agreed. The guess is made before the experiment is even on the table, so it cannot be changed after seeing the result. Predicting the structure of the thing under study (the model of the atom, before the beam fires) is the model case. `stage.predict`, `engine/predict.js` and `verify:table` hold it.
+-6. **Trials, not combat.** An ordinary stage is a trial: a wrong answer is a missed trial with a reason, never an attack, and progress is never lost. **Only the nine bosses fight**, and they are the one place foes, a health bar and Integrity appear. A foe only observes and is *dispersed, never killed*; scouting is free, only a committed miss costs one of three Integrity, a correct commit wins at any Integrity, and a reset keeps every reading and open hint. Foes come from the instrument's own planner and carry evidence (the deletion test: delete the foe and the stage must change). Real-time reflex challenges are rejected.
++6. **Trials, not combat.** An ordinary stage is a trial: a wrong answer is a missed trial with a reason, never an attack, and progress is never lost. **Only the thirteen bosses fight**, and they are the one place foes, a health bar and Integrity appear. A foe only observes and is *dispersed, never killed*; scouting is free, only a committed miss costs one of three Integrity, a correct commit wins at any Integrity, and a reset keeps every reading and open hint. Foes come from the instrument's own planner and carry evidence (the deletion test: delete the foe and the stage must change). Real-time reflex challenges are rejected.
+ 7. **The cause is visible on the bench; the reward card confirms it.** The idea is visible on the bench while the student acts (particles, charges, energy, bonds respond to action). The reward card (one or two short sentences, at most 40 words) confirms and names in real terms the concept the student just saw. The card must **never** carry the lesson as an after-the-fact paragraph or introduce the concept for the first time. The telling comes before or during the doing (a briefing of at most two sentences, or a predict lead clip on a neighbouring case); the reward card only confirms. If a card runs over 40 words or introduces new concepts, derivations, or second examples, the stage did not teach.
+@@ -44,3 +44,3 @@
+ 16. **The floor is a student who knows nothing and is holding a phone.** Low-end hardware and 375 px are the design target, not a degraded mode.
+-17. **NEVER have too many things going on.** A stage asks for one decision at a time, and what is on the bench at once is what that decision needs and nothing else: one question, a small set of pieces (a few cards, a slot, an instrument and its one key), no second task stacked on the first (no "do X, then say Y"), no extra readout, strip, label or angle that the answer does not use. Direct answer forms: the student should never have to decode an entry-format puzzle (e.g. "how many degrees falls short of 109.5°", "middle of three values", "in tenths so 0.5 is 5"). Ask directly for the quantity or state. When a stage feels crowded the fix is to remove, never to explain. A stage that adds a prediction, a strip and a model choice together has three tasks and is cut to one. The owner's play judges it; a crowded bench is a defect even when every check is green.
++17. **One thing at a time.** A stage asks for one decision at a time, and what is on the bench at once is what that decision needs and nothing else: one question, a small set of pieces (a few cards, a slot, an instrument and its one key), no second task stacked on the first (no "do X, then say Y"), no extra readout, strip, label or angle that the answer does not use. Direct answer forms: the student should never have to decode an entry-format puzzle (e.g. "how many degrees falls short of 109.5°", "middle of three values", "in tenths so 0.5 is 5"). Ask directly for the quantity or state. When a stage feels crowded the fix is to remove, never to explain. A stage that adds a prediction, a strip and a model choice together has three tasks and is cut to one. The owner's play judges it; a crowded bench is a defect even when every check is green.
+ 18. **The Tour explains every tool.** The Tour key (and a stage-one briefing) walks the player through what is on the stage's table, one step per instrument and per kind of piece, in plain, everyday words and short sentences, each step in three beats: *what it is* (what you can see on the table), *what to do with it* (the exact drag, tap or key), and *what it tells you* (what you will see happen). A step that is vague, that uses a word in a special sense, or that a first-time student could not follow with the tool in front of them is a defect. It never says which move solves the stage, and never uses a word the quest has not earned. Every sentence earns its place: a line a student would not miss is cut. A stage briefing (at most two sentences) introduces new tools or sets up the question on a neighbouring case immediately before the stage that needs it, putting telling before doing; the Tour remains available to walk through the apparatus. A step must also say what an action is for (what a mark, a slot or a key does to the answer), never only how to perform it. It is built from the table itself (`table/tour.js`), so a new tool cannot arrive without its words; a bare call shows only what this player has not met, and what is true of every table (how to move pieces, Undo, Submit) is said once in the whole game. **Nothing is ever repeated:** the Tour key replays only the tools on the stage in front of the player, never the general lines. It works at `3D Off`. A tool with no Tour step is a defect (`verify:table`).
+@@ -49,3 +49,3 @@
+ 21. **Discover it, never read it off.** A stage never asks the player to report what the bench already shows in plain sight (sorting discs by a printed +, ticking what is labelled). The thing under study starts hidden, and the player finds it out with an instrument: charged plates bend the specks that carry a charge, a beam shows what is inside a foil, a needle reads a charge, a balance weighs. If a student could answer by looking at the table, the stage is rebuilt around an experiment (`q2-core` stage 3 is the model: nine identical specks, a pair of charged plates, and a sort by what happened).
+-22. **A quest ends on one story animation, and it is Vess's debrief.** When the player clears a quest's last stage, a short scene (three to five lines of Vess) reviews the ideas the quest worked out, each said over the picture that shows it, and ends on the line filed to the case (principle 20), so it both consolidates the lesson and moves the investigation on: the Fifth, the rumour of alchemy, the Case File. It replaces the debrief card, plays on every completion, is paced by the player (Next, Back, Skip), never interrupts a stage or sits before one, and is drawn from the bench's own numbers on a 2D canvas, so `3D Off` and reduced motion lose nothing (they show each line's last frame). `quest-story.js` holds it and `verify:story` counts it. Seventy-five are built, one for every quest of the nine walkable worlds counted: Tallow 7, Lanternfall 10, Ligar 10, Bellows 7, Ember Reach 8, Mirrowen 8, Teeter 9, Verdigris 9 and Brinewire 7. Kettle has none yet and ends on its debrief card.
++22. **A quest ends on one story animation, and it is Vess's debrief.** When the player clears a quest's last stage, a short scene (three to five lines of Vess) reviews the ideas the quest worked out, each said over the picture that shows it, and ends on the line filed to the case (principle 20), so it both consolidates the lesson and moves the investigation on: the Fifth, the rumour of alchemy, the Case File. It replaces the debrief card, plays on every completion, is paced by the player (Next, Back, Skip), never interrupts a stage or sits before one, and is drawn from the bench's own numbers on a 2D canvas, so `3D Off` and reduced motion lose nothing (they show each line's last frame). `quest-story.js` holds it and `verify:story` counts it. Every bench and boss of the thirteen bench worlds has one.
+ 
+@@ -53,3 +53,3 @@
+ 
+-Learn track: exactly three rungs, one sentence each. 1 = where to look / which control (never a mere parts inventory like "Use the heap, the two trays and the needle"); 2 = what to look at or compare; 3 = how to reason from it (method or structure; may provide a needed formula or constant, but NEVER the answer, the move, or the worked arithmetic). Rung 1 is free, rung 2 comes after a miss or 45 s, rung 3 after two misses. Rung 1 names the control, not the move; where a control needs explaining that explanation also lives on the object (principle 2). A predict stage has no tool, so all three of its rungs spend themselves on the science.
++Learn track: exactly three rungs, one sentence each. 1 = where to look / which control (never a mere parts inventory like "Use the heap, the two trays and the needle"); 2 = what to look at or compare; 3 = how to reason from it (method or structure; may provide a needed formula or constant, but NEVER the answer, the move, or the worked arithmetic). Rung 1 is free, rung 2 comes after a miss or 45 s, rung 3 after two misses. Rung 1 names the control, not the move; where a control needs explaining that explanation also lives in the Tour (principle 2). A predict stage has no tool, so all three of its rungs spend themselves on the science.
+ 
+@@ -59,3 +59,3 @@
+ 
+-A chemistry course often lectures abstractly before students touch an instrument. Avalon grounds the subject in instruments: students investigate chemical phenomena on working benches, guided from stage one by plain objectives and the real vocabulary as they earn it. It is also a competition with a real social frame: four guilds, normalized team leaderboards, a shared season and a quartermaster who talks to you in character.
++A chemistry course often lectures abstractly before students touch an instrument. Avalon grounds the subject in instruments: students investigate chemical phenomena on working benches, guided from stage one by plain objectives and the real vocabulary as they earn it. It is also a competition with a real social frame: four guilds, a shared season and a quartermaster who talks to you in character.
+ 
+@@ -75,3 +75,3 @@
+ - **Campaign: no side quest is open.** The Contracts board says so. The two demo stages (`#/demo`) need no account and use the same chamber as Thornmere's sites.
+-- **Learn track:** fourteen worlds in road order: Tallow (atoms, the table, the mole), Lanternfall (light, orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach (thermodynamics), Mirrowen (states of matter), Kettle (stoichiometry and reactions), Teeter (equilibrium), Verdigris (acids and bases), Brinewire (electrochemistry), Quicklight (kinetics), Lodestone (transition metals), Thornmere (organic) and Cinder Halo (nuclear). **All are built except Thornmere, which is being rebuilt** as seven sites and a finale (`docs/plans/thornmere-mega-world.md`); its first three sites, The Basics (59 stages), Nucleophilic Attacks (58) and Functional Groups (60), are live: Tallow (6 benches + the Hopper), Lanternfall (10 + the Eater), Ligar (9 + the Warden), Bellows (6 + the Compressor), Ember Reach (7 + the Crucible), Mirrowen (7 + the Undertow), Kettle (8 benches + the Golem), Teeter (8 + the Tipper), Verdigris (8 + the Leach), Brinewire (6 + the Clamp), Quicklight (6 + the Flare), Lodestone (6 + the Coil) and Cinder Halo (6 + the Transmutation Core). That is **109 quest modules: 96 benches and 13 bosses, 904 stages**. Every built world is open from the start; inside a world, quest N opens when N−1 is complete.
++- **Learn track:** fourteen worlds in road order: Tallow (atoms, the table, the mole), Lanternfall (light, orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach (thermodynamics), Mirrowen (states of matter), Kettle (stoichiometry and reactions), Teeter (equilibrium), Verdigris (acids and bases), Brinewire (electrochemistry), Quicklight (kinetics), Lodestone (transition metals), Thornmere (organic) and Cinder Halo (nuclear). **All are built except Thornmere, which is being rebuilt** as seven sites and a finale (`docs/plans/thornmere-mega-world.md`); its first three sites, The Basics (59 stages), Nucleophilic Attacks (58) and Functional Groups (60), are live: Tallow (6 benches + the Hopper), Lanternfall (10 + the Eater), Ligar (9 + the Warden), Bellows (6 + the Compressor), Ember Reach (7 + the Crucible), Mirrowen (7 + the Undertow), Kettle (7 benches + the Golem), Teeter (8 + the Tipper), Verdigris (9 + the Leach), Brinewire (6 + the Clamp), Quicklight (6 + the Flare), Lodestone (6 + the Coil) and Cinder Halo (6 + the Transmutation Core). That is **109 quest modules: 96 benches and 13 bosses, 904 stages**. Every built world is open from the start; inside a world, quest N opens when N−1 is complete.
+ - **Walkable worlds:** Tallow, Lanternfall, Ligar, Bellows, Ember Reach, Mirrowen, Kettle, Teeter, Verdigris, Brinewire, Quicklight, Lodestone, Thornmere and Cinder Halo. Every built quest is a tabletop; at `3D On` the camera leans in over the plate. Thornmere's sites are played in the chamber instead (`src/learn/chamber/`): one or two molecules fill the screen and the student answers on them.
+@@ -83,3 +83,3 @@
+ - **Stage controls today:** `Tour`, `Findings`, `Hint`, `Submit`, `Undo`, `Start Over`, `Hide Panel` and `Leave Bench`. A control that does nothing fails `verify:learn`.
+-- **Device floor: 375 px wide.** Screens outside a bench or a world (landing, login, register, onboarding, bridge, Standings, Inventory, Crew, Settings, Drill Deck, Case File, Star Map) must work in portrait at 375 px. Benches and worlds on a phone work upright and sideways; the first loading screen suggests sideways when the phone is upright, and nothing requires it. Terminals, Star Map and Standings read edge to edge in the glass in either orientation.
++- **Device floor: 375 px wide.** Screens outside a bench or a world (landing, login, register, onboarding, bridge, Inventory, Crew, Settings, Drill Deck, Case File, Star Map) must work in portrait at 375 px. Benches and worlds on a phone work upright and sideways; the first loading screen suggests sideways when the phone is upright, and nothing requires it. Terminals and the Star Map read edge to edge in the glass in either orientation.
+ - **Not established:** no formal accessibility standard (WCAG level, keyboard-only operation, screen-reader support) has been set; `prefers-reduced-motion` is honoured in `ui/cinematic.js` but is not a stated bar. Future work must not claim compliance that was never agreed.
+@@ -95,3 +95,3 @@
+ 
+-- 107 built Learn quests. `npm run verify` runs the check scripts in `package.json`, several of which build a real world in Node and measure it (nothing may occupy the same space as anything else, no screen may hang off the edge of the glass, the chamber console may not cover more than a quarter of the view) and `verify:docs` holds this file's counts to the curriculum registry.
++- 109 built Learn quests. `npm run verify` runs the check scripts in `package.json`, several of which build a real world in Node and measure it (nothing may occupy the same space as anything else, no screen may hang off the edge of the glass, the chamber console may not cover more than a quarter of the view) and `verify:docs` holds this file's counts to the curriculum registry.
+ - Baked media: mapped loops and cinematics with WebM, MP4, posters and captions, plus static SVG backdrops for `3D Off` and environment stills under `/art/`.
+@@ -188,3 +188,3 @@
+ 5. **Wrong answers speak.** A miss names what the table shows that disagrees ("Tray 1 holds two kinds of atom", "the bath warmed 15.8 °C from 0.05 mol"), never the reasoning and never the answer. A boss miss reason is on screen before the foe answers.
+-6. **Operating help goes on the object, science goes in the hints.** Captions, notes and legends say how a tool works and how to answer; hint rung 1 names the control; rungs 2 and 3 are science.
++6. **Operating help goes in the Tour, science goes in the hints.** The tool's own look, a short label where it needs one, and the Tour say how a tool works and how to answer; hint rung 1 names the control; rungs 2 and 3 are science.
+ 7. **Mark the hard.** Beyond-exam and past-first-course stages say so on the card and bench.
+@@ -376,3 +376,3 @@
+ | Shared-engine change breaks other worlds | A global `labelLift` broke three other benches' layout checks | Make engine changes opt-in; after any shared change run every world's verify script |
+-| Full verify wipes `dist/` | `npm run verify` ends in `npm run build`, which empties `dist/`; the owner keeps reference art there | Copy anything that is not build output out first, and run the individual `verify:*` scripts during work |
++| Full verify empties `dist/` | `npm run verify` ends in `npm run build`, which empties `dist/` | Nothing to rescue first: the build moves any file dropped in `dist/art/` out before it starts (`tools/lib/keep-dropped-art.mjs`). Run the individual `verify:*` scripts during work |
+ | Several agents in one tree | Dev server reloads on every save; uncommitted files from other agents; `__LQ_TEST__` is lost on reload | Commit only your files; set the hook again after an edit |
+@@ -385,3 +385,3 @@
+ 
+-Run these after every change, each as its own `npm run verify:<name>`: `learn` (registry, no XP, grading tables recomputed from real data, plates drawn in Node, hint, prompt, legend and leak rules), `table` (layout overlap, Tour coverage, predict-first, models, drag and two-tap replay), `story`, `docs`, the world's own script (`tallow`, `lanternfall`, `ligar`, `bellows`, `ember`: it builds the real world in Node and measures overlap, walkability, lamps), and `bench` (real pointer paths at six aspects). After a change to shared code run all five world scripts.
++Run these after every change, each as its own `npm run verify:<name>`: `learn` (registry, no XP, grading tables recomputed from real data, plates drawn in Node, hint, prompt, legend and leak rules), `table` (layout overlap, Tour coverage, predict-first, models, drag and two-tap replay), `story`, `docs`, the world's own script (`verify:<world>`: it builds the real world in Node and measures overlap, walkability, lamps), and `bench` (real pointer paths at six aspects). After a change to shared code run every world's script.
+ 
+@@ -389,3 +389,3 @@
+ - **No browser testing by default.** The owner plays. An agent may write a Playwright or Node script as a scratch aid, but it is never a gate or a definition of done. Hand testing by an agent happens only when the owner asks for it in that task.
+-- **When the owner does ask for a play pass,** the set-up that works: `npm run dev -- --port 3011 --strictPort`; Continue as Guest (or `session.startGuest()`), join a guild, skip cinematics; unlock the world's quests with `session.markLearnQuestComplete(unit, id)` for each id; set the hash to `#/learn/<unit>/<quest>` and **reload** (a deep link otherwise flies the ship first); set `globalThis.__LQ_TEST__ = { runner: r => { window.__R = r } }`, change the hash to another quest and back, then `window.__R.loadStage(i)` (0-based) jumps to a stage. The pane is small (zoom to read labels); a bench takes 10 to 40 s to appear; the browser tool's synthetic drag ends short of its target, so it cannot prove a dial or a drop; a drag in progress eases the camera so a second drag from a stale screenshot misses.
++- **When the owner does ask for a play pass,** follow `.agents/skills/playtest-review/SKILL.md`, which has the set-up and the direct way to each bench. Two limits of the browser tool: its synthetic drag ends short of its target, so it cannot prove a dial or a drop; and a drag in progress eases the camera, so a second drag from a stale screenshot misses.
+ - **A boss reward card over the bench** just after a stage clears is the camera looking up at the foe, not a defect.
+@@ -403,3 +403,3 @@
+ 
+-Counts are 411 stages in 60 quests. Every stage of every world has been loaded and solved by script at least once. Hand play by a real gesture is partial everywhere, and in no world has a student played it.
++Current counts are in the facts line under "Capabilities and Constraints". Every stage of every world has been loaded and solved by script at least once. Hand play by a real gesture is partial everywhere, and in no world has a student played it.
+ 
+@@ -408,3 +408,3 @@
+ | Tallow (`unit01`) | 6 benches + Hopper; AP Unit 1 | Plate-and-type weakness on the isotope and mole benches' last stages (a mass spectrum read as a graph; formula stages); every stage not hand-played is owed a real-hand check; whether q1 to q4 gestures survive a trackpad or a phone |
+-| Lanternfall (`unit02`) | 9 benches + Eater; AP 1.5 to 1.7, 3.11 to 3.13 | Joystick title clipped on `q4-cloud` stage 5; the boss's calibration plot is small; the `q1-wave` speed dial by a real hand is unconfirmed; transition-metal ions (Fe³⁺) cannot be built on the one ladder; `q9-absorb` stages 4 and 5 and the boss phases never solved by a hand |
++| Lanternfall (`unit02`) | 10 benches + Eater; AP 1.5 to 1.7, 3.11 to 3.13 | Joystick title clipped on `q4-cloud` stage 5; the boss's calibration plot is small; the `q1-wave` speed dial by a real hand is unconfirmed; transition-metal ions (Fe³⁺) cannot be built on the one ladder; `q9-absorb` stages 4 and 5 and the boss phases never solved by a hand |
+ | Ligar (`unit03`) | 9 benches + Warden; AP 2.1 to 2.7 | Protractor drag by a hand is unconfirmed; many stages never gesture-played (`q5`, `q6`, `q7`, `q8`, `q9`, the Warden's phases 2 to 5); carbonate resonance is practice-only by decision; no numeric lattice energy, no bond-enthalpy sums (Ember), intermolecular forces are Mirrowen's |
+@@ -413,5 +413,5 @@
+ | Mirrowen (`unit06`) | 7 benches + Undertow (58 stages); AP 3.1 to 3.3, 3.7 to 3.10, 6.5, 6.1.A.4, 6.4.A.7 | Teaching pass 2026-11-06 (`docs/teaching-pass/Mirrowen.md`): every instrument moves in time, a glossary (`src/learn/glossary/mirrowen.js`) fixes one word per concept, and only the piston is operated by dragging; the sorting benches still file cards after the instrument runs. Built by scripted checks and by pointer paths (`verify:bench` solves every stage at seven viewports by drag and by two taps); **only `q2-grip` stages 1 to 4 were played by a hand**, the rest were viewed or scripted (`docs/archive/2026-12-13/mirrowen-audit.md`). Mass percent is one end-set problem, with no stage (`q6`); `q3` stages 1 and 2 are both ranks on one flask; `q1` stage 7 is close to plate-and-type; the chromatography strip and the still are simulations (the benches say so); the glass melt trace is a smooth curve between two real fixed points; nothing was seen at 375 px; the world (sky, water, ice, the crawler) was built and measured in Node and seen only through the benches' hosts; biomolecules and polymers (3.1.A.5, 3.2.A.7) are bank problems only |
+-| Kettle (`unit07`) | 9 benches + Golem; AP 4.1 to 4.9 | Built by scripted checks and by pointer paths (`verify:bench` solves every stage at seven viewports by drag and by two taps); only early `q6` stages played by hand before browser testing stopped on instruction; remaining hand play listed in `docs/archive/2026-12-13/kettle-audit.md` |
++| Kettle (`unit07`) | 7 benches + Golem; AP 4.1 to 4.9 | Built by scripted checks and by pointer paths (`verify:bench` solves every stage at seven viewports by drag and by two taps); only early `q6` stages played by hand before browser testing stopped on instruction; remaining hand play listed in `docs/archive/2026-12-13/kettle-audit.md` |
+ | Teeter (`unit08`) | 8 benches + Tipper; AP 7.1 to 7.12, 9.5, 9.7 | Built 2026-11-04 and revised 2026-11-05. Played at 3D On in the walkable world (real taps): `q1-both` s1, `q2-k` s2, `q4-properties` s1 and s4, `q6-lean` s8, `q7-dissolve` s1, `boss-tipper` phases 1 and 4; every bench was viewed at 3D On and every stage at 3D Off; the Tipper and every story animation were viewed. The rest of the stages are scripted (`verify:learn`, `verify:table`, `verify:bench`). Kp/Kc is `q4-properties` stage 7 (beyond the exam, replaces "a stack already built"); open: `q2-k` has no separate Kp gauge stage; the pan is a flat top-down dish, not a 3D object; stage-by-stage hand play of all 64 stages was not done; nothing was checked at 375 px portrait (benches need landscape). `docs/archive/2026-12-13/teeter-audit.md` holds the per-stage evidence. |
+-| Verdigris (`unit09`) | 8 benches + Leach; AP 8.1 to 8.11 | Built 2026-11-05. Built by an integrator and five builders from `docs/archive/2026-11-26/plans/verdigris-world.md`; every bench was checked by `verify:learn`, `verify:table` and `verify:bench` (drag and two taps at seven viewports); **no stage was played by a hand and nothing was seen at 3D On or at 375 px** (`docs/archive/2026-12-13/verdigris-audit.md`). Weak: `q5` s1, s3, s4 are three near-identical pour-and-verdict stages; `q2` s5 separates 'levels off near 7' from 'rises' by 6.98 against 7.00; `q8` s2 and `q6` s6 are verdicts that can be read off the plot; `q7` s3 accepts about 9 of 16 settings; `q1` s8 holds 12 chips and 12 places; `q4` s3 races read 0 or 100 so the rank rests on direction; mixing flask, race, burette and strip are flat drawings with no `dress3d`; PKA race values are textbook estimates for the strong acids; the pH-and-solubility stage is qualitative only. |
++| Verdigris (`unit09`) | 9 benches + Leach; AP 8.1 to 8.11 | Built 2026-11-05. Built by an integrator and five builders from `docs/archive/2026-11-26/plans/verdigris-world.md`; every bench was checked by `verify:learn`, `verify:table` and `verify:bench` (drag and two taps at seven viewports); **no stage was played by a hand and nothing was seen at 3D On or at 375 px** (`docs/archive/2026-12-13/verdigris-audit.md`). Weak: `q5` s1, s3, s4 are three near-identical pour-and-verdict stages; `q2` s5 separates 'levels off near 7' from 'rises' by 6.98 against 7.00; `q8` s2 and `q6` s6 are verdicts that can be read off the plot; `q7` s3 accepts about 9 of 16 settings; `q1` s8 holds 12 chips and 12 places; `q4` s3 races read 0 or 100 so the rank rests on direction; mixing flask, race, burette and strip are flat drawings with no `dress3d`; PKA race values are textbook estimates for the strong acids; the pH-and-solubility stage is qualitative only. |
+ | Brinewire (`unit10`) | 6 benches + Clamp; AP 4.9, 9.7 to 9.11 | Built 2026-11-05 from `docs/archive/2026-11-26/plans/brinewire-world.md` by an integrator and seven builders. Hand play by real gestures: `q4-potential` stage 1 and stage 5 only (3D Off, then the rank rail and the Run key; 3D On viewed for stage 1); every other stage is scripted (`verify:learn`, `verify:table`) or pointer-path solved (`verify:bench`); nothing was checked at 375 px portrait. Weak: `q6` stages 4, 5 and 8 type a figure past the dial but have a runnable plating bench behind them (the printed plate is the CED equation sheet); `q4` stages 6 and 7 stand on a printed cell with its equation; one hand-driven Run after the `q4` equation dial did not register, but a script of run, dial, run records both settings (not reproduced); at 667 × 375 the shared briefing panel covers the bench until folded (not checked past that); the world (sky, marsh, hosts, the Clamp) was built and measured in Node, seen only through the q4 bench; 9.7.A.2 (coupling through a shared intermediate) is a bank problem only. `docs/archive/2026-12-13/brinewire-audit.md` holds the per-stage evidence. |
+--- a/docs/plans/prompt-lights-particles.md
++++ b/docs/plans/prompt-lights-particles.md
+@@ -5,2 +5,4 @@
+ 
++**Done 2026-12-13.** What was built: `docs/engineering/engine-and-worlds.md`, "Clustered lighting and GPU compute particles". Do not run it again.
++
+ ---
+--- a/docs/prompts/thornmere-map-atv.md
++++ b/docs/prompts/thornmere-map-atv.md
+@@ -3,3 +3,4 @@
+ Send to a fresh agent as: **"Follow `docs/prompts/thornmere-map-atv.md` for part `{part}`."**
+-(`{part}` is `core` first. After the owner has driven it, run one session for each of `s3`, `s4`, `s5`, `s6` and `s7`.)
++(`core` and `s3` were built on 2026-12-22; `docs/plans/thornmere-map.md` has the status. Once the owner has driven them, run one session
++for each of `s4`, `s5`, `s6` and `s7`.)
+ 
+@@ -39,13 +40,7 @@
+ 
+-## What stands in the way today
++## What is already built
+ 
+-- `stage.js` sets every Learn world's bounds and walk grid to 100 m each way, in several places. Give a world its own `bounds` and read it
+-  everywhere; the other worlds keep 100.
+-- The swamp is closed by a chain of colliders along its shore (`shoreColliders`). The tracks need openings in it, and the swamp's walk must not
+-  change anywhere else.
+-- The key light's shadow box is 140 m across, and the ground's baked light is one picture for the whole world (`tools/bake-lightmaps.mjs`).
+-  Stretching either would blur the swamp. Give each region its own.
+-- The pixel map has 0.5 m cells and is painted whole into one canvas. Four times the ground is sixteen times the picture at the same cell size,
+-  so plan it by region too.
+-- All of a world is built at once. Six more regions built that way would stall the arrival.
++The world's own bounds, the openings in the shore, baked light for each region, the pixel map, and building regions as the player nears
++them all exist. `docs/plans/thornmere-map.md` says how each works, and its section "What a new region needs" lists the files and commands
++for yours. Extend `src/three/thornmere/map-plan.js`; `site-plan.js` covers only the swamp.
+ 
+@@ -55,3 +50,3 @@
+   120 m across, with six station spots.
+-- **One plan file.** Extend `site-plan.js`, or give each region a file it reads, so ground, walk, gates, stations and checks still come from one
++- **One plan file.** Give each region a plan file that `map-plan.js` reads, so ground, walk, gates, stations and checks still come from one
+   declaration. Stations are named `<site id>@<number>`; `src/learn/chamber/stations.js` has the helpers.
+@@ -98,3 +93,3 @@
+ Extend `tools/verify-thornmere.mjs`: every station of every open region can be reached on foot and by ATV from the pad; every track is clear for
+-its whole width; no gate can be driven round; no two solids overlap; a region that is dropped frees its geometry. Then:
++its whole width; no gate can be driven round; no two solids overlap; a region that is dropped frees its geometry. Then, with your region's key (such as `grove`) for `{region}`:
+ 
+@@ -104,3 +99,3 @@
+ ```bash
+-node tools/bake-lightmaps.mjs thornmere
++node tools/bake-lightmaps.mjs thornmere thornmere-{region}
+ ```
+--- a/docs/teaching-pass/BRIEF.md
++++ b/docs/teaching-pass/BRIEF.md
+@@ -94,3 +94,3 @@
+ 
+-**Shared files: do not edit them.** `CLAUDE.md`, `PRODUCT.md`, `docs/plans/world-plans.md`, `docs/engineering/engine-and-worlds.md`, `docs/AP-coverage-audit.md` and `docs/general-problems.md` are reconciled once, by the close-out session, from the world files. Put count changes, doctrine changes and engine lessons under "For close-out" in your world file. The exception is a count that a check you must run compares against (`verify:docs` reads the `facts` comment in `PRODUCT.md`): change that one value and note it.
++**Shared files: do not edit them.** `CLAUDE.md`, `PRODUCT.md`, `docs/archive/2026-12-09/plans/world-plans.md`, `docs/engineering/engine-and-worlds.md`, `docs/archive/2026-12-13/AP-coverage-audit.md` and `docs/archive/2026-12-13/general-problems.md` are reconciled once, by the close-out session, from the world files. Put count changes, doctrine changes and engine lessons under "For close-out" in your world file. The exception is a count that a check you must run compares against (`verify:docs` reads the `facts` comment in `PRODUCT.md`): change that one value and note it.
+ 
+@@ -102,6 +102,6 @@
+ 
+-Run parts singly; `npm run verify` stops at the first failure and ends with a build. Baseline results from before the pass are in `PROGRESS.md`: a failure listed there is not yours, and you do not need to rediscover it.
++Run parts singly while you work; `npm run verify` runs every check, lists all the failures, and builds only if they all pass. Baseline results from before the pass are in `PROGRESS.md`: a failure listed there is not yours, and you do not need to rediscover it.
+ 
+ - After each bench: `npm run verify:learn`, `npm run verify:table`, `npm run verify:<world>`.
+-- Once at the end of the world: those three, plus `npm run verify:teaching`, `npm run verify:bench`, `npm run verify:story`, `npm run verify:docs`, `npm run build`. The build wipes `dist/`; if `dist/art` exists, move it out first and put it back after.
++- Once at the end of the world: those three, plus `npm run verify:teaching`, `npm run verify:bench`, `npm run verify:story`, `npm run verify:docs`, `npm run build`. The build empties `dist/`, which holds only build output.
+ - Do not weaken the XP, answer-leak, overlap, geometry or phone-size checks. A teaching ratchet or word check that blocks a real improvement may be changed; say so in the world file.
+@@ -114,3 +114,3 @@
+ - Find faults with `teaching-report`, not by reading quest files end to end. Read a quest file one bench at a time, in chunks.
+-- Do not read: `docs/general-problems.md`, the audits (`docs/*-audit.md`), the 2026-11-06 records (`docs/teaching-pass/<World>.md`), `docs/archive/`, `docs/plans/*`, `PRODUCT.md`, or other worlds' quest files. Your world file already carries what matters from them. Open one only when the world file points to a section of it.
++- Do not read: `docs/archive/2026-12-13/general-problems.md`, the audits (`docs/*-audit.md`), the 2026-11-06 records (`docs/teaching-pass/<World>.md`), `docs/archive/`, `docs/plans/*`, `PRODUCT.md`, or other worlds' quest files. Your world file already carries what matters from them. Open one only when the world file points to a section of it.
+ - Do not print whole check logs; pipe to `tail -30` or grep for `FAIL`.
+--- a/docs/teaching-pass/README.md
++++ b/docs/teaching-pass/README.md
+@@ -2,5 +2,3 @@
+ 
+-This folder holds everything for the final teaching pass of the ten live Learn worlds: what each agent reads, the prompts you send, and where results are recorded. Nothing here was play-tested; it was written on 2026-11-11 from the stage text, the earlier records and your feedback files.
+-
+-> **2026-11-12:** a plan session has written per-stage plans into all nine remaining live world files (`worlds/unit01` to `unit10`, Ember Reach excepted, which is built), and first-build plans for the four unbuilt worlds (`worlds/unit11-quicklight.md`, `unit12-lodestone.md`, `unit13-thornmere.md`, `unit14-cinder-halo.md`). Steps 2 to 4 of the sequence below can therefore be run as build sessions from those plans; `PROGRESS.md` has the summary.
++The teaching pass over the first ten Learn worlds finished on 2026-11-12. Do not start sessions from the sequence below; it is kept as the record. `BRIEF.md` still holds the standard, the text rules and the engine traps, and `PROGRESS.md` says what each world got.
+ 

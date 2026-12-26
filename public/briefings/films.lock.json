@@ -1,0 +1,82 @@
+{
+ "intro": {
+  "world": "618075:c0a30b51:2abb37d2+306705:eff4a442:918a07ba+208614:df3975bb:7d78c5d",
+  "timing": "6.4+7.6+8+6.4",
+  "shots": "ce8303cc0b9e"
+ },
+ "erebus": {
+  "world": "250245:ccd121bc:17560115",
+  "timing": "5.2+5+4.8+4.8",
+  "shots": "45cce25dd4bc"
+ },
+ "unit01": {
+  "world": "618075:c0a30b51:2abb37d2",
+  "timing": "5.2+5.2+5.4+4.8",
+  "shots": "a8252a622a87"
+ },
+ "unit02": {
+  "world": "141402:b37a512d:39b8d2d5",
+  "timing": "5.2+5.2+5.2+4.8",
+  "shots": "3d9de86ac4de"
+ },
+ "unit03": {
+  "world": "304950:4a295b19:4ed1b765",
+  "timing": "5.2+5.2+5.6+4.8",
+  "shots": "dc3ee7944b84"
+ },
+ "unit04": {
+  "world": "306705:eff4a442:918a07ba",
+  "timing": "5.2+5.2+5.4+4.8",
+  "shots": "f5a6c2d5f3fe"
+ },
+ "unit05": {
+  "world": "193586:ff65fd35:434d81b4",
+  "timing": "5.2+5.2+5.4+4.8",
+  "shots": "9ed574d521d5"
+ },
+ "unit06": {
+  "world": "399530:a37870f2:bed32755",
+  "timing": "5.2+5+5.6+4.8",
+  "shots": "80a6e298d782"
+ },
+ "unit07": {
+  "world": "208614:df3975bb:7d78c5d",
+  "timing": "5.2+5+5.6+5",
+  "shots": "585a364ff0a0"
+ },
+ "unit08": {
+  "world": "627244:5a43a314:3f132d9f",
+  "timing": "5.2+5+5.6+4.8",
+  "shots": "7d6884c4d675"
+ },
+ "unit09": {
+  "world": "156814:7e65243d:1c305926",
+  "timing": "5.2+5+5.6+4.8",
+  "shots": "e04aeb25c2c8"
+ },
+ "unit10": {
+  "world": "166586:b736622d:68cfd96c",
+  "timing": "5.2+5.2+5.4+5",
+  "shots": "d79a13a98d84"
+ },
+ "unit11": {
+  "world": "648430:7e696fc7:78b7dde4",
+  "timing": "5.2+5.2+5.4+5",
+  "shots": "f6b650ec14e9"
+ },
+ "unit12": {
+  "world": "266112:4d1f7bac:da2fef5c",
+  "timing": "5.2+5.2+5.6+5",
+  "shots": "e6593db8dd50"
+ },
+ "unit13": {
+  "world": "479067:c7ff72d5:de1db61a",
+  "timing": "5.2+5.2+5.6+5",
+  "shots": "7b5989bd8b50"
+ },
+ "unit14": {
+  "world": "216040:7af7eb9e:253896e0",
+  "timing": "5.2+5.4+5.6+5",
+  "shots": "e036ffefae44"
+ }
+}

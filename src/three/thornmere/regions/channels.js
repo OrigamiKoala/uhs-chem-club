@@ -10,6 +10,8 @@
  *   5 wheelhouse      clapboard on a ten-sided frame; a paddle wheel in the stream outside turns the gears on its back wall
  *   6 Flanker's bowl  a ring of living root, arched over, with a second way out at the side
  *
+ * Round them stands the works that lifts the tar, settles it and mends the gates (`channels-works.js`).
+ *
  * `buildChannels` is a generator: it yields after every few parts, so the world can lay the region while the player drives up to it.
  */
 
@@ -23,6 +25,7 @@ import { barrel } from '../trackside.js';
 import { trunkGeometry, rootGeometry, furrowCylinder } from '../trunk.js';
 import { rng, noise3 } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
+import { FOOTPRINTS, buildChannelsWorks, worksTar } from './channels-works.js';
 
 const { cyl, box, tree, limb, between } = shapes;
 const R0 = regionOf('s2-nucleophiles');
@@ -109,6 +112,10 @@ function buildTarways(ctx) {
       m.rotation.y = Math.atan2(q.dir[0], q.dir[1]);
     }
   }
+  // The tar in the flume and the vats is drawn with it.
+  const works = worksTar();
+  works.flow.forEach(add);
+  for (const geo of works.still) { const q = new THREE.Mesh(ctx.own(geo), ctx.M.tarPond); q.receiveShadow = ctx.t4; g.add(q); }
   const pond = new THREE.CircleGeometry(POND.r + SPILL, 40);
   pond.rotateX(-Math.PI / 2);
   const uv = pond.attributes.uv, p = pond.attributes.position;
@@ -560,6 +567,7 @@ function roomAt(u, v, taken, high = 0) {
   for (const b of BRIDGES) { const [a, k] = onBridge(b, u, v); c = Math.min(c, Math.hypot(Math.max(0, Math.abs(a) - b.hl), Math.max(0, Math.abs(k) - b.hw)) - 1.2); }
   c = Math.min(c, Math.hypot(u - POND.u, v - POND.v) - POND.r - 5.2);
   for (const p of taken) c = Math.min(c, Math.hypot(u - p.u, v - p.v) - p.r - 1);
+  for (const p of FOOTPRINTS) c = Math.min(c, Math.hypot(u - p.u, v - p.v) - p.r - high);
   return c;
 }
 /** Where everything on the banks stands, worked out from the plan: [{ kind, u, v, r }], the same every time. */
@@ -575,7 +583,7 @@ function* layBanks() {
       // A tree's limbs reach out over the roofs, and a dead one leans.
       if (roomAt(u, v, out, kind === 'tree' ? 3.5 : kind === 'snag' ? 0.8 : 0) < size) continue;
       if (out.some(p => p.kind === kind && Math.hypot(p.u - u, p.v - v) < 13)) continue;
-      out.push({ kind, u, v, r: size, turn: r() * Math.PI * 2, seed: Math.floor(r() * 9999) }); got++;
+      out.push({ kind, u, v, r: kind === 'tree' ? size + 0.5 : size, turn: r() * Math.PI * 2, seed: Math.floor(r() * 9999) }); got++;
     }
   }
   return out;
@@ -676,6 +684,8 @@ export function* buildChannels(shop) {
   solids.push(...mill.userData.solids);
   for (const q of sluices) if (!q.head) yield { node: yield* buildSluice(ctx, q) };
   for (const b of BRIDGES) yield { node: yield* buildBridge(ctx, b) };
+  const works = yield* buildChannelsWorks(shop);
+  solids.push(...works.solids);
   const banks = yield* buildBanks(shop);
   solids.push(...banks.solids);
   yield { nodes: banks.nodes };
@@ -684,6 +694,7 @@ export function* buildChannels(shop) {
     hosts, solids,
     animate(dt) {
       mill.userData.spin.rotation.z -= dt * 0.22;
+      works.spin.rotation.x += dt * 0.16;
       for (const t of flow.userData.surfaceMaps || []) t.offset.y = (t.offset.y - dt * 0.035) % 1;
     }
   };

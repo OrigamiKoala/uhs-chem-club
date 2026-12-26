@@ -26,16 +26,48 @@ export class Shop {
 const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if (n.userData.noMerge || n.userData.mover || !n.visible) return true; return false; };
 
 /**
- * Merge every still part under `root` into one mesh a material, in `root`'s frame, `verts` vertices a slice. Parts under a mover or
- * anything marked `noMerge` are left as they are. The parts' own geometry is freed as it is used.
+ * SMALL PARTS are drawn only near the player. A part under 0.4 m across its middle is a dot from 26 m, one under 0.85 m from 40 m, and there are
+ * tens of thousands of triangles of them. Each is put in a LOT (its size, and the 14 m square it lies in) when its thing is merged; the lots
+ * end up at the back of the region's few meshes, and `drawLots` writes into each mesh's index only the lots in reach. So a lot costs no draw.
  */
-export function* mergeSteps(root, own, verts = 5000) {
+const SMALL = Object.freeze([[0.4, 26], [0.85, 40]]);
+const LOT = 14;
+const _c = new THREE.Vector3();
+function lotOf(o) {
+  const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+  const r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(), size = SMALL.find(q => r < q[0]);
+  if (!size) return '';
+  _c.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+  return `${size[1]}|${Math.floor(_c.x / LOT)}|${Math.floor(_c.z / LOT)}`;
+}
+/** Draw the lots of `mesh` that are in reach of (x, z), and its large parts always. A lot in view is let go 4 m later than it came. */
+export function drawLots(mesh, x, z) {
+  const L = mesh.userData.lots; if (!L) return;
+  let turned = false;
+  for (const q of L.lots) { const show = Math.hypot(x - q.x, z - q.z) - q.r < q.reach + (q.shown ? 4 : 0); if (show !== q.shown) { q.shown = show; turned = true; } }
+  if (!turned) return;
+  const index = mesh.geometry.index; let n = L.body;
+  for (const q of L.lots) if (q.shown) { index.array.set(L.full.subarray(q.start, q.start + q.count), n); n += q.count; }
+  mesh.geometry.setDrawRange(0, n);
+  mesh.visible = n > 0;
+  index.clearUpdateRanges(); index.addUpdateRange(L.body, n - L.body); index.needsUpdate = true;
+}
+
+/**
+ * Merge every still part under `root` into one mesh a material, in `root`'s frame, `verts` vertices a slice. Parts under a mover or
+ * anything marked `noMerge` are left as they are. The parts' own geometry is freed as it is used. `lots`: 'mark' keeps the small parts
+ * in meshes of their own, marked with their lot; 'gather' brings meshes so marked together, the lots last, ready for `drawLots`.
+ */
+export function* mergeSteps(root, own, { verts = 5000, lots = null } = {}) {
   root.updateMatrixWorld(true);
   const inverse = root.matrixWorld.clone().invert();
   const buckets = new Map();
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || o.material.transparent || isKept(o, root)) return;
-    const key = `${o.material.uuid}|${o.castShadow ? 1 : 0}|${o.userData.phys || ''}`;
+    // One that casts no shadow goes with those that do: apart they would be two draws.
+    const lot = lots === 'mark' ? lotOf(o) : '';
+    if (lot) o.userData.lot = lot;
+    const key = `${o.material.uuid}|${o.userData.phys || ''}|${lot}`;
     if (!buckets.has(key)) buckets.set(key, []);
     buckets.get(key).push(o);
   });
@@ -44,12 +76,15 @@ export function* mergeSteps(root, own, verts = 5000) {
   let done = 0;
   for (const meshes of buckets.values()) {
     let nv = 0, ni = 0;
+    const inLots = lots === 'gather' && meshes.some(o => o.userData.lot), found = [];
+    if (inLots) meshes.sort((a, b) => ((a.userData.lot || '') < (b.userData.lot || '') ? -1 : (a.userData.lot || '') > (b.userData.lot || '') ? 1 : 0));
     const coloured = meshes.some(o => o.geometry.attributes.color);
     for (const o of meshes) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
     const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = coloured ? new Float32Array(nv * 3).fill(1) : null, idx = new Uint32Array(ni);
     let at = 0, ia = 0;
     for (const o of meshes) {
-      const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, T = g.attributes.uv, C = g.attributes.color;
+      const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, T = g.attributes.uv, C = g.attributes.color, lot = inLots && o.userData.lot, first = at;
+      if (lot && found[found.length - 1]?.lot !== lot) found.push({ lot, start: ia, count: 0, box: new THREE.Box3() });
       m.multiplyMatrices(inverse, o.matrixWorld); n3.getNormalMatrix(m);
       for (let i = 0; i < P.count; i++) {
         const k = (at + i) * 3;
@@ -61,6 +96,7 @@ export function* mergeSteps(root, own, verts = 5000) {
       if (g.index) for (let i = 0; i < g.index.count; i++) idx[ia++] = at + g.index.getX(i);
       else for (let i = 0; i < P.count; i++) idx[ia++] = at + i;
       at += P.count; done += P.count;
+      if (lot) { const q = found[found.length - 1]; q.count = ia - q.start; for (let i = first; i < at; i++) q.box.expandByPoint(v.fromArray(pos, i * 3)); }
       o.parent.remove(o);
       g.dispose();
       if (done > verts) { done = 0; yield; }
@@ -74,8 +110,13 @@ export function* mergeSteps(root, own, verts = 5000) {
     geo.setIndex(new THREE.BufferAttribute(idx, 1));
     geo.computeBoundingBox(); geo.computeBoundingSphere();
     const mesh = new THREE.Mesh(geo, meshes[0].material);
-    mesh.castShadow = meshes[0].castShadow;
-    mesh.receiveShadow = meshes[0].receiveShadow;
+    mesh.castShadow = meshes.some(o => o.castShadow);
+    mesh.receiveShadow = meshes.some(o => o.receiveShadow);
+    if (lots === 'mark' && meshes[0].userData.lot) mesh.userData.lot = meshes[0].userData.lot;
+    if (found.length) {
+      const s = new THREE.Vector3();
+      mesh.userData.lots = { full: idx.slice(), body: found[0].start, lots: found.map(({ lot, start, count, box }) => { box.getCenter(v).applyMatrix4(root.matrixWorld); box.getSize(s); return { start, count, x: v.x, z: v.z, r: Math.hypot(s.x, s.z) / 2, reach: Number(lot.split('|')[0]), shown: true }; }) };
+    }
     if (meshes[0].userData.phys) mesh.userData.phys = meshes[0].userData.phys;
     root.add(mesh);
     yield;

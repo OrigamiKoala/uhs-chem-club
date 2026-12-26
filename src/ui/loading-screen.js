@@ -29,6 +29,8 @@ const SETTLE_FRAMES = 3;
 const NO_FRAME_TICKS = 12;
 /** Once shown, the plate stays at least this long, so a quick change reads as a load rather than a flicker. */
 const MIN_VISIBLE_MS = 300;
+/** The first plate on a phone held upright asks the player to turn it (index.html `.loading-turn`): long enough to read. */
+const MIN_TURN_MS = 2000;
 /** Never leave the player stuck behind the plate if something never settles. */
 const MAX_VISIBLE_MS = 20000;
 
@@ -62,6 +64,11 @@ function plate() {
   return el;
 }
 
+/** Is the plate that is up the first one, on a phone held upright? */
+function askingToTurn() {
+  return Boolean(el?.classList.contains('is-first') && window.matchMedia?.('(pointer: coarse) and (hover: none) and (orientation: portrait)').matches);
+}
+
 function show() {
   const p = plate();
   if (!p) return;
@@ -78,6 +85,8 @@ function hide() {
   const p = plate();
   if (!p) return;
   p.classList.remove('is-active');
+  // Only the first plate carries the rotate picture. Taken off once this one has faded, so it does not change on its way out.
+  if (p.classList.contains('is-first')) setTimeout(() => p.classList.remove('is-first'), 400);
   p.removeAttribute('aria-busy');
   clearTimeout(capTimer);
   capTimer = null;
@@ -101,7 +110,7 @@ function settle() {
     const drawn = stageFrames - startFrames;
     const ready = wholeFrames - startWhole >= SETTLE_FRAMES || (drawn === 0 && ticks >= NO_FRAME_TICKS);
     if (!ready) { requestAnimationFrame(tick); return; }
-    const wait = MIN_VISIBLE_MS - (now() - shownAt);
+    const wait = (askingToTurn() ? MIN_TURN_MS : MIN_VISIBLE_MS) - (now() - shownAt);
     if (wait > 0) {
       setTimeout(() => { if (run === settleRun && holds === 0) hide(); }, wait);
       return;

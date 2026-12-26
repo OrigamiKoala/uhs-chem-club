@@ -152,23 +152,20 @@ Find the current list with:
 grep -rIlE "['\"]q1['\"]|QUEST1_|CANONICAL_STAGES_20|quest3d/evaluator|DEFAULT_STAGES|avalon_q1" src api apps-script tools | grep -v "^src/learn/"
 ```
 
-At the time of writing:
+As of 2026-12-26:
 
-- **Client:** `screens/quest.js` (`QUEST_ID`), `router.js` (`/quest`, `voyageTargetFor`), `session.js`
-  (stage reached, `avalon_q1_stage_reached`), `guest.js`, `screens/contracts.js` (a literal `CONTRACTS`
-  array and stat row), `starmap.js`, `bridge.js`, `quarters.js`, `casefile.js`, `demo.js`,
-  `story/lore.js`, `ui/field-manual.js`, `ui/gardens-map.js`, `three/stage.js` (`worldFor`,
-  `enterWorldScene`).
+- **Client:** `session.js` (`avalon_q1_stage_reached` and the saved `q1` progress), `guest.js` (a missing id
+  means `q1`), `ui/field-manual-terms.js`. The quest screen is archived, `#/quest` redirects to
+  `#/contracts`, and `screens/contracts.js` holds the board's cards.
 - **Proxy:** `api/[...route].js` answers every quest route from `CANONICAL_STAGES_20` and ignores the
   quest id.
 - **Server:** `Quests.gs` refuses any id but `DEFAULT_QUEST.quest_id`; `Main.gs` defaults a missing id
   to `q1`; `Db.gs` and `Events.gs` read `active_quest`.
-- **Checks:** `verify-stages.mjs`, `verify-flows.mjs`, `verify-sync.mjs`, `verify-story.mjs`,
-  `verify-geometry.mjs`.
+- **Checks:** `verify-flows.mjs`, `verify-sync.mjs`.
 
 ## 8. Target shape for side quests
 
-Leave Erebus's own files where they are; give it a registry entry that points at them. New quests go in
+Erebus's quest code is archived; leave it there and give it no registry entry. New quests go in
 their own folder. If an earlier run of this skill already built this, follow what exists instead.
 
 ```
@@ -191,7 +188,7 @@ docs/quests/<questId>-<slug>.md
 
 - **Quest ids** continue the series: `q2`, `q3`. Contract ids are `contract_<world>_NN`. Never reuse an
   id, including a retired one.
-- **Route:** `#/contract/:questId`, rendered by the registry entry's `screen.js`. `#/quest` stays Erebus.
+- **Route:** `#/contract/:questId`, rendered by the registry entry's `screen.js`. `#/quest` redirects to the Contracts board.
 - **One source for stage data.** `stages.js` is it. The proxy imports it (as `verify-stages.mjs` already
   imports from `api/`). Apps Script cannot import, so `tools/gen-contract-server.mjs` writes the
   server's quest and stage tables (with `answer_json`) to a generated `.gs` file with a "generated, do
@@ -227,5 +224,5 @@ The new quest's own verify script must also check: the intended solution of ever
 and pays the configured XP; every mistake listed in the spec is refused **with its own diagnosis**; no
 stage is passable by a payload that ignores the stage's new rule (replay the previous stage's style of
 answer and require a refusal); the 3D Off view produces the same payload for the same solution; XP sums
-to the registry's total; the generated server file is current. Add it to the `verify` chain in
-`package.json`.
+to the registry's total; the generated server file is current. Add it to
+`package.json` as `verify:<questId>`; `npm run verify` runs every `verify:*` script.

@@ -85,8 +85,6 @@ const EREBUS_EXPOSURE = 0.82;
 const FRAME_MS = 1000 / 60;
 /** A refresh this close to due is drawn: vsync timestamps jitter. */
 const FRAME_SLACK_MS = 2;
-/** How often a refused landscape lock is asked for again on a touch device (syncWorldOrientation). */
-const ORIENTATION_RETRY_MS = 3000;
 
 /**
  * EACH WORLD'S CODE IS FETCHED WHEN THE PLAYER FIRST GOES THERE, NOT WITH THE PAGE.
@@ -816,7 +814,6 @@ class Stage {
 
     // Driven from here rather than from each entry point so no scene swap can
     // forget it; the class is read by CSS, not per frame.
-    this.syncWorldOrientation();
     if (!this.touchControls) return;
 
     // A bench DEPLOYED on a world the player walked to leaves them on their
@@ -1546,30 +1543,6 @@ class Stage {
       );
       this.takeGround(world);
     }
-  }
-
-  /**
-   * The landscape lock is taken when the player steps onto a planet and given
-   * back when they leave it. "On a planet" is `activeWorld` set and the mode
-   * either `world` or `quest` — walking the ground, or working an instrument
-   * deployed on it. The ship reads fine in portrait, and a chamber opened at
-   * T3 or below has no world behind it and has always been portrait.
-   */
-  syncWorldOrientation() {
-    if (!this.isTouch) return;
-    // Maintain landscape lock on mobile touch screens. Each ask goes to the browser (and is refused outside
-    // fullscreen), so it is not repeated five times a second: once held, it is asked again only after leaving
-    // fullscreen (which drops it); while refused, every ORIENTATION_RETRY_MS.
-    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
-    if (this._landscapeHeld || now < (this._landscapeRetryAt || 0)) return;
-    this._landscapeRetryAt = now + ORIENTATION_RETRY_MS;
-    if (!this._landscapeWatch && typeof document !== "undefined") {
-      this._landscapeWatch = true;
-      const drop = () => { this._landscapeHeld = false; this._landscapeRetryAt = 0; };
-      document.addEventListener("fullscreenchange", drop);
-      document.addEventListener("webkitfullscreenchange", drop);
-    }
-    Promise.resolve(gameMode.lockLandscape()).then(ok => { this._landscapeHeld = Boolean(ok); }, () => {});
   }
 
   /**

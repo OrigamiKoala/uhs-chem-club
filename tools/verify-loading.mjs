@@ -72,7 +72,7 @@ for (const rel of Object.keys(LEDGER)) if (!seen[rel]) fail(`${rel}: listed in t
 
 const read = rel => readFileSync(join(root, rel), 'utf8');
 const html = read('index.html');
-if (!/id="loading-screen"[^>]*class="loading-screen is-active"/.test(html)) fail('index.html: the loading plate must be in the page and up from the first paint.');
+if (!/id="loading-screen"[^>]*class="loading-screen is-active is-first"/.test(html)) fail('index.html: the loading plate must be in the page and up from the first paint.');
 
 const main = read('src/main.js');
 const iBegin = main.indexOf('beginLoading()');

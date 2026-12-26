@@ -360,7 +360,7 @@
       "label": "Station 1 - Partners",
       "structure": "log-crib",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -113.5,
         "z": 100,
@@ -394,7 +394,7 @@
       "label": "Station 2 - One Step",
       "structure": "skimmers-shed",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -143.5,
         "z": 107,
@@ -428,7 +428,7 @@
       "label": "Station 3 - Leaving Groups",
       "structure": "winding-house",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -150,
         "z": 141,
@@ -462,7 +462,7 @@
       "label": "Station 4 - Two Steps",
       "structure": "bank-gallery",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -185,
         "z": 131,
@@ -496,7 +496,7 @@
       "label": "Station 5 - Elimination",
       "structure": "wheelhouse",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -132,
         "z": 179,
@@ -530,10 +530,214 @@
       "label": "Station 6 - Competition",
       "structure": "flanker-bowl",
       "region": "s2-nucleophiles",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -112,
         "z": 143,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-1",
+      "questId": "s3-groups@1",
+      "stage": 1,
+      "pos": [
+        -159.89,
+        0,
+        23.99
+      ],
+      "approachPos": [
+        -160.41,
+        1.6,
+        19.42
+      ],
+      "exitPos": [
+        -160.41,
+        1.6,
+        19.42
+      ],
+      "exitLookAt": [
+        -161.76,
+        1.6,
+        7.5
+      ],
+      "label": "Station 1 - Families",
+      "structure": "great-vat",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -160,
+        "z": 23,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-2",
+      "questId": "s3-groups@2",
+      "stage": 2,
+      "pos": [
+        -156.79,
+        0,
+        -24.98
+      ],
+      "approachPos": [
+        -157.76,
+        1.6,
+        -20.48
+      ],
+      "exitPos": [
+        -157.76,
+        1.6,
+        -20.48
+      ],
+      "exitLookAt": [
+        -160.31,
+        1.6,
+        -8.76
+      ],
+      "label": "Station 2 - Carbonyls",
+      "structure": "four-trunks",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -157,
+        "z": -24,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-3",
+      "questId": "s3-groups@3",
+      "stage": 3,
+      "pos": [
+        -201.78,
+        0,
+        -36.62
+      ],
+      "approachPos": [
+        -198.17,
+        1.6,
+        -33.77
+      ],
+      "exitPos": [
+        -198.17,
+        1.6,
+        -33.77
+      ],
+      "exitLookAt": [
+        -188.76,
+        1.6,
+        -26.33
+      ],
+      "label": "Station 3 - Acyl Groups",
+      "structure": "press-house",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -201,
+        "z": -36,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-4",
+      "questId": "s3-groups@4",
+      "stage": 4,
+      "pos": [
+        -228.99,
+        0,
+        -14.17
+      ],
+      "approachPos": [
+        -224.45,
+        1.6,
+        -13.38
+      ],
+      "exitPos": [
+        -224.45,
+        1.6,
+        -13.38
+      ],
+      "exitLookAt": [
+        -212.63,
+        1.6,
+        -11.33
+      ],
+      "label": "Station 4 - Oxidation",
+      "structure": "turf-house",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -228,
+        "z": -14,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-5",
+      "questId": "s3-groups@5",
+      "stage": 5,
+      "pos": [
+        -226.97,
+        0,
+        17.24
+      ],
+      "approachPos": [
+        -222.51,
+        1.6,
+        16.13
+      ],
+      "exitPos": [
+        -222.51,
+        1.6,
+        16.13
+      ],
+      "exitLookAt": [
+        -210.87,
+        1.6,
+        13.22
+      ],
+      "label": "Station 5 - Enolates",
+      "structure": "canvas-house",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -226,
+        "z": 17,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-6",
+      "questId": "s3-groups@6",
+      "stage": 6,
+      "pos": [
+        -199.71,
+        0,
+        38.71
+      ],
+      "approachPos": [
+        -196.45,
+        1.6,
+        35.45
+      ],
+      "exitPos": [
+        -196.45,
+        1.6,
+        35.45
+      ],
+      "exitLookAt": [
+        -187.97,
+        1.6,
+        26.97
+      ],
+      "label": "Station 6 - Selectivity",
+      "structure": "bark-house",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -199,
+        "z": 38,
         "r": 10
       }
     }

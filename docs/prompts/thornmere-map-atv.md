@@ -1,7 +1,8 @@
 # Prompt: Thornmere's larger map and the ATV
 
 Send to a fresh agent as: **"Follow `docs/prompts/thornmere-map-atv.md` for part `{part}`."**
-(`{part}` is `core` first. After the owner has driven it, run one session for each of `s3`, `s4`, `s5`, `s6` and `s7`.)
+(`core` and `s3` were built on 2026-12-22; `docs/plans/thornmere-map.md` has the status. Once the owner has driven them, run one session
+for each of `s4`, `s5`, `s6` and `s7`.)
 
 ---
 
@@ -32,28 +33,22 @@ pixel map.
 
 1. `CLAUDE.md`, whole.
 2. `docs/plans/thornmere-mega-world.md`, sections 1 to 3: the regions and what they share, the bosses, what a station is.
-3. `src/three/thornmere/site-plan.js` (the one plan the ground, the walk, the layout file and the checks stand on), then `src/three/thornmere.js`
+3. `src/three/thornmere/map-plan.js` (the regions, tracks and gates) and `site-plan.js` (the swamp's own plan), then `src/three/thornmere.js`
    and `terrain.js`.
 4. `docs/engineering/engine-and-worlds.md`: the parts on Thornmere, baked lighting, the first load, and the pixel game. Find them by heading.
 5. The `realistic-3d-world` and `threejs-game-optimization` skills, if you have them.
 
-## What stands in the way today
+## What is already built
 
-- `stage.js` sets every Learn world's bounds and walk grid to 100 m each way, in several places. Give a world its own `bounds` and read it
-  everywhere; the other worlds keep 100.
-- The swamp is closed by a chain of colliders along its shore (`shoreColliders`). The tracks need openings in it, and the swamp's walk must not
-  change anywhere else.
-- The key light's shadow box is 140 m across, and the ground's baked light is one picture for the whole world (`tools/bake-lightmaps.mjs`).
-  Stretching either would blur the swamp. Give each region its own.
-- The pixel map has 0.5 m cells and is painted whole into one canvas. Four times the ground is sixteen times the picture at the same cell size,
-  so plan it by region too.
-- All of a world is built at once. Six more regions built that way would stall the arrival.
+The world's own bounds, the openings in the shore, baked light for each region, the pixel map, and building regions as the player nears
+them all exist. `docs/plans/thornmere-map.md` says how each works, and its section "What a new region needs" lists the files and commands
+for yours. Extend `src/three/thornmere/map-plan.js`; `site-plan.js` covers only the swamp.
 
 ## The design (`core`)
 
 - **Size.** About 560 m across. Region centers stand about 190 m from the middle, in the directions the plan gives. Each region's ground is about
   120 m across, with six station spots.
-- **One plan file.** Extend `site-plan.js`, or give each region a file it reads, so ground, walk, gates, stations and checks still come from one
+- **One plan file.** Give each region a plan file that `map-plan.js` reads, so ground, walk, gates, stations and checks still come from one
   declaration. Stations are named `<site id>@<number>`; `src/learn/chamber/stations.js` has the helpers.
 - **Regions come and go.** Build a region in small steps before the player can see its detail, and drop it when they are far away. A far
   region is a cheap outline in the haze.
@@ -82,8 +77,8 @@ pixel map.
 
 ## Budgets
 
-Measure before you start and after, with `node tools/perf-worlds.mjs` (see its header). In the swamp and in any region, no more draw calls or
-triangles than Thornmere has now plus 15 percent. No single step of building a region over 8 ms. The first script does not grow (`verify:split`).
+Measure before you start and after, with `node tools/perf-worlds.mjs` (see its header). In any region, no more than 213 draw calls
+and 530k triangles; in the swamp, 260 and 600k (the limits in `docs/plans/thornmere-map.md`, "Measured"). No single step of building a region over 8 ms. The first script does not grow (`verify:split`).
 
 ## Rules
 
@@ -96,13 +91,13 @@ triangles than Thornmere has now plus 15 percent. No single step of building a r
 ## Checks
 
 Extend `tools/verify-thornmere.mjs`: every station of every open region can be reached on foot and by ATV from the pad; every track is clear for
-its whole width; no gate can be driven round; no two solids overlap; a region that is dropped frees its geometry. Then:
+its whole width; no gate can be driven round; no two solids overlap; a region that is dropped frees its geometry. Then, with your region's key (such as `grove`) for `{region}`:
 
 ```bash
 node tools/gen-thornmere-layout.mjs
 ```
 ```bash
-node tools/bake-lightmaps.mjs thornmere
+node tools/bake-lightmaps.mjs thornmere thornmere-{region}
 ```
 ```bash
 node tools/gen-pixel-maps.mjs thornmere

@@ -194,7 +194,7 @@ components:
     backgroundColor: "{colors.plate-100}"
     textColor: "{colors.lamp-amber}"
   panel-plate:
-    backgroundColor: "rgba(23, 22, 20, 0.95)"
+    backgroundColor: "rgba(22, 21, 25, 0.94)"
     textColor: "{colors.text-primary}"
     rounded: "{rounded.sm}"
     padding: "1.6rem 1.75rem"
@@ -227,23 +227,23 @@ Elevation:
 - Seam pair: inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam-dark)
 - (+6 more)
 Don't:
-- Don't overwhelm middle and high schoolers with college organic chemistry terminology ("alkyl halide", "carbonyl", "carbocation", "nucleophile", "SN1/SN2").
+- Outside Thornmere, don't overwhelm middle and high schoolers with college organic chemistry terminology ("alkyl halide", "carbonyl", "carbocation", "nucleophile", "SN1/SN2"). Thornmere teaches the big names, each shown before it is named.
 - Don't make the game feel like a dense sci-fi textbook with a haphazard 3D layer.
 - Don't add `box-shadow: 0 0 Npx <colour>` as a glow.
-- Don't introduce a border radius above 4px.
+- Don't round a corner. Every plate, panel and key is square (`--radius-*` is 0px); `--radius-full` is only for genuinely round objects.
 - Don't use charge red (`#ff1744`) or charge blue (`#00b0ff`) outside the 3D chamber.
-- Don't reach for blue-black neutrals, electric cyan (`#00e5ff`), glassmorphism, candy
+- Don't reach for blue-black neutrals, electric cyan (`#00e5ff`), glassmorphism, candy gradients with white specular highlights, or Tailwind-default palette hexes (`#fbbf24`, `#10b981`, `#ff5252`).
 - Don't put an emoji in player-facing markup.
-- Don't use decorative slash markers (`//`), sci-fi role tags (`// Quartermaster`, `// Helm`),
+- Don't use decorative slash markers (`//`), sci-fi role tags (`// Quartermaster`, `// Helm`), or fabricated status labels (`status: clear`, `integrity: high`, `tactical alert`).
 - Don't advertise features or describe the interface.
 - Don't put an arrow glyph in a button label, or write a label longer than two words.
-- Don't use placeholder text to carry an instruction or an example — use an explicit
+- Don't use placeholder text to carry an instruction or an example — use an explicit label and helper text.
 - Don't build an auto-fit grid of feature cards advertising what the product does.
-- Don't add a "COMMS LIVE" or "LIVE COMMS" badge, or any other claim that a connection
+- Don't add a "COMMS LIVE" or "LIVE COMMS" badge, or any other claim that a connection is active.
 - Don't let an instrument invent a reading.
-- Don't invent replacement ciphers or analogues for chemical concepts (e.g. calling electrons
+- Don't invent replacement ciphers or analogues for chemical concepts (e.g. calling electrons "light pieces" or atoms "grains") and later reveal the real name. Analogies to build intuition are welcome.
 - Don't spoon-feed answers or make the right answer obvious in prompts, stage guides, or hints.
-- Don't frame a wrong answer on an ordinary stage as an attack or say the player "takes the
+- Don't frame a wrong answer on an ordinary stage as an attack or say the player "takes the hit": it is a missed trial with a reason. Only bosses have foes.
 - (+2 more)
 Map: src/learn/engine/table2d.js
 Map: src/learn/table/kits/

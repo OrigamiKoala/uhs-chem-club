@@ -16,7 +16,7 @@
  * The surfaces are re-cut only while the cloud is moving, so a still bench costs nothing.
  */
 
-import { MarchingCubes } from 'three/examples/jsm/objects/MarchingCubes.js';
+import { Blobs } from '../../../three/gpu/blobs.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { blendGrid, overlapRead, overlapFrame, cardPull, magnetRead } from './mo.js';
 
@@ -55,7 +55,7 @@ export function dressOverlap(f, state, c) {
         color, roughness: 0.6, metalness: 0.05,
         transparent: true, opacity: lv.opacity, depthWrite: lv.opacity > 0.5
       }));
-      const mc = new MarchingCubes(RES, mat, false, false, 24000);
+      const mc = new Blobs(RES, mat, false, false, 24000);
       mc.isolation = lv.iso;
       mc.scale.set(HALF.x * m, HALF.y * m, HALF.z * m);
       mc.castShadow = false;

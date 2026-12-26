@@ -23,6 +23,7 @@ import { renderMath, stripMath } from '../../ui/math.js';
 import { mountMathExplainer } from '../../ui/math-explainer.js';
 import { soundscape } from '../../audio/soundscape.js';
 import { session } from '../../session.js';
+import { phoneView } from '../../ui/phone-view.js';
 import { createTransmissionElement } from '../../ui/transmission.js';
 import { benchDeployment, activeBenchViewer, onBenchViewer } from './bench-host.js';
 import { benchesAre3D } from './instruments.js';
@@ -408,6 +409,9 @@ export class LearnFrame {
         return;
       }
       const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'more') { this.setMore(Boolean(this.el.more?.hidden)); return; }
+      if (e.target.closest('.lq-more')?.contains(e.target.closest('button'))) this.setMore(false);
+      if (act === 'put-away') { this.clearBanner(); this.el.tableMsg?.classList.add('is-away'); return; }
       if (act === 'submit') this.opts.onSubmit();
       else if (act === 'next') this.opts.onNext();
       else if (act === 'hint') this.takeHint();
@@ -674,30 +678,34 @@ export class LearnFrame {
    * moved back when the mode ends; `PANEL_LAYOUT` and the card are untouched for
    * every bench that is not a table.
    *
+   * ON A PHONE, either way up (`phoneView`, `styles/mobile-bench.css`), the bars keep only what every stage needs. The stage lamps,
+   * Tour, Findings, Primer and Calculator go into a sheet behind one More key, and the choice bar and the message plate stand beside
+   * the table (sideways) or under it (upright), never on it: `bench3d.js` `measureLeanReserve` frames the table in what is left.
+   *
    * @param {boolean} on
    * @param {{onStand?: () => void, onLean?: () => void}} [cbs]
    */
   setTableMode(on, cbs = {}) {
     if (this.disposed && on) return;
+    const phone = Boolean(phoneView());
+    if (on && this.tableMode && phone !== this.tablePhone) this.setTableMode(false);
     this.tableWantOn = on;
-    if (cbs) this.tableCbs = cbs;
-    // A phone held sideways is short, not narrow: the card would cover the table, so it takes the strip and dock at any width
-    // (`mobile-native.css` lays them out for it). Only an upright phone keeps the card.
-    const sideways = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches);
-    const isMobile = !sideways && typeof window !== 'undefined' && (window.innerWidth <= 768 || window.matchMedia?.('(max-width: 768px)').matches);
-    const effectiveOn = on && !isMobile;
-    if (effectiveOn === Boolean(this.tableMode)) return;
+    this.tableCbs = cbs;
+    if (on === Boolean(this.tableMode)) return;
     const root = this.container.querySelector('.lq');
     if (!root) return;
 
-    if (!effectiveOn) {
+    if (!on) {
+      this.setMore(false);
+      this.stripWatch?.disconnect();
+      this.stripWatch = null;
       for (const m of (this.tableMoved || []).reverse()) {
         if (m.parent) m.parent.insertBefore(m.node, m.next && m.next.parentNode === m.parent ? m.next : null);
       }
       this.tableMoved = [];
       this.el.tableStrip?.remove();
       this.el.tableDock?.remove();
-      this.el.tableStrip = this.el.tableDock = this.el.tableKeys = this.el.tableMsg = this.el.stand = this.el.carry = null;
+      this.el.tableStrip = this.el.tableDock = this.el.tableKeys = this.el.tableMsg = this.el.stand = this.el.carry = this.el.more = null;
       root.classList.remove('lq-table-mode');
       this.tableMode = false;
       this.updateStageActions();
@@ -705,6 +713,7 @@ export class LearnFrame {
     }
 
     this.tableMode = true;
+    this.tablePhone = phone;
     this.tableMoved = [];
     const move = (node, to) => {
       if (!node || !to) return;
@@ -719,10 +728,11 @@ export class LearnFrame {
     const dock = document.createElement('div');
     dock.className = 'lq-tdock';
     dock.innerHTML = `
-      <div class="lq-tmsg"></div>
-      <div class="lq-tchoice"></div>
+      <div class="lq-tside"><div class="lq-tmsg">${phone ? '<button type="button" class="lq-tmsg-close" data-act="put-away">Hide</button>' : ''}</div><div class="lq-tchoice"></div></div>
+      ${phone ? '<div class="lq-more" id="lq-more" hidden><div class="lq-more-stages"></div><div class="lq-more-keys"></div></div>' : ''}
       <div class="lq-tdock-row">
         <div class="lq-tdock-left">
+          ${phone ? '<button type="button" class="btn-secondary quest-btn-sm" data-act="more" aria-expanded="false" aria-controls="lq-more">More</button>' : ''}
           <span class="lq-carry" hidden></span>
         </div>
         <div class="lq-tkeys"></div>
@@ -735,12 +745,19 @@ export class LearnFrame {
     this.el.tableKeys = q('.lq-tkeys');
     this.el.stand = null;
     this.el.carry = q('.lq-carry');
+    this.el.more = q('.lq-more');
 
     // The one exit stays where it always was in spirit: the host bar's Leave Bench.
     move(this.container.closest?.('.screen-container')?.querySelector('.learn-host-bar'), strip);
     move(this.el.prompt, strip);
-    move(this.el.rail, strip);
-    move(this.el.stageActions, q('.lq-tdock-left'));
+    move(this.el.rail, phone ? q('.lq-more-stages') : strip);
+    move(this.el.stageActions, phone ? q('.lq-more-keys') : q('.lq-tdock-left'));
+    if (phone) {
+      this.el.tableCount = document.createElement('span');
+      this.el.tableCount.className = 'lq-tcount';
+      strip.appendChild(this.el.tableCount);
+      this.updateTableCount();
+    }
     move(this.el.actions, q('.lq-tdock-right'));
     move(this.el.pickbar, q('.lq-tchoice'));
     // A fight's plate (Integrity, what the foe says) rides in the strip, one line: the foe's body is on the table itself.
@@ -753,6 +770,30 @@ export class LearnFrame {
     root.appendChild(dock);
     root.classList.add('lq-table-mode');
     this.updateStageActions();
+    // A boss's plate hangs from the strip on a phone, however many lines the objective takes.
+    if (phone && typeof ResizeObserver === 'function') {
+      this.stripWatch = new ResizeObserver(() => document.documentElement.style.setProperty('--lq-strip-b', `${Math.ceil(strip.getBoundingClientRect().bottom)}px`));
+      this.stripWatch.observe(strip);
+    }
+  }
+
+  /** The phone's More sheet: the stage lamps and the keys a stage can be worked without. A press anywhere else puts it away. */
+  setMore(open) {
+    const sheet = this.el.more;
+    if (!sheet || sheet.hidden === !open) return;
+    sheet.hidden = !open;
+    this.el.tableDock?.querySelector('[data-act="more"]')?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      this.onAway = ev => { if (!ev.target.closest?.('.lq-more, [data-act="more"]')) this.setMore(false); };
+      document.addEventListener('pointerdown', this.onAway, true);
+    } else if (this.onAway) {
+      document.removeEventListener('pointerdown', this.onAway, true);
+      this.onAway = null;
+    }
+  }
+
+  updateTableCount() {
+    if (this.el.tableCount && this.stage) this.el.tableCount.innerHTML = `<b>${this.stage.index + 1}</b>/${this.stageCount}`;
   }
 
   /** The Stand / Lean In key follows whether the player is leaned over the table. */
@@ -854,6 +895,7 @@ export class LearnFrame {
       this.activeBriefingTx = null;
     }
     this.stage = stage;
+    this.el.tableMsg?.classList.remove('is-away');
     this.dropModel();
     const briefBody = typeof stage.briefing === 'string' ? stage.briefing : stage.briefing?.body;
     if (briefBody) this.benchIntro = briefBody;
@@ -866,6 +908,7 @@ export class LearnFrame {
 
     // The rail shows where the player is; this is the one line that says it.
     this.el.count.textContent = `Stage ${stage.index + 1} of ${this.stageCount}`;
+    this.updateTableCount();
     this.el.title.innerHTML = renderMath(stage.title);
     // Stage 1 leads with the question the quest answers (`quest-story.js` `mystery`); a quest without one keeps its lead line.
     const caseKey = this.opts.world?.id && this.opts.quest?.id ? `${this.opts.world.id}/${this.opts.quest.id}` : '';
@@ -1020,6 +1063,7 @@ export class LearnFrame {
       <button type="button" class="btn-secondary quest-btn-sm" data-act="objective" title="Replay the instrument tour">Tour</button>
       <button type="button" class="btn-secondary quest-btn-sm" data-act="reward" title="View discovered concepts and findings">Findings</button>
       ${this.stage && needsFor(this.currentQuestId(), this.stage.index + 1).length ? '<button type="button" class="btn-secondary quest-btn-sm" data-act="primer" title="A short hands-on refresher for this stage">Primer</button>' : ''}
+      ${this.tableMode && this.tablePhone && !this.stage?.entry ? '<button type="button" class="btn-secondary quest-btn-sm" data-act="calc">Calculator</button>' : ''}
       ${this.canHidePanel && !this.tableMode ? '<button type="button" class="btn-secondary quest-btn-sm lq-close-btn" data-act="close-panel" title="Fold stage panel" aria-label="Fold stage panel">Fold Panel</button>' : ''}
     `;
   }
@@ -1104,6 +1148,7 @@ export class LearnFrame {
     setTimeout(() => {
       if (this.disposed || seq !== this.bannerSeq) return;
       this.el.banner.innerHTML = html;
+      this.el.tableMsg?.classList.remove('is-away');
       this.el.banner.parentElement?.scrollTo?.(0, 0);
     }, 60);
   }
@@ -1157,6 +1202,7 @@ export class LearnFrame {
     this.reveal(this.el.widget.firstElementChild);
     // Once the player has found out how something is built, they get to turn it over in their hands (`ui/model-viewer.js`).
     this.dropModel();
+    this.el.tableMsg?.classList.remove('is-away');
     if (reward.model) {
       const host = this.el.widget.querySelector('.lq-reward');
       const spec = reward.model;
@@ -1241,6 +1287,8 @@ export class LearnFrame {
 
   takeHint() {
     if (!this.stage || this.solved) return;
+    const plate = this.el.tableMsg;
+    if (plate?.classList.contains('is-away') && this.el.hints.childElementCount) { plate.classList.remove('is-away'); return; }
     const hints = this.stage.hints || [];
     const allowed = Math.min(this.availableRung(), hints.length);
     // One waiting line at most: a second press replaces it rather than
@@ -1253,6 +1301,7 @@ export class LearnFrame {
       return;
     }
     this.rung++;
+    plate?.classList.remove('is-away');
     soundscape.playCrtTick?.();
     this.el.hints.insertAdjacentHTML('beforeend',
       `<p class="lq-hint"><span class="lq-hint-rung">${this.rung}</span><span class="lq-hint-text">${renderMath(hints[this.rung - 1])}</span>${this.hintTermButton(hints[this.rung - 1])}</p>`);
@@ -1598,6 +1647,10 @@ export class LearnFrame {
       const stripRect = strip ? strip.getBoundingClientRect() : null;
       const stripBottom = stripRect && stripRect.height > 0 ? stripRect.bottom : 0;
       const topY = Math.max(12, Math.min(vh - ch - 20, Math.max(76, stripBottom + 10)));
+      // On a phone the stylesheet docks the card beside the table or under it, and the table is framed clear of it.
+      const docked = Boolean(phoneView());
+      if (docked) card.style.left = card.style.top = '';
+      if (!rect && docked) { spot.style.display = 'none'; return; }
       if (!rect) {
         spot.style.display = 'none';
         card.style.left = `${Math.max(12, vw - cw - 20)}px`;
@@ -1613,6 +1666,7 @@ export class LearnFrame {
       spot.style.top = `${sy}px`;
       spot.style.width = `${sw}px`;
       spot.style.height = `${sh}px`;
+      if (docked) return;
 
       // Keep the tour card in a steady anchor (top-right) so the Next button stays in place across steps;
       // only move it if the spotlight overlaps that anchor.
@@ -1632,6 +1686,7 @@ export class LearnFrame {
       stopDemo?.(); stopDemo = null;
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
+      clearInterval(follow);
       overlay.remove();
       this.closeTour = null;
       soundscape.playNavRelayClick?.();
@@ -1650,6 +1705,8 @@ export class LearnFrame {
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
+    // A phone re-frames the table round each card, so the frame drawn on a tool follows it there.
+    const follow = setInterval(() => { if (phoneView()) onResize(); }, 200);
 
     const render = () => {
       stopDemo?.(); stopDemo = null;

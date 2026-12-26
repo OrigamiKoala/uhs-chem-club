@@ -54,6 +54,9 @@ export function loadGround(onTexture = null, aniso = 8) {
   }, () => done()))))));
 }
 
+/** A layer's photograph, once `loadGround` has it: for a thing covered in the same moss. */
+export const groundPhoto = layer => TEX[`${layer}C`].value;
+
 /** How wet the ground is all over (0 dry, 1 streaming) and how high the rain stands. */
 export const groundRain = { damp: uniform(0.62), water: uniform(1) };
 

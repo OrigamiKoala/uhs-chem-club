@@ -183,48 +183,14 @@ export function showInstallModal(opts = {}) {
 }
 
 /**
- * Initialize Orientation Guard and lock handlers (mobile only).
- */
-export function initOrientationEnforcer() {
-  if (!isMobileScreen()) {
-    const guard = document.getElementById('orientation-guard');
-    if (guard) guard.classList.add('hidden');
-    return;
-  }
-
-  // Re-attempt lock whenever entering landscape on mobile
-  const onOrientationChange = () => {
-    if (isMobileScreen()) {
-      const isLandscape = window.innerWidth > window.innerHeight;
-      if (isLandscape) {
-        gameMode.lockLandscape();
-      }
-    }
-  };
-
-  window.addEventListener('resize', onOrientationChange);
-  window.addEventListener('orientationchange', onOrientationChange);
-  if (window.screen && window.screen.orientation) {
-    try {
-      window.screen.orientation.addEventListener('change', onOrientationChange);
-    } catch (e) { }
-  }
-
-  // Attempt lock on boot
-  gameMode.lockLandscape();
-}
-
-/**
- * Main boot orchestrator for PWA installation & orientation.
+ * Main boot orchestrator for PWA installation.
  * Explicitly guards against desktop / laptop.
  */
-export function initPwaAndOrientation() {
+export function initPwa() {
   // Never show on desktop / laptop
   if (!isMobileScreen()) {
     const hudBtn = document.getElementById('hud-install-btn');
     if (hudBtn) hudBtn.classList.add('hidden');
-    const guard = document.getElementById('orientation-guard');
-    if (guard) guard.classList.add('hidden');
     return;
   }
 
@@ -254,9 +220,6 @@ export function initPwaAndOrientation() {
       });
     }
   }
-
-  // Initialize orientation enforcement
-  initOrientationEnforcer();
 
   // If user isn't accessing this as an installed app on mobile, pop up on open
   if (!gameMode.isStandalone()) {

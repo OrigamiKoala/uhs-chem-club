@@ -1,47 +1,43 @@
 /**
- * cutscene/index.js — every lore cutscene, by id: 'intro' for the campaign opening, and a world id ('erebus', 'unit01'...)
+ * cutscene/index.js — every briefing film, by id: 'intro' for the campaign opening, and a world id ('erebus', 'unit01'...)
  * for that world's arrival. The lines are the story's own (`CAMPAIGN_STORY`, and each episode's `arrival` and `objective`
- * in `story/saga.js`), so the words never drift from the Case Board.
+ * in `story/saga.js`), so the words never drift from the Case Board. The pictures are videos in `public/briefings/`, made
+ * by `tools/briefing-films/`; `films.json` is the list both sides read: each film's worlds, its shots' lengths in
+ * seconds, and which line is said over which shot.
  *
- * A cutscene is `{ id, beats: [{ dur, say?, speaker? }], duration, paint(ctx, T, clock) }`, painted at 1280 x 720.
+ * A film is `{ id, name, place, video, poster, beats: [{ dur, say? }], duration }`, one beat a shot.
  */
 
 import { CAMPAIGN_STORY, EPISODES } from '../../story/saga.js';
-import { arrivalScene } from './arrival.js';
-import { storyScene } from './story.js';
-import { PLOTS_A } from './plots-a.js';
-import { PLOTS_B } from './plots-b.js';
-import { PLOTS_C } from './plots-c.js';
-import { introScene } from './intro.js';
-import { WORLDS_A } from './worlds-a.js';
-import { WORLDS_B } from './worlds-b.js';
-import { WORLDS_C } from './worlds-c.js';
+import spec from './films.json' with { type: 'json' };
 
-const SPECS = { ...WORLDS_A, ...WORLDS_B, ...WORLDS_C };
-/** What happens after each world's opening incident: its own story, shot by shot (`plots-*.js`). */
-const PLOTS = { ...PLOTS_A, ...PLOTS_B, ...PLOTS_C };
+const BASE = `${import.meta.env?.BASE_URL || '/'}briefings/`;
+export const FPS = spec.fps;
 
-const built = new Map();
-
-/** The cutscene for `id`, or null. */
-export function cutsceneFor(id) {
-  if (built.has(id)) return built.get(id);
-  let scene = null;
-  if (id === 'intro') {
-    scene = introScene(CAMPAIGN_STORY.map(s => s.text));
-  } else if (SPECS[id] && EPISODES[id]) {
-    const ep = EPISODES[id];
-    const spec = SPECS[id];
-    const lines = [ep.arrival, ep.objective];
-    scene = PLOTS[id]
-      ? storyScene({ ...spec, shots: [{ dur: spec.incidentDur || 5.2, say: 'arrival', paint: spec.incident }, ...PLOTS[id]] }, lines)
-      : arrivalScene(spec, lines);
-  }
-  built.set(id, scene);
-  return scene;
+/** What `say` in films.json stands for: a line of the campaign opening by number, or 'arrival' / 'objective' of the episode. */
+function lineFor(id, say) {
+  if (say == null) return undefined;
+  if (typeof say === 'number') return CAMPAIGN_STORY[say]?.text;
+  return say === 'arrival' || say === 'objective' ? EPISODES[id]?.[say] : say;
 }
 
-/** Every id that has a cutscene. */
+/** The film for `id`, or null. */
+export function cutsceneFor(id) {
+  const film = spec.films[id];
+  if (!film || (id !== 'intro' && !EPISODES[id])) return null;
+  const beats = film.shots.map(s => ({ dur: Math.round(s.dur * FPS) / FPS, say: lineFor(id, s.say) }));
+  return {
+    id,
+    name: EPISODES[id]?.worldName || '',
+    place: film.place || '',
+    video: `${BASE}${id}.mp4`,
+    poster: `${BASE}${id}.jpg`,
+    beats,
+    duration: beats.reduce((t, b) => t + b.dur, 0)
+  };
+}
+
+/** Every id that has a film. */
 export function cutsceneIds() {
-  return ['intro', ...Object.keys(SPECS).filter(id => EPISODES[id])];
+  return Object.keys(spec.films).filter(id => cutsceneFor(id));
 }

@@ -23,10 +23,10 @@ import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
 import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { depotConcrete, haulRoad } from './materials/lodestone-textures.js';
-import { crackedPitch, ribbedBark, tarSkin } from './materials/thornmere-textures.js';
+import { crackedPitch, ribbedBark, sailcloth, tarSkin } from './materials/thornmere-textures.js';
 import { brickwork, ribbedSheet } from './materials/kettle-textures.js';
 import { tarLine } from './thornmere/grime.js';
-import { groundLook, loadGround } from './thornmere/ground-look.js';
+import { groundLook, groundPhoto, loadGround } from './thornmere/ground-look.js';
 import { tarMaterial } from './thornmere/tar-look.js';
 import { woodLook, loadWood } from './thornmere/wood-look.js';
 import { wornLook, wearAll, padLook } from './thornmere/worn-look.js';
@@ -224,6 +224,13 @@ export class ThornmereWorld {
     M.timber = bark(['#3a3128', '#6a5a46', '#7d6b55'], 23, 1 / 2);
     M.timberDark = bark(['#231d17', '#463b2f', '#5a4c3c'], 29, 1 / 2);
 
+    // The Tapped Grove's own (regions/grove-*.js): fresh-cut wood and clay that carry their tone in the shape, turf, sailcloth, and resin,
+    // which is a thick wet syrup: dark honey, glossy, with a little light in it.
+    M.sapwood = variant(M.timber, { vertexColors: true });
+    M.clay = variant(M.concrete); M.clay.color.setHex(0xa9714f);
+    M.daub = variant(M.concrete, { vertexColors: true }); M.daub.color.setHex(0xcdb58f);
+    M.turf = new THREE.MeshStandardMaterial({ map: M.root.map, bumpMap: M.root.map, bumpScale: 2.5, color: 0x8f9a5c, roughness: 1, metalness: 0, vertexColors: true });
+
     // Charcoal: wood still in its shape, dull black.
     M.char = bark(['#0b0a0a', '#1b1a19', '#2b2a29'], 31);
     M.steel = metal('#7d8792', '#646e78', '#5c4d3e', 101, 0.4, 2, 512);
@@ -248,6 +255,7 @@ export class ThornmereWorld {
     // Rope and sacking: coarse, dry, no two lengths one tone.
     M.sack = bark(['#30291f', '#5d503c', '#786a51'], 37, 1 / 0.3);
     M.sack.normalScale.set(0.8, 0.8);
+    M.canvas = buildMaterial(sailcloth({ size: texSize(512) }), { repeat: 14, roughness: 1.0, vertexColors: true });
     // Old panes seen from inside a hall, with the day behind them: soot-streaked, brighter in the middle of each.
     M.daylit = std({ color: 0x0c0d0d, roughness: 0.35, metalness: 0, emissive: 0xb4bab6, emissiveIntensity: 0.85 });
     M.daylit.emissiveMap = this.own(paneMap());
@@ -280,6 +288,7 @@ export class ThornmereWorld {
     M.pool.envMapIntensity = 2.0;
     M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0, envMapIntensity: 0.4 });
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
+    M.resin = std({ color: 0x68400e, roughness: 0.15, metalness: 0, emissive: 0x3a1c04, emissiveIntensity: 0.16, envMapIntensity: 1.3 });
     M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
     M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
     M.case = wornLook(std({ color: 0xaeb0a8, roughness: 0.5, metalness: 0.15 }), { mud: 0.35, chips: 0.12, low: 0.2 });
@@ -357,7 +366,8 @@ export class ThornmereWorld {
       ],
       planks: [
         [M.timber, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0xe6dccc],
-        [M.timberDark, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0x9c9284]
+        [M.timberDark, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0x9c9284],
+        [M.sapwood, { scale: sc(2.0, 1 / 2), normalScale: 0.7, aoIntensity: 0.7 }, 0xfff4e4]
       ]
     };
     const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
@@ -368,7 +378,7 @@ export class ThornmereWorld {
       '/textures/thornmere/real/oak': [M.treeBark, M.treeBarkFar].map(m => [m, { scale: [1, 0.5], normalScale: 1.4, aoIntensity: 0.9 }, m === M.treeBark ? 0xc9c0b4 : 0xa39c8c]),
       '/textures/verdigris/brick': [[M.brickwork, { scale: 1, normalScale: 1.2, aoIntensity: 0.9 }, 0xb9a89c]],
       '/textures/brinewire/roof': [[M.sheet, { scale: 1, normalScale: 1.1, aoIntensity: 0.9 }, 0x9d9a92]],
-      '/textures/kettle/concrete': [[M.concrete, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xb4aea4]]
+      '/textures/kettle/concrete': [[M.concrete, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xb4aea4], [M.daub, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xe6cfa8], [M.clay, { scale: sc(3.0, 1 / 2.5), normalScale: 0.6 }, 0xb87a55]]
     };
     for (const [name, mats] of [...Object.entries(plan), ...Object.entries(lent)]) {
       const cut = name.lastIndexOf('/');
@@ -416,7 +426,11 @@ export class ThornmereWorld {
     // A phone, or a browser without WebGPU, keeps the ground, sky and trees, but no mirror, no undergrowth, and full trees only close by.
     const rich = real && isWebGPUTier(this.renderer);
     if (rich) this.mirror = new LevelMirror({ y: TAR_LEVEL, scale: 0.42, every: 2, least: 0.012 });
-    if (real) loadGround(t => queueTextureUploads(this.renderer, [t]), aniso);
+    if (real) loadGround(t => queueTextureUploads(this.renderer, [t]), aniso)?.then(() => {
+      if (this._disposed) return;
+      const { turf } = this.M, moss = groundPhoto('moss').clone(); moss.repeat.set(0.6, 0.6); moss.needsUpdate = true; this.own(moss);
+      turf.map = turf.bumpMap = moss; turf.color.setRGB(1.55, 1.6, 1.4);
+    });
     const make = (coloured, scale, look) => {
       const m = real ? new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : buildMaterial(crust, { repeat: 1, roughness: 1.0 });
       m.vertexColors = coloured;

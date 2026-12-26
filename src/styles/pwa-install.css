@@ -1,5 +1,5 @@
 /* ===================================================================
-   PWA INSTALL & ORIENTATION ENFORCEMENT
+   PWA INSTALL, AND THE ROTATE PICTURE ON THE FIRST LOADING PLATE
    Mobile-only: Excluded from laptop/desktop entirely.
    =================================================================== */
 
@@ -192,49 +192,17 @@
 }
 
 /* -----------------------------------------------------------------
-   3. MOBILE SCREEN ORIENTATION GUARD (ROTATE TO LANDSCAPE)
-   Strictly hidden on desktop/laptop.
-   Only shows on mobile devices in portrait:
-   "Rotate your device for the best experience" with the graphic and NOTHING ELSE.
+   3. THE FIRST LOADING PLATE ON A PHONE HELD UPRIGHT
+   The rotate picture stands in for the word "Loading". It asks, once; the
+   game works either way up, and the plate lifts when loading is done.
    ----------------------------------------------------------------- */
-.orientation-guard {
-  position: fixed;
-  inset: 0;
-  z-index: 130;
-  display: none !important;
-  align-items: center;
-  justify-content: center;
-  background: rgba(8, 7, 8, 0.97);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  padding: 1.25rem;
-  overscroll-behavior: none;
-  touch-action: none;
-}
-
-/* Display orientation guard ONLY on coarse touch screens in portrait, NEVER on laptop/desktop */
+.loading-turn { display: none; }
 @media (pointer: coarse) and (hover: none) and (orientation: portrait) {
-  .orientation-guard:not(.hidden) {
-    display: flex !important;
-  }
+  .loading-screen.is-first .loading-turn { display: block; text-align: center; }
+  .loading-screen.is-first .loading-label { display: none; }
+  .loading-screen.is-first .loading-plate { width: min(280px, 78vw); gap: 1.5rem; }
 }
-
-.orientation-guard.hidden {
-  display: none !important;
-}
-
-.orientation-card {
-  width: 100%;
-  max-width: 340px;
-  text-align: center;
-  padding: 1.75rem 1.5rem;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-durasteel);
-  box-shadow:
-    inset 0 1px 0 var(--seam-light),
-    inset 0 -1px 0 var(--seam-dark),
-    0 24px 60px rgba(0, 0, 0, 0.9);
-}
+.loading-turn-text { display: block; font-family: var(--font-display); font-size: var(--fs-body); line-height: 1.45; color: var(--text-bright); }
 
 .orientation-anim-wrap {
   position: relative;
@@ -285,12 +253,4 @@
     opacity: 0.3;
     transform: scale(0.9);
   }
-}
-
-.orientation-title {
-  font-size: var(--fs-headline);
-  letter-spacing: 0.02em;
-  color: var(--text-bright);
-  margin: 0;
-  line-height: 1.4;
 }

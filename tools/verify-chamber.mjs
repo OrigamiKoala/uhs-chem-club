@@ -29,7 +29,7 @@ const shape = await import('../src/learn/chamber/shape.js');
 const sc = await import('../src/learn/chamber/scene.js');
 const { grade, solutionOf, stepsOf, kindOf } = await import('../src/learn/chamber/grade.js');
 const site = await import('../src/learn/chamber/site.js');
-const { Eye } = await import('../src/learn/chamber/eye.js');
+const { Eye, freeBox } = await import('../src/learn/chamber/eye.js');
 const { Touch, boxOf } = await import('../src/learn/chamber/touch.js');
 const { smilesIn, smilesSvg } = await import('../src/ui/molecule-text.js'); const { renderMath, stripMath } = await import('../src/ui/math.js');
 const { practiceFaults, nameFaults, namesIn, moleculeKey } = await import('./lib/site-rules.mjs');
@@ -124,7 +124,16 @@ for (const d of readdirSync(`${root}src/learn/sites`, { withFileTypes: true })) 
 const plain = s => String(s || '').replace(/\*\*/g, '').replace(/\$[^$]*\$/g, 'x'); const words = s => plain(s).trim().split(/\s+/).filter(w => /\w/.test(w)).length;
 const sentences = s => (plain(s).trim().match(/[.?!](?=\s|$)/g) || []).length;
 
-const GLASS = [['laptop', 1440, 900, { x: 460, y: 130, w: 960, h: 750 }], ['phone', 390, 844, { x: 10, y: 170, w: 370, h: 330 }]];
+// A phone is held either way: one row of keys on top, then the card on the right (sideways) or across the foot (upright). `styles/mobile-bench.css`.
+const rect = (l, t, r, b) => ({ l, t, r, b, w: r - l }); const SIDEWAYS = { top: rect(46, 6, 440, 46), card: rect(467, 150, 838, 384) }; const UPRIGHT = { top: rect(46, 6, 384, 46), card: rect(6, 560, 384, 838) };
+const GLASS = [['laptop', 1440, 900, { x: 460, y: 130, w: 960, h: 750 }], ['phone', 390, 844, freeBox(390, 844, UPRIGHT)], ['phone held sideways', 844, 390, freeBox(844, 390, SIDEWAYS)]];
+for (const [name, W, H, on] of [['a laptop', 1440, 900, { top: rect(20, 70, 780, 120), card: rect(20, 560, 460, 880) }], ['an upright phone', 390, 844, UPRIGHT],
+  ['a phone held sideways', 844, 390, SIDEWAYS], ['a boss on a phone held sideways', 844, 390, { top: rect(46, 6, 300, 46), card: rect(467, 150, 838, 384), plate: rect(446, 6, 838, 46) }], ['a boss on an upright phone', 390, 844, { ...UPRIGHT, plate: rect(6, 52, 384, 86) }], ['a boss on a laptop', 1440, 900, { top: rect(20, 70, 400, 120), card: rect(20, 560, 460, 880), plate: rect(440, 75, 1000, 155) }]]) {
+  where = `chamber on ${name}: `; const f = freeBox(W, H, on);
+  for (const [part, k] of Object.entries(on)) ok(f.x >= k.r || f.x + f.w <= k.l || f.y >= k.b || f.y + f.h <= k.t, `the molecules are drawn under the ${part}`);
+  ok(f.w * f.h > W * H * 0.2, `only ${Math.round(100 * f.w * f.h / W / H)}% of the glass is left for the molecules`);
+}
+where = '';
 /** Can the place be hit where it is drawn, at the opening view or after a turn a student would make? */
 function touchable(scene, stage, id) {
   const s = scene.sites.find(k => k.id === chem.siteId(scene.graph, chem.siteOf(scene.graph, id))); if (!s) return 'is not in the scene';
@@ -148,7 +157,7 @@ const eye3 = new Eye(); eye3.setGlass(...GLASS[0].slice(1)); const view3 = new V
 function builds(scene, name) {
   if (scene.drawing) return; eye3.home(); eye3.frame([scene]); eye3.yaw = 0.5; eye3.pitch = -0.4; view3.setScene(scene); view3.update(0); view3.scene.updateMatrixWorld(true); let off = 0;
   for (const s of scene.sites) { const v = new THREE.Vector3(...s.at).applyMatrix4(view3.root.matrixWorld).project(view3.camera); const q = eye3.project(s.at); off = Math.max(off, Math.hypot((v.x + 1) / 2 * eye3.W - q.x, (1 - v.y) / 2 * eye3.H - q.y)); }
-  ok(off < 1.5, `${name}: 3D On and 3D Off differ by ${off.toFixed(1)} px`); ok(scene.graph.atoms.every((_, k) => view3.balls[k].visible === !sc.unseen(scene, k)), `${name}: a hidden hydrogen is drawn, or a shown one is not`); ok(view3.lobes.filter(m => m.visible).length === (scene.lobes || []).length * 2, `${name}: its pi bonds are not all drawn`); if (scene.off?.has('map')) return; const n = chem.pieces(scene.graph).count; for (let k = 0; k < n; k++) { const c = view3.clouds[k]; ok(c.count > 200, `${name}: molecule ${k + 1} has no charge map`); ok(c.count < 23000 * 3, `${name}: the charge map of molecule ${k + 1} is cut off at its triangle limit`); const p = c.geometry.attributes.position.array; let far = 0; for (let i = 0; i < c.count * 3; i++) far = Math.max(far, Math.abs(p[i])); ok(far < 0.96, `${name}: the charge map of molecule ${k + 1} is cut by its box`); }
+  ok(off < 1.5, `${name}: 3D On and 3D Off differ by ${off.toFixed(1)} px`); ok(scene.graph.atoms.every((_, k) => view3.balls[k].visible === !sc.unseen(scene, k)), `${name}: a hidden hydrogen is drawn, or a shown one is not`); ok(view3.lobes.filter(m => m.visible).length === (scene.lobes || []).length * 2, `${name}: its pi bonds are not all drawn`); if (scene.off?.has('map')) return; const n = chem.pieces(scene.graph).count; for (let k = 0; k < n; k++) { const c = view3.clouds[k]; const drawn = c.geometry.drawRange.count; ok(drawn > 200, `${name}: molecule ${k + 1} has no charge map`); ok(drawn < 23000 * 3, `${name}: the charge map of molecule ${k + 1} is cut off at its triangle limit`); const p = c.geometry.attributes.position.array; let far = 0; for (let i = 0; i < drawn * 3; i++) far = Math.max(far, Math.abs(p[i])); ok(far < 0.96, `${name}: the charge map of molecule ${k + 1} is cut by its box`); }
 }
 
 /** Every string a stage prints. */
@@ -238,5 +247,5 @@ function tap(T, id) {
 }
 
 if (bad.length) { console.error(`verify:chamber: ${bad.length} of ${count} checks failed\n`); for (const b of bad.slice(0, 60)) console.error(`  ${b}`); if (bad.length > 60) console.error(`  and ${bad.length - 60} more`); process.exit(1); }
-console.log(`verify:chamber: ${count} checks passed; ${played} stages played by touch (laptop and phone).`);
+console.log(`verify:chamber: ${count} checks passed; ${played} stages played by touch (laptop, phone, phone held sideways).`);
 process.exit(0);

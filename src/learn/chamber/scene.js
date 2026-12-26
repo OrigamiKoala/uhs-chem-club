@@ -7,7 +7,9 @@
  *   place: { nu: { atom: 'nu.O1', to: 'sub.C1', away: 'sub.Br1' } }   in line with the bond that will break, on its far side
  *   place: { nu: { atom: 'nu.O1', to: 'sub.C1' } }                    a flat target is met on its face, a hydrogen in line with its bond
  *   place: { ene: { atom: 'ene.C1-ene.C2', to: 'acid.H1' } }          a double bond meets the target with its face
- *   options: gap (angstroms between the two, 2.9), side (1 or -1, which face), aside: true (just stood next to the others)
+ *   options: gap (angstroms between the two, 2.9), side (1 or -1, which face), aside: true (just stood next to the others),
+ *            tail ('g.Mg1', the atom of its own that points away: for an atom with four bonds, which has no open side),
+ *            dir ([x, y, z], the side of `to` it stands on: for several molecules round one ion, which has no bonds to line up with)
  *
  * What else a scene can be told, in a stage or a lead card (`furnish`):
  *   stack: true                 molecules one under another, the first on top, each at its own best view (three abreast are too small on a phone)
@@ -49,6 +51,7 @@ function faceOf(g, p, n) {
 /** The way a partner should come at a site, as a unit vector from the site out to the partner. */
 function wayIn(g, p, id, rule) {
   const s = siteOf(g, id); if (!s) throw new Error(`place: no site "${id}"`);
+  if (rule.dir) return unit(rule.dir);
   if (rule.away) { const k = indexOf(g, rule.away); if (k < 0) throw new Error(`place: no atom "${rule.away}"`); return unit(sub(at(p, s.a), at(p, k))); }
   const nb = neighbours(g, s.a);
   if (s.kind === 'bond' || (nb.length >= 2 && stericNumber(g, s.a) === 3) || (nb.length === 1 && stericNumber(g, s.a) === 3)) return add([0, 0, 0], faceOf(g, p, s.a), rule.side || 1);
@@ -87,7 +90,7 @@ export function buildScene({ mols, place = {}, shared = [], turn = null, stack =
     const mid = s => (s.kind === 'bond' ? add([0, 0, 0], add(at(p, s.a), at(p, s.b)), 0.5) : at(p, s.a));
     const out = wayIn(graph, p, r.to, r);
     // This molecule's own open side: a double bond's face, or away from the atom's neighbours.
-    const own = mine.kind === 'bond' ? faceOf(graph, p, mine.a) : wayIn(graph, p, r.atom, {});
+    const own = mine.kind === 'bond' ? faceOf(graph, p, mine.a) : wayIn(graph, p, r.atom, r.tail ? { away: r.tail } : {});
     const back = [-out[0], -out[1], -out[2]]; const c = mid(mine);
     move(n, v => carry(sub(v, c), own, back));
     const spot = add(mid(theirs), out, r.gap || 2.9);

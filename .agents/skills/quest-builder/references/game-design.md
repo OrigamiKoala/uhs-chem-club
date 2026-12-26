@@ -21,8 +21,8 @@ A good side-quest concept passes all five:
    needs un-teaching later.
 
 Do not pick a concept another contract already covers (Erebus: charge attraction, steric crowding,
-mechanism order). A Learn world covering the same topic is fine: the Learn road teaches it rigorously
-with real terms; a side quest lets someone feel it with none.
+mechanism order). A Learn world covering the same topic is fine: the Learn road teaches it
+rigorously and in full; a side quest lets someone feel one idea of it, with each real term glossed where it is first needed.
 
 ## 2. The fun test
 
@@ -94,7 +94,7 @@ mechanic for the concept; do not reproduce any existing game's levels, look or n
 | Acids and bases | A small piece (a proton) passed from a weaker holder to a stronger one | Hand the piece along until a tank is neutral; the wrong order overshoots |
 | Equilibrium | Two opposite flows that settle where they match | Open and close gates between two chambers so the flows balance at a target mix |
 | Reaction rate and collisions | Only hits that are hard enough and aimed right react | Aim and set speed so pieces meet at the right face; crowding and heat change the odds |
-| Gas behaviour | Moving particles push on walls; less room or more speed means more push | Size and heat chambers so a piston or valve reaches a mark without bursting |
+| Gas behaviour | Moving particles hitting the walls make pressure; a smaller volume or faster particles means more pressure | Size and heat chambers so a piston or valve reaches a mark without bursting |
 | Polymers | The same link, repeated; two-ended pieces chain, three-ended pieces net | Choose and join pieces to grow a chain with a wanted stiffness or stretch |
 | Chirality | A shape and its mirror image cannot be laid on each other | Turn 3D pieces to find which of several fit a handed socket |
 | Electron shells and periodic trends | Each layer holds only so many; outer layers are held less tightly | A logic puzzle: deduce an unknown piece's layer filling from how it behaves next to known ones |

@@ -5,7 +5,7 @@
  * stands its camera where the shared `Eye` says. Every material is made once, so moving to a new stage compiles nothing.
  */
 import * as THREE from 'three';
-import { MarchingCubes } from 'three/examples/jsm/objects/MarchingCubes.js';
+import { Blobs } from '../../three/gpu/blobs.js';
 import { pieces } from './chem.js';
 import { LONE_OUT, LOBE_R, unseen, capsulesOf } from './scene.js';
 import { FOV_DEG } from './eye.js';
@@ -88,7 +88,7 @@ export class View3D {
       const lo = [0, 1, 2].map(d => Math.min(...atoms.map(n => p[n * 3 + d]))); const hi = [0, 1, 2].map(d => Math.max(...atoms.map(n => p[n * 3 + d])));
       const mid = lo.map((v, d) => (v + hi[d]) / 2); const half = Math.max(...lo.map((v, d) => (hi[d] - v) / 2)) + 2.1;
       let mc = this.clouds[c];
-      if (!mc) { mc = this.clouds[c] = new MarchingCubes(GRID, this.skin, false, true, 24000); mc.isolation = LEVEL; mc.frustumCulled = false; mc.renderOrder = 2; this.root.add(mc); }
+      if (!mc) { mc = this.clouds[c] = new Blobs(GRID, this.skin, false, true, 24000); mc.isolation = LEVEL; mc.frustumCulled = false; mc.renderOrder = 2; this.root.add(mc); }
       mc.reset(); const S = mc.size; const f = mc.field; const col = mc.palette; const step = 2 * half / S;
       for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
         const X = mid[0] - half + x * step; const Y = mid[1] - half + y * step; const Z = mid[2] - half + z * step; let sum = 0; let q = 0; let w = 0;

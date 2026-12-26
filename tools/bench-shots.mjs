@@ -11,6 +11,8 @@
  *   node tools/bench-shots.mjs <outdir> --all                         every live bench (slow: about a minute a bench)
  *   node tools/bench-shots.mjs <outdir> --world unit09                every bench of one world
  *
+ * VIEW=upright | sideways | small-upright | small shoots a phone (touch, no hover) instead of the 1440x900 laptop.
+ * TOUR=1 leaves a bench's opening tour up (its first stage only), and opens a Thornmere stage on its lesson cards.
  * Env: MODE=off shoots the 3D Off (2D) table; WAIT=ms per stage (default 3500); BASE=url; SHARDS=n splits --all/--world into
  * n parallel browsers (default 1; 3 is fine on a desktop GPU).
  * Then `python3 tools/bench-sheet.py sheet.png <outdir>/unit09-*.png` lays shots out as one contact sheet to read at a glance.
@@ -32,6 +34,12 @@ if (!out) { console.error('usage: node tools/bench-shots.mjs <outdir> <unit/ques
 const BASE = (process.env.BASE || 'http://localhost:3013/').replace(/\/?$/, '/');
 const MODE = process.env.MODE || 'on';
 const WAIT = Number(process.env.WAIT || 3500);
+const VIEWS = { desktop: null, sideways: { width: 844, height: 390 }, upright: { width: 390, height: 844 }, small: { width: 667, height: 375 }, 'small-upright': { width: 375, height: 667 } };
+const VIEW = process.env.VIEW || 'desktop';
+if (!(VIEW in VIEWS)) { console.error(`VIEW must be one of ${Object.keys(VIEWS).join(', ')}`); process.exit(1); }
+const phone = VIEWS[VIEW];
+/** Leave a bench's tour open, or open a Thornmere stage on its lesson cards. */
+const TOUR = process.env.TOUR === '1';
 
 let targets = args;
 if (args[0] === '--all' || args[0] === '--world') {
@@ -55,7 +63,7 @@ if (args[0] === '--all' || args[0] === '--world') {
 
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] });
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage();
+const page = await (await browser.newContext(phone ? { viewport: phone, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage();
 page.on('pageerror', e => console.log('  pageerror', String(e).slice(0, 200)));
 
 await page.goto(BASE);
@@ -71,6 +79,7 @@ await page.evaluate(async mode => {
   session.saveLearn?.();
   session.saveSession?.();
   session.setGfxTier?.(mode === 'off' ? 'T1' : 'T4', true);
+  if (mode === 'off') (await import('/src/three/tier.js')).tierManager.choose3D(false);
   window.__skipVoyage = true;
 }, MODE);
 
@@ -92,8 +101,8 @@ async function dismiss(pause) {
 async function settled(timeout) {
   await page.waitForFunction(mode => {
     const ls = document.querySelector('.loading-screen.is-active');
-    if (ls && ls.offsetParent !== null && getComputedStyle(ls).opacity !== '0') return false;
-    if (mode === 'off') return true;
+    if (ls && getComputedStyle(ls).opacity !== '0') return false;
+    if (mode === 'off' || document.querySelector('.ch-root')) return true;
     const v = window.__activeBenchViewer;
     return Boolean(v && v.leaning && v.isLeanSettled?.());
   }, MODE, { timeout, polling: 250 }).catch(() => console.log('  (not settled: shot anyway)'));
@@ -111,20 +120,21 @@ for (const t of targets) {
     else window.location.hash = `#/learn/${unit}/${qid}`;
   }, { unit, qid });
   try {
-    await page.waitForFunction(() => window.__lqRunner && window.__lqRunner !== window.__prevLqRunner && document.querySelector('.lq-tstrip, .lq-prompt'), null, { timeout: 60000, polling: 200 });
+    await page.waitForFunction(() => document.querySelector('.ch-root') || (window.__lqRunner && window.__lqRunner !== window.__prevLqRunner && document.querySelector('.lq-tstrip, .lq-prompt')), null, { timeout: 60000, polling: 200 });
   } catch {
     console.log('  no bench', t);
     await page.screenshot({ path: `${out}/${unit}-${qid}-FAIL.png` });
     continue;
   }
   await settled(240000);
-  await dismiss(500);
-  const n = await page.$$eval('.lq-rail button, .lq-rail [data-stage], .lq-rail > *', els => els.length).catch(() => 0);
+  const chamber = await page.$('.ch-root');
+  if (!chamber && !TOUR) await dismiss(500);
+  const n = chamber ? await page.$$eval('.ch-root [data-dots] button', els => els.length) : await page.$$eval('.lq-rail button, .lq-rail [data-stage], .lq-rail > *', els => els.length).catch(() => 0);
   const stages = st ? st.split(',').map(Number) : Array.from({ length: Math.max(1, n) }, (_, i) => i + 1);
   for (const s of stages) {
-    await page.evaluate(k => window.__lqStage?.(k), s);
+    if (!(TOUR && !chamber)) await page.evaluate(({ k, lead }) => window.__lqStage?.(k, { lead }), { k: s, lead: TOUR });
     await page.waitForTimeout(WAIT);
-    await dismiss(700);
+    if (!chamber && !TOUR) await dismiss(700);
     await settled(20000);
     await page.screenshot({ path: `${out}/${unit}-${qid}-s${s}.png` });
     console.log('  shot', unit, qid, s);

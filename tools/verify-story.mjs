@@ -342,59 +342,26 @@ ok('spine beat prerequisite unlock logic validated');
   if (Object.keys(QUEST_STORY).length === played) ok(`${played} story animations: one per quest, valid role, 3 to 5 lines of Vess, short Case Pin on clue/fix/boss quests, and every scene paints at every line`);
 }
 
-// 10. Lore cutscenes: the campaign opening and every world's arrival. Each world with an episode has one; every line is the
-//     story's own; every frame paints, with no NaN, from the first to the last, and makes no call a real canvas throws on
-//     (a negative arc, ellipse or gradient radius; a gradient stop outside 0..1).
+// 10. Briefing films: the campaign opening and every world's arrival. Each world with an episode has one, every line is the
+//     story's own, no line is left out, and it ends on a spoken line. The videos themselves are held by verify-films.mjs.
 {
   const { cutsceneFor, cutsceneIds } = await import('../src/ui/cutscene/index.js');
-  const throwsOnCanvas = (k, a) => {
-    if (k === 'arc') return a[2] < 0;
-    if (k === 'ellipse') return a[2] < 0 || a[3] < 0;
-    if (k === 'createRadialGradient') return a[2] < 0 || a[5] < 0;
-    if (k === 'addColorStop') return !(a[0] >= 0 && a[0] <= 1);
-    return false;
-  };
-  const stub = () => {
-    const calls = { n: 0, nan: 0, bad: null };
-    const make = () => new Proxy(function () {}, {
-      get: (_, k) => {
-        if (k === 'calls') return calls;
-        if (k === 'measureText') return () => ({ width: 80 });
-        return (...args) => {
-          calls.n++;
-          if (args.some(a => typeof a === 'number' && !Number.isFinite(a))) calls.nan++;
-          if (!calls.bad && throwsOnCanvas(String(k), args)) calls.bad = `${String(k)}(${args.map(a => (typeof a === 'number' ? +a.toFixed(2) : typeof a)).join(', ')})`;
-          return /^create/.test(String(k)) ? make() : undefined;
-        };
-      },
-      set: () => true
-    });
-    return make();
-  };
+  const { CAMPAIGN_STORY } = await import('../src/story/saga.js');
   const ids = cutsceneIds();
-  for (const wid of Object.keys(EPISODES)) if (!ids.includes(wid)) fail(`world "${wid}" has an episode but no arrival cutscene`);
-  let frames = 0;
+  for (const wid of Object.keys(EPISODES)) if (!ids.includes(wid)) fail(`world "${wid}" has an episode but no briefing film`);
   for (const id of ids) {
     const sc = cutsceneFor(id);
-    if (!sc) { fail(`cutscene "${id}" does not build`); continue; }
-    const total = sc.beats.reduce((t, b) => t + b.dur, 0);
-    if (Math.abs(total - sc.duration) > 1e-6) fail(`cutscene "${id}" beats add to ${total}s, not its ${sc.duration}s`);
-    if (!sc.beats[sc.beats.length - 1].say) fail(`cutscene "${id}" must end on a spoken line`);
-    for (const b of sc.beats) {
-      if (!b.say) continue;
-      if (sentenceCount(b.say) > 2) fail(`cutscene "${id}" line is over 2 sentences: "${b.say}"`);
-      if (/!/.test(b.say) || /\p{Extended_Pictographic}/u.test(b.say)) fail(`cutscene "${id}" line carries "!" or an emoji: "${b.say}"`);
-    }
-    for (let T = 0; T <= sc.duration + 1e-9; T += 0.1) {
-      const ctx = stub();
-      try { sc.paint(ctx, T, 0); sc.paint(ctx, T, T * 1.37 + 9.7); } catch (err) { fail(`cutscene "${id}" throws at T=${T.toFixed(2)}: ${err.message}`); break; }
-      if (!ctx.calls.n) fail(`cutscene "${id}" paints nothing at T=${T.toFixed(2)}`);
-      if (ctx.calls.nan) { fail(`cutscene "${id}" draws NaN at T=${T.toFixed(2)}`); break; }
-      if (ctx.calls.bad) { fail(`cutscene "${id}" makes a call a canvas throws on at T=${T.toFixed(2)}: ${ctx.calls.bad}`); break; }
-      frames++;
+    const said = sc.beats.map(b => b.say).filter(Boolean);
+    if (!sc.beats[sc.beats.length - 1].say) fail(`film "${id}" must end on a spoken line`);
+    const must = id === 'intro' ? CAMPAIGN_STORY.map(s => s.text) : [EPISODES[id].arrival, EPISODES[id].objective];
+    for (const line of must) if (!said.includes(line)) fail(`film "${id}" never says "${line}"`);
+    if (id !== 'intro' && (!sc.name || !sc.place)) fail(`film "${id}" has no name or place to show over its first shot`);
+    for (const line of said) {
+      if (sentenceCount(line) > 2) fail(`film "${id}" line is over 2 sentences: "${line}"`);
+      if (/!/.test(line) || /\p{Extended_Pictographic}/u.test(line)) fail(`film "${id}" line carries "!" or an emoji: "${line}"`);
     }
   }
-  ok(`${ids.length} lore cutscenes (opening + every world's arrival): lines from the story, ${frames} frames paint clean`);
+  ok(`${ids.length} briefing films (opening + every world's arrival): every line from the story, none left out`);
 }
 
 if (failures > 0) {

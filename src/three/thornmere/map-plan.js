@@ -14,6 +14,7 @@
 
 import { height as swampHeight, MOUNDS, TAR_LEVEL, LAKE_BED, SHORE_ABOVE, shoreColliders as swampShore, SPAWN, HOST_PLAN, ROOM, APPROACH, routeTo as swampRoute } from './site-plan.js';
 import * as CHANNELS from './regions/channels-plan.js';
+import * as GROVE from './regions/grove-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -26,7 +27,7 @@ export const REGION_R = 62;
 /** The regions, in the order of their sites. `plan` is a finished region's own file; without one there is only its bare foot of ground. */
 export const REGIONS = Object.freeze([
   { id: 's2-nucleophiles', key: 'channels', name: 'The Channels', x: -134, z: 134, plan: CHANNELS },
-  { id: 's3-groups', key: 'grove', name: 'The Tapped Grove', x: -190, z: 0, plan: null },
+  { id: 's3-groups', key: 'grove', name: 'The Tapped Grove', x: -190, z: 0, plan: GROVE },
   { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: null },
   { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: null },
   { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: null },
@@ -263,7 +264,9 @@ export const FINGER_POSTS = Object.freeze([
 /** Everything solid beside the tracks, as discs: lamp posts, gate posts and the logs that close a gate's sides. */
 export const TRACK_SOLIDS = Object.freeze([
   ...TRACK_POSTS.map(p => ({ x: p.x, z: p.z, radius: 0.3 })),
-  ...GATES.flatMap(g => [-1, 1].flatMap(s => [GATE_POST, 5.2, 5.9, 6.6].map(o => ({ x: g.x - g.out[1] * o * s, z: g.z + g.out[0] * o * s, radius: 0.36 }))))
+  ...GATES.flatMap(g => [-1, 1].flatMap(s => [GATE_POST, 5.2, 5.9, 6.6].map(o => ({ x: g.x - g.out[1] * o * s, z: g.z + g.out[0] * o * s, radius: 0.36 })))),
+  // The cask that weighs a pole down, and the fork the pole rests in: both stand on the region's side of the posts.
+  ...GATES.flatMap(g => [-4.75, 4.6].map(o => ({ x: g.x - g.out[1] * o - g.out[0] * 0.68, z: g.z + g.out[0] * o - g.out[1] * 0.68, radius: 0.42 })))
 ]);
 
 /* ------------------------------------------------------------------ where a body may not be */

@@ -4842,12 +4842,9 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-tmsg .lq-model { margin-top: 4px; }
 .lq-tmsg .lq-model-view { height: 200px; }
 
-@media (max-width: 768px) {
-  .lq-tstrip,
-  .lq-tdock { display: none !important; }
-  .learn-quest-overworld .lq.lq-table-mode .lq-body,
-  .learn-quest-overworld .lq.lq-table-mode .lq-dock-bar { display: flex !important; }
-}
+/* A phone lays the bars out in mobile-bench.css. Elsewhere the message plate and the choice bar belong straight to the dock. */
+.lq-tside { display: contents; }
+.lq-tdock > .lq-more[hidden] { display: none; }
 
 /* At a bench the host bar and prompt strip stand under the header; keep the boss plate on the right edge below the prompt and foe strip with a clean gap. */
 body.bench-deployed .boss-hud {

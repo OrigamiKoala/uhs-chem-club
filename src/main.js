@@ -13,7 +13,7 @@ import { gameMode } from './game-mode.js';
 import { showToast } from './ui/toast.js';
 import { nextLevelRequisition } from './progression/requisitions.js';
 import { progressionFeed } from './progression/feed.js';
-import { initPwaAndOrientation } from './pwa-install.js';
+import { initPwa } from './pwa-install.js';
 import { sync } from './sync.js';
 import { initAnalytics } from './analytics.js';
 import { beginLoading, afterPaint } from './ui/loading-screen.js';
@@ -46,8 +46,8 @@ async function bootstrapApp() {
   //    hide, so this reports game mode as already on from the first frame.
   gameMode.init();
 
-  // Initialize PWA installation prompts and mobile orientation enforcement
-  initPwaAndOrientation();
+  // Initialize PWA installation prompts
+  initPwa();
 
   // Canvas text (bench cards, plaques, the mat's words) is painted once into a texture and kept: a face that is not loaded
   // yet is painted in the browser's fallback and stays that way. A canvas never asks for a font, so ask for them here.

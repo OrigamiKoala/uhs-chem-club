@@ -47,9 +47,8 @@ const LEAN_VIEWPORTS = [
 ];
 
 /**
- * Aspects the product supports. 375 px is the one confirmed device floor
- * (PRODUCT.md); a phone entering a world is landscape-locked, so the narrow
- * cases here are the landscape ones.
+ * Aspects the product supports, held sideways. A phone held upright leans in with a wider field
+ * (`leanFov`) and its own free glass; `tools/phone-fit.mjs` measures that in a browser.
  */
 const ASPECTS = [
   ['ultrawide', 2560 / 1080], ['16:9', 1920 / 1080], ['16:10', 1680 / 1050],

@@ -167,6 +167,8 @@ const FAR = { seg: 7, steps: 6, boughs: 11, subs: 3, spots: 2, twigs: false };
 /** The trees there are; each stands in many places, turned and stretched. `far` ones carry fewer, larger cards. */
 const KINDS = {
   oldA: { seed: 11, h: 34, rb: 1.25 }, oldB: { seed: 29, h: 29, rb: 1.0, moss: 0.75 }, oldC: { seed: 53, h: 38, rb: 1.5, moss: 0.35 },
+  // The oldest of the Tapped Grove (regions/grove-plan.js), twice as thick as the rest.
+  elder: { seed: 17, h: 47, rb: 2.55, boughs: 26, subs: 7, moss: 0.6, seg: 34, steps: 22, far: { seg: 12, steps: 9, boughs: 15, subs: 3 } },
   deadA: { seed: 71, h: 27, rb: 0.85, alive: false, moss: 0.35 }, deadB: { seed: 97, h: 32, rb: 1.0, alive: false, moss: 0.2 },
   // The giant beyond the gate: one tree, five times the rest.
   giant: { seed: 131, h: 150, rb: 9.5, boughs: 40, subs: 9, spots: 4, card: 7.5, seg: 40, steps: 30, moss: 0.6 }
@@ -213,7 +215,7 @@ export class Forest {
   tree(kind, far) {
     const key = `${kind}:${far}`;
     if (!this.grown.has(key)) {
-      const k = KINDS[kind], t = growTree({ ...(far ? FAR : NEAR), ...k, ...(far ? { card: k.h * 0.15 } : {}) });
+      const k = KINDS[kind], t = growTree({ ...(far ? FAR : NEAR), ...k, ...(far ? { card: k.h * 0.15, ...k.far } : {}) });
       for (const g of [t.wood, t.leaf, t.beard]) if (g) this.own(g);
       this.grown.set(key, t);
     }
@@ -237,7 +239,8 @@ export class Forest {
   }
   /** The meshes that draw them, made once every tree has its place. Returned as a group for the scene. */
   plant() {
-    const all = new THREE.Group(); all.name = 'trees'; Object.assign(all.userData, { phys: 'ambient', noMerge: true, noBake: true, noWeather: true });
+    // (`onMap`: the pixel map shows their trunks; it leaves out all that is over a head.)
+    const all = new THREE.Group(); all.name = 'trees'; Object.assign(all.userData, { phys: 'ambient', onMap: true, noMerge: true, noBake: true, noWeather: true });
     this.lists = [];
     for (const [kind, trees] of this.trees) {
       // A stand's group may itself be placed somewhere (an outline stands at its region): its trees are put into the world's frame once.
@@ -249,7 +252,7 @@ export class Forest {
           if (!geo) continue;
           const mesh = listed(new THREE.InstancedMesh(geo, mat, trees.length));
           mesh.name = `${kind}-${part || 'wood'}${far ? '-far' : ''}`; mesh.castShadow = this.cast && !far; mesh.receiveShadow = false;
-          Object.assign(mesh.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true, part });
+          Object.assign(mesh.userData, { phys: 'ambient', onMap: !part, noMerge: true, noWeather: true, noBake: true, part });
           // Leaves last: a picture with holes in it hides nothing until it has been worked out, so what is solid goes first.
           mesh.renderOrder = part ? 3 : 1;
           parts.push(mesh); all.add(mesh);

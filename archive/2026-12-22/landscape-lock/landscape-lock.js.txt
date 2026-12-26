@@ -1,0 +1,100 @@
+// src/game-mode.js (methods of gameMode)
+  /**
+   * Pin the handset sideways into landscape mode.
+   *
+   * The Screen Orientation API grants a lock to a document that is
+   * in fullscreen or standalone PWA. Support for the lock varies across
+   * browsers and platforms, so refusal is handled gracefully.
+   */
+  async lockLandscape() {
+    try {
+      const o = window.screen && window.screen.orientation;
+      if (o && typeof o.lock === 'function') {
+        await o.lock('landscape');
+        return true;
+      }
+      if (window.screen && typeof window.screen.lockOrientation === 'function') {
+        window.screen.lockOrientation('landscape');
+        return true;
+      }
+      if (window.screen && typeof window.screen.mozLockOrientation === 'function') {
+        window.screen.mozLockOrientation('landscape');
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  },
+
+  unlockOrientation() {
+    // Keep mobile touch screens locked in landscape orientation
+    const coarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (coarse) return;
+    try {
+      const o = window.screen && window.screen.orientation;
+      if (o && o.unlock) o.unlock();
+      else if (window.screen && window.screen.unlockOrientation) window.screen.unlockOrientation();
+    } catch (e) {}
+  },
+
+
+// src/pwa-install.js
+/**
+ * Initialize Orientation Guard and lock handlers (mobile only).
+ */
+export function initOrientationEnforcer() {
+  if (!isMobileScreen()) {
+    const guard = document.getElementById('orientation-guard');
+    if (guard) guard.classList.add('hidden');
+    return;
+  }
+
+  // Re-attempt lock whenever entering landscape on mobile
+  const onOrientationChange = () => {
+    if (isMobileScreen()) {
+      const isLandscape = window.innerWidth > window.innerHeight;
+      if (isLandscape) {
+        gameMode.lockLandscape();
+      }
+    }
+  };
+
+  window.addEventListener('resize', onOrientationChange);
+  window.addEventListener('orientationchange', onOrientationChange);
+  if (window.screen && window.screen.orientation) {
+    try {
+      window.screen.orientation.addEventListener('change', onOrientationChange);
+    } catch (e) { }
+  }
+
+  // Attempt lock on boot
+  gameMode.lockLandscape();
+}
+
+
+// src/three/stage.js (Stage method, called five times a second from render)
+  /**
+   * The landscape lock is taken when the player steps onto a planet and given
+   * back when they leave it. "On a planet" is `activeWorld` set and the mode
+   * either `world` or `quest` — walking the ground, or working an instrument
+   * deployed on it. The ship reads fine in portrait, and a chamber opened at
+   * T3 or below has no world behind it and has always been portrait.
+   */
+  syncWorldOrientation() {
+    if (!this.isTouch) return;
+    // Maintain landscape lock on mobile touch screens. Each ask goes to the browser (and is refused outside
+    // fullscreen), so it is not repeated five times a second: once held, it is asked again only after leaving
+    // fullscreen (which drops it); while refused, every ORIENTATION_RETRY_MS.
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (this._landscapeHeld || now < (this._landscapeRetryAt || 0)) return;
+    this._landscapeRetryAt = now + ORIENTATION_RETRY_MS;
+    if (!this._landscapeWatch && typeof document !== "undefined") {
+      this._landscapeWatch = true;
+      const drop = () => { this._landscapeHeld = false; this._landscapeRetryAt = 0; };
+      document.addEventListener("fullscreenchange", drop);
+      document.addEventListener("webkitfullscreenchange", drop);
+    }
+    Promise.resolve(gameMode.lockLandscape()).then(ok => { this._landscapeHeld = Boolean(ok); }, () => {});
+  }
+

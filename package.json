@@ -23,6 +23,7 @@
     "verify:guide": "node tools/verify-guide.mjs",
     "verify:progression": "node tools/verify-progression.mjs",
     "verify:story": "node tools/verify-story.mjs",
+    "verify:films": "node tools/verify-films.mjs",
     "verify:intros": "node tools/verify-intros.mjs",
     "verify": "node tools/verify-all.mjs",
     "verify:tallow": "node tools/verify-tallow.mjs",

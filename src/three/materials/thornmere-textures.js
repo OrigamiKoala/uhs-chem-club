@@ -81,6 +81,28 @@ export function ribbedBark(opts = {}) {
 }
 
 /**
+ * Sailcloth: flax threads over and under one another, uneven in thickness and colour as hand-spun yarn is, weathered in faint patches. One tile
+ * is some 0.6 m of cloth.
+ */
+export function sailcloth(opts = {}) {
+  const { size = texSize(512), seed = 23, tint = ['#6f6250', '#a8987c', '#c4b698'] } = opts;
+  const S = size, sd = hashStr(`sailcloth${seed}`), N = 84;
+  // Each thread's own thickness and tone; warp and weft take turns on top.
+  const own = (i, k) => fbm((((i % N) + N) % N) / N * 41, k * 0.37 + 0.2, { octaves: 1, period: 41, seed: sd ^ (k + 1) });
+  const height = heightField(S, (u, v) => {
+    const a = u * N, b = v * N, i = Math.floor(a), j = Math.floor(b), across = (i + j) % 2, p = Math.sin((a - i) * Math.PI), q = Math.sin((b - j) * Math.PI);
+    const thick = across ? own(i, 1) : own(j, 2);
+    return 0.2 + (across ? p * (0.55 + 0.45 * q) : q * (0.55 + 0.45 * p)) * (0.42 + 0.4 * thick);
+  });
+  const [gap, body, ridge] = tint.map(hex);
+  return surface(S, height, (h, u, v, rough) => {
+    const i = Math.floor(u * N), j = Math.floor(v * N), yarn = (i + j) % 2 ? own(i, 3) : own(j, 4), worn = fbm(u * 4, v * 4, { octaves: 3, period: 4, seed: sd ^ 9 });
+    rough(0.94);
+    return mix(mix(gap, body, clamp01(h * 1.7)), ridge, clamp01(yarn * 0.7 + (worn - 0.5) * 0.7));
+  }, { normalStrength: 1.1, aoStrength: 0.6 });
+}
+
+/**
  * The tar lake's skin (the realism pass): a slow surface of low folds and bulges where the tar has crept, a few shallow wrinkles,
  * and patches dulled by dust and dried skin. Near black everywhere; the roughness is what makes it tar: wet-glossy in the folds,
  * matte on the dusty skin. The world lays one tile over 24 m.

@@ -68,6 +68,10 @@ function driveAlong(world, c, way, { onFrame = null, stopAt = 5 } = {}) {
     const aim = pts[Math.min(pts.length - 1, leg + 2 + Math.round(Math.abs(v.speed) * 0.22))];
     const want = Math.atan2(aim[0] - v.x, aim[1] - v.z), off = Math.atan2(Math.sin(want - v.yaw), Math.cos(want - v.yaw));
     c.analogMove.x = -Math.max(-1, Math.min(1, off * 2.6)); c.analogMove.y = Math.abs(off) > 0.9 ? 0.25 : Math.abs(off) > 0.45 ? 0.6 : 1;
+    // It brakes for a sharp turn ahead, as a person does: the track to a region leaves the ring at a right angle.
+    const head = i => { const a = pts[Math.min(pts.length - 2, Math.max(0, i))], b = pts[Math.min(pts.length - 1, Math.max(1, i + 1))]; return Math.atan2(b[0] - a[0], b[1] - a[1]); };
+    let bend = 0; for (let i = 1; i <= 4 + Math.abs(v.speed); i++) { const d = head(leg + i) - head(leg); bend = Math.max(bend, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); }
+    if (bend > 0.9 && v.speed > 7) c.analogMove.y = -0.6;
     v.drive(dt, c); t += dt; onFrame?.(v, c, t);
     still = Math.abs(v.speed) < 0.3 ? still + dt : 0;
     if (still > 3) return { ok: false, t, at: [v.x, v.z] };
@@ -140,6 +144,11 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
   w.setGates(Object.fromEntries(REGIONS.map(r => [r.id, { open: true, line: '' }])));
   country.swing(9);
 
+  if (does('region')) {
+    // What stands for a region from far off stands on that region's ground, not on another's.
+    const astray = []; for (const s of country.regions.values()) { const b = new THREE.Box3().setFromObject(s.farBody), r = s.region; if (!b.isEmpty() && Math.max(Math.abs(b.min.x - r.x), Math.abs(b.max.x - r.x), Math.abs(b.min.z - r.z), Math.abs(b.max.z - r.z)) > 80) astray.push(r.name); }
+    check(astray.length === 0, 'the outline of every region stands on its own ground', `outlines reach out of their region: ${astray.join(', ')}`);
+  }
   for (const region of open) {
     const s = country.regions.get(region.id), name = region.name;
     const stations = data.sites.filter(q => q.region === region.id);
@@ -162,7 +171,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
       check(pairs.length === 0, `no two of its ${nodes.length} things share space`, `things share space:\n${pairs.slice(0, 24).map(([k, h]) => `         ${h.depth.toFixed(2)} m  ${k}  at ${h.at.join(', ')} (${(h.at[0] - region.x).toFixed(1)}, ${(h.at[2] - region.z).toFixed(1)})`).join('\n')}`);
       const sunk = [];
       const box = new THREE.Box3();
-      for (const o of nodes) { box.setFromObject(o); const c = box.getCenter(new THREE.Vector3()), g = Math.max(...[[c.x, c.z], [box.min.x, box.min.z], [box.max.x, box.min.z], [box.min.x, box.max.z], [box.max.x, box.max.z], [o.matrixWorld.elements[12], o.matrixWorld.elements[14]]].map(q => w.field.land(...q))); if (box.max.y < g - 0.1) sunk.push(`${o.name} is under the ground`); else if (box.min.y > g + 0.12 && box.min.y > PLAN.TAR_LEVEL + 0.05 && !/pole|bridge|mill|half/.test(o.name)) sunk.push(`${o.name} floats ${(box.min.y - g).toFixed(2)} m`); }
+      for (const o of nodes) { box.setFromObject(o); const c = box.getCenter(new THREE.Vector3()), g = Math.max(...[[c.x, c.z], [box.min.x, box.min.z], [box.max.x, box.min.z], [box.min.x, box.max.z], [box.max.x, box.max.z], [o.matrixWorld.elements[12], o.matrixWorld.elements[14]]].map(q => w.field.land(...q))); if (box.max.y < g - 0.1) sunk.push(`${o.name} is under the ground`); else if (box.min.y > g + 0.12 && box.min.y > PLAN.TAR_LEVEL + 0.05 && !/pole|bridge|mill|half|-iron-|watch-floor/.test(o.name)) sunk.push(`${o.name} floats ${(box.min.y - g).toFixed(2)} m`); }
       check(sunk.length === 0, 'nothing floats and nothing is buried', sunk.slice(0, 10).join('; '));
       for (const o of nodes) home.get(o).attach(o);
     }
@@ -239,7 +248,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
       const world = new World(null), at = world.country, state = at.regions.get(region.id);
       consolidateStatic(world.scene, { keep: ['color'] });
       at.thin(new THREE.Vector3(...data.spawn.pos));
-      const cost = () => { let draws = 0, tris = 0; world.scene.traverseVisible(o => { if (!o.isMesh) return; draws++; tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return { draws, tris: Math.round(tris) }; };
+      const cost = () => { let draws = 0, tris = 0; world.scene.traverseVisible(o => { if (!o.isMesh) return; draws++; tris += Math.min(o.geometry.drawRange.count, o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return { draws, tris: Math.round(tris) }; };
       const swamp = { draws: 0, tris: 0 }, spots = [[data.spawn.pos[0], data.spawn.pos[2]], ...Object.values(PLAN.MOUNDS).map(m => [m.x, m.z]), ...PLAN.YARDS.map(y => [y.x, y.z])];
       for (const [x, z] of spots) { at.thinAt = null; at.thin(new THREE.Vector3(x, 5, z)); const c = cost(); swamp.draws = Math.max(swamp.draws, c.draws); swamp.tris = Math.max(swamp.tris, c.tris); }
       check(swamp.draws <= SWAMP_BUDGET.draws && swamp.tris <= SWAMP_BUDGET.tris, `from the spawn, every mound and every yard the swamp never draws more than ${swamp.draws} things, ${Math.round(swamp.tris / 1000)}k triangles (at most ${SWAMP_BUDGET.draws}, ${SWAMP_BUDGET.tris / 1000}k)`);

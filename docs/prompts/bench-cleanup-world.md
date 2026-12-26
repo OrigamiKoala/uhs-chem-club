@@ -111,8 +111,7 @@ While working: `node tools/bench-layout-report.mjs {world}`, `npm run verify:tab
 `npm run verify:learn`, and your world's own `verify:<world>` / `verify:teaching*` script if it has one.
 At the end: `node tools/bench-layout-report.mjs --write {world}` (raises your world's floors in `tools/layout-fill.json`; add
 `--lower` only if you changed a quest's stage count, since floors are keyed by stage number), then the
-full `npm run verify` (it includes `verify:layout`) and `npm run build`. Before any build, move anything that is not build output
-out of `dist/` (the owner drops reference art in `dist/art`), and put it back afterwards.
+full `npm run verify` (it includes `verify:layout`) and `npm run build`. `dist/` needs no care: it holds only build output.
 
 ## Hand back
 

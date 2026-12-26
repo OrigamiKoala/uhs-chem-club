@@ -10,10 +10,10 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Not started |
+| 3 | Sites 2 to 7, one fresh session each, in order | Site 2 built 2026-12-22, with the flume works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s2-nucleophiles.md`. Site 3 built 2026-12-22, with the Tapped Grove; waiting for the owner to play it. Stage by stage: `thornmere-s3-groups.md` |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
-Site 1 is live, so the star map opens Thornmere. Sites 2 to 7 join it as they are built.
+Sites 1 to 3 are live. Sites 4 to 7 join them as they are built.
 
 ## 1. What the owner decided
 
@@ -89,7 +89,7 @@ A region is shut until its site opens. The gate across its track says which site
 - **What must be known first** comes as lead cards before the stage, one at a time, each over a molecule that shows it.
 - **3D Off** draws the same scene through the same camera, so the two modes always show and grade the same thing.
 - **Small bosses** use the same stages with an Integrity of 3. Three misses send the player back to its first phase.
-- **Saving** is the Learn track's own: stage numbers under `unit13/<site>`. No XP, nothing sent to Standings.
+- **Saving** is the Learn track's own: stage numbers under `unit13/<site>`. No XP.
 
 Limits to plan stages round: every arrow moves a **pair** of electrons, so radical steps (one electron) cannot be drawn. A metal surface,
 as in hydrogenation, cannot be drawn either; ask those as a choice over the real molecules. The elements known are H, Li, B, C, N, O, F, Na,

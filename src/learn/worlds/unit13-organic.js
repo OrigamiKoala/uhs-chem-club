@@ -48,7 +48,8 @@ export const UNIT_13 = {
         { id: 'compete', title: 'Substitution or Elimination', stages: 7 },
         { id: 'boss', title: 'The Flanker', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s2-nucleophiles/index.js')
     },
     {
       ...site('s3-groups', 'Functional Groups', 'Learn how each group of atoms reacts, then make one group react while another is left alone.', [
@@ -60,7 +61,8 @@ export const UNIT_13 = {
         { id: 'selective', title: 'Reacting Only One Group', stages: 10 },
         { id: 'boss', title: 'The Sorter', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s3-groups/index.js')
     },
     {
       ...site('s4-stereo', 'Stereochemistry and Regioselectivity', 'Predict which end of a molecule reacts, and which mirror form comes out.', [

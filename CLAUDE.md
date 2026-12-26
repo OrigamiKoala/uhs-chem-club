@@ -8,7 +8,7 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `DESIGN.md` & `src/styles/tokens.css` — SCOURED PLATE visual system and tokens.
 - `docs/engineering/engine-and-worlds.md` — Engine architecture, per-world notes, and tabletop layout rules.
 - `docs/archive/2026-12-09/plans/world-plans.md` — World plans, CED maps, and tabletop kits (archived).
-- `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
+- `docs/teaching-pass/BRIEF.md` — Teaching standard and text rules (the pass itself finished 2026-11-12; its record is `PROGRESS.md`).
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).
 - `docs/prompts/` — Briefs for a fresh agent: one Thornmere site (`thornmere-site.md`), its map and ATV (`thornmere-map-atv.md`), and stripping filler text from a world's benches (`bench-cleanup-world.md`).
@@ -22,8 +22,9 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
 - `src/npc/` — Pure NPC crew data, sim, talk, and world intro/symptom definitions.
 - `src/story/` — Fifth Guild mystery data (`saga.js`, `quest-story.js`, `lore.js`, `story-modal.js`).
-- `src/screens/` & `src/ui/` — DOM screens, route views, shared UI, explainers, and 2D canvas cutscenes (`ui/cutscene/`).
+- `src/screens/` & `src/ui/` — DOM screens, route views, shared UI, explainers, and the briefing films' shot list (`ui/cutscene/films.json`; the player is `ui/cutscene-player.js`).
 - `src/pixel/` — The 3D Off pixel game: ship deck, star map, world and Erebus walks, on maps baked from the 3D worlds by `tools/gen-pixel-maps.mjs` (re-bake after a layout change; `verify:pixel` catches stale maps).
+- `tools/briefing-films/` & `public/briefings/` — The videos before each world and at the campaign's start: Blender scripts that film the game's own 3D worlds, and what they made.
 - `api/[...route].js` & `apps-script/` — Vercel serverless proxy and Google Sheets backend.
 
 ## Teaching Doctrine (Learn Track)
@@ -60,6 +61,14 @@ At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a ma
 - **New screen that has a 3D view:** give it a pixel counterpart when `!tierManager.is3D()`, and add its route to the redraw list in `src/main.js` if it should switch live when 3D is toggled. Plain DOM screens need nothing: `body.pixel-mode` restyles them through `src/styles/pixel.css`.
 - **Check:** `npm run verify:pixel` (part of `npm run verify`). It fails when a map is older than any `src/three/` file it is baked from, and names the re-bake command.
 
+## Keeping the briefing films in step
+
+Each world's briefing is a video filmed on that world's 3D code, so it goes out of date when the world changes. Full guide: `tools/briefing-films/README.md`.
+- **When a world is finished changing:** run `node tools/briefing-films/make.mjs --stale` (needs Blender and ffmpeg; about 15 minutes a film, in the background), check them (`python3 tools/briefing-films/check-film.py <id>` writes a contact sheet and lists sudden jumps), and commit `public/briefings/`. Not after every edit.
+- **To change a shot:** edit `tools/briefing-films/films/<id>.py`, look at `--stills` first, then make the film. Editing only the story's words needs no new film.
+- **New world:** add it to `src/ui/cutscene/films.json` and write its `films/<id>.py`.
+- **Check:** `npm run verify:films` (part of `npm run verify`) fails on a missing film, a wrong length or an edited shot file, and warns when a world has changed since it was filmed.
+
 ## Aesthetic — "SCOURED PLATE"
 
 - **Look:** Obsidian/titanium (`--plate-000...600`), warm filament light, amber as signal only, Quantico (JetBrains Mono fallback), 1px bezel seams.
@@ -72,5 +81,5 @@ At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a ma
 - `npm run build` — Production build into `dist/`.
 - `npm run verify` — Full verification suite (`tools/verify-all.mjs`) + build.
 - **Testing:** Do not test in the browser unless the user asks (`playtest-review` counts); verify via `npm run verify` and `npm run build`. Dev helper: `window.__lqStage(n)` opens stage `n` of an open bench.
-- **Looking at benches:** `node tools/bench-shots.mjs <outdir> unit09/q1-handover[:1,3] | --world unit09 | --all` screenshots benches stage by stage in a headless browser (dev server on `:3013`, the `avalon-nohmr` launch entry); `python3 tools/bench-sheet.py sheet.png <outdir>/*.png` makes a contact sheet. Header of each file has the options.
+- **Looking at benches:** `node tools/bench-shots.mjs <outdir> unit09/q1-handover[:1,3] | --world unit09 | --all` screenshots benches stage by stage in a headless browser (dev server on `:3013`, the `avalon-nohmr` launch entry); `python3 tools/bench-sheet.py sheet.png <outdir>/*.png` makes a contact sheet. Header of each file has the options. Phones: `VIEW=390x844` or `844x390` with `bench-shots`, and `node tools/phone-fit.mjs unit09/q1-handover` measures that nothing covers the table or runs off the glass, both ways up (`src/styles/mobile-bench.css`).
 - **Retire by archiving:** Never delete functional code, docs, or checks; move to `archive/<date>/` or `docs/archive/<date>/` and disconnect live wiring.

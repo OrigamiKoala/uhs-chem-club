@@ -8,7 +8,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | Part | What | State |
 | --- | --- | --- |
 | `core` | Larger ground, tracks, gates, ATV, building regions as the player nears them, pixel map, and the Channels finished | Built 2026-12-22. The owner drives it before the next region starts |
-| `s3-groups` | The Tapped Grove | Not started |
+| `s3-groups` | The Tapped Grove | Built 2026-12-22 with site 3 |
 | `s4-stereo` | The Still Pools | Not started |
 | `s5-rings` | The Root Rings | Not started |
 | `s6-spectra` | The High Snags | Not started |
@@ -44,6 +44,8 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | --- | --- | --- | --- |
 | Drawn in the swamp, from the pad | 186 draws, 267k triangles | 171, 249k | 213, 307k |
 | Drawn in the Channels, the most of 20 places along its tracks | - | 211, 307k | 213, 307k |
+| Drawn in the Channels with the works of site 2 (wheel, flume, settling house, gate yard, drying racks, booms), after the photoreal forest | - | 193, 507k | 213, 530k |
+| Drawn in the Tapped Grove, the most of 28 places along its tracks | - | 189, 526k | 213, 530k |
 | In the swamp, the most from the spawn, every mound and every yard, with the tar works of site 1 (the owner raised this limit for the middle only) | - | 260, 589k | 260, 600k |
 | On the track between the two (30 to 60 m before the gate), everything in the scene | - | 209, 390k | (none set) |
 | The same, only what faces the camera, worst direction | - | about 95, 271k | (none set) |

@@ -16,7 +16,7 @@ import { tierManager } from '../../three/tier.js';
 import { glossaryFor, needsFor } from '../glossary/index.js';
 import { PRIMERS } from '../engine/primers.js';
 import { BossHud } from '../engine/boss-hud.js';
-import { Eye } from './eye.js';
+import { Eye, freeBox } from './eye.js';
 import { Touch } from './touch.js';
 import { grade, stepsOf } from './grade.js';
 import { between } from './scene.js';
@@ -33,6 +33,9 @@ const TIPS = {
   molecule: 'Tap anywhere on a molecule to mark it. Tap again to unmark it.',
   'rank-molecule': 'Tap the molecules in order, first to last.'
 };
+/** Pixels kept free under the lowest molecule for its name. */
+const TAG_ROOM = 18;
+
 /** Which tip and which memory of it a stage goes by: marking a molecule is not marking an atom. */
 const wayOf = S => (S.touch?.includes('molecule') ? (S.kind === 'rank' ? 'rank-molecule' : 'molecule') : S.kind);
 /** Prose with `**word**` for a term met for the first time. */
@@ -114,16 +117,17 @@ export function mountChamber(container, ctx, SITE) {
 
   /* ---------------------------------------------------------------- view */
 
-  /** The part of the glass no panel covers. */
+  /** The part of the glass no panel covers, less a line's height when the molecules have names under them. */
   function openBox() {
-    const r = touch.canvas.getBoundingClientRect(); const W = r.width || window.innerWidth; const H = r.height || window.innerHeight; let l = 0; let t = 0; let R = W; let b = H;
+    const r = touch.canvas.getBoundingClientRect(); const W = r.width || window.innerWidth; const H = r.height || window.innerHeight;
     const seen = s => { const e = q(s); if (!e || e.classList.contains('hidden')) return null; const k = e.getBoundingClientRect(); return k.width > 1 && k.height > 1 ? { l: k.left - r.left, t: k.top - r.top, r: k.right - r.left, b: k.bottom - r.top, w: k.width } : null; };
-    const top = seen('.quest-hud-top'); if (top) t = top.b;
-    if (boss?.hud.root?.isConnected) { const k = boss.hud.root.getBoundingClientRect(); if (k.height > 1 && k.top < H * 0.4) t = Math.max(t, k.bottom - r.top); }
-    const c = seen('[data-card]') || seen('[data-dock]'); if (c) { if (c.w > W * 0.55) b = Math.min(b, c.t); else if (c.b - c.t > H * 0.2) l = Math.max(l, c.r); }
-    const p = seen('[data-panel]'); if (p) { if (p.w > W * 0.7) t = Math.max(t, p.b); else R = Math.min(R, p.l); }
-    if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
-    return { W, H, box: { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 } };
+    const plate = boss?.hud.root?.isConnected ? boss.hud.root.getBoundingClientRect() : null;
+    const box = freeBox(W, H, {
+      top: seen('.quest-hud-top'), card: seen('[data-card]') || seen('[data-dock]'), panel: seen('[data-panel]'),
+      plate: plate && plate.height > 1 ? { l: plate.left - r.left, t: plate.top - r.top, r: plate.right - r.left, b: plate.bottom - r.top, w: plate.width } : null
+    });
+    if (scene?.tags) box.h -= TAG_ROOM;
+    return { W, H, box };
   }
   let boxAge = 1;
   function tick(dt) {
@@ -169,7 +173,7 @@ export function mountChamber(container, ctx, SITE) {
   /** Draw the card and the glass for where things stand. */
   function fill() {
     const S = all[at]; const m = mates(); panel?.dispose?.(); panel = null; math?.dispose(); math = null; el('answer').innerHTML = ''; el('panel').innerHTML = ''; el('panel').classList.add('hidden'); el('math').innerHTML = ''; say();
-    el('count').innerHTML = `${esc(stripMath(chart[section()]?.title || SITE.title || ''))} <strong>${S.inSection + 1}</strong>/${m.length}`;
+    el('count').innerHTML = `<span class="ch-section">${esc(stripMath(chart[section()]?.title || SITE.title || ''))} </span><strong>${S.inSection + 1}</strong>/${m.length}`;
     const free = !boss; el('dots').classList.toggle('hidden', m.length < 2 || Boolean(boss)); // a boss's plate counts its own phases
     el('dots').innerHTML = m.map((s, k) => { const ok = free && k <= furthest(); return `<button type="button" class="stage-dot${cleared(s.n) ? ' completed' : ''}${s.n === at ? ' active' : ''}${ok ? ' clickable' : ''}" data-to="${s.n}" ${ok ? '' : 'disabled'} aria-label="Stage ${k + 1}"${s.n === at ? ' aria-current="step"' : ''}></button>`; }).join('');
     key('prev').disabled = !free || S.inSection === 0; key('next').disabled = !free || S.inSection >= furthest(); for (const k of ['prev', 'next']) key(k).classList.toggle('hidden', m.length < 2);
@@ -188,16 +192,22 @@ export function mountChamber(container, ctx, SITE) {
     const c = lead()[card]; const S = all[at]; const spec = hasScene(c) ? c : null; el('title').textContent = stripMath(S.title); el('text').innerHTML = rich(c.text); el('tip').textContent = ''; el('hints').innerHTML = '';
     eye.home(); if (spec) { frameFor(spec, c.play || []); show(openScene(spec), { cloud: c.cloud }); } else show(null);
     touch.locked = true; label(card < lead().length - 1 ? 'Next' : 'Start'); key('go').disabled = key('go2').disabled = false;
-    el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}`;
+    el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}${more('', ' ch-phone')}`;
     if (c.play) run(c.play, { cloud: c.cloud });
+  }
+
+  /** Keys a stage can be worked without. A laptop shows them in the row; a phone keeps them behind More, with the stages and Hide (`mobile-bench.css`). */
+  function more(keys, only = '') {
+    const m = mates(); const stages = m.length > 1 && !boss ? m.map((s, k) => `<button type="button" class="btn-secondary quest-btn-sm ch-phone ch-stage" data-to="${s.n}" aria-label="Stage ${k + 1}"${s.n === at ? ' aria-current="step"' : ''}${k <= furthest() ? '' : ' disabled'}>${k + 1}</button>`).join('') : '';
+    return `<button type="button" class="btn-secondary quest-btn-sm ch-phone" data-do="more" aria-expanded="false">More</button><div class="ch-more-list${only}">${keys}<button type="button" class="btn-secondary quest-btn-sm ch-phone" data-do="hide">Hide question</button>${stages ? `<div class="ch-stages ch-phone">${stages}</div>` : ''}</div>`;
   }
 
   function tools() {
     const S = all[at]; const has = glossaryFor(ctx.quest?.id)?.terms.length; const primer = needsFor(ctx.quest?.id, at + 1).length; const b = (d, t, x = '') => `<button type="button" class="btn-secondary quest-btn-sm" data-do="${d}"${x}>${t}</button>`;
     q('.ch-root').classList.toggle('is-done', phase === 'done');
     el('tools').innerHTML = phase === 'done'
-      ? (lastScenes?.steps.length ? b('replay', 'Play again') : '')
-      : [S.hints?.length ? b('hint', '') : '', TOUCHED[S.kind] || panel ? b('clear', 'Clear') : '', lead().length ? b('lead', 'Lesson') : '', primer ? b('primer', 'Primer') : '', has ? b('terms', 'Glossary') : '', scene && !scene.drawing && S.cloud !== false && !S.hide?.includes('map') ? b('cloud', 'Charge map', ` aria-pressed="${cloudOn}"`) : ''].join('');
+      ? (lastScenes?.steps.length ? b('replay', 'Play again') : '') + more(has ? b('terms', 'Glossary') : '', ' ch-phone')
+      : [S.hints?.length ? b('hint', '') : '', TOUCHED[S.kind] || panel ? b('clear', 'Clear') : ''].join('') + more([lead().length ? b('lead', 'Lesson') : '', primer ? b('primer', 'Primer') : '', has ? b('terms', 'Glossary') : '', scene && !scene.drawing && S.cloud !== false && !S.hide?.includes('map') ? b('cloud', 'Charge map', ` aria-pressed="${cloudOn}"`) : ''].join(''));
     hints();
   }
   function hints() {
@@ -273,6 +283,7 @@ export function mountChamber(container, ctx, SITE) {
   const DO = {
     leave: () => ctx.exit?.(), prev: () => load(at - 1), next: () => load(at + 1), go, go2: go,
     hide() { el('card').classList.add('hidden'); el('dock').classList.remove('hidden'); boxAge = 1; }, show: reopen,
+    more() { const list = q('.ch-more-list'); const open = list.classList.toggle('is-open'); key('more').setAttribute('aria-expanded', String(open)); boxAge = 1; },
     hint() { rungs.set(at, Math.min((rungs.get(at) || 0) + 1, all[at].hints.length)); hints(); boxAge = 1; }, clear() { touch.clear(); panel?.clear(); say(); }, terms, primer: primers,
     cloud() { cloudOn = !cloudOn; touch.cloud = cloudOn; touch.dirty = true; view?.setCloud(cloudOn); key('cloud').setAttribute('aria-pressed', String(cloudOn)); },
     lead() { phase = 'lead'; card = 0; fill(); }, 'lead-back'() { play = null; touch.frame = null; card -= 1; fillLead(); }, 'lead-play'() { if (!play) fillLead(); },

@@ -386,7 +386,7 @@ console.log('\nphone: nothing stalls the walk');
   check(/z\.rect \|\| z\.el\.getBoundingClientRect\(\)/.test(move), 'touch-controls.js onPointerMove uses the zone position kept at touch-down (no layout on every move)');
   const fpsSrc = fs.readFileSync(path.join(ROOT, 'src/three/fps-controls.js'), 'utf8');
   check(/if \(this\.promptText !== text\)/.test(fpsSrc), 'fps-controls.js showPrompt writes the prompt only when its text changes');
-  check(/this\._landscapeHeld \|\| now < \(this\._landscapeRetryAt/.test(stageSrc), 'stage.js does not ask the browser for the landscape lock five times a second');
+  check(!/lockLandscape|orientation\.lock/.test(stageSrc), 'stage.js never asks the browser to turn or lock the screen (the game works either way up)');
 }
 
 if (failed) { console.log(`\n${failed} pacing check(s) failed`); process.exit(1); }

@@ -80,7 +80,6 @@ export const gameMode = {
     this.armUsed = true;
     if (this.isStandalone() || this.isFullscreen()) {
       this.setActive(true);
-      await this.lockLandscape();
       return true;
     }
 
@@ -92,8 +91,7 @@ export const gameMode = {
         } else if (root.webkitRequestFullscreen) {
           root.webkitRequestFullscreen();
         }
-        await this.lockLandscape();
-        return true;
+          return true;
       } catch (e) {
         // Denied, or this browser refuses the element — fall through.
       }
@@ -101,7 +99,6 @@ export const gameMode = {
 
     // No Fullscreen API, or it was refused.
     this.setActive(true);
-    await this.lockLandscape();
     return false;
   },
 
@@ -152,7 +149,6 @@ export const gameMode = {
     const fire = () => {
       this.disarm();
       this.enter();
-      this.lockLandscape();
     };
     this._armedFire = fire;
     // `click` and `touchend` are the events every browser counts as an
@@ -172,55 +168,14 @@ export const gameMode = {
     document.removeEventListener('touchend', fire, { capture: true });
   },
 
-  /**
-   * Pin the handset sideways into landscape mode.
-   *
-   * The Screen Orientation API grants a lock to a document that is
-   * in fullscreen or standalone PWA. Support for the lock varies across
-   * browsers and platforms, so refusal is handled gracefully.
-   */
-  async lockLandscape() {
-    try {
-      const o = window.screen && window.screen.orientation;
-      if (o && typeof o.lock === 'function') {
-        await o.lock('landscape');
-        return true;
-      }
-      if (window.screen && typeof window.screen.lockOrientation === 'function') {
-        window.screen.lockOrientation('landscape');
-        return true;
-      }
-      if (window.screen && typeof window.screen.mozLockOrientation === 'function') {
-        window.screen.mozLockOrientation('landscape');
-        return true;
-      }
-      return false;
-    } catch (e) {
-      return false;
-    }
-  },
-
-  unlockOrientation() {
-    // Keep mobile touch screens locked in landscape orientation
-    const coarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    if (coarse) return;
-    try {
-      const o = window.screen && window.screen.orientation;
-      if (o && o.unlock) o.unlock();
-      else if (window.screen && window.screen.unlockOrientation) window.screen.unlockOrientation();
-    } catch (e) {}
-  },
-
-  /** Stepping onto a planet: take the screen, then turn it sideways. */
-  async enterWorld() {
-    await this.autoEnter();
-    return this.lockLandscape();
+  /** Stepping onto a planet: take the screen. Either way up works, so the phone is never turned for the player. */
+  enterWorld() {
+    return this.autoEnter();
   },
 
   async exit() {
     this.disarm();
     this.setActive(false);
-    this.unlockOrientation();
     if (!this.isFullscreen()) return;
     try {
       if (document.exitFullscreen) await document.exitFullscreen();

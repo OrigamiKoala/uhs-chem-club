@@ -551,12 +551,19 @@ async function checkWarm(place, scene) {
       !blendsInto({ blending: THREE.AdditiveBlending, transparent: false }) || blendsInto({ blending: THREE.NoBlending, transparent: true })) {
     fail('gpu/post.js blendsInto no longer matches three\'s test for a blended pipeline: smoke or glass would overwrite the normal and motion behind it, or a solid would not write them');
   }
+  {
+    const { Blobs } = await import('../src/three/gpu/blobs.js');
+    const m = new Blobs(12, new THREE.MeshStandardMaterial(), false, false, 2000); m.reset(); m.addBall(0.5, 0.5, 0.5, 0.6, 12); m.update();
+    if (!(m.geometry.drawRange.count > 0) || m.count !== undefined) fail(`gpu/blobs.js: a surface of ${m.geometry.drawRange.count} corners would be drawn ${m.count} times`);
+  }
   const walkSrc = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkSrc(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
   for (const f of walkSrc(path.join(ROOT, 'src'))) {
     if (f.endsWith(path.join('gpu', 'renderer.js'))) continue;
     const code = fs.readFileSync(f, 'utf8');
     // The post pass keeps the normal and motion behind a blended material only for blends that add to what is there.
     if (/\b(MultiplyBlending|SubtractiveBlending|CustomBlending)\b/.test(code)) fail(`${path.relative(ROOT, f)} uses multiply, subtractive or custom blending: the post pass would zero the normal and motion behind it (gpu/post.js blendsInto). Use normal or additive blending`);
+    // Its `count` of corners would be read as a number of copies (gpu/blobs.js): 97 million triangles for one charge map.
+    if (/\bMarchingCubes\b/.test(code.replace(/\/\*[\s\S]*?\*\//g, '')) && !f.endsWith(path.join('gpu', 'blobs.js'))) fail(`${path.relative(ROOT, f)} uses MarchingCubes: use Blobs (gpu/blobs.js), or the renderer draws a copy for every corner`);
     if (/new\s+WebGPURenderer\s*\(/.test(code)) fail(`${path.relative(ROOT, f)} makes its own WebGPURenderer: use createRendererNow / createRenderer (gpu/renderer.js)`);
   }
 }

@@ -3,6 +3,8 @@
 Send with: `Run docs/plans/prompt-lights-particles.md for {world}` (one world a session; start with the world that
 has the most lamps, e.g. `erebus` or `lanternfall`, as the exemplar).
 
+**Done 2026-12-13.** What was built: `docs/engineering/engine-and-worlds.md`, "Clustered lighting and GPU compute particles". Do not run it again.
+
 ---
 
 You are giving one Avalon world, **{world}**, many real lights and particle effects simulated on the GPU. Do the

@@ -1,8 +1,8 @@
 /* ===================================================================
    PHONE, HELD SIDEWAYS — the layouts that belong to a wide, short glass.
 
-   The game is locked to landscape on a handset, so this is the screen a
-   phone player actually has: 640–930 px wide and 320–430 px tall. Height is
+   640–930 px wide and 320–430 px tall. (Benches, the chamber and the walk,
+   both ways up, are in mobile-bench.css.) Height is
    the scarce axis and width is spare, which is the opposite of the portrait
    rules in mobile-screens.css and of the desktop pages. So here:
 
@@ -104,74 +104,6 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   }
 
   /* ---------------------------------------------------------------
-     THE BENCH — strip and dock on every sideways phone.
-     learn.css takes them away at ≤768 px for an upright phone, where the
-     card stacks under the bench; sideways there is no "under".
-     `LearnFrame.setTableMode` asks the same query.
-     --------------------------------------------------------------- */
-  .lq-tstrip,
-  .lq-tdock { display: flex !important; }
-  .learn-quest-overworld .lq.lq-table-mode .lq-body,
-  .learn-quest-overworld .lq.lq-table-mode .lq-dock-bar { display: none !important; }
-
-  /* The strip rides on the menu key's row instead of under it. */
-  .lq-tstrip {
-    top: max(3px, env(safe-area-inset-top));
-    left: var(--m-key);
-    right: var(--m-right);
-    min-height: 38px;
-    padding: 2px 8px 2px 2px;
-    gap: 0.5rem;
-  }
-  .lq-tstrip .learn-host-back {
-    min-height: 34px !important;
-    padding: 0 10px !important;
-    font-size: var(--fs-label);
-    letter-spacing: 0.08em;
-    white-space: nowrap;
-  }
-  .lq-tstrip .lq-prompt,
-  .lq-tstrip .lq-prompt-body { font-size: var(--fs-caption) !important; line-height: 1.25 !important; }
-  .lq-tstrip .lq-prompt-body { -webkit-line-clamp: 2; }
-  .lq-tstrip .lq-lamp { width: 10px; min-width: 10px; height: 10px; min-height: 10px; padding: 0; }
-  /* At lamp size there is no room for the stage number; it stays in the
-     lamp's accessible name. Printed, it broke into a digit per line. */
-  .lq-tstrip .lq-lamp em { display: none; }
-  .lq-tstrip .lq-rail { gap: 3px !important; }
-
-  .lq-tdock {
-    left: var(--m-left);
-    right: var(--m-right);
-    bottom: var(--m-foot);
-    min-height: 44px;
-    padding: 3px 6px;
-  }
-  .lq-tdock-row { flex-wrap: nowrap !important; }
-  .lq-tdock .lq-stand,
-  .lq-tdock .lq-stage-actions button,
-  .lq-tdock .lq-actions button,
-  .lq-tkeys .lq-tool { min-height: 38px; }
-  .lq-tdock .lq-actions .lq-commit { padding-left: 14px; padding-right: 14px; }
-  .lq-tmsg { max-height: 46vh; }
-  /* A reward with a picture or worked math stays between the strip and the dock (choice bar included), and the picture fits whole. */
-  .lq-tmsg:has(.lq-model),
-  .lq-tmsg:has(.lq-mathx) { max-height: calc(100dvh - 165px); }
-  .lq-tmsg .lq-model-view { height: min(200px, calc(100dvh - 255px)); }
-  /* Worked math scrolls under its own Next step key, which stays in reach; the newest step comes to rest above it. */
-  .lq-tmsg .lq-mathx-keys { position: sticky; bottom: -6px; background: var(--plate-100); }
-  .lq-tmsg .lq-mathx-step { scroll-margin-bottom: 60px; }
-
-  /* The boss plate shrinks to its bar and marks in the empty corner beside the bench, clear of the table and the reward card. */
-  body.bench-deployed .boss-hud,
-  body.bench-leaning .boss-hud {
-    top: 46px;
-    right: max(8px, env(safe-area-inset-right));
-    width: 150px;
-    padding: 5px 8px;
-  }
-  .boss-hud .boss-hud-top { display: none; }
-
-  /* ---------------------------------------------------------------
      DIALOGS — bounded to the glass, scrolling inside themselves.
      A dialog taller than a 360 px screen used to push its own keys
      below the fold.
@@ -245,65 +177,6 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .scoured-calc-tape:empty { display: none; }
   .scoured-calc-const-bar { order: 2; border-top: 1px solid var(--border-durasteel); border-bottom: 0; }
   .scoured-const-chip { min-height: 32px; min-width: 32px; }
-
-  /* ---------------------------------------------------------------
-     WALKING A WORLD — one row along the top, the view left clear.
-     The card used to stand mid-glass above the move stick. Its three
-     facts (the way out, the world, the sites) fit beside the menu key,
-     and the guide plate takes the other end of the same row.
-     --------------------------------------------------------------- */
-  .learn-walk-hud,
-  body.touch-walking .learn-walk-hud {
-    top: max(3px, env(safe-area-inset-top));
-    bottom: auto;
-    left: var(--m-key);
-    right: auto;
-    max-width: calc(100vw - var(--m-key) - var(--m-right));
-    flex-direction: row;
-    align-items: center;
-  }
-  .learn-walk-hud .learn-walk-card-expanded,
-  .learn-walk-hud.collapsed .learn-walk-card-expanded {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    width: auto;
-    max-width: none;
-    padding: 2px;
-    border-left-width: 1px;
-    border-left-color: var(--border-durasteel);
-  }
-  .learn-walk-hud .learn-walk-card-collapsed { display: none !important; }
-  .learn-walk-header { display: contents; }
-  .learn-walk-header .eyebrow,
-  .learn-walk-unit,
-  .learn-walk-count,
-  .learn-walk-topic,
-  .learn-walk-hint,
-  .learn-walk-hud .learn-walk-toggle,
-  .learn-walk-prog { display: none; }
-  .learn-walk-identity { display: contents; }
-  .learn-walk-name { margin: 0 0.15rem; font-size: var(--fs-caption); white-space: nowrap; }
-  .learn-walk-keys { margin: 0; flex-wrap: nowrap; }
-  .learn-walk-hud .quest-btn-sm,
-  .learn-walk-hud .btn-primary.quest-btn-sm {
-    min-height: 34px !important;
-    padding: 0 10px;
-    white-space: nowrap;
-  }
-
-  .voyage-guide {
-    top: max(3px, env(safe-area-inset-top));
-    bottom: auto;
-    left: auto;
-    right: var(--m-right);
-    transform: none;
-    padding: 3px 10px 3px 4px;
-    max-width: 38vw;
-  }
-  body.bench-leaning .voyage-guide { top: 48px; left: var(--m-left); right: auto; }
-  :root:has(.learn-sites-popup-scrim:not(.hidden)) .voyage-guide,
-  :root:has(.in-world-terminal:not(.learn-sites-terminal)) .voyage-guide { display: none; }
 
   /* The sites list: the whole glass, two sites to a row. */
   .learn-sites-popup-scrim { padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; }

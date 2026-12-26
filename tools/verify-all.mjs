@@ -79,6 +79,8 @@ async function worker() {
     if (res.code === 0) {
       console.log(`  ok   ${job.name} (${secs}s)`);
       if (verbose && res.output.trim()) console.log(res.output);
+      // A check may pass and still have something to say.
+      else for (const line of res.output.split('\n')) if (/^\s*warn /.test(line)) console.log(`       ${line.trim()}`);
     } else {
       console.log(`  FAIL ${job.name} (${secs}s)`);
     }

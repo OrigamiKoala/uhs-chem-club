@@ -235,7 +235,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   instrument is the one unsalted, less rough thing on the machine. `t1.siteDescriptions` is gone (nothing
   read it). Lanternfall `q1-wave` … `q9-absorb`
   (plain labels until the word is earned; honest plates; box rack magnet measures the REAL sample;
-  `q5-numbers`/`q9-orbitals` are beyond the exam and say so). Lanternfall's site (rebuilt 2026-11-18, `docs/archive/2026-11-26/plans/lanternfall-world.md` "Site rebuild") is a glacier tongue
+  `q5-numbers`/`q9-orbitals` are beyond the exam, which the play text never says). Lanternfall's site (rebuilt 2026-11-18, `docs/archive/2026-11-26/plans/lanternfall-world.md` "Site rebuild") is a glacier tongue
   ending in an ice cliff on a frozen lake. `lanternfall/glacier-plan.js` (pure) declares the walk on `lib/workings.js`: a
   loop of open volumes round the lake (the south yard, the east ablation valley in grades and landings, a crossing over
   the glacier at 14 m, the west valley), spurs down to two caves on the lake ice and down a crevasse ramp, the crawler's
@@ -530,6 +530,19 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
   `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in
   `public/textures/thornmere/LICENSE.md`).
+- **The Channels' works (2026-12-22, `thornmere/regions/channels-works.js`).** A scoop wheel, a flume on trestles, a settling house, a gate yard, drying racks
+  and log booms round site 2's rooms. `FOOTPRINTS` keeps trees, plants and rooms off them and `worksTar()` gives the region the tar they carry. A region's small
+  parts are kept in 14 m lots and drawn only near the player (`region-kit.js` `SMALL`, `mergeSteps` `lots`, `drawLots`): one mesh whose index is rewritten and
+  whose draw range shrinks, so it costs no extra draw. A mesh with nothing to draw is hidden, because WebGPU warns about an empty draw.
+- **The Tapped Grove (2026-12-22, `thornmere/regions/grove*.js`).** `grove-plan.js` places 41 living trees, the rooms and the works between them;
+  `grove-trunks.js` fits iron, cuts, cups and high floors to the trunks; `grove-rooms.js` has the six rooms; `grove.js` puts it together. The trees always
+  stand: a plan's `standing(x, z)` is planted with the rest of the forest by `country.js`, whether the region is built or not. What is fitted to a trunk is
+  shaped by the drawn stem itself (`Stem.skin(angle, height)`, read from the tree's own mesh, the light one on phones), so hoops and cuts lie on the bark. A
+  thing hung from another names it in `userData.joins`, and the overlap check lets that one pair touch.
+- **Two regions at once.** Where two finished regions are both built, the nearer one has the lamps and the cover masks (`Country.lightUp`).
+- **Trees on the pixel map.** `forest` trunks carry `userData.onMap`, so the bake draws each trunk a player has to walk round and leaves out the crown.
+- **Blobs (`gpu/blobs.js`).** three's `MarchingCubes` keeps its corner tally in `count`, which the WebGPU renderer reads as a number of copies. Use `Blobs`,
+  never `MarchingCubes` (`verify:shaders`).
 - **Thornmere, photoreal (2026-12-22, `docs/plans/thornmere-photoreal.md`).** The look is "just after rain". The mirrors, the plants and the trees' shadows are for the desktop WebGPU
   tier (`world.mirror` is set); phones and WebGL 2 keep the ground, sky and trees, with full trees only within 35 m.
   - *Pictures:* `public/textures/thornmere/real/` (22 MB, CC0 Poly Haven, `LICENSE.md` there), packed by `tools/scans/`. Sky, leaves and the
@@ -711,10 +724,14 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   sidebar/dropdown, terminals, cinematics, full-page `.screen-container`/`.lq` pages and the chamber; an
   element counts as blocking only if it is actually laid out (`getClientRects`). Game mode
   (`game-mode.js`): Fullscreen API inside a gesture, installed Home Screen, or full-bleed `100dvh`;
-  `autoEnter()` is called synchronously before awaits. Landscape enforced via manifest + orientation lock
-  + `#orientation-guard`. Phone CSS lives in `mobile*.css` (≤768 px; `mobile-game.css` not width-scoped);
+  `autoEnter()` is called synchronously before awaits. Nothing locks the way a phone is held: held
+  upright, the first loading screen suggests sideways for the best view (`ui/loading-screen.js`), and every screen works both ways.
+  Benches on a phone, both ways up, are laid out in `mobile-bench.css`, whose two media queries match `ui/phone-view.js`: nothing stands
+  on the table or the molecule; sideways, the answers, messages and tour cards take a right-hand column, upright they stack on the
+  dock; stage lamps, Tour, Findings, Primer and Calculator sit behind More. `node tools/phone-fit.mjs` measures it (3D Off: `MODE=off`),
+  and `VIEW=390x844 node tools/bench-shots.mjs` photographs it. Other phone CSS lives in `mobile*.css` (≤768 px; `mobile-game.css` not width-scoped);
   hooks `m-screen m-<name>`, `m-grid-1`, `m-head`, `m-tap`, etc. Canvas sizes from `visualViewport`.
-  In-world terminals (Star Map, Standings, Inventory, …) take the glass edge to edge below the HUD on a
+  In-world terminals (Star Map, Inventory, …) take the glass edge to edge below the HUD on a
   phone in both portrait and landscape; they are never docked to one side.
 
 ## Atoms and molecules stand up at 3D On (2026-11-22)
@@ -898,26 +915,36 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   twice on a world. Across worlds: unique member ids, names and task ids, one task per world; no XP calls; every body 1.5–2.0 m, binding
   every clip it plays with its ankles on the ground through a walk.
 
+## Briefing films
+
+The campaign opening and each world's arrival are videos (`public/briefings/<id>.mp4`, 1280 x 720, 24 fps, silent, with a poster `.jpg`), filmed
+in Blender on the game's own worlds by `tools/briefing-films/` (its `README.md` is the guide to remaking one). `src/ui/cutscene/films.json` is read
+by both sides: the film maker takes each shot's length from it, and `src/ui/cutscene/index.js` pairs the shots with the lines in
+`src/story/saga.js`. `src/ui/cutscene-player.js` plays a film, holds just before the end of any shot that has a line, and starts each shot on a key
+frame so Back and Next land at once. The place name over the first shot is page text, not part of the video. With reduced motion only the last frame of each spoken shot is
+shown; if the video cannot load, the poster stands in and the lines still run. `films.lock.json` records the world shape (the light bake's
+fingerprint), shot file and shot lengths each film was made from; `verify:films` compares them with the code.
+
 ## Erebus
 
 The Charge Gardens quest was archived on 2026-12-21 (`archive/2026-12-21/README.md`). Its world, baked light, pixel map, briefing
-and cutscene stay in the code for a future side quest; no route leads there. `#/quest` goes to `#/contracts`. The server and the proxy still
+and briefing film stay in the code for a future side quest; no route leads there. `#/quest` goes to `#/contracts`. The server and the proxy still
 hold Quest 1's stage data and XP, so players keep what they earned.
 
 ## Player journey
 
 `#/` landing (with "Continue as Guest") → `#/demo` (two stages, no account) → `#/register` or `#/login` ("Continue as Guest" for local-only play) → `#/onboarding` (a player with a guild slot
-never sees the picker) → `#/bridge` → `#/leaderboard`, `#/inventory`, `#/quarters`,
+never sees the picker) → `#/bridge` → `#/inventory`, `#/quarters`,
 `#/settings`, `#/admin`, `#/learn…`, `#/drills`, `#/casefile`, `#/contracts`, `#/crew/:id`. Nav labels
-match page titles: BRIDGE, STAR MAP, LEARN, STANDINGS, INVENTORY, CREW. The Star Map is the galaxy chart
+match page titles: BRIDGE, STAR MAP, LEARN, INVENTORY, CREW. The Star Map is the galaxy chart
 (`ui/galaxy-map.js`, draws only what it's handed) with links to Practice, Briefing, Contracts and the Prologue. A world's plate and list row carry
 one key, `Enter` (no world name, Briefing, Drills, Zoom To or Whole Map; those live inside the world).
 
 ## Progression and story
 
 Levels 1–12 table-driven (`progression/levels.js`); requisitions, commendations (~40, zero XP), marks,
-Field Manual, weekly watch, contracts, Standings (Guilds/Crew/Your Guild/This Week; opt-out as
-`Crew · <GUILD>`; public profiles omit failure stats) — all cosmetic, verified by `verify:progression`.
+Field Manual, weekly watch, contracts, public profiles
+(which omit failure stats) — all cosmetic, verified by `verify:progression`.
 Story: 4 acts, enemy = the Fifth Guild, all copy as Quartermaster Vess transmissions (≤2 sentences,
 diegetic, withheld vocabulary, never states a stage's route, never between a miss and its message).
 Opening a briefing files it in the Case File notebook (`recordNotebook`, ids only); `verify:story`.

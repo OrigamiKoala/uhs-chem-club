@@ -7,7 +7,7 @@ that order. `s1-basics` is the example the others copy, so the owner plays it be
 ---
 
 You are building site **`{site}`** of Thornmere, the organic chemistry world of Avalon, a chemistry game for ages 12 to 17. The engine, the
-site's place in the world, its routes, its saving and its checks are built. You write the stages: 50 to 60 of them, most of them practice,
+site's place in the world, its routes, its saving and its checks are built. You write the stages: 50 to 62 of them, most of them practice,
 played on molecules by hand. Do the whole site in one run. Ask anything you need to know before you start; after that, stop only if the plan and `PRODUCT.md`
 contradict each other or a section cannot be taught with what the chamber can show.
 
@@ -127,7 +127,7 @@ demo passing. `s4-stereo` adds an `energy` panel (the plan says what it shows) a
 - Stay inside the files above, plus the chamber if you must extend it. Other sessions may be working in this checkout. Commit only if asked.
 - Pay no XP. Nothing in `src/learn/` calls `addXp`, `gradeStage` or `completeQuest`.
 - Do not test in the browser; the owner does that. Never delete code: move it to `archive/<date>/` with a line in its `README.md`.
-- `npm run build` empties `dist/`. If `dist/` holds files that are not in `public/` and not build output, copy them out first.
+- `npm run build` empties `dist/`, which holds only build output. Reference art lives in `assets-src/art/`.
 
 ## Checks when the site is live
 

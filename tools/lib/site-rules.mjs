@@ -8,6 +8,7 @@
 import { fingerprint, neighbours } from '../../src/learn/chamber/chem.js';
 import { molecule } from '../../src/learn/chamber/scene.js';
 import { volume } from '../../src/learn/chamber/shape.js';
+import { stripMath } from '../../src/ui/math-strip.js';
 
 export const LIMITS = { workedAtLeast: 3, newTermsPerSection: 3, newNamesPerSection: 1, namesPerStage: 1, nameUsedIn: 3 };
 
@@ -68,7 +69,7 @@ export function nameFaults(SITE, stages, texts, { terms = [], known = [], big = 
     here.forEach(w => used.set(w, (used.get(w) || 0) + 1)); if (here.size > LIMITS.namesPerStage) out.push(`${name(s)}: ${here.size} molecule names (${[...here].join(', ')}); ${LIMITS.namesPerStage} at the most`);
   }
   for (const [sec, list] of Object.entries(big)) for (const w of list) {
-    const k = SITE.sections.findIndex(x => x.id === sec); const t = terms.find(x => x.term.toLowerCase() === w.toLowerCase());
+    const k = SITE.sections.findIndex(x => x.id === sec); const t = terms.find(x => stripMath(x.term).toLowerCase() === w.toLowerCase());
     if (!t) out.push(`the big name "${w}" is in no terms.js`); else if (t.quest === SITE.id && stages[t.stage - 1]?.sectionIndex > k) out.push(`the big name "${w}" is taught after section ${sec}`);
   }
   for (const w of mine) if ((used.get(w) || 0) < LIMITS.nameUsedIn) out.push(`"${w}" is taught and used in ${used.get(w) || 0} stages; a name used in fewer than ${LIMITS.nameUsedIn} is not worth learning`);
