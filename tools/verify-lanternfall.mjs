@@ -182,8 +182,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
 
     /* THE LAND */
     {
-      built.terrainMesh.geometry.computeBoundingBox();
-      const tb = built.terrainMesh.geometry.boundingBox;
+      // The near ground runs into the surveyed country round it (`vista.js`).
+      const tb = built.vistaMesh.userData.box;
       const r = Math.min(-tb.min.x, tb.max.x, -tb.min.z, tb.max.z);
       check(r > 800, `the ground runs ${Math.round(r)} m to the horizon`, `the ground ends ${Math.round(r)} m out`);
       const lp = built.lakeMesh?.geometry.attributes.position;

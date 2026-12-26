@@ -29,6 +29,8 @@ import { tarLine } from './thornmere/grime.js';
 import { groundLook, groundPhoto, loadGround } from './thornmere/ground-look.js';
 import { tarMaterial } from './thornmere/tar-look.js';
 import { woodLook, loadWood } from './thornmere/wood-look.js';
+import { mossLook, bracketLook } from './thornmere/growth-look.js';
+import { burntLook, loadBare } from './thornmere/burnt.js';
 import { wornLook, wearAll, padLook } from './thornmere/worn-look.js';
 import { Sight } from './thornmere/cull.js';
 import { Undergrowth } from './thornmere/undergrowth.js';
@@ -40,7 +42,7 @@ import {
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
 import { TAR_LEVEL, coverBoxes, HOST_PLAN, ROOM, hostToWorld, routeTo as swampRoute } from './thornmere/site-plan.js';
-import { BOUNDS, shoreColliders, wayTo, regionAt } from './thornmere/map-plan.js';
+import { BOUNDS, shoreColliders, wayTo, regionAt, regionOf } from './thornmere/map-plan.js';
 import { trackRuts } from './thornmere/ruts.js';
 import { Country } from './thornmere/country.js';
 import { Atv } from './thornmere/atv.js';
@@ -233,6 +235,10 @@ export class ThornmereWorld {
 
     // Charcoal: wood still in its shape, dull black.
     M.char = bark(['#0b0a0a', '#1b1a19', '#2b2a29'], 31);
+    // Wood that lightning has been through (burnt.js): the High Snags' trunks, and what is built of them. `burntV` for shapes that bake their
+    // own shade, `burnt` for the rest.
+    M.burntV = bark(['#15110e', '#4a4038', '#776a5c'], 47); M.burntV.vertexColors = true;
+    M.burnt = variant(M.burntV, { vertexColors: false });
     M.steel = metal('#7d8792', '#646e78', '#5c4d3e', 101, 0.4, 2, 512);
     M.darkSteel = metal('#333942', '#444c57', '#4a3d33', 103, 0.5, 4);
     M.rusted = metal('#78523d', '#58483e', '#86482b', 107, 0.8, 3);
@@ -282,6 +288,9 @@ export class ThornmereWorld {
     // Hanging moss and the shelves of fungus of the green side; the pitch as rock, cut or dug (the ground's own crust, without its ruts).
     M.moss = std({ color: 0x4a4b30, roughness: 1, metalness: 0, side: THREE.DoubleSide });
     M.fungus = std({ color: 0x9a7c52, roughness: 0.8, metalness: 0 });
+    // Moss as deep as a hand, and the great brackets (regions/moss.js, thornmere/growth-look.js).
+    M.turf = mossLook(std({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true })); M.turf.userData.onMap = 0x7d8a45;
+    M.bracket = bracketLook(std({ color: 0xffffff, roughness: 0.6, metalness: 0, vertexColors: true }));
     // Rainwater lying in the hollows of the crust: dark, still, a mirror (thornmere/plant.js `buildPools`).
     // Its edge is feathered (vertex alpha), so the crust shows through the shallows.
     M.pool = std({ color: 0x1a1c1e, roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.8, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -289,6 +298,8 @@ export class ThornmereWorld {
     M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0, envMapIntensity: 0.4 });
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
     M.resin = std({ color: 0x68400e, roughness: 0.15, metalness: 0, emissive: 0x3a1c04, emissiveIntensity: 0.16, envMapIntensity: 1.3 });
+    // Resin cast on still tar and set (regions/pools.js): deep amber, polished by what it lay on.
+    M.pane = std({ color: 0x4c2807, roughness: 0.12, metalness: 0, envMapIntensity: 1.0, emissive: 0x1c0d02, emissiveIntensity: 0.6 });
     M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
     M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
     M.case = wornLook(std({ color: 0xaeb0a8, roughness: 0.5, metalness: 0.15 }), { mud: 0.35, chips: 0.12, low: 0.2 });
@@ -302,6 +313,8 @@ export class ThornmereWorld {
       woodLook(M.treeBark, { moss: 0.9, patch: 0.4, wet: 0.35 });
       for (const m of [M.barkShell, M.barkShellV]) woodLook(m, { moss: 0.35, patch: 0.3, wet: 0.12 });
       for (const m of [M.timber, M.timberDark]) woodLook(m, { moss: 0.7, patch: 0, wet: 0.45 });
+      loadBare(t => queueTextureUploads(this.renderer, [t]), this.renderer?.getMaxAnisotropy?.() || 8);
+      burntLook(M.burntV, { burn: 0.5, drift: 0.5 }); burntLook(M.burnt, { burn: 0.62, drift: 0.5 });
     }
     // THE TAR LINE (thornmere/grime.js): whatever stands in the lake is black and glossy where the tar has crept up it.
     for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV, M.treeBark]) tarLine(m, { reach: 1.1, dark: 0.75, gloss: 0.15 });
@@ -346,7 +359,7 @@ export class ThornmereWorld {
     const plan = {
       bark: [
         [M.bark, ...barkO(1 / 2.15, 0xe2d8cc)], [M.barkV, ...barkO(1 / 2.15, 0xe2d8cc)],
-        [M.char, ...barkO(1 / 2.15, 0x2f2d2c)], [M.barkDark, ...barkO(1 / 2.15, 0xa69a8e)], [M.barkDarkV, ...barkO(1 / 2.15, 0xa69a8e)]
+        [M.char, ...barkO(1 / 2.15, 0x2f2d2c)], [M.burntV, ...barkO(1 / 2.15, 0xffffff)], [M.burnt, ...barkO(1 / 2.15, 0xffffff)], [M.barkDark, ...barkO(1 / 2.15, 0xa69a8e)], [M.barkDarkV, ...barkO(1 / 2.15, 0xa69a8e)]
       ],
       root: [
         [M.root, { scale: [sc(1.0, 1), sc(2.0, 1)], normalScale: 1.2, aoIntensity: 0.9 }, 0xd8ccbc],
@@ -448,6 +461,8 @@ export class ThornmereWorld {
     tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
     trackRuts(pitch);
     this.M.bank = make(true, 4, { lift: 3, moss: 0.5, rain: false });
+    // Earth the roots of a fallen tree lifted out: no leaves lie on its face.
+    this.M.earth = make(true, 4, { lift: 3, moss: 0.5, litter: 0, rain: false });
     this.M.pitchRock = make(false, 6, { rain: false });
     if (!real) this.M.pitchRock.color.setHex(0x5a5044);
 
@@ -461,7 +476,7 @@ export class ThornmereWorld {
     const tar = buildTar(this.ctx);
     if (rich) {
       this.mirror.hide = () => [tar, ...this.unmirrored];
-      tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin }));
+      tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin, still: regionOf('s4-stereo') }));
       this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.seen(camera); this.mirror.draw(renderer, this.scene, camera); this.lookInVault(renderer, camera); leafNoise.value = step; };
     }
     this.scene.add(tar);
@@ -496,7 +511,7 @@ export class ThornmereWorld {
   /** The far country: merged once, apart from the pump beams, which nod. */
   initVista() {
     // Every whole tree in Thornmere, near or far, is an instance of one of a few grown ones (trees.js).
-    this.forest = new Forest({ wood: this.M.treeBark, woodFar: this.M.treeBarkFar, own: (...o) => this.own(...o), cast: Boolean(this.mirror), ...(this.mirror ? {} : { full: this.t4 && this.renderer ? 35 : 0 }), onTexture: this.renderer ? t => queueTextureUploads(this.renderer, [t]) : null });
+    this.forest = new Forest({ wood: this.M.treeBark, woodFar: this.M.treeBarkFar, burnt: this.M.burntV, own: (...o) => this.own(...o), cast: Boolean(this.mirror), ...(this.mirror ? {} : { full: this.t4 && this.renderer ? 35 : 0 }), onTexture: this.renderer ? t => queueTextureUploads(this.renderer, [t]) : null });
     const { group, movers } = buildVista(this.ctx);
     mergeStatic(group, { keep: ['color'] });
     group.userData.noMerge = true;

@@ -740,6 +740,822 @@
         "z": 38,
         "r": 10
       }
+    },
+    {
+      "id": "s4-1",
+      "questId": "s4-stereo@1",
+      "stage": 1,
+      "pos": [
+        -130.1,
+        0,
+        -90.01
+      ],
+      "approachPos": [
+        -129.62,
+        1.6,
+        -94.58
+      ],
+      "exitPos": [
+        -129.62,
+        1.6,
+        -94.58
+      ],
+      "exitLookAt": [
+        -128.37,
+        1.6,
+        -106.51
+      ],
+      "label": "Station 1 - Mirror Images",
+      "structure": "split-trunk",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -130,
+        "z": -91,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-2",
+      "questId": "s4-stereo@2",
+      "stage": 2,
+      "pos": [
+        -165.98,
+        0,
+        -107.19
+      ],
+      "approachPos": [
+        -161.46,
+        1.6,
+        -106.33
+      ],
+      "exitPos": [
+        -161.46,
+        1.6,
+        -106.33
+      ],
+      "exitLookAt": [
+        -149.68,
+        1.6,
+        -104.08
+      ],
+      "label": "Station 2 - Several Centers",
+      "structure": "cruck-store",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -165,
+        "z": -107,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-3",
+      "questId": "s4-stereo@3",
+      "stage": 3,
+      "pos": [
+        -96.63,
+        0,
+        -109.5
+      ],
+      "approachPos": [
+        -100.63,
+        1.6,
+        -111.78
+      ],
+      "exitPos": [
+        -100.63,
+        1.6,
+        -111.78
+      ],
+      "exitLookAt": [
+        -111.05,
+        1.6,
+        -117.72
+      ],
+      "label": "Station 3 - Rotation",
+      "structure": "swing-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -97.5,
+        "z": -110,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-4",
+      "questId": "s4-stereo@4",
+      "stage": 4,
+      "pos": [
+        -109.58,
+        0,
+        -172.91
+      ],
+      "approachPos": [
+        -111.53,
+        1.6,
+        -168.74
+      ],
+      "exitPos": [
+        -111.53,
+        1.6,
+        -168.74
+      ],
+      "exitLookAt": [
+        -116.62,
+        1.6,
+        -157.87
+      ],
+      "label": "Station 4 - Which End",
+      "structure": "hull-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -110,
+        "z": -172,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-5",
+      "questId": "s4-stereo@5",
+      "stage": 5,
+      "pos": [
+        -149.53,
+        0,
+        -177.35
+      ],
+      "approachPos": [
+        -147.1,
+        1.6,
+        -173.44
+      ],
+      "exitPos": [
+        -147.1,
+        1.6,
+        -173.44
+      ],
+      "exitLookAt": [
+        -140.77,
+        1.6,
+        -163.25
+      ],
+      "label": "Station 5 - Two Products",
+      "structure": "bottle-kiln",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -149,
+        "z": -176.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-6",
+      "questId": "s4-stereo@6",
+      "stage": 6,
+      "pos": [
+        -179.97,
+        0,
+        -146.23
+      ],
+      "approachPos": [
+        -175.5,
+        1.6,
+        -145.17
+      ],
+      "exitPos": [
+        -175.5,
+        1.6,
+        -145.17
+      ],
+      "exitLookAt": [
+        -163.82,
+        1.6,
+        -142.4
+      ],
+      "label": "Station 6 - Which Face",
+      "structure": "pile-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -179,
+        "z": -146,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-1",
+      "questId": "s5-rings@1",
+      "stage": 1,
+      "pos": [
+        -24.51,
+        0,
+        -152.26
+      ],
+      "approachPos": [
+        -22,
+        1.6,
+        -156.12
+      ],
+      "exitPos": [
+        -22,
+        1.6,
+        -156.12
+      ],
+      "exitLookAt": [
+        -15.47,
+        1.6,
+        -166.18
+      ],
+      "label": "Station 1 - Strain and Chairs",
+      "structure": "bent-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": -23.96,
+        "z": -153.1,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-2",
+      "questId": "s5-rings@2",
+      "stage": 2,
+      "pos": [
+        24.51,
+        0,
+        -152.26
+      ],
+      "approachPos": [
+        22,
+        1.6,
+        -156.12
+      ],
+      "exitPos": [
+        22,
+        1.6,
+        -156.12
+      ],
+      "exitLookAt": [
+        15.47,
+        1.6,
+        -166.18
+      ],
+      "label": "Station 2 - Aromatic Rings",
+      "structure": "crib-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 23.96,
+        "z": -153.1,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-3",
+      "questId": "s5-rings@3",
+      "stage": 3,
+      "pos": [
+        40.78,
+        0,
+        -209.02
+      ],
+      "approachPos": [
+        36.61,
+        1.6,
+        -207.07
+      ],
+      "exitPos": [
+        36.61,
+        1.6,
+        -207.07
+      ],
+      "exitLookAt": [
+        25.74,
+        1.6,
+        -202
+      ],
+      "label": "Station 3 - Substitution",
+      "structure": "root-hall",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 39.88,
+        "z": -208.6,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-4",
+      "questId": "s5-rings@4",
+      "stage": 4,
+      "pos": [
+        0,
+        0,
+        -235
+      ],
+      "approachPos": [
+        0,
+        1.6,
+        -230.4
+      ],
+      "exitPos": [
+        0,
+        1.6,
+        -230.4
+      ],
+      "exitLookAt": [
+        0,
+        1.6,
+        -218.4
+      ],
+      "label": "Station 4 - Directing Groups",
+      "structure": "wheel-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 0,
+        "z": -234,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-5",
+      "questId": "s5-rings@5",
+      "stage": 5,
+      "pos": [
+        -40.78,
+        0,
+        -209.02
+      ],
+      "approachPos": [
+        -36.61,
+        1.6,
+        -207.07
+      ],
+      "exitPos": [
+        -36.61,
+        1.6,
+        -207.07
+      ],
+      "exitLookAt": [
+        -25.74,
+        1.6,
+        -202
+      ],
+      "label": "Station 5 - Closing a Ring",
+      "structure": "great-cask",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": -39.88,
+        "z": -208.6,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-6",
+      "questId": "s5-rings@6",
+      "stage": 6,
+      "pos": [
+        0,
+        0,
+        -191
+      ],
+      "approachPos": [
+        0,
+        1.6,
+        -186.4
+      ],
+      "exitPos": [
+        0,
+        1.6,
+        -186.4
+      ],
+      "exitLookAt": [
+        0,
+        1.6,
+        -174.4
+      ],
+      "label": "Station 6 - Diels–Alder",
+      "structure": "heart",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 0,
+        "z": -190,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-1",
+      "questId": "s6-spectra@1",
+      "stage": 1,
+      "pos": [
+        93.23,
+        0,
+        -115.14
+      ],
+      "approachPos": [
+        96.77,
+        1.6,
+        -112.2
+      ],
+      "exitPos": [
+        96.77,
+        1.6,
+        -112.2
+      ],
+      "exitLookAt": [
+        105.98,
+        1.6,
+        -104.51
+      ],
+      "label": "Station 1 - Mass Spectra",
+      "structure": "blasted-bole",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 94,
+        "z": -114.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-2",
+      "questId": "s6-spectra@2",
+      "stage": 2,
+      "pos": [
+        101.17,
+        0,
+        -170.48
+      ],
+      "approachPos": [
+        100.38,
+        1.6,
+        -165.95
+      ],
+      "exitPos": [
+        100.38,
+        1.6,
+        -165.95
+      ],
+      "exitLookAt": [
+        98.3,
+        1.6,
+        -154.14
+      ],
+      "label": "Station 2 - Infrared Spectra",
+      "structure": "dug-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 101,
+        "z": -169.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-3",
+      "questId": "s6-spectra@3",
+      "stage": 3,
+      "pos": [
+        127.28,
+        0,
+        -178.97
+      ],
+      "approachPos": [
+        128.31,
+        1.6,
+        -174.49
+      ],
+      "exitPos": [
+        128.31,
+        1.6,
+        -174.49
+      ],
+      "exitLookAt": [
+        131,
+        1.6,
+        -162.8
+      ],
+      "label": "Station 3 - Carbon-13 NMR",
+      "structure": "pole-lodge",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 127.5,
+        "z": -178,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-4",
+      "questId": "s6-spectra@4",
+      "stage": 4,
+      "pos": [
+        169.86,
+        0,
+        -170.5
+      ],
+      "approachPos": [
+        165.89,
+        1.6,
+        -168.19
+      ],
+      "exitPos": [
+        165.89,
+        1.6,
+        -168.19
+      ],
+      "exitLookAt": [
+        155.53,
+        1.6,
+        -162.14
+      ],
+      "label": "Station 4 - Proton NMR",
+      "structure": "horn-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 169,
+        "z": -170,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-5",
+      "questId": "s6-spectra@5",
+      "stage": 5,
+      "pos": [
+        177.39,
+        0,
+        -134.34
+      ],
+      "approachPos": [
+        172.85,
+        1.6,
+        -135.09
+      ],
+      "exitPos": [
+        172.85,
+        1.6,
+        -135.09
+      ],
+      "exitLookAt": [
+        161.01,
+        1.6,
+        -137.06
+      ],
+      "label": "Station 5 - Splitting",
+      "structure": "harp-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 176.4,
+        "z": -134.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-6",
+      "questId": "s6-spectra@6",
+      "stage": 6,
+      "pos": [
+        144.65,
+        0,
+        -148.76
+      ],
+      "approachPos": [
+        141.66,
+        1.6,
+        -145.27
+      ],
+      "exitPos": [
+        141.66,
+        1.6,
+        -145.27
+      ],
+      "exitLookAt": [
+        133.85,
+        1.6,
+        -136.16
+      ],
+      "label": "Station 6 - Combining Spectra",
+      "structure": "wire-loft",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 144,
+        "z": -148,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-1",
+      "questId": "s7-biochem@1",
+      "stage": 1,
+      "pos": [
+        158.01,
+        0,
+        -36.83
+      ],
+      "approachPos": [
+        162.55,
+        1.6,
+        -37.61
+      ],
+      "exitPos": [
+        162.55,
+        1.6,
+        -37.61
+      ],
+      "exitLookAt": [
+        174.38,
+        1.6,
+        -39.64
+      ],
+      "label": "Station 1 - Amino Acids",
+      "structure": "moss-dome",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 159,
+        "z": -37,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-2",
+      "questId": "s7-biochem@2",
+      "stage": 2,
+      "pos": [
+        206.23,
+        0,
+        -43.47
+      ],
+      "approachPos": [
+        205.18,
+        1.6,
+        -39
+      ],
+      "exitPos": [
+        205.18,
+        1.6,
+        -39
+      ],
+      "exitLookAt": [
+        202.43,
+        1.6,
+        -27.31
+      ],
+      "label": "Station 2 - Peptides and Proteins",
+      "structure": "root-lean",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 206,
+        "z": -42.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-3",
+      "questId": "s7-biochem@3",
+      "stage": 3,
+      "pos": [
+        238.45,
+        0,
+        -12.8
+      ],
+      "approachPos": [
+        234.07,
+        1.6,
+        -11.41
+      ],
+      "exitPos": [
+        234.07,
+        1.6,
+        -11.41
+      ],
+      "exitLookAt": [
+        222.63,
+        1.6,
+        -7.78
+      ],
+      "label": "Station 3 - Sugars",
+      "structure": "shelf-house",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 237.5,
+        "z": -12.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-4",
+      "questId": "s7-biochem@4",
+      "stage": 4,
+      "pos": [
+        225.69,
+        0,
+        33.22
+      ],
+      "approachPos": [
+        222.5,
+        1.6,
+        29.91
+      ],
+      "exitPos": [
+        222.5,
+        1.6,
+        29.91
+      ],
+      "exitLookAt": [
+        214.16,
+        1.6,
+        21.28
+      ],
+      "label": "Station 4 - Fats and Membranes",
+      "structure": "log-hall",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 225,
+        "z": 32.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-5",
+      "questId": "s7-biochem@5",
+      "stage": 5,
+      "pos": [
+        189.98,
+        0,
+        45.5
+      ],
+      "approachPos": [
+        190.08,
+        1.6,
+        40.9
+      ],
+      "exitPos": [
+        190.08,
+        1.6,
+        40.9
+      ],
+      "exitLookAt": [
+        190.33,
+        1.6,
+        28.9
+      ],
+      "label": "Station 5 - Enzyme Mechanisms",
+      "structure": "spawn-house",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 190,
+        "z": 44.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-6",
+      "questId": "s7-biochem@6",
+      "stage": 6,
+      "pos": [
+        198.95,
+        0,
+        1.67
+      ],
+      "approachPos": [
+        194.6,
+        1.6,
+        3.18
+      ],
+      "exitPos": [
+        194.6,
+        1.6,
+        3.18
+      ],
+      "exitLookAt": [
+        183.26,
+        1.6,
+        7.09
+      ],
+      "label": "Station 6 - DNA and RNA",
+      "structure": "weaver-lodge",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 198,
+        "z": 2,
+        "r": 10
+      }
     }
   ],
   "landmarks": [

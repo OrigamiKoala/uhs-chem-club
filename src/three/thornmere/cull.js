@@ -13,7 +13,8 @@ const _m = new THREE.Matrix4(), _dir = new THREE.Vector3(), _pos = new THREE.Vec
 const TURN = 0.045, MOVE = 0.8;
 
 export class Sight {
-  constructor() { this.frustum = new THREE.Frustum(); this.at = new THREE.Vector3(Infinity, 0, 0); this.dir = new THREE.Vector3(); this.fov = 0; this.all = false; }
+  /** `level`: the height of the mirror (the tar; another world's water). */
+  constructor(level = TAR_LEVEL) { this.level = level; this.frustum = new THREE.Frustum(); this.at = new THREE.Vector3(Infinity, 0, 0); this.dir = new THREE.Vector3(); this.fov = 0; this.all = false; }
   /** Look through `camera`. Returns whether the lists have to be made again. */
   look(camera) {
     camera.updateMatrixWorld();
@@ -28,7 +29,7 @@ export class Sight {
   sees(x, y, z, r) {
     if (this.all) return true;
     const d = Math.hypot(x - this.at.x, z - this.at.z), R = r + MOVE + d * (TURN * 1.4);
-    return this.within(x, y, z, R) || this.within(x, 2 * TAR_LEVEL - y, z, R);
+    return this.within(x, y, z, R) || this.within(x, 2 * this.level - y, z, R);
   }
   within(x, y, z, R) {
     for (let i = 0; i < 4; i++) { const { normal: n, constant } = this.frustum.planes[i]; if (n.x * x + n.y * y + n.z * z + constant < -R) return false; }

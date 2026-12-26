@@ -74,7 +74,8 @@ export const UNIT_13 = {
         { id: 'faces', title: 'Which Face Reacts', stages: 9 },
         { id: 'boss', title: 'The Twin', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s4-stereo/index.js')
     },
     {
       ...site('s5-rings', 'Rings', 'Find out why some rings strain, why others resist change, and how rings are made.', [
@@ -86,7 +87,8 @@ export const UNIT_13 = {
         { id: 'diels-alder', title: 'The Diels–Alder Reaction', stages: 10 },
         { id: 'boss', title: 'The Knot', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s5-rings/index.js')
     },
     {
       ...site('s6-spectra', 'Spectroscopy', 'Work out an unknown molecule\'s structure from the signals it gives.', [
@@ -98,7 +100,8 @@ export const UNIT_13 = {
         { id: 'combined', title: 'Combining Spectra', stages: 8 },
         { id: 'boss', title: 'The Static', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s6-spectra/index.js')
     },
     {
       ...site('s7-biochem', 'Biochemistry', 'Follow the same electron moves through proteins, sugars, fats, and enzymes.', [
@@ -110,7 +113,8 @@ export const UNIT_13 = {
         { id: 'nucleic', title: 'DNA and RNA', stages: 8 },
         { id: 'boss', title: 'The Weaver', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s7-biochem/index.js')
     },
     { id: 'boss-carapace', title: 'The Carapace', line: 'Break through the Fifth\'s armored gate.', arena: 'boss', stageCount: 5, status: 'draft' }
   ]

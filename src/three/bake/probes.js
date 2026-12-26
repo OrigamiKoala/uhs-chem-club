@@ -42,8 +42,7 @@ export const PROBE_WORLDS = Object.freeze([
   'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle',
   'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo',
   'erebus',
-  'thornmere-channels',
-  'thornmere-grove'
+  'thornmere-channels', 'thornmere-grove', 'thornmere-pools', 'thornmere-rings', 'thornmere-snags', 'thornmere-mire'
 ]);
 
 /** Bump when the probes' method or encoding changes (`verify:bake` then reports every probe bake stale). */

@@ -913,6 +913,1222 @@
           "explanation": "Carbon on magnesium is a very strong base. It takes the nearest acidic proton before it can add to anything else."
         }
       ]
+    },
+    "s4-stereo": {
+      "problems": [
+        {
+          "id": "s4-stereo#b1",
+          "quest": "s4-stereo",
+          "question": "Which of these molecules is chiral?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(O)CC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(C)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)(C)O}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Only here does the carbon that holds oxygen have four different groups: $\\ce{H}$, $\\ce{OH}$, one carbon and two carbons. In the others, two groups on that carbon are alike."
+        },
+        {
+          "id": "s4-stereo#b2",
+          "quest": "s4-stereo",
+          "question": "A stereocenter holds these four groups: $\\ce{F}$, $\\ce{CH3}$, $\\ce{H}$ and $\\ce{OH}$. Which list runs from the highest rank to the lowest?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{OH}$, $\\ce{F}$, $\\ce{CH3}$, $\\ce{H}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH3}$, $\\ce{OH}$, $\\ce{F}$, $\\ce{H}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{F}$, $\\ce{OH}$, $\\ce{CH3}$, $\\ce{H}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{F}$, $\\ce{CH3}$, $\\ce{OH}$, $\\ce{H}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The atom joined to the stereocenter decides, by atomic number: fluorine 9, oxygen 8, carbon 6, hydrogen 1. The size of the whole group does not count."
+        },
+        {
+          "id": "s4-stereo#b3",
+          "quest": "s4-stereo",
+          "question": "One molecule is $R,R$ and another, with the same atoms joined in the same order, is $R,S$. The two stereocenters hold different groups. What are the two molecules to each other?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Enantiomers"
+            },
+            {
+              "id": "b",
+              "label": "Diastereomers"
+            },
+            {
+              "id": "c",
+              "label": "The same molecule"
+            },
+            {
+              "id": "d",
+              "label": "Isomers whose atoms are joined in a different order"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Enantiomers differ at every stereocenter. These two agree at one and differ at the other, so they are diastereomers."
+        },
+        {
+          "id": "s4-stereo#b4",
+          "quest": "s4-stereo",
+          "question": "Which molecule has a meso form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(Br)C(Cl)C}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(Br)C(Br)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC(Br)C(Br)CC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(Br)CC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A meso compound needs two halves that match. Only here do both stereocenters hold the same four groups, so one half can be the reflection of the other."
+        },
+        {
+          "id": "s4-stereo#b5",
+          "quest": "s4-stereo",
+          "question": "Which alkene lies at the lowest energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=CCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C=CCCCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC/C=C\\CC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC/C=C/CC}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Its double bond holds three carbon groups. The others hold one or two."
+        },
+        {
+          "id": "s4-stereo#b6",
+          "quest": "s4-stereo",
+          "question": "Which of these can exist as an E form and a Z form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=CC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C=CCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)=C(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)=CC}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each end of the double bond has to hold two different groups. In the other three, at least one end holds two groups that are alike."
+        },
+        {
+          "id": "s4-stereo#b7",
+          "quest": "s4-stereo",
+          "question": "Water adds to $\\smiles{CC=C(C)C}$ in acid. Which product forms most?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(C)(C)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(O)C(C)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{OCCC(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)CO}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The proton joins the carbon with one carbon group. That leaves the charge on the carbon with three carbons beside it, and water joins there."
+        },
+        {
+          "id": "s4-stereo#b8",
+          "quest": "s4-stereo",
+          "question": "Which steps turn $\\smiles{CCC=C}$ into $\\smiles{CCCCO}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Water with acid"
+            },
+            {
+              "id": "b",
+              "label": "Bromine in water"
+            },
+            {
+              "id": "c",
+              "label": "Hydroboration, then peroxide and base"
+            },
+            {
+              "id": "d",
+              "label": "Hydrogen on a metal"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Boron joins the end carbon, because it has more room, and $\\ce{OH}$ takes its place. Water with acid would put the $\\ce{OH}$ on the next carbon."
+        },
+        {
+          "id": "s4-stereo#b9",
+          "quest": "s4-stereo",
+          "question": "Two products form side by side. A has the lower barrier and B the lower energy. The flask is so cold that no product turns back. Which is there most of?",
+          "options": [
+            {
+              "id": "a",
+              "label": "B, because it lies lower"
+            },
+            {
+              "id": "b",
+              "label": "A, because it forms faster"
+            },
+            {
+              "id": "c",
+              "label": "Equal amounts, because both form from the same ion"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because nothing reacts in the cold"
+            }
+          ],
+          "answer": "b",
+          "explanation": "If no step can run back, the product that forms fastest stays. B gathers only if molecules can climb back out of A."
+        },
+        {
+          "id": "s4-stereo#b10",
+          "quest": "s4-stereo",
+          "question": "Which conditions give most of the enolate $\\smiles{CCCC(=C)[O-]}$ from $\\smiles{CCCC(C)=O}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A strong, crowded base at $-78\\,^\\circ\\text{C}$"
+            },
+            {
+              "id": "b",
+              "label": "A weaker base in its own alcohol, warm"
+            },
+            {
+              "id": "c",
+              "label": "Strong acid, warm"
+            },
+            {
+              "id": "d",
+              "label": "No base, at $-78\\,^\\circ\\text{C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "This enolate comes from losing a proton on the less crowded side, which is the faster way. It stays only if no proton can be given back."
+        },
+        {
+          "id": "s4-stereo#b11",
+          "quest": "s4-stereo",
+          "question": "Bromine adds to $\\smiles{C1=CCCCC1}$. How do the two bromine atoms lie in the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Both on one carbon"
+            },
+            {
+              "id": "b",
+              "label": "On the same face of the ring"
+            },
+            {
+              "id": "c",
+              "label": "Half on the same face and half on opposite faces"
+            },
+            {
+              "id": "d",
+              "label": "On opposite faces of the ring"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Bromine makes a bridge on one face, and bromide opens it from the other. The addition is anti."
+        },
+        {
+          "id": "s4-stereo#b12",
+          "quest": "s4-stereo",
+          "question": "$\\smiles{CC1(C)CO1}$ is opened by $\\ce{CH3OH}$ with a trace of strong acid. Which product forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{COCC(C)(C)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{COC(C)(C)CO}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(O)CO}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)C=O}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "In acid the oxygen of the ring is charged, and the more branched carbon holds more of that positive charge. The alcohol joins there."
+        }
+      ]
+    },
+    "s5-rings": {
+      "problems": [
+        {
+          "id": "s5-rings#b1",
+          "quest": "s5-rings",
+          "question": "Which of these rings is opened most easily by a nucleophile that attacks a carbon beside the oxygen?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{C1CCOCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1CCCO1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1CO1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C1CCCOCC1}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A ring of three has its bonds held near $60^\\circ$, far below $109.5^\\circ$. Opening it releases that strain. The larger rings have little to release."
+        },
+        {
+          "id": "s5-rings#b2",
+          "quest": "s5-rings",
+          "question": "In the lowest-energy chair of this molecule, how many of the two $\\ce{CH3}$ groups are axial? $\\smiles{C[C@@H]1CCCC[C@H]1C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "None"
+            },
+            {
+              "id": "b",
+              "label": "One"
+            },
+            {
+              "id": "c",
+              "label": "Two"
+            },
+            {
+              "id": "d",
+              "label": "Two in one chair, one in the other"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two groups are on opposite sides of neighboring carbons. In one chair both are axial, and in the other both are equatorial, where they are crowded less."
+        },
+        {
+          "id": "s5-rings#b3",
+          "quest": "s5-rings",
+          "question": "How many pi electrons are spread round the ring in this molecule? $\\smiles{CN1C=CC=C1}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "4"
+            },
+            {
+              "id": "b",
+              "label": "5"
+            },
+            {
+              "id": "c",
+              "label": "8"
+            },
+            {
+              "id": "d",
+              "label": "6"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two double bonds hold four. Nitrogen has only single bonds, so its lone pair lies above and below the ring and adds two."
+        },
+        {
+          "id": "s5-rings#b4",
+          "quest": "s5-rings",
+          "question": "Which of these molecules gives up a proton most easily?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{C1CCCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CCC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1=CCC=CC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C1=CC=CCC=C1}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Without the proton, the ring of five holds six pi electrons on five carbons and is aromatic. The ring of seven would hold eight."
+        },
+        {
+          "id": "s5-rings#b5",
+          "quest": "s5-rings",
+          "question": "An electrophile has just joined a benzene ring. What happens next in a substitution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The electrophile leaves again with a hydrogen"
+            },
+            {
+              "id": "b",
+              "label": "A nucleophile joins the carbon beside it"
+            },
+            {
+              "id": "c",
+              "label": "A base takes the proton from the carbon that was attacked"
+            },
+            {
+              "id": "d",
+              "label": "A hydride moves to the positive carbon"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The pair of that bond to hydrogen goes back into the ring. The ring has six shared pi electrons again, so it is aromatic."
+        },
+        {
+          "id": "s5-rings#b6",
+          "quest": "s5-rings",
+          "question": "Benzene reacts once with $\\smiles{CCCCl}$ and $\\ce{AlCl3}$. Which product forms most?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{ClCCCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(=O)C1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "As chlorine leaves, a hydride moves and the charge ends on the middle carbon, which has two carbons round it. The ring joins there."
+        },
+        {
+          "id": "s5-rings#b7",
+          "quest": "s5-rings",
+          "question": "Each of these rings meets the same electrophile. Which one reacts fastest?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{ClC1=CC=CC=C1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(=O)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The oxygen beside the ring shares a lone pair with it. Chlorine and the carbonyl both draw electrons out of their rings."
+        },
+        {
+          "id": "s5-rings#b8",
+          "quest": "s5-rings",
+          "question": "An electrophile attacks this ring once. Where does the new group mostly go? $\\smiles{O=CC1=CC=CC=C1}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ortho"
+            },
+            {
+              "id": "b",
+              "label": "Meta"
+            },
+            {
+              "id": "c",
+              "label": "Para"
+            },
+            {
+              "id": "d",
+              "label": "Ortho and para equally"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The carbonyl carbon is electron-poor. After attack at ortho or para the charge can sit right beside it, and after attack at meta it cannot."
+        },
+        {
+          "id": "s5-rings#b9",
+          "quest": "s5-rings",
+          "question": "In acid, the $\\ce{OH}$ at one end of this molecule attacks the carbonyl carbon at the other. How many atoms are in the ring it makes? $\\smiles{OCCCCC(=O)O}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "4"
+            },
+            {
+              "id": "b",
+              "label": "5"
+            },
+            {
+              "id": "c",
+              "label": "6"
+            },
+            {
+              "id": "d",
+              "label": "7"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Count the oxygen that attacks and the five carbons up to and including the carbonyl carbon. A ring of six has little strain."
+        },
+        {
+          "id": "s5-rings#b10",
+          "quest": "s5-rings",
+          "question": "A base closes this molecule into a ring by an aldol reaction. How many atoms are in the ring that forms? $\\smiles{CC(=O)CCC(C)=O}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "3"
+            },
+            {
+              "id": "b",
+              "label": "4"
+            },
+            {
+              "id": "c",
+              "label": "6"
+            },
+            {
+              "id": "d",
+              "label": "5"
+            }
+          ],
+          "answer": "d",
+          "explanation": "An enolate at an end carbon attacks the far carbonyl, and five carbons close. An enolate at a middle carbon would close a ring of three."
+        },
+        {
+          "id": "s5-rings#b11",
+          "quest": "s5-rings",
+          "question": "Which product forms from $\\smiles{C=CC=C}$ and $\\smiles{C=CC#N}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{N#CC1CCC=CC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{N#CC1CCCC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{N#CC1=CCCCC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{N#CC1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The new double bond is in the middle of what was the diene. The two carbons of the dienophile end up across the ring from it."
+        },
+        {
+          "id": "s5-rings#b12",
+          "quest": "s5-rings",
+          "question": "Two products form from one mixture. It is held so hot that both of them can turn back into the start. Which one collects?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one that forms fastest"
+            },
+            {
+              "id": "b",
+              "label": "The one with the lower energy"
+            },
+            {
+              "id": "c",
+              "label": "Equal amounts of each"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because both come apart"
+            }
+          ],
+          "answer": "b",
+          "explanation": "When both can go back, molecules keep crossing the hills in both directions. After a long time most are where the energy is lowest."
+        }
+      ]
+    },
+    "s6-spectra": {
+      "problems": [
+        {
+          "id": "s6-spectra#b1",
+          "quest": "s6-spectra",
+          "question": "The mass spectrum of a molecule made of $\\ce{C}$, $\\ce{H}$, $\\ce{N}$ and $\\ce{O}$ has its molecular ion at 87. Which molecule could it be?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCCO}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)CCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1COCCN1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCOC(C)=O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "An odd mass needs an odd number of nitrogens. This ring is $\\ce{C4H9NO}$, which weighs 87. The other three hold no nitrogen, so their masses are even."
+        },
+        {
+          "id": "s6-spectra#b2",
+          "quest": "s6-spectra",
+          "question": "An ion in a mass spectrum gives peaks at 171 and 173 of almost equal height. What does the ion hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One bromine"
+            },
+            {
+              "id": "b",
+              "label": "One chlorine"
+            },
+            {
+              "id": "c",
+              "label": "Two chlorines"
+            },
+            {
+              "id": "d",
+              "label": "One $\\ce{^{13}C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two isotopes of bromine, 79 and 81, are almost equally common. One chlorine would give a second peak a third as tall, and $\\ce{^{13}C}$ would give one a single unit higher."
+        },
+        {
+          "id": "s6-spectra#b3",
+          "quest": "s6-spectra",
+          "question": "Which of these molecules absorbs strongly near 1715 $\\text{cm}^{-1}$ and has no strong dip above 3100?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{OCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "It needs a carbonyl near 1715 and no $\\ce{O-H}$. The acid has a broad $\\ce{O-H}$ dip, and the alcohol has no carbonyl. Joined to a ring, the carbonyl shares the ring's pi electrons and absorbs lower, near 1685."
+        },
+        {
+          "id": "s6-spectra#b4",
+          "quest": "s6-spectra",
+          "question": "A $\\ce{C-H}$ bond absorbs near 2950 $\\text{cm}^{-1}$. Why does a $\\ce{C-Br}$ bond absorb below 700?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bromine is more electronegative than hydrogen."
+            },
+            {
+              "id": "b",
+              "label": "Bromine is far heavier, and its bond to carbon is weaker."
+            },
+            {
+              "id": "c",
+              "label": "Bromine has more lone pairs."
+            },
+            {
+              "id": "d",
+              "label": "The $\\ce{C-Br}$ bond is shorter."
+            }
+          ],
+          "answer": "b",
+          "explanation": "A heavy atom on a weak spring vibrates slowly, and a slow vibration has a low wavenumber. Lone pairs do not set the rate, and the $\\ce{C-Br}$ bond is longer, not shorter."
+        },
+        {
+          "id": "s6-spectra#b5",
+          "quest": "s6-spectra",
+          "question": "How many signals does this molecule give in its $\\ce{^{13}C}$ spectrum? $\\smiles{CC(C)C(=O)C(C)C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "2"
+            },
+            {
+              "id": "b",
+              "label": "7"
+            },
+            {
+              "id": "c",
+              "label": "3"
+            },
+            {
+              "id": "d",
+              "label": "4"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The two halves are mirror images. That leaves the four $\\ce{CH3}$ carbons, the two $\\ce{CH}$ carbons and the carbonyl carbon: three signals."
+        },
+        {
+          "id": "s6-spectra#b6",
+          "quest": "s6-spectra",
+          "question": "Which carbon of this molecule has the highest chemical shift? $\\smiles{COC(=O)CC}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "The $\\ce{CH3}$ on oxygen"
+            },
+            {
+              "id": "b",
+              "label": "The $\\ce{CH2}$"
+            },
+            {
+              "id": "c",
+              "label": "The other $\\ce{CH3}$"
+            },
+            {
+              "id": "d",
+              "label": "The carbonyl carbon"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The carbonyl carbon is joined to two oxygens and shares pi electrons with one, so few electrons shield it. It stands near 174. The $\\ce{CH3}$ on oxygen comes next, near 52."
+        },
+        {
+          "id": "s6-spectra#b7",
+          "quest": "s6-spectra",
+          "question": "A $\\ce{^{1}H}$ spectrum shows two signals whose steps are 12.0 and 18.0 high. Which molecule gives it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCOCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)OC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(C)Cl}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC(C)(C)C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The steps are in the ratio $2 : 3$, and four and six hydrogens fit it. The ester gives $1 : 1$, the chloride one signal, and the last ether $1 : 3$."
+        },
+        {
+          "id": "s6-spectra#b8",
+          "quest": "s6-spectra",
+          "question": "In which molecule does a hydrogen on carbon stand above 9 ppm?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC=O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCOC(C)=O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A hydrogen on a carbonyl carbon stands between 9.4 and 10. Ring hydrogens stand near 7, and hydrogens beside a carbonyl or an oxygen stand between 2 and 5."
+        },
+        {
+          "id": "s6-spectra#b9",
+          "quest": "s6-spectra",
+          "question": "Into how many lines is the signal of the $\\ce{CH2}$ group split? $\\smiles{CCC(=O)C(C)(C)C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "Three"
+            },
+            {
+              "id": "b",
+              "label": "Four"
+            },
+            {
+              "id": "c",
+              "label": "Two"
+            },
+            {
+              "id": "d",
+              "label": "Nine"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Its only neighbors are the three hydrogens of the $\\ce{CH3}$ group, and $3 + 1 = 4$. The other nine hydrogens are on the far side of the carbonyl."
+        },
+        {
+          "id": "s6-spectra#b10",
+          "quest": "s6-spectra",
+          "question": "Two hydrogens on a double bond split each other by 16 Hz. What does that say?",
+          "options": [
+            {
+              "id": "a",
+              "label": "They are on the same carbon."
+            },
+            {
+              "id": "b",
+              "label": "They are on opposite sides of the double bond."
+            },
+            {
+              "id": "c",
+              "label": "They are on the same side of the double bond."
+            },
+            {
+              "id": "d",
+              "label": "They are on neighboring carbons of a benzene ring."
+            }
+          ],
+          "answer": "b",
+          "explanation": "The spacing across a double bond is 14 to 18 Hz on opposite sides and 6 to 13 Hz on the same side. On one carbon it is under 3 Hz, and in a benzene ring 7 to 9 Hz."
+        },
+        {
+          "id": "s6-spectra#b11",
+          "quest": "s6-spectra",
+          "question": "A molecule $\\ce{C3H6O2}$ gives two single lines of equal area in its $\\ce{^{1}H}$ spectrum, at 3.67 and 2.06. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCOC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(=O)CO}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC(C)=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two single lines of equal area are two $\\ce{CH3}$ groups with no neighbors. One is on oxygen, at 3.67, and one is beside the carbonyl, at 2.06."
+        },
+        {
+          "id": "s6-spectra#b12",
+          "quest": "s6-spectra",
+          "question": "A molecule $\\ce{C4H8O}$ gives a strong dip at 1715 $\\text{cm}^{-1}$, four carbon signals, and hydrogen signals of 3, 3 and 2. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(C)=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1CCOC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)C=O}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The dip is a carbonyl, which leaves out the ring. Both aldehydes would show a hydrogen of area 1 above 9 ppm, so the ketone is left."
+        }
+      ]
+    },
+    "s7-biochem": {
+      "problems": [
+        {
+          "id": "s7-biochem#b1",
+          "quest": "s7-biochem",
+          "question": "Which of these amino acids has a side chain that carries a positive charge at pH 7?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{N[C@@H](CO)C(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{N[C@@H](CCC(N)=O)C(=O)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{N[C@@H](CC(C)C)C(=O)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{N[C@@H](CCCCN)C(=O)O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The amine at the end of a chain is a base with a $\\mathrm{p}K_a$ near 10.5, so at pH 7 it holds an extra proton. The nitrogen of an amide shares its pair with the carbonyl and takes no proton."
+        },
+        {
+          "id": "s7-biochem#b2",
+          "quest": "s7-biochem",
+          "question": "The three $\\mathrm{p}K_a$ values of an amino acid are 1.8 for the acid, 6.0 for a nitrogen of its side chain and 9.2 for the amine. Both nitrogens are positive while they hold their proton. What is its isoelectric point?",
+          "options": [
+            {
+              "id": "a",
+              "label": "3.9"
+            },
+            {
+              "id": "b",
+              "label": "5.5"
+            },
+            {
+              "id": "c",
+              "label": "7.6"
+            },
+            {
+              "id": "d",
+              "label": "9.2"
+            }
+          ],
+          "answer": "c",
+          "explanation": "With the acid bare and one of the two nitrogens still positive, the net charge is zero. That form lies between 6.0 and 9.2, and halfway is 7.6."
+        },
+        {
+          "id": "s7-biochem#b3",
+          "quest": "s7-biochem",
+          "question": "Which single bond of this molecule hardly turns at room temperature? $\\smiles{CC(=O)NCC}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one from the first $\\ce{CH3}$ to the carbonyl carbon"
+            },
+            {
+              "id": "b",
+              "label": "The one from the carbonyl carbon to nitrogen"
+            },
+            {
+              "id": "c",
+              "label": "The one from nitrogen to the $\\ce{CH2}$"
+            },
+            {
+              "id": "d",
+              "label": "The one from the $\\ce{CH2}$ to the last $\\ce{CH3}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Nitrogen shares its lone pair with the carbonyl, so that bond is partly double."
+        },
+        {
+          "id": "s7-biochem#b4",
+          "quest": "s7-biochem",
+          "question": "A short chain holds five different amino acids, V, W, X, Y and Z. It is cut in two ways. One gives the pieces V–W–X and Y–Z, and the other gives X–Y among its pieces. What is the order of the chain?",
+          "options": [
+            {
+              "id": "a",
+              "label": "V–W–X–Y–Z"
+            },
+            {
+              "id": "b",
+              "label": "Y–Z–V–W–X"
+            },
+            {
+              "id": "c",
+              "label": "V–W–X–Z–Y"
+            },
+            {
+              "id": "d",
+              "label": "Z–Y–X–W–V"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The piece X–Y runs across the first cut, so X at the end of one piece is joined to Y at the start of the other."
+        },
+        {
+          "id": "s7-biochem#b5",
+          "quest": "s7-biochem",
+          "question": "A sugar in its ring form reacts with $\\smiles{CO}$ and a little acid, and one $\\ce{OH}$ group is replaced by $\\ce{OCH3}$. Which one?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one on the carbon outside the ring"
+            },
+            {
+              "id": "b",
+              "label": "The one that is axial, wherever it stands"
+            },
+            {
+              "id": "c",
+              "label": "The one farthest from the ring oxygen"
+            },
+            {
+              "id": "d",
+              "label": "The one on the carbon that also holds the ring oxygen"
+            }
+          ],
+          "answer": "d",
+          "explanation": "When that $\\ce{OH}$ leaves as water, the ring oxygen shares a lone pair with the carbon and steadies the positive charge. No other carbon of the ring has this help."
+        },
+        {
+          "id": "s7-biochem#b6",
+          "quest": "s7-biochem",
+          "question": "One pure anomer of a sugar is dissolved in water. After a few hours both anomers are there. What happened?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The $\\ce{OH}$ group left as hydroxide and came back"
+            },
+            {
+              "id": "b",
+              "label": "The ring opened to the aldehyde and closed again"
+            },
+            {
+              "id": "c",
+              "label": "The ring turned over into its other chair"
+            },
+            {
+              "id": "d",
+              "label": "Two rings joined and came apart again"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Closing the ring can put the new $\\ce{OH}$ on either side. Turning the chair over breaks no bond, so it cannot change one anomer into the other."
+        },
+        {
+          "id": "s7-biochem#b7",
+          "quest": "s7-biochem",
+          "question": "Hydrogen is added to every double bond of a vegetable oil. What happens to its melting point?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It rises, because straight chains lie closer together"
+            },
+            {
+              "id": "b",
+              "label": "It falls, because the chains become heavier"
+            },
+            {
+              "id": "c",
+              "label": "It falls, because the esters break"
+            },
+            {
+              "id": "d",
+              "label": "It stays the same, because the chains keep their length"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The cis double bonds bent the chains and kept them apart. Without them the chains are straight and pack closely, and the oil becomes a solid fat."
+        },
+        {
+          "id": "s7-biochem#b8",
+          "quest": "s7-biochem",
+          "question": "Which of these can hold tiny drops of oil in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCCCCCCCCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C[N+](C)(C)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCCCCCCCCCC[N+](C)(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{OCC(O)CO}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "It needs a long nonpolar chain that sits in the oil and a charged end that faces the water. Only one of the four has both."
+        },
+        {
+          "id": "s7-biochem#b9",
+          "quest": "s7-biochem",
+          "question": "An enzyme makes a reaction a million times faster. How does it change the amount of product at equilibrium?",
+          "options": [
+            {
+              "id": "a",
+              "label": "There is a million times more product"
+            },
+            {
+              "id": "b",
+              "label": "It does not change"
+            },
+            {
+              "id": "c",
+              "label": "There is slightly more product"
+            },
+            {
+              "id": "d",
+              "label": "There is less product, because some stays on the enzyme"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The enzyme lowers the barrier for the way there and for the way back alike. Start and product keep their energies, and those set the equilibrium."
+        },
+        {
+          "id": "s7-biochem#b10",
+          "quest": "s7-biochem",
+          "question": "In an active site the ring nitrogen of $\\smiles{CC1=CN=CN1}$ takes a proton from an $\\ce{OH}$ group as its oxygen attacks. Its $\\mathrm{p}K_a$ is near 7. What happens at pH 4?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The enzyme is faster, because acid protonates the $\\ce{OH}$ group"
+            },
+            {
+              "id": "b",
+              "label": "Nothing changes, because the $\\ce{OH}$ group attacks alone"
+            },
+            {
+              "id": "c",
+              "label": "The enzyme is slow, because that nitrogen already holds a proton"
+            },
+            {
+              "id": "d",
+              "label": "The enzyme is slow, because the $\\ce{OH}$ group has lost its proton"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Well below its $\\mathrm{p}K_a$ the nitrogen has no free pair left. Nothing takes the proton from oxygen, so its attack is weak."
+        },
+        {
+          "id": "s7-biochem#b11",
+          "quest": "s7-biochem",
+          "question": "A short piece of DNA has 10 base pairs. Four of them have three hydrogen bonds and the others have two. How many hydrogen bonds hold the piece together?",
+          "options": [
+            {
+              "id": "a",
+              "label": "20"
+            },
+            {
+              "id": "b",
+              "label": "22"
+            },
+            {
+              "id": "c",
+              "label": "26"
+            },
+            {
+              "id": "d",
+              "label": "24"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Four pairs with three make 12, and six pairs with two make 12 more."
+        },
+        {
+          "id": "s7-biochem#b12",
+          "quest": "s7-biochem",
+          "question": "Hydroxide cuts RNA within hours, and DNA lasts far longer in it. What does RNA have that DNA lacks?",
+          "options": [
+            {
+              "id": "a",
+              "label": "An oxygen on the sugar beside each phosphate, which can attack it"
+            },
+            {
+              "id": "b",
+              "label": "A second negative charge on every phosphate"
+            },
+            {
+              "id": "c",
+              "label": "Esters between the sugar and the base"
+            },
+            {
+              "id": "d",
+              "label": "Bases that hydroxide turns into leaving groups"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Without its proton that oxygen attacks the phosphate next to it, and the rest of the chain leaves. In DNA only a hydroxide from outside can attack, and the charge of the phosphate keeps it away."
+        }
+      ]
     }
   }
 }

@@ -19,8 +19,8 @@
 import * as THREE from 'three';
 import { mergeStatic, enableAO } from '../materials/pbr-kit.js';
 import { buildWalkGrid } from '../walk-grid.js';
-import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHeight, regionOf } from './map-plan.js';
-import { ROOM } from './site-plan.js';
+import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHeight, landHeight, regionOf } from './map-plan.js';
+import { ROOM, TAR_LEVEL } from './site-plan.js';
 import { groundSteps, buildGround, finishNow } from './terrain.js';
 import { buildTrackside, signMaterial } from './trackside.js';
 import { LAMPS_UP } from './atmosphere.js';
@@ -28,6 +28,10 @@ import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.
 import { Shop, drawLots, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
 import { buildGrove } from './regions/grove.js';
+import { buildPools } from './regions/pools.js';
+import { buildRings } from './regions/rings.js';
+import { buildSnags } from './regions/snags.js';
+import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 140;
@@ -43,15 +47,14 @@ const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
 const NEAR_CASE = 34;
-const FAR_SWAMP = 140;
-const PAST_SWAMP = 52;
+const FAR_SWAMP = 122;
 /** A room of the swamp, and a whole region in the haze. */
 const FAR_ROOM = 80;
 const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
 
-const BUILDERS = { channels: buildChannels, grove: buildGrove };
+const BUILDERS = { channels: buildChannels, grove: buildGrove, pools: buildPools, rings: buildRings, snags: buildSnags, mire: buildMire };
 
 /** Discs in a grid, so asking about a point looks at the few near it. */
 class Discs {
@@ -113,10 +116,13 @@ export class Country {
       }
       const far = new THREE.Group();
       far.name = `far-${region.key}`; far.userData.phys = 'ambient'; far.userData.noMerge = true;
+      this.hazed.push({ o: far, x: region.x, z: region.z });
       world.own(ground.geometry);
       mergeStatic(body, { keep: ['color'] });
       far.add(ground, body);
       world.scene.add(far);
+      // A region's own trees belong to the forest, which draws near and far ones itself: they stand always.
+      if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: t.y ?? Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
       this.regions.set(region.id, { region, far, farGround: ground, farBody: body, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
     }
     if (world.vista) for (const o of [...world.vista.children]) if (o.isMesh && !o.userData.noMerge) always.add(o);
@@ -236,7 +242,8 @@ export class Country {
       }
     }
     const made = r.value;
-    if (!raw) yield* this.gather(near, shop);
+    s.details = [];
+    if (!raw) yield* this.gather(near, shop, s.details);
     s.animate = made.animate;
     for (const c of made.solids) s.solids.add({ x: c.x + region.x, z: c.z + region.z, radius: c.radius });
     near.updateMatrixWorld(true);
@@ -274,9 +281,23 @@ export class Country {
   }
 
   /** The finished things' meshes, brought together by material, near half and far half, so that a region is a few dozen draws. */
-  *gather(near, shop) {
+  *gather(near, shop, details) {
     near.updateMatrixWorld(true);
     const halves = new Map(), c = new THREE.Vector3(), take = [];
+    // Small things that are only worth drawing from close by, one group for each place they stand in (`userData.detail`; `thin` shows them).
+    const zones = new Map(), close = [];
+    for (const node of near.children) node.traverse(o => { if (o.userData.detail) close.push(o); });
+    for (const o of close) {
+      const { zone, within } = o.userData.detail;
+      if (!zones.has(zone)) { const q = new THREE.Group(); q.name = `things-${zone}`; q.userData.noMerge = true; q.userData.within = within; zones.set(zone, q); near.add(q); q.updateMatrixWorld(true); }
+      zones.get(zone).attach(o); delete o.userData.detail;
+    }
+    for (const q of zones.values()) {
+      yield* mergeSteps(q, g => shop.own(g));
+      const b = new THREE.Box3().setFromObject(q), m = b.getCenter(new THREE.Vector3());
+      details.push({ o: q, x: m.x, z: m.z, far: q.userData.within + Math.max(0, Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 - 9) });
+      yield;
+    }
     const walk = (o, phys, live) => {
       const p = phys || o.userData.phys || '';
       if (o.userData.noMerge || o.userData.mover || !o.visible || o.name === 'channels-tar' || o === near.children[0]) return;
@@ -303,7 +324,7 @@ export class Country {
     const w = this.world;
     const mine = Object.values(REGION_HOSTS).filter(h => h.region === regionId).map(h => {
       const y = groundHeight(...h.centre), R = ROOM.r;
-      return { min: [h.centre[0] - R, y - 0.5, h.centre[1] - R], max: [h.centre[0] + R, y + 6.4, h.centre[1] + R], round: 7.4 };
+      return { min: [h.centre[0] - R, y - 0.5, h.centre[1] - R], max: [h.centre[0] + R, y + 6.4, h.centre[1] + R], round: 7.4, skin: regionOf(regionId).plan.ROOF_SKIN || 0 };
     });
     return [...w.swampCover, ...mine];
   }
@@ -416,8 +437,8 @@ export class Country {
     if (this.thinAt && Math.hypot(eye.x - this.thinAt.x, eye.z - this.thinAt.z) < 4) return;
     this.thinAt = { x: eye.x, z: eye.z };
     if (!this.props) this.props = this.listProps();
-    // (Straight out to the west the tracks run past the swamp's edge sooner than at its corners.)
-    const past = Math.max(-70 - eye.x, eye.x - 76, -98 - eye.z, eye.z - 104), far = Math.hypot(eye.x - 2, eye.z + 16) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP) || past > (this.swampIsFar ? PAST_SWAMP - 6 : PAST_SWAMP);
+    // The swamp is not as deep to the north as it is wide: from the west gate its nearest yard is as far off as from the others.
+    const far = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP);
     if (far !== this.swampIsFar) { this.swampIsFar = far; this.swampFar.visible = far; w.terrainMesh.visible = !far; }
     const works = w.worksDrawn;
     if (works) {
@@ -426,6 +447,7 @@ export class Country {
       for (const m of works.movers) { const show = Math.hypot(eye.x - m.x, eye.z - m.z) < ENGINE_FAR + (m.o.visible ? 5 : 0); if (m.o.visible !== show) m.o.visible = show; }
       for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
     }
+    for (const q of this.regions.values()) if (q.near) for (const d of q.details || []) { const show = Math.hypot(eye.x - d.x, eye.z - d.z) < d.far + (d.o.visible ? 4 : 0); if (d.o.visible !== show) d.o.visible = show; }
     for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.o.visible = d > (r.o.visible ? FAR_ROOM - 5 : FAR_ROOM); }
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.

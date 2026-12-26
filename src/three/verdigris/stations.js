@@ -34,7 +34,8 @@ import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
 import { ROOMS } from './fort-plan.js';
 import { pointedArc } from './terrain.js';
-import { kitFor } from '../kettle/kit.js';
+import { chamferBoxGeometry } from '../kettle/kit.js';
+import { piece, vdKit } from './props.js';
 
 /* ----------------------------------------------------------------- the bench */
 
@@ -55,11 +56,21 @@ export function buildVdBench(ctx, { kind = 'flask', plate = 'VDG-01', skin = 'de
     dormant(dormant, { height }) {
       const y0 = height + 0.045;
       const add = (...a) => dormant.add(mesh(...a));
-      const housing = mesh(new THREE.BoxGeometry(1.2, 0.62, 0.46), M.case, -0.35, height + 0.355, -0.2);
+      const housing = mesh(chamferBoxGeometry(1.2, 0.6, 0.46, 0.014), M.case, -0.35, height + 0.365, -0.2);
       housing.castShadow = housing.receiveShadow = ctx.t4;
       dormant.add(housing);
-      add(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 22), M.brass, -0.62, height + 0.42, 0.05, [Math.PI / 2, 0, 0]);
-      add(new THREE.CircleGeometry(0.13, 22), M.glassDark, -0.62, height + 0.42, 0.072);
+      // The eyepiece: a turned bezel, its dark glass set back in it, four screws.
+      add(new THREE.LatheGeometry([[0.125, 0], [0.128, 0.03], [0.142, 0.038], [0.158, 0.034], [0.166, 0.02], [0.17, 0]].map(([a, b]) => new THREE.Vector2(a, b)), 40), M.brass, -0.62, height + 0.42, 0.03, [Math.PI / 2, 0, 0]);
+      add(new THREE.CircleGeometry(0.128, 32), M.glassDark, -0.62, height + 0.42, 0.04);
+      const screw = (x, y) => add(new THREE.CylinderGeometry(0.008, 0.009, 0.006, 10), M.steelBright, x, y, 0.033, [Math.PI / 2, 0, 0]);
+      for (let k = 0; k < 4; k++) { const a = 0.785 + k * 1.5708; screw(-0.62 + Math.cos(a) * 0.205, height + 0.42 + Math.sin(a) * 0.205); }
+      // The front plate's seam, its screws, a louvred vent, a carrying handle on the lid and rubber feet.
+      for (const [w2, h2, x, y] of [[1.12, 0.004, -0.35, 0.095], [1.12, 0.004, -0.35, 0.635], [0.004, 0.54, -0.91, 0.365], [0.004, 0.54, 0.21, 0.365]]) add(new THREE.BoxGeometry(w2, h2, 0.004), M.caseDark, x, height + y, 0.0305);
+      for (const x of [-0.885, 0.185]) for (const y of [0.12, 0.61]) screw(x, height + y);
+      for (let k = 0; k < 7; k++) add(new THREE.BoxGeometry(0.26, 0.008, 0.012), M.caseDark, -0.03, height + 0.2 + k * 0.026, 0.032, [0.5, 0, 0]);
+      for (const x of [-0.5, -0.2]) add(new THREE.CylinderGeometry(0.008, 0.008, 0.05, 8), M.steelBright, x, height + 0.69, -0.2);
+      add(new THREE.CapsuleGeometry(0.014, 0.3, 4, 10), M.caseDark, -0.35, height + 0.715, -0.2, [0, 0, Math.PI / 2]);
+      for (const x of [-0.88, 0.18]) for (const z of [-0.36, -0.04]) add(new THREE.CylinderGeometry(0.025, 0.03, 0.022, 12), M.rubber, x, height + 0.055, z);
       if (kind === 'flask') {                 // a flask of marsh water with a probe lying beside it
         add(new THREE.CylinderGeometry(0.1, 0.17, 0.22, 20), M.glass, 0.6, y0 + 0.11, 0.1);
         add(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 14), M.glass, 0.6, y0 + 0.28, 0.1);
@@ -92,7 +103,7 @@ export function buildVdBench(ctx, { kind = 'flask', plate = 'VDG-01', skin = 'de
 /* --------------------------------------------------------------- start and finish */
 
 /** A room's lamp: hung from the roof on a rod. */
-const ROOM_LAMP = { intensity: 9, distance: 12 };
+const ROOM_LAMP = { intensity: 17, distance: 14 };
 
 /** A segmental arc's height over its springing at `off` from its middle (`half` the half span). */
 const seg = (rise, off, half) => {
@@ -122,7 +133,7 @@ export function roofUnder(r, x, z) {
 }
 
 function start(w, siteId, name) {
-  const k = kitFor(w);
+  const k = vdKit(w);
   const plan = HOST_PLAN[siteId];
   const room = ROOMS.find(r => r.id === plan.room);
   const g = new THREE.Group();
@@ -164,6 +175,65 @@ function handwheel(h, x, y, z, axis = 'z', r = 0.28) {
   }
 }
 
+/** A turned thing from its profile (`[radius, height]` pairs, bottom to top), `s` times its size. */
+function turned(h, prof, mat, [x, y, z], { s = 1, seg = 20, parent = null } = {}) {
+  const geo = h.w.own(new THREE.LatheGeometry(prof.map(([a, b]) => new THREE.Vector2(a * s, b * s)), seg));
+  // Its uvs in metres: round it by its widest, up it by its profile.
+  const uv = geo.attributes.uv, wide = Math.max(...prof.map(q => q[0])) * s * 2 * Math.PI, tall = prof.reduce((l, q, i) => l + (i ? Math.hypot(q[0] - prof[i - 1][0], q[1] - prof[i - 1][1]) : 0), 0) * s;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * wide, uv.getY(i) * tall);
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = h.w.t4;
+  (parent || h.g).add(m);
+  return m;
+}
+/** A scanned prop on the host's floor. */
+const put = (h, name, x, y, z, ry = 0, s = 1, o = {}) => piece(h.w, h.g, name, x, y, z, ry, s, o);
+
+/** A coopered shell: staves side by side round (x, z) from `y` up, iron hoops driven over them. */
+function staves(h, x, y, z, r, ht, { hoops = 3, mat = h.M.staves, seed = 1 } = {}) {
+  const { k, g, M } = h, n = Math.max(14, Math.round(2 * Math.PI * r / 0.125)), wd = 2 * Math.PI * r / n;
+  for (let i = 0; i < n; i++) {
+    const a = (i + 0.5) / n * Math.PI * 2, proud = (((i * 7 + seed * 3) % 5) - 2) * 0.0016;
+    k.box(g, [wd * 0.985, ht - ((i * 5 + seed) % 4) * 0.004, 0.05], mat, [x + Math.sin(a) * (r - 0.025 + proud), y + ht / 2, z + Math.cos(a) * (r - 0.025 + proud)], [0, a, 0]);
+  }
+  for (let i = 0; i < hoops; i++) {
+    const hy = y + ht * (0.1 + 0.82 * i / Math.max(1, hoops - 1));
+    k.tube(g, [r + 0.016, 0.055, 48], M.darkSteel, [x, hy, z]);
+    // Where the hoop is riveted to itself.
+    const a = 0.5 + i * 0.2 + seed;
+    k.box(g, [0.13, 0.05, 0.008], M.darkSteel, [x + Math.sin(a) * (r + 0.02), hy, z + Math.cos(a) * (r + 0.02)], [0, a, 0], false);
+  }
+}
+
+/** What has been scraped or tipped into a heap: `r` across its foot, `ht` high, its slopes broken and its foot scattered. */
+function heap(h, x, z, r, ht, mat, seed = 1) {
+  const rings = 14, seg = 34, pos = [0, ht, 0], uv = [0, 0], idx = [];
+  const nz = (a, b) => { const q = Math.sin(a * 12.99 + b * 78.2 + seed * 3.7) * 43758.5; return q - Math.floor(q) - 0.5; };
+  for (let i = 1; i <= rings; i++) for (let j = 0; j < seg; j++) {
+    const a = j / seg * Math.PI * 2, f = i / rings, edge = r * (1 + 0.13 * Math.sin(a * 3 + seed) + 0.07 * Math.sin(a * 7 + seed * 2)), rr = edge * f;
+    const y = i === rings ? 0 : Math.max(0.004, ht * (1 - f) ** 1.12 * (1 + 0.10 * Math.sin(a * 4 + f * 9)) + nz(i, j) * 0.035 * (1 - f * 0.4));
+    pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr); uv.push(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  const at = (i, j) => (i === 0 ? 0 : 1 + (i - 1) * seg + (j % seg));
+  for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) { if (i) idx.push(at(i, j), at(i, j + 1), at(i + 1, j)); idx.push(at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(h.w.own(geo), mat);
+  m.position.set(x, 0, z); m.castShadow = m.receiveShadow = h.w.t4;
+  h.g.add(m);
+  return m;
+}
+
+/** A blown demijohn's body and neck, and the wicker basket it sits in. */
+const DEMIJOHN = [[0, 0.03], [0.19, 0.035], [0.235, 0.10], [0.245, 0.24], [0.235, 0.36], [0.20, 0.45], [0.13, 0.52], [0.062, 0.56], [0.048, 0.60], [0.046, 0.69], [0.058, 0.70], [0.058, 0.725], [0.04, 0.73]];
+const BASKET = [[0, 0], [0.24, 0], [0.262, 0.03], [0.272, 0.16], [0.272, 0.30], [0.266, 0.36], [0.282, 0.375], [0.284, 0.40], [0.262, 0.405], [0.25, 0.36]];
+const BOTTLES = [
+  [[0, 0], [0.06, 0.002], [0.066, 0.012], [0.066, 0.15], [0.056, 0.18], [0.024, 0.20], [0.021, 0.235], [0.03, 0.24], [0.03, 0.25], [0.018, 0.252], [0.02, 0.27], [0.026, 0.285], [0.014, 0.298], [0, 0.30]],
+  [[0, 0], [0.05, 0.002], [0.054, 0.01], [0.054, 0.10], [0.044, 0.125], [0.026, 0.135], [0.026, 0.16], [0.034, 0.163], [0.034, 0.18], [0, 0.183]],
+  [[0, 0], [0.068, 0.002], [0.074, 0.014], [0.07, 0.07], [0.05, 0.13], [0.026, 0.18], [0.022, 0.24], [0.03, 0.245], [0.03, 0.255], [0.016, 0.257], [0.018, 0.275], [0, 0.28]]
+];
+
 /** A drum standing on its end, with its two rolling hoops. */
 const drum = (h, x, z, mat, y = 0) => {
   h.k.cyl(h.g, [0.29, 0.29, 0.88, 16], mat, [x, y + 0.44, z]);
@@ -187,10 +257,8 @@ function rackAlongZ(h, x, z0, z1, { depth = 0.7, top = 2.4, shelves = [0.3, 1.25
 function vat(h, x, z, r, ht, fill = 0.7, staff = true) {
   const { k, g, M } = h;
   k.cyl(g, [r + 0.12, r + 0.12, 0.2, 20], M.stone, [x, 0.1, z]);
-  k.tube(g, [r, ht, 22], M.copperClad, [x, 0.2 + ht / 2, z]);
-  k.cyl(g, [r, r, 0.04, 22], M.darkSteel, [x, 0.22, z], null, false);
-  k.cyl(g, [r - 0.04, r - 0.04, 0.02, 22], M.water, [x, 0.2 + ht * fill, z], null, false);
-  for (const y of [0.35, ht * 0.5 + 0.2, ht + 0.15]) k.cyl(g, [r + 0.025, r + 0.025, 0.05, 22], M.patinaDark, [x, y, z], null, false);
+  staves(h, x, 0.2, z, r, ht, { hoops: ht > 1.2 ? 4 : 3, seed: Math.round(r * 40) });
+  k.cyl(g, [r - 0.045, r - 0.045, 0.02, 30], M.water, [x, 0.2 + ht * fill, z], null, false);
   if (staff) {
     k.box(g, [0.1, ht + 0.5, 0.03], M.paint2, [x, 0.2 + (ht + 0.5) / 2, z + r + 0.08]);
     for (let i = 1; i < 10; i++) k.box(g, [0.06, 0.012, 0.012], M.caseDark, [x - 0.02, 0.2 + (ht + 0.4) * i / 10, z + r + 0.1], null, false);
@@ -248,9 +316,13 @@ function winchChamber(w) {
   k.cyl(g, [0.03, 0.03, 2.2, 8], M.steel, [cx, 2.3, cz]);
   h.solid(cx, cz, 0.3, 0.6);
   // A coil of spare chain and a grease drum by the door on the left.
-  drum(h, -4.9, 7.0, M.drumB);
+  put(h, 'barrel', -4.9, 0, 7.0, 0.6, 0.9);
+  put(h, 'bucket', -4.25, 0, 7.25, 2.0);
   h.round(-4.9, 7.0, 0.35);
-  for (let i = 0; i < 3; i++) k.cyl(g, [0.38 - i * 0.06, 0.38 - i * 0.06, 0.07, 18], M.darkSteel, [-4.6, 0.04 + i * 0.07, 5.6], null, false);
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(w.own(new THREE.TorusGeometry(0.33 - i * 0.03, 0.034, 8, 30)), M.rope); t.rotation.set(Math.PI / 2 + 0.05 * (i % 2 ? 1 : -1), 0, i); t.position.set(-4.6 + (i % 2) * 0.03, 0.036 + i * 0.062, 5.6); t.castShadow = t.receiveShadow = w.t4; g.add(t); }
+  put(h, 'crate', room.x1 - 0.62, 0, 6.6, Math.PI / 2 + 0.06);
+  put(h, 'crate', room.x1 - 0.60, 0.348, 6.5, Math.PI / 2 - 0.1);
+  h.solid(room.x1 - 0.6, 6.6, 0.3, 0.5);
   return finish(h, 3.6);
 }
 
@@ -292,8 +364,8 @@ function tideTower(w) {
   rackAlongZ(h, room.x1 - 0.4, 4.4, 7.6, { depth: 0.5, top: 2.2, shelves: [0.5, 1.2, 1.9], load: (x, y, z, b) => {
     for (let i = 0; i < 6; i++) k.box(g, [0.3, 0.32, 0.07], i % 2 ? M.paintRed : M.board, [x, y + 0.16, z - b / 2 + 0.25 + i * 0.12], null, false);
   } });
-  k.cyl(g, [0.2, 0.2, 0.05, 14], M.timber, [rx - 1.1, 0.62, rz + 1.2]);
-  for (const a of [0, 2.1, 4.2]) k.strut(g, [rx - 1.1, 0.6, rz + 1.2], [rx - 1.1 + Math.cos(a) * 0.22, 0, rz + 1.2 + Math.sin(a) * 0.22], 0.02, M.timberDark, 5);
+  put(h, 'stool', rx - 1.1, 0, rz + 1.2, 0.4);
+  put(h, 'lantern', rx + 0.2, 1.0, rz - 0.5, 0.7);
   h.round(rx - 1.1, rz + 1.2, 0.28);
   // A tide table's hooks along the left wall: a row of brass tallies hung on pegs (bare brass, no lettering).
   for (let i = 0; i < 8; i++) {
@@ -321,7 +393,7 @@ function twinCistern(w) {
   k.pipe(g, [[-1.2, 0.09, -2.3], [hx, 0.09, -2.3], [hx, 0.09, room.z1 - 0.5]], 0.085, M.rubber);
   // Sample jars on a rack along the left wall, two dippers on pegs.
   rackAlongZ(h, room.x0 + 0.45, 0.4, 4.2, { depth: 0.55, top: 1.8, shelves: [0.35, 1.0, 1.65], bay: 1.3, load: (x, y, z, b) => {
-    for (let i = 0; i < 3; i++) k.cyl(g, [0.09, 0.09, 0.24, 12], M.glassCarboy, [x, y + 0.12, z - b / 3 + i * b / 3], null, false);
+    for (let i = 0; i < 3; i++) turned(h, BOTTLES[(i + Math.round(y * 3)) % 3], M.glassCarboy, [x, y, z - b / 3 + i * b / 3], { seg: 14, s: 1.05 });
   } });
   for (const dz of [5.2, 5.9]) {
     k.box(g, [0.08, 0.08, 0.2], M.timberDark, [room.x0 + 0.06, 2.0, dz], null, false);
@@ -336,14 +408,10 @@ function twinCistern(w) {
   k.box(g, [1.8, 1.1, 0.04], M.board, [-4.6, 1.9, room.z0 + 0.02]);
   for (let i = 0; i < 5; i++) k.box(g, [0.02, 0.22, 0.01], M.paint2, [-5.2 + i * 0.12, 2.1, room.z0 + 0.05], null, false);
   for (let i = 0; i < 5; i++) k.box(g, [0.02, 0.22, 0.01], M.paint2, [-4.4 + i * 0.12, 1.7, room.z0 + 0.05], null, false);
-  // The old water line round the walls: a band of dark stain at the swamp's level.
-  const stain = new THREE.Group();
-  stain.userData.phys = 'decal';
-  const yLine = -0.55 - (-2.8);
-  for (const [x, z, sx, sz] of [[(room.x0 + room.x1) / 2, room.z0 - 0.28, room.x1 - room.x0, 0.02], [room.x0 - 0.28, (room.z0 + room.z1) / 2, 0.02, room.z1 - room.z0]]) {
-    k.box(stain, [sx, 0.35, sz], M.patinaDark, [x, yLine, z], null, false);
-  }
-  g.add(stain);
+  // What was carried down to bail it with.
+  put(h, 'bucket', room.x0 + 0.5, 0, 6.6, 1.1);
+  put(h, 'tub', room.x0 + 0.62, 0, 7.4, 0.3);
+  h.round(room.x0 + 0.55, 7.1, 0.5);
   return finish(h, 3.5);
 }
 
@@ -355,10 +423,9 @@ function acidStore(w) {
   const h = start(w, 'site-4', 'host-acid-store');
   const { k, g, M, room } = h;
   const carboy = (x, y, z, s = 1) => {
-    k.cyl(g, [0.26 * s, 0.24 * s, 0.42 * s, 14], M.wicker, [x, y + 0.21 * s, z]);
-    k.cyl(g, [0.2 * s, 0.25 * s, 0.16 * s, 14], M.glassCarboy, [x, y + 0.5 * s, z]);
-    k.cyl(g, [0.05, 0.06, 0.12, 10], M.glassCarboy, [x, y + 0.64 * s, z]);
-    k.cyl(g, [0.055, 0.055, 0.04, 10], M.castIron, [x, y + 0.72 * s, z], null, false);
+    turned(h, BASKET, M.wicker, [x, y, z], { s: s * 0.95 });
+    turned(h, DEMIJOHN, M.glassCarboy, [x, y, z], { s: s * 0.95 });
+    k.cyl(g, [0.036 * s, 0.03 * s, 0.05 * s, 10], M.cork, [x, y + 0.71 * s, z], null, false);
   };
   // Two racks of carboys, one each side, two tiers each; the carboys on each rack ordered by size.
   for (const sx of [-1, 1]) {
@@ -372,8 +439,9 @@ function acidStore(w) {
   for (const x of [-2.75, 2.75]) k.box(g, [0.05, 1.6, 0.32], M.timberDark, [x, 1.9, room.z0 + 0.2]);
   h.solid(0, room.z0 + 0.2, 2.8, 0.2);
   for (const y of [1.25, 1.85, 2.45]) for (let i = 0; i < 16; i++) {
-    const x = -2.5 + i * 0.33, tall = 0.18 + (i * 7 % 5) * 0.03;
-    k.cyl(g, [0.06, 0.07, tall, 10], i % 3 ? M.glassCarboy : M.glassDark, [x, y + 0.02 + tall / 2, room.z0 + 0.2], null, false);
+    const n = i * 7 + Math.round(y * 5), x = -2.5 + i * 0.33 + ((n % 5) - 2) * 0.012;
+    if (n % 9 === 4) continue;
+    turned(h, BOTTLES[n % 3], n % 4 === 1 ? M.glassAmber : n % 4 === 3 ? M.glass : M.glassCarboy, [x, y + 0.02, room.z0 + 0.2 + ((n % 3) - 1) * 0.02], { seg: 14, s: 0.9 + (n % 4) * 0.07 });
   }
   // The siphon stand and a carboy tilter near the door on the right.
   const tx = room.x1 - 1.9, tz = 7.0;
@@ -384,11 +452,13 @@ function acidStore(w) {
   tilted.position.set(tx, 0.95, tz);
   tilted.rotation.z = -0.35;
   g.add(tilted);
-  k.cyl(tilted, [0.27, 0.27, 0.6, 14], M.wicker, [0, -0.1, 0]);
-  k.cyl(tilted, [0.2, 0.26, 0.2, 14], M.glassCarboy, [0, 0.3, 0]);
+  turned(h, BASKET, M.wicker, [0, -0.3, 0], { parent: tilted });
+  turned(h, DEMIJOHN, M.glassCarboy, [0, -0.3, 0], { parent: tilted });
   h.solid(tx, tz, 0.5, 0.5);
   k.pipe(g, [[tx - 0.6, 1.3, tz], [tx - 1.0, 1.1, tz], [tx - 1.0, 0.3, tz]], 0.02, M.rubber);
-  k.cyl(g, [0.16, 0.14, 0.3, 14], M.glassCarboy, [tx - 1.0, 0.15, tz]);
+  put(h, 'jug', tx - 1.0, 0, tz, 0.8, 1.1);
+  put(h, 'crate', room.x0 + 0.7, 0, 7.6, 0.1);
+  h.solid(room.x0 + 0.7, 7.6, 0.45, 0.24);
   h.round(tx - 1.0, tz, 0.22);
   return finish(h, 3.6);
 }
@@ -401,12 +471,11 @@ function acidStore(w) {
 function saltCistern(w) {
   const h = start(w, 'site-5', 'host-salt-cistern');
   const { k, g, M, room } = h;
-  const line = -0.55 - (-2.0);
   // The pillars, in two rows either side of the lane: stone shafts, a salt sleeve to the water line, a capital.
   for (const x of [-4.4, 4.4]) for (const z of [-1.4, 1.9, 5.2, 8.0]) {
     if (z > room.z1 - 0.5) continue;
-    k.slab(g, [0.66, room.top - 0.3, 0.66], M.stone, [x, (room.top - 0.3) / 2, z], { tile: 1.2 });
-    k.box(g, [0.74, line, 0.74], M.salt, [x, line / 2, z]);
+    k.slab(g, [0.68, room.top - 0.3, 0.68], M.stoneSalt, [x, (room.top - 0.3) / 2, z], { tile: 1.2 });
+    k.box(g, [0.86, 0.16, 0.86], M.stoneSalt, [x, 0.08, z]);
     k.box(g, [0.9, 0.25, 0.9], M.coping, [x, room.top - 0.42, z]);
     h.solid(x, z, 0.4, 0.4);
   }
@@ -419,13 +488,14 @@ function saltCistern(w) {
   // The neutraliser's sacks on a pallet by the door on the left, a lime bin and its scoop.
   const px = room.x0 + 1.0, pz = room.z1 - 1.6;
   k.box(g, [1.4, 0.12, 1.2], M.timber, [px, 0.06, pz]);
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) k.box(g, r % 2 ? [0.62, 0.2, 0.5] : [0.5, 0.2, 0.62], M.paint2, [px + (r % 2 ? 0 : -0.3 + i * 0.6), 0.22 + r * 0.2, pz + (r % 2 ? -0.27 + i * 0.54 : 0)]);
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 2; i++) put(h, 'sack', px + (r % 2 ? 0 : -0.27 + i * 0.52), 0.12 + r * 0.155, pz + (r % 2 ? -0.24 + i * 0.46 : 0), (r % 2 ? Math.PI / 2 : 0) + (i ? 0.08 : -0.05) + (r === 2 ? Math.PI : 0), 1);
+  put(h, 'bucket', px + 0.05, 0, pz - 0.95, 1.4);
+  h.round(px + 0.05, pz - 0.95, 0.2);
   h.solid(px, pz, 0.7, 0.6);
   // The salt heap scraped into the right back corner, and the rake leaning against the wall over it.
   const hx = room.x1 - 0.9, hz = room.z0 + 1.0;
-  const heap = new THREE.Mesh(w.own(new THREE.ConeGeometry(0.9, 0.7, 12)), M.salt);
-  heap.position.set(hx, 0.35, hz);
-  g.add(heap);
+  heap(h, hx, hz, 0.8, 0.62, M.salt, 2);
+  heap(h, hx - 0.55, hz + 0.75, 0.3, 0.16, M.salt, 5);
   h.round(hx, hz, 0.9);
   k.strut(g, [hx + 0.3, 0.02, hz + 1.1], [room.x1 - 0.05, 2.0, hz + 0.6], 0.025, M.timber, 6);
   k.box(g, [0.06, 0.08, 0.6], M.darkSteel, [hx + 0.3, 0.06, hz + 1.1]);
@@ -458,6 +528,12 @@ function dosingHall(w) {
   }
   for (const x of [-1.6, 1.6]) k.box(g, [0.25, 0.4, 1.2], M.darkSteel, [x, fy + 0.26, tz]);
   k.cyl(g, [0.12, 0.12, 0.5, 12], M.castIron, [-1.0, fy + 1.95, tz]);
+  // The tank's straps, riveted, and its seams.
+  for (const x of [-2.6, -1.6, 0, 1.6, 2.6]) {
+    const strap = new THREE.Mesh(w.own(new THREE.CylinderGeometry(0.862, 0.862, 0.09, 40, 1, true)), M.darkSteel);
+    strap.position.set(x, fy + 0.95, tz); strap.rotation.z = Math.PI / 2; strap.castShadow = strap.receiveShadow = w.t4; g.add(strap);
+    for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; k.cyl(g, [0.012, 0.014, 0.014, 6], M.steel, [x, fy + 0.95 + Math.cos(a) * 0.868, tz + Math.sin(a) * 0.868], [a, 0, 0], false); }
+  }
   // A guard rail along the deck's front edge.
   k.box(g, [9.4, 0.05, 0.05], M.darkSteel, [0, fy + 1.0, dz1 - 0.05]);
   for (const x of [-4.4, -1.5, 1.5, 4.4]) k.box(g, [0.05, 1.0, 0.05], M.darkSteel, [x, fy + 0.5, dz1 - 0.05], null, false);
@@ -477,8 +553,11 @@ function dosingHall(w) {
   k.box(g, [0.8, 0.06, 2.4], M.timber, [tx, 0.9, 4.0]);
   for (const z of [3.0, 5.0]) for (const dx of [-0.3, 0.3]) k.box(g, [0.06, 0.9, 0.06], M.timberDark, [tx + dx, 0.45, z]);
   const dyes = [M.paintRed, M.paintYellow, M.paintBlue, M.paint2];
-  for (let i = 0; i < 8; i++) k.cyl(g, [0.05, 0.06, 0.2, 10], dyes[i % 4], [tx, 1.03, 3.1 + i * 0.26], null, false);
+  for (let i = 0; i < 8; i++) turned(h, BOTTLES[(i * 2) % 3], i % 3 === 2 ? M.glassAmber : dyes[i % 4] === M.paint2 ? M.glass : dyes[i % 4], [tx, 0.93, 3.1 + i * 0.26], { seg: 14, s: 0.95 });
+  put(h, 'pot', tx + 0.02, 0, 4.0, 0.5);
   h.solid(tx, 4.0, 0.4, 1.2);
+  put(h, 'cask', room.x0 + 0.55, 0, 7.6, 0.4);
+  h.round(room.x0 + 0.55, 7.6, 0.4);
   // The hall is tall: three lamps, one over the plate, one by the door, one hung from the tank deck over the vat.
   k.pendant(g, mx + 0.4, 2.7, fz1 + 2.1, fy - 0.05, ROOM_LAMP);
   return finish(h, 3.6);
@@ -524,6 +603,8 @@ function waterGate(w) {
   k.pipe(g, [[vx - 0.35, 1.4, -0.9], [vx - 0.3, 1.4, 0.4], [vx - 0.3, 0.6, 0.55]], 0.04, M.copper);
   k.pipe(g, [[vx - 0.35, 1.4, 2.3], [vx - 0.3, 1.4, 1.0], [vx - 0.3, 0.6, 0.85]], 0.04, M.copper);
   h.solid(vx - 0.3, 0.7, 0.35, 0.3);
+  put(h, 'cask', room.x1 - 0.5, 0, 4.6, 1.0);
+  h.round(room.x1 - 0.5, 4.6, 0.4);
   // A sack barrow by the door on the right.
   k.box(g, [0.5, 0.05, 0.7], M.darkSteel, [room.x1 - 0.8, 0.2, 6.6]);
   for (const dx of [-0.24, 0.24]) k.cyl(g, [0.16, 0.16, 0.05, 12], M.rubber, [room.x1 - 0.8 + dx, 0.16, 7.0], [0, 0, Math.PI / 2]);
@@ -555,17 +636,14 @@ function greatCistern(w) {
   // The breach in the right back corner: blocks fallen from the wall, smaller rubble, a wet dark stain over them.
   const bx = room.x1 - 1.2, bz = room.z0 + 1.3;
   const rnd = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  heap(h, bx + 0.25, bz - 0.25, 1.05, 0.55, M.silt, 4);
   for (let i = 0; i < 9; i++) {
-    const sx = 0.4 + rnd() * 0.5, sy = 0.25 + rnd() * 0.3, sz = 0.3 + rnd() * 0.45;
-    const blockM = k.slab(g, [sx, sy, sz], M.stone, [bx + (rnd() - 0.4) * 1.4, sy / 2 + (i > 5 ? 0.3 : 0), bz + (rnd() - 0.5) * 1.6], { tile: 1.2 });
-    blockM.rotation.y = rnd() * 1.2;
+    const sx = 0.32 + rnd() * 0.36, sy = 0.2 + rnd() * 0.16, sz = 0.24 + rnd() * 0.26, a = rnd() * 6.28, d = 0.25 + rnd() * 0.62;
+    const blockM = k.slab(g, [sx, sy, sz], M.coping, [bx + 0.1 + Math.cos(a) * d, sy * 0.36 + Math.max(0, 0.42 * (0.85 - d)), bz - 0.1 + Math.sin(a) * d], { tile: 1.2 });
+    blockM.rotation.set((rnd() - 0.5) * 0.7, rnd() * 3, (rnd() - 0.5) * 0.7);
   }
+  for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, d = 0.3 + rnd() * 0.72, s = 0.05 + rnd() * 0.09; put(h, ['rocka', 'rockb', 'rockc'][i % 3], bx + 0.05 + Math.cos(a) * d, Math.max(0, 0.36 * (0.7 - d)), bz + Math.sin(a) * d, rnd() * 6, s); }
   h.solid(bx, bz, 1.0, 1.1);
-  const wet = new THREE.Group();
-  wet.userData.phys = 'decal';
-  k.box(wet, [0.02, 2.6, 2.2], M.patinaDark, [room.x1 + 0.27, 1.6, bz], null, false);
-  k.box(wet, [2.0, 2.6, 0.02], M.patinaDark, [bx, 1.6, room.z0 - 0.27], null, false);
-  g.add(wet);
   // A pump on a skid by the door on the right, its hose to the breach's pool.
   const px = room.x1 - 1.0, pz = 7.6;
   k.box(g, [1.0, 0.12, 1.4], M.darkSteel, [px, 0.06, pz]);
@@ -582,11 +660,10 @@ function greatCistern(w) {
 function titrationCistern(w) {
   const h = start(w, 'site-9', 'host-titration-cistern');
   const { k, g, M, room } = h;
-  const line = -0.55 - (-2.4);
   for (const x of [-4.2, 4.2]) for (const z of [-1.2, 2.2, 5.6]) {
     if (z > room.z1 - 0.5) continue;
-    k.slab(g, [0.64, room.top - 0.3, 0.64], M.stone, [x, (room.top - 0.3) / 2, z], { tile: 1.2 });
-    k.box(g, [0.72, line, 0.72], M.salt, [x, line / 2, z]);
+    k.slab(g, [0.66, room.top - 0.3, 0.66], M.stoneSalt, [x, (room.top - 0.3) / 2, z], { tile: 1.2 });
+    k.box(g, [0.84, 0.16, 0.84], M.stoneSalt, [x, 0.08, z]);
     k.box(g, [0.88, 0.24, 0.88], M.coping, [x, room.top - 0.42, z]);
     h.solid(x, z, 0.4, 0.4);
   }
@@ -594,16 +671,20 @@ function titrationCistern(w) {
   const sx = room.x0 + 1.2, sz = room.z0 + 0.8;
   k.box(g, [1.5, 0.6, 0.7], M.timber, [sx, 0.3, sz]);
   for (const dx of [-0.36, 0.36]) {
-    k.cyl(g, [0.22, 0.24, 0.55, 12], M.glass, [sx + dx, 0.88, sz]);
-    k.cyl(g, [0.08, 0.08, 0.14, 10], M.glass, [sx + dx, 1.22, sz]);
+    turned(h, DEMIJOHN, dx < 0 ? M.glassCarboy : M.glass, [sx + dx, 0.6, sz], { seg: 28 });
+    k.cyl(g, [0.038, 0.032, 0.05, 10], M.cork, [sx + dx, 1.335, sz], null, false);
   }
   h.solid(sx, sz, 0.78, 0.42);
   const rx = room.x1 - 1.1, rz = room.z0 + 0.75;
   k.box(g, [1.2, 0.85, 0.55], M.timber, [rx, 0.425, rz]);
   for (let i = 0; i < 4; i++) {
-    k.cyl(g, [0.06, 0.06, 0.22, 10], i % 2 ? M.paintRed : M.brass, [rx - 0.36 + i * 0.24, 0.96, rz]);
+    turned(h, BOTTLES[i % 3], [M.glassAmber, M.glassCarboy, M.glass, M.glassAmber][i], [rx - 0.36 + i * 0.24, 0.85, rz], { seg: 16 });
   }
   h.solid(rx, rz, 0.65, 0.35);
+  put(h, 'stool', rx - 0.1, 0, rz + 0.85, 1.0);
+  h.round(rx - 0.1, rz + 0.85, 0.28);
+  put(h, 'barrel', room.x0 + 0.5, 0, room.z1 - 0.7, 2.2, 0.95);
+  h.round(room.x0 + 0.5, room.z1 - 0.7, 0.4);
   return finish(h, 3.4);
 }
 

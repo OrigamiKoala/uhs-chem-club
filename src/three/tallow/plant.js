@@ -41,8 +41,8 @@ import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   weldBead, cableRun, placard, hazardStripe, dialGauge,
-  platedMetal, buildMaterial, texSize, heightField, readHeight, writeField,
-  heightToAO, fbm, worley, canvas2d
+  buildMaterial, texSize, heightField, readHeight, writeField,
+  heightToAO, fbm, canvas2d
 } from '../materials/pbr-kit.js';
 
 /** Sodium filament, from inside a thing. */
@@ -459,47 +459,6 @@ function barGrating(seed = 17) {
   };
 }
 
-/**
- * Cast concrete: aggregate mottle, bug holes where air was trapped against the
- * form, and the tie holes and board seams of the shuttering it was poured in.
- */
-function castConcrete(seed = 29) {
-  const S = texSize(256);
-  const height = heightField(S, (u, v) => {
-    let h = 0.55 + (fbm(u * 8, v * 8, { octaves: 5, period: 8, seed }) - 0.5) * 0.22;
-    const w = worley(u * 22, v * 22, 22, seed + 3);
-    if (w.f1 < 0.12) h -= (0.12 - w.f1) * 3.2;
-    const seam = Math.abs(((v * 3) % 1) - 0.5);
-    if (seam > 0.492) h -= 0.12;
-    const tu = (u * 2) % 1 - 0.5, tv = (v * 3) % 1 - 0.25;
-    if (tu * tu + tv * tv < 0.0006) h -= 0.3;
-    return h;
-  });
-  const hf = readHeight(height);
-  const alb = canvas2d(S, S);
-  const c2 = alb.getContext('2d');
-  const img = c2.createImageData(S, S);
-  const base = hexRgb(0x8f887b);
-  const rough = new Float32Array(S * S);
-  for (let i = 0; i < S * S; i++) {
-    const u = (i % S) / S, v = ((i / S) | 0) / S;
-    const h = hf.data[i];
-    const mott = fbm(u * 3, v * 3, { octaves: 4, period: 3, seed: seed + 11 });
-    const stain = Math.max(0, fbm(u * 2, v * 5, { octaves: 3, period: 2, seed: seed + 5 }) - 0.55) * 1.4;
-    const k = (0.82 + mott * 0.3) * (0.55 + Math.min(1, h * 1.2) * 0.45) * (1 - stain * 0.35);
-    for (let c = 0; c < 3; c++) img.data[i * 4 + c] = Math.min(255, base[c] * k);
-    img.data[i * 4 + 3] = 255;
-    rough[i] = 0.9 + (1 - h) * 0.1;
-  }
-  c2.putImageData(img, 0, 0);
-  return {
-    albedo: alb, height,
-    roughness: writeField({ data: rough, w: S, h: S }),
-    ao: heightToAO(height, { radius: Math.max(3, S >> 6), strength: 1.1 }),
-    normalStrength: 1.8
-  };
-}
-
 /* ==========================================================================
    THE KIT — built once per world, shared by every prop in it
    ========================================================================== */
@@ -518,21 +477,14 @@ function kitFor(ctx) {
     return mat;
   };
   const plain = o => own(new THREE.MeshStandardMaterial(o));
+  const skin = ctx.skinned;
   const K = {
-    // Aluminium jacketing over lagging: paler than any painted steel, lapped
-    // and screwed, and it goes chalky rather than rusting.
-    clad: dress(buildMaterial(platedMetal({
-      paint: '#a39c8c', metal: '#8f8a80', rust: '#735a41',
-      panels: 2, seed: 83, weather: 0.66, grain: 1.6, size: texSize(256)
-    }), { roughness: 1.0 })),
-    // Safety paint on ladders and handrails, sun-bleached down to ochre. The
-    // one colour that says "people climbed this", held well short of a signal.
-    rail: dress(buildMaterial(platedMetal({
-      paint: '#7d6a45', metal: '#5f584d', rust: '#7a4526',
-      panels: 1, rivets: false, seed: 101, weather: 0.9, size: texSize(128)
-    }), { roughness: 1.0 }), 1.0),
+    // Aluminium jacketing over lagging: paler than any painted steel, and it goes chalky rather than rusting.
+    clad: skin('plate', { color: 0xf4f2ea, metalness: 0.35, roughness: 0.9, streaks: 0.2, drift: 0.16 }),
+    // Safety paint on ladders and handrails, sun-bleached down to ochre. The one colour that says "people climbed this".
+    rail: skin('pipe', { color: 0xd9b25e, metalness: 0.05 }),
     grate: dress(buildMaterial(barGrating(), { roughness: 1.0 }), 1.5),
-    concrete: dress(buildMaterial(castConcrete(), { roughness: 1.0, metalness: 0.0 }), 1.1),
+    concrete: skin('concrete', { drift: 0.16, streaks: 0.15, salt: { creep: 0.9, top: 0.7, tide: 0.4 } }),
     wool: plain({ color: 0x9b917a, roughness: 1, metalness: 0 }),
     rubber: plain({ color: 0x2a2622, roughness: 0.93, metalness: 0, side: THREE.DoubleSide }),
     wire: plain({ color: 0x3f3a33, roughness: 0.6, metalness: 0.75 }),
@@ -541,20 +493,11 @@ function kitFor(ctx) {
     // The inside of a thing: a cut pipe bore, a vent mouth, a skirt's dark.
     hole: plain({ color: 0x14120f, roughness: 1, metalness: 0 })
   };
-  // Metres per texture tile, before the material's own repeat.
-  const tile = new Map([
-    [M.drum, 2.4], [M.plate, 2.0], [M.dark, 2.0], [M.pipe, 3.0],
-    [K.clad, 2.0], [K.rail, 1.6], [K.grate, 1.0], [K.concrete, 2.2]
-  ]);
-  if (M.bulk) tile.set(M.bulk, 2.4);
+  // Metres per texture tile of what is not a skin.
+  const tile = new Map([[K.grate, 1.0]]);
   kit = { K, tile, geos: new Map(), counts: new Map() };
   KITS.set(key, kit);
   return kit;
-}
-
-/** The plant kit's own materials for the world whose drum metal is `drumMat`, once any prop has been built. */
-export function plantKitMaterials(drumMat) {
-  return KITS.get(drumMat)?.K || null;
 }
 
 /* ==========================================================================
@@ -2467,10 +2410,11 @@ Rig.prototype.finish = function finish() {
     const mat = o.material;
     if (mat.transparent) { o.receiveShadow = this.t4; return; }
     o.castShadow = o.receiveShadow = this.t4;
-    if (!mat.map || o.userData.noMerge) return;
-    const T = this.kit.tile.get(mat);
+    if (!(mat.map || mat.userData.skin) || o.userData.noMerge) return;
+    // A skin's uvs are laid in metres (skin.js); the grating's in tiles of its own picture.
+    const T = mat.userData.skin ? 1 : this.kit.tile.get(mat);
     if (!T) return;
-    const su = T * mat.map.repeat.x, sv = T * mat.map.repeat.y;
+    const su = T * (mat.map?.repeat.x ?? 1), sv = T * (mat.map?.repeat.y ?? 1);
     const geo = o.geometry.clone();
     const uv = geo.attributes.uv;
     if (!uv) return;

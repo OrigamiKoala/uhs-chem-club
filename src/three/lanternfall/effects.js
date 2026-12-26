@@ -1,5 +1,5 @@
 /**
- * lanternfall/effects.js — The moving air over the ice: diamond dust.
+ * lanternfall/effects.js — The moving air over the ice: diamond dust. (The snow that snakes along the ground in the wind is `surfaces.js` groundLook.)
  *
  * Ice crystals hang in air that cold and turn over slowly in the light, so the
  * air itself glints: a few hundred points round the eye, drifting down and
@@ -45,8 +45,8 @@ export function createLanternfallEffects({ heightAt, t4 = false, renderer = null
       yMode: 'ground',
       yOffset: 0.2,
       color: 0xcfe8f2,
-      size: 0.045,
-      opacity: 0.5,
+      size: 0.018,
+      opacity: 0.6,
       rng: r
     });
     group.add(air.mesh);
@@ -75,7 +75,7 @@ export function createLanternfallEffects({ heightAt, t4 = false, renderer = null
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3));
   const mat = new THREE.PointsMaterial({
-    color: 0xcfe8f2, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.55,
+    color: 0xcfe8f2, size: 0.024, sizeAttenuation: true, transparent: true, opacity: 0.55,
     depthWrite: false, fog: false
   });
   const points = new PointSprites(geo, mat);

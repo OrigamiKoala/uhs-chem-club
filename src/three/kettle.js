@@ -20,9 +20,12 @@
  *   kettle/terrain.js      the one height field: a room's floor inside, the soda flat and the heaps outside
  *   kettle/works.js        the building built from the plan: floors, walls, roofs, the halls' steel, the crane
  *   kettle/stations.js     the eight hosts, each the machinery of one bay (host-plan.js says which, and where)
- *   kettle/plant.js        the furnace and stoves, the yard, the far country
- *   kettle/atmosphere.js   the sky, the sun, the environment (kept from the first build)
- *   kettle/kit.js          the parts kit; materials/kettle-textures.js the surfaces
+ *   kettle/plant.js        the furnace, its runner and stoves, the yard, the far country, the smoke
+ *   kettle/props.js        the scanned clutter, and where each piece stands
+ *   kettle/atmosphere.js   the photographed sky, the sun, the works' air, the environment
+ *   kettle/skin.js, pictures.js   the scanned surfaces, how large each is, and how they are fetched; molten.js the running iron
+ *   kettle/grime.js        what forty years of smoke did to them; roof-plan.js the gables and the windows
+ *   kettle/kit.js          the parts kit (shared with six other worlds); gear.js machinery made of it
  * laid out by `tools/gen-kettle-layout.mjs`.
  *
  * THE RULES IT KEEPS, as the other worlds do: nothing occupies the same space as anything else; a site faces the ground
@@ -35,21 +38,24 @@
 import * as THREE from 'three';
 import kettleData from './world-data/kettle.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d, addWorldVariation, addWorldBoxUV } from './materials/pbr-kit.js';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
-import { sodaCrust, slagRoad, slabConcrete, brickwork, ribbedSheet } from './materials/kettle-textures.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import {
-  createKtSkyDome, createKtLights, followKtShadow, createKtEnvironment, ktSkyUniforms, followCamera, KTSKY, KETTLE_SUN
+  createKtSkyDome, createKtLights, followKtShadow, createKtEnvironment, ktSkyUniforms, followCamera, applyKettleAir, KTSKY, KETTLE_SUN
 } from './kettle/atmosphere.js';
-import { makeKettleField, buildKettleTerrainGeometry, buildRibbon, patchKettleGround, setKettleSlag } from './kettle/terrain.js';
+import { makeKettleField, mapGround, buildKettleTerrainGeometry, createKettleGround } from './kettle/terrain.js';
 import { makeWorksPlan } from './kettle/works-plan.js';
 import { buildWorks, buildShafts } from './kettle/works.js';
+import { buildClutter } from './kettle/props.js';
 import * as PLANT from './kettle/plant.js';
-import { FILAMENT } from './kettle/kit.js';
+import { KETTLE_LAMP } from './kettle/plant.js';
 import { makeCover } from './lib/cover.js';
 import { yawPoint } from './ember/kit.js';
 import { HOST_BUILDERS } from './kettle/stations.js';
-import { buildContactMap, addContact, wallMaterial } from './kettle/grime.js';
+import { buildContactMap, addContact, wallMaterial, wornFloor, scummed, windowGlass } from './kettle/grime.js';
+import { molten, setMoltenTime } from './kettle/molten.js';
+import { wearSkin } from './kettle/skin.js';
+import { fetchSkins } from './kettle/pictures.js';
+export { prepare } from './kettle/pictures.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
@@ -59,6 +65,8 @@ const SELF_TURNED = new Set(['lamp-post']);
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
+
+const SUNLIT = new Set(['charge', 'pit']);
 
 export class KettleWorld {
   constructor(renderer) {
@@ -81,6 +89,7 @@ export class KettleWorld {
     this.t4 = tierAtLeast('T4');
     // Built shapes: the kit chamfers its boxes, bevels its cylinders and lays every part's uvs in metres (`kettle/kit.js`).
     this.builtKit = true;
+    this.lampColor = KETTLE_LAMP;
 
     // THE WORKS, AS A PLAN. The height field, the walk, the colliders, the light mask and the guide all stand on it.
     this.plan = makeWorksPlan(this.data);
@@ -95,6 +104,7 @@ export class KettleWorld {
     this.initPlant();
     this.initLandmarks();
     this.initHosts();
+    buildClutter(this);
     this.initLampPool();
     this.bakeStatics();
     this.buildColliders();
@@ -133,113 +143,98 @@ export class KettleWorld {
   initMaterials() {
     const M = {};
     const std = o => new THREE.MeshStandardMaterial(o);
-    // TILES IN METRES. The built kit lays every part's uvs in metres, so a material's repeat is 1 / its tile: one texel
-    // density on every object that wears it (`docs/plans/realism-kettle.md`).
-    const B = this.builtKit;
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: B ? 0.75 : 2, roughness: 1.0 });
-      m.userData.paint = paint;
+    const skin = (name, o) => this.skinned(name, o);
+    // THE BUILDING. Every surface is a photograph at its true size (`kettle/skin.js`), laid from the world, so a wall's courses run level with
+    // every other wall's. Coursed brick and lapped sheet are read once (`mixing: 0`): a second reading would cross its own joints.
+    const coursed = { mixing: 0, drift: 0.22 };
+    M.brick = skin('brick', { ...coursed });
+    M.firebrickWall = skin('firebrick', { ...coursed });
+    M.farBrick = skin('brick', { color: 0xb8aca4, mixing: 0.85, drift: 0.3, scale: 4.6 });   // a course cannot be told out there; the soot can
+    M.farSheet = skin('sheet', { color: 0xa8a4a0, metalness: 0.1, mixing: 0.6, drift: 0.5, scale: 3.4 });
+    M.sheet = skin('sheet', { metalness: 0.25, mixing: 0, drift: 0.2 });
+    M.wallConcrete = skin('concrete', { mixing: 0.35, drift: 0.2 });
+    M.panel = skin('plate', { color: 0xa8a48c, metalness: 0.15, drift: 0.16 });
+    M.slab = M.concrete = skin('concrete', { drift: 0.18 });
+    // Roof sheets run down their slope, which the builder says in the mesh's own uvs.
+    M.roofSheet = skin('sheet', { color: 0xa8a29c, metalness: 0.2, box: false, mixing: 0, drift: 0.35 });
+    M.hallRoof = M.roofSheet;
+    // Floors: worn, oiled, wet in their low places (`kettle/grime.js` `wornFloor`).
+    M.floorSlab = wornFloor(skin('floor', { mixing: 0.6, drift: 0.3 }));
+    M.floorPaver = wornFloor(skin('paver', { mixing: 0, drift: 0.35 }), { wet: 0.35 });
+    M.floorDeck = wornFloor(skin('tread', { metalness: 0.45, mixing: 0, drift: 0.25 }), { wet: 0 });
+    M.paver = M.floorPaver;
+    M.deckPlate = skin('tread', { metalness: 0.45, mixing: 0, drift: 0.2 });
+    // STEEL AND IRON, by how they have weathered.
+    M.steel = skin('steel', { metalness: 0.35, drift: 0.2 });
+    M.darkSteel = skin('iron', { metalness: 0.5, drift: 0.2 });
+    M.rusted = skin('rust', { color: 0xc4c0be, metalness: 0.2, drift: 0.25 });
+    M.shell = skin('shell', { color: 0xc6c2c0, metalness: 0.3, mixing: 0, box: false, drift: 0.35 });
+    M.clad = skin('plate', { metalness: 0.2, drift: 0.2 });
+    M.oldIron = skin('iron', { color: 0xb0aaa4, metalness: 0.45, drift: 0.2 });
+    M.paintYellow = skin('plate', { color: 0xb0884a, metalness: 0.1, drift: 0.2 });
+    M.paintRed = skin('plate', { color: 0x9a4030, metalness: 0.1, drift: 0.2 });
+    M.drumB = skin('plate', { color: 0x8c4a38, metalness: 0.15, drift: 0.2 });
+    M.crate = skin('timber', { drift: 0.2 });
+    M.crateB = skin('timber', { color: 0xd8c4a8, drift: 0.2 });
+    M.timber = skin('timber', { color: 0xc4b8a8, drift: 0.25 });
+    // WHAT LIES IN HEAPS, and the scanned lumps of it.
+    M.ore = skin('ore', { drift: 0.2 });
+    M.slagRock = skin('clinker', { drift: 0.2 });
+    M.lime = skin('rock', { color: 0xf0ece2, drift: 0.15 });
+    M.sand = skin('concrete', { color: 0xe6d2ac, bump: 0.4, rough: [0, 1], drift: 0.2 });
+    M.burntSand = skin('concrete', { color: 0x7d6a58, bump: 1.6, rough: [0, 0.95], drift: 0.4 });
+    M.props = skin('props', { box: false, mixing: 0, drift: 0.08 });
+    M.props.vertexColors = true;
+    M.oreB = std({ color: 0x3f4a50, roughness: 0.9, metalness: 0.15 });
+    M.ingot = skin('steel', { color: 0xffffff, metalness: 0.75, rough: [0.7, 0], drift: 0.15 });
+    M.ingot.color.setRGB(2.6, 2.7, 2.8);
+    M.brass = std({ color: 0x9a7a40, roughness: 0.42, metalness: 0.9 });
+    M.copper = std({ color: 0x74503f, roughness: 0.52, metalness: 0.85 });
+    M.rubber = std({ color: 0x1c1a1a, roughness: 0.9, metalness: 0 });
+    M.paint2 = std({ color: 0xcfc8b8, roughness: 0.7, metalness: 0 });
+    // The bench is cast iron with blackened rims, its trays firebrick: the student works on it, so it keeps its own quiet iron.
+    const metal = (paint, base, rust, seed, weather, panels) => {
+      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(256) }), { repeat: 0.75, roughness: 1.0 });
       m.normalScale.set(1.2, 1.2);
       m.aoMapIntensity = 0.85;
       return m;
     };
-    M.slab = buildMaterial(slabConcrete({ size: texSize(512), seed: 7 }), { repeat: B ? 0.25 : 1, roughness: 1.0 });
-    M.concrete = M.slab;
-    M.clad = metal('#b9bbb4', '#a0a39d', '#8b7a62', 81, 0.35, 2, 512);
-    M.steel = metal('#868b80', '#6f766b', '#7d5f45', 83, 0.45, 2, 512);
-    M.darkSteel = metal('#3a3e39', '#52564f', '#6b5442', 85, 0.5, 4);
-    M.rusted = metal('#6a4a36', '#5b4b40', '#7a4a2a', 87, 0.85, 3);
-    M.hallWall = metal('#a69d88', '#8e8676', '#7d6248', 91, 0.5, 3, 512);
-    M.hallRoof = metal('#6b5d50', '#62584d', '#7a5638', 93, 0.62, 4);
-    M.roofSheet = metal('#7a6e62', '#6a6157', '#7d5236', 95, 0.7, 5);
-    M.crate = metal('#6e7a5c', '#5f6a52', '#7a5a40', 101, 0.5, 2);
-    M.crateB = metal('#8a6d45', '#75603f', '#6a4a30', 103, 0.55, 2);
-    // The building: brick to the dado and ribbed sheet over it, firebrick in the cast house and the pit, paved floors there.
-    const surf = (surface, repeat = 1) => { const m = buildMaterial(surface, { repeat, roughness: 1.0 }); m.aoMapIntensity = 0.9; return m; };
-    M.brick = surf(brickwork({ size: texSize(512), seed: 31 }), B ? 1 / 1.8 : 1);
-    M.firebrickWall = surf(brickwork({ size: texSize(512), seed: 33, brick: '#8a5a44', dark: '#3f2a24', mortar: '#7c7468', soot: 0.6 }), B ? 1 / 1.8 : 1);
-    M.paver = surf(brickwork({ size: texSize(512), seed: 35, brick: '#6c5548', dark: '#3a3029', mortar: '#585149', soot: 0.5, across: 6, courses: 12, paving: true }), B ? 1 / 1.4 : 1);
-    M.sheet = surf(ribbedSheet({ size: texSize(512), seed: 41 }), B ? 1 / 1.5 : 1);
-    M.sheet.metalness = 0.35;
-    M.wallConcrete = surf(slabConcrete({ size: texSize(512), seed: 11 }), B ? 0.25 : 1);
-    M.panel = M.clad;
-    M.deckPlate = metal('#4d4f4a', '#5d605a', '#6b5442', 109, 0.4, 6);
-    if (B) {
-      // The floors are their own copies (the contact map goes on them, `initGrime`), and every big surface drifts in tone
-      // and roughness over the building, with a second coarser sample against visible repeats (pbr-kit `addWorldVariation`).
-      M.floorSlab = M.slab.clone();
-      M.floorPaver = M.paver.clone();
-      M.floorDeck = M.deckPlate.clone();
-      for (const m of [M.floorSlab, M.floorPaver, M.floorDeck]) addWorldVariation(m, { scale: 7, strength: 0.16, roughShift: 0.14, antiTile: 0.6 });
-      for (const m of [M.brick, M.firebrickWall, M.wallConcrete]) addWorldVariation(wallMaterial(m), { scale: 6, strength: 0.14, roughShift: 0.08, antiTile: 0.55, streaks: 0.16 });
-      for (const m of [M.sheet, M.clad]) addWorldVariation(wallMaterial(m), { scale: 8, strength: 0.12, roughShift: 0.12, antiTile: 0.5, streaks: 0.22 });
-      for (const m of [M.roofSheet, M.hallRoof, M.slab]) addWorldVariation(m, { scale: 9, strength: 0.12, roughShift: 0.1, antiTile: 0.5 });
-      for (const m of [M.steel, M.darkSteel, M.rusted]) addWorldVariation(m, { scale: 5, strength: 0.1, roughShift: 0.12, antiTile: 0.4 });
-    }
-    // The works' own: the bench is cast iron with blackened rims, its trays firebrick.
     M.castIron = metal('#5a544b', '#4a453e', '#6a4a30', 105, 0.55, 3);
     M.darkIron = metal('#2e2a26', '#3a3530', '#5a4030', 107, 0.5, 4);
     M.firebrick = std({ color: 0x7d5644, roughness: 1.0, metalness: 0 });
-    M.slagRock = std({ color: 0x2d2a27, roughness: 0.95, metalness: 0.05 });
-    M.ore = std({ color: 0x6b3a2a, roughness: 0.95, metalness: 0.05 });
-    M.oreB = std({ color: 0x3f4a50, roughness: 0.9, metalness: 0.15 });
-    M.ingot = std({ color: 0x8a8d8a, roughness: 0.4, metalness: 0.85 });
-    M.brass = std({ color: 0xb08d4c, roughness: 0.42, metalness: 0.9 });
-    M.copper = std({ color: 0xb06a43, roughness: 0.45, metalness: 0.9 });
-    M.rubber = std({ color: 0x1c1a1a, roughness: 0.9, metalness: 0 });
-    M.timber = std({ color: 0x5e4a36, roughness: 0.95, metalness: 0 });
-    M.drumB = std({ color: 0x8a3b2a, roughness: 0.62, metalness: 0.45 });
-    M.paintYellow = std({ color: 0xc9a14a, roughness: 0.7, metalness: 0.1 });
-    M.paintRed = std({ color: 0x8e2f22, roughness: 0.65, metalness: 0.1 });
-    M.paint2 = std({ color: 0xe8e2d4, roughness: 0.6, metalness: 0 });
-    // Liquids are dark, opaque and still: an effluent pond and a bath of pickling acid.
-    M.pool = std({ color: 0x59605a, roughness: 0.12, metalness: 0, envMapIntensity: 1.2 });
-    M.acid = std({ color: 0x6f8a62, roughness: 0.12, metalness: 0, envMapIntensity: 1.2 });
-    M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-    M.glassDark = std({ color: 0x0f1214, roughness: 0.18, metalness: 0.2 });
+    // Liquids are dark, opaque and still, with a scum on them.
+    M.pool = scummed(std({ color: 0x3a3d34, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }), 0x7a7462);
+    M.acid = scummed(std({ color: 0x3f4a2e, roughness: 0.07, metalness: 0, envMapIntensity: 1.2 }), 0x7d7a50);
+    M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
+    M.glassDark = std({ color: 0x0b100e, roughness: 0.12, metalness: 0.1 });
+    // A window from the yard: a century of soot on old glass, the sky in what is left of its shine.
+    M.window = windowGlass(std({ color: 0x15181a, roughness: 0.16, metalness: 0 }));
+    // The same window from inside: the sky behind the soot. It is daylight, not a lamp: as bright as the dirt lets through.
+    M.pane = windowGlass(std({ color: 0x101010, roughness: 0.5, metalness: 0, emissive: 0xb9c2c8, emissiveIntensity: 0.55 }), true);
     M.mesh = std({ color: 0x2f302d, roughness: 0.8, metalness: 0.5, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide });
     // THE ONE CLEAN THING in a weathered works: the cased instrument keeps its own bright paint and bare metal.
-    M.case = std({ color: 0xe9e4d6, roughness: 0.5, metalness: 0.25 });
+    M.case = std({ color: 0xd6d1c3, roughness: 0.5, metalness: 0.25 });
     M.caseDark = std({ color: 0x2f333a, roughness: 0.55, metalness: 0.4 });
-    // The one warm thing: an amber filament behind glass.
-    M.lantern = std({ color: 0x5a4a38, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
-    // THE ONE FIRE: iron running from the furnace's tap hole. It is hot metal, so it is lit; it does not bloom.
-    M.iron = std({ color: 0x3a1a0c, emissive: PLANT.FURNACE_FIRE, emissiveIntensity: 1.5, roughness: 0.7 });
+    // A lamp's filament behind frosted glass.
+    M.lantern = std({ color: 0x5a4a38, emissive: KETTLE_LAMP, emissiveIntensity: 1.9, roughness: 0.6 });
+    // THE ONE FIRE: iron running from the furnace's tap hole, skinning over as it goes (`kettle/molten.js`). It does not bloom.
+    M.iron = molten(std({ color: 0x1a1210, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.75 }));
 
-    // The roads: slag, feathered into the crust at both edges.
-    M.slag = buildMaterial(slagRoad({ size: texSize(512), seed: 3 }), { repeat: B ? 1 / 3 : 1, roughness: 1.0 });
-    // Built: the two roads (5 m and 2.6 m wide) are laid in world metres, so their clinker is one size.
-    if (B) addWorldBoxUV(M.slag, { metres: 1 });
-    M.slag.alphaMap = this.own(this.featherTexture());
-    M.slag.transparent = true;
-    M.slag.depthWrite = false;
-    M.slag.polygonOffset = true;
-    M.slag.polygonOffsetFactor = -2;
-    M.slag.polygonOffsetUnits = -2;
-
-    for (const m of Object.values(M)) {
+    for (const m of new Set(Object.values(M))) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
-    for (const m of [M.brick, M.firebrickWall, M.wallConcrete, M.sheet, M.clad]) if (B) this.own(wallMaterial(m));
+    for (const m of [M.brick, M.firebrickWall, M.wallConcrete, M.sheet, M.panel]) wallMaterial(m, w => { this.own(w); });
     this.M = M;
     this.lanternMat = M.lantern;
   }
 
-  /** An alpha ramp across a road: clear at both edges, solid in the middle. */
-  featherTexture() {
-    const c = canvas2d(64, 4);
-    const x = c.getContext('2d');
-    const g = x.createLinearGradient?.(0, 0, 64, 0);
-    if (g) {
-      for (const [s, col] of [[0, '#000'], [0.2, '#fff'], [0.8, '#fff'], [1, '#000']]) g.addColorStop(s, col);
-      x.fillStyle = g;
-    } else x.fillStyle = '#fff';
-    x.fillRect(0, 0, 64, 4);
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = THREE.ClampToEdgeWrapping;
-    t.wrapT = THREE.RepeatWrapping;
-    return t;
+  /** A stock material in a skin; `color` only tints the picture. */
+  skinned(name, { color = 0xffffff, metalness = 0, roughness = 1, side = THREE.FrontSide, ...o } = {}) {
+    const m = new THREE.MeshStandardMaterial({ color, metalness, roughness, side });
+    m.name = name;
+    m.userData.skinSpec = [name, o];
+    return wearSkin(m, name, o);
   }
 
   /* ------------------------------------------------------------ light and sky */
@@ -257,7 +252,7 @@ export class KettleWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.8;
+      this.scene.environmentIntensity = 1;
     }
   }
 
@@ -268,42 +263,16 @@ export class KettleWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    // The ground's uvs are laid at 9 m (`buildKettleTerrainGeometry`). Built: the crust is drawn at 4 m to the tile (its
-    // plates hand-sized, as a soda crust's are), drifts in tone over the flat, and its shader knows the heaps.
-    const crust = buildMaterial(sodaCrust({ size: texSize(512), seed: 21 }), { repeat: this.builtKit ? 9 / 4 : 1, roughness: 1.0 });
-    crust.vertexColors = true;
-    crust.normalScale.set(this.builtKit ? 0.9 : 1.3, this.builtKit ? 0.9 : 1.3);
-    if (this.builtKit) {
-      patchKettleGround(crust);
-      addWorldVariation(crust, { scale: 16, strength: 0.08, roughShift: 0.08, antiTile: 0.65 });
-    }
-    crust.envMapIntensity = 0.7;
-    for (const t of crust.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
-    this.own(crust);
-
+    const mat = this.own(createKettleGround(this.field, this.data, this.plan));
+    this.own(mat.userData.groundMap);
     const geo = this.own(buildKettleTerrainGeometry(this.field, this.data, this.plan));
-    this.terrainMesh = new THREE.Mesh(geo, crust);
+    this.terrainMesh = new THREE.Mesh(geo, mat);
     this.terrainMesh.name = 'kettle-ground';
     this.terrainMesh.frustumCulled = false;
     this.terrainMesh.userData.phys = 'ground';
     this.terrainMesh.userData.noWeather = true;
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
-
-    // The slag ways of the yard: from the spawn's ground to the charge door, and the pad's spur.
-    const ribbons = this.data.roads.map(r => buildRibbon({ height: this.field.outside }, r.pts, r.width));
-    const g = new THREE.Group();
-    g.name = 'kettle-roads';
-    g.userData.phys = 'ground';
-    for (const geo2 of ribbons) {
-      const m = new THREE.Mesh(this.own(geo2), this.M.slag);
-      m.renderOrder = 1;
-      m.receiveShadow = this.t4;
-      m.userData.noWeather = true;
-      g.add(m);
-    }
-    this.scene.add(g);
   }
 
   /* ------------------------------------------------------------ the works */
@@ -385,6 +354,8 @@ export class KettleWorld {
       g.position.set(site.pos[0], this.getTerrainHeight(site.pos[0], site.pos[2]), site.pos[2]);
       g.rotation.y = this.siteFacing(site);
       this.scene.add(g);
+      // The sun reaches two of the bays (`CLERESTORY` reach): what stands in the others is under a roof that already shades it.
+      if (!SUNLIT.has(site.room)) g.traverse(o => { if (o.isMesh) o.castShadow = false; });
 
       this.siteMarkers.set(site.questId, { site, group: g, indicator: host.bench.indicator });
       this.registerBenchAnchor(site, g, host.bench, host.benchLocal);
@@ -441,7 +412,7 @@ export class KettleWorld {
     const marker = this.siteMarkers.get(questId);
     if (!marker?.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
-    marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
+    marker.indicator.material.color.setHex(complete ? KETTLE_LAMP : 0x4a4038);
   }
 
   /* ------------------------------------------------------------ lamps, bake, walls */
@@ -510,6 +481,7 @@ export class KettleWorld {
     for (const c of this.worksColliders) this.colliders.push(c);
     for (const c of this.plantColliders) this.colliders.push(c);
     for (const c of this.siteColliders) this.colliders.push(c);
+    for (const c of this.clutterColliders) this.colliders.push(c);
   }
 
   /**
@@ -520,7 +492,7 @@ export class KettleWorld {
   initGrime() {
     if (!this.builtKit) return;
     const boxes = this.plan.wallColliders();
-    const discs = [...this.worksColliders, ...this.siteColliders, ...this.plantColliders];
+    const discs = [...this.worksColliders, ...this.siteColliders, ...this.plantColliders, ...this.clutterColliders];
     const b = { ...this.plan.bounds };
     for (const d of this.plantColliders) {
       b.minX = Math.min(b.minX, d.x - d.radius); b.maxX = Math.max(b.maxX, d.x + d.radius);
@@ -528,83 +500,24 @@ export class KettleWorld {
     }
     this.contact = buildContactMap(b, boxes, discs);
     this.own(this.contact.texture);
-    for (const m of [this.M.floorSlab, this.M.floorPaver, this.M.floorDeck]) addContact(m, this.contact, { strength: 0.85 });
-    addContact(this.terrainMesh.material, this.contact, { strength: 0.8 });
+    for (const m of [this.M.floorSlab, this.M.floorPaver, this.M.floorDeck]) addContact(m, this.contact, { strength: 1 });
+    addContact(this.terrainMesh.material, this.contact, { strength: 0.95 });
   }
 
   /**
-   * THE PHOTOGRAPHED SURFACES (`materials/texture-pack.js`, `public/textures/kettle/`, CC0, see LICENSE.md there).
-   * The world is complete with its procedural maps; at 3D On with a renderer the six packs are fetched after the build
-   * and put into the same map slots as they land, each sent to the GPU at once, during the flight. Each building
-   * material is then tinted to the paint it had (its old colour over the pack's linear mean), so the works keeps its
-   * colours. Nothing is fetched in Node or below T4; a pack that fails leaves the procedural surface. The bench's
-   * plate and rims (`castIron`, `darkIron`) keep their procedural iron: the student works on them.
+   * THE SCANNED SURFACES. The world is complete with plain stand-ins; every picture its materials wear is fetched here and lands during the
+   * flight, each into the texture its shaders already hold. Nothing is fetched in Node.
    */
   initPacks() {
-    if (!this.t4 || !this.builtKit || !packsAvailable(this.renderer)) return;
-    const base = '/textures/kettle';
-    const M = this.M, W = m => wallMaterial(m);
-    // Linear means of the graded albedos (tools/textures/prep_kettle.py prints them).
-    const MEAN = {
-      concrete: [0.1835, 0.1737, 0.1509], brick: [0.1062, 0.0767, 0.0672],
-      sheet: [0.2222, 0.2208, 0.2054], metal: [0.1783, 0.1501, 0.1256]
-    };
-    const tint = (mat, hex, mean) => {
-      const c = new THREE.Color(hex);
-      mat.color.setRGB(Math.min(1.8, c.r / mean[0]), Math.min(1.8, c.g / mean[1]), Math.min(1.8, c.b / mean[2]));
-    };
-    // `scale` = (1 / the photo's tile in metres) / the material's own repeat, so the photo lies at its real size.
-    const metalScale = (1 / 2.0) / 0.75, sheetScale = (1 / 2.7) / (1 / 1.5), roofScale = (1 / 2.7) / 0.75;
-    const metalTint = m => m.userData.paint;
-    const plan = {
-      crust: [[this.terrainMesh.material, { scale: 1, normalScale: 1.0, aoIntensity: 0.6 }]],
-      slag: [[M.slag, { scale: (1 / 2.0) / (1 / 3), normalScale: 1.0 }, null, 0.55]],
-      concrete: [
-        [M.floorSlab, { scale: (1 / 3) / 0.25, normalScale: 0.8, aoIntensity: 0.6 }, '#8e887c'],
-        [M.slab, { scale: (1 / 3) / 0.25, normalScale: 1.0 }, '#8f8a7f'],
-        [M.wallConcrete, { scale: (1 / 3) / 0.25, normalScale: 1.0 }, '#928d82'],
-        [W(M.wallConcrete), { scale: (1 / 3) / 0.25, normalScale: 1.0 }, '#928d82']
-      ],
-      brick: [
-        [M.brick, { scale: 1.8, normalScale: 1.0 }, '#86543f'],
-        [W(M.brick), { scale: 1.8, normalScale: 1.0 }, '#86543f'],
-        [M.firebrickWall, { scale: 1.8, normalScale: 1.0 }, '#8c6450'],
-        [W(M.firebrickWall), { scale: 1.8, normalScale: 1.0 }, '#8c6450'],
-        [M.paver, { scale: 1.4, normalScale: 0.7 }, '#6e5a4c'],
-        [M.floorPaver, { scale: 1.4, normalScale: 0.7, aoIntensity: 0.7 }, '#6e5a4c']
-      ],
-      sheet: [
-        [M.sheet, { scale: sheetScale, normalScale: 1.0 }, '#8a8476'],
-        [W(M.sheet), { scale: sheetScale, normalScale: 1.0 }, '#8a8476'],
-        [M.roofSheet, { scale: roofScale, normalScale: 1.0 }, '#6e6358'],
-        [M.hallRoof, { scale: roofScale, normalScale: 1.0 }, '#625548']
-      ],
-      metal: [M.steel, M.darkSteel, M.rusted, M.clad, W(M.clad), M.hallWall, M.crate, M.crateB, M.deckPlate, M.floorDeck]
-        .map(m => [m, { scale: metalScale, normalScale: 1.0, aoIntensity: 0.8 }, metalTint(m.userData.grimeOf || m)])
-    };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    for (const [name, mats] of Object.entries(plan)) {
-      loadTexturePack(base, name).then(pack => {
-        if (this._disposed || !pack) return;
-        for (const [mat, opts, hex, grey] of mats) {
-          if (!mat) continue;
-          const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
-          this.own(...made);
-          if (hex && MEAN[name]) tint(mat, hex, MEAN[name]);
-          if (grey !== undefined) mat.color.setScalar(grey);
-        }
-        if (name === 'crust') for (const t of this.terrainMesh.material.userData.surfaceMaps || []) t.anisotropy = aniso;
-        if (name === 'slag' && pack.diff) {
-          // The heaps read the same clinker in world metres (`kettle/terrain.js` `patchKettleGround`).
-          const t = pack.diff.clone();
-          t.anisotropy = aniso;
-          t.needsUpdate = true;
-          this.own(t);
-          try { this.renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
-          setKettleSlag(t);
-        }
-      });
-    }
+    this.packsReady = fetchSkins(this.renderer);
+  }
+
+  /** The works' air on every material: one that arrives later (a deployed bench) gets it from `update`. */
+  hangAir() {
+    this.scene.traverse(o => {
+      if (!o.isMesh || o === this.sky) return;
+      for (const m of [].concat(o.material)) applyKettleAir(m);
+    });
   }
 
   /**
@@ -615,9 +528,12 @@ export class KettleWorld {
   initCover() {
     this.cover = makeCover({ sun: KETTLE_SUN, ...this.plan.coverSpec() });
     this.cover.applyTo(this.scene);
+    this.hangAir();
   }
 
   /* ------------------------------------------------------------ frame */
+
+  mapGround(x, z) { return mapGround(x, z, this.data, this.plan); }
 
   update(delta, cameraPos) {
     this.crew?.update(delta, cameraPos);
@@ -629,12 +545,29 @@ export class KettleWorld {
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.lampPool?.update(cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
-    this.smoke?.userData.advance(this.elapsed);
-    // The iron in the runner is alive: it wavers, slowly, as a melt does. (It does not bloom; it is one colour.)
-    this.M.iron.emissiveIntensity = 1.5 + Math.sin(this.elapsed * 0.9) * 0.12 + Math.sin(this.elapsed * 2.3) * 0.05;
-    // Work lamps are old, not alarming: a slow filament drift.
-    this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) { this.cover.applyTo(this.scene); this.hangAir(); }
+    if (cameraPos) this.adaptEye(delta, cameraPos);
+    this.smoke?.userData.advance(this.elapsed, cameraPos);
+    // The dust in a hall is drawn only from in it or near one of its doors: from the yard it is a pixel or two of the gate.
+    if (cameraPos) for (const m of this.shafts.children) {
+      const b = m.geometry.parameters, d = (c, at, size) => Math.max(0, Math.abs(c - at) - size / 2);
+      m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 14;
+    }
+    // The iron runs down its channel under a skin that forms and tears.
+    setMoltenTime(this.elapsed);
+  }
+
+  /**
+   * THE EYE. A works lit by its lamps is a tenth as bright as the yard, and an eye (or a camera) opens to it: `eye` multiplies the world's
+   * exposure while the player is under a roof (stage.js `draw`), coming up over a second and a half and closing faster going out.
+   */
+  adaptEye(delta, p) {
+    const v = this.plan.volumeAt(p.x, p.z);
+    const wide = this.lampPool?.clustered ? 1 : 1.25;
+    const want = v ? (v.kind === 'hall' ? 1.45 : 1.6) * wide : 1;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
   }
 
   dispose() {

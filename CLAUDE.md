@@ -20,6 +20,7 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `src/learn/` — Learn track: `curriculum.js`, quests, tabletop engine (`engine/`, `table/`, `table/kits/`), glossary (`glossary/`), and practice banks (`bank/`).
 - `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`.
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
+- `src/three/scan/` — Shared library for the photographed worlds (Tallow, Ember Reach): picture store, world-metre skins, packed scan models. Records: `docs/plans/tallow-photoreal.md`, `ember-photoreal.md`.
 - `src/npc/` — Pure NPC crew data, sim, talk, and world intro/symptom definitions.
 - `src/story/` — Fifth Guild mystery data (`saga.js`, `quest-story.js`, `lore.js`, `story-modal.js`).
 - `src/screens/` & `src/ui/` — DOM screens, route views, shared UI, explainers, and the briefing films' shot list (`ui/cutscene/films.json`; the player is `ui/cutscene-player.js`).

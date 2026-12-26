@@ -42,3 +42,10 @@ export function corrugatedGeometry(w, d, { pitch = 0.076, amp = 0.012, thick = 0
   g.userData.corrugation = { pitch, amp };
   return g;
 }
+
+/** Turn a geometry's 0..1 uvs into metres, `u` and `v` metres long (a skin laid by uv reads them so). */
+export function metreUvs(geo, u, v) {
+  const uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * u, uv.getY(i) * v);
+  return geo;
+}

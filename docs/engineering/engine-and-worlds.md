@@ -24,6 +24,19 @@ stands molecules against each other, `grade.js` compares answers through the mol
 A stage can leave out what it asks about (`hide: ['hydrogens', 'pairs', 'charges', 'map']`, shown again once it is answered), take whole molecules
 as picks (`touch: ['molecule']`), stand them one above another (`stack`), print a value beside each (`tags`, `tagsAfter`), draw pi bonds as lobes
 (`lobes`) and give a molecule its own opening view (`{ smiles, folds, tilt }`).
+Site 4 added: `energy` (`energy.js`, one graph with a start, two barriers and two products, and a flask with a thermometer whose mix is worked out from the
+barriers), `twist` (turn one single bond; its energy curve is drawn once the stage is answered), `mirror` (a molecule and its image with the mirror between),
+`loose` and `turns` (each molecule turned by itself) and `aim` (the lowest group pointed away). `fitPanel()` fits a tall panel between the HUD and the card on a phone.
+Site 5 added: `ring.js` (holds a ring of six in the chair a stage asks for and measures which places are axial), `{ become }` steps in `play` (changes a shape without touching a
+bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face). Never give a mesh a `count`
+(or add a `MarchingCubes` to a scene): the renderer reads it as a number of copies to draw.
+Site 6 added: `spectrum` (`spectrum.js` on the chart paper of `paper.js`: mass, infrared, carbon and hydrogen sheets and range tables in tabs; a peak is marked or a line set). A stage gives measured numbers and
+the atoms each signal comes from; `spectra.js` works out masses, isotope pairs, matching atoms and line counts from the drawing, and `spectrumFaults` fails a sheet that does not fit its molecule. `panel: 'spectrum'` stands the sheets
+beside another kind, `panelAfter` shows them once the stage is answered. `sketch` (`sketch.js`): the student draws the molecule, compared as a structure, and a wrong one is answered by `disagree`. `vibrate.js` moves bonds
+at rates worked out from mass and strength. `stack: 'fit'` picks the number of columns that keeps the molecules largest (`columnsFor`). `fitPanel()` now follows the card, so a panel also fits beside a card docked at the right.
+Site 7 added: `ph` (`ph.js`: the student sets the pH and the drawing loses or takes protons; shares are worked out from pKa values and shown as the check). `chain.js`: `{ smiles, wind }` winds a chain by its measured angles
+(`COIL`, `STRAND`), `holdsOf` finds which hydrogen meets which oxygen on it, `straight` stretches a carbon chain out. `place: { holds }` stands two molecules where two or three hydrogen bonds hold at once, `links` and
+`linksAfter` draw those bonds dashed, and `trim: true` leaves the hydrogens on carbon out.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
@@ -393,6 +406,23 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   roughness drift, anti-tile second sample, optional run streaks) and `addWorldBoxUV` (box-projected world uvs for
   stock boxes). Tallow's ground shader takes contact occlusion as distance fields (`setTallowContacts`) and a
   photographed grain (`setTallowGrain`); salt drifts at hall feet are `phys: 'ground'` and stay within 0.5 m of the wall.
+  Its packs, crust and grain were retired by the pass below.
+- **Tallow photographed (2026-12-23, `docs/plans/tallow-photoreal.md`).** Every surface, the sky and the loose props are scans. `tallow/pictures.js`
+  holds one texture object a picture, filled in `prepare()` before the world is shown (`stage.js`); phones fetch `real/small/`. `tallow/skin.js`
+  (`userData.skin`, `skinMean`) lays them by world metres: a material's `color` is only a tint, so anything that wants its colour must
+  multiply by `skinMean` (the light bake and the pixel map do). A hall's `roofLights` in `hall-plan.js` move its roof sheets, its cover openings, its sun shafts
+  and the light on its floor together. `world.eye` scales the exposure of the world's own draw (halls 1.7, pit 2.1, more on the pooled lamp tier).
+- **Lanternfall photographed (2026-12-23, `docs/plans/lanternfall-photoreal.md`).** Tallow's method, now shared in `src/three/materials/` (`pictures.js`, `skin.js`,
+  `pieces.js`). The far country is measured elevation as a polar map from the lake (`vista.js`; its box is `vistaMesh.userData.box`). `glacier-plan.js` lifts are blends, so
+  two slopes never meet in a crease. `kit.js` `Buckets.build` takes `cell` (split by map square) and a shadow test. `lookIn` in `lanternfall.js` draws a room only from inside
+  or in front of its door: anything new in a room must be a child of its host group to be hidden with it. Snow and ice give the 3D Off map their night colours in
+  `userData.onMap`. The pass below is retired but for its `plate` pack (Thornmere) and `chunkGeometry`.
+- **Ember Reach photographed (2026-12-23, `docs/plans/ember-photoreal.md`).** Every surface, the sky, the rock and the loose props are scans. The parts
+  Tallow made first are now shared in `src/three/scan/`: `store.js` `pictureStore` (which pictures a world waits for, and phone sizes), `skin.js`
+  `wardrobe` (skins laid by world metres; `shift`, `panels` and `pitch` for sheet goods, whose second reading must be moved and never turned) and
+  `pieces.js` `pieceStore` (packed models). Ember's own: `land.js` (the ground, whose far country is weathered offline into `real/land.bin`), `ground-real.js`,
+  `scarps.js` (cliff scans along each road cut), `air.js`, `lake.js`, `door-light.js`. A change to the land in `caldera-plan.js` means remaking the
+  land files, `ember.json`, the lightmaps and the pixel map, in that order (the plan lists the commands).
 - **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
   Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief
@@ -405,19 +435,16 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `addWorldVariation`) go on AFTER the build, on the material and its kit-made `__vc` twin, because `Material.clone`
   copies `userData` (the patch flags) but not `onBeforeCompile`. A material that had no maps is given a neutral
   procedural set (`grainSurface`) graded to the photo's mean, so the slot exists to swap into and the tone holds.
-- **Bellows realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-bellows.md`).** Third user of `texture-pack.js`, through
-  `dressWorld` (`BellowsWorld.initPacks`): six Poly Haven packs in `public/textures/bellows/` (1.6 MB, T4 only, graded
-  by `tools/textures/prep_bellows.py`; painted packs carry metalness 0). The bench plate is its own clone
-  (`M.benchTop`, passed as `mats.top` in `stations.js`), so no photo or world variation reaches it. Reusable pieces in
-  `bellows/decks.js`: `chamferBox` (a 28-triangle box chamfered on every edge; `bucketer().box` uses it for any slab
-  or member at least 0.18 m thick and 1.2 m long), and two per-geometry flags `flush` reads — `userData.smooth`
-  (keep the piece's own normals instead of flat shading: spheres, drums, bladders, clouds) and `userData.ownUV` (keep
-  its own uvs instead of `worldUV`: the sphere's plates laid in courses). `plant.js` `billowPuff` makes a cumulus
-  puff (displaced, flat-based, smooth); `turned` builds a lathe body band by band so flanges keep crisp edges.
-  Contact shade is baked into the deck plate's vertex colour (`contactShapes` / `contactShade`).
-- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`).** Fourth user of `texture-pack.js`, through
+- **Bellows photographed (2026-12-23, `docs/plans/bellows-photoreal.md`; replaces the realism pass of 2026-11-27).** Every surface, the sky and the loose
+  props are scans, and the cloud sea is rendered offline (`tools/scans/clouds/clouds.cpp`): a panorama with its distances, a near relief and cards for the
+  great heads, drawn by `bellows/atmosphere.js` as light only, taking none. `bellows/parts.js` holds the sections and fittings everything is built from
+  (`bucketer`, `flush`, `chamferBox`, `turned`, `tube`); `flush` merges them per material and cell and records each piece's own box in
+  `userData.partBoxes`, which `tools/lib/overlap.mjs` reads. `skin.js` and `pictures.js` are thin files over `materials/scan-skin.js`, `scan-pictures.js`
+  and `scan-props.js`. The bench plate keeps its own plain material (`M.benchTop`), so no photo reaches it. `cullFar` in
+  `bellows.js` hides a room's machinery past 55 m and a cell of clutter past 60 m.
+- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and `ember/ground.js` now serves Cinderhalo).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
-  (2.7 MB, T4 only, graded by `tools/textures/prep_ember.py`). Reusable pieces, all in Ember's own files:
+  (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
   `ember/ground.js` `patchEmberGround` (a terrain material samples photographs in WORLD METRES: one pack projected
   from above for level ground, one triplanar for steep ground, blended by slope with a frayed edge, anti-tile and far
   samples, each divided by its own mean so the vertex paint still sets the colour; the patch compiles at build with
@@ -430,8 +457,13 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `ROUND` (concrete and brick shells become `RoundedBoxGeometry` within their own bounds), `addTube` (round rail and
   posts), `axisLines({ growth, bands })` (denser far grid plus an even band over the cone). The shells draw with their
   own clones (`SHELL_MAT` -> `M.shell*`, world box uvs and world variation), so plant props and hosts keep theirs.
+- **Kettle photographed (2026-12-23, `docs/plans/kettle-photoreal.md`).** Every surface, the sky and the loose things are scans; it replaces the pass below
+  except for the kit, the grime's vertex colours and the contact map. `kettle/skin.js` + `pictures.js` are instances of the shared `materials/skin.js`,
+  `materials/pictures.js` and `materials/pieces.js` (as Tallow's). A material that wears a skin keeps `vertexColors` for the pixel map and the light bake and divides
+  the colour out again in its patch, because three multiplies it in after the colour hook. `kettle/gear.js` holds machinery made of the kit (`lathe`, `run`,
+  `gallery`, `heap`, `strew`, scanned `piece`); `roof-plan.js` says where the gables and the windows are; a new window needs no other list.
 - **Kettle realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
-  six Poly Haven packs in `public/textures/kettle/` (2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
+  six Poly Haven packs (since archived but for Thornmere's `concrete`; 2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
   building material re-tinted to its old paint (old colour over the pack's linear mean). Reusable pieces:
   `kettle/kit.js` BUILT SHAPES, opt-in per world (`w.builtKit = true`; Verdigris, Brinewire, Lodestone, Quicklight and
   Teeter share the kit and get the old stock geometry): `chamferBoxGeometry` (44 triangles, chamfered edges, flat
@@ -491,6 +523,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   fence); far-land erosion in the drawn mesh only (`farRelief`). `grime.js`: foot grime on cloned concrete materials
   from a `ttFoot` attribute (as Teeter's, vertical faces only, the foot found from each body's base when not set) and
   `addSawnJoints`, world-space joints in the paving drawn crisp and faded before they shimmer.
+- **Verdigris photographed (2026-12-24, `docs/plans/verdigris-photoreal.md`).** Built as Tallow was: `verdigris/pictures.js` (`prepare()`, phones take
+  `real/small/`), `verdigris/skin.js` (`skinMean`), `world.eye`. The swamp is a `LevelMirror` (`verdigris/water.js`), drawn every other frame at half size and not
+  at all from a room or a stair; `skinDetail` is 0 while it is drawn. The reeds are cards and straps listed afresh as the eye turns (`Reeds.fill`, `thornmere/cull.js`
+  `Sight`). `VerdigrisWorld.showRooms` hides a host unless the eye is in its room, door or stair, or can see in from outside. Traps: a mirror's material must
+  switch off the sky's own reflection (`indirect`), or the two add up and the water goes pale; a cut-out's alpha is raised by the level it is read at (`keepThin`), or
+  reeds vanish with distance; `STATIC_MERGE` is what both the world and `verify:verdigris` merge by. The pass below built the masonry; its packs and `grime.js` are retired.
 - **Verdigris realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-verdigris.md`).** A user of `texture-pack.js`
   (`VerdigrisWorld.initPacks`, four Poly Haven packs in `public/textures/verdigris/`, 1.9 MB, T4 only, graded by
   `tools/textures/prep_verdigris.py`, which can also turn a photo a quarter turn with its normals turned to match) and
@@ -521,11 +559,28 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   its outline at 122 m, and frees it past 205 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
   own ground and the world's grid would take that ground for a wall; a region's lamps go into slots the pool holds from the start, since
   the light count may not change. `thornmere/atv.js` is the ATV: `fps-controls.js` hands it the keys, sticks and camera while it is ridden.
+- **The Still Pools (2026-12-23, site 4's region).** `regions/pools-plan.js` cuts five pools below the lake's level, so the one tar surface and its one mirror fill them;
+  `tar-look.js` calms that surface there (`still`). `regions/pools.js` builds the rooms, each with a left and a right that mirror each other; `regions/parts.js` holds the
+  helpers both regions share (`bentBoard`, `bentBeam`, `mirrored`, `ropeGeometry`). A plan's `TREES` are stood by the forest from the start, not with the region, because
+  `Forest.plant()` runs once. A leaning tree needs extra solids on the side it leans to.
+- **The Root Rings (2026-12-23, site 5's region).** `regions/rings-plan.js` holds three broken walls of root, one inside another, as arcs (`WALLS`, cut by the lists
+  of gaps `GATES_MID` and `GATES_OUT`); ground, rooms, outline and checks read them. `regions/roots.js` has the shapes: `sinew` (a root that bends, blades and breaks), `sheet` (bark or a stave
+  bent to any curve), `hoop`. `regions/rings.js` builds the rooms and walls. A tree with its own `y` in `TREES` stands on what a room builds, not on the ground. Trap: each part of a round wall is turned
+  into a frame along its own radius (`put`), or its box is far larger than the part and the overlap check reports clashes that are not there.
+- **The High Snags (2026-12-23, site 6's region).** `regions/snags-plan.js` stretches the hill between the floors, tracks and shore, then breaks it into steps of old flows; `TOO_STEEP`
+  there stops a body at a face nobody could climb, and a track point's fourth number marks a climb. `burnt.js` grows the lightning-killed trunks and paints burned wood: a `burn` vertex
+  attribute, 0 bare to 1 char, broken up at the size of the bark's plates. `regions/snags.js` holds the rooms; the wires, bands and perch find a trunk by `stemOf`, the same line the forest
+  puts it on. Traps: a stock cylinder with bevelled ends costs 120 triangles, so thin rods go through that file's `light` kit; anything wide and round in a turned room needs its box square to
+  the world (`hoop`) or in pieces (`studWall`), or it clashes with what stands outside.
+- **The Green Mire (2026-12-23, site 7's region).** `regions/mire-plan.js` lists the fallen trunks (`GIANTS`, their middle line from `along`), and ground, rooms, outline and plants read them. `regions/moss.js` has the
+  shapes: `quilt` (moss on a surface; where `cover` runs out it sinks under it, so its edge is ragged), `turf` (a wall of cut sods), `bracket` (a shelf of fungus), `stick` (a thin rod, five sides). `growth-look.js` has the looks.
+  A plan may give `lushAt(u, v)` (more moss, less litter, `terrain.js`), `perchedIn(u, v, size)` (plants off the ground, `undergrowth.js`) and `ROOF_SKIN`. `userData.detail = { zone, within }` marks what is drawn only from close by.
+  Traps: a trunk is made where it lies and then put in a frame along itself, or its box covers the rooms beside it; a `quilt`'s `cover` must reach 0 at its own border, or it ends in a cut sheet.
 - **The tar works (2026-12-22, `thornmere/works/`).** One plant built round the six rooms: six yards on shoulders of the mounds (`site-plan.js` `YARDS`;
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the
   bodies and the small parts into a north and a south half; `country.js` draws the small parts within 34 m, the beam engine within 45 m, and the whole as one
-  outline from beyond 140 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
+  outline from beyond 122 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
   a ring or a ball needs its uvs scaled (`inMetres`) and horizontal timber its grain turned (`grain.js`); a hall needs its cover box turned with it
   (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
   `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in
@@ -589,7 +644,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   in metres from each face's facing): the deck plate as one vertex-coloured tread-plate mesh worn bright on the lines between doorways, slabs and beam grids, catwalk trusses,
   four-chord lattice legs down into the cloud, railings with a pooled lamp every 12 m, the gas mains, the plinth cast round the hall, the sphere and its skirt, the drum with its
   door slot and the parked piston (Bench 3's roof), the cold box's casing, the gondola hung from its bag (no legs), the cradle and its curtain under the other bag (Bench 5's roof
-  is the bag's belly, `bagBelly`). `plant.js` keeps the Compressor (on the plinth at (0, 2, -10); its rod and wheel are the movers), the pad and the cumulus heads; `vista.js` is
+  is the bag's belly, `bagBelly`). `plant.js` keeps the Compressor (on the plinth at (0, 2, -10); its rod and wheel are the movers) and the pad; `props.js` stands the loose gear; `vista.js` is
   the far country. Cover: `lib/cover.js`, 9 boxes, one of them the drum's whole foot (seen over the meter house's 2.6 m partitions). The Compressor is fought on the apron
   (`BOSS_ARENA_SPOTS['boss-compressor']` unchanged at `[0, 0, 20]`, player `[0, 1.6, 34]`). Traps met: a round structure round a rectangular room leaves a ring between them
   that is seen from inside, so cover the whole structure; a host's forward lamps hang past 3 m in front of the plate, so the extents run to 6 m.

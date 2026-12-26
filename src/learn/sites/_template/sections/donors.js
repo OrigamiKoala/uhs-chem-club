@@ -1,6 +1,7 @@
 /**
  * One stage of each kind: pick, rank, choice, a choice between drawings, number, one-step arrows, two-step arrows, and arrows on a skeletal
- * drawing. The last two show what a scene can be told: hide something until it is answered, and mark whole molecules, stacked, with tags.
+ * drawing. Two show what a scene can be told: hide something until it is answered, and mark whole molecules, stacked, with tags. The last four
+ * turn a bond, read an energy graph, set a flask's temperature, and compare a molecule with its image in a mirror, each turned by itself.
  */
 const HYDROXIDE = '[OH-]';
 
@@ -126,6 +127,46 @@ export default {
       hints: ['Look for the letter O.', 'Compare how many each molecule has.', 'Start from the molecule with none.'],
       reward: { text: 'Each molecule holds one more oxygen than the last.' },
       slips: [{ payload: { sites: ['c.O1', 'b.C1', 'a.C1'] } }, { payload: { sites: ['b.C1', 'a.C1', 'c.O1'] } }]
+    },
+    {
+      idea: 'attack', title: 'Turn a Bond', kind: 'twist', cloud: false, aim: { down: ['a.C2', 'a.C3'], up: 'a.C1', off: [14, -8] },
+      mols: { a: 'CCCC' }, twist: { bond: ['a.C2', 'a.C3'], ends: ['a.C1', 'a.C4'], start: 20, curve: [[0, 19], [60, 3.8], [120, 16], [180, 0], [240, 16], [300, 3.8], [360, 19]] },
+      prompt: 'Turn the middle bond until the two ends of the chain are as far apart as they can be.',
+      answer: { angles: [180] },
+      misses: [{ when: p => p.angle < 40 || p.angle > 320, msg: 'One end stands in front of the other there, which is as near as they get.' }, { when: p => p.angle < 100 || p.angle > 260, msg: 'The ends are still on one side of the bond. They can stand further apart.' }],
+      hints: ['Look along the middle bond.', 'Compare where the two end carbons point.', 'Two groups are furthest apart when they point opposite ways.'],
+      reward: { text: 'The two ends point opposite ways, and the energy is at its lowest.' },
+      slips: [{ payload: { angle: 0 } }, { payload: { angle: 60 } }]
+    },
+    {
+      idea: 'attack', title: 'Read the Graph', kind: 'energy',
+      energy: { ask: 'mark', kinds: ['well', 'peak'], start: { mols: { s: 'C=C[CH+]C' } }, paths: [{ id: 'A', barrier: 58, product: -28, mols: { a: 'C=CC(C)Br' } }, { id: 'B', barrier: 64, product: -38, mols: { b: 'CC=CCBr' } }] },
+      prompt: 'Mark the top of the lower barrier, then the lower product.',
+      answer: { marks: ['peak:A', 'B'] },
+      misses: [{ when: p => p.marks[0] !== 'peak:A', msg: 'The first place you marked is not the top of the lower barrier.' }, { when: p => p.marks[1] !== 'B', msg: 'The second place you marked is not the lowest level on the graph.' }],
+      hints: ['Look at the two high points and the two low ones.', 'Compare their heights on the scale.', 'Read each height straight across to the numbers.'],
+      reward: { text: 'The barrier to A is lower, and B lies at the lower energy.' },
+      slips: [{ payload: { marks: ['peak:B', 'B'] } }, { payload: { marks: ['peak:A', 'A'] } }]
+    },
+    {
+      idea: 'attack', title: 'Set the Flask', kind: 'energy',
+      energy: { ask: 'set', temp: 20, start: { mols: { s: 'C=C[CH+]C' } }, paths: [{ id: 'A', barrier: 58, product: -28, mols: { a: 'C=CC(C)Br' } }, { id: 'B', barrier: 64, product: -38, mols: { b: 'CC=CCBr' } }] },
+      prompt: 'Find a temperature at which at least 80% of the molecules are B after one hour.',
+      answer: { most: 'B', share: 0.8, temp: 50 },
+      hints: ['Look at which way the dots cross.', 'Compare a cold flask with a warm one.', 'A molecule can come back only if it can cross the barrier behind it.'],
+      reward: { text: 'Molecules crossed both ways, and most ended at the lower level.' },
+      slips: [{ payload: { temp: -40, ran: true } }, { payload: { temp: 10, ran: true } }]
+    },
+    {
+      idea: 'poles', title: 'Before a Mirror', kind: 'pick', touch: ['molecule'], cloud: false, one: true, loose: true,
+      lead: [{ text: 'A mirror shows this molecule the other way round. Drag either one to turn it.', mols: { a: 'C[C@H](Cl)Br' }, mirror: 'b', loose: true, cloud: false }],
+      mols: { a: 'CCBr', b: 'C[C@H](Cl)F' },
+      prompt: 'Which of these molecules has a carbon that holds four different groups?',
+      answer: { sites: ['b.C1'] },
+      misses: [{ when: { site: 'a.C1' }, msg: 'Each carbon there holds at least two hydrogens, so two of its groups are alike.' }, { when: p => p.sites.length > 1, msg: 'Only one of them does.' }],
+      hints: ['Look at the groups on each carbon.', 'Compare them two at a time.', 'Four different groups means that no two are alike.'],
+      reward: { text: 'One carbon holds hydrogen, carbon, fluorine and chlorine.' },
+      slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['a.C1', 'b.C1'] } }]
     }
   ]
 };

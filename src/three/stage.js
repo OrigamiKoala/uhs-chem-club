@@ -46,7 +46,7 @@ import { api } from "../api.js";
  * at the ship's exposure washes the crust out to white paper.
  */
 const SHIP_EXPOSURE = 1.28;
-const TALLOW_EXPOSURE = 0.98;   // realism pass 2026-11-26: the ambient is less flat, so the pan needs a little more
+const TALLOW_EXPOSURE = 0.78;   // photographed salt under a photographed sky (2026-12-23): white, with its relief and the cloud still in it
 // Ligar is black stone at dusk: almost nothing bounces off it and the sun is on
 // the horizon, so it takes MORE exposure than the salt pan rather than less.
 const LIGAR_EXPOSURE = 1.26;
@@ -58,12 +58,12 @@ const LANTERNFALL_EXPOSURE = 1.12;
 const BELLOWS_EXPOSURE = 0.86;
 // Ember Reach is pale sinter under a sulphur haze in the afternoon: brighter ground than
 // Ligar's basalt and a dimmer sky than the salt pan's, so it sits between the two.
-const EMBER_EXPOSURE = 0.98;
+const EMBER_EXPOSURE = 1.08;
 // Mirrowen is frost shingle and grey-green water under a high white haze: pale ground, a bright sky
 // and ice that throws light back, so it takes a little less exposure than Ember Reach.
 const MIRROWEN_EXPOSURE = 0.9;
 // Kettle is white crust under an amber haze: bright ground, so the exposure sits a little under Ember Reach's.
-const KETTLE_EXPOSURE = 1.02;   // realism pass: the photographed floors and brick are darker than the procedural ones
+const KETTLE_EXPOSURE = 1.2;    // photographed brick, cinder and rust under a photographed sky (2026-12-23): dark things, in a low sun
 // Teeter is white crust and pale brine under a near-white haze: the brightest ground of the Learn worlds, so it takes the least exposure.
 const TEETER_EXPOSURE = 0.88;
 // Verdigris is dark green water and olive peat under a low grey-green haze: mid-bright ground, so it sits between Teeter and Mirrowen.
@@ -95,15 +95,15 @@ const FRAME_SLACK_MS = 2;
  */
 const WORLD_MODULES = {
   erebus: () => import("./world.js").then(m => m.WorldScene),
-  tallow: () => import("./tallow.js").then(m => m.TallowWorld),
+  tallow: () => import("./tallow.js").then(m => m.prepare().then(() => m.TallowWorld)),
   ligar: () => import("./ligar.js").then(m => m.LigarWorld),
-  lanternfall: () => import("./lanternfall.js").then(m => m.LanternfallWorld),
-  bellows: () => import("./bellows.js").then(m => m.BellowsWorld),
-  ember: () => import("./ember.js").then(m => m.EmberReachWorld),
+  lanternfall: () => import("./lanternfall.js").then(m => m.prepare().then(() => m.LanternfallWorld)),
+  bellows: () => import("./bellows.js").then(m => m.prepare().then(() => m.BellowsWorld)),
+  ember: () => import("./ember.js").then(m => m.prepare().then(() => m.EmberReachWorld)),
   mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
-  kettle: () => import("./kettle.js").then(m => m.KettleWorld),
+  kettle: () => import("./kettle.js").then(m => m.prepare().then(() => m.KettleWorld)),
   teeter: () => import("./teeter.js").then(m => m.TeeterWorld),
-  verdigris: () => import("./verdigris.js").then(m => m.VerdigrisWorld),
+  verdigris: () => import("./verdigris.js").then(m => m.prepare().then(() => m.VerdigrisWorld)),
   brinewire: () => import("./brinewire.js").then(m => m.BrinewireWorld),
   quicklight: () => import("./quicklight.js").then(m => m.QuicklightWorld),
   lodestone: () => import("./lodestone.js").then(m => m.LodestoneWorld),
@@ -1908,10 +1908,15 @@ class Stage {
     setSunNoise(post, this._drawFrame);
     // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
     scene.userData.beforeDraw?.(this.renderer, camera, post ? 1 + this._drawFrame % 32 : 0);
+    // An eye that opens under a roof (Tallow's halls): the world's exposure times its own `eye`, for this draw only.
+    const exposure = this.renderer.toneMappingExposure;
+    const eye = this.activeWorld?.scene === scene ? this.activeWorld.eye ?? 1 : 1;
+    this.renderer.toneMappingExposure = exposure * eye;
     if (!post || !this.post.render(scene, camera, this._drawFrame)) {
       setSunNoise(false, 0);
       this.renderer.render(scene, camera);
     }
+    this.renderer.toneMappingExposure = exposure;
   }
 
   render(now) {

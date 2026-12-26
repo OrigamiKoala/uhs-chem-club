@@ -9,10 +9,10 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | --- | --- | --- |
 | `core` | Larger ground, tracks, gates, ATV, building regions as the player nears them, pixel map, and the Channels finished | Built 2026-12-22. The owner drives it before the next region starts |
 | `s3-groups` | The Tapped Grove | Built 2026-12-22 with site 3 |
-| `s4-stereo` | The Still Pools | Not started |
-| `s5-rings` | The Root Rings | Not started |
-| `s6-spectra` | The High Snags | Not started |
-| `s7-biochem` | The Green Mire | Not started |
+| `s4-stereo` | The Still Pools | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only: the tar's reflections on a desktop WebGPU machine have not been looked at |
+| `s5-rings` | The Root Rings | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only |
+| `s6-spectra` | The High Snags | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only (software drawing, no TRAA, no undergrowth, no mirror in the tar) |
+| `s7-biochem` | The Green Mire | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2, and in part on software WebGPU (undergrowth, mirror in the tar) |
 
 ## How `core` is built
 
@@ -53,6 +53,65 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | First script, minified and compressed, the changed files | - | +0.7 KB | should not grow |
 
 On the way in, the swamp's near rooms and the whole region are both close enough to be drawn in full. The camera never faces both.
+
+### The Still Pools (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 23 places along its tracks | 213, 529k | 213, 530k |
+| Longest step while it is built | 7.0 ms | 8 ms |
+
+- To hold the budget, the swamp turns into its outline at 122 m from its middle instead of 140 m, for every region.
+- The ATV check's driver now brakes for bends (it took a 123 degree corner flat out and swung onto the bank). Its limits are unchanged.
+- Every gate has a disc behind each post, under the pole's bracket and barrel. The swamp's fallen trunk has one more each side of its torn end.
+
+### The Root Rings (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 32 places along its tracks | 207, 530k | 213, 530k |
+| Longest step while it is built | 4.5 ms | 8 ms |
+
+- Its west gate is 110 m from the swamp's middle, nearer than any other gate, so `country.js` counts a metre north of the swamp's middle as 1.09: the swamp turns into its outline as the west gate is passed.
+- A built region's far shape is now left out past `FAR_HAZE`, as an unbuilt one's outline already was.
+- The Still Pools and the Root Rings are 145 m apart, so standing in the middle of one can lay both. The cost check takes the neighbour down before it counts what
+  is left behind, and the headroom check leaves out a region's far shape once the region is laid. No limit was changed.
+- The sunken trunks beside the west track moved from 290 to 266 m along it, clear of the outer wall.
+
+### The High Snags (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 42 places along its tracks | 199, 528k | 213, 530k |
+| Longest step while it is built | 4.5 ms | 8 ms |
+| Steepest track | 0.19 | 0.3 |
+
+- **The ground** is a skin stretched between what has a height of its own (room floors, tracks, shore, knolls), worked out once on a 2 m grid
+  (about 50 ms, when the world loads), then broken into the steps of old flows where nobody drives. The top is at 11 m.
+- **A fourth track**, `snags-crown`, runs round the summit past stations 3, 4 and 5. It starts and ends on other tracks.
+- **A climb.** A track point with a fourth number, `1`, lets the height run on through it. Other tracks keep their level steps.
+- **Too steep to climb.** A plan may export `TOO_STEEP`: `offGround` stops a body at a face steeper than that. `greenAt(y)` says how much moss and grass is left at a height.
+- **Burned trunks** (`burnt.js`): two kinds in the forest, with their own wood. Thirteen stand always, so the place is known from the swamp.
+- **To hold the draws and triangles everywhere**, two bare kinds of tree borrow another's far shape (`FAR_AS` in `trees.js`), and three far doorways are drawn with
+  their trunk. The `snags` sight on the east track moved from 252 m to 196 m, since 252 m now lies in this region.
+- Long steps in the Still Pools (the pile house's walls, 10 ms) and the Channels (three rooms, up to 8 ms) are now split. What they build is unchanged.
+
+### The Green Mire (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 28 places along its tracks | 212, 528k | 213, 530k |
+| Longest step while it is built | 6.2 ms | 8 ms |
+
+- **The place.** Nine great trunks came down across one another, and moss, ferns, fungus and young trees grow on them. The track from the swamp goes under the greatest, whose roots still hold one end nine
+  metres up. Six rooms, each built another way: a dome of turf, a lean-to on a tree's roots, a round house roofed by one shelf of fungus, a hall between two trunks, a glasshouse and a weaver's lodge.
+- **One declaration.** `GIANTS` in `regions/mire-plan.js` is read by the ground, the builder, the outline, the plants on the trunks' backs (`perchedIn`) and the clearance of what stands in the yards.
+- **Small things by zone.** A group with `userData.detail = { zone, within }` is merged with the others of its zone and drawn only from close by (`country.js` `gather`, `thin`). Without this the
+  region was 260k triangles over the limit.
+- **Leaning trunks touch what they lie on.** `userData.joins` names that one trunk; every other pair must stay apart.
+- **The overlap check of a region now measures slanted parts by their own turned boxes**, as the swamp's does. An upright box round a trunk that lies across the axes is mostly air.
+- **Roofs that come down low** (`ROOF_SKIN`, `skin` in `cover.js`): the mask that keeps the sun out of a round room left a black patch on the outside of its roof. Above that height a face that looks outward is in the day.
+- **Looks** (`growth-look.js`): deep moss from the ground's own photograph, so it runs on from the ground up a wall, and the zones, streaks and pores of bracket fungus. No picture was downloaded.
 
 ## What a new region needs
 

@@ -14,6 +14,10 @@ import { ballOf, STICK, PAIR, LOBE, LOBE_ALPHA, sticksOf, dotsOf, chargeRgb } fr
 const UP = new THREE.Vector3(0, 1, 0);
 const GRID = 34;
 const LEVEL = 0.32;
+const REACH = 3.3;
+let cubes = null;
+/** One workspace for every charge map: the shape is worked out here and copied into a mesh of its exact size (`gpu/blobs.js`). */
+const workspace = () => { if (!cubes) { cubes = new Blobs(GRID, new THREE.MeshBasicMaterial(), false, true, 24000); cubes.isolation = LEVEL; } return cubes; };
 
 export class View3D {
   constructor(eye) {
@@ -57,6 +61,9 @@ export class View3D {
     this.hasCloud = cloud && !scene.off?.has('map'); if (this.hasCloud) this.wrap(scene);
   }
 
+  /** The same scene with its atoms moved a little (`vibrate.js`). */
+  moved(scene) { if (!scene || scene.drawing) return; this.pose(scene.graph, scene.p, scene.graph.bonds.filter(b => !unseen(scene, b.a) && !unseen(scene, b.b)), scene.lone); scene.graph.atoms.forEach((_, n) => { if (unseen(scene, n)) this.balls[n].visible = false; }); }
+
   pose(graph, p, bonds, lone) {
     graph.atoms.forEach((A, n) => {
       const m = this.take(this.balls, n, this.ball, this.matFor(A.el)); m.position.set(p[n * 3], p[n * 3 + 1], p[n * 3 + 2]); m.scale.setScalar(ballOf(A.el)[1]);
@@ -87,20 +94,15 @@ export class View3D {
       const atoms = g.atoms.map((A, n) => n).filter(n => of.at[n] === c);
       const lo = [0, 1, 2].map(d => Math.min(...atoms.map(n => p[n * 3 + d]))); const hi = [0, 1, 2].map(d => Math.max(...atoms.map(n => p[n * 3 + d])));
       const mid = lo.map((v, d) => (v + hi[d]) / 2); const half = Math.max(...lo.map((v, d) => (hi[d] - v) / 2)) + 2.1;
-      let mc = this.clouds[c];
-      if (!mc) { mc = this.clouds[c] = new Blobs(GRID, this.skin, false, true, 24000); mc.isolation = LEVEL; mc.frustumCulled = false; mc.renderOrder = 2; this.root.add(mc); }
-      mc.reset(); const S = mc.size; const f = mc.field; const col = mc.palette; const step = 2 * half / S;
-      for (let z = 0; z < S; z++) for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-        const X = mid[0] - half + x * step; const Y = mid[1] - half + y * step; const Z = mid[2] - half + z * step; let sum = 0; let q = 0; let w = 0;
-        for (const n of atoms) {
-          const r2 = (X - p[n * 3]) ** 2 + (Y - p[n * 3 + 1]) ** 2 + (Z - p[n * 3 + 2]) ** 2;
-          const wide = g.atoms[n].el === 'H' ? 0.62 : 1.05 + ballOf(g.atoms[n].el)[1] * 0.5; const e = Math.exp(-r2 / wide);
-          sum += e; const near = 1 / (r2 + 0.12); w += near * near; q += near * near * charges[n];
-        }
-        const i = z * S * S + y * S + x; f[i] = sum; const rgb = chargeRgb(w ? q / w : 0);
-        for (let d = 0; d < 3; d++) col[i * 3 + d] = (rgb[d] / 255) ** 2.2;
+      const mc = workspace(); mc.reset(); const S = mc.size; const f = mc.field; const col = mc.palette; const step = 2 * half / S; const w = new Float32Array(S * S * S); const q = new Float32Array(S * S * S);
+      for (const n of atoms) {
+        const wide = g.atoms[n].el === 'H' ? 0.62 : 1.05 + ballOf(g.atoms[n].el)[1] * 0.5; const at = [0, 1, 2].map(d => p[n * 3 + d] - mid[d] + half); const [a, b] = [-1, 1].map(s => at.map(v => Math.max(0, Math.min(S - 1, Math.round((v + s * REACH) / step)))));
+        for (let z = a[2]; z <= b[2]; z++) for (let y = a[1]; y <= b[1]; y++) { const yz = (y * step - at[1]) ** 2 + (z * step - at[2]) ** 2; for (let x = a[0]; x <= b[0]; x++) { const r2 = (x * step - at[0]) ** 2 + yz; const i = (z * S + y) * S + x; f[i] += Math.exp(-r2 / wide); const near = 1 / (r2 + 0.12); w[i] += near * near; q[i] += near * near * charges[n]; } }
       }
-      mc.position.set(...mid); mc.scale.setScalar(half); mc.visible = true; mc.update();
+      for (let i = 0; i < f.length; i++) if (w[i]) { const rgb = chargeRgb(q[i] / w[i]); for (let d = 0; d < 3; d++) col[i * 3 + d] = (rgb[d] / 255) ** 2.2; }
+      mc.update(); const drawn = mc.geometry.drawRange.count; let skin = this.clouds[c]; if (!skin) { skin = this.clouds[c] = new THREE.Mesh(new THREE.BufferGeometry(), this.skin); skin.frustumCulled = false; skin.renderOrder = 2; this.root.add(skin); }
+      const old = skin.geometry; const geo = skin.geometry = new THREE.BufferGeometry(); for (const [name, from] of [['position', mc.positionArray], ['normal', mc.normalArray], ['color', mc.colorArray]]) geo.setAttribute(name, new THREE.BufferAttribute(from.slice(0, drawn * 3), 3)); old.dispose();
+      skin.position.set(...mid); skin.scale.setScalar(half); skin.visible = true;
     }
   }
 
@@ -110,7 +112,7 @@ export class View3D {
     this.onTick?.(delta);
     const E = this.eye; const cam = this.camera; const [cx, cy] = E.centre; const at = `${E.W}|${E.H}|${cx}|${cy}|${E.dist}|${E.yaw}|${E.pitch}`;
     if (at !== this.last) {
-      this.last = at; cam.aspect = E.W / E.H; cam.position.set(0, 0, E.dist); cam.setViewOffset(E.W, E.H, E.W / 2 - cx, E.H / 2 - cy, E.W, E.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      this.last = at; cam.aspect = E.W / E.H; cam.far = Math.max(200, E.dist * 4); cam.position.set(0, 0, E.dist); cam.setViewOffset(E.W, E.H, E.W / 2 - cx, E.H / 2 - cy, E.W, E.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       this.root.matrix.makeRotationX(E.pitch).multiply(new THREE.Matrix4().makeRotationY(E.yaw)); this.root.matrixWorldNeedsUpdate = true;
     }
     this.skin.opacity = 0.42 * this.cloudK;

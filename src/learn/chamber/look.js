@@ -5,13 +5,13 @@ import { neighbours } from './chem.js';
 
 /** Ball colour by element (the usual model-kit colours, knocked back) and ball radius in angstroms. */
 export const BALL = {
-  H: ['#e4e0d8', 0.25], C: ['#4b4a4f', 0.37], N: ['#4a66b0', 0.36], O: ['#b5413a', 0.35], F: ['#8fae5a', 0.33], Cl: ['#5f9a4e', 0.44],
+  H: ['#e4e0d8', 0.25], D: ['#c8cfd6', 0.25], C: ['#4b4a4f', 0.37], N: ['#4a66b0', 0.36], O: ['#b5413a', 0.35], F: ['#8fae5a', 0.33], Cl: ['#5f9a4e', 0.44],
   Br: ['#8a4a34', 0.47], I: ['#6d4a86', 0.52], S: ['#c9a63c', 0.44], P: ['#c8783a', 0.44], B: ['#c99a8a', 0.37], Si: ['#a89a80', 0.46]
 };
 const METAL = ['#8d8a96', 0.5];
 export const ballOf = el => BALL[el] || METAL;
 /** The ink an element's letter is drawn in over its own ball. */
-export const inkOn = el => (['H', 'F', 'S', 'P', 'B', 'Si'].includes(el) ? '#161519' : '#fbf9f5');
+export const inkOn = el => (['H', 'D', 'F', 'S', 'P', 'B', 'Si'].includes(el) ? '#161519' : '#fbf9f5');
 export const STICK = '#8f8b84';
 export const PAIR = '#f2ead6';
 export const STICK_R = 0.085;

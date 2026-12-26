@@ -23,7 +23,7 @@ export class Shop {
   dispose() { for (const d of this.disposables) d.dispose(); this.disposables = []; this.lamps = []; }
 }
 
-const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if (n.userData.noMerge || n.userData.mover || !n.visible) return true; return false; };
+const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if (n.userData.noMerge || n.userData.mover || n.userData.detail || !n.visible) return true; return false; };
 
 /**
  * SMALL PARTS are drawn only near the player. A part under 0.4 m across its middle is a dot from 26 m, one under 0.85 m from 40 m, and there are

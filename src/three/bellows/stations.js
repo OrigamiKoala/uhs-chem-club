@@ -25,12 +25,12 @@
  */
 
 import * as THREE from 'three';
+import { canvas2d } from '../materials/pbr-kit.js';
 import { buildBayBench, ctxMats } from '../bench-bay.js';
 import { HOST_PLAN } from './host-plan.js';
 import { BAGS, bagBelly } from './works-plan.js';
-
-const LAMP = 0xd99423;
-const Y = new THREE.Vector3(0, 1, 0);
+import { bucketer, flush, chamferBox, turned } from './parts.js';
+import { LAMP, lampHead, bulb, bellowsPipe } from './decks.js';
 
 /* ======================================================================
    THE BENCH — the shared bay bench, its cased instrument dressed for the kind
@@ -54,17 +54,27 @@ export function buildBwBench(ctx, { kind = 'cylinder', plate = 'BN-01', skin = '
     dormant(dormant, { height }) {
       // THE ONE CLEAN THING. The plant is weathered; the cased instrument is the thing somebody uses, so it
       // keeps its own bright paint.
-      const housing = mesh(new THREE.BoxGeometry(1.2, 0.74, 0.5), M.case, 0, height + 0.41, -0.16);
+      const housing = mesh(chamferBox(1.2, 0.74, 0.5, 0.018), M.case, 0, height + 0.41, -0.16);
       housing.castShadow = housing.receiveShadow = ctx.t4;
       dormant.add(housing);
-      const barrel = (x, r, len) => dormant.add(mesh(new THREE.CylinderGeometry(r, r, len, 20, 1, true), M.glass, x, height + 0.62, 0.17, [0, 0, Math.PI / 2]));
+      // Its cover's joint and screws, a carrying handle, four feet.
+      dormant.add(mesh(new THREE.BoxGeometry(1.206, 0.006, 0.506), M.caseDark, 0, height + 0.66, -0.16));
+      for (const x of [-0.52, 0.52]) for (const y of [0.1, 0.72]) dormant.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.008, 10), M.bright, x, height + y, 0.093, [Math.PI / 2, 0, 0]));
+      dormant.add(mesh(new THREE.TorusGeometry(0.12, 0.012, 8, 20, Math.PI), M.caseDark, 0, height + 0.78, -0.22));
+      for (const x of [-0.5, 0.5]) for (const z of [-0.36, 0.04]) dormant.add(mesh(new THREE.CylinderGeometry(0.03, 0.026, 0.04, 12), M.rubber, x, height + 0.02, z));
+      // A glass barrel between two turned end caps.
+      const barrel = (x, r, len) => {
+        dormant.add(mesh(new THREE.CylinderGeometry(r, r, len, 32, 1, true), M.glass, x, height + 0.62, 0.17, [0, 0, Math.PI / 2]));
+        for (const e of [-1, 1]) dormant.add(mesh(turned([[0.001, -0.02], [r + 0.012, -0.02], [r + 0.018, -0.014], [r + 0.018, 0.014], [r + 0.012, 0.02], [0.001, 0.02]], 32), M.bright, x + e * (len / 2 + 0.012), height + 0.62, 0.17, [0, 0, Math.PI / 2]));
+      };
       if (kind === 'cylinder' || kind === 'piston') {
         // A glass barrel with its piston and a gauge face: a bench for gas has a cylinder and a dial.
         barrel(-0.05, 0.15, 0.82);
         dormant.add(mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.05, 18), M.caseDark, 0.1, height + 0.62, 0.17, [0, 0, Math.PI / 2]));
         dormant.add(mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 8), M.caseDark, 0.34, height + 0.62, 0.17, [0, 0, Math.PI / 2]));
         dormant.add(mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 22), M.brass, -0.4, height + 0.44, 0.1, [Math.PI / 2, 0, 0]));
-        dormant.add(mesh(new THREE.CircleGeometry(0.14, 22), M.glassDark, -0.4, height + 0.44, 0.125));
+        dormant.add(mesh(new THREE.CircleGeometry(0.14, 32), M.dial, -0.4, height + 0.44, 0.125));
+        dormant.add(mesh(new THREE.BoxGeometry(0.006, 0.1, 0.003), M.caseDark, -0.425, height + 0.475, 0.129, [0, 0, 0.6]));
       } else if (kind === 'scale') {
         // A pan and a tare weight: the metering bench weighs.
         dormant.add(mesh(new THREE.CylinderGeometry(0.26, 0.22, 0.05, 20), M.brass, -0.22, height + 0.46, 0.14));
@@ -89,120 +99,149 @@ export function buildBwBench(ctx, { kind = 'cylinder', plate = 'BN-01', skin = '
   });
 }
 
+/** A gauge's printed dial: graduations round 270 degrees and their numerals, on enamel gone a little yellow. */
+export function dialFace(S = 512) {
+  const c = canvas2d(S, S), x = c.getContext('2d'), h = S / 2;
+  x.fillStyle = '#e6e2d4'; x.fillRect(0, 0, S, S);
+  x.strokeStyle = x.fillStyle = '#191a1a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${S * 0.075}px sans-serif`;
+  for (let i = 0; i <= 50; i++) {
+    const a = Math.PI * (0.75 + i / 50 * 1.5), major = i % 10 === 0, mid = i % 5 === 0, r0 = h * 0.86, r1 = h * (major ? 0.72 : mid ? 0.76 : 0.8);
+    x.lineWidth = S * (major ? 0.010 : 0.005);
+    x.beginPath(); x.moveTo(h + Math.cos(a) * r0, h + Math.sin(a) * r0); x.lineTo(h + Math.cos(a) * r1, h + Math.sin(a) * r1); x.stroke();
+    if (major) x.fillText(String(i / 5), h + Math.cos(a) * h * 0.58, h + Math.sin(a) * h * 0.58);
+  }
+  x.lineWidth = S * 0.006; x.beginPath(); x.arc(h, h, h * 0.86, Math.PI * 0.75, Math.PI * 2.25); x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 /* ======================================================================
    THE PARTS KIT
    ====================================================================== */
 
-function kitFor(w) {
-  const own = (...o) => w.own(...o);
-  const t4 = w.t4;
-  const M = w.M;
-  const shade = m => { m.castShadow = m.receiveShadow = t4; return m; };
+/**
+ * The kit the six rooms' machinery is put together from, over the works' own sections (`parts.js`): everything goes into the host's buckets and
+ * comes out as one mesh a material. `shell` is what a big steel body is plated in.
+ */
+function kitFor(w, { shell = 'plates' } = {}) {
+  const M = w.M, B = bucketer();
+  const names = new Map(Object.entries(M).map(([k, m]) => [m, k]));
+  /** The skin a round thing wears: the plain painted steel is laid flat from the world, so a pipe and a shell take the one that runs round them. */
+  const round = (mat, r) => (mat === M.steel ? (r >= 0.3 ? shell : 'pipePaint') : mat === M.insul ? 'lagUv' : mat === M.cladding ? 'lagUv' : names.get(mat));
+  const E = new THREE.Euler(), X = new THREE.Matrix4();
+  const pose = (key, g, [x, y, z], rot) => {
+    X.identity();
+    if (rot) X.makeRotationFromEuler(E.set(rot[0], rot[1], rot[2]));
+    return B.geo(key, g.applyMatrix4(X.setPosition(x, y, z)));
+  };
+  const fine = (r, seg) => Math.max(seg, r > 0.4 ? 44 : r > 0.12 ? 28 : 12);
 
-  const box = (g, [sx, sy, sz], mat, [x, y, z], rot = null, shadow = false) => {
-    const m = new THREE.Mesh(own(new THREE.BoxGeometry(sx, sy, sz)), mat);
-    m.position.set(x, y, z);
-    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
-    if (shadow) shade(m);
-    g.add(m);
-    return m;
+  const box = (g, [sx, sy, sz], mat, at, rot = null) => pose(names.get(mat), Math.min(sx, sy, sz) > 0.03 ? chamferBox(sx, sy, sz, Math.min(0.012, Math.min(sx, sy, sz) * 0.2)) : new THREE.BoxGeometry(sx, sy, sz), at, rot);
+  const cyl = (g, [rt, rb, h, seg = 14], mat, at, rot = null) => {
+    const b = Math.min(0.012, h * 0.2, Math.min(rt, rb) * 0.2), k = h / 2, r = Math.max(rt, rb);
+    return pose(round(mat, r), turned([[0.001, -k], [rb - b, -k], [rb, -k + b], [rt, k - b], [rt - b, k], [0.001, k]], fine(r, seg), { tile: r > 0.5 ? 1 : 0.5 }), at, rot);
   };
-  const cyl = (g, [rt, rb, h, seg = 14], mat, [x, y, z], rot = null, shadow = false) => {
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(rt, rb, h, seg)), mat);
-    m.position.set(x, y, z);
-    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
-    if (shadow) shade(m);
-    g.add(m);
-    return m;
-  };
-  const ball = (g, r, mat, [x, y, z], scale = null) => {
-    const m = new THREE.Mesh(own(new THREE.SphereGeometry(r, 16, 12)), mat);
-    m.position.set(x, y, z);
-    if (scale) m.scale.set(...scale);
-    g.add(m);
-    return m;
-  };
-  /** A round bar between two points. */
-  const strut = (g, a, b, r, mat, seg = 8) => {
-    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const len = va.distanceTo(vb);
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(r, r, len, seg)), mat);
-    m.position.copy(va).add(vb).multiplyScalar(0.5);
-    m.quaternion.setFromUnitVectors(Y, vb.clone().sub(va).normalize());
-    g.add(m);
-    return m;
-  };
-  /** A pipe run through a list of points: a bar between each pair, a ball at each corner. */
+  const strut = (g, a, b, r, mat, seg = 10) => B.rod(round(mat, r), a, b, r, Math.max(8, seg));
+  /** A pipe run through a list of points on elbows, a bolted flange on every straight long enough to need one. */
   const pipe = (g, pts, r, mat) => {
-    for (let i = 0; i < pts.length - 1; i++) strut(g, pts[i], pts[i + 1], r, mat, 10);
-    for (let i = 1; i < pts.length - 1; i++) ball(g, r * 1.02, mat, pts[i]);
-  };
-  /** A dial gauge facing +z: a brass bezel, a dark face, ticks round it and a needle. */
-  const gauge = (g, x, y, z, r = 0.2, needle = -0.5) => {
-    cyl(g, [r, r, 0.07, 24], M.brass, [x, y, z], [Math.PI / 2, 0, 0]);
-    const face = new THREE.Mesh(own(new THREE.CircleGeometry(r * 0.86, 24)), M.glassDark);
-    face.position.set(x, y, z + 0.037);
-    g.add(face);
-    for (let i = 0; i <= 10; i++) {
-      const a = Math.PI * 0.8 + (i / 10) * Math.PI * 1.4;
-      const tk = new THREE.Mesh(own(new THREE.BoxGeometry(0.012, i % 5 === 0 ? r * 0.22 : r * 0.12, 0.006)), M.paint2);
-      tk.position.set(x + Math.cos(a) * r * 0.7, y - Math.sin(a) * r * 0.7, z + 0.042);
-      tk.rotation.z = a + Math.PI / 2;
-      g.add(tk);
+    const key = round(mat, 0);
+    B.pipe(mat === M.insul ? 'lag' : key, pts, r, { seg: r > 0.15 ? 24 : 14 });
+    if (r < 0.05 || mat === M.insul) return;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1], d = b.map((v, q) => v - a[q]), L = Math.hypot(...d);
+      if (L < 1.1) continue;
+      const off = Math.max(0.24, r * 3.2), p = a.map((v, q) => v + d[q] / L * off);
+      B.flange('steel', p, d, r, { t: 0.02 + r * 0.06, out: 1.62 });
     }
-    const nd = new THREE.Mesh(own(new THREE.BoxGeometry(0.014, r * 0.75, 0.006)), M.paint2);
-    nd.position.set(x + Math.sin(-needle) * r * 0.2, y + Math.cos(needle) * r * 0.2, z + 0.046);
-    nd.rotation.z = needle;
-    g.add(nd);
   };
-  /** A hand wheel on a stem (axis y). */
+  /** A dial gauge facing +z: a turned brass bezel, a printed dial, its needle, a stem and a nut under it. */
+  const gauge = (g, x, y, z, r = 0.2, needle = -0.5) => {
+    B.geo('caseDark', turned([[0.001, -0.035], [r * 0.96, -0.035], [r * 0.96, 0.02], [0.001, 0.02]], 32).rotateX(Math.PI / 2).translate(x, y, z));
+    B.geo('brass', turned([[r * 0.96, 0.0], [r, 0.004], [r, 0.036], [r * 0.95, 0.044], [r * 0.87, 0.034], [r * 0.87, 0.02]], 36).rotateX(Math.PI / 2).translate(x, y, z));
+    B.geo('dial', new THREE.CircleGeometry(r * 0.88, 36).translate(x, y, z + 0.024));
+    B.geo('paint2', new THREE.BoxGeometry(0.008, r * 0.86, 0.004).translate(0, r * 0.26, 0).rotateZ(needle).translate(x, y, z + 0.032));
+    B.geo('brass', turned([[0.001, 0], [0.018, 0], [0.018, 0.014], [0.001, 0.014]], 12).rotateX(Math.PI / 2).translate(x, y, z + 0.026));
+    B.cyl('brass', 0.018, 0.018, 0.1, 6, x, y - r - 0.045, z);
+    B.cyl('brass', 0.028, 0.028, 0.03, 6, x, y - r - 0.05, z);
+  };
+  /** A spoked hand wheel facing along `axis`, its hub on (x, y, z). */
+  const spoked = (x, y, z, r, axis = 'y', key = 'darkSteel') => {
+    const put3 = geo => { if (axis === 'z') geo.rotateX(Math.PI / 2); else if (axis === 'x') geo.rotateZ(-Math.PI / 2); B.geo(key, geo.translate(x, y, z)); };
+    put3(new THREE.TorusGeometry(r, Math.max(0.009, r * 0.1), 10, 28).rotateX(Math.PI / 2));
+    put3(turned([[0.001, -0.02], [r * 0.24, -0.02], [r * 0.24, 0.014], [0.001, 0.02]], 14));
+    for (let i = 0; i < 5; i++) put3(new THREE.CylinderGeometry(r * 0.055, r * 0.08, r * 0.82, 8).translate(0, r * 0.56, 0).rotateX(Math.PI / 2).rotateY(i / 5 * Math.PI * 2));
+  };
+  /** A hand wheel on its stem and gland (axis y). */
   const wheel = (g, x, y, z, r = 0.1) => {
-    cyl(g, [0.02, 0.02, 0.3, 8], M.brass, [x, y - 0.12, z]);
-    const m = new THREE.Mesh(own(new THREE.TorusGeometry(r, 0.016, 6, 16)), M.darkSteel);
-    m.position.set(x, y + 0.04, z);
-    m.rotation.x = Math.PI / 2;
-    g.add(m);
+    B.cyl('bright', 0.012, 0.012, 0.3, 10, x, y - 0.1, z);
+    B.geo('brass', turned([[0.03, -0.27], [0.034, -0.2], [0.024, -0.16], [0.02, -0.12], [0.001, -0.12]], 14).translate(x, y, z));
+    spoked(x, y + 0.04, z, r);
   };
-  /** A pooled lamp mark and its amber fixture. */
-  const lamp = (g, x, y, z, { intensity = 8, distance = 12 } = {}) => {
+  /** A flanged globe valve on a line at `p` running along `axis`, its wheel out toward `out` ('y' or 'z'). */
+  const valve = (p, r, axis = 'y', out = 'z', key = 'steel') => {
+    const d = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }[axis], o = { y: [0, 1, 0], z: [0, 0, 1] }[out], at = t => p.map((v, i) => v + d[i] * t), to = t => p.map((v, i) => v + o[i] * t);
+    B.geo('paint2', new THREE.SphereGeometry(r * 1.7, 20, 14).translate(...p));
+    for (const s of [-1, 1]) B.flange(key, at(s * r * 2.6), d, r, { t: 0.024, out: 1.8 });
+    B.rod('paint2', to(0), to(r * 2.2), r * 0.95, 14);
+    B.flange(key, to(r * 2.2), o, r, { t: 0.018, out: 1.5, bolts: 6 });
+    B.rod('bright', to(r * 2), to(r * 4.6), 0.012, 8);
+    const s = out === 'z' ? [r * 0.8, 0, 0] : [r * 0.8, 0, 0];
+    for (const q of [-1, 1]) B.rod('paint2', to(r * 2.3).map((v, i) => v + s[i] * q), to(r * 3.7).map((v, i) => v + s[i] * q * 0.5), 0.012, 6);
+    spoked(...to(r * 4.2), r * 2.1, out, 'paintRed');
+  };
+  /** A pooled lamp mark. */
+  const lamp = (g, x, y, z, { intensity = 24, distance = 14 } = {}) => {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
     mark.userData.lamp = { color: LAMP, intensity, distance, decay: 1.7 };
     g.add(mark);
     w.lamps.push(mark);
-    box(g, [0.4, 0.1, 0.2], M.lantern, [x, y + 0.12, z]);
   };
-  /** A pendant work lamp hung by a rod from a ceiling at `ceil` down to `y`. */
+  /** A work lamp in an enamelled shade, hung by its conduit from a ceiling at `ceil` down to `y`. */
   const pendant = (g, x, y, z, ceil, opts = {}) => {
-    const rod = Math.max(0.2, ceil - (y + 0.22));
-    cyl(g, [0.016, 0.016, rod, 6], M.darkSteel, [x, y + 0.22 + rod / 2, z]);
-    cyl(g, [0.12, 0.26, 0.14, 12], M.darkSteel, [x, y + 0.2, z]);
+    const top = Math.max(ceil, y + 0.5);
+    B.rod('darkSteel', [x, y + 0.34, z], [x, top, z], 0.013, 8);
+    B.geo('darkSteel', turned([[0.001, -0.03], [0.05, -0.03], [0.06, 0], [0.001, 0]], 16).translate(x, top, z));
+    lampHead(B, x, y + 0.35, z);
+    B.geo('lantern', bulb().translate(x, y + 0.13, z));
     lamp(g, x, y, z, opts);
   };
-  /** A vertical vessel standing on the floor: a shell, two dished heads, bands and a skirt. */
+  /** A vertical vessel standing on the floor: a skirt on a bolted ring, a shell between two dished heads, its weld bands, a manway, a nozzle on top. */
   const vessel = (g, x, z, r, h, mat, { y0 = 0 } = {}) => {
-    cyl(g, [r * 0.9, r * 0.95, 0.5, 20], M.darkSteel, [x, y0 + 0.25, z]);
-    cyl(g, [r, r, h, 24], mat, [x, y0 + 0.5 + h / 2, z], null, true);
-    ball(g, r, mat, [x, y0 + 0.5 + h, z], [1, 0.4, 1]);
-    for (const f of [0.2, 0.8]) cyl(g, [r + 0.03, r + 0.03, 0.08, 24], M.darkSteel, [x, y0 + 0.5 + h * f, z]);
+    const a = y0 + 0.5, seg = 44, dish = (s, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * Math.PI / 2; return [Math.max(0.001, Math.cos(t) * r), s * Math.sin(t) * r * 0.4]; });
+    const key = round(mat, 1);
+    B.turn('darkSteel', [[r * 1.12, 0], [r * 1.12, 0.03], [r * 0.95, 0.035], [r * 0.93, 0.5]], x, y0, z, { seg });
+    B.bolts(Array.from({ length: 10 }, (_, i) => { const t = (i + 0.5) / 10 * Math.PI * 2; return [x + Math.cos(t) * r * 1.05, y0 + 0.05, z + Math.sin(t) * r * 1.05]; }), [0, 1, 0], 0.02, 0.05);
+    B.turn(key, [...dish(-1).reverse().map(([q, v]) => [q, a + v]), ...dish(1).map(([q, v]) => [q, a + h + v])], x, 0, z, { seg, tile: 1 });
+    for (const f of [0, 0.5, 1]) B.turn(key, [[r, a + h * f - 0.018], [r + 0.006, a + h * f - 0.008], [r + 0.006, a + h * f + 0.008], [r, a + h * f + 0.018]], x, 0, z, { seg });
+    const top = a + h + r * 0.4;
+    B.rod('pipePaint', [x, top - 0.08, z], [x, top + 0.14, z], 0.07, 16);
+    B.flange('steel', [x, top + 0.1, z], [0, 1, 0], 0.07, { t: 0.02 });
   };
-  return { box, cyl, ball, strut, pipe, gauge, wheel, lamp, pendant, vessel, shade, own, t4 };
+  return { B, box, cyl, strut, pipe, gauge, wheel, spoked, valve, lamp, pendant, vessel };
 }
 
 /** The colliders a bench itself always carries (the plate, host frame). */
 const PLATE = { lx: 0, lz: 0, hw: 2.4, hd: 0.65 };
 
-function start(w, siteId, name) {
-  const k = kitFor(w);
+function start(w, siteId, name, look) {
+  const k = kitFor(w, look);
   const g = new THREE.Group();
   g.name = name;
   const plan = HOST_PLAN[siteId];
   const bench = buildBwBench(w.ctx, { kind: plan.kind, plate: plan.plate, skin: plan.skin });
   g.add(bench.group);
-  return { k, M: w.M, g, bench, colliders: [PLATE], vents: [], fieldPoints: [] };
+  return { w, k, M: w.M, g, bench, colliders: [PLATE], vents: [], fieldPoints: [] };
 }
 
-const done = ({ g, bench, colliders, vents, fieldPoints }) => ({ group: g, bench, benchLocal: [0, 0, 0], colliders, vents, fieldPoints });
+function done({ w, k, g, bench, colliders, vents, fieldPoints }) {
+  const n = g.children.length;
+  flush(w.ctx, k.B.buckets, g, g.name, { phys: null, cell: 1e4 });
+  for (const m of g.children.slice(n)) delete m.userData.phys;
+  return { group: g, bench, benchLocal: [0, 0, 0], colliders, vents, fieldPoints };
+}
 
 /* ======================================================================
    1. INSIDE THE SPHERE'S SKIRT (site-1, q1-knocks, Pressure and Temperature)
@@ -251,8 +290,8 @@ function buildSkirt(w) {
   colliders.push({ lx: 6.3, lz: 2.2, hw: 0.3, hd: 0.45 });
   // Lamps hung from the catch deck's beams.
   k.pendant(g, 0, 3.4, -0.6, CEIL);
-  k.pendant(g, -4.0, 3.6, 2.8, CEIL, { intensity: 5 });
-  k.pendant(g, 3.8, 3.6, 2.8, CEIL, { intensity: 5 });
+  k.pendant(g, -4.0, 3.6, 2.8, CEIL, { intensity: 18 });
+  k.pendant(g, 3.8, 3.6, 2.8, CEIL, { intensity: 18 });
   return done(h);
 }
 
@@ -265,11 +304,11 @@ function buildSkirt(w) {
    ====================================================================== */
 
 function buildHall(w) {
-  const h = start(w, 'site-2', 'tower-hall');
+  const h = start(w, 'site-2', 'tower-hall', { shell: 'machine' });
   const { k, M, g, colliders } = h;
   const CEIL = 5.2;
   // The crankcase: a long cast block along the back wall, inspection doors in its face, the shaft's cover on top.
-  k.box(g, [11.2, 1.9, 1.12], M.darkSteel, [0, 0.95, -2.71], null, true);
+  k.box(g, [11.2, 1.9, 1.12], M.darkSteel, [0, 0.95, -2.71]);
   for (const x of [-4.2, -1.4, 1.4, 4.2]) {
     k.box(g, [1.1, 0.8, 0.04], M.steel, [x, 1.05, -2.13]);
     for (const [dx, dy] of [[-0.45, -0.3], [0.45, -0.3], [-0.45, 0.3], [0.45, 0.3]]) k.cyl(g, [0.035, 0.035, 0.05, 6], M.brass, [x + dx, 1.05 + dy, -2.1], [Math.PI / 2, 0, 0]);
@@ -277,7 +316,7 @@ function buildHall(w) {
   k.cyl(g, [0.5, 0.5, 11.0, 18], M.steel, [0, 1.9, -2.71], [0, 0, Math.PI / 2]);
   // The crosshead guides: three cast frames from the crankcase up through the roof to the cylinders above.
   for (const x of [-3.6, 0, 3.6]) {
-    k.box(g, [1.0, CEIL - 2.3, 0.9], M.steel, [x, 2.3 + (CEIL - 2.3) / 2, -2.78], null, true);
+    k.box(g, [1.0, CEIL - 2.3, 0.9], M.steel, [x, 2.3 + (CEIL - 2.3) / 2, -2.78]);
     k.box(g, [0.5, 1.4, 0.04], M.glassDark, [x, 3.4, -2.31]);
     k.box(g, [1.2, 0.16, 1.1], M.darkSteel, [x, 2.38, -2.78]);
   }
@@ -286,11 +325,11 @@ function buildHall(w) {
   colliders.push({ lx: 0, lz: -2.71, hw: 5.65, hd: 0.6 });
   // THE INTERCOOLER at the left: a shell on two saddles, its tube plate and water connections, a line up to the roof.
   for (const z of [-1.4, 2.0]) k.box(g, [1.2, 0.6, 0.4], M.darkSteel, [-4.9, 0.3, z]);
-  k.cyl(g, [0.72, 0.72, 4.4, 22], M.steel, [-4.9, 1.3, 0.3], [Math.PI / 2, 0, 0], true);
+  k.cyl(g, [0.72, 0.72, 4.4, 22], M.steel, [-4.9, 1.3, 0.3], [Math.PI / 2, 0, 0]);
   for (const z of [-1.9, 2.5]) k.cyl(g, [0.86, 0.86, 0.12, 22], M.darkSteel, [-4.9, 1.3, z], [Math.PI / 2, 0, 0]);
   k.pipe(g, [[-4.9, 2.0, -1.0], [-4.9, CEIL - 0.6, -1.0], [-4.9, CEIL - 0.6, -2.3]], 0.16, M.steel);
   k.pipe(g, [[-5.5, 1.9, 1.6], [-5.5, 2.6, 1.6], [-6.3, 2.6, 1.6]], 0.08, M.steel);
-  k.pipe(g, [[-4.3, 1.9, 1.6], [-4.3, 2.6, 1.6], [-4.3, 2.6, 2.9]], 0.08, M.steel);
+  k.pipe(g, [[-4.3, 1.9, 1.6], [-4.3, 2.6, 1.6], [-4.3, 2.6, 2.2], [-4.3, 5.2, 2.2]], 0.08, M.steel);
   colliders.push({ lx: -4.9, lz: 0.3, hw: 0.95, hd: 2.4 });
   // THE RECEIVER at the right: a vertical vessel, its relief valve and gauge, the delivery main across under the roof.
   k.vessel(g, 4.9, 0.6, 0.95, 2.8, M.steel);
@@ -301,8 +340,8 @@ function buildHall(w) {
   // A lube oil pump skid in the back right corner beside the crankcase.
   // Lamps hung from the crane girders.
   k.pendant(g, 0, 3.4, -0.6, CEIL - 0.55);
-  k.pendant(g, -3.2, 3.7, 3.6, CEIL, { intensity: 5 });
-  k.pendant(g, 3.2, 3.7, 3.6, CEIL, { intensity: 5 });
+  k.pendant(g, -3.2, 3.7, 3.6, CEIL, { intensity: 18 });
+  k.pendant(g, 3.2, 3.7, 3.6, CEIL, { intensity: 18 });
   return done(h);
 }
 
@@ -318,7 +357,7 @@ function buildHolderMeter(w) {
   const { k, M, g, colliders } = h;
   const CEIL = 4.85;
   // The inlet riser at the back left: a main up from the floor to a bellmouth under the piston.
-  k.cyl(g, [0.55, 0.55, 3.9, 20], M.steel, [-5.2, 1.95, -2.55], null, true);
+  k.cyl(g, [0.55, 0.55, 3.9, 20], M.steel, [-5.2, 1.95, -2.55]);
   k.cyl(g, [0.95, 0.6, 0.5, 20], M.steel, [-5.2, 4.15, -2.55]);
   k.cyl(g, [0.72, 0.72, 0.08, 20], M.darkSteel, [-5.2, 0.9, -2.55]);
   k.cyl(g, [0.72, 0.72, 0.08, 20], M.darkSteel, [-5.2, 2.9, -2.55]);
@@ -338,7 +377,7 @@ function buildHolderMeter(w) {
   k.pipe(g, [[4.4, 1.15, -2.65], [4.9, 1.15, -2.65], [4.9, 1.15, -1.6]], 0.22, M.steel);
   // THE STATION METER: a cased bellows meter on a plinth, its index on top, a thermometer well and a gauge on a stand.
   k.box(g, [1.6, 0.3, 1.4], M.darkSteel, [4.9, 0.15, -0.9]);
-  k.box(g, [1.4, 1.5, 1.2], M.steel, [4.9, 1.05, -0.9], null, true);
+  k.box(g, [1.4, 1.5, 1.2], M.steel, [4.9, 1.05, -0.9]);
   k.box(g, [1.46, 0.08, 1.26], M.darkSteel, [4.9, 1.82, -0.9]);
   k.box(g, [0.6, 0.3, 0.4], M.caseDark, [4.9, 2.0, -0.9]);
   k.box(g, [0.46, 0.18, 0.02], M.glassDark, [4.9, 2.02, -0.69]);
@@ -360,8 +399,8 @@ function buildHolderMeter(w) {
   k.gauge(g, -6.45, 1.6, -1.2, 0.2, -0.4);
   // Lamps hung from the piston's ribs.
   k.pendant(g, 0, 3.4, -0.6, CEIL);
-  k.pendant(g, -4.2, 3.6, 2.6, CEIL, { intensity: 5 });
-  k.pendant(g, 4.2, 3.6, 2.6, CEIL, { intensity: 5 });
+  k.pendant(g, -4.2, 3.6, 2.6, CEIL, { intensity: 18 });
+  k.pendant(g, 4.2, 3.6, 2.6, CEIL, { intensity: 18 });
   return done(h);
 }
 
@@ -381,10 +420,7 @@ function buildGondola(w) {
   k.pipe(g, [[-4.6, 1.5, -2.7], [4.6, 1.5, -2.7]], 0.1, M.steel);
   for (const [i, x] of [-3.6, -1.2, 1.2, 3.6].entries()) {
     k.pipe(g, [[x, 1.5, -2.7], [x, 1.5, -2.95], [x, CEIL + 0.2, -2.95]], 0.07, M.steel);
-    k.cyl(g, [0.12, 0.12, 0.3, 10], M.darkSteel, [x, 2.0, -2.95]);
-    const wh = new THREE.Mesh(k.own(new THREE.TorusGeometry(0.17, 0.02, 6, 16)), M.paintRed);
-    wh.position.set(x, 2.0, -2.7);
-    g.add(wh);
+    k.valve([x, 2.0, -2.95], 0.07);
     k.gauge(g, x, 2.85, -2.86, 0.15, -0.6 + i * 0.4);
   }
   for (const x of [-4.4, 4.4]) k.box(g, [0.25, 1.5, 0.4], M.darkSteel, [x, 0.75, -2.8]);
@@ -417,7 +453,7 @@ function buildGondola(w) {
   colliders.push({ lx: 4.7, lz: -1.8, r: 0.6 });
   // Lamps from the car's roof frames.
   k.pendant(g, 0, 3.4, -0.6, CEIL);
-  k.pendant(g, 0, 3.8, 5.6, CEIL, { intensity: 5 });
+  k.pendant(g, 0, 3.8, 5.6, CEIL, { intensity: 18 });
   return done(h);
 }
 
@@ -459,8 +495,8 @@ function buildCradle(w) {
   {
     const x = -5.2, z = -1.2;
     const top = ceil(x, z) + 0.4;
-    k.cyl(g, [0.42, 0.48, top - 0.9, 18], M.canvas, [x, 0.9 + (top - 0.9) / 2, z]);
-    for (let y = 1.4; y < top - 0.3; y += 0.9) k.cyl(g, [0.5, 0.5, 0.05, 18], M.darkSteel, [x, y, z]);
+    k.B.geo('canvas', bellowsPipe(0.46, 0.9, top).translate(x, 0, z));
+    for (let y = 1.32; y < top - 0.3; y += 0.84) k.B.ring('darkSteel', 0.468, 0.014, x, y, z, { seg: 36, tubeSeg: 8 });
     k.box(g, [1.1, 0.6, 1.1], M.darkSteel, [x, 0.3, z]);
     k.cyl(g, [0.5, 0.5, 0.3, 18], M.steel, [x, 0.75, z]);
     k.wheel(g, x + 0.75, 0.75, z, 0.16);
@@ -470,16 +506,23 @@ function buildCradle(w) {
   }
   // THE BOTTLE BANK at the right: long cylinders laid in a rack, three high, coupled to one valve.
   for (const y of [0.45, 0.95, 1.45]) {
-    for (const x of [4.5, 5.15]) k.cyl(g, [0.22, 0.22, 2.8, 14], M.steel, [x, y, -1.1], [Math.PI / 2, 0, 0]);
+    for (const x of [4.5, 5.15]) {
+      k.B.turn('plates', [[0.07, -1.52], [0.075, -1.42], [0.14, -1.38], [0.2, -1.27], [0.22, -1.14], [0.22, 1.14], [0.2, 1.27], [0.14, 1.38], [0.075, 1.42], [0.07, 1.52], [0.001, 1.52]], x, y, -1.1, { seg: 32, axis: 'z' });
+      k.B.turn('brass', [[0.001, 0], [0.045, 0], [0.045, 0.1], [0.001, 0.1]], x, y, 0.42, { seg: 16, axis: 'z' });
+    }
   }
-  for (const z of [-2.4, 0.2]) k.box(g, [1.6, 1.8, 0.12], M.darkSteel, [4.82, 0.9, z]);
-  k.pipe(g, [[4.5, 1.45, 0.3], [4.5, 1.9, 0.6], [4.0, 1.9, 0.6], [4.0, 1.0, 0.6]], 0.04, M.brass);
+  // Rolled saddles between uprights, so the bottles are seen lying in them.
+  for (const z of [-2.1, -0.1]) {
+    for (const x of [4.18, 4.825, 5.47]) k.box(g, [0.08, 1.8, 0.1], M.darkSteel, [x, 0.9, z]);
+    for (const y of [0.2, 0.7, 1.2]) k.box(g, [1.36, 0.06, 0.1], M.darkSteel, [4.825, y, z]);
+  }
+  k.pipe(g, [[4.5, 1.45, 0.5], [4.5, 1.9, 0.6], [4.0, 1.9, 0.6], [4.0, 1.0, 0.6]], 0.04, M.brass);
   k.wheel(g, 4.0, 1.12, 0.6, 0.1);
   colliders.push({ lx: 4.82, lz: -1.1, hw: 0.85, hd: 1.45 });
   // Lamps hung from the bag's load straps.
   k.pendant(g, 0, 3.4, -0.6, ceil(0, -0.6));
-  k.pendant(g, -3.6, 3.8, 3.0, ceil(-3.6, 3.0), { intensity: 5 });
-  k.pendant(g, 3.6, 3.8, 3.0, ceil(3.6, 3.0), { intensity: 5 });
+  k.pendant(g, -3.6, 3.8, 3.0, ceil(-3.6, 3.0), { intensity: 18 });
+  k.pendant(g, 3.6, 3.8, 3.0, ceil(3.6, 3.0), { intensity: 18 });
   return done(h);
 }
 
@@ -498,8 +541,9 @@ function buildCasing(w) {
   // THE CORES: three brazed blocks on a stand behind the plate, a half-round header on each face.
   k.box(g, [10.6, 0.3, 1.1], M.darkSteel, [0, 0.15, -2.75]);
   for (const [x, wdt] of [[-4.0, 1.6], [0, 1.8], [4.0, 1.6]]) {
-    k.box(g, [wdt, 4.1, 0.95], M.cladding, [x, 0.3 + 2.05, -2.78], null, true);
-    for (let y = 0.8; y < 4.4; y += 0.5) k.box(g, [wdt + 0.04, 0.03, 0.99], M.darkSteel, [x, y, -2.78]);
+    k.box(g, [wdt, 4.1, 0.95], M.insul, [x, 0.3 + 2.05, -2.78]);
+    for (let y = 0.98; y < 4.36; y += 0.075) k.box(g, [wdt + 0.012, 0.012, 0.962], M.insul, [x, y, -2.78]);
+    for (const y of [0.95, 4.38]) k.box(g, [wdt + 0.06, 0.05, 1.0], M.darkSteel, [x, y, -2.78]);
     k.cyl(g, [0.16, 0.16, 3.4, 12], M.cladding, [x - wdt * 0.3, 2.4, -2.25]);
     k.cyl(g, [0.16, 0.16, 3.4, 12], M.cladding, [x + wdt * 0.3, 2.4, -2.25]);
     k.box(g, [wdt + 0.06, 0.6, 1.0], M.rime, [x, 0.6, -2.78]);
@@ -508,7 +552,7 @@ function buildCasing(w) {
   colliders.push({ lx: 0, lz: -2.75, hw: 5.3, hd: 0.6 });
   // THE EXPANSION TURBINE at the left: a volute on a skid, its brake fan, the cold gas in from overhead.
   k.box(g, [1.6, 0.4, 2.2], M.darkSteel, [-4.9, 0.2, 0.6]);
-  k.cyl(g, [0.55, 0.55, 0.7, 20], M.steel, [-4.9, 1.0, 0.2], [Math.PI / 2, 0, 0], true);
+  k.cyl(g, [0.55, 0.55, 0.7, 20], M.steel, [-4.9, 1.0, 0.2], [Math.PI / 2, 0, 0]);
   k.cyl(g, [0.3, 0.38, 0.9, 16], M.steel, [-4.9, 1.0, 0.95], [Math.PI / 2, 0, 0]);
   k.cyl(g, [0.45, 0.45, 0.12, 16], M.darkSteel, [-4.9, 1.0, 1.45], [Math.PI / 2, 0, 0]);
   k.pipe(g, [[-4.9, 1.55, 0.2], [-4.9, CEIL - 0.2, 0.2], [-4.9, CEIL - 0.2, -2.2]], 0.14, M.insul);
@@ -534,8 +578,8 @@ function buildCasing(w) {
   colliders.push({ lx: 5.3, lz: 1.3, r: 0.7 });
   // Lamps hung from the box's floor beams.
   k.pendant(g, 0, 3.4, -0.6, CEIL);
-  k.pendant(g, -3.6, 3.7, 3.4, CEIL, { intensity: 5 });
-  k.pendant(g, 3.6, 3.7, 3.4, CEIL, { intensity: 5 });
+  k.pendant(g, -3.6, 3.7, 3.4, CEIL, { intensity: 18 });
+  k.pendant(g, 3.6, 3.7, 3.4, CEIL, { intensity: 18 });
   return done(h);
 }
 

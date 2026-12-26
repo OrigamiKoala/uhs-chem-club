@@ -234,7 +234,7 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
   const { findOverlaps, collectBoxes, findBayIntrusions } = await import('./lib/overlap.mjs');
   const SHAPE = await import('./lib/world-shape-checks.mjs');
   const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
-  const { VerdigrisWorld } = await import('../src/three/verdigris.js');
+  const { VerdigrisWorld, STATIC_MERGE } = await import('../src/three/verdigris.js');
 
   let built = null;
   try { built = new VerdigrisWorld(null); } catch (err) { fail(`VerdigrisWorld threw while building: ${err.stack || err.message}`); }
@@ -587,7 +587,7 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
     /* THE COST, as `tools/perf-worlds.mjs` counts it. */
     {
       const again = new VerdigrisWorld(null);
-      consolidateStatic(again.scene);
+      consolidateStatic(again.scene, STATIC_MERGE);
       let draws = 0, tris = 0;
       again.scene.traverse(o => {
         if (!(o.isMesh || o.isLine || o.isPoints)) return;

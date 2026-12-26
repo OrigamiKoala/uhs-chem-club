@@ -62,6 +62,26 @@ function softDot(size = 64, falloff = 0.35) {
 }
 
 /** How far into its eruption the geyser is at `time`: 0..1 while it plays, -1 while it sleeps. */
+/**
+ * One puff of steam: a heap of soft lobes, small ones out along the edge, so a plume of them has the billows and ragged edge of the real
+ * thing rather than a string of blurred balls.
+ */
+function billow(size = 256) {
+  const c = canvas2d(size, size), ctx = c.getContext('2d'), r = rng(0x51ea);
+  if (ctx.createRadialGradient) {
+    for (let i = 0; i < 230; i++) {
+      const q = Math.pow(r(), 0.6), a = r() * 6.283, d = q * size * 0.33, k = size * (0.17 - 0.115 * q) * (0.6 + r() * 0.8);
+      const x = size / 2 + Math.cos(a) * d, y = size / 2 + Math.sin(a) * d, g = ctx.createRadialGradient(x, y, 0, x, y, k), v = 0.045 + r() * 0.10;
+      if (!g) break;
+      g.addColorStop(0, `rgba(255,255,255,${v})`); g.addColorStop(0.55, `rgba(255,255,255,${v * 0.6})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - k, y - k, 2 * k, 2 * k);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export function geyserPhase(time) {
   const t = time - GEYSER.first;
   if (t < 0) return -1;
@@ -84,7 +104,7 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
   group.userData.noMerge = true;
   group.userData.noWeather = true;
   const dot = softDot();
-  const puff = softDot(128, 0.55);
+  const puff = billow();
   const r = rng(0xe5ea);
   const disposables = [dot, puff];
   const W = EMBER_WIND;
@@ -144,10 +164,10 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
         turb: 0.55,
         puffTexture: puff,
         grow: [0.3, 1.8],
-        hazeColor: '#a68b69',
-        litColor: '#f1dcc0',
-        shadeColor: '#7d7268',
-        glowColor: '#d5602a',
+        hazeColor: '#a39a90',
+        litColor: '#fffaf3',
+        shadeColor: '#d3cdc5',
+        glowColor: '#c4673a',
         sunDir: EMBER_SUN,
         hazeDist: 650.0,
         ageDim: 0.35,
@@ -277,10 +297,10 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
     uPuff: texture(puff),
     uViewH: uniform(900),
     uSun: uniform(EMBER_SUN),
-    uHaze: uniform(new THREE.Color('#a68b69')),
-    uLit: uniform(new THREE.Color('#f1dcc0')),
-    uShade: uniform(new THREE.Color('#7d7268')),
-    uGlow: uniform(new THREE.Color('#d5602a'))
+    uHaze: uniform(new THREE.Color('#a39a90')),
+    uLit: uniform(new THREE.Color('#fffaf3')),
+    uShade: uniform(new THREE.Color('#d3cdc5')),
+    uGlow: uniform(new THREE.Color('#c4673a'))
   };
   const pmat = smokePuffMaterial(plumeU, {
     grow: [0.3, 1.8],

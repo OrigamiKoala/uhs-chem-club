@@ -23,7 +23,7 @@
 
 import * as THREE from 'three';
 import { placard } from '../materials/pbr-kit.js';
-import { part, put, between, strut, rockGeometry, rng } from './kit.js';
+import { part, put, between, strut, rockGeometry, rng, noise3 } from './kit.js';
 
 const FILAMENT = 0xd99423;
 
@@ -605,12 +605,15 @@ export function buildSiphonManifold(ctx) {
     g.add(part(ctx, new THREE.BoxGeometry(0.6, Y - 0.25, 1.9), ctx.M.concrete, sx * 2.3, (Y - 0.25) / 2, 0));
     g.add(part(ctx, new THREE.BoxGeometry(0.7, 0.18, 2.1), ctx.M.darkSteel, sx * 2.3, Y - 0.2, 0));
   }
-  // Frost: collars of rime round the shell, thickest at the cold end.
-  for (let k = 0; k < 6; k++) {
-    const x = -L / 2 + 0.7 + k * 1.1;
-    const th = 0.03 + (k / 5) * 0.06;
-    put(g, part(ctx, new THREE.CylinderGeometry(R + th, R + th, 0.55 + (k % 2) * 0.3, 28), ctx.M.rime, x, Y, 0), 0, 0, Math.PI / 2);
+  // Frost: one coat of rime over the shell, thin and broken at the warm end, thick at the cold one, and lost under the belly where it drips.
+  const rime = new THREE.CylinderGeometry(R, R, L - 0.5, 48, 44, true), rp = rime.attributes.position;
+  for (let k = 0; k < rp.count; k++) {
+    const x = rp.getX(k), y = rp.getY(k), z = rp.getZ(k), cold = 0.5 - y / (L - 0.5), end = Math.min(1, (0.5 - Math.abs(y / (L - 0.5))) * 9);
+    const t = -0.05 + 0.105 * cold + 0.13 * (noise3(x * 2.6, y * 2.2, z * 2.6, 71) - 0.5) + 0.035 * (noise3(x * 9, y * 9, z * 9, 72) - 0.5) - (1 - end) * 0.12, r = (R + Math.max(-0.03, Math.min(0.1, t))) / R;
+    rp.setX(k, x * r); rp.setZ(k, z * r);
   }
+  rime.computeVertexNormals();
+  put(g, part(ctx, rime, ctx.M.rime, 0, Y, 0), 0, 0, Math.PI / 2);
   // Nozzles on top, where the taps come down onto it.
   for (const x of [-2.2, 2.2]) {
     g.add(part(ctx, new THREE.CylinderGeometry(0.3, 0.3, 0.3, 16), ctx.M.livery, x, Y + R + 0.03, 0));

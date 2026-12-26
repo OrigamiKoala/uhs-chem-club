@@ -10,10 +10,10 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Site 2 built 2026-12-22, with the flume works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s2-nucleophiles.md`. Site 3 built 2026-12-22, with the Tapped Grove; waiting for the owner to play it. Stage by stage: `thornmere-s3-groups.md` |
+| 3 | Sites 2 to 7, one fresh session each, in order | All six built: Site 2 (with the flume works round its rooms, `thornmere-s2-nucleophiles.md`) and Site 3 (with the Tapped Grove, `thornmere-s3-groups.md`) built 2026-12-22; Sites 4–7 (Still Pools, Root Rings, High Snags, Green Mire: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`, `thornmere-s7-biochem.md`) built 2026-12-23 and consolidated 2026-12-26. |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
-Sites 1 to 3 are live. Sites 4 to 7 join them as they are built.
+All seven sites (1 to 7) are live.
 
 ## 1. What the owner decided
 
@@ -40,10 +40,10 @@ six more parts of the same swamp round it. Each part has its own shape of ground
 | 1 The Basics | **The Mounds** (built), middle | Open tar, with rooms on mounds of hardened pitch | 59 | The Bogwalker |
 | 2 Nucleophilic Attacks | **The Channels** (built), south-west | The tar moves here: slow, narrow streams between high pitch banks, crossed by log bridges and held by timber sluices | 58 | The Flanker |
 | 3 Functional Groups | **The Tapped Grove**, west | The only place the giant trees are still whole, standing close together. Each trunk is collared and tapped, with spouts, buckets and sorted barrels at its foot | 60 | The Sorter |
-| 4 Stereochemistry | **The Still Pools**, north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
-| 5 Rings | **The Root Rings**, north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
-| 6 Spectroscopy | **The High Snags**, north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 54 | The Static |
-| 7 Biochemistry | **The Green Mire**, east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
+| 4 Stereochemistry | **The Still Pools** (built), north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
+| 5 Rings | **The Root Rings** (built), north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
+| 6 Spectroscopy | **The High Snags** (built), north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 54 | The Static |
+| 7 Biochemistry | **The Green Mire** (built), east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
 
 **What every part shares**, so it is plainly one world:
 
@@ -237,7 +237,8 @@ site together) and never trades practice for another new idea.
 
 ### Site 4, Stereochemistry and Regioselectivity (59)
 
-17 ideas, 59 stages.
+17 ideas, 59 stages. As built it differs in places from the list below: the third turn about a single bond is ethane-1,2-diol, where a hydrogen bond beats
+crowding, in place of the chain with two chlorines. The stage list as built is in `thornmere-s4-stereo.md`.
 
 **Kinetic and Thermodynamic Control** needs one new panel, `energy`: a flat graph with one start, two barriers and two products. A
 temperature control sets how many molecules can cross each barrier, forward and back, and the student watches the mix change with time. The

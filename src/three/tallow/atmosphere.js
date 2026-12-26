@@ -1,18 +1,14 @@
 /**
  * atmosphere.js — Tallow's sky, sun, air and the ranges on the horizon.
  *
- * THE LOOK. A salt pan at high altitude under a thin veil of cirrostratus: the
- * sun is up at thirty-odd degrees, softened to a white-hot patch rather than a
- * disc, ringed by the 22-degree ice halo that a high veil throws, and the whole
- * sky is milky and bright. The ground bounces most of that back. It is the
- * opposite of Erebus's low red sun, and it is why a white crust reads as salt.
+ * THE LOOK. A salt pan at high altitude on a bright day: ragged high cloud over the sun, open blue away from it, and a pale, dusty
+ * horizon all the way round. The white ground throws most of it back up.
  *
- * ONE SKY FUNCTION, as on Erebus. `tlSky(dir)` draws the dome; every material
- * in the world has its fog replaced by aerial perspective toward `tlAir` in the
- * direction it is seen, so the refinery half a kilometre off turns into exactly
- * the sky behind it, and the environment map the metal reflects is the same
- * sky. The haze still answers to `scene.fog.near/.far`, because the voyage
- * closes it into a cloud deck on the way down.
+ * ONE PHOTOGRAPH LIGHTS EVERYTHING (2026-12-23). The sky is a photographed one (Poly Haven, CC0). It is what the player sees, what every
+ * surface is lit by (the environment map is drawn from it), what metal and brine reflect, and, blurred, what distance fades into: the air
+ * in front of a tower half a kilometre off is the colour of the low sky behind it (`tlAir`). The sun light stands where that picture is
+ * brightest: the photograph's sun is 37.8 degrees up and the world's is 35, so the lower sky is drawn up by that much.
+ * The haze still answers to `scene.fog.near/.far`, because the voyage closes it into a cloud deck on the way down.
  *
  * THE FAR RANGES LIVE IN THE SKY. Mountains forty kilometres off do not move
  * when a player walks a hundred metres; drawn as geometry inside a 1000 m far
@@ -31,11 +27,12 @@ import { addPatch } from '../gpu/patch.js';
 import { outputTransform } from '../gpu/renderer.js';
 import {
   Fn, If, Loop, reference, renderGroup, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, sin, cos,
-  atan, acos, fract, floor, normalize, clamp, step, fwidth, length, positionWorld, positionLocal, cameraPosition,
+  atan, asin, min, fract, floor, normalize, clamp, step, fwidth, texture, select, length, positionWorld, positionLocal, cameraPosition, normalWorld,
   cameraProjectionMatrix, cameraViewMatrix, screenCoordinate
 } from 'three/tsl';
 import { createPlanetMaterial } from '../materials/celestial.js';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { picture } from './pictures.js';
 
 const EL = THREE.MathUtils.degToRad(35);
 const AZ = THREE.MathUtils.degToRad(152);
@@ -49,26 +46,18 @@ export const TSKY = {
   zenith: new THREE.Color('#7c7f82'),
   upper: new THREE.Color('#aeaba3'),
   horizon: new THREE.Color('#e4ddcf'),
-  haze: new THREE.Color('#ddd4c3'),
+  haze: new THREE.Color('#d9d8d4'),
   ground: new THREE.Color('#d2c8b3'),
   sunGlow: new THREE.Color('#fff0d9'),
   sun: new THREE.Color('#fffaf1'),
-  veil: new THREE.Color('#efe9de'),
-  rock: new THREE.Color('#a8937a'),
-  rockShade: new THREE.Color('#6f7176')
+  rock: new THREE.Color('#a08a74'),
+  rockShade: new THREE.Color('#5d6470')
 };
 
 /** One uniforms object, referenced by every patched material (TSL uniform nodes: `.value` as before). */
 export const tallowSkyUniforms = uniforms({
   uTSunDir: TALLOW_SUN,
-  uTZenith: TSKY.zenith,
-  uTUpper: TSKY.upper,
-  uTHorizon: TSKY.horizon,
-  uTHaze: TSKY.haze,
-  uTGround: TSKY.ground,
-  uTSunGlow: TSKY.sunGlow,
   uTSunCol: TSKY.sun,
-  uTVeil: TSKY.veil,
   uTRock: TSKY.rock,
   uTRockShade: TSKY.rockShade,
   uTTime: 0,
@@ -105,29 +94,27 @@ const tRidge = Fn(([p_immutable]) => {
   return s;
 }).setLayout({ name: 'tRidge', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 
-// Airlight toward d: gradient, horizon haze band, forward scatter through the veil.
-export const tlAir = Fn(([d]) => {
-  const h = d.y.toVar();
-  const hp = max(h, 0.0);
-  const mu = dot(d, U.uTSunDir).toVar();
-  const muc = max(mu, 0.0).toVar();
-  const col = mix(U.uTHorizon, U.uTUpper, smoothstep(0.0, 0.35, pow(hp, 0.75))).toVar();
-  col.assign(mix(col, U.uTZenith, smoothstep(0.3, 1.0, hp)));
-  // The haze that lies on every salt pan's horizon.
-  col.assign(mix(col, U.uTHaze, exp(abs(h).mul(-26.0)).mul(0.6)));
-  // A veiled sun lights a great patch of sky, not a point.
-  col.addAssign(U.uTSunGlow.mul(pow(muc, 4.0).mul(0.42).add(pow(muc, 24.0).mul(0.7)).add(pow(muc, 260.0).mul(1.3))));
-  // The 22-degree halo: ice prisms in the veil. Faintly red on its inner edge.
-  const ang = acos(clamp(mu, -1.0, 1.0)).toVar();
-  const halo = exp(pow(ang.sub(0.3840).div(0.0135), 2.0).negate());
-  const inner = exp(pow(ang.sub(0.3740).div(0.008), 2.0).negate());
-  col.addAssign(U.uTSunGlow.mul(halo).mul(0.22).add(vec3(0.09, 0.03, 0.0).mul(inner)).mul(smoothstep(-0.05, 0.1, h)));
-  // Anti-solar side a shade cooler.
-  const anti = max(dot(normalize(d.xz.add(1e-5)), normalize(U.uTSunDir.xz)).negate(), 0.0);
-  col.mulAssign(float(1.0).sub(anti.mul(0.08).mul(smoothstep(-0.05, 0.5, h))));
-  If(h.lessThan(0.0), () => { col.assign(mix(col, U.uTGround, smoothstep(0.0, 0.18, h.negate()).mul(0.55))); });
-  return col.mul(U.uTGain);
-});
+/** sky.jpg holds sqrt(L / SKY_MAX) (tools/scans/prep_tallow.py); its sun is at u SKY_SUN_U, SKY_SUN_EL degrees up. */
+const SKY_MAX = 6;
+const SKY_SUN_U = 0.5994;
+const SKY_SUN_EL = 37.84;
+const SKY_TURN = SKY_SUN_U - (Math.atan2(TALLOW_SUN.z, TALLOW_SUN.x) / (2 * Math.PI) + 0.5);
+
+/** The photographed sky's light along `d` (a unit vector node), linear. `level` picks a blurred copy (each step halves the picture). */
+export const skyLight = (d, level = 0) => {
+  const u = atan(d.z, d.x).div(2 * Math.PI).add(0.5 + SKY_TURN);
+  const el = asin(clamp(d.y, 0.0, 1.0)).mul(180 / Math.PI);
+  // The picture's sun brought down to the world's: everything under it drawn down evenly, everything over it stretched up to the zenith.
+  const lift = select(el.lessThan(35), el.mul(SKY_SUN_EL / 35), el.sub(35).mul((90 - SKY_SUN_EL) / 55).add(SKY_SUN_EL));
+  const c = texture(picture('sky'), vec2(u, lift.div(90).mul(0.996).add(0.002))).level(level).rgb;
+  return c.mul(c).mul(SKY_MAX);
+};
+
+/** The light the air itself sends along `d`: the photograph with its clouds blurred away, the low sky under the horizon. */
+export const tlAir = d => {
+  const h = normalize(vec3(d.x, max(d.y, 0.0).add(0.035), d.z));
+  return skyLight(h, 5).mul(U.uTGain);
+};
 
 // One ridgeline of the ranges, as a function of azimuth: its height, and the slope of its crest.
 function ridgeLine(az, scale, shift, base, lo, hi, sector, power, eps) {
@@ -139,7 +126,7 @@ function ridgeLine(az, scale, shift, base, lo, hi, sector, power, eps) {
 
 // The ranges on the horizon: two ridgelines as functions of azimuth. Returns
 // coverage in .a and lit, hazed rock in .rgb. Only called near the horizon.
-const tlRanges = Fn(([d]) => {
+const tlRanges = d => Fn(() => {
   const e = d.y.toVar();
   const outc = vec4(0.0).toVar();
   // Outside the branch: a derivative must be taken in uniform control flow (WGSL; Firefox enforces it).
@@ -186,36 +173,27 @@ const tlRanges = Fn(([d]) => {
     }
   });
   return outc;
-});
+})();
 
-export const tlSky = Fn(([d]) => {
-  const col = tlAir(d).toVar();
-  const mu = dot(d, U.uTSunDir).toVar();
-  // Within a third of a degree of the horizon the veil's coverage is under a
-  // thousandth: the mirror flats and the mirage look there, so skip its noise.
-  If(d.y.greaterThan(0.006), () => {
-    // The veil: a milky sheet with slow structure, brighter toward the sun.
-    const p0 = d.xz.div(d.y.add(0.12)).mul(1.1);
-    // mat2(0.87, 0.49, -0.49, 0.87) * p, column-major
-    const p = vec2(p0.x.mul(0.87).sub(p0.y.mul(0.49)), p0.x.mul(0.49).add(p0.y.mul(0.87))).toVar();
-    const sheet = tFbm(p.mul(0.7).add(vec2(U.uTTime.mul(0.003), 0.0)));
-    const fibre = tFbm(vec2(p.x.mul(0.35), p.y.mul(3.2)).add(vec2(U.uTTime.mul(0.006), 1.7)));
-    const cov = float(0.22).add(smoothstep(0.35, 0.8, sheet).mul(0.3)).add(smoothstep(0.55, 0.85, fibre).mul(0.18))
-      .mul(smoothstep(0.0, 0.18, d.y));
-    const lit = pow(max(mu, 0.0), 5.0).mul(0.6).add(0.75);
-    col.assign(mix(col, U.uTVeil.mul(lit).mul(U.uTGain), cov.mul(0.5)));
-  });
-  // The sun through the veil: a white-hot core and a wide soft skirt.
-  const core = smoothstep(0.99985, 0.99993, mu);
-  const skirt = smoothstep(0.9990, 0.99993, mu);
-  col.addAssign(U.uTSunCol.mul(core.mul(7.0).add(skirt.mul(1.4))).mul(U.uTGain));
+/**
+ * The sky along `d`. `sun` adds the disc itself, for the eye: the environment map is made without it, because the sun light already stands
+ * for it there.
+ */
+export const tlSky = (d, { sun = true } = {}) => Fn(() => {
+  const air = tlAir(d).toVar();
+  // The pan's dust lies along the horizon and takes the foot of the clouds with it.
+  const col = mix(air, skyLight(d).mul(U.uTGain), smoothstep(-0.004, 0.05, d.y)).toVar();
+  if (sun) {
+    // Behind thin cloud: a white-hot patch with a soft edge, not a ruled disc.
+    const mu = dot(d, U.uTSunDir);
+    col.addAssign(U.uTSunCol.mul(smoothstep(0.99955, 0.99992, mu).mul(9.0).add(smoothstep(0.9965, 0.99992, mu).pow(3.0).mul(1.6))).mul(U.uTGain));
+  }
   const r = tlRanges(d).toVar();
-  col.assign(mix(col, r.rgb, r.a));
-  return col;
-});
+  return mix(col, r.rgb, r.a);
+})();
 
 // The haze a surface fades into, seen along d: the air in that azimuth.
-export const tlHaze = Fn(([d]) => tlAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.05), d.z))));
+export const tlHaze = d => tlAir(normalize(vec3(d.x, clamp(d.y, 0.0, 0.08), d.z)));
 
 /** Haze tuning. Salt-pan air is clear; the distance does the work. */
 export const tallowHazeUniforms = uniforms({
@@ -225,9 +203,9 @@ export const tallowHazeUniforms = uniforms({
 });
 
 /** A dome always centred on the camera that draws it. */
-export function createTallowSkyDome(radius = 900) {
+export function createTallowSkyDome(radius = 900, { sun = true } = {}) {
   const mat = skyMaterial(d => {
-    const c = tlSky(d).toVar();
+    const c = tlSky(d, { sun }).toVar();
     return c.add(tHash(screenCoordinate.xy.add(fract(U.uTTime))).sub(0.5).div(255.0));
   }, { name: 'tallow-sky', farPlane: false });
   // Centred on the camera: the world position is the camera's plus the dome's own, pinned to the far plane.
@@ -292,10 +270,17 @@ export function applyTallowAir(mat) {
 function veil(mat) {
   mat.uniforms.uSunDir.value = TALLOW_SUN;
   mat.uniforms.uSunColor.value = new THREE.Color('#fff4e2');
+  // As the Moon is seen by day: the sky is in front of it, so it can only add light to that sky, and cloud hides it (cloud is white,
+  // open sky is blue).
   veilCelestial(mat, (color, worldPos) => Fn(() => {
     const tD = normalize(worldPos.sub(cameraPosition)).toVar();
-    const tT = exp(float(-0.22).div(max(tD.y.add(0.02), 0.02)));
-    return color.mul(tT).mul(0.62).add(tlAir(tD));
+    const sky = skyLight(tD).mul(U.uTGain).toVar();
+    const white = min(sky.r, min(sky.g, sky.b)).div(max(max(sky.r, max(sky.g, sky.b)), 1e-3));
+    const open = float(1.0).sub(smoothstep(0.62, 0.92, white).mul(0.92));
+    const low = exp(float(-0.10).div(max(tD.y.add(0.02), 0.02)));
+    // No ruled edge: its own air thins the light toward the limb.
+    const limb = smoothstep(0.0, 0.55, dot(normalWorld, tD).negate());
+    return mix(tlAir(tD), sky, smoothstep(-0.004, 0.05, tD.y)).add(color.mul(open).mul(low).mul(limb).mul(0.38));
   })());
   mat.fog = false;
   return mat;
@@ -347,7 +332,7 @@ export function createTallowCelestials() {
  * light is the crust itself, throwing most of it back up under everything.
  */
 export function createTallowLights({ shadows }) {
-  const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 2.95);
+  const sun = new THREE.DirectionalLight(new THREE.Color('#fff0dc'), 3.6);
   sun.position.copy(TALLOW_SUN).multiplyScalar(160);
   sun.castShadow = Boolean(shadows);
   if (shadows) {
@@ -363,7 +348,7 @@ export function createTallowLights({ shadows }) {
   // Sky above, lit salt below. The bounce off the crust is warm and strong enough to lift every underside, but it
   // stays below the sky: at 1.15 with the ground term the brighter, every face read the same and the plant was flat
   // (realism pass, 2026-11-26). The environment map carries the sun-side brightening of the sky.
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#c2c2bd'), new THREE.Color('#bfb29b'), 0.92);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#b9c4d4'), new THREE.Color('#cbbfab'), 0.8);
   return { sun, hemi };
 }
 
@@ -408,11 +393,12 @@ export function followTallowShadow(sun, focus, step = 0) {
 export function createTallowEnvironment(renderer) {
   if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
-  const dome = createTallowSkyDome(100);
+  const dome = createTallowSkyDome(100, { sun: false });
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: TSKY.ground.clone().multiplyScalar(0.95) })
+    // The sunlit crust, as bright as the crust really is under that sun and sky.
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.60, 0.565, 0.51) })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

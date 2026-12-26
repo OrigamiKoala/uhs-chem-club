@@ -1,21 +1,22 @@
 /**
- * lanternfall/ground.js — Lanternfall's land: the terrain mesh, the lake's ice, the faces cut through moraine and
- * glacier beside the walk, the pressure ridges along the shore, the snout's ice cliff, and the far country.
+ * lanternfall/ground.js — Lanternfall's land: the terrain mesh, the lake's ice, the faces cut through moraine and glacier beside the walk, the
+ * pressure ridges along the shore, the snout's ice cliff and the crevasses. (The mountains are `vista.js`; how it all looks is `surfaces.js`.)
  *
- * ONE HEIGHT FUNCTION (`glacier-plan.js`): the mesh is drawn from `plan.surface`, which is the walk's floor inside an
- * open volume and the land everywhere else, the hill or the ice included over a room buried in it. Grid lines are
- * snapped onto every volume's sides and onto the lines a cut face stands between, so a face meets the ground at its
- * foot and at its top. The rooms that stand on the land (the caves on the lake ice, the crawler, the erratic) and
- * every door are cut out of the mesh; their shells draw their own floors.
+ * ONE HEIGHT FUNCTION (`glacier-plan.js`): the mesh is drawn from `plan.surface`, which is the walk's floor inside an open volume and the land
+ * everywhere else, the hill or the ice included over a room buried in it. Grid lines are snapped onto every volume's sides and onto the lines
+ * a cut face stands between, so a face meets the ground at its foot and at its top. The rooms that stand on the land (the caves on the lake
+ * ice, the crawler, the erratic) and every door are cut out of the mesh; their shells draw their own floors.
  *
  * Everything here is `phys: 'ground'` and arrives merged, one mesh per material.
  */
 
 import * as THREE from 'three';
 import {
-  LAKE, GLACIER, NUNATAK, EDGE, FACE_T, fbm2, ridge2, smooth, lakeE, glacierMask, glacierSurface, crevasseBend
+  LAKE, GLACIER, NUNATAK, EDGE, FACE_T, PAD, SPAWN, fbm2, smooth, lakeE, glacierMask, glacierSurface, crevasseBend
 } from './glacier-plan.js';
-import { Buckets, rng } from './kit.js';
+import { Buckets, rng, slabGeometry, coarse, facets } from './kit.js';
+import { joined, NEAR_END } from './vista.js';
+import { pieceGeometry } from './pictures.js';
 
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
@@ -39,62 +40,67 @@ function axisLines(core, step, reach, snaps) {
 }
 
 /* ======================================================================
-   WHAT THE GROUND IS MADE OF (vertex colour)
+   WHAT THE GROUND IS MADE OF
+   `lay` says what may lie at a vertex (surfaces.js): x trodden, y bare ice, z rock (below nought: the nunatak's bedrock, above: till), w which way
+   the path runs (0 along z, 1 along x). `color` is the same thing as one plain colour, for the light bake and the 3D Off map.
    ====================================================================== */
 
 const C = {
-  snow: [0.86, 0.91, 0.95],
-  drift: [0.93, 0.96, 0.98],
-  trod: [0.70, 0.76, 0.80],
-  rut: [0.52, 0.58, 0.63],
-  glacier: [0.74, 0.84, 0.92],
-  blue: [0.36, 0.55, 0.70],
-  deep: [0.16, 0.27, 0.38],
-  rubble: [0.40, 0.40, 0.41],
-  till: [0.52, 0.51, 0.50],
-  rock: [0.20, 0.21, 0.23],
-  bed: [0.10, 0.14, 0.18]
+  snow: [0.80, 0.835, 0.865], trod: [0.62, 0.66, 0.70], ice: [0.44, 0.62, 0.72], till: [0.15, 0.145, 0.14], rock: [0.10, 0.098, 0.098], bed: [0.05, 0.08, 0.10]
 };
 
-function groundTint(x, z, y, slope, plan) {
+const segDist = (x, z, a, b) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return [Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), Math.abs(dx) > Math.abs(dz) ? 1 : 0];
+};
+/** Where people have walked over the yard and the turn: the pad, the landing's foot, the ways out. */
+const TRACKS = [
+  [PAD, [SPAWN[0], SPAWN[2]]], [[SPAWN[0], SPAWN[2]], [22, 31]], [[22, 31], [45, 31]], [PAD, [44, 40]], [[44, 40], [45, 30]],
+  [[SPAWN[0], SPAWN[2]], [-24, 33]], [[-24, 33], [-24, 29]], [[-24, 33], [-42, 36]], [[-42, 36], [-53, 38]], [[-53, 38], [-53, 46]], [[-53, 38], [-57, 29]], [PAD, [-24, 40]]
+];
+
+function groundLay(x, z, slope, plan) {
   const v = plan.volumeAt(x, z);
-  let c;
+  const n = fbm2(x * 0.35, z * 0.35, 31, 3);
   if (v && ['yard', 'path', 'ramp'].includes(v.kind)) {
-    // Packed, trodden snow: the line the sledges and boots take is darker and ridged with ruts.
-    const r = v.rect;
-    const along = (r.maxX - r.minX) > (r.maxZ - r.minZ) ? 'x' : 'z';
-    const across = along === 'x' ? (z - (r.minZ + r.maxZ) / 2) / ((r.maxZ - r.minZ) / 2) : (x - (r.minX + r.maxX) / 2) / ((r.maxX - r.minX) / 2);
-    const lane = 1 - smooth(0.25, 0.75, Math.abs(across));
-    const ruts = Math.pow(Math.abs(Math.sin(across * 9.5)), 6) * lane;
-    c = mix3(C.drift, C.trod, lane * 0.65 + fbm2(x * 0.3, z * 0.3, 31, 2) * 0.15);
-    c = mix3(c, C.rut, ruts * 0.45);
-  } else if (lakeE(x, z) < 0.98) {
-    c = C.bed;
-  } else {
-    const gm = glacierMask(x, z);
-    const rn = Math.hypot(x - NUNATAK.x, z - NUNATAK.z);
-    // Snow lies on what is flat; what is steep shows what the land is made of.
-    const bare = smooth(0.18, 0.5, slope);
-    let under;
-    if (rn < NUNATAK.r * 1.05) under = mix3(C.rock, C.rubble, fbm2(x * 0.2, z * 0.2, 37, 2) * 0.4);
-    else if (gm > 0.5) {
-      // Glacier ice where the wind has scoured the snow off: blue-white.
-      under = mix3(C.glacier, C.blue, 0.35);
-    } else under = mix3(C.till, C.rubble, fbm2(x * 0.12, z * 0.12, 41, 3));
-    const flatSnow = gm > 0.5 && rn > NUNATAK.r ? C.glacier : C.snow;
-    c = mix3(flatSnow, under, bare);
-    // Wind drifts in the lee of the moraines.
-    c = mix3(c, C.drift, (1 - bare) * fbm2(x * 0.04, z * 0.04, 43, 2) * 0.35);
+    const r = v.rect, along = (r.maxX - r.minX) > (r.maxZ - r.minZ) ? 1 : 0;
+    if (v.id === 'yard' || v.id === 'sw-turn') {
+      let best = 1e9, dir = 0;
+      for (const [a, b] of TRACKS) { const [d, w] = segDist(x, z, a, b); if (d < best) { best = d; dir = w; } }
+      best = Math.min(best, Math.max(0, Math.hypot(x - PAD[0], z - PAD[1]) - plan.PAD_R - 1.2));
+      return [Math.max(0, 1 - smooth(0.9, 3.2, best + (n - 0.5) * 2.4)) * 0.95, 0, 0, dir];
+    }
+    const across = along ? (z - (r.minZ + r.maxZ) / 2) / ((r.maxZ - r.minZ) / 2) : (x - (r.minX + r.maxX) / 2) / ((r.maxX - r.minX) / 2);
+    const narrow = Math.min(r.maxX - r.minX, r.maxZ - r.minZ) < 7;
+    const lane = narrow ? 1 - smooth(0.75, 1.0, Math.abs(across)) * 0.5 : 1 - smooth(0.16, 0.62, Math.abs(across + (n - 0.5) * 0.7));
+    // The crossing is on the glacier: the wind keeps the ice bare in places beside the track.
+    const ice = glacierMask(x, z) > 0.9 ? smooth(0.52, 0.68, fbm2(x * 0.16, z * 0.16, 37, 3)) * (1 - lane) : 0;
+    return [lane, ice, 0, along];
   }
-  const grain = 0.94 + fbm2(x * 0.5, z * 0.5, 101, 2) * 0.1;
-  return [c[0] * grain, c[1] * grain, c[2] * grain];
+  const gm = glacierMask(x, z), rn = Math.hypot(x - NUNATAK.x, z - NUNATAK.z);
+  const onLand = 1 - smooth(120, NEAR_END - 10, Math.hypot(x - LAKE.x, z - LAKE.z));
+  if (rn < NUNATAK.r + 4 && gm < 0.98) return [0, 0, -Math.max(smooth(0.10, 0.34, slope), 0.02), 0];
+  // The ridge heaped on the lake is broken ice under snow.
+  if (lakeE(x, z) < 1.12 && z > GLACIER.snout + 2) return [0, smooth(0.16, 0.42, slope) * 0.8, 0, 0];
+  if (gm > 0.5) return [0, Math.max(smooth(0.05, 0.25, slope) * 0.9, smooth(0.54, 0.70, fbm2(x * 0.055, z * 0.055, 39, 3)) * 0.85) * onLand, 0, 0];
+  // The outwash plain's channels, frozen, winding south from the yard.
+  let ch = 0;
+  if (z > 70 && x > -70 && x < 70) for (let k = 0; k < 5; k++) ch = Math.max(ch, 1 - smooth(1.2, 3.4, Math.abs(x - (-34 + k * 17 + Math.sin(z * 0.045 + k * 2.1) * 11 + Math.sin(z * 0.13 + k) * 3)) - 1));
+  // Snow lies on what is flat; what is steep, and what the wind has blown clear on the moraines' crests, shows what the land is made of.
+  return [0, ch * smooth(70, 80, z) * 0.9, Math.max(smooth(0.10, 0.36, slope), smooth(0.60, 0.80, fbm2(x * 0.09, z * 0.09, 41, 3)) * 0.55 * smooth(-70, -20, -z + 0)) * onLand, 0];
+}
+
+function layColour([trod, ice, rock]) {
+  let c = mix3(C.snow, C.trod, trod);
+  c = mix3(c, C.ice, ice);
+  return mix3(c, rock < 0 ? C.rock : C.till, smooth(0.3, 0.7, Math.abs(rock)));
 }
 
 /* ======================================================================
    TERRAIN MESH
    ====================================================================== */
 
-export function buildTerrainGeometry(plan) {
+export function buildTerrainGeometry(plan, { step = 1.5 } = {}) {
   const holes = plan.holes();
   const snapX = [], snapZ = [];
   for (const v of plan.volumes) {
@@ -108,12 +114,14 @@ export function buildTerrainGeometry(plan) {
     }
   }
   for (const h of holes) { snapX.push(h.minX, h.maxX); snapZ.push(h.minZ, h.maxZ); }
-  const xs = axisLines(104, 3, 900, snapX);
-  const zs = axisLines(104, 3, 900, snapZ);
+  const xs = axisLines(104, step, NEAR_END + 12, snapX);
+  const zs = axisLines(104, step, NEAR_END + 12, snapZ);
   const nx = xs.length, nz = zs.length;
 
   const inHole = (x, z) => holes.some(h => x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ);
   const onRim = (x, z) => holes.some(h => x >= h.minX - 0.05 && x <= h.maxX + 0.05 && z >= h.minZ - 0.05 && z <= h.maxZ + 0.05);
+
+  const atWalk = (x, z) => plan.openVols.some(({ rect: r }) => x > r.minX - 0.06 && x < r.maxX + 0.06 && z > r.minZ - 0.06 && z < r.maxZ + 0.06);
 
   const pos = new Float32Array(nx * nz * 3);
   const uv = new Float32Array(nx * nz * 2);
@@ -121,9 +129,10 @@ export function buildTerrainGeometry(plan) {
     const z = zs[j];
     for (let i = 0; i < nx; i++) {
       const x = xs[i];
-      const y = onRim(x, z) && !plan.volumeAt(x, z) ? plan.landHeight(x, z) : plan.surface(x, z);
+      // A line a hair outside a doorway is the doorway's: the land must not lean in from it.
+      const y = !plan.volumeAt(x, z) && onRim(x, z) && !atWalk(x, z) ? plan.landHeight(x, z) : plan.surface(x, z);
       const k = j * nx + i;
-      pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+      pos[k * 3] = x; pos[k * 3 + 1] = joined(y, x, z); pos[k * 3 + 2] = z;
       uv[k * 2] = x * 0.09; uv[k * 2 + 1] = z * 0.09;
     }
   }
@@ -132,9 +141,11 @@ export function buildTerrainGeometry(plan) {
     const zc = (zs[j] + zs[j + 1]) * 0.5;
     for (let i = 0; i < nx - 1; i++) {
       const xc = (xs[i] + xs[i + 1]) * 0.5;
-      if (inHole(xc, zc)) continue;
+      if (Math.hypot(xc - LAKE.x, zc - LAKE.z) > NEAR_END || inHole(xc, zc)) continue;
       const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      idx.push(a, c, b, b, c, d);
+      // Split along the diagonal the land bends least across, or a slope's foot would show as a row of teeth.
+      const Y = k => pos[k * 3 + 1];
+      if (Math.abs(Y(a) - Y(d)) < Math.abs(Y(b) - Y(c))) idx.push(a, c, d, a, d, b); else idx.push(a, c, b, b, c, d);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -143,13 +154,15 @@ export function buildTerrainGeometry(plan) {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   const norm = geo.attributes.normal;
-  const col = new Float32Array(nx * nz * 3);
+  const col = new Float32Array(nx * nz * 3), lay = new Float32Array(nx * nz * 4);
   for (let k = 0; k < nx * nz; k++) {
-    const slope = 1 - Math.max(0, norm.getY(k));
-    const [r, g, b] = groundTint(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], slope, plan);
-    col[k * 3] = r; col[k * 3 + 1] = g; col[k * 3 + 2] = b;
+    const l = groundLay(pos[k * 3], pos[k * 3 + 2], 1 - Math.max(0, norm.getY(k)), plan);
+    lay.set(l, k * 4);
+    col.set(lakeE(pos[k * 3], pos[k * 3 + 2]) < 0.98 && pos[k * 3 + 1] < 0 ? C.bed : layColour(l), k * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('lay', new THREE.BufferAttribute(lay, 4));
+  geo.setAttribute('shade', new THREE.BufferAttribute(new Float32Array(nx * nz).fill(1), 1));
   return geo;
 }
 
@@ -180,7 +193,7 @@ export function buildLakeGeometry(plan) {
       if (lakeE(cx, cz) > 1.04) continue;
       if (holes.some(h => cx > h.minX - 0.8 && cx < h.maxX + 0.8 && cz > h.minZ - 0.8 && cz < h.maxZ + 0.8)) continue;
       // Under the snout the lake's ice runs in under the cliff; the land is higher there anyway.
-      if (plan.landHeight(cx, cz) > LAKE.ice - 0.05) continue;
+      if (plan.landHeight(cx, cz) > LAKE.ice + 0.9) continue;
       const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
       idx.push(a, c, b, b, c, d);
     }
@@ -190,6 +203,10 @@ export function buildLakeGeometry(plan) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
+  const n = pos.length / 3, shore = new Float32Array(n);
+  for (let k = 0; k < n; k++) shore[k] = smooth(0.80, 1.02, lakeE(pos[k * 3], pos[k * 3 + 2]));
+  geo.setAttribute('shore', new THREE.BufferAttribute(shore, 1));
+  geo.setAttribute('shade', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
   return geo;
 }
 
@@ -197,63 +214,77 @@ export function buildLakeGeometry(plan) {
    CUT FACES, SHORE RIDGES, THE SNOUT
    ====================================================================== */
 
-/** Ice in section: white firn over blue ice, with dark bands of dirt where old surfaces were buried. */
-function iceSection(x, y, z) {
-  const band = Math.sin(y * 1.9 + fbm2(x * 0.1, z * 0.1, 51, 2) * 3);
-  let c = mix3([0.80, 0.88, 0.94], [0.42, 0.62, 0.78], smooth(0.4, -0.6, band));
-  if (Math.abs(Math.sin(y * 0.55 + x * 0.02)) < 0.06) c = mix3(c, [0.32, 0.33, 0.35], 0.6);
+/** Glacier ice in section: white, bubbly layers over clear blue ones, and here and there a thin dark one where the dust of a summer lies buried. */
+export function iceSection(x, y, z) {
+  const t = y + fbm2(x * 0.08, z * 0.08, 51, 2) * 5 + (x + z) * 0.05;
+  const band = fbm2(t * 0.9, 3.7, 53, 3);
+  let c = mix3([0.78, 0.84, 0.87], [0.46, 0.66, 0.76], smooth(0.42, 0.70, band));
+  const dirt = smooth(0.965, 0.995, Math.sin(t * 0.83 + 1.2)) * smooth(0.45, 0.6, fbm2(x * 0.12, z * 0.12 + y * 0.1, 57, 2));
+  if (dirt > 0) c = mix3(c, [0.17, 0.165, 0.16], dirt * 0.75);
   return c;
 }
-
-/** Moraine in section: boulders and cobbles in grey till, the cobbles darker and the till pale with frost. */
-function tillSection(x, y, z) {
-  const w = fbm2(x * 0.9 + z * 0.9, y * 1.1, 61, 3);
-  let c = mix3([0.55, 0.54, 0.52], [0.30, 0.30, 0.31], smooth(0.55, 0.7, w));
-  if (fbm2(x * 0.3 + z * 0.3, y * 0.3, 63, 2) > 0.62) c = mix3(c, [0.82, 0.86, 0.9], 0.5);
-  return c;
-}
+/** Moraine in section: grey till, frosted in places. The stones are in its picture (skin `till`). */
+export const tillSection = (x, y, z) => { const k = 1.5 + fbm2(x * 0.3 + z * 0.3, y * 0.3, 63, 2) * 0.6; return [k, k, k * 1.01]; };
 
 /**
- * Every cut face (`plan.cutFaces()`): a sheet from below the floor to the land's top, set back behind the volume's
- * side and roughened away from the walk (never into it), painted as the ice or the moraine it is cut through.
+ * Every cut face (`plan.cutFaces()`): a sheet from below the floor to the land's top, set back behind the volume's side and broken away from the
+ * walk (never into it): ice in flat facets with cracks between them, till in lumps.
  */
 export function buildCutFaces(ctx, plan) {
-  const b = new Buckets();
-  for (const f of plan.cutFaces()) {
+  const b = new Buckets(), cell = ctx.t4 ? 0.3 : 0.7;
+  const cuts = plan.cutFaces(), key = q => q.map(v => v.toFixed(2)).join(), shared = new Map();
+  for (const f of cuts) for (const q of [f.a, f.b]) shared.set(key(q), (shared.get(key(q)) || 0) + 1);
+  for (const f of cuts) {
     const [ax, az] = f.a, [bx, bz] = f.b;
     const ox = -f.dirX, oz = -f.dirZ;       // out of the walk, into the land
     const len = Math.hypot(bx - ax, bz - az);
-    const nu = Math.max(2, Math.round(len / 0.7));
+    const nu = Math.max(2, Math.round(len / cell));
     const lo = Math.min(...f.floor) - 0.4;
     const hiA = f.top[0] + 0.15, hiB = f.top[1] + 0.15;
-    const nv = Math.max(2, Math.round((Math.max(hiA, hiB) - lo) / 0.7));
-    const key = f.ice ? 'faceIce' : 'faceTill';
+    const nv = Math.max(2, Math.round((Math.max(hiA, hiB) - lo) / cell));
+    const openA = shared.get(key(f.a)) < 2, openB = shared.get(key(f.b)) < 2;
+    // The land's own height behind the face, column by column.
+    const topAt = u => plan.landHeight(ax + (bx - ax) * u + ox * (FACE_T + 0.08), az + (bz - az) * u + oz * (FACE_T + 0.08));
     // The winding faces INTO the walk.
     const flip = (f.dirX * (bz - az) - f.dirZ * (bx - ax)) > 0;
-    b.sheet(key, nu, nv, (u0, v) => {
+    b.sheet(f.ice ? 'faceIce' : 'faceTill', nu, nv, (u0, v) => {
       const u = flip ? 1 - u0 : u0;
       const x = ax + (bx - ax) * u, z = az + (bz - az) * u;
-      const top = hiA + (hiB - hiA) * u;
+      const top = topAt(u) + 0.12;
       const y = lo + (top - lo) * v;
-      const rough = (f.ice ? 0.18 : 0.32) * fbm2(x * 0.9 + z * 0.9, y * 0.9, 7, 2) + 0.06;
-      const inset = 0.04 + Math.min(FACE_T - 0.06, rough) * smooth(0, 0.08, v) * smooth(1, 0.92, v);
+      const s = x + z;
+      const rough = f.ice ? 0.44 * facets(s / 1.5, y / 2.1, 7) : 0.46 * Math.pow(fbm2(s * 0.8, y * 0.8, 9, 4), 1.2);
+      const inset = 0.03 + Math.min(FACE_T - 0.06, rough) * smooth(0, 0.08, v) * smooth(1, 0.94, v);
       return [x + ox * inset, y, z + oz * inset];
     }, f.ice ? iceSection : tillSection);
+    // The snow that has settled along the top, banked back on the land and rounded over the edge, thicker here and thinner there.
+    const lip = 9, thick = (s) => 0.10 + 0.42 * Math.pow(fbm2(s * 0.55, 3.3, 11, 3), 1.5);
+    b.sheet('snow', nu, lip, (u0, v) => {
+      const u = flip ? 1 - u0 : u0, x = ax + (bx - ax) * u, z = az + (bz - az) * u, s = x + z, top = topAt(u), end = Math.min(openA ? u * len : 9, openB ? (1 - u) * len : 9), h = thick(s) * smooth(0, 1.4, end);
+      // From over the front (v 0) up and back to the land (v 1).
+      const a = Math.min(1, v / 0.55) * Math.PI / 2, back = Math.max(0, (v - 0.55) / 0.45);
+      const out = 0.05 + 0.34 * (1 - Math.sin(Math.PI / 2 - a)) + back * 1.5 + 0.5 * smooth(1.2, 0, end), X = x + ox * out, Z = z + oz * out;
+      const land = back > 0 ? plan.surface(X, Z) : top;
+      const drop = (0.25 + 0.9 * fbm2(s * 1.3, 9.1, 13, 2)) * (1 - Math.min(1, v / 0.55));
+      return [X, (back > 0 ? Math.max(top + h, land + 0.02) * (1 - back) + (land - 0.03) * back : top + h * Math.sin(a) - drop * Math.cos(a) * 0.5), Z];
+    });
   }
-  return b.build(ctx.M, 'lanternfall-cut-faces', { shadows: false });
+  return b.build(ctx.M, 'lanternfall-cut-faces', { shadows: false, cell: 48 });
 }
 
 /**
- * The shore's pressure ridges: slabs of lake ice broken by the push of the glacier, tilted and piled along the
- * edges of the walk that look down to the lake. Each slab stands on the land beyond the edge, never in the walk.
+ * The shore's pressure ridges: plates of lake ice broken by the push of the glacier, tilted and piled along the edges of the walk that look down
+ * to the lake. Each stands on the land beyond the edge, never in the walk.
  */
 export function buildShoreRidges(ctx, plan) {
   const b = new Buckets();
   const r = rng(907);
   const placed = [];
+  let k = 0;
+  const plate = (L, T, W, p, e) => { const g = slabGeometry(L, T, W, 1200 + k++); g.rotateX(e[0]).rotateY(e[1]).rotateZ(e[2]); g.translate(...p); b.add('slab', g); };
   for (const e of plan.shoreEdges()) {
     const n = 1 + Math.floor(r() * 2.4);
-    for (let k = 0; k < n; k++) {
+    for (let i = 0; i < n; i++) {
       const off = 1.4 + r() * 3.2;
       const along = (r() - 0.5) * 1.6;
       const px = e.at[0] + e.out[0] * off + e.out[1] * along;
@@ -264,55 +295,137 @@ export function buildShoreRidges(ctx, plan) {
       const gy = plan.landHeight(px, pz);
       // Only on the lake or the shore bank: never up on a moraine.
       if (gy > e.floor - 0.5) continue;
-      const L = 1.4 + r() * 2.0, W = 1.0 + r() * 1.4, T = 0.25 + r() * 0.2;
-      const yaw = Math.atan2(e.out[0], e.out[1]) + (r() - 0.5) * 0.9;
-      const tilt = 0.35 + r() * 0.7;
-      b.chunk('slab', [L, T, W], [px, gy + Math.sin(tilt) * W * 0.32, pz], [tilt * (r() < 0.5 ? 1 : -1), yaw, (r() - 0.5) * 0.4], { round: 0.55, wear: 0.05, chip: 0.12 });
+      const L = 1.3 + r() * 2.0, W = 1.0 + r() * 1.4, T = 0.16 + r() * 0.2;
+      const yaw = Math.atan2(e.out[0], e.out[1]) + (r() - 0.5) * 1.3;
+      const tilt = 0.25 + r() * 0.9;
+      plate(L, T, W, [px, gy + Math.sin(tilt) * W * 0.32, pz], [tilt * (r() < 0.5 ? 1 : -1), yaw, (r() - 0.5) * 0.5]);
       placed.push([px, pz]);
     }
   }
-  // The open ridge out on the lake: a line of rafted slabs across the ice from the snout's foot toward the south-east.
-  for (let i = 0; i < 46; i++) {
-    const t = i / 45;
-    const px = -20 + t * 46 + (r() - 0.5) * 2.5, pz = -9 + t * 22 + (r() - 0.5) * 2.5;
+  // The open ridge out on the lake: plates rafted over one another across the ice from the snout's foot toward the south-east, with the rubble
+  // they broke into along both sides of it.
+  for (let i = 0; i < 150; i++) {
+    const t = i / 149, big = i % 3 === 0;
+    const px = -20 + t * 46 + (r() - 0.5) * 2.5, pz = -9 + t * 22 + Math.sin(t * 9) * 1.6 + (r() - 0.5) * (big ? 2.2 : 5);
     if (lakeE(px, pz) > 0.86 || plan.inBuilt(px, pz, 3)) continue;
-    const L = 1.6 + r() * 2.4, W = 1.0 + r() * 1.6;
-    b.chunk('slab', [L, 0.3, W], [px, LAKE.ice + 0.2 + r() * 0.5, pz], [0.4 + r() * 0.8, Math.atan2(46, 22) + (r() - 0.5), (r() - 0.5) * 0.5], { round: 0.55, wear: 0.05, chip: 0.12 });
+    const L = big ? 1.3 + r() * 2.2 : 0.3 + r() * 0.6, W = L * (0.55 + r() * 0.4), T = big ? 0.18 + r() * 0.14 : 0.12 + r() * 0.12;
+    plate(L, T, W, [px, LAKE.ice + (big ? 0.1 + r() * 0.5 : T * 0.4), pz], [(big ? 0.25 + r() * 0.8 : (r() - 0.5) * 0.5) * (r() < 0.5 ? 1 : -1), Math.atan2(46, 22) + (r() - 0.5) * 1.6, (r() - 0.5) * 0.5]);
   }
-  return b.build(ctx.M, 'lanternfall-shore-ridges', { shadows: ctx.t4 });
+  // Beside each cave's door, plates that stand on end and hold the ridge back from the way in.
+  for (const v of plan.doorVols.filter(q => q.id === 'door-1' || q.id === 'door-9')) {
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
+      const T = 0.3 + r() * 0.25, H = 6.6 - i * 0.85 + r() * 0.5, W = 1.3 + r() * 0.5;
+      const x = (s < 0 ? v.rect.minX : v.rect.maxX) + s * (0.5 + T / 2 + r() * 0.25), z = v.rect.maxZ + 0.3 + i * 0.8;
+      const g = slabGeometry(W, H, T, 1500 + k++); g.rotateY(Math.PI / 2 + (r() - 0.5) * 0.25).rotateZ(-s * (0.02 + r() * 0.05)); g.translate(x + s * 0.12, plan.height(x - s * 1.2, z) + H / 2 - 0.5, z);
+      b.add('slab', g);
+    }
+  }
+  // The two ridges with the caves in them: plates standing out of the snow all over, thickest where the heap is steepest.
+  for (const v of plan.roomVols.filter(q => q.id === 'room-1' || q.id === 'room-9')) {
+    const R = v.rect;
+    for (let i = 0; i < 720; i++) {
+      const x = R.minX - 6 + r() * (R.maxX - R.minX + 12), z = R.minZ - 6 + r() * (R.maxZ - R.minZ + 12);
+      const L = 0.5 + Math.pow(r(), 2) * 2.4, pad = L * 0.75;
+      if (plan.openVols.some(o => x > o.rect.minX - pad && x < o.rect.maxX + pad && z > o.rect.minZ - pad && z < o.rect.maxZ + pad)) continue;
+      if (plan.doorVols.some(o => x > o.rect.minX - 0.6 - pad && x < o.rect.maxX + 0.6 + pad && z > o.rect.minZ - 0.6 - pad && z < o.rect.maxZ + 0.6 + pad)) continue;
+      const y = plan.landHeight(x, z);
+      const inside = x > R.minX - 2.3 && x < R.maxX + 2.3 && z > R.minZ - 2.3 && z < R.maxZ + 2.3;
+      // Over the room only small ones, or the roof would show them from below; on the flanks they stand up.
+      if (y < 0.15 || (inside && (L > 1.3 || y < v.floor.y0 + 5.6)) || plan.rooms.some(q => q.id !== v.id && x > q.rect.minX - 3 && x < q.rect.maxX + 3 && z > q.rect.minZ - 3 && z < q.rect.maxZ + 3)) continue;
+      const e = 0.6, sx = plan.landHeight(x + e, z) - plan.landHeight(x - e, z), sz = plan.landHeight(x, z + e) - plan.landHeight(x, z - e);
+      const T = 0.14 + r() * 0.2, W = L * (0.55 + r() * 0.45), tilt = inside ? 0.15 + r() * 0.35 : 0.35 + r() * 0.8;
+      plate(L, T, W, [x, y + (inside ? T * 0.6 : Math.sin(tilt) * W * 0.22), z], [tilt * (r() < 0.75 ? 1 : -1), Math.atan2(-sx, -sz) + (r() - 0.5) * 1.1, (r() - 0.5) * 0.35]);
+    }
+  }
+  return b.build(ctx.M, 'lanternfall-shore-ridges', { shadows: ctx.t4, cell: 48 });
 }
 
-/** The snout: the glacier's end as a cliff of ice standing on the lake, its top broken into seracs. */
-export function buildSnout(ctx) {
+/** Where a bench's filmed intro stands its prop by a wall (`src/npc/intros/spots.js`): no bank there. x, z, half width. */
+const KEEP_OPEN = [[-54.25, 7.25, 1.5]];
+
+/**
+ * What has come down and drifted at the foot of the rooms' headwalls, on both sides of their doors: a bank from high on the wall out over the edge
+ * of the walk, with stones or blocks of ice in it. `colliders`: the walk's new edge.
+ */
+export function buildDrifts(ctx, plan) {
+  const b = new Buckets(), r = rng(3391), colliders = [];
+  const forms = [6, 10].map(n => { const g = pieceGeometry('boulderb'); g.deleteAttribute('uv'); return coarse(g, n); }), rock = s => forms[s > 0.3 ? 1 : 0].clone();
+  const KIND = { 'room-2': 'faceTill', 'room-3': 'snow', 'room-7': 'faceTill', 'room-8': 'snow' };
+  for (const rm of plan.rooms) {
+    const mat = KIND[rm.id];
+    if (!mat) continue;
+    // Every one of these doors is in a side that runs along z.
+    const out = rm.door.side === 'minX' ? -1 : 1, x0 = (out < 0 ? rm.rect.minX : rm.rect.maxX) + out * 0.8, floor = z => plan.height(x0 + out * 0.6, z);
+    for (const s of [-1, 1]) {
+      const zA = s < 0 ? rm.door.lo - 0.85 : rm.door.hi + 0.85, zB = s < 0 ? rm.rect.minZ - 2.4 : rm.rect.maxZ + 2.4, len = Math.abs(zB - zA);
+      const open = t => KEEP_OPEN.reduce((k, [x, z, w]) => (Math.abs(x - x0) > 5 ? k : k * smooth(w, w + 2.4, Math.abs(zA + (zB - zA) * (t / len) - z))), 1);
+      const kept = KEEP_OPEN.some(([x, z]) => Math.abs(x - x0) < 5 && (z - zA) * s > 0), thin = (t, v) => (kept ? v * (1 - open(t)) : 0);
+      const deep = t => ((1.15 + 1.35 * fbm2(t * 0.45, s + rm.floor, 121, 3)) * open(t) + thin(t, 0.3)) * smooth(0, 1.6, t) * smooth(0, 1.2, len - t);
+      const low = (mat === 'snow' ? 0.5 : 1) * (kept ? 0.45 : 1);
+      const high = t => low * (1.6 + 3.8 * fbm2(t * 0.33, s * 3 + rm.floor, 123, 3)) * smooth(0, 3.4, t) * smooth(-0.6, 3.2, len - t) * open(t) + thin(t, 0.32) * smooth(0, 1.6, t);
+      const nu = Math.round(len / 0.22), at = (t, q) => {
+        const z = zA + (zB - zA) * (t / len), D = deep(t), H = high(t);
+        const lump = (fbm2(z * 1.1, q * D * 1.1, 125, 3) - 0.5) * 0.5 * Math.sin(Math.PI * Math.min(1, q * 1.1));
+        return [x0 - out * 0.5 + out * (0.5 + D) * q, floor(z) - 0.06 + H * Math.pow(1 - q, 1.35) + lump * Math.min(1, H), z];
+      };
+      b.sheet(mat, nu, 14, (u, q) => at((s * out > 0 ? 1 - u : u) * len, q), mat === 'faceTill' ? tillSection : null);
+      for (let i = 0; i < 16; i++) {
+        const t = 1 + r() * (len - 1.6), q = 0.35 + r() * 0.6, D = deep(t);
+        if (D < 0.7) continue;
+        const [x, y, z] = at(t, q), size = 0.16 + Math.pow(r(), 2) * 0.42;
+        if (Math.abs(x - x0) + size > D * 0.95 + 0.1) continue;
+        if (rm.id === 'room-3') { const g = slabGeometry(size, size * 0.7, size * 0.8, 7000 + i); g.rotateX((r() - 0.5)).rotateY(r() * 6); g.translate(x, y + size * 0.1, z); b.add('slab', g); }
+        else {
+          const g = rock(size);
+          g.scale(size * 0.6, size * 0.6, size * 0.6).rotateY(r() * 6.28).rotateX((r() - 0.5) * 0.8); g.translate(x, y - size * 0.18, z); b.add('boulder', g);
+        }
+      }
+      for (let t = 0.6; t < len - 0.5; t += 1.2) {
+        const D = Math.max(deep(t), deep(t + 0.6), deep(Math.min(len, t + 1.2))) * 0.82, z = zA + (zB - zA) * (t / len), z2 = zA + (zB - zA) * (Math.min(len, t + 1.2) / len);
+        if (D > 0.35) colliders.push({ minX: Math.min(x0, x0 + out * D), maxX: Math.max(x0, x0 + out * D), minZ: Math.min(z, z2), maxZ: Math.max(z, z2) });
+      }
+    }
+  }
+  const group = b.build(ctx.M, 'lanternfall-drifts', { shadows: ctx.t4, cell: 48 });
+  return { group, colliders };
+}
+
+/**
+ * The snout: the glacier's end as a cliff of ice standing on the lake. Ice breaks off it along the cracks it was carried here with, so the face is
+ * a wall of upright blocks, each broken off at its own depth and its own slant, its top a broken edge, with what fell last lying at its foot.
+ */
+export function buildSnout(ctx, plan) {
   const b = new Buckets();
-  const x0 = GLACIER.west - 2, x1 = GLACIER.east + 2;
-  const nu = Math.round((x1 - x0) / 0.55);
-  b.sheet('faceIce', nu, 30, (u, v) => {
+  const x0 = GLACIER.west - 2, x1 = GLACIER.east + 2, cell = ctx.t4 ? 0.26 : 0.6;
+  const nu = Math.round((x1 - x0) / cell), nv = ctx.t4 ? 64 : 28;
+  b.sheet('snoutIce', nu, nv, (u, v) => {
     const x = x0 + (x1 - x0) * u;
     const edge = smooth(x0, x0 + 6, x) * smooth(x1, x1 - 6, x);
-    const top = LAKE.ice + (glacierSurface(x, GLACIER.snout) + 0.4 - LAKE.ice) * edge;
-    const serac = (ridge2(x * 0.35, 3.1, 81, 2) - 0.5) * 2.4 * edge;
-    const y = LAKE.ice - 0.3 + (top + serac + 0.3) * v;
-    // Melt flutes: the face is scalloped into vertical runnels where meltwater ran down it in summer, wandering a
-    // little. The ribs between them stand at most FLUTE proud of where the face stood before; the runnels are cut back
-    // from there, never behind the land's own cliff (which would show through).
-    const FLUTE = 0.77;
-    const wander = fbm2(x * 0.08, y * 0.12, 85, 2) * 4;
-    const flute = 0.55 * Math.pow(Math.abs(Math.sin(x * 0.85 + wander)), 0.7) + 0.22 * Math.pow(Math.abs(Math.sin(x * 2.6 + wander * 1.7)), 0.8);
-    const z = GLACIER.snout + 1.1 + (fbm2(x * 0.25, y * 0.2, 83, 2) - 0.5) * 1.6 * smooth(0, 0.3, v) + (FLUTE - flute) * smooth(0, 0.12, v) * edge;
+    const top = LAKE.ice + (glacierSurface(x, GLACIER.snout) + 0.2 - LAKE.ice) * edge;
+    const block = facets(x / 3.1, 0.5, 81) * 2.6 * edge;
+    const y = LAKE.ice - 0.3 + (top - block * 0.8 + 0.3) * v;
+    const d = facets(x / 3.1, y / 9.0 + 0.5, 81) * 1.05 + facets(x / 1.15, y / 2.3, 83) * 0.42 + fbm2(x * 0.9, y * 0.7, 85, 3) * 0.16;
+    const z = GLACIER.snout + 1.5 + (1.65 - d) * (0.55 + 0.45 * smooth(0, 0.3, v)) * edge - smooth(0.96, 1, v) * 1.3 * edge;
     return [x, y, z];
   }, iceSection);
+  // The blocks at its foot.
+  const r = rng(4471);
+  for (let i = 0; i < 110; i++) {
+    const x = x0 + 5 + r() * (x1 - x0 - 10), s = 0.25 + Math.pow(r(), 3) * 1.7, z = GLACIER.snout + 3.0 + s * 0.6 + Math.pow(r(), 2) * 3.6;
+    if (plan.inBuilt(x, z, 2) || plan.volumeAt(x, z)) continue;
+    const g = slabGeometry(s, s * (0.55 + r() * 0.4), s * (0.6 + r() * 0.4), 5000 + i);
+    g.rotateX((r() - 0.5) * 0.9).rotateY(r() * 6).rotateZ((r() - 0.5) * 0.9); g.translate(x, LAKE.ice + s * 0.16, z);
+    b.add('slab', g);
+  }
   return b.build(ctx.M, 'lanternfall-snout', { shadows: false });
 }
 
 /**
- * THE CREVASSE FIELD between the crossing and the snout: each crack a slot a metre or so wide across the tongue, its
- * lips of snow, its inside blue going to black. Drawn as two walls going down into the ice from the surface and a
- * dark floor two to four metres down, so the cracks read from the crossing and from the shore.
+ * THE CREVASSE FIELD between the crossing and the snout: each crack a slot a metre or so wide across the tongue. A strip is laid over each, and its
+ * material (`surfaces.js` crevasseLook) shows the walls going down.
  */
 export function buildCrevasses(ctx, plan) {
-  const b = new Buckets();
-  const r = rng(515);
+  const r = rng(515), pos = [], slot = [], idx = [];
   const keep = (x, z) => !plan.volumeAt(x, z) && !plan.inBuilt(x, z, 2.2) && plan.landHeight(x, z) > 12 &&
     !plan.openVols.some(v => x > v.rect.minX - 2.2 && x < v.rect.maxX + 2.2 && z > v.rect.minZ - 2.2 && z < v.rect.maxZ + 2.2);
   const step = Math.PI / 0.42;
@@ -320,84 +433,95 @@ export function buildCrevasses(ctx, plan) {
     const x0 = GLACIER.west + 4 + r() * 6, x1 = GLACIER.east - 3 - r() * 6;
     let run = [];
     const flush = () => {
-      if (run.length < 3) { run = []; return; }
-      const pts = run;
-      const n = pts.length - 1;
-      b.sheet('crevasse', n, 4, (u, v) => {
-        const i = Math.min(n, Math.round(u * n));
-        const [x, z, y, wdt] = pts[i];
-        return [x, y + 0.05, z + (v * 2 - 1) * wdt];
-      });
-      // The dark of the crack, a narrower ribbon in the middle of the opening.
-      b.sheet('crevasseDeep', n, 1, (u, v) => {
-        const i = Math.min(n, Math.round(u * n));
-        const [x, z, y, wdt] = pts[i];
-        return [x, y + 0.07, z + (v * 2 - 1) * wdt * 0.55];
-      });
+      if (run.length >= 3) {
+        const n0 = pos.length / 3;
+        run.forEach(([x, z, w], i) => {
+          // Pinched shut at both ends.
+          const half = w * Math.min(1, Math.min(i, run.length - 1 - i) / 3 + 0.02);
+          for (let k = 0; k < 5; k++) {
+            const a = (k / 4 * 2 - 1) * half * 1.05;
+            pos.push(x, plan.landHeight(x, z + a) + 0.06, z + a); slot.push(a, Math.max(half, 0.01), 5 + w * 4);
+            if (i && k) { const c = n0 + i * 5 + k; idx.push(c - 6, c - 5, c - 1, c - 5, c, c - 1); }
+          }
+        });
+      }
       run = [];
     };
-    for (let x = x0; x <= x1; x += 1.5) {
+    for (let x = x0; x <= x1; x += 0.75) {
       const z = zk - crevasseBend(x);
       const t = (x - x0) / (x1 - x0);
-      const wdt = (0.35 + 0.5 * Math.sin(Math.PI * t)) * (0.8 + 0.4 * fbm2(x * 0.2, zk, 19, 2));
-      if (!keep(x, z) || !keep(x, z - wdt - 0.5) || !keep(x, z + wdt + 0.5)) { flush(); continue; }
-      run.push([x, z, plan.landHeight(x, z), wdt, 2.2 + 1.8 * Math.sin(Math.PI * t)]);
+      const w = (0.45 + 0.65 * Math.sin(Math.PI * t)) * (0.7 + 0.6 * fbm2(x * 0.2, zk, 19, 2));
+      if (!keep(x, z) || !keep(x, z - w - 0.5) || !keep(x, z + w + 0.5)) { flush(); continue; }
+      run.push([x, z, w]);
     }
     flush();
   }
-  return b.build(ctx.M, 'lanternfall-crevasses', { shadows: false });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('slot', new THREE.Float32BufferAttribute(slot, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(ctx.own(g), ctx.M.crevasse);
+  m.name = 'lanternfall-crevasses';
+  m.receiveShadow = true;
+  Object.assign(m.userData, { phys: 'ground', noWeather: true, noMerge: true });
+  return m;
 }
 
 /* ======================================================================
-   THE FAR COUNTRY (phys: 'ambient')
+   WHAT LIES ON THE LAND
    ====================================================================== */
 
-/**
- * One landmark per quarter of the horizon that is this world's: the icefall's seracs to the north, the line of
- * aurora masts on the east moraine (built by the world from `props.js`), the outwash plain's braided channels and the
- * comms mast to the south, the tower on the nunatak's summit to the west.
- */
-export function buildVista(ctx, plan) {
+/** The stones the glacier has left: boulders on the moraines and the plain, smaller ones round them and along the foot of the cut faces. */
+export function buildStones(ctx, plan) {
+  const b = new Buckets(), r = rng(2203);
+  // A stone the walk passes is the scan; one farther off has the triangles it needs there.
+  const made = new Map(), stone = (name, far) => {
+    const k = `${name}:${far}`;
+    if (!made.has(k)) { const g = pieceGeometry(name); g.deleteAttribute('uv'); made.set(k, far && g.index.count > 60 ? coarse(g, far) : g); }
+    return made.get(k).clone();
+  };
+  const near = (x, z) => Math.min(...plan.openVols.map(({ rect: q }) => Math.hypot(Math.max(q.minX - x, 0, x - q.maxX), Math.max(q.minZ - z, 0, z - q.maxZ))));
+  const put = (name, x, z, s, sink) => {
+    const d = near(x, z) / s, g = stone(name, name.startsWith('stone') ? (d > 14 ? 3 : 0) : d > 30 ? 6 : d > 9 ? 9 : 16);
+    g.scale(s, s, s).rotateY(r() * 6.28).rotateX((r() - 0.5) * 0.5).rotateZ((r() - 0.5) * 0.5); g.computeBoundingBox();
+    g.translate(x, joined(plan.landHeight(x, z), x, z) - (g.boundingBox.max.y - g.boundingBox.min.y) * sink, z);
+    b.add('boulder', g);
+  };
+  const free = (x, z, pad) => !plan.volumeAt(x, z) && !plan.inBuilt(x, z, pad) && lakeE(x, z) > 1.12 && glacierMask(x, z) < 0.3 &&
+    !plan.openVols.some(v => x > v.rect.minX - pad && x < v.rect.maxX + pad && z > v.rect.minZ - pad && z < v.rect.maxZ + pad);
+  const BIG = ['bouldera', 'boulderb', 'boulderc'], SMALL = ['stonea', 'stoneb', 'stonec'];
+  for (let i = 0; i < 420; i++) {
+    const a = r() * 6.28, d = 42 + Math.pow(r(), 0.8) * 92, x = LAKE.x + Math.cos(a) * d, z = LAKE.z + Math.sin(a) * d;
+    const s = 0.35 + Math.pow(r(), 3) * 1.5;
+    if (!free(x, z, 1.2 + s * 1.7)) continue;
+    if (fbm2(x * 0.06, z * 0.06, 91, 2) < 0.5) continue;
+    put(BIG[i % 3], x, z, s, 0.35);
+    if (Math.hypot(x, z - 6) < 95) for (let k = 0; k < 5; k++) { const e = r() * 6.28, f = s * (1.4 + r() * 2.2); if (free(x + Math.cos(e) * f, z + Math.sin(e) * f, 0.7)) put(SMALL[k % 3], x + Math.cos(e) * f, z + Math.sin(e) * f, 1 + r() * 2.2, 0.3); }
+  }
+  return b.build(ctx.M, 'lanternfall-stones', { shadows: ctx.t4, cell: 60 });
+}
+
+/** The tower on the nunatak's summit (a lattice of four legs), and its stays. */
+export function buildTower(ctx, plan) {
   const b = new Buckets();
-  const r = rng(311);
-  // NORTH: the icefall, where the glacier comes down a step in its bed and breaks into blocks.
-  for (let i = 0; i < 140; i++) {
-    const x = -70 + r() * 150, z = -180 - r() * 120;
-    const y = plan.landHeight(x, z);
-    const s = 3 + r() * 7;
-    // A serac is a block broken off the icefall's step: rounded by sun and wind, its top narrower, its corners gone.
-    b.chunk('serac', [s, s * (0.8 + r()), s * (0.6 + r() * 0.5)], [x, y + s * 0.3, z], [(r() - 0.5) * 0.5, r() * 3, (r() - 0.5) * 0.4],
-      { round: 0.3, wear: s * 0.1, chip: s * 0.3, taper: 0.3, cell: s / 3 });
+  const tx = NUNATAK.x + 2, tz = NUNATAK.z + 1;
+  const gy = plan.landHeight(tx, tz) - 0.3;
+  const H = 16;
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    b.rod('mastSteel', [tx + sx * 2.0, gy, tz + sz * 2.0], [tx + sx * 0.5, gy + H, tz + sz * 0.5], 0.09);
+    b.rod('mastSteel', [tx + sx * 0.5, gy + H, tz + sz * 0.5], [tx + sx * 9, plan.landHeight(tx + sx * 9, tz + sz * 9), tz + sz * 9], 0.02, 4);
   }
-  // SOUTH: the outwash plain's channels, frozen, braided down to the south.
-  for (let k = 0; k < 5; k++) {
-    let x = -30 + k * 16, z = 80;
-    for (let i = 0; i < 26; i++) {
-      const nx = x + (fbm2(i * 0.3, k * 7, 91, 2) - 0.5) * 18, nz = z + 9;
-      const y = plan.landHeight((x + nx) / 2, (z + nz) / 2) + 0.03;
-      const len = Math.hypot(nx - x, nz - z);
-      b.box('channel', [1.6 + r() * 1.2, 0.04, len + 0.4], [(x + nx) / 2, y, (z + nz) / 2], [0, Math.atan2(nx - x, nz - z), 0]);
-      x = nx; z = nz;
+  for (let k = 0; k < 6; k++) {
+    const y0 = gy + k * (H / 6), y1 = gy + (k + 1) * (H / 6);
+    const w0 = 2.0 - 1.5 * (k / 6), w1 = 2.0 - 1.5 * ((k + 1) / 6);
+    for (const [a, c] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
+      b.rod('mastSteel', [tx + a[0] * w0, y0, tz + a[1] * w0], [tx + c[0] * w1, y1, tz + c[1] * w1], 0.035);
+      b.rod('mastSteel', [tx + a[0] * w1, y1, tz + a[1] * w1], [tx + c[0] * w1, y1, tz + c[1] * w1], 0.03);
     }
   }
-  // WEST: the tower on the nunatak's summit (a lattice of four legs), and its stays.
-  {
-    const tx = NUNATAK.x + 2, tz = NUNATAK.z + 1;
-    const gy = plan.landHeight(tx, tz) - 0.3;
-    const H = 16;
-    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      b.rod('steel', [tx + sx * 2.0, gy, tz + sz * 2.0], [tx + sx * 0.5, gy + H, tz + sz * 0.5], 0.09);
-    }
-    for (let k = 0; k < 6; k++) {
-      const y0 = gy + k * (H / 6), y1 = gy + (k + 1) * (H / 6);
-      const w0 = 2.0 - 1.5 * (k / 6), w1 = 2.0 - 1.5 * ((k + 1) / 6);
-      for (const [a, c] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) {
-        b.rod('steel', [tx + a[0] * w0, y0, tz + a[1] * w0], [tx + c[0] * w1, y1, tz + c[1] * w1], 0.035);
-      }
-    }
-    b.box('darkSteel', [1.6, 1.0, 1.6], [tx, gy + H + 0.5, tz]);
-    b.cyl('steel', 0.04, 0.04, 4, 6, [tx, gy + H + 3, tz]);
-  }
+  b.box('mastSteel', [1.6, 1.0, 1.6], [tx, gy + H + 0.5, tz]);
+  b.cyl('mastSteel', 0.04, 0.04, 4, 6, [tx, gy + H + 3, tz]);
   return b.build(ctx.M, 'lanternfall-vista', { phys: 'ambient', shadows: false });
 }
 
@@ -422,7 +546,7 @@ export function bakeContactShade(geo, { faces = [], boxes = [], circles = [], st
     const c = new Float32Array(pos.count * 3).fill(1);
     geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
   }
-  const col = geo.attributes.color;
+  const col = geo.attributes.color, shade = geo.attributes.shade;
   const segs = faces.map(f => {
     const tall = Math.max(f.top[0] - f.floor[0], f.top[1] - f.floor[1]);
     return { ax: f.a[0], az: f.a[1], bx: f.b[0], bz: f.b[1], foot: Math.min(f.floor[0], f.floor[1]), w: smooth(0.4, 2.5, tall) };
@@ -448,7 +572,9 @@ export function bakeContactShade(geo, { faces = [], boxes = [], circles = [], st
     }
     const k = 1 - strength * occ;
     col.setXYZ(i, col.getX(i) * k, col.getY(i) * k, col.getZ(i) * k);
+    if (shade) shade.setX(i, shade.getX(i) * k);
   }
   col.needsUpdate = true;
+  if (shade) shade.needsUpdate = true;
   return geo;
 }

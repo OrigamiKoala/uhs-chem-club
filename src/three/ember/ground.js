@@ -30,9 +30,9 @@ import {
 export const MAX_CONTACT_BOXES = 24;
 export const MAX_CONTACT_CIRCLES = 40;
 
-/** Real size (m) of one tile of each photograph (public/textures/ember/LICENSE.md). */
+/** Real size (m) of one tile of each photograph (archive/2026-12-23/ember-procedural/textures/LICENSE.md). */
 export const GROUND_TILE = { cinder: 1.81, basalt: 2.0 };
-/** Mean albedo of each graded photograph (tools/textures/prep_ember.py prints them). */
+/** Mean albedo of each graded photograph (archive/2026-12-23/ember-procedural/prep_ember.py prints them). */
 const GROUND_MEAN = { cinder: [0.627, 0.481, 0.35], basalt: [0.318, 0.3, 0.28] };
 
 function standIn(rgb) {

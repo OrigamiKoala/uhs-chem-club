@@ -9,11 +9,15 @@
 import { S1_TERMS } from '../sites/s1-basics/terms.js';
 import { S2_TERMS } from '../sites/s2-nucleophiles/terms.js';
 import { S3_TERMS } from '../sites/s3-groups/terms.js';
+import { S4_TERMS } from '../sites/s4-stereo/terms.js';
+import { S5_TERMS } from '../sites/s5-rings/terms.js';
+import { S6_TERMS } from '../sites/s6-spectra/terms.js';
+import { S7_TERMS } from '../sites/s7-biochem/terms.js';
 
 export const QUESTS = ['s1-basics', 's2-nucleophiles', 's3-groups', 's4-stereo', 's5-rings', 's6-spectra', 's7-biochem', 'boss-carapace'];
 
 /** One line per site as it is built: `...S1_TERMS`. */
-export const TERMS = [...S1_TERMS, ...S2_TERMS, ...S3_TERMS];
+export const TERMS = [...S1_TERMS, ...S2_TERMS, ...S3_TERMS, ...S4_TERMS, ...S5_TERMS, ...S6_TERMS, ...S7_TERMS];
 
 /**
  * The big names each site must teach, by section: what chemists call the groups, ions and reactions a student goes on using. Each is a term in

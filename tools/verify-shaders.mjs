@@ -1113,6 +1113,20 @@ if (want('voyage')) {
   }
 }
 
+if (want('lanternfall')) {
+  // The aurora is drawn into a picture of its own, so no scene holds its material.
+  try {
+    const { AuroraMap } = await import('../src/three/lanternfall/aurora.js');
+    const map = new AuroraMap(TSL.uniform(0));
+    const scene = new THREE.Scene();
+    scene.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), map.material), { name: 'aurora' }));
+    total += checkScene('lanternfall aurora', scene, camera);
+  } catch (e) {
+    fail(`lanternfall aurora: could not build (${String(e.message || e).split('\n')[0]})`);
+    if (verbose) console.error(e.stack);
+  }
+}
+
 if (want('ui')) {
   // The explainer viewers' one custom shader (the bond-overlap density volume); their other materials are stock.
   try {

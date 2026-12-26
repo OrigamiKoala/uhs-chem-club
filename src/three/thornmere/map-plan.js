@@ -15,6 +15,10 @@
 import { height as swampHeight, MOUNDS, TAR_LEVEL, LAKE_BED, SHORE_ABOVE, shoreColliders as swampShore, SPAWN, HOST_PLAN, ROOM, APPROACH, routeTo as swampRoute } from './site-plan.js';
 import * as CHANNELS from './regions/channels-plan.js';
 import * as GROVE from './regions/grove-plan.js';
+import * as POOLS from './regions/pools-plan.js';
+import * as RINGS from './regions/rings-plan.js';
+import * as SNAGS from './regions/snags-plan.js';
+import * as MIRE from './regions/mire-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -28,10 +32,10 @@ export const REGION_R = 62;
 export const REGIONS = Object.freeze([
   { id: 's2-nucleophiles', key: 'channels', name: 'The Channels', x: -134, z: 134, plan: CHANNELS },
   { id: 's3-groups', key: 'grove', name: 'The Tapped Grove', x: -190, z: 0, plan: GROVE },
-  { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: null },
-  { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: null },
-  { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: null },
-  { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: null }
+  { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: POOLS },
+  { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: RINGS },
+  { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: SNAGS },
+  { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: MIRE }
 ].map(r => Object.freeze({ ...r, r: REGION_R, built: Boolean(r.plan) })));
 export const regionOf = id => REGIONS.find(r => r.id === id) || null;
 
@@ -43,20 +47,25 @@ export const TRACK_CLEAR = 4.0;
 export const SHOULDER = 7.2;
 
 const C = CHANNELS.TRACK.map(([u, v, y]) => [u - 134, v + 134, y]);
+const inPools = pts => pts.map(([u, v, y]) => [u - 134, v - 134, y]);
+const inRings = pts => pts.map(([u, v, y]) => [u, v - 190, y]);
+const inSnags = pts => pts.map(([u, v, ...y]) => [u + 134, v - 134, ...y]);
+const inMire = pts => pts.map(([u, v, ...y]) => [u + 190, v, ...y]);
 const hub = id => { const r = regionOf(id); return [r.x, r.z, 1.2]; };
-/** Each track as its control points [x, z, height]. A branch starts on a point of the track it leaves. */
+/** Each track as its control points [x, z, height], or [x, z, height, 1] on a climb. A branch starts on a point of the track it leaves. */
 const TRACKS_RAW = [
-  ['west', [[-17, 58, 0.5], [-25, 63.5, 0.5], [-31, 73, 0.6], [-42, 81, 0.9], [-55, 77, 0.8], [-65, 62, 0.6], [-70, 40, 0.9], [-72, 15, 0.7], [-73, -4, 0.9], [-74, -24, 0.7], [-75, -44, 0.9], [-73, -68, 0.7], [-62, -90, 1.0], [-44, -106, 0.8], [-22, -120, 0.7], [-6, -133, 0.9], [0, -160, 1.1], hub('s5-rings')]],
+  ['west', [[-17, 58, 0.5], [-25, 63.5, 0.5], [-31, 73, 0.6], [-42, 81, 0.9], [-55, 77, 0.8], [-65, 62, 0.6], [-70, 40, 0.9], [-72, 15, 0.7], [-73, -4, 0.9], [-74, -24, 0.7], [-75, -44, 0.9], [-73, -68, 0.7], [-62, -90, 1.0], [-44, -106, 0.8], [-22, -120, 0.7], ...inRings(RINGS.TRACK_IN)]],
   ['to-channels', [[-42, 81, 0.9], [-57, 91, 1.0], [-71, 98, 1.2], ...C]],
   ['to-grove', [[-73, -4, 0.9], [-92, -7, 0.8], [-112, -3, 0.7], [-130, 0, 0.9], [-160, 1, 1.1], hub('s3-groups')]],
-  ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], [-106, -86, 0.9], [-121, -110, 1.1], hub('s4-stereo')]],
-  ['east', [[-17, 58, 0.5], [-7, 53.5, 0.5], [7, 51.5, 0.5], [22, 53, 0.5], [36, 58, 0.8], [50, 59, 0.9], [63, 51, 0.7], [73, 36, 0.8], [78, 18, 0.7], [79, 8, 0.9], [81, -8, 0.8], [84, -30, 0.7], [88, -54, 0.9], [94, -74, 0.8], [101, -87, 0.9], [118, -112, 1.1], hub('s6-spectra')]],
-  ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], [130, 0, 0.9], [160, 1, 1.1], hub('s7-biochem')]],
+  ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], ...inPools(POOLS.TRACK_IN)]],
+  ['east', [[-17, 58, 0.5], [-7, 53.5, 0.5], [7, 51.5, 0.5], [22, 53, 0.5], [36, 58, 0.8], [50, 59, 0.9], [63, 51, 0.7], [73, 36, 0.8], [78, 18, 0.7], [79, 8, 0.9], [81, -8, 0.8], [84, -30, 0.7], [88, -54, 0.9], ...inSnags(SNAGS.TRACK_IN)]],
+  ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], ...inMire(MIRE.TRACK_IN)]],
   ['ring-2-3', [C[C.length - 1], [-164, 67, 0.9], [-170, 53, 0.9], [-180, 26, 1.1], hub('s3-groups')]],
-  ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], [-156, -81, 0.9], [-145, -107, 1.1], hub('s4-stereo')]],
-  ['ring-4-5', [hub('s4-stereo'), [-107, -145, 1.1], [-81, -156, 0.9], [-67, -163, 0.8], [-53, -168, 0.9], [-26, -180, 1.1], hub('s5-rings')]],
-  ['ring-5-6', [hub('s5-rings'), [26, -180, 1.1], [53, -168, 0.9], [67, -163, 0.8], [81, -156, 0.9], [107, -145, 1.1], hub('s6-spectra')]],
-  ['ring-6-7', [hub('s6-spectra'), [145, -107, 1.1], [156, -81, 0.9], [162, -67, 0.8], [169, -53, 0.9], [180, -26, 1.1], hub('s7-biochem')]]
+  ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], ...inPools(POOLS.RING_IN)]],
+  ['ring-4-5', [...inPools(POOLS.RING_OUT), [-67, -163, 0.8], ...inRings(RINGS.RING_IN)]],
+  ['ring-5-6', [...inRings(RINGS.RING_OUT), ...inSnags(SNAGS.RING_IN)]],
+  ['ring-6-7', [...inSnags(SNAGS.RING_OUT), ...inMire(MIRE.RING_IN)]],
+  ['snags-crown', inSnags(SNAGS.CROWN)]
 ];
 
 /** Smoothed and cut into metre steps: [{ x, z, y, s, tx, tz }] with (tx, tz) the way along. */
@@ -70,7 +79,7 @@ function dense(pts) {
     for (let k = i ? 1 : 0; k <= n; k++) {
       const t = k / n, t2 = t * t, t3 = t2 * t;
       const f = q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3);
-      const p = { x: f(0), z: f(1), y: lerp(b[2], c[2], smooth(0, 1, t)), s: 0, tx: 0, tz: 1 };
+      const p = { x: f(0), z: f(1), y: b[3] && c[3] ? Math.max(Math.min(b[2], c[2]), Math.min(Math.max(b[2], c[2]), f(2))) : lerp(b[2], c[2], smooth(0, 1, t)), s: 0, tx: 0, tz: 1 };
       const last = out[out.length - 1];
       if (last) s += Math.hypot(p.x - last.x, p.z - last.z);
       p.s = s;
@@ -235,10 +244,10 @@ export const TRACK_POSTS = Object.freeze(TRACKS.flatMap(t => {
  * An `arch` lies across the track overhead and stands on both sides of it.
  */
 export const SIGHTS = Object.freeze([
-  ['west', 62, 12, 'barge'], ['west', 104, 0, 'arch'], ['west', 148, 12, 'derrick'], ['west', 212, -13, 'stumps'], ['west', 238, -13, 'rootplate'], ['west', 290, -13, 'snags'],
+  ['west', 62, 12, 'barge'], ['west', 104, 0, 'arch'], ['west', 148, 12, 'derrick'], ['west', 212, -13, 'stumps'], ['west', 238, -13, 'rootplate'], ['west', 266, -13, 'snags'],
   ['to-channels', 20, -13, 'snags'],
   ['to-grove', 32, 13, 'logs'], ['to-pools', 32, -14, 'stumps'],
-  ['east', 58, 13, 'pump'], ['east', 92, 12, 'logs'], ['east', 128, -13, 'rootplate'], ['east', 176, 0, 'arch'], ['east', 214, -12, 'barge'], ['east', 252, -13, 'snags'],
+  ['east', 58, 13, 'pump'], ['east', 92, 12, 'logs'], ['east', 128, -13, 'rootplate'], ['east', 176, 0, 'arch'], ['east', 214, -12, 'barge'], ['east', 196, -13, 'snags'],
   ['to-mire', 26, 13, 'derrick']
 ].map(([track, s, off, kind], i) => { const p = beside(track, s, off); return Object.freeze({ ...p, yaw: Math.atan2(p.tx, p.tz), kind, seed: 0x900 + i * 7, track }); }));
 
@@ -265,8 +274,8 @@ export const FINGER_POSTS = Object.freeze([
 export const TRACK_SOLIDS = Object.freeze([
   ...TRACK_POSTS.map(p => ({ x: p.x, z: p.z, radius: 0.3 })),
   ...GATES.flatMap(g => [-1, 1].flatMap(s => [GATE_POST, 5.2, 5.9, 6.6].map(o => ({ x: g.x - g.out[1] * o * s, z: g.z + g.out[0] * o * s, radius: 0.36 })))),
-  // The cask that weighs a pole down, and the fork the pole rests in: both stand on the region's side of the posts.
-  ...GATES.flatMap(g => [-4.75, 4.6].map(o => ({ x: g.x - g.out[1] * o - g.out[0] * 0.68, z: g.z + g.out[0] * o - g.out[1] * 0.68, radius: 0.42 })))
+  // Behind each post hang the pole's bracket and the barrel that balances it.
+  ...GATES.flatMap(g => [-1, 1].map(s => ({ x: g.x - g.out[1] * 4.85 * s - g.out[0] * 0.75, z: g.z + g.out[0] * 4.85 * s - g.out[1] * 0.75, radius: 0.5 })))
 ]);
 
 /* ------------------------------------------------------------------ where a body may not be */
@@ -281,7 +290,11 @@ export function offGround(x, z, r = 0.25) {
     if (reg.plan.deckAt(x - reg.x, z - reg.z, t ? t.y : 0) === null) return true;
   }
   const reg = regionAt(x, z, 4);
-  return Boolean(reg?.plan?.wet(x - reg.x, z - reg.z, r));
+  if (!reg?.plan) return false;
+  if (reg.plan.wet(x - reg.x, z - reg.z, r)) return true;
+  // A face too steep to climb stops a body as a wall does (never on a track, whose shoulders are dug to be crossed).
+  const E = 0.6;
+  return Boolean(reg.plan.TOO_STEEP) && Math.hypot(landHeight(x + E, z) - landHeight(x - E, z), landHeight(x, z + E) - landHeight(x, z - E)) > reg.plan.TOO_STEEP * 2 * E && !((trackAt(x, z)?.d ?? 9) < TRACK_CLEAR);
 }
 
 /** The swamp's chain of shore discs, opened where a track leaves the pad's mound. */
@@ -316,12 +329,13 @@ function net() {
   for (const id of Object.keys(HOST_PLAN)) ends[id] = along(swampRoute(id));
   const onTrack = [];
   const starts = new Set();
-  for (const t of TRACKS) starts.add(`${t.line[0].x},${t.line[0].z}`);
+  const mark = p => `${p.x.toFixed(2)},${p.z.toFixed(2)}`;
+  for (const t of TRACKS) starts.add(mark(t.line[0])).add(mark(t.line[t.line.length - 1]));
   for (const t of TRACKS) {
     let last = -1;
     t.line.forEach((p, i) => {
-      // Every fifth point, both ends, and any point another track starts from.
-      if (i % 5 && i !== t.line.length - 1 && !starts.has(`${p.x},${p.z}`)) return;
+      // Every fifth point, both ends, and any point where another track starts or ends.
+      if (i % 5 && i !== t.line.length - 1 && !starts.has(mark(p))) return;
       const n = node(p.x, p.z);
       onTrack.push(n);
       if (last >= 0) link(last, n);

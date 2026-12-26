@@ -18,6 +18,8 @@ export const ELEMENTS = Object.freeze({
   /** Where a piece is cut from its molecule: `*` in SMILES. For drawings in text only; `verify:chamber` keeps it off the glass. */
   R: { name: 'the rest of the molecule', en: 2.55, outer: 1, pairs: 1, bonds: 1, r: 0.76 },
   H: { name: 'hydrogen', en: 2.20, outer: 1, pairs: 1, bonds: 1, r: 0.31 },
+  /** Deuterium, the hydrogen of mass 2: `[D]` in SMILES. */
+  D: { name: 'deuterium', en: 2.20, outer: 1, pairs: 1, bonds: 1, r: 0.31 },
   Li: { name: 'lithium', en: 0.98, outer: 1, pairs: 4, bonds: 1, r: 1.28 },
   B: { name: 'boron', en: 2.04, outer: 3, pairs: 4, bonds: 3, r: 0.84 },
   C: { name: 'carbon', en: 2.55, outer: 4, pairs: 4, bonds: 4, r: 0.76 },
@@ -171,7 +173,7 @@ export function faultsOf(g) {
     const left = E.outer - A.q - used;
     const name = E.name;
     if (used > E.pairs || used + Math.max(0, Math.floor(left / 2)) > E.pairs) {
-      out.push(A.el === 'H' ? 'That leaves a hydrogen with two bonds. A hydrogen has room for one.' : `That leaves ${article(name)} ${name} with ${used + Math.max(0, Math.floor(left / 2))} electron pairs. It has room for ${E.pairs}.`);
+      out.push(A.el === 'H' || A.el === 'D' ? 'That leaves a hydrogen with two bonds. A hydrogen has room for one.' : `That leaves ${article(name)} ${name} with ${used + Math.max(0, Math.floor(left / 2))} electron pairs. It has room for ${E.pairs}.`);
     } else if (left < 0) out.push(`That uses electrons ${article(name)} ${name} does not have.`);
     else if (left % 2 && !['Cr', 'Mn', 'Mg', 'Al'].includes(A.el)) out.push(`That leaves ${article(name)} ${name} with an unpaired electron.`);
   });
