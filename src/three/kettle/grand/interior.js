@@ -223,7 +223,7 @@ export function buildWorkBar(w) {
 
 /** THE TAPPING PIT: ingot moulds on their cars under a bottom-pour ladle, and the stage the teemer stands on. */
 export function buildPit(w) {
-  const A = new Rig(w, 'teeming-line'), y = -2.2, z = -50.0; track(A, [13.0, z], [21.2, z], { ballast: null, y });
+  const A = new Rig(w, 'teeming-line'), y = -2.2, z = -49.4; track(A, [13.0, z], [21.2, z], { ballast: null, y });
   for (const x of [14.6, 17.0, 19.4]) { A.box('oldIron', [2.1, 0.26, 1.5], [x, y + 0.62, z], { c: 0.03 }); for (const a of [-0.65, 0.65]) for (const b of [-0.72, 0.72]) A.drum('oldIron', 0.26, 0.12, 18, [x + a, y + 0.4, z + b], 'z', { tier: 0 }); for (const a of [-0.5, 0.5]) ingotMould(A, x + a, y + 0.75, z, true); A.box('oldIron', [0.3, 0.14, 0.2], [x + 1.18, y + 0.62, z], { solid: false }); }
   // The ladle hung over the middle car from the room's hoist beam; its stopper rod and lever.
   A.joist('paintYellow', [12.5, 4.35, z], [22.4, 4.35, z], 0.4, 0.22); for (const x of [13, 16, 19, 22]) A.bar('darkSteel', [x, 4.5, z], [x, 4.78, z], 0.03, 6, { tier: 0 }); ladle(A, 17.0, 1.35, z, 0.82, 1.5, { yaw: 0 }); for (const s of [-1, 1]) A.slab('oldIron', [[-0.1, -0.2], [0.1, -0.2], [0.08, 1.7], [-0.08, 1.7]], 0.06, [17.0 + s * 1.22, 1.35, z], { ry: Math.PI / 2 }); A.beam('oldIron', [15.6, 2.98, z], [18.4, 2.98, z], [0.16, 0.3], { c: 0.03 }); A.box('oldIron', [0.8, 0.34, 0.5], [17, 3.95, z], { c: 0.04 }); for (const s of [-0.2, 0.2]) A.bar('darkSteel', [17 + s, 3.8, z], [17 + s, 3.2, z], 0.016, 5, { tier: 0 }); A.box('oldIron', [0.34, 0.3, 0.24], [17, 3.22, z], { c: 0.03 }); A.cyl('firebrick', 0.1, 0.12, 0.16, 12, [17, 0.4, z], { solid: false }); A.bar('steel', [17.9, 2.5, z + 0.3], [17.95, 0.9, z + 0.62], 0.02, 6, { tier: 0 });
