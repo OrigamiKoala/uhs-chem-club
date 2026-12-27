@@ -22,7 +22,7 @@ const BRIEFINGS = new Set([
   ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)),
   path.join('public', 'art', 'landing-reel.mp4')
 ]);
-const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/screens/landing.js']);
+const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/router.js']);
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };

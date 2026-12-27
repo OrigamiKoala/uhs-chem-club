@@ -108,7 +108,7 @@ need(/worker\.onerror[^\n]*remove\('has-crystal'\)/.test(html), 'the bar must co
 for (const [name, key] of [['GFX_KEY', 'avalon_gfx_tier'], ['MOTION_KEY', 'avalon_motion_pref']]) {
   need(session.includes(`const ${name} = '${key}'`) && html.includes(`'${key}'`), `index.html must read ${name} under the name src/session.js gives it`);
 }
-need(/has-crystal:not\(\.is-still\) \.loading-track \{ display: none; \}/.test(css), 'the bar must show only without the crystal, or beside a still one');
+need(/has-crystal:not\(\.is-still\)\s+\.loading-track\s*\{\s*display:\s*none;\s*\}/.test(css), 'the bar must show only without the crystal, or beside a still one');
 need(!/^\s*import /m.test(read('public/loading/crystal.js')), 'crystal.js is served unbundled: it must import nothing');
 
 if (fails.length) {
