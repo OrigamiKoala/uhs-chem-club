@@ -42,6 +42,31 @@ where they differ):
 So the draws are about what they were and the triangles about two to three times as many. **No frame time has been measured on a real GPU**; that is worth
 doing on the slowest desktop the game supports. `node tools/bellows-cost.mjs` lists what the triangles go on.
 
+## The yards (2026-12-27)
+
+The owner's order: upgrade the structures and build many new detailed ones, large and small, all photorealistic; do not refilm the videos. The walk's
+floors, doors, benches and the crew's rounds are unchanged; every new thing stands off the decks or along their rails.
+
+| Part | What | Where |
+|---|---|---|
+| The lungs | Two leather bellows ten metres across, worked by one rocking beam and two rams. The lids hang from rods of fixed length, so the beam, rods, lids and cloth agree at every moment | `bellows/lungs.js` |
+| West yard | A guide-framed gasholder whose bell rises and falls, three bullet tanks, three spheres, pipe bridges | `yard-west.js` |
+| East yard | Four fractionating columns with their rack, three cooling cells with turning fans, the control tower, the hammerhead crane slewing with a load, the moored freight ship, the vent derrick | `yard-east.js` |
+| Air lines | Five wind engines; a ropeway with fourteen tubs going round | `air-lines.js` |
+| Outfit | Thirty-six pieces of deck gear in thirteen kinds, eight light masts, intercoolers on the plinth, drench rings on the sphere, winding stairs on the holder, a stair tower and lines on the cold box, receivers slung under the stage, ducts and boards in the rooms | `outfit.js` |
+| Far country | A pipeline on a suspension bridge between the two northern works, three cooling towers, a third works to the south | `vista.js` |
+
+`frames.js` holds what they are framed in (lattice, trusses, platforms, stairs, columns, pumps, valves). `stand` finishes a yard: one mesh a material, its
+small parts in a child drawn only from near by. `moving` makes a part that `bellows.js` runs each frame from the clock alone.
+
+Cost: the world went from 1,190,000 to about 2,000,000 triangles. In the game's own frame (WebGL 2, sun shadow, ship and crew in it) twelve views come to 300 to
+660 draws and 1.1 to 2.0 million triangles in the light version; sixteen views before were 160 to 330 draws and 0.9 to 1.6 million in the full one. No frame
+time has been measured on a real GPU.
+Phones and browsers without WebGPU build the light version (`lib/lite.js`): 1,340,000 triangles, the same floors, colliders and lamps (`verify:lite`).
+
+Traps met: a skin laid from the world slides over a thing that moves, so `moving` gives it a twin laid on its own uvs; a cell of any finite size splits a thing
+built about the origin into four meshes, so pass `cell: Infinity`; the far cloud has troughs 20 m under `SEA`, so what stands out there goes down past them.
+
 ## Checked
 
 Stills were looked at in the WebGL 2 build only. Headless Chromium's software WebGPU loses its device while drawing the ship, so the desktop WebGPU picture

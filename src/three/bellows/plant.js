@@ -142,7 +142,7 @@ export function buildCompressorTower(ctx) {
   B.pipe('steel', [[2.6, 21.5, -2.2], [SX - 0.9, 21.5, SZ + 0.6]], 0.5, { seg: 20 });
   g.userData.vents.push([SX, 37.6, SZ]);
 
-  flush(ctx, B.buckets, g, 'compressor', { phys: null, cell: 1e4 });
+  flush(ctx, B.buckets, g, 'compressor', { phys: null, cell: Infinity });
   for (const m of g.children) delete m.userData.phys;
 
   // The piston rod: ground steel, a collar and a crosshead's lifting eye on its end. It strokes, so it is held out of any bake.
@@ -166,7 +166,7 @@ export function buildCompressorTower(ctx) {
   WB.bolts([[-0.86, 0.3], [0.86, 0.3], [-0.86, -0.3], [0.86, -0.3]].map(([x, y]) => [x, y, 0.62]), [0, 0, 1], 0.09, 0.14);
   // Barring holes round the rim's face.
   for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; WB.geo('glassDark', new THREE.CylinderGeometry(0.075, 0.075, 0.012, 12).rotateX(Math.PI / 2).translate(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 0.418)); }
-  flush(ctx, WB.buckets, wheel, 'flywheel', { phys: null, cell: 1e4 });
+  flush(ctx, WB.buckets, wheel, 'flywheel', { phys: null, cell: Infinity });
   for (const m of wheel.children) delete m.userData.phys;
   g.add(wheel);
   return g;
@@ -181,6 +181,6 @@ export function buildLandingPad(ctx) {
     B.geo('bright', new THREE.TorusGeometry(0.12, 0.018, 8, 24).rotateX(-Math.PI / 2 + 0.12).translate(x, 0.045, z));
     B.bolts([0, 1, 2, 3].map(k => [x + Math.cos(k * TAU / 4 + 0.4) * 0.25, 0.03, z + Math.sin(k * TAU / 4 + 0.4) * 0.25]), [0, 1, 0], 0.016, 0.016);
   }
-  flush(ctx, B.buckets, g, 'pad', { cell: 1e4, shadow: false });
+  flush(ctx, B.buckets, g, 'pad', { cell: Infinity, shadow: false });
   return g;
 }

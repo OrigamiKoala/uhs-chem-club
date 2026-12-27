@@ -20,6 +20,10 @@
  *   bellows/decks.js        the decks, rails, legs, rooms, passages and structures
  *   bellows/stations.js     the six hosts in their rooms (host-plan.js is their footprints)
  *   bellows/plant.js        the Compressor, the pad's tie-downs
+ *   bellows/yards.js        what the works has grown round the walk, a body each: lungs.js (the twin bellows and their beam), yard-west.js
+ *                           (gasholder, tank farm, spheres), yard-east.js (columns, cooling cells, control tower, crane, freight ship, derrick),
+ *                           air-lines.js (wind engines, the ropeway), outfit.js (deck gear, masts, the structures' fittings, the rooms' wall runs)
+ *   bellows/frames.js       what the yards are framed in: lattice, trusses, platforms, stairs, columns, pumps; `stand` and `moving`
  *   bellows/vista.js        what stands in the far country
  *   bellows/atmosphere.js   the sky, the cloud sea, the sun, the environment
  *   bellows/effects.js      torn cloud on the wind, and the plumes
@@ -45,11 +49,13 @@ import { makeWorksPlan, PLINTH } from './bellows/works-plan.js';
 import { buildWorks, buildWorksLamps, buildDeckPlate } from './bellows/decks.js';
 import { buildCompressorTower, buildLandingPad } from './bellows/plant.js';
 import { buildVista } from './bellows/vista.js';
+import { buildYards } from './bellows/yards.js';
 import { HOST_BUILDERS, dialFace } from './bellows/stations.js';
 import { registerFieldPoint } from './field-points.js';
 import { createBellowsEffects } from './bellows/effects.js';
 import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
+import { kit, isLite } from './lib/lite.js';
 import { buildShaft } from './lib/shafts.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
@@ -92,6 +98,8 @@ export class BellowsWorld {
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
 
+    // On a phone, or without WebGPU, the same works in fewer triangles (`lib/lite.js`).
+    this.lite = kit.lite = isLite(renderer);
     this.plan = makeWorksPlan();
     this.field = this.plan;
 
@@ -102,6 +110,7 @@ export class BellowsWorld {
     this.initLandmarks();
     this.initHosts();
     this.initClutter();
+    kit.lite = false;
     this.initEffects();
     this.initLampPool();
     this.initCover();
@@ -166,6 +175,20 @@ export class BellowsWorld {
       machine: S('paint', { box: false, color: 0xaec2ba, metalness: 0.1, streaks: 0.18, scale: 1.0 }),
       machineFlat: S('paint', { color: 0xaec2ba, metalness: 0.1, streaks: 0.18 }),
       wheel: S('paint', { box: false, color: 0xa5513d, metalness: 0.08, mixing: 0.4 }),
+      // The yards' paints: red lead on cast iron, cream on what must throw the sun back, works blue on motors, yellow on what lifts.
+      oxide: S('paint', { color: 0x8f4433, metalness: 0.08, streaks: 0.16 }),
+      oxideRound: S('paint', { box: false, color: 0x8f4433, metalness: 0.08, streaks: 0.16, mixing: 0.4 }),
+      creamRound: S('clad', { box: false, color: 0xfff3d8, metalness: 0.04, streaks: 0.16, mixing: 0.4 }),
+      cream: S('clad', { color: 0xfff3d8, metalness: 0.04, streaks: 0.16 }),
+      concreteRound: S('concrete', { box: false, drift: 0.16, streaks: 0.2, mixing: 0.4 }),
+      derrick: S('dark', { box: false, color: 0xc7887a, metalness: 0.08, mixing: 0.4 }),
+      darkRound: S('dark', { box: false, metalness: 0.08, drift: 0.16, mixing: 0.4 }),
+      navy: S('paint', { box: false, color: 0x4a6684, metalness: 0.08, mixing: 0.4 }),
+      navyFlat: S('paint', { color: 0x4a6684, metalness: 0.08 }),
+      crane2: S('paint', { box: false, color: 0xe0a93a, metalness: 0.06, mixing: 0.4 }),
+      paintRound: S('paint', { box: false, color: 0xb0402c, metalness: 0.06, mixing: 0.4 }),
+      bell: S('rivet', { box: false, color: 0x9fb0a4, metalness: 0.08, streaks: 0.2, mixing: 0.25 }),
+      leather: S('canvas', { box: false, color: 0x7a4c34, rough: [0.85, 0], mixing: 0.4, drift: 0.3, bump: 0.7 }),
       concrete: S('concrete', { drift: 0.16, streaks: 0.16, mixing: 0.4 }),
 
       // Pipe: lagged in aluminium jacket, painted, copper, brass.
@@ -203,7 +226,7 @@ export class BellowsWorld {
       lantern: std({ color: 0x6a5a48, emissive: FILAMENT, emissiveIntensity: 5, roughness: 0.4 })
     };
     // What stands in the cloud goes down into it and is lost.
-    for (const [k, m] of Object.entries(M)) { m.name = `bw-${k}`; this.own(m); applyBwAir(m, { sink: ['darkSteel', 'lag', 'steel', 'concrete', 'pipePaint', 'copper'].includes(k) }); }
+    for (const [k, m] of Object.entries(M)) { m.name = `bw-${k}`; this.own(m); applyBwAir(m, { sink: ['darkSteel', 'lag', 'steel', 'concrete', 'concreteRound', 'derrick', 'pipePaint', 'copper'].includes(k) }); }
     // The legs hang in the open under the decks: a mesh of their own, which casts no shadow (nothing below them takes one).
     M.leg = M.darkSteel;
     this.M = M;
@@ -265,6 +288,11 @@ export class BellowsWorld {
 
     this.vista = buildVista(this.ctx);
     this.scene.add(this.vista);
+
+    // What the works has grown round itself: the yards out over the cloud, and what moves in them (`yards.js`).
+    this.yards = buildYards(this.ctx);
+    this.yardColliders = [];
+    for (const g of this.yards) { this.scene.add(g); this.vents.push(...(g.userData.vents || [])); this.yardColliders.push(...(g.userData.colliders || [])); }
   }
 
   /* ======================================================================
@@ -443,6 +471,7 @@ export class BellowsWorld {
    * pixels: a host is drawn within `HOST_SEEN` metres of its bench, a cell of clutter within `CLUTTER_SEEN` of its middle.
    */
   cullFar(p) {
+    for (const m of this.fine) m.visible = m.userData.seenFrom.distanceTo(p) < m.userData.seen;
     for (const { site, group } of this.siteMarkers.values()) group.visible = Math.hypot(p.x - site.pos[0], p.z - site.pos[2]) < HOST_SEEN;
     for (const m of this.clutter.children) { const c = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = c.center.distanceTo(p) - c.radius < CLUTTER_SEEN; }
   }
@@ -478,7 +507,7 @@ export class BellowsWorld {
       if (node === this.effects?.group) continue;
       bake(node);
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { cell: 80 }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -488,6 +517,12 @@ export class BellowsWorld {
 
   collectMovers() {
     this.scene.traverse(o => { if (o.userData.mover) this.movers.push(o); });
+    // Bolts and small fittings, a cell at a time: drawn only from near by (`frames.js` `stand`).
+    this.fine = [];
+    this.scene.traverse(o => {
+      if (!o.userData.fineSeen) return;
+      for (const m of o.children) { m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; m.userData.seenFrom = b.center.clone(); m.userData.seen = o.userData.fineSeen + b.radius; this.fine.push(m); }
+    });
   }
 
   /* ======================================================================
@@ -499,6 +534,7 @@ export class BellowsWorld {
     for (const c of this.plan.extraColliders()) this.colliders.push(c);
     for (const c of this.siteColliders) this.colliders.push(c);
     for (const c of this.clutterColliders) this.colliders.push(c);
+    for (const c of this.yardColliders) this.colliders.push(c);
   }
 
   /* ======================================================================
@@ -528,6 +564,7 @@ export class BellowsWorld {
       const m = o.userData.mover;
       if (m.kind === 'stroke') o.position.y = m.base + Math.sin(this.elapsed * m.rate) * m.amp;
       else if (m.kind === 'spin') o.rotation.z += m.rate * delta;
+      else if (m.kind === 'run') m.run(this.elapsed, delta);
     }
     // Work lamps are old, not alarming: a slow filament drift.
     this.lanternMat.emissiveIntensity = 5 + Math.sin(this.elapsed * 1.3) * 0.25;

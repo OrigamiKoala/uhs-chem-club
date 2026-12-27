@@ -3,12 +3,14 @@
  * it is merged per material.
  *
  *   north   two other works, a few hundred metres off, each a deck on legs with a sphere, a drum and a stack, riding under bladders on their cables
+ *           a pipeline bridge hung between them, its towers standing up out of the cloud; four great cooling towers off to the north-west
+ *   south   a third works, past the wind engines
  *   east    a line of scoop pylons standing up out of the cloud tops, their scoops turned into the wind
  *   west    a bladder train: four bladders hung from a cable strung between two masts, under the sun
  */
 
 import * as THREE from 'three';
-import { bucketer, flush } from './parts.js';
+import { bucketer, flush, turned } from './parts.js';
 import { bagSkin } from './decks.js';
 import { SEA } from './works-plan.js';
 
@@ -52,6 +54,41 @@ function rig(B, x, z, y, s = 1) {
   for (const [dx, dz, tx, ty] of [[-16, -8, -11, 40.5], [-16, 8, -9, 40.5], [10, -6, 3, 40.5], [6, 12, 2, 40.5], [22, 10, 19, 53], [21, -12, 17, 53]]) B.rod('cable', [X(dx), y, Z(dz)], [X(tx), y + ty * s, Z(dz * 0.55)], 0.06, 5);
 }
 
+/**
+ * A pipeline carried on cables from a to b: two portal towers out of the cloud, two main cables over their heads, hangers, a stiffening truss with the
+ * pipes along it.
+ */
+function hungLine(B, a, b, { head = 62, at = [0.24, 0.76], w = 9 } = {}) {
+  const P = (t, o = 0, h = 0) => { const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz); return [a[0] + dx * t - dz / L * o, a[1] + (b[1] - a[1]) * t + h, a[2] + dz * t + dx / L * o]; };
+  const [t0, t1] = at, top = t => head - P(t)[1];
+  const rope = t => { const e = t < t0 ? t / t0 : t > t1 ? (1 - t) / (1 - t1) : null, m = (t0 + t1) / 2; return e !== null ? 3 + (top(t < m ? t0 : t1) - 3) * e * (0.55 + 0.45 * e) : 5 + (top(t) - 5) * ((t - m) / (t1 - m)) ** 2; };
+  const n = 64;
+  for (const s of [-w / 2, w / 2]) {
+    for (let i = 0; i < n; i++) B.rod('darkSteel', P(i / n, s, rope(i / n)), P((i + 1) / n, s, rope((i + 1) / n)), 0.28, 6);
+    for (let i = 1; i < n; i++) B.rod('cable', P(i / n, s), P(i / n, s, rope(i / n)), 0.07, 4);
+    for (const h of [0, -3.6]) B.beam('steel', P(0, s, h), P(1, s, h), 0.4, 0.5);
+    for (let i = 0; i < n; i++) { B.beam('steel', P(i / n, s), P(i / n, s, -3.6), 0.22, 0.22); B.beam('steel', P(i / n, s, i % 2 ? 0 : -3.6), P((i + 1) / n, s, i % 2 ? -3.6 : 0), 0.22, 0.22); }
+  }
+  for (let i = 0; i <= n; i += 2) B.beam('steel', P(i / n, -w / 2), P(i / n, w / 2), 0.3, 0.3);
+  for (const [o, r, k] of [[-2.4, 1.1, 'plates'], [0.4, 0.8, 'plates'], [2.6, 0.6, 'machine']]) B.pipe(k, [P(0, o, r), P(1, o, r)], r, { seg: 14 });
+  for (const t of at) {
+    const q = top(t), y0 = FOOT - P(t)[1], S = [-1, 1];
+    for (const s of S) { B.beam('concrete', P(t, s * (w / 2 + 3.4), y0 - 30), P(t, s * (w / 2 + 0.4), q + 1.5), 3.2, 3.2); B.beam('darkSteel', P(t, s * (w / 2), q + 1.4), P(t, s * (w / 2), q + 2.6), 3.8, 2.4); }
+    for (const h of [-6, q * 0.5, q * 0.94]) B.beam('concrete', P(t, -(w / 2 + 2.2), h), P(t, w / 2 + 2.2, h), 2.2, 2.4);
+  }
+}
+
+/** A natural-draught tower: a thin cast shell drawn in at the waist, rolled at the lip, ribbed. */
+function coolingTower(B, x, z, r, h) {
+  const prof = Array.from({ length: 23 }, (_, i) => { const t = i / 22; return [r * Math.sqrt(0.36 + 0.95 * (t - 0.74) ** 2 * 1.23), FOOT + t * h]; });
+  prof[0][1] -= 40;   // the cloud lies in deep troughs out there: its foot goes down past them
+  prof.push([prof[22][0] + 0.8, FOOT + h], [prof[22][0] + 0.8, FOOT + h + 1.2], [prof[22][0] - 0.6, FOOT + h + 1.2]);
+  B.geo('concreteRound', turned(prof, 72, { tile: 6 }).translate(x, 0, z));
+  B.geo('concreteRound', turned(prof.slice(0, 23).map(([a, b]) => [a - 0.6, b]).reverse(), 72, { tile: 6 }).translate(x, 0, z));
+  for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); for (let i = 0; i < 22; i += 2) B.beam('concrete', [x + s * prof[i][0], prof[i][1], z + c * prof[i][0]], [x + s * prof[i + 2][0], prof[i + 2][1], z + c * prof[i + 2][0]], 0.5, 0.35); }
+  for (const i of [12, 16, 20]) B.ring('darkSteel', prof[i][0] + 0.5, 0.35, x, prof[i][1], z, { seg: 72, tubeSeg: 5 });
+}
+
 export function buildVista(ctx) {
   const group = new THREE.Group();
   group.name = 'bellows-vista';
@@ -61,6 +98,12 @@ export function buildVista(ctx) {
   // North: two other works.
   rig(B, -170, -390, 6, 1.2);
   rig(B, 230, -330, -4, 1.0);
+
+  hungLine(B, [-141, 5.4, -386], [206, -4.6, -334]);
+  for (const [x, z, r, h] of [[-330, -300, 34, 128], [-258, -352, 34, 128], [-392, -226, 30, 112]]) coolingTower(B, x, z, r, h);
+
+  // South: a third works.
+  rig(B, -150, 400, 0, 1.2);
 
   // East: scoop pylons out of the cloud tops, their scoops turned into the wind, a line strung from each to the next.
   let was = null;
@@ -83,6 +126,6 @@ export function buildVista(ctx) {
     bag(B, x, y - 12, z, 16, 7, 7.5, Math.PI / 2 - 0.1);
     for (const o of [-9, -3, 3, 9]) B.rod('cable', [x, y - 0.3, z + o * 0.3], [x, y - 5.6, z + o], 0.05, 5);
   }
-  flush(ctx, B.buckets, group, 'vista', { phys: 'ambient', shadow: false, cell: 200 });
+  flush(ctx, B.buckets, group, 'vista', { phys: 'ambient', shadow: false, cell: 500 });
   return group;
 }

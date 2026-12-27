@@ -238,7 +238,7 @@ function start(w, siteId, name, look) {
 
 function done({ w, k, g, bench, colliders, vents, fieldPoints }) {
   const n = g.children.length;
-  flush(w.ctx, k.B.buckets, g, g.name, { phys: null, cell: 1e4 });
+  flush(w.ctx, k.B.buckets, g, g.name, { phys: null, cell: Infinity });
   for (const m of g.children.slice(n)) delete m.userData.phys;
   return { group: g, bench, benchLocal: [0, 0, 0], colliders, vents, fieldPoints };
 }

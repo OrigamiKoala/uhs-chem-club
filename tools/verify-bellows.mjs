@@ -167,8 +167,9 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a world string');
   const tooLong = world.sites.filter(s => s.label.split(/\s+/).length > 6).map(s => s.label);
   check(tooLong.length === 0, 'every site label is short enough to read at a glance', tooLong.join(', '));
-  const files = ['bellows.js', 'bellows/plant.js', 'bellows/stations.js', 'bellows/decks.js', 'bellows/vista.js', 'bellows/effects.js', 'bellows/works-plan.js', 'bellows/parts.js', 'bellows/props.js', 'bellows/skin.js', 'bellows/pictures.js'];
-  const signs = files.filter(f => /\bplacard\b|\bsign\(|\.tag\(/.test(readFileSync(join(root, 'src/three', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+  const files = ['bellows.js', 'bellows/plant.js', 'bellows/stations.js', 'bellows/decks.js', 'bellows/vista.js', 'bellows/effects.js', 'bellows/works-plan.js', 'bellows/parts.js', 'bellows/props.js', 'bellows/skin.js', 'bellows/pictures.js',
+    'bellows/frames.js', 'bellows/yards.js', 'bellows/lungs.js', 'bellows/yard-west.js', 'bellows/yard-east.js', 'bellows/air-lines.js', 'bellows/outfit.js'];
+  const signs = files.filter(f => /\bplacard\b|(?<!Math\.)\bsign\(|\.tag\(/.test(readFileSync(join(root, 'src/three', f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
   check(signs.length === 0, 'no builder stands a sign in the world', `a sign is built in: ${signs.join(', ')}`);
 }
 
@@ -261,12 +262,18 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
     {
       const rod = built.movers.find(o => o.userData.mover.kind === 'stroke');
       const wheel = built.movers.find(o => o.userData.mover.kind === 'spin');
-      check(Boolean(rod && wheel), `${built.movers.length} moving parts (the Compressor's rod and wheel)`, 'the Compressor has no moving parts');
+      check(Boolean(rod && wheel), `${built.movers.length} moving parts, the Compressor's rod and wheel among them`, 'the Compressor has no moving parts');
       const [y0, r0] = [rod?.position.y, wheel?.rotation.z];
       let threw = null;
       const eye = new THREE.Vector3(...world.spawn.pos);
       try { built.update(0.4, eye); for (let f = 0; f < 3; f++) built.update(1 / 60, eye); } catch (err) { threw = err; }
       check(!threw && rod.position.y !== y0 && wheel.rotation.z !== r0, 'the rod strokes and the wheel turns when the world updates', `the Compressor did not move${threw ? `: ${threw.message}` : ''}`);
+      // The yards' own movers: the bellows' beam rocks, a wind wheel turns, the tubs go round on their rope.
+      const run = built.movers.filter(o => o.userData.mover.kind === 'run'), pose = () => run.map(o => [...o.position, o.rotation.x, o.rotation.y, o.rotation.z, o.scale.y, ...(o.children.find(c => c.isInstancedMesh)?.instanceMatrix.array.slice(0, 16) || [])].map(v => v.toFixed(6)).join());
+      const was = pose();
+      built.update(0.5, eye);
+      const still = pose().map((p, i) => (p === was[i] ? run[i].name : null)).filter(Boolean);
+      check(run.length > 20 && still.length === 0, `${run.length} parts of the yards move when the world updates`, `these do not move: ${still.join(', ')}`);
       check(!threw && built.sky.position.distanceTo(eye) < 1e-6, 'the sky dome follows the eye', 'the sky dome did not follow the eye');
       check(built.vents.length + built.hostVents.length + (world.vents || []).length >= 2, 'plumes rise off the Compressor\'s stack and the cold box\'s vent', 'fewer than two plumes');
     }

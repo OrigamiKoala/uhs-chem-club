@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { floorOf } from '../lib/workings.js';
+import { kit } from '../lib/lite.js';
 import { SEA, LEVEL, PLINTH, SPHERE, HOLDER, COLDBOX, BAGS, bagBelly, WALL_HALF, OPEN_KINDS } from './works-plan.js';
 import { bucketer, flush, turned, tube, geometry } from './parts.js';
 import { pieceGeometry } from './props.js';
@@ -48,12 +49,12 @@ function latticeLeg(B, x, z, top, w = 1.6) {
   for (const [dx, dz] of C) B.geo('leg', tube([[x + dx, bottom, z + dz], [x + dx, top, z + dz]], r, { seg: 8 }));
   for (let y = top - 0.5; y > bottom + 1; y -= step) {
     // The cloud takes the lower half: what can still be made out down there is the bars.
-    const near = y > top - 26;
+    const near = y > top - 26 && !kit.lite;
     for (let k = 0; k < 4; k++) {
       const [ax, az] = C[k], [bx, bz] = C[(k + 1) % 4];
       bar([x + ax, y, z + az], [x + bx, y, z + bz], 0.05);
       bar([x + ax, y, z + az], [x + bx, y - step, z + bz], 0.034);
-      bar([x + bx, y, z + bz], [x + ax, y - step, z + az], 0.034);
+      if (!kit.lite) bar([x + bx, y, z + bz], [x + ax, y - step, z + az], 0.034);
       // The gusset the braces are welded to, in the plane of the face.
       const alongX = !(ax + bx), s = 0.34;
       if (near) for (const f of [0, Math.PI]) B.geo('leg', new THREE.PlaneGeometry(s, 0.42).translate(0, 0, 0.01).rotateY(f + (alongX ? 0 : Math.PI / 2)).translate(x + ax * 0.93, y - 0.06, z + az * 0.93));
@@ -431,7 +432,7 @@ function sphere(B, plan) {
     const a = (k + 0.5) / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), x = cx + c * rc, z = cz + s * rc;
     // Those past the skirt's edge stand on a corbel off its corner; all lean on the ring beam.
     foot.push([x, z, inside(x, z)]);
-    B.pipe('plates', [[x, sideTop - 1.4, z], [x, cy + 1.6, z]], 0.42, { seg: 20 });
+    B.pipe('plates', [[x, sideTop - 0.04, z], [x, cy + 1.6, z]], 0.42, { seg: 20 });
     B.turn('plates', [[0.42, 0], [0.36, 0.2], [0.2, 0.36], [0.001, 0.42]], x, cy + 1.6, z, { seg: 20 });
     B.turn('darkSteel', [[0.001, 0], [0.62, 0], [0.62, 0.06], [0.001, 0.06]], x, sideTop, z, { seg: 20 });
     // Fireproofing cast round its foot.

@@ -46,7 +46,7 @@ function build(World, asked) {
   return out;
 }
 
-for (const [name, file, cls] of [['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld'], ['Cinder Halo', 'cinderhalo', 'CinderHaloWorld']]) {
+for (const [name, file, cls] of [['Bellows', 'bellows', 'BellowsWorld'], ['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld'], ['Cinder Halo', 'cinderhalo', 'CinderHaloWorld']]) {
   const World = (await import(`../src/three/${file}.js`))[cls];
   const full = build(World, false), light = build(World, true);
   console.log(`\n${name}`);
