@@ -32,7 +32,7 @@
  *    the sky taken away, and a player at the spawn has neither;
  *  - THE WAY IS LIT AND LED: the guide's route to every bench goes through doorways (never through a wall), and no
  *    metre of it is more than 12 m from a lamp;
- *  - the world costs at most 900k triangles and 566 draws.
+ *  - the world costs at most 1.6M triangles and 1000 draws, all of it counted (a view draws a third: thin parts and rivets only from near).
  */
 
 import { readFileSync } from 'node:fs';
@@ -190,7 +190,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   const { installDomShim } = await import('./lib/dom-shim.mjs');
   installDomShim({ tier: 'T4' });
   const THREE = await import('three');
-  const { findOverlaps } = await import('./lib/overlap.mjs');
+  const { findOverlaps, collectBoxes } = await import('./lib/overlap.mjs');
   const SHAPE = await import('./lib/world-shape-checks.mjs');
   const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
   const { KettleWorld } = await import('../src/three/kettle.js');
@@ -227,9 +227,19 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
     }
 
     const hits = findOverlaps(built.scene, { tolerance: 0.06, label: owner => owner.name || `${owner.type}#${owner.id}` });
+    // Where one of the great works is MEANT to run into another: a pipe into the vessel it feeds, a bridge onto the gallery it lands on. (A body's
+    // box is loose round a shell that tapers, so a joint can read as deep as the shell's own slope.)
+    const JOINTS = new Set([
+      ['furnace-top', 'gas-plant'], ['furnace', 'furnace-top'], ['furnace', 'third-stove'], ['furnace', 'gas-plant'], ['gas-plant', 'third-stove'],   // the gas's way down and round
+      ['furnace-top', 'skip-bridge'], ['furnace', 'skip-bridge'],                                      // the skips' dumping rails, over the hopper's lip
+      ['blowing-house', 'cold-blast-main'], ['blowing-house', 'boiler-house'],                                  // the blast out, the steam in
+      ['cast-machines', 'furnace'],                                                                // the runner is one long body: its box covers the floor it crosses
+      ['nave-machines', 'works-fittings']                                                          // the ladle on the crane's hook, the shaft under its rail
+    ].map(p => p.sort().join(' <-> ')));
     const pairs = new Map();
     for (const h of hits) {
       const key = [h.a, h.b].sort().join(' <-> ');
+      if (JOINTS.has(key)) continue;
       if (!pairs.has(key) || pairs.get(key).depth < h.depth) pairs.set(key, h);
     }
     check(pairs.size === 0, `no two bodies share space — ${meshes} meshes measured`,
@@ -469,10 +479,58 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
       check(bad.length === 0, 'the guide\'s way to every bench goes through doorways, and no metre of it is more than 12 m from a lamp', bad.join('\n         '));
     }
 
+    /* THE GREAT WORKS: nothing of them hangs in the air. From every solid part a chain of touching parts reaches the ground, or a wall or a roof of the building. */
+    {
+      const parts = [];
+      built.scene.updateMatrixWorld(true);
+      for (const top of built.grand.works) for (const [list, thin] of [[top.userData.partBoxes, false], [top.userData.linkBoxes, true]]) for (const pb of list || []) parts.push({ box: pb.clone().applyMatrix4(top.matrixWorld).expandByScalar(thin ? 0.04 : 0.09), name: top.name, thin, held: top.userData.phys === 'ground' });
+      const grand = new Set(built.grand.works);
+      for (const b of collectBoxes(built.scene)) if (!grand.has(b.owner) && !b.owner.userData.mover) parts.push({ box: b.box.clone().expandByScalar(0.05), name: b.name, held: true });
+      const up = parts.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+      const grid = new Map(), CELL = 6;
+      const built2 = b => plan.volumes.some(v => {
+        const q = v.rect, over = b.max.x > q.minX - 0.5 && b.min.x < q.maxX + 0.5 && b.max.z > q.minZ - 0.5 && b.min.z < q.maxZ + 0.5;
+        return over && ((b.max.y > v.top - 0.45 && b.min.y < v.top + 0.5) || (b.min.y < v.top && (b.min.x < q.minX + 0.75 || b.max.x > q.maxX - 0.75 || b.min.z < q.minZ + 0.75 || b.max.z > q.maxZ - 0.75)) || b.min.y < plan.floorAt((b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2) + 0.15);
+      });
+      parts.forEach((p, i) => {
+        const b = p.box;
+        for (const x of [b.min.x, (b.min.x + b.max.x) / 2, b.max.x]) for (const z of [b.min.z, (b.min.z + b.max.z) / 2, b.max.z]) if (b.min.y <= built.getTerrainHeight(x, z) + 0.12) p.held = true;
+        if (built2(b)) p.held = true;
+        for (let gx = Math.floor(b.min.x / CELL); gx <= Math.floor(b.max.x / CELL); gx++) for (let gz = Math.floor(b.min.z / CELL); gz <= Math.floor(b.max.z / CELL); gz++) {
+          const k = `${gx},${gz}`;
+          if (!grid.has(k)) grid.set(k, []);
+          for (const q of grid.get(k)) if (parts[q].box.intersectsBox(b)) up[find(q)] = find(i);
+          grid.get(k).push(i);
+        }
+      });
+      const held = new Set(parts.map((p, i) => (p.held ? find(i) : -1))), loose = new Map();
+      parts.forEach((p, i) => { const q = find(i); if (!held.has(q) && !loose.has(q)) loose.set(q, `${p.name}: a ${p.thin ? 'small ' : ''}part at (${p.box.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')}) touches nothing that stands`); });
+      check(built.grand.works.length >= 30 && parts.length > 4000 && loose.size === 0, `${built.grand.works.length} great works, and nothing of them hangs in the air: ${parts.length} parts, each held up`, `${built.grand.works.length} works, ${parts.length} parts, ${loose.size} loose:\n         ${[...loose.values()].slice(0, 90).join('\n         ')}`);
+    }
+
+    /* THE AVALON'S BERTH: where she lands, and what she would be drawn through. */
+    {
+      const X = await import('../src/three/ship-exterior.js');
+      const pad = built.landmarks?.find?.(l => l.asset === 'landing-pad')?.pos || [56, 0, 78];
+      const at = X.solveLanding(built, X.landingPrefsFor(built)), floor = built.getTerrainHeight(at.x, at.z);
+      check(Math.hypot(at.x - pad[0], at.z - pad[2]) < 14, `the Avalon lands on her pad (${at.x.toFixed(1)}, ${at.z.toFixed(1)})`, `something with a collider has pushed the landing to (${at.x.toFixed(1)}, ${at.z.toFixed(1)})`);
+      const hull = X.shipWorldColliders(at).filter(b => b.minX !== undefined).map(b => new THREE.Box3(new THREE.Vector3(b.minX, floor + 0.4, b.minZ), new THREE.Vector3(b.maxX, floor + 9, b.maxZ))), met = [];
+      for (const top of built.grand.works) for (const pb of top.userData.partBoxes || []) { const b = pb.clone().applyMatrix4(top.matrixWorld); if (hull.some(h => h.intersectsBox(b)) && met.length < 8) met.push(`${top.name} at (${b.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')})`); }
+      check(hull.length > 0 && met.length === 0, 'none of the great works stands in the parked ship', `drawn through the parked ship: ${met.join('; ')}`);
+    }
+
+    /* WHAT MOVES, MOVES: every moving part of the works is somewhere else ten seconds on, and keeps still out of sight. */
+    {
+      const still = [], P = m => JSON.stringify(m.nodes.map(n => [n.position.toArray(), n.quaternion.toArray(), n.scale.y, n.children[0]?.isInstancedMesh ? n.children[0].instanceMatrix.array[12] : 0]));
+      for (const m of built.grand.moves) { m.advance(0); const a = P(m); m.advance(7.3); if (P(m) === a) still.push(m.nodes[0].name); }
+      check(built.grand.moves.length >= 12 && still.length === 0, `${built.grand.moves.length} machines at work`, `never move: ${still.join(', ') || 'too few'}`);
+    }
+
     /* THE COST, as `tools/perf-worlds.mjs` counts it. */
     {
       const again = new KettleWorld(null);
-      consolidateStatic(again.scene);
+      again.grand.pool();
+      consolidateStatic(again.scene, { cell: again.bakeCell });
       let draws = 0, tris = 0;
       again.scene.traverse(o => {
         if (!(o.isMesh || o.isLine || o.isPoints)) return;
@@ -481,7 +539,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
         const g = o.geometry;
         if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
       });
-      check(draws <= 566 && tris <= 900000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 566 and 900k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      check(draws <= 1000 && tris <= 1600000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 1000 and 1.6M, in the whole of it; the thin and the fine are drawn only from near)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
       again.dispose();
     }
   }

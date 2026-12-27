@@ -46,6 +46,8 @@ import { makeKettleField, mapGround, buildKettleTerrainGeometry, createKettleGro
 import { makeWorksPlan } from './kettle/works-plan.js';
 import { buildWorks, buildShafts } from './kettle/works.js';
 import { buildClutter } from './kettle/props.js';
+import { buildGrand, grandMaterials } from './kettle/grand/index.js';
+import { kit as build, isLite } from './lib/lite.js';
 import * as PLANT from './kettle/plant.js';
 import { KETTLE_LAMP } from './kettle/plant.js';
 import { makeCover } from './lib/cover.js';
@@ -95,6 +97,8 @@ export class KettleWorld {
     this.plan = makeWorksPlan(this.data);
     this.field = makeKettleField(this.data, this.plan);
 
+    // A phone gets the same places with fewer triangles in them (`lib/lite.js`).
+    this.lite = build.lite = isLite(renderer);
     this.initMaterials();
     this.initLighting();
     this.sky = createKtSkyDome(900);
@@ -105,8 +109,12 @@ export class KettleWorld {
     this.initLandmarks();
     this.initHosts();
     buildClutter(this);
+    this.bakeCell = 64;   // metres to a side of a baked patch: the great works put every metal in every corner, so smaller squares cost more draws than they cull
+    this.grand = buildGrand(this);
+    build.lite = false;
     this.initLampPool();
     this.bakeStatics();
+    if (this.renderer) this.grand.pool();
     this.buildColliders();
     this.initGrime();
     this.enableAmbientOcclusion();
@@ -226,6 +234,7 @@ export class KettleWorld {
     }
     for (const m of [M.brick, M.firebrickWall, M.wallConcrete, M.sheet, M.panel]) wallMaterial(m, w => { this.own(w); });
     this.M = M;
+    grandMaterials(this);
     this.lanternMat = M.lantern;
   }
 
@@ -456,7 +465,7 @@ export class KettleWorld {
     }
     // Then, where the world is going to be drawn, the props are baked together, a material at a time, by patch of
     // ground (pbr-kit.js). The checks build a world with no renderer and read it prop by prop, as it was laid out.
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { keep }) : null;
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { keep, cell: this.bakeCell }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -482,6 +491,7 @@ export class KettleWorld {
     for (const c of this.plantColliders) this.colliders.push(c);
     for (const c of this.siteColliders) this.colliders.push(c);
     for (const c of this.clutterColliders) this.colliders.push(c);
+    for (const c of this.grand.colliders) this.colliders.push(c);
   }
 
   /**
@@ -553,6 +563,7 @@ export class KettleWorld {
       const b = m.geometry.parameters, d = (c, at, size) => Math.max(0, Math.abs(c - at) - size / 2);
       m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 14;
     }
+    this.grand.update(this.elapsed, cameraPos);
     // The iron runs down its channel under a skin that forms and tears.
     setMoltenTime(this.elapsed);
   }

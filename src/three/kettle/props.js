@@ -24,7 +24,7 @@ const H = Math.PI / 2;
 /** Where each stands: [piece, x, z, turn, { y: height over the floor, scale, tint, low: stepped over, on: standing on another, tip }], in the world. */
 export const CLUTTER = [
   // The south front, either side of the charge door.
-  ['drum', 8.4, 44.75, 0.4, { tint: RED }], ['drum', 9.1, 44.7, 2.1, { tint: RUST }], ['drum', 8.75, 45.35, 4.0, { tint: OCHRE }],
+  ['drum', 11.2, 44.75, 0.4, { tint: RED }], ['drum', 11.9, 44.7, 2.1, { tint: RUST }], ['drum', 11.55, 45.35, 4.0, { tint: OCHRE }],
   ['box', 17.9, 44.75, 0.04], ['box', 17.95, 44.73, 3.2, { y: 0.465, on: true }], ['crate', 19.6, 44.7, 0.1], ['bucket', 20.6, 44.8, 0, { low: true }],
   ['cart', 24.4, 45.3, H], ['gas', 27.2, 44.7, 0.3, { tint: GREEN }], ['gas', 26.7, 44.75, 1.9, { tint: BARE }],
   ['drum', -8.6, 40.75, 1.0, { tint: BLUE }], ['drum', -9.35, 40.8, 3.0, { tint: RUST }], ['cask', -15.2, 40.85, 0.3], ['cask', -16.1, 40.9, 1.7], ['cask', -15.65, 41.7, 0.9],
