@@ -265,7 +265,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) if (m && m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0) lit.add(m);
       });
-      const strangers = [...lit].filter(m => m !== built.M.lantern);
+      const strangers = [...lit].filter(m => m !== built.M.lantern && m !== built.M.beacon);
       check(strangers.length === 0, `${lit.size} emissive material: the lanterns; nothing else is lit`, `${strangers.length} unexpected emissive material(s)`);
       let realLights = 0;
       built.scene.traverse(o => { if (o.isPointLight) realLights++; });
@@ -403,6 +403,41 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
         if (Math.abs(h - built.getTerrainHeight(A.boss[0], A.boss[2])) > 0.02) level = false;
       }
       check(clear && level, 'seven metres all round the Lantern-Eater are open, level ground', 'something stands within 7 m of the Lantern-Eater, or the ground there is not level');
+    }
+
+    /* NOTHING HANGS IN THE AIR: from every solid part of the great works a chain of touching parts reaches the ground (or, for a door's hood, the wall it is bolted to). */
+    {
+      const parts = [], groups = built.works.all.flatMap(a => a.groups);
+      built.scene.updateMatrixWorld(true);
+      for (const top of groups) top.traverse(o => { for (const [list, thin] of [[o.userData.partBoxes, false], [o.userData.linkBoxes, true]]) for (const pb of list || []) parts.push({ box: pb.clone().applyMatrix4(o.matrixWorld).expandByScalar(0.08), name: top.name, held: false, thin }); });
+      const up = parts.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+      const grid = new Map(), CELL = 6;
+      const atDoor = b => ROOMS.some(r => { const q = r.rect; return b.max.x > q.minX - 2 && b.min.x < q.maxX + 2 && b.max.z > q.minZ - 2 && b.min.z < q.maxZ + 2 && b.min.y > r.floor + 2.4; });
+      parts.forEach((p, i) => {
+        const b = p.box;
+        for (const x of [b.min.x, (b.min.x + b.max.x) / 2, b.max.x]) for (const z of [b.min.z, (b.min.z + b.max.z) / 2, b.max.z]) if (b.min.y <= Math.max(built.getTerrainHeight(x, z), built.plan.landHeight(x, z), 0) + 0.12) p.held = true;
+        if (/doors/.test(p.name) && atDoor(b)) p.held = true;
+        for (let gx = Math.floor(b.min.x / CELL); gx <= Math.floor(b.max.x / CELL); gx++) for (let gz = Math.floor(b.min.z / CELL); gz <= Math.floor(b.max.z / CELL); gz++) {
+          const k = `${gx},${gz}`;
+          if (!grid.has(k)) grid.set(k, []);
+          for (const q of grid.get(k)) if (parts[q].box.intersectsBox(b)) up[find(q)] = find(i);
+          grid.get(k).push(i);
+        }
+      });
+      const held = new Set(parts.map((p, i) => (p.held ? find(i) : -1))), loose = new Map();
+      parts.forEach((p, i) => { const q = find(i); if (!p.thin && !held.has(q) && !loose.has(q)) loose.set(q, `${p.name}: a part at (${p.box.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')}) touches nothing that stands on the ground`); });
+      check(parts.length > 1500 && loose.size === 0, `nothing hangs in the air: ${parts.filter(p => !p.thin).length} solid parts of the great works, each held up from the ground`, `${parts.length} parts, ${loose.size} loose:\n         ${[...loose.values()].slice(0, 30).join('\n         ')}`);
+    }
+
+    /* THE AVALON'S BERTH: where she lands, and what she would be drawn through. */
+    {
+      const X = await import('../src/three/ship-exterior.js');
+      const w = new LanternfallWorld(null), pad = world.landmarks.find(l => l.asset === 'landing-pad').pos;
+      const at = X.solveLanding(w, X.landingPrefsFor(w)), floor = w.getTerrainHeight(at.x, at.z);
+      check(Math.hypot(at.x - pad[0], at.z - pad[2]) < 14, `the Avalon lands on her pad (${at.x.toFixed(1)}, ${at.z.toFixed(1)})`, `something with a collider has pushed the landing to (${at.x.toFixed(1)}, ${at.z.toFixed(1)})`);
+      const hull = X.shipWorldColliders(at).filter(b => b.minX !== undefined).map(b => new THREE.Box3(new THREE.Vector3(b.minX, floor + 0.4, b.minZ), new THREE.Vector3(b.maxX, floor + 9, b.maxZ))), met = [];
+      for (const top of built.works.all.flatMap(a => a.groups)) top.traverse(o => { for (const pb of o.userData.partBoxes || []) { const b = pb.clone().applyMatrix4(o.matrixWorld); if (hull.some(h => h.intersectsBox(b)) && met.length < 8) met.push(`${top.name} at (${b.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')})`); } });
+      check(hull.length > 0 && met.length === 0, 'nothing of the works stands in the parked ship', `drawn through the parked ship: ${met.join('; ')}`);
     }
 
     /* THE ROOMS ARE NOT ONE ROOM */
