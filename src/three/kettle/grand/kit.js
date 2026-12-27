@@ -28,7 +28,7 @@ const seg = n => (build.lite ? Math.max(4, Math.round(n * 0.6)) : n);
 
 export class Rig extends Assembly {
   constructor(w, name, { cell = 40, whole = false } = {}) {
-    super(w, name, { cell, whole });
+    super(w, name, { cell: whole ? 1e6 : cell, whole });   // (what moves is drawn about its own middle, which must not be a border)
     this.thinBoxes = [];
     this.tierOf = new Map();
     this.forced = null;
@@ -47,12 +47,21 @@ export class Rig extends Assembly {
     if (!this.lots) this.lots = [new Map(), new Map(), new Map()];
     this.buckets = this.lots[tier];
     const solid = o.solid ?? tier < 2;
+    if (solid && !o.boxes && !this.whole && s[2] > 3 && s[2] > 3 * s[1]) o = { ...o, boxes: this.slices(g.boundingBox, m) };
     super.geo(key, g, m, { ...o, solid });
     // A part that blocks nothing still holds others up: with no renderer (the checks) its box is kept, so they can see what hangs on what.
     if (!solid && !this.w.renderer) { g.computeBoundingBox(); (this.links ||= []).push(g.boundingBox.clone()); }
     this.buckets = mark;
     if (o.boxes && this.boxes.length > n) { this.boxes.length = n; for (const b of o.boxes) this.boxes.push(b.applyMatrix4(this.frame)); }
     return this;
+  }
+  /** A long part lying askew in the world, boxed in slices: one box round the whole of it would fill the room it crosses. */
+  slices(box, m) {
+    const M = m ? this.frame.clone().multiply(m) : this.frame, e = M.elements, k = ['x', 'y', 'z'].reduce((p, q) => (box.max[q] - box.min[q] > box.max[p] - box.min[p] ? q : p)), c = { x: 0, y: 4, z: 8 }[k];
+    if ([0, 1, 2].filter(i => Math.abs(e[c + i]) > 0.06).length < 2) return undefined;
+    const L = box.max[k] - box.min[k], n = Math.min(24, Math.ceil(L / 0.8)), out = [];
+    for (let i = 0; i < n; i++) { const b = box.clone(); b.min[k] = box.min[k] + L * i / n; b.max[k] = box.min[k] + L * (i + 1) / n; out.push(m ? b.applyMatrix4(m) : b); }
+    return out;
   }
   /** Build what `fn` adds with every part put in one tier. */
   tier(t, fn) { const old = this.forced; this.forced = t; fn(); this.forced = old; return this; }
@@ -79,7 +88,8 @@ export class Rig extends Assembly {
 
   /** The boxes of a long member that leans, a piece at a time, so its box is not the room it crosses. */
   pieces(a, b, r) {
-    const flat = [0, 1, 2].filter(i => Math.abs(b[i] - a[i]) > 0.5).length;
+    // It is how it lies in the WORLD that makes one box of it too loose: a level girder in a tilted frame is a slanting one.
+    const p = V3(a).applyMatrix4(this.frame), q = V3(b).applyMatrix4(this.frame), flat = ['x', 'y', 'z'].filter(k => Math.abs(q[k] - p[k]) > 0.5).length;
     if (flat < 2) return undefined;
     const L = dist3(a, b), n = Math.min(24, Math.ceil(L / 0.7)), out = [];
     for (let i = 0; i < n; i++) out.push(new THREE.Box3().setFromPoints([V3(mix3(a, b, i / n)), V3(mix3(a, b, (i + 1) / n))]).expandByScalar(r));
@@ -445,7 +455,7 @@ export class Rig extends Assembly {
     const n = new THREE.Vector3().crossVectors(d, U).normalize(); if (n.y < 0 || (Math.abs(n.y) < 0.01 && false)) n.negate();
     const cols = Math.max(2, Math.round(W / pitch)) * (build.lite ? 2 : 4), rows = courses || Math.max(1, Math.round(H / 2.4));
     const c = mix3(a, b, 0.5), lo = up.map((v, i) => a[i] + v / 2), hi = up.map((v, i) => b[i] + v / 2);
-    const boxes = W > H * 1.5 && Math.abs(b[1] - a[1]) > 0.5 ? this.pieces(lo, hi, H / 2) : this.pieces(c, c.map((v, i) => v + up[i]), 0.02);
+    const boxes = W > H * 1.5 ? this.pieces(lo, hi, H / 2) || this.pieces(c, c.map((v, i) => v + up[i]), 0.02) : this.pieces(c, c.map((v, i) => v + up[i]), 0.02);
     for (let r = 0; r < rows; r++) {
       const y0 = H * r / rows - (r ? 0.12 : 0), y1 = H * (r + 1) / rows, lift = 0.012, grid = [];
       for (const [y, h] of [[y0, lift], [y1, 0]]) { const row = []; for (let i = 0; i <= cols; i++) { const u = i / cols * W, q = Math.sin(u / pitch * TAU) * deep / 2 + h; row.push(A.clone().addScaledVector(d, u).addScaledVector(U, y).addScaledVector(n, q).toArray()); } grid.push(row); }
@@ -649,7 +659,7 @@ export class Rig extends Assembly {
 
 /* ------------------------------------------------------------------- what a walker meets */
 
-const CELL = 0.35, SHIN = 0.36, HEAD = 2.1;
+const CELL = 0.35, SHIN = 0.36, HEAD = 2.42;
 /**
  * The colliders of a finished work, read off its triangles: every cell of the ground it fills between the shin and the head, gathered into
  * rectangles. `groundAt(x, z)` is the floor there.

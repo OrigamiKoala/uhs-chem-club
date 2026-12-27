@@ -20,7 +20,10 @@
  *   kettle/terrain.js      the one height field: a room's floor inside, the soda flat and the heaps outside
  *   kettle/works.js        the building built from the plan: floors, walls, roofs, the halls' steel, the crane
  *   kettle/stations.js     the eight hosts, each the machinery of one bay (host-plan.js says which, and where)
- *   kettle/plant.js        the furnace, its runner and stoves, the yard, the far country, the smoke
+ *   kettle/plant.js        the furnace, its runner and stoves, the yard, the smoke
+ *   kettle/grand/          the great works: the engine house, the works line, the ore bridge, the yards, the walls' fittings, the horizon
+ *                          (index.js sets them down, kit.js is what they are made of; `docs/plans/kettle-grand-works.md`)
+ *   kettle/sight.js        what can be seen through the doorways from where the player stands; the rest is not drawn
  *   kettle/props.js        the scanned clutter, and where each piece stands
  *   kettle/atmosphere.js   the photographed sky, the sun, the works' air, the environment
  *   kettle/skin.js, pictures.js   the scanned surfaces, how large each is, and how they are fetched; molten.js the running iron
@@ -38,12 +41,13 @@
 import * as THREE from 'three';
 import kettleData from './world-data/kettle.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic } from './materials/pbr-kit.js';
 import {
   createKtSkyDome, createKtLights, followKtShadow, createKtEnvironment, ktSkyUniforms, followCamera, applyKettleAir, KTSKY, KETTLE_SUN
 } from './kettle/atmosphere.js';
 import { makeKettleField, mapGround, buildKettleTerrainGeometry, createKettleGround } from './kettle/terrain.js';
-import { makeWorksPlan } from './kettle/works-plan.js';
+import { makeWorksPlan, CLERESTORY } from './kettle/works-plan.js';
+import { Sight } from './kettle/sight.js';
 import { buildWorks, buildShafts } from './kettle/works.js';
 import { buildClutter } from './kettle/props.js';
 import { buildGrand, grandMaterials } from './kettle/grand/index.js';
@@ -71,8 +75,10 @@ const SHADOW_FOLLOW_STEP = 2;
 const SUNLIT = new Set(['charge', 'pit']);
 
 export class KettleWorld {
-  constructor(renderer) {
+  /** `drawn`: baked and sorted by room for drawing, as it is with a renderer; a check may ask for it without one. */
+  constructor(renderer = null, { drawn = Boolean(renderer) } = {}) {
     this.renderer = renderer;
+    this.drawn = drawn;
     this.data = kettleData;
     this.scene = new THREE.Scene();
     this.scene.name = 'kettle';
@@ -109,12 +115,13 @@ export class KettleWorld {
     this.initLandmarks();
     this.initHosts();
     buildClutter(this);
-    this.bakeCell = 64;   // metres to a side of a baked patch: the great works put every metal in every corner, so smaller squares cost more draws than they cull
+    this.bakeCell = 100;   // metres to a side of a baked patch of the yard: the great works put every metal in every corner, so smaller squares cost more draws than they cull
     this.grand = buildGrand(this);
     build.lite = false;
     this.initLampPool();
+    this.sight = new Sight(this, CLERESTORY);
     this.bakeStatics();
-    if (this.renderer) this.grand.pool();
+    if (this.drawn) { this.grand.pool(this.sight); this.sight.watchLoose(['works-front', 'works-gate', 'gatehouse']); }
     this.buildColliders();
     this.initGrime();
     this.enableAmbientOcclusion();
@@ -296,7 +303,7 @@ export class KettleWorld {
     this.scene.add(this.shafts);
   }
 
-  /** The furnace and its stoves behind the cast house, and the far country. */
+  /** The furnace and its stoves behind the cast house, the yard's track, the smoke, what has slid off the heaps. */
   initPlant() {
     this.plantColliders = [];
     for (const build of PLANT.PLANT_BUILDERS || []) {
@@ -457,15 +464,9 @@ export class KettleWorld {
     // The building's shell is ground, and it is baked too: one mesh per material, each still tagged as ground.
     mergeStatic(this.worksShell, { keep });
     this.worksShell.traverse(o => { if (o.isMesh) o.userData.phys = 'ground'; });
-    // The far country is the horizon's own, and it is baked the same way.
-    for (const node of this.scene.children) {
-      if (node.name !== 'far-country') continue;
-      mergeStatic(node);
-      node.traverse(o => { if (o.isMesh) o.userData.phys = 'ambient'; });
-    }
-    // Then, where the world is going to be drawn, the props are baked together, a material at a time, by patch of
-    // ground (pbr-kit.js). The checks build a world with no renderer and read it prop by prop, as it was laid out.
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { keep, cell: this.bakeCell }) : null;
+    // Then, where the world is going to be drawn, the props are baked together, a material at a time, by room, and in the yard by patch of
+    // ground (kettle/sight.js). The checks build a world with no renderer and read it prop by prop, as it was laid out.
+    this.staticMerge = this.drawn ? this.sight.bake({ keep, cell: this.bakeCell }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -501,13 +502,15 @@ export class KettleWorld {
    */
   initGrime() {
     if (!this.builtKit) return;
-    const boxes = this.plan.wallColliders();
+    const boxes = [...this.plan.wallColliders(), ...this.grand.colliders];
     const discs = [...this.worksColliders, ...this.siteColliders, ...this.plantColliders, ...this.clutterColliders];
     const b = { ...this.plan.bounds };
     for (const d of this.plantColliders) {
       b.minX = Math.min(b.minX, d.x - d.radius); b.maxX = Math.max(b.maxX, d.x + d.radius);
       b.minZ = Math.min(b.minZ, d.z - d.radius); b.maxZ = Math.max(b.maxZ, d.z + d.radius);
     }
+    // The great works stand all over the yard.
+    for (const c of this.grand.colliders) { b.minX = Math.min(b.minX, c.minX); b.maxX = Math.max(b.maxX, c.maxX); b.minZ = Math.min(b.minZ, c.minZ); b.maxZ = Math.max(b.maxZ, c.maxZ); }
     this.contact = buildContactMap(b, boxes, discs);
     this.own(this.contact.texture);
     for (const m of [this.M.floorSlab, this.M.floorPaver, this.M.floorDeck]) addContact(m, this.contact, { strength: 1 });
@@ -563,6 +566,7 @@ export class KettleWorld {
       const b = m.geometry.parameters, d = (c, at, size) => Math.max(0, Math.abs(c - at) - size / 2);
       m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 14;
     }
+    this.sight.update(cameraPos);
     this.grand.update(this.elapsed, cameraPos);
     // The iron runs down its channel under a skin that forms and tears.
     setMoltenTime(this.elapsed);

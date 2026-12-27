@@ -32,7 +32,7 @@
  *    the sky taken away, and a player at the spawn has neither;
  *  - THE WAY IS LIT AND LED: the guide's route to every bench goes through doorways (never through a wall), and no
  *    metre of it is more than 12 m from a lamp;
- *  - the world costs at most 1.6M triangles and 1000 draws, all of it counted (a view draws a third: thin parts and rivets only from near).
+ *  - the dearest view on the walk costs at most `VIEW_BUDGET`, and no room is put away while it can be seen.
  */
 
 import { readFileSync } from 'node:fs';
@@ -41,6 +41,8 @@ import { dirname, join } from 'node:path';
 import { HOST_PLAN, LANE, hostExtent, toWorld } from '../src/three/kettle/host-plan.js';
 import { makeWorksPlan, ROOMS, WALK } from '../src/three/kettle/works-plan.js';
 
+/** Colour pass of the dearest view, frustum-culled, at full quality. */
+const VIEW_BUDGET = { draws: 480, tris: 1300000 };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/kettle.json'), 'utf8'));
 
@@ -192,7 +194,6 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   const THREE = await import('three');
   const { findOverlaps, collectBoxes } = await import('./lib/overlap.mjs');
   const SHAPE = await import('./lib/world-shape-checks.mjs');
-  const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
   const { KettleWorld } = await import('../src/three/kettle.js');
 
   let built = null;
@@ -526,20 +527,39 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
       check(built.grand.moves.length >= 12 && still.length === 0, `${built.grand.moves.length} machines at work`, `never move: ${still.join(', ') || 'too few'}`);
     }
 
-    /* THE COST, as `tools/perf-worlds.mjs` counts it. */
+    /*
+     * THE COST OF A VIEW. A room is drawn only if it can be seen through the doorways (`kettle/sight.js`) and the thin and the fine only from near, so what counts is
+     * not what the world holds but the dearest view a player can stand in: every eighth metre of the rooms, every sixteenth of the yard, eight ways round.
+     */
     {
-      const again = new KettleWorld(null);
-      again.grand.pool();
-      consolidateStatic(again.scene, { cell: again.bakeCell });
-      let draws = 0, tris = 0;
-      again.scene.traverse(o => {
-        if (!(o.isMesh || o.isLine || o.isPoints)) return;
-        for (let n = o; n; n = n.parent) if (!n.visible) return;
-        draws += Array.isArray(o.material) && o.geometry?.groups?.length ? o.geometry.groups.length : 1;
-        const g = o.geometry;
-        if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
-      });
-      check(draws <= 1000 && tris <= 1600000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 1000 and 1.6M, in the whole of it; the thin and the fine are drawn only from near)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      const again = new KettleWorld(null, { drawn: true }); again.scene.updateMatrixWorld(true);
+      const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1500), eye = new THREE.Vector3(), f = new THREE.Frustum(), M4 = new THREE.Matrix4(), most = { draws: 0, tris: 0, at: '' }, spots = [[world.spawn.pos[0], world.spawn.pos[2]]], all = [];
+      again.scene.traverse(o => { if (o.isMesh || o.isLine || o.isPoints) { const g = o.geometry; all.push([o, (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1)]); } });
+      for (const { rect: r } of again.plan.volumes) for (let x = r.minX + 1.5; x < r.maxX; x += 8) for (let z = r.minZ + 1.5; z < r.maxZ; z += 8) spots.push([x, z]);
+      for (let x = -96; x <= 96; x += 16) for (let z = -96; z <= 96; z += 16) if (!again.plan.volumeAt(x, z)) spots.push([x, z]);
+      const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; }, wrong = [];
+      const solid = []; again.scene.traverse(o => { if (o.isMesh && o.userData.phys === 'ground') solid.push(o); });
+      for (const [x, z] of spots) {
+        eye.set(x, again.getTerrainHeight(x, z) + 1.65, z); if (eye.y > 9) continue; again.sight.update(eye); again.grand.update(1, eye);
+        const drawn = all.filter(([o]) => shown(o));
+        for (let h = 0; h < 8; h++) {
+          cam.position.copy(eye); cam.rotation.set(0.06, h * Math.PI / 4, 0, 'YXZ'); cam.updateMatrixWorld(true); f.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+          let draws = 0, tris = 0; for (const [o, t] of drawn) if (!o.frustumCulled || f.intersectsObject(o)) { draws++; tris += t; }
+          if (draws > most.draws) { most.draws = draws; most.at = `${x.toFixed(0)}, ${z.toFixed(0)}`; } most.tris = Math.max(most.tris, tris);
+        }
+      }
+      check(most.draws <= VIEW_BUDGET.draws && most.tris <= VIEW_BUDGET.tris, `the dearest of ${spots.length * 8} views (at ${most.at}) costs ${most.draws} draws, the heaviest ${Math.round(most.tris / 1000)}k triangles (the budget is ${VIEW_BUDGET.draws} and ${VIEW_BUDGET.tris / 1000}k)`, `over budget: ${most.draws} draws at ${most.at}, ${Math.round(most.tris / 1000)}k triangles`);
+      // Nothing is put away that can be seen: from spots in every place, a clear line to a room's middle at any height means that room is drawn.
+      let lines = 0; const ray = new THREE.Raycaster(), to = new THREE.Vector3(), shell = solid.filter(o => o.parent && /works-shell|works-front/.test(o.parent.name + o.name));
+      for (const [x, z] of spots.filter((_, i) => i % 6 === 0)) {
+        eye.set(x, again.getTerrainHeight(x, z) + 1.65, z); if (eye.y > 9) continue; again.sight.update(eye);
+        for (const v of again.plan.volumes) for (const [u, w2, hh] of [[0.5, 0.5, 0.4], [0.2, 0.2, 0.2], [0.8, 0.8, 0.6]]) {
+          to.set(v.rect.minX + (v.rect.maxX - v.rect.minX) * u, 0, v.rect.minZ + (v.rect.maxZ - v.rect.minZ) * w2); const fl = again.plan.floorAt(to.x, to.z); to.y = fl + (v.top - fl) * hh;
+          if (again.sight.seen.has(v.id)) continue;
+          const d = to.clone().sub(eye), L = d.length(); ray.set(eye, d.normalize()); ray.far = L; lines++; if (!ray.intersectObjects(shell, false).length) wrong.push(`${v.id} from (${x.toFixed(1)}, ${z.toFixed(1)})`);
+        }
+      }
+      check(shell.length > 5 && lines > 500 && wrong.length === 0, `no room is put away while it can be seen (${lines} lines, each stopped by a wall)`, `put away in plain sight: ${[...new Set(wrong)].slice(0, 12).join('; ')} (${lines} lines, ${shell.length} walls)`);
       again.dispose();
     }
   }

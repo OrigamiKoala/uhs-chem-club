@@ -44,7 +44,7 @@ function spire(A, x, z, s, y, h, key = 'slate') {
 
 /** THE FRONT. It is the building's own (`phys: 'ground'`), standing on the nave's end wall. */
 export function buildFacade(w) {
-  const A = new Rig(w, 'works-front'), z = 46.36, T = 0.5, W = 6.7;
+  const A = new Rig(w, 'works-front', { cell: 1e6 }), z = 46.36, T = 0.5, W = 6.7;
   // Brick to a stepped gable, the charge door's wide arch and the great half-round light over it cut out of it.
   const gate = { x: 0, w: 8.7, y0: 0, y1: 7.5, rise: 1.15 }, light = { x: 0, w: 7.4, y0: 9.0, y1: 12.7, rise: 3.7 };
   const steps = [[W, 13.4], [5.2, 13.4], [5.2, 14.5], [3.8, 14.5], [3.8, 15.6], [2.4, 15.6], [2.4, 16.7], [-2.4, 16.7], [-2.4, 15.6], [-3.8, 15.6], [-3.8, 14.5], [-5.2, 14.5], [-5.2, 13.4], [-W, 13.4]];

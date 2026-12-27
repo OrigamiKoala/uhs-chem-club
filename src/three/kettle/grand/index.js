@@ -18,6 +18,9 @@ import * as BF from './furnace.js';
 import * as ORE from './ore.js';
 import * as YARD from './yards.js';
 import * as IN from './interior.js';
+import * as OPEN from './yard.js';
+import { buildWalls } from './walls.js';
+import { FAR_WORKS } from './far.js';
 
 /** What the great works are made of besides the world's own materials. `mv…`: what a moving part wears (its picture goes with it). */
 export function grandMaterials(w) {
@@ -35,6 +38,9 @@ export function grandMaterials(w) {
     paintBlue: skin('plate', { color: 0x54687a, metalness: 0.12, drift: 0.25 }),
     paintCream: skin('plate', { color: 0xd8cdb0, metalness: 0.08, drift: 0.25 }),
     paintBlack: skin('iron', { color: 0x74706c, metalness: 0.4, drift: 0.15 }),
+    // Cast metal as it leaves the sand and the brush: the bloom of the skin on it, not a trophy's shine.
+    bronze: skin('plate', { color: 0xc49a58, metalness: 0.75, rough: [0.7, 0.05], drift: 0.35 }),
+    bellMetal: skin('plate', { color: 0x9a7450, metalness: 0.72, rough: [0.72, 0.05], drift: 0.45 }),
     slate: skin('sheet', { color: 0x7c8088, metalness: 0.05, mixing: 0.4, drift: 0.3 })
   };
   for (const [k, m] of Object.entries(add)) { M[k] = w.own(m); for (const t of m.userData.surfaceMaps || []) w.own(t); }
@@ -68,50 +74,63 @@ export function buildGrand(w) {
   put(IN.buildStores(w)); put(IN.buildScaleBay(w)); put(IN.buildLobby(w)); put(IN.buildPump(w)); move(IN.buildPumpMotion(w), 40); put(IN.buildChargeBank(w)); move(IN.buildCrusherWheels(w), 40);
   put(IN.buildPickling(w)); move(IN.buildWorkBar(w), 40); put(IN.buildPit(w)); put(IN.buildGenerator(w)); move(IN.buildArmature(w), 40);
 
+  put(OPEN.buildTraction(w)); put(OPEN.buildCastings(w)); put(OPEN.buildOldBoiler(w)); put(OPEN.buildScrapyard(w)); move(OPEN.buildCrane(w)); put(OPEN.buildTubTrain(w)); put(OPEN.buildCoolers(w)); put(OPEN.buildStacks(w));
+  put(buildWalls(w));
+  for (const build of FAR_WORKS) put(build(w), { solid: false });
+
   const measure = list => { for (const t of list) { t.group.updateMatrixWorld(true); t.box = new THREE.Box3().setFromObject(t.group); } return list; };
-  let near = tiers;
+  let near = tiers, eyes = null;
+  const seen = (q, eye) => !eyes || !eye || eyes.high || eyes.sees(q.rooms, q.box);
   return {
     works, colliders, moves,
     get tiers() { return near; },
     /** Where the world is going to be drawn: the thin and the fine of every work, pooled by patch of ground. */
-    pool() { near = measure(poolTiers(w, near)); },
+    pool(sight = null) {
+      near = measure(poolTiers(w, near, sight));
+      if (!sight) return;
+      eyes = sight; for (const q of near) q.rooms = q.zone === 'yard' ? null : q.zone.split('+');
+      for (const m of moves) { const v = sight.roomAt(m.at.x, m.at.y, m.at.z); m.rooms = v === 'yard' ? null : [v]; m.box = new THREE.Box3().setFromCenterAndSize(m.at, new THREE.Vector3(1, 1, 1).multiplyScalar(m.r * 2)); }
+    },
     /** `t`: the world's clock. Far or hidden things keep still: nothing is seen of them. */
     update(t, eye) {
       for (const m of moves) {
-        const on = !eye || m.at.distanceTo(eye) < m.r + m.far;
+        const on = !eye || (m.at.distanceTo(eye) < m.r + m.far && seen(m, eye));
         if (m.on !== on) { m.on = on; for (const n of m.nodes) n.visible = on; }
         if (on) m.advance(t);
       }
-      if (eye) for (const q of near) { if (!q.box) continue; const on = q.box.distanceToPoint(eye) < q.far; if (q.group.visible !== on) q.group.visible = on; }
+      if (eye) for (const q of near) { if (!q.box) continue; const on = q.box.distanceToPoint(eye) < q.far && seen(q, eye); if (q.group.visible !== on) q.group.visible = on; }
     }
   };
 }
 
+/** What a rivet or a lacing bar is drawn with: at that size old iron, dark steel and black paint are one metal, and one draw. */
+const ALIKE = { oldIron: 'darkSteel', paintBlack: 'darkSteel', steel: 'darkSteel' };
 /** Meshes of one material, one distance and one patch of `cell` metres go into one. */
-function poolTiers(w, tiers, cell = 30) {
+function poolTiers(w, tiers, sight, cell = 30) {
+  const like = new Map(Object.entries(ALIKE).map(([a, b]) => [w.M[a], w.M[b]]));
   const piles = new Map(), mid = new THREE.Vector3(), out = [];
   for (const { group, far } of tiers) {
     group.updateMatrixWorld(true);
     for (const o of [...group.children]) {
       if (!o.isMesh) continue;
       const g = o.geometry; g.computeBoundingBox(); g.boundingBox.getCenter(mid).applyMatrix4(o.matrixWorld);
-      const at = `${far}|${Math.floor(mid.x / cell)}|${Math.floor(mid.z / cell)}`, key = `${o.material.uuid}|${o.castShadow ? 1 : 0}`;
-      if (!piles.has(at)) piles.set(at, { far, mats: new Map() });
+      const zone = sight ? sight.zoneOf(o) : 'yard', at = `${far}|${zone}|${Math.floor(mid.x / cell)}|${Math.floor(mid.z / cell)}`, mat = like.get(o.material) || o.material, key = `${mat.uuid}|${o.castShadow ? 1 : 0}`;
+      if (!piles.has(at)) piles.set(at, { far, zone, mats: new Map() });
       const { mats } = piles.get(at);
-      if (!mats.has(key)) mats.set(key, { o, geos: [] });
+      if (!mats.has(key)) mats.set(key, { o, mat, geos: [] });
       mats.get(key).geos.push(g.applyMatrix4(o.matrixWorld));
     }
     group.parent?.remove(group);
   }
-  for (const { far, mats } of piles.values()) {
+  for (const { far, zone, mats } of piles.values()) {
     const g = new THREE.Group(); g.name = `grand-near-${far}`;
-    for (const { o, geos } of mats.values()) {
-      const m = new THREE.Mesh(w.own(joinGeometries(geos)), o.material);
+    for (const { o, mat, geos } of mats.values()) {
+      const m = new THREE.Mesh(w.own(joinGeometries(geos)), mat);
       m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.userData.noMerge = true;
       g.add(m);
     }
     Object.assign(g.userData, { noMerge: true, baked: true });
-    w.scene.add(g); out.push({ group: g, far });
+    w.scene.add(g); out.push({ group: g, far, zone });
   }
   return out;
 }
