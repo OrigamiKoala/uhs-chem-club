@@ -34,7 +34,9 @@ flight. With no pictures (Node checks) a skin falls back to its mean colour and 
 
 Counted in the WebGL 2 build, all passes of a frame, old world against new (draws / thousand triangles): from the spawn 435/488 against 534/1436, in the nave
 450/636 against 513/1812, in the cast house 237/512 against 230/1161, before the slag tip 142/397 against 65/480. So there are about two and a half times
-the triangles, and at most a quarter more draws. `verify:kettle` holds the world to 566 draws and 900,000 triangles.
+the triangles, and at most a quarter more draws. `verify:kettle` held the world to 566 draws and 900,000 triangles.
+
+**Since then** the works has been built out (`kettle-grand-works.md`, 2026-12-27), which also replaced that budget with one for the dearest view.
 
 ## Not tested
 

@@ -468,6 +468,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `ROUND` (concrete and brick shells become `RoundedBoxGeometry` within their own bounds), `addTube` (round rail and
   posts), `axisLines({ growth, bands })` (denser far grid plus an even band over the cone). The shells draw with their
   own clones (`SHELL_MAT` -> `M.shell*`, world box uvs and world variation), so plant props and hosts keep theirs.
+- **Kettle's grand works (2026-12-27, `docs/plans/kettle-grand-works.md`).** Everything big round the shed is in `kettle/grand/`: `kit.js` (`Rig` on Teeter's
+  `Assembly`: rolled sections, lattice, riveted plate, piping, arches; parts file themselves into bold / thin / fine tiers by size, and `solidsOf` reads the
+  colliders off the triangles) and one file per part of the works, set down by `index.js`. `kettle/sight.js` bakes the fixed scenery per room (in place of a plain
+  `consolidateStatic` of the scene) and draws only what the doorways and louvred bands let one see from the eye; the groups it hides carry `userData.baked`, so the
+  static sun map and the light bake still count them. `new KettleWorld(null, { drawn: true })` gives a check that drawn world without a renderer.
+  `verify:kettle` holds the dearest view to 480 draws and 1.3M triangles.
 - **Kettle photographed (2026-12-23, `docs/plans/kettle-photoreal.md`).** Every surface, the sky and the loose things are scans; it replaces the pass below
   except for the kit, the grime's vertex colours and the contact map. `kettle/skin.js` + `pictures.js` are instances of the shared `materials/skin.js`,
   `materials/pictures.js` and `materials/pieces.js` (as Tallow's). A material that wears a skin keeps `vertexColors` for the pixel map and the light bake and divides
@@ -727,7 +733,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `kettle/works-plan.js` (pure data on `lib/workings.js`) declares 17 rooms on a 2 m grid, the doors between them and two heaps outside; `terrain.js` is the one height field (a room's floor inside, the soda
   flat and the heaps outside; the terrain mesh is cut away under every room); `works.js` builds the shell (floors, walls `WALL_T` thick standing inside their own room, door headers, kerbs and railings, roofs;
   `phys: 'ground'`) and the fittings (stanchions, trusses, the crane, aisle lamps); `stations.js` furnishes one bay per bench (`host-plan.js` names the room, the plate and its facing; a builder is handed its room
-  in the host frame); `plant.js` is the furnace behind the cast house, the track, the heaps' plant, the far country and the stack's smoke. Floors: charge bank +3.2 m, control cabin +1.2, works floor 0, tapping
+  in the host frame); `plant.js` is the furnace behind the cast house, the track, and the stack's smoke (the heaps' plant and the far country are `kettle/grand/`'s). Floors: charge bank +3.2 m, control cabin +1.2, works floor 0, tapping
   pit -2.2, sump cellar -2.4. A door with `pass: false` is a railing over a drop (`rail`) or a window. The Golem is fought on the cast house floor (`BOSS_ARENA_SPOTS['boss-golem']`). Light: the cover mask
   (`lib/cover.js`) covers every room with a per-room sky residual; the sun comes in through the charge door and three louvred bands (`CLERESTORY`), which are real holes in the walls too; the iron in the runner
   (`M.iron`) is the one fire, a source in the three-light pool. Traps met: a ramp is entered only at its ends (a side door onto a graded floor is a ledge); a stanchion must not stand in a doorway (the frames'

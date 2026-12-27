@@ -7,7 +7,7 @@
  * (TRAA, occlusion, clustered lamps) is what is saved. That takes seconds a frame; the frame times it gives mean nothing, the draw and
  * triangle counts do.
  *
- *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo|teeter] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
+ *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo|teeter] [--size=1280x720] [--soft] [--webgl] [--full] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` eye height over the ground, `@y` absolute; `ty` absolute)
  */
 import { createRequire } from 'node:module';
@@ -227,6 +227,8 @@ try {
     Object.defineProperty(GPUAdapter.prototype, 'info', { get: () => ({ vendor: 'stills', architecture: 'soft', device: '', description: '', isFallbackAdapter: false }) });
     Object.defineProperty(GPUAdapter.prototype, 'isFallbackAdapter', { get: () => false });
   }, { soft, webgl });
+  // --full: the full world even where the phone's light version would be built (`lib/lite.js`), so a machine with no GPU can look at it by --webgl.
+  if (flag('full')) await page.route('**/three/lib/lite.js*', async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('asked: null', 'asked: false') }); });
   await page.goto(`http://localhost:${port}/`); await page.waitForTimeout(1500);
   await page.evaluate(async unit => {
     const { session } = await import('/src/session.js'); const { WORLDS } = await import('/src/learn/curriculum.js');

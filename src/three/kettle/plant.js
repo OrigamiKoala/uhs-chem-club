@@ -145,14 +145,17 @@ export function buildTrack(w) {
   const g = new THREE.Group();
   g.name = 'works-track';
   const X = 2.4, Z0 = 16, Z1 = 66;
+  // Broken where the wagon turntable is let into it (`grand/railway.js`), outside the charge door.
+  const GAP = [49.3, 54.7];
   // Rail as it is rolled: foot, web, and a head worn bright.
-  for (const dx of [-0.72, 0.72]) {
-    const L = Z1 - Z0, zc = (Z0 + Z1) / 2;
+  for (const dx of [-0.72, 0.72]) for (const [a, b] of [[Z0, GAP[0]], [GAP[1], Z1]]) {
+    const L = b - a, zc = (a + b) / 2;
     k.box(g, [0.13, 0.016, L], M.rusted, [X + dx, 0.042, zc], null, false);
     k.box(g, [0.02, 0.07, L], M.rusted, [X + dx, 0.08, zc], null, false);
     k.box(g, [0.068, 0.034, L], M.ingot, [X + dx, 0.125, zc], null, false);
   }
   for (let z = Z0 + 0.4, i = 0; z < Z1; z += 0.75, i++) {
+    if (z > GAP[0] && z < GAP[1]) continue;
     k.box(g, [2.3 + Math.sin(i * 7.3) * 0.09, 0.05, 0.23], M.timber, [X + Math.sin(i * 3.1) * 0.05, 0.012, z + Math.sin(i * 5.7) * 0.04], [0, Math.sin(i * 11.3) * 0.03, 0], false);
     for (const dx of [-0.72, 0.72]) k.box(g, [0.2, 0.012, 0.15], M.rusted, [X + dx, 0.04, z], null, false);
   }
@@ -180,64 +183,6 @@ export function buildTrack(w) {
   return g;
 }
 
-/**
- * ON THE HEAPS (closed ground, never walked): the tipping trestle along the slag tip's crest with a slag pot standing on
- * it, and the ore bridge standing over the ore stock. Each is this works' own, and each is where its heap came from.
- */
-export function buildHeapPlant(w) {
-  const { M } = w;
-  const k = kitFor(w), G = gearFor(w, k);
-  const g = new THREE.Group();
-  g.name = 'heap-plant';
-  const ground = (x, z) => w.getTerrainHeight(x, z);
-  const tip = w.plan.hills.find(h => h.id === 'slag-tip');
-  if (tip) {
-    // The trestle runs along the crest from the works' side to the tip's far end, level, on timber bents.
-    const x = tip.rect.maxX - 26, z0 = tip.rect.minZ + 22, z1 = tip.rect.maxZ - 24, deck = tip.H + 2.6;
-    for (let z = z0; z <= z1 + 0.1; z += 5) {
-      const y = ground(x, z);
-      for (const dx of [-1.1, 1.1]) k.bar(g, [x + dx * 1.5, y - 0.2, z], [x + dx, deck, z], 0.26, M.timber);
-      k.box(g, [2.8, 0.26, 0.26], M.timber, [x, deck - 0.13, z]);
-      k.bar(g, [x - 1.5, y + 0.4, z], [x + 1.1, deck - 0.5, z], 0.14, M.timber);
-    }
-    for (const dx of [-0.72, 0.72]) k.box(g, [0.08, 0.12, z1 - z0 + 2], M.steel, [x + dx, deck + 0.06, (z0 + z1) / 2], null, false);
-    for (const dx of [-1.0, 1.0]) k.box(g, [0.24, 0.24, z1 - z0 + 2], M.timber, [x + dx, deck - 0.12, (z0 + z1) / 2]);
-    const pz = z0 + 12;                                               // the slag pot on its car, tipped toward the slope
-    k.box(g, [2.0, 0.3, 2.6], M.darkSteel, [x, deck + 0.33, pz]);
-    const pot = G.lathe(g, [[0.001, -0.95], [0.5, -0.9], [0.78, -0.6], [1.2, 0.8], [1.3, 0.82], [1.3, 0.94], [1.14, 0.94], [1.05, 0.5], [0.001, 0.3]], M.oldIron, x - 0.3, deck + 1.5, pz, 24);
-    pot.rotation.z = 0.5;
-    for (const dz of [-0.8, 0.8]) for (const dx of [-0.72, 0.72]) k.cyl(g, [0.26, 0.26, 0.1, 12], M.oldIron, [x + dx, deck + 0.3, pz + dz], [0, 0, Math.PI / 2]);
-  }
-  const ore = w.plan.hills.find(h => h.id === 'ore-stock');
-  if (ore) {
-    // The ore bridge: two braced legs across the stock, a truss between them, the grab hanging over the heap.
-    const zc = (ore.rect.minZ + ore.rect.maxZ) / 2, xa = ore.rect.minX + 5, xb = ore.rect.maxX - 6, top = 19;
-    for (const x of [xa, xb]) {
-      for (const dz of [-4, 4]) {
-        k.bar(g, [x, ground(x, zc + dz) - 0.2, zc + dz], [x, top, zc + dz * 0.25], 0.5, M.steel);
-        k.box(g, [1.4, 0.5, 1.4], M.concrete, [x, ground(x, zc + dz) + 0.1, zc + dz]);
-      }
-      k.bar(g, [x, 7, zc - 2.9], [x, 7, zc + 2.9], 0.3, M.rusted);
-      k.bar(g, [x, 13, zc - 1.9], [x, 13, zc + 1.9], 0.3, M.rusted);
-    }
-    for (const dz of [-1, 1]) {
-      k.bar(g, [xa - 6, top, zc + dz], [xb + 5, top, zc + dz], 0.4, M.steel);
-      k.bar(g, [xa - 6, top + 2.6, zc + dz], [xb + 5, top + 2.6, zc + dz], 0.3, M.steel);
-      const n = 12;
-      for (let i = 0; i <= n; i++) {
-        const x = xa - 6 + (xb + 11 - xa) * (i / n);
-        k.bar(g, [x, top, zc + dz], [x, top + 2.6, zc + dz], 0.16, M.rusted);
-        if (i < n) k.bar(g, [x, top + (i % 2 ? 2.6 : 0), zc + dz], [xa - 6 + (xb + 11 - xa) * ((i + 1) / n), top + (i % 2 ? 0 : 2.6), zc + dz], 0.14, M.rusted);
-      }
-    }
-    const gx = xa + 14;
-    k.box(g, [3.2, 2.2, 2.6], M.clad, [gx, top + 1.3, zc]);            // the trolley and its cab
-    k.strut(g, [gx, top, zc], [gx, 13.5, zc], 0.05, M.darkSteel, 5);
-    for (const s of [-1, 1]) k.box(g, [1.3, 1.5, 1.8], M.rusted, [gx + s * 0.75, 12.6, zc], [0, 0, s * 0.45]);   // the grab's two jaws
-  }
-  return g;
-}
-
 /** What rolled furthest: blocks of slag or lumps of ore lying at the foot of a heap, where the walk goes past them. A group to a heap: they are never in view together. */
 function buildSpill(w, hill) {
   const { M } = w;
@@ -253,6 +198,7 @@ function buildSpill(w, hill) {
       const u = (i + rnd()) / n, inn = 0.5 + rnd() * 5;
       const x = alongZ ? ex + (ex === r.minX ? inn : -inn) : r.minX + (r.maxX - r.minX) * u, z = alongZ ? r.minZ + (r.maxZ - r.minZ) * u : ez + (ez === r.minZ ? inn : -inn);
       if (hill.kind === 'ore' && alongZ && Math.abs(z - (r.minZ + r.maxZ) / 2) < 7.5) continue;   // the ore bridge's leg stands there
+      if (hill.kind !== 'ore' && !alongZ && Math.abs(x - (r.maxX - 26)) < 3.6) continue;                 // nor under the slag trestle
       G.strew(g, mat, x, z, 1.9, 12, { s: 2.2, at: (a, b) => ground(x + a, z + b), seed: i });
       if (i % 3 === 0) G.piece(g, 'rocka', x, ground(x, z) - 0.1, z, { ry: rnd() * 6, scale: 0.22 + rnd() * 0.42, mat });
     }
@@ -260,71 +206,6 @@ function buildSpill(w, hill) {
   return g;
 }
 
-/**
- * THE FAR COUNTRY, beyond the walk: not places, the horizon's own (`phys: 'ambient'`). North, a second works standing
- * cold; east, a gasholder in its guide frame; south, the pylons that carry the works' power out across the flat; west,
- * a battery of ovens with its quench tower.
- */
-export function buildFarCountry(w) {
-  const { M } = w;
-  const k = kitFor(w);
-  const g = new THREE.Group();
-  g.name = 'far-country';
-  g.userData.phys = 'ambient';
-  const y0 = (x, z) => w.getTerrainHeight(x, z) - 0.5;
-  // NORTH: the cold works. A long shed, a furnace with no top gear, three stacks of unequal height.
-  {
-    const [x, z] = [-60, -250], y = y0(x, z);
-    k.slab(g, [110, 16, 30], M.farSheet, [x, y + 8, z], { tile: 6 });
-    k.slab(g, [112, 0.6, 32], M.roofSheet, [x, y + 16.3, z], { tile: 6 });
-    k.slab(g, [70, 4, 8], M.farSheet, [x - 10, y + 18.6, z], { tile: 6 });
-    k.cyl(g, [5, 7.5, 34, 28], M.shell, [x + 74, y + 17, z + 6]);
-    k.cyl(g, [3.0, 3.0, 26, 16], M.clad, [x + 90, y + 13, z + 2]);
-    for (let i = 0; i < 17; i++) if (i % 5 !== 3) k.box(g, [3.6, 6.4, 0.3], M.window, [x - 50 + i * 6.2, y + 8.6, z + 15.1]);
-    for (let i = 0; i < 18; i++) k.box(g, [0.6, 16.4, 0.5], M.darkSteel, [x - 53 + i * 6.2, y + 8.2, z + 15.2]);
-    for (const h2 of [6, 14, 22, 30]) k.cyl(g, [6.4 - (h2 - 17) * 0.074 + 0.7, 6.4 - (h2 - 17) * 0.074 + 0.7, 0.4, 28], M.darkSteel, [x + 74, y + h2, z + 6], null, false);
-    for (const [dx, h] of [[-66, 52], [-78, 44], [100, 60]]) k.cyl(g, [1.6, 2.6, h, 14], M.farBrick, [x + dx, y + h / 2, z - 14]);
-  }
-  // EAST: the gasholder: a bell inside a ring of guide columns, tied at three heights.
-  {
-    const [x, z] = [215, 70], y = y0(x, z), R = 20;
-    k.cyl(g, [R, R, 22, 48], M.shell, [x, y + 11, z]);
-    k.cyl(g, [R * 0.2, R, 2.4, 32], M.roofSheet, [x, y + 23.2, z]);
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * Math.PI * 2, b = (i + 1) / 12 * Math.PI * 2;
-      const p = t => [x + Math.sin(t) * (R + 1.6), z + Math.cos(t) * (R + 1.6)];
-      k.bar(g, [p(a)[0], y, p(a)[1]], [p(a)[0], y + 34, p(a)[1]], 0.6, M.rusted);
-      for (const h of [12, 23, 34]) k.bar(g, [p(a)[0], y + h, p(a)[1]], [p(b)[0], y + h, p(b)[1]], 0.36, M.rusted);
-    }
-  }
-  // SOUTH: six pylons going out across the flat from the yard's corner, the conductors between them.
-  {
-    let prev = null;
-    for (let i = 0; i < 6; i++) {
-      const x = 26 + i * 26, z = 128 + i * 44, y = y0(x, z), H = 30;
-      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) k.bar(g, [x + dx * 3.2, y, z + dz * 3.2], [x + dx * 0.5, y + H, z + dz * 0.5], 0.3, M.steel);
-      for (const h of [8, 16, 23]) { const s = 3.2 - (2.7 * h) / H; k.bar(g, [x - s, y + h, z - s], [x + s, y + h, z + s], 0.18, M.steel); k.bar(g, [x + s, y + h, z - s], [x - s, y + h, z + s], 0.18, M.steel); }
-      for (const h of [22, 27]) k.bar(g, [x - 6, y + h, z + 3.5], [x + 6, y + h, z - 3.5], 0.3, M.steel);
-      const tips = [[-6, 22, 3.5], [6, 22, -3.5], [-6, 27, 3.5], [6, 27, -3.5]].map(([dx, h, dz]) => [x + dx, y + h - 0.6, z + dz]);
-      if (prev) tips.forEach((t, n) => k.bar(g, prev[n], t, 0.07, M.darkSteel));
-      prev = tips;
-    }
-  }
-  // WEST: the oven battery: a long low block of ovens under a charging deck, the quench tower at its end.
-  {
-    const [x, z] = [-225, -30], y = y0(x, z);
-    k.slab(g, [14, 9, 120], M.farBrick, [x, y + 4.5, z], { tile: 4 });
-    for (let i = 0; i < 20; i++) k.box(g, [14.6, 9.4, 0.5], M.darkSteel, [x, y + 4.7, z - 57 + i * 6]);
-    for (let i = 0; i < 20; i++) { k.box(g, [0.5, 5.6, 2.6], i % 7 === 2 ? M.rusted : M.oldIron, [x + 7.0, y + 4.4, z - 60 + i * 6 + 6]); k.box(g, [0.9, 0.5, 5.4], M.darkSteel, [x + 7.2, y + 7.8, z - 57 + i * 6 - 3]); }
-    for (let i = 0; i < 20; i++) k.cyl(g, [0.45, 0.6, 3.2, 8], M.rusted, [x - 4, y + 11, z - 54 + i * 5.7]);
-    k.slab(g, [10, 0.5, 122], M.concrete, [x, y + 9.4, z], { tile: 6 });
-    k.box(g, [5, 5, 6], M.rusted, [x, y + 12.2, z + 20]);              // the charging car on the deck
-    k.cyl(g, [5.2, 7.5, 30, 4], M.timber, [x + 2, y + 15, z - 78], [0, Math.PI / 4, 0]);   // the quench tower
-    for (const dz of [-40, 0, 40]) k.cyl(g, [0.9, 1.4, 26, 10], M.farBrick, [x - 12, y + 13, z + dz]);
-  }
-  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
-  return g;
-}
 
 /**
  * THE STACK'S SMOKE: the one thing over the works that moves. Forty-eight soft puffs in one instanced mesh, turned to the eye, rolling up from
@@ -377,4 +258,4 @@ export function buildSmoke(w) {
 }
 
 /** What `kettle.js` builds, in order: each is `(world) => Object3D`, with `userData.colliders` where a body can be touched. */
-export const PLANT_BUILDERS = [buildFurnace, buildTrack, buildHeapPlant, buildFarCountry, buildSmoke, w => buildSpill(w, w.plan.hills[0]), w => buildSpill(w, w.plan.hills[1])];
+export const PLANT_BUILDERS = [buildFurnace, buildTrack, buildSmoke, w => buildSpill(w, w.plan.hills[0]), w => buildSpill(w, w.plan.hills[1])];
