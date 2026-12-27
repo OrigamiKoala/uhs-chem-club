@@ -25,6 +25,7 @@ is `https://polyhaven.com/a/<asset>`. Downloaded 2026-12-23.
 | `paint`, `panel` | green_metal_rust, blue_metal_plate | Rob Tuytel | 1 m, 2.5 m |
 | `grate` | metal_grate_rusty | Rob Tuytel, Dimitrios Savva | 0.5 m |
 | `mud` | rock_boulder_cracked | Dario Barresi, Dimitrios Savva | 1.39 m |
+| `vine_c.webp` | LeafSet017, LeafSet029 (ambientCG), by way of Verdigris's `plants` | Lennart Demes | eight leaves |
 | `land.jpg`, `land.bin` | none: worked out from the world's own height function | | 1200 m |
 
 `rubber`, `sacking`, `steel`, `drum`, `plate`, `tread` and `timber` are read from Tallow's folder (`../tallow/LICENSE.md`).

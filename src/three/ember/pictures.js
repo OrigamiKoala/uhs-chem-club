@@ -23,7 +23,7 @@ export const { picture, fetchSkins, prepare } = pictureStore({
   },
   url: (name, small) => {
     const [from, file] = name.startsWith('tallow:') ? [TALLOW, name.slice(7)] : [REAL, name];
-    return `${from}/${small ? 'small/' : ''}${file}.jpg`;
+    return `${from}/${small ? 'small/' : ''}${file}.${file === 'vine_c' ? 'webp' : 'jpg'}`;   // the vine is a cut-out: it keeps its alpha
   },
   pieces: () => [preparePieces(`${REAL}/props.bin`, 'props'), preparePieces(`${REAL}/rocks.bin`, 'rocks'), prepareLand(`${REAL}/land.bin`)],
   clamped: ['sky', 'land']

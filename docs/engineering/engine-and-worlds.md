@@ -424,6 +424,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   winter camp, lake works, summit station and room fittings, on `works/kit.js` (`Works` extends Teeter's `Assembly`; `solid()` makes a mesh from a
   field). To add one: a builder in `works/index.js` `BUILDERS` that returns `{ groups, update?, light? }`; a new outdoor material goes in
   `WORK_MATERIALS` (and in `stations.js` `WORKS_OUT` if a room wears it outside). Keep clear of the ship's berth (x 4..39, z 49..67). `verify:lanternfall` holds that nothing floats.
+- **Ember Reach's grand works (2026-12-27, `docs/plans/ember-grand-works.md`).** `ember/works/`: a drilling rig, wells and steam lines, separators and a steam
+  bridge, condenser, two cooling towers, switchyard, a cable-stayed station over the lava lake, a ropeway, sulphur works, terrace yards, a lava river and
+  basalt columns, gallery fronts, and one large machine a room. `works/kit.js` (`EmberWorks`, on Lanternfall's `Works`) has the plant's parts: pipes, valves,
+  vessels, pumps. A new work needs a rectangle in `FOOTPRINTS` (`works/index.js`). Art only: the walk is unchanged.
 - **Ember Reach photographed (2026-12-23, `docs/plans/ember-photoreal.md`).** Every surface, the sky, the rock and the loose props are scans. The parts
   Tallow made first are now shared in `src/three/scan/`: `store.js` `pictureStore` (which pictures a world waits for, and phone sizes), `skin.js`
   `wardrobe` (skins laid by world metres; `shift`, `panels` and `pitch` for sheet goods, whose second reading must be moved and never turned) and
