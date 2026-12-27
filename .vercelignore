@@ -1,0 +1,24 @@
+# Repository-only directories: stay tracked in git, never uploaded or built on Vercel.
+docs/
+archive/
+scratch/
+tools/
+apps-script/
+assets-src/
+.agents/
+.claude/
+.impeccable/
+.nanocoder/
+
+# Repository-only root documents (README.md is intentionally kept: imported by src/screens/info.js).
+PRODUCT.md
+CLAUDE.md
+DESIGN.md
+AGENTS.md
+skills-lock.json
+
+# Non-runtime metadata and attribution docs under public/ (stay in git, not served on Vercel).
+public/**/*.md
+public/**/LICENSE*
+**/.DS_Store
+*.log

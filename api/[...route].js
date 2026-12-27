@@ -1,4 +1,4 @@
-import { scrypt, randomBytes } from 'node:crypto';
+import { scrypt, randomBytes, createHash } from 'node:crypto';
 import { levelForXp, levelTitle } from '../src/progression/levels.js';
 import { mergeDocs, emptyDoc, STATE_MAX_CHARS } from '../src/shared/statemerge.js';
 
@@ -6,24 +6,187 @@ const PARAMS = { N: 16384, r: 8, p: 1, keylen: 64 };
 const PEPPER = process.env.PEPPER || 'avalon_dev_pepper_do_not_use_in_prod_123';
 const PROXY_SECRET = process.env.PROXY_SECRET || 'avalon_proxy_secret_change_in_prod';
 const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL || '';
+const UPSTASH_URL = process.env.UPSTASH_REDIS_REST_URL || '';
+const UPSTASH_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
 
-// In-memory rate limiting & salt cache
+// Hard ceilings that protect memory, CPU (scrypt), and Google Sheets under DDoS.
+const MAX_BODY_BYTES = 98304;          // 96 KB (STATE_MAX_CHARS is 42 KB + JSON envelope)
+const MAX_RATE_ENTRIES = 5000;         // Prevents IP-spray OOM in warm serverless instances
+const MAX_SALT_ENTRIES = 2000;
+const MAX_CACHE_ENTRIES = 256;
+const MAX_CONCURRENT_UPSTREAM = 10;    // Apps Script caps simultaneous executions at 30
+const UPSTREAM_BUDGET_PER_MIN = 150;   // Uncached upstream calls/min per instance
+const CIRCUIT_FAILURE_THRESHOLD = 5;   // Consecutive upstream failures to trip circuit
+const CIRCUIT_OPEN_MS = 10000;         // Cooldown before half-open probe
+
+// Explicit allowlist of client-callable routes. Anything not listed here is rejected
+// with 404 before touching scrypt, caches, or Google Apps Script.
+const KNOWN_ROUTES = {
+  'auth/register':        { kind: 'auth',   requiresToken: false },
+  'auth/login':           { kind: 'auth',   requiresToken: false },
+  'auth/change-password': { kind: 'auth',   requiresToken: true },
+  'bootstrap':            { kind: 'public', requiresToken: false },
+  'team/roster':          { kind: 'public', requiresToken: false },
+  'leaderboard':          { kind: 'public', requiresToken: false },
+  'quest/manifest':       { kind: 'public', requiresToken: false },
+  'events/current':       { kind: 'public', requiresToken: false },
+  'demo/grade':           { kind: 'read',   requiresToken: false },
+  'player/me':            { kind: 'read',   requiresToken: true },
+  'learn/progress':       { kind: 'read',   requiresToken: true },
+  'state/get':            { kind: 'read',   requiresToken: true },
+  'progression/me':       { kind: 'read',   requiresToken: true },
+  'profile/get':          { kind: 'read',   requiresToken: false },
+  'guild/feed':           { kind: 'read',   requiresToken: false },
+  'quest/hint':           { kind: 'read',   requiresToken: true },
+  'player/create':        { kind: 'write',  requiresToken: true },
+  'player/rename':        { kind: 'write',  requiresToken: true },
+  'player/update':        { kind: 'write',  requiresToken: true },
+  'learn/stage':          { kind: 'write',  requiresToken: true },
+  'learn/complete':       { kind: 'write',  requiresToken: true },
+  'state/save':           { kind: 'write',  requiresToken: true },
+  'quest/start':          { kind: 'write',  requiresToken: true },
+  'quest/grade':          { kind: 'write',  requiresToken: true },
+  'quest/complete':       { kind: 'write',  requiresToken: true },
+  'loadout/set':          { kind: 'write',  requiresToken: true },
+  'inventory/use':        { kind: 'write',  requiresToken: true },
+  'admin/reset-password': { kind: 'admin',  requiresToken: true },
+  'admin/force-rename':   { kind: 'admin',  requiresToken: true },
+  'admin/grant-xp':       { kind: 'admin',  requiresToken: true },
+  'admin/stats':          { kind: 'admin',  requiresToken: true }
+};
+
+// In-memory rate limiting, salt cache, public cache, and coalesced in-flight calls
 const rateLimits = new Map();
 const saltCache = new Map();
+const publicCache = new Map();
+const inflightPublic = new Map();
+
+let activeUpstream = 0;
+const circuit = { consecutiveFailures: 0, openUntil: 0 };
+
 const normalizeTeam = (tid) => ({ terra: 'earth', zephyr: 'air', ignis: 'fire', thalassa: 'water' }[tid] || tid);
 
-function isRateLimited(key, limit, windowMs) {
-  const now = Date.now();
-  const entry = rateLimits.get(key) || { count: 0, resetAt: now + windowMs };
-  if (now > entry.resetAt) {
-    entry.count = 1;
-    entry.resetAt = now + windowMs;
-    rateLimits.set(key, entry);
-    return false;
+function shortHash(value) {
+  return createHash('sha256').update(PEPPER + ':' + String(value || '')).digest('hex').slice(0, 16);
+}
+
+function setBounded(map, key, val, maxEntries) {
+  if (!map.has(key) && map.size >= maxEntries) {
+    const oldest = map.keys().next().value;
+    if (oldest !== undefined) map.delete(oldest);
   }
-  entry.count++;
-  rateLimits.set(key, entry);
-  return entry.count > limit;
+  map.set(key, val);
+}
+
+function pruneExpiredRateLimits(now) {
+  if (rateLimits.size < MAX_RATE_ENTRIES * 0.85) return;
+  for (const [k, entry] of rateLimits) {
+    if (now > entry.resetAt) rateLimits.delete(k);
+    if (rateLimits.size < MAX_RATE_ENTRIES * 0.6) break;
+  }
+}
+
+/**
+ * Fixed-window counter with bounded memory. Returns detailed limit state so
+ * callers can emit standard Retry-After / X-RateLimit-* headers.
+ */
+function checkLocalLimit(key, limit, windowMs) {
+  const now = Date.now();
+  let entry = rateLimits.get(key);
+  if (!entry || now > entry.resetAt) {
+    pruneExpiredRateLimits(now);
+    entry = { count: 1, resetAt: now + windowMs };
+    setBounded(rateLimits, key, entry, MAX_RATE_ENTRIES);
+  } else {
+    entry.count++;
+  }
+  const remaining = Math.max(0, limit - entry.count);
+  const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+  return {
+    limited: entry.count > limit,
+    limit,
+    remaining,
+    resetAt: entry.resetAt,
+    retryAfterSec
+  };
+}
+
+/**
+ * Optional cross-instance distributed counter via Upstash REST Redis when
+ * UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN are configured. Falls back
+ * to the local counter cleanly when not configured or on transient errors.
+ */
+async function checkLimit(key, limit, windowMs) {
+  const local = checkLocalLimit(key, limit, windowMs);
+  if (local.limited || !UPSTASH_URL || !UPSTASH_TOKEN) return local;
+  try {
+    const bucket = Math.floor(Date.now() / windowMs);
+    const redisKey = `rl:${key}:${bucket}`;
+    const resp = await fetch(`${UPSTASH_URL.replace(/\/+$/, '')}/pipeline`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${UPSTASH_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify([
+        ['INCR', redisKey],
+        ['PEXPIRE', redisKey, windowMs + 2000, 'NX']
+      ]),
+      signal: AbortSignal.timeout(800)
+    });
+    if (resp.ok) {
+      const results = await resp.json();
+      const count = Number(results?.[0]?.result);
+      if (Number.isFinite(count) && count > 0) {
+        const resetAt = (bucket + 1) * windowMs;
+        return {
+          limited: count > limit,
+          limit,
+          remaining: Math.max(0, limit - count),
+          resetAt,
+          retryAfterSec: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))
+        };
+      }
+    }
+  } catch (e) {
+    /* Fail open to local limiter so a Redis blip never takes down Avalon */
+  }
+  return local;
+}
+
+function applyRateHeaders(res, info) {
+  if (!info) return;
+  res.setHeader('X-RateLimit-Limit', String(info.limit));
+  res.setHeader('X-RateLimit-Remaining', String(info.remaining));
+  res.setHeader('X-RateLimit-Reset', String(Math.ceil(info.resetAt / 1000)));
+  if (info.limited) {
+    res.setHeader('Retry-After', String(info.retryAfterSec));
+  }
+}
+
+function sendRateLimited(res, info, message) {
+  applyRateHeaders(res, info);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', 'application/json');
+  res.statusCode = 429;
+  return res.end(JSON.stringify({
+    ok: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: message || 'Too many requests. Wait a moment and try again.',
+      retryAfter: info?.retryAfterSec || 10
+    }
+  }));
+}
+
+function extractClientIp(req) {
+  // On Vercel, x-vercel-forwarded-for and x-real-ip are set by the edge and cannot
+  // be spoofed by clients, unlike an untrusted x-forwarded-for prefix.
+  const vercelIp = req.headers?.['x-vercel-forwarded-for'] || req.headers?.['x-real-ip'];
+  if (vercelIp) return String(vercelIp).split(',')[0].trim();
+  const xff = req.headers?.['x-forwarded-for'];
+  if (xff) return String(xff).split(',')[0].trim();
+  return String(req.socket?.remoteAddress || 'local').trim();
 }
 
 // Scrypt password derivation
@@ -40,21 +203,43 @@ function derivePassword(password, saltB64) {
   });
 }
 
-// In-memory cache for public endpoints (bootstrap, quest manifest, leaderboards)
-const publicCache = new Map();
-
-function getCached(key) {
-  const item = publicCache.get(key);
-  if (!item) return null;
-  if (Date.now() > item.exp) {
-    publicCache.delete(key);
-    return null;
+// Normalized cache keys for public endpoints so extra/random body fields cannot bust the cache.
+function publicCacheSpec(route, body) {
+  if (route === 'bootstrap' && (!body || !body.token)) {
+    return { key: 'bootstrap:anon', freshMs: 60000, staleMs: 300000 };
   }
-  return item.data;
+  if (route === 'leaderboard' && (!body || !body.token)) {
+    const scope = body?.scope === 'guild' ? 'guild' : 'all';
+    return { key: `leaderboard:${scope}`, freshMs: 25000, staleMs: 300000 };
+  }
+  if (route === 'team/roster') {
+    const tid = normalizeTeam(String(body?.teamId || '').toLowerCase().slice(0, 16));
+    if (!['earth', 'air', 'fire', 'water'].includes(tid)) return null;
+    return { key: `team/roster:${tid}`, freshMs: 60000, staleMs: 300000 };
+  }
+  if (route === 'quest/manifest') {
+    const qid = String(body?.questId || 'q1').replace(/[^a-z0-9_-]/gi, '').slice(0, 32) || 'q1';
+    return { key: `quest/manifest:${qid}`, freshMs: 120000, staleMs: 600000 };
+  }
+  if (route === 'events/current') {
+    return { key: 'events/current', freshMs: 60000, staleMs: 300000 };
+  }
+  return null;
 }
 
-function setCached(key, data, ttlMs) {
-  publicCache.set(key, { data, exp: Date.now() + ttlMs });
+function getCached(key, { allowStale = false } = {}) {
+  const item = publicCache.get(key);
+  if (!item) return null;
+  const now = Date.now();
+  if (now <= item.exp) return item.data;
+  if (allowStale && now <= item.staleExp) return item.data;
+  if (now > item.staleExp) publicCache.delete(key);
+  return null;
+}
+
+function setCached(key, data, freshMs, staleMs = freshMs * 5) {
+  const now = Date.now();
+  setBounded(publicCache, key, { data, exp: now + freshMs, staleExp: now + Math.max(freshMs, staleMs) }, MAX_CACHE_ENTRIES);
 }
 
 export const CANONICAL_STAGES_20 = [
@@ -87,11 +272,13 @@ export const CANONICAL_STAGES_20 = [
  * backend hiccup into UNAUTHORIZED and log a signed-in student out.
  */
 class BackendUnavailableError extends Error {
-  constructor(message, detail) {
+  constructor(message, detail, { retryable = true, rateLimited = false } = {}) {
     super(message);
     this.name = 'BackendUnavailableError';
-    this.code = 'BACKEND_UNAVAILABLE';
+    this.code = rateLimited ? 'RATE_LIMITED' : 'BACKEND_UNAVAILABLE';
     this.detail = detail || '';
+    this.retryable = retryable;
+    this.rateLimited = rateLimited;
   }
 }
 
@@ -99,8 +286,8 @@ class BackendUnavailableError extends Error {
 // wedged execution from holding the request open until Vercel kills it, which
 // is what a sign-in that "takes forever" actually was.
 const APPS_SCRIPT_TIMEOUT_MS = 9000;
-const APPS_SCRIPT_ATTEMPTS = 3;
-const APPS_SCRIPT_BACKOFF_MS = [200, 600];
+const APPS_SCRIPT_ATTEMPTS = 2;
+const APPS_SCRIPT_BACKOFF_MS = [300];
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -113,13 +300,13 @@ function describeHtml(text) {
   return titleMatch ? titleMatch[1].trim() : 'an HTML page';
 }
 
-async function fetchAppsScriptOnce(route, body) {
+async function fetchAppsScriptOnce(route, body, meta = {}) {
   let response;
   try {
     response = await fetch(APPS_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ k: PROXY_SECRET, route: route, body: body }),
+      body: JSON.stringify({ k: PROXY_SECRET, route: route, body: body, ipHash: meta.ipHash || '' }),
       redirect: 'follow',
       signal: AbortSignal.timeout(APPS_SCRIPT_TIMEOUT_MS)
     });
@@ -132,7 +319,10 @@ async function fetchAppsScriptOnce(route, body) {
 
   const text = await response.text();
 
-  if (response.status >= 500 || response.status === 429) {
+  if (response.status === 429) {
+    throw new BackendUnavailableError('Backend is busy.', 'HTTP 429', { retryable: false, rateLimited: true });
+  }
+  if (response.status >= 500) {
     throw new BackendUnavailableError('Backend is busy.', `HTTP ${response.status}`);
   }
 
@@ -146,6 +336,15 @@ async function fetchAppsScriptOnce(route, body) {
     );
   }
 
+  // Apps Script global shield tripped: do NOT amplify with retries.
+  if (parsed && parsed.ok === false && parsed.error?.code === 'RATE_LIMITED') {
+    throw new BackendUnavailableError(
+      parsed.error.message || 'Too many requests. Wait a moment and try again.',
+      'RATE_LIMITED from Apps Script',
+      { retryable: false, rateLimited: true }
+    );
+  }
+
   // The script itself reporting that Sheets was busy. Same treatment as a
   // transport failure: worth another attempt, never worth signing anyone out.
   if (parsed && parsed.ok === false && parsed.error?.code === 'BACKEND_BUSY') {
@@ -155,35 +354,7 @@ async function fetchAppsScriptOnce(route, body) {
   return parsed;
 }
 
-// Call Google Apps Script backend
-async function callAppsScript(route, body) {
-  if (!APPS_SCRIPT_URL) {
-    return localDevHandler(route, body);
-  }
-
-  const isPublicCacheable = (route === 'bootstrap' && (!body || !body.token)) || route === 'quest/manifest' || route === 'leaderboard' || route === 'team/roster';
-  const cacheKey = route + ':' + JSON.stringify(body || {});
-  if (isPublicCacheable) {
-    const hit = getCached(cacheKey);
-    if (hit) return hit;
-  }
-
-  let result;
-  let lastErr;
-  for (let attempt = 0; attempt < APPS_SCRIPT_ATTEMPTS; attempt++) {
-    try {
-      result = await fetchAppsScriptOnce(route, body);
-      lastErr = null;
-      break;
-    } catch (err) {
-      if (!(err instanceof BackendUnavailableError)) throw err;
-      lastErr = err;
-      console.warn(`Apps Script ${route} attempt ${attempt + 1}/${APPS_SCRIPT_ATTEMPTS} failed: ${err.detail || err.message}`);
-      if (attempt < APPS_SCRIPT_ATTEMPTS - 1) await sleep(APPS_SCRIPT_BACKOFF_MS[attempt] || 900);
-    }
-  }
-  if (lastErr) throw lastErr;
-
+function normalizeUpstreamResult(result) {
   if (result && result.data) {
     const properNames = { earth: 'Earth', air: 'Air', fire: 'Fire', water: 'Water' };
     if (Array.isArray(result.data.teams)) {
@@ -208,18 +379,113 @@ async function callAppsScript(route, body) {
       result.data.player.team.team_id = pTid;
       result.data.player.team.name = properNames[pTid] || result.data.player.team.name || pTid;
     }
-    // Normalize stages: replace obsolete choice stage 0 or missing moleculeId
-    // Normalize stages: replace obsolete or incomplete stage lists with the canonical 20 stages
     const checkStages = result.data.stages || result.data.activeQuest?.stages;
     if (Array.isArray(checkStages) && (checkStages.length < 20 || checkStages[0].kind === 'choice' || !checkStages[0].scene_config?.moleculeId)) {
       if (result.data.stages) result.data.stages = CANONICAL_STAGES_20;
       if (result.data.activeQuest) result.data.activeQuest.stages = CANONICAL_STAGES_20;
     }
   }
-  if (isPublicCacheable && result.ok) {
-    setCached(cacheKey, result, route === 'leaderboard' ? 20000 : 60000);
-  }
   return result;
+}
+
+// Call Google Apps Script backend with normalized caching, in-flight coalescing,
+// concurrency shedding, global upstream budget, and circuit breaker.
+async function callAppsScript(route, body, meta = {}) {
+  if (!APPS_SCRIPT_URL) {
+    return localDevHandler(route, body);
+  }
+
+  const cacheSpec = publicCacheSpec(route, body);
+  if (cacheSpec) {
+    const hit = getCached(cacheSpec.key);
+    if (hit) return hit;
+    const inflight = inflightPublic.get(cacheSpec.key);
+    if (inflight) return inflight;
+  }
+
+  const fallbackStale = () => (cacheSpec ? getCached(cacheSpec.key, { allowStale: true }) : null);
+
+  // Circuit breaker: shed load immediately while Apps Script recovers.
+  const now = Date.now();
+  if (circuit.openUntil > now) {
+    const stale = fallbackStale();
+    if (stale) return stale;
+    throw new BackendUnavailableError('Backend is cooling down.', 'circuit open', { retryable: false });
+  }
+
+  // Concurrency cap: never let a flood saturate Google's 30 simultaneous execution limit.
+  if (activeUpstream >= MAX_CONCURRENT_UPSTREAM) {
+    const stale = fallbackStale();
+    if (stale) return stale;
+    throw new BackendUnavailableError('Backend is busy.', 'upstream concurrency cap reached', { retryable: false });
+  }
+
+  // Global uncached upstream rate budget per instance.
+  const upstreamBudget = checkLocalLimit('upstream:global', UPSTREAM_BUDGET_PER_MIN, 60000);
+  if (upstreamBudget.limited) {
+    const stale = fallbackStale();
+    if (stale) return stale;
+    throw new BackendUnavailableError(
+      'Too many requests. Wait a moment and try again.',
+      'upstream budget exceeded',
+      { retryable: false, rateLimited: true }
+    );
+  }
+
+  const runUpstream = async () => {
+    activeUpstream++;
+    try {
+      let result;
+      let lastErr;
+      // Do not retry when concurrency is already elevated, preventing retry storms.
+      const maxAttempts = activeUpstream > Math.floor(MAX_CONCURRENT_UPSTREAM / 2) ? 1 : APPS_SCRIPT_ATTEMPTS;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        try {
+          result = await fetchAppsScriptOnce(route, body, meta);
+          lastErr = null;
+          circuit.consecutiveFailures = 0;
+          circuit.openUntil = 0;
+          break;
+        } catch (err) {
+          if (!(err instanceof BackendUnavailableError)) throw err;
+          lastErr = err;
+          console.warn(`Apps Script ${route} attempt ${attempt + 1}/${maxAttempts} failed: ${err.detail || err.message}`);
+          if (!err.rateLimited) {
+            circuit.consecutiveFailures++;
+            if (circuit.consecutiveFailures >= CIRCUIT_FAILURE_THRESHOLD) {
+              circuit.openUntil = Date.now() + CIRCUIT_OPEN_MS;
+              break;
+            }
+          }
+          if (!err.retryable) break;
+          if (attempt < maxAttempts - 1) await sleep(APPS_SCRIPT_BACKOFF_MS[attempt] || 400);
+        }
+      }
+      if (lastErr) {
+        const stale = fallbackStale();
+        if (stale) return stale;
+        throw lastErr;
+      }
+
+      normalizeUpstreamResult(result);
+      if (cacheSpec && result?.ok) {
+        setCached(cacheSpec.key, result, cacheSpec.freshMs, cacheSpec.staleMs);
+      }
+      return result;
+    } finally {
+      activeUpstream = Math.max(0, activeUpstream - 1);
+    }
+  };
+
+  if (cacheSpec) {
+    const p = runUpstream().finally(() => {
+      if (inflightPublic.get(cacheSpec.key) === p) inflightPublic.delete(cacheSpec.key);
+    });
+    inflightPublic.set(cacheSpec.key, p);
+    return p;
+  }
+
+  return runUpstream();
 }
 
 // The reveal at the end of Quest 1 — the one place jargon is allowed, because the
@@ -884,64 +1150,172 @@ function localDevHandler(route, body) {
   return { ok: true, data: { status: 'mock_dev_ready', route } };
 }
 
+export const __rateLimitTest = {
+  reset() {
+    rateLimits.clear();
+    saltCache.clear();
+    publicCache.clear();
+    inflightPublic.clear();
+    activeUpstream = 0;
+    circuit.consecutiveFailures = 0;
+    circuit.openUntil = 0;
+  },
+  publicCacheSpec,
+  KNOWN_ROUTES,
+  MAX_BODY_BYTES
+};
+
 export default async function handler(req, res) {
-  // CORS & method check
+  // CORS & security headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 200;
     return res.end();
   }
 
+  if (req.method !== 'POST') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'POST, OPTIONS');
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ ok: false, error: { code: 'METHOD_NOT_ALLOWED', message: 'Use POST.' } }));
+  }
+
   // Parse route path
   let path = '';
   if (req.url) {
     const parsed = new URL(req.url, 'http://localhost');
-    path = parsed.pathname.replace(/^\/api\/?/, '');
+    path = parsed.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
   }
 
-  // Parse body
+  const routeMeta = KNOWN_ROUTES[path];
+  if (!routeMeta) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ ok: false, error: { code: 'NO_ROUTE', message: 'Route not found.' } }));
+  }
+
+  const clientIp = extractClientIp(req);
+  const ipHash = shortHash(clientIp);
+  const callMeta = { ipHash };
+
+  // Layer 1: global per-IP ceiling (burst + per-minute), classroom-NAT safe.
+  const ipBurst = checkLocalLimit('ip-burst:' + ipHash, 80, 10000);
+  if (ipBurst.limited) {
+    return sendRateLimited(res, ipBurst, 'Too many requests in a short burst. Wait a moment and try again.');
+  }
+  const ipMinute = await checkLimit('ip-min:' + ipHash, 300, 60000);
+  applyRateHeaders(res, ipMinute);
+  if (ipMinute.limited) {
+    return sendRateLimited(res, ipMinute, 'Too many requests from this network. Wait a minute and try again.');
+  }
+
+  // Parse body with hard byte cap before JSON parsing.
   let body = {};
-  if (req.method === 'POST') {
-    if (typeof req.body === 'object' && req.body !== null) {
-      body = req.body;
+  if (typeof req.body === 'object' && req.body !== null) {
+    const approxBytes = Buffer.byteLength(JSON.stringify(req.body), 'utf8');
+    if (approxBytes > MAX_BODY_BYTES) {
+      res.statusCode = 413;
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ ok: false, error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } }));
+    }
+    body = req.body;
+  } else {
+    const chunks = [];
+    let totalBytes = 0;
+    for await (const chunk of req) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > MAX_BODY_BYTES) {
+        res.statusCode = 413;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ ok: false, error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' } }));
+      }
+      chunks.push(buf);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
+    if (raw) {
+      try {
+        body = JSON.parse(raw);
+      } catch (e) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ ok: false, error: { code: 'BAD_JSON', message: 'Invalid JSON body' } }));
+      }
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ ok: false, error: { code: 'BAD_JSON', message: 'JSON object body required.' } }));
+    }
+  }
+
+  // Reject unauthenticated calls to auth-required routes before touching Apps Script.
+  const hasToken = typeof body.token === 'string' && body.token.length >= 10 && body.token.length <= 2048;
+  if (routeMeta.requiresToken && !hasToken) {
+    res.statusCode = 401;
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ ok: false, error: { code: 'UNAUTHORIZED', message: 'Not authenticated.' } }));
+  }
+
+  // Layer 2: per-category and per-token rate limits (protect Sheets writes & scrypt CPU).
+  const tokenHash = hasToken ? shortHash(body.token) : '';
+
+  if (routeMeta.kind === 'write') {
+    const ipWrites = await checkLimit('ip-write:' + ipHash, 120, 60000);
+    if (ipWrites.limited) {
+      return sendRateLimited(res, ipWrites, 'Too many updates right now. Wait a moment and try again.');
+    }
+    if (tokenHash) {
+      const tokWrites = await checkLimit('tok-write:' + tokenHash, 30, 60000);
+      if (tokWrites.limited) {
+        return sendRateLimited(res, tokWrites, 'You are saving too fast. Wait a moment and try again.');
+      }
+    }
+  } else if (routeMeta.kind === 'admin') {
+    const adminLim = await checkLimit('admin:' + ipHash, 30, 60000);
+    if (adminLim.limited) {
+      return sendRateLimited(res, adminLim, 'Too many admin requests. Wait a minute and try again.');
+    }
+  } else if (routeMeta.kind === 'read' || routeMeta.kind === 'public') {
+    if (tokenHash) {
+      const tokReads = await checkLimit('tok-read:' + tokenHash, 90, 60000);
+      if (tokReads.limited) {
+        return sendRateLimited(res, tokReads, 'Too many requests. Wait a moment and try again.');
+      }
     } else {
-      const chunks = [];
-      for await (const chunk of req) chunks.push(chunk);
-      const raw = Buffer.concat(chunks).toString('utf8');
-      if (raw) {
-        try {
-          body = JSON.parse(raw);
-        } catch (e) {
-          res.statusCode = 400;
-          return res.end(JSON.stringify({ ok: false, error: { code: 'BAD_JSON', message: 'Invalid JSON body' } }));
-        }
+      const anonReads = await checkLimit('ip-anon:' + ipHash, 180, 60000);
+      if (anonReads.limited) {
+        return sendRateLimited(res, anonReads, 'Too many requests. Wait a moment and try again.');
       }
     }
   }
 
-  // x-forwarded-for is a chain; the client is the first entry.
-  const clientIp = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local')
-    .split(',')[0].trim();
-
   try {
     // Intercept auth routes to perform scrypt hashing
     if (path === 'auth/register') {
-      if (isRateLimited('reg:' + clientIp, 40, 60000)) {
-        res.statusCode = 429;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'RATE_LIMITED', message: 'Too many registrations. Slow down.' } }));
+      const regBurst = checkLocalLimit('reg-burst:' + ipHash, 12, 10000);
+      if (regBurst.limited) {
+        return sendRateLimited(res, regBurst, 'Too many registrations. Slow down.');
+      }
+      const regLim = await checkLimit('reg:' + ipHash, 40, 60000);
+      if (regLim.limited) {
+        return sendRateLimited(res, regLim, 'Too many registrations. Slow down.');
       }
 
       const { email, password, displayName } = body;
       if (!password || !displayName) {
         res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
         return res.end(JSON.stringify({ ok: false, error: { code: 'MISSING_FIELDS', message: 'Password and display name are required.' } }));
       }
-      if (password.length < 8) {
+      if (typeof password !== 'string' || password.length < 8 || password.length > 256) {
         res.statusCode = 400;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'PASSWORD_TOO_SHORT', message: 'Password must be at least 8 characters.' } }));
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ ok: false, error: { code: 'PASSWORD_TOO_SHORT', message: 'Password must be between 8 and 256 characters.' } }));
       }
 
       // Generate 16 bytes random salt
@@ -949,9 +1323,9 @@ export default async function handler(req, res) {
       const dk = await derivePassword(password, saltB64);
 
       const cleanEmail = email ? String(email).trim() : '';
-      // Cache salt for future logins
-      if (cleanEmail) saltCache.set(cleanEmail.toLowerCase(), saltB64);
-      saltCache.set(displayName.toLowerCase(), saltB64);
+      // Cache salt for future logins (bounded)
+      if (cleanEmail) setBounded(saltCache, cleanEmail.toLowerCase(), saltB64, MAX_SALT_ENTRIES);
+      setBounded(saltCache, String(displayName).toLowerCase(), saltB64, MAX_SALT_ENTRIES);
 
       const result = await callAppsScript('auth/register', {
         email: cleanEmail,
@@ -959,73 +1333,99 @@ export default async function handler(req, res) {
         pwSalt: saltB64,
         pwAlgo: 'scrypt-16384-8-1-64',
         displayName
-      });
+      }, callMeta);
 
       res.statusCode = result.ok ? 200 : 400;
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify(result));
     }
 
     if (path === 'auth/login') {
       const { identifier, password, cachedSalt } = body;
-      if (!identifier || !password) {
+      if (!identifier || !password || typeof identifier !== 'string' || typeof password !== 'string' || password.length > 256) {
         res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
         return res.end(JSON.stringify({ ok: false, error: { code: 'MISSING_FIELDS', message: 'Identifier and password are required.' } }));
       }
 
-      const idLc = identifier.toLowerCase();
+      const idLc = identifier.toLowerCase().slice(0, 128);
 
       // Guessing is per-account, so the tight limit is per-account. A whole
       // classroom signing in from one school's network shares a single outbound IP,
       // and a 20/min cap on that IP locked the room out of its own portal; the
       // per-IP limit stays only to blunt a spray across many accounts.
-      if (isRateLimited('login-id:' + idLc, 10, 60000) || isRateLimited('login-ip:' + clientIp, 150, 60000)) {
-        res.statusCode = 429;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'RATE_LIMITED', message: 'Too many sign-in attempts. Wait a minute and try again.' } }));
+      const loginBurst = checkLocalLimit('login-burst:' + ipHash, 35, 10000);
+      if (loginBurst.limited) {
+        return sendRateLimited(res, loginBurst, 'Too many sign-in attempts. Wait a moment and try again.');
       }
+      const loginIdLim = await checkLimit('login-id:' + shortHash(idLc), 10, 60000);
+      if (loginIdLim.limited) {
+        return sendRateLimited(res, loginIdLim, 'Too many sign-in attempts. Wait a minute and try again.');
+      }
+      const loginIpLim = await checkLimit('login-ip:' + ipHash, 150, 60000);
+      if (loginIpLim.limited) {
+        return sendRateLimited(res, loginIpLim, 'Too many sign-in attempts. Wait a minute and try again.');
+      }
+
       let saltB64 = cachedSalt || saltCache.get(idLc);
       const usedCachedSalt = !!saltB64;
 
       if (!saltB64) {
-        const saltResp = await callAppsScript('auth/salt', { identifier });
+        const saltResp = await callAppsScript('auth/salt', { identifier }, callMeta);
         saltB64 = saltResp?.data?.salt || Buffer.from(identifier).toString('base64');
-        saltCache.set(idLc, saltB64);
+        setBounded(saltCache, idLc, saltB64, MAX_SALT_ENTRIES);
       }
 
       // 2. Derive key with scrypt
       let dk = await derivePassword(password, saltB64);
 
       // 3. Call backend auth/login with derived key
-      let result = await callAppsScript('auth/login', { identifier, dk });
+      let result = await callAppsScript('auth/login', { identifier, dk }, callMeta);
 
       // If login was REFUSED while using a cached salt, the cache may be stale
       // (the password was changed elsewhere), so re-fetch and try once more.
       // Only on a refusal: retrying a backend hiccup here used to double an
       // already-slow sign-in with a second salt fetch and a second scrypt pass.
       if (!result.ok && usedCachedSalt && result.error?.code === 'INVALID_CREDENTIALS') {
-        const freshSaltResp = await callAppsScript('auth/salt', { identifier });
+        const freshSaltResp = await callAppsScript('auth/salt', { identifier }, callMeta);
         const freshSalt = freshSaltResp?.data?.salt;
         if (freshSalt && freshSalt !== saltB64) {
           saltB64 = freshSalt;
-          saltCache.set(idLc, saltB64);
+          setBounded(saltCache, idLc, saltB64, MAX_SALT_ENTRIES);
           dk = await derivePassword(password, saltB64);
-          result = await callAppsScript('auth/login', { identifier, dk });
+          result = await callAppsScript('auth/login', { identifier, dk }, callMeta);
         }
       }
 
       if (result.ok && result.data) {
-        saltCache.set(idLc, saltB64);
+        setBounded(saltCache, idLc, saltB64, MAX_SALT_ENTRIES);
         result.data.salt = saltB64;
       }
 
       res.statusCode = result.ok ? 200 : 401;
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify(result));
     }
 
     if (path === 'auth/change-password') {
+      const pwTokLim = await checkLimit('chpw-tok:' + tokenHash, 10, 60000);
+      if (pwTokLim.limited) {
+        return sendRateLimited(res, pwTokLim, 'Too many password changes. Wait a minute and try again.');
+      }
+      const pwIpLim = await checkLimit('chpw-ip:' + ipHash, 20, 60000);
+      if (pwIpLim.limited) {
+        return sendRateLimited(res, pwIpLim, 'Too many password changes. Wait a minute and try again.');
+      }
+
       const { oldPassword, newPassword, token } = body;
-      const saltResp = await callAppsScript('auth/salt', { token });
+      if (!oldPassword || !newPassword || typeof oldPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 256) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ ok: false, error: { code: 'INVALID_PASSWORD', message: 'Valid old and new passwords are required.' } }));
+      }
+      const saltResp = await callAppsScript('auth/salt', { token }, callMeta);
       const saltB64 = saltResp?.data?.salt || Buffer.from('salt').toString('base64');
       const oldDk = await derivePassword(oldPassword, saltB64);
 
@@ -1038,15 +1438,21 @@ export default async function handler(req, res) {
         newHash,
         newSalt: newSaltB64,
         newAlgo: 'scrypt-16384-8-1-64'
-      });
+      }, callMeta);
 
       res.statusCode = result.ok ? 200 : 400;
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify(result));
     }
 
     if (path === 'admin/reset-password') {
       const { targetPlayerId, newPassword, token } = body;
+      if (!newPassword || typeof newPassword !== 'string' || newPassword.length > 256) {
+        res.statusCode = 400;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ ok: false, error: { code: 'INVALID_PASSWORD', message: 'A new password is required.' } }));
+      }
       const newSaltB64 = randomBytes(16).toString('base64');
       const newHash = await derivePassword(newPassword, newSaltB64);
 
@@ -1056,16 +1462,17 @@ export default async function handler(req, res) {
         newHash,
         newSalt: newSaltB64,
         newAlgo: 'scrypt-16384-8-1-64'
-      });
+      }, callMeta);
 
       res.statusCode = result.ok ? 200 : 400;
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify(result));
     }
 
     if (path === 'bootstrap') {
       try {
-        const result = await callAppsScript('bootstrap', body);
+        const result = await callAppsScript('bootstrap', body, callMeta);
         if (result && result.ok && result.data && result.data.config) {
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json');
@@ -1091,7 +1498,7 @@ export default async function handler(req, res) {
 
     if (path === 'team/roster') {
       try {
-        const result = await callAppsScript('team/roster', body);
+        const result = await callAppsScript('team/roster', body, callMeta);
         if (result && result.ok) {
           res.statusCode = 200;
           res.setHeader('Content-Type', 'application/json');
@@ -1106,21 +1513,31 @@ export default async function handler(req, res) {
       return res.end(JSON.stringify(fallback));
     }
 
-    // Pass through any other routes to Apps Script backend
-    const result = await callAppsScript(path, body);
+    // Pass through allowlisted routes to Apps Script backend
+    const result = await callAppsScript(path, body, callMeta);
     res.statusCode = result.ok ? 200 : 400;
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify(result));
   } catch (err) {
-    // A transport failure is reported as its own retryable code. It must never
-    // reach the client as UNAUTHORIZED, and it must never read as a permanent
-    // misconfiguration: the deployment checklist goes to the server log, where
-    // it is useful, instead of into a student's face mid-quest.
+    // A transport failure or rate limit is reported as its own retryable code.
+    // It must never reach the client as UNAUTHORIZED.
     if (err instanceof BackendUnavailableError) {
+      if (err.rateLimited) {
+        res.statusCode = 429;
+        res.setHeader('Retry-After', '10');
+        res.setHeader('Cache-Control', 'no-store');
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({
+          ok: false,
+          error: { code: 'RATE_LIMITED', message: 'Too many requests. Wait a moment and try again.', retryAfter: 10 }
+        }));
+      }
       console.error(`Backend unavailable on ${path}: ${err.detail || err.message}. ` +
         "If this persists, check Apps Script: run 'setup' once, deploy as Web app with " +
         "'Execute as: Me' / 'Who has access: Anyone', and redeploy a New version.");
       res.statusCode = 503;
+      res.setHeader('Retry-After', '5');
+      res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify({
         ok: false,
@@ -1129,6 +1546,7 @@ export default async function handler(req, res) {
     }
     console.error('Proxy Error:', err);
     res.statusCode = 500;
+    res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({
       ok: false,

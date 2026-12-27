@@ -199,8 +199,7 @@
 .loading-turn { display: none; }
 @media (pointer: coarse) and (hover: none) and (orientation: portrait) {
   .loading-screen.is-first .loading-turn { display: block; text-align: center; }
-  .loading-screen.is-first .loading-label,
-  .loading-screen.is-first.has-crystal .loading-hint { display: none; }
+  .loading-screen.is-first .loading-label { display: none; }
   .loading-screen.is-first .loading-plate { width: min(280px, 78vw); gap: 1.5rem; }
   .loading-screen.is-first .orientation-anim-wrap { margin-bottom: 0.5rem; }
 }

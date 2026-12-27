@@ -4,6 +4,10 @@ Welcome to **Avalon**, a 3D video game built by Carl (@origamikoala) to help stu
 
 Feedback is always appreciated. The feedback form is at [bit.ly/avalon-feedback](https://bit.ly/avalon-feedback)
 
+## Labratory Practice
+
+This game teaches mostly theory, with little lab practice. However, labs are necessary for most chemistry exams and competitions. For practice, check out [this other website I built](https://lab.trscienceclub.org), where you have access to a powerful virtual lab bench with thousands of chemicals.
+
 ## Advice for AP Chem
 
 Unfortunately, playing video games probably won't be enough to do well on the AP exam; you're going to have to practice *a lot*. I provided a bunch of practice problems, but that may not be enough. I recommend checking out Khan Academy, or textbooks (like Zumdahl's *Chemistry*) for practice problems.

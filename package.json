@@ -51,6 +51,8 @@
     "verify:voyage": "node tools/verify-voyage.mjs",
     "verify:normals": "node tools/verify-normals.mjs",
     "verify:sync": "node tools/verify-sync.mjs",
+    "verify:ratelimit": "node tools/verify-ratelimit.mjs",
+    "verify:deploy": "node tools/verify-deploy.mjs",
     "verify:drills": "node tools/verify-drills.mjs",
     "verify:docs": "node tools/verify-docs.mjs",
     "verify:galaxy": "node tools/verify-galaxy.mjs",

@@ -50,6 +50,7 @@ const renderDrills = screen(() => import('./screens/drills.js'), 'renderDrills')
 const renderContracts = screen(() => import('./screens/contracts.js'), 'renderContracts');
 const renderInfo = screen(() => import('./screens/info.js'), 'renderInfo');
 const renderLearnQuest = screen(() => import('./screens/learn-quest.js'), 'renderLearnQuest');
+const renderNotFound = screen(() => import('./screens/not-found.js'), 'renderNotFound');
 
 /** The mounted bench's teardown, once its screen's code has been fetched (nothing can be mounted before that). */
 function disposeLearnQuest() {
@@ -424,9 +425,8 @@ export class Router {
     }
 
     if (!routeDef) {
-      // Unknown hash — normalize the URL instead of silently rendering the landing page
-      window.location.hash = '#/';
-      return;
+      routeDef = { screen: renderNotFound, auth: false, room: 'cockpit', backdrop: '/art/cockpit.jpg' };
+      params = { path: raw };
     }
 
     // Auth gating

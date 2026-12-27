@@ -63,11 +63,20 @@ export class Crystal {
   }
 
   /** The melt round it, all through the view at once: for the first picture, before any ion has had time to drift in. */
-  fill() {
+  fill(rand) {
+    const prev = this.rand;
+    if (rand) this.rand = rand;
     this.turn();
     for (let i = this.want - this.free.length; i > 0; i--) this.spawn(i & 1, true);
     const near = this.far + 1.6;
     this.free = this.free.filter(f => Math.max(...this.local(f.x, f.y, f.z).map(Math.abs)) > near);
+    for (const f of this.free) {
+      f.vx = (this.rand() * 2 - 1) * 1.8;
+      f.vy = (this.rand() * 2 - 1) * 1.8;
+      f.vz = (this.rand() * 2 - 1) * 1.0;
+    }
+    this.rand = prev;
+    for (let i = 0; i < 3; i++) this.join();
   }
 
   /** Loose ions kept in view. */
@@ -117,9 +126,9 @@ export class Crystal {
     return [x / l, y / l, z / l];
   }
 
-  /** The crystal's slow turn, as a rotation matrix (rows). */
+  /** The crystal's turn, as a rotation matrix (rows). */
   turn() {
-    const a = this.t * 0.17, b = 0.52 + Math.sin(this.t * 0.11) * 0.16;
+    const a = this.t * 0.36, b = 0.52 + Math.sin(this.t * 0.22) * 0.16;
     const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     this.m = [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];
     return this.m;
@@ -290,15 +299,17 @@ export class Crystal {
 
 /* ---------------------------------------------------------------- drawing */
 
-const LEVELS = 16;
-const BLURS = 3;
-/** Sprite half width in ball radii: room for the shade a ball throws on what is behind it. */
-const REACH = 1.5;
+const LEVELS = 4;
+const BLURS = 1;
+const COLS = LEVELS + BLURS;
+/** Sprite half width in ball radii. */
+const REACH = 1.12;
 /** Eye distance, in ion spacings. */
 const EYE = 24;
 const KEY = norm(-0.5, 0.68, 0.54);
-/** Chloride the green the benches use, sodium a pale gold. Linear light. */
-const TINT = [[0.115, 0.205, 0.05], [0.56, 0.36, 0.165]];
+const HALF_V = norm(KEY[0], KEY[1], KEY[2] + 1);
+/** Chloride green, sodium pale gold (sRGB 0..255 base colors). */
+const BASE = [[126, 170, 68], [218, 178, 108]];
 const PIXEL_RAMP = [
   ['#10150a', '#24301a', '#3f5a24', '#5e8233', '#78a142', '#b3cf82'],
   ['#1a130b', '#3b2a17', '#74552f', '#a8834f', '#cca56e', '#f3dfb4']
@@ -307,22 +318,63 @@ const PIXEL_RAMP = [
 function norm(x, y, z) { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const film = v => { v = Math.max(0, v); return 255 * Math.pow(clamp(v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14), 0, 1), 1 / 2.2); };
 
-/** The light on a glazed ball at normal (x, y, z), y up, z to the eye: [diffuse rgb, reflection rgb]. */
-function lit(x, y, z, tint) {
-  const kd = Math.max(0, (x * KEY[0] + y * KEY[1] + z * KEY[2] + 0.12) / 1.12);
-  const sky = 0.5 + 0.5 * y, back = Math.pow(Math.max(0, x * 0.78 - y * 0.5 - z * 0.25), 3);
-  // What the glaze mirrors: a tall lamp up on the left, a dim room.
-  const rx = 2 * z * x, ry = 2 * z * y, rz = 2 * z * z - 1;
-  const u = rx + 0.62, v = ry - 0.6;
-  const lamp = ease(0.24, 0.13, Math.abs(u + v * 0.14)) * ease(0.33, 0.2, Math.abs(v)) * (rz > -0.2 ? 1 : 0);
-  const f = 0.045 + 0.955 * Math.pow(1 - z, 5), room = 0.05 + 0.16 * ease(-0.4, 1, ry);
-  const g = f * (lamp * 9 + room);
-  return [
-    [0, 1, 2].map(c => tint[c] * (kd * [1.95, 1.75, 1.45][c] + sky * [0.09, 0.09, 0.1][c] + (1 - sky) * [0.05, 0.035, 0.02][c] + back * [1.5, 1.0, 0.5][c])),
-    [g, g * 0.93, g * 0.8]
-  ];
+/** Bake simple, fast-to-build shaded spheres into ONE tiny sprite sheet (~170x68, < 0.4 ms). */
+function bakeSprites(make) {
+  const R = 14, S = Math.ceil(R * REACH * 2), STEP = S + 2;
+  const W = COLS * STEP, H = 2 * STEP;
+  const c = make(W, H), g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const invR = 1 / R, half = S * 0.5;
+  const k0 = KEY[0], k1 = KEY[1], k2 = KEY[2];
+  const h0 = HALF_V[0], h1 = HALF_V[1], h2 = HALF_V[2];
+  const c0 = BASE[0], c1 = BASE[1];
+
+  for (let py = 0; py < S; py++) {
+    const y = -(py + 0.5 - half) * invR;
+    const sy0 = py * W, sy1 = (STEP + py) * W;
+    for (let px = 0; px < S; px++) {
+      const x = (px + 0.5 - half) * invR;
+      const r2 = x * x + y * y;
+      if (r2 > 1.26) continue;
+      const r = Math.sqrt(r2);
+      const cover = clamp((1 - r) * R + 0.5, 0, 1);
+      const e = r > 0.98 ? 0.98 / r : 1, nx = x * e, ny = y * e, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      const kd = 0.24 + 0.76 * Math.max(0, nx * k0 + ny * k1 + nz * k2);
+      const sp0 = Math.max(0, nx * h0 + ny * h1 + nz * h2);
+      const sp2 = sp0 * sp0, sp4 = sp2 * sp2, sp8 = sp4 * sp4, spec = sp8 * sp8 * 110;
+
+      if (cover > 0) {
+        const aByte = Math.round(cover * 255);
+        for (let lv = 0; lv < LEVELS; lv++) {
+          const face = 0.34 + 0.66 * (lv / (LEVELS - 1));
+          const mul = kd * face, hi = spec * face;
+          const ox = lv * STEP + px;
+          const q0 = (sy0 + ox) * 4;
+          d[q0] = Math.min(255, c0[0] * mul + hi);
+          d[q0 + 1] = Math.min(255, c0[1] * mul + hi);
+          d[q0 + 2] = Math.min(255, c0[2] * mul + hi * 0.85);
+          d[q0 + 3] = aByte;
+          const q1 = (sy1 + ox) * 4;
+          d[q1] = Math.min(255, c1[0] * mul + hi);
+          d[q1 + 1] = Math.min(255, c1[1] * mul + hi);
+          d[q1 + 2] = Math.min(255, c1[2] * mul + hi * 0.85);
+          d[q1 + 3] = aByte;
+        }
+      }
+
+      const sa = ease(1.12, 0.7, r);
+      if (sa > 0.01) {
+        const aByte = Math.round(sa * 175), mul = kd * 0.62;
+        const ox = LEVELS * STEP + px;
+        const q0 = (sy0 + ox) * 4;
+        d[q0] = c0[0] * mul; d[q0 + 1] = c0[1] * mul; d[q0 + 2] = c0[2] * mul; d[q0 + 3] = aByte;
+        const q1 = (sy1 + ox) * 4;
+        d[q1] = c1[0] * mul; d[q1 + 1] = c1[1] * mul; d[q1 + 2] = c1[2] * mul; d[q1 + 3] = aByte;
+      }
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return { sheet: c, S, STEP };
 }
 
 export class Painter {
@@ -332,6 +384,7 @@ export class Painter {
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.make = make;
     this.list = [];
+    this._pool = [];
     this.span = 0;
     this.quality = 1;
   }
@@ -340,14 +393,14 @@ export class Painter {
   size(w, h, dpr, pixel) {
     this.args = [w, h, dpr, pixel];
     this.pixel = Boolean(pixel);
-    this.scale = this.pixel ? 1 / Math.max(2, Math.round(Math.min(w, h) / 210)) : Math.min(1.5, dpr || 1) * this.quality;
+    this.scale = this.pixel ? 1 / Math.max(2, Math.round(Math.min(w, h) / 210)) : Math.min(1, dpr || 1) * this.quality;
     this.w = this.canvas.width = Math.max(1, Math.ceil(w * this.scale));
     this.h = this.canvas.height = Math.max(1, Math.ceil(h * this.scale));
     this.cx = this.w / 2;
     this.cy = this.h * 0.42;
     this.reach = Math.min(this.w * 0.41, this.h * 0.335);
     this.backdrop();
-    this.ctx.drawImage(this.back, 0, 0);
+    this.ctx.drawImage(this.back, 0, 0, this.w, this.h);
     if (this.pixel) this.pixelSprites(); else if (!this.sprites) this.bake();
   }
 
@@ -358,74 +411,42 @@ export class Painter {
   }
 
   backdrop() {
-    const { w, h, pixel } = this, c = this.make(w, h), g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data;
-    const R = Math.hypot(w, h) * 0.55;
-    for (let y = 0, q = 0; y < h; y++) for (let x = 0; x < w; x++, q += 4) {
-      let v = Math.pow(1 - Math.min(1, Math.hypot(x - this.cx * 0.86, y - this.cy * 0.8) / R), 1.8);
-      // Dithered, or so dark a slope shows as rings.
-      if (pixel) v = Math.floor(v * 4 + (((x & 1) * 2) ^ ((y & 1) * 3)) / 4) / 4;
-      const n = pixel ? 0 : Math.random() - 0.5;
-      d[q] = 8 + v * 24 + n; d[q + 1] = 7 + v * 20 + n; d[q + 2] = 8 + v * 18 + n; d[q + 3] = 255;
-    }
+    const c = this.make(1, 1), g = c.getContext('2d'), img = g.createImageData(1, 1);
+    img.data.set([10, 9, 10, 255]);
     g.putImageData(img, 0, 0);
     this.back = c;
   }
 
-  sprite(S, fill) {
-    const c = this.make(S, S), g = c.getContext('2d'), img = g.createImageData(S, S);
-    fill(img.data);
-    g.putImageData(img, 0, 0);
-    return c;
-  }
-
-  /** Every ball that can be drawn: two kinds, sixteen strengths of light, and out-of-focus ones for the loose ions. */
+  /** Every ball that can be drawn: two kinds, four strengths of light, and a soft one for distant melt ions. */
   bake() {
-    const R = 72, S = Math.ceil(R * REACH * 2);
-    this.sprites = TINT.map(tint => {
-      const n = S * S, dif = new Float32Array(n * 3), ref = new Float32Array(n * 3), cover = new Float32Array(n), shade = new Float32Array(n);
-      for (let p = 0; p < n; p++) {
-        const x = ((p % S) + 0.5 - S / 2) / R, y = -(((p / S) | 0) + 0.5 - S / 2) / R, r = Math.hypot(x, y);
-        cover[p] = clamp((1 - r) * R + 0.5, 0, 1);
-        const far = Math.hypot(x - 0.09, y + 0.13);
-        shade[p] = 0.78 * Math.pow(clamp((1.38 - far) / 0.42, 0, 1), 1.6);
-        if (!cover[p]) continue;
-        const e = Math.min(r, 0.999) / (r || 1), nx = x * e, ny = y * e;
-        const [a, b] = lit(nx, ny, Math.sqrt(1 - nx * nx - ny * ny), tint);
-        for (let c = 0; c < 3; c++) { dif[p * 3 + c] = a[c]; ref[p * 3 + c] = b[c]; }
-      }
-      const at = (p, c, level) => { const l = level / (LEVELS - 1); return film(dif[p * 3 + c] * (0.05 + 1.0 * l) + ref[p * 3 + c] * (0.1 + 0.9 * l)); };
-      const sharp = Array.from({ length: LEVELS }, (_, level) => this.sprite(S, d => {
-        for (let p = 0; p < n; p++) {
-          const k = cover[p], a = k + shade[p] * (1 - k);
-          if (!a) continue;
-          for (let c = 0; c < 3; c++) d[p * 4 + c] = k ? at(p, c, level) * k / a : 0;
-          d[p * 4 + 3] = a * 255;
-        }
-      }));
-      const soft = Array.from({ length: BLURS }, (_, b) => {
-        const light = [0.62, 0.42, 0.26][b], px = [];
-        for (let c = 0; c < 4; c++) px.push(blur(Float32Array.from({ length: n }, (_, p) => cover[p] * (c < 3 ? at(p, c, light * (LEVELS - 1)) : 255)), S, Math.round(R * [0.05, 0.12, 0.2][b])));
-        return this.sprite(S, d => { for (let p = 0; p < n; p++) { const a = px[3][p]; if (a < 0.5) continue; for (let c = 0; c < 3; c++) d[p * 4 + c] = px[c][p] * 255 / a; d[p * 4 + 3] = a; } });
-      });
-      return { sharp, soft };
-    });
+    this.sprites = bakeSprites(this.make);
   }
 
   pixelSprites() {
     this.unit = Math.max(4, this.reach / 6.6);
-    this.dots = PIXEL_RAMP.map((ramp, kind) => {
-      const r = Math.max(2, Math.round(RADIUS[kind] * this.unit * 2) / 2), S = Math.ceil(r) * 2 + 2;
-      return Array.from({ length: LEVELS }, (_, level) => this.sprite(S, d => {
-        for (let p = 0; p < S * S; p++) {
-          const x = ((p % S) + 0.5 - S / 2) / r, y = -(((p / S) | 0) + 0.5 - S / 2) / r, q = x * x + y * y;
+    const radii = [0, 1].map(k => Math.max(2, Math.round(RADIUS[k] * this.unit * 2) / 2));
+    const sizes = radii.map(r => Math.ceil(r) * 2 + 2);
+    const stride = Math.max(sizes[0], sizes[1]);
+    const W = LEVELS * stride, H = 2 * stride;
+    const c = this.make(W, H), g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+    for (let kind = 0; kind < 2; kind++) {
+      const ramp = PIXEL_RAMP[kind], r = radii[kind], S = sizes[kind];
+      for (let level = 0; level < LEVELS; level++) {
+        const ox = level * stride, oy = kind * stride;
+        const scale = 1.2 + 2.9 * level / (LEVELS - 1);
+        for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+          const x = (px + 0.5 - S / 2) / r, y = -(py + 0.5 - S / 2) / r, q = x * x + y * y;
           if (q > 1.05) continue;
           const z = Math.sqrt(Math.max(0, 1 - q)), k = Math.max(0, x * KEY[0] + y * KEY[1] + z * KEY[2]);
-          const tone = q > 1 - 1.5 / r ? 1 : clamp(1 + Math.round(k * (1.2 + 2.9 * level / (LEVELS - 1))), 1, 5);
-          const c = ramp[q > 1 - 1.5 / r && k < 0.35 ? 0 : tone];
-          d.set([c[0], c[1], c[2], 255], p * 4);
+          const tone = q > 1 - 1.5 / r ? 1 : clamp(1 + Math.round(k * scale), 1, 5);
+          const col = ramp[q > 1 - 1.5 / r && k < 0.35 ? 0 : tone];
+          const idx = ((oy + py) * W + (ox + px)) * 4;
+          d[idx] = col[0]; d[idx + 1] = col[1]; d[idx + 2] = col[2]; d[idx + 3] = 255;
         }
-      }));
-    });
+      }
+    }
+    g.putImageData(img, 0, 0);
+    this.dots = { sheet: c, sizes, stride };
   }
 
   /** Lens for this frame: the view draws back as the crystal grows. */
@@ -443,33 +464,73 @@ export class Painter {
   }
 
   draw(model) {
-    const { ctx, list } = this;
-    list.length = 0;
-    model.turn();
+    const { ctx, list, _pool: pool, cx, cy, unit, pixel } = this;
+    const m = model.turn();
+    const m0 = m[0], m1 = m[1], m2 = m[2], m3 = m[3], m4 = m[4], m5 = m[5], m6 = m[6], m7 = m[7], m8 = m[8];
+    const { occ, heat, off, phase, t, free } = model;
+    const k0 = KEY[0], k1 = KEY[1], k2 = KEY[2], maxLv = LEVELS - 1;
+    let count = 0;
+
     for (let s = 0; s < SITES; s++) {
-      if (!model.occ[s]) continue;
-      const n = model.contacts(s);
-      if (n === 6) continue;
-      const p = model.place(s), o = model.world(...model.outward(s)), q = this.project(p);
+      if (!occ[s]) continue;
+      let ox = 0, oy = 0, oz = 0, contacts = 0;
+      const base = s * 6;
+      for (let d = 0; d < 6; d++) {
+        const n = NEAR[base + d];
+        if (n >= 0 && occ[n]) contacts++;
+        else { const dir = DIRS[d]; ox += dir[0]; oy += dir[1]; oz += dir[2]; }
+      }
+      if (contacts === 6) continue;
+      const pos = POS[s], q = s * 3;
+      const a = 0.016 + 0.13 * Math.min(1.2, heat[s]);
+      const lx = pos[0] + off[q] + a * Math.sin(t * 17 + phase[q]);
+      const ly = pos[1] + off[q + 1] + a * Math.sin(t * 19.3 + phase[q + 1]);
+      const lz = pos[2] + off[q + 2] + a * Math.sin(t * 15.7 + phase[q + 2]);
+      const wx = m0 * lx + m1 * ly + m2 * lz;
+      const wy = m3 * lx + m4 * ly + m5 * lz;
+      const wz = m6 * lx + m7 * ly + m8 * lz;
+      const ol = Math.hypot(ox, oy, oz) || 1;
+      ox /= ol; oy /= ol; oz /= ol;
+      const wox = m0 * ox + m1 * oy + m2 * oz;
+      const woy = m3 * ox + m4 * oy + m5 * oz;
+      const woz = m6 * ox + m7 * oy + m8 * oz;
+      const k = pixel ? unit : unit * EYE / (EYE - wz);
       // A face takes the light it is turned to, so the crystal reads as a block and not as a heap of balls.
-      const l = 0.17 + 0.83 * Math.pow(clamp(o[0] * KEY[0] + o[1] * KEY[1] + o[2] * KEY[2] + 0.3, 0, 1.3) / 1.3, 0.9);
-      list.push({ z: p[2], x: q[0], y: q[1], r: RADIUS[KIND[s]] * q[2], kind: KIND[s], level: Math.round(l * (LEVELS - 1)), soft: -1, s });
+      const l = 0.17 + 0.83 * clamp((wox * k0 + woy * k1 + woz * k2 + 0.3) / 1.3, 0, 1);
+      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: -1, s: -1 });
+      const kind = KIND[s];
+      item.z = wz; item.x = cx + wx * k; item.y = cy - wy * k; item.r = RADIUS[kind] * k;
+      item.kind = kind; item.level = Math.round(l * maxLv); item.soft = -1; item.s = s;
+      list[count++] = item;
     }
-    for (const f of model.free) {
-      const q = this.project([f.x, f.y, f.z]), far = Math.abs(f.z) + (f.z < 0 ? 0.6 : 0);
-      const soft = f.to >= 0 || f.rest > 0.7 || far < 1.3 ? -1 : far < 2.6 ? 0 : far < 4 ? 1 : 2;
-      list.push({ z: f.z, x: q[0], y: q[1], r: RADIUS[f.kind] * q[2], kind: f.kind, level: Math.round((LEVELS - 1) * clamp(0.5 + f.z * 0.06, 0.2, 0.75)), soft, s: -1 });
+
+    for (let i = 0; i < free.length; i++) {
+      const f = free[i];
+      const k = pixel ? unit : unit * EYE / (EYE - f.z);
+      const far = Math.abs(f.z) + (f.z < 0 ? 0.6 : 0);
+      const soft = f.to >= 0 || f.rest > 0.7 || far < 1.6 ? -1 : 0;
+      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: -1, s: -1 });
+      item.z = f.z; item.x = cx + f.x * k; item.y = cy - f.y * k; item.r = RADIUS[f.kind] * k;
+      item.kind = f.kind; item.level = Math.round(maxLv * clamp(0.5 + f.z * 0.06, 0.2, 0.75)); item.soft = soft; item.s = -1;
+      list[count++] = item;
     }
+
+    list.length = count;
     list.sort((a, b) => a.z - b.z);
-    ctx.imageSmoothingEnabled = !this.pixel;
+    ctx.imageSmoothingEnabled = !pixel;
     ctx.drawImage(this.back, 0, 0, this.w, this.h);
-    for (const b of list) {
-      if (this.pixel) {
-        const c = this.dots[b.kind][b.level];
-        ctx.drawImage(c, Math.round(b.x - c.width / 2), Math.round(b.y - c.height / 2), c.width, c.height);
-      } else {
-        const set = this.sprites[b.kind], c = b.soft < 0 ? set.sharp[b.level] : set.soft[b.soft], e = b.r * REACH;
-        ctx.drawImage(c, b.x - e, b.y - e, e * 2, e * 2);
+    if (pixel) {
+      const { sheet, sizes, stride } = this.dots;
+      for (let i = 0; i < count; i++) {
+        const b = list[i], sz = sizes[b.kind];
+        ctx.drawImage(sheet, b.level * stride, b.kind * stride, sz, sz, Math.round(b.x - sz / 2), Math.round(b.y - sz / 2), sz, sz);
+      }
+    } else {
+      const { sheet, S, STEP } = this.sprites;
+      for (let i = 0; i < count; i++) {
+        const b = list[i], e = b.r * REACH;
+        const col = b.soft < 0 ? b.level : LEVELS;
+        ctx.drawImage(sheet, col * STEP, b.kind * STEP, S, S, b.x - e, b.y - e, e * 2, e * 2);
       }
     }
   }
@@ -485,30 +546,16 @@ export class Painter {
   }
 }
 
-function blur(src, S, r) {
-  let a = src;
-  for (let pass = 0; pass < 2; pass++) for (const [step, line] of [[1, S], [S, 1]]) {
-    const out = new Float32Array(a.length);
-    for (let l = 0; l < S; l++) {
-      let sum = 0;
-      for (let i = -r; i < S; i++) {
-        if (i + r < S) sum += a[l * line + (i + r) * step];
-        if (i - r - 1 >= 0) sum -= a[l * line + (i - r - 1) * step];
-        if (i >= 0) out[l * line + i * step] = sum / (2 * r + 1);
-      }
-    }
-    a = out;
-  }
-  return a;
-}
-
 /* ----------------------------------------------------------------- worker */
 
 /** How far a load moves the crystal on for a player who has motion turned off: it is grown unseen and shown still. */
 const STILL_SECONDS = 4;
+const seeded = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope) {
   const model = new Crystal();
+  // Pre-bake the tiny sprite sheet (~0.3 ms) as soon as the worker loads.
+  const prebaked = typeof OffscreenCanvas !== 'undefined' ? bakeSprites((w, h) => new OffscreenCanvas(w, h)) : null;
   let painter = null, still = false, on = false, stopAt = 0, last = 0, queued = false, slow = 0, hand = null;
   const next = self.requestAnimationFrame ? fn => self.requestAnimationFrame(fn) : fn => setTimeout(() => fn(performance.now()), 16);
 
@@ -534,20 +581,31 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
 
   const start = () => {
     if (model.full) model.reset();
-    if (still) { grow(STILL_SECONDS); paint(9); } else { last = performance.now(); ask(); }
+    if (still) { grow(STILL_SECONDS); paint(9); } else { paint(0.016); last = performance.now(); ask(); }
   };
 
   self.onmessage = ({ data: m }) => {
     if (m.type === 'init') {
       painter = new Painter(m.canvas, (w, h) => new OffscreenCanvas(w, h));
+      if (!m.pixel && prebaked) painter.sprites = prebaked;
       still = m.still;
       on = m.on;
       painter.size(m.w, m.h, m.dpr, m.pixel);
       model.load(m.saved);
+      if (typeof m.t === 'number') model.t = m.t;
       painter.frame(model, 9);
-      model.fill();
-      if (on) start();
-      paint(0.016);
+      model.fill(m.seed ? seeded(m.seed) : null);
+      if (model.full) model.reset();
+      if (still && on) grow(STILL_SECONDS);
+      else if (on && m.bootMs) {
+        // Catch up to where the boot animation has moved while this worker spun up, so handoff has zero snap.
+        const elapsed = Math.max(0, Math.min(1.5, (Date.now() - m.bootMs) / 1000));
+        model.t += elapsed;
+        for (const f of model.free) { f.x += f.vx * elapsed; f.y += f.vy * elapsed; f.z += f.vz * elapsed; }
+      }
+      paint(still ? 9 : 0.016);
+      self.postMessage('ready');
+      if (on && !still) { last = performance.now(); ask(); }
     } else if (!painter) {
       return;
     } else if (m.type === 'size') {

@@ -45,6 +45,10 @@ async function post(route, payload) {
   try {
     result = await res.json();
   } catch (parseErr) {
+    if (res.status === 429) {
+      const retryAfter = Number(res.headers?.get?.('retry-after')) || 10;
+      throw { code: 'RATE_LIMITED', message: 'Too many requests. Wait a moment and try again.', retryAfter };
+    }
     throw { code: 'BACKEND_UNAVAILABLE', message: 'The server is busy. Try that again in a moment.' };
   }
 

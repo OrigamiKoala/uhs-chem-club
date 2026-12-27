@@ -32,21 +32,25 @@ class SoftContext {
   createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; }
   putImageData(img) { this.canvas.data.set(img.data); }
 
-  drawImage(src, dx, dy, dw, dh) {
-    const { data: D, _w: W, _h: H } = this.canvas, S = src.data, sw = src._w, sh = src._h;
+  drawImage(src, a, b, c, d, e, f, g, h) {
+    let sx = 0, sy = 0, sw = src._w, sh = src._h, dx = a, dy = b, dw = c, dh = d;
+    if (h !== undefined) { sx = a; sy = b; sw = c; sh = d; dx = e; dy = f; dw = g; dh = h; }
+    const { data: D, _w: W, _h: H } = this.canvas, S = src.data, sW = src._w, sH = src._h;
     const kx = sw / dw, ky = sh / dh, n = this.imageSmoothingEnabled ? Math.max(1, Math.min(4, Math.ceil(kx))) : 1;
     for (let y = Math.max(0, Math.floor(dy)); y < Math.min(H, Math.ceil(dy + dh)); y++) {
       for (let x = Math.max(0, Math.floor(dx)); x < Math.min(W, Math.ceil(dx + dw)); x++) {
-        let r = 0, g = 0, b = 0, a = 0;
+        let r = 0, gc = 0, bl = 0, al = 0;
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
           const u = Math.floor((x + (i + 0.5) / n - dx) * kx), v = Math.floor((y + (j + 0.5) / n - dy) * ky);
           if (u < 0 || v < 0 || u >= sw || v >= sh) continue;
-          const q = (v * sw + u) * 4, k = S[q + 3];
-          r += S[q] * k; g += S[q + 1] * k; b += S[q + 2] * k; a += k;
+          const su = sx + u, sv = sy + v;
+          if (su < 0 || sv < 0 || su >= sW || sv >= sH) continue;
+          const q = (sv * sW + su) * 4, k = S[q + 3];
+          r += S[q] * k; gc += S[q + 1] * k; bl += S[q + 2] * k; al += k;
         }
-        if (!a) continue;
-        const m = n * n * 255, k = a / m, q = (y * W + x) * 4;
-        D[q] = r / m + D[q] * (1 - k); D[q + 1] = g / m + D[q + 1] * (1 - k); D[q + 2] = b / m + D[q + 2] * (1 - k);
+        if (!al) continue;
+        const m = n * n * 255, k = al / m, q = (y * W + x) * 4;
+        D[q] = r / m + D[q] * (1 - k); D[q + 1] = gc / m + D[q + 1] * (1 - k); D[q + 2] = bl / m + D[q + 2] * (1 - k);
         D[q + 3] = 255;
       }
     }

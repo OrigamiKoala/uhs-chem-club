@@ -58,7 +58,9 @@ export async function push() {
     if (res && res.state) session.applyRemoteState(res.state);
   } catch (err) {
     failures++;
-    schedule(Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** (failures - 1)));
+    const backoff = Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** (failures - 1));
+    const retryMs = err?.retryAfter ? Number(err.retryAfter) * 1000 : 0;
+    schedule(Math.min(RETRY_MAX_MS, Math.max(backoff, retryMs)));
   } finally {
     inflight = false;
     if (again) { again = false; schedule(); }

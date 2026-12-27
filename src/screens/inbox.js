@@ -39,31 +39,19 @@ export function renderInbox(container) {
   const isT4 = tierManager.currentTier === 'T4';
   const isPhone = typeof window !== 'undefined' && window.innerWidth <= 760;
 
-  let filterMode = 'all'; // 'all' | 'unread'
-  let filterWorld = 'all';
   let selectedId = null;
 
   const getUnlocked = () => unlockedInboxMeta(session.learn || {});
   const isRead = id => session.isInboxRead(id);
 
-  function getFiltered(unlocked) {
-    return unlocked.filter(m => {
-      if (filterMode === 'unread' && isRead(m.id)) return false;
-      if (filterWorld !== 'all' && m.worldId !== filterWorld) return false;
-      return true;
-    });
-  }
-
-  function renderHeader(unreadCount) {
+  function renderHeader() {
     if (isT4) {
       return `
         <div class="terminal-header inbox-terminal-head">
           <div class="inbox-terminal-title">
             <h2 class="section-title">Inbox</h2>
-            ${unreadCount > 0 ? `<span class="inbox-unread-label" id="inbox-unread-label">${unreadCount} unread</span>` : '<span class="inbox-unread-label" id="inbox-unread-label" hidden></span>'}
           </div>
           <div class="inbox-terminal-keys">
-            <button type="button" id="inbox-mark-all" class="btn-secondary quest-btn-sm m-tap"${unreadCount > 0 ? '' : ' hidden'}>Mark all read</button>
             <a href="#/bridge" class="terminal-close-btn">Close</a>
           </div>
         </div>
@@ -71,11 +59,7 @@ export function renderInbox(container) {
     }
     return pageHeader({
       art: '/art/comms.jpg',
-      title: 'Inbox',
-      actions: `
-        <span class="inbox-unread-label" id="inbox-unread-label"${unreadCount > 0 ? '' : ' hidden'}>${unreadCount > 0 ? `${unreadCount} unread` : ''}</span>
-        <button type="button" id="inbox-mark-all" class="btn-secondary quest-btn-sm m-tap"${unreadCount > 0 ? '' : ' hidden'}>Mark all read</button>
-      `
+      title: 'Inbox'
     });
   }
 
@@ -122,9 +106,6 @@ export function renderInbox(container) {
   }
 
   function renderListRows(list) {
-    if (!list.length) {
-      return `<div class="inbox-list-empty">No messages match this filter.</div>`;
-    }
     return list.map(m => {
       const unread = !isRead(m.id);
       const selected = m.id === selectedId;
@@ -140,19 +121,6 @@ export function renderInbox(container) {
         </button>
       `;
     }).join('');
-  }
-
-  function syncUnreadUi(unlocked) {
-    const unread = unlocked.filter(m => !isRead(m.id)).length;
-    const label = container.querySelector('#inbox-unread-label');
-    if (label) {
-      label.textContent = unread > 0 ? `${unread} unread` : '';
-      label.hidden = unread === 0;
-    }
-    const markAll = container.querySelector('#inbox-mark-all');
-    if (markAll) markAll.hidden = unread === 0;
-    const unreadTab = container.querySelector('[data-inbox-filter="unread"]');
-    if (unreadTab) unreadTab.textContent = unread > 0 ? `Unread (${unread})` : 'Unread';
   }
 
   function bindRows() {
@@ -183,23 +151,21 @@ export function renderInbox(container) {
           });
         }
         container.querySelector('.inbox-layout')?.classList.add('has-open');
-        syncUnreadUi(getUnlocked());
       });
     });
   }
 
   function refreshList() {
     const unlocked = getUnlocked();
-    const filtered = getFiltered(unlocked);
     const listEl = container.querySelector('#inbox-list');
     if (listEl) {
       const keepScroll = listEl.scrollTop;
-      listEl.innerHTML = renderListRows(filtered);
+      listEl.innerHTML = renderListRows(unlocked);
       listEl.scrollTop = keepScroll;
       bindRows();
     }
     const reader = container.querySelector('#inbox-reader');
-    const selectedMeta = filtered.find(m => m.id === selectedId) || null;
+    const selectedMeta = unlocked.find(m => m.id === selectedId) || null;
     if (reader) {
       reader.innerHTML = renderReaderHtml(selectedMeta);
       reader.querySelector('#inbox-back-btn')?.addEventListener('click', () => {
@@ -209,16 +175,14 @@ export function renderInbox(container) {
       });
     }
     container.querySelector('.inbox-layout')?.classList.toggle('has-open', Boolean(selectedMeta));
-    syncUnreadUi(unlocked);
   }
 
   const unlocked = getUnlocked();
-  const unreadCount = unlocked.filter(m => !isRead(m.id)).length;
 
   if (!unlocked.length) {
     container.innerHTML = `
       <div class="${isT4 ? 'in-world-terminal inbox-terminal' : 'screen-container inbox-screen'} m-screen m-inbox">
-        ${renderHeader(0)}
+        ${renderHeader()}
         ${emptyState({
           title: 'No messages yet',
           body: 'Help crew members across any world. People you help will write to you here.',
@@ -238,38 +202,15 @@ export function renderInbox(container) {
     }
   }
 
-  const worldOptions = [];
-  const seenWorlds = new Set();
-  for (const m of unlocked) {
-    if (!seenWorlds.has(m.worldId)) {
-      seenWorlds.add(m.worldId);
-      worldOptions.push({ id: m.worldId, name: m.worldName });
-    }
-  }
-
-  const filtered = getFiltered(unlocked);
-  const currentUnread = unlocked.filter(m => !isRead(m.id)).length;
-  const selectedMeta = filtered.find(m => m.id === selectedId) || null;
+  const selectedMeta = unlocked.find(m => m.id === selectedId) || null;
 
   container.innerHTML = `
     <div class="${isT4 ? 'in-world-terminal inbox-terminal' : 'screen-container inbox-screen'} m-screen m-inbox">
-      ${renderHeader(currentUnread)}
-      <div class="inbox-filter-bar">
-        <div class="inbox-filter-tabs" role="tablist" aria-label="Filter messages">
-          <button type="button" class="inbox-filter-btn is-active" data-inbox-filter="all">All (${unlocked.length})</button>
-          <button type="button" class="inbox-filter-btn" data-inbox-filter="unread">${currentUnread > 0 ? `Unread (${currentUnread})` : 'Unread'}</button>
-        </div>
-        ${worldOptions.length > 1 ? `
-          <select id="inbox-world-filter" class="form-select inbox-world-select" aria-label="Filter by world">
-            <option value="all">All worlds</option>
-            ${worldOptions.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('')}
-          </select>
-        ` : ''}
-      </div>
+      ${renderHeader()}
       <div class="inbox-layout${selectedMeta ? ' has-open' : ''}">
         <div class="inbox-list-wrap">
           <div id="inbox-list" class="inbox-list">
-            ${renderListRows(filtered)}
+            ${renderListRows(unlocked)}
           </div>
         </div>
         <article id="inbox-reader" class="inbox-reader">
@@ -278,39 +219,6 @@ export function renderInbox(container) {
       </div>
     </div>
   `;
-
-  container.querySelectorAll('[data-inbox-filter]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterMode = btn.getAttribute('data-inbox-filter') || 'all';
-      container.querySelectorAll('[data-inbox-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
-      if (!isPhone) {
-        const nextList = getFiltered(getUnlocked());
-        if (!nextList.some(m => m.id === selectedId)) {
-          selectedId = nextList[0]?.id || null;
-          if (selectedId) session.markInboxRead(selectedId);
-        }
-      }
-      refreshList();
-    });
-  });
-
-  container.querySelector('#inbox-world-filter')?.addEventListener('change', e => {
-    filterWorld = e.target.value || 'all';
-    if (!isPhone) {
-      const nextList = getFiltered(getUnlocked());
-      if (!nextList.some(m => m.id === selectedId)) {
-        selectedId = nextList[0]?.id || null;
-        if (selectedId) session.markInboxRead(selectedId);
-      }
-    }
-    refreshList();
-  });
-
-  container.querySelector('#inbox-mark-all')?.addEventListener('click', () => {
-    const ids = getUnlocked().map(m => m.id);
-    session.markAllInboxRead(ids);
-    refreshList();
-  });
 
   container.querySelector('#inbox-back-btn')?.addEventListener('click', () => {
     selectedId = null;

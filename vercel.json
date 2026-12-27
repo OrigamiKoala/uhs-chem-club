@@ -10,6 +10,15 @@
       ]
     },
     {
+      "source": "/404.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/manifest.webmanifest",
       "headers": [
         {
@@ -32,15 +41,12 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/[...route].js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ],
   "functions": {
     "api/[...route].js": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "excludeFiles": "{docs/**,archive/**,public/**,dist/**,tools/**,scratch/**,apps-script/**,.agents/**,.claude/**,.impeccable/**,assets-src/**}"
     }
   }
 }

@@ -11,7 +11,6 @@ import { soundscape } from './audio/soundscape.js';
 import { setBenchHost } from './learn/engine/bench-host.js';
 import { gameMode } from './game-mode.js';
 import { showToast } from './ui/toast.js';
-import { nextLevelRequisition } from './progression/requisitions.js';
 import { progressionFeed } from './progression/feed.js';
 import { initPwa } from './pwa-install.js';
 import { sync } from './sync.js';
@@ -175,7 +174,6 @@ function setupHud() {
   const statsEl = document.getElementById('hud-stats');
   const xpVal = document.getElementById('hud-xp-val');
   const xpFill = document.getElementById('hud-xp-fill');
-  const lvlBadge = document.getElementById('hud-level-badge');
   const inboxBtn = document.getElementById('hud-inbox-btn');
   const inboxBadge = document.getElementById('hud-inbox-badge');
   const mobileInboxBadge = document.getElementById('mobile-inbox-badge');
@@ -291,7 +289,6 @@ function setupHud() {
   const mobileSidebarProfile = document.getElementById('mobile-sidebar-profile');
   const mobileSidebarName = document.getElementById('mobile-sidebar-name');
   const mobileSidebarAvatar = document.getElementById('mobile-sidebar-avatar-glyph');
-  const mobileSidebarLevel = document.getElementById('mobile-sidebar-level');
   const mobileSidebarTeam = document.getElementById('mobile-sidebar-team');
   const mobileSidebarXp = document.getElementById('mobile-sidebar-xp');
   const mobileSidebarXpFill = document.getElementById('mobile-sidebar-xp-fill');
@@ -382,7 +379,6 @@ function setupHud() {
 
       const totalXp = s.xp || 0;
       const prog = levelProgress(totalXp);
-      const nextReq = nextLevelRequisition(prog.level);
 
       // Sync mobile sidebar profile
       mobileSidebarProfile?.classList.remove('hidden');
@@ -391,7 +387,6 @@ function setupHud() {
       const displayName = s.player.display_name || 'CREW';
       if (mobileSidebarName) mobileSidebarName.textContent = displayName.toUpperCase();
       if (mobileSidebarAvatar) mobileSidebarAvatar.textContent = (displayName[0] || 'C').toUpperCase();
-      if (mobileSidebarLevel) mobileSidebarLevel.textContent = `LVL ${prog.level}`;
       if (mobileSidebarXp) mobileSidebarXp.textContent = `${totalXp} XP`;
       if (mobileSidebarXpFill) mobileSidebarXpFill.style.width = `${prog.pct}%`;
       if (mobileSidebarTeam && s.team) {
@@ -427,12 +422,6 @@ function setupHud() {
         }
       }
 
-      if (lvlBadge) {
-        lvlBadge.innerHTML = `<span class="lvl-num">LVL ${prog.level}</span>`;
-        lvlBadge.title = nextReq
-          ? `Level ${prog.level + 1} Requisition: ${nextReq.name} (${prog.into}/${prog.needed} XP)`
-          : `${prog.into} / ${prog.needed} XP toward level ${prog.level + 1}`;
-      }
       if (xpFill) xpFill.style.width = `${prog.pct}%`;
 
       const unread = unreadInboxCount(s.learn, s.inboxRead);

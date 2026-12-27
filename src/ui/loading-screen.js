@@ -25,6 +25,8 @@
  * Loadable in plain Node (no DOM): every call is a no-op there.
  */
 
+import { LOADING_FACTS } from './loading-facts.js';
+
 const HAS_DOM = typeof document !== 'undefined' && typeof window !== 'undefined';
 
 /** Frames of the new scene to draw under the plate before lifting it. */
@@ -37,8 +39,15 @@ const MIN_VISIBLE_MS = 300;
 const MIN_TURN_MS = 2000;
 /** Never leave the player stuck behind the plate if something never settles. */
 const MAX_VISIBLE_MS = 20000;
+/** How long each chemistry fun fact stays on screen before rotating to the next. */
+const FACT_ROTATE_MS = 10000;
 
 let el = null;
+let factEl = null;
+let factTimer = null;
+let factsActive = false;
+let factBag = [];
+let lastFactIndex = -1;
 let holds = 0;
 let shownAt = 0;
 let stageFrames = 0;
@@ -49,6 +58,65 @@ let capTimer = null;
 
 function now() {
   return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+}
+
+function nextFact() {
+  if (!LOADING_FACTS.length) return '';
+  if (!factBag.length) {
+    factBag = LOADING_FACTS.map((_, i) => i);
+    for (let i = factBag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [factBag[i], factBag[j]] = [factBag[j], factBag[i]];
+    }
+    if (factBag.length > 1 && factBag[factBag.length - 1] === lastFactIndex) {
+      [factBag[0], factBag[factBag.length - 1]] = [factBag[factBag.length - 1], factBag[0]];
+    }
+  }
+  const idx = factBag.pop();
+  lastFactIndex = idx;
+  return LOADING_FACTS[idx];
+}
+
+function getFactEl(p) {
+  if (factEl && factEl.isConnected) return factEl;
+  factEl = p.querySelector?.('.loading-fact') ?? null;
+  if (!factEl && typeof document.createElement === 'function') {
+    const host = p.querySelector?.('.loading-plate');
+    if (host?.appendChild) {
+      factEl = document.createElement('p');
+      factEl.className = 'loading-fact';
+      factEl.setAttribute('aria-live', 'off');
+      host.appendChild(factEl);
+    }
+  }
+  return factEl;
+}
+
+function showNextFact(p) {
+  const node = getFactEl(p);
+  if (node) node.textContent = nextFact();
+}
+
+function scheduleNextFact(p) {
+  clearTimeout(factTimer);
+  factTimer = setTimeout(() => {
+    if (!factsActive || !isLoading()) return;
+    showNextFact(p);
+    scheduleNextFact(p);
+  }, FACT_ROTATE_MS);
+}
+
+function startFacts(p) {
+  if (factsActive) return;
+  factsActive = true;
+  showNextFact(p);
+  scheduleNextFact(p);
+}
+
+function stopFacts() {
+  factsActive = false;
+  clearTimeout(factTimer);
+  factTimer = null;
 }
 
 function plate() {
@@ -62,7 +130,8 @@ function plate() {
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     el.innerHTML = '<div class="loading-plate"><span class="loading-label">Loading</span>'
-      + '<span class="loading-track" aria-hidden="true"><span class="loading-sweep"></span></span></div>';
+      + '<span class="loading-track" aria-hidden="true"><span class="loading-sweep"></span></span>'
+      + '<p class="loading-fact" aria-live="off"></p></div>';
     document.body.appendChild(el);
   }
   return el;
@@ -81,6 +150,7 @@ function show() {
     p.classList.add('is-active');
     p.setAttribute('aria-busy', 'true');
   }
+  startFacts(p);
   clearTimeout(capTimer);
   capTimer = setTimeout(forceHide, MAX_VISIBLE_MS);
 }
@@ -89,6 +159,7 @@ function hide() {
   const p = plate();
   if (!p) return;
   p.classList.remove('is-active');
+  stopFacts();
   // Only the first plate carries the rotate picture. Taken off once this one has faded, so it does not change on its way out.
   if (p.classList.contains('is-first')) setTimeout(() => p.classList.remove('is-first'), 400);
   p.removeAttribute('aria-busy');

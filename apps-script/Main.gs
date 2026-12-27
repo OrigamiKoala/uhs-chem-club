@@ -341,10 +341,97 @@ var ROUTES = {
   }
 };
 
+var WRITE_ROUTES_ = {
+  'auth/register': true,
+  'auth/change-password': true,
+  'player/create': true,
+  'player/rename': true,
+  'player/update': true,
+  'learn/stage': true,
+  'learn/complete': true,
+  'state/save': true,
+  'quest/start': true,
+  'quest/grade': true,
+  'quest/complete': true,
+  'inventory/use': true,
+  'admin/reset-password': true,
+  'admin/force-rename': true,
+  'admin/grant-xp': true
+};
+
+/**
+ * Global rate-limit shield backed by CacheService.getScriptCache() — shared
+ * across every Apps Script invocation and every Vercel serverless instance.
+ * Runs BEFORE touching SpreadsheetApp or LockService so a distributed flood
+ * cannot exhaust Google Sheets quotas or deadlock writes.
+ */
+function hitScriptBucket_(key, limit, ttlSec) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var raw = cache.get(key);
+    var next = (raw ? parseInt(raw, 10) : 0) + 1;
+    cache.put(key, String(next), ttlSec || 70);
+    return next > limit;
+  } catch (e) {
+    return false;
+  }
+}
+
+function hashKey_(str) {
+  var s = String(str || '');
+  var h1 = 0x811c9dc5;
+  var h2 = 0x01000193;
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul ? Math.imul(h1, 0x01000193) : ((h1 * 0x01000193) | 0);
+    h2 ^= (c + i);
+    h2 = Math.imul ? Math.imul(h2, 0x85ebca6b) : ((h2 * 0x85ebca6b) | 0);
+  }
+  return (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+}
+
+function checkGlobalRateLimit_(route, ipHash, token) {
+  var minuteBucket = Math.floor(Date.now() / 60000);
+  var isWrite = Boolean(WRITE_ROUTES_[route]);
+
+  // Global site-wide Sheets shield
+  if (hitScriptBucket_('rl:all:' + minuteBucket, 600, 75)) {
+    return 'Too many requests right now. Wait a moment and try again.';
+  }
+  if (isWrite && hitScriptBucket_('rl:w:' + minuteBucket, 240, 75)) {
+    return 'Too many saves right now. Wait a moment and try again.';
+  }
+
+  // Per-IP global cap across all Vercel instances (classroom-NAT safe)
+  var ipKey = ipHash ? String(ipHash).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24) : '';
+  if (ipKey) {
+    if (hitScriptBucket_('rl:ip:' + ipKey + ':' + minuteBucket, 180, 75)) {
+      return 'Too many requests from this network. Wait a minute and try again.';
+    }
+    if (isWrite && hitScriptBucket_('rl:ipw:' + ipKey + ':' + minuteBucket, 90, 75)) {
+      return 'Too many updates from this network. Wait a minute and try again.';
+    }
+  }
+
+  // Per-token write cap across all Vercel instances
+  if (isWrite && token && typeof token === 'string') {
+    var tokKey = hashKey_(token);
+    if (tokKey && hitScriptBucket_('rl:tw:' + tokKey + ':' + minuteBucket, 35, 75)) {
+      return 'You are saving too fast. Wait a moment and try again.';
+    }
+  }
+
+  return null;
+}
+
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
       return json({ ok: false, error: { code: 'BAD_REQUEST', message: 'No request payload' } });
+    }
+    if (e.postData.contents.length > 100000) {
+      return json({ ok: false, error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request payload is too large.' } });
     }
     var req = JSON.parse(e.postData.contents);
 
@@ -360,9 +447,15 @@ function doPost(e) {
       return json({ ok: false, error: { code: 'NO_ROUTE', message: 'Route ' + route + ' not found.' } });
     }
 
+    var reqToken = req.body ? req.body.token : null;
+    var limitMsg = checkGlobalRateLimit_(route, req.ipHash, reqToken);
+    if (limitMsg) {
+      return json({ ok: false, error: { code: 'RATE_LIMITED', message: limitMsg } });
+    }
+
     var ctx = null;
     if (handler.auth) {
-      var token = req.body ? req.body.token : null;
+      var token = reqToken;
       // verifySessionToken throws BACKEND_BUSY when the lookup itself failed,
       // which the catch below reports as retryable. Only a null return means
       // the token is actually dead, and only that may answer UNAUTHORIZED —

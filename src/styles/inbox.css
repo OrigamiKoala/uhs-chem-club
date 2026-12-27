@@ -135,70 +135,12 @@
   min-height: 32px;
 }
 
-.inbox-unread-label {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-amber);
-}
-
-.inbox-unread-label[hidden] {
-  display: none;
-}
-
-/* ---- Filter bar ---- */
-.inbox-filter-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0.75rem 0 0.85rem;
-  flex-wrap: wrap;
-}
-
-.inbox-filter-tabs {
-  display: flex;
-  gap: 4px;
-}
-
-.inbox-filter-btn {
-  min-height: 34px;
-  padding: 5px 12px;
-  background: var(--plate-300);
-  border: 1px solid var(--border-durasteel);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.inbox-filter-btn:hover {
-  background: var(--plate-400);
-  color: var(--text-bright);
-}
-
-.inbox-filter-btn.is-active {
-  background: var(--plate-100);
-  color: var(--accent-amber);
-  border-color: var(--border-strong);
-}
-
-.inbox-world-select {
-  width: auto;
-  min-width: 160px;
-  min-height: 34px;
-  padding: 5px 10px;
-  font-size: var(--fs-small);
-}
-
 /* ---- Master-detail layout ---- */
 .inbox-layout {
   display: grid;
   grid-template-columns: minmax(240px, 310px) minmax(0, 1fr);
   gap: 0.85rem;
+  margin-top: 0.85rem;
   min-height: 360px;
 }
 
@@ -213,12 +155,6 @@
   flex-direction: column;
   max-height: 540px;
   overflow-y: auto;
-}
-
-.inbox-list-empty {
-  padding: 1.25rem 1rem;
-  font-size: var(--fs-small);
-  color: var(--text-muted);
 }
 
 .inbox-row {
@@ -333,7 +269,7 @@
   gap: 0.5rem;
 }
 
-.inbox-back-btn {
+.btn-secondary.inbox-back-btn {
   display: none;
 }
 
@@ -425,11 +361,14 @@
   justify-content: flex-end;
 }
 
+.inbox-reader-foot a {
+  text-decoration: none;
+}
+
 /* ---- 3D Off / pixel mode ---- */
 body.pixel-mode .inbox-list-wrap,
 body.pixel-mode .inbox-reader,
-body.pixel-mode .inbox-body,
-body.pixel-mode .inbox-filter-btn {
+body.pixel-mode .inbox-body {
   border-width: 2px;
 }
 
@@ -456,7 +395,7 @@ body.pixel-mode .inbox-filter-btn {
     max-height: none;
   }
 
-  .inbox-back-btn {
+  .btn-secondary.inbox-back-btn {
     display: inline-flex;
   }
 
@@ -466,10 +405,5 @@ body.pixel-mode .inbox-filter-btn {
 
   .inbox-body {
     padding: 0.85rem 0.9rem;
-  }
-
-  .inbox-world-select {
-    width: 100%;
-    font-size: 16px;
   }
 }

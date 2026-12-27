@@ -1,0 +1,314 @@
+/* ===================================================================
+   not-found.css — Full-page interactive 404 (standalone 404.html + in-app)
+   Obeys SCOURED PLATE: warm obsidian/titanium, square corners,
+   amber strictly as signal, --fs-* scale, zero floating card box.
+   =================================================================== */
+
+body.nf-standalone {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--plate-000);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+body.nf-standalone *,
+body.nf-standalone *::before,
+body.nf-standalone *::after {
+  box-sizing: border-box;
+}
+
+.nf-header {
+  position: relative;
+  z-index: 50;
+  min-height: var(--hud-h);
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: rgba(14, 13, 17, 0.86);
+  border-bottom: 1px solid var(--border-durasteel);
+  box-shadow: inset 0 1px 0 var(--seam-light), 0 8px 32px rgba(0, 0, 0, 0.65);
+}
+
+.nf-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 5%, rgba(229, 155, 36, 0.35) 25%, rgba(229, 155, 36, 0.35) 75%, transparent 95%);
+  pointer-events: none;
+}
+
+.nf-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.nf-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text-bright);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.nf-brand-icon {
+  color: var(--accent-amber);
+  opacity: 0.85;
+}
+
+.nf-brand-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.nf-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 0.35rem;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nf-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nf-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 29, 34, 0.5);
+  border: 1px solid var(--border-durasteel);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  padding: 6px 11px;
+  min-height: 38px;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 var(--seam-light);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.nf-nav-link:hover {
+  color: var(--text-bright);
+  background: var(--plate-400);
+  border-color: rgba(229, 155, 36, 0.35);
+}
+
+.nf-standalone-main {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  min-height: calc(100vh - var(--hud-h));
+}
+
+.nf-inapp-wrap {
+  position: fixed;
+  inset: var(--hud-h) 0 0 0;
+  z-index: 15;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  background: var(--plate-000);
+}
+
+.nf-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 2rem 1.5rem clamp(2.5rem, 11vh, 6rem);
+  overflow: hidden;
+  background: var(--plate-000);
+}
+
+.nf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.nf-content {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.nf-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-hero);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  color: var(--text-bright);
+  text-transform: uppercase;
+}
+
+.nf-copy {
+  margin: 0.85rem 0 0;
+  font-size: var(--fs-body);
+  color: var(--text-secondary);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.nf-path-code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  color: var(--text-primary);
+  background: var(--plate-100);
+  border: 1px solid var(--border-subtle);
+  padding: 0.12rem 0.45rem;
+}
+
+.nf-actions {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  pointer-events: auto;
+}
+
+.nf-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.nf-btn-primary {
+  background: var(--accent-amber);
+  color: var(--plate-000);
+  border: 1px solid var(--border-bright);
+  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam-dark);
+}
+
+.nf-btn-primary:hover {
+  background: var(--lamp-amber);
+  color: var(--plate-000);
+}
+
+.nf-btn-secondary {
+  background: var(--plate-300);
+  color: var(--text-primary);
+  border: 1px solid var(--border-durasteel);
+  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam-dark);
+}
+
+.nf-btn-secondary:hover {
+  background: var(--plate-400);
+  color: var(--text-bright);
+}
+
+/* 3D Off / pixel mode parity */
+body.pixel-mode .nf-title,
+body.pixel-mode .nf-brand-title {
+  font-family: 'Silkscreen', var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+body.pixel-mode .nf-title {
+  font-size: var(--fs-pixel);
+}
+
+body.pixel-mode .nf-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+body.pixel-mode .nf-btn {
+  border-width: 2px;
+  transition: none;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--plate-000);
+}
+
+@media (max-width: 600px) {
+  .nf-header {
+    padding: 0.5rem 0.9rem;
+  }
+
+  .nf-header-left {
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+  }
+
+  .nf-nav {
+    margin-left: 0;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+
+  .nf-stage {
+    padding: 1.5rem 1.25rem 2.75rem;
+  }
+
+  .nf-title {
+    font-size: var(--fs-display);
+  }
+
+  .nf-copy {
+    font-size: var(--fs-body-sm);
+  }
+
+  .nf-actions {
+    width: min(320px, 100%);
+    flex-direction: column;
+    margin-top: 1.5rem;
+  }
+
+  .nf-btn {
+    width: 100%;
+  }
+}

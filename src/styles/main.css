@@ -129,6 +129,7 @@ body:has(.app-viewport .m-casefile:not([style*="display: none"])) #fps-interact-
 body:has(.app-viewport .m-inbox:not([style*="display: none"])) #fps-interact-prompt,
 body:has(.app-viewport .m-settings:not([style*="display: none"])) #fps-interact-prompt,
 body:has(.app-viewport .m-info) #fps-interact-prompt,
+body:has(.app-viewport .nf-inapp-wrap) #fps-interact-prompt,
 body:has(.learn-sites-popup-scrim:not(.hidden)) #fps-interact-prompt,
 body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   display: none !important;
@@ -1551,33 +1552,29 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  width: min(240px, 70vw);
+  width: min(520px, 86vw);
 }
-.loading-crystal {
+.loading-crystal,
+.loading-crystal-boot {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.loading-screen:not(.has-crystal) .loading-crystal { visibility: hidden; }
-.loading-screen.is-pixel .loading-crystal { image-rendering: pixelated; }
-.loading-hint { display: none; }
+.loading-screen:not(.has-crystal) .loading-crystal,
+.loading-screen:not(.has-crystal) .loading-crystal-boot { visibility: hidden; }
+.loading-screen.is-pixel .loading-crystal,
+.loading-screen.is-pixel .loading-crystal-boot { image-rendering: pixelated; }
 /* The words sit under the crystal, on a dark patch so a loose ion passing behind never hides them. */
 .loading-screen.has-crystal { align-items: flex-end; }
 .loading-screen.has-crystal .loading-plate {
   position: relative;
   width: max-content;
-  max-width: 88vw;
-  gap: 0.35rem;
+  max-width: min(580px, 88vw);
+  gap: 0.45rem;
   margin-bottom: max(clamp(10px, 4vh, 44px), env(safe-area-inset-bottom));
-  padding: 0.5rem 1.1rem;
+  padding: 0.6rem 1.25rem;
   background: rgba(8, 7, 8, 0.86);
-}
-.loading-screen.has-crystal:not(.is-still) .loading-hint {
-  display: block;
-  font-family: var(--font-main);
-  font-size: var(--fs-detail);
-  color: var(--text-secondary);
 }
 .loading-screen.has-crystal .loading-label { color: var(--text-primary); }
 .loading-screen.has-crystal:not(.is-still) .loading-track { display: none; }
@@ -1588,10 +1585,22 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   text-transform: uppercase;
   color: var(--text-secondary);
 }
+.loading-fact {
+  margin: 0;
+  max-width: min(520px, 82vw);
+  font-family: var(--font-main);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--text-secondary);
+}
+.loading-fact:empty { display: none; }
 .loading-track {
   position: relative;
   display: block;
   width: 100%;
+  max-width: 240px;
   height: 2px;
   overflow: hidden;
   background: var(--plate-400);
