@@ -497,9 +497,15 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   second sample, so on boards, coursed stone, brick, corrugation or plate seams it draws them crossed (boards read as
   blockwork); Mirrowen sets `antiTile: 0` on every directional map. A mover's material is copied before the world-uv
   patch (`initSurfaces`), since a projection in the world's frame swims on a moving part.
+- **Teeter photographed and rebuilt (2026-12-27, `docs/plans/teeter-photoreal.md`; the packs and shaders of the pass below are in
+  `archive/2026-12-27/teeter-procedural/`).** The walk, rooms and benches are unchanged (`terrace-plan.js`). `teeter/pictures.js` `prepare()` fetches the pictures, scans and
+  surveyed heights; `skin.js`, `wardrobe.js` dress the materials; `ground.js` lays clay, crust and marl; `pans.js` the pans' banks and brine, `salt.js` heaps and
+  curtains, `water.js` the brine (a `LevelMirror` that takes the level of the terrace the player looks over), `far.js` the Urubamba, `things.js` the scanned props.
+  - *Cost* (`economy.js`): `Assembly` parts stay loose (`w.loose`) and carry a `plain` maker, so the near and far copies are built straight from them, never cut out of
+    a merged mesh. `new TeeterWorld(null, { drawn: true })` builds it so without a renderer. An `Assembly` that moves is made with `{ whole: true }`.
 - **Teeter realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-teeter.md`).** Seventh user of `texture-pack.js`
   (`TeeterWorld.initPacks`, six Poly Haven packs in `public/textures/teeter/`, 2.9 MB, T4 only, graded by
-  `tools/textures/prep_teeter.py`), and the second world on Kettle's opt-in built kit (`builtKit = true`; `ctx` carries
+  `archive/2026-12-27/teeter-procedural/prep_teeter.py`), and the second world on Kettle's opt-in built kit (`builtKit = true`; `ctx` carries
   the flag so `kitFor(ctx)` works from helpers handed only the context). Reusable pieces: masonry blocks whose uvs are
   laid from their FINAL world position in metres on each face's plane (`teeter/terrain.js` `finish`), so courses run on
   across blocks and through rotations; `stoneRun` (a seeded coping or kerb cut into stones); foot grime as a per-block

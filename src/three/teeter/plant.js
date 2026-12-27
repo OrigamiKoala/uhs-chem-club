@@ -1,6 +1,6 @@
 /**
  * teeter/plant.js — What works on the terraces besides the rooms: the beam pumps, the spring house and its lade, the
- * stair's lamps, the brine falling from pan to pan, the brine main and the river. The big works have files of their own.
+ * stair's lamps, the brine falling from pan to pan, the brine main. The big works have files of their own.
  *
  * Each builder in `PLANT_BUILDERS` takes the world and returns a Group in the WORLD frame (or null), with
  * `userData.colliders` in the world frame where a player could touch it (discs `{ x, z, r }`, boxes `{ minX, maxX,
@@ -72,7 +72,7 @@ export function buildBeamPump(ctx, { seed = 1, pier = true, rod: rodLen = 1.9 } 
 
   // The beam: two cast plates, deep at the pivot and drawn in to the ends, bolted together; an arched head each end,
   // the chain hanging from its rim; on the other end a caged weight of stone.
-  const B = new Assembly(ctx, `pump-beam-${seed}`, { cell: 1e6 });
+  const B = new Assembly(ctx, `pump-beam-${seed}`, { cell: 1e6, whole: true });
   const deep = t => 0.17 + 0.3 * Math.sqrt(Math.max(0, 1 - t * t)), web = [];
   for (let i = 0; i <= 16; i++) { const t = -1 + i / 8; web.push([t * (H - 0.3), -deep(t)]); }
   for (let i = 16; i >= 0; i--) { const t = -1 + i / 8; web.push([t * (H - 0.3), deep(t) * 0.8]); }
@@ -198,42 +198,33 @@ function buildStairLamps(w) {
   return g;
 }
 
-/** A material that slides: the brine running down a wall. */
-function fallMaterial(w) {
-  if (w.M.fall) return w.M.fall;
-  const m = w.M.brine.clone();
-  m.transparent = true;
-  m.opacity = 0.5;
-  m.depthWrite = false;
-  m.map = w.M.brine.map?.clone() || null;
-  if (m.map) { m.map.needsUpdate = true; m.map.repeat.set(1, 3); w.own(m.map); }
-  w.own(m);
-  w.M.fall = m;
-  return m;
-}
-
 /**
  * BRINE RUNS PAN TO PAN. Where a run of pans ends, the brine spills over the wall to the next terrace: a stone lip on the
  * coping, the sheet running down the face, a trough at its foot. Only away from the walk.
  */
 function buildFalls(w) {
-  const k = kitFor(w), M = w.M;
   const g = new THREE.Group();
   g.name = 'brine-falls';
   g.userData.movers = [];
-  const mat = fallMaterial(w);
+  const A = new Assembly(w, 'brine-falls-stone', { cell: 1000 });
   for (const [wall, z] of FALLS) {
-    const F = FACE[wall], top = LEVEL[wall - 1] + 0.1, foot = LEVEL[wall];
-    k.box(g, [0.5, 0.18, 0.9], M.masonry, [F - 0.2, top + 0.02, z]);
-    const sheet = new THREE.Mesh(w.own(new THREE.PlaneGeometry(0.7, top - foot - 0.3)), mat);
-    sheet.rotation.y = -Math.PI / 2;
-    sheet.position.set(F - 0.47, (top + foot) / 2 + 0.1, z);
-    sheet.userData.phys = 'ambient';
-    sheet.userData.noMerge = true;
-    g.add(sheet);
-    k.box(g, [1.0, 0.5, 1.6], M.masonry, [F - 0.55, foot + 0.25, z]);
+    const F = FACE[wall], top = LEVEL[wall - 1] + 0.1, foot = LEVEL[wall], drop = top - foot - 0.42;
+    // The lip: a dished stone run out over the wall, crusted; the trough it falls to, with brine standing in it.
+    A.span('masonry', F - 0.46, F + 0.05, top - 0.08, top + 0.03, z - 0.45, z + 0.45, { c: 0.02 });
+    for (const e of [-1, 1]) A.span('masonry', F - 0.46, F + 0.05, top + 0.03, top + 0.13, z + e * 0.40 - 0.06, z + e * 0.40 + 0.06, { c: 0.02 });
+    saltDrape(A, [F - 0.45, top - 0.02, z - 0.44], [F - 0.45, top - 0.02, z + 0.44], [-1, 0, 0], 0.7, wall * 10 + 3, { out: 0.07 });
+    const T = [F - 1.05, F - 0.05, z - 0.8, z + 0.8];
+    A.span('masonry', T[0], T[1], foot, foot + 0.12, T[2], T[3]);
+    A.span('masonry', T[0], T[0] + 0.14, foot, foot + 0.5, T[2], T[3], { c: 0.025 }); for (const zz of [T[2], T[3] - 0.14]) A.span('masonry', T[0], T[1], foot, foot + 0.5, zz, zz + 0.14, { c: 0.025 });
+    saltDrape(A, [T[0], foot + 0.5, T[2] + 0.1], [T[0], foot + 0.5, T[3] - 0.1], [-1, 0, 0], 0.4, wall * 10 + 4, { out: 0.05 });
+    A.span('brine', T[0] + 0.12, T[1], foot + 0.36, foot + 0.38, T[2] + 0.12, T[3] - 0.12, { solid: false });
+    // The water: over the lip in a curve, then straight down and a little out.
+    const pos = [], uvs = [], idx = [], N = 14, W = 7;
+    for (let j = 0; j <= N; j++) { const t = j / N, over = Math.min(1, t * 5), x = F - 0.30 - 0.20 * Math.sqrt(over) - 0.10 * t, y = top + 0.055 - 0.035 * over * over - Math.max(0, t - 0.08) / 0.92 * (drop + 0.02), half = 0.32 - 0.07 * t; for (let i = 0; i <= W; i++) { const u = i / W * 2 - 1; pos.push(x - 0.02 * Math.cos(u * 4 + wall), y, z + u * half); uvs.push((u * half + 0.35), t * drop); if (i && j) { const k = j * (W + 1) + i, p = k - W - 1; idx.push(p - 1, p, k - 1, p, k, k - 1); } } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    const sheet = new THREE.Mesh(w.own(geo), w.M.fall); sheet.name = 'brine-fall'; Object.assign(sheet.userData, { phys: 'ambient', noMerge: true, noWeather: true }); sheet.renderOrder = 3; g.add(sheet);
   }
-  g.userData.movers.push({ update: t => { if (mat.map) mat.map.offset.set(0, t * 0.6); } });
+  const stone = A.done({ walkThrough: true }); g.add(stone); g.userData.partBoxes = stone.userData.partBoxes;
   g.userData.colliders = [];
   return g;
 }
@@ -258,30 +249,11 @@ function brineMain(w, g) {
   }
 }
 
-/** West: the river down the valley floor. */
-function river(w, g) {
-  const pos = [], idx = [];
-  const N = 120;
-  for (let i = 0; i <= N; i++) {
-    const z = -900 + 1800 * i / N;
-    const cx = -230 - Math.sin(z * 0.012) * 40;
-    const y = LEVEL[LEVEL.length - 1] - 1.05;
-    pos.push(cx - 6, y, z, cx + 6, y, z);
-    if (i) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  geo.computeVertexNormals();
-  g.add(new THREE.Mesh(w.own(geo), w.M.river));
-}
-
 function buildFarCountry(w) {
   const g = new THREE.Group();
   g.name = 'far-country';
   g.userData.phys = 'ambient';
   brineMain(w, g);
-  river(w, g);
   g.userData.colliders = [];
   return g;
 }

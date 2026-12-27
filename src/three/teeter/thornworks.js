@@ -139,7 +139,7 @@ function wheelHouse(A) {
 
 /** The wheel itself, about its own axle: two rims, spokes, floats and a skin of wet salt. */
 function wheel(w) {
-  const { r, w: W } = WHEEL, A = new Assembly(w, 'brine-wheel', { cell: 1e6 });
+  const { r, w: W } = WHEEL, A = new Assembly(w, 'brine-wheel', { cell: 1e6, whole: true });
   const n = 32;
   A.cyl('castIron', 0.24, 0.24, W + 2.4, 14, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] });
   for (const s of [-1, 1]) {
@@ -178,7 +178,7 @@ export function buildThornWorks(w) {
   wh.position.set(WHEEL.x, WHEEL.y, WHEEL.z);
   g.add(wh);
   // The rocker beam, worked by a crank on the wheel's axle.
-  const R = new Assembly(w, 'thorn-rocker', { cell: 1e6 });
+  const R = new Assembly(w, 'thorn-rocker', { cell: 1e6, whole: true });
   R.beam('timber', [-3.4, 0, 0], [3.0, 0, 0], [0.34, 0.24], { c: 0.03 });
   R.box('castIron', [0.5, 0.6, 0.44], [0, 0, 0], { c: 0.05 });
   R.rod('darkSteel', [2.9, 0, 0], [2.9, -6.0, 0], 0.05, 8);

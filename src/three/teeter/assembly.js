@@ -15,6 +15,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { makeRng, hashStr } from '../materials/pbr-kit.js';
+import { kit } from '../lib/lite.js';
+import { heapGeometry, curtainGeometry } from './salt.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const ONE = new THREE.Vector3(1, 1, 1);
@@ -22,13 +24,19 @@ const V = a => new THREE.Vector3(a[0], a[1], a[2]);
 /** Materials laid in world metres: masonry that must course through from part to part. */
 const COURSED = new Set(['masonry', 'coping', 'kerb', 'flags', 'vault', 'brick', 'lime']);
 
+/** Facets round a rod or a drum of radius `r` seen from past thirty metres. */
+const fewer = (seg, r) => Math.min(seg, r > 1.2 ? 20 : r > 0.4 ? 12 : r > 0.12 ? 7 : 4);
+
 export class Assembly {
-  constructor(w, name, { cell = 40 } = {}) {
+  constructor(w, name, { cell = 40, whole = false } = {}) {
     this.w = w;
     this.name = name;
     this.cell = cell;
+    // `whole`: it moves, or is hidden as one: its parts are never sorted by distance.
+    this.whole = whole;
     this.buckets = new Map();
     this.boxes = [];
+    this.parts = [];
     this.frame = new THREE.Matrix4();
     this.rnd = makeRng(hashStr(`tt:${name}`));
   }
@@ -42,8 +50,10 @@ export class Assembly {
   }
 
   /** Add a finished geometry in material `key`. `m` is its own matrix inside the current frame. */
-  geo(key, g, m = null, { tint = null, solid = true } = {}) {
-    const mat = this.w.M[key];
+  geo(key, g, m = null, { tint = null, solid = true, plain } = {}) {
+    const mat = this.w.M[key], loose = this.w.loose && !this.whole, own = m;
+    if (loose) g.computeBoundingBox();
+    const size = loose ? g.boundingBox.getSize(new THREE.Vector3()).toArray().sort((a, b) => a - b) : null;
     if (!mat) throw new Error(`${this.name}: no material ${key}`);
     if (m) g.applyMatrix4(m);
     g.applyMatrix4(this.frame);
@@ -66,6 +76,14 @@ export class Assembly {
     // A part wholly under the hill is never seen: it is not built (`ground` is set by a work that runs into a slope).
     if (this.ground && g.boundingBox.max.y < this.ground(c.x, c.z) + 0.05) { g.dispose(); return this; }
     if (solid) this.boxes.push(g.boundingBox.clone());
+    if (loose) {
+      // Its plain copy is made when the works are laid out for drawing (`economy.js`), and only if it is wanted.
+      const frame = this.frame, far = plain === undefined ? null : () => {
+        const q = plain && plain(); if (!q) return null;
+        const A = new Assembly({ M: this.w.M }, this.name, { cell: 1e6 }); A.frame = frame; A.geo(key, q, own, { tint }); return [...A.buckets.values()][0].list[0];
+      };
+      this.parts.push({ key, g, size, far }); return this;
+    }
     // (a cell of 1000 m or more is one square: the world's middle is not a border)
     const at = v => (this.cell >= 1000 ? 0 : Math.floor(v / this.cell));
     const id = `${key}|${at(c.x)}|${at(c.z)}`;
@@ -76,43 +94,48 @@ export class Assembly {
 
   off() { return [this.rnd() * 7, this.rnd() * 7]; }
 
-  /** A box. `c` is its chamfer (0 leaves a plain 12-triangle box). */
-  box(key, [sx, sy, sz], [x, y, z], { rot = null, c = 0, tint = null, solid = true } = {}) {
+  /** A box. `c` is its chamfer (0 leaves a plain 12-triangle box). `taper` = [axis, r]: a stone of an arch, cut to close on its neighbours, its middle `r` from the arch's centre along y. */
+  box(key, [sx, sy, sz], [x, y, z], { rot = null, c = 0, tint = null, solid = true, taper = null } = {}) {
+    if (kit.lite) c = 0;
     const m = new THREE.Matrix4().compose(V([x, y, z]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot || [0, 0, 0]))), ONE);
-    return this.geo(key, chamferBoxGeometry(sx, sy, sz, c, this.off()), m, { tint, solid });
+    const cut = g => { if (taper) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + p.getY(i) / taper[1]; if (taper[0] === 'x') p.setX(i, p.getX(i) * k); else p.setZ(i, p.getZ(i) * k); } } return g; };
+    const g = cut(chamferBoxGeometry(sx, sy, sz, c, this.off()));
+    return this.geo(key, g, m, { tint, solid, ...(c ? { plain: () => cut(chamferBoxGeometry(sx, sy, sz, 0)) } : {}) });
   }
   /** A box from corner to corner. */
   span(key, x0, x1, y0, y1, z0, z1, o) { return this.box(key, [x1 - x0, y1 - y0, z1 - z0], [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], o); }
 
   /** A squared timber or bar from `a` to `b`, `s` = [width, depth]. Its grain runs along it. */
   beam(key, a, b, s, { c = 0, tint = null, solid = true } = {}) {
+    if (kit.lite) c = 0;
     const va = V(a), vb = V(b), len = va.distanceTo(vb);
     const q = new THREE.Quaternion().setFromUnitVectors(UP, vb.clone().sub(va).normalize());
     const m = new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, ONE);
     const [sx, sz] = Array.isArray(s) ? s : [s, s];
-    return this.geo(key, chamferBoxGeometry(sx, len, sz, c, this.off()), m, { tint, solid });
+    return this.geo(key, chamferBoxGeometry(sx, len, sz, c, this.off()), m, { tint, solid, ...(c ? { plain: () => chamferBoxGeometry(sx, len, sz, 0) } : {}) });
   }
   /** A round bar from `a` to `b`. */
   rod(key, a, b, r, seg = 6, { r2 = r, tint = null, solid = true } = {}) {
     const va = V(a), vb = V(b), len = va.distanceTo(vb);
     const q = new THREE.Quaternion().setFromUnitVectors(UP, vb.clone().sub(va).normalize());
-    return this.geo(key, turnedGeometry(r2, r, len, seg, { off: this.off() }), new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, ONE), { tint, solid });
+    return this.geo(key, turnedGeometry(r2, r, len, seg, { off: this.off() }), new THREE.Matrix4().compose(va.add(vb).multiplyScalar(0.5), q, ONE), { tint, solid, plain: () => turnedGeometry(r2, r, len, fewer(seg, r), { open: r < 0.12 }) });
   }
   /** A turned part standing on its centre. */
   cyl(key, rt, rb, h, seg, [x, y, z], { rot = null, bevel = 0, open = false, tint = null, solid = true } = {}) {
     const m = new THREE.Matrix4().compose(V([x, y, z]), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(rot || [0, 0, 0]))), ONE);
-    return this.geo(key, turnedGeometry(rt, rb, h, seg, { bevel, open, off: this.off() }), m, { tint, solid });
+    return this.geo(key, turnedGeometry(rt, rb, h, seg, { bevel, open, off: this.off() }), m, { tint, solid, plain: () => turnedGeometry(rt, rb, h, fewer(seg, Math.max(rt, rb)), { open }) });
   }
   /** A lathe of a profile [[r, y], ...], bottom to top. */
   lathe(key, profile, seg, [x, y, z], { tint = null, solid = true } = {}) {
-    const g = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(Math.max(0.001, r), h)), seg);
+    const turn = seg => { const g = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(Math.max(0.001, r), h)), seg);
     let R = 0, along = 0;
     for (const p of profile) R = Math.max(R, p[0]);
     const uv = g.attributes.uv, rows = profile.length;
     const run = [0];
     for (let i = 1; i < rows; i++) run.push(along += Math.hypot(profile[i][0] - profile[i - 1][0], profile[i][1] - profile[i - 1][1]));
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * R, run[i % rows]);
-    return this.geo(key, g, new THREE.Matrix4().makeTranslation(x, y, z), { tint, solid });
+    return g; };
+    return this.geo(key, turn(seg), new THREE.Matrix4().makeTranslation(x, y, z), { tint, solid, plain: () => turn(Math.max(8, Math.round(seg * 0.6))) });
   }
   /** A flat outline [[x, y], ...] in the xy plane given a thickness along z, centred on z. `holes` are outlines too. */
   slab(key, outline, thick, [x, y, z], { ry = 0, holes = [], tint = null, curve = 1 } = {}) {
@@ -145,12 +168,15 @@ export class Assembly {
     g.userData.movers = [];
     if (walkThrough) g.userData.walkThrough = true;
     if (phys) g.userData.phys = phys;
+    if (this.parts.length) g.userData.loose = { parts: this.parts, cast: Boolean(this.w.t4 && shadow), phys, walkThrough };
+    this.parts = [];
     this.buckets.clear();
     return g;
   }
   /** The same, as a part that moves: never merged into anything else, never baked. */
   mover(o = {}) {
     const g = this.done(o);
+    if (g.userData.loose) throw new Error(`${this.name} moves: make it with { whole: true }`);
     g.userData.partBoxes = [];
     g.userData.noMerge = true;
     g.userData.mover = true;
@@ -206,32 +232,15 @@ export function sheet(grid, { color = null, flip = false, plan = false } = {}) {
  * SALT GROWN DOWN A FACE. Where brine weeps over a ledge it leaves a white curtain with a ragged hem and a few long
  * teeth. Runs from `a` to `b` along the ledge, standing off the wall along `n` (unit, level), `len` long at most.
  */
-export function saltDrape(A, a, b, n, len, seed = 1, { step = 0.25, key = 'saltPile', out = 0.12 } = {}) {
-  const rnd = makeRng(hashStr(`drape:${seed}:${a[0].toFixed(1)}:${a[2].toFixed(1)}`));
-  const L = Math.hypot(b[0] - a[0], b[2] - a[2]), N = Math.max(8, Math.round(L / step));
-  // Its hem: a few round tongues of their own width and length, where the brine runs, over a low ragged fringe.
-  const tongues = Array.from({ length: Math.max(2, Math.round(L / 0.55)) }, () => ({ c: rnd(), w: (0.1 + rnd() * 0.16) / L, h: 0.35 + rnd() * rnd() * 0.75 }));
-  const F = [0, 0.1, 0.55, 1], O = [0.02, 0.95, 0.9, 0.02];
-  const rows = F.map(() => []), tall = [];
-  for (let i = 0; i <= N; i++) {
-    const t = i / N, end = Math.min(1, Math.min(t, 1 - t) * 5);
-    let run = 0.14 + 0.1 * rnd();
-    for (const q of tongues) run = Math.max(run, q.h * Math.exp(-(((t - q.c) / q.w) ** 2)));
-    const h = len * run * (0.25 + 0.75 * end) + 0.02;
-    tall.push(h);
-    const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, z = a[2] + (b[2] - a[2]) * t;
-    const bulge = out * (0.35 + run * 0.9 + 0.25 * rnd()) * (0.3 + 0.7 * end);
-    F.forEach((q, j) => rows[j].push([x + n[0] * O[j] * bulge, y - h * q, z + n[2] * O[j] * bulge]));
-  }
-  // The outward side must face `n`: along x with n = +z, or along z with n = -x, and so on.
-  const cross = (b[0] - a[0]) * n[2] - (b[2] - a[2]) * n[0];
-  const g = sheet(rows, { flip: cross > 0 }), p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + p.getZ(i), p.getY(i));
-  A.geo(key, g, null, { solid: false });
+export function saltDrape(A, a, b, n, len, seed = 1, { step = 0.25, key = 'saltPile', out = 0.12, tail = false } = {}) {
+  const seen = Math.abs(a[2]) < 62 && a[0] < 100;
+  A.geo(key, curtainGeometry(a, b, n, len, seed, { step: seen ? (kit.lite ? 0.09 : 0.035) : Math.max(0.22, step), out: out * 1.25, tail }), null, { solid: false, plain: () => curtainGeometry(a, b, n, len, seed, { step: 0.2, out: out * 1.25, tail, rows: 4 }) });
 }
 
 /** Salt teeth hanging from a point, a few cones of different lengths. */
 export function saltTeeth(A, x, y, z, n, spread, len, key = 'saltPile') {
+  // They grow out of a boss of crust, not out of bare stone.
+  A.geo(key, heapGeometry(Math.min(0.3, spread * 0.5), { seed: Math.round(x * 31 + z * 17), h: 0.10 + len * 0.08, seg: 14, rings: 4 }).rotateX(Math.PI), new THREE.Matrix4().makeTranslation(x, y + 0.07, z), { solid: false, plain: null });
   for (let i = 0; i < n; i++) {
     const h = len * (0.35 + A.rnd() * 0.65), r = 0.03 + h * 0.06;
     A.cyl(key, r, 0.004, h, 5, [x + (A.rnd() - 0.5) * spread, y - h / 2, z + (A.rnd() - 0.5) * spread * 0.4], { open: true, solid: false });
@@ -240,25 +249,8 @@ export function saltTeeth(A, x, y, z, n, spread, len, key = 'saltPile') {
 
 /** A heap of salt at its angle of rest (about 32 degrees), raked into flutes, on (x, y, z). */
 export function saltHeap(A, x, y, z, r, seed, { h = r * 0.62, seg = 16, rings = 5, key = 'saltPile', lx = 0, lz = 0 } = {}) {
-  const rnd = makeRng(hashStr(`heap:${seed}`));
-  const ph = rnd() * 9, flutes = 7 + Math.floor(rnd() * 5);
-  const grid = [];
-  for (let j = 0; j <= rings; j++) {
-    const t = j / rings, row = [];
-    for (let i = 0; i <= seg; i++) {
-      const a = -(i / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-      const lump = 1 + 0.045 * Math.sin(a * flutes + ph) * (1 - t) + 0.05 * Math.sin(a * 3 + ph * 2);
-      const rr = r * (1 - t) * lump + r * 0.05 * (1 - Math.abs(t - 0.5));
-      // The foot flares where grains have rolled; the top is rounded.
-      const yy = h * (t < 0.12 ? t * 0.5 : t - 0.06 - 0.1 * Math.max(0, t - 0.8) * 5 * 0.2);
-      row.push([x + c * rr + Math.sign(c) * lx * (1 - t * 0.15), y + yy, z + s * rr + Math.sign(s) * lz * (1 - t * 0.1)]);
-    }
-    grid.push(row);
-  }
-  const top = grid[rings][0][1];
-  const cap = grid[rings].map(p => [x + (p[0] - x) * 0.02, top + h * 0.015, z + (p[2] - z) * (lz ? 0.9 : 0.02)]);
-  grid.push(cap);
-  A.geo(key, sheet(grid, { plan: true }), null);
+  const fine = !kit.lite && seg > 10 && Math.abs(z) < 62 && x < 100;
+  A.geo(key, heapGeometry(r, { seed, h, seg: fine ? Math.max(28, Math.round(seg * 1.5)) : seg, rings: fine ? Math.max(9, rings * 2) : rings, lx, lz }), new THREE.Matrix4().makeTranslation(x, y, z), { plain: () => heapGeometry(r, { seed, h, seg: r > 1.2 ? 14 : 9, rings: r > 1.2 ? 5 : 4, lx, lz }) });
 }
 
 /** A sack: a filled bag, not a box. Sized [w, h, d], lying flat. */

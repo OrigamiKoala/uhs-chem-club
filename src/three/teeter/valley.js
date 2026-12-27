@@ -1,39 +1,35 @@
 /**
  * teeter/valley.js — What is seen from the terraces and never walked to: the great evaporation ponds on the valley floor, each
- * a different colour by how strong its brine is, the salt stacks beside them, mills along the ridges, and the reservoir on
+ * a different colour by how strong its brine is, boulders and bunch grass on the hill, mills along the ridges, and the reservoir on
  * the hill that feeds the aqueduct. Tagged `ambient`: it is the horizon.
  */
 
 import * as THREE from 'three';
-import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { land } from './terrace-plan.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { land, SHELF, LEVEL } from './terrace-plan.js';
+import { panBowl, panBrine } from './pans.js';
+import { pieceGeometry, pieceSize } from './pictures.js';
 import { relief } from './terrain.js';
 import { Assembly, sheet, saltHeap } from './assembly.js';
 import { cone } from './aqueduct.js';
 
 const VALLEY = -22;
-/** Pale sea-green when weak, green, ochre, rose, red when strong, white when it is dropping its salt. */
-export const RIPE = [
-  [0.30, 0.52, 0.50], [0.36, 0.60, 0.50], [0.50, 0.62, 0.42], [0.74, 0.62, 0.38], [0.82, 0.48, 0.40], [0.80, 0.40, 0.44], [0.93, 0.82, 0.78]
-];
-
 /** The lowest the drawn hill comes under a footprint. */
 const footing = (x, z, r) => { let m = Infinity; for (let a = 0; a < 8; a++) for (const q of [0, r]) { const px = x + Math.cos(a * 0.785) * q, pz = z + Math.sin(a * 0.785) * q; m = Math.min(m, land(px, pz) + relief(px, pz)); } return m; };
 
+/** The great evaporation ponds under the last terrace, wherever the valley floor lies level: the terraces' own pans, four times the size. */
 function ponds(A) {
-  const riverAt = z => -230 - Math.sin(z * 0.012) * 40;
-  for (const [x0, x1, cols] of [[-181, -146, 2], [-420, -286, 6]]) for (let c = 0; c < cols; c++) for (let z = -340, r = 0; z < 340; z += 24, r++) {
-    const w = (x1 - x0) / cols, a = x0 + c * w + 1.6, b = a + w - 3.2, za = z + 1.4, zb = z + 22.6;
-    if (Math.max(a, x0) - 12 < riverAt(z) && b + 12 > riverAt(z)) continue;
-    const s = Math.abs(Math.sin(c * 3.7 + r * 1.31 + Math.floor(r / 3) * 2.1)), t = RIPE[Math.min(6, Math.floor(s * 7))], y = VALLEY + 0.52;
-    const j = () => (A.rnd() - 0.5) * 1.6;
-    const g = (q, h, col, mat) => { const e = q; A.geo(mat, sheet([[[a - e + j() * 0.2, h, za - e], [b + e, h, za - e + j() * 0.2]], [[a - e, h, zb + e + j() * 0.2], [b + e + j() * 0.2, h, zb + e]]], { color: () => col, flip: true }), null, { solid: false }); };
-    g(1.1, y, [0.9, 0.87, 0.8], 'flowstone');
-    g(-0.5, y + 0.12, t, 'pond');
-    if (s > 0.86) for (let i = 0; i < 3; i++) saltHeap(A, a + 4 + A.rnd() * (b - a - 8), y, za + 3 + A.rnd() * 15, 2.2, c * 100 + r * 10 + i, { seg: 7, rings: 2 });
+  const bowls = [], brine = [];
+  for (let c = 0; c < 4; c++) for (let z = -170, r = 0; z < 150; z += 21, r++) {
+    // Each stands level on its own bank, as high as the highest ground under it; where the floor falls by more than a man's height there is none.
+    const a = -165 - c * 21.5, hs = []; for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) hs.push(height(a - 1 + i * 5.1, z - 1 + j * 5)); const top = Math.max(...hs), low = Math.min(...hs);
+    if (top - low > 1.7 || top > VALLEY + 4) continue;
+    const p = { minX: a, maxX: a + 18.5, minZ: z, maxZ: z + 18, level: top + 0.40, terrace: 9, skirt: top - low + 0.9 };
+    p.ripe = Math.abs(Math.sin(c * 1.1 + r * 0.43)) * 0.8 + ((c * 5 + r * 3) % 7) * 0.03;
+    bowls.push(panBowl(p)); const b = panBrine(p); if (b) brine.push(b);
+    if (p.ripe > 0.72) for (let i = 0; i < 3; i++) saltHeap(A, a + 4 + A.rnd() * 10, p.level - 0.34, z + 4 + A.rnd() * 10, 1.9 + A.rnd(), c * 100 + r * 10 + i, { seg: 14, rings: 5 });
   }
-  // The stacks: salt piled by the season's end into long white ridges.
-  for (const [x, z, r, l] of [[-164, 40, 9, 3], [-160, -62, 8, 2], [-168, -140, 10, 3], [-162, 150, 8, 2], [-300, -30, 14, 3], [-310, 90, 12, 3], [-296, -170, 13, 3]]) for (let i = 0; i < l; i++) saltHeap(A, x + (A.rnd() - 0.5) * r * 0.6, VALLEY + 0.3, z + (i - (l - 1) / 2) * r * 1.15, r * (0.8 + A.rnd() * 0.25), Math.round(z + i), { seg: 20, rings: 4, h: r * 0.6 });
+  return [['ground', bowls], ['pond', brine]].filter(q => q[1].length).map(([key, list]) => { const m = new THREE.Mesh(A.w.own(mergeGeometries(list)), A.w.M[key]); m.name = `valley-${key}`; Object.assign(m.userData, { phys: 'ambient', noMerge: true, noWeather: true, onMap: true }); if (key === 'pond') m.renderOrder = 2; return m; });
 }
 
 /** A ridge mill: enough to read at three hundred metres. */
@@ -62,71 +58,66 @@ function reservoir(A) {
 }
 
 /**
- * THE HILL'S OWN DETAIL, which gives it its size: ledges of harder rock breaking out of the slope along its beds, boulders
- * fallen from them, thorn scrub in the hollows. Seeded, sunk into the DRAWN hill, clear of the works.
+ * THE HILL'S OWN DETAIL, which gives it its size: boulders broken out of its harder beds and lying where they stopped, and bunch grass, dry and leaning with the
+ * wind, wherever earth has gathered. Seeded, sunk into the DRAWN hill, clear of the works.
  */
-function hillside(A) {
-  const h = (x, z) => land(x, z) + relief(x, z);
-  const clear = (x, z) => !(x > 92 && x < 168 && Math.abs(z - 9) < 42) && !(x > 90 && x < 136 && Math.abs(z + 50) < 24) && !(x < 100 && Math.abs(z) < 134) && !(x > 62 && x < 100 && z > 40 && z < 66);
-  const spot = () => { for (let t = 0; t < 40; t++) { const far = A.rnd() < 0.35, x = far ? -40 + A.rnd() * 340 : 97 + Math.pow(A.rnd(), 1.4) * 130, z = far ? (A.rnd() < 0.5 ? -1 : 1) * (136 + A.rnd() * 120) : -130 + A.rnd() * 260; if (clear(x, z)) return [x, z]; } return null; };
-  /** One broken block: a cube's corners knocked in and its faces split, flat-faced, half sunk. */
-  const rock = (x, y, z, s, ry, tilt, tint) => {
-    const g0 = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
-    g0.deleteAttribute('normal'); g0.deleteAttribute('uv');
-    const g1 = mergeVertices(g0, 1e-3), p = g1.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const X = p.getX(i), Y = p.getY(i), Z = p.getZ(i), n = (X !== 0) + (Y !== 0) + (Z !== 0), k = (n === 3 ? 0.74 : n === 2 ? 0.9 : 1.04) * (0.86 + A.rnd() * 0.28);
-      p.setXYZ(i, X * k + (A.rnd() - 0.5) * 0.1, Y * k, Z * k + (A.rnd() - 0.5) * 0.1);
-    }
-    const g = g1.toNonIndexed(), n = g.attributes.position, uv = new Float32Array(n.count * 2);
-    for (let i = 0; i < n.count; i++) { uv[i * 2] = (n.getX(i) + n.getZ(i)) * s[0]; uv[i * 2 + 1] = n.getY(i) * s[1]; }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    g.computeVertexNormals();
-    A.geo('crag', g, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt, ry, tilt * 0.7)), new THREE.Vector3(...s)), { tint, solid: false });
+const height = (x, z) => land(x, z) + relief(x, z);
+const clear = (x, z) => !(x > 92 && x < 168 && Math.abs(z - 9) < 36) && !(x > 90 && x < 136 && Math.abs(z + 50) < 24) && !(x < 97 && Math.abs(z) < 134) && !(x > 62 && x < 100 && z > 40 && z < 66);
+const steepness = (x, z) => Math.hypot(height(x + 1.5, z) - height(x - 1.5, z), height(x, z + 1.5) - height(x, z - 1.5)) / 3;
+
+function boulders(A) {
+  const names = ['boulder', 'boulderb', 'boulderc'];
+  const lay = (x, z, r) => { const n = names[Math.floor(A.rnd() * 3)], [a, b, c] = pieceSize(n), k = r * 2 / Math.max(a, c), g = pieceGeometry(n, r < 0.6 ? 0.22 : 0.12); A.geo('stone', g, new THREE.Matrix4().compose(new THREE.Vector3(x, height(x, z) - b * k * (0.12 + A.rnd() * 0.2), z), new THREE.Quaternion().setFromEuler(new THREE.Euler((A.rnd() - 0.5) * 0.5, A.rnd() * 6.28, (A.rnd() - 0.5) * 0.5)), new THREE.Vector3(k, k, k)), { solid: false, plain: () => pieceGeometry(n, r < 0.6 ? 0.4 : 0.2) }); };
+  for (let i = 0; i < 64; i++) {
+    const far = i % 3 === 0, x = far ? -40 + A.rnd() * 260 : 99 + Math.pow(A.rnd(), 1.5) * 90, z = far ? (A.rnd() < 0.5 ? -1 : 1) * (137 + A.rnd() * 70) : -130 + A.rnd() * 260;
+    if (!clear(x, z)) continue;
+    const r = 0.7 + A.rnd() * A.rnd() * 2.4; lay(x, z, r);
+    // What broke off it lies below it.
+    const gx = height(x + 2, z) - height(x - 2, z), gz = height(x, z + 2) - height(x, z - 2), l = Math.hypot(gx, gz) || 1;
+    for (let q = 0; q < 4; q++) { const d = r * (1.3 + A.rnd() * 4), o = (A.rnd() - 0.5) * r * 4, px = x - gx / l * d - gz / l * o, pz = z - gz / l * d + gx / l * o; if (clear(px, pz)) lay(px, pz, r * (0.12 + A.rnd() * 0.24)); }
+  }
+}
+
+/** Bunch grass: a tuft of curved blades, straw over grey-green, thrown out from one root. */
+function tufts(A) {
+  const pos = [], nor = [], col = [], idx = [];
+  // Each patch is its own part, so what is behind the eye need not be drawn.
+  const lay = () => {
+    if (!pos.length) return;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx);
+    A.geo('scrub', g, null, { solid: false });
+    pos.length = nor.length = col.length = idx.length = 0;
   };
-  for (let i = 0; i < 46; i++) {
-    const s = spot(); if (!s) continue;
-    const [x, z] = s, e = 2, gx = h(x + e, z) - h(x - e, z), gz = h(x, z + e) - h(x, z - e), gl = Math.hypot(gx, gz) || 1, ux = gx / gl, uz = gz / gl, ry = Math.atan2(ux, uz);
-    const t = 0.4 + A.rnd() * 0.2, tint = [[1.08, 0.98, 0.84], [1.0, 0.8, 0.66], [0.92, 0.9, 0.82]][i % 3].map(v => v * t), size = 1.1 + A.rnd() * A.rnd() * 3.2;
-    // A rib of the bed stands out across the slope as a row of jointed blocks; its fallen pieces lie below it.
-    for (let q = -2; q <= 2; q++) {
-      const k = size * (1 - Math.abs(q) * 0.2) * (0.8 + A.rnd() * 0.4), px = x - uz * q * size * 0.95, pz = z + ux * q * size * 0.95;
-      if (clear(px, pz)) rock(px, h(px, pz) + k * 0.12, pz, [k * 1.15, k * (0.9 + A.rnd() * 0.5), k], ry + (A.rnd() - 0.5) * 0.4, (A.rnd() - 0.5) * 0.3, tint);
+  const tuft = (x, y, z, r, n) => {
+    const t = 0.75 + A.rnd() * 0.5, green = A.rnd() * 0.5;
+    for (let b = 0; b < n; b++) {
+      const a = A.rnd() * 6.283, o = r * (0.15 + A.rnd() * 0.85), h = r * (0.75 + A.rnd() * 0.75) * (1.25 - o / r * 0.5), w = r * 0.035 + 0.008, c = Math.cos(a), s = Math.sin(a), k = pos.length / 3, lean = r * 0.22, rx = c * r * 0.1 * A.rnd(), rz = s * r * 0.1 * A.rnd();
+      for (const [q, ww, tone] of [[0, 1, 0.34], [0.5, 0.8, 0.8]]) for (const e of [-1, 1]) { pos.push(x + rx + c * o * q * q * 0.9 + s * w * ww * e + lean * q * q, y + h * q * 1.1, z + rz + s * o * q * q * 0.9 - c * w * ww * e); nor.push(c * 0.35, 0.9, s * 0.35); const m = tone * t; col.push((0.36 - green * 0.10) * m, (0.285 - green * 0.02) * m, (0.135 - green * 0.02) * m); }
+      pos.push(x + rx + c * o + lean, y + h * (1 - o / r * 0.25), z + rz + s * o); nor.push(c * 0.4, 0.85, s * 0.4); col.push(0.50 * t, 0.40 * t, 0.21 * t);
+      idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
     }
-    for (let q = 0; q < 2; q++) { const d = size * (1.4 + A.rnd() * 4), o = (A.rnd() - 0.5) * size * 5, px = x - ux * d - uz * o, pz = z - uz * d + ux * o, k = size * (0.16 + A.rnd() * 0.26); if (clear(px, pz)) rock(px, h(px, pz) + k * 0.15, pz, [k, k * 0.8, k * 1.1], A.rnd() * 6, A.rnd() * 0.8, tint); }
+  };
+  for (let d = 0; d < 170; d++) {
+    const far = d % 4 === 0, cx = far ? -40 + A.rnd() * 250 : 97.5 + Math.pow(A.rnd(), 1.6) * 70, cz = far ? (A.rnd() < 0.5 ? -1 : 1) * (135 + A.rnd() * 50) : -132 + A.rnd() * 264;
+    for (let q = 0; q < 9; q++) { const x = cx + (A.rnd() - 0.5) * 13, z = cz + (A.rnd() - 0.5) * 13; if (!clear(x, z) || steepness(x, z) > 0.85) continue; tuft(x, height(x, z) - 0.04, z, 0.28 + A.rnd() * 0.42, 22); }
+    lay();
   }
-  // Scrub: tussocks of a dozen stiff blades, in drifts.
-  const pos = [], col = [], uv = [];
-  for (let d = 0; d < 58; d++) {
-    const s = spot(); if (!s) continue;
-    for (let q = 0; q < 9; q++) {
-      const x = s[0] + (A.rnd() - 0.5) * 16, z = s[1] + (A.rnd() - 0.5) * 16; if (!clear(x, z)) continue;
-      const y = h(x, z) - 0.1, r = 0.4 + A.rnd() * 0.7, g = 0.55 + A.rnd() * 0.5, c = [[0.42, 0.42, 0.25], [0.5, 0.43, 0.27], [0.34, 0.38, 0.24]][q % 3].map(v => v * g * 1.5);
-      for (let b = 0; b < 8; b++) {
-        const a = b / 8 * 6.283 + A.rnd(), o = r * (0.35 + A.rnd() * 0.65), w2 = 0.09 + r * 0.09;
-        pos.push(x + Math.cos(a + 1.57) * w2, y, z + Math.sin(a + 1.57) * w2, x - Math.cos(a + 1.57) * w2, y, z - Math.sin(a + 1.57) * w2, x + Math.cos(a) * o, y + r * (0.6 + A.rnd() * 0.6), z + Math.sin(a) * o);
-        for (let k = 0; k < 3; k++) { col.push(...c.map(v => v * (k === 2 ? 1.35 : 0.7))); uv.push(b * 0.1, k * 0.2); }
-      }
-    }
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  // Lit as a tuft, not as blades: every normal leans up.
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => [-0.25, 0.93, 0.25][i % 3]), 3));
-  A.geo('scrub', g, null, { solid: false });
+  // A few have rooted along the foot of the shelf's bank and at the dikes' closed ends, out of the way of feet.
+  for (let i = 0; i < 46; i++) tuft(SHELF.maxX - 0.05 - A.rnd() * 0.22, LEVEL[0] - 0.02, SHELF.minZ + 1 + A.rnd() * 47, 0.10 + A.rnd() * 0.13, 16);
+  lay();
 }
 
 export function buildValley(w) {
   const A = new Assembly(w, 'valley', { cell: 2000 });
-  ponds(A);
-  hillside(A);
+  const lying = ponds(A);
+  boulders(A);
+  tufts(A);
   for (const [x, z, s, a] of [[-36, -186, 1.3, 0.2], [18, -196, 1.4, 0.5], [70, -188, 1.3, 0.1], [-10, 188, 1.4, 0.4], [52, 196, 1.3, 0.7]]) ridgeMill(A, x, z, s, a);
   reservoir(A);
-  void THREE;
   const g = A.done({ shadow: false, phys: 'ambient' });
   for (const m of g.children) m.userData.phys = 'ambient';
+  for (const m of lying) g.add(m);
   g.userData.partBoxes = [];
   return g;
 }

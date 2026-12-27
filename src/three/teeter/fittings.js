@@ -7,7 +7,8 @@
  */
 
 import * as THREE from 'three';
-import { Assembly, sheet, saltDrape, saltTeeth, saltHeap, sackGeometry, barrel } from './assembly.js';
+import { Assembly, sheet, saltDrape, saltTeeth, saltHeap } from './assembly.js';
+import { barrel, sack, thing } from './things.js';
 import { dressedArch } from './incline.js';
 import { brineColour } from './terrain.js';
 
@@ -15,7 +16,7 @@ const TAU = Math.PI * 2;
 
 /** A moving part of a room: its own small group, handed to the host. */
 function mover(h, name, fn, pos) {
-  const B = new Assembly(h.w, name, { cell: 1000 });
+  const B = new Assembly(h.w, name, { cell: 1000, whole: true });
   fn(B);
   const g = B.mover();
   g.position.set(...pos);
@@ -38,7 +39,7 @@ export const FITTINGS = {
   /* 1. The culverts the sluices feed: three grated mouths in the back wall, salt under the trough, gear by the door. */
   'site-1'(h, A) {
     const { x1: X, z0, z1 } = h.room;
-    for (const x of [-1.9, 0, 1.9]) A.at(x, 0.35, z0, 0, () => { dressedArch(A, 1.15, 1.0, 0.03, { out: 0.48, bars: false, sill: false, c: 0 }); for (let i = 1; i < 5; i++) A.rod('castIron', [-0.575 + i * 0.23, 0, 0.2], [-0.575 + i * 0.23, 1.0 + 0.5 * Math.sin(i / 5 * Math.PI), 0.2], 0.022, 6); });
+    for (const x of [-2.3, 0, 2.3]) A.at(x, 0.35, z0, 0, () => { dressedArch(A, 1.15, 1.0, 0.03, { out: 0.48, bars: false, sill: false, c: 0 }); for (let i = 1; i < 5; i++) A.rod('castIron', [-0.575 + i * 0.23, 0, 0.2], [-0.575 + i * 0.23, 1.0 + 0.5 * Math.sin(i / 5 * Math.PI), 0.2], 0.022, 6); });
     for (const x of [-5.4, -4.9, -3.5, 3.4, 4.9, 5.4]) saltTeeth(A, x, 2.55, -2.15, 3, 0.7, 0.42);
     for (const s of [-1, 1]) saltDrape(A, [s * 0.3, 3.24, -1.585], [s * 3.4, 3.24, -1.585], [0, 0, 1], 0.55, 20 + s);
     barrel(A, X - 0.5, 0, z1 - 0.6); barrel(A, X - 1.2, 0, z1 - 0.5); coil(A, X - 1.15, 0.86, z1 - 0.5, 0.22, 4);
@@ -74,7 +75,7 @@ export const FITTINGS = {
     for (const y of [2.42, 3.95]) A.span('brass', -2.7, 2.7, y - 0.05, y + 0.05, z0 + 0.02, z0 + 0.24, { c: 0.01 });
     for (let i = 0; i < 9; i++) {
       const x = -2.24 + i * 0.56, t = 0.25 + 0.55 * Math.abs(Math.sin(i * 1.9 + 0.6)), z = z0 + 0.19;
-      A.cyl('poolWater', 0.055, 0.055, 1.36 * t, 12, [x, 2.48 + 0.68 * t, z], { tint: brineColour(i / 9), solid: false });
+      A.cyl('liquor', 0.055, 0.055, 1.36 * t, 12, [x, 2.48 + 0.68 * t, z], { tint: brineColour(i / 9), solid: false });
       A.cyl('glass', 0.075, 0.075, 1.4, 12, [x, 3.18, z], { solid: false, open: true });
       for (const y of [2.52, 3.86]) A.cyl('brass', 0.095, 0.095, 0.1, 12, [x, y, z]);
       for (let q = 1; q < 6; q++) A.box('paint2', [q % 5 ? 0.09 : 0.16, 0.012, 0.012], [x + 0.18, 2.5 + q * 0.23, z0 + 0.11], { solid: false });
@@ -112,9 +113,7 @@ export const FITTINGS = {
     h.movers.push({ update(t) { p.rotation.z = 0.17 * Math.sin(t * Math.PI); } });
     const x = -4.6, z = -1.75;
     A.span('flags', x - 0.65, x + 0.65, 0, 0.06, z - 0.6, z + 0.6);
-    A.lathe('castIron', [[0.3, 0.3], [0.38, 0.34], [0.36, 0.5], [0.33, 0.9], [0.37, 1.1], [0.4, 1.14], [0.36, 1.2], [0.1, 1.28]], 20, [x, 0, z]);
-    for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.78; A.beam('castIron', [x + Math.cos(a) * 0.28, 0.36, z + Math.sin(a) * 0.28], [x + Math.cos(a) * 0.38, 0.06, z + Math.sin(a) * 0.38], 0.06); }
-    A.box('darkSteel', [0.3, 0.26, 0.05], [x, 0.66, z + 0.35], { c: 0.01 });
+    thing(A, 'stove', x, 0.06, z, 0, 1.35);
     A.rod('darkSteel', [x, 1.25, z], [x, h.room.topAt(x, z) - 0.05, z], 0.09, 12);
     for (const y of [2.1, 3.2, 4.3]) A.cyl('darkSteel', 0.105, 0.105, 0.06, 12, [x, y, z], { solid: false });
     h.round(x, z, 0.55);
@@ -145,7 +144,7 @@ export const FITTINGS = {
     for (const [a, b, y, l] of [[-6.2, -3.6, 3.3, 1.9], [-3.9, -1.4, 3.5, 0.95], [1.2, 3.9, 3.45, 1.0], [-1.6, 1.4, 3.6, 0.7]]) saltDrape(A, [a, y, z0 + 0.03], [b, y, z0 + 0.03], [0, 0, 1], l, Math.round(a * 9), { out: 0.18, step: 0.14 });
     for (let i = 0; i < 16; i++) { const x = L + 0.6 + A.rnd() * (X - L - 1.2), z = i < 8 ? z0 + 0.3 + A.rnd() * 0.9 : 5.6 + A.rnd() * 2.6, y = h.room.topAt(x, z); if (Number.isFinite(y)) saltTeeth(A, x, y + 0.02, z, 4, 0.5, 0.75); }
     shelf(A, -2.6, 2.6, 2.5, z0, 0.36);
-    for (let i = 0; i < 9; i++) { const x = -2.3 + i * 0.57, r = 0.13 + (i % 3) * 0.03, c = brineColour(((i * 5) % 9) / 9), ht = 0.34 + (i % 2) * 0.12; A.lathe('poolWater', [[0.02, 0.01], [r, 0.02], [r, ht * 0.62], [r * 0.9, ht * 0.72], [0.045, ht * 0.86], [0.045, ht]], 14, [x, 2.5, z0 + 0.18], { tint: c, solid: false }); A.cyl('timber', 0.04, 0.035, 0.07, 8, [x, 2.5 + ht + 0.02, z0 + 0.18]); }
+    for (let i = 0; i < 9; i++) { const x = -2.3 + i * 0.57, r = 0.13 + (i % 3) * 0.03, c = brineColour(((i * 5) % 9) / 9), ht = 0.34 + (i % 2) * 0.12; A.lathe('liquor', [[0.02, 0.01], [r, 0.02], [r, ht * 0.62], [r * 0.9, ht * 0.72], [0.045, ht * 0.86], [0.045, ht]], 14, [x, 2.5, z0 + 0.18], { tint: c, solid: false }); A.cyl('timber', 0.04, 0.035, 0.07, 8, [x, 2.5 + ht + 0.02, z0 + 0.18]); }
     saltHeap(A, L + 0.95, 0, 7.6, 0.85, 71, { seg: 18, rings: 5 }); h.round(L + 0.95, 7.6, 0.75);
     for (let i = 0; i < 3; i++) { A.rod('timber', [L + 0.62, 0, 3.1 + i * 0.25], [L + 0.05, 2.2, 3.15 + i * 0.25], 0.02, 6); A.box('timberDark', [0.05, 0.18, 0.5 - i * 0.1], [L + 0.6, 0.1, 3.1 + i * 0.25]); }
     h.solid(L + 0.35, 3.35, 0.34, 0.4);
@@ -159,7 +158,7 @@ export const FITTINGS = {
     for (let k = 0; k < 5; k++) {
       const a = cx - W / 2 + k * st + 0.12, top = y0 + 0.05 + k * 0.075;
       A.span('lime', a, cx + W / 2, top - (k ? 0.075 : 0.05), top, cz - D / 2, cz + D / 2);
-      if (k < 4) for (let q = 0; q < 9; q++) A.span('poolWater', a + 0.045, a + st - 0.03, top, top + 0.004, cz - D / 2 + 0.04 + q * 0.16, cz - D / 2 + 0.18 + q * 0.16, { tint: brineColour(Math.abs(Math.sin(q * 1.7 + k * 2.3)) * 0.95), solid: false });
+      if (k < 4) for (let q = 0; q < 9; q++) A.span('liquor', a + 0.045, a + st - 0.03, top, top + 0.004, cz - D / 2 + 0.04 + q * 0.16, cz - D / 2 + 0.18 + q * 0.16, { tint: brineColour(Math.abs(Math.sin(q * 1.7 + k * 2.3)) * 0.95), solid: false });
     }
     const hill = []; for (let j = 0; j <= 10; j++) hill.push(Array.from({ length: 9 }, (_, i) => { const u = i / 8, v = j / 10; return [cx + W / 2 - 0.46 + u * 0.46, y0 + 0.35 + 0.34 * Math.pow(u, 0.8) * (0.72 + 0.28 * Math.sin(v * 9 + u * 3)), cz - D / 2 + v * D]; }));
     A.geo('lime', sheet(hill, { flip: true }), null);
@@ -176,5 +175,5 @@ export const FITTINGS = {
 export function stack(A, x, z, rows) {
   for (let b = 0; b < 4; b++) A.span('timber', x - 0.8, x + 0.8, 0.09, 0.13, z - 0.58 + b * 0.3, z - 0.34 + b * 0.3);
   for (const o of [-0.68, 0, 0.68]) A.span('timberDark', x + o - 0.05, x + o + 0.05, 0, 0.09, z - 0.58, z + 0.56);
-  for (let r = 0; r < rows; r++) for (let i = 0; i < 4; i++) { const t = r % 2; A.geo('sack', sackGeometry(0.76, 0.25, 0.5), new THREE.Matrix4().makeRotationY((t ? Math.PI / 2 : 0) + (A.rnd() - 0.5) * 0.12).setPosition(x + (t ? -0.52 + (i % 3) * 0.52 : (i % 2 ? 0.38 : -0.38)), 0.245 + r * 0.205, z + (t ? (i < 3 ? 0 : 0.02) : (i < 2 ? -0.27 : 0.27)))); }
+  for (let r = 0; r < rows; r++) for (let i = 0; i < 4; i++) { const t = r % 2; sack(A, [0.76, 0.25, 0.5], new THREE.Matrix4().makeRotationY((t ? Math.PI / 2 : 0) + (A.rnd() - 0.5) * 0.12).setPosition(x + (t ? -0.52 + (i % 3) * 0.52 : (i % 2 ? 0.38 : -0.38)), 0.245 + r * 0.205, z + (t ? (i < 3 ? 0 : 0.02) : (i < 2 ? -0.27 : 0.27)))); }
 }

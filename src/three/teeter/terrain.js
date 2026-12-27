@@ -18,12 +18,22 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { chamferBoxGeometry } from '../kettle/kit.js';
-import { makeRng, hashStr, fbm, ridged } from '../materials/pbr-kit.js';
+import { makeRng, hashStr } from '../materials/pbr-kit.js';
 import { NO_FOOT } from './grime.js';
+import { relief } from './land-grid.js';
+import { country } from './pictures.js';
+import { NEAR_END } from './far.js';
+import { ripeness } from './brine.js';
+import { kit, landLines } from '../lib/lite.js';
+import { panBowl, panBrine, heapsOf } from './pans.js';
+import { heapGeometry } from './salt.js';
 import {
   LEVEL, FACE, WALLS, WALL_T, DIKE_W, KERB_T, PAN, EDGE, STAIR, RAMP_L, TERRACE_Z, SHELF, FLOOR4, DOOR, ROOF_T,
-  bandAt, dikeStart, shaftOf, shaftPier, land
+  bandAt, dikeStart, shaftOf, shaftPier
 } from './terrace-plan.js';
+
+export { relief };
+export { ripeness, brineColour, HARVEST } from './brine.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -51,8 +61,8 @@ function ladder(lo, hi, walkLo, walkHi, outerLo, outerHi, fine, mid, breaks) {
   for (let v = walkLo; v <= walkHi; v += fine) s.add(Math.round(v * 100) / 100);
   for (let v = walkHi; v <= outerHi; v += mid) s.add(Math.round(v * 100) / 100);
   for (let v = walkLo; v >= outerLo; v -= mid) s.add(Math.round(v * 100) / 100);
-  for (let v = outerHi, st = mid; v <= hi; st *= 1.12, v += st) s.add(Math.round(v));
-  for (let v = outerLo, st = mid; v >= lo; st *= 1.12, v -= st) s.add(Math.round(v));
+  for (let v = outerHi, st = mid; v <= hi; st = Math.min(9, st * 1.05), v += st) s.add(Math.round(v));
+  for (let v = outerLo, st = mid; v >= lo; st = Math.min(9, st * 1.05), v -= st) s.add(Math.round(v));
   s.add(lo); s.add(hi);
   return [...s].filter(v => v >= lo && v <= hi).sort((a, b) => a - b);
 }
@@ -83,22 +93,6 @@ function trodden(plan, x, z) {
   return 0;
 }
 
-/** The salt scar in the gully above the spring: 0 to 1. */
-function scar(x, z) {
-  const d = x - SHELF.maxX;
-  if (d < 4) return 0;
-  return Math.exp(-((z - 10) * (z - 10)) / (60 + d * 0.8)) * smooth(4, 20, d) * (1 - smooth(160, 300, d)) * 0.75;
-}
-
-const COLOURS = [
-  [0.80, 0.77, 0.70],   // dike: packed clay, dusted with dried salt
-  [0.97, 0.96, 0.92],   // pan floor: white crust (under the brine)
-  [0.66, 0.64, 0.60],   // the stair: worn stone setts
-  [0.62, 0.58, 0.52],   // the hill: bare rock with salt bloom
-  [0.70, 0.66, 0.56],   // the valley floor
-  [0.60, 0.57, 0.50]    // the spurs
-];
-
 /**
  * The ground mesh. Every cell inside a roofed volume (a room, a passage) is left out: the room builds its own floor, and
  * its roof is the pans' floor above it.
@@ -108,18 +102,21 @@ export function buildGroundGeometry(field, plan) {
   // Extra rows where the dikes meet the walls' feet, so the ground can darken over the last metre (`footShade`).
   const footXs = [];
   for (const F of [...[1, 2, 3, 4].map(k => FACE[k]), SHELF.maxX]) for (const d of [0.12, 0.45, 1.1, 2.2]) footXs.push(Math.round((F - d) * 100) / 100);
-  const xs = ladder(-900, 900, -70, 100, -160, 150, 2, 3.5, [...br.xs, ...footXs]);
-  const zs = ladder(-900, 900, -40, 48, -150, 150, 2, 3.5, br.zs);
+  // Out to where the surveyed country begins; without it (the Node checks) the plan's own land runs on to the horizon.
+  const end = country.height ? NEAR_END + 8 : 900;
+  const xs = ladder(-end, end, -70, 100, -160, 150, 2, 3.5, [...br.xs, ...footXs]);
+  const zs = ladder(-end, end, -40, 48, -150, 150, 2, 3.5, br.zs);
   const nx = xs.length, nz = zs.length;
   // A vertex on or in a roofed volume takes the land's height (its cells are holes; its edges meet the land round it).
   const roofedAt = (x, z) => plan.roofed.find(v => x >= v.rect.minX - 1e-6 && x <= v.rect.maxX + 1e-6 && z >= v.rect.minZ - 1e-6 && z <= v.rect.maxZ + 1e-6);
-  // The far land is drawn eroded (`relief`); the height the game walks on is the plan's, and no one walks out there.
+  // The hill is drawn as water has shaped it (`land-grid.js`); the height the game walks on is the plan's, and no one walks out there. Under a pan the
+  // ground lies low: the pan's own bowl (`pans.js`) is its floor.
   const V = (x, z) => (roofedAt(x, z) ? plan.land(x, z) : field.height(x, z)) + relief(x, z);
-  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
+  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), G = new Float32Array(nx * nz * 4), S = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = xs[i], z = zs[j], k = j * nx + i;
     const y = V(x, z);
-    pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+    pos[k * 3] = x; pos[k * 3 + 1] = y - (surfaceAt(plan, x, z) === 1 && y < LEVEL[bandAt(x)] - 0.2 ? 0.25 : 0); pos[k * 3 + 2] = z;
     // Where the land is only looked at, a normal is taken over the mesh's own spacing, not at a point.
     const e = x > SHELF.maxX + 3 || Math.abs(z) > TERRACE_Z + 3 || x < -146 ? 2.2 : 0.01;
     const gx = (V(x + e, z) - V(x - e, z)) / (2 * e), gz = (V(x, z + e) - V(x, z - e)) / (2 * e);
@@ -129,33 +126,27 @@ export function buildGroundGeometry(field, plan) {
     const l = Math.hypot(...n);
     nor[k * 3] = n[0] / l; nor[k * 3 + 1] = n[1] / l; nor[k * 3 + 2] = n[2] / l;
     const s = surfaceAt(plan, x, z);
-    let c = COLOURS[s];
-    // A slow mottle, so a dike is not one flat colour.
-    let m = 0.94 + 0.06 * Math.sin(x * 0.37 + Math.sin(z * 0.21) * 2) * Math.sin(z * 0.29 + x * 0.05);
-    // THE TRODDEN WAY: down the middle of the stair and along each dike's line, the clay is worn darker and the salt dust gone.
-    m *= 1 - 0.13 * trodden(plan, x, z);
-    // WHERE THE GROUND MEETS A WALL it is damp and darker: brine creeps out at the foot and dust never dries there.
-    if (s === 0) m *= footShade(x);
-    // The hill pales into a white salt scar down the gully above the spring, where the brine seeps out of the rock.
-    if (s === 3) c = c.map((v, q) => v + (0.95 - v) * scar(x, z));
-    // Down a gully the rock is darker (shadowed, damp, its salt washed out); along a ridge it is paler.
-    if (s === 3 || s === 5) { m *= reliefAt(x, z).shade; c = beds(c, x, y, z); const k = travertine(x, z); if (k > 0) { m = m + (1.75 - m) * k; c = c.map((v, q) => v + ([1.0, 0.95, 0.86][q] - v) * k); } }
-    if (s === 1) c = crust(plan, x, z);
-    for (let q = 0; q < 3; q++) col[k * 3 + q] = c[q] * m;
-    // Uvs in metres: the material's repeat is 1 / its tile (`teeter.js`).
-    // On the hill and the spurs the height is folded in too, along each slope's own fall, so the rock is not dragged out
-    // into streaks where the land stands steep.
-    const far = Math.max(smooth(0, 6, x - (SHELF.maxX + 1)), smooth(0, 6, Math.abs(z) - TERRACE_Z));
-    const rel = (y - LEVEL[0]) * far;
-    uv[k * 2] = x + rel * smooth(0, 6, x - SHELF.maxX); uv[k * 2 + 1] = z + Math.sign(z) * rel * smooth(0, 6, Math.abs(z) - TERRACE_Z);
+    // THE TRODDEN WAY, down the middle of the stair and along each dike's line; and where the ground meets a wall it is damp and dark: brine creeps out at
+    // the foot, and dries white a little way off.
+    const way = trodden(plan, x, z), shade = s === 0 || s === 2 ? footShade(x) : 1;
+    for (let q = 0; q < 3; q++) col[k * 3 + q] = shade * (s === 2 ? 1 - 0.13 * way : 1);
+    const band = bandAt(x), kerbX = band >= 1 && band <= 3 ? x - (FACE[band] - DIKE_W) : 9, foot = band >= 1 && band <= 4 ? FACE[band] - x : 9;
+    G.set([s === 1 ? 1 : 0, 0.4, way, 1], k * 4);
+    S[k] = s === 1 ? 0.3 : s === 0 ? 0.17 + (band ? 0.08 : 0) + 0.24 * Math.exp(-Math.max(0, kerbX) / 0.7) + 0.20 * Math.exp(-Math.abs(foot - 0.9) / 0.5) : 0.1;
+    uv[k * 2] = x; uv[k * 2 + 1] = z;
   }
-  // THE STAIR'S RAMPS are their own mesh (`userData.stair`, the same vertices): they are laid in setts, not clay.
-  const idx = [], stairIdx = [];
+  // THE STAIR'S RAMPS are their own mesh (`userData.stair`, the same vertices): they are laid in setts, not clay. So is the hill (`userData.hill`).
+  // The works' own lines run on out over the hill, where nothing needs them: away from the terraces only lines a stride or two apart are drawn.
+  const spaced = (list, d) => { const kept = new Set(); let last = -Infinity; for (const v of list) if (v - last >= d) { kept.add(v); last = v; } return kept; };
+  const stride = kit.lite ? 5.5 : 2.9, keepX = spaced(xs, stride), keepZ = spaced(zs, stride), all = new Set([...keepX, ...keepZ]);
+  const point = landLines(xs, zs, { minX: -152, maxX: SHELF.maxX + 6, minZ: -TERRACE_Z - 6, maxZ: TERRACE_Z + 6 }, v => all.has(v));
+  const idx = [], stairIdx = [], hillIdx = [], off = (i, j) => country.height && Math.hypot(xs[i], zs[j]) > NEAR_END;
   for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
     const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2;
-    if (plan.inRoofed(cx, cz)) continue;
-    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-    (plan.volumeAt(cx, cz)?.kind === 'ramp' ? stairIdx : idx).push(a, c, b, b, c, d);
+    if (plan.inRoofed(cx, cz) || off(i, j) || off(i + 1, j) || off(i, j + 1) || off(i + 1, j + 1)) continue;
+    const a = point(i, j), b = point(i + 1, j), c = point(i, j + 1), d = point(i + 1, j + 1), to = plan.volumeAt(cx, cz)?.kind === 'ramp' ? stairIdx : surfaceAt(plan, cx, cz) > 2 ? hillIdx : idx;
+    if (a !== c && c !== b && a !== b) to.push(a, c, b);
+    if (b !== c && c !== d && b !== d) to.push(b, c, d);
   }
   const make = (index) => {
     const g = new THREE.BufferGeometry();
@@ -163,6 +154,8 @@ export function buildGroundGeometry(field, plan) {
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('aG', new THREE.BufferAttribute(G, 4));
+    g.setAttribute('aSalt', new THREE.BufferAttribute(S, 1));
     g.setIndex(index);
     return g;
   };
@@ -171,47 +164,12 @@ export function buildGroundGeometry(field, plan) {
   // The stair keeps only the vertices it uses.
   const stair = make(stairIdx).toNonIndexed();
   stair.computeBoundingSphere();
+  for (const k of ['aG', 'aSalt']) stair.deleteAttribute(k);
   g.userData.stair = stair;
+  const hill = make(hillIdx); for (const k of ['aG', 'aSalt', 'color']) hill.deleteAttribute(k);
+  hill.computeBoundingSphere();
+  g.userData.hill = hill;
   return g;
-}
-
-/**
- * THE BEDS. The hill is salt-bearing marl laid down in layers: bands of cream, rose, ochre and grey-green a few metres thick,
- * tilted a little and folded, showing on every slope as stripes that follow the height.
- */
-const BEDS = [[1.06, 1.02, 0.94], [1.02, 0.80, 0.68], [1.04, 0.92, 0.70], [0.86, 0.90, 0.80], [1.14, 1.12, 1.06], [0.92, 0.72, 0.62], [1.0, 0.94, 0.84]];
-function beds(c, x, y, z) {
-  const h = (y + x * 0.05 - z * 0.035 + (fbm(x * 0.008 + 3.3, z * 0.008 + 9.1, { octaves: 3, period: 4096, seed: 21 }) - 0.5) * 26) / 5.2;
-  const i = Math.floor(h), f = h - i, at = n => BEDS[((Math.imul(n, 5) % 7) + 7) % 7];
-  const a = at(i), b = at(i + 1), t = smooth(0.72, 1, f);
-  return c.map((v, q) => v * (1 + (a[q] + (b[q] - a[q]) * t - 1) * 0.85));
-}
-
-/** Where the spring's brine has run down the gully (`cascade.js`), the hill itself is glazed white, ragged at the edges. */
-function travertine(x, z) {
-  if (x < SHELF.maxX || x > 170) return 0;
-  const w = 22 + 8 * (fbm(x * 0.06, z * 0.03, { octaves: 3, period: 4096, seed: 33 }) - 0.5) * 2 - (x - 96) * 0.09;
-  return smooth(0, 7, w - Math.abs(z - 9)) * (1 - smooth(130, 160, x)) * 0.92;
-}
-
-/** A pan's floor by how ripe it is (`ripeness`): stained clay under weak brine, clean white where the salt is dropping. */
-function crust(plan, x, z) {
-  const p = plan.pans().find(q => x >= q.minX - 0.4 && x <= q.maxX + 0.4 && z >= q.minZ - 0.4 && z <= q.maxZ + 0.4);
-  const r = p ? ripeness(p) : 0.5;
-  const lo = [0.62, 0.60, 0.50], hi = [1.0, 0.99, 0.96];
-  return lo.map((v, q) => v + (hi[q] - v) * Math.min(1, r * 1.15));
-}
-
-/**
- * HOW RIPE A PAN IS, 0 to 1: brine is let in weak at the spring end and moved on as it strengthens. Pans near each other are
- * near in strength, with a jump where one has just been drawn off. From HARVEST up the salt is out and the pan is raked.
- */
-export const HARVEST = 0.88;
-export function ripeness(p) {
-  const x = (p.minX + p.maxX) / 2, z = (p.minZ + p.maxZ) / 2;
-  const s = Math.sin(p.minZ * 12.9898 + p.minX * 78.233) * 43758.5453, own = s - Math.floor(s);
-  const slow = 0.5 + 0.5 * Math.sin(z * 0.052 + p.terrace * 1.9 + Math.sin(x * 0.11) * 0.8);
-  return Math.max(0, Math.min(1, slow * 0.72 + own * 0.34 - 0.03));
 }
 
 /** How much darker the dike is at `x` for the wall foot in front of it (1 open ground; the plinth's face is 0.1 m out). */
@@ -222,54 +180,6 @@ function footShade(x) {
   const d = Math.max(0, F - x);
   if (d > 5) return 1;
   return 1 - 0.3 * Math.exp(-d / 0.32) - 0.12 * Math.exp(-d / 1.4);
-}
-
-/**
- * THE FAR LAND, ERODED. The plan's hill and spurs are smooth (they are the walk's frame and the height the checks
- * read); drawn, they are cut by gullies down the fall line and broken by ridges, as bare salt-bloomed rock is. Zero on
- * the terraces and everywhere near them; faded out round the far works (the flowstone cascade, the reservoir, the
- * brine main) and off the valley floor, so nothing built out there floats or sinks.
- */
-export function relief(x, z) {
-  return reliefAt(x, z).h + gully(x, z);
-}
-
-/**
- * THE GULLY behind the shelf, where the spring comes out: brine has eaten a bay into the hill, its floor climbing at a third
- * of the hill's slope to a headwall. The flowstone pools (`cascade.js`) lie on that floor, deep enough to be pools.
- */
-function gully(x, z) {
-  if (x < SHELF.maxX + 1 || x > 172) return 0;
-  const d = x - SHELF.maxX - 1, wide = 23 - d * 0.08 + 2.5 * Math.sin(x * 0.13);
-  const m = (1 - smooth(wide, wide + 13, Math.abs(z - 9))) * (1 - smooth(50, 72, d));
-  return m > 0 ? Math.min(0, LEVEL[0] + 0.5 + d * 0.34 - land(x, z)) * m : 0;
-}
-
-/** The relief at (x, z): `h` its height, `shade` how open it is (below 1 down a gully, over 1 along a ridge). */
-function reliefAt(x, z) {
-  const NONE = { h: 0, shade: 1 };
-  const dE = x - (SHELF.maxX + 8), dN = Math.abs(z) - (TERRACE_Z + 8);
-  let w = Math.max(smooth(0, 45, dE), smooth(0, 45, dN));
-  if (w <= 0) return NONE;
-  w *= smooth(-175, -135, x);
-  // The far works stand on the plan's ground: the relief fades to nothing round them.
-  // The flowstone cascade climbs the gully behind the shelf, and the reservoir stands at the aqueduct's head.
-  w *= smooth(24, 44, Math.hypot(x - Math.max(96, Math.min(158, x)), z - 9));
-  w *= smooth(18, 34, Math.hypot(x - Math.max(96, Math.min(124, x)), z + 50));
-  if (x > -280 && x < 120) w *= smooth(6, 24, Math.abs(z - (150 + Math.sin(((110 - x) / 380) * 3) * 14)));
-  if (w <= 1e-3) return NONE;
-  // Gullies run down the fall line: across x on the hill, across z on the spurs. They wander and join (the field is bent by a
-  // slow one), and nothing in them is finer than the mesh that draws them: finer ridges came out as combed streaks.
-  const bx = (fbm(x * 0.013 + 2.7, z * 0.013 + 8.8, { octaves: 2, period: 4096, seed: 27 }) - 0.5) * 60, bz = (fbm(x * 0.013 + 51.2, z * 0.013 + 3.1, { octaves: 2, period: 4096, seed: 28 }) - 0.5) * 60;
-  const spur = smooth(-12, 12, dN - dE);
-  const gH = ridged(x * 0.012 + 31.7, (z + bz) * 0.024 + 7.3, { octaves: 2, period: 4096, seed: 7 });
-  const gS = ridged((x + bx) * 0.024 + 3.1, z * 0.012 + 17.9, { octaves: 2, period: 4096, seed: 9 });
-  const g = gH + (gS - gH) * spur;
-  const broad = fbm(x * 0.0045 + 5.5, z * 0.0045 + 1.25, { octaves: 3, period: 4096, seed: 13 }) - 0.5;
-  const amp = 13 * (0.55 + 0.45 * smooth(40, 320, Math.max(dE, dN)));
-  // A gully is cut, not waved: the low side of the ridged field is sharpened.
-  const cut = g < 0.62 ? -Math.pow((0.62 - g) / 0.62, 0.7) * 0.62 : g - 0.62;
-  return { h: w * (amp * cut + broad * 16), shade: 1 + w * (cut < 0 ? cut * 0.5 : cut * 0.12) };
 }
 
 /* ================================================================== masonry */
@@ -286,15 +196,24 @@ function reliefAt(x, z) {
 /** A box geometry at (cx, cy, cz) of size (sx, sy, sz). `o`: `{ c, foot }` (a bare number, an old tile, is ignored). */
 function block(sx, sy, sz, cx, cy, cz, o = null, rotX = 0) {
   const opt = o && typeof o === 'object' ? o : {};
-  const g = chamferBoxGeometry(sx, sy, sz, opt.c || 0);
+  const c = kit.lite ? 0 : opt.c || 0, g = chamferBoxGeometry(sx, sy, sz, c);
   if (rotX) g.rotateX(rotX);
   g.translate(cx, cy, cz);
   if (opt.foot !== undefined) g.userData.foot = opt.foot;
   if (opt.footAt) g.userData.footAt = opt.footAt;
+  if (c && !rotX) g.userData.plain = () => finish(block(sx, sy, sz, cx, cy, cz, { ...opt, c: 0 }));
   return g;
 }
 /** A box from (x0, y0, z0) to (x1, y1, z1). */
 const span = (x0, x1, y0, y1, z0, z1, o) => block(x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, o);
+
+/** A flat outline given a thickness: [[z, y], ...] between x `a` and `b` about `mid`, or with `alongX` [[x, y], ...] between z `a` and `b`. */
+function wedge(outline, a, b, mid, alongX = false) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(outline.map(p => new THREE.Vector2(...p))), { depth: b - a, bevelEnabled: false });
+  if (alongX) g.translate(0, 0, a); else { g.rotateY(-Math.PI / 2); g.scale(1, 1, 1); g.translate(b, 0, mid); }
+  const n = g.attributes.position.count, ix = new Uint32Array(n); for (let i = 0; i < n; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); g.clearGroups();
+  return g;
+}
 
 /** Lay a finished block's uvs in world metres on each face's plane, and give it its `ttFoot`. */
 function finish(g) {
@@ -444,76 +363,16 @@ export function buildMasonry(plan) {
   fence(FLOOR4.minX + 0.1, FLOOR4.maxX - 0.1, FLOOR4.maxZ + 0.15, LEVEL[4]);
   void fenceX;
 
-  /* ---- the pans' bunds: a clay wall round every pan, a hand over its brine. */
+  /* ---- the pans: each one's bank and floor (`pans.js`), and a drained one's salt raked into heaps. */
   for (const p of plan.pans()) {
-    const y0 = p.level + PAN.floor - 0.02, y1 = p.level - 0.12, t = 0.3;
-    // A clay bank is rounded by the rake and the rain: its arrises are taken right off.
-    const o = { c: p.minZ > NEAR_Z || p.maxZ < -NEAR_Z ? 0 : 0.07, foot: p.level + PAN.floor };
-    put('bund', span(p.minX - t, p.maxX + t, y0, y1, p.minZ - t, p.minZ, o));
-    put('bund', span(p.minX - t, p.maxX + t, y0, y1, p.maxZ, p.maxZ + t, o));
-    put('bund', span(p.minX - t + 0.002, p.minX - 0.002, y0, y1 - 0.004, p.minZ + 0.002, p.maxZ - 0.002, o));
-    put('bund', span(p.maxX + 0.002, p.maxX + t - 0.002, y0, y1 - 0.004, p.minZ + 0.002, p.maxZ - 0.002, o));
+    const bowl = panBowl(p); bowl.userData.plain = () => panBowl(p, { lite: true }); G.bund.push(bowl);
+    for (const h of heapsOf(p)) { const g = heapGeometry(h.r, { seed: h.seed, seg: h.near ? 18 : 9, rings: h.near ? 7 : 4, h: h.r * 0.78 }); g.translate(h.x, h.y, h.z); g.userData.plain = () => finish(heapGeometry(h.r, { seed: h.seed, seg: 7, rings: 3, h: h.r * 0.78 }).translate(h.x, h.y, h.z)); put('salt', g); }
   }
-
-  /* ---- what the brine leaves: a crust grown in from every bank, and on a ripe pan the salt raked into cones to drain. */
-  for (const p of plan.pans()) for (const g of saltOfPan(p)) put('salt', g);
 
   /* ---- the rooms. */
   for (const r of rooms) buildRoomShell(r, put);
 
   return G;
-}
-
-/** The salt in one pan: a ragged white margin round its brine, wider the riper it is; a harvested pan's rows of cones. */
-function saltOfPan(p) {
-  const out = [], r = ripeness(p), rnd = makeRng(hashStr(`tt-pan:${p.minX}:${p.minZ}`));
-  const near = Math.abs((p.minZ + p.maxZ) / 2) < 62;
-  const y = p.level + (r >= HARVEST ? PAN.floor + 0.05 : PAN.water + 0.012);
-  const sides = [[p.minX, p.minZ, p.maxX, p.minZ, 0, 1], [p.maxX, p.minZ, p.maxX, p.maxZ, -1, 0], [p.maxX, p.maxZ, p.minX, p.maxZ, 0, -1], [p.minX, p.maxZ, p.minX, p.minZ, 1, 0]];
-  const pos = [], idx = [];
-  if (r > 0.18) for (const [ax, az, bx, bz, nx, nz] of sides) {
-    const L = Math.hypot(bx - ax, bz - az), n = Math.max(3, Math.round(L / (near ? 1.1 : 2.4)));
-    let w = 0.3;
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      w = Math.max(0.05, Math.min(1, w + (rnd() - 0.5) * 0.6));
-      const d = (0.12 + w * 0.75) * (0.35 + r), b = pos.length / 3, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-      pos.push(x, y + 0.05, z, x + nx * d * 0.55, y + 0.035 + rnd() * 0.02, z + nz * d * 0.55, x + nx * d, y - 0.02, z + nz * d);
-      if (i) idx.push(b - 3, b, b - 2, b - 2, b, b + 1, b - 2, b + 1, b - 1, b - 1, b + 1, b + 2);
-    }
-  }
-  // Rafts of crystal floating on a strong pan.
-  if (near && r > 0.6 && r < HARVEST) for (let c = 0; c < 2; c++) {
-    // (a drift of small flakes, the biggest in its middle, strung out down the wind)
-    const x0 = p.minX + 2 + rnd() * Math.max(0.1, p.maxX - p.minX - 4), z0 = p.minZ + 1.6 + rnd() * Math.max(0.1, p.maxZ - p.minZ - 3.2);
-    for (let q = 0; q < 7; q++) {
-      const far = Math.sqrt(rnd()), dir = rnd() * 6.28318, R = 0.05 + (1 - far) * 0.17 * (0.5 + rnd()), b = pos.length / 3;
-      const x = x0 + Math.cos(dir) * far * 1.3, z = z0 + Math.sin(dir) * far * 0.6;
-      pos.push(x, y + 0.012, z);
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28318 + dir, k = R * (0.75 + rnd() * 0.5); pos.push(x + Math.cos(a) * k, y - 0.004, z + Math.sin(a) * k); idx.push(b, b + 1 + (i + 1) % 6, b + 1 + i); }
-    }
-  }
-  if (r >= HARVEST) {
-    // Rows of cones on the drained floor, each a barrow-load.
-    const sx = near ? 1.75 : 2.15, cx = Math.floor((p.maxX - p.minX - 1.6) / sx), cz = Math.floor((p.maxZ - p.minZ - 1.4) / sx), seg = near ? 7 : 5;
-    for (let i = 0; i <= cx; i++) for (let j = 0; j <= cz; j++) {
-      if (rnd() < (near ? 0.12 : 0.3)) continue;
-      const x = p.minX + 0.9 + i * sx + (rnd() - 0.5) * 0.25, z = p.minZ + 0.8 + j * sx + (rnd() - 0.5) * 0.25, R = (near ? 0.5 : 0.62) + rnd() * 0.17, H = R * (0.95 + rnd() * 0.25), b = pos.length / 3, y0 = p.level + PAN.floor + 0.01;
-      for (let q = 0; q < seg; q++) { const a = q / seg * 6.28318, k = 0.93 + rnd() * 0.14; pos.push(x + Math.cos(a) * R * k, y0, z + Math.sin(a) * R * k, x + Math.cos(a) * R * 0.42 * k, y0 + H * 0.66, z + Math.sin(a) * R * 0.42 * k); }
-      pos.push(x, y0 + H, z);
-      for (let q = 0; q < seg; q++) { const a = b + q * 2, c = b + ((q + 1) % seg) * 2; idx.push(a, a + 1, c, c, a + 1, c + 1, a + 1, b + seg * 2, c + 1); }
-    }
-  }
-  if (!idx.length) return out;
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  // A crust lies level, whichever way its strip was wound.
-  const n = g.attributes.normal;
-  for (let i = 0; i < n.count; i++) if (n.getY(i) < 0) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
-  out.push(g);
-  return out;
 }
 
 /** Every room's floor, walls and roof, by its `shell`. Walls stand outside the room's rectangle; the front is the terrace wall. */
@@ -531,8 +390,6 @@ function buildRoomShell(r, put) {
   put('vault', span(v.minX, v.maxX + T, L - 0.4, wallTop, v.maxZ, v.maxZ + T, { c: 0.02, foot: L }));
   // (the back wall runs a hand into the side walls: butted, their chamfers left a slit of sky up each corner)
   put('vault', span(v.maxX, v.maxX + T, L - 0.4, wallTop, v.minZ - 0.12, v.maxZ + 0.12, { c: 0.02, foot: L }));
-  // The pan over a buried room has the same white floor as its neighbours.
-  if (!house && !r.shaft) put('salt', span(v.minX - 0.02, v.maxX + 0.02, pansFloor - 0.02, pansFloor + 0.004, v.minZ - 0.02, v.maxZ + 0.02));
   // The roof slab under the pans: its top is the pans' floor, its underside where the shell's roof begins.
   const slab = (y0) => {
     if (r.shaft) {
@@ -643,15 +500,8 @@ function buildRoomShell(r, put) {
         geo.translate((x0 + x1) / 2, (eave + ridge) / 2 + 0.06, midZ + s * halfW / 2);
         put('roof', geo);
       }
-      // The gable ends above the walls, stepped in courses.
-      for (const gx of [v.minX - WALL_T, v.maxX]) {
-        const steps = 5;
-        for (let i = 0; i < steps; i++) {
-          const y0 = eave + (ridge - eave) * i / steps, y1 = eave + (ridge - eave) * (i + 1) / steps;
-          const hw = halfW * (1 - (i + 1) / steps) + 0.05;
-          put('vault', span(gx, gx + (gx < v.minX ? WALL_T : T), y0, y1, midZ - hw, midZ + hw, 2.4));
-        }
-      }
+      // The gable ends run up under the boards.
+      for (const [ga, gb] of [[v.minX - WALL_T, v.minX], [v.maxX, v.maxX + T]]) { const hw = (v.maxZ - v.minZ) / 2 + T, at = q => eave + rise * (1 - q / halfW) - 0.02; put('vault', wedge([[-hw, eave - 0.02], [hw, eave - 0.02], [hw, at(hw)], [0, at(0)], [-hw, at(hw)]], ga, gb, midZ)); }
       put('timber', span(x0, x1, ridge - 0.2, ridge, midZ - 0.12, midZ + 0.12, { c: 0.012 }));
     } else {
       // A monopitch rising to the back (east).
@@ -660,41 +510,20 @@ function buildRoomShell(r, put) {
       geo.rotateZ(ang);
       geo.translate((x0 + x1) / 2, (eave + ridge) / 2 + 0.06, midZ);
       put('roof', geo);
-      // The side walls rise with the roof, in courses; the back wall stands to the ridge.
-      const steps = 6;
-      for (let i = 0; i < steps; i++) {
-        const xa = v.minX + (v.maxX - v.minX) * i / steps, xb = v.minX + (v.maxX - v.minX) * (i + 1) / steps;
-        const yb = eave + rise * ((xb - x0) / run);
-        for (const [za, zb] of [[v.minZ - T, v.minZ], [v.maxZ, v.maxZ + T]]) put('vault', span(xa, xb, eave, yb, za, zb, 2.4));
-      }
-      put('vault', span(v.maxX, v.maxX + T, eave, ridge, v.minZ - T, v.maxZ + T, 2.4));
+      // The side walls rise with the roof; the back wall stands to the ridge.
+      const at = x => eave + rise * ((x - x0) / run) - 0.02, xa = v.minX - WALL_T, xb = v.maxX + T;
+      for (const [za, zb] of [[v.minZ - T, v.minZ], [v.maxZ, v.maxZ + T]]) { const g = wedge([[xa, eave - 0.02], [xb, eave - 0.02], [xb, at(xb)], [xa, at(xa)]], za, zb, 0, true); put('vault', g); }
+      put('vault', span(v.maxX, v.maxX + T, eave, at(v.maxX), v.minZ, v.maxZ, 2.4));
     }
   }
 }
 
 /* ================================================================== brine */
 
-/** Brine's colour by its strength: sea-green, then olive as the algae take it, amber, rose and red as the salt-lovers bloom, pale as it drops. */
-const STRENGTH = [[0.20, 0.42, 0.42], [0.24, 0.50, 0.44], [0.40, 0.52, 0.32], [0.66, 0.50, 0.24], [0.57, 0.34, 0.24], [0.54, 0.33, 0.30], [0.78, 0.69, 0.63]];
-export function brineColour(t) {
-  const q = Math.max(0, Math.min(0.9999, t)) * (STRENGTH.length - 1), i = Math.floor(q), f = q - i;
-  return STRENGTH[i].map((v, k) => v + (STRENGTH[i + 1][k] - v) * f);
-}
-
-/** Every pan's brine, one sheet at its level (ambient: nothing stands on it). */
-export function buildBrineGeometry(plan) {
-  const parts = plan.pans().map(p => {
-    const g = new THREE.PlaneGeometry(p.maxX - p.minX, p.maxZ - p.minZ);
-    g.rotateX(-Math.PI / 2);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.minX + uv.getX(i) * (p.maxX - p.minX)) / 9, (p.minZ + uv.getY(i) * (p.maxZ - p.minZ)) / 9);
-    const r = ripeness(p), drained = r >= HARVEST;
-    g.translate((p.minX + p.maxX) / 2, p.level + (drained ? PAN.floor + 0.015 : PAN.water), (p.minZ + p.maxZ) / 2);
-    const c = brineColour(drained ? 1 : r / HARVEST), col = new Float32Array(uv.count * 3);
-    for (let i = 0; i < uv.count; i++) col.set(c, i * 3);
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    return g;
-  });
+/** Every pan's brine, each a sheet at its level (ambient: nothing stands on it); `of(p)` picks the ones wanted. */
+export function buildBrineGeometry(plan, of = () => true, lite = false) {
+  const parts = plan.pans().filter(of).map(p => panBrine(p, { lite })).filter(Boolean);
+  if (!parts.length) return null;
   const g = mergeGeometries(parts);
   for (const p of parts) p.dispose();
   return g;
@@ -703,6 +532,7 @@ export function buildBrineGeometry(plan) {
 /** Merge a list of geometries into one (or null for none). */
 export function mergeList(list) {
   if (!list.length) return null;
+  if (list.every(g => g.index)) { const m = mergeGeometries(list); for (const g of list) g.dispose(); return m; }
   const nonIndexed = list.map(g => (g.index ? g.toNonIndexed() : g));
   const m = mergeGeometries(nonIndexed);
   for (const g of list) g.dispose();

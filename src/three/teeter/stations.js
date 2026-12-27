@@ -37,7 +37,8 @@ import { HOST_PLAN, hostExtent, toHost } from './host-plan.js';
 import { ROOMS, FACE, WALL_T, LEVEL, shaftOf } from './terrace-plan.js';
 import { kitFor } from '../kettle/kit.js';
 import { PUMP_GLAND } from './plant.js';
-import { Assembly, sackGeometry } from './assembly.js';
+import { Assembly } from './assembly.js';
+import { sackGeometry, furnish } from './things.js';
 import { FITTINGS, stack } from './fittings.js';
 
 /* ----------------------------------------------------------------- the bench */
@@ -98,7 +99,7 @@ export function buildTtBench(ctx, { kind = 'pan', plate = 'TTR-01', skin = 'deck
 /* --------------------------------------------------------------- start and finish */
 
 /** A room's lamp: hung from the roof on a rod. */
-const ROOM_LAMP = { intensity: 15, distance: 15 };
+const ROOM_LAMP = { intensity: 13, distance: 15 };
 
 /** The underside of a room's roof over a host-frame point, as a height over the floor. */
 function roofUnder(room, plan, lx, lz) {
@@ -153,8 +154,9 @@ const finish = (h, y = 3.5) => {
   h.hang(0, -0.3, y);
   h.hang(0, h.room.z1 - 2.2, Math.min(3.3, h.room.topAt(0, h.room.z1 - 2.2) - 0.6));
   // A bracket lamp each side of the back wall, so the room's end is lit and its piece can be seen.
-  for (const s of [-1, 1]) { const x = s * (h.room.x1 - 1.6); h.k.bracketLamp(h.g, x, Math.min(3.0, h.room.topAt(x, h.room.z0) - 0.7), h.room.z0, [0, 0.45], { intensity: 9, distance: 10 }); }
+  for (const s of [-1, 1]) { const x = s * (h.room.x1 - 1.6); h.k.bracketLamp(h.g, x, Math.min(3.0, h.room.topAt(x, h.room.z0) - 0.7), h.room.z0, [0, 0.45], { intensity: 4.5, distance: 9 }); }
   FITTINGS[h.siteId]?.(h, h.A);
+  furnish(h, h.A);
   const f = h.A.done();
   h.g.add(f);
   return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders, movers: h.movers };
@@ -215,7 +217,7 @@ function sluiceChamber(w) {
   const X = room.x1;
   // The culvert: a stone trough on two piers, high across the back, brine in it.
   for (const px of [-4.2, 4.2]) { k.slab(g, [0.8, 2.55, 1.0], M.vault, [px, 1.275, -2.15], { tile: 1.2 }); h.solid(px, -2.15, 0.4, 0.5); }
-  k.slab(g, [2 * X, 0.2, 1.1], M.vault, [0, 2.65, -2.15], { tile: 1.2 });
+  k.slab(g, [2 * X, 0.2, 1.04], M.vault, [0, 2.65, -2.15], { tile: 1.2 });
   for (const dz of [-0.5, 0.5]) k.slab(g, [2 * X, 0.5, 0.12], M.vault, [0, 3.0, -2.15 + dz], { tile: 1.2 });
   k.box(g, [2 * X - 0.1, 0.03, 0.86], M.brine, [0, 3.1, -2.15], null, false);
   // The two gates where the culvert meets the side walls: a frame, a gate plate raised part way, a spindle, a handwheel.

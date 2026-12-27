@@ -53,11 +53,14 @@ import { checkTeeterQ7 } from './lib/teeter-q7-checks.mjs';
 import { checkTeeterQ4 } from './lib/teeter-q4-checks.mjs';
 import { checkTeeterQ5 } from './lib/teeter-q5-checks.mjs';
 import { checkTeeterBoss } from './lib/teeter-boss-checks.mjs';
-import { HOST_PLAN, LANE, APPROACH, hostExtent, toWorld } from '../src/three/teeter/host-plan.js';
+import { HOST_PLAN, LANE, APPROACH, hostExtent, toWorld, WALL_IN } from '../src/three/teeter/host-plan.js';
 import { makeTerracePlan, WALK, ARENA, LEVEL, FACE, WALL_T, ROOMS, SPAWN, PAN, STAIR, land } from '../src/three/teeter/terrace-plan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/teeter.json'), 'utf8'));
+
+/** Colour pass of the dearest view, frustum-culled, at full quality. */
+const VIEW_BUDGET = { draws: 430, tris: 1050000 };
 
 let failures = 0;
 const ok = msg => console.log(`  ok   ${msg}`);
@@ -414,11 +417,9 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
 
     /* THE BRINE: one sheet over every pan, at the brine's level. */
     {
-      const sheet = built.scene.getObjectByName('teeter-brine');
-      sheet.geometry.computeBoundingBox();
-      const pans = plan.pans();
-      const tris = (sheet.geometry.index ? sheet.geometry.index.count : sheet.geometry.attributes.position.count) / 3;
-      check(tris === pans.length * 2 && sheet.userData.phys === 'ambient', `${pans.length} pans, each with its sheet of brine ${-PAN.water} m under its terrace`, `${tris / 2} brine sheets for ${pans.length} pans`);
+      const sheets = built.scene.getObjectByName('teeter-brine').children, pans = plan.pans(), off = [];
+      for (const m of sheets) { const k = Number(m.name.split('@')[1]), p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - (plan.LEVEL?.[k] ?? pans.find(q => q.terrace === k).level) - PAN.water) > 1e-3) { off.push(m.name); break; } }
+      check(!off.length && sheets.length === new Set(pans.map(p => p.terrace)).size && sheets.every(m => m.userData.phys === 'ambient'), `${pans.length} pans, their brine ${-PAN.water} m under each terrace`, `brine off its level or missing: ${off.join(', ') || sheets.length}`);
     }
 
     /* A HOST STANDS INSIDE ITS OWN ROOM, under its roof, and furnishes it: its machinery reaches both side walls and the back. */
@@ -445,7 +446,8 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
         const [x0, x1, z0, z1] = hostExtent(p);
         let touched = 0;
         for (const [name, got, want, dir] of [['left', total.min.x, x0, -1], ['right', total.max.x, x1, 1], ['back', total.min.z, z0, -1], ['door', total.max.z, z1, 1]]) {
-          if (dir * (got - want) > 0.1) off.push(`${site.id} (${p.room}) stands ${(dir * (got - want)).toFixed(2)} m past its ${name}`);
+          // `hostExtent` stops at the walls' colliders, WALL_IN clear of the stone: a broom may lean on the stone itself.
+          if (dir * (got - want) > WALL_IN) off.push(`${site.id} (${p.room}) stands ${(dir * (got - want)).toFixed(2)} m past its ${name}`);
           if (name !== 'door' && dir * (want - got) < 2.5) touched++;
         }
         if (touched < 3) off.push(`${site.id} (${p.room}) reaches only ${touched} of its room's three walls: the room is not furnished, the bench is standing in it`);
@@ -648,19 +650,32 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
       check(bad.length === 0, 'the guide\'s way to every bench (and on to the next, and back up) stays on the walk, goes in by the room\'s door, and no metre of it is more than 12 m from a lamp', bad.join('\n         '));
     }
 
-    /* THE COST, as `tools/perf-worlds.mjs` counts it. */
+    /*
+     * THE COST OF A VIEW. The terraces are drawn a square at a time, plain past thirty metres (`teeter/economy.js`), so what counts is not what the world holds
+     * but the dearest view a player can stand in: every eighth metre of the walk, eight ways round. The scanned things are read off the disk, as a browser has them.
+     */
     {
-      const again = new TeeterWorld(null);
-      consolidateStatic(again.scene);
-      let draws = 0, tris = 0;
-      again.scene.traverse(o => {
-        if (!(o.isMesh || o.isLine || o.isPoints)) return;
-        for (let n = o; n; n = n.parent) if (!n.visible) return;
-        draws += Array.isArray(o.material) && o.geometry?.groups?.length ? o.geometry.groups.length : 1;
-        const g = o.geometry;
-        if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
-      });
-      check(draws <= 566 && tris <= 900000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 566 and 900k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      const { piecesFromDisk } = await import('../src/three/teeter/pictures.js'); await piecesFromDisk();
+      const again = new TeeterWorld(null, { drawn: true }); again.scene.updateMatrixWorld(true);
+      const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1500), eye = new THREE.Vector3(), f = new THREE.Frustum(), M4 = new THREE.Matrix4(), most = { draws: 0, tris: 0, at: '' }; let views = 0;
+      for (const { rect: r } of again.plan.volumes) for (let x = r.minX + 1; x < r.maxX; x += 8) for (let z = r.minZ + 1; z < r.maxZ; z += 8) {
+        eye.set(x, again.getTerrainHeight(x, z) + 1.6, z); again.showSquares(eye); const shown = [];
+        again.scene.traverseVisible(o => { if (!(o.isMesh || o.isLine || o.isPoints)) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); shown.push([o, (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1)]); });
+        for (let h = 0; h < 8; h++, views++) {
+          cam.position.copy(eye); cam.rotation.set(0.08, h * Math.PI / 4, 0, 'YXZ'); cam.updateMatrixWorld(true); f.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+          let draws = 0, tris = 0; for (const [o, t] of shown) if (!o.frustumCulled || f.intersectsObject(o)) { draws++; tris += t; }
+          if (draws > most.draws) { most.draws = draws; most.at = `${x.toFixed(0)}, ${z.toFixed(0)}`; } most.tris = Math.max(most.tris, tris);
+        }
+      }
+      const said = `the dearest of ${views} views on the walk (at ${most.at}) costs ${most.draws} draws; the heaviest ${Math.round(most.tris / 1000)}k triangles`;
+      check(most.draws <= VIEW_BUDGET.draws && most.tris <= VIEW_BUDGET.tris, `${said} (the budget is ${VIEW_BUDGET.draws} and ${VIEW_BUDGET.tris / 1000}k)`, `over budget: ${said}`);
+      // From inside a room the terraces outside are put away, but not what stands before its open door.
+      const bad = again.plan.rooms.filter((r, i) => {
+        const d = again.doors[i], z = (d.lo + d.hi) / 2; eye.set(d.inner + 4, r.level + 1.6, z); again.showSquares(eye);
+        const out = again.squares.filter(q => q.rect.minX < d.at - 6 && q.rect.maxX > d.at - 25 && q.rect.minZ < z && q.rect.maxZ > z), host = [...again.siteMarkers.values()][i].group;
+        return !host.visible || out.some(q => ![...q.near, ...q.far].some(o => o.visible)) || again.squares.every(q => [...q.near, ...q.far].some(o => o.visible));
+      }).map(r => r.id);
+      check(!bad.length, 'in every room its own fittings and what stands before its door are drawn, and the rest of the terraces are not', `drawn wrongly from ${bad.join(', ')}`);
       again.dispose();
     }
     built.dispose();

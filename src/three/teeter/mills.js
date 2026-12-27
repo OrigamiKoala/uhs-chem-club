@@ -24,7 +24,8 @@ function tower(A, s, seed) {
   cone(A, 0, H + 0.95, 0, R1 + 0.55, 2.5 * s, { seg: 34 });
   // Door with a dressed surround, on the lee side; windows up the tower, their shutters open.
   const opening = (a, y, w, h, door) => A.at(0, 0, 0, a, () => {
-    const r = R0 + (R1 - R0) * (y + h / 2) / H;
+    // Set out to the tower's widest behind it: the wall leans away above.
+    const r = door ? R0 + 0.36 : R0 + (R1 - R0) * y / H + 0.08;
     A.box('glassDark', [w, h, 0.2], [0, y + h / 2, r - 0.06], { solid: false });
     for (const e of [-1, 1]) A.box('coping', [0.22, h + 0.1, 0.42], [e * (w / 2 + 0.1), y + h / 2, r - 0.08], { c: 0.03 });
     A.box('coping', [w + 0.6, 0.26, 0.46], [0, y + h + 0.12, r - 0.08], { c: 0.03 });
@@ -47,7 +48,7 @@ function tower(A, s, seed) {
 
 /** The head: a hub, eight spars, the ring of stays and eight canvas sails, turning about x. */
 function rotor(w, s, seed) {
-  const A = new Assembly(w, `mill-sails-${seed}`, { cell: 1e6 });
+  const A = new Assembly(w, `mill-sails-${seed}`, { cell: 1e6, whole: true });
   const L = 6.7 * s, n = 8;
   A.cyl('timberDark', 0.32, 0.36, 0.9, 14, [0, 0, 0], { rot: [0, 0, Math.PI / 2], bevel: 0.04 });
   A.cyl('timberDark', 0.05, 0.13, 2.3, 8, [-1.5, 0, 0], { rot: [0, 0, Math.PI / 2] });
@@ -72,7 +73,7 @@ function rotor(w, s, seed) {
 
 /** The screw in its trough, from the pan's brine up over the bund to a launder. */
 function screw(w, s, seed) {
-  const len = 5.6, r = 0.42, turns = 11, A = new Assembly(w, `mill-screw-${seed}`, { cell: 1e6 });
+  const len = 5.6, r = 0.42, turns = 11, A = new Assembly(w, `mill-screw-${seed}`, { cell: 1e6, whole: true });
   A.cyl('timber', 0.1, 0.1, len, 8, [0, 0, 0]);
   const grid = [[], []];
   for (let i = 0; i <= turns * 12; i++) { const a = i / 12 * 6.28318, y = -len / 2 + len * i / (turns * 12); for (const [j, rr] of [[0, 0.09], [1, r]]) grid[j].push([Math.cos(a) * rr, y, Math.sin(a) * rr]); }

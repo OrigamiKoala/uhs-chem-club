@@ -11,7 +11,8 @@
 
 import * as THREE from 'three';
 import { LEVEL, FACE, PAN, DIKE_W, SHELF } from './terrace-plan.js';
-import { Assembly, sheet, saltHeap, saltDrape, gableRoof, barrel, sackGeometry } from './assembly.js';
+import { Assembly, sheet, saltHeap, saltDrape, gableRoof } from './assembly.js';
+import { barrel, sack } from './things.js';
 
 export const INC = { x0: -50, x1: 66, y0: 5.4, y1: 30.6, z: 52, gauge: 1.5, tracks: [49.6, 54.4], period: 96 };
 const SL = (INC.y1 - INC.y0) / (INC.x1 - INC.x0);
@@ -81,7 +82,7 @@ export function dressedArch(A, w, h, f, { y = 0, sill = true, dark = 'glassDark'
   const R = w / 2;
   for (const s of [-1, 1]) for (let i = 0; i < Math.round(h / 0.5); i++) A.box('coping', [i % 2 ? 0.34 : 0.48, 0.48, 0.5], [s * (R + (i % 2 ? 0.17 : 0.24)), y + 0.25 + i * 0.5, f - 0.25 + out], { c });
   const n = 9;
-  for (let i = 0; i < n; i++) { const a = Math.PI * (i + 0.5) / n, k = i === 4; A.box('coping', [Math.PI * (R + 0.2) / n * 0.99, k ? 0.62 : 0.46, 0.5 + (k ? 0.1 : 0)], [Math.cos(a) * (R + 0.23), y + h + Math.sin(a) * (R + 0.23), f - 0.25 + out], { rot: [0, 0, a - Math.PI / 2], c }); }
+  for (let i = 0; i < n; i++) { const a = Math.PI * (i + 0.5) / n, k = i === 4; A.box('coping', [Math.PI * (R + 0.23) / n * 0.985, k ? 0.62 : 0.46, 0.5 + (k ? 0.1 : 0)], [Math.cos(a) * (R + 0.23), y + h + Math.sin(a) * (R + 0.23), f - 0.25 + out], { rot: [0, 0, a - Math.PI / 2], c, taper: ['x', R + 0.23] }); }
   if (sill) A.box('coping', [w + 1.0, 0.24, 0.62], [0, y - 0.1, f - 0.22 + out], { c: 0.03 });
   if (dark) {
     const g = [[-R, 0], [R, 0], [R, h], ...Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i + 1) / 10; return [Math.cos(a) * R, h + Math.sin(a) * R]; }), [-R, h]];
@@ -113,7 +114,7 @@ function windingHouse(A) {
   A.span('masonry', x0, x1, yP, yE, z1 - 0.7, z1, { c: 0.03 });
   A.span('masonry', x1 - 0.7, x1, yP, yE, z0 + 0.7, z1 - 0.7, { c: 0.03 });
   for (const z of [z0 + 0.8, cz, z1 - 0.8]) A.span('masonry', x0, x0 + 1.0, yP, yE, z - 0.6, z + 0.6, { c: 0.04 });
-  for (const zt of INC.tracks) A.at(x0 + 0.5, yP, zt, -Math.PI / 2, () => { for (let i = 0; i < 11; i++) { const a = Math.PI * (i + 0.5) / 11; A.box('coping', [0.6, 0.6, 1.2], [Math.cos(a) * 2.0, 4.4 + Math.sin(a) * 2.0, 0], { rot: [0, 0, a - Math.PI / 2], c: 0.03 }); } });
+  for (const zt of INC.tracks) A.at(x0 + 0.5, yP, zt, -Math.PI / 2, () => { for (let i = 0; i < 11; i++) { const a = Math.PI * (i + 0.5) / 11; A.box('coping', [0.562, 0.6, 1.2], [Math.cos(a) * 2.0, 4.4 + Math.sin(a) * 2.0, 0], { rot: [0, 0, a - Math.PI / 2], c: 0.03, taper: ['x', 2.0] }); } });
   // The wall over the two arches, up to the eaves.
   {
     const o = [[(z1 - z0) / 2 - 0.1, 0], [(z1 - z0) / 2 - 0.1, yE - yP - 4.35], [-(z1 - z0) / 2 + 0.1, yE - yP - 4.35], [-(z1 - z0) / 2 + 0.1, 0]];
@@ -194,13 +195,13 @@ function barn(A) {
   A.span('rubber', cx - 0.4, cx + 0.4, eave + 0.44, eave + 0.5, z0, z1);
   for (let z = z0 + 1; z < z1; z += 1.5) A.cyl('steel', 0.07, 0.07, 1.0, 7, [cx, eave + 0.36, z], { rot: [0, 0, Math.PI / 2], solid: false });
   // Sacks and barrels waiting at the barn's door.
-  for (let i = 0; i < 14; i++) A.geo('sack', sackGeometry(0.85, 0.26, 0.5), new THREE.Matrix4().makeRotationY((A.rnd() - 0.5) * 0.3 + (Math.floor(i / 5) % 2) * 1.57).setPosition(-62.8 + (i % 5) * 0.62 * (i % 2 ? 1 : 0.95), 0.14 + Math.floor(i / 5) * 0.24, 45.4));
+  for (let i = 0; i < 14; i++) sack(A, [0.85, 0.26, 0.5], new THREE.Matrix4().makeRotationY((A.rnd() - 0.5) * 0.3 + (Math.floor(i / 5) % 2) * 1.57).setPosition(-62.8 + (i % 5) * 0.62 * (i % 2 ? 1 : 0.95), 0.14 + Math.floor(i / 5) * 0.24, 45.4));
   for (const [x, z] of [[-60.2, 46.4], [-59.4, 46.7], [-59.9, 47.2]]) barrel(A, x, 0, z);
 }
 
 /** One car: a level deck on a wedge frame, a tank under it, a hopper of salt on it, a canopy for the brakesman. */
 function car(w, i, paint) {
-  const A = new Assembly(w, `incline-car-${i}`, { cell: 1e6 });
+  const A = new Assembly(w, `incline-car-${i}`, { cell: 1e6, whole: true });
   const L = 5.4, W = 2.5, drop = L * SL;
   // The wedge: side frames that follow the track below and stand level above.
   for (const s of [-1, 1]) {
@@ -230,7 +231,7 @@ function car(w, i, paint) {
 }
 
 function sheave(w, i) {
-  const A = new Assembly(w, `sheave-${i}`, { cell: 1e6 }), r = 1.95;
+  const A = new Assembly(w, `sheave-${i}`, { cell: 1e6, whole: true }), r = 1.95;
   for (const o of [-0.1, 0.1]) { const t = new THREE.TorusGeometry(r, 0.09, 8, 44); t.translate(0, 0, o); A.geo('castIron', t); }
   A.cyl('castIron', r - 0.03, r - 0.03, 0.16, 44, [0, 0, 0], { rot: [Math.PI / 2, 0, 0], open: true });
   A.cyl('castIron', 0.3, 0.3, 0.7, 16, [0, 0, 0], { rot: [Math.PI / 2, 0, 0], bevel: 0.04 });

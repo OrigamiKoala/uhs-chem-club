@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { land as hill, SHELF, LEVEL } from './terrace-plan.js';
 import { relief } from './terrain.js';
-import { Assembly, sheet, saltTeeth } from './assembly.js';
+import { Assembly, sheet } from './assembly.js';
+import { fbm } from '../materials/pbr-kit.js';
 
 /** The hill as drawn, its gully carved. */
 const land = (x, z) => hill(x, z) + relief(x, z);
@@ -29,51 +30,61 @@ function contour(y, z) {
 
 const wob = (z, i, k) => Math.sin(z * (0.31 + k * 0.17) + i * 2.3 + k * 1.7);
 
+/** Ridges and gutters down a curtain: sharp-crested, unevenly spaced, wandering a little as they fall. */
+const crest = (z, k, seed) => 1 - 2 * Math.min(1, Math.abs(fbm(z * k + 31.7, seed * 1.37 + 5.1, { octaves: 2, period: 4096, seed: 71 }) - 0.5) * 5.5);
+const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
+
+/** The rows of a curtain, as shares of its fall: close together at the lip, where the light catches. */
+const FALL = [1, 0.84, 0.68, 0.53, 0.39, 0.27, 0.17, 0.09, 0.035];
+
 export function buildCascade(w) {
   const A = new Assembly(w, 'flowstone');
+  const step = w.lite ? 0.42 : 0.12;
   for (let i = 0; i < C.tiers; i++) {
     const y = HIGH[i], below = y - (i ? RISE[i - 1] : 1) - 0.5;
-    const half = 20 - i * 0.55 + 3.2 * Math.sin(i * 2.7), zc = C.z + 3.2 * Math.sin(i * 1.3), N = Math.round(half * 4.2);
+    const half = 20 - i * 0.55 + 3.2 * Math.sin(i * 2.7), zc = C.z + 3.2 * Math.sin(i * 1.3), N = Math.round(half * 2 / (step * (1 + i * 0.05)));
+    // How long since brine last ran over each stretch of a tier: white where it runs, ochre and grey where it has moved on.
+    const dry = i % 6 === 4, age = z => Math.min(1, (dry ? 0.75 : 0) + smooth(0.52, 0.72, fbm(z * 0.16 + i * 7.3, i * 3.1, { octaves: 2, period: 4096, seed: 72 })) * 0.8);
     const back = [], rim = [];
     for (let j = 0; j <= N; j++) {
       const z = zc - half + 2 * half * j / N, e = Math.min(j, N - j) / N * 2;     // 0 at the ends, 1 at the middle
       const g = contour(y, z);
-      // Lobes: big pools, and small scallops riding on their rims.
-      const big = Math.pow(Math.abs(Math.cos(z * (0.5 + 0.12 * Math.sin(i * 1.1)) + i * 1.7 + 0.9 * wob(z, i, 1))), 0.6), small = Math.pow(Math.abs(Math.cos(z * 1.55 + i * 0.9)), 0.6);
-      // The pool reaches most of the way out over the tier below, so the tiers lap like scales and no hill shows between.
+      // Each pool bellies out between two cusps; its rim is scalloped again, and each scallop again, to the width of a hand.
+      const lobe = (k, p, q) => Math.pow(Math.abs(Math.cos(z * k + p)), q);
+      const big = lobe(0.5 + 0.12 * Math.sin(i * 1.1), i * 1.7 + 0.9 * wob(z, i, 1), 0.55), mid = lobe(1.45, i * 0.9 + 0.7 * wob(z, i, 2), 0.55), small = lobe(4.6, i * 2.1 + wob(z, i, 4), 0.7);
       const reach = g - Math.max(SHELF.maxX + 1, contour(below + 0.5, z));
-      const out = reach * (0.5 + 0.95 * big + 0.12 * small) * Math.pow(Math.min(1, e * 6), 0.5) - 0.2;     // it draws in to nothing where it meets the hill
-      const x = Math.max(SHELF.maxX + 0.95 + 0.25 * big, g - out);
+      const out = reach * (0.42 + 0.78 * big + 0.24 * mid) * Math.pow(Math.min(1, e * 6), 0.5) + 0.10 * small - 0.25;     // it draws in to nothing where it meets the hill
+      const x = Math.max(SHELF.maxX + 1.0 + 1.5 * (1 - big) + 0.45 * (1 - mid) + 0.10 * (1 - small), g - out);
       back.push([g + 0.5, z]);
-      rim.push([x, z, e, big * small, big]);
+      rim.push([x, z, e, big * mid, big, small]);
     }
     // The curtain, the lip and the inside of the rim, as one sheet: foot to pool.
-    const rows = [[], [], [], [], [], [], [], [], []];
+    const rows = FALL.map(() => []).concat([[], [], [], [], []]);
     for (let j = 0; j <= N; j++) {
-      const [x, z, e, lobe] = rim[j];
+      const [x, z, e, lobe, , small] = rim[j], k = Math.min(1, e * 8 + 0.2);
       const gnd = Math.max(land(x, z) - 0.5, below - 0.4), drop = Math.max(0.1, y - gnd);
-      const fl = 0.13 * Math.abs(Math.sin(z * 5.1 + i)) + 0.09 * Math.abs(Math.sin(z * 11.3 + i * 3)) + 0.05 * A.rnd();
-      const under = 0.22 + 0.5 * lobe;
-      const lip = 0.1 + 0.05 * wob(z, i, 3) + 0.03 * A.rnd();
-      const S = [[under * 0.9 + fl * 0.4, -drop], [under * 0.75 + fl, -drop * 0.72], [under * 0.55 + fl, -drop * 0.45], [under * 0.25 + fl * 0.8, -drop * 0.2], [fl * 0.25, -0.12], [-0.05, 0.0], [0.03, lip], [0.17, lip * 0.95], [0.32, -0.12]];
-      S.forEach(([dx, dy], r) => rows[r].push([x + dx * Math.min(1, e * 8 + 0.2), y + dy, z]));
+      const under = 0.22 + 0.42 * lobe, lip = 0.07 + 0.03 * wob(z, i, 3) + 0.035 * small;
+      FALL.forEach((f, r) => {
+        const zz = z + f * 0.25, flute = crest(zz, 1.3, i) * 0.13 + crest(zz, 3.3, i + 40) * 0.085, grow = smooth(0, 0.22, f);
+        // Undercut a little below the lip, then swelling to its foot where the drips land.
+        const dx = under * (f * 1.5 - 0.4 * Math.sin(f * Math.PI)) + flute * grow * (0.6 + 0.8 * f) + 0.05 * Math.sin(f * drop * 9 + j * 0.3) * grow;
+        rows[r].push([x + dx * k, y - drop * f, z]);
+      });
+      [[-0.045, 0.0], [-0.035, lip * 0.75], [0.03, lip], [0.10, lip * 0.8], [0.17, -0.14]].forEach(([dx, dy], q) => rows[FALL.length + q].push([x + dx * k, y + dy, z]));
     }
-    const age = i % 6 === 4 ? 0.55 : 0;                                              // a dry tier: ochre and grey
-    A.geo('flowstone', sheet(rows, {
-      color: (r, j, p) => {
-        const t = Math.sin(p[2] * 0.9 + i * 2) * 0.5 + 0.5, wet = r < 4 ? 0.35 : 0;
-        const o = Math.min(0.85, age + wet * t * t * 0.9 + (r < 2 ? 0.12 : 0)), k = 0.97 - (r < 2 ? 0.12 : 0) - A.rnd() * 0.05;
-        return [k * (1 - o * 0.14), k * (1 - o * 0.32), k * (1 - o * 0.58)];
-      }
-    }), null, { solid: false });
-    // The pool: from the rim's inside back to the slope, pale at the edge, deep blue-green in the middle.
-    const M = 4, pool = [];
-    for (let q = 0; q <= M; q++) pool.push(rim.map(([x, z], j) => [x + 0.2 + (Math.max(x + 0.3, back[j][0]) - x - 0.2) * q / M, y - 0.015, z]));
-    const dry = i % 6 === 4;
-    if (dry) A.geo('flowstone', sheet(pool, { plan: true, color: () => { const k = 0.8 + A.rnd() * 0.16; return [k, k * 0.93, k * 0.8]; } }), null, { solid: false });
-    else A.geo('poolWater', sheet(pool, { color: (q, j) => { const d = Math.sin(q / M * Math.PI) * Math.min(1, rim[j][2] * 6) * Math.min(1, Math.max(0, rim[j][4] * 1.7 - 0.55)); return [0.86 - 0.62 * d, 0.95 - 0.27 * d, 0.92 - 0.2 * d]; } }), null, { solid: false });
-    // Teeth under the fattest lobes.
-    for (let j = 4; j < N - 4; j += 5) if (rim[j][3] > 0.62 && A.rnd() < 0.6) saltTeeth(A, rim[j][0] + 0.1, y - 0.15, rim[j][1], 3, 0.6, 0.75, 'flowstoneTooth');
+    const paint = (r, j, p) => {
+        const f = r < FALL.length ? FALL[r] : 0, old = age(p[2]), streak = smooth(0.42, 0.75, fbm(p[2] * 1.7 + 9, p[1] * 0.12 + i, { octaves: 2, period: 4096, seed: 73 })) * (0.25 + 0.75 * f);
+        const o = Math.min(0.9, old * 0.75 + streak * 0.55), k = (0.98 - 0.30 * old - 0.14 * f - 0.10 * streak) * (0.95 + A.rnd() * 0.05);
+        return [k * (1 - o * 0.10), k * (1 - o * 0.27), k * (1 - o * 0.50)];
+      }, some = [0, 2, 4, 6, 7, 9, 11, 13], every = row => row.filter((q, j) => j % 4 === 0 || j === row.length - 1);
+    A.geo('flowstone', sheet(rows, { color: paint }), null, { solid: false, plain: () => sheet(some.map(r => every(rows[r])), { color: (r, j, p) => paint(some[r], j, p) }) });
+    // The pool: from the rim's inside back to the slope, white shallows, blue-green where it is deep. A dry one is a floor of cracked crust.
+    const M = 5, pool = [];
+    for (let q = 0; q <= M; q++) pool.push(rim.map(([x, z], j) => [x + 0.10 + (Math.max(x + 0.3, back[j][0]) - x - 0.10) * q / M, y - 0.02, z]));
+    if (dry) A.geo('flowstone', sheet(pool, { plan: true, color: () => { const k = 0.72 + A.rnd() * 0.1; return [k, k * 0.9, k * 0.74]; } }), null, { solid: false });
+    else A.geo('poolWater', sheet(pool, { color: (q, j) => { const d = Math.sin(Math.pow(q / M, 0.8) * Math.PI) * Math.min(1, rim[j][2] * 6) * Math.min(1, Math.max(0, rim[j][4] * 1.7 - 0.4)); return [0.70 - 0.55 * d, 0.84 - 0.34 * d, 0.80 - 0.27 * d]; } }), null, { solid: false });
+    // Stalactites in rows under the fattest lobes, where the lip overhangs.
+    for (let j = 2; j < N - 2; j += w.lite ? 3 : 2) { const q = rim[j]; if (q[3] > 0.62 && q[2] > 0.1 && A.rnd() < 0.55) { const h = 0.12 + A.rnd() ** 2 * 0.6, r = 0.018 + h * 0.05; A.cyl('flowstoneTooth', r, 0.004, h, 6, [q[0] + 0.03 + A.rnd() * 0.06, y - 0.05 - h / 2, q[1]], { open: true, solid: false }); } }
   }
   void THREE;
   return A.done({ walkThrough: true });

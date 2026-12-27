@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { kitFor } from '../kettle/kit.js';
 import { LEVEL, FACE, DIKE_W, KERB_T, PAN, ROOMS, STAIR, DOOR, FLOOR4 } from './terrace-plan.js';
-import { Assembly, saltDrape, saltTeeth, saltHeap, sackGeometry, barrel, tiledSlope, gableRoof } from './assembly.js';
+import { Assembly, saltDrape, saltTeeth, saltHeap, tiledSlope, gableRoof } from './assembly.js';
+import { barrel, sack, strew } from './things.js';
 
 /** Where brine spills over a wall to the next terrace, [wall, z] (plant.js builds them). */
 export const FALLS = [[1, 62], [2, -52], [3, 70], [4, -58], [1, -96], [3, -86], [2, 96]];
@@ -32,7 +33,7 @@ function portal(A, r, i) {
   A.span('coping', F - out + 0.06, F, y + DOOR.top, y + DOOR.top + 0.42, z - hw - 0.1, z + hw + 0.1, { c: 0.03 });
   // The relieving arch: cut stones on a shallow curve over the lintel, the keystone standing out and carved with a pan.
   const R = 3.1, a0 = Math.asin((hw + 0.1) / R), n = 11, cy = y + 3.98 - R * Math.cos(a0);
-  for (let k = 0; k < n; k++) { const a = -a0 + 2 * a0 * (k + 0.5) / n, key = k === 5; A.box('coping', [key ? 0.5 : 0.34, key ? 0.72 : 0.52, 2 * R * a0 / n * 0.985], [F - 0.12, cy + Math.cos(a) * (R + 0.26), z + Math.sin(a) * (R + 0.26)], { rot: [a, 0, 0], c: 0.025 }); }
+  for (let k = 0; k < n; k++) { const a = -a0 + 2 * a0 * (k + 0.5) / n, key = k === 5; A.box('coping', [key ? 0.5 : 0.34, key ? 0.72 : 0.52, 2 * (R + 0.26) * a0 / n * 0.985], [F - 0.12, cy + Math.cos(a) * (R + 0.26), z + Math.sin(a) * (R + 0.26)], { taper: ['z', R + 0.26], rot: [a, 0, 0], c: 0.025 }); }
   // The hood.
   const hx = 1.75, hz = hw + 0.95, yw = y + 5.28, ye = y + 4.46, len = Math.hypot(hx, yw - ye), cs = hx / len, sn = (yw - ye) / len;
   tiledSlope(A, { width: 2 * hz, run: len, origin: [F - hx, ye, z - hz], along: [0, 0, 1], up: [cs, sn, 0], n: [-sn, cs, 0], pitch: 0.3, course: 0.42 });
@@ -83,7 +84,8 @@ function walls(A, cols) {
       if (!wallClear(k, m, 0.5) || A.rnd() < 0.25) continue;
       const sy = y + 2.5 + A.rnd() * 1.6;
       A.span('coping', F - 0.42, F, sy, sy + 0.3, m - 0.2, m + 0.2, { c: 0.05 });
-      saltDrape(A, [F - 0.02, sy + 0.02, m - 0.45], [F - 0.02, sy + 0.02, m + 0.45], [-1, 0, 0], 1.3 + A.rnd() * 1.1, Math.round(m * 9 + k), { step: 0.13, out: 0.2 });
+      // Down the wall from under it: broad where it leaves the stone, then a tail; a thinner one has crept out to either side.
+      const run = 1.0 + A.rnd() * 1.2; for (const [o, hw, l, th] of [[0, 0.19, run, 0.10], [-0.24 - A.rnd() * 0.1, 0.13, run * 0.45, 0.05], [0.22 + A.rnd() * 0.12, 0.15, run * 0.6, 0.055]]) saltDrape(A, [F - 0.01, sy + 0.02, m + o - hw], [F - 0.01, sy + 0.02, m + o + hw], [-1, 0, 0], l, Math.round(m * 9 + k + o * 50), { out: th, tail: true });
       saltTeeth(A, F - 0.3, sy, m, 4, 0.24, 0.5);
       saltHeap(A, F - 0.42, y - 0.03, m, 0.62, Math.round(m * 3 + k), { h: 0.24, seg: 12, rings: 3 });
     }
@@ -154,7 +156,7 @@ function sackStack(A, x, y, z, ry, n, cols) {
     for (const o of [-0.8, 0, 0.8]) A.span('timberDark', o - 0.05, o + 0.05, 0, 0.1, -0.66, 0.68);
     for (let k = 0; k < n; k++) for (let i = 0; i < 6; i++) {
       const t = k % 2, px = t ? -0.62 + (i % 3) * 0.62 : (i % 2 ? 0.46 : -0.46), pz = t ? (i < 3 ? -0.36 : 0.36) : -0.44 + Math.floor(i / 2) * 0.45;
-      A.geo('sack', sackGeometry(0.9, 0.25, 0.46), new THREE.Matrix4().makeRotationY((t ? Math.PI / 2 : 0) + (A.rnd() - 0.5) * 0.14).setPosition(px, 0.255 + k * 0.215, pz));
+      sack(A, [0.9, 0.25, 0.46], new THREE.Matrix4().makeRotationY((t ? Math.PI / 2 : 0) + (A.rnd() - 0.5) * 0.14).setPosition(px, 0.255 + k * 0.215, pz));
     }
   });
   cols.push({ x, z, r: 1.05 });
@@ -174,7 +176,7 @@ function derrick(A, x, y, z, cols) {
     A.rod('rubber', [tip[0], tip[1] - 0.1, tip[2]], [tip[0], 4.6, tip[2]], 0.025, 5, { solid: false });
     A.cyl('castIron', 0.13, 0.05, 0.4, 10, [tip[0], 4.5, tip[2]]);
     for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6; A.rod('rubber', [tip[0], 4.35, tip[2]], [tip[0] + Math.cos(a) * 0.75, 3.35, tip[2] + Math.sin(a) * 0.55], 0.018, 4, { solid: false }); }
-    for (let i = 0; i < 5; i++) A.geo('sack', sackGeometry(0.9, 0.28, 0.5), at(tip[0] + (i - 2) * 0.12, 3.0 + Math.floor(i / 2) * 0.22, tip[2] + (i % 2 ? 0.25 : -0.25), i));
+    for (let i = 0; i < 5; i++) sack(A, [0.9, 0.28, 0.5], at(tip[0] + (i - 2) * 0.12, 3.0 + Math.floor(i / 2) * 0.22, tip[2] + (i % 2 ? 0.25 : -0.25), i));
     // The winch at the mast's foot.
     for (const s of [-1, 1]) A.slab('castIron', [[-0.5, 0], [0.5, 0], [0.14, 1.0], [-0.14, 1.0]], 0.08, [-0.2, 0.75, 0.95 + s * 0.42]);
     A.cyl('timberDark', 0.2, 0.2, 0.74, 14, [-0.2, 1.5, 0.95], { rot: [Math.PI / 2, 0, 0] });
@@ -198,7 +200,7 @@ function shelter(A, cols) {
   const run = Math.hypot(x1 - x0 + 0.7, 1.45), cs = (x1 - x0 + 0.7) / run, sn = 1.45 / run;
   tiledSlope(A, { width: z1 - z0 + 0.8, run, origin: [x0 - 0.6, y + 2.98, z0 - 0.4], along: [0, 0, 1], up: [cs, sn, 0], n: [-sn, cs, 0] });
   for (let b = 0; b < 12; b++) { const t = (b + 0.5) / 12; A.beam('timberDark', [x0 - 0.6 + cs * run * t, y + 2.92 + sn * run * t, z0 - 0.35], [x0 - 0.6 + cs * run * t, y + 2.92 + sn * run * t, z1 + 0.35], [0.03, 0.4], { solid: false }); }
-  for (let i = 0; i < 3; i++) A.geo('sack', sackGeometry(0.9, 0.3, 0.55), at(93.6, y + 0.15 + (i > 1 ? 0.27 : 0), z0 + 1 + (i % 2) * 0.6, 1.5));
+  for (let i = 0; i < 3; i++) sack(A, [0.9, 0.3, 0.55], at(93.6, y + 0.15 + (i > 1 ? 0.27 : 0), z0 + 1 + (i % 2) * 0.6, 1.5));
   for (const [x, z] of [[94.2, 29.4], [94.15, 30.1], [93.5, 29.8], [94.2, 34.9]]) barrel(A, x, y, z);
   A.span('timber', 92.9, 93.9, y + 0.82, y + 0.9, 31.6, 34.0, { c: 0.01 });
   for (const x of [93.0, 93.8]) for (const z of [31.75, 33.85]) A.span('timberDark', x - 0.05, x + 0.05, y, y + 0.82, z - 0.05, z + 0.05);
@@ -282,6 +284,7 @@ export function buildDressing(w) {
   launder(A, 1, 12.9); launder(A, 2, 4.0); launder(A, 3, 14.2);
   shelfStores(A, cols);
   dryingFloor(A, cols);
+  strew(A, cols, k => FACE[k], k => LEVEL[k]);
   void gableRoof;
   const g = A.done();
   g.userData.colliders = cols;

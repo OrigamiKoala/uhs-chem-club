@@ -1,5 +1,5 @@
 /**
- * photo-stills.mjs — short headless stills of a photographed world (Tallow, Lanternfall, Bellows, Ember Reach, Kettle, Verdigris, Mirrowen, Brinewire, Quicklight, Lodestone, Cinder Halo)
+ * photo-stills.mjs — short headless stills of a photographed world (Tallow, Lanternfall, Bellows, Ember Reach, Kettle, Verdigris, Mirrowen, Brinewire, Quicklight, Lodestone, Cinder Halo, Teeter)
  * from fixed eye-level views, with what each view costs to draw.
  *
  * Starts its own server (own port and cache, closed at the end). The page is the real game at 3D On; the camera is stood at each place.
@@ -7,7 +7,7 @@
  * (TRAA, occlusion, clustered lamps) is what is saved. That takes seconds a frame; the frame times it gives mean nothing, the draw and
  * triangle counts do.
  *
- *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
+ *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo|teeter] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` eye height over the ground, `@y` absolute; `ty` absolute)
  */
 import { createRequire } from 'node:module';
@@ -167,6 +167,21 @@ export const WORLDS = {
     views[`side${i + 1}`] = [...at(5.4, -4.4), `@${y + 1.6}`, ...at(-1, 6), y + 1.8];
   }
   WORLDS.kettle = { unit: 'unit07', views };
+}
+// Teeter (unit08): the shelf, the stair and the dikes, the works round them, then every room from inside its door (in1..in8) and across it (side1..side8).
+{
+  const { default: teeter } = await import('../src/three/world-data/teeter.json', { with: { type: 'json' } });
+  const views = {
+    spawn: [70, 30, 1.6, 20, 34, 18], shelf: [66, 6, 1.6, -60, -30, 4], pad: [66, 34, 1.6, 82, 8, 23], hill: [66, 20, 1.6, 120, 6, 40], stair: [61, 36.2, 1.6, 20, 36, 12], dike1: [37, 38, 1.6, 38, -10, 18.5],
+    dike2: [8.5, 34, 1.6, 9.5, -22, 12.5], dike3: [-19.5, 34, 1.6, -18, -20, 7], pans: [35, 12, 1.6, -40, -10, 2], wall: [35.4, 10, 1.6, 40, 13, 18], up: [-47, 36.2, 1.6, 40, 20, 18], floor: [-50, 34, 1.6, -58, -30, 5],
+    arena: [-55, -6, 1.6, -56, -70, 9], west: [-60, 10, 1.6, -300, -30, 0], south: [-52, 20, 1.6, -60, 90, 6], ground: [8.6, 26, 1.6, 9.4, 23, 11], crust: [36, 4, 1.6, 31, 1, 16.1], mill: [64, -16, 1.6, 52, -21, 27], over: [-90, 95, '@55', 20, -10, 5], north: [-52, -30, 1.6, -40, -120, 14]
+  };
+  for (const [i, s] of teeter.sites.entries()) {
+    const [x, y, z] = s.pos, fx = (s.approachPos[0] - x) / 4.6, fz = (s.approachPos[2] - z) / 4.6, at = (f, r) => [x + fx * f + fz * r, z + fz * f - fx * r];
+    views[`in${i + 1}`] = [...at(6.6, 1.6), `@${y + 1.6}`, ...at(-3, -0.4), y + 1.7];
+    views[`side${i + 1}`] = [...at(5.0, -4.2), `@${y + 1.6}`, ...at(-1, 6), y + 1.8];
+  }
+  WORLDS.teeter = { unit: 'unit08', views };
 }
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };

@@ -1,0 +1,42 @@
+# Teeter's scanned props, in the order of the squares of props_c / props_n (8 x 6, left to right from the top).
+# name  asset[/the picture taken]  triangles  nodes ("*" all, or a+b)  [bare: only its shape is used, in one of the world's own skins]
+barrel wooden_barrels_01/wooden_barrels_01_barrel01 2600 wooden_barrels_01_barrel01
+barrelb wooden_barrels_01/wooden_barrels_01_barrel02 2600 wooden_barrels_01_barrel02
+staves wooden_barrels_01/wooden_barrels_01_pieces 1500 wooden_barrels_01_piece01
+cask wine_barrel_01 2600 *
+bucket wooden_bucket_01 1500 *
+tub wooden_bucket_02 1700 *
+basket wicker_basket_01 3000 *
+basketb wicker_basket_02 2600 *
+crate wooden_crate_01 1500 *
+crateb wooden_crate_02 1500 *
+spade rusted_spade_01 900 *
+broom wooden_broom/wooden_broom 1800 *
+ladder wooden_ladder 1900 *
+truck hand_truck 2400 *
+lamp Lantern_01/Lantern_01_brass 3400 Lantern_01
+lampb wooden_lantern_01/wooden_lantern_01 2600 *
+oillamp vintage_oil_lamp/vintage_oil_lamp 2000 vintage_oil_lamp
+table wooden_table_02 196 *
+stool wooden_stool_01 1400 *
+# (WoodenChair_01 is left out: its scan is of a chair in pieces)
+chalkboard standing_chalkboard_01/standing_chalkboard_01_board 1600 *
+can watering_can_metal_01 1900 *
+jug metal_jug 1400 *
+jugb jug_01 1300 *
+bench painted_wooden_bench 630 *
+stove barrel_stove 2600 *
+clock mantel_clock_01 2400 mantel_clock_01
+tallclock vintage_grandfather_clock_01/vintage_grandfather_clock_01 2600 *
+hatchet hatchet 700 *
+sledge sledgehammer_01 700 *
+boulder namaqualand_boulder_04 5200 *
+boulderb namaqualand_boulder_02 3600 *
+boulderc namaqualand_boulder_05 3000 *
+stonea namaqualand_rocks_01 620 namaqualand_rocks_02_a
+stoneb namaqualand_rocks_01 620 namaqualand_rocks_02_b
+stonec namaqualand_rocks_01 620 namaqualand_rocks_02_d
+rocka rock_07 1300 *
+branch dry_branches_medium_01 900 dry_branches_medium_01_a
+branchb dry_branches_medium_01 800 dry_branches_medium_01_b
+sack cement_bag 844 * bare

@@ -32,7 +32,7 @@ function arch(A, cx, spring, R, top, { ring = true } = {}) {
   const n = 15;
   for (let i = 0; i < n; i++) {
     const a = Math.PI * (i + 0.5) / n, key = i === 7, r = R + (key ? 0.38 : 0.3), len = key ? 0.92 : 0.66;
-    A.box('coping', [Math.PI * R / n * 1.03, len, T + (key ? 0.36 : 0.2)], [cx + Math.cos(a) * r, spring + Math.sin(a) * r, AQ.z], { rot: [0, 0, a - Math.PI / 2], c: cx < 45 && spring < 20 ? 0.03 : 0 });
+    A.box('coping', [Math.PI * r / n * 0.985, len, T + (key ? 0.36 : 0.2)], [cx + Math.cos(a) * r, spring + Math.sin(a) * r, AQ.z], { rot: [0, 0, a - Math.PI / 2], taper: ['x', r], c: cx < 45 && spring < 20 ? 0.03 : 0 });
   }
 }
 

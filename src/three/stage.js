@@ -102,7 +102,7 @@ const WORLD_MODULES = {
   ember: () => import("./ember.js").then(m => m.prepare().then(() => m.EmberReachWorld)),
   mirrowen: () => import("./mirrowen.js").then(m => m.prepare().then(() => m.MirrowenWorld)),
   kettle: () => import("./kettle.js").then(m => m.prepare().then(() => m.KettleWorld)),
-  teeter: () => import("./teeter.js").then(m => m.TeeterWorld),
+  teeter: () => import("./teeter.js").then(m => m.prepare().then(() => m.TeeterWorld)),
   verdigris: () => import("./verdigris.js").then(m => m.prepare().then(() => m.VerdigrisWorld)),
   brinewire: () => import("./brinewire.js").then(m => m.prepare().then(() => m.BrinewireWorld)),
   quicklight: () => import("./quicklight.js").then(m => m.prepare().then(() => m.QuicklightWorld)),

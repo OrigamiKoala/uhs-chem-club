@@ -43,11 +43,11 @@ function read(dl, asset, names) {
   return m;
 }
 /**
- * @param {{ dl: string, out: string, json: string, grid?: number, pieces: object, bare?: object }} o
+ * @param {{ dl: string, out: string, json: string, grid?: number, rows?: number, pieces: object, bare?: object }} o
  *   pieces — name: [asset, nodes (null: all), triangles, square?], in the order of the sheet's squares, left to right from the top.
  *   bare — the same, for pieces of which only the shape is used (they wear one of the world's own skins).
  */
-export function packProps({ dl, out, json, grid = 4, pieces, bare = {} }) {
+export function packProps({ dl, out, json, grid = 4, rows = grid, pieces, bare = {} }) {
   const chunks = []; let size = 0;
   const put = t => { const b = Buffer.from(t.buffer, t.byteOffset, t.byteLength), o = size, pad = (4 - (b.length % 4)) % 4; chunks.push(b, Buffer.alloc(pad)); size += b.length + pad; return o; };
   const man = {};
@@ -62,7 +62,7 @@ export function packProps({ dl, out, json, grid = 4, pieces, bare = {} }) {
       let a = m.uv[i * 2], b = m.uv[i * 2 + 1]; if (a < -0.001 || a > 1.001 || b < -0.001 || b > 1.001) off++;
       a -= Math.floor(a - 1e-9); b -= Math.floor(b - 1e-9);
       // A glTF's v runs down the picture; the world's pictures are read the right way up, v from the foot.
-      u[i * 2] = Math.round((own ? a : (k % grid + a) / grid) * 65535); u[i * 2 + 1] = Math.round((1 - (own ? b : (Math.floor(k / grid) + b) / grid)) * 65535);
+      u[i * 2] = Math.round((own ? a : (k % grid + a) / grid) * 65535); u[i * 2 + 1] = Math.round((1 - (own ? b : (Math.floor(k / grid) + b) / rows)) * 65535);
     }
     man[name] = { size: hi.map((v, i) => +(v - lo[i]).toFixed(3)), span: +span.toFixed(5), v: nv, t: m.idx.length / 3, p: put(q), n: put(n8), u: put(u), i: put(new Uint16Array(m.idx)) };
     console.log(name.padEnd(11), was, '->', man[name].t, man[name].size.join(' x '), off ? `(${off} uvs wrapped)` : '');
