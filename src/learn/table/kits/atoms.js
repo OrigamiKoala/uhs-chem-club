@@ -219,7 +219,7 @@ function whyNot(plan, a, b, state) {
   if (plan.reason === 'both-give') {
     return shells ? 'Two metals both hand electrons away, so neither takes any.' : 'Both of these give and neither will take.';
   }
-  if (fa && fb) return shells ? 'Both outer shells are already full.' : 'Neither has room for anything more.';
+  if (fa && fb) return shells ? 'Both outer shells are already full.' : 'Neither has space for anything more.';
   if (fa) return shells ? `${cap1(na)}'s outer shell is already full.` : `${cap1(na)} has no room left.`;
   if (fb) return shells ? `${cap1(nb)}'s outer shell is already full.` : `${cap1(nb)} has no room left.`;
   return 'Nothing holds between those two.';
@@ -2080,7 +2080,7 @@ function run(state, fixtureId) {
     // The charged plates: whatever lies in the bed is sent between them. A speck with an electric charge is pulled toward the plate of
     // the opposite sign and is tagged `bent`; a speck with none goes straight on. The speck only says what charge it carries.
     const bed = Object.values(state.pieces).filter(p => p.kind === 'speck' && !p.hidden && p.zone === f.props.bed);
-    if (!bed.length) return { noop: 'Lay some specks in the bed first.' };
+    if (!bed.length) return { noop: 'Place some particles in the bed first.' };
     // Each press is numbered (`flown`), so the picture of the flight plays again for the particles this press sent (`core-scenes.js`).
     const flown = 1 + Math.max(0, ...Object.values(state.pieces).filter(p => p.kind === 'speck').map(p => p.props.flown || 0));
     const stamp = {};

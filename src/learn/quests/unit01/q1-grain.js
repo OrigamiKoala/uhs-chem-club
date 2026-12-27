@@ -295,7 +295,7 @@ export const STAGES = [
     reward: {
       log: 'Three elements found: sodium, magnesium and carbon.',
       title: 'Every Element Has Its Own Atom',
-      body: 'Atoms of one element all have the same mass here, and atoms of different elements differ. Two that look alike can be told apart on a scale.'
+      body: 'Atoms of one element all have the same mass here, and atoms of different elements differ. Two atoms that look alike can be told apart on a scale.'
     }
   },
 
@@ -305,7 +305,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'bond-molecule',
-      body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Lay the Break bonds tool on a dish to break every bond in it.'
+      body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Place the Break bonds tool on a dish to break every bond in it.'
     },
     prompt: 'Which sample has no bonds to break?',
     widget: { type: 'table', label: 'The bench' },
@@ -416,7 +416,7 @@ export const STAGES = [
       log: 'Sample A: $\\ce{H2O}$. Sample B: $\\ce{H2O2}$.',
       title: 'Compounds',
       body: '$\\ce{H2O}$ and $\\ce{H2O2}$ are made of the same two elements in different counts, so they are different compounds.',
-      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water ($\\ce{H2O}$). Right: hydrogen peroxide ($\\ce{H2O2}$) — the same two elements in a different formula.' }
+      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water ($\\ce{H2O}$). Right: hydrogen peroxide ($\\ce{H2O2}$): the same two elements in a different formula.' }
     }
   },
 
@@ -536,7 +536,7 @@ const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays
    each one through the reducer by direct actions, by drag and by two taps, and every
    join in it is the kit's planner saying it holds.

@@ -21,7 +21,7 @@ export default {
     {
       idea: 'strain', title: 'The Tightest Corner', kind: 'pick', touch: ['atom'], cloud: false,
       lead: [
-        { text: 'Four groups round a carbon spread as far apart as they can, about $109.5^\\circ$. In a chain nothing prevents that.', mols: { m: 'CCCC' }, cloud: false },
+        { text: 'Four groups around a carbon spread as far apart as they can, about $109.5^\\circ$. In a chain nothing prevents that.', mols: { m: 'CCCC' }, cloud: false },
         { text: 'A ring of four holds its carbons near $90^\\circ$. The electron pairs of the bonds are pushed together, so the molecule has extra energy. That extra energy is **ring strain**.', mols: { m: 'C1CCC1' }, cloud: false }
       ],
       mols: { a: 'C1CC1CC2CCCC2' },
@@ -72,8 +72,8 @@ export default {
       idea: 'chair', title: 'Straight Up and Down', kind: 'pick', touch: ['atom'], cloud: false,
       lead: [
         { text: 'A ring of six folds into a shape called a chair. Its corners all fit, and no bond stands directly in front of another.', mols: { a: plainChair }, turn: [0, 0], cloud: false },
-        { text: 'Each carbon has two more bonds. One of them points straight up or straight down, in turn round the ring. These six places are **axial**.', mols: { a: plainChair }, mark: plain.axial, cloud: false },
-        { text: 'The other bond points outward, round the edge of the ring. These six places are **equatorial**.', mols: { a: plainChair }, mark: plain.equatorial, cloud: false }
+        { text: 'Each carbon has two more bonds. One of them points straight up or straight down, in turn around the ring. These six places are **axial**.', mols: { a: plainChair }, mark: plain.axial, cloud: false },
+        { text: 'The other bond points outward, around the edge of the ring. These six places are **equatorial**.', mols: { a: plainChair }, mark: plain.equatorial, cloud: false }
       ],
       mols: { a: oxane },
       prompt: 'One corner of this ring is oxygen. Mark every axial hydrogen.',
@@ -82,7 +82,7 @@ export default {
         { when: p => p.sites.some(s => !isH(s)), msg: 'One of those is an atom of the ring itself. Mark hydrogens.' },
         { when: p => p.sites.some(s => six.equatorial.includes(s)), msg: 'One of those points outward from the edge of the ring. An axial bond is upright when the ring lies flat.' }
       ],
-      hints: ['Turn the ring until you see it from its edge.', 'Compare the two hydrogens on each carbon with the direction straight up and down.', 'Each carbon has one, and they point up and down in turn round the ring.'],
+      hints: ['Turn the ring until you see it from its edge.', 'Compare the two hydrogens on each carbon with the direction straight up and down.', 'Each carbon has one, and they point up and down in turn around the ring.'],
       reward: { text: 'Five carbons carry one axial hydrogen each. Oxygen has only two bonds and both are in the ring, so its two places hold lone pairs.' },
       slips: [{ payload: { sites: [...hydrogens(six.axial).slice(1), hydrogens(six.equatorial)[0]] } }, { payload: { sites: hydrogens(six.axial).slice(1) } }]
     },

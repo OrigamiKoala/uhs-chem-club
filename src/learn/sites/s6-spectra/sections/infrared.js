@@ -126,7 +126,7 @@ export default {
       prompt: 'Which molecule gives both of these spectra?',
       answer: { sites: ['a.C1'] },
       misses: [
-        { when: { site: 'c.C1' }, msg: 'Bromine would give two peaks of equal height, and that molecule weighs 136. The pair at 92 and 94 is three to one.' },
+        { when: { site: 'c.C1' }, msg: 'Bromine would give two peaks of equal height, and that molecule has a mass of 136. The pair at 92 and 94 is three to one.' },
         { when: () => true, msg: 'The mass fits, and so does the chlorine. But that molecule has no carbonyl to give the dip at 1735.' }
       ],
       hints: ['Look at the pair of peaks furthest right on the mass sheet.', 'Compare the heights of that pair with the patterns of chlorine and bromine.', 'Then look for the group that gives the deepest dip on the infrared sheet.'],

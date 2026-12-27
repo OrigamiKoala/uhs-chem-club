@@ -89,8 +89,8 @@ export default {
       options: [{ id: 'mid', mols: { a: 'C=C[CH+]O' } }, { id: 'far', mols: { a: '[CH2+]C=CO' } }, { id: 'yes', mols: { a: 'C=CC=[OH+]' } }],
       answer: { choice: 'yes' }, after: { mols: { a: 'C=CC=[OH+]' } },
       misses: [
-        { when: { choice: 'mid' }, msg: 'Count the electrons round the charged carbon there: three bonds hold six.' },
-        { when: { choice: 'far' }, msg: 'Count the electrons round the charged carbon at the end: three bonds hold six.' }
+        { when: { choice: 'mid' }, msg: 'Count the electrons around the charged carbon there: three bonds hold six.' },
+        { when: { choice: 'far' }, msg: 'Count the electrons around the charged carbon at the end: three bonds hold six.' }
       ],
       hints: ['Look at the atom that carries the charge in each drawing.', 'Compare how many electrons surround that atom.', 'Full shells come first, even when the charge is then on an atom that pulls hard.'],
       reward: { text: 'Here every atom has a full shell, and that matters more than which atom has the charge. In the other two, a carbon has only six electrons.' },
@@ -104,9 +104,9 @@ export default {
       misses: [
         { when: { first: 'a.C1' }, msg: 'In the first one you tapped, a carbon has three bonds and no pair. That is only six electrons.' },
         { when: { first: 'c.C1' }, msg: 'All shells are full in the first one you tapped, but it has two charges. Another has full shells and none.' },
-        { when: { first: 'b.C1' }, msg: 'The first one is right. In the other two, count the electrons round each charged atom.' }
+        { when: { first: 'b.C1' }, msg: 'The first one is right. In the other two, count the electrons around each charged atom.' }
       ],
-      hints: ['Count the electrons round each atom, two for every bond.', 'Compare the drawings with full shells first, and the charges after that.', 'A drawing with a carbon short of electrons counts least.'],
+      hints: ['Count the electrons around each atom, two for every bond.', 'Compare the drawings with full shells first, and the charges after that.', 'A drawing with a carbon short of electrons counts least.'],
       reward: { text: 'The first has full shells and no charges. The second has full shells and two charges. The third has two charges and a carbon with only six electrons.' },
       slips: [{ payload: { sites: ['a.C1', 'c.C1', 'b.C1'] } }, { payload: { sites: ['b.C1', 'a.C1', 'c.C1'] } }, { payload: { sites: ['c.C1', 'b.C1', 'a.C1'] } }]
     },
@@ -125,7 +125,7 @@ export default {
       slips: [{ payload: { sites: ['a.N2'] } }, { payload: { sites: ['a.O1'] } }]
     },
     {
-      idea: 'bestdrawing', title: 'Round the Ring', kind: 'pick', touch: ['atom'], view: D, hide: ['map'],
+      idea: 'bestdrawing', title: 'Around the Ring', kind: 'pick', touch: ['atom'], view: D, hide: ['map'],
       mols: { a: '[O-]C1=CC=CC=C1' },
       after: { play: [[{ from: 'a.O1:lp', to: 'a.C1-a.O1' }, { from: 'a.C1-a.C2', to: 'a.C2' }], [{ from: 'a.C2:lp', to: 'a.C2-a.C3' }, { from: 'a.C3-a.C4', to: 'a.C4' }], [{ from: 'a.C4:lp', to: 'a.C4-a.C5' }, { from: 'a.C5-a.C6', to: 'a.C6' }]] },
       prompt: 'Resonance spreads this charge from oxygen into the ring. Mark every ring carbon that carries it in one of the drawings.',
@@ -134,7 +134,7 @@ export default {
         { when: { site: 'a.O1' }, msg: 'Oxygen carries the charge in the drawing you see. The question asks about the carbons of the ring.' },
         { when: { site: 'a.C1' }, msg: 'One you marked is joined to oxygen. It takes in a new bond as the pair comes in, and lets another go, so no pair stays on it.' },
         { when: p => p.sites.some(s => ['a.C3', 'a.C5'].includes(s)), msg: 'Move the pair one step at a time. Each step takes it past one carbon and leaves it on the next.' },
-        { when: p => p.sites.length < 3, msg: 'The charge does reach the ones you marked. It can move further, or start round the other way.' }
+        { when: p => p.sites.length < 3, msg: 'The charge does reach the ones you marked. It can move further, or start around the other way.' }
       ],
       hints: ['Start with an arrow from a lone pair on oxygen into the bond next to it.', 'Compare which carbon has to give up a pair, and where that pair settles.', 'From there, repeat the same two arrows until you are back at oxygen.'],
       reward: { text: 'Each step moves the charge two atoms along, so it lands on every second carbon. The real ion has it on oxygen and on these three at once.' },

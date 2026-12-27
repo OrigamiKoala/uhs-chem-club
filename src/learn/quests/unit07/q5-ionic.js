@@ -116,7 +116,7 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'When an ionic compound dissolves in water, its ions separate and move freely through the water. Each bottle holds a clear solution of dissolved ions.'
       },
-      prompt: 'Mix the two solutions and filter them — what do you find on the paper?',
+      prompt: 'Mix the two solutions and filter them: what do you find on the paper?',
       widget,
       table: tbl({
         pieces: [
@@ -129,7 +129,7 @@ export const STAGES = [
       hints: [
         'Watch what happens inside the flask when the two clear solutions meet.',
         'Watch the flask and the filter paper before and after each step.',
-        'If the liquid turns cloudy, a solid formed — filtering lifts it onto the paper.'
+        'If the liquid turns cloudy, a solid formed: filtering lifts it onto the paper.'
       ],
       check(state) {
         const r = ionPotRead(state.table, 'pot');
@@ -235,7 +235,7 @@ export const STAGES = [
     return {
       id: 's4-rules',
       title: 'Four Mixtures',
-      prompt: 'Test all four mixtures — which ions stay dissolved in every single one?',
+      prompt: 'Test all four mixtures: which ions stay dissolved in every single one?',
       widget,
       table: tbl({
         pieces: pucks(POOL.map(id => [`p${id}`, id]), 61, 12, 14.5),
@@ -277,7 +277,7 @@ export const STAGES = [
     return {
       id: 's5-clear',
       title: 'Clear and Still Reacting',
-      prompt: 'Nothing turns cloudy when $\\ce{HCl}$ and $\\ce{NaOH}$ mix — which ions reacted and what new molecule formed?',
+      prompt: 'Nothing turns cloudy when $\\ce{HCl}$ and $\\ce{NaOH}$ mix: which ions reacted and what new molecule formed?',
       widget,
       table: tbl({
         pieces: [
@@ -426,7 +426,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$',
         title: 'Net Ionic Equation',
-        body: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$. Here (aq) means dissolved in water and (s) means solid. $\\ce{K+}$ and $\\ce{NO3-}$ are spectator ions — ions that stay dissolved without reacting — so the net ionic equation leaves them out.'
+        body: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$. Here (aq) means dissolved in water and (s) means solid. $\\ce{K+}$ and $\\ce{NO3-}$ are spectator ions: ions that stay dissolved without reacting: so the net ionic equation leaves them out.'
       }
     };
   })()

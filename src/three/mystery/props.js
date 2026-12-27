@@ -195,7 +195,10 @@ B.crates = (kit, { n = 3, tag = 0xc9a23a, wrapped = false } = {}) => {
     add(g, new THREE.BoxGeometry(0.5, 0.18, 0.01), kit.paint(tag), [x, y + 0.45, z + 0.405], { kit, shadow: false });
     if (wrapped) add(g, new THREE.BoxGeometry(0.96, 0.86, 0.86), kit.plastic(), [x, y + 0.4, z], { kit, shadow: false });
   }
-  return { group: g, parts: {}, focus: [0, 0.7, 0.3], radius: 1.2 };
+  const top = new THREE.Object3D();
+  top.position.set(0, 1.5, 0.1);
+  g.add(top);
+  return { group: g, parts: { top }, focus: [0, 0.7, 0.3], radius: 1.2 };
 };
 
 /** A shallow pool in a kerb. opts: r, liquid, cloudy */
@@ -343,7 +346,10 @@ B.icewall = (kit) => {
   add(g, new THREE.BoxGeometry(3.2, 1.8, 1.2), kit.ice(), [0, 0.9, 0], { kit, shadow: false });
   add(g, new THREE.BoxGeometry(3.22, 0.05, 1.22), kit.frost(), [0, 1.8, 0], { kit, shadow: false });
   add(g, new THREE.BoxGeometry(0.8, 0.5, 0.5), kit.ice(), [1.9, 0.25, 0.3], { kit, shadow: false, rot: [0, 0.4, 0.2] });
-  return { group: g, parts: {}, focus: [0, 1.0, 0.6], radius: 1.9 };
+  const top = new THREE.Object3D();
+  top.position.set(0, 1.85, 0);
+  g.add(top);
+  return { group: g, parts: { top }, focus: [0, 1.0, 0.6], radius: 1.9 };
 };
 
 /** A salt bin with its doors torn open. */
@@ -361,7 +367,10 @@ B.bin = (kit, { specks = null } = {}) => {
       add(g, s.clone(), kit.paint(specks), [Math.cos(a) * r, 0.13, 1.1 + Math.sin(a) * r * 0.8], { kit, shadow: false });
     }
   }
-  return { group: g, parts: {}, focus: [0, 0.5, 0.6], radius: 1.7 };
+  const centre = new THREE.Object3D();
+  centre.position.set(0, 0.25, 1.0);
+  g.add(centre);
+  return { group: g, parts: { centre, r: 0.7 }, focus: [0, 0.5, 0.6], radius: 1.7 };
 };
 
 /** A gas cylinder on a cradle. opts: hot (a skin that glows and shimmers) */
@@ -401,7 +410,10 @@ B.ingots = (kit, { rows = 4 } = {}) => {
     add(g, bar.clone(), kit.steel(), [x - 0.6, 0.06 + r * 0.12, z], { kit, rot: [0, turn, 0] });
   }
   add(g, new THREE.ConeGeometry(0.6, 0.5, 14), kit.rust(), [0.6, 0.25, 0], { kit });
-  return { group: g, parts: {}, focus: [0, 0.4, 0], radius: 1.2 };
+  const top = new THREE.Object3D();
+  top.position.set(-0.2, 0.6, 0);
+  g.add(top);
+  return { group: g, parts: { top }, focus: [0, 0.4, 0], radius: 1.2 };
 };
 
 /** A beam pump nodding on a pond's edge. */
@@ -440,7 +452,10 @@ B.iceboat = (kit) => {
   add(g, new THREE.BoxGeometry(2.6, 0.5, 0.9), kit.wood(), [0, 0.5, 0], { kit, rot: [0, 0, 0.08] });
   add(g, new THREE.ConeGeometry(0.45, 0.8, 4), kit.wood(), [1.6, 0.52, 0], { kit, rot: [0, Math.PI / 4, -Math.PI / 2] });
   add(g, new THREE.BoxGeometry(3.6, 0.04, 2.0), kit.frost(), [0, 0.51, 0], { kit, shadow: false });
-  return { group: g, parts: {}, focus: [0, 0.5, 0], radius: 2.0 };
+  const top = new THREE.Object3D();
+  top.position.set(0, 0.65, 0);
+  g.add(top);
+  return { group: g, parts: { top }, focus: [0, 0.5, 0], radius: 2.0 };
 };
 
 /** A radiation counter on a tripod, its needle twitching. */
@@ -484,7 +499,10 @@ B.jars = (kit, { colors = [0x5d8db0, 0x6aa07c, 0xc8c2a0] } = {}) => {
     add(g, new THREE.CylinderGeometry(0.11, 0.11, 0.3, 12), kit.glass(), [x, 1.05, 0], { kit, shadow: false });
     add(g, new THREE.CylinderGeometry(0.1, 0.1, 0.22, 12), kit.liquid(c), [x, 1.01, 0], { kit });
   });
-  return { group: g, parts: {}, focus: [0, 1.0, 0], radius: 0.8 };
+  const top = new THREE.Object3D();
+  top.position.set(0, 1.22, 0);
+  g.add(top);
+  return { group: g, parts: { top }, focus: [0, 1.0, 0], radius: 0.8 };
 };
 
 /** A slab of tar-black swamp oil seeping from a cut pipe. */
@@ -681,6 +699,110 @@ B.shieldCask = (kit) => {
   top.position.set(0, 1.54, 0);
   g.add(top);
   return { group: g, parts: { skin, top }, focus: [0, 0.86, 0.2], radius: 1.05 };
+};
+
+/** Twin glass-walled steel troughs for side-by-side acid runoff, corrosion, and color-changing indicator strips. */
+B.acidTrough = (kit, { liquidA = 0x78a142, liquidB = 0x5c8478, stripColor = 0xd6c88a, corroded = true } = {}) => {
+  const g = new THREE.Group();
+  const makeTrough = (x, col, lvl, eat) => {
+    add(g, new THREE.BoxGeometry(0.68, 0.34, 0.68), kit.darkSteel(), [x, 0.17, 0], { kit });
+    add(g, new THREE.BoxGeometry(0.66, 0.56, 0.64), kit.glass(), [x, 0.62, 0], { kit, shadow: false });
+    const liq = part(add(g, new THREE.BoxGeometry(0.6, lvl * 0.48, 0.58), kit.own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.88 })), [x, 0.36 + (lvl * 0.48) / 2, 0], { kit }));
+    const strip = part(add(g, new THREE.BoxGeometry(0.08, 0.42, 0.02), kit.own(new THREE.MeshStandardMaterial({ color: stripColor, roughness: 0.8 })), [x + 0.12, 0.72, 0.34], { kit, shadow: false }));
+    if (eat) add(g, new THREE.BoxGeometry(0.14, 0.36, 0.14), kit.verdigris(), [x - 0.16, 0.68, 0.0], { kit });
+    return { liq, strip };
+  };
+  const a = makeTrough(-0.42, liquidA, 0.82, corroded);
+  const b = makeTrough(0.42, liquidB, 0.78, false);
+  const centre = new THREE.Object3D();
+  centre.position.set(-0.42, 0.76, 0);
+  g.add(centre);
+  const top = new THREE.Object3D();
+  top.position.set(-0.42, 0.92, 0);
+  g.add(top);
+  const spout = new THREE.Object3D();
+  spout.position.set(0.42, 0.78, 0.25);
+  g.add(spout);
+  return { group: g, parts: { liqA: a.liq, liqB: b.liq, strip: a.strip, centre, top, spout, r: 0.28 }, focus: [0, 0.68, 0.15], radius: 0.95 };
+};
+
+/** Dual pressurized gas chambers with flexing bellows diaphragm, pinhole nozzles, and live gauge needle. */
+B.gasRig = (kit, { frost = false, hot = false } = {}) => {
+  const g = new THREE.Group();
+  const body = frost ? kit.frost() : kit.steel();
+  add(g, new THREE.BoxGeometry(1.4, 0.14, 0.8), kit.darkSteel(), [0, 0.07, 0], { kit });
+  // Flexing cylindrical chamber (left)
+  const chamber = part(add(g, new THREE.CylinderGeometry(0.32, 0.32, 1.0, 18), body, [-0.34, 0.64, 0], { kit }));
+  chamber.userData.noMerge = true;
+  add(g, new THREE.TorusGeometry(0.33, 0.035, 6, 18), kit.darkSteel(), [-0.34, 0.36, 0], { kit, rot: [Math.PI / 2, 0, 0] });
+  add(g, new THREE.TorusGeometry(0.33, 0.035, 6, 18), kit.darkSteel(), [-0.34, 0.92, 0], { kit, rot: [Math.PI / 2, 0, 0] });
+  // Side chamber with twin pinhole nozzles (right)
+  add(g, new THREE.CylinderGeometry(0.24, 0.24, 0.95, 16), kit.paint(0x3f4e5c), [0.38, 0.62, 0], { kit });
+  add(g, new THREE.CylinderGeometry(0.04, 0.06, 0.18, 10), kit.darkSteel(), [0.38, 0.84, 0.28], { kit, rot: [Math.PI / 2, 0, 0] });
+  add(g, new THREE.CylinderGeometry(0.04, 0.06, 0.18, 10), kit.darkSteel(), [-0.34, 0.84, 0.36], { kit, rot: [Math.PI / 2, 0, 0] });
+  // Gauge facing player
+  add(g, new THREE.CylinderGeometry(0.16, 0.16, 0.06, 16), kit.darkSteel(), [0.02, 1.28, 0.04], { kit, rot: [Math.PI / 2, 0, 0] });
+  add(g, new THREE.CircleGeometry(0.13, 16), kit.salt(), [0.02, 1.28, 0.075], { kit, shadow: false });
+  const needle = new THREE.Group();
+  needle.position.set(0.02, 1.28, 0.082);
+  needle.userData.noMerge = true;
+  part(add(needle, new THREE.BoxGeometry(0.01, 0.11, 0.005), kit.paint(0x8c2a1e), [0, 0.048, 0], { kit }));
+  g.add(needle);
+  const parts = { chamber, needle };
+  if (hot) parts.skin = part(add(g, new THREE.CylinderGeometry(0.335, 0.335, 0.42, 16, 1, true), kit.hot(), [-0.34, 0.64, 0], { kit }));
+  parts.jetA = new THREE.Object3D(); parts.jetA.position.set(-0.34, 0.84, 0.44); g.add(parts.jetA);
+  parts.jetB = new THREE.Object3D(); parts.jetB.position.set(0.38, 0.84, 0.36); g.add(parts.jetB);
+  parts.top = new THREE.Object3D(); parts.top.position.set(0, 1.15, 0); g.add(parts.top);
+  return { group: g, parts, focus: [0, 0.82, 0.25], radius: 0.95 };
+};
+
+/** Assay tray with twin glass reaction flasks capable of color shifts, precipitation, and bubbling. */
+B.reactTray = (kit, { liquidA = 0x5c94b8, liquidB = 0xc9a86a, sediment = false, hot = false } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(1.36, 0.12, 0.72), kit.darkSteel(), [0, 0.06, 0], { kit });
+  const makeFlask = (x, col) => {
+    add(g, new THREE.CylinderGeometry(0.12, 0.28, 0.56, 16), kit.glass(), [x, 0.4, 0], { kit, shadow: false });
+    add(g, new THREE.CylinderGeometry(0.09, 0.09, 0.24, 12), kit.glass(), [x, 0.8, 0], { kit, shadow: false });
+    const liq = part(add(g, new THREE.CylinderGeometry(0.16, 0.25, 0.32, 16), kit.own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.18, metalness: 0, transparent: true, opacity: 0.9 })), [x, 0.28, 0], { kit }));
+    if (sediment) add(g, new THREE.CylinderGeometry(0.22, 0.24, 0.07, 14), kit.salt(), [x, 0.15, 0], { kit });
+    return liq;
+  };
+  const liqA = makeFlask(-0.34, liquidA);
+  const liqB = makeFlask(0.34, liquidB);
+  const parts = { liqA, liqB };
+  if (hot) parts.skin = part(add(g, new THREE.CylinderGeometry(0.31, 0.31, 0.18, 16, 1, true), kit.hot(), [-0.34, 0.21, 0], { kit }));
+  parts.topA = new THREE.Object3D(); parts.topA.position.set(-0.34, 0.92, 0); g.add(parts.topA);
+  parts.topB = new THREE.Object3D(); parts.topB.position.set(0.34, 0.92, 0); g.add(parts.topB);
+  parts.centre = new THREE.Object3D(); parts.centre.position.set(-0.34, 0.44, 0); g.add(parts.centre);
+  parts.r = 0.2;
+  return { group: g, parts, focus: [0, 0.56, 0.1], radius: 0.85 };
+};
+
+/** Clear electrolytic cell with copper/zinc electrodes, bubbling bath, copper plating color shift, and live lamp. */
+B.electroCell = (kit, { liquid = 0x42877f } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(1.25, 0.12, 0.72), kit.wood(), [0, 0.06, 0], { kit });
+  add(g, new THREE.BoxGeometry(1.06, 0.62, 0.58), kit.glass(), [0, 0.43, 0], { kit, shadow: false });
+  const bath = part(add(g, new THREE.BoxGeometry(1.0, 0.44, 0.52), kit.own(new THREE.MeshStandardMaterial({ color: liquid, roughness: 0.15, transparent: true, opacity: 0.8 })), [0, 0.35, 0], { kit }));
+  const anode = part(add(g, new THREE.BoxGeometry(0.16, 0.68, 0.08), kit.zinc(), [-0.28, 0.56, 0], { kit }));
+  const cathode = part(add(g, new THREE.BoxGeometry(0.16, 0.68, 0.08), kit.own(new THREE.MeshStandardMaterial({ color: 0x9aa1a6, roughness: 0.4, metalness: 0.75 })), [0.28, 0.56, 0], { kit }));
+  add(g, new THREE.BoxGeometry(0.68, 0.04, 0.04), kit.rubber(), [0, 0.94, 0], { kit });
+  const lamp = part(add(g, new THREE.SphereGeometry(0.06, 10, 8), kit.lit(0xf5b742), [0, 1.06, 0], { kit }));
+  const lead = new THREE.Object3D(); lead.position.set(0.28, 0.92, 0.05); g.add(lead);
+  const centre = new THREE.Object3D(); centre.position.set(0, 0.58, 0); g.add(centre);
+  return { group: g, parts: { bath, anode, cathode, lamp, lead, centre, r: 0.35 }, focus: [0, 0.62, 0.15], radius: 0.88 };
+};
+
+/** Magnetic separator arch over an ore tray that lifts dark filings toward its glowing coil. */
+B.magSorter = (kit) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(1.4, 0.14, 0.8), kit.darkSteel(), [0, 0.07, 0], { kit });
+  add(g, new THREE.CylinderGeometry(0.45, 0.55, 0.16, 16), kit.salt(), [0, 0.2, 0], { kit });
+  for (const x of [-0.52, 0.52]) add(g, new THREE.BoxGeometry(0.14, 1.32, 0.14), kit.darkSteel(), [x, 0.74, 0], { kit });
+  add(g, new THREE.BoxGeometry(1.18, 0.16, 0.16), kit.darkSteel(), [0, 1.4, 0], { kit });
+  const coil = part(add(g, new THREE.CylinderGeometry(0.28, 0.28, 0.24, 18), kit.lit(0xab5722), [0, 1.18, 0], { kit }));
+  const pole = new THREE.Object3D(); pole.position.set(0, 1.05, 0); g.add(pole);
+  return { group: g, parts: { coil, pole }, focus: [0, 0.78, 0.1], radius: 0.95 };
 };
 
 /**

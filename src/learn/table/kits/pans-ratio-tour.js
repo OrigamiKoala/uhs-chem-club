@@ -18,7 +18,7 @@ addTourText({
   },
   'pans:qk': {
     title: 'Test vessel and gauge', dials: false,
-    text: f => `Lay a mixture card in the slot and the vessel shows a bar for each substance in it. The scale on the right sets the reaction's ratio for this mixture, the marker, against the line for K. Each tick is a tenfold step. Press "${f.runLabel}" to leave the mixture alone until it settles; a line across each bar then marks where that amount began${f.props?.q ? '. The marker is Q, the ratio of a mixture that may not have settled' : ''}.`
+    text: f => `Place a mixture card in the slot and the vessel shows a bar for each substance in it. The scale on the right sets the reaction's ratio for this mixture, the marker, against the line for K. Each tick is a tenfold step. Press "${f.runLabel}" to leave the mixture alone until it settles; a line across each bar then marks where that amount began${f.props?.q ? '. The marker is Q, the ratio of a mixture that may not have settled' : ''}.`
   }
 }, {
   rtile: ['Tiles', 'Each card is one substance of the reaction. Drag a card into a place on the ratio board, above or below the line, or tap the card and then the place. The ratio board changes its answers at once, and a card taken out leaves the place empty.'],

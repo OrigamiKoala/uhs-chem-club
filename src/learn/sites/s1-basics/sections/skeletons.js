@@ -23,13 +23,13 @@ export default {
       slips: [{ payload: { sites: ['a.C1', 'a.C2'] } }, { payload: { sites: ['a.C5'] } }]
     },
     {
-      idea: 'corners', title: 'Hydrogens Round a Ring', kind: 'pick', touch: ['atom'], view: D, cloud: false,
+      idea: 'corners', title: 'Hydrogens Around a Ring', kind: 'pick', touch: ['atom'], view: D, cloud: false,
       mols: { a: 'C1=CCCCC1' }, after: { mols: { a: 'C1=CCCCC1' } },
       prompt: 'Mark every carbon in this ring that holds exactly one hydrogen.',
       answer: { sites: ['a.C1', 'a.C2'] },
       misses: [
         { when: ends(['a.C3', 'a.C4', 'a.C5', 'a.C6']), msg: 'One of the corners you marked has two single lines, so two of its bonds are left for hydrogen.' },
-        { when: p => p.sites.length === 1, msg: 'That one does. One more corner has the same lines round it.' }
+        { when: p => p.sites.length === 1, msg: 'That one does. One more corner has the same lines around it.' }
       ],
       hints: ['Count the lines at each corner of the ring.', 'Compare a corner on the double bond with a corner opposite it.', 'A corner that shows three bonds has one left for hydrogen.'],
       reward: { text: 'Each carbon of the double bond shows three bonds, two to one neighbor and one to the other. One hydrogen makes four.' },

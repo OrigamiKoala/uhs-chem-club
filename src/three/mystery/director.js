@@ -46,8 +46,12 @@ const CSS = `
 #intro-bars .bar.top { top: 0; transform: translateY(-100%); }
 #intro-bars .bar.bottom { bottom: 0; transform: translateY(100%); }
 #intro-bars.on .bar { transform: none; }
-#intro-bars .skip { position: absolute; right: 16px; bottom: calc(9vh - 34px); pointer-events: auto; background: none; border: 1px solid rgba(214,196,168,0.25);
-  color: var(--text-muted); font-family: var(--font-mono, monospace); font-size: var(--fs-label); letter-spacing: 0.1em; padding: 4px 10px; cursor: pointer; }
+#intro-bars .skip { position: absolute; right: 16px; bottom: calc(9vh - 34px); pointer-events: auto; background-color: var(--plate-300); background-image: var(--grain); border: 1px solid var(--border-durasteel);
+  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -2px 0 var(--seam-dark), 0 1px 0 rgba(0, 0, 0, 0.8);
+  color: var(--text-secondary); font-family: var(--font-display); font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; cursor: pointer;
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear; }
+#intro-bars .skip:hover { background-color: var(--plate-400); color: var(--text-bright); border-color: rgba(229, 155, 36, 0.45); }
+#intro-bars .skip:active { background-color: var(--plate-200); transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.65); }
 body.intro-playing .touch-controls { display: none; }
 #intro-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1002; transition: opacity 0.45s ease; }
 `;
@@ -113,6 +117,7 @@ export class Director {
     this.skipping = false;
     this.ending = false;
     this.actors = new Map();
+    this._walks = new Map();
     this.active = true;
     const cam = this.stage.camera;
     this.camPos = cam.position.clone();
@@ -153,6 +158,7 @@ export class Director {
     // Anything still moving (a walk that was not waited on) stops here, so it never carries into the next scene.
     for (const t of this.tickers) t.resolve();
     this.tickers = [];
+    this._walks?.clear();
     closeLineCard();
     if (d) d.fade.style.opacity = '1';
     await sleep(480);
@@ -269,7 +275,7 @@ export class Director {
     }
     const a = this.actors.get(name);
     const [x, z] = this.point(name);
-    const h = a ? (a.kind === 'npc' ? 1.55 : 1.5) : EYE - 0.2;
+    const h = a ? (a.kind === 'npc' ? 1.48 : 1.5) : EYE - 0.2;
     return new THREE.Vector3(x, this.world.getTerrainHeight(x, z) + h, z);
   }
 
@@ -316,10 +322,10 @@ export class Director {
       case 'place': {
         const a = this.actor(step.who);
         if (!a) return;
-        // Someone walking up comes from wherever they are, when that is within a short walk; otherwise from 'meet'.
+        // Someone walking up comes from wherever they are when within 10 m; otherwise start them at 'meet' so they arrive promptly.
         if (step.at === 'meet' && a.kind === 'npc') {
           const p = this.crew.grid.path([a.m.x, a.m.z], this.nearPlayer());
-          if (p && length(p) <= 30 && length(p) >= 3) { a.m.state = 'act'; a.m.act = 'idle'; a.m.speed = 0; return; }
+          if (p && length(p) <= 10 && length(p) >= 2.5) { a.m.state = 'act'; a.m.act = 'idle'; a.m.speed = 0; return; }
         }
         const [x, z] = this.point(step.at);
         const face = step.face ? this.point(step.face) : [this.camPos.x, this.camPos.z];
@@ -356,6 +362,10 @@ export class Director {
             this._lookWant.copy(lookAt ? this.point3(lookAt) : new THREE.Vector3(ahead[0], this.camPos.y - 0.15, ahead[1]));
           });
           if (step.wait !== false) await p;
+          else {
+            this._walks.set('cam', p);
+            p.finally(() => { if (this._walks.get('cam') === p) this._walks.delete('cam'); });
+          }
           return;
         }
         const a = this.actor(step.who);
@@ -363,6 +373,10 @@ export class Director {
         const path = this.pathFor(this.xzOf(a), this.point(step.to));
         const p = this.walkActor(a, path, speed, step.face);
         if (step.wait !== false) await p;
+        else {
+          this._walks.set(step.who, p);
+          p.finally(() => { if (this._walks.get(step.who) === p) this._walks.delete(step.who); });
+        }
         return;
       }
       case 'follow': {
@@ -403,20 +417,35 @@ export class Director {
       case 'say': {
         const who = step.who || 'vess';
         const a = who.startsWith('npc:') ? this.actor(who) : null;
+        // Wait for any in-flight walk for the speaker or the camera so nobody speaks from 20 m away.
+        const pendingSpeaker = this._walks?.get(who);
+        if (pendingSpeaker) await pendingSpeaker;
+        const pendingCam = this._walks?.get('cam');
+        if (pendingCam) await pendingCam;
         // A voice: one of the crew calling from out of sight, who is not moved by the scene.
         const voice = who.startsWith('voice:') ? this.crew.sim.member(who.slice(6))?.def : null;
         const name = a ? a.name : voice ? voice.name : who === 'vess' ? 'Vess' : step.name || '';
         const role = a ? a.role : voice ? voice.role : who === 'vess' ? 'On the wrist link' : step.role || '';
         const lines = step.ask ? [...(step.lines || []), ...splitSentences(this.ask)] : step.lines || [];
         if (!lines.length) return;
-        if (a?.kind === 'npc') a.m.talking = true;
+        if (a?.kind === 'npc') {
+          a.m.talking = true;
+          const want = Math.atan2(this.camPos.x - a.m.x, this.camPos.z - a.m.z);
+          if (Math.abs(wrap(want - a.m.yaw)) > 0.6) a.m.yaw = want;
+        }
         const turning = a?.kind === 'npc' ? this.tick(() => {
           const m = a.m;
           const want = Math.atan2(this.camPos.x - m.x, this.camPos.z - m.z);
-          m.yaw = wrap(m.yaw + wrap(want - m.yaw) * 0.15);
+          m.yaw = wrap(m.yaw + wrap(want - m.yaw) * 0.35);
           return !a.m.talking;
         }) : null;
-        if (step.look !== false && a) { this.lookRate = 2.2; this._lookWant.copy(this.point3(who)); }
+        if (step.look !== false && a) {
+          this.lookRate = 5.5;
+          this._lookWant.copy(this.point3(who));
+          // Give the camera a short beat to frame the speaker's face before the line card appears.
+          let settle = 0.35;
+          await this.tick(dt => (settle -= dt) <= 0);
+        }
         await new Promise(resolve => {
           if (this.skipping) { resolve(); return; }
           openLineCard({ name, role, lines, onClose: resolve });

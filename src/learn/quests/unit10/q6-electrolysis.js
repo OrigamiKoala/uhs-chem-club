@@ -123,7 +123,7 @@ export const STAGES = [
             { p: 30, n: 35, charge: 2, label: 'Zn²⁺' },
             { p: 30, n: 35, label: 'Zn' }
           ],
-          caption: 'Left: a zinc ion. Right: the ion after the supply pushes two electrons onto it, now a zinc atom.'
+          caption: 'Left: a zinc ion. Right: the ion after the power supply drives two electrons onto it, now a zinc atom.'
         }
       };
     }
@@ -284,7 +284,7 @@ export const STAGES = [
       return {
         log: 'The plated mass followed the charge, the electrons per atom and the molar mass.',
         title: "Faraday's Law",
-        body: `${fmt(q, 0)} C is ${fmt(mol, 4)} mol of electrons, which plates ${fmt(mol / 2, 4)} mol (${fmt(faradayMass(S4.I, t, 'cu'), 2)} g) of copper. Mass plated is proportional to charge passed—Faraday's law.`,
+        body: `${fmt(q, 0)} C is ${fmt(mol, 4)} mol of electrons, which plates ${fmt(mol / 2, 4)} mol (${fmt(faradayMass(S4.I, t, 'cu'), 2)} g) of copper. Mass plated is proportional to charge passed: Faraday's law.`,
         math: {
           find: `the grams of copper plated by ${fmt(S4.I, 2)} A for ${fmt(S4.minutes, 1)} minutes`,
           key: PLATE_KEY,
@@ -332,7 +332,7 @@ export const STAGES = [
       return {
         log: 'Cells in a chain added their voltages until the water cell gave gas.',
         title: 'Coupled Reactions',
-        body: `One cell gives ${voltText(cellE0('cu', 'zn'))} V—below the ${voltText(WATER_BACK_VOLTAGE)} V water needs—while ${k} cells give ${voltText(w.V)} V and split water. A spontaneous reaction can drive a nonspontaneous one.`
+        body: `One cell gives ${voltText(cellE0('cu', 'zn'))} V: below the ${voltText(WATER_BACK_VOLTAGE)} V water needs: while ${k} cells give ${voltText(w.V)} V and split water. A spontaneous reaction can drive a nonspontaneous one.`
       };
     }
   },
@@ -427,7 +427,7 @@ export const STAGES = [
       return {
         log: 'The mass on the plate gave the current that made it.',
         title: "Faraday's Law Backwards",
-        body: `${fmt(g, 3)} g of nickel is ${fmt(mol, 5)} mol, needing ${fmt(mol * 2, 5)} mol of electrons (${fmt(mol * 2 * 96485, 0)} C). Over ${S8.t} s that is ${fmt(currentFor('ni', g, S8.t), 2)} A—Faraday's law works in reverse too.`,
+        body: `${fmt(g, 3)} g of nickel is ${fmt(mol, 5)} mol, needing ${fmt(mol * 2, 5)} mol of electrons (${fmt(mol * 2 * 96485, 0)} C). Over ${S8.t} s that is ${fmt(currentFor('ni', g, S8.t), 2)} A: Faraday's law works in reverse too.`,
         math: {
           find: `the current that plated ${fmt(g, 3)} g of nickel in ${S8.t} s`,
           steps: [

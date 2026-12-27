@@ -67,7 +67,7 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'hard-soft',
-        body: 'An ion\'s electrons form a cloud round its nucleus. A hard ion is small and highly charged and holds its cloud tightly, so it barely stretches near a charge; a soft ion is large, with a loose cloud that stretches easily.'
+        body: 'An ion\'s electrons form a cloud around its nucleus. A hard ion is small and highly charged and holds its cloud tightly, so it barely stretches near a charge; a soft ion is large, with a loose cloud that stretches easily.'
       },
       prompt: 'Which of these ions are hard and which are soft?',
       widget,

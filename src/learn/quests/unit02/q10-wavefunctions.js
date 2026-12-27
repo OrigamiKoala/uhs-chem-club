@@ -100,11 +100,11 @@ export const STAGES = [
           },
           {
             title: 'Electrons as Standing Waves',
-            body: 'An electron around a nucleus behaves like a standing wave called a wavefunction ($\\psi$). Its $+$ and $-$ labels only mean the up and down sides of the wave — they are NOT positive or negative electric charge.'
+            body: 'An electron around a nucleus behaves like a standing wave called a wavefunction ($\\psi$). Its $+$ and $-$ labels only mean the up and down sides of the wave: they are NOT positive or negative electric charge.'
           },
           {
             title: 'From Wave to Cloud',
-            body: 'Where the wave reaches far from zero — whether on the $+$ side or the $-$ side — the electron is found often. Where the wave crosses zero, the electron is never found: that is the node.'
+            body: 'Where the wave reaches far from zero: whether on the $+$ side or the $-$ side: the electron is found often. Where the wave crosses zero, the electron is never found: that is the node.'
           }
         ]
       },
@@ -154,7 +154,7 @@ export const STAGES = [
       choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'A node shaped like a sphere round the nucleus is a radial node.'
+        body: 'A node shaped like a sphere around the nucleus is a radial node.'
       },
       prompt: 'How many radial nodes does the $3s$ orbital have?',
       widget,

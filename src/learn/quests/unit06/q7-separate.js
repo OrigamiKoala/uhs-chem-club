@@ -375,7 +375,7 @@ export const STAGES = [
       reward: {
         log: 'Dissolved solute raised the boiling point in proportion to the number of dissolved particles.',
         title: 'Boiling Point Elevation',
-        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each $\\ce{CaCl2}$ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C — a colligative property.'
+        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each $\\ce{CaCl2}$ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C: a colligative property.'
       }
     };
   })(),
@@ -440,7 +440,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

@@ -234,7 +234,7 @@ export function text(ctx, str, x, y, { size = 26, color = C.dust, align = 'cente
     drawMathText(ctx, str, x, y, { size: Math.round(size), color, align, weight, base: baseline });
     return;
   }
-  ctx.font = `${weight} ${Math.round(size)}px Quantico, "JetBrains Mono", monospace`;
+  ctx.font = `${weight} ${Math.round(size)}px Quantico, sans-serif`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${track}px`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
@@ -247,7 +247,7 @@ export function text(ctx, str, x, y, { size = 26, color = C.dust, align = 'cente
 export function tag(ctx, str, x, y, { size = 24, color = C.pale, edge = C.steel, align = 'center', a = 1, fill = 'rgba(12,11,9,0.88)' } = {}) {
   size *= labelScale;
   alpha(ctx, a, () => {
-    ctx.font = `400 ${Math.round(size)}px Quantico, "JetBrains Mono", monospace`;
+    ctx.font = `400 ${Math.round(size)}px Quantico, sans-serif`;
     const tw = ctx.measureText ? (ctx.measureText(str).width || str.length * size * 0.56) : str.length * size * 0.56;
     const pad = size * 0.5;
     const bw = tw + pad * 2;

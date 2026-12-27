@@ -17,7 +17,7 @@ export default {
       mols: { b: 'N', a: 'Cl[H]' }, place: { a: { atom: 'a.H1', to: 'b.N1' } },
       prompt: 'Draw the arrows that move the hydrogen from chlorine to nitrogen.',
       answer: { steps: [[{ from: 'b.N1:lp', to: 'a.H1' }, { from: 'a.Cl1-a.H1', to: 'a.Cl1' }]] },
-      hints: ['Look for the lone pair on nitrogen.', 'Compare how many bonds hydrogen has with how many it has room for.', 'Hydrogen can form a new bond only as the old one breaks.'],
+      hints: ['Look for the lone pair on nitrogen.', 'Compare how many bonds hydrogen has with how many it can hold.', 'Hydrogen can form a new bond only as the old one breaks.'],
       reward: { text: 'Nitrogen gave its lone pair to the hydrogen, and chlorine kept the pair of the old bond.' },
       slips: [{ payload: { arrows: [{ from: 'b.N1:lp', to: 'a.H1' }] } }, { payload: { arrows: [{ from: 'b.N1:lp', to: 'a.Cl1' }] } }]
     }

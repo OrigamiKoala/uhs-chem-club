@@ -427,7 +427,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN MOVES
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN MOVES
    `bond(a, b)` drags atom a onto atom b (one shared pair); `deal(target, n, tool)` drops an electron piece on an
    atom (`a<i>`) or a bond (`aj<i><j>`). `verify:table` replays each by direct actions, by drag and by two taps.
    ------------------------------------------------------------------ */

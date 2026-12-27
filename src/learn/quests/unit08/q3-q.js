@@ -93,7 +93,7 @@ const wayOf = (system, c) => runMixture(sysOf(system), Object.fromEntries(Object
 function seatCheck(system, cards, way, whyNot) {
   return state => {
     const seat = pieceIn(state.table, 'tv.seat');
-    if (!seat) return { ok: false, notYet: true, msg: 'Lay a mixture card in the vessel.' };
+    if (!seat) return { ok: false, notYet: true, msg: 'Place a mixture card in the vessel.' };
     const c = cards.find(x => x.id === seat.id);
     if (wayOf(system, c) === way) return { ok: true };
     return { ok: false, msg: whyNot(c, qkRead(state.table, 'tv')) };
@@ -260,7 +260,7 @@ export const STAGES = [
     hints: [
       'Place each mixture card in the test vessel and check where $Q$ lands against $K$.',
       'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
-      'Leave the mixture where $Q$ starts above $K$ in the vessel—it reacts back toward $\\ce{NO2}$.'
+      'Leave the mixture where $Q$ starts above $K$ in the vessel: it reacts back toward $\\ce{NO2}$.'
     ],
     check: seatCheck('n2o4', S5, 'reverse', (c, r) => (r.ran
       ? ranText('n2o4', c)
@@ -306,7 +306,7 @@ export const STAGES = [
         for (const [s, p] of placed) {
           const c = S6.find(x => x.id === p.id);
           if (wayOf('so3', c) !== WAY[s.id]) {
-            return { ok: false, msg: `${c.label} does not belong in "${s.label}"—recheck its $Q$ against $K = ${fmtNum(SO.K, 3)}$.` };
+            return { ok: false, msg: `${c.label} does not belong in "${s.label}": recheck its $Q$ against $K = ${fmtNum(SO.K, 3)}$.` };
           }
         }
         return { ok: true };

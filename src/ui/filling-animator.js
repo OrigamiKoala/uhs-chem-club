@@ -86,16 +86,11 @@ function drawBox(ctx, x, y, size, label, state = { u: false, d: false, active: f
 
   ctx.strokeStyle = state.active ? BOX_ACTIVE : BOX_BORDER;
   ctx.lineWidth = state.active ? 2 : 1.5;
-  if (state.active) {
-    ctx.shadowColor = AMBER_GLOW;
-    ctx.shadowBlur = 8;
-  }
   ctx.strokeRect(x - hw, y - hw, size, size);
-  ctx.shadowBlur = 0;
 
   // Sub-label below box if given
   if (label) {
-    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '10px Quantico, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillStyle = state.active ? AMBER : MUTED;
@@ -179,12 +174,12 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
   // Top Header: Element & Configuration
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = 'bold 12px Quantico, sans-serif';
   ctx.fillStyle = AMBER;
   ctx.fillText(`${info.name.toUpperCase()} (Z = ${z})`, 28, 12);
 
   ctx.textAlign = 'right';
-  ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = 'bold 12px Quantico, sans-serif';
   ctx.fillStyle = PALE;
   ctx.fillText(currentConfig, w - 28, 12);
 
@@ -214,7 +209,7 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
   ctx.translate(axisX - 12, (axisTop + axisBot) / 2);
   ctx.rotate(-Math.PI / 2);
   ctx.textAlign = 'center';
-  ctx.font = 'bold 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = 'bold 9px Quantico, sans-serif';
   ctx.fillStyle = MUTED;
   ctx.fillText('ENERGY (E)', 0, 0);
   ctx.restore();
@@ -246,7 +241,7 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
 
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
-      ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.font = 'bold 12px Quantico, sans-serif';
       ctx.fillStyle = PALE;
       ctx.fillText(label, w * 0.30, y);
     };
@@ -336,7 +331,7 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = 'bold 11px Quantico, sans-serif';
     ctx.fillStyle = PALE;
     ctx.fillText('[Ar] Noble Gas Core (18 e⁻) · 1s² 2s² 2p⁶ 3s² 3p⁶ Full', coreX, coreY);
 
@@ -368,7 +363,7 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
     // Subshell labels
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.font = 'bold 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = 'bold 12px Quantico, sans-serif';
     ctx.fillStyle = AMBER;
     ctx.fillText('4s', x4s - boxSize / 2 - 10, y4s);
 
@@ -387,7 +382,7 @@ export function drawFilling(ctx, w, h, spec, progress, still) {
     ctx.stroke();
 
     ctx.textAlign = 'left';
-    ctx.font = 'bold 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = 'bold 10px Quantico, sans-serif';
     ctx.fillStyle = AMBER;
     ctx.fillText('E(4s) < E(3d)', bktX + 8, (y3d + y4s) / 2);
 

@@ -197,7 +197,7 @@ function paintPlate(ctx, f, state, b, F, r, T) {
 
 function paintWater(ctx, f, state, b, F, r, T) {
   const p = f.props; const w = f.size.w;
-  put(ctx, `Chain ${r.packs ? `${voltText(r.packs * cellE0('cu', 'zn'))} V` : '—'}`, F.x(4), F.y(T + 19), size(F, 3.0, 7.5), { align: 'left', color: r.packs ? AMBER : DIM, weight: 700 });
+  put(ctx, `Chain ${r.packs ? `${voltText(r.packs * cellE0('cu', 'zn'))} V` : ', '}`, F.x(4), F.y(T + 19), size(F, 3.0, 7.5), { align: 'left', color: r.packs ? AMBER : DIM, weight: 700 });
   if (r.now && r.now.goes) put(ctx, `Current ${A(r.now.I)}`, F.x(36), F.y(T + 19), size(F, 2.5, 6.8), { align: 'left', color: AMBER, weight: 700 });
   const bx = w - 38;
   cup(ctx, F, bx, T + 14, 26, 14, '#3a4a55');

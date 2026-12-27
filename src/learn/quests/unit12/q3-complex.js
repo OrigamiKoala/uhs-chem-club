@@ -49,7 +49,7 @@ function supplyCheck(t, id, lig) {
   const fit = fitCount(lig);
   if (r.added === 0) return { ok: false, notYet: true, msg: `Press "Add ${LIGANDS[lig].tex}" to attach ligands.` };
   if (r.bonded >= fit) return { ok: true };
-  return { ok: false, msg: `There is still room around the ion for another ${LIGANDS[lig].tex}.` };
+  return { ok: false, msg: `There is still space around the ion for another ${LIGANDS[lig].tex}.` };
 }
 
 export const STAGES = [
@@ -175,7 +175,7 @@ export const STAGES = [
     table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 61, y: 36 }, { metal: 'Fe', q: 3, mode: 'supply', lig: 'h2o', geom: 'oct', title: '$\\ce{Fe^{3+}}$ in water', w: 112, h: 64 })] }, { w: 122, h: 72 }),
     hints: [
       'Watch the dashed space around $\\ce{Fe^{3+}}$ fill up as each water molecule bonds.',
-      'Notice how much room remains around the ion after each water molecule settles.',
+      'Notice how much space remains around the ion after each water molecule settles.',
       'Ligands keep bonding until there is no space left around the metal ion.'
     ],
     check(state) { return supplyCheck(state.table, 'cx', 'h2o'); },

@@ -103,7 +103,7 @@ export default {
         { when: has(['a.C4', 'a.C6', 'a.C7']), msg: 'That corner holds two hydrogens, so two of its groups are alike.' },
         { when: has(['a.C1', 'a.C10']), msg: 'That is a free end with three hydrogens.' }
       ],
-      hints: ['Leave out every carbon that has a double bond.', 'Among the others, compare how many hydrogens each one holds.', 'Walk both ways round the ring from the carbon that is left, and see where the ways differ.'],
+      hints: ['Leave out every carbon that has a double bond.', 'Among the others, compare how many hydrogens each one holds.', 'Walk both ways around the ring from the carbon that is left, and see where the ways differ.'],
       reward: { text: 'One way round meets the double bond sooner than the other. With hydrogen and the group outside the ring, that makes four different groups.' },
       slips: [{ payload: { sites: ['a.C2'] } }, { payload: { sites: ['a.C8'] } }]
     },

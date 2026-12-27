@@ -431,7 +431,7 @@ addTourText({
   },
   'matter:jarscale': {
     title: 'Balance', dials: false,
-    text: 'The balance has one balance, and every jar is the same size. Drag a jar onto the balance and press "Weigh". The balance prints how much the jar weighs, and the jar keeps that number when you take it off.'
+    text: 'The balance has one balance, and every jar is the same size. Drag a jar onto the balance and press "Weigh". The balance prints how much the jar has a mass of, and the jar keeps that number when you take it off.'
   }
 }, {
   'matter:jar': ['Jars', 'Each jar is sealed, and its label is all it shows. Drag a jar into the square of an instrument to try it, or into a tray, a slot or onto the strip to file it.'],

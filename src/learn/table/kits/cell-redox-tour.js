@@ -12,6 +12,6 @@ addTourText({
   },
   'cell:cellprobe': {
     title: 'Number probe', dials: false,
-    text: 'The probe has a seat. Lay a card on the seat and the probe prints a number for that atom in the "Before" window and a number in the "After" window; a sealed reaction prints one line for every element in it. The number is a bookkeeping count: plus when the atom is counted as having lost electrons, minus when it is counted as having gained them, and 0 for a bare atom. Where the stage keeps a strip, it lists every card that has been read.'
+    text: 'The probe has a seat. Place a card on the seat and the probe prints a number for that atom in the "Before" window and a number in the "After" window; a sealed reaction prints one line for every element in it. The number is a bookkeeping count: plus when the atom is counted as having lost electrons, minus when it is counted as having gained them, and 0 for a bare atom. Where the stage keeps a strip, it lists every card that has been read.'
   }
 }, {});

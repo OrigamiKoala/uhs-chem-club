@@ -117,7 +117,7 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Carbon as It Stands',
-    briefing: { speaker: SPEAKER, parts: [{ title: 'Orbitals', see: 'orbital-shapes', body: 'An orbital is the region round a nucleus where an electron is likely to be found, and it holds at most two electrons. An s orbital is a sphere; a p orbital has two lobes on opposite sides of the nucleus.' }, { title: 'Carbon', body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' }], body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
+    briefing: { speaker: SPEAKER, parts: [{ title: 'Orbitals', see: 'orbital-shapes', body: 'An orbital is the region around a nucleus where an electron is likely to be found, and it holds at most two electrons. An s orbital is a sphere; a p orbital has two lobes on opposite sides of the nucleus.' }, { title: 'Carbon', body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' }], body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
     prompt: 'How many hydrogen atoms can carbon bond with using its unmixed s and p orbitals?',
     cards: GUESSES,
     preview: 'c-orbitals',
@@ -440,7 +440,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by
    direct actions, by drag and by two taps. An orbital is dropped on another (`bond`), in a bowl (`mix`), a knob is turned
    (`turn`): nothing here says what a bowl makes or whether a bond turns.

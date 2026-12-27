@@ -64,7 +64,7 @@ export const MEDIA_MANIFEST = {
     id: 'guild_air',
     kind: 'loop',
     scene: 'guild_air',
-    poster: '/art/factions_fleet.jpg'
+    poster: '/art/factions.jpg'
   },
   guild_fire: {
     id: 'guild_fire',

@@ -144,7 +144,7 @@ function paintPlotter(ctx, f, state, b) {
   ctx.setLineDash([]);
 
   // Data curve & points
-  ctx.strokeStyle = '#5cc8f0';
+  ctx.strokeStyle = '#628786';
   ctx.lineWidth = Math.max(2.2, F.len(0.38));
   ctx.beginPath();
   pts.forEach((pt, idx) => {
@@ -216,8 +216,8 @@ function paintArrplot(ctx, f, state, b) {
     ctx.setLineDash([]);
     const dY = (c.y - a.y).toFixed(1);
     const dX = (c.x - a.x).toFixed(2);
-    say(ctx, `rise ${Number(dY) >= 0 ? '+' : ''}${dY}`, F.x(cx - 1.5), F.y((ay + cy) / 2), F.size(1.65, 4.5), { align: 'right', color: '#5cc8f0', weight: 700 });
-    say(ctx, `run $${dX} \\times 10^{-3}$`, F.x((ax + cx) / 2), F.y(ay + 2.6), F.size(1.65, 4.5), { align: 'center', color: '#5cc8f0', weight: 700 });
+    say(ctx, `rise ${Number(dY) >= 0 ? '+' : ''}${dY}`, F.x(cx - 1.5), F.y((ay + cy) / 2), F.size(1.65, 4.5), { align: 'right', color: '#628786', weight: 700 });
+    say(ctx, `run $${dX} \\times 10^{-3}$`, F.x((ax + cx) / 2), F.y(ay + 2.6), F.size(1.65, 4.5), { align: 'center', color: '#628786', weight: 700 });
   }
 
   ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(2, F.len(0.35));

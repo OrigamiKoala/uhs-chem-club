@@ -507,8 +507,11 @@ function checkStageTable(q, mod) {
     // Player-facing copy obeys the same house rules as the rest of the ship.
     const copy = [st.title, st.prompt, st.reward?.title, st.reward?.body, st.reward?.log,
       st.briefing?.body, ...(st.hints || [])].filter(Boolean);
+    const pourAsNoun = /\b(?:a|an|one|two|three|four|five|six|each|every|first|second|third|another|same|extra|more|fewer|single|next|last|half|full|per|the|\d+)\s+pours?\b|\bpours\b(?!\s+(?:into|out|through|in|down|over|onto|again|three|four|two|a|the|each))/i;
     for (const str of copy) {
       if (emoji.test(str)) { fail(`${label}: emoji in player-facing copy`); bad++; }
+      const pHit = pourAsNoun.exec(str);
+      if (pHit) { fail(`${label}: "pour" used as a noun ("${pHit[0]}") in "${str.slice(0, 70)}"`); bad++; }
     }
 
     // Stage briefings must not exceed 2 sentences (CLAUDE.md §7) and must not say "Welcome to" (W5).

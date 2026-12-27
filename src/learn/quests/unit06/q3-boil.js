@@ -183,7 +183,7 @@ export const STAGES = [
       reward: {
         log: 'Molecules move from liquid to vapor and from vapor to liquid at the same rate.',
         title: 'Vapor Pressure',
-        body: 'Molecules keep moving from liquid to vapor and from vapor back to liquid at the same rate. So the number of molecules, and thus the pressure, is about constant—that steady pressure is the vapor pressure.'
+        body: 'Molecules keep moving from liquid to vapor and from vapor back to liquid at the same rate. So the number of molecules, and thus the pressure, is about constant, that steady pressure is the vapor pressure.'
       }
     };
   })(),
@@ -328,7 +328,7 @@ export const STAGES = [
         return {
           log: 'Water boiled at 88 °C when the outside pressure was 65 kPa.',
           title: 'Boiling Point',
-          body: `${verdict}Water boiled as soon as its vapor pressure reached the 65 kPa outside air pressure—at 88 °C instead of 100 °C.`
+          body: `${verdict}Water boiled as soon as its vapor pressure reached the 65 kPa outside air pressure, at 88 °C instead of 100 °C.`
         };
       }
     };
@@ -337,7 +337,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const choices = [
-      note('match', 'Vapor bubbles can form as soon as vapor pressure reaches outside air pressure—a lower target is reached at a lower temperature', { x: 36, y: 57 }, { w: 64 }),
+      note('match', 'Vapor bubbles can form as soon as vapor pressure reaches outside air pressure, so a lower target is reached at a lower temperature', { x: 36, y: 57 }, { w: 64 }),
       note('weaker', 'Water molecules have weaker hydrogen bonds at high altitude', { x: 106, y: 57 }, { w: 64 }),
       note('hotter', 'Heaters transfer more energy on a mountain than at sea level', { x: 36, y: 78 }, { w: 64 })
     ];
@@ -366,7 +366,7 @@ export const STAGES = [
         if (!card) return { ok: false, notYet: true, msg: 'Choose an explanation.' };
         if (card.id === 'match') return { ok: true };
         if (card.id === 'weaker') return { ok: false, msg: 'Water molecules have the exact same hydrogen bonds everywhere; only the outside air pressure changed.' };
-        return { ok: false, msg: 'The temperature was measured directly inside the water—it genuinely boiled at 88 °C, not 100 °C.' };
+        return { ok: false, msg: 'The temperature was measured directly inside the water: it genuinely boiled at 88 °C, not 100 °C.' };
       },
       reward: {
         log: 'Lower outside pressure means vapor pressure reaches it at a lower temperature.',
@@ -476,7 +476,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

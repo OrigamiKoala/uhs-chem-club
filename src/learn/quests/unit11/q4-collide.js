@@ -168,7 +168,7 @@ export const STAGES = [
       title: 'Activation Energy',
       get body() {
         const g = recall(QUEST_KEY);
-        const tail = g === 'all' ? ' Not every collision reacts — slow ones bounce off.' : '';
+        const tail = g === 'all' ? ' Not every collision reacts: slow ones bounce off.' : '';
         return `A collision must reach the activation energy ($E_a$) before old bonds can stretch and break.${tail}`;
       },
       model: { type: 'quicklight-scene', scene: 'energy' }

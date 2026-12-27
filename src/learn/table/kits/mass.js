@@ -761,7 +761,7 @@ function paintScale(ctx, f, state, b) {
   plateText(ctx, read.empty ? 'WEIGHT 0' : `WEIGHT ${weightText(read.weight)}${unit ? ` ${unit}` : ''}`, b.x0 + 2 * sc, b.y0 + h * (scoops ? 0.3 : 0.5), { size, weight: 700, color: read.empty ? PLATE_COLORS.dim : PLATE_COLORS.text });
   if (scoops) paintScoops(ctx, f, read, b, b.y0 + h * 0.42, b.y0 + h * 0.9);
   if (f.props.counter) {
-    plateText(ctx, `${f.props.counter.label || 'ATOMS'} ${read.empty || read.crate?.props.sealed ? '—' : countText(read.particles)}`, b.x0 + 2 * sc, b.y0 + h * 0.74, { size: Math.max(7, Math.round(2.1 * sc)), weight: 700, color: PLATE_COLORS.dust });
+    plateText(ctx, `${f.props.counter.label || 'ATOMS'} ${read.empty || read.crate?.props.sealed ? ', ' : countText(read.particles)}`, b.x0 + 2 * sc, b.y0 + h * 0.74, { size: Math.max(7, Math.round(2.1 * sc)), weight: 700, color: PLATE_COLORS.dust });
   }
 }
 

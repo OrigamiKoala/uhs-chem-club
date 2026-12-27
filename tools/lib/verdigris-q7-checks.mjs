@@ -60,12 +60,12 @@ export async function checkVerdigrisQ7({ ok, fail }) {
     holds(run(i, Q.SOLUTIONS[i]).ok, `stage ${i + 1} refuses its solution`);
     const b = run(i, []); holds(!b.ok && (b.notYet || b.msg), `stage ${i + 1} passes or says nothing on a blank table`);
   });
-  const both = Q.SOLUTIONS[1].slice(0, 2); const s8 = Q.SOLUTIONS[7].slice(0, 2);
-  const LEAKS = { 1: /buffer|acetate/i, 3: /both|conjugate/i, 4: /Henderson|log/i, 5: /twice|ratio|log/i, 6: /half|equal/i, 7: /conjugate/i };
+  const both = Q.SOLUTIONS[1].slice(0, 2); const s4 = Q.SOLUTIONS[3].slice(0, 2); const s8 = Q.SOLUTIONS[7].slice(0, 2);
+  const LEAKS = { 1: /buffer|acetate/i, 3: /both|equal|conjugate/i, 4: /Henderson|log/i, 5: /twice|ratio|log/i, 6: /half|equal/i, 7: /conjugate/i };
   const slips = {
     1: ['p-mix', 'p-same'].map(p => [...both, pick(p)]),
     2: [[...Q.SOLUTIONS[2].slice(0, 2), { place: { piece: 'c-acid', to: 'slot:acid' } }, { place: { piece: 'c-acetate', to: 'slot:base' } }]],
-    3: [[3, 0], [0, 3]].map(([h, a]) => [...set(h, a), pour('fb')]),
+    3: ['p-r51', 'p-r15'].map(p => [...s4, pick(p)]),
     4: ['4.27', '4.74', '3', '14'].map(typed),
     5: [set(1, 2), set(1, 1), set(3, 1)],
     6: [[pour('fm')], [pour('fm'), pour('fm'), pour('fm')]],
@@ -79,12 +79,12 @@ export async function checkVerdigrisQ7({ ok, fail }) {
   }
   for (const v of ['5.22', '5.2', '5.23']) holds(run(4, typed(v)).ok, `stage 5 refused ${v}`);
   holds(run(5, set(4, 2)).ok, 'stage 6 refuses 4 to 2, the same ratio');
-  holds(run(3, [...set(2, 2), pour('fb')]).ok, 'stage 4 refuses 2 and 2 (moves 0.48)');
+  holds(Object.keys(Q.stateFor(4, []).table.fixtures).length === 1 && Q.stateFor(4, []).table.fixtures.fm?.props.meter === 'unknown', 'stage 5 must show one flask with pH: ???');
   ok('q7-buffer stages: every solution passes, every slip is refused for a reason that leaves the rule to the player');
 
   /* ---- rewards and story ---- */
   const body = i => Q.STAGES[i].reward.body;
-  holds(/1\.04/.test(body(1)) && /4\.27/.test(body(1)) && /5\.22/.test(body(4)) && /4\.44/.test(body(5)) && /4\.74/.test(body(6)) && /9\.26/.test(body(7)), 'a reward misses its figure');
+  holds(/1\.04/.test(body(1)) && /4\.27/.test(body(1)) && /Le Chatelier/i.test(body(1)) && /Le Chatelier/i.test(body(2)) && /Henderson/i.test(Q.STAGES[4].briefing.body) && /Henderson/i.test(body(4)) && /5\.22/.test(body(4)) && /4\.44/.test(body(5)) && /4\.74/.test(body(6)) && /9\.26/.test(body(7)), 'a reward or briefing misses its figure or principle');
   const story = QUEST_STORY['unit09/q7-buffer'];
   holds(/9\.26/.test(story.beats[3].say), 'Vess does not give the 9.26 the bench read');
   for (const b of story.beats) try { paintScene(story.scene, stub(), 1280, 720, b.to, 0); } catch (e) { no(`the story scene throws at ${b.to}: ${e.message}`); }

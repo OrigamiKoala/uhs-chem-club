@@ -170,7 +170,7 @@ export const STAGES = [
         const other = S1_COLS.find(c => c.name !== name);
         const od = Math.abs(bars.amounts[other.name] - bars.init[other.name]);
         const rel = Math.abs(Math.abs(d) - od) < 1e-6 ? 'the same distance as' : Math.abs(d) > od ? 'further than' : 'less far than';
-        return { ok: false, msg: `The ${name} bar moved ${rel} the ${other.name} bar—adjust the change cards to match.` };
+        return { ok: false, msg: `The ${name} bar moved ${rel} the ${other.name} bar: adjust the change cards to match.` };
       },
       reward: {
         log: 'Each substance changed by $x$ times its coefficient.',
@@ -229,7 +229,7 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
         const want = HI_ICE.amounts.HI;
         if (within(v, want, 0.02)) return { ok: true };
-        if (within(v, HI_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{HI}]$—the $\\ce{HI}$ column is $2x$.` };
+        if (within(v, HI_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{HI}]$: the $\\ce{HI}$ column is $2x$.` };
         if (v < 2) {
           const x = v / 2;
           const q = (v * v) / Math.pow(1 - x, 2);
@@ -321,12 +321,12 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
         const want = N2_ICE.amounts['NO₂'];
         if (within(v, want, 0.05)) return { ok: true };
-        if (within(v, N2_ICE.x, 0.05)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{NO2}]$—the $\\ce{NO2}$ column is $2x$.` };
+        if (within(v, N2_ICE.x, 0.05)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{NO2}]$: the $\\ce{NO2}$ column is $2x$.` };
         return { ok: false, msg: aboveBelow(v, want, 'NO₂') };
       },
       get reward() {
         const g = guessKey();
-        const said = !g ? '' : g === 'few' ? `Your prediction matched—about ${N2_PCT}% reacted. ` : `You predicted "${GUESS[g].toLowerCase()}", and about ${N2_PCT}% reacted. `;
+        const said = !g ? '' : g === 'few' ? `Your prediction matched: about ${N2_PCT}% reacted. ` : `You predicted "${GUESS[g].toLowerCase()}", and about ${N2_PCT}% reacted. `;
         return {
           log: 'A small $K$ left the reactant almost as it began.',
           title: 'The Small-x Approximation',

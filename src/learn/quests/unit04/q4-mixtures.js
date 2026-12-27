@@ -169,7 +169,7 @@ export const STAGES = [
       reward: {
         log: 'Pressure share equals mole share.',
         title: 'Sharing the Pressure',
-        body: '3.00 of the 4.00 mol are nitrogen. At one temperature each particle gives the same push on the walls on average, so 75% of the particles give 75% of the pressure.'
+        body: '3.00 of the 4.00 mol are nitrogen. At one temperature each particle exerts the same force on the walls on average, so 75% of the particles give 75% of the pressure.'
       }
     };
   })(),
@@ -319,7 +319,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 export const SOLUTIONS = [

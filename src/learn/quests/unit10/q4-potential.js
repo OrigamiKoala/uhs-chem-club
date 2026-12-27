@@ -142,7 +142,7 @@ export const STAGES = [
       return {
         log: 'Each metal read its own voltage against the hydrogen reference.',
         title: 'Standard Reduction Potential',
-        body: `${r.join(', ')}. Lower $E^\\circ$ means the metal gives up electrons more easily—the same order as the activity series.`
+        body: `${r.join(', ')}. Lower $E^\\circ$ means the metal gives up electrons more easily: the same order as the activity series.`
       };
     }
   },
@@ -169,7 +169,7 @@ export const STAGES = [
       const lo = E('mg'); const hi = E('ag');
       const near = x => Math.abs(v - x) <= 0.03;
       if (near(hi + lo)) return { ok: false, msg: `${fmt(hi + lo, 2)} adds ${voltText(lo)} and ${voltText(hi)} instead of subtracting the lower reading from the higher one.` };
-      if (near(-want)) return { ok: false, msg: 'You subtracted in the wrong order—subtract the lower reading from the higher one.' };
+      if (near(-want)) return { ok: false, msg: 'You subtracted in the wrong order: subtract the lower reading from the higher one.' };
       if (near(hi) || near(lo) || near(-lo)) return { ok: false, msg: 'That is just one electrode\'s reading; subtract the lower reading from the higher one.' };
       if (near(2 * want)) return { ok: false, msg: 'That is double the gap between the two readings.' };
       if (readOf(state.table, 'Mg') == null || readOf(state.table, 'Ag') == null) return { ok: false, msg: 'Measure both magnesium and silver on the board first.' };
@@ -356,7 +356,7 @@ export const STAGES = [
       if (Math.abs(v - want) <= 0.01 * want + 1e-9) return { ok: true };
       const near = x => Math.abs(v - x) <= 0.02 * Math.abs(x);
       if (near(want / n)) return { ok: false, msg: 'That is the energy for one mole of electrons, but each magnesium atom loses 2 electrons ($n = 2$).' };
-      if (near(want * 1000)) return { ok: false, msg: 'That number is in joules—divide by 1000 to convert to kJ.' };
+      if (near(want * 1000)) return { ok: false, msg: 'That number is in joules: divide by 1000 to convert to kJ.' };
       if (near(-want)) return { ok: false, msg: 'The cell releases energy, so enter its size as a positive number.' };
       const znCu = -deltaG0(cellE0('cu', 'zn'), 2);
       if (near(znCu)) return { ok: false, msg: 'That is for zinc–copper; use the voltage from this magnesium–copper cell.' };

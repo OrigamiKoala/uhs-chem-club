@@ -144,7 +144,7 @@ export const STAGES = [
     check(state) {
       const e = formExpression(state.table, 'form');
       const [cat, an, solid] = e.parts;
-      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of $K_{sp}$—check which substances have meters.` };
+      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of $K_{sp}$: check which substances have meters.` };
       for (const p of [cat, an]) {
         if (p.set !== p.power) return { ok: false, msg: `Check the coefficient in front of ${p.text} in the dissolving equation; the exponent currently reads ${p.set}.` };
       }
@@ -183,7 +183,7 @@ export const STAGES = [
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the molar solubility in mol/L.' };
       const want = s0(S3_ASK);
       if (Math.abs(v - want) <= S3_TOL * want) return { ok: true };
-      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is $K_{sp}$ itself, not the molar solubility $s$—remember $K_{sp} = s^2$.` };
+      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is $K_{sp}$ itself, not the molar solubility $s$: remember $K_{sp} = s^2$.` };
       return { ok: false, msg: `${raw} mol/L is too ${v > want ? 'high' : 'low'} for $K_{sp} = ${sci(ksp(S3_ASK))}$; remember $K_{sp} = s^2$.` };
     },
     reward: {

@@ -14,7 +14,7 @@ import { parseEquation } from '../../engine/reactdata.js';
 import { INK } from './rate-sim.js';
 
 const A_COL = '#f0a030';
-const B_COL = '#5cc8f0';
+const B_COL = '#628786';
 const SOLID_COL = '#9e845c';
 
 // Letters standing for any substance (A, B, P, "products") are not formulas: their particles stay plain balls.

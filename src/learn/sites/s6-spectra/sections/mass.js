@@ -10,7 +10,7 @@ export default {
     {
       idea: 'molmass', title: 'The Whole Molecule', kind: 'spectrum',
       lead: [
-        { text: 'A mass spectrometer knocks one electron out of a molecule. What is left is the **molecular ion**. It weighs almost the same as the molecule and has a charge of $1+$.', mols: { m: 'CCO' }, view: 'drawing' },
+        { text: 'A mass spectrometer knocks one electron out of a molecule. What is left is the **molecular ion**. It has a mass of almost the same as the molecule and has a charge of $1+$.', mols: { m: 'CCO' }, view: 'drawing' },
         { text: 'The instrument sorts ions by mass divided by charge, **m/z**. At a charge of $1+$ that number is the mass of the ion. Peaks further left are pieces of the molecule.', mols: { m: 'CCO' }, view: 'drawing', panel: 'spectrum', spectrum: { of: 'CCO', mass: { peaks: '27:22 29:30 31:100 45:52 46:22', range: [20, 60] }, notes: { m46: 'molecular ion' }, ring: ['m46'] } },
         { text: 'About one carbon in a hundred is $\\ce{^{13}C}$, one unit heavier. Molecules that hold one give a small peak just to the right of the molecular ion. The molecular ion is the peak of the common isotopes.', mols: { m: 'C1=CC=CC=C1' }, view: 'drawing', panel: 'spectrum', spectrum: { of: 'C1=CC=CC=C1', mass: { peaks: '50:16 51:19 52:19 77:14 78:100 79:6.5', range: [40, 90], show: [79] }, notes: { m78: 'molecular ion' }, ring: ['m79'] } }
       ],
@@ -33,22 +33,22 @@ export default {
       mols: { a: 'CCC(C)=O', b: 'CCNCC', c: 'CCOCC', d: 'NCCCN' },
       prompt: 'Which of these molecules gives this mass spectrum?',
       answer: { sites: ['b.C1'] },
-      misses: [{ when: { site: 'a.C1' }, msg: 'That molecule weighs 72. The peak there is the molecular ion after it lost a hydrogen.' }, { when: () => true, msg: 'That molecule weighs 74, one more than any peak on the sheet.' }],
+      misses: [{ when: { site: 'a.C1' }, msg: 'That molecule has a mass of 72. The peak there is the molecular ion after it lost a hydrogen.' }, { when: () => true, msg: 'That molecule has a mass of 74, one more than any peak on the sheet.' }],
       hints: ['Look for the heaviest peak on the sheet.', 'Compare it with the mass of each drawing, hydrogens included.', 'Carbon counts 12, hydrogen 1, nitrogen 14 and oxygen 16.'],
       reward: { text: 'Its mass is 73. A molecule of $\\ce{C}$, $\\ce{H}$, $\\ce{N}$ and $\\ce{O}$ has an odd mass only when it has an odd number of nitrogens, because nitrogen makes three bonds.' },
       slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['c.C1'] } }, { payload: { sites: ['d.N1'] } }]
     },
     {
       idea: 'molmass', title: 'Four Decimal Places', kind: 'pick', touch: ['molecule'], one: true, view: 'drawing', panel: 'spectrum', stack: 'fit',
-      lead: [{ text: 'Only $\\ce{^{12}C}$ weighs a whole number exactly. Other atoms are off by a little, so two formulas with the same whole mass differ in the decimals. Some instruments measure four of them.', panel: 'spectrum', spectrum: { tables: ['u'] } }],
+      lead: [{ text: 'Only $\\ce{^{12}C}$ has a mass of a whole number exactly. Other atoms are off by a little, so two formulas with the same whole mass differ in the decimals. Some instruments measure four of them.', panel: 'spectrum', spectrum: { tables: ['u'] } }],
       spectrum: { tables: ['u'] },
       mols: { a: 'CC(C)CCO', b: 'CCC(=O)OC', c: 'CNC(=O)NC', d: 'NCCCCN' },
       prompt: 'Each of these has a mass of 88. A precise instrument finds the molecular ion at 88.0637. Which molecule is it?',
       answer: { sites: ['c.C1'] },
       misses: [
-        { when: { site: 'a.C1' }, msg: 'Twelve hydrogens add nearly 0.1, so that one weighs 88.0888.' },
+        { when: { site: 'a.C1' }, msg: 'Twelve hydrogens add nearly 0.1, so that one has a mass of 88.0888.' },
         { when: { site: 'b.C1' }, msg: 'Its two oxygens each weigh a little under 16, so that one weighs 88.0524.' },
-        { when: () => true, msg: 'Twelve hydrogens and two nitrogens all weigh a little over a whole number. That one weighs 88.1000.' }
+        { when: () => true, msg: 'Twelve hydrogens and two nitrogens all weigh a little over a whole number. That one has a mass of 88.1000.' }
       ],
       hints: ['Look at the table for which atoms weigh a little more than a whole number, and which a little less.', 'Compare how many hydrogens each molecule has, since they add most to the decimals.', 'Write each formula, then add up only the parts after the decimal point.'],
       reward: {

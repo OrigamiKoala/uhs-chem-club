@@ -239,7 +239,7 @@ export const STAGES = [
       hints: [
         'Compare the $\\ce{H2}$ molecules in the Before flask with the $\\ce{NH3}$ molecules in the After flask.',
         'Try 3, 6, and 9 molecules of $\\ce{H2}$ and notice how the number of $\\ce{NH3}$ molecules scales up.',
-        'Every 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$ — scale that recipe up to 12 molecules of $\\ce{H2}$.'
+        'Every 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$: scale that recipe up to 12 molecules of $\\ce{H2}$.'
       ],
       check(state) {
         const t = state.table;
@@ -269,7 +269,7 @@ export const STAGES = [
       title: 'Scaling Up to Moles',
       briefing: {
         title: 'Counting in Moles',
-        body: 'A mole is $6.022 \\times 10^{23}$ of something — for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a ratio, scaling it up keeps the same numbers ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$), with each crate holding 1 mole.'
+        body: 'A mole is $6.022 \\times 10^{23}$ of something: for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a ratio, scaling it up keeps the same numbers ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$), with each crate holding 1 mole.'
       },
       prompt: `With each crate holding 1 mole ($6.022 \\times 10^{23}$ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
       entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
@@ -296,7 +296,7 @@ export const STAGES = [
       reward: {
         log: '12 mol of hydrogen makes 8 mol of ammonia.',
         title: 'The Mole Ratio',
-        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 crates (3 mol) of $\\ce{H2}$ make 2 crates (2 mol) of $\\ce{NH3}$. Scaling a recipe by $6.022 \\times 10^{23}$ keeps the exact same ratio — that is the mole ratio.'
+        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 crates (3 mol) of $\\ce{H2}$ make 2 crates (2 mol) of $\\ce{NH3}$. Scaling a recipe by $6.022 \\times 10^{23}$ keeps the exact same ratio: that is the mole ratio.'
       }
     };
   })(),
@@ -569,7 +569,7 @@ export const STAGES = [
       reward: {
         log: 'The furnace made 34.6 g of iron instead of the 55.8 g predicted.',
         title: 'Theoretical vs. Actual Yield',
-        body: '55.8 g is the theoretical yield — what the equation would make if every atom reacted with zero loss. Real furnaces lose material and leave some ore unreacted, so the actual yield was only 34.6 g.'
+        body: '55.8 g is the theoretical yield: what the equation would make if every atom reacted with zero loss. Real furnaces lose material and leave some ore unreacted, so the actual yield was only 34.6 g.'
       }
     };
   })(),
@@ -643,7 +643,7 @@ export const STAGES = [
       }, 90, 60, { x: 87, y: 2.5 }),
       hints: [
         'Start with the 24.0 g of calcium inside the 100.0 g sample.',
-        'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$ — which equals moles of $\\ce{CaCO3}$.',
+        'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$: which equals moles of $\\ce{CaCO3}$.',
         'Each mole of calcium came from one mole of $\\ce{CaCO3}$, so the moles carry straight over before you turn them into grams.'
       ],
       check(state) {
@@ -665,7 +665,7 @@ export const STAGES = [
     return {
       id: 's13-purity',
       title: 'Purity From Elemental Mass',
-      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no $\\ce{Ca}$), pretend you have 100.0 g — what percent is pure $\\ce{CaCO3}$?',
+      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no $\\ce{Ca}$), pretend you have 100.0 g: what percent is pure $\\ce{CaCO3}$?',
       entry: { id: 'pct', label: 'Sample purity', unit: '%' },
       widget,
       table: tbl({
@@ -682,7 +682,7 @@ export const STAGES = [
       }, 90, 58, { x: 87, y: 2.5 }),
       hints: [
         'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of $\\ce{Ca}$.',
-        'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol — that equals the moles of pure $\\ce{CaCO3}$.',
+        'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol: that equals the moles of pure $\\ce{CaCO3}$.',
         'In a 100.0 g sample, the grams of pure $\\ce{CaCO3}$ and the percent purity are the same number.'
       ],
       check(state) {
@@ -694,7 +694,7 @@ export const STAGES = [
       reward: {
         log: '32.0 g $\\ce{Ca}$ in 100.0 g rock gives 79.9 g pure $\\ce{CaCO3}$ (79.9% purity).',
         title: 'Elemental Purity',
-        body: 'In 100.0 g of limestone, 32.0 g of $\\ce{Ca}$ comes from 79.9 g of pure $\\ce{CaCO3}$ — so the sample is 79.9% pure.'
+        body: 'In 100.0 g of limestone, 32.0 g of $\\ce{Ca}$ comes from 79.9 g of pure $\\ce{CaCO3}$: so the sample is 79.9% pure.'
       }
     };
   })()

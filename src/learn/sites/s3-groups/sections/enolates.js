@@ -33,7 +33,7 @@ export default {
         { when: { site: 'a.C5' }, msg: 'That is the carbonyl carbon, and it holds no hydrogen.' },
         { when: p => !/h\d+$/.test(p.sites[0]), msg: 'The question asks for a hydrogen. Tap one that sits on the carbon you mean.' }
       ],
-      hints: ['Look at the carbonyl, and at the carbons round it.', 'Compare where the pair would be left after each hydrogen is taken.', 'The charge can be shared only if the carbon that holds it is joined to the carbonyl carbon.'],
+      hints: ['Look at the carbonyl, and at the carbons around it.', 'Compare where the pair would be left after each hydrogen is taken.', 'The charge can be shared only if the carbon that holds it is joined to the carbonyl carbon.'],
       reward: { text: 'This hydrogen sits on the carbon beside the carbonyl, so the ion left behind shares its charge with oxygen. The carbon on the other side would do as well.' },
       slips: [{ payload: { sites: ['a.C3h1'] } }, { payload: { sites: ['a.C1h1'] } }, { payload: { sites: ['a.C5'] } }]
     },

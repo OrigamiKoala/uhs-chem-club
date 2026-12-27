@@ -64,7 +64,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   // 1. Controls bar
   const controlBar = document.createElement('div');
   controlBar.className = 'shielding-controls';
-  controlBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#14120f;border-bottom:1px solid var(--plate-300);font-family:ui-monospace,monospace;font-size:var(--fs-label);';
+  controlBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#14120f;border-bottom:1px solid var(--plate-300);font-family:Quantico,sans-serif;font-size:var(--fs-label);';
 
   // Atom buttons
   const atomGroup = document.createElement('div');
@@ -76,7 +76,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
     btn.type = 'button';
     btn.textContent = sym;
     btn.setAttribute('aria-label', ATOMS[sym].name);
-    btn.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
+    btn.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:Quantico,sans-serif;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
     btn.addEventListener('click', () => {
       currentKey = sym;
       updateButtons();
@@ -94,7 +94,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   const btnShielded = document.createElement('button');
   btnShielded.type = 'button';
   btnShielded.textContent = 'Shielded';
-  btnShielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
+  btnShielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:Quantico,sans-serif;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
   btnShielded.addEventListener('click', () => {
     if (isShielded) return;
     isShielded = true;
@@ -106,7 +106,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   const btnUnshielded = document.createElement('button');
   btnUnshielded.type = 'button';
   btnUnshielded.textContent = 'Unshielded';
-  btnUnshielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
+  btnUnshielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:Quantico,sans-serif;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
   btnUnshielded.addEventListener('click', () => {
     if (!isShielded) return;
     isShielded = false;
@@ -124,12 +124,12 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   // 2. Readout bar (Nuclear charge - inner electrons = effective pull)
   const readoutBar = document.createElement('div');
   readoutBar.className = 'shielding-readout';
-  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:var(--fs-label);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid #221e1a;font-family:Quantico,sans-serif;font-size:var(--fs-label);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   // 3. Legend / explanation footer
   const infoFooter = document.createElement('div');
   infoFooter.className = 'shielding-footer';
-  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid #221e1a;font-family:Quantico,sans-serif;font-size:var(--fs-label);color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   const updateButtons = () => {
     Object.keys(atomBtns).forEach(k => {
@@ -142,12 +142,12 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
     });
 
     btnShielded.style.background = isShielded ? '#1a291e' : '#1a1815';
-    btnShielded.style.border = `1px solid ${isShielded ? '#4ade80' : '#332d26'}`;
-    btnShielded.style.color = isShielded ? '#4ade80' : '#8c8376';
+    btnShielded.style.border = `1px solid ${isShielded ? '#78a142' : '#332d26'}`;
+    btnShielded.style.color = isShielded ? '#78a142' : '#8c8376';
 
     btnUnshielded.style.background = !isShielded ? '#2c1917' : '#1a1815';
-    btnUnshielded.style.border = `1px solid ${!isShielded ? '#f87171' : '#332d26'}`;
-    btnUnshielded.style.color = !isShielded ? '#f87171' : '#8c8376';
+    btnUnshielded.style.border = `1px solid ${!isShielded ? 'var(--text-danger)' : '#332d26'}`;
+    btnUnshielded.style.color = !isShielded ? 'var(--text-danger)' : '#8c8376';
   };
 
   const updateReadout = () => {
@@ -157,30 +157,30 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="color:var(--accent-amber);font-weight:700;">+${atom.z} Protons</span>
           <span style="color:#6b625a;">−</span>
-          <span style="color:#60a5fa;font-weight:700;">${atom.coreElectrons} Core</span>
+          <span style="color:#628786;font-weight:700;">${atom.coreElectrons} Core</span>
           <span style="color:#6b625a;">=</span>
-          <span style="color:#4ade80;font-weight:700;">Zeff = +${atom.zeff}</span>
+          <span style="color:#78a142;font-weight:700;">Zeff = +${atom.zeff}</span>
         </div>
       `;
       infoFooter.innerHTML = `
         <div style="display:flex;gap:12px;font-size:var(--fs-label);">
           <span style="color:var(--accent-amber);">● Nucleus</span>
-          <span style="color:#60a5fa;">● Core (${atom.coreElectrons} e⁻)</span>
-          <span style="color:#4ade80;">● Valence e⁻</span>
+          <span style="color:#628786;">● Core (${atom.coreElectrons} e⁻)</span>
+          <span style="color:#78a142;">● Valence e⁻</span>
         </div>
       `;
     } else {
       readoutBar.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;">
-          <span style="color:#f87171;font-weight:700;">+${atom.z} Unshielded Protons</span>
+          <span style="color:var(--text-danger);font-weight:700;">+${atom.z} Unshielded Protons</span>
           <span style="color:#6b625a;">=</span>
-          <span style="color:#f87171;font-weight:700;">Full Pull (+${atom.z})</span>
+          <span style="color:var(--text-danger);font-weight:700;">Full Pull (+${atom.z})</span>
         </div>
       `;
       infoFooter.innerHTML = `
         <div style="display:flex;gap:12px;font-size:var(--fs-label);">
-          <span style="color:#f87171;">● Nucleus (+${atom.z})</span>
-          <span style="color:#4ade80;">● Valence e⁻</span>
+          <span style="color:var(--text-danger);">● Nucleus (+${atom.z})</span>
+          <span style="color:#78a142;">● Valence e⁻</span>
         </div>
       `;
     }
@@ -229,8 +229,8 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
     camera.position.set(0, 1.3, 5.2);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x14120f, 1.4));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(4, 5, 4);
     scene.add(sun);
 
@@ -301,7 +301,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
       // Track rings
       const ringMat = new THREE.LineBasicMaterial({ color: 0x3e3830, transparent: true, opacity: 0.5 });
       const ringMatOuter = new THREE.LineBasicMaterial({
-        color: isShielded ? 0x4ade80 : 0xf87171,
+        color: isShielded ? 0x78a142 : 0xf87171,
         transparent: true,
         opacity: isShielded ? 0.45 : 0.75
       });
@@ -387,7 +387,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
       root.add(makeRing(rOuter, ringMatOuter));
       const valCount = atom.shells[atom.shells.length - 1];
       const valMat = new THREE.MeshStandardMaterial({
-        color: 0x4ade80,
+        color: 0x78a142,
         emissive: 0x22c55e,
         emissiveIntensity: 0.6,
         roughness: 0.2
@@ -408,7 +408,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
         const pullLinesCount = isShielded ? atom.zeff : atom.z;
         for (let k = 0; k < pullLinesCount; k++) {
           const lineMat = new THREE.LineBasicMaterial({
-            color: isShielded ? 0x4ade80 : 0xf87171,
+            color: isShielded ? 0x78a142 : 0xf87171,
             transparent: true,
             opacity: isShielded ? 0.85 : 0.6
           });

@@ -136,7 +136,7 @@ export const STAGES = [
       zones: { rail: { at: { x: 48, y: 42 }, size: { w: 88, h: 18 }, labelLift: 3.2, first: WEAK, last: STRONG, items: [], start: [] } }
     }, { w: 96, h: 56 }),
     hints: [
-      'Arrange all three cards on the rail—predictions are ungraded.',
+      'Arrange all three cards on the rail: predictions are ungraded.',
       'Compare the three halogens $\\ce{F}$, $\\ce{Cl}$, and $\\ce{Br}$.',
       'Choose the order you expect to test in the proton race next.'
     ],

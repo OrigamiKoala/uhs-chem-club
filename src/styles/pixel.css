@@ -232,7 +232,10 @@ body.pixel-mode .glass-panel::before { display: none; }
 body.pixel-mode .btn-primary,
 body.pixel-mode .btn-secondary,
 body.pixel-mode .btn-chip,
-body.pixel-mode .nav-btn {
+body.pixel-mode .nav-btn,
+body.pixel-mode .quest-btn-sm,
+body.pixel-mode .hud-install-btn {
+  background-image: none;
   transition: none;
 }
 body.pixel-mode .btn-primary {

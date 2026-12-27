@@ -98,7 +98,7 @@ export const STAGES = [
       return { ok: false, msg: `After running, ${r.a} orange butane particles formed from the blue isobutane.` };
     },
     reward: {
-      log: 'Isobutane turned back into butane—the reaction runs both ways.',
+      log: 'Isobutane turned back into butane: the reaction runs both ways.',
       title: 'Reversible Reactions',
       body: 'Isobutane turns back into butane while butane turns into isobutane. A reaction that runs in both directions is a reversible reaction.'
     }
@@ -128,7 +128,7 @@ export const STAGES = [
       const c = pieceIn(t, 'ans');
       if (!c) return { ok: false, notYet: true, msg: 'Choose Yes or No.' };
       const r = panRead(t, 'pan');
-      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running—press "Run" until the lines flatten.' };
+      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running: press "Run" until the lines flatten.' };
       if (c.id === 'no') return { ok: true };
       return { ok: false, msg: `Once settled, the vessel still holds ${r.a} butane alongside ${r.b} isobutane.` };
     },
@@ -201,15 +201,15 @@ export const STAGES = [
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'both') return { ok: true };
       const r = panRead(state.table, 'pan');
-      return { ok: false, msg: `The starred particles switched color ${starredChanges(r)} times—both orange to blue and blue to orange kept happening.` };
+      return { ok: false, msg: `The starred particles switched color ${starredChanges(r)} times: both orange to blue and blue to orange kept happening.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
-      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match—the starred particles kept switching. ';
+      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match: the starred particles kept switching. ';
       return {
         log: 'Particles kept changing in a settled vessel.',
         title: 'Dynamic Equilibrium',
-        body: `${verdict}Butane and isobutane keep turning into each other at about the same rate (changes per second), keeping totals steady—that is dynamic equilibrium.`
+        body: `${verdict}Butane and isobutane keep turning into each other at about the same rate (changes per second), keeping totals steady: that is dynamic equilibrium.`
       };
     }
   },
@@ -238,7 +238,7 @@ export const STAGES = [
       const c = pieceIn(t, 'ans');
       if (!c) return { ok: false, notYet: true, msg: 'Choose Less, Same, or More.' };
       const r = panRead(t, 'pan');
-      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running—press "Run" until the lines flatten.' };
+      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running: press "Run" until the lines flatten.' };
       if (c.id === 'same') return { ok: true };
       return { ok: false, msg: `Both the solid orange line and the dashed line settle around the same level (near ${LEVEL_A} butane particles).` };
     },

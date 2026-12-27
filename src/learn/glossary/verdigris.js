@@ -41,7 +41,8 @@ export const BANNED = [
   { re: /\blens\b/i, use: 'counter', why: 'fiction name' },
   { re: /\bstrengths?\b/i, use: 'concentration (or strong/weak)', why: 'two meanings in one word', skip: /acid strength|What Sets Strength|whose strength/ },
   { re: /\b(push|pushes|knock|knocks|squeeze)\b/i, use: 'real term', why: 'vague word' },
-  { re: /\bcrates?\b|\bdrums?\b|\bholders?\b|\bslates?\b/i, use: 'a real lab name', why: 'fiction name' }
+  { re: /\bcrates?\b|\bdrums?\b|\bholders?\b|\bslates?\b/i, use: 'a real lab name', why: 'fiction name' },
+  { re: /\b(?:a|an|one|two|three|four|five|six|each|every|first|second|third|another|same|extra|more|fewer|single|next|last|half|full|per|the|\d+)\s+pours?\b|\bpours\b(?!\s+(?:into|out|through|in|down|over|onto|again|three|four|two|a|the|each))/i, use: 'addition / dose / volume (never "pour" as a noun)', why: 'pour used as a noun' }
 ];
 
 /** What each stage assumes the student can do, and the primer (`engine/primers.js`) that teaches it. Keyed `<quest>:<stage number>`. */

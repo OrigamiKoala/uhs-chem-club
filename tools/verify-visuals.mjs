@@ -64,8 +64,8 @@ const ENTRIES = [
   { unit: 'unit09', quest: 'q6-titrate', stage: 3, fixture: 'inside', script: [{ run: 'bur' }], turn: Array.from({ length: 60 }, () => ({ run: 'bur' })) },
   { unit: 'unit09', quest: 'q6-titrate', stage: 4, fixture: 'inside', script: [{ run: 'bur' }], turn: Array.from({ length: 60 }, () => ({ run: 'bur' })) },
   { unit: 'unit09', quest: 'q7-buffer', stage: 2, fixture: 'fm', script: [{ run: 'fm' }], turn: [{ run: 'fm' }] },
-  { unit: 'unit09', quest: 'q8-capacity', stage: 8, fixture: 'mg', script: [{ run: 'mg' }], turn: [{ run: 'mg' }] },
-  { unit: 'unit09', quest: 'q8-capacity', stage: 8, fixture: 'ag', script: [{ run: 'ag' }], turn: [{ run: 'ag' }] },
+  { unit: 'unit09', quest: 'q8-capacity', stage: 7, fixture: 'mg', script: [{ run: 'mg' }], turn: [{ run: 'mg' }] },
+  { unit: 'unit09', quest: 'q8-capacity', stage: 7, fixture: 'ag', script: [{ run: 'ag' }], turn: [{ run: 'ag' }] },
   // Teeter "why" pass (2026-12-09): the crystal face.
   { unit: 'unit08', quest: 'q7-dissolve', stage: 1, fixture: 'face' },
   { unit: 'unit08', quest: 'q7-dissolve', stage: 6, fixture: 'face' },

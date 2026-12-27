@@ -345,7 +345,7 @@ export const STAGES = [
       reward: {
         log: 'Hydrogen released the most heat per gram.',
         title: 'Energy per Gram',
-        body: '10 g of hydrogen is 5 mol, so it released the most heat even though one mole of $\\ce{H2}$ releases less than methane. Each mole of $\\ce{H2}$ weighs only 2 g.'
+        body: '10 g of hydrogen is 5 mol, so it released the most heat even though one mole of $\\ce{H2}$ releases less than methane. Each mole of $\\ce{H2}$ has a mass of only 2 g.'
       }
     };
   })()
@@ -366,7 +366,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

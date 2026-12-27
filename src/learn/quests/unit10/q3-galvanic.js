@@ -163,7 +163,7 @@ export const STAGES = [
       return {
         log: 'Only the tube of salt solution kept the current going.',
         title: 'Salt Bridge',
-        body: `${verdict} current died quickly until you added the salt tube. Its ions flow into the beakers to balance charge and complete the circuit—that is a salt bridge.`
+        body: `${verdict} current died quickly until you added the salt tube. Its ions flow into the beakers to balance charge and complete the circuit: that is a salt bridge.`
       };
     }
   },
@@ -181,7 +181,7 @@ export const STAGES = [
     hints: [
       'Look at the ammeter needle and its LEFT/RIGHT label on each of the three cells.',
       'Look at which way each ammeter pointer swings and which metal stands in each beaker.',
-      'Check the ammeter label to see which way the needle points when electrons flow left or right.'
+      'Check the ammeter label to see which way the pointer points when electrons flow left or right.'
     ],
     check(state) {
       const t = state.table;
@@ -277,7 +277,7 @@ export const STAGES = [
     hints: [
       'Look at the ion counts in each beaker and the moving ions inside the salt bridge.',
       'Watch the ion counts in each beaker and which way the bridge ions drift during the run.',
-      'Check which beaker gains positive ions from its strip—negative ions move there to keep charge balanced.'
+      'Check which beaker gains positive ions from its strip: negative ions move there to keep charge balanced.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -439,7 +439,7 @@ export const STAGES = [
       if (!r.ran) return { ok: false, msg: 'Press Run first.' };
       const wa = weighed(t, 'bal', 'Strip A'); const wb = weighed(t, 'bal', 'Strip B');
       const tail = (n, w) => (w && w.count > 1 ? ` Strip ${n} read ${w.first.toFixed(2)} g and then ${w.last.toFixed(2)} g.` : '');
-      return { ok: false, msg: `The needle swung to the ${r.I > 0 ? 'right' : 'left'}.${tail('A', wa)}${tail('B', wb)}` };
+      return { ok: false, msg: `The meter pointer swung to the ${r.I > 0 ? 'right' : 'left'}.${tail('A', wa)}${tail('B', wb)}` };
     },
     get reward() {
       const d = cellDirection(S8.left, S8.right);

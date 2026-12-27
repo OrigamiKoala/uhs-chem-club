@@ -325,7 +325,7 @@ export const STAGES = [
         if (card === 'inside') {
           if (readCount < 2) return { ok: false, msg: 'Read the ice jar at two different temperatures in the analyzer first.' };
           const n = (t.pieces.ja.props.reads || {})['5'] || Object.values(t.pieces.ja.props.reads || {})[0];
-          return { ok: false, msg: `The analyzer still reads ${n} after ice melts, so each water molecule stayed intact—nothing inside the molecule broke.` };
+          return { ok: false, msg: `The analyzer still reads ${n} after ice melts, so each water molecule stayed intact. Nothing inside the molecule broke.` };
         }
         return { ok: false, msg: 'At 5 °C liquid water molecules move at nearly the same speed as at −10 °C, yet they are no longer locked in place. Moving slowly cannot be the only reason.' };
       },
@@ -372,7 +372,7 @@ export const STAGES = [
       reward: {
         log: 'Ice (917 g) was less dense than liquid water (1000 g), and steam was nearly empty.',
         title: 'Density',
-        body: 'Density is mass per unit volume. In jars of equal size, greater mass means more molecules packed into the same volume—and ice (917 g) is less dense than liquid water (1000 g).'
+        body: 'Density is mass per unit volume. In jars of equal size, greater mass means more molecules packed into the same volume, and ice (917 g) is less dense than liquid water (1000 g).'
       }
     };
   })(),
@@ -427,7 +427,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

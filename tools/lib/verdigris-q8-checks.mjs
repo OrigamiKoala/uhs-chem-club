@@ -46,7 +46,6 @@ export async function checkVerdigrisQ8({ ok, fail }) {
 
   /* ---- the flasks ---- */
   near(read(3, 'fd', 2).pH, 1.079, 0.005, '0.10 M after two pours'); near(read(3, 'fc', 2).pH, 4.046, 0.005, '0.30 M after two pours');
-  near(read(5, 'r1', 1).pH, 4.444, 0.005, '1:1 after a pour'); near(read(5, 'r2', 1).pH, 4.046, 0.005, '2:1 after a pour'); near(read(5, 'r3', 1).pH, 2.505, 0.01, '5:1 after a pour');
   near(C.TANK_MOL, 0.60, 1e-9, 'the tank');
   holds(read(4, 'f1', 3).A === 0 && read(4, 'f1', 2).A === 1, 'three pours do not use up three acetate');
   for (let n = 1; n <= 4; n++) { const a = solidAfter({ salt: 'AgCl', basic: false, n }); const a0 = solidAfter({ salt: 'AgCl', basic: false, n: 0 }); holds(a.left === a0.left && a.freed === 0, `AgCl dissolves after ${n} pours`); }
@@ -61,10 +60,10 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   const lead = i => Q.SOLUTIONS[i].slice(0, -1);
   const typed = (i, entry, v) => [...lead(i), { type: { entry, value: v } }];
   const others = (i, right) => Q.STAGES[i].choice.options.filter(id => id !== right).map(id => [...lead(i), pick(id)]);
-  const LEAKS = { 1: /pKa|p\}K/i, 2: /pKa|p\}K|half of/i, 3: /capacity|more concentrated/i, 5: /near equal|equal amounts/i, 6: /pKa|p\}K|closest/i, 7: /conjugate/i };
+  const LEAKS = { 1: /pKa|p\}K/i, 2: /pKa|p\}K|half of/i, 3: /capacity|more concentrated/i, 5: /pKa|p\}K|closest/i, 6: /conjugate/i };
   const slips = {
     1: others(1, 'p-right'), 2: ['5.5', '4.5', '7', '12'].map(v => typed(2, 'pka', v)), 3: others(3, 'p-strong'),
-    4: ['0.03', '0.3', '3', '0.06', '6'].map(v => typed(4, 'n', v)), 5: others(5, 'p-r1'), 6: others(6, 'p-y'), 7: others(7, 'p-mg')
+    4: ['0.03', '0.3', '3', '0.06', '6'].map(v => typed(4, 'n', v)), 5: others(5, 'p-y'), 6: others(6, 'p-mg')
   };
   for (const [i, scripts] of Object.entries(slips)) {
     holds(scripts.length > 1, `stage ${Number(i) + 1} has no slips to try`);
@@ -81,7 +80,8 @@ export async function checkVerdigrisQ8({ ok, fail }) {
 
   /* ---- rewards and story ---- */
   const body = i => Q.STAGES[i].reward.body;
-  holds(/4\.74/.test(body(1)) && /5\.1/.test(body(2)) && /1\.08/.test(body(3)) && /4\.05/.test(body(3)) && /0\.60/.test(body(4)) && /0\.30/.test(body(5)) && /0\.40/.test(body(5)) && /1\.54/.test(body(5)) && /64%/.test(body(6)) && /36%/.test(body(6)), 'a reward misses its figure');
+  holds(!Q.STAGES[1].reward.math, 'stage 2 should have no math explainer');
+  holds(/4\.74/.test(body(1)) && /5\.1/.test(body(2)) && /Buffer capacity measures how resistant/i.test(body(3)) && /0\.60/.test(body(4)) && /64%/.test(body(5)) && /36%/.test(body(5)), 'a reward misses its figure or requested explanation');
   const story = QUEST_STORY['unit09/q8-capacity'];
   holds(/0\.60/.test(story.pin), 'the Case Pin does not give the 0.60 mol the tank can take');
   for (const b of story.beats) try { paintScene(story.scene, stub(), 1280, 720, b.to, 0); } catch (e) { no(`the story scene throws at ${b.to}: ${e.message}`); }

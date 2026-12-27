@@ -159,7 +159,7 @@ export const STAGES = [
     }, { w: 126, h: 72 }),
     leadIn: true,
     hints: [
-      'Read all four options—predictions are ungraded.',
+      'Read all four options: predictions are ungraded.',
       'Think about what the pH meter measures in an acid solution.',
       'Choose the outcome you want to test side by side in the next stage.'
     ],
@@ -183,7 +183,7 @@ export const STAGES = [
   {
     id: 's2-sort',
     title: 'Sorting the Flasks',
-    briefing: 'When an acid donates a proton to water, it forms ions — it is ionized.',
+    briefing: 'When an acid donates a proton to water, it forms ions: it is ionized.',
     get prompt() { return guessLine('Which acids ionized nearly completely, and which ionized only a little?', recall(QUEST_KEY)); },
     widget,
     table: (() => {

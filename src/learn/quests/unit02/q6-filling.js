@@ -89,7 +89,7 @@ export const STAGES = [
       }),
       hints: [
         'Drag "Add $\\uparrow$" or "Add $\\downarrow$" onto an orbital to place an electron; "Test Energy" tests the arrangement you have built.',
-        'After a test, notice whether any electron sits above an orbital that still has room.',
+        'After a test, notice whether any electron sits above an orbital that still has an open slot.',
         'Ask of each electron in turn whether any orbital lower down could still take it.'
       ],
       check(state) {
@@ -97,7 +97,7 @@ export const STAGES = [
         const r = readOf(t, 'rack');
         if (r.total === 0) return { ok: false, notYet: true, msg: 'Place boron\'s electrons in the orbitals.' };
         if (r.total !== 5) return { ok: false, msg: `Boron has five electrons, and the diagram holds ${r.total}.` };
-        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has room, so the atom could lose energy.' };
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has an open slot, so the atom could lose energy.' };
         return { ok: true };
       },
       reward: {
@@ -131,7 +131,7 @@ export const STAGES = [
         const r = readOf(t, 'rack');
         if (r.total <= 5) return { ok: false, notYet: true, msg: 'Place carbon\'s sixth electron.' };
         if (r.total !== 6) return { ok: false, msg: `Carbon has six electrons, and the diagram holds ${r.total}.` };
-        if (!isLaddered(r.counts)) return { ok: false, msg: 'The sixth electron sits in a higher subshell while $2p$ still has room.' };
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'The sixth electron sits in a higher subshell while $2p$ still has an open slot.' };
         if (r.doubledWhileEmpty) return { ok: false, msg: 'The two $2p$ electrons share one orbital while two $2p$ orbitals stand empty, and the energy test reads higher for that.' };
         if (r.mixedSingles) return { ok: false, msg: 'The two $2p$ electrons are in separate orbitals with opposite spins, and the energy test reads higher for that.' };
         return { ok: true };
@@ -292,14 +292,14 @@ export const STAGES = [
       hints: [
         'Argon\'s eighteen electrons are placed; add three more and press "Test Energy".',
         'Notice how many electrons the $4s$ subshell can take, and which row is drawn next above it.',
-        'Fill from the lowest row up, and move to the next row only when the one below has no room left.'
+        'Fill from the lowest row up, and move to the next row only when the one below is completely full.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place scandium\'s last three electrons.' };
         if (r.total !== 21) return { ok: false, msg: `Scandium has twenty-one electrons, and the diagram holds ${r.total}.` };
-        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has room, so the atom could lose energy.' };
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has an open slot, so the atom could lose energy.' };
         return { ok: true };
       },
       reward: {
@@ -339,7 +339,7 @@ export const STAGES = [
         const r = readOf(t, 'rack');
         if (r.total <= 10) return { ok: false, notYet: true, msg: 'Place the ion\'s remaining electrons.' };
         if (r.total !== 18) return { ok: false, msg: `The diagram holds ${r.total} electrons against chlorine's 17 protons, which gives a charge of ${17 - r.total > 0 ? '+' : '−'}${Math.abs(17 - r.total)}${17 - r.total === 0 ? ' (no charge)' : ''}.` };
-        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has room.' };
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has an open slot.' };
         return { ok: true };
       },
       reward: {

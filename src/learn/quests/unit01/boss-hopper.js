@@ -81,7 +81,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'Each phase reviews a bench from this world. Three mistakes reset the encounter.'
     },
-    prompt: 'Which hull plate is an element, which a compound and which a mixture?',
+    prompt: 'Which hull plate is an element, which is a compound, and which is a mixture?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(108, 58),
@@ -224,7 +224,7 @@ export const STAGES = [
   {
     id: 'phase4',
     title: 'Phase 4 · Slag Mass',
-    prompt: 'Which element is the core slag, going by its average atomic mass?',
+    prompt: 'Which element is the core slag, from its average atomic mass?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(142, 78),
@@ -272,7 +272,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- Phase 5 */
   {
     id: 'phase5',
-    title: 'Phase 5 · Swarm Weight',
+    title: 'Phase 5 · Swarm Mass',
     prompt: 'How many moles of carbon are in the sealed drum?',
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
@@ -310,8 +310,8 @@ export const STAGES = [
     },
     hints: [
       'Use the scoops and the right pan.',
-      'Each scoop is one mole of carbon, and the beam lies level when the pans weigh the same.',
-      'Count the scoops on the right pan at the moment the beam lies level.'
+      'Each scoop is one mole of carbon, and the beam is level when both pans have the same mass.',
+      'Count the scoops on the right pan at the moment the beam is level.'
     ],
     reward: {
       title: 'The Hopper Falls',
@@ -322,7 +322,7 @@ export const STAGES = [
 ];
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const protons = n => Array.from({ length: n }, (_, i) => to(`p${i + 1}`, 'tray:core'));

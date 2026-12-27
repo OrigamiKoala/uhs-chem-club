@@ -1,51 +1,40 @@
 /**
- * photoelectric-explainer.js — Interactive animation of the Photoelectric Effect.
+ * photoelectric-explainer.js — Auto-playing SCOURED PLATE animation of the Photoelectric Effect.
  *
- * Demonstrates:
- * 1. Photon strikes metal surface → electron is liberated and ejected.
- * 2. Higher brightness (more photons) → more electrons emitted (higher current).
- * 3. Higher frequency / photon energy → electrons emitted with higher kinetic energy (higher speed).
- * 4. Below threshold frequency (e.g. red light) → no electrons emitted, regardless of brightness.
+ * Cycles through 4 states visually (no prose banners inside the canvas):
+ *   1. Red (700 nm), low brightness (1 beam) -> no ejection
+ *   2. Red (700 nm), high brightness (3 beams) -> no ejection
+ *   3. UV (260 nm), low brightness (1 beam) -> slow stream of ejected electrons
+ *   4. UV (260 nm), high brightness (3 beams) -> dense stream of ejected electrons
  */
 
-import { planPhotocell, wavelengthRgb } from '../learn/engine/lightdata.js';
+import { wavelengthRgb } from '../learn/engine/lightdata.js';
+import { PALETTE, mountCanvasExplainer, paintPlate, shadedSphere, contactShadow, drawLabel } from './explainer-kit.js';
 
 function lightColour(nm) {
   const rgb = wavelengthRgb(nm);
   if (rgb) return `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
-  return nm < 380 ? '#9b59b6' : '#e74c3c';
+  // Muted UV violet and deep physical red — never neon or Tailwind hexes.
+  return nm < 380 ? PALETTE.purple : '#a84236';
 }
 
-const BG = '#0d0c0a';
-
-// Work functions for common metals in eV
 const WORK_FUNCTIONS = {
   Cs: 2.14,
   Na: 2.36,
   Zn: 4.31
 };
 
-export function mountPhotoelectricExplainer(view, wrap, spec, still) {
-  const metal = spec.metal || 'Na';
-  let disposed = false;
-  let rafId = 0;
+const PHASES = [
+  { nm: 700, brightness: 1 },
+  { nm: 700, brightness: 3 },
+  { nm: 260, brightness: 1 },
+  { nm: 260, brightness: 3 }
+];
+const PHASE_DUR = 3.2;
 
-  // Auto-playing sequence (no buttons): Red low -> Red high -> UV low -> UV high
-  const PHASES = [
-    { nm: 700, brightness: 1, label: 'Red light · Low brightness' },
-    { nm: 700, brightness: 3, label: 'Red light · High brightness' },
-    { nm: 260, brightness: 1, label: 'UV light · Low brightness' },
-    { nm: 260, brightness: 3, label: 'UV light · High brightness' }
-  ];
-  const PHASE_DUR = 3.2;
+export function mountPhotoelectricExplainer(view, _wrap, spec, still) {
+  const metal = spec?.metal || 'Na';
 
-  const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'width:100%;height:220px;display:block;background:#0d0c0a;';
-  view.appendChild(canvas);
-
-  const ctx = canvas.getContext('2d');
-
-  // Physical calculation: E_photon (eV) = 1240 / nm
   const getPhysics = (nm) => {
     const ePhoton = 1240 / nm;
     const phi = WORK_FUNCTIONS[metal] || 2.36;
@@ -55,193 +44,157 @@ export function mountPhotoelectricExplainer(view, wrap, spec, still) {
     return { ePhoton, phi, canFree, ke, speed };
   };
 
-  let animTime = 0;
+  const mounted = mountCanvasExplainer(view, {
+    height: 220,
+    still,
+    stillTime: PHASE_DUR * 2.45,
+    border: false,
+    draw: (ctx, w, h, animTime) => {
+      paintPlate(ctx, w, h, animTime);
 
-  function render(time) {
-    if (disposed) return;
-    const w = canvas.clientWidth || 500;
-    const h = 220;
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-    }
+      const phaseIdx = still ? 2 : Math.floor((animTime / PHASE_DUR) % PHASES.length);
+      const phase = PHASES[phaseIdx];
+      const phys = getPhysics(phase.nm);
+      const colour = lightColour(phase.nm);
 
-    const phaseIdx = still ? 2 : Math.floor((animTime / PHASE_DUR) % PHASES.length);
-    const phase = PHASES[phaseIdx];
-    const nm = phase.nm;
-    const brightness = phase.brightness;
+      const plateX = Math.round(w * 0.36);
+      const collectorX = Math.round(w * 0.80);
+      const plateTop = 32;
+      const plateH = h - 62;
 
-    ctx.fillStyle = BG;
-    ctx.fillRect(0, 0, w, h);
+      // Ground contact shadows under electrodes
+      contactShadow(ctx, plateX - 9, plateTop + plateH + 6, 16, 4, 0.5);
+      contactShadow(ctx, collectorX + 5, plateTop + plateH + 6, 12, 3.5, 0.5);
 
-    const phys = getPhysics(nm);
-    const colour = lightColour(nm);
+      // Collector anode (machined dark steel bar)
+      const colGrad = ctx.createLinearGradient(collectorX, 0, collectorX + 12, 0);
+      colGrad.addColorStop(0, '#44403a');
+      colGrad.addColorStop(0.5, '#2b2926');
+      colGrad.addColorStop(1, '#1a1917');
+      ctx.fillStyle = colGrad;
+      ctx.fillRect(collectorX, plateTop + 8, 12, plateH - 16);
+      ctx.strokeStyle = PALETTE.steel;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(collectorX + 0.5, plateTop + 8.5, 11, plateH - 17);
 
-    // Geometry coordinates
-    const plateX = Math.round(w * 0.38);
-    const collectorX = Math.round(w * 0.88);
-    const plateTop = 26;
-    const plateH = h - 52;
-    const plateBottom = plateTop + plateH;
+      // Metal cathode plate (directional matte titanium shading)
+      const plateGrad = ctx.createLinearGradient(plateX - 20, 0, plateX, 0);
+      plateGrad.addColorStop(0, '#4c473f');
+      plateGrad.addColorStop(0.65, '#8c8475');
+      plateGrad.addColorStop(1, '#b4ab9c');
+      ctx.fillStyle = plateGrad;
+      ctx.fillRect(plateX - 20, plateTop, 20, plateH);
+      ctx.strokeStyle = PALETTE.bone;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(plateX - 19.5, plateTop + 0.5, 19, plateH - 1);
 
-    // Draw Collector Anode on the right
-    ctx.fillStyle = '#22201d';
-    ctx.fillRect(collectorX, plateTop + 10, 10, plateH - 20);
-    ctx.strokeStyle = '#443f38';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(collectorX, plateTop + 10, 10, plateH - 20);
-
-    // Draw Sodium / Metal Plate Cathode
-    const plateGrad = ctx.createLinearGradient(plateX - 18, 0, plateX, 0);
-    plateGrad.addColorStop(0, '#5a554a');
-    plateGrad.addColorStop(1, '#948d7c');
-    ctx.fillStyle = plateGrad;
-    ctx.fillRect(plateX - 18, plateTop, 18, plateH);
-    ctx.strokeStyle = '#a8a292';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(plateX - 18, plateTop, 18, plateH);
-
-    // Metal lattice atom cores inside the plate
-    const cols = 2;
-    const rows = 6;
-    for (let c = 0; c < cols; c++) {
-      for (let r = 0; r < rows; r++) {
-        const ax = plateX - 13 + c * 8;
-        const ay = plateTop + 14 + (r / (rows - 1)) * (plateH - 28);
-        ctx.fillStyle = '#3a362e';
-        ctx.beginPath();
-        ctx.arc(ax, ay, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // Plate label
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#dcd6cc';
-    ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(`${metal} Plate`, plateX - 9, plateTop - 8);
-
-    ctx.fillText('Collector', collectorX + 5, plateTop - 8);
-
-    // Animation of photons arriving from left to plateX
-    // And electrons flying from plateX to collectorX
-    const lanes = brightness;
-    const period = 2.4; // seconds per cycle
-    const tCycle = (animTime % period) / period;
-
-    for (let lane = 0; lane < lanes; lane++) {
-      const y = plateTop + 16 + (lane + 0.5) * ((plateH - 32) / lanes);
-
-      // Phase offset per lane
-      const laneOffset = (lane * 0.28) % 1;
-      const pLane = (tCycle + laneOffset) % 1;
-
-      // Photon travels from x = 16 to plateX over pLane: 0.0 -> 0.45
-      if (pLane < 0.45) {
-        const u = pLane / 0.45;
-        const photonX = 20 + u * (plateX - 32);
-        const waveLen = Math.max(10, Math.min(26, nm * 0.04));
-        const amp = 7;
-
-        // Wave packet
-        ctx.save();
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = 2.5;
-        ctx.shadowColor = colour;
-        ctx.shadowBlur = 8;
-        ctx.beginPath();
-        const pts = 36;
-        for (let i = 0; i <= pts; i++) {
-          const dx = (i / pts - 0.5) * 36;
-          const px = photonX + dx;
-          const env = Math.exp(-(dx * dx) / 100);
-          const py = y + Math.sin(dx * (Math.PI * 2 / waveLen)) * amp * env;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      // Lattice atom cores inside the plate
+      for (let c = 0; c < 2; c++) {
+        for (let r = 0; r < 6; r++) {
+          const ax = plateX - 14 + c * 8;
+          const ay = plateTop + 14 + (r / 5) * (plateH - 28);
+          shadedSphere(ctx, ax, ay, 2.8, '#544e46', { rim: false });
         }
-        ctx.stroke();
-
-        // Photon core
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(photonX, y, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
       }
 
-      // Impact at plate surface
-      if (pLane >= 0.42 && pLane <= 0.52) {
-        const uImpact = (pLane - 0.42) / 0.10;
-        ctx.save();
-        ctx.strokeStyle = colour;
-        ctx.lineWidth = 1.5;
-        ctx.globalAlpha = 1 - uImpact;
-        ctx.beginPath();
-        ctx.arc(plateX, y, 4 + uImpact * 18, -Math.PI / 2, Math.PI / 2);
-        ctx.stroke();
-        ctx.restore();
+      // Minimal element / electrode symbols and wavelength readout
+      drawLabel(ctx, metal, plateX - 10, plateTop - 12, { size: 11, color: PALETTE.bone });
+      drawLabel(ctx, '+', collectorX + 6, plateTop - 12, { size: 12, color: PALETTE.steel });
+      drawLabel(ctx, `${phase.nm} nm`, 14, 16, { size: 11, color: PALETTE.gold, align: 'left' });
+
+      // Side ammeter bar showing live current (physical indicator, zero prose)
+      const meterX = Math.round(w * 0.89);
+      const meterW = Math.max(10, Math.min(18, Math.round(w * 0.03)));
+      const meterH = plateH - 16;
+      const meterY = plateTop + 8;
+      ctx.fillStyle = '#090807';
+      ctx.fillRect(meterX, meterY, meterW, meterH);
+      ctx.strokeStyle = PALETTE.rim;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(meterX + 0.5, meterY + 0.5, meterW - 1, meterH - 1);
+      const currentFrac = phys.canFree ? Math.min(1, phase.brightness / 3) : 0;
+      if (currentFrac > 0) {
+        const fillH = Math.round((meterH - 4) * currentFrac);
+        ctx.fillStyle = PALETTE.amber;
+        ctx.fillRect(meterX + 2, meterY + meterH - 2 - fillH, meterW - 4, fillH);
       }
+      drawLabel(ctx, 'A', meterX + meterW / 2, meterY - 12, { size: 11, color: currentFrac > 0 ? PALETTE.amber : PALETTE.dim });
 
-      // Ejected electron travels from plateX to collectorX over pLane: 0.45 -> 1.0
-      if (phys.canFree && pLane >= 0.45) {
-        // Speed determines how far it travels across the gap
-        const uE = (pLane - 0.45) / 0.55;
-        // High frequency = faster velocity
-        const effectiveU = Math.min(1.0, uE * (0.7 + phys.speed * 0.65));
-        const electronX = plateX + effectiveU * (collectorX - plateX);
+      // Photons arriving and electrons ejected
+      const lanes = phase.brightness;
+      const period = 2.4;
+      const tCycle = (animTime % period) / period;
 
-        if (effectiveU < 1.0) {
-          // Trail
+      for (let lane = 0; lane < lanes; lane++) {
+        const y = plateTop + 18 + (lane + 0.5) * ((plateH - 36) / lanes);
+        const laneOffset = (lane * 0.28) % 1;
+        const pLane = (tCycle + laneOffset) % 1;
+
+        if (pLane < 0.45) {
+          const u = pLane / 0.45;
+          const photonX = 18 + u * (plateX - 36);
+          const waveLen = Math.max(8, Math.min(24, phase.nm * 0.036));
+          const amp = 6.5;
+
           ctx.save();
-          ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)';
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = colour;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(Math.max(plateX, electronX - 16 * phys.speed), y);
-          ctx.lineTo(electronX, y);
-          ctx.stroke();
-
-          // Electron particle
-          ctx.fillStyle = '#ffffff';
-          ctx.shadowColor = '#4ade80';
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(electronX, y, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#4ade80';
-          ctx.lineWidth = 1.5;
+          const pts = 32;
+          for (let i = 0; i <= pts; i++) {
+            const dx = (i / pts - 0.5) * 34;
+            const px = photonX + dx;
+            const env = Math.exp(-(dx * dx) / 95);
+            const py = y + Math.sin(dx * ((Math.PI * 2) / waveLen)) * amp * env;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
           ctx.stroke();
           ctx.restore();
-        } else {
-          // Reached collector: tiny spark
-          ctx.fillStyle = '#4ade80';
+          shadedSphere(ctx, photonX, y, 3.6, phase.nm < 380 ? PALETTE.gold : '#c86050', { rim: false });
+        }
+
+        // Crisp impact ring on the metal surface
+        if (pLane >= 0.42 && pLane <= 0.52) {
+          const uImpact = (pLane - 0.42) / 0.1;
+          ctx.save();
+          ctx.strokeStyle = colour;
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = 1 - uImpact;
           ctx.beginPath();
-          ctx.arc(collectorX, y, 2.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(plateX, y, 4 + uImpact * 15, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Ejected electrons (warm amber/bone matte spheres with crisp trail, no neon blur)
+        if (phys.canFree && pLane >= 0.45) {
+          const uE = (pLane - 0.45) / 0.55;
+          const effectiveU = Math.min(1.0, uE * (0.7 + phys.speed * 0.65));
+          const electronX = plateX + effectiveU * (collectorX - plateX);
+
+          if (effectiveU < 1.0) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(229, 155, 36, 0.42)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(Math.max(plateX, electronX - 18 * phys.speed), y);
+            ctx.lineTo(electronX, y);
+            ctx.stroke();
+            ctx.restore();
+            shadedSphere(ctx, electronX, y, 4.4, PALETTE.amber, { highlightHex: '#fff4d6' });
+          } else {
+            ctx.fillStyle = PALETTE.amber;
+            ctx.fillRect(collectorX - 1, y - 2, 3, 4);
+          }
         }
       }
     }
-
-    // Phase banner at top-left
-    ctx.fillStyle = 'rgba(13, 12, 10, 0.78)';
-    ctx.fillRect(8, 6, 210, 18);
-    ctx.fillStyle = colour;
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(phase.label.toUpperCase(), 14, 15);
-
-    if (!still) {
-      animTime += 0.018;
-      rafId = requestAnimationFrame(render);
-    }
-  }
-
-  rafId = requestAnimationFrame(render);
+  });
 
   return {
     dispose() {
-      disposed = true;
-      cancelAnimationFrame(rafId);
-      canvas.remove();
+      mounted.dispose();
     }
   };
 }

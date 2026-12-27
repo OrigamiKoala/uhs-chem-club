@@ -8,7 +8,7 @@ export default {
     {
       idea: 'spread', title: 'Flat or Not Flat', kind: 'pick', touch: ['atom'], one: true, view: D, cloud: false, stack: true,
       lead: [
-        { text: 'Pairs of electrons repel each other. So the groups round an atom spread as far apart as they can. A group is a neighboring atom or a lone pair.', mols: { m: 'C' }, cloud: false },
+        { text: 'Pairs of electrons repel each other. So the groups around an atom spread as far apart as they can. A group is a neighboring atom or a lone pair.', mols: { m: 'C' }, cloud: false },
         { text: 'Four groups point to the corners of a tetrahedron, about $109.5^\\circ$ apart. The atoms do not lie in one plane.', mols: { m: 'C' }, cloud: false },
         { text: 'Three groups lie flat, about $120^\\circ$ apart. A double bond joins one neighbor, so it counts as one group.', mols: { m: 'C=O' }, cloud: false },
         { text: 'Two groups stand in a straight line, $180^\\circ$ apart.', mols: { m: 'C#N' }, cloud: false }
@@ -17,10 +17,10 @@ export default {
       prompt: 'Each of these has a center bonded to three carbons. Which center does not lie flat among them?',
       answer: { sites: ['b.N1'] },
       misses: [
-        { when: { site: 'a.C2' }, msg: 'Count the groups round that center. A double bond joins one neighbor, so it is one group.' },
+        { when: { site: 'a.C2' }, msg: 'Count the groups around that center. A double bond joins one neighbor, so it is one group.' },
         { when: p => /\.C/.test(p.sites[0]), msg: 'That is one of the outer carbons. The center is where three lines meet.' }
       ],
-      hints: ['Look for dots at the two centers as well as lines.', 'Compare the number of groups round each center.', 'Three groups can spread out in a plane, and four cannot.'],
+      hints: ['Look for dots at the two centers as well as lines.', 'Compare the number of groups around each center.', 'Three groups can spread out in a plane, and four cannot.'],
       reward: { text: 'Nitrogen has three neighbors and a lone pair. That makes four groups, so its bonds point away from the pair. The carbon has three groups and lies flat.' },
       slips: [{ payload: { sites: ['a.C2'] } }, { payload: { sites: ['a.C1'] } }]
     },
@@ -34,7 +34,7 @@ export default {
         { when: { site: 'a.C1' }, msg: 'One of the carbons you marked is a free end with a single line. It also holds three hydrogens that are not drawn.' },
         { when: p => p.sites.length < 3, msg: 'Those do. Another carbon here also has only three groups.' }
       ],
-      hints: ['Remember the hydrogens, which are not drawn.', 'Compare the number of groups round each carbon.', 'Bonds lie in one plane when there are three groups or fewer.'],
+      hints: ['Remember the hydrogens, which are not drawn.', 'Compare the number of groups around each carbon.', 'Bonds lie in one plane when there are three groups or fewer.'],
       reward: { text: 'Each of these carbons has a double bond, so it has three groups. The carbon at the end has four single bonds and is not flat.' },
       slips: [{ payload: { sites: ['a.C1', 'a.C2', 'a.C3', 'a.C4'] } }, { payload: { sites: ['a.C3', 'a.C4'] } }]
     },
@@ -46,12 +46,12 @@ export default {
       misses: [
         { when: { site: 'a.N1' }, msg: 'That is the nitrogen. Mark carbons only.' },
         { when: p => p.sites.includes('a.C3') && p.sites.includes('a.C4'), msg: 'Two of the carbons you marked have the same number of groups, so their angles are about the same.' },
-        { when: { first: 'a.C1' }, msg: 'Only two groups stand round the first one you marked. Think how far apart two groups can get.' },
+        { when: { first: 'a.C1' }, msg: 'Only two groups stand around the first one you marked. Think how far apart two groups can get.' },
         { when: { first: 'a.C3' }, msg: 'The first one you marked has three groups. Look for a carbon with more.' },
         { when: { first: 'a.C4' }, msg: 'The first one you marked has three groups. Look for a carbon with more.' },
-        { when: { first: 'a.C2' }, msg: 'The first one is right. Count the groups round the other two again.' }
+        { when: { first: 'a.C2' }, msg: 'The first one is right. Count the groups around the other two again.' }
       ],
-      hints: ['Count the groups round each carbon, with its hydrogens.', 'Compare how much room each group has when there are four, three or two.', 'The fewer groups there are, the wider they can spread.'],
+      hints: ['Count the groups around each carbon, with its hydrogens.', 'Compare how much space each group has when there are four, three or two.', 'The fewer groups there are, the wider they can spread.'],
       reward: { text: 'Four groups stand about $109.5^\\circ$ apart, three about $120^\\circ$, and two $180^\\circ$. A drawing does not always show this, so count the groups.' },
       slips: [{ payload: { sites: ['a.C1', 'a.C3', 'a.C2'] } }, { payload: { sites: ['a.C3', 'a.C2', 'a.C1'] } }, { payload: { sites: ['a.C2', 'a.C1', 'a.C3'] } }]
     },
@@ -122,7 +122,7 @@ export default {
         { when: p => p.sites.some(s => /h\d/.test(s)), msg: 'That is a hydrogen. The question asks about carbons.' },
         { when: p => p.sites.length < 3, msg: 'Those are. Another carbon here also has four groups.' }
       ],
-      hints: ['Count the groups round each carbon.', 'Compare that number with the number of orbitals in the mix.', 'The small numbers add up: one s and three p make four mixed orbitals.'],
+      hints: ['Count the groups around each carbon.', 'Compare that number with the number of orbitals in the mix.', 'The small numbers add up: one s and three p make four mixed orbitals.'],
       reward: { text: `These three carbons each have four groups, so they are ${SP3}. The one with the double bond has three groups and is ${SP2}.` },
       slips: [{ payload: { sites: ['a.C1', 'a.C2', 'a.C3', 'a.C4'] } }, { payload: { sites: ['a.C1', 'a.C4'] } }]
     },
@@ -149,7 +149,7 @@ export default {
         { when: p => p.sites.some(s => /h\d/.test(s)), msg: 'One of those is a hydrogen. Mark carbons only.' },
         { when: p => !p.sites.includes('a.C3'), msg: 'One of the carbons you marked is not the mix you gave it. Count the neighbors of the carbon that has two double bonds.' },
         { when: p => p.sites[0] !== 'a.C1', msg: `The first one you marked has a double bond. An ${SP3} carbon has four groups.` },
-        { when: { first: 'a.C1' }, msg: 'The first one is right. Count the groups round the other two, one for each neighbor.' }
+        { when: { first: 'a.C1' }, msg: 'The first one is right. Count the groups around the other two, one for each neighbor.' }
       ],
       hints: ['Count the neighbors of each carbon, hydrogens included.', 'Compare the two carbons that are in the middle of the chain.', 'A double bond counts as one group, however many of them an atom has.'],
       reward: { text: `The carbon between two double bonds has two groups, so it is ${SP}. Its two $\\mathrm{p}$ orbitals stand square to each other, and each makes one pi bond.` },

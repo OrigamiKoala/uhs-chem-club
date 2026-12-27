@@ -147,7 +147,7 @@ export const STAGES = [
     title: 'Heat Against Entropy',
     briefing: {
       speaker: SPEAKER,
-      body: '$T\\Delta S$ grows with temperature, so the hotter it is, the more weight the entropy gain carries. The two bars show the heat to absorb ($\\Delta H$) and the entropy drive ($T\\Delta S$) at the dial\'s temperature.'
+      body: '$T\\Delta S$ grows with temperature, so the hotter it is, the more the entropy gain matters. The two bars show the heat to absorb ($\\Delta H$) and the entropy drive ($T\\Delta S$) at the dial\'s temperature.'
     },
     prompt: 'At what temperature does the salt switch from staying solid to dissolving on its own?',
     widget,
@@ -178,7 +178,7 @@ export const STAGES = [
     reward: {
       log: '$\\Delta G$ reached zero at 238 K.',
       title: 'When Entropy Wins',
-      body: 'Below 238 K, $\\Delta{H}$ outweighs $T\\Delta{S}$, so $\\Delta{G}$ is positive and the salt stays solid. Above 238 K — including room temperature (298 K) — $T\\Delta{S}$ outweighs $\\Delta{H}$, making $\\Delta{G}$ negative so dissolving is spontaneous.'
+      body: 'Below 238 K, $\\Delta{H}$ outweighs $T\\Delta{S}$, so $\\Delta{G}$ is positive and the salt stays solid. Above 238 K: including room temperature (298 K): $T\\Delta{S}$ outweighs $\\Delta{H}$, making $\\Delta{G}$ negative so dissolving is spontaneous.'
     }
   },
 
@@ -236,7 +236,7 @@ export const STAGES = [
     title: 'Free Energy at 298 K',
     briefing: {
       speaker: SPEAKER,
-      body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, make sure both terms are in the same units — $\\Delta H$ is in kJ while $\\Delta S$ is in $\\text{J/(mol}\\cdot\\text{K)}$, so express $T\\Delta S$ in kJ. Here is an example; your bench has a different reaction.',
+      body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, make sure both terms are in the same units: $\\Delta H$ is in kJ while $\\Delta S$ is in $\\text{J/(mol}\\cdot\\text{K)}$, so express $T\\Delta S$ in kJ. Here is an example; your bench has a different reaction.',
       worked: {
         find: '$\\Delta G$ at 400 K for a reaction with $\\Delta H = +50\\text{ kJ}$ and $\\Delta S = +100\\text{ J/K}$',
         key: G_KEY,
@@ -335,7 +335,7 @@ export const STAGES = [
     title: 'Free Energy From Formation',
     briefing: {
       speaker: SPEAKER,
-      body: 'Because Gibbs free energy ($G$) is a state function — just like enthalpy ($H$) — $\\Delta G^\\circ$ depends only on reactants and products, never the path between them. So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states.',
+      body: 'Because Gibbs free energy ($G$) is a state function: just like enthalpy ($H$): $\\Delta G^\\circ$ depends only on reactants and products, never the path between them. So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states.',
       worked: (() => {
         const p = 2 * DGF('CO2(g)'); const r = 2 * DGF('CO(g)') + DGF('O2(g)');
         return {
@@ -417,7 +417,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

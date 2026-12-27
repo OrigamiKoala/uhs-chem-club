@@ -28,8 +28,8 @@ const BOX = [3.6, 2.7, 2.7];
 
 const MODES = [
   { id: 'sigma', label: 'σ  Head-on', tag: 'σ BOND', tagColor: '#d99423', mode: 0 },
-  { id: 'pi', label: 'π  Side by side', tag: 'π BOND', tagColor: '#38bdf8', mode: 1 },
-  { id: 'both', label: 'σ + π', tag: 'DOUBLE BOND', tagColor: '#84b93e', mode: 2 }
+  { id: 'pi', label: 'π  Side by side', tag: 'π BOND', tagColor: '#628786', mode: 1 },
+  { id: 'both', label: 'σ + π', tag: 'DOUBLE BOND', tagColor: '#78a142', mode: 2 }
 ];
 
 const smooth = u => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
@@ -112,7 +112,7 @@ function labelSprite(text, color) {
   cv.width = 128;
   cv.height = 64;
   const ctx = cv.getContext('2d');
-  ctx.font = 'bold 40px monospace';
+  ctx.font = '700 px Quantico, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = color;
@@ -130,7 +130,7 @@ function button(text, active) {
   btn.type = 'button';
   btn.textContent = text;
   const paint = on => {
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${on ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${on ? '#2a2214' : '#1a1815'};color:${on ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${on ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${on ? '#2a2214' : '#1a1815'};color:${on ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
   };
   paint(active);
   btn.paint = paint;
@@ -176,7 +176,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
   bar.appendChild(replay);
 
   const status = document.createElement('div');
-  status.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+  status.style.cssText = 'padding:6px 12px;font-family:Quantico,sans-serif;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
 
   const slider = document.createElement('input');
   slider.type = 'range';
@@ -199,7 +199,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
   distEl.style.cssText = 'color:#dcd6cc;font-weight:600;min-width:64px;';
   const legend = document.createElement('span');
   legend.style.cssText = 'margin-left:auto;display:flex;gap:8px;font-size:var(--fs-label);color:var(--text-secondary);';
-  legend.innerHTML = '<span style="color:#e59b24">■ + phase</span><span style="color:#1a99e0">■ − phase</span><span style="color:#84c23d">■ both atoms</span>';
+  legend.innerHTML = '<span style="color:#e59b24">■ + phase</span><span style="color:#628786">■ − phase</span><span style="color:#78a142">■ both atoms</span>';
   status.append(tagEl, distEl, slider, legend);
 
   function updateStatus() {
@@ -290,8 +290,8 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
     const camera = new THREE.PerspectiveCamera(36, getW() / getH(), 0.1, 100);
     camera.position.set(0, 0.6, 10.5);
     camera.lookAt(0, 0, 0);
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x14120f, 1.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.0);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(3, 5, 4);
     scene.add(sun);
 

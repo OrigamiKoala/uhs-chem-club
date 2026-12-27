@@ -2,17 +2,16 @@
  * Unit 9 · Bench 8 — pKa, Protonation and Capacity (q8-capacity)
  *
  * Verdigris's last bench, on the ph kit: the fraction strip (`ph-strip.js`, a flat graph painted only over the pH the dial has crossed, with
- * four molecules under it), the mixing flask of q7 (`ph-buffer.js`) and the beaker with a solid (`ph-solid.js`). Eight stages, two clicks:
+ * four molecules under it), the mixing flask of q7 (`ph-buffer.js`) and the beaker with a solid (`ph-solid.js`). Seven stages, two clicks:
  * that a weak acid keeps its H⁺ at every pH, and that a buffer never runs out.
  *
  *   1  PREDICT: which form of acetic acid there is more of at pH 3 and at pH 6
  *   2  TEST: read the strip at both pH
  *   3  typed: the pH at which an indicator's two forms are equal                                      -> its pKa
- *   4  two buffers of one ratio and different amounts; the same pours of acid                          -> buffer capacity
+ *   4  two buffers of one ratio and different amounts; the same acid added                            -> buffer capacity
  *   5  typed: how much acid uses up the acetate in the fort's 2.0 L tank, from one small flask of it
- *   6  three flasks of acid to acetate 1 : 1, 2 : 1 and 5 : 1; the same pour; which holds best
- *   7  three acids on one strip: which makes the best buffer at pH 4.5
- *   8  acid on magnesium hydroxide and on silver chloride: which dissolves                             -> pH and solubility
+ *   6  three acids on one strip: which makes the best buffer at pH 4.5
+ *   7  acid on magnesium hydroxide and on silver chloride: which dissolves                             -> pH and solubility
  *
  * Every figure is `engine/phdata.js` (fractions, bufferState). Pays no XP.
  */
@@ -22,7 +21,7 @@ import { remember, recall } from '../../engine/predict.js';
 import { phTable, pieceIn, note, tag, mixFixture, stripFixture, solidFixture, solidRead } from '../../table/kits/ph.js';
 import { ACIDS, INDICATORS, bufferState, fractions, fmt, pOf } from '../../engine/phdata.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\bbuffer capacity\b/i, introducedAt: 4 }
@@ -64,7 +63,6 @@ const STRONG = { ha: 3, a: 3 };
 const FLASK = { ha: 3, a: 3 };
 const TANK_L = 2.0;
 const TANK_MOL = (FLASK.a * U / 0.1) * TANK_L;
-const RATIOS = [{ id: 'r1', title: '1 : 1', ha: 3, a: 3 }, { id: 'r2', title: '2 : 1', ha: 4, a: 2 }, { id: 'r3', title: '5 : 1', ha: 5, a: 1 }];
 const TOL_PKA = 0.15;
 
 /** The pH of `ha` and `a` hundredths of a mole of acetic acid and acetate in 100 mL after `na` pours of acid. */
@@ -147,15 +145,7 @@ export const STAGES = [
       return {
         log: 'Low pH kept the $\\ce{H+}$ on, and high pH took it off.',
         title: 'Which Form Wins',
-        body: `${verdict}When the pH is below the $\\text{p}K_a$ (${p}), most molecules hold their $\\ce{H+}$. When it is above, most have lost it.`,
-        math: {
-          find: 'The share of acetic acid that is acetate at pH 6.',
-          steps: [
-            { tex: `6.00 = ${p} + \\log\\frac{[\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}`, say: 'Put the pH and the $\\text{p}K_a$ into the Henderson–Hasselbalch equation.' },
-            { tex: `\\frac{[\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = 10^{6.00 - ${p}} = 10^{${fmt(6 - Math.round(PKA * 100) / 100, 2)}} = \\hl{18}`, say: 'Subtract, then raise 10 to that power. There are 18 acetate for every acetic acid.' },
-            { tex: '\\frac{18}{18 + 1} = 0.95 = \\hl{95\\%}', say: 'Out of every 19 molecules, 18 are acetate.' }
-          ]
-        }
+        body: `${verdict}When the pH is below the $\\text{p}K_a$ (${p}), most molecules hold their $\\ce{H+}$. When it is above, most have lost it.`
       };
     }
   },
@@ -208,8 +198,8 @@ export const STAGES = [
     table: phTable({
       ...answers([['p-dilute', 'The 0.10 M buffer'], ['p-strong', 'The 0.30 M buffer'], ['p-same', 'Both the same']], { x: 79, y: 40 }),
       fixtures: [
-        flaskAt('fd', 40, 2, { title: '0.10 M of each', ...DILUTE, cols: 2, rows: 3, w: 76, maxPour: 4 }).fixture,
-        flaskAt('fc', 118, 2, { title: '0.30 M of each', ...STRONG, cols: 2, rows: 3, w: 76, maxPour: 4 }).fixture
+        flaskAt('fd', 40, 2, { title: '0.10 M $\\ce{CH3COOH}$, 0.10 M $\\ce{CH3COO-}$', ...DILUTE, cols: 2, rows: 3, w: 76, maxPour: 4 }).fixture,
+        flaskAt('fc', 118, 2, { title: '0.30 M $\\ce{CH3COOH}$, 0.30 M $\\ce{CH3COO-}$', ...STRONG, cols: 2, rows: 3, w: 76, maxPour: 4 }).fixture
       ]
     }, { w: 158, h: 88 }),
     hints: [
@@ -221,13 +211,13 @@ export const STAGES = [
       const c = pieceIn(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'p-strong') return { ok: true };
-      return { ok: false, msg: `Two pours take the 0.10 M buffer from pH ${fmt(phOf(1, 1), 2)} to ${fmt(phOf(1, 1, 2), 2)}, and the 0.30 M buffer from ${fmt(phOf(3, 3), 2)} to ${fmt(phOf(3, 3, 2), 2)}.` };
+      return { ok: false, msg: `Adding acid twice takes the 0.10 M buffer from pH ${fmt(phOf(1, 1), 2)} to ${fmt(phOf(1, 1, 2), 2)}, and the 0.30 M buffer from ${fmt(phOf(3, 3), 2)} to ${fmt(phOf(3, 3, 2), 2)}.` };
     },
     get reward() {
       return {
         log: 'The buffer with more acetate held longer.',
         title: 'Buffer Capacity',
-        body: `After two pours the 0.10 M buffer was at pH ${fmt(phOf(1, 1, 2), 2)} and the 0.30 M buffer at ${fmt(phOf(3, 3, 2), 2)}. How much acid or base a buffer can take is its buffer capacity.`,
+        body: 'Buffer capacity measures how resistant the solution is to pH changes. High buffer capacity means you can add a lot of acid or base without the pH changing much.',
         model: { type: 'verdigris-scene', scene: 'small-big' }
       };
     }
@@ -237,17 +227,17 @@ export const STAGES = [
   {
     id: 's5-limit',
     title: 'The Fort’s Tank',
-    briefing: 'Each pour here adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ to $100\\text{ mL}$ of the buffer in the fort’s tank.',
-    prompt: 'How many moles of $\\ce{H3O+}$ would use up all the acetate in 2.0 L of this buffer?',
+    briefing: 'This 100 mL sample holds $0.30\\text{ M}$ acetic acid ($\\ce{CH3COOH}$) and $0.30\\text{ M}$ acetate ($\\ce{CH3COO-}$). Pressing Pour acid adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ each time.',
+    prompt: 'How many moles of $\\ce{H3O+}$ are needed to use up all the acetate in $2.0\\text{ L}$ of this buffer?',
     widget,
     entry: { id: 'n', label: 'Amount of $\\ce{H3O+}$', unit: 'mol' },
     table: phTable({
-      fixtures: [flaskAt('f1', 57, 2, { title: '100 mL, 0.30 M of each', ...FLASK, cols: 3, w: 110, maxPour: 5 }).fixture]
+      fixtures: [flaskAt('f1', 57, 2, { title: '0.30 M $\\ce{CH3COOH}$, 0.30 M $\\ce{CH3COO-}$ (100 mL)', showAdded: true, ...FLASK, cols: 3, w: 110, maxPour: 5 }).fixture]
     }, { w: 114, h: 69 }),
     hints: [
-      'Pour until the last acetate in the flask has reacted.',
-      'Compare the number of pours that took with the moles in one pour.',
-      'Work out how many times larger 2.0 L is than the 100 mL in this flask.'
+      'Press Pour acid until no acetate ($\\ce{CH3COO-}$) is left in the 100 mL sample.',
+      'Note that $0.30\\text{ M}$ acetate means $0.30\\text{ mol}$ of $\\ce{CH3COO-}$ in every liter of buffer.',
+      'Multiply $0.30\\text{ mol/L}$ by $2.0\\text{ L}$, since one $\\ce{H3O+}$ reacts with one $\\ce{CH3COO-}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'n');
@@ -274,48 +264,6 @@ export const STAGES = [
   },
 
   /* ---------------------------------------------------------------- 6 */
-  {
-    id: 's6-ratio',
-    title: 'Three Ratios',
-    choice: { slot: 'pick', options: RATIOS.map(r => `p-${r.id}`) },
-    prompt: 'With the same total amount in every flask, which ratio of acetic acid to acetate holds its pH best against acid?',
-    widget,
-    table: phTable({
-      ...answers(RATIOS.map(r => [`p-${r.id}`, r.title]), { x: 88, y: 40 }),
-      fixtures: RATIOS.map((r, i) => flaskAt(r.id, 30 + i * 58, 2, { title: r.title, ha: r.ha, a: r.a, cols: 2, w: 56, maxPour: 4 }).fixture)
-    }, { w: 176, h: 88 }),
-    hints: [
-      'Pour acid once into each flask.',
-      'Compare the change in pH, not the pH each flask ends at.',
-      'Look at how much of the acetate in each flask one pour uses up.'
-    ],
-    check(state) {
-      const c = pieceIn(state.table, 'pick');
-      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (c.id === 'p-r1') return { ok: true };
-      const s = RATIOS.find(r => `p-${r.id}` === c.id); const e = RATIOS[0];
-      const mv = r => fmt(phOf(r.ha, r.a) - phOf(r.ha, r.a, 1), 2);
-      return { ok: false, msg: `One pour of acid lowers the pH of the ${s.title} flask by ${mv(s)}, and that of the ${e.title} flask by ${mv(e)}.` };
-    },
-    get reward() {
-      const mv = r => fmt(phOf(r.ha, r.a) - phOf(r.ha, r.a, 1), 2);
-      return {
-        log: 'Equal amounts held best.',
-        title: 'Equal Amounts Hold Best',
-        body: `One pour moved the 1 : 1 flask by ${mv(RATIOS[0])}, the 2 : 1 flask by ${mv(RATIOS[1])} and the 5 : 1 flask by ${mv(RATIOS[2])}. A buffer is only as good as whichever part it has less of.`,
-        math: {
-          find: 'How far one pour of acid moves the 1 : 1 and 2 : 1 flasks.',
-          steps: [
-            { tex: '\\ce{CH3COO- + H3O+ -> CH3COOH + H2O}', say: 'One pour turns one acetate into acetic acid.' },
-            { tex: `\\log\\frac{2}{4} - \\log\\frac{3}{3} = \\hl{${fmt(Math.log10(2 / 4), 2)}}`, say: 'With 3 acetate and 3 acid, one pour makes 2 and 4.' },
-            { tex: `\\log\\frac{1}{5} - \\log\\frac{2}{4} = \\hl{${fmt(Math.log10(1 / 5) - Math.log10(2 / 4), 2)}}`, say: 'With 2 acetate and 4 acid, one pour makes 1 and 5. Half of the acetate is gone, so the pH moves further.' }
-          ]
-        }
-      };
-    }
-  },
-
-  /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-choose',
     title: 'Choosing an Acid',
@@ -346,7 +294,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's8-solubility',
     title: 'Acid on the Walls',
@@ -395,7 +343,6 @@ export const SOLUTIONS = [
   [dial('st', 'ph', 6), { type: { entry: 'pka', value: '5.1' } }],
   [pour('fd'), pour('fc'), pour('fd'), pour('fc'), put('p-strong', 'slot:pick')],
   [pour('f1'), pour('f1'), pour('f1'), { type: { entry: 'n', value: '0.60' } }],
-  [pour('r1'), pour('r2'), pour('r3'), put('p-r1', 'slot:pick')],
   [dial('st', 'ph', 4.5), put('p-y', 'slot:pick')],
   [pour('mg'), pour('ag'), put('p-mg', 'slot:pick')]
 ];
@@ -406,7 +353,6 @@ export const MISSES = [
   [dial('st', 'ph', 5.5), { type: { entry: 'pka', value: '5.5' } }],
   [pour('fd'), pour('fc'), put('p-dilute', 'slot:pick')],
   [pour('f1'), pour('f1'), pour('f1'), { type: { entry: 'n', value: '0.03' } }],
-  [pour('r1'), pour('r2'), put('p-r2', 'slot:pick')],
   [dial('st', 'ph', 4.5), put('p-x', 'slot:pick')],
   [pour('mg'), pour('ag'), put('p-ag', 'slot:pick')]
 ];
@@ -426,4 +372,4 @@ export function mount(container, ctx) {
   return { dispose: () => runner.dispose() };
 }
 
-export const CHECKS = { phOf, pct, ACETIC, METHYL_RED, SEALED, WANTED_PH, DILUTE, STRONG, FLASK, TANK_MOL, RATIOS, TOL_PKA, U, GUESS };
+export const CHECKS = { phOf, pct, ACETIC, METHYL_RED, SEALED, WANTED_PH, DILUTE, STRONG, FLASK, TANK_MOL, TOL_PKA, U, GUESS };

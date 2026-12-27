@@ -119,7 +119,7 @@ export const STAGES = [
     })(),
     hints: [
       'Watch the white hydrogens in the particle window after $\\ce{HCl}$ enters water.',
-      'Compare which particle holds the white hydrogen before and after the pour.',
+      'Compare which particle holds the white hydrogen before and after mixing.',
       'Match the proton transfer on the bench to the particle that gained the white hydrogen.'
     ],
     check(state) {
@@ -163,12 +163,12 @@ export const STAGES = [
         note('give', GUESS.give, { x: 68, y: 36 })
       ],
       // Only the molecules before the pour: playing the reaction here would answer the prediction.
-      fixtures: [pourFixture('clip', { x: 70, y: 42 }, { scene: 'base', solute: NH3, label: 'Before the pour', w: 132, window: 52, still: true, hideConc: true, hideProducts: true })],
+      fixtures: [pourFixture('clip', { x: 70, y: 42 }, { scene: 'base', solute: NH3, label: 'Before mixing', w: 132, window: 52, still: true, hideConc: true, hideProducts: true })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 26 }, size: { w: 42, h: 16 } }] }
     }, { w: 140, h: 84 }),
     leadIn: true,
     hints: [
-      'Read all four options carefully—predictions are ungraded.',
+      'Read all four options carefully: predictions are ungraded.',
       'Compare how ammonia’s formula ($\\ce{NH3}$) differs from a substance with an $\\ce{OH}$ group.',
       'Choose the outcome you expect to test in the next stage.'
     ],
@@ -201,7 +201,7 @@ export const STAGES = [
     })(),
     hints: [
       'Watch water’s white hydrogens in the particle window after ammonia enters water.',
-      'Compare how many hydrogens one ammonia molecule holds before and after the pour.',
+      'Compare how many hydrogens one ammonia molecule holds before and after mixing.',
       'A particle that ends with one more hydrogen took a proton; the one that ends with one fewer gave it.'
     ],
     check(state) {
@@ -318,8 +318,8 @@ export const STAGES = [
       const msg = {
         'HNO₃': '$\\ce{HNO3}$ is in the first window only, and there it lost its hydrogen.',
         'NH₃': '$\\ce{NH3}$ is in the second window only, and there it gained a hydrogen.',
-        'NO₃⁻': '$\\ce{NO3-}$ appears in the first window only, after the pour.',
-        'NH₄⁺': '$\\ce{NH4+}$ appears in the second window only, after the pour.'
+        'NO₃⁻': '$\\ce{NO3-}$ appears in the first window only, after mixing.',
+        'NH₄⁺': '$\\ce{NH4+}$ appears in the second window only, after mixing.'
       }[c.label];
       return { ok: false, msg };
     },
@@ -425,7 +425,7 @@ export const STAGES = [
       if (c.id === 'v-pair') return { ok: true };
       const pr = pourRead(state.table, 'win');
       if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between $\\ce{BF3}$ and $\\ce{NH3}$.' };
-      if (c.id === 'v-proton') return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after the pour.' };
+      if (c.id === 'v-proton') return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after mixing.' };
       return { ok: false, msg: `In the window all ${pr.moved} of ${pr.units} pairs changed: each $\\ce{BF3}$ is now joined to an $\\ce{NH3}$.` };
     },
     reward: {

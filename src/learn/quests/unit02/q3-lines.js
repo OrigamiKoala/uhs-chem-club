@@ -337,13 +337,13 @@ export const DEBRIEF = {
     },
     {
       heading: 'Next',
-      body: 'The energy levels say how much energy the electron has. Next: where round the nucleus it is found.'
+      body: 'The energy levels say how much energy the electron has. Next: where around the nucleus it is found.'
     }
   ]
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by
    direct actions, by drag and by two taps. Sources are plugged in, strips slid alongside, an electron dragged from rung to
    rung, a prediction is a token. Nothing here says what a band or a ladder reads.

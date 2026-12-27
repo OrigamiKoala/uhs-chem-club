@@ -492,7 +492,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the
    reducer by direct actions, by drag and by two taps. A block is slid onto the hotplate by setting it down
    inside the plate (`free:X,Y`), and the dial is turned to a setting; nothing here says what a block does.

@@ -215,7 +215,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   {
-    title: 'Lay the Last Row',
+    title: 'Complete the Last Row',
     prompt: 'Where does each loose card belong in the bottom row?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
@@ -239,7 +239,7 @@ export const STAGES = [
       const got = slots.map(s => slotCard(state.table, s));
       const filed = got.filter(Boolean).length;
       if (filed < 8) {
-        return { ok: false, notYet: true, msg: `Fill all eight places first — ${filed} of them are filled.` };
+        return { ok: false, notYet: true, msg: `Fill all eight places first: ${filed} of them are filled.` };
       }
       if (got.join() === want.join()) return { ok: true };
       for (let i = 0; i < got.length; i++) {
@@ -248,7 +248,7 @@ export const STAGES = [
           return { ok: false, msg: `Place ${i + 1} holds ${here.name} with atomic number ${here.z}, which is out of order with its neighbours.` };
         }
       }
-      return { ok: false, msg: 'The row is out of order — read the cards and lay them lowest on the left.' };
+      return { ok: false, msg: 'The row is out of order: read the cards and place the lowest on the left.' };
     },
     reward: {
       log: 'Chart complete: 18 cards, three rows.',
@@ -285,7 +285,7 @@ export const STAGES = [
       const want = { s14: 'c14', s16: 'c16', s17: 'c17' };
       const filed = Object.keys(want).filter(s => slotCard(state.table, s)).length;
       if (filed < 3) {
-        return { ok: false, notYet: true, msg: `Fill all three open places first — ${filed} of them are filled.` };
+        return { ok: false, notYet: true, msg: `Fill all three open places first: ${filed} of them are filled.` };
       }
       for (const [slot, id] of Object.entries(want)) {
         if (slotCard(state.table, slot) !== id) {
@@ -423,7 +423,7 @@ export const STAGES = [
       const t = state.table;
       const claim = t.fixtures.stamp.dials.protons.value;
       if (claim === 0) {
-        return { ok: false, notYet: true, msg: 'The dial is still on zero — set the atomic number of the missing element.' };
+        return { ok: false, notYet: true, msg: 'The dial is still on zero: set the atomic number of the missing element.' };
       }
       if (claim !== 14) {
         return { ok: false, msg: `${claim} does not sit between the neighbours of that place.` };
@@ -465,7 +465,7 @@ export const STAGES = [
     ],
     check(state) {
       const claim = state.table.fixtures.stamp.dials.radius.value;
-      if (claim === 0) return { ok: false, notYet: true, msg: 'The dial is still on zero — set an estimated radius for potassium.' };
+      if (claim === 0) return { ok: false, notYet: true, msg: 'The dial is still on zero: set an estimated radius for potassium.' };
       if (claim <= 186) return { ok: false, msg: 'Potassium has one more electron shell than sodium (186 pm), so its radius must be larger than 186 pm.' };
       if (claim > 245) return { ok: false, msg: `${claim} pm is too large a jump for adding one shell below sodium (186 pm).` };
       return { ok: true };
@@ -499,7 +499,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */

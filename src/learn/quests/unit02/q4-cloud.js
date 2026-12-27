@@ -146,8 +146,8 @@ export const STAGES = [
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": in which region round the nucleus is hydrogen's electron found most often?`
-          : 'In which region round the nucleus is hydrogen\'s electron found most often?';
+          ? `You predicted "${GUESS_LABEL[guess]}": in which region around the nucleus is hydrogen's electron found most often?`
+          : 'In which region around the nucleus is hydrogen\'s electron found most often?';
       },
       widget,
       table: cloudTable({
@@ -158,7 +158,7 @@ export const STAGES = [
         zones: { slots: a.slots }
       }),
       hints: [
-        'Press "Measure" until the plate holds a few hundred dots, then lay a film on it.',
+        'Press "Measure" until the plate holds a few hundred dots, then place a film on it.',
         'Each film covers a region of the same area, so compare how many dots each one counts.',
         'The region where the dots lie thickest is where the electron is most likely to be found.'
       ],
@@ -166,7 +166,7 @@ export const STAGES = [
         const t = state.table;
         const f = filmRead(t, 'a');
         if (f.fired < ENOUGH_SHOTS) return { ok: false, notYet: true, msg: 'Take more measurements first: a few dots do not show where most of them fall.' };
-        if (!f.shape) return { ok: false, notYet: true, msg: 'Lay a film on the plate.' };
+        if (!f.shape) return { ok: false, notYet: true, msg: 'Place a film on the plate.' };
         const best = Math.max(...Object.keys(FILMS).map(k => catchOf(t, 'a', k)));
         if (f.caught === best) return { ok: true };
         return { ok: false, msg: `This film counts ${f.caught} of the ${f.fired} dots, and the dots lie thicker in another region.` };
@@ -242,7 +242,7 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'standing-ring',
-        body: 'An electron also behaves as a wave, and a wave wrapped round a ring reinforces itself only when crests land on crests after each lap. Otherwise crests meet troughs and the wave cancels out.'
+        body: 'An electron also behaves as a wave, and a wave wrapped around a ring reinforces itself only when crests land on crests after each lap. Otherwise crests meet troughs and the wave cancels out.'
       },
       prompt: 'Which wavelengths grow stronger on this ring and which grow weaker?',
       widget,
@@ -338,7 +338,7 @@ export const STAGES = [
       title: 'd Orbitals',
       briefing: {
         speaker: SPEAKER,
-        body: 'Beyond s and p orbitals sit the five d orbitals: four of them have four lobes like a cloverleaf, and one has two lobes with a ring round its middle.'
+        body: 'Beyond s and p orbitals sit the five d orbitals: four of them have four lobes like a cloverleaf, and one has two lobes with a ring around its middle.'
       },
       prompt: 'Rotate the clouds to tell the p orbital apart from the four d orbitals by shape.',
       widget,
@@ -357,7 +357,7 @@ export const STAGES = [
       }),
       hints: [
         'Turn all five clouds with the joystick, then drag each one into a tray.',
-        'Compare each cloud with the two-lobed p orbital, and look for four lobes or a ring round the middle.',
+        'Compare each cloud with the two-lobed p orbital, and look for four lobes or a ring around the middle.',
         'One side can hide a lobe behind another, so decide from the angle that shows the most separate parts.'
       ],
       check(state) {
@@ -372,10 +372,10 @@ export const STAGES = [
       reward: {
         log: 'p orbital separated from four-lobed and ringed d orbitals.',
         title: 'd Orbitals',
-        body: 'The two-lobed cloud is a p orbital. The other four—three with four lobes here, and one with two lobes and a ring round its middle—are d orbitals.',
+        body: 'The two-lobed cloud is a p orbital. The other four (three with four lobes here, and one with two lobes and a ring around its middle) are d orbitals.',
         model: {
           type: 'd-orbitals',
-          caption: 'The five d orbitals: four have four lobes, and one has two lobes with a ring round the middle.'
+          caption: 'The five d orbitals: four have four lobes, and one has two lobes with a ring around the middle.'
         },
         last: true
       }
@@ -410,7 +410,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct
    actions, by drag and by two taps. Shots are fired, views set, films and strings put where they go. Nothing here says
    what a plate counts or a ring closes.

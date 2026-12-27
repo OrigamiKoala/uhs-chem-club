@@ -107,7 +107,7 @@ export function paintDots(ctx, x0, y0, size, half, dots, { turning = false, view
     const slabHalf = 1.0 * k;
     ctx.fillStyle = sliceEmpty ? 'rgba(74, 222, 128, 0.09)' : 'rgba(229, 155, 36, 0.08)';
     ctx.fillRect(x0, cy - slabHalf, size, slabHalf * 2);
-    ctx.strokeStyle = sliceEmpty ? '#4ade80' : '#e59b24';
+    ctx.strokeStyle = sliceEmpty ? '#78a142' : '#e59b24';
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -316,7 +316,7 @@ function paintPlate(ctx, f, state, b) {
   if (read.slice) {
     sideLine(ctx, F, sx, ly, 'SLICE ON', PHOS, sw);
     ly += 3.6;
-    sideLine(ctx, F, sx, ly, `DOTS: ${read.shown.length}`, read.shown.length <= 0.06 * read.fired ? '#4ade80' : DIM, sw);
+    sideLine(ctx, F, sx, ly, `DOTS: ${read.shown.length}`, read.shown.length <= 0.06 * read.fired ? '#78a142' : DIM, sw);
     ly += 4.5;
   }
 }
@@ -433,11 +433,11 @@ function paintView(ctx, f, state, b) {
     const sliceActive = Boolean(v.slice);
     well(ctx, F.x(rx), F.y(f.size.h / 2 - 4), F.len(rw), F.len(8), {
       fill: sliceActive ? '#1a2e1d' : WELL,
-      stroke: sliceActive ? '#4ade80' : RIM
+      stroke: sliceActive ? '#78a142' : RIM
     });
     say(ctx, sliceActive ? 'SLICE ON' : 'SLICE OFF', F.x(rx + rw / 2), F.y(f.size.h / 2 + 0.4), F.size(2.3, 6.8), {
       align: 'center',
-      color: sliceActive ? '#4ade80' : DIM,
+      color: sliceActive ? '#78a142' : DIM,
       weight: 700
     });
   }
@@ -556,7 +556,7 @@ function paintWaveStrip(ctx, f, state, b) {
   ctx.stroke();
 
   // Readout
-  const psiColor = r.label === '0' ? '#4ade80' : r.rel >= 0 ? PHOS : AMBER;
+  const psiColor = r.label === '0' ? '#78a142' : r.rel >= 0 ? PHOS : AMBER;
   say(ctx, `\u03c8: ${r.label}`, F.x(x0), F.y(f.size.h - 2.1), F.size(2.2, 6.5), { color: psiColor, weight: 700 });
   say(ctx, `DOTS NEAR PROBE: ${r.dotsNear}`, F.x(x0 + plotW), F.y(f.size.h - 2.1), F.size(2.2, 6.5), { align: 'right', color: DUST, weight: 700 });
 }

@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
 
-export const EFFECT_KINDS = Object.freeze(['flicker', 'dark', 'glow', 'blink', 'plume', 'drip', 'sparks', 'bubbles', 'needle', 'rock']);
+export const EFFECT_KINDS = Object.freeze(['flicker', 'dark', 'glow', 'blink', 'plume', 'drip', 'sparks', 'bubbles', 'needle', 'rock', 'colorShift', 'jet', 'precipitate', 'flex', 'pull']);
 
 const lerp = (a, b, k) => a + (b - a) * k;
 
@@ -37,6 +37,8 @@ function materialsOf(prop, name) {
 /** For the checks: whether `name` is a part of `prop` this effect can drive. */
 export function effectFits(prop, def) {
   if (['flicker', 'dark', 'glow', 'blink'].includes(def.kind)) return materialsOf(prop, def.part).length > 0;
+  if (def.kind === 'colorShift') return Boolean(prop.parts[def.part]?.material?.color || (Array.isArray(prop.parts[def.part]) && prop.parts[def.part][0]?.material?.color));
+  if (def.kind === 'flex') return Boolean(prop.parts[def.part]);
   if (def.kind === 'needle') return Boolean(prop.parts[def.part || 'needle']);
   if (def.kind === 'rock') return Boolean(prop.parts[def.part || 'beam']);
   if (def.at) return Boolean(prop.parts[def.at]?.isObject3D);
@@ -204,6 +206,113 @@ export function makeEffect(kit, prop, def) {
           if (!g) return;
           a = THREE.MathUtils.clamp(a + (on ? dt : -dt) / 1.5, 0, 1);
           g.rotation.z = Math.sin(t * speed) * amp * a;
+        }
+      };
+    }
+    case 'colorShift': {
+      const raw = prop.parts[def.part];
+      const list = (Array.isArray(raw) ? raw : [raw]).filter(m => m?.material?.color);
+      const from = new THREE.Color(def.from ?? 0x5c94b8);
+      const to = new THREE.Color(def.to ?? 0x1b368f);
+      const speed = def.speed ?? 0.9;
+      let k = 0;
+      return {
+        update(dt, t, on) {
+          if (!list.length) return;
+          const target = on ? 0.55 + 0.45 * Math.sin(t * speed) : 0;
+          k += (target - k) * Math.min(1, dt * 3);
+          for (const m of list) m.material.color.copy(from).lerp(to, k);
+        }
+      };
+    }
+    case 'jet': {
+      const n = def.n ?? 24;
+      const P = particles(kit, prop, def, { n, color: def.color ?? 0xe8f0f4, size: def.size ?? 0.16, opacity: def.opacity ?? 0.5 });
+      const dir = def.dir ?? [0.6, 0.2, 0.8];
+      const speed = def.speed ?? 1.6;
+      const spread = def.spread ?? 0.08;
+      const life = def.life ?? 0.9;
+      let fade = 0;
+      return {
+        update(dt, t, on) {
+          fade = THREE.MathUtils.clamp(fade + (on ? dt : -dt) / 0.8, 0, 1);
+          P.mat.opacity = (def.opacity ?? 0.5) * fade;
+          if (fade <= 0.001) return;
+          for (let i = 0; i < n; i++) {
+            P.age[i] += dt / life;
+            if (P.age[i] >= 1) P.age[i] -= 1;
+            const a = P.age[i];
+            const jx = Math.sin(i * 19.3 + t * 5) * spread * a;
+            const jy = Math.cos(i * 11.7 + t * 4) * spread * a;
+            P.pos[i * 3] = P.origin.x + dir[0] * speed * a + jx;
+            P.pos[i * 3 + 1] = P.origin.y + dir[1] * speed * a + jy;
+            P.pos[i * 3 + 2] = P.origin.z + dir[2] * speed * a;
+          }
+          P.geo.attributes.position.needsUpdate = true;
+        }
+      };
+    }
+    case 'precipitate': {
+      const n = def.n ?? 22;
+      const P = particles(kit, prop, def, { n, color: def.color ?? 0xe6dda0, size: def.size ?? 0.065, opacity: def.opacity ?? 0.85 });
+      const r = def.r ?? 0.28;
+      const drop = def.drop ?? 0.58;
+      const life = def.life ?? 2.2;
+      return {
+        update(dt, t, on) {
+          P.mat.opacity = on ? (def.opacity ?? 0.85) : 0;
+          if (!on) return;
+          for (let i = 0; i < n; i++) {
+            P.age[i] += dt / (life * (0.8 + (i % 4) * 0.1));
+            if (P.age[i] >= 1) P.age[i] -= 1;
+            const a = P.age[i];
+            const ang = i * 2.399 + t * 0.2;
+            const rad = r * Math.sqrt((i + 0.5) / n);
+            P.pos[i * 3] = P.origin.x + Math.cos(ang) * rad;
+            P.pos[i * 3 + 1] = P.origin.y - drop * a;
+            P.pos[i * 3 + 2] = P.origin.z + Math.sin(ang) * rad;
+          }
+          P.geo.attributes.position.needsUpdate = true;
+        }
+      };
+    }
+    case 'flex': {
+      const g = prop.parts[def.part];
+      const amp = def.amp ?? 0.12;
+      const speed = def.speed ?? 3.2;
+      const baseX = g?.scale?.x ?? 1;
+      const baseY = g?.scale?.y ?? 1;
+      const baseZ = g?.scale?.z ?? 1;
+      let a = 0;
+      return {
+        update(dt, t, on) {
+          if (!g) return;
+          a = THREE.MathUtils.clamp(a + (on ? dt : -dt) / 1.0, 0, 1);
+          const s = 1 + Math.sin(t * speed) * amp * a;
+          g.scale.set(baseX * s, baseY * (1 - (s - 1) * 0.4), baseZ * s);
+        }
+      };
+    }
+    case 'pull': {
+      const n = def.n ?? 16;
+      const P = particles(kit, prop, def, { n, color: def.color ?? 0x4b4741, size: def.size ?? 0.065, opacity: 0.9 });
+      const rise = def.rise ?? 0.55;
+      const r = def.r ?? 0.34;
+      return {
+        update(dt, t, on) {
+          P.mat.opacity = on ? 0.9 : 0;
+          if (!on) return;
+          for (let i = 0; i < n; i++) {
+            P.age[i] += dt / (1.1 + (i % 4) * 0.25);
+            if (P.age[i] >= 1) P.age[i] -= 1;
+            const a = P.age[i];
+            const ang = i * 2.399 + t * 0.5;
+            const rad = r * (1 - a * 0.85);
+            P.pos[i * 3] = P.origin.x + Math.cos(ang) * rad;
+            P.pos[i * 3 + 1] = P.origin.y - rise * (1 - a * a);
+            P.pos[i * 3 + 2] = P.origin.z + Math.sin(ang) * rad;
+          }
+          P.geo.attributes.position.needsUpdate = true;
         }
       };
     }

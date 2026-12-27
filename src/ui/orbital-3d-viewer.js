@@ -209,8 +209,8 @@ export function mountDOrbitals3D(view, wrap, config, still) {
     camera.position.set(0, 1.2, 4.8);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x14120f, 1.3));
-    const sun1 = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun1 = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun1.position.set(4, 5, 4);
     scene.add(sun1);
     const sun2 = new THREE.DirectionalLight(0x78a142, 0.4);
@@ -332,7 +332,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
 
   const title = document.createElement('span');
   title.textContent = '3D ORBITAL SHAPES:';
-  title.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:4px;';
+  title.style.cssText = 'font-family:Quantico,sans-serif;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:4px;';
   nav.appendChild(title);
 
   const tabs = [
@@ -346,7 +346,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = t.label;
     const isAct = t.type === activeType;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeType = t.type;
       tabBtns.forEach(({ b, item }) => {
@@ -368,7 +368,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
   dSubNav.style.cssText = 'display:none;gap:4px;padding:4px 8px;background:#100e0c;border-bottom:1px solid #24201c;align-items:center;';
   const dLabel = document.createElement('span');
   dLabel.textContent = 'd:';
-  dLabel.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;margin-right:2px;';
+  dLabel.style.cssText = 'font-family:Quantico,sans-serif;font-size:var(--fs-label);color:#8c8376;margin-right:2px;';
   dSubNav.appendChild(dLabel);
 
   const dBtns = D_ORBITALS_DEF.map((o, idx) => {
@@ -376,7 +376,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = o.label;
     const isAct = idx === activeDIndex;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-400)'};background:${isAct ? '#241e12' : '#14120f'};color:${isAct ? 'var(--accent-amber)' : '#8c8376'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-400)'};background:${isAct ? '#241e12' : '#14120f'};color:${isAct ? 'var(--accent-amber)' : '#8c8376'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeDIndex = idx;
       dBtns.forEach(({ b, i }) => {
@@ -402,7 +402,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
 
   // 3. Description banner at bottom
   const descBanner = document.createElement('div');
-  descBanner.style.cssText = 'padding:6px 10px;background:#12100d;border-top:1px solid #24201c;font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;line-height:1.4;';
+  descBanner.style.cssText = 'padding:6px 10px;background:#12100d;border-top:1px solid #24201c;font-family:Quantico,sans-serif;font-size:var(--fs-label);color:#8c8376;line-height:1.4;';
   container.appendChild(descBanner);
 
   const updateDesc = () => {
@@ -455,8 +455,8 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     camera.position.set(0, 1.1, 4.4);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xfff8ee, 0x14120f, 1.3));
-    const sun1 = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun1 = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun1.position.set(4, 5, 4);
     scene.add(sun1);
 
@@ -517,7 +517,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
 
         // Faint horizontal nodal plane
         const planeGeo = new THREE.PlaneGeometry(2.4, 2.4);
-        const planeMat = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
+        const planeMat = new THREE.MeshBasicMaterial({ color: 0x78a142, transparent: true, opacity: 0.15, side: THREE.DoubleSide });
         const planeMesh = new THREE.Mesh(planeGeo, planeMat);
         planeMesh.rotation.x = Math.PI / 2;
         root.add(planeMesh);

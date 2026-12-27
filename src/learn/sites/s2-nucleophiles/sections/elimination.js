@@ -90,7 +90,7 @@ export default {
         { when: p => p.arrows.some(a => a.to === 'a.C4'), msg: 'That carbon is far too crowded for this ion. It can act only as a base here.' },
         { when: p => p.arrows.length < 3 && p.arrows.some(a => /h\d+$/.test(a.to)), msg: 'More pairs have to move. Check the bonds on the hydrogen, and then on the two carbons.' }
       ],
-      hints: ['Look at the groups round the oxygen of the base.', 'Compare how open the way is to each kind of hydrogen.', 'A wide base takes the hydrogen that is easiest to reach.'],
+      hints: ['Look at the groups around the oxygen of the base.', 'Compare how open the way is to each kind of hydrogen.', 'A wide base takes the hydrogen that is easiest to reach.'],
       reward: { text: 'The bulky base took a hydrogen from the outside. Most of the product is the alkene with fewer groups on its double bond.' },
       slips: [{ payload: { arrows: e2('b.O1', 'a.C3h1', 'a.C3', 'a.C4', 'a.Br1') } }, { payload: { arrows: [{ from: 'b.O1:lp', to: 'a.C5h1' }] } }]
     },

@@ -324,7 +324,7 @@ export function spectrograph(id, label, at, { cell = false, ref = false, detecto
  */
 export function photocell(id, label, at, { settings = null, start = 1, lamp: lampSlot = false, brightness = { start: 3 }, record = false, compact = false, size = null, plot = null, showHz = false } = {}) {
   const rows = (settings ? 1 : 0) + (typeof brightness === 'object' ? 1 : 0);
-  const tubeTop = compact ? 15 : rows >= 2 ? 23 : rows === 1 ? 18 : 12;
+  const tubeTop = compact ? 15 : rows >= 2 ? 27 : rows === 1 ? 18 : 12;
   const tubeH = 15;
   const meterH = compact ? 9 : 10;
   const sz = size || { w: 100, h: tubeTop + tubeH + 3 + meterH + 3 };
@@ -344,7 +344,7 @@ export function photocell(id, label, at, { settings = null, start = 1, lamp: lam
       ...(record ? { runLabel: typeof record === 'string' ? record : 'Record' } : { noRun: true }),
       props: {
         backdrop: true, hideLabel: true, holder, ...(lampSlot ? { lamp: lampId } : {}), ...(settings ? { settings } : {}),
-        ...(typeof brightness === 'number' ? { brightness } : {}), rowPitch: 6, tubeTop, tubeH, meterH, ...(lampSlot ? { tx0: 27 } : {}), ...(plot ? { plot } : {}), ...(showHz ? { showHz: true } : {})
+        ...(typeof brightness === 'number' ? { brightness } : {}), rowPitch: 9, tubeTop, tubeH, meterH, ...(lampSlot ? { tx0: 27 } : {}), ...(plot ? { plot } : {}), ...(showHz ? { showHz: true } : {})
       }
     },
     slots

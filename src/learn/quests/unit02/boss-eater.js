@@ -292,7 +292,7 @@ export const STAGES = [
       },
       hints: [
         'Use the dropper on the standards, "Record" for each, the straightedge, and the marker.',
-        'Lay the straightedge across the standards\' points and find where the sealed sample\'s reading falls along the line.',
+        'Place the straightedge across the standards\' points and find where the sealed sample\'s reading falls along the line.',
         'Use the line of standards to find the concentration (in mmol/L) whose reading matches the sealed sample.'
       ],
       check(state) {
@@ -311,7 +311,7 @@ export const STAGES = [
 ];
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct
    actions, by drag and by two taps. An electron is dragged from rung to rung, lamps are tried in their slot and one put in a
    place, arrows are dealt on boxes, the light is fired and dials are turned, cuvettes are filled and recorded. Nothing here

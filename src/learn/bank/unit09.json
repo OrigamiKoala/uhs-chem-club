@@ -1056,7 +1056,7 @@
         "id": "q8-capacity#w",
         "quest": "q8-capacity",
         "title": "How Much a Buffer Can Take",
-        "setup": "A buffer holds 0.0060 mol of acetate and 0.0060 mol of acetic acid. Each pour adds 0.00050 mol of strong acid. How many pours can it take before the acetate is used up?",
+        "setup": "A buffer holds 0.0060 mol of acetate and 0.0060 mol of acetic acid. Each addition adds 0.00050 mol of strong acid. How many additions can it take before the acetate is used up?",
         "steps": [
           {
             "say": "Which component of the buffer neutralizes added acid?",
@@ -1090,27 +1090,27 @@
             "explain": "The buffer holds 0.0060 mol of acetate."
           },
           {
-            "say": "How many pours use up that acetate?",
+            "say": "How many additions use up that acetate?",
             "kind": "number",
             "answer": 12,
             "calc": "0.0060/0.00050",
-            "unit": "pours",
+            "unit": "additions",
             "tol": 0.01,
-            "hint": "Divide the acetate by the acid in one pour.",
-            "explain": "$\\frac{0.0060}{0.00050}$ = 12 pours."
+            "hint": "Divide the acetate by the acid in one addition.",
+            "explain": "$\\frac{0.0060}{0.00050}$ = 12 additions."
           },
           {
-            "say": "How many moles of acetic acid are there after those pours?",
+            "say": "How many moles of acetic acid are there after those additions?",
             "kind": "number",
             "answer": 0.012,
             "calc": "0.0060+12*0.00050",
             "unit": "mol",
             "tol": 0.01,
-            "hint": "Add the acid from the pours to the acetic acid already there.",
+            "hint": "Add the acid from the additions to the acetic acid already there.",
             "explain": "0.0060 + $12 \\times 0.00050$ = 0.012 mol."
           }
         ],
-        "finish": "The acetate sets the limit: divide it by the acid in one pour."
+        "finish": "The acetate sets the limit: divide it by the acid in one addition."
       }
     },
     "boss-leach": {

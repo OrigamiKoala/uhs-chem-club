@@ -166,7 +166,7 @@ export const STAGES = [
       hints: [
         'Put the phenolphthalein in the slot beside the flask.',
         'Hold the burette button to pour, and watch the color of the flask.',
-        'Let go when it turns pink, then use Undo to check that the pour before was still colorless.'
+        'Let go when it turns pink, then use Undo to check that the step before was still colorless.'
       ],
       check(state) {
         const r = titratorRead(state.table, 'tit');

@@ -29,7 +29,7 @@ addTourText({
   },
   'cell:cellgalvbal': {
     title: 'Balance', dials: false,
-    text: 'Lay a strip on the pan to read its mass in grams. The reading is shown only while the strip is on the pan. The list under it keeps each mass that has been read, in order.'
+    text: 'Place a strip on the pan to read its mass in grams. The reading is shown only while the strip is on the pan. The list under it keeps each mass that has been read, in order.'
   }
 }, {
   cellgalvtube: ['Salt tube', 'A bent glass tube filled with salt solution. Drag it into the seat between the beakers, or tap it and then tap the seat; each end then dips into a beaker. Run the cell to see what it does to the current.'],

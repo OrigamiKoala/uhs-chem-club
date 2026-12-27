@@ -268,7 +268,7 @@ export const STAGES = [
       }
     }, { w: 144, h: 82, recorder: { at: { x: 86, y: 77 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Look at which plot ($[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$) sits straight on the dashed line for each reaction.',
+      'Look at which plot ($[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$) sits straight along the dashed line for each reaction.',
       'Match each reaction\'s straight plot to its order: $[\\ce{A}]$ is zero, $\\ln[\\ce{A}]$ is first, $\\frac{1}{[\\ce{A}]}$ is second.',
       'Check R1, R2, and R3 individually, since their labels are shuffled.'
     ],

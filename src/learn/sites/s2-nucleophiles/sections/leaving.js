@@ -60,7 +60,7 @@ export default {
         { when: p => p.sites.some(s => !/h\d+$/.test(s)), msg: 'That is not a hydrogen. Tap the hydrogen that the ion attracts most.' }
       ],
       hints: ['Look for the bluest hydrogen.', 'Compare the atoms that the hydrogens are joined to.', 'A negative ion attracts the hydrogen that is shortest of electrons.'],
-      reward: { text: 'Hydrogen bonds hold solvent molecules all round the ion. To attack a carbon it must first push some away, so it is slow.' },
+      reward: { text: 'Hydrogen bonds hold solvent molecules all around the ion. To attack a carbon it must first push some away, so it is slow.' },
       slips: [{ payload: { sites: ['s.C1h1'] } }, { payload: { sites: ['s.O1'] } }]
     },
     {

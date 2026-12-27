@@ -86,8 +86,8 @@ export function mountSliceExplainer(mountEl) {
     const camera = new THREE.PerspectiveCamera(38, w / h, 0.1, 100);
     camera.position.set(0, 0, 8.5);
 
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x16140f, 1.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(5, 6, 8);
     scene.add(sun);
 
@@ -121,7 +121,7 @@ export function mountSliceExplainer(mountEl) {
     // 3. Slicing Plane visual
     const planeGeo = new THREE.PlaneGeometry(6.4, 6.4);
     const planeMat = new THREE.MeshBasicMaterial({
-      color: 0x4ade80,
+      color: 0x78a142,
       transparent: true,
       opacity: 0.18,
       side: THREE.DoubleSide,
@@ -130,14 +130,14 @@ export function mountSliceExplainer(mountEl) {
     const planeMesh = new THREE.Mesh(planeGeo, planeMat);
     const planeBorder = new THREE.LineSegments(
       new THREE.EdgesGeometry(planeGeo),
-      new THREE.LineBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.85, linewidth: 2 })
+      new THREE.LineBasicMaterial({ color: 0x78a142, transparent: true, opacity: 0.85, linewidth: 2 })
     );
     planeMesh.add(planeBorder);
     planeMesh.rotation.x = Math.PI / 2; // xy plane (z=0)
     rootGroup.add(planeMesh);
 
     // 4. Subtle guide grid on slicing plane
-    const gridHelper = new THREE.GridHelper(6.4, 12, 0x4ade80, 0x332d26);
+    const gridHelper = new THREE.GridHelper(6.4, 12, 0x78a142, 0x332d26);
     gridHelper.material.transparent = true;
     gridHelper.material.opacity = 0.25;
     rootGroup.add(gridHelper);
@@ -171,7 +171,7 @@ export function mountSliceExplainer(mountEl) {
       }
 
       const isEmpty = dotsInSlice <= 5;
-      const color = isEmpty ? 0x4ade80 : 0xe59b24;
+      const color = isEmpty ? 0x78a142 : 0xe59b24;
       planeMat.color.set(color);
       planeBorder.material.color.set(color);
       gridHelper.visible = sliceOn;
@@ -213,7 +213,7 @@ export function mountSliceExplainer(mountEl) {
       if (sliceOn) {
         ctx.fillStyle = planeMode === 'nodal' ? 'rgba(74,222,128,0.1)' : 'rgba(229,155,36,0.1)';
         ctx.fillRect(40, cy - SLICE_HALF * k * 0.6, canvas.width - 80, SLICE_HALF * k * 1.2);
-        ctx.strokeStyle = planeMode === 'nodal' ? '#4ade80' : '#e59b24';
+        ctx.strokeStyle = planeMode === 'nodal' ? '#78a142' : '#e59b24';
         ctx.strokeRect(40, cy - SLICE_HALF * k * 0.6, canvas.width - 80, SLICE_HALF * k * 1.2);
       }
 

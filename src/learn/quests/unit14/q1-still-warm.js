@@ -133,7 +133,7 @@ export const STAGES = [
       },
       get reward() {
         return {
-          log: `Lead round the tube cut the count from ${lastS2.open} to ${lastS2.shut}.`,
+          log: `Lead around the tube cut the count from ${lastS2.open} to ${lastS2.shut}.`,
           title: 'Background Radiation',
           model: { type: 'cinderhalo-scene', scene: 'lead-housing' },
           body: `Lead dropped the count from ${lastS2.open} to ${lastS2.shut}, showing most counts came from outside. Rock, air, and space produce this steady background radiation, which every measurement includes.`

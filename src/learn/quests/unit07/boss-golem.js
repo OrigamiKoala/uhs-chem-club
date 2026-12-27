@@ -250,7 +250,7 @@ export const STAGES = [
         if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
         if (Math.abs(v - GOLEM_PCT) <= 1) return { ok: true };
         const w = weighRead(state.table, 'bal');
-        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron — divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and weigh the catch jar.';
+        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron: divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and weigh the catch jar.';
         return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${note}` };
       },
       reward: {

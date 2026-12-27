@@ -85,7 +85,7 @@ const tbl = (spec, bounds, rec) => potTable({ ...spec, bounds, recorder: { at: r
 const board = t => boardRead(t, 'bd');
 const untouched = r => r.coefs.every(n => n === 1) && !Object.keys(r.subs).length;
 const rowOf = (rows) => rows.find(r => r.left !== r.right);
-const countsMsg = (row) => `${pretty(row.el)} does not match: ${row.left} on the left and ${row.right} on the right — raise the ${row.left < row.right ? 'left' : 'right'} side.`;
+const countsMsg = (row) => `${pretty(row.el)} does not match: ${row.left} on the left and ${row.right} on the right: raise the ${row.left < row.right ? 'left' : 'right'} side.`;
 
 /** A balanced-or-not verdict for a board stage: the first atom/group row that disagrees. */
 function ledgerMiss(t, lid = 'led') {

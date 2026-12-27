@@ -23,7 +23,7 @@ export const SITE = {
     spring: 'A bond absorbs infrared light at the rate it vibrates: faster when it is stronger, slower when its atoms are heavier.',
     groups: 'A group of atoms absorbs near the same wavenumber in every molecule, so an infrared spectrum shows which groups are there.',
     equiv: 'Atoms that a symmetry of the molecule exchanges give one signal together.',
-    poor: 'A nucleus with fewer electrons round it gives a signal at a higher chemical shift.',
+    poor: 'A nucleus with fewer electrons around it gives a signal at a higher chemical shift.',
     areas: 'The area of a hydrogen signal is proportional to the number of hydrogens that give it.',
     place: 'The chemical shift of a hydrogen says what its carbon is joined to.',
     neighbors: 'Hydrogens with n matching hydrogens on the next carbon give a signal of n + 1 lines.',

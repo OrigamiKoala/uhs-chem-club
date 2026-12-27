@@ -1037,6 +1037,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     st.sealed = Boolean(spec.sealed);
     lid.visible = st.sealed;
     st.showLabels = Boolean(spec.labels);
+    st.atomLabels = Boolean(spec.atomLabels);
     st.style = spec.style || 'molecules';
     st.scaleMul = spec.scaleMul || 1;
     st.labelPrefix = spec.labelPrefix || '';

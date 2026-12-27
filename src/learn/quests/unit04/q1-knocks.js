@@ -122,7 +122,7 @@ export const STAGES = [
     return {
       title: 'Pressure on Every Wall',
       choice: { slot: 'show', options: ['roof', 'side', 'floor', 'same'] },
-      briefing: { speaker: 'Vess', body: 'Each meter reads pressure in kilopascals (kPa): one kilopascal is a push of 1000 newtons on every square metre of wall.' },
+      briefing: { speaker: 'Vess', body: 'Each meter reads pressure in kilopascals (kPa): one kilopascal is a force of 1000 newtons on every square metre of wall.' },
       prompt: 'Which statement matches the three pressure meters as you heat the box?',
       widget,
       table: gasTable({
@@ -390,7 +390,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 export const SOLUTIONS = [

@@ -126,7 +126,7 @@ export const STAGES = [
     reward: {
       log: 'Adding $\\ce{H2}$ made the $\\ce{N2}$ amount fall.',
       title: 'More of One Reactant',
-      body: 'Adding $\\ce{H2}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$—using up $\\ce{N2}$—until $Q$ returned to $K$.'
+      body: 'Adding $\\ce{H2}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: using up $\\ce{N2}$: until $Q$ returned to $K$.'
     }
   },
 
@@ -236,7 +236,7 @@ export const STAGES = [
       return {
         log: 'Argon left the $\\ce{NH3}$ amount where it was.',
         title: 'A Gas That Does Not React',
-        body: `${verdict}Argon raised total pressure, but the partial pressures of $\\ce{N2}$, $\\ce{H2}$, and $\\ce{NH3}$ did not change—so $Q$ stayed on $K$ and nothing shifted.`
+        body: `${verdict}Argon raised total pressure, but the partial pressures of $\\ce{N2}$, $\\ce{H2}$, and $\\ce{NH3}$ did not change: so $Q$ stayed on $K$ and nothing shifted.`
       };
     }
   },
@@ -344,7 +344,7 @@ export const STAGES = [
     reward: {
       log: 'Taking $\\ce{NH3}$ out left the vessel at equilibrium with less $\\ce{NH3}$ than before.',
       title: 'Taking a Product Out',
-      body: 'Removing $\\ce{NH3}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$—though less than was removed. Continuously draining product keeps a reaction making more.'
+      body: 'Removing $\\ce{NH3}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: though less than was removed. Continuously draining product keeps a reaction making more.'
     }
   },
 
@@ -385,7 +385,7 @@ export const STAGES = [
       if (!wrong) return { ok: true };
       const idx = PICKS.indexOf(wrong);
       const { res } = pickKind(f, idx);
-      return { ok: false, msg: `After "${wrong.label}", $Q = ${fmtQ(res.post.Q)}$ vs $K = ${fmtQ(res.post.K)}$—check which direction brings $Q$ back to $K$.` };
+      return { ok: false, msg: `After "${wrong.label}", $Q = ${fmtQ(res.post.Q)}$ vs $K = ${fmtQ(res.post.K)}$: check which direction brings $Q$ back to $K$.` };
     },
     reward: {
       log: 'The four changes were sorted by which way the vessel shifts.',

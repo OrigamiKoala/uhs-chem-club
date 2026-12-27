@@ -16,7 +16,7 @@ import { createRendererNow } from '../three/gpu/renderer.js';
 const C_PROTON = 0xd99423;
 const C_NEUTRON = 0x8c8376;
 const C_ELECTRON = 0xeef4f8;
-const C_ELECTRON_GLOW = 0x8cd5ff;
+const C_ELECTRON_GLOW = 0xcca56e;
 const C_PULSE = 0xffbe40;
 const C_SHELL = 0xc8c2b4;
 const C_RING = 0x9e9382;
@@ -132,8 +132,8 @@ export function mountRadiiShrink(view, wrap, spec, still) {
     camera.lookAt(0, 0, 0);
 
     // Soft warm lighting
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x14120f, 1.25));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(4, 5, 4);
     scene.add(sun);
     const backLight = new THREE.DirectionalLight(0xd99423, 0.4);

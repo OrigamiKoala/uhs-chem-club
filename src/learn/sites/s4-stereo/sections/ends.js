@@ -117,7 +117,7 @@ export default {
       misses: [
         { when: p => p.arrows.some(a => a.to === 'ene.C5'), msg: 'That gives the end carbon the hydrogen, so boron would have to join the carbon that already holds the chain. Look at which end has more room.' }
       ],
-      hints: ['Two pairs move: one leaves the double bond and one leaves a bond of boron.', 'Compare the two carbons by how much room there is round each.', 'Your second arrow says which carbon gets the hydrogen, and boron takes the other.'],
+      hints: ['Two pairs move: one leaves the double bond and one leaves a bond of boron.', 'Compare the two carbons by how much room there is around each.', 'Your second arrow says which carbon gets the hydrogen, and boron takes the other.'],
       reward: { text: 'Boron joined the end carbon and hydrogen joined the next one, both in one step. Nothing was left with a full charge on the way.' },
       slips: [
         { payload: { arrows: [{ from: 'ene.C4-ene.C5', to: 'b.B1' }, { from: 'b.B1-b.B1h1', to: 'ene.C5' }] } }, { payload: { arrows: [{ from: 'ene.C4-ene.C5', to: 'b.B1' }] } }

@@ -10,8 +10,8 @@ import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const A_COL = '#f0a030';
-const B_COL = '#5cc8f0';
-const REACT_COL = '#88e060';
+const B_COL = '#628786';
+const REACT_COL = '#78a142';
 const CAT_SURF = '#596370';
 const DIM = PLATE_COLORS.dim;
 const DUST = PLATE_COLORS.dust;

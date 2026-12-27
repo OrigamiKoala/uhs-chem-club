@@ -86,8 +86,8 @@ export default {
         { when: { first: 'a.C1' }, msg: 'The first one you tapped has one branch. Another is nearly round, so it touches its neighbors in even fewer places.' },
         { when: { first: 'c.C1' }, msg: 'The first one is right. Compare how much of their surface the other two can lay against a neighbor.' }
       ],
-      hints: ['Look at how long and how round each molecule is.', 'Compare how much surface two of the same kind could press together.', 'Less touching means less attraction, and less heat to pull them apart.'],
-      reward: { text: 'All three hold the same atoms. The long one touches its neighbors along its whole length, and the round one touches them only at small spots.' },
+      hints: ['Look at how long and how around each molecule is.', 'Compare how much surface two of the same kind could press together.', 'Less touching means less attraction, and less heat to pull them apart.'],
+      reward: { text: 'All three hold the same atoms. The long one touches its neighbors along its whole length, and the around one touches them only at small spots.' },
       slips: [{ payload: { sites: ['b.C1', 'a.C1', 'c.C1'] } }, { payload: { sites: ['a.C1', 'c.C1', 'b.C1'] } }, { payload: { sites: ['c.C1', 'b.C1', 'a.C1'] } }]
     },
     {

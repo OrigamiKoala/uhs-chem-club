@@ -34,7 +34,7 @@ export default {
       answer: { steps: [[{ from: 'n.N1:lp', to: 'e.B1' }]] },
       misses: [
         { when: p => p.arrows.some(a => /^e\.F/.test(a.from)), msg: 'Fluorine is already joined to boron and holds its lone pairs tightly. Look for a pair on the other molecule.' },
-        { when: p => p.arrows.some(a => /^e\.F/.test(a.to)), msg: 'Fluorine already has eight outer electrons. Count the electrons round each atom of that molecule.' }
+        { when: p => p.arrows.some(a => /^e\.F/.test(a.to)), msg: 'Fluorine already has eight outer electrons. Count the electrons around each atom of that molecule.' }
       ],
       hints: ['Look for an atom with fewer than eight outer electrons.', 'Compare the bonds and lone pairs on boron with those on nitrogen.', 'An arrow starts at the pair that is given and ends at the atom with room for it.'],
       reward: { text: 'Boron had only six outer electrons, so it could take a pair without losing one. A nucleophile does not have to be charged.' },
@@ -90,7 +90,7 @@ export default {
       idea: 'baseornuc', title: 'Hydrogen or Carbon?', kind: 'pick', touch: ['atom'], one: true,
       lead: [
         { text: 'A particle with a pair to give can act in two ways. When the pair goes to a hydrogen, the particle is a base.', mols: { b: '[OH-]', a: 'Cl[H]' }, place: { a: { atom: 'a.H1', to: 'b.O1' } } },
-        { text: 'When the pair goes to a carbon, the same particle is a nucleophile. A small particle can reach a carbon that has few groups round it.', mols: { b: '[OH-]', a: 'CI' }, place: { b: { atom: 'b.O1', to: 'a.C1', away: 'a.I1' } } }
+        { text: 'When the pair goes to a carbon, the same particle is a nucleophile. A small particle can reach a carbon that has few groups around it.', mols: { b: '[OH-]', a: 'CI' }, place: { b: { atom: 'b.O1', to: 'a.C1', away: 'a.I1' } } }
       ],
       mols: { n: 'C[O-]', e: 'CCCBr' },
       prompt: 'This small ion acts as a nucleophile. Which atom does its pair go to?',

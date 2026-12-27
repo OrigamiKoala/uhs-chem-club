@@ -228,7 +228,7 @@ export const STAGES = [
       hints: [
         'Drag the sealed tank onto the scale to measure the mass of the gas inside.',
         'Use $n = \\frac{PV}{RT}$ with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
-        'The tank\'s mass and its moles together say how much one mole of this gas weighs.'
+        'The tank\'s mass and its moles together say the mass of one mole of this gas.'
       ],
       check(state) {
         const t2 = state.table;
@@ -311,7 +311,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 export const SOLUTIONS = [

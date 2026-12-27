@@ -64,7 +64,7 @@ export default {
     {
       idea: 'limit', title: 'The Step That Oxidizes', kind: 'arrows', cloud: false,
       lead: [
-        { text: 'To oxidize a carbon, something else has to take its electrons. Chromium in $\\ce{CrO3}$ does so, because the oxygens round it leave it very short of them.', mols: { m: 'O=[Cr](=O)=O' } },
+        { text: 'To oxidize a carbon, something else has to take its electrons. Chromium in $\\ce{CrO3}$ does so, because the oxygens around it leave it very short of them.', mols: { m: 'O=[Cr](=O)=O' } },
         { text: 'The oxygen of an alcohol first joins to chromium, and the alcohol\'s proton is lost. The bond from oxygen to chromium is now ready to break.', mols: { m: 'CCO[Cr](=O)(=O)O' }, cloud: false }
       ],
       mols: { a: 'CC(C)O[Cr](=O)(=O)O', b: 'O' }, place: { b: { atom: 'b.O1', to: 'a.C2h1' } },

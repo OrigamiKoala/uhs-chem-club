@@ -60,8 +60,10 @@ function paintMix(ctx, f, state, b) {
     poly([[g.x - neck, top], [g.x + neck, top], [g.x + neck, top + 3.5], [g.x + g.w / 2, base], [g.x - g.w / 2, base], [g.x - neck, top + 3.5]], null, STEEL);
   }
   put(ctx, p.title, F.x(16.5), F.y(5), F.size(2.9, 7), { align: 'left', color: TEXT, weight: 700, maxW: F.len(f.size.w - 18) });
-  if (p.meter) put(ctx, r.pours ? `pH ${fmt(r.pH0, 2)} → ${fmt(r.pH, 2)}` : `pH ${fmt(r.pH, 2)}`, F.x(16.5), F.y(11.6), F.size(3.9, 8.5), { align: 'left', color: AMBER, weight: 700, maxW: F.len(f.size.w - 18) });
+  if (p.meter === 'unknown') put(ctx, 'pH: ???', F.x(16.5), F.y(11.6), F.size(3.9, 8.5), { align: 'left', color: AMBER, weight: 700, maxW: F.len(f.size.w - 18) });
+  else if (p.meter) put(ctx, r.pours ? `pH ${fmt(r.pH0, 2)} → ${fmt(r.pH, 2)}` : `pH ${fmt(r.pH, 2)}`, F.x(16.5), F.y(11.6), F.size(3.9, 8.5), { align: 'left', color: AMBER, weight: 700, maxW: F.len(f.size.w - 18) });
   else if (p.pKa) put(ctx, p.pKa, F.x(16.5), F.y(11.6), F.size(3.4, 7.5), { align: 'left', color: DUST, weight: 700, maxW: F.len(f.size.w - 18) });
+  if (p.showAdded) put(ctx, `Added: ${fmt(r.na * U, 3)} mol $\\ce{H3O+}$`, F.x(16.5), F.y(18.8), F.size(2.8, 7), { align: 'left', color: DUST, weight: 700, maxW: F.len(f.size.w - 42) });
   const m = memo(f, b);
   // A dial that changes what the flask holds starts a new flask, not a change in this one.
   const key = `${r.ha0}|${r.a0}`; if (m.key !== key) { m.key = key; m.t = null; }
@@ -87,7 +89,7 @@ registerFixture('phmix', { demo: () => null, bodies3d: true, paint: paintMix, ru
  */
 export function mixFixture(id, at, {
   ha = 0, a = 0, water = 0, Ka = ACIDS.acetic.Ka, acid = 'CH3COOH', base = 'CH3COO-', reagent = 'acid', maxPour = null, build = false, most = 4,
-  meter = true, pour = true, cols = 4, rows = null, w: width = null, title = 'Flask', pKa = '', names = ['Acetic acid', 'Acetate']
+  meter = true, pour = true, cols = 4, rows = null, w: width = null, title = 'Flask', pKa = '', names = ['Acetic acid', 'Acetate'], showAdded = false
 } = {}) {
   const n = build ? most * 2 : ha + a + water;
   const nRows = rows ?? Math.max(1, Math.ceil(n / cols));
@@ -101,7 +103,7 @@ export function mixFixture(id, at, {
       dials: build ? { ha: step(names[0]), a: step(names[1]) } : {},
       props: {
         backdrop: true, hideLabel: true, title, ha0: ha, a0: a, water, Ka, acid, base, reagent: reagent === 'both' ? 'acid' : reagent, maxPour: maxPour ?? n,
-        build, meter, cols, winH, pKa, margin: 6, runRect: { x0: w - 22, x1: w - 2, y0: 17, y1: 23 },
+        build, meter, cols, winH, pKa, showAdded, margin: 6, runRect: { x0: w - 22, x1: w - 2, y0: 17, y1: 23 },
         ...(build ? { dialsBelow: true, rowPitch: 11, bottomPad: 6.5 } : {}),
         ...(pour && reagent === 'both' ? { keys: [{ label: 'Pour base', action: { run: { fixture: id, pour: 'base' } } }] } : {})
       }

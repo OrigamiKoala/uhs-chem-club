@@ -42,6 +42,8 @@
 import { nucleusOf, turned } from '../learn/table/kits/nuke-pack.js';
 import { stable, BE_PER_NUCLEON } from '../learn/engine/nucdata.js';
 
+import { paintPlate } from './explainer-kit.js';
+
 const BG = '#0d0c0a';
 const P = '#d96b38';
 const N = '#a8a294';
@@ -500,12 +502,12 @@ export function mountCinderhaloAnim(view, spec, still = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
   canvas.height = 420;
-  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--border-durasteel);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const box = { x: 30, y: 30, w: 900, h: 360 };
   const paint = clock => {
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintPlate(ctx, canvas.width, canvas.height, clock);
     paintCinderhaloAnim(ctx, spec.scene, box, { clock });
   };
   if (still) { paint(STILL_AT); return () => canvas.remove(); }

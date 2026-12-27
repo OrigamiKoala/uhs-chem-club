@@ -666,7 +666,7 @@ function paintStack(ctx, f, state, b) {
     line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', sumY, { color: sumCol, weight: 700 });
   }
   paintStackStrip(ctx, F, f, r, b.clock > 0 ? b.clock : 0);
-  if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? '—' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
+  if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? ', ' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
   if (p.ladder) {
     // The energy ladder: it starts at the reactants' level, and each card in the stack steps down (heat given out) or up (heat taken in)
     // by its own ΔH as it stands. Where the last step ends is the stack's total.

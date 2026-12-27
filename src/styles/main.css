@@ -265,7 +265,11 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 /* Switchgear nav buttons */
 .nav-btn {
   position: relative;
-  background: rgba(30, 29, 34, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--plate-300);
+  background-image: var(--grain);
   border: 1px solid var(--border-durasteel);
   color: var(--text-secondary);
   font-family: var(--font-display);
@@ -274,18 +278,25 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   letter-spacing: 0.07em;
   padding: 6px 11px;
   cursor: pointer;
-  transition: all 0.2s var(--ease-spring);
+  text-decoration: none;
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear;
   min-height: 38px;
   box-sizing: border-box;
-  box-shadow: inset 0 1px 0 var(--seam-light);
+  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -2px 0 var(--seam-dark), 0 1px 0 rgba(0, 0, 0, 0.75);
   white-space: nowrap;
 }
 
 .nav-btn:hover {
   color: var(--text-bright);
-  background: var(--plate-400);
-  border-color: rgba(229, 155, 36, 0.35);
-  transform: translateY(-1px);
+  background-color: var(--plate-400);
+  border-color: rgba(229, 155, 36, 0.45);
+  transform: none;
+}
+
+.nav-btn:active {
+  background-color: var(--plate-200);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.65);
 }
 
 /* Clicked nav buttons (.nav-btn.active) stay visually unchanged. */
@@ -395,7 +406,8 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  background: var(--plate-300);
+  background-color: var(--plate-300);
+  background-image: var(--grain);
   border: 1px solid var(--border-durasteel);
   color: var(--text-secondary);
   font-family: var(--font-mono);
@@ -405,14 +417,21 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   cursor: pointer;
   min-height: 38px;
   box-sizing: border-box;
-  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam-dark);
-  transition: color 0.15s ease, background 0.15s ease;
+  box-shadow: inset 0 1px 0 var(--seam-light), inset 0 -2px 0 var(--seam-dark), 0 1px 0 rgba(0, 0, 0, 0.75);
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear;
   white-space: nowrap;
 }
 
 .btn-chip:hover {
   color: var(--text-bright);
-  background: var(--plate-400);
+  background-color: var(--plate-400);
+  border-color: rgba(229, 155, 36, 0.45);
+}
+
+.btn-chip:active {
+  background-color: var(--plate-200);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.65);
 }
 
 .btn-chip.active {
@@ -484,22 +503,22 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   justify-content: center;
   gap: 0.6rem;
   position: relative;
-  background: linear-gradient(180deg, #e59b24 0%, color-mix(in srgb, var(--accent-amber) 80%, var(--plate-000)) 100%);
-  color: #0d0a05;
+  background-color: color-mix(in srgb, var(--accent-amber) 84%, var(--plate-000));
+  background-image: var(--grain);
+  color: var(--plate-100);
   font-family: var(--font-display);
   font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 12px 24px;
-  border: 1px solid color-mix(in srgb, var(--accent-amber) 86%, var(--plate-000));
+  border: 1px solid var(--border-hazard);
   cursor: pointer;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 4px 16px rgba(0, 0, 0, 0.4),
-    0 2px 4px rgba(0, 0, 0, 0.5);
-  transition: all 0.2s var(--ease-spring);
+    inset 0 1px 0 rgba(255, 235, 195, 0.22),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.38),
+    0 1px 0 rgba(0, 0, 0, 0.8);
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear;
   min-height: 44px;
   overflow: hidden;
 }
@@ -513,23 +532,20 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--lamp-amber) 0%, color-mix(in srgb, var(--accent-amber) 87%, var(--plate-000)) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    0 6px 24px rgba(0, 0, 0, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.5);
-  transform: translateY(-1px);
+  background-color: color-mix(in srgb, var(--accent-amber) 94%, var(--text-bright));
+  border-color: var(--accent-amber);
+  transform: none;
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.4),
-    0 1px 4px rgba(0, 0, 0, 0.5);
+  background-color: color-mix(in srgb, var(--accent-amber) 72%, var(--plate-000));
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.48);
 }
 
 .btn-primary:disabled {
-  background: var(--plate-400);
+  background-color: var(--plate-400);
+  background-image: none;
   color: var(--text-muted);
   border-color: var(--border-durasteel);
   text-shadow: none;
@@ -543,7 +559,8 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  background: var(--plate-300);
+  background-color: var(--plate-300);
+  background-image: var(--grain);
   color: var(--text-primary);
   font-family: var(--font-display);
   font-size: var(--fs-small);
@@ -555,25 +572,23 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   cursor: pointer;
   box-shadow:
     inset 0 1px 0 var(--seam-light),
-    inset 0 -1px 0 var(--seam-dark),
-    0 2px 8px rgba(0, 0, 0, 0.4);
-  transition: all 0.2s var(--ease-spring);
+    inset 0 -2px 0 var(--seam-dark),
+    0 1px 0 rgba(0, 0, 0, 0.75);
+  transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear;
   min-height: 44px;
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--plate-400);
+  background-color: var(--plate-400);
   color: var(--text-bright);
-  border-color: rgba(229, 155, 36, 0.35);
-  box-shadow:
-    inset 0 1px 0 var(--seam-light),
-    0 4px 14px rgba(0, 0, 0, 0.5);
-  transform: translateY(-1px);
+  border-color: rgba(229, 155, 36, 0.45);
+  transform: none;
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: translateY(1px) scale(0.99);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+  background-color: var(--plate-200);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.65);
 }
 
 .btn-secondary:disabled {

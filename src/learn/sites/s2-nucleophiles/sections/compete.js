@@ -39,7 +39,7 @@ export default {
         { when: p => p.arrows.some(a => /^s\.C[1235]h/.test(a.to)), msg: 'That hydrogen is not on the carbon next to the one with bromine.' },
         { when: p => p.arrows.length < 3 && p.arrows.some(a => /h\d+$/.test(a.to)), msg: 'More pairs have to move. Check the bonds on the hydrogen, and then on the two carbons.' }
       ],
-      hints: ['Look at the groups round the oxygen of the ion.', 'Compare how easily it reaches a hydrogen with how easily it reaches a carbon.', 'A strong base that is too wide to attack takes a hydrogen instead.'],
+      hints: ['Look at the groups around the oxygen of the ion.', 'Compare how easily it reaches a hydrogen with how easily it reaches a carbon.', 'A strong base that is too wide to attack takes a hydrogen instead.'],
       reward: { text: 'Even on an open carbon, a bulky strong base gives mostly elimination. A small ion would have attacked the carbon.' },
       slips: [{ payload: { arrows: swap('b.O1', 's.C5', 's.Br1') } }, { payload: { arrows: [{ from: 'b.O1:lp', to: 's.C4h1' }] } }]
     },

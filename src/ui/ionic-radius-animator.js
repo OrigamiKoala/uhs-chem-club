@@ -22,9 +22,9 @@ const BG = '#0d0c0a';
 const C_PROTON = 0xd99423;
 const C_NEUTRON = 0x8c8376;
 const C_ELECTRON = 0xeef4f8;
-const C_ELECTRON_GLOW = 0x8cd5ff;
-const C_REPULSION = 0xf59e0b;
-const C_CONTRACTION = 0x4ade80;
+const C_ELECTRON_GLOW = 0xcca56e;
+const C_REPULSION = 0xe59b24;
+const C_CONTRACTION = 0x78a142;
 const C_SHELL_NA = 0xcfc8b8;
 const C_SHELL_CL = 0xc9b66a;
 const C_RING = 0x9e9382;
@@ -35,7 +35,7 @@ const MODES = [
     id: 'strip',
     label: '− Strip e⁻ (Na → Na⁺)',
     tag: 'CATION SHRINKS −45%',
-    tagColor: '#4ade80',
+    tagColor: '#78a142',
     metric: '186 pm → 102 pm (Δr = −84 pm)',
     desc: 'Losing the outer n=3 shell leaves 10 electrons pulled in by 11 protons.',
     hint: 'Watch the outer valence electron get stripped and the atom contract inward.'
@@ -44,7 +44,7 @@ const MODES = [
     id: 'add',
     label: '+ Add e⁻ (Cl → Cl⁻)',
     tag: 'ANION SWELLS +83%',
-    tagColor: '#f59e0b',
+    tagColor: '#e59b24',
     metric: '99 pm → 181 pm (Δr = +82 pm)',
     desc: 'The 18th electron adds repulsion among valence electrons with no extra nuclear pull.',
     hint: 'Watch the extra electron enter and mutual repulsion swell the outer shell.'
@@ -53,7 +53,7 @@ const MODES = [
     id: 'compare',
     label: '☵ Compare All (Scale)',
     tag: 'SCALE COMPARISON',
-    tagColor: '#38bdf8',
+    tagColor: '#628786',
     metric: 'Na⁺ (102 pm) < Cl⁻ (181 pm) < Na (186 pm)',
     desc: 'Na⁺ lost its shell (smallest); Cl⁻ swelled from repulsion; Na keeps its n=3 shell.',
     hint: 'Drag to rotate and inspect all three species to scale.'
@@ -105,7 +105,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
 
   const label = document.createElement('span');
   label.textContent = 'ACTION:';
-  label.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:2px;';
+  label.style.cssText = 'font-family:Quantico,sans-serif;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:2px;';
   bar.appendChild(label);
 
   const modeButtons = [];
@@ -114,7 +114,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
     btn.type = 'button';
     btn.textContent = m.label;
     const isAct = m.id === currentMode.id;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       if (currentMode.id === m.id) {
         animTime = 0;
@@ -139,7 +139,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
   const replayBtn = document.createElement('button');
   replayBtn.type = 'button';
   replayBtn.textContent = '⟳ Replay';
-  replayBtn.style.cssText = 'margin-left:auto;font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid var(--plate-500);background:#1a1815;color:var(--text-secondary);border-radius:0;';
+  replayBtn.style.cssText = 'margin-left:auto;font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid var(--plate-500);background:#1a1815;color:var(--text-secondary);border-radius:0;';
   replayBtn.addEventListener('click', () => {
     animTime = 0;
   });
@@ -148,7 +148,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
   // 2. Status readout banner
   const statusBar = document.createElement('div');
   statusBar.className = 'lq-ir-status';
-  statusBar.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;';
+  statusBar.style.cssText = 'padding:6px 12px;font-family:Quantico,sans-serif;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;';
 
   const updateStatus = () => {
     statusBar.innerHTML = `
@@ -189,23 +189,23 @@ export function mountIonicRadius(view, wrap, spec, still) {
         ctx.fillStyle = 'rgba(207,200,184,0.1)';
         ctx.beginPath(); ctx.arc(cx1, cy, r1, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = C_SHELL_NA;
-        ctx.font = 'bold 12px monospace';
+        ctx.font = '700 px Quantico, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Na (186 pm)', cx1, cy - r1 - 10);
         ctx.fillText('[2, 8, 1]', cx1, cy + r1 + 18);
 
         // Arrow
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 13px monospace';
+        ctx.fillStyle = '#78a142';
+        ctx.font = '700 px Quantico, sans-serif';
         ctx.fillText('− 1 e⁻ (strip)', 320, cy - 10);
         ctx.fillText('→', 320, cy + 10);
 
         // Na+ ion
-        ctx.strokeStyle = '#4ade80';
+        ctx.strokeStyle = '#78a142';
         ctx.beginPath(); ctx.arc(cx2, cy, r2, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = 'rgba(74,222,128,0.12)';
         ctx.beginPath(); ctx.arc(cx2, cy, r2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#4ade80';
+        ctx.fillStyle = '#78a142';
         ctx.fillText('Na⁺ (102 pm)', cx2, cy - r2 - 10);
         ctx.fillText('[2, 8]', cx2, cy + r2 + 18);
       } else if (currentMode.id === 'add') {
@@ -219,30 +219,30 @@ export function mountIonicRadius(view, wrap, spec, still) {
         ctx.fillStyle = 'rgba(201,182,106,0.1)';
         ctx.beginPath(); ctx.arc(cx1, cy, r1, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = C_SHELL_CL;
-        ctx.font = 'bold 12px monospace';
+        ctx.font = '700 px Quantico, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Cl (99 pm)', cx1, cy - r1 - 10);
         ctx.fillText('[2, 8, 7]', cx1, cy + r1 + 18);
 
         // Arrow
-        ctx.fillStyle = '#f59e0b';
-        ctx.font = 'bold 13px monospace';
+        ctx.fillStyle = '#e59b24';
+        ctx.font = '700 px Quantico, sans-serif';
         ctx.fillText('+ 1 e⁻ (add)', 320, cy - 10);
         ctx.fillText('→', 320, cy + 10);
 
         // Cl- ion
-        ctx.strokeStyle = '#f59e0b';
+        ctx.strokeStyle = '#e59b24';
         ctx.beginPath(); ctx.arc(cx2, cy, r2, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = 'rgba(245,158,11,0.12)';
         ctx.beginPath(); ctx.arc(cx2, cy, r2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = '#e59b24';
         ctx.fillText('Cl⁻ (181 pm)', cx2, cy - r2 - 10);
         ctx.fillText('[2, 8, 8]', cx2, cy + r2 + 18);
       } else {
         // Compare All
         const items = [
-          { label: 'Na⁺ (102 pm)', r: 44, cx: 130, color: '#4ade80', config: '[2, 8]' },
-          { label: 'Cl⁻ (181 pm)', r: 78, cx: 320, color: '#f59e0b', config: '[2, 8, 8]' },
+          { label: 'Na⁺ (102 pm)', r: 44, cx: 130, color: '#78a142', config: '[2, 8]' },
+          { label: 'Cl⁻ (181 pm)', r: 78, cx: 320, color: '#e59b24', config: '[2, 8, 8]' },
           { label: 'Na (186 pm)',  r: 80, cx: 510, color: C_SHELL_NA, config: '[2, 8, 1]' }
         ];
         items.forEach(({ label, r, cx, color, config }) => {
@@ -251,7 +251,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
           ctx.fillStyle = `${color}22`;
           ctx.beginPath(); ctx.arc(cx, 120, r, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = color;
-          ctx.font = 'bold 12px monospace';
+          ctx.font = '700 px Quantico, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(label, cx, 120 - r - 10);
           ctx.fillText(config, cx, 120 + r + 18);
@@ -299,8 +299,8 @@ export function mountIonicRadius(view, wrap, spec, still) {
     camera.lookAt(0, 0, 0);
 
     // Lighting
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x14120f, 1.25));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(4, 5, 4);
     scene.add(sun);
     const fillLight = new THREE.DirectionalLight(0xd99423, 0.4);
@@ -435,8 +435,8 @@ export function mountIonicRadius(view, wrap, spec, still) {
     compareGroup.visible = false;
 
     const compareAtoms = [
-      { sym: 'Na+', pm: 102, r: 0.85, x: -2.2, color: '#4ade80', z: 11, e: 10, charge: '+1' },
-      { sym: 'Cl-', pm: 181, r: 1.51, x: 0.0,  color: '#f59e0b', z: 17, e: 18, charge: '−1' },
+      { sym: 'Na+', pm: 102, r: 0.85, x: -2.2, color: '#78a142', z: 11, e: 10, charge: '+1' },
+      { sym: 'Cl-', pm: 181, r: 1.51, x: 0.0,  color: '#e59b24', z: 17, e: 18, charge: '−1' },
       { sym: 'Na',  pm: 186, r: 1.55, x: 2.2,  color: C_SHELL_NA, z: 11, e: 11, charge: '0' }
     ].map(cfg => {
       const grp = new THREE.Group();

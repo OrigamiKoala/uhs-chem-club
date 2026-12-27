@@ -84,16 +84,6 @@
   display: none;
 }
 
-/* World quest row attribution ("Helping <Name>") */
-.learn-quest-help {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.06em;
-  color: var(--accent-gold);
-}
-
 /* ---- Inbox screen shell ---- */
 .inbox-terminal {
   width: min(860px, calc(100vw - 3rem));

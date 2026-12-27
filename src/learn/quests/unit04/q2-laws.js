@@ -139,7 +139,7 @@ export const STAGES = [
       title: 'Using Charles\'s Law',
       briefing: {
         speaker: 'Vess',
-        body: 'At constant pressure, volume divided by kelvin temperature stays constant ($\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$). Always use kelvin, never Celsius—Celsius can be 0 or negative, which would give zero or negative values.'
+        body: 'At constant pressure, volume divided by kelvin temperature stays constant ($\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$). Always use kelvin, never Celsius, Celsius can be 0 or negative, which would give zero or negative values.'
       },
       prompt: 'What volume would this gas fill at 327 °C?',
       entry: { id: 'ans', label: 'Volume at 327 °C', unit: 'L' },
@@ -284,7 +284,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 export const SOLUTIONS = [

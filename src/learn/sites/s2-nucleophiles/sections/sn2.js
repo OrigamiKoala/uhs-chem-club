@@ -46,7 +46,7 @@ export default {
       prompt: 'An ion attacks each molecule in one step. Tap them from the fastest to the slowest.',
       answer: { sites: ['c.C1', 'a.C1', 'b.C1'] },
       misses: [
-        { when: { first: 'b.C1' }, msg: 'The first one you tapped has three carbon groups round the carbon with bromine. Look at how much room is left behind it.' },
+        { when: { first: 'b.C1' }, msg: 'The first one you tapped has three carbon groups around the carbon with bromine. Look at how much room is left behind it.' },
         { when: { first: 'a.C1' }, msg: 'The first one you tapped has two carbon groups on the carbon with bromine. One of the others has fewer.' },
         { when: { first: 'c.C1' }, msg: 'The first one is right. In the other two, count the carbon groups on the carbon with bromine.' }
       ],

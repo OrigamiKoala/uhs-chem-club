@@ -34,8 +34,8 @@ const DIAL = {
  */
 const FIXTURE = {
   scope: { title: 'Lens & Power', dials: false, text: 'The lens magnifies whatever dish it sits on, far past any real microscope. Drag it onto a dish, then turn "Power" to zoom. Each step up shows a smaller part of the sample, larger.' },
-  reader: { title: 'Scale', text: 'The scale weighs a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
-  beam: { title: 'Beam & detectors', text: 'The beam fires fast particles at a thin foil, and the detectors round it count where each one lands. Press "{run}" to fire a burst. The Ahead, Side and Back counts say how many went straight on, were nudged aside, or bounced back.' },
+  reader: { title: 'Scale', text: 'The scale measures the mass of a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
+  beam: { title: 'Beam & detectors', text: 'The beam fires fast particles at a thin foil, and the detectors around it count where each one lands. Press "{run}" to fire a burst. The Ahead, Side and Back counts say how many went straight on, were nudged aside, or bounced back.' },
   field: { title: 'Charged plates', text: 'Two charged plates, + on one side and − on the other. Drag particles onto the bed between them, then press "{run}". Watch which particles are pulled sideways and which go straight.' },
   needle: { title: 'Charge meter', text: 'The charge meter adds up every charge on the atom: +1 for each proton, −1 for each electron. Watch it as you add or take away particles. A reading of zero means the charges cancel.' },
   mass: { title: 'Mass counter', text: 'The mass counter counts 1 for each proton and each neutron; electrons are too light to count. Watch it as you add particles to the middle. Its reading is the total of protons and neutrons.' },
@@ -45,7 +45,7 @@ const FIXTURE = {
   assay: { title: 'Mass spectrometer', text: 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample onto the chute, then press "{run}". Each bar is one mass, and its height is how many atoms had it.' },
   coder: { title: 'Code reader', dials: false, text: 'Pick a "Bin", then press "{run}" to read its element.' },
   balance: { title: 'Balance', text: 'Two pans on one beam. Drag items onto the pans. The beam lies level when both pans hold the same mass and dips on the heavier side.' },
-  scale: { title: 'Scale', text: 'The scale weighs whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
+  scale: { title: 'Scale', text: 'The scale has a mass of whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
   mixer: { title: 'Mix', text: 'A pan holding two kinds of atom, one heavier than the other. Change the mix with its dial. The total mass on the pan changes with how many are the heavier kind.' },
   spectrum: { title: 'Mass spectrum', dials: false, text: 'The spectrometer\'s count drawn as bars: mass along the bottom, percent of the atoms up the side. A tall bar means many of the atoms have that mass.' },
   tally: { title: 'Tally', dials: false, text: 'Set the "Moles" dial to your answer.' },
@@ -94,7 +94,7 @@ export function registerTour(kitId, { fixtures = {}, pieces = {}, dials = {} } =
 
 /** What the dots and rings on an atom's face mean, once a stage shows them (Ligar's atom benches). */
 const ligarAtomSentence = t => (t.opts?.shells
-  ? ' The dots round an atom\'s rim are the electrons on its outer shell, and a ring lights when that shell is full.'
+  ? ' The dots around an atom\'s rim are the electrons on its outer shell, and a ring lights when that shell is full.'
     + (t.opts.charges === false ? '' : ' After a join, a + or − on an atom\'s face is the charge it carries.')
     + (t.opts.pull ? ' The number under the symbol is how hard the atom pulls on electrons it shares.' : '')
   : '');

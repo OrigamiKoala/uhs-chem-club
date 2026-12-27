@@ -403,7 +403,7 @@ export const STAGES = [
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Put an answer card in the Answer slot.' };
         if (pick.id === 'larger') return { ok: true };
-        return { ok: false, msg: 'Chloride has 18 electrons round the same nucleus of +17 that held 17, and the added one is in the outer shell.' };
+        return { ok: false, msg: 'Chloride has 18 electrons around the same nucleus of +17 that held 17, and the added one is in the outer shell.' };
       },
       reward: {
         log: 'Positive ions are smaller than their atoms; negative ions are larger.',
@@ -505,7 +505,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'An outermost electron is attracted by the effective nuclear charge, the nucleus\'s charge less the shielding of the inner electrons, from a distance set by its shell. Atomic radius, ionization energy, electron affinity and electronegativity all follow from those two things.'
+      body: 'An outermost electron is attracted by the effective nuclear charge, the nuclear charge minus the inner electrons\' shielding, from a distance set by its shell. Atomic radius, ionization energy, electron affinity and electronegativity all follow from those two things.'
     },
     {
       heading: 'Why It Is Worth It',
@@ -519,7 +519,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

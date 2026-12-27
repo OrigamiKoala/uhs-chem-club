@@ -11,9 +11,9 @@ import { say, frameOf, ceText } from './matter-draw.js';
 import { simFor, simTally, simStart, simStep, SIM, INK } from './rate-sim.js';
 
 const A_COL = '#f0a030';
-const B_COL = '#5cc8f0';
+const B_COL = '#628786';
 const I_COL = '#c89be0'; // violet: a blue product seen through the amber glass reads green, so the intermediate is not green
-const CAT_COL = '#ffe066';
+const CAT_COL = '#cca56e';
 const DIM = PLATE_COLORS.dim;
 const DUST = PLATE_COLORS.dust;
 const AMBER = PLATE_COLORS.amber;

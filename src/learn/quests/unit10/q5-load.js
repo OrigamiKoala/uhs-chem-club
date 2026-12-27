@@ -251,7 +251,7 @@ export const STAGES = [
           steps: [
             { tex: `Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}} = \\frac{\\hl{${e.nAnode}}}{\\hl{${e.nCathode}}} = \\hl{${fmt(e.nAnode / e.nCathode, 1)}}`, say: 'Count the ions in each window and put the product (tin) on top.' },
             { tex: `K = \\hl{${fmt(b.K, 1)}}`, say: 'This is the value of $Q$ at equilibrium, printed on the plate.' },
-            { tex: `Q = K \\;\\Rightarrow\\; \\hl{E = 0\\text{ V}}`, say: 'Once $Q$ has caught up to $K$, the reaction has no push left in either direction, so no current flows.' }
+            { tex: `Q = K \\;\\Rightarrow\\; \\hl{E = 0\\text{ V}}`, say: 'Once $Q$ has caught up to $K$, the reaction has no driving force left in either direction, so no current flows.' }
           ]
         }
       };
@@ -282,7 +282,7 @@ export const STAGES = [
       if (v === 2) return { ok: true };
       const r = ccRead({ fixtures: state.table.fixtures }, 'cc');
       if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; the ammeter needle is at rest.' };
-      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the needle swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
+      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the meter pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
     },
     get reward() {
       const c = concCellRead(S5.metal, S5.cLeft, S5.cRight);
@@ -309,7 +309,7 @@ export const STAGES = [
           { tex: 'Q = \\frac{[\\ce{Zn^{2+}}]}{[\\ce{Cu^{2+}}]} = \\frac{\\hl{0.010}}{\\hl{1.0}} = \\hl{0.010}', say: '$\\ce{Zn^{2+}}$ is made, so it goes on top; $\\ce{Cu^{2+}}$ is used up, so it goes on the bottom.' },
           { tex: '\\log Q = \\log(10^{-2}) = \\hl{-2}', say: '0.010 is $10^{-2}$, and $\\log$ gives back the power of ten.' },
           { tex: 'E = 1.10 - \\frac{0.0592}{\\hl{2}}(\\hl{-2})', say: 'Put in $E^\\circ$, $n = 2$ and $\\log Q$.' },
-          { tex: 'E = 1.10 \\hl{+ 0.0592} = \\hl{1.16\\text{ V}}', say: 'Minus a negative is plus: few product ions push the voltage above $E^\\circ$.' }
+          { tex: 'E = 1.10 \\hl{+ 0.0592} = \\hl{1.16\\text{ V}}', say: 'Minus a negative is plus: few product ions raise the voltage above $E^\\circ$.' }
         ]
       }
     },
@@ -424,7 +424,7 @@ attachScenes(STAGES, {
 
 export const DEBRIEF = {
   title: 'Under Load',
-  body: 'A cell does not run out of ions—it runs down to equilibrium. Voltage hits zero when $Q$ reaches $K$ with both ions still present, and stays higher the farther $Q$ is from $K$.'
+  body: 'A cell does not run out of ions: it runs down to equilibrium. Voltage hits zero when $Q$ reaches $K$ with both ions still present, and stays higher the farther $Q$ is from $K$.'
 };
 
 export const SOLUTIONS = [

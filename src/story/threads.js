@@ -101,7 +101,7 @@ export const EPILOGUE = Object.freeze({
     crucible: { shows: 'Marcus Teale sets down his tools.', say: 'Marcus Teale of Crucible Four is done patching scrap machines.' },
     basin: { shows: 'The Pine twins on one deck.', say: 'Ezra and Rin Pine of Dry Basin Twelve, back together at last.' },
     halcyon: { shows: 'Halcyon survey tarps folded on a bunk.', say: 'The Halcyon crew is finally off that marsh.' },
-    council: { shows: 'Three supply records laid on the table.', say: 'Now the Four Guilds have to face the crews they cut off.' },
+    council: { shows: 'Three supply records placed on the table.', say: 'Now the Four Guilds have to face the crews they cut off.' },
     vess: { shows: 'Vess looking out over the quiet landing ramp.', say: null }
   }
 });

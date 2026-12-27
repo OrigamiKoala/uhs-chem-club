@@ -116,7 +116,7 @@ export const STAGES = [
       get reward() {
         const g = guess();
         return {
-          log: 'Helium-4 weighs 0.0304 u less than its parts.',
+          log: 'Helium-4 has a mass 0.0304 u less than its parts.',
           title: 'Mass Defect',
           model: { type: 'cinderhalo-scene', scene: 'join-mass' },
           body: `Less mass.${g ? ` You predicted ${g}.` : ''} Helium-4 has 0.0304 u less mass than its separate parts, and that missing mass is its mass defect.`
@@ -136,7 +136,7 @@ export const STAGES = [
         find: 'the energy that holds a deuterium nucleus together, in MeV',
         key: [['u', 'atomic mass unit: $1\\text{ u} = 931.5\\text{ MeV}$'], ['\\text{MeV}', 'million electronvolts, an energy unit sized for nuclei']],
         steps: [
-          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'A nucleus weighs less than its separate protons and neutrons; the missing mass became the energy that binds it.' },
+          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'A nucleus has less mass than its separate protons and neutrons; the missing mass became the energy that binds it.' },
           { tex: '\\text{mass defect} = \\hl{2.015941} - \\hl{2.013553} = \\hl{0.002388\\text{ u}}', say: 'One proton plus one neutron, minus the deuterium nucleus.' },
           { tex: 'E = (\\hl{0.002388\\text{ u}})(\\hl{931.5\\text{ MeV/u}})', say: 'Every 1 u of mass is worth 931.5 MeV of energy.' },
           { tex: 'E \\approx \\hl{2.22\\text{ MeV}}', say: 'Multiply. The u cancels, leaving MeV.' }

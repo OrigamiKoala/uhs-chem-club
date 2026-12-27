@@ -30,9 +30,9 @@ export default {
       answer: { sites: ['b.C1'] },
       misses: [
         { when: has(['a.C1']), msg: 'The carbon that holds oxygen has four groups there, and no two are alike. A mirror swaps two of them, and no turn brings them back.' },
-        { when: has(['c.C1']), msg: 'Hydrogen, carbon, chlorine and bromine all stand round one carbon there. In the image two of them have changed places.' }
+        { when: has(['c.C1']), msg: 'Hydrogen, carbon, chlorine and bromine all stand around one carbon there. In the image two of them have changed places.' }
       ],
-      hints: ['Look at the four groups round the middle carbon of each molecule.', 'Compare those four groups with each other.', 'If two groups are alike, it makes no difference when a mirror swaps them.'],
+      hints: ['Look at the four groups around the middle carbon of each molecule.', 'Compare those four groups with each other.', 'If two groups are alike, it makes no difference when a mirror swaps them.'],
       reward: { text: 'Two of the four groups here are the same, so the image can be turned until it matches. This molecule is not chiral.' },
       slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['c.C1'] } }]
     },
@@ -55,7 +55,7 @@ export default {
       slips: [{ payload: { sites: ['a.C3'] } }, { payload: { sites: ['a.C1'] } }]
     },
     {
-      idea: 'center', title: 'Round the Ring', kind: 'pick', touch: ['atom'], one: true, view: D, cloud: false,
+      idea: 'center', title: 'Around the Ring', kind: 'pick', touch: ['atom'], one: true, view: D, cloud: false,
       lead: [{ text: 'In a ring, two of a carbon\'s groups are the two ways round. Walk both from the carbon that holds $\\ce{CH3}$: here you meet the same atoms in the same order, so those two groups are alike.', mols: { a: 'CC1CCCC1' }, view: D }],
       mols: { a: 'CC1CCCCC1=O' }, after: { mols: { a: 'C[C@H]1CCCCC1=O' }, cloud: false },
       prompt: 'Which carbon in this molecule is a stereocenter?',
@@ -65,7 +65,7 @@ export default {
         { when: has(['a.C3', 'a.C4', 'a.C5', 'a.C6']), msg: 'That corner has two lines, so it holds two hydrogens. Two of its groups are alike.' },
         { when: has(['a.C1']), msg: 'That is a free end with three hydrogens.' }
       ],
-      hints: ['Look for a carbon that holds exactly one hydrogen.', 'Compare what you meet first on each way round the ring from there.', 'The two ways round count as different groups as soon as they differ anywhere.'],
+      hints: ['Look for a carbon that holds exactly one hydrogen.', 'Compare what you meet first on each way around the ring from there.', 'The two ways round count as different groups as soon as they differ anywhere.'],
       reward: { text: 'One way round meets the carbonyl first and the other meets a $\\ce{CH2}$. With hydrogen and $\\ce{CH3}$, that makes four different groups.' },
       slips: [{ payload: { sites: ['a.C7'] } }, { payload: { sites: ['a.C6'] } }]
     },
@@ -113,9 +113,9 @@ export default {
       misses: [
         { when: has(['a.C6']), msg: 'One carbon you marked has two free ends on it. Those two groups are alike.' },
         { when: has(['a.C1', 'a.C3', 'a.C4', 'a.C7', 'a.C8', 'a.C10', 'a.O1']), msg: 'One place you marked has fewer than three lines, so it cannot be a carbon with four different groups.' },
-        { when: p => p.sites.length < 3, msg: 'Those are stereocenters. There is at least one more: walk both ways round the ring from every corner with three lines.' }
+        { when: p => p.sites.length < 3, msg: 'Those are stereocenters. There is at least one more: walk both ways around the ring from every corner with three lines.' }
       ],
-      hints: ['Look at the corners where three lines meet.', 'Compare the two ways round the ring from each of them.', 'A corner drops out if any two of its four groups are alike.'],
+      hints: ['Look at the corners where three lines meet.', 'Compare the two ways around the ring from each of them.', 'A corner drops out if any two of its four groups are alike.'],
       reward: { text: 'Three ring carbons each hold four different groups. The branch point outside the ring holds two groups that are alike, so it is not one.' },
       slips: [{ payload: { sites: ['a.C2', 'a.C5', 'a.C9', 'a.C6'] } }, { payload: { sites: ['a.C5', 'a.C9'] } }]
     },

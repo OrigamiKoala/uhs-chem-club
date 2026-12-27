@@ -123,7 +123,7 @@ export const STAGES = [
       speaker: SPEAKER,
       parts: [
         { title: 'Electron Domains', body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.' },
-        { title: 'The Pairs', body: 'Each domain holds a pair of electrons: the white dots on each bond, or the two inside a lone pair. The grey arcs show neighbouring pairs pushing on each other, thicker where they push harder.' }
+        { title: 'The Pairs', body: 'Each domain holds a pair of electrons: the white dots on each bond, or the two inside a lone pair. The grey arcs show neighbouring pairs repelling each other, thicker where the repulsion is stronger.' }
       ],
       body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.'
     },
@@ -396,7 +396,7 @@ export const STAGES = [
     hints: [
       'Attach the two bonds and three lone pairs, rotate with the joystick, and click a bonded atom, the center, and the other bonded atom.',
       'Compare where the three lone pairs settled with the ring and top/bottom positions from the last stage.',
-      'Lone pairs repel more than bonds, so ask which positions give the three lone pairs the most room; in the flat ring, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
+      'Lone pairs repel more than bonds, so ask which positions give the three lone pairs the most space; in the flat ring, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
     ],
     check(state) {
       const t = state.table;
@@ -475,7 +475,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by
    direct actions, by drag and by two taps. An arm is dropped on the hub (`on`); nothing here says where an arm settles.
    ------------------------------------------------------------------ */

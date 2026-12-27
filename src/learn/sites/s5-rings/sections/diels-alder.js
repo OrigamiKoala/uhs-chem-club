@@ -49,7 +49,7 @@ export default {
         { when: p => p.arrows.some(a => /p\.O1/.test(a.from + a.to)), msg: 'The oxygen keeps its electrons here. It is the carbon-carbon double bond of the dienophile that joins the diene.' },
         { when: p => p.arrows.some(a => /^[dp]\.C\d-[dp]\.C\d$/.test(a.from) && /^d\.C[24]$|^p\.C3$/.test(a.to)), msg: 'The new bonds form at the two ends of the diene. One of your arrows points to a carbon in the middle, or to the carbonyl.' }
       ],
-      hints: ['Look for the four carbons of the diene and the two of the dienophile that will make the ring.', 'Compare the double bonds before the reaction with the one that is left in a ring of six.', 'The arrows follow one another round the ring, each pair filling the place the last one left.'],
+      hints: ['Look for the four carbons of the diene and the two of the dienophile that will make the ring.', 'Compare the double bonds before the reaction with the one that is left in a ring of six.', 'The arrows follow one another around the ring, each pair filling the place the last one left.'],
       reward: { text: 'Three pi bonds became two sigma bonds and one pi bond. The new double bond is in the middle of what was the diene.' },
       slips: [{ payload: { arrows: three(two, ['C1', 'C2']).slice(0, 2).map(({ from, to }) => ({ from, to })) } }, { payload: { arrows: [{ from: 'd.C1-d.C2', to: 'p.C3' }] } }, { payload: { arrows: [{ from: 'p.C3-p.O1', to: 'p.O1' }] } }]
     },
@@ -132,7 +132,7 @@ export default {
       answer: { sites: ['b.C1', 'c.C1', 'a.C1'] },
       misses: [
         { when: { first: 'a.C1' }, msg: 'The first one you tapped is aromatic, and nitrogen shares its lone pair readily. The reaction would cost it that low energy.' },
-        { when: { first: 'c.C1' }, msg: 'The first one you tapped has six pi electrons round the ring, so it loses something by reacting. One ring here has a gap already.' },
+        { when: { first: 'c.C1' }, msg: 'The first one you tapped has six pi electrons around the ring, so it loses something by reacting. One ring here has a gap already.' },
         { when: { first: 'b.C1' }, msg: 'The first one is right. For the other two, compare how readily each atom shares its lone pair.' }
       ],
       hints: ['Look for the ring that is not aromatic.', 'Compare how much lower in energy each of the others is for sharing a lone pair.', 'A Diels–Alder reaction takes pi electrons out of the ring, so the most aromatic ring reacts slowest.'],

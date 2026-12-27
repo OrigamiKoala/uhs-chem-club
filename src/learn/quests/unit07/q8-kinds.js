@@ -198,7 +198,7 @@ export const STAGES = [
       reward: {
         log: 'Some reactions join, some split, some do neither.',
         title: 'Synthesis and Decomposition',
-        body: 'Counting the substances on each side sorts synthesis and decomposition. The "neither" reactions have names you will meet next — combustion and redox — where atoms change partners.'
+        body: 'Counting the substances on each side sorts synthesis and decomposition. The "neither" reactions have names you will meet next: combustion and redox: where atoms change partners.'
       }
     };
   })(),
@@ -243,7 +243,7 @@ export const STAGES = [
       reward: {
         log: 'Methane burns in oxygen to make carbon dioxide and water.',
         title: 'Combustion',
-        body: 'Burning a carbon compound in oxygen to produce carbon dioxide and water is combustion — a new type of reaction.'
+        body: 'Burning a carbon compound in oxygen to produce carbon dioxide and water is combustion: a new type of reaction.'
       }
     };
   })(),
@@ -430,7 +430,7 @@ export const STAGES = [
     return {
       id: 's7-sort',
       title: 'The Furnace Log',
-      prompt: 'Label each reaction with its reaction type(s) — one reaction can have more than one type.',
+      prompt: 'Label each reaction with its reaction type(s): one reaction can have more than one type.',
       widget,
       table: tbl({
         pieces: S7_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
@@ -440,7 +440,7 @@ export const STAGES = [
       hints: [
         'Click a reaction type on the right panel, then click every reaction card that fits it.',
         'Check each equation under all five reaction types: synthesis, decomposition, combustion, acid-base, and redox.',
-        'One reaction can belong to several types at once — for example, joining with oxygen also transfers electrons.'
+        'One reaction can belong to several types at once: for example, joining with oxygen also transfers electrons.'
       ],
       check(state) {
         const t = state.table;

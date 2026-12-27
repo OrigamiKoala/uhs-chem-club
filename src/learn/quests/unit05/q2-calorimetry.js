@@ -359,7 +359,7 @@ export const STAGES = [
     reward: {
       log: 'Melting 10.0 g of ice took 3,340 J at 0 °C.',
       title: 'Heat of Fusion',
-      body: 'After warming to 0 °C (418 J), the ice absorbed 3,340 J while staying at 0 °C until it all melted — 334 J/g. Only after melting finished did the water warm up.'
+      body: 'After warming to 0 °C (418 J), the ice absorbed 3,340 J while staying at 0 °C until it all melted: 334 J/g. Only after melting finished did the water warm up.'
     }
   },
 
@@ -421,7 +421,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct actions,
    by drag and by two taps. Nothing here says what a reading is.
    ------------------------------------------------------------------ */

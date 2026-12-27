@@ -56,7 +56,7 @@ export default {
         { when: p => p.sites.some(s => /a\.P1/.test(s)), msg: 'Phosphorus stands among oxygens with a negative charge, and they push hydroxide away. That makes it react far more slowly.' },
         { when: has(['a.O2-a.C6', 'a.C7-a.O7']), msg: 'You marked a bond on the far side of the oxygen, where there is no carbonyl for hydroxide to attack.' }
       ],
-      hints: ['Look for the atoms that hydroxide could attack: two carbons and one phosphorus.', 'Compare the charge on the oxygens round each of them.', 'Hydroxide is negative, so it reaches the neutral esters first.'],
+      hints: ['Look for the atoms that hydroxide could attack: two carbons and one phosphorus.', 'Compare the charge on the oxygens around each of them.', 'Hydroxide is negative, so it reaches the neutral esters first.'],
       reward: { text: 'The two esters broke first. The negative oxygens round phosphorus keep hydroxide away, so the phosphate holds much longer.' },
       slips: [{ payload: { sites: ['a.P1-a.O3', 'a.P1-a.O6'] } }, { payload: { sites: ['a.O2-a.C6', 'a.C7-a.O7'] } }]
     },

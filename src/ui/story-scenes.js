@@ -44,7 +44,7 @@ const TAU = Math.PI * 2;
 
 /** 6.02 x 10^23 with a true raised exponent. */
 function sci(ctx, x, y, size, color) {
-  ctx.font = `700 ${size}px Quantico, "JetBrains Mono", monospace`;
+  ctx.font = `700 ${size}px Quantico, sans-serif`;
   const lead = '6.02 \u00d7 10';
   const lw = ctx.measureText ? (ctx.measureText(lead).width || lead.length * size * 0.56) : lead.length * size * 0.56;
   const ew = size * 0.56 * 2 * 0.62;

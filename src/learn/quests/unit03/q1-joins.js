@@ -161,7 +161,7 @@ export const STAGES = [
       speaker: SPEAKER,
       parts: [
         { title: 'Why Atoms Hold', body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.' },
-        { title: 'On the Track', body: 'The dots are the two electrons. Green lines show the nuclei pulling on them, and grey arrows show the nuclei pushing apart.' }
+        { title: 'On the Track', body: 'The dots are the two electrons. Green lines show the nuclei pulling on them, and grey arrows show the nuclei repelling each other.' }
       ],
       body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.'
     },
@@ -380,7 +380,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one
    through the reducer by direct actions, by drag and by two taps, and every join in it is the
    kit's planner saying it holds. A pair that does not hold is tried all the same, and drifts apart.

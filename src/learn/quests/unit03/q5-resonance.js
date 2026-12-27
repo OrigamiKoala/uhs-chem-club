@@ -446,7 +446,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN DROPS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN DROPS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the
    reducer by direct actions, by drag and by two taps. A deal is a tray piece dropped on a joint (`<slate>j<i><j>`) or on
    an atom (`<slate><i>`); a reader is dropped on the atom or the joint it reads.

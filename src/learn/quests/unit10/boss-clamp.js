@@ -308,7 +308,7 @@ export const STAGES = [
       if (v === want) return { ok: true };
       const r = ccRead({ fixtures: state.table.fixtures }, 'cc');
       if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press Run to read the ammeter.' };
-      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the needle swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
+      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the meter pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
     },
     get reward() {
       const c = concCellRead(P4.metal, P4.cLeft, P4.cRight);
@@ -337,7 +337,7 @@ export const STAGES = [
     encounter: {
       species: 'the clamp',
       act: 'Commit Mass',
-      intent: 'The Clamp pushes 1.50 A through a copper pool—find how much copper it plates.'
+      intent: 'The Clamp pushes 1.50 A through a copper pool: find how much copper it plates.'
     },
     hints: [
       'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
@@ -415,7 +415,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Next',
-      body: 'The last cell goes into the Case File—proof that the Fifth Guild is using stolen grid power to plate pure copper from the marsh pools.'
+      body: 'The last cell goes into the Case File: proof that the Fifth Guild is using stolen grid power to plate pure copper from the marsh pools.'
     }
   ]
 };

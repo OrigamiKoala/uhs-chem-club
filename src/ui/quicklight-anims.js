@@ -30,18 +30,19 @@
  */
 
 import { stepScene, ATOM_INK } from '../learn/table/kits/rate-steps-data.js';
+import { paintPlate } from './explainer-kit.js';
 
 const BG = '#0d0c0a';
 const STEEL = '#6b625a';
-const GRID = 'rgba(255,255,255,0.06)';
-const A_COL = '#f0a030';
-const B_COL = '#5cc8f0';
-const I_COL = '#88e060';
-const C_COL = '#c89be0';
-const FB_COL = '#8fb2e6'; // feed B on the rate-law bench (`rate-sim.js` INK.FB)
-const CAT_COL = '#ffe066';
-const W_COL = '#e8e2d4'; // the middle atom B of the collision bench (`rate-collide.js` W_INK)
-const FLASH = '#f2d98a';
+const GRID = 'rgba(214,196,168,0.06)';
+const A_COL = '#e59b24';
+const B_COL = '#628786';
+const I_COL = '#78a142';
+const C_COL = '#877178';
+const FB_COL = '#7d8b96'; // feed B on the rate-law bench (`rate-sim.js` INK.FB)
+const CAT_COL = '#cca56e';
+const W_COL = '#dcd6cc'; // the middle atom B of the collision bench (`rate-collide.js` W_INK)
+const FLASH = '#f5b742';
 const DIM = '#544e46';
 const AMBER = '#e59b24';
 
@@ -684,12 +685,12 @@ export function mountQuicklightAnim(view, spec, still = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
   canvas.height = 420;
-  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--border-durasteel);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const box = { x: 30, y: 30, w: 900, h: 360 };
   const paint = (clock, u) => {
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintPlate(ctx, canvas.width, canvas.height, clock);
     paintQuicklightAnim(ctx, spec.scene, box, { clock, u });
   };
   if (still) { paint(6, 1); return () => canvas.remove(); }

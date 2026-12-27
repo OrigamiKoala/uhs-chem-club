@@ -302,7 +302,7 @@ export const QUEST_STORY = {
     mystery: 'Where two different metals are bolted together, the joint is rotting away. What is passing between them?',
     beats: [
       { to: 0.26, say: 'In the zinc and copper beaker, zinc went from 0 to +2 and copper from +2 to 0. An atom\'s oxidation number counts the electrons it has lost or gained.' },
-      { to: 0.5, say: 'Written as half-reactions, zinc loses 2 electrons in oxidation and copper gains 2 in reduction—together a redox reaction. The electrons lost equal the electrons gained.' },
+      { to: 0.5, say: 'Written as half-reactions, zinc loses 2 electrons in oxidation and copper gains 2 in reduction: together a redox reaction. The electrons lost equal the electrons gained.' },
       { to: 0.76, say: 'Aluminum gives 3 electrons and copper takes 2, so the halves are scaled 2 and 3 times: 6 electrons given and 6 taken.' },
       { to: 0.94, say: 'Permanganate takes 5 electrons from 5 iron(II) ions, balancing atoms and charge (+17 on each side).' }
     ],
@@ -342,7 +342,7 @@ export const QUEST_STORY = {
       { to: 0.2, say: 'Iron got coated in 3 of the other 3 solutions, nickel in 2, tin in 1, and silver in none. More coatings mean a metal gives electrons more readily.' },
       { to: 0.4, say: 'The ammeter read 1.44 A and electrons moved toward the silver beaker, so they left through magnesium. Magnesium is the anode.' },
       { to: 0.6, say: 'Iron read −0.44 V and silver +0.80 V, giving a gap of 1.24 V. Voltage is energy per electron, so scaling the equation does not change it.' },
-      { to: 0.78, say: 'Beakers of 0.010 M and 1.0 M zinc read 0.059 V, with electrons leaving the electrode in the dilute beaker—the anode.' },
+      { to: 0.78, say: 'Beakers of 0.010 M and 1.0 M zinc read 0.059 V, with electrons leaving the electrode in the dilute beaker: the anode.' },
       { to: 0.94, say: '1.50 A for 1200 s passed 1800 C, or 0.0187 mol of electrons. At two electrons per copper atom, that plated 0.59 g of pure copper from the pool.' }
     ],
     pin: 'Each clamp plates 0.59 g of copper per 20 minutes; they are wiring something huge.'
@@ -511,7 +511,7 @@ export const QUEST_STORY = {
       { to: 0.25, say: 'Add H₂ to a settled vessel and Q drops below K, so the reaction uses up N₂ and makes more NH₃ until Q returns to K.' },
       { to: 0.48, say: 'Compress the vessel and Q drops below K again, shifting the reaction to make more NH₃ and fewer total gas molecules.' },
       { to: 0.68, say: 'Add inert argon and total pressure rises, but the amount of each reacting gas stays the same, so Q stays on K.' },
-      { to: 0.88, say: 'Heat the vessel and K itself changes—only temperature changes K. Taking NH₃ out lowers Q below K, so the vessel keeps making more.' }
+      { to: 0.88, say: 'Heat the vessel and K itself changes: only temperature changes K. Taking NH₃ out lowers Q below K, so the vessel keeps making more.' }
     ],
     pin: 'The drain pump keeps removing product, lowering Q below K so the pond keeps making more.'
   },
@@ -629,7 +629,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.24, say: 'Nobody can count atoms, so we weigh them. Atoms of one kind all weigh the same, so a pan that balances the crate holds the same number.' },
       { to: 0.50, say: 'The listed mass of a substance, in grams, is one mole of it. One mole always holds 6.02 × 10²³ atoms or molecules, whatever it is made of.' },
-      { to: 0.76, say: 'If there are 72 grams of water and each mole weighs 18 grams, then there are 4 moles of water.' },
+      { to: 0.76, say: 'If there are 72 grams of water and each mole has a mass of 18 grams, then there are 4 moles of water.' },
       { to: 0.90, say: 'So a sealed crate can be counted without opening it, and nothing in the stores can hide inside one. The sealed drums on the dock are next.' }
     ],
     pin: 'Weighing a sealed drum gives its moles, so we can count what is inside.'
@@ -792,7 +792,7 @@ export const QUEST_STORY = {
     mystery: 'Opening a pressurized tank could make it burst. How can we find how much gas is inside from outside?',
     beats: [
       { to: 0.25, say: 'At the same temperature and pressure, a gas\'s volume depends on how many moles of particles it holds, not which gas it is.' },
-      { to: 0.5, say: 'One mole of helium and one mole of carbon dioxide fill the same volume (22.4 L at 0 °C and 1 atm), even though carbon dioxide weighs eleven times as much.' },
+      { to: 0.5, say: 'One mole of helium and one mole of carbon dioxide fill the same volume (22.4 L at 0 °C and 1 atm), even though carbon dioxide has a mass of eleven times as much.' },
       { to: 0.75, say: 'So pressure, volume, and kelvin temperature are enough to calculate the moles inside any sealed tank with PV = nRT without opening it.' }
     ],
     pin: 'Finding the pressure, volume, and kelvin temperature gives the moles of gas without opening the tank.'
@@ -861,7 +861,7 @@ export const QUEST_STORY = {
     mystery: 'The foundry log shows 50 tons of iron from 39.9 tons of ore. Where did the extra metal actually come from?',
     beats: [
       { to: 0.22, say: 'We checked all five of the Recipe Golem\'s tests: limiting feed, compound labels, balanced equations, percent yield, and the shipping log.' },
-      { to: 0.5, say: 'Every reaction obeyed conservation of mass and stoichiometry — once a limiting reactant runs out, production stops.' },
+      { to: 0.5, say: 'Every reaction obeyed conservation of mass and stoichiometry: once a limiting reactant runs out, production stops.' },
       { to: 0.7, say: 'With the golem dispersed, we compared the foundry\'s shipping log against the iron ore equation: 39.9 tons of ore in, 50.0 tons of iron claimed out.' },
       { to: 0.92, say: '39.9 tons of Fe₂O₃ ore can produce at most 27.9 tons of iron. Claiming 50.0 tons leaves 22.1 tons that could never have come from that ore.' }
     ],
@@ -874,7 +874,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.22, say: 'The furnace equation lists the reactants, Fe₂O₃ and CO, and the products, Fe and CO₂. Count the atoms and the sides disagree: oxygen is 4 on the left and 2 on the right.' },
       { to: 0.48, say: 'A coefficient in front of a formula counts molecules, changing the atom counts while keeping each substance the same. Raise them one at a time until every row matches.' },
-      { to: 0.72, say: 'At 1, 3, 2, and 3, every row matches: 2 iron, 3 carbon, and 6 oxygen on each side. State symbols — (s), (l), (g), (aq) — record each substance\'s state.' },
+      { to: 0.72, say: 'At 1, 3, 2, and 3, every row matches: 2 iron, 3 carbon, and 6 oxygen on each side. State symbols: (s), (l), (g), (aq): record each substance\'s state.' },
       { to: 0.94, say: 'Groups that stay intact (like PO₄) can be counted as one piece, and conserving atoms even reveals the formula hidden inside sealed product bags.' }
     ],
     pin: 'Every atom must match on both sides; coefficients are how you change the count.'
@@ -947,7 +947,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.25, say: 'Hard ions are small and compact with tightly held electron clouds, while soft ions are large with clouds easily pulled out of shape.' },
       { to: 0.5, say: 'In the four test pairs, hard Ca²⁺ paired with hard F⁻ to form a solid, while the mismatched pairs stayed dissolved.' },
-      { to: 0.75, say: 'Soft ions like Ag⁺ and Pb²⁺ pair with soft sulfide (S²⁻) — held by attraction plus overlapping clouds — forming dark solids.' },
+      { to: 0.75, say: 'Soft ions like Ag⁺ and Pb²⁺ pair with soft sulfide (S²⁻): held by attraction plus overlapping clouds: forming dark solids.' },
       { to: 0.95, say: 'This principle allows chemists to remove lead from wastewater while leaving magnesium behind.' }
     ],
     pin: 'Add sulfide: soft lead (Pb²⁺) drops out as a solid, while hard magnesium (Mg²⁺) stays dissolved.'
@@ -981,7 +981,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.3, say: 'The heat a reaction releases scales directly with the amount reacting: twice the moles, twice the heat.' },
       { to: 0.6, say: 'Per mole, methane releases the most heat of these four fuels and hydrogen releases the least.' },
-      { to: 0.85, say: 'Per gram, hydrogen wins by a wide margin. Because one mole of hydrogen weighs only 2 g, every gram packs far more moles.' }
+      { to: 0.85, say: 'Per gram, hydrogen wins by a wide margin. Because one mole of hydrogen has a mass of only 2 g, every gram packs far more moles.' }
     ],
     pin: 'Hydrogen powers the rescue craft because it releases the most heat per gram.'
   },
@@ -1013,7 +1013,7 @@ export const QUEST_STORY = {
     mystery: 'Open a gas tank into an empty room and the gas fills every corner, never gathering back. Why?',
     beats: [
       { to: 0.35, say: 'Remove the barrier and the gas spreads across the entire box, even though no force pushes it.' },
-      { to: 0.65, say: 'There are 70 ways for 8 particles to split evenly (4 left, 4 right), compared to only 1 way for all 8 to stay on one side — so statistically, spreading out is far more likely.' },
+      { to: 0.65, say: 'There are 70 ways for 8 particles to split evenly (4 left, 4 right), compared to only 1 way for all 8 to stay on one side: so statistically, spreading out is far more likely.' },
       { to: 0.92, say: 'Entropy tracks how many ways particles and their energy can be arranged. With billions of real-world molecules, the odds of them all gathering back on one side are effectively zero.' }
     ],
     pin: 'Gas spreads out because spread-out arrangements overwhelmingly outnumber crowded ones.'
@@ -1173,7 +1173,7 @@ export const QUEST_STORY = {
     mystery: 'This thick canal ice is hard to crack with a hammer. What holds water molecules together so tightly?',
     beats: [
       { to: 0.3, say: 'Larger electron clouds attract their neighbors more strongly: helium needs 0.08 kJ per mole to separate, while xenon needs 12.6 kJ.' },
-      { to: 0.64, say: 'Water weighs 18 g per mole and hydrogen sulfide weighs 34 g, yet water needs 40.7 kJ to separate versus 18.7 kJ. Hydrogen bonds are stronger than ordinary dipole-dipole forces.' },
+      { to: 0.64, say: 'Water has a molar mass of 18 g/mol and hydrogen sulfide has a molar mass of 34 g/mol, yet water needs 40.7 kJ to separate versus 18.7 kJ. Hydrogen bonds are stronger than ordinary dipole-dipole forces.' },
       { to: 0.9, say: 'Even so, breaking every O-H bond inside a mole of water takes 926 kJ. Attractions between molecules are much weaker than bonds inside them.' }
     ],
     pin: 'Strong hydrogen bonds between water molecules hold the ice together.'
@@ -1185,9 +1185,9 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.28, say: 'A solid keeps its shape, a liquid keeps its volume, and a gas fills its container. Each jar holds the same eight molecules of water.' },
       { to: 0.62, say: 'Heat the water from solid to liquid to gas and the analyzer reads H₂O the whole way. The molecules only rearrange, so no bond breaks.' },
-      { to: 0.9, say: 'A liter of liquid water weighs about 1,700 times more than a liter of steam, so gas is mostly empty space. Phase changes overcome intermolecular forces, never internal bonds.' }
+      { to: 0.9, say: 'A liter of liquid water has a mass about 1,700 times more than a liter of steam, so gas is mostly empty space. Phase changes overcome intermolecular forces, never internal bonds.' }
     ],
-    pin: 'It is still water—the molecules stayed whole and were only locked in place.'
+    pin: 'It is still water: the molecules stayed whole and were only locked in place.'
   },
   'unit06/q3-boil': {
     scene: 'boil-flask',
@@ -1228,7 +1228,7 @@ export const QUEST_STORY = {
     mystery: 'Empty drums sit beside the water with a spilled chemical inside. Did it dissolve, and how much is in each liter?',
     beats: [
       { to: 0.33, say: 'Dissolved salt does not vanish. Its ions leave the crystal one by one and spread through the water, each surrounded by water molecules.' },
-      { to: 0.66, say: 'Four units of NaCl split into 8 ions, four of CaCl₂ into 12 ions, and four of sugar stay 4 molecules — so fewer CaCl₂ units give the same particle concentration.' },
+      { to: 0.66, say: 'Four units of NaCl split into 8 ions, four of CaCl₂ into 12 ions, and four of sugar stay 4 molecules: so fewer CaCl₂ units give the same particle concentration.' },
       { to: 0.94, say: 'Adding water leaves the moles unchanged and spreads them over more liters: adding 75 mL of water to 25 mL of 2.00 M solution dilutes it to 100 mL of 0.500 M.' }
     ],
     pin: 'It dissolved into ions, and we measured its molarity (0.250 M) in moles per litre.'

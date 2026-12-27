@@ -29,6 +29,7 @@ import { mountQuicklightAnim } from './quicklight-anims.js';
 import { mountLodestoneAnim } from './lodestone-anims.js';
 import { mountCinderhaloAnim } from './cinderhalo-anims.js';
 import { mountVerdigrisAnim } from './verdigris-anims.js';
+import { paintPlate } from './explainer-kit.js';
 
 export { mountDebriefOrbitalViewer };
 
@@ -73,11 +74,10 @@ function drawWave(ctx, w, h, wave, state, still) {
   const plan = planTrace(state.nm, span);
   const colour = rgbCss(plan.rgb || [220, 214, 204]);
 
-  ctx.fillStyle = BG;
-  ctx.fillRect(0, 0, w, h);
+  paintPlate(ctx, w, h, still ? 0 : state.phase);
 
-  // A slate under the wave: faint graph lines, so the wave reads as lying on the desk.
-  ctx.strokeStyle = 'rgba(140,131,118,0.09)';
+  // Subtle inner graph grid lines
+  ctx.strokeStyle = 'rgba(214,196,168,0.06)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = pad; x <= pad + plotW + 0.5; x += 48) { ctx.moveTo(x, top - 6); ctx.lineTo(x, rulerY); }
@@ -90,7 +90,7 @@ function drawWave(ctx, w, h, wave, state, still) {
   ctx.moveTo(pad, rulerY);
   ctx.lineTo(pad + plotW, rulerY);
   ctx.stroke();
-  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = '10px Quantico, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'top';
   for (let n = 0; n <= span; n += 100) {
@@ -101,48 +101,35 @@ function drawWave(ctx, w, h, wave, state, still) {
     ctx.lineTo(x, rulerY + (major ? 7 : 4));
     ctx.stroke();
     if (major && n < span) {
-      ctx.fillStyle = '#6b625a';
+      ctx.fillStyle = '#8c8376';
       ctx.fillText(String(n), x, rulerY + 9);
     }
   }
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#6b625a';
+  ctx.fillStyle = '#8c8376';
   ctx.fillText('nm', pad + plotW, rulerY + 9);
 
-  // The header: the same two readings the bench prints, live.
+  // Minimal symbol/numeric header (no prose sentences)
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = colour;
-  ctx.fillRect(pad, 10, 16, 16);
+  ctx.fillRect(pad, 10, 14, 14);
   ctx.strokeStyle = '#544e46';
-  ctx.strokeRect(pad + 0.5, 10.5, 15, 15);
+  ctx.strokeRect(pad + 0.5, 10.5, 13, 13);
   ctx.fillStyle = '#8c8376';
-  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('CREST TO CREST', pad + 24, 17);
+  ctx.font = '11px Quantico, sans-serif';
+  ctx.fillText('λ', pad + 22, 16);
   ctx.fillStyle = '#dcd6cc';
-  ctx.font = 'bold 15px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(`${Math.round(state.nm)} nm`, pad + 24, 35);
+  ctx.font = '700 14px Quantico, sans-serif';
+  ctx.fillText(`${Math.round(state.nm)} nm`, pad + 22, 33);
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#8c8376';
-  ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText('CRESTS A SECOND', w - pad, 17);
+  ctx.font = '11px Quantico, sans-serif';
+  ctx.fillText('ν', w - pad, 16);
   ctx.fillStyle = '#dcd6cc';
-  ctx.font = 'bold 15px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(`${plan.e14.toFixed(2)} x 10^14 /s`, w - pad, 35);
-
-  // The trade, in the middle: one goes up exactly as the other goes down.
-  if (plotW >= 560) {
-    ctx.textAlign = 'center';
-    ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillStyle = state.dir ? '#d99423' : '#6b625a';
-    ctx.fillText(
-      state.dir > 0 ? 'WAVELENGTH \u2193   FREQUENCY \u2191'
-        : state.dir < 0 ? 'WAVELENGTH \u2191   FREQUENCY \u2193'
-          : still ? 'SHORTER WAVE \u00b7 FASTER CRESTS' : 'HOLDING',
-      pad + plotW / 2, 28
-    );
-  }
+  ctx.font = '700 14px Quantico, sans-serif';
+  ctx.fillText(`${plan.e14.toFixed(2)} × 10¹⁴ s⁻¹`, w - pad, 33);
 
   // A faint centre line, so a crest reads as a crest.
   ctx.strokeStyle = 'rgba(140,131,118,0.28)';
@@ -164,11 +151,8 @@ function drawWave(ctx, w, h, wave, state, still) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = colour;
-  ctx.lineWidth = 3;
-  ctx.shadowColor = colour;
-  ctx.shadowBlur = 10;
+  ctx.lineWidth = 2.6;
   ctx.stroke();
-  ctx.shadowBlur = 0;
 
   // The timing gate on the right: it lights as each crest reaches it.
   const gateX = pad + plotW;
@@ -229,16 +213,16 @@ function drawWave(ctx, w, h, wave, state, still) {
     ctx.moveTo(x2 - 5, yDim - 3); ctx.lineTo(x2, yDim); ctx.lineTo(x2 - 5, yDim + 3);
     ctx.stroke();
 
-    // Wavelength label
-    const text = `Wavelength: ${Math.round(state.nm)} nm`;
-    ctx.font = 'bold 11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    // Wavelength symbol label
+    const text = `λ = ${Math.round(state.nm)} nm`;
+    ctx.font = '700 11px Quantico, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     const tw = ctx.measureText(text).width;
     const tx = (x1 + x2) / 2;
-    ctx.fillStyle = 'rgba(20, 18, 16, 0.85)';
+    ctx.fillStyle = 'rgba(13, 12, 10, 0.9)';
     ctx.fillRect(tx - tw / 2 - 4, yDim - 15, tw + 8, 13);
-    ctx.fillStyle = '#fffae0';
+    ctx.fillStyle = '#efe8da';
     ctx.fillText(text, tx, yDim - 3);
     ctx.restore();
   }
@@ -343,7 +327,7 @@ function drawLadder(ctx, w, h, ladder, progress, still) {
   const lo = ladder.lo || 2;
   const yHi = yOf(hi);
   const yLo = yOf(lo);
-  const colour = ladder.colour || '#ff3b30';
+  const colour = ladder.colour || '#b8382c';
 
   // Horizontal layout
   const ladX0 = pad + 16;
@@ -371,18 +355,13 @@ function drawLadder(ctx, w, h, ladder, progress, still) {
     const isLo = n === lo;
     const isTarget = isHi || isLo;
 
-    // Rung line
-    ctx.strokeStyle = isHi ? '#d99423' : isLo ? '#dcd6cc' : '#544e46';
+    // Rung line (no LED glow blur)
+    ctx.strokeStyle = isHi ? '#e59b24' : isLo ? '#dcd6cc' : '#544e46';
     ctx.lineWidth = isTarget ? 3 : 1.5;
-    if (isTarget) {
-      ctx.shadowColor = isHi ? 'rgba(217, 148, 35, 0.4)' : 'rgba(220, 214, 204, 0.3)';
-      ctx.shadowBlur = 8;
-    }
     ctx.beginPath();
     ctx.moveTo(ladX0 - 2, y);
     ctx.lineTo(ladX1 + 2, y);
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 
   // Top open limit (n = infinity)
@@ -463,15 +442,13 @@ function drawLadder(ctx, w, h, ladder, progress, still) {
     ctx.restore();
   }
 
-  // Draw the electron
+  // Draw the electron (crisp rim, no neon blur)
   ctx.save();
-  ctx.shadowColor = electronSettled ? '#dcd6cc' : '#d99423';
-  ctx.shadowBlur = 10;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#efe8da';
   ctx.beginPath();
   ctx.arc(xElectron, electronY, 6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = electronSettled ? '#8c8376' : '#d99423';
+  ctx.strokeStyle = electronSettled ? '#8c8376' : '#e59b24';
   ctx.lineWidth = 1.5;
   ctx.stroke();
   ctx.restore();
@@ -509,11 +486,9 @@ function drawLadder(ctx, w, h, ladder, progress, still) {
         ctx.globalAlpha = waveAlpha;
       }
 
-      // Sine wavepacket with Gaussian envelope
+      // Sine wavepacket with Gaussian envelope (crisp, no shadowBlur)
       ctx.strokeStyle = colour;
-      ctx.lineWidth = 3;
-      ctx.shadowColor = colour;
-      ctx.shadowBlur = 12;
+      ctx.lineWidth = 2.6;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
@@ -528,14 +503,13 @@ function drawLadder(ctx, w, h, ladder, progress, still) {
       }
       ctx.stroke();
 
-      // Glowing photon particle core
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = '#ffffff';
+      // Photon particle core
+      ctx.fillStyle = '#efe8da';
       ctx.beginPath();
       ctx.arc(xPkt, yWaveMid, 4.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = colour;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(xPkt, yWaveMid, 8, 0, Math.PI * 2);
       ctx.stroke();
@@ -597,8 +571,9 @@ function mountStandingWave3D(view, wrap, config, still) {
     camera.position.set(0, 2.5, 4.4);
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x1a1814, 1.2));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.3);
+    scene.background = new THREE.Color(0x0f0e11);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(4, 5, 3);
     scene.add(sun);
 
@@ -642,21 +617,21 @@ function mountStandingWave3D(view, wrap, config, still) {
     const lap1Geo = new THREE.BufferGeometry();
     const lap1Pos = new Float32Array((SEGMENTS + 1) * 3);
     lap1Geo.setAttribute('position', new THREE.BufferAttribute(lap1Pos, 3));
-    const lap1Mat = new THREE.LineBasicMaterial({ color: 0x34d399, linewidth: 2.5 });
+    const lap1Mat = new THREE.LineBasicMaterial({ color: 0x78a142, linewidth: 2.5 });
     const lap1Line = new THREE.Line(lap1Geo, lap1Mat);
     orbitGroup.add(lap1Line);
 
     const lap2Geo = new THREE.BufferGeometry();
     const lap2Pos = new Float32Array((SEGMENTS + 1) * 3);
     lap2Geo.setAttribute('position', new THREE.BufferAttribute(lap2Pos, 3));
-    const lap2Mat = new THREE.LineBasicMaterial({ color: 0xfb923c, linewidth: 2.5 });
+    const lap2Mat = new THREE.LineBasicMaterial({ color: 0xab5722, linewidth: 2.5 });
     const lap2Line = new THREE.Line(lap2Geo, lap2Mat);
     orbitGroup.add(lap2Line);
 
     const sumGeo = new THREE.BufferGeometry();
     const sumPos = new Float32Array((SEGMENTS + 1) * 3);
     sumGeo.setAttribute('position', new THREE.BufferAttribute(sumPos, 3));
-    const sumMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, linewidth: 3 });
+    const sumMat = new THREE.LineBasicMaterial({ color: 0xe59b24, linewidth: 3 });
     const sumLine = new THREE.Line(sumGeo, sumMat);
     orbitGroup.add(sumLine);
 
@@ -818,7 +793,7 @@ function mountStandingWave3D(view, wrap, config, still) {
       const phase = t * 2.2;
 
       if (viewMode === 'all' || viewMode === 'laps') {
-        ctx.strokeStyle = '#34d399';
+        ctx.strokeStyle = '#78a142';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         for (let i = 0; i <= 180; i++) {
@@ -830,7 +805,7 @@ function mountStandingWave3D(view, wrap, config, still) {
         }
         ctx.stroke();
 
-        ctx.strokeStyle = '#fb923c';
+        ctx.strokeStyle = '#ab5722';
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (let i = 0; i <= 180; i++) {
@@ -844,7 +819,7 @@ function mountStandingWave3D(view, wrap, config, still) {
       }
 
       if (viewMode === 'all' || viewMode === 'net') {
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = '#e59b24';
         ctx.lineWidth = 3;
         ctx.beginPath();
         for (let i = 0; i <= 180; i++) {
@@ -1394,8 +1369,9 @@ export function mountModel(host, spec) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);
     camera.position.set(0, 0, parts.radius * 3.2 + 1.5);
-    scene.add(new THREE.HemisphereLight(0xe8e2d4, 0x1a1814, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+    scene.background = new THREE.Color(0x0f0e11);
+    scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff0d4, 1.25);
     sun.position.set(3, 4, 5);
     scene.add(sun);
     const group = new THREE.Group();

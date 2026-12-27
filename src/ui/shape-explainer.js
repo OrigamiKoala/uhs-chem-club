@@ -143,7 +143,7 @@ export function mountShapeExplainer(host, spec) {
 
   // Floating angle badge overlay (always crisp, never occluded)
   const badge = document.createElement('div');
-  badge.style.cssText = 'position:absolute;top:10px;right:12px;padding:4px 9px;background:rgba(13,12,10,0.88);border:1px solid var(--accent-amber);color:var(--accent-amber);font:700 13px/1.2 "Quantico","JetBrains Mono",monospace;letter-spacing:0.04em;pointer-events:none;';
+  badge.style.cssText = 'position:absolute;top:10px;right:12px;padding:4px 9px;background:rgba(13,12,10,0.9);border:1px solid var(--accent-amber);color:var(--accent-amber);font:700 13px/1.2 "Quantico",sans-serif;letter-spacing:0.04em;pointer-events:none;';
   badge.textContent = baseAngleText;
   if (baseAngleText) stage.appendChild(badge);
 
@@ -228,11 +228,12 @@ export function mountShapeExplainer(host, spec) {
   camera.position.set(0, 0.45, 4.7);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const key = new THREE.DirectionalLight(0xfff4dc, 1.35);
+  scene.background = new THREE.Color(0x0f0e11);
+  scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 0.95));
+  const key = new THREE.DirectionalLight(0xfff0d4, 1.25);
   key.position.set(3, 5, 4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xaab8cc, 0.45);
+  const rim = new THREE.DirectionalLight(0xcca56e, 0.45);
   rim.position.set(-4, -2, -3);
   scene.add(rim);
 

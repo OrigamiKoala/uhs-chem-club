@@ -15,7 +15,7 @@ import { addTourText } from '../tour.js';
 const FIXTURES = {
   'heat:cup': {
     title: 'Calorimeter cup', dials: false,
-    text: 'There are several kinds of calorimeters — this one is a coffee-cup calorimeter, an insulated cup holding a water bath and a thermometer. Drag a sample or hot block onto the cup mouth to see how the water temperature changes.'
+    text: 'There are several kinds of calorimeters: this one is a coffee-cup calorimeter, an insulated cup holding a water bath and a thermometer. Drag a sample or hot block onto the cup mouth to see how the water temperature changes.'
   },
   'heat:shelves': {
     title: 'Energy diagram', dials: false,

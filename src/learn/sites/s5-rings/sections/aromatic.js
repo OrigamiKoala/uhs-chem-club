@@ -25,7 +25,7 @@ export default {
         { when: { site: 'a.C1' }, msg: 'Two carbons in that ring have four single bonds each. They hold no pi electrons, so the electrons cannot spread all the way round.' },
         { when: { site: 'c.C1' }, msg: 'One of its double bonds is outside the ring, and four carbons in the ring hold no pi electrons.' }
       ],
-      hints: ['Look at the pi electrons above and below each ring.', 'Compare how many atoms of each ring take part in them.', 'The electrons have to be able to spread all the way round the ring, with no gap.'],
+      hints: ['Look at the pi electrons above and below each ring.', 'Compare how many atoms of each ring take part in them.', 'The electrons have to be able to spread all the way around the ring, with no gap.'],
       reward: { text: 'All six atoms of this ring take part, and they share six pi electrons. In the other two rings there is a gap.' },
       slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['c.C1'] } }]
     },
@@ -68,7 +68,7 @@ export default {
         { when: { first: 'a.C1' }, msg: 'Resonance does spread that charge over two carbons. Another of these carbocations is spread over far more.' },
         { when: { first: 'c.C1' }, msg: 'The first one is right. For the other two, compare a ring with a gap and a ring with none.' }
       ],
-      hints: ['Look at the ring that is left once bromide has gone, with an empty orbital at that carbon.', 'Compare the number of pi electrons that go all the way round each ring.', 'An aromatic carbocation forms fastest, and one with 4 or 8 electrons all the way round forms slowest.'],
+      hints: ['Look at the ring that is left once bromide has gone, with an empty orbital at that carbon.', 'Compare the number of pi electrons that go all the way around each ring.', 'An aromatic carbocation forms fastest, and one with 4 or 8 electrons all the way round forms slowest.'],
       reward: { text: 'The ring of seven keeps six pi electrons and becomes aromatic. The ring of five would hold four, which gives it very high energy. The ring of six has a gap, so neither rule applies.' },
       slips: [{ payload: { sites: ['b.C1', 'a.C1', 'c.C1'] } }, { payload: { sites: ['a.C1', 'c.C1', 'b.C1'] } }, { payload: { sites: ['c.C1', 'b.C1', 'a.C1'] } }]
     },
@@ -93,7 +93,7 @@ export default {
         { text: 'This nitrogen has only single bonds. Its lone pair lies above and below the ring, like the pi electrons beside it, so it counts: $2 + 2 + 2 = 6$.', mols: { m: 'C1=CNC=C1' }, lobes: true, cloud: false }
       ],
       mols: { a: 'CC1=CC=CN=C1' },
-      prompt: 'How many pi electrons are spread round this ring?',
+      prompt: 'How many pi electrons are spread around this ring?',
       answer: { value: 6 },
       misses: [
         { when: { value: 8 }, msg: 'You counted the lone pair on nitrogen. See which way it points compared with the pi electrons.' },

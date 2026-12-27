@@ -195,7 +195,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['alike', 'differ', 'higher'] },
     // A PREDICT STAGE: the tester is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Quartz and glass are both made of silicon and oxygen—how will each behave when heated?',
+    prompt: 'How will quartz and glass behave differently when heated, even though both contain silicon and oxygen?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },
@@ -285,7 +285,7 @@ export const STAGES = [
       }),
       hints: [
         'Step the Heater dial up and count the links still holding in each panel.',
-        'Both are made of the exact same silicon and oxygen atoms bonded together—only the regularity of the pattern differs.',
+        'Both are made of the exact same silicon and oxygen atoms bonded together; only the regularity of the pattern differs.',
         'If every bond sits in an identical environment, they all break at the same energy; if the environments vary, weaker spots give way first.'
       ],
       check(state) {
@@ -294,7 +294,7 @@ export const STAGES = [
         if (!card) return { ok: false, notYet: true, msg: 'Choose an explanation.' };
         if (card.id === 'same') return { ok: true };
         if (card.id === 'atoms') return { ok: false, msg: 'Quartz and fused silica glass are made of the exact same Si and O atoms.' };
-        return { ok: false, msg: 'Glass is still a rigid solid up to over 1000 °C—its atoms are strongly bonded, just without a repeating pattern.' };
+        return { ok: false, msg: 'Glass is still a rigid solid up to over 1000 °C because its atoms are strongly bonded, just without a repeating pattern.' };
       },
       reward: {
         log: 'Repeating environments break together; irregular environments soften over a range.',
@@ -329,7 +329,7 @@ export const STAGES = [
       hints: [
         'Weigh both equal-volume samples in the box, then drag each 3D molecule box into its matching tray.',
         'Compare the masses of the two equal cubes and count how many water molecules fit in each 3D arrangement.',
-        'Fewer molecules in the same volume means less mass per cubic centimeter—lower density.'
+        'Fewer molecules in the same volume means less mass per cubic centimeter, which means lower density.'
       ],
       check(state) {
         const t = state.table;
@@ -354,7 +354,7 @@ export const STAGES = [
     const cards = [
       reasonCard('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 25, y: 60 }, 'sea'),
       reasonCard('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 71, y: 60 }, 'ions'),
-      reasonCard('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 117, y: 60 }, 'bound')
+      reasonCard('molnet', 'No free electrons or ions because all charges stay bound in neutral molecules or covalent bonds', { x: 117, y: 60 }, 'bound')
     ];
     const tRow = [
       { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 25, y: 24 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
@@ -365,7 +365,7 @@ export const STAGES = [
     return {
       id: 's4a-conduct-why',
       title: 'Refresher: Why Solids Conduct',
-      briefing: 'Before identifying unknown solids, review the four main solid types—metallic, ionic, covalent network, and molecular—and why each behaves the way it does.',
+      briefing: 'Before identifying unknown solids, review the four main solid types (metallic, ionic, covalent network, and molecular) and why each behaves the way it does.',
       prompt: 'Match each particle-level reason to the kind of solid whose conductivity it explains.',
       widget,
       table: matterTable({ bounds: { w: 148, h: 80 }, recorder: { at: { x: 145.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
@@ -420,7 +420,7 @@ export const STAGES = [
         if (Object.keys(want).some(id => !t.zones.trays[whereIs(t, id)])) return { ok: false, notYet: true, msg: 'Place all four explanation cards in trays.' };
         const bad = Object.keys(want).find(id => whereIs(t, id) !== want[id]);
         if (!bad) return { ok: true };
-        return { ok: false, msg: `Look at what particles are described in "${t.pieces[bad].label}"—it belongs in a different tray.` };
+        return { ok: false, msg: `Look at what particles are described in "${t.pieces[bad].label}": it belongs in a different tray.` };
       },
       reward: {
         log: 'Particle bonding explains why each solid type bends, shatters, or melts where it does.',

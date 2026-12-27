@@ -1,7 +1,7 @@
-/** Brinewire: the grid browning out at night, sparks at the clamped poles, and batteries dying in front of you. */
-import { cloaked, happens } from './scenes.js';
+/** Brinewire: the grid browning out at night, live electrolytic cells, sparks at clamped poles, and crew standing by. */
+import { cloaked, witness } from './scenes.js';
 
-export const STYLE = 'A grid browning out at night: a hooded figure caught at the pylons, sparks after it runs, and a battery bank dying in front of you.';
+export const STYLE = 'A grid browning out at night: a crew member stands beside each sparking rack, dying cell, or bubbling plating bath as trouble hits.';
 
 export const SYMPTOM = {
   lamps: 'dim',
@@ -13,36 +13,27 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-halves': {
-    prop: { kind: 'pylon', effects: [{ kind: 'sparks', at: 'joint', color: 0xffb85c }] },
-    steps: [
-      { do: 'place', who: 'cloak', at: 'stand', face: 'spot' },
-      { do: 'look', at: 'spot', dur: 1.4 },
-      { do: 'say', who: 'vess', lines: ['Someone was working on those bolted metal plates.'] },
-      { do: 'go', who: 'cam', to: 'view', lookAt: 'spot', wait: false },
-      { do: 'wait', s: 1.2 },
-      { do: 'vanish', who: 'cloak' },
-      { do: 'look', at: 'spot', dur: 1.0 },
-      { do: 'say', who: 'vess', lines: [], ask: true }
-    ]
+    prop: { kind: 'pylon', effects: [{ kind: 'sparks', at: 'joint', color: 0xf5b742 }] },
+    steps: cloaked('brinewire-lineman', 'Someone was loosening the bolts on those two metal plates.', null)
   },
   'q2-activity': {
-    prop: { kind: 'metalRack', opts: { plated: false }, effects: [{ kind: 'sparks', at: 'jaw', color: 0xffc86a }, { kind: 'flicker', part: 'lamp' }] },
-    steps: happens('voice:brinewire-meter', 'Look at those two bolted plates. One stays shiny while the other rots away.', { walk: true })
+    prop: { kind: 'metalRack', opts: { plated: false }, effects: [{ kind: 'sparks', at: 'jaw', color: 0xf5b742 }, { kind: 'flicker', part: 'lamp' }] },
+    steps: witness('brinewire-meter', 'Only one side of the bolted rack is corroding.', { walk: true })
   },
   'q3-galvanic': {
     prop: { kind: 'cells', opts: { n: 4 }, effects: [{ kind: 'dark', part: 'lamp' }] },
-    steps: happens('voice:brinewire-cells', 'Our last backup battery just died right after someone cut the tube between its jars.', { snap: true })
+    steps: witness('brinewire-cells', 'I watched the bridge tube snap a minute ago.', { snap: true })
   },
   'q4-potential': {
-    prop: { kind: 'metalRack', opts: { plated: true }, effects: [{ kind: 'glow', part: 'lamp', max: 0.9 }, { kind: 'sparks', at: 'jaw', color: 0xffe08a }] },
-    steps: happens('voice:brinewire-lineman', 'These lamps keep flickering out from low power. We need stronger metal pairs.', { walk: true })
+    prop: { kind: 'metalRack', opts: { plated: true }, effects: [{ kind: 'glow', part: 'lamp', max: 0.9 }, { kind: 'sparks', at: 'jaw', color: 0xe59b24 }] },
+    steps: witness('brinewire-lineman', 'The lights dim every time a heavy pump kicks on.', { walk: true })
   },
   'q5-load': {
     prop: { kind: 'cells', opts: { n: 3 }, effects: [{ kind: 'flicker', part: 'lamp' }] },
-    steps: happens('voice:brinewire-patrol', 'Watch that battery indicator dim slower and slower while the load runs.', { walk: true })
+    steps: witness('brinewire-patrol', 'I left this cell running under full load since dusk.', { walk: true })
   },
   'q6-electrolysis': {
-    prop: { kind: 'clamp', effects: [{ kind: 'sparks', at: 'jaw' }] },
-    steps: cloaked('There. Clamping cables straight from the line down into the salty pool.', 'Pure copper is building up where the cable enters the water.', { start: true })
+    prop: { kind: 'electroCell', opts: { liquid: 0x42877f }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xd8e8e6 }, { kind: 'colorShift', part: 'cathode', from: 0x9aa1a6, to: 0xb06a3e, speed: 0.8 }, { kind: 'sparks', at: 'lead', color: 0xf5b742 }, { kind: 'glow', part: 'lamp', max: 1.0 }] },
+    steps: cloaked('brinewire-patrol', 'Someone clamped live cables straight down into the bath.', null, { start: true })
   }
 };

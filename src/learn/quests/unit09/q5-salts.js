@@ -105,7 +105,7 @@ export const STAGES = [
     prompt: 'How much $\\ce{NaOH}$ neutralizes this $\\ce{HCl}$, using up all of the acid with no base left over?',
     hints: [
       'Look at the $\\ce{H3O+}$ ions in the window.',
-      'Compare the number of $\\ce{OH-}$ ions each pour brings with the number of $\\ce{H3O+}$ ions still there.',
+      'Compare the number of $\\ce{OH-}$ ions added each time with the number of $\\ce{H3O+}$ ions still there.',
       'Each $\\ce{OH-}$ takes one proton, so stop when every $\\ce{H3O+}$ has met one.'
     ],
     reward: {

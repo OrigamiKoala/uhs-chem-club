@@ -42,7 +42,7 @@ function drawLabel(ctx, text, x, y, color = '#f2b84b', alpha = 1) {
   if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.font = '700 12px "Quantico", "JetBrains Mono", monospace';
+  ctx.font = '700 12px "Quantico", sans-serif';
   const tw = ctx.measureText(text).width;
   const padX = 6;
   const bh = 20;
@@ -131,11 +131,11 @@ export function mountHybridExplainer(view, spec, still = false) {
         lctx.fillStyle = 'rgba(42, 168, 224, 0.55)';
         lctx.beginPath(); lctx.ellipse(cx, cy - 42, 13, 28, 0, 0, Math.PI * 2); lctx.fill();
         lctx.beginPath(); lctx.ellipse(cx, cy + 42, 13, 28, 0, 0, Math.PI * 2); lctx.fill();
-        drawLabel(lctx, 'unmixed p', cx + 56, cy - 56, '#5cc8f7');
+        drawLabel(lctx, 'unmixed p', cx + 56, cy - 56, '#628786');
       } else {
         drawLabel(lctx, 'σ (sp)', cx - 44, cy, '#9ad94b');
         drawLabel(lctx, 'π', cx - 44, cy - 42, '#f2b84b');
-        drawLabel(lctx, 'π', cx + 44, cy + 42, '#5cc8f7');
+        drawLabel(lctx, 'π', cx + 44, cy + 42, '#628786');
         drawLabel(lctx, 'lone pair', cx - 120, cy - 30, '#d8c38a');
         drawLabel(lctx, 'lone pair', cx + 120, cy + 30, '#d8c38a');
       }
@@ -164,11 +164,12 @@ export function mountHybridExplainer(view, spec, still = false) {
   camera.position.set(0, kind === 'sp2' ? 1.55 : kind === 'co2' ? 1.35 : 0.75, kind === 'co2' ? 6.2 : 5.4);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-  const key = new THREE.DirectionalLight(0xfff1d6, 1.35);
+  scene.background = new THREE.Color(0x0f0e11);
+  scene.add(new THREE.HemisphereLight(0xdcd6cc, 0x161519, 0.95));
+  const key = new THREE.DirectionalLight(0xfff0d4, 1.25);
   key.position.set(3.5, 5, 4.5);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x7cc8f5, 0.55);
+  const rim = new THREE.DirectionalLight(0xcca56e, 0.45);
   rim.position.set(-4, -2, -3);
   scene.add(rim);
 
@@ -182,11 +183,11 @@ export function mountHybridExplainer(view, spec, still = false) {
     roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.68, depthWrite: false, side: THREE.DoubleSide
   }));
   const matCyan = trackM(new THREE.MeshPhysicalMaterial({
-    color: 0x2aa8e0, emissive: 0x0a384e, emissiveIntensity: 0.28,
+    color: 0x628786, emissive: 0x182626, emissiveIntensity: 0.25,
     roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.62, depthWrite: false, side: THREE.DoubleSide
   }));
   const matGreen = trackM(new THREE.MeshPhysicalMaterial({
-    color: 0x84b93e, emissive: 0x2b450d, emissiveIntensity: 0.35,
+    color: 0x78a142, emissive: 0x2b450d, emissiveIntensity: 0.35,
     roughness: 0.22, metalness: 0.05, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide
   }));
   const matLP = trackM(new THREE.MeshPhysicalMaterial({
@@ -320,7 +321,7 @@ export function mountHybridExplainer(view, spec, still = false) {
       });
       const pTopPt = new THREE.Vector3(0, 1.38, 0).applyMatrix4(root.matrixWorld);
       const p2Top = project2D(pTopPt, camera, w, h);
-      drawLabel(lctx, 'unmixed p', p2Top.x + 36, Math.max(16, p2Top.y + 4), '#5cc8f7');
+      drawLabel(lctx, 'unmixed p', p2Top.x + 36, Math.max(16, p2Top.y + 4), '#628786');
     };
   } else {
     // CO2: linear O=C=O with all orbitals (2 σ (sp), 2 perpendicular π, and 2 lone pairs on each O)
@@ -393,7 +394,7 @@ export function mountHybridExplainer(view, spec, still = false) {
       drawLabel(lctx, 'σ (sp)', pSigL.x, pSigL.y, '#9ad94b');
       drawLabel(lctx, 'σ (sp)', pSigR.x, pSigR.y, '#9ad94b');
       drawLabel(lctx, 'π', pPiL.x, Math.max(15, pPiL.y), '#f2b84b');
-      drawLabel(lctx, 'π', pPiR.x, Math.min(h - 14, pPiR.y + 10), '#5cc8f7');
+      drawLabel(lctx, 'π', pPiR.x, Math.min(h - 14, pPiR.y + 10), '#628786');
       drawLabel(lctx, 'lone pair', Math.max(42, pLpL.x), Math.min(h - 14, pLpL.y), '#e2cc94');
       drawLabel(lctx, 'lone pair', Math.min(w - 42, pLpR.x), Math.max(15, pLpR.y), '#e2cc94');
     };

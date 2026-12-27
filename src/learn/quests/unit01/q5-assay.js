@@ -72,7 +72,7 @@ export const STAGES = [
     title: 'Sorted by Mass',
     briefing: {
       speaker: SPEAKER,
-      body: 'A mass spectrometer gives each atom a charge and sends it through a magnet, which pushes every atom aside by the same amount, then counts how many land at each mass. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
+      body: 'A mass spectrometer gives each atom a charge and sends it through a magnet, which deflects every atom with the same force, then counts how many land at each mass. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
     },
     prompt: 'What is the abundance of chlorine-35 in each sample?',
     widget: { type: 'table', label: 'The bench' },
@@ -121,7 +121,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'seesaw-average',
-      body: 'The beam is a seesaw: each atom sits on it at its own mass, and the beam dips toward the side carrying more atoms or carrying them further from the pivot. Where it lies level is the average mass of one atom in the sample.'
+      body: 'The beam is a seesaw: each atom sits on it at its own mass, and the beam dips toward the side carrying more atoms or carrying them further from the pivot. Where it is level is the average mass of one atom in the sample.'
     },
     prompt: 'What is the average mass of an atom in Chlorine sample A?',
     widget: { type: 'table', label: 'The bench' },
@@ -133,7 +133,7 @@ export const STAGES = [
     }),
     hints: [
       'Use "Run sample" and the "Pivot" dial.',
-      'Watch which end of the beam dips as the pivot moves, and stop where it lies level.',
+      'Watch which end of the beam dips as the pivot moves, and stop where it is level.',
       'More atoms sit at 35 than at 37, so the balance point sits closer to 35.'
     ],
     check(state) {
@@ -297,11 +297,11 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A real sample of an element is a mixture of isotopes, and the proportions are fixed for that element. The mass listed for it is what one atom weighs on average across that mixture.'
+      body: 'A real sample of an element is a mixture of isotopes, and the proportions are fixed for that element. The mass listed for it is the average mass of one atom across that mixture.'
     },
     {
       heading: 'Why It Has a Decimal',
-      body: 'A single atom always has a whole-number mass, but an average over a mixture usually does not. The average leans toward the most common isotope, so the decimal tells you how the mix sits.'
+      body: 'A single atom always has a whole-number mass, but an average over a mixture usually does not. The average leans toward the most common isotope, so the decimal tells you the ratio of isotopes in the mixture.'
     }
   ]
 };

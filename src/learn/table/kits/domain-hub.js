@@ -341,7 +341,7 @@ export function planHubJoin(a, b, state) {
   }
   if (a.kind === 'protractor') {
     if (!isArm(b)) return { holds: false, home: true, reason: 'The protractor reads the angle between two bonds.' };
-    if (!b.joinedTo.some(id => state.pieces[id]?.kind === 'hub')) return { holds: false, home: true, reason: 'Lay it on a bond that is attached to the central atom.' };
+    if (!b.joinedTo.some(id => state.pieces[id]?.kind === 'hub')) return { holds: false, home: true, reason: 'Place it on a bond that is attached to the central atom.' };
     const prev = a.props.touched || [];
     const next = prev[prev.length - 1] === b.id ? prev : [...prev, b.id].slice(-2);
     return { holds: true, once: true, set: { a: { touched: next } }, reason: next.length < 2 ? 'The protractor rests on the first bond.' : 'The protractor lies across the two bonds.' };

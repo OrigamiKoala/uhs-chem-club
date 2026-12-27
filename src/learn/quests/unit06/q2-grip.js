@@ -320,7 +320,7 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'ion-dipole',
-        body: 'Water is polar, so an ion attracts the oppositely charged end of every water molecule round it: an ion–dipole force. Drop each ion into water in the probe to measure how strongly water attracts it.'
+        body: 'Water is polar, so an ion attracts the oppositely charged end of every water molecule around it: an ion–dipole force. Drop each ion into water in the probe to measure how strongly water attracts it.'
       },
       prompt: 'Order the four ions from the least energy released in water to the most.',
       widget,
@@ -362,7 +362,7 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'Neopentane and n-pentane have the same $\\ce{C5H12}$ formula, but neopentane is compact while n-pentane is a long chain.'
       },
-      prompt: 'Both n-pentane and neopentane are $\\ce{C5H12}$—which needs more energy to separate a mole?',
+      prompt: 'Both n-pentane and neopentane are $\\ce{C5H12}$: which needs more energy to separate a mole?',
       widget,
       table: matterTable({
         bounds: { w: 110, h: 64 },
@@ -551,7 +551,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

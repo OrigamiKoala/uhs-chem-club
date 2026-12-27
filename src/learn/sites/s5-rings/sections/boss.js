@@ -22,7 +22,7 @@ export default {
         { when: p => p.sites[0] === 'a.C7', msg: 'With that group axial, the largest group would have to be axial too.' },
         { when: () => true, msg: 'That carbon does not join one of the three groups to the ring.' }
       ],
-      hints: ['Look at the wedges to see which groups share a side of the ring.', 'Compare the sizes of the three groups, and give the largest an equatorial place.', 'Go round the ring from the largest group and work out which places the other two get.'],
+      hints: ['Look at the wedges to see which groups share a side of the ring.', 'Compare the sizes of the three groups, and give the largest an equatorial place.', 'Go around the ring from the largest group and work out which places the other two get.'],
       reward: { text: 'The two carbon groups are both equatorial, which leaves the oxygen upright. It is the smallest of the three.' },
       slips: [{ payload: { sites: ['a.C4'] } }, { payload: { sites: ['a.C7'] } }, { payload: { sites: ['a.C9'] } }]
     },

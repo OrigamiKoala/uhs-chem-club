@@ -360,7 +360,7 @@ export const STAGES = [
       hints: [
         'Put each sample card in the cooler and press "Cool", then choose an explanation.',
         'Compare the total heat released (kJ) and watch what the steam molecules do during the flat line at 100 °C.',
-        'Boiling absorbed a large amount of heat to separate water molecules—reversing that process releases the same heat back.'
+        'Boiling absorbed a large amount of heat to separate water molecules, so reversing that process releases the same heat back.'
       ],
       check(state) {
         const t = state.table;
@@ -432,7 +432,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const put = (piece, to) => ({ place: { piece, to } });

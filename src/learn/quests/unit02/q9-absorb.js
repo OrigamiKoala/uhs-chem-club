@@ -269,15 +269,15 @@ export const STAGES = [
         parts: [
           {
             title: 'What Calibration Means',
-            body: 'The spectrophotometer only measures how much light is absorbed — it cannot read concentration directly. To find an unknown sample\'s concentration, we first calibrate the instrument by measuring a few samples whose concentrations we already know (called standards).'
+            body: 'The spectrophotometer only measures how much light is absorbed: it cannot read concentration directly. To find an unknown sample\'s concentration, we first calibrate the instrument by measuring a few samples whose concentrations we already know (called standards).'
           },
           {
             title: 'Drawing the Calibration Line',
-            body: 'Fill the three standards to different concentrations (in mmol/L) and press Record on each one to plot them on the graph. Then press Straightedge to draw a line of best fit through your points — its slope tells you how much absorbance rises for each 1 mmol/L.'
+            body: 'Fill the three standards to different concentrations (in mmol/L) and press Record on each one to plot them on the graph. Then press Straightedge to draw a line of best fit through your points: its slope tells you how much absorbance rises for each 1 mmol/L.'
           },
           {
             title: 'Finding the Unknown',
-            body: 'Measure the sealed sample to get its absorbance ($A$). Because the line goes through zero ($A = \\text{slope} \\times \\text{concentration}$), you can find the unknown concentration by dividing its absorbance by the slope — or by tracing across from its absorbance to the line and straight down to the concentration axis.'
+            body: 'Measure the sealed sample to get its absorbance ($A$). Because the line goes through zero ($A = \\text{slope} \\times \\text{concentration}$), you can find the unknown concentration by dividing its absorbance by the slope: or by tracing across from its absorbance to the line and straight down to the concentration axis.'
           }
         ]
       },
@@ -296,7 +296,7 @@ export const STAGES = [
         tools: ['straightedge']
       }, { recorder: { ...recorder('Concentration', 'mmol/L'), at: { x: 105, y: 15 }, size: { w: 46, h: 24 } } }),
       hints: [
-        'Fill the three standards with stock, record each in the spectrophotometer, and lay the straightedge across them.',
+        'Fill the three standards with stock, record each in the spectrophotometer, and place the straightedge across them.',
         'Record the sealed sample, then see where its absorbance meets the line.',
         'Match the sealed sample\'s absorbance on the line to the concentration scale below.'
       ],
@@ -421,7 +421,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct actions, by drag
    and by two taps. Cuvettes are filled with drops, slid into the beam and recorded, the straightedge is laid, a marker is set.
    Nothing here says what a reading is.

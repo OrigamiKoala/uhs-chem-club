@@ -146,7 +146,7 @@ export const STAGES = [
     title: 'Three Numbers Off One Atom',
     briefing: {
       speaker: SPEAKER,
-      body: 'The mass counter counts 1 for each proton and each neutron. The protons and neutrons together are the atom\'s mass number.'
+      body: 'The mass counter adds 1 for each proton and each neutron. The protons and neutrons together are the atom\'s mass number.'
     },
     prompt: 'Which particles, and how many of each, make up Sample A?',
     widget: { type: 'table', label: 'The bench' },
@@ -186,7 +186,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     title: 'Read the Label',
-    prompt: 'What is inside sealed Sample B, going by its label?',
+    prompt: 'What is inside sealed Sample B, from its label?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(108, 63),
@@ -376,7 +376,7 @@ export const STAGES = [
       log: 'Magnesium outer shell gone at +2.',
       model: { type: 'mg-cation', caption: 'The two outer electrons are pulled in by +2 and leave; the eight beneath them are pulled by +10 and stay.' },
       title: 'Cations and Full Shells',
-      body: 'Without its two valence electrons magnesium is $\\ce{Mg^{2+}}$, a cation, with a full shell outermost.'
+      body: 'Without its two valence electrons magnesium is $\\ce{Mg^{2+}}$, a cation, with a full outer shell.'
     }
   },
 
@@ -417,7 +417,7 @@ export const STAGES = [
       if (s3 > 8 || s2 > 8 || s1 > 2) return { ok: false, msg: 'A shell holds more than its tray allows.' };
       const untouched = s3 === 7 && count(state.table, 'tray:src', 'electron') === 3;
       if (s3 < 8) return { ok: false, notYet: untouched, msg: 'The outer shell is not full yet.' };
-      if (s1 < 2 || s2 < 8) return { ok: false, msg: 'An inner shell has room while a shell beyond it holds electrons.' };
+      if (s1 < 2 || s2 < 8) return { ok: false, msg: 'An inner shell still has an open slot while a shell beyond it holds electrons.' };
       return { ok: true };
     },
     reward: {
@@ -546,7 +546,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const to = (piece, target) => ({ place: { piece, to: target } });

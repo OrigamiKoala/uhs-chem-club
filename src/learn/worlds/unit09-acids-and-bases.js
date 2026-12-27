@@ -103,7 +103,7 @@ export const UNIT_09 = {
       title: 'Buffer Capacity',
       line: 'The sluice held, then failed; find how much it could take.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit09/q8-capacity.js')
     },

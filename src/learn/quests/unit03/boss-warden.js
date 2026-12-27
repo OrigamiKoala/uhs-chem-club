@@ -305,7 +305,7 @@ export const STAGES = [
 ];
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by
    direct actions, by drag and by two taps. A block or a gas is put in a place, a tray piece is dropped on a joint or an
    atom, an arm on the hub, a molecule in a tray, a marker is a dial. Nothing here says which block is held hardest or where

@@ -121,7 +121,7 @@ export const STAGES = [
       reward: {
         log: 'The reversed reaction had $K = \\frac{1}{0.15} = 6.7$.',
         title: '$K$ of the Reverse Reaction',
-        body: 'The vessel did not change—only the fraction flipped upside down, so the reversed $K$ is $\\frac{1}{0.15} = 6.7$.'
+        body: 'The vessel did not change: only the fraction flipped upside down, so the reversed $K$ is $\\frac{1}{0.15} = 6.7$.'
       }
     };
   })(),

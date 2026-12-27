@@ -88,19 +88,19 @@ export function toolNoteFor() { return null; }
    ------------------------------------------------------------------ */
 export const PARTS = {
   marked: {
-    code: '+ SPECK', mass: 1.0, charge: 1,
-    note: 'Heavy, and it pushes the needle up every time.'
+    code: '+ PARTICLE', mass: 1.0, charge: 1,
+    note: 'Heavy, and it deflects the charge meter up every time.'
   },
   blank: {
-    code: 'BLANK SPECK', mass: 1.0, charge: 0,
-    note: 'Same size and weight as a + particle, but the needle does not move for it at all.'
+    code: 'NEUTRAL PARTICLE', mass: 1.0, charge: 0,
+    note: 'Same size and mass as a + particle, but the charge meter does not move for it at all.'
   },
   light: {
-    code: 'OUTER SPECK', mass: 0.0005, charge: -1,
-    note: 'Almost weightless, and it pushes the needle the opposite way to a + particle.'
+    code: 'OUTER PARTICLE', mass: 0.0005, charge: -1,
+    note: 'Almost no mass, and it deflects the charge meter opposite to a + particle.'
   },
   core: {
-    code: 'MIDDLE // WHOLE', mass: null, charge: null,
+    code: 'DENSE CENTER', mass: null, charge: null,
     note: 'The whole center at once, packed too tight to separate from here.'
   },
   whole: {
@@ -199,7 +199,7 @@ export const STAGES = [
     ],
     check(state) {
       const model = piecesIn(state.table, 'slot:model')[0];
-      if (!model) return { ok: false, notYet: true, msg: 'Lay a picture card in the slot.' };
+      if (!model) return { ok: false, notYet: true, msg: 'Choose a model card first.' };
       return { ok: true };
     },
     onClear(state) {
@@ -251,9 +251,9 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const model = piecesIn(t, 'slot:model')[0];
-      if (!model) return { ok: false, notYet: true, msg: 'Lay a picture card in the slot.' };
+      if (!model) return { ok: false, notYet: true, msg: 'Choose a model card first.' };
       if (model.id === 'core') return { ok: true };
-      if (model.id === 'solid') return { ok: false, msg: 'A solid atom would have stopped the particles. Most of them went straight on.' };
+      if (model.id === 'solid') return { ok: false, msg: 'A solid atom would have stopped the particles. Most of them went straight through.' };
       return { ok: false, msg: 'Mass spread thinly would have nudged particles slightly and sent none straight back. One came straight back.' };
     },
     // The verdict on the guess opens the card; the card never says the guess was wrong in a way that costs anything.
@@ -282,17 +282,17 @@ export const STAGES = [
     prompt: 'Which particles from the nucleus are protons and which are neutrons?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
-      ...fit(106, 60),
+      ...fit(106, 64),
       pieces: SPECK_ORDER.map((charge, i) => ({ id: `sp${i + 1}`, kind: 'speck', label: 'Particle', at: { x: 13 + i * 16, y: 6 }, props: { charge } })),
       zones: {
         trays: [
-          trayAt('bed', 'Bed', 53, 27, 56, 10),
-          trayAt('bends', 'Proton (charge +1)', 27, 52, 48, 14),
-          trayAt('straight', 'Neutron (no charge)', 79, 52, 48, 14)
+          trayAt('bed', 'Bed', 53, 26, 56, 10),
+          trayAt('bends', 'Proton (charge +1)', 27, 55, 48, 14),
+          trayAt('straight', 'Neutron (no charge)', 79, 55, 48, 14)
         ]
       },
       fixtures: [{
-        id: 'field', kind: 'field', label: 'Charged plates', runLabel: 'Switch On', at: { x: 53, y: 28 }, size: { w: 94, h: 32 },
+        id: 'field', kind: 'field', label: 'Charged plates', runLabel: 'Switch On', at: { x: 53, y: 26 }, size: { w: 94, h: 28 },
         props: { backdrop: true, bed: 'tray:bed' }
       }]
     }),
@@ -324,7 +324,7 @@ export const STAGES = [
     title: 'The Charge Balance',
     briefing: {
       speaker: SPEAKER,
-      body: 'Round the nucleus are electrons. Each has a charge of −1 and almost no mass, and the charge meter adds up every charge on the atom.'
+      body: 'Around the nucleus are electrons. Each has a charge of −1 and almost no mass, and the charge meter adds up every charge on the atom.'
     },
     prompt: 'Add electrons to Sample D until its charge reads zero.',
     widget: { type: 'table', label: 'The bench' },
@@ -367,7 +367,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'shells-fill',
-      body: 'Electrons sit in shells, layers round the nucleus at set distances. Samples A, B and C show how three other atoms fill theirs.'
+      body: 'Electrons sit in shells, layers around the nucleus at set distances. Samples A, B, and C show how three other atoms fill theirs.'
     },
     prompt: 'How are the 11 electrons of Sample D arranged in its shells?',
     widget: { type: 'table', label: 'The bench' },
@@ -391,7 +391,7 @@ export const STAGES = [
     }),
     hints: [
       'Drag electrons from the tray onto the shells around Sample D.',
-      'Compare the first and second shells of Samples A, B and C.',
+      'Compare the first and second shells of Samples A, B, and C.',
       'Find what the open samples have in common in their inner shells before any electron sits further out.'
     ],
     check(state) {
@@ -408,7 +408,7 @@ export const STAGES = [
         return { ok: false, msg: 'The second shell holds more than the second shell of any open sample.' };
       }
       if (rings[0] < 2 || (rings[2] > 0 && rings[1] < 8)) {
-        return { ok: false, msg: 'A shell further out has electrons while a closer one has room, which no open sample shows.' };
+        return { ok: false, msg: 'A shell further out has electrons while a closer one still has an open slot, which no open sample shows.' };
       }
       return { ok: true };
     },
@@ -552,7 +552,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    ------------------------------------------------------------------ */
 
 const to = (piece, target) => ({ place: { piece, to: target } });

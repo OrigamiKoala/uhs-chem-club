@@ -164,6 +164,119 @@ function solids(ctx, b, { clock }) {
   ctx.restore();
 }
 
+/** One equilibrium arrow (shaft + open chevron head) from (x1, y) to (x2, y). */
+function eqArrow(ctx, F, x1, x2, y, col, thick = 0.55, alpha = 1) {
+  if (alpha <= 0.02) return;
+  const dir = x2 > x1 ? 1 : -1;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = col;
+  ctx.lineWidth = Math.max(1.2, F.len(thick));
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(F.x(x1), F.y(y));
+  ctx.lineTo(F.x(x2), F.y(y));
+  ctx.moveTo(F.x(x2 - dir * 2.4), F.y(y - 1.55));
+  ctx.lineTo(F.x(x2), F.y(y));
+  ctx.lineTo(F.x(x2 - dir * 2.4), F.y(y + 1.55));
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Le Chatelier's Principle on CH3COOH + H2O <=> CH3COO- + H3O+.
+ * Shows the two opposing reactions running together, then adding H3O+ (mode 'acid', shifts left to consume H3O+)
+ * and, when mode === 'both', adding OH- to remove H3O+ (shifts right to replenish H3O+).
+ */
+function leChatelierBuffer(ctx, b, clock, mode = 'acid') {
+  const T = mode === 'both' ? 9.0 : 6.5;
+  const t = clock % T;
+  const s = Math.min(b.h / 30, b.w / 108);
+  const ox = b.x + b.w / 2;
+  const oy = b.y + b.h * 0.48;
+  const F = { x: v => ox + v * s, y: v => oy + v * s, len: v => v * s, size: k => k * s };
+  const u = 2.65;
+  const AMBER = PLATE_COLORS.amber;
+  const TEXT = PLATE_COLORS.text;
+  const STEEL = PLATE_COLORS.steel;
+
+  const isBaseHalf = mode === 'both' && t >= 4.5;
+  const local = isBaseHalf ? t - 4.5 : t;
+  const addStart = mode === 'both' ? 0.9 : 1.8;
+  const shiftStart = mode === 'both' ? 2.1 : 3.2;
+  const shiftDur = 1.6;
+  const hop = ease((local - shiftStart) / shiftDur);
+  const done = hop >= 1;
+  const drop = ease((local - addStart) / 0.85);
+  const pulsing = local < addStart;
+  const shiftingLeft = !isBaseHalf && local >= shiftStart;
+  const shiftingRight = isBaseHalf && local >= shiftStart;
+
+  ctx.save();
+  ctx.globalAlpha *= clamp01((T - t) / 0.45);
+  // Subtle left/right equilibrium frame
+  const bx = -50; const by = -13; const bw = 100; const bh = 26;
+  ctx.fillStyle = '#14120f';
+  ctx.fillRect(F.x(bx), F.y(by), F.len(bw), F.len(bh));
+  ctx.strokeStyle = STEEL; ctx.lineWidth = 1;
+  ctx.strokeRect(F.x(bx), F.y(by), F.len(bw), F.len(bh));
+
+  // Left side: CH3COOH + H2O
+  const xHA = -35; const xW = -16;
+  drawSpecies(ctx, F, shiftingRight && hop > 0 && !done ? 'CH3COO-' : 'CH3COOH', xHA, -0.5, u);
+  nameSpecies(ctx, F, 'CH3COOH', xHA, 8.6, 2.7, shiftingRight && done ? AMBER : TEXT);
+  put(ctx, '+', F.x(-23.6), F.y(-0.5), F.size(3.5), { color: PLATE_COLORS.dust, weight: 700 });
+  drawSpecies(ctx, F, shiftingRight && hop > 0 && !done ? 'H2O' : 'H2O', xW, -0.5, u, { flip: true });
+  nameSpecies(ctx, F, 'H2O', xW, 8.6, 2.7, TEXT);
+
+  // Center: reversible equilibrium arrows
+  const pulse = 0.55 + 0.35 * Math.sin(clock * 4.5);
+  const fwdCol = shiftingRight ? AMBER : TEXT;
+  const revCol = shiftingLeft ? AMBER : TEXT;
+  const fwdThick = shiftingRight ? 1.05 : pulsing ? 0.55 : 0.35;
+  const revThick = shiftingLeft ? 1.05 : pulsing ? 0.55 : 0.35;
+  const fwdAlpha = shiftingRight ? 1 : pulsing ? pulse : 0.25;
+  const revAlpha = shiftingLeft ? 1 : pulsing ? (1.25 - pulse) : 0.25;
+  eqArrow(ctx, F, -7.2, 7.2, -2.5, fwdCol, fwdThick, fwdAlpha);
+  eqArrow(ctx, F, 7.2, -7.2, 2.5, revCol, revThick, revAlpha);
+
+  // Right side: CH3COO- + H3O+
+  const xA = 18; const xH = 38;
+  drawSpecies(ctx, F, 'CH3COO-', xA, -0.5, u);
+  nameSpecies(ctx, F, 'CH3COO-', xA, 8.6, 2.7, shiftingLeft && done ? AMBER : TEXT);
+  put(ctx, '+', F.x(29.8), F.y(-0.5), F.size(3.5), { color: PLATE_COLORS.dust, weight: 700 });
+  drawSpecies(ctx, F, 'H3O+', xH, -0.5, u, { flip: true });
+  nameSpecies(ctx, F, 'H3O+', xH, 8.6, 2.7, TEXT);
+
+  // Disturbance particle entering from above right
+  if (local >= addStart) {
+    const enterY = -10.5 + 4.8 * drop;
+    if (!isBaseHalf) {
+      // Added H3O+ arrives near CH3COO-, glows amber, then shifts left as H+ hops to CH3COO-
+      const pX = shiftingLeft ? 38 - 14 * hop : 38;
+      const pY = shiftingLeft ? enterY - 0.5 * hop : enterY;
+      ctx.save();
+      ctx.globalAlpha *= done ? 0.35 : 1;
+      drawSpecies(ctx, F, hop >= 1 ? 'H2O' : 'H3O+', pX, pY, u * 0.85, { flip: true });
+      nameSpecies(ctx, F, hop >= 1 ? 'H2O' : 'H3O+', pX, pY - 4.4, 2.2, AMBER);
+      ctx.restore();
+      if (shiftingLeft && hop > 0 && hop < 1) {
+        drawProton(ctx, F, protonSite('H3O+', pX, pY, u * 0.85, { flip: true }), protonSite('CH3COO-', xA, -0.5, u), hop, u * 0.9);
+      }
+    } else {
+      // Added OH- arrives beside H3O+ on the right, turning it to H2O; left CH3COOH donates H+ to H2O to replace it
+      const pX = 38 + (1 - drop) * 8;
+      drawSpecies(ctx, F, hop >= 1 ? 'H2O*' : 'OH-', pX, enterY, u * 0.85, { flip: true });
+      nameSpecies(ctx, F, hop >= 1 ? 'H2O' : 'OH-', pX, enterY - 4.4, 2.2, AMBER);
+      if (shiftingRight && hop > 0 && hop < 1) {
+        drawProton(ctx, F, protonSite('CH3COOH', xHA, -0.5, u), protonSite('H2O', xW, -0.5, u, { flip: true }), hop, u * 0.9);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 export const VERDIGRIS_FLASK_ANIMS = {
   'curve-strong': (ctx, b, { clock }) => {
     // The curve and the flask at the same moment: the pH jumps as the last H3O+ goes.
@@ -172,8 +285,8 @@ export const VERDIGRIS_FLASK_ANIMS = {
     flaskPlay(ctx, { ...b, x: b.x + w + 14, w: b.w - w - 14 }, clock, { acid: 'H3O+', places: 2, stand: cl(2), spareCell: true, oneRow: true },
       { reacted: [whenAt(12.5), whenAt(25)], spare: [whenAt(27)] }, LOOP);
   },
-  'water-or-buffer': beside({ water: 2 }, { a: 1, ha: 1 }, [[0.8, 'acid']], 5),
-  'buffer-both': one({ a: 2, ha: 2 }, [[0.8, 'acid'], [3.4, 'base']], 7),
+  'water-or-buffer': (ctx, b, { clock }) => leChatelierBuffer(ctx, b, clock, 'acid'),
+  'buffer-both': (ctx, b, { clock }) => leChatelierBuffer(ctx, b, clock, 'both'),
   'buffer-made': one({ ha: 4 }, [[0.8, 'base'], [2.8, 'base']], 6.5),
   'ammonia-buffer': one({ a: 2, ha: 2, HA: 'NH4+', A: 'NH3' }, [[0.8, 'acid'], [3.4, 'base']], 7),
   'order-buffer': one({ a: 3, ha: 1, HA: 'NH4+', A: 'NH3' }, [[0.8, 'acid']], 5),

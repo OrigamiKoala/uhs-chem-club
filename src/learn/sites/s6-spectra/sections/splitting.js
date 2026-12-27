@@ -51,7 +51,7 @@ export default {
       prompt: 'Mark the carbon whose hydrogen signal has seven lines.',
       answer: { sites: ['a.C5'] },
       misses: [{ when: { site: 'a.C2' }, msg: 'That one has five neighbors, three on one side and two on the other. It gives six lines.' }, { when: has(/C[67]$/), msg: 'The next carbon to that one holds one hydrogen, so it gives two lines.' }, { when: () => true, msg: 'The next carbon to that one holds two hydrogens or none. It gives three lines at most.' }],
-      hints: ['Look for a carbon with many hydrogens on the carbons round it.', 'Compare the number of neighbors at each carbon, counting both sides.', 'Seven lines need six neighbors, all of one kind.'],
+      hints: ['Look for a carbon with many hydrogens on the carbons around it.', 'Compare the number of neighbors at each carbon, counting both sides.', 'Seven lines need six neighbors, all of one kind.'],
       reward: { text: 'Two matching $\\ce{CH3}$ groups give six neighbors, so seven lines. A signal of one hydrogen with seven lines beside a signal of six with two lines means $\\ce{CH(CH3)2}$.' },
       slips: [{ payload: { sites: ['a.C2'] } }, { payload: { sites: ['a.C6'] } }, { payload: { sites: ['a.C3'] } }]
     },

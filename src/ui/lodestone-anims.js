@@ -25,6 +25,8 @@
  *   d5-gaps        five electrons go in one at a time: across a narrow gap they spread out (five lone), under a wide one they pair (q6)
  */
 
+import { paintPlate } from './explainer-kit.js';
+
 const BG = '#0d0c0a';
 const S4 = '#c9a35a';
 const D3 = '#6f8fb0';
@@ -570,12 +572,12 @@ export function mountLodestoneAnim(view, spec, still = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
   canvas.height = 420;
-  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--border-durasteel);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const box = { x: 30, y: 30, w: 900, h: 360 };
   const paint = clock => {
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintPlate(ctx, canvas.width, canvas.height, clock);
     paintLodestoneAnim(ctx, spec.scene, box, { clock });
   };
   if (still) { paint(5.9); return () => canvas.remove(); }

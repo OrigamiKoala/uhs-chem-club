@@ -6,7 +6,7 @@ export const S5_TERMS = [
   T(4, 'axial', 'axial', 'Pointing straight up or straight down from a chair, at a right angle to the ring.', /\baxial\b/i),
   T(4, 'equatorial', 'equatorial', 'Pointing outward from the edge of a chair.', /\bequatorial\b/i),
   T(10, 'benzene', 'benzene', 'A flat ring of six carbons, each with one hydrogen, that share six pi electrons.', /\bbenzene\b/i),
-  T(10, 'aromatic', 'aromatic', 'Having unusually low energy because $4n + 2$ pi electrons are spread all the way round a flat ring.', /\baromatic\b/i),
+  T(10, 'aromatic', 'aromatic', 'Having unusually low energy because $4n + 2$ pi electrons are spread all the way around a flat ring.', /\baromatic\b/i),
   T(18, 'electrophilic-aromatic-substitution', 'electrophilic aromatic substitution', 'A reaction in which an electrophile takes the place of a hydrogen on an aromatic ring, and the ring stays aromatic.', /\belectrophilic aromatic substitutions?\b/i),
   T(21, 'friedel-crafts-reaction', 'Friedel–Crafts reaction', 'A reaction that joins a carbon to an aromatic ring, using a chloride and $\\ce{AlCl3}$.', /\bFriedel[–-]Crafts reactions?\b/i),
   T(26, 'ortho', 'ortho', 'On the ring carbon next to a given group.', /\bortho\b/i),

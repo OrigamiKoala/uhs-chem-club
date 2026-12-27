@@ -331,8 +331,8 @@ export const STAGES = [
       if (near(v, s.pH, 0.03)) return { ok: true };
       const once = scaleSolution({ id: 'naoh', c: S5_ASK.c });
       if (near(v, s.pOH, 0.05)) return { ok: false, msg: `pH ${fmt(v, 2)} would be acidic, not basic. Subtract pOH from 14 to get pH.` };
-      if (near(v, once.pH, 0.05)) return { ok: false, msg: 'Each $\\ce{Ba(OH)2}$ releases two $\\ce{OH-}$ ions, not one—check $[\\ce{OH-}]$ again.' };
-      return { ok: false, msg: `pH ${fmt(v, 2)} does not match this flask’s $\\ce{OH-}$ concentration—check how many $\\ce{OH-}$ ions each $\\ce{Ba(OH)2}$ releases.` };
+      if (near(v, once.pH, 0.05)) return { ok: false, msg: 'Each $\\ce{Ba(OH)2}$ releases two $\\ce{OH-}$ ions, not one: check $[\\ce{OH-}]$ again.' };
+      return { ok: false, msg: `pH ${fmt(v, 2)} does not match this flask’s $\\ce{OH-}$ concentration: check how many $\\ce{OH-}$ ions each $\\ce{Ba(OH)2}$ releases.` };
     },
     get reward() {
       const s = scaleSolution(S5_ASK);
@@ -448,7 +448,7 @@ export const STAGES = [
       return {
         log: 'Warm water is neutral at a pH below 7.',
         title: 'Neutral Is Not Always 7',
-        body: `At 50 °C pure water reads pH ${fmt(s.pH, 2)} and pOH ${fmt(s.pOH, 2)}—still equal $\\ce{H3O+}$ and $\\ce{OH-}$, so it is neutral. Neutral equals pH 7 only at 25 °C.`,
+        body: `At 50 °C pure water reads pH ${fmt(s.pH, 2)} and pOH ${fmt(s.pOH, 2)}: still equal $\\ce{H3O+}$ and $\\ce{OH-}$, so it is neutral. Neutral equals pH 7 only at 25 °C.`,
         math: {
           find: 'the pH of neutral water at 50 °C',
           key: [['K_w', 'water\u2019s ion product, which grows as water warms']],

@@ -114,11 +114,11 @@ export default {
     {
       idea: 'friedel', title: 'The Chain Changes First', kind: 'arrows',
       mols: { r: 'C1=CC=CC=C1', x: 'CC(C)C[Cl+][Al-](Cl)(Cl)Cl' },
-      prompt: 'As chlorine leaves, a hydride moves over so that the carbocation has three carbons round it. Draw all three steps.',
+      prompt: 'As chlorine leaves, a hydride moves over so that the carbocation has three carbons around it. Draw all three steps.',
       answer: { steps: [[{ from: 'x.C2-x.C2h1', to: 'x.C4', via: 'x.C2h1' }, { from: 'x.C4-x.Cl1', to: 'x.Cl1' }], [{ from: 'r.C1-r.C2', to: 'x.C2', via: 'r.C1' }], [{ from: 'x.Cl2:lp', to: 'r.C1h1' }, { from: 'r.C1-r.C1h1', to: 'r.C1-r.C2' }]] },
       misses: [
         { when: p => p.arrows.length === 1 && to(p, /^x\.Cl1$/), msg: 'That alone would leave the charge on a carbon with only one carbon beside it. A hydride moves in the same step.' },
-        { when: p => from(p, /^x\.C2-x\.C[13]$/), msg: `That moves a ${CH3} group. The carbocation would then have fewer carbons round it than if a hydride moved.` },
+        { when: p => from(p, /^x\.C2-x\.C[13]$/), msg: `That moves a ${CH3} group. The carbocation would then have fewer carbons around it than if a hydride moved.` },
         { when: { step: 1, to: 'x.C4' }, msg: 'That carbon holds the hydride now and has four bonds. The charge is on its neighbor.' }
       ],
       hints: ['Look at the carbon next to the one that holds chlorine.', 'Compare how many carbons surround the charge before and after the hydride moves.', 'The ring attacks whichever carbon carries the charge at the end of the first step.'],

@@ -62,7 +62,7 @@ function pruneBuildOutput() {
   let outDir;
   const shouldDrop = (name) =>
     name === '.DS_Store' ||
-    /^LICENSE(\..+)?$/i.test(name) ||
+    /^LICENSE([.-].+)?$/i.test(name) ||
     /\.(md|pdf)$/i.test(name);
 
   function sweep(dir) {

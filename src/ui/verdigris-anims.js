@@ -20,6 +20,8 @@
 import { drawMathText } from './math-canvas.js';
 import { VERDIGRIS_FLASK_ANIMS } from './verdigris-flask-anims.js';
 
+import { paintPlate } from './explainer-kit.js';
+
 const BG = '#0d0c0a';
 const PANEL = '#14120f';
 const STEEL = '#5f574e';
@@ -604,13 +606,13 @@ export function mountVerdigrisAnim(view, spec, still = false) {
     const want = Math.max(960, Math.min(2600, Math.round(420 * (cw / chh))));
     if (canvas.width !== want) { canvas.width = want; box.w = want - 48; }
   };
-  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--border-durasteel);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const box = { x: 24, y: 20, w: 912, h: 380 };
   const paint = clock => {
     fit();
-    ctx.fillStyle = BG; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    paintPlate(ctx, canvas.width, canvas.height, clock);
     paintVerdigrisAnim(ctx, spec.scene, box, { clock });
   };
   if (still) { paint(3.6); return () => canvas.remove(); }

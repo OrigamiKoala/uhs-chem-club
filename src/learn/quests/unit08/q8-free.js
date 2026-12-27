@@ -171,7 +171,7 @@ export const STAGES = [
       const bad = PANS2.findIndex((p, i) => laid[i].id !== CARD_OF[p.id]);
       if (bad < 0) return { ok: true };
       const r = read2(PANS2[bad].dG);
-      return { ok: false, msg: `Vessel ${bad + 1} reaches equilibrium with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant—check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
+      return { ok: false, msg: `Vessel ${bad + 1} reaches equilibrium with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant: check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -350,7 +350,7 @@ export const STAGES = [
       const t = state.table;
       const r = stackRead(t, 'wanted');
       if (r.empty) return { ok: false, notYet: true, msg: 'Place two cards in the stack tray first.' };
-      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction—pick two cards whose shared substances ($\\text{P}_i$, $\\ce{H2O}$) sit on opposite sides to cancel.' };
+      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction: pick two cards whose shared substances ($\\text{P}_i$, $\\ce{H2O}$) sit on opposite sides to cancel.' };
       return { ok: true };
     },
     get reward() {

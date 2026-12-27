@@ -206,7 +206,7 @@ export const STAGES = [
       return {
         log: 'The strips fell into an order.',
         title: 'Activity Series',
-        body: `From most to least ready to lose electrons, the order is ${o.map(nm).join(', ')}—the activity series.`
+        body: `From most to least ready to lose electrons, the order is ${o.map(nm).join(', ')}: the activity series.`
       };
     }
   },
@@ -373,7 +373,7 @@ export const STAGES = [
       const want = S6_PARTNERS.filter(protectsIron);
       const wrong = inTray.find(m => !want.includes(m)) ?? want.find(m => !inTray.includes(m));
       if (wrong == null) return { ok: true };
-      if (!nailsAged(t, 'nails')) return { ok: false, msg: 'The nails have not been left for a week yet—press Leave a Week first.' };
+      if (!nailsAged(t, 'nails')) return { ok: false, msg: 'The nails have not been left for a week yet: press Leave a Week first.' };
       return { ok: false, msg: `The nail wired to ${nm(wrong)} ${protectsIron(wrong) ? 'showed no blue spots' : 'showed blue spots'}.` };
     },
     get reward() {

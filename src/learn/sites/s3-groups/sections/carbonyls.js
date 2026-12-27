@@ -102,7 +102,7 @@ export default {
       prompt: '$\\ce{BH4-}$ is added to each. Tap them from the fastest reaction to the slowest.',
       answer: { sites: ['c.C1', 'a.C1', 'b.C1'] },
       misses: [
-        { when: { first: 'b.C1' }, msg: 'Look at how much stands round the carbonyl of the first one you tapped.' },
+        { when: { first: 'b.C1' }, msg: 'Look at how much stands around the carbonyl of the first one you tapped.' },
         { when: { first: 'a.C1' }, msg: 'The first one you tapped has a carbon on each side of its carbonyl. One of the others does not.' },
         { when: { first: 'c.C1' }, msg: 'The first one is right. In the other two, look at the size of the groups beside the carbonyl.' }
       ],

@@ -81,6 +81,6 @@ export const LANTERNFALL_TOUR = {
     'cuvette:dropper': ['Cu²⁺ Stock', 'Lay this over a cuvette to add 2.0 mmol/L solute.'],
     'cuvette:rinse': ['Rinse', 'Lay this over a cuvette to rinse it to 0.0 mmol/L.'],
     'cloud:tile': ['Strings', 'Drag onto the ring track to test if it closes.'],
-    'cloud:film': ['Films', 'Lay on the plate to count dots inside its outline.']
+    'cloud:film': ['Films', 'Place on the plate to count dots inside its outline.']
   }
 };

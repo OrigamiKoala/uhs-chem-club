@@ -212,7 +212,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{Co^{3+}}$ is $3d^6$.',
         title: 'Then From 3d',
-        body: 'Both $4s$ electrons leave first, then one $3d$ electron: the one sharing an orbital, pushed by its partner. That leaves $\\ce{Co^{3+}}$ with six $3d$ electrons ($3d^6$), like $\\ce{Fe^{2+}}$.',
+        body: 'Both $4s$ electrons leave first, then one $3d$ electron: the one sharing an orbital, repelled by its partner. That leaves $\\ce{Co^{3+}}$ with six $3d$ electrons ($3d^6$), like $\\ce{Fe^{2+}}$.',
         model: { type: 'lodestone-scene', scene: 'pair-leaves' }
       }
     };

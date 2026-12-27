@@ -34,7 +34,7 @@ export default {
         { when: { first: 'a.Br1' }, msg: 'The charge map is redder round oxygen than round bromine, so oxygen pulls harder.' },
         { when: { first: 'a.C2' }, msg: 'The map is bluer at the carbons. Their electrons are pulled away, not held.' }
       ],
-      hints: ['Look at the colors of the charge map round each atom.', 'Compare how red the map is at each one.', 'The atom that pulls hardest gathers the most electrons round it.'],
+      hints: ['Look at the colors of the charge map around each atom.', 'Compare how red the map is at each one.', 'The atom that pulls hardest gathers the most electrons around it.'],
       reward: { text: 'Oxygen pulls shared electrons hardest, then bromine, then carbon. The map is reddest where the pull is strongest.' },
       slips: [{ payload: { sites: ['a.Br1', 'a.O1', 'a.C2'] } }, { payload: { sites: ['a.C2', 'a.Br1', 'a.O1'] } }]
     },
@@ -80,7 +80,7 @@ export default {
       mols: { nu: HYDROXIDE, sub: 'CBr' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1', away: 'sub.Br1' } },
       prompt: 'Draw the arrows that join hydroxide to the carbon and send bromide away.',
       answer: { steps: [[{ from: 'nu.O1:lp', to: 'sub.C1' }, { from: 'sub.C1-sub.Br1', to: 'sub.Br1' }]] },
-      hints: ['Look for the reddest pair and the bluest atom.', 'Compare how many bonds the carbon would have after one arrow with how many it has room for.', 'When one pair joins an atom that is already full, another pair has to leave it.'],
+      hints: ['Look for the reddest pair and the bluest atom.', 'Compare how many bonds the carbon would have after one arrow with how many it can hold.', 'When one pair joins an atom that is already full, another pair has to leave it.'],
       reward: { text: 'Hydroxide joined from the side opposite bromine. As one bond formed the other broke, and the other three groups turned over.' },
       slips: [
         { payload: { arrows: [{ from: 'nu.O1:lp', to: 'sub.C1' }] } }, { payload: { arrows: [{ from: 'sub.C1', to: 'nu.O1' }] } },

@@ -168,7 +168,7 @@ export const STAGES = [
         return {
           log: '$\\ce{Mn^{2+}}$ $3{,}248\\text{ kJ/mol}$, $\\ce{Fe^{2+}}$ $2{,}957\\text{ kJ/mol}$.',
           title: 'The Paired Electron',
-          body: `$\\ce{Mn^{2+}}$ needs more energy${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. $\\ce{Fe^{2+}}$'s sixth $3d$ electron shares an orbital and is pushed away by its partner, so it takes less energy to remove despite iron's extra proton.`,
+          body: `$\\ce{Mn^{2+}}$ needs more energy${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. $\\ce{Fe^{2+}}$'s sixth $3d$ electron shares an orbital and is repelled by its partner, so it takes less energy to remove despite iron's extra proton.`,
           model: { type: 'lodestone-scene', scene: 'pair-vs-lone' }
         };
       }

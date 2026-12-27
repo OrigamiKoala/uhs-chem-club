@@ -139,15 +139,15 @@ export const STAGES = [
       if (v === P1_PICK) return { ok: true };
       if (v === 1) {
         const r = panRead(t, 'p1');
-        return { ok: false, msg: `Vessel 1's "Isobutane to Butane" count reads ${r.rev} and all butane ran out—it is one-way, not equilibrium.` };
+        return { ok: false, msg: `Vessel 1's "Isobutane to Butane" count reads ${r.rev} and all butane ran out: it is one-way, not equilibrium.` };
       }
       const r = panRead(t, 'p3');
-      return { ok: false, msg: `Vessel 3 is still changing at ${r.t} s—its orange line is still falling and its blue line is still rising.` };
+      return { ok: false, msg: `Vessel 3 is still changing at ${r.t} s: its orange line is still falling and its blue line is still rising.` };
     },
     reward: {
       log: 'Vessel 2 held steady with changes counted both ways.',
       title: 'Level, Not Finished',
-      body: 'Vessel 2 held steady with both change counts rising—that is equilibrium. Vessel 1 was one-way (nothing turned back), and Vessel 3 had not yet reached equilibrium.'
+      body: 'Vessel 2 held steady with both change counts rising: that is equilibrium. Vessel 1 was one-way (nothing turned back), and Vessel 3 had not yet reached equilibrium.'
     }
   },
 
@@ -179,8 +179,8 @@ export const STAGES = [
       if (within(v, pan.K, P2_TOL)) return { ok: true };
       const sl = kSlips(SO, pan.eq);
       const bars = `$\\ce{SO2}$ at ${fmtNum(pan.eq.SO2, 3)}, $\\ce{O2}$ at ${fmtNum(pan.eq.O2, 3)} and $\\ce{SO3}$ at ${fmtNum(pan.eq.SO3, 3)} mol/L`;
-      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars})—put product $\\ce{SO3}$ on top and reactants below.` };
-      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once—the 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ squares both.' };
+      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars}): put product $\\ce{SO3}$ on top and reactants below.` };
+      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once: the 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ squares both.' };
       return { ok: false, msg: `Check your math with ${bars}, using $\\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.` };
     },
     reward: {

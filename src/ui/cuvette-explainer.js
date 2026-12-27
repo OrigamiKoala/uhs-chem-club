@@ -39,8 +39,8 @@ export function mountCuvetteExplainer(view, wrap, spec = {}, still = false) {
   camera.position.set(0, 1.0, 6.2);
   camera.lookAt(0, 0, 0);
 
-  const amb = new THREE.AmbientLight(0xffffff, 0.95);
-  const key = new THREE.DirectionalLight(0xfff4e0, 1.1);
+  const amb = new THREE.HemisphereLight(0xdcd6cc, 0x161519, 0.9);
+  const key = new THREE.DirectionalLight(0xfff0d4, 1.25);
   key.position.set(3, 5, 4);
   scene.add(amb, key);
 
@@ -61,7 +61,7 @@ export function mountCuvetteExplainer(view, wrap, spec = {}, still = false) {
   // Solute particles inside cuvette
   const MAX_IONS = 54;
   const ionGeo = new THREE.SphereGeometry(0.06, 10, 8);
-  const ionMat = new THREE.MeshStandardMaterial({ color: 0x5ab8f0, roughness: 0.35 });
+  const ionMat = new THREE.MeshStandardMaterial({ color: 0x628786, roughness: 0.35 });
   const ions = [];
   for (let i = 0; i < MAX_IONS; i++) {
     const m = new THREE.Mesh(ionGeo, ionMat);

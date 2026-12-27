@@ -10,7 +10,7 @@ export const S1_TERMS = [
   T(14, 'alcohol', 'alcohol', 'A molecule with an OH group on a carbon that has only single bonds.', /\balcohols?\b/i),
   T(21, 'sigma-bond', 'sigma bond', 'A shared pair that lies straight between two atoms. Every two joined atoms have one.', /\bsigma bonds?\b/i),
   T(21, 'pi-bond', 'pi bond', 'A shared pair that lies on both sides of the line between two atoms. It is the second or third pair of a double or triple bond.', /\bpi bonds?\b/i),
-  T(24, 'hybridization', 'hybridization', 'The mixing of s and p orbitals of one atom into one mixed orbital for each group round it.', /\bhybridi[sz]ation\b/i),
+  T(24, 'hybridization', 'hybridization', 'The mixing of s and p orbitals of one atom into one mixed orbital for each group around it.', /\bhybridi[sz]ation\b/i),
   T(27, 'electronegativity', 'electronegativity', 'How strongly an atom pulls on the electrons it shares. A higher number is a stronger pull.', /\belectronegativity\b/i),
   T(29, 'carbonyl', 'carbonyl', 'A carbon joined to an oxygen by a double bond.', /\bcarbonyls?\b/i),
   T(30, 'hydrogen-bond', 'hydrogen bond', 'The attraction between a hydrogen on oxygen, nitrogen or fluorine and a lone pair on another such atom.', /\bhydrogen bonds?\b/i),

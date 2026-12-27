@@ -32,7 +32,7 @@ function run(state, fixtureId) {
   if (!f || f.noRun) return null;
   if (f.kind === 'cloud') {
     const fired = Math.round(f.dials.fired.value);
-    if (fired >= MAX_SHOTS) return { noop: `The plate holds all ${MAX_SHOTS} measurements it has room for.` };
+    if (fired >= MAX_SHOTS) return { noop: `The plate holds all ${MAX_SHOTS} measurements it can hold.` };
     const k = SHOT_STEPS[f.dials.burst.value - 1] ?? 1;
     return { dials: { [f.id]: { fired: Math.min(MAX_SHOTS, fired + k) } } };
   }

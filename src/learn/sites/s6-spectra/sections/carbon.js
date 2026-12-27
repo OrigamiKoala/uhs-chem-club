@@ -67,7 +67,7 @@ export default {
     },
     {
       idea: 'poor', title: 'Which Way Is Left?', kind: 'rank', touch: ['atom'], view: 'drawing', panel: 'spectrum',
-      lead: [{ text: 'Electrons circling a nucleus shield it from part of the field. An electronegative atom draws electrons away from the carbons near it. A nucleus with fewer electrons round it stands at a higher chemical shift, further left.', mols: { m: 'CCO' }, view: 'drawing', mark: { 'm.C1': '18.1', 'm.C2': '57.8' }, panel: 'spectrum', spectrum: { of: 'CCO', c13: [[18.1, 'C1'], [57.8, 'C2']] } }],
+      lead: [{ text: 'Electrons circling a nucleus shield it from part of the field. An electronegative atom draws electrons away from the carbons near it. A nucleus with fewer electrons around it stands at a higher chemical shift, further left.', mols: { m: 'CCO' }, view: 'drawing', mark: { 'm.C1': '18.1', 'm.C2': '57.8' }, panel: 'spectrum', spectrum: { of: 'CCO', c13: [[18.1, 'C1'], [57.8, 'C2']] } }],
       spectrum: { of: 'CCCCO', c13: [[13.6, 'C1'], [19.1, 'C2'], [35.0, 'C3'], [61.4, 'C4']] },
       mols: { a: 'CCCCO' },
       prompt: 'Tap the four carbons in the order their signals stand on the sheet, from left to right.',

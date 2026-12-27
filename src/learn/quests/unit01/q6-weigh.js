@@ -193,7 +193,7 @@ export const STAGES = [
         key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
         steps: [
           { tex: 'n = \\frac{m}{M}', say: 'The number of moles is how many one-mole portions fit in the mass, so divide the mass by the mass of one mole.' },
-          { tex: 'n = \\frac{\\hl{48\\text{ g}}}{\\hl{16\\text{ g/mol}}}', say: 'Oxygen\'s atomic mass is 16 u, so one mole of oxygen weighs 16 g.' },
+          { tex: 'n = \\frac{\\hl{48\\text{ g}}}{\\hl{16\\text{ g/mol}}}', say: 'Oxygen\'s atomic mass is 16 u, so one mole of oxygen has a mass of 16 g.' },
           { tex: 'n = \\hl{3\\text{ mol}}', say: 'Divide: 48 g holds three 16 g portions. The grams cancel, leaving moles.' }
         ]
       }
@@ -232,7 +232,7 @@ export const STAGES = [
         key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
         steps: [
           { tex: 'M = 2(1) + 16', say: 'One water molecule is two hydrogen atoms (1 u each) and one oxygen atom (16 u), so add them.' },
-          { tex: 'M = \\hl{18\\text{ g/mol}}', say: 'So one mole of water weighs 18 g.' },
+          { tex: 'M = \\hl{18\\text{ g/mol}}', say: 'So one mole of water has a mass of 18 g.' },
           { tex: 'n = \\frac{m}{M} = \\frac{\\hl{72\\text{ g}}}{\\hl{18\\text{ g/mol}}}', say: 'Divide the drum\'s mass by the mass of one mole.' },
           { tex: 'n = \\hl{4\\text{ mol}}', say: '72 g holds four 18 g portions.' }
         ]
@@ -457,7 +457,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Nobody can count atoms, so everybody weighs them instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of — $6.02 \\times 10^{23}$ of them.'
+      body: 'Nobody can count atoms, so everybody weighs them instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of: $6.02 \\times 10^{23}$ of them.'
     },
     {
       heading: 'Why It Is Worth It',

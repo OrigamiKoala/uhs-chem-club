@@ -461,7 +461,7 @@ function paintQK(ctx, f, state, b) {
 
 function runQK(state, fid) {
   const r = qkRead(state, fid);
-  if (!r.card) return { noop: 'Lay a mixture card in the vessel first.' };
+  if (!r.card) return { noop: 'Place a mixture card in the vessel first.' };
   if (r.ran) return { noop: 'This mixture has settled already.' };
   return { x: r.idx, y: Number(fmtNum(r.Q0, 3)), label: r.card.label, dials: { [fid]: { ran: r.idx } } };
 }

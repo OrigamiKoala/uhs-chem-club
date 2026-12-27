@@ -220,13 +220,13 @@ function paintKprofile(ctx, f, state, b) {
       drawLevel(p.ts, `Peak ${p.ts}`, 0.45, AMBER, -1.4);
     } else {
       drawLevel(p.ts, `Peak 1: ${p.ts}`, 0.28, AMBER, -1.4);
-      drawLevel(p.valley, `Intermediate ${p.valley}`, 0.52, '#88e060', 2.4);
+      drawLevel(p.valley, `Intermediate ${p.valley}`, 0.52, '#78a142', 2.4);
       drawLevel(p.ts2, `Peak 2: ${p.ts2}`, 0.76, AMBER, -1.4);
     }
   }
 
   // Main energy curve
-  ctx.strokeStyle = '#5cc8f0';
+  ctx.strokeStyle = '#628786';
   ctx.lineWidth = Math.max(2.4, F.len(0.42));
   ctx.beginPath();
   for (let i = 0; i <= 60; i++) {
@@ -241,7 +241,7 @@ function paintKprofile(ctx, f, state, b) {
 
   // Optional catalysed dashed curve
   if (p.catTs != null) {
-    ctx.strokeStyle = '#88e060';
+    ctx.strokeStyle = '#78a142';
     ctx.lineWidth = Math.max(2.2, F.len(0.36));
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
@@ -255,7 +255,7 @@ function paintKprofile(ctx, f, state, b) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
-    say(ctx, `Catalyzed (${p.catTs})`, F.x(toX(0.45)), F.y(toY(p.catTs) + 2.4), F.size(1.75, 4.6), { align: 'center', color: '#88e060', weight: 700 });
+    say(ctx, `Catalyzed (${p.catTs})`, F.x(toX(0.45)), F.y(toY(p.catTs) + 2.4), F.size(1.75, 4.6), { align: 'center', color: '#78a142', weight: 700 });
   }
 
   // Progress ball
@@ -286,7 +286,7 @@ function paintKprofile(ctx, f, state, b) {
 /* ------------------------------------------------------------------ the molecules at this point on the hill */
 
 const CLOSE_COL = '#0f1219';
-const A_INK = '#f0a030'; const B_INK = '#e8e2d4'; const C_INK = '#5cc8f0'; const SURF_INK = '#7f8a98';
+const A_INK = '#f0a030'; const B_INK = '#e8e2d4'; const C_INK = '#628786'; const SURF_INK = '#7f8a98';
 const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 const sm = u => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
 

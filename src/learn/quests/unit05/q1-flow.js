@@ -114,7 +114,7 @@ export const STAGES = [
     table: heatTable({
       bounds: { w: 122, h: 68 },
       pieces: [
-        note('spark', 'Welding spark: 1200 °C, tiny speck of iron', { x: 25, y: 11 }),
+        note('spark', 'Welding spark: 1200 °C, tiny grain of iron', { x: 25, y: 11 }),
         note('tank', 'Warm tank: 40 °C, full tank of water', { x: 71, y: 11 }),
         note('same', 'Both warm the valve the same', { x: 96, y: 31 })
       ],
@@ -123,7 +123,7 @@ export const STAGES = [
     }),
     hints: [
       'Notice both numbers on each card: the temperature and the amount of material.',
-      'Watch the clip showing a tiny hot speck meeting a large cold valve, and compare how much material each source has.',
+      'Watch the clip showing a tiny hot grain meeting a large cold valve, and compare how much material each source has.',
       'Think about how much total energy each source can transfer before it cools to the valve\'s temperature.'
     ],
     check(state) {
@@ -252,7 +252,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct actions,
    by drag and by two taps. Nothing here says what a reading is.
    ------------------------------------------------------------------ */

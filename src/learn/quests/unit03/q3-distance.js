@@ -142,7 +142,7 @@ export const STAGES = [
     title: 'Three Curves',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each track shows the electrons its two carbons share: two in a single bond, four in a double, six in a triple. Green lines show the nuclei pulling on them; grey arrows show the nuclei pushing apart.'
+      body: 'Each track shows the electrons its two carbons share: two in a single bond, four in a double, six in a triple. Green lines show the nuclei pulling on them; grey arrows show the nuclei repelling each other.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'how do these three carbon–carbon bonds rank from shortest to longest?');
@@ -295,7 +295,7 @@ export const DEBRIEF = {
 };
 
 /* ------------------------------------------------------------------
-   SOLUTIONS AND MISSES — SCRIPTS OF THE PLAYER'S OWN ACTIONS
+   SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
    A solution is what a player does, not what the table ends as: `verify:table` replays each one through the
    reducer by direct actions, by drag and by two taps. A hand is moved by setting its dial; the plot keeps what the
    hand passed through, and nothing here says where a bottom is.

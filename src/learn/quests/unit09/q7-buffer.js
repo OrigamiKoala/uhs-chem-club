@@ -8,7 +8,7 @@
  *   1  PREDICT: acid into water and into acetic acid with acetate; which pH changes more?
  *   2  TEST: pour the same acid into both                                                              -> buffer
  *   3  which molecule meets an added H₃O⁺, and which an added OH⁻
- *   4  BUILD: set what the flask holds so that it resists both
+ *   4  COMPARE: three flasks with different ratios of acetic acid to acetate (5:1, 1:1, 1:5)
  *   5  typed: the pH of a flask with no meter                                                          -> Henderson-Hasselbalch
  *   6  BUILD: the amounts that give a target pH
  *   7  POUR: make a buffer out of a weak acid and a strong base
@@ -54,8 +54,12 @@ const TYPED = { ha: 1, a: 3 };
 const TARGET = { ha: 2, a: 1 };
 const TARGET_PH = Math.round((PKA + Math.log10(TARGET.a / TARGET.ha)) * 100) / 100;
 const MAKE = 4;
-const MOVE_OK = 0.5;
 const TOL_PH = 0.05;
+const RATIOS = [
+  { id: 'r51', name: '5 : 1 (more acid)', title: '5 : 1 acid : acetate', ha: 5, a: 1 },
+  { id: 'r11', name: '1 : 1 (equal)', title: '1 : 1 acid : acetate', ha: 3, a: 3 },
+  { id: 'r15', name: '1 : 5 (more acetate)', title: '1 : 5 acid : acetate', ha: 1, a: 5 }
+];
 const TRIO = [
   { id: 'fa', name: 'Acetic acid', ha: 4, a: 0, Ka },
   { id: 'fb', name: 'Ammonium and ammonia', ha: 2, a: 2, Ka: KA_NH4, acid: 'NH4+', base: 'NH3' },
@@ -128,13 +132,13 @@ export const STAGES = [
     hints: [
       'Pour acid once into each flask and read both pH values.',
       'Compare how far each pH moved from where it started.',
-      'Watch whether the added $\\ce{H3O+}$ is still there after the pour.'
+      'Watch whether the added $\\ce{H3O+}$ is still there after adding acid.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'p-water') return { ok: true };
-      return { ok: false, msg: `One pour takes the water from pH ${fmt(ph(0, 0), 2)} to ${fmt(ph(0, 0, 1), 2)}, and the mixture from ${fmt(ph(2, 2), 2)} to ${fmt(ph(2, 2, 1), 2)}.` };
+      return { ok: false, msg: `Adding acid once takes the water from pH ${fmt(ph(0, 0), 2)} to ${fmt(ph(0, 0, 1), 2)}, and the mixture from ${fmt(ph(2, 2), 2)} to ${fmt(ph(2, 2, 1), 2)}.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -142,7 +146,7 @@ export const STAGES = [
       return {
         log: 'The pH of the water moved far more.',
         title: 'A Buffer',
-        body: `${verdict}The water fell to pH ${fmt(ph(0, 0, 1), 2)}, the mixture only to ${fmt(ph(2, 2, 1), 2)}, because its acetate took the $\\ce{H+}$. A solution that resists changes in pH is a buffer.`,
+        body: `${verdict}Water fell to pH ${fmt(ph(0, 0, 1), 2)}, the mixture only to ${fmt(ph(2, 2, 1), 2)}. Because $\\ce{CH3COOH + H2O <=> CH3COO- + H3O+}$ runs both ways, Le Chatelier’s principle shifts it left to consume added $\\ce{H3O+}$, making a buffer.`,
         model: { type: 'verdigris-scene', scene: 'water-or-buffer' }
       };
     }
@@ -166,49 +170,56 @@ export const STAGES = [
     }, { w: 118, h: 70 }),
     hints: [
       'Pour acid and watch where the $\\ce{H+}$ goes, then pour base and watch again.',
-      'Compare the names in the window before and after each pour.',
+      'Compare the names in the window before and after adding acid or base.',
       'One of the two molecules has an $\\ce{H+}$ to give away, and the other has room for one.'
     ],
     check(state) {
       const a = pieceIn(state.table, 'acid'); const b = pieceIn(state.table, 'base');
       if (!a || !b) return { ok: false, notYet: true, msg: 'Put a card in both slots.' };
       if (a.id === 'c-acetate' && b.id === 'c-acid') return { ok: true };
-      return { ok: false, msg: 'Each pour of acid turns one $\\ce{CH3COO-}$ into $\\ce{CH3COOH}$. Each pour of base turns one $\\ce{CH3COOH}$ into $\\ce{CH3COO-}$.' };
+      return { ok: false, msg: 'Adding acid turns one $\\ce{CH3COO-}$ into $\\ce{CH3COOH}$. Adding base turns one $\\ce{CH3COOH}$ into $\\ce{CH3COO-}$.' };
     },
     reward: {
       log: 'Acetate took the added acid, and acetic acid took the added base.',
       title: 'One for Each',
-      body: 'Acetate takes the $\\ce{H+}$ of added $\\ce{H3O+}$, and acetic acid gives an $\\ce{H+}$ to added $\\ce{OH-}$. Both end as water, so little $\\ce{H3O+}$ or $\\ce{OH-}$ is left to change the pH.',
+      body: 'In $\\ce{CH3COOH + H2O <=> CH3COO- + H3O+}$, Le Chatelier’s principle shifts equilibrium left when acid adds $\\ce{H3O+}$ (acetate consumes it), and right when base ($\\ce{OH-}$) removes $\\ce{H3O+}$ (acetic acid replaces it). Both keep pH steady.',
       model: { type: 'verdigris-scene', scene: 'buffer-both' }
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
   {
-    id: 's4-build',
-    title: 'Building a Buffer',
-    prompt: 'What must the flask hold so that its pH moves less than 0.50 with one pour of acid, or one of base?',
+    id: 's4-ratios',
+    title: 'Comparing Buffer Ratios',
+    choice: { slot: 'pick', options: RATIOS.map(r => `p-${r.id}`) },
+    prompt: 'Which ratio of acetic acid to acetate holds its pH steadiest against both added acid and added base?',
     widget,
     table: phTable({
-      fixtures: [flaskAt('fb', 74, 2, { title: 'Your flask', build: true, w: 144, reagent: 'both', maxPour: 4 }).fixture]
-    }, { w: 148, h: 94 }),
+      ...answers(RATIOS.map(r => [`p-${r.id}`, r.name]), { x: 88, y: 34 }),
+      fixtures: RATIOS.map((r, i) => flaskAt(r.id, 30 + i * 58, 2, {
+        title: r.title, ha: r.ha, a: r.a, cols: 2, rows: 3, w: 56, reagent: 'both', maxPour: 4
+      }).fixture)
+    }, { w: 176, h: 88 }),
     hints: [
-      'Fill the flask, pour acid once, undo it, then pour base once.',
-      'Compare a flask that holds one substance with a flask that holds both.',
-      'Check that something is left in the flask to react with acid, and something to react with base.'
+      'Add acid to each flask, undo it, then add base to each flask.',
+      'Compare how far each flask’s pH moves with acid and with base.',
+      'Watch which flask runs out of acetic acid or acetate first.'
     ],
     check(state) {
-      const r = mixRead(state.table, 'fb');
-      if (!r.ha0 && !r.a0) return { ok: false, notYet: true, msg: 'Put something in the flask first.' };
-      const p0 = ph(r.ha0, r.a0); const pa = ph(r.ha0, r.a0, 1); const pb = ph(r.ha0, r.a0, 0, 1);
-      if (Math.abs(pa - p0) < MOVE_OK && Math.abs(pb - p0) < MOVE_OK) return { ok: true };
-      const [what, to] = Math.abs(pa - p0) >= MOVE_OK ? ['acid', pa] : ['base', pb];
-      return { ok: false, msg: `This flask starts at pH ${fmt(p0, 2)}. One pour of ${what} takes it to ${fmt(to, 2)}, a change of ${fmt(Math.abs(to - p0), 2)}.` };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-r11') return { ok: true };
+      if (c.id === 'p-r51') {
+        const p0 = ph(5, 1); const pa = ph(5, 1, 1);
+        return { ok: false, msg: `Adding acid once drops the 5 : 1 flask from pH ${fmt(p0, 2)} to ${fmt(pa, 2)}, a change of ${fmt(Math.abs(pa - p0), 2)}.` };
+      }
+      const p0 = ph(1, 5); const pb = ph(1, 5, 0, 1);
+      return { ok: false, msg: `Adding base once raises the 1 : 5 flask from pH ${fmt(p0, 2)} to ${fmt(pb, 2)}, a change of ${fmt(Math.abs(pb - p0), 2)}.` };
     },
     reward: {
-      log: 'The flask needed both acetic acid and acetate.',
-      title: 'Both Parts',
-      body: 'A buffer needs a weak acid and its conjugate base, with enough of each. With acetic acid alone, nothing takes added $\\ce{H+}$. With acetate alone, nothing gives $\\ce{H+}$ to added $\\ce{OH-}$.'
+      log: 'Equal amounts of acetic acid and acetate held steadiest against both acid and base.',
+      title: 'Comparing Ratios',
+      body: 'A 1 : 1 ratio has plenty of both acetic acid and acetate, so its pH moves only 0.30 either way. Lopsided ratios (5 : 1 or 1 : 5) quickly run out of their scarcer component.'
     }
   },
 
@@ -218,28 +229,28 @@ export const STAGES = [
     title: 'The pH of a Buffer',
     briefing: {
       speaker: 'Vess',
-      body: 'You can work out the pH of a buffer from how much of each part it holds. Here it is for formic acid.',
+      body: 'You can find a buffer’s pH with the Henderson–Hasselbalch equation. Here is how it comes from $K_a$ for formic acid.',
       worked: {
         find: 'The pH of a buffer with twice as much formate as formic acid.',
         key: [['\\ce{HA}', 'the weak acid'], ['\\ce{A-}', 'its conjugate base']],
         steps: [
           { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{A-}]}{[\\ce{HA}]}', say: 'Start from the $K_a$ of the acid.' },
           { tex: '[\\ce{H3O+}] = \\hl{K_a \\times \\frac{[\\ce{HA}]}{[\\ce{A-}]}}', say: 'Move everything but $[\\ce{H3O+}]$ to the other side.' },
-          { tex: '\\text{pH} = \\hl{\\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}}', say: 'Take the negative log of both sides. The minus sign turns the fraction over.' },
+          { tex: '\\text{pH} = \\hl{\\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}}', say: 'Take the negative log of both sides; the minus sign flips the fraction. This is the Henderson–Hasselbalch equation.' },
           { tex: `\\text{pH} = ${fmt(pOf(ACIDS.formic.Ka), 2)} + \\log\\frac{2}{1} = \\hl{${fmt(pOf(ACIDS.formic.Ka) + Math.log10(2), 2)}}`, say: 'Put in the $\\text{p}K_a$ of formic acid and the two amounts.' }
         ]
       }
     },
-    prompt: 'What is the pH of the flask that has no reading?',
+    prompt: 'What is the pH of this buffer flask?',
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: phTable({
-      fixtures: pairOf({ title: 'Measured', ...MIX }, { title: `Not measured, ${pKaLine}`, ...TYPED, meter: false }, { pour: false })
-    }, PAIR),
+      fixtures: [flaskAt('fm', 54, 2, { title: `Acetic acid and acetate, ${pKaLine}`, ...TYPED, cols: 2, w: 104, meter: 'unknown', pour: false }).fixture]
+    }, { w: 108, h: 69 }),
     hints: [
-      'Count the acetate and the acetic acid in the flask with no reading.',
-      'Compare with the measured flask, where the two amounts are equal and the pH is the $\\text{p}K_a$.',
-      'Put the two counts into $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$, with acetate on top.'
+      'Count the acetate ($\\ce{CH3COO-}$) and acetic acid ($\\ce{CH3COOH}$) molecules in the flask.',
+      'Because both share the same volume, the ratio of molecule counts equals $\\frac{[\\ce{A-}]}{[\\ce{HA}]}$.',
+      'Put $\\text{p}K_a$ and the counts into $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$, with acetate on top.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ph');
@@ -247,7 +258,7 @@ export const STAGES = [
       const want = PKA + Math.log10(TYPED.a / TYPED.ha);
       if (Math.abs(v - want) <= TOL_PH) return { ok: true };
       if (Math.abs(v - (2 * PKA - want)) <= TOL_PH) return { ok: false, msg: `pH ${fmt(v, 2)} would fit 3 acetic acid and 1 acetate. This flask holds 1 acetic acid and 3 acetate.` };
-      if (Math.abs(v - PKA) <= TOL_PH) return { ok: false, msg: `pH ${fmt(v, 2)} is the reading of the flask with equal amounts. This one holds 1 acetic acid and 3 acetate.` };
+      if (Math.abs(v - PKA) <= TOL_PH) return { ok: false, msg: `pH ${fmt(v, 2)} would fit equal amounts of acetic acid and acetate. This flask holds 1 acetic acid and 3 acetate.` };
       return { ok: false, msg: `pH ${fmt(v, 2)} does not fit 1 acetic acid and 3 acetate.` };
     },
     get reward() {
@@ -274,7 +285,7 @@ export const STAGES = [
     title: 'A Buffer to Order',
     briefing: {
       speaker: 'Vess',
-      body: 'To reach a chosen pH, run the same equation backwards.',
+      body: 'To reach a chosen pH, run the Henderson–Hasselbalch equation backwards.',
       worked: {
         find: 'The ratio of formate to formic acid that gives pH 4.22.',
         steps: [
@@ -324,14 +335,15 @@ export const STAGES = [
   {
     id: 's7-make',
     title: 'A Buffer Without Acetate',
-    prompt: 'With no acetate in store, how much $\\ce{NaOH}$ turns this acetic acid into a buffer with a pH equal to its $\\text{p}K_a$?',
+    briefing: 'We ran out of acetate! However, we can add $\\ce{NaOH}$ to the solution to form acetate.',
+    prompt: 'How much $\\ce{NaOH}$ should be added to reach $\\text{pH} = \\text{p}K_a$?',
     widget,
     table: phTable({
       fixtures: [flaskAt('fm', 54, 2, { title: 'Acetic acid', ha: MAKE, cols: 2, w: 104, reagent: 'base', meter: false, pKa: pKaLine }).fixture]
     }, { w: 108, h: 69 }),
     hints: [
-      'Pour once and watch what the $\\ce{OH-}$ turns an acetic acid molecule into.',
-      'Compare the number of acetic acid and acetate molecules after each pour.',
+      'Add $\\ce{NaOH}$ once and watch what the $\\ce{OH-}$ turns an acetic acid molecule into.',
+      'Compare the number of acetic acid and acetate molecules after each addition of $\\ce{NaOH}$.',
       'Work out what the ratio of the two must be for $\\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$ to be zero.'
     ],
     check(state) {
@@ -349,7 +361,7 @@ export const STAGES = [
           find: 'The pH when half of the acetic acid has become acetate.',
           steps: [
             { tex: '\\ce{CH3COOH + OH- -> CH3COO- + H2O}', say: 'Each $\\ce{OH-}$ turns one acetic acid into one acetate.' },
-            { tex: '\\frac{[\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = \\frac{2}{2} = \\hl{1}', say: 'After two pours, 2 of the 4 molecules are acetate and 2 are still acid.' },
+            { tex: '\\frac{[\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = \\frac{2}{2} = \\hl{1}', say: 'After adding 2 $\\ce{OH-}$, 2 of the 4 molecules are acetate and 2 are still acid.' },
             { tex: `\\text{pH} = ${fmt(PKA, 2)} + \\log 1 = \\hl{${fmt(PKA, 2)}}`, say: 'The log of 1 is 0, so only the $\\text{p}K_a$ is left.' }
           ]
         }
@@ -381,7 +393,7 @@ export const STAGES = [
       const f = TRIO.find(x => `p-${x.id}` === c.id);
       if (f.id === 'fb') return { ok: true };
       const [what, to] = f.a ? ['base', ph(f.ha, f.a, 0, 1)] : ['acid', ph(f.ha, f.a, 1)];
-      return { ok: false, msg: `One pour of ${what} takes the ${f.name.toLowerCase()} flask from pH ${fmt(ph(f.ha, f.a), 2)} to ${fmt(to, 2)}, and nothing in it reacts with the ${what}.` };
+      return { ok: false, msg: `Adding ${what} once takes the ${f.name.toLowerCase()} flask from pH ${fmt(ph(f.ha, f.a), 2)} to ${fmt(to, 2)}, and nothing in it reacts with the ${what}.` };
     },
     get reward() {
       return {
@@ -404,7 +416,7 @@ export const SOLUTIONS = [
   [put('same', 'slot:guess')],
   [pour('fw'), pour('fm'), put('p-water', 'slot:pick')],
   [pour('fm'), pourBase('fm'), put('c-acetate', 'slot:acid'), put('c-acid', 'slot:base')],
-  [dial('fb', 'ha', 3), dial('fb', 'a', 3), pour('fb')],
+  [pour('r11'), pourBase('r11'), put('p-r11', 'slot:pick')],
   [{ type: { entry: 'ph', value: '5.22' } }],
   [dial('fb', 'ha', 2), dial('fb', 'a', 1)],
   [pour('fm'), pour('fm')],
@@ -415,7 +427,7 @@ export const MISSES = [
   [],
   [pour('fw'), pour('fm'), put('p-mix', 'slot:pick')],
   [pour('fm'), put('c-acid', 'slot:acid'), put('c-acetate', 'slot:base')],
-  [dial('fb', 'ha', 4), pour('fb')],
+  [pour('r51'), put('p-r51', 'slot:pick')],
   [{ type: { entry: 'ph', value: '4.27' } }],
   [dial('fb', 'ha', 1), dial('fb', 'a', 2)],
   [pour('fm'), pour('fm'), pour('fm')],
@@ -437,4 +449,4 @@ export function mount(container, ctx) {
   return { dispose: () => runner.dispose() };
 }
 
-export const CHECKS = { ph, MIX, TYPED, TARGET, TARGET_PH, MAKE, MOVE_OK, TOL_PH, TRIO, U, GUESS };
+export const CHECKS = { ph, MIX, TYPED, TARGET, TARGET_PH, MAKE, TOL_PH, RATIOS, TRIO, U, GUESS };

@@ -20,7 +20,7 @@ export const SITE = {
     strength: 'A negative charge and a larger atom make a stronger nucleophile.',
     baseornuc: 'One particle can act as a base or as a nucleophile.',
     behind: 'In a one-step substitution the pair comes in from behind as the other group leaves.',
-    crowding: 'Groups round a carbon slow the attack on it.',
+    crowding: 'Groups around a carbon slow the attack on it.',
     turnover: 'A carbon attacked from behind turns over.',
     leaves: 'A group leaves readily when it holds the pair it takes at low energy.',
     madegood: 'A poor leaving group can be made into a good one.',

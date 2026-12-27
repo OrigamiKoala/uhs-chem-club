@@ -102,7 +102,7 @@ function rigCheck(state) {
   if (!r.laid) return { ok: false, notYet: true, msg: 'Place at least one particle card on the ratio board.' };
   if (!r.settled) return { ok: false, notYet: true, msg: 'Press "Settle" first so the ratio board can read the vessels at equilibrium.' };
   if (readingsAgree(r.readings)) return { ok: true };
-  return { ok: false, msg: `The ratio board reads ${readingsText(r)}—those three numbers do not match.` };
+  return { ok: false, msg: `The ratio board reads ${readingsText(r)}: those three numbers do not match.` };
 }
 
 const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
@@ -269,8 +269,8 @@ export const STAGES = [
       const near = x => Math.abs(v - x) / x <= 0.03;
       const eq = `$\\ce{NO2}$ at ${fmtNum(pan.eq.NO2, 3)} atm and $\\ce{N2O4}$ at ${fmtNum(pan.eq.N2O4, 3)} atm`;
       if (near(sl.inverted)) return { ok: false, msg: `That ratio is upside down: in $\\ce{2 NO2 <=> N2O4}$, $\\ce{N2O4}$ is the product (top) and $\\ce{NO2}$ is the reactant (bottom).` };
-      if (near(sl.noPower)) return { ok: false, msg: `That counts $\\ce{NO2}$ once instead of squaring it—the 2 in front of $\\ce{NO2}$ becomes an exponent.` };
-      if (near(sl.multiplied)) return { ok: false, msg: `That multiplies $\\ce{NO2}$ by 2 instead of squaring it—coefficients become exponents, not multipliers.` };
+      if (near(sl.noPower)) return { ok: false, msg: `That counts $\\ce{NO2}$ once instead of squaring it: the 2 in front of $\\ce{NO2}$ becomes an exponent.` };
+      if (near(sl.multiplied)) return { ok: false, msg: `That multiplies $\\ce{NO2}$ by 2 instead of squaring it: coefficients become exponents, not multipliers.` };
       return { ok: false, msg: `Check your math with ${eq}, putting $\\ce{N2O4}$ on top and $\\ce{NO2}^2$ on the bottom.` };
     },
     reward: {
@@ -345,7 +345,7 @@ export const STAGES = [
       if (v === 5) return { ok: false, notYet: true, msg: 'Tap a vessel.' };
       if (v === SMALL_PICK) return { ok: true };
       const eq = vslRead(state.table, 'pans').pans[v - 1].eq;
-      return { ok: false, msg: `Vessel ${v} has $K = ${fmtNum(K_SMALL[v - 1], 2)}$, making ${fmtNum(eq.P, 3)} mol/L of Product—another vessel has an even smaller $K$.` };
+      return { ok: false, msg: `Vessel ${v} has $K = ${fmtNum(K_SMALL[v - 1], 2)}$, making ${fmtNum(eq.P, 3)} mol/L of Product: another vessel has an even smaller $K$.` };
     },
     reward: {
       log: 'Vessel 3 barely started.',

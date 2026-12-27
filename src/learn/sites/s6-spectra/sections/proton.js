@@ -64,7 +64,7 @@ export default {
       prompt: 'Mark the two ring carbons whose hydrogens give the signal at 8.20.',
       answer: { sites: ['a.C4', 'a.C6'] },
       misses: [{ when: has(/C[37]$/), msg: 'Oxygen shares a lone pair with the ring, and it puts electrons on that carbon. Its hydrogen is shielded more, at 6.96.' }, { when: has(/C[25]$/), msg: 'That ring carbon holds a group, not a hydrogen.' }, { when: p => p.sites.length === 1, msg: 'That is one of them. The mirror line gives it a partner.' }, { when: () => true, msg: 'Mark carbons in the ring that hold a hydrogen.' }],
-      hints: ['Look for the ring carbons that hold a hydrogen, and sort them into two pairs.', 'Compare what the group with nitrogen does to the ring with what the oxygen of the other group does.', 'The higher shift belongs to the pair with fewer electrons round it.'],
+      hints: ['Look for the ring carbons that hold a hydrogen, and sort them into two pairs.', 'Compare what the group with nitrogen does to the ring with what the oxygen of the other group does.', 'The higher shift belongs to the pair with fewer electrons around it.'],
       reward: { text: 'The $\\ce{NO2}$ group draws electrons out of the ring and leaves the carbons beside it poorest. The oxygen on the other side gives electrons and moves its neighbors to the right.' },
       slips: [{ payload: { sites: ['a.C3', 'a.C7'] } }, { payload: { sites: ['a.C4'] } }, { payload: { sites: ['a.C2', 'a.C5'] } }]
     },
