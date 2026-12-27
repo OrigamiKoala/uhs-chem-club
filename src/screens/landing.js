@@ -11,7 +11,6 @@ import { session } from '../session.js';
 import { stage } from '../three/stage.js';
 import { gameMode } from '../game-mode.js';
 import { esc } from '../ui/layout.js';
-import '../pixel/player.js';
 
 export function renderLanding(container) {
   if (stage.cameraRig) {
@@ -23,18 +22,20 @@ export function renderLanding(container) {
   const t = session.team || {};
 
   container.innerHTML = `
+    <div class="landing-backdrop" aria-hidden="true"></div>
     <div class="screen-container m-screen m-landing" style="max-width: 560px;">
       <div class="glass-panel" style="padding: 0;">
 
         <div class="panel-banner tall" style="margin-bottom: 0; border: none; border-bottom: 1px solid var(--border-durasteel);">
-          <canvas class="banner-pixel-canvas" data-pixel-scene="cockpit_loop" aria-hidden="true"></canvas>
+          <video class="landing-reel" src="/art/landing-reel.mp4" poster="/art/landing-reel.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         </div>
 
         <div class="landing-body" style="padding: 1.8rem 1.8rem 2rem; text-align: center;">
           <h1 class="landing-title" style="font-family: var(--font-imperial); font-size: var(--fs-hero); letter-spacing: 0.12em; font-weight: 700; margin: 0.4rem 0 0; color: var(--text-bright);">
             AVALON
           </h1>
-          <div style="height: 1px; background: linear-gradient(90deg, transparent, var(--border-durasteel) 25%, var(--border-durasteel) 75%, transparent); margin: 0.9rem 0 0.85rem;"></div>
+          <p class="landing-tagline">A video game to teach chemistry</p>
+          <div class="landing-divider"></div>
 
           ${isAuthed ? `
             <p class="page-sub" style="margin: 0 auto 1.75rem; max-width: 34ch;">
@@ -70,6 +71,12 @@ export function renderLanding(container) {
       </div>
     </div>
   `;
+
+  const reel = container.querySelector('.landing-reel');
+  if (reel) {
+    reel.muted = true;
+    reel.play().catch(() => {});
+  }
 
   const guestBtn = container.querySelector('#landing-guest-btn');
   if (guestBtn) {

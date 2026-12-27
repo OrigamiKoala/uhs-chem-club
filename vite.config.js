@@ -19,6 +19,22 @@ export default defineConfig({
   plugins: [
     keepDroppedArt(),
     {
+      name: 'non-blocking-app-css',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          // Keep the built stylesheet from blocking First Paint so the inline-styled
+          // #loading-screen paints immediately. src/main.js waits for data-app-css
+          // before lifting the loading plate so there is never an unstyled flash.
+          return html.replace(
+            /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g,
+            '<link rel="stylesheet" crossorigin href="$1" data-app-css media="print" onload="this.media=\'all\';this.dataset.loaded=\'1\'">'
+              + '<noscript><link rel="stylesheet" crossorigin href="$1"></noscript>'
+          );
+        }
+      }
+    },
+    {
       name: 'api-middleware',
       configureServer(server) {
         server.middlewares.use(async (req, res, next) => {

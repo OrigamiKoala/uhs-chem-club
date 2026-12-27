@@ -85,7 +85,7 @@ const ROUTE_ROOM = {
 };
 
 const ROUTE_BACKDROPS = {
-  '/': '/art/cockpit.jpg',
+  '/': '/art/landing-bg.jpg',
   '/login': '/art/cockpit.jpg',
   '/register': '/art/cockpit.jpg',
   '/onboarding': '/art/cockpit.jpg',

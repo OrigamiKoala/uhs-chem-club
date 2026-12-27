@@ -347,6 +347,7 @@ export class Painter {
     this.cy = this.h * 0.42;
     this.reach = Math.min(this.w * 0.41, this.h * 0.335);
     this.backdrop();
+    this.ctx.drawImage(this.back, 0, 0);
     if (this.pixel) this.pixelSprites(); else if (!this.sprites) this.bake();
   }
 

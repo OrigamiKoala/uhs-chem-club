@@ -18,7 +18,11 @@ import { PIXEL_SCENES } from '../src/pixel/scenes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const BRIEFINGS = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)));
+const BRIEFINGS = new Set([
+  ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)),
+  path.join('public', 'art', 'landing-reel.mp4')
+]);
+const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/screens/landing.js']);
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };
@@ -142,7 +146,7 @@ for (const file of walkFiles(path.join(ROOT, 'src'))) {
   if (!/\.(js|mjs|css|html)$/i.test(file)) continue;
   const text = fs.readFileSync(file, 'utf8');
   const codeOnly = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-  if (/<video\b/i.test(codeOnly) && path.relative(ROOT, file) !== 'src/ui/cutscene-player.js') {
+  if (/<video\b/i.test(codeOnly) && !ALLOWED_VIDEO_FILES.has(path.relative(ROOT, file))) {
     fail(`<video> tag found in ${path.relative(ROOT, file)}`);
   }
   if (/\/video\/[a-z0-9_-]+\.(mp4|webm|jpg)/i.test(codeOnly)) {

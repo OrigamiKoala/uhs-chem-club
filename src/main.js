@@ -122,6 +122,19 @@ async function bootstrapApp() {
     };
     requestAnimationFrame(wait);
   });
+  // Wait for any non-blocking app stylesheet (prod build) before lifting the loading plate.
+  const pendingCss = Array.from(document.querySelectorAll('link[data-app-css]')).filter(
+    l => l.media !== 'all' && l.dataset.loaded !== '1'
+  );
+  if (pendingCss.length) {
+    await Promise.race([
+      Promise.all(pendingCss.map(l => new Promise(resolve => {
+        l.addEventListener('load', resolve, { once: true });
+        l.addEventListener('error', resolve, { once: true });
+      }))),
+      new Promise(resolve => setTimeout(resolve, 4000))
+    ]);
+  }
   endBootLoading();
 
   // 4. Fetch Initial Bootstrap Config & User State asynchronously

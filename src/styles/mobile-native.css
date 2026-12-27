@@ -243,7 +243,8 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     justify-content: center;
   }
   .m-landing .landing-title { font-size: var(--fs-display) !important; margin: 0 !important; }
-  .m-landing .landing-body > div:nth-child(2) { margin: 0.5rem 0 0.6rem !important; }
+  .m-landing .landing-tagline { margin: 0.25rem auto 0 !important; font-size: var(--fs-body-sm) !important; }
+  .m-landing .landing-divider { margin: 0.5rem 0 0.6rem !important; }
   .m-landing .page-sub { margin: 0 auto 0.6rem !important; }
   .m-landing .m-cta-stack { gap: 0.45rem !important; max-width: 300px !important; width: 100%; }
   .m-landing .m-cta-stack > .btn-primary,

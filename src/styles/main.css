@@ -739,11 +739,52 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .panel-banner img,
-.panel-banner canvas {
+.panel-banner canvas,
+.panel-banner video {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* Landing page cinematic photo backdrop and title copy */
+.landing-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--plate-000);
+  background-image: url("/art/landing-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.landing-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(8, 7, 9, 0.25) 0%, rgba(8, 7, 9, 0.72) 100%);
+  pointer-events: none;
+}
+
+.m-landing {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-tagline {
+  margin: 0.45rem auto 0;
+  font-family: var(--font-main);
+  font-size: var(--fs-body);
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.landing-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-durasteel) 25%, var(--border-durasteel) 75%, transparent);
+  margin: 0.9rem 0 0.85rem;
 }
 
 .panel-banner canvas.banner-pixel-canvas {
