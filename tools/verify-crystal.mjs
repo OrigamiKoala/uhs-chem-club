@@ -100,6 +100,34 @@ for (const [w, h, words] of [[1280, 800, 95], [1920, 1080, 106], [844, 390, 80],
   need(before - low >= 12, `${at}: 1.5 s of rubbing took off only ${before - low} ions`);
 }
 
+/* 4b. Center can be broken all the way apart and re-nucleates; loose ions move away from the mouse. */
+{
+  const m = new Crystal(seeded(41)), c = new SoftCanvas(1, 1), p = new Painter(c, (a, b) => new SoftCanvas(a, b));
+  if (Painter.shared) p.sprites = Painter.shared;
+  p.size(1280, 800, 1, false);
+  p.frame(m, 9);
+  m.fill();
+  p.ctx.drawImage = () => {};
+  // Rub the center until the whole crystal breaks apart.
+  for (let i = 0; i < 360 && m.count > 0; i++) {
+    if (i % 3 === 0) p.draw(m);
+    p.rub(m, 640, 800 * 0.42, 0.35, 8, 0);
+    m.step(1 / 60);
+  }
+  need(m.count === 0, `rubbing the center should be able to break the crystal completely apart (left ${m.count} ions)`);
+  // Let it cool and regrow back from the loose ions.
+  run(m, 6);
+  need(m.count >= 8, `broken center must fly back together and regrow (only ${m.count} ions after 6 s)`);
+
+  // Floating ion near the mouse moves away from the mouse.
+  const f = { kind: 0, x: 1.5, y: 0, z: 0, vx: 0, vy: 0, vz: 0, to: -1, rest: 0 };
+  m.free = [f];
+  const mouseX = (p.cx + 0.5 * p.unit) / p.scale;
+  const mouseY = p.cy / p.scale;
+  p.repelFree(m, mouseX, mouseY, 6);
+  need(f.vx > 0.5, `floating ion to the right of the mouse must be pushed right (vx=${f.vx.toFixed(2)})`);
+}
+
 /* 5. Wiring. */
 const html = read('index.html'), session = read('src/session.js'), css = read('src/styles/main.css');
 need(/new Worker\('\/loading\/crystal\.js', \{ type: 'module' \}\)/.test(html), 'index.html must start the crystal in a worker');

@@ -56,7 +56,7 @@ export { CLUB_BOARD_POS, BRIDGE_STAND };
 const AIRLOCK_LEAF_SWING = 1.35;
 
 export class ShipInterior {
-  constructor(scene) {
+  constructor(scene, { deferBuild = false } = {}) {
     this.scene = scene;
     this.group = new THREE.Group();
     this.colliders = [];            // AABB { minX, maxX, minZ, maxZ }
@@ -65,46 +65,66 @@ export class ShipInterior {
     this.lightSources = [];         // { id, pos: Vector3, color: Color, intensity, distance, decay }
     this.dustParticles = null;
     this._bakes = [];
+    if (!deferBuild) {
+      for (const step of this._buildSteps()) step();
+    }
+  }
 
-    Object.assign(this, createShipMaterials());
+  /**
+   * Build the ship in small time-sliced chunks, yielding between heavy phases so
+   * pointer events keep reaching the loading screen's crystal worker during boot.
+   */
+  static async createAsync(scene, yieldFn) {
+    const ship = new ShipInterior(scene, { deferBuild: true });
+    const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+    let lastYield = now();
+    for (const step of ship._buildSteps()) {
+      step();
+      if (yieldFn && now() - lastYield >= 12) {
+        await yieldFn();
+        lastYield = now();
+      }
+    }
+    return ship;
+  }
 
-    this.hull = new THREE.Group();
-    this.hull.name = 'hull';
-    this.group.add(this.hull);
-
-    buildHull(this);
-    this.doors = buildDoors(this, this.hull);
-    buildCorridor(this);
-
-    buildBridgeRoom(this);
-    buildCockpitRoom(this);
-    buildStarmapRoom(this);
-    buildBerth(this, 'quarters', { locker: 'ortega', designator: 'BERTH A' });
-    buildBerth(this, 'berth_b', { locker: 'cadet', designator: 'BERTH B' });
-    buildCargoRoom(this);
-    buildStairwellRoom(this);
-    buildCommsRoom(this);
-    buildAirlockRoom(this);
-    buildFurnaceRoom(this);
-
-    this.buildAtmosphericDust();
-    this.buildPlanetaryVista();
-
+  *_buildSteps() {
+    yield () => {
+      Object.assign(this, createShipMaterials());
+      this.hull = new THREE.Group();
+      this.hull.name = 'hull';
+      this.group.add(this.hull);
+    };
+    yield () => { buildHull(this); };
+    yield () => { this.doors = buildDoors(this, this.hull); buildCorridor(this); };
+    yield () => { buildBridgeRoom(this); };
+    yield () => { buildCockpitRoom(this); };
+    yield () => { buildStarmapRoom(this); };
+    yield () => { buildBerth(this, 'quarters', { locker: 'ortega', designator: 'BERTH A' }); };
+    yield () => { buildBerth(this, 'berth_b', { locker: 'cadet', designator: 'BERTH B' }); };
+    yield () => { buildCargoRoom(this); };
+    yield () => { buildStairwellRoom(this); };
+    yield () => { buildCommsRoom(this); };
+    yield () => { buildAirlockRoom(this); };
+    yield () => { buildFurnaceRoom(this); };
+    yield () => { this.buildAtmosphericDust(); this.buildPlanetaryVista(); };
     // World-scale texture, then bake: the lining alone is thousands of parts
     // and must cost a handful of draw calls, not thousands.
-    applyWorldUVs(this.group);
-    mergeStatic(this.hull);
-    for (const g of this._bakes) mergeStatic(g);
-    this.enableAmbientOcclusion();
-    applyShipWear(this.group, { deckY: 0, ceilY: CEIL.room });
-
-    this.scene.add(this.group);
-
-    this.clubHoloClosed = false;
-    this.starmapHoloClosed = false;
-    const isAuthed = Boolean(session?.token && session?.player);
-    this.setClubHoloVisible(isAuthed);
-    this.setStarmapHoloVisible(true);
+    yield () => { applyWorldUVs(this.group); };
+    yield () => { mergeStatic(this.hull); };
+    for (const g of this._bakes) {
+      yield () => { mergeStatic(g); };
+    }
+    yield () => { this.enableAmbientOcclusion(); };
+    yield () => { applyShipWear(this.group, { deckY: 0, ceilY: CEIL.room }); };
+    yield () => {
+      this.scene.add(this.group);
+      this.clubHoloClosed = false;
+      this.starmapHoloClosed = false;
+      const isAuthed = Boolean(session?.token && session?.player);
+      this.setClubHoloVisible(isAuthed);
+      this.setStarmapHoloVisible(true);
+    };
   }
 
   /* ====================================================================

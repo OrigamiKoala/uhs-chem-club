@@ -60,6 +60,7 @@
   <!--CRYSTAL_WORKER_INLINE-->
   <script>
     // Start the crystal worker in <head> from an in-memory classic Blob (zero HTTP fetch, zero module-loader delay).
+    // Capture early pointer movement on window so mouse input before <body> parses is never lost.
     if (window.Worker && HTMLCanvasElement.prototype.transferControlToOffscreen) {
       try {
         const tag = document.getElementById('crystal-worker-src');
@@ -68,6 +69,12 @@
         if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
         w.onerror = () => { window.__crystalWorkerErr = true; w.terminate(); };
         window.__crystalWorker = w;
+        const earlyPtr = e => { window.__crystalPtr = { x: e.clientX, y: e.clientY, move: e.type === 'pointermove', down: e.type !== 'pointerup' && e.buttons > 0 }; };
+        for (const t of ['pointerdown', 'pointermove', 'pointerup']) window.addEventListener(t, earlyPtr, { passive: true, capture: true });
+        window.__crystalPtrOff = () => {
+          for (const t of ['pointerdown', 'pointermove', 'pointerup']) window.removeEventListener(t, earlyPtr, { capture: true });
+          delete window.__crystalPtrOff;
+        };
       } catch (e) { window.__crystalWorkerErr = true; }
     }
   </script>
@@ -115,8 +122,8 @@
        Up from the first paint so the page never shows a frozen half-built screen on load. -->
   <div id="loading-screen" class="loading-screen is-active is-first has-crystal" role="status" aria-live="polite"
     aria-busy="true">
-    <canvas class="loading-crystal" aria-hidden="true"></canvas>
     <canvas class="loading-crystal-boot" aria-hidden="true"></canvas>
+    <canvas class="loading-crystal" aria-hidden="true"></canvas>
     <div class="loading-plate">
       <!-- Only the first plate, only on a phone held upright, in place of the word below. -->
       <div class="loading-turn">
@@ -189,18 +196,21 @@
       try {
         const v = view(), saved = read('sessionStorage', KEEP);
         const t = Math.random() * 20, seed = ((Math.random() * 0x7fffffff) | 0) + 1;
-        if (on) paintBoot(v, saved, t, seed);
+        const ptr = window.__crystalPtr || null;
+        delete window.__crystalPtr;
+        window.__crystalPtrOff?.();
         const off = canvas.transferControlToOffscreen();
         worker.onerror = () => { box.classList.remove('has-crystal'); stopBoot(); worker.terminate(); };
         worker.onmessage = e => {
           if (e.data === 'ready') {
             box.classList.add('has-crystal');
-            if (boot && boot.isConnected) requestAnimationFrame(() => requestAnimationFrame(stopBoot));
+            if (boot && boot.isConnected) requestAnimationFrame(stopBoot);
             return;
           }
           try { sessionStorage.setItem(KEEP, e.data); } catch (err) { /* storage is off */ }
         };
-        worker.postMessage({ type: 'init', canvas: off, on, saved, t, seed, ...v }, [off]);
+        // Start the worker and wire pointer input before paintBoot so live frames and mouse input begin immediately.
+        worker.postMessage({ type: 'init', canvas: off, on, saved, t, seed, ptr, ...v }, [off]);
         const resize = () => worker.postMessage({ type: 'size', ...view() });
         window.addEventListener('resize', resize);
         calm.addEventListener?.('change', resize);
@@ -218,7 +228,9 @@
         const leave = () => { if (on) worker.postMessage({ type: 'leave' }); };
         for (const type of ['pointerdown', 'pointermove', 'pointerup']) box.addEventListener(type, rub, { passive: true });
         for (const type of ['pointerleave', 'pointercancel']) box.addEventListener(type, leave, { passive: true });
+        if (on) paintBoot(v, saved, t, seed);
       } catch (e) {
+        window.__crystalPtrOff?.();
         box.classList.remove('has-crystal'); stopBoot();
       }
     })();

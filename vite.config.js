@@ -141,7 +141,7 @@ export default defineConfig({
           // for data-app-css. 404.html loads its small stylesheet synchronously with no flash.
           if (ctx?.filename && !ctx.filename.endsWith('index.html')) return html;
           return html.replace(
-            /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/g,
+            /<link rel="stylesheet"(?: crossorigin)? href="(\/(?:assets|src\/styles)\/[^"]+\.css)">/g,
             '<link rel="stylesheet" crossorigin href="$1" data-app-css media="print" onload="this.media=\'all\';this.dataset.loaded=\'1\'">'
               + '<noscript><link rel="stylesheet" crossorigin href="$1"></noscript>'
           );

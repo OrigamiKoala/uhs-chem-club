@@ -258,7 +258,8 @@ class Stage {
 
     // 3. Persistent Ship Scene
     // Yield a macrotask so queued pointer events can reach the loading crystal worker between heavy boot steps.
-    await new Promise(r => setTimeout(r, 0));
+    const yieldInput = () => new Promise(r => setTimeout(r, 0));
+    await yieldInput();
     this.shipScene = new THREE.Scene();
     this.shipScene.background = new THREE.Color(0x020203);
 
@@ -270,7 +271,7 @@ class Stage {
     this.shipScene.environmentIntensity = 0.42;
     pmrem.dispose();
 
-    await new Promise(r => setTimeout(r, 0));
+    await yieldInput();
 
     // Lighting rig: atmospheric bounce + forward canopy starlight + personal inspection light
     const hemiLight = new THREE.HemisphereLight(0x8faac8, 0x2e3544, 1.85);
@@ -299,13 +300,15 @@ class Stage {
     this.starfield = createStarfield(starCount, 600);
     this.shipScene.add(this.starfield);
 
-    await new Promise(r => setTimeout(r, 0));
+    await yieldInput();
 
-    // Ship Interior Model
-    this.shipInterior = new ShipInterior(this.shipScene);
+    // Ship Interior Model (time-sliced so pointermove stays responsive during boot)
+    this.shipInterior = await ShipInterior.createAsync(this.shipScene, yieldInput);
     if (this.shipInterior.lightSources.length) {
       this.shipLightPool.sources = this.shipInterior.lightSources;
     }
+
+    await yieldInput();
 
     // Sync in-world 3D displays with session state
     const syncShipDisplays = () => {
@@ -379,7 +382,9 @@ class Stage {
       shipCeilingHeight
     );
 
+    await yieldInput();
     this.fpsControls?.setWalkGrid(this.walkGridFor(this.shipInterior));
+    await yieldInput();
 
     // The Avalon's flights between worlds (T4): turning to the canopy, the
     // jump, the approach, the landing and the walk out through the airlock.
@@ -487,7 +492,9 @@ class Stage {
 
     // 6. Build the ship's shaders under the loading plate (a slice at a time, gpu/renderer.js warmCompile), then
     // warm the post-effects passes (GTAO + TRAA) before starting the loop so frame 1 never stalls on offscreen pipelines.
+    await yieldInput();
     await warmCompile(this.renderer, this.shipScene, this.camera).catch(() => {});
+    await yieldInput();
     this.post?.warm(this.shipScene, this.camera);
     this.renderer.setAnimationLoop(this.render.bind(this));
   }

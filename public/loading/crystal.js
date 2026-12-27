@@ -26,6 +26,7 @@ const CL = 0;
 
 const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 const siteAt = (i, j, k) => ((i + HALF) * SIDE + j + HALF) * SIDE + k + HALF;
+const CENTER = siteAt(0, 0, 0);
 const POS = [];
 const KIND = new Uint8Array(SITES);
 const NEAR = new Int16Array(SITES * 6).fill(-1);
@@ -174,6 +175,19 @@ export class Crystal {
 
   /** Send a loose ion to the best open site it can reach without crossing the crystal. */
   join() {
+    if (this.count === 0) {
+      if (this.taken[CENTER]) return false;
+      let best = null, bestD = Infinity;
+      for (const f of this.free) {
+        if (f.kind !== KIND[CENTER] || f.to >= 0 || f.rest > 0) continue;
+        const d = Math.hypot(f.x, f.y, f.z);
+        if (d < bestD) { best = f; bestD = d; }
+      }
+      if (!best) return false;
+      best.to = CENTER;
+      this.taken[CENTER] = 1;
+      return true;
+    }
     const sites = [];
     let sum = 0;
     for (let s = 0; s < SITES; s++) {
@@ -243,10 +257,11 @@ export class Crystal {
 
   loosen(dt) {
     if (!this.hot) return;
-    for (let s = 0; s < SITES && this.count > LEAST; s++) {
+    for (let s = 0; s < SITES && this.count > 0; s++) {
       if (!this.occ[s] || this.heat[s] < 0.3) continue;
-      const over = this.heat[s] - 0.085 * this.contacts(s);
-      if (over > 0 && this.contacts(s) < 6 && this.rand() < over * 20 * dt) this.release(s);
+      const c = this.contacts(s);
+      const over = this.heat[s] - 0.085 * c;
+      if (over > 0 && c < 6 && this.rand() < over * 20 * dt) this.release(s);
     }
   }
 
@@ -274,12 +289,14 @@ export class Crystal {
         if (gap > 0) { const k = gap * 40 * dt / d; f.vx += dx * k; f.vy += dy * k; f.vz += dz * k; if (g.to < 0) { g.vx -= dx * k; g.vy -= dy * k; g.vz -= dz * k; } }
       }
       // Kept off the crystal's faces until a site takes it.
-      const l = this.local(f.x, f.y, f.z), ax = l.map(Math.abs), m = Math.max(...ax);
-      if (m < wall + 0.5) {
-        const e = [0, 0, 0], i = ax.indexOf(m);
-        e[i] = Math.sign(l[i]) || 1;
-        const o = this.world(...e), k = (wall + 0.5 - m) * 34 * dt;
-        f.vx += o[0] * k; f.vy += o[1] * k; f.vz += o[2] * k;
+      if (this.count > 0) {
+        const l = this.local(f.x, f.y, f.z), ax = l.map(Math.abs), m = Math.max(...ax);
+        if (m < wall + 0.5) {
+          const e = [0, 0, 0], i = ax.indexOf(m);
+          e[i] = Math.sign(l[i]) || 1;
+          const o = this.world(...e), k = (wall + 0.5 - m) * 34 * dt;
+          f.vx += o[0] * k; f.vy += o[1] * k; f.vz += o[2] * k;
+        }
       }
       f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt;
       const out = Math.abs(f.x) > b.x + 1.2 || Math.abs(f.y) > b.y + 1.2;
@@ -293,7 +310,8 @@ export class Crystal {
   /** Pulled in by the opposite charges round its site, faster as it nears. True once it has joined. */
   approach(f, dt) {
     const s = f.to;
-    if (this.contacts(s) === 0 || this.heatRound(s) > 0.6) { this.taken[s] = 0; f.to = -1; return false; }
+    const isNucleus = s === CENTER && this.count === 0;
+    if ((!isNucleus && this.contacts(s) === 0) || this.heatRound(s) > 0.6) { this.taken[s] = 0; f.to = -1; return false; }
     const p = this.world(...POS[s]), n = this.world(...this.outward(s));
     let dx = p[0] - f.x, dy = p[1] - f.y, dz = p[2] - f.z;
     const d = Math.hypot(dx, dy, dz);
@@ -546,7 +564,28 @@ export class Painter {
     }
   }
 
-  /** Rubbing at (x, y) in CSS pixels heats and jolts ions under the pointer, and stirs nearby free ions. */
+  /** Push floating free ions radially away from the pointer at (x, y) in CSS pixels. */
+  repelFree(model, x, y, strength) {
+    if (!model.free.length || strength <= 0) return;
+    const px = x * this.scale, py = y * this.scale;
+    const r = Math.max(this.unit * 3.4, 90 * this.scale);
+    for (const f of model.free) {
+      if (f.to >= 0) continue;
+      const k = this.pixel ? this.unit : this.unit * EYE / (EYE - f.z);
+      const sx = this.cx + f.x * k, sy = this.cy - f.y * k;
+      const ddx = sx - px, ddy = sy - py, d = Math.hypot(ddx, ddy);
+      if (d >= r) continue;
+      const t = d / r, w = 1 - t * t;
+      let nx, ny;
+      if (d > 1e-3) { nx = ddx / d; ny = -ddy / d; }
+      else { const a = model.rand() * 6.283; nx = Math.cos(a); ny = Math.sin(a); }
+      const push = strength * w;
+      f.vx += nx * push;
+      f.vy += ny * push;
+    }
+  }
+
+  /** Rubbing at (x, y) in CSS pixels heats and jolts ions under the pointer, and pushes nearby free ions away. */
   rub(model, x, y, amount, vx = 0, vy = 0) {
     const px = x * this.scale, py = y * this.scale, r = Math.max(this.unit * 2.8, 52 * this.scale);
     const kickScale = Math.min(26, Math.hypot(vx, vy) * 0.55 + amount * 22);
@@ -558,42 +597,27 @@ export class Painter {
       const d = Math.hypot(b.x - px, b.y - py) / r;
       if (d >= 1) continue;
       const w = 1 - d * d;
-      if (b.s >= 0 && model.occ[b.s] && b.z > -0.8) {
-        model.heat[b.s] = Math.min(1.35, model.heat[b.s] + amount * w);
+      if (b.s >= 0 && model.occ[b.s]) {
+        const zw = b.z >= 0 ? 1 : Math.max(0.4, 1 + b.z / (model.far + 1.5));
+        model.heat[b.s] = Math.min(1.35, model.heat[b.s] + amount * w * zw);
         model.hot = true;
         if (kickScale > 0.1) {
           const q = b.s * 3;
+          const kw = kickScale * w * zw;
           if (localDir) {
-            model.vel[q] += localDir[0] * kickScale * w;
-            model.vel[q + 1] += localDir[1] * kickScale * w;
-            model.vel[q + 2] += localDir[2] * kickScale * w;
+            model.vel[q] += localDir[0] * kw;
+            model.vel[q + 1] += localDir[1] * kw;
+            model.vel[q + 2] += localDir[2] * kw;
           } else {
             const out = model.outward(b.s);
-            model.vel[q] -= out[0] * kickScale * w * 0.7;
-            model.vel[q + 1] -= out[1] * kickScale * w * 0.7;
-            model.vel[q + 2] -= out[2] * kickScale * w * 0.7;
+            model.vel[q] -= out[0] * kw * 0.7;
+            model.vel[q + 1] -= out[1] * kw * 0.7;
+            model.vel[q + 2] -= out[2] * kw * 0.7;
           }
         }
       }
     }
-    if (model.free.length && (dirLen > 0.5 || amount > 0.05)) {
-      const fpx = (px - this.cx) / this.unit, fpy = (this.cy - py) / this.unit;
-      const fr = r / this.unit * 1.5;
-      for (const f of model.free) {
-        if (f.to >= 0) continue;
-        const ddx = f.x - fpx, ddy = f.y - fpy, dd = Math.hypot(ddx, ddy) / fr;
-        if (dd >= 1) continue;
-        const w = 1 - dd * dd;
-        if (dirLen > 0.5) {
-          f.vx += dxw * Math.min(11, dirLen * 0.38) * w;
-          f.vy += dyw * Math.min(11, dirLen * 0.38) * w;
-        } else {
-          const l = Math.hypot(ddx, ddy) || 1;
-          f.vx += (ddx / l) * 5.2 * w;
-          f.vy += (ddy / l) * 5.2 * w;
-        }
-      }
-    }
+    this.repelFree(model, x, y, Math.min(12, 4.5 + dirLen * 0.28 + amount * 4));
   }
 }
 
@@ -624,6 +648,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
     const dt = Math.min(0.035, Math.max(0.001, elapsed / 1000));
     last = t0;
     if (hand?.down) painter.rub(model, hand.x, hand.y, dt * 2.2);
+    else if (hand) painter.repelFree(model, hand.x, hand.y, dt * 28);
     // Two substeps keep the ion arrival spring (-420 * off) well inside Euler stability.
     model.step(dt / 2); model.step(dt / 2);
     paint(dt);
@@ -648,8 +673,19 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
       painter.frame(model, 9);
       model.fill(typeof m.seed === 'number' ? seeded(m.seed) : undefined);
       if (model.full) model.reset();
+      if (m.ptr && !still) {
+        const cw = painter.w / painter.scale || 1, ch = painter.h / painter.scale || 1;
+        model.wantTiltX = clamp((m.ptr.x / cw - 0.5) * 0.9, -0.45, 0.45);
+        model.wantTiltY = clamp((m.ptr.y / ch - 0.5) * 0.56, -0.28, 0.28);
+        model.tiltX = model.wantTiltX * 0.5;
+        model.tiltY = model.wantTiltY * 0.5;
+        hand = { x: m.ptr.x, y: m.ptr.y, down: Boolean(m.ptr.down) };
+      }
       if (still && on) grow(STILL_SECONDS);
       paint(still ? 9 : 0.016);
+      if (m.ptr && !still && (m.ptr.move || m.ptr.down)) {
+        painter.rub(model, m.ptr.x, m.ptr.y, m.ptr.down ? 0.45 : 0.22, 0, 0);
+      }
       self.postMessage('ready');
       if (on && !still) { last = performance.now(); ask(); }
     } else if (!painter) {

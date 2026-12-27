@@ -675,7 +675,7 @@ export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   });
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { slice = 64, screen = false, hidden = false } = {}) {
+async function warmCompileNow(renderer, scene, camera, root, { slice = 16, screen = false, hidden = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -750,6 +750,7 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
         if (borrowed) scene.remove(borrowed);
       }
       await done;
+      if (i + slice < group.length) await new Promise(r => setTimeout(r, 0));
     }
   }
 }
