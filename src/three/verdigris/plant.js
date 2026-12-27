@@ -16,6 +16,7 @@
  * Every builder takes the world and returns a group (or null); `userData.colliders` and `userData.movers` are read.
  */
 
+import { onWorks } from './works/works-plan.js';
 import * as THREE from 'three';
 import { turnedGeometry } from '../kettle/kit.js';
 import { WATER, DECK, fortDistance } from './fort-plan.js';
@@ -193,7 +194,7 @@ export function buildClutter(w) {
 export function buildDrift(w) {
   const plan = w.plan, g = new THREE.Group(), r = rng(0xd21f7), at = [];
   g.name = 'drift';
-  const free = (x, z, d) => !plan.structureAt(x, z) && Math.abs(fortDistance(x, z)) > d + 2.2 && plan.volumes.every(v => x < v.rect.minX - d || x > v.rect.maxX + d || z < v.rect.minZ - d || z > v.rect.maxZ + d);
+  const free = (x, z, d) => !plan.structureAt(x, z) && !onWorks(x, z, d) && Math.abs(fortDistance(x, z)) > d + 2.2 && plan.volumes.every(v => x < v.rect.minX - d || x > v.rect.maxX + d || z < v.rect.minZ - d || z > v.rect.maxZ + d);
   for (let i = 0; i < 900 && at.length < 46; i++) {
     const v = plan.openVols[Math.floor(r() * plan.openVols.length)].rect, a = r() * 6.283, d = 2 + r() * 13;
     const x = (v.minX + v.maxX) / 2 + Math.cos(a) * (d + (v.maxX - v.minX) / 2), z = (v.minZ + v.maxZ) / 2 + Math.sin(a) * (d + (v.maxZ - v.minZ) / 2);

@@ -41,14 +41,15 @@
  *  - INSIDE IS COVERED: at every bench the sun and at least 0.65 of the sky are taken away; on the boardwalks nothing is;
  *  - THE WAY IS LED AND LIT: the guide's route to every bench stays on the walk, goes in by the room's door, and no metre
  *    of it is more than 12 m from a lamp;
- *  - the world costs at most 566 draws and 900k triangles.
+ *  - nothing of the great works hangs in the air, stands on the walk, leaves its plot, or stands where the ship is parked.
+ *  - the world costs at most 860 draws and 1.95M triangles (566 and 900k until the great works: `docs/plans/verdigris-grand-works.md`).
  */
 
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { checkVerdigrisData } from './lib/verdigris-data-checks.mjs';
-import { HOST_PLAN, LANE, APPROACH, hostExtent, toWorld } from '../src/three/verdigris/host-plan.js';
+import { HOST_PLAN, LANE, APPROACH, WALL_IN, hostExtent, toWorld } from '../src/three/verdigris/host-plan.js';
 import { makeFortPlan, WALK, ARENA, ROOMS, SPAWN, WATER, DECK, MAX_RUN, FORT } from '../src/three/verdigris/fort-plan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -383,10 +384,12 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
           total.union(bx);
           if (bx.max.y > room.top + (room.shell === 'hall' ? 4.6 : 0.6) && !through) through = `${o.name || 'a part'} reaches ${(bx.max.y).toFixed(2)} m over the floor, through its roof`;
         });
+        // Nothing of a host may pass its walls. `hostExtent` is where the walls' colliders stand, WALL_IN out from their faces: the room's great
+        // fitting (`works/fittings.js`) is bolted to the face itself, so the face is the line.
         const [x0, x1, z0, z1] = hostExtent(p);
         let touched = 0;
         for (const [name, got, want, dir] of [['left', total.min.x, x0, -1], ['right', total.max.x, x1, 1], ['back', total.min.z, z0, -1], ['door', total.max.z, z1, 1]]) {
-          if (dir * (got - want) > 0.1) off.push(`${site.id} (${p.room}) stands ${(dir * (got - want)).toFixed(2)} m past its ${name}`);
+          if (dir * (got - want) > WALL_IN + 0.01) off.push(`${site.id} (${p.room}) stands ${(dir * (got - want)).toFixed(2)} m past its ${name}`);
           if (name !== 'door' && dir * (want - got) < 2.5) touched++;
         }
         if (touched < 3) off.push(`${site.id} (${p.room}) reaches only ${touched} of its room's three walls: the room is not furnished, the bench is standing in it`);
@@ -439,6 +442,41 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
       built.update(0.5, new THREE.Vector3(...SPAWN));
       const after = built.M.water.map?.offset.y ?? null;
       check(Boolean(fall) && fall.userData.noMerge && built.movers.length >= 1 && (before === null || after !== before), `${built.movers.length} mover(s): the pump's discharge pours into the moat; the swamp's skin drifts`, 'the discharge does not move, or was baked');
+    }
+
+    /* THE GREAT WORKS (`works/`): each held up from the bed or by the fort, each on its own plot, none on the walk, none in the parked ship. */
+    {
+      const { PLOTS } = await import('../src/three/verdigris/works/works-plan.js');
+      const groups = built.works.all.flatMap(a => a.groups), parts = [], forts = plan.structures().map(s => s.rect);
+      built.scene.updateMatrixWorld(true);
+      for (const top of groups) top.traverse(o => { for (const [list, thin] of [[o.userData.partBoxes, false], [o.userData.linkBoxes, true]]) for (const pb of list || []) parts.push({ raw: pb.clone().applyMatrix4(o.matrixWorld), box: pb.clone().applyMatrix4(o.matrixWorld).expandByScalar(0.08), name: top.name, held: false, thin }); });
+      const up = parts.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, grid = new Map(), CELL = 6;
+      const meets = (b, r, g = 0.4) => b.max.x > r[0] - g && b.min.x < r[1] + g && b.max.z > r[2] - g && b.min.z < r[3] + g;
+      parts.forEach((p, i) => {
+        const b = p.box;
+        // The bed or the water carries it (what floats is a hull, a raft or a cask); or it is built into the fort.
+        if (b.min.y <= -0.2) p.held = true;
+        else for (const x of [b.min.x, b.max.x]) for (const z of [b.min.z, b.max.z]) if (b.min.y <= built.getTerrainHeight(x, z) + 0.12) p.held = true;
+        if (forts.some(r => meets(b, r))) p.held = true;
+        for (let gx = Math.floor(b.min.x / CELL); gx <= Math.floor(b.max.x / CELL); gx++) for (let gz = Math.floor(b.min.z / CELL); gz <= Math.floor(b.max.z / CELL); gz++) {
+          const k = `${gx},${gz}`; if (!grid.has(k)) grid.set(k, []);
+          for (const q of grid.get(k)) if (parts[q].box.intersectsBox(b)) up[find(q)] = find(i);
+          grid.get(k).push(i);
+        }
+      });
+      const held = new Set(parts.map((p, i) => (p.held ? find(i) : -1))), loose = new Map(), at = b => b.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ');
+      parts.forEach((p, i) => { const q = find(i); if (!p.thin && !held.has(q) && !loose.has(q)) loose.set(q, `${p.name}: a part at (${at(p.box)}) touches nothing that stands`); });
+      check(parts.length > 1500 && loose.size === 0, `nothing hangs in the air: ${parts.filter(p => !p.thin).length} solid parts of ${groups.length} great works, each held up by the bed, the water or the fort`, `${parts.length} parts, ${loose.size} loose:\n         ${[...loose.values()].slice(0, 30).join('\n         ')}`);
+      const walkOn = [], decks = plan.volumes.filter(v => v.kind !== 'room');
+      for (const p of parts) { if (p.thin) continue; const b = p.raw; for (const v of decks) { const f = v.floor, top = Math.max(f.y0, f.y1 ?? f.y0) + 2.4, low = Math.min(f.y0, f.y1 ?? f.y0) + 0.05; if (b.max.y > low && b.min.y < top && b.max.x > v.rect.minX + 0.02 && b.min.x < v.rect.maxX - 0.02 && b.max.z > v.rect.minZ + 0.02 && b.min.z < v.rect.maxZ - 0.02 && walkOn.length < 12) walkOn.push(`${p.name} at (${at(b)}) in ${v.id}`); } }
+      check(walkOn.length === 0, 'no part of them is in the walk, or less than 2.4 m over it', `in the walk:\n         ${walkOn.join('\n         ')}`);
+      const X = await import('../src/three/ship-exterior.js'), w = new VerdigrisWorld(null), pad = world.landmarks.find(l => l.asset === 'landing-pad').pos;
+      const land = X.solveLanding(w, X.landingPrefsFor(w)), floor = w.getTerrainHeight(land.x, land.z);
+      check(Math.hypot(land.x - pad[0], land.z - pad[2]) < 14, `the Avalon lands on her stage (${land.x.toFixed(1)}, ${land.z.toFixed(1)})`, `something with a collider has pushed the landing to (${land.x.toFixed(1)}, ${land.z.toFixed(1)})`);
+      const hull = X.shipWorldColliders(land).filter(b => b.minX !== undefined).map(b => new THREE.Box3(new THREE.Vector3(b.minX, floor + 0.4, b.minZ), new THREE.Vector3(b.maxX, floor + 9, b.maxZ)));
+      const met = parts.filter(p => !p.thin && hull.some(h => h.intersectsBox(p.raw))).map(p => `${p.name} at (${at(p.raw)})`);
+      check(hull.length > 0 && met.length === 0, `nothing of the works stands in the parked ship (${Object.keys(PLOTS).length} plots)`, `drawn through the parked ship: ${met.slice(0, 8).join('; ')}`);
+      w.dispose();
     }
 
     /* EVERY BENCH HOST HOLDS THE BAY, and the leaned-in view from each (plan bench-tabletop.md section 2.6). */
@@ -540,7 +578,7 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
       const out = built.cover.at(sp[0], sp[1], sp[2]);
       if (out.sun > 0 || out.sky > 0) bad.push('the spawn, on the landing stage, is covered');
       let unpatched = 0;
-      built.scene.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && !o.material.userData.worldCover) unpatched++; });
+      built.scene.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && !o.material.userData.worldCover && !o.material.userData.noWorldCover) unpatched++; });
       if (unpatched) bad.push(`${unpatched} meshes' materials never had the cover mask`);
       check(bad.length === 0, `the sun and most of the sky are taken out of every room, door, stair and the gate passage (${spec.boxes.length} boxes); the sun comes in at the ${spec.openings.length} doors that face it; the boardwalks keep all of it`, bad.join('\n         '));
     }
@@ -596,7 +634,7 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
         const g = o.geometry;
         if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
       });
-      check(draws <= 566 && tris <= 900000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 566 and 900k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      check(draws <= 860 && tris <= 1950000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 860 and 1950k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
       again.dispose();
     }
     built.dispose();
