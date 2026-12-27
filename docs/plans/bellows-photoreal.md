@@ -65,7 +65,7 @@ time has been measured on a real GPU.
 Phones and browsers without WebGPU build the light version (`lib/lite.js`): 1,340,000 triangles, the same floors, colliders and lamps (`verify:lite`).
 
 Traps met: a skin laid from the world slides over a thing that moves, so `moving` gives it a twin laid on its own uvs; a cell of any finite size splits a thing
-built about the origin into four meshes, so pass `cell: Infinity`; the far cloud has troughs 20 m under `SEA`, so what stands out there goes down past them.
+built about the origin into four meshes, so pass `cell: Infinity`; the far cloud has troughs 20 m under `SEA`, so what stands out there goes down past them; Brinewire builds with `bellows/parts.js` too, so a change there needs its map re-baked as well.
 
 ## Checked
 
