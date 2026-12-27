@@ -40,7 +40,7 @@ Stills were looked at in the software WebGL 2 build only. The desktop WebGPU pic
 headless Chromium's software WebGPU loses its device while drawing the ship. All 105 of Ember's WGSL modules were compiled by Chromium; the only
 error is one that untouched worlds show too, from the flat stand-in `verify:shaders` uses for the environment map. If the rooms look too bright there, `adaptEye` in `ember.js` is the number to turn.
 
-Left as it was on purpose: the plain pipe and valve by the first road belong to the filmed opening scene (`three/mystery/`).
+The plain pipe and valve by the first road (`three/mystery/`) was dressed on 2026-12-27 with the great works (`ember-grand-works.md`).
 
 ## Remaking the files
 

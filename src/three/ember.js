@@ -22,7 +22,7 @@ import { createEmberSkyDome, createEmberLights, createEmberEnvironment, applyEmb
 import { prepare, fetchSkins } from './ember/pictures.js';
 import { wearSkin, applyAsh } from './ember/skin.js';
 import { makeCalderaPlan, LAKE_Y, LEVEL } from './ember/caldera-plan.js';
-import { buildCalderaShells, buildCalderaVista } from './ember/terrain.js';
+import { buildCalderaShells } from './ember/terrain.js';
 import { buildEmberLand } from './ember/land.js';
 import { emberGroundMaterial } from './ember/ground-real.js';
 import { buildScarps } from './ember/scarps.js';
@@ -33,18 +33,17 @@ import {
   buildFumarole, buildSulphurMound, buildMudPot, buildGeyser, buildSinterTerrace, buildLavaLobe,
   buildProbeStake
 } from './ember/field.js';
-import {
-  buildWellhead, buildSeparator, buildSilencerPair, buildCoolingCells, buildTransformer,
-  buildPylon, buildCommsMast, buildLandingPad, buildHabitat, buildSiphonManifold,
-  buildLampPost, buildPipes, buildPowerLines
-} from './ember/plant.js';
-import { yawPoint } from './ember/kit.js';
+import { buildSeparator, buildSilencerPair, buildLandingPad, buildSiphonManifold, buildPowerLines } from './ember/plant.js';
+import { buildWorks, workMaterials, worksView, lightly, FOOTPRINTS } from './ember/works/index.js';
+import { buildLandmarks, buildMains, UPGRADED } from './ember/works/landmarks.js';
+import { yawPoint, rockGeometry } from './ember/kit.js';
 import { HOST_BUILDERS } from './ember/stations.js';
 import { createEmberEffects } from './ember/effects.js';
 import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { isLite } from './lib/lite.js';
 
 export { prepare };
 
@@ -77,6 +76,8 @@ export class EmberReachWorld {
     this.benchesOpen = 0;
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // Drawn where every triangle costs (a phone, WebGL 2): the works leave out what is only seen from beside it.
+    this.lite = isLite(renderer);
 
     this.plan = makeCalderaPlan();
     this.field = this.plan;
@@ -89,6 +90,7 @@ export class EmberReachWorld {
     this.initPlant();
     this.initHosts();
     buildEmberClutter(this);
+    this.works = buildWorks(this);
     this.initEffects();
     this.initLampPool();
     this.initCover();
@@ -99,6 +101,12 @@ export class EmberReachWorld {
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/ember.js`).
     this.crew = attachCrew(this, 'ember');
     this.initPacks();
+  }
+
+  /** What the story leaves lying about (`mystery/props.js`) is made of what the place is made of. */
+  propCoats() {
+    const M = this.M;
+    return { steel: M.lagging, darkSteel: M.darkSteel, rust: M.rusted, copper: M.copper, zinc: M.galv, wood: M.timber, canvas: M.canvasT, rubber: M.rubber, concrete: M.concrete, rock: M.basaltR, salt: M.rime, frost: M.rime, [`paint:${0x8c2a1e}`]: M.paintRed, boulder: r => rockGeometry(r, Math.round(r * 1000)) };
   }
 
   own(...objs) {
@@ -196,6 +204,9 @@ export class EmberReachWorld {
     M.shellSteel = skin('tallow:steel', { color: 0x9a948c, metalness: 0.35, ash: 0.4 });
     M.shellRusted = skin('tallow:drum', { color: 0xf0d8c4, metalness: 0.2, ash: 0.4 });
 
+    // The great works' (`ember/works/index.js`).
+    Object.assign(M, workMaterials(this));
+
     for (const m of Object.values(M)) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
@@ -274,12 +285,8 @@ export class EmberReachWorld {
     this.scene.add(this.shells);
 
     // The rock: scanned faces in the scarps, and what has fallen from them.
-    this.scarps = buildScarps(this.ctx, this.plan, this.data, { keepOff: this.data.sites.map(k => ({ x: k.pos[0], z: k.pos[2], radius: 4 })) });
+    this.scarps = buildScarps(this.ctx, this.plan, this.data, { keepOff: [...this.data.sites.map(k => ({ x: k.pos[0], z: k.pos[2], radius: 4 })), ...FOOTPRINTS] });
     this.scene.add(this.scarps);
-
-    // Far-country volcanic and geothermal landmarks (one per quarter of the horizon).
-    this.vista = buildCalderaVista(this.ctx, this.plan);
-    this.scene.add(this.vista);
 
     // The lava lake in the caldera floor, 20 m below the plant terrace.
     const L = this.data.lake;
@@ -296,10 +303,18 @@ export class EmberReachWorld {
      LANDMARKS & PLANT
      ====================================================================== */
 
+  /** The landmarks that are great works' own (`ember/works/landmarks.js`): their bodies are added here, one group a kind; the empty at each place is returned. */
+  landmarkWorks() {
+    const list = this.data.landmarks.filter(lm => UPGRADED.has(lm.asset) && (lm.minTier !== 'T4' || tierAtLeast('T4'))).map(lm => ({ lm, y: this.getTerrainHeight(lm.pos[0], lm.pos[2]) }));
+    const { groups, nodes } = lightly(this, () => buildLandmarks(worksView(this), list));
+    for (const g of groups) this.scene.add(g);
+    return new Map(nodes.map(({ lm, node }) => [lm, node]));
+  }
+
   initLandmarks() {
     const ctx = this.ctx;
     let seed = 1;
-    let posts = 0;
+    const built = this.landmarkWorks();
     for (const lm of this.data.landmarks) {
       if (lm.minTier === 'T4' && !tierAtLeast('T4')) continue;
       const y = this.getTerrainHeight(lm.pos[0], lm.pos[2]);
@@ -312,18 +327,11 @@ export class EmberReachWorld {
         case 'sinter-terrace': node = buildSinterTerrace(ctx, lm, seed++); break;
         case 'lava-lobe': node = buildLavaLobe(ctx, lm, seed++); break;
         case 'probe-stake': node = buildProbeStake(ctx, lm, seed++); break;
-        case 'wellhead': node = buildWellhead(ctx); break;
         case 'separator': node = buildSeparator(ctx); break;
         case 'silencer-pair': node = buildSilencerPair(ctx); break;
-        case 'cooling-cells': node = buildCoolingCells(ctx); break;
-        case 'transformer': node = buildTransformer(ctx); break;
-        case 'pylon': node = buildPylon(ctx); break;
-        case 'comms-mast': node = buildCommsMast(ctx); break;
         case 'landing-pad': node = buildLandingPad(ctx, this.plan); break;
-        case 'habitat': node = buildHabitat(ctx); break;
         case 'siphon-manifold': node = buildSiphonManifold(ctx); break;
-        case 'lamp-post': node = buildLampPost(ctx, posts++); break;
-        default: node = null;
+        default: node = built.get(lm) || null;
       }
       if (!node) continue;
       // Landing pad sits on Level 0 (its geometry adds PAD_TOP on top of its y origin).
@@ -349,7 +357,7 @@ export class EmberReachWorld {
   }
 
   initPlant() {
-    const pipes = buildPipes(this.ctx, this.data.pipes, this.plan);
+    const pipes = lightly(this, () => buildMains(worksView(this), this.data.pipes));
     this.scene.add(pipes.group);
     this.pipeColliders = pipes.colliders;
 
@@ -481,7 +489,7 @@ export class EmberReachWorld {
     this.effects = createEmberEffects({
       heightAt: (x, z) => this.getTerrainHeight(x, z),
       t4: this.t4,
-      vents: [...this.vents, ...this.hostVents, ...fume],
+      vents: [...this.vents, ...this.hostVents, ...this.works.vents, ...fume],
       geyser: this.geyserVent,
       spring: null,
       renderer: this.renderer
@@ -524,7 +532,7 @@ export class EmberReachWorld {
       if (node === this.effects?.group) continue;
       bake(node);
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { cell: this.lite ? 200 : 110 }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -560,6 +568,7 @@ export class EmberReachWorld {
     for (const c of this.siteColliders) this.colliders.push(c);
     for (const c of this.clutterColliders || []) this.colliders.push(c);
     for (const c of this.pipeColliders) this.colliders.push(c);
+    for (const c of this.works.colliders) this.colliders.push(c);
   }
 
   /* ======================================================================
@@ -602,6 +611,7 @@ export class EmberReachWorld {
         o.scale.set(Math.max(0.01, s), Math.max(0.01, s * 0.8), Math.max(0.01, s));
       }
     }
+    this.works.update(this.elapsed, delta, cameraPos);
     if (this.M.water.normalMap) this.M.water.normalMap.offset.set(this.elapsed * 0.006, this.elapsed * 0.004);
     this.M.magma.userData.time.value = this.elapsed;
     this.lanternMat.emissiveIntensity = 3 + Math.sin(this.elapsed * 1.3) * 0.15;
