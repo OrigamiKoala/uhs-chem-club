@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { kit } from '../lib/lite.js';
+import { quadGround } from '../lib/quad-ground.js';
 import { fbm, HOLLOW, POTHOLE, PAD } from './canyon-plan.js';
 import { rockGeometries } from './rock-mesh.js';
 import { rockFile } from './pictures.js';
@@ -57,29 +58,10 @@ export function makeDrawnHeight(field, plan) {
   };
 }
 
-/**
- * The ground's cells: squares of 1 m on the walk and twelve metres round it, doubling outward to 32 m at the horizon, no cell more than twice its neighbour.
- * A cell beside smaller ones is a fan through their corners, so there is no crack. @returns {{pts: number[][], index: Uint32Array}}
- */
-function groundCells(plan, cx, cz) {
-  const R = 1024, leaves = new Map(), id = (x, z, s) => `${x},${z},${s}`, x0 = cx - R, z0 = cz - R;
-  const want = (x, z, s) => { const d = Math.max(0, -plan.sample(x + s / 2, z + s / 2).depth - s * 0.71) * (kit.lite ? 1.35 : 1); return d < 12 ? 1 : d < 26 ? 2 : Math.max(4, Math.min(32, d / 13)); };
-  const split = (x, z, s) => { if (s > 1 && s > want(x, z, s)) { const h = s / 2; split(x, z, h); split(x + h, z, h); split(x, z + h, h); split(x + h, z + h, h); } else leaves.set(id(x, z, s), [x, z, s]); };
-  split(x0, z0, R * 2);
-  const has = (x, z, s) => leaves.has(id(x0 + Math.floor((x - x0) / s) * s, z0 + Math.floor((z - z0) / s) * s, s));
-  // No neighbour more than twice as big: such a one is split, and looked at again.
-  let look = [...leaves.values()];
-  while (look.length) {
-    const next = []; for (const [x, z, s] of look) { if (!leaves.has(id(x, z, s))) continue; for (const [px, pz] of [[x - 0.5, z], [x + s + 0.5, z], [x, z - 0.5], [x, z + s + 0.5]]) for (let b = s * 4; b <= 64; b *= 2) { const bx = x0 + Math.floor((px - x0) / b) * b, bz = z0 + Math.floor((pz - z0) / b) * b, k = id(bx, bz, b); if (!leaves.has(k)) continue; leaves.delete(k); const h = b / 2; for (const c of [[bx, bz, h], [bx + h, bz, h], [bx, bz + h, h], [bx + h, bz + h, h]]) { leaves.set(id(...c), c); next.push(c); } next.push([x, z, s]); } }
-    look = next;
-  }
-  const pts = [], at = new Map(), index = [], P = (x, z) => { const k = `${x},${z}`; let i = at.get(k); if (i === undefined) { at.set(k, i = pts.length); pts.push([x, z]); } return i; };
-  for (const [x, z, s] of leaves.values()) {
-    const h = s / 2, e = s + 0.25, w = [P(x, z)]; if (s > 1 && has(x - 0.25, z, h)) w.push(P(x, z + h)); w.push(P(x, z + s)); if (s > 1 && has(x, z + e, h)) w.push(P(x + h, z + s)); w.push(P(x + s, z + s)); if (s > 1 && has(x + e, z, h)) w.push(P(x + s, z + h)); w.push(P(x + s, z)); if (s > 1 && has(x, z - 0.25, h)) w.push(P(x + h, z));
-    if (w.length === 4) index.push(w[0], w[1], w[3], w[3], w[1], w[2]); else { const c = P(x + h, z + h); w.forEach((v, i) => index.push(c, v, w[(i + 1) % w.length])); }
-  }
-  return { pts, index: new Uint32Array(index) };
-}
+/** The ground's cells: squares of 1 m on the walk and twelve metres round it, doubling outward to 32 m at the horizon. */
+const groundCells = (plan, cx, cz) => quadGround({
+  cx, cz, want: (x, z, s) => { const d = Math.max(0, -plan.sample(x + s / 2, z + s / 2).depth - s * 0.71) * (kit.lite ? 1.35 : 1); return d < 12 ? 1 : d < 26 ? 2 : Math.max(4, Math.min(32, d / 13)); }
+});
 
 /** The ground to the horizon, with what the shader needs to know of each point (`skin.js` groundMaterial). */
 export function buildGroundGeometry(field, plan, { carved = true } = {}) {

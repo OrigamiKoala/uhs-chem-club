@@ -11,11 +11,13 @@
 
 import * as THREE from 'three';
 import {
-  If, float, vec2, vec3, vec4, uniform, texture, attribute, positionWorld, cameraViewMatrix, normalize, dot, max, min, abs, smoothstep, mix, clamp, select,
+  If, float, vec2, vec3, vec4, texture, attribute, positionWorld, cameraViewMatrix, normalize, dot, max, min, abs, smoothstep, mix, clamp, select,
   dFdx, dFdy, cameraPosition, length, step
 } from 'three/tsl';
 import { wardrobe } from '../scan/skin.js';
-import { sharedUniforms, addPatch } from '../gpu/patch.js';
+import { laidOn } from '../scan/laid.js';
+import { weathering } from '../scan/wear.js';
+import { addPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld, weatherNoise, optionalAttribute } from '../gpu/tsl-lib.js';
 import { picture } from './pictures.js';
 import BEDS from '../world-data/lodestone-beds.json' with { type: 'json' };
@@ -64,20 +66,7 @@ let beds = null;
 /** Dust: what the wind leaves on whatever faces up. */
 const DUST = vec3(0.285, 0.158, 0.098);
 
-/** A picture's colour and relief at `p` (world metres) on a face looking along `n`: read down the two axes it faces most, so there is no seam where a wall turns. */
-function laid(name, P, n, per, dx, dy) {
-  const C = texture(picture(`${name}_c`)), N = texture(picture(`${name}_n`)), A = abs(n);
-  const w3 = A.mul(A).mul(A).mul(A).toVar(), least = min(w3.x, min(w3.y, w3.z)); w3.assign(max(w3.sub(least).sub(0.02), 0.0)); w3.divAssign(w3.x.add(w3.y).add(w3.z).max(1e-4));
-  const c = vec3(0.0).toVar(), t = vec3(0.0).toVar(), b = float(0.0).toVar();
-  const take = (w, uvOf, along) => If(w.greaterThan(0.01), () => {
-    const u = uvOf(P).mul(per), gx = uvOf(dx).mul(per), gy = uvOf(dy).mul(per), q = N.sample(u).grad(gx, gy).rgb.toVar(), s = q.xy.mul(2.0).sub(1.0);
-    c.addAssign(C.sample(u).grad(gx, gy).rgb.mul(w)); t.addAssign(along(s).mul(w)); b.addAssign(q.b.mul(w));
-  });
-  take(w3.x, p => p.zy, s => vec3(0.0, s.y, s.x));
-  take(w3.y, p => p.xz, s => vec3(s.x, 0.0, s.y.negate()));
-  take(w3.z, p => p.xy, s => vec3(s.x, s.y, 0.0));
-  return { c, t, b };
-}
+const laid = laidOn(picture);
 
 /**
  * The canyon's rock. A mesh of it carries `tone` (near shade, open sky, stain, its kind over 8) and `wave` (how the beds roll there). `loose`: a block that has
@@ -210,28 +199,7 @@ export function applyPadPaint(mat, [cx, cz]) {
 
 /* ---------------------------------------------------------------- weather */
 
-/** What years out here do to a made thing: it drifts lighter and darker, rust and water run down what stands up (`runs`), red dust lies on what faces up (`dust`). */
-export function applyWear(mat, { drift = 0.12, runs = 0, dust = 0.6 } = {}) {
-  if (!mat || mat.userData.weathered) return mat;
-  mat.userData.weathered = true;
-  const { U: { ud, ur, uk }, share } = sharedUniforms('ls-wear', [drift, runs, dust], () => ({ ud: uniform(drift), ur: uniform(runs), uk: uniform(dust) }));
-  let S = null;
-  const at = () => S || (S = (() => {
-    const P = positionWorld, n = surfaceNormalWorld().toVar('weN'), N = abs(n), a = select(N.x.greaterThan(N.z), P.z, P.x).toVar('weA');
-    const uvw = select(N.y.greaterThan(0.7), P.xz, vec2(a, P.y)), slow = weatherNoise(uvw.mul(0.21).add(3.1)).toVar(), quick = weatherNoise(uvw.mul(1.3).add(8.4)).toVar();
-    const k = slow.mul(0.6).add(quick.mul(0.4)).sub(0.5).mul(1.7).mul(ud).add(1.0).toVar('weK');
-    if (runs > 0) k.mulAssign(float(1.0).sub(smoothstep(0.50, 0.92, weatherNoise(vec2(a.mul(3.1), P.y.mul(0.16).add(4.0))).mul(0.65).add(weatherNoise(vec2(a.mul(8.7), P.y.mul(0.3))).mul(0.35))).mul(ur).mul(smoothstep(0.55, 0.3, N.y))));
-    const lie = smoothstep(0.50, 0.92, n.y.add(quick.sub(0.5).mul(0.35))).mul(0.85).add(smoothstep(0.55, 0.9, slow).mul(0.16)).mul(uk).toVar('weD');
-    return { k, lie, quick };
-  })());
-  return addPatch(mat, {
-    key: `ls-wear:${runs > 0 ? 1 : 0}`, share,
-    setup() { S = null; },
-    color: c => { const s = at(); return vec4(mix(c.rgb.mul(s.k), DUST.mul(s.quick.mul(0.4).add(0.8)), s.lie), c.a); },
-    roughness: r => mix(r, 0.93, at().lie),
-    metalness: q => q.mul(float(1.0).sub(at().lie))
-  });
-}
+export const applyWear = weathering({ key: 'ls-wear', dust: DUST });
 
 /** Loose ore and spoil: the gravel's own shape in the ore's colour. */
 export function oreMaterial(hex, { rough = 0.85, metal = 0, scale = 0.8 } = {}) {

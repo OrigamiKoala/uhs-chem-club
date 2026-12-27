@@ -39,14 +39,14 @@ function build(World, asked) {
   for (let x = b.minX + 3; x < b.maxX; x += 8) for (let z = b.minZ + 3; z < b.maxZ; z += 8) {
     ray.set(new THREE.Vector3(x, 400, z), down);
     const h = ray.intersectObject(w.terrainMesh, false)[0];
-    ground.push({ x, z, walk: Boolean(w.plan.volumeAt ? w.plan.volumeAt(x, z) : w.plan.sample(x, z).depth > 0), y: h ? h.point.y : null });
+    ground.push({ x, z, walk: Boolean(!w.plan ? w.floorAt(x, z) !== null : w.plan.volumeAt ? w.plan.volumeAt(x, z) : w.plan.sample(x, z).depth > 0), y: h ? h.point.y : null });
   }
   const out = { lite: w.lite, tris, bad, solids, floors, lamps, ground };
   w.dispose?.();
   return out;
 }
 
-for (const [name, file, cls] of [['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld']]) {
+for (const [name, file, cls] of [['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld'], ['Cinder Halo', 'cinderhalo', 'CinderHaloWorld']]) {
   const World = (await import(`../src/three/${file}.js`))[cls];
   const full = build(World, false), light = build(World, true);
   console.log(`\n${name}`);

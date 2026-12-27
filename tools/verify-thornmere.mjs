@@ -13,7 +13,8 @@
  *   6  the country round it (`tools/lib/thornmere/country-checks.mjs`): tracks, gates, regions that come and go, the ATV driven
  *
  * The parts take a while and need nothing from each other, so each can be run alone and the suite runs them side by side:
- *   node tools/verify-thornmere.mjs [swamp|tracks|region|drive|cost]     (no name: all of them, one after another)
+ *   node tools/verify-thornmere.mjs [swamp|tracks|region|drive|cost] [region key]     (no name: all of them, one after another;
+ *   a key from `map-plan.js` REGIONS, such as `channels`, holds region, drive or cost to that one region)
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -284,7 +285,7 @@ console.log('\nThornmere — the world built in Node\n');
 
 }
 
-await runCountryChecks({ THREE, World: ThornmereWorld, data: wholeData, check, SHAPE, only });
+await runCountryChecks({ place: process.argv[3] || null, THREE, World: ThornmereWorld, data: wholeData, check, SHAPE, only });
 
 console.log(failures === 0 ? '\nALL THORNMERE CHECKS PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

@@ -142,10 +142,14 @@ export function mountPixelGame(root, opts) {
   /* ---------------------------------------------------------------- moving */
 
   const room = (x, z) => (ride?.on ? ride.fits(x, z) : place.walkable(x, z));
+  /** In steps of a quarter metre at most, so something fast goes right up to a wall instead of stopping a stride short of it. */
   function tryMove(dx, dz) {
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25)), sx = dx / n, sz = dz / n;
     let moved = false;
-    if (dx && room(player.x + dx, player.z)) { player.x += dx; moved = true; }
-    if (dz && room(player.x, player.z + dz)) { player.z += dz; moved = true; }
+    for (let i = 0; i < n; i++) {
+      if (sx && room(player.x + sx, player.z)) { player.x += sx; moved = true; }
+      if (sz && room(player.x, player.z + sz)) { player.z += sz; moved = true; }
+    }
     return moved;
   }
 

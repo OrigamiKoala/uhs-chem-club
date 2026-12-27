@@ -25,7 +25,7 @@
  *   ligar/effects.js     the moving air: ash, grit, smoke, sparks
  *   ligar/mine-plan.js   the hills and the workings driven into them, as plain data and functions
  *   ligar/mine.js        the rock, the sets, the rail and the lamps of those workings
- *   ligar/stations.js    the nine hosts: the piece of the quarry or the mine each bench is built into
+ *   ligar/hosts.js       the nine hosts: the piece of the quarry or the mine each bench is built into
  *   this file            the plant, physics and state
  *
  * WHAT IS HERE, AND WHY IT IS HERE
@@ -55,11 +55,9 @@
  * is. The cut is a real excavation: the terrain mesh has a hole in it, the pit
  * is built as geometry, and `getTerrainHeight` resolves the ramp.
  *
- * LIGHT: nothing here blooms. The sun is low, red with dust and about to go;
- * the only emissive surfaces in the whole world are the forge in the ore drift, the
- * luminaires, the mast lamps and one indicator per bench — and the luminaires
- * share a pool of three real lights (lamp-pool.js), because a PointLight is
- * shaded on every pixel of the quarry whether it reaches it or not.
+ * LOOK: every surface is a photograph and every loose stone a scan (`ligar/wardrobe.js`, `docs/plans/ligar-photoreal.md`), under a photographed sky that
+ * also lights it. Nothing blooms: the only emissive surfaces are the forge in the ore drift, the lamps and one indicator per bench, and the lamps share a
+ * pool of three real lights (lamp-pool.js) where the renderer has no clustered lighting.
  */
 
 import * as THREE from 'three';
@@ -68,43 +66,48 @@ import ligarData from './world-data/ligar.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { buildBayBench } from './bench-bay.js';
 import {
-  platedMetal, treadPlate,
-  buildMaterial, enableAO,
-  texSize, canvas2d, heightField, heightToNormal, asDataTexture, fbm,
+  enableAO, texSize, canvas2d,
   boltRing, boltLine, weldBead, cableRun,
   hazardStripe, mergeStatic, consolidateStatic
 } from './materials/pbr-kit.js';
-import {
-  basaltColumn, scoriaGrit, lavaTubeWall, conveyorBelt, basaltTop
-} from './materials/ligar-textures.js';
 import {
   createLigarSkyDome, createLigarCelestials, createLigarLights, followLigarShadow,
   createLigarEnvironment, applyLigarAir, ligarSkyUniforms, LSKY, setLigarCover
 } from './ligar/atmosphere.js';
 import {
-  makeLigarField, buildLigarTerrainGeometry, buildFloorGeometry, createLigarTerrainMaterial
+  makeLigarField, buildLigarTerrainGeometry, buildFloorGeometry, createLigarTerrainMaterial, mapGround
 } from './ligar/terrain.js';
 import {
-  RockBuilder, columnRaft, columnWall, basaltArch, rubbleField, fallenColumn,
+  RockBuilder, columnRaft, columnWall, rubbleField, fallenColumn,
   sawnSlab, radialRing, lintelBeam
 } from './ligar/basalt.js';
+import { columnArch, cladHill, buildFall, causeway, cliffColliders } from './ligar/cliffs.js';
+import { buildGoliath, buildHeadframe, buildRopeway, buildRailyard, buildCamp, buildStockpiles, buildMasts } from './ligar/works.js';
+import { buildDumpTruck, buildPitMachines, buildLoader, buildTrain, buildBucketWheel } from './ligar/machines.js';
+import { buildDressing, buildGrass } from './ligar/dressing.js';
 import { createGroundHeightTexture, applyLigarWeather } from './ligar/surfaces.js';
-import { addSheetProfile, corrugation } from './materials/sheet-profile.js';
+import { ligarMaterials, rockMaterials, makeCoats } from './ligar/wardrobe.js';
+import { fetchSkins } from './ligar/pictures.js';
 import { buildLigarVista } from './ligar/vista.js';
 import {
-  buildConveyor, buildOreCart, buildDrumStack, buildGuardHut, buildHauler, buildShed,
+  buildConveyor, buildOreCart, buildDrumStack, buildGuardHut, buildShed,
   buildStack, buildWaterTower, buildCableMast, buildLandingPad, buildStakeMarker
 } from './ligar/plant.js';
 import { createLigarEffects } from './ligar/effects.js';
-import { HOST_BUILDERS } from './ligar/stations.js';
+import { pieceGeometry, pieceSize } from './ligar/pictures.js';
+import { HOST_BUILDERS, instrumentCase } from './ligar/hosts.js';
 import { registerFieldPoint } from './field-points.js';
 import { makeMinePlan, hillDistance } from './ligar/mine-plan.js';
 import { buildMine } from './ligar/mine.js';
 import { LampPool } from './lamp-pool.js';
+import { economise, sortOutside, showSquares } from './ligar/economy.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 import { addPatch, instanceColumns, instanceRoot, instanceDir } from './gpu/patch.js';
 import { uniform, sin, vec3, positionGeometry } from 'three/tsl';
+
+/** The stage waits for this before it builds the world (`stage.js`): the pictures it cannot start without, and the scanned shapes. */
+export { prepare } from './ligar/pictures.js';
 
 /* Deterministic layout noise: the quarry is the same quarry every visit. */
 function mulberry32(seed) {
@@ -132,8 +135,10 @@ const SHADOW_FOLLOW_STEP = 2;
 const CUT_MARGIN = 0.8;
 
 export class LigarWorld {
-  constructor(renderer) {
+  /** @param {object} [o] `drawn`: sorted for drawing (`ligar/economy.js`), as it is whenever there is a renderer; the checks read the world as it was laid out unless they ask. */
+  constructor(renderer, { drawn = Boolean(renderer) } = {}) {
     this.renderer = renderer;
+    this.drawn = drawn;
     this.data = ligarData;
     this.scene = new THREE.Scene();
     this.scene.name = 'ligar';
@@ -175,14 +180,17 @@ export class LigarWorld {
     this.initTube();
     this.initBatchDeck();
     this.initHosts();
-    this.initGroundCover();
     this.initVista();
+    this.initWorks();
+    this.initGroundCover();
     this.initEffects();
     this.initLampPool();
     this.bakeStatics();
     this.buildColliders();
     this.enableAmbientOcclusion();
     this.weatherTheWorld();
+    // The rest of the pictures, for every skin worn: they land while the ship comes down.
+    this.skinsReady = fetchSkins(this.renderer);
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/ligar.js`).
     this.crew = attachCrew(this, 'ligar');
   }
@@ -220,7 +228,6 @@ export class LigarWorld {
    */
   weatherTheWorld() {
     this.groundTex = this.own(createGroundHeightTexture((x, z) => this.getTerrainHeight(x, z)));
-    const stone = new Set([...this.rockMats, this.basaltMat, this.tubeMat]);
     const seen = new Set();
     this.scene.traverse(o => {
       if (!o.isMesh && !o.isInstancedMesh && !o.isPoints && !o.isPointSprites) return;
@@ -231,15 +238,7 @@ export class LigarWorld {
         if (o.isMesh && !o.userData.noWeather && m !== this.terrainMesh?.material && m !== this.floorMat) {
           const lamp = m.emissive && m.emissiveIntensity > 0 && m.emissive.getHex() !== 0;
           if (!lamp) {
-            const isStone = stone.has(m);
-            applyLigarWeather(m, {
-              ground: this.groundTex,
-              ash: isStone ? 0.55 : 0.4,
-              damp: isStone ? 0.45 : 0.28,
-              lichen: isStone ? 0.55 : 0,
-              weep: isStone ? 0.18 : 0.32,
-              ...(m.userData.weather || {})
-            });
+            applyLigarWeather(m, { ground: this.groundTex, ...(m.userData.weather || {}) });
           }
         }
         applyLigarAir(m);
@@ -279,84 +278,16 @@ export class LigarWorld {
      ====================================================================== */
 
   initMaterials() {
-    /* THE STONE. A column's face and a column's lid are different surfaces —
-       the face is banded by the cooling front, the lid is worn vesicular
-       stone — so every rock mesh carries both, as two material groups, and
-       both take the per-column tone the builder writes into vertex colour. */
-    const col = basaltColumn({ size: texSize(512), seed: 11 });
-    const face = buildMaterial(col, { repeat: 1, roughness: 1.0 });
-    face.vertexColors = true;
-    face.normalScale.set(1.3, 1.3);
-    face.aoMapIntensity = 1.0;
-    const top = basaltTop({ size: texSize(512), seed: 16 });
-    const lid = buildMaterial(top, { repeat: 1, roughness: 1.0 });
-    lid.vertexColors = true;
-    lid.normalScale.set(1.1, 1.1);
-    this.rockMats = [this.own(face), this.own(lid)];
-    this.topSet = lid;
-
-    // Cut blocks and hewn stone that are not columns: the same face texture,
-    // without the vertex tone a primitive does not carry.
-    this.basaltMat = this.own(buildMaterial(col, { repeat: [1, 2], roughness: 1.0 }));
-    this.basaltMat.normalScale.set(1.35, 1.35);
-    this.basaltMat.aoMapIntensity = 1.0;
-    this.archMat = this.basaltMat;
-
-    const tube = lavaTubeWall({ size: texSize(256), seed: 14 });
-    this.tubeMat = this.own(buildMaterial(tube, { repeat: [3, 2], roughness: 1.0 }));
-    this.tubeMat.normalScale.set(1.3, 1.3);
-
-    const scoria = scoriaGrit({ size: texSize(512), seed: 13 });
-    this.scoriaSet = this.own(buildMaterial(scoria, { repeat: 1, roughness: 1.0 }));
-    this.scoriaMat = this.own(buildMaterial(scoria, { repeat: 8, roughness: 1.0 }));
-    this.scoriaMat.normalScale.set(1.4, 1.4);
-
-    const belt = conveyorBelt({ size: texSize(256), seed: 15 });
-    this.beltMat = this.own(buildMaterial(belt, { repeat: [1, 6], roughness: 1.0 }));
-
-    /* THE METAL. One generator, four amounts of weather — the difference
-       between a drum that has stood in the wind for forty years and a handrail
-       people still hold. Ligar's plant is older and wetter than Tallow's, so
-       everything here carries more rust and less paint. */
-    const pale = platedMetal({
-      paint: '#7d7263', metal: '#615a50', rust: '#8a4d27',
-      panels: 2, seed: 83, weather: 0.86, size: texSize(512)
-    });
-    const dark = platedMetal({
-      paint: '#403a33', metal: '#4e4840', rust: '#6f3f21',
-      panels: 4, seed: 97, weather: 0.7, size: texSize(256)
-    });
-    const drum = platedMetal({
-      paint: '#4a4239', metal: '#5b544a', rust: '#8d4f2a',
-      panels: 1, seed: 103, weather: 0.95, grain: 1.1, size: texSize(256)
-    });
-    const pipe = platedMetal({
-      paint: '#6f6557', metal: '#6a6255', rust: '#93562c',
-      panels: 1, seed: 109, weather: 0.9, rivets: false, size: texSize(256)
-    });
-
-    this.plateMat = this.own(buildMaterial(pale, { repeat: 2, roughness: 1.0 }));
-    this.darkSteelMat = this.own(buildMaterial(dark, { repeat: 3, roughness: 1.0 }));
-    this.drumMat = this.own(buildMaterial(drum, { repeat: [3, 1.6], roughness: 1.0 }));
-    this.pipeMat = this.own(buildMaterial(pipe, { repeat: [4, 1], roughness: 1.0 }));
-
-    const tread = treadPlate({ size: texSize(256), base: '#5e564a', seed: 29, weather: 0.8 });
-    this.treadMat = this.own(buildMaterial(tread, { repeat: 6, roughness: 1.0 }));
-
-    for (const m of [this.plateMat, this.darkSteelMat, this.drumMat, this.pipeMat, this.treadMat]) {
-      m.normalScale.set(1.25, 1.25);
-      m.aoMapIntensity = 0.85;
-    }
-    // Corrugated sheet (the crusher housing's roof): the plate, its corrugations drawn into the shading
-    // (materials/sheet-profile.js); rippled vertices flickered from a few metres away.
-    this.roofSheetMat = this.own(this.plateMat.clone());
-    addSheetProfile(this.roofSheetMat, corrugation());
-
-    // Timber: the sheds and the props in the cut are cut from something that
-    // grew, and it is the only non-mineral, non-metal surface in the world.
-    this.timberMat = this.own(new THREE.MeshStandardMaterial({
-      color: 0x5a4a38, roughness: 0.96, metalness: 0.0
-    }));
+    // Every surface is a photograph (`ligar/wardrobe.js`). The columns carry two, face and head, both toned by the builder's vertices.
+    const rock = rockMaterials();
+    this.rockMats = [this.own(rock[0]), this.own(rock[1])];
+    this.innerRock = rock.inner.map(m => this.own(m));
+    const M = this.M = ligarMaterials();
+    for (const m of new Set(Object.values(M))) this.own(m);
+    // The names the older builders ask for.
+    this.basaltMat = this.archMat = M.basalt; this.tubeMat = M.tube; this.scoriaSet = this.scoriaMat = M.scoria; this.beltMat = M.belt;
+    this.plateMat = M.plate; this.darkSteelMat = M.darkSteel; this.drumMat = M.drum; this.pipeMat = M.pipe; this.treadMat = M.chequer;
+    this.roofSheetMat = M.roof; this.timberMat = M.timber;
 
     /* A small hexagonal prism for the stone riding a conveyor belt — at that
        size the shape of the section is not something anyone can read. */
@@ -365,8 +296,8 @@ export class LigarWorld {
   }
 
   /** A merged rock mesh from a builder, owned and shadowed. */
-  rockMesh(rb, name = 'basalt') {
-    const mesh = rb.toMesh(this.rockMats, { shadows: this.t4, name });
+  rockMesh(rb, name = 'basalt', mats = this.rockMats) {
+    const mesh = rb.toMesh(mats, { shadows: this.t4, name });
     this.own(mesh.geometry);
     return mesh;
   }
@@ -417,6 +348,9 @@ export class LigarWorld {
   surfaceHeight(x, z) {
     return this.field.height(x, z);
   }
+
+  /** The ground's colour on the 3D Off map (tools/gen-pixel-maps.mjs). */
+  mapGround(x, z) { return mapGround(this.field, this.data.tracks, x, z, this.getTerrainHeight(x, z) < this.field.height(x, z) - 0.5); }
 
   inRoom(x, z) {
     const r = this.sub.room;
@@ -503,53 +437,12 @@ export class LigarWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    const stone = this.topSet;
-    const grit = this.scoriaSet;
-    for (const t of [stone.map, stone.normalMap, stone.roughnessMap, stone.aoMap,
-      grit.map, grit.normalMap, grit.roughnessMap]) {
-      if (t) t.anisotropy = aniso;
-    }
-    // The ground samples in world metres (uv = xz / 2.5), so its maps repeat.
-    // Pack each (normal XY + scalar) pair into one RGBA map (RG = normal XY, B = scalar) so the ground
-    // shader stays within WebGPU's guaranteed 16 sampled textures per stage.
-    const packRGAndChannel = (rgCanvas, bCanvas, bChannel = 0) => {
-      const w = rgCanvas.width, h = rgCanvas.height;
-      const rg = rgCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-      const b = bCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
-      const out = canvas2d(w, h);
-      const octx = out.getContext('2d', { willReadFrequently: true });
-      const img = octx.createImageData(w, h);
-      const d = img.data;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = rg[i];
-        d[i + 1] = rg[i + 1];
-        d[i + 2] = b[i + bChannel];
-        d[i + 3] = 255;
-      }
-      octx.putImageData(img, 0, 0);
-      return out;
-    };
-    const detailH = heightField(texSize(256), (u, v) =>
-      0.5 + (fbm(u * 34, v * 34, { octaves: 4, period: 34, seed: 0xb17 }) - 0.5) * 0.9
-    );
-    const detailN = heightToNormal(detailH, 1.6);
-    const macroC = heightField(texSize(256), (u, v) =>
-      fbm(u * 4, v * 4, { octaves: 5, period: 4, seed: 0x5ac })
-    );
-    const detailMacro = this.own(asDataTexture(packRGAndChannel(detailN, macroC, 0), 1));
-    detailMacro.anisotropy = aniso;
-    const gritNR = this.own(asDataTexture(packRGAndChannel(grit.normalMap.image, grit.roughnessMap.image, 1), 1));
-    gritNR.anisotropy = aniso;
-
     const geo = this.own(buildLigarTerrainGeometry(this.field, {
       step: this.t4 ? 1.25 : 2.0,
       growth: this.t4 ? 1.065 : 1.1,
       holes: this.cutHoles()
     }));
-    const mat = this.own(createLigarTerrainMaterial({
-      stone, grit, gritNR, detailMacro, tracks: this.data.tracks
-    }));
+    const mat = this.own(createLigarTerrainMaterial({ tracks: this.data.tracks }));
     this.terrainMesh = new THREE.Mesh(geo, mat);
     this.terrainMesh.name = 'ligar-ground';
     // The ground everything else stands on and is bedded into.
@@ -704,8 +597,12 @@ export class LigarWorld {
     const kerb = new THREE.Group();
     kerb.name = 'cut-kerb';
     const kerbAt = (cx, cz, w, d) => {
-      const k = new THREE.Mesh(this.own(new THREE.BoxGeometry(w, 0.26, d)), this.pipeMat);
-      k.position.set(cx, this.surfaceHeight(cx, cz) + 0.1, cz);
+      // It follows the ground, two metres at a time, and is let into it.
+      const geo = this.own(new THREE.BoxGeometry(w, 0.44, d, Math.ceil(w / 2), 1, Math.ceil(d / 2))), p = geo.attributes.position, y0 = this.surfaceHeight(cx, cz);
+      for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + this.surfaceHeight(cx + p.getX(i), cz + p.getZ(i)) - y0);
+      geo.computeVertexNormals();
+      const k = new THREE.Mesh(geo, this.pipeMat);
+      k.position.set(cx, y0 + 0.01, cz);
       k.castShadow = k.receiveShadow = this.t4;
       kerb.add(k);
     };
@@ -736,6 +633,8 @@ export class LigarWorld {
         avoid.push({ minX: x - 1.1, maxX: x + 1.1, minZ: z - 1.1, maxZ: z + 1.1 });
       }
     }
+    // The digger, the drill and the blocks at the crane's hook (`ligar/machines.js`) stand on swept floor.
+    avoid.push({ minX: -1.5, maxX: 10, minZ: -33.5, maxZ: -9 }, { minX: -13, maxX: -8.6, minZ: -12.6, maxZ: -8.6 });
     const rubble = this.buildRubbleField({
       count: this.t4 ? 110 : 50,
       minX: r.minX + 2.5, maxX: r.maxX - 2.5,
@@ -818,7 +717,7 @@ export class LigarWorld {
         case 'ore-cart': node = buildOreCart(this, lm.pos[0]); break;
         case 'drum-stack': node = buildDrumStack(this, lm.pos[0], lm.pos[2]); break;
         case 'guard-hut': node = buildGuardHut(this); break;
-        case 'hauler': node = buildHauler(this); break;
+        case 'hauler': node = buildDumpTruck(this); break;
         case 'shed': node = buildShed(this, lm.scale); break;
         case 'stack': node = buildStack(this, lm.scale); break;
         case 'water-tower': node = buildWaterTower(this); break;
@@ -834,7 +733,7 @@ export class LigarWorld {
          records each part's box. It refuses anything under `noMerge`, so a
          lamp that lights and a rock mesh that carries its own part boxes both
          survive. */
-      mergeStatic(node);
+      if (!node.userData.partBoxes) mergeStatic(node);
       node.position.set(lm.pos[0], y, lm.pos[2]);
       if (lm.asset === 'landing-pad') {
         this.raised.push({ kind: 'circle', cx: lm.pos[0], cz: lm.pos[2], radius: 7.3, y: y + 0.22 });
@@ -868,11 +767,9 @@ export class LigarWorld {
        the plateau lifts toward the benches, so each foot stands on ground at
        its own height. The legs are founded deep enough to reach the lower one;
        the columns below the ground under them are never built. */
-    const footRise = [-R, R].map(fx => (ground ? ground(fx, 0) : 0));
-    const legDrop = 2.2 * scale + Math.max(0, -Math.min(...footRise));
 
     const rb = new RockBuilder();
-    const info = basaltArch(rb, { R, scale, seed, ground, legDrop, t4: this.t4 });
+    const info = columnArch(rb, { R, scale, seed, ground, t4: this.t4 });
     this.archInfo = this.archInfo || new Map();
     this.archInfo.set(`${sx},${sz}`, info);
 
@@ -1015,24 +912,18 @@ export class LigarWorld {
    *            dormant: THREE.Group, topY: number}}
    */
   buildBench(opts = {}) {
-    const { kind = 'join', plate = 'LB-01', skin = 'ledge' } = opts;
+    const { kind = 'join', plate = 'LB-01', skin = 'ledge', under = false } = opts;
     const ctx = { own: (...o) => this.own(...o), t4: tierAtLeast('T4') };
     return buildBayBench(ctx, {
       skin,
       plate,
-      mats: { top: this.plateMat, dark: this.darkSteelMat, stone: this.basaltMat, timber: this.timberMat, tray: this.basaltMat },
+      mats: { top: this.plateMat, dark: this.darkSteelMat, stone: under ? this.M.basaltIn : this.basaltMat, timber: this.timberMat, tray: under ? this.M.basaltIn : this.basaltMat },
       // Tool rail along the back, with three tools racked where a hand reaches.
       rail: { len: 0.94, x: -0.6, y: 0.36, r: 0.018, tools: [[-0.86, 0.24], [-0.6, 0.32], [-0.34, 0.19]] },
       apron: { inset: 0.44, drop: 0.14 },
       noWeather: true,
       dormant: (dormant, { height }) => {
-        const housing = new THREE.Mesh(
-          this.own(new THREE.BoxGeometry(1.2, 0.8, 0.54)),
-          kind === 'join' ? this.darkSteelMat : this.plateMat
-        );
-        housing.position.set(0, height + 0.44, -0.16);
-        housing.castShadow = housing.receiveShadow = tierAtLeast('T4');
-        dormant.add(housing);
+        instrumentCase(this, dormant, height, kind);
 
         /* WHAT IS ON THE CABINET'S FACE IS WHAT THE BENCH IS FOR. */
         if (kind === 'join') {
@@ -1258,7 +1149,6 @@ export class LigarWorld {
 
       },
       extras: (g, { width, depth, height }) => {
-        const rand = mulberry32(0x2a71 + Math.round(width * 100) + kind.length);
         /* ================= THE SMALL PARTS =================
            Everything below is a thing a working bench in a quarry actually has.
            ================================================== */
@@ -1341,19 +1231,6 @@ export class LigarWorld {
         chips.userData.noMerge = true;
         g.add(chips);
 
-        // Dust the bench has stood in, banked against its windward legs.
-        for (const dx of [-width / 2 + 0.16, width / 2 - 0.16]) {
-          const drift = new THREE.Mesh(
-            this.own(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5)),
-            this.own(new THREE.MeshStandardMaterial({
-              color: 0x574c3e, roughness: 1.0, metalness: 0.0
-            }))
-          );
-          drift.scale.set(1.0, 0.3, 1.5);
-          drift.position.set(dx, 0.0, depth / 2 + 0.24 + rand() * 0.08);
-          drift.receiveShadow = tierAtLeast('T4');
-          g.add(drift);
-        }
 
       }
     });
@@ -1368,6 +1245,16 @@ export class LigarWorld {
   initMine() {
     const { rock, sets } = buildMine(this);
     this.scene.add(rock, sets);
+    // The hills' two flows as cliffs of real columns, over the slope the height field makes of them (inside each hill's ring of colliders).
+    const faces = new THREE.Group();
+    faces.name = 'hill-faces';
+    faces.userData.phys = 'ground';
+    for (const [i, hill] of this.data.hills.entries()) {
+      const rb = new RockBuilder();
+      cladHill(rb, hill, { heightAt: (x, z) => this.surfaceHeight(x, z), holes: this.mine.terrainHoles(), t4: this.t4, seed: 0x1b1 + i * 91 });
+      faces.add(this.rockMesh(rb, `cliffs-${hill.id}`));
+    }
+    this.scene.add(faces);
   }
 
   /* ======================================================================
@@ -1513,6 +1400,12 @@ export class LigarWorld {
     lip.position.set(D.minX - 0.5, y + 0.02, cz);
     lip.rotation.z = 0.15;
     g.add(lip);
+    // The plinth under the plate and under its lip, down past the slope's low side.
+    for (const [px, py, pw, pd] of [[cx + 0.11, y - 0.4, w + 0.22, d + 0.44], [D.minX - 0.5, y - 0.6, 0.98, d]]) {
+      const plinth = new THREE.Mesh(this.own(new THREE.BoxGeometry(pw, 1, pd)), this.M.concrete);
+      plinth.position.set(px, py, cz);
+      g.add(plinth);
+    }
 
     // Panel seams and weld beads across the deck: it was laid in plates.
     for (let i = 1; i < 5; i++) {
@@ -1619,7 +1512,7 @@ export class LigarWorld {
   /* ======================================================================
      THE HOSTS
      Each bench is built into the piece of the quarry or the mine it belongs to
-     (`ligar/stations.js`): the saw bed at the quarry face, the crusher's
+     (`ligar/hosts.js`): the saw bed at the quarry face, the crusher's
      inspection deck, the scale house's desk, the mine's substation, and five
      chambers underground. The group a builder returns is the machine and its
      bench as ONE object, set down at the site's mark and turned to face the
@@ -1664,6 +1557,16 @@ export class LigarWorld {
         this.hostColliders.push({ minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez });
       }
     }
+  }
+
+  /** What the story's props are made of here (`mystery/props.js`): the quarry's own coats, and boulders off the scans. */
+  propCoats() {
+    const M = this.M, names = ['rocka', 'rockb', 'rockd', 'rocke'];
+    let n = 0;
+    return {
+      steel: M.steel, darkSteel: M.darkSteel, rust: M.rusted, copper: M.copper, zinc: M.galv, wood: M.timber, canvas: M.tarp, rubber: M.rubber, concrete: M.concrete, rock: M.basalt,
+      boulder: r => { const name = names[n++ % names.length], [a, b, c] = pieceSize(name), g = pieceGeometry(name), k = r * 2.1 / Math.cbrt(a * b * c); return g.translate(0, -b / 2, 0).scale(k, k, k); }
+    };
   }
 
   /** The floor a site's bench stands on: the working's, the deck's, or the pavement's. */
@@ -1745,6 +1648,8 @@ export class LigarWorld {
    * off the yard, the haul road, the pit, the pad and every footprint.
    */
   initGroundCover() {
+    // Nothing is strewn where the big plant stands.
+    const inWorks = (x, z, pad) => this.workColliders.some(c => (c.radius !== undefined ? Math.hypot(x - c.x, z - c.z) < c.radius * 1.25 + pad : x > c.minX - pad && x < c.maxX + pad && z > c.minZ - pad && z < c.maxZ + pad));
     const rand = mulberry32(0xc0b1);
     const L = this.data.landmarks;
     const r = this.sub.room;
@@ -1757,6 +1662,7 @@ export class LigarWorld {
     });
     const clear = (x, z, pad) => {
       if (Math.abs(x) > 96 || Math.abs(z) > 96) return false;
+      if (inWorks(x, z, pad + 1)) return false;
       // Nothing is scattered on a hill, its cliffs or the cuttings dug into them (a cobble there would hang in
       // the air over a cutting's floor): the hills are bare rock.
       if (this.data.hills.some(h => hillDistance(h, x, z) < 6 + pad)) return false;
@@ -1790,6 +1696,8 @@ export class LigarWorld {
         if (!clear(x, z, 1.2)) continue;
         this.field.sample(x, z, smp);
         if (smp.yard > 0.5 && rand() < 0.7) continue;
+        // A stone comes to rest on level ground, not on a bank.
+        if (Math.hypot(this.surfaceHeight(x + 0.8, z) - this.surfaceHeight(x - 0.8, z), this.surfaceHeight(x, z + 0.8) - this.surfaceHeight(x, z - 0.8)) > 0.35) { rand(); rand(); placed++; continue; }
         rubbleField(rb, {
           count: 1 + Math.floor(rand() * 3), minX: x - 0.6, maxX: x + 0.6, minZ: z - 0.6, maxZ: z + 0.6,
           y: -0.05, seed: (0xc0b0 + tries) >>> 0, scale: 0.28 + rand() * 0.35,
@@ -1802,108 +1710,27 @@ export class LigarWorld {
       this.scene.add(cobbles);
     }
 
-    /* Scrub: crossed blade cards, instanced, stirred by the wind. */
-    {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.clearRect?.(0, 0, 128, 128);
-      const br = mulberry32(0x7ab5);
-      for (let i = 0; i < 70; i++) {
-        const x0 = 20 + br() * 88;
-        const lean = (br() - 0.5) * 50;
-        const h = 50 + br() * 76;
-        const tone = br();
-        const col = tone < 0.55 ? `rgb(${120 + br() * 40},${104 + br() * 30},${70 + br() * 20})`
-          : tone < 0.85 ? `rgb(${84 + br() * 30},${86 + br() * 26},${52 + br() * 18})`
-            : `rgb(${150 + br() * 30},${92 + br() * 20},${48 + br() * 12})`;
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1 + br() * 1.6;
-        ctx.beginPath?.();
-        ctx.moveTo?.(x0, 128);
-        ctx.quadraticCurveTo?.(x0 + lean * 0.3, 128 - h * 0.6, x0 + lean, 128 - h);
-        ctx.stroke?.();
-      }
-      const tex = this.own(new THREE.CanvasTexture(c));
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.BufferGeometry();
-      const P = [], U = [], N = [];
-      for (let k = 0; k < 3; k++) {
-        const a = (k / 3) * Math.PI;
-        const dx = Math.cos(a) * 0.5, dz = Math.sin(a) * 0.5;
-        const quad = [[-dx, 0, -dz, 0, 0], [dx, 0, dz, 1, 0], [dx, 1, dz, 1, 1], [-dx, 0, -dz, 0, 0], [dx, 1, dz, 1, 1], [-dx, 1, -dz, 0, 1]];
-        for (const [x, y, z, u, v] of quad) { P.push(x, y, z); U.push(u, v); N.push(0, 1, 0); }
-      }
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-      geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-      this.own(geo);
-      const mat = this.own(new THREE.MeshStandardMaterial({
-        map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.95, metalness: 0
-      }));
-      this.scrubTime = uniform(0);
-      const time = this.scrubTime;
-      // Each tuft leans with the wind, more at its tip (local y squared), its gust phased by where it stands.
-      addPatch(mat, {
-        key: 'ligar-scrub',
-        position: p => {
-          const root = instanceRoot();
-          const gust = sin(time.mul(1.7).add(root.x.mul(0.21)).add(root.z.mul(0.17))).mul(0.5).add(0.5);
-          const sway = gust.mul(0.1).add(0.06).mul(positionGeometry.y).mul(positionGeometry.y);
-          return p.add(instanceDir(vec3(sway.mul(0.906), 0.0, sway.mul(-0.408))));
-        }
-      });
-      const n = this.t4 ? 2600 : 900;
-      const mesh = new THREE.InstancedMesh(geo, mat, n);
-      const m4 = new THREE.Matrix4();
-      const q = new THREE.Quaternion();
-      const up = new THREE.Vector3(0, 1, 0);
-      let placed = 0;
-      for (let tries = 0; tries < n * 8 && placed < n; tries++) {
-        const x = (rand() - 0.5) * 190;
-        const z = (rand() - 0.5) * 190;
-        if (!clear(x, z, 0.6)) continue;
-        this.field.sample(x, z, smp);
-        // Scrub roots where ash and water gather, and hardly anywhere else.
-        const want = 0.08 + smp.ash * 0.6 + smp.wet * 0.5 - smp.yard * 0.6;
-        if (rand() > want) continue;
-        // In clumps: a few tufts round each accepted root.
-        const k = 1 + Math.floor(rand() * 4);
-        for (let j = 0; j < k && placed < n; j++) {
-          const px = x + (rand() - 0.5) * 1.4, pz = z + (rand() - 0.5) * 1.4;
-          const h = 0.18 + rand() * 0.38;
-          q.setFromAxisAngle(up, rand() * Math.PI);
-          m4.compose(new THREE.Vector3(px, this.surfaceHeight(px, pz) - 0.02, pz), q,
-            new THREE.Vector3(h * (0.8 + rand() * 0.6), h, h * (0.8 + rand() * 0.6)));
-          mesh.setMatrixAt(placed++, m4);
-        }
-      }
-      mesh.count = placed;
-      mesh.instanceMatrix.needsUpdate = true;
-      instanceColumns(mesh);
-      mesh.frustumCulled = false;
-      mesh.receiveShadow = this.t4;
-      mesh.name = 'plateau-scrub';
-      // Not a body: a tuft is walked through.
-      mesh.userData.phys = 'ambient';
-      mesh.userData.noWeather = true;
-      mesh.userData.noMerge = true;
-      if (!geo.boundingBox) geo.computeBoundingBox();
-      const boxes = [];
-      for (let i = 0; i < placed; i++) { mesh.getMatrixAt(i, m4); boxes.push(geo.boundingBox.clone().applyMatrix4(m4)); }
-      mesh.userData.partBoxes = boxes;
-      this.scene.add(mesh);
-    }
+    buildGrass(this, clear);
   }
 
   initVista() {
     this.vista = buildLigarVista({
       heightAt: (x, z) => this.surfaceHeight(x, z),
+      plain: (x, z) => this.field.plain(x, z),
       t4: this.t4,
       rockMats: this.rockMats,
       own: (...o) => this.own(...o)
     });
-    this.scene.add(this.vista.group);
+    this.scene.add(this.vista.group, buildFall(this));
+  }
+
+  /** The quarry's big plant (`ligar/works.js`): each builder hands back what a player bumps into. */
+  initWorks() {
+    this.moving = [];
+    this.workColliders = [];
+    for (const build of [buildGoliath, buildHeadframe, buildRopeway, buildRailyard, buildCamp, buildStockpiles, buildMasts, buildPitMachines, buildLoader, buildTrain, buildBucketWheel, buildDressing]) {
+      this.workColliders.push(...build(this));
+    }
   }
 
   initEffects() {
@@ -1957,7 +1784,9 @@ export class LigarWorld {
       !KEPT.has(name) && !(name === 'color' && !(Array.isArray(o.material) ? o.material : [o.material]).some(m => m?.vertexColors)));
     const bake = (group) => {
       group.traverse(o => {
-        if (o !== group && (o.userData.phys || o.userData.noWeather || o.userData.openShell || needsOwnAttributes(o))) {
+        if (o !== group && (o.userData.partBoxes || o.userData.phys || o.userData.noWeather || o.userData.openShell || needsOwnAttributes(o))) {
+          // It keeps its own mesh, but it stands still: the light baked for the world holds it.
+          if (!o.userData.noMerge) o.userData.baked = true;
           o.userData.noMerge = true;
         }
       });
@@ -1978,11 +1807,18 @@ export class LigarWorld {
     for (const node of [...this.scene.children]) {
       if (!node.isGroup || node.userData.partBoxes || node.userData.noMerge) continue;
       if (node.userData.phys && node.userData.phys !== 'ground') continue;
+      // Sorted by working below, a part at a time.
+      if (this.drawn && (node.name === 'mine-rock' || node.name === 'mine-sets')) continue;
       bake(node);
     }
     // Then, where the world is going to be drawn, the props are baked together, a material at a time, by patch of
     // ground (pbr-kit.js). The checks build a world with no renderer and read it prop by prop, as it was laid out.
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    if (this.drawn) {
+      economise(this, makeCoats(this.M));
+      for (const [k, m] of Object.entries(this.M)) if (k.startsWith('coat_')) this.own(m);
+    }
+    this.staticMerge = this.drawn ? consolidateStatic(this.scene) : null;
+    if (this.drawn) sortOutside(this);
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -2051,6 +1887,10 @@ export class LigarWorld {
     // The hosts: you stand at a bench, you do not walk through it or the machine it is built into.
     // Each builder hands back its own footprints in its own frame (`initHosts` turned them to the world's).
     for (const c of this.hostColliders) this.colliders.push(c);
+
+    // The big plant, and the foot of the northern cliff.
+    for (const c of this.workColliders) if (!c.step) this.colliders.push(c);
+    for (const c of cliffColliders()) this.colliders.push(c);
 
     // THE HILLS. They are not climbed: a ring of colliders round each, open only at the cuttings, and a
     // wall along every side of every working that is not a doorway.
@@ -2207,11 +2047,20 @@ export class LigarWorld {
       // a safety net rather than every third frame.
       const moved = followLigarShadow(this.sunLight, cameraPos, SHADOW_FOLLOW_STEP);
       paceShadow(this.sunLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
+      // In a working no sun comes, and the gantry's crab out in the quarry need not re-draw its map.
+      const inside = this.mine.volumeAt(cameraPos.x, cameraPos.z);
+      if (inside && inside.kind !== 'cutting' && this.sunLight.shadow?.map) this.sunLight.shadow.autoUpdate = false;
       if (this.renderer?.getDrawingBufferSize) {
         this._buf = this._buf || new THREE.Vector2();
         this.effects?.setViewportHeight(this.renderer.getDrawingBufferSize(this._buf).y);
       }
       // Under a hill the ash that hangs in the open air is gone.
+      if (this.squares) {
+        showSquares(this, cameraPos);
+        // Shut in under the hill, the sun's map is left as it was: the quarry it is drawn from is put away.
+        const follow = this.scene.userData.bakeFollow;
+        if (follow && follow !== this.bakeGate) this.bakeGate = this.scene.userData.bakeFollow = c => { if (!this.shutIn) follow(c); };
+      }
       const v = this.mine.volumeAt(cameraPos.x, cameraPos.z);
       this._indoors = (this._indoors ?? 0) + ((v && v.kind !== 'cutting' ? 1 : 0) - (this._indoors ?? 0)) * Math.min(1, delta * 4);
       this.effects?.setIndoors?.(this._indoors);
@@ -2233,6 +2082,7 @@ export class LigarWorld {
       }
     }
     this.vista?.update?.(delta, this.elapsed);
+    for (const move of this.moving) move(this.elapsed);
 
     // The fire breathes. Two sines at unrelated rates, so it never loops
     // visibly; the coals follow the light at a lag, the way embers do.

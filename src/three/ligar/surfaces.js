@@ -1,18 +1,12 @@
 /**
  * surfaces.js — Ligar's weather, applied once to everything that was built.
  *
- * A quarry at the foot of a volcano is not a clean place. Four things happen
- * to every object that stands in it for forty years, and a surface that shows
- * none of them reads as a render:
+ * An hour after rain, forty years into the work, four things show on every object:
  *
- *  - ASH settles on whatever faces up — ledges, lids, the tops of drums, the
- *    upper faces of a truss — patchily, thickest where the wind drops it.
- *  - The FOOT is dark: the splash line of every rain, damp for days after,
- *    with grit caked into it. It climbs higher on stone than on steel.
- *  - LICHEN grows on stone that has been left alone (never on steel): orange
- *    crusts and grey-green rosettes, on up-facing and shaded faces.
- *  - IRON WEEPS: water running down a face from every joint and bolt leaves a
- *    rust streak, narrow at the top and fanning below.
+ *  - WATER lies on what faces the sky and darkens it, and runs have dried down the steep faces under it.
+ *  - The FOOT is dark: the splash line of every rain, climbing higher on stone than on steel.
+ *  - MOSS and pale crusts grow on stone that is left alone, on ledges and tops and in the clefts. Never on steel, never under a hill.
+ *  - GRIT, black and fine, has settled in what holds still.
  *
  * `applyLigarWeather` patches a MeshStandardMaterial in place (stacked with
  * any other patch through `gpu/patch.js`). It reads the walking surface under every pixel
@@ -23,10 +17,9 @@
 import * as THREE from 'three';
 import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { weatherNoise, weatherFbm, surfaceNormalWorld } from '../gpu/tsl-lib.js';
-import {
-  Fn, float, vec2, vec3, vec4, texture, uniform, positionWorld, normalize, smoothstep, mix, abs, dot,
-  floor, fract, sin, step
-} from 'three/tsl';
+import { float, vec2, vec3, vec4, texture, uniform, positionWorld, normalize, smoothstep, mix, abs, max, select } from 'three/tsl';
+import { picture } from './pictures.js';
+import { ligarCover } from './atmosphere.js';
 
 /** The extent of the ground-height texture the weather shader reads. */
 export const GROUND_HALF = 140;
@@ -58,78 +51,78 @@ const wN = weatherNoise;
 const wF = weatherFbm;
 
 /**
- * Weather a material.
+ * Weather a material: what an hour of rain and forty years of Ligar have done to it.
  *
  * @param {THREE.Material} mat a MeshStandardMaterial (anything else is left alone)
  * @param {object} o
  *   ground  — the height texture from `createGroundHeightTexture`
- *   ash     — how much settles on what faces up (0…1)
- *   damp    — how high the dark foot climbs (m)
- *   lichen  — stone only: how much grows (0…1)
- *   weep    — rust streaks down steep faces (0…1)
+ *   ash     — how much grit lies on what faces up (0…1)
+ *   damp    — how high the dark, splashed foot climbs (m)
+ *   lichen  — stone only: how much moss and lichen grows (0…1)
+ *   weep    — dark runs down steep faces, rust-coloured on metal (0…1)
+ *   wet     — how wet what faces the sky is (0…1); nothing under a hill is
  */
-export function applyLigarWeather(mat, { ground, ash = 0.5, damp = 0.35, lichen = 0, weep = 0.2 } = {}) {
+export function applyLigarWeather(mat, { ground, ash = 0.15, damp = 0.35, lichen = 0, weep = 0.2, wet = 0.8 } = {}) {
   if (!mat || !mat.isMeshStandardMaterial || mat.userData.ligarWeather) return;
   if (mat.transparent || mat.userData.noWeather) return;
   mat.userData.ligarWeather = true;
+  const grown = lichen > 0;
   // The amounts are uniforms made once per set of amounts, so every material weathered alike shares one build.
-  const { U, share } = sharedUniforms('ligar-weather', [ground || BLANK, ash, damp, lichen, weep], () => ({
-    uWGround: texture(ground || BLANK),
-    uWHalf: uniform(GROUND_HALF),
-    uWAsh: uniform(ash),
-    uWDamp: uniform(damp),
-    uWLichen: uniform(lichen),
-    uWWeep: uniform(weep)
+  const { U, share } = sharedUniforms('ligar-weather', [ground || BLANK, ash, damp, lichen, weep, wet], () => ({
+    ground: texture(ground || BLANK), half: uniform(GROUND_HALF),
+    ash: uniform(ash), damp: uniform(damp), lichen: uniform(lichen), weep: uniform(weep), wet: uniform(wet),
+    ...(grown ? { moss: texture(picture('moss_c')) } : {})
   }));
-  let st = null;
+  let S = null;
   // Worked out once per fragment and read by the colour, roughness and metalness steps.
-  const fields = () => st || (st = (() => {
-    const vWW = positionWorld;
-    const gUv = vWW.xz.add(U.uWHalf).div(U.uWHalf.mul(2.0));
-    const g = U.uWGround.sample(gUv).r;
-    const above = vWW.y.sub(g).toVar('wAbove');
-    const N = normalize(surfaceNormalWorld()).toVar('wNrm');
-    const n1 = wF(vWW.xz.mul(1.9).add(vWW.y.mul(1.3))).toVar('wN1');
-    const n2 = wF(vec2(vWW.x.add(vWW.z), vWW.y).mul(0.6)).toVar('wN2');
-    // Ash on what faces up.
-    const up = smoothstep(0.55, 0.92, N.y);
-    const wAsh = up.mul(U.uWAsh).mul(smoothstep(0.3, 0.7, n1.add(n2.sub(0.5).mul(0.5)))).toVar('wAsh');
-    // The dark foot: the splash line of every rain, with grit caked in.
-    const line = U.uWDamp.mul(n2.mul(0.8).add(0.55)).toVar();
-    const wDampK = float(1.0).sub(smoothstep(line.mul(0.4), line, above.add(n1.sub(0.5).mul(0.1))))
-      .mul(smoothstep(-1.5, -0.1, above.add(1.2))).toVar('wDampK');
-    return { vWW, above, N, n1, n2, wAsh, wDampK };
+  const fields = () => S || (S = (() => {
+    const P = positionWorld, N = normalize(surfaceNormalWorld()).toVar('wNrm'), A = abs(N).toVar('wAbs');
+    const above = P.y.sub(U.ground.sample(P.xz.add(U.half).div(U.half.mul(2.0))).r).toVar('wAbove');
+    const flat = select(A.y.greaterThan(0.7), P.xz, vec2(select(A.x.greaterThan(A.z), P.z, P.x), P.y)).toVar('wFlat');
+    const n1 = wF(flat.mul(1.9)).toVar('wN1'), n2 = wN(flat.mul(0.47).add(8.4)).toVar('wN2');
+    const open = float(1).sub(ligarCover(P)).toVar('wOpen');
+    const up = smoothstep(0.30, 0.80, N.y);
+    const grit = smoothstep(0.62, 0.95, N.y).mul(U.ash).mul(smoothstep(0.42, 0.66, n1.mul(0.6).add(n2.mul(0.4)))).toVar('wGrit');
+    const water = up.mul(smoothstep(0.25, 0.65, n2.mul(0.7).add(n1.mul(0.3)))).mul(U.wet).mul(open).toVar('wWater');
+    // The dark foot: the splash line of every rain.
+    const line = U.damp.mul(n2.mul(0.8).add(0.55)).toVar();
+    const foot = float(1.0).sub(smoothstep(line.mul(0.35), line, above.add(n1.sub(0.5).mul(0.12)))).mul(smoothstep(-1.5, -0.1, above.add(1.2))).toVar('wFoot');
+    const moss = float(0).toVar('wMoss');
+    if (grown) {
+      // On what faces up, in the clefts, and down the sides that keep their water. Never underground, never at a boot's height by the walk.
+      const lie = smoothstep(-0.15, 0.75, N.y).mul(0.42).add(wF(P.xz.mul(0.31).add(P.y.mul(0.21))).mul(0.58)).add(n1.mul(0.24)).add(smoothstep(0.5, 6.0, above).mul(0.04));
+      moss.assign(smoothstep(0.63, 0.77, lie.add(U.lichen.mul(0.16))).mul(smoothstep(0.02, 0.35, U.lichen)).mul(open));
+    }
+    return { P, N, A, above, flat, n1, n2, grit, water, foot, moss, open };
   })());
   addPatch(mat, {
-    key: 'ligar-weather',
+    key: grown ? 'ligar-weather' : 'ligar-weather:plain',
     share,
-    setup() { st = null; },
+    setup() { S = null; },
     color(c) {
-      const { vWW, above, N, n1, n2, wAsh, wDampK } = fields();
+      const { A, flat, n1, n2, grit, water, foot, moss, P, above } = fields();
       const d = c.rgb.toVar('wCol');
-      // Iron weep: streaks down steep faces, narrow above, fanning below.
-      const steep = float(1.0).sub(abs(N.y));
-      const along = dot(vWW.xz, normalize(vec2(N.z.negate(), N.x).add(1e-4)));
-      const streak = wN(vec2(along.mul(5.0), vWW.y.mul(0.25).add(n2))).mul(wN(vec2(along.mul(1.7), vWW.y.mul(0.1))));
-      const wp = smoothstep(0.42, 0.62, streak).mul(steep).mul(U.uWWeep);
-      d.assign(mix(d, d.mul(vec3(1.35, 0.8, 0.55)).add(vec3(0.03, 0.01, 0.0)), wp.mul(0.6)));
-      // Lichen: stone only, up-facing and shaded faces, never at the foot.
-      const lich = smoothstep(0.64, 0.8, wF(vWW.xz.mul(0.8).add(vWW.y.mul(0.9)).add(3.3))).mul(U.uWLichen)
-        .mul(smoothstep(-0.3, 0.3, N.y.add(0.2))).mul(smoothstep(0.3, 0.9, above));
-      const lichC = mix(vec3(0.36, 0.14, 0.04), vec3(0.2, 0.21, 0.15), step(0.55, wN(vWW.xz.mul(0.3).add(vWW.y))));
-      d.assign(mix(d, lichC, lich.mul(0.7)));
-      const ashC = vec3(0.14, 0.118, 0.095).mul(n1.mul(0.3).add(0.85));
-      d.assign(mix(d, ashC, wAsh.mul(0.85)));
-      d.mulAssign(float(1.0).sub(wDampK.mul(0.45)));
-      d.assign(mix(d, vec3(0.05, 0.042, 0.035), wDampK.mul(smoothstep(0.08, 0.0, above)).mul(0.6)));
+      d.mulAssign(n2.mul(0.30).add(0.86));
+      // Runs: narrow, long, down steep faces.
+      const run = smoothstep(0.50, 0.90, wN(vec2(flat.x.mul(3.1), P.y.mul(0.16).add(4.0))).mul(0.65).add(wN(vec2(flat.x.mul(8.7), P.y.mul(0.3))).mul(0.35))).mul(smoothstep(0.55, 0.3, A.y)).mul(U.weep);
+      d.mulAssign(mix(vec3(1.0), grown ? vec3(0.38, 0.40, 0.42) : vec3(0.62, 0.50, 0.42), run));
+      d.assign(mix(d, vec3(0.062, 0.058, 0.052).mul(n1.mul(0.6).add(0.7)), grit.mul(0.8)));
+      if (grown) {
+        const m = U.moss.sample(flat.div(1.7)).rgb.mul(mix(vec3(0.66, 0.80, 0.60), vec3(0.96, 0.89, 0.66), wN(P.xz.mul(0.31).add(P.y.mul(0.4))))).mul(n1.mul(0.5).add(0.72));
+        d.assign(mix(d, m, moss));
+        // The crusts: pale grey-green rosettes a hand across, on dry faces.
+        d.assign(mix(d, vec3(0.145, 0.150, 0.125), smoothstep(0.66, 0.78, wF(flat.mul(2.6).add(31))).mul(smoothstep(0.42, 0.6, n2)).mul(smoothstep(0.4, 1.2, above)).mul(U.lichen).mul(0.65)));
+      }
+      d.mulAssign(float(1.0).sub(water.mul(0.36).mul(float(1).sub(moss))));
+      d.mulAssign(float(1.0).sub(foot.mul(0.42)));
       return vec4(d, c.a);
     },
     roughness(r) {
-      const { wAsh, wDampK } = fields();
-      const rr = mix(r, 0.97, wAsh);
-      return mix(rr, rr.mul(0.7), wDampK.mul(0.6));
+      const { grit, water, foot, moss } = fields();
+      const rr = mix(mix(r, 0.95, grit), 0.95, moss);
+      return rr.mul(float(1.0).sub(water.mul(0.62).mul(float(1).sub(moss)))).mul(float(1.0).sub(foot.mul(0.25)));
     },
-    metalness: m => mix(m, 0.0, fields().wAsh)
+    metalness: m => m.mul(float(1).sub(max(fields().grit, fields().moss)))
   });
   mat.needsUpdate = true;
 }

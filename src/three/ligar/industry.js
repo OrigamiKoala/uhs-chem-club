@@ -39,6 +39,7 @@
 
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { wearSkin, SKIN_MEAN } from './skin.js';
 import { rng, lerp, fbm2, noise2, smoothstep } from '../erebus/noise.js';
 
 /* ================================================================= layout */
@@ -46,7 +47,7 @@ import { rng, lerp, fbm2, noise2, smoothstep } from '../erebus/noise.js';
 /** The smelter's frame: a = radial (outward), b = tangential (bearing increasing). */
 const SMELTER = { bearing: 0.35, dist: 235 };
 /** The dragline: where it stands, and the bearing its boom points. */
-const DRAGLINE = { bearing: -2.0, dist: 212, boomBearing: -0.5 };
+const DRAGLINE = { bearing: -0.74, dist: 168, boomBearing: -2.75 };
 /** The power line's route, from the yard's edge east over the benches. */
 const LINE = [[126, 10], [215, -8], [340, -2], [540, 18], [745, 40]];
 
@@ -931,7 +932,7 @@ export function buildLigarIndustry({ heightAt, t4, own = () => {} }) {
   group.userData.noMerge = true;
 
   const q = t4 ? 1 : 0.5;
-  const works = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.25 });
+  const works = wearSkin(new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(...new THREE.Color(SKIN_MEAN.worn).toArray().map(v => 1 / v)), roughness: 1, metalness: 0.2 }), 'worn', { scale: 3, drift: 0, upright: true, soft: 0.3 });
   works.userData.noSalt = true;
   const RED = new THREE.Color('#ff3a1c');
   const redMat = new THREE.MeshBasicMaterial({ color: RED.clone() });

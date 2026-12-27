@@ -10,7 +10,7 @@ export const MEDIA_MANIFEST = {
     id: 'cockpit_loop',
     kind: 'loop',
     scene: 'cockpit_loop',
-    poster: '/art/cockpit.jpg'
+    poster: '/art/landing-bg.jpg'
   },
   crucible_loop: {
     id: 'crucible_loop',
@@ -85,7 +85,7 @@ export const MEDIA_MANIFEST = {
     kind: 'cinematic',
     scene: 'cold_open',
     duration: 8,
-    poster: '/art/cockpit.jpg',
+    poster: '/art/landing-bg.jpg',
     captions: [
       { start: 0, end: 4, text: '[Instrument relays click in sequence... Cockpit wakes]' },
       { start: 4, end: 8, text: 'Vess: "Signal\'s weak out here. The Avalon\'s still hiring."' }

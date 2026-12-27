@@ -3,7 +3,7 @@
  * ATV that drives them. The plan is the 3D world's own (`src/three/thornmere/map-plan.js`: pure data, no three.js), so the two agree on
  * where a gate stands, what is a track, how fast the ATV goes and where it is brought when it is left far behind.
  */
-import { ATV_PARK, GATES, GATE_POST, RIDE, TRACK_HALF, atGate, parkNear, regionOf, trackAt, wayTo } from '../three/thornmere/map-plan.js';
+import { ARRIVAL, ATV_PARK, GATES, GATE_POST, RIDE, onTrack, atGate, parkNear, regionOf, trackAt, wayTo } from '../three/thornmere/map-plan.js';
 import { atvSprite, personFrame, PLAYER_LOOK, faceOf } from './sprites.js';
 
 const REACH = 3;
@@ -56,10 +56,10 @@ export function thornmereMap(place, gates) {
     fits, closed, nearest,
     /** Beside a shut gate the prompt also says which site opens it, as in 3D. */
     label() { const g = shut.find(q => Math.hypot(q.x - ride.player.x, q.z - ride.player.z) < 9); return g ? `Get off  -  ${gates[g.region].line}` : 'Get off'; },
-    /** Metres a second now: it pulls away over a second or so, and is held to a walk's pace off the tracks. */
+    /** Metres a second now: it pulls away over a second or so, and is slower off the tracks. */
     speed(dt, going, player) {
-      const t = going ? trackAt(player.x, player.z) : null, top = t && t.d < TRACK_HALF + 0.9 ? RIDE.track : RIDE.off;
-      ride.v = !going ? 0 : ride.v > top ? Math.max(top, ride.v - 9 * dt) : Math.min(top, Math.max(3, ride.v) + 9.5 * dt);
+      const t = going ? trackAt(player.x, player.z) : null, top = onTrack(t) ? RIDE.track : RIDE.off;
+      ride.v = !going ? 0 : ride.v > top ? Math.max(top, ride.v - 13 * dt) : Math.min(top, Math.max(4, ride.v) + RIDE.pull * dt);
       return ride.v;
     },
     mount(player) { ride.on = true; ride.v = 0; player.x = ride.x; player.z = ride.z; player.face = ride.face; },
@@ -78,6 +78,8 @@ export function thornmereMap(place, gates) {
   let asked = null;
   return {
     ride, isOpen,
+    /** Where a player who came for no bench starts: the foot of the ship's ramp, as in 3D, the ATV just ahead. */
+    arrival: [ARRIVAL.pos[0], ARRIVAL.pos[2]],
     targets: () => [
       ...(ride.on ? [] : [{ x: ride.x, z: ride.z, reach: REACH, label: 'Ride the ATV', act: () => ride.mount(ride.player) }]),
       ...shut.map(g => ({ x: g.x, z: g.z, reach: 6, label: gates[g.region].line }))

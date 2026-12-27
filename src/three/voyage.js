@@ -183,8 +183,8 @@ export const DESTINATIONS = {
     key: 'ligar', name: 'Ligar', hash: '#/learn/unit03',
     descent: 'Descending to the pad',
     planet: {
-      kind: 'volcanic', colors: ['#2a2622', '#4a4038', '#6b5842', '#c46a2a'],
-      atmo: '#b27a4c', atmoStrength: 0.5, seed: [5.1, 0.4, 2.2]
+      kind: 'volcanic', colors: ['#23272a', '#3d4341', '#58604c', '#8a8f78'],
+      atmo: '#a4b0ba', atmoStrength: 0.5, seed: [5.1, 0.4, 2.2]
     }
   },
   // No route asks for a flight here while no side quest is set on Erebus.
@@ -606,6 +606,12 @@ export class Voyage {
     return this.exteriorModel;
   }
 
+  /** Where the ship stands on `world`. A vehicle left on the pad is put back in its place first, so it is never under the ship. */
+  _landingOn(world) {
+    world.vehicle?.goHome?.();
+    return solveLanding(world, landingPrefsFor(world));
+  }
+
   /** Everything a destination needs before the ship can fly to it. */
   _prepare(target) {
     const def = DESTINATIONS[target.key];
@@ -615,7 +621,7 @@ export class Voyage {
     this._warmPlainDraws();
     const world = this.stage.worldFor(target.key);
     if (!world) return null;
-    const landing = solveLanding(world, landingPrefsFor(world));
+    const landing = this._landingOn(world);
     return {
       key: target.key, def, world, landing,
       hash: target.hash || def.hash,
@@ -1173,7 +1179,7 @@ export class Voyage {
     if (this.parked && this.parked.world !== world) {
       this._unpark(this.parked);
     }
-    const landing = solveLanding(world, landingPrefsFor(world));
+    const landing = this._landingOn(world);
     this._park({ key, world, landing });
     if (this.exteriorModel) this.exteriorModel.group.visible = true;
     this.state = 'ground';
@@ -1281,6 +1287,8 @@ export class Voyage {
     this.camQuat.copy(st.camera.quaternion);
     const L = this.parked.landing;
     const world = this.parked.world;
+    // Wherever it was left, the world's vehicle is waiting at the foot of the ramp.
+    world.vehicle?.goHome?.();
     const groundLocal = (x, z) => {
       const w = localToWorld(L, x, 0, z);
       return world.getTerrainHeight(w.x, w.z) - L.deckY;

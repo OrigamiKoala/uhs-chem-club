@@ -63,8 +63,8 @@ export class FpsControls {
     this.touchMode = false;
 
     // Speeds & kinematics
-    this.walkSpeed = 7.6; // m/s
-    this.sprintSpeed = 12.6; // m/s
+    this.walkSpeed = 5.7; // m/s (three quarters of the 7.6 it was until 2026-12-27)
+    this.sprintSpeed = 9.45; // m/s (was 12.6)
     this.jumpSpeed = 5.2; // m/s
     this.gravity = 18.0; // m/s^2
     this.verticalVelocity = 0;

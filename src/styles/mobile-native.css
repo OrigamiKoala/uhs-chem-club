@@ -217,38 +217,24 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     white-space: nowrap;
   }
 
-  /* ---------- Landing: picture left, keys right, nothing below the fold ---------- */
+  /* ---------- Landing: full-bleed reel behind title and clean action row ---------- */
   .screen-container.m-landing {
-    max-width: 720px !important;
-    min-height: calc(100dvh - var(--hud-h) - 12px);
+    max-width: none !important;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
+    padding: 0.75rem 1.25rem !important;
   }
-  .m-landing > .glass-panel {
-    width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
+  .m-landing .landing-title-group { gap: 1.65rem; }
+  .m-landing .landing-wordmark {
+    font-size: 14vw;
+    margin: 0;
   }
-  .m-landing .panel-banner.tall {
-    height: auto;
-    min-height: 100%;
-    border-bottom: 0 !important;
-    border-right: 1px solid var(--border-durasteel) !important;
-  }
-  .m-landing .landing-body {
-    padding: 0.9rem 1.1rem !important;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .m-landing .landing-title { font-size: var(--fs-display) !important; margin: 0 !important; }
-  .m-landing .landing-tagline { margin: 0.25rem auto 0 !important; font-size: var(--fs-body-sm) !important; }
-  .m-landing .landing-divider { margin: 0.5rem 0 0.6rem !important; }
-  .m-landing .page-sub { margin: 0 auto 0.6rem !important; }
-  .m-landing .m-cta-stack { gap: 0.45rem !important; max-width: 300px !important; width: 100%; }
-  .m-landing .m-cta-stack > .btn-primary,
-  .m-landing .m-cta-stack > .btn-secondary { min-height: 42px; padding-top: 0; padding-bottom: 0; }
+  .m-landing .landing-stage { gap: 1.65rem; }
+  .m-landing .landing-tagline { margin: 0 !important; font-size: var(--fs-caption) !important; letter-spacing: 0.16em !important; }
+  .m-landing .landing-crew { margin: -0.5rem auto 0 !important; }
+  .m-landing .landing-actions { flex-direction: row !important; gap: 0.75rem !important; margin-top: 0 !important; }
+  .m-landing .landing-btn { width: 180px; height: 44px; padding: 0 1.25rem 0 calc(1.25rem + 0.14em); }
 
   /* ---------- Learn road and a world's quest list: rows read across ---------- */
   .m-learn .learn-world-row {

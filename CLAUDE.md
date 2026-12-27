@@ -20,7 +20,7 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `src/learn/` — Learn track: `curriculum.js`, quests, tabletop engine (`engine/`, `table/`, `table/kits/`), glossary (`glossary/`), and practice banks (`bank/`).
 - `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`.
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
-- `src/three/scan/` — Shared library for the photographed worlds (Tallow, Ember Reach, Mirrowen, Brinewire, Quicklight and others): picture store, world-metre skins, packed scan models. Records: `docs/plans/<world>-photoreal.md`.
+- `src/three/scan/` — Shared library for the photographed worlds (Tallow, Ligar, Ember Reach, Mirrowen, Brinewire, Quicklight and others): picture store, world-metre skins, packed scan models. Records: `docs/plans/<world>-photoreal.md`.
 - `src/npc/` — Pure NPC crew data, sim, talk, and world intro/symptom definitions.
 - `src/story/` — Fifth Guild mystery data (`saga.js`, `quest-story.js`, `lore.js`, `story-modal.js`).
 - `src/screens/` & `src/ui/` — DOM screens, route views, shared UI, explainers, and the briefing films' shot list (`ui/cutscene/films.json`; the player is `ui/cutscene-player.js`).
@@ -54,7 +54,7 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a map too, unused while no side quest is open) (`src/pixel/`, details in `docs/engineering/engine-and-worlds.md`). Its maps are baked from the 3D code, so **every change to the 3D game must be carried over in the same change**:
 
 - **Any edit to a world, the ship or Erebus under `src/three/`** (layout, props, terrain, materials, `world-data/*.json`, a bench's position): re-bake with `node tools/gen-pixel-maps.mjs <key>` (all places: no key; `--png` writes previews to `tools/pixel-previews/` to look at). Keys are in `src/pixel/places.js`. Commit the changed `src/pixel/maps/*.json`.
-- **Walking speed:** the 3D walk (`fps-controls.js`) and the pixel walks (`ship-deck.js`, `world-walk.js`) move together; `verify:pixel` holds their floors.
+- **Walking speed:** the 3D walk (`fps-controls.js`) and the pixel walks (`ship-deck.js`, `world-walk.js`) move together; `verify:pixel` holds both speeds.
 - **Thornmere's tracks, gates and ATV:** both games read `src/three/thornmere/map-plan.js`; a new region or a moved track needs only a re-bake.
 - **New Learn world:** add it to `PLACES` in `src/pixel/places.js` (`worldId`, `module`, `className`, `sources`), bake it, and make sure its name only uses letters in `src/pixel/font.js`. Benches, the boss arena, the landing pad, the crew and the planet's look are read from the world's own data; nothing else needs listing.
 - **New or moved bench, crew member, post or lead:** nothing to add by hand. Re-bake if the 3D layout moved, then run the check below; it fails if a bench or crew spot can't be walked to or a crew route has no path.

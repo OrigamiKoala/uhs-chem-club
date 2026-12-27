@@ -96,7 +96,7 @@ const FRAME_SLACK_MS = 2;
 const WORLD_MODULES = {
   erebus: () => import("./world.js").then(m => m.WorldScene),
   tallow: () => import("./tallow.js").then(m => m.prepare().then(() => m.TallowWorld)),
-  ligar: () => import("./ligar.js").then(m => m.LigarWorld),
+  ligar: () => import("./ligar.js").then(m => m.prepare().then(() => m.LigarWorld)),
   lanternfall: () => import("./lanternfall.js").then(m => m.prepare().then(() => m.LanternfallWorld)),
   bellows: () => import("./bellows.js").then(m => m.prepare().then(() => m.BellowsWorld)),
   ember: () => import("./ember.js").then(m => m.prepare().then(() => m.EmberReachWorld)),
@@ -108,7 +108,7 @@ const WORLD_MODULES = {
   quicklight: () => import("./quicklight.js").then(m => m.prepare().then(() => m.QuicklightWorld)),
   lodestone: () => import("./lodestone.js").then(m => m.prepare().then(() => m.LodestoneWorld)),
   thornmere: () => import("./thornmere.js").then(m => m.prepare().then(() => m.ThornmereWorld)),
-  cinderhalo: () => import("./cinderhalo.js").then(m => m.CinderHaloWorld),
+  cinderhalo: () => import("./cinderhalo.js").then(m => m.prepare().then(() => m.CinderHaloWorld)),
 };
 const worldClasses = {};
 const worldLoads = {};
@@ -169,16 +169,19 @@ class Stage {
     this.mode = "ship"; // 'ship' | 'world' | 'quest'
   }
 
-  init() {
+  init({ defer = false } = {}) {
     this.canvas = document.getElementById("webgl-canvas");
     if (!this.canvas) return;
 
-    tierManager.init();
-    tierManager.subscribe((tier) => this.applyTierSettings(tier));
-    // Automated browsers only (tools/perf-load.mjs reads draw and pipeline counts through it).
-    if (typeof navigator !== "undefined" && navigator.webdriver) { window.__avalonStage = this; window.__avalonSession = session; }
-    if (tierManager.currentTier === "T1") {
-      return; // Skip WebGL initialization on T1 until enabled
+    if (!this._tierInitDone) {
+      this._tierInitDone = true;
+      tierManager.init();
+      tierManager.subscribe((tier) => this.applyTierSettings(tier));
+      // Automated browsers only (tools/perf-load.mjs reads draw and pipeline counts through it).
+      if (typeof navigator !== "undefined" && navigator.webdriver) { window.__avalonStage = this; window.__avalonSession = session; }
+    }
+    if (tierManager.currentTier === "T1" || defer) {
+      return; // Skip WebGL initialization on T1 or deferred signed-out landing until needed
     }
 
     holdLoading(this._setupWebGL());
@@ -1475,7 +1478,9 @@ class Stage {
     world.scene.add(this.camera);
     // A world built in parts as it is walked has the part a bench stands in ready before the player is stood at it.
     const wanted = focusSiteId ? world.data.sites.find(s => s.id === focusSiteId) : null;
-    world.settle?.(playerPos?.[0] ?? wanted?.pos[0] ?? world.data.spawn?.pos?.[0] ?? 0, playerPos?.[2] ?? wanted?.pos[2] ?? world.data.spawn?.pos?.[2] ?? 0);
+    // `arrival` is where a world would rather have a player who came for no bench than at its data's spawn.
+    const start = world.arrival || world.data.spawn;
+    world.settle?.(playerPos?.[0] ?? wanted?.pos[0] ?? start?.pos?.[0] ?? 0, playerPos?.[2] ?? wanted?.pos[2] ?? start?.pos?.[2] ?? 0);
 
     if (this._arrivalHold === world && !focusSiteId && !playerPos) {
       // Walked here down the Avalon's ramp: they are already standing on it.
@@ -1518,10 +1523,10 @@ class Stage {
       lookX = site.pos[0];
       lookZ = site.pos[2];
     } else {
-      px = data.spawn.pos[0];
-      pz = data.spawn.pos[2];
-      lookX = data.spawn.lookAt[0];
-      lookZ = data.spawn.lookAt[2];
+      px = start.pos[0];
+      pz = start.pos[2];
+      lookX = start.lookAt[0];
+      lookZ = start.lookAt[2];
     }
 
     const groundY = world.getTerrainHeight(px, pz);
@@ -2067,6 +2072,7 @@ class Stage {
         // The outside of the ship, then the ship: see voyage.js.
         voyage.render(this.renderer);
       } else {
+        if (!this.shipScene) return; // The 3D has only just started and the ship is not built yet.
         this.draw(this.shipScene, this.camera);
       }
       worldUI.render(this.shipScene, this.camera);

@@ -40,7 +40,7 @@
 import * as THREE from 'three';
 import quicklightData from './world-data/quicklight.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d } from './materials/pbr-kit.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import { fetchSkins } from './quicklight/pictures.js';
 import { quicklightMaterials, makeCoats, movingCopy } from './quicklight/wardrobe.js';
 import { economise, showSquares, plainSquares } from './quicklight/economy.js';
@@ -61,6 +61,7 @@ import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
+import { openMesh } from './lib/open-mesh.js';
 import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
@@ -75,32 +76,6 @@ const SHADOW_FOLLOW_STEP = 2;
 
 /** The refinery is merged by material over squares this size, so frustum culling still has pieces to cull. */
 const SQUARE = 40;
-
-/** A diamond mesh with its holes cut (alpha), for chain-link (`diamond`) or for floor grating (`bars`). */
-function openMesh(S = 128, kind = 'diamond') {
-  const c = canvas2d(S, S);
-  const x = c.getContext('2d');
-  const img = x.createImageData(S, S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    let strand;
-    if (kind === 'diamond') {
-      const u = (i / S) * 8, v = (j / S) * 8;
-      const fu = Math.abs((u % 1) - 0.5), fv = Math.abs((v % 1) - 0.5);
-      strand = Math.abs(fu + fv - 0.5) < 0.05;
-    } else {
-      strand = (i % 8) < 2 || (j % 32) < 2;
-    }
-    const k = (j * S + i) * 4;
-    const shade = 130 + ((i * 7 + j * 3) % 15);
-    img.data[k] = shade; img.data[k + 1] = shade + 2; img.data[k + 2] = shade + 4;
-    img.data[k + 3] = strand ? 255 : 0;
-  }
-  x.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 export class QuicklightWorld {
   constructor(renderer = null) {

@@ -270,7 +270,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   `pointFor` aimed at a point equidistant from two boxes and float drift from the turn broke the tie (fixed: a spoke must
   win by `DROP_MARGIN`); Bench 5 still faces west. Ligar `q1-joins` … `q9-orbitals` (Lewis
   board has one rule: H and F share one pair; domain rig puts every angle behind a protractor; formula
-  unit earned in `q2-lattice`). Ligar's benches are built INTO its workings (`ligar/stations.js`, nine hosts
+  unit earned in `q2-lattice`). Ligar's benches are built INTO its workings (`ligar/hosts.js`, nine hosts
   returning `{group, bench, benchLocal, colliders}`): 1 slab-dressing yard at the quarry's west face, 3 crusher
   inspection deck and 4 scale-house desk on the east deck, 5 mine substation at hill A's main portal, and
   underground 2 ore drift (the forge is here; the lava tube is an empty quarry feature), 6 drill chamber,
@@ -442,7 +442,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `userData.partBoxes`, which `tools/lib/overlap.mjs` reads. `skin.js` and `pictures.js` are thin files over `materials/scan-skin.js`, `scan-pictures.js`
   and `scan-props.js`. The bench plate keeps its own plain material (`M.benchTop`), so no photo reaches it. `cullFar` in
   `bellows.js` hides a room's machinery past 55 m and a cell of clutter past 60 m.
-- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and `ember/ground.js` now serves Cinderhalo).** Fourth user of `texture-pack.js`, through
+- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and its `ember/ground.js` is in `archive/2026-12-27/cinderhalo-procedural/shared/`).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
   (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
   `ember/ground.js` `patchEmberGround` (a terrain material samples photographs in WORLD METRES: one pack projected
@@ -522,6 +522,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   paving darkens over the last half metre before every wall (`contact`, from `plan.work.walls`). A pack's maps can be
   turned (`texture.rotation`) after `dressFromPack` when the photograph's direction is wrong for the world (the board
   marks are laid level).
+- **Ligar photographed and rebuilt (2026-12-27, `docs/plans/ligar-photoreal.md`).** The walk, the benches and the workings are unchanged. `ligar/pictures.js` `prepare()`,
+  `skin.js`, `wardrobe.js`; `works.js`, `machines.js` and `hosts.js` are built with Mirrowen's `Forge`; `basalt.js` lays every column. `economy.js` joins the coats, draws the
+  quarry in 32 m squares with a near and a plain copy, and draws the mine only from where a portal can be looked into. It runs only when the world is built for
+  drawing (a renderer, or `{ drawn: true }`); the checks read the world as it was laid out. `scan/pile.js` is what Ligar's and Quicklight's economies are laid with.
 - **Quicklight photographed and rebuilt (2026-12-26, `docs/plans/quicklight-photoreal.md`; replaces the realism pass of 2026-11-27).** Built as Mirrowen was
   (`quicklight/pictures.js` `prepare()`, `skin.js`, `wardrobe.js`, a `LevelMirror` for the puddles, `showRooms`). Every unit is made with `mirrowen/forge.js` from `parts.js`
   (vessels, pipes, valves, stairs, pumps): `units.js` the nine kinds the packer stands between the alleys, `works.js` the named structures and their plots (`WORKS`), `props.js`
@@ -575,6 +579,9 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   its outline at 122 m, and frees it past 205 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
   own ground and the world's grid would take that ground for a wall; a region's lamps go into slots the pool holds from the start, since
   the light count may not change. `thornmere/atv.js` is the ATV: `fps-controls.js` hands it the keys, sticks and camera while it is ridden.
+  The bars set its rate of turn (`turnRate`), nearly the same at any speed; 24 m/s on a track, 15 off it (`RIDE`). It waits straight ahead of
+  the ship's ramp (`ATV_PARK`), is put back there each time the player walks down (`goHome`, from `voyage.js`), and a player who enters the
+  world for no bench stands at the ramp's foot (`world.arrival`, `ARRIVAL`).
 - **The Still Pools (2026-12-23, site 4's region).** `regions/pools-plan.js` cuts five pools below the lake's level, so the one tar surface and its one mirror fill them;
   `tar-look.js` calms that surface there (`still`). `regions/pools.js` builds the rooms, each with a left and a right that mirror each other; `regions/parts.js` holds the
   helpers both regions share (`bentBoard`, `bentBeam`, `mirrored`, `ropeGeometry`). A plan's `TREES` are stood by the forest from the start, not with the region, because
@@ -630,16 +637,16 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
     make out; surfaces read it by their place in the world, so a picture one frame old lies still. `StillMirror` is the mirror vault's plates: one cube, drawn once,
     between frames (three cannot build a PMREM inside a frame's pass).
   - *Wear* (`worn-look.js`, `wood-look.js`): rust, grime and rain on painted things, moss and runs on wood.
-- **Cinder Halo realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-cinderhalo.md`).** A user of `texture-pack.js`
-  (`CinderHaloWorld.initPacks`, three Poly Haven packs in `public/textures/cinderhalo/`, 1.8 MB, T4 only, graded by
-  `tools/textures/prep_cinderhalo.py`). Reuse pattern for a terrain with planar uvs on steep walls: call Ember's
-  `patchEmberGround` unchanged and write the world's own tile sizes and photo means into its uniforms
-  (`cinderhalo/ground.js` `patchCinderGround`), then chain a further patch after `emissivemap_fragment` (roughness and
-  normal are final there; `nonPerturbedNormal` is in scope) for the great crater's glossy fused floor. Concrete laid
-  by `addWorldBoxUV` at 4.8 m (the procedural pour's four 1.2 m form panels); steel on metric clones
-  (`metricClone`, maps repeating per 2 m, the originals kept for the bench). Hosts use Kettle's `chamferBoxGeometry`
-  and `turnedGeometry` through their own kit; relief (crater-wall gullies) lives in the one height field, outside the
-  walk only, because `verify:cinderhalo` holds the drawn ground to it.
+- **Cinder Halo photographed and rebuilt (2026-12-27, `docs/plans/cinderhalo-photoreal.md`; replaces the realism pass of 2026-11-28, kept in
+  `archive/2026-12-27/cinderhalo-procedural/`).** The walk, the cells' rooms and the benches are unchanged (`site-plan.js`). `cinderhalo/pictures.js` `prepare()`
+  fetches the pictures and scans (phones take `real/small/`), `skin.js` and `wardrobe.js` dress the materials, `terrain.js` lays the ground from one height field
+  on a grid fine only near the walk (`lib/quad-ground.js`). `Plant` (`build.js`) is Lodestone's `Works` with this world's concrete; what stands is in
+  `stations.js` (the cells), `core.js`, `arch.js`, `yards.js`, `crossings.js`, `field.js`, `far.js`, gathered in `works.js`, whose `FOOTINGS` shade the ground.
+  - *Cost* (`economy.js`): one mesh per coat in squares of 40 m with a near and a far copy, small things shown only from close by, a square behind a crater rim
+    put away by line of sight (`Sight`), and everything out of doors put away at a bench. `new CinderHaloWorld(null, { drawn: true })` builds it so without a
+    renderer; `verify:cinderhalo` holds the meshes and triangles from five spots on it, and `verify:lite` the phone version.
+  - *Traps*: `scan/laid.js` blends a rock's picture down three axes, and the shares must never all reach zero (such faces were drawn black; also in Lodestone,
+    fixed there too). Nothing may hang lower than 2.4 m over ground the player can reach. A scan made of thin tube is never thinned (`SPINDLY`).
 - **Lodestone photographed and rebuilt (2026-12-26, `docs/plans/lodestone-photoreal.md`).** The walk, its colliders and the benches' places are unchanged
   (`canyon-plan.js`, `host-plan.js`). The walls are a carved mesh (`real/rock.bin`, made offline by `tools/scans/gen_lodestone_rock.py`, read by `rock-mesh.js`);
   if `canyon-plan.js` moves, carve it again. `rockProbe(rock, plan)` measures to the rock (`wall`, `roof`, `down`), and everything bolted to it asks first.
@@ -1292,7 +1299,7 @@ At 3D Off (tier `T1`) the ship, the star map and every Learn world are a top-dow
 - **Readable at a glance** (`map-data.js` `paintPixels`, at runtime, so no re-bake): what you can stand on is drawn as clean floor (aboard: titanium plates with a seam every metre), anything that blocks you is darker (darkened further where needed so the floor is at least 1.5 times as bright), wall faces north of the floor are lit and other edges get a dark rim. Names are drawn in the 3 × 5 font: consoles and compartments aboard, short bench names (`Bench 7`, full name in the prompt), pylon numbers, the Avalon on its pad. `font.js` `placeLabels` nudges names up or down so none overlap each other or a console. When something is in reach, the prompt at the bottom names it.
 - **Text the old way:** the font is a strip of glyph tiles painted once per colour (a few hundred pixels each), and a word is one `drawImage` per letter from it, as consoles stamped font tiles from video memory. The map itself is painted once into an offscreen canvas (ship 200 × 304 px; a world 800 × 800 px, about 2.5 MB), the same idea as a console's background layer, which is then only scrolled.
 - **No blur when walking:** the camera centres on the player's *rounded* map pixel (`cameraFor`), so the player holds one screen pixel while the map scrolls; the zoom is a whole number of device pixels (`pixelScale`), so 125 % or 150 % display scaling does not make pixels alternate widths; leg poses are timed (`STRIDE_MS`, 140 ms walking, 110 ms running), not tied to distance, so a fast walk does not flicker. `verify:pixel` checks all three.
-- **Walking speed:** 9 m/s on a world (15 running), 4.3 m/s aboard (6.8); the 3D walk is 7.6 m/s (12.6 sprinting). `verify:pixel` holds these floors.
+- **Walking speed:** 6.75 m/s on a world (11.25 running), 3.2 m/s aboard (5.1); the 3D walk's `walkSpeed` is 5.7 (9.45 sprinting), which its damping makes 4.6 m/s over the ground (7.6). Slowed to three quarters on 2026-12-27; `verify:pixel` holds them within a tenth, and the ATV well above them.
 - **Modules** (`src/pixel/`, none import three.js): `places.js` (what is baked), `map-data.js` (decode, walk test, paint), `map-load.js` (one lazy chunk per map via `import.meta.glob`; imported dynamically so Node checks can load the rest), `path.js` (8-way A* plus string-pull), `sprites.js` (character-grid sprites with an auto outline), `font.js` (3×5 bitmap font for the chart), `game.js` (the walk loop: keys, touch stick, tap-to-walk, the use prompt, the edge arrow toward the next goal), `crew.js` (the same crews, schedules, talk and leads as `three/npc/crew.js`), `world-walk.js` (Learn worlds and the Erebus ring), `ship-deck.js` (the Avalon's deck and its stations), `star-map.js` (the chart and ship flight).
 - **Wiring:** `screens/learn-world.js`, `bridge.js`, `starmap.js` and `quest.js` mount the pixel screen when `tierManager.is3D()` is false; `main.js` redraws those routes (never a bench) when the tier changes.
 - `npm run verify:pixel` (`tools/verify-pixel.mjs`): maps fresh; spawn on the walk; every bench, boss arena, pylon, lander, landing pad, crew post and lead spot reachable; every crew leg has a path that keeps off the benches; ship stations match the 3D terminals and can be walked to with room to spare; on every map the floor is clearly lighter than what blocks it; every name is in the font and no two overlap (nor a console); walking speeds and the 60 fps draw hold; the star chart's layout is stable and planets and names fit at 320, 360 and 480 px; every world name is in the bitmap font; nothing the pixel code reads imports three.js; sprite grids are rectangular; the screens are wired.

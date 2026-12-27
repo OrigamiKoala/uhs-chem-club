@@ -55,8 +55,12 @@ async function bootstrapApp() {
     for (const f of ['400 16px "Quantico"', '700 16px "Quantico"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '700 16px "JetBrains Mono"']) document.fonts?.load(f);
   } catch (e) { /* no FontFaceSet: the fallback face */ }
 
-  // 1. Initialize 3D Engine
-  stage.init();
+  // 1. Initialize 3D Engine (deferred on signed-out landing so the page is interactive immediately;
+  //    #webgl-canvas is hidden on .m-landing anyway, and the router starts the stage when leaving it).
+  const initialHash = (window.location.hash || '#/').split('?')[0];
+  const isSignedOutLanding = !session.token && (initialHash === '#/' || initialHash === '#' || initialHash === '#/landing');
+  if (isSignedOutLanding) stage.init({ defer: true });
+  else stage.init();
 
   // The Learn track's 3D benches render through the same loop the campaign's
   // containment chamber does. Registered here rather than imported there, so a
@@ -137,35 +141,54 @@ async function bootstrapApp() {
   endBootLoading();
 
   // 4. Fetch Initial Bootstrap Config & User State asynchronously
-  try {
-    const raw = await api.bootstrap();
-    const boot = (raw && typeof raw === 'object') ? raw : {};
+  let bootstrapStarted = false;
+  const runBootstrap = async () => {
+    if (bootstrapStarted) return;
+    bootstrapStarted = true;
+    try {
+      const raw = await api.bootstrap();
+      const boot = (raw && typeof raw === 'object') ? raw : {};
 
-    if (boot.config || boot.teams) {
-      session.setConfigAndTeams(boot.config || {}, boot.teams || []);
-    }
-    if (boot.events) session.events = boot.events;
-    if (boot.activeQuest) session.activeQuest = boot.activeQuest;
-
-    if (boot.player) {
-      session.setUserData(boot.player);
-      // Learn-track rows ride along on the bootstrap payload but are merged
-      // separately: they carry no XP and must never go through setUserData.
-      if (Array.isArray(boot.player.learn)) session.setLearnState(boot.player.learn);
-    } else if (session.token && boot.player === null && !boot.degraded) {
-      // `degraded` means the proxy could not reach the backend and answered
-      // with public config only. It does not know who is signed in, so a
-      // missing player there is no evidence the token is dead — clearing on it
-      // logged students out every time Apps Script hiccupped.
-      session.clear();
-      if (window.location.hash !== '#/' && window.location.hash !== '#/demo') {
-        window.location.hash = '#/login';
+      if (boot.config || boot.teams) {
+        session.setConfigAndTeams(boot.config || {}, boot.teams || []);
       }
-    } else if (boot.degraded) {
-      console.warn('Bootstrap served from fallback; keeping cached session.');
+      if (boot.events) session.events = boot.events;
+      if (boot.activeQuest) session.activeQuest = boot.activeQuest;
+
+      if (boot.player) {
+        session.setUserData(boot.player);
+        // Learn-track rows ride along on the bootstrap payload but are merged
+        // separately: they carry no XP and must never go through setUserData.
+        if (Array.isArray(boot.player.learn)) session.setLearnState(boot.player.learn);
+      } else if (session.token && boot.player === null && !boot.degraded) {
+        // `degraded` means the proxy could not reach the backend and answered
+        // with public config only. It does not know who is signed in, so a
+        // missing player there is no evidence the token is dead — clearing on it
+        // logged students out every time Apps Script hiccupped.
+        session.clear();
+        if (window.location.hash !== '#/' && window.location.hash !== '#/demo') {
+          window.location.hash = '#/login';
+        }
+      } else if (boot.degraded) {
+        console.warn('Bootstrap served from fallback; keeping cached session.');
+      }
+    } catch (err) {
+      console.error('Bootstrap call failed, continuing with cached session:', err);
     }
-  } catch (err) {
-    console.error('Bootstrap call failed, continuing with cached session:', err);
+  };
+
+  if (isSignedOutLanding) {
+    // Defer the backend wake-up until the visitor actually leaves the landing screen or starts a session.
+    const onLeaveLanding = () => {
+      const h = (window.location.hash || '#/').split('?')[0];
+      if (session.token || (h !== '#/' && h !== '#' && h !== '#/landing')) {
+        window.removeEventListener('hashchange', onLeaveLanding);
+        runBootstrap();
+      }
+    };
+    window.addEventListener('hashchange', onLeaveLanding);
+  } else {
+    await runBootstrap();
   }
 }
 

@@ -84,7 +84,7 @@ export async function mountShipDeck(host, { openConsole, onRoom }) {
   let room = '';
   return mountPixelGame(host, {
     // minH 230: on a laptop the whole width and most of the length of the deck are in view at once.
-    place, cellPx: 4, minH: 230, spawn: start.at, face: 'up', speed: 4.3, runSpeed: 6.8,
+    place, cellPx: 4, minH: 230, spawn: start.at, face: 'up', speed: 3.2, runSpeed: 5.1,
     ariaLabel: 'The Avalon. Arrow keys or WASD walk, E uses the station in front of you.',
     targets: () => targets,
     sprites: t => STATIONS.map((s, i) => ({

@@ -1,181 +1,180 @@
 /**
- * cinderhalo/atmosphere.js — Cinder Halo's sky and light (unit14): bright high-ash daylight with a warm sun in the west and the planet's ring, the
- * halo the world is named for, arcing across the sky from north-east to south-west, its shadowed gap clear. The sky shader is Thornmere's
- * (Lodestone's, re-tinted) with the ring added; cells stay dark inside via the cover mask so their own lamps still read warm.
+ * cinderhalo/atmosphere.js — The sky over the craters, the ring that stands in it, the light, and the air between.
+ *
+ * Late in the afternoon under thin high haze: a bright sky, deep overhead and white toward the horizon, the sun in the west twenty-seven degrees up, so
+ * every crater has a lit wall and a shaded one.
+ *
+ * ONE PHOTOGRAPH LIGHTS EVERYTHING. The sky is a photographed one (Poly Haven, CC0; `tools/scans/prep_cinderhalo_real.py`): it is what the player sees, what
+ * every surface in the open is lit by (the environment map is drawn from it) and, blurred, what distance fades into (`chAir`).
+ *
+ * THE RING is worked out, not painted. The player stands twenty-five degrees from the planet's equator; the ring is a flat disc of ice and rock over the
+ * equator, from 1.32 to 2.28 planet radii out. A line of sight is followed to where it meets that plane, and how much is there is read from its distance. The
+ * planet's own shadow falls across it on the side away from the sun. It is seen by day, as the Moon is: its light is added to the sky's in front of it.
+ *
+ * The haze answers to `scene.fog.near/.far`, because the voyage closes it into a dust deck on the way down. Nothing blooms.
  */
 
 import * as THREE from 'three';
-import { skyMaterial, uniforms } from '../gpu/sky.js';
-import {
-  Fn, If, Loop, abs, add, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, sin, smoothstep, sub, vec2, vec3
-} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import { addPatch } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import { hash127, surfaceNormalWorld, weatherNoise } from '../gpu/tsl-lib.js';
+import { picture } from './pictures.js';
+import {
+  Fn, If, float, vec2, vec3, vec4, max, min, dot, mix, smoothstep, exp, atan, asin, normalize, clamp, texture, length, fract,
+  diffuseColor, reference, renderGroup, output, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, screenCoordinate
+} from 'three/tsl';
 export { followErShadow as followChShadow, followCamera } from '../ember/atmosphere.js';
 
+/** Toward the sun: the west, a little south, twenty-seven degrees up. */
 export const CINDER_SUN = new THREE.Vector3(-0.78, 0.42, 0.22).normalize();
-/** The ring's plane, through the planet: its normal. The ring is the band of sky directions nearly square to it. */
-export const RING_NORMAL = new THREE.Vector3(0.42, 0.55, -0.72).normalize();
 
-export const CHSKY = {
-  zenith: new THREE.Color('#687888'),
-  upper: new THREE.Color('#98a6b2'),
-  horizon: new THREE.Color('#d8cfc2'),
-  haze: new THREE.Color('#cbc1b2'),
-  ground: new THREE.Color('#5a524a'),
-  sunGlow: new THREE.Color('#fff0d4'),
-  veilLit: new THREE.Color('#e6dfd4'),
-  veilBody: new THREE.Color('#a6a29c'),
-  ring: new THREE.Color('#f2ece1')
+/** The low sky's own colour, for what cannot read the picture: the background behind the dome, the voyage's veil, a stock material's fog. */
+export const CHSKY = { horizon: new THREE.Color('#cbc8c2') };
+
+export const chSkyUniforms = uniforms({ uChTime: 0, uChSun: CINDER_SUN });
+const U = chSkyUniforms;
+
+/** sky.jpg holds sqrt(L / SKY_MAX); its sun is at u SKY_SUN_U (the prep script prints it). */
+const SKY_MAX = 6;
+const SKY_SUN_U = 0.60046;
+const SKY_TURN = SKY_SUN_U - (Math.atan2(CINDER_SUN.z, CINDER_SUN.x) / (2 * Math.PI) + 0.5);
+
+/** The photographed sky's light along `d` (a unit vector node), linear. `level` picks a blurred copy (each step halves the picture). */
+export const skyLight = (d, level = 0) => {
+  const u = atan(d.z, d.x).div(2 * Math.PI).add(0.5 + SKY_TURN);
+  const el = asin(clamp(d.y, 0.0, 1.0)).mul(2 / Math.PI);
+  const c = texture(picture('sky'), vec2(u, el.mul(0.996).add(0.002))).level(level).rgb;
+  return c.mul(c).mul(SKY_MAX);
 };
 
-export const chSkyUniforms = uniforms({
-  uChTime: 0,
-  uChSun: CINDER_SUN,
-  uChZenith: CHSKY.zenith,
-  uChUpper: CHSKY.upper,
-  uChHorizon: CHSKY.horizon,
-  uChHaze: CHSKY.haze,
-  uChGround: CHSKY.ground,
-  uChSunGlow: CHSKY.sunGlow,
-  uChVeilLit: CHSKY.veilLit,
-  uChVeilBody: CHSKY.veilBody,
-  uChRing: CHSKY.ring,
-  uChRingN: RING_NORMAL
-});
+/** The light the air itself sends along `d`: the photograph blurred, with the grey of blown ash in it. */
+export const chAir = d => skyLight(normalize(vec3(d.x, max(d.y, 0.0).add(0.05), d.z)), 5).mul(vec3(0.90, 0.89, 0.87));
 
-// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
-const { uChTime, uChSun, uChZenith, uChUpper, uChHorizon, uChHaze, uChGround, uChSunGlow, uChVeilLit, uChVeilBody, uChRing, uChRingN } = chSkyUniforms;
-const lsHash = Fn( ( [ p_immutable ] ) => {
+/* ---------------------------------------------------------------- the ring */
 
-	const p = vec2( p_immutable ).toVar();
-	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
-	p.addAssign( dot( p, p.add( 45.32 ) ) );
+const LAT = 25 * Math.PI / 180;
+/** The way to the planet's far pole lies this far round from -z, so the ring crosses the sky aslant to the walk. */
+const SKEW = 0.30;
+/** The sun in the ring's own frame (x along the equator, y up here, z toward the near pole's side). */
+const turned = v => new THREE.Vector3(v.x * Math.cos(SKEW) - v.z * Math.sin(SKEW), v.y, v.x * Math.sin(SKEW) + v.z * Math.cos(SKEW));
+const RSUN = turned(CINDER_SUN);
+/** The ring's light along `d`: how much of it is there, how lit. */
+const ringLight = d => Fn(() => {
+  const e = vec3(d.x.mul(Math.cos(SKEW)).sub(d.z.mul(Math.sin(SKEW))), d.y, d.x.mul(Math.sin(SKEW)).add(d.z.mul(Math.cos(SKEW)))).toVar();
+  const k = e.y.mul(Math.sin(LAT)).add(e.z.mul(Math.cos(LAT))).toVar(), out = vec3(0.0).toVar();
+  If(k.lessThan(-0.02).and(d.y.greaterThan(0.0)), () => {
+    const q = e.mul(float(-Math.sin(LAT)).div(k)).add(vec3(0.0, 1.0, 0.0)).toVar(), r = length(q).toVar();
+    const n = f => weatherNoise(vec2(r.mul(f), 3.7));
+    // Broad bands, ringlets in them, and the finest at the edge of sight.
+    const much = n(9.0).mul(0.55).add(n(31.0).mul(0.30)).add(n(97.0).mul(0.15)).toVar();
+    const lie = smoothstep(1.315, 1.36, r).mul(smoothstep(2.285, 2.255, r)).toVar();
+    // Thin inside, the bright band, a wide gap swept clean, a paler band with one hair gap in it.
+    const band = mix(float(0.20), float(1.0), smoothstep(1.50, 1.56, r)).mul(float(1.0).sub(smoothstep(1.885, 1.90, r).mul(smoothstep(1.975, 1.962, r)).mul(0.94))).mul(mix(float(1.0), float(0.66), smoothstep(1.93, 1.97, r))).mul(float(1.0).sub(smoothstep(2.168, 2.172, r).mul(smoothstep(2.186, 2.182, r)).mul(0.8)));
+    const den = lie.mul(band).mul(smoothstep(0.16, 0.74, much).mul(0.75).add(0.25)).toVar();
+    // The planet's shadow across it.
+    const s = vec3(RSUN.x, RSUN.y, RSUN.z), a = dot(q, s).toVar(), off = length(q.sub(s.mul(a))), dark = smoothstep(0.02, -0.02, a).mul(smoothstep(1.012, 0.988, off));
+    const tint = mix(vec3(0.86, 0.80, 0.72), vec3(0.90, 0.90, 0.92), smoothstep(1.5, 2.1, r));
+    out.assign(tint.mul(den).mul(float(1.0).sub(dark.mul(0.95))).mul(smoothstep(0.02, 0.34, d.y)));
+  });
+  return out;
+})();
 
-	return fract( p.x.mul( p.y ) );
+const EYE = 0.62;
+/** The sky along `d`. `sun` adds the disc itself, for the eye: the environment map is made without it, because the sun light stands for it there. */
+const chSky = (d, sun) => Fn(() => {
+  const col = mix(chAir(d), skyLight(d), smoothstep(-0.004, 0.09, d.y)).toVar();
+  if (sun) {
+    const g = dot(col, vec3(0.2126, 0.7152, 0.0722)); col.assign(max(mix(vec3(g), col, 1.18), vec3(0.0)).mul(EYE));
+    // The eye gives way before bright haze does: held under the point where the sky round the sun would burn out.
+    const L = max(col.r, max(col.g, col.b)), over = max(L.sub(0.62), 0.0);
+    col.mulAssign(min(L, 0.62).add(over.div(over.mul(1.5).add(1.0))).div(max(L, 1e-4)));
+    col.addAssign(ringLight(d).mul(0.30));
+    const mu = max(dot(d, U.uChSun), 0.0);
+    col.addAssign(vec3(1.0, 0.95, 0.86).mul(smoothstep(0.99955, 0.99992, mu).mul(9.0).add(smoothstep(0.9955, 0.99992, mu).pow(3.0).mul(1.5)).add(mu.pow(28.0).mul(0.14))));
+  }
+  return col;
+})();
 
-} ).setLayout( {
-	name: 'lsHash',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsNoise = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
-	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
-
-	return mix( mix( lsHash( i ), lsHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( lsHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), lsHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
-
-} ).setLayout( {
-	name: 'lsNoise',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsFbm = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
-
-	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
-
-		s.addAssign( a.mul( lsNoise( p ) ) );
-		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
-		a.mulAssign( 0.5 );
-
-	} );
-
-	return s;
-
-} ).setLayout( {
-	name: 'lsFbm',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsAir = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const hp = float( max( d.y, 0.0 ) ).toVar();
-	const mu = float( max( dot( d, uChSun ), 0.0 ) ).toVar();
-	const col = vec3( mix( uChHorizon, uChUpper, smoothstep( 0.0, 0.36, pow( hp, 0.75 ) ) ) ).toVar();
-	col.assign( mix( col, uChZenith, smoothstep( 0.35, 1.0, hp ) ) );
-	col.assign( mix( col, uChHaze, exp( abs( d.y ).negate().mul( 12.0 ) ).mul( 0.55 ) ) );
-	col.addAssign( uChSunGlow.mul( pow( mu, 4.0 ).mul( 0.28 ).add( pow( mu, 22.0 ).mul( 0.32 ) ).add( pow( mu, 140.0 ).mul( 0.22 ) ) ) );
-
-	return col;
-
-} );
-
-const chSky = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const col = vec3( lsAir( d ) ).toVar();
-
-	If( d.y.greaterThan( 0.0 ), () => {
-
-		const p = vec2( d.xz.div( d.y.add( 0.1 ).mul( 1.2 ) ).add( vec2( uChTime.mul( 0.012 ), uChTime.negate().mul( 0.005 ) ) ) ).toVar();
-		const cover = float( smoothstep( 0.28, 0.62, lsFbm( p ).mul( 0.8 ).add( lsFbm( p.mul( 2.6 ).add( 5.0 ) ).mul( 0.3 ) ) ) ).toVar();
-		cover.mulAssign( smoothstep( 0.0, 0.08, d.y ).mul( 0.8 ) );
-		const veil = vec3( mix( uChVeilBody, uChVeilLit, smoothstep( float( - 0.2 ), 0.9, dot( d, uChSun ) ) ) ).toVar();
-		col.assign( mix( col, veil, cover.mul( 0.35 ) ) );
-		col.assign( mix( col, lsAir( d ), exp( d.y.negate().mul( 10.0 ) ).mul( 0.45 ) ) );
-		const s = float( dot( d, uChRingN ) ).toVar();
-		const band = float( smoothstep( 0.075, 0.06, abs( s ) ).mul( smoothstep( 0.004, 0.012, abs( s.sub( 0.018 ) ) ) ) ).toVar();
-		const lanes = float( add( 0.55, mul( 0.45, sin( s.mul( 420.0 ) ) ).mul( sin( s.mul( 133.0 ).add( 1.3 ) ) ) ) ).toVar();
-		const lit = float( band.mul( lanes ).mul( smoothstep( 0.02, 0.18, d.y ) ).mul( sub( 1.0, cover.mul( 0.6 ) ) ) ).toVar();
-		col.assign( mix( col, uChRing, lit.mul( 0.72 ) ) );
-
-	} );
-
-	return mix( col, uChGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, d.y ) ) );
-
-} );
-
-export function createChSkyDome(radius = 900) {
-  const mat = skyMaterial(d => chSky(d), { name: 'cinderhalo-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+export function createChSkyDome(radius = 900, { sun = true } = {}) {
+  const mat = skyMaterial(d => chSky(d, sun).add(hash127(screenCoordinate.xy.add(fract(U.uChTime))).sub(0.5).div(255.0)), { name: 'cinderhalo-sky', farPlane: false });
+  // Centred on the camera and pinned to the far plane.
+  mat.vertexNode = Fn(() => {
+    const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(cameraPosition.add(positionLocal), 1.0));
+    return vec4(p.x, p.y, p.w.mul(0.999999), p.w);
+  })();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'cinderhalo-sky';
   dome.frustumCulled = false;
-  dome.renderOrder = SKY_RENDER_ORDER;
+  dome.renderOrder = SKY_RENDER_ORDER;     // drawn last of the opaques (sky-order.js)
   dome.userData.phys = 'ambient';
   dome.userData.noWeather = true;
   return dome;
 }
 
+/** Fine ash hanging in the air, in place of three's fog: in the colour of the sky along the view, mixed in after tone mapping. */
+function airNode(builder) {
+  const fogObj = builder.scene.fog;
+  const near = reference('near', 'float', fogObj).setGroup(renderGroup), far = reference('far', 'float', fogObj).setGroup(renderGroup);
+  return Fn(() => {
+    const rgb = output.rgb.toVar();
+    const V = positionWorld.sub(cameraPosition).toVar();
+    const D = length(V).toVar(), dir = V.div(max(D, 1e-4));
+    const f = max(D.sub(near), 0.0).div(max(far.sub(near), 1.0)).toVar();
+    const thin = exp(max(positionWorld.y.add(cameraPosition.y).mul(0.5), 0.0).negate().div(80.0));
+    const k = float(1.0).sub(exp(f.mul(0.62).add(f.mul(f).mul(0.9)).mul(thin.mul(0.6).add(0.4)).negate())).toVar();
+    If(k.greaterThan(0.002), () => { rgb.assign(mix(rgb, outputTransform(chAir(normalize(vec3(dir.x, clamp(dir.y, 0.0, 0.08), dir.z))).mul(EYE)), k)); });
+    return vec4(rgb, output.a);
+  })();
+}
+
+/** Pale ash in the sun throws light up into the shade: what faces sideways or down gets a little more than the sky alone sends. */
+const groundLift = () => { const k = clamp(float(1.0).sub(surfaceNormalWorld().y), 0.0, 1.0); return vec3(1.0).add(vec3(0.24, 0.225, 0.20).mul(k)); };
+
+let rooms = null;
+/**
+ * Where only three lamps can be real lights (a phone, a browser without WebGPU), the lamps of a cell across the site would be out and the room black: what
+ * they send round it is then laid on whatever stands in it. `boxes` are the rooms (the cover's); null where every lamp is a light.
+ */
+export function setChGlow(boxes) { rooms = boxes; }
+const roomGlow = () => {
+  const P = positionWorld; let k = float(0.0);
+  for (const { min: lo, max: hi } of rooms) { const [x, z] = [[P.x, 0], [P.z, 2]].map(([p, i]) => smoothstep(lo[i] - 0.05, lo[i] + 0.3, p).mul(smoothstep(hi[i] - 0.3, hi[i] + 0.05, p).oneMinus())); k = k.add(x.mul(z).mul(smoothstep(hi[1] - 0.2, hi[1] + 0.4, P.y).oneMinus()).mul(smoothstep(lo[1] - 0.2, lo[1], P.y))); }
+  return vec3(0.26, 0.225, 0.175).mul(k).mul(surfaceNormalWorld().y.mul(0.3).add(0.7));
+};
+
+/** Replace a material's fog with this air, and light its shade as pale ground does. Stacks with any other patch. */
+export function applyChAir(mat) {
+  if (!mat || mat.userData.chAir || mat.fog === false || (mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial)) return;
+  mat.userData.chAir = true;
+  addPatch(mat, { key: 'ch-air', share: rooms ? 'glow' : '', fog: builder => airNode(builder), indirect: () => ({ diffuse: groundLift() }), ...(rooms ? { emissive: e => e.add(diffuseColor.rgb.mul(roomGlow())) } : null) });
+}
+
+/** The sun (the only shadow) and the light the ground throws back. The sky's own light is the environment map's. */
 export function createChLights({ shadows }) {
-  // Realism pass: more sun and less sky, so a face turned from the sun is darker than one turned to it.
-  const key = new THREE.DirectionalLight(new THREE.Color('#f7e6cf'), 2.3);
+  const key = new THREE.DirectionalLight(new THREE.Color('#fff0dc'), 3.8);
   key.position.copy(CINDER_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
     key.shadow.mapSize.set(2048, 2048);
-    Object.assign(key.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 10, far: 480 });
+    Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 480 });
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  // The bounce is the black cinder's, weak and a little warm (was #6a6056, nearly as bright as the sky).
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#c9d2da'), new THREE.Color('#3e3934'), 1.05);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#c6cad0'), new THREE.Color('#8f8a82'), 1.0);
   return { key, hemi };
 }
 
+/** The sky rendered into a cube and filtered, over grey ground in the sun: what lights and is reflected by everything in the open. */
 export function createChEnvironment(renderer) {
   if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
-  const dome = createChSkyDome(100);
+  const dome = createChSkyDome(100, { sun: false });
   envScene.add(dome);
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#3b3632') })
-  );
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.155, 0.150, 0.142) }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;
   envScene.add(floor);

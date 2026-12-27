@@ -611,6 +611,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
 
   const paint = dt => { painter.frame(model, dt); painter.draw(model); };
   const grow = seconds => { for (let t = 0; t < seconds; t += 1 / 30) model.step(1 / 30); };
+  const seeded = seed => { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
 
   const tick = () => {
     queued = false;
@@ -643,8 +644,9 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
       on = m.on;
       painter.size(m.w, m.h, m.dpr, m.pixel);
       model.load(m.saved);
+      if (typeof m.t === 'number') model.t = m.t;
       painter.frame(model, 9);
-      model.fill();
+      model.fill(typeof m.seed === 'number' ? seeded(m.seed) : undefined);
       if (model.full) model.reset();
       if (still && on) grow(STILL_SECONDS);
       paint(still ? 9 : 0.016);

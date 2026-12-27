@@ -1,0 +1,9 @@
+# Ligar's scanned stones: only their shapes are used, in the world's own basalt. (Its man-made props are Quicklight's pack.)
+# The set's rocks are separate nodes of one file, so prep_ligar_props.mjs reads this as: name asset node triangles
+rocka rock_moss_set_01 rock_moss_set_01_rock01 1500
+rockb rock_moss_set_01 rock_moss_set_01_rock04 1300
+rockc rock_moss_set_01 rock_moss_set_01_rock05 1500
+rockd rock_moss_set_02 rock_moss_set_02_rock13 900
+rocke rock_moss_set_02 rock_moss_set_02_rock10 800
+rockf rock_moss_set_02 rock_moss_set_02_rock09 600
+crag boulder_01 * 2600

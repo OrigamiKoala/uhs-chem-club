@@ -13,10 +13,14 @@
  * effect never keeps the sun's shadow map redrawing (`shadow-pace.js`).
  */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-/** The shared materials, one set per world. */
-export function makeKit(own = o => o) {
-  const cache = new Map();
+/**
+ * The shared materials, one set per world. A world built from photographs hands over its own coats (`world.propCoats()`: a material by the names below, and
+ * `boulder(r)`, a rock's geometry), so what the story leaves lying about is made of what the place is made of.
+ */
+export function makeKit(own = o => o, coats = {}) {
+  const cache = new Map(Object.entries(coats).filter(([, m]) => m?.isMaterial));
   const mat = (key, make) => {
     if (!cache.has(key)) cache.set(key, own(make()));
     return cache.get(key);
@@ -25,6 +29,7 @@ export function makeKit(own = o => o) {
   return {
     own,
     mat,
+    boulder: r => coats.boulder?.(r) || new THREE.IcosahedronGeometry(r, 0),
     steel: () => mat('steel', () => std(0x5d6168, 0.45, 0.8)),
     darkSteel: () => mat('darkSteel', () => std(0x2c2e33, 0.55, 0.75)),
     rust: () => mat('rust', () => std(0x6e3b22, 0.9, 0.25)),
@@ -86,10 +91,11 @@ function part(m) {
 }
 
 function drum(kit, g, [x, y, z], color, { band = null, lid = true, tilt = 0 } = {}) {
-  const d = add(g, new THREE.CylinderGeometry(0.29, 0.29, 0.88, 14), kit.paint(color), [x, y + 0.44, z], { kit, rot: [tilt, 0, 0] });
-  for (const h of [0.16, 0.72]) add(g, new THREE.TorusGeometry(0.29, 0.018, 4, 18), kit.darkSteel(), [x, y + h, z], { kit, rot: [Math.PI / 2, 0, 0] });
-  if (band) add(g, new THREE.CylinderGeometry(0.295, 0.295, 0.12, 14, 1, true), kit.paint(band), [x, y + 0.5, z], { kit });
-  if (lid) add(g, new THREE.CylinderGeometry(0.27, 0.27, 0.02, 14), kit.darkSteel(), [x, y + 0.89, z], { kit });
+  // Rolled out of one sheet: a chime at each end, two swaged hoops, a sunk lid with its two bungs.
+  const hoop = h => [[0.285, h - 0.03], [0.302, h - 0.012], [0.302, h + 0.012], [0.285, h + 0.03]], prof = [[0.001, 0.012], [0.28, 0.012], [0.298, 0], [0.298, 0.02], [0.285, 0.035], ...hoop(0.3), ...hoop(0.58), [0.285, 0.845], [0.298, 0.86], [0.298, 0.88], [0.284, 0.88], [0.28, 0.862], [0.001, 0.862]].map(p => new THREE.Vector2(...p));
+  const d = add(g, new THREE.LatheGeometry(prof, 28).translate(0, -0.44, 0), kit.paint(color), [x, y + 0.44, z], { kit, rot: [tilt, 0, 0] });
+  if (band) add(g, new THREE.CylinderGeometry(0.2865, 0.2865, 0.14, 28, 1, true), kit.paint(band), [x, y + 0.44, z], { kit });
+  if (lid) for (const [r, q] of [[0.034, 0.17], [0.022, -0.18]]) add(g, new THREE.CylinderGeometry(r, r, 0.022, 10), kit.darkSteel(), [x + q, y + 0.872, z + q * 0.3], { kit });
   return d;
 }
 
@@ -105,7 +111,7 @@ B.drums = (kit, { n = 4, color = 0x4d5b4a, band = 0xc9a23a, warm = false, tipped
   spots.forEach(([x, z], i) => {
     const d = drum(kit, g, [x, 0, z], color, { band });
     if (warm) {
-      const skin = part(add(g, new THREE.CylinderGeometry(0.296, 0.296, 0.5, 14, 1, true), kit.hot(), [x, 0.42, z], { kit }));
+      const skin = part(add(g, new THREE.CylinderGeometry(0.2875, 0.2875, 0.2, 28, 1, true), kit.hot(), [x, 0.42, z], { kit }));
       parts.skins.push(skin);
     }
     void d; void i;
@@ -268,7 +274,7 @@ B.vent = (kit, { hot = false } = {}) => {
 B.rubble = (kit, { cut = false } = {}) => {
   const g = new THREE.Group();
   const rocks = [[0, 0.35, 0, 0.55], [0.7, 0.25, 0.3, 0.4], [-0.6, 0.3, 0.2, 0.45], [0.2, 0.2, 0.8, 0.3], [-0.3, 0.75, -0.1, 0.35], [0.5, 0.2, -0.5, 0.35]];
-  for (const [x, y, z, r] of rocks) add(g, new THREE.IcosahedronGeometry(r, 0), kit.rock(), [x, y, z], { kit, rot: [x * 3, z * 2, y] });
+  for (const [x, y, z, r] of rocks) add(g, kit.boulder(r), kit.rock(), [x, y, z], { kit, rot: [x * 3, z * 2, y] });
   if (cut) {
     add(g, new THREE.BoxGeometry(1.2, 1.1, 0.9), kit.rock(), [-1.3, 0.55, -0.4], { kit });
     add(g, new THREE.BoxGeometry(1.21, 1.11, 0.02), kit.basaltCut(), [-1.3, 0.55, 0.06], { kit });
@@ -444,8 +450,22 @@ B.monitor = (kit) => {
     const a = i * (Math.PI * 2 / 3);
     add(g, new THREE.CylinderGeometry(0.02, 0.02, 1.1, 5), kit.darkSteel(), [Math.cos(a) * 0.25, 0.52, Math.sin(a) * 0.25], { kit, rot: [Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25] });
   }
-  add(g, new THREE.BoxGeometry(0.4, 0.28, 0.2), kit.paint(0xb89a3a), [0, 1.15, 0], { kit });
-  add(g, new THREE.CircleGeometry(0.1, 16), kit.salt(), [0, 1.17, 0.101], { kit, shadow: false });
+  // A cast case with a flange where its halves meet, a carrying handle, a rimmed dial, a knob, and the tube it listens with on its lead.
+  add(g, new RoundedBoxGeometry(0.4, 0.28, 0.2, 3, 0.03), kit.paint(0xb89a3a), [0, 1.15, 0], { kit });
+  add(g, new RoundedBoxGeometry(0.42, 0.3, 0.018, 2, 0.008), kit.steel(), [0, 1.15, -0.02], { kit });
+  add(g, new THREE.CylinderGeometry(0.055, 0.075, 0.05, 16), kit.darkSteel(), [0, 1.0, 0], { kit });
+  for (const s of [-1, 1]) {
+    add(g, new THREE.CylinderGeometry(0.009, 0.009, 0.07, 8), kit.steel(), [s * 0.11, 1.315, 0], { kit });
+    for (const q of [-1, 1]) add(g, new THREE.CylinderGeometry(0.009, 0.009, 0.008, 6), kit.steel(), [s * 0.17, 1.15 + q * 0.11, 0.102], { kit, rot: [Math.PI / 2, 0, 0], shadow: false });
+  }
+  add(g, new THREE.CapsuleGeometry(0.016, 0.2, 4, 10), kit.rubber(), [0, 1.355, 0], { kit, rot: [0, 0, Math.PI / 2] });
+  add(g, new THREE.TorusGeometry(0.102, 0.009, 8, 32), kit.darkSteel(), [0, 1.17, 0.102], { kit });
+  add(g, new THREE.CircleGeometry(0.1, 32), kit.salt(), [0, 1.17, 0.101], { kit, shadow: false });
+  for (let i = 0; i <= 10; i++) { const a = -1.05 + i * 0.21, r = i % 5 ? 0.084 : 0.08; add(g, new THREE.BoxGeometry(0.0025, i % 5 ? 0.01 : 0.018, 0.001), kit.rubber(), [Math.sin(a) * r, 1.12 + Math.cos(a) * r, 0.102], { kit, rot: [0, 0, -a], shadow: false }); }
+  add(g, new THREE.CylinderGeometry(0.018, 0.022, 0.025, 14), kit.rubber(), [-0.15, 1.05, 0.11], { kit, rot: [Math.PI / 2, 0, 0] });
+  add(g, new THREE.CylinderGeometry(0.024, 0.024, 0.2, 14), kit.steel(), [0.235, 1.12, 0.03], { kit });
+  add(g, new THREE.CylinderGeometry(0.027, 0.027, 0.03, 14), kit.rubber(), [0.235, 1.235, 0.03], { kit });
+  add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.235, 1.25, 0.03], [0.25, 1.32, 0.02], [0.2, 1.36, 0], [0.15, 1.29, 0]].map(p => new THREE.Vector3(...p))), 16, 0.006, 6), kit.rubber(), [0, 0, 0], { kit });
   const needle = new THREE.Group();
   needle.position.set(0, 1.12, 0.105);
   needle.userData.noMerge = true;

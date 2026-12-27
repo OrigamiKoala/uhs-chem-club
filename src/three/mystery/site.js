@@ -38,7 +38,7 @@ export class MysterySite {
     this.key = key;
     this.def = introWorld(key);
     this.spots = spotsFor(key);
-    this.kit = makeKit(o => (typeof world.own === 'function' ? world.own(o) : o));
+    this.kit = makeKit(o => (typeof world.own === 'function' ? world.own(o) : o), world.propCoats?.() || {});
     this.group = new THREE.Group();
     this.group.name = 'mystery-site';
     this.quests = new Map();     // questId -> { prop, effects, on }

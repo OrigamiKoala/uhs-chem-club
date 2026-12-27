@@ -84,7 +84,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       fallRange: [0.55, 1.5],
       yMode: 'eye',
       yOffset: 3.0,
-      color: 0xcdbba8,
+      color: 0xc9ccce,
       size: 0.035,
       opacity: 0.5,
       map: dot,
@@ -106,7 +106,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
     aGeo = new THREE.BufferGeometry();
     aGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nAsh * 3), 3));
     aMat = new THREE.PointsMaterial({
-      color: 0xcdbba8, size: 0.035, map: dot, transparent: true, opacity: 0.5,
+      color: 0xc9ccce, size: 0.035, map: dot, transparent: true, opacity: 0.5,
       depthWrite: false, sizeAttenuation: true
     });
     const ash = new PointSprites(aGeo, aMat);
@@ -130,7 +130,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
   const streamU = uniforms({
     uTime: 0,
     uWind: new THREE.Vector2(LIGAR_WIND.x, LIGAR_WIND.z),
-    uColor: new THREE.Color('#94867a'),
+    uColor: new THREE.Color('#a2a6a8'),
     uStrength: 0.3,
     uPit: pit ? new THREE.Vector4(pit.minX - 2, pit.maxX + 2, pit.minZ - 2, pit.maxZ + 12) : new THREE.Vector4(1, -1, 1, -1)
   });
@@ -171,7 +171,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
         wind: LIGAR_WIND,
         flare: 7.0,
         lean: 7.0,
-        color: 0x766b62,
+        color: 0x9da1a3,
         size: 2.2,
         map: dot,
         rng: r
@@ -186,7 +186,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * 3), 3));
       const mat = new THREE.PointsMaterial({
-        color: 0x766b62, size: 2.2, map: dot, transparent: true, opacity: 0.0,
+        color: 0x9da1a3, size: 2.2, map: dot, transparent: true, opacity: 0.0,
         depthWrite: false, sizeAttenuation: true
       });
       const pts = new PointSprites(geo, mat);
@@ -233,9 +233,9 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       turb: 0.65,
       puffTexture: puff,
       grow: [0.25, 1.9],
-      hazeColor: '#a39388',
-      litColor: '#cbb8a8',
-      shadeColor: '#6d686a',
+      hazeColor: '#a8abad',
+      litColor: '#d3d2cd',
+      shadeColor: '#7c8084',
       hazeDist: 500.0,
       ageDim: 0.4,
       rng: r
@@ -247,9 +247,9 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       uPuff: texture(puff),
       ...uniforms({
         uViewH: 900,
-        uHaze: new THREE.Color('#a39388'),
-        uLit: new THREE.Color('#cbb8a8'),
-        uShade: new THREE.Color('#6d686a')
+        uHaze: new THREE.Color('#a8abad'),
+        uLit: new THREE.Color('#d3d2cd'),
+        uShade: new THREE.Color('#7c8084')
       })
     };
     const plumeMat = smokePuffMaterial(plumeU, {

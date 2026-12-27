@@ -235,7 +235,9 @@ if (places.thornmere) {
   const loose = out.filter(s => walks(shut, s)).map(s => s.id);
   check(!loose.length, `no region station is reached with its gate shut${loose.length ? ': ' + loose.join(', ') : ''}`);
   const { ride } = on;
-  check(ride.fits(ride.x, ride.z) && Math.hypot(ride.x - spawn[0], ride.z - spawn[1]) < 20, 'the ATV waits on the pad, where it fits');
+  const from = on.arrival, ahead = from[1] - ride.z;
+  check(wide.walkable(...from) && Math.hypot(from[0] - spawn[0], from[1] - spawn[1]) < 20 && findPath(wide, ...from, ...spawn), 'a player arrives at the foot of the ship\'s ramp, on the walk');
+  check(ride.fits(ride.x, ride.z) && ahead > 4 && ahead < 9 && Math.abs(ride.x - from[0]) < 2.5, `the ATV waits just ahead of them (${ahead.toFixed(1)} m), where it fits`);
   const been = new Uint8Array(wide.w * wide.h), todo = [wide.cellAt(ride.x, ride.z)]; been[todo[0]] = 1;
   while (todo.length) { const k = todo.pop(); for (const n of [k + 1, k - 1, k + wide.w, k - wide.w]) if (!been[n] && !ride.closed(n)) { been[n] = 1; todo.push(n); } }
   const drives = s => { const [x, z] = at(s); for (let u = -24; u <= 24; u += wide.cell) for (let v = -24; v <= 24; v += wide.cell) if (Math.hypot(u, v) <= 24 && been[wide.cellAt(x + u, z + v)]) return true; return false; };
@@ -321,13 +323,17 @@ console.log('\nreadable and quick\n');
     check(!hits.length, `Erebus: no two pylon numbers overlap${hits.length ? ': ' + hits.join('; ') : ''}`);
   }
 
-  // Walking speed and frame rate: the owner asked for these after a walk felt slow and juddery.
+  // Walking speed: slowed to three quarters on 2026-12-27, when the owner found it much too fast. Neither faster nor slower than that again.
   const num = (file, re) => Number((readFileSync(src(file), 'utf8').match(re) || [])[1]);
   const fps3d = num('three/fps-controls.js', /this\.walkSpeed = ([\d.]+)/);
   const deck = num('pixel/ship-deck.js', /speed: ([\d.]+)/);
   const world = num('pixel/world-walk.js', /speed: ([\d.]+)/);
-  check(fps3d >= 7.5, `3D walking speed is at least 7.5 m/s (${fps3d})`);
-  check(deck >= 4.3 && world >= 9, `pixel walking speeds are at least 4.3 m/s aboard and 9 m/s on a world (${deck}, ${world})`);
+  const near = (a, b) => Math.abs(a - b) <= b * 0.1;
+  check(near(fps3d, 5.7), `3D walking speed is about 5.7 m/s (${fps3d})`);
+  check(near(deck, 3.2) && near(world, 6.75), `pixel walking speeds are about 3.2 m/s aboard and 6.75 m/s on a world (${deck}, ${world})`);
+  const { RIDE } = await import('../src/three/thornmere/map-plan.js');
+  const run3d = num('three/fps-controls.js', /this\.sprintSpeed = ([\d.]+)/) * 0.8, runFlat = num('pixel/world-walk.js', /runSpeed: ([\d.]+)/);
+  check(RIDE.off >= 1.9 * run3d && RIDE.off >= 1.3 * runFlat && RIDE.track >= 2 * runFlat, `the ATV is much faster than running, on a track and off it (${RIDE.track}, ${RIDE.off} m/s; running ${run3d.toFixed(1)} in 3D, ${runFlat} on the pixel map)`);
   // The walking avatar must not blur: it holds one screen pixel while the map scrolls under it, every game
   // pixel is a whole number of device pixels, and the legs change pose slowly enough to read.
   const { cameraFor, pixelScale, STRIDE_MS } = await import('../src/pixel/game.js');

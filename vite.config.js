@@ -170,6 +170,9 @@ export default defineConfig({
           // Block repo-only paths and unknown HTML navigations with our real 404 page in dev too.
           if (req.url && req.method === 'GET') {
             const [urlPath, query = ''] = req.url.split('?');
+            // Vite's own cache is served whatever folder it lies in (the headless tools keep theirs under .claude/).
+            const cache = path.relative(ROOT, server.config.cacheDir).split(path.sep).join('/');
+            if (urlPath.startsWith(`/${cache}/`)) return next();
             const firstSeg = urlPath.replace(/^\/+/, '').split('/')[0];
             // Vite serves `import readme from '../../README.md?raw'` (src/screens/info.js) as `/README.md?raw`.
             const isRawReadmeImport = urlPath === '/README.md' && /(?:^|&)raw(?:=|&|$)/.test(query);

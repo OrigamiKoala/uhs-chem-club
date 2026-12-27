@@ -390,11 +390,22 @@ export function wayTo(siteId, from) {
 
 /* ------------------------------------------------------------------ the ATV's place */
 
-/** How fast it goes, m/s: on a track, off one, and backward. The 3D drive and the pixel map's both read this. */
-export const RIDE = Object.freeze({ track: 17, off: 9, back: 5 });
+/**
+ * How fast it goes, m/s: on a track, off one, and backward; and how hard it pulls away, m/s². The 3D drive and the pixel map's both read
+ * this. Even off a track it is twice as fast as a sprint on foot (`fps-controls.js`; `verify:pixel` holds that).
+ */
+export const RIDE = Object.freeze({ track: 24, off: 15, back: 8, pull: 18 });
+/** Is this (`trackAt`'s answer) on a track, for a vehicle? The whole level crown counts, so clipping an edge does not slow it. */
+export const onTrack = t => Boolean(t) && t.d < TRACK_CLEAR + 0.3;
 
-/** Where the ATV waits: at the pad's edge between the ship's ramp and the head of the tracks, clear of every guide's way, facing out. */
-export const ATV_PARK = Object.freeze({ x: 2, z: 59.5, yaw: Math.PI - 0.35 });
+/** Where a player stands on arriving: the foot of the Avalon's ramp, looking the way they walked down it (`verify:thornmere` checks both). */
+export const ARRIVAL = Object.freeze({ pos: Object.freeze([-6.6, 1.6, 62.8]), lookAt: Object.freeze([-6.6, 1.6, 54]) });
+
+/**
+ * Where the ATV waits: straight ahead of the foot of the ramp, side on, its nose to the head of the tracks. It keeps clear of every guide's
+ * way and of the ground the ship needs free to set down (`solveLanding`).
+ */
+export const ATV_PARK = Object.freeze({ x: -5.6, z: 56.3, yaw: -1.42 });
 
 /**
  * The point of a track nearest (x, z) that can be driven to from the pad with the gates as they are (`isOpen(gate)`), at least `min` metres

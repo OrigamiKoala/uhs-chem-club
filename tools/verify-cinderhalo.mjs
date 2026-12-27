@@ -42,6 +42,13 @@ let failures = 0;
 const ok = msg => console.log(`  ok   ${msg}`);
 const fail = msg => { failures++; console.log(`  FAIL ${msg}`); };
 const check = (cond, okMsg, failMsg) => (cond ? ok(okMsg) : fail(failMsg || okMsg));
+// The rock's photograph is laid down three axes by how a face turns: whichever way it turns, the three shares add up to one (a face turned alike to all three was once drawn black).
+{
+  const { laidWeights } = await import('../src/three/scan/laid.js'); let worst = 1;
+  for (let i = 0; i < 4000; i++) { const y = 1 - (i + 0.5) / 2000, r = Math.sqrt(1 - y * y), a = i * 2.39996; worst = Math.min(worst, laidWeights([Math.cos(a) * r, y, Math.sin(a) * r]).reduce((p, v) => p + v)); }
+  worst = Math.min(worst, laidWeights([1, 1, 1].map(v => v / Math.sqrt(3))).reduce((p, v) => p + v));
+  check(worst > 0.999, 'a rock face shows its rock whichever way it turns', `a rock face can be drawn ${Math.round((1 - worst) * 100)}% black`);
+}
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 const words = s => String(s).trim().split(/\s+/).filter(Boolean).length;
 const sentences = s => String(s).split(/(?<=[.?])\s+/).filter(x => x.trim()).length;
@@ -364,6 +371,38 @@ console.log('\nCinder Halo — the world built in Node\n');
   check(!lone.ok, 'q6 stage 2 needs helium-4\'s own two protons and two neutrons on the pan', 'q6 stage 2 passes with one proton on the pan');
   const chainSt = q6.STAGES[5]; const early = chainSt.check(stateFromScript(chainSt, [q6.SOLUTIONS[5][0], q6.SOLUTIONS[5].at(-1)]));
   check(!early.ok, 'q6 stage 6 needs the answer tried in the chamber', 'q6 stage 6 passes without the rods ever set to the answer');
+}
+
+/* The air the leaned-in camera uses at each bench is empty (`verify:bench` asks it of every world; asked here too, because a cell's lamps and ribs hang close to it). */
+{
+  const { findBayIntrusions, collectBoxes } = await import('./lib/overlap.mjs'), BAY = await import('../src/three/bench-bay.js'), hits = [];
+  const bakeStatics = CinderHaloWorld.prototype.bakeStatics; CinderHaloWorld.prototype.bakeStatics = function () {}; let w; try { w = new CinderHaloWorld(null); } finally { CinderHaloWorld.prototype.bakeStatics = bakeStatics; }
+  w.scene.updateMatrixWorld(true);
+  for (const [id, a] of w.benchAnchors) {
+    const n = new THREE.Group(), own = a.dormant.parent, skip = o => o === own; n.position.set(a.position[0], a.topY - BAY.PLATE_TOP, a.position[2]); n.rotation.y = a.rotationY; n.updateMatrixWorld(true);
+    const frame = n.matrixWorld.clone().invert(); for (const h of findBayIntrusions(w.scene, frame, BAY.bayBoxes(), { skip, bodies: collectBoxes(w.scene, { frame, skip }) })) hits.push(`${id}: ${h.body} in the ${h.volume} air at (${h.at.join(', ')})`);
+  }
+  check(!hits.length, `nothing hangs in the air over any of the ${w.benchAnchors.size} benches`, hits.join('; '));
+}
+
+/* What a frame costs, with the scanned pieces themselves: everything put on show from a spot, whichever way the eye turns (`cinderhalo/economy.js`). */
+console.log('\nCinder Halo — what is drawn');
+{
+  const { piecesFromDisk } = await import('../src/three/cinderhalo/pictures.js'), { kit } = await import('../src/three/lib/lite.js'); await piecesFromDisk();
+  const SPOTS = [['the landing', 0, 60], ['the lookout', 0, 33], ['the great crater', 0, 4], ['the first crater', -60, 28], ['the fifth crater', 62, -20]];
+  for (const [label, asked, draws, most] of [['desktop', false, 420, 1300], ['light', true, 380, 700]]) {
+    kit.asked = asked; const w = new CinderHaloWorld(null, { drawn: true }); kit.asked = null; w.scene.updateMatrixWorld(true);
+    const cost = p => { w.update(0.016, p); let n = 0, k = 0; w.scene.traverseVisible(o => { if (o.isMesh && !/^(avalon-exterior|crew)/.test(o.name)) { n++; k += (o.geometry.index?.count || o.geometry.attributes.position?.count || 0) / 3; } }); return [n, Math.round(k / 1000)]; };
+    const rows = SPOTS.map(([name, x, z]) => [name, ...cost(new THREE.Vector3(x, w.getTerrainHeight(x, z) + 1.6, z))]), over = rows.filter(r => r[1] > draws || r[2] > most);
+    check(!over.length, `${label}: ${rows.map(r => `${r[0]} ${r[1]} meshes, ${r[2]}k triangles`).join('; ')}`, `${label}: over ${draws} meshes or ${most}k triangles: ${over.map(r => r.join(' ')).join('; ')}`);
+    // At each bench the rest of the works is put away; on the way in it is back.
+    const shut = [], open = []; for (const s of w.data.sites) { const t = 0.35, x = s.pos[0] + (s.approachPos[0] - s.pos[0]) * t, z = s.pos[2] + (s.approachPos[2] - s.pos[2]) * t; cost(new THREE.Vector3(x, w.getTerrainHeight(x, z) + 1.6, z)); if (!w.shutIn || w.afar.visible) shut.push(s.id); }
+    cost(new THREE.Vector3(0, 1.6, 60)); if (w.shutIn || !w.afar.visible) open.push('the landing');
+    check(!shut.length && !open.length, `${label}: from a bench only its own cell is drawn, and out of doors the rest is back`, `the works are still drawn from the bench at ${shut.join(', ')}${open.length ? `; and missing at ${open}` : ''}`);
+    // Nothing is lost between a square's two copies: every square with something in it has something to show from close by.
+    const empty = w.squares.filter(q => !q.near && !q.far).length; check(empty === 0, `${label}: ${w.squares.length} squares, each with something to show`, `${empty} squares have nothing to show`);
+    w.dispose();
+  }
 }
 
 console.log(failures === 0 ? '\nALL CINDER HALO CHECKS PASSED' : `\n${failures} FAILURE(S)`);

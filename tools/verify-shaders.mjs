@@ -1068,7 +1068,7 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
   if (!want(name)) continue;
   try {
     const mod = await import(file);
-    const world = new mod[cls](null);
+    const world = new mod[cls](null, { drawn: true }); // Ligar sorts itself for drawing only when asked (`ligar/economy.js`)
     consolidateStatic(world.scene);
     // As the stage lights it (stage.warmWorld): baked ground, static sun map read by every lit material.
     installBake(world, gpu, name, { check: true });

@@ -82,14 +82,15 @@ function driveAlong(world, c, way, { onFrame = null, stopAt = 5 } = {}) {
 
 const pairsOf = hits => { const out = new Map(); for (const h of hits) { const k = [h.a, h.b].sort().join(' <-> '); if (!out.has(k) || out.get(k).depth < h.depth) out.set(k, h); } return [...out.entries()]; };
 
-export async function runCountryChecks({ THREE, World, data, check, SHAPE, only = null }) {
+export async function runCountryChecks({ THREE, World, data, check, SHAPE, only = null, place = null }) {
   const does = part => !only || only === part;
   if (only === 'swamp') return;
   console.log('\nThornmere — the country round the swamp\n');
   const bake = World.prototype.bakeStatics;
   World.prototype.bakeStatics = function () {};
   let w; try { w = new World(null); } finally { World.prototype.bakeStatics = bake; }
-  const country = w.country, open = REGIONS.filter(r => r.built);
+  const country = w.country, open = REGIONS.filter(r => r.built && (!place || r.key === place));
+  if (place && !open.length) { check(false, '', `no finished region is called "${place}"`); return; }
   const spawn = [data.spawn.pos[0], data.spawn.pos[2]];
   check(w.bounds.minX === -MAP_BOUND && 2 * MAP_BOUND >= 500, `the world says how far it runs: ${2 * MAP_BOUND} m across`);
 
@@ -140,6 +141,36 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
     }
     check(bad.length === 0, 'every pole hangs clear of its posts, down and up', `poles in their gates: ${[...new Set(bad)].slice(0, 6).join('; ')}`);
   }
+  }
+  if (does('tracks')) {
+    // Down the ramp and there it is: the arrival is the ramp's foot as the ship really lands, and the ATV stands in the middle of that view.
+    const X = await import('../../../src/three/ship-exterior.js'), v = w.vehicle, A = MAP.ARRIVAL;
+    v.goHome();
+    const L = X.solveLanding(w, X.landingPrefsFor(w)), foot = X.localToWorld(L, X.RAMP_FOOT.x, 0, X.RAMP_FOOT.z), out = X.localToWorld(L, X.RAMP_FOOT.x + 1, 0, X.RAMP_FOOT.z), pad = w.data.landmarks.find(l => l.asset === 'landing-pad').pos;
+    check(Math.hypot(L.x - pad[0], L.z - pad[2]) < 0.1 && Math.hypot(foot.x - A.pos[0], foot.z - A.pos[2]) < 0.1, 'the ship sets down on the pad with the ATV in its place, its ramp\'s foot where a player arrives', `the ship lands at (${L.x}, ${L.z}), its ramp's foot at (${foot.x.toFixed(1)}, ${foot.z.toFixed(1)}), not ARRIVAL`);
+    const off = (from, dx, dz) => { const a = Math.atan2(v.x - from[0], v.z - from[1]) - Math.atan2(dx, dz); return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) * 57.3; };
+    const far = Math.hypot(v.x - foot.x, v.z - foot.z), side = Math.max(off([foot.x, foot.z], out.x - foot.x, out.z - foot.z), off([A.pos[0], A.pos[2]], A.lookAt[0] - A.pos[0], A.lookAt[2] - A.pos[2]));
+    check(far > 4 && far < 9 && side < 12, `the ATV stands ${far.toFixed(1)} m ahead of a player stepping off the ramp, ${side.toFixed(0)} degrees off the middle of the view`, `the ATV is ${far.toFixed(1)} m from the ramp's foot and ${side.toFixed(0)} degrees off the view`);
+    const near = [...X.shipWorldColliders(L), ...w.colliders.filter(c => !v.discs.includes(c))].filter(c => c.radius === undefined ? v.x > c.minX - 1.5 && v.x < c.maxX + 1.5 && v.z > c.minZ - 1.5 && v.z < c.maxZ + 1.5 : Math.hypot(c.x - v.x, c.z - v.z) < c.radius + 1.5);
+    check(near.length === 0, 'nothing solid stands within 1.5 m of it', `${near.length} solids crowd the parked ATV`);
+
+    // How it answers, on open ground: the owner found the first one slow to turn and hardly faster than running (2026-12-27).
+    const { FpsControls } = await import('../../../src/three/fps-controls.js');
+    const walk = new FpsControls(new THREE.PerspectiveCamera(), null), sprint = walk.sprintSpeed * 8 / walk.damping;
+    const c = handsOn(THREE, w, () => false), run = n => { for (let i = 0; i < n; i++) v.drive(1 / 60, c); };
+    // East along the first straight of the east track.
+    const p = TRACKS.find(t => t.id === 'east').line.find(q => q.x > 0), start = () => { Object.assign(v, { x: p.x, z: p.z, yaw: Math.atan2(p.tx, p.tz), speed: 0, bar: 0, steer: 0, riding: true, shift: null }); c.moveForward = true; c.moveLeft = false; };
+    start(); run(60); const after = v.speed;
+    check(after > sprint * 1.6, `a second after setting off it does ${after.toFixed(1)} m/s (a sprint on foot is ${sprint.toFixed(1)})`, `a second after setting off it does only ${after.toFixed(1)} m/s; a sprint on foot is ${sprint.toFixed(1)}`);
+    check(MAP.RIDE.off >= 1.9 * sprint && MAP.RIDE.track >= 5 * walk.walkSpeed * 8 / walk.damping, `off a track it does ${MAP.RIDE.off} m/s, twice a sprint; on one ${MAP.RIDE.track}, five times a walk`, 'the ATV is not much faster than walking');
+    const slow = [];
+    for (const v0 of [4, 10, 17, MAP.RIDE.track]) {
+      start(); v.speed = v0; c.moveLeft = true; const y0 = v.yaw; run(30); const turned = (v.yaw - y0) * 57.3;
+      c.moveLeft = false; run(8); const still = Math.abs(v.bar);
+      if (turned < 35 || still > 0.01) slow.push(`at ${v0} m/s half a second of steering turns it ${turned.toFixed(0)} degrees, bars ${still.toFixed(2)} after letting go`);
+    }
+    check(slow.length === 0, 'half a second of steering turns it 35 degrees or more at any speed, and letting go stops the turn', slow.join('; '));
+    c.moveForward = c.moveLeft = false; v.riding = false; v.goHome();
   }
   if (only === 'tracks') { w.dispose(); return; }
   w.setGates(Object.fromEntries(REGIONS.map(r => [r.id, { open: true, line: '' }])));
@@ -230,14 +261,14 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
       let stuck = 0, tries = 0; const r = (n => () => (n = (n * 16807) % 2147483647) / 2147483647)(77);
       const spots = []; wheels.cells((x, z) => { if (Math.hypot(x - region.x, z - region.z) < 60) spots.push([x, z]); });
       for (let i = 0; i < 260; i++) {
-        const [x, z] = spots[Math.floor(r() * spots.length)]; v.x = x; v.z = z; v.yaw = r() * 6.283; v.speed = 0; v.steer = 0; v.riding = true; v.shift = null; v.placeDiscs(); if (v.hits(c, v.x, v.z, v.yaw)) continue; tries++;
+        const [x, z] = spots[Math.floor(r() * spots.length)]; v.x = x; v.z = z; v.yaw = r() * 6.283; v.speed = v.bar = v.steer = 0; v.riding = true; v.shift = null; v.placeDiscs(); if (v.hits(c, v.x, v.z, v.yaw)) continue; tries++;
         c.analogMove.x = r() * 2 - 1; c.analogMove.y = 1; for (let f = 0; f < 150; f++) v.drive(1 / 60, c);
         const from = [v.x, v.z]; let out = 0;
         for (const [gx, gy] of [[0, -1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) { c.analogMove.x = gx; c.analogMove.y = gy; for (let f = 0; f < 80; f++) { v.drive(1 / 60, c); out = Math.max(out, Math.hypot(v.x - from[0], v.z - from[1])); } }
         if (out < 1.2) stuck++;
       }
       check(stuck === 0 && tries > 100, `run into whatever is there ${tries} times, it always gets away again`, `the ATV stayed stuck ${stuck} times of ${tries}`);
-      v.riding = false; v.x = ATV_PARK.x; v.z = ATV_PARK.z; v.yaw = ATV_PARK.yaw; v.stand(1); v.placeDiscs();
+      v.riding = false; v.goHome();
       const spot = MAP.parkNear(region.x, region.z, g => country.isOpen(g), 14);
       check(spot && wheels.near(spot.x, spot.z, 1) && Math.hypot(spot.x - region.x, spot.z - region.z) < 45, 'left behind, it is brought to a track in the region');
     }

@@ -42,7 +42,7 @@ import {
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
 import { TAR_LEVEL, coverBoxes, HOST_PLAN, ROOM, hostToWorld, routeTo as swampRoute } from './thornmere/site-plan.js';
-import { BOUNDS, shoreColliders, wayTo, regionAt, regionOf } from './thornmere/map-plan.js';
+import { ARRIVAL, BOUNDS, shoreColliders, wayTo, regionAt, regionOf } from './thornmere/map-plan.js';
 import { trackRuts } from './thornmere/ruts.js';
 import { Country } from './thornmere/country.js';
 import { Atv } from './thornmere/atv.js';
@@ -151,6 +151,8 @@ export class ThornmereWorld {
     this.enableAmbientOcclusion();
     this.initPacks();
     this.vehicle = new Atv(this);
+    // A player who comes without a bench to stand at stands at the foot of the ship's ramp, the ATV in front of them (stage.enterLearnWorld).
+    this.arrival = ARRIVAL;
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/thornmere.js`).
     this.crew = attachCrew(this, 'thornmere');
     // Too small to be made out in the tar.

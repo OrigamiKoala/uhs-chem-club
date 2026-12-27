@@ -284,7 +284,7 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
       m.copy(o.matrixWorld);
       if (o.isInstancedMesh) { o.getMatrixAt(inst, im); m.multiply(im); }
       current = o;
-      onlyFloor = o === terrain;
+      onlyFloor = o === terrain || (o.userData.terrainTile && o.parent === terrain); // Ligar draws its ground in tiles
       if (from === 0 && !meshNear(o, m)) { inst++; continue; }
       const pos = o.geometry.attributes.position, idx = o.geometry.index;
       const n = idx ? idx.count : pos.count;

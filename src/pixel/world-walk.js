@@ -82,9 +82,10 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     let spawn = xz(data.spawn?.pos || data.spawn || place.spawn);
     let face = 'up';
     const back = fromSite && benches.find(b => b.site?.id === fromSite);
-    if (back) { spawn = back.at; face = 'up'; }
     const pad = padOf(data);
     const country = key === 'thornmere' ? thornmereMap(place, thornmereGates()) : null;
+    if (country) spawn = country.arrival;
+    if (back) { spawn = back.at; face = 'up'; }
     const crew = new PixelCrew(place, key, data);
     crew.syncCarry();
 
@@ -120,7 +121,7 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     ], 4);
 
     const game = mountPixelGame(host, {
-      place, cellPx: 2, spawn, face, speed: 9, runSpeed: 15,
+      place, cellPx: 2, spawn, face, speed: 6.75, runSpeed: 11.25,
       ariaLabel: `${world.world}. Arrow keys or WASD walk, E works at the bench in front of you.`,
       ride: country?.ride,
       targets: () => [...benchTargets, ...padTarget, ...crew.targets(), ...(country ? country.targets() : [])],
@@ -205,7 +206,7 @@ export function mountErebusWalk(host, { cleared, nextIdx, deploy }) {
       ...(lander ? [{ x: lander.pos[0], z: lander.pos[2], text: 'Avalon', lift: 30 }] : [])
     ], 4);
     return mountPixelGame(host, {
-      place, cellPx: 2, spawn, face: 'up', speed: 9, runSpeed: 15,
+      place, cellPx: 2, spawn, face: 'up', speed: 6.75, runSpeed: 11.25,
       ariaLabel: 'The Charge Gardens. Arrow keys or WASD walk, E deploys the chamber at the pylon in front of you.',
       targets: () => targets,
       sprites: t => {

@@ -10,7 +10,7 @@
  *               the decline, the vent duct and the cable on its hangers, each portal's frame, and the
  *               lamps along the drifts. Bodies, baked into one mesh per material.
  *
- * A CHAMBER IS NOT FURNISHED HERE. Its bench is built into a host (`ligar/stations.js`), which also
+ * A CHAMBER IS NOT FURNISHED HERE. Its bench is built into a host (`ligar/hosts.js`), which also
  * hangs the chamber's lamps.
  *
  * THE LIGHT. Nothing under a hill is lit by the sun or the sky: `setLigarCover` (atmosphere.js) takes
@@ -20,6 +20,9 @@
 
 import * as THREE from 'three';
 import { RockBuilder, columnWall } from './basalt.js';
+import { Forge } from '../mirrowen/forge.js';
+import { hsec } from '../quicklight/parts.js';
+import { forgeContext } from './works.js';
 import { ROOF, PROUD, SIDE } from './mine-plan.js';
 import { cableRun } from '../materials/pbr-kit.js';
 
@@ -91,8 +94,7 @@ export function buildMine(w) {
   const sets = new THREE.Group();
   sets.name = 'mine-sets';
 
-  w.mineFloorMat = w.own(w.scoriaSet.clone());
-  w.mineFloorMat.userData.weather = { ash: 0.12, damp: 0.55, weep: 0.4 };
+  w.mineFloorMat = w.M.gravel;
 
   const box = (g, [sx, sy, sz], mat, [x, y, z], rot = null, shadow = false) => {
     const m = new THREE.Mesh(w.own(new THREE.BoxGeometry(sx, sy, sz)), mat);
@@ -123,7 +125,7 @@ export function buildMine(w) {
         ax: seg.ax, az: seg.az, bx: seg.bx, bz: seg.bz, dirX: seg.dirX, dirZ: seg.dirZ,
         floorY: plan.floorOf(v, seg.ax, seg.az), floorAt, lipAt,
         seed: (baseSeed + n++ * 0x9e37) >>> 0, pitch: tunnel ? 0.95 : 0.9, t4: w.t4,
-        proud: PROUD
+        proud: PROUD, spall: !tunnel
       });
     }
     // THE HEADWALL over a portal: the hill, in section, above the opening the adit leaves.
@@ -141,7 +143,7 @@ export function buildMine(w) {
         });
       }
     }
-    const walls = w.rockMesh(rb, `walls-${v.id}`);
+    const walls = w.rockMesh(rb, `walls-${v.id}`, tunnel ? w.innerRock : undefined);
     rock.add(walls);
 
     // THE ROOF.
@@ -150,6 +152,7 @@ export function buildMine(w) {
 
   /* ---------------------------------------------------------- the furniture */
   const steel = w.darkSteelMat, pipe = w.pipeMat, timber = w.timberMat;
+  const F = new Forge(forgeContext(w), 611); F.lod = 0;
   const lampAt = (x, y, z) => sets.add(w.buildLuminaire(x, y, z, UNDERGROUND_LAMP));
 
   for (const v of plan.volumes) {
@@ -162,7 +165,6 @@ export function buildMine(w) {
     const half = ((axis === 'x' ? r.maxZ - r.minZ : r.maxX - r.minX)) / 2;
 
     if (v.kind === 'drift') {
-      const bearing = axis === 'x' ? [0, 0] : [0, Math.PI / 2];
       // Steel sets every 2.4 m, alternating with timber: two legs hugging the walls and a cap.
       const count = Math.max(1, Math.floor((length - 0.8) / 2.4));
       const pitch = length / count;
@@ -171,39 +173,29 @@ export function buildMine(w) {
         const [x, z] = at(s);
         const y = y0(s);
         const steelSet = i % 2 === 0;
-        const mat = steelSet ? steel : timber;
-        const leg = steelSet ? 0.2 : 0.26;
+        // A steel set is H-section on a foot plate, haunched at the knee; a timber one is round props, wedged under a squared cap, and lagged.
+        const P = (l, h, a = 0) => axis === 'x' ? [x + a, y + h, z + l] : [x + l, y + h, z + a];
         for (const side of [-1, 1]) {
-          const lx = axis === 'x' ? x : x + side * (half - 0.16);
-          const lz = axis === 'x' ? z + side * (half - 0.16) : z;
-          box(sets, [leg, ROOF - 0.2, leg], mat, [lx, y + (ROOF - 0.2) / 2, lz], null, true);
+          const l = side * (half - 0.16);
+          if (steelSet) { hsec(F, 'darkSteel', P(l, 0.03), P(l, ROOF - 0.32), 0.2, 0.18); F.box('steel', 0.34, 0.03, 0.34, ...P(l, 0.02)); F.beam('darkSteel', P(l, ROOF - 0.95), P(l - side * 0.5, ROOF - 0.4), 0.09, 0.09); }
+          else { F.tube('timber', P(l, 0), P(l, ROOF - 0.42), 0.14, 12, 0.125); F.box('timber', 0.36, 0.06, 0.36, ...P(l, ROOF - 0.39)); for (let k = 0; k < 3; k++) F.beam('timber', P(l + side * 0.1, 0.9 + k * 1.05, -pitch / 2 + 0.16), P(l + side * 0.1, 0.94 + k * 1.05, pitch / 2 - 0.16), 0.045, 0.2); }
         }
-        const capSize = axis === 'x' ? [leg, leg * 1.2, half * 2 - 0.1] : [half * 2 - 0.1, leg * 1.2, leg];
-        box(sets, capSize, mat, [x, y + ROOF - 0.3, z], null, true);
-        // Lagging between this set and the next, on timber ones: planks laid over the cap.
-        if (!steelSet) {
-          const plank = axis === 'x' ? [pitch - 0.3, 0.05, half * 2 - 0.2] : [half * 2 - 0.2, 0.05, pitch - 0.3];
-          box(sets, plank, timber, [x, y + ROOF - 0.18, z]);
-        }
-        // Rock bolts in the roof between the legs, with their plates.
-        for (const k of [-0.5, 0.5]) {
-          const bx = axis === 'x' ? x + 1.2 : x + k * (half - 0.3);
-          const bz = axis === 'x' ? z + k * (half - 0.3) : z + 1.2;
-          box(sets, [0.16, 0.02, 0.16], steel, [bx, y + ROOF - 0.02, bz]);
-          box(sets, [0.03, 0.3, 0.03], pipe, [bx, y + ROOF - 0.17, bz]);
-        }
+        if (steelSet) hsec(F, 'darkSteel', P(-half + 0.04, ROOF - 0.21), P(half - 0.04, ROOF - 0.21), 0.22, 0.18); else F.beam('timber', P(-half + 0.05, ROOF - 0.24), P(half - 0.05, ROOF - 0.24), 0.26, 0.26);
+        if (!steelSet) for (let k = 0; k < 7; k++) { const l = (k / 6 - 0.5) * (half * 2 - 0.5); F.beam('timber', P(l, ROOF - 0.085, -pitch / 2 + 0.16), P(l, ROOF - 0.085, pitch / 2 - 0.16), 0.2, 0.045); }
+        // Rock bolts in the roof between the legs, with their dished plates.
+        for (const k of [-0.5, 0.5]) { const [bx, by, bz] = P(k * (half - 0.3), ROOF - 0.012, axis === 'x' ? 1.2 : 1.2); F.box('galv', 0.17, 0.014, 0.17, bx, by, bz, 0, 0.3, 0); F.cyl('bare', 0.026, 0.026, 0.05, 6, bx, by - 0.03, bz); F.cyl('bare', 0.013, 0.013, 0.16, 8, bx, by - 0.09, bz); }
       }
-      void bearing;
 
       // The vent duct along one side of the roof, on hangers; the cable on the other.
       const nSeg = Math.max(2, Math.round(length / 2.4));
-      const duct = new THREE.Mesh(w.own(new THREE.CylinderGeometry(0.3, 0.3, length - 0.2, 14)), w.plateMat);
+      const duct = new THREE.Mesh(w.own(new THREE.CylinderGeometry(0.3, 0.3, length - 0.2, 24)), w.plateMat);
       const mid = at(length / 2);
       const slope = (y0(length) - y0(0)) / length;
       duct.position.set(mid[0] + (axis === 'x' ? 0 : -half + 0.65), y0(length / 2) + ROOF - 0.62, mid[1] + (axis === 'x' ? -half + 0.65 : 0));
       if (axis === 'x') { duct.rotation.z = Math.PI / 2 + Math.atan(slope); } else { duct.rotation.x = Math.PI / 2 - Math.atan(slope); }
       duct.castShadow = w.t4;
       sets.add(duct);
+      for (let q = 0.6; q < length - 0.4; q += 1.2) { const [dx, dz] = at(q), c = [dx + (axis === 'x' ? 0 : -half + 0.65), y0(q) + ROOF - 0.62, dz + (axis === 'x' ? -half + 0.65 : 0)]; F.tube('galv', axis === 'x' ? [c[0] - 0.03, c[1], c[2]] : [c[0], c[1], c[2] - 0.03], axis === 'x' ? [c[0] + 0.03, c[1], c[2]] : [c[0], c[1], c[2] + 0.03], 0.316, 20); }
       for (let i = 0; i < nSeg; i++) {
         const s = length * (i + 0.5) / nSeg;
         const [x, z] = at(s);
@@ -264,14 +256,17 @@ export function buildMine(w) {
       for (const k of [-1, 1]) {
         const lx = side.along === 'z' ? px : px + k * (wid / 2 - 0.2);
         const lz = side.along === 'z' ? pz + k * (wid / 2 - 0.2) : pz;
-        box(sets, [0.45, ROOF, 0.45], steel, [lx, y + ROOF / 2, lz], null, true);
-        box(sets, [0.7, 0.14, 0.7], w.plateMat, [lx, y + 0.07, lz]);
+        hsec(F, 'darkSteel', [lx, y + 0.3, lz], [lx, y + ROOF - 0.15, lz], 0.42, 0.4); F.box('concrete', 0.8, 0.5, 0.8, lx, y + 0.1, lz); F.box('steel', 0.62, 0.035, 0.62, lx, y + 0.365, lz);
+        for (const a of [-0.24, 0.24]) for (const b of [-0.24, 0.24]) F.cyl('bare', 0.022, 0.022, 0.09, 6, lx + a, y + 0.41, lz + b);
+        const kx = side.along === 'z' ? 0 : -k * 0.8, kz = side.along === 'z' ? -k * 0.8 : 0; F.beam('darkSteel', [lx, y + ROOF - 1.1, lz], [lx + kx, y + ROOF - 0.18, lz + kz], 0.14, 0.14);
+        for (let i = 0; i < 6; i++) F.box(i % 2 ? 'void' : 'yellow', 0.44, 0.22, 0.44, lx, y + 0.5 + i * 0.22, lz, 0, 0, 0, 0);
       }
-      const hdr = side.along === 'z' ? [0.5, 0.5, wid] : [wid, 0.5, 0.5];
-      box(sets, hdr, steel, [px, y + ROOF + 0.1, pz], null, true);
+      const e = side.along === 'z' ? [0, 1] : [1, 0], W2 = wid / 2;
+      hsec(F, 'darkSteel', [px - e[0] * W2, y + ROOF + 0.1, pz - e[1] * W2], [px + e[0] * W2, y + ROOF + 0.1, pz + e[1] * W2], 0.5, 0.42);
       lampAt(px + side.dir[0] * 0.9, y + ROOF - 0.5, pz + side.dir[1] * 0.9);
     }
   }
 
+  F.finish(sets, 'mine-steel', {}); for (const m of sets.children) if (m.name.startsWith('mine-steel')) m.userData.noWeather = false;
   return { rock, sets };
 }

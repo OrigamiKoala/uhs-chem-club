@@ -8,7 +8,8 @@
  *
  * THE HEIGHT FIELD is the lowest of: the plain; each crater's floor plus its wall's rise with distance outside the floor; each cutting's
  * floor (falling evenly between the two floors it joins) plus the same rise. Inside the walk (`walkable`) that lowest is the floor itself,
- * so a floor is flat and every wall rises from it. Outside the walk the rock is roughened and a raised rim lies round each crater.
+ * so a floor is flat and every wall rises from it. Outside the walk beds of rock stand out of the walls, a raised rim lies round each
+ * crater, and the plain is struck with smaller impacts to the horizon (`land`).
  *
  * THE CELLS. Each small crater holds one shielded concrete cell at its back, against the wall, its front toward the floor's middle: a
  * room of 12.4 by 12.4 m inside, 5 m to the roof, and a vestibule on its front whose outer opening is on its side, so the way in is a dog-leg
@@ -83,11 +84,51 @@ function noise(x, z) {
 }
 export const fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1 + 9, z * 2.1 - 4) * 0.3 + noise(x * 4.3 - 2, z * 4.3 + 7) * 0.15;
 
+/* ------------------------------------------------------------------ the land outside the walk */
+
 /**
- * Gullies down the crater walls (realism pass): dry channels cut down the fall line by the ash that slides off the
- * rims, a few metres apart and wandering, deepest halfway up a wall and gone at its foot and its crest. Sampled on a
- * circle round each crater (no seam at any angle) and the deepest of the craters taken, so two craters' gullies meet
- * on the ridge between them without a step. Zero on the walk and within 1.2 m of it: no walkable height moves.
+ * PLOTS: ground made level for what stands on it, off the walk: [x, z, half width, half depth, height, metres it takes to come back to the land].
+ * The arch's piers, the tower crane's pad, the yards of the far country.
+ */
+export const PLOTS = Object.freeze([
+  [-41, -30, 3.2, 19, 2.6, 5], [41, -30, 3.0, 19, 0.6, 4],
+  [30, -38.5, 3.4, 3.4, -1.0, 4],
+  [-150, 60, 46, 30, 2.0, 22], [175, -60, 40, 62, 2.0, 24], [-130, -190, 62, 62, 1.0, 26], [120, -240, 70, 60, 1.0, 26], [165, 120, 34, 26, 2.0, 20], [40, 150, 24, 16, 2.0, 16]
+]);
+
+/** Impacts on a jittered grid of `cell` metres: the change in the ground at (x, z). `lo`, `hi` the craters' radii, `much` how many cells have one. */
+function impacts(x, z, cell, lo, hi, much, seed) {
+  const ci = Math.floor(x / cell); const cj = Math.floor(z / cell); let y = 0;
+  for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) {
+    if (hash(i * 1.7 + seed, j * 2.3 - seed) > much) continue;
+    const r = lo + (hi - lo) * hash(i + seed * 3, j - 11) ** 2.2;
+    const dx = x - (i + 0.2 + 0.6 * hash(i - seed, j + 5)) * cell; const dz = z - (j + 0.2 + 0.6 * hash(i + 9, j + seed)) * cell;
+    const q = Math.hypot(dx, dz) / r; if (q > 2.4) continue;
+    // A bowl a fifth as deep as it is wide, softened with age; a lip; a skirt of what was thrown out.
+    const age = 0.45 + 0.55 * hash(i + 21, j + seed * 2);
+    const uneven = 1 + 0.10 * Math.sin(Math.atan2(dz, dx) * 3 + i) + 0.06 * Math.sin(Math.atan2(dz, dx) * 7 + j);
+    const p = q * uneven;
+    y += r * age * (p < 1 ? -0.34 * (1 - p * p) + 0.075 * p * p : 0.075 * Math.exp(-(p - 1) * 3.2) * (1 - smooth(1.6, 2.4, p)));
+  }
+  return y;
+}
+
+/** The land before the walk was dug: rolling cinder, struck over and over, and a great basin's broken rim on the horizon. */
+function land(x, z) {
+  const r = Math.hypot(x, z);
+  let y = PLAIN + (fbm(x * 0.02, z * 0.02) - 0.5) * 2.4;
+  const open = smooth(96, 150, r);
+  if (open > 0) y += open * (fbm(x * 0.006 + 3, z * 0.006 - 8) - 0.5) * 16;
+  y += impacts(x, z, 21, 1.6, 6.5, 0.55, 3) + impacts(x, z, 74, 7, 22, 0.5 * smooth(70, 130, r) + 0.12, 8);
+  if (r > 150) y += impacts(x, z, 260, 34, 96, 0.62 * smooth(150, 260, r), 17) * smooth(150, 300, r);
+  const far = smooth(430, 760, r);
+  if (far > 0) { const a = fbm(x * 0.0046 + 40, z * 0.0046); const b = 1 - Math.abs(2 * fbm(x * 0.011, z * 0.011 + 60) - 1); y += far * (20 + 92 * a * a + 26 * b * b + (fbm(x * 0.05, z * 0.05) - 0.5) * 9); }
+  return y;
+}
+
+/**
+ * Gullies down the crater walls: dry channels cut down the fall line by the ash that slides off the rims, a few metres apart and wandering, deepest halfway up
+ * a wall and gone at its foot and its crest. Sampled on a circle round each crater (no seam at any angle) and the deepest of the craters taken. Zero on the walk.
  */
 function gullies(x, z, out) {
   if (out < 1.2) return 0;
@@ -101,26 +142,43 @@ function gullies(x, z, out) {
     const n = noise(cx * 0.27 + d * 0.035 + P.r, cz * 0.27 - d * 0.03);
     const ridge = 1 - Math.abs(2 * n - 1);
     const depth = ridge ** 4 * smooth(0.5, 5, d) * (1 - smooth(13, 24, d));
-    g = Math.max(g, depth * (P === PARTS.G ? 1.4 : 1.0));
+    g = Math.max(g, depth * (P === PARTS.G ? 1.9 : 1.3));
   }
   return g * smooth(1.2, 3.5, out);
 }
 
+/** How thick a bed of thrown-out rock is where it stands out of a crater's wall. */
+const BED = 2.1;
+
 /** The ground's height at (x, z). */
 export function height(x, z) {
-  let y = PLAIN + (fbm(x * 0.02, z * 0.02) - 0.5) * 2.4;
-  for (const P of Object.values(PARTS)) y = Math.min(y, P.floor + rise(Math.max(0, Math.hypot(x - P.x, z - P.z) - P.r)));
-  for (const s of [...CUT_SEGS, APRON_SEG]) {
-    const q = seg(s, x, z);
-    y = Math.min(y, s.fa + (s.fb - s.fa) * q.t + rise(Math.max(0, q.d - s.half)));
+  const plain = land(x, z);
+  const w = walkDistance(x, z); const out = w.d;
+  let y = plain;
+  if (out < 80) {
+    for (const P of Object.values(PARTS)) y = Math.min(y, P.floor + rise(Math.max(0, Math.hypot(x - P.x, z - P.z) - P.r)));
+    for (const s of [...CUT_SEGS, APRON_SEG]) {
+      const q = seg(s, x, z);
+      y = Math.min(y, s.fa + (s.fb - s.fa) * q.t + rise(Math.max(0, q.d - s.half)));
+    }
   }
-  // Outside the walk: a raised rim round every crater, and rough rock, both fading in from the walk's edge so a floor stays flat.
-  const out = walkDistance(x, z).d;
-  if (out > 0) {
+  // Outside the walk: a raised rim round every crater, beds of rock standing out of its walls, rough stone and gullies, all fading in from the walk's edge.
+  if (out > 0 && out < 80) {
     const k = smooth(0, 2.5, out);
     let rim = 0;
     for (const P of Object.values(PARTS)) { if (P === PARTS.L) continue; const d = Math.hypot(x - P.x, z - P.z) - P.r; rim = Math.max(rim, (P === PARTS.G ? 2.6 : 1.6) * Math.exp(-(((d - (P === PARTS.G ? 26 : 10)) / 4) ** 2))); }
-    y += k * (rim + (fbm(x * 0.18, z * 0.18) - 0.5) * 1.6) - gullies(x, z, out);
+    const cut = smooth(0.4, 2.4, plain - y);
+    if (cut > 0) {
+      const warp = (fbm(x * 0.045 + 5, z * 0.045) - 0.5) * 3.2; const v = (y + warp) / BED; const b = Math.floor(v); const f = v - b;
+      // Some beds stand as ledges and some have crumbled away to a slope.
+      const hard = smooth(0.30, 0.62, hash(b, 77) * 0.6 + fbm(x * 0.09, z * 0.09 + b * 3.1) * 0.55);
+      y += ((b + smooth(0.42, 0.94, f)) * BED - warp - y) * cut * smooth(0.6, 2.2, out) * hard * 0.85;
+    }
+    y += k * (rim + (fbm(x * 0.18, z * 0.18) - 0.5) * 1.6 + (fbm(x * 0.62, z * 0.62) - 0.5) * 0.7 * cut) - gullies(x, z, out);
+  }
+  if (out > 0) for (const [px, pz, hw, hd, top, back] of PLOTS) {
+    const d = Math.hypot(Math.max(0, Math.abs(x - px) - hw), Math.max(0, Math.abs(z - pz) - hd));
+    if (d < back) y += (top - y) * (1 - smooth(0, back, d)) * smooth(0, 1.5, out);
   }
   // The landing pad is a plate lying on the landing: its top is the ground there.
   const dp = Math.hypot(x - PAD[0], z - PAD[1]);
@@ -218,10 +276,15 @@ export function coverBoxes() {
       const xs = pts.map(p => p[0]); const zs = pts.map(p => p[1]);
       out.push({ min: [Math.min(...xs), y - 0.5, Math.min(...zs)], max: [Math.max(...xs), y + top, Math.max(...zs)], sky });
     };
-    rect(CELL.inner.x0 + 0.05, CELL.inner.x1 - 0.05, CELL.inner.z0 + 0.05, CELL.inner.z1 - 0.05, CELL.roof + 0.4);
+    rect(CELL.inner.x0 + 0.05, CELL.inner.x1 - 0.05, CELL.inner.z0 + 0.05, CELL.inner.z1 - 0.05, plan.crater === 'C1' ? 5.2 : plan.crater === 'C3' ? 5.1 : CELL.roof + 0.4);
     const vx = [CELL.vest.x0 * m, CELL.vest.x1 * m].sort((a, b) => a - b);
     rect(vx[0] + 0.05, vx[1], CELL.vest.z0 + 0.05, CELL.vest.z1 - 0.05, CELL.vestRoof + 0.3, 0.25);
   }
+  // The rooms are taller than their walls' first lift: the air under each roof has boxes of its own, up to the roof's upper face (the mask is read
+  // 0.6 m in front of a surface, so the roof itself stays in the sun). They come after the twelve above, which are read by number.
+  const plans = Object.values(HOST_PLAN), I = CELL.inner, over = (i, x0, x1, z0, z1, top, sky = 0) => { const plan = plans[i], y = PARTS[plan.crater].floor, P = [hostToWorld(plan, x0, z0), hostToWorld(plan, x1, z1)]; out.push({ min: [Math.min(P[0][0], P[1][0]), y + 3, Math.min(P[0][1], P[1][1])], max: [Math.max(P[0][0], P[1][0]), y + top, Math.max(P[0][1], P[1][1])], sky }); };
+  for (const [half, top] of [[5.3, 5.75], [3.9, 6.3], [2.0, 6.9]]) over(0, -half, half, I.z0, I.z1, top);
+  over(2, I.x0, I.x1, I.z0, -1.9, 6.7); over(3, I.x0, I.x1, I.z0, I.z1, 7.1); over(4, I.x0, I.x1, I.z0, I.z1, 5.7); over(5, -2.1, 2.1, I.z0, I.z1, 7.0, 0.45);
   return out;
 }
 

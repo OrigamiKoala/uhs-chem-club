@@ -1,0 +1,47 @@
+# Cinder Halo's scanned props, in the order of the squares of props_c / props_n (8 x 5, left to right from the top).
+# name  asset[/the material taken]  triangles  [bare: only its shape is used, in one of the world's own skins]
+drum barrel_03 900
+drumb Barrel_02 900
+barrier concrete_road_barrier 700
+barrierb concrete_road_barrier_02 700
+gen portable_generator/portable_generator 3600
+weld portable_welding_cart/portable_welding_cart 3600
+compressor old_military_compressor/old_military_compressor 4600
+cart tool_cart 2400
+trolley industrial_storage_cart 2200
+chest metal_tool_chest 2000
+truck hand_truck 2200
+cabinet utility_box_01 1500
+cabinetb utility_box_02 1500
+fuses power_box_01 2400
+camera security_camera_01/security_camera_01 1600
+bin metal_trash_can/metal_trash_can_rust 2000
+tote industrial_pastic_container 1600
+can metal_jerrycan 900
+desk metal_office_desk 1600
+stool metal_stool_01 1000
+monitor television_02 1200
+scope industrial_microscope 2600
+meter vintage_spacecraft_instrument 1800
+rack steel_frame_shelves_02 1300
+wrench pipe_wrench 700
+mask old_gas_mask 2600
+medic medical_box 900
+clip clipboard 700
+extinguisher korean_fire_extinguisher_01/korean_fire_extinguisher_01_body 1500
+ladder ladder_sectioned_01 2600
+gas propane_tank 900
+geiger metal_detector 2000
+aircon exterior_aircon_unit 2400
+tyre old_tyre 1500
+crate old_military_crate 1800
+box wooden_crate_02 1600
+boots rubber_boots/rubber_boots_dirty 1400
+sack cement_bag 844 bare
+ra moon_rock_01/moon_rock_01 1100 bare
+rb moon_rock_02 1000 bare
+rc moon_rock_05 1000 bare
+rd rock_07 900 bare
+re namaqualand_boulder_05 1600 bare
+rf namaqualand_boulder_06 1600 bare
+rg rock_face_01 2600 bare

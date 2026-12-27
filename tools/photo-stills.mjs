@@ -1,5 +1,5 @@
 /**
- * photo-stills.mjs — short headless stills of a photographed world (Tallow, Lanternfall, Bellows, Ember Reach, Kettle, Verdigris, Mirrowen, Brinewire, Quicklight)
+ * photo-stills.mjs — short headless stills of a photographed world (Tallow, Lanternfall, Bellows, Ember Reach, Kettle, Verdigris, Mirrowen, Brinewire, Quicklight, Lodestone, Cinder Halo)
  * from fixed eye-level views, with what each view costs to draw.
  *
  * Starts its own server (own port and cache, closed at the end). The page is the real game at 3D On; the camera is stood at each place.
@@ -7,7 +7,7 @@
  * (TRAA, occlusion, clustered lamps) is what is saved. That takes seconds a frame; the frame times it gives mean nothing, the draw and
  * triangle counts do.
  *
- *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
+ *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo] [--size=1280x720] [--soft] [--webgl] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` eye height over the ground, `@y` absolute; `ty` absolute)
  */
 import { createRequire } from 'node:module';
@@ -100,7 +100,44 @@ const LODESTONE = {
     LODESTONE[`side${i + 1}`] = [...at(5.8, -3.6), `@${y + 1.6}`, ...at(-2, 5), y + 1.7];
   }
 }
+// Cinder Halo (unit14): the landing and its overlook, each crater from its floor, the cuttings, the great crater, the far country, then every cell from inside its door
+// (in1..in6), across it (side1..side6) and its front from the crater floor (out1..out6).
+const CINDERHALO = {
+  spawn: [0, 60, 1.6, -17.2, 57.9, 1.6], south: [0, 60, 1.6, 0, -26, -6], pad: [-14, 62, 1.6, 0, 80, 1], look: [0, 36, 1.6, 0, -26, -10], lookw: [-3, 38, 1.6, -66, -10, 2], cut1: [-22, 54, 1.6, -60, 28, -1], c1: [-50, 27, 1.6, -78, 24, 1], cut2: [-65, 6, 1.6, -66, -40, -3],
+  c2: [-52, -30, 1.6, -80, -40, -1], cut3: [-52, -46, 1.6, -26, -74, -5], c3: [-14, -64, 1.6, -30, -90, -3], cut4: [-2, -74, 1.6, 38, -66, -7], c4: [28, -54, 1.6, 44, -80, -5], cut5: [47, -46, 1.6, 62, -14, -9], c5: [52, -18, 1.6, 78, -6, -7],
+  cut6: [56, 2, 1.6, 46, 24, -10], c6: [36, 14, 1.6, 52, 40, -8], cut7: [30, 14, 1.6, 0, -14, -10], arena: [0, 4, 1.6, 0, -26, -8], core: [13, -6, 1.6, -3, -28, -8], coreside: [-19, -16, 1.6, 2, -28, -9], back: [-14, -28, 1.6, 10, 20, -6], up: [6, -4, 1.6, -20, -50, 10],
+  ground: [0, 56, 1.6, 1.5, 53.5, 0], glass: [6, 2, 1.6, 8, -1.5, -15], north: [0, 66, 1.6, -40, 230, 40], east: [20, 66, 1.6, 190, 0, 14], west: [-18, 66, 1.6, -210, 40, 10], over: [70, 110, '@60', 0, -10, -8], overS: [-60, -130, '@60', 0, 0, -8]
+};
+{
+  const { HOST_PLAN, PARTS, hostToWorld } = await import('../src/three/cinderhalo/site-plan.js');
+  for (const [i, plan] of Object.values(HOST_PLAN).entries()) {
+    const y = PARTS[plan.crater].floor, m = plan.mirror;
+    CINDERHALO[`in${i + 1}`] = [...hostToWorld(plan, 2.6 * m, 6.4), `@${y + 1.6}`, ...hostToWorld(plan, -1, -4), y + 1.9];
+    CINDERHALO[`side${i + 1}`] = [...hostToWorld(plan, -4.4 * m, -1.6), `@${y + 1.6}`, ...hostToWorld(plan, 4 * m, 5), y + 1.9];
+    CINDERHALO[`out${i + 1}`] = [...hostToWorld(plan, 9.5 * m, 20), `@${y + 1.6}`, ...hostToWorld(plan, 0, 4), y + 3];
+  }
+}
+// Ligar (unit03): the quarry floor by the walk, the pit, the east deck, the arches, the two hills, then every bench from the approach (in1..in9) and across it (side1..side9).
+const LIGAR = {
+  spawn: [0, 48, 1.6, 0, 0, 5], pad: [-10, 62, 1.6, 3, 68, 1.5], yard: [8, 16, 1.6, 30, -4, 5], pit: [9, 4, 1.6, -14, -24, -2], pitlow: [4.9, -12, 1.6, -14, -28, -1], pitwest: [-10, -18, 1.6, 10, -26, -2],
+  tube: [-6, -14, 1.6, -6, -30, -3], arch: [-6, -34, 1.6, -4, -66, 9], archw: [-44, -28, 1.6, -64, -35, 8], arche: [36, -40, 1.6, 48, -58, 8], under: [-4, -66, 1.6, 40, -100, 14], slab: [-26, 10, 1.6, -38, -4, 2],
+  deck: [14, 0, 1.6, 32, 2, 4], hauler: [8, 12, 1.6, 16, 4, 2], stackw: [-34, -12, 1.6, -45, -22, 8], tower: [-10, 12, 1.6, -18, 4, 6], hilla: [44, -2, 1.6, 66, -4, 8], hillb: [-46, 30, 1.6, -66, 26, 6], portal: [54, 0, 1.6, 70, 0, 3],
+  shed: [-18, 36, 1.6, -28, 28, 3], ground: [2, 40, 1.6, 2.6, 37, 0], wall: [-6, -8.8, 1.6, -20, -6, -3], horizon: [30, 60, 1.6, 160, -110, 10], west: [0, 20, 1.6, -200, 60, 14], south: [0, 50, 1.6, 20, 200, 12], sun: [10, 30, 1.6, -80, 80, 12],
+  over: [70, 90, '@50', -5, -10, 0], overW: [-100, 60, '@45', 0, -20, 0],
+  goliath: [4, 2, 1.6, -13, -22, 8], goliathw: [-32, -8, 1.6, -10, -24, 8], crab: [-2, 0, '@15', -12, -17, 9], head: [-46, 48, 1.6, -77, 38, 22], headtop: [-60, 70, '@32', -77, 38, 24], rope: [34, 6, 1.6, 48, -9, 7], ropeup: [36, -22, '@20', 90, 0, 16],
+  rail: [58, 24, 1.6, 78, 44, 9], raile: [97, 20, 1.6, 74, 44, 9], load: [72, 26, 1.6, 72, 44, 5], camp: [-66, 6, 1.6, -82, -10, 4], campw: [-99, 6, 1.6, -78, -9, 4], piles: [30, 60, 1.6, 48, 92, 4], fall: [-4, -84, 1.6, -10, -118, 12], cove: [-30, -78, 1.6, -40, -118, 14], mast: [44, 52, 1.6, 57, 46, 10], truck: [8.6, 10.5, 1.6, 15, 4.6, 1.8], digger: [-3, -14, 1.6, 4.6, -22, 1.6], drill: [0, -10, 1.6, 6, -13, 2], loader: [35, 70, 1.6, 41, 74, 1.4], train: [64, 24, 1.6, 73, 34, 2], wheel: [-52, 84, 1.6, -60, 112, 12], causeway: [12, -76, 1.6, 26, -88, 1], spoil: [2, 30, 1.6, 6, 24, 0.6]
+};
+{
+  const { default: lg } = await import('../src/three/world-data/ligar.json', { with: { type: 'json' } });
+  for (const [i, s] of lg.sites.entries()) {
+    const [x, y, z] = s.pos, fx = (s.approachPos[0] - x) / 5, fz = (s.approachPos[2] - z) / 5, at = (f, r) => [x + fx * f + fz * r, z + fz * f - fx * r];
+    LIGAR[`in${i + 1}`] = [...at(6.6, 1.2), `@${y + 1.6}`, ...at(-3, -0.4), y + 1.6];
+    LIGAR[`side${i + 1}`] = [...at(4.6, -3.4), `@${y + 1.6}`, ...at(-1, 5), y + 1.7];
+  }
+}
 export const WORLDS = {
+  ligar: { unit: 'unit03', views: LIGAR },
+  cinderhalo: { unit: 'unit14', views: CINDERHALO },
   lodestone: { unit: 'unit12', views: LODESTONE },
   quicklight: { unit: 'unit11', views: QUICKLIGHT },
   brinewire: { unit: 'unit10', views: BRINEWIRE },
@@ -144,7 +181,7 @@ const t0 = Date.now(), at = s => console.log(`[${((Date.now() - t0) / 1000).toFi
 const port = Number(flag('port', 3031));
 // A dev server already answering on the port is used as it is (and left running): a second look then starts at once.
 const up = await fetch(`http://localhost:${port}/`).then(r => r.ok).catch(() => false);
-const server = up ? { close: async () => {} } : await createServer({ ...base, configFile: false, root, cacheDir: `${root}.claude/vite-cache-${port}`, logLevel: 'error', server: { port, hmr: false, watch: null, fs: { strict: false } } });
+const server = up ? { close: async () => {} } : await createServer({ ...base, configFile: false, root, cacheDir: `${root}node_modules/.vite-stills-${port}`, logLevel: 'error', server: { port, hmr: false, watch: null, fs: { strict: false } } });
 if (!up) await server.listen();
 const soft = Boolean(flag('soft')), webgl = Boolean(flag('webgl') || flag('phone'));
 // AVALON_CHROME: a Chromium other than Playwright's own (one already on the machine).

@@ -92,12 +92,13 @@
   .m-screen .holo-card { padding: 1.1rem 1rem; }
 
   /* ---------- Landing ---------- */
-  .m-landing .landing-body { padding: 1.2rem 1rem 1.4rem !important; }
-  .m-landing .landing-title {
-    font-size: var(--fs-display-lg) !important;
-    letter-spacing: 0.26em !important;
-    margin-left: 0.26em !important;
-  }
+  .screen-container.m-landing { padding: 1.5rem 1rem 2rem; min-height: 100dvh; }
+  .m-landing .landing-stage { gap: 2.25rem; }
+  .m-landing .landing-title-group { gap: 2.25rem; }
+  .m-landing .landing-wordmark { font-size: 18vw; letter-spacing: 0.12em; padding-left: 0.12em; margin: 0; }
+  .m-landing .landing-tagline { font-size: var(--fs-caption); letter-spacing: 0.16em; word-spacing: 0.12em; padding-left: 0.16em; margin: 0; }
+  .m-landing .landing-actions { flex-direction: column; margin-top: 0; gap: 0.75rem; max-width: 280px; }
+  .m-landing .landing-btn { width: 100%; height: 48px; }
   .m-landing .m-inset { margin-bottom: 1.2rem !important; }
 
   /* ---------- Register ---------- */
@@ -482,7 +483,7 @@
 /* Very narrow (≤ 359 px): the guild picker goes to a single column. */
 @media (max-width: 359px) {
   .m-onboarding .guild-grid { grid-template-columns: minmax(0, 1fr) !important; }
-  .m-landing .landing-title { font-size: var(--fs-display) !important; letter-spacing: 0.2em !important; }
+  .m-landing .landing-wordmark { font-size: 16.5vw; letter-spacing: 0.1em; padding-left: 0.1em; }
 }
 
 /* ===================================================================

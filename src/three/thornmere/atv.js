@@ -4,24 +4,31 @@
  * WHO STEERS IT. While someone is on it, `FpsControls` hands its frame to `drive()` (`fps-controls.js`, "a vehicle"): the walk keys and
  * the walking stick are throttle and wheel, the look is the camera's swing. The pointer is never taken.
  *
- * WHAT IT DOES. A bicycle model: the front wheels turn, the body follows its wheelbase, and a hard turn scrubs speed. 17 m/s on a track,
- * 9 off it. It stands on the ground under its four wheels, so it pitches and rolls with it and cannot turn over. Its outline is tested
- * against the same solids the walk is, in short steps: at a slant it slides along a wall, head on it stops, and it can always back out.
+ * WHAT IT DOES. The bars set how fast it TURNS, not an angle that means less and less as it speeds up: a held key swings the nose round at
+ * about the same rate at any speed (`turnRate`), within a tenth of a second. Holding a turn also eases the speed, so a held turn tightens.
+ * With the bars let go on a track, it settles along the track. Speeds are `RIDE`'s (`map-plan.js`). It stands on the ground under its four
+ * wheels, so it pitches and rolls with it and cannot turn over. Its outline is tested against the same solids the walk is, in short
+ * steps: at a slant it slides along a wall, head on it stops, and it can always back out.
  *
- * IT CANNOT BE LOST. Left far away and out of sight, it is brought to the nearest open track by its driver.
+ * IT CANNOT BE LOST. It waits in front of the Avalon's ramp each time the player walks down it (`goHome`). Left far away and out of sight,
+ * it is brought to the nearest open track.
  */
 
 import * as THREE from 'three';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { shapes } from './plant.js';
-import { trackAt, ATV_PARK, TRACK_HALF, RIDE, parkNear } from './map-plan.js';
+import { trackAt, onTrack, ATV_PARK, RIDE, parkNear } from './map-plan.js';
 import { TAR_LEVEL } from './site-plan.js';
 
 const { cyl, box, between } = shapes;
 
-const { track: TRACK_SPEED, off: OFF_SPEED, back: BACK_SPEED } = RIDE;
 const BASE = 1.36, GAUGE = 0.98, WHEEL_R = 0.36, WHEEL_W = 0.3;
-const STEER = 0.62, GRIP = 11;
+/** The front wheels' drawn angle at a standstill and at top speed; the tightest circle it turns in, m; the fastest it turns, rad/s, slow and flat out. */
+const STEER = 0.62, STEER_FAST = 0.24, TIGHT = 1.7, TURN_SLOW = 2.5, TURN_FAST = 1.55;
+/** Bars over and back, a second each; brake, roll to a stop, and slowing where the ground or a turn allows less, m/s². */
+const BARS = 8, BARS_BACK = 12, BRAKE = 30, COAST = 7, EASE = 13;
+/** The most of its speed a full turn takes off, and how the nose settles along a track with the bars let go: rate, most rad/s, within rad. */
+const TURN_EASE = 0.36, SETTLE = 2.2, SETTLE_MOST = 0.7, SETTLE_IN = 0.5;
 /** The outline tested against solids: half length and half width, less the walker's own radius that each test already adds. */
 const HL = 0.86, HW = 0.4;
 const RIM = [[-HW, -HL], [0, -HL], [HW, -HL], [-HW, 0], [HW, 0], [-HW, HL], [0, HL], [HW, HL]];
@@ -32,6 +39,8 @@ const MOVE_TIME = 0.35;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t * t * (3 - 2 * t);
 const turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+/** How fast full bars turn it at `v` m/s, rad/s: its tightest circle when it crawls, then a rate that falls only a little with speed. */
+export const turnRate = v => Math.min(v / TIGHT, TURN_SLOW + (TURN_FAST - TURN_SLOW) * Math.min(1, v / RIDE.track));
 
 /* ------------------------------------------------------------------ the body */
 
@@ -169,7 +178,7 @@ export class Atv {
     world.colliders.push(...this.discs);
 
     this.x = ATV_PARK.x; this.z = ATV_PARK.z; this.yaw = ATV_PARK.yaw;
-    this.speed = 0; this.steer = 0; this.roll = 0; this.pitch = 0; this.y = 0; this.spin = 0;
+    this.speed = 0; this.bar = 0; this.steer = 0; this.roll = 0; this.pitch = 0; this.y = 0; this.spin = 0;
     this.riding = false; this.shift = null;
     this.swing = { yaw: 0, pitch: 0, idle: 9 };
     this.eye = new THREE.Vector3(); this.want = new THREE.Vector3(); this.look = new THREE.Vector3();
@@ -206,7 +215,7 @@ export class Atv {
   mount() {
     const c = this.controls; if (!c || this.riding) return;
     c.releaseKeys();
-    this.riding = true; this.speed = 0; this.free = this.was = null; this.rider.visible = true; this.unused = 0;
+    this.riding = true; this.speed = this.bar = 0; this.free = this.was = null; this.rider.visible = true; this.unused = 0;
     this.swing.yaw = this.swing.pitch = 0; this.swing.idle = 9;
     this.placeDiscs();
     this.shift = { t: 0, pos: c.camera.position.clone(), quat: c.camera.quaternion.clone() };
@@ -223,7 +232,7 @@ export class Atv {
     }
     if (!spot) spot = c.nearestFreeSpot(this.x, this.z, 6);
     if (!spot) return false;
-    this.riding = false; this.speed = 0; this.steer = 0; this.rider.visible = false;
+    this.riding = false; this.speed = this.bar = this.steer = 0; this.rider.visible = false;
     this.placeDiscs();
     c.releaseKeys();
     const yaw = this.yaw + Math.PI + this.swing.yaw;
@@ -268,23 +277,33 @@ export class Atv {
     const gas = clamp((c.moveForward ? 1 : 0) - (c.moveBackward ? 1 : 0) + c.analogMove.y, -1, 1);
     const turn = clamp((c.moveLeft ? 1 : 0) - (c.moveRight ? 1 : 0) - c.analogMove.x, -1, 1);
     if (c.analogLook.x || c.analogLook.y) this.turnLook(c.analogLook.x * c.lookRate.yaw * dt, c.analogLook.y * c.lookRate.pitch * dt);
-    const t = trackAt(this.x, this.z), on = t && t.d < TRACK_HALF + 0.9;
-    const top = on ? TRACK_SPEED : OFF_SPEED;
+    const t = trackAt(this.x, this.z), on = onTrack(t);
+    // The bars go over quickly and come back quicker, so a tap is a nudge and letting go stops the turn.
+    const back = !turn || turn * this.bar < 0;
+    this.bar += clamp(turn - this.bar, -(back ? BARS_BACK : BARS) * dt, (back ? BARS_BACK : BARS) * dt);
+    const top = (on ? RIDE.track : RIDE.off) * (1 - TURN_EASE * Math.abs(this.bar));
     if (!this.shift) {
       // The engine pulls hard from rest and less near the top; the brake is stronger than the engine.
-      if (gas > 0) this.speed += (this.speed < 0 ? 16 : 9.5 * Math.max(0, 1 - Math.max(0, this.speed) / (top * gas + 0.01))) * dt;
-      else if (gas < 0) this.speed = Math.max(-BACK_SPEED * -gas, this.speed - (this.speed > 0 ? 17 : 6) * dt);
-      else this.speed -= Math.sign(this.speed) * Math.min(Math.abs(this.speed), 4.2 * dt);
-      if (this.speed > top) this.speed = Math.max(top, this.speed - 9 * dt);
+      const aim = top * gas;
+      if (gas > 0 && this.speed < 0) this.speed = Math.min(0, this.speed + BRAKE * dt);
+      else if (gas > 0 && this.speed < aim) this.speed = Math.min(aim, this.speed + (RIDE.pull * (1 - (this.speed / aim) ** 2) + 1) * dt);
+      else if (gas < 0) this.speed = this.speed > 0 ? Math.max(0, this.speed - BRAKE * -gas * dt) : Math.max(-RIDE.back * -gas, this.speed - RIDE.pull * 0.6 * dt);
+      else if (this.speed < 0) this.speed = Math.min(0, this.speed + COAST * dt);
+      else if (this.speed <= top) this.speed = Math.max(Math.min(this.speed, aim), this.speed - COAST * dt);
+      if (this.speed > top) this.speed = Math.max(top, this.speed - EASE * dt);
     }
-    // The faster it goes the less the bars turn: never past what the tyres hold.
-    const v = Math.abs(this.speed), lim = Math.min(STEER, Math.atan(GRIP * BASE / Math.max(1, v * v)));
-    this.steer += clamp(turn * lim - this.steer, -3.6 * dt, 3.6 * dt);
-    this.speed *= 1 - Math.min(0.5, Math.abs(this.steer) / STEER * v * 0.055 * dt);
+    const v = Math.abs(this.speed);
+    let rate = this.bar * turnRate(v) * Math.sign(this.speed);
+    // Bars let go on a track, and pointing nearly along it: the nose settles the rest of the way.
+    if (on && !turn && this.speed > 4) {
+      const along = Math.atan2(t.tx, t.tz), one = turnTo(this.yaw, along), other = turnTo(this.yaw, along + Math.PI), off = Math.abs(one) < Math.abs(other) ? one : other;
+      if (Math.abs(off) < SETTLE_IN) rate += clamp(off * SETTLE, -SETTLE_MOST, SETTLE_MOST);
+    }
+    this.steer = this.bar * (STEER + (STEER_FAST - STEER) * Math.min(1, v / RIDE.track));
 
     const dist = this.speed * dt, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.12)), step = dist / n;
     for (let i = 0; i < n && step; i++) {
-      const yaw = this.yaw + step / BASE * Math.tan(this.steer);
+      const yaw = this.yaw + rate * dt / n;
       const now = this.hits(c, this.x, this.z, this.yaw);
       const go = (h, dir, f = 1) => { const x = this.x + Math.sin(dir) * step * f, z = this.z + Math.cos(dir) * step * f; if (this.hits(c, x, z, h) > now || (now && this.hits(c, x, z, h) === now && !this.leaving(c, x, z, h))) return false; this.x = x; this.z = z; this.yaw = h; return true; };
       if (go(yaw, yaw) || go(this.yaw, this.yaw)) continue;
@@ -331,7 +350,7 @@ export class Atv {
     const at = w => h(this.x + k * w.x + s * w.z, this.z - s * w.x + k * w.z);
     const [fl, fr, bl, br] = this.wheels.map(at);
     const y = (fl + fr + bl + br) / 4, pitch = Math.atan2((bl + br - fl - fr) / 2, BASE), roll = Math.atan2((fr + br - fl - bl) / 2, GAUGE);
-    const f = Math.min(1, dt * 14), lean = clamp(this.speed * this.speed * Math.tan(this.steer) / BASE * 0.006, -0.07, 0.07);
+    const f = Math.min(1, dt * 14), lean = clamp(this.bar * turnRate(Math.abs(this.speed)) * this.speed * 0.004, -0.09, 0.09);
     this.y += (y - this.y) * (dt >= 1 ? 1 : Math.min(1, dt * 22)); this.pitch += (pitch - this.pitch) * f; this.roll += (roll - this.roll) * f;
     const g = this.group; g.position.set(this.x, this.y, this.z); g.rotation.set(this.pitch, this.yaw, this.roll, 'YXZ');
     this.sway = (this.sway || 0) + (lean - (this.sway || 0)) * Math.min(1, dt * 7); this.body.rotation.z = this.sway;
@@ -366,9 +385,11 @@ export class Atv {
   /** Behind and above, never under the ground or the tar, and nearer when something stands between. */
   camera(dt, c) {
     const w = this.swing; w.idle += dt;
-    if (w.idle > 1.6 && Math.abs(this.speed) > 2) { const f = Math.min(1, dt * 1.6); w.yaw -= w.yaw * f; w.pitch -= w.pitch * f; }
-    this.trail = this.trail === undefined || this.shift?.t === 0 ? this.yaw : this.trail + turnTo(this.trail, this.yaw) * Math.min(1, dt * 4.5);
-    const a = this.trail + w.yaw + Math.PI, up = UP + Math.sin(w.pitch) * BACK * 0.75, far = BACK * Math.cos(w.pitch * 0.8);
+    if (w.idle > 0.8 && Math.abs(this.speed) > 2) { const f = Math.min(1, dt * 3); w.yaw -= w.yaw * f; w.pitch -= w.pitch * f; }
+    this.trail = this.trail === undefined || this.shift?.t === 0 ? this.yaw : this.trail + turnTo(this.trail, this.yaw) * Math.min(1, dt * 9);
+    // It hangs back a little at speed.
+    this.draw = (this.draw || 0) + (Math.abs(this.speed) / RIDE.track - (this.draw || 0)) * Math.min(1, dt * 2.5);
+    const a = this.trail + w.yaw + Math.PI, up = UP + Math.sin(w.pitch) * BACK * 0.75, far = (BACK + this.draw) * Math.cos(w.pitch * 0.8);
     const look = this.look.set(this.x + Math.sin(this.trail) * 1.2, this.y + 1.35, this.z + Math.cos(this.trail) * 1.2);
     const solid = this.world.country, h = this.world.getTerrainHeight.bind(this.world), wide = 0.34;
     let reach = 1;
@@ -410,7 +431,15 @@ export class Atv {
     const spot = parkNear(eye.x, eye.z, g => this.world.country.isOpen(g), 14);
     if (!spot || Math.hypot(spot.x - this.x, spot.z - this.z) < 20) return;
     const cam = this.controls?.camera; if (cam) { const d = this.want.set(spot.x, eye.y, spot.z).sub(cam.position).normalize(), f = cam.getWorldDirection(this.look); if (d.dot(f) > 0.35) { this.unused = 5; return; } }
-    this.x = spot.x; this.z = spot.z; this.yaw = spot.yaw; this.speed = 0; this.steer = 0;
+    this.x = spot.x; this.z = spot.z; this.yaw = spot.yaw; this.speed = this.bar = this.steer = 0;
+    this.stand(1); this.placeDiscs();
+  }
+
+  /** Back to its place in front of the ramp: the player is about to walk down it, or the ship is about to choose its ground. */
+  goHome() {
+    if (this.riding) return;
+    this.x = ATV_PARK.x; this.z = ATV_PARK.z; this.yaw = ATV_PARK.yaw;
+    this.speed = this.bar = this.steer = this.unused = 0;
     this.stand(1); this.placeDiscs();
   }
 

@@ -916,6 +916,89 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
     `tracks overflow the ground shader: ${segs}/24 segments, ${rl}/${MAX_TRACK_LINES} lines`);
 }
 
+/* ---------------------------------------------------------------- nothing hangs over a slope */
+
+{
+  console.log('\nWhat stands on a slope reaches the ground on its low side\n');
+  // A PIECE is what is joined by shared corners. It is wrong when its foot is in the ground at one corner and clear of it at another, with nothing under that corner.
+  const THREE = await import('three'), { LigarWorld } = await import('../src/three/ligar.js'), laid = new LigarWorld(null); laid.scene.updateMatrixWorld(true);
+  const H = (x, z) => laid.getTerrainHeight(x, z), v = new THREE.Vector3(), foot = [], under = new Map(), CELL = 4;
+  const skip = n => n.visible === false || n.userData.phys === 'ambient' || /vista|industry|avalon-exterior|crew|scrub|^mine|^hill-faces/.test(n.name);
+  laid.scene.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o === laid.terrainMesh || o.parent === laid.terrainMesh) return;
+    const path = []; for (let n = o; n; n = n.parent) { if (skip(n)) return; if (n.name) path.unshift(n.name); }
+    const p = o.geometry.attributes.position, ix = o.geometry.index, n = p?.count || 0; if (n < 4) return;
+    const up = Int32Array.from({ length: n }, (_, i) => i), at = new Map(), W = new Float32Array(n * 3), find = i => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; }, join = (a, b) => { up[find(a)] = find(b); };
+    for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).toArray(W, i * 3); const k = `${Math.round(v.x * 500)},${Math.round(v.y * 500)},${Math.round(v.z * 500)}`; if (at.has(k)) join(i, at.get(k)); else at.set(k, i); }
+    for (let t = 0, T = ix ? ix.count : n, q = i => (ix ? ix.getX(i) : i); t < T; t += 3) { join(q(t), q(t + 1)); join(q(t), q(t + 2)); }
+    const pieces = new Map();
+    for (let i = 0; i < n; i++) { const r = find(i); let g = pieces.get(r); if (!g) pieces.set(r, g = { name: path.slice(-2).join('/'), ids: [], b: [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity] }); g.ids.push(i); for (let a = 0; a < 3; a++) { g.b[a] = Math.min(g.b[a], W[i * 3 + a]); g.b[a + 3] = Math.max(g.b[a + 3], W[i * 3 + a]); } }
+    for (const g of pieces.values()) {
+      const b = g.b;
+      for (let i = Math.floor(b[0] / CELL); i <= Math.floor(b[3] / CELL); i++) for (let j = Math.floor(b[2] / CELL); j <= Math.floor(b[5] / CELL); j++) { const k = `${i},${j}`; if (!under.has(k)) under.set(k, []); under.get(k).push(g); }
+      if (b[4] - b[1] < 0.05 || Math.max(Math.abs(b[0]), Math.abs(b[3]), Math.abs(b[2]), Math.abs(b[5])) > 108) continue;
+      let gap = -Infinity, sunk = Infinity, x = 0, z = 0;
+      for (const i of g.ids) { if (W[i * 3 + 1] > b[1] + 0.03) continue; const d = W[i * 3 + 1] - H(W[i * 3], W[i * 3 + 2]); if (d > gap) { gap = d; x = W[i * 3]; z = W[i * 3 + 2]; } sunk = Math.min(sunk, d); }
+      if (sunk < 0.01 && gap > 0.1) foot.push({ g, gap, x, z });
+    }
+  });
+  const hung = foot.filter(({ g, x, z }) => {
+    const h = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => H(x + a, z + b)); if (Math.max(...h) - Math.min(...h) > 0.7) return false;   // the lip of the pit, a cutting or the deck
+    return !(under.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) || []).some(o => o !== g && x > o.b[0] - 0.12 && x < o.b[3] + 0.12 && z > o.b[2] - 0.12 && z < o.b[5] + 0.12 && o.b[1] < h[0] + 0.02 && o.b[4] > g.b[1] - 0.1);
+  });
+  if (hung.length) fail(`${hung.length} pieces hang over the slope: ${hung.slice(0, 14).map(q => `${q.g.name} by ${q.gap.toFixed(2)} m at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`).join('; ')}`); else ok(`nothing hangs (${foot.length} feet over a slope looked at)`);
+}
+
+/* --------------------------------------------- the world as it is drawn */
+
+/*
+ * `ligar/economy.js` joins the coats, cuts the quarry into squares with plain copies and puts away what cannot be seen. None of that may change what the player
+ * walks into, and the dearest view a player can stand in stays inside the budget: every eighth metre of the walk, eight ways round.
+ */
+
+const VIEW_BUDGET = { draws: 420, tris: 950000, casters: 130 };
+console.log('\nThe world as it is drawn\n');
+{
+  const THREE = await import('three');
+  const { LigarWorld } = await import('../src/three/ligar.js');
+  const { showSquares } = await import('../src/three/ligar/economy.js');
+  const { markStanding } = await import('../src/three/walk-grid.js');
+  const { walkGridOf, blockedFor } = await import('./lib/walk-solids.mjs');
+  const { flood } = await import('./lib/world-shape-checks.mjs');
+  const laid = new LigarWorld(null), drawn = new LigarWorld(null, { drawn: true });
+  for (const w of [laid, drawn]) { w.scene.updateMatrixWorld(true); markStanding(w.scene); }
+  const from = world.spawn.pos; showSquares(drawn, { x: from[0], z: from[2] });
+  const a = blockedFor(laid.colliders, walkGridOf(laid)), b = blockedFor(drawn.colliders, walkGridOf(drawn));
+  let differ = 0, all = 0; const where = [], stands = new Map(), walk = flood(laid);
+  for (const [x, z] of walk.cells) { const k = `${Math.floor(x / 8)},${Math.floor(z / 8)}`; if (!stands.has(k)) stands.set(k, [x, z]); }
+  for (let x = -99; x <= 99; x += 0.5) for (let z = -99; z <= 99; z += 0.5) {
+    all++; const p = a(x, z), q = b(x, z);
+    if (p !== q) { differ++; if (where.length < 6) where.push(`(${x}, ${z}) ${p ? 'open now' : 'shut now'}`); }
+  }
+  check(differ <= all * 0.0005, `the walk meets the same solids in the drawn world (${differ} of ${all} places differ)`, `the drawn world is walked differently at ${differ} of ${all} places: ${where.join(', ')}`);
+
+  const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1500), eye = new THREE.Vector3(), f = new THREE.Frustum(), M4 = new THREE.Matrix4();
+  const most = { draws: 0, tris: 0, casters: 0, at: '' };
+  // What the baked sun map holds casts nothing live (`bake/runtime.js`).
+  const { staticMeshes } = await import('../src/three/bake/static-set.js'); const still = new Set(staticMeshes(drawn.scene));
+  for (const [x, z] of stands.values()) {
+    eye.set(x, drawn.getTerrainHeight(x, z) + 1.6, z); showSquares(drawn, eye);
+    const shown = []; let casters = 0;
+    drawn.scene.traverseVisible(o => { if (!(o.isMesh || o.isLine || o.isPoints)) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); shown.push([o, (g.index ? g.index.count : g.attributes.position?.count || 0) / 3 * (o.isInstancedMesh ? o.count : 1), Array.isArray(o.material) ? Math.max(1, g.groups.length) : 1]); if (o.castShadow && !still.has(o)) casters++; });
+    for (let h = 0; h < 8; h++) {
+      cam.position.copy(eye); cam.rotation.set(0.08, h * Math.PI / 4, 0, 'YXZ'); cam.updateMatrixWorld(true); f.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      let draws = 0, tris = 0; for (const [o, t, n] of shown) if (!o.frustumCulled || f.intersectsObject(o)) { draws += n; tris += t; }
+      if (draws > most.draws) { most.draws = draws; most.at = `${x.toFixed(0)}, ${z.toFixed(0)}`; } most.tris = Math.max(most.tris, tris); most.casters = Math.max(most.casters, casters);
+    }
+  }
+  const said = `the dearest of ${stands.size * 8} views on the walk (at ${most.at}) costs ${most.draws} draws; the heaviest ${Math.round(most.tris / 1000)}k triangles; the sun's shadow ${most.casters} draws`;
+  check(most.draws <= VIEW_BUDGET.draws && most.tris <= VIEW_BUDGET.tris && most.casters <= VIEW_BUDGET.casters, said, `over the budget of ${VIEW_BUDGET.draws} draws, ${VIEW_BUDGET.tris / 1000}k triangles, ${VIEW_BUDGET.casters} casters: ${said}`);
+  // Standing in a working, its own rock and furniture are there, and so is everything a straight line of sight reaches.
+  const blind = drawn.mine.volumes.filter(v => v.kind !== 'cutting').filter(v => { showSquares(drawn, { x: (v.rect.minX + v.rect.maxX) / 2, z: (v.rect.minZ + v.rect.maxZ) / 2 }); return !drawn.rooms.get(v.id).length || drawn.rooms.get(v.id).some(g => g.visible === Boolean(g.userData.afar)); });
+  check(blind.length === 0, 'every working is drawn when it is stood in', `not drawn when stood in: ${blind.map(v => v.id).join(', ')}`);
+  laid.dispose?.(); drawn.dispose?.();
+}
+
 console.log('');
 if (failures) {
   console.log(`LIGAR FAILED — ${failures} problem${failures === 1 ? '' : 's'}`);

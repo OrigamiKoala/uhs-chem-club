@@ -186,12 +186,25 @@ export class RockBuilder {
     this.col = [[], []];
     this.boxes = [];
     this._box = null;
+    this.cuts = [];        // [first, end) of each part's vertices in the two groups
+    this.calls = [];       // what each column was made with, so `plain()` can lay it again
+    this.at = [0, 0];      // where on the picture the part being built is laid (each column its own piece of stone)
   }
 
-  beginPart() { this._box = new THREE.Box3(); }
+  beginPart() { this._box = new THREE.Box3(); this._from = [this.pos[0].length / 3, this.pos[1].length / 3]; }
   endPart() {
-    if (this._box && !this._box.isEmpty()) this.boxes.push(this._box);
+    if (this._box && !this._box.isEmpty()) {
+      this.boxes.push(this._box);
+      this.cuts.push([this._from[0], this.pos[0].length / 3, this._from[1], this.pos[1].length / 3]);
+    }
     this._box = null;
+  }
+
+  /** The same stone for far off: every column one drum, its edges square. */
+  plain() {
+    const rb = new RockBuilder();
+    for (const [poly, c0, c1, map, o] of this.calls) prism(rb, poly, c0, c1, map, { ...o, joints: [], chamfer: 0, shift: null });
+    return rb;
   }
 
   /** One triangle, wound so its face normal agrees with `hint`. */
@@ -207,7 +220,7 @@ export class RockBuilder {
     }
     const P = this.pos[g], U = this.uv[g], C = this.col[g];
     P.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
-    U.push(t0[0], t0[1], t1[0], t1[1], t2[0], t2[1]);
+    U.push(t0[0] + this.at[0], t0[1] + this.at[1], t1[0] + this.at[0], t1[1] + this.at[1], t2[0] + this.at[0], t2[1] + this.at[1]);
     C.push(k0, k0, k0, k1, k1, k1, k2, k2, k2);
     if (this._box) {
       this._box.expandByPoint(_a.fromArray(p0));
@@ -254,9 +267,15 @@ export class RockBuilder {
     mesh.userData.partBoxes = this.boxes;
     mesh.userData.noMerge = true;
     mesh.userData.ownGeometry = mesh.geometry;
+    // It never moves, so the sun map baked for the world holds it (`bake/static-set.js`).
+    mesh.userData.baked = true;
+    ROCKS.set(mesh, this);
     return mesh;
   }
 }
+
+/** The builder behind each rock mesh, for `economy.js`. */
+export const ROCKS = new WeakMap();
 
 /** Move every vertex of a convex polygon `d` toward its centroid. */
 function inset(poly, cx, cz, d) {
@@ -291,6 +310,7 @@ function inset(poly, cx, cz, d) {
  *   uvScale   texture metres per repeat
  */
 export function prism(rb, poly, c0, c1, map, o = {}) {
+  rb.calls?.push([poly, c0, c1, map, o]);
   const {
     gap = 0.012, chamfer = 0.04, joints = [], jointGap = 0.018,
     shift = null, crown = 0, tilt = null, foot = false,
@@ -310,6 +330,8 @@ export function prism(rb, poly, c0, c1, map, o = {}) {
   const cuts = [c0, ...joints.filter(j => j > c0 + 0.15 && j < c1 - 0.15).sort((x, y) => x - y), c1];
   const drums = cuts.length - 1;
 
+  const h1 = Math.sin(ca * 12.9898 + cb * 78.233 + c0 * 3.7) * 43758.5453, h2 = Math.sin(ca * 39.35 + cb * 11.13 + c0 * 1.9) * 24634.6345;
+  rb.at = [h1 - Math.floor(h1), h2 - Math.floor(h2)];
   rb.beginPart();
   for (let k = 0; k < drums; k++) {
     const last = k === drums - 1;
@@ -435,6 +457,8 @@ export function columnRaft(rb, {
     const field = 0.5 + fbm2(cell.cx * 0.18 + seed * 0.37, cell.cz * 0.18, 3);
     let hf;
     if (profile === 'dome') hf = (0.18 + 0.82 * (1 - d * d)) * (0.55 + 0.7 * field);
+    // A sea stack: sheer to a broken head, its outer columns snapped off anywhere down their height.
+    else if (profile === 'stack') hf = d < 0.62 ? 0.80 + 0.28 * field : Math.max(0.05, (1.25 - d) * (0.35 + 1.1 * field) * (rand() < 0.3 ? 0.45 : 1));
     else if (profile === 'wall') hf = 0.75 + 0.35 * field;
     else hf = 0.3 + 0.7 * field;
     const h = exactH != null ? exactH : Math.max(minH, height * scale * hf * (0.9 + rand() * 0.2));
@@ -456,7 +480,7 @@ export function columnRaft(rb, {
       crown: broken ? 0 : (rand() - 0.4) * 0.07,
       tilt: broken ? [Math.cos(ang) * slope, Math.sin(ang) * slope] : null,
       tone: 0.8 + rand() * 0.34,
-      shade: c => 0.72 + 0.28 * smoothstep(g - 0.2, g + 1.4, c),
+      shade: c => 0.90 + 0.10 * smoothstep(g - 0.2, g + 1.4, c),
       uvScale: 0.5
     });
     count++;
@@ -478,7 +502,7 @@ export function columnRaft(rb, {
  *   lipAt(x, z)  the pavement height at a point (world)
  *   floorY       the quarry floor
  */
-export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = null, lipAt, seed = 1, pitch = 0.9, t4 = true, depth = 1.6, proud = null }) {
+export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = null, lipAt, seed = 1, pitch = 0.9, t4 = true, depth = 1.6, proud = null, spall = true }) {
   const rand = rng(seed);
   const run = Math.hypot(bx - ax, bz - az);
   const ux = (bx - ax) / run, uz = (bz - az) / run;
@@ -514,7 +538,10 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
     const vMin = Math.min(...cell.poly.map(p => p[1]));
     const exposed = vMin < 0.02;
     let top;
-    if (exposed) {
+    if (!spall) {
+      // Under a roof the columns run on up into it: nothing of the sky may show between them.
+      top = lip + 0.32;
+    } else if (exposed) {
       // Spalled: the front rank has lost its heads, in runs, not one by one.
       const run1 = 0.5 + noise2(cell.cx * 0.28 + seed, 7.1);
       top = lip - Math.max(0, run1 * 1.6 + (rand() - 0.5) * 0.5) - 0.02;
@@ -523,7 +550,7 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
       // Under the pavement: invisible from above, a face from below.
       top = lip - 0.04;
     }
-    const broken = exposed && rand() < 0.45;
+    const broken = spall && exposed && rand() < 0.45;
     const ang = rand() * Math.PI * 2;
     const slope = broken ? 0.2 + rand() * 0.5 : 0;
     if (top < fy + 0.2) top = fy + 0.2;
@@ -536,7 +563,7 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
       tilt: broken ? [Math.cos(ang) * slope, Math.sin(ang) * slope] : null,
       tone: 0.78 + rand() * 0.34,
       // Wet and dark at the foot, where the floor's water stands against it.
-      shade: c => 0.66 + 0.34 * smoothstep(fy, fy + 1.6, c),
+      shade: c => 0.88 + 0.12 * smoothstep(fy, fy + 1.6, c),
       uvScale: 0.5
     });
     count++;
@@ -733,8 +760,8 @@ export function basaltArch(rb, { R = 14, scale = 1, seed = 1, ground = null, leg
       crown: (rand() - 0.3) * 0.06,
       foot: true,
       tone: 0.8 + rand() * 0.32,
-      // Darker in the soffit, which the sky never reaches.
-      shade: r => 0.72 + 0.28 * smoothstep(-half, half, r),
+      // A little damper in the soffit. How much light reaches it is the bake's to say, not the paint's.
+      shade: r => 0.90 + 0.10 * smoothstep(-half, half, r),
       uvScale: 0.5
     });
     count++;

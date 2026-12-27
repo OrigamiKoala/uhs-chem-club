@@ -113,6 +113,16 @@ On the way in, the swamp's near rooms and the whole region are both close enough
 - **Roofs that come down low** (`ROOF_SKIN`, `skin` in `cover.js`): the mask that keeps the sun out of a round room left a black patch on the outside of its roof. Above that height a face that looks outward is in the day.
 - **Looks** (`growth-look.js`): deep moss from the ground's own photograph, so it runs on from the ground up a wall, and the zones, streaks and pores of bracket fungus. No picture was downloaded.
 
+## The ATV, second pass (2026-12-27)
+
+The owner drove it: slow to answer, hard to steer, hardly faster than running, and parked out of sight.
+- **Steering.** The bars set a rate of turn that barely falls with speed (it had fallen to 37 degrees a second at full speed, now 89), go over in
+  an eighth of a second, ease the speed in a held turn, and with them let go the nose settles along the track. The camera follows twice as fast.
+- **Speed.** 24 m/s on a track (was 17), 15 off it (was 9, slower than a sprint on foot), 16 within a second. The whole crown counts as track.
+- **Place.** 6.6 m straight ahead of the ship's ramp, put back there each time the player walks down (`goHome`).
+- **Walking** is three quarters of what it was, in every world, aboard, and at 3D Off.
+- `verify:thornmere tracks` and `verify:pixel` hold all of it.
+
 ## What a new region needs
 
 1. Its plan: `src/three/thornmere/regions/<key>-plan.js` (ground, stations, walks, bridges), named in `REGIONS` in `map-plan.js`. Setting `plan`

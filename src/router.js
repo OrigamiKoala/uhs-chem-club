@@ -62,6 +62,33 @@ function openWorldStoryModal(...args) {
   return import('./story/story-modal.js').then(m => m.openWorldStoryModal(...args));
 }
 
+const DEFER_STAGE_ROUTES = new Set(['/', '/landing', '/login', '/register', '/info']);
+const REEL_ROUTES = new Set(['/', '/landing', '/login', '/register']);
+
+/** Keep one persistent showcase reel mounted across landing and auth routes so navigating never restarts it. */
+function syncLandingReel(active) {
+  let el = document.getElementById('landing-backdrop');
+  if (active) {
+    document.body.classList.add('has-landing-reel');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'landing-backdrop';
+      el.className = 'landing-backdrop';
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<video class="landing-reel" src="/art/landing-reel.mp4" poster="/art/landing-reel.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>';
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+    const video = el.querySelector('video');
+    if (video) {
+      video.muted = true;
+      if (video.paused) video.play().catch(() => {});
+    }
+  } else {
+    document.body.classList.remove('has-landing-reel');
+    if (el) el.remove();
+  }
+}
+
 const ROUTE_ROOM = {
   '/': 'cockpit',
   '/login': 'cockpit',
@@ -87,10 +114,11 @@ const ROUTE_ROOM = {
 
 const ROUTE_BACKDROPS = {
   '/': '/art/landing-bg.jpg',
-  '/login': '/art/cockpit.jpg',
-  '/register': '/art/cockpit.jpg',
-  '/onboarding': '/art/cockpit.jpg',
-  '/bridge': '/art/cockpit.jpg',
+  '/landing': '/art/landing-bg.jpg',
+  '/login': '/art/landing-bg.jpg',
+  '/register': '/art/landing-bg.jpg',
+  '/onboarding': '/art/landing-bg.jpg',
+  '/bridge': '/art/bridge.jpg',
   '/starmap': '/art/starmap.jpg',
   '/demo': '/art/crucible.jpg',
   '/learn': '/art/starmap.jpg',
@@ -104,7 +132,7 @@ const ROUTE_BACKDROPS = {
   '/briefing': '/art/comms.jpg',
   '/inbox': '/art/comms.jpg',
   '/contracts': '/art/starmap.jpg',
-  '/info': '/art/cockpit.jpg',
+  '/info': '/art/landing-bg.jpg',
   '/admin': '/art/airlock.jpg'
 };
 
@@ -160,7 +188,7 @@ const ROUTES = {
  * ":" is captured into `params` and handed to the render function.
  */
 const PARAM_ROUTES = [
-  { pattern: ['crew', ':playerId'], render: () => { window.location.hash = '#/bridge'; }, auth: false, nav: 'bridge', room: 'bridge', backdrop: '/art/cockpit.jpg' },
+  { pattern: ['crew', ':playerId'], render: () => { window.location.hash = '#/bridge'; }, auth: false, nav: 'bridge', room: 'bridge', backdrop: '/art/bridge.jpg' },
   { pattern: ['drills', ':worldId'], screen: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
   { pattern: ['practice', ':worldId'], screen: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
   { pattern: ['learn', ':worldId'], screen: renderLearnWorld, auth: true, nav: 'learn', room: 'starmap', backdrop: '/art/crucible.jpg' },
@@ -425,7 +453,7 @@ export class Router {
     }
 
     if (!routeDef) {
-      routeDef = { screen: renderNotFound, auth: false, room: 'cockpit', backdrop: '/art/cockpit.jpg' };
+      routeDef = { screen: renderNotFound, auth: false, room: 'cockpit', backdrop: '/art/landing-bg.jpg' };
       params = { path: raw };
     }
 
@@ -502,6 +530,11 @@ export class Router {
   _routeNeeds(raw, routeDef, params) {
     const waits = [];
     if (routeDef.screen && !routeDef.screen.fn) waits.push(routeDef.screen.load());
+    // If boot deferred the 3D stage on a signed-out landing screen, start it now under the loading plate.
+    if (tierManager.is3D() && !stage.renderer && (session.token || !DEFER_STAGE_ROUTES.has(raw))) {
+      stage.init();
+      if (stage.ready) waits.push(stage.ready);
+    }
     if (stage.renderer && tierManager.is3D()) {
       let key = null;
       if (params?.worldId && routeDef.pattern?.[0] === 'learn' && canWalk(params.worldId)) key = worldKeyFor(params.worldId);
@@ -542,9 +575,12 @@ export class Router {
     // Update fallback backdrop for T1
     const backdropEl = document.getElementById('fallback-backdrop');
     if (backdropEl) {
-      const bg = ROUTE_BACKDROPS[raw] || routeDef.backdrop || '/art/cockpit.jpg';
+      const bg = ROUTE_BACKDROPS[raw] || routeDef.backdrop || '/art/landing-bg.jpg';
       backdropEl.style.backgroundImage = `url("${bg}")`;
     }
+
+    // Persistent showcase reel shared across landing, login, and create account
+    syncLandingReel(REEL_ROUTES.has(raw));
 
     // Render screen
     this.appContainer.innerHTML = '';
