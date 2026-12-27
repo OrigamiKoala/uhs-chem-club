@@ -10,6 +10,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { kit, round as coarse } from '../lib/lite.js';
 
 const V = a => new THREE.Vector3(...a);
 const UP = new THREE.Vector3(0, 1, 0), EAST = new THREE.Vector3(1, 0, 0);
@@ -21,6 +22,9 @@ function frame(a, b, up = null) {
   const x = (up || (Math.abs(z.y) > 0.99 ? EAST : UP)).clone().cross(z).normalize();
   return _m.makeBasis(x, z.clone().cross(x), z).setPosition(a);
 }
+
+/** Segments round a body of radius `r`: as asked, or fewer in the light version (`lib/lite.js`). */
+const cut = (seg, r) => (!kit.lite ? seg : r > 4 ? Math.min(seg, 32) : coarse(seg, r));
 
 /* ---------------------------------------------------------------- shapes */
 
@@ -100,6 +104,7 @@ const cSection = (h, w) => { const t = Math.max(0.01, h * 0.05), b = h / 2; retu
  * above it keep crisp corners; three points nearly in line share a smoothed normal. `uv` in metres: round it (a whole number of `tile`s), and up.
  */
 export function turned(profile, seg = 32, { tile = 1, arc = Math.PI * 2, from = 0 } = {}) {
+  seg = cut(seg, Math.max(...profile.map(p => p[0])));
   const pos = [], nor = [], uv = [], idx = [];
   const R = Math.max(...profile.map(p => p[0]));
   const round = arc >= Math.PI * 2 - 1e-6 ? Math.max(1, Math.round(arc * R / tile)) * tile : arc * R;
@@ -130,6 +135,7 @@ export function vesselProfile(r, y0, h, n = 7) {
 
 /** A tube of radius `r` along a list of points, each corner turned on an elbow of radius `bend` (times r). uv in metres: along it, and round it. */
 export function tube(pts, r, { seg = 12, bend = 2.2, caps = false, closed = false } = {}) {
+  seg = Math.min(seg, cut(seg, r * 2));
   const P = pts.map(V), path = [];
   const add = (p, t) => path.push([p, t]);
   if (closed) for (let i = 0; i < P.length; i++) add(P[i], P[(i + 1) % P.length].clone().sub(P[(i + P.length - 1) % P.length]).normalize());
@@ -188,7 +194,7 @@ export function bucketer() {
   };
   /** A box spanning [x0, x1] x [y0, y1] x [z0, z1]. */
   const span = (key, x0, x1, y0, y1, z0, z1) => box(key, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  const cyl = (key, rt, rb, h, seg, x, y, z, rx = 0, ry = 0, rz = 0) => push(key, place(new THREE.CylinderGeometry(rt, rb, h, seg), x, y, z, rx, ry, rz));
+  const cyl = (key, rt, rb, h, seg, x, y, z, rx = 0, ry = 0, rz = 0) => push(key, place(new THREE.CylinderGeometry(rt, rb, h, cut(seg, Math.max(rt, rb))), x, y, z, rx, ry, rz));
   const along = (key, g, a, b, up) => push(key, g.applyMatrix4(frame(V(a), V(b), up)));
   const len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   /** A bar of section w x h from point a to point b. */
@@ -229,7 +235,7 @@ export function bucketer() {
     return push(key, g.translate(x, y, z));
   };
   const ring = (key, R, r, x, y, z, { axis = 'y', seg = 64, tubeSeg = 8 } = {}) => {
-    const g = new THREE.TorusGeometry(R, r, tubeSeg, seg);
+    const g = new THREE.TorusGeometry(R, r, kit.lite ? 4 : tubeSeg, cut(seg, R * 2));
     if (axis === 'y') g.rotateX(Math.PI / 2); else if (axis === 'x') g.rotateY(Math.PI / 2);
     return push(key, g.translate(x, y, z));
   };

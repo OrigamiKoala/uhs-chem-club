@@ -56,5 +56,8 @@ export function buildClutter(world) {
   const group = new THREE.Group();
   group.name = 'clutter';
   flush(world.ctx, B.buckets, group, 'clutter', { cell: 24, phys: null });
+  // Already one mesh a cell, each drawn only from near by (bellows.js `cullFar`): kept out of the bake, its pieces' boxes on the group.
+  group.userData.partBoxes = group.children.flatMap(m => m.userData.partBoxes);
+  for (const m of group.children) delete m.userData.partBoxes;
   return { group, colliders };
 }
