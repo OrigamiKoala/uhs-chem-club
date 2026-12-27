@@ -157,7 +157,7 @@ const finish = (h, y = 3.5) => {
   h.hang(0, -0.3, y);
   const zd = h.room.z1 - 2.2;
   h.hang(0, zd, Math.min(3.4, h.room.topAt(0, zd) - 0.6));
-  return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders, movers: h.movers };
+  return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders, movers: h.movers, room: h.room };
 };
 
 /* ------------------------------------------------------------------------ shared pieces */

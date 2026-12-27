@@ -14,6 +14,7 @@
  * Everything here is `phys: 'ambient'`: the walk never meets it.
  */
 
+import { onWorks } from './works/works-plan.js';
 import * as THREE from 'three';
 import { attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, dot, length, log2, max, normalize, positionWorld, select, sin, uv, vec3, vec4 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
@@ -176,10 +177,10 @@ const AMBIENT = { phys: 'ambient', noMerge: true, noWeather: true, noBake: true 
 
 /* ================================================================== where things grow */
 
-/** Nothing of the swamp grows within `d` of the walk, in a building or against the curtain. */
+/** Nothing of the swamp grows within `d` of the walk, in a building, on a great work's plot or against the curtain. */
 function clearOf(plan, x, z, d, wall = 2.2) {
   for (const v of plan.volumes) { const q = v.rect; if (x > q.minX - d && x < q.maxX + d && z > q.minZ - d && z < q.maxZ + d) return false; }
-  return !plan.structureAt(x, z) && Math.abs(fortDistance(x, z)) >= wall;
+  return !plan.structureAt(x, z) && !onWorks(x, z, 0.2) && Math.abs(fortDistance(x, z)) >= wall;
 }
 
 /** Every clump of reeds: `[x, y, z, scale, turn, kind]`, by the plan's own reed beds. */

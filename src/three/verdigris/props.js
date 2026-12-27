@@ -86,7 +86,7 @@ export function grainTimber(root, mats) {
   const done = new Set(), s = new THREE.Vector3();
   let n = 0;
   root.traverse(o => {
-    if (!o.isMesh || !mats.has(o.material) || done.has(o.geometry)) return;
+    if (!o.isMesh || !mats.has(o.material) || done.has(o.geometry) || o.userData.grained) return;
     done.add(o.geometry);
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     o.geometry.boundingBox.getSize(s);

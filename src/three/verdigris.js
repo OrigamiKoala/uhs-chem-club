@@ -27,6 +27,7 @@
  *   verdigris/atmosphere.js   the photographed sky, the sun, the air
  *   verdigris/pictures.js     the photographs, and when they are fetched; verdigris/skin.js lays them on a material
  *   verdigris/props.js        the scanned objects
+ *   verdigris/works/          the great works: what stands on the fort, in its ward, in the marsh and in its rooms (works/index.js)
  * laid out by `tools/gen-verdigris-layout.mjs`. (The first build, two columns of hosts either side of a plank spine over
  * a field of pools, is in `archive/2026-11-16/site-verdigris/`.)
  *
@@ -59,6 +60,7 @@ import { makeCover } from './lib/cover.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { buildWorks, fitRoom, workMaterials } from './verdigris/works/index.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -70,7 +72,7 @@ const SQUARE = 40;
 export { prepare } from './verdigris/pictures.js';
 
 /** How its props are baked together: the scans' own shade (`color`) goes with them; squares of 60 m, as wide as its open swamp wants. The check counts by the same. */
-export const STATIC_MERGE = { keep: ['color'], cell: 60 };
+export const STATIC_MERGE = { keep: ['color', 'vdOut'], cell: 90 };
 
 export class VerdigrisWorld {
   constructor(renderer = null) {
@@ -106,6 +108,7 @@ export class VerdigrisWorld {
     this.scene.add(this.sky);
     this.initTerrain();
     this.initPlant();
+    this.initWorks();
     this.initLandmarks();
     this.initHosts();
     this.initLampPool();
@@ -224,6 +227,11 @@ export class VerdigrisWorld {
     M.leaf = leafMaterial('plants', { up: 0.3 });
     M.grass = leafMaterial('plants', { up: 0.9 });
 
+    // The great works' own: round masonry, turning iron, sailcloth (`works/materials.js`).
+    Object.assign(M, workMaterials());
+    // A copper roof is only ever seen from outside: the rooms' darkness (`initCover`) must not reach up through it.
+    M.roof.userData.noWorldCover = true;
+
     // The sun's map is drawn from the walls' lit faces: from their backs, light leaked round a tower's corner onto what clings to its shaded side.
     for (const m of [M.stoneG, M.saltedG, M.copingG, M.capG, M.earth, M.timberG, M.plank]) m.shadowSide = THREE.FrontSide;
 
@@ -336,13 +344,28 @@ export class VerdigrisWorld {
     this.growth = buildGrowth(this);
     this.scene.add(this.reeds.group, this.growth, buildTrees(this));
     this.scene.userData.beforeDraw = (renderer, camera) => {
-      if (this.sight.look(camera)) { this.reeds.fill(this.sight); thinGrowth(this.growth, this.sight.at); }
+      if (this.sight.look(camera)) { this.reeds.fill(this.sight); thinGrowth(this.growth, this.sight.at); this.thinWorks(this.sight.at); }
       // In a chamber or down a stair no water of the swamp's is in sight but through the door, where its last picture does.
       if (!this.mirror || this.under) return;
       skinDetail.value = 0;
       this.mirror.draw(renderer, this.scene, camera);
       skinDetail.value = 1;
     };
+  }
+
+  /** THE GREAT WORKS (`verdigris/works/`): the gate's towers, the crowns, the engine, the wheel, the mill, the giant. All of it off the walk. */
+  initWorks() {
+    this.works = buildWorks(this);
+  }
+
+  /** The works' bolts, links and crockets are drawn from near by only, and what turns inside a building from where it can be made out. */
+  thinWorks(eye) {
+    if (!this._fine) { this._fine = []; this.scene.traverse(o => { if (o.userData.reach && !this.growth.children.includes(o)) this._fine.push(o); }); }
+    for (const o of this._fine) {
+      if (o.isGroup) { o.visible = Math.hypot(o.position.x - eye.x, o.position.z - eye.z) < o.userData.reach; continue; }
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - eye.x, s.center.z - eye.z) - s.radius < o.userData.reach;
+    }
   }
 
   /** The landing stage's pad. */
@@ -395,6 +418,8 @@ export class VerdigrisWorld {
       if (!build) continue;
       const host = build(this);
       const g = host.group;
+      const fit = fitRoom(this, site.id, host.room);
+      if (fit) { g.add(fit.group); host.colliders.push(...fit.colliders); }
       g.position.set(site.pos[0], this.getTerrainHeight(site.pos[0], site.pos[2]), site.pos[2]);
       g.rotation.y = this.siteFacing(site);
       this.scene.add(g);
@@ -545,6 +570,8 @@ export class VerdigrisWorld {
     if (!this._unmirrored) {
       this._unmirrored = [this.waterMesh, this.terrainMesh, ...this.hosts.map(h => h.group)];
       this.scene.traverse(o => { if (/^(boardwalks:plank|dead-leaves|fort:(flags|slit))/.test(o.name)) this._unmirrored.push(o); });
+      // Nor bolts, links and crockets, which the ripples would lose.
+      this.scene.traverse(o => { if (o.isMesh && o.userData.reach) this._unmirrored.push(o); });
     }
     return this._unmirrored;
   }
@@ -575,6 +602,7 @@ export class VerdigrisWorld {
     }
     if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
     for (const m of this.movers) m.update(this.elapsed);
+    this.works.update(this.elapsed, delta);
     this.lanternMat.emissiveIntensity = 9 + Math.sin(this.elapsed * 1.3) * 0.5;
   }
 

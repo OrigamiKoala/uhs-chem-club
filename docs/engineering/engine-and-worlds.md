@@ -556,6 +556,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   material, `far` for what stands a hundred metres off, `own` for what is hidden as one); `ships.js`, `works.js`, `town.js`, `props.js` hold them. `wearSkin` takes `soft` and
   `upright` (opt-in). Trap: a mesh that is `phys: 'ground'` reads the ground's lightmap, and so does all else in its material; `userData.probed` makes it read the probes
   (`bake/static-set.js` `isGround`, kept apart by `consolidateStatic`). The realism pass below is retired: its packs and `prep_mirrowen.py` are in `archive/2026-12-26/mirrowen-procedural/`.
+- **Verdigris, the grand works (2026-12-27, `docs/plans/verdigris-grand-works.md`).** `verdigris/works/` (`index.js` `buildWorks`): gate drums, tower crowns, engine
+  house, belfry, noria, mill, yards, ruins, the copper giant, the marsh's craft, the walk's dressing, and one machine in each room (`fittings.js`, part of its host).
+  Plots in `works-plan.js`. A mesh with `userData.reach` is drawn only within that many metres of its square and never in the mirror (`thinWorks`;
+  `consolidateStatic` keeps it apart). `userData.grained` keeps `grainTimber` off timber whose grain is laid. Budget 860 draws, 1950k triangles.
 - **Verdigris photographed (2026-12-24, `docs/plans/verdigris-photoreal.md`).** Built as Tallow was: `verdigris/pictures.js` (`prepare()`, phones take
   `real/small/`), `verdigris/skin.js` (`skinMean`), `world.eye`. The swamp is a `LevelMirror` (`verdigris/water.js`), drawn every other frame at half size and not
   at all from a room or a stair; `skinDetail` is 0 while it is drawn. The reeds are cards and straps listed afresh as the eye turns (`Reeds.fill`, `thornmere/cull.js`
