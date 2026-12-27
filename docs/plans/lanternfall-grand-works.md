@@ -41,3 +41,15 @@ drilling crawler a box with four posts through its roof; an empty plain south of
 
 `verify:lanternfall`: no overlaps, nothing buried, and two new checks: every part of the works is held up from the ground by a chain of touching
 parts, and nothing of the works stands in the parked ship.
+
+## After
+
+| | Before | After |
+|---|---|---|
+| Whole world, unmerged (`perf-worlds`) | 347 draws, 945k triangles, 76 materials | 658 draws, 1,705k triangles, 105 materials |
+| Drawn from the spawn, merged, shadows included (`photo-stills`, WebGL 2) | 328 draws, 1.49M triangles | 576 draws, 2.43M triangles |
+| The crevasse ramp looking south (the heaviest view found) | not measured | 843 draws, 4.09M triangles |
+
+Kept down by: map squares of 72 m when merging, no shadow from ropes, icicles, lamps and other thin parts, a lake mirror that leaves out room
+interiors and anything too small to be seen in it, and no mirror at all behind the glacier. Not measured: frame time on a real graphics card (the
+stills were drawn in software).

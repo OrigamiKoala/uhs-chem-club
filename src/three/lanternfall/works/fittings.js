@@ -216,7 +216,7 @@ export const FIT = {
   },
   /** An electron analyser: two hemispheres in a bolted flange, the lens column up into them, pumps and ports round the chamber below. */
   'room-7': (A, h) => {
-    const x = 4.3, z = h.F.z1 - 1.75; A.at(x, 0, z, Math.PI + 0.35, () => {
+    const x = 3.3, z = h.F.z1 - 1.75; A.at(x, 0, z, Math.PI + 0.35, () => {
       const y = 2.25, R = 0.82; for (const s of [-1, 1]) for (const q of [-1, 1]) A.beam('caseDark', [s * 0.75, 0, q * 0.55], [s * 0.6, 1.5, q * 0.42], [0.09, 0.09]); for (const s of [-1, 1]) A.beam('caseDark', [s * 0.62, 1.45, -0.45], [s * 0.62, 1.45, 0.45], [0.08, 0.1]); A.box('caseDark', [1.5, 0.08, 1.0], [0, 1.52, 0]);
       A.lathe('steel', Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI / 2; return [Math.cos(a) * R, y + 0.12 + Math.sin(a) * R]; }), 48, [0, 0, 0]); A.lathe('steel', [[0.001, y - 0.16], [R * 0.95, y - 0.16], [R + 0.13, y - 0.1], [R + 0.13, y - 0.012], [R + 0.13, y - 0.012]], 48, [0, 0, 0]); A.lathe('steel', [[R + 0.13, y + 0.012], [R + 0.13, y + 0.1], [R, y + 0.13]], 48, [0, 0, 0]); A.lathe('brass', [[R + 0.115, y - 0.014], [R + 0.115, y + 0.014]], 48, [0, 0, 0]); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; for (const s of [-1, 1]) A.cyl('caseDark', 0.022, 0.022, 0.03, 6, [Math.cos(a) * (R + 0.075), y + s * 0.112, Math.sin(a) * (R + 0.075)]); }
       A.tube('steel', [[0, y + R + 0.1, 0], [0, y + R + 0.3, 0]], 0.09, 14, 4); A.cyl('steel', 0.15, 0.15, 0.05, 20, [0, y + R + 0.3, 0], { bevel: 0.01 });

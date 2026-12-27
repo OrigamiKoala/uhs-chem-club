@@ -77,16 +77,36 @@ function arch(A, x, z, yaw) {
   });
 }
 
-/** Meltwater that ran over the rock at the snout's west foot and froze as it ran: fused pillars, curtains between them, a skirt of ice below. */
+/** Meltwater that ran over the rock at the snout's west foot and froze as it ran: three steps, each hung with a curtain of tapering pillars that stand on the step below. */
 function frozenFall(A, x, z, top) {
-  const cols = [], r = rng(717); for (let i = 0; i < 15; i++) cols.push([-6.2 + i * 0.88 + (r() - 0.5) * 0.5, (r() - 0.5) * 0.9, 0.38 + r() * 0.5, 0.35 + r() * 0.65]);
-  const g = solid([-7.6, -0.5, -2.6], [7.6, top + 1.4, 3.4], 0.27, (px, py, pz) => {
-    const t = py / top, lip = -1.0 + 1.5 * Math.pow(Math.max(0, 1 - t), 0.55); let d = 9;
-    for (const [cx, cz, cr, end] of cols) { if (t < 0) break; const rr = cr * mix(1.35, 0.8, Math.min(1, t)) + 0.14 * Math.sin(py * 3.1 + cx * 5), dd = Math.hypot(px - cx, pz - lip - cz * 0.6) - rr; d = melt(d, end > 0.8 || t > 1 - end ? dd : dd + 2, 0.55); }
-    const back = Math.max(pz - lip + 0.35, -pz - 2.2, Math.abs(px) - 5.0, py - top - 0.5 + 0.12 * Math.abs(px)), skirt = Math.max(Math.hypot(px / 7.4, (pz - 0.2) / 3.0) * 3 - 3 + py * 1.6, -py - 0.4);
-    return melt(melt(d, back, 0.7), skirt, 0.8) + n3(px * 1.6, py * 0.35, pz * 1.6, 61) * 0.3 + 0.09 * Math.sin((px + pz * 0.8) * 7.5 + 1.4 * Math.sin(py * 0.8)) * Math.min(1, Math.max(0, t * 3));
+  const r = rng(717), hung = [];
+  // Each step: its height, how far out it stands, half its width.
+  const steps = [[top, -0.9, 4.1], [top * 0.64, 0.2, 5.2], [top * 0.33, 1.2, 6.0]];
+  steps.forEach(([y, out, half], k) => {
+    const drop = y - (steps[k + 1]?.[0] ?? 0);
+    for (let px = -half + 0.3; px < half - 0.2; px += 0.42 + r() * 0.62) {
+      const big = r(), edge = 1 - 0.35 * Math.abs(px / half);
+      hung.push([px, out + 0.35 + r() * 0.45, y - r() * 0.5 - 0.7 * Math.abs(px / half), 0.2 + big * big * 0.42, drop * (big > 0.45 ? 1.25 : 0.35 + r() * 0.55) * edge, big > 0.45]);
+    }
   });
-  A.at(x, 0, z, 0.6, () => { A.geo('icicle', g, null, { solid: false }); A.boxes.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, top / 2, z - 1), new THREE.Vector3(8, top * 0.8, 1))); for (let i = 0; i < 70; i++) { const px = -6 + r() * 12, h = 0.5 + r() * r() * 2.6; A.cyl('icicle', 0.03 + h * 0.03, 0.004, h, 6, [px, top * (0.45 + 0.5 * r()) - h / 2, 0.1 + r() * 0.9], { open: true, solid: false }); } });
+  const g = solid([-7.6, -0.5, -2.8], [7.6, top + 1.2, 3.8], 0.2, (px, py, pz) => {
+    let d = 9;
+    for (const [y, out, half] of steps) d = Math.min(d, Math.max(pz - out - 0.18 * Math.sin(px * 2.3 + y), -pz - 2.4, Math.abs(px) - half, py - y + 0.05 * px * px / half + 0.3 * n3(px * 0.9, y, pz * 0.9, 63)));
+    for (const [cx, cz, y, cr, len, stands] of hung) {
+      const u = (y - py) / len; if (u < -0.25 || u > 1.15) continue;
+      const dx = px - cx - 0.1 * Math.sin(py * 1.7 + cx * 9), dz = pz - cz; if (Math.abs(dx) > 1.5 || Math.abs(dz) > 1.5) continue;
+      // A free pillar runs to a point; one that has reached the step below is waisted and splays at its foot.
+      const w = cr * (stands ? 1.05 - 0.75 * u + 0.75 * u * u : 1.05 * Math.sqrt(Math.max(0, 1 - u)));
+      d = melt(d, Math.max(Math.hypot(dx, dz) - w - 0.035 * Math.sin(py * 9 + cx * 4), u * len - len, -u * len - 0.25), 0.2);
+    }
+    const skirt = Math.max(Math.hypot(px / 7.2, (pz - 0.4) / 3.1) * 3 - 3 + py * 2.2, -py - 0.4);
+    return melt(d, skirt, 0.5) + n3(px * 2.1, py * 0.6, pz * 2.1, 61) * 0.13;
+  });
+  A.at(x, 0, z, 0.6, () => {
+    A.geo('faceIce', g, null, { solid: false }); A.boxes.push(new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x, top / 2, z - 1), new THREE.Vector3(8, top * 0.8, 1)));
+    // Small clear icicles along each step's lip.
+    for (const [y, out, half] of steps) for (let i = 0; i < 30; i++) { const px = (r() * 2 - 1) * (half - 0.5), h = 0.35 + r() * r() * 1.5, y0 = y - 0.35 - 0.05 * px * px / half; A.cyl('icicle', 0.025 + h * 0.03, 0.004, h, 6, [px, y0 - h / 2, out + 0.05 + r() * 0.3], { open: true, solid: false }); }
+  });
 }
 
 /** A stranded berg: two worn pinnacles on one foot, tilted since it last floated, the old waterlines still cut round it as sloping grooves. */
