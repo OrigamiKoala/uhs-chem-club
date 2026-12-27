@@ -1643,7 +1643,7 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
     const key = [
       mat.uuid, Math.floor(centre.x / cell), Math.floor(centre.z / cell),
       o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, o.layers.mask,
-      (o.userData.phys || '') + (o.userData.probed ? '~' : '') + (o.userData.reach ? `<${o.userData.reach}` : ''), o.customDepthMaterial?.uuid || '', o.customDistanceMaterial?.uuid || '',
+      (o.userData.phys || '') + (o.userData.probed ? '~' : ''), o.customDepthMaterial?.uuid || '', o.customDistanceMaterial?.uuid || '',
       keep.filter(name => g.attributes[name]).join(','),
       bench ? bench.uuid : ''
     ].join('|');
@@ -1686,7 +1686,6 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
     if (first.customDistanceMaterial) mesh.customDistanceMaterial = first.customDistanceMaterial;
     if (first.userData.phys) mesh.userData.phys = first.userData.phys;
     if (first.userData.probed) mesh.userData.probed = true;
-    if (first.userData.reach) mesh.userData.reach = first.userData.reach;   // drawn only from this near (Verdigris's works)
     // A bench's parts merge only with the same bench's, and stay a bench's: never baked (bake/static-set.js).
     for (let n = first; n && n !== scene; n = n.parent) if (n.userData.bench) { mesh.userData.bench = true; break; }
     mesh.userData.ownGeometry = merged;

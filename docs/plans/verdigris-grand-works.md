@@ -36,7 +36,7 @@ is round and what moves. The old tower tops are in `archive/2026-12-27/verdigris
 ## How it is kept affordable
 
 - Parts are merged by material and square, as the fort is (`STATIC_MERGE`, squares now 90 m).
-- A part smaller than 0.62 m every way goes to a mesh of its own (`userData.reach`): drawn only within 46 m of its square, no shadow, not in the
+- A part smaller than 0.62 m every way goes to a mesh of its own (`FINE_ORDER`, drawn after the other solid things): drawn only within 46 m of its square, no shadow, not in the
   water's mirror (`VerdigrisWorld.thinWorks`). The engine and the bells are drawn from 85 and 95 m.
 - A room's fitting is part of its host, so it is hidden with it.
 
@@ -46,8 +46,9 @@ is round and what moves. The old tower tops are in `archive/2026-12-27/verdigris
 | Whole world, triangles | 888k | 1872k |
 | Limit held by `verify:verdigris` | 566 / 900k | 860 / 1950k |
 
-The limit was raised on purpose. A frame draws about a third more than it did at the spawn and on the bridge (counted on WebGL 2, every pass:
-spawn 900 to 1204 draws, ward 984 to 1476). Not measured on a real graphics card: the build machine has none.
+The limit was raised on purpose. Counted on WebGL 2, every pass of a frame (shadows and mirror included): spawn 900 to 1224 draws, bridge 1141 to
+1605, ward 984 to 1496, keep 860 to 1215, west 701 to 915, north 693 to 1034: about 30 to 50 percent more. Not timed on a real graphics card: the
+machine it was built on has none.
 
 ## Traps
 
@@ -61,7 +62,7 @@ spawn 900 to 1204 draws, ward 984 to 1476). Not measured on a real graphics card
 ## Checks added to `verify:verdigris`
 
 Every solid part is held up by the bed, the water or the fort; none is in the walk or less than 2.4 m over it; none is in the parked ship, which
-still lands on her stage. A host may now reach its room's wall face (it was held 0.3 m short of it), because the fittings are bolted to the wall.
+still lands on her stage. The ground light (`public/lightmaps/verdigris/`) and the pixel map are baked again. A host may now reach its room's wall face (it was held 0.3 m short of it), because the fittings are bolted to the wall.
 
 ## Not done
 

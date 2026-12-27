@@ -60,7 +60,7 @@ import { makeCover } from './lib/cover.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { buildWorks, fitRoom, workMaterials } from './verdigris/works/index.js';
+import { buildWorks, fitRoom, workMaterials, REACH, FINE_ORDER } from './verdigris/works/index.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -360,11 +360,11 @@ export class VerdigrisWorld {
 
   /** The works' bolts, links and crockets are drawn from near by only, and what turns inside a building from where it can be made out. */
   thinWorks(eye) {
-    if (!this._fine) { this._fine = []; this.scene.traverse(o => { if (o.userData.reach && !this.growth.children.includes(o)) this._fine.push(o); }); }
+    if (!this._fine) { this._fine = []; this.scene.traverse(o => { if (o.isMesh ? o.renderOrder === FINE_ORDER : o.userData.reach && o.userData.mover) this._fine.push(o); }); }
     for (const o of this._fine) {
       if (o.isGroup) { o.visible = Math.hypot(o.position.x - eye.x, o.position.z - eye.z) < o.userData.reach; continue; }
       if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-      const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - eye.x, s.center.z - eye.z) - s.radius < o.userData.reach;
+      const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - eye.x, s.center.z - eye.z) - s.radius < REACH;
     }
   }
 
@@ -571,7 +571,7 @@ export class VerdigrisWorld {
       this._unmirrored = [this.waterMesh, this.terrainMesh, ...this.hosts.map(h => h.group)];
       this.scene.traverse(o => { if (/^(boardwalks:plank|dead-leaves|fort:(flags|slit))/.test(o.name)) this._unmirrored.push(o); });
       // Nor bolts, links and crockets, which the ripples would lose.
-      this.scene.traverse(o => { if (o.isMesh && o.userData.reach) this._unmirrored.push(o); });
+      this.scene.traverse(o => { if (o.isMesh && o.renderOrder === FINE_ORDER) this._unmirrored.push(o); });
     }
     return this._unmirrored;
   }

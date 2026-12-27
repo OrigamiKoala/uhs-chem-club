@@ -16,7 +16,10 @@ export { sheet, rng, TAU, mix, mix3, dist3, solid, polygon, WATER };
 /** Names the shared makers use for what they build in, in this world's materials. */
 const ALIAS = { steelOut: 'darkSteel', trimWhite: 'copingG', paintRedOut: 'timberDark', propsOut: 'props' };
 /** A part smaller than this every way (m) is drawn only from within `REACH` metres of its square, and throws no shadow: a bolt, a link, a crocket. */
-const FINE = 0.62, REACH = 46;
+const FINE = 0.62;
+export const REACH = 46;
+/** The order such meshes are drawn in: after everything else that is solid, which hides most of them. It also keeps `consolidateStatic` from merging them with the rest. */
+export const FINE_ORDER = 1;
 /** Thin or small: their shadow would not be seen. */
 const NO_SHADOW = new Set(['rope', 'glassDark', 'brass', 'lantern', 'pane', 'slit', 'steelBright', 'glass', 'glassCarboy', 'glassAmber', 'steel']);
 
@@ -413,7 +416,7 @@ export class VdWorks extends Works {
     for (const m of g.children) {
       if (!m.isMesh) continue;
       m.userData.grained = true;       // its timber's grain is laid already (`props.js` `grainTimber`)
-      if (fine[at++]) { m.userData.reach = REACH; m.castShadow = false; }
+      if (fine[at++]) { m.renderOrder = FINE_ORDER; m.castShadow = false; }
       const n = m.geometry.attributes.position.count;
       // Everything the works show looks out over the marsh (`skin.js` `vdOut`).
       m.geometry.setAttribute('vdOut', new THREE.BufferAttribute(new Float32Array(n).fill(o.inside ? 0 : 1), 1));

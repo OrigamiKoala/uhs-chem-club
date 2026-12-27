@@ -22,6 +22,7 @@ const BUILDERS = [buildGate, buildTideTower, buildHoarding, buildWaterGateDome, 
 
 export { workMaterials };
 export { fitRoom } from './fittings.js';
+export { REACH, FINE_ORDER } from './kit.js';
 
 export function buildWorks(w) {
   const all = [];
