@@ -29,7 +29,7 @@ export const STAGES = [
   {
     title: 'The Ration Crate',
     noTour: true,
-    prompt: 'How many ration packs did the raiders take from the crate?',
+    prompt: 'How many food packs were taken from the crate?',
     entry: { id: 'ans', label: 'Packs taken', unit: 'packs' },
     widget: { type: 'table', label: 'The stores scale' },
     table: massTable({

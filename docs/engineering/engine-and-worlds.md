@@ -479,7 +479,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   once the `slag` pack lands (`setKettleSlag`, a uniform), draws them in clinker in world metres.
 - **Mirrowen realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-mirrowen.md`).** Sixth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`MirrowenWorld.initPacks`): ten Poly Haven packs in `public/textures/mirrowen/`
-  (4.0 MB, T4 only, graded by `tools/textures/prep_mirrowen.py`, which prints each albedo's linear mean; `tintTo` sets a
+  (4.0 MB, T4 only, graded by `prep_mirrowen.py`, archived 2026-12-26, which prints each albedo's linear mean; `tintTo` sets a
   material's colour to its old paint over that mean when the pack lands). The bench plate is its own clone
   (`M.benchTop`, passed as `mats.top`). Reusable pieces: the ground split into material index groups on the one
   terrain mesh (`terrain.js` `groundSurface`: snow, setts, dock concrete, each with vertex colour) instead of one
@@ -500,9 +500,20 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`teeter/grime.js` `grimed`: damp band plus salt tide line; lift `userData` before `clone()`, which JSON-serialises
   it and every canvas map listed there); the ramps split off the ground mesh as their own mesh sharing its vertices;
   far-land erosion in the drawn mesh only (`relief`), faded round anything built out there, the walked height untouched.
+- **Brinewire photographed and rebuilt (2026-12-26, `docs/plans/brinewire-photoreal.md`).** Built as Verdigris was (`brinewire/pictures.js` `prepare()`, `skin.js`, two
+  `LevelMirror`s in `water.js`, `BrinewireWorld.showRooms`). `build.js` is the kit (`bucketer()`: boxes, beams, arches and tubes gathered per material and drawn as one by
+  `gather`); each structure has its own module, listed in `plant.js` `PLANT_BUILDERS`. The land's shape was weathered offline (`tools/scans/prep_brinewire_land.py`). The pass
+  below is retired: seven of its packs and `prep_brinewire.py` are in `archive/2026-12-26/brinewire-before-photoreal/`; the eighth, `roof`, is Thornmere's sheet iron.
+- **A phone's lamps do not fade each other out (2026-12-26, `three/lamp-pool.js`).** Off desktop WebGPU a world lights its 2 to 4 nearest lamps. They used to be weighed by distance against the
+  first lamp left out, so wherever one lamp too many stood about equally near, all of them went dark: at their benches Tallow, Quicklight and Cinder Halo kept a fraction of one lamp.
+  Now a light keeps its lamp at full strength and changes lamps over time (`HOLD`, `FADE`). `verify:lite` walks an eye through it.
+- **The light version of Mirrowen and Brinewire (`three/lib/lite.js`).** A renderer that is not desktop WebGPU (every phone, and any browser on WebGL 2) gets the same places,
+  walk and colliders with fewer faces: `kit.lite` is set at the top of the world's constructor and cleared at its end, and each kit's own primitives read it (plain edges, fewer
+  sides, coarser snow; `thin()` for the large scans, `landLines()` for the ground away from the walk). It has no mirror. Node checks and the bakes pass no renderer and always get
+  the full version. A builder must draw the same random numbers in both, or the two differ in more than detail; `verify:lite` holds the colliders, the floors and the budget.
 - **Brinewire realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-brinewire.md`).** A user of `texture-pack.js`
   (`BrinewireWorld.initPacks`, eight Poly Haven packs in `public/textures/brinewire/`, 3.0 MB, T4 only, graded by
-  `tools/textures/prep_brinewire.py`) and of Kettle's opt-in built kit (`builtKit = true`). Every material's repeat is
+  `prep_brinewire.py`, archived 2026-12-26) and of Kettle's opt-in built kit (`builtKit = true`). Every material's repeat is
   1 / its tile in metres; the bench keeps stock-box materials at the old repeat (`M.benchTop`, `M.benchDark`). In
   `brinewire/terrain.js`: `block` is a chamfered box with uvs laid in metres from its FINAL world position on each face's
   plane (`metricUV`), so the barrage's concrete runs on from piece to piece; `liftSpan` casts a face in 1.5 m lifts on
@@ -511,18 +522,23 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   paving darkens over the last half metre before every wall (`contact`, from `plan.work.walls`). A pack's maps can be
   turned (`texture.rotation`) after `dressFromPack` when the photograph's direction is wrong for the world (the board
   marks are laid level).
-- **Quicklight realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-quicklight.md`).** A user of `texture-pack.js`
-  (`QuicklightWorld.initPacks`, seven Poly Haven packs in `public/textures/quicklight/`, 3.3 MB, T4 only, graded by
-  `tools/textures/prep_quicklight.py`) and of Kettle's built kit (`builtKit = true`). Two more OPT-IN kit values in
-  `kettle/kit.js`, for a world near the triangle budget: `builtKit: 'metric'` (uvs in metres with a seeded offset, no
-  chamfer or bevel, the stock triangle count) and `'edges'` (boxes chamfered, cylinders plain metric); a world passes
-  them per part with `kitFor(Object.create(w, { builtKit: { value: 'metric' } }))` (Quicklight: chamfered units only
-  within 6 m of a walk, the racks' pipes metric). `true` and unset are unchanged. In `quicklight/`: `terrain.js` `block`
-  is the kit's chamfered box laid in WORLD metres (`worldUV`), rails and posts are round tubes (`tube`), insulated lines
-  `duct`s; the ground is two meshes over one grid (`quicklight-ground` lava, `quicklight-yard` crushed basalt inside the
-  fence); far-land erosion in the drawn mesh only (`farRelief`). `grime.js`: foot grime on cloned concrete materials
-  from a `ttFoot` attribute (as Teeter's, vertical faces only, the foot found from each body's base when not set) and
-  `addSawnJoints`, world-space joints in the paving drawn crisp and faded before they shimmer.
+- **Quicklight photographed and rebuilt (2026-12-26, `docs/plans/quicklight-photoreal.md`; replaces the realism pass of 2026-11-27).** Built as Mirrowen was
+  (`quicklight/pictures.js` `prepare()`, `skin.js`, `wardrobe.js`, a `LevelMirror` for the puddles, `showRooms`). Every unit is made with `mirrowen/forge.js` from `parts.js`
+  (vessels, pipes, valves, stairs, pumps): `units.js` the nine kinds the packer stands between the alleys, `works.js` the named structures and their plots (`WORKS`), `props.js`
+  the scanned things and the rooms' fittings, `effects.js` steam, drizzle and the two flames. `economy.js` cuts the plant into 40 m squares, each drawn as built within 40 m
+  and from a plain copy past it, with small parts coming in at 31 and 21 m, and joins materials that share a picture into one with the tint in the vertices
+  (`makeCoats`). It needs `ctx.keepParts` before anything is built. What must be shown and hidden but never moves is tagged `userData.baked`, so the light bake and the baked
+  sun map keep it although it is `noMerge` (`bake/static-set.js`). `skin.js` `roomShade` darkens a room over its lamp shades and into its corners, only while the player
+  is under a roof (`roomU`). Traps: a sheet laid in strips must carry its uv on from strip to strip; the terrain's normals point up on a bank, so `ground.js` takes the
+  face's own (`facing`); things in the laydown yard must leave the ship its ground (`verify:voyage`) and the crew their posts (`verify:npc`).
+- `kettle/kit.js` has two more OPT-IN kit values, for a world near the triangle budget: `builtKit: 'metric'` (uvs in metres with a seeded offset, no
+  chamfer or bevel, the stock triangle count) and `'edges'` (boxes chamfered, cylinders plain metric); a world passes them per part with
+  `kitFor(Object.create(w, { builtKit: { value: 'metric' } }))`. `true` and unset are unchanged.
+- **Mirrowen photographed and rebuilt (2026-12-26, `docs/plans/mirrowen-photoreal.md`).** Built as Verdigris was (`mirrowen/pictures.js` `prepare()`, `skin.js`,
+  `wardrobe.js`, a `LevelMirror` in `water.js`, `MirrowenWorld.showRooms`). Every ship, shed, crane and house is made with `mirrowen/forge.js` (`structure()`: merged per
+  material, `far` for what stands a hundred metres off, `own` for what is hidden as one); `ships.js`, `works.js`, `town.js`, `props.js` hold them. `wearSkin` takes `soft` and
+  `upright` (opt-in). Trap: a mesh that is `phys: 'ground'` reads the ground's lightmap, and so does all else in its material; `userData.probed` makes it read the probes
+  (`bake/static-set.js` `isGround`, kept apart by `consolidateStatic`). The realism pass below is retired: its packs and `prep_mirrowen.py` are in `archive/2026-12-26/mirrowen-procedural/`.
 - **Verdigris photographed (2026-12-24, `docs/plans/verdigris-photoreal.md`).** Built as Tallow was: `verdigris/pictures.js` (`prepare()`, phones take
   `real/small/`), `verdigris/skin.js` (`skinMean`), `world.eye`. The swamp is a `LevelMirror` (`verdigris/water.js`), drawn every other frame at half size and not
   at all from a room or a stair; `skinDetail` is 0 while it is drawn. The reeds are cards and straps listed afresh as the eye turns (`Reeds.fill`, `thornmere/cull.js`
@@ -624,6 +640,18 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`metricClone`, maps repeating per 2 m, the originals kept for the bench). Hosts use Kettle's `chamferBoxGeometry`
   and `turnedGeometry` through their own kit; relief (crater-wall gullies) lives in the one height field, outside the
   walk only, because `verify:cinderhalo` holds the drawn ground to it.
+- **Lodestone photographed and rebuilt (2026-12-26, `docs/plans/lodestone-photoreal.md`).** The walk, its colliders and the benches' places are unchanged
+  (`canyon-plan.js`, `host-plan.js`). The walls are a carved mesh (`real/rock.bin`, made offline by `tools/scans/gen_lodestone_rock.py`, read by `rock-mesh.js`);
+  if `canyon-plan.js` moves, carve it again. `rockProbe(rock, plan)` measures to the rock (`wall`, `roof`, `down`), and everything bolted to it asks first.
+  `Works` (`build.js`) is Mirrowen's `Forge` with girders, trusses, track and sheds; a structure's footings go to a `<name>-base` mesh that is `phys: 'ground'`
+  (`F.foot`, `F.sunk`). Structures: `plant.js` (lamps, cable, wall services, crossings), `stations.js` (hosts), `works.js` (railway, headframe, mill, ropeway),
+  `pothole.js`, `camp.js`, `far.js`, `growth.js`. To keep it cheap: the ground is squares from 1 m by the walk to 32 m at the horizon, joined without cracks
+  (`groundCells`); `lib/gather.js` draws one mesh per material a square; `showRooms` puts away the alcoves and the pothole where rock hides them, which
+  `verify:lodestone` holds; `lib/lite.js` gives phones and WebGL a lighter build (`verify:lite`). `node tools/lodestone-cost.mjs [--lite]` lists what each body costs, with
+  the scanned pieces read off the disk: a plain Node build stands a box in for each and hides their triangles. Where only three lamps are real lights, `setLsGlow`
+  lays the alcoves' lamplight on what stands in them.
+  Traps met: a picture asked for only inside a shader never loads (ask when the material is made); `Forge` owns a field called `stack`; a tussock over 0.35 m
+  on the walk counts as a low body. The next entry describes the world before this.
 - **Lodestone realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-lodestone.md`).** A user of `texture-pack.js`
   (`LodestoneWorld.initPacks`, three Poly Haven packs in `public/textures/lodestone/`, 1.4 MB, T4 only, graded by
   `tools/textures/prep_lodestone.py`, which prints each photo's mean linear luminance) and of Kettle's built kit. Reuse
@@ -714,12 +742,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   the barrage: the deck slab, the east face with the adit's mouth and a railing on its kerb, every open volume's closed side as a wall chosen by what lies a metre beyond it (a parapet; a retaining wall
   under higher land; a kerb and railing over the tailwater side, so the drop is seen; half a metre over the deck so it is seen across), the water's line on every face in brine, the walks' paving
   (one vertex-coloured mesh: joints, wear, salt), and each roofed volume's shell by kind and `shell` (`gable`, `mono`, `vault`, `beams`, `hall`, `cage` with alpha-tested expanded-metal mesh). Two water
-  sheets, the lagoon at 10.2 and the tailwater at -1.6. `stations.js` furnishes one room per bench and draws each host's glass as one mesh; `plant.js` holds the ramp's lamps on standards, the gallery's
-  pendants, the four outfalls through the ramp's wall (their water the one mover), the deck's gantry crane and hatches, the switchyard (two transformers, a portal gantry, the terminal tower and its line)
-  and the far country. Cover: a box per room, passage, the adit and the gallery (14); the low sun (17.6 degrees, from the west-south-west) comes into the gate houses through a window in each one's south
-  wall (doors face east, away from it). `routeTo` stands off every doorway square to it. The Clamp is fought on the apron (`BOSS_ARENA_SPOTS['boss-clamp']`). Traps met: a parapet on a raised walk that
-  reaches eye height (the deck's, at 13.7 over a crest at 12) hides the whole far side; a solid 0.6 m parapet hides a 12 m drop from someone standing at it, a kerb and railing does not; a window in
-  the back wall under a sun this low lands its light past the door, a south window lands it on the floor.
+  sheets, the lagoon at 10.2 and the tailwater at -1.6, each a mirror. `stations.js` furnishes one room per bench and draws each host's glass as one mesh. On the wall stand a turbine hall
+  (`hall.js`) and a control tower (`tower.js`), both walked into, a goliath crane, transformers and hatches (`deck.js`) and a railway on the road (`road.js`); off it a walked pier to a cell
+  platform (`pier.js`), four arched outfalls and a stepped spillway (`spillway.js`), a dredger (`dredger.js`), pylons and their lines (`lines.js`), and penstocks, a ruined copper works and an
+  intake tower on the headlands (`far.js`). `plant.js` holds the lamps and the list of builders. Cover: a box per room, passage, the adit and the gallery (14); the sun stands 36 degrees up in the east-south-east, on the tall east face, and falls through the turbine
+  hall's windows. `routeTo` stands off every doorway square to it. The Clamp is fought on the apron (`BOSS_ARENA_SPOTS['boss-clamp']`). Traps met: a parapet on a raised walk that
+  reaches eye height (the deck's, at 13.7 over a crest at 12) hides the whole far side; a solid 0.6 m parapet hides a 12 m drop from someone standing at it, a kerb and railing does not.
 - **Quicklight** (`unit11`, `three/quicklight.js` + `quicklight/`, `tools/gen-quicklight-layout.mjs`, `tools/verify-quicklight.mjs`; site rebuilt 2026-11-17, `docs/archive/2026-11-26/plans/quicklight-world.md` section 7):
   A REFINERY ON TWO LAVA FLOWS. `quicklight/refinery-plan.js` (pure data on `lib/workings.js`, `outdoorDoors: true`) declares the levels (`GRADE` 0, `PLOT` 5 south of the upper flow's front at
   z 7 to 9, sunk floors -3.5, -4 and +2), the walk as volumes (open kinds `yard`, `alley`, `ramp`, `court`: two grids of alleys joined by the `rise` ramp through the front; a ramp and a court down to
@@ -734,7 +762,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   per room and passage (12), no sun openings. The Flare is fought in the flare yard (`BOSS_ARENA_SPOTS['boss-flare']`). Traps met: the cellar's beams at 4.5 m across the plate's line stood in the
   lean-in box (to 4.6 m), so its clear height is 4.7; `verify:arena` measures the arena table's collider as an axis-aligned box 4.8 m wide in x, so a boss mark must face along z; a guide leg that
   runs exactly along a shared plane belongs to neither volume, so `routeTo` nudges its test point off the plane.
-- **Lodestone** (`unit12`, `three/lodestone.js` + `lodestone/`, `tools/gen-lodestone-layout.mjs`, `tools/verify-lodestone.mjs`; site rebuilt 2026-11-14, `docs/archive/2026-11-26/plans/lodestone-world.md` section 7): A SLOT
+- **Lodestone** (`unit12`, `three/lodestone.js` + `lodestone/`, `tools/gen-lodestone-layout.mjs`, `tools/verify-lodestone.mjs`; walls, sky and structures since replaced, see "Lodestone photographed and rebuilt"; site rebuilt 2026-11-14, `docs/archive/2026-11-26/plans/lodestone-world.md` section 7): A SLOT
   CANYON IN BANDED IRON. `lodestone/canyon-plan.js` (pure data) declares the hollow, eleven runs along a centre line (`LINE`: floor level over a landing at each bend, graded between), six alcoves (shared-layer
   volumes with one `to: null` mouth) and the pothole; `sample(x, z)` is the walk as a union with an inside depth, and everything is read off it: the height field (`height`: the floor inside; outside, held at
   the floor for 1.6 m, then up to the `tableland` by 3.6 m), `edgeColliders` (a box on every 0.5 m cell along the edge, merged), `edgeLoops` (the edge traced by marching squares), `coverSpec` (a box per run
@@ -1084,7 +1112,7 @@ Fourth round (2026-11-06): `gestures.js` has a `tap` hit for TAP ZONES (`props.t
 ## Quicklight notes
 
 - `src/learn/table/kits/rate-3d.js` dresses `kvessel`, `lead` and `collview` at 3D On (glass tanks, swimming spheres, collision spheres). Graphs, plots and energy profiles stay flat on the plate by owner decision; do not stand them up. `q1-watch` has 7 stages, `q3-time` 7, `q4-collide` 9. New fixture `arrplot` (ln k against 1/T). Dialled vessels keep the window below the dial row (`topY` 16.5) or the knob hides under the glass. At 3D On the flat window and particles are skipped (`b.bodies`) so only the 3D tank shows.
-- Traps: `src/three/materials/quicklight-textures.js` must return the `{albedo,height,roughness,ao}` contract (a wrong shape blanks the whole world); world-data roads use `w`, not `width`; the flat run clocks are keyed per scope (`b.scope === '3d'`).
+- Traps: world-data roads use `w`, not `width`; the flat run clocks are keyed per scope (`b.scope === '3d'`).
 
 ## Lodestone notes
 
@@ -1152,6 +1180,9 @@ Every world's fixed scenery is lit partly from a bake, so the sun's live shadow 
   material using it is rebuilt, three tries at most (`renderer.userData.smooth.remade` counts them, and the console says so). What set it off here was a one-pixel stand-in
   texture left at the nearest filter: WebGPU builds that without a sampler, so the photograph that took its place did not fit. `verify:shaders` refuses such a stand-in.
   `node tools/world-stills.mjs <dir> gate --break=3,9` makes the 3rd and 9th fail on purpose; `verify:pacing` holds the recovery.
+- **A program is not deleted while it links** (2026-12-26, `keepLinkingPrograms`, `gpu/renderer.js`). On WebGL 2 three polls a program's link in the background. If the material
+  was dropped meanwhile, three deleted the program and went on polling it: `getProgramParameter: attempt to use a deleted object`, and the loader waited a minute for a shader that
+  would never come. A program let go while linking is now kept until the link reports, then deleted. `verify:pacing` runs three's own loop on it.
 - **No frame waits for a shader** (2026-12-12, `installSmoothDraws`, `gpu/renderer.js`). Left alone, three builds a material's shader and creates its GPU pipeline on the first frame it is drawn, with the blocking `createRenderPipeline`: the draw is submitted before the GPU process has compiled it, and that process (which on a Mac also draws every other window) stopped until it had. A bench being laid out, a crew member coming into view, a boss, an opening scene: each froze the whole computer. On the stage's renderer, for draws to the screen or the post pass, pipelines are now made with `createRenderPipelineAsync` (at most 4 compiling at once) and shader builds share 4 ms a frame; something never drawn before that is over either limit is drawn a frame or a few later instead. Something already drawn is never held back (a rebuild would make it blink out), and draws into any other target (shadow maps, the bake's sun maps, environment maps, measurements) are left as three makes them, because they are drawn once and kept. The loading plate waits for frames drawn whole (`drawsSettled`, `noteStageFrame(whole)`), so a scene never fills in after the plate lifts; the ship is warmed under the plate before the loop starts, and a bench is warmed when it opens (`stage.setQuestScene`). `verify:shaders` checks the behaviour on a stand-in renderer (planted faults: blocking pipelines, no budget, the shown-before guard removed).
 - **Explainer viewers draw on the WebGL 2 backend.** `createRendererNow` without `forceWebGL` (every viewer in `src/ui/`) makes a WebGL 2 renderer: on WebGPU each opened a second GPU device beside the stage's and compiled every pipeline from nothing while a modal was open over a world. Only the stage has a WebGPU device; `verify:shaders` fails on any other `new WebGPURenderer` in `src/`.
 - **Traps:** never use `onFrameUpdate`/`onRenderUpdate` in src (a shared build would apply one material's value to all; `verify:shaders` fails on them); never write a value into a `sharedUniforms` set for one material. Never change a node three made for a material property (a map's texture node, say): `MaterialNode` keeps ONE node per property for every material, so a change made for one build reaches every later one.
@@ -1189,7 +1220,7 @@ Both extras are gated behind the desktop WebGPU tier (`tierAtLeast("T4") && isWe
   - `createComputePlumes`: buoyant steam, smoke, lava fume, and sea smoke (160–320 puffs per vent in one draw) with updraft, wind drag, turbulent spread, and world-tuned lighting.
   - `createComputeVortex`: dust/salt/ash devil funnels (1,200–1,500 per devil) with spiral updraft and downwind lean.
   - `createComputeBallistic`: Ligar's forge embers (600, buoyant thermal curl) and Ember Reach's geyser spray (3,200, real `-9.8 m/s²` gravity, wind drift, and sinter ground bounce).
-  - Worlds without scenery particle systems (`kettle`, `teeter`, `verdigris`, `brinewire`, `quicklight`, `lodestone`, `thornmere`, `cinderhalo`) and tiny localized `mystery/effects.js` prop emitters keep no compute shaders.
+  - Worlds without scenery particle systems (`kettle`, `teeter`, `verdigris`, `brinewire`, `lodestone`, `thornmere`, `cinderhalo`) and tiny localized `mystery/effects.js` prop emitters keep no compute shaders.
 - **Pitfalls:**
   - Never pass `distance <= 0` on a clustered `PointLight`: `ClusteredLightsNode._getBoundingSphereRadius` returns `-1` (unbounded), putting the light in every cluster.
   - Never add `castShadow = true` on clustered lights (`shadow-pace.js` keeps shadows resting).
@@ -1203,6 +1234,14 @@ Building or entering a 3D scene blocks the main thread. Every such step runs und
 
 - Routes: `router.js` `routeNeedsLoading` decides; `_drawRoute` runs after the paint. Boot holds the plate from `index.html` until the first route is drawn.
 - Anything else that builds a scene wraps it in `runWithLoading(fn)` (chamber deploy, voyage launch to an unbuilt world, turning 3D on).
+- **What it shows** (2026-12-26): a rock salt crystal growing from its melt, ion by ion, which rubbing heats and takes
+  apart (`public/loading/crystal.js`: `Crystal` the model, `Painter` the drawing). It runs in a worker on an
+  `OffscreenCanvas`, because the main thread is what a load blocks. A short script in `index.html` starts it before the
+  game's code arrives and follows the plate by its `is-active` class. It imports nothing and is served unbundled. The
+  crystal carries on from one load to the next (`sessionStorage`) and starts again from a seed once full; it is not a
+  progress bar. 3D Off draws it as pixel art, reduced motion shows it still, and where a worker cannot draw the old bar shows.
+  Look at frames with no browser: `node tools/crystal-stills.mjs <outdir> [--pixel] [--size=390x844] [--rub=2]`.
+  `npm run verify:crystal` holds the chemistry, the framing and the wiring.
 - `npm run verify:loading` keeps a ledger of every scene-building call; a new one fails the check until it is covered and listed.
 
 ## First load, idle cost and machine load (2026-12-16)

@@ -31,7 +31,7 @@
 
 import * as THREE from 'three';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, hasPatch } from '../gpu/patch.js';
 import {
   Fn, If, Loop, uniform, uniformArray, float, vec2, max, min, abs, length, smoothstep, select, all,
   greaterThanEqual, lessThanEqual, positionWorld, faceDirection
@@ -148,7 +148,7 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
 
   /** Put the mask on one material: a TSL lighting patch (gpu/patch.js). Skips what has no lights to take away. */
   function apply(mat) {
-    if (!mat || mat.userData.worldCover || mat.isMeshBasicMaterial || mat.isSpriteMaterial || mat.isPointsMaterial || mat.isLineBasicMaterial) return false;
+    if (!mat || hasPatch(mat, 'world-cover') || mat.userData.noWorldCover || mat.isMeshBasicMaterial || mat.isSpriteMaterial || mat.isPointsMaterial || mat.isLineBasicMaterial) return false;
     if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return false;
     mat.userData.worldCover = true;
     let cvK = null;

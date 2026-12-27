@@ -421,14 +421,38 @@ export function makeHarbourPlan() {
   /** Sea ice: the frozen sea north of the harbour and east past the outer harbour. */
   const seaIce = (x, z) => z < -96.25 || (x > 92.25 && z < 44);
 
+  /** The mountains behind the town and up the canal: sharp ridges, lower toward the sun so its light comes over them. */
+  function massif(x, z) {
+    const d = Math.hypot(x, z), k = smooth(230, 640, d);
+    if (k <= 0) return 0;
+    let s = 0, amp = 0.55, f = 0.0030, w = 1;
+    for (let i = 0; i < 5; i++) { const v = vnoise(x * f + 11.3, z * f + 4.7, 83 + i * 17) * 2 - 1, n = 1 - Math.sqrt(v * v + 0.004 * (i + 1)); const q = n * n * w; s += q * amp; w = Math.min(1, q * 1.7); amp *= 0.5; f *= 2.07; }
+    const toSun = Math.max(0, (x * 0.885 + z * 0.465) / d);
+    return k * s * 285 * (1 - 0.68 * smooth(0.55, 0.95, toSun));
+  }
+
+  /** How far into the mountains a place is: none over the harbour and the sea, all of it up the fjord and behind the town. */
+  const inland = (x, z) => Math.max(smooth(150, 330, z), smooth(-90, -430, x));
+  /** The ground west of the shore: level under the warehouses, then the fells, with the canal's valley cut through them. */
+  function westLand(x, z) {
+    const rise = smooth(-120, -480, x), off = Math.max(CANAL.minZ - z, z - CANAL.maxZ, 0);
+    let y = massif(x, z) * inland(x, z);
+    if (rise > 0) y += rise * (55 + 45 * fbm2(x * 0.006, z * 0.006, 23, 3)) + (fbm2(x * 0.03, z * 0.03, 29, 2) - 0.5) * 5 * rise;
+    const valley = smooth(0, 150, off) * 0.94 + 0.06;
+    return QUAY + y * (1 + (valley - 1) * smooth(-110, -190, x));
+  }
+
   /** The land as it lies outside the walk. */
   function landHeight(x, z) {
     // The town bank and the hill behind it.
     if (z >= 44) {
       let y = TERRACE;
-      const rise = smooth(110, 420, z) * 0.85 + smooth(120, 460, Math.abs(x)) * 0.35;
+      const rise = smooth(110, 420, z) * 0.85 + smooth(120, 460, Math.abs(x)) * 0.35 * (x > 0 ? smooth(44, 240, z) : 1);
       if (rise > 0) y += rise * (70 + 50 * fbm2(x * 0.006, z * 0.006, 13, 3)) + (fbm2(x * 0.03, z * 0.03, 17, 2) - 0.5) * 6 * rise;
-      return y;
+      y += massif(x, z) * inland(x, z);
+      // West of the town the bank runs down to the warehouses' ground.
+      const k = (1 - smooth(44, 190, z)) * smooth(-96, -190, x);
+      return k > 0 ? y + (westLand(x, z) - y) * k : y;
     }
     // The dry dock pit (its floor; the stair and the floor are volumes) and the pump house's ground.
     if (inRect(DOCK_PIT, x, z)) return DOCK;
@@ -441,10 +465,7 @@ export function makeHarbourPlan() {
     }
     // The warehouse ground west of the shore, and the fells beyond.
     if (x <= -72 || (x <= -40 && z >= 22)) {
-      let y = QUAY;
-      const rise = smooth(-120, -480, x);
-      if (rise > 0) y += rise * (55 + 45 * fbm2(x * 0.006, z * 0.006, 23, 3)) + (fbm2(x * 0.03, z * 0.03, 29, 2) - 0.5) * 5 * rise;
-      return y;
+      return westLand(x, z);
     }
     // The frozen sea: flat near the harbour, pressure ridges further out.
     if (seaIce(x, z)) {
@@ -496,8 +517,19 @@ export function makeHarbourPlan() {
   function isOpenWater(x, z) {
     if (landHeight(x, z) > WATER - 1) return false;
     if (inRect(DOCK_PIT, x, z)) return false;
-    if (hullAt(x, z)) return false;
+    // A bow and a stern run on over the water, past the rect of the hull's straight body.
+    if (HULLS.some(h => inRect(h.rect, x, z))) return false;
     return true;
+  }
+
+  /** The colour a map paints at (x, z), sRGB 0 to 255; null on the walk's own ground, which has the world's. */
+  function mapGround(x, z) {
+    if (work.volumeAt(x, z) || groundEdge(x, z) !== null) return null;
+    const hull = hullAt(x, z);
+    if (hull) return { shipRed: [122, 58, 48], shipBlack: [74, 76, 80], shipRust: [118, 78, 58] }[hull.paint];
+    if (isOpenWater(x, z)) return [40, 66, 78];
+    if (seaIce(x, z) || inRect(CANAL, x, z)) return [150, 178, 190];
+    return [176, 180, 180];
   }
 
   /** Rectangles cut out of the terrain mesh: every deck, every roofed volume, every hull's body. */
@@ -532,15 +564,15 @@ export function makeHarbourPlan() {
     });
   }
 
-  /** Colliders the plan adds beyond the walls: the tug on its keel blocks. */
+  /** Colliders the plan adds beyond the walls: the tug on its keel blocks, with the stagings along her sides. */
   function extraColliders() {
-    return [{ minX: TUG.minX - 0.3, maxX: TUG.maxX + 0.3, minZ: TUG.minZ - 0.3, maxZ: TUG.maxZ + 0.3 }];
+    return [{ minX: TUG.minX - 1.5, maxX: TUG.maxX + 1.5, minZ: TUG.minZ - 0.3, maxZ: TUG.maxZ + 0.3 }];
   }
 
   return {
     ...work,
     groundVols, deckVols, roofedVols, rooms: ROOMS, hulls: HULLS, outlines,
-    height, landHeight, surfaceHeight, isOpenWater, hullAt, seaIce, holes, coverSpec, railSegments, extraColliders,
+    height, landHeight, surfaceHeight, isOpenWater, mapGround, hullAt, seaIce, holes, coverSpec, railSegments, extraColliders,
     PAD_TOP, PAD_R, LEVEL: WATER
   };
 }

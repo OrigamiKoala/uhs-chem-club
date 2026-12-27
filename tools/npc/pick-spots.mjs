@@ -85,8 +85,10 @@ for (const iw of INTRO_WORLDS) {
     const A = site.a;
     const reach = flood(A);
     let cands = reach.filter(({ c: [x, z], d }) => d >= 9 && d <= 24 && clear(x, z, R + 0.5) && freeOf(x, z, R) && farFromBenches(x, z, questId));
-    // A crowded site: further out, tighter to the walls, nearer the crew's posts.
-    if (!cands.length) cands = reach.filter(({ c: [x, z], d }) => d >= 6 && d <= 34 && clear(x, z, R + 0.25) && taken.every(t => Math.hypot(t.x - x, t.z - z) > t.r + R + 1.5) && sites.every(s => s.q === questId || Math.hypot(s.a[0] - x, s.a[1] - z) > 4));
+    // A crowded site: further out, tighter to the walls, still strictly clear of landing, crew posts, and other props.
+    if (!cands.length) cands = reach.filter(({ c: [x, z], d }) => d >= 5 && d <= 34 && clear(x, z, R + 0.25) && offShip(x, z, R) && posts.every(p => Math.hypot(p[0] - x, p[1] - z) > R + 0.7) && taken.every(t => Math.hypot(t.x - x, t.z - z) > t.r + R + 0.7) && sites.every(s => s.q === questId || Math.hypot(s.a[0] - x, s.a[1] - z) > 4));
+    // Last-resort wide fallback while preserving strict verify:intros clearance rules (<= 38 m walk from bench).
+    if (!cands.length) cands = reach.filter(({ c: [x, z], d }) => d >= 3 && d <= 38 && clear(x, z, R + 0.2) && posts.every(p => Math.hypot(p[0] - x, p[1] - z) > R + 0.65) && taken.every(t => Math.hypot(t.x - x, t.z - z) > t.r + R + 0.55));
     let best = null, bs = Infinity;
     for (const { c, d } of cands) {
       const s = Math.abs(d - 13) + (nearMark(c[0], c[1], intro.near) ? -4 : 0) + Math.abs(Math.sin(c[0] * 7.1 + c[1] * 3.3)) * 0.5;

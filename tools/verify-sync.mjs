@@ -160,12 +160,16 @@ function randomDoc() {
   session.setFlag('story_world_seen_unit01', true);
   session.recordNotebookMany(['campaign:0', 'campaign:1']);
   session.recordLearnStage('unit01', 'q1-grain', 0);
+  session.markInboxRead('unit01/q1-grain');
+  session.recordNpcTopic('tallow-foreman', 'story');
   session.practice = { q: { 'q1-grain#0': { c: 2, m: 0 } }, days: ['2026-10-14'], runs: 1, stars: {}, best: {} };
 
   const otherDevice = {
     v: 1,
     sections: {
       notebook: { at: 5, mode: 'union', v: ['campaign:1', 'world:unit01:0'] },
+      inboxRead: { at: 5, mode: 'union', v: ['unit01/q2-core'] },
+      npcTopics: { at: 5, mode: 'union', v: ['tallow-belt:impact'] },
       learn: { at: 5, mode: 'union', v: { 'unit01/q1-grain': { stages: [1], completedAt: '' }, 'unit01/q2-core': { stages: [0], completedAt: '' } } },
       practice: { at: 5, mode: 'union', v: { q: { 'q1-grain#0': { c: 1, m: 1 }, 'q1-grain#1': { c: 1, m: 0 } }, days: ['2026-10-13'], runs: 2 } },
       flags: { at: 5, mode: 'union', v: { found_tallow_marker: true } }
@@ -177,6 +181,10 @@ function randomDoc() {
 
   const nb = session.getNotebook().slice().sort().join(',');
   nb === 'campaign:0,campaign:1,world:unit01:0' ? ok('notebook = union of both devices') : fail(`notebook after merge: ${nb}`);
+  session.isInboxRead('unit01/q1-grain') && session.isInboxRead('unit01/q2-core')
+    ? ok('inboxRead = union of both devices') : fail('inboxRead was not unioned');
+  session.getNpcTopics('tallow-foreman').has('story') && session.getNpcTopics('tallow-belt').has('impact')
+    ? ok('npcTopics = union of both devices') : fail('npcTopics was not unioned');
   const l = session.learn;
   l['unit01/q1-grain'].stages.slice().sort().join(',') === '0,1' && l['unit01/q2-core']
     ? ok('learn stages from both devices are kept') : fail('learn stages were not unioned');
@@ -216,7 +224,9 @@ function randomDoc() {
   // Sign-out wipes what a shared computer must not hand on.
   session.clear();
   session.getNotebook().length === 0 && Object.keys(session.practice).length === 0 && !session.hasFlag('found_tallow_marker')
-    ? ok('sign-out clears notebook, practice and flags from the device') : fail('sign-out left per-player state behind');
+    && session.inboxRead.length === 0 && session.npcTopics.length === 0
+    ? ok('sign-out clears notebook, practice, flags, inboxRead and npcTopics from the device')
+    : fail('sign-out left per-player state behind');
 }
 
 /* ---- guest mode: localStorage only, nothing reaches the Sheet ---- */
@@ -239,6 +249,8 @@ function randomDoc() {
   session.addXp(25);
   session.recordProgress('q1', 1);
   session.recordNotebook('guest:entry');
+  session.markInboxRead('unit01/q1-grain');
+  session.recordNpcTopic('tallow-foreman', 'story');
   const me = await apiCall('player/me');
   me && me.player === session.player && me.xp === undefined
     ? ok('player/me is answered locally and cannot roll back XP') : fail('guest player/me wrong');
@@ -265,6 +277,7 @@ function randomDoc() {
   session.clear();
   session.startGuest();
   session.hasNotebookEntry('guest:entry') && session.xp === 25 && session.progress.some(p => p.quest_id === 'q1')
+    && session.isInboxRead('unit01/q1-grain') && session.getNpcTopics('tallow-foreman').has('story')
     ? ok('continuing as guest again restores the parked save') : fail(`guest save not restored (xp ${session.xp})`);
   session.clear();
   globalThis.fetch = realFetch;

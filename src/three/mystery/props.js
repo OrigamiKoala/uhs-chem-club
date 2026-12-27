@@ -136,8 +136,8 @@ B.tank = (kit, { liquid = 0x2f6fae, level = 0.7, tall = 1.9 } = {}) => {
   return { group: g, parts: { fill, tray, spout }, focus: [0, 1.2, 0.6], radius: 1.0 };
 };
 
-/** A pipe run that elbows down into the ground. opts: len, frost, valve */
-B.pipe = (kit, { len = 3.2, frost = false, valve = true } = {}) => {
+/** A pipe run that elbows down into the ground. opts: len, frost, valve, hot, crust, burst */
+B.pipe = (kit, { len = 3.2, frost = false, valve = true, hot = false, crust = false, burst = false } = {}) => {
   const g = new THREE.Group();
   const m = frost ? kit.frost() : kit.steel();
   add(g, new THREE.CylinderGeometry(0.16, 0.16, len, 12), m, [0, 0.9, 0], { kit, rot: [0, 0, Math.PI / 2] });
@@ -147,13 +147,28 @@ B.pipe = (kit, { len = 3.2, frost = false, valve = true } = {}) => {
   // A collar where it goes into the ground.
   add(g, new THREE.CylinderGeometry(0.34, 0.4, 0.12, 12), kit.concrete(), [len / 2, 0.05, 0], { kit });
   if (valve) add(g, new THREE.TorusGeometry(0.2, 0.03, 6, 16), kit.paint(0x8c2a1e), [0, 1.18, 0], { kit, rot: [Math.PI / 2, 0, 0] });
-  const ground = new THREE.Object3D();
-  ground.position.set(len / 2, 0.15, 0);
-  g.add(ground);
-  const joint = new THREE.Object3D();
-  joint.position.set(0, 0.9, 0.12);
-  g.add(joint);
-  return { group: g, parts: { ground, joint }, focus: [0.4, 0.8, 0], radius: len / 2 + 0.5 };
+  const parts = {};
+  if (hot) parts.skin = part(add(g, new THREE.CylinderGeometry(0.185, 0.185, len * 0.45, 12, 1, true), kit.hot(), [-len * 0.15, 0.9, 0], { kit, rot: [0, 0, Math.PI / 2] }));
+  if (crust) {
+    const c = new THREE.IcosahedronGeometry(0.12, 0);
+    for (let i = 0; i < 12; i++) {
+      const a = i * 2.1, x = -len * 0.3 + (i % 6) * (len * 0.12);
+      add(g, c.clone(), kit.salt(), [x, 0.9 + Math.cos(a) * 0.17, Math.sin(a) * 0.17], { kit, rot: [a, i, 0] });
+    }
+  }
+  if (burst) {
+    // Torn seam flaps + spilled puddle below.
+    add(g, new THREE.BoxGeometry(0.35, 0.04, 0.22), kit.darkSteel(), [-0.1, 1.1, 0.18], { kit, rot: [0.6, 0.2, -0.3] });
+    add(g, new THREE.BoxGeometry(0.32, 0.04, 0.2), kit.darkSteel(), [0.18, 1.08, -0.18], { kit, rot: [-0.7, -0.3, 0.25] });
+    add(g, new THREE.CircleGeometry(0.65, 16), kit.liquid(frost ? 0x99bbcc : 0x5c7a88), [0, 0.02, 0.2], { kit, rot: [-Math.PI / 2, 0, 0], shadow: false });
+  }
+  parts.ground = new THREE.Object3D();
+  parts.ground.position.set(len / 2, 0.15, 0);
+  g.add(parts.ground);
+  parts.joint = new THREE.Object3D();
+  parts.joint.position.set(0, 0.95, 0.16);
+  g.add(parts.joint);
+  return { group: g, parts, focus: [0.2, 0.85, 0], radius: len / 2 + 0.5 };
 };
 
 /** A lamp post whose head can go dark or flicker. */
@@ -458,6 +473,194 @@ B.tar = (kit) => {
   const g = p.group;
   add(g, new THREE.CylinderGeometry(0.14, 0.14, 1.8, 10), kit.rust(), [-1.6, 0.25, 0], { kit, rot: [0, 0, Math.PI / 2 - 0.2] });
   return { ...p, focus: [0, 0.2, 0], radius: 2.4 };
+};
+
+/** A shattered, burst pressure tank: split steel shell, bent outward flaps, scattered shards, bent gauge. */
+B.burstTank = (kit, { color = 0x4b5663, frost = false, hot = false } = {}) => {
+  const g = new THREE.Group();
+  const shellMat = frost ? kit.frost() : kit.paint(color);
+  // Concrete plinth + bent cradle brackets
+  for (const x of [-0.65, 0.65]) add(g, new THREE.BoxGeometry(0.16, 0.36, 0.72), kit.darkSteel(), [x, 0.18, 0], { kit });
+  // Intact back half & closed left endcap
+  add(g, new THREE.CylinderGeometry(0.46, 0.46, 1.9, 16, 1, true, Math.PI * 0.25, Math.PI * 1.45), shellMat, [-0.05, 0.76, 0], { kit, rot: [0, 0, Math.PI / 2] });
+  add(g, new THREE.SphereGeometry(0.46, 14, 8), shellMat, [-1.0, 0.76, 0], { kit });
+  // Torn right rim ring
+  add(g, new THREE.TorusGeometry(0.46, 0.03, 5, 16), kit.darkSteel(), [0.9, 0.76, 0], { kit, rot: [0, Math.PI / 2, 0] });
+  // Outward-peeled torn metal flaps framing the breach
+  add(g, new THREE.BoxGeometry(0.75, 0.05, 0.42), shellMat, [0.25, 1.18, 0.38], { kit, rot: [0.65, 0.25, -0.35] });
+  add(g, new THREE.BoxGeometry(0.68, 0.05, 0.38), shellMat, [0.4, 0.42, 0.42], { kit, rot: [-0.85, -0.15, 0.22] });
+  add(g, new THREE.BoxGeometry(0.55, 0.05, 0.34), shellMat, [-0.28, 1.16, 0.4], { kit, rot: [0.75, -0.3, 0.28] });
+  // Scattered metal & glass shards on the ground
+  const shards = [[0.35, 0.04, 0.92, 0.38, 0.03, 0.2], [-0.45, 0.03, 0.98, 0.28, 0.03, 0.16], [0.95, 0.03, 0.68, 0.26, 0.03, 0.24], [1.22, 0.03, -0.18, 0.3, 0.03, 0.18], [-0.85, 0.03, 0.65, 0.22, 0.03, 0.18]];
+  for (const [x, y, z, sx, sy, sz] of shards) add(g, new THREE.BoxGeometry(sx, sy, sz), kit.steel(), [x, y, z], { kit, rot: [0.1, x * 2.1, z * 0.4] });
+  for (let i = 0; i < 6; i++) {
+    const a = i * 1.05;
+    add(g, new THREE.BoxGeometry(0.12, 0.02, 0.09), kit.glass(), [Math.cos(a) * 0.9, 0.02, 0.55 + Math.sin(a) * 0.45], { kit, shadow: false, rot: [0.1, a, 0.2] });
+  }
+  // Bent gauge post pinned to red
+  add(g, new THREE.BoxGeometry(0.06, 0.95, 0.06), kit.darkSteel(), [-0.95, 0.48, 0.55], { kit, rot: [0.22, 0, -0.25] });
+  add(g, new THREE.CylinderGeometry(0.14, 0.14, 0.06, 14), kit.darkSteel(), [-1.06, 0.95, 0.65], { kit, rot: [Math.PI / 2, 0, -0.25] });
+  add(g, new THREE.CircleGeometry(0.11, 14), kit.salt(), [-1.06, 0.95, 0.685], { kit, shadow: false });
+  const needle = new THREE.Group();
+  needle.position.set(-1.06, 0.95, 0.695);
+  needle.userData.noMerge = true;
+  part(add(needle, new THREE.BoxGeometry(0.01, 0.09, 0.005), kit.paint(0xaa2618), [0, 0.038, 0], { kit }));
+  g.add(needle);
+  const parts = { needle };
+  if (hot) parts.skin = part(add(g, new THREE.CylinderGeometry(0.38, 0.38, 1.3, 14), kit.hot(), [0.05, 0.76, -0.02], { kit, rot: [0, 0, Math.PI / 2] }));
+  parts.breach = new THREE.Object3D();
+  parts.breach.position.set(0.25, 0.8, 0.32);
+  g.add(parts.breach);
+  return { group: g, parts, focus: [0.05, 0.78, 0.2], radius: 1.55 };
+};
+
+/** Optical prism/lamp rig showing colored light beams or electron-wave target patterns. */
+B.prism = (kit, { colorA = 0x5aa8ff, colorB = 0xd98040, screen = true } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(1.5, 0.12, 0.7), kit.darkSteel(), [0, 0.06, 0], { kit });
+  add(g, new THREE.BoxGeometry(0.16, 0.95, 0.16), kit.darkSteel(), [0, 0.55, 0], { kit });
+  // Triangular glass prism
+  add(g, new THREE.CylinderGeometry(0.32, 0.32, 0.45, 3), kit.glass(), [0, 1.18, 0], { kit, shadow: false, rot: [0, Math.PI / 6, 0] });
+  // Lamp housing on left
+  add(g, new THREE.CylinderGeometry(0.14, 0.12, 0.28, 12), kit.darkSteel(), [-0.62, 1.15, 0], { kit, rot: [0, 0, Math.PI / 2] });
+  const beamA = part(add(g, new THREE.BoxGeometry(0.48, 0.04, 0.04), kit.lit(colorA), [-0.28, 1.15, 0], { kit }));
+  const beamB = part(add(g, new THREE.BoxGeometry(0.55, 0.04, 0.04), kit.lit(colorB), [0.35, 1.12, 0.08], { kit, rot: [0, -0.25, -0.18] }));
+  const parts = { beams: [beamA, beamB] };
+  if (screen) {
+    add(g, new THREE.BoxGeometry(0.08, 0.7, 0.6), kit.darkSteel(), [0.7, 1.08, 0.08], { kit });
+    parts.screen = part(add(g, new THREE.BoxGeometry(0.02, 0.56, 0.48), kit.lit(colorA), [0.65, 1.08, 0.08], { kit }));
+  }
+  parts.top = new THREE.Object3D();
+  parts.top.position.set(0, 1.38, 0);
+  g.add(parts.top);
+  return { group: g, parts, focus: [0, 1.05, 0], radius: 0.95 };
+};
+
+/** Fractured rock & translucent crystal pillars, with glowing crack or clinging spark point. */
+B.crystal = (kit, { color = 0x7eb6c9, hot = false, cracked = true } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.CylinderGeometry(0.85, 0.95, 0.35, 10), kit.rock(), [0, 0.175, 0], { kit });
+  const shards = [[-0.22, 0.75, 0, 0.16, 0.95, 0.2], [0.22, 0.62, 0.18, 0.13, 0.75, -0.25], [0.05, 0.55, -0.24, 0.14, 0.62, 0.15]];
+  for (const [x, y, z, r, h, tilt] of shards) {
+    add(g, new THREE.CylinderGeometry(r * 0.25, r, h, 6), kit.liquid(color), [x, y, z], { kit, rot: [tilt, x * 2, -tilt * 0.5] });
+  }
+  if (cracked) add(g, new THREE.BoxGeometry(0.9, 0.06, 0.1), kit.basaltCut(), [0, 0.36, 0.35], { kit, rot: [0, 0.3, 0] });
+  const parts = {};
+  if (hot) parts.skin = part(add(g, new THREE.BoxGeometry(0.75, 0.08, 0.14), kit.hot(), [0, 0.37, 0.22], { kit, rot: [0, 0.3, 0] }));
+  parts.crack = new THREE.Object3D();
+  parts.crack.position.set(0, 0.75, 0.12);
+  g.add(parts.crack);
+  return { group: g, parts, focus: [0, 0.65, 0], radius: 1.0 };
+};
+
+/** Open steel/glass vat (or twin comparison vessels) showing liquid columns, bubbles, vapor, or sediment. */
+B.boilVat = (kit, { liquid = 0x5c94b8, liquidB = 0xb87a46, twin = false, sediment = false, level = 0.68, levelB = 0.42 } = {}) => {
+  const g = new THREE.Group();
+  const makeOne = (x, col, lvl) => {
+    add(g, new THREE.BoxGeometry(0.9, 0.12, 0.9), kit.darkSteel(), [x, 0.06, 0], { kit });
+    add(g, new THREE.CylinderGeometry(0.38, 0.38, 1.0, 18), kit.glass(), [x, 0.62, 0], { kit, shadow: false });
+    add(g, new THREE.TorusGeometry(0.38, 0.03, 5, 18), kit.steel(), [x, 1.12, 0], { kit, rot: [Math.PI / 2, 0, 0] });
+    const h = 0.88 * lvl;
+    part(add(g, new THREE.CylinderGeometry(0.35, 0.35, h, 18), kit.liquid(col), [x, 0.14 + h / 2, 0], { kit }));
+    if (sediment) add(g, new THREE.CylinderGeometry(0.34, 0.35, 0.1, 16), kit.salt(), [x, 0.17, 0], { kit });
+  };
+  if (twin) {
+    makeOne(-0.55, liquid, level);
+    makeOne(0.55, liquidB, levelB);
+  } else {
+    makeOne(0, liquid, level);
+  }
+  const top = new THREE.Object3D();
+  top.position.set(twin ? -0.55 : 0, 1.14, 0);
+  g.add(top);
+  return { group: g, parts: { top, centre: top, r: 0.32 }, focus: [0, 0.72, 0], radius: twin ? 1.15 : 0.65 };
+};
+
+/** Acid-eaten trough/tank with pitted green-stained sides, foaming puddle below, and dripping spout. */
+B.corrodedVat = (kit, { liquid = 0x7d9a3a, level = 0.62 } = {}) => {
+  const g = new THREE.Group();
+  for (const [x, z] of [[-0.4, -0.35], [0.4, -0.35], [-0.4, 0.35], [0.4, 0.35]]) add(g, new THREE.BoxGeometry(0.08, 0.45, 0.08), kit.darkSteel(), [x, 0.225, z], { kit });
+  add(g, new THREE.BoxGeometry(1.15, 0.95, 0.95), kit.steel(), [0, 0.92, 0], { kit });
+  // Green acid-stained patches eating down the front wall
+  add(g, new THREE.BoxGeometry(0.75, 0.45, 0.02), kit.verdigris(), [0.08, 0.78, 0.48], { kit, shadow: false });
+  add(g, new THREE.BoxGeometry(0.45, 0.28, 0.02), kit.rust(), [-0.28, 0.98, 0.48], { kit, shadow: false });
+  // Open liquid top + leaking spout
+  const surface = part(add(g, new THREE.BoxGeometry(1.02, 0.04, 0.82), kit.liquid(liquid), [0, 0.55 + level * 0.8, 0], { kit }));
+  add(g, new THREE.CylinderGeometry(0.05, 0.05, 0.26, 8), kit.verdigris(), [0.22, 0.62, 0.56], { kit, rot: [Math.PI / 2, 0, 0] });
+  add(g, new THREE.CircleGeometry(0.55, 16), kit.liquid(liquid), [0.22, 0.02, 0.72], { kit, rot: [-Math.PI / 2, 0, 0], shadow: false });
+  const spout = new THREE.Object3D();
+  spout.position.set(0.22, 0.6, 0.68);
+  g.add(spout);
+  const centre = new THREE.Object3D();
+  centre.position.set(0.22, 0.05, 0.72);
+  g.add(centre);
+  return { group: g, parts: { surface, spout, centre, r: 0.42 }, focus: [0.05, 0.78, 0.25], radius: 0.95 };
+};
+
+/** Contrasting bolted metal plates on a frame (shiny vs heavily corroded) with sparking lead and indicator lamp. */
+B.metalRack = (kit, { plated = false } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(1.6, 0.12, 0.65), kit.wood(), [0, 0.06, 0], { kit });
+  for (const x of [-0.68, 0.68]) add(g, new THREE.BoxGeometry(0.08, 1.35, 0.08), kit.darkSteel(), [x, 0.74, 0], { kit });
+  add(g, new THREE.BoxGeometry(1.48, 0.08, 0.08), kit.darkSteel(), [0, 1.38, 0], { kit });
+  add(g, new THREE.BoxGeometry(0.45, 0.85, 0.06), kit.copper(), [-0.32, 0.8, 0.06], { kit });
+  add(g, new THREE.BoxGeometry(0.45, 0.85, 0.06), plated ? kit.zinc() : kit.verdigris(), [0.32, 0.8, 0.06], { kit });
+  // Crossbar + indicator lamp
+  add(g, new THREE.BoxGeometry(0.7, 0.04, 0.04), kit.rubber(), [0, 1.16, 0.12], { kit });
+  const lamp = part(add(g, new THREE.SphereGeometry(0.06, 10, 8), kit.lit(0xd99b38), [0, 1.5, 0], { kit }));
+  const jaw = new THREE.Object3D();
+  jaw.position.set(0.08, 1.12, 0.14);
+  g.add(jaw);
+  return { group: g, parts: { lamp, jaw }, focus: [0, 0.85, 0.1], radius: 0.95 };
+};
+
+/** Side-by-side fuel vents: one cool and quiet, one glowing blazing hot and pouring vapor/sparks. */
+B.twinVent = (kit) => {
+  const g = new THREE.Group();
+  for (const x of [-0.62, 0.62]) {
+    add(g, new THREE.CylinderGeometry(0.34, 0.4, 0.25, 14), kit.concrete(), [x, 0.125, 0], { kit });
+    add(g, new THREE.CylinderGeometry(0.22, 0.26, 2.0, 14), kit.darkSteel(), [x, 1.25, 0], { kit });
+    add(g, new THREE.ConeGeometry(0.34, 0.26, 14, 1, true), kit.darkSteel(), [x, 2.48, 0], { kit });
+  }
+  const skin = part(add(g, new THREE.CylinderGeometry(0.265, 0.265, 0.9, 14, 1, true), kit.hot(), [0.62, 1.7, 0], { kit }));
+  const mouth = new THREE.Object3D();
+  mouth.position.set(0.62, 2.3, 0);
+  g.add(mouth);
+  return { group: g, parts: { skin, mouth }, focus: [0.1, 1.5, 0], radius: 1.1 };
+};
+
+/** Row of clear/cutaway drums or carboys holding vivid different colored solutions with scorched tags. */
+B.colorDrums = (kit, { colors = [0x2255aa, 0x2e8b57, 0xc97b28] } = {}) => {
+  const g = new THREE.Group();
+  add(g, new THREE.BoxGeometry(colors.length * 0.68 + 0.3, 0.12, 0.72), kit.darkSteel(), [0, 0.06, 0], { kit });
+  const glows = [];
+  colors.forEach((c, i) => {
+    const x = (i - (colors.length - 1) / 2) * 0.68;
+    add(g, new THREE.CylinderGeometry(0.24, 0.24, 0.85, 16), kit.glass(), [x, 0.55, 0], { kit, shadow: false });
+    add(g, new THREE.CylinderGeometry(0.25, 0.25, 0.06, 16), kit.darkSteel(), [x, 0.98, 0], { kit });
+    glows.push(part(add(g, new THREE.CylinderGeometry(0.21, 0.21, 0.68, 16), kit.lit(c), [x, 0.48, 0], { kit })));
+    // Scorched/peeled label band
+    add(g, new THREE.BoxGeometry(0.26, 0.14, 0.02), kit.paint(0x2a241f), [x, 0.62, 0.245], { kit, shadow: false, rot: [0, 0, (i - 1) * 0.15] });
+  });
+  return { group: g, parts: { glows }, focus: [0, 0.58, 0.1], radius: colors.length * 0.34 + 0.3 };
+};
+
+/** Heavy steel-and-lead cask with a peeled outer panel revealing lead plating and glowing warm inner seams. */
+B.shieldCask = (kit) => {
+  const g = new THREE.Group();
+  add(g, new THREE.CylinderGeometry(0.68, 0.72, 0.16, 16), kit.concrete(), [0, 0.08, 0], { kit });
+  add(g, new THREE.CylinderGeometry(0.56, 0.56, 1.35, 18), kit.paint(0x3a403a), [0, 0.84, 0], { kit });
+  // Peeled outer hatch showing dull heavy lead plating underneath
+  add(g, new THREE.BoxGeometry(0.52, 0.68, 0.08), kit.zinc(), [0, 0.88, 0.55], { kit });
+  add(g, new THREE.BoxGeometry(0.5, 0.68, 0.04), kit.paint(0x3a403a), [0.46, 0.82, 0.56], { kit, rot: [0, 0.85, 0] });
+  // Warm glowing inner seams
+  const skin = part(add(g, new THREE.CylinderGeometry(0.57, 0.57, 0.14, 18, 1, true), kit.hot(), [0, 1.24, 0], { kit }));
+  // Melting frost ring on the concrete base
+  add(g, new THREE.TorusGeometry(0.8, 0.08, 6, 20), kit.frost(), [0, 0.06, 0], { kit, rot: [Math.PI / 2, 0, 0], shadow: false });
+  const top = new THREE.Object3D();
+  top.position.set(0, 1.54, 0);
+  g.add(top);
+  return { group: g, parts: { skin, top }, focus: [0, 0.86, 0.2], radius: 1.05 };
 };
 
 /**

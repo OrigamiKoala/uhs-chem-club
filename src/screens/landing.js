@@ -42,8 +42,8 @@ export function renderLanding(container) {
             </p>
 
             <div class="m-cta-stack" style="display: flex; flex-direction: column; gap: 0.65rem; max-width: 280px; margin: 0 auto;">
-              <a href="${session.teamId ? '#/bridge' : '#/onboarding'}" class="btn-primary" style="text-decoration: none;">
-                ${session.teamId ? 'Bridge' : 'Choose Guild'}
+              <a href="#/bridge" class="btn-primary" style="text-decoration: none;">
+                Bridge
               </a>
               <button type="button" id="landing-signout-btn" class="btn-secondary" style="color: var(--text-muted); border-style: dashed;">
                 Sign Out
@@ -76,7 +76,7 @@ export function renderLanding(container) {
     guestBtn.addEventListener('click', () => {
       gameMode.autoEnter();
       session.startGuest();
-      window.location.hash = session.teamId ? '#/bridge' : '#/onboarding';
+      window.location.hash = session.hasFlag('story_onboarding_completed') ? '#/bridge' : '#/onboarding';
     });
   }
 

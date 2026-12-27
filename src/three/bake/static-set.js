@@ -29,7 +29,8 @@ export function isLive(o, root = null) {
   if (!mats[0] || mats.some(m => !m || m.transparent || m.visible === false)) return true;
   for (let n = o; n && n !== root; n = n.parent) {
     const u = n.userData;
-    if (u.bench || u.mover || u.noMerge || u.noBake || !n.visible) return true;
+    // `baked`: kept apart and shown or hidden by where the player stands (Quicklight's squares), but it never moves.
+    if (u.bench || u.mover || u.noBake || (!u.baked && (u.noMerge || !n.visible))) return true;
   }
   return false;
 }
@@ -41,8 +42,25 @@ export function staticMeshes(scene, root = null) {
   return out;
 }
 
-/** True for a static mesh the world calls ground. */
-export const isGround = o => o.userData.phys === 'ground';
+/**
+ * Fixed scenery a world keeps out of the bake but that never moves (`userData.fixed`: Brinewire's barrage, one floor over another, which a map
+ * read by x and z cannot hold). It is lit live like any live mesh, and casts from the static sun map, drawn once, like the baked scenery.
+ */
+export function fixedCasters(scene) {
+  const out = [];
+  scene.traverse(o => {
+    if (!o.isMesh || !o.userData.fixed || !o.castShadow) return;
+    for (let n = o; n; n = n.parent) if (!n.visible) return;
+    out.push(o);
+  });
+  return out;
+}
+
+/**
+ * True for a static mesh the world calls ground. `userData.probed` (opt-in) says a mesh that is ground to the walk is a building to the light: a wall or a
+ * ship standing over the ground reads the probes where it is, not the patch of ground under it.
+ */
+export const isGround = o => o.userData.phys === 'ground' && !o.userData.probed;
 
 /**
  * World-space triangles of `meshes` (9 floats each), optionally only those touching `square` grown by `margin`.

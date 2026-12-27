@@ -44,7 +44,7 @@ import {
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import { noteHitchCause } from '../hitch-log.js';
-import { staticMeshes, isGround, BAKE_SQUARE } from './static-set.js';
+import { staticMeshes, fixedCasters, isGround, BAKE_SQUARE } from './static-set.js';
 import {
   PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_BIAS, PROBE_EDGE_FADE, PROBE_TOP, PROBE_TOP_FADE, PROBE_VERSION, LUM
 } from './probes.js';
@@ -160,7 +160,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   };
 
   // Shadow maps run only where the renderer has them on (desktop T4); elsewhere only the ground lightmap applies.
-  const casters = sun.castShadow && renderer.shadowMap?.enabled ? statics.filter(o => o.castShadow) : [];
+  const casters = sun.castShadow && renderer.shadowMap?.enabled ? [...statics.filter(o => o.castShadow), ...fixedCasters(scene)] : [];
   let drawn = check;
   let frame0 = null;
   if (casters.length && !check) {
@@ -529,6 +529,9 @@ const _noop = () => {};
 function drawDepth(renderer, scene, casters, rt, cam) {
   const keep = casters instanceof Set ? casters : new Set(casters);
   const hidden = [];
+  // A square put away for its plain copy still stands between the sun and the ground.
+  const woken = new Set(); for (const o of keep) if (o.userData.baked && o.parent && !o.parent.visible) woken.add(o.parent);
+  for (const g of woken) g.visible = true;
   scene.traverse(o => {
     if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }
   });
@@ -549,6 +552,7 @@ function drawDepth(renderer, scene, casters, rt, cam) {
     renderer.setRenderTarget(rt);
     renderer.render(scene, cam);
   } finally {
+    for (const g of woken) g.visible = false;
     renderer.setRenderTarget(prevTarget);
     renderer.setMRT?.(prevMrt);
     renderer.contextNode = prevCtx;

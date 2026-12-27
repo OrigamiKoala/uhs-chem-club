@@ -1,30 +1,42 @@
-# Quicklight textures: sources and licence
+# Quicklight's pictures and models: sources and licence
 
-Every file here is derived from a Poly Haven texture. Poly Haven publishes all of its assets under
-**CC0 1.0 Universal** (public domain dedication; https://polyhaven.com/license, checked 2026-11-27). No attribution
-is required; the authors are listed anyway.
+Everything here is under **CC0 1.0 Universal** (public domain dedication): Poly Haven (https://polyhaven.com/license), each asset's page being
+`https://polyhaven.com/a/<asset>`, and ambientCG by Lennart Demes (https://docs.ambientcg.com/license/), each being
+`https://ambientcg.com/a/<asset>`. No attribution is required; the authors are listed anyway. `real/` was downloaded 2026-12-26 and is made by
+`tools/scans/prep_quicklight_real.py`; `real/small/` holds the same pictures at half the side, for phones.
 
-| File prefix | Poly Haven asset | Author(s) | Real size of one tile | Maps taken (1K JPG) |
-|---|---|---|---|---|
-| `lava_` | [rock_3](https://polyhaven.com/a/rock_3) | Rob Tuytel | 1.5 m | diff, nor_gl, arm |
-| `gravel_` | [gravel_stones](https://polyhaven.com/a/gravel_stones) | Amal Kumar | 2.0 m | diff, nor_gl, arm |
-| `slab_` | [brushed_concrete_2](https://polyhaven.com/a/brushed_concrete_2) | Dario Barresi, Dimitrios Savva | 2.5 m | diff, nor_gl, arm |
-| `wall_` | [concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) | Charlotte Baglioni, Dario Barresi | 2.0 m | diff, nor_gl, arm |
-| `steel_` | [metal_plate_02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | 2.0 m | diff, nor_gl, arm |
-| `paint_` | [green_metal_rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | 1.0 m | diff, nor_gl, arm |
-| `sheet_` | [corrugated_iron_02](https://polyhaven.com/a/corrugated_iron_02) | Sergej Majboroda, Jenelle van Heerden | 2.7 m | diff, nor_gl, arm |
+## Surfaces (`real/`)
 
-## What was changed
+`<skin>_c` is colour with the shade of its own cavities in it, brought to Quicklight's mean; `<skin>_n` holds the normal in R and G (OpenGL) and the height or
+the roughness in B.
 
-Downloaded 2026-11-27 at 1K and re-encoded as JPEG (quality 70–80) by `tools/textures/prep_quicklight.py`.
+| Files | Assets | Author(s) |
+|---|---|---|
+| `sky` | citrus_orchard_puresky | Dimitrios Savva (photography), Jarod Guest (processing) |
+| `ropes` | ambientCG Lava005; dark_rock (Amal Kumar); rock_3 | Rob Tuytel |
+| `clink`, `rock` | rock_3, rock_ground (Rob Tuytel); dark_rock | Amal Kumar |
+| `gravel` | gravel_stones | Amal Kumar |
+| `slab`, `tar` | concrete_floor_02, asphalt_02 | Rob Tuytel |
+| `conc`, `forms` | concrete_wall_008, concrete_wall_006 | Dario Barresi, Charlotte Baglioni |
+| `floor`, `blocks` | concrete_floor_worn_001 | Dimitrios Savva, Rico Cilliers |
+| `paint`, `worn` | rusty_metal_04 (Amal Kumar); green_metal_rust, rusty_metal_02 (Rob Tuytel); rust_coarse_01 | Dimitrios Savva, Rico Cilliers |
+| `rust` | rust_coarse_01 (Dimitrios Savva, Rico Cilliers); rusty_metal_04 | Amal Kumar |
+| `plate` | metal_plate_02 | Rob Tuytel |
+| `chequer` | ambientCG DiamondPlate008C | Lennart Demes |
+| `jacket` | ambientCG Metal032, Metal038 | Lennart Demes |
+| `sheet` | corrugated_iron_02 | Jenelle van Heerden, Sergej Majboroda |
+| `profile` | box_profile_metal_sheet | Amal Kumar |
+| `brick` | red_brick_03 | Rob Tuytel |
 
-- `*_diff.jpg`: graded for Quicklight. Saturation × 0.15 (lava, tinted a little cool), × 0.2 (gravel), × 0.12 (slab,
-  wall: their brown cast taken out, a little cool), × 0.5 (steel), × 0.4 (sheet); `paint` taken to grey except where
-  rust shows through, then × 0.6. Mean value set per pack; value clamped to 0.035–0.9 (lava, gravel 0.92, paint 0.93)
-  so no albedo is pure black or white. In the world each material multiplies its pack by a grey or a paint colour;
-  the ground and the yard multiply theirs by the terrain's vertex paint.
-- `*_nor.jpg`: the OpenGL-convention (`nor_gl`) normal map, unchanged apart from re-encoding.
-- `*_arm.jpg`: Poly Haven's packed map, R = ambient occlusion, G = roughness (stretched into a per-pack range),
-  B = metalness (× 0.5 for steel, × 0.6 for sheet, zeroed for the rest).
+## Models (`props.bin`, and their pictures in `props_c`, `props_n`)
 
-Total: 3.3 MB (21 files), fetched only at 3D On (T4).
+Barrel_02 (Jorge Camacho); barrel_03 (Serhii Khromov); bench_vice_01 (Yann Kervran, Antanas Kep); cement_bag (PierreB3D); concrete_road_barrier (Amal Kumar);
+concrete_road_barrier_02 (Amal Kumar); fire_hydrant (Gonçalo Felício); garden_hose_wall_mounted_01 (Kuutti Siitonen); hand_truck (Mutanzom3D);
+industrial_microscope (Lukas Walzer); industrial_pastic_container (Galo Benivegna); industrial_storage_cart (Jule Bielitz); korean_fire_extinguisher_01 (UM
+JOORIN); ladder_sectioned_01 (MP); metal_jerrycan (Sean Buckley); metal_office_desk (Ulan Cabanilla); metal_stool_01 (Ulan Cabanilla); metal_tool_chest (Yann
+Kervran, John Hutcheson); metal_trash_can (GurJas Studios); moon_rock_01 (Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi); moon_rock_03 (Greg
+Zaal, Rico Cilliers, Jenelle van Heerden); moon_rock_05 (Greg Zaal, Rico Cilliers, Jenelle van Heerden); old_military_compressor (Brian Speight); pipe_wrench
+(Will Evarts); plastic_jerrycan (Ulan Cabanilla); portable_generator (James Ray Cock); portable_welding_cart (Georgii Gorbunov); power_box_01 (Rico Cilliers,
+Yann Kervran); propane_tank (Slinc); retro_multimeter (elli moeller); rock_07 (Jenelle van Heerden); rubber_boots (L); security_camera_01 (Alexander
+Otterbeck, Yann Kervran); steel_frame_shelves_02 (James Ray Cock); television_02 (Benny Weimer); tool_cart (Savva Zakharov); utility_box_01 (James Ray Cock);
+utility_box_02 (James Ray Cock).

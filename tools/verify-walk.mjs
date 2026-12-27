@@ -18,7 +18,7 @@
 import { installDomShim } from './lib/dom-shim.mjs';
 installDomShim({ tier: 'T4' });
 const THREE = await import('three');
-const { buildWalkGrid } = await import('../src/three/walk-grid.js');
+const { buildWalkGrid, isBodyMesh, markStanding } = await import('../src/three/walk-grid.js');
 const { FpsControls } = await import('../src/three/fps-controls.js');
 const { walkGridOf, blockedFor, BODY_R } = await import('./lib/walk-solids.mjs');
 const { flood } = await import('./lib/world-shape-checks.mjs');
@@ -252,6 +252,17 @@ for (const [name, cls] of Object.entries(WORLDS)) {
   const mod = await import(`../src/three/${name}.js`);
   const w = new mod[cls](null);
   w.layForMap?.();
+  // The stage reads the map from where the player comes in, when what is far off has been put away: nothing solid may be lost by it.
+  {
+    const solids = () => { let n = 0; const names = []; w.scene.traverse(o => { if (isBodyMesh(o)) { n++; names.push(o); } }); return { n, names }; };
+    markStanding(w.scene);
+    const all = solids(), s = Array.isArray(w.data.spawn) ? w.data.spawn : w.data.spawn.pos, p = new THREE.Vector3(...s), shown = [];
+    w.scene.traverse(o => shown.push([o, o.visible]));
+    try { w.showRooms?.(p); w.showSquares?.(p); } catch (e) { /* a world that needs its first frame before it can put things away */ }
+    const left = new Set(solids().names), lost = all.names.filter(o => !left.has(o));
+    for (const [o, v] of shown) o.visible = v;
+    check(lost.length === 0, `what is put away by distance is still solid (${all.n} bodies)${lost.length ? `: ${lost.length} lost, ${lost.slice(0, 4).map(o => o.name || o.parent?.name).join(', ')}` : ''}`);
+  }
   const t0 = performance.now();
   const grid = walkGridOf(w);
   const ms = performance.now() - t0;

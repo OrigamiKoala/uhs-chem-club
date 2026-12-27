@@ -283,9 +283,10 @@ function localDevHandler(route, body) {
 
   if (route === 'auth/register') {
     const id = 'p_' + Date.now().toString(36);
+    const emailLc = body.email ? String(body.email).trim().toLowerCase() : '';
     const player = {
       player_id: id,
-      email_lc: body.email.toLowerCase(),
+      email_lc: emailLc,
       pw_hash: body.pwHash,
       pw_salt: body.pwSalt,
       pw_algo: body.pwAlgo,
@@ -933,23 +934,10 @@ export default async function handler(req, res) {
         return res.end(JSON.stringify({ ok: false, error: { code: 'RATE_LIMITED', message: 'Too many registrations. Slow down.' } }));
       }
 
-      const { email, password, displayName, birthMonth, birthYear } = body;
-      if (!email || !password || !displayName) {
+      const { email, password, displayName } = body;
+      if (!password || !displayName) {
         res.statusCode = 400;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'MISSING_FIELDS', message: 'Email, password, and display name are required.' } }));
-      }
-      const bm = Number(birthMonth);
-      const by = Number(birthYear);
-      const now = new Date();
-      const nowYear = now.getFullYear();
-      const nowMonth = now.getMonth() + 1;
-      if (!Number.isInteger(bm) || bm < 1 || bm > 12 || !Number.isInteger(by) || by < nowYear - 120 || by > nowYear) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'INVALID_BIRTH_DATE', message: 'Select a valid birth month and year.' } }));
-      }
-      if ((nowYear - by) * 12 + (nowMonth - bm) <= 13 * 12) {
-        res.statusCode = 400;
-        return res.end(JSON.stringify({ ok: false, error: { code: 'UNDER_AGE', message: 'You must be at least 13 to create an account. You can still continue as a guest.' } }));
+        return res.end(JSON.stringify({ ok: false, error: { code: 'MISSING_FIELDS', message: 'Password and display name are required.' } }));
       }
       if (password.length < 8) {
         res.statusCode = 400;
@@ -960,18 +948,17 @@ export default async function handler(req, res) {
       const saltB64 = randomBytes(16).toString('base64');
       const dk = await derivePassword(password, saltB64);
 
+      const cleanEmail = email ? String(email).trim() : '';
       // Cache salt for future logins
-      saltCache.set(email.toLowerCase(), saltB64);
+      if (cleanEmail) saltCache.set(cleanEmail.toLowerCase(), saltB64);
       saltCache.set(displayName.toLowerCase(), saltB64);
 
       const result = await callAppsScript('auth/register', {
-        email,
+        email: cleanEmail,
         pwHash: dk,
         pwSalt: saltB64,
         pwAlgo: 'scrypt-16384-8-1-64',
-        displayName,
-        birthMonth: bm,
-        birthYear: by
+        displayName
       });
 
       res.statusCode = result.ok ? 200 : 400;

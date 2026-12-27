@@ -1,0 +1,38 @@
+# Mirrowen's scanned props, in the order of the squares of props_c / props_n (8 x 4, left to right from the top).
+# name  asset[/the material taken]  triangles  [bare: only its shape is used, in one of the world's own skins]
+drum Barrel_01 900
+drumb barrel_03 900
+cask wine_barrel_01 1000
+crate wooden_crate_01 900
+case old_military_crate 1000
+box wooden_military_crate 1000
+buoy ocean_buoy 3600
+marker lateral_sea_marker 3000
+ring lifebuoy 900
+jacket life_jacket 900
+truck hand_truck 2400
+ladder wooden_ladder 1200
+tyre old_tyre 900
+streetlamp street_lamp_01/street_lamp_01 3400
+walllamp street_lamp_02/street_lamp_02 2600
+whale bronze_whale_statue 3816
+car covered_car/covered_car 5200
+seat modular_street_seating/modular_street_seating_timber 900
+gas propane_tank 900
+stove barrel_stove 1800
+bucket wooden_bucket_01 900
+can metal_jerrycan 900
+toolbox metal_toolbox 1000
+rack worn_metal_rack 1600
+vice bench_vice_01 1600
+press drill_press_01 3600
+compass seadogs_compass 1800
+radio vintage_radio_transceiver/vintage_radio_transceiver 4200
+boots rubber_boots/rubber_boots 1400
+desk metal_office_desk 1500
+stool metal_stool_01 1000
+cannon cannon_01 3200
+sack cement_bag 844 bare
+rocka namaqualand_boulder_02 900 bare
+rockb namaqualand_boulder_04 900 bare
+rockc namaqualand_boulder_05 800 bare

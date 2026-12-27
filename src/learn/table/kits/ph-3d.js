@@ -44,13 +44,12 @@ export function bodiesDress(f, state, c, paint, keep = null) {
   // A window of a few big atoms gets rounder spheres than one of hundreds of dots.
   const geo = new THREE.SphereGeometry(1, 10, 7);
   const round = new THREE.SphereGeometry(1, 28, 18);
-  // The host's own steel, whitened and softened so instance colours read brightly against Verdigris's dark plate.
-  const mat = c.mats.labSteel.clone();
-  mat.color = new THREE.Color(0xffffff);
-  mat.metalness = 0.12;
-  mat.roughness = 0.42;
-  mat.emissive = new THREE.Color(0x26221c);
-  mat.emissiveIntensity = 0.35;
+  // A clean white matte-ish material so instance colours read brightly and stay identical across stage 1 and later stages
+  // (never inheriting labSteel's worldCover flag or being double-darkened by world bake + cover inside covered rooms).
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.12, roughness: 0.42 });
+  mat.userData.noBake = true;
+  mat.userData.noWorldCover = true;
+  if (c.own) c.own(mat);
   const mesh = new THREE.InstancedMesh(geo, mat, CAP);
   mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = false;
   mesh.count = 0;

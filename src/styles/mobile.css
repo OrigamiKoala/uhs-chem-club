@@ -47,6 +47,7 @@
   :root:has(.app-viewport > .m-learn) .hud,
   :root:has(.app-viewport > .m-drills) .hud,
   :root:has(.app-viewport > .screen-container.m-casefile) .hud,
+  :root:has(.app-viewport > .screen-container.m-inbox) .hud,
   :root:has(.app-viewport > .screen-container.m-settings) .hud,
   :root:has(.app-viewport > .screen-container.m-starmap) .hud {
     background: rgba(10, 9, 10, 0.97) !important;

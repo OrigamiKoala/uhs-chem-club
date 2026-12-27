@@ -401,12 +401,39 @@ export function linksOffFrame(backend, touch = isTouchPrimary()) {
   if (backend.isWebGPUBackend) return true;
   return Boolean(touch && backend.parallel);
 }
+/**
+ * A PROGRAM IS NOT DELETED WHILE IT IS LINKING. On WebGL 2 three asks once a frame whether a link has finished. When what a program was for
+ * changes or goes meanwhile (a photograph lands in its material), three deletes the program and goes on asking: a deleted program never
+ * answers, so the promise never settles, the loading plate waits for it and one of the few links allowed at once is lost for good. Here such a
+ * program is kept until its link is in, is not set up, and is deleted then.
+ */
+export function keepLinkingPrograms(backend) {
+  if (!backend || backend.isWebGPUBackend || !backend.parallel || !backend.destroyPipeline || backend._keepsLinking) return;
+  backend._keepsLinking = true;
+  const linking = new Set(), gone = new Set(), destroy = backend.destroyPipeline.bind(backend);
+  for (const [make, complete, pipelineOf] of [['createRenderPipeline', '_completeCompile', ro => ro.pipeline], ['createComputePipeline', '_completeComputeCompile', p => p]]) {
+    const create = backend[make]?.bind(backend), finish = backend[complete]?.bind(backend);
+    if (!create || !finish) continue;
+    backend[complete] = (...a) => (gone.has(make === 'createRenderPipeline' ? a[1] : a[0]) ? undefined : finish(...a));
+    backend[make] = (...a) => {
+      const promises = a[a.length - 1], from = Array.isArray(promises) ? promises.length : 0, pipeline = pipelineOf(a[0]);
+      const r = create(...a);
+      if (!Array.isArray(promises) || promises.length === from) return r;
+      linking.add(pipeline);
+      Promise.all(promises.slice(from)).finally(() => { linking.delete(pipeline); if (gone.delete(pipeline)) destroy(pipeline); });
+      return r;
+    };
+  }
+  backend.destroyPipeline = pipeline => { if (linking.has(pipeline)) gone.add(pipeline); else destroy(pipeline); };
+}
+
 const MAX_PIPELINES_IN_FLIGHT = 4;
 const _now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) {
   const nodes = renderer?._nodes, pipelines = renderer?._pipelines, objects = renderer?._objects, backend = renderer?.backend;
   if (!nodes || !pipelines || !objects || !backend || renderer.userData.smooth) return renderer?.userData?.smooth || null;
+  keepLinkingPrograms(backend);
   const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
   renderer.userData.smooth = st;
 

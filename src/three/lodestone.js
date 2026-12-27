@@ -18,11 +18,15 @@
  *
  * WHERE EVERYTHING LIVES
  *   lodestone/canyon-plan.js  the canyon, its floor, its alcoves, the walk's edge, the cover, the way: pure data
- *   lodestone/terrain.js      the one height field, the ground mesh, the canyon's rock faces, the alcoves' roofs
- *   lodestone/rock.js         the banded iron, drawn by height in the world
+ *   lodestone/terrain.js      the one height field, the ground, the carved rock, the scree, the pad
+ *   lodestone/skin.js, wardrobe.js, pictures.js   the photographed surfaces, and which of them everything is made of
+ *   lodestone/build.js        the forge everything is built with
  *   lodestone/stations.js     the six hosts (host-plan.js says which alcove each stands in)
- *   lodestone/plant.js        the lamps, the Coil's cable and yard, the rockfall, the far country
- *   lodestone/atmosphere.js   the sky, the low sun, the environment
+ *   lodestone/plant.js        the lamps, the Coil's cable, what runs down the walls and hangs over the runs
+ *   lodestone/works.js        the railway and its train, the headframe, the mill, the ropeway
+ *   lodestone/pothole.js      the ring crane, the separators and the galleries round the Coil
+ *   lodestone/camp.js, far.js, growth.js   the camp in the hollow, the diggings beyond, grass and trees
+ *   lodestone/atmosphere.js   the photographed sky, the sun, the environment, the dust in the air
  * laid out by `tools/gen-lodestone-layout.mjs`.
  *
  * THE RULES IT KEEPS: nothing occupies the same space as anything else; a site faces the floor the player walks in on;
@@ -34,16 +38,22 @@
 import * as THREE from 'three';
 import lodestoneData from './world-data/lodestone.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
-import { canyonGravel, depotConcrete } from './materials/lodestone-textures.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import {
-  createLsSkyDome, createLsLights, followLsShadow, createLsEnvironment, lsSkyUniforms, followCamera, LSSKY, LODESTONE_SUN
-} from './lodestone/atmosphere.js';
-import { makeCanyonPlan } from './lodestone/canyon-plan.js';
-import { makeLodestoneField, buildGroundGeometry, buildFaceGeometry, buildRoofGeometries, buildTalus } from './lodestone/terrain.js';
-import { bandRock } from './lodestone/rock.js';
+  createLsSkyDome, createLsLights, followLsShadow, createLsEnvironment, lsSkyUniforms, followCamera, applyLsAir, LSSKY, LODESTONE_SUN, setLsGlow } from './lodestone/atmosphere.js';
+import { makeCanyonPlan, POTHOLE } from './lodestone/canyon-plan.js';
+import { makeLodestoneField, buildGroundGeometry, buildRock, buildScree, buildPad } from './lodestone/terrain.js';
+import { rockProbe } from './lodestone/rock-mesh.js';
+import { lodestoneMaterials, movingCopy } from './lodestone/wardrobe.js';
+import { fetchSkins } from './lodestone/pictures.js';
 import * as PLANT from './lodestone/plant.js';
+import { buildWorks } from './lodestone/works.js';
+import { buildPothole } from './lodestone/pothole.js';
+import { gather } from './lib/gather.js';
+import { kit, isLite } from './lib/lite.js';
+import { buildCamp } from './lodestone/camp.js';
+import { buildFar } from './lodestone/far.js';
+import { buildGrowth } from './lodestone/growth.js';
 import { HOST_BUILDERS } from './lodestone/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
@@ -51,6 +61,8 @@ import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+
+export { prepare } from './lodestone/pictures.js';
 
 /** Landmarks that are round, or turn themselves: their group is never turned. */
 const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
@@ -74,9 +86,12 @@ export class LodestoneWorld {
     this.movers = [];
     this.elapsed = 0;
     this.benchesOpen = 0;
+    this.eye = 1;
     // The tableland runs to the horizon on its own; the voyage must not lay a ring over it.
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // A phone, or a browser without WebGPU, gets the same canyon made lighter (`lib/lite.js`).
+    this.lite = kit.lite = isLite(renderer);
     // Kettle's built kit (opt-in): every box and bar chamfered, every cylinder bevelled, uvs in metres.
     this.builtKit = true;
 
@@ -86,7 +101,6 @@ export class LodestoneWorld {
     this.field = makeLodestoneField(this.plan, pad ? [pad.pos[0], pad.pos[2]] : null);
 
     this.initMaterials();
-    this.initPacks();
     this.initLighting();
     this.sky = createLsSkyDome(900);
     this.scene.add(this.sky);
@@ -94,6 +108,7 @@ export class LodestoneWorld {
     this.initPlant();
     this.initLandmarks();
     this.initHosts();
+    this.dressMovers();
     this.initLampPool();
     this.bakeStatics();
     this.buildColliders();
@@ -101,6 +116,8 @@ export class LodestoneWorld {
     this.initCover();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/lodestone.js`).
     this.crew = attachCrew(this, 'lodestone');
+    this.skinsReady = fetchSkins(this.renderer);
+    kit.lite = false;
   }
 
   own(...objs) {
@@ -110,7 +127,7 @@ export class LodestoneWorld {
 
   /** What the builders are handed: materials, `own`, the lamp list, the tier, the field and the plan. */
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit };
+    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit, probe: this.probe };
   }
 
   /** `aoMap` samples the SECOND uv set, which a primitive geometry does not have: reuse the first. */
@@ -128,78 +145,11 @@ export class LodestoneWorld {
   /* ---------------------------------------------------------------- materials */
 
   initMaterials() {
-    const M = {};
-    const std = o => new THREE.MeshStandardMaterial(o);
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: 2, roughness: 1.0 });
-      m.normalScale.set(1.2, 1.2);
-      m.aoMapIntensity = 0.85;
-      return m;
-    };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    // THE ROCK: the canyon's gravel for grain, the beds drawn over it by height (rock.js). Two materials, one for the
-    // ground and one for the faces, roofs and blocks, so each can take its own photograph (`initPacks`); until then,
-    // and below T4, both are the same procedural gravel.
-    const rock = () => {
-      const m = buildMaterial(canyonGravel({ size: texSize(512), seed: 41 }), { repeat: 1, roughness: 1.0 });
-      m.normalScale.set(1.2, 1.2);
-      m.envMapIntensity = 0.45;
-      for (const t of m.userData.surfaceMaps || []) t.anisotropy = aniso;
-      return m;
-    };
-    M.rock = rock();
-    M.ground = rock();
-    // The floor drifts in tone over tens of metres and its map is sampled twice to hide the repeat; the faces carry
-    // dark streaks of desert varnish down from the ledges. Then the beds (they read the drifted map as grain).
-    addWorldVariation(M.ground, { scale: 9, strength: 0.14, roughShift: 0.06, antiTile: 0.6 });
-    addWorldVariation(M.rock, { scale: 7, strength: 0.1, roughShift: 0.06, antiTile: 0, streaks: 0.22 });
-    bandRock(M.rock);
-    bandRock(M.ground);
-
-    M.concrete = buildMaterial(depotConcrete({ size: texSize(512), seed: 17 }), { repeat: 1, roughness: 1.0 });
-    M.stone = M.concrete;
-    M.steel = metal('#7d8792', '#646e78', '#5c4d3e', 101, 0.4, 2, 512);
-    M.darkSteel = metal('#333942', '#444c57', '#4a3d33', 103, 0.45, 4);
-    M.rusted = metal('#78523d', '#58483e', '#86482b', 107, 0.75, 3);
-    M.castIron = metal('#4c4a48', '#3f3d3b', '#6a4a30', 105, 0.55, 3);
-    M.benchTop = metal('#7c8c94', '#657680', '#485a64', 109, 0.35, 3);
-    M.drumBlue = metal('#3d5a78', '#4a5560', '#7a4a30', 113, 0.55, 2);
-    M.drumGreen = metal('#4d6a48', '#4a5560', '#7a4a30', 117, 0.55, 2);
-    M.drumRed = metal('#7a3a2c', '#5a4a40', '#7a4a30', 119, 0.6, 2);
-    M.paintGrey = metal('#8a8e88', '#6f736d', '#6a5442', 121, 0.4, 2);
-    M.copper = std({ color: 0xb66e43, roughness: 0.42, metalness: 0.9 });
-    M.brass = std({ color: 0xb8944f, roughness: 0.42, metalness: 0.9 });
-    M.timber = std({ color: 0x6a5238, roughness: 0.92, metalness: 0 });
-    M.timberDark = std({ color: 0x45372a, roughness: 0.95, metalness: 0 });
-    M.rubber = std({ color: 0x1c1a1a, roughness: 0.9, metalness: 0 });
-    M.paintYellow = std({ color: 0xb8923e, roughness: 0.7, metalness: 0.1 });
-    M.paintWhite = std({ color: 0xe4e0d6, roughness: 0.75, metalness: 0 });
-    M.magnetite = std({ color: 0x24221f, roughness: 0.55, metalness: 0.55 });
-    // The core in the boxes: red jasper and grey iron oxide, as the beds are.
-    M.coreJasper = std({ color: 0x8a3a2a, roughness: 0.6, metalness: 0.05 });
-    M.coreIron = std({ color: 0x4a4a50, roughness: 0.45, metalness: 0.5 });
-    // The seam's ores: manganese at three charges is three colours.
-    M.orePink = std({ color: 0xb87a78, roughness: 0.85, metalness: 0 });
-    M.oreBrown = std({ color: 0x5a3a24, roughness: 0.85, metalness: 0.1 });
-    M.oreBlack = std({ color: 0x1e1c1c, roughness: 0.7, metalness: 0.3 });
-    M.butte = std({ color: 0x2a2626, roughness: 0.8, metalness: 0.2 });
-    M.wetRock = std({ color: 0x2a1c18, roughness: 0.25, metalness: 0.05 });
-    // Liquids are dark, opaque and lie level.
-    M.water = std({ color: 0x2e3a38, roughness: 0.08, metalness: 0, envMapIntensity: 1.1 });
-    M.leach = std({ color: 0x1f3070, roughness: 0.12, metalness: 0, envMapIntensity: 1.0 });
-    M.sampleGreen = std({ color: 0x3f6a3a, roughness: 0.15, metalness: 0 });
-    M.sampleAmber = std({ color: 0x9a6a1c, roughness: 0.15, metalness: 0 });
-    M.sampleViolet = std({ color: 0x5a3a6a, roughness: 0.15, metalness: 0 });
-    M.samplePink = std({ color: 0xb08a8a, roughness: 0.15, metalness: 0 });
-    M.sampleClear = std({ color: 0xbfc4c0, roughness: 0.1, metalness: 0 });
-    M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-    M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
-    // THE ONE CLEAN THING: the cased instrument keeps its own bright paint and bare metal.
-    M.case = std({ color: 0xe6e8ee, roughness: 0.48, metalness: 0.25 });
-    M.caseDark = std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 });
-    // The one warm thing: an amber filament behind glass.
-    M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
-
+    const M = lodestoneMaterials();
+    // The bench's plate keeps the procedural plated steel it has always had: no photograph under a student's work.
+    M.benchTop = buildMaterial(platedMetal({ paint: '#8d9296', metal: '#6f767a', rust: '#5f5148', panels: 3, seed: 109, weather: 0.35, size: texSize(256) }), { repeat: 2, roughness: 1.0 });
+    M.benchTop.normalScale.set(1.2, 1.2);
+    M.benchTop.aoMapIntensity = 0.85;
     for (const m of Object.values(M)) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
@@ -208,42 +158,18 @@ export class LodestoneWorld {
     this.lanternMat = M.lantern;
   }
 
-  /**
-   * THE PHOTOGRAPHS (CC0, `public/textures/lodestone/`, T4 only): put into the slots the procedural maps hold as each
-   * pack lands (`texture-pack.js`). `face` under the beds on the faces, roofs, blocks and talus (grey: it gives only
-   * grain, joints and relief; the beds keep their colour); `floor` on the ground; `rust` on the Fifth's rusted and cast
-   * steel. Each repeat is metric: (metres one uv spans) / (metres the photo spans).
-   */
-  initPacks() {
-    if (!this.t4 || !packsAvailable(this.renderer)) return;
-    const M = this.M;
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    const plan = {
-      // [material, dressFromPack options, uniforms for the beds (rock.js), colour multiplied over the photo]
-      face: [[M.rock, { scale: 3 / 1.83, normalScale: 1.0, aoIntensity: 0.8 }, { grainMean: 0.24, faceGrain: 0.7, floorTint: [0.6, 0.36, 0.27] }]],
-      floor: [[M.ground, { scale: 7 / 2.0, normalScale: 1.0, aoIntensity: 0.7 }, { grainMean: 0.0763, faceGrain: 0.5, floorTint: [1.5, 1.4, 1.32] }]],
-      rust: [
-        [M.rusted, { scale: 0.5, normalScale: 1.0, aoIntensity: 0.8 }, null, 0xf2e4d8],
-        [M.castIron, { scale: 0.5, normalScale: 0.9, aoIntensity: 0.8 }, null, 0x8c8682]
-      ]
-    };
-    for (const [name, mats] of Object.entries(plan)) {
-      loadTexturePack('/textures/lodestone', name).then(pack => {
-        if (this._disposed || !pack) return;
-        for (const [mat, opts, beds, colour] of mats) {
-          const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
-          for (const t of made) t.anisotropy = aniso;
-          this.own(...made);
-          const U = mat.userData.lsRock;
-          if (U && beds) {
-            U.uLsGrainMean.value = beds.grainMean;
-            U.uLsFaceGrain.value = beds.faceGrain;
-            U.uLsFloorTint.value.set(...beds.floorTint);
-          }
-          if (colour !== undefined) mat.color.setHex(colour);
-        }
+  /** What moves wears its skin by its own uvs: one laid from the world would swim over it. */
+  dressMovers() {
+    const copies = new Map(), keyOf = new Map(Object.entries(this.M).map(([k, m]) => [m, k]));
+    this.scene.traverse(o => {
+      if (!o.userData.mover) return;
+      this.movers.push(...(o.userData.mover.parts || [o.userData.mover]).map(m => ({ update: (t, d) => m.move(o, t, d) })));
+      o.traverse(c => {
+        if (!c.isMesh || Array.isArray(c.material)) return;
+        if (!copies.has(c.material)) copies.set(c.material, this.own(movingCopy(keyOf.get(c.material)) || c.material));
+        c.material = copies.get(c.material);
       });
-    }
+    });
   }
 
   /* ------------------------------------------------------------ light and sky */
@@ -260,7 +186,7 @@ export class LodestoneWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.9;
+      this.scene.environmentIntensity = 1.0;
     }
   }
 
@@ -270,9 +196,10 @@ export class LodestoneWorld {
     return this.field.height(x, z);
   }
 
-  /** The ground mesh, the canyon's faces and the alcoves' roofs: all GROUND, all the banded rock. */
+  /** The ground, the carved rock and the scree: all GROUND. */
   initTerrain() {
-    const ground = this.own(buildGroundGeometry(this.field, this.plan));
+    this.rock = buildRock(this.ctx);
+    const ground = this.own(buildGroundGeometry(this.field, this.plan, { carved: Boolean(this.rock) }));
     this.terrainMesh = new THREE.Mesh(ground, this.M.ground);
     this.terrainMesh.name = 'lodestone-ground';
     this.terrainMesh.frustumCulled = false;
@@ -280,39 +207,25 @@ export class LodestoneWorld {
     this.terrainMesh.userData.noWeather = true;
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
-
-    const rock = new THREE.Group();
-    rock.name = 'canyon-rock';
-    rock.userData.phys = 'ground';
-    rock.userData.noMerge = true;
-    const faces = new THREE.Mesh(this.own(buildFaceGeometry(this.field, this.plan)), this.M.rock);
-    faces.name = 'canyon-faces';
-    faces.castShadow = faces.receiveShadow = this.t4;
-    rock.add(faces);
-    for (const geo of buildRoofGeometries(this.plan)) {
-      const m = new THREE.Mesh(this.own(geo), this.M.rock);
-      m.name = `roof-${geo.userData.alcove}`;
-      m.castShadow = m.receiveShadow = this.t4;
-      rock.add(m);
-    }
-    this.scene.add(rock);
-    this.rock = rock;
-
-    // The talus at the faces' feet: grit and spalls between the walk's edge and the rock (ground, not a body).
-    const talus = buildTalus(this.field, this.plan, this.M.rock);
-    this.own(talus.geometry);
-    talus.receiveShadow = this.t4;
-    this.scene.add(talus);
+    if (this.rock) this.scene.add(this.rock);
+    // How far it is to the rock from a point: what hangs on the walls and from the alcoves' roofs is bolted to it.
+    this.probe = rockProbe(this.rock, this.plan);
+    const keepOff = [[66, 74, 10.4], ...this.data.landmarks.filter(l => l.asset === 'lamp-post').map(l => [l.pos[0], l.pos[2], 0.6])];
+    this.scene.add(buildScree(this.ctx, this.field, this.plan, keepOff));
   }
 
   /** The lamps, the Coil's cable and yard, the rockfall, the far country. */
   initPlant() {
     this.plantColliders = [];
-    for (const build of PLANT.PLANT_BUILDERS) {
-      const node = build(this);
-      if (!node) continue;
-      this.scene.add(node);
-      for (const c of node.userData.colliders || []) this.plantColliders.push(c.minX !== undefined ? { ...c } : { x: c.x, z: c.z, radius: c.r });
+    this.works = []; this.potholeWorks = [];
+    for (const build of [...PLANT.PLANT_BUILDERS, buildWorks, buildPothole, buildCamp, buildFar, buildGrowth]) {
+      const made = build(this);
+      for (const node of Array.isArray(made) ? made : [made]) {
+        if (!node) continue;
+        this.scene.add(node);
+        (build === buildPothole ? this.potholeWorks : this.works).push(node);
+        for (const c of node.userData.colliders || []) this.plantColliders.push(c.minX !== undefined ? { ...c } : { x: c.x, z: c.z, radius: c.r });
+      }
     }
   }
 
@@ -325,7 +238,7 @@ export class LodestoneWorld {
       const y = this.getTerrainHeight(lm.pos[0], lm.pos[2]);
       let node = null;
       if (lm.asset === 'lamp-post') node = PLANT.buildLampPost(ctx, posts++);
-      else if (lm.asset === 'landing-pad') node = PLANT.buildLandingPad(ctx, this.field);
+      else if (lm.asset === 'landing-pad') node = buildPad(ctx, this.field);
       if (!node) continue;
       node.position.set(lm.pos[0], lm.asset === 'landing-pad' ? 0 : y, lm.pos[2]);
       if (!SELF_TURNED.has(lm.asset)) node.rotation.y = lm.rotY || 0;
@@ -367,7 +280,8 @@ export class LodestoneWorld {
       g.position.set(site.pos[0], this.getTerrainHeight(site.pos[0], site.pos[2]), site.pos[2]);
       g.rotation.y = this.siteFacing(site);
       this.scene.add(g);
-      for (const m of host.movers || []) this.movers.push(m);
+      // What is bolted into the rock is the rock's: a group of its own in the same place.
+      host.walls.position.copy(g.position); host.walls.rotation.copy(g.rotation); this.scene.add(host.walls);
 
       this.siteMarkers.set(site.questId, { site, group: g, indicator: host.bench.indicator });
       this.registerBenchAnchor(site, g, host.bench, host.benchLocal);
@@ -460,7 +374,13 @@ export class LodestoneWorld {
       mergeStatic(node);
       node.traverse(o => { if (o.isMesh) o.userData.phys = 'ambient'; });
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    // What the works, the camp and the far country made of one material in one square is one draw; the pothole's is its own, put away with it.
+    if (this.renderer) {
+      const cell = this.lite ? 110 : 64;
+      const pit = new THREE.Group(); pit.name = 'pothole-works'; pit.userData.zone = true; this.scene.add(pit); for (const n of this.potholeWorks) pit.add(n);
+      this.staticMerge = { works: gather(this.scene, [...this.works, pit], { cell }), baked: consolidateStatic(this.scene) };
+      this.initSight(pit);
+    }
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -488,11 +408,61 @@ export class LodestoneWorld {
    * alcoves below their rims. A deployed instrument arrives later with materials of its own; `update` covers it.
    */
   initCover() {
-    this.cover = makeCover({ sun: LODESTONE_SUN, ...this.plan.coverSpec() });
+    const spec = this.plan.coverSpec();
+    this.cover = makeCover({ sun: LODESTONE_SUN, ...spec });
+    setLsGlow(this.renderer && !this.lampPool.clustered ? spec.boxes.filter(b => this.plan.alcoveById.has(b.id)) : null);
+    this.dressLate();
+  }
+
+  /** The cover and the canyon's air on every material, the crew's and a bench's too, which come later. */
+  dressLate() {
     this.cover.applyTo(this.scene);
+    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyLsAir(m); });
   }
 
   /* ------------------------------------------------------------ frame */
+
+  /**
+   * THE EYE. The floor of a slot canyon is a tenth as bright as the tableland, and an eye opens to it: `eye` multiplies the world's exposure
+   * (stage.js `draw`) by how deep under its rims the player stands, and a little more under an alcove's roof.
+   */
+  adaptEye(delta, p) {
+    const s = this.plan.sample(p.x, p.z), wide = this.lampPool?.clustered ? 1 : 1.15, deep = Math.min(1, Math.max(0, (this.plan.tableland(p.x, p.z) - p.y - 1.5) / 7));
+    const want = s.shape === 'hollow' ? 1 : s.shape === 'pothole' ? 1.35 * wide : this.plan.alcoveById.has(s.shape) ? 2.3 * wide : 1 + (this.lampPool?.clustered ? 0.75 : 1.15) * deep;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
+  }
+
+  /**
+   * WHAT CANNOT BE SEEN IS PUT AWAY. Rock stands between most of the canyon and every alcove and the pothole: a room is drawn where any point of it can be seen
+   * from the player's square metre of floor, over the plan (rock is wherever the plan is not open). From above the rims everything is drawn.
+   */
+  initSight(pit) {
+    const rooms = this.plan.alcoves.map(al => {
+      const site = this.data.sites.find(s => s.id === al.site), r = al.rect, pts = [];
+      for (let i = 0; i <= 3; i++) for (let j = 0; j <= 3; j++) pts.push([r.minX + 0.4 + (r.maxX - r.minX - 0.8) * i / 3, r.minZ + 0.4 + (r.maxZ - r.minZ - 0.8) * j / 3]);
+      const group = this.siteMarkers.get(site.questId).group; return { pts, parts: [group, this.scene.getObjectByName(`${group.name}-walls`)] };
+    });
+    const ring = []; for (let i = 0; i < 16; i++) for (const k of [0.45, 0.95]) ring.push([POTHOLE.x + Math.cos(i * Math.PI / 8) * POTHOLE.r * k, POTHOLE.z + Math.sin(i * Math.PI / 8) * POTHOLE.r * k]);
+    rooms.push({ pts: ring, parts: [pit] }); this.sight = { rooms, at: new Map(), key: '' };
+  }
+
+  /** Which rooms can be seen from (x, z), as bits; worked out once a square metre. */
+  seenFrom(x, z) {
+    const key = `${Math.round(x)},${Math.round(z)}`, { rooms, at } = this.sight; if (at.has(key)) return at.get(key);
+    let bits = 0; const x0 = Math.round(x), z0 = Math.round(z);
+    rooms.forEach((room, n) => {
+      if (room.pts.some(([px, pz]) => { const L = Math.hypot(px - x0, pz - z0), k = Math.ceil(L / 0.9); for (let i = 1; i < k; i++) if (this.plan.sample(x0 + (px - x0) * i / k, z0 + (pz - z0) * i / k).depth < -1.2) return false; return true; })) bits |= 1 << n;
+    });
+    at.set(key, bits); return bits;
+  }
+
+  showRooms(p) {
+    const up = p.y > this.plan.sample(p.x, p.z).floor + 7 || this.plan.sample(p.x, p.z).depth < -1; let bits = ~0;
+    if (!up) { bits = 0; for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) bits |= this.seenFrom(p.x + dx, p.z + dz); }
+    if (bits !== this.sight.bits) { this.sight.bits = bits; this.sight.rooms.forEach((r, n) => { const on = Boolean(bits & (1 << n)); for (const o of r.parts) o.visible = on; }); }
+  }
 
   update(delta, cameraPos) {
     this.crew?.update(delta, cameraPos);
@@ -503,10 +473,12 @@ export class LodestoneWorld {
       const moved = followLsShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.lampPool?.update(cameraPos);
+      this.adaptEye(delta, cameraPos);
+      if (this.sight) this.showRooms(cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
-    for (const m of this.movers) m.update(this.elapsed);
-    this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.dressLate();
+    for (const m of this.movers) m.update(this.elapsed, delta);
+    this.lanternMat.emissiveIntensity = 2.6 + Math.sin(this.elapsed * 1.3) * 0.2;
   }
 
   dispose() {

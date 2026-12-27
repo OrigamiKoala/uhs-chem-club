@@ -45,6 +45,7 @@ const renderQuarters = screen(() => import('./screens/quarters.js'), 'renderQuar
 const renderSettings = screen(() => import('./screens/settings.js'), 'renderSettings');
 const renderAdmin = screen(() => import('./screens/admin.js'), 'renderAdmin');
 const renderCaseFile = screen(() => import('./screens/casefile.js'), 'renderCaseFile');
+const renderInbox = screen(() => import('./screens/inbox.js'), 'renderInbox');
 const renderDrills = screen(() => import('./screens/drills.js'), 'renderDrills');
 const renderContracts = screen(() => import('./screens/contracts.js'), 'renderContracts');
 const renderInfo = screen(() => import('./screens/info.js'), 'renderInfo');
@@ -77,6 +78,7 @@ const ROUTE_ROOM = {
   '/settings': 'quarters',
   '/casefile': 'comms',
   '/briefing': 'comms',
+  '/inbox': 'comms',
   '/contracts': 'airlock',
   '/info': 'bridge',
   '/admin': 'bridge'
@@ -99,6 +101,7 @@ const ROUTE_BACKDROPS = {
   '/settings': '/art/quarters.jpg',
   '/casefile': '/art/comms.jpg',
   '/briefing': '/art/comms.jpg',
+  '/inbox': '/art/comms.jpg',
   '/contracts': '/art/starmap.jpg',
   '/info': '/art/cockpit.jpg',
   '/admin': '/art/airlock.jpg'
@@ -113,6 +116,7 @@ const ROUTE_NAV = {
   '/practice': 'drills',
   '/casefile': 'casefile',
   '/briefing': 'casefile',
+  '/inbox': 'inbox',
   '/inventory': 'inventory',
   '/cargo': 'inventory',
   '/quarters': 'quarters',
@@ -133,6 +137,7 @@ const ROUTES = {
   '/contracts': { screen: renderContracts, auth: false },
   '/casefile': { screen: renderCaseFile, auth: false },
   '/briefing': { screen: renderCaseFile, auth: false },
+  '/inbox': { screen: renderInbox, auth: true },
   // The Charge Gardens quest is retired (`archive/2026-12-21/erebus-quest/`); an old link lands on the board side quests are posted on.
   '/quest': { render: () => { window.location.hash = '#/contracts'; }, auth: false },
   '/learn': { screen: renderLearn, auth: true },
@@ -330,7 +335,7 @@ export class Router {
     if (!session.token) return;
     const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1));
     const queue = [renderBridge, renderLearn, renderLearnWorld, renderContracts, renderDrills, renderQuarters,
-      renderInventory, renderSettings, renderInfo, renderCaseFile, renderLearnQuest];
+      renderInventory, renderSettings, renderInfo, renderCaseFile, renderInbox, renderLearnQuest];
     const next = () => {
       // Never while the plate is up: a world or bench is being built, and the download would compete with it.
       if (isLoading()) { setTimeout(() => idle(next, { timeout: 4000 }), 1000); return; }
@@ -437,23 +442,15 @@ export class Router {
     // they have taken the screen back with the FULL key.
     if (routeDef.auth && session.token) gameMode.armOnNextGesture();
 
-    // Already signed in: redirect guest auth routes (/login, /register) to bridge/onboarding
+    // Already signed in: redirect guest auth routes (/login, /register) to bridge
     if (session.token && session.player && (raw === '/login' || raw === '/register')) {
-      const dest = session.teamId ? '#/bridge' : '#/onboarding';
-      window.location.hash = dest;
+      window.location.hash = '#/bridge';
       return;
     }
 
-    // Already signed in: redirect landing page (/) to bridge/onboarding
+    // Already signed in: redirect landing page (/) to bridge
     if (session.token && session.player && raw === '/') {
-      const dest = session.teamId ? '#/bridge' : '#/onboarding';
-      window.location.hash = dest;
-      return;
-    }
-
-    // Redirect to onboarding if logged in but no team chosen
-    if (session.token && session.player && !session.teamId && raw !== '/onboarding' && raw !== '/login' && raw !== '/admin') {
-      window.location.hash = '#/onboarding';
+      window.location.hash = '#/bridge';
       return;
     }
 
@@ -565,6 +562,13 @@ export class Router {
       if (isActive) btn.setAttribute('aria-current', 'page');
       else btn.removeAttribute('aria-current');
     });
+    const inboxHudBtn = document.getElementById('hud-inbox-btn');
+    if (inboxHudBtn) {
+      const onInbox = activeNav === 'inbox';
+      inboxHudBtn.classList.toggle('active', onInbox);
+      if (onInbox) inboxHudBtn.setAttribute('aria-current', 'page');
+      else inboxHudBtn.removeAttribute('aria-current');
+    }
 
     window.scrollTo(0, 0);
 

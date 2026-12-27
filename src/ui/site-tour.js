@@ -91,8 +91,8 @@ export const SITE_TOUR_STEPS = [
     id: 'bridge-controls',
     section: 'bridge',
     route: '#/bridge',
-    title: 'Rank, 3D & Settings',
-    text: 'Competition XP and your guild rank show up here. Flip 3D On or Off if your device slows down, and open your name menu for Crew and Settings.',
+    title: 'Rank, Inbox, 3D & Settings',
+    text: 'Competition XP, your level, and crew messages show up here. Flip between 3D and 2D if your device slows down, and open your name menu for Crew and Settings.',
     target: () => firstVisible(['.hud-right', '.hud-controls', '#gfx-tier-toggle']),
     pointerPath: rect => {
       const gfx = firstVisible(['#gfx-tier-toggle']);
@@ -187,7 +187,7 @@ export const SITE_TOUR_STEPS = [
     section: 'casefile',
     route: '#/casefile',
     title: 'Briefing & Case Board',
-    text: 'Every clue, message, and bench note from the Fifth Guild investigation files itself here. Hit Prologue anytime if you want to replay the opening story.',
+    text: 'Every clue, message, and bench note from your Fifth Guild investigation is kept here. Press Prologue anytime to replay the opening story.',
     target: () => firstVisible(['.case-act', '.case-board', '.m-casefile']),
     pointerPath: rect => {
       const clue = firstVisible(['.case-clue']);

@@ -15,7 +15,7 @@ export function renderLogin(container) {
   }
 
   if (session.token && session.player) {
-    window.location.hash = session.teamId ? '#/bridge' : '#/onboarding';
+    window.location.hash = '#/bridge';
     return;
   }
 
@@ -71,7 +71,7 @@ export function renderLogin(container) {
   container.querySelector('#login-guest-btn').addEventListener('click', () => {
     gameMode.autoEnter();
     session.startGuest();
-    window.location.hash = session.teamId ? '#/bridge' : '#/onboarding';
+    window.location.hash = session.hasFlag('story_onboarding_completed') ? '#/bridge' : '#/onboarding';
   });
 
   form.addEventListener('submit', async (e) => {
@@ -116,7 +116,7 @@ export function renderLogin(container) {
       if (res.config) session.setConfigAndTeams(res.config, session.teams);
 
       showToast('Signed in.', 'success');
-      window.location.hash = session.teamId ? '#/bridge' : '#/onboarding';
+      window.location.hash = '#/bridge';
 
       // Refresh full profile in background
       api.getMe().then(meData => {

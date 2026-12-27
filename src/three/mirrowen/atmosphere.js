@@ -1,244 +1,138 @@
 /**
- * mirrowen/atmosphere.js — The sky over Mirrowen, and the light it throws.
+ * mirrowen/atmosphere.js — The sky over Mirrowen, the light it throws, and the air between.
  *
- * A tidal shelf in the morning under a high white haze. The horizon is the colour of milk glass,
- * going up to a pale steel blue; a thin broken cirrus lies across it, drifting from the north-west;
- * the sun is east-south-east and about twenty-five degrees up, cold and white, a glare in the haze
- * with no hard disc. Nothing glows: it is the light of a very large, very cold room.
+ * The morning after the harbour froze: high thin cloud, a low white sun in the east-south-east, long blue shadows on new snow.
  *
- * ONE SKY FUNCTION. `mwSky` draws the dome, and the same shader is rendered once into a cube to
- * make the environment the water, the cladding and the ice reflect, so the canal holds the same
- * sky the player sees.
- *
- * THE FOG IS THE HORIZON'S COLOUR. Aerial perspective is three's own `Fog`, in the colour the
- * dome shows at the horizon, with `near` and `far` read by the voyage when it closes a cloud deck
- * over the world.
+ * ONE PHOTOGRAPH LIGHTS EVERYTHING. The sky is a photographed one (Poly Haven, CC0; `tools/scans/prep_mirrowen_real.py`): it is what the
+ * player sees, what every surface in the open is lit by (the environment map is drawn from it), what the water and the ice show, and, blurred,
+ * what distance fades into (`mwAir`). The photograph's own sun is a glare behind cloud six degrees up; the world's stands over it, on the same
+ * bearing, twenty-two degrees up, so the low sky is brightest under the sun. The haze answers to `scene.fog.near/.far`, because the voyage
+ * closes it into a cloud deck on the way down. Nothing blooms.
  */
 
 import * as THREE from 'three';
-import { skyMaterial, uniforms } from '../gpu/sky.js';
-import {
-  Fn, If, Loop, abs, add, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
-} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import { addPatch } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import { hash127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { picture } from './pictures.js';
+import {
+  Fn, If, float, vec2, vec3, vec4, min, max, dot, mix, smoothstep, exp, atan, asin, normalize, clamp, texture, length, fract,
+  reference, renderGroup, output, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, screenCoordinate
+} from 'three/tsl';
+export { followErShadow as followMwShadow, followCamera } from '../ember/atmosphere.js';
 
-/** Toward the sun: east-south-east, twenty-five degrees up. */
-export const MIRROWEN_SUN = new THREE.Vector3(0.8, 0.46, 0.42).normalize();
+/** Toward the sun: east-south-east, twenty-two degrees up. */
+export const MIRROWEN_SUN = new THREE.Vector3(0.8, 0.365, 0.42).normalize();
 
-export const MWSKY = {
-  zenith: new THREE.Color('#7f98ac'),
-  upper: new THREE.Color('#a4bac8'),
-  horizon: new THREE.Color('#ccd7da'),
-  haze: new THREE.Color('#d6dfe1'),
-  ground: new THREE.Color('#8b9ca2'),
-  sunGlow: new THREE.Color('#eef3f2'),
-  sun: new THREE.Color('#ffffff'),
-  cloudLit: new THREE.Color('#f1f5f6'),
-  cloudBody: new THREE.Color('#aebcc4')
+/** The low sky's own colour, for what cannot read the picture: the background behind the dome, the voyage's veil, a stock material's fog. */
+export const MWSKY = { horizon: new THREE.Color('#ccd6de') };
+
+export const mwSkyUniforms = uniforms({ uMwTime: 0, uMwSun: MIRROWEN_SUN });
+const U = mwSkyUniforms;
+
+/** sky.jpg holds sqrt(L / SKY_MAX); its sun is at u SKY_SUN_U (the prep script prints it). */
+const SKY_MAX = 6;
+const SKY_SUN_U = 0.6002;
+const SKY_TURN = SKY_SUN_U - (Math.atan2(MIRROWEN_SUN.z, MIRROWEN_SUN.x) / (2 * Math.PI) + 0.5);
+
+/** The photographed sky's light along `d` (a unit vector node), linear. `level` picks a blurred copy (each step halves the picture). */
+export const skyLight = (d, level = 0) => {
+  const u = atan(d.z, d.x).div(2 * Math.PI).add(0.5 + SKY_TURN);
+  const el = asin(clamp(d.y, 0.0, 1.0)).mul(2 / Math.PI);
+  const c = texture(picture('sky'), vec2(u, el.mul(0.996).add(0.002))).level(level).rgb;
+  return c.mul(c).mul(SKY_MAX);
 };
 
-/** Shared by the dome and the environment cube: one clock for the weather. */
-export const mwSkyUniforms = uniforms({
-  uMwTime: 0,
-  uMwSun: MIRROWEN_SUN,
-  uMwZenith: MWSKY.zenith,
-  uMwUpper: MWSKY.upper,
-  uMwHorizon: MWSKY.horizon,
-  uMwHaze: MWSKY.haze,
-  uMwGround: MWSKY.ground,
-  uMwSunGlow: MWSKY.sunGlow,
-  uMwSunCol: MWSKY.sun,
-  uMwCloudLit: MWSKY.cloudLit,
-  uMwCloudBody: MWSKY.cloudBody
-});
+/** The light the air itself sends along `d`: the photograph with its clouds blurred away, the low sky under the horizon. */
+export const mwAir = d => skyLight(normalize(vec3(d.x, max(d.y, 0.0).add(0.05), d.z)), 5).mul(vec3(0.95, 0.99, 1.04));
 
-// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
-const { uMwTime, uMwSun, uMwZenith, uMwUpper, uMwHorizon, uMwHaze, uMwGround, uMwSunGlow, uMwSunCol, uMwCloudLit, uMwCloudBody } = mwSkyUniforms;
-const mwHash = Fn( ( [ p_immutable ] ) => {
+/** The sky along `d`. `sun` adds the disc itself, for the eye: the environment map is made without it, because the sun light stands for it there. */
+const mwSky = (d, sun) => Fn(() => {
+  const col = mix(mwAir(d), skyLight(d), smoothstep(-0.004, 0.07, d.y)).toVar();
+  if (sun) {
+    // The eye gives way before bright cloud does: held under the point where the clouds round the sun would burn out.
+    const L = max(col.r, max(col.g, col.b)), over = max(L.sub(0.62), 0.0);
+    col.mulAssign(min(L, 0.62).add(over.div(over.mul(1.5).add(1.0))).div(max(L, 1e-4)));
+    const mu = max(dot(d, U.uMwSun), 0.0);
+    col.addAssign(vec3(1.0, 0.965, 0.90).mul(smoothstep(0.99955, 0.99992, mu).mul(9.0).add(smoothstep(0.9955, 0.99992, mu).pow(3.0).mul(1.5)).add(mu.pow(28.0).mul(0.16))));
+  }
+  return col;
+})();
 
-	const p = vec2( p_immutable ).toVar();
-	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
-	p.addAssign( dot( p, p.add( 45.32 ) ) );
-
-	return fract( p.x.mul( p.y ) );
-
-} ).setLayout( {
-	name: 'mwHash',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const mwNoise = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
-	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
-
-	return mix( mix( mwHash( i ), mwHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( mwHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), mwHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
-
-} ).setLayout( {
-	name: 'mwNoise',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const mwFbm = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
-
-	Loop( { start: int( 0 ), end: int( 5 ) }, ( { i } ) => {
-
-		s.addAssign( a.mul( mwNoise( p ) ) );
-		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
-		a.mulAssign( 0.5 );
-
-	} );
-
-	return s;
-
-} ).setLayout( {
-	name: 'mwFbm',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const mwAir = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const h = float( d.y ).toVar();
-	const hp = float( max( h, 0.0 ) ).toVar();
-	const mu = float( max( dot( d, uMwSun ), 0.0 ) ).toVar();
-	const col = vec3( mix( uMwHorizon, uMwUpper, smoothstep( 0.0, 0.38, pow( hp, 0.7 ) ) ) ).toVar();
-	col.assign( mix( col, uMwZenith, smoothstep( 0.32, 0.98, hp ) ) );
-	col.assign( mix( col, uMwHaze, exp( abs( h ).negate().mul( 12.0 ) ).mul( 0.55 ) ) );
-	col.addAssign( uMwSunGlow.mul( pow( mu, 3.0 ).mul( 0.26 ).add( pow( mu, 16.0 ).mul( 0.4 ) ).add( pow( mu, 110.0 ).mul( 0.7 ) ) ) );
-	col.addAssign( uMwSunCol.mul( pow( mu, 800.0 ) ).mul( 0.5 ) );
-
-	return col;
-
-} );
-
-const mwSky = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const h = float( d.y ).toVar();
-	const col = vec3( mwAir( d ) ).toVar();
-
-	If( h.greaterThan( 0.0 ), () => {
-
-		const p = vec2( d.xz.div( h.add( 0.1 ).mul( 1.2 ) ) ).toVar();
-		p.addAssign( vec2( uMwTime.mul( 0.007 ), uMwTime.mul( 0.0035 ) ) );
-		const base = float( mwFbm( vec2( p.x.mul( 0.6 ), p.y.mul( 1.5 ) ) ) ).toVar();
-		const detail = float( mwFbm( vec2( p.x.mul( 1.8 ), p.y.mul( 4.2 ) ).add( 9.1 ) ) ).toVar();
-		const cover = float( smoothstep( 0.46, 0.8, base.mul( 0.8 ).add( detail.mul( 0.3 ) ) ) ).toVar();
-		cover.mulAssign( smoothstep( 0.0, 0.07, h ).mul( add( 0.5, mul( 0.5, smoothstep( 0.95, 0.25, h ) ) ) ) );
-		const mu = float( dot( d, uMwSun ) ).toVar();
-		const cloud = vec3( mix( uMwCloudBody, uMwCloudLit, smoothstep( float( - 0.3 ), 0.9, mu ).mul( add( 0.5, mul( 0.5, detail ) ) ) ) ).toVar();
-		cloud.addAssign( uMwSunGlow.mul( pow( max( mu, 0.0 ), 8.0 ) ).mul( sub( 1.0, cover ) ).mul( 0.3 ) );
-		col.assign( mix( col, cloud, cover.mul( 0.6 ) ) );
-		col.assign( mix( col, mwAir( d ), exp( h.negate().mul( 9.0 ) ).mul( 0.55 ) ) );
-
-	} );
-
-	col.assign( mix( col, uMwGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, h ) ) ) );
-
-	return col;
-
-} );
-
-export function createMwSkyDome(radius = 900) {
-  const mat = skyMaterial(d => mwSky(d), { name: 'mirrowen-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+export function createMwSkyDome(radius = 900, { sun = true } = {}) {
+  const mat = skyMaterial(d => mwSky(d, sun).add(hash127(screenCoordinate.xy.add(fract(U.uMwTime))).sub(0.5).div(255.0)), { name: 'mirrowen-sky', farPlane: false });
+  // Centred on the camera and pinned to the far plane.
+  mat.vertexNode = Fn(() => {
+    const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(cameraPosition.add(positionLocal), 1.0));
+    return vec4(p.x, p.y, p.w.mul(0.999999), p.w);
+  })();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'mirrowen-sky';
   dome.frustumCulled = false;
-  // Drawn last of the opaques, as every world's sky is (sky-order.js).
-  dome.renderOrder = SKY_RENDER_ORDER;
+  dome.renderOrder = SKY_RENDER_ORDER;     // drawn last of the opaques (sky-order.js)
   dome.userData.phys = 'ambient';
   dome.userData.noWeather = true;
   return dome;
 }
 
-/** A dome that follows the eye, so the sky never parallaxes. Takes a position or a camera. */
-export function followCamera(dome, eye) {
-  const pos = eye?.isVector3 ? eye : eye?.position;
-  if (pos) dome.position.copy(pos);
+/** The harbour's air in place of three's fog: frost haze, thicker low down, in the colour of the sky along the view, mixed in after tone mapping. */
+function airNode(builder) {
+  const fogObj = builder.scene.fog;
+  const near = reference('near', 'float', fogObj).setGroup(renderGroup), far = reference('far', 'float', fogObj).setGroup(renderGroup);
+  return Fn(() => {
+    const rgb = output.rgb.toVar();
+    const V = positionWorld.sub(cameraPosition).toVar();
+    const D = length(V).toVar(), dir = V.div(max(D, 1e-4));
+    const f = max(D.sub(near), 0.0).div(max(far.sub(near), 1.0)).toVar();
+    const thin = exp(max(positionWorld.y.add(cameraPosition.y).mul(0.5), 0.0).negate().div(60.0));
+    const k = float(1.0).sub(exp(f.mul(1.15).add(f.mul(f).mul(1.2)).mul(thin.mul(0.72).add(0.28)).negate())).toVar();
+    If(k.greaterThan(0.002), () => { rgb.assign(mix(rgb, outputTransform(mwAir(normalize(vec3(dir.x, clamp(dir.y, 0.0, 0.08), dir.z)))), k)); });
+    return vec4(rgb, output.a);
+  })();
 }
 
-/**
- * The light on the shelf. A low, faintly warm sun from the east-south-east that casts the shadows, and
- * a hemisphere fill that is the pale haze above and the darker bounce off stone and snow below. There is no
- * second key: the shelf has no light of its own but its lamps.
- */
+/** Snow on every side throws light up into the shade: what faces sideways or down gets half as much again of the sky's light, the snow itself no more. */
+const snowLift = () => float(1.0).add(clamp(float(1.0).sub(surfaceNormalWorld().y), 0.0, 1.0).mul(0.5));
+
+/** Replace a material's fog with the harbour's air, and light its shade as snow does. Stacks with any other patch. */
+export function applyMwAir(mat) {
+  if (!mat || mat.userData.mwAir || mat.fog === false || (mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial)) return;
+  mat.userData.mwAir = true;
+  addPatch(mat, { key: 'mw-air', share: '', fog: builder => airNode(builder), indirect: () => ({ diffuse: snowLift() }) });
+}
+
+/** The sun (the only shadow) and a little fill for the light the snow throws back up. The sky's own light is the environment map's. */
 export function createMwLights({ shadows }) {
-  // A low morning sun is a little warmer than the sky it shines through, and it is the strongest light here.
-  const key = new THREE.DirectionalLight(new THREE.Color('#f6efe3'), 2.8);
+  const key = new THREE.DirectionalLight(new THREE.Color('#fff0dc'), 3.1);
   key.position.copy(MIRROWEN_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
     key.shadow.mapSize.set(2048, 2048);
-    const s = 60;
-    Object.assign(key.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 10, far: 480 });
+    Object.assign(key.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 10, far: 480 });
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  // The bounce off grey stone and trodden snow is darker than the sky above it, so undersides read as undersides.
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#bccfdc'), new THREE.Color('#5e676a'), 0.92);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#bccfdc'), new THREE.Color('#8f9aa2'), 0.8);
   return { key, hemi };
 }
 
-const _dir = new THREE.Vector3();
-const _snap = new THREE.Vector3();
-
-/**
- * The sun's shadow box follows the player in whole texels, so nothing swims,
- * and reports whether it moved (so the shadow is only re-drawn then).
- */
-export function followMwShadow(key, focus, step = 0) {
-  if (!key.castShadow) return false;
-  const cam = key.shadow.camera;
-  const texel = (cam.right - cam.left) / key.shadow.mapSize.x;
-  const q = Math.max(1, Math.round(step / texel)) * texel;
-  _dir.copy(key.position).sub(key.target.position).normalize();
-  const right = _snap.set(0, 1, 0).cross(_dir).normalize().clone();
-  const up = new THREE.Vector3().copy(_dir).cross(right).normalize();
-  const a = Math.round(focus.dot(right) / q) * q;
-  const b = Math.round(focus.dot(up) / q) * q;
-  const c = Math.round(focus.dot(_dir) / 0.5) * 0.5;
-  const target = new THREE.Vector3().copy(right).multiplyScalar(a).addScaledVector(up, b).addScaledVector(_dir, c);
-  if (target.equals(key.target.position)) return false;
-  key.target.position.copy(target);
-  key.position.copy(target).addScaledVector(_dir, 240);
-  key.target.updateMatrixWorld();
-  return true;
-}
-
-/** The sky rendered into a cube and filtered, for the water, the cladding and the ice to reflect. */
+/** The sky rendered into a cube and filtered, over the harbour's own snow and stone: what lights and is reflected by everything in the open. */
 export function createMwEnvironment(renderer) {
   if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
-  const dome = createMwSkyDome(100);
+  const dome = createMwSkyDome(100, { sun: false });
   envScene.add(dome);
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#aab8bd').multiplyScalar(0.55) })
-  );
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.34, 0.37, 0.40) }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;
   envScene.add(floor);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(envScene, 0.01);
   pmrem.dispose();
-  dome.geometry.dispose();
-  dome.material.dispose();
-  floor.geometry.dispose();
-  floor.material.dispose();
+  for (const o of [dome, floor]) { o.geometry.dispose(); o.material.dispose(); }
   return rt;
 }

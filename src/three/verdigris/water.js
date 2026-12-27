@@ -21,7 +21,7 @@ import { vdSkyUniforms, skyLight, vdAir } from './atmosphere.js';
 const N = 128;
 let rippleTex = null;
 /** The ripple: a patch of short-crested waves that tiles, its slopes in R and G (0.5 is level). */
-function ripples() {
+export function ripples() {
   if (rippleTex) return rippleTex;
   let s = 11;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);

@@ -93,15 +93,6 @@ function surfaceAt(plan, x, z, y, steep) {
   return 0;
 }
 
-const COLOURS = [
-  [0.16, 0.16, 0.17],   // the flow's top: black glassy pahoehoe
-  [0.24, 0.22, 0.21],   // the front in section (banded below)
-  [0.42, 0.41, 0.39],   // hardstanding: crushed basalt, rolled
-  [0.33, 0.32, 0.30],   // the bund's floor: concrete under oily silt
-  [0.30, 0.27, 0.23],   // earth banked over a bunker: cinder and ash, packed
-  [0.26, 0.25, 0.25]    // the far flanks
-];
-
 /** How the far land is cut, at (x, z): `cut` 0..1 in a gully, `ridge` 0..1 on a ridge, `fade` 0 inside 260 m to 1 by 420 m. */
 function farGully(x, z) {
   const r = Math.hypot(x, z);
@@ -140,7 +131,7 @@ export function buildGroundGeometry(field, plan) {
   // cones and the shield's flanks is cut by gullies down its fall line and broken by ridges and the steps of old flows,
   // so the horizon is eroded land and not smooth domes. Faded to nothing inside 260 m.
   const V = (x, z) => V0(x, z) + farRelief(x, z);
-  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
+  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), kind = new Float32Array(nx * nz * 4), uv = new Float32Array(nx * nz * 2);
   const e = 0.01;
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = xs[i], z = zs[j], k = j * nx + i;
@@ -153,38 +144,23 @@ export function buildGroundGeometry(field, plan) {
     const l = Math.hypot(...n);
     nor[k * 3] = n[0] / l; nor[k * 3 + 1] = n[1] / l; nor[k * 3 + 2] = n[2] / l;
     const s = surfaceAt(plan, x, z, y, steep);
-    let c = COLOURS[s];
+    // What lies here, for the ground's materials (`ground.js`): [shade, clinker, rust, ash] on the lava; [shade, earth, oil, silt] in the yard.
     const gl = farGully(x, z);
-    const m = 0.92 + 0.08 * Math.sin(x * 0.37 + Math.sin(z * 0.21) * 2) * Math.sin(z * 0.29 + x * 0.05);
+    let K = [1, 0, 0, 0];
     if (s === 1) {
-      // THE FRONT IN SECTION: a flow is a rubbly base of clinker, a dense grey core jointed in slabs, a vesicular crust on top.
-      const top = inPlantRect(x, z) ? PLOT : PLOT + (fbm(x * 0.045, z * 0.045) - 0.45) * 2.9;
-      const d = top - y;
-      if (d < 0.7) c = [0.27, 0.20, 0.17];                         // the crust: oxidised, red-brown, full of bubbles
-      else if (d < 3.4) c = [0.31, 0.31, 0.32].map(v => v * (0.9 + 0.1 * Math.sin(y * 9.0 + x * 0.4)));   // the core
-      else c = [0.19, 0.17, 0.16];                                  // the clinker at the base
+      // THE FRONT IN SECTION: a flow is a rubbly base of clinker, a dense grey core jointed in slabs, a vesicular crust on top, oxidised red.
+      const top = inPlantRect(x, z) ? PLOT : PLOT + (fbm(x * 0.045, z * 0.045) - 0.45) * 2.9, d = top - y;
+      K = d < 0.7 ? [0.95, 0.75, 0.9, 0] : d < 3.4 ? [1, 0.12, 0.15, 0] : [0.8, 1, 0.3, 0];
     } else if (s === 0) {
-      // Ropy pahoehoe: black with a sheen on the swells, rusty where steam has altered it, grey ash drifted in the hollows.
+      // Ropy pahoehoe: rusty where steam has altered it, grey ash drifted in the hollows, broken to clinker in patches.
       const swell = fbm(x * 0.045, z * 0.045);
-      const ash = smooth(0.38, 0.28, swell) * 0.5;
-      const rust = smooth(0.62, 0.75, fbm(x * 0.012 + 4, z * 0.012)) * 0.35;
-      c = c.map((v, q) => v + ([0.40, 0.39, 0.37][q] - v) * ash + ([0.30, 0.18, 0.12][q] - v) * rust);
-    } else if (s === 2) {
-      // Hardstanding: darker where vehicles turned and where drips from the racks have soaked in.
-      const stain = smooth(0.55, 0.75, fbm(x * 0.12, z * 0.12)) * 0.35;
-      c = c.map(v => v * (1 - stain));
-    } else if (s === 3) {
-      // The bund floor: dark where the last spill was let to stand, a tide line round the walls.
-      const wet = smooth(0.4, 0.7, fbm(x * 0.09, z * 0.09));
-      c = c.map((v, q) => v * (1 - 0.35 * wet) + ([0.20, 0.19, 0.16][q]) * 0.1 * wet);
-    } else if (s === 4) {
-      // Earth over a bunker: cinder packed hard, sparse wiry growth on the shoulders.
-      const grow = smooth(0.5, 0.7, fbm(x * 0.4, z * 0.4)) * 0.4;
-      c = c.map((v, q) => v + ([0.27, 0.29, 0.22][q] - v) * grow);
-    }
-    // Far off: gullies darker, ridges and flow tops a little greyer with ash.
-    if (gl.fade > 0) c = c.map((v, q) => (v + ([0.3, 0.29, 0.28][q] - v) * gl.ridge * 0.35 * gl.fade) * (1 - gl.cut * 0.5 * gl.fade));
-    for (let q = 0; q < 3; q++) col[k * 3 + q] = c[q] * m;
+      K = [1, smooth(0.52, 0.68, fbm(x * 0.03 + 11, z * 0.03 + 5)), smooth(0.55, 0.72, fbm(x * 0.012 + 4, z * 0.012)) * 0.8, smooth(0.42, 0.28, swell)];
+    } else if (s === 5) K = [1, 0.35, smooth(0.55, 0.75, fbm(x * 0.006 + 4, z * 0.006)) * 0.5, gl.ridge * 0.5];
+    else if (s === 2) K = [1, 0, smooth(0.55, 0.75, fbm(x * 0.12, z * 0.12)), 0];
+    else if (s === 3) K = [0.92, 0, 0.3, 1];
+    else if (s === 4) K = [1, 1, 0, 0];
+    if (gl.fade > 0) K[0] *= 1 - gl.cut * 0.55 * gl.fade;
+    kind.set(K, k * 4);
     uv[k * 2] = x; uv[k * 2 + 1] = z;
   }
   // Two meshes over the one grid: the LAVA (flow tops, the front in section, the far flanks) and the YARD inside the
@@ -203,7 +179,7 @@ export function buildGroundGeometry(field, plan) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('kind', new THREE.BufferAttribute(kind, 4));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(index);
     g.computeBoundingSphere();
@@ -234,7 +210,7 @@ function trodden(plan, v, x, z) {
  * The surface of every open walk: a grid of quads at the floor's height (a ramp's slope included), coloured: a drain gully down
  * one side of an alley, a darker line where feet and trolleys wear it, oil under the racks, and the floor darkening into the foot
  * of every wall and kerb (CONTACT: extra rows of vertices 0.15, 0.45 and 1.0 m from each closed side carry it). The joints are
- * sawn lines drawn by the paving's material (`grime.js` `addSawnJoints`), not vertex colour. Uvs in metres.
+ * sawn lines drawn by the paving's material (`ground.js`). Uvs in metres.
  * Returns `{ paving, gravel }`: the concrete, and the flare yard's crushed basalt as its own geometry.
  */
 export function buildPaving(plan) {
@@ -256,8 +232,7 @@ export function buildPaving(plan) {
     const xs = axis(r.minX, r.maxX, [...near(r.minX, r.maxX), ...(!alongX ? gullyRows(r.minX) : [])]);
     const zs = axis(r.minZ, r.maxZ, [...near(r.minZ, r.maxZ), ...(alongX ? gullyRows(r.minZ) : [])]);
     const nx = xs.length, nz = zs.length;
-    const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), nor = new Float32Array(nx * nz * 3);
-    const tone = gravel ? [0.42, 0.41, 0.40] : v.kind === 'ramp' ? [0.52, 0.51, 0.49] : v.kind === 'court' ? [0.47, 0.46, 0.44] : [0.55, 0.54, 0.52];
+    const pos = new Float32Array(nx * nz * 3), kind = new Float32Array(nx * nz * 4), uv = new Float32Array(nx * nz * 2), nor = new Float32Array(nx * nz * 3);
     /** How far (m) the point is from each CLOSED side (an opening onto another walk is no wall). */
     const closed = (side, a) => !v.openings.some(o => o.side === side && a > o.lo - 0.05 && a < o.hi + 0.05);
     const contact = (x, z) => {
@@ -273,21 +248,10 @@ export function buildPaving(plan) {
       const y = floorOf(v, Math.min(x, r.maxX - 1e-6), Math.min(z, r.maxZ - 1e-6));
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
       nor[k * 3 + 1] = 1;
-      let f = 1;
-      if (!gravel) {
-        // The gully: a dark line half a metre in from one side of an alley.
-        if (v.kind === 'alley') {
-          const g = alongX ? z - r.minZ : x - r.minX;
-          if (g > 0.39 && g < 0.76) f *= 0.62;
-        }
-        // Oil and condensate dripped from the racks, soaked in under the pipes.
-        const drip = v.kind === 'alley' ? smooth(0.56, 0.72, fbm(x * 0.35, z * 0.35)) * 0.3 : 0;
-        f *= 1 - drip;
-      } else f *= 0.8 + 0.4 * fbm(x * 1.7, z * 1.7);
-      const wear = 1 - 0.16 * trodden(plan, v, x, z);
-      const mott = 0.95 + 0.05 * Math.sin(x * 0.53 + Math.sin(z * 0.31) * 2) * Math.sin(z * 0.47 - x * 0.11);
-      const shade = 1 - contact(x, z);
-      for (let q = 0; q < 3; q++) col[k * 3 + q] = tone[q] * f * wear * mott * shade;
+      // [shade, oil, tread, gully]: the foot of every wall; what the racks drip; where feet and trolleys go; the drain down one side of an alley.
+      const g = alongX ? z - r.minZ : x - r.minX;
+      const drain = !gravel && v.kind === 'alley' && g > 0.39 && g < 0.76 ? 1 : 0, oil = smooth(0.52, 0.72, fbm(x * 0.35, z * 0.35)) * (v.kind === 'alley' ? 1 : 0.5);
+      kind.set(gravel ? [1 - contact(x, z), 0, smooth(0.55, 0.75, fbm(x * 0.12, z * 0.12)), 0] : [1 - contact(x, z), oil, trodden(plan, v, x, z), drain], k * 4);
       uv[k * 2] = x; uv[k * 2 + 1] = z;
     }
     const idx = [];
@@ -298,7 +262,7 @@ export function buildPaving(plan) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('kind', new THREE.BufferAttribute(kind, 4));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setIndex(idx);
     if (v.floor.y1 !== undefined) g.computeVertexNormals();
@@ -364,9 +328,6 @@ export function tube(p, q, r, seg = 8, open = false) {
 
 /** A rail from p to q: a 48 mm tube (its old square bar was `t` across). */
 export const bar = (p, q, t) => tube(p, q, Math.min(t, 0.06) * 0.53, 6, true);
-
-/** An insulated line or a duct from p to q, `t` across: a round tube, closed at its ends. */
-export const duct = (p, q, t) => tube(p, q, t / 2, 18);
 
 /** A post from (x, y0, z) to y1: a round tube, closed at the top. */
 export const postTube = (x, z, y0, y1, r) => tube([x, y0, z], [x, y1, z], r, 6);
@@ -534,8 +495,6 @@ export function buildRefinery(plan) {
   /* ---- the rooms, the passages, the control block, the structures over the rooms. */
   for (const v of plan.roofed) buildShell(plan, v, put);
   buildControlBlock(plan, put);
-  buildReactor(put);
-  buildReactorTrain(plan, put);
   return G;
 }
 
@@ -595,6 +554,8 @@ function buildShell(plan, v, put) {
       const chord = 2 * R * Math.sin(a0 / n) + 0.02;
       const off = Math.sin(a) * (R + th / 2), y = cy + Math.cos(a) * (R + th / 2);
       const geo = block(r.maxX - r.minX + 0.02, th, chord, 0, 0, 0, 0.6);
+      // One sheet laid round the arch: its picture runs on from strip to strip.
+      const P = geo.attributes.position, uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, P.getX(k), P.getZ(k) + a * R);
       geo.rotateX(a);
       geo.translate((r.minX + r.maxX) / 2, y, midZ + off);
       put('corrugated', geo);
@@ -740,77 +701,6 @@ function buildControlBlock(plan, put) {
   put('coping', span(B.minX - 0.05, B.maxX + 0.05, H + 0.9, H + 1.0, B.maxZ - 0.35, B.maxZ + 0.05, 1.2));
   // The room's roof stands lower than the block's (the cable floor is over the equipment rooms only): roof it at the block's top.
   put('concrete', span(room.minX - T, room.maxX + T, H - 0.4, H, room.minZ - T, room.maxZ + T, 2.4));
-  // Two air-handling units on the roof, and their ducts down through it.
-  for (const [cx, cz] of [[18, -52], [18, -40]]) {
-    put('cladding', span(cx - 4, cx + 4, H, H + 2.2, cz - 1.6, cz + 1.6, 2));
-    put('steel', span(cx - 4.1, cx + 4.1, H + 2.2, H + 2.3, cz - 1.7, cz + 1.7, 1));
-    put('cladding', span(cx + 4, cx + 6.5, H + 0.6, H + 1.6, cz - 0.6, cz + 0.6, 2));
-  }
-  // Louvres in the east wall for the switch room: steel blades in a frame.
-  for (const cz of [-55, -38]) {
-    for (let k = 0; k < 8; k++) put('steel', span(B.maxX, B.maxX + 0.12, 1.8 + k * 0.25, 1.86 + k * 0.25, cz - 1.5, cz + 1.5, 1));
-  }
-}
-
-/**
- * THE CRACKING REACTOR, standing on its skirt over room 4: a vessel 19 m across and 22 m tall, insulated and jacketed, its top
- * head, the riser coming up its side from the feed nozzles, and the cyclone outlets on top. It is the tallest thing on the plot.
- */
-function buildReactor(put) {
-  const S = SKIRT, base = PLOT + 8.0, R = S.r + S.t + 0.15, H = 22;
-  put('cladding', drum(R, H, S.x, base, S.z, 48));
-  // Stiffener rings every 4 m, and the platform rings at the top.
-  for (let y = base + 3; y < base + H; y += 4) put('steel', drum(R + 0.12, 0.2, S.x, y, S.z, 48));
-  // The top head: a flatter dome.
-  const head = new THREE.SphereGeometry(R, 48, 10, 0, Math.PI * 2, 0, Math.PI * 0.3);
-  head.scale(1, 0.45, 1);
-  const hb = new THREE.Box3().setFromBufferAttribute(head.attributes.position);
-  head.translate(S.x, base + H - hb.min.y - 0.02, S.z);
-  put('cladding', head);
-  // The riser: up the vessel's west side from the plot, through the side into the vessel near the top.
-  const rx = S.x - R - 1.6;
-  put('cladding', drum(1.0, base + H - 4 - PLOT, rx, PLOT + 0.2, S.z, 20));
-  put('steel', drum(1.4, 0.5, rx, PLOT, S.z, 20));
-  put('cladding', duct([rx, base + H - 3.2, S.z], [S.x - R + 0.5, base + H - 3.2, S.z], 1.6));
-  // The cyclone outlets and the overhead line leaving east.
-  for (const [dx, dz] of [[-4, -3], [4, -3], [0, 4]]) put('cladding', drum(0.7, 4.5, S.x + dx, base + H + 1.5, S.z + dz, 16));
-  put('cladding', duct([S.x + 4, base + H + 5.6, S.z - 3], [S.x + 4, base + H + 5.6, S.z + 4], 0.9));
-}
-
-/**
- * THE REACTOR TRAIN on its table over room 5: three reactors in series, west to east, each on its own short skirt on the table,
- * the transfer lines from the top of one to the side of the next; between them the interstage coolers. A platform of steel
- * grating on the table's edge, never walked.
- */
-function buildReactorTrain(plan, put) {
-  const r = plan.roomById.get('room-5').vol.rect, T = plan.roomById.get('room-5').doorT;
-  const deck = PLOT + plan.roomById.get('room-5').top + 0.5 + 1.2;
-  const cz = (r.minZ + r.maxZ) / 2;
-  const xs = [r.minX + 2.6, (r.minX + r.maxX) / 2, r.maxX - 2.6];
-  const hs = [12, 15, 11];
-  xs.forEach((x, i) => {
-    put('skirt', drum(2.3, 1.8, x, deck, cz, 28));
-    put('cladding', drum(2.2, hs[i], x, deck + 1.8, cz, 28));
-    const head = new THREE.SphereGeometry(2.2, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    head.scale(1, 0.5, 1);
-    head.translate(x, deck + 1.8 + hs[i], cz);
-    put('cladding', head);
-    for (let y = deck + 4; y < deck + 1.8 + hs[i]; y += 3.5) put('steel', drum(2.32, 0.16, x, y, cz, 28));
-  });
-  // Transfer lines: from the top of each reactor over and down into the side of the next.
-  for (let i = 0; i < 2; i++) {
-    const a = xs[i], b = xs[i + 1], ya = deck + 1.8 + hs[i] + 1.1, yb = deck + 4.5;
-    put('cladding', duct([a, deck + 1.8 + hs[i], cz], [a, ya, cz], 0.55));
-    put('cladding', duct([a, ya, cz], [(a + b) / 2, ya, cz], 0.55));
-    put('cladding', duct([(a + b) / 2, ya, cz], [(a + b) / 2, yb, cz], 0.55));
-    put('cladding', duct([(a + b) / 2, yb, cz], [b - 2.2, yb, cz], 0.55));
-  }
-  // The table's edge platform and its handrail.
-  put('grating', span(r.minX - T - 0.45, r.maxX + T + 0.45, deck - 0.05, deck, r.minZ - T - 1.6, r.minZ - T - 0.45, 1));
-  for (const z of [r.minZ - T - 1.55]) {
-    put('rail', bar([r.minX - T, deck + 1.1, z], [r.maxX + T, deck + 1.1, z], 0.05));
-    for (let x = r.minX - T; x <= r.maxX + T + 1e-6; x += 2) put('rail', postTube(x, z, deck, deck + 1.1, 0.024));
-  }
 }
 
 /**

@@ -36,6 +36,9 @@ const { allLines } = await import('../src/npc/talk.js');
 const { NPC_MODELS, NPC_MODEL_DIR, npcModel } = await import('../src/npc/models.js');
 const { CLUES } = await import('../src/story/saga.js');
 const { getLore } = await import('../src/story/lore.js');
+const { WORLDS } = await import('../src/learn/curriculum.js');
+const { INBOX_INDEX } = await import('../src/npc/inbox-index.js');
+const { INBOX_MESSAGES, INBOX_MESSAGE_LIST } = await import('../src/npc/messages/index.js');
 const { loadNpcGlb, THREE } = await import('./lib/npc-gltf.mjs');
 
 // Between grid cells the ground may read a little steeper than the grid's 0.3 m step (a mound's flank,
@@ -257,6 +260,7 @@ console.log(`npc: ${W.key} ten minutes`);
 console.log(`npc: ${W.key} lines`);
 {
   const BANNED = /\b(level|levels|button|game|games|quest|quests|menu|user|click|player|happy|wants?|wanted|xp|points)\b/i;
+  const SCIFI_JARGON = /\b(dispatch|rig|rigs|rigged|rigging|off-world|off world|shuttle|shuttles|freighter|freighters|relay|relays|console|transmitter|beacon|beacons|clearance|transmitted|hull|hatch|bay|pad|pads|landing pad|skiff|skiffs|barge|barges|outpost|colony|headquarters|bunk|bunkhouse|sector|sub-zero|cistern|cisterns|dike|dikes|quay|bollard|gantry|sluice|manifold|impeller|flange|turnbuckle|turnbuckles|condensate|calipers|manifest|manifests|breaker|breakers|feeder|winch|winches|pylon|pylons|carapace|vessel|signal strip|signal hut|tally|tallyman)\b/i;
   const bad = [];
   const lines = allLines(CREW, TASKS);
   for (const { who, l } of lines) {
@@ -265,6 +269,8 @@ console.log(`npc: ${W.key} lines`);
     if (/\d/.test(l)) bad.push(`${who}: a digit: "${l}"`);
     const m = l.match(BANNED);
     if (m) bad.push(`${who}: "${m[0]}" in "${l}"`);
+    const jm = l.match(SCIFI_JARGON);
+    if (jm) bad.push(`${who}: sci-fi jargon "${jm[0]}" in "${l}"`);
   }
   for (const c of CREW) {
     for (const set of c.talk?.default || []) if (set.length < 1 || set.length > 3) bad.push(`${c.id}: a line set of ${set.length}`);
@@ -276,8 +282,24 @@ console.log(`npc: ${W.key} lines`);
 console.log(`npc: ${W.key} tasks and unlocks`);
 {
   const bad = [];
-  const quests = new Set(world.data.sites.map(s => s.questId));
+  const quests = new Set((WORLDS.find(x => x.id === W.worldId)?.quests || []).map(q => q.id));
+  for (const s of world.data.sites) quests.add(s.questId);
   for (const c of CREW) {
+    if (!c.bio || !c.bio.trim()) bad.push(`${c.id}: missing bio`);
+    if (!Array.isArray(c.helpsWith) || !c.helpsWith.length) bad.push(`${c.id}: missing helpsWith`);
+    for (const q of c.helpsWith || []) if (!quests.has(q)) bad.push(`${c.id}: helpsWith ${q} is not a quest here`);
+    if (!Array.isArray(c.topics) || c.topics.length < 3) bad.push(`${c.id}: needs at least 3 topics`);
+    const topicIds = new Set();
+    for (const t of c.topics || []) {
+      if (!t.id || topicIds.has(t.id)) bad.push(`${c.id}: duplicate or missing topic id "${t.id}"`);
+      topicIds.add(t.id);
+      if (!t.ask || !t.ask.trim()) bad.push(`${c.id}: topic ${t.id} missing ask`);
+      if (!Array.isArray(t.say) || t.say.length < 1 || t.say.length > 3) bad.push(`${c.id}: topic ${t.id} needs 1 to 3 say lines`);
+      if (t.when?.bench && !quests.has(t.when.bench)) bad.push(`${c.id}: topic ${t.id} when.bench ${t.when.bench} is not a quest here`);
+      if (t.when?.beforeBench && !quests.has(t.when.beforeBench)) bad.push(`${c.id}: topic ${t.id} when.beforeBench ${t.when.beforeBench} is not a quest here`);
+      if (t.when?.clue && !CLUES[t.when.clue]) bad.push(`${c.id}: topic ${t.id} when.clue ${t.when.clue} is not a clue`);
+      if (t.when?.beforeClue && !CLUES[t.when.beforeClue]) bad.push(`${c.id}: topic ${t.id} when.beforeClue ${t.when.beforeClue} is not a clue`);
+    }
     for (const q of Object.keys(c.talk?.afterBench || {})) if (!quests.has(q)) bad.push(`${c.id}: afterBench ${q} is not a bench here`);
     for (const k of Object.keys(c.talk?.afterClue || {})) if (!CLUES[k]) bad.push(`${c.id}: afterClue ${k} is not a clue`);
     if (c.task && !TASKS[c.task]) bad.push(`${c.id}: task ${c.task} undeclared`);
@@ -422,6 +444,56 @@ console.log('npc: stride');
     if (off) bad.push(`${sk} ${name}: NPC_STRIDE says [${table.join(', ')}], the clip's feet pass at [${found.map(p => p.toFixed(3)).join(', ')}]`);
   }
   check(!bad.length, 'NPC_STRIDE matches where the feet pass in every walk clip', bad.join('\n         '));
+}
+
+console.log('npc: inbox messages');
+{
+  const bad = [];
+  const MSG_BANNED = /\b(xp|button|click|player|user|level|levels|game|games|quest|quests|menu)\b/i;
+  const SCIFI_JARGON = /\b(dispatch|rig|rigs|rigged|rigging|off-world|off world|shuttle|shuttles|freighter|freighters|relay|relays|console|transmitter|beacon|beacons|clearance|transmitted|hull|hatch|bay|pad|pads|landing pad|skiff|skiffs|barge|barges|outpost|colony|headquarters|bunk|bunkhouse|sector|sub-zero|cistern|cisterns|dike|dikes|quay|bollard|gantry|sluice|manifold|impeller|flange|turnbuckle|turnbuckles|condensate|calipers|manifest|manifests|breaker|breakers|feeder|winch|winches|pylon|pylons|carapace|vessel|signal strip|signal hut|tally|tallyman)\b/i;
+  const AI_TELLS = /\b(testament|tapestry|delve|pivotal|unwavering)\b/i;
+  const NOT_JUST = /not (just|only|merely)\b.{1,60}\bbut\b/i;
+  const EMOJI = /\p{Extended_Pictographic}/u;
+  const allQ = WORLDS.flatMap(w => w.quests.map(q => ({ key: `${w.id}/${q.id}`, worldId: w.id, title: q.title })));
+  const indexByKey = new Map(INBOX_INDEX.map(m => [m.questKey, m]));
+  const allNpcs = CREW_WORLDS.flatMap(w => w.crew.map(c => c.id));
+  const senders = new Set();
+
+  if (INBOX_INDEX.length !== allQ.length) bad.push(`INBOX_INDEX has ${INBOX_INDEX.length} entries, expected ${allQ.length}`);
+  if (INBOX_MESSAGE_LIST.length !== allQ.length) bad.push(`INBOX_MESSAGES has ${INBOX_MESSAGE_LIST.length} entries, expected ${allQ.length}`);
+
+  for (const q of allQ) {
+    const idx = indexByKey.get(q.key);
+    const msg = INBOX_MESSAGES[q.key];
+    if (!idx) { bad.push(`INBOX_INDEX missing ${q.key}`); continue; }
+    if (!msg) { bad.push(`INBOX_MESSAGES missing ${q.key}`); continue; }
+    for (const f of ['id', 'questKey', 'worldId', 'fromId', 'fromName', 'fromRole', 'subject']) {
+      if (idx[f] !== msg[f]) bad.push(`${q.key}: index.${f} ("${idx[f]}") !== msg.${f} ("${msg[f]}")`);
+    }
+    const cw = CREW_WORLDS.find(c => c.worldId === msg.worldId);
+    const npc = cw?.crew.find(c => c.id === msg.fromId);
+    if (!npc) bad.push(`${q.key}: unknown sender ${msg.fromId}`);
+    else {
+      if (npc.name !== msg.fromName) bad.push(`${q.key}: sender name "${msg.fromName}" !== "${npc.name}"`);
+      if (npc.role !== msg.fromRole) bad.push(`${q.key}: sender role "${msg.fromRole}" !== "${npc.role}"`);
+      senders.add(npc.id);
+    }
+    if (!Array.isArray(msg.body) || msg.body.length < 2) bad.push(`${q.key}: needs at least 2 body paragraphs`);
+    if (!msg.signoff || !msg.signoff.trim()) bad.push(`${q.key}: missing signoff`);
+    const text = [msg.subject, ...(msg.body || []), msg.signoff || ''].join(' ');
+    if (EMOJI.test(text)) bad.push(`${q.key}: contains emoji`);
+    if (/—/.test(text)) bad.push(`${q.key}: contains em dash`);
+    const m = text.match(MSG_BANNED);
+    if (m) bad.push(`${q.key}: banned word "${m[0]}"`);
+    const jm = text.match(SCIFI_JARGON);
+    if (jm) bad.push(`${q.key}: sci-fi jargon "${jm[0]}"`);
+    const ai = text.match(AI_TELLS);
+    if (ai) bad.push(`${q.key}: AI tell word "${ai[0]}"`);
+    if (NOT_JUST.test(text)) bad.push(`${q.key}: contains "not just ... but" pattern`);
+  }
+  const silent = allNpcs.filter(id => !senders.has(id));
+  if (silent.length) bad.push(`NPCs with no inbox message: ${silent.join(', ')}`);
+  check(!bad.length, `${allQ.length} inbox messages match index and curriculum; all ${allNpcs.length} NPCs write at least once; clean human voice`, bad.join('\n         '));
 }
 
 console.log(failures ? `\nverify:npc FAILED (${failures})` : '\nverify:npc passed');

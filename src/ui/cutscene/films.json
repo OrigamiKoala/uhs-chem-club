@@ -93,8 +93,8 @@
    ],
    "shots": [
     { "dur": 5.2, "say": "arrival" },
-    { "dur": 5, "say": "The Avalon settles onto the quay beside the locked supply boats." },
-    { "dur": 5.6, "say": "Even the icebreaker tug rides up onto the barrier without leaving a crack." },
+    { "dur": 5, "say": "The ship lands beside the frozen canal and the trapped boats." },
+    { "dur": 5.6, "say": "The ice is so hard that even an icebreaker cannot crack it." },
     { "dur": 4.8, "say": "objective" }
    ]
   },

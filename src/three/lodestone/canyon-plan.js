@@ -426,7 +426,12 @@ export function makeCanyonPlan() {
    * half in a run, a little in an alcove.
    */
   function coverSpec() {
-    const boxes = work.coverBoxes(-0.05).map(b => ({ ...b, sky: alcoveById.get(b.id).sky }));
+    // An alcove's carved walls and roof swell up to two metres past its rectangle, and where there are no shadow maps nothing else keeps the sun off them.
+    // Not on the mouth's side: there the box would lay its shade on the canyon's floor.
+    const boxes = work.coverBoxes(-0.05).map(b => {
+      const { sky, face: [fx, fz] } = alcoveById.get(b.id), grow = f => (f > 0 ? 0 : f < 0 ? 2.4 : 1.4);   // the mouth's side, the back, the two sides
+      return { ...b, min: [b.min[0] - grow(-fx), b.min[1], b.min[2] - grow(-fz)], max: [b.max[0] + grow(fx), b.max[1] + 0.9, b.max[2] + grow(fz)], sky };
+    });
     for (const r of runs) {
       const ext = r.hw + 1.2;
       let lowRim = Infinity, lo = Infinity;

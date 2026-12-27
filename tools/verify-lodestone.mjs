@@ -33,10 +33,12 @@
  *    canyon floor the sun is, at the spawn and on the rim nothing is;
  *  - THE WAY IS LED AND LIT: the guide's route to every bench stays on the walk, goes in by the alcove's mouth, and no
  *    metre of it is more than 12 m from a lamp;
- *  - the world costs at most 566 draws and 900k triangles.
+ *  - the world costs at most 700 draws and 1650k triangles as its builders leave it (the photographed canyon, its works and far diggings: the game draws
+ *    under 250 of them from the walk, for the rest is joined by squares, `lib/gather.js`, or behind rock, `showRooms`);
+ *  - NOTHING IS PUT AWAY THAT CAN BE SEEN: from every reachable cell with an open line to a bench, its alcove is drawn.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -145,7 +147,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
 
   const strings = [world.name, world.place, world.oneLine, ...world.sites.map(s => s.label)];
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a player-facing string');
-  const lettered = ['lodestone.js', 'lodestone/terrain.js', 'lodestone/stations.js', 'lodestone/plant.js', 'lodestone/rock.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
+  const lettered = ['lodestone.js', ...readdirSync(join(root, 'src/three/lodestone')).map(f => `lodestone/${f}`)].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
   check(lettered.length === 0, 'no sign stands in the canyon (no module letters a placard)', `placards in: ${lettered.join(', ')}`);
 
   const sp = world.spawn.pos;
@@ -397,6 +399,21 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
       check(others.length === 0, 'from each bench no other bench\'s plate can be seen', others.join('; '));
       const low = SHAPE.lowBodies(built, THREE, walk.cells, { every: 3, skip: o => o === built.terrainMesh });
       check(low.length === 0, 'one floor: no reachable cell has a body less than 2.4 m over it', `bodies low over the walk:\n         ${low.join('\n         ')}`);
+      // The rooms put away behind the rock (`showRooms`): the bench itself, a stride finer than the world looks.
+      {
+        built.initSight(new THREE.Group());
+        const hidden = [];
+        for (let i = 0; i < walk.cells.length; i += 7) {
+          const [x, z] = walk.cells[i]; let bits = 0;
+          for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) bits |= built.seenFrom(x + dx, z + dz);
+          plan.alcoves.forEach((al, n) => {
+            const s = world.sites.find(q => q.id === al.site), L = Math.hypot(s.pos[0] - x, s.pos[2] - z), k = Math.ceil(L / 0.4);
+            for (let q = 1; q < k; q++) if (plan.sample(x + (s.pos[0] - x) * q / k, z + (s.pos[2] - z) * q / k).depth < 0) return;
+            if (!(bits & (1 << n))) hidden.push(`${al.id} from (${x}, ${z})`);
+          });
+        }
+        check(!hidden.length, 'no alcove is put away while its bench is in sight', `put away in plain sight: ${hidden.slice(0, 5).join('; ')}`);
+      }
       const unmounted = SHAPE.floatingLamps(built, THREE);
       check(unmounted.length === 0, 'every bracket and pendant lamp meets its wall, post or roof', `floating lamps:\n         ${unmounted.join('\n         ')}`);
     }
@@ -459,6 +476,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
 
     /* THE COST, as `tools/perf-worlds.mjs` counts it. */
     {
+      // With the scanned pieces off the disk: the checks above stand a box in for each, and once a million triangles of quiver tree went uncounted.
+      await (await import('../src/three/lodestone/pictures.js')).piecesFromDisk();
       const again = new LodestoneWorld(null);
       consolidateStatic(again.scene);
       let draws = 0, tris = 0;
@@ -469,7 +488,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
         const g = o.geometry;
         if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
       });
-      check(draws <= 566 && tris <= 900000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 566 and 900k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      check(draws <= 700 && tris <= 1650000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 700 and 1650k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
       again.dispose();
     }
     built.dispose();

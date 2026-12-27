@@ -14,6 +14,7 @@
  * lighter and darker over several metres (`drift`), and water has run down it (`streaks`).
  */
 
+import * as THREE from 'three';
 import {
   vec2, vec3, vec4, float, uv, texture, uniform, mix, abs, normalize, cross, dFdx, dFdy, positionWorld, select, smoothstep,
   cameraViewMatrix, cameraPosition, clamp, If, length, fract, sin, min
@@ -35,17 +36,18 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
    *   scale — times true size; bump — strength of the relief; rough — [times, plus] over the scanned roughness; glow — the material's emissive light
    *   comes through the picture (a translucent roof sheet, dirty where the picture is); shift — the second reading that breaks the repeat is
    *   moved by this much of a tile and not turned (courses of brick, ribs: what has a direction); panels — sheets to a tile's width, each its own
-   *   length of the picture, moved across by whole ribs (`pitch` of them to a tile), with the lap dark between them
+   *   length of the picture, moved across by whole ribs (`pitch` of them to a tile), with the lap dark between them; soft — how far the picture is drawn in toward its own mean (0 as scanned, 1 plain): a coat that has worn less; upright — the patches of the second reading lie
+   *   square on each face and do not lean across a wall
    */
-  function wearSkin(mat, name, { box = true, uvMetres = 1, scale = 1, bump = 1, rough = [1, 0], mixing = 0.5, drift = 0.12, streaks = 0, glow = false, shift = null, panels = 0, pitch = 16 } = {}) {
+  function wearSkin(mat, name, { box = true, uvMetres = 1, scale = 1, bump = 1, rough = [1, 0], mixing = 0.5, drift = 0.12, streaks = 0, glow = false, shift = null, panels = 0, pitch = 16, soft = 0, upright = false } = {}) {
     if (!mat || mat.userData.skin) return mat;
     const metres = metresOf[name] * scale;
     mat.userData.skin = name;
     mat.userData.skinMean = meanOf[name];
-    const { U, share } = sharedUniforms(key, [name, picture(`${name}_c`), picture(`${name}_n`), metres, bump, ...rough, mixing, drift, streaks, uvMetres, ...(shift || []), panels, pitch], () => ({
+    const { U, share } = sharedUniforms(key, [name, picture(`${name}_c`), picture(`${name}_n`), metres, bump, ...rough, mixing, drift, streaks, uvMetres, ...(shift || []), panels, pitch, ...(soft ? [soft] : [])], () => ({
       c: texture(picture(`${name}_c`)), n: texture(picture(`${name}_n`)),
       per: uniform(box ? 1 / metres : uvMetres / metres), bump: uniform(bump), rk: uniform(rough[0]), rp: uniform(rough[1]),
-      mixing: uniform(mixing), drift: uniform(drift), streaks: uniform(streaks)
+      mixing: uniform(mixing), drift: uniform(drift), streaks: uniform(streaks), ...(soft ? { soft: uniform(soft), mean: uniform(new THREE.Color(meanOf[name])) } : {})
     }));
     let S = null;
     const at = () => S || (S = (() => {
@@ -74,7 +76,7 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
         s.uv2 = moved ? s.uv.add(vec2(...by)) : turn(s.uv).add(vec2(0.37, 0.11));
         s.dx2 = moved ? s.dx : turn(s.dx); s.dy2 = moved ? s.dy : turn(s.dy);
         const q = P.mul(0.37);
-        s.w = smoothstep(0.42, 0.62, weatherNoise(vec2(q.x.add(q.y.mul(0.7)), q.z.sub(q.y.mul(0.6))).add(3.7))).mul(U.mixing)
+        s.w = smoothstep(0.42, 0.62, weatherNoise((upright ? s.uv.div(U.per).mul(0.37) : vec2(q.x.add(q.y.mul(0.7)), q.z.sub(q.y.mul(0.6)))).add(3.7))).mul(U.mixing)
           .mul(smoothstep(60.0, 40.0, length(P.sub(cameraPosition)))).toVar('skW');
       }
       const q2 = P.mul(0.16);
@@ -88,11 +90,12 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
           s.n.assign(mix(s.n, U.n.sample(s.uv2).grad(s.dx2, s.dy2).rgb, s.w));
         });
       }
+      if (soft > 0) s.c.assign(mix(s.c, U.mean, U.soft));
       if (panels > 0) s.c.mulAssign(s.lap.mul(0.45).add(0.55));
       return s;
     })());
     return addPatch(mat, {
-      key: `${key}:${box ? 1 : 0}:${mixing > 0 ? 1 : 0}:${streaks > 0 ? 1 : 0}${shift ? `:s${shift.join()}` : ''}${panels ? `:p${panels},${pitch}` : ''}${glow ? ':glow' : ''}`,
+      key: `${key}:${box ? 1 : 0}:${mixing > 0 ? 1 : 0}:${streaks > 0 ? 1 : 0}${shift ? `:s${shift.join()}` : ''}${panels ? `:p${panels},${pitch}` : ''}${glow ? ':glow' : ''}${soft ? ':soft' : ''}${upright ? ':up' : ''}`,
       share,
       setup() { S = null; },
       color(c) {

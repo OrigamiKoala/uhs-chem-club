@@ -17,6 +17,11 @@
  *   yard-s    the south abutment                                       ramp-1, ramp-2   the ramp down the east face
  *   landing   half way down the ramp, at the gallery's level           adit     from the landing into the wall
  *   gallery   the cell gallery inside the wall                         apron-w, apron-nw, apron   the foot
+ *   hall-*    the turbine hall in the wall's south end: a door off the road, a balcony at the crest's level, a stair down to
+ *             the machines' floor (`HALL`)
+ *   tower     the control room at the foot of the control tower, off the road (`TOWER`)
+ *   pier, platform   the lagoon pier and the cell platform at its end (`PIER`)
+ * No bench stands in the last three: they are there to be walked into.
  *
  * THE HEIGHT FIELD is ONE function: inside a volume its floor; within `EDGE` of an open volume's closed side the same
  * floor (the step to the land is hidden inside the wall that stands there); everywhere else the land: the wall's crest and
@@ -58,6 +63,21 @@ export const APRON = { minX: 4, maxX: 46, minZ: -92, maxZ: -46 };
 export const GALLERY_RECT = { minX: -8, maxX: -3, minZ: -34, maxZ: 30 };
 export const ADIT = { minX: -3, maxX: 4, minZ: 6, maxZ: 10 };
 
+/**
+ * THE TURBINE HALL, cut down through the deck at the wall's south end. `minX..maxZ` is its inside; the balcony along its west side is at the
+ * crest's level, its `floor` 9 m under. The arched roof springs at `spring` and its crown is at `crown`. `bays` are the middles of the three
+ * bays: a turbine stands in each, a window in the east wall over it.
+ */
+export const HALL = { minX: -22.8, maxX: 2.8, minZ: 33.6, maxZ: 60.4, floor: 3, balcony: -18, stairZ: 57.2, stairX: -3, spring: 21.4, crown: 27.6, door: [45.2, 48.8], bays: [37.6, 45.4, 53.2], wall: 0.6, window: { half: 2.5, y: [13.9, 20.4] } };
+/** The control tower on the deck: its control room's inside, its door, and how high the shaft's top stands. */
+export const TOWER = { minX: -22.8, maxX: -11.4, minZ: -62, maxZ: -50, door: [-57.8, -54.2], roof: 5.6, wall: 0.6, top: 45, window: { z: [-61, -51], y: [13.1, 16.9] } };
+/** The pier out over the lagoon and the platform at its end. */
+export const PIER = { minZ: 20, maxZ: 24, head: 11.4, minX: -62, platform: { minX: -80, maxX: -62, minZ: 12, maxZ: 32 } };
+/** Where the sluices and the turbines discharge, through the ramp's wall (z). */
+export const OUTFALLS = [-35.5, -7.8, 26, 44];
+/** The stepped spillway off the south yard's east face. */
+export const SPILLWAY = { minX: 10.9, maxX: 34, minZ: 64, maxZ: 76, sill: 8.6 };
+
 export const PAD = [-38, -82];
 export const SPAWN = [-29, CREST + 1.6, -67];
 export const SPAWN_LOOK = [-29, CREST + 1.2, -50];
@@ -79,12 +99,12 @@ export const PLATE_FROM_BACK = 3.0;
  *   hall     the battery hall: a tall slab with a crane runway under it
  *   cage     the switchyard's cage: steel stanchions, expanded-metal mesh, a lean-to sheet roof rising to the wall
  * `top` is the clear height over the floor at the plate; `ridge` the highest a roof reaches; `sky` how much of the sky's fill
- * the cover mask leaves; `window` the opening in the room's south wall the low sun comes in by (its x span, and its sill and
- * head over the floor), if any: the sun stands in the west-south-west, so its light crosses the floor toward the door.
+ * the cover mask leaves; `window` the opening in the room's south wall the sun comes in by (its x span, and its sill and
+ * head over the floor), if any: the sun stands in the east-south-east, so its light falls away from the door.
  */
 export const ROOMS = [
-  { id: 'room-1', site: 'site-1', rect: { minX: -47.6, maxX: -34.6, minZ: -42, maxZ: -29 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'gable', top: 6.4, ridge: 8.6, sky: 0.3, window: { x: [-46.4, -42.4], y: [2.0, 3.6] } },
-  { id: 'room-2', site: 'site-2', rect: { minX: -46.2, maxX: -34.6, minZ: -14, maxZ: -1.6 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'mono', top: 4.8, ridge: 6.6, sky: 0.3, window: { x: [-45.0, -41.0], y: [2.0, 3.6] } },
+  { id: 'room-1', site: 'site-1', rect: { minX: -47.6, maxX: -34.6, minZ: -42, maxZ: -29 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'gable', top: 6.4, ridge: 8.6, sky: 0.3, window: { x: [-43.2, -36.8], y: [1.5, 5.0] } },
+  { id: 'room-2', site: 'site-2', rect: { minX: -46.2, maxX: -34.6, minZ: -14, maxZ: -1.6 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'mono', top: 4.8, ridge: 6.6, sky: 0.3, window: { x: [-42.4, -36.6], y: [1.3, 4.0] } },
   { id: 'room-3', site: 'site-3', rect: { minX: -21.4, maxX: -8.8, minZ: 14, maxZ: 27.4 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'vault', top: 5.4, sky: 0.12 },
   { id: 'room-4', site: 'site-4', rect: { minX: -20.4, maxX: -8.8, minZ: -8.6, maxZ: 3.0 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'beams', top: 4.6, sky: 0.12 },
   { id: 'room-5', site: 'site-5', rect: { minX: -21.4, maxX: -8.8, minZ: -32, maxZ: -19 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'hall', top: 6.0, sky: 0.12 },
@@ -215,6 +235,22 @@ function buildVolumes() {
   apron.openings.push(open('minX', apronW.rect.minZ, apronW.rect.maxZ, 'apron-w'));
   apronNW.openings.push(open('maxX', apronNW.rect.minZ, apronNW.rect.maxZ, 'apron'));
   apron.openings.push(open('minX', apronNW.rect.minZ, apronNW.rect.maxZ, 'apron-nw'));
+  // THE TURBINE HALL: a door off the road, the balcony, the stair down its south end, the machines' floor and the foot of the stair.
+  const H = HALL;
+  add({ id: 'hall-door', kind: 'hall', rect: rect(WALL.roadE, H.minX, ...H.door), floor: { y0: CREST }, roof: 4.2, openings: [open('minX', ...H.door, 'road'), open('maxX', ...H.door, 'hall-balcony')] });
+  road.openings.push(open('maxX', ...H.door, 'hall-door'));
+  add({ id: 'hall-balcony', kind: 'hall', rect: rect(H.minX, H.balcony, H.minZ, H.maxZ), floor: { y0: CREST }, roof: H.spring - CREST, openings: [open('minX', ...H.door, 'hall-door'), open('maxX', H.stairZ, H.maxZ, 'hall-stair'), open('maxX', H.minZ, H.stairZ, 'hall-floor', { pass: false })] });
+  add({ id: 'hall-stair', kind: 'hall', rect: rect(H.balcony, H.stairX, H.stairZ, H.maxZ), floor: { y0: CREST, y1: H.floor, axis: 'x', from: H.balcony, to: H.stairX }, roof: H.spring - CREST, openings: [open('minX', H.stairZ, H.maxZ, 'hall-balcony'), open('maxX', H.stairZ, H.maxZ, 'hall-land'), open('minZ', H.balcony, H.stairX, 'hall-floor', { pass: false })] });
+  add({ id: 'hall-land', kind: 'hall', rect: rect(H.stairX, H.maxX, H.stairZ, H.maxZ), floor: { y0: H.floor }, roof: H.spring - H.floor, openings: [open('minX', H.stairZ, H.maxZ, 'hall-stair'), open('minZ', H.stairX, H.maxX, 'hall-floor')] });
+  add({ id: 'hall-floor', kind: 'hall', rect: rect(H.balcony, H.maxX, H.minZ, H.stairZ), floor: { y0: H.floor }, roof: H.spring - H.floor, openings: [open('maxZ', H.stairX, H.maxX, 'hall-land')] });
+  // THE CONTROL ROOM, and THE PIER.
+  add({ id: 'tower-door', kind: 'tower', rect: rect(WALL.roadE, TOWER.minX, ...TOWER.door), floor: { y0: CREST }, roof: 3.2, openings: [open('minX', ...TOWER.door, 'road'), open('maxX', ...TOWER.door, 'tower')] });
+  road.openings.push(open('maxX', ...TOWER.door, 'tower-door'));
+  add({ id: 'tower', kind: 'tower', rect: rect(TOWER.minX, TOWER.maxX, TOWER.minZ, TOWER.maxZ), floor: { y0: CREST }, roof: TOWER.roof, openings: [open('minX', ...TOWER.door, 'tower-door')] });
+  const Q = PIER.platform;
+  add({ id: 'pier', kind: 'pier', rect: rect(PIER.minX, WALL.roadW, PIER.minZ, PIER.maxZ), floor: { y0: PIER.head, y1: CREST, axis: 'x', from: PIER.minX, to: WALL.roadW }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'road'), open('minX', PIER.minZ, PIER.maxZ, 'platform')] });
+  road.openings.push(open('minX', PIER.minZ, PIER.maxZ, 'pier'));
+  add({ id: 'platform', kind: 'pier', rect: rect(Q.minX, Q.maxX, Q.minZ, Q.maxZ), floor: { y0: PIER.head }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'pier')] });
   const outside = { road, gallery, apron };
   // The rooms and the passages into them: every door in the room's east side.
   for (const r of ROOMS) {
@@ -228,7 +264,7 @@ function buildVolumes() {
   return vols;
 }
 
-const OPEN_KINDS = ['yard', 'road', 'ramp', 'landing', 'apron'];
+const OPEN_KINDS = ['yard', 'road', 'ramp', 'landing', 'apron', 'pier'];
 
 /**
  * The plan. Everything is derived from the tables above.
@@ -260,6 +296,9 @@ export function makeBarragePlan() {
     return land(x, z);
   }
 
+  /** Is (x, z) on a walk, or close enough to an open one that its floor runs under? (The pier is not the ground's: it stands over the brine.) */
+  const onWalk = (x, z) => { const v = work.volumeAt(x, z) || edgeVolume(x, z); return Boolean(v && v.kind !== 'pier'); };
+
   /** The roofed volume a point stands in (its cells are a hole in the ground mesh: the room builds its own floor). */
   function inRoofed(x, z) {
     for (const v of roofed) if (insideRect(v.rect, x, z)) return v;
@@ -284,12 +323,18 @@ export function makeBarragePlan() {
   }
 
   /**
-   * THE COVER: every room, passage, the adit and the gallery is roofed (the sun and most of the sky taken out). The low
-   * sun comes into the two gate houses through a window in each one's south wall; nowhere else (every door faces east).
+   * THE COVER: every room, passage, the adit and the gallery is roofed (the sun and most of the sky taken out), and so are the turbine hall
+   * and the control room (one box each). The sun comes in where it is let in: the gate houses' south windows and their doors, which face it; the
+   * hall's and the control room's east windows; the mesh of the cage. The piers between the hall's three windows are left to the shadow map.
    */
   function coverSpec() {
     const boxes = [];
+    const H = HALL, W = TOWER, box = (id, r, lo, hi, sky) => boxes.push({ id, min: [r.minX - 0.05, lo, r.minZ - 0.05], max: [r.maxX + 0.05, hi, r.maxZ + 0.05], sky });
+    box('hall', H, H.floor - 0.3, H.crown + 0.2, 0.3);
+    box('tower', W, CREST - 0.3, CREST + W.roof + 0.2, 0.3);
     for (const v of roofed) {
+      if (v.id === 'hall-door' || v.id === 'tower-door') { box(v.id, v.rect, CREST - 0.3, CREST + v.roof + 0.2, DOOR_SKY); continue; }
+      if (v.kind === 'hall' || v.kind === 'tower') continue;
       const r = v.rect;
       const top = v.kind === 'room' ? (v.room.ridge ?? v.room.top) : (v.roof ?? 4.4);
       const sky = v.kind === 'room' ? v.room.sky : v.kind === 'gallery' || v.kind === 'adit' ? GALLERY_SKY : DOOR_SKY;
@@ -305,7 +350,13 @@ export function makeBarragePlan() {
         lo: [r.window.x[0], lo + r.window.y[0]], hi: [r.window.x[1], lo + r.window.y[1]],
         reach: { min: [v.minX, lo - 0.3, v.minZ], max: [v.maxX, lo + (r.ridge ?? r.top) + 0.3, v.maxZ + 0.6] }
       });
+      const d = r.door.rect;
+      openings.push({ id: `${r.id}-door`, axis: 'x', at: d.maxX, lo: [lo, d.minZ], hi: [lo + DOOR.top, d.maxZ], reach: { min: [v.minX, lo - 0.3, v.minZ], max: [d.maxX + 0.1, lo + (r.ridge ?? r.top) + 0.3, v.maxZ] } });
     }
+    openings.push({ id: 'hall-window', axis: 'x', at: H.maxX, lo: [H.window.y[0], H.bays[0] - H.window.half], hi: [H.window.y[1], H.bays[2] + H.window.half], reach: { min: [H.minX, H.floor - 0.3, H.minZ], max: [H.maxX + 0.1, H.crown + 0.2, H.maxZ] } });
+    openings.push({ id: 'tower-window', axis: 'x', at: W.maxX, lo: [W.window.y[0], W.window.z[0]], hi: [W.window.y[1], W.window.z[1]], reach: { min: [W.minX, CREST - 0.3, W.minZ], max: [W.maxX + 0.1, CREST + W.roof + 0.2, W.maxZ] } });
+    const c = rooms.find(r => r.shell === 'cage'), q = c.vol.rect;
+    openings.push({ id: `${c.id}-window`, axis: 'x', at: q.maxX, lo: [c.level + 0.3, q.minZ], hi: [c.level + c.top, q.maxZ], reach: { min: [q.minX, c.level - 0.3, q.minZ], max: [q.maxX + 0.1, c.level + c.ridge + 0.3, q.maxZ] } });
     return { boxes, openings };
   }
 
@@ -396,6 +447,6 @@ export function makeBarragePlan() {
 
   return {
     work, volumes, byId, rooms, roomById, roofed, openVols, bounds: b,
-    height, land, inRoofed, colliders, breaks, coverSpec, routeTo, problems, volumeAt
+    height, land, onWalk, inRoofed, colliders, breaks, coverSpec, routeTo, problems, volumeAt
   };
 }

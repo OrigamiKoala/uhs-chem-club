@@ -62,8 +62,8 @@ export function simPostsOf(posts) {
  * pilot's settings (one flat level, its pit closed); the other worlds have terraces, ramps and hills.
  */
 export function walkFor(key, world = null) {
-  // Tallow's arena is kept off by its posts alone (the pilot's check), so its grid stays as built.
-  if (key === 'tallow') return { bounds: 72, floor: [-0.6, 1.2] };
+  // Tallow keeps its pilot bounds and opens the sunken instrument-room ramp so q2-core's intro prop can stand down there.
+  if (key === 'tallow') return { bounds: 72, floor: [-6.0, 1.2] };
   // The player's own walk is held to ±100 m on a Learn world (`stage.js`); the crew keep 4 m inside it.
   return { bounds: { minX: -96, maxX: 96, minZ: -96, maxZ: 96 }, floor: [-40, 60], maxStep: 0.3, keepOff: keepOffFor(world) };
 }

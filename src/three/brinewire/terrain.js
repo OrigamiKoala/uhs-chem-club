@@ -1,18 +1,13 @@
 /**
- * brinewire/terrain.js — The tidal barrage as drawn: the land round it, the wall itself, its walks, its rooms, and the water.
+ * brinewire/terrain.js — The tidal barrage as drawn: the wall itself, its walks and its rooms.
  *
- * Everything here stands on `barrage-plan.js`. The GROUND MESH is the land that is not the barrage: the lagoon's bed under the
- * impounded brine, the basin's bed and the tidal flats under the tailwater, the two headlands, the far shores. It is sampled
- * from the plan's ONE height field on a grid with a row of vertices on every line where the ground steps, so a step is a sharp
- * edge hidden inside the wall that stands on it; the grid runs to the horizon. Every walk volume and the wall's own footprint is a
- * hole in it: the barrage is BUILT, of concrete, and its walks are paved slabs whose tops are the floors the height field says.
+ * Everything here stands on `barrage-plan.js`: the barrage is BUILT, of concrete, and its walks are paved slabs whose tops are the floors the
+ * height field says. The land round it and the water are `land.js`'s; the turbine hall, the tower and the pier have files of their own.
  *
  *   makeBrinewireField   the height the game walks on (the plan's, with the pad's plate on the north yard)
- *   buildGroundGeometry  the ground mesh: beds, flats, headlands, far shores (vertex colours say which)
  *   buildPaving          the walks' surfaces: road, yards, ramp, landing, apron (vertex colours: joints, wear, salt)
  *   buildBarrage         the wall: its faces, its deck, the parapets and retaining walls round every walk; the gate houses on
- *                        their piers; every room's floor, walls and roof; the gallery and the adit (`phys: 'ground'`)
- *   buildWaterGeometry   the lagoon's brine and the tailwater, two sheets (ambient: nothing stands on them)
+ *                        their piers; the benches' six rooms; the gallery and the adit (`phys: 'ground'`)
  *
  * Built in the world frame, as lists of geometries by material key; the world merges each list into meshes by square.
  */
@@ -23,7 +18,7 @@ import { floorOf } from '../lib/workings.js';
 import { chamferBoxGeometry } from '../kettle/kit.js';
 import {
   CREST, GALLERY, FOOT, DECK, DECK_SLAB, LAGOON, BASIN, WALL, PARAPET, WALL_T, EDGE, YARD_N, YARD_S, RAMP, APRON, ADIT,
-  DOOR, land, fbm
+  DOOR, land, fbm, HALL, TOWER
 } from './barrage-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -43,111 +38,6 @@ export function makeBrinewireField(plan, pad) {
     return y;
   }
   return { height, PAD_TOP, PAD_R };
-}
-
-/* ================================================================== the ground */
-
-/** A ladder of coordinates: `fine` m apart in the walk, `mid` m out to `outer`, then widening to the horizon. */
-function ladder(lo, hi, walkLo, walkHi, outerLo, outerHi, fine, mid, breaks) {
-  const s = new Set(breaks.map(v => Math.round(v * 100) / 100));
-  for (let v = walkLo; v <= walkHi; v += fine) s.add(Math.round(v * 100) / 100);
-  for (let v = walkHi; v <= outerHi; v += mid) s.add(Math.round(v * 100) / 100);
-  for (let v = walkLo; v >= outerLo; v -= mid) s.add(Math.round(v * 100) / 100);
-  for (let v = outerHi, st = mid; v <= hi; st *= 1.12, v += st) s.add(Math.round(v));
-  for (let v = outerLo, st = mid; v >= lo; st *= 1.12, v -= st) s.add(Math.round(v));
-  s.add(lo); s.add(hi);
-  return [...s].filter(v => v >= lo && v <= hi).sort((a, b) => a - b);
-}
-
-/** The barrage's own footprint (beside the walk volumes): the wall from face to face, end to end. */
-export const WALL_FOOT = { minX: WALL.west, maxX: WALL.east, minZ: WALL.north, maxZ: WALL.south };
-
-/** Is the cell centred at (x, z) drawn by the barrage rather than the ground mesh? */
-function builtAt(plan, x, z) {
-  if (x >= WALL_FOOT.minX && x <= WALL_FOOT.maxX && z >= WALL_FOOT.minZ && z <= WALL_FOOT.maxZ) return true;
-  return Boolean(plan.volumeAt(x, z));
-}
-
-/** What the land is at (x, z), for its colour: 0 lagoon bed, 1 basin bed, 2 flats, 3 rock, 4 far shore, 5 under a wall. */
-function surfaceAt(plan, x, z, y) {
-  if (plan.volumeAt(x, z)) return 5;
-  if (y > CREST + 1.2) return 3;
-  if (x < WALL.west) return x < -560 ? 4 : 0;
-  if (x > 500) return 4;
-  if (y < BASIN.water - 0.6) return 1;
-  return 2;
-}
-
-const COLOURS = [
-  [0.34, 0.33, 0.28],   // the lagoon's bed: dark silt under the brine
-  [0.30, 0.29, 0.26],   // the basin's bed: scoured silt
-  [0.56, 0.52, 0.45],   // the tidal flats: grey-brown mud
-  [0.53, 0.49, 0.43],   // the headlands: bedded sandstone
-  [0.55, 0.52, 0.42],   // the far shores: dun scrub
-  [0.62, 0.61, 0.58]    // under a wall: concrete grey
-];
-
-/**
- * The ground mesh. Every cell under the barrage (a walk volume, a room, the wall from face to face) is left out: the barrage
- * draws its own surfaces. A vertex in a roofed volume takes the land's height, so the hole's edge meets the land round it.
- */
-export function buildGroundGeometry(field, plan) {
-  const br = plan.breaks();
-  const xs = ladder(-900, 900, -60, 52, -150, 150, 2, 3.5, br.xs);
-  const zs = ladder(-900, 900, -100, 84, -170, 170, 2, 3.5, br.zs);
-  const nx = xs.length, nz = zs.length;
-  const roofedAt = (x, z) => plan.roofed.find(v => x >= v.rect.minX - 1e-6 && x <= v.rect.maxX + 1e-6 && z >= v.rect.minZ - 1e-6 && z <= v.rect.maxZ + 1e-6);
-  const V = (x, z) => (roofedAt(x, z) ? plan.land(x, z) : field.height(x, z));
-  const pos = new Float32Array(nx * nz * 3), nor = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
-  const e = 0.01;
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = xs[i], z = zs[j], k = j * nx + i;
-    const y = V(x, z);
-    pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
-    const gx = (V(x + e, z) - V(x - e, z)) / (2 * e), gz = (V(x, z + e) - V(x, z - e)) / (2 * e);
-    let n = [-gx, 1, -gz];
-    if (Math.hypot(gx, gz) > 2.5) n = [0, 1, 0];
-    const l = Math.hypot(...n);
-    nor[k * 3] = n[0] / l; nor[k * 3 + 1] = n[1] / l; nor[k * 3 + 2] = n[2] / l;
-    const s = surfaceAt(plan, x, z, y);
-    let c = COLOURS[s];
-    let m = 0.94 + 0.06 * Math.sin(x * 0.37 + Math.sin(z * 0.21) * 2) * Math.sin(z * 0.29 + x * 0.05);
-    if (s === 3) {
-      // THE HEADLANDS IN SECTION: beds of sandstone 0.6 to 1.4 m thick, alternately paler and redder, dipping a little east.
-      const bed = y + x * 0.02 + Math.sin(z * 0.013) * 1.5;
-      const band = Math.floor(bed / 0.95);
-      const pale = (Math.sin(band * 12.9898) * 43758.5453) % 1;
-      c = Math.abs(pale) > 0.5 ? [0.60, 0.55, 0.47] : [0.50, 0.42, 0.35];
-      // Grey-green scrub on the gentle tops, bare rock on the faces.
-      const steep = Math.min(1, Math.hypot(gx, gz) / 1.2);
-      c = c.map((v, q) => v + ([0.44, 0.45, 0.37][q] - v) * (1 - steep) * 0.7);
-    } else if (s === 2) {
-      // The flats: white salt where the mud stands proud of the water and dries, dark where it stays wet.
-      const dry = smooth(BASIN.water + 0.05, BASIN.water + 0.6, y);
-      c = c.map((v, q) => v * (0.72 + 0.28 * dry) + ([0.86, 0.85, 0.80][q] - v) * dry * 0.35 * fbm(x * 0.15, z * 0.15));
-    } else if (s === 0 || s === 1) {
-      // A copper stain on the bed near the wall, where the cells' brine is let back.
-      const near = 1 - smooth(4, 40, Math.abs(x - (s === 0 ? WALL.west : WALL.east + 8)));
-      c = c.map((v, q) => v + ([0.30, 0.42, 0.36][q] - v) * near * 0.35);
-    }
-    for (let q = 0; q < 3; q++) col[k * 3 + q] = c[q] * m;
-    uv[k * 2] = x / 7; uv[k * 2 + 1] = z / 7;
-  }
-  const idx = [];
-  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
-    const cx = (xs[i] + xs[i + 1]) / 2, cz = (zs[j] + zs[j + 1]) / 2;
-    if (builtAt(plan, cx, cz)) continue;
-    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-    idx.push(a, c, b, b, c, d);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  g.computeBoundingSphere();
-  return g;
 }
 
 /* ================================================================== the walks' surfaces */
@@ -171,6 +61,7 @@ function trodden(plan, v, x, z) {
 export function buildPaving(plan) {
   const parts = [];
   for (const v of plan.openVols) {
+    if (v.kind === 'pier') continue;       // planked (pier.js)
     const r = v.rect;
     const xs = [], zs = [];
     const step = 1.0;
@@ -203,7 +94,7 @@ export function buildPaving(plan) {
     };
     const nx = xs.length, nz = zs.length;
     const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2), nor = new Float32Array(nx * nz * 3);
-    const tone = v.kind === 'ramp' || v.kind === 'landing' ? [0.66, 0.65, 0.61] : v.kind === 'apron' ? [0.60, 0.59, 0.56] : [0.70, 0.69, 0.65];
+    const tone = v.kind === 'ramp' || v.kind === 'landing' ? [0.74, 0.72, 0.68] : v.kind === 'apron' ? [0.66, 0.65, 0.62] : [0.78, 0.75, 0.70];
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = xs[i], z = zs[j], k = j * nx + i;
       const y = floorOf(v, Math.min(x, r.maxX - 1e-6), Math.min(z, r.maxZ - 1e-6));
@@ -219,7 +110,7 @@ export function buildPaving(plan) {
       // Salt dried white along the parapet nearest the lagoon, where the spray lands.
       const salt = v.kind === 'road' || v.kind === 'yard' ? Math.exp(-Math.max(0, x - (v.id === 'yard-n' ? YARD_N.minX : WALL.roadW)) / 1.6) * 0.5 * (0.6 + 0.4 * fbm(x * 0.4, z * 0.4)) : 0;
       const shade = contact(x, z);
-      for (let q = 0; q < 3; q++) col[k * 3 + q] = ((tone[q] * jz * jx * groove * wear * mott) * (1 - salt) + 0.88 * salt) * shade;
+      for (let q = 0; q < 3; q++) col[k * 3 + q] = ((tone[q] * jz * jx * groove * wear * mott) * (1 - salt) + 1.5 * salt) * shade;
       uv[k * 2] = x / 3; uv[k * 2 + 1] = z / 3;
     }
     const idx = [];
@@ -352,14 +243,14 @@ function pieces(a, b, gaps, len = 24) {
 }
 
 /** The material keys the barrage is built in. */
-export const BARRAGE_KEYS = ['concrete', 'face', 'coping', 'deck', 'block', 'vault', 'brick', 'floor', 'steel', 'roof', 'rail', 'timber', 'mesh', 'wet', 'salt'];
+export const BARRAGE_KEYS = ['concrete', 'face', 'coping', 'deck', 'block', 'vault', 'brick', 'floor', 'steel', 'roof', 'sheet', 'gable', 'tiles', 'glazed', 'rail', 'timber', 'mesh'];
 
 /**
  * Every built body of the barrage, as lists of geometries by material key. The world merges each list into meshes
  * (`phys: 'ground'`). Keys: concrete (walls, piers), face (the wall's two great faces, board-marked), coping (parapet tops,
  * lintels), deck (the deck's top), block (gate houses' block walls), vault (inside a chamber), brick (a vault's courses),
- * floor (rooms' floor slabs), steel (beams, stanchions, trusses), roof (sheeting), rail (railings), timber, mesh (the cage),
- * wet and salt (the water's line on every face standing in brine).
+ * floor (rooms' floor slabs), steel (beams, stanchions, trusses), roof (sheeting), rail (railings), timber, mesh (the cage).
+ * The water's line on a face standing in brine is the skin's (`skin.js` `applyWear`).
  */
 export function buildBarrage(plan) {
   const G = Object.fromEntries(BARRAGE_KEYS.map(k => [k, []]));
@@ -370,7 +261,9 @@ export function buildBarrage(plan) {
   const cageBand = { minX: cage.rect.minX - T, maxX: cage.rect.maxX + T, minZ: cage.rect.minZ - T, maxZ: cage.rect.maxZ + T };
 
   /* ---- the deck: its slab, over the wall from the road's parapet to the east face, from the north yard to the south. */
-  for (const [z0, z1] of pieces(YARD_N.maxZ, WALL.south - T, [], 32)) put('deck', span(WALL.deckW, WALL.east - T, DECK - DECK_SLAB, DECK, z0, z1, 3));
+  // It is cut round the control tower and stops at the turbine hall, which stand down through it.
+  const TW = { x: TOWER.maxX + TOWER.wall, z0: TOWER.minZ - TOWER.wall, z1: TOWER.maxZ + TOWER.wall }, HZ = HALL.minZ - HALL.wall;
+  for (const [x0, z0, z1] of [[WALL.deckW, YARD_N.maxZ, TW.z0], [TW.x, TW.z0, TW.z1], ...pieces(TW.z1, HZ, [], 32).map(p => [WALL.deckW, ...p])]) put('deck', span(x0, WALL.east - T, DECK - DECK_SLAB, DECK, z0, z1, 3));
 
   /* ---- the east face: from the tailwater's bed (or the foot) to a kerb at the deck's edge, from the north yard (whose own
    * parapet is the face there) to the south, with the adit's mouth in it; a railing along the deck's edge on the kerb. */
@@ -387,7 +280,7 @@ export function buildBarrage(plan) {
     put('face', liftSpan(x0, x1, BASIN.bed - 0.3, GALLERY - 0.4, ADIT.minZ, ADIT.maxZ, 3));
     put('coping', copingUnits(x1 - 0.02, x1 + 0.16, GALLERY + 3.6, GALLERY + 3.95, ADIT.minZ - 0.4, ADIT.maxZ + 0.4, 1.2));
     // The railing: a post every 2 m, a mid rail and a top rail.
-    const xr = (x0 + x1) / 2, z0 = YARD_N.maxZ + 0.6, z1 = WALL.south - T - 0.1;
+    const xr = (x0 + x1) / 2, z0 = YARD_N.maxZ + 0.6, z1 = HZ - 0.1;
     const n = Math.round((z1 - z0) / 2);
     for (let i = 0; i <= n; i++) {
       const z = z0 + (z1 - z0) * i / n;
@@ -406,7 +299,8 @@ export function buildBarrage(plan) {
   });
   for (const w of plan.work.walls) {
     const v = plan.byId.get(w.volume);
-    if (!plan.openVols.includes(v)) continue;
+    // The pier has rails of its own (pier.js).
+    if (!plan.openVols.includes(v) || v.kind === 'pier') continue;
     // The east face is built whole above; the cage's sides are its own.
     if (w.side === 'minX' && Math.abs(w.plane - WALL.east) < 1e-6) continue;
     const along = w.side === 'minX' || w.side === 'maxX' ? 'z' : 'x';
@@ -452,11 +346,6 @@ export function buildBarrage(plan) {
       // Over a drop it is mass concrete like the great faces (board-marked, cast in lifts); elsewhere a cast wall.
       if (drop) put('face', liftSpan(x0, x1, bottom, top - 0.12, z0, z1));
       else put('concrete', span(x0, x1, bottom, top - 0.12, z0, z1, drop ? 3 : 2.4));
-      // Where the wall stands in brine: the water's line on its outer face, a dark wet band and the salt dried white over it.
-      if (drop) {
-        const W = px < WALL.west ? LAGOON.water : BASIN.water;
-        if (bottom < W - 0.3) waterline(put, along, dir, along === 'z' ? (dir < 0 ? x0 : x1) : (dir < 0 ? z0 : z1), a, b, W);
-      }
       put('coping', copingUnits(x0 - (along === 'z' ? 0.05 : 0), x1 + (along === 'z' ? 0.05 : 0), top - 0.12, top, z0 - (along === 'x' ? 0.05 : 0), z1 + (along === 'x' ? 0.05 : 0), 1.2));
       if (railed) {
         // Posts at each end and the middle of the length, a top rail and a mid rail following the floor's slope.
@@ -473,55 +362,8 @@ export function buildBarrage(plan) {
   }
 
   /* ---- the rooms, the passages, the gallery and the adit. */
-  for (const v of plan.roofed) buildShell(plan, v, put);
+  for (const v of plan.roofed) if (v.kind !== 'hall' && v.kind !== 'tower') buildShell(plan, v, put);   // those are hall.js's and tower.js's
   return G;
-}
-
-/**
- * The water's line on a face standing in brine: from a hand under the water to 0.55 m over it the concrete is dark and wet
- * (the tide works up and down it), and over that 0.3 m of salt dried white. `at` is the face's plane, `out` which way it looks.
- */
-function waterline(put, along, out, at, a, b, W) {
-  // The skin stands where the old box's outer face stood: 2.2 cm off the face, inside the same thin slab.
-  const plane = at + out * 0.022;
-  // The tide's reach wanders: the wet band's top a hand up or down along the face, the salt dried over it thicker where
-  // the spray lands. Seeded by position, so the same face always has the same line.
-  const wetTop = s => W + 0.55 + (fbm(s * 0.35, at * 0.1) - 0.5) * 0.36 + (fbm(s * 2.1, at * 0.3 + 5) - 0.5) * 0.08;
-  const saltTop = s => wetTop(s) + 0.1 + Math.max(0, fbm(s * 0.5 + 9, at * 0.2) - 0.32) * 0.5 + (fbm(s * 3.3, at + 2) - 0.5) * 0.05;
-  put('wet', tideStrip(along, out, plane, a, b, () => W - 0.1, wetTop));
-  put('salt', tideStrip(along, out, plane, a, b, wetTop, saltTop));
-}
-
-/**
- * One band of the water's line as a single sheet on a face's plane (at `plane`, looking `out` along x or z), from `a` to
- * `b` along it in 0.35 m steps, between `lo(s)` and `hi(s)`. Its uvs are in metres, as the barrage's.
- */
-function tideStrip(along, out, plane, a, b, lo, hi) {
-  const n = Math.max(1, Math.ceil((b - a) / 0.35));
-  const pos = [], nor = [], uv = [], idx = [];
-  const nx = along === 'z' ? out : 0, nz = along === 'z' ? 0 : out;
-  for (let i = 0; i <= n; i++) {
-    const s = a + (b - a) * i / n;
-    const y0 = lo(s), y1 = Math.max(y0 + 0.03, hi(s));
-    for (const y of [y0, y1]) {
-      if (along === 'z') pos.push(plane, y, s); else pos.push(s, y, plane);
-      nor.push(nx, 0, nz);
-      uv.push(s, y);
-    }
-  }
-  for (let i = 0; i < n; i++) {
-    const p = i * 2;
-    // Counter-clockwise seen from outside: (along, up) is right-handed about the normal for one side and not the other.
-    const ccw = along === 'z' ? out < 0 : out > 0;
-    if (ccw) idx.push(p, p + 2, p + 1, p + 1, p + 2, p + 3);
-    else idx.push(p, p + 1, p + 2, p + 1, p + 3, p + 2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setIndex(idx);
-  return g;
 }
 
 /** The walls of a roofed volume on its four sides, outside its rectangle, from under its floor to `top`, cut for its openings. */
@@ -543,7 +385,7 @@ function sideWalls(v, put, { key = 'vault', top, base, thick = WALL_T, lintel = 
 }
 
 /** A floor slab over a rectangle, its top at `y`. */
-const floorSlab = (put, r, y, d = 0.3) => put('floor', span(r.minX, r.maxX, y - d, y, r.minZ, r.maxZ, 1.8));
+const floorSlab = (put, r, y, d = 0.3, key = 'floor') => put(key, span(r.minX, r.maxX, y - d, y, r.minZ, r.maxZ, 1.8));
 
 /** Every roofed volume's shell: floor, walls, roof, by its kind and (for a room) its `shell`. */
 function buildShell(plan, v, put) {
@@ -586,7 +428,7 @@ function buildShell(plan, v, put) {
   if (room.level === CREST) { buildGateHouse(plan, room, put); return; }
   if (room.shell === 'cage') { buildCage(room, put); return; }
   // A cell chamber in the wall.
-  floorSlab(put, r, L);
+  floorSlab(put, r, L, 0.3, room.shell === 'vault' ? 'floor' : 'tiles');
   sideWalls(v, put, { key: 'vault', top: under, base: L - 0.4, thick: room.doorT });
   const top = L + room.top;
   const midX = (r.minX + r.maxX) / 2, midZ = (r.minZ + r.maxZ) / 2;
@@ -602,7 +444,7 @@ function buildShell(plan, v, put) {
       const geo = block(r.maxX - r.minX, th, chord, 0, 0, 0, 1.2);
       geo.rotateX(a);
       geo.translate(midX, y, midZ + off);
-      put('brick', geo);
+      put('glazed', geo);
     }
     // The spandrels over the vault, up to the deck's slab.
     put('vault', span(r.minX - 0.01, r.maxX + 0.01, top + 0.34, under, r.minZ - 0.01, r.maxZ + 0.01, 2.4));
@@ -635,6 +477,18 @@ function buildShell(plan, v, put) {
   for (const x of [r.minX + (r.maxX - r.minX) / 3, r.minX + 2 * (r.maxX - r.minX) / 3]) put('vault', span(x - 0.25, x + 0.25, top - 0.5, top, r.minZ, r.maxZ, 2.4));
 }
 
+/** A flat outline ([u, y], anticlockwise) stood up as a wall from a to b along `axis`: a gable, a rake. */
+function prism(axis, a, b, pts) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: b - a, bevelEnabled: false }).translate(0, 0, a);
+  if (axis === 'x') {
+    g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1));
+    for (const t of Object.values(g.attributes)) for (let i = 0; i < t.count; i += 3) for (let k = 0; k < t.itemSize; k++) { const q = t.array[(i + 1) * t.itemSize + k]; t.array[(i + 1) * t.itemSize + k] = t.array[(i + 2) * t.itemSize + k]; t.array[(i + 2) * t.itemSize + k] = q; }
+    g.computeVertexNormals();
+  }
+  g.setIndex([...Array(g.attributes.position.count).keys()]);
+  return metricUV(g);
+}
+
 /**
  * A GATE HOUSE on the crest: it stands off the road's west side on a pier in the lagoon. Concrete block walls; its front wall is
  * on the road's parapet line, its door through it. Room 1 is gabled (ridge east and west); room 2 is a lean-to rising to the
@@ -646,9 +500,6 @@ function buildGateHouse(plan, room, put) {
   // The pier: from the lagoon's bed to under the floor, a little wider than the house, with a cutwater facing the lagoon.
   put('concrete', span(r.minX - T - 0.6, r.maxX, LAGOON.bed - 2.2, L - 0.3, r.minZ - T - 0.6, r.maxZ + T + 0.6, 3));
   put('coping', copingUnits(r.minX - T - 0.7, r.maxX, L - 0.3, L - 0.18, r.minZ - T - 0.7, r.maxZ + T + 0.7, 1.2));
-  waterline(put, 'z', -1, r.minX - T - 0.6, r.minZ - T - 0.6, r.maxZ + T + 0.6, LAGOON.water);
-  waterline(put, 'x', -1, r.minZ - T - 0.6, r.minX - T - 0.6, r.maxX, LAGOON.water);
-  waterline(put, 'x', 1, r.maxZ + T + 0.6, r.minX - T - 0.6, r.maxX, LAGOON.water);
   floorSlab(put, r, L, 0.12);
   const eave = L + room.top, ridge = L + room.ridge;
   const win = room.window;
@@ -681,14 +532,9 @@ function buildGateHouse(plan, room, put) {
       geo.translate((X0 + X1) / 2, (eave + ridge) / 2 + 0.12, midZ + s * halfW / 2);
       put('roof', geo);
     }
-    for (const [gx0, gx1] of [[r.minX - T, r.minX], [r.maxX, r.maxX + T]]) {
-      const steps = 6;
-      for (let i = 0; i < steps; i++) {
-        const y0 = eave + (ridge - eave) * i / steps, y1 = eave + (ridge - eave) * (i + 1) / steps;
-        const hw = (r.maxZ - r.minZ) / 2 * (1 - (i + 1) / steps) + T * 0.5;
-        put('block', span(gx0, gx1, y0, y1, midZ - hw, midZ + hw, 2.4));
-      }
-    }
+    for (const [gx0, gx1] of [[r.minX - T, r.minX], [r.maxX, r.maxX + T]]) put('gable', prism('x', gx0, gx1, [[r.minZ - T, eave], [r.maxZ + T, eave], [r.maxZ + T, eave + 0.1], [midZ, ridge - 0.02], [r.minZ - T, eave + 0.1]]));
+    // Boards under the copper, seen from inside.
+    for (const s of [-1, 1]) { const g2 = block(X1 - X0 - 0.5, 0.04, len - 0.2, 0, 0, 0); g2.rotateX(s * ang); g2.translate((X0 + X1) / 2, (eave + ridge) / 2 + 0.035, midZ + s * halfW / 2); put('timber', g2); }
     // Steel trusses across the room every 3.2 m: a bottom chord at the eaves, two rafters, a king post, two struts.
     const n = Math.round((r.maxX - r.minX) / 3.2);
     for (let i = 1; i < n; i++) {
@@ -711,12 +557,9 @@ function buildGateHouse(plan, room, put) {
     geo.rotateZ(-ang);
     geo.translate((X0 + X1) / 2, (eave + ridge) / 2 + 0.12, midZ);
     put('roof', geo);
-    const steps = 6;
-    for (let i = 0; i < steps; i++) {
-      const xa = r.minX + (r.maxX - r.minX) * i / steps, xb = r.minX + (r.maxX - r.minX) * (i + 1) / steps;
-      const ya = eave + rise * ((X1 - xa) / run);
-      for (const [za, zb] of [[r.minZ - T, r.minZ], [r.maxZ, r.maxZ + T]]) put('block', span(xa, xb, eave, ya, za, zb, 2.4));
-    }
+    const under = x => eave + rise * ((X1 - x) / run) - 0.02;
+    for (const [za, zb] of [[r.minZ - T, r.minZ], [r.maxZ, r.maxZ + T]]) put('gable', prism('z', za, zb, [[r.minX, eave], [r.maxX, eave], [r.maxX, Math.max(eave + 0.01, under(r.maxX))], [r.minX, under(r.minX)]]));
+    { const g2 = block(len - 0.3, 0.04, Z1 - Z0 - 0.5, 0, 0, 0, 1, { swap: true }); g2.rotateZ(-ang); g2.translate((X0 + X1) / 2, (eave + ridge) / 2 + 0.035, midZ); put('timber', g2); }
     for (const z of [r.minZ + (r.maxZ - r.minZ) / 3, r.minZ + 2 * (r.maxZ - r.minZ) / 3]) {
       const g2 = block(len - 0.6, 0.3, 0.14, 0, 0, 0, 1);
       g2.rotateZ(-ang);
@@ -786,35 +629,7 @@ function buildCage(room, put) {
   const geo = block(len, 0.08, r.maxZ - r.minZ + 2 * T + 0.5, 0, 0, 0, 1.8, { swap: true });
   geo.rotateZ(-ang);
   geo.translate((r.minX - T + r.maxX + T) / 2 + 0.3, (eave + ridge) / 2 + 0.04, (r.minZ + r.maxZ) / 2);
-  put('roof', geo);
-}
-
-/* ================================================================== water */
-
-/**
- * The lagoon's brine and the tailwater, as two sheets. The lagoon reaches from the wall's west face to the far shore; the
- * tailwater from the wall's east face over the basin and the flats. Each is cut into strips so a sheet never lies over a walk.
- */
-export function buildWaterGeometry(plan) {
-  const sheet = (x0, x1, z0, z1, y) => {
-    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, 1, 1);
-    g.rotateX(-Math.PI / 2);
-    const uv = g.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / 14, (z0 + uv.getY(i) * (z1 - z0)) / 14);
-    g.translate((x0 + x1) / 2, y, (z0 + z1) / 2);
-    return g;
-  };
-  const lagoon = [
-    sheet(-900, YARD_N.minX - WALL_T - 0.3, -900, 900, LAGOON.water),
-    sheet(YARD_N.minX - WALL_T - 0.3, WALL.west - 0.3, YARD_N.maxZ + 0.3, YARD_S.maxZ + 0.3, LAGOON.water)
-  ];
-  const tail = [
-    sheet(APRON.maxX + WALL_T + 0.3, 900, -900, 900, BASIN.water),
-    sheet(RAMP.maxX + 0.9, APRON.maxX + WALL_T + 0.3, APRON.maxZ + 0.9, 900, BASIN.water)
-  ];
-  const a = mergeGeometries(lagoon), b = mergeGeometries(tail);
-  for (const g of [...lagoon, ...tail]) g.dispose();
-  return { lagoon: a, tail: b };
+  put('sheet', geo);
 }
 
 /** Merge a list of geometries into one (or null for none). */

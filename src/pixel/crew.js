@@ -245,8 +245,9 @@ export class PixelCrew {
     const def = m.def;
     const saga = session.getSaga ? session.getSaga() : { clues: [] };
     const cleared = new Set();
-    for (const c of this.members) for (const [id, sets] of Object.entries(c.def.talk?.afterBench || {})) {
-      if (sets && session.getLearnQuest?.(this.worldId, id)?.completedAt) cleared.add(id);
+    const prefix = `${this.worldId}/`;
+    for (const [k, v] of Object.entries(session.learn || {})) {
+      if (k.startsWith(prefix) && v?.completedAt) cleared.add(k.slice(prefix.length));
     }
     const turn = this.turns.get(m.id) || 0;
     const res = talkFor(def, {
@@ -264,6 +265,9 @@ export class PixelCrew {
     this.talking = m.id;
     openLineCard({
       name: def.name, role: def.role, lines: res.lines,
+      topics: res.topics,
+      askedIds: session.getNpcTopics(def.id),
+      onTopic: topicId => session.recordNpcTopic(def.id, topicId),
       onClose: () => {
         m.talking = false;
         if (this.talking === m.id) this.talking = null;

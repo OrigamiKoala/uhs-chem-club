@@ -22,7 +22,7 @@ import {
   FRAME_MS_60, FRAME_MS_30, FRAME_MS_15, IDLE_SOFT_MS, IDLE_DEEP_MS
 } from '../src/three/res-pace.js';
 import { castersMoved } from '../src/three/shadow-pace.js';
-const { installPreCompileContext, installSmoothDraws, warmCompile, linksOffFrame } = await import('../src/three/gpu/renderer.js');
+const { installPreCompileContext, installSmoothDraws, warmCompile, linksOffFrame, keepLinkingPrograms } = await import('../src/three/gpu/renderer.js');
 const { PostEffects, JITTER_SETTLE_FRAMES, STILL_AO_EVERY } = await import('../src/three/gpu/post.js');
 
 let failed = 0;
@@ -326,6 +326,31 @@ console.log('\nphone: nothing stalls the walk');
     for (let i = 0; i < 6; i++) await go(true);
     check(disposed === 3 && st.remade === 3, 'one that goes on failing is tried three times, not for ever', `tried ${disposed} times`);
     console.warn = say;
+  }
+
+  // 2c. A program whose material changes while it is still linking: three's own polling (the real WebGL backend, a GL that answers as a browser
+  //     does) must settle, and the program be deleted after it. It polled a deleted program for ever: the plate stayed up (2026-12-26).
+  {
+    const { default: WebGLBackend } = await import('../node_modules/three/src/renderers/webgl-fallback/WebGLBackend.js');
+    const raf = globalThis.requestAnimationFrame; globalThis.requestAnimationFrame = f => setTimeout(f, 1);
+    const run = async (guard, { drop = true } = {}) => {
+      let linked = false, bad = 0, setUp = 0; const dead = new Set(), b = new WebGLBackend();
+      b.parallel = { COMPLETION_STATUS_KHR: 1 }; b.state = { useProgram() {} }; b._setupBindings = () => { setUp++; };
+      b.gl = { LINK_STATUS: 2, createProgram: () => ({}), attachShader() {}, linkProgram() {}, deleteProgram: p => dead.add(p), getProgramParameter: p => { if (dead.has(p)) { bad++; return null; } return linked; } };
+      if (guard) keepLinkingPrograms(b);
+      const pipeline = { fragmentProgram: {}, vertexProgram: {} }, list = []; let settled = false, stop = false;
+      b.createRenderPipeline({ pipeline, getBindings: () => [] }, list); Promise.all(list).then(() => { settled = true; });
+      if (drop) b.destroyPipeline(pipeline);
+      linked = true;
+      const step = globalThis.requestAnimationFrame; await new Promise(r => setTimeout(r, 25));
+      globalThis.requestAnimationFrame = f => { if (!stop) step(f); }; stop = !settled; await new Promise(r => setTimeout(r, 5)); globalThis.requestAnimationFrame = step;
+      return { settled, bad, setUp, deleted: dead.size };
+    };
+    const now = await run(true), plain = await run(true, { drop: false }), before = await run(false);
+    check(now.settled && now.bad === 0 && now.setUp === 0 && now.deleted === 1, 'a program dropped while it links is waited for, then deleted, and nothing waits for ever', JSON.stringify(now));
+    check(plain.settled && plain.setUp === 1 && plain.deleted === 0, 'a program that is kept is linked and set up as before', JSON.stringify(plain));
+    check(!before.settled, 'three still needs this (it settles by itself now: `keepLinkingPrograms` can go)');
+    globalThis.requestAnimationFrame = raf;
   }
 
   // 3. On a phone the world's warm-up builds what is hidden too (a lead's item, a symptom), so it does not build in

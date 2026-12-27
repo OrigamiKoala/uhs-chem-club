@@ -1,141 +1,60 @@
 /**
- * brinewire/atmosphere.js — The sky over the copper marsh, and the light it throws.
+ * brinewire/atmosphere.js — The sky over the barrage, and the light and the air it throws.
  *
- * A dry, still late afternoon over a salt flat: the horizon is a pale straw-brown where the salt throws the light back,
- * deepening upward through a dusty grey-blue to a slate zenith, thin high streaks of cloud, and a low sun that is a
- * warm patch with no hard disc. The air does not shimmer. Nothing blooms. The same function is the fog colour and the
- * environment map the cladding and the water reflect. The sun's shadow box and the dome that follows the eye are
- * Ember Reach's own (`followErShadow`, `followCamera`): they know nothing about a particular world.
+ * Mid-morning, fair-weather cloud, a sun thirty-six degrees up in the east-south-east: it lights the wall's tall face, comes across the crest
+ * road, and falls through the turbine hall's windows onto the machines.
+ *
+ * ONE PHOTOGRAPH LIGHTS EVERYTHING. The sky is a photographed one (Poly Haven, CC0). It is what the player sees, what every surface is lit by
+ * (the environment map is drawn from it), what the water shows (`water.js`), and, blurred, what distance fades into. The sun light stands
+ * where that picture's sun is. The haze answers to `scene.fog.near/.far`, because the voyage closes it into a cloud deck on the way down.
+ *
+ * The sun's shadow box and the dome that follows the eye are Ember Reach's own (`followErShadow`, `followCamera`): they know nothing about a
+ * particular world. The painted sky this replaces is in `archive/2026-12-26/brinewire-before-photoreal/`.
  */
 
 import * as THREE from 'three';
 import { skyMaterial, uniforms } from '../gpu/sky.js';
+import { outputTransform } from '../gpu/renderer.js';
 import {
-  Fn, If, Loop, abs, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+  Fn, If, asin, atan, cameraPosition, clamp, dot, exp, float, length, max, mix, normalize, output, positionWorld, reference, renderGroup, smoothstep, texture, vec2, vec3, vec4
 } from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { picture } from './pictures.js';
 export { followErShadow as followBwShadow, followCamera } from '../ember/atmosphere.js';
 
-/** Toward the sun: west-south-west, fourteen degrees up. */
-export const BRINEWIRE_SUN = new THREE.Vector3(-0.8, 0.3, 0.5).normalize();
+/** Toward the sun: east-south-east, thirty-six degrees up. The hall's windows and the cover's openings are laid out for it. */
+export const BRINEWIRE_SUN = new THREE.Vector3(0.76, 0.588, 0.28).normalize();
 
-export const BWSKY = {
-  zenith: new THREE.Color('#566a78'),
-  upper: new THREE.Color('#8a9ba3'),
-  horizon: new THREE.Color('#c9bb9c'),
-  haze: new THREE.Color('#d1c6aa'),
-  ground: new THREE.Color('#9b917c'),
-  sunGlow: new THREE.Color('#f1d8a4'),
-  veilLit: new THREE.Color('#dbd2bd'),
-  veilBody: new THREE.Color('#8d98a0')
+export const BWSKY = { horizon: new THREE.Color('#b9c3cc'), sun: new THREE.Color('#fff1dc') };
+
+export const bwSkyUniforms = uniforms({ uBwSun: BRINEWIRE_SUN, uBwSunCol: BWSKY.sun, uBwTime: 0 });
+const U = bwSkyUniforms;
+
+/** sky.jpg holds sqrt(L / SKY_MAX) (tools/scans/prep_brinewire.py); its sun is at u SKY_SUN_U, at the world's own height. */
+const SKY_MAX = 6;
+const SKY_SUN_U = 0.595;
+const SKY_TURN = SKY_SUN_U - (Math.atan2(BRINEWIRE_SUN.z, BRINEWIRE_SUN.x) / (2 * Math.PI) + 0.5);
+
+/** The photographed sky's light along `d` (a unit vector node), linear. `level` picks a blurred copy (each step halves the picture). */
+export const skyLight = (d, level = 0) => {
+  const u = atan(d.z, d.x).div(2 * Math.PI).add(0.5 + SKY_TURN);
+  const v = asin(clamp(d.y, 0.0, 1.0)).div(Math.PI / 2);
+  const c = texture(picture('sky'), vec2(u, v.mul(0.996).add(0.002))).level(level).rgb;
+  return c.mul(c).mul(SKY_MAX);
 };
+/** The light the air itself sends along `d`: the low sky with its clouds blurred away. */
+export const bwAir = d => skyLight(normalize(vec3(d.x, max(d.y, 0.0).mul(0.6).add(0.05), d.z)), 5);
 
-export const bwSkyUniforms = uniforms({
-  uBwTime: 0,
-  uBwSun: BRINEWIRE_SUN,
-  uBwZenith: BWSKY.zenith,
-  uBwUpper: BWSKY.upper,
-  uBwHorizon: BWSKY.horizon,
-  uBwHaze: BWSKY.haze,
-  uBwGround: BWSKY.ground,
-  uBwSunGlow: BWSKY.sunGlow,
-  uBwVeilLit: BWSKY.veilLit,
-  uBwVeilBody: BWSKY.veilBody
-});
+const bwSky = d => Fn(() => {
+  const col = mix(bwAir(d), skyLight(d), smoothstep(0.0, 0.07, d.y)).toVar();
+  const mu = dot(d, U.uBwSun);
+  col.addAssign(U.uBwSunCol.mul(smoothstep(0.99985, 0.99995, mu).mul(9.0).add(smoothstep(0.985, 0.9999, mu).pow(3.0).mul(1.1))));
+  return col;
+})();
 
-// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
-const { uBwTime, uBwSun, uBwZenith, uBwUpper, uBwHorizon, uBwHaze, uBwGround, uBwSunGlow, uBwVeilLit, uBwVeilBody } = bwSkyUniforms;
-const bwHash = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
-	p.addAssign( dot( p, p.add( 45.32 ) ) );
-
-	return fract( p.x.mul( p.y ) );
-
-} ).setLayout( {
-	name: 'bwHash',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const bwNoise = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
-	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
-
-	return mix( mix( bwHash( i ), bwHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( bwHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), bwHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
-
-} ).setLayout( {
-	name: 'bwNoise',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const bwFbm = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
-
-	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
-
-		s.addAssign( a.mul( bwNoise( p ) ) );
-		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
-		a.mulAssign( 0.5 );
-
-	} );
-
-	return s;
-
-} ).setLayout( {
-	name: 'bwFbm',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const bwAir = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const hp = float( max( d.y, 0.0 ) ).toVar();
-	const mu = float( max( dot( d, uBwSun ), 0.0 ) ).toVar();
-	const col = vec3( mix( uBwHorizon, uBwUpper, smoothstep( 0.0, 0.36, pow( hp, 0.75 ) ) ) ).toVar();
-	col.assign( mix( col, uBwZenith, smoothstep( 0.35, 1.0, hp ) ) );
-	col.assign( mix( col, uBwHaze, exp( abs( d.y ).negate().mul( 12.0 ) ).mul( 0.6 ) ) );
-	col.addAssign( uBwSunGlow.mul( pow( mu, 4.0 ).mul( 0.2 ).add( pow( mu, 22.0 ).mul( 0.25 ) ).add( pow( mu, 140.0 ).mul( 0.12 ) ) ) );
-
-	return col;
-
-} );
-
-const bwSky = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const col = vec3( bwAir( d ) ).toVar();
-
-	If( d.y.greaterThan( 0.0 ), () => {
-
-		const p = vec2( d.xz.div( d.y.add( 0.1 ).mul( 1.2 ) ).add( vec2( uBwTime.mul( 0.008 ), uBwTime.negate().mul( 0.003 ) ) ) ).toVar();
-		const cover = float( smoothstep( 0.3, 0.62, bwFbm( p ).mul( 0.8 ).add( bwFbm( p.mul( 2.6 ).add( 5.0 ) ).mul( 0.3 ) ) ) ).toVar();
-		cover.mulAssign( smoothstep( 0.0, 0.08, d.y ).mul( 0.8 ) );
-		const veil = vec3( mix( uBwVeilBody, uBwVeilLit, smoothstep( float( - 0.2 ), 0.9, dot( d, uBwSun ) ) ) ).toVar();
-		col.assign( mix( col, veil, cover.mul( 0.55 ) ) );
-		col.assign( mix( col, bwAir( d ), exp( d.y.negate().mul( 10.0 ) ).mul( 0.5 ) ) );
-
-	} );
-
-	return mix( col, uBwGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, d.y ) ) );
-
-} );
-
-export function createBwSkyDome(radius = 900) {
-  const mat = skyMaterial(d => bwSky(d), { name: 'brinewire-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+export function createBwSkyDome(radius = 900, { sun = true } = {}) {
+  const mat = skyMaterial(d => (sun ? bwSky(d) : mix(bwAir(d), skyLight(d), smoothstep(0.0, 0.07, d.y))), { name: 'brinewire-sky' });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'brinewire-sky';
   dome.frustumCulled = false;
   dome.renderOrder = SKY_RENDER_ORDER;     // drawn last of the opaques (sky-order.js)
@@ -144,10 +63,24 @@ export function createBwSkyDome(radius = 900) {
   return dome;
 }
 
-/** The sun (the only shadow) and a hemisphere fill: dusty sky above, the dry mud's bounce below. */
+/** The scene's fog (`scene.fogNode`): sea haze in the colour of the sky along the view, mixed in after tone mapping as three's fog is. */
+export function bwFogNode(scene) {
+  const near = reference('near', 'float', scene.fog).setGroup(renderGroup), far = reference('far', 'float', scene.fog).setGroup(renderGroup);
+  return Fn(() => {
+    const rgb = output.rgb.toVar();
+    const V = positionWorld.sub(cameraPosition).toVar(), dist = length(V).toVar(), d = V.div(max(dist, 1e-4)).toVar();
+    const f = max(dist.sub(near), 0.0).div(max(far.sub(near), 1.0)).toVar();
+    // It lies low: what stands high in the distance is clearer than its foot.
+    const amt = f.mul(0.9).add(f.mul(f).mul(1.2)).mul(mix(float(1.0), float(0.62), smoothstep(10.0, 120.0, positionWorld.y)));
+    const k = float(1.0).sub(exp(amt.negate())).toVar();
+    If(k.greaterThan(0.003), () => { rgb.assign(mix(rgb, outputTransform(bwAir(d)), k)); });
+    return vec4(rgb, output.a);
+  })();
+}
+
+/** The sun (the only shadow) and a little fill for what the environment map cannot see: light thrown up off the pale concrete and the water. */
 export function createBwLights({ shadows }) {
-  // Realism pass: more of the light from the sun and less from an even fill, so faces turned from it read as shade.
-  const key = new THREE.DirectionalLight(new THREE.Color('#f4e3bd'), 2.25);
+  const key = new THREE.DirectionalLight(BWSKY.sun.clone(), 4.5);
   key.position.copy(BRINEWIRE_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -158,19 +91,18 @@ export function createBwLights({ shadows }) {
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  // The sky's fill is cooler and brighter than the bounce off the grey-brown concrete and mud below it, so an underside
-  // or a wall's foot is darker than its top (it was one even grey).
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#c4cdd1'), new THREE.Color('#6a6150'), 1.0);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#b6c4d2'), new THREE.Color('#6f6a5c'), 0.45);
   return { key, hemi };
 }
 
-/** The sky rendered into a cube and filtered, for the cladding and the water to reflect. */
+/** The sky rendered into a cube and filtered, for every surface to stand in. */
 export function createBwEnvironment(renderer) {
   if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
-  const dome = createBwSkyDome(100);
+  const dome = createBwSkyDome(100, { sun: false });
   envScene.add(dome);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9a9078').multiplyScalar(0.6) }));
+  // What lies under the horizon: pale concrete at hand, water and marsh beyond.
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(95, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.22, 0.225, 0.20) }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;
   envScene.add(floor);

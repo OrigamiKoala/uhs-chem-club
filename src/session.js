@@ -33,6 +33,8 @@ const MARKS_KEY = 'avalon_clean_stages';
 const NOTEBOOK_KEY = 'avalon_notebook';
 const PRACTICE_KEY = 'avalon_practice';
 const STATE_META_KEY = 'avalon_state_meta';
+const INBOX_READ_KEY = 'avalon_inbox_read';
+const NPC_TOPICS_KEY = 'avalon_npc_topics';
 /** Per-device UI toggles: never synced, or closing a hologram here would close it everywhere. */
 const DEVICE_FLAG = /HoloClosed$/;
 
@@ -48,7 +50,8 @@ const GUEST_SAVE_KEY = 'avalon_guest_save';
 /** Every per-player key a guest's save is made of. */
 const GUEST_KEYS = [
   USER_KEY, 'avalon_xp', 'avalon_level', 'avalon_q1_stage_reached', LEARN_KEY,
-  FLAGS_KEY, NOTEBOOK_KEY, PRACTICE_KEY, STATE_META_KEY, COMMENDATIONS_KEY, LOADOUT_KEY, MARKS_KEY
+  FLAGS_KEY, NOTEBOOK_KEY, PRACTICE_KEY, STATE_META_KEY, COMMENDATIONS_KEY, LOADOUT_KEY, MARKS_KEY,
+  INBOX_READ_KEY, NPC_TOPICS_KEY
 ];
 
 export {
@@ -119,6 +122,8 @@ class SessionManager {
     this.commendations = [];
     this.cleanStages = [];
     this.loadout = {};
+    this.inboxRead = [];
+    this.npcTopics = [];
     // When a 'latest'-mode section (loadout, settings) was last changed here.
     this.stateMeta = { loadoutAt: 0, settingsAt: 0 };
     // sync.js sets this; the session never imports the network layer.
@@ -181,9 +186,15 @@ class SessionManager {
       if (pr) this.practice = JSON.parse(pr) || {};
       const meta = localStorage.getItem(STATE_META_KEY);
       if (meta) this.stateMeta = { ...this.stateMeta, ...JSON.parse(meta) };
+      const ir = localStorage.getItem(INBOX_READ_KEY);
+      if (ir) this.inboxRead = JSON.parse(ir) || [];
+      const nt = localStorage.getItem(NPC_TOPICS_KEY);
+      if (nt) this.npcTopics = JSON.parse(nt) || [];
     } catch (e) {}
     if (!Array.isArray(this.notebook)) this.notebook = [];
     if (!this.practice || typeof this.practice !== 'object') this.practice = {};
+    if (!Array.isArray(this.inboxRead)) this.inboxRead = [];
+    if (!Array.isArray(this.npcTopics)) this.npcTopics = [];
   }
 
   /** Read the cached profile, XP, inventory and quest progress from localStorage. */
@@ -630,10 +641,73 @@ class SessionManager {
   markLearnQuestComplete(worldId, questId) {
     const key = this.learnKey(worldId, questId);
     const rec = this.learn[key] || { stages: [], completedAt: null };
+    const wasComplete = Boolean(rec.completedAt);
     if (!rec.completedAt) rec.completedAt = new Date().toISOString();
     this.learn[key] = rec;
     this.saveLearn();
     this.notify();
+    if (!wasComplete && typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      try {
+        window.dispatchEvent(new CustomEvent('inbox:quest-complete', { detail: { worldId, questId, questKey: key } }));
+      } catch (e) {}
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     INBOX & NPC CONVERSATION TOPICS
+     --------------------------------------------------------------- */
+  isInboxRead(msgId) {
+    return Array.isArray(this.inboxRead) && this.inboxRead.includes(msgId);
+  }
+
+  markInboxRead(msgId) {
+    if (!msgId || this.isInboxRead(msgId)) return false;
+    if (!Array.isArray(this.inboxRead)) this.inboxRead = [];
+    this.inboxRead.push(msgId);
+    try { localStorage.setItem(INBOX_READ_KEY, JSON.stringify(this.inboxRead)); } catch (e) {}
+    this.markStateDirty();
+    this.notify();
+    return true;
+  }
+
+  markAllInboxRead(msgIds) {
+    if (!Array.isArray(this.inboxRead)) this.inboxRead = [];
+    let added = 0;
+    for (const id of msgIds || []) {
+      if (id && !this.inboxRead.includes(id)) {
+        this.inboxRead.push(id);
+        added++;
+      }
+    }
+    if (added) {
+      try { localStorage.setItem(INBOX_READ_KEY, JSON.stringify(this.inboxRead)); } catch (e) {}
+      this.markStateDirty();
+      this.notify();
+    }
+    return added;
+  }
+
+  getNpcTopics(npcId) {
+    const prefix = `${npcId}:`;
+    const out = new Set();
+    for (const entry of this.npcTopics || []) {
+      if (typeof entry === 'string' && entry.startsWith(prefix)) {
+        out.add(entry.slice(prefix.length));
+      }
+    }
+    return out;
+  }
+
+  recordNpcTopic(npcId, topicId) {
+    if (!npcId || !topicId) return false;
+    const key = `${npcId}:${topicId}`;
+    if (!Array.isArray(this.npcTopics)) this.npcTopics = [];
+    if (this.npcTopics.includes(key)) return false;
+    this.npcTopics.push(key);
+    try { localStorage.setItem(NPC_TOPICS_KEY, JSON.stringify(this.npcTopics)); } catch (e) {}
+    this.markStateDirty();
+    this.notify();
+    return true;
   }
 
   /* ---------------------------------------------------------------
@@ -825,6 +899,8 @@ class SessionManager {
         notebook: { at, mode: 'union', v: this.notebook.slice() },
         practice: { at, mode: 'union', v: this.practice },
         progression: { at, mode: 'union', v: { commendations: (this.commendations || []).slice(), cleanStages: (this.cleanStages || []).slice() } },
+        inboxRead: { at, mode: 'union', v: (this.inboxRead || []).slice() },
+        npcTopics: { at, mode: 'union', v: (this.npcTopics || []).slice() },
         loadout: { at: this.stateMeta.loadoutAt || 0, mode: 'latest', v: this.loadout || {} },
         settings: { at: this.stateMeta.settingsAt || 0, mode: 'latest', v: { sound: this.sound, reduceMotion: this.reduceMotion } }
       }
@@ -868,6 +944,20 @@ class SessionManager {
     if (Array.isArray(nb)) {
       for (const id of nb) if (!this.notebook.includes(id)) this.notebook.push(id);
       try { localStorage.setItem(NOTEBOOK_KEY, JSON.stringify(this.notebook)); } catch (e) {}
+    }
+
+    const ir = val('inboxRead');
+    if (Array.isArray(ir)) {
+      if (!Array.isArray(this.inboxRead)) this.inboxRead = [];
+      for (const id of ir) if (id && !this.inboxRead.includes(id)) this.inboxRead.push(id);
+      try { localStorage.setItem(INBOX_READ_KEY, JSON.stringify(this.inboxRead)); } catch (e) {}
+    }
+
+    const nt = val('npcTopics');
+    if (Array.isArray(nt)) {
+      if (!Array.isArray(this.npcTopics)) this.npcTopics = [];
+      for (const id of nt) if (id && !this.npcTopics.includes(id)) this.npcTopics.push(id);
+      try { localStorage.setItem(NPC_TOPICS_KEY, JSON.stringify(this.npcTopics)); } catch (e) {}
     }
 
     const pr = val('practice');
@@ -972,6 +1062,8 @@ class SessionManager {
     this.commendations = [];
     this.cleanStages = [];
     this.loadout = {};
+    this.inboxRead = [];
+    this.npcTopics = [];
     this.stateMeta = { loadoutAt: 0, settingsAt: 0 };
     this.lastRemoteState = null;
   }
@@ -995,7 +1087,7 @@ class SessionManager {
     // school computer must not hand one student's flags, notebook or practice
     // record to the next. The server holds the master copy and restores it at
     // the next sign-in.
-    for (const k of [FLAGS_KEY, NOTEBOOK_KEY, PRACTICE_KEY, STATE_META_KEY, COMMENDATIONS_KEY, LOADOUT_KEY, MARKS_KEY]) {
+    for (const k of [FLAGS_KEY, NOTEBOOK_KEY, PRACTICE_KEY, STATE_META_KEY, COMMENDATIONS_KEY, LOADOUT_KEY, MARKS_KEY, INBOX_READ_KEY, NPC_TOPICS_KEY]) {
       try { localStorage.removeItem(k); } catch (e) {}
     }
     this.notify();

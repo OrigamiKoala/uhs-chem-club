@@ -16,44 +16,51 @@
  *   getTerrainHeight(x, z), benchAnchor(questId), setBenchDeployed(questId, on),
  *   setSiteComplete(questId, complete), routeTo(siteId, from, to), update(delta, cameraPos), dispose()
  *
- * WHERE EVERYTHING LIVES
- *   brinewire/barrage-plan.js  the wall, the walks, the rooms, the cover, the way: pure data
- *   brinewire/terrain.js       the land round it, the wall's concrete, the walks' paving, every room's shell, the water
- *   brinewire/stations.js      the six hosts (host-plan.js says which room each furnishes)
- *   brinewire/plant.js         the ramp's and the gallery's lamps, the outfalls, the deck, the switchyard, the far country
- *   brinewire/atmosphere.js    the sky, the sun, the environment
- * laid out by `tools/gen-brinewire-layout.mjs`. (The first build, two columns of hosts either side of a plank spine over a
- * field of pools, is in `archive/2026-11-17/site-brinewire/`.)
+ * WHERE EVERYTHING LIVES (`src/three/brinewire/`)
+ *   barrage-plan.js            the wall, the walks, the rooms, the hall, the tower, the pier, the cover, the way: pure data
+ *   terrain.js                 the wall's concrete, the walks' paving, the six rooms' shells
+ *   land.js, land-grid.js      the weathered country round it, and the sheets of water
+ *   hall.js, tower.js, pier.js the turbine hall, the control tower, the lagoon pier: walked into, no bench in them
+ *   deck.js, spillway.js, dredger.js, lines.js, far.js, road.js, clutter.js, growth.js   what is seen from the walk
+ *   stations.js                the six hosts (host-plan.js says which room each furnishes)
+ *   plant.js                   the ramp's and the gallery's lamps, and the list of everything above
+ *   atmosphere.js, water.js    the photographed sky and its light; the two waters and the falls
+ *   pictures.js, skin.js       the photographs (CC0, `public/textures/brinewire/LICENSE.md`) and how they are worn
+ * laid out by `tools/gen-brinewire-layout.mjs`. (Two earlier builds: `archive/2026-11-17/site-brinewire/`, and the painted one this
+ * replaced, `archive/2026-12-26/brinewire-before-photoreal/`.)
  *
  * THE RULES IT KEEPS: nothing occupies the same space as anything else; a site faces the door the player walks in by; there is
  * one floor (the deck over the gallery is a body, never walked); ONLY LAMPS ARE LIT (a lamp is a `lampMark` in the lamp pool);
  * what never moves is baked. INSIDE A ROOM THE SUN IS TAKEN AWAY: the cover mask (`lib/cover.js`) covers every room, passage, the
- * adit and the gallery, on a phone too; the low sun comes into the gate houses only through their west windows.
+ * adit, the gallery, the hall and the control room, on a phone too; the sun comes in only by the openings the plan lists.
  */
 
 import * as THREE from 'three';
 import brinewireData from './world-data/brinewire.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d, addWorldVariation } from './materials/pbr-kit.js';
-import { addPatch, liveTexture, slotUv } from './gpu/patch.js';
+import { texSize, mergeStatic, consolidateStatic, canvas2d } from './materials/pbr-kit.js';
 import {
-  float, vec3, vec4, uniform, positionWorld, normalViewGeometry, normalize, cross, dFdx, dFdy, abs, smoothstep, mix, max, select
-} from 'three/tsl';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
-import { saltMud, brineWater, pourConcrete } from './materials/brinewire-textures.js';
-import {
-  createBwSkyDome, createBwLights, followBwShadow, createBwEnvironment, bwSkyUniforms, followCamera, BWSKY, BRINEWIRE_SUN
+  createBwSkyDome, createBwLights, followBwShadow, createBwEnvironment, bwSkyUniforms, bwFogNode, followCamera, BWSKY, BRINEWIRE_SUN
 } from './brinewire/atmosphere.js';
-import { makeBarragePlan } from './brinewire/barrage-plan.js';
-import { makeBrinewireField, buildGroundGeometry, buildPaving, buildBarrage, buildWaterGeometry, mergeList } from './brinewire/terrain.js';
+import { wearSkin, applyWear, SKIN_MEAN } from './brinewire/skin.js';
+import { fetchSkins } from './brinewire/pictures.js';
+import { barrageWater, whiteWater } from './brinewire/water.js';
+import { buildLandGeometry, landMaterial, buildWaterGeometry } from './brinewire/land.js';
+import { LevelMirror } from './gpu/mirror.js';
+import { makeBarragePlan, LAGOON, BASIN, WALL, GALLERY, DECK, ADIT, HALL } from './brinewire/barrage-plan.js';
+import { gather } from './brinewire/build.js';
+import { makeBrinewireField, buildPaving, buildBarrage, mergeList } from './brinewire/terrain.js';
 import * as PLANT from './brinewire/plant.js';
 import { HOST_BUILDERS } from './brinewire/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
+import { kit, isLite } from './lib/lite.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+
+const _eye = new THREE.Vector3();
 
 /** Landmarks that are round, or turn themselves: their group is never turned. */
 const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
@@ -87,46 +94,8 @@ function expandedMetal(S = 128) {
   return t;
 }
 
-/**
- * THE GROUND'S CLIFFS. The ground mesh is laid out from above (uv x / 7, z / 7) and its normals are held upright where it
- * steps, so on a headland's cut face the texture smears down the face in stripes. This patch takes the face's true slope
- * from the screen-space derivatives of the world position and, where it is steep, samples the colour map from the side
- * (z or x against height, in the same metres); the shading normal is left as it was.
- */
-function steepGround(material) {
-  if (material.userData.bwSteep) return material;
-  material.userData.bwSteep = true;
-  let k = null;
-  // The face's true slope, from the screen-space derivatives of the world position.
-  const steepK = () => k || (k = (() => {
-    const gn = normalize(cross(dFdx(positionWorld), dFdy(positionWorld))).toVar('bwGn');
-    return { gn, k: smoothstep(0.45, 0.8, float(1.0).sub(abs(gn.y))).toVar('bwSteepK') };
-  })());
-  // On a cliff the anti-tile sample would still read the smeared top-down uv: it is dropped there.
-  Object.defineProperty(material.userData, 'antiTileMask', { value: () => steepK().k, enumerable: false });
-  addPatch(material, {
-    key: 'bwSteep',
-    share: '',
-    setup() { k = null; },
-    // Steep, the map is read from the side (z or x against height, in the same metres): the colour so far is scaled
-    // by the side sample over the top-down one, which is the side sample with every other patch's tint kept.
-    color(c, m) {
-      if (!m.map) return c;
-      const { gn, k: sk } = steepK();
-      const side = select(abs(gn.x).greaterThan(abs(gn.z)), positionWorld.zy, positionWorld.xy).div(7.0);
-      const top = liveTexture(m, 'map', slotUv(m, 'map'));
-      const cliff = liveTexture(m, 'map', mapMatrix(m).mul(vec3(side, 1.0)).xy);
-      return c.mul(mix(vec4(1.0), cliff.div(max(top, vec4(0.02))), sk));
-    },
-    // ...and the photo's relief, which also reads the top-down uv, is flattened there.
-    normal: n => normalize(mix(n, normalViewGeometry, steepK().k))
-  });
-  material.needsUpdate = true;
-  return material;
-}
-
-const _I3 = new THREE.Matrix3();
-const mapMatrix = () => uniform(new THREE.Matrix3()).onObjectUpdate(({ material }) => (material.map ? material.map.matrix : _I3));
+/** The sky and the scanned shapes, which the world is built from: `stage.loadWorld` waits for them. */
+export { prepare } from './brinewire/pictures.js';
 
 export class BrinewireWorld {
   constructor(renderer = null) {
@@ -142,11 +111,15 @@ export class BrinewireWorld {
     this.siteColliders = [];
     this.landmarkNodes = [];
     this.movers = [];
+    this.works = [];
     this.elapsed = 0;
+    this.scene.userData.beforeDraw = (renderer, camera) => this.mirrorWater(renderer, camera);
     this.benchesOpen = 0;
     // The lagoon, the flats and the headlands run to the horizon on their own; the voyage must not lay a ring over them.
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // A phone, or a browser without WebGPU, gets the same barrage made lighter (`lib/lite.js`).
+    this.lite = kit.lite = isLite(renderer);
     // BUILT SHAPES (the realism pass, `docs/plans/realism-brinewire.md`): Kettle's kit chamfers and bevels every host and
     // plant part and lays its uvs in metres, so every material below is tiled in metres (repeat = 1 / its tile).
     this.builtKit = true;
@@ -167,11 +140,13 @@ export class BrinewireWorld {
     this.initLampPool();
     this.bakeStatics();
     this.buildColliders();
-    this.enableAmbientOcclusion();
     this.initCover();
-    this.initPacks();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/brinewire.js`).
     this.crew = attachCrew(this, 'brinewire');
+    // The rest of the photographs, into the textures every shader already holds.
+    this.eye = 1;
+    this.skinsReady = fetchSkins(this.renderer);
+    kit.lite = false;
   }
 
   own(...objs) {
@@ -184,147 +159,132 @@ export class BrinewireWorld {
     return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit };
   }
 
-  /** `aoMap` samples the SECOND uv set, which a primitive geometry does not have: reuse the first. */
-  enableAmbientOcclusion() {
-    const done = new Set();
-    this.scene.traverse(o => {
-      if (!o.geometry || !o.material) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      if (!mats.some(m => m && m.aoMap) || done.has(o.geometry)) return;
-      done.add(o.geometry);
-      if (!o.geometry.attributes.uv1) enableAO(o.geometry);
-    });
-  }
-
   /* ---------------------------------------------------------------- materials */
 
+  /**
+   * THE BARRAGE'S SURFACES are photographed ones (`brinewire/skin.js`), each lying at its true size. A material's `color` is a tint over its
+   * picture, so `like` gives the tint that brings a picture's mean to a wanted colour. `applyWear` is what brine, rain and copper have left on it.
+   */
   initMaterials() {
     const M = {};
     const std = o => new THREE.MeshStandardMaterial(o);
-    // TILES IN METRES. The barrage and the built kit lay uvs in metres, so a material's repeat is 1 / its tile: plated steel
-    // at 1.5 m, concrete at 3 m. The bench's parts are stock boxes (0..1 a face) and keep their own materials at the old repeat.
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256, repeat = 1 / 1.5) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat, roughness: 1.0 });
-      m.userData.paint = paint;
-      m.normalScale.set(1.2, 1.2);
-      m.aoMapIntensity = 0.85;
-      return m;
-    };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    // THE GROUND round the barrage: mud and silt for grain; the vertex colours say what it is (bed, flats, sandstone, shore).
-    M.ground = buildMaterial(saltMud({ size: texSize(512), seed: 31 }), { repeat: 1, roughness: 1.0 });
-    M.ground.vertexColors = true;
-    M.ground.normalScale.set(1.1, 1.1);
-    M.ground.envMapIntensity = 0.55;
-    for (const t of M.ground.userData.surfaceMaps || []) t.anisotropy = aniso;
-    // THE BARRAGE'S CONCRETE: poured in lifts, board-marked, rust run from every bolt. Faces a shade darker where the water was.
-    const concrete = (color, seed, repeat = 1 / 3) => {
-      // Two shutter panels to the 3 m tile (1.5 m each), their joints and tie holes faint: the fallback below T4 and the
-      // slots the photographs fill at T4.
-      const m = buildMaterial(pourConcrete({ size: texSize(512), seed, panels: 2, joint: 0.1, tie: 0.12 }), { repeat, roughness: 1.0 });
-      m.userData.paint = color;
-      m.color = new THREE.Color(color);
-      return m;
-    };
-    M.concrete = concrete(0xc9c6bd, 7);
-    M.face = concrete(0xb9b5aa, 11);
-    M.coping = concrete(0xd6d2c6, 13);
-    M.deck = concrete(0xbdbab2, 17);
-    M.vault = concrete(0xa9a59b, 19);
-    M.block = concrete(0xc2bcae, 23);
-    M.floor = concrete(0x9d998f, 29);
-    M.concreteDark = concrete(0x8f8b82, 37);
-    // The water's line on a face: wet concrete with a skin of weed, and the salt dried over it.
-    M.wetFace = concrete(0x4f564c, 43);
-    M.wetFace.roughness = 0.55;
-    M.saltCrust = std({ color: 0xdcd8cc, roughness: 0.95, metalness: 0 });
-    // The walks' paving: the same concrete, coloured per vertex (joints, wear, salt).
-    M.paving = concrete(0xffffff, 41, 1);
-    M.paving.vertexColors = true;
-    for (const m of [M.ground, M.paving]) for (const t of m.userData.surfaceMaps || []) t.anisotropy = aniso;
-    M.brick = std({ color: 0x8e5a40, roughness: 0.9, metalness: 0 });
-    M.brickDark = std({ color: 0x4a3328, roughness: 0.9, metalness: 0 });
-    M.slag = std({ color: 0x3e5a4c, roughness: 0.85, metalness: 0.1, flatShading: true });
-    // Copper that has gone green: the patina is the paint, the old metal shows through the wear.
-    M.patina = metal('#6f9c88', '#5d8d78', '#476b58', 81, 0.35, 3, 512);
-    M.patinaDark = metal('#3d6657', '#4a7564', '#2f4a3d', 83, 0.5, 4);
-    M.copperClad = metal('#a5865a', '#b0794a', '#5d8870', 85, 0.5, 3, 512);
-    M.steel = metal('#8a9892', '#6f7d77', '#7f6a52', 87, 0.4, 2, 512);
-    // The meter room's instrument board behind the plate: the steel's paint on flat plate, kept out of the photographs.
-    M.panel = metal('#8a9892', '#6f7d77', '#7f6a52', 88, 0.25, 2, 512);
-    M.darkSteel = metal('#3b4440', '#4b5651', '#5e5444', 89, 0.5, 4);
-    M.rusted = metal('#7a5a40', '#5e5348', '#84512f', 91, 0.8, 3);
-    M.gateLeaf = metal('#53646a', '#4b5651', '#8a4a26', 95, 0.75, 3, 512);
-    M.roofSheet = metal('#8e9593', '#7c8381', '#8a6444', 97, 0.55, 5);
-    M.benchTop = metal('#8aa093', '#738a7e', '#566e5f', 93, 0.4, 3, 256, 2);
-    // The bench's own dark steel, at the old repeat on its stock boxes (`bench-bay.js`), untouched by the photographs.
-    M.benchDark = metal('#3b4440', '#4b5651', '#5e5444', 89, 0.5, 4, 256, 2);
-    M.paintYellow = metal('#b8913f', '#8c8a80', '#7a5a3a', 99, 0.45, 2);
-    M.timber = std({ color: 0x7a6a4e, roughness: 0.95, metalness: 0 });
-    M.timberDark = std({ color: 0x3e3b2f, roughness: 0.95, metalness: 0 });
-    M.brass = std({ color: 0xb08d4c, roughness: 0.42, metalness: 0.9 });
-    M.copper = std({ color: 0xb06a43, roughness: 0.45, metalness: 0.9 });
-    M.zinc = std({ color: 0x9aa3a6, roughness: 0.5, metalness: 0.85 });
-    M.zincSpent = std({ color: 0x8b8f86, roughness: 0.85, metalness: 0.3 });
-    M.lead = std({ color: 0x5d6168, roughness: 0.6, metalness: 0.7 });
-    M.rubber = std({ color: 0x1c1a1a, roughness: 0.9, metalness: 0 });
-    M.drumB = std({ color: 0x8a3b2a, roughness: 0.62, metalness: 0.45 });
-    M.paintBlue = std({ color: 0x3f6f8c, roughness: 0.62, metalness: 0.3 });
-    M.paintRed = std({ color: 0x8e2f22, roughness: 0.65, metalness: 0.1 });
-    M.paint2 = std({ color: 0xe0e2d2, roughness: 0.6, metalness: 0 });
-    M.paper = std({ color: 0xe9e3d2, roughness: 0.9, metalness: 0 });
-    M.board = std({ color: 0x2c3230, roughness: 0.85, metalness: 0 });
-    M.rust = std({ color: 0x7c4a2a, roughness: 0.95, metalness: 0.2 });
-    M.void = std({ color: 0x0c0d0d, roughness: 1, metalness: 0 });
+    const wear = (skin, o = {}, m = {}) => wearSkin(std({ roughness: 1, metalness: 0, ...m }), skin, o);
+    const like = (hex, skin, k = 1) => { const c = new THREE.Color(hex), m = new THREE.Color(SKIN_MEAN[skin]); return new THREE.Color(c.r / m.r, c.g / m.g, c.b / m.b).multiplyScalar(k); };
+    M.ground = landMaterial();
+    // CONCRETE: the great faces cast against boards in lifts; poured walls and piers; smoother casting indoors and on the walks.
+    M.face = applyWear(wear('board', { mixing: 0.6, shift: [0.37, 0.5], drift: 0.22, bump: 1.2 }, { color: 0xe2ddd2 }), { tide: 1, runs: 0.85, green: 0.55 });
+    M.concrete = applyWear(wear('pour', { mixing: 0.6, drift: 0.2 }, { color: 0xe4ded4 }), { tide: 1, runs: 0.75, green: 0.4 });
+    M.coping = applyWear(wear('cast', { drift: 0.18 }, { color: 0xdcd6ca }), { runs: 0.3, green: 0.15, top: 0.5 });
+    M.deck = applyWear(wear('cast', { drift: 0.22 }, { color: 0xd6d3cc }), { top: 0.85 });
+    M.vault = applyWear(wear('pour', { drift: 0.2 }, { color: 0xd8d2c6 }), { runs: 0.6, green: 0.25 });
+    M.block = applyWear(wear('brick', { mixing: 0.6, shift: [0.5, 0], drift: 0.2 }, { color: 0xeef2f0 }), { runs: 0.3, green: 0.3 });
+    M.ashlar = applyWear(wear('ashlar', { shift: [0.5, 0], drift: 0.18, scale: 1.2 }, { color: 0xd8d2c6 }), { runs: 0.55, green: 0.35 });
+    M.cast = applyWear(wear('cast', { drift: 0.18 }, { color: 0xf0e8d8 }), { runs: 0.5, green: 0.3 });
+    M.floor = applyWear(wear('tallow:floor', { drift: 0.25 }, { color: 0xc4beb2 }), { top: 0.6 });
+    M.concreteDark = applyWear(wear('pour', {}, { color: 0xb0aca4 }), { runs: 0.5, green: 0.2 });
+    M.paving = applyWear(wear('cast', { drift: 0.22 }, { vertexColors: true }), { top: 0.75 });
+    M.brick = applyWear(wear('brick', { mixing: 0.6, shift: [0.5, 0] }, { color: 0xe6eef0 }), { runs: 0.22, green: 0.2 });
+    M.brickDark = applyWear(wear('brick', { mixing: 0.6, shift: [0.5, 0] }, { color: 0xa89c92 }), { runs: 0.6 });
+    M.slag = wear('rock', { scale: 0.7 }, { color: like(0x47604f, 'rock') });
+    M.tiles = wear('tiles', { mixing: 0, drift: 0.12, rough: [0.6, 0] });
+    M.marble = wear('marble', { mixing: 0, drift: 0.1, rough: [0.7, 0] });
+    M.glazed = wear('glazed', { mixing: 0, drift: 0.1, bump: 0.8, rough: [0.8, 0] });
+    for (const [k, n, t] of [['cliffa', 'ember:cliffa', 1.5], ['cliffb', 'ember:cliffb', 1.75], ['boulder', 'ember:boulder', 1.45]]) { M[k] = wear(n, { box: false, mixing: 0, drift: 0.3, bump: 1.1 }); M[k].color.setRGB(t * 0.97, t * 1.02, t * 1.04); }
+    M.rocks = wear('rock', { drift: 0.2, bump: 1.3 });
+    // METAL. Copper gone green on the roofs; rolled steel; painted plate; cast iron; bare metal where it is worked or carries current.
+    const metal = (skin, color, o = {}, metalness = 0.35) => wear(skin, { drift: 0.14, ...o }, { color, metalness });
+    M.copperRoof = metal('verdigris:copper', 0xe8f2ec, { box: false, mixing: 0.4 }, 0.25);
+    M.copperRoof.side = THREE.DoubleSide;
+    M.copperBox = metal('verdigris:copper', 0xe8f2ec, {}, 0.25);
+    M.patina = metal('verdigris:copper', 0xffffff, { scale: 0.7 });
+    M.patinaDark = metal('verdigris:copper', 0x8f988f, { scale: 0.7 });
+    M.copperClad = metal('bellows:bare', like(0x9a6a48, 'bellows:bare', 1.1), { scale: 0.8, rough: [1.2, 0.1] }, 0.8);
+    M.steel = metal('bellows:paint', like(0x7b7e76, 'bellows:paint'), { scale: 0.8 }, 0.2);
+    M.panel = metal('bellows:paint', like(0x59655f, 'bellows:paint'), { scale: 1.2, bump: 0.6 }, 0.15);
+    M.darkSteel = metal('bellows:dark', 0xd8dad8, { scale: 0.7 }, 0.45);
+    M.castIron = metal('verdigris:iron', 0xffffff, { scale: 0.7 }, 0.5);
+    M.rusted = metal('verdigris:rust', 0xffffff, { scale: 0.7 }, 0.3);
+    M.rust = metal('verdigris:rust', 0xf0d8c8, { scale: 0.5 }, 0.15);
+    M.gateLeaf = applyWear(metal('bellows:rivet', like(0x55666a, 'bellows:rivet'), { scale: 0.8 }, 0.35), { runs: 0.8, green: 0.2 });
+    M.roofSheet = metal('ember:sheet', 0xe2e6e4, { box: false, mixing: 0.4 }, 0.35);
+    M.roofSheet.side = THREE.DoubleSide;
+    M.rivet = metal('bellows:rivet', like(0x64655e, 'bellows:rivet'), { scale: 1 }, 0.35);
+    M.rail = metal('bellows:dark', 0xc8ccc8, { scale: 0.4 }, 0.4);
+    M.bolt = M.darkSteel;
+    M.tread = metal('bellows:tread', 0xb4b8b4, {}, 0.5);
+    M.machined = metal('bellows:bare', 0xc8ccd0, { scale: 0.7, rough: [0.8, 0.05] }, 0.92);
+    M.bronze = metal('bellows:bare', like(0x9a7c4c, 'bellows:bare'), { scale: 0.9, rough: [0.9, 0.12] }, 0.92);
+    M.winding = metal('bellows:bare', like(0x93603f, 'bellows:bare'), { scale: 0.35, rough: [0.9, 0.16] }, 0.85)
+    // Copper just out of the cell: dull, nodular, brown-pink.
+    M.cathode = metal('verdigris:iron', like(0x7c5747, 'verdigris:iron'), { scale: 0.35, bump: 1.6, rough: [0.8, 0.1] }, 0.55);
+    M.slate = metal('tallow:floor', like(0x34393a, 'tallow:floor'), { bump: 0.4, rough: [0.5, 0.05], scale: 0.7 }, 0);
+    // Painted things: grey enamel over plate, tinted to each colour.
+    const paint = (hex, o = {}, metalness = 0.05) => metal('bellows:paint', like(hex, 'bellows:paint'), { scale: 0.9, ...o }, metalness);
+    M.enamel = paint(0x2f4a3e, { rough: [0.62, 0], bump: 0.7 });
+    M.enamelDark = paint(0x24322e, { rough: [0.62, 0], bump: 0.7 });
+    M.enamelGrey = paint(0x8a9290, { rough: [0.7, 0], bump: 0.7 });
+    M.paintYellow = paint(0xa5803c);
+    M.hull = applyWear(paint(0x7c3a2a, { scale: 1.3 }), { tide: 0.5, runs: 0.3, green: 0 });
+    M.hullDark = applyWear(paint(0x2c3436, { scale: 1.3 }), { tide: 0.5, runs: 0.25, green: 0 });
+    M.drumB = paint(0x7a3426);
+    M.paintBlue = paint(0x34566a);
+    M.paintRed = paint(0x74382e);
+    M.paint2 = paint(0xcfcfc2);
+    M.board = paint(0x23282a);
+    M.lead = metal('bellows:bare', 0x5d6168, { scale: 0.5, rough: [1, 0.25] }, 0.7);
+    M.zinc = metal('bellows:bare', 0x9d9d97, { scale: 0.5, rough: [1, 0.3] }, 0.45);
+    M.zincSpent = metal('bellows:bare', 0x7f847c, { scale: 0.4, rough: [1.1, 0.4], bump: 2 }, 0.3);
+    M.brass = metal('bellows:bare', like(0xb08d4c, 'bellows:bare', 1.1), { scale: 0.4, rough: [0.8, 0.05] }, 0.95);
+    M.copper = metal('bellows:bare', like(0xb0693f, 'bellows:bare', 1.1), { scale: 0.4, rough: [0.8, 0.08] }, 0.92);
+    M.benchTop = metal('bellows:bare', 0x8d9692, { scale: 0.7, rough: [1, 0.12] }, 0.6);
+    M.benchDark = metal('bellows:dark', 0xb8bcb8, { scale: 0.6 }, 0.4);
+    // Timber, stuff, glass, glaze.
+    const boards = { mixing: 0.6, shift: [0.5, 0.0769 * 4], drift: 0.2 };
+    M.timber = wear('tallow:timber', { scale: 0.7, ...boards }, { color: 0xd2c6b2 });
+    M.timberDark = wear('tallow:timber', { scale: 0.7, ...boards }, { color: 0x776a5a });
+    // The same, on members laid out along their own grain (`build.js`).
+    const member = { box: false, mixing: 0, drift: 0.22 };
+    M.plank = wear('tallow:timber', member, { color: 0xd2c8b8 });
+    M.plankDark = wear('tallow:timber', member, { color: 0x7d7062 });
+    M.pile = applyWear(wear('tallow:timber', member, { color: 0x968a78 }), { tide: 0.35, runs: 0.3, green: 0 });
+    M.rubber = wear('tallow:rubber', {}, { color: 0xd0d0d0 });
+    M.rope = wear('tallow:sacking', { scale: 0.5 }, { color: like(0x8a7a58, 'tallow:sacking') });
+    M.canvas = wear('tallow:sacking', { scale: 2 }, { color: like(0x6d7264, 'tallow:sacking') });
+    M.paper = std({ color: 0xe0d9c6, roughness: 0.9 });
+    M.void = std({ color: 0x070808, roughness: 1 });
+    M.porcelain = std({ color: 0x4c2716, roughness: 0.16 });
+    M.porcelainW = std({ color: 0xcfcdc2, roughness: 0.2 });
+    M.props = wear('props', { box: false, mixing: 0, drift: 0.08 });
+    M.propsB = wear('bellows:props', { box: false, mixing: 0, drift: 0.08 });
+    M.propsE = wear('ember:props', { box: false, mixing: 0, drift: 0.08 });
     // The cage's expanded metal: strands kept, holes cut (alpha test, so it still writes depth).
     const mesh = this.own(expandedMetal(texSize(128)));
-    mesh.repeat.set(1, 1);
     M.mesh = std({ color: 0x9aa09a, map: mesh, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.6 });
-    // Brine: a sheet in a tank (opaque), and the lagoon and the tailwater (translucent).
-    const ripple = (seed) => buildMaterial(brineWater({ size: texSize(256), seed }), { repeat: 1, roughness: 0.14 });
-    M.water = ripple(9);
-    M.water.envMapIntensity = 1.2;
-    M.lagoon = ripple(19);
-    M.lagoon.envMapIntensity = 1.25;
-    M.lagoon.transparent = true;
-    M.lagoon.opacity = 0.84;
-    M.lagoon.depthWrite = false;
-    M.tail = ripple(29);
-    M.tail.envMapIntensity = 1.15;
-    M.tail.transparent = true;
-    M.tail.opacity = 0.8;
-    M.tail.depthWrite = false;
-    M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-    M.glassDark = std({ color: 0x0f1214, roughness: 0.18, metalness: 0.2 });
+    // WATER: the lagoon and the tideway, each a mirror while the player stands over it; brine in a tank; the falls (`brinewire/water.js`).
+    const mirror = y => (this.t4 && this.renderer && !this.lite ? new LevelMirror({ y, scale: 0.5, every: 2, least: 0.012, hide: () => this.unmirrored }) : null);
+    this.mirrors = { lagoon: mirror(LAGOON.water), tail: mirror(BASIN.water) };
+    for (const m of Object.values(this.mirrors)) if (m) this.own(m);
+    M.lagoon = barrageWater({ mirror: this.mirrors.lagoon });
+    M.tail = barrageWater({ mirror: this.mirrors.tail, tide: true });
+    M.water = std({ color: 0x0d5a56, roughness: 0.05, metalness: 0 });
+    M.fall = whiteWater();
+    M.glass = std({ color: 0xd5dfe2, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.24, depthWrite: false });
+    M.glazing = std({ color: 0x8fa39c, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
+    M.glassDark = std({ color: 0x0f1214, roughness: 0.08, metalness: 0.2 });
     // THE ONE CLEAN THING in a weathered works: the cased instrument keeps its own bright paint and bare metal.
-    M.case = std({ color: 0xe6e7d8, roughness: 0.5, metalness: 0.25 });
-    M.caseDark = std({ color: 0x2c3330, roughness: 0.55, metalness: 0.4 });
-    // The one warm thing: an amber filament behind glass.
-    M.lantern = std({ color: 0x5a4a38, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
+    M.case = std({ color: 0xd2d3c6, roughness: 0.42, metalness: 0.05 });
+    M.caseDark = std({ color: 0x23282a, roughness: 0.5, metalness: 0.4 });
+    // The one warm thing: a filament behind glass.
+    M.lantern = std({ color: 0x5a4a38, emissive: 0xffb060, emissiveIntensity: 9, roughness: 0.6 });
 
-    // WEATHERING IS NEVER EVEN. Every big surface drifts in tone and roughness over metres in the world's frame, and the
-    // great faces carry the dark leaching runs that come down from every lift joint. Anti-tile (a second, rotated sample)
-    // only on maps with no direction: on board marks, blockwork and sheet it would draw them crossed.
-    const vary = (m, o) => addWorldVariation(m, { scale: 11, strength: 0.13, roughShift: 0.08, ...o });
-    vary(M.face, { antiTile: 0, streaks: 0.1, strength: 0.16 });
-    vary(M.concrete, { antiTile: 0.45, streaks: 0.12 });
-    vary(M.coping, { antiTile: 0.4, strength: 0.1 });
-    vary(M.deck, { antiTile: 0.45 });
-    vary(M.paving, { antiTile: 0.45, strength: 0.1 });
-    vary(M.vault, { antiTile: 0.4, streaks: 0.1 });
-    vary(M.floor, { antiTile: 0.4 });
-    vary(M.block, { antiTile: 0, streaks: 0.12 });
-    vary(M.roofSheet, { antiTile: 0, strength: 0.1, scale: 6 });
-    vary(M.ground, { antiTile: 0.5, scale: 26, strength: 0.1, roughShift: 0.05 });
-    steepGround(M.ground);
-
-    for (const m of Object.values(M)) {
-      this.own(m);
-      for (const t of m.userData?.surfaceMaps || []) this.own(t);
-    }
+    for (const m of new Set(Object.values(M))) this.own(m);
     this.M = M;
+    this.lampColor = 0xffe0bc;
     this.lanternMat = M.lantern;
   }
+
+  /** What the water does not show: itself, the falls' spray, the dust in the hall. */
+  get unmirrored() { return this.unseen || []; }
 
   /* ------------------------------------------------------------ light and sky */
 
@@ -333,14 +293,16 @@ export class BrinewireWorld {
     this.keyLight = key;
     this.scene.add(key, key.target, hemi);
     holdShadowUntilAsked(this.scene, key);
+    // The air (`atmosphere.js` `bwFogNode`): haze by these two distances, in the colour of the sky behind it.
     const amb = this.data.ambience;
-    this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear, amb.fogFar);
+    this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear, amb.fogFar * 1.9);
+    if (this.renderer) this.scene.fogNode = bwFogNode(this.scene);
     this.scene.background = BWSKY.horizon.clone();
     const env = createBwEnvironment(this.renderer);
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.62;
+      this.scene.environmentIntensity = 1.3;
     }
   }
 
@@ -350,9 +312,17 @@ export class BrinewireWorld {
     return this.field.height(x, z);
   }
 
+  /** What the 3D Off map paints where no mesh stands: the lagoon, the tideway, the marsh and the headlands, each its own colour. */
+  mapGround(x, z) {
+    if (this.plan.onWalk(x, z)) return null;
+    const y = this.plan.land(x, z), lagoon = x < WALL.west;
+    if (y < (lagoon ? LAGOON.water : BASIN.water)) return lagoon ? [58, 146, 142] : [92, 108, 116];
+    return y < BASIN.water + 1.2 ? [146, 122, 82] : [124, 116, 92];
+  }
+
   /** The ground mesh, the barrage, the paving and the water. The ground, the barrage and the paving are GROUND; the water is ambient. */
   initTerrain() {
-    const ground = this.own(buildGroundGeometry(this.field, this.plan));
+    const ground = this.own(buildLandGeometry(this.field, this.plan));
     this.terrainMesh = new THREE.Mesh(ground, this.M.ground);
     this.terrainMesh.name = 'brinewire-ground';
     this.terrainMesh.frustumCulled = false;
@@ -365,8 +335,7 @@ export class BrinewireWorld {
     const lists = buildBarrage(this.plan);
     const mat = {
       concrete: this.M.concrete, face: this.M.face, coping: this.M.coping, deck: this.M.deck, block: this.M.block, vault: this.M.vault,
-      brick: this.M.brick, floor: this.M.floor, steel: this.M.darkSteel, roof: this.M.roofSheet, rail: this.M.darkSteel, timber: this.M.timber, mesh: this.M.mesh,
-      wet: this.M.wetFace, salt: this.M.saltCrust
+      brick: this.M.brick, floor: this.M.floor, steel: this.M.darkSteel, roof: this.M.copperRoof, sheet: this.M.roofSheet, gable: this.M.block, tiles: this.M.tiles, glazed: this.M.glazed, rail: this.M.rail, timber: this.M.timber, mesh: this.M.mesh
     };
     const barrage = new THREE.Group();
     barrage.name = 'barrage';
@@ -386,7 +355,7 @@ export class BrinewireWorld {
         if (!geo) continue;
         const m = new THREE.Mesh(this.own(geo), mat[key]);
         m.name = `barrage:${key}@${sk}`;
-        m.castShadow = this.t4 && !['floor', 'mesh', 'wet', 'salt'].includes(key);
+        m.castShadow = this.t4 && !['floor', 'tiles', 'glazed', 'mesh'].includes(key);
         m.receiveShadow = this.t4;
         barrage.add(m);
       }
@@ -410,6 +379,8 @@ export class BrinewireWorld {
       sheet.userData.noMerge = true;
       sheet.userData.noWeather = true;
       this.scene.add(sheet);
+      (this.unseen = this.unseen || []).push(sheet);
+      this[`${key}Sheet`] = sheet;
     }
   }
 
@@ -420,6 +391,7 @@ export class BrinewireWorld {
       const node = build(this);
       if (!node) continue;
       this.scene.add(node);
+      this.works.push(node);
       for (const m of node.userData.movers || []) this.movers.push(m);
       for (const c of node.userData.colliders || []) this.plantColliders.push(c.minX !== undefined ? { ...c } : { x: c.x, z: c.z, radius: c.r });
     }
@@ -531,7 +503,11 @@ export class BrinewireWorld {
   initLampPool() {
     this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
-    for (const mark of this.lamps) this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });
+    for (const mark of this.lamps) {
+      // Tungsten under an enamel shade; indoors, where there is little else, a lamp big enough for the room.
+      const position = mark.getWorldPosition(new THREE.Vector3()), l = mark.userData.lamp, indoors = Boolean(this.plan.inRoofed(position.x, position.z));
+      this.lampPool.add({ ...l, color: indoors ? 0xffe6cc : 0xffd2a0, intensity: l.intensity * (indoors ? 1.6 : 1.1), distance: l.distance * (indoors ? 1.4 : 1), position });
+    }
   }
 
   /** WHAT NEVER MOVES IS BAKED. The cased instruments, the indicators and the outfalls' water stay their own. */
@@ -557,12 +533,41 @@ export class BrinewireWorld {
       mergeStatic(node);
       node.traverse(o => { if (o.isMesh) o.userData.phys = 'ambient'; });
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    // A host's machinery stays its room's own, so it can be put away with the room; it never moves, so it casts once.
+    this.rooms = [];
+    for (const { site, group } of this.siteMarkers.values()) {
+      group.userData.noMerge = true;
+      const parts = group.children.filter(o => o.isMesh && !o.userData.bench);
+      for (const o of parts) o.userData.fixed = true;
+      this.rooms.push({ id: this.plan.rooms.find(r => r.site === site.id).id, parts });
+    }
+    this.scene.traverse(o => { if (o.userData.zone) this.rooms.push({ id: o.userData.zone, parts: [o] }); });
+    if (this.renderer) this.mergeWorks();
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
       if (g && !owned.has(g)) { owned.add(g); this.own(g); }
     });
+  }
+
+  /** One mesh per material a square over the whole works (`build.js`, `gather`), then the baked scenery's own. The checks count this too. */
+  mergeWorks() {
+    const own = this.unseen || [];
+    this.staticMerge = { works: gather(this.scene, [...this.works, this.scene.getObjectByName('barrage')], { keep: new Set(own), cell: this.lite ? 110 : 64 }), baked: consolidateStatic(this.scene, { cell: this.lite ? 110 : 84 }) };
+  }
+
+  /**
+   * WHAT CANNOT BE SEEN IS PUT AWAY. The chambers and the gallery are inside the wall: from anywhere but the gallery itself, and the ground before
+   * the adit's mouth, there is only concrete to see. The gate houses, the cage and the turbine hall are seen into from round them.
+   */
+  showRooms(p) {
+    const plan = this.plan, v = plan.volumeAt(p.x, p.z), under = p.y < DECK && (v?.floor.y0 === GALLERY || (p.x > WALL.east - 1 && Math.hypot(p.x - WALL.east, p.z - (ADIT.minZ + ADIT.maxZ) / 2) < 40));
+    const away = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
+    for (const { id, parts } of this.rooms) {
+      const room = plan.roomById.get(id);
+      const on = id === 'gallery' ? under : id === 'hall' ? away(HALL) < 75 : room.onto === 'gallery' ? under && away(room.vol.rect) < 26 : away(room.vol.rect) < (room.shell === 'cage' ? 60 : 34);
+      for (const o of parts) o.visible = on;
+    }
   }
 
   /** The walk's walls (every closed side of every volume), the plant, the posts and every host's machinery. */
@@ -581,79 +586,35 @@ export class BrinewireWorld {
   }
 
   /**
-   * INSIDE A ROOM THE SUN IS TAKEN AWAY. The mask takes the sun and most of the sky out of every room, passage, the adit and the
-   * gallery; the low western sun still comes into the gate houses through their west windows. A deployed instrument arrives
-   * later with materials of its own; `update` covers it.
+   * INSIDE A ROOM THE SUN IS TAKEN AWAY. The mask takes the sun and most of the sky out of every room, passage, the adit, the gallery, the
+   * hall and the control room, and lets the sun back in by the openings the plan lists. A deployed instrument arrives later with materials of
+   * its own; `update` covers it. The land and the water are never under a roof.
    */
-  /**
-   * PHOTOGRAPHED SURFACES (T4 only; `docs/plans/realism-brinewire.md`). Eight CC0 packs in `public/textures/brinewire/`
-   * are fetched after the world is built and put into the map slots the procedural materials already hold
-   * (`texture-pack.js`: same program, no recompile), each sent to the GPU as it decodes, during the flight. Each material
-   * is tinted so the photograph lands on its own colour (the target over the pack's linear mean). A file that fails leaves
-   * the procedural map, which is also the look below T4.
-   */
-  initPacks() {
-    if (!this.t4 || !this.builtKit || !packsAvailable(this.renderer)) return;
-    const base = '/textures/brinewire';
-    const M = this.M;
-    // Linear means of the graded albedos (`tools/textures/prep_brinewire.py` prints them).
-    const MEAN = {
-      board: [0.3052, 0.2792, 0.2445], wall: [0.2999, 0.2627, 0.2272], pave: [0.276, 0.2772, 0.2714],
-      block: [0.287, 0.2659, 0.2368], rock: [0.3992, 0.322, 0.2712], steel: [0.2213, 0.2177, 0.2167],
-      patina: [0.1464, 0.1793, 0.1222], roof: [0.2034, 0.2019, 0.1995]
-    };
-    // A material's colour so that colour x the pack's mean is `hex` (sRGB), or a linear `rgb` given directly.
-    const tint = (mat, target, mean) => {
-      const c = typeof target === 'number' || typeof target === 'string' ? new THREE.Color(target) : new THREE.Color().setRGB(...target);
-      mat.color.setRGB(Math.min(2.4, c.r / mean[0]), Math.min(2.4, c.g / mean[1]), Math.min(2.4, c.b / mean[2]));
-    };
-    // `scale` = (1 / the photo's tile in metres) / the material's own repeat, so the photo lies at its real size.
-    const C = 1 / 3, ST = 1 / 1.5;
-    const plan = {
-      board: [[M.face, { scale: (1 / 1.8) / C, normalScale: 1.0, aoIntensity: 0.7 }, '#858075', true]],
-      wall: [
-        [M.concrete, { scale: (1 / 2) / C, normalScale: 1.0, aoIntensity: 0.7 }, '#827d73'],
-        [M.coping, { scale: (1 / 2) / C, normalScale: 0.9, aoIntensity: 0.6 }, '#938e83'],
-        [M.vault, { scale: (1 / 2) / C, normalScale: 1.0, aoIntensity: 0.8 }, '#77726a'],
-        [M.concreteDark, { scale: (1 / 2) / C, normalScale: 1.0 }, '#67635a'],
-        [M.wetFace, { scale: (1 / 2) / C, normalScale: 0.8 }, '#454b43']
-      ],
-      pave: [
-        [M.deck, { scale: (1 / 3) / C, normalScale: 0.8, aoIntensity: 0.6 }, '#8b867c'],
-        [M.floor, { scale: (1 / 3) / C, normalScale: 0.8, aoIntensity: 0.6 }, '#6f6b64'],
-        // The paving's tone is in its vertex colour (about 0.68): the material carries the rest.
-        [M.paving, { scale: 1, normalScale: 0.8, aoIntensity: 0.6 }, [0.37, 0.35, 0.31]]
-      ],
-      block: [[M.block, { scale: (1 / 2) / C, normalScale: 0.7, aoIntensity: 0.7 }, '#8e887c']],
-      // The ground's tone is its vertex paint; the old cracked-mud map's mean is the target. Laid at 4 m (its uv is x / 7).
-      rock: [[M.ground, { scale: 7 / 4, normalScale: 1.0, aoIntensity: 0.5 }, [0.235, 0.205, 0.155]]],
-      steel: [M.steel, M.darkSteel, M.rusted, M.gateLeaf, M.paintYellow, M.copperClad]
-        .map(m => [m, { scale: (1 / 2.2) / ST, normalScale: 0.55, aoIntensity: 0.8 }, m.userData.paint]),
-      patina: [M.patina, M.patinaDark].map(m => [m, { scale: 1 / ST, normalScale: 0.8, aoIntensity: 0.8 }, m.userData.paint]),
-      roof: [[M.roofSheet, { scale: (1 / 1.8) / ST, normalScale: 1.2, aoIntensity: 0.8 }, '#7e8482']]
-    };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    for (const [name, mats] of Object.entries(plan)) {
-      loadTexturePack(base, name).then(pack => {
-        if (this._disposed || !pack) return;
-        for (const [mat, opts, target, turn] of mats) {
-          if (!mat) continue;
-          const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
-          this.own(...made);
-          for (const t of made) {
-            t.anisotropy = aniso;
-            // The great faces' shuttering boards were laid level: turn the (vertical) photograph a quarter.
-            if (turn) { t.rotation = Math.PI / 2; t.needsUpdate = true; }
-          }
-          if (made.length && target !== undefined) tint(mat, target, MEAN[name]);
-        }
-      });
-    }
-  }
-
   initCover() {
     this.cover = makeCover({ sun: BRINEWIRE_SUN, ...this.plan.coverSpec() });
+    for (const m of [this.M.ground, this.M.lagoon, this.M.tail]) m.userData.noWorldCover = true;
     this.cover.applyTo(this.scene);
+  }
+
+  /** The eye opens as it comes in under a roof, and closes again outside. */
+  adaptEye(delta, p) {
+    const v = this.plan.volumeAt(p.x, p.z);
+    const want = !v || this.plan.openVols.includes(v) ? 1 : v.kind === 'hall' ? 1.35 : v.kind === 'tower' ? 1.25 : v.kind === 'passage' ? 1.2 : v.kind === 'room' && v.floor.y0 !== GALLERY ? 1.45 : 1.75;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
+  }
+
+  /** Before the frame: the water the player stands over is drawn as a mirror; the other shows the sky's own picture. */
+  mirrorWater(renderer, camera) {
+    const p = camera.getWorldPosition(_eye), v = this.plan.volumeAt(p.x, p.z);
+    // Down the ramp and at the foot the tideway is the nearer water; on the crest, the lagoon. Under a roof with no window on either, neither.
+    const near = v && !this.plan.openVols.includes(v) && v.kind !== 'hall' && v.kind !== 'tower' && v.floor.y0 === GALLERY ? null : p.x > WALL.roadE ? 'tail' : 'lagoon';
+    for (const [key, m] of Object.entries(this.mirrors)) {
+      if (!m) continue;
+      m.on.value = key === near ? 1 : 0;
+      if (key === near) m.draw(renderer, this.scene, camera);
+    }
   }
 
   /* ------------------------------------------------------------ frame */
@@ -670,12 +631,9 @@ export class BrinewireWorld {
     }
     if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
     for (const m of this.movers) m.update(this.elapsed);
-    // The water creeps: the lagoon's ripple drifts east on the breeze, the tailwater's runs out to the flats.
-    const t = this.elapsed;
-    const ln = this.M.lagoon.normalMap, tn = this.M.tail.normalMap;
-    if (ln) ln.offset.set(t * 0.003, t * 0.0015);
-    if (tn) tn.offset.set(t * 0.006, -t * 0.001);
-    this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+    if (cameraPos) { this.adaptEye(delta, cameraPos); this.showRooms(cameraPos); }
+    this.M.fall.userData.slide.value = this.elapsed * 5.5;
+    this.lanternMat.emissiveIntensity = 9 + Math.sin(this.elapsed * 1.3) * 0.4;
   }
 
   dispose() {

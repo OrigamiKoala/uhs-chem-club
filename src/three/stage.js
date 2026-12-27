@@ -22,7 +22,7 @@ import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
 import { createStarfield } from "./materials/starfield.js";
 import { buildArenaTable } from "./arena-table.js";
 import { FpsControls } from "./fps-controls.js";
-import { buildWalkGrid } from "./walk-grid.js";
+import { buildWalkGrid, markStanding } from "./walk-grid.js";
 import { pickAimTarget, learnWorldAimTargets } from "./aim-target.js";
 import { TouchControls } from "./touch-controls.js";
 import { session } from "../session.js";
@@ -70,8 +70,8 @@ const TEETER_EXPOSURE = 0.88;
 const VERDIGRIS_EXPOSURE = 0.96;
 // Brinewire is pale salt flat under a dry straw-coloured haze: bright ground, so it sits near Teeter.
 const BRINEWIRE_EXPOSURE = 0.9;
-// Quicklight is dark storm-belt basalt under an electric indigo sky: dim ground, so it sits near Lanternfall.
-const QUICKLIGHT_EXPOSURE = 1.12;
+// Quicklight is wet concrete and black rock under a photographed storm (2026-12-26), a low sun through the gap in it.
+const QUICKLIGHT_EXPOSURE = 1.0;
 const LODESTONE_EXPOSURE = 1.2;
 // Thornmere is dark pitch and bark under a bright overcast: full daylight, but the ground gives little of it back, so it takes more exposure.
 const THORNMERE_EXPOSURE = 0.72;
@@ -100,13 +100,13 @@ const WORLD_MODULES = {
   lanternfall: () => import("./lanternfall.js").then(m => m.prepare().then(() => m.LanternfallWorld)),
   bellows: () => import("./bellows.js").then(m => m.prepare().then(() => m.BellowsWorld)),
   ember: () => import("./ember.js").then(m => m.prepare().then(() => m.EmberReachWorld)),
-  mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
+  mirrowen: () => import("./mirrowen.js").then(m => m.prepare().then(() => m.MirrowenWorld)),
   kettle: () => import("./kettle.js").then(m => m.prepare().then(() => m.KettleWorld)),
   teeter: () => import("./teeter.js").then(m => m.TeeterWorld),
   verdigris: () => import("./verdigris.js").then(m => m.prepare().then(() => m.VerdigrisWorld)),
-  brinewire: () => import("./brinewire.js").then(m => m.BrinewireWorld),
-  quicklight: () => import("./quicklight.js").then(m => m.QuicklightWorld),
-  lodestone: () => import("./lodestone.js").then(m => m.LodestoneWorld),
+  brinewire: () => import("./brinewire.js").then(m => m.prepare().then(() => m.BrinewireWorld)),
+  quicklight: () => import("./quicklight.js").then(m => m.prepare().then(() => m.QuicklightWorld)),
+  lodestone: () => import("./lodestone.js").then(m => m.prepare().then(() => m.LodestoneWorld)),
   thornmere: () => import("./thornmere.js").then(m => m.prepare().then(() => m.ThornmereWorld)),
   cinderhalo: () => import("./cinderhalo.js").then(m => m.CinderHaloWorld),
 };
@@ -974,7 +974,7 @@ class Stage {
     if (world && key) world._worldKey = key;
     const r = this.renderer;
     // What is in the scene now is the world's; a bench's own bodies come later (shadow-pace.js).
-    if (world?.scene) markWorldOwn(world.scene);
+    if (world?.scene) { markWorldOwn(world.scene); markStanding(world.scene); }
     // Light the fixed scenery from its bake before compiling, so the compiled programs are the ones drawn (bake/runtime.js).
     if (world?.scene && key && r) {
       try { installBake(world, r, key); } catch (e) { console.warn(`bake not applied to ${key}; lighting stays live:`, e?.message || e); }

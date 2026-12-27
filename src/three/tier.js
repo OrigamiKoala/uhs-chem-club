@@ -170,7 +170,7 @@ class TierManager {
     }
 
     const label = document.getElementById('gfx-tier-label');
-    if (label) label.textContent = tier === 'T1' ? '3D OFF' : '3D ON';
+    if (label) label.textContent = tier === 'T1' ? '2D' : '3D';
 
     const dot = document.querySelector('.gfx-dot');
     if (dot) dot.classList.toggle('is-off', tier === 'T1');

@@ -29,7 +29,7 @@ export const UNIT_09 = {
     {
       id: 'q1-handover',
       title: 'Proton Transfer',
-      line: 'The Fifth calls the marsh water acid; find what an acid does to water.',
+      line: 'Green runoff is eating through the fort pipes; find what an acid does to water.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -38,7 +38,7 @@ export const UNIT_09 = {
     {
       id: 'q2-scale',
       title: 'pH and pOH',
-      line: 'The Fifth reports one number for the marsh; find what pH actually measures.',
+      line: 'Find what the pH number actually measures in the marsh water.',
       arena: 'bench',
       stageCount: 8,
       status: 'live',
@@ -56,7 +56,7 @@ export const UNIT_09 = {
     {
       id: 'q4-structure',
       title: 'Acid Strength and Structure',
-      line: 'The Fifth ranked the tanks by what they were made of; find what sets an acid’s strength.',
+      line: 'Find what makes one acid far stronger than another.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -65,7 +65,7 @@ export const UNIT_09 = {
     {
       id: 'q5-salts',
       title: 'Neutralization and Salts',
-      line: 'The Fifth neutralized a tank and called it safe; measure what was left.',
+      line: 'A neutralized tank was called safe; measure what was left in the water.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -83,7 +83,7 @@ export const UNIT_09 = {
     {
       id: 'q6-titrate',
       title: 'Titration Curves',
-      line: 'The Fifth reported the moment a tank was neutral; find what a titration curve shows.',
+      line: 'Track pH as base is added to see what a titration curve shows.',
       arena: 'bench',
       stageCount: 8,
       status: 'live',

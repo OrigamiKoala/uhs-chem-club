@@ -139,6 +139,96 @@
         }
       },
       {
+        "id": "hall-door",
+        "kind": "hall",
+        "rect": {
+          "minX": -24,
+          "maxX": -22.8,
+          "minZ": 45.2,
+          "maxZ": 48.8
+        }
+      },
+      {
+        "id": "hall-balcony",
+        "kind": "hall",
+        "rect": {
+          "minX": -22.8,
+          "maxX": -18,
+          "minZ": 33.6,
+          "maxZ": 60.4
+        }
+      },
+      {
+        "id": "hall-stair",
+        "kind": "hall",
+        "rect": {
+          "minX": -18,
+          "maxX": -3,
+          "minZ": 57.2,
+          "maxZ": 60.4
+        }
+      },
+      {
+        "id": "hall-land",
+        "kind": "hall",
+        "rect": {
+          "minX": -3,
+          "maxX": 2.8,
+          "minZ": 57.2,
+          "maxZ": 60.4
+        }
+      },
+      {
+        "id": "hall-floor",
+        "kind": "hall",
+        "rect": {
+          "minX": -18,
+          "maxX": 2.8,
+          "minZ": 33.6,
+          "maxZ": 57.2
+        }
+      },
+      {
+        "id": "tower-door",
+        "kind": "tower",
+        "rect": {
+          "minX": -24,
+          "maxX": -22.8,
+          "minZ": -57.8,
+          "maxZ": -54.2
+        }
+      },
+      {
+        "id": "tower",
+        "kind": "tower",
+        "rect": {
+          "minX": -22.8,
+          "maxX": -11.4,
+          "minZ": -62,
+          "maxZ": -50
+        }
+      },
+      {
+        "id": "pier",
+        "kind": "pier",
+        "rect": {
+          "minX": -62,
+          "maxX": -34,
+          "minZ": 20,
+          "maxZ": 24
+        }
+      },
+      {
+        "id": "platform",
+        "kind": "pier",
+        "rect": {
+          "minX": -80,
+          "maxX": -62,
+          "minZ": 12,
+          "maxZ": 32
+        }
+      },
+      {
         "id": "door-1",
         "kind": "passage",
         "rect": {
@@ -404,17 +494,6 @@
         -33,
         12,
         8
-      ],
-      "rotY": 0,
-      "radius": 0.6,
-      "minTier": "T3"
-    },
-    {
-      "asset": "lamp-post",
-      "pos": [
-        -33,
-        12,
-        22
       ],
       "rotY": 0,
       "radius": 0.6,

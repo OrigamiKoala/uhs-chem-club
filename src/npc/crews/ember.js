@@ -34,6 +34,8 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'ember-warden', name: 'Agnes Thorne', role: 'Shelter warden', model: 'town-f018',
+    bio: 'Packed forty families into one warm hall after the volcano line went cold.',
+    helpsWith: ['q7-gibbs', 'boss-crucible'],
     schedule: [
       { post: 'calorimetry-6', act: 'look', for: [20, 30] },
       { post: 'calorimetry-14', act: 'idle', for: [15, 25] },
@@ -41,19 +43,58 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Our colony shelters stay warm using heat piped up from the volcano below. When someone tapped the pipes, the shelters froze fast.'],
-        ['We moved families together into the warmest buildings so everyone stayed safe while the heat was down.'],
-        ['People only settled Ember Reach for the volcano heat. Without those pipes, this mountain is freezing.']
+        ['We moved every family into the south hall after the heat died. My granddaughter slept curled under three wool coats last night.'],
+        ['People only settled Ember Reach for the volcano steam. Without those pipes, this mountain freezes hard by midnight.'],
+        ['I cannot keep telling tired parents to burn spare chairs until we find out where the heat vanished.']
       ],
+      afterBench: {
+        'q7-gibbs': [
+          ['Understanding when a heat-absorbing change runs on its own showed us why their hidden setup drained our line so cleanly.']
+        ]
+      },
       afterClue: {
         clue_ember_siphon: [
-          ['They built a hidden rig underground to steal our colony\'s volcano heat. That takes huge amounts of energy.']
+          ['A hidden pipe stealing our heat to warm someone else’s underground shelter. Now I feel angry and sad at the exact same time.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you looked after these shelters?',
+        say: [          'Since my husband helped lay the first steam radiators thirty years ago. Most kids in the south hall grew up calling me Aunt Agnes.',
+          'My granddaughter Tessa shares my bed now while her parents take turns watching the boiler gauges.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What happened when the heat cut out?',
+        say: [          'Frost crawled across the kitchen pots overnight. Babies cried from the cold while Wren brewed broth nonstop on emergency burners.',
+          'I held meetings trying to calm panic while hiding how worried I was for our oldest neighbors.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q7-gibbs' },
+        ask: 'Why did the heat flow vanish so fast?',
+        say: [          'Something attached to our main line pulls heat straight out of steaming pipe without even burning fuel.',
+          'Find out what makes that change happen on its own so we can turn the warmth back toward the families.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q7-gibbs' },
+        ask: 'How are the families tonight?',
+        say: [          'Warm enough to sleep in their own beds again. Tessa kicked off her extra sweater before dinner.',
+          'Thank you for looking after people you had never even met.'
+        ]
+      }
+    ]
   },
   {
     id: 'ember-fitter', name: 'Ruben Acker', role: 'Pipe fitter', model: 'crew-m102',
+    bio: 'Patched every volcano pipe by hand until a side tap froze his steam line.',
+    helpsWith: ['q1-flow', 'q5-hess'],
     schedule: [
       { post: 'gibbs-9', act: 'idle', for: [20, 30] },
       { post: 'gibbs-5', act: 'idleShift', for: [15, 25] },
@@ -61,19 +102,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['These volcano heat pipes are older than I am, so I spend every day patching leaks to keep the shelters warm.'],
-        ['Someone cut into our main heat pipe and attached a side branch in the dark. It was fast, professional work.'],
-        ['Normally these steam pipes hum loudly with pressure. Since the Fifth Guild tapped them, they have gone dead quiet.']
+        ['These steam pipes hummed warmly my whole career. Since the Fifth Guild cut a branch into the line, they sit silent and frosted.'],
+        ['Someone spliced a side branch cleanly in the dark. I hate admitting whoever cut it knew steam fitting as well as I do.'],
+        ['My knuckles split wide open wrapping blankets around frozen valves before the pipes could crack.']
       ],
       afterBench: {
         'q1-flow': [
-          ['Frost on the Fifth Guild\'s pipe proves it is pulling heat inward, straight out of our volcano line.']
+          ['Frost on their side branch proved it was pulling heat straight out of our volcano line.']
+        ],
+        'q5-hess': [
+          ['Summing the heating steps gave us the exact drop across the sealed branch before I cut it free.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you tended the steam lines?',
+        say: [          'Longer than half these houses stood. I learned fitting beside Agnes’s late husband when iron valves cost less than boots.',
+          'When the radiators tick awake every dusk, I always feel like I tucked the whole town in properly.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What stung most about the tapped pipe?',
+        say: [          'I blamed myself first, running down half a mile of frosted pipe hunting a burst collar I never missed.',
+          'Seeing someone cut right into a town’s warmth line in the dead of winter made my stomach drop.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q1-flow' },
+        ask: 'What should I check along the frosted pipe?',
+        say: [          'Townfolk insist cold moved into our pipes like fog. I need clear proof of which way the heat is actually traveling.',
+          'Track the heat flow so Agnes lets me isolate the illegal branch.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q1-flow' },
+        ask: 'Did heat return to the main line?',
+        say: [          'Pipe is singing loud again, warm enough to melt snow off my tool bag.',
+          'Glad to have a sharp set of eyes beside the wrench.'
+        ]
+      }
+    ]
   },
   {
     id: 'ember-geologist', name: 'Theo Mbeki', role: 'Vent geologist', model: 'lab-m162',
+    bio: 'Tracks volcano heat readings and was questioned when the vents suddenly dropped.',
+    helpsWith: ['q2-calorimetry'],
     schedule: [
       { post: 'hess-8', act: 'idleShift', for: [20, 30] },
       { post: 'transformer-1', act: 'look', for: [15, 25] },
@@ -81,14 +159,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My sensors track the heat rising through these volcanic vents. The heat flow dropped sharply the night the pipe was tapped.'],
-        ['That bright yellow crust around the volcanic vents is sulfur, left behind when hot gas cools in the air.'],
-        ['These stepped rock ridges are ancient lava flows stacked on top of each other.']
-      ]
-    }
+        ['Council clerks blamed my sensors when the heat vanished, saying the mountain was dying underneath us.'],
+        ['Yellow sulfur crust clings around every active vent. The mountain is fine; someone diverted the line downstream.'],
+        ['An unknown piece of metal sits beside our water bath. Until we identify it, nobody trusts my vent chart.']
+      ],
+      afterBench: {
+        'q2-calorimetry': [
+          ['Checking the water temperature rise identified the mystery pipe metal and cleared my vent logs.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'What brought you to study volcanic ridges?',
+        say: [          'I grew up near flat farmland and fell in love with the first hot spring I saw on a field trip.',
+          'Ember Reach sits right on ancient layered lava. Reading its quiet heat feels like checking a living pulse.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the Fifth Guild affect your survey?',
+        say: [          'When the shelters went cold, anxious residents marched to my hut demanding to know why I failed to predict a dying volcano.',
+          'I nearly lost my research grant, which pays for the safety alarms watching every crack around town.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q2-calorimetry' },
+        ask: 'What helps prove the mountain is steady?',
+        say: [          'A scrap of metal left near the tap does not match our copper piping. Identifying it tells us what they installed.',
+          'Use water temperature changes to identify that mystery metal.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q2-calorimetry' },
+        ask: 'Did the town stop worrying about the volcano?',
+        say: [          'Town meeting calmed right down once I showed your numbers. My grant stays safe for another year.',
+          'Thanks for proving the mountain never let us down.'
+        ]
+      }
+    ]
   },
   {
     id: 'ember-heatcrew', name: 'Lars Brennan', role: 'Heat crew', model: 'fire-m138',
+    bio: 'Works hot vent valves in heavy gear and risked burns patching the sabotage.',
+    helpsWith: ['q4-bonds'],
     schedule: [
       { post: 'enthalpy-4', act: 'look', for: [20, 30] },
       { post: 'gibbs-13', act: 'idle', for: [15, 25] },
@@ -96,14 +213,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My crew works right beside the hottest volcano vents to repair valves before they fail.'],
-        ['The dark lava pools still glow at night, so watch your step near the edges.'],
-        ['We wear heavy insulated suits out here because the rock vents can burn straight through normal boots.']
-      ]
-    }
+        ['My crew climbs right beside glowing lava cracks in insulated boots to keep those valves turning.'],
+        ['That night shift nearly cooked our safety lines when pressure swung backward after the tap cut in.'],
+        ['We need better fuel and reaction balance before sending hands back down by the open ridge.']
+      ],
+      afterBench: {
+        'q4-bonds': [
+          ['Comparing bonds broken and formed helped us predict which emergency mix cools a hot pipe without flashing steam.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How do you handle working near lava vents?',
+        say: [          'You respect every inch of black rock. My brother built these insulated boots after I scorched a sole my first week.',
+          'Wren always saves our shift extra hot bread because you sweat half your strength out on the ridge.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the siphon danger hit your crew?',
+        say: [          'Backflow pressure threw boiling hot water across two pairs of gloves. Nobody went home unscarred that morning.',
+          'All because a stranger tapped into a high-heat line without flagging a single downstream crew.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q4-bonds' },
+        ask: 'What do you need checked before vent repairs?',
+        say: [          'Some reaction mixes absorb heat smoothly while others flare hot enough to melt suit seams.',
+          'Compare the bonds broken and formed so we keep our crews safe on the vent ledges.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q4-bonds' },
+        ask: 'How are your crews doing on the ridge?',
+        say: [          'Back out repairing valves with zero flare-ups. Even the rookies stopped flinching beside the vents.',
+          'Appreciate you keeping heat work grounded in real checks.'
+        ]
+      }
+    ]
   },
   {
     id: 'ember-cook', name: 'Wren Oduya', role: 'Shelter cook', model: 'town-f004',
+    bio: 'Feeds the whole freezing town nonstop when the steam stoves went cold.',
+    helpsWith: ['q3-enthalpy'],
     schedule: [
       { post: 'comms-mast-1', act: 'idle', for: [20, 30] },
       { post: 'wellhead-1', act: 'idleShift', for: [15, 25] },
@@ -111,14 +267,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['With the shelter heaters struggling, I have been cooking hot soup nonstop for the whole colony.'],
-        ['Our kitchen stoves run straight off volcanic steam, which saves fuel even if everything smells faintly of sulfur.'],
-        ['The kids think ghosts stole our heat, though ghosts do not build heavy steel pipes into a volcano.']
-      ]
-    }
+        ['My soup pots sat frozen solid on top of the volcanic stove the morning they tapped our heat line.'],
+        ['I have been stretching backup fuel drums to feed sixty hungry neighbors, and we are nearly down to the last crate.'],
+        ['Even the little kids swear ghosts stole our heat. Ghosts do not leave muddy boot tracks by my pantry door.']
+      ],
+      afterBench: {
+        'q3-enthalpy': [
+          ['Picking the fuel that gives the most heat per gram stretched our last drum right through the cold snap.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How did you start cooking for the whole town?',
+        say: [          'I ran a tiny soup stall near the quarry before moving up here with my husband. Cooking on clean steam felt like magic.',
+          'Even when everything smells faintly of sulfur, a warm bowl keeps tempers soft during storm season.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did losing the steam line do to your kitchen?',
+        say: [          'We tossed three pots of ruined stew and dipped into winter rations meant for spring blizzards.',
+          'Every extra cup of cold milk I hand to a shivering toddler breaks my heart a little more.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q3-enthalpy' },
+        ask: 'How can I help stretch the kitchen fuel?',
+        say: [          'We have three backup fuel cans left and no room to waste a single drop hauling the weakest one uphill.',
+          'Measure which fuel releases the most heat per gram so we keep soup hot until the steam returns.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q3-enthalpy' },
+        ask: 'Is the kitchen holding steady?',
+        say: [          'Two pots bubbling right now, and we still have half a can left over. Kids even came back for seconds.',
+          'Swing by the south hall whenever you need a warm bowl.'
+        ]
+      }
+    ]
   },
   {
     id: 'ember-pumps', name: 'Silas Grey', role: 'Pump keeper', model: 'yard-m106',
+    bio: 'Tends the east steam well and nearly lost his pump when the tap cut in.',
+    helpsWith: ['q6-entropy'],
     schedule: [
       { post: 'bonds-7', act: 'idleShift', for: [40, 60] },
       { post: 'entropy-12', act: 'look', for: [15, 25] },
@@ -127,9 +322,48 @@ export const CREW = Object.freeze([
     task: 'ember-bolt',
     talk: {
       default: [
-        ['I run the steam pumps at the volcano wells. The night the Fifth Guild tapped our line, the main pump nearly stalled.']
-      ]
-    }
+        ['My main steam pump nearly rattled itself off its anchor bolts the night the Fifth Guild sliced our line.'],
+        ['I found sheared steel bolts lying in the ash outside my pump house. Clean cutter work, rushed in the dark.'],
+        ['Gas keeps spreading straight out through the empty chamber instead of returning to the line.']
+      ],
+      afterBench: {
+        'q6-entropy': [
+          ['Watching how gas spreads out on its own explained why our stalled pump refused to refill without fresh pressure.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Do you work the east well alone?',
+        say: [          'Mostly. I prefer quiet gauges and steam knocking softly against cast iron.',
+          'Theo walks over twice a week to borrow wrench grease and trade chess moves while the sun drops behind the crater.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How close did the pump come to failing?',
+        say: [          'Seconds away from seizing dry. If that pump wheel cracks out here, replacement parts take a full month by supply truck.',
+          'I spent two freezing nights wedged behind the casing keeping pressure steady by hand.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q6-entropy' },
+        ask: 'Why does the steam chamber refuse to gather back?',
+        say: [          'I kept hoping cooling vapor would settle straight back into the intake pipe on its own.',
+          'Check how gas spreads across open space so we understand how to rebuild real flow.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q6-entropy' },
+        ask: 'How is the east pump sounding today?',
+        say: [          'Smooth steady thump again, zero rattle. I even had time to oil my chess board.',
+          'Appreciate you helping an old pump hand sleep tonight.'
+        ]
+      }
+    ]
   }
 ]);
 

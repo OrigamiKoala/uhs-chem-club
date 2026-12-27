@@ -34,6 +34,8 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'teeter-warden', name: 'Abram Fisk', role: 'Pond warden', model: 'yard-m106',
+    bio: 'Watches over shuttered salt terraces that woke up pumping silently at night.',
+    helpsWith: ['q1-both', 'boss-tipper'],
     schedule: [
       { post: 'both-10', act: 'look', for: [20, 30] },
       { post: 'both-14', act: 'idle', for: [15, 25] },
@@ -41,19 +43,58 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['These terraced salt ponds were shut down years ago, yet someone secretly started pumping them again at night.'],
-        ['Each stepped pool drains down into the next one, leaving layers of salt crystals behind as water evaporates.'],
-        ['Even when a pond looks completely still on the surface, chemicals can still be reacting underneath.']
+        ['The main office shut down these ponds years ago, yet hidden motors still hum beneath the ledges every single night.'],
+        ['They accused me of sneaking salt out after closing to pay my mortgage. I spent thirty years keeping these terraces honest.'],
+        ['A quiet pool can still run wild underneath the surface. Nobody believes me until we prove it right on the bench.']
       ],
+      afterBench: {
+        'q1-both': [
+          ['Showing that quiet pools keep moving both ways backed up my logbook with the council.']
+        ]
+      },
       afterClue: {
         clue_teeter_pan: [
-          ['The Fifth Guild turned our abandoned salt ponds into a secret chemical factory right under our noses.']
+          ['Hidden pumps draining product nonstop all night. Your proof lifted the theft accusation hanging over my head.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you tended these terraces?',
+        say: [          'Since the concrete walls were still pale and wet. My wife and I raised two kids in the white cottage on the north ridge.',
+          'Even after closure, I stayed on half pay as caretaker so the stone stone walls would never crumble in winter rain.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the Fifth Guild affect your life here?',
+        say: [          'Someone wired hidden pumps under my shut gates. When fresh salt turned up missing, the main office blamed the caretaker on site.',
+          'They threatened to evict us from the ridge cottage if I could not prove who restarted the terraces.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q1-both' },
+        ask: 'What clears your caretaker report?',
+        say: [          'Inspectors claim nothing can happen inside a pond that sits still as glass.',
+          'Check whether reactions are still active inside that quiet basin so the main office stops calling me a liar.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q1-both' },
+        ask: 'Are you and your wife staying on the ridge?',
+        say: [          'The eviction letter got pulled this morning. My wife hung fresh curtains in the kitchen window.',
+          'Thank you for standing behind folks nobody else checked on.'
+        ]
+      }
+    ]
   },
   {
     id: 'teeter-raker', name: 'Jonah Wick', role: 'Salt raker', model: 'hand-m110',
+    bio: 'Scrapes stubborn salt crust while watching clogged pipes threaten his wage.',
+    helpsWith: ['q7-dissolve'],
     schedule: [
       { post: 'free-1', act: 'idle', for: [20, 30] },
       { post: 'dissolve-11', act: 'idleShift', for: [15, 25] },
@@ -61,14 +102,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I rake dried salt crust into rows so the sun and wind can finish drying it out.'],
-        ['Dry salt crunches cleanly under the rake, while damp salt sticks in heavy clumps.'],
-        ['The supposedly dead ponds on the lower step keep growing fresh salt crust every single night.']
-      ]
-    }
+        ['Lower steps grow thick white crust every single night while I catch the blame for letting abandoned basins clog up.'],
+        ['Dry salt sings under the rake teeth. Wet crust from illegal pumping pulls my shoulders halfway off.'],
+        ['If we cannot drop dissolved salt out before it coats the intake valves, the whole terrace floods.']
+      ],
+      afterBench: {
+        'q7-dissolve': [
+          ['Knowing how to pull minerals out ahead of time kept my pipes clear through two full tides.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Why stay on a closed salt terrace?',
+        say: [          'Ezra taught me to read crust thickness before he retired. It is quiet morning work, and I care for my aging mother nearby.',
+          'Nobody else brings spare wrench pins out to Cass when her motors rattle.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the night pumps hit you?',
+        say: [          'Every morning I face twice the crust I was hired to rake, with zero extra hours on my sheet.',
+          'My wrists swell nightly while whoever runs those secret drains pockets the harvest and vanishes.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q7-dissolve' },
+        ask: 'What keeps clogging your drain pipes?',
+        say: [          'Dissolved solids ride right into the narrow valve sleeves and lock into stone before sunrise.',
+          'Find how to drop extra salt out safely so we stop chipping valves open with hammers.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q7-dissolve' },
+        ask: 'How are your wrists feeling now?',
+        say: [          'Lightest shift I pulled all month. Finished raking early enough to walk my mother down by the creek.',
+          'Owe you a good cup of lemon tea on the ledge.'
+        ]
+      }
+    ]
   },
   {
     id: 'teeter-sampler', name: 'Ottilie Brand', role: 'Brine sampler', model: 'lab-f152',
+    bio: 'Logs pond water jars while nursing salt-burned hands from secret overflows.',
+    helpsWith: ['q2-k', 'q5-ice'],
     schedule: [
       { post: 'ice-4', act: 'idleShift', for: [20, 30] },
       { post: 'ice-16', act: 'look', for: [15, 25] },
@@ -76,19 +156,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I scoop water samples from each pond to measure what is dissolved inside. Every stepped pool reads differently.'],
-        ['Salty pond water stings any small cut right away, so everyone out here wears thick gloves.'],
-        ['Weirdly, the ponds marked abandoned on our maps hold the most active chemical mixtures of all.']
+        ['I scoop water jars across all six terraces. Every pond marked empty on the official map holds strong active mixtures.'],
+        ['My knuckles sting raw every afternoon because secret overflows soak straight through my spare gloves.'],
+        ['If I miss one reading across the settled jars, regional safety fines hit the whole crew.']
       ],
       afterBench: {
-        'q7-dissolve': [
-          ['Now we know how to make extra salt drop out of the water before it clogs up our pond pipes.']
+        'q2-k': [
+          ['Comparing those settled jars proved every terrace follows one rule regardless of how much started inside.']
+        ],
+        'q5-ice': [
+          ['Calculating the final settled amounts caught the exact basin pushing excess salt out nightly.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How did you become brine sampler?',
+        say: [          'I used to bottle rainwater samples for a farm co-op. Abram offered steady indoor lab space if I watched his six basins.',
+          'I keep small colored glass marbles on my windowsill to catch the sunset over the terraces.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What trouble did the Fifth Guild dump on your lab?',
+        say: [          'Night flows scrambled my clean baseline records. Two separate inspectors threatened to shut down our water grant over mismatched jars.',
+          'Worse, strong brine splashes ruined my only thick rubber gloves during a sudden pump surge.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q2-k' },
+        ask: 'What looks weird across the pond jars?',
+        say: [          'Different starting depths still settle into familiar ratios that nobody here knew how to compare cleanly.',
+          'Test the settled jars so my report stands up when inspectors knock.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q2-k' },
+        ask: 'Did the inspectors accept your logs?',
+        say: [          'Signed without a single red mark. I bought a fresh pair of thick gloves with the safety bonus.',
+          'Thanks for taking my sample jars seriously.'
+        ]
+      }
+    ]
   },
   {
     id: 'teeter-pumps', name: 'Cass Okafor', role: 'Pump mechanic', model: 'town-f017',
+    bio: 'Keeps terrace motors alive after strangers bolted illegal drains onto her pipes.',
+    helpsWith: ['q6-lean'],
     schedule: [
       { post: 'k-6', act: 'look', for: [20, 30] },
       { post: 'k-13', act: 'idle', for: [15, 25] },
@@ -96,14 +213,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Someone has been running hidden drain pumps out here every night. The motors are still warm every morning.'],
-        ['Old salt-flat pumps break down fast if you run them nonstop, yet whoever installed these brought brand-new gear.'],
-        ['Those pumps keep draining product out of the ponds so the chemical reaction never stops.']
-      ]
-    }
+        ['Hidden motors run scorching hot every night on my circuit. Somebody bypassed our power switch box and drained power straight off the pump shack.'],
+        ['My own starter coils burnt crisp last week from their extra load. Spare windings eat two months of our parts budget.'],
+        ['Every time they drain product from the basin, the whole terrace swings forward and works twice as hard.']
+      ],
+      afterBench: {
+        'q6-lean': [
+          ['Seeing how disturbing a settled pond pulls it forward explains exactly why their hidden drain kept running all night.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How did you learn pump repair?',
+        say: [          'My mother rebuilt irrigation motors out in dry country. I could swap a bearing cap before I learned long division.',
+          'Working alongside Abram and Jonah keeps me grounded; we look out for each other when parts arrive late.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did the secret drains do to your shack?',
+        say: [          'Tripped power switches and smoked copper coils left me crawling under wet decks at midnight with a torch between my teeth.',
+          'Their illegal load nearly fried our main transformer, which also runs the lights along Ezra’s porch steps.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q6-lean' },
+        ask: 'Why did draining the pool keep the salt flowing?',
+        say: [          'I expected removing material to drain a pond empty and stop it dead. Instead, it keeps churning out more crust.',
+          'Show how pulling product away shifts the whole balance so Abram can shut their tap down properly.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q6-lean' },
+        ask: 'How are the pump coils holding up?',
+        say: [          'Cool and quiet all shift. Our power switch needle never even twitched once tonight.',
+          'Saved me a week of rewiring by lantern light.'
+        ]
+      }
+    ]
   },
   {
     id: 'teeter-surveyor', name: 'Hugo Lantz', role: 'Terrace surveyor', model: 'crew-m101',
+    bio: 'Watches aging stone stone walls and dreads one leak flooding the lower road.',
+    helpsWith: ['q3-q', 'q4-properties'],
     schedule: [
       { post: 'both-5', act: 'idle', for: [20, 30] },
       { post: 'q-17', act: 'idleShift', for: [15, 25] },
@@ -111,19 +267,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I check the stone walls between ponds so a crumbling wall never dumps one chemical pool into the next.'],
-        ['From the top overlook you can see every pond at once. Notice how the active ones stay the exact same color.'],
-        ['The stone ramps connecting each stepped pond were built by hand, so watch your footing when they get slick.']
+        ['I inspect every mortar crack between the stepped pools. Surging night pumps chew straight through old stone walls.'],
+        ['One collapsed stone wall dumps concentrated brine right across the school bus road below the ridge.'],
+        ['Freshly mixed basins shift fast before settling. Knowing which direction a basin leans keeps me ahead of the next crack.']
       ],
       afterBench: {
-        'q6-lean': [
-          ['Seeing how a pond reacts when you disturb it explains why the Fifth Guild\'s drain pump keeps making salt.']
+        'q3-q': [
+          ['Predicting which way a freshly mixed pond moves let me brace the weak wall before night flow hit.']
+        ],
+        'q4-properties': [
+          ['Combining the balance numbers cleanly helped me double-check every basin link on my stone wall map.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'What keeps you walking these stone walls?',
+        say: [          'My granddad laid half these granite blocks by mule cart. Watching someone beat them up with hidden night pumping feels personal.',
+          'I carry lime putty in my pack and patch hairline cracks before rain freezes inside them.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the Fifth Guild risk the terraces?',
+        say: [          'Unlogged surges loosened three corner stones right above the public road. I stayed up staking warning boards in the dark.',
+          'If a wall bursts while kids ride down that switchback, nobody forgives the surveyor who missed it.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q3-q' },
+        ask: 'Which basin needs bracing first?',
+        say: [          'Two newly mixed pools read wild on my test sheet, and I cannot brace every yard of wall at once.',
+          'Work out which way the mixed jar will shift so I reinforce the right stone wall before dusk.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q3-q' },
+        ask: 'Are the stone stone walls holding safe?',
+        say: [          'Dry as chalk along the road edge this morning. Bracing the right seam saved us half a week of concrete work.',
+          'Appreciate you keeping the ridge road safe for everyone below.'
+        ]
+      }
+    ]
   },
   {
     id: 'teeter-oldhand', name: 'Ezra Pine', role: 'Retired raker', model: 'town-m007',
+    bio: 'Left Dry Basin Twelve years ago and wonders if his twin Rin still breathes.',
+    helpsWith: ['q8-free'],
     schedule: [
       { post: 'properties-3', act: 'idleShift', for: [40, 60] },
       { post: 'properties-18', act: 'look', for: [15, 25] },
@@ -132,9 +325,48 @@ export const CREW = Object.freeze([
     task: 'teeter-filter',
     talk: {
       default: [
-        ['I worked these salt ponds for forty years. Now I just walk the ledges and spot things the younger crew misses.']
-      ]
-    }
+        ['Forty years raking salt, and lately I spot my twin’s old wrench marks right beside those hidden pumps.'],
+        ['Dry Basin Twelve got cut off years back while I was away on medical leave. Rin never made the last supply flight out.'],
+        ['Part of me hopes those night crews are strangers, and part of me prays Rin is still alive out there.']
+      ],
+      afterBench: {
+        'q8-free': [
+          ['Comparing reactions that stall early against ones that push through reminded me how stubborn Rin always was.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Tell me about your twin Rin.',
+        say: [          'We did everything together growing up, sharing one coat during winter shifts at Dry Basin Twelve.',
+          'I broke my hip on supply leave the week the main office sealed the route. By the time I healed, the map erased their name.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'Why do you think Rin touched these ponds?',
+        say: [          'Only one person stamps a wrench check mark inside a pipe collar with two tilted lines. That is Rin’s old habit.',
+          'If my twin is alive among the Fifth Guild, then the Four Guilds left good people starving in the dark.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q8-free' },
+        ask: 'What keeps you walking the ledges?',
+        say: [          'My knees ache, yet sitting indoors waiting for silence hurts worse. Understanding how strongly a reaction drives forward helps me read their setup.',
+          'Check that bench when you have a moment, and tell me straight if they built it to last.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q8-free' },
+        ask: 'Still holding out hope for Rin?',
+        say: [          'More than I have in twelve quiet years. Nobody builds something this careful unless they mean to keep people alive.',
+          'If you ever cross my twin’s path out there, tell them Ezra still leaves the porch lamp burning.'
+        ]
+      }
+    ]
   }
 ]);
 

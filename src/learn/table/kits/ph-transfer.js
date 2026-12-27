@@ -164,9 +164,9 @@ function paintProton(ctx, p, state, o) {
 function protonSolid(p, state, c) {
   const g = new THREE.Group();
   const r = Math.max(0.008, Math.min(c.hw || 0.02, c.hh || 0.02) * 0.22);
-  const mat = c.mats?.labSteel ? c.mats.labSteel.clone() : null;
-  if (mat) mat.color = new THREE.Color(PROTON_INK);
-  const m = mat || new THREE.MeshStandardMaterial({ color: PROTON_INK, roughness: 0.4 });
+  const m = new THREE.MeshStandardMaterial({ color: PROTON_INK, roughness: 0.42, metalness: 0.12 });
+  m.userData.noBake = true;
+  m.userData.noWorldCover = true;
   const ball3 = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), c.own ? c.own(m) : m);
   ball3.position.y = r + 0.014; ball3.castShadow = true;
   g.add(ball3);

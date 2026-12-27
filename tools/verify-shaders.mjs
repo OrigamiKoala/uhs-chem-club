@@ -942,7 +942,8 @@ const PARTICLE_WORLDS = {
   ligar: async () => (await import('../src/three/ligar/effects.js')).createLigarEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 12, z: 0, rate: 1, size: 1 }], hearth: new THREE.Vector3(0, 1, 0), forge: { x: 0, y: 6, z: 0 }, renderer: gpuStub }),
   bellows: async () => (await import('../src/three/bellows/effects.js')).createBellowsEffects({ heightAt: () => 0, t4: true, vents: [[0, 10, 0]], renderer: gpuStub }),
   ember: async () => (await import('../src/three/ember/effects.js')).createEmberEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 5, z: 0, size: 1, rate: 1, tint: 0.4 }], geyser: { x: 8, y: 0, z: 0 }, spring: { x: -8, y: 0, z: 0, radius: 4 }, renderer: gpuStub }),
-  mirrowen: async () => (await import('../src/three/mirrowen/effects.js')).createMirrowenEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 8, z: 0, size: 1, rate: 1 }], mist: [{ x: 4, y: 0, z: 4, r: 5 }], renderer: gpuStub })
+  mirrowen: async () => (await import('../src/three/mirrowen/effects.js')).createMirrowenEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 8, z: 0, size: 1, rate: 1 }], mist: [{ x: 4, y: 0, z: 4, r: 5 }], renderer: gpuStub }),
+  quicklight: async () => (await import('../src/three/quicklight/effects.js')).createQuicklightEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 1, z: 0, size: 1, rate: 1 }], flames: [{ x: 0, y: 12, z: 0, size: 5, rise: 12 }], renderer: gpuStub })
 };
 
 async function checkComputeEffects(name) {

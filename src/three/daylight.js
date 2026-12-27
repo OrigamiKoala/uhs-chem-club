@@ -47,7 +47,7 @@ export const RATIO = Object.freeze({
   ember: 1.7,        // high cloud and the caldera's own fume over the sun
   tallow: 4.2,       // the veil softens the sun
   verdigris: 3.0,    // damp sky
-  lodestone: 3.0,    // low red sun near the horizon
+  lodestone: 3.0,    // late afternoon sun through dust
   // Overcast: most of the light is the cloud itself.
   thornmere: 1.9
   // lanternfall: no sun, an aurora sky; left as built.

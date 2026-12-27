@@ -503,7 +503,7 @@ export class LanternfallWorld {
     this.cover = makeCover({ sun: LF_SUN, ...this.plan.coverSpec() });
     // What is only ever outdoors has no use for it, and a headwall set back into its own thickness must not take it for indoors.
     const outdoors = ['faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'crevasse', 'tentOut', 'tarpOut', 'timberOut', 'deck', 'domeOut', 'cladOut'].flatMap(k => this.matsOf(k));
-    for (const m of [...outdoors, this.terrainMesh.material, this.lakeMesh.material, this.vistaMat]) m.userData.worldCover = true;
+    for (const m of [...outdoors, this.terrainMesh.material, this.lakeMesh.material, this.vistaMat]) m.userData.noWorldCover = true;
     this.cover.applyTo(this.scene);
   }
 

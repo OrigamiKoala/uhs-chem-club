@@ -1,12 +1,10 @@
 /**
- * leads/tallow.js — Tallow's side leads (unit01). The pattern every world copies: docs/plans/side-leads-patterns.md.
+ * leads/tallow.js — Tallow's side leads (unit01).
  *
- * `tallow-story` grows out of the night watch's old side task (the scorched tarp, `fromTask: 'tallow-tarp'`): its
- * ask, find and return are steps 1-3, and the tarp now carries a station stencil the Guild register explains.
- * `tallow-check` is a field check on `q6-weigh`: count the ration packs the raiders took by weighing the crate.
+ * `tallow-story` traces a torn tarp scrap left near the broken salt bin back to Deepcut Seven,
+ * a mining station cut off by the Four Guilds years ago.
+ * `tallow-check` is a field check on `q6-weigh`: count the missing food packs by weighing the crate.
  * Both file pieces of the Deepcut Seven thread (`src/story/threads.js`).
- *
- * Prop and item spots come from `node tools/npc/pick-lead-spots.mjs tallow`; `verify:leads` re-checks them.
  */
 
 export const LEADS = Object.freeze({
@@ -18,35 +16,34 @@ export const LEADS = Object.freeze({
     fromTask: 'tallow-tarp',
     requires: {},
     props: {
-      register: { look: 'ledger', label: 'Guild Register', near: 'bag-inside', pos: [-24.25, 9.25], yaw: -0.32 }
+      register: { look: 'ledger', label: 'Old Crew Book', near: 'bag-inside', pos: [-24.25, 9.25], yaw: -0.32 }
     },
     steps: [
       {
         do: 'talk', who: 'tallow-watch',
         say: [
-          'The night of the raid I saw two hooded figures cross the pan by the hauler, carrying a dark crate.',
-          'One snagged a tarp on the hauler\'s track. Bring me what is left of it.'
+          'Last night two hooded workers crossed the flat carrying a heavy crate.',
+          'One caught a tarp on the truck track. Bring me what tore off.'
         ]
       },
       {
         do: 'find',
         item: { id: 'tarp', kind: 'tarp', label: 'Scorched Tarp Scrap', pos: [-40, 0] },
-        remind: ['The scrap should still be by the hauler\'s tracks, at the west edge of the yard.']
+        remind: ['The tarp scrap should still be by the truck tracks on the west edge.']
       },
       {
         do: 'deliver', to: 'tallow-watch',
         say: [
-          'Scorched along one edge, and under the soot there is a stencil: DC-7.',
-          'That is no code I know. Tomas keeps the old Guild register in the bagging shed.'
+          'There is a stamp under the soot: DC-7.',
+          'Tomas keeps the old crew book in the bagging shed.'
         ]
       },
       {
         do: 'inspect', prop: 'register',
-        remind: ['The old Guild register is in the bagging shed. See if DC-7 is in it.'],
+        remind: ['Check the old crew book in the bagging shed for DC-7.'],
         say: [
-          'DC-7: Deepcut Seven, a Mineral Mining borehole.',
-          'Struck off the Guild list thirty years ago on Manifest 30-A, marked "abandoned."',
-          'In the margin, in pencil: "Crew still aboard."'
+          'DC-7 is Deepcut Seven, a mining crew the Four Guilds cut off years ago.',
+          'A pencil note in the margin says the workers were still there.'
         ]
       }
     ],
@@ -54,12 +51,12 @@ export const LEADS = Object.freeze({
     taskNote: {
       title: 'Tallow · Night Watch Report',
       speaker: 'Orrin Sabe',
-      text: 'A tarp scrap from the raiders\' crate, found by the hauler. One edge is scorched, as if it touched something very hot.'
+      text: 'A torn tarp scrap found by the truck tracks, scorched along one edge.'
     },
     note: {
       title: 'Tallow · Deepcut Seven',
       speaker: 'Orrin Sabe',
-      text: 'The raiders\' tarp is stenciled DC-7. The Guild register lists Deepcut Seven, struck off thirty years ago with crew still aboard.'
+      text: 'The tarp carries the stamp DC-7: Deepcut Seven, a crew the Four Guilds cut off years ago.'
     }
   },
 
@@ -70,33 +67,33 @@ export const LEADS = Object.freeze({
     giver: 'tallow-foreman',
     requires: { benches: ['unit01/q6-weigh'] },
     props: {
-      'ration-crate': { look: 'ration-scale', label: 'Ration Crate', near: 'loadout', pos: [-22.75, 20.25], yaw: -1.62 }
+      'ration-crate': { look: 'ration-scale', label: 'Food Crate', near: 'loadout', pos: [-22.75, 20.25], yaw: -1.62 }
     },
     steps: [
       {
         do: 'talk', who: 'tallow-foreman',
         say: [
-          'The raiders broke open our ration crate as well as the salt drums.',
-          'Nobody counted the packs before the raid. Can you work out how many they took?'
+          'Whoever broke into the salt bin also opened our food crate.',
+          'Nobody counted the packs before they left. Can you tell how many are gone?'
         ]
       },
       {
         do: 'check', prop: 'ration-crate', check: 'tallow-rations',
-        remind: ['The ration crate is on the stores scale by the loadout.']
+        remind: ['The food crate sits on the scale by the loadout bay.']
       },
       {
         do: 'talk', who: 'tallow-foreman',
         say: [
-          'Thirty-six packs is food for a whole crew, not something you steal to sell.',
-          'Whoever raided us was feeding people.'
+          'Thirty-six food packs is enough to feed a whole crew.',
+          'Whoever took them was not trying to sell magic. They were feeding people.'
         ]
       }
     ],
     pieces: ['tallow-rations'],
     note: {
-      title: 'Tallow · The Ration Crate',
+      title: 'Tallow · The Food Crate',
       speaker: 'Dario Venn',
-      text: 'The raiders took thirty-six ration packs as well as salt. That is food for a crew, not cargo to sell.'
+      text: 'Thirty-six food packs went missing along with the salt. That is food for a whole crew.'
     }
   }
 });

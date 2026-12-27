@@ -34,6 +34,8 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'kettle-boss', name: 'Magda Rusk', role: 'Furnace boss', model: 'crew-f101',
+    bio: 'Locked out of her own foundry for a week while strangers ruined her bricks.',
+    helpsWith: ['boss-golem'],
     schedule: [
       { post: 'names-6', act: 'look', for: [20, 30] },
       { post: 'change-18', act: 'idle', for: [15, 25] },
@@ -41,19 +43,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['While the Fifth Guild held our iron foundry, they ran the furnaces nonstop day and night.'],
-        ['Our furnaces melt iron ore using fuel and hot air, separating pure liquid iron from leftover rock waste.'],
-        ['They locked my entire crew out of our own foundry for a whole week and ran the machines themselves.']
+        ['They locked my entire crew outside our own iron foundry for seven freezing nights while running our furnaces past safe heat.'],
+        ['Firebricks cracked inside the walls, and regional bosses suspended our operating license until we explain the fake shipping count.'],
+        ['Aurelio and Felix barely slept all week. I will not let my crew take the blame for someone else’s forged log.']
       ],
       afterClue: {
         clue_kettle_ledger: [
-          ['Our shipping numbers failed to add up because the extra iron never came from our ore.', 'Where did all that extra iron come from?']
+          ['Forty tons of ore cannot make fifty tons of iron. Your proof handed us back our license and cleared every worker on my floor.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How did you become furnace boss?',
+        say: [          'Started skimming hot slag when my boots were still two sizes too wide. Worked every furnace door in this building before making boss.',
+          'My crew sweats through brutal shifts side by side. When you share heat that fierce, nobody walks out on a partner.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did the takeover cost your foundry?',
+        say: [          'Scorched firebricks cost months of wages to radio, and the forged iron count brought auditors demanding fines we cannot pay.',
+          'Three young hands almost packed up for another planet because nobody knew if Kettle would reopen next month.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeClue: 'clue_kettle_ledger' },
+        ask: 'How can I help reopen the foundry?',
+        say: [          'Audit officers trust hard arithmetic over tired foremen. Prove what our raw ore can actually yield and expose the forged numbers.',
+          'Check every bench here so we shut down the broken machine and reclaim our floor.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { clue: 'clue_kettle_ledger' },
+        ask: 'Are the furnaces yours again?',
+        say: [          'Signed back to my crew this morning, fines dropped completely. Toma already started patching the north brick collar.',
+          'You saved forty jobs on this ridge. None of us will forget it.'
+        ]
+      }
+    ]
   },
   {
     id: 'kettle-weigh', name: 'Aurelio Benn', role: 'Weighmaster', model: 'town-m007',
+    bio: 'Faces fraud charges over fake iron weights stamped onto his honest scale.',
+    helpsWith: ['q6-stoich'],
     schedule: [
       { post: 'kinds-1', act: 'idle', for: [20, 30] },
       { post: 'hsab-11', act: 'idleShift', for: [15, 25] },
@@ -61,19 +97,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Every load of ore coming in and iron going out crosses my scale, and my numbers always matched until the Fifth Guild arrived.'],
-        ['I test my scale with a standard iron weight every morning, so I know the scale itself is accurate.'],
-        ['The shipping log claims more iron left the foundry than ore ever came in, which makes zero sense.']
+        ['I test my iron scale with a standard block every single morning. My weights never lied once until the Fifth Guild forged the log.'],
+        ['The main office froze my pension and charged me with skimming ore because the output claimed fifty tons from forty tons in.'],
+        ['Felix tore out the real sheet to help save my skin. I owe that young clerk more than words can carry.']
       ],
       afterBench: {
         'q6-stoich': [
-          ['Your math proved how much iron our ore can actually produce. I knew that shipping log was impossible.']
+          ['Your math proved forty tons of ore cannot produce fifty tons of iron. The main office dropped the fraud charge this morning.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you run the scale house?',
+        say: [          'Thirty-two winters. My brass balance beam still gleams because I oil the knife edges every Sunday afternoon.',
+          'An honest weighmaster is how miners know they got paid fairly and buyers know they got true weight.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What happened when the fake count reached auditors?',
+        say: [          'They served me a suspension notice at my front door in front of my neighbors. Thirty years of honesty vanished in one afternoon.',
+          'I barely ate all week knowing a false ledger could cost my wife our little house down the slope.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q6-stoich' },
+        ask: 'What proves your scale was never fixed?',
+        say: [          'Auditors keep repeating that fifty tons left the spout. They refuse to check how much iron forty tons of ore actually holds.',
+          'Calculate the real yield from our ore so the truth stares them right in the face.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q6-stoich' },
+        ask: 'How did your wife take the good news?',
+        say: [          'She hung your yield sheet right beside the kitchen clock. My pension is cleared, and Magda gave me my keys back.',
+          'Thank you for defending an old man’s good name.'
+        ]
+      }
+    ]
   },
   {
     id: 'kettle-furnace', name: 'Toma Grieg', role: 'Furnace hand', model: 'fire-m134',
+    bio: 'Patches scorched firebricks and checks cloudy waste water from the takeover.',
+    helpsWith: ['q5-ionic', 'q8-kinds'],
     schedule: [
       { post: 'ionic-12', act: 'idleShift', for: [20, 30] },
       { post: 'change-3', act: 'look', for: [15, 25] },
@@ -81,14 +151,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['The glowing spout where melted iron pours out is so hot we have to wear full heat suits near it.'],
-        ['Leftover melted rock, called slag, floats on top of the liquid iron so we can skim it off.'],
-        ['The Fifth Guild ran our furnaces way hotter than normal, scorching the firebricks right inside the walls.']
-      ]
-    }
+        ['They ran our furnaces screaming hot, blistering brick faces that were meant to last five more years.'],
+        ['Clear quench water turned cloudy yellow overnight, and my boots smell like spoiled sulfur after every inspection.'],
+        ['I need those waste tanks identified before anyone opens a drain valve into the creek.']
+      ],
+      afterBench: {
+        'q5-ionic': [
+          ['Spotting which dissolved ions turned the water yellow kept us from dumping bad runoff toward the town well.']
+        ],
+        'q8-kinds': [
+          ['Sorting the furnace reaction logs showed Magda exactly which runs damaged our inner walls.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'What keeps you working beside hot iron?',
+        say: [          'I grew up watching sparks drift over the foundry roof. Rough work, sure, though it paid for my daughter’s bicycle and teeth braces.',
+          'Nils and I bet lunch every week on whose ladle cleans out faster without cracking slag.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the Fifth Guild ruin your shift?',
+        say: [          'Every cracked brick adds weeks of brutal dusty masonry before iron pours again. Half our repair budget already vanished.',
+          'Plus they left mystery chemical runoff bubbling right beside the trough where we wash our gloves.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q5-ionic' },
+        ask: 'What worries you about the yellow water?',
+        say: [          'Clear quench water never turns cloudy yellow on its own. I need to know which ions reacted before touching that drain.',
+          'Check the water sample so my crew stops working blind beside it.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q5-ionic' },
+        ask: 'Are the troughs safe to clean?',
+        say: [          'Cleared the yellow sediment safely into sealed barrels before lunch. Even the foreman smiled for a second.',
+          'Thanks for saving my skin from a nasty guess.'
+        ]
+      }
+    ]
   },
   {
     id: 'kettle-loader', name: 'Nils Corran', role: 'Ore loader', model: 'crew-m103',
+    bio: 'Shovels ore carts and caught black dust on deliveries that never came from here.',
+    helpsWith: ['q3-change'],
     schedule: [
       { post: 'titrate-4', act: 'look', for: [20, 30] },
       { post: 'stoich-16', act: 'idle', for: [15, 25] },
@@ -96,14 +208,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My job is shoveling raw iron ore into the carts that feed the furnaces.'],
-        ['Raw ore is mostly oxygen and rock mixed with iron, so you always get less iron out than the weight of ore put in.'],
-        ['During the takeover, some ore carts rolled in covered in strange dark dust from outside our mine.']
-      ]
-    }
+        ['Raw ore is mostly oxygen and rock. Nobody who actually shovels carts believes extra iron just springs up inside a furnace.'],
+        ['Some carts rolled in coated in fine dark dust during the takeover. My cousin’s cart got impounded for testing.'],
+        ['Weighing reactions before and after helps prove nobody skimmed ore off my loading ramp.']
+      ],
+      afterBench: {
+        'q3-change': [
+          ['Proving mass never appears out of nowhere cleared my loading ramp with the yard boss.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you hauled ore carts?',
+        say: [          'Nine years with bad shoulders and good friends. Toma and I keep cold cider hidden in the shade tank for scorching afternoons.',
+          'I am saving up to buy a small truck so my cousin and I run our own freight route someday.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the takeover hit your crew?',
+        say: [          'Auditors locked down my loading ramp claiming someone swapped ore sacks for gravel mid-shift.',
+          'No loading means no tonnage pay. Every stalled week pushes back my truck savings by a month.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q3-change' },
+        ask: 'What helps clear the ore ramp?',
+        say: [          'Folk still argue whether burning ore creates extra metal out of thin air.',
+          'Weigh a sealed reaction before and after so nobody blames my shovel for magic math.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q3-change' },
+        ask: 'Is the loading ramp moving again?',
+        say: [          'Carts rolling smoothly since dawn. My cousin even got his truck back out of impound.',
+          'Glad someone finally checked the scales honestly.'
+        ]
+      }
+    ]
   },
   {
     id: 'kettle-assayer', name: 'Hana Ostrova', role: 'Assayer', model: 'lab-f153',
+    bio: 'Locks spare lab notes in a safe after saboteurs altered her ore records.',
+    helpsWith: ['q4-balance', 'q9-hsab'],
     schedule: [
       { post: 'names-15', act: 'idle', for: [20, 30] },
       { post: 'names-2', act: 'idleShift', for: [15, 25] },
@@ -111,19 +262,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I test every batch of ore before it enters the furnace so we know exactly how much iron it holds.'],
-        ['Smelting iron works like a kitchen recipe: if you get the ingredient amounts wrong, the batch fails.'],
-        ['After the Fifth Guild altered our foundry records, I started locking a backup copy of my lab notes in a safe.']
+        ['After the Fifth Guild tampered with my foundry sheets, I bought a steel padlock and hide backup notes every evening.'],
+        ['Smelting is like baking bread with molten iron: mess up the ingredient ratio and the whole pour ruins.'],
+        ['Our waste tank holds mixed dissolved metals nobody dared separate until we knew which pair drops out cleanly.']
       ],
       afterBench: {
         'q4-balance': [
-          ['Counting atoms on both sides of the furnace recipe works just like checking the weighmaster\'s scale.']
+          ['Balancing every atom on both sides backed up Aurelio’s scale records completely.']
+        ],
+        'q9-hsab': [
+          ['Separating those mixed dissolved metals saved us from scrapping an entire week’s recovery batch.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Why are you so protective of your lab notes?',
+        say: [          'My lab bench is the only defense a foundry crew has when shipments go crooked. Numbers remember what angry bosses forget.',
+          'I trained under Aurelio’s late brother years ago. Keeping these records true honors both of them.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did the Fifth Guild do in your lab?',
+        say: [          'They ripped open my filing cabinet and scribbled over three months of batch recipes, framing our shift for botched iron.',
+          'I spent four straight nights rewriting clean balance sheets from pencil scraps kept inside my apron pocket.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q4-balance' },
+        ask: 'What needs fixing in the furnace recipes?',
+        say: [          'Half our posted equations lost their matching counts when the raiders swapped sheets.',
+          'Balance the furnace equation honestly so every atom accounts for itself on both sides.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q4-balance' },
+        ask: 'Do your records feel safe again?',
+        say: [          'Safe behind iron hinges and backed by your balanced proof. Even auditors nodded quietly when they read them.',
+          'Thank you for caring about the small careful work.'
+        ]
+      }
+    ]
   },
   {
     id: 'kettle-clerk', name: 'Felix Ambry', role: 'Night clerk', model: 'town-m009',
+    bio: 'Tore the real weight sheet out of his ledger to save Aurelio’s career.',
+    helpsWith: ['q2-names'],
     schedule: [
       { post: 'hsab-5', act: 'idleShift', for: [40, 60] },
       { post: 'hsab-17', act: 'look', for: [15, 25] },
@@ -132,9 +320,48 @@ export const CREW = Object.freeze([
     task: 'kettle-page',
     talk: {
       default: [
-        ['I kept the night logbook while the Fifth Guild ran our foundry. They forced me to write down fake numbers.']
-      ]
-    }
+        ['I tossed the true weight page out the window before they grabbed my ledger. Hands shook so badly I dropped my pen twice.'],
+        ['Crate stencils across the yard got smeared in soot, leaving loaders guessing at chemical formulas.'],
+        ['Aurelio trained me when nobody else would hire a stammering kid. No way was I letting him take the fall.']
+      ],
+      afterBench: {
+        'q2-names': [
+          ['Matching every stenciled formula back to its proper name saved my desk from a week of shipping mix-ups.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Why did you risk grabbing that page?',
+        say: [          'Aurelio slipped me half his sandwich my first month when my paycheck got delayed. He treats every rookie like family.',
+          'When hooded folk demanded my logbook, ripping out the true figures felt like the only decent thing left to do.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How did the takeover affect you?',
+        say: [          'I barely slept three hours a night since. Every knock on the clerk door makes my pulse leap straight into my throat.',
+          'Plus my own shipping shipping lists turned unusable after someone painted over half our crate labels.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q2-names' },
+        ask: 'How can I help sort out your shipping yard?',
+        say: [          'Drivers refuse to move crates stamped with bare formulas nobody in the cab recognizes.',
+          'Match the stenciled formulas to their real names so deliveries stop piling up by the scale house.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q2-names' },
+        ask: 'Are you sleeping any easier now?',
+        say: [          'Actually nodded off on the porch chair for an hour this afternoon. Aurelio brought me warm rolls to say thanks.',
+          'You made this yard feel like ours again.'
+        ]
+      }
+    ]
   }
 ]);
 

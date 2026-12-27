@@ -11,19 +11,18 @@
  */
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
-  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, TUG, PUMP_HOUSE, CANAL,
-  GROUND_KINDS, DECK_KINDS
+  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, PUMP_HOUSE, CANAL, DECK_KINDS
 } from './harbour-plan.js';
 import { floorOf } from '../lib/workings.js';
 import { buildRibbon, buildDisc } from '../ember/terrain.js';
-import { chunkGeometry } from '../lanternfall/kit.js';
-import { rng, crystalGeometry, boxUv } from './kit.js';
+import { Forge } from './forge.js';
+import { rng } from './kit.js';
+import { lifeboat } from './ships.js';
+import { pumpHouse, dockAltars } from './works.js';
+import { kit, landLines } from '../lib/lite.js';
 
 export { buildRibbon, buildDisc, fbm2 };
-
-const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /* ======================================================================
    GRID AXES
@@ -36,11 +35,11 @@ function mergeLines(all, eps = 0.04) {
   return out;
 }
 
-function axisLines(core, step, reach, snaps) {
+function axisLines(core, step, reach, snaps, grow = 1.075) {
   const pos = [];
   for (let v = 0; v <= core; v += step) pos.push(v);
   let v = core, s = step;
-  while (v < reach) { s *= 1.22; v = Math.min(reach, v + s); pos.push(v); }
+  while (v < reach) { s *= grow; v = Math.min(reach, v + s); pos.push(v); }
   return mergeLines([...pos.slice(1).reverse().map(p => -p), ...pos, ...snaps]);
 }
 
@@ -56,77 +55,16 @@ function snapLines(plan) {
 }
 
 /* ======================================================================
-   GROUND COLOUR
-   ====================================================================== */
-
-const C = {
-  granite: [0.50, 0.51, 0.50],
-  setts: [0.42, 0.42, 0.41],
-  worn: [0.58, 0.57, 0.54],
-  cobble: [0.46, 0.44, 0.41],
-  dockFloor: [0.26, 0.27, 0.26],
-  dockWet: [0.18, 0.20, 0.20],
-  iceWhite: [0.88, 0.92, 0.94],
-  iceBlue: [0.66, 0.78, 0.84],
-  iceGrey: [0.74, 0.78, 0.80],
-  seabed: [0.20, 0.22, 0.20],
-  snow: [0.86, 0.88, 0.89],
-  heath: [0.40, 0.40, 0.36],
-  rock: [0.34, 0.35, 0.36]
-};
-
-/** Distance from (x, z) to segment a-b. */
-function segDist(x, z, a, b) {
-  const dx = b[0] - a[0], dz = b[1] - a[1];
-  const L2 = dx * dx + dz * dz || 1;
-  const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L2));
-  return Math.hypot(x - (a[0] + dx * t), z - (a[1] + dz * t));
-}
-
-function groundTint(x, z, y, slope, plan, paths) {
-  const v = plan.volumeAt(x, z);
-  let c;
-  if (v && v.kind === 'dock') {
-    // The dock floor: wet concrete, darkest along the drain channels by the walls.
-    const n = fbm2(x * 0.2, z * 0.2, 31, 2);
-    const wall = Math.min(x - DOCK_PIT.minX, DOCK_PIT.maxX - x);
-    c = mix3(C.dockFloor, C.dockWet, Math.min(1, n * 0.6 + (1 - smooth(0.5, 2.5, wall)) * 0.6));
-  } else if (v) {
-    // Quays and the terrace: granite setts, the joints picked out by the grain, worn pale where people walk.
-    const n = fbm2(x * 0.11, z * 0.11, 37, 2);
-    const setts = 0.5 + 0.5 * Math.sin(x * 3.1) * Math.sin(z * 3.1);
-    c = mix3(y > TERRACE - 0.5 ? C.cobble : C.setts, C.granite, n * 0.5 + setts * 0.12);
-    let worn = 0;
-    for (const p of paths) worn = Math.max(worn, 1 - smooth(p.w * 0.25, p.w, segDist(x, z, p.a, p.b)));
-    c = mix3(c, C.worn, worn * 0.55);
-  } else if (Math.abs(y - ICE) < 0.6 || plan.seaIce(x, z)) {
-    // The ice: white where snow lies on it, blue-grey where it is bare, ridged further out.
-    const n = fbm2(x * 0.05, z * 0.05, 43, 3);
-    c = mix3(C.iceBlue, C.iceWhite, smooth(0.35, 0.7, n));
-    c = mix3(c, C.iceGrey, smooth(0.4, 0.9, slope) * 0.6);
-  } else if (y < WATER - 1) {
-    c = C.seabed;
-  } else {
-    // The hills round the harbour: snow lying on heath, rock where it is steep.
-    const n = fbm2(x * 0.02, z * 0.02, 47, 3);
-    c = mix3(C.heath, C.snow, smooth(0.3, 0.65, n) * (1 - smooth(0.25, 0.6, slope)));
-    c = mix3(c, C.rock, smooth(0.35, 0.8, slope));
-  }
-  const grain = 0.93 + fbm2(x * 0.3, z * 0.3, 53, 2) * 0.14;
-  return [c[0] * grain, c[1] * grain, c[2] * grain];
-}
-
-/* ======================================================================
    THE TERRAIN MESH
    ====================================================================== */
 
-export function buildMirrowenTerrainGeometry(plan, data) {
+export function buildMirrowenTerrainGeometry(plan) {
   const holes = plan.holes();
   const snap = snapLines(plan);
-  const xs = axisLines(100, 2, 900, snap.xs);
-  const zs = axisLines(100, 2, 900, snap.zs);
+  const xs = axisLines(100, 5, 900, snap.xs);
+  const zs = axisLines(100, 5, 900, snap.zs);
   const nx = xs.length, nz = zs.length;
-  const paths = data.paths || [];
+  const own = kit.lite ? new Set([...axisLines(100, 5, 900, [])].map(v => v.toFixed(3))) : null, at = own ? landLines(xs, zs, { minX: -100, maxX: 100, minZ: -100, maxZ: 92 }, v => own.has(v.toFixed(3))) : null;
 
   const inHole = (x, z) => holes.some(h => x > h.minX && x < h.maxX && z > h.minZ && z < h.maxZ);
   const pos = new Float32Array(nx * nz * 3);
@@ -146,8 +84,10 @@ export function buildMirrowenTerrainGeometry(plan, data) {
     for (let i = 0; i < nx - 1; i++) {
       const xc = (xs[i] + xs[i + 1]) / 2;
       if (inHole(xc, zc)) continue;
-      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
-      idx[groundSurface(xc, zc, plan)].push(a, c, b, b, c, d);
+      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1, list = idx[groundSurface(xc, zc, plan)];
+      if (!at) { list.push(a, c, b, b, c, d); continue; }
+      const [p, q, r, s] = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)];
+      for (const [e, f, h] of [[p, r, q], [q, r, s]]) if (e !== f && f !== h && e !== h) list.push(e, f, h);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -157,20 +97,14 @@ export function buildMirrowenTerrainGeometry(plan, data) {
   let start = 0;
   idx.forEach((list, m) => { geo.addGroup(start, list.length, m); start += list.length; });
   geo.computeVertexNormals();
-  const norm = geo.attributes.normal;
-  const col = new Float32Array(nx * nz * 3);
-  const shade = contactShader(plan);
-  for (let k = 0; k < nx * nz; k++) {
-    const x = pos[k * 3], y = pos[k * 3 + 1], z = pos[k * 3 + 2];
-    const [r, g, b] = groundTint(x, z, y, 1 - Math.max(0, norm.getY(k)), plan, paths);
-    const sh = shade(x, z, y);
-    col[k * 3] = r * sh; col[k * 3 + 1] = g * sh; col[k * 3 + 2] = b * sh;
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  // Which of the open land is ice (`water.js` landMaterial): the canal and the frozen sea.
+  const ice = new Float32Array(nx * nz);
+  for (let k = 0; k < nx * nz; k++) { const x = pos[k * 3], z = pos[k * 3 + 2]; ice[k] = !plan.volumeAt(x, z) && ((x > -71 && plan.seaIce(x, z)) || (x < CANAL.maxX && z > CANAL.minZ && z < CANAL.maxZ)) ? 1 : 0; }
+  geo.setAttribute('ice', new THREE.BufferAttribute(ice, 1));
   return geo;
 }
 
-/** Which surface a cell of ground is (the same test `groundTint` paints by): 0 snow, 1 setts, 2 dock concrete. */
+/** Which surface a cell of ground is : 0 snow, 1 setts, 2 dock concrete. */
 function groundSurface(x, z, plan) {
   const v = plan.volumeAt(x, z);
   if (v && v.kind === 'dock') return 2;
@@ -179,12 +113,12 @@ function groundSurface(x, z, plan) {
 }
 
 /**
- * CONTACT SHADE, baked into the ground's vertex colour: the sky cannot reach the foot of a wall, so the ground is a
+ * CONTACT SHADE, painted into the site's picture (`water.js` siteMap): the sky cannot reach the foot of a wall, so the ground is a
  * little darker there. On the ice and the sea bed: along the foot of every quay and dock wall, round every hull and
  * round the boathouses' piles. On the quays: along every hull lying alongside and round the pump house.
  * Returns the factor (0.6..1) for a ground point.
  */
-function contactShader(plan) {
+export function contactShader(plan) {
   const dRect = (x, z, r) => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
   const quays = plan.groundVols.filter(v => v.kind !== 'dock').map(v => v.rect);
   const hulls = plan.hulls.map(h => h.rect);
@@ -212,22 +146,17 @@ function contactShader(plan) {
   };
 }
 
-/** The open water: one level sheet over the sea bed, never inside a hull or the dock. Vertex colour by depth of view. */
+/** The open water: one level sheet over the sea bed, never inside a hull or the dock. */
 export function buildWaterGeometry(plan) {
   const snap = snapLines(plan);
-  const xs = axisLines(100, 2, 900, snap.xs);
-  const zs = axisLines(100, 2, 900, snap.zs);
-  const pos = [], uv = [], col = [], idx = [];
-  const vmap = new Map();
+  const xs = axisLines(100, 12, 900, snap.xs, 1.4);
+  const zs = axisLines(100, 12, 900, snap.zs, 1.4);
+  const pos = [], uv = [], idx = [], vmap = new Map();
   const vert = (i, j) => {
     const key = i * 100000 + j;
     if (vmap.has(key)) return vmap.get(key);
     const x = xs[i], z = zs[j];
-    pos.push(x, 0, z);
-    uv.push(x * 0.05, z * 0.05);
-    // Green-grey by the quays, darker out in the harbour.
-    const t = smooth(10, 60, Math.hypot(x, z + 20));
-    col.push(0.42 - t * 0.12, 0.50 - t * 0.12, 0.49 - t * 0.1);
+    pos.push(x, 0, z); uv.push(x * 0.05, z * 0.05);
     vmap.set(key, pos.length / 3 - 1);
     return pos.length / 3 - 1;
   };
@@ -243,97 +172,28 @@ export function buildWaterGeometry(plan) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
   return geo;
 }
 
-/* ======================================================================
-   BUCKETS: everything built here is merged per material
-   ====================================================================== */
-
-function bucketer() {
-  const buckets = new Map();
-  let seed = 1;
-  // Every piece enters a bucket with the same attributes (position, normal, uv), so any two can be merged.
-  const push = (key, g) => {
-    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') g.deleteAttribute(k);
-    if (!g.attributes.uv) boxUv(g);
-    let a = buckets.get(key); if (!a) { a = []; buckets.set(key, a); } a.push(g);
-  };
-  /**
-   * A worn, rounded block in place of a box (`chunkGeometry`: it only ever loses material inside the box), centred
-   * at (x, y, z), turned by `ry` about y. Seeded in build order, so every build draws the same stones.
-   */
-  const chunk = (key, sx, sy, sz, x, y, z, ry = 0, o = {}) => {
-    if (sx <= 0.001 || sy <= 0.001 || sz <= 0.001) return;
-    const { uvMetres = 2, ...shape } = o;
-    const g = chunkGeometry(sx, sy, sz, { seed: 4099 + (seed++) * 37, ...shape });
-    if (ry) g.rotateY(ry);
-    g.translate(x, y, z);
-    push(key, boxUv(g, uvMetres));
-  };
-  /** A round bar of radius `r` from point a to point b (a tube rail, a stanchion, a rubbing strake). */
-  const tube = (key, a, b, r, seg = 8) => {
-    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const dir = vb.clone().sub(va);
-    const len = dir.length();
-    if (len < 0.01) return;
-    const g = new THREE.CylinderGeometry(r, r, len, seg, 1, false);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()));
-    const m = va.add(vb).multiplyScalar(0.5);
-    g.translate(m.x, m.y, m.z);
-    push(key, g);
-  };
-  const box = (key, sx, sy, sz, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    if (sx <= 0.001 || sy <= 0.001 || sz <= 0.001) return;
-    const g = new THREE.BoxGeometry(sx, sy, sz);
-    if (rx || ry || rz) g.rotateX(rx).rotateY(ry).rotateZ(rz);
-    g.translate(x, y, z);
-    push(key, g);
-  };
-  /** A box spanning [x0, x1] x [y0, y1] x [z0, z1]. */
-  const span = (key, x0, x1, y0, y1, z0, z1) => box(key, x1 - x0, y1 - y0, z1 - z0, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  const cyl = (key, rt, rb, h, seg, x, y, z, rx = 0, ry = 0, rz = 0) => {
-    const g = new THREE.CylinderGeometry(rt, rb, h, seg);
-    if (rx || ry || rz) g.rotateX(rx).rotateY(ry).rotateZ(rz);
-    g.translate(x, y, z);
-    push(key, g);
-  };
-  /** A beam of section w x h from point a to point b. */
-  const beam = (key, a, b, w, h) => {
-    const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const dir = vb.clone().sub(va);
-    const len = dir.length();
-    if (len < 0.01) return;
-    const g = new THREE.BoxGeometry(w, h, len);
-    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.normalize()));
-    const m = va.add(vb).multiplyScalar(0.5);
-    g.translate(m.x, m.y, m.z);
-    push(key, g);
-  };
-  const geo = (key, g) => push(key, g);
-  return { buckets, box, span, cyl, beam, geo, chunk, tube };
-}
-
-function flush(ctx, buckets, group, prefix, { phys = 'ground', shadow = true } = {}) {
-  for (const [key, geos] of buckets) {
-    if (!geos.length) continue;
-    const merged = mergeGeometries(geos.map(g => g.index ? g.toNonIndexed() : g), false);
-    for (const g of geos) g.dispose();
-    if (!merged) continue;
-    merged.computeVertexNormals();
-    if (!merged.attributes.uv1 && merged.attributes.uv) merged.setAttribute('uv1', merged.attributes.uv.clone());
-    ctx.own(merged);
-    const mesh = new THREE.Mesh(merged, ctx.M[key] || ctx.M.concrete);
-    mesh.name = `${prefix}:${key}`;
-    mesh.castShadow = ctx.t4 && shadow && !['glass', 'paintYellow'].includes(key);
-    mesh.receiveShadow = ctx.t4;
-    mesh.userData.phys = phys;
-    mesh.userData.noWeather = true;
-    group.add(mesh);
+/** Pancake ice: rafts of round floes with raised rims, thickest along the walls. */
+export function buildFloes(ctx, plan) {
+  const group = new THREE.Group(); group.name = 'mirrowen-floes'; group.userData.phys = 'ambient'; group.userData.noMerge = true;
+  const F = new Forge(ctx, 5), r = rng(0xf10e), put = [];
+  // Where something stands in the water: the three hulls with their bows, the windjammer, the slip.
+  const stands = [[-33, 38, -3, 19], [55, 75, -63, 20], [28, 39.6, -62, -8], [-20, -2, -37, -29], [-34.6, -19.4, -40.6, -5.4]];
+  for (let t = 0; t < 5200 && put.length < 460; t++) {
+    const x = -40 + r() * 132, z = -62 + r() * 84, R = 0.35 + Math.pow(r(), 2.2) * 1.9;
+    if (!plan.isOpenWater(x, z) || !plan.isOpenWater(x + R, z) || !plan.isOpenWater(x - R, z) || !plan.isOpenWater(x, z + R) || !plan.isOpenWater(x, z - R)) continue;
+    if (stands.some(([a, b, c, d]) => x > a - R && x < b + R && z > c - R && z < d + R)) continue;
+    const n = fbm2(x * 0.055, z * 0.055, 71, 2); if (n < 0.50 + r() * 0.06) continue;
+    if (put.some(p => Math.hypot(p[0] - x, p[1] - z) < p[2] + R + 0.05)) continue;
+    put.push([x, z, R]);
+    const seg = R > 1 ? 13 : 9, k = Array.from({ length: seg }, () => 0.88 + r() * 0.13), ring = (f, y) => k.map((q, i) => { const a = i / seg * Math.PI * 2; return [x + Math.cos(a) * R * q * f, WATER + y, z + Math.sin(a) * R * q * f]; });
+    const h = 0.05 + R * 0.03; F.loft('floe', kit.lite ? [ring(1, -0.04), ring(0.94, h + 0.05), ring(0.02, h + 0.02)] : [ring(1, -0.04), ring(0.97, h + 0.05), ring(0.86, h + 0.06), ring(0.74, h), ring(0.02, h + 0.02)], { close: true, flip: true });
   }
+  return F.finish(group, 'floes', { phys: 'ambient', shadow: false });
 }
 
 /** A side's segment `{ ax, az, bx, bz, side }` as a box spanning ±`half` about its plane between heights y0 and y1. */
@@ -365,7 +225,7 @@ function stoneCourse(B, key, seg, y0, y1, half, ext, { stone = 1.1, wear = 0.008
   for (let i = 0; i < n; i++) {
     const c = lo + L * (i + 0.5);
     const [sx, sz, x, z] = alongZ ? [half * 2, L, plane, c] : [L, half * 2, c, plane];
-    B.chunk(key, sx, y1 - y0, sz, x, (y0 + y1) / 2, z, 0, { round: 0.18, wear, chip, cell: 0.4 });
+    B.chunk(key, sx, y1 - y0, sz, x, (y0 + y1) / 2, z, 0, { round: 0.18, wear, chip, cell: 0.75 });
   }
 }
 
@@ -384,7 +244,7 @@ export function buildHarbourShells(ctx, plan) {
   group.name = 'mirrowen-shells';
   group.userData.phys = 'ground';
   group.userData.noWeather = true;
-  const B = bucketer();
+  const B = new Forge(ctx, 3);
 
   edges(B, plan);
   decks(B, plan);
@@ -393,11 +253,10 @@ export function buildHarbourShells(ctx, plan) {
     else passage(B, plan, v);
   }
   for (const h of plan.hulls) hull(B, plan, h);
-  dock(B, plan);
+  dockAltars(B);
   pumpHouse(B);
-
-  flush(ctx, B.buckets, group, 'shell');
-  return group;
+  quayFurniture(B, plan);
+  return B.finish(group, 'shell', { phys: 'ground' });
 }
 
 /* ---------------------------------------------- the edges of the walk */
@@ -427,7 +286,7 @@ function edges(B, plan) {
         const ext = i === 0 || i === n - 1 ? WALL_HALF : 0.02;
         if (isDeck || inHull) {
           // A closed edge on a deck: a steel screen where the deck meets the closed part of the hull.
-          if (s.kind === 'wall') wallBox(B, 'hullPlate', p, lo, lo + 0.9, 0.08, 0.02);
+          if (s.kind === 'wall') wallBox(B, 'hullPlate', inboard(plan, p), lo, lo + 0.9, 0.08, 0.02);
           continue;
         }
         const key = v.kind === 'dock' || v.kind === 'ramp' && v.id === 'dock-stair' ? 'concrete' : 'granite';
@@ -462,11 +321,28 @@ function edges(B, plan) {
           stoneCourse(B, key, p, top - 0.16, top, WALL_HALF + 0.05, ext + 0.04, cope);
         }
       }
-      if (s.kind === 'bulwark') bulwark(B, s, floorOf(v, s.ax, s.az), floorOf(v, s.bx, s.bz));
+      if (s.kind === 'bulwark') { if (!onShell(plan, s)) bulwark(B, within(plan, s), floorOf(v, s.ax, s.az), floorOf(v, s.bx, s.bz)); }
       else if (s.kind === 'rail' || s.kind === 'bay' || (isDeck && s.kind === 'kerb')) rail(B, s, floorOf(v, s.ax, s.az), floorOf(v, s.bx, s.bz));
     }
   }
 }
+
+/** A bulwark across a deck stops short of the plating at the ship's sides. */
+const within = (plan, s) => {
+  const h = plan.hulls.find(q => s.ax >= q.rect.minX - 0.01 && s.bx <= q.rect.maxX + 0.01 && s.az >= q.rect.minZ - 0.01 && s.bz <= q.rect.maxZ + 0.01); if (!h) return s;
+  const x = v => Math.min(h.rect.maxX - 0.16, Math.max(h.rect.minX + 0.16, v)), z = v => Math.min(h.rect.maxZ - 0.16, Math.max(h.rect.minZ + 0.16, v));
+  return { ...s, ax: x(s.ax), bx: x(s.bx), az: z(s.az), bz: z(s.bz) };
+};
+/** Does a deck's edge lie on its ship's side? The lofted hull carries its own bulwark there. */
+const onShell = (plan, s) => plan.hulls.some(h => (h.bow === 'west' ? s.side.endsWith('Z') && Math.abs(s.az - h.rect[s.side]) < 0.01 && s.ax >= h.rect.minX - 1 && s.bx <= h.rect.maxX + 1 : s.side.endsWith('X') && Math.abs(s.ax - h.rect[s.side]) < 0.01 && s.az >= h.rect.minZ - 1 && s.bz <= h.rect.maxZ + 1));
+
+/** A piece of deck edge kept inside its ship's plating: its ends stop short of the hull's sides. */
+const inboard = (plan, p, d = 0.16) => {
+  const h = plan.hulls.find(q => { const r = q.rect; return (p.ax + p.bx) / 2 > r.minX - 0.01 && (p.ax + p.bx) / 2 < r.maxX + 0.01 && (p.az + p.bz) / 2 > r.minZ - 0.01 && (p.az + p.bz) / 2 < r.maxZ + 0.01; });
+  if (!h) return p;
+  const x = v => Math.min(h.rect.maxX - d, Math.max(h.rect.minX + d, v)), z = v => Math.min(h.rect.maxZ - d, Math.max(h.rect.minZ + d, v));
+  return { ...p, ax: x(p.ax), bx: x(p.bx), az: z(p.az), bz: z(p.bz) };
+};
 
 /** An open steel railing: a toe board, two rails and posts at 2.4 m. Below the eye, so a drop is seen over it. */
 function rail(B, s, ya, yb) {
@@ -529,7 +405,8 @@ function decks(B, plan) {
         }
       }
     } else {
-      B.span(key, r.minX, r.maxX, f.y0 - 0.3, f.y0, r.minZ, r.maxZ);
+      const R = plan.hullAt((r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2)?.rect, on = (v, a, b) => (R ? Math.min(b - 0.1, Math.max(a + 0.1, v)) : v);
+      B.span(key, on(r.minX, R?.minX, R?.maxX), on(r.maxX, R?.minX, R?.maxX), f.y0 - 0.3, f.y0, on(r.minZ, R?.minZ, R?.maxZ), on(r.maxZ, R?.minZ, R?.maxZ));
     }
 
     // What holds it up.
@@ -679,7 +556,6 @@ function room(B, plan, v) {
       // Deck beams under the roof, the wheelhouse front's eyebrow over the windows, and the radar mast's foot.
       for (let x = r.minX + 1.4; x < r.maxX; x += 2.2) B.span('darkSteel', x - 0.1, x + 0.1, roofY - 0.32, roofY, r.minZ, r.maxZ);
       B.span(M.roof, r.minX - 0.4, r.maxX + 0.4, roofY - 0.1, roofY + 0.05, r.minZ - 1.4, r.minZ - 0.3);
-      B.span('shipWhite', cx - 0.6, cx + 0.6, roofY + 0.45, roofY + 1.6, cz + 1.4, cz + 2.6);
       break;
     }
     case 'pumpRoom': {
@@ -714,14 +590,7 @@ function room(B, plan, v) {
     case 'thawShed': {
       // A pitched roof on timber trusses, the ridge running east to the slip.
       const ridge = roofY + 2.6;
-      const halfD = D / 2 + 0.6;
-      const pitch = Math.atan2(ridge - roofY, halfD);
-      const slope = Math.hypot(halfD, ridge - roofY);
-      B.box(M.roof, W + 1.2, 0.16, slope, cx + 0.3, (roofY + ridge) / 2, cz - halfD / 2, -pitch, 0, 0);
-      B.box(M.roof, W + 1.2, 0.16, slope, cx + 0.3, (roofY + ridge) / 2, cz + halfD / 2, pitch, 0, 0);
-      // Fascia boards along both eaves, a capping along the ridge, boards up the corners.
-      for (const sz of [-1, 1]) B.span('timberDark', r.minX - 0.3, r.maxX + 0.9, roofY - 0.22, roofY + 0.02, cz + sz * halfD - 0.06, cz + sz * halfD + 0.06);
-      B.tube('darkSteel', [r.minX - 0.3, ridge + 0.04, cz], [r.maxX + 0.9, ridge + 0.04, cz], 0.09, 8);
+      B.at(cx + 0.3, 0, cz, 0, () => B.roof(M.roof, W + 0.6, D, roofY, ridge - roofY, { over: 0.6, thick: 0.1, snow: 0.24, ice: 0.7 }));
       cornerBoards(B, r, y0 - 0.75, roofY);
       for (let x = r.minX + 0.3; x <= r.maxX + 0.1; x += 2.8) {
         B.span('timberDark', x - 0.1, x + 0.1, roofY - 0.25, roofY, r.minZ, r.maxZ);
@@ -730,29 +599,14 @@ function room(B, plan, v) {
         B.span('timberDark', x - 0.07, x + 0.07, roofY, ridge - 0.1, cz - 0.07, cz + 0.07);
       }
       // Gable infill over the west wall; the east gable open over the slip.
-      {
-        // A triangle of boarding under the two slopes, not a stack of steps.
-        const tri = new THREE.Shape([new THREE.Vector2(-halfD, 0), new THREE.Vector2(halfD, 0), new THREE.Vector2(0, ridge - roofY - 0.2)]);
-        const gab = new THREE.ExtrudeGeometry(tri, { depth: 0.6, bevelEnabled: false });
-        gab.rotateY(Math.PI / 2);
-        gab.translate(r.minX - 0.3, roofY, cz);
-        B.geo(M.wall, gab);
-      }
+      B.at(0, 0, cz, 0, () => B.gable(M.wall, D, ridge - roofY - 0.15, roofY, r.minX, 0.5));
       // The slip: rails running down from the open end into the water.
       for (const z of [cz - 2.2, cz + 2.2]) B.beam('darkSteel', [r.maxX, y0 - 0.2, z], [r.maxX + 16, WATER - 1.8, z], 0.2, 0.3);
       // The launch frozen on its cradle half way down the slip, ice crusted along its waterline.
       {
         const lx = r.maxX + 6.5, ly = y0 - 0.2 + (WATER - 1.8 - y0 + 0.2) * (6.5 / 16);
         const tilt = Math.atan2(WATER - 1.8 - y0, 16);
-        B.box('timberDark', 4.8, 0.5, 3.6, lx, ly + 0.2, cz, 0, 0, tilt);
-        const shape = new THREE.Shape([[-3.6, -1.3], [2.6, -1.3], [3.8, 0], [2.6, 1.3], [-3.6, 1.3]].map(([a, b]) => new THREE.Vector2(a, b)));
-        const hullGeo = new THREE.ExtrudeGeometry(shape, { depth: 1.5, bevelEnabled: false });
-        hullGeo.rotateX(-Math.PI / 2);
-        hullGeo.rotateZ(tilt);
-        hullGeo.translate(lx, ly + 0.45, cz);
-        B.geo('shipRed', hullGeo);
-        B.box('shipWhite', 2.2, 1.2, 1.8, lx - 1.2, ly + 2.5, cz, 0, 0, tilt);
-        B.box('iceDeep', 7.2, 0.35, 2.9, lx + 0.1, ly + 1.95, cz, 0, 0, tilt);
+        B.turned(lx, ly, cz, 0, 0, tilt, () => { for (const x of [-2.2, 0, 2.2]) { B.box('timberDark', 0.3, 0.4, 5.0, x, 0.25, 0); for (const z of [-0.9, 0.9]) B.beam('timberDark', [x, 0.45, z * 1.6], [x, 1.25, z * 1.15], 0.18, 0.22); } for (const z of [-2.2, 2.2]) B.box('timberDark', 5.4, 0.26, 0.3, 0, 0.2, z); B.at(0, 1.62, 0, 0, () => lifeboat(B, 7.6, 2.7)); });
       }
       for (let x = r.maxX + 1; x < r.maxX + 16; x += 3) {
         const y = y0 - 0.2 + (WATER - 1.8 - y0 + 0.2) * ((x - r.maxX) / 16);
@@ -767,6 +621,8 @@ function room(B, plan, v) {
       // A true hip: four sheeted slopes to a short ridge, a fascia round the eaves, boards up the corners.
       B.span('timberDark', r.minX - 0.5, r.maxX + 0.5, roofY + 0.45, roofY + 0.6, r.minZ - 0.5, r.maxZ + 0.5);
       B.geo(M.roof, hipRoof(r.minX - 0.5, r.maxX + 0.5, r.minZ - 0.5, r.maxZ + 0.5, roofY + 0.6, rise, (D + 1) / 2 * 0.85));
+      B.geo('drift', hipRoof(r.minX - 0.3, r.maxX + 0.3, r.minZ - 0.3, r.maxZ + 0.3, roofY + 0.72, rise + 0.06, (D + 1) / 2 * 0.85));
+      for (const [a, b] of [[[r.minX, r.minZ], [r.maxX, r.minZ]], [[r.minX, r.maxZ], [r.maxX, r.maxZ]], [[r.minX, r.minZ], [r.minX, r.maxZ]], [[r.maxX, r.minZ], [r.maxX, r.maxZ]]]) { const o = p => [p[0] + (p[0] < cx ? -0.5 : 0.5), roofY + 0.44, p[1] + (p[1] < cz ? -0.5 : 0.5)]; B.icicles(o(a), o(b), 0.6, 2.4); }
       cornerBoards(B, r, y0 - 0.75, roofY + 0.45);
       roofSlab('timber');
       for (let z = r.minZ + 1.5; z < r.maxZ; z += 2.75) B.span('timberDark', r.minX, r.maxX, roofY - 0.3, roofY, z - 0.1, z + 0.1);
@@ -779,9 +635,6 @@ function room(B, plan, v) {
     case 'evaporator': {
       roofSlab(M.roof);
       for (let z = r.minZ + 1.4; z < r.maxZ; z += 2.2) B.span('darkSteel', r.minX, r.maxX, roofY - 0.3, roofY, z - 0.08, z + 0.08);
-      // The forecastle over it: a raised deck with a breakwater across the bow.
-      B.span('deckPlate', r.minX - 2.0, r.maxX + 0.4, roofY + 0.45, roofY + 0.6, r.minZ - 2.0, r.maxZ + 0.4);
-      B.span('hullPlate', r.minX - 1.4, r.minX - 1.2, roofY + 0.6, roofY + 1.6, r.minZ + 1, r.maxZ - 1);
       break;
     }
     default: roofSlab(M.roof);
@@ -797,7 +650,6 @@ function passage(B, plan, v) {
   const hullDeck = plan.hulls.find(h => h.rect.minX <= r.minX && h.rect.maxX >= r.maxX && h.rect.minZ <= r.minZ && h.rect.maxZ >= r.maxZ)?.deck ?? QUAY;
   const along = f.axis;
   const lo = Math.min(f.y0, f.y1), hi = Math.max(f.y0, f.y1);
-  const top = Math.max(hi + H, hullDeck) + 0.45;
   // The floor: one sloped slab with treads.
   const a = along === 'x' ? [f.from, (r.minZ + r.maxZ) / 2] : [(r.minX + r.maxX) / 2, f.from];
   const b = along === 'x' ? [f.to, (r.minZ + r.maxZ) / 2] : [(r.minX + r.maxX) / 2, f.to];
@@ -817,7 +669,6 @@ function passage(B, plan, v) {
     B.beam('brass', [pa[0], floorOf(v, pa[0], pa[1]) + 0.95, pa[1]], [pb[0], floorOf(v, pb[0], pb[1]) + 0.95, pb[1]], 0.05, 0.05);
   }
   // Walls.
-  for (const s of plan.wallSegments(v)) wallBox(B, 'shipWhite', s, lo - 0.4, top);
   // The roof: sloped above the floor until it meets the deck, then flat under the deck.
   const pts = [];
   const n = 24;
@@ -825,6 +676,16 @@ function passage(B, plan, v) {
     const t = span0[0] + (span0[1] - span0[0]) * (i / n);
     const fy = floorOf(v, along === 'x' ? t : a[0], along === 'x' ? a[1] : t);
     pts.push([t, Math.max(fy + H, hullDeck - 0.45)]);
+  }
+  // Walls: the ends square, the sides cut to the roof's slope, so what stands over a deck is a low hatch hood and not a box.
+  const roofAt = t => { for (let i = 0; i < n; i++) if (t <= pts[i + 1][0] + 1e-6) { const k = (t - pts[i][0]) / (pts[i + 1][0] - pts[i][0]); return pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k; } return pts[n][1]; };
+  for (const s of plan.wallSegments(v)) {
+    const side = along === 'x' ? s.side.endsWith('Z') : s.side.endsWith('X');
+    if (!side) { wallBox(B, 'shipWhite', s, lo - 0.4, roofAt(along === 'x' ? s.ax : s.az) + 0.3); continue; }
+    const t0 = along === 'x' ? Math.min(s.ax, s.bx) : Math.min(s.az, s.bz), t1 = along === 'x' ? Math.max(s.ax, s.bx) : Math.max(s.az, s.bz), at = along === 'x' ? s.az : s.ax;
+    const cuts = [t0, ...pts.map(p => p[0]).filter(t => t > t0 + 0.05 && t < t1 - 0.05), t1], sign = along === 'x' ? 1 : -1;
+    const poly = [[t0, lo - 0.4], [t1, lo - 0.4], ...cuts.reverse().map(t => [t, roofAt(t) + 0.3])].map(([t, y]) => [t * sign, y]);
+    B.prism('shipWhite', sign > 0 ? poly : poly.reverse(), WALL_HALF * 2, g => { g.translate(0, 0, -WALL_HALF); if (along === 'x') g.translate(0, 0, at); else g.rotateY(Math.PI / 2).translate(at, 0, 0); });
   }
   for (let i = 0; i < n; i++) {
     const [t0, y0] = pts[i], [t1, y1] = pts[i + 1];
@@ -836,311 +697,53 @@ function passage(B, plan, v) {
     const plane = op.side === 'minX' ? r.minX : op.side === 'maxX' ? r.maxX : op.side === 'minZ' ? r.minZ : r.maxZ;
     const seg = op.side === 'minX' || op.side === 'maxX' ? { side: op.side, ax: plane, az: op.lo, bx: plane, bz: op.hi } : { side: op.side, ax: op.lo, az: plane, bx: op.hi, bz: plane };
     const fy = floorOf(v, seg.ax, seg.az);
-    wallBox(B, 'shipWhite', seg, fy + H, top, WALL_HALF, 0);
+    const next = plan.byId?.get?.(op.to) ?? plan.volumes.find(q => q.id === op.to);
+    // Into a room, up behind the room's own door head, so nothing outside is seen over the hood.
+    wallBox(B, 'shipWhite', seg, fy + H - 0.02, Math.max(fy + H + 0.35, roofAt(along === 'x' ? seg.ax : seg.az) + 0.3, next?.room ? fy + Math.min(next.room.top, 5) : 0), WALL_HALF * 0.9, 0);
   }
 }
 
 /* ---------------------------------------------- the hulls */
 
-function hull(B, plan, h) {
-  const r = h.rect;
-  const deck = h.deck;
-  const paint = h.paint;
-  // The parallel body's sides (not the bow end), from the keel to the deck, with the boot-top band at the water.
-  const sides = h.bow === 'west'
-    ? [['minZ', r.minX, r.maxX, r.minZ], ['maxZ', r.minX, r.maxX, r.maxZ], ['maxX', r.minZ, r.maxZ, r.maxX]]
-    : [['minX', r.minZ, r.maxZ, r.minX], ['maxX', r.minZ, r.maxZ, r.maxX], ['maxZ', r.minX, r.maxX, r.maxZ]];
-  for (const [side, a, b, p] of sides) {
-    const out = side === 'minX' || side === 'minZ' ? -1 : 1;
-    if (side === 'minX' || side === 'maxX') {
-      B.span(paint, p + out * 0.02 - 0.15, p + out * 0.02 + 0.15, h.keel, deck, a, b);
-      B.span('bootTop', p + out * 0.06 - 0.15, p + out * 0.06 + 0.15, WATER - 0.6, WATER + 0.7, a, b);
-      B.span('darkSteel', p + out * 0.22 - 0.1, p + out * 0.22 + 0.1, deck - 0.35, deck - 0.15, a, b);
-      B.tube('darkSteel', [p + out * 0.26, deck - 1.4, a + 0.4], [p + out * 0.26, deck - 1.4, b - 0.4], 0.13, 10);
-    } else {
-      B.span(paint, a, b, h.keel, deck, p + out * 0.02 - 0.15, p + out * 0.02 + 0.15);
-      B.span('bootTop', a, b, WATER - 0.6, WATER + 0.7, p + out * 0.06 - 0.15, p + out * 0.06 + 0.15);
-      B.span('darkSteel', a, b, deck - 0.35, deck - 0.15, p + out * 0.22 - 0.1, p + out * 0.22 + 0.1);
-      B.tube('darkSteel', [a + 0.4, deck - 1.4, p + out * 0.26], [b - 0.4, deck - 1.4, p + out * 0.26], 0.13, 10);
-    }
-  }
-  // The bow: an extruded prism from the keel to a raised forecastle, its sheer rising forward.
-  const poly = plan.outlines.find(e => e.hull === h).poly;
-  const bowPts = h.bow === 'west' ? poly.slice(2).concat([poly[0]]).filter(p => p[0] <= r.minX + 1e-6) : poly.slice(2).filter(p => p[1] <= r.minZ + 1e-6);
-  const shape = new THREE.Shape(bowPts.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const fore = deck + 2.0;
-  const bowGeo = new THREE.ExtrudeGeometry(shape, { depth: fore - h.keel, bevelEnabled: false });
-  bowGeo.rotateX(-Math.PI / 2);
-  bowGeo.translate(0, h.keel, 0);
-  B.geo(paint, bowGeo);
-  const capGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: false });
-  capGeo.rotateX(-Math.PI / 2);
-  capGeo.translate(0, fore, 0);
-  B.geo('deckPlate', capGeo);
+/** Where each hull's sides run straight, along its length (`ships.js` fwd and aft, in the world's frame). */
+const STRAIGHT = { icebreaker: [-22, 32], tanker: [-48.6, 11], freighter: [-94.6, -56] };
 
+/** The deck over the closed parts of a hull's straight body. Its shell, its ends and what stands on it are `ships.js`. */
+function hull(B, plan, h) {
+  const r = { ...h.rect }, deck = h.deck;
   // The deck over the closed parts of the hull: split the body by every volume edge inside it, plate what no volume holds.
   const inside = plan.volumes.filter(v => v.rect.minX >= r.minX - 1e-6 && v.rect.maxX <= r.maxX + 1e-6 && v.rect.minZ >= r.minZ - 1e-6 && v.rect.maxZ <= r.maxZ + 1e-6);
-  const xs = [...new Set([r.minX, r.maxX, ...inside.flatMap(v => [v.rect.minX, v.rect.maxX])])].sort((a, b) => a - b);
-  const zs = [...new Set([r.minZ, r.maxZ, ...inside.flatMap(v => [v.rect.minZ, v.rect.maxZ])])].sort((a, b) => a - b);
+  // The body narrows toward the stem and the stern before its rect ends: from there the deck is lofted with the hull.
+  const [fwd, aft] = STRAIGHT[h.id];
+  if (h.bow === 'west') { r.minX = fwd; r.maxX = aft; } else { r.minZ = fwd; r.maxZ = aft; }
+  const xs = [...new Set([r.minX, r.maxX, ...inside.flatMap(v => [v.rect.minX, v.rect.maxX])])].filter(q => q >= r.minX && q <= r.maxX).sort((a, b) => a - b);
+  const zs = [...new Set([r.minZ, r.maxZ, ...inside.flatMap(v => [v.rect.minZ, v.rect.maxZ])])].filter(q => q >= r.minZ && q <= r.maxZ).sort((a, b) => a - b);
   for (let i = 0; i < xs.length - 1; i++) {
     for (let j = 0; j < zs.length - 1; j++) {
       const mx = (xs[i] + xs[i + 1]) / 2, mz = (zs[j] + zs[j + 1]) / 2;
       if (inside.some(v => mx > v.rect.minX && mx < v.rect.maxX && mz > v.rect.minZ && mz < v.rect.maxZ)) continue;
-      B.span('deckPlate', xs[i], xs[i + 1], deck - 0.3, deck, zs[j], zs[j + 1]);
-    }
-  }
-  superstructure(B, plan, h);
-}
-
-/**
- * A row of portholes on a face of a deckhouse: dark glass in a brass rim, every `step` m between `lo` and `hi`
- * along the face, at height `y`. `axis` is the face's normal axis ('x' or 'z'), `plane` where the face is, `out`
- * its outward sign.
- */
-function portholes(B, axis, plane, out, y, lo, hi, step = 1.4, r = 0.2) {
-  const n = Math.max(1, Math.floor((hi - lo) / step));
-  const pad = (hi - lo - (n - 1) * step) / 2;
-  for (let i = 0; i < n; i++) {
-    const t = lo + pad + i * step;
-    if (axis === 'z') {
-      B.cyl('brass', r + 0.05, r + 0.05, 0.06, 14, t, y, plane + out * 0.03, Math.PI / 2, 0, 0);
-      B.cyl('glassDark', r, r, 0.07, 14, t, y, plane + out * 0.04, Math.PI / 2, 0, 0);
-    } else {
-      B.cyl('brass', r + 0.05, r + 0.05, 0.06, 14, plane + out * 0.03, y, t, 0, 0, Math.PI / 2);
-      B.cyl('glassDark', r, r, 0.07, 14, plane + out * 0.04, y, t, 0, 0, Math.PI / 2);
+      const in0 = (v, a, b) => Math.min(b - 0.1, Math.max(a + 0.1, v)), R = h.rect;   // short of the plating, which stands on the rect's own line
+      B.span('deckPlate', in0(xs[i], R.minX, R.maxX), in0(xs[i + 1], R.minX, R.maxX), deck - 0.3, deck, in0(zs[j], R.minZ, R.maxZ), in0(zs[j + 1], R.minZ, R.maxZ));
     }
   }
 }
 
-/** A row of square windows (dark glass in a steel frame) on a face, as `portholes`. */
-function windows(B, axis, plane, out, y, lo, hi, step = 2.2, w = 0.9, h = 0.75) {
-  const n = Math.max(1, Math.floor((hi - lo) / step));
-  const pad = (hi - lo - (n - 1) * step) / 2;
-  for (let i = 0; i < n; i++) {
-    const t = lo + pad + i * step;
-    const o = plane + out * 0.04;
-    if (axis === 'z') {
-      B.span('darkSteel', t - w / 2 - 0.06, t + w / 2 + 0.06, y - h / 2 - 0.06, y + h / 2 + 0.06, o - 0.04, o + 0.02);
-      B.span('glassDark', t - w / 2, t + w / 2, y - h / 2, y + h / 2, o - 0.02, o + 0.04);
-    } else {
-      B.span('darkSteel', o - 0.04, o + 0.02, y - h / 2 - 0.06, y + h / 2 + 0.06, t - w / 2 - 0.06, t + w / 2 + 0.06);
-      B.span('glassDark', o - 0.02, o + 0.04, y - h / 2, y + h / 2, t - w / 2, t + w / 2);
+/* ---------------------------------------------- what hangs on the quay walls */
+
+/** Iron ladders let into the walls, mooring rings, tyres on ropes, a shelf of ice where the tide left it. */
+function quayFurniture(B, plan) {
+  const r = rng(0x9a7);
+  for (const b of plan.barriers) {
+    if (b.opening.kind !== 'kerb') continue;
+    const len = Math.hypot(b.bx - b.ax, b.bz - b.az), ux = (b.bx - b.ax) / len, uz = (b.bz - b.az) / len, [ox, oz] = outside(b, 1), mx = (b.ax + b.bx) / 2, mz = (b.az + b.bz) / 2, nx = ox - mx, nz = oz - mz;
+    const at = (t, d) => [b.ax + ux * t + nx * d, b.az + uz * t + nz * d], wet = (t, d = 0.7) => { const [x, z] = at(t, d); return !plan.volumeAt(x, z) && plan.landHeight(x, z) < WATER - 1 && !plan.hulls.some(h => x > h.rect.minX - 1.2 && x < h.rect.maxX + 1.2 && z > h.rect.minZ - 1.2 && z < h.rect.maxZ + 1.2); };
+    for (let t = 4 + r() * 3; t < len - 2; t += 13 + r() * 6) {
+      if (!wet(t)) continue;
+      const [x, z] = at(t, 0.42); B.ladder('rusted', [x, WATER - 0.7, z], [x, 0.22, z], 0.46, 0.024, [ux, 0, uz]); for (const s of [-1, 1]) B.tube('rusted', [x + ux * 0.23 * s, 0.22, z + uz * 0.23 * s], [x + ux * 0.23 * s - nx * 0.3, 0.42, z + uz * 0.23 * s - nz * 0.3], 0.024, 6);
     }
+    for (let t = 2 + r() * 2; t < len - 1; t += 5.5 + r() * 2) { if (!wet(t)) continue; const [x, z] = at(t, 0.36); B.ring('rusted', 0.17, 0.03, x, -0.95, z, 0, Math.atan2(nx, nz), 14, 6); B.box('rusted', 0.16, 0.16, 0.08, x, -0.76, z, 0, Math.atan2(nx, nz)); }
+    // The tide's ice: a broken shelf along the foot of the wall, hung with icicles.
+    for (let t = 0.5; t < len - 0.5; t += 0.9 + r() * 0.7) { if (!wet(t)) continue; const w = 0.8 + r() * 0.8, d = 0.28 + r() * 0.35, [x, z] = at(t, 0.28 + d / 2), a = Math.atan2(nx, nz); B.chunk('ice', w, 0.22 + r() * 0.3, d, x, WATER + 0.28 + r() * 0.22, z, a, { round: 0.3, chip: 0.12, wear: 0.04, cell: 0.3 }); }
+    for (let t = 0; t < len; t += 6) if (wet(Math.min(len - 0.6, t + 3), 0.6)) { const p = at(t, 0.38), q = at(Math.min(len, t + 6), 0.38); B.icicles([p[0], -0.02, p[1]], [q[0], -0.02, q[1]], 0.6, 2.6); }
   }
-}
-
-/** The rail round an upper deck: round stanchions every 1.5 m, a top rail and a mid rail. */
-function deckRail(B, x0, x1, z0, z1, y) {
-  const corners = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  for (let i = 0; i < 4; i++) {
-    const [ax, az] = corners[i], [bx, bz] = corners[(i + 1) % 4];
-    B.tube('darkSteel', [ax, y + 1.0, az], [bx, y + 1.0, bz], 0.028, 6);
-    B.tube('darkSteel', [ax, y + 0.5, az], [bx, y + 0.5, bz], 0.02, 6);
-    const len = Math.hypot(bx - ax, bz - az);
-    const n = Math.max(1, Math.round(len / 1.5));
-    for (let k = 0; k < n; k++) {
-      const t = k / n;
-      B.cyl('darkSteel', 0.025, 0.025, 1.0, 6, ax + (bx - ax) * t, y + 0.5, az + (bz - az) * t);
-    }
-  }
-}
-
-/** What stands on each hull's deck: the parts that make an ice-breaker, a tanker or a freighter. */
-function superstructure(B, plan, h) {
-  const r = h.rect, d = h.deck;
-  if (h.id === 'icebreaker') {
-    // The engine casing aft of the deckhouse, the funnel on it, the boat deck over the casing.
-    B.span('shipWhite', 20.6, 34.6, d, d + 3.2, 0.6, 13.4);
-    B.span('deckPlate', 20.2, 35, d + 3.2, d + 3.4, 0.2, 13.8);
-    deckRail(B, 20.4, 34.8, 0.4, 13.6, d + 3.4);
-    portholes(B, 'z', 13.4, 1, d + 1.9, 21.2, 34, 1.4);
-    portholes(B, 'z', 0.6, -1, d + 1.9, 21.2, 34, 1.4);
-    portholes(B, 'x', 34.6, 1, d + 1.9, 1.4, 12.6, 1.6);
-    B.cyl('shipRed', 1.7, 1.9, 6.5, 18, 27, d + 3.4 + 3.25, 7);
-    B.cyl('darkSteel', 1.75, 1.75, 0.9, 18, 27, d + 3.4 + 6.1, 7);
-    // The foremast with its crow's nest on the forecastle.
-    B.cyl('darkSteel', 0.22, 0.3, 14, 10, -30, d + 2 + 7, 8);
-    B.cyl('darkSteel', 0.9, 0.9, 1.2, 12, -30, d + 2 + 11.5, 8);
-    // The ice knife under the bow: a heavy stem bar.
-    B.beam('darkSteel', [r.minX - 12, d + 2.0, 8], [r.minX - 7, WATER - 2.5, 8], 0.5, 0.6);
-    // Fenders against the quay.
-    for (let x = -20; x <= 30; x += 7) B.cyl('rubber', 0.45, 0.45, 2.6, 12, x, WATER + 1.1, r.maxZ + 0.6, Math.PI / 2, 0, 0);
-  } else if (h.id === 'tanker') {
-    // The cargo trunk down the middle and the catwalk over it, forward and aft of the manifold deck.
-    B.span('deckPlate', 62, 68, d, d + 0.9, -52, -36);
-    B.span('deckPlate', 62, 68, d, d + 0.9, 0, 12);
-    for (let z = -50; z <= 10; z += 4) if (z < -36 || z > 0) B.span('darkSteel', 64.6, 65.4, d + 0.9, d + 2.6, z - 0.08, z + 0.08);
-    B.span('grating', 64, 66, d + 2.6, d + 2.72, -52, -36);
-    B.span('grating', 64, 66, d + 2.6, d + 2.72, 0, 12);
-    // The midship deckhouse forward of the manifold deck, the after accommodation and its funnel.
-    B.span('shipWhite', 57, 73, d, d + 6.5, 2.4, 12.6);
-    B.span('deckPlate', 56.6, 73.4, d + 6.5, d + 6.7, 2, 13);
-    deckRail(B, 56.8, 73.2, 2.2, 12.8, d + 6.7);
-    for (const y of [d + 1.7, d + 4.6]) {
-      windows(B, 'x', 57, -1, y, 3.2, 11.8);
-      windows(B, 'x', 73, 1, y, 3.2, 11.8);
-      windows(B, 'z', 12.6, 1, y, 58, 72);
-    }
-    B.cyl('shipBlack', 1.3, 1.5, 4.6, 16, 65, d + 6.7 + 2.3, 9);
-    // Vent masts over the cargo tanks.
-    for (const [x, z] of [[58.5, -44], [71.5, -44], [58.5, -24], [71.5, -24]]) B.cyl('darkSteel', 0.14, 0.14, 4.6, 8, x, d + 2.3, z);
-  } else if (h.id === 'freighter') {
-    // Hatch 2's coaming forward of the slope, the after deckhouse and the mast between the holds.
-    B.span('hatch', -80.6, -68, d, d + 1.5, -57, -56.6);
-    B.span('hatch', -80.6, -68, d, d + 1.5, -49.4, -43);
-    B.span('shipWhite', -68, -56, d, d + 4.6, -45.4, -40.6);
-    B.span('deckPlate', -68.4, -55.6, d + 4.6, d + 4.8, -45.8, -40.2);
-    deckRail(B, -68.2, -55.8, -45.6, -40.4, d + 4.8);
-    portholes(B, 'z', -40.6, 1, d + 2.6, -67, -57, 1.5);
-    portholes(B, 'z', -45.4, -1, d + 2.6, -67, -57, 1.5);
-    B.cyl('shipRust', 0.9, 1.1, 3.2, 14, -60, d + 4.8 + 1.6, -43);
-    B.cyl('darkSteel', 0.24, 0.3, 11, 10, -79.6, d + 1.5 + 5.5, -40.9);
-    B.beam('darkSteel', [-79.6, d + 9, -40.9], [-86, d + 3.4, -46], 0.16, 0.16);
-    // The ice the Fifth froze round it, heaved up against the plating on both sides.
-    for (let x = -94; x <= -58; x += 3) {
-      for (const [z, s] of [[r.minZ - 0.6, -1], [r.maxZ + 0.6, 1]]) {
-        const hgt = 0.8 + Math.abs(Math.sin(x * 1.7)) * 1.6;
-        B.box('iceDeep', 2.6, hgt, 1.4, x, ICE + hgt / 2 - 0.2, z, 0.3 * s, x * 0.4, 0.2);
-      }
-    }
-  }
-}
-
-/* ---------------------------------------------- the dry dock and the pump house */
-
-function dock(B, plan) {
-  // The tug on its keel blocks: blocks down the middle, a hull on them, its deckhouse and funnel, shores to the walls.
-  const t = TUG;
-  const cx = (t.minX + t.maxX) / 2;
-  for (let z = t.minZ + 1; z < t.maxZ; z += 2.2) B.span('timberDark', cx - 0.6, cx + 0.6, DOCK, t.keel, z - 0.4, z + 0.4);
-  const half = (t.maxX - t.minX) / 2;
-  const tugPlan = [[-half * 0.8, t.maxZ], [half * 0.8, t.maxZ], [half, t.maxZ - 4], [half, t.minZ + 6], [half * 0.5, t.minZ + 1.6], [0, t.minZ], [-half * 0.5, t.minZ + 1.6], [-half, t.minZ + 6], [-half, t.maxZ - 4]];
-  const shape = new THREE.Shape(tugPlan.map(([x, z]) => new THREE.Vector2(x, -z)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: t.deck - t.keel, bevelEnabled: false });
-  g.rotateX(-Math.PI / 2);
-  g.translate(cx, t.keel, 0);
-  B.geo('shipBlack', g);
-  B.span('shipWhite', cx - 2.2, cx + 2.2, t.deck, t.deck + 2.6, t.minZ + 7, t.minZ + 13);
-  B.span('deckPlate', cx - 2.5, cx + 2.5, t.deck + 2.6, t.deck + 2.8, t.minZ + 6.7, t.minZ + 13.3);
-  B.cyl('shipRed', 0.8, 0.9, 3.4, 14, cx, t.deck + 2.8 + 1.7, t.minZ + 11.5);
-  B.span('bootTop', cx - half, cx + half, t.keel + 1.2, t.keel + 1.8, t.minZ + 6, t.maxZ - 4);
-  // Shores: timber struts from the bilge out to the dock walls' footings.
-  for (let z = t.minZ + 4; z < t.maxZ - 2; z += 4) {
-    B.beam('timber', [t.minX + 0.1, t.keel + 2.2, z], [DOCK_PIT.minX + 6.6, DOCK + 4.8, z], 0.24, 0.24);
-    B.beam('timber', [t.maxX - 0.1, t.keel + 2.2, z], [DOCK_PIT.maxX - 0.4, DOCK + 4.8, z], 0.24, 0.24);
-  }
-  // The keel blocks' sill and the drain channel along the east wall.
-  B.span('darkSteel', DOCK_PIT.maxX - 1.3, DOCK_PIT.maxX - 0.3, DOCK - 0.05, DOCK + 0.03, DOCK_PIT.minZ, DOCK_PIT.maxZ);
-}
-
-function pumpHouse(B) {
-  const p = PUMP_HOUSE;
-  B.span('brick', p.minX, p.maxX, QUAY - 0.3, QUAY + p.top, p.minZ, p.maxZ);
-  B.span('roofSheet', p.minX - 0.5, p.maxX + 0.5, QUAY + p.top, QUAY + p.top + 0.35, p.minZ - 0.5, p.maxZ + 0.5);
-  // A granite plinth at the foot and a stone string course under the eaves, both a little proud of the brick.
-  B.chunk('granite', p.maxX - p.minX + 0.16, 0.7, p.maxZ - p.minZ + 0.16, (p.minX + p.maxX) / 2, QUAY + 0.05, (p.minZ + p.maxZ) / 2, 0, { round: 0.06, wear: 0.01, chip: 0.03, cell: 0.8 });
-  B.chunk('granite', p.maxX - p.minX + 0.2, 0.3, p.maxZ - p.minZ + 0.2, (p.minX + p.maxX) / 2, QUAY + p.top - 0.25, (p.minZ + p.maxZ) / 2, 0, { round: 0.1, wear: 0.008, chip: 0.02, cell: 0.8 });
-  // Stone sills under the windows.
-  for (let x = p.minX + 2; x < p.maxX - 1; x += 3) B.chunk('granite', 1.5, 0.14, 0.22, x, 2.13, p.maxZ + 0.08, 0, { round: 0.2, wear: 0.005, cell: 0.4 });
-  for (let z = p.minZ + 2; z < p.maxZ - 1; z += 3) B.chunk('granite', 0.22, 0.14, 1.5, p.maxX + 0.08, 2.13, z, 0, { round: 0.2, wear: 0.005, cell: 0.4 });
-  // Tall arched windows on the yard and mole-head faces, as dark glass set in the brick.
-  for (let x = p.minX + 2; x < p.maxX - 1; x += 3) B.span('glassDark', x - 0.6, x + 0.6, 2.2, 6.2, p.maxZ, p.maxZ + 0.05);
-  for (let z = p.minZ + 2; z < p.maxZ - 1; z += 3) B.span('glassDark', p.maxX, p.maxX + 0.05, 2.2, 6.2, z - 0.6, z + 0.6);
-  // Its chimney.
-  B.span('brick', p.minX + 1, p.minX + 3, QUAY + p.top, QUAY + p.top + 9, p.minZ + 1, p.minZ + 3);
-  B.chunk('granite', 2.3, 0.3, 2.3, p.minX + 2, QUAY + p.top + 9.1, p.minZ + 2, 0, { round: 0.15, wear: 0.01, cell: 0.6 });
-}
-
-/* ======================================================================
-   THE FAR COUNTRY (`phys: 'ambient'`)
-   ====================================================================== */
-
-/** A far ship's hull: a long prism with a raked, pointed bow (+x), `L` × `Bm` × `H`, centred at the origin. */
-function farHull(L, Bm, H) {
-  const l = L / 2, b = Bm / 2;
-  const shape = new THREE.Shape([[-l, -b], [l - Bm * 1.4, -b], [l, 0], [l - Bm * 1.4, b], [-l, b], [-l - 0.6, b * 0.6], [-l - 0.6, -b * 0.6]].map(([x, z]) => new THREE.Vector2(x, z)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: H, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 1 });
-  g.rotateX(Math.PI / 2);
-  g.translate(0, H / 2, 0);
-  return g;
-}
-
-/** A gabled roof (a triangular prism) `len` long across a building `depth` deep, ridge `rise` above its eaves. */
-function gable(len, depth, rise) {
-  const d = depth / 2 + 0.5;
-  const shape = new THREE.Shape([new THREE.Vector2(-d, 0), new THREE.Vector2(d, 0), new THREE.Vector2(0, rise)]);
-  const g = new THREE.ExtrudeGeometry(shape, { depth: len + 1, bevelEnabled: false });
-  g.translate(0, 0, -(len + 1) / 2);
-  g.rotateY(Math.PI / 2);
-  return g;
-}
-
-export function buildHarbourVista(ctx, plan) {
-  const group = new THREE.Group();
-  group.name = 'mirrowen-vista';
-  group.userData.phys = 'ambient';
-  group.userData.noWeather = true;
-  const B = bucketer();
-
-  // NORTH: a tabular iceberg grounded in the sea ice, and a ship beset far out.
-  {
-    const y = plan.landHeight(-40, -330);
-    // The berg: flat-topped, its walls broken and fluted by the sea, a calved block lying off its foot.
-    B.chunk('ice', 110, 28, 46, -40, y + 10, -330, 0.12, { round: 0.18, wear: 6, chip: 12, taper: 0.12, cell: 4, uvMetres: 14 });
-    B.chunk('iceDeep', 70, 18, 30, -10, y + 6, -310, 0.3, { round: 0.25, wear: 4.5, chip: 8, taper: 0.16, cell: 3, uvMetres: 14 });
-    B.chunk('ice', 16, 7, 12, 14, y + 1.5, -296, 0.9, { round: 0.35, wear: 0.8, chip: 1.5, cell: 2, uvMetres: 10 });
-    const sy = plan.landHeight(150, -260);
-    const ship = farHull(60, 11, 7);
-    ship.rotateX(0.06).rotateY(-0.6);
-    ship.translate(150, sy + 1.5, -260);
-    B.geo('shipBlack', ship);
-    B.box('shipWhite', 12, 7, 9, 135, sy + 7, -250, 0, 0.6, 0.06);
-  }
-  // EAST: the outer breakwater out into the sea ice, the harbour light at its end.
-  {
-    // Armour stone heaped along the breakwater, each block its own broken shape.
-    const br = rng(0xb4ea);
-    for (let x = 100; x < 260; x += 8) B.chunk('granite', 8.2, 4.2 + br() * 0.8, 9, x + 4, ICE + 1.2, -40 + (x - 100) * 0.05, (br() - 0.5) * 0.3, { round: 0.3, wear: 0.4, chip: 1.2, cell: 1.6, uvMetres: 3 });
-    B.cyl('shipWhite', 2.6, 3.2, 22, 12, 268, ICE + 12, -32);
-    B.cyl('darkSteel', 2.2, 2.2, 3, 12, 268, ICE + 24.5, -32);
-    B.cyl('paintRed', 2.8, 2.8, 4, 12, 268, ICE + 6, -32);
-  }
-  // SOUTH: the town climbing the hill behind the terrace, warehouse rows and the radio mast on the crest.
-  {
-    for (let i = 0; i < 9; i++) {
-      const x = -120 + i * 34, z = 128 + (i % 3) * 22;
-      const y = plan.landHeight(x, z);
-      B.box(i % 2 ? 'brick' : 'hallWall', 26, 12 + (i % 3) * 3, 14, x, y + 6, z, 0, (i % 4) * 0.08, 0);
-      const roof = gable(26, 14, 4 + (i % 2) * 1.5);
-      roof.rotateY((i % 4) * 0.08);
-      roof.translate(x, y + 12 + (i % 3) * 1.5, z);
-      B.geo('roofSheet', roof);
-    }
-    const my = plan.landHeight(40, 330);
-    B.cyl('darkSteel', 0.6, 1.8, 60, 8, 40, my + 30, 330);
-  }
-  // WEST: the frozen canal running away between the Fifth's walls of crystal ice, with two ships listing in it.
-  {
-    for (let x = -130; x > -560; x -= 26) {
-      for (const z of [CANAL.minZ - 3, CANAL.maxZ + 3]) {
-        // A cluster of crystal columns, as the Fifth's walls in the harbour, leaning on each other.
-        const hgt = 10 + Math.abs(Math.sin(x * 0.13)) * 12;
-        for (let k = 0; k < 3; k++) {
-          const c = crystalGeometry(2.2 - k * 0.4, hgt * (1 - k * 0.22), { seed: k + Math.round(-x) });
-          c.rotateZ((k - 1) * 0.12).rotateX(0.05 * (k - 1));
-          c.translate(x + (k - 1) * 3, ICE - 0.5, z + (k % 2 ? 1.2 : -0.6));
-          B.geo(k === 1 ? 'iceDeep' : 'ice', boxUv(c, 4));
-        }
-      }
-    }
-    for (const [x, roll] of [[-190, 0.12], [-330, -0.1]]) {
-      const h = farHull(40, 10, 7);
-      h.rotateX(roll).rotateY(0.04);
-      h.translate(x, ICE + 1.2, (CANAL.minZ + CANAL.maxZ) / 2);
-      B.geo('shipRust', h);
-      B.box('shipWhite', 8, 5, 8, x + 14, ICE + 6.5, (CANAL.minZ + CANAL.maxZ) / 2, roll, 0.04, 0);
-    }
-  }
-  flush(ctx, B.buckets, group, 'vista', { phys: 'ambient', shadow: false });
-  return group;
 }

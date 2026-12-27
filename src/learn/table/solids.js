@@ -276,6 +276,8 @@ export function buildSolids(THREE, own, { cap = 160, rodCap = 240, baseY = 0, li
   const group = new THREE.Group();
   group.name = 'solid-atoms';
   const ballMat = own(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.06 }));
+  ballMat.userData.noBake = true;
+  ballMat.userData.noWorldCover = true;
   const rodMat = own(new THREE.MeshStandardMaterial({ color: 0x8c8376, roughness: 0.55, metalness: 0.12 }));
   const balls = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 20, 14)), ballMat, cap);
   const rods = new THREE.InstancedMesh(own(new THREE.CylinderGeometry(1, 1, 1, 10)), rodMat, rodCap);

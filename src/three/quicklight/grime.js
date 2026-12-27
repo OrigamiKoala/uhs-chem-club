@@ -1,6 +1,6 @@
 /**
- * quicklight/grime.js — What rain, oil and fifty years leave on the refinery's concrete (the realism pass,
- * `docs/plans/realism-quicklight.md`). Two shader patches, both opt-in and keyed to world position:
+ * quicklight/grime.js — What rain, oil and fifty years leave at the foot of the refinery's concrete: a shader patch keyed to world position, over the
+ * photographed skins.
  *
  *   FOOT GRIME on the cast concrete (walls, retaining faces, kerbs, skirts, plinths): a damp band at the foot of every
  *   vertical face, darkest where the wall meets its floor and fading over the first metre, a little warm where oil and
@@ -9,12 +9,7 @@
  *   (the yard, the plot, the bund, a sunk room). A body with no floor in front of it carries NO_FOOT and stays clean.
  *   Tops and soffits are left alone: only faces that stand up wear the band.
  *
- *   SAWN JOINTS in the paving: hardstanding is laid in bays and the joints are sawn after it sets. A thin dark line
- *   every `pitch` metres both ways, with a little dirt either side of it, drawn crisp at any distance (it fades out
- *   before it can shimmer).
- *
- * Nothing here is lit and no texture is added. Same attribute name as Teeter's patch (`teeter/grime.js`), which this
- * does not import or change.
+ * Nothing here is lit and no texture is added. Same attribute name as Teeter's patch (`teeter/grime.js`), which this does not import or change.
  */
 
 import { GRADE, PLOT, PIT, CELLAR, CAT } from './refinery-plan.js';
@@ -22,7 +17,7 @@ import * as THREE from 'three';
 import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { noise127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import {
-  float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, step, smoothstep, mix, clamp, abs, fract, fwidth
+  float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, step, smoothstep, mix, clamp, abs
 } from 'three/tsl';
 
 /** The `ttFoot` of a body with no floor in front of it: far enough down that no band reaches it. */
@@ -93,44 +88,6 @@ export function addFootGrime(material, { damp = 0.4 } = {}) {
     setup() { dv = null; },
     color: c => vec4(c.rgb.mul(float(1.0).sub(dampV().mul(uDamp))).mul(mix(vec3(1.0), vec3(0.97, 0.94, 0.89), dampV())), c.a),
     roughness: r => clamp(r.sub(dampV().mul(uDamp).mul(0.5)), 0.04, 1.0)
-  });
-  material.needsUpdate = true;
-  return material;
-}
-
-/** The sawn joints patch, for the paving. `pitch` the bay size (m), `offset` where the grid starts. */
-export function addSawnJoints(material, { pitch = 6, offset = [1.5, 2.5], dark = 0.55 } = {}) {
-  if (!material || material.userData.qlJoints) return material;
-  material.userData.qlJoints = true;
-  const { U: { uPitch, uOff, uDark }, share: jointShare } = sharedUniforms('qljoints', [pitch, offset, dark], () => ({
-    uPitch: uniform(pitch), uOff: uniform(new THREE.Vector2(...offset)), uDark: uniform(dark)
-  }));
-  let st = null;
-  const fields = () => st || (st = (() => {
-    const w = positionWorld;
-    const q = w.xz.add(uOff).div(uPitch);
-    const f = abs(fract(q).sub(0.5));
-    const d = float(0.5).sub(f).mul(uPitch).toVar('qjD');                // metres to the nearest joint, each way
-    const fw = max(fwidth(w.xz), vec2(1e-4)).toVar('qjFw');
-    // A sawn joint is 6 mm wide and a little ragged where the blade left the edge spalled.
-    const wob = noise127(w.xz.mul(3.1)).sub(0.5).mul(0.004);
-    const e0 = vec2(wob.add(0.004));
-    const cut = vec2(1.0).sub(smoothstep(e0, e0.add(fw.mul(1.2)), d));
-    const fade = clamp(vec2(0.03).div(fw), 0.0, 1.0).toVar('qjFade');   // gone before it can shimmer
-    const dirt = exp(d.negate().div(0.05)).mul(0.35);
-    const qjCut = max(cut.x.mul(fade.x), cut.y.mul(fade.y)).toVar('qjCut');
-    const grime = max(dirt.x.mul(fade.x), dirt.y.mul(fade.y));
-    return { qjCut, grime };
-  })());
-  addPatch(material, {
-    key: 'qljoints',
-    share: jointShare,
-    setup() { st = null; },
-    color(c) {
-      const { qjCut, grime } = fields();
-      return vec4(c.rgb.mul(float(1.0).sub(uDark.mul(max(qjCut, grime.mul(0.4))))), c.a);
-    },
-    roughness: r => clamp(r.add(fields().qjCut.mul(0.1)), 0.04, 1.0)
   });
   material.needsUpdate = true;
   return material;

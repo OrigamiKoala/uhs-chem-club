@@ -16,7 +16,8 @@ import { writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
-  makeBarragePlan, SPAWN, SPAWN_LOOK, PAD, ARENA, WALL, YARD_N, YARD_S, APRON, CREST, FOOT, GALLERY, WALK
+  makeBarragePlan, SPAWN, SPAWN_LOOK, PAD, ARENA, WALL, YARD_N, YARD_S, APRON, CREST, FOOT, GALLERY, WALK,
+  PIER
 } from '../src/three/brinewire/barrage-plan.js';
 import { HOST_PLAN, LANE, APPROACH, toWorld } from '../src/three/brinewire/host-plan.js';
 
@@ -59,7 +60,7 @@ for (let i = 0; i < sites.length; i++) for (let j = i + 1; j < sites.length; j++
 const landmarks = [{ asset: 'landing-pad', pos: [PAD[0], CREST, PAD[1]], rotY: 0, radius: 10, minTier: 'T3' }];
 const post = (x, z) => landmarks.push({ asset: 'lamp-post', pos: [round(x), round(plan.height(x, z)), round(z)], rotY: 0, radius: 0.6, minTier: 'T3' });
 // The crest road: along its west parapet, clear of the gate houses' doors; the posts stand a metre in off the parapet.
-const doors = plan.rooms.filter(r => r.onto === 'road').map(r => [r.door.rect.minZ - 2.5, r.door.rect.maxZ + 2.5]);
+const doors = [...plan.rooms.filter(r => r.onto === 'road').map(r => [r.door.rect.minZ - 2.5, r.door.rect.maxZ + 2.5]), [PIER.minZ - 1, PIER.maxZ + 1]];
 for (let z = YARD_N.maxZ + 4; z < YARD_S.minZ - 1; z += 14) {
   if (doors.some(([a, b]) => z > a && z < b)) continue;
   post(WALL.roadW + 1.0, z);

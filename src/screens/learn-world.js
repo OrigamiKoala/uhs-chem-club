@@ -19,6 +19,7 @@ import { showToast } from '../ui/toast.js';
 import { worldThemeStyle } from '../learn/world-themes.js';
 import { tierManager } from '../three/tier.js';
 import { hasPixelWorld, mountLearnWorldWalk } from '../pixel/world-walk.js';
+import { inboxMetaForQuest } from '../npc/inbox-index.js';
 
 /**
  * Open a bench on a walkable world, playing its in-world opening scene first when it has one
@@ -239,6 +240,8 @@ export function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
   const sizeCls = compact ? ' quest-btn-sm' : '';
   const openCls = compact ? ' learn-site-open' : ' learn-enter';
   const progNote = !qp.complete && qp.cleared ? ` · ${qp.cleared}/${qp.total}` : '';
+  const help = inboxMetaForQuest(q.key);
+  const helpNote = help ? `${qp.complete ? 'Helped' : 'Helping'} ${help.fromName}` : '';
 
   return `
     <li class="${rowCls} learn-${st}${isNext ? ' is-next' : ''}">
@@ -248,6 +251,7 @@ export function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
           ${renderMath(q.title)}${q.beyondAp ? ' <span class="tag tag-dim learn-tag-xs">Beyond AP</span>' : ''}
         </span>
         <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">${renderMath(q.line)}${progNote ? `<span class="learn-quest-prog">${progNote}</span>` : ''}</span>
+        ${helpNote ? `<span class="learn-quest-help">${esc(helpNote)}</span>` : ''}
         ${enterable && q.sections ? stationKeysHtml(world, q, openCls) : ''}
       </span>
       <span class="learn-row-action">

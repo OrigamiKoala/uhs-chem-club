@@ -49,7 +49,7 @@ export function renderSettings(container) {
           <label class="choice-option settings-choice ${is3D ? 'selected' : ''} ${!eligibleT4 ? 'disabled' : ''}">
             <input type="radio" class="settings-lamp" name="gfx-3d" value="on" ${is3D ? 'checked' : ''} ${!eligibleT4 ? 'disabled' : ''}>
             <span class="settings-choice-text">
-              <span class="settings-choice-name">3D On</span>
+              <span class="settings-choice-name">3D</span>
               <span class="settings-choice-help">${help3D}</span>
             </span>
           </label>
@@ -57,7 +57,7 @@ export function renderSettings(container) {
           <label class="choice-option settings-choice ${!is3D ? 'selected' : ''}">
             <input type="radio" class="settings-lamp" name="gfx-3d" value="off" ${!is3D ? 'checked' : ''}>
             <span class="settings-choice-text">
-              <span class="settings-choice-name">3D Off</span>
+              <span class="settings-choice-name">2D</span>
               <span class="settings-choice-help">2D view for slower devices.</span>
             </span>
           </label>
@@ -135,7 +135,7 @@ export function renderSettings(container) {
     radio.addEventListener('change', (e) => {
       const enable = e.target.value === 'on';
       tierManager.choose3D(enable);
-      showToast(enable ? 'Graphics: 3D On' : 'Graphics: 3D Off', 'info');
+      showToast(enable ? 'Graphics: 3D' : 'Graphics: 2D', 'info');
       renderSettings(container);
     });
   });

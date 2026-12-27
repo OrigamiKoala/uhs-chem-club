@@ -1,259 +1,134 @@
 /**
- * lodestone/plant.js — What the Fifth fitted in the canyon, what fell into it, and what stands beyond it.
+ * lodestone/plant.js — What the Fifth fitted to the canyon's walls and over its runs.
  *
- *   the lamps       caged work lamps on brackets bolted to the walls, every 14 m down the canyon, side to side; four
- *                   floodlamps on masts round the pothole. Each is a `lampMark` the world pools (only lamps are lit).
- *   the cable       the Coil's feed, from the magnetite pocket along the foot of the last two runs into the pothole, to a
- *                   junction box against its wall
- *   the rockfall    blocks fallen from the walls, lying against their feet where the floor is not a landing
- *   the yard        the Fifth's sorting in the pothole: drums the Coil pulled, piled on a steel tray by the east wall;
- *                   drums it left, standing by the west wall
- *   far country     beyond the walk, one thing to each quarter: the ropeway's pylons and loading tower to the north, the
- *                   escarpment to the east (in the height field), the black butte to the south, the ore conveyor and its
- *                   bin to the west. `phys: 'ambient'`.
+ *   the lamps       caged work lamps on brackets bolted to the rock, every 13 m down the canyon, side to side, each fed by a conduit from the cable tray over it
+ *   the services    a cable tray and two pipes down one wall of the canyon, on brackets, crossing over where an alcove opens
+ *   the cable       the Coil's feed, from the magnetite pocket along the foot of the last two runs into the pothole, to its switch-house
+ *   the crossings   footbridges, pipe bridges and stays from wall to wall, all of them over a walker's head
  *
- * Every builder takes the world and returns a group placed in world coordinates; `userData.colliders` are world discs
- * `{ x, z, r }`. Nothing here carries lettering.
+ * Every builder takes the world and returns a group placed in world coordinates; `userData.colliders` are world discs `{ x, z, r }`. Nothing carries lettering.
  */
 
-import * as THREE from 'three';
-import { kitFor } from '../kettle/kit.js';
-import { POTHOLE, ARENA, fbm } from './canyon-plan.js';
-import { slabRockGeometry, makeDrawnHeight } from './terrain.js';
-
-export { buildLampPost, buildLandingPad } from '../ember/plant.js';
+import { POTHOLE } from './canyon-plan.js';
+import { structure, PI } from './build.js';
 
 /** A canyon lamp: hung higher and in the open, so brighter and longer than an alcove's. */
-const CANYON_LAMP = { intensity: 11, distance: 16 };
+const CANYON_LAMP = { intensity: 9, distance: 16 };
 
 /** The point `t` m along run `r`, `c` m across it (to the run's left, +), and the outward normal on that side. */
-function onRun(r, t, c) {
-  const x = r.A.x + r.dx * t - r.dz * c, z = r.A.z + r.dz * t + r.dx * c;
-  const s = Math.sign(c) || 1;
+export function onRun(r, t, c) {
+  const x = r.A.x + r.dx * t - r.dz * c, z = r.A.z + r.dz * t + r.dx * c, s = Math.sign(c) || 1;
   return { x, z, n: [-r.dz * s, r.dx * s] };
 }
 
-/** The lamps down the canyon's walls and round the pothole. */
-export function buildCanyonLamps(w) {
-  const k = kitFor(w);
-  const { plan, field, M } = w;
-  const g = new THREE.Group();
-  g.name = 'canyon-lamps';
-  g.userData.colliders = [];
-  // Every 13 m down the canyon, on one wall then the other; where that wall is an alcove's mouth or a corner, the other
-  // wall, or a stride on.
-  let side = 1;
-  const solidAt = (r, t, c) => { const q = onRun(r, t, c); return plan.sample(q.x + q.n[0] * 0.6, q.z + q.n[1] * 0.6).depth <= -0.3; };
+/** A lamp on the hollow's floor: a bent tube standard in a cast shoe, a caged lantern under a spun hood. */
+export function buildLampPost(ctx, index = 0) {
+  const g = structure(ctx, 'lamp-post', (F, group) => {
+    const H = 3.6; F.cyl('concrete', 0.24, 0.27, 0.16, 14, 0, 0.08, 0); F.lathe('castIron', [[0.15, 0.16], [0.15, 0.22], [0.09, 0.30], [0.075, 0.7], [0.06, 0.74]], 0, 0, 0, 14); F.tube('darkSteel', [0, 0.5, 0], [0, H - 0.5, 0], 0.048, 12);
+    let p = [0, H - 0.5, 0]; for (let i = 1; i <= 7; i++) { const a = i / 7 * PI / 2, q = [0.5 - Math.cos(a) * 0.5, H - 0.5 + Math.sin(a) * 0.5, 0]; F.tube('darkSteel', p, q, 0.04, 10); p = q; } F.tube('darkSteel', p, [0.62, H, 0], 0.04, 10); F.tube('darkSteel', [0, H - 0.95, 0], [0.42, H - 0.02, 0], 0.016, 6);
+    caged(F, group, 0.62, H - 0.36, 0, { intensity: 5, distance: 13 }); F.box('ironBox', 0.2, 0.34, 0.14, 0, 1.25, 0.11); F.tube('rubber', [0, 1.08, 0.11], [0.02, 0.2, 0.10], 0.016, 6);
+    group.children.at(-1).userData.lampMount = { kind: 'bracket', anchor: [0, H - 0.36, 0], arm: [0.62, 0] };
+  }, { seed: 11 + index, colliders: [{ x: 0, z: 0, r: 0.3 }] });
+  g.rotation.y = (index * 2.399) % (PI * 2);
+  return g;
+}
+/** The lamp every bracket carries: a spun hood, a glass, a wire cage. Its top is at y + 0.36. */
+export function caged(F, group, x, y, z, o) {
+  F.lathe('ironBox', [[0.23, 0.12], [0.235, 0.14], [0.19, 0.20], [0.09, 0.25], [0.06, 0.34], [0, 0.36]], x, y, z, 18); F.lathe('paintWhite', [[0.06, 0.225], [0.17, 0.19], [0.225, 0.122]], x, y, z, 18);
+  F.lamp(group, x, y, z, { w: 0.13, h: 0.24, ...o });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2, q = r => [x + Math.cos(a) * r, z + Math.sin(a) * r], [ax, az] = q(0.115), [bx, bz] = q(0.06); F.tube('darkSteel', [ax, y + 0.15, az], [ax, y - 0.1, az], 0.006, 4); F.tube('darkSteel', [ax, y - 0.1, az], [bx, y - 0.17, bz], 0.006, 4); }
+  for (const k of [0.04, -0.06]) F.ring('darkSteel', 0.117, 0.006, x, y + k, z, PI / 2, 0, 16, 4);
+  return F;
+}
+
+/** Where the lamps go: every 13 m, on one wall then the other; where that wall is an alcove's mouth or a corner, the other wall, or a stride on. */
+export function lampSpots(plan) {
+  const out = [], solidAt = (r, t, c) => { const q = onRun(r, t, c); return plan.sample(q.x + q.n[0] * 0.6, q.z + q.n[1] * 0.6).depth <= -0.3; }; let side = 1;
   for (let sv = 6; sv < plan.length - 2; sv += 13) {
-    const r = plan.runs.find(rn => sv <= rn.s0 + rn.L) || plan.runs[plan.runs.length - 1];
-    side = -side;
-    let spot = null;
-    for (const dt of [0, 2, -2, 4, -4, 6, 8]) for (const sd of [side, -side]) {
-      const t = sv - r.s0 + dt;
-      if (!spot && t > 1 && t < r.L - 1 && solidAt(r, t, sd * (r.hw + 0.1))) spot = onRun(r, t, sd * (r.hw + 0.1));
-    }
-    if (!spot) continue;
-    const p = spot;
-    const y = field.height(p.x - p.n[0] * 0.8, p.z - p.n[1] * 0.8) + 3.4;
-    k.bar(g, [p.x, y, p.z], [p.x + p.n[0] * 1.2, y, p.z + p.n[1] * 1.2], 0.06, M.darkSteel);
-    k.box(g, [0.3, 0.42, 0.3], M.darkSteel, [p.x, y + 0.05, p.z], null, false);
-    k.bracketLamp(g, p.x, y, p.z, [-p.n[0] * 0.75, -p.n[1] * 0.75], CANYON_LAMP);
+    const r = plan.runs.find(rn => sv <= rn.s0 + rn.L) || plan.runs[plan.runs.length - 1]; side = -side; let spot = null;
+    for (const dt of [0, 2, -2, 4, -4, 6, 8]) for (const sd of [side, -side]) { const t = sv - r.s0 + dt; if (!spot && t > 1 && t < r.L - 1 && solidAt(r, t, sd * (r.hw + 0.1))) spot = { ...onRun(r, t, sd * (r.hw - 0.1)), r, t, sd }; }
+    if (spot) out.push(spot);
   }
+  return out;
+}
+
+/** The lamps down the canyon's walls: an angle-iron bracket on a plate bolted to the rock, its conduit up the wall behind it. */
+export function buildCanyonLamps(w) {
+  const { plan, field, probe } = w, spots = lampSpots(plan).map(p => ({ ...p, y: field.height(p.x - p.n[0] * 0.8, p.z - p.n[1] * 0.8) + 3.35 }));
   // The hollow's way into the cleft: one lamp on its wall at the cleft's mouth.
-  {
-    const x = 33.2, z = 79.65;
-    const y = field.height(33.2, 77.5) + 3.2;
-    k.bar(g, [x, y, z], [x, y, z + 1.2], 0.06, M.darkSteel);
-    k.box(g, [0.3, 0.42, 0.3], M.darkSteel, [x, y + 0.05, z], null, false);
-    k.bracketLamp(g, x, y, z, [0, -0.9], CANYON_LAMP);
-  }
-  // The pothole: four masts with floodlamps, at its edge, aimed in.
-  for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + i * Math.PI / 2;
-    const x = POTHOLE.x + Math.cos(a) * (POTHOLE.r - 2.2), z = POTHOLE.z + Math.sin(a) * (POTHOLE.r - 2.2);
-    const y0 = POTHOLE.floor;
-    k.stanchion(g, x, z, y0 + 0.08, y0 + 9, { d: 0.32, b: 0.28, ry: -a });
-    k.box(g, [0.9, 0.08, 0.9], M.darkSteel, [x, y0 + 0.04, z]);
-    k.box(g, [0.06, 0.06, 1.4], M.darkSteel, [x - Math.cos(a) * 0.5, y0 + 8.8, z - Math.sin(a) * 0.5], [0, -a + Math.PI / 2, 0]);
-    k.box(g, [0.55, 0.4, 0.35], M.darkSteel, [x - Math.cos(a) * 0.9, y0 + 8.6, z - Math.sin(a) * 0.9]);
-    k.lamp(g, x - Math.cos(a) * 1.1, y0 + 8.5, z - Math.sin(a) * 1.1, { intensity: 16, distance: 26 });
-    g.userData.colliders.push({ x, z, r: 0.5 });
-  }
-  return g;
+  spots.push({ x: 33.2, z: 79.3, n: [0, 1], y: field.height(33.2, 77.5) + 3.2 });
+  return structure(w.ctx, 'canyon-lamps', (F, g) => {
+    for (const q of spots) {
+      const gap = p => probe.wall(p.x - p.n[0] * 0.6, p.y + 0.36, p.z - p.n[1] * 0.6, p.n[0], p.n[1], 7) - 0.6;
+      // A stride up or down the wall, to where the rock stands nearest.
+      let p = q, d = gap(q); if (q.r) for (const dt of [-1.5, 1.5, -2.5, 2.5]) { const c = { ...q, ...onRun(q.r, q.t + dt, q.sd * (q.r.hw - 0.1)) }, e = gap(c); if (e < d - 0.15 && plan.sample(c.x + c.n[0] * 0.6, c.z + c.n[1] * 0.6).depth <= -0.3) { p = c; d = e; } }
+      const reach = Math.max(0.9, d + 0.75), turn = Math.atan2(-p.n[0], -p.n[1]);
+      // In its own frame: the wall at z = 0, the arm out along +z.
+      F.at(p.x + p.n[0] * d, p.y, p.z + p.n[1] * d, turn, () => {
+        F.box('darkSteel', 0.34, 0.46, 0.5, 0, 0.36, -0.2); F.box('steel', 0.26, 0.36, 0.05, 0, 0.36, 0.06); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) F.cyl('darkSteel', 0.018, 0.018, 0.03, 6, a * 0.09, 0.36 + b * 0.13, 0.095, PI / 2);
+        F.beam('darkSteel', [0, 0.40, 0], [0, 0.40, reach], 0.06, 0.06); F.beam('darkSteel', [0, 0.05, 0.02], [0, 0.38, Math.min(0.55, reach * 0.7)], 0.04, 0.04); F.tube('rubber', [0.05, 0.44, 0.05], [0.05, 0.44, reach], 0.014, 6);
+        F.box('ironBox', 0.2, 0.26, 0.13, 0.02, 0.74, 0.02);  F.tube('steel', [0.02, 0.62, 0.02], [0.05, 0.44, 0.08], 0.018, 6);
+        caged(F, g, 0, 0, reach, CANYON_LAMP); g.children.at(-1).userData.lampMount = { kind: 'bracket', anchor: [p.x + p.n[0] * d, p.y + 0.4, p.z + p.n[1] * d], arm: [-p.n[0] * reach, -p.n[1] * reach] };
+      });
+    }
+  }, { seed: 21 });
 }
 
-/** The Coil's feed: from the magnetite pocket's mouth along the foot of the last runs, into the pothole, to its box. */
+/** The Coil's feed: from the magnetite pocket's mouth along the foot of the last runs, into the pothole, to its switch-house. */
 export function buildCoilCable(w) {
-  const k = kitFor(w);
-  const { field, M } = w;
-  const g = new THREE.Group();
-  g.name = 'coil-cable';
-  g.userData.colliders = [];
-  const way = [[-27.6, -33.0], [-27.6, -31.9], [10.4, -31.9], [10.4, -46], [6.0, -58.5]];
-  const pts = [];
-  for (let i = 0; i < way.length - 1; i++) {
-    const [ax, az] = way[i], [bx, bz] = way[i + 1];
-    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 2.5));
-    for (let s = 0; s < n; s++) {
-      const x = ax + (bx - ax) * s / n, z = az + (bz - az) * s / n;
-      pts.push([x, field.height(x, z) + 0.07, z]);
+  const { field } = w, way = [[-27.6, -33.0], [-27.6, -31.9], [10.4, -31.9], [10.4, -46], [6.0, -58.5]], y = POTHOLE.floor, [ex, ez] = way.at(-1);
+  return structure(w.ctx, 'coil-cable', F => {
+    // Three armoured cables side by side, snaking a little, strapped to sleepers.
+    for (let i = 0; i < way.length - 1; i++) {
+      const [ax, az] = way[i], [bx, bz] = way[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 1.1)), nx = -(bz - az) / L, nz = (bx - ax) / L;
+      for (let k = 0; k < 3; k++) { let p = null; for (let s = 0; s <= n; s++) { const t = s / n, e = Math.min(1, Math.min(s, n - s) / 2), o = (k - 1) * 0.12 + Math.sin(s * 1.3 + k) * 0.022 * e, x = ax + (bx - ax) * t + nx * o, z = az + (bz - az) * t + nz * o, q = [x, field.height(x, z) + 0.10, z]; if (p) F.tube('rubber', p, q, 0.048, 9); p = q; } }
+      for (let s = 1.2; s < L - 0.6; s += 2.4) { const t = s / L, x = ax + (bx - ax) * t, z = az + (bz - az) * t, h = field.height(x, z); F.at(x, h, z, Math.atan2(bx - ax, bz - az), () => { F.box('timberDark', 0.62, 0.09, 0.16, 0, 0.015, 0); F.box('darkSteel', 0.4, 0.008, 0.05, 0, 0.152, 0, 0, 0, 0, 0); for (const q of [-1, 1]) F.box('darkSteel', 0.008, 0.10, 0.05, q * 0.2, 0.10, 0, 0, 0, 0, 0); }); }
     }
-  }
-  const [ex, ez] = way[way.length - 1];
-  pts.push([ex, field.height(ex, ez) + 0.07, ez]);
-  for (let i = 0; i < pts.length - 1; i++) k.strut(g, pts[i], pts[i + 1], 0.065, M.rubber, 8);
-  // The junction box at the pothole's wall, on a concrete plinth.
-  const y = POTHOLE.floor;
-  k.box(g, [1.6, 0.2, 1.0], M.concrete, [ex - 1.4, y + 0.1, ez - 1.2]);
-  k.box(g, [1.3, 1.6, 0.7], M.steel, [ex - 1.4, y + 1.0, ez - 1.2]);
-  k.box(g, [1.1, 0.08, 0.5], M.darkSteel, [ex - 1.4, y + 1.84, ez - 1.2]);
-  k.strut(g, [ex, y + 0.07, ez], [ex - 1.0, y + 0.4, ez - 1.0], 0.065, M.rubber, 8);
-  g.userData.colliders.push({ x: ex - 1.4, z: ez - 1.2, r: 0.85 });
-  return g;
+    // The switch-house: an oil switch in its tank between two cabinets, on a plinth.
+    F.at(ex - 1.4, y, ez - 1.2, 0, () => {
+      F.box('concrete', 2.0, 0.22, 1.2, 0, 0.11, 0); for (const s of [-1, 1]) { F.box('paintGrey', 0.62, 1.7, 0.72, s * 0.62, 1.07, 0); F.box('paintGrey', 0.54, 1.56, 0.03, s * 0.62, 1.07, 0.37); for (let i = 0; i < 5; i++) F.box('darkSteel', 0.34, 0.012, 0.01, s * 0.62, 1.55 + i * 0.045, 0.388, 0, 0, 0, 0); F.cyl('brass', 0.03, 0.03, 0.06, 10, s * 0.62 - s * 0.2, 1.05, 0.40, PI / 2); }
+      F.cyl('plant', 0.27, 0.27, 1.25, 20, 0, 0.86, 0.02); F.cyl('castIron', 0.3, 0.3, 0.06, 20, 0, 1.5, 0.02); for (const k of [-0.13, 0, 0.13]) { F.lathe('sash', [[0.05, 1.53], [0.05, 1.56], [0.075, 1.58], [0.04, 1.62], [0.075, 1.65], [0.04, 1.69], [0.065, 1.72], [0.02, 1.76], [0.02, 1.86], [0, 1.86]], k, 0, 0.02, 12); }
+      F.box('darkSteel', 1.9, 0.08, 0.8, 0, 1.96, 0);
+    });
+    for (let k = 0; k < 3; k++) F.path('rubber', [[ex + 0.12 * (k - 1), y + 0.10, ez], [ex - 0.5 + 0.1 * k, y + 0.12, ez - 0.45], [ex - 1.0 + 0.1 * k, y + 0.26, ez - 0.66]], 0.048, 9);
+  }, { seed: 23, colliders: [{ x: ex - 1.4, z: ez - 1.2, r: 1.05 }] });
 }
 
-/** Blocks fallen from the walls, against their feet, never on a landing or on the cable's side of the last runs. */
-export function buildRockfall(w) {
-  const { plan, field, M } = w;
-  const g = new THREE.Group();
-  g.name = 'rockfall';
-  g.userData.colliders = [];
-  const own = o => w.own(o);
-  const spots = [[0, 0.62, 1], [1, 0.5, -1], [2, 0.45, 1], [2, 0.7, -1], [3, 0.55, -1], [4, 0.6, 1], [6, 0.42, 1], [7, 0.55, -1], [8, 0.35, 1], [8, 0.72, 1]];
-  for (const [ri, f, side] of spots) {
-    const r = plan.runs[ri];
-    const t = r.L * f;
-    if (plan.onLanding(r.s0 + t)) continue;
-    const size = 0.7 + ((ri * 7 + f * 13) % 1) * 0.5;
-    const p = onRun(r, t, side * (r.hw - size * 0.75 - 0.15));
-    const geo = own(slabRockGeometry(size, ri * 3 + f * 10));
-    const m = new THREE.Mesh(geo, M.rock);
-    m.position.set(p.x, field.height(p.x, p.z) + size * 0.42, p.z);
-    m.rotation.set(0.2 * side, ri * 1.3 + f * 5, 0.1);
-    m.castShadow = m.receiveShadow = w.t4;
-    g.add(m);
-    g.userData.colliders.push({ x: p.x, z: p.z, r: size * 1.05 });
-  }
-  return g;
-}
-
-/** The Fifth's sorting in the pothole: the pulled drums piled on a tray, the left ones standing. */
-export function buildYard(w) {
-  const k = kitFor(w);
-  const { M } = w;
-  const g = new THREE.Group();
-  g.name = 'pothole-yard';
-  g.userData.colliders = [];
-  const y = POTHOLE.floor;
-  // East: a steel tray, the pulled drums lying on it two deep (they were dragged there by the magnet).
-  const ex = POTHOLE.x + 11.5, ez = POTHOLE.z - 2;
-  k.box(g, [3.2, 0.2, 6.2], M.darkSteel, [ex, y + 0.1, ez]);
-  for (let i = 0; i < 9; i++) {
-    const z = ez - 2.6 + (i % 5) * 1.3 + (i >= 5 ? 0.65 : 0);
-    const top = i >= 5 ? 0.58 : 0;
-    k.cyl(g, [0.29, 0.29, 0.88, 14], i % 3 ? M.drumRed : M.rusted, [ex - 0.6 + (i % 2) * 1.1, y + 0.49 + top, z], [0, 0, Math.PI / 2]);
-  }
-  g.userData.colliders.push({ minX: ex - 1.62, maxX: ex + 1.62, minZ: ez - 3.12, maxZ: ez + 3.12 });
-  // West: the drums it left, standing in two rows.
-  const wx = POTHOLE.x - 11.5, wz = POTHOLE.z + 1;
-  for (let i = 0; i < 10; i++) {
-    const x = wx + (i % 2) * 0.7, z = wz - 3 + Math.floor(i / 2) * 0.68;
-    k.cyl(g, [0.29, 0.29, 0.88, 14], i % 4 === 1 ? M.drumGreen : M.drumBlue, [x, y + 0.44, z]);
-    k.cyl(g, [0.3, 0.3, 0.03, 14], M.darkSteel, [x, y + 0.6, z], null, false);
-  }
-  g.userData.colliders.push({ minX: wx - 0.32, maxX: wx + 1.02, minZ: wz - 3.32, maxZ: wz - 3 + 4 * 0.68 + 0.32 });
-  void ARENA;
-  return g;
-}
-
-/* ------------------------------------------------------------------ the far country */
-
-/** Beyond the walk: the ropeway (north), the butte (south), the conveyor (west). The escarpment is in the ground. */
-export function buildFarCountry(w) {
-  const k = kitFor(w);
-  const { M } = w;
-  // On the ground as it is drawn out here (the breakaways, `terrain.js` makeDrawnHeight), not the height field.
-  const field = { height: makeDrawnHeight(w.field, w.plan) };
-  const g = new THREE.Group();
-  g.name = 'far-country';
-  // North: the ropeway's pylons, A-frames running away north to a loading tower, two ropes between.
-  const pylons = [];
-  for (let i = 0; i < 7; i++) {
-    const x = 34 + i * 6, z = 150 + i * 46;
-    const y = field.height(x, z) - 0.5;
-    const H = 18 + (i % 2) * 3;
-    for (const s of [-1, 1]) k.strut(g, [x + s * 3.2, y, z], [x + s * 0.5, y + H, z], 0.32, M.rusted, 6);
-    k.box(g, [5.0, 0.4, 0.5], M.rusted, [x, y + H, z]);
-    k.strut(g, [x - 2.2, y + H * 0.45, z], [x + 2.2, y + H * 0.45, z], 0.18, M.rusted, 6);
-    pylons.push([x, y + H, z]);
-  }
-  for (const s of [-1, 1]) for (let i = 0; i < pylons.length - 1; i++) {
-    const a = pylons[i], b = pylons[i + 1];
-    k.strut(g, [a[0] + s * 2.2, a[1], a[2]], [b[0] + s * 2.2, b[1], b[2]], 0.08, M.darkSteel, 4);
-  }
-  {
-    const [x, , z] = pylons[pylons.length - 1];
-    const tz = z + 50, y = field.height(x + 6, tz) - 1;
-    k.box(g, [14, 30, 14], M.rusted, [x + 6, y + 15, tz]);
-    k.box(g, [18, 3, 18], M.darkSteel, [x + 6, y + 31.5, tz]);
-    k.box(g, [8, 10, 8], M.rusted, [x + 6, y + 38, tz]);
-  }
-  // South: the black butte of magnetite, alone: a mesa, its hard beds standing as cliffs and ledges over the soft ones
-  // cut back between, buttresses and gullies down its sides, a skirt of scree round its foot, its top flat.
-  {
-    const x = -60, z = -430, y = field.height(x, z) - 6;
-    const H = 92, R = 78, SEG = 56, ROWS = 30;
-    const geo = w.own(new THREE.CylinderGeometry(1, 1, H, SEG, ROWS));
-    const p = geo.attributes.position;
-    const bed = t => {
-      // 0..1 up the butte: the scree to 0.3, then beds 0.07 tall, alternately cliff (steep) and ledge (stepped in).
-      if (t < 0.3) return 1 - 0.28 * Math.pow(t / 0.3, 0.7);
-      const b = (t - 0.3) / 0.07, i = Math.floor(b), f = b - i;
-      const cliff = i % 2 === 0;
-      const r0 = 0.72 - 0.035 * i;
-      return cliff ? r0 - 0.012 * f : r0 - 0.035 * Math.min(1, f * 3);
-    };
-    for (let i = 0; i < p.count; i++) {
-      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
-      const rr = Math.hypot(px, pz);
-      if (rr < 1e-6) { p.setY(i, py * 1); continue; }   // the caps' centres
-      const a = Math.atan2(pz, px);
-      const t = py / H + 0.5;
-      const buttress = 0.06 * Math.sin(a * 7 + 1.3) + 0.035 * Math.sin(a * 17 + t * 4) + (fbm(a * 3 + 9, t * 6, 171, 3) - 0.5) * 0.1;
-      const r = R * Math.max(0.3, bed(Math.min(1, t)) + buttress * (0.4 + 0.6 * t));
-      p.setXYZ(i, Math.cos(a) * r, py, Math.sin(a) * r);
-    }
-    geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, M.butte);
-    m.position.set(x, y + H / 2, z);
-    g.add(m);
-  }
-  // West: the ore conveyor, a gallery on trestles running off west, and its bin.
-  {
-    const pts = [];
-    for (let i = 0; i < 9; i++) pts.push([-150 - i * 24, 40 + i * 5]);
-    let prev = null;
-    for (const [x, z] of pts) {
-      const y = field.height(x, z) - 0.5;
-      const top = y + 14;
-      for (const s of [-1, 1]) k.strut(g, [x, y, z + s * 3], [x, top, z + s * 1.4], 0.22, M.rusted, 5);
-      k.box(g, [0.5, 0.5, 3.6], M.rusted, [x, top, z]);
-      if (prev) {
-        const [px, ptop, pz] = prev;
-        const len = Math.hypot(x - px, z - pz);
-        const gal = k.box(g, [len, 2.2, 2.6], M.rusted, [(x + px) / 2, (top + ptop) / 2 + 1.3, (z + pz) / 2]);
-        gal.rotation.set(0, -Math.atan2(z - pz, x - px), Math.atan2(top - ptop, len));
+/** The services down the canyon's walls and the crossings from wall to wall: bolted to the rock, so the rock's. */
+export function buildCrossings(w) {
+  const { plan, field, probe } = w, R = id => plan.runs[id];
+  /** The rock's face at `t` along run `r` on side `s`, `h` over the floor there: [x, y, z], and how far it stands back from the walk's edge. */
+  const face = (r, t, s, h) => { const m = onRun(r, t, 0), y = field.height(m.x, m.z) + h, n = [-r.dz * s, r.dx * s], d = probe.wall(m.x, y, m.z, n[0], n[1], 16); return { p: [m.x + n[0] * d, y, m.z + n[1] * d], d, n, back: d - r.hw }; };
+  return structure(w.ctx, 'canyon-crossings', (F, g) => {
+    // Two pipes and a tray of cable down one wall of each run, following the rock, on brackets.
+    for (const [i, s, h] of [[0, 1, 4.1], [1, -1, 4.4], [3, 1, 4.4], [4, -1, 4.4], [6, 1, 4.6], [7, 1, 4.6], [8, -1, 4.8]]) {
+      const r = R(i); if (!r) continue; let last = null;
+      for (let t = 2.2; t < r.L - 1.5; t += 1.9) {
+        const f = face(r, t, s, h); if (f.back > 4.2) { last = null; continue; }
+        const at = (o, dy) => [f.p[0] - f.n[0] * o, f.p[1] + dy, f.p[2] - f.n[1] * o]; F.beam('darkSteel', at(-0.8, 0), at(0.72, 0), 0.06, 0.08); F.beam('darkSteel', at(-0.5, -0.55), at(0.5, -0.05), 0.04, 0.05); F.box('darkSteel', 0.2, 0.3, 0.2, ...at(-0.02, -0.02));
+        const now = { a: at(0.22, 0.14), b: at(0.44, 0.11), c: at(0.63, 0.07) }; if (last && Math.hypot(last.a[0] - now.a[0], last.a[2] - now.a[2]) < 3.2) { F.tube('plant', last.a, now.a, 0.1, 12); F.tube('rusted', last.b, now.b, 0.065, 10); for (let k = 0; k < 3; k++) F.rope('rubber', [last.c[0], last.c[1] + k * 0.03, last.c[2]], [now.c[0], now.c[1] + k * 0.03, now.c[2]], 0.07 + k * 0.03, 0.02, 6, 4); F.ball('plant', 0.105, ...now.a, 1, 10); } last = now;
       }
-      prev = [x, top, z];
     }
-    const [bx, bz] = [-150 - 9 * 24, 40 + 9 * 5];
-    const by = field.height(bx, bz) - 1;
-    k.box(g, [16, 18, 16], M.rusted, [bx, by + 9, bz]);
-    k.cyl(g, [8, 2, 8, 4], M.rusted, [bx, by - 0.2 + 22, bz], [0, Math.PI / 4, 0]);
-  }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
-  g.userData.phys = 'ambient';
-  return g;
+    // Trussed bridges from wall to wall: pipes over run 2 and run 5, walkways over runs 4, 7 and 9.
+    const span = (i, t, h, build) => { const r = R(i), a = face(r, t, -1, h), b = face(r, t, 1, h), y = a.p[1], e = f => [f.p[0] + f.n[0] * 0.9, y, f.p[2] + f.n[1] * 0.9]; for (const f of [a, b]) {
+      // It bears on two joists let into the rock, with a strut under each side to wherever the wall is two metres down.
+      F.at(f.p[0], 0, f.p[2], Math.atan2(f.n[0], f.n[1]), () => { for (const x of [-0.7, 0.7]) F.iBeam('girder', [x, y - 0.42, -1.1], [x, y - 0.42, 1.9], 0.24, 0.18); F.iBeam('girder', [-1.0, y - 0.42, -0.95], [1.0, y - 0.42, -0.95], 0.2, 0.14); });
+      for (const x of [-0.7, 0.7]) { const px = f.p[0] + f.n[1] * x, pz = f.p[2] - f.n[0] * x, d = probe.wall(px - f.n[0] * 3, y - 2.6, pz - f.n[1] * 3, f.n[0], f.n[1], 12); if (d > 2.6 && d < 5.2) { const o = d - 2.8; F.beam('girder', [px - f.n[0] * 0.5, y - 0.36, pz - f.n[1] * 0.5], [px + f.n[0] * o, y - 2.6, pz + f.n[1] * o], 0.16, 0.18); F.box('darkSteel', 0.36, 0.44, 0.36, px + f.n[0] * o, y - 2.6, pz + f.n[1] * o); } }
+    } build(e(a), e(b), r); };
+    const pipes = (a, b) => { const px = Math.sign(b[0] - a[0]) ? [0, 1] : [1, 0], o = (p, k, dy = 0) => [p[0] + px[0] * k, p[1] + dy, p[2] + px[1] * k]; for (const s of [-1, 1]) F.truss('bridge', o(a, s * 0.75), o(b, s * 0.75), 1.15, 9, { chord: 0.16, web: 0.09, gusset: false }); for (let k = 0; k <= 9; k++) { const p = [0, 1, 2].map(q => a[q] + (b[q] - a[q]) * k / 9); F.iBeam('bridge', o(p, -0.75), o(p, 0.75), 0.14, 0.1); } F.pipe('plant', [o(a, -0.36, 0.28), o(b, -0.36, 0.28)], 0.19, { every: 2.6, seg: 16 }); F.pipe('rusted', [o(a, 0.1, 0.22), o(b, 0.1, 0.22)], 0.12, { every: 3.1 }); F.pipe('copper', [o(a, 0.45, 0.17), o(b, 0.45, 0.17)], 0.06, { every: 0 }); };
+    const walk = (a, b) => { const px = Math.sign(b[0] - a[0]) ? [0, 1] : [1, 0], o = (p, k, dy = 0) => [p[0] + px[0] * k, p[1] + dy, p[2] + px[1] * k]; for (const s of [-1, 1]) F.iBeam('girder', o(a, s * 0.6, -0.16), o(b, s * 0.6, -0.16), 0.3, 0.16); F.walkway(a, b, 1.25, { plank: true, key: 'deck' }); };
+    span(1, 17, 7.4, pipes); span(4, 14, 8.2, pipes); span(3, 9, 7.6, walk); span(6, 12, 7.6, walk); span(8, 11, 9.4, walk);
+    // The cliff-hung winch house over run 7, its rope and skip bucket down the wall, the chute beside it.
+    { const r = R(6), f = face(r, 20, -1, 6.4), t = Math.atan2(-f.n[0], -f.n[1]); F.at(f.p[0], f.p[1], f.p[2], t, () => { for (const x of [-1.7, 1.7]) { F.iBeam('girder', [x, -0.16, -1.2], [x, -0.16, 2.7], 0.3, 0.2); F.iBeam('girder', [x, -0.3, 2.3], [x, -2.7, -0.4], 0.24, 0.18); } F.box('timber', 3.9, 0.08, 3.0, 0, 0.04, 1.3); for (const x of [-1.8, 1.8]) for (const z of [0.1, 2.6]) F.box('timberDark', 0.16, 2.6, 0.16, x, 1.35, z); F.sheeting('sheetRust', [-1.9, 0.08, 0.0], [-1.9, 0.08, 2.7], 2.5); F.sheeting('sheetRust', [1.9, 0.08, 0.0], [1.9, 0.08, 2.7], 2.5); F.box('sheetRust', 3.8, 0.95, 0.04, 0, 0.55, 2.72); F.box('sheet', 4.5, 0.06, 3.6, 0, 2.85, 1.25, 0.14, 0, 0, 0); F.turned(0, 0.95, 1.4, 0, 0, PI / 2, () => { F.cyl('darkSteel', 0.3, 0.3, 1.5, 20, 0, 0, 0); for (const s of [-1, 1]) F.cyl('paintRed', 0.44, 0.44, 0.06, 20, 0, s * 0.76, 0); }); F.motor('plant', 1.2, 0.1, 1.4, 0.7, 0.22); F.beam('girder', [0, 2.5, 0.6], [0, 2.5, 3.9], 0.16, 0.2); F.wheel('castIron', 0.2, 0.07, 0, 2.28, 3.7, { spokes: 0, rim: 0.05 }); F.tube('darkSteel', [0, 2.3, 3.9], [0, -2.0, 3.9], 0.014, 5); F.lathe('rusted', [[0.02, -3.0], [0.32, -2.98], [0.42, -2.2], [0.46, -2.2], [0.46, -2.14], [0.4, -2.14], [0.28, -2.9]], 0, 0, 3.9, 16); caged(F, g, 0, -1.0, 2.0, CANYON_LAMP); g.children.at(-1).userData.lampMount = null; }); }
+  }, { phys: 'ground', seed: 27 });
 }
-
-export const PLANT_BUILDERS = [buildCanyonLamps, buildCoilCable, buildRockfall, buildYard, buildFarCountry];
+/** The rope bridge over run 4, from tableland to tableland. */
+export function buildRopeBridge(w) {
+  const z = 26.5, x0 = 23.2, x1 = 48.8, foot = (x) => w.field.height(x, z), y0 = foot(x0) + 0.9, y1 = foot(x1) + 1.1, sag = 1.5, at = (t, dz, dy) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - sag * 4 * t * (1 - t) + dy, z + dz];
+  return structure(w.ctx, 'rope-bridge', F => {
+    for (const [x, y] of [[x0, y0], [x1, y1]]) { F.foot('concrete', 1.6, 5.4, 2.6, x, y - 2.75, z); for (const s of [-1, 1]) { F.box('timberDark', 0.26, 2.0, 0.26, x, y + 0.95, z + s * 0.75); F.tube('darkSteel', [x, y + 1.7, z + s * 0.75], [x + (x === x0 ? -3.4 : 3.4), foot(x + (x === x0 ? -3.4 : 3.4)) + 0.2, z + s * 0.9], 0.022, 6); F.foot('concrete', 0.5, 1.4, 0.5, x + (x === x0 ? -3.4 : 3.4), foot(x + (x === x0 ? -3.4 : 3.4)) - 0.45, z + s * 0.9); } F.box('timberDark', 0.24, 0.24, 2.1, x, y + 1.9, z); }
+    const n = 74; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, p = at(t, 0, 0); if (F.r() < 0.03) continue; F.box('deck', 0.27, 0.045, 1.25 + F.r() * 0.12, p[0], p[1], p[2] + (F.r() - 0.5) * 0.05, 0, (F.r() - 0.5) * 0.05, (F.r() - 0.5) * 0.03); }
+    for (const s of [-1, 1]) for (const [dz, dy, q] of [[0.56, -0.04, 0.02], [0.7, 1.05, 0.024], [0.66, 0.55, 0.014]]) { let p = at(0, s * dz, dy); for (let i = 1; i <= 18; i++) { const c = at(i / 18, s * dz, dy); F.tube('rope', p, c, q, 6); p = c; } } for (const s of [-1, 1]) for (let i = 1; i < 24; i++) F.tube('rope', at(i / 24, s * 0.56, -0.04), at(i / 24, s * 0.7, 1.05), 0.01, 4);
+  }, { seed: 29 });
+}
+export const PLANT_BUILDERS = [buildCanyonLamps, buildCoilCable, buildCrossings, buildRopeBridge];

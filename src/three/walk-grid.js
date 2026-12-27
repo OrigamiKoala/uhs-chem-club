@@ -42,12 +42,20 @@ export const FLUSH = 0.06;
 
 const SEE_THROUGH = /sky|dome|cloud|haze|shaft|glow|halo|mist|fog|smoke|steam|spark|dust|holo|decal|shadow|puddle|light-?cone|beam-light/i;
 
+/**
+ * Record what stands in a world as it is built (`stage.warmWorld`). Many worlds put away what the player is too far off to see, a room's
+ * machinery or a block of plant; it is still there to walk into, and the map is read once, from wherever the player came in.
+ */
+export function markStanding(scene) {
+  scene.traverse(o => { if (o.visible) o.userData.standing = true; });
+}
+
 /** True for a mesh a walking body would actually bump into. */
 export function isBodyMesh(o) {
   if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return false;
   for (let p = o; p; p = p.parent) {
-    if (p.visible === false) return false;
     const u = p.userData;
+    if (p.visible === false && !u?.standing) return false;
     if (u && (u.walkThrough || u.phys === "ambient")) return false;
     // Doors open and crew walk about: both are held off by colliders that move with them.
     if (p.name === "door" || p.name === "crew" || /^(npc[:-]|lead-prop|guide-arrow)/.test(p.name || "")) return false;

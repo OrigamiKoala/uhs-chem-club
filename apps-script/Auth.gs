@@ -157,38 +157,31 @@ var Auth = {
     };
   },
 
-  register: function(email, pwHash, pwSalt, pwAlgo, displayName, birthMonth, birthYear) {
-    var bm = Number(birthMonth);
-    var by = Number(birthYear);
-    var nowDate = new Date();
-    var nowYear = nowDate.getFullYear();
-    var nowMonth = nowDate.getMonth() + 1;
-    if (isNaN(bm) || isNaN(by) || Math.floor(bm) !== bm || Math.floor(by) !== by || bm < 1 || bm > 12 || by < nowYear - 120 || by > nowYear) {
-      throw { code: 'INVALID_BIRTH_DATE', message: 'Select a valid birth month and year.' };
-    }
-    if ((nowYear - by) * 12 + (nowMonth - bm) <= 13 * 12) {
-      throw { code: 'UNDER_AGE', message: 'You must be at least 13 to create an account. You can still continue as a guest.' };
-    }
-
-    if (!validateEmail(email)) {
-      throw { code: 'INVALID_EMAIL', message: 'A valid email address is required.' };
+  register: function(email, pwHash, pwSalt, pwAlgo, displayName) {
+    var emailLc = '';
+    if (email && String(email).trim()) {
+      if (!validateEmail(email)) {
+        throw { code: 'INVALID_EMAIL', message: 'A valid email address is required.' };
+      }
+      emailLc = String(email).trim().toLowerCase();
     }
     var nameValidation = validateDisplayName(displayName);
     if (!nameValidation.valid) {
       throw { code: 'INVALID_DISPLAY_NAME', message: nameValidation.message };
     }
 
-    var emailLc = email.trim().toLowerCase();
     var nameTrimmed = displayName.trim();
     var nameLc = nameTrimmed.toLowerCase();
     var nameNormalized = normalizeConfusables(nameTrimmed);
 
-    // Check email uniqueness
-    var existingEmail = Db.findOne('Players', function(p) {
-      return p.email_lc === emailLc;
-    });
-    if (existingEmail) {
-      throw { code: 'EMAIL_IN_USE', message: 'An account with this email already exists.' };
+    // Check email uniqueness when provided
+    if (emailLc) {
+      var existingEmail = Db.findOne('Players', function(p) {
+        return p.email_lc === emailLc;
+      });
+      if (existingEmail) {
+        throw { code: 'EMAIL_IN_USE', message: 'An account with this email already exists.' };
+      }
     }
 
     // Check display name uniqueness and confusable collisions

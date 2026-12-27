@@ -41,12 +41,13 @@
  *  - INSIDE IS COVERED: at every bench the sun and at least half the sky are taken away; on the open walk nothing is;
  *  - THE WAY IS LED AND LIT: the guide's route to every bench stays on the walk, goes in by the room's door, and no metre of
  *    it is more than 12 m from a lamp;
- *  - the world costs at most 566 draws and 900k triangles.
+ *  - the dearest view anywhere on the walk stays inside `VIEW_BUDGET`; past forty metres the plant is drawn from plain copies.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { showSquares } from '../src/three/quicklight/economy.js';
 import { HOST_PLAN, LANE, APPROACH, hostExtent, toWorld } from '../src/three/quicklight/host-plan.js';
 import {
   makeRefineryPlan, WALK, ARENA, ROOMS, SPAWN, GRADE, PLOT, CELLAR, PIT, CAT, BUND, SCARP, land
@@ -54,6 +55,9 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/quicklight.json'), 'utf8'));
+
+/** Colour pass, frustum-culled, at full quality; and what the sun's shadow map redraws when it is not resting. */
+const VIEW_BUDGET = { draws: 360, tris: 1900000, casters: 340 };
 
 let failures = 0;
 const ok = msg => console.log(`  ok   ${msg}`);
@@ -196,7 +200,7 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
 
   const strings = [world.name, world.place, world.oneLine, ...world.sites.map(s => s.label)];
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a player-facing string');
-  const files = ['quicklight.js', 'quicklight/terrain.js', 'quicklight/stations.js', 'quicklight/plant.js', 'quicklight/refinery-plan.js', 'quicklight/atmosphere.js'];
+  const files = ['quicklight.js', ...readdirSync(join(root, 'src/three/quicklight')).filter(f => f.endsWith('.js')).map(f => `quicklight/${f}`)];
   const lettered = files.filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
   check(lettered.length === 0, 'no sign stands in the refinery (no module letters a placard)', `placards in: ${lettered.join(', ')}`);
 
@@ -636,19 +640,29 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
       check(bad.length === 0, 'the guide\'s way to every bench (and on to the next, and on to the flare yard) stays on the walk, goes in by the room\'s door, and no metre of it is more than 12 m from a lamp', bad.join('\n         '));
     }
 
-    /* THE COST, as `tools/perf-worlds.mjs` counts it. */
+    /*
+     * THE COST OF A VIEW. The refinery is drawn a square at a time, plain past forty metres (`quicklight/economy.js`), so what counts is not what the world
+     * holds but the dearest view a player can stand in: every eighth metre of the walk, eight ways round.
+     */
     {
       const again = new QuicklightWorld(null);
-      consolidateStatic(again.scene);
-      let draws = 0, tris = 0;
-      again.scene.traverse(o => {
-        if (!(o.isMesh || o.isLine || o.isPoints)) return;
-        for (let n = o; n; n = n.parent) if (!n.visible) return;
-        draws += Array.isArray(o.material) && o.geometry?.groups?.length ? o.geometry.groups.length : 1;
-        const g = o.geometry;
-        if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
-      });
-      check(draws <= 566 && tris <= 900000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 566 and 900k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      consolidateStatic(again.scene); again.scene.updateMatrixWorld(true);
+      const cam = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 1500), eye = new THREE.Vector3(), f = new THREE.Frustum(), M4 = new THREE.Matrix4();
+      const stands = new Map(); for (const c of walk.cells) { const key = `${Math.floor(c[0] / 8)},${Math.floor(c[1] / 8)}`; if (!stands.has(key)) stands.set(key, c); }
+      const most = { draws: 0, tris: 0, casters: 0, at: '' };
+      for (const [x, z] of stands.values()) {
+        const vol = again.plan.volumeAt(x, z), y = again.getTerrainHeight(x, z) + 1.6; eye.set(x, y, z);
+        again.under = vol?.kind === 'room'; again.showRooms(eye); showSquares(again, eye);
+        const shown = []; let casters = 0;
+        again.scene.traverseVisible(o => { if (!(o.isMesh || o.isLine || o.isPoints)) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); shown.push([o, (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1)]); if (o.castShadow) casters++; });
+        for (let h = 0; h < 8; h++) {
+          cam.position.copy(eye); cam.rotation.set(0.08, h * Math.PI / 4, 0, 'YXZ'); cam.updateMatrixWorld(true); f.setFromProjectionMatrix(M4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+          let draws = 0, tris = 0; for (const [o, t] of shown) if (!o.frustumCulled || f.intersectsObject(o)) { draws++; tris += t; }
+          if (draws > most.draws) { most.draws = draws; most.at = `${x.toFixed(0)}, ${z.toFixed(0)}`; } most.tris = Math.max(most.tris, tris); most.casters = Math.max(most.casters, casters);
+        }
+      }
+      const said = `the dearest of ${stands.size * 8} views on the walk (at ${most.at}) costs ${most.draws} draws; the heaviest ${Math.round(most.tris / 1000)}k triangles; the sun's shadow ${most.casters} draws`;
+      check(most.draws <= VIEW_BUDGET.draws && most.tris <= VIEW_BUDGET.tris && most.casters <= VIEW_BUDGET.casters, `${said} (the budget is ${VIEW_BUDGET.draws}, ${VIEW_BUDGET.tris / 1000}k and ${VIEW_BUDGET.casters})`, `over budget: ${said}`);
       again.dispose();
     }
     built.dispose();

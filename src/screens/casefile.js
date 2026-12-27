@@ -20,7 +20,7 @@ import { LEAD_FLAG } from '../npc/lead-state.js';
 import { LEAD_WORLDS } from '../npc/leads.js';
 
 /**
- * The Manifest 30-A panel: the page drawn flat, one row per thread. A held piece stamps its line; a row with
+ * The Cut-Off Crews panel: the list drawn flat, one row per thread. A held piece stamps its line; a row with
  * pieces still out names the worlds that hold them (only worlds whose leads are built). Shown at 3D On once
  * the player holds a piece (side leads exist only at 3D On, and the name is earned by the lead that shows it).
  */

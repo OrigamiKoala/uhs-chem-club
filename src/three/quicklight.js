@@ -20,8 +20,13 @@
  *   quicklight/terrain.js        the lava and the hardstanding, the paving, the kerbs and walls, every room's shell and the
  *                                structures over them (the cracking reactor, the reactor train, the control block)
  *   quicklight/stations.js       the six hosts (host-plan.js says which room each furnishes)
- *   quicklight/plant.js          the pipe racks and their lamps, the units packed between the alleys, the tank bund's tanks,
- *                                the flare stack, the rod pylons, the far country
+ *   quicklight/plant.js          the pipe racks and their lamps, the plots packed between the alleys, the rod pylons, the flare, the far country
+ *   quicklight/units.js          the nine kinds of process unit the packer stands on those plots; quicklight/parts.js what they are made of
+ *   quicklight/works.js          the named structures: reactor, fractionator, reactor train, cooling tower, power house, spheres, tanks, siding, crane...
+ *   quicklight/props.js          the scanned things that stand about, the landing pad, the yard lamps, what is fixed to the rooms' walls
+ *   quicklight/pictures.js, skin.js, wardrobe.js, ground.js    the photographs, how they are worn, every material, the lava and the wet paving
+ *   quicklight/effects.js        steam, smoke, drizzle and the flares' flames
+ *   quicklight/economy.js        how it is all drawn cheaply: joined coats, squares near and far
  *   quicklight/atmosphere.js     the storm sky, the sun, the environment, the lightning
  * laid out by `tools/gen-quicklight-layout.mjs`. (The first build, two columns of rigs either side of a spine road on a flat
  * plate, is in `archive/2026-11-17/site-quicklight/`.)
@@ -35,24 +40,32 @@
 import * as THREE from 'three';
 import quicklightData from './world-data/quicklight.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d, addWorldVariation } from './materials/pbr-kit.js';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
-import { footGrimed, addSawnJoints } from './quicklight/grime.js';
-import { stormBasalt, pourConcrete, hardstanding } from './materials/quicklight-textures.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d } from './materials/pbr-kit.js';
+import { fetchSkins } from './quicklight/pictures.js';
+import { quicklightMaterials, makeCoats, movingCopy } from './quicklight/wardrobe.js';
+import { economise, showSquares, plainSquares } from './quicklight/economy.js';
+import { setShelter, roomU } from './quicklight/skin.js';
+import { lavaMaterial, yardMaterial, pavingMaterial } from './quicklight/ground.js';
+import { LevelMirror } from './gpu/mirror.js';
 import {
   createQlSkyDome, createQlLights, followQlShadow, createQlEnvironment, qlSkyUniforms, followCamera, QLSKY, QUICKLIGHT_SUN,
-  buildLightning
+  buildLightning, applyQlAir
 } from './quicklight/atmosphere.js';
-import { makeRefineryPlan } from './quicklight/refinery-plan.js';
+import { makeRefineryPlan, GRADE, PLOT, STACK } from './quicklight/refinery-plan.js';
 import { makeQuicklightField, buildGroundGeometry, buildPaving, buildRefinery, mergeList } from './quicklight/terrain.js';
 import * as PLANT from './quicklight/plant.js';
 import { HOST_BUILDERS } from './quicklight/stations.js';
+import { buildProps, buildPad, buildPost } from './quicklight/props.js';
+import { createQuicklightEffects } from './quicklight/effects.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
+import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+
+export { prepare } from './quicklight/pictures.js';
 
 /** Landmarks that are round, or turn themselves: their group is never turned. */
 const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
@@ -71,9 +84,9 @@ function openMesh(S = 128, kind = 'diamond') {
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
     let strand;
     if (kind === 'diamond') {
-      const u = (i / S) * 6, v = (j / S) * 6;
+      const u = (i / S) * 8, v = (j / S) * 8;
       const fu = Math.abs((u % 1) - 0.5), fv = Math.abs((v % 1) - 0.5);
-      strand = Math.abs(fu + fv - 0.5) < 0.07;
+      strand = Math.abs(fu + fv - 0.5) < 0.05;
     } else {
       strand = (i % 8) < 2 || (j % 32) < 2;
     }
@@ -105,9 +118,12 @@ export class QuicklightWorld {
     this.movers = [];
     this.elapsed = 0;
     this.benchesOpen = 0;
+    this.eye = 1;
     // The lava field runs to the horizon on its own; the voyage must not lay a ring over it.
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // A phone, or a browser without WebGPU, gets the same refinery made lighter (`lib/lite.js`).
+    this.lite = kit.lite = isLite(renderer);
     // BUILT SHAPES (the realism pass, `docs/plans/realism-quicklight.md`): the kit's boxes chamfered and its cylinders
     // bevelled, uvs in metres (`kettle/kit.js`). The process units far from the walk use the plain metric kit (`plant.js`).
     this.builtKit = true;
@@ -125,14 +141,18 @@ export class QuicklightWorld {
     this.initPlant();
     this.initLandmarks();
     this.initHosts();
+    this.initProps();
+    this.initEffects();
+    this.dressMovers();
     this.initLampPool();
     this.bakeStatics();
+    kit.lite = false;
     this.buildColliders();
     this.enableAmbientOcclusion();
     this.initCover();
-    this.initPacks();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/quicklight.js`).
     this.crew = attachCrew(this, 'quicklight');
+    this.skinsReady = fetchSkins(this.renderer);
   }
 
   own(...objs) {
@@ -142,7 +162,7 @@ export class QuicklightWorld {
 
   /** What the builders are handed: materials, `own`, the lamp list, the tier, the field and the plan. */
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit };
+    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit, keepParts: true };
   }
 
   /** `aoMap` samples the SECOND uv set, which a primitive geometry does not have: reuse the first. */
@@ -160,160 +180,61 @@ export class QuicklightWorld {
   /* ---------------------------------------------------------------- materials */
 
   initMaterials() {
-    const M = {};
+    const M = quicklightMaterials();
     const std = o => new THREE.MeshStandardMaterial(o);
-    // TILES IN METRES. The kit, the refinery's bodies, the paving and the ground all lay their uvs in metres, so a
-    // material's repeat is 1 / its tile in metres: one texel density on every object that wears it. (Before the realism
-    // pass the kit's parts wore one tile stretched over each face, the refinery 2.4 m tiles and the ground 7 m.)
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256, tile = 2) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: 1 / tile, roughness: 1.0 });
+    // THE BENCH keeps its look: its parts are stock boxes (`bench-bay.js`, one tile a face), and no photograph lies under a student's work.
+    const metal = (paint, base, rust, seed, weather, panels) => {
+      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(256) }), { repeat: 2, roughness: 1.0 });
       m.normalScale.set(1.2, 1.2);
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    // THE GROUND: young basalt for grain; the vertex colours say what it is (flow top, the front in section, hardstanding, earth).
-    M.ground = buildMaterial(stormBasalt({ size: texSize(512), seed: 41 }), { repeat: 1 / 7, roughness: 1.0 });
-    M.ground.vertexColors = true;
-    M.ground.normalScale.set(1.25, 1.25);
-    M.ground.envMapIntensity = 0.45;
-    // The plant's yard and the flare yard: crushed basalt rolled flat, the ground's own rock at a finer grain.
-    M.gravel = buildMaterial(stormBasalt({ size: texSize(512), seed: 43 }), { repeat: 1 / 3, roughness: 1.0 });
-    M.gravel.vertexColors = true;
-    M.gravel.envMapIntensity = 0.45;
-    // CONCRETE, cast and weathered; a shade apart for each use. Laid at a 2 m tile (the photographed wall's).
-    const concrete = (color, seed, tile = 2) => {
-      const m = buildMaterial(pourConcrete({ size: texSize(512), seed }), { repeat: 1 / tile, roughness: 1.0 });
-      m.color = new THREE.Color(color);
-      return m;
-    };
-    M.concrete = concrete(0xa9a7a2, 7);
-    M.face = concrete(0x8e8b86, 11);
-    M.coping = concrete(0xb7b4ad, 13);
-    M.block = concrete(0x9c978e, 19);
-    M.skirt = concrete(0xb3aea4, 23);
-    // FLOORS: broom-finished hardstanding (the rooms' slabs and every open walk), not shuttered panels.
-    M.floor = buildMaterial(hardstanding({ size: texSize(512), seed: 17 }), { repeat: 1 / 2.5, roughness: 1.0 });
-    M.floor.color = new THREE.Color(0x8d8a84);
-    M.paving = buildMaterial(hardstanding({ size: texSize(512), seed: 29 }), { repeat: 1 / 2.5, roughness: 1.0 });
-    M.paving.vertexColors = true;
-    for (const m of [M.ground, M.gravel, M.paving]) for (const t of m.userData.surfaceMaps || []) t.anisotropy = aniso;
-    // STEEL from sections, painted long ago; galvanised where it is a rail; the vessels' aluminium jacket over insulation.
-    M.steel = metal('#5f666d', '#4f565d', '#6e5440', 101, 0.5, 2, 512);
-    M.darkSteel = metal('#30353b', '#40464d', '#4a3d33', 103, 0.5, 4);
-    M.rusted = metal('#6c4b38', '#58483e', '#86482b', 107, 0.8, 3);
-    M.rail = metal('#8e959a', '#7f878c', '#6b5a48', 111, 0.4, 2);
-    M.cladding = metal('#a4a7a8', '#9a9d9e', '#7e6c58', 113, 0.35, 6, 512, 4);
-    M.corrugated = metal('#7d8184', '#6e7275', '#7b5136', 115, 0.7, 8, 256, 3);
-    M.roof = metal('#6f7478', '#62676b', '#6e5038', 117, 0.6, 5, 256, 3);
-    M.paintRed = metal('#7a2e24', '#5b5049', '#6e3a24', 119, 0.6, 2);
-    // THE BENCH keeps its look: its parts are stock boxes (`bench-bay.js`, one tile per face), so it keeps the old repeat.
-    M.benchTop = metal('#7c8c94', '#657680', '#485a64', 109, 0.35, 3, 256, 0.5);
-    M.benchDark = metal('#30353b', '#40464d', '#4a3d33', 103, 0.5, 4, 256, 0.5);
-    M.copper = std({ color: 0xa8673f, roughness: 0.45, metalness: 0.9 });
-    M.brass = std({ color: 0xa88a4f, roughness: 0.42, metalness: 0.9 });
-    // Fuel in a sight glass or a sample bottle: dark straw. A liquid, not a light.
-    M.fuel = std({ color: 0x6e5427, roughness: 0.25, metalness: 0.05 });
-    M.catalyst = std({ color: 0x8c8a80, roughness: 0.95, metalness: 0, flatShading: true });
-    M.paint = std({ color: 0xd2d4d6, roughness: 0.65, metalness: 0.05 });
-    M.rubber = std({ color: 0x1c1b1b, roughness: 0.9, metalness: 0 });
-    M.paper = std({ color: 0xe2ddd0, roughness: 0.9, metalness: 0 });
-    M.timber = std({ color: 0x5e5244, roughness: 0.95, metalness: 0 });
-    M.void = std({ color: 0x0b0c0d, roughness: 1, metalness: 0 });
+    M.benchTop = metal('#7c8c94', '#657680', '#485a64', 109, 0.35, 3);
+    M.benchDark = metal('#30353b', '#40464d', '#4a3d33', 103, 0.5, 4);
     // Chain-link and grating: strands kept, holes cut (alpha test, so it still writes depth).
-    const link = this.own(openMesh(texSize(128), 'diamond'));
-    M.fence = std({ color: 0x8c9296, map: link, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.6 });
+    const link = this.own(openMesh(texSize(512), 'diamond'));
+    link.repeat.set(2.4, 2.4);
+    link.anisotropy = 8;
+    M.fence = std({ color: 0x9aa0a3, map: link, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.6 });
     const grate = this.own(openMesh(texSize(128), 'bars'));
-    M.grating = std({ color: 0x6c7176, map: grate, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7, metalness: 0.6 });
-    // The bench's tray: the same grating at the repeat its stock boxes were drawn with.
+    M.grating = std({ color: 0x7d8387, map: grate, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.6 });
     M.benchTray = std({ color: 0x6c7176, map: grate, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7, metalness: 0.6 });
-    M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
-    M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
-    // THE ONE CLEAN THING in a weathered works: the cased instrument keeps its own paint.
-    M.case = std({ color: 0xe6e8ee, roughness: 0.48, metalness: 0.25 });
-    M.caseDark = std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 });
     // The one warm thing: an amber filament behind glass.
-    M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
+    M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 2.6, roughness: 0.6 });
 
-    // THE CONCRETE'S FOOT GRIME (`quicklight/grime.js`): the refinery's cast bodies wear clones that draw a damp band at
-    // each wall's foot. Made before the variation below, which each copy then gets for itself.
-    for (const k of ['concrete', 'face', 'coping', 'block', 'skirt']) M[`${k}G`] = footGrimed(M[k], { damp: k === 'coping' ? 0.3 : 0.4 });
-    // EVERY BIG SURFACE DRIFTS in tone and roughness across the plant, with a coarser second sample against visible
-    // repeats (pbr-kit `addWorldVariation`); the walls also carry streaks where rain has run down from the copings.
-    // The corrugated sheet takes no anti-tile: its rotated second sample would draw the corrugations crossed.
-    for (const k of ['concrete', 'face', 'block', 'skirt']) {
-      for (const m of [M[k], M[`${k}G`]]) addWorldVariation(m, { scale: 8, strength: 0.14, roughShift: 0.08, antiTile: 0.35, streaks: 0.12 });
-    }
-    for (const m of [M.coping, M.copingG, M.floor]) addWorldVariation(m, { scale: 6, strength: 0.12, roughShift: 0.1, antiTile: 0.4 });
-    for (const m of [M.ground, M.gravel]) addWorldVariation(m, { scale: 13, strength: 0.14, roughShift: 0.1, antiTile: 0.6 });
-    addWorldVariation(M.paving, { scale: 9, strength: 0.12, roughShift: 0.12, antiTile: 0.5 });
-    for (const m of [M.steel, M.darkSteel, M.rusted, M.rail, M.paintRed]) addWorldVariation(m, { scale: 5, strength: 0.1, roughShift: 0.1, antiTile: 0.3 });
-    addWorldVariation(M.cladding, { scale: 7, strength: 0.08, roughShift: 0.08, antiTile: 0.3, streaks: 0.08 });
-    for (const m of [M.corrugated, M.roof]) addWorldVariation(m, { scale: 6, strength: 0.1, roughShift: 0.08, antiTile: 0 });
-    // The hardstanding's sawn joints: 6 m bays, drawn in world space (`grime.js`).
-    addSawnJoints(M.paving, { pitch: 6, offset: [1.5, 2.5], dark: 0.5 });
+    // THE GROUND (`quicklight/ground.js`). Its standing water shows the plant, from under whichever level the player is on.
+    this.mirror = this.t4 && this.renderer && !this.lite ? new LevelMirror({ y: 0, scale: 0.5, every: 2, least: 0.02, hide: () => this.unmirrored }) : null;
+    M.ground = lavaMaterial({ mirror: this.mirror });
+    M.gravel = yardMaterial({ mirror: this.mirror });
+    M.paving = pavingMaterial({ mirror: this.mirror });
 
+    this.coats = makeCoats(M);
     for (const m of Object.values(M)) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
     this.M = M;
     this.lanternMat = M.lantern;
+    setShelter(this.plan.coverSpec().boxes.map(b => ({ min: b.min, max: b.max })));
   }
 
-  /**
-   * THE PHOTOGRAPHED SURFACES (CC0, `public/textures/quicklight/LICENSE.md`). At 3D On with a renderer, each pack is
-   * fetched after the world is built and put into the slots its materials' procedural maps already hold
-   * (`texture-pack.js`), so no program changes and each map is uploaded as it lands; until then, and below 3D On, the
-   * procedural maps stay. `scale` = (1 / the photo's tile in metres) / the material's own repeat, so every photo lies at
-   * its real size. `grey` is the material's colour once it wears the photo (each pack is graded near-neutral).
-   */
-  initPacks() {
-    if (!this.t4 || !packsAvailable(this.renderer)) return;
-    const M = this.M;
-    const rep = m => m.map?.repeat?.x || 1;
-    const at = (m, photo, o = {}, grey) => [m, { scale: (1 / photo) / rep(m), ...o }, grey];
-    const both = (k, photo, o, grey) => [at(M[k], photo, o, grey), at(M[`${k}G`], photo, o, grey)];
-    const plan = {
-      lava: [at(M.ground, 1.5, { normalScale: 1.1, aoIntensity: 0.7 }, 0xffffff)],
-      gravel: [at(M.gravel, 2.0, { normalScale: 1.0, aoIntensity: 0.7 }, 0xffffff)],
-      slab: [
-        at(M.paving, 2.5, { normalScale: 0.9, aoIntensity: 0.6 }, 0xffffff),
-        at(M.floor, 2.5, { normalScale: 0.9, aoIntensity: 0.6 }, 0x9a9a98)
-      ],
-      wall: [
-        ...both('concrete', 2.0, { normalScale: 1.0, aoIntensity: 0.8 }, 0xbcbcba),
-        ...both('face', 2.0, { normalScale: 1.0, aoIntensity: 0.8 }, 0x9d9c99),
-        ...both('coping', 2.0, { normalScale: 0.9, aoIntensity: 0.7 }, 0xc8c6c0),
-        ...both('block', 2.0, { normalScale: 1.0, aoIntensity: 0.8 }, 0xadaaa3),
-        ...both('skirt', 2.0, { normalScale: 1.0, aoIntensity: 0.8 }, 0xc2bfb8)
-      ],
-      steel: [
-        at(M.steel, 2.0, { normalScale: 1.0 }, 0xa9b0b6),
-        at(M.darkSteel, 2.0, { normalScale: 1.0 }, 0x5f6369),
-        at(M.rusted, 2.0, { normalScale: 1.0 }, 0xb08468),
-        at(M.rail, 2.0, { normalScale: 0.8 }, 0xd4d9dc)
-      ],
-      paint: [
-        at(M.paintRed, 1.0, { normalScale: 1.0 }, 0x9c4638),
-        at(M.cladding, 1.0, { normalScale: 0.8 }, 0xe4e6e6)
-      ],
-      sheet: [
-        at(M.corrugated, 2.7, { normalScale: 1.0 }, 0xc4c8ca),
-        at(M.roof, 2.7, { normalScale: 1.0 }, 0xa8acae)
-      ]
-    };
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    this.packsReady = Promise.all(Object.entries(plan).map(([name, mats]) => loadTexturePack('/textures/quicklight', name).then(pack => {
-      if (this._disposed || !pack) return;
-      for (const [mat, opts, grey] of mats) {
-        if (!mat) continue;
-        const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
-        for (const t of made) t.anisotropy = aniso;
-        this.own(...made);
-        if (grey !== undefined) mat.color.setHex(grey);
-      }
-    })));
+  /** What moves wears its skin by its own uvs: one laid from the world would swim over it. */
+  dressMovers() {
+    const copies = new Map(), keyOf = new Map(Object.entries(this.M).map(([k, m]) => [m, k]));
+    this.scene.traverse(o => {
+      if (!o.userData.moves) return;
+      o.traverse(c => {
+        if (!c.isMesh || Array.isArray(c.material)) return;
+        if (!copies.has(c.material)) copies.set(c.material, this.own(movingCopy(keyOf.get(c.material)) || c.material));
+        c.material = copies.get(c.material);
+      });
+    });
+  }
+
+  /** What the puddles' picture leaves out: the ground, the insides of the rooms, the horizon's small things. */
+  get unmirrored() {
+    if (!this._unmirrored) this._unmirrored = [this.terrainMesh, ...[...this.siteMarkers.values()].map(m => m.group), ...this.scene.children.filter(o => /^(quicklight-yard|props-site|far-small|landing-pad|works-fine|works-mid)/.test(o.name))];
+    return this._unmirrored;
   }
 
   /* ------------------------------------------------------------ light and sky */
@@ -325,15 +246,14 @@ export class QuicklightWorld {
     this.scene.add(key, key.target, hemi);
     holdShadowUntilAsked(this.scene, key);
     const amb = this.data.ambience;
-    // The haze gives depth without burying the far country: it starts and closes further out than the layout's ambience
-    // (the realism pass; the layout keeps its numbers, which `world-data/quicklight.json` is checked against).
-    this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear * 1.4, amb.fogFar * 1.6);
+    // Haze gives depth without burying the far country: it closes further out than the layout's ambience, whose numbers the layout check holds.
+    this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear * 0.5, amb.fogFar * 1.6);
     this.scene.background = QLSKY.horizon.clone();
     const env = createQlEnvironment(this.renderer);
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.6;
+      this.scene.environmentIntensity = 1.45;
     }
   }
 
@@ -401,23 +321,56 @@ export class QuicklightWorld {
     }
     this.scene.add(built);
     this.built = built;
+    this.scene.userData.beforeDraw = (renderer, camera) => this.drawMirror(renderer, camera);
   }
 
   /** The racks and their lamps, the units, the bund's tanks, the flare stack, the rod pylons, the far country. */
   initPlant() {
     this.plantColliders = [];
     for (const build of PLANT.PLANT_BUILDERS) {
-      const node = build(this);
-      if (!node) continue;
-      this.scene.add(node);
-      for (const m of node.userData.movers || []) this.movers.push(m);
-      for (const c of node.userData.colliders || []) this.plantColliders.push(c.minX !== undefined ? { ...c } : { x: c.x, z: c.z, radius: c.r });
+      for (const node of [build(this)].flat()) {
+        if (!node) continue;
+        this.scene.add(node);
+        for (const m of node.userData.movers || []) this.movers.push(m);
+        for (const c of node.userData.colliders || []) this.plantColliders.push(c.minX !== undefined ? { ...c } : { x: c.x, z: c.z, radius: c.r });
+      }
     }
     // THE WEATHER: lightning to the rod pylons, now and then. The one source that is not a lamp.
     this.lightning = buildLightning(this, PLANT.ROD_TIPS);
     this.scene.add(this.lightning.group);
     this.movers.push(this.lightning);
   }
+
+  /** What stands about, and what is fixed to the rooms' walls. */
+  initProps() {
+    const { groups, solids } = buildProps(this);
+    for (const g of groups) this.scene.add(g);
+    this.plantColliders.push(...solids);
+    // A room's things, with how it is entered: drawn only where they can be seen from.
+    this.interiors = this.data.sites.map(site => {
+      const v = this.plan.volumeAt(site.pos[0], site.pos[2]);
+      return { rect: v.rect, id: v.id, groups: [this.siteMarkers.get(site.questId)?.group, ...groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
+    });
+  }
+
+  /** Steam, smoke, the flares' flames. Steam comes out of the lava's front too, past the plant's edge. */
+  initEffects() {
+    const vents = [...(this.vents || [])];
+    for (const x of [-128, -112, -96, 112, 126, 140]) for (let z = -90; z < 90; z += 2) if (this.plan.land(x, z + 2) - this.plan.land(x, z) > 1.2) { vents.push({ x, y: this.plan.land(x, z) + 0.4, z, size: 0.8, rate: 0.35, rise: 9, life: 9, alpha: 0.24, lean: 1.4 }); break; }
+    this.effects = createQuicklightEffects({
+      heightAt: (x, z) => this.getTerrainHeight(x, z), t4: this.t4, renderer: this.renderer, vents,
+      flames: [{ x: STACK.x, y: PLOT + STACK.h + 1.4, z: STACK.z, size: 5.6, rise: 15 }, { x: PLANT.FAR_FLARE[0], y: PLANT.FAR_FLARE[1], z: PLANT.FAR_FLARE[2], size: 7, rise: 20 }]
+    });
+    this.scene.add(this.effects.group);
+  }
+
+  /** The machinery and fittings of a room nobody could see into are not drawn. */
+  showRooms(p) {
+    const far = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
+    for (const i of this.interiors) { const d = far(i.rect), on = d < 24 && (!this.under || d < 0.5); for (const g of i.groups) g.visible = on; }
+  }
+
+  showSquares(p) { showSquares(this, p); }
 
   /** The laydown yard's pad and the lamp posts on the two yards. */
   initLandmarks() {
@@ -426,8 +379,8 @@ export class QuicklightWorld {
     for (const lm of this.data.landmarks) {
       if (lm.minTier === 'T4' && !tierAtLeast('T4')) continue;
       let node = null;
-      if (lm.asset === 'lamp-post') node = PLANT.buildLampPost(ctx, posts++);
-      else if (lm.asset === 'landing-pad') node = PLANT.buildLandingPad(ctx, this.field);
+      if (lm.asset === 'lamp-post') node = buildPost(ctx, posts++);
+      else if (lm.asset === 'landing-pad') node = buildPad(ctx, this.field);
       if (!node) continue;
       const y = lm.asset === 'landing-pad' ? this.plan.height(lm.pos[0], lm.pos[2]) : this.getTerrainHeight(lm.pos[0], lm.pos[2]);
       node.position.set(lm.pos[0], y, lm.pos[2]);
@@ -548,7 +501,8 @@ export class QuicklightWorld {
       mergeStatic(node);
       node.traverse(o => { if (o.isMesh) o.userData.phys = 'ambient'; });
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    economise(this);
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { cell: this.lite ? 90 : 40 }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -577,10 +531,42 @@ export class QuicklightWorld {
    */
   initCover() {
     this.cover = makeCover({ sun: QUICKLIGHT_SUN, ...this.plan.coverSpec() });
+    this.dressLate();
+  }
+
+  /** The cover and the refinery's air on every material, the crew's and a bench's too, which come later. */
+  dressLate() {
     this.cover.applyTo(this.scene);
+    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyQlAir(m); });
   }
 
   /* ------------------------------------------------------------ frame */
+
+  /**
+   * THE EYE. A room lit by filament lamps is a tenth as bright as a wet yard under the evening, and an eye opens to it: `eye` multiplies the world's
+   * exposure under a roof (stage.js `draw`), coming up over a second and a half and closing faster going out.
+   */
+  adaptEye(delta, p) {
+    const v = this.plan.volumeAt(p.x, p.z), kind = v?.kind;
+    this.under = kind === 'room';
+    const want = kind === 'room' ? (this.lampPool?.clustered ? 1.7 : 2.0) : kind === 'passage' ? 1.35 : 1;
+    const room = kind === 'room' || kind === 'passage' ? 1 : 0;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
+    roomU.value = jump ? room : roomU.value + (room - roomU.value) * (1 - Math.exp(-delta / 0.35));
+  }
+
+  /** The mirror lies at the level the player walks on; there is none to see under a roof. */
+  drawMirror(renderer, camera) {
+    if (!this.mirror || this.under) return;
+    const v = this.plan.volumeAt(camera.position.x, camera.position.z);
+    this.mirror.y = this.mirror.level.value = camera.position.y > PLOT + 0.5 ? PLOT : GRADE;
+    if (v?.kind === 'ramp') return;
+    // A puddle's picture is half the size and ruffled: it is drawn from the plain copies.
+    const back = plainSquares(this);
+    try { this.mirror.draw(renderer, this.scene, camera); } finally { back(); }
+  }
 
   update(delta, cameraPos) {
     this.crew?.update(delta, cameraPos);
@@ -591,10 +577,15 @@ export class QuicklightWorld {
       const moved = followQlShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.lampPool?.update(cameraPos);
+      this.adaptEye(delta, cameraPos);
+      this.showRooms(cameraPos);
+      showSquares(this, cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
+    if (this.renderer?.getDrawingBufferSize) this.effects?.setViewportHeight(this.renderer.getDrawingBufferSize(this._buf ??= new THREE.Vector2()).y);
+    this.effects?.update(delta, this.elapsed, cameraPos);
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.dressLate();
     for (const m of this.movers) m.update(this.elapsed);
-    this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+    this.lanternMat.emissiveIntensity = 2.6 + Math.sin(this.elapsed * 1.3) * 0.18;
   }
 
   dispose() {
@@ -602,6 +593,8 @@ export class QuicklightWorld {
     this.crew?.dispose();
     this.crew = null;
     this.envTarget?.dispose();
+    this.effects?.dispose();
+    this.mirror?.dispose();
     for (const d of this.disposables) {
       try { d.dispose(); } catch (e) { /* already freed */ }
     }

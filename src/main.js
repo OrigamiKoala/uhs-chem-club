@@ -3,7 +3,7 @@
  */
 
 import { api } from './api.js';
-import { session, levelProgress, levelTitle } from './session.js';
+import { session, levelProgress } from './session.js';
 import { stage } from './three/stage.js';
 import { tierManager } from './three/tier.js';
 import { Router } from './router.js';
@@ -17,6 +17,7 @@ import { initPwa } from './pwa-install.js';
 import { sync } from './sync.js';
 import { initAnalytics } from './analytics.js';
 import { beginLoading, afterPaint } from './ui/loading-screen.js';
+import { unreadInboxCount, inboxMetaForQuest } from './npc/inbox-index.js';
 
 /** Guild liveries, keyed by team id. Legacy ids are aliased in session.js. */
 const TEAM_LIVERY = {
@@ -87,6 +88,18 @@ async function bootstrapApp() {
     }, 1200);
   });
 
+  // Notify when a crew member sends a message after a quest is finished.
+  let inboxToastTimer = null;
+  window.addEventListener('inbox:quest-complete', (e) => {
+    const meta = inboxMetaForQuest(e.detail?.questKey);
+    if (!meta) return;
+    clearTimeout(inboxToastTimer);
+    inboxToastTimer = setTimeout(() => {
+      if (!session.token || /^#\/inbox/.test(window.location.hash)) return;
+      showToast(`New message from ${meta.fromName} in Inbox.`, 'info');
+    }, 900);
+  });
+
   // 2. Setup HUD & Navigation immediately
   setupHud();
 
@@ -127,10 +140,6 @@ async function bootstrapApp() {
       // Learn-track rows ride along on the bootstrap payload but are merged
       // separately: they carry no XP and must never go through setUserData.
       if (Array.isArray(boot.player.learn)) session.setLearnState(boot.player.learn);
-      const teamId = boot.player.player?.team_id || boot.player.team_id;
-      if (!teamId && (window.location.hash === '#/' || window.location.hash === '')) {
-        window.location.hash = '#/onboarding';
-      }
     } else if (session.token && boot.player === null && !boot.degraded) {
       // `degraded` means the proxy could not reach the backend and answered
       // with public config only. It does not know who is signed in, so a
@@ -154,7 +163,10 @@ function setupHud() {
   const xpVal = document.getElementById('hud-xp-val');
   const xpFill = document.getElementById('hud-xp-fill');
   const lvlBadge = document.getElementById('hud-level-badge');
-  const teamBadge = document.getElementById('hud-team-badge');
+  const inboxBtn = document.getElementById('hud-inbox-btn');
+  const inboxBadge = document.getElementById('hud-inbox-badge');
+  const mobileInboxBadge = document.getElementById('mobile-inbox-badge');
+  const mobileMenuUnread = document.getElementById('mobile-menu-unread');
 
   const userBtn = document.getElementById('user-btn');
   const userMenu = document.getElementById('user-dropdown');
@@ -166,17 +178,17 @@ function setupHud() {
   const soundToggle = document.getElementById('sound-toggle');
   const fullscreenToggle = document.getElementById('fullscreen-toggle');
 
-  // 3D toggle button (3D On / 3D Off)
+  // 3D / 2D toggle button
   const sync3DBtn = () => {
     const label = document.getElementById('gfx-tier-label');
-    if (label) label.textContent = tierManager.is3D() ? '3D ON' : '3D OFF';
+    if (label) label.textContent = tierManager.is3D() ? '3D' : '2D';
     const dot = tierToggle?.querySelector('.gfx-dot');
     if (dot) dot.classList.toggle('is-off', !tierManager.is3D());
   };
   tierToggle?.addEventListener('click', () => {
     tierManager.toggle3D();
     const is3D = tierManager.is3D();
-    showToast(is3D ? 'Graphics: 3D On' : 'Graphics: 3D Off', 'info');
+    showToast(is3D ? 'Graphics: 3D' : 'Graphics: 2D', 'info');
     sync3DBtn();
   });
   tierManager.subscribe(() => sync3DBtn());
@@ -341,6 +353,11 @@ function setupHud() {
     });
   });
 
+  inboxBtn?.addEventListener('click', () => {
+    soundscape.playNavRelayClick();
+    window.location.hash = '#/inbox';
+  });
+
   // Subscribe to session changes to update HUD
   session.subscribe((s) => {
     updateSoundBtn();
@@ -352,7 +369,6 @@ function setupHud() {
 
       const totalXp = s.xp || 0;
       const prog = levelProgress(totalXp);
-      const title = levelTitle(prog.level);
       const nextReq = nextLevelRequisition(prog.level);
 
       // Sync mobile sidebar profile
@@ -399,21 +415,31 @@ function setupHud() {
       }
 
       if (lvlBadge) {
-        lvlBadge.innerHTML = `<span class="lvl-num">LVL ${prog.level}</span><span class="lvl-title"> · ${title.toUpperCase()}</span>`;
+        lvlBadge.innerHTML = `<span class="lvl-num">LVL ${prog.level}</span>`;
         lvlBadge.title = nextReq
           ? `Level ${prog.level + 1} Requisition: ${nextReq.name} (${prog.into}/${prog.needed} XP)`
           : `${prog.into} / ${prog.needed} XP toward level ${prog.level + 1}`;
       }
       if (xpFill) xpFill.style.width = `${prog.pct}%`;
 
-      if (teamBadge && s.team) {
-        // The guild livery comes from the palette, never from the sheet: a stale
-        // accent_hex in the Teams tab used to leak a bright web colour into the HUD.
-        const tid = String(s.team.team_id || '').toLowerCase();
-        const livery = TEAM_LIVERY[tid] || 'var(--accent-bronze)';
-        teamBadge.textContent = (s.team.name || s.team.team_id || '').toUpperCase();
-        teamBadge.style.borderColor = livery;
-        teamBadge.style.color = livery;
+      const unread = unreadInboxCount(s.learn, s.inboxRead);
+      const badgeText = unread > 99 ? '99+' : String(unread);
+      if (inboxBtn) {
+        inboxBtn.classList.toggle('has-unread', unread > 0);
+        const label = unread > 0 ? `Inbox (${unread} unread)` : 'Inbox';
+        inboxBtn.title = label;
+        inboxBtn.setAttribute('aria-label', label);
+      }
+      if (inboxBadge) {
+        inboxBadge.textContent = badgeText;
+        inboxBadge.classList.toggle('hidden', unread === 0);
+      }
+      if (mobileInboxBadge) {
+        mobileInboxBadge.textContent = badgeText;
+        mobileInboxBadge.classList.toggle('hidden', unread === 0);
+      }
+      if (mobileMenuUnread) {
+        mobileMenuUnread.classList.toggle('hidden', unread === 0);
       }
 
       if (adminLink) {
@@ -428,6 +454,10 @@ function setupHud() {
       mobileSidebarLogout?.classList.add('hidden');
       mobileSidebarLogin?.classList.remove('hidden');
       mobileSidebarAdmin?.classList.add('hidden');
+      inboxBtn?.classList.remove('has-unread');
+      inboxBadge?.classList.add('hidden');
+      mobileInboxBadge?.classList.add('hidden');
+      mobileMenuUnread?.classList.add('hidden');
     }
   });
 

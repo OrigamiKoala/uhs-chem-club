@@ -258,6 +258,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const ballGeo = own(new THREE.SphereGeometry(1, 16, 12));
   const stickGeo = own(new THREE.CylinderGeometry(1, 1, 1, 8, 1, true));
   const ballMat = own(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.08 }));
+  ballMat.userData.noBake = true;
+  ballMat.userData.noWorldCover = true;
   const stickMat = own(new THREE.MeshStandardMaterial({ color: 0xa49c8c, roughness: 0.5, metalness: 0.15 }));
   let balls = null; let sticks = null;
   // Rings round marked particles (a tracer): amber, lying level round the particle.

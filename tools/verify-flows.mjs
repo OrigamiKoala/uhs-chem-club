@@ -45,26 +45,17 @@ check('20 stages', boot.json.data.activeQuest.stages.length === 20);
 check('no player when anonymous', boot.json.data.player === null);
 
 console.log('\nregister');
-const noDob = await call('auth/register', { email: 'a@b.com', password: 'correct-horse', displayName: 'Tester' });
-check('rejects missing birth date', noDob.json.ok === false && noDob.json.error.code === 'INVALID_BIRTH_DATE');
-
-const underAge = await call('auth/register', {
-  email: 'young@b.com', password: 'correct-horse', displayName: 'YoungTester',
-  birthMonth: new Date().getMonth() + 1, birthYear: new Date().getFullYear() - 10
-});
-check('rejects under-13 signup', underAge.json.ok === false && underAge.json.error.code === 'UNDER_AGE');
-
-const badPw = await call('auth/register', { email: 'a@b.com', password: 'short', displayName: 'Tester', birthMonth: 1, birthYear: 2005 });
+const badPw = await call('auth/register', { password: 'short', displayName: 'Tester' });
 check('rejects short password', badPw.json.ok === false && badPw.json.error.code === 'PASSWORD_TOO_SHORT');
 
-const reg = await call('auth/register', { email: 'student@example.com', password: 'correct-horse', displayName: 'AstraNova', birthMonth: 1, birthYear: 2005 });
-check('creates account', reg.json.ok === true, JSON.stringify(reg.json));
+const reg = await call('auth/register', { password: 'correct-horse', displayName: 'AstraNova' });
+check('creates account without email or birth date', reg.json.ok === true, JSON.stringify(reg.json));
 const token = reg.json.data.token;
 check('issues token', !!token);
 check('starts with no team', !reg.json.data.player.team_id);
 
 console.log('\nlogin');
-const badLogin = await call('auth/login', { identifier: 'student@example.com', password: 'wrong-password' });
+const badLogin = await call('auth/login', { identifier: 'AstraNova', password: 'wrong-password' });
 check('rejects wrong password', badLogin.json.ok === false && badLogin.status === 401);
 const login = await call('auth/login', { identifier: 'AstraNova', password: 'correct-horse' });
 check('accepts display name + password', login.json.ok === true, JSON.stringify(login.json.error || {}));

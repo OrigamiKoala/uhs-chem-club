@@ -15,8 +15,12 @@
  *      few frames of the new scene: the first frame of a new scene is itself a
  *      stall (textures upload, programs link), and it happens under the plate.
  *
- * The bar's sweep is a CSS transform animation, which the browser runs off the
- * main thread, so it keeps moving even while the main thread is blocked.
+ * What the plate shows is a salt crystal growing (public/loading/crystal.js),
+ * drawn in a worker so it keeps moving while the main thread is blocked. The
+ * page starts it before this file has arrived (index.html) and it follows the
+ * plate by watching for `is-active`, so nothing here has to drive it. Where a
+ * worker cannot draw, a bar shows instead; its sweep is a CSS transform
+ * animation, which the browser also runs off the main thread.
  *
  * Loadable in plain Node (no DOM): every call is a no-op there.
  */

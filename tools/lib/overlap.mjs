@@ -114,6 +114,8 @@ export function collectBoxes(root, {
 
   root.traverse(obj => {
     if (!obj.isMesh || !obj.geometry) return;
+    // Joined from several props' parts, whose boxes are still on the props they came from (`quicklight/economy.js`).
+    if (obj.userData.redrawn) return;
     if (isBaked(obj)) return;
     if (EXEMPT.has(physTag(obj, root))) return;
     if (skip && under(obj, skip)) return;

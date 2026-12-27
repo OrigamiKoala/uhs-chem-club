@@ -34,6 +34,8 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'verdigris-radio', name: 'Delphine Aske', role: 'Radio operator', model: 'pilot-f168',
+    bio: 'Keeps three marsh towns linked by radio while acid eats her tower legs.',
+    helpsWith: ['boss-leach'],
     schedule: [
       { post: 'scale-6', act: 'look', for: [20, 30] },
       { post: 'scale-17', act: 'idle', for: [15, 25] },
@@ -41,19 +43,53 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['This radio fort relays messages across the entire marsh. If our antenna towers collapse, three towns lose contact.'],
-        ['Acid runoff from the Fifth Guild plant upstream is eating right through the copper and steel bases of our towers.'],
-        ['Late at night I pick up strange coded radio chatter in the static, coming from somewhere upstream.']
+        ['If these towers fall, three marsh towns lose weather alerts and medical the office overnight.'],
+        ['Acid runoff upstream is chewing straight through our copper and steel legs while regional bosses delay repair crews.'],
+        ['Late at night I still catch coded chatter in the static coming downriver from their ore-washing tanks.']
       ],
       afterClue: {
         clue_verdigris_leach: [
-          ['That strong acid waste comes from washing heavy metal ore. Nobody sets up a plant like that unless they are mining something rare.']
+          ['Strong acid waste from washing rare metal ore. Stopping that flow saved our masts and three towns’ only lifeline.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Who depends on this radio fort?',
+        say: [          'Three fishing villages beyond the reed belt. Last flood season, my radio call got boats out an hour before the stone wall broke.',
+          'My grandmother still lives in the furthest town. Hearing her check in every Sunday evening keeps me wide awake on night shift.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How badly is the acid hurting the fort?',
+        say: [          'One tower base already thinned by a third. Matthias climbs up trembling whenever wind pushes against those eaten bolts.',
+          'Meanwhile Kofi fights to keep clean drinking water flowing because runoff crept within yards of our intake.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeClue: 'clue_verdigris_leach' },
+        ask: 'How do we stop the runoff eating your masts?',
+        say: [          'We cannot neutralize blind when acid strengths swing wildly every tide.',
+          'Measure the marsh runoff across the benches so we neutralize their tanks and save these towers before storm season.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { clue: 'clue_verdigris_leach' },
+        ask: 'Are the radio towers safe now?',
+        say: [          'Clear signal all the way to my grandmother’s village this morning. She laughed when I told her we held the fort.',
+          'Thank you for keeping our voices alive across the marsh.'
+        ]
+      }
+    ]
   },
   {
     id: 'verdigris-intake', name: 'Kofi Mensah', role: 'Intake engineer', model: 'crew-m108',
+    bio: 'Guards the drinking water tank supplying the fort and his two young kids.',
+    helpsWith: ['q2-scale', 'q7-buffer'],
     schedule: [
       { post: 'capacity-1', act: 'idle', for: [20, 30] },
       { post: 'salts-16', act: 'idleShift', for: [15, 25] },
@@ -61,19 +97,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Our fort pumps drinking water straight from the marsh. If the acid runoff reaches our intake pipe, we have no clean water.'],
-        ['I inspect the water intake twice a day, and the marsh reeds around it are already turning yellow from acid.'],
-        ['Clear water can still be dangerously acidic, so we test every sample with meters instead of trusting our eyes.']
+        ['My two kids drink from the water tank fed by that intake pipe. Reeds right beside it turned yellow last week.'],
+        ['Clear marsh water hides dangerous acid easily. I stopped trusting my eyes and measure every single jar on the meter.'],
+        ['If I cannot build a mix that holds steady against sudden splashes, we ration bottled water by tomorrow night.']
       ],
       afterBench: {
         'q2-scale': [
-          ['Now that we know how fast acidity jumps with each step on the scale, I will watch our water meter closely.']
+          ['Seeing how sharply acidity jumps on the scale keeps me ahead of every tide change.']
+        ],
+        'q7-buffer': [
+          ['That steady buffer mix held clean through last night’s runoff surge. My kids brushed their teeth from the tap safely.']
         ]
       }
-    }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Do your children live here at the fort?',
+        say: [          'In the quarters block behind the water tank. Their mother passed two summers ago, so I took this steady fort post to keep them close.',
+          'Delphine lets them watch the aurora from the radio loft when homework finishes early.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How close did the acid get to your drinking pipe?',
+        say: [          'Six paces away at high tide. I threw sandbags across the ditch myself in pouring rain until my sleeves dissolved ragged.',
+          'Nobody should lie awake wondering if their children’s morning cup of water will burn them.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q7-buffer' },
+        ask: 'What protects the drinking tank right now?',
+        say: [          'Even a small splash upstream throws our water balance wildly acidic. We need a mix that absorbs shocks without collapsing.',
+          'Build a steady buffer mix so our water tank stays safe overnight.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q7-buffer' },
+        ask: 'How is the water tank reading today?',
+        say: [          'Rock steady all morning even after light rain washed the bank. I finally slept six straight hours.',
+          'Thank you for protecting my kids along with the fort.'
+        ]
+      }
+    ]
   },
   {
     id: 'verdigris-medic', name: 'Rhea Lund', role: 'Fort medic', model: 'medic-f154',
+    bio: 'Treats acid-burned guards while running low on clean rinse water.',
+    helpsWith: ['q5-salts', 'q9-titrate'],
     schedule: [
       { post: 'structure-4', act: 'idleShift', for: [20, 30] },
       { post: 'structure-14', act: 'look', for: [15, 25] },
@@ -81,14 +154,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Acid splashes can burn before you even feel them, so rinse skin with clean water right away if you get splashed.'],
-        ['I keep jugs of clean rinse water beside every door in the fort just in case someone tracks acid inside.'],
-        ['Two of our guards got chemical burns wading through the marsh this week, so keep your boots on dry boards.']
-      ]
-    }
+        ['Acid burns before skin feels pain. Two guards waded past a broken board this week and spent all night screaming in rinse tubs.'],
+        ['Every doorway keeps clean rinse jugs now, though I cannot waste half our supply on mystery neutralized tanks.'],
+        ['Even after neutralizing waste, I need real proof it is safe before letting guards touch it barehanded.']
+      ],
+      afterBench: {
+        'q5-salts': [
+          ['Testing whether neutralized waste truly stayed safe kept another guard out of my sickbay this week.']
+        ],
+        'q9-titrate': [
+          ['Measuring the unknown acid carefully let me label every barrel honestly for the cleanup crew.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you served as fort medic?',
+        say: [          'Five rainy seasons. Most days used to mean sprained ankles and marsh fever.',
+          'Tobiah brings wildflowers for my windowsill when the reeds bloom. Good crew deserves safer footing than this.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'How hard has the acid spill hit your clinic?',
+        say: [          'Burn salve runs low, clean gauze runs low, and Sigurd brought in an eaten rubber glove that frightened the whole mess hall.',
+          'Seeing healthy workers blister because someone dumped ore waste upstream makes me furious.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q5-salts' },
+        ask: 'Why are neutralized tanks still worrying you?',
+        say: [          'Crews assume mixing acid and base always yields harmless plain water. One bad guess sends someone straight back onto my cot.',
+          'Test the neutralized salts so I know what is genuinely safe to handle.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q5-salts' },
+        ask: 'Is the sickbay quieter now?',
+        say: [          'Empty cots all afternoon, first time in a fortnight. Both guards are healing well with dry bandages.',
+          'Appreciate you checking before trusting a label.'
+        ]
+      }
+    ]
   },
   {
     id: 'verdigris-rigger', name: 'Matthias Kern', role: 'Mast rigger', model: 'crew-m103',
+    bio: 'Climbs swaying radio towers above stinging fumes to hold them upright.',
+    helpsWith: ['q3-weak', 'q8-capacity'],
     schedule: [
       { post: 'titrate-12', act: 'look', for: [20, 30] },
       { post: 'weak-3', act: 'idle', for: [15, 25] },
@@ -96,14 +211,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I climb the radio towers to tighten the support cables, and the acid fumes rising from the marsh are awful.'],
-        ['The green rust coating all the copper out here is called verdigris. That is how this marsh got its name.'],
-        ['Our tower bases are steel bolted into concrete, and the acid runoff seeps right into the cracks.']
-      ]
-    }
+        ['Green rust climbs higher up my copper anchor cables every shift. Fumes burn my throat sixty feet above the deck.'],
+        ['Two drums with matching acid labels chewed steel at completely different speeds. Nobody climbs safe with numbers like that.'],
+        ['I promised Delphine I would keep her towers standing until winter passes, fumes or no fumes.']
+      ],
+      afterBench: {
+        'q3-weak': [
+          ['Explaining why two tanks eat steel differently stopped us from misjudging the rust rate on tower three.']
+        ],
+        'q8-capacity': [
+          ['Measuring how much acid the water mix can absorb told me how long my bolts stay protected during heavy rain.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'What keeps you climbing in acid fumes?',
+        say: [          'I grew up climbing sailboat masts in salt wind. Heights never bothered me, though green fog stinging your eyes tests patience.',
+          'Keeping the towns connected feels worth every ache in my forearms.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did the runoff do to your cables?',
+        say: [          'Replaced four rusted guy-wire cable hooks in ten days. One snapped loose while I hung from the harness, nearly tossing me into the muck.',
+          'Whoever dumped raw acid waste upstream never had to tighten a rotting bolt above a cliff.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q3-weak' },
+        ask: 'Why are matching tanks eating metal unequally?',
+        say: [          'One tank leaves my wrench shiny while the other pits steel black in minutes, even though both read the same amount.',
+          'Check weak versus strong acid behavior so we prioritize which tower anchor gets swapped first.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q3-weak' },
+        ask: 'Are the anchor bolts holding safe?',
+        say: [          'Swapped the worst bolts out before dusk and coated every joint thick. Tower three barely swayed in tonight’s gust.',
+          'Thanks for keeping me attached to solid steel.'
+        ]
+      }
+    ]
   },
   {
     id: 'verdigris-guide', name: 'Tobiah Reed', role: 'Marsh guide', model: 'hand-m112',
+    bio: 'Watched fish and frogs vanish from pools his family fished for generations.',
+    helpsWith: ['q1-handover', 'q4-structure'],
     schedule: [
       { post: 'titrate-5', act: 'idle', for: [20, 30] },
       { post: 'buffer-18', act: 'idleShift', for: [15, 25] },
@@ -111,14 +268,56 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I know every safe dry trail across this marsh, though the rising acid water swallows more paths every week.'],
-        ['The fish and frogs vanished from these pools as soon as the Fifth Guild started dumping waste upstream.'],
-        ['Their ore-washing plant upstream runs bright lights all night, and nobody from our fort is allowed anywhere near it.']
-      ]
-    }
+        ['My grandfather taught me every dry ridge through this marsh. Now the acid eats half the reeds and drives every fish belly up.'],
+        ['Upstream their ore-washing lights burn bright all night while guards chase local families off our own trails.'],
+        ['Knowing what that green runoff actually does to water is how we prove what they poisoned here.']
+      ],
+      afterBench: {
+        'q1-handover': [
+          ['Seeing how the runoff hands off protons explained why the marsh pools shifted so quickly downstream.']
+        ],
+        'q4-structure': [
+          ['Comparing acid structures showed Kofi which upstream runoff hits the reeds hardest.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'Has your family always lived in Verdigris?',
+        say: [          'Four generations poling boats through clear reed channels. We used to net silver fish straight behind the old stone bridge.',
+          'Nothing feels quieter than dawn mist out here before the acid drums started rolling down the track.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What did you lose when the runoff arrived?',
+        say: [          'My whole guiding trade dried up overnight, and the quiet pools went silent. No frogs singing at dusk feels eerie.',
+          'I still guide Rhea and Kofi across the dry mounds because I refuse to surrender the marsh to carelessness.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q1-handover' },
+        ask: 'Where does the green runoff hit first?',
+        say: [          'Right past the willow bend where clean channels meet the culvert. Testing what it actually changes in water gives council real evidence.',
+          'Run the handover check so we stop arguing with town clerks over color alone.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q1-handover' },
+        ask: 'Think the marsh can recover?',
+        say: [          'Marshes are stubborn if you give them half a chance. Stop the dumping and reeds sprout back green inside two summers.',
+          'Appreciate you listening to an old guide.'
+        ]
+      }
+    ]
   },
   {
     id: 'verdigris-sentry', name: 'Sigurd Vale', role: 'Fort sentry', model: 'watch-m171',
+    bio: 'Watches barrel carts roll past at night after finding an acid-eaten glove.',
+    helpsWith: ['q6-titrate'],
     schedule: [
       { post: 'handover-8', act: 'idleShift', for: [40, 60] },
       { post: 'scale-11', act: 'look', for: [15, 25] },
@@ -127,9 +326,48 @@ export const CREW = Object.freeze([
     task: 'verdigris-glove',
     talk: {
       default: [
-        ['I watch the fort wall at night, and crews have been hauling heavy chemical barrels along the marsh road.']
-      ]
-    }
+        ['Heavy chemical carts groan along the marsh stone wall every night. One dropped barrel ate straight through rubber gloves.'],
+        ['I stood watch through cold drizzle wishing we could safely neutralize the spilled acid pool right by our gate.'],
+        ['The fence keeps strangers outside, though nobody can fence off fumes creeping beneath the plank walk.']
+      ],
+      afterBench: {
+        'q6-titrate': [
+          ['Tracking the full curve showed us how to neutralize the gate spill cleanly without overshooting into harsh base.']
+        ]
+      }
+    },
+    topics: [
+      {
+        id: 'story',
+        ask: 'How long have you guarded this fort wall?',
+        say: [          'Seven years since retiring off river patrol. My knee hates damp mornings, yet Delphine and Kofi make good company.',
+          'I make sure the night lantern stays lit so Tobiah spots the boardwalk coming home late.'
+        ]
+      },
+      {
+        id: 'impact',
+        ask: 'What bothered you most about that spilled barrel?',
+        say: [          'They saw it crack open beside our gate and drove away faster instead of throwing chalk or a warning rag.',
+          'If Kofi’s youngest boy had wandered down chasing frogs, that puddle would have ruined his feet.'
+        ]
+      },
+      {
+        id: 'help',
+        when: { beforeBench: 'q6-titrate' },
+        ask: 'What stops us from dumping base straight on the spill?',
+        say: [          'Too little leaves acid biting our boots; too much burns nearly as hard going the other way.',
+          'Follow the neutralization curve so we treat the tank safely on the first pass.'
+        ]
+      },
+      {
+        id: 'after',
+        when: { bench: 'q6-titrate' },
+        ask: 'Is the fort gate safe to walk past now?',
+        say: [          'Cleaned dry and double-checked. Even Kofi’s kids hopped safely past the gate post this afternoon.',
+          'Good knowing you care who walks behind our wall.'
+        ]
+      }
+    ]
   }
 ]);
 

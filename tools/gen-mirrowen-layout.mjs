@@ -78,8 +78,10 @@ for (const [x, z] of lampPosts) add('lamp-post', x, z, 0.45, { minTier: 'T3' });
 add('gantry-crane', 32, 26.5, 6.2, { rotY: 0, minTier: 'T3' });
 
 // Warehouse rows on the land behind the shore's wall and the town's south wall (off the walk).
-for (const z of [-84, -66, -24, -6, 12]) add('shed', -82, z, 6.0, { rotY: round(Math.PI / 2), minTier: 'T3' });
-for (const x of [22, 44, 66, 86]) add('shed', x, 104, 6.0, { rotY: 0, minTier: 'T3' });
+// `width` along the front; two of the north ones are narrow, to keep off the canal.
+for (const [z, width, floors] of [[-88.2, 14, 3], [-72.2, 14, 4], [-24, 17, 3], [-5.6, 17, 4], [12.8, 17, 3]]) add('shed', -82, z, 6.0, { rotY: round(Math.PI / 2), width, floors, minTier: 'T3' });
+for (const [x, floors] of [[21, 3], [42, 4], [63, 3], [84, 4]]) add('shed', x, 104, 6.0, { rotY: round(Math.PI), width: 17, floors, minTier: 'T3' });
+for (const [x, floors] of [[-36, 3], [-55, 4]]) add('shed', x, 51.2, 6.0, { rotY: round(Math.PI), width: 17, floors, minTier: 'T3' });
 
 // Mooring bollards on the quay edge beside each ship.
 for (const x of [-12, 4, 24]) add('bollard', x, 22.9, 0.42, { minTier: 'T3' });
@@ -95,9 +97,9 @@ for (const [x, z, s] of [[-51, -56, 0.8], [-51, -42, 0.75], [-112, -58, 1.0], [-
 
 const vents = [
   // The ice-breaker's funnel, the tanker's funnel, the pump house's chimney, the tug's funnel in the dock.
-  { x: 27, y: 11.4, z: 7, size: 1.4, rate: 1.1, rise: 16, life: 9, alpha: 0.32, lean: 0.9 },
-  { x: 65, y: 12.6, z: 9, size: 0.9, rate: 0.6, rise: 12, life: 8, alpha: 0.22, lean: 0.9 },
-  { x: 32, y: 17.6, z: -94, size: 0.8, rate: 0.5, rise: 10, life: 8, alpha: 0.2, lean: 0.9 }
+  { x: 28.4, y: 12.4, z: 7, size: 1.4, rate: 1.1, rise: 16, life: 9, alpha: 0.32, lean: 0.9 },
+  { x: 65, y: 14.4, z: 14.8, size: 0.9, rate: 0.6, rise: 12, life: 8, alpha: 0.22, lean: 0.9 },
+  { x: 32.2, y: 23.4, z: -93.6, size: 0.8, rate: 0.5, rise: 10, life: 8, alpha: 0.2, lean: 0.9 }
 ];
 
 /* ---------------------------------------------------------------- worn routes */

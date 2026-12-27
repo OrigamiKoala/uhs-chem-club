@@ -1,88 +1,18 @@
 /**
- * onboarding.js — Step 2 & 3: Session Zero Scenes 2 & 3.
- *
- * Scene 2: Choose your Guild & Meet your Party.
- * Scene 3: The Oath (hold-to-commit) & The Roll (d20 cosmetic trinket issue).
+ * onboarding.js — Mission Briefing shown once after registration or guest start.
  */
 
-import { api } from '../api.js';
 import { session } from '../session.js';
 import { stage } from '../three/stage.js';
-import { showToast } from '../ui/toast.js';
 import { esc } from '../ui/layout.js';
 import { soundscape } from '../audio/soundscape.js';
-import { TRINKETS, getTrinketForRoll, getDeterministicRoll } from '../story/trinkets.js';
 import { CAMPAIGN_STORY } from '../story/saga.js';
 import { campaignBriefingIds } from '../story/lore.js';
 import { hasCutscene, playCutscene } from '../ui/cutscene-player.js';
 import { beginLoading } from '../ui/loading-screen.js';
 
-const TEAM_INFO = {
-  earth: {
-    title: 'Earth',
-    guild: 'Mineral Mining Guild',
-    accent: 'var(--team-earth)',
-    mark: 'MM',
-    pitch: '"Tear down the stone, pull the ore. High ground, heavy haul."',
-    scene: 'guild_mining',
-    poster: '/art/factions.jpg'
-  },
-  air: {
-    title: 'Air',
-    guild: 'Atmospheric Harvesters',
-    accent: 'var(--team-air)',
-    mark: 'AH',
-    pitch: '"Ride the cloud tops. Thin air, light feet, quick moves."',
-    scene: 'guild_air',
-    poster: '/art/factions_fleet.jpg'
-  },
-  fire: {
-    title: 'Fire',
-    guild: 'Thermal Smelters',
-    accent: 'var(--team-fire)',
-    mark: 'TS',
-    pitch: '"Tame the crucible. Iron in the blood, fire in the seams."',
-    scene: 'guild_fire',
-    poster: '/art/factions.jpg'
-  },
-  water: {
-    title: 'Water',
-    guild: 'Moisture Extraction',
-    accent: 'var(--team-water)',
-    mark: 'ME',
-    pitch: '"Desert dawn collector rigs. Every drop counts double."',
-    scene: 'guild_water',
-    poster: '/art/hero_desert_outpost.jpg'
-  }
-};
-
-const DEFAULT_TEAMS = [
-  { team_id: 'earth', name: 'Earth' },
-  { team_id: 'air', name: 'Air' },
-  { team_id: 'fire', name: 'Fire' },
-  { team_id: 'water', name: 'Water' }
-];
-
-const TEAM_ALIAS = { terra: 'earth', zephyr: 'air', ignis: 'fire', thalassa: 'water' };
-const PROPER_NAMES = { earth: 'Earth', air: 'Air', fire: 'Fire', water: 'Water' };
-
-function normalizeTeams(list) {
-  if (!list || !Array.isArray(list) || list.length === 0) return DEFAULT_TEAMS;
-  return list.map(t => {
-    const tid = TEAM_ALIAS[String(t.team_id || '').toLowerCase()] || String(t.team_id || '').toLowerCase();
-    return {
-      ...t,
-      team_id: tid,
-      name: PROPER_NAMES[tid] || t.name || tid
-    };
-  });
-}
-
 export async function renderOnboarding(container) {
-  // A player who already holds a guild slot has nothing to join. Sending them
-  // on rather than drawing the picker is what keeps the join screen from
-  // sitting over the bridge after an assignment that cannot happen.
-  if (session.teamId) {
+  if (session.hasFlag('story_onboarding_completed')) {
     container.innerHTML = '';
     window.location.hash = '#/bridge';
     return;
@@ -94,288 +24,28 @@ export async function renderOnboarding(container) {
 
   const routeAtEntry = window.location.hash;
   const routeChanged = () => window.location.hash !== routeAtEntry;
-
-  let step = 2; // 2 = Guild Picker, 3 = Oath & d20 Roll
-  let selectedTeam = session.teamId || 'fire';
-  let teamsData = normalizeTeams(session.teams && session.teams.length > 0 ? session.teams : DEFAULT_TEAMS);
   let committing = false;
+  let scene4KeyDown = null;
 
-  // Determine user background from session or localStorage
-  let userBg = session.player?.background || 'salvager';
-  try {
-    const bg = localStorage.getItem('avalon_pending_bg');
-    if (bg) userBg = bg;
-  } catch (e) {}
-
-  function selectGuild(tid) {
-    if (tid === selectedTeam) return;
-    selectedTeam = tid;
-    soundscape.playToggleClack();
-
-    // Instant card selection update
-    container.querySelectorAll('.team-card').forEach(btn => {
-      const bTid = btn.getAttribute('data-team');
-      const isSel = bTid === selectedTeam;
-      btn.classList.toggle('selected', isSel);
-      btn.setAttribute('aria-checked', String(isSel));
-      const bMeta = TEAM_INFO[bTid] || {};
-      btn.style.borderLeftColor = isSel ? bMeta.accent : '';
-    });
-  }
-
-  const seed = session.player?.player_id || session.player?.display_name || 'novice_crew';
-  const roll = getDeterministicRoll(seed);
-  const awardedTrinket = getTrinketForRoll(roll);
-
-  async function commitLaunch() {
+  function commitLaunch() {
     if (committing) return;
     committing = true;
 
     const endLoading = beginLoading();
 
-    const leave = () => {
-      container.innerHTML = '';
-      if (window.location.hash === '#/bridge') {
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-      } else {
-        window.location.hash = '#/bridge';
-      }
-      endLoading();
-    };
-
-    // The slot may have been claimed on another device since this screen was drawn.
-    if (session.teamId) {
-      leave();
-      return;
+    session.setFlag('sessionZeroDone', true);
+    session.setFlag('story_onboarding_completed', true);
+    if (!session.hasFlag('siteTourDone')) {
+      session.setFlag('siteTourPending', true);
     }
 
-    try {
-      const res = await api.claimTeam(selectedTeam, {
-        suitColor: selectedTeam,
-        helmet: 'mark1',
-        visor: 'gold',
-        skin: 'medium'
-      }, userBg, awardedTrinket.id);
-
-      session.setUserData(res, { trustXp: false });
-      session.setFlag('sessionZeroDone', true);
-      session.setFlag('story_onboarding_completed', true);
-      if (!session.hasFlag('siteTourDone')) {
-        session.setFlag('siteTourPending', true);
-      }
-
-      leave();
-    } catch (err) {
-      if (err?.code === 'ALREADY_ASSIGNED') {
-        try {
-          const me = await api.getMe();
-          session.setUserData(me);
-        } catch (e) {}
-        session.setFlag('sessionZeroDone', true);
-        session.setFlag('story_onboarding_completed', true);
-        showToast('You are already signed on to a guild.', 'info');
-      } else {
-        showToast(err.message || 'Error saving assignment.', 'error');
-      }
-      leave();
-    }
-  }
-
-  function render() {
-    if (step === 2) {
-      renderScene2();
-    } else if (step === 3) {
-      renderScene3();
+    container.innerHTML = '';
+    if (window.location.hash === '#/bridge') {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     } else {
-      renderScene4();
+      window.location.hash = '#/bridge';
     }
-  }
-
-  function renderScene2() {
-    container.innerHTML = `
-      <div class="screen-container m-screen m-onboarding" style="max-width: 760px;">
-        <div class="m-topbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.8rem;">
-          <a href="#/bridge" id="skip-to-bridge-link" class="eyebrow m-skip" style="text-decoration: none; color: var(--text-muted);">Skip</a>
-        </div>
-
-        <div class="glass-panel">
-          <!-- Guild Cards Grid -->
-          <div role="radiogroup" aria-label="Guild" class="guild-grid"
-               style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;">
-            ${teamsData.map(t => {
-              const isSelected = selectedTeam === t.team_id;
-              const meta = TEAM_INFO[t.team_id] || { title: t.name, guild: '', accent: 'var(--accent-amber)', mark: '--' };
-
-              return `
-                <button type="button"
-                     class="choice-option team-card ${isSelected ? 'selected' : ''}"
-                     role="radio"
-                     aria-checked="${isSelected}"
-                     data-team="${t.team_id}"
-                     style="flex-direction: column; align-items: flex-start; text-align: left; padding: 0.9rem; cursor: pointer; ${isSelected ? `border-left-color: ${meta.accent};` : ''}">
-                  <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; width: 100%;">
-                    <span style="font-family: var(--font-imperial); font-weight: 700; font-size: var(--fs-body-sm); letter-spacing: 0.14em; text-transform: uppercase; color: ${meta.accent}; text-shadow: var(--engrave);">${meta.title}</span>
-                  </div>
-                  ${meta.guild ? `<span style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); margin-top: 0.35rem;">${meta.guild}</span>` : ''}
-                </button>
-              `;
-            }).join('')}
-          </div>
-
-          <div class="m-cta-row" style="display: flex; justify-content: flex-end;">
-            <button type="button" id="proceed-to-oath-btn" class="btn-primary" ${!selectedTeam ? 'disabled' : ''}>
-              Join Guild
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    container.querySelectorAll('.team-card').forEach(el => {
-      el.addEventListener('click', () => {
-        const tid = el.getAttribute('data-team');
-        selectGuild(tid);
-      });
-    });
-
-    container.querySelector('#proceed-to-oath-btn')?.addEventListener('click', () => {
-      step = 3;
-      render();
-    });
-  }
-
-  function renderScene3() {
-
-    const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-    const seed = session.player?.player_id || session.player?.display_name || 'novice_crew';
-    const roll = getDeterministicRoll(seed);
-    const awardedTrinket = getTrinketForRoll(roll);
-
-    container.innerHTML = `
-      <div class="screen-container m-screen m-onboarding m-oath" style="max-width: 620px;">
-        <div class="m-topbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.8rem;">
-          <a href="#/bridge" id="skip-to-bridge-link-3" class="eyebrow m-skip" style="text-decoration: none; color: var(--text-muted);">Skip</a>
-        </div>
-
-        <div class="glass-panel">
-          <!-- Hold-to-Commit Keycap -->
-          <div id="oath-section" class="oath-section" style="text-align: center; margin: 1.5rem 0 2rem;">
-            <div style="position: relative; max-width: 260px; margin: 0 auto;">
-              <button type="button" id="hold-oath-btn" class="btn-primary" style="width: 100%; padding: 16px 0; font-size: var(--fs-lead); letter-spacing: 0.14em; position: relative; overflow: hidden;">
-                <span id="hold-fill-bar" style="position: absolute; inset: 0; background: color-mix(in srgb, var(--text-bright) 22%, transparent); width: 0%; transition: width 0.05s linear;"></span>
-                <span style="position: relative; z-index: 2;">Hold to Confirm</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Item Roll (Revealed after hold) -->
-          <div id="roll-section" class="hidden roll-section" style="text-align: center; padding: 1.5rem 0;">
-            <div class="eyebrow lit" style="margin-bottom: 1rem;">Starter Item</div>
-
-            <!-- CSS 3D Die Container -->
-            <div class="die-stage" style="perspective: 600px; width: 100px; height: 100px; margin: 0 auto 1.5rem;">
-              <div id="d20-cube" class="die-cube rolling" style="width: 80px; height: 80px; margin: 10px auto; background: var(--plate-200); border: 2px solid var(--accent-amber); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.8);">
-                <span id="d20-value" style="font-family: var(--font-mono); font-size: var(--fs-display-lg); font-weight: 700; color: var(--accent-amber);">?</span>
-              </div>
-            </div>
-
-            <!-- Trinket Reveal Card -->
-            <div id="trinket-reveal-card" class="hidden m-subpanel" style="text-align: left; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-left: 2px solid ${awardedTrinket.rarity === 'rare' ? 'var(--accent-gold)' : 'var(--accent-amber)'}; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
-              <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                <span class="eyebrow" style="color: ${awardedTrinket.rarity === 'rare' ? 'var(--accent-gold)' : 'var(--text-muted)'};">${awardedTrinket.rarity.toUpperCase()}</span>
-              </div>
-              <h3 style="font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); margin-bottom: 0.35rem;">
-                ${awardedTrinket.name}
-              </h3>
-            </div>
-
-            <button type="button" id="launch-cta-btn" class="btn-primary hidden" style="width: 100%; padding: 12px 0;">
-              Mission Briefing
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    container.querySelector('#skip-to-bridge-link-3')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      commitLaunch();
-    });
-
-    // Hold-to-commit handler
-    const holdBtn = container.querySelector('#hold-oath-btn');
-    const fillBar = container.querySelector('#hold-fill-bar');
-    const oathSection = container.querySelector('#oath-section');
-    const rollSection = container.querySelector('#roll-section');
-
-    let holdStart = 0;
-    let holdTimer = null;
-
-    function startHold() {
-      if (holdTimer) return;
-      holdStart = Date.now();
-      soundscape.playKeyCapThunk();
-      holdTimer = setInterval(() => {
-        const elapsed = Date.now() - holdStart;
-        const pct = Math.min(100, (elapsed / 1000) * 100);
-        if (fillBar) fillBar.style.width = `${pct}%`;
-
-        if (pct >= 100) {
-          clearInterval(holdTimer);
-          holdTimer = null;
-          soundscape.playBondSnap();
-          oathSection.classList.add('hidden');
-          rollSection.classList.remove('hidden');
-          triggerD20Roll();
-        }
-      }, 30);
-    }
-
-    function cancelHold() {
-      if (holdTimer) {
-        clearInterval(holdTimer);
-        holdTimer = null;
-      }
-      if (fillBar) fillBar.style.width = '0%';
-    }
-
-    holdBtn.addEventListener('pointerdown', startHold);
-    holdBtn.addEventListener('mousedown', startHold);
-    holdBtn.addEventListener('touchstart', startHold, { passive: true });
-    window.addEventListener('pointerup', cancelHold);
-    window.addEventListener('pointercancel', cancelHold);
-    window.addEventListener('mouseup', cancelHold);
-    window.addEventListener('touchend', cancelHold);
-
-    function triggerD20Roll() {
-      const valEl = container.querySelector('#d20-value');
-      const dieCube = container.querySelector('#d20-cube');
-      const trinketCard = container.querySelector('#trinket-reveal-card');
-      const launchBtn = container.querySelector('#launch-cta-btn');
-
-      let ticks = 0;
-      const rollInterval = setInterval(() => {
-        ticks++;
-        soundscape.playToggleClack();
-        if (valEl) valEl.textContent = String(Math.floor(Math.random() * 20) + 1);
-
-        if (ticks >= 14) {
-          clearInterval(rollInterval);
-          dieCube.classList.remove('rolling');
-          if (valEl) valEl.textContent = String(roll);
-          soundscape.playPylonWake();
-
-          trinketCard.classList.remove('hidden');
-          launchBtn.classList.remove('hidden');
-        }
-      }, 80);
-
-      launchBtn.addEventListener('click', () => {
-        soundscape.playBondSnap();
-        step = 4;
-        render();
-      });
-    }
+    endLoading();
   }
 
   function renderScene4() {
@@ -534,8 +204,6 @@ export async function renderOnboarding(container) {
     updateSlide();
   }
 
-  let scene4KeyDown = null;
-
   // Cleanup listeners when navigating away
   const onRouteCleanup = () => {
     if (scene4KeyDown) window.removeEventListener('keydown', scene4KeyDown);
@@ -543,5 +211,5 @@ export async function renderOnboarding(container) {
   };
   window.addEventListener('hashchange', onRouteCleanup);
 
-  render();
+  renderScene4();
 }
