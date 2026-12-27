@@ -417,6 +417,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   two slopes never meet in a crease. `kit.js` `Buckets.build` takes `cell` (split by map square) and a shadow test. `lookIn` in `lanternfall.js` draws a room only from inside
   or in front of its door: anything new in a room must be a child of its host group to be hidden with it. Snow and ice give the 3D Off map their night colours in
   `userData.onMap`. The pass below is retired but for its `plate` pack (Thornmere) and `chunkGeometry`.
+- **Lanternfall's grand works (2026-12-27, `docs/plans/lanternfall-grand-works.md`).** `lanternfall/works/`: lighthouse, ropeway, wind towers, airship wreck, dish,
+  winter camp, lake works, summit station and room fittings, on `works/kit.js` (`Works` extends Teeter's `Assembly`; `solid()` makes a mesh from a
+  field). To add one: a builder in `works/index.js` `BUILDERS` that returns `{ groups, update?, light? }`; a new outdoor material goes in
+  `WORK_MATERIALS` (and in `stations.js` `WORKS_OUT` if a room wears it outside). Keep clear of the ship's berth (x 4..39, z 49..67). `verify:lanternfall` holds that nothing floats.
 - **Ember Reach photographed (2026-12-23, `docs/plans/ember-photoreal.md`).** Every surface, the sky, the rock and the loose props are scans. The parts
   Tallow made first are now shared in `src/three/scan/`: `store.js` `pictureStore` (which pictures a world waits for, and phone sizes), `skin.js`
   `wardrobe` (skins laid by world metres; `shift`, `panels` and `pitch` for sheet goods, whose second reading must be moved and never turned) and

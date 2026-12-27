@@ -21,6 +21,7 @@
  * @returns {{ group, bench, benchLocal, colliders, shell }} colliders host-local: `{ lx, lz, r }` and `{ lx, lz, hw, hd }`.
  */
 
+import { cutPanel, cutStrut, fitCrawler, fitDome, fitRoom } from './works/fittings.js';
 import * as THREE from 'three';
 import { buildBayBench, ctxMats } from '../bench-bay.js';
 import { HOST_PLAN } from './host-plan.js';
@@ -380,15 +381,18 @@ function stow(h, sgn, z, items, { off = 0.14 } = {}) {
 }
 
 /** The materials of a host's outer side (`stackOut`, `domeOut`, ...): never hidden, and the only ones that cast the key light's shadow. */
-const OUTDOORS = new Set(['faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'domeOut', 'cladOut', 'clad', 'rubber']);
+/** Painted iron and the rest of the great works' materials, where a host wears them on its outside. */
+const WORKS_OUT = ['ironRed', 'ironWhite', 'ironBlack', 'ironGrey', 'rustOut', 'brassOut', 'rubberOut', 'icicle', 'paneOut'];
+const OUTDOORS = new Set([...WORKS_OUT, 'faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'domeOut', 'cladOut', 'clad', 'rubber']);
 
-/** Finish a host: build its shell from the buckets and hand back the host. */
-function finish(w, h, shellName) {
+/** Finish a host: build its shell from the buckets and hand back the host. `seen`: materials of its inside that show from outside (through a slit). */
+function finish(w, h, shellName, seen = []) {
+  fitRoom(w, h);
   // Only what stands out of the land throws a shadow on it: no light that casts one comes indoors.
   const shell = h.b.build(w.M, shellName, { shadows: key => w.t4 && OUTDOORS.has(key) });
   h.g.add(shell);
   // What is indoors is drawn only while the eye could see in (`lanternfall.js` lookIn).
-  const inside = [...shell.children.filter(m => !OUTDOORS.has(m.name.slice(shellName.length + 1)))];
+  const inside = [...shell.children.filter(m => { const k = m.name.slice(shellName.length + 1); return !OUTDOORS.has(k) && !seen.includes(k); })];
   return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders, shell, room: h.rm.id, inside };
 }
 
@@ -698,17 +702,9 @@ function buildDrillHall(w) {
     b.rod('darkSteel', [(F.door.lo + F.door.hi) / 2 + s * 2.4, DECK * 0 + 2.6, F.z1 + WALL_T * 0.5], [(F.door.lo + F.door.hi) / 2 + s * 2.4, ty1 + 0.4, F.z1 + WALL_T + tl - 0.4], 0.025);
   }
 
-  // THE DRILL TOWER behind the plate, up through the roof: four legs, the crown sheave, the core barrel hanging.
+  // THE DRILL TOWER behind the plate, up through the roof, and all that is on the crawler's back (`works/fittings.js`).
   const tz = F.z0 + 1.1;
-  for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.5], [-0.6, 0.5]]) k.box(g, [0.12, 12, 0.12], M.paintRed || M.darkSteel, [dx, 6, tz + dz]);
-  for (let y = 1.2; y < 12; y += 1.6) {
-    k.box(g, [1.3, 0.06, 0.06], M.darkSteel, [0, y, tz - 0.6]);
-    k.box(g, [0.06, 0.06, 1.2], M.darkSteel, [-0.6, y, tz]);
-    k.box(g, [0.06, 0.06, 1.2], M.darkSteel, [0.6, y, tz]);
-  }
-  k.cyl(g, [0.35, 0.35, 0.12, 16], M.steel, [0, 12.1, tz], [0, 0, Math.PI / 2]);
-  k.cyl(g, [0.07, 0.07, 3.2, 10], M.steel, [0, 2.4, tz - 0.05]);
-  k.cyl(g, [0.5, 0.5, 0.3, 18], M.darkSteel, [0, 0.15, tz - 0.05]);
+  fitCrawler(w, h, { F, W, L, cx, cz, DECK, cz0, cw });
   // Core barrels in racks down the right wall; the cloud chamber's cabinet and its cold plate on the left.
   k.rack(g, F.x1 - 0.8, cz - 0.4, 6.4, 0.9, 1.7, 4, false, y => {
     for (let i = 0; i < 4; i++) k.cyl(g, [0.06, 0.06, 1.4, 10], M.steel, [F.x1 - 0.8 - 0.2 + (i % 2) * 0.4, y + 0.07, cz - 2.2 + i * 1.3], [Math.PI / 2, 0, 0]);
@@ -1051,7 +1047,7 @@ function buildDome(w) {
   const pp = ico.attributes.position;
   const inPorch = (x, y, z) => x > porch.x0 - 0.1 && x < porch.x1 + 0.1 && z > porch.z0 - 0.4 && y < d.top + 0.4;
   const edges = new Set();
-  const panels = [];
+  const panels = [], struts = [];
   for (let t = 0; t < pp.count; t += 3) {
     const v = [0, 1, 2].map(i => [pp.getX(t + i), pp.getY(t + i), pp.getZ(t + i)]);
     const cy = (v[0][1] + v[1][1] + v[2][1]) / 3;
@@ -1060,13 +1056,13 @@ function buildDome(w) {
     for (const q of v) if (q[1] < 0) { const m = R / Math.hypot(q[0], q[2]); q[0] *= m; q[2] *= m; q[1] = 0; }
     const c = [(v[0][0] + v[1][0] + v[2][0]) / 3 + ox, cy, (v[0][2] + v[1][2] + v[2][2]) / 3 + oz];
     if (inPorch(...c)) continue;
-    panels.push(v);
+    panels.push(...cutPanel(v));
     for (let i = 0; i < 3; i++) {
       const a = v[i], e = v[(i + 1) % 3];
       const key = [a, e].map(p => p.map(n => n.toFixed(2)).join(',')).sort().join('|');
       if (edges.has(key)) continue;
       edges.add(key);
-      b.rod('darkSteel', [a[0] + ox, Math.max(0, a[1]), a[2] + oz], [e[0] + ox, Math.max(0, e[1]), e[2] + oz], 0.05, 5);
+      for (const [p, q] of cutStrut(a, e)) { struts.push([p, q]); b.rod('darkSteel', [p[0] + ox, Math.max(0, p[1]), p[2] + oz], [q[0] + ox, Math.max(0, q[1]), q[2] + oz], 0.05, 5); }
     }
   }
   const pos = [];
@@ -1080,8 +1076,8 @@ function buildDome(w) {
   og.setAttribute('position', new THREE.Float32BufferAttribute(panels.flatMap(v => v.flatMap(p => [p[0] * 1.012 + ox, Math.max(0, p[1]) * 1.012, p[2] * 1.012 + oz])), 3));
   og.computeVertexNormals();
   b.add('domeOut', og);
-  for (const e of edges) {
-    const [a, c] = e.split('|').map(p => p.split(',').map(Number)).map(p => [p[0] * 1.012 + ox, Math.max(0.02, p[1]) * 1.012, p[2] * 1.012 + oz]);
+  for (const e of struts) {
+    const [a, c] = e.map(p => [p[0] * 1.012 + ox, Math.max(0.02, p[1]) * 1.012, p[2] * 1.012 + oz]);
     b.beam('steelOut', a, c, 0.11, 0.035);
   }
   // The ring wall at the dome's foot (a low upstand the panels bolt to).
@@ -1130,7 +1126,8 @@ function buildDome(w) {
   k.strut(g, [0, 4.6, -0.6], [0, Math.sqrt(R * R - (ox) ** 2 - (-0.6 - oz) ** 2) - 0.05, -0.6], 0.02, M.darkSteel);
   k.pendant(g, 0, 3.2, F.z1 - 1.5, d.top + 1.4, { intensity: 10, distance: 13 });
   k.strut(g, [0, d.top + 1.4, F.z1 - 1.5], [0, Math.sqrt(Math.max(0.1, R * R - (F.z1 - 1.5 - oz) ** 2)) - 0.05, F.z1 - 1.5], 0.02, M.darkSteel);
-  return finish(w, h, 'observatory-shell');
+  fitDome(w, h, { ox, oz, R });
+  return finish(w, h, 'observatory-shell', ['panel', 'darkSteel', 'timber', 'brass', 'gearWhite', 'gearRed', 'steel', 'glassDark', 'paper']);
 }
 
 /** site id -> builder(world, plan). */

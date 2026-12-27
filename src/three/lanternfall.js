@@ -39,6 +39,7 @@ import {
 } from './lanternfall/ground.js';
 import { buildAuroraMast, buildCommsMast, buildLanternPost, buildCamp, buildSled, buildLandingPad } from './lanternfall/props.js';
 import { HOST_BUILDERS } from './lanternfall/stations.js';
+import { buildWorks, tintTo, WORK_MATERIALS, MOVING_MATERIALS } from './lanternfall/works/index.js';
 import { createLanternfallEffects } from './lanternfall/effects.js';
 import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
@@ -54,6 +55,8 @@ const FILAMENT = 0xd99423;
 /** Toward the key light (the aurora's glow) in the world's frame: what the cover mask takes out of a roofed room. */
 export const LF_SUN = new THREE.Vector3(-40, 120, -90).normalize();
 
+/** Behind the glacier on foot (the crossing, the crevasse ramp), the lake is hidden by the ice: nothing is seen in it. */
+const behindIce = p => p.z < -38 && p.x > -48 && p.x < 36 && p.y < 17.5;
 /** How far (m) the player walks before the key light's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
 
@@ -88,6 +91,7 @@ export class LanternfallWorld {
     this.initTerrain();
     this.initLandmarks();
     this.initHosts();
+    this.initWorks();
     this.initSurfaces();
     this.initContacts();
     this.initEffects();
@@ -193,6 +197,13 @@ export class LanternfallWorld {
     // Lake water seen down a hole: black and still, a mirror.
     M.water = std({ color: 0x03090c, roughness: 0.03, envMapIntensity: 1.4 });
     M.crevasse = std({ color: 0xffffff });
+    // The big works (`lanternfall/works/`): painted iron and boards, brass, the lighthouse's glass, icicles.
+    for (const [k, { look, metalness = 0, side = 0 }] of Object.entries({ ...WORK_MATERIALS, ...MOVING_MATERIALS })) M[k] = std({ color: look, metalness, side });
+    M.lensGlass = std({ color: 0xbfe6da, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.62, envMapIntensity: 1.6, emissive: 0xffb45c, emissiveIntensity: 0 });
+    M.paneOut = std({ color: 0xcfe2e4, roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false, side: both, envMapIntensity: 1.5 });
+    M.icicle = std({ color: 0xcbe2ea, roughness: 0.12, envMapIntensity: 1.3 });
+    // The lighthouse's burner: dark until the keeper's bench is done (`setSiteComplete`).
+    M.beacon = std({ color: 0x5a4a38, emissive: 0xffc070, emissiveIntensity: 0, roughness: 0.5 });
     // The 3D Off map is drawn by night, not by day: what snow and ice look like on it (`tools/gen-pixel-maps.mjs`).
     for (const [k, c] of [['faceIce', 0x516674], ['snoutIce', 0x61747f], ['roomIce', 0xc6d8e2], ['roomSlab', 0x9dbccb], ['slab', 0x667f92], ['snow', 0x2b3b4c], ['crevasse', 0x4a6070]]) M[k].userData.onMap = c;
 
@@ -249,6 +260,8 @@ export class LanternfallWorld {
     each('timberOut', m => { wearSkin(m, 'timber', { bump: 1.0, mixing: 0 }); wearSnow(m, { snow: 0.7, rime: 0.3 }); });
     each('deck', m => padLook(wearSkin(m, 'tread', { bump: 0.9, mixing: 0, drift: 0.3 })));
     lanternLook(this.M.lantern);
+    for (const [k, { look, skin, bump = 1, streaks = 0, scale = 1 }] of Object.entries(WORK_MATERIALS)) each(k, m => { wearSkin(m, skin, { bump, streaks, scale, mixing: 0, drift: 0.25 }); tintTo(m, look); wearSnow(m, { snow: 1, rime: 0.3 }); });
+    for (const [k, { look, skin = 'plate' }] of Object.entries(MOVING_MATERIALS)) each(k, m => { wearSkin(m, skin, { box: false, bump: 0.6, mixing: 0 }); tintTo(m, look); });
     each('rubber', m => wearSkin(m, 'rubber', { bump: 1.0 }));
     each('props', m => wearSkin(m, 'props', { box: false, mixing: 0, drift: 0 }));
     crevasseLook(this.M.crevasse);
@@ -303,7 +316,7 @@ export class LanternfallWorld {
     this.aurora = this.renderer ? createAuroraMap({ size: this.t4 ? 1024 : 512 }) : null;
     this.sky = createLfSkyDome(900, this.aurora);
     this.scene.add(this.sky);
-    this.scene.userData.beforeDraw = (renderer, camera) => { this.aurora?.draw(renderer); this.mirror?.draw(renderer, this.scene, camera); };
+    this.scene.userData.beforeDraw = (renderer, camera) => { this.aurora?.draw(renderer); if (!behindIce(camera.position)) this.mirror?.draw(renderer, this.scene, camera); };
   }
 
   /* ======================================================================
@@ -329,7 +342,7 @@ export class LanternfallWorld {
     this.terrainMesh.frustumCulled = false;
     // On the desktop WebGPU tier the lake shows what stands round it: the scene drawn once more from under the ice.
     if (this.t4 && this.renderer && isWebGPUTier(this.renderer)) {
-      this.mirror = new LevelMirror({ y: LAKE.ice, scale: 0.5, least: 0.01, hide: () => [this.lakeMesh] });
+      this.mirror = new LevelMirror({ y: LAKE.ice, scale: 0.5, least: 0.022, hide: () => [this.lakeMesh, ...this.interiors.flatMap(q => [...q.inside, ...q.gear])] });
     }
     this.lakeMesh = lie(buildLakeGeometry(this.plan), lakeLook(std(), { mirror: this.mirror || null, t4: this.t4 }), 'lanternfall-lake');
     this.lakeMesh.material.userData.onMap = 0x1d2f3f;
@@ -437,6 +450,12 @@ export class LanternfallWorld {
     this.ownMadeMaterials();
   }
 
+  /** The big works: the lighthouse and the rest (`lanternfall/works/`). */
+  initWorks() {
+    this.works = buildWorks(this);
+    this.ownMadeMaterials();
+  }
+
   registerBenchAnchor(site, group, bench, local) {
     const cos = Math.cos(group.rotation.y);
     const sin = Math.sin(group.rotation.y);
@@ -466,6 +485,8 @@ export class LanternfallWorld {
 
   setSiteComplete(questId, complete) {
     const marker = this.siteMarkers.get(questId);
+    // The keeper's bench lights the great light again.
+    if (questId === 'q2-photon') this.works?.light(Boolean(complete));
     if (!marker || !marker.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
     marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
@@ -502,7 +523,7 @@ export class LanternfallWorld {
   initCover() {
     this.cover = makeCover({ sun: LF_SUN, ...this.plan.coverSpec() });
     // What is only ever outdoors has no use for it, and a headwall set back into its own thickness must not take it for indoors.
-    const outdoors = ['faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'crevasse', 'tentOut', 'tarpOut', 'timberOut', 'deck', 'domeOut', 'cladOut'].flatMap(k => this.matsOf(k));
+    const outdoors = ['faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'crevasse', 'tentOut', 'tarpOut', 'timberOut', 'deck', 'domeOut', 'cladOut', 'paneOut', 'icicle', ...Object.keys(WORK_MATERIALS)].flatMap(k => this.matsOf(k));
     for (const m of [...outdoors, this.terrainMesh.material, this.lakeMesh.material, this.vistaMat]) m.userData.noWorldCover = true;
     this.cover.applyTo(this.scene);
   }
@@ -532,7 +553,7 @@ export class LanternfallWorld {
       q.gear = q.group.children.filter(o => o !== this.siteMarkers.get(q.room.room.questId)?.shell && !o.userData.noMerge);
       for (const o of [...q.inside, ...q.gear]) o.traverse(m => { m.castShadow = false; });
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { cell: 72 }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -576,6 +597,7 @@ export class LanternfallWorld {
     this.crew?.update(delta, cameraPos);
     this.elapsed += delta;
     lfSkyUniforms.uLfTime.value = this.elapsed;
+    this.works?.update(this.elapsed, delta, cameraPos);
     if (cameraPos) {
       followCamera(this.sky, cameraPos);
       const moved = followLfShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
