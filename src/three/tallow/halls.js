@@ -123,8 +123,13 @@ function columnStations(h, wall, line) {
 function buildWalls(w, g, h, M) {
   const pieces = wallPieces(h);
   const t = h.wall;
-  for (const pc of pieces) {
-    const line = wallLine(h, pc.wall);
+  for (const piece of pieces) {
+    const line = wallLine(h, piece.wall);
+    // At a corner two walls would cross with their faces in one plane, and flicker. Blockwork butts: the side walls stop at the front and back walls. Sheet stops just
+    // behind the other wall's face, under the corner flashing.
+    const end = h.kind !== 'block' ? 0.004 : line.axis === 'z' ? t : 0;
+    const pc = { ...piece, a0: Math.max(piece.a0, line.a0 + end), a1: Math.min(piece.a1, line.a1 - end) };
+    if (pc.a1 - pc.a0 < 0.01) continue;
     if (h.kind === 'block') {
       g.add(strip(w, line, pc, t, 0, M.block, 0.45));
       continue;
@@ -141,25 +146,25 @@ function buildWalls(w, g, h, M) {
     }
   }
 
-  // Openings: a steel frame round each door and slot, dark glass in each window.
+  // Openings: a steel frame round each door and slot (proud of the sheet's ribs, never level with them), dark glass in each window.
   for (const wall of ['left', 'right', 'back', 'front']) {
     if (!h.walls[wall]) continue;
     const line = wallLine(h, wall);
     for (const o of openingsOf(h, wall)) {
-      const jamb = (a) => g.add(strip(w, line, { a0: a - 0.06, a1: a + 0.06, y0: o.y0, ya: o.y1, yb: o.y1 }, t + 0.06, 0, M.dark));
+      const jamb = (a) => g.add(strip(w, line, { a0: a - 0.06, a1: a + 0.06, y0: o.y0, ya: o.y1, yb: o.y1 }, t + 0.076, 0, M.dark));
       if (o.kind === 'window') {
         g.add(strip(w, line, { a0: o.a, a1: o.b, y0: o.y0, ya: o.y1, yb: o.y1 }, 0.03, 0, M.glass));
         for (let a = o.a; a <= o.b + 1e-6; a += (o.b - o.a) / Math.max(1, Math.round((o.b - o.a) / 1.3))) {
           g.add(strip(w, line, { a0: a - 0.04, a1: a + 0.04, y0: o.y0, ya: o.y1, yb: o.y1 }, 0.1, 0, M.dark));
         }
-        g.add(strip(w, line, { a0: o.a - 0.05, a1: o.b + 0.05, y0: o.y0 - 0.06, ya: o.y0, yb: o.y0 }, t + 0.08, 0, M.dark));
+        g.add(strip(w, line, { a0: o.a - 0.05, a1: o.b + 0.05, y0: o.y0 - 0.06, ya: o.y0 + 0.012, yb: o.y0 + 0.012 }, t + 0.08, 0, M.dark));
         continue;
       }
-      jamb(o.a - 0.06);
-      jamb(o.b + 0.06);
+      jamb(o.a - 0.055);
+      jamb(o.b + 0.055);
       const topAt = Math.min(wallTop(h, wall, o.a), wallTop(h, wall, o.b));
       if (o.y1 < topAt - 0.1) {
-        g.add(strip(w, line, { a0: o.a - 0.12, a1: o.b + 0.12, y0: o.y1, ya: o.y1 + 0.14, yb: o.y1 + 0.14 }, t + 0.06, 0, M.dark));
+        g.add(strip(w, line, { a0: o.a - 0.12, a1: o.b + 0.12, y0: o.y1 - 0.005, ya: o.y1 + 0.14, yb: o.y1 + 0.14 }, t + 0.076, 0, M.dark));
       }
       if (o.kind === 'door' && h.kind !== 'block') {
         // The roller shutter, rolled up: its drum in a box over the opening, inside.
@@ -386,7 +391,7 @@ function buildTrim(w, g, h, M) {
     // The drip flashing along the foot of the sheet, under every stretch of sheet that stands on the masonry.
     for (const pc of wallPieces(h).filter(q => q.wall === wall)) {
       if (pc.y0 > foot + 1e-3 || Math.min(pc.ya, pc.yb) < foot + 0.2) continue;
-      onLine(w, g, line, [pc.a1 - pc.a0, 0.05, 0.05], M.sheet, (pc.a0 + pc.a1) / 2, t / 2 + 0.025, foot + 0.025, false);
+      onLine(w, g, line, [pc.a1 - pc.a0, 0.05, 0.05], M.sheet, (pc.a0 + pc.a1) / 2, t / 2 + 0.025, foot + 0.019, false);
     }
   }
   // Gutters and downpipes along each eaves.

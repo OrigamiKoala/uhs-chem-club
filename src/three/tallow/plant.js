@@ -39,6 +39,7 @@
 
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { kit as build, round } from '../lib/lite.js';
 import {
   weldBead, cableRun, placard, hazardStripe, dialGauge,
   buildMaterial, texSize, heightField, readHeight, writeField,
@@ -130,10 +131,10 @@ export function mulberry32(seed) {
    SMALL GEOMETRY
    ========================================================================== */
 
-const vec = p => (p.isVector3 ? p.clone() : new THREE.Vector3(p[0], p[1], p[2]));
+export const vec = p => (p.isVector3 ? p.clone() : new THREE.Vector3(p[0], p[1], p[2]));
 
 /** A point on a circle, wound the way CylinderGeometry winds: angle 0 is +z, and it increases toward +x. */
-const polar = (r, a, y = 0) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
+export const polar = (r, a, y = 0) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
 
 const _bx = new THREE.Vector3();
 const _by = new THREE.Vector3();
@@ -146,7 +147,7 @@ const _bm = new THREE.Matrix4();
  * beam's web stands or a flat bar's broad face looks — so a member has a roll
  * that means something rather than whatever a quaternion happened to give.
  */
-function orient(obj, a, b, hint = UP, stretch = true) {
+export function orient(obj, a, b, hint = UP, stretch = true) {
   _by.subVectors(b, a);
   const L = _by.length();
   _by.divideScalar(L || 1);
@@ -167,7 +168,7 @@ function orient(obj, a, b, hint = UP, stretch = true) {
   return L;
 }
 
-function mergeParts(parts) {
+export function mergeParts(parts) {
   const flat = parts.some(p => p.index) && parts.some(p => !p.index)
     ? parts.map(p => (p.index ? p.toNonIndexed() : p))
     : parts;
@@ -209,7 +210,7 @@ function channelGeo(h, b, t) {
  * A bolt circle: studs through a flange pair with a hex nut on each end,
  * baked into one geometry about +y. The studs are what make a flange a joint.
  */
-function boltCircleGeo(rb, n, rs, len) {
+export function boltCircleGeo(rb, n, rs, len) {
   const parts = [];
   for (let i = 0; i < n; i++) {
     const a = (i + 0.5) / n * TAU;
@@ -224,7 +225,7 @@ function boltCircleGeo(rb, n, rs, len) {
 }
 
 /** The same surface seen from the other side: winding reversed, normals negated. */
-function flipped(geo) {
+export function flipped(geo) {
   const g = geo.clone();
   if (g.index) {
     const ix = g.index;
@@ -247,7 +248,7 @@ function flipped(geo) {
  * radius, then straight. Frames are carried by parallel transport so the
  * section never twists round a corner.
  */
-function sweepGeometry(points, r, { radial = 10, bend = r * 2.5 } = {}) {
+export function sweepGeometry(points, r, { radial = 10, bend = r * 2.5 } = {}) {
   const P = points.map(vec);
   const path = [P[0]];
   for (let i = 1; i < P.length - 1; i++) {
@@ -261,7 +262,7 @@ function sweepGeometry(points, r, { radial = 10, bend = r * 2.5 } = {}) {
     const e = Math.min(bend * Math.tan(turn / 2), l1 * 0.49, l2 * 0.49);
     const A = p.clone().addScaledVector(d1, -e);
     const B = p.clone().addScaledVector(d2, e);
-    const n = Math.max(3, Math.ceil(turn / 0.2));
+    const n = Math.max(build.lite ? 2 : 3, Math.ceil(turn / (build.lite ? 0.45 : 0.2)));
     for (let k = 0; k <= n; k++) {
       const t = k / n;
       path.push(new THREE.Vector3()
@@ -322,7 +323,7 @@ function sweepGeometry(points, r, { radial = 10, bend = r * 2.5 } = {}) {
  * A flat ribbon along a path — a belt, a strip of torn tape. `widths` and
  * `twists` are per point; the ribbon lies across `side` at each point.
  */
-function ribbonGeometry(points, side, widths, twists = null) {
+export function ribbonGeometry(points, side, widths, twists = null) {
   const P = points.map(vec);
   const pos = [], uv = [], idx = [];
   let along = 0;
@@ -354,7 +355,7 @@ function ribbonGeometry(points, side, widths, twists = null) {
  * to `th`. Angles are in the `polar` sense so a platform and the shell it
  * wraps agree on where it is.
  */
-function sectorSlab(r0, r1, a0, a1, th) {
+export function sectorSlab(r0, r1, a0, a1, th) {
   const n = Math.max(3, Math.ceil(Math.abs(a1 - a0) / 0.09));
   const shape = new THREE.Shape();
   for (let i = 0; i <= n; i++) {
@@ -372,7 +373,7 @@ function sectorSlab(r0, r1, a0, a1, th) {
 }
 
 /** A 2:1 ellipsoidal head, dished DOWN from its rim at y 0 — the bottom of a vessel. */
-function ellipsoidalBottom(R, n = 10) {
+export function ellipsoidalBottom(R, n = 10) {
   const pts = [];
   for (let i = 0; i <= n; i++) {
     const t = (i / n) * Math.PI / 2;
@@ -387,7 +388,7 @@ function ellipsoidalBottom(R, n = 10) {
  * crown of radius `L`. This is the shape every pressure vessel in the world
  * actually wears, and it is not a hemisphere.
  */
-function torispherical(R, { L = 2 * R, k = 0.2 * R } = {}) {
+export function torispherical(R, { L = 2 * R, k = 0.2 * R } = {}) {
   const yc = -Math.sqrt((L - k) ** 2 - (R - k) ** 2);
   const beta = Math.asin((R - k) / (L - k));
   const pts = [];
@@ -504,7 +505,7 @@ function kitFor(ctx) {
    THE RIG — a prop under construction
    ========================================================================== */
 
-class Rig {
+export class Rig {
   constructor(ctx, name, seed = 1) {
     this.ctx = ctx;
     this.own = ctx.own;
@@ -540,9 +541,26 @@ class Rig {
     return this.mesh(parent, this.geo(`box${w}|${h}|${d}`, () => new THREE.BoxGeometry(w, h, d)), mat, p, r);
   }
 
+  /**
+   * A round shape of `seg` sides, `make(seg)`. In the light version (`lib/lite.js`) it has fewer, and keeps the full shape's box, which is what the walk, the
+   * overlap check and the small-part sorting read: the two versions are the same place.
+   */
+  turned(make, seg, R) {
+    if (!build.lite || round(seg, R) >= seg) return make(seg);
+    return this.light(make(seg), make(round(seg, R)));
+  }
+
+  /** `light` in place of the shape `g`, with `g`'s box. */
+  light(g, light) {
+    g.computeBoundingBox();
+    light.boundingBox = g.boundingBox;
+    g.dispose();
+    return light;
+  }
+
   cyl(parent, rt, rb, h, seg, mat, p, r, { open = false, t0 = 0, tl = TAU, inner = false } = {}) {
     const key = `cyl${rt}|${rb}|${h}|${seg}|${open}|${t0}|${tl}`;
-    const geo = this.geo(key, () => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, t0, tl));
+    const geo = this.geo(key, () => this.turned(n => new THREE.CylinderGeometry(rt, rb, h, n, 1, open, t0, tl), seg, Math.max(rt, rb)));
     const m = this.mesh(parent, geo, mat, p, r);
     m.userData.uvs = [Math.max(rt, rb) * tl, h];
     if (inner) {
@@ -558,12 +576,12 @@ class Rig {
   hoop(parent, R, y, tube, mat, seg = 64, radial = 4) {
     seg = Math.min(seg, Math.max(16, Math.round(R * 20)));
     return this.mesh(parent,
-      this.geo(`hoop${R}|${tube}|${seg}|${radial}`, () => new THREE.TorusGeometry(R, tube, radial, seg)),
+      this.geo(`hoop${R}|${tube}|${seg}|${radial}`, () => this.turned(n => new THREE.TorusGeometry(R, tube, build.lite ? 3 : radial, n), seg, R)),
       mat, [0, y, 0], [Math.PI / 2, 0, 0]);
   }
 
   strut(parent, a, b, r, mat, seg = 6, hint = UP) {
-    const m = new THREE.Mesh(this.geo(`strut${r}|${seg}`, () => new THREE.CylinderGeometry(r, r, 1, seg)), mat);
+    const m = new THREE.Mesh(this.geo(`strut${r}|${seg}`, () => this.turned(n => new THREE.CylinderGeometry(r, r, 1, n, 1, build.lite), seg, r)), mat);
     const L = orient(m, vec(a), vec(b), hint);
     m.userData.uvs = [TAU * r, L];
     (parent || this.g).add(m);
@@ -600,7 +618,7 @@ class Rig {
   }
 
   lathe(parent, pts, seg, mat, p, r = null, key = null) {
-    const make = () => new THREE.LatheGeometry(pts, seg);
+    const make = () => this.turned(n => new THREE.LatheGeometry(pts, n), seg, Math.max(...pts.map(q => q.x)));
     const geo = key ? this.geo(key, make) : this.own(make());
     const m = this.mesh(parent, geo, mat, p, r);
     let len = 0;
@@ -611,7 +629,7 @@ class Rig {
 
   /** Pipe along a path, bends filleted. Returns the mesh; its ends are in `userData.ends`. */
   pipe(parent, points, r, mat, opts = {}) {
-    const geo = this.own(sweepGeometry(points, r, opts));
+    const geo = this.own(this.turned(n => sweepGeometry(points, r, { ...opts, radial: n }), opts.radial || 10, r));
     const m = this.mesh(parent, geo, mat);
     m.userData.uvs = [geo.userData.length, TAU * r];
     m.userData.ends = geo.userData.ends;
@@ -2241,7 +2259,7 @@ export function buildCommsMast(ctx) {
    ========================================================================== */
 
 /** Bend a plate along its x: everything past `at` folds up by `angle`, with a ripple. */
-function bentPlateGeo(w, d, t, at, angle, seed) {
+export function bentPlateGeo(w, d, t, at, angle, seed) {
   const g = new THREE.BoxGeometry(w, t, d, 10, 1, 4);
   const p = g.attributes.position;
   const rand = mulberry32(seed);

@@ -376,6 +376,44 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
         .join('\n')}`);
 
     /*
+     * FACES IN ONE PLANE (`lib/coplanar.mjs`): two surfaces that share a plane flicker as the view moves. Doors once stood level with their walls' ribs, walls
+     * crossed at the corners, and joists ran flush with the beams under them: 160 m² of it.
+     */
+    {
+      const { findCoplanar } = await import('./lib/coplanar.mjs');
+      built.scene.updateMatrixWorld(true);
+      const away = o => { for (let n = o; n; n = n.parent) if (n.userData.phys === 'ambient' || n.userData.phys === 'ground' || n.name === 'tallow-vista') return true; return false; };
+      const LIMIT = 0.6, bad = findCoplanar(built.scene, { skip: away }).filter(f => f.area > LIMIT && f.at[1] > -0.3);
+      check(bad.length === 0, `no two surfaces share a plane over more than ${LIMIT} m²`, `surfaces that will flicker: ${bad.slice(0, 8).map(f => `${f.owner} (${f.axis} plane at ${f.at.join(', ')}, ${f.area.toFixed(1)} m²)`).join('; ')}`);
+    }
+
+    /*
+     * THE BIG WORKS (`tallow/works/works-plan.js`): each one's ground is its own, off the halls, the boss's ground, the spawn and the crew's posts, and
+     * their small parts are really put away with distance (they are a quarter of the world's triangles).
+     */
+    {
+      const { worksRects } = await import('../src/three/tallow/works/works-plan.js');
+      const { HALLS, hallRect } = await import('../src/three/tallow/hall-plan.js');
+      const { POSTS } = await import('../src/npc/tallow-crew.js');
+      const rects = worksRects();
+      const meet = (a, b) => a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+      // The bin's gallery runs in under the bin.
+      const joined = new Set(['loadingBin|binGallery', 'binGallery|loadingBin']);
+      const clash = [];
+      rects.forEach((a, i) => rects.slice(i + 1).forEach(b => { if (meet(a, b) && !joined.has(`${a.name}|${b.name}`)) clash.push(`${a.name} and ${b.name}`); }));
+      for (const h of HALLS) { const r = hallRect(h); for (const a of rects) if (meet(a, r)) clash.push(`${a.name} and the ${h.id}`); }
+      const spots = [['the boss arena', 0, 30, 9], ['the spawn', 0, 44, 5]];
+      for (const [name, { pos: [x, z] }] of Object.entries(POSTS)) spots.push([`the crew's post ${name}`, x, z, 0.4]);
+      for (const [name, x, z, r] of spots) for (const a of rects) if (Math.hypot(Math.max(a.minX - x, 0, x - a.maxX), Math.max(a.minZ - z, 0, z - a.maxZ)) < r) clash.push(`${a.name} and ${name}`);
+      check(clash.length === 0, `${rects.length} big works stand on ground of their own (${spots.length} spots kept clear)`, `the works share ground: ${clash.join('; ')}`);
+
+      const { Vector3 } = await import('three');
+      const shown = eye => { built.works.update(0, eye); return built.works.tiers.filter(t => t.group.visible).length; };
+      const far = shown(new Vector3(0, 2, 900)), near = shown(new Vector3(4, 2, -78));
+      check(far === 0 && near > 0, `the works' small parts are put away with distance (${near} of ${built.works.tiers.length} sets shown beside the crystalliser house, none from far off)`, `the works' small parts do not come and go: ${far} sets shown from 900 m, ${near} beside the crystalliser house`);
+    }
+
+    /*
      * THE FIELD POINTS (plan §2.5). A field stage sends the player to a spot on the plant, so each spot
      * is held to what a place the player is sent to owes them: it belongs to a host (a site) and is
      * a real piece of it, the spot to stand at is on walkable ground and outside every collider, the

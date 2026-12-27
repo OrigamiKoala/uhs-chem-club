@@ -36,6 +36,7 @@ export const skins = ({ picture, metres: SKIN_METRES, mean: SKIN_MEAN, key }) =>
   const metres = SKIN_METRES[name] * scale;
   mat.userData.skin = name;
   mat.userData.skinMean = SKIN_MEAN[name];
+  mat.userData.skinLay = { box, per: box ? 1 / (SKIN_METRES[name] * scale) : uvMetres / (SKIN_METRES[name] * scale) };   // read by tools/blender-stills.mjs
   const { U, share } = sharedUniforms(key, [name, picture(`${name}_c`), picture(`${name}_n`), metres, bump, ...rough, mixing, drift, streaks, uvMetres], () => ({
     c: texture(picture(`${name}_c`)), n: texture(picture(`${name}_n`)),
     per: uniform(box ? 1 / metres : uvMetres / metres), bump: uniform(bump), rk: uniform(rough[0]), rp: uniform(rough[1]),

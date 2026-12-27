@@ -26,6 +26,8 @@
  *                 colliders, the cover mask's boxes and the door-by-door route
  *   halls.js      those buildings, built into each host (clad portal frames, a block house, a lean-to)
  *   hauler.js     the derelict ore hauler
+ *   works/        the big plant round the benches (salt dome, stacker, crystalliser house, tanks, railway, racks, vehicles),
+ *                 placed by works/works-plan.js; lighter on a phone (`lib/lite.js`)
  *   vista.js      what stands beyond the walk: rock islands, the far plant
  *   effects.js    the air moving: motes, grit streams, salt devils, plumes
  *   kit.js        structural stock: I-sections and corrugated sheet
@@ -69,6 +71,7 @@
 import * as THREE from 'three';
 import tallowData from './world-data/tallow.json' with { type: 'json' };
 import { tierAtLeast, isTouchPrimary } from './tier.js';
+import { kit, isLite } from './lib/lite.js';
 import { buildBayBench } from './bench-bay.js';
 import { registerFieldPoint } from './field-points.js';
 import {
@@ -106,6 +109,7 @@ import { makeCover } from './lib/cover.js';
 import { buildHauler } from './tallow/hauler.js';
 import { attachCrew } from './npc/attach.js';
 import { buildTallowVista } from './tallow/vista.js';
+import { buildWorks } from './tallow/works/index.js';
 import { iBeamGeometry, metreUvs } from './tallow/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
@@ -138,6 +142,8 @@ export class TallowWorld {
     // The pan runs to the horizon on its own; the voyage must not lay a ring over it.
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // A phone, or a browser without WebGPU, gets the same works made lighter (`lib/lite.js`).
+    this.lite = kit.lite = isLite(renderer);
 
     this.sub = this.data.sublevel;
     this.field = makeTallowField();
@@ -156,7 +162,9 @@ export class TallowWorld {
     this.initLandingPad();
     this.initHosts();
     this.initClutter();
+    this.initWorks();
     this.initVista();
+    kit.lite = false;
     this.initContacts();
     this.initEffects();
     this.initLampPool();
@@ -203,6 +211,7 @@ export class TallowWorld {
       const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
       circles.push([c.x, c.z, Math.min(sz.x, sz.z) / 2, 0.9]);
     }
+    circles.push(...(this.works?.contacts || []));
     setTallowContacts(this.terrainMesh.material, { boxes, circles });
   }
 
@@ -1042,6 +1051,8 @@ export class TallowWorld {
     // Then, where the world is going to be drawn, the props are baked together, a material at a time, by patch of
     // ground (pbr-kit.js). The checks build a world with no renderer and read it prop by prop, as it was laid out.
     this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    if (this.renderer) this.works?.pool();
+    this.works?.join();
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -1859,6 +1870,9 @@ export class TallowWorld {
   /** What people left lying about (`tallow/props.js`), and the scans the hosts and the halls use themselves. */
   initClutter() { buildClutter(this); }
 
+  /** THE BIG WORKS round the plant (`tallow/works/`): the salt dome, the stacker, the crystalliser house, the railway and the rest. 3D On only. */
+  initWorks() { this.works = this.t4 ? buildWorks(this) : null; }
+
   /** The walking surface under a thing being set down. */
   floorUnder(x, z) { return this.getTerrainHeight(x, z); }
 
@@ -2106,6 +2120,7 @@ export class TallowWorld {
     for (const c of this.hostColliders || []) this.colliders.push(c);
     for (const c of this.labColliders || []) this.colliders.push(c);
     for (const c of this.clutterColliders || []) this.colliders.push(c);
+    for (const c of this.works?.colliders || []) this.colliders.push(c);
 
     // ONE FLOOR. Nothing the player can walk under is lower than 2.4 m: the belt's tail (its underside is under
     // 2.4 m for the six metres before the tail pulley, outside the evaporator hall and in it) and the pad's blast
@@ -2194,6 +2209,7 @@ export class TallowWorld {
       this.crew?.update(delta, cameraPos);
     }
     this.vista?.update?.(delta, this.elapsed);
+    this.works?.update(delta, cameraPos);
 
     if (this.windsock) {
       this.windsock.rotation.y = Math.sin(this.elapsed * 0.6) * 0.18;

@@ -397,6 +397,9 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   1 m to the side of the belt's line, so anything over the tail must clear it; raising a host 5 cm onto a slab pushed the weigh hopper's lamp into the belt head (the lamps moved
   off the belt's line, which crosses the whole head house); a host that is baked loses its parts' names, so the extent check builds a second, unbaked world; the old pad, belt
   tail and pit gauge board had low bodies over walkable ground that the single-floor check found, now collided.
+  **Big works (2026-12-27):** the salt dome, stacker, crystalliser house, tanks, railway, pipe racks, vehicles and yard gear are in `tallow/works/`, placed by
+  `works/works-plan.js` and joined up in `works/index.js` (record: `docs/plans/tallow-structures.md`). To add one: a builder on the `Works` kit, its place in the plan,
+  a `put` in the index; colliders are read off its parts. `node tools/blender-stills.mjs <outdir> name:x,z,h,tx,tz,ty` renders Tallow with no browser.
 - **Tallow realism pass (2026-11-26, `docs/archive/2026-12-09/plans/realism-tallow.md`).** Photographed CC0 surfaces through a shared,
   opt-in loader: `materials/texture-pack.js` (`dressWorld` / `dressFromPack`) fetches `public/textures/<world>/<name>_{diff,nor,arm}.jpg`
   after the world is built and swaps them into the map slots the procedural materials already hold (same program, no
