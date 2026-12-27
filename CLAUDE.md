@@ -66,6 +66,7 @@ At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a ma
 
 Each world's briefing is a video filmed on that world's 3D code, so it goes out of date when the world changes. Full guide: `tools/briefing-films/README.md`.
 - **When a world is finished changing:** run `node tools/briefing-films/make.mjs --stale` (needs Blender and ffmpeg; about 15 minutes a film, in the background), check them (`python3 tools/briefing-films/check-film.py <id>` writes a contact sheet and lists sudden jumps), and commit `public/briefings/`. Not after every edit.
+- **Landing showcase video:** whenever briefing films are refilmed, regenerate the landing page reel (`public/art/landing-reel.mp4` and `public/art/landing-reel.jpg`) with `node tools/landing-media/make-reel.mjs` and commit it alongside the updated films.
 - **To change a shot:** edit `tools/briefing-films/films/<id>.py`, look at `--stills` first, then make the film. Editing only the story's words needs no new film.
 - **New world:** add it to `src/ui/cutscene/films.json` and write its `films/<id>.py`.
 - **Check:** `npm run verify:films` (part of `npm run verify`) fails on a missing film, a wrong length or an edited shot file, and warns when a world has changed since it was filmed.

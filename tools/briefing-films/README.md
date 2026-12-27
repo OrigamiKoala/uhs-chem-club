@@ -29,6 +29,12 @@ flashes too often to be safe for people with epilepsy (needs Python with `numpy`
 python3 tools/briefing-films/check-film.py unit07
 ```
 
+Whenever briefing films are refilmed, also regenerate the landing page showcase video (`public/art/landing-reel.mp4` and `public/art/landing-reel.jpg`) so it stays in step with the new footage:
+
+```bash
+node tools/landing-media/make-reel.mjs
+```
+
 Lightning, sparks and somebody crossing the lens are listed too, and are fine. Shots stand at fixed spots, so a building moved into one will be filmed from the inside. If that
 happened, follow "Changing a shot".
 
