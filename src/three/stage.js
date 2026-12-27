@@ -254,6 +254,8 @@ class Stage {
     }
 
     // 3. Persistent Ship Scene
+    // Yield a macrotask so queued pointer events can reach the loading crystal worker between heavy boot steps.
+    await new Promise(r => setTimeout(r, 0));
     this.shipScene = new THREE.Scene();
     this.shipScene.background = new THREE.Color(0x020203);
 
@@ -264,6 +266,8 @@ class Stage {
     this.shipScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.shipScene.environmentIntensity = 0.42;
     pmrem.dispose();
+
+    await new Promise(r => setTimeout(r, 0));
 
     // Lighting rig: atmospheric bounce + forward canopy starlight + personal inspection light
     const hemiLight = new THREE.HemisphereLight(0x8faac8, 0x2e3544, 1.85);
@@ -291,6 +295,8 @@ class Stage {
     const starCount = tierAtLeast("T3") ? 9000 : 4000;
     this.starfield = createStarfield(starCount, 600);
     this.shipScene.add(this.starfield);
+
+    await new Promise(r => setTimeout(r, 0));
 
     // Ship Interior Model
     this.shipInterior = new ShipInterior(this.shipScene);

@@ -251,9 +251,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   transform: translateY(-1px);
 }
 
-.nav-btn.active {
-  /* Keep clicked nav buttons visually unchanged */
-}
+/* Clicked nav buttons (.nav-btn.active) stay visually unchanged. */
 
 /* Mobile menu trigger and sidebar — hidden on desktop */
 .mobile-menu-btn {
@@ -1554,17 +1552,14 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   gap: 0.85rem;
   width: min(520px, 86vw);
 }
-.loading-crystal,
-.loading-crystal-boot {
+.loading-crystal {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.loading-screen:not(.has-crystal) .loading-crystal,
-.loading-screen:not(.has-crystal) .loading-crystal-boot { visibility: hidden; }
-.loading-screen.is-pixel .loading-crystal,
-.loading-screen.is-pixel .loading-crystal-boot { image-rendering: pixelated; }
+.loading-screen:not(.has-crystal) .loading-crystal { visibility: hidden; }
+.loading-screen.is-pixel .loading-crystal { image-rendering: pixelated; }
 /* The words sit under the crystal, on a dark patch so a loose ion passing behind never hides them. */
 .loading-screen.has-crystal { align-items: flex-end; }
 .loading-screen.has-crystal .loading-plate {

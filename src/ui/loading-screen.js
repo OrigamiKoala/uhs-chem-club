@@ -229,10 +229,10 @@ export function holdLoading(promise) {
   return promise;
 }
 
-/** Resolves after the browser has painted what is on screen now (two animation frames). */
+/** Resolves after the browser has painted what is on screen now (two animation frames + macrotask so queued input flushes). */
 export function afterPaint() {
   if (!HAS_DOM) return Promise.resolve();
-  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0))));
 }
 
 /**

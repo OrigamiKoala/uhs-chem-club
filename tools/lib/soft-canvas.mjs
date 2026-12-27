@@ -28,9 +28,61 @@ export class SoftCanvas {
 }
 
 class SoftContext {
-  constructor(canvas) { this.canvas = canvas; this.imageSmoothingEnabled = true; }
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.imageSmoothingEnabled = true;
+    this.fillStyle = '#000000';
+    this.globalAlpha = 1;
+    this._arc = null;
+  }
   createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; }
   putImageData(img) { this.canvas.data.set(img.data); }
+
+  _rgba() {
+    const s = String(this.fillStyle || '#000');
+    if (s[0] === '#') {
+      return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16), this.globalAlpha];
+    }
+    const m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+    return m ? [+m[1], +m[2], +m[3], (m[4] !== undefined ? +m[4] : 1) * this.globalAlpha] : [0, 0, 0, this.globalAlpha];
+  }
+
+  fillRect(dx, dy, dw, dh) {
+    const { data: D, _w: W, _h: H } = this.canvas;
+    const [r, g, b, a] = this._rgba();
+    const x0 = Math.max(0, Math.floor(dx)), x1 = Math.min(W, Math.ceil(dx + dw));
+    const y0 = Math.max(0, Math.floor(dy)), y1 = Math.min(H, Math.ceil(dy + dh));
+    const inv = 1 - a;
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const q = (y * W + x) * 4;
+        D[q] = r * a + D[q] * inv; D[q + 1] = g * a + D[q + 1] * inv; D[q + 2] = b * a + D[q + 2] * inv; D[q + 3] = 255;
+      }
+    }
+  }
+
+  beginPath() { this._arc = null; }
+  arc(cx, cy, r) { this._arc = [cx, cy, r]; }
+  fill() {
+    if (!this._arc) return;
+    const [cx, cy, rad] = this._arc;
+    if (rad <= 0) return;
+    const { data: D, _w: W, _h: H } = this.canvas;
+    const [r, g, b, a] = this._rgba();
+    const r2 = rad * rad;
+    const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(W - 1, Math.ceil(cx + rad));
+    const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(H - 1, Math.ceil(cy + rad));
+    const inv = 1 - a;
+    for (let y = y0; y <= y1; y++) {
+      const dy = y + 0.5 - cy, dy2 = dy * dy;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x + 0.5 - cx;
+        if (dx * dx + dy2 > r2) continue;
+        const q = (y * W + x) * 4;
+        D[q] = r * a + D[q] * inv; D[q + 1] = g * a + D[q + 1] * inv; D[q + 2] = b * a + D[q + 2] * inv; D[q + 3] = 255;
+      }
+    }
+  }
 
   drawImage(src, a, b, c, d, e, f, g, h) {
     let sx = 0, sy = 0, sw = src._w, sh = src._h, dx = a, dy = b, dw = c, dh = d;

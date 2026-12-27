@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Avalon</title>
   <meta name="description" content="Avalon — interactive chemistry learning game.">
   <meta name="theme-color" content="#0a0908">
@@ -32,11 +34,11 @@
   <style id="boot-loading-css">
     :root{--fs-small:0.8rem;--fs-detail:0.88rem;}
     html,body{margin:0;padding:0;background:#080708;color:#dcd6cc;font-family:"Quantico","JetBrains Mono",ui-monospace,monospace;}
-    .loading-screen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:#080708;opacity:0;visibility:hidden;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;}
+    .loading-screen{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:#080708;opacity:0;visibility:hidden;pointer-events:none;touch-action:none;-webkit-user-select:none;user-select:none;}
     .loading-screen.is-active{opacity:1;visibility:visible;pointer-events:auto;}
-    .loading-crystal,.loading-crystal-boot{position:absolute;inset:0;width:100%;height:100%;}
-    .loading-screen:not(.has-crystal) .loading-crystal,.loading-screen:not(.has-crystal) .loading-crystal-boot{visibility:hidden;}
-    .loading-screen.is-pixel .loading-crystal,.loading-screen.is-pixel .loading-crystal-boot{image-rendering:pixelated;}
+    .loading-crystal{position:absolute;inset:0;width:100%;height:100%;}
+    .loading-screen:not(.has-crystal) .loading-crystal{visibility:hidden;}
+    .loading-screen.is-pixel .loading-crystal{image-rendering:pixelated;}
     .loading-plate{position:relative;display:flex;flex-direction:column;align-items:center;gap:0.85rem;width:min(520px,86vw);}
     .loading-screen.has-crystal{align-items:flex-end;background:#0a090a;}
     .loading-screen.has-crystal .loading-plate{width:max-content;max-width:min(580px,88vw);gap:0.45rem;margin-bottom:max(clamp(10px,4vh,44px),env(safe-area-inset-bottom));padding:0.6rem 1.25rem;background:rgba(8,7,8,0.86);}
@@ -66,11 +68,17 @@
         if (blobUrl) setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
         w.onerror = () => { window.__crystalWorkerErr = true; w.terminate(); };
         window.__crystalWorker = w;
-      } catch (e) {}
+      } catch (e) { window.__crystalWorkerErr = true; }
     }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen&display=swap" rel="stylesheet"></noscript>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quantico:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Silkscreen&display=swap"
+      rel="stylesheet">
+  </noscript>
   <link rel="stylesheet" href="/src/styles/tokens.css">
   <link rel="stylesheet" href="/src/styles/math.css">
   <link rel="stylesheet" href="/src/styles/main.css">
@@ -98,28 +106,31 @@
   <link rel="stylesheet" href="/src/styles/inbox.css">
   <link rel="stylesheet" href="/src/styles/not-found.css">
 </head>
+
 <body class="theme-dark">
   <!-- 3D Persistent Canvas -->
   <canvas id="webgl-canvas" aria-hidden="true"></canvas>
 
   <!-- Covers the screen while a 3D scene is built (src/ui/loading-screen.js).
        Up from the first paint so the page never shows a frozen half-built screen on load. -->
-  <div id="loading-screen" class="loading-screen is-active is-first has-crystal" role="status" aria-live="polite" aria-busy="true">
-    <canvas class="loading-crystal-boot" aria-hidden="true"></canvas>
+  <div id="loading-screen" class="loading-screen is-active is-first has-crystal" role="status" aria-live="polite"
+    aria-busy="true">
     <canvas class="loading-crystal" aria-hidden="true"></canvas>
     <div class="loading-plate">
       <!-- Only the first plate, only on a phone held upright, in place of the word below. -->
       <div class="loading-turn">
         <div class="orientation-anim-wrap" aria-hidden="true">
           <div class="phone-rotate-glyph">
-            <svg class="phone-svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="phone-svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="5" y="2" width="14" height="20" rx="3" ry="3"></rect>
               <line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"></line>
             </svg>
           </div>
           <div class="rotate-arrow-glyph">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
             </svg>
           </div>
         </div>
@@ -131,146 +142,35 @@
     </div>
   </div>
   <script>
-    // Paints & animates the crystal immediately (~0.3 ms/frame) on a lightweight boot canvas from t=0, then hands off
-    // seamlessly at the exact synced timestamp to the classic Blob worker (public/loading/crystal.js).
+    // Connects the canvas to the in-memory classic Blob worker started in <head> (zero HTTP fetch, zero module delay).
     (() => {
       const box = document.getElementById('loading-screen');
       const canvas = box.querySelector('.loading-crystal');
-      const boot = box.querySelector('.loading-crystal-boot');
       const worker = window.__crystalWorker;
       delete window.__crystalWorker;
       if (!window.Worker || !canvas.transferControlToOffscreen || !worker || window.__crystalWorkerErr) {
-        box.classList.remove('has-crystal'); boot?.remove(); return;
+        box.classList.remove('has-crystal'); return;
       }
       const KEEP = 'avalon_loading_crystal';
       const read = (store, key) => { try { return window[store].getItem(key); } catch (e) { return null; } };
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
       const isOn = () => box.classList.contains('is-active');
       const tier = read('localStorage', 'avalon_gfx_tier');
-      let pixel = tier === 'T1' || tier === 'off', on = isOn(), bootRaf = 0;
-      const stopBoot = () => {
-        if (bootRaf) { cancelAnimationFrame(bootRaf); bootRaf = 0; }
-        boot?.remove();
-      };
+      let pixel = tier === 'T1' || tier === 'off', on = isOn();
       const view = () => {
         const still = calm.matches || read('localStorage', 'avalon_motion_pref') === 'true';
         box.classList.toggle('is-pixel', pixel);
         box.classList.toggle('is-still', still);
         return { w: box.clientWidth || window.innerWidth, h: box.clientHeight || window.innerHeight, dpr: window.devicePixelRatio || 1, pixel, still };
       };
-      const startBoot = (v, saved, t0, bootMs, seed) => {
-        if (!boot || v.w <= 0 || v.h <= 0) return;
-        const ctx = boot.getContext('2d', { alpha: false });
-        if (!ctx) return;
-        const scale = v.pixel ? 1 / Math.max(2, Math.round(Math.min(v.w, v.h) / 210)) : Math.min(1, v.dpr);
-        const bw = boot.width = Math.max(1, Math.ceil(v.w * scale));
-        const bh = boot.height = Math.max(1, Math.ceil(v.h * scale));
-        const occ = new Uint8Array(729);
-        let okSaved = false;
-        if (typeof saved === 'string' && saved.length === 729 && !/[^01]/.test(saved)) {
-          let n = 0; for (let i = 0; i < 729; i++) if (saved[i] === '1') n++;
-          if (n >= 8 && n < 729) { for (let i = 0; i < 729; i++) occ[i] = saved[i] === '1' ? 1 : 0; okSaved = true; }
-        }
-        let far = 1;
-        if (!okSaved) {
-          for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) occ[((i + 4) * 9 + j + 4) * 9 + k + 4] = 1;
-        } else {
-          for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) {
-            if (occ[((i + 4) * 9 + j + 4) * 9 + k + 4]) far = Math.max(far, Math.abs(i), Math.abs(j), Math.abs(k));
-          }
-        }
-        const cx = bw / 2, cy = bh * 0.42, reach = Math.min(bw * 0.41, bh * 0.335);
-        const span = v.pixel ? 6.6 : 2.6 + far * 1.16, unit = reach / span;
-        const kl = Math.hypot(-0.5, 0.68, 0.54), k0 = -0.5 / kl, k1 = 0.68 / kl, k2 = 0.54 / kl;
-        const RAD = [181 / 283, 102 / 283], sites = [];
-        const at = (i, j, k) => (Math.max(Math.abs(i), Math.abs(j), Math.abs(k)) <= 4 ? occ[((i + 4) * 9 + j + 4) * 9 + k + 4] : 0);
-        for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) for (let k = -4; k <= 4; k++) {
-          if (!occ[((i + 4) * 9 + j + 4) * 9 + k + 4]) continue;
-          const p1 = at(i + 1, j, k), n1 = at(i - 1, j, k), p2 = at(i, j + 1, k), n2 = at(i, j - 1, k), p3 = at(i, j, k + 1), n3 = at(i, j, k - 1);
-          if (p1 + n1 + p2 + n2 + p3 + n3 === 6) continue;
-          const ox = n1 - p1, oy = n2 - p2, oz = n3 - p3, ol = Math.hypot(ox, oy, oz) || 1;
-          sites.push(i, j, k, ox / ol, oy / ol, oz / ol, (i + j + k) & 1);
-        }
-        const rot = t => {
-          const a = t * 0.36, b = 0.52 + Math.sin(t * 0.22) * 0.16;
-          const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-          return [ca, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];
-        };
-        const mInit = rot(t0);
-        let s = seed >>> 0;
-        const rand = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-        const bx = bw / 2 / unit, by = bh / 2 / unit, near = far + 1.6;
-        const want = Math.round(Math.min(52, Math.max(22, bx * by * 0.42)));
-        const melt = [];
-        for (let i = want; i > 0; i--) {
-          const kind = i & 1, fx = (rand() * 2 - 1) * bx, fy = (rand() * 2 - 1) * by, fz = (rand() * 2 - 1) * 6.4;
-          const lx = mInit[0] * fx + mInit[2] * fy + mInit[5] * fz, ly = mInit[3] * fy + mInit[6] * fz, lz = mInit[1] * fx + mInit[4] * fy + mInit[7] * fz;
-          if (Math.max(Math.abs(lx), Math.abs(ly), Math.abs(lz)) <= near) continue;
-          melt.push({ kind, x: fx, y: fy, z: fz, vx: 0, vy: 0, vz: 0 });
-        }
-        for (const f of melt) {
-          f.vx = (rand() * 2 - 1) * 1.8; f.vy = (rand() * 2 - 1) * 1.8; f.vz = (rand() * 2 - 1) * 1.0;
-        }
-        const list = [];
-        const shades = [
-          ['#2b3b18', '#445d25', '#5f8233', '#7ea944'],
-          ['#4b3d25', '#76603b', '#a58753', '#d6b26d']
-        ];
-        const drawAt = elapsed => {
-          const m = rot(t0 + elapsed);
-          list.length = 0;
-          for (let q = 0; q < sites.length; q += 7) {
-            const i = sites[q], j = sites[q + 1], k = sites[q + 2];
-            const wx = m[0] * i + m[1] * k, wy = m[2] * i + m[3] * j + m[4] * k, wz = m[5] * i + m[6] * j + m[7] * k;
-            const wox = m[0] * sites[q + 3] + m[1] * sites[q + 5], woy = m[2] * sites[q + 3] + m[3] * sites[q + 4] + m[4] * sites[q + 5], woz = m[5] * sites[q + 3] + m[6] * sites[q + 4] + m[7] * sites[q + 5];
-            const sc = v.pixel ? unit : unit * 24 / (24 - wz);
-            const l = 0.17 + 0.83 * Math.max(0, Math.min(1, (wox * k0 + woy * k1 + woz * k2 + 0.3) / 1.3));
-            list.push({ z: wz, x: cx + wx * sc, y: cy - wy * sc, r: RAD[sites[q + 6]] * sc, kind: sites[q + 6], lv: Math.round(l * 3), soft: false });
-          }
-          for (const f of melt) {
-            const fx = f.x + f.vx * elapsed, fy = f.y + f.vy * elapsed, fz = f.z + f.vz * elapsed;
-            const sc = v.pixel ? unit : unit * 24 / (24 - fz);
-            const far = Math.abs(fz) + (fz < 0 ? 0.6 : 0);
-            list.push({ z: fz, x: cx + fx * sc, y: cy - fy * sc, r: RAD[f.kind] * sc, kind: f.kind, lv: Math.round(3 * Math.max(0.2, Math.min(0.75, 0.5 + fz * 0.06))), soft: far >= 1.6 });
-          }
-          list.sort((u, w) => u.z - w.z);
-          ctx.fillStyle = '#0a090a'; ctx.fillRect(0, 0, bw, bh);
-          for (const p of list) {
-            ctx.globalAlpha = p.soft ? 0.62 : 1;
-            ctx.fillStyle = shades[p.kind][p.lv];
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill();
-            if (!p.soft && p.r > 5) {
-              ctx.fillStyle = p.kind ? 'rgba(255,244,218,0.34)' : 'rgba(220,248,185,0.32)';
-              ctx.beginPath(); ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.32, p.r * 0.28, 0, 6.2832); ctx.fill();
-            }
-          }
-          ctx.globalAlpha = 1;
-        };
-        drawAt(0);
-        if (!v.still) {
-          const step = () => {
-            if (!boot.isConnected) return;
-            drawAt((Date.now() - bootMs) / 1000);
-            bootRaf = requestAnimationFrame(step);
-          };
-          bootRaf = requestAnimationFrame(step);
-        }
-      };
       try {
-        const v = view(), saved = read('sessionStorage', KEEP);
-        const t0 = Math.random() * 20, bootMs = Date.now(), seed = ((Math.random() * 0x7fffffff) | 0) + 1;
-        if (on) startBoot(v, saved, t0, bootMs, seed);
         const off = canvas.transferControlToOffscreen();
-        worker.onerror = () => { box.classList.remove('has-crystal'); stopBoot(); worker.terminate(); };
+        worker.onerror = () => { box.classList.remove('has-crystal'); worker.terminate(); };
         worker.onmessage = e => {
-          if (e.data === 'ready') {
-            box.classList.add('has-crystal');
-            if (boot && boot.isConnected) requestAnimationFrame(() => stopBoot());
-            return;
-          }
+          if (e.data === 'ready') { box.classList.add('has-crystal'); return; }
           try { sessionStorage.setItem(KEEP, e.data); } catch (err) { /* storage is off */ }
         };
-        worker.postMessage({ type: 'init', canvas: off, on, saved, t: t0, bootMs, seed, ...v }, [off]);
+        worker.postMessage({ type: 'init', canvas: off, on, saved: read('sessionStorage', KEEP), ...view() }, [off]);
         const resize = () => worker.postMessage({ type: 'size', ...view() });
         window.addEventListener('resize', resize);
         calm.addEventListener?.('change', resize);
@@ -285,9 +185,11 @@
           worker.postMessage({ type: 'run', on });
         }).observe(box, { attributes: true, attributeFilter: ['class'] });
         const rub = e => { if (on) worker.postMessage({ type: 'rub', x: e.clientX, y: e.clientY, move: e.type === 'pointermove', down: e.type !== 'pointerup' && e.buttons > 0 }); };
+        const leave = () => { if (on) worker.postMessage({ type: 'leave' }); };
         for (const type of ['pointerdown', 'pointermove', 'pointerup']) box.addEventListener(type, rub, { passive: true });
+        for (const type of ['pointerleave', 'pointercancel']) box.addEventListener(type, leave, { passive: true });
       } catch (e) {
-        box.classList.remove('has-crystal'); stopBoot();
+        box.classList.remove('has-crystal');
       }
     })();
   </script>
@@ -298,15 +200,18 @@
   <!-- Global HUD / Header -->
   <header id="hud" class="hud">
     <div class="hud-left">
-      <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-sidebar">
-        <svg class="mobile-menu-hamburger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Open navigation menu"
+        aria-expanded="false" aria-controls="mobile-sidebar">
+        <svg class="mobile-menu-hamburger" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <line x1="3" y1="12" x2="21" y2="12"></line>
           <line x1="3" y1="18" x2="21" y2="18"></line>
         </svg>
-        <svg class="hud-logo-icon mobile-menu-logo" aria-hidden="true" width="16" height="18" viewBox="0 0 15 17" fill="none">
-          <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55"/>
+        <svg class="hud-logo-icon mobile-menu-logo" aria-hidden="true" width="16" height="18" viewBox="0 0 15 17"
+          fill="none">
+          <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2" />
+          <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55" />
         </svg>
         <span class="mobile-menu-title">AVALON</span>
         <span id="mobile-menu-unread" class="mobile-menu-unread hidden" aria-hidden="true"></span>
@@ -314,14 +219,16 @@
 
       <a href="#/" class="hud-brand" aria-label="Avalon home">
         <svg class="hud-logo-icon" aria-hidden="true" width="15" height="17" viewBox="0 0 15 17" fill="none">
-          <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2"/>
-          <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55"/>
+          <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2" />
+          <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55" />
         </svg>
         <span class="hud-title">AVALON</span>
       </a>
 
-      <button id="hud-install-btn" class="hud-install-btn hidden" title="Add Avalon to Home Screen" aria-label="Add Avalon to Home Screen">
-        <svg class="hud-install-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button id="hud-install-btn" class="hud-install-btn hidden" title="Add Avalon to Home Screen"
+        aria-label="Add Avalon to Home Screen">
+        <svg class="hud-install-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
@@ -330,7 +237,6 @@
       </button>
 
       <nav id="hud-nav" class="hud-nav hidden">
-        <button type="button" class="nav-btn" data-target="bridge">BRIDGE</button>
         <button type="button" class="nav-btn" data-target="learn">LEARN</button>
         <button type="button" class="nav-btn" data-target="drills">PRACTICE</button>
         <button type="button" class="nav-btn" data-target="casefile">BRIEFING</button>
@@ -343,10 +249,14 @@
         <div class="xp-badge" id="hud-xp-badge">
           <span class="xp-val" id="hud-xp-val">0</span>
           <span class="xp-unit">XP</span>
-          <div class="xp-bar-mini"><div class="xp-fill-mini" id="hud-xp-fill"></div></div>
+          <div class="xp-bar-mini">
+            <div class="xp-fill-mini" id="hud-xp-fill"></div>
+          </div>
         </div>
-        <button type="button" id="hud-inbox-btn" class="btn-chip btn-chip-icon hud-inbox-btn" data-target="inbox" title="Inbox" aria-label="Inbox">
-          <svg class="hud-inbox-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <button type="button" id="hud-inbox-btn" class="btn-chip btn-chip-icon hud-inbox-btn" data-target="inbox"
+          title="Inbox" aria-label="Inbox">
+          <svg class="hud-inbox-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="4" width="20" height="16"></rect>
             <polyline points="22 6 12 13 2 6"></polyline>
           </svg>
@@ -360,8 +270,14 @@
           <span id="gfx-tier-label">3D</span>
         </button>
         <button id="fullscreen-toggle" class="btn-chip" title="Full screen">FULL</button>
-        <button id="sound-toggle" class="btn-chip btn-chip-icon" title="Sound: Enabled (click to mute)" aria-label="Sound active, click to mute">
-          <svg class="hud-sound-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+        <button id="sound-toggle" class="btn-chip btn-chip-icon" title="Sound: Enabled (click to mute)"
+          aria-label="Sound active, click to mute">
+          <svg class="hud-sound-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
         </button>
         <div id="user-menu-wrap" class="relative">
           <button id="user-btn" class="btn-chip hidden">
@@ -386,13 +302,14 @@
       <div class="mobile-sidebar-header">
         <a href="#/" class="mobile-sidebar-brand" id="mobile-sidebar-brand" aria-label="Avalon home">
           <svg class="hud-logo-icon" aria-hidden="true" width="16" height="18" viewBox="0 0 15 17" fill="none">
-            <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2"/>
-            <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55"/>
+            <path d="M7.5 1 14 4.75v7.5L7.5 16 1 12.25v-7.5L7.5 1Z" stroke="currentColor" stroke-width="1.2" />
+            <path d="M7.5 5.5 11 7.5v4l-3.5 2L4 11.5v-4l3.5-2Z" fill="currentColor" opacity=".55" />
           </svg>
           <span class="mobile-sidebar-title">AVALON</span>
         </a>
         <button type="button" id="mobile-sidebar-close" class="mobile-sidebar-close" aria-label="Close navigation menu">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
@@ -417,27 +334,19 @@
             <span class="sidebar-xp-title">XP</span>
             <span class="sidebar-xp-value" id="mobile-sidebar-xp">0 XP</span>
           </div>
-          <div class="sidebar-xp-bar"><div class="sidebar-xp-fill" id="mobile-sidebar-xp-fill"></div></div>
+          <div class="sidebar-xp-bar">
+            <div class="sidebar-xp-fill" id="mobile-sidebar-xp-fill"></div>
+          </div>
         </div>
       </div>
 
       <!-- Main Navigation Menu (The Navbar) -->
       <nav class="mobile-sidebar-nav" aria-label="Mobile Navigation Links">
-        <button type="button" class="nav-btn mobile-nav-item" data-target="bridge">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <polygon points="12 3 14 10 21 12 14 14 12 21 10 14 3 12 10 10 12 3" fill="currentColor" opacity="0.3"/>
-          </svg>
-          <span class="mobile-nav-text">
-            <span class="mobile-nav-title">BRIDGE</span>
-          </span>
-          <span class="mobile-nav-chevron" aria-hidden="true">›</span>
-        </button>
-
         <button type="button" class="nav-btn mobile-nav-item" data-target="learn">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
-            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
           </svg>
           <span class="mobile-nav-text">
             <span class="mobile-nav-title">LEARN</span>
@@ -446,9 +355,10 @@
         </button>
 
         <button type="button" class="nav-btn mobile-nav-item" data-target="drills">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 11l3 3L22 4"/>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
           </svg>
           <span class="mobile-nav-text">
             <span class="mobile-nav-title">PRACTICE</span>
@@ -457,11 +367,12 @@
         </button>
 
         <button type="button" class="nav-btn mobile-nav-item" data-target="casefile">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
+          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
           </svg>
           <span class="mobile-nav-text">
             <span class="mobile-nav-title">BRIEFING</span>
@@ -470,9 +381,10 @@
         </button>
 
         <button type="button" class="nav-btn mobile-nav-item" data-target="inbox">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16"/>
-            <polyline points="22 6 12 13 2 6"/>
+          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" />
+            <polyline points="22 6 12 13 2 6" />
           </svg>
           <span class="mobile-nav-text">
             <span class="mobile-nav-title">INBOX</span>
@@ -482,10 +394,11 @@
         </button>
 
         <button type="button" class="nav-btn mobile-nav-item" data-target="info">
-          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-5"/>
-            <path d="M12 8h.01"/>
+          <svg class="mobile-nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-5" />
+            <path d="M12 8h.01" />
           </svg>
           <span class="mobile-nav-text">
             <span class="mobile-nav-title">ABOUT</span>
@@ -520,4 +433,5 @@
   <!-- Orientation Guard for Mobile Screens -->
   <script type="module" src="/src/main.js"></script>
 </body>
+
 </html>

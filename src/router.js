@@ -518,9 +518,12 @@ export class Router {
       const token = this.routeToken;
       const end = beginLoading();
       needs.then(
-        () => { if (token === this.routeToken) this._drawRoute(raw, routeDef, params); },
-        err => console.error('Route could not be fetched:', err)
-      ).finally(end);
+        () => setTimeout(() => {
+          try { if (token === this.routeToken) this._drawRoute(raw, routeDef, params); }
+          finally { end(); }
+        }, 0),
+        err => { console.error('Route could not be fetched:', err); end(); }
+      );
       return;
     }
     // If leaving quest scene or navigating to ship compartments

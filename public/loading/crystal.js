@@ -58,6 +58,11 @@ export class Crystal {
     this.free = [];
     this.t = rand() * 20;
     this.due = 0;
+    this.hot = false;
+    this.tiltX = 0;
+    this.tiltY = 0;
+    this.wantTiltX = 0;
+    this.wantTiltY = 0;
     this.box = { x: 9, y: 6, z: 6.4 };
     this.reset();
   }
@@ -80,11 +85,12 @@ export class Crystal {
   }
 
   /** Loose ions kept in view. */
-  get want() { return Math.round(Math.min(52, Math.max(22, this.box.x * this.box.y * 0.42))); }
+  get want() { return Math.round(Math.min(40, Math.max(20, this.box.x * this.box.y * 0.36))); }
 
   /** A new seed: 3 by 3 by 3. */
   reset() {
     this.occ.fill(0); this.taken.fill(0); this.heat.fill(0); this.off.fill(0); this.vel.fill(0);
+    this.hot = false;
     for (const f of this.free) f.to = -1;
     for (let s = 0; s < SITES; s++) if (Math.max(...POS[s].map(Math.abs)) <= 1) this.occ[s] = 1;
     this.measure();
@@ -128,7 +134,7 @@ export class Crystal {
 
   /** The crystal's turn, as a rotation matrix (rows). */
   turn() {
-    const a = this.t * 0.36, b = 0.52 + Math.sin(this.t * 0.22) * 0.16;
+    const a = this.t * 0.26 + this.tiltX, b = Math.max(0.18, Math.min(0.95, 0.52 + Math.sin(this.t * 0.16) * 0.16 + this.tiltY));
     const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     this.m = [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];
     return this.m;
@@ -147,7 +153,7 @@ export class Crystal {
   /** Where the ion at site `s` is now, shaking included. */
   place(s) {
     const [i, j, k] = POS[s], o = this.off, p = this.phase, q = s * 3, t = this.t;
-    const a = 0.016 + 0.13 * Math.min(1.2, this.heat[s]);
+    const a = 0.016 + 0.17 * Math.min(1.3, this.heat[s]);
     return this.world(
       i + o[q] + a * Math.sin(t * 17 + p[q]),
       j + o[q + 1] + a * Math.sin(t * 19.3 + p[q + 1]),
@@ -199,6 +205,9 @@ export class Crystal {
 
   step(dt) {
     this.t += dt;
+    const k = 1 - Math.exp(-dt * 24);
+    this.tiltX += (this.wantTiltX - this.tiltX) * k;
+    this.tiltY += (this.wantTiltY - this.tiltY) * k;
     this.turn();
     this.conduct(dt);
     this.loosen(dt);
@@ -211,11 +220,17 @@ export class Crystal {
   /** Shaking spreads to touching ions and dies away; a jolt from an arrival rings and settles. */
   conduct(dt) {
     const { occ, heat, off, vel } = this;
+    const doHeat = this.hot;
+    let anyHeat = false;
     for (let s = 0; s < SITES; s++) {
-      if (!occ[s]) { heat[s] = 0; continue; }
-      let flow = 0;
-      for (let d = s * 6; d < s * 6 + 6; d++) { const n = NEAR[d]; if (n >= 0 && occ[n]) flow += heat[n] - heat[s]; }
-      heat[s] = Math.max(0, heat[s] + (flow * 0.35 - heat[s] * 0.5) * dt);
+      if (!occ[s]) { if (doHeat) heat[s] = 0; continue; }
+      if (doHeat) {
+        let flow = 0;
+        for (let d = s * 6; d < s * 6 + 6; d++) { const n = NEAR[d]; if (n >= 0 && occ[n]) flow += heat[n] - heat[s]; }
+        const h = Math.max(0, heat[s] + (flow * 0.35 - heat[s] * 0.5) * dt);
+        heat[s] = h > 1e-4 ? h : 0;
+        if (heat[s]) anyHeat = true;
+      }
       for (let q = s * 3; q < s * 3 + 3; q++) {
         if (!off[q] && !vel[q]) continue;
         vel[q] += (-420 * off[q] - 13 * vel[q]) * dt;
@@ -223,9 +238,11 @@ export class Crystal {
         if (Math.abs(off[q]) < 1e-4 && Math.abs(vel[q]) < 1e-3) off[q] = vel[q] = 0;
       }
     }
+    if (doHeat) this.hot = anyHeat;
   }
 
   loosen(dt) {
+    if (!this.hot) return;
     for (let s = 0; s < SITES && this.count > LEAST; s++) {
       if (!this.occ[s] || this.heat[s] < 0.3) continue;
       const over = this.heat[s] - 0.085 * this.contacts(s);
@@ -299,17 +316,19 @@ export class Crystal {
 
 /* ---------------------------------------------------------------- drawing */
 
-const LEVELS = 4;
+const LEVELS = 5;
 const BLURS = 1;
 const COLS = LEVELS + BLURS;
 /** Sprite half width in ball radii. */
-const REACH = 1.12;
+const REACH = 1.18;
 /** Eye distance, in ion spacings. */
 const EYE = 24;
+/** Lock to ~60 fps even on 120 Hz ProMotion screens; never skips a frame on 60 Hz (16.7 ms). */
+const MIN_FRAME_MS = 12;
 const KEY = norm(-0.5, 0.68, 0.54);
 const HALF_V = norm(KEY[0], KEY[1], KEY[2] + 1);
 /** Chloride green, sodium pale gold (sRGB 0..255 base colors). */
-const BASE = [[126, 170, 68], [218, 178, 108]];
+const BASE = [[124, 168, 66], [218, 178, 108]];
 const PIXEL_RAMP = [
   ['#10150a', '#24301a', '#3f5a24', '#5e8233', '#78a142', '#b3cf82'],
   ['#1a130b', '#3b2a17', '#74552f', '#a8834f', '#cca56e', '#f3dfb4']
@@ -319,9 +338,9 @@ function norm(x, y, z) { const l = Math.hypot(x, y, z); return [x / l, y / l, z 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
-/** Bake simple, fast-to-build shaded spheres into ONE tiny sprite sheet (~170x68, < 0.4 ms). */
+/** Bake every ball (two kinds × five light steps + one soft melt tier) into ONE tiny sprite sheet (~300x100, ~0.6 ms). */
 function bakeSprites(make) {
-  const R = 14, S = Math.ceil(R * REACH * 2), STEP = S + 2;
+  const R = 20, S = Math.ceil(R * REACH * 2), STEP = S + 2;
   const W = COLS * STEP, H = 2 * STEP;
   const c = make(W, H), g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
   const invR = 1 / R, half = S * 0.5;
@@ -335,18 +354,18 @@ function bakeSprites(make) {
     for (let px = 0; px < S; px++) {
       const x = (px + 0.5 - half) * invR;
       const r2 = x * x + y * y;
-      if (r2 > 1.26) continue;
+      if (r2 > 1.4) continue;
       const r = Math.sqrt(r2);
       const cover = clamp((1 - r) * R + 0.5, 0, 1);
       const e = r > 0.98 ? 0.98 / r : 1, nx = x * e, ny = y * e, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-      const kd = 0.24 + 0.76 * Math.max(0, nx * k0 + ny * k1 + nz * k2);
+      const kd = 0.22 + 0.78 * Math.max(0, nx * k0 + ny * k1 + nz * k2);
       const sp0 = Math.max(0, nx * h0 + ny * h1 + nz * h2);
-      const sp2 = sp0 * sp0, sp4 = sp2 * sp2, sp8 = sp4 * sp4, spec = sp8 * sp8 * 110;
+      const sp2 = sp0 * sp0, sp4 = sp2 * sp2, sp8 = sp4 * sp4, spec = sp8 * sp8 * 115;
 
       if (cover > 0) {
         const aByte = Math.round(cover * 255);
         for (let lv = 0; lv < LEVELS; lv++) {
-          const face = 0.34 + 0.66 * (lv / (LEVELS - 1));
+          const face = 0.32 + 0.68 * (lv / (LEVELS - 1));
           const mul = kd * face, hi = spec * face;
           const ox = lv * STEP + px;
           const q0 = (sy0 + ox) * 4;
@@ -362,9 +381,9 @@ function bakeSprites(make) {
         }
       }
 
-      const sa = ease(1.12, 0.7, r);
+      const sa = ease(1.16, 0.72, r);
       if (sa > 0.01) {
-        const aByte = Math.round(sa * 175), mul = kd * 0.62;
+        const aByte = Math.round(sa * 170), mul = kd * 0.6;
         const ox = LEVELS * STEP + px;
         const q0 = (sy0 + ox) * 4;
         d[q0] = c0[0] * mul; d[q0 + 1] = c0[1] * mul; d[q0 + 2] = c0[2] * mul; d[q0 + 3] = aByte;
@@ -386,14 +405,13 @@ export class Painter {
     this.list = [];
     this._pool = [];
     this.span = 0;
-    this.quality = 1;
   }
 
   /** `w`, `h` in CSS pixels. `pixel` is the 3D Off form: a small canvas scaled up in hard squares. */
   size(w, h, dpr, pixel) {
     this.args = [w, h, dpr, pixel];
     this.pixel = Boolean(pixel);
-    this.scale = this.pixel ? 1 / Math.max(2, Math.round(Math.min(w, h) / 210)) : Math.min(1, dpr || 1) * this.quality;
+    this.scale = this.pixel ? 1 / Math.max(2, Math.round(Math.min(w, h) / 210)) : Math.min(1, dpr || 1);
     this.w = this.canvas.width = Math.max(1, Math.ceil(w * this.scale));
     this.h = this.canvas.height = Math.max(1, Math.ceil(h * this.scale));
     this.cx = this.w / 2;
@@ -404,12 +422,6 @@ export class Painter {
     if (this.pixel) this.pixelSprites(); else if (!this.sprites) this.bake();
   }
 
-  coarser() {
-    if (this.pixel || this.quality < 0.5) return;
-    this.quality *= 0.75;
-    this.size(...this.args);
-  }
-
   backdrop() {
     const c = this.make(1, 1), g = c.getContext('2d'), img = g.createImageData(1, 1);
     img.data.set([10, 9, 10, 255]);
@@ -417,7 +429,6 @@ export class Painter {
     this.back = c;
   }
 
-  /** Every ball that can be drawn: two kinds, four strengths of light, and a soft one for distant melt ions. */
   bake() {
     this.sprites = bakeSprites(this.make);
   }
@@ -482,7 +493,7 @@ export class Painter {
       }
       if (contacts === 6) continue;
       const pos = POS[s], q = s * 3;
-      const a = 0.016 + 0.13 * Math.min(1.2, heat[s]);
+      const a = 0.016 + 0.17 * Math.min(1.3, heat[s]);
       const lx = pos[0] + off[q] + a * Math.sin(t * 17 + phase[q]);
       const ly = pos[1] + off[q + 1] + a * Math.sin(t * 19.3 + phase[q + 1]);
       const lz = pos[2] + off[q + 2] + a * Math.sin(t * 15.7 + phase[q + 2]);
@@ -497,10 +508,10 @@ export class Painter {
       const k = pixel ? unit : unit * EYE / (EYE - wz);
       // A face takes the light it is turned to, so the crystal reads as a block and not as a heap of balls.
       const l = 0.17 + 0.83 * clamp((wox * k0 + woy * k1 + woz * k2 + 0.3) / 1.3, 0, 1);
-      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: -1, s: -1 });
+      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: false, s: -1 });
       const kind = KIND[s];
       item.z = wz; item.x = cx + wx * k; item.y = cy - wy * k; item.r = RADIUS[kind] * k;
-      item.kind = kind; item.level = Math.round(l * maxLv); item.soft = -1; item.s = s;
+      item.kind = kind; item.level = Math.round(l * maxLv); item.soft = false; item.s = s;
       list[count++] = item;
     }
 
@@ -508,8 +519,8 @@ export class Painter {
       const f = free[i];
       const k = pixel ? unit : unit * EYE / (EYE - f.z);
       const far = Math.abs(f.z) + (f.z < 0 ? 0.6 : 0);
-      const soft = f.to >= 0 || f.rest > 0.7 || far < 1.6 ? -1 : 0;
-      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: -1, s: -1 });
+      const soft = !(f.to >= 0 || f.rest > 0.7 || far < 1.6);
+      const item = pool[count] || (pool[count] = { z: 0, x: 0, y: 0, r: 0, kind: 0, level: 0, soft: false, s: -1 });
       item.z = f.z; item.x = cx + f.x * k; item.y = cy - f.y * k; item.r = RADIUS[f.kind] * k;
       item.kind = f.kind; item.level = Math.round(maxLv * clamp(0.5 + f.z * 0.06, 0.2, 0.75)); item.soft = soft; item.s = -1;
       list[count++] = item;
@@ -529,19 +540,59 @@ export class Painter {
       const { sheet, S, STEP } = this.sprites;
       for (let i = 0; i < count; i++) {
         const b = list[i], e = b.r * REACH;
-        const col = b.soft < 0 ? b.level : LEVELS;
+        const col = b.soft ? LEVELS : b.level;
         ctx.drawImage(sheet, col * STEP, b.kind * STEP, S, S, b.x - e, b.y - e, e * 2, e * 2);
       }
     }
   }
 
-  /** Rubbing at (x, y) in CSS pixels heats the ions on the near side under the finger. */
-  rub(model, x, y, amount) {
-    const px = x * this.scale, py = y * this.scale, r = Math.max(this.unit * 2.1, 30 * this.scale);
+  /** Rubbing at (x, y) in CSS pixels heats and jolts ions under the pointer, and stirs nearby free ions. */
+  rub(model, x, y, amount, vx = 0, vy = 0) {
+    const px = x * this.scale, py = y * this.scale, r = Math.max(this.unit * 2.8, 52 * this.scale);
+    const kickScale = Math.min(26, Math.hypot(vx, vy) * 0.55 + amount * 22);
+    const dirLen = Math.hypot(vx, vy);
+    const dxw = dirLen > 0.5 ? vx / dirLen : 0;
+    const dyw = dirLen > 0.5 ? -vy / dirLen : 0;
+    const localDir = dirLen > 0.5 ? model.local(dxw, dyw, -0.3) : null;
     for (const b of this.list) {
-      if (b.s < 0 || !model.occ[b.s]) continue;
       const d = Math.hypot(b.x - px, b.y - py) / r;
-      if (d < 1 && b.z > -0.5) model.heat[b.s] = Math.min(1.25, model.heat[b.s] + amount * (1 - d * d));
+      if (d >= 1) continue;
+      const w = 1 - d * d;
+      if (b.s >= 0 && model.occ[b.s] && b.z > -0.8) {
+        model.heat[b.s] = Math.min(1.35, model.heat[b.s] + amount * w);
+        model.hot = true;
+        if (kickScale > 0.1) {
+          const q = b.s * 3;
+          if (localDir) {
+            model.vel[q] += localDir[0] * kickScale * w;
+            model.vel[q + 1] += localDir[1] * kickScale * w;
+            model.vel[q + 2] += localDir[2] * kickScale * w;
+          } else {
+            const out = model.outward(b.s);
+            model.vel[q] -= out[0] * kickScale * w * 0.7;
+            model.vel[q + 1] -= out[1] * kickScale * w * 0.7;
+            model.vel[q + 2] -= out[2] * kickScale * w * 0.7;
+          }
+        }
+      }
+    }
+    if (model.free.length && (dirLen > 0.5 || amount > 0.05)) {
+      const fpx = (px - this.cx) / this.unit, fpy = (this.cy - py) / this.unit;
+      const fr = r / this.unit * 1.5;
+      for (const f of model.free) {
+        if (f.to >= 0) continue;
+        const ddx = f.x - fpx, ddy = f.y - fpy, dd = Math.hypot(ddx, ddy) / fr;
+        if (dd >= 1) continue;
+        const w = 1 - dd * dd;
+        if (dirLen > 0.5) {
+          f.vx += dxw * Math.min(11, dirLen * 0.38) * w;
+          f.vy += dyw * Math.min(11, dirLen * 0.38) * w;
+        } else {
+          const l = Math.hypot(ddx, ddy) || 1;
+          f.vx += (ddx / l) * 5.2 * w;
+          f.vy += (ddy / l) * 5.2 * w;
+        }
+      }
     }
   }
 }
@@ -550,13 +601,12 @@ export class Painter {
 
 /** How far a load moves the crystal on for a player who has motion turned off: it is grown unseen and shown still. */
 const STILL_SECONDS = 4;
-const seeded = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 
 if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlobalScope) {
   const model = new Crystal();
-  // Pre-bake the tiny sprite sheet (~0.3 ms) as soon as the worker loads.
+  // Pre-bake the single tiny sprite sheet (~0.6 ms) as soon as the worker starts.
   const prebaked = typeof OffscreenCanvas !== 'undefined' ? bakeSprites((w, h) => new OffscreenCanvas(w, h)) : null;
-  let painter = null, still = false, on = false, stopAt = 0, last = 0, queued = false, slow = 0, hand = null;
+  let painter = null, still = false, on = false, stopAt = 0, last = 0, queued = false, dirty = false, hand = null;
   const next = self.requestAnimationFrame ? fn => self.requestAnimationFrame(fn) : fn => setTimeout(() => fn(performance.now()), 16);
 
   const paint = dt => { painter.frame(model, dt); painter.draw(model); };
@@ -567,14 +617,15 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
     if (!painter || still) return;
     const t0 = performance.now();
     if (!on && t0 > stopAt) return;
-    const dt = Math.min(0.05, Math.max(0.001, (t0 - last) / 1000));
+    const elapsed = t0 - last;
+    if (!dirty && elapsed < MIN_FRAME_MS) { ask(); return; }
+    dirty = false;
+    const dt = Math.min(0.035, Math.max(0.001, elapsed / 1000));
     last = t0;
-    if (hand?.down) painter.rub(model, hand.x, hand.y, dt * 1.5);
+    if (hand?.down) painter.rub(model, hand.x, hand.y, dt * 2.2);
+    // Two substeps keep the ion arrival spring (-420 * off) well inside Euler stability.
     model.step(dt / 2); model.step(dt / 2);
     paint(dt);
-    // A slow machine gets a coarser picture, so the load it is waiting for keeps the processor.
-    slow = performance.now() - t0 > 11 ? slow + 1 : Math.max(0, slow - 1);
-    if (slow > 12) { slow = 0; painter.coarser(); }
     ask();
   };
   const ask = () => { if (!queued) { queued = true; next(tick); } };
@@ -592,17 +643,10 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
       on = m.on;
       painter.size(m.w, m.h, m.dpr, m.pixel);
       model.load(m.saved);
-      if (typeof m.t === 'number') model.t = m.t;
       painter.frame(model, 9);
-      model.fill(m.seed ? seeded(m.seed) : null);
+      model.fill();
       if (model.full) model.reset();
       if (still && on) grow(STILL_SECONDS);
-      else if (on && m.bootMs) {
-        // Catch up to where the boot animation has moved while this worker spun up, so handoff has zero snap.
-        const elapsed = Math.max(0, Math.min(1.5, (Date.now() - m.bootMs) / 1000));
-        model.t += elapsed;
-        for (const f of model.free) { f.x += f.vx * elapsed; f.y += f.vy * elapsed; f.z += f.vz * elapsed; }
-      }
       paint(still ? 9 : 0.016);
       self.postMessage('ready');
       if (on && !still) { last = performance.now(); ask(); }
@@ -616,12 +660,32 @@ if (typeof WorkerGlobalScope !== 'undefined' && globalThis instanceof WorkerGlob
     } else if (m.type === 'run' && m.on !== on) {
       on = m.on;
       hand = null;
+      model.wantTiltX = 0;
+      model.wantTiltY = 0;
       if (on) start();
       // Keeps moving while the screen fades out.
       else { stopAt = performance.now() + 260; self.postMessage(model.save()); }
+    } else if (m.type === 'leave') {
+      hand = null;
+      model.wantTiltX = 0;
+      model.wantTiltY = 0;
     } else if (m.type === 'rub' && !still) {
-      if (hand && m.move) painter.rub(model, m.x, m.y, Math.min(0.55, Math.hypot(m.x - hand.x, m.y - hand.y) * painter.scale / painter.reach * 2.2));
+      const cw = painter.w / painter.scale || 1, ch = painter.h / painter.scale || 1;
+      model.wantTiltX = clamp((m.x / cw - 0.5) * 0.9, -0.45, 0.45);
+      model.wantTiltY = clamp((m.y / ch - 0.5) * 0.56, -0.28, 0.28);
+      model.tiltX += (model.wantTiltX - model.tiltX) * 0.28;
+      model.tiltY += (model.wantTiltY - model.tiltY) * 0.28;
+      if (m.move) {
+        const vx = hand ? m.x - hand.x : 0;
+        const vy = hand ? m.y - hand.y : 0;
+        const amt = hand ? Math.min(0.85, Math.max(0.18, Math.hypot(vx, vy) * painter.scale / painter.reach * 4.2)) : 0.22;
+        painter.rub(model, m.x, m.y, amt, vx, vy);
+      } else if (m.down) {
+        painter.rub(model, m.x, m.y, 0.45, 0, 0);
+      }
       hand = { x: m.x, y: m.y, down: m.down };
+      dirty = true;
+      if (on) ask();
     }
   };
 }
