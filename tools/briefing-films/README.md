@@ -35,6 +35,8 @@ Whenever briefing films are refilmed, also regenerate the landing page showcase 
 node tools/landing-media/make-reel.mjs
 ```
 
+It takes one scene from every world, listed in `CLIPS` at its top, and refuses to run if a world has none.
+
 Lightning, sparks and somebody crossing the lens are listed too, and are fine. Shots stand at fixed spots, so a building moved into one will be filmed from the inside. If that
 happened, follow "Changing a shot". To find out before filming, stand in every shot of a film with the checker. It lists people off the ground,
 a camera up against something, and faces hidden behind something, and writes down where each camera stood:

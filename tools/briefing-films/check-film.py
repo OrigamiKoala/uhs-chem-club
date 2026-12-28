@@ -2,6 +2,7 @@
 """Look over finished briefing films for what a still cannot show. Needs ffmpeg and numpy.
 
   python3 tools/briefing-films/check-film.py unit07 [more ids]     (no id: every film)
+  python3 tools/briefing-films/check-film.py path/to/video.mp4      (any other video: light and flashes only)
 
 For each film it writes a contact sheet, three frames from each shot, to tools/briefing-films/.work/sheets/<id>.jpg, and prints:
   light    how bright the picture is on average, 0 to 255. Under about 40, look at it on a phone.
@@ -29,10 +30,13 @@ def flashes(F):
 
 bad = False
 for id in sys.argv[1:] or FILMS:
-    film = os.path.join(ROOT, 'public/briefings', id + '.mp4')
+    film = id if id.endswith('.mp4') else os.path.join(ROOT, 'public/briefings', id + '.mp4')
     if not os.path.exists(film): print(f'{id}: not made yet'); continue
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-vf', f'scale={W}:{H}:flags=area,format=gray16le', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
-    F = np.frombuffer(raw, '<u2').reshape(-1, W * H) / 257; start, jumps, pick = 0, [], []
+    F = np.frombuffer(raw, '<u2').reshape(-1, W * H) / 257
+    if id.endswith('.mp4'):
+        fl = flashes(F); bad |= fl > 3; print(f"{os.path.basename(id)}: light {F.mean():.0f}, flashes {fl:.1f} a second{' TOO MANY' if fl > 3 else ''}"); continue
+    start, jumps, pick = 0, [], []
     for n, s in enumerate(FILMS[id]['shots'], 1):
         m = round(s['dur'] * FPS); d = np.diff(F[start:start + m], axis=0)
         near = np.array([np.median(d[max(0, i - 3):i + 4], axis=0) for i in range(len(d))]); e = np.sort(abs(d - near), axis=1)[:, -W * H // 5]

@@ -4,11 +4,13 @@
  * and its poster frame (public/art/landing-reel.jpg) from the game's code-rendered 3D world films.
  *
  * Every source clip in public/briefings/*.mp4 was rendered by Blender from Avalon's own 3D worlds
- * (tools/briefing-films/). This script takes one long, scenic moment from each of 8 films and joins
- * them with slow crossfades into a looping H.264 video that starts before it has all arrived.
+ * (tools/briefing-films/). This script takes one long, scenic moment from every world's film, plus the
+ * Avalon seen from outside, and joins them with slow crossfades into a looping H.264 video.
+ * The page plays it only once all of it has arrived, so its size is how long a visitor waits: keep it small.
  *
- * Run:
+ * Run (needs ffmpeg, and Python with numpy for the flash check):
  *   node tools/landing-media/make-reel.mjs
+ * SCORES=1 prints how alike each scene's least alike neighbouring frames are.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -26,22 +28,34 @@ const HEIGHT = 720;
 const FADE = 0.8;
 // Seconds from one scene's arrival to the next one's: long enough to take a place in behind the sign-in card.
 const HOLD = 3.95;
-// How different two neighbouring frames may be (ffmpeg's scdet score, 0-100) before it counts as a cut.
-const CUT = 4;
+// How alike two neighbouring frames' patterns must be (1 is the same) for them to be one shot. Every cut in the films scores 0.67 or less.
+// Brightness is left out of it, so a bolt of lightning over the same view is not taken for a cut.
+const ALIKE = 0.8;
+const LOOK_W = 64, LOOK_H = 36;
 
 const { fps: FPS, films: FILMS } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8'));
 
-// The scenes, in order: a film, one of its shots, and how many seconds into that shot to join it.
+// The scenes, in order: a film, one of its shots, and how many seconds into that shot to join it. One for every world.
+// Cold and warm places take turns, and the shots with the lander in them are kept apart. Never the inside of the ship.
 const CLIPS = [
   { film: 'intro',  shot: 4, from: 0,   label: 'Avalon setting out past the planets' },
   { film: 'unit02', shot: 1, from: 0.4, label: 'Lanternfall aurora & lighthouses' },
+  { film: 'unit07', shot: 3, from: 0.4, label: 'Kettle iron pour' },
   { film: 'unit04', shot: 1, from: 0.4, label: 'Bellows cloud-deck rig' },
-  { film: 'unit05', shot: 1, from: 0.4, label: 'Ember Reach magma lake' },
-  { film: 'unit01', shot: 4, from: 0,   label: 'Tallow bismuth crystal' },
+  { film: 'unit09', shot: 2, from: 0.2, label: 'Verdigris fort, landing in the storm' },
   { film: 'unit08', shot: 3, from: 0.4, label: 'Teeter salt ponds' },
-  { film: 'unit11', shot: 1, from: 0.4, label: 'Quicklight twilight towers' },
+  { film: 'unit05', shot: 1, from: 0.4, label: 'Ember Reach magma lake' },
   { film: 'unit06', shot: 3, from: 0.4, label: 'Mirrowen frozen canal' },
+  { film: 'unit01', shot: 2, from: 0.4, label: 'Tallow refinery, flying in' },
+  { film: 'unit13', shot: 2, from: 0.4, label: 'Thornmere boat in the mist' },
+  { film: 'unit11', shot: 1, from: 0.4, label: 'Quicklight twilight towers' },
+  { film: 'unit03', shot: 2, from: 0.4, label: 'Ligar quarry crane' },
+  { film: 'unit10', shot: 4, from: 0.2, label: 'Brinewire arcing pylons' },
+  { film: 'unit12', shot: 1, from: 0.4, label: 'Lodestone magnet lifting barrels' },
+  { film: 'unit14', shot: 2, from: 0.6, label: 'Cinderhalo reactor arch, flying over' },
 ];
+const left = Object.keys(FILMS).filter(f => f.startsWith('unit') && !CLIPS.some(c => c.film === f));
+if (left.length) { console.error(`No scene from ${left.join(', ')}: every world needs one in CLIPS`); process.exit(1); }
 
 // Counted in whole frames, so a clip never runs over the cut into its film's next shot.
 const frames = s => Math.round(s * FPS);
@@ -54,11 +68,22 @@ const cut = c => {
   const start = first + frames(c.from);
   if (start + LEN > first + shots[c.shot - 1]) { console.error(`${c.label}: ${HOLD + FADE} s from ${c.from} s runs past the end of ${c.film} shot ${c.shot}`); process.exit(1); }
   // A shot can hold a cut of its own (the intro's first goes from the ship to a window), which would make one scene into two hurried ones.
-  const seen = spawnSync('ffmpeg', ['-hide_banner', '-ss', String(start / FPS), '-i', file, '-frames:v', String(LEN), '-vf', 'scale=320:-2,scdet=threshold=0', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
-  const at = [...seen.matchAll(/lavfi\.scd\.score: *([\d.]+), lavfi\.scd\.time: *([\d.]+)/g)].map(m => [+m[1], +m[2]]).filter(m => m[1] > 0.5 / FPS).sort((a, b) => b[0] - a[0])[0];
-  if (!at) { console.error(`${c.label}: could not look for cuts in ${c.film}`); process.exit(1); }
-  if (process.env.SCORES) console.log(c.label, at);
-  if (at[0] > CUT) { console.error(`${c.label}: ${c.film} shot ${c.shot} has a cut ${at[1].toFixed(2)} s in; pick a shot that runs unbroken`); process.exit(1); }
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(start / FPS), '-i', file, '-frames:v', String(LEN), '-vf', `scale=${LOOK_W}:${LOOK_H}:flags=area,format=gray`, '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  const size = LOOK_W * LOOK_H;
+  if (raw.length !== LEN * size) { console.error(`${c.label}: ${c.film}.mp4 is shorter than films.json says`); process.exit(1); }
+  const pattern = n => {
+    const f = Float64Array.from(raw.subarray(n * size, (n + 1) * size)), mean = f.reduce((a, b) => a + b) / size;
+    const norm = Math.hypot(...f.map(v => v - mean)) || 1;
+    return f.map(v => (v - mean) / norm);
+  };
+  let least = 1, at = 0;
+  for (let n = 1, was = pattern(0); n < LEN; n++) {
+    const now = pattern(n), alike = now.reduce((a, v, k) => a + v * was[k], 0);
+    if (alike < least) { least = alike; at = n; }
+    was = now;
+  }
+  if (process.env.SCORES) console.log(`${c.label}: ${least.toFixed(3)} at ${(at / FPS).toFixed(2)} s`);
+  if (least < ALIKE) { console.error(`${c.label}: ${c.film} shot ${c.shot} has a cut ${(at / FPS).toFixed(2)} s in; pick a shot that runs unbroken`); process.exit(1); }
   return { file, start };
 };
 
@@ -85,8 +110,8 @@ execFileSync('ffmpeg', [
   '-map', '[vout]',
   '-an',
   '-c:v', 'libx264',
-  '-preset', 'slow',
-  '-crf', '22',
+  '-preset', 'veryslow',
+  '-crf', '27',
   '-profile:v', 'high',
   '-level', '4.0',
   '-pix_fmt', 'yuv420p',
@@ -102,6 +127,10 @@ execFileSync('ffmpeg', [
   '-q:v', '3',
   OUT_POSTER,
 ], { stdio: 'inherit' });
+
+// Lightning and arcing pylons are in it, and everybody who opens the site sees it: it must not flash too often to be safe.
+const look = spawnSync('python3', [path.join(ROOT, 'tools', 'briefing-films', 'check-film.py'), OUT_MP4], { stdio: 'inherit' });
+if (look.status !== 0) { console.error('The reel failed the flash check, or it could not run (python3 with numpy).'); process.exit(1); }
 
 const stat = fs.statSync(OUT_MP4);
 console.log(`Built ${path.relative(ROOT, OUT_MP4)} (${(stat.size / 1024 / 1024).toFixed(2)} MB) and ${path.relative(ROOT, OUT_POSTER)}`);

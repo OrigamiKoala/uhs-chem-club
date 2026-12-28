@@ -8,7 +8,8 @@
  *   2. nothing holds the plate for it;
  *   3. it plays only when all of it has arrived, and shows only once it is drawing;
  *   4. going between the pages that share it neither restarts it nor fetches it twice, and leaving drops the download;
- *   5. a failed download, a refused play() or reduced motion leaves the picture up.
+ *   5. a failed download, a refused play() or reduced motion leaves the picture up;
+ *   6. the video has a scene from every world.
  */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -126,6 +127,10 @@ syncLandingReel(false);
 const poster = join(root, 'public/art/landing-reel.jpg');
 check(existsSync(poster) && statSync(poster).size < 150e3, 'public/art/landing-reel.jpg must exist and stay under 150 KB: it is what the page opens on.');
 check(existsSync(join(root, 'public/art/landing-reel.mp4')), 'public/art/landing-reel.mp4 is missing.');
+// Seven worlds were once missing from it.
+const reelScript = read('tools/landing-media/make-reel.mjs');
+const unseen = Object.keys(JSON.parse(read('src/ui/cutscene/films.json')).films).filter(f => f.startsWith('unit') && !reelScript.includes(`film: '${f}'`));
+check(!unseen.length, `tools/landing-media/make-reel.mjs has no scene from ${unseen.join(', ')}: the landing video shows every world.`);
 const html = read('index.html');
 check(!/landing-reel\.mp4/.test(html), 'index.html must not ask for the video.');
 check(/preload[\s\S]{0,80}landing-reel\.jpg/.test(html), 'index.html must ask for the first frame early.');
