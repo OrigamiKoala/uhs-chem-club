@@ -110,7 +110,8 @@ export function renderDrills(container, params = {}) {
     container.innerHTML = `
       <div class="screen-container m-screen m-drills">
         ${pageHeader({
-          art: '/art/starmap.jpg',
+          scene: 'practice_loop',
+          loop: 'practice',
           title: 'Practice',
           actions: statRow([
             { label: 'Mastered', value: `${overall.mastered} / ${overall.total}`, plain: true },

@@ -13,7 +13,7 @@
  * Both Run keys set a hidden dial, so the drawn and the built table, and a scripted replay, show the same state.
  */
 
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { registerFixture, registerPiece } from './pans-registry.js';
 import { slab, frameOf } from './matter-draw.js';
 import { A_INK, B_INK, driftOf } from './pans-pan.js';
@@ -44,7 +44,7 @@ function font(ctx, size, weight = 500) { ctx.font = `${weight} ${Math.max(6, siz
 function put(ctx, s, x, y, size, { color = TEXT, align = 'center', weight = 500, maxW = null } = {}) {
   font(ctx, size, weight);
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
-  if (maxW) ctx.fillText(s, x, y, maxW); else ctx.fillText(s, x, y);
+  if (maxW) fillFit(ctx, s, x, y, maxW); else ctx.fillText(s, x, y);
 }
 
 /** A number as printed: plain, or `m × 10` with the exponent raised and smaller. `prefix` is plain text before it ("K = "). */

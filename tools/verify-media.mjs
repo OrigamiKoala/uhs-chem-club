@@ -1,12 +1,16 @@
 /**
- * verify-media.mjs — Integrity check for pixel-art loops and cinematics, and that the only videos are the briefing films.
+ * verify-media.mjs — Integrity check for pixel-art loops and cinematics, for which form (video or pixels) each page shows, and that
+ * the only videos are the briefing films and the page loops.
  *
  * Verifies that:
  * 1. Every entry in MEDIA_MANIFEST has required fields (id, kind, scene, poster) and maps to a scene in PIXEL_SCENES.
  * 2. Every cinematic has a positive duration and a non-empty, well-formed caption track.
  * 3. Every pixel scene renders cleanly (no throws, no NaN coordinates, draws pixels) across sample timestamps.
- * 4. No .mp4/.webm files are under public/ or assets-src/, and no <video or /video/ markup is in src/, but for the briefing films: the ones
- *    named in src/ui/cutscene/films.json, played by src/ui/cutscene-player.js (`verify:films` checks the films themselves).
+ * 4. No .mp4/.webm files are under public/ or assets-src/, and no <video or /video/ markup is in src/, but for the briefing films (named in
+ *    src/ui/cutscene/films.json, played by src/ui/cutscene-player.js) and the page loops (named in src/ui/loops.json, played by
+ *    src/ui/loop-video.js). `verify:films` checks the videos themselves.
+ * 5. A page top and Vess's portrait are a rendered video at 3D On and a pixel scene at 3D Off, never a still or pixels at 3D On, and a
+ *    page that shows its 3D Off form is redrawn when 3D is switched on.
  */
 
 import fs from 'fs';
@@ -18,11 +22,13 @@ import { PIXEL_SCENES } from '../src/pixel/scenes.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const BRIEFINGS = new Set([
+const LOOPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/loops.json'), 'utf8')).loops;
+const VIDEOS = new Set([
   ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)),
+  ...Object.keys(LOOPS).map(id => path.join('public', 'loops', `${id}.mp4`)),
   path.join('public', 'art', 'landing-reel.mp4')
 ]);
-const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/router.js']);
+const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/ui/loop-video.js', 'src/router.js']);
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };
@@ -136,7 +142,7 @@ function walkFiles(dir, out = []) {
 
 for (const dir of ['public', 'assets-src']) {
   for (const file of walkFiles(path.join(ROOT, dir))) {
-    if (/\.(mp4|webm|mov)$/i.test(file) && !BRIEFINGS.has(path.relative(ROOT, file))) {
+    if (/\.(mp4|webm|mov)$/i.test(file) && !VIDEOS.has(path.relative(ROOT, file))) {
       fail(`video/media file still exists: ${path.relative(ROOT, file)}`);
     }
   }
@@ -154,8 +160,34 @@ for (const file of walkFiles(path.join(ROOT, 'src'))) {
   }
 }
 
+// 5. Which form each page shows
+const src = f => fs.readFileSync(path.join(ROOT, 'src', f), 'utf8');
+const redrawn = new RegExp(src('main.js').match(/if \(!\/(\^#.*?)\/\.test\(hash\)\) return;/)?.[1] || '$^');
+let tops = 0;
+for (const f of fs.readdirSync(path.join(ROOT, 'src/screens')).filter(f => f.endsWith('.js'))) {
+  const text = src(`screens/${f}`);
+  if (/data-pixel-scene|createPixelPlayer/.test(text)) fail(`src/screens/${f} places a pixel scene itself; use pageHeader({ scene, loop }) so 3D On gets the video`);
+  for (const m of text.matchAll(/(.{0,8})pageHeader\(\{([\s\S]*?)\n\s*\}\)/g)) {
+    const [, before, args] = m;
+    if (/\b(art|artAlt|video|poster)\s*:/.test(args)) fail(`src/screens/${f}: pageHeader takes no still picture; name a \`scene\` (3D Off) and a \`loop\` (3D On)`);
+    const scene = args.match(/\bscene:\s*['"]([^'"]+)['"]/)?.[1], loop = args.match(/\bloop:\s*['"]([^'"]+)['"]/)?.[1];
+    if (!scene && !loop) continue;
+    if (scene && !PIXEL_SCENES[scene]) fail(`src/screens/${f}: no pixel scene "${scene}"`);
+    if (loop && !LOOPS[loop]) fail(`src/screens/${f}: no video "${loop}" in src/ui/loops.json`);
+    if (loop) { tops++; continue; }
+    // No video: only for a page that is a terminal in the 3D ship, whose page form is seen at 3D Off alone.
+    if (!/: $/.test(before)) fail(`src/screens/${f}: its page top has no \`loop\`, so nothing moves there at 3D On`);
+    else if (!redrawn.test(`#/${f.replace('.js', '')}`)) fail(`src/screens/${f} is left in its 3D Off form when 3D is switched on: add its route to the redraw list in src/main.js`);
+  }
+}
+if (tops < 3) fail(`only ${tops} page tops name a video; Learn, its star map and Practice each should`);
+const layout = src('ui/layout.js'), vess = src('ui/transmission.js');
+if (!/is3D\(\)\) return loopHtml\(/.test(layout)) fail('src/ui/layout.js: at 3D On a page top must be loopHtml()');
+if (!/tierManager\.subscribe/.test(layout)) fail('src/ui/layout.js: a page top must change form when 3D is switched');
+for (const id of ['vess-talk', 'vess-idle']) if (!vess.includes(`loopHtml('${id}'`)) fail(`src/ui/transmission.js: Vess is not the video "${id}" at 3D On`);
+
 if (failures === 0) {
-  ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; no video but the ${BRIEFINGS.size} briefing films`);
+  ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; no video but the ${VIDEOS.size} briefing films and page loops; ${tops} page tops are video at 3D On`);
 }
 
 console.log(`\n${failures === 0 ? 'MEDIA OK' : failures + ' PROBLEM(S) FOUND'}`);

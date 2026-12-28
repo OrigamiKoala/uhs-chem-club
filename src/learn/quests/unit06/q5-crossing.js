@@ -51,7 +51,7 @@ export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit06/q5-crossing';
-const GUESS_LABEL = { lost: 'that it leaks into the air', apart: 'that it separates the molecules', other: 'that it warms the cup and the air' };
+const GUESS_LABEL = { lost: 'that it leaks into the air', apart: 'that it separates the molecules', other: 'that it warms the container and the air' };
 
 /* ---- the figures every stage grades against, from the planners ---- */
 const M = PHASE_WATER.M;
@@ -155,9 +155,9 @@ export const STAGES = [
       bounds: { w: 112, h: 74 },
       recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('lost', 'It leaks out of the cup into the air', { x: 28, y: 9 }),
+        note('lost', 'It leaks out of the container into the air', { x: 28, y: 9 }),
         note('apart', 'It frees the molecules from each other', { x: 84, y: 9 }),
-        note('other', 'It warms the cup walls instead of the ice', { x: 28, y: 62 })
+        note('other', 'It warms the container walls instead of the ice', { x: 28, y: 62 })
       ],
       fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'ice-melt', w: 64, h: 34, title: 'Watch first' })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
@@ -179,7 +179,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, heat the ice again with a particle window to see what happens while the temperature stays flat.'
+      body: 'Next, heat the ice again with a particle view to see what happens while the temperature stays flat.'
     }
   },
 
@@ -196,8 +196,8 @@ export const STAGES = [
       widget,
       table: matterTable({ bounds: { w: 104, h: 58 }, recorder: { at: { x: 101.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, fixtures: [rec] }),
       hints: [
-        'Use the "Heat per press" dial and "Heat" button, and watch the particle window.',
-        'Compare the particle window with the thermometer while the curve is flat and while it climbs.',
+        'Use the "Heat per press" dial and "Heat" button, and watch the particle view.',
+        'Compare the particle view with the thermometer while the curve is flat and while it climbs.',
         'Look at what the molecules do during each flat stretch that they do not do while the temperature climbs.'
       ],
       check(state) {
@@ -208,7 +208,7 @@ export const STAGES = [
       },
       get reward() {
         const guess = recall(QUEST_KEY);
-        const verdict = guess === 'apart' ? 'The particle window matched your prediction. ' : guess && GUESS_LABEL[guess] ? 'The particle window disagreed with your prediction. ' : '';
+        const verdict = guess === 'apart' ? 'The particle view matched your prediction. ' : guess && GUESS_LABEL[guess] ? 'The particle view disagreed with your prediction. ' : '';
         return {
           log: 'The molecules broke free from each other while the temperature stayed flat.',
           title: 'Why the Line Stays Flat',
@@ -244,8 +244,8 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Use the "Heat" button to melt the 18.0 g cup of ice, then enter your answer below.',
-        'Check how much heat melted the 18.0 g (1.00 mol) cup of ice on the heating curve.',
+        'Use the "Heat" button to melt the 18.0 g sample of ice, then enter your answer below.',
+        'Check how much heat melted the 18.0 g (1.00 mol) sample of ice on the heating curve.',
         'Scale the heat needed for 1.00 mol of ice to the number of moles in 36.0 g.'
       ],
       check(state) {

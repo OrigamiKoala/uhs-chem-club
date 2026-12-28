@@ -101,6 +101,7 @@ export function recordDots(paint, f, state, box, clock, out = null) {
   const ctx = new Proxy({}, {
     get(_, k) {
       switch (k) {
+        case '__vesselDrive': return true;
         case '__ball': return (x, y, r, ink, label = '', id = null) => dots.push({ x: x / SC, y: y / SC, r: r / SC, color: ink, alpha: 1, label, id });
         case 'arc': return (x, y, r, a0 = 0, a1 = Math.PI * 2) => { pending = Math.abs(a1 - a0) >= Math.PI * 1.9 ? { x: x / SC, y: y / SC, r: r / SC } : null; };
         case 'beginPath': return () => { pending = null; };

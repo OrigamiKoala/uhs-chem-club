@@ -145,7 +145,7 @@ export function gaugeLength(mol, placed, key) {
 export function addBond(mol, placed, a, b) {
   const m = molOf(mol);
   const key = linkKey(a, b);
-  if (!m.links.some(([x, y]) => linkKey(x, y) === key)) return { refused: 'Those two atoms are not next to each other on this slate.' };
+  if (!m.links.some(([x, y]) => linkKey(x, y) === key)) return { refused: 'Those two atoms are not adjacent in this structure.' };
   const now = placed.bonds[key] || 0;
   for (const i of [a, b]) {
     // One shared pair in all, not one per slot: a hydrogen or fluorine atom cannot join two others.

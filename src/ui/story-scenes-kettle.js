@@ -104,7 +104,7 @@ function threeScoops(ctx, w, h, t) {
     box(ctx, bx, by, bw, h * 0.035, '#100f0c', C.steel);
     ctx.fillStyle = INK.O;
     ctx.fillRect(bx + 1, by + 1, (bw - 2) * frac * sh, h * 0.035 - 2);
-    text(ctx, `oxygen ${(frac * 100).toFixed(1)} of every 100 parts by weight`, w / 2, by - h * 0.03, { size: fs(h), color: C.amber, weight: 700 });
+    text(ctx, `oxygen ${(frac * 100).toFixed(1)} of every 100 parts by mass`, w / 2, by - h * 0.03, { size: fs(h), color: C.amber, weight: 700 });
   }
 }
 

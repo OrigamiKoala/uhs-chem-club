@@ -26,6 +26,7 @@ import './cell-board.js';
 import './cell-rig.js';
 import './cell-galv.js';
 import './cell-redox.js';
+import './cell-ox.js';
 import './cell-ledger.js';
 import './cell-scene.js';
 import './cell-dip.js';
@@ -78,6 +79,12 @@ const settle = state => {
   for (const h of allFixtureHandlers()) h.settle?.(state);
 };
 
+const cellHotspots = (f, state) => {
+  const h = fixtureHandler(f.kind);
+  if (h?.hotspots) return h.hotspots(f, state);
+  return hotspots(f, state);
+};
+
 export const CELL_KIT = {
   ...HEAT_KIT,
   id: CELL_KIT_ID,
@@ -85,7 +92,7 @@ export const CELL_KIT = {
   run,
   paintPiece,
   paintFixture,
-  hotspots,
+  hotspots: cellHotspots,
   onMiss: (table, msg) => { revealTable(table); noteMiss(msg); },
   live: state => Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)),
   faceKey,

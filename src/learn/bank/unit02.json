@@ -433,7 +433,7 @@
       "options": [
         {
           "id": "a",
-          "label": "A solid disc over the middle"
+          "label": "A filled circle over the center"
         },
         {
           "id": "b",
@@ -449,7 +449,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The 1s cloud is a ball, densest at the middle, so a solid disc over the middle catches the most. A ring or a hollow shape misses the densest part."
+      "explanation": "The 1s orbital is spherical and densest at the center, so a filled circle over the center catches the most dots. A ring or a hollow shape misses the densest region."
     },
     {
       "id": "q4-cloud#4",
@@ -649,7 +649,7 @@
         }
       ],
       "answer": "d",
-      "explanation": "Nitrogen is $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{3}$. By Hund's rule the three 2p electrons occupy three separate boxes, all pointing the same way, so all three are unpaired."
+      "explanation": "Nitrogen is $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{3}$. By Hund's rule the three 2p electrons occupy three separate orbitals with parallel spins, so all three are unpaired."
     },
     {
       "id": "q6-filling#2",
@@ -879,7 +879,7 @@
     {
       "id": "q8-trends#1",
       "quest": "q8-trends",
-      "question": "An outer electron in sodium feels an effective nuclear charge of about +1, though the nucleus has 11 protons. Why?",
+      "question": "An outer electron in sodium experiences an effective nuclear charge of about +1, though the nucleus has 11 protons. Why?",
       "options": [
         {
           "id": "a",

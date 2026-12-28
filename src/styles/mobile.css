@@ -46,10 +46,8 @@
      header read as a rendering fault. Over the walk it stays clear. */
   :root:has(.app-viewport > .m-learn) .hud,
   :root:has(.app-viewport > .m-drills) .hud,
-  :root:has(.app-viewport > .screen-container.m-casefile) .hud,
-  :root:has(.app-viewport > .screen-container.m-inbox) .hud,
-  :root:has(.app-viewport > .screen-container.m-settings) .hud,
-  :root:has(.app-viewport > .screen-container.m-starmap) .hud {
+  :root:has(.app-viewport > .m-info) .hud,
+  :root:has(.app-viewport > .screen-container:not(.m-chamber, .m-learn-quest, .m-landing)) .hud {
     background: rgba(10, 9, 10, 0.97) !important;
     border-bottom: 1px solid var(--border-durasteel) !important;
     box-shadow: inset 0 -1px 0 var(--seam-dark), 0 6px 16px rgba(0, 0, 0, 0.6) !important;
@@ -76,7 +74,7 @@
   .mobile-menu-btn {
     display: inline-flex !important;
     align-items: center;
-    gap: 7px;
+    gap: 12px;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -197,7 +195,6 @@
     width: min(320px, 86vw);
     background: rgba(14, 13, 18, 0.96);
     border-right: 1px solid var(--border-durasteel);
-    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.85), inset -1px 0 0 rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     z-index: 95;
@@ -209,7 +206,9 @@
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
+  /* The shadow comes with the menu: cast while it was shut, it darkened the first letters of every page. */
   .mobile-sidebar.open {
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.85), inset -1px 0 0 rgba(255, 255, 255, 0.05);
     transform: translateX(0);
   }
 
@@ -565,7 +564,7 @@
   .page-header { margin-bottom: 1rem; }
   .page-header-body { gap: 0.9rem; align-items: stretch; flex-direction: column; }
   .page-header-body > div:first-child { min-width: 0; }
-  .page-title { font-size: var(--fs-lead); letter-spacing: 0.12em; overflow-wrap: anywhere; }
+  .page-title { font-size: var(--fs-display); letter-spacing: 0.12em; overflow-wrap: anywhere; }
   .page-sub { font-size: var(--fs-detail); }
   .page-actions { width: 100%; }
   .page-actions .btn-primary, .page-actions .btn-secondary { flex: 1 1 140px; }
@@ -581,6 +580,7 @@
     gap: 0.75rem 1rem;
     padding: 0.7rem 0.8rem;
   }
+  .page-actions .stat-row { display: flex; gap: 1.75rem; padding: 0; }
   .stat-tile { min-width: 0; }
   .stat-value { font-size: var(--fs-body); overflow-wrap: anywhere; }
 
@@ -594,8 +594,12 @@
   .toast-container {
     left: 0.75rem;
     right: 0.75rem;
+    top: auto;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
+  /* Walking, the thumb sticks are down there, so it stands under the name plate at the top. */
+  body.touch-walking .toast-container,
+  body:has(.px-screen) .toast-container { top: 160px; bottom: auto; }
   .toast { max-width: none; font-size: var(--fs-small); padding: 10px 12px; }
 
   /* ---- Modal: near-full-width sheet that scrolls inside itself ---- */
@@ -683,7 +687,7 @@
 
   /* Close is the way out of a terminal and a thumb has to be able to hit it. */
   .terminal-close-btn { min-height: 38px; padding: 6px 12px; }
-  .terminal-header { position: sticky; top: 0; z-index: 1; background: rgba(14, 12, 10, 0.97); }
+  .terminal-header { position: sticky; top: 0; z-index: 1; background: rgb(14, 12, 10); }
 
   .deployed-chamber-overlay {
     inset: calc(var(--hud-h) + 6px) max(0.5rem, env(safe-area-inset-right))

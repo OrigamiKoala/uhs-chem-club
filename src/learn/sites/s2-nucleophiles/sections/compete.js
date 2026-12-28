@@ -59,7 +59,7 @@ export default {
         { when: { choice: 'base' }, msg: 'That one-step path needs a strong base. Here oxygen has no charge.' },
         { when: { choice: 'none' }, msg: 'Think about how low the energy of the carbocation would be, with three carbon neighbors.' }
       ],
-      hints: ['Look at how crowded the carbon with bromine is, and at the charge on the other molecule.', 'Compare what a weak, neutral molecule can do with what an ion can do.', 'If nothing can push the group out, ask whether the carbon could manage without it.'],
+      hints: ['Look at how crowded the carbon with bromine is, and at the charge on the other molecule.', 'Compare what a weak, neutral molecule can do with what an ion can do.', 'If nothing can displace the group, ask whether the carbon could lose it first.'],
       reward: { text: 'The carbon is too crowded to attack, and the other molecule is too weak a base. So bromide leaves first, and a carbocation forms.' },
       slips: [{ payload: { choice: 'attack' } }, { payload: { choice: 'base' } }, { payload: { choice: 'none' } }]
     },

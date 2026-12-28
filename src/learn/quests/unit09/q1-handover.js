@@ -103,13 +103,13 @@ export const STAGES = [
     title: 'Where the Hydrogen Goes',
     briefing: {
       speaker: 'Vess',
-      body: 'A hydrogen atom without its electron is a single proton, written $\\ce{H+}$. Watch where the white hydrogen goes when $\\ce{HCl}$ is poured.'
+      body: 'A hydrogen atom without its electron is a single proton, written $\\ce{H+}$. Watch where the white hydrogen goes when $\\ce{HCl}$ is added to water.'
     },
-    prompt: 'When $\\ce{HCl}$ is poured into water, which particle holds the proton ($\\ce{H+}$) afterwards?',
+    prompt: 'When $\\ce{HCl}$ is added to water, which particle holds the proton ($\\ce{H+}$) afterwards?',
     widget,
     // The graded answer is where the proton is carried on the bench, not a card: the window shows the pour, the bench is the answer.
     table: (() => {
-      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'acid', solute: HCL, label: 'Particle window', w: 80, window: 60, mark: 'solute', hideProducts: true, runLabel: 'Pour HCl into water' });
+      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'acid', solute: HCL, label: 'Particle view', w: 80, window: 60, mark: 'solute', hideProducts: true, runLabel: 'Mix HCl and water' });
       const b = bench(BENCH_HCL, { x: 116, y: 42 });
       return phTable({
         pieces: b.pieces,
@@ -118,7 +118,7 @@ export const STAGES = [
       }, { w: 148, h: 84 });
     })(),
     hints: [
-      'Watch the white hydrogens in the particle window after $\\ce{HCl}$ enters water.',
+      'Watch the white hydrogens in the particle view after $\\ce{HCl}$ enters water.',
       'Compare which particle holds the white hydrogen before and after mixing.',
       'Match the proton transfer on the bench to the particle that gained the white hydrogen.'
     ],
@@ -128,18 +128,18 @@ export const STAGES = [
       if (m.many) return { ok: false, msg: 'Only one proton moves in this reaction; put the other back.' };
       if (m.right) return { ok: true };
       const pr = pourRead(state.table, 'win');
-      if (!pr.poured) return { ok: false, msg: 'Pour $\\ce{HCl}$ into water first to see where the white hydrogens go.' };
+      if (!pr.poured) return { ok: false, msg: 'Mix $\\ce{HCl}$ with water first to see where the white hydrogens go.' };
       if (m.from === m.to) return { ok: false, msg: 'That proton starts on $\\ce{HCl}$. Move it to the particle that ends up holding it.' };
-      return { ok: false, msg: `In the window, the white hydrogens leave chlorine in ${pr.moved} of ${pr.units} pairs. Move a proton onto the particle that gained it.` };
+      return { ok: false, msg: `In the particle view, the white hydrogens leave chlorine in ${pr.moved} of ${pr.units} pairs. Move a proton onto the particle that gained it.` };
     },
     reward: {
       log: 'Each $\\ce{HCl}$ donated a proton to a water molecule.',
-      title: 'Handing Over a Proton',
+      title: 'Proton Transfer',
       body: 'Each $\\ce{HCl}$ passed a proton to water, making hydronium ($\\ce{H3O+}$) and leaving $\\ce{Cl-}$. A proton donor is a Brønsted–Lowry acid.',
       math: {
         find: 'the equation for what you just watched',
         steps: [
-          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'One $\\ce{HCl}$ hands its proton to one water: water becomes $\\ce{H3O+}$ and chlorine is left as $\\ce{Cl-}$.' },
+          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'One $\\ce{HCl}$ donates its proton to one water: water becomes $\\ce{H3O+}$ and chlorine is left as $\\ce{Cl-}$.' },
           { tex: '\\hl{\\ce{HCl -> H+ + Cl-}}', say: 'Chemists often leave the water out and write the proton as $\\ce{H+}$. It means the same reaction: in water, $\\ce{H+}$ is always riding on a water molecule as $\\ce{H3O+}$.' }
         ]
       }
@@ -153,7 +153,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give'] },
     predict: true,
     noTour: true,
-    prompt: 'When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is poured into water, what will it do?',
+    prompt: 'When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is added to water, what will it do?',
     widget,
     table: phTable({
       pieces: [
@@ -181,7 +181,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour ammonia into water and watch where the hydrogens go.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, mix ammonia with water and watch where the hydrogens go.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
@@ -191,7 +191,7 @@ export const STAGES = [
     get prompt() { return guessLine('When ammonia meets water, which particle gives up a proton and which takes it?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'base', solute: NH3, label: 'Particle window', w: 80, window: 60, mark: 'water', hideProducts: true, hideConc: true, runLabel: 'Pour NH₃' });
+      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'base', solute: NH3, label: 'Particle view', w: 80, window: 60, mark: 'water', hideProducts: true, hideConc: true, runLabel: 'Mix NH₃' });
       const b = bench(BENCH_NH3, { x: 116, y: 42 });
       return phTable({
         pieces: b.pieces,
@@ -200,7 +200,7 @@ export const STAGES = [
       }, { w: 148, h: 84 });
     })(),
     hints: [
-      'Watch water’s white hydrogens in the particle window after ammonia enters water.',
+      'Watch water’s white hydrogens in the particle view after ammonia enters water.',
       'Compare how many hydrogens one ammonia molecule holds before and after mixing.',
       'A particle that ends with one more hydrogen took a proton; the one that ends with one fewer gave it.'
     ],
@@ -210,9 +210,9 @@ export const STAGES = [
       if (m.many) return { ok: false, msg: 'Only one proton moves in this reaction; put the other back.' };
       if (m.right) return { ok: true };
       const pr = pourRead(state.table, 'win');
-      if (!pr.poured) return { ok: false, msg: 'Pour ammonia into water first to see which way the hydrogens move.' };
+      if (!pr.poured) return { ok: false, msg: 'Mix ammonia with water first to see which way the hydrogens move.' };
       if (m.from === m.to) return { ok: false, msg: 'That proton already belongs to that particle. Move a proton from one particle to the other.' };
-      return { ok: false, msg: `In the window, ${pr.moved} of ${pr.units} ammonia molecules gained a proton from water. Move the proton the other way.` };
+      return { ok: false, msg: `In the particle view, ${pr.moved} of ${pr.units} ammonia molecules gained a proton from water. Move the proton the other way.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -224,9 +224,9 @@ export const STAGES = [
         math: {
           find: 'the equation for what you just watched',
           steps: [
-            { tex: '\\ce{NH3 + H2O <=> NH4+ + OH-}', say: 'Water hands one proton to ammonia: ammonia becomes $\\ce{NH4+}$ and the water is left as $\\ce{OH-}$.' },
+            { tex: '\\ce{NH3 + H2O <=> NH4+ + OH-}', say: 'Water donates one proton to ammonia: ammonia becomes $\\ce{NH4+}$ and the water is left as $\\ce{OH-}$.' },
             { tex: '\\ce{H2O} - \\ce{H+} = \\hl{\\ce{OH-}}', say: 'The $\\ce{OH-}$ is what is left of a water after it gives up a proton. Ammonia has no $\\ce{OH-}$ of its own, yet it still makes the water basic.' },
-            { tex: '\\hl{\\ce{<=>}}', say: 'The double arrow means the proton can go back, so only some ammonia molecules hold one at any moment, as the window showed.' }
+            { tex: '\\hl{\\ce{<=>}}', say: 'The double arrow means the proton can go back, so only some ammonia molecules hold one at any moment, as the particle view showed.' }
           ]
         }
       };
@@ -292,11 +292,11 @@ export const STAGES = [
     id: 's5-both',
     title: 'Acting Both Ways',
     choice: { slot: 'both', options: ['c-HNOu8323', 'c-NHu8323', 'c-Hu8322O', 'c-NOu8323u8315', 'c-NHu8324u8314'] },
-    prompt: 'Which substance acts as an acid in one window and as a base in the other?',
+    prompt: 'Which substance acts as an acid in one solution and as a base in the other?',
     widget,
     table: (() => {
-      const a = pourFixture('winA', { x: 36, y: 40 }, { scene: 'acid', solute: HNO3, label: 'Nitric acid', w: 66, window: 54, mark: 'water', hideProducts: true, runLabel: 'Pour HNO₃' });
-      const b = pourFixture('winB', { x: 106, y: 40 }, { scene: 'base', solute: NH3, label: 'Ammonia', w: 66, window: 54, mark: 'water', hideProducts: true, runLabel: 'Pour NH₃' });
+      const a = pourFixture('winA', { x: 36, y: 40 }, { scene: 'acid', solute: HNO3, label: 'Nitric acid', w: 66, window: 54, mark: 'water', hideProducts: true, runLabel: 'Mix HNO₃' });
+      const b = pourFixture('winB', { x: 106, y: 40 }, { scene: 'base', solute: NH3, label: 'Ammonia', w: 66, window: 54, mark: 'water', hideProducts: true, runLabel: 'Mix NH₃' });
       return phTable({
         pieces: S5_CARDS.map((f, i) => formulaChip(`c-${slugOf(f)}`, f, { x: 16 + i * 22, y: 24 })),
         fixtures: [a, b],
@@ -304,31 +304,31 @@ export const STAGES = [
       }, { w: 142, h: 80 });
     })(),
     hints: [
-      'Pour both windows and watch the white hydrogens in each.',
-      'For each substance, ask whether it gains a proton, loses one, or appears in only one window.',
-      'The answer gains a proton in one window and loses one in the other.'
+      'Mix both solutions and watch the white hydrogens in each.',
+      'For each substance, ask whether it gains a proton, loses one, or appears in only one solution.',
+      'The answer gains a proton in one solution and loses one in the other.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'both');
       if (!c) return { ok: false, notYet: true, msg: 'Choose a formula.' };
       if (c.label === 'H₂O') return { ok: true };
       if (!pourRead(state.table, 'winA').poured || !pourRead(state.table, 'winB').poured) {
-        return { ok: false, msg: 'Pour both windows first to see which substance changes role between them.' };
+        return { ok: false, msg: 'Mix both solutions first to see which substance changes role between them.' };
       }
       const msg = {
-        'HNO₃': '$\\ce{HNO3}$ is in the first window only, and there it lost its hydrogen.',
-        'NH₃': '$\\ce{NH3}$ is in the second window only, and there it gained a hydrogen.',
-        'NO₃⁻': '$\\ce{NO3-}$ appears in the first window only, after mixing.',
-        'NH₄⁺': '$\\ce{NH4+}$ appears in the second window only, after mixing.'
+        'HNO₃': '$\\ce{HNO3}$ is in the first solution only, and there it lost its hydrogen.',
+        'NH₃': '$\\ce{NH3}$ is in the second solution only, and there it gained a hydrogen.',
+        'NO₃⁻': '$\\ce{NO3-}$ appears in the first solution only, after mixing.',
+        'NH₄⁺': '$\\ce{NH4+}$ appears in the second solution only, after mixing.'
       }[c.label];
       return { ok: false, msg };
     },
     reward: {
-      log: 'Water donated a proton in one window and accepted one in the other.',
+      log: 'Water donated a proton in one solution and accepted one in the other.',
       title: 'Amphoteric',
       body: 'Water accepted a proton from nitric acid and donated a proton to ammonia. A substance that can act as an acid or a base is amphoteric.',
       math: {
-        find: 'water’s role in each window',
+        find: 'water’s role in each solution',
         steps: [
           { tex: '\\ce{HNO3 + H2O -> NO3- + H3O+}', say: 'With nitric acid, water gains a proton and becomes $\\ce{H3O+}$: here water is the base.' },
           { tex: '\\hl{\\ce{NH3 + H2O <=> NH4+ + OH-}}', say: 'With ammonia, water loses a proton and becomes $\\ce{OH-}$: here water is the acid.' }
@@ -380,7 +380,7 @@ export const STAGES = [
           find: 'where $K_w$ comes from',
           key: [['K', 'the equilibrium constant you met in Teeter'], ['K_w', 'that constant for water ionizing itself']],
           steps: [
-            { tex: '\\ce{2H2O <=> H3O+ + OH-}', say: 'This is the reaction in the close-up: one water hands a proton to another.' },
+            { tex: '\\ce{2H2O <=> H3O+ + OH-}', say: 'This is the reaction in the close-up: one water donates a proton to another.' },
             { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{OH-}]}{[\\ce{H2O}]^2}}', say: 'Write its equilibrium constant as you would for any reaction: products over reactants.' },
             { tex: 'K_w = \\hl{[\\ce{H3O+}][\\ce{OH-}]}', say: 'Water is the liquid everything sits in, and pure liquids are left out of $K$, so only the two ions remain.' },
             { tex: '(1.0 \\times 10^{-7})(1.0 \\times 10^{-7}) = \\hl{1.0 \\times 10^{-14}}', say: 'In pure water the two ions come in pairs, so each is $1.0 \\times 10^{-7}\\text{ mol/L}$.' },
@@ -398,12 +398,12 @@ export const STAGES = [
     choice: { slot: 'verdict', options: ['v-proton', 'v-pair', 'v-nothing'] },
     briefing: {
       speaker: 'Vess',
-      body: 'Not every acid–base reaction moves a proton. Watch the gold lone pair (unshared electron pair) on $\\ce{NH3}$ when you pour.'
+      body: 'Not every acid–base reaction moves a proton. Watch the gold lone pair (unshared electron pair) on $\\ce{NH3}$ when you mix them.'
     },
     prompt: 'When $\\ce{BF3}$ gas is mixed with ammonia ($\\ce{NH3}$), what moves between the two particles?',
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 62, y: 36 }, { scene: 'lewis', label: 'Particle window', w: 116, window: 54, mark: 'pair', runLabel: 'Mix BF₃ with NH₃' });
+      const w = pourFixture('win', { x: 62, y: 36 }, { scene: 'lewis', label: 'Particle view', w: 116, window: 54, mark: 'pair', runLabel: 'Mix BF₃ with NH₃' });
       return phTable({
         pieces: [
           tag('v-proton', 'A proton', { x: 24, y: 20 }),
@@ -415,7 +415,7 @@ export const STAGES = [
       }, { w: 124, h: 72 });
     })(),
     hints: [
-      'Watch the particle window after pouring, comparing $\\ce{NH3}$ hydrogens against the gold lone pair.',
+      'Watch the particle view after mixing, comparing $\\ce{NH3}$ hydrogens against the gold lone pair.',
       'Compare where the hydrogens stay versus where the gold lone pair ends up.',
       'Look for which particle feature moves between nitrogen and boron to join the two molecules.'
     ],
@@ -424,9 +424,9 @@ export const STAGES = [
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'v-pair') return { ok: true };
       const pr = pourRead(state.table, 'win');
-      if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between $\\ce{BF3}$ and $\\ce{NH3}$.' };
-      if (c.id === 'v-proton') return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after mixing.' };
-      return { ok: false, msg: `In the window all ${pr.moved} of ${pr.units} pairs changed: each $\\ce{BF3}$ is now joined to an $\\ce{NH3}$.` };
+      if (!pr.poured) return { ok: false, msg: 'Mix the gases first to see what moves between $\\ce{BF3}$ and $\\ce{NH3}$.' };
+      if (c.id === 'v-proton') return { ok: false, msg: 'In the particle view every hydrogen of $\\ce{NH3}$ is still on the nitrogen after mixing.' };
+      return { ok: false, msg: `In the particle view all ${pr.moved} of ${pr.units} pairs changed: each $\\ce{BF3}$ is now joined to an $\\ce{NH3}$.` };
     },
     reward: {
       log: '$\\ce{BF3}$ accepted a lone pair from $\\ce{NH3}$; no proton moved.',
@@ -445,7 +445,7 @@ export const STAGES = [
 
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
-  title: 'The Handover',
+  title: 'Proton Transfer',
   body: 'An acid donates a proton to a base. Water can be either, and every acid leaves a conjugate base behind.'
 };
 

@@ -262,7 +262,7 @@ function crowdAndPull(ctx, w, h, t) {
   frame(ctx, 115, 160, bw, bw);
   const crowd = crowdOf(12, 41);
   drawCrowd(ctx, crowd, t * 9, 115, 160, bw, bw, bw * (0.07 + 0.08 * squeeze));
-  text(ctx, 'squeezed', 255, 470, { size: 22, color: C.dust });
+  text(ctx, 'compressed', 255, 470, { size: 22, color: C.dust });
   if (t > 0.6) text(ctx, `${sq.P >= sq.ideal ? '+' : '−'}${Math.round(Math.abs(sq.P / sq.ideal - 1) * 100)} %`, 255, 505, { size: 26, color: C.amber, weight: 700 });
   // Right: carbon dioxide cooled, its particles slowing and sticking together.
   const cool = ease(win(t, 0.35, 0.85));

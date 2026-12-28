@@ -102,7 +102,7 @@ export const STAGES = [
       encounter: {
         species: 'the lantern-eater',
         act: 'Trace Line',
-        intent: 'The eater drinks the lamp\'s glow, one coloured line at a time.',
+        intent: 'The eater absorbs the lamp\'s emission, one spectral line at a time.',
         hit: 'The eater loses the line it was feeding on and scatters into cold aurora.'
       },
       hints: [
@@ -148,8 +148,8 @@ export const STAGES = [
       encounter: {
         species: 'the lantern-eater',
         act: 'Match Light',
-        intent: 'The eater\'s shell clings to its electrons and gives them up only to the right light.',
-        hit: 'The shell gives way and the eater\'s glow drains into the ice.'
+        intent: 'The eater\'s shell holds onto its electrons and releases them only to the right light.',
+        hit: 'The shell gives way and the eater\'s emission fades into the ice.'
       },
       hints: [
         'Use the lamp slot and the speed meter under the tube.',
@@ -203,9 +203,9 @@ export const STAGES = [
       ],
       check(state) {
         const total = readOf(state.table, 'rack').total;
-        if (total < 8) return { ok: false, notYet: true, msg: 'Place all eight of oxygen\'s electrons on the shelf first.' };
+        if (total < 8) return { ok: false, notYet: true, msg: 'Place all eight of oxygen\'s electrons in the orbitals first.' };
         const v = state.table.fixtures.alone.dials.n.value;
-        if (!v) return { ok: false, notYet: true, msg: 'Set the marker to the number you found.' };
+        if (!v) return { ok: false, notYet: true, msg: 'Set the Unpaired dial to the number you found.' };
         if (v === MEASURED.O) return { ok: true };
         return { ok: false, msg: 'Check how many electrons sit alone in $2p$ when orbitals fill singly before pairing.' };
       },
@@ -291,7 +291,7 @@ export const STAGES = [
         hit: 'The absorbance is measured, and the eater has no shadow left to hide in.'
       },
       hints: [
-        'Use the dropper on the standards, "Record" for each, the straightedge, and the marker.',
+        'Use the dropper on the standards, "Record" for each, the straightedge, and the concentration dial.',
         'Place the straightedge across the standards\' points and find where the sealed sample\'s reading falls along the line.',
         'Use the line of standards to find the concentration (in mmol/L) whose reading matches the sealed sample.'
       ],
@@ -299,7 +299,7 @@ export const STAGES = [
         const v = markerRead(state.table, 'conc');
         if (v === 0) return { ok: false, notYet: true, msg: 'Set the concentration you read off the line.' };
         if (v === SEALED_CONC * 1000) return { ok: true };
-        return { ok: false, msg: 'The marker is not where the sealed sample\'s reading meets the line through the standards.' };
+        return { ok: false, msg: 'The concentration dial is not where the sealed sample\'s reading meets the line through the standards.' };
       },
       reward: {
         title: 'Absorbance Measures Concentration',

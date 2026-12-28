@@ -15,7 +15,7 @@
  */
 
 import * as THREE from 'three';
-import { PLATE_COLORS, mulberry32 } from '../../engine/plates.js';
+import { PLATE_COLORS, mulberry32, fillFit } from '../../engine/plates.js';
 import { drawMathText, hasCanvasMath } from '../../../ui/math-canvas.js';
 import { roundedSlab } from '../../engine/table-props.js';
 import { registerFixture, registerPiece } from './ph-registry.js';
@@ -61,7 +61,7 @@ export function put(ctx, s, x, y, size, { color = TEXT, align = 'center', weight
   font(ctx, size, weight);
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
   if (CHARGE_RE.test(str)) { chargeText(ctx, str, x, y, size, weight, align, maxW); return; }
-  if (maxW) ctx.fillText(str, x, y, maxW); else ctx.fillText(str, x, y);
+  if (maxW) fillFit(ctx, str, x, y, maxW); else ctx.fillText(str, x, y);
 }
 
 /* An ion's charge drawn as a real superscript: the label font has no superscript minus, so `ionText` writes "−", which would sit on the line
@@ -122,7 +122,7 @@ export function ball(ctx, x, y, r, ink, label = '', id = null) {
     ctx.strokeStyle = bright ? 'rgba(255,255,255,0.45)' : 'rgba(15,12,9,0.75)';
     ctx.strokeText(txt, x, y + 0.4, r * 1.85);
     ctx.fillStyle = bright ? '#17140f' : '#f5f0e6';
-    ctx.fillText(txt, x, y + 0.4, r * 1.85);
+    fillFit(ctx, txt, x, y + 0.4, r * 1.85);
     ctx.lineWidth = 1;
   }
 }
@@ -206,7 +206,7 @@ function paintFlask(ctx, f, state, b) {
     const right = p.dilute ? w - 20 : w - 4;
     put(ctx, `${pct.toFixed(1)}% ionized`, F.x(2), F.y(f.size.h - 6.5), F.size(4.2, 10), { align: 'left', color: AMBER, weight: 700, maxW: F.len(right - 2) });
   } else if (p.showCount) {
-    put(ctx, `${win.ionized} of ${win.units} ionized`, F.x(w - 2), F.y(8.2), F.size(2.8, 7.6), { align: 'right', color: AMBER, weight: 700 });
+    put(ctx, `${win.ionized} of ${win.units} ionized`, F.x(w - 2), F.y(8.2), F.size(2.8, 7.6), { align: 'right', color: AMBER, weight: 700, maxW: F.len(w - 5.5) - F.size(3.3, 8.2) * 0.6 * concText(p.solute.c).length });
   }
   // Legends removed across Verdigris: species are labeled directly on the particles.
   // The seat: the last reading the flask was given, until the meter is laid there.

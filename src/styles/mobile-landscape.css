@@ -35,6 +35,16 @@
   }
   .hud::after { display: none !important; }
 
+  /* Over a page that scrolls the bar gets its plate back, as it does upright (mobile.css). */
+  :root:has(.app-viewport > .m-info) .hud,
+  :root:has(.app-viewport > .screen-container:not(.m-chamber, .m-learn-quest, .m-landing)) .hud {
+    background: rgba(10, 9, 10, 0.97) !important;
+    border-bottom: 1px solid var(--border-durasteel) !important;
+  }
+
+  /* Pop-up messages: a short label under the name plate, clear of the sticks, never a band across the glass. */
+  .toast-container { top: 160px; right: auto; bottom: auto; left: max(12px, env(safe-area-inset-left)); max-width: 280px; }
+
   .hud-left {
     display: flex !important;
     align-items: center !important;
@@ -50,7 +60,7 @@
   .mobile-menu-btn {
     display: inline-flex !important;
     align-items: center;
-    gap: 6px;
+    gap: 12px;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -148,7 +158,6 @@
     width: min(300px, 60vw);
     background: rgba(14, 13, 18, 0.96);
     border-right: 1px solid var(--border-durasteel);
-    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.85), inset -1px 0 0 rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     z-index: 95;
@@ -160,7 +169,9 @@
     padding-bottom: max(0.4rem, env(safe-area-inset-bottom));
   }
 
+  /* The shadow comes with the menu: cast while it was shut, it darkened the first letters of every page. */
   .mobile-sidebar.open {
+    box-shadow: 10px 0 40px rgba(0, 0, 0, 0.85), inset -1px 0 0 rgba(255, 255, 255, 0.05);
     transform: translateX(0);
   }
 

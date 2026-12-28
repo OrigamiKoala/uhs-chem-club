@@ -31,6 +31,7 @@ export const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** The dark window a close-up is drawn in, with a steel edge; `liquid` fills it as water. */
 export function windowBox(ctx, F, x, y, w, h, liquid = WATER_INK) {
+  if (F.bodies) return;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(x), F.y(y), F.len(w), F.len(h));
   if (liquid) { ctx.fillStyle = liquid; ctx.fillRect(F.x(x + 0.4), F.y(y + 0.4), F.len(w - 0.8), F.len(h - 0.8)); }
   ctx.strokeStyle = STEEL; ctx.lineWidth = 1;
@@ -41,9 +42,13 @@ export function windowBox(ctx, F, x, y, w, h, liquid = WATER_INK) {
 export function dot(ctx, F, b, x, y, r, ink, label = '', o = {}) {
   const R = Math.max(1.4, F.len(r));
   if (!b.bodies) {
-    ctx.globalAlpha = o.alpha ?? 1;
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(x), F.y(y), R, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
+    if (ctx.__vesselDrive === true && (o.alpha ?? 1) >= 0.15) {
+      ctx.__ball(F.x(x), F.y(y), R, ink, label, o.id ?? null);
+    } else {
+      ctx.globalAlpha = o.alpha ?? 1;
+      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(x), F.y(y), R, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
   // At 3D On the particle stands up in glass at its own depth, so a label on the plate would point at the wrong place: the key names it.
   if (!label || b.bodies) return;

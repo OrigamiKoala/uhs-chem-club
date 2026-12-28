@@ -499,7 +499,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Only atoms on the third period or below have room for more than eight electrons, so sulfur holds twelve in $\\ce{SF6}$."
+      "explanation": "Only atoms in the third period or below can accommodate more than eight valence electrons, so sulfur holds twelve in $\\ce{SF6}$."
     },
     {
       "id": "q5-resonance#0",
@@ -512,7 +512,7 @@
         },
         {
           "id": "b",
-          "label": "The gauge is broken"
+          "label": "The meter is broken"
         },
         {
           "id": "c",
@@ -983,7 +983,7 @@
       "options": [
         {
           "id": "a",
-          "label": "Three, one for each arm"
+          "label": "Three, one for each bond"
         },
         {
           "id": "b",
@@ -1158,7 +1158,7 @@
       "options": [
         {
           "id": "a",
-          "label": "Its lone pair pushes the bonding pairs closer together"
+          "label": "Its lone pair repels the bonding pairs more strongly, closing the bond angle"
         },
         {
           "id": "b",
@@ -1823,7 +1823,7 @@
             ],
             "answer": "a",
             "hint": "A lone pair takes up more angular space than a bonding pair.",
-            "explain": "Lone-pair–bonding-pair repulsion is stronger than bonding-pair–bonding-pair repulsion, pushing the four basal fluorines slightly away from the lone pair (< $90^\\circ$)."
+            "explain": "Lone-pair–bonding-pair repulsion is stronger than bonding-pair–bonding-pair repulsion, deflecting the four basal fluorines slightly away from the lone pair (< $90^\\circ$)."
           }
         ],
         "finish": "Lewis electron counting gives the domains on the central atom, and VSEPR turns those domains into geometry and bond angles."

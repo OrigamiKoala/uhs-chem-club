@@ -70,9 +70,9 @@ const RAIL = (items, start, first, last) => ({ id: 'rail', at: { x: 49, y: 64 },
 /** The key the player's guess is kept under (`engine/predict.js`), and the cards it is chosen from. */
 const QUEST_KEY = 'unit03/q3-distance';
 const GUESSES = [
-  ['further', 'the triple bond sits further apart', ['Further apart', 'More pairs', 'crowd the gap']],
+  ['further', 'the triple bond sits further apart', ['Further apart', 'More pairs', 'fill the space']],
   ['same', 'the triple bond sits the same distance apart', ['The same distance', 'Both are carbon', 'atoms']],
-  ['closer', 'the triple bond sits closer together', ['Closer together', 'More pairs', 'pull harder']]
+  ['closer', 'the triple bond sits closer together', ['Closer together', 'More pairs', 'attract more']]
 ];
 
 export const STAGES = [
@@ -182,13 +182,13 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
-    title: 'Salt Strength',
+    title: 'Ionic Lattice Energy',
     briefing: {
       speaker: SPEAKER,
       see: 'coulomb-pull',
       parts: [
         { title: 'Coulomb\'s Law', body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.' },
-        { title: 'Heat', body: 'Heat makes ions shake about their places. Watch each card\'s two ions as the plate warms.' }
+        { title: 'Heat', body: 'Heat makes ions vibrate about their positions. Watch each card\'s two ions as the plate warms.' }
       ],
       body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.'
     },

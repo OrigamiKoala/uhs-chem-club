@@ -166,7 +166,7 @@ export class FormulaSlate {
     this.container.innerHTML = `
       <div class="lq-slate">
         <div class="lq-slate-head">
-          <span class="lq-slate-title">FORMULA SLATE</span>
+          <span class="lq-slate-title">FORMULA CALCULATOR</span>
           <span class="lq-slate-target">${renderMath(this.config.target || '')} ${this.resultUnit ? `[${renderMath(this.resultUnit)}]` : ''}</span>
         </div>
         <div class="lq-slate-body">

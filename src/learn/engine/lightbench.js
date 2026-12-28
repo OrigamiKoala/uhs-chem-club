@@ -495,7 +495,7 @@ function drawPhotocell(ctx, w, h, rig, cfg, o) {
     ctx.moveTo(tubeX + 4, gripY);
     ctx.lineTo(tubeX + 4 + w * 0.04, gripY);
     ctx.stroke();
-    plateText(ctx, cfg.namedWorkFunction ? 'WORK FUNCTION' : 'GRIP', tubeX + 4 + w * 0.02, gripY - 3, {
+    plateText(ctx, cfg.namedWorkFunction ? 'WORK FUNCTION' : 'WORK FN', tubeX + 4 + w * 0.02, gripY - 3, {
       align: 'center', size: Math.max(7, small * 0.72), color: PLATE_COLORS.amber, weight: 700
     });
 

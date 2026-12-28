@@ -38,7 +38,7 @@ const heatFlow = {
 
 const heatCapacity = {
   dur: 5,
-  alt: 'The same heat goes into a small pot of 50 g of water and a large pot of 200 g. The small pot\'s thermometer climbs four times as far: it has the smaller heat capacity.',
+  alt: 'The same heat goes into a small beaker of 50 g of water and a large beaker of 200 g. The small beaker\'s thermometer climbs four times as far: it has the smaller heat capacity.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const q = ph(p, 0.15, 0.8);
@@ -321,7 +321,7 @@ const leChatelierBounce = {
 
 const commonIonShift = {
   dur: 6,
-  alt: 'Extra blue ions pour into a saturated beaker of orange and blue ions above a solid crystal; the extra blue ions pair with orange ions and settle onto the bottom, visibly growing the solid crystal.',
+  alt: 'Extra blue ions enter a saturated beaker of orange and blue ions above a solid crystal; the extra blue ions pair with orange ions and precipitate onto the bottom, visibly growing the solid crystal.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const uPour = ph(p, 0.16, 0.46);

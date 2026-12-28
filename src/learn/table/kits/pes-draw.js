@@ -13,7 +13,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import {
   BINS, STACK, TICKS, stripOf, tickAt, chamberRead, buildRead, printOf, binOf, writtenRead, markerRead, shellsOf, seatedIn
 } from './pes-read.js';
@@ -37,7 +37,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 function well(ctx, x, y, w, h) {

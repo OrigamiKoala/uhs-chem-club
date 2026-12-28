@@ -66,7 +66,7 @@ function paintCharge(ctx, f, state, b) {
       if (stuck) u += Math.sin(clock * 10 + j) * 0.006;
       const a = sx[giver]; const c = sx[1 - giver];
       const x = a + (c - a) * u;
-      dot(ctx, F, b, x, wy, 0.5, E_INK);
+      dot(ctx, F, b, x, wy, 0.5, E_INK, 'e⁻', { id: 900 + j });
     }
   }
   // each beaker: its strip at the outer side, its ions in partners
@@ -92,30 +92,32 @@ function paintCharge(ctx, f, state, b) {
     const cols = 4; const rows = Math.ceil(groups.length / cols);
     const cw = area.w / cols; const ch = area.h / Math.max(3, rows);
     let leftover = 0;
+    const sid = (i + 1) * 1000;
     groups.forEach((g, k) => {
       const c = k % cols; const rr = Math.floor(k / cols);
       const jx = Math.sin(clock * 0.9 + k * 1.3) * 0.35; const jy = Math.cos(clock * 0.8 + k * 2.1) * 0.3;
       const cx = area.x + (c + 0.5) * cw + jx; const cy = area.y + (rr + 0.5) * ch + jy;
       const mInk = ION[m]; const sInk = ION.so4;
-      if (g.kind === 'pair') { dot(ctx, F, b, cx - R * 0.95, cy, R, mInk, '+'); dot(ctx, F, b, cx + R * 0.95, cy, R * 1.1, sInk, '−'); }
-      else if (g.kind === 'loneM') { dot(ctx, F, b, cx, cy, R, mInk, '+'); ringAt(ctx, F, cx, cy, R * 1.7); leftover += 2; }
-      else if (g.kind === 'loneS') { dot(ctx, F, b, cx, cy, R * 1.1, sInk, '−'); ringAt(ctx, F, cx, cy, R * 1.8); leftover -= 2; }
-      else if (g.kind === 'trioA') { dot(ctx, F, b, cx, cy, R, mInk, '+'); dot(ctx, F, b, cx - R * 1.6, cy + 0.6, R * 0.8, ION.no3, '−'); dot(ctx, F, b, cx + R * 1.6, cy + 0.6, R * 0.8, ION.no3, '−'); }
-      else if (g.kind === 'trioC') { dot(ctx, F, b, cx, cy, R * 1.1, sInk, '−'); dot(ctx, F, b, cx - R * 1.6, cy + 0.6, R * 0.8, ION.k, '+'); dot(ctx, F, b, cx + R * 1.6, cy + 0.6, R * 0.8, ION.k, '+'); }
+      const gid = sid + k * 8;
+      if (g.kind === 'pair') { dot(ctx, F, b, cx - R * 0.95, cy, R, mInk, '+', { id: gid }); dot(ctx, F, b, cx + R * 0.95, cy, R * 1.1, sInk, '−', { id: gid + 1 }); }
+      else if (g.kind === 'loneM') { dot(ctx, F, b, cx, cy, R, mInk, '+', { id: gid }); ringAt(ctx, F, cx, cy, R * 1.7); leftover += 2; }
+      else if (g.kind === 'loneS') { dot(ctx, F, b, cx, cy, R * 1.1, sInk, '−', { id: gid + 1 }); ringAt(ctx, F, cx, cy, R * 1.8); leftover -= 2; }
+      else if (g.kind === 'trioA') { dot(ctx, F, b, cx, cy, R, mInk, '+', { id: gid }); dot(ctx, F, b, cx - R * 1.6, cy + 0.6, R * 0.8, ION.no3, '−', { id: gid + 2 }); dot(ctx, F, b, cx + R * 1.6, cy + 0.6, R * 0.8, ION.no3, '−', { id: gid + 3 }); }
+      else if (g.kind === 'trioC') { dot(ctx, F, b, cx, cy, R * 1.1, sInk, '−', { id: gid + 1 }); dot(ctx, F, b, cx - R * 1.6, cy + 0.6, R * 0.8, ION.k, '+', { id: gid + 4 }); dot(ctx, F, b, cx + R * 1.6, cy + 0.6, R * 0.8, ION.k, '+', { id: gid + 5 }); }
     });
     // the exchange happening now: an atom leaving the anode strip as an ion, or an ion going onto the cathode strip
-    if (r.ran) times.forEach(t0 => {
+    if (r.ran) times.forEach((t0, ti) => {
       const k = (t - (t0 - 0.7)) / 0.7;
       if (k <= 0 || k >= 1) return;
       const e = ease(k);
       const ax = stx + (i ? -1 : 1) * 1.6; const ay = box.y + box.h * 0.35;
       const far = { x: area.x + area.w / 2, y: area.y + area.h * 0.7 };
-      if (anode) dot(ctx, F, b, ax + (far.x - ax) * e, ay + (far.y - ay) * e, R, ION[m], '+');
-      else dot(ctx, F, b, far.x + (ax - far.x) * e, far.y + (ay - far.y) * e, R, ION[m], '+');
+      if (anode) dot(ctx, F, b, ax + (far.x - ax) * e, ay + (far.y - ay) * e, R, ION[m], '+', { id: sid + 500 + ti * 4 });
+      else dot(ctx, F, b, far.x + (ax - far.x) * e, far.y + (ay - far.y) * e, R, ION[m], '+', { id: sid + 500 + ti * 4 });
       if (bridged) {
         // bridge ions step out of the tube's end into this beaker
         const tx = i ? bx1 : bx0;
-        for (let j = 0; j < 2; j++) dot(ctx, F, b, tx + (far.x - tx) * e * 0.6, by + 5 + (far.y - by - 5) * e * 0.6 + j * 1.6, R * 0.8, anode ? ION.no3 : ION.k, anode ? '−' : '+');
+        for (let j = 0; j < 2; j++) dot(ctx, F, b, tx + (far.x - tx) * e * 0.6, by + 5 + (far.y - by - 5) * e * 0.6 + j * 1.6, R * 0.8, anode ? ION.no3 : ION.k, anode ? '−' : '+', { id: sid + 501 + ti * 4 + j });
       }
     });
     const lv = leftover;

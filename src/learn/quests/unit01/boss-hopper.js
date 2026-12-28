@@ -136,13 +136,13 @@ export const STAGES = [
     table: atomTable({
       ...fit(114, 63),
       pieces: [
-        { id: 'refc', kind: 'nucleus', label: 'CORE MIDDLE', at: { x: 13, y: 10 }, fixed: true, props: { p: 6, n: 6 } },
-        { id: 'refe', kind: 'specimen', label: 'CORE OUTSIDE', at: { x: 35, y: 10 }, fixed: true, props: { p: 6, n: 6, rings: [2, 4], needle: true } },
+        { id: 'refc', kind: 'nucleus', label: 'CORE NUCLEUS', at: { x: 13, y: 10 }, fixed: true, props: { p: 6, n: 6 } },
+        { id: 'refe', kind: 'specimen', label: 'CORE SHELLS', at: { x: 35, y: 10 }, fixed: true, props: { p: 6, n: 6, rings: [2, 4], needle: true } },
         ...heap()
       ],
       zones: {
         trays: [
-          { ...trayAt('core', 'The middle', 24, 39, 12, 12), spot: true },
+          { ...trayAt('core', 'Nucleus', 24, 39, 12, 12), spot: true },
           { ...trayAt('out', '', 24, 39, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
         ]
       },
@@ -161,14 +161,14 @@ export const STAGES = [
       const t = state.table;
       const p = count(t, 'tray:core', 'proton');
       const e = count(t, 'tray:out', 'electron');
-      if (p + e === 0) return { ok: false, notYet: true, msg: 'The atom is still empty. Drag protons into the middle and electrons outside.' };
+      if (p + e === 0) return { ok: false, notYet: true, msg: 'The atom is still empty. Drag protons into the nucleus and electrons onto the shells.' };
       if (p !== 6) return { ok: false, msg: 'Your protons do not match the sealed core\'s.' };
       if (e !== p) return { ok: false, msg: 'Your charge meter does not read 0.' };
       return { ok: true };
     },
     hints: [
       'Use the particles, the two trays and the charge meter.',
-      'Count the protons in the middle of the sealed core and the electrons on its rings, then compare the two counts.',
+      'Count the protons in the nucleus of the sealed core and the electrons in its shells, then compare the two counts.',
       'A neutral atom balances its charge, and the atomic number is the count of protons.'
     ],
     reward: {
@@ -233,7 +233,7 @@ export const STAGES = [
         props: { bins: [{ mass: 10, n: 8 }, { mass: 11, n: 32 }], note: '40 atoms' }
       }],
       zones: {
-        slots: [{ id: 'chute', label: 'Chute', at: { x: 13, y: 12 }, size: { w: 20, h: 17 } }],
+        slots: [{ id: 'chute', label: 'Inlet', at: { x: 13, y: 12 }, size: { w: 20, h: 17 } }],
         trays: [
           { id: 'boron', label: 'Boron 10.8', at: { x: 45, y: 64 }, size: { w: 38, h: 24 }, cell: 19 },
           { id: 'neon', label: 'Neon 20.2', at: { x: 84, y: 64 }, size: { w: 38, h: 24 }, cell: 19 },
@@ -249,7 +249,7 @@ export const STAGES = [
     encounter: {
       species: 'the hopper',
       act: 'Test Slag',
-      intent: 'Pulverized isotope slag rattles down the sorting chute.'
+      intent: 'Pulverized isotope slag enters the sample inlet.'
     },
     check(state) {
       const here = trayOf(state.table, 'slag');
@@ -273,14 +273,14 @@ export const STAGES = [
   {
     id: 'phase5',
     title: 'Phase 5 · Swarm Mass',
-    prompt: 'How many moles of carbon are in the sealed drum?',
+    prompt: 'How many moles of carbon are in the sealed sample?',
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
       bounds: { w: 138, h: 72 },
       counters: { R: { label: 'ATOMS' } },
-      refCrate: crate('drum', 'DRUM', { x: 0, y: 0 }, { species: 'carbon', grams: 24, sealed: true, note: 'carbon' }),
-      drum: { label: 'Carbon scoops', what: 'carbon', amount: 60 },
+      refCrate: crate('drum', 'SAMPLE', { x: 0, y: 0 }, { species: 'carbon', grams: 24, sealed: true, note: 'carbon' }),
+      drum: { label: '1 mol carbon', what: 'carbon', amount: 60 },
       steps: { carbon: 12 },
       capacity: 36,
       balanceAt: { x: 58, y: 18 },
@@ -293,30 +293,30 @@ export const STAGES = [
     foes: HOPPER_FOE,
     encounter: {
       species: 'the hopper',
-      act: 'Weigh Drum',
-      intent: 'The hopper ejects a sealed drum of carbon soot.'
+      act: 'Weigh Sample',
+      intent: 'The hopper ejects a sealed sample of carbon.'
     },
     check(state) {
       const t = state.table;
       const bal = balanceRead(t, 'balance');
       const scoops = (t.zones.containers['pan-r'].contents.carbon || 0) / 12;
-      if (scoops === 0) return { ok: false, notYet: true, msg: 'The right pan is empty. Pour a scoop of carbon onto it.' };
+      if (scoops === 0) return { ok: false, notYet: true, msg: 'The right pan is empty. Add a 1 mol sample of carbon to it.' };
       if (!bal.level) {
         return { ok: false, msg: bal.lean < 0
-          ? 'The drum is the heavier pan.'
-          : 'The scoops on the right are the heavier pan.' };
+          ? 'The sealed sample is the heavier pan.'
+          : 'The carbon samples on the right are the heavier pan.' };
       }
       return { ok: true };
     },
     hints: [
-      'Use the scoops and the right pan.',
-      'Each scoop is one mole of carbon, and the beam is level when both pans have the same mass.',
-      'Count the scoops on the right pan at the moment the beam is level.'
+      'Use the 1 mol carbon samples and the right pan.',
+      'Each sample added is one mole of carbon, and the beam is level when both pans have the same mass.',
+      'Count the 1 mol samples on the right pan when the beam is level.'
     ],
     reward: {
       title: 'The Hopper Falls',
-      body: 'Two scoops of one mole each balance the drum, so 24 g of carbon is 2 mol.',
-      log: 'The Hopper dispersed. Foreign slag recovered from the chute.'
+      body: 'Two 1 mol samples balance the sealed sample, so 24 g of carbon is 2 mol.',
+      log: 'The Hopper dispersed. Foreign slag recovered from the inlet.'
     }
   }
 ];

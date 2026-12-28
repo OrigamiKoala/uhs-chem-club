@@ -1,0 +1,9 @@
+{
+ "fps": 24,
+ "loops": {
+  "learn": { "shot": "learn:system", "size": [1600, 400], "dur": 14, "join": 1.5, "still": 5 },
+  "practice": { "shot": "practice:titration", "size": [1600, 400], "dur": 5, "join": 0, "still": 3 },
+  "vess-talk": { "shot": "vess:talk", "size": [512, 384], "dur": 8, "join": 0, "still": 0 },
+  "vess-idle": { "shot": "vess:idle", "size": [512, 384], "dur": 8, "join": 0, "still": 0 }
+ }
+}

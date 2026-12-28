@@ -20,9 +20,9 @@ import { demoFor } from './tour-demo.js';
 
 /** What a dial does, by its label. */
 const DIAL = {
-  Power: 'The "Power" dial sets how much the lens magnifies: a higher power shows a smaller part of the sample, but bigger.',
-  Fulcrum: 'The "Fulcrum" dial slides the pivot the beam rests on along the ruler. The beam lies flat when the weight on both sides of the pivot is equal.',
-  Bin: 'The "Bin" dial picks which bin to look at.',
+  Power: 'The "Power" dial sets how much the microscope magnifies: a higher power shows a smaller part of the sample, larger.',
+  Fulcrum: 'The "Pivot" dial slides the balance point along the ruler. The beam lies flat when the mass on both sides balances.',
+  Bin: 'The "Channel" dial selects which channel to inspect.',
   'Heavy atoms': 'The "Heavy atoms" dial sets how many of the atoms are the heavier kind; the rest are the lighter kind.',
   Protons: 'The "Protons" dial sets the number of protons you think the unmeasured card has.',
   Moles: 'The "Moles" dial is where you enter the number you worked out.'
@@ -33,19 +33,19 @@ const DIAL = {
  * `dials: false` means the text already covers the fixture's dials.
  */
 const FIXTURE = {
-  scope: { title: 'Lens & Power', dials: false, text: 'The lens magnifies whatever dish it sits on, far past any real microscope. Drag it onto a dish, then turn "Power" to zoom. Each step up shows a smaller part of the sample, larger.' },
-  reader: { title: 'Scale', text: 'The scale measures the mass of a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
+  scope: { title: 'Microscope & Power', dials: false, text: 'The microscope magnifies whatever sample well it sits on. Drag it onto a sample well, then turn "Power" to zoom. Each step up shows a smaller part of the sample, larger.' },
+  reader: { title: 'Balance', text: 'The balance measures the mass of a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
   beam: { title: 'Beam & detectors', text: 'The beam fires fast particles at a thin foil, and the detectors around it count where each one lands. Press "{run}" to fire a burst. The Ahead, Side and Back counts say how many went straight on, were nudged aside, or bounced back.' },
   field: { title: 'Charged plates', text: 'Two charged plates, + on one side and − on the other. Drag particles onto the bed between them, then press "{run}". Watch which particles are pulled sideways and which go straight.' },
   needle: { title: 'Charge meter', text: 'The charge meter adds up every charge on the atom: +1 for each proton, −1 for each electron. Watch it as you add or take away particles. A reading of zero means the charges cancel.' },
   mass: { title: 'Mass counter', text: 'The mass counter counts 1 for each proton and each neutron; electrons are too light to count. Watch it as you add particles to the middle. Its reading is the total of protons and neutrons.' },
   tester: { title: 'Electron transfer test', text: 'The test brings a partner atom up to the {item} in its slot and shows what happens to the outer shell. Drag a {item} into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
   'cards:tester': { title: 'Electron transfer test', text: 'The test brings a partner atom up to the element on the card in its slot. Drag a card into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
-  stamp: { title: 'Stamp', dials: false, text: 'Set the "Protons" dial for the unmeasured card.' },
-  assay: { title: 'Mass spectrometer', text: 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample onto the chute, then press "{run}". Each bar is one mass, and its height is how many atoms had it.' },
-  coder: { title: 'Code reader', dials: false, text: 'Pick a "Bin", then press "{run}" to read its element.' },
+  stamp: { title: 'Charge probe', dials: false, text: 'Set the "Protons" dial for the unmeasured card.' },
+  assay: { title: 'Mass spectrometer', text: 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample into the inlet, then press "{run}". Each bar is one mass, and its height is how many atoms had it.' },
+  coder: { title: 'Element analyzer', dials: false, text: 'Pick a "Channel", then press "{run}" to read its element.' },
   balance: { title: 'Balance', text: 'Two pans on one beam. Drag items onto the pans. The beam lies level when both pans hold the same mass and dips on the heavier side.' },
-  scale: { title: 'Scale', text: 'The scale has a mass of whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
+  scale: { title: 'Balance', text: 'The balance measures the mass of whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
   mixer: { title: 'Mix', text: 'A pan holding two kinds of atom, one heavier than the other. Change the mix with its dial. The total mass on the pan changes with how many are the heavier kind.' },
   spectrum: { title: 'Mass spectrum', dials: false, text: 'The spectrometer\'s count drawn as bars: mass along the bottom, percent of the atoms up the side. A tall bar means many of the atoms have that mass.' },
   tally: { title: 'Tally', dials: false, text: 'Set the "Moles" dial to your answer.' },
@@ -54,22 +54,22 @@ const FIXTURE = {
 
 /** A kind of piece, by `kind`: [title, text, optional (table) => extra sentence]. Only tool-like pieces get a step. */
 const PIECE = {
-  dish: ['Sample dishes', 'Each dish holds one sample. Drag the lens onto a dish to look inside it.'],
-  lens: ['Lens', 'The lens magnifies the dish it sits on. Drag it onto a dish, then turn its power up.'],
-  cutter: ['Break bonds', 'This tool breaks every bond in the dish it is laid on. Drag it onto a dish. Compare the picture before and after to see what came apart.'],
+  dish: ['Sample wells', 'Each sample well holds one sample. Drag the microscope onto a sample well to look inside it.'],
+  lens: ['Microscope', 'The microscope magnifies the sample well it sits on. Drag it onto a sample well, then turn its power up.'],
+  cutter: ['Break bonds', 'This tool breaks every bond in the sample well it is laid on. Drag it onto a sample well. Compare the picture before and after to see what came apart.'],
   atom: ['Atoms', 'Loose atoms to build with. Drag one atom onto another to join them with a bond; tap a bond to break it.'],
   proton: ['Particles', 'Loose particles from the trays. Drag a particle onto the atom to add it, or off the atom to take it away. Watch the meters change as you do.'],
   neutron: null,
   electron: null,
-  nucleus: ['Nucleus', 'The nucleus sits in the middle of the atom. Each + disc in it is a proton.'],
+  nucleus: ['Nucleus', 'The nucleus sits in the middle of the atom. Each + sphere in it is a proton.'],
   specimen: ['Atom samples', 'Atoms to sort. Drag each sample into the tray that matches it.'],
   speck: ['Particles', 'Particles taken out of a nucleus. Test them between the plates, then drag each one into the tray it belongs in.'],
   model: null,
   detector: ['Detectors', 'A detector counts every particle that lands on it.'],
-  ion: ['Ion tiles', 'Each tile is one ion, with its charge printed on it. Drag tiles onto the pad. The pad\'s meter adds the charges of every tile on it.'],
+  ion: ['Ion cards', 'Each card is one ion, with its charge printed on it. Drag cards onto the pad. The pad\'s meter adds the charges of every card on it.'],
   element: ['Element cards', 'Each card is one element: its symbol, its atomic number (the number of protons) and its outer-shell electrons as dots. Drag a card to move it.'],
-  sample: ['Samples', 'Samples to test. Drag a sample onto the chute to run it.'],
-  crate: ['Drums', 'Sealed drums of one substance, named on the label. Drag a drum onto a pan or the scale to weigh it.'],
+  sample: ['Samples', 'Samples to test. Drag a sample into the inlet to run it.'],
+  crate: ['Samples', 'Sealed samples of one substance, named on the label. Drag a sample onto a pan or the balance to measure its mass.'],
   token: null,
   /* ---- LIGAR (unit03) ---- */
   guess: null
@@ -265,7 +265,7 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
   }
 
   const drum = Object.values(table.zones?.containers || {}).find(z => z.id === 'drum');
-  if (drum) add('drum', drum.label || 'Drum', 'Click the drum, then click the empty pan to transfer.', { drum: drum.id });
+  if (drum) add('drum', drum.label || 'Sample', 'Click the sample, then click the empty pan to transfer.', { drum: drum.id });
 
   for (const t of table.tools || []) {
     const entry = TOOL[t];

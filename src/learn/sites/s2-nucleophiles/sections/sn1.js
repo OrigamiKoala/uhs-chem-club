@@ -106,7 +106,7 @@ export default {
       prompt: 'This alcohol becomes a bromide in strong acid. Draw all three steps.',
       answer: { steps: [[{ from: 'a.O1:lp', to: 'h.H1' }, { from: 'h.Br1-h.H1', to: 'h.Br1' }], go('a.C3', 'a.O1'), [{ from: 'h.Br1:lp', to: 'a.C3' }]] },
       misses: [
-        { when: { step: 0, from: 'a.C3-a.O1' }, msg: 'That would send out $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
+        { when: { step: 0, from: 'a.C3-a.O1' }, msg: 'That would expel $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
         { when: p => p.arrows.length === 1 && p.arrows[0].to === 'h.H1', msg: 'Hydrogen would now have two bonds, and it can hold only one.' },
         { when: { step: 1, to: 'a.C3' }, msg: 'Three carbon groups block the way to that carbon. Something has to leave before anything can attack.' }
       ],

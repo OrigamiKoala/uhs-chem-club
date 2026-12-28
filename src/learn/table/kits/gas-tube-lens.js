@@ -12,7 +12,7 @@
  * balls and sticks (`dressTubeLens`). Every place is a function of the clock, so reduced motion is one still frame.
  */
 
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { paintMolGlyph } from '../../engine/molglyph.js';
 import { ParticleField, hashUnit } from '../../engine/gas-particles.js';
 import { GASES } from '../../engine/gasdata.js';
@@ -111,7 +111,7 @@ export function paintTubeLens(ctx, f, r, b, { fa, fb, gated }) {
       else { ctx.fillStyle = GAS_COL[kind === 'a' ? 0 : 1]; if (kind === 'a') ctx.arc(x, ky, rad, 0, Math.PI * 2); else ctx.rect(x - rad, ky - rad, rad * 2, rad * 2); ctx.fill(); }
     }
     ctx.fillStyle = PLATE_COLORS.dust;
-    ctx.fillText(word, x + rad * 2.4, ky, step - rad * 4);
+    fillFit(ctx, word, x + rad * 2.4, ky, step - rad * 4);
   });
 }
 

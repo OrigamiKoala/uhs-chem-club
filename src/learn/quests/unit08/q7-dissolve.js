@@ -96,7 +96,7 @@ export const STAGES = [
     id: 's1-limit',
     title: 'Adding Solid',
     briefing: { speaker: 'Vess', body: 'A solution that holds as much dissolved salt as it can at that temperature is saturated: any more solid stays undissolved.' },
-    prompt: 'After how many scoops of $\\ce{CaF2}$ is the water saturated?',
+    prompt: 'After how many solid additions of $\\ce{CaF2}$ is the water saturated?',
     widget,
     table: pansTable({
       fixtures: [
@@ -105,16 +105,16 @@ export const STAGES = [
       ]
     }, { w: 124, h: 82, recorder: { at: { x: 121.4, y: 80.5 }, size: { w: 4, h: 2.4 } } }),
     hints: [
-      'Look at the two ion meters, the beaker floor and the close-up of the crystal after each scoop.',
-      'Watch the two ion meters and the solid collecting on the bottom after each scoop.',
-      'Stop once a new scoop leaves both ion meters unchanged.'
+      'Look at the two ion meters, the beaker floor and the close-up of the crystal after each addition.',
+      'Watch the two ion meters and the solid collecting on the bottom after each addition.',
+      'Stop once a new solid addition leaves both ion meters unchanged.'
     ],
     check(state) {
       const r = beakerRead(state.table, 'jar');
       if (r.n === 0) return { ok: false, notYet: true, msg: 'Add solid to the beaker first.' };
       const prev = read(S1_SALT, (r.n - 1) * SCOOP * r.s0);
       if (r.n >= 2 && r.dissolved > 0 && prev.dissolved === r.dissolved) return { ok: true };
-      return { ok: false, msg: `That scoop still dissolved ([${ionText(r.S.cation)}] rose from ${sci(prev.cat)} to ${sci(r.cat)} mol/L). Keep adding until extra solid sits on the bottom without raising the meters.` };
+      return { ok: false, msg: `That solid addition still dissolved ([${ionText(r.S.cation)}] rose from ${sci(prev.cat)} to ${sci(r.cat)} mol/L). Keep adding until extra solid sits on the bottom without raising the meters.` };
     },
     reward: {
       log: 'The meters stopped rising once solid stayed on the floor.',

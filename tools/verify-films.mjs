@@ -7,11 +7,14 @@
  * Warns, without failing, when a world's shape has changed since its film was shot: making one takes about 15 minutes,
  * so do it once the world is finished rather than after every edit. `--strict` makes that a failure too.
  *
+ * The page loops (`public/loops/`, listed in `src/ui/loops.json`) are held to the same: present, the right length and size, light, and
+ * made from their present shot file.
+ *
  * Every message names the command that puts it right. Run with `npm run verify:films`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { FILMS, FPS, VIDEO_DIR, durationOf, readStamps, staleReason } from './briefing-films/stamp.mjs';
+import { FILMS, FPS, LOOPS, LOOP_DIR, LOOP_FPS, VIDEO_DIR, durationOf, loopStale, readLoopStamps, readStamps, staleReason } from './briefing-films/stamp.mjs';
 
 const strict = process.argv.includes('--strict');
 let failures = 0;
@@ -64,5 +67,24 @@ for (const id of Object.keys(FILMS)) {
 for (const f of fs.existsSync(VIDEO_DIR) ? fs.readdirSync(VIDEO_DIR) : []) {
   if (/\.(mp4|jpg)$/.test(f) && !FILMS[f.replace(/\.\w+$/, '')]) fail(`public/briefings/${f} belongs to no film in films.json`);
 }
+
+const loopStamps = readLoopStamps();
+let loopBytes = 0;
+for (const [id, spec] of Object.entries(LOOPS)) {
+  const again = `Make it: node tools/briefing-films/make-loops.mjs ${id}`, file = path.join(LOOP_DIR, `${id}.mp4`);
+  if (!fs.existsSync(file)) { fail(`${id}: public/loops/${id}.mp4 is missing. ${again}`); continue; }
+  if (!fs.existsSync(path.join(LOOP_DIR, `${id}.jpg`))) fail(`${id}: its poster public/loops/${id}.jpg is missing. ${again}`);
+  const v = mp4(file);
+  loopBytes += v.bytes;
+  if (Math.abs((v.seconds || 0) - spec.dur) > 2 / LOOP_FPS) fail(`${id}: the loop runs ${v.seconds?.toFixed(2)} s and loops.json says ${spec.dur} s. ${again}`);
+  if (v.width !== spec.size[0] || v.height !== spec.size[1] || v.codec !== 'avc1') fail(`${id}: the loop is ${v.width} x ${v.height} ${v.codec}, not ${spec.size.join(' x ')} avc1. ${again}`);
+  if (v.order.indexOf('moov') > v.order.indexOf('mdat')) fail(`${id}: the loop cannot start until all of it has loaded (moov after mdat). ${again}`);
+  if (v.bytes > 4e6) fail(`${id}: ${(v.bytes / 1e6).toFixed(1)} MB is too heavy for the top of a page (4 MB at most).`);
+  const why = loopStale(id, loopStamps);
+  if (why) fail(`${id}: ${why}. ${again}`);
+}
+for (const f of fs.existsSync(LOOP_DIR) ? fs.readdirSync(LOOP_DIR) : []) {
+  if (/\.(mp4|jpg)$/.test(f) && !LOOPS[f.replace(/\.\w+$/, '')]) fail(`public/loops/${f} belongs to no loop in loops.json`);
+}
 if (failures) { console.error(`verify-films: ${failures} problem(s)`); process.exit(1); }
-console.log(`  ok   ${good} briefing films, ${(bytes / 1e6).toFixed(0)} MB, each the length of its shot list`);
+console.log(`  ok   ${good} briefing films, ${(bytes / 1e6).toFixed(0)} MB, each the length of its shot list; ${Object.keys(LOOPS).length} page loops, ${(loopBytes / 1e6).toFixed(1)} MB`);

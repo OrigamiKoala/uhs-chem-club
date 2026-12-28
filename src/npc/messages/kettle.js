@@ -29,7 +29,7 @@ export const MESSAGES = [
     fromRole: 'Ore loader',
     subject: 'Loading ramp is open again',
     body: [
-      'Weighing things before and after stopped inspectors from accusing my crew of swapping rock sacks for gravel. Carts rolled smoothly all morning, and my cousin got his truck back.',
+      'Measuring mass before and after stopped inspectors from accusing my crew of swapping rock sacks for gravel. Carts rolled smoothly all morning, and my cousin got his truck back.',
       'My savings for a truck of my own are back on track. Thank you for standing up for honest workers.'
     ],
     signoff: 'Nils Corran'

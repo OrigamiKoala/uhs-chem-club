@@ -194,9 +194,9 @@ export const STAGES = [
       choice: { slot: 'ans', options: ['both', 'part', 'wave'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'Fire single shots to watch individual electron hits, then switch the exposure up to 500 to see the overall pattern that builds up.'
+        body: 'Record single detections to watch individual electron hits, then switch the exposure up to 500 to see the overall pattern that builds up.'
       },
-      prompt: 'From single hits and the 500-shot pattern, how does an electron behave?',
+      prompt: 'From single hits and the 500-detection pattern, how does an electron behave?',
       widget,
       table: cloudTable({
         bounds: { w: 136, h: 74 },
@@ -212,7 +212,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Press "Measure" at 1 shot to see a single dot land, then turn Exposure to 500 and press "Measure" again.',
+        'Press "Measure" at 1 detection to see a single dot land, then turn Exposure to 500 and press "Measure" again.',
         'Notice that each individual measurement is a single localized point, while hundreds of measurements form concentric wave-like rings.',
         'Pick the answer that covers both the single hits, like a particle, and the pattern of many hits, like a wave.'
       ],

@@ -60,7 +60,8 @@ export const BANNED = [
   { re: /\b(pans?|pots?|rigs?|crates?|drums?|holders?|slates?)\b/i, use: 'a real lab name', why: 'fiction name' },
   // "gauge" alone for a pressure gauge, and "the press" for the piston and tank.
   { re: /(?<![Pp]ressure )\bgauges?\b/, use: 'pressure gauge', why: 'vague word' },
-  { re: /\bthe press\b/i, use: 'the piston', why: 'fiction name' }
+  { re: /\bthe press\b/i, use: 'the piston', why: 'fiction name' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['grip', 'push', 'room', 'reader'];

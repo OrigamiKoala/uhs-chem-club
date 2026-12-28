@@ -352,8 +352,8 @@ export const CREW = Object.freeze([
         id: 'help',
         when: { beforeBench: 'q6-real' },
         ask: 'What keeps the cargo tanks grounded?',
-        say: [          'Our quick rule broke once the tank got squeezed tight. We need real gas numbers before I strap it aboard.',
-          'Check the squeezed tank so I can fly this run safely.'
+        say: [          'Our quick rule broke once the gas was tightly compressed. We need real gas numbers before I strap it aboard.',
+          'Check the compressed tank so I can fly this run safely.'
         ]
       },
       {

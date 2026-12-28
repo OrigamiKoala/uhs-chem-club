@@ -58,7 +58,6 @@ export function renderInbox(container) {
       `;
     }
     return pageHeader({
-      art: '/art/comms.jpg',
       title: 'Inbox'
     });
   }
@@ -87,7 +86,7 @@ export function renderInbox(container) {
         ${dateLabel ? `<span class="inbox-reader-date">${esc(dateLabel)}</span>` : ''}
       </div>
       <div class="inbox-reader-head">
-        <h3 class="inbox-reader-subject">${esc(full.subject)}</h3>
+        <h2 class="inbox-reader-subject">${esc(full.subject)}</h2>
         <div class="inbox-reader-from">
           <span class="inbox-sender-name">${esc(full.fromName)}</span>
           <span class="inbox-sender-meta">${esc(full.worldName)} · ${esc(full.fromRole)}</span>

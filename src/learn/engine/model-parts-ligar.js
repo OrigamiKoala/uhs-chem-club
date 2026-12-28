@@ -128,7 +128,7 @@ export function ligarParts(spec) {
 export function ligarCaption(spec) {
   if (spec.caption === '') return null;
   if (spec.caption) return spec.caption;
-  if (spec.type === 'shape') return `${RIG_MOLECULES[spec.mol]?.label || spec.mol}, with each arm where the arms settle.`;
+  if (spec.type === 'shape') return `${RIG_MOLECULES[spec.mol]?.label || spec.mol}, with each electron domain at its equilibrium angle.`;
   if (spec.type === 'crystal') return `A block of ${spec.cation} and ${spec.anion} ions, alternating in every direction.`;
   if (spec.type === 'lobes') return `${spec.n} lobes pointing as far apart as they can.`;
   if (spec.type === 'sigma-pi') return null;

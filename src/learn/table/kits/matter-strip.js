@@ -61,7 +61,7 @@ export function stripFixture(id, at, { solvents = ['water'], title = 'Paper stri
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   const dials = multi ? { solvent: { min: 1, max: solvents.length, step: 1, value: 1, label: 'Solvent', labels: solvents.map(s => SOLVENT_LABEL[s]) } } : {};
   return {
-    fixture: { id, kind: 'strip', label: title, at: { ...at }, size: { w, h }, dials, runLabel: 'Run Strip', props: { backdrop: true, slot: slotId, solvents: [...solvents], ctop: top, tickLabels: true, polarNote } },
+    fixture: { id, kind: 'strip', label: title, at: { ...at }, size: { w, h }, dials, runLabel: 'Run Strip', props: { backdrop: true, slot: slotId, solvents: [...solvents], ctop: top, noTickLabels: true, polarNote } },
     slot: { id: slotId, label: ' ', at: { x: x0 + 15, y: y0 + top + 12.5 }, size: { w: 24, h: 20 } },
     slotId, size: { w, h }
   };
@@ -162,7 +162,7 @@ export function filterFixture(id, at, { title = 'Filter' } = {}) {
   const slotId = `${id}.mix`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
-    fixture: { id, kind: 'filter', label: title, at: { ...at }, size: { w, h }, dials: {}, runLabel: 'Pour Through', props: { backdrop: true, slot: slotId, ctop: top } },
+    fixture: { id, kind: 'filter', label: title, at: { ...at }, size: { w, h }, dials: {}, runLabel: 'Filter', props: { backdrop: true, slot: slotId, ctop: top } },
     slot: { id: slotId, label: ' ', at: { x: x0 + 14, y: y0 + top + 12 }, size: { w: 23, h: 20 } },
     slotId, size: { w, h }
   };
@@ -215,7 +215,7 @@ function paintFilter(ctx, f, state, b) {
     }
   }
   // The cup underneath.
-  word(ctx, F, 'CUP', 52, top + 17.2, 1.9, { align: 'right', color: DUST });
+  word(ctx, F, 'FLASK', 52, top + 17.2, 1.9, { align: 'right', color: DUST });
   rect(ctx, F, fx - 9, top + 18.2, 18, 13.4, '#100f0c', STEEL);
   if (pr) {
     rect(ctx, F, fx - 8.4, top + 21.8, 16.8, 9.2, pr.cup ? `${pr.cup}66` : GLASS);
@@ -477,7 +477,7 @@ function paintPlan(ctx, f, state, b) {
     seg(ctx, F, 3, top + 8.8, 57, top + 8.8, DIM);
     return;
   }
-  [['ON THE PAPER', 'paper'], ['IN THE FLASK', 'flask'], ['IN THE RECEIVER', 'receiver']].forEach(([label, key], i) => {
+  [['ON THE PAPER', 'paper'], ['IN THE FLASK', 'flask'], ['IN THE FILTRATE', 'receiver']].forEach(([label, key], i) => {
     const y = top + 11.5 + i * 6.6;
     seg(ctx, F, 3, y - 3.2, 57, y - 3.2, DIM);
     word(ctx, F, label, 3, y, 2.0, { maxW: 24 });
@@ -557,11 +557,11 @@ registerFixture('plan', { paint: paintPlan });
 addTourText({
   'matter:strip': {
     title: 'Paper strip', dials: false,
-    text: 'A strip of paper stands in a jar of liquid, with a ruler beside it in centimetres and a start line at zero. Drag an ink card into the slot, then press "Run Strip": the liquid climbs the paper and carries each dye as a horizontal band. Where each dye band stops on the ruler, and how far the solvent front (the wet edge of the liquid) got, are the readings. Where a dial lists solvents, the dial picks which strip runs.'
+    text: 'A strip of paper stands in a beaker of liquid, with a ruler beside it in centimetres and a start line at zero. Drag an ink card into the slot, then press "Run Strip": the liquid climbs the paper and carries each dye as a horizontal band. Where each dye band stops on the ruler, and how far the solvent front (the wet edge of the liquid) got, are the readings. Where a dial lists solvents, the dial picks which strip runs.'
   },
   'matter:filter': {
     title: 'Filter', dials: false,
-    text: 'A funnel holds a sheet of filter paper over a cup. Drag a mixture card into the slot and press "Pour Through". Watch whether grains stay trapped on the filter paper or pass right through into the cup.'
+    text: 'A funnel holds a sheet of filter paper over a flask. Drag a mixture card into the slot and press "Filter". Watch whether grains stay trapped on the filter paper or pass right through into the flask.'
   },
   'matter:still': {
     title: 'Still', dials: false,

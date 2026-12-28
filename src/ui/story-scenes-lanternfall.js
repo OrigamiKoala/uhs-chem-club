@@ -486,7 +486,7 @@ function peakRows(ctx, w, h, t) {
     }
     text(ctx, `${ring.name}   ${p.height}`, x, base + h * 0.035, { size: Math.max(11, h * 0.042), color: C.text, weight: 700 });
   });
-  text(ctx, 'light knocks electrons out', ax + h * 0.2, ay - h * 0.14, { size: Math.max(10, h * 0.034), color: C.dust, align: 'left' });
+  text(ctx, 'light ejects electrons', ax + h * 0.2, ay - h * 0.14, { size: Math.max(10, h * 0.034), color: C.dust, align: 'left' });
   if (t > 0.9) text(ctx, 'two, two and four: oxygen', w / 2, h * 0.95, { size: Math.max(11, h * 0.04), color: C.amber });
 }
 

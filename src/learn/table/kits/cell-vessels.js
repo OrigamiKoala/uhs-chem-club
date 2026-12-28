@@ -17,7 +17,7 @@ const ION = { cu: 'Cu 2+', fe: 'Fe 2+', zn: 'Zn 2+', mg: 'Mg 2+', ag: 'Ag+', pb:
 const BY_INK = new Map(Object.entries(ION_INK).map(([m, ink]) => [ink.toLowerCase(), speciesKey(ION[m])]));
 const species = d => BY_INK.get(String(d.color).toLowerCase()) || null;
 
-export const CELL_GLASS_KINDS = ['celldip', 'cellgalv', 'cellredox', 'cellloadrun'];
+export const CELL_GLASS_KINDS = ['cellgalv', 'cellredox', 'cellloadrun'];
 
 const glass = drivenDress({
   windows: (f, state, found) => found.map(w => ({

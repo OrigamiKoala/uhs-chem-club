@@ -162,7 +162,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, try it on the board and watch the ledger and the particle view.'
+      body: 'Next, try it on the board and watch the atom balance and the particle view.'
     }
   },
 
@@ -185,8 +185,8 @@ export const STAGES = [
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
-        'Look at the equation board, the atom ledger, and the particle view.',
-        'Click + or − above and below a coefficient box, then compare the two columns of the ledger and the particle view.',
+        'Look at the equation board, the atom balance, and the particle view.',
+        'Click + or − above and below a coefficient box, then compare the two columns of the atom balance and the particle view.',
         'Coefficients change how many molecules there are, while the subscript dial changes which molecule it is.'
       ],
       check(state) {
@@ -231,7 +231,7 @@ export const STAGES = [
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
-        'Look at the H row in the atom ledger and the + / − buttons on $\\ce{H2O}$.',
+        'Look at the H row in the atom balance and the + / − buttons on $\\ce{H2O}$.',
         'Count the hydrogen atoms in $1\\,\\ce{CH4}$ on the left, then raise $\\ce{H2O}$ until the right side has the same number.',
         'Count the hydrogen atoms one $\\ce{CH4}$ brings, and how many each $\\ce{H2O}$ can carry away.'
       ],
@@ -266,7 +266,7 @@ export const STAGES = [
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
-        'Look at the O row in the atom ledger and the + / − buttons on $\\ce{O2}$.',
+        'Look at the O row in the atom balance and the + / − buttons on $\\ce{O2}$.',
         'Count the total oxygen atoms on the right across $\\ce{CO2}$ and $\\ce{2 H2O}$, then raise $\\ce{O2}$ to match.',
         'Count every oxygen atom on the right, across both products, and how many each $\\ce{O2}$ supplies.'
       ],
@@ -295,7 +295,7 @@ export const STAGES = [
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
-        'Look at the particle view before and after the reaction and at the atom ledger.',
+        'Look at the particle view before and after the reaction and at the atom balance.',
         'Compare what the particle view shows before the reaction with what it shows after, one substance at a time.',
         'Only include molecules that actually reacted; leftover molecules do not belong in the equation.'
       ],
@@ -350,7 +350,7 @@ export const STAGES = [
           if (!have) { missing = true; continue; }
           if (have !== STATE_OF[sp[i].f]) return { ok: false, msg: `${pretty(sp[i].f)} is marked (${have}), but the particle view does not draw its particles ${STATE_PICTURE[have]}.` };
         }
-        if (missing) return { ok: false, notYet: true, msg: 'Every substance needs a tile.' };
+        if (missing) return { ok: false, notYet: true, msg: 'Every substance needs a phase symbol.' };
         return { ok: true };
       },
       reward: {
@@ -404,7 +404,7 @@ export const STAGES = [
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
-        'Compare the Reactants and Products columns of the ledger for each atom and polyatomic ion.',
+        'Compare the Reactants and Products columns of the atom balance for each atom and polyatomic ion.',
         'Look at $\\ce{Ca}$ and the intact $\\ce{PO4}$ polyatomic ion first, since each appears in only one substance on each side.',
         'Because neither $\\ce{OH}$ nor $\\ce{PO4}$ splits apart in this reaction, match $\\ce{Ca}$ and $\\ce{PO4}$ first, then set $\\ce{H2O}$ to match the remaining H and $\\ce{OH}$ ions.'
       ],

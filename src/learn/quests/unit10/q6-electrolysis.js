@@ -20,7 +20,7 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import {
-  cellTable, selectorFixture, plaqueFixture, tag, pieceIn, dialValue, voltText, hideDials
+  cellTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, voltText, hideDials
 } from '../../table/kits/cell.js';
 import { supplyFixture, supplyRead, packPiece, platePiece, weighGrams } from '../../table/kits/cell-supply.js';
 import { METALS, FARADAY, WATER_BACK_VOLTAGE, cellE0, cellsToExceed, charge, molesElectrons, faradayMass, fmt } from '../../engine/celldata.js';
@@ -133,14 +133,19 @@ export const STAGES = [
   {
     id: 's2-melt',
     title: 'Molten Salt',
+    choice: { slot: 'ans', options: ['left', 'right'] },
     briefing: { speaker: SPEAKER, body: 'Molten means melted: liquid sodium chloride has free $\\ce{Na+}$ and $\\ce{Cl-}$ ions that can move to the electrodes.' },
     prompt: 'At which electrode does sodium metal form?',
     widget,
     table: cellTable({
       fixtures: [
-        supplyFixture('sup', { x: 54, y: 38 }, 'melt').fixture,
-        hideDials(selectorFixture('pick', 'Sodium forms at', { x: 148, y: 16 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 78, list: true }))
-      ]
+        supplyFixture('sup', { x: 95, y: 38 }, 'melt').fixture
+      ],
+      pieces: [
+        note('left', 'The left electrode', { x: 40, y: 10 }),
+        note('right', 'The right electrode', { x: 120, y: 10 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 120, y: 30 }, size: { w: 46, h: 14 } }] }
     }, { w: 190, h: 118 }),
     hints: [
       'Look at where silvery sodium forms and where pale green gas collects after pressing Run.',
@@ -148,11 +153,11 @@ export const STAGES = [
       '$\\ce{Na+}$ ions gain electrons to form sodium metal, so look where electrons are sent.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 3) return { ok: false, notYet: true, msg: 'Tap an electrode on the Model first.' };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an electrode first.' };
       const r = bench(state.table);
-      if (!r.now) return { ok: false, msg: 'Press Run first.' };
-      if (v === (r.now.into === 'left' ? 1 : 2)) return { ok: true };
+      if (!r.now) return { ok: false, msg: 'Press "Run" first.' };
+      if (card.id === r.now.into) return { ok: true };
       const other = r.now.into === 'left' ? 'right' : 'left';
       return { ok: false, msg: `The silvery liquid formed at the ${r.now.into} electrode, while pale green chlorine gas formed at the ${other} electrode.` };
     },
@@ -444,10 +449,9 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  skip: [2, 5], demos: {},
+  skip: [1, 2, 5], demos: {},
   own: {
     0: { rect: { x: 63, y: 102, w: 120, h: 42 } },
-    1: { rect: { x: 148, y: 52, w: 78, h: 40 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteX: [0.36, 0.64], siteLabels: ['Left', 'Right'] } },
     3: { rect: { x: 53, y: 93, w: 100, h: 38 } },
     4: { rect: { x: 62, y: 98, w: 118, h: 32 } },
     6: { rect: { x: 146, y: 56, w: 76, h: 36 } }
@@ -461,7 +465,7 @@ export const DEBRIEF = {
 
 export const SOLUTIONS = [
   [dial('sup', 'v', 2), dial('sup', 'dir', 1), run('sup')],
-  [dial('sup', 'dir', 1), run('sup'), dial('pick', 'value', 1)],
+  [dial('sup', 'dir', 1), run('sup'), put('left', 'slot:ans')],
   [dial('sup', 'sel', 1), run('sup'), dial('sup', 'sel', 2), run('sup'), dial('sup', 'sel', 3), run('sup'), ...S3_WANT.map((id, i) => put(id, `rail:${i}`))],
   [dial('sup', 'cur', 2), dial('sup', 'time', 2), run('sup'), typed('g', fmt(faradayMass(S4.I, S4.minutes * 60, 'cu'), 2))],
   [put('p1', 'slot:sup.k1'), put('p2', 'slot:sup.k2'), run('sup')],
@@ -471,7 +475,7 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [dial('sup', 'v', 1), dial('sup', 'dir', 1), run('sup')],
-  [dial('sup', 'dir', 2), run('sup'), dial('pick', 'value', 1)],
+  [dial('sup', 'dir', 2), run('sup'), put('left', 'slot:ans')],
   [dial('sup', 'sel', 1), run('sup'), dial('sup', 'sel', 2), run('sup'), dial('sup', 'sel', 3), run('sup'), ...['r1', 'r2', 'r3'].map((id, i) => put(id, `rail:${i}`))],
   [typed('g', fmt(faradayMass(S4.I, S4.minutes, 'cu'), 4))],
   [put('p1', 'slot:sup.k1'), run('sup')],

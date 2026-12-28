@@ -10,8 +10,8 @@
 export const LANTERNFALL_TOUR = {
   fixtures: {
     /* ---- optics ---- */
-    'optics:wave': { title: 'Screen', text: 'Drag a lamp into the holder to draw its light wave.', dials: false },
-    'optics:ruler': { title: 'Ruler', text: 'Drag a source into the holder to mark its wave length.' },
+    'optics:wave': { title: 'Screen', text: 'Drag a lamp into the mount to draw its light wave.', dials: false },
+    'optics:ruler': { title: 'Ruler', text: 'Drag a source into the mount to mark its wave length.' },
     'optics:pulse': { title: 'Pulse timer', text: 'Place a lamp and two detectors on the rail, then press "{run}".', dials: false },
     'optics:band': { title: 'Prism & band', text: 'Drag a source into the socket to spread its light into a band.' },
     'optics:cell': { title: 'Photocell', text: 'Turn the dials to change the light and watch the electron readings.' },
@@ -27,24 +27,24 @@ export const LANTERNFALL_TOUR = {
     'shells:well': { title: 'Energy well', text: 'Press "{run}" to test if electrons can fall to a lower row.', dials: false },
     'shells:magnet': {
       title: f => (f.props?.sample != null ? 'Sample magnet' : f.props?.rack ? 'Rack magnet' : 'Magnet'),
-      text: () => 'Press "{run}" to measure the magnetic pull.',
+      text: () => 'Press "{run}" to measure the magnetic attraction.',
       dials: false
     },
     'shells:pairs': { title: 'Same-spin pairs', text: 'A copy of the 3d row. Each arc links two electrons with the same spin, and the count adds them up. A simplified model, beyond AP: each pair lowers the energy a little.', dials: false },
-    'shells:marker': { title: 'Marker', text: 'Drag the dial to your count.', dials: false },
-    'pes:pes': { title: 'Chamber & strip', text: 'Place a specimen in the holder, then press "{run}".', dials: false },
+    'shells:marker': { title: 'Dial', text: 'Drag the dial to your count.', dials: false },
+    'pes:pes': { title: 'Chamber & strip', text: 'Place a specimen in the mount, then press "{run}".', dials: false },
     'pes:peel': { title: 'Comparison atom', text: 'A neighbouring element with its shells drawn. Turn "Removed" up to take its electrons off one at a time, the outermost first. Each line gives that electron\'s measured cost and the shell it came from.', dials: false },
     'pes:build': { title: 'Build an atom', text: 'Set Protons and Electrons to overlay outlines on the strip.', dials: false },
     'pes:writer': { title: 'Page of rows', text: 'Set each dial to the number of electrons in that row.', dials: false },
     'trends:spring': {
-      title: 'Spring gauge',
+      title: 'Force meter',
       text: f => (f.props?.show?.tug
-        ? 'Drag an atom into the holder and pick an electron. The lines run from the nucleus to that electron, one for each unit of charge it feels, drawn at its real distance.'
-        : 'Place an atom, pick an electron, and press "{run}" to measure pull.'),
+        ? 'Drag an atom into the mount and pick an electron. The lines run from the nucleus to that electron, one for each unit of charge it feels, drawn at its real distance.'
+        : 'Place an atom, pick an electron, and press "{run}" to measure attraction.'),
       dials: false
     },
-    'trends:sizer': { title: 'Radius reader', text: 'The radius reader measures an atom from its nucleus to the outer edge of its electrons. Drag an atom into the holder. The reading, in picometres, is its radius.', dials: false },
-    'trends:gain': { title: 'Atom gauge', text: 'Place an atom in the holder and press "{run}".', dials: false },
+    'trends:sizer': { title: 'Radius meter', text: 'The radius meter measures an atom from its nucleus to the outer edge of its electrons. Drag an atom into the mount. The reading, in picometres, is its radius.', dials: false },
+    'trends:gain': { title: 'Atom analyzer', text: 'Place an atom in the mount and press "{run}".', dials: false },
     'trends:strip': { title: 'Electron Remover', text: 'Place an atom and press "{run}" to remove its outer electron.', dials: false },
     'cuvette:spectro': { title: 'Spectrometer', text: 'Slide a cuvette into the beam to read it.', dials: false },
     'cuvette:marker': { title: 'Reading', text: 'Drag the dial to your answer.', dials: false },
@@ -54,15 +54,15 @@ export const LANTERNFALL_TOUR = {
   },
   pieces: {
     /* ---- optics ---- */
-    'optics:lamp': ['Lamps', 'Drag a lamp into a holder to switch it on.'],
-    'optics:source': ['Sources', 'Drag a source into the holder to test its waves.'],
+    'optics:lamp': ['Lamps', 'Drag a lamp into a mount to switch it on.'],
+    'optics:source': ['Sources', 'Drag a source into the mount to test its waves.'],
     'optics:detector': ['Detectors', 'Drag two detectors onto rail marks to time a pulse.'],
-    'optics:plate': ['Metal plates', 'Drag a plate into the photocell holder.'],
+    'optics:plate': ['Metal plates', 'Drag a plate into the photocell mount.'],
     'optics:tube': ['Gas tubes', 'Drag a tube into the socket to see its light.'],
     'optics:filament': ['Filament', 'Drag the filament into the socket to light it.'],
-    'optics:cell': ['Gas cells', 'Drag a cell into the holder in front of the filament.'],
+    'optics:cell': ['Gas cells', 'Drag a cell into the mount in front of the filament.'],
     'optics:strip': ['Reference strips', 'Drag a strip into the alongside slot to match lines.'],
-    'optics:chip': ['Line chips', 'Drag a chip into the probe slot to test it.'],
+    'optics:chip': ['Spectral line cards', 'Drag a card into the probe slot to test it.'],
     'optics:electron': ['Electron', 'Drag the electron up or down the ladder.'],
 
     /* ---- cloud ---- */
@@ -73,11 +73,11 @@ export const LANTERNFALL_TOUR = {
     'shells:lift': ['Remove', 'Drag or tap onto an orbital box to remove an electron.'],
     'shells:etok': ['Electron cards', 'Drag onto the ladder to place in its orbital.'],
     'shells:ccard': null,
-    'pes:spec': ['Specimens', 'Drag into the holder and fire; the card keeps its strip.'],
-    'trends:atom': ['Atom cards', 'Drag into a gauge, onto the rail, or into a tray.'],
+    'pes:spec': ['Specimens', 'Drag into the mount and fire; the card keeps its strip.'],
+    'trends:atom': ['Atom cards', 'Drag into a meter, onto the rail, or into a tray.'],
     'trends:electron': ['Add Electron', 'Drag onto an atom card to add one electron.'],
     'cuvette:cuvette': ['Cuvettes', 'Slide a cuvette into the optical beam to read it.'],
-    'cuvette:chip': ['Colour chips', 'Place in the slot to identify absorbed light.'],
+    'cuvette:chip': ['Wavelength filters', 'Drag a filter into the slot to identify absorbed light.'],
     'cuvette:dropper': ['Cu²⁺ Stock', 'Lay this over a cuvette to add 2.0 mmol/L solute.'],
     'cuvette:rinse': ['Rinse', 'Lay this over a cuvette to rinse it to 0.0 mmol/L.'],
     'cloud:tile': ['Strings', 'Drag onto the ring track to test if it closes.'],

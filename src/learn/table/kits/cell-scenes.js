@@ -91,8 +91,13 @@ const BUILD = {
     const m = Object.keys(METALS).find(k => METALS[k].symbol === w.strip) || 'zn';
     const c = Object.keys(METALS).find(k => METALS[k].symbol === w.coat) || 'cu';
     return {
-      vessels: ONE, strips: [{ x: 0.5, color: INK[m], loss: 0.5, gain: 0.7, coat: INK[c], label: w.strip }],
-      ions: [{ v: 0, ...ionOf(c), n: 4, mode: 'to', strip: 0 }, { v: 0, ...ionOf(m), n: 4, mode: 'from', strip: 0 }, { v: 0, color: ION.so4, label: '', n: 3, mode: 'wait', strip: 0 }]
+      vessels: [{ x0: 0.18, x1: 0.82, liquid: c === 'cu' ? '#2c546e' : LIQ }],
+      strips: [{ x: 0.5, color: INK[m], loss: 0.45, gain: 0.65, coat: INK[c], label: `${w.strip} strip` }],
+      ions: [
+        { v: 0, color: ION[c] || '#4f86a8', label: METALS[c]?.ion || '', n: 4, mode: 'to', strip: 0 },
+        { v: 0, color: ION[m] || '#9aa3b8', label: METALS[m]?.ion || '', n: 4, mode: 'from', strip: 0 }
+      ],
+      electrons: [{ strip: 0, n: 4 }]
     };
   },
 

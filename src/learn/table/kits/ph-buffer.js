@@ -99,13 +99,13 @@ export function mixFixture(id, at, {
   return {
     fixture: {
       id, kind: 'phmix', label: title, at: { ...at }, size: { w, h },
-      ...(pour ? { runLabel: reagent === 'base' ? 'Pour base' : 'Pour acid' } : { noRun: true }),
+      ...(pour ? { runLabel: reagent === 'base' ? 'Add base' : 'Add acid' } : { noRun: true }),
       dials: build ? { ha: step(names[0]), a: step(names[1]) } : {},
       props: {
         backdrop: true, hideLabel: true, title, ha0: ha, a0: a, water, Ka, acid, base, reagent: reagent === 'both' ? 'acid' : reagent, maxPour: maxPour ?? n,
         build, meter, cols, winH, pKa, showAdded, margin: 6, runRect: { x0: w - 22, x1: w - 2, y0: 17, y1: 23 },
         ...(build ? { dialsBelow: true, rowPitch: 11, bottomPad: 6.5 } : {}),
-        ...(pour && reagent === 'both' ? { keys: [{ label: 'Pour base', action: { run: { fixture: id, pour: 'base' } } }] } : {})
+        ...(pour && reagent === 'both' ? { keys: [{ label: 'Add base', action: { run: { fixture: id, pour: 'base' } } }] } : {})
       }
     },
     size: { w, h }

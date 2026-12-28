@@ -137,8 +137,8 @@ function paintBubble(ctx, f, state, b) {
     ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(y + 1.8)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(2.4)));
     ctx.fillStyle = color; ctx.fillRect(F.x(wx), F.y(y + 1.8), F.len(ww * Math.min(1, kPa / 101.3)), F.len(2.4));
   };
-  bar(top + 6, 'PUSH OUT: VAPOUR', r.vp, WATER_INK);
-  bar(top + 13, 'PUSH IN: AIR, VIA WATER', r.P, AIR_INK);
+  bar(top + 6, 'OUTWARD: VAPOR', r.vp, WATER_INK);
+  bar(top + 13, 'INWARD: AIR PRESSURE', r.P, AIR_INK);
   say(ctx, r.lives ? 'THE BUBBLE GROWS AND RISES' : 'THE BUBBLE IS CRUSHED SHUT', F.x(wx), F.y(f.size.h - 4.2), F.size(1.5, 5.4), { color: DUST, weight: 700, maxW: F.len(ww) });
 }
 

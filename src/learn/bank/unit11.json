@@ -183,7 +183,7 @@
         {
           "id": "q1-watch#b2",
           "quest": "q1-watch",
-          "question": "Which change slows down a reaction between a solid chunk and a gas?",
+          "question": "Which change slows down a reaction between a solid block and a gas?",
           "options": [
             {
               "id": "a",
@@ -191,7 +191,7 @@
             },
             {
               "id": "b",
-              "label": "Grinding the solid chunk into a fine powder"
+              "label": "Grinding the solid block into a fine powder"
             },
             {
               "id": "c",

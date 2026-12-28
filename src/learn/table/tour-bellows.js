@@ -53,8 +53,8 @@ const FIXTURES = {
     }
   },
   hits: {
-    title: 'Wall hits',
-    text: 'Two chambers with the same number of particles at the same temperature, one gas light and one heavy. The light particles move faster and hit the walls more often. The heavy ones hit less often but push harder each time. Compare the three bars under each chamber.'
+    title: 'Wall collisions',
+    text: 'Two chambers with the same number of particles at the same temperature, one gas light and one heavy. The light particles move faster and hit the walls more often. The heavy ones hit less often with greater force each time. Compare the three bars under each chamber.'
   },
   common: {
     title: 'Common tank',
@@ -75,11 +75,11 @@ const FIXTURES = {
     text: 'Turn "Stopwatch" to watch the two gases spread from opposite ends until a white ring forms where they meet.'
   },
   scale: {
-    title: 'Scale',
-    text: 'Drag the sealed tank onto the scale pan to weigh its gas.'
+    title: 'Balance',
+    text: 'Drag the sealed tank onto the balance pan to measure its mass.'
   },
   marker: {
-    title: 'Marker',
+    title: 'Dial',
     dials: false,
     text: 'Drag the knob to the temperature where the line meets zero.'
   }
@@ -90,7 +90,7 @@ const PIECES = {
     'Gas tanks',
     '',
     table => {
-      if (hasFixture(table, 'scale')) return 'Drag the sealed tank onto the scale pan to weigh its gas.';
+      if (hasFixture(table, 'scale')) return 'Drag the sealed tank onto the balance pan to measure its mass.';
       if (table.zones?.rail) return 'Drag the tanks along the strip to put them in order.';
       if (hasFixture(table, 'common')) return 'Drag tanks into the glass common tank to open them.';
       return 'Drag a tank onto the target area.';
@@ -101,7 +101,7 @@ const PIECES = {
   hist: null,
   curve: null,
   chip: null,
-  pellet: ['Pellet', 'Drag the pellet dish into the acid dish to react them.'],
+  pellet: ['Pellet', 'Drag the pellet into the acid vessel to react them.'],
   trap: ['Trap', 'Drag the trap onto a tank to remove one gas.']
 };
 
@@ -113,7 +113,7 @@ const DIALS = {
   Volume: 'The "Volume" dial sets the volume of the common tank.',
   Height: 'The "Height" dial sets how high above the ground the air is taken from.',
   Gas: 'The "Gas" dial picks which gas the chamber holds.',
-  Set: 'The "Set" dial sets the marker position.'
+  Set: 'The "Set" dial sets the dial position.'
 };
 
 /** Hand the gas kit's words to the Tour. Idempotent. */

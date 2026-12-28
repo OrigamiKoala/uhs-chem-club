@@ -18,12 +18,12 @@ export default {
       prompt: 'All bonds here are slowed by the same factor. Tap a $\\ce{C-H}$, the $\\ce{C-F}$ and the $\\ce{C-Cl}$ bond in order, highest wavenumber first.',
       answer: { sites: ['a.C1-a.C1h1', 'a.C1-a.F1', 'a.C1-a.Cl1'] },
       misses: [
-        { when: { first: 'a.C1-a.Cl1' }, msg: 'That bond swings slowest of the three. A high wavenumber means a fast vibration.' },
-        { when: { first: 'a.C1-a.F1' }, msg: 'Watch the hydrogens again. They finish a swing well before fluorine does.' },
-        { when: () => true, msg: 'The first one is right. Count the swings of the other two over a few seconds.' }
+        { when: { first: 'a.C1-a.Cl1' }, msg: 'That bond vibrates slowest of the three. A high wavenumber means a fast vibration.' },
+        { when: { first: 'a.C1-a.F1' }, msg: 'Watch the hydrogens again. They complete a vibration well before fluorine does.' },
+        { when: () => true, msg: 'The first one is right. Count the vibrations of the other two over a few seconds.' }
       ],
-      hints: ['Watch one bond at a time and count its swings.', 'Compare how long hydrogen, fluorine and chlorine each take to go out and come back.', 'The more swings in a second, the higher the wavenumber.'],
-      reward: { text: 'They stand at about 2990, 1068 and 760. A heavier atom swings more slowly, as a heavier weight does on a spring.' },
+      hints: ['Watch one bond at a time and count its vibrations.', 'Compare how long hydrogen, fluorine and chlorine each take to stretch and return.', 'The more vibrations in a second, the higher the wavenumber.'],
+      reward: { text: 'They stand at about 2990, 1068 and 760. A heavier atom oscillates more slowly, like a larger mass on a spring.' },
       slips: [{ payload: { sites: ['a.C1-a.Cl1', 'a.C1-a.F1', 'a.C1-a.C1h1'] } }, { payload: { sites: ['a.C1-a.C1h1', 'a.C1-a.Cl1', 'a.C1-a.F1'] } }, { payload: { sites: ['a.C1-a.F1', 'a.C1-a.C1h1', 'a.C1-a.Cl1'] } }]
     },
     {
@@ -36,13 +36,13 @@ export default {
         { when: { site: 'a.C1-a.C2' }, msg: 'That bond gives the dip at 1641. Another bond here shares more electrons.' },
         { when: () => true, msg: 'A single bond between two heavy atoms vibrates slowly. Its dips stand below 1300.' }
       ],
-      hints: ['Look at how many electron pairs each bond shares.', 'Compare the bonds as springs of different strength between atoms of nearly equal mass.', 'More shared pairs pull the atoms together harder, so they swing faster.'],
+      hints: ['Look at how many electron pairs each bond shares.', 'Compare the bonds as springs of different strength between atoms of nearly equal mass.', 'More shared pairs bind the atoms more tightly, so they vibrate faster.'],
       reward: { text: 'It is the triple bond. Single bonds between heavy atoms absorb near 1100, double bonds near 1650 and triple bonds near 2200. Each extra pair makes the spring stiffer.' },
       slips: [{ payload: { sites: ['a.C1-a.C2'] } }, { payload: { sites: ['a.C2-a.C3'] } }, { payload: { sites: ['a.C3-a.C4'] } }]
     },
     {
       idea: 'spring', title: 'A Heavier Hydrogen', kind: 'spectrum', ask: 'place', cloud: false, hide: ['pairs'],
-      lead: [{ text: 'How much does mass matter? A weight four times as heavy on the same spring swings half as fast. The rate goes as $\\frac{1}{\\sqrt{m}}$. In a bond to hydrogen, almost all of the motion is the hydrogen\'s.', mols: { m: 'C' }, cloud: false, vibrate: [{ bond: 'm.C1-m.C1h1', wave: 2917 }] }],
+      lead: [{ text: 'How much does mass matter? A mass four times as large on the same spring oscillates half as fast. The frequency goes as $\\frac{1}{\\sqrt{m}}$. In a bond to hydrogen, almost all of the motion is the hydrogen\'s.', mols: { m: 'C' }, cloud: false, vibrate: [{ bond: 'm.C1-m.C1h1', wave: 2917 }] }],
       spectrum: { of: 'ClC(Cl)Cl', letters: false, ir: { bands: [[3019, 0.62, 11], [1216, 0.86, 14], [757, 0.97, 24]], after: [[2253, 0.5, 10], [908, 0.9, 13], [738, 0.97, 24]] } },
       mols: { a: 'ClC(Cl)Cl' }, vibrate: [{ bond: 'a.C1-a.C1h1', wave: 3019 }],
       prompt: 'The dip at 3019 is the $\\ce{C-H}$ bond. Set the line where the bond will absorb once $\\ce{^{2}H}$ takes the place of $\\ce{^{1}H}$.',

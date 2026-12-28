@@ -29,7 +29,7 @@
     {
       "id": "q1-knocks#1",
       "quest": "q1-knocks",
-      "question": "Pressure sensors are fitted to the roof, the side wall and the floor of a sealed box of gas. How do the three readings compare?",
+      "question": "Pressure sensors are fitted to the roof, the side wall and the floor of a sealed chamber of gas. How do the three readings compare?",
       "options": [
         {
           "id": "a",
@@ -387,7 +387,7 @@
         },
         {
           "id": "b",
-          "label": "It rises, because the tank is more crowded"
+          "label": "It rises, because the tank holds more particles"
         },
         {
           "id": "c",
@@ -449,7 +449,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "In the same volume at the same temperature, the pressure goes with the number of moles, whatever the particles weigh."
+      "explanation": "In the same volume at the same temperature, the pressure depends on the number of moles, regardless of the particles' mass."
     },
     {
       "id": "q4-mixtures#3",
@@ -616,7 +616,7 @@
         },
         {
           "id": "c",
-          "label": "The air pushes them back"
+          "label": "Air currents force them back"
         },
         {
           "id": "d",
@@ -1142,7 +1142,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Equal volumes at the same T and P hold equal moles. A mole of $\\ce{CO2}$ has the greater mass, so a given volume of $\\ce{CO2}$ weighs more."
+          "explanation": "Equal volumes at the same T and P hold equal moles. A mole of $\\ce{CO2}$ has the greater mass, so a given volume of $\\ce{CO2}$ has greater mass."
         }
       ],
       "worked": {

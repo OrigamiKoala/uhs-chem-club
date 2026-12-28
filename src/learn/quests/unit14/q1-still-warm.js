@@ -111,11 +111,11 @@ export const STAGES = [
       widget,
       table: nukeTable({
         pieces: [],
-        fixtures: [R.fixture, nchoiceFixture('ans', 'It comes from', { x: 58, y: 54.5 }, { options: ['The counter\'s own tube', 'Rock, air, and space around it', 'The ore in the drums'], w: 110 })]
+        fixtures: [R.fixture, nchoiceFixture('ans', 'It comes from', { x: 58, y: 54.5 }, { options: ['The counter\'s own tube', 'Rock, air, and space around it', 'The ore in the containers'], w: 110 })]
       }, { w: 116, h: 70 }),
       hints: [
         'Look at the counter reading and incoming tracks both with the tube open and with lead around it.',
-        'Compare the two counts and notice where the tracks enter the window from.',
+        'Compare the two counts and notice where the tracks enter the detector from.',
         'Lead blocks radiation coming from outside, so think about what disappeared when you closed the housing.'
       ],
       check(state) {
@@ -129,7 +129,7 @@ export const STAGES = [
           return { ok: true };
         }
         if (pick === 1) return { ok: false, msg: open && shut ? `Inside the lead, only ${shut.count} counts came from the tube itself; the other ${Math.max(1, open.count - shut.count)} that disappeared came from outside.` : 'Count the empty slot with the lead housing both open and closed first.' };
-        return { ok: false, msg: 'The tracks enter from all around the room, not from any drum in the slot.' };
+        return { ok: false, msg: 'The tracks enter from all around the surroundings, not from any sample in the slot.' };
       },
       get reward() {
         return {
@@ -180,7 +180,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     id: 's4-predict',
-    title: 'The Cold Drum',
+    title: 'The Cold Sample',
     choice: { slot: 'guess', options: ['g-falls', 'g-same', 'g-rises'] },
     predict: true,
     prompt: 'If you chill the ore from 20 °C to −40 °C, what do you expect its one-minute count to do?',
@@ -228,7 +228,7 @@ export const STAGES = [
       hints: [
         'Check the ore\'s count rate at −40 °C, 20 °C, and 300 °C.',
         'Compare two counts at the same temperature to see normal variation, then compare across temperatures.',
-        'Watch what cooling changes about the atoms in the window and what it leaves unchanged.'
+        'Watch what cooling changes about the atoms in the particle view and what it leaves unchanged.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
@@ -316,34 +316,34 @@ export const STAGES = [
   {
     id: 's7-warmth',
     title: 'Where the Warmth Comes From',
-    prompt: 'Why does a sealed drum of uranium ore stay warmer than the deck around it?',
+    prompt: 'Why does a sealed container of uranium ore stay warmer than the deck around it?',
     widget,
     table: nukeTable({
       pieces: [],
       fixtures: [
         ndrumFixture('drums', { x: 59, y: 21 }, { drums: [{ name: 'Uranium ore', temp: 34, o2: '21 %', hot: true }, { name: 'Iron ore', temp: 9, o2: '21 %', hot: false }], w: 112, h: 38, title: 'Sealed 12 days ago' }),
-        nchoiceFixture('ans', 'It stays warm because', { x: 59, y: 56 }, { options: ['The ore is slowly burning in the trapped air', 'It kept its heat from the deep mine below', 'Radiation stopping in the drum heats its atoms'], w: 112 })
+        nchoiceFixture('ans', 'It stays warm because', { x: 59, y: 56 }, { options: ['The ore is slowly burning in the trapped air', 'It kept its heat from the deep mine below', 'Radiation stopping in the wall heats its atoms'], w: 112 })
       ]
     }, { w: 118, h: 72 }),
     hints: [
-      'Look inside the steel wall of both the uranium drum and the iron drum.',
-      'Compare what hits the steel atoms in each drum and how fast those atoms vibrate.',
-      'Faster-moving atoms mean a higher temperature, so ask what makes the uranium drum\'s atoms move faster.'
+      'Look inside the steel wall of both the uranium container and the iron container.',
+      'Compare what hits the steel atoms in each container and how fast those atoms vibrate.',
+      'Faster-moving atoms mean a higher temperature, so ask what makes the uranium container\'s atoms move faster.'
     ],
     check(state) {
       const look = Math.round(state.table.fixtures.drums.dials.look.value);
       const pick = chosenIndex(state.table, 'ans');
-      if (!pick) return { ok: false, notYet: true, msg: 'Tap each drum to look inside, then choose an answer.' };
-      if (!look) return { ok: false, notYet: true, msg: 'Tap both drums to look inside their walls first.' };
+      if (!pick) return { ok: false, notYet: true, msg: 'Tap each container to look inside, then choose an answer.' };
+      if (!look) return { ok: false, notYet: true, msg: 'Tap both containers to look inside their walls first.' };
       if (pick === 3) return { ok: true };
-      if (pick === 1) return { ok: false, msg: 'Burning uses up oxygen, but the uranium drum still has 21% oxygen, the same as the air sealed inside it.' };
-      return { ok: false, msg: 'The iron ore drum was sealed the same day and has already cooled to 9 °C.' };
+      if (pick === 1) return { ok: false, msg: 'Burning uses up oxygen, but the uranium container still has 21% oxygen, the same as the air sealed inside it.' };
+      return { ok: false, msg: 'The iron ore container was sealed the same day and has already cooled to 9 °C.' };
     },
     reward: {
-      log: 'Radiation stopped in the drum warms it.',
+      log: 'Radiation stopped in the container warms it.',
       title: 'Warm From Within',
       model: { type: 'cinderhalo-scene', scene: 'heat-wall' },
-      body: 'Radiation stops inside the steel wall and transfers its energy to the drum\'s atoms, heating them up. The drum stays warm as long as its nuclei keep decaying.'
+      body: 'Radiation stops inside the steel wall and transfers its energy to the container\'s atoms, heating them up. The container stays warm as long as its nuclei keep decaying.'
     }
   },
 
@@ -352,37 +352,37 @@ export const STAGES = [
     const R = ncountFixture('rig', RIG_AT, { w: 68, h: 64 });
     return {
       id: 's8-drums',
-      title: 'The Sealed Drums',
-      prompt: 'Which of these three freshly sealed drums near warm pipes holds radioactive ore?',
+      title: 'The Sealed Containers',
+      prompt: 'Which of these three freshly sealed containers near warm pipes holds radioactive ore?',
       widget,
       table: nukeTable({
         layout: 'as-drawn',
         pieces: [
-          nsrc('drum-a', 'oreFe', { x: 14, y: 12 }, { text: 'Drum A', temp: 62 }),
-          nsrc('drum-b', 'oreU', { x: 14, y: 27 }, { text: 'Drum B', temp: 9 }),
-          nsrc('drum-c', 'oreFe', { x: 14, y: 42 }, { text: 'Drum C', temp: 30 })
+          nsrc('drum-a', 'oreFe', { x: 14, y: 12 }, { text: 'Sample A', temp: 62 }),
+          nsrc('drum-b', 'oreU', { x: 14, y: 27 }, { text: 'Sample B', temp: 9 }),
+          nsrc('drum-c', 'oreFe', { x: 14, y: 42 }, { text: 'Sample C', temp: 30 })
         ],
         fixtures: [R.fixture],
         zones: { slots: [R.slot, { id: 'ore', label: 'Answer: radioactive', at: { x: 25, y: 57 }, size: { w: 40, h: 11 } }] }
       }, { w: 118, h: 70 }),
       hints: [
-        'Look at each drum\'s count rate rather than its temperature.',
-        'Compare each drum\'s count with the empty-slot background count.',
-        'Warm pipes can heat any drum, so only the counter tells you which one is radioactive.'
+        'Look at each container\'s count rate rather than its temperature.',
+        'Compare each container\'s count with the empty-slot background count.',
+        'Warm pipes can heat any container, so only the counter tells you which one is radioactive.'
       ],
       check(state) {
         const card = inSlot(state, 'ore');
-        if (!card) return { ok: false, notYet: true, msg: 'Drag a drum card into the answer slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Drag a sample card into the answer slot.' };
         const c = keptCount(state.table, card.id);
         if (c == null) return { ok: false, notYet: true, msg: `${card.label} has not been counted yet.` };
         if (card.id === 'drum-b') return { ok: true };
         return { ok: false, msg: `${card.label} counted ${commas(c)}, about the same as background.` };
       },
       reward: {
-        log: 'Drum B, the cold one, holds the uranium ore.',
+        log: 'Sample B, the cold one, holds the uranium ore.',
         title: 'Count, Not Warmth',
         model: { type: 'cinderhalo-scene', scene: 'warm-cold' },
-        body: 'Drum B: pipes can warm any drum, and a freshly sealed radioactive drum has not warmed up yet. Only a count above background proves radioactive ore.'
+        body: 'Sample B: pipes can warm any container, and a freshly sealed radioactive sample has not warmed up yet. Only a count above background proves radioactive ore.'
       }
     };
   })()

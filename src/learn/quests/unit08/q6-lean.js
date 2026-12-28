@@ -109,7 +109,7 @@ export const STAGES = [
       ]
     }, { w: 116, h: 78 }),
     hints: [
-      'Look at the $Q$ marker and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and running the vessel.',
+      'Look at $Q$ and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and running the vessel.',
       'Watch where $Q$ jumps relative to $K$ after $\\ce{H2}$ goes in, then press "Run" to follow the $\\ce{N2}$ line.',
       'Compare the $\\ce{N2}$ line after it flattens again with its dashed starting level.'
     ],
@@ -143,7 +143,7 @@ export const STAGES = [
       ]
     }, { w: 132, h: 92 }),
     hints: [
-      'Look at the total molecule count in the vessel window before and after compressing.',
+      'Look at the total molecule count in the particle view before and after compressing.',
       'Compare the total particle count at equilibrium with the count before compression.',
       'Watch $Q$ against $K$ after compressing, and check which side of $\\ce{N2 + 3 H2 <=> 2 NH3}$ has fewer gas molecules.'
     ],
@@ -216,9 +216,9 @@ export const STAGES = [
       ]
     }, { w: 116, h: 78 }),
     hints: [
-      'Look at the $Q$ marker, total pressure, and $\\ce{NH3}$ line after adding argon and running.',
-      'Compare total pressure, the $Q$ marker, and the $\\ce{NH3}$ line before and after adding argon.',
-      'Check whether adding argon moved the $Q$ marker off the $K$ line.'
+      'Look at $Q$, total pressure, and the $\\ce{NH3}$ line after adding argon and running.',
+      'Compare total pressure, $Q$, and the $\\ce{NH3}$ line before and after adding argon.',
+      'Check whether adding argon moved $Q$ off the $K$ line.'
     ],
     check(state) {
       const t = state.table;

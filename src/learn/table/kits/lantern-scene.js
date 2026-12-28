@@ -15,6 +15,8 @@
  * read from a scene. `mem` is the caller's: a scene notes there when a key was pressed (`since`), so a press plays from its moment.
  */
 
+import { fillFit } from '../../engine/plates.js';
+
 const TAU = Math.PI * 2;
 
 /** Seconds since `key` last changed; a key seen for the first time counts as long ago, so opening a bench replays nothing. */
@@ -214,7 +216,7 @@ export function word(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.fillStyle = o.color || '#b8afa0';
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
-  if (o.maxW) ctx.fillText(String(text), x, y, o.maxW); else ctx.fillText(String(text), x, y);
+  if (o.maxW) fillFit(ctx, String(text), x, y, o.maxW); else ctx.fillText(String(text), x, y);
 }
 
 /** A fixture's frame: units from its box's top left, mapped to the picture. */

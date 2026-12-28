@@ -587,7 +587,7 @@ export class Router {
     (routeDef.screen ? routeDef.screen.fn : routeDef.render)(this.appContainer, params);
 
     // Ensure all muted banner & inline videos play reliably after innerHTML mount
-    this.appContainer.querySelectorAll('video').forEach(v => {
+    this.appContainer.querySelectorAll('video:not([data-loop])').forEach(v => {
       v.muted = true;
       v.play().catch(() => {});
     });

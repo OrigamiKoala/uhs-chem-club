@@ -111,8 +111,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     id: 'p2-orders',
-    title: 'Phase 2 · Feed Manifold',
-    prompt: 'What are the orders in A and B for the flare feed?',
+    title: 'Phase 2 · Reactant Manifold',
+    prompt: 'What are the orders in A and B for the flare reactants?',
     widget,
     table: rateTable({
       fixtures: [
@@ -136,7 +136,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Lock Manifold',
-      intent: 'The Flare mixes feeds A and B across three initial-rate runs.'
+      intent: 'The Flare mixes reactants A and B across three initial-rate runs.'
     },
     hints: [
       'Pick two runs in the log where only one concentration changes.',

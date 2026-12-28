@@ -183,7 +183,7 @@ export const CREW = Object.freeze([
       {
         id: 'impact',
         ask: 'What did the Fifth Guild take from your shop?',
-        say: [          'My winter lens cracked into dark shards outside the north tower, and someone poured a blue liquid into my polishing coolant tank.',
+        say: [          'My winter lens cracked into dark shards outside the north tower, and someone dumped a blue solution into my polishing coolant tank.',
           'My knuckles are split open from rushing spare blanks so Tavi can fly safely through the pass.'
         ]
       },
@@ -360,7 +360,7 @@ export const CREW = Object.freeze([
         id: 'help',
         when: { beforeBench: 'q6-filling' },
         ask: 'What would ease the load on camp?',
-        say: [          'Our diagnostic bench tracks how electrons fill energy shelves, and nobody here can calibrate it cleanly.',
+        say: [          'Our diagnostic bench tracks how electrons fill the subshells of an atom, and nobody here can calibrate it cleanly.',
           'Get that bank balanced so we can stop running backup generators all night.'
         ]
       },

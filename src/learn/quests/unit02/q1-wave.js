@@ -161,7 +161,7 @@ export const STAGES = [
         const t = state.table;
         const mine = rateOf(t, 'l');
         const ref = rateOf(t, 'a');
-        if (mine === null) return { ok: false, notYet: true, msg: 'Put the spare lamp in its holder to light its screen.' };
+        if (mine === null) return { ok: false, notYet: true, msg: 'Put the spare lamp in its mount to light its screen.' };
         if (mine > ref) return { ok: true };
         if (mine === ref) return { ok: false, msg: 'At this setting the spare lamp\'s crests are as far apart as Beacon 1\'s, and the two frequencies are equal.' };
         return { ok: false, msg: 'At this setting the spare lamp\'s crests are further apart than Beacon 1\'s, and fewer of them pass each second.' };
@@ -258,7 +258,7 @@ export const STAGES = [
         recorder: { at: { x: 117, y: 61 }, size: { w: 26, h: 22 }, xLabel: 'Gap', xUnit: 'm', yLabel: 'Time', yUnit: 'ns' }
       }),
       hints: [
-        'Stand a lamp in the holder and a detector on each of two marks, then press "Fire Pulse" to send one short flash of light.',
+        'Stand a lamp in the lamp mount and a detector on each of two marks, then press "Fire Pulse" to send one short flash of light.',
         'Compare the pulse times of the two lamps over the same gap, on the timer or on the paper strip.',
         'A lamp whose light travelled faster would show a shorter pulse time over the same gap.'
       ],
@@ -304,7 +304,7 @@ export const STAGES = [
         zones: { slots: ruler.slots, rail }
       }),
       hints: [
-        'Drag each source into the ruler\'s holder to read its wavelength, then put it back on the rail.',
+        'Drag each source into the ruler\'s mount to read its wavelength, then put it back on the rail.',
         'Compare the five wavelengths: the ruler reads wavelength, and the rail asks for frequency.',
         'The waves from all five travel at the speed of light, so think what a long wavelength means for how many crests pass each second.'
       ],

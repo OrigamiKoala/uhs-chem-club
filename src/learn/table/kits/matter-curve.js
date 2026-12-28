@@ -147,7 +147,7 @@ export function heatCurveFixture(id, at, o = {}) {
   const dials = { heat: { min: 1, max: pulses.length, step: 1, value: pulseStart, label: 'Heat per press', labels: pulses.map(v => `${sgn(v)} kJ`) } };
   return {
     id, kind: 'heatcurve', label: title, at: { ...at }, size: { w: CURVE_BOX.w, h: CURVE_BOX.h }, dials, runLabel,
-    props: { backdrop: true, grams, T0, phase0, pulses: pulses.slice(), plot: { ...plot }, window, showHeat, ...(cursor ? { cursor } : {}) }
+    props: { backdrop: true, noTickLabels: true, grams, T0, phase0, pulses: pulses.slice(), plot: { ...plot }, window, showHeat, ...(cursor ? { cursor } : {}) }
   };
 }
 
@@ -274,7 +274,7 @@ const heatAxes = p => ({
 
 /** A well of twelve molecules, or a cup, with a thermometer column at its right. */
 function samplePanel(ctx, F, top, T, a, { crowd = null, cup = null, clock = 0, trails = true }) {
-  const wx = 3; const wy = top + 0.4; const ww = 21; const wh = 21;
+  const wx = 3; const wy = top + 0.4; const ww = 21; const wh = crowd ? 18.4 : 21;
   ctx.fillStyle = '#100f0c';
   ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
   if (crowd) {
@@ -297,7 +297,7 @@ function samplePanel(ctx, F, top, T, a, { crowd = null, cup = null, clock = 0, t
       ctx.globalAlpha = 1;
       paintGlyph(ctx, 'H2O', cx, cy, unit);
     }
-    say(ctx, `free: ${freeCount} of 12`, F.x(wx + ww / 2), F.y(wy + wh + 2.6), F.size(1.9, 6), { align: 'center', color: freeCount === 12 ? AMBER : DUST, weight: 700 });
+    say(ctx, `free: ${freeCount} of 12`, F.x(wx + ww / 2), F.y(wy + wh + 1.7), F.size(1.9, 6), { align: 'center', color: freeCount === 12 ? AMBER : DUST, weight: 700 });
   } else if (cup) {
     // A lagged cup with the sample in it: shows ice shrinking and water filling during the 0 °C melting plateau.
     const liquidH = T <= -0.5 ? 0 : T >= 0.5 ? wh * 0.62 : wh * 0.34;
@@ -507,7 +507,7 @@ registerPiece('hsamp', {
 addTourText({
   'matter:heatcurve': {
     title: 'Heater and recorder', dials: false,
-    text: f => `The cup holds a sample, with a thermometer beside it${f.props.window ? '; the cup shows twelve of the sample\'s molecules' : ''}. Set the "Heat per press" dial, then press "${f.runLabel}": that much heat goes into the sample, or comes out of it where the dial reads minus. The line on the plot is a pen. It draws the temperature against all the heat added so far, and it draws every stretch it passed, not only the points where you pressed.`
+    text: f => `The vessel holds a sample, with a thermometer beside it${f.props.window ? '; the vessel shows twelve of the sample\'s molecules' : ''}. Set the "Heat per press" dial, then press "${f.runLabel}": that much heat goes into the sample, or comes out of it where the dial reads minus. The line on the plot is a pen. It draws the temperature against all the heat added so far, and it draws every stretch it passed, not only the points where you pressed.`
   },
   'matter:cooler': {
     title: 'Cooler', dials: false,

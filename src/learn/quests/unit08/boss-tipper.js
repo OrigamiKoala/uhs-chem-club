@@ -165,7 +165,7 @@ export const STAGES = [
     encounter: {
       species: 'the tipper',
       act: 'Commit K',
-      intent: 'The Tipper feeds a burner with sulfur dioxide and oxygen, and the burner has settled.'
+      intent: 'The Tipper supplies a vessel with sulfur dioxide and oxygen, and the vessel has settled.'
     },
     hints: [
       'Look at the equilibrium bar heights and the balanced equation on the vessel.',
@@ -208,8 +208,8 @@ export const STAGES = [
       intent: 'The Tipper draws a mixture from each of three vessels into its test vessel.'
     },
     hints: [
-      'Look at where the $Q$ marker lands relative to the $K$ line for each mixture.',
-      'Compare where the $Q$ marker sits relative to the $K$ line for each mixture.',
+      'Look at where $Q$ lands relative to the $K$ line for each mixture.',
+      'Compare where $Q$ sits relative to the $K$ line for each mixture.',
       'To make more reactant (butane), $Q$ must start above $K$.'
     ],
     check(state) {
@@ -230,7 +230,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     id: 'p4-squeeze',
-    title: 'Phase 4 · The Squeeze',
+    title: 'Phase 4 · Compression',
     prompt: 'After compressing the vessel, what happens to the amount of $\\ce{NO2}$?',
     widget,
     table: pansTable({
@@ -270,7 +270,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     id: 'p5-feed',
-    title: 'Phase 5 · The Feed',
+    title: 'Phase 5 · Reactant Supply',
     prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
     widget,
     entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
@@ -284,7 +284,7 @@ export const STAGES = [
     encounter: {
       species: 'the tipper',
       act: 'Commit Amount',
-      intent: 'The Tipper feeds a vessel with equal amounts of $\\ce{H2}$ and $\\ce{I2}$.'
+      intent: 'The Tipper loads a vessel with equal amounts of $\\ce{H2}$ and $\\ce{I2}$.'
     },
     hints: [
       'Look at the starting amounts and $K = 54$ on the plate alongside the equilibrium bars.',

@@ -26,8 +26,8 @@ export default {
         { when: { step: 2, to: 'a.C3' }, msg: 'That breaks the bond that has just closed the ring. Look for the group on this carbon that leaves better.' },
         { when: p => p.arrows.length < 3 && p.arrows.some(a => /h\d+$/.test(a.to) || a.from === 'a.O2:lp'), msg: 'That is only part of the step. After the arrows you drew, count the bonds on each atom.' }
       ],
-      hints: ['Look for the hydrogens beside each carbonyl.', 'Compare this with a Claisen condensation between two molecules: what stands in for the second one?', 'One end becomes an enolate, its carbon attacks the carbonyl at the other end, and a group is pushed out.'],
-      reward: { text: 'One end of the chain attacked the other, and an $\\ce{OCH3}$ group was pushed out. The ring holds a ketone, with an ester on the carbon next to it.' },
+      hints: ['Look for the hydrogens beside each carbonyl.', 'Compare this with a Claisen condensation between two molecules: what stands in for the second one?', 'One end becomes an enolate, its carbon attacks the carbonyl at the other end, and a group is displaced.'],
+      reward: { text: 'One end of the chain attacked the other, and an $\\ce{OCH3}$ group was displaced. The ring holds a ketone, with an ester on the carbon next to it.' },
       slips: [{ payload: { arrows: [{ from: 'b.O1:lp', to: 'a.C4h1' }, { from: 'a.C4-a.C4h1', to: 'a.C4' }] } }, { payload: { arrows: [{ from: 'b.O1:lp', to: 'a.C3h1' }] } }, { step: 2, payload: { arrows: [{ from: 'a.O3:lp', to: 'a.C7-a.O3' }, { from: 'a.C7-a.C3', to: 'a.C3' }] } }]
     },
     {
@@ -51,10 +51,10 @@ export default {
       prompt: 'Only a little of this amine is added. Draw both steps of the reaction that wins, ending when a group has left.',
       answer: { steps: [add('n.N1', 'a.C7', 'a.O3'), push('a.O3', 'a.C7', 'a.Cl1')] },
       misses: [
-        { when: p => p.arrows.some(a => a.to === 'a.C2'), msg: 'That carbonyl would have to push out $\\ce{CH3O-}$. Compare that group with those on the other carbons.' },
+        { when: p => p.arrows.some(a => a.to === 'a.C2'), msg: 'That carbonyl would have to displace $\\ce{CH3O-}$. Compare that group with those on the other carbons.' },
         { when: p => p.arrows.some(a => a.to === 'a.C6'), msg: 'That carbon can be attacked from behind, but a carbonyl with a good leaving group is faster, because its pi pair moves aside.' },
         { when: { step: 0, to: 'a.Cl1' }, msg: 'Chloride leaves in the second step. First the pi pair of the carbonyl moves up on to oxygen.' },
-        { when: { step: 1, to: 'n.N1' }, msg: 'That pushes the amine back out. Compare how well the two groups on that carbon leave.' },
+        { when: { step: 1, to: 'n.N1' }, msg: 'That displaces the amine back out. Compare how well the two groups on that carbon leave.' },
         { when: lonely(/^a\.C7$/), msg: FIVE }
       ],
       hints: ['Look for the three carbons that hold a group able to leave.', 'Compare the two carbonyls first, and then set the faster one against the carbon with bromine.', 'The carbonyl whose group leaves most readily takes the pair first.'],
@@ -72,7 +72,7 @@ export default {
         { when: p => /^a\.C/.test(p.sites[0]), msg: 'That is a carbon. The question asks for an oxygen.' }
       ],
       hints: ['Look at every group in the molecule besides the ester.', 'Compare what a Grignard reagent does with each: it adds to carbonyls, and it is a strong base.', 'The group with a proton that is easily taken would use the reagent up.'],
-      reward: { text: 'The $\\ce{OH}$ would hand its proton to the Grignard reagent and use it up. The ether and the alkene do not react with it, so they need no cover.' },
+      reward: { text: 'The $\\ce{OH}$ would transfer its proton to the Grignard reagent and use it up. The ether and the alkene do not react with it, so they need no protecting group.' },
       slips: [{ payload: { sites: ['a.O4'] } }, { payload: { sites: ['a.O2'] } }, { payload: { sites: ['a.C12'] } }]
     },
     {

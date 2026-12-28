@@ -10,7 +10,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { itemOf, springRead, sizeRead, stripRead, gainRead, zOf, nameOf } from './trends-read.js';
 
 const AMBER = PLATE_COLORS.amber;
@@ -32,7 +32,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 export const RECTS = Object.freeze({ atom: { hw: 10, hh: 9.5 }, electron: { hw: 9, hh: 5.5 } });
@@ -254,7 +254,7 @@ function paintGain(ctx, f, state, b) {
   const maxW = F.len(f.size.w - x - 2);
   if (!r.piece || r.last == null) return;
   if (r.mode === 'pauling') {
-    say(ctx, 'PULL ON SHARED ELECTRONS', F.x(x), F.y(11.6), F.size(2.4, 6.5), { color: DUST, maxW });
+    say(ctx, 'ATTRACTION TO SHARED e⁻', F.x(x), F.y(11.6), F.size(2.4, 6.5), { color: DUST, maxW });
     say(ctx, r.last.toFixed(2), F.x(x), F.y(15.6), F.size(3, 7.5), { color: PHOS, weight: 700, maxW });
     return;
   }

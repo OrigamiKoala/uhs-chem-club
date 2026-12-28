@@ -78,7 +78,7 @@ export default {
         { when: lonely(/^q\.C1h1$/), msg: TWOH }
       ],
       hints: ['Look for the bluest carbon.', 'Compare the double bonds of the ring with the one to oxygen.', 'A pair can move up and settle at low energy only where the double bond ends on an atom that pulls hard.'],
-      reward: { text: 'Only the carbonyl took the pair, because oxygen could hold the one it pushed up. The double bonds of the ring stayed as they were.' },
+      reward: { text: 'Only the carbonyl took the pair, because oxygen could hold the displaced pi pair. The double bonds of the ring stayed as they were.' },
       slips: [{ payload: { arrows: [{ from: 'n.N1:lp', to: 'a.C1' }, { from: 'a.C1-a.O1', to: 'a.O1' }] } }, { payload: { arrows: [{ from: 'n.C1:lp', to: 'a.C1' }] } }, { step: 1, payload: { arrows: [{ from: 'a.O1:lp', to: 'q.C1h1' }] } }]
     },
     {
@@ -123,7 +123,7 @@ export default {
         { when: { step: 0, from: 'a.O2:lp', to: 'h.O1h1' }, msg: 'With the proton there, the alcohol that has already added would leave again. The part that should leave is water.' },
         { when: { step: 0, to: 'a.C2' }, msg: 'The carbon has four single bonds now, and $\\ce{OH}$ leaves badly. Let the acid act first.' },
         { when: p => p.arrows.length === 1 && p.arrows[0].from === 'a.C2-a.O1', msg: 'Water can go, but that leaves the carbon short of a pair. The other oxygen can supply one in the same step.' },
-        { when: { step: 1, to: 'a.C2' }, msg: 'Water has not left yet, and this carbon is too crowded for an attack from behind. Let the other oxygen push water out first.' },
+        { when: { step: 1, to: 'a.C2' }, msg: 'Water has not left yet, and this carbon is too crowded for an attack from behind. Let the other oxygen displace water first.' },
         { when: lonely(/h\d+$/), msg: TWOH },
         { when: lonely(/^a\.C2$/), msg: FIVE }
       ],
@@ -141,13 +141,13 @@ export default {
       prompt: 'The amine has already added. Draw the three steps that take water out and leave an imine.',
       answer: { steps: [proton('a.O1', 'h.O1h1', 'h.O1'), push('a.N1', 'a.C2', 'a.O1'), proton('h.O1', 'a.N1h1', 'a.N1')] },
       misses: [
-        { when: { step: 0, from: 'a.N1:lp', to: 'h.O1h1' }, msg: 'Nitrogen can take a proton too, but then it has no pair left to push water out. Follow the proton that leads to water.' },
-        { when: { step: 0, from: 'a.N1:lp' }, msg: 'That would push out $\\ce{OH-}$, a poor leaving group. Make it into water first.' },
+        { when: { step: 0, from: 'a.N1:lp', to: 'h.O1h1' }, msg: 'Nitrogen can take a proton too, but then it has no pair left to displace water. Follow the proton that leads to water.' },
+        { when: { step: 0, from: 'a.N1:lp' }, msg: 'That would displace $\\ce{OH-}$, a poor leaving group. Make it into water first.' },
         { when: p => p.arrows.length === 1 && p.arrows[0].from === 'a.C2-a.O1', msg: 'Water can go, but that leaves the carbon short of a pair. The atom next to it can supply one in the same step.' },
         { when: lonely(/h\d+$/), msg: TWOH }
       ],
-      hints: ['Look for the group that could leave as water.', 'Compare this with the way an acetal forms, with nitrogen in the place of one oxygen.', 'The proton makes water, the pair on nitrogen pushes it out, and then nitrogen gives up a hydrogen to lose its charge.'],
-      reward: { text: 'Nitrogen\'s pair pushed water out and became the second bond. Losing a proton then left the imine without a charge.' },
+      hints: ['Look for the group that could leave as water.', 'Compare this with the way an acetal forms, with nitrogen in the place of one oxygen.', 'The proton makes water, the pair on nitrogen displaces it, and then nitrogen gives up a hydrogen to lose its charge.'],
+      reward: { text: 'Nitrogen\'s pair displaced water and became the second bond. Losing a proton then left the imine without a charge.' },
       slips: [{ payload: { arrows: proton('a.N1', 'h.O1h1', 'h.O1') } }, { payload: { arrows: push('a.N1', 'a.C2', 'a.O1') } }, { step: 1, payload: { arrows: [{ from: 'a.C2-a.O1', to: 'a.O1' }] } }]
     },
     {
@@ -162,7 +162,7 @@ export default {
         { when: lonely(/h\d+$/), msg: TWOH },
         { when: p => p.arrows.length === 2 && p.arrows.some(a => /h\d+$/.test(a.to)), msg: 'Follow each pair to its end. After those two arrows, count the bonds on every carbon and the charge on nitrogen.' }
       ],
-      hints: ['Look at the carbons next to the double bond.', 'Compare this with the last step of an elimination, where a carbocation lost a proton from the carbon next door.', 'The pair that held the hydrogen becomes a double bond, and that pushes another pair on to nitrogen.'],
+      hints: ['Look at the carbons next to the double bond.', 'Compare this with the last step of an elimination, where a carbocation lost a proton from the carbon next door.', 'The pair that held the hydrogen becomes a double bond, shifting another electron pair on to nitrogen.'],
       reward: { text: 'With no hydrogen on nitrogen, the proton came from the carbon next door. The product has a double bond between two carbons, beside nitrogen.' },
       slips: [{ payload: { arrows: [{ from: 'b.N1:lp', to: 'a.C5' }, { from: 'a.C5-a.N1', to: 'a.N1' }] } }, { payload: { arrows: [{ from: 'b.N1:lp', to: 'a.C4h1' }, { from: 'a.C4-a.C4h1', to: 'a.C4' }] } }, { payload: { arrows: [{ from: 'b.N1:lp', to: 'a.C4h1' }] } }]
     },

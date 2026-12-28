@@ -52,12 +52,15 @@
 }
 
 /* Mobile menu unread square lamp + sidebar badge */
+.mobile-menu-btn { position: relative; }
+/* On the menu bars' corner, taking no width: beside them it ran into the page title on a sideways phone. */
 .mobile-menu-unread {
+  position: absolute;
+  top: 6px;
+  left: 18px;
   width: 6px;
   height: 6px;
   background: var(--accent-amber);
-  flex-shrink: 0;
-  margin-left: 2px;
 }
 
 .mobile-menu-unread.hidden {
@@ -108,7 +111,7 @@
 
 .inbox-terminal-title .section-title {
   margin: 0;
-  font-size: var(--fs-lead);
+  font-size: var(--fs-heading);
 }
 
 .inbox-terminal-keys {
@@ -211,7 +214,7 @@
   margin-left: auto;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: nowrap;
   flex: none;
 }
@@ -233,6 +236,7 @@
   font-size: var(--fs-label);
   color: var(--text-muted);
 }
+.inbox-row.is-selected .inbox-row-role { color: var(--text-secondary); }
 
 /* ---- Reader pane ---- */
 .inbox-reader {
@@ -281,7 +285,7 @@
 .inbox-reader-subject {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--fs-headline);
+  font-size: var(--fs-body);
   line-height: 1.3;
   color: var(--text-bright);
 }
@@ -296,7 +300,7 @@
 .inbox-sender-name {
   font-family: var(--font-mono);
   font-size: var(--fs-small);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.03em;
   color: var(--accent-amber);
   text-transform: uppercase;
 }
@@ -360,6 +364,18 @@ body.pixel-mode .inbox-list-wrap,
 body.pixel-mode .inbox-reader,
 body.pixel-mode .inbox-body {
   border-width: 2px;
+}
+
+/* With no Back key beside it, the date shares the subject's line instead of standing on a row of its own. */
+@media (min-width: 761px) {
+  .inbox-reader { position: relative; }
+  .inbox-reader-top { position: absolute; top: 1.15rem; right: 1.25rem; height: calc(var(--fs-body) * 1.3); }
+  .inbox-reader-subject { padding-right: 5rem; }
+}
+
+/* A phone held sideways: the terminal takes the whole glass like the others. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  .inbox-terminal { width: auto; }
 }
 
 /* ---- Phone layout (<= 760px) ---- */

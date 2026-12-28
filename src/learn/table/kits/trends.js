@@ -29,13 +29,13 @@ function run(state, fixtureId) {
   if (!f || f.noRun) return null;
   const piece = seatedIn(state, f.props.slot);
   if (f.kind === 'spring') {
-    if (!piece) return { noop: 'Put an atom in the holder first.' };
+    if (!piece) return { noop: 'Place an atom in the mount first.' };
     const p = pullOf(piece, f.dials.which.value === 2 ? 'inner' : 'outer');
     if (!p) return { noop: 'There is no measured size for that ion.' };
     return { x: p.distPm, y: p.pull, label: piece.props.sym, stamp: { [piece.id]: { lastPull: p.pull } } };
   }
   if (f.kind === 'strip') {
-    if (!piece) return { noop: 'Put an atom in the holder first.' };
+    if (!piece) return { noop: 'Place an atom in the mount first.' };
     const charge = piece.props.charge || 0;
     if (charge < 0) return { noop: 'That atom holds an extra electron already.' };
     const cost = costOf(piece.props.sym, charge);
@@ -43,14 +43,14 @@ function run(state, fixtureId) {
     return { x: charge + 1, y: cost, label: piece.props.sym, stamp: { [piece.id]: { charge: charge + 1, lastCost: cost } } };
   }
   if (f.kind === 'gain') {
-    if (!piece) return { noop: 'Put an atom in the holder first.' };
+    if (!piece) return { noop: 'Place an atom in the mount first.' };
     if ((piece.props.charge || 0) !== 0) return { noop: 'This instrument reads neutral atoms only.' };
     const v = gainOf(piece.props.sym, f.props.mode);
     if (v == null) return { noop: 'There is no measurement for that atom.' };
     return { x: 1, y: v, label: piece.props.sym, stamp: { [piece.id]: { lastGain: v } } };
   }
   if (f.kind === 'sizer') {
-    if (!piece) return { noop: 'Put an atom in the holder first.' };
+    if (!piece) return { noop: 'Place an atom in the mount first.' };
     return { stamp: { [piece.id]: { measured: true } } };
   }
   return null;
@@ -217,7 +217,7 @@ export function levelsFixture(id, at, atoms, { label = 'Subshells', size = { w: 
   return { id, kind: 'levels', label, at: { ...at }, size, noRun: true, dials: {}, props: { backdrop: true, atoms: atoms.slice() } };
 }
 
-export function sizerFixture(id, at, { measure = false, label = 'Radius reader', w = 44 } = {}) {
+export function sizerFixture(id, at, { measure = false, label = 'Radius meter', w = 44 } = {}) {
   const size = { w, h: 28 };
   const slotId = `${id}.atom`;
   const x0 = at.x - size.w / 2;

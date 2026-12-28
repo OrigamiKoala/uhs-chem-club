@@ -91,12 +91,12 @@ export const STAGES = [
       encounter: {
         species: 'the crucible',
         act: 'Meter Heat',
-        intent: 'The Crucible dumps excess heat into its water jacket.',
+        intent: 'The Crucible transfers excess heat into its water jacket.',
         counter: 'The water jacket does not match that heat reading; check $m$, $c$, $\\Delta T$, and your kJ conversion.',
         hit: 'A hairline crack opens across the Crucible\'s cooling jacket.'
       },
       hints: [
-        'Read the jacket\'s mass on the cup and the RISE beside its thermometer.',
+        'Read the jacket\'s mass on the calorimeter and the RISE beside its thermometer.',
         'Substitute the mass, $c$ of water, and RISE into $q = m c \\Delta T$.',
         'The formula gives joules, so divide by 1,000 to convert to kilojoules.'
       ],

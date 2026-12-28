@@ -180,7 +180,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const v = markerRead(t, 'zero');
-        if (v === 0) return { ok: false, notYet: true, msg: 'At 0 °C the pressure is still 222 kPa. Move the marker to where the line crosses 0 kPa.' };
+        if (v === 0) return { ok: false, notYet: true, msg: 'At 0 °C the pressure is still 222 kPa. Move the dial to where the line crosses 0 kPa.' };
         if (Math.abs(v - (-273.15)) <= ZERO_TOL) return { ok: true };
         return { ok: false, msg: t.recorder.tool ? `At ${v} °C the line is not at 0 kPa; check where the extended line crosses zero on the graph.` : 'Record at least two temperatures and press Straightedge to extend the line to 0 kPa.' };
       },

@@ -24,6 +24,12 @@ export const MEDIA_MANIFEST = {
     scene: 'starmap_loop',
     poster: '/art/starmap.jpg'
   },
+  practice_loop: {
+    id: 'practice_loop',
+    kind: 'loop',
+    scene: 'practice_loop',
+    poster: '/loops/practice.jpg'
+  },
   comms_loop: {
     id: 'comms_loop',
     kind: 'loop',

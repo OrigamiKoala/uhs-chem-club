@@ -27,6 +27,8 @@
   margin-left: auto;
   margin-right: auto;
 }
+/* The column's own gap spaces the plates. */
+.m-drills > .page-header { margin-bottom: 0; }
 .m-drills.is-active {
   padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem) 1.75rem;
 }
@@ -92,7 +94,7 @@
   grid-template-columns: 1fr auto auto;
 }
 .drill-world-name { display: flex; flex-direction: column; }
-.drill-world-name strong { font-family: var(--font-display); letter-spacing: 0.06em; color: var(--text-bright); font-weight: 600; }
+.drill-world-name strong { font-family: var(--font-display); letter-spacing: 0.03em; color: var(--text-bright); font-weight: 600; }
 .drill-world-count { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-secondary); }
 .drill-tier { justify-self: start; text-align: center; }
 .drill-meter {
@@ -146,6 +148,7 @@
   line-height: 1.4;
   color: var(--text-bright);
   font-weight: 600;
+  text-wrap: balance;
 }
 .drill-options { display: flex; flex-direction: column; gap: 0.85rem; }
 .drill-opt {
@@ -166,7 +169,7 @@
   border: 1px solid var(--border-durasteel);
   font-family: var(--font-mono);
   font-size: var(--fs-body-sm);
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 .drill-opt-text {
   flex: 1 1 auto;
@@ -187,7 +190,7 @@
 /* Phones: stack the mastery row, keep every key a touch target. */
 @media (max-width: 620px) {
   .m-drills { padding: 1rem max(0.75rem, env(safe-area-inset-left)) 1.5rem; }
-  .drill-world-row { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
+  .drill-world-row { grid-template-columns: minmax(0, 1fr) auto auto; row-gap: 0.5rem; }
   .drill-world-row .drill-meter { grid-column: 1 / -1; order: 3; }
   .drill-worked-row { grid-template-columns: 1fr auto; }
   .drill-worked-row .drill-world-name { grid-column: 1 / -1; }

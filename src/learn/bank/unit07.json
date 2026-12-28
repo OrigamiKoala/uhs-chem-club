@@ -92,7 +92,7 @@
         {
           "id": "boss-golem#b1",
           "quest": "boss-golem",
-          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. What mass of ammonia (17.0 g/mol) forms from 6.0 g of hydrogen (2.0 g/mol) with plenty of nitrogen?",
+          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. What mass of ammonia (17.0 g/mol) forms from 6.0 g of hydrogen (2.0 g/mol) with excess nitrogen?",
           "options": [
             {
               "id": "a",
@@ -234,7 +234,7 @@
         {
           "id": "q6-stoich#b1",
           "quest": "q6-stoich",
-          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. How many grams of ammonia can 14.0 g of nitrogen make with plenty of hydrogen? (N 14.0, H 1.0)",
+          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. How many grams of ammonia can 14.0 g of nitrogen make with excess hydrogen? (N 14.0, H 1.0)",
           "options": [
             {
               "id": "a",
@@ -254,7 +254,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "14.0 g of $\\ce{N2}$ (28.0 g/mol) is 0.500 mol. The equation makes 2 mol of $\\ce{NH3}$ for each mol of $\\ce{N2}$, so 1.00 mol, and 1.00 mol of $\\ce{NH3}$ (17.0 g/mol) weighs 17.0 g."
+          "explanation": "14.0 g of $\\ce{N2}$ (28.0 g/mol) is 0.500 mol. The equation makes 2 mol of $\\ce{NH3}$ for each mol of $\\ce{N2}$, so 1.00 mol, and 1.00 mol of $\\ce{NH3}$ (17.0 g/mol) has a mass of 17.0 g."
         },
         {
           "id": "q6-stoich#b2",
@@ -286,10 +286,10 @@
         "id": "q6-stoich#w",
         "quest": "q6-stoich",
         "title": "Aluminium Burning in Oxygen",
-        "setup": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$. A reaction vessel is fed 5.4 g of aluminium and 9.6 g of oxygen. Find the mass of $\\ce{Al2O3}$ made and the oxygen left over. (Al 27.0, O 16.0)",
+        "setup": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$. A reaction vessel is supplied with 5.4 g of aluminium and 9.6 g of oxygen. Find the mass of $\\ce{Al2O3}$ formed and the oxygen left over. (Al 27.0, O 16.0)",
         "steps": [
           {
-            "say": "How many moles of aluminium are fed?",
+            "say": "How many moles of aluminium are supplied?",
             "kind": "number",
             "answer": 0.2,
             "calc": "5.4/27.0",
@@ -298,7 +298,7 @@
             "explain": "$\\frac{5.4\\,\\text{g}}{27.0\\,\\text{g/\\text{mol}}}$ = 0.200 mol."
           },
           {
-            "say": "How many moles of oxygen, $\\ce{O2}$, are fed?",
+            "say": "How many moles of oxygen, $\\ce{O2}$, are supplied?",
             "kind": "number",
             "answer": 0.3,
             "calc": "9.6/32.0",
@@ -353,7 +353,7 @@
             "calc": "(0.300-0.200*3/4)*32.0",
             "unit": "g",
             "tol": 0.01,
-            "hint": "Oxygen used = $0.200 \\times 3$/4 mol; subtract it from what was fed.",
+            "hint": "Oxygen used = $0.200 \\times 3$/4 mol; subtract it from the initial amount supplied.",
             "explain": "Used 0.150 mol, left $0.150\\,\\text{mol} \\times 32.0\\,\\text{g/\\text{mol}}$ = 4.8 g."
           }
         ],
@@ -627,7 +627,7 @@
         {
           "id": "q3-change#b1",
           "quest": "q3-change",
-          "question": "Magnesium ribbon burns in an open crucible, and the white powder left weighs more than the ribbon did. What explains the extra mass?",
+          "question": "Magnesium ribbon burns in an open crucible, and the white powder left has a greater mass than the ribbon did. What explains the extra mass?",
           "options": [
             {
               "id": "a",
@@ -647,7 +647,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Magnesium burns by joining oxygen from the air, $\\ce{2 Mg + O2 -> 2 MgO}$. The oxide holds the magnesium's atoms plus the oxygen's, so it weighs more."
+          "explanation": "Magnesium burns by joining oxygen from the air, $\\ce{2 Mg + O2 -> 2 MgO}$. The oxide holds the magnesium's atoms plus the oxygen's, so it has a greater mass."
         },
         {
           "id": "q3-change#b2",
@@ -785,14 +785,14 @@
             }
           ],
           "answer": "c",
-          "explanation": "Sodium, potassium and nitrate ions never leave the water, and chloride ions only do so with a few partners such as $\\ce{Ag+}$ and $\\ce{Pb^{2+}}$. Swapping partners gives $\\ce{NaCl}$ and $\\ce{KNO3}$, which both stay dissolved."
+          "explanation": "Sodium, potassium, and nitrate ions remain soluble, and chloride ions only precipitate with a few cations such as $\\ce{Ag+}$ and $\\ce{Pb^{2+}}$. Exchanging ions gives $\\ce{NaCl}$ and $\\ce{KNO3}$, which both stay dissolved."
         }
       ],
       "worked": {
         "id": "q5-ionic#w",
         "quest": "q5-ionic",
         "title": "Purity of an Impure Salt by Gravimetric Analysis",
-        "setup": "A 1.500 g sample of impure sodium chloride containing inert water-soluble binder is dissolved in distilled water. Excess silver nitrate solution, $\\ce{AgNO3(aq)}$, is added to precipitate all chloride as silver chloride, $\\ce{AgCl(s)}$. The precipitate is filtered, washed, dried, and weighs 2.866 g. Find the percent purity of $\\ce{NaCl}$ in the sample. (Molar masses: $\\ce{AgCl}$ 143.32 g/mol, $\\ce{NaCl}$ 58.44 g/mol)",
+        "setup": "A 1.500 g sample of impure sodium chloride containing inert water-soluble binder is dissolved in distilled water. Excess silver nitrate solution, $\\ce{AgNO3(aq)}$, is added to precipitate all chloride as silver chloride, $\\ce{AgCl(s)}$. The precipitate is filtered, washed, dried, and has a mass of 2.866 g. Find the percent purity of $\\ce{NaCl}$ in the sample. (Molar masses: $\\ce{AgCl}$ 143.32 g/mol, $\\ce{NaCl}$ 58.44 g/mol)",
         "steps": [
           {
             "say": "Which net ionic equation describes the precipitate forming?",
@@ -856,7 +856,7 @@
             "explain": "($\\frac{1.1688\\,\\text{g}}{1.500\\,\\text{g}}$) × 100 = 77.9% pure $\\ce{NaCl}$."
           },
           {
-            "say": "If the student did not dry the precipitate completely before weighing, how would the calculated percent purity be affected?",
+            "say": "If the student did not dry the precipitate completely before measuring its mass, how would the calculated percent purity be affected?",
             "kind": "choice",
             "options": [
               {

@@ -75,7 +75,7 @@ function cloudyPond(ctx, w, h, t) {
   const tx = w * 0.68;
   const packedNow = list.filter(d => d.leaves).length;
   const shown = Math.min(list.length, Math.floor(appear * 1.6 * 6));
-  if (appear > 0.5) text(ctx, `ions in the jars: ${list.length}`, tx, h * 0.2, { size: fs(h), color: C.dust, align: 'left' });
+  if (appear > 0.5) text(ctx, `ions in the flasks: ${list.length}`, tx, h * 0.2, { size: fs(h), color: C.dust, align: 'left' });
   if (t > 0.5) text(ctx, `packed into a solid: ${packedNow}`, tx, h * 0.34, { size: fs(h), color: '#d9b61c', align: 'left', weight: 700 });
   // The ions that did not move, ringed and counted.
   const stay = ease(win(t, 0.54, 0.72));

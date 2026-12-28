@@ -13,7 +13,7 @@ const FIXTURES = {
     text: (f) => {
       const p = f.props || {};
       const bits = ['A beaker of water seen from the side. White squares on the floor are solid that has not dissolved, and the orange and blue dots in the water are ions that have.'];
-      if (f.runLabel) bits.push(`Press "${f.runLabel}" to drop one more scoop of the solid in.`);
+      if (f.runLabel) bits.push(`Press "${f.runLabel}" to drop one more addition of the solid in.`);
       const dial = Object.values(f.dials || {}).find(d => d.labels);
       if (dial) bits.push(`The "${dial.label}" dial sets how much of that ion is put in the water before you read the meters.`);
       bits.push('The meters on the right read how much of each ion is in the water, in moles per litre, and the bar under each fills as the figure grows.');

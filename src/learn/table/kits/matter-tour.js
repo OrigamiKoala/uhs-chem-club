@@ -12,7 +12,7 @@ import './heat-tour.js';
 const FIXTURES = {
   'matter:probe': {
     title: 'Probe', dials: false,
-    text: 'The probe has a slot on the left and a window on the right. Drag a card into the slot, then press the key under the window. The window shows four of that card\'s molecules held to one another, and the key pulls them apart. The number under the window is the heat that took, for one mole. The card keeps the number it read.'
+    text: 'The probe has a slot on the left and a particle view on the right. Drag a card into the slot, then press the key under the view. The view shows four of that card\'s molecules held to one another, and the key separates them. The number under the view is the heat that took, for one mole. The card keeps the number it read.'
   },
   'matter:plaque': {
     title: 'Plate', dials: false,

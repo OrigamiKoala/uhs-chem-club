@@ -7,91 +7,9 @@
  * `w × h` is the logical pixel buffer size, and `t` is elapsed seconds.
  */
 
-const PAL = {
-  void: '#08070a',
-  plate0: '#0d0c0f',
-  plate1: '#151419',
-  plate2: '#1f1e24',
-  plate3: '#2c2c34',
-  plate4: '#42434d',
-  steel: '#686b76',
-  steelHi: '#9397a3',
-  seam: '#060608',
-  amberDim: '#6e4211',
-  amberMid: '#b8721b',
-  amber: '#e59b24',
-  amberHi: '#f5c76b',
-  gold: '#ffe4a3',
-  rust: '#8c3b1e',
-  rustHi: '#c4592c',
-  sandDark: '#3b2416',
-  sandMid: '#6b4226',
-  sand: '#9c6438',
-  sandHi: '#c78c54',
-  skyDusk: '#1a1214',
-  skyHaze: '#382218',
-  skyGlow: '#6e3d21',
-  starDim: '#5c5a63',
-  starMid: '#9a9691',
-  starHi: '#e6dfd3',
-  earth: '#8f6b47',
-  air: '#8a99a8',
-  fire: '#d95b26',
-  water: '#4f7a8c'
-};
-
-/** Deterministic pseudo-random in [0, 1). */
-function hash(n) {
-  let x = (n | 0) * 374761393;
-  x = (x ^ (x >> 13)) * 1274126177;
-  return ((x ^ (x >> 16)) >>> 0) / 4294967296;
-}
-
-function clamp(v, lo, hi) {
-  return v < lo ? lo : v > hi ? hi : v;
-}
-
-function px(ctx, x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
-}
-
-function dot(ctx, x, y, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
-}
-
-/** Draw a pixel-stepped line using integer coordinates. */
-function pxLine(ctx, x0, y0, x1, y1, color) {
-  x0 = Math.round(x0); y0 = Math.round(y0);
-  x1 = Math.round(x1); y1 = Math.round(y1);
-  ctx.fillStyle = color;
-  const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
-  const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-  let err = dx + dy;
-  for (let steps = 0; steps < 600; steps++) {
-    ctx.fillRect(x0, y0, 1, 1);
-    if (x0 === x1 && y0 === y1) break;
-    const e2 = 2 * err;
-    if (e2 >= dy) { err += dy; x0 += sx; }
-    if (e2 <= dx) { err += dx; y0 += sy; }
-  }
-}
-
-/** Draw a pixel circle outline or filled disc. */
-function pxCircle(ctx, cx, cy, r, color, fill = false) {
-  cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
-  ctx.fillStyle = color;
-  if (r <= 0) { ctx.fillRect(cx, cy, 1, 1); return; }
-  for (let y = -r; y <= r; y++) {
-    for (let x = -r; x <= r; x++) {
-      const d2 = x * x + y * y;
-      if (fill ? d2 <= r * r : (d2 <= r * r && d2 >= (r - 1) * (r - 1))) {
-        ctx.fillRect(cx + x, cy + y, 1, 1);
-      }
-    }
-  }
-}
+import { PAL, hash, clamp, px, dot, pxLine, pxCircle } from './draw.js';
+import { paintWorlds, paintHold, paintCabin, paintTitration } from './page-scenes.js';
+import { paintVess, VESS_W, VESS_H } from './vess-portrait.js';
 
 /** Draw a starfield drifting slowly. */
 function drawStars(ctx, w, h, t, count, speedX = 1.5, speedY = 0, seed = 1, maxY = h) {
@@ -214,126 +132,7 @@ function drawDust(ctx, w, h, t, count, yMin, yMax) {
 }
 
 /* ============================================================================
-   1. CRT PORTRAIT — Quartermaster Vess (32×32)
-   ============================================================================ */
-
-const VESS_PORTRAIT = [
-  '................................',
-  '................................',
-  '...........HHHHHHHHHH...........',
-  '.........HHHHHHHHHHHHHH.........',
-  '........HHHHHHHHHHHHHHHH........',
-  '........HHHSSSSSSSSSSHHH........',
-  '.......HHSSPPPPPPPPPPSSHH.......',
-  '.......HHSSEEPSSSSEEPSSHH.......',
-  '.......HHSSSSSSSSSSSSSSHH.......',
-  '.......HHSSSSSSSSSSSSSSHH.......',
-  '........HSSSMMMMMMMMSSSH........',
-  '........HHSSSSSSSSSSSSHH........',
-  '.........HHSSSMMMMSSSSHH........',
-  '..........HSSSSSSSSSSSH.........',
-  '...........SSSSSSSSSSS..........',
-  '............SSSSSSSSS...........',
-  '..........CC.SSSSSSS.CC.........',
-  '........CCCC..SSSSS..CCCC.......',
-  '.......CCCCCA.......ACCCCC......',
-  '......CCCCCCAA.....AACCCCCC.....',
-  '.....CCCCCCCCAAAAAAAACCCCCCC....',
-  '.....CCCCCCCCCCCCCCCCCCCCCCC....',
-  '....CCCCCCCCCCCCCCCCCCCCCCCCC...',
-  '....CCCCCCC.CCCCCCCCC.CCCCCCC...',
-  '....CCCCCCC.CCCCCCCCC.CCCCCCC...',
-  '....CCCCCCC.CCCCCCCCC.CCCCCCC...',
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '................................',
-  '................................'
-];
-
-export function paintVessTransmission(ctx, w, h, t, opts = {}) {
-  const speaking = opts.speaking !== false;
-  px(ctx, 0, 0, w, h, '#0b0907');
-
-  // Subtle amber CRT phosphor backdrop glow
-  px(ctx, 3, 2, w - 6, h - 4, '#14100a');
-  px(ctx, 6, 4, w - 12, h - 8, '#1b140b');
-
-  // Scale portrait if w/h differs from 32x32
-  const ox = Math.floor((w - 32) / 2);
-  const oy = Math.floor((h - 32) / 2) + 2;
-
-  const blink = (t % 4.3) > 4.15;
-  const mouthOpen = speaking && (Math.floor(t * 7.5) % 3 !== 0);
-  const headBob = speaking && (Math.floor(t * 3.2) % 4 === 0) ? 1 : 0;
-
-  const map = {
-    H: '#2b1f14',
-    S: '#b57e3a',
-    P: '#8f5d24',
-    E: blink ? '#b57e3a' : '#24170c',
-    M: '#6e4519',
-    C: '#3a2b1c',
-    A: '#e59b24'
-  };
-
-  for (let r = 0; r < VESS_PORTRAIT.length; r++) {
-    const row = VESS_PORTRAIT[r];
-    for (let c = 0; c < row.length; c++) {
-      const ch = row[c];
-      if (ch === '.') continue;
-      let col = map[ch];
-      // Highlight eyes slightly when open
-      if (ch === 'E' && !blink && (c === 12 || c === 19)) col = '#ffe09e';
-      // Animated mouth on row 12
-      if (r === 12 && c >= 14 && c <= 17) {
-        col = mouthOpen ? '#24170c' : '#8c5a22';
-      }
-      const dy = r < 16 ? headBob : 0;
-      dot(ctx, ox + c, oy + r + dy, col);
-    }
-  }
-
-  // Headset boom mic on right cheek
-  px(ctx, ox + 22, oy + 9 + headBob, 2, 3, '#686b76');
-  px(ctx, ox + 19, oy + 12 + headBob, 4, 1, '#9397a3');
-  dot(ctx, ox + 18, oy + 12 + headBob, speaking ? PAL.amberHi : PAL.amberDim);
-
-  // Subtle CRT scanlines
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-  for (let y = 0; y < h; y += 2) {
-    ctx.fillRect(0, y, w, 1);
-  }
-
-  // Rolling phosphor sync bar
-  const barY = Math.floor((t * 14) % (h + 6)) - 3;
-  ctx.fillStyle = 'rgba(245, 199, 107, 0.14)';
-  ctx.fillRect(0, barY, w, 2);
-
-  // Occasional static pixels
-  const frame = Math.floor(t * 12);
-  for (let i = 0; i < 4; i++) {
-    if (hash(frame * 31 + i) > 0.65) {
-      const sx = Math.floor(hash(frame * 17 + i * 5) * w);
-      const sy = Math.floor(hash(frame * 29 + i * 7) * h);
-      dot(ctx, sx, sy, 'rgba(245, 199, 107, 0.35)');
-    }
-  }
-
-  // Bottom audio VU bar while speaking
-  if (speaking) {
-    for (let i = 0; i < 6; i++) {
-      const lv = Math.floor(hash(frame * 13 + i) * 4);
-      if (lv > 0) {
-        px(ctx, 2 + i * 2, h - 2 - lv, 1, lv, lv > 2 ? PAL.amberHi : PAL.amberMid);
-      }
-    }
-  }
-}
-
-/* ============================================================================
-   2. BANNER LOOPS (180×56 logical pixels)
+   1. BANNER LOOPS (180×56 logical pixels). The page tops are in page-scenes.js.
    ============================================================================ */
 
 function paintCockpitLoop(ctx, w, h, t) {
@@ -367,57 +166,6 @@ function paintCockpitLoop(ctx, w, h, t) {
   px(ctx, mid - 15, cy + 2, 30, 1, PAL.amberDim);
   const blip = mid - 14 + Math.floor(((t * 14) % 28));
   px(ctx, blip, cy + 1, 2, 3, PAL.amberHi);
-}
-
-function paintStarmapLoop(ctx, w, h, t) {
-  px(ctx, 0, 0, w, h, PAL.plate0);
-  // Subtle coordinate grid
-  for (let x = 0; x < w; x += 16) px(ctx, x, 0, 1, h, '#14141a');
-  for (let y = 0; y < h; y += 14) px(ctx, 0, y, w, 1, '#14141a');
-
-  drawStars(ctx, w, h, t, 36, 0.4, 0, 29, h);
-
-  const cx = Math.round(w * 0.5);
-  const cy = Math.round(h * 0.52);
-
-  // Concentric orbital rings (elliptical)
-  const radii = [[22, 9], [44, 16], [68, 23]];
-  for (let ri = 0; ri < radii.length; ri++) {
-    const [rx, ry] = radii[ri];
-    for (let a = 0; a < 48; a++) {
-      if (a % 2 === 1) continue;
-      const ang = (a / 48) * Math.PI * 2;
-      dot(ctx, cx + Math.cos(ang) * rx, cy + Math.sin(ang) * ry, PAL.plate3);
-    }
-  }
-
-  // Central star
-  pxCircle(ctx, cx, cy, 3, PAL.amber, true);
-  pxCircle(ctx, cx, cy, 1, PAL.gold, true);
-
-  // Orbiting worlds
-  const planets = [
-    { rx: 22, ry: 9, speed: 0.45, phase: 0.4, r: 2, col: PAL.sandHi },
-    { rx: 44, ry: 16, speed: 0.25, phase: 2.1, r: 3, col: PAL.steelHi },
-    { rx: 68, ry: 23, speed: 0.16, phase: 4.5, r: 2, col: PAL.rustHi }
-  ];
-  for (const p of planets) {
-    const ang = p.phase + t * p.speed;
-    const x = cx + Math.cos(ang) * p.rx;
-    const y = cy + Math.sin(ang) * p.ry;
-    pxCircle(ctx, x, y, p.r, p.col, true);
-    if (p === planets[0]) {
-      // Amber target brackets on Erebus
-      px(ctx, x - 5, y - 4, 2, 1, PAL.amberHi);
-      px(ctx, x - 5, y - 4, 1, 2, PAL.amberHi);
-      px(ctx, x + 4, y + 4, 2, 1, PAL.amberHi);
-      px(ctx, x + 5, y + 3, 1, 2, PAL.amberHi);
-    }
-  }
-
-  // Slow vertical scan bar
-  const scanX = Math.floor((t * 18) % w);
-  px(ctx, scanX, 0, 1, h, 'rgba(229, 155, 36, 0.22)');
 }
 
 function paintCommsLoop(ctx, w, h, t) {
@@ -494,49 +242,6 @@ function paintAirlockLoop(ctx, w, h, t) {
   px(ctx, 0, h - 5, w, 1, PAL.plate3);
 }
 
-function paintCargoLoop(ctx, w, h, t) {
-  px(ctx, 0, 0, w, h, PAL.plate0);
-  // Overhead steel trusses
-  px(ctx, 0, 4, w, 3, PAL.plate2);
-  for (let x = 0; x < w; x += 18) {
-    px(ctx, x, 0, 2, 7, PAL.plate3);
-  }
-  // Overhead bay lamps
-  for (let x = 22; x < w - 16; x += 44) {
-    px(ctx, x, 7, 10, 2, PAL.amberHi);
-    px(ctx, x - 4, 9, 18, 4, 'rgba(229, 155, 36, 0.12)');
-  }
-
-  // Moving gantry crane
-  const craneX = 24 + Math.round(((Math.sin(t * 0.45) + 1) * 0.5) * (w - 58));
-  px(ctx, craneX, 7, 12, 4, PAL.plate4);
-  px(ctx, craneX + 5, 11, 2, 10, PAL.steel);
-  px(ctx, craneX + 2, 21, 8, 3, PAL.amberMid);
-  dot(ctx, craneX + 1, 8, Math.floor(t * 3) % 2 ? PAL.amberHi : PAL.amberDim);
-
-  // Stacked riveted cargo crates on deck
-  const deckY = h - 9;
-  const crates = [
-    [10, deckY - 14, 24, 14, PAL.plate2],
-    [36, deckY - 18, 22, 18, PAL.plate3],
-    [14, deckY - 24, 18, 10, PAL.plate3],
-    [w - 64, deckY - 16, 26, 16, PAL.plate2],
-    [w - 34, deckY - 22, 24, 22, PAL.plate3]
-  ];
-  for (const [cx, cy, cw, ch, col] of crates) {
-    px(ctx, cx, cy, cw, ch, col);
-    px(ctx, cx, cy, cw, 1, PAL.plate4);
-    px(ctx, cx, cy + ch - 1, cw, 1, PAL.seam);
-    px(ctx, cx + 2, cy + 3, 5, 2, PAL.amberDim);
-  }
-
-  // Deck plates with hazard stripes
-  px(ctx, 0, deckY, w, 9, PAL.plate1);
-  for (let x = 0; x < w; x += 10) {
-    px(ctx, x, deckY + 1, 5, 2, PAL.amberDim);
-  }
-}
-
 function paintCrucibleLoop(ctx, w, h, t) {
   px(ctx, 0, 0, w, h, PAL.plate0);
   // Furnace walls
@@ -570,7 +275,7 @@ function paintGuildBanner(ctx, w, h, t, accent) {
 }
 
 /* ============================================================================
-   3. FULL-SCREEN CINEMATICS (240×135 logical pixels — exact 16:9)
+   2. FULL-SCREEN CINEMATICS (240×135 logical pixels — exact 16:9)
    ============================================================================ */
 
 function paintColdOpen(ctx, w, h, t) {
@@ -882,15 +587,18 @@ function paintItemAward(ctx, w, h, t) {
 
 export const PIXEL_SCENES = {
   // CRT portrait
-  vess_transmission: { width: 32, height: 32, fps: 12, paint: paintVessTransmission },
+  vess_transmission: { width: VESS_W, height: VESS_H, fps: 12, paint: paintVess },
+
+  // Page tops: `fit` paints them at the size of their banner, two or three screen pixels to one of theirs
+  starmap_loop: { width: 340, height: 50, fps: 12, fit: true, paint: paintWorlds },
+  practice_loop: { width: 340, height: 50, fps: 16, fit: true, paint: paintTitration },
+  quarters_loop: { width: 340, height: 50, fps: 12, fit: true, paint: paintCabin },
+  cargo_loop: { width: 340, height: 50, fps: 16, fit: true, paint: paintHold },
 
   // Banner loops
   cockpit_loop: { width: 180, height: 56, fps: 16, paint: paintCockpitLoop },
-  starmap_loop: { width: 180, height: 56, fps: 16, paint: paintStarmapLoop },
   comms_loop: { width: 180, height: 56, fps: 16, paint: paintCommsLoop },
   airlock_loop: { width: 180, height: 56, fps: 16, paint: paintAirlockLoop },
-  quarters_loop: { width: 180, height: 56, fps: 16, paint: paintAirlockLoop },
-  cargo_loop: { width: 180, height: 56, fps: 16, paint: paintCargoLoop },
   crucible_loop: { width: 180, height: 56, fps: 16, paint: paintCrucibleLoop },
   guild_mining: { width: 180, height: 56, fps: 14, paint: (c, w, h, t) => paintGuildBanner(c, w, h, t, PAL.earth) },
   guild_air: { width: 180, height: 56, fps: 14, paint: (c, w, h, t) => paintGuildBanner(c, w, h, t, PAL.air) },

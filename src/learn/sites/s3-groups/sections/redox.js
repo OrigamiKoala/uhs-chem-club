@@ -150,7 +150,7 @@ export default {
         { when: lonely(/^a\.C4$/), msg: 'That carbon would now have five bonds. A second pair has to move off it in the same step.' },
         { when: lonely(/h\d+$/), msg: TWOH }
       ],
-      hints: ['Look for the group that can leave as water, and for the pair that can push it out.', 'Compare the double bond from carbon to nitrogen with a carbonyl: which end takes a pair?', 'After water has gone, the carbon has a double bond to a positive nitrogen, and hydride adds to the carbon.'],
+      hints: ['Look for the group that can leave as water, and for the pair that can displace it.', 'Compare the double bond from carbon to nitrogen with a carbonyl: which end takes a pair?', 'After water has gone, the carbon has a double bond to a positive nitrogen, and hydride adds to the carbon.'],
       reward: { text: 'The aldehyde\'s oxygen left as water, and a hydrogen took its place. The aldehyde and the small amine have become one larger amine.' },
       slips: [{ payload: { arrows: [{ from: 'a.N1:lp', to: 'h.O2h1' }, { from: 'h.O2-h.O2h1', to: 'h.O2' }] } }, { step: 1, payload: { arrows: [{ from: 'a.C4-a.O1', to: 'a.O1' }] } }, { step: 2, payload: { arrows: [{ from: 'b.B1-b.B1h1', to: 'a.C4' }] } }]
     },

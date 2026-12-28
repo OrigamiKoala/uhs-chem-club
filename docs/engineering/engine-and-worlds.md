@@ -11,7 +11,7 @@ note and the code disagree, the code wins and this file should be fixed.
 `router.js` hash router (`ROUTES` gating, `ROUTE_NAV`, `PARAM_ROUTES` for `/learn/:worldId[/:questId]`,
 `tryVoyage`; leaving a quest calls `disposeLearnQuest()`). `session.js` (token, guest mode, player, XP, flags, learn
 state; the only XP curve: 45·(N−1)², cap level 12). `guest.js` (intercepts calls in guest mode, mocks account routes locally from localStorage without Sheet traffic). `api.js` thin POST wrapper. `sync.js` +
-`shared/statemerge.js`. `ui/` (`layout.js` `pageHeader` — every screen builds its header from it;
+`shared/statemerge.js`. `ui/` (`layout.js` `pageHeader` — every screen builds its header from it, with a `scene` (pixels, 3D Off) and a `loop` (`loop-video.js`, a video rendered in Blender, 3D On);
 `modal.js`, `toast.js`, `transmission.js`, `cinematic.js`, `galaxy-map.js`). `story/` (`saga.js`, `lore.js`, `story-modal.js`). `screens/` one render function per
 route. `three/` persistent WebGL stage (`stage.js`; modes `ship|world|quest`), ship, worlds, voyage.
 `fallback2d/` DOM-only Tier 1. `learn/` the Learn track.
@@ -1167,7 +1167,7 @@ Fourth round (2026-11-06): `gestures.js` has a `tap` hit for TAP ZONES (`props.t
 
 The 2D bench (`.learn-quest-2d`) and the world screen (`.m-learn-world`) take each world's colours from `src/learn/world-themes.js`, set inline as tokens on the screen container (`worldThemeStyle(id)`), so any rule that reads `--plate-*`, `--border-durasteel`, `--seam-light` or `--text-muted` is tinted without being restated. `src/styles/learn-worlds.css` adds what the plain look has no slot for: the backdrop, the world accent (story line, current stage lamp, stage count, eyebrow) and slightly see-through panel edges.
 
-- **Backdrop:** a static SVG of the world's horizon. Sky and ground colours are the ones in `three/<world>/atmosphere.js`, dimmed toward obsidian and under a CSS scrim; the skyline is what the story puts there (Lanternfall's dark glacier lighthouses, Kettle's foundry, Cinder Halo's reactor). On the world screen it replaces the banner video and only fills the page at 3D Off.
+- **Backdrop:** a static SVG of the world's horizon. Sky and ground colours are the ones in `three/<world>/atmosphere.js`, dimmed toward obsidian and under a CSS scrim; the skyline is what the story puts there (Lanternfall's dark glacier lighthouses, Kettle's foundry, Cinder Halo's reactor). On the world screen it replaces the page top and only fills the page at 3D Off.
 - **Drawn instrument glass:** a `mix-blend-mode: lighten` layer lifts only the near-black plate toward the world hue, leaving the instrument's lines and spectral colours as drawn.
 - **Amber stays the signal colour:** keys, selections and hover stay amber in every world.
 - `npm run verify:themes` (`tools/verify-world-themes.mjs`): every world has a theme, text and accent reach contrast on every tinted plate (including over the see-through edge), no cyan accent, accents differ, backdrops stay dark and still, and both screens carry the theme.

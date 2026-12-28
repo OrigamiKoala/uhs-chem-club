@@ -37,6 +37,7 @@ import { SIZES, rectOf, railPositions, zoneAt } from '../table/snap.js';
 import { knobFrac } from '../table/glide.js';
 import { lineOf, readY, plotUnits, isParkedRecorder } from '../table/recorder.js';
 import { fixtureLayout, pieceTargets, sitePlate, LABEL, labelLines, captionLine, printsTitle, textUnits } from '../table/layout.js';
+import { usedRect } from '../table/audit.js';
 import { paintMat, paintStencil, roundRectPath, MAT } from './table-surface.js';
 import { TableGestures } from '../table/gestures.js';
 import { TableKeys } from './table-keys.js';
@@ -47,15 +48,26 @@ const AMBER = PLATE_COLORS.amber;
 
 /** How far above its track a dial's words are printed, in table units: clear of the knob that rides on it. */
 const DIAL_WORDS_ABOVE = 2.2;
+/** How far below its track a dial's tick labels stand: above 3.6, where a fixture's own picture starts (`contentTop`). */
+const TICK_WORDS_BELOW = 3.3;
 
 /* ------------------------------------------------------------------
    THE PICTURE (pure over a 2D context, drawn in Node by verify:table)
    ------------------------------------------------------------------ */
 
-/** Table units to pixels: the table is fitted into the plate and centred. */
-export function fit(w, h, bounds) {
-  const sc = Math.min(w / bounds.w, h / bounds.h);
-  return { sc, ox: (w - bounds.w * sc) / 2, oy: (h - bounds.h * sc) / 2 };
+/** The most a small table is enlarged over its whole mat, so a two-part table does not fill the glass with one card. */
+const FRAME_ZOOM = 1.6;
+
+/**
+ * Table units to pixels. With a `frame` (the part of the mat in use, `audit.js` `usedRect`, what the built table's camera frames too)
+ * that part is fitted into the plate and centred; without one, the whole mat is. A table laid out in one corner of its mat used to be
+ * drawn in one corner of the glass.
+ */
+export function fit(w, h, bounds, frame = null) {
+  const whole = Math.min(w / bounds.w, h / bounds.h);
+  const f = frame || { x0: 0, y0: 0, x1: bounds.w, y1: bounds.h };
+  const sc = frame ? Math.min(w / (f.x1 - f.x0), h / (f.y1 - f.y0), whole * FRAME_ZOOM) : whole;
+  return { sc, ox: (w - (f.x1 - f.x0) * sc) / 2 - f.x0 * sc, oy: (h - (f.y1 - f.y0) * sc) / 2 - f.y0 * sc };
 }
 
 /**
@@ -76,7 +88,7 @@ export function faceOf(kit, piece, state) {
 /**
  * Paint a table. `view` carries what is not the table's own state: the pieces'
  * eased positions (`shown`), the piece on the pointer (`drag`), the gap the
- * rail is holding open (`railGap`), the jar a pour starts from (`pourFrom`).
+ * rail is holding open (`railGap`), the jar a pour starts from (`pourFrom`), the part of the mat to show (`frame`).
  *
  * The built table paints this same picture as the flat part of the plate and
  * builds the rest: `view.pieces === false` leaves the pieces to it,
@@ -94,7 +106,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
   }
   if (!state) return [];
   const kit = getKit(state.kit);
-  const { sc, ox, oy } = fit(w, h, state.bounds);
+  const { sc, ox, oy } = fit(w, h, state.bounds, view.frame);
   const X = x => ox + x * sc;
   const Y = y => oy + y * sc;
   const holding = state.carry.held || view.drag?.id || null;
@@ -229,25 +241,14 @@ export function drawTable(ctx, w, h, state, view = {}) {
   const rail = state.zones.rail;
   if (rail) {
     const r = rectOf(rail, SIZES.rail);
-    ctx.strokeStyle = mat ? MAT.paintDim : PLATE_COLORS.rim;
-    ctx.lineWidth = mat ? Math.max(1.5, sc * 0.22) : 1;
+    ctx.strokeStyle = holding ? AMBER : (mat ? MAT.paintDim : PLATE_COLORS.rim);
+    ctx.lineWidth = mat ? Math.max(1.5, sc * (holding ? 0.34 : 0.22)) : (holding ? 1.5 : 1);
     ctx.beginPath();
     ctx.moveTo(X(r.x0), Y(rail.at.y) + 0.5);
     ctx.lineTo(X(r.x1), Y(rail.at.y) + 0.5);
     ctx.stroke();
     ctx.lineWidth = 1;
     zoneWords('rail', rail);
-    if (holding) {
-      // The gaps a held piece can be tapped into: one under every place it could go.
-      const n = rail.order.filter(o => o !== holding).length;
-      ctx.strokeStyle = AMBER;
-      for (const p of railPositions(rail, n + 1)) {
-        ctx.beginPath();
-        ctx.moveTo(X(p.x - 4), Y(rail.at.y + r.h / 2) + 3);
-        ctx.lineTo(X(p.x + 4), Y(rail.at.y + r.h / 2) + 3);
-        ctx.stroke();
-      }
-    }
   }
 
   /* the drawn site plates of the field points (T1 to T3) */
@@ -293,7 +294,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
     // A title that only names the instrument is not printed (`layout.js` `printsTitle`); one that carries content is.
     // Set in from the corner where there is room: at 3D On the plate's raised rim stands over the first letter of a name printed right at it.
     const inset = textUnits(f.label, 2.6) + 4 <= lay.box.x1 - lay.box.x0 ? 2.4 : 1.5;
-    if (printsTitle(f)) words(f.label, lay.box.x0 + (f.kind === 'slate' ? 5 : inset), lay.box.y0 + (f.kind === 'slate' ? 5.2 : 3.6), { size: 2.6, color: ink.label });
+    if (printsTitle(f)) words(f.label, lay.box.x0 + (f.kind === 'slate' ? 5 : inset), lay.box.y0 + (f.kind === 'slate' ? 5.2 : 3.6), { size: 2.6, color: ink.label, maxW: lay.box.x1 - lay.box.x0 - (f.kind === 'slate' ? 5 : inset) - 1 });
     // A kit paints what a fixture shows (a needle, a beam's path, a reading) in the box, flat:
     // the built table paints it into the plate's own picture, so the two cannot differ.
     const fb = { x0: X(lay.box.x0), y0: Y(lay.box.y0), x1: X(lay.box.x1), y1: Y(lay.box.y1), sc, X, Y, lay, bodies: view.piles === false, clock: view.clock || 0, scope: view.scope || "" };
@@ -336,7 +337,9 @@ export function drawTable(ctx, w, h, state, view = {}) {
           const curIdx = Math.round((dial.value - dial.min) / dial.step);
           const totalChars = dial.labels ? dial.labels.reduce((a, l) => a + String(l ?? '').split(',')[0].trim().length, 0) : 0;
           const labelsFit = !dial.labels || totalChars * 1.15 <= (d.x1 - d.x0);
-          const showTicks = !f.props?.list && !f.props?.noTickLabels && ((f.props?.tickLabels && n <= 8) || (dial.labels && n <= 6 && labelsFit && dial.labels.some(l => String(l ?? '').trim())));
+          // The next dial's own words stand where this one's tick labels would, on a fixture with its tracks close together.
+          const roomBelow = !lay.dials.some(o => o !== d && o.y > d.y && o.y - d.y < TICK_WORDS_BELOW + DIAL_WORDS_ABOVE + 2.4 && o.x0 < d.x1 && o.x1 > d.x0);
+          const showTicks = roomBelow && !f.props?.list && !f.props?.noTickLabels && ((f.props?.tickLabels && n <= 8) || (dial.labels && n <= 6 && labelsFit && dial.labels.some(l => String(l ?? '').trim())));
           // Labels that would run into each other (the end ones are aligned to the track's ends, so they lean inward) are thinned to every
           // second or third tick, the last always kept: the dial's own line above names the setting it stands at.
           const rawOf = i => (dial.labels ? String(dial.labels[i] ?? '').split(',')[0].trim() : String(Math.round((dial.min + i * dial.step) * 100) / 100));
@@ -357,9 +360,9 @@ export function drawTable(ctx, w, h, state, view = {}) {
           for (let i = 0; i <= n; i++) {
             const tx = X(d.x0 + (i / n) * (d.x1 - d.x0));
             ctx.beginPath();
-            // The tick stops short of the number under it (drawn 3.9 below the track), so the two never touch.
-            ctx.moveTo(tx, Y(d.y) + sc * 1.0);
-            ctx.lineTo(tx, Y(d.y) + sc * 2.0);
+            // The tick stops short of the number under it, so the two never touch.
+            ctx.moveTo(tx, Y(d.y) + sc * 0.6);
+            ctx.lineTo(tx, Y(d.y) + sc * 1.3);
             ctx.stroke();
             // On the built table (`controls: false`) the knob is a cylinder about 2.6 units across resting on its tick, so it covers the
             // number under it: that one is left out there, and the dial's line above already names the setting it stands at.
@@ -369,7 +372,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
               if (raw) {
                 const align = i === 0 ? 'left' : i === n ? 'right' : 'center';
                 const col = i === curIdx ? PLATE_COLORS.amber : PLATE_COLORS.text;
-                words(raw, d.x0 + (i / n) * (d.x1 - d.x0), d.y + 3.9, { size: 2.1, color: col, align, maxW: (d.x1 - d.x0) / Math.max(2, n) * 1.05 });
+                words(raw, d.x0 + (i / n) * (d.x1 - d.x0), d.y + TICK_WORDS_BELOW, { size: 2.1, color: col, align, maxW: (d.x1 - d.x0) / Math.max(2, n) * 1.05 });
               }
             }
           }
@@ -553,6 +556,11 @@ export class Table2D extends PlateBench {
     for (const p of Object.values(state.pieces)) {
       if (first || !this.shown[p.id]) this.shown[p.id] = { ...p.at };
     }
+    // Framed once per stage, and again only when pieces are added or taken away: moving a piece must never move the picture (table3d.js).
+    const z = state.zones;
+    const frameKey = [...Object.values(state.pieces).filter(p => !p.hidden), ...[z.trays, z.slots, z.containers, state.fixtures].flatMap(o => Object.values(o || {}))].map(o => o.id).sort().join('|');
+    if (first || opts.newStage || !this.frame || frameKey !== this.frameKey) this.frame = usedRect(state, getKit(state.kit), { pad: 5 });
+    this.frameKey = frameKey;
     this.gestures.tableChanged(first || Boolean(opts.newStage));
     this.drag = null;
     this.railGap = null;
@@ -567,7 +575,7 @@ export class Table2D extends PlateBench {
   draw(ctx, w, h) {
     const st = this.preview?.state || this.state;
     const shown = this.preview?.shown || this.shown;
-    return drawTable(ctx, w, h, st, { shown, drag: this.drag, railGap: this.railGap, pourFrom: this.gestures.pourFrom, clock: this.clock || 0.001 });
+    return drawTable(ctx, w, h, st, { shown, frame: this.frame, drag: this.drag, railGap: this.railGap, pourFrom: this.gestures.pourFrom, clock: this.clock || 0.001 });
   }
 
   /** Show a non-destructive tour preview state on the live canvas, or null to restore. */
@@ -584,7 +592,7 @@ export class Table2D extends PlateBench {
     if (!plate?.canvas || !st || !box) return null;
     const rect = plate.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
-    const { sc, ox, oy } = fit(plate.w, plate.h, st.bounds);
+    const { sc, ox, oy } = fit(plate.w, plate.h, st.bounds, this.frame);
     const k = rect.width / plate.w;
     const x0 = rect.left + (ox + box.x0 * sc) * k;
     const y0 = rect.top + (oy + box.y0 * sc) * k;
@@ -659,7 +667,7 @@ export class Table2D extends PlateBench {
 
   unitsOf(plate, e) {
     const rect = plate.canvas.getBoundingClientRect();
-    const { sc, ox, oy } = fit(plate.w, plate.h, this.state.bounds);
+    const { sc, ox, oy } = fit(plate.w, plate.h, this.state.bounds, this.frame);
     // Screen pixels per canvas pixel: not 1 when the deck stands on a scaled panel.
     const k = rect.width ? rect.width / plate.w : 1;
     this.scale = sc * k;

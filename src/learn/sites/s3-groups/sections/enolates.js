@@ -91,20 +91,20 @@ export default {
     },
     {
       idea: 'aldol', title: 'Warm It Up', kind: 'arrows', cloud: false,
-      lead: [{ text: '$\\ce{OH-}$ is a poor leaving group, and a plain alcohol does not lose it. An enolate can push it out, because its pair is held loosely and the new double bond is steadied by the carbonyl beside it.', mols: { m: 'CC=CC=O' }, view: D, cloud: false }],
+      lead: [{ text: '$\\ce{OH-}$ is a poor leaving group, and a plain alcohol does not lose it. An enolate can displace it, because its pair is held loosely and the new double bond is steadied by the carbonyl beside it.', mols: { m: 'CC=CC=O' }, view: D, cloud: false }],
       mols: { a: 'CC(=O)CC(C)(C)O', b: '[OH-]' }, place: { b: { atom: 'b.O1', to: 'a.C3h1' } },
       prompt: 'In warm base this aldol product loses water. Base first makes an enolate, and then $\\ce{OH-}$ leaves. Draw both steps.',
       answer: { steps: [enol('b.O1', 'a.C3h1', 'a.C3', 'a.C2', 'a.O1'), [{ from: 'a.O1:lp', to: 'a.C2-a.O1' }, { from: 'a.C2-a.C3', to: 'a.C3-a.C4' }, { from: 'a.C4-a.O2', to: 'a.O2' }]] },
       misses: [
-        { when: p => p.arrows.some(a => a.to === 'a.O2h1'), msg: 'Base can take that proton, but the ion it leaves cannot push anything out. The proton simply goes back.' },
-        { when: p => p.arrows.some(a => /^a\.C1h/.test(a.to)), msg: 'That gives an enolate too, but its double bond is on the side away from the $\\ce{OH}$, so it cannot push the group out.' },
-        { when: { step: 0, to: 'a.O2' }, msg: 'That sends out $\\ce{OH-}$ in the same step that the proton is taken. Make the enolate first, with its charge on oxygen.' },
+        { when: p => p.arrows.some(a => a.to === 'a.O2h1'), msg: 'Base can take that proton, but the ion it leaves cannot displace anything. The proton simply goes back.' },
+        { when: p => p.arrows.some(a => /^a\.C1h/.test(a.to)), msg: 'That gives an enolate too, but its double bond is on the side away from the $\\ce{OH}$, so it cannot displace the group.' },
+        { when: { step: 0, to: 'a.O2' }, msg: 'That expels $\\ce{OH-}$ in the same step that the proton is taken. Make the enolate first, with its charge on oxygen.' },
         { when: p => p.arrows.some(a => /^a\.C[56]h/.test(a.to)), msg: 'The pair left there could not be shared with the carbonyl, so that hydrogen is far less acidic.' },
         { when: lonely(/h\d+$/), msg: TWOH },
         { when: p => p.arrows.length < 3, msg: MORE }
       ],
       hints: ['Look for the carbon that stands between the carbonyl and the carbon with $\\ce{OH}$.', 'Compare the enolate with the product: which bond becomes double in each?', 'In the second step the pair on oxygen comes down, the double bond moves one place along, and $\\ce{OH-}$ leaves with a pair.'],
-      reward: { text: 'The enolate pushed $\\ce{OH-}$ out. The new double bond stands next to the carbonyl, and resonance between the two lowers the energy of the product.' },
+      reward: { text: 'The enolate displaced $\\ce{OH-}$. The new double bond stands next to the carbonyl, and resonance between the two lowers the energy of the product.' },
       slips: [{ payload: { arrows: [{ from: 'b.O1:lp', to: 'a.C3h1' }, { from: 'a.C3-a.C3h1', to: 'a.C3-a.C4' }, { from: 'a.C4-a.O2', to: 'a.O2' }] } }, { payload: { arrows: [{ from: 'b.O1:lp', to: 'a.O2h1' }, { from: 'a.O2-a.O2h1', to: 'a.O2' }] } }, { step: 1, payload: { arrows: [{ from: 'a.O1:lp', to: 'a.C2-a.O1' }] } }]
     },
     {
@@ -113,7 +113,7 @@ export default {
       prompt: 'One enolate ion meets this larger molecule. Which carbon does it attack first?',
       answer: { sites: ['a.C5'] },
       misses: [
-        { when: { site: 'a.C2' }, msg: 'That is a carbonyl carbon, but compare the group it could push out with the group on the other one.' },
+        { when: { site: 'a.C2' }, msg: 'That is a carbonyl carbon, but compare the group it could displace with the group on the other one.' },
         { when: p => p.sites[0] === 'a.C1', msg: 'That carbon is joined to oxygen by a single bond only, and it would have to be attacked from behind. A carbonyl is easier to reach.' },
         { when: p => /^e\./.test(p.sites[0]), msg: 'That atom belongs to the enolate, which gives the pair. Look at the other molecule.' },
         { when: p => /^a\./.test(p.sites[0]), msg: 'That atom is not the carbon of a carbonyl, so its electrons cannot move aside for a new pair.' }
@@ -145,7 +145,7 @@ export default {
       idea: 'claisen', title: 'An Ester Meets Its Enolate', kind: 'arrows', cloud: false,
       lead: [
         { text: 'An ester has hydrogens beside its carbonyl too, so it can form an enolate. The base used is the same ion as the group on the ester, so that swapping them changes nothing.', mols: { m: 'CC(=O)OCC', b: 'CC[O-]' }, place: { b: { atom: 'b.O1', to: 'm.C1h1' } }, cloud: false },
-        { text: 'When an ester\'s enolate attacks a second ester, there is a group to push out. The product holds a ketone and an ester with one carbon between them. This is the **Claisen condensation**.', mols: { m: 'CC(=O)CC(=O)OCC' }, cloud: false }
+        { text: 'When an ester\'s enolate attacks a second ester, there is a group to displace. The product holds a ketone and an ester with one carbon between them. This is the **Claisen condensation**.', mols: { m: 'CC(=O)CC(=O)OCC' }, cloud: false }
       ],
       mols: { e: '[O-]C(OC)=C', a: 'CC(=O)OC' }, place: { a: { atom: 'a.C2', to: 'e.C3' } },
       prompt: 'The enolate of this ester attacks a second molecule of it. Draw both steps, ending when a group has left.',
@@ -158,7 +158,7 @@ export default {
         { when: p => p.arrows.length < 3 && p.arrows.some(a => a.to === 'a.C2' || a.from === 'e.O1:lp'), msg: MORE }
       ],
       hints: ['Look for the carbon of the enolate that shares its charge.', 'Compare the second molecule with the aldehyde in an aldol reaction: what does it hold that an aldehyde does not?', 'The first step is the same as in an aldol reaction, and the second is the same as when hydroxide takes an ester apart.'],
-      reward: { text: 'The first step was that of an aldol reaction. Then, because an ester holds a group that can leave, the carbonyl closed again and pushed it out.' },
+      reward: { text: 'The first step was that of an aldol reaction. Then, because an ester holds a group that can leave, the carbonyl closed again and displaced it.' },
       slips: [{ payload: { arrows: [{ from: 'e.O1:lp', to: 'a.C2' }, { from: 'a.C2-a.O1', to: 'a.O1' }] } }, { payload: { arrows: [{ from: 'e.O1:lp', to: 'e.C1-e.O1' }, { from: 'e.C1-e.C3', to: 'a.C2' }, { from: 'a.C2-a.O2', to: 'a.O2' }] } }, { step: 1, payload: { arrows: [{ from: 'a.O1:lp', to: 'a.C2-a.O1' }, { from: 'a.C2-e.C3', to: 'e.C3' }] } }]
     },
     {
@@ -174,7 +174,7 @@ export default {
       answer: { choice: 'right' },
       misses: [
         { when: { choice: 'end' }, msg: 'There the new bond is made by the carbon at the far end of the chain. Would the charge on that carbon be shared?' },
-        { when: { choice: 'kept' }, msg: 'There the attacked carbon still holds its $\\ce{OCH3}$ group. In a Claisen condensation it is pushed out.' },
+        { when: { choice: 'kept' }, msg: 'There the attacked carbon still holds its $\\ce{OCH3}$ group. In a Claisen condensation it is displaced.' },
         { when: { choice: 'oxygen' }, msg: 'There the enolate has attacked with its oxygen. Look for the drawing in which the new bond joins two carbons.' }
       ],
       hints: ['Look for the carbon of this ester that can lose a proton and share the charge.', 'Compare which carbon makes the new bond in each drawing.', 'The carbon beside the carbonyl attacks, so the rest of its chain is left hanging as a branch.'],

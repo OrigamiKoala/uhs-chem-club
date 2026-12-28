@@ -34,9 +34,9 @@ const TEXT = PLATE_COLORS.text;
 
 const RECT_BAR = { hw: 9.2, hh: 3.5 };
 
-/** The layout, in the fixture's own units: a column for each beaker. */
+/** The layout, in the fixture's own units: a column for each beaker. Slot sits directly inside the beaker's solution! */
 export const DIP_UNIT = Object.freeze({
-  col: 30, cup: { w: 22, h: 20 }, slotY: 12, cupTop: 17, nameY: 41.5, readY: 45.4, legendY: 49.4, marksY: 53.6, h: 60, title: 5
+  col: 30, cup: { w: 22, h: 22 }, slotY: 22, cupTop: 11, nameY: 37.5, legendY: 42.2, marksY: 47.0, h: 54, title: 5
 });
 
 /** The ink of a coating, by the metal that formed it: vivid against the liquid so every coating is unmistakable. */
@@ -45,7 +45,7 @@ export const COAT_INK = Object.freeze({
 });
 /** The dots of a mixed beaker's ions. */
 export const ION_INK = Object.freeze({ cu: '#5ca0cc', fe: '#9ac476', zn: '#a8b8d0', mg: '#d4cfc0', ag: '#e6e6e0', pb: '#bcbcc8', ni: '#c4ccc4' });
-const LIQUID = Object.freeze({ cu: '#2c546e', fe: '#355440', acid: '#4a4a34', mix: '#325460', default: '#364652' });
+const LIQUID = Object.freeze({ cu: '#2c6da8', fe: '#3e7250', acid: '#6d6c44', mix: '#326878', default: '#486070' });
 
 /** What a beaker is called on the rack. */
 export const beakerName = bk => bk.label ?? (bk.ion === 'acid' ? 'Acid, H⁺' : bk.ion === 'mix' ? 'Cu²⁺ and Fe²⁺' : `${METALS[bk.ion].ion} solution`);
@@ -143,27 +143,36 @@ function paintMark(ctx, F, x, y, res, id) {
 function paintDip(ctx, f, state, b) {
   const F = frameOf(b);
   const U = DIP_UNIT;
-  for (const r of dipRead(state, f.id)) {
+  const pickVal = f.props.selectable ? Math.round(f.dials.pick?.value ?? 0) : 0;
+  for (const [idx, r] of dipRead(state, f.id).entries()) {
     const bk = r.bk;
     const cx = bk.cx;
     const x0 = cx - U.cup.w / 2;
-    // The beaker: liquid and glass.
-    ctx.fillStyle = LIQUID[bk.ion] || LIQUID.default;
-    ctx.fillRect(F.x(x0 + 0.5), F.y(U.cupTop + 5), F.len(U.cup.w - 1), F.len(U.cup.h - 5.5));
-    ctx.strokeStyle = STEEL; ctx.lineWidth = Math.max(1.4, F.len(0.35));
-    ctx.beginPath(); ctx.moveTo(F.x(x0), F.y(U.cupTop)); ctx.lineTo(F.x(x0), F.y(U.cupTop + U.cup.h)); ctx.lineTo(F.x(x0 + U.cup.w), F.y(U.cupTop + U.cup.h)); ctx.lineTo(F.x(x0 + U.cup.w), F.y(U.cupTop)); ctx.stroke();
-    ctx.lineWidth = 1;
-    // What is in the window: the strip, or (for a mixed beaker) its ions.
-    const ions = r.res?.ions || (bk.ion === 'mix' ? { cu: 6, fe: 6 } : null);
-    if (r.now) paintDipped(ctx, F, cx, U.cupTop, r.res, r.now.id, Boolean(r.now.piece.props.sealed));
-    if (ions) paintIons(ctx, F, cx, U.cupTop, ions);
-    // Its name, and what the strip in it shows.
-    put(ctx, beakerName(bk), F.x(cx), F.y(U.nameY), F.size(2.5, 6.6), { color: TEXT, weight: 700, maxW: F.len(U.col - 1.5) });
-    if (r.now) {
-      const label = r.now.piece.label;
-      const changed = r.res.coats.length > 0 || r.res.gas;
-      put(ctx, `${label}: ${dipWords(r.res)}`, F.x(cx), F.y(U.readY), F.size(2.4, 7.2), { color: changed ? PLATE_COLORS.amber : '#e6dfd4', weight: 700, maxW: F.len(U.col - 1.2) });
+    const selected = pickVal > 0 && pickVal === idx + 1;
+    // At 3D On (b.bodies), real 3D glass beakers, 3D liquid, 3D submerged strips, coatings & bubbles stand here:
+    // never draw a flat 2D box underneath them. Only paint the beaker's label, selection highlight and test marks.
+    if (!b.bodies) {
+      ctx.fillStyle = LIQUID[bk.ion] || LIQUID.default;
+      ctx.fillRect(F.x(x0 + 0.5), F.y(U.cupTop + 4), F.len(U.cup.w - 1), F.len(U.cup.h - 4.5));
+      ctx.strokeStyle = selected ? PLATE_COLORS.amber : STEEL;
+      ctx.lineWidth = Math.max(selected ? 2.4 : 1.4, F.len(selected ? 0.6 : 0.35));
+      ctx.beginPath(); ctx.moveTo(F.x(x0), F.y(U.cupTop)); ctx.lineTo(F.x(x0), F.y(U.cupTop + U.cup.h)); ctx.lineTo(F.x(x0 + U.cup.w), F.y(U.cupTop + U.cup.h)); ctx.lineTo(F.x(x0 + U.cup.w), F.y(U.cupTop)); ctx.stroke();
+      ctx.lineWidth = 1;
+      const ions = r.res?.ions || (bk.ion === 'mix' ? { cu: 6, fe: 6 } : null);
+      if (r.now) paintDipped(ctx, F, cx, U.cupTop, r.res, r.now.id, Boolean(r.now.piece.props.sealed));
+      if (ions) paintIons(ctx, F, cx, U.cupTop, ions);
     }
+    // Solution label neatly below the beaker (highlighted in amber when directly selected)
+    if (f.props.selectable) {
+      ctx.fillStyle = selected ? 'rgba(229,155,36,0.18)' : 'rgba(20,18,14,0.85)';
+      ctx.fillRect(F.x(cx - 13.2), F.y(U.nameY - 2.6), F.len(26.4), F.len(5.2));
+      ctx.strokeStyle = selected ? PLATE_COLORS.amber : STEEL;
+      ctx.lineWidth = selected ? 1.6 : 1;
+      ctx.strokeRect(Math.round(F.x(cx - 13.2)) + 0.5, Math.round(F.y(U.nameY - 2.6)) + 0.5, Math.round(F.len(26.4)), Math.round(F.len(5.2)));
+      ctx.lineWidth = 1;
+    }
+    put(ctx, beakerName(bk), F.x(cx), F.y(U.nameY), F.size(2.6, 7.2), { color: selected ? PLATE_COLORS.amber : TEXT, weight: 700, maxW: F.len(U.col - 2.4) });
+    const ions = r.res?.ions || (bk.ion === 'mix' ? { cu: 6, fe: 6 } : null);
     if (ions) {
       const keys = Object.keys(ions).sort((p, q) => (p === 'cu' ? -1 : q === 'cu' ? 1 : p === 'fe' ? -1 : q === 'fe' ? 1 : 0));
       const gap = 11.5; const start = cx - ((keys.length - 1) * gap) / 2;
@@ -173,7 +182,7 @@ function paintDip(ctx, f, state, b) {
         put(ctx, METALS[m].ion, F.x(start + i * gap - 2), F.y(U.legendY), F.size(2.0, 5.8), { align: 'left', color: DUST });
       });
     }
-    // One mark for each strip ever dipped in it.
+    // Visual swatches for each strip dipped so far (colored square = coated, circle = gas bubbles, hollow square = unchanged)
     r.tried.forEach((t, i) => paintMark(ctx, F, cx - 12 + (i % 4) * 6.4, U.marksY + Math.floor(i / 4) * 3.4, t.res, stripSymbol(t.id)));
   }
 }
@@ -213,29 +222,185 @@ function wallsFor(c, group, cups, cupW, cupD) {
   }
 }
 
+/** True 3D cylindrical glass beakers filled with translucent colored 3D solutions, submerged strips, coatings, bubbles, and amber selection rings. */
 function dressDip(f, state, c) {
+  const { THREE: T, scale: s, toPlate, box, ground } = c;
   const U = DIP_UNIT;
-  const group = new c.THREE.Group();
-  wallsFor(c, group, f.props.beakers.map(bk => ({ x: bk.cx, y: U.cupTop + U.cup.h / 2 })), U.cup.w, U.cup.h);
+  const group = new T.Group();
+  group.name = 'dip-beakers-3d';
+
+  const rad = U.cup.w * 0.44 * s;
+  const glassH = Math.max(0.11, U.cup.h * 0.62 * s);
+  const liqH = glassH * 0.74;
+  const own = m => { m.userData.tableOwned = true; return m; };
+  const glassMat = own(new T.MeshPhysicalMaterial({
+    color: 0xdcebf2, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false, side: T.DoubleSide
+  }));
+  const rimMat = own(new T.MeshStandardMaterial({ color: 0x9fb4c0, roughness: 0.25, metalness: 0.35 }));
+  const selMat = own(new T.MeshStandardMaterial({ color: 0xe59b24, emissive: 0xe59b24, emissiveIntensity: 0.5, roughness: 0.35 }));
+  const bubbleMat = own(new T.MeshStandardMaterial({ color: 0xf4eee0, roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.85 }));
+
+  const entries = f.props.beakers.map((bk, idx) => {
+    const pos = toPlate({ x: box.x0 + bk.cx, y: box.y0 + U.cupTop + U.cup.h * 0.5 });
+    const bg = new T.Group();
+    bg.position.set(pos.x, ground + 0.002, pos.z);
+    group.add(bg);
+
+    // 3D base disc & translucent liquid cylinder
+    const base = new T.Mesh(new T.CylinderGeometry(rad, rad, 0.004, 28), rimMat);
+    base.position.y = 0.002;
+    const liqCol = LIQUID[bk.ion] || LIQUID.default;
+    const liqMat = own(new T.MeshStandardMaterial({
+      color: liqCol, roughness: 0.22, metalness: 0.05, transparent: true, opacity: bk.ion === 'cu' || bk.ion === 'fe' ? 0.68 : 0.46, depthWrite: false
+    }));
+    const liquid = new T.Mesh(new T.CylinderGeometry(rad * 0.93, rad * 0.93, liqH, 28), liqMat);
+    liquid.position.y = 0.004 + liqH / 2;
+
+    // 3D open-top glass beaker wall + top lip
+    const wall = new T.Mesh(new T.CylinderGeometry(rad, rad, glassH, 28, 1, true), glassMat);
+    wall.position.y = 0.004 + glassH / 2;
+    wall.renderOrder = 4;
+    const lip = new T.Mesh(new T.TorusGeometry(rad, 0.0032, 10, 32), rimMat);
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = 0.004 + glassH;
+
+    // Direct-selection amber base ring (shown when this beaker is selected)
+    const selRing = new T.Mesh(new T.TorusGeometry(rad * 1.12, 0.0055, 10, 36), selMat);
+    selRing.rotation.x = Math.PI / 2;
+    selRing.position.y = 0.006;
+    selRing.visible = false;
+
+    // Submerged 3D metal bar inside the liquid + bumpy 3D coating layer + rising 3D bubbles
+    const dipGroup = new T.Group();
+    dipGroup.visible = false;
+    const stripW = rad * 0.42; const stripT = rad * 0.14; const stripH = glassH * 0.92;
+    const stripMesh = new T.Mesh(new T.BoxGeometry(stripW, stripH, stripT), own(new T.MeshStandardMaterial({ color: 0x9aa4ac, metalness: 0.65, roughness: 0.35 })));
+    stripMesh.position.y = 0.012 + stripH / 2;
+    dipGroup.add(stripMesh);
+
+    const coatGroup = new T.Group();
+    coatGroup.visible = false;
+    const coatH = liqH * 0.85;
+    const coatMat = own(new T.MeshStandardMaterial({ color: 0xe0703c, metalness: 0.45, roughness: 0.65 }));
+    const coatSleeve = new T.Mesh(new T.BoxGeometry(stripW * 1.38, coatH, stripT * 1.9), coatMat);
+    coatSleeve.position.y = 0.012 + coatH / 2;
+    coatGroup.add(coatSleeve);
+    // Bumpy deposited metal crystals along the submerged bar
+    for (let k = 0; k < 14; k++) {
+      const bump = new T.Mesh(new T.SphereGeometry(stripW * 0.24, 10, 8), coatMat);
+      const sx = ((k % 2 ? 1 : -1) * stripW * 0.65);
+      const sy = 0.018 + ((k / 14) * coatH * 0.88);
+      const sz = (((k * 37) % 10) / 10 - 0.5) * stripT * 1.8;
+      bump.position.set(sx, sy, sz);
+      coatGroup.add(bump);
+    }
+    dipGroup.add(coatGroup);
+
+    const bubbles = Array.from({ length: 10 }, (_, k) => {
+      const bm = new T.Mesh(new T.SphereGeometry(rad * 0.085, 10, 8), bubbleMat);
+      bm.visible = false;
+      bm.userData = { phase: k / 10, ang: k * 1.9, rOff: rad * (0.22 + (k % 3) * 0.14) };
+      bg.add(bm);
+      return bm;
+    });
+
+    bg.add(base, liquid, dipGroup, wall, lip, selRing);
+    return { idx, bk, selRing, dipGroup, stripMesh, coatGroup, coatMat, bubbles, hasGas: false };
+  });
+
+  const sync = (fx, stt) => {
+    const pickVal = fx.props.selectable ? Math.round(fx.dials.pick?.value ?? 0) : 0;
+    const rows = dipRead(stt, fx.id);
+    entries.forEach((e, i) => {
+      const r = rows[i];
+      e.selRing.visible = pickVal > 0 && pickVal === i + 1;
+      if (!r || !r.now) {
+        e.dipGroup.visible = false;
+        e.hasGas = false;
+        e.bubbles.forEach(bm => { bm.visible = false; });
+        return;
+      }
+      e.dipGroup.visible = true;
+      const col = r.now.piece.props.sealed ? '#8a8780' : (METAL_INK[r.now.id] || '#a0a0a0');
+      e.stripMesh.material.color.set(col);
+      if (r.res.coats.length > 0) {
+        e.coatGroup.visible = true;
+        e.coatMat.color.set(COAT_INK[r.res.coats[0]] || '#e0703c');
+      } else {
+        e.coatGroup.visible = false;
+      }
+      e.hasGas = Boolean(r.res.gas);
+      if (!e.hasGas) e.bubbles.forEach(bm => { bm.visible = false; });
+    });
+  };
+
+  let clock = 0;
+  const tick = (dt, still) => {
+    if (!still) clock += Math.min(dt, 0.05);
+    for (const e of entries) {
+      if (!e.hasGas) continue;
+      for (const bm of e.bubbles) {
+        bm.visible = true;
+        const p = ((still ? 0.4 : clock * 0.55) + bm.userData.phase) % 1;
+        bm.position.set(
+          Math.cos(bm.userData.ang + p * 2.5) * bm.userData.rOff,
+          0.015 + p * (liqH * 0.92),
+          Math.sin(bm.userData.ang + p * 2.5) * bm.userData.rOff
+        );
+      }
+    }
+  };
+
+  sync(f, state);
+  tick(0, false);
+  group.userData.sync = sync;
+  group.userData.tick = tick;
   return group;
 }
 
-registerFixture('celldip', { paint: paintDip, settle, dress3d: dressDip });
+function dipHotspots(f, state) {
+  if (!f.props.selectable) return [];
+  const U = DIP_UNIT;
+  const x0 = f.at.x - f.size.w / 2;
+  const y0 = f.at.y - f.size.h / 2;
+  const rows = dipRead(state, f.id);
+  const out = [];
+  f.props.beakers.forEach((bk, i) => {
+    const hasStrip = Boolean(rows[i]?.now);
+    const bx0 = x0 + 2 + i * U.col;
+    const bx1 = x0 + 2 + (i + 1) * U.col;
+    // Lower label/base strip is ALWAYS clear of a dipped strip at slotY = 22;
+    // when the beaker is empty, tapping anywhere on the beaker glass also selects it.
+    out.push({
+      id: `${f.id}:b${i}`,
+      x: x0 + bk.cx,
+      y: y0 + U.nameY,
+      r: 8,
+      box: { x0: bx0, y0: y0 + (hasStrip ? 31 : 8), x1: bx1, y1: y0 + U.h },
+      action: { setDial: { fixture: f.id, dial: 'pick', value: i + 1 } }
+    });
+  });
+  return out;
+}
+
+registerFixture('celldip', { paint: paintDip, settle, hotspots: dipHotspots, dress3d: dressDip, live: () => true });
 
 /**
- * The dip rack. `beakers` is `[{ id, ion, label? }]` where `ion` is a metal id (a solution of its ions), `'acid'` or `'mix'`. Returns
- * `{ fixture, slots, size }`: the stage adds the returned `slots` (one seat over each beaker, id `<id>.<beaker id>`) to its zones.
+ * The dip rack. `beakers` is `[{ id, ion, label? }]` where `ion` is a metal id (a solution of its ions), `'acid'` or `'mix'`.
+ * When `selectable: true`, tapping any beaker directly sets the fixture's hidden `pick` dial (1..N) and highlights that beaker in amber.
+ * Returns `{ fixture, slots, size }`: each slot sits directly inside the beaker's solution (invisible plate).
  */
-export function dipFixture(id, at, { beakers, title = 'Dip rack' }) {
+export function dipFixture(id, at, { beakers, title = 'Dip rack', selectable = false } = {}) {
   const U = DIP_UNIT;
   const w = 4 + beakers.length * U.col; const h = U.h;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   const list = beakers.map((bk, k) => ({ ...bk, cx: 2 + k * U.col + U.col / 2, slot: `${id}.${bk.id}` }));
-  const slots = list.map(bk => ({ id: bk.slot, label: ' ', at: { x: x0 + bk.cx, y: y0 + U.slotY }, size: { w: 18, h: 9 } }));
+  const slots = list.map(bk => ({ id: bk.slot, label: ' ', invisible: true, at: { x: x0 + bk.cx, y: y0 + U.slotY }, size: { w: 20, h: 20 } }));
+  const dials = selectable ? { pick: { min: 0, max: beakers.length, step: 1, value: 0, label: 'Selected beaker' } } : {};
   return {
     fixture: {
-      id, kind: 'celldip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {},
-      props: { backdrop: true, beakers: list, noted: {} }
+      id, kind: 'celldip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials,
+      props: { backdrop: true, beakers: list, noted: {}, ...(selectable ? { hidden: ['pick'], selectable: true } : {}) }
     },
     slots,
     size: { w, h }

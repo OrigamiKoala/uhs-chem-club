@@ -141,7 +141,7 @@ export const MESSAGES = [
     fromRole: 'Lens grinder',
     subject: 'Shop tank is clean again',
     body: [
-      'Drained out the blue mess they poured into my polishing tank after you checked what was inside. My grandfather’s measuring tools and the last good glass pieces are safe.',
+      'Drained out the blue contaminant they dumped into my polishing tank after you checked what was inside. My grandfather’s measuring tools and the last good glass pieces are safe.',
       'Funny how calm a shop feels once you stop wondering what is quietly ruining your work.'
     ],
     signoff: 'Selwyn Dace'

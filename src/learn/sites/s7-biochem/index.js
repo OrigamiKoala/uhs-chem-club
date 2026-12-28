@@ -28,7 +28,7 @@ export const SITE = {
     esters: 'Fats and membrane molecules are held together by esters, which hydroxide can break.',
     pack: 'Straight chains lie close together and melt high, and a cis double bond keeps them apart.',
     water: 'Water turns nonpolar chains together and leaves charged groups facing it.',
-    steps: 'An enzyme breaks a bond in steps that are all known: attack, collapse, and protons handed over.',
+    steps: 'An enzyme breaks a bond in familiar steps: nucleophilic attack, collapse, and proton transfer.',
     known: 'Reactions in cells are reactions of carbonyls and phosphates that also run in a flask.',
     chain: 'Nucleotides are joined through a phosphate that links the sugar of one to the sugar of the next.',
     pairs: 'Two bases pair when the hydrogens of one stand opposite the lone pairs of the other.'

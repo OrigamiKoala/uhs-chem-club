@@ -196,7 +196,7 @@ body.nf-standalone *::after {
   color: var(--text-primary);
   background: var(--plate-100);
   border: 1px solid var(--border-subtle);
-  padding: 0.12rem 0.45rem;
+  padding: 0.12rem 0.4rem;
 }
 
 .nf-actions {
@@ -271,7 +271,7 @@ body.pixel-mode .nf-canvas {
 body.pixel-mode .nf-btn {
   border-width: 2px;
   transition: none;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--plate-000);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 2px 2px 0 var(--plate-000);
 }
 
 @media (max-width: 600px) {

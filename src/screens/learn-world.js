@@ -304,9 +304,6 @@ export function renderLearnWorld(container, params = {}) {
   container.innerHTML = `
     <div class="screen-container m-screen m-learn-world" data-world="${esc(world.id)}" style="${esc(worldThemeStyle(world.id))}">
       ${pageHeader({
-        // The banner paints the world's own horizon (`styles/learn-worlds.css`); the image is only its fallback.
-        art: '/art/crucible.jpg',
-        artAlt: '',
         title: esc(world.world),
         subtitle: `${esc(world.unit)} · ${renderMath(world.title)}${prog.liveTotal ? ` · ${prog.questsComplete}/${prog.liveTotal}` : ''}`,
         actions: `

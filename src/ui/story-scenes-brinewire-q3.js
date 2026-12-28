@@ -139,7 +139,7 @@ function cellScene(ctx, w, h, t, withBridge) {
 
 function weighScene(ctx, w, h, t) {
   const p = ease(win(t, 0.76, 0.9));
-  text(ctx, 'The iron and copper cell, weighed before and after an hour', w / 2, 36, { size: 24, color: C.dust });
+  text(ctx, 'The iron and copper cell, mass measured before and after an hour', w / 2, 36, { size: 24, color: C.dust });
   const base = 420; const per = 26;
   const strips = [['fe', 6, 250, 'iron strip'], ['cu', 7, 640, 'copper strip']];
   strips.forEach(([id, m0, cx, name]) => {

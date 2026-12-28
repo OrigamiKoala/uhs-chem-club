@@ -108,7 +108,7 @@ function heap(groups) {
 /** The atom being built: the middle, the outside rings and the charge & mass meters. */
 const BUILD = {
   trays: [
-    { ...trayAt('core', 'The middle', 26, 39, 12, 12), spot: true },
+    { ...trayAt('core', 'Nucleus', 26, 39, 12, 12), spot: true },
     { ...trayAt('out', '', 26, 39, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
   ],
   needle: { id: 'needle', kind: 'needle', label: 'Charge', at: { x: 64, y: 30 }, size: { w: 26, h: 18 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 4 } },
@@ -153,16 +153,16 @@ export const STAGES = [
     table: atomTable({
       ...fit(108, 63),
       pieces: [
-        nucleus('refc', 'A MIDDLE', 15, 10, 3, 4),
-        { ...specimen('refe', 'A OUTSIDE', 37, 10, { p: 3, n: 4, rings: [2, 1], needle: true }), fixed: true },
+        nucleus('refc', 'A NUCLEUS', 15, 10, 3, 4),
+        { ...specimen('refe', 'A SHELLS', 37, 10, { p: 3, n: 4, rings: [2, 1], needle: true }), fixed: true },
         ...heap([['proton', 4], ['neutron', 4], ['electron', 4]])
       ],
       zones: { trays: BUILD.trays },
       fixtures: [BUILD.needle, BUILD.mass]
     }),
     hints: [
-      'Drag protons and neutrons into the middle, and electrons onto the rings outside.',
-      'On Sample A, + is a proton, a blank disc is a neutron, and each outer dot is an electron.',
+      'Drag protons and neutrons into the nucleus, and electrons onto the shells outside.',
+      'On Sample A, + is a proton, an uncharged particle is a neutron, and each outer dot is an electron.',
       'Check both meters: electrons equal protons when the charge meter reads zero.'
     ],
     check(state) {
@@ -170,10 +170,10 @@ export const STAGES = [
       const p = count(t, 'tray:core', 'proton');
       const n = count(t, 'tray:core', 'neutron');
       const e = count(t, 'tray:out', 'electron');
-      if (p + n + e === 0) return { ok: false, notYet: true, msg: 'The atom is still empty. Drag particles into the middle and outside.' };
-      if (p !== 3) return { ok: false, msg: 'Your middle holds a different number of protons than Sample A\'s.' };
-      if (n !== 4) return { ok: false, msg: 'Your middle holds a different number of neutrons than Sample A\'s.' };
-      if (e !== 3) return { ok: false, msg: 'Your outside holds a different number of electrons than Sample A\'s.' };
+      if (p + n + e === 0) return { ok: false, notYet: true, msg: 'The atom is still empty. Drag particles into the nucleus and shells.' };
+      if (p !== 3) return { ok: false, msg: 'Your nucleus holds a different number of protons than Sample A\'s.' };
+      if (n !== 4) return { ok: false, msg: 'Your nucleus holds a different number of neutrons than Sample A\'s.' };
+      if (e !== 3) return { ok: false, msg: 'Your shells hold a different number of electrons than Sample A\'s.' };
       return { ok: true };
     },
     reward: {
@@ -306,7 +306,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Drag protons into the middle and electrons onto the rings, watching the charge meter.',
+      'Drag protons into the nucleus and electrons onto the shells, watching the charge meter.',
       'Compare open Sample A\'s counts with its charge meter.',
       'Each proton adds +1 and each electron adds −1 to the charge meter.'
     ],
@@ -334,7 +334,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'ions-form',
-      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The shell lamp lights when the outermost shell that holds electrons is full, and each green line is as thick as the charge pulling its electron in: the nucleus\'s charge less the electrons on the shells inside.'
+      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The valence-shell indicator lights when the outermost shell that holds electrons is full, and each green line is as thick as the charge pulling its electron in: the nucleus\'s charge less the electrons on the shells inside.'
     },
     prompt: 'What ion does magnesium form when it loses its valence electrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -409,7 +409,7 @@ export const STAGES = [
     }),
     hints: [
       'Drag spare electrons onto chlorine\'s outer shell.',
-      'Watch the charge meter and the shell lamp as the outer shell fills.',
+      'Watch the charge meter and the valence-shell indicator as the outer shell fills.',
       'Adding negatively charged electrons beyond neutral gives the ion a negative charge.'
     ],
     check(state) {
@@ -432,7 +432,7 @@ export const STAGES = [
     title: 'Cancel The Charges',
     briefing: {
       speaker: SPEAKER,
-      body: 'Chlorine\'s $-1$ ion is called chloride, $\\ce{Cl-}$. The pad\'s charge meter adds up the charges of every ion tile on the pad.'
+      body: 'Chlorine\'s $-1$ ion is called chloride, $\\ce{Cl-}$. The pad\'s charge meter adds up the charges of every ion card on the pad.'
     },
     prompt: 'How many magnesium ions and chloride ions make a group with no charge?',
     widget: { type: 'table', label: 'The bench' },

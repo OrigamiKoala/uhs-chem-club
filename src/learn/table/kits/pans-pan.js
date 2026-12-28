@@ -141,7 +141,12 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
   say(ctx, `${bLab}`, F.x(x + w * 0.56), F.y(y) + sz * 0.7, sz, { color: B_INK, weight: 700, maxW: F.len(w * 0.38) });
   // The time reached.
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(r.t)), F.y(y)); ctx.lineTo(F.x(X(r.t)), F.y(y + h)); ctx.stroke();
-  say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });
+  // With a rate graph under it on the same time axis, the axis is named once, under that graph.
+  if (!p.rates) timeAxis(ctx, F, x + w, y + h, sz);
+}
+
+function timeAxis(ctx, F, right, bottom, sz) {
+  say(ctx, 'time (s)', F.x(right) - 3, F.y(bottom) + sz * 1.0, sz, { color: DUST, align: 'right' });
 }
 
 /** The height of the rate graph a pan with `rates` draws under its amounts, and the room it takes with its gap. */
@@ -181,6 +186,7 @@ function paintRates(ctx, F, f, r, x, y, w, h) {
   say(ctx, 'changes per 10 s', F.x(x) + 3, F.y(y) + sz * 0.7, sz, { color: DUST, maxW: F.len(w * 0.5) });
   say(ctx, narrow ? `${aShort[0]}→${bShort[0]}` : `${aShort}→${bShort}`, F.x(x + w) - 3, F.y(y) + sz * 0.7, sz, { color: A_INK, weight: 700, align: 'right', maxW: F.len(w * 0.42) });
   say(ctx, narrow ? `${bShort[0]}→${aShort[0]}` : `${bShort}→${aShort}`, F.x(x + w) - 3, F.y(y) + sz * 1.9, sz, { color: B_INK, weight: 700, align: 'right', maxW: F.len(w * 0.42) });
+  timeAxis(ctx, F, x + w, y + h, F.size(2.2, 5.8));
 }
 
 /** Eight rows, one per ringed particle; a cell per tick over the last forty, orange for A and blue for B. */

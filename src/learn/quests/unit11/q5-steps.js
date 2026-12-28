@@ -160,7 +160,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['slow', 'fast', 'equal'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Here Step 1 makes intermediate I and Step 2 turns I into product P. Like people passing a bucket down a line, one step limits the whole pace.'
+      body: 'Here Step 1 makes intermediate I and Step 2 turns I into product P. In a sequence of steps, one slow step limits the overall pace.'
     },
     prompt: 'Which step controls how fast the final product P forms?',
     widget,
@@ -196,7 +196,7 @@ export const STAGES = [
     hints: [
       'Run all three settings and compare how fast product P climbs in each.',
       'Find the runs where P forms slowly, and what those runs have in common.',
-      'Just like a bucket line, the whole reaction can only finish as fast as its bottleneck.'
+      'The overall reaction can only proceed as fast as its slowest step, the bottleneck.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {

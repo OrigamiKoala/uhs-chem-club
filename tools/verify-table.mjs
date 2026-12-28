@@ -425,7 +425,9 @@ function checkTableStage(label, stage, solution, misses) {
         const norm = s => [...s].map(ch => (SMALL.includes(ch) ? FULL[[...SMALL].indexOf(ch)] : ch)).join('').replace(/[−–—-]/g, '-').replace(/[()/]/g, '').replace(/\s+/g, '');
         const drawnMath = !drawnDirect && (printed.includes('$') || [...printed].some(ch => ch === '−' || SMALL.includes(ch)))
           && norm(ctx.stats.text.join('')).includes(norm(stripMath(printed)));
-        if (!drawnDirect && !drawnMath) fail(`${label}: piece "${p.label}" is not drawn at ${w2}x${h2}`);
+        // A long name may stand on two lines (`fillFit` with `wrap`): both parts printed, one straight after the other.
+        const drawnWrapped = ctx.stats.text.some((t, k) => k && `${ctx.stats.text[k - 1]} ${t}` === printed);
+        if (!drawnDirect && !drawnMath && !drawnWrapped) fail(`${label}: piece "${p.label}" is not drawn at ${w2}x${h2}`);
       }
     }
   }

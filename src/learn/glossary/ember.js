@@ -17,7 +17,7 @@ export const TERMS = [
   { id: 'exothermic', term: 'exothermic', gloss: 'releasing heat to the surroundings', quest: 'q1-flow', stage: 4, re: /\bexothermic\b/i },
   { id: 'endothermic', term: 'endothermic', gloss: 'absorbing heat from the surroundings', quest: 'q1-flow', stage: 4, re: /\bendothermic\b/i },
   { id: 'specific-heat-capacity', term: 'specific heat capacity ($c$)', gloss: 'the heat needed to raise 1 g of a substance by 1 °C', quest: 'q2-calorimetry', stage: 2, re: /\bspecific heat capacity\b/i },
-  { id: 'calorimeter', term: 'calorimeter', gloss: 'an insulated cup of water with a thermometer used to measure heat', quest: 'q2-calorimetry', stage: 4, re: /\bcalorimeters?\b/i },
+  { id: 'calorimeter', term: 'calorimeter', gloss: 'an insulated vessel of water with a thermometer used to measure heat', quest: 'q2-calorimetry', stage: 4, re: /\bcalorimeters?\b/i },
   { id: 'heat-of-fusion', term: 'heat of fusion', gloss: 'the heat needed to melt 1 g of a solid at its melting point', quest: 'q2-calorimetry', stage: 6, re: /\bheat of fusion\b/i },
   { id: 'heat-of-vaporization', term: 'heat of vaporization', gloss: 'the heat needed to boil 1 g of a liquid at its boiling point', quest: 'q2-calorimetry', stage: 7, re: /\bheat of vaporization\b/i },
   { id: 'mole', term: 'mole (mol)', gloss: 'a fixed count of $6.02 \\times 10^{23}$ particles', quest: 'q3-enthalpy', stage: 1, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
@@ -45,7 +45,9 @@ export const BANNED = [
   { re: /\bcranks?\b/i, use: 'pull the atoms apart', why: 'fiction name' },
   { re: /\bchips?\b|\btiles?\b/i, use: 'card', why: 'fiction name' },
   { re: /\bmarkers?\b/i, use: 'dial', why: 'fiction name' },
-  { re: /\b(pans?|rigs?|crates?|drums?|holders?|slates?)\b/i, use: 'a real lab name', why: 'fiction name' }
+  { re: /\b(pans?|pots?|jars?|rigs?|crates?|drums?|holders?|slates?)\b/i, use: 'a real lab name', why: 'fiction name' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, mix, or transfer', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['marker', 'ledger', 'room', 'push'];

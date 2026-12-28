@@ -6,6 +6,6 @@ import { addTourText } from '../tour.js';
 addTourText({
   'ph:phneut': {
     title: 'Mixing flask', dials: false,
-    text: 'Press Pour to add the other solution. Watch where each $\\ce{H+}$ goes.'
+    text: 'Press Mix to add the other solution. Watch where each $\\ce{H+}$ goes.'
   }
 }, {});

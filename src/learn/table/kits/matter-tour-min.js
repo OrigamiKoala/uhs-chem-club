@@ -13,9 +13,9 @@ import { addTourDemo, stageDemo } from '../tour-demo.js';
 const T = (title, text) => ({ title, text, dials: false });
 
 addTourText({
-  'matter:press': T('Piston and tank', 'Drag the piston down, or press "Pour" to tip the jar into the tank.'),
-  'matter:window': T('Particle window', 'Turn the "Heater" dial. "Read Molecule" names the molecules in the window.'),
-  'matter:jarscale': T('Balance', 'Put a jar on the pan and press "Weigh".'),
+  'matter:press': T('Piston and tank', 'Drag the piston down, or press "Transfer" to move the flask contents into the tank.'),
+  'matter:window': T('Particle view', 'Turn the "Heater" dial. "Read Molecule" names the molecules in the view.'),
+  'matter:jarscale': T('Balance', 'Put a flask on the pan and press "Weigh".'),
   'matter:probe': T('Probe', 'Put a card in the slot and press the button to measure the energy.'),
   'matter:well': T('Bond', 'Drag one atom away from the other. The meter shows the energy.'),
   'matter:vapour': T('Flask and pressure reading', 'Put a liquid in the flask and press "Settle". The reading shows where pressure levels off.'),
@@ -25,8 +25,8 @@ addTourText({
   'matter:heatcurve': T('Heater and recorder', 'Set any prediction dial first, then press "Heat". The pen draws temperature against heat added.'),
   'matter:cooler': T('Cooler', 'Put a sample in the slot and press "Cool".'),
   'matter:phasemap': T('Pressure and temperature', 'Pick a pressure with the dial and press "Heat".'),
-  'matter:flask': T('Flask bench', 'Drag a sample onto the balance or into the flask. The window shows its particles.'),
-  'matter:filter': T('Filter', 'Put a mixture in the slot and press "Pour Through".'),
+  'matter:flask': T('Flask bench', 'Drag a sample onto the balance or into the flask. The view shows its particles.'),
+  'matter:filter': T('Filter', 'Put a mixture in the slot and press "Filter".'),
   'matter:strip': T('Paper strip', 'Put an ink in the slot and press "Run Strip".'),
   'matter:still': T('Still', 'Press "Boil & Collect" to heat the flask and fill the next vial.'),
   'matter:boiler': T('Boiling flask', 'Put a card in the slot, set the "Dissolved" dial and press "Boil".'),
@@ -36,8 +36,8 @@ addTourText({
   'matter:marker': T('Number dial', 'Drag the knob or click along the track to set your number.'),
   'matter:selector': T('Answer dial', 'Drag the knob or click along the track to pick your answer.')
 }, {
-  'matter:jar': ['Jar', 'Drag a jar into the piston, then sort it.'],
-  'matter:pbox': ['Molecule picture', 'The molecules in a jar. Pair each molecule picture with its matching jar.'],
+  'matter:jar': ['Flask', 'Drag a flask into the piston, then sort it.'],
+  'matter:pbox': ['Molecule picture', 'The molecules in a flask. Pair each molecule picture with its matching flask.'],
   'matter:mol': ['Molecule card', 'Drag a card into the probe, then onto the rail or into a tray.'],
   'matter:liquid': ['Liquid card', 'Drag a liquid into the instrument, then onto the rail or into a slot.'],
   'matter:pack': ['Picture box', 'Compare the two arrangements and drag each box to its matching tray.'],

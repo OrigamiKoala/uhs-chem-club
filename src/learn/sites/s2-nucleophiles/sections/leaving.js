@@ -37,7 +37,7 @@ export default {
       prompt: 'Bromide replaces one of the two groups on this chain. Draw the arrows.',
       answer: { steps: [swap('n.Br1', 's.C3', 's.O2')] },
       misses: [
-        { when: p => p.arrows.some(a => a.to === 's.C1' || a.to === 's.O1'), msg: 'That would push out $\\ce{OH-}$, with its whole charge on one oxygen. Its acid, water, has a pKa of 15.7.' },
+        { when: p => p.arrows.some(a => a.to === 's.C1' || a.to === 's.O1'), msg: 'That would displace $\\ce{OH-}$, with its whole charge on one oxygen. Its acid, water, has a pKa of 15.7.' },
         { when: p => p.arrows.some(a => a.to === 's.S1'), msg: 'Bromide replaces a group on carbon here. Look for the carbon that holds the better leaving group.' },
         { when: p => p.arrows.length === 1 && p.arrows[0].to === 's.C3', msg: 'That carbon would now have five bonds. A second pair has to leave in the same step.' }
       ],
@@ -60,7 +60,7 @@ export default {
         { when: p => p.sites.some(s => !/h\d+$/.test(s)), msg: 'That is not a hydrogen. Tap the hydrogen that the ion attracts most.' }
       ],
       hints: ['Look for the bluest hydrogen.', 'Compare the atoms that the hydrogens are joined to.', 'A negative ion attracts the hydrogen that is shortest of electrons.'],
-      reward: { text: 'Hydrogen bonds hold solvent molecules all around the ion. To attack a carbon it must first push some away, so it is slow.' },
+      reward: { text: 'Hydrogen bonds hold solvent molecules all around the ion. To attack a carbon it must first shed solvent molecules, so it is slow.' },
       slips: [{ payload: { sites: ['s.C1h1'] } }, { payload: { sites: ['s.O1'] } }]
     },
     {
@@ -71,7 +71,7 @@ export default {
       answer: { steps: [[{ from: 'a.O1:lp', to: 'h.H1' }, { from: 'h.Br1-h.H1', to: 'h.Br1' }], swap('n.Br1', 'a.C4', 'a.O1')] },
       misses: [
         { when: p => p.arrows.some(a => a.to === 'a.C4' && !/^n\.Br1|^h\.Br1/.test(a.from)), msg: 'That pair does not come from a bromide ion. Look for the negative charge.' },
-        { when: { step: 0, to: 'a.C4' }, msg: 'If the ion attacked now, it would push out $\\ce{OH-}$, a poor leaving group. Move the proton first.' },
+        { when: { step: 0, to: 'a.C4' }, msg: 'If the ion attacked now, it would displace $\\ce{OH-}$, a poor leaving group. Move the proton first.' },
         { when: p => p.arrows.length === 1 && p.arrows[0].to === 'a.C4', msg: 'That carbon would now have five bonds. A second pair has to leave in the same step.' }
       ],
       hints: ['Look for the proton first, and for a lone pair that can take it.', 'Compare the oxygen before and after it has taken the proton.', 'Once oxygen has a positive charge, it can take the pair of its bond to carbon and leave as water.'],

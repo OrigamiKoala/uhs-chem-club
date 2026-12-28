@@ -29,7 +29,7 @@ export const MESSAGES = [
     fromRole: 'Brine sampler',
     subject: 'Inspectors signed without a mark',
     body: [
-      'Comparing those settled jars proved every pond reaches the same equilibrium ratio no matter how much started inside. Inspectors signed off on my entire notebook with zero fines.',
+      'Comparing those settled sample flasks proved every pond reaches the same equilibrium ratio no matter how much started inside. Inspectors signed off on my entire notebook with zero fines.',
       'I bought myself a fresh pair of thick rubber gloves with the bonus. My knuckles thank you.'
     ],
     signoff: 'Ottilie'

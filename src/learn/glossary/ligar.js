@@ -74,7 +74,7 @@ export const BANNED = [
   { re: /\bballoons?\b/i, use: 'lone pair', why: 'stand-in word' },
   { re: /\bhubs?\b/i, use: 'central atom', why: 'stand-in word' },
   { re: /\bslates?\b/i, use: 'structure', why: 'fiction name' },
-  { re: /\bstamps?\b/i, use: 'charge reader', why: 'fiction name' },
+  { re: /\bstamps?\b/i, use: 'charge meter', why: 'fiction name' },
   { re: /\bneedles?\b/i, use: 'charge meter', why: 'stand-in word' },
   { re: /\bgauges?\b/i, use: 'length meter', why: 'stand-in word' },
   { re: /\bracks?\b|\bboxes\b/i, use: 'energy levels, orbitals', why: 'stand-in word' },
@@ -82,7 +82,11 @@ export const BANNED = [
   { re: /\bpush(es|ed|ing)?\b/i, use: 'repel, repulsion', why: 'vague word' },
   { re: /\bpulls? (harder|very differently)\b|\bstronger puller\b/i, use: 'is more electronegative', why: 'vague word' },
   { re: /\bswings? round\b|\bstays? put\b/i, use: 'turns in the field, does not turn', why: 'vague word' },
-  { re: /\bmarkers?\b/i, use: 'dial', why: 'fiction name' }
+  { re: /\bmarkers?\b/i, use: 'dial', why: 'fiction name' },
+  { re: /\bjars?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' },
+  { re: /\b(wants?|prefers?|happy)\b/i, use: 'lower energy / stable', why: 'anthropomorphic motive' }
 ];
 
 export const STORY_ALLOW = ['arm', 'push'];

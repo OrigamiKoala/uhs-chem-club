@@ -78,7 +78,7 @@ export const STAGES = [
     return {
       id: 's1-blue',
       title: 'What Blue Absorbs',
-      briefing: { speaker: SPEAKER, body: 'White light contains every color of the rainbow. Drop the blue copper(II) vial in the holder to see which colors pass through and which are absorbed.' },
+      briefing: { speaker: SPEAKER, body: 'White light contains every color of the rainbow. Place the blue copper(II) vial in the sample slot to see which colors pass through and which are absorbed.' },
       prompt: 'Which color of light does the blue copper(II) solution absorb?',
       widget,
       table: lodeTable({
@@ -87,14 +87,14 @@ export const STAGES = [
         zones: { slots: [S.slot] }
       }, { w: 136, h: 76 }),
       hints: [
-        'Look for the dark region on the light strip once the vial is in the holder.',
+        'Look for the dark region on the light strip once the vial is in the sample slot.',
         'Compare the dark region on the strip with the six colors of white light.',
         'The color you see is what passes through, which sits directly opposite the absorbed color on the color wheel.'
       ],
       check(state) {
         const r = specRead(state.table, 'spec');
         if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
-        if (!r.complex) return { ok: false, msg: 'Drop the vial into the holder first.' };
+        if (!r.complex) return { ok: false, msg: 'Place the vial in the sample slot first.' };
         if (r.chosen === 'orange' || r.chosen === 'red') return { ok: true };
         return { ok: false, msg: `The strip shows ${name(r.chosen)} light still passing through the sample.` };
       },
@@ -218,7 +218,7 @@ export const STAGES = [
       check(state) {
         const r = specRead(state.table, 'spec');
         if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
-        if (!r.complex) return { ok: false, msg: 'Drop the vial into the holder first.' };
+        if (!r.complex) return { ok: false, msg: 'Place the vial in the sample slot first.' };
         if (!r.added) return { ok: false, msg: 'Press "Add Ammonia" first.' };
         if (r.chosen === 'red') return { ok: true };
         if (r.chosen === 'orange') return { ok: false, msg: 'Orange is still dark after adding ammonia. Compare each dark color before and after.' };
@@ -316,7 +316,7 @@ export const STAGES = [
         const wrong = ids.find(id => (t.pieces[`v-${id}`].zone === 'tray:clear') !== COLOURLESS.has(id));
         if (!wrong) return { ok: true };
         const c = COMPLEXES[wrong];
-        return { ok: false, msg: `Put ${ceOf(c.formula)} in the holder and press "Shine Light": can any of its electrons move up into an empty upper place?` };
+        return { ok: false, msg: `Put ${ceOf(c.formula)} in the sample slot and press "Shine Light": can any of its electrons move up into an empty upper orbital?` };
       },
       reward: {
         log: '$\\ce{Sc^{3+}}$ and $\\ce{Zn^{2+}}$ are colorless.',
@@ -330,11 +330,11 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-drums',
-    title: 'Two Cobalt Drums',
-    prompt: 'Which of these two cobalt(III) drums has the wider d-orbital gap?',
+    title: 'Two Cobalt(III) Complexes',
+    prompt: 'Which of these two cobalt(III) complex solutions has the wider d-orbital gap?',
     widget,
     table: lodeTable({
-      pieces: [vial('v-y', 'co-nh3', { x: 58, y: 44 }, { name: 'Drum 1' }), vial('v-g', 'co-f', { x: 74, y: 44 }, { name: 'Drum 2' })],
+      pieces: [vial('v-y', 'co-nh3', { x: 58, y: 44 }, { name: 'Vial 1' }), vial('v-g', 'co-f', { x: 74, y: 44 }, { name: 'Vial 2' })],
       fixtures: [
         wheelFixture('wheel', { x: 26, y: 31 }, { size: 46 }),
         plaqueFixture('e', 'Photon energy', { x: 78, y: 16 }, ['violet: the most', 'blue, green, yellow', 'orange, red: the least'], { w: 52 })
@@ -342,20 +342,20 @@ export const STAGES = [
       zones: { slots: [{ id: 'answer', label: 'Wider gap', at: { x: 94, y: 44 }, size: { w: 22, h: 18 } }] }
     }, { w: 108, h: 62 }),
     hints: [
-      'Note each drum\'s color, then check the color wheel and photon energy plate.',
-      'Use the opposite side of the wheel to find which color each drum absorbs.',
+      'Note each vial\'s color, then check the color wheel and photon energy plate.',
+      'Use the opposite side of the wheel to find which color each vial absorbs.',
       'The wider gap absorbs the higher-energy photons.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a drum in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the slot.' };
       if (card.id === 'v-y') return { ok: true };
-      return { ok: false, msg: 'Find the color Drum 2 absorbs on the wheel and compare its photon energy with Drum 1.' };
+      return { ok: false, msg: 'Find the color Vial 2 absorbs on the wheel and compare its photon energy with Vial 1.' };
     },
     reward: {
-      log: 'The yellow-orange drum has the wider gap.',
+      log: 'The yellow-orange complex has the wider gap.',
       title: 'Color Reads the Gap',
-      body: 'Drum 1 looks yellow-orange because it absorbs higher-energy blue light, while Drum 2 looks green because it absorbs lower-energy red light. Drum 1 has the wider gap.',
+      body: 'Vial 1 looks yellow-orange because it absorbs higher-energy blue light, while Vial 2 looks green because it absorbs lower-energy red light. Vial 1 has the wider gap.',
       model: { type: 'lodestone-scene', scene: 'two-gaps' }
     }
   }

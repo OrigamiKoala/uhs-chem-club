@@ -10,7 +10,7 @@
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { paintBeam } from './cuvette-beam.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import {
   spectroRead, regionRead, wavelengthRgb, concOf, colourOfNm, gotThrough, VISIBLE, fmtWave, markerRead, planAbsorb, SOLUTES, seatedIn
 } from './cuvette-read.js';
@@ -31,7 +31,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 export const RECTS = Object.freeze({

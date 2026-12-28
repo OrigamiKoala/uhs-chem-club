@@ -196,7 +196,7 @@ export const STAGES = [
       }),
       hints: [
         'Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe, then choose a reason.',
-        'Compare the molar masses on the cards and notice what appears on $\\ce{HCl}$ in the probe window.',
+        'Compare the molar masses on the cards and notice what appears on $\\ce{HCl}$ in the probe particle view.',
         'Krypton has more mass and a larger cloud, so look at what extra feature $\\ce{HCl}$ has.'
       ],
       check(state) {

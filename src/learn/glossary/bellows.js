@@ -36,7 +36,11 @@ export const BANNED = [
   { re: /\bknock(s|ed)?\b/i, use: 'collision', why: 'vague word' },
   { re: /\bgauges?\b/i, use: 'pressure meter or pressure', why: 'banned word' },
   { re: /\bsqueez(e|es|ed|ing)\b/i, use: 'compress', why: 'vague word' },
-  { re: /\bholders?\b/i, use: 'cylinder or tank', why: 'fiction name' }
+  { re: /\bholders?\b/i, use: 'cylinder or tank', why: 'fiction name' },
+  { re: /\bjars?\b/i, use: 'flask or cylinder', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' },
+  { re: /\b(wants?|prefers?|happy)\b/i, use: 'lower energy / stable', why: 'anthropomorphic motive' }
 ];
 
 export const STORY_ALLOW = ['room', 'push', 'holder'];

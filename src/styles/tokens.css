@@ -4,8 +4,8 @@
    Everything on this ship is forty years old and still works.
 
    Three rules the whole palette obeys:
-     1. Surfaces are WARM dark. Sand gets into everything, so the neutrals
-        carry a brown bias — never the blue-black of a dark-mode website.
+     1. Surfaces are OBSIDIAN dark, with the faintest cool cast; warmth is
+        in the text and the light. Never the navy of a dark-mode website.
      2. Light is FILAMENT, not LED. Amber comes from inside a thing, dim
         and local. Nothing blooms. There is no halo on a piece of metal.
      3. Amber is a SIGNAL, not a surface. If it is lit, it means something
@@ -29,7 +29,7 @@
   --bg-deep: var(--plate-000);
   --bg-surface: rgba(22, 21, 25, 0.94);
   --bg-surface-elevated: rgba(30, 29, 34, 0.96);
-  --bg-card: rgba(25, 24, 28, 0.92);
+  --bg-card: rgba(25, 24, 28, 0.97);
   --bg-recessed: rgba(15, 14, 17, 0.94);
   --bg-overlay: rgba(10, 9, 12, 0.95);
 

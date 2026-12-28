@@ -51,13 +51,13 @@ function run(state, fixtureId) {
     if (d.length < 2) return { noop: 'Both detectors have to stand on the rail before a pulse can be timed.' };
     // A rail with a lamp holder (`props.lamp`) times the lamp that stands in it, so the same gap can be timed for two colours.
     const src = f.props.lamp ? seated(state, f.props.lamp) : null;
-    if (f.props.lamp && !src) return { noop: 'A lamp has to stand in the holder before a pulse can be sent.' };
+    if (f.props.lamp && !src) return { noop: 'A lamp has to stand in the mount before a pulse can be sent.' };
     const read = pulseRead(state, f.id);
     return { x: read.gap, y: read.ns, label: src ? src.label : 'pulse', dials: { [f.id]: { gap: read.gap, ns: read.ns } } };
   }
   if (f.kind === 'cell') {
     const read = cellRead(state, f.id);
-    if (!read.plate) return { noop: 'There is no plate in the holder to read.' };
+    if (!read.plate) return { noop: 'There is no plate in the mount to read.' };
     if (read.nm == null) return { noop: 'There is no light on the plate to read.' };
     // A cell that plots against brightness (`props.plot`) writes the count for that brightness, and the fastest electron's speed beside it.
     if (f.props.plot === 'brightness') return { x: read.brightness, y: read.count, label: `${read.speed.toFixed(1)} × 10⁵ m/s` };
@@ -282,7 +282,7 @@ export function pulseRail(id, label, at, { marks, size = { w: 132, h: 39 }, runL
       props: { backdrop: true, hidden: ['gap', 'ns'], lineY, ...(lampHolder ? { lamp: lampId } : {}), marks: placed.map(({ slot: s, metres, dx }) => ({ slot: s, metres, dx })) }
     },
     slots: [
-      ...(lampHolder ? [slot(lampId, { x: x0 + 13, y: y0 + lineY + 12 }, { w: 22, h: 14 }, 'Lamp holder')] : []),
+      ...(lampHolder ? [slot(lampId, { x: x0 + 13, y: y0 + lineY + 12 }, { w: 22, h: 14 }, 'Lamp mount')] : []),
       ...placed.map(m => slot(m.slot, { x: x0 + m.dx, y: y0 + lineY + 12 }, { w: 20, h: 14 }, m.label))
     ]
   };

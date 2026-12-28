@@ -306,7 +306,7 @@ export function pieceTargets(state, drag = null, railGap = null) {
       out[p.id] = p.at;
     }
   }
-  if (drag && railGap !== null && state.zones.rail?.order.includes(drag.id)) {
+  if (drag && railGap !== null && state.zones.rail) {
     const others = state.zones.rail.order.filter(o => o !== drag.id);
     const pos = railPositions(state.zones.rail, others.length, railGap);
     others.forEach((id, i) => { out[id] = pos[i]; });

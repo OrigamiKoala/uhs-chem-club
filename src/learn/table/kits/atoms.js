@@ -500,7 +500,7 @@ function planDeal(a, b, state) {
   const refuse = reason => ({ holds: false, home: true, reason });
   const slateId = slateIdOf(b);
   const sl = slateId && (b.kind === 'atom' || b.kind === 'joint') ? slateOf(state, slateId) : null;
-  if (!sl) return refuse('That goes on the slate.');
+  if (!sl) return refuse('Place that on the workspace.');
   const done = (placed, reason) => {
     if (b.kind === 'joint') {
       return { holds: true, once: true, set: { b: { pairs: placed.bonds[lewisKey(b.props.i, b.props.j)] || 0 } }, reason };
@@ -516,7 +516,7 @@ function planDeal(a, b, state) {
   //   gauge    on a joint with a pair in it: the length the molecule measures there (lewis.js `gaugeLength`), which is
   //            the real molecule's and not the drawing's
   if (a.kind === 'fcstamp') {
-    if (b.kind !== 'atom') return refuse('The stamp goes on an atom.');
+    if (b.kind !== 'atom') return refuse('Place the formal-charge probe on an atom.');
     return { holds: true, once: true, set: { b: { stamped: true } }, reason: 'The atom shows its formal charge.' };
   }
   if (a.kind === 'mark') {
@@ -1217,7 +1217,7 @@ function paintSpecimen(ctx, p, state, o) {
         maxW: badgeW * 0.90
       });
     } else if (p.props.tested) {
-      const t = { gives: 'gives', takes: 'takes', inert: 'no trade' }[p.props.tested] || '';
+      const t = { gives: 'gives', takes: 'takes', inert: 'no transfer' }[p.props.tested] || '';
       plateText(ctx, t, o.x, badgeY, {
         size: badgeSize,
         weight: 700,
@@ -1470,8 +1470,10 @@ function paintNeedle(ctx, f, state, b) {
   const w = b.x1 - b.x0;
   const h = b.y1 - b.y0;
   const cx = (b.x0 + b.x1) / 2;
-  const cy = b.y0 + h * 0.86;
-  const R = Math.min(w * 0.42, h * 0.62);
+  const cy = b.y0 + h * 0.76;
+  const endSize = Math.max(8, Math.round(h * 0.16));
+  // The scale's end marks stand outside the arc, and inside the box.
+  const R = Math.min(w * 0.42, h * 0.54, w / 2 - endSize * 1.7);
   const sweep = 0.55 * Math.PI;
   ctx.strokeStyle = PLATE_COLORS.steel;
   ctx.lineWidth = 1;
@@ -1494,7 +1496,6 @@ function paintNeedle(ctx, f, state, b) {
   ctx.lineTo(cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92);
   ctx.stroke();
   // The ends of the scale are named, so the needle needs no explaining: plus to one side, minus to the other, nothing in the middle.
-  const endSize = Math.max(9, Math.round(h * 0.22));
   plateText(ctx, '−', cx + Math.cos(-Math.PI / 2 - sweep) * R * 1.0 - endSize * 0.9, cy + Math.sin(-Math.PI / 2 - sweep) * R + endSize * 0.1, { size: endSize, weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
   plateText(ctx, '+', cx + Math.cos(-Math.PI / 2 + sweep) * R * 1.0 + endSize * 0.9, cy + Math.sin(-Math.PI / 2 + sweep) * R + endSize * 0.1, { size: endSize, weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
   const text = q === 0 ? '0' : `${q > 0 ? '+' : '−'}${Math.abs(q)}`;
@@ -1507,8 +1508,9 @@ function paintMass(ctx, f, state, b) {
   const w = b.x1 - b.x0;
   const h = b.y1 - b.y0;
   const cx = (b.x0 + b.x1) / 2;
-  const cy = b.y0 + h * 0.86;
-  const R = Math.min(w * 0.42, h * 0.62);
+  const cy = b.y0 + h * 0.76;
+  const endSize = Math.max(8, Math.round(h * 0.16));
+  const R = Math.min(w * 0.42, h * 0.54, w / 2 - endSize * 1.7);
   const sweep = 0.55 * Math.PI;
   ctx.strokeStyle = PLATE_COLORS.steel;
   ctx.lineWidth = 1;
@@ -1531,7 +1533,6 @@ function paintMass(ctx, f, state, b) {
   ctx.moveTo(cx, cy);
   ctx.lineTo(cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92);
   ctx.stroke();
-  const endSize = Math.max(8, Math.round(h * 0.20));
   plateText(ctx, '0', cx + Math.cos(-Math.PI / 2 - sweep) * R * 1.0 - endSize * 0.9, cy + Math.sin(-Math.PI / 2 - sweep) * R + endSize * 0.1, { size: endSize, weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
   plateText(ctx, `${range}`, cx + Math.cos(-Math.PI / 2 + sweep) * R * 1.0 + endSize * 0.9, cy + Math.sin(-Math.PI / 2 + sweep) * R + endSize * 0.1, { size: endSize, weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
   plateText(ctx, `${m}`, b.x1 - 4, b.y0 + h * 0.3, { size: Math.max(10, Math.round(h * 0.26)), weight: 700, align: 'right', base: 'middle', color: m === 0 ? PLATE_COLORS.dust : AMBER });
@@ -2025,21 +2026,21 @@ function planJoin(a, b, state) {
   if (DISPENSERS.has(a.kind)) return planDeal(a, b, state);
   // A tool laid on a dish.
   if (a.kind === 'lens' || a.kind === 'cutter' || a.kind === 'shaker') {
-    if (b.kind !== 'dish') return { holds: false, reason: 'That goes on a sample dish.' };
-    if (a.kind === 'lens') return { holds: true, link: { tool: 'lens' }, rest: { x: 0, y: 0 }, reason: 'The lens lies over the dish.' };
+    if (b.kind !== 'dish') return { holds: false, reason: 'Place that on a sample well.' };
+    if (a.kind === 'lens') return { holds: true, link: { tool: 'lens' }, rest: { x: 0, y: 0 }, reason: 'The microscope is positioned over the sample well.' };
     const s = b.props.sample;
     if (a.kind === 'cutter') {
-      if (b.props.cut) return { holds: true, once: true, reason: 'The dish has been cut already.' };
+      if (b.props.cut) return { holds: true, once: true, reason: 'Bonds in this sample well have already been broken.' };
       const result = cutResult(s);
-      return { holds: true, once: true, set: { b: { cut: result } }, reason: 'The blade passes across the dish.' };
+      return { holds: true, once: true, set: { b: { cut: result } }, reason: 'Bonds in the sample well are broken.' };
     }
-    if (b.props.settled) return { holds: true, once: true, reason: 'The dish has settled already.' };
-    return { holds: true, once: true, set: { b: { settled: true } }, reason: 'The shaker passes under the dish.' };
+    if (b.props.settled) return { holds: true, once: true, reason: 'The sample well has settled already.' };
+    return { holds: true, once: true, set: { b: { settled: true } }, reason: 'The sample well is agitated.' };
   }
   if (isAtom(a) && isAtom(b)) {
     // Two atoms of one loose slate share a pair; an atom on a slate is otherwise joined to nothing.
     if (a.props.slate && a.props.slate === b.props.slate && state.fixtures[a.props.slate]?.props?.loose) return planAtomDrop(a, b, state);
-    if (a.props.slate || b.props.slate) return { holds: false, reason: 'That atom is fixed on the slate.' };
+    if (a.props.slate || b.props.slate) return { holds: false, reason: 'That atom is fixed in the structure.' };
     return planBond(a, b, state);
   }
   return { holds: false, reason: 'Those two do not join.' };
@@ -2258,7 +2259,7 @@ export function scratchCorner({ x = 0, y = 0 } = {}) {
     { id: 'scr-3', kind: 'atom', label: 'Na', at: { x: x + 34, y: y + 58.5 }, props: { el: 'Na', scratch: true } },
     { id: 'scr-4', kind: 'atom', label: 'Cl', at: { x: x + 46, y: y + 58.5 }, props: { el: 'Cl', scratch: true } }
   ];
-  const tray = { id: 'scr-bin', label: 'Bin', at: { x: x + 12, y: y + 55 }, size: { w: 20, h: 14 } };
+  const tray = { id: 'scr-bin', label: 'Channel', at: { x: x + 12, y: y + 55 }, size: { w: 20, h: 14 } };
   return { pieces, tray };
 }
 

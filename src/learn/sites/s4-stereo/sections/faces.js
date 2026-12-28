@@ -41,7 +41,7 @@ export default {
     {
       idea: 'epox', title: 'Open a Small Ring', kind: 'arrows',
       lead: [
-        { text: 'A ring of three with one oxygen is an **epoxide**. Its bonds are squeezed to about $60^\\circ$, far from the $109.5^\\circ$ they have elsewhere, so the ring opens easily.', mols: { a: 'CC1CO1' } },
+        { text: 'A ring of three with one oxygen is an **epoxide**. Its bond angles are compressed to about $60^\\circ$, far from the $109.5^\\circ$ they have elsewhere, so the ring opens easily.', mols: { a: 'CC1CO1' } },
         { text: 'A strong nucleophile opens it in one step, as in $S_N2$: from behind, at the carbon with more room. Oxygen leaves the carbon but stays on the molecule, with a negative charge.', mols: { a: 'CC1CO1' } }
       ],
       mols: { sub: 'CC1(C)CO1', nu: 'C[O-]' }, place: { nu: { atom: 'nu.O1', to: 'sub.C2-sub.C4', away: 'sub.O1', gap: 3.6 } },
@@ -91,7 +91,7 @@ export default {
         { when: { choice: 'cis' }, msg: 'There $\\ce{OH}$ and $\\ce{CH3}$ are on one side, so the new hydrogen is on the other side from $\\ce{OH}$. Boron and hydrogen came to the ring together.' },
         { when: { choice: 'tert' }, msg: 'That has $\\ce{OH}$ on the more branched carbon. Boron joins the end with more room.' }
       ],
-      hints: ['First decide which carbon boron joins.', 'Then compare the faces that boron and hydrogen come to, given that both bonds form in one step.', 'The hydrogen pushes the $\\ce{CH3}$ group of its carbon to the other face.'],
+      hints: ['First decide which carbon boron joins.', 'Then compare the faces that boron and hydrogen come to, given that both bonds form in one step.', 'The incoming hydrogen places the $\\ce{CH3}$ group of its carbon on the opposite face.'],
       reward: { text: 'Boron and hydrogen joined one face, so hydroboration is a syn addition. The $\\ce{OH}$ took boron\'s place, and $\\ce{CH3}$ was left on the opposite side.' },
       slips: [{ payload: { choice: 'cis' } }, { payload: { choice: 'tert' } }]
     },
@@ -107,7 +107,7 @@ export default {
         { when: { choice: 'ring' }, msg: 'A carbon group has gone missing there. Hydrogen joins the double bond and removes nothing.' }
       ],
       hints: ['Picture the flat double bond lying on the metal.', 'Compare the face that meets the metal with the face that points away.', 'If both hydrogens come from below, see where that leaves the groups that were in the plane.'],
-      reward: { text: 'Both hydrogens came from the metal\'s side, a syn addition, and pushed both groups to the other side. The product is a meso compound.' },
+      reward: { text: 'Both hydrogens added from the metal\'s side, a syn addition, placing both groups on the opposite side. The product is a meso compound.' },
       slips: [{ payload: { choice: 'pair' } }, { payload: { choice: 'ring' } }]
     },
     {

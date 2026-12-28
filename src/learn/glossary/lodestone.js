@@ -34,7 +34,10 @@ export const BANNED = [
   { re: /\bprefers?\b/i, use: 'lower energy', why: 'anthropomorphic motive' },
   { re: /\bhappy\b/i, use: 'lower energy', why: 'anthropomorphic motive' },
   { re: /\bpockets?\b/i, use: 'place', why: 'vague word' },
-  { re: /\bslots? of (an|the) atom\b/i, use: 'orbital', why: 'vague word' }
+  { re: /\bslots? of (an|the) atom\b/i, use: 'orbital', why: 'vague word' },
+  { re: /\bjars?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['drum', 'manifest', 'Coil'];

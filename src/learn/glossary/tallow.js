@@ -43,8 +43,11 @@ export const BANNED = [
   { re: /\bspeck\b/i, use: 'particle', why: 'stand-in word' },
   { re: /\bneedle\b/i, use: 'charge meter', why: 'stand-in word' },
   { re: /\bfulcrum\b/i, use: 'pivot', why: 'stand-in word' },
-  { re: /\bcrate\b/i, use: 'drum', why: 'stand-in word' },
-  { re: /\btrade\b/i, use: 'lose or gain electrons', why: 'stand-in word' }
+  { re: /\b(crate|drum|jar)s?\b/i, use: 'vessel or container', why: 'stand-in word' },
+  { re: /\btrade\b|\btrading\b/i, use: 'lose or gain electrons', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' },
+  { re: /\b(wants?|prefers?|happy)\b/i, use: 'lower energy / stable', why: 'anthropomorphic motive' }
 ];
 
 export const STORY_ALLOW = ['crate', 'needle'];

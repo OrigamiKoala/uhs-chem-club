@@ -72,6 +72,7 @@
     "verify:math": "node tools/verify-math.mjs",
     "verify:mathx": "node tools/verify-mathx.mjs",
     "verify:bake": "node tools/verify-bake.mjs",
+    "verify:words": "node tools/verify-words.mjs",
     "verify:layout": "node tools/bench-layout-report.mjs --ratchet",
     "bake": "node tools/bake-lightmaps.mjs",
     "shots": "node tools/bench-shots.mjs",

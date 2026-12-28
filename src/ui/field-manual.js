@@ -23,13 +23,12 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
   return `
     <div class="field-manual-overlay">
       <div class="field-manual-header">
-        <div>
-          <h2 class="section-title" style="margin: 0;">Field Manual</h2>
-        </div>
-        <div class="stat-tile" style="text-align: right;">
+        <h2 class="section-title" style="margin: 0;">Field Manual</h2>
+        <div class="stat-tile">
           <div class="stat-label">Terms</div>
           <div class="stat-value">${stats.earned} / ${stats.total}</div>
         </div>
+        <button type="button" class="btn-secondary fm-close-btn" style="font-size: var(--fs-caption); padding: 4px 10px;">Close</button>
       </div>
 
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -93,13 +92,7 @@ ${stats.byRoad.campaign.total ? `<button type="button" class="btn-chip fm-filter
 export async function openFieldManualModal(sessionState = {}, initialFilter = 'all') {
   const { showModal, closeModal } = await import('./modal.js');
   const mount = (filter) => {
-    const html = `
-      <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
-        <button type="button" class="btn-secondary fm-close-btn" style="font-size: var(--fs-caption); padding: 4px 10px;">Close</button>
-      </div>
-      ${renderFieldManualModal(sessionState, filter)}
-    `;
-    const modal = showModal(html, { dismissible: true });
+    const modal = showModal(renderFieldManualModal(sessionState, filter), { dismissible: true });
     if (!modal) return;
     modal.querySelector('.fm-close-btn')?.addEventListener('click', () => closeModal());
     modal.querySelectorAll('.fm-filter-btn').forEach(btn => {

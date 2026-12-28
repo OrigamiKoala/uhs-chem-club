@@ -112,24 +112,17 @@ const ENTRIES = [
   // q5 s7 and q6 s3 profiles are read for their levels (`noProgress`): they carry no particle close-up, so they hold no picture to audit.
   { unit: 'unit03', quest: 'q7-polarity', stage: 1, piece: 'c', skin: 'unit03' },
   { unit: 'unit03', quest: 'q2-lattice', stage: 4, piece: 'w4', skin: 'unit03', script: [{ place: { piece: 'w4', to: 'free:49,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 2000 } }] },
-  // Brinewire "why" pass (2026-12-09): the strip's surface, charge in the beakers, both surfaces with forward and reverse, the electron
-  // ladder, electrons counted against atoms, the four reactions, permanganate taken apart (`docs/teaching-pass/brinewire-why-audit.md`).
-  { unit: 'unit10', quest: 'q1-halves', stage: 3, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q1-halves', stage: 5, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q1-halves', stage: 6, fixture: 'close', later: 3 },
+  // Brinewire "why" pass (2026-12-09) + 2026-12-27 redesign: microscopic redox, strip surfaces, charge in beakers, both surfaces,
+  // electron ladder, electrons counted against atoms, permanganate taken apart.
   { unit: 'unit10', quest: 'q1-halves', stage: 8, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q2-activity', stage: 1, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q2-activity', stage: 2, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q2-activity', stage: 4, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q2-activity', stage: 5, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q2-activity', stage: 6, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q2-activity', stage: 7, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q2-activity', stage: 8, fixture: 'close', later: 3 },
+  { unit: 'unit10', quest: 'q3-galvanic', stage: 1, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q3-galvanic', stage: 2, fixture: 'close', later: 3 },
-  { unit: 'unit10', quest: 'q3-galvanic', stage: 3, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q3-galvanic', stage: 4, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q3-galvanic', stage: 5, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q3-galvanic', stage: 6, fixture: 'close', later: 3 },
+  { unit: 'unit10', quest: 'q3-galvanic', stage: 7, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q4-potential', stage: 1, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q4-potential', stage: 2, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q4-potential', stage: 3, fixture: 'close', later: 3 },

@@ -93,7 +93,7 @@ export const MESSAGES = [
     fromRole: 'Pump keeper',
     subject: 'East pump sounds smooth',
     body: [
-      'Once we stopped expecting steam to squeeze back into the intake on its own, setting steady pressure got simple. My old pump hums nicely tonight with no rattling bolts.',
+      'Once we stopped expecting steam to compress back into the intake on its own, setting steady pressure got simple. My old pump hums nicely tonight with no rattling bolts.',
       'Even had energy to oil my chess board for Theo’s visit tomorrow. Thank you for helping an old man sleep easy.'
     ],
     signoff: 'Silas'

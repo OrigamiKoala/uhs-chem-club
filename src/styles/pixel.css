@@ -59,7 +59,7 @@
   background: var(--plate-200);
   color: var(--text-bright);
   border: 2px solid var(--accent-amber);
-  box-shadow: 4px 4px 0 var(--px-edge);
+  box-shadow: 2px 2px 0 var(--px-edge);
   font-family: var(--font-mono);
   font-size: var(--fs-small);
   font-weight: 700;
@@ -72,7 +72,7 @@
   text-overflow: ellipsis;
 }
 .px-prompt[hidden] { display: none; }
-.px-prompt:active { transform: translateX(-50%) translate(2px, 2px); box-shadow: 2px 2px 0 var(--px-edge); }
+.px-prompt:active { transform: translateX(-50%) translate(2px, 2px); box-shadow: none; }
 
 /* Touch: a stick in the bottom-right corner (the HUD card keeps the left). */
 .px-stick {
@@ -97,7 +97,10 @@
   border: 2px solid var(--text-muted);
   pointer-events: none;
 }
-.px-screen:has(.px-stick) .px-prompt { bottom: max(132px, env(safe-area-inset-bottom)); }
+/* Held upright the stick and the prompt share the bottom edge, so the prompt stands above it. Sideways there is room beside it. */
+@media (max-width: 600px) {
+  .px-screen:has(.px-stick) .px-prompt { bottom: max(132px, env(safe-area-inset-bottom)); }
+}
 
 /* The ship deck's corner card: where you are aboard. */
 .px-hud {
@@ -110,7 +113,7 @@
   padding: 8px 12px;
   background: var(--plate-200);
   border: 2px solid var(--border-durasteel);
-  box-shadow: 4px 4px 0 var(--px-edge);
+  box-shadow: 2px 2px 0 var(--px-edge);
   pointer-events: none;
   z-index: 5;
 }
@@ -131,7 +134,10 @@
 /* A world's HUD sits over the map; on a narrow screen it moves to the top so the prompt has the bottom. */
 .px-screen .learn-walk-hud { position: absolute; z-index: 6; }
 @media (max-width: 720px), (pointer: coarse) {
-  .px-screen .learn-walk-hud { top: 10px; bottom: auto; left: 10px; }
+  .px-screen .learn-walk-hud { top: 10px; bottom: auto; left: 10px; max-width: calc(100% - 20px); }
+  /* The strip is one row of keys; how to walk goes on a line under them, never off the side. */
+  .px-screen .learn-walk-hud .learn-walk-card-expanded { flex-wrap: wrap; max-width: 100%; padding: 6px 8px 6px 10px; }
+  .px-screen .learn-walk-card .px-controls { flex: 1 0 100%; max-width: none; margin: 0; }
 }
 .px-screen .learn-sites-popup-scrim { z-index: 20; }
 
@@ -140,7 +146,7 @@
 .px-erebus-hud .erebus-hud-card { pointer-events: auto; min-width: 220px; }
 .px-erebus-head { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
 .px-erebus-title { font-family: var(--font-pixel); font-size: 16px; color: var(--text-bright); text-transform: uppercase; }
-.px-controls { margin: 0.5rem 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); }
+.px-controls { margin: 0.5rem 0 0; font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); }
 .px-hud .px-controls { margin-top: 4px; max-width: 30ch; line-height: 1.4; }
 .px-screen .learn-walk-card .px-controls { max-width: 34ch; line-height: 1.4; }
 @media (pointer: coarse) { .px-erebus-hud .px-controls { display: none; } }
@@ -162,14 +168,14 @@
   width: min(1080px, 100%);
   background: var(--plate-100);
   border: 2px solid var(--border-durasteel);
-  box-shadow: 6px 6px 0 var(--px-edge);
+  box-shadow: 2px 2px 0 var(--px-edge);
 }
 .px-dialog-head { display: flex; justify-content: flex-end; padding: 8px 8px 0; }
 .px-dialog-body .screen-container { margin: 0 auto; }
 
 /* The star map: chart above, the chosen world's plate below. */
 .px-starmap { display: flex; flex-direction: column; gap: 12px; }
-.px-star-canvas { margin: 0 auto; border: 2px solid var(--border-durasteel); box-shadow: 4px 4px 0 var(--px-edge); }
+.px-star-canvas { margin: 0 auto; border: 2px solid var(--border-durasteel); box-shadow: 2px 2px 0 var(--px-edge); }
 .px-plate { padding: 14px 16px; }
 .px-plate-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .px-plate-name {
@@ -182,7 +188,7 @@
 }
 .px-plate-place { margin: 0; color: var(--accent-gold); font-size: var(--fs-detail); }
 .px-plate-line { margin: 6px 0 0; color: var(--text-secondary); font-size: var(--fs-body-sm); line-height: 1.5; max-width: 62ch; }
-.px-plate-count { margin: 6px 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); letter-spacing: 0.08em; }
+.px-plate-count { margin: 6px 0 0; font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); }
 .px-plate-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
 
 /* ------------------------------------------------------------------ 2. the restyle at 3D Off */
@@ -215,7 +221,7 @@ body.pixel-mode .learn-quest-2d h2 {
   letter-spacing: 0.04em;
 }
 
-/* Panels: flat fill, a hard two-pixel edge and a hard offset shadow, no wear layer. */
+/* Panels: flat fill, a hard two-pixel edge and a drop one pixel-step deep, no wear layer. */
 body.pixel-mode .plate,
 body.pixel-mode .glass-panel,
 body.pixel-mode .holo-card,
@@ -223,7 +229,7 @@ body.pixel-mode .learn-walk-card,
 body.pixel-mode .in-world-terminal,
 body.pixel-mode .erebus-hud-card {
   border-width: 2px;
-  box-shadow: 4px 4px 0 var(--px-edge);
+  box-shadow: 2px 2px 0 var(--px-edge);
 }
 body.pixel-mode .plate::before,
 body.pixel-mode .glass-panel::before { display: none; }
@@ -238,46 +244,52 @@ body.pixel-mode .hud-install-btn {
   background-image: none;
   transition: none;
 }
+/* The small key is a grey key in holo.css; on amber its letters have to be dark. */
 body.pixel-mode .btn-primary {
   background: var(--accent-amber);
+  color: var(--plate-100);
   border: 2px solid var(--px-edge);
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 2px 2px 0 var(--px-edge);
 }
 body.pixel-mode .btn-primary:hover:not(:disabled) {
   background: var(--lamp-amber);
   transform: none;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 2px 2px 0 var(--px-edge);
+}
+body.pixel-mode .btn-primary:disabled {
+  background: var(--plate-400);
+  color: var(--text-muted);
 }
 body.pixel-mode .btn-secondary {
   border-width: 2px;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 2px 2px 0 var(--px-edge);
 }
 body.pixel-mode .btn-secondary:hover:not(:disabled) { transform: none; }
 body.pixel-mode .btn-primary:active:not(:disabled),
 body.pixel-mode .btn-secondary:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), 1px 1px 0 var(--px-edge);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35);
 }
 body.pixel-mode .tag { border-width: 2px; }
 /* The choice bar's keys are keys like the rest; the pick is marked by its amber edge, as at 3D On. */
 body.pixel-mode .lq-pick {
   border-width: 2px;
-  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 2px 2px 0 var(--px-edge);
 }
 body.pixel-mode .lq-pick.picked {
   border-color: var(--text-amber);
-  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), inset 4px 0 0 var(--text-amber), 1px 1px 0 var(--px-edge);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), inset 4px 0 0 var(--text-amber);
 }
 
 /* The bench's own drawings stay as drawn; only its frame changes. */
 body.pixel-mode .learn-quest-2d .lq-stage,
 body.pixel-mode .learn-quest-2d .lq-deck,
-body.pixel-mode .learn-quest-2d .lq-rail { box-shadow: 4px 4px 0 var(--px-edge); }
+body.pixel-mode .learn-quest-2d .lq-rail { box-shadow: 2px 2px 0 var(--px-edge); }
 
 /* Crew conversation card and topic buttons. */
 body.pixel-mode #npc-card {
   border-width: 2px;
-  box-shadow: 4px 4px 0 var(--px-edge);
+  box-shadow: 2px 2px 0 var(--px-edge);
 }
 body.pixel-mode #npc-card .npc-topic-btn {
   border-width: 2px;

@@ -115,7 +115,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction recorded.', title: 'Prediction Recorded', body: 'Now pour the same acid into both flasks and see.' }
+    reward: { log: 'Prediction recorded.', title: 'Prediction Recorded', body: 'Now add the same acid to both flasks and see.' }
   },
 
   /* ---------------------------------------------------------------- 2 */
@@ -130,7 +130,7 @@ export const STAGES = [
       fixtures: pairOf({ title: 'Water', water: 4 }, { title: MIXED, ...MIX })
     }, PAIR),
     hints: [
-      'Pour acid once into each flask and read both pH values.',
+      'Add acid once to each flask and read both pH values.',
       'Compare how far each pH moved from where it started.',
       'Watch whether the added $\\ce{H3O+}$ is still there after adding acid.'
     ],
@@ -169,9 +169,9 @@ export const STAGES = [
       ] }
     }, { w: 118, h: 70 }),
     hints: [
-      'Pour acid and watch where the $\\ce{H+}$ goes, then pour base and watch again.',
-      'Compare the names in the window before and after adding acid or base.',
-      'One of the two molecules has an $\\ce{H+}$ to give away, and the other has room for one.'
+      'Add acid and watch where the $\\ce{H+}$ goes, then add base and watch again.',
+      'Compare the species in the particle view before and after adding acid or base.',
+      'One of the two molecules can donate an $\\ce{H+}$, and the other can accept one.'
     ],
     check(state) {
       const a = pieceIn(state.table, 'acid'); const b = pieceIn(state.table, 'base');
@@ -348,7 +348,7 @@ export const STAGES = [
     ],
     check(state) {
       const r = mixRead(state.table, 'fm');
-      if (!r.pours) return { ok: false, notYet: true, msg: 'Pour some $\\ce{NaOH}$ first.' };
+      if (!r.pours) return { ok: false, notYet: true, msg: 'Add some $\\ce{NaOH}$ first.' };
       if (r.HA === r.A) return { ok: true };
       return { ok: false, msg: `The flask now holds ${r.HA} acetic acid and ${r.A} acetate, which gives pH ${fmt(r.pH, 2)}.` };
     },
@@ -383,7 +383,7 @@ export const STAGES = [
       }).fixture)
     }, { w: 176, h: 88 }),
     hints: [
-      'Pour acid into each flask, undo it, then pour base.',
+      'Add acid to each flask, undo it, then add base.',
       'Compare how far each pH moves with acid and with base.',
       'Look for a flask that has something to react with both.'
     ],

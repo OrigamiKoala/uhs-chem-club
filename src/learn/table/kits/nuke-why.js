@@ -157,7 +157,7 @@ function paintHeat(ctx, f, state, b) {
   const list = heatScene(f, state, t, mem);
   paintScene(ctx, F, b, list);
   const tally = heatTally(mem.heat, t, s.active);
-  foot(ctx, f, F, `In 10 s: ${tally.bumps} bump${tally.bumps === 1 ? '' : 's'}, ${tally.decays} decay${tally.decays === 1 ? '' : 's'}`, C.text);
+  foot(ctx, f, F, `In 10 s: ${tally.bumps} collision${tally.bumps === 1 ? '' : 's'}, ${tally.decays} decay${tally.decays === 1 ? '' : 's'}`, C.text);
 }
 registerFixture('nheat', { paint: paintHeat, live: () => true, dress3d: (f, state, c) => sceneDress(f, state, c, heatScene, { caps: { glass: HEAT_ATOMS + 2 } }) });
 

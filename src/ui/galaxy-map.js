@@ -1058,6 +1058,29 @@ export function drawGalaxy(ctx, state) {
     drawStar(ctx, scr.x, scr.y, starR * (n.system.starScale || 1), n.system.starKind);
   }
 
+  // The layout keeps labels apart down to LABEL_REF_K. On a smaller chart, a name that would land on another is left off
+  // (its number stays, and choosing the world shows it): the chosen world's first, then in road order.
+  const crowded = new Set();
+  if (showName && view.k < LABEL_REF_K) {
+    const taken = [];
+    ctx.font = fontFor(12, 'bold');
+    for (const { system } of nodes) {
+      if (!system) continue;
+      const at = starPos(system, 0);
+      const p = worldToScreen(view, w, h, at.x, at.y);
+      taken.push({ x0: p.x - 6, x1: p.x + 6, y0: p.y - 6, y1: p.y + 6 });
+    }
+    const rank = n => (n.id === selectedId ? 0 : n.id === hoverId ? 1 : 2);
+    for (const n of nodes.slice().sort((a, b) => rank(a) - rank(b))) {
+      if (!n.name) continue;
+      const at = planetPos(n, time);
+      const p = worldToScreen(view, w, h, at.x, at.y);
+      const box = labelBoxPx(n.labelSide === undefined ? 1 : n.labelSide, planetR, ctx.measureText(n.name.toUpperCase()).width);
+      const b = { x0: p.x + box.x0 - LABEL_PAD, x1: p.x + box.x1 + LABEL_PAD, y0: p.y + box.y0, y1: p.y + box.y1 };
+      if (taken.some(t => b.x0 < t.x1 && t.x0 < b.x1 && b.y0 < t.y1 && t.y0 < b.y1)) crowded.add(n.id); else taken.push(b);
+    }
+  }
+
   // Far systems first so a zoomed-in planet is never painted over by a neighbour.
   const order = nodes.slice().sort((a, b) => b.x + b.y * 0.1 - (a.x + a.y * 0.1));
   for (const n of order) {
@@ -1065,7 +1088,7 @@ export function drawGalaxy(ctx, state) {
       time, animate, planetR,
       selected: n.id === selectedId,
       hovered: n.id === hoverId && n.id !== selectedId,
-      showName
+      showName: showName && !crowded.has(n.id)
     });
   }
   drawCompass(ctx, w, h);

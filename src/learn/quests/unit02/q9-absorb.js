@@ -149,14 +149,14 @@ export const STAGES = [
         zones: { slots: [...sp.slots, { id: 'taken', label: 'Taken out', accepts: ['chip'], at: { x: 136, y: 22 }, size: { w: 14, h: 14 } }] }
       }),
       hints: [
-        'Put the cuvette (the clear cell holding the solution) in the holder and read the strip of light that gets through.',
+        'Put the cuvette (the clear cell holding the solution) in the sample mount and read the strip of light that gets through.',
         'Compare the colours missing from that strip with the colour the solution looks.',
         'Find where the strip is darkest, and see which colour of the spectrum sits there.'
       ],
       check(state) {
         const t = state.table;
         const c = chipIn(t, 'taken');
-        if (!c) return { ok: false, notYet: true, msg: 'Put a colour chip in the slot.' };
+        if (!c) return { ok: false, notYet: true, msg: 'Put a wavelength filter in the slot.' };
         if (c.id === missingColour('cuso4').id) return { ok: true };
         return { ok: false, msg: 'That colour still gets through the cuvette.' };
       },
@@ -305,7 +305,7 @@ export const STAGES = [
         const v = markerRead(t, 'conc');
         if (v === 0) return { ok: false, notYet: true, msg: 'Set the unknown sample\'s concentration.' };
         if (v === SEALED_CONC * 1000) return { ok: true };
-        return { ok: false, msg: 'The marker does not match the unknown sample\'s absorbance on the calibration line.' };
+        return { ok: false, msg: 'The concentration dial does not match the unknown sample\'s absorbance on the calibration line.' };
       },
       reward: {
         log: 'Calibration line gave the unknown concentration.',

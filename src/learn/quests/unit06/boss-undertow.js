@@ -92,7 +92,7 @@ const P5_ML = stockVolume(P5.stockM, P5.wantM, P5.flask);
    Each keeps the top-right corner clear for the foe (x from 126.5, y to 23.5 on a 150 x 64 table).
    ------------------------------------------------------------------ */
 
-const POUR = { lump: 'stayed a lump in the tank', pool: 'lay flat in the bottom of the tank', spread: 'spread through the whole tank' };
+const POUR = { lump: 'kept its solid shape in the tank', pool: 'lay flat in the bottom of the tank', spread: 'spread through the whole tank' };
 const said = jar => {
   const did = jar.props.did || {};
   const bits = [];
@@ -118,26 +118,26 @@ export const STAGES = [
       encounter: {
         species: 'the undertow',
         act: 'Commit Sort',
-        intent: 'The Undertow drags the quay in three jars, each in a state of its own.'
+        intent: 'The Undertow drags the quay in three flasks, each in a state of its own.'
       },
       hints: [
-        'Use the piston and the "Pour" key on each jar, then drag it into a tray.',
-        'Compare what each jar did with what the jars of water did on the first bench.',
-        'A jar sorts by how its contents behave, whatever they are made of.'
+        'Use the piston and the "Transfer" key on each flask, then drag it into a tray.',
+        'Compare what each flask did with what the flasks of water did on the first bench.',
+        'A flask sorts by how its contents behave, whatever they are made of.'
       ],
       check(state) {
         const t = state.table;
         const jars = P1_JARS.map(j => t.pieces[j.id]);
-        if (jars.some(j => !t.zones.trays[whereIs(t, j.id)])) return { ok: false, notYet: true, msg: 'Put every jar in a tray.' };
+        if (jars.some(j => !t.zones.trays[whereIs(t, j.id)])) return { ok: false, notYet: true, msg: 'Put every flask in a tray.' };
         const untested = jars.find(j => !j.props.did?.pour && j.props.did?.sq == null);
-        if (untested) return { ok: false, msg: `Try Jar ${untested.label} in the piston or tank first.` };
+        if (untested) return { ok: false, msg: `Try Flask ${untested.label} in the piston or tank first.` };
         const bad = P1_JARS.find(j => whereIs(t, j.id) !== j.tray);
         if (!bad) return { ok: true };
         const s = said(t.pieces[bad.id]);
-        return { ok: false, msg: `Jar ${bad.label} sits in the "${STATE_LABEL[whereIs(t, bad.id)]}" tray, and ${s ? `its contents ${s}` : 'it has not been poured or compressed yet'}.` };
+        return { ok: false, msg: `Flask ${bad.label} sits in the "${STATE_LABEL[whereIs(t, bad.id)]}" tray, and ${s ? `its contents ${s}` : 'it has not been transferred or compressed yet'}.` };
       },
       reward: {
-        log: 'Dry ice stayed a lump, iodine pooled and argon spread.',
+        log: 'Dry ice stayed a solid block, iodine pooled and argon spread.',
         title: 'The Hold Breaks',
         body: 'Whatever the substance, a solid keeps its shape, a liquid keeps its volume and a gas fills its container. Iodine is a liquid at 150 °C and argon a gas at −150 °C.'
       }
@@ -283,7 +283,7 @@ export const STAGES = [
     const plate = plaqueFixture('target', 'Target', { x: 92, y: 55 }, [`${P5.flask} mL of ${P5.wantM.toFixed(3)} M`], { w: 44 });
     return {
       id: 'p5-dose',
-      title: 'Phase 5 · The Dose',
+      title: 'Phase 5 · Dilution',
       prompt: `How many mL of ${P5.stockM.toFixed(2)} M stock, topped up to ${P5.flask} mL, make a ${P5.wantM.toFixed(3)} M solution?`,
       entry: { id: 'ml', label: 'Stock needed', unit: 'mL' },
       widget,
@@ -298,13 +298,13 @@ export const STAGES = [
       foes: UNDERTOW_FOE,
       encounter: {
         species: 'the undertow',
-        act: 'Commit Dose',
-        intent: 'The Undertow\'s brine is too strong to pour; it must be thinned with water first.'
+        act: 'Commit Dilution',
+        intent: 'The Undertow\'s brine is too concentrated; it must be diluted with water first.'
       },
       hints: [
-        'Drag the stock into the flask and turn the "Stock poured in" dial, reading the molarity under the window.',
+        'Drag the stock into the flask and turn the "Stock volume added" dial, reading the molarity under the particle view.',
         'Compare the molarity at the two steps of the dial either side of the target molarity.',
-        'The moles poured in from the stock are the moles that end up in the flask, so the molarity grows in step with the volume poured.'
+        'The moles added from the stock are the moles that end up in the flask, so the molarity grows in step with the volume added.'
       ],
       check(state) {
         const t = state.table;
@@ -334,7 +334,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'The Freeze',
-      body: 'The Undertow held the harbour with the attractions between molecules: states told by how a jar behaves, attractions ranked by heat, boiling set by the pressure outside, heat counted stretch by stretch, and brine thinned by the litre.'
+      body: 'The Undertow held the harbour with the attractions between molecules: states told by how a flask behaves, attractions ranked by heat, boiling set by the pressure outside, heat counted stretch by stretch, and brine diluted by the litre.'
     }
   ]
 };

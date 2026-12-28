@@ -37,7 +37,7 @@ export default {
       answer: { smiles: 'CCN(CC)CC' },
       misses: [{ when: p => !/N/.test(p.smiles), msg: 'The molecular ion has an odd mass. With only $\\ce{C}$, $\\ce{H}$ and $\\ce{O}$ the mass is always even, so look for another element.' }],
       hints: ['Look at whether the mass of the molecular ion is odd or even.', 'Compare the lines and areas: three lines beside four lines, with 9 hydrogens and 6.', 'Find how many copies of one small group make 9 and 6, and what mass is left over.'],
-      reward: { text: 'Four lines beside three lines is $\\ce{CH3CH2}$. Areas of 6 and 9 mean three of them, which weigh 87. The 14 left over is one nitrogen, as the odd mass said.' },
+      reward: { text: 'Four lines beside three lines is $\\ce{CH3CH2}$. Areas of 6 and 9 mean three of them, with a combined mass of 87 u. The 14 left over is one nitrogen, as the odd mass said.' },
       slips: [{ payload: { smiles: 'CCCCCN' } }, { payload: { smiles: 'CCNCC' } }, { payload: { smiles: 'CCOCC' } }]
     },
     {

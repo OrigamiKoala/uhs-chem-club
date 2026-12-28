@@ -140,9 +140,8 @@ export function renderStarMap(container) {
     container.innerHTML = `
       <div class="screen-container m-screen m-starmap">
         ${pageHeader({
-          art: "/art/starmap.jpg",
           scene: "starmap_loop",
-          artAlt: "",
+          loop: "learn",
           title: "Star Map",
           actions: canPlay
             ? ""

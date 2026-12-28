@@ -833,8 +833,8 @@
 }
 
 .transmission-card.transmission-hero .transmission-crt {
-  width: 72px;
-  height: 54px;
+  width: 130px;
+  height: 98px;
 }
 
 @media (max-width: 480px) {
@@ -843,8 +843,15 @@
     padding: 0.75rem 0.85rem;
   }
   .transmission-card.transmission-hero .transmission-crt {
-    width: 58px;
-    height: 44px;
+    width: 66px;
+    height: 50px;
+  }
+}
+
+@media (max-height: 520px) {
+  .transmission-card.transmission-hero .transmission-crt {
+    width: 66px;
+    height: 50px;
   }
 }
 
@@ -869,9 +876,17 @@
   image-rendering: crisp-edges;
 }
 
-.transmission-raster {
-  display: none;
+.transmission-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
+
+.transmission-talk { transition: opacity 0.18s linear; }
+.transmission-card.finished .transmission-talk { opacity: 0; }
 
 .transmission-body {
   flex: 1;
@@ -1247,8 +1262,8 @@
   padding: 4px 10px;
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
-  color: var(--text-muted);
-  background: transparent;
+  color: var(--text-bright);
+  background: var(--plate-200);
   border: 1px solid var(--border-durasteel);
   cursor: pointer;
 }
@@ -1311,8 +1326,10 @@
 
 @media (max-height: 520px) and (min-aspect-ratio: 3 / 2) {
   .cutscene { padding: 6px; }
-  .cutscene-frame { --cut-w: clamp(280px, calc((100vh - 130px) * 1.7778), 100%); }
-  .cutscene-sub { min-height: 3.4rem; padding: 0.3rem 0.75rem 0.4rem; }
+  /* The line and the keys take the width they need, so a long line wraps once and the keys stay on the glass. */
+  .cutscene-frame { width: min(100%, 46rem); }
+  .cutscene-stage { width: clamp(240px, calc((100vh - 152px) * 1.7778), 100%); margin: 0 auto; }
+  .cutscene-sub { min-height: 4.4rem; padding: 0.3rem 0.75rem 0.4rem; }
   .cutscene-line { font-size: var(--fs-detail); }
 }
 
@@ -1362,6 +1379,7 @@
   cursor: grab;
   touch-action: none;
   position: relative;
+  overflow: hidden;
 }
 
 .lq-model-view canvas {
@@ -1371,11 +1389,15 @@
 }
 
 .lq-model-caption {
+  position: relative;
+  z-index: 1;
   margin: 0;
   padding: 8px 12px;
+  background: var(--plate-100, #0d0c0a);
   border-top: 1px solid var(--border-durasteel);
   font-family: var(--font-mono);
   font-size: var(--fs-small);
+  line-height: 1.4;
   color: var(--text-muted);
 }
 
@@ -1390,7 +1412,7 @@
 
 .case-terminal-head { align-items: center; gap: 0.75rem; }
 .case-terminal-title { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; min-width: 0; }
-.case-terminal-title .section-title { margin: 0; font-size: var(--fs-lead); }
+.case-terminal-title .section-title { margin: 0; font-size: var(--fs-heading); }
 .case-terminal-count {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -1417,7 +1439,7 @@
   background: var(--plate-200);
 }
 .case-prologue .case-section-label { color: var(--accent-gold); }
-.case-prologue-line { margin: 0 0 0.45rem; font-size: var(--fs-body-sm); line-height: 1.55; color: var(--text-primary); max-width: 72ch; }
+.case-prologue-line { margin: 0 0 0.45rem; font-size: var(--fs-body-sm); line-height: 1.55; color: var(--text-primary); max-width: 34rem; }
 .case-prologue-line:last-child { margin-bottom: 0; }
 
 .case-board { display: flex; flex-direction: column; gap: 1.1rem; }
@@ -1458,22 +1480,17 @@
 
 .case-clues {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem 1.25rem;
   margin-bottom: 0.9rem;
 }
 
-/* A slot not yet filled: a recess in the plate, its label stencilled in. */
+/* A slot on the act's plate: a dashed rule over it until its clue is found, a solid one after. */
 .case-clue {
-  padding: 0.7rem 0.8rem;
-  background: var(--plate-100);
-  border: 1px dashed var(--plate-500);
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  padding: 0.6rem 0 0.2rem;
+  border-top: 1px dashed var(--plate-600);
 }
-.case-clue.is-found {
-  border: 1px solid rgba(150, 124, 80, 0.7);
-  box-shadow: inset 0 1px 0 var(--seam-light);
-}
+.case-clue.is-found { border-top: 1px solid var(--accent-bronze); }
 .case-clue-source {
   font-family: var(--font-mono);
   font-size: var(--fs-label);
@@ -1507,24 +1524,19 @@
 .case-block > .case-section-label { margin-bottom: 0; }
 
 .case-message {
-  padding: 0.6rem 0.75rem;
-  background: var(--plate-100);
-  border: 1px solid var(--border-subtle);
-  border-left-color: var(--accent-gold);
+  padding: 0.35rem 0;
 }
-.case-message-from { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-bottom: 0.25rem; }
+.case-message-from { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold); margin-bottom: 0.25rem; }
 .case-message-text { margin: 0; font-size: var(--fs-detail); line-height: 1.5; color: var(--text-bright); }
 
 .case-pin {
-  padding: 0.4rem 0.6rem;
-  background: var(--plate-100);
-  border: 1px solid var(--border-subtle);
-  border-left-color: var(--accent-bronze);
+  padding: 0.5rem 0;
   font-family: var(--font-mono);
   font-size: var(--fs-caption);
   line-height: 1.45;
   color: var(--text-primary);
 }
+.case-pin + .case-pin { border-top: 1px solid var(--border-subtle); }
 .case-pin-ask { color: var(--text-muted); margin-bottom: 0.15rem; }
 .case-pin-world { color: var(--accent-gold); }
 
@@ -1532,21 +1544,21 @@
 .case-log > summary::-webkit-details-marker { display: none; }
 .case-log > summary::before { content: '+'; width: 1.1em; color: var(--text-secondary); }
 .case-log[open] > summary::before { content: '\2212'; }
-.case-log-entry { padding: 0.5rem 0.7rem; background: var(--plate-100); border: 1px solid var(--border-durasteel); }
-.case-log-title { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-bronze); margin-bottom: 0.2rem; }
+.case-log-entry { padding: 0.5rem 0; }
+.case-log-entry + .case-log-entry { border-top: 1px solid var(--border-subtle); }
+.case-log-title { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-bronze); margin-bottom: 0.2rem; }
 .case-log-text { margin: 0; font-size: var(--fs-detail); line-height: 1.5; color: var(--text-primary); }
 
 .case-answer {
   margin: 0;
-  padding: 0.6rem 0.8rem;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--border-subtle);
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--border-durasteel);
   font-family: var(--font-mono);
   font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--text-secondary);
 }
-.case-answer.is-solved { color: var(--text-bright); border-color: rgba(204, 165, 110, 0.5); border-left-color: var(--accent-amber); }
+.case-answer.is-solved { color: var(--text-bright); border-top-color: var(--accent-amber); }
 
 .case-foot {
   margin-top: 1.5rem;
@@ -1566,14 +1578,18 @@
    =================================================================== */
 .settings-screen { max-width: 680px; }
 .settings-back { text-decoration: none; }
-.settings-terminal-title { margin: 0; font-size: var(--fs-lead); }
+.settings-terminal-title { margin: 0; font-size: var(--fs-heading); }
 
 .settings-section { margin-bottom: 1.25rem; padding: 1.4rem 1.5rem; }
 .settings-section > .section-title { margin-bottom: 1rem; }
 .settings-section:last-child { margin-bottom: 0; }
 
-.settings-choices { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.1rem; }
-.settings-choice { gap: 0.9rem; padding: 12px 14px; }
+.settings-choices { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 1.1rem; }
+/* A row on the section's plate; the lamp says which is chosen. */
+.settings-choice,
+.settings-choice.selected { gap: 0.9rem; padding: 8px 0; background: none; border: 0; box-shadow: none; }
+.settings-choice:hover { background: none; }
+.settings-choice:hover .settings-choice-name { color: var(--lamp-amber); }
 .settings-choice.disabled { opacity: 0.5; cursor: not-allowed; }
 .settings-choice-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .settings-choice-name {

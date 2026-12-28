@@ -210,7 +210,8 @@ export class TableGestures {
       for (const f of Object.values(this.state.fixtures)) {
         for (const h of this.kit.hotspots(f, this.state) || []) {
           const d = Math.hypot(u.x - h.x, u.y - h.y);
-          if (d <= Math.max(h.r, this.view.pxToUnits(16)) && (!best || d < best.d)) best = { d, kind: 'hot', fixture: f.id, action: h.action };
+          const inBox = Boolean(h.box && u.x >= h.box.x0 && u.x <= h.box.x1 && u.y >= h.box.y0 && u.y <= h.box.y1);
+          if ((inBox || d <= Math.max(h.r, this.view.pxToUnits(16))) && (!best || d < best.d)) best = { d, kind: 'hot', fixture: f.id, action: h.action };
         }
       }
       if (best) return best;
@@ -382,7 +383,18 @@ export class TableGestures {
       return;
     }
     if (fh?.kind === 'key') { this.gesture = { kind: 'key', fixture: fh.fixture, key: fh.key }; return; }
-    if (fh?.kind === 'pick') { this.gesture = { ...fh }; return; }
+    // A movable piece seated inside a pickable fixture (e.g. a metal strip inside a beaker) wins over tapping the fixture itself,
+    // so the player can always lift and move the piece back out.
+    if (fh?.kind === 'pick') {
+      const pid = this.pieceAt(u);
+      if (pid && (!this.state.pieces[pid].fixed || this.state.pieces[pid].props?.markable)) {
+        const c = this.view.posOf(pid) || this.state.pieces[pid].at;
+        this.gesture = { kind: 'piece', id: pid, start: u, off: { x: c.x - u.x, y: c.y - u.y }, moved: false };
+        return;
+      }
+      this.gesture = { ...fh };
+      return;
+    }
     if (fh?.kind === 'tap') { this.gesture = { ...fh }; if (fh.z.drag) this.tapDrag(fh, u); return; }
     const ch = this.cloudHit(u);
     if (ch) {

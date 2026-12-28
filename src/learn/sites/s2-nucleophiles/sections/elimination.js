@@ -17,7 +17,7 @@ export default {
       idea: 'opposite', title: 'Take the Hydrogen', kind: 'arrows', cloud: false,
       lead: [
         { text: 'A base can take a hydrogen from the carbon next to the leaving group. The pair of that bond makes a double bond, and the group leaves. This is an **elimination**.', mols: { b: '[OH-]', a: 'CCI' }, place: { b: { atom: 'b.O1', to: 'a.C1h1' } }, cloud: false },
-        { text: 'When all of this happens in one step, it is called **$\\mathrm{E2}$**. The hydrogen has to lie on the side opposite the leaving group, so that its pair can push the group out.', mols: { b: '[OH-]', a: 'CCI' }, place: { b: { atom: 'b.O1', to: 'a.C1h1' } }, cloud: false, play: [e2('b.O1', 'a.C1h1', 'a.C1', 'a.C2', 'a.I1')] }
+        { text: 'When all of this happens in one step, it is called **$\\mathrm{E2}$**. The hydrogen has to lie on the side opposite the leaving group, so that its electron pair can displace it.', mols: { b: '[OH-]', a: 'CCI' }, place: { b: { atom: 'b.O1', to: 'a.C1h1' } }, cloud: false, play: [e2('b.O1', 'a.C1h1', 'a.C1', 'a.C2', 'a.I1')] }
       ],
       mols: { b: 'C[O-]', a: 'CC(C)Br' }, place: { b: { atom: 'b.O1', to: 'a.C1h1' } },
       prompt: 'The ion acts as a base, and an alkene forms in one step. Draw the three arrows.',
@@ -101,7 +101,7 @@ export default {
       prompt: 'In warm acid this alcohol loses water and becomes an alkene. Draw all three steps.',
       answer: { steps: [[{ from: 'a.O1:lp', to: 'h.O1h1' }, { from: 'h.O1-h.O1h1', to: 'h.O1' }], go('a.C2', 'a.O1'), [{ from: 'h.O1:lp', to: 'a.C1h1' }, { from: 'a.C1-a.C1h1', to: 'a.C1-a.C2' }]] },
       misses: [
-        { when: { step: 0, from: 'a.C2-a.O1' }, msg: 'That would send out $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
+        { when: { step: 0, from: 'a.C2-a.O1' }, msg: 'That would expel $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
         { when: { step: 2, to: 'a.C2' }, msg: 'That gives the alcohol back. For an alkene, the water has to act as a base.' },
         { when: p => p.arrows.length === 1 && /h\d+$/.test(p.arrows[0].to), msg: 'Hydrogen would now have two bonds, and it can hold only one.' }
       ],
@@ -129,7 +129,7 @@ export default {
       prompt: 'Warm acid turns this alcohol into its lowest-energy alkene. Draw all three steps.',
       answer: { steps: [[{ from: 'a.O1:lp', to: 'h.O1h1' }, { from: 'h.O1-h.O1h1', to: 'h.O1' }], go('a.C2', 'a.O1'), [{ from: 'h.O1:lp', to: 'a.C3h1' }, { from: 'a.C3-a.C3h1', to: 'a.C2-a.C3' }]] },
       misses: [
-        { when: { step: 0, from: 'a.C2-a.O1' }, msg: 'That would send out $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
+        { when: { step: 0, from: 'a.C2-a.O1' }, msg: 'That would expel $\\ce{OH-}$, a poor leaving group. Use the acid first.' },
         { when: p => p.arrows.some(a => /^a\.C1h/.test(a.to)), msg: 'That gives a double bond outside the ring with two carbon groups on it. Count the groups for the other choice.' },
         { when: p => p.arrows.some(a => /^a\.C[456]h/.test(a.to)), msg: 'That hydrogen is not on a carbon next to the positive one.' },
         { when: { step: 2, to: 'a.C2' }, msg: 'That gives the alcohol back. For an alkene, the water has to act as a base.' }

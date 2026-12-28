@@ -15,7 +15,7 @@ const FIXTURES = {
     text: f => {
       if (f.props?.housing) return 'Lead stops most radiation. Press "Count" with the housing open, then press "Lead Housing" to surround the tube with lead and count again.';
       if (f.props?.temps) return 'Drag the ore into the Sample slot, pick each temperature (−40, 20, 300 °C), and press "Count" at each setting.';
-      if (f.props?.plates) return 'Drag a source into the Sample slot and press "Run". The plates pull on anything charged, so its track bends.';
+      if (f.props?.plates) return 'Drag a source into the Sample slot and press "Run". The plates deflect anything charged, so its track bends.';
       if (f.props?.shields) return 'Drag a source into the Sample slot and a shield into the Shield slot, then press "Count" to see what gets through.';
       return 'Place a sample on the left and count every track reaching the tube on the right. Drag a card into the Sample slot and press "Count" for a one-minute reading.';
     }
@@ -33,7 +33,7 @@ const FIXTURES = {
     key: f => (f.props?.mode === 'walk' ? 'fx_nchart_walk' : f.props?.legend ? 'fx_nchart_move' : f.props?.band ? 'fx_nchart_band' : 'fx_nchart'),
     dials: false,
     text: f => {
-      if (f.props?.mode === 'walk') return 'Tap "Alpha", "+2 Alpha", "Beta", or "+2 Beta" to step the marker from the starting nucleus. Tap Undo to step back.';
+      if (f.props?.mode === 'walk') return 'Tap "Alpha", "+2 Alpha", "Beta", or "+2 Beta" to step the cursor from the starting nucleus. Tap Undo to step back.';
       if (f.props?.legend) return 'Tap Alpha, Beta, or Positron beside the chart to preview where that decay lands and select your answer.';
       if (f.props?.band && f.props?.mode === 'columns') return 'Filled amber squares are stable nuclei (bismuth-209 decays too slowly to measure, so it is drawn stable). Tap a column to inspect an element\'s stable isotopes.';
       if (f.props?.eq) return 'Each square is one nucleus: protons increase to the right, neutrons upward. Tap a square to select it (including the starting square) and check the equation underneath.';
@@ -45,8 +45,8 @@ const FIXTURES = {
     text: 'What earlier benches showed, on a loop. Pick what you expect to happen next; predictions are never graded.'
   },
   'nuke:ndrum': {
-    title: 'Sealed drums', dials: false,
-    text: 'Two sealed drums showing their temperature and oxygen level. Tap a drum to zoom into its steel wall and see its atoms and any radiation tracks.'
+    title: 'Sealed samples', dials: false,
+    text: 'Two sealed samples showing their temperature and oxygen level. Tap a sample to zoom into its steel wall and see its atoms and any radiation tracks.'
   },
   'nuke:ndecay': {
     title: f => (f.props?.rate != null ? 'Count-rate clock' : 'Decaying sample'),
@@ -88,7 +88,7 @@ const FIXTURES = {
   },
   'nuke:njoin': {
     title: 'Left pan close-up', dials: false,
-    text: 'Close-up of the left pan. Load 2 protons and 2 neutrons to see a gamma ray leave when they bind into helium-4 and return when pulled apart.'
+    text: 'Close-up of the left pan. Load 2 protons and 2 neutrons to see a gamma ray leave when they bind into helium-4 and return when separated.'
   },
   'nuke:nnbr': {
     title: 'Nucleus close-up', dials: false,

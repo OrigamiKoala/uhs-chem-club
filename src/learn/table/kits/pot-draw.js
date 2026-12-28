@@ -7,7 +7,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { paintPiece as heatPiece, paintFixture as heatFixture, faceKey as heatFaceKey, RECTS as HEAT_RECTS, contentTop } from './heat-draw.js';
 import { fixtureHandler, pieceDef } from './pot-registry.js';
 
@@ -23,7 +23,7 @@ export function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW, o); else ctx.fillText(text, x, y);
 }
 
 export const RECTS = Object.freeze({ ...HEAT_RECTS });

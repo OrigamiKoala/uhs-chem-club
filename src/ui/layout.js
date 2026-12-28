@@ -7,28 +7,43 @@
 
 import { resolvePixelSceneId } from '../pixel/scenes.js';
 import '../pixel/player.js';
+import { loopHtml } from './loop-video.js';
+import { tierManager } from '../three/tier.js';
+
+/** What stands in the banner: the rendered video at 3D On, the pixel scene at 3D Off. Neither ever shows in the other's place. */
+function bannerInner(scene, loop) {
+  if (tierManager.is3D()) return loopHtml(loop, 'banner-loop');
+  const id = resolvePixelSceneId(scene);
+  return id ? `<canvas class="banner-pixel-canvas" data-pixel-scene="${id}" aria-hidden="true"></canvas>` : '';
+}
+
+// A page that stays up when 3D is switched on or off (Learn, Practice) trades its banner where it stands. Asked for with the first
+// banner rather than as this file loads: `tier.js` can reach this file while it is still loading itself.
+let watching = false;
+function watchTier() {
+  if (watching || typeof document === 'undefined') return;
+  watching = true;
+  tierManager.subscribe(() => {
+    document.querySelectorAll('.panel-banner[data-scene]').forEach(el => { el.innerHTML = bannerInner(el.dataset.scene, el.dataset.loopId); });
+  });
+}
+
+/** The picture at the top of a page. `scene` is its pixel scene (`src/pixel/scenes.js`), `loop` its video (`loops.json`). */
+function banner({ scene = '', loop = '' }) {
+  if (scene || loop) watchTier();
+  const inner = bannerInner(scene, loop);
+  return inner ? `<div class="panel-banner" data-scene="${scene}" data-loop-id="${loop}">${inner}</div>` : '';
+}
 
 /**
- * Standard screen header: pixel-art or static banner, kicker, title, one-line subtitle, actions.
- * @param {{art?: string, scene?: string, video?: string, artAlt?: string, eyebrow?: string, title: string, subtitle?: string, actions?: string, tall?: boolean}} opts
+ * Standard screen header: the banner, kicker, title, one-line subtitle, actions.
+ * @param {{scene?: string, loop?: string, eyebrow?: string, title: string, subtitle?: string, actions?: string}} opts
  */
 export function pageHeader(opts = {}) {
-  const { art, scene, video, artAlt = '', eyebrow, title, subtitle, actions, tall } = opts;
-  const pixelScene = resolvePixelSceneId(scene || video);
-
-  // At 3D Off (the pixel game) the photo banners are left out; pixel scenes are lightweight canvases.
-  const pixel = typeof document !== 'undefined' && document.body?.classList.contains('pixel-mode');
+  const { eyebrow, title, subtitle, actions } = opts;
   return `
     <header class="glass-panel page-header">
-      ${(pixelScene || (art && !pixel)) ? `
-        <div class="panel-banner ${tall ? 'tall' : ''}">
-          ${pixelScene ? `
-            <canvas class="banner-pixel-canvas" data-pixel-scene="${pixelScene}" aria-hidden="true"></canvas>
-          ` : `
-            <img src="${art}" alt="${artAlt}" loading="lazy" />
-          `}
-        </div>
-      ` : ''}
+      ${banner(opts)}
       <div class="page-header-body">
         <div>
           ${eyebrow ? `<div class="eyebrow">${eyebrow}</div>` : ''}
@@ -97,9 +112,4 @@ export function emptyState({ icon = '', title, body, action = '' }) {
   `;
 }
 
-/** Escape untrusted text before inserting it into markup. */
-export function esc(str) {
-  return String(str ?? '').replace(/[&<>"']/g, c => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
+export { esc } from './escape.js';

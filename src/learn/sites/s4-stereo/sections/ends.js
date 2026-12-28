@@ -66,7 +66,7 @@ export default {
     {
       idea: 'bromine', title: 'Build the Bridge', kind: 'arrows',
       lead: [
-        { text: 'A bromine molecule has no charge. As it nears a double bond, the pi pair pushes the shared pair of $\\ce{Br2}$ toward the far atom, and the near atom becomes short of electrons.', mols: { ene: 'C=C', x: 'BrBr' }, place: { x: { atom: 'x.Br1', to: 'ene.C1-ene.C2' } } },
+        { text: 'A bromine molecule has no charge. As it nears a double bond, the pi pair repels the shared pair of $\\ce{Br2}$ toward the far atom, and the near atom becomes short of electrons.', mols: { ene: 'C=C', x: 'BrBr' }, place: { x: { atom: 'x.Br1', to: 'ene.C1-ene.C2' } } },
         { text: 'The near bromine also has lone pairs. It takes the pi pair from the alkene and gives one of its own pairs to the other carbon in the same step. It ends up bonded to both carbons, as a bridge with a positive charge.', mols: { ene: 'C=C', x: 'BrBr' }, place: { x: { atom: 'x.Br1', to: 'ene.C1-ene.C2' } }, play: [[{ from: 'ene.C1-ene.C2', to: 'x.Br1', via: 'ene.C1' }, { from: 'x.Br1:lp', to: 'ene.C2' }, { from: 'x.Br1-x.Br2', to: 'x.Br2' }]] }
       ],
       mols: { ene: 'C1=CCCC1', x: 'BrBr' }, place: { x: { atom: 'x.Br1', to: 'ene.C1-ene.C2' } },

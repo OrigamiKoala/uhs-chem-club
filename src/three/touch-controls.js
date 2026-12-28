@@ -29,6 +29,7 @@ const BLOCKING = [
   '.deployed-chamber-overlay',
   '.cinematic-overlay',
   '.screen-container',
+  '.m-info',
   '.lq',
   '.quest-hud-overlay',
   '.learn-sites-popup-scrim'

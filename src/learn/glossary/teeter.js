@@ -36,7 +36,9 @@ export const BANNED = [
   { re: /\bpans?\b/i, use: 'vessel', why: 'fiction name' },
   { re: /\brigs?\b/i, use: 'ratio board', why: 'fiction name' },
   { re: /\bchips?\b|\btiles?\b/i, use: 'card', why: 'fiction name' },
-  { re: /\bcrates?\b|\bdrums?\b|\bholders?\b|\bslates?\b/i, use: 'a real lab name', why: 'fiction name' }
+  { re: /\bcrates?\b|\bdrums?\b|\bholders?\b|\bslates?\b|\bpots?\b/i, use: 'a real lab name', why: 'fiction name' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['pan', 'rig', 'squeeze'];

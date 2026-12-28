@@ -72,6 +72,34 @@ Shot lengths, and which line is said over which shot, are in `src/ui/cutscene/fi
 2. Write `films/<id>.py`. Copy the film of a world with similar light: `unit08` (day), `unit06` (evening), `unit14` (night), `unit09` (storm).
 3. Look at stills, then make the film.
 
+## Page loops
+
+The short silent videos at the top of Learn and Practice, and Vess's portrait in every dialogue, are rendered the same way.
+They show at 3D On; at 3D Off a pixel scene from `src/pixel/` stands in the same place.
+
+| Loop | Shot file | Where |
+|------|-----------|-------|
+| `learn` | `loops/learn.py` | Top of Learn and of its star map |
+| `practice` | `loops/practice.py` (Cycles, for the glass) | Top of Practice |
+| `vess-talk`, `vess-idle` | `loops/vess.py` | Vess's portrait, speaking and listening |
+
+`src/ui/loops.json` gives each one its shot, size and length. To change one, edit its shot file, look at stills, then render it:
+
+```bash
+node tools/briefing-films/make-loops.mjs learn --stills 1,5
+```
+
+```bash
+node tools/briefing-films/make-loops.mjs learn
+```
+
+`--stale` remakes every loop whose shot file or entry changed, and it carries on from the last finished frame after a Ctrl-C.
+A loop must end where it began: move things by whole turns over its length, or give it a `join` (seconds of cross-fade).
+The first `practice` render on a Mac spends several minutes building its shaders before the first frame.
+
+Vess's pixel portrait (`src/pixel/vess-portrait.js`) is made from the same figure by `python3 tools/briefing-films/pixel-vess.py`. Run it again if Vess's
+face, clothes or headset change in `loops/vess.py`.
+
 ## How it fits together
 
 | File | What it does |
@@ -82,8 +110,10 @@ Shot lengths, and which line is said over which shot, are in `src/ui/cutscene/fi
 | `kit.py` | The studio: loading a world and weathering its materials, sky, fog, steam, water, lamps, lens, people. |
 | `props.py` | Things more than one film uses: lander touching down, lantern, crate, lightning, searchlight, pylon, rippling pool. |
 | `films/<id>.py` | The four shots of one film. |
+| `make-loops.mjs`, `render-loop.py`, `loops/` | The page loops: the command, the part that runs in Blender, and the shots. Finished ones go to `public/loops/`. |
+| `pixel-vess.py` | Brings Vess's portrait down to pixels for 3D Off. |
 | `check-film.py` | Looks over a finished film: contact sheet, sudden jumps, flashes. |
-| `stamp.mjs` | What each film was made from, kept in `public/briefings/films.lock.json`. |
+| `stamp.mjs` | What each film and loop was made from, kept in `public/briefings/films.lock.json` and `public/loops/loops.lock.json`. |
 | `../verify-films.mjs` | The check. |
 
 The game plays them with `src/ui/cutscene-player.js`, which holds on the last frame of a shot until the player has read the line.

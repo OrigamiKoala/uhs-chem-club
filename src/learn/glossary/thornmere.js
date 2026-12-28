@@ -90,7 +90,10 @@ export const BANNED = [
   { re: /\bwants?\b/i, use: 'attraction / lower energy', why: 'anthropomorphic motive' },
   { re: /\blikes\b/i, use: 'is attracted to', why: 'anthropomorphic motive' },
   { re: /\bprefers?\b/i, use: 'lower energy / faster', why: 'anthropomorphic motive' },
-  { re: /\bhappy\b/i, use: 'lower energy', why: 'anthropomorphic motive' }
+  { re: /\bhappy\b/i, use: 'lower energy', why: 'anthropomorphic motive' },
+  { re: /\b(jar|pot)s?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 /** Recaps a stage offers (`engine/primers.js`), keyed `<site id>:<stage>`: 'fourbonds', 'imforces', 'acidbase', 'pairmove'. */

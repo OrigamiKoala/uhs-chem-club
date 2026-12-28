@@ -160,7 +160,7 @@ export const STAGES = [
       widget,
       table: lodeTable({ pieces: [], fixtures: [S.fixture, W] }, { w: 126, h: 74 }),
       foes: COIL_FOE,
-      encounter: { species: 'the coil', act: 'Filter', intent: 'The Coil shines white light through the cobalt(III) drum.' },
+      encounter: { species: 'the coil', act: 'Filter', intent: 'The Coil shines white light through the cobalt(III) complex solution.' },
       hints: [
         'Find which color is dark on the strip, then locate it on the color wheel.',
         'Find blue on the wheel.',
@@ -228,7 +228,7 @@ export const DEBRIEF = {
   clue: CLUE_ID,
   sections: [{
     heading: 'The Coil Shut Down',
-    body: 'Every drum in the canyon is accounted for: $4s$ electrons leave before $3d$, ionization jumps reveal oxidation states, and ligands control coordination number, color, and magnetic pull. With the Coil shut down, the canyon line is safe.'
+    body: 'Every sample in the canyon is accounted for: $4s$ electrons leave before $3d$, ionization jumps reveal oxidation states, and ligands control coordination number, color, and magnetic pull. With the Coil shut down, the canyon line is safe.'
   }]
 };
 

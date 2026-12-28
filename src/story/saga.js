@@ -131,7 +131,7 @@ export const CLUES = {
     source: 'Verdigris · The Leach',
     name: 'Acid Ore Runoff',
     summary: 'Strong acid waste flowing out from metal-washing tanks near the marsh.',
-    note: 'People saw the water eating right through steel pipes. The damage comes from ordinary strong acid waste.'
+    note: 'People saw the water corroding right through steel pipes. The damage comes from ordinary strong acid waste.'
   },
   clue_brinewire_clamp: {
     id: 'clue_brinewire_clamp',
@@ -331,7 +331,7 @@ export const EPISODES = {
     worldId: 'unit06',
     worldName: 'Mirrowen',
     act: 'act2',
-    arrival: 'Boat crews report that a poured liquid froze an entire shipping canal solid overnight.',
+    arrival: 'Boat crews report that a released liquid froze an entire shipping canal solid overnight.',
     closing: 'The canals are open again, and lab tests show the freezing substance was mixed in a real workshop.',
     spoilFamily: 'Canal rig',
     bossId: 'boss-undertow',
@@ -370,13 +370,13 @@ export const EPISODES = {
     worldId: 'unit09',
     worldName: 'Verdigris',
     act: 'act3',
-    arrival: 'People report green water eating straight through solid steel pipes around the marsh fort.',
+    arrival: 'People report green water corroding straight through solid steel pipes around the marsh fort.',
     closing: 'The drinking water is safe again, and tests trace the damage to ordinary strong acid waste.',
     spoilFamily: 'Acid pump rig',
     bossId: 'boss-leach',
     clueId: 'clue_verdigris_leach',
-    incident: 'Sharp green runoff is bubbling in the marsh and eating through steel pipes.',
-    objective: 'Measure the acid strength, neutralize the waste tanks, and protect the drinking water.',
+    incident: 'Sharp green runoff is bubbling in the marsh and corroding through steel pipes.',
+    objective: 'Measure the acid concentration and pH, neutralize the waste tanks, and protect the drinking water.',
     caseFileNote: 'Strong acid waste from washing ore caused the pipe damage.'
   },
   unit10: {

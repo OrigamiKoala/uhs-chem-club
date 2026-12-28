@@ -62,7 +62,7 @@ export default {
         { when: p => from(p, /h\.N1:lp/) && to(p, /^p\.P1$/), msg: 'The base is turned toward the water, not toward phosphorus.' }
       ],
       hints: ['Look for the hydrogen that the free pair of the base points at.', 'Compare this with the first attack of an enzyme on an amide, with phosphorus in place of carbon.', 'As the new bond forms, the bond on the far side of phosphorus breaks.'],
-      reward: { text: 'The base made water a strong nucleophile, and it pushed out the oxygen on the far side. The thread is cut.' },
+      reward: { text: 'The base made water a strong nucleophile, and it displaced the oxygen on the far side. The thread is cut.' },
       slips: [{ payload: { arrows: [{ from: 'w.O1:lp', to: 'p.P1' }, { from: 'p.P1-p.O4', to: 'p.O4' }] } }, { payload: { arrows: [{ from: 'h.N1:lp', to: 'w.O1h1' }, { from: 'w.O1-w.O1h1', to: 'p.P1' }, { from: 'p.O1-p.P1', to: 'p.O1' }] } }]
     },
     {

@@ -241,7 +241,7 @@ export const STAGES = [
         zones: { slots: ch.slots, rail: { id: 'rail', at: { x: 57, y: 66 }, size: { w: 108, h: 16 }, first: 'Lowest binding energy', last: 'Highest binding energy', items: ['o', 'f', 'n'], start: ['n', 'o', 'f'] } }
       }),
       hints: [
-        'Put each specimen in the holder in turn and press "Fire Light".',
+        'Put each specimen in the sample mount in turn and press "Fire Light".',
         'Compare where the peak of highest binding energy stands for each atom with the number of protons on its card.',
         'The innermost electrons are the same two in all three atoms, so think what differs in the nucleus that attracts them.'
       ],

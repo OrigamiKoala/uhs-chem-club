@@ -177,7 +177,7 @@ function specTaps(f) {
 function runSpec(state, fid) {
   const f = state.fixtures[fid];
   const r = specRead(state, fid);
-  if (!r.complex) return { noop: 'There is no sample in the holder.' };
+  if (!r.complex) return { noop: 'There is no sample in the mount.' };
   if (f.props.added) return { noop: 'Ammonia has already been added.' };
   if (r.cx !== 'cu-aq') return { noop: 'Ammonia changes nothing in this sample.' };
   f.props.added = true;

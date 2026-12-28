@@ -71,7 +71,7 @@ function paintMno4(ctx, f, state, b) {
       if (!leaves || p2 < 0.15) { ctx.beginPath(); ctx.moveTo(F.x(c.x), F.y(c.y)); ctx.lineTo(F.x(o.x), F.y(o.y)); ctx.stroke(); }
       ctx.lineWidth = 1;
     }
-    dot(ctx, F, b, at.x, at.y, 1.6, O_INK, 'O');
+    dot(ctx, F, b, at.x, at.y, 1.6, O_INK, 'O', { id: 100 + i });
     if (end && !leaves) ringAt(ctx, F, at.x, at.y, 2.5);
     if (leaves && p2 > 0.95) line(ctx, F, 'H₂O', at.x, at.y + 3.2, F.size(1.8, 6), { color: DUST, weight: 700, align: 'center' });
   }
@@ -86,7 +86,7 @@ function paintMno4(ctx, f, state, b) {
       const moved = { x: home.x + (stick.x - home.x) * p1, y: home.y + (stick.y - home.y) * p1 };
       at = p2 > 0 ? { x: stick.x + (out(target).x + side * 1.7 - stick.x) * p2, y: stick.y + (out(target).y - 1.2 - stick.y) * p2 } : moved;
     }
-    dot(ctx, F, b, at.x, at.y, 1.0, H_INK, 'H⁺');
+    dot(ctx, F, b, at.x, at.y, 1.0, H_INK, 'H⁺', { id: 200 + j });
     if (end && target >= r.k) ringAt(ctx, F, at.x, at.y, 1.7);
   }
   // waters the card writes that have no oxygen to come from
@@ -103,12 +103,12 @@ function paintMno4(ctx, f, state, b) {
     if (j < landed) continue;
     const going = j === landed && p3 > 0 && p3 < 1;
     const k = going ? ease((p3 * (r.e + 0.999)) % 1) : 0;
-    dot(ctx, F, b, home.x + (c.x - home.x) * k, home.y + (c.y - home.y) * k, 0.6, E_INK);
+    dot(ctx, F, b, home.x + (c.x - home.x) * k, home.y + (c.y - home.y) * k, 0.6, E_INK, 'e⁻', { id: 300 + j });
   }
   // the middle particle and its formula and charge now
   const kNow = p2 >= 1 ? r.k : 0;
   const qNow = -1 + 2 * kNow - (p3 > 0 ? landed : 0);
-  dot(ctx, F, b, c.x, c.y, 2.0, MN_INK, 'Mn');
+  dot(ctx, F, b, c.x, c.y, 2.0, MN_INK, 'Mn', { id: 1 });
   line(ctx, F, formula(kNow, qNow), c.x, c.y + bond + 2.4, sz, { color: TEXT, weight: 700, align: 'center' });
   // under the window: what the card set, and what is left at the end
   const fy = box.y + box.h + 2.6;

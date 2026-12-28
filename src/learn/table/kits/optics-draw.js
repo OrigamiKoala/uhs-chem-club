@@ -11,7 +11,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS, plateText } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, fitText } from '../../engine/plates.js';
 import { fmtLength } from '../../engine/lightbench.js';
 import { wavelengthRgb, PRISM_RANGE, bohrJoules, METALS, fmtSig, TRACE_SPAN_NM, VISIBLE, isVisible, planJump } from '../../engine/lightdata.js';
 import {
@@ -51,7 +51,7 @@ function say(ctx, text, x, y, size, o = {}) {
   if (!HAS_SUP.test(str)) {
     ctx.font = `${wt} ${px}px "JetBrains Mono", "Quantico", monospace`;
     ctx.textAlign = align;
-    if (o.maxW) ctx.fillText(str, x, y, o.maxW); else ctx.fillText(str, x, y);
+    if (o.maxW) fitText(ctx, str, x, y, o.maxW, { size: px, weight: wt, align, base: o.base || 'middle', color: o.color, wrap: o.wrap }); else ctx.fillText(str, x, y);
     return;
   }
   const supPx = Math.max(5, Math.round(px * 0.68));
@@ -168,7 +168,7 @@ function paintLamp(ctx, p, state, o) {
   ctx.beginPath();
   ctx.arc(lx, o.y, lr, 0, Math.PI * 2);
   ctx.stroke();
-  say(ctx, p.label, lx + lr + box.h * 0.14, o.y, box.h * 0.26, { align: 'left', maxW: box.x0 + box.w - (lx + lr + box.h * 0.2) - 2, weight: 700, color: lit ? PLATE_COLORS.text : DUST });
+  say(ctx, p.label, lx + lr + box.h * 0.14, o.y, box.h * 0.26, { align: 'left', wrap: true, maxW: box.x0 + box.w - (lx + lr + box.h * 0.2) - 2, weight: 700, color: lit ? PLATE_COLORS.text : DUST });
 }
 
 function paintWaterStrip(ctx, p, state, o) {
@@ -183,7 +183,7 @@ function paintWaterStrip(ctx, p, state, o) {
     if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  say(ctx, p.label, o.x, o.y + box.h * 0.2, box.h * 0.34, { align: 'center', maxW: box.w - 4, weight: 700 });
+  say(ctx, p.label, o.x, o.y + box.h * 0.2, box.h * 0.34, { align: 'center', wrap: true, maxW: box.w - 4, weight: 700 });
 }
 
 /** A source that is not a lamp on the bench: a mast, an oven, a tube. Its light is read off a ruler. */
@@ -192,7 +192,7 @@ function paintSource(ctx, p, state, o) {
   const box = slab(ctx, o, hw, hh);
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(box.x0 + 3.5, box.y0 + 3.5, box.w - 7, box.h - 7);
-  say(ctx, p.label, o.x, o.y, box.h * 0.27, { align: 'center', maxW: box.w - 9, weight: 700 });
+  say(ctx, p.label, o.x, o.y, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - 9, weight: 700 });
 }
 
 function paintPlate(ctx, p, state, o) {
@@ -207,7 +207,7 @@ function paintPlate(ctx, p, state, o) {
     ctx.lineTo(box.x0 + box.w - 3, y);
     ctx.stroke();
   }
-  say(ctx, p.label, o.x, o.y + box.h * 0.2, box.h * 0.2, { align: 'center', maxW: box.w - 3, weight: 700 });
+  say(ctx, p.label, o.x, o.y + box.h * 0.2, box.h * 0.2, { align: 'center', wrap: true, maxW: box.w - 3, weight: 700 });
 }
 
 function paintTube(ctx, p, state, o) {
@@ -221,7 +221,7 @@ function paintTube(ctx, p, state, o) {
   ctx.fillStyle = STEEL;
   ctx.fillRect(box.x0 + 1, box.y0 + box.h * 0.12, cap - 1, box.h * 0.76);
   ctx.fillRect(box.x0 + box.w - cap, box.y0 + box.h * 0.12, cap - 1, box.h * 0.76);
-  say(ctx, p.label, o.x, o.y, box.h * 0.27, { align: 'center', maxW: box.w - cap * 2 - 2, weight: 700, color: on ? PLATE_COLORS.text : DUST });
+  say(ctx, p.label, o.x, o.y, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - cap * 2 - 2, weight: 700, color: on ? PLATE_COLORS.text : DUST });
 }
 
 function paintFilament(ctx, p, state, o) {
@@ -239,7 +239,7 @@ function paintFilament(ctx, p, state, o) {
   }
   ctx.stroke();
   ctx.lineWidth = 1;
-  say(ctx, p.label, o.x, o.y + box.h * 0.22, box.h * 0.27, { align: 'center', maxW: box.w - 4, weight: 700 });
+  say(ctx, p.label, o.x, o.y + box.h * 0.22, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - 4, weight: 700 });
 }
 
 function paintCell(ctx, p, state, o) {
@@ -247,7 +247,7 @@ function paintCell(ctx, p, state, o) {
   const box = slab(ctx, o, hw, hh);
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(box.x0 + box.w * 0.1 + 0.5, box.y0 + box.h * 0.16 + 0.5, box.w * 0.8, box.h * 0.36);
-  say(ctx, p.label, o.x, o.y + box.h * 0.22, box.h * 0.27, { align: 'center', maxW: box.w - 4, weight: 700 });
+  say(ctx, p.label, o.x, o.y + box.h * 0.22, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - 4, weight: 700 });
 }
 
 /** A strip of glass with a gas's lines printed on it, at their true places on the 380 to 750 nm scale. */
@@ -263,13 +263,13 @@ function paintStrip(ctx, p, state, o) {
     ctx.fillStyle = colourOf(nm);
     ctx.fillRect(x - 0.75, y1 - box.h * 0.36, 1.5, box.h * 0.36);
   }
-  say(ctx, p.label, o.x, o.y - box.h * 0.16, box.h * 0.27, { align: 'center', maxW: box.w - 4, weight: 700 });
+  say(ctx, p.label, o.x, o.y - box.h * 0.16, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - 4, weight: 700 });
 }
 
 function paintChip(ctx, p, state, o) {
   const { hw, hh } = RECTS.chip;
   const box = slab(ctx, o, hw, hh);
-  say(ctx, p.label, o.x, o.y, box.h * 0.36, { align: 'center', maxW: box.w - 3, weight: 700 });
+  say(ctx, p.label, o.x, o.y, box.h * 0.36, { align: 'center', wrap: true, maxW: box.w - 3, weight: 700 });
 }
 
 function paintDetector(ctx, p, state, o) {
@@ -277,7 +277,7 @@ function paintDetector(ctx, p, state, o) {
   const box = slab(ctx, o, hw, hh);
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(box.x0 + 3.5, box.y0 + 3.5, box.h * 0.4, box.h * 0.4);
-  say(ctx, p.label, o.x + box.h * 0.1, o.y + box.h * 0.14, box.h * 0.27, { align: 'center', maxW: box.w - 6, weight: 700 });
+  say(ctx, p.label, o.x + box.h * 0.1, o.y + box.h * 0.14, box.h * 0.27, { align: 'center', wrap: true, maxW: box.w - 6, weight: 700 });
 }
 
 function paintElectron(ctx, p, state, o) {

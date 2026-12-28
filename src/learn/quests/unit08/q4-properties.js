@@ -53,9 +53,9 @@ const T4 = { right: fmtK(K4), a: fmtK(Q4.wg1.K + Q4.wg2.K), b: fmtK(Q4.wg1.K / Q
 const CARD_X = 27;
 const TILE_AT = [{ x: 16, y: 74 }, { x: 35, y: 74 }, { x: 54, y: 74 }, { x: 73, y: 74 }];
 const tiles = (labels) => labels.map((l, i) => kTile(`t${i + 1}`, l, TILE_AT[i]));
-const CHK_TRAY = { id: 'chk', label: 'On the K reader', at: { x: 96, y: 14 }, size: { w: 66, h: 14 }, cell: 50, cellH: 13 };
+const CHK_TRAY = { id: 'chk', label: 'On the K analyzer', at: { x: 96, y: 14 }, size: { w: 66, h: 14 }, cell: 50, cellH: 13 };
 const answerSlot = (label, at = { x: 122, y: 14 }) => ({ id: 'ans', label, at, size: { w: 34, h: 11 } });
-const checkAt = (mix, order, y = 46, h = 40) => checkFixture('check', { x: 96, y }, { tray: 'chk', mix, order, w: 72, h, title: 'K reader' });
+const checkAt = (mix, order, y = 46, h = 40) => checkFixture('check', { x: 96, y }, { tray: 'chk', mix, order, w: 72, h, title: 'K analyzer' });
 
 const readOf = (t, eq) => checkLog(t, 'check').find(e => e.eq === eq)?.k ?? null;
 
@@ -155,7 +155,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, the $K$ reader measures reactions with every coefficient doubled.'
+      body: 'Next, the $K$ analyzer measures reactions with every coefficient doubled.'
     }
   },
 
@@ -167,7 +167,7 @@ export const STAGES = [
     briefing: {
       speaker: 'Vess',
       see: 'k-double',
-      body: 'Put a reaction on the $K$ reader, select it, and press "Double reaction" to double every coefficient. Compare $K$ before and after doubling.'
+      body: 'Put a reaction on the $K$ analyzer, select it, and press "Double reaction" to double every coefficient. Compare $K$ before and after doubling.'
     },
     get prompt() {
       const g = guessLine();
@@ -185,7 +185,7 @@ export const STAGES = [
       zones: { trays: [CHK_TRAY], slots: [answerSlot('$K$ of $\\ce{4 SO2 + 2 O2 <=> 4 SO3}$', { x: 114, y: 72 })] }
     }, { w: 140, h: 86 }),
     hints: [
-      'Put a reaction on the $K$ reader, press "Read K", then press "Double reaction" and "Read K" again.',
+      'Put a reaction on the $K$ analyzer, press "Read K", then press "Double reaction" and "Read K" again.',
       'Compare how $K = 4$ becomes $16$ and $K = 10$ becomes $100$ when doubled.',
       'Doubling every coefficient squares $K$, so apply that same rule to $K = 280$.'
     ],
@@ -193,7 +193,7 @@ export const STAGES = [
       return tileCheck(state, T3.right, t => {
         const eq = eqOf(RXN_K4, { scale: 2 });
         const k = readOf(t, eq);
-        return k ? `Doubling $K = 4$ gave $K = ${k}$ ($4^2$); apply that same rule to $280$.` : 'Put a reaction on the $K$ reader, press "Double reaction", and press "Read K" first.';
+        return k ? `Doubling $K = 4$ gave $K = ${k}$ ($4^2$); apply that same rule to $280$.` : 'Put a reaction on the $K$ analyzer, press "Double reaction", and press "Read K" first.';
       });
     },
     get reward() {

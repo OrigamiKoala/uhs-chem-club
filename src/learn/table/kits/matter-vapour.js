@@ -335,7 +335,7 @@ registerFixture('cell', { paint: paintCell, run: runCell });
    THE JAR: a gas collected over water
    ------------------------------------------------------------------ */
 
-export function jarFixture(id, at, { total = JAR.total, T = JAR.T, title = 'Jar over water', w = 62 } = {}) {
+export function jarFixture(id, at, { total = JAR.total, T = JAR.T, title = 'Gas-collection flask', w = 62 } = {}) {
   return { id, kind: 'jar', label: title, at: { ...at }, size: { w, h: 36 }, dials: {}, noRun: true, props: { total, T } };
 }
 
@@ -360,9 +360,9 @@ function paintJar(ctx, f, state, b) {
     }
   }
   say(ctx, 'GAS AND WATER VAPOR', F.x(32), F.y(12), F.size(1.7, 5.8), { color: DIM });
-  say(ctx, 'JAR GAUGE', F.x(32), F.y(18.4), F.size(1.9, 6), { color: DIM });
+  say(ctx, 'FLASK PRESSURE', F.x(32), F.y(18.4), F.size(1.9, 6), { color: DIM });
   say(ctx, `${p.total} kPa`, F.x(32), F.y(22.4), F.size(3.0, 7.2), { color: AMBER, weight: 700, maxW: F.len(f.size.w - 36) });
-  say(ctx, 'JAR AT', F.x(32), F.y(27.2), F.size(1.9, 6), { color: DIM });
+  say(ctx, 'FLASK AT', F.x(32), F.y(27.2), F.size(1.9, 6), { color: DIM });
   say(ctx, `${p.T} °C`, F.x(32), F.y(31), F.size(3.0, 7.2), { color: DUST, weight: 700, maxW: F.len(f.size.w - 36) });
 }
 
@@ -468,21 +468,21 @@ registerPiece('pack', {
 addTourText({
   'matter:vapour': {
     title: 'Flask', dials: false,
-    text: 'A flask holds a liquid, with a pressure gauge beside it. Drag a liquid card into the square on its left and press "Settle": the pressure gauge rises, levels off, and the number is the pressure it stopped at, in kPa. The dots above the liquid are molecules that have left it. Where the flask has a "Heater" dial it sets the liquid\'s temperature, and where it has an "Outside" dial it opens the flask to a volume at that pressure, shown as an amber line on the plot. A plot beside the flask adds one point for every reading you take. The card keeps the number it settled at.'
+    text: 'A flask holds a liquid, with a pressure meter beside it. Drag a liquid card into the square on its left and press "Settle": the pressure meter rises, levels off, and the number is the pressure it stopped at, in kPa. The dots above the liquid are molecules that have left it. Where the flask has a "Heater" dial it sets the liquid\'s temperature, and where it has an "Outside" dial it opens the flask to a volume at that pressure, shown as an amber line on the plot. A plot beside the flask adds one point for every reading you take. The card keeps the number it settled at.'
   },
   'matter:surface': {
     title: 'Surface plate', dials: false,
-    text: 'The plate has a slot, a key and a table. Drag a liquid card into the slot and press "Test". A ring is lifted off the liquid\'s surface, and the table prints the pull on it in mN/m. Every liquid you test gets a row, so you can compare them.'
+    text: 'The plate has a slot, a key and a table. Drag a liquid card into the slot and press "Test". A ring is lifted off the liquid\'s surface, and the table prints the force on it in mN/m. Every liquid you test gets a row, so you can compare them.'
   },
   'matter:cell': {
     title: 'Equal boxes', dials: false,
     text: 'The square on the right is a cube one centimetre across. Drag a sample card into the slot and press "Weigh": the plate prints the mass of that cube, in grams. The card keeps the number, so you can compare samples.'
   },
   'matter:jar': {
-    title: 'Jar over water', dials: false,
-    text: 'An upturned jar stands in water and holds a gas that was collected over it, mixed with the molecules that came off the water. The plate prints the pressure the jar\'s pressure gauge reads for everything inside, and the jar\'s temperature. It does not change.'
+    title: 'Gas-collection flask', dials: false,
+    text: 'An upturned flask stands in water and holds a gas that was collected over it, mixed with the molecules that came off the water. The plate prints the pressure the flask\'s pressure meter reads for everything inside, and the flask\'s temperature. It does not change.'
   }
 }, {
   liquid: ['Liquid cards', 'Each card names one liquid and draws its molecule. Drag a card into the flask, plate or box that tests it, then back to where it belongs. A card keeps the number its test read, so you can compare cards after they are out again.'],
-  pack: ['Picture boxes', 'Each box is the same size and shows the molecules in it, one disc for each. Count the discs, and drag a box to where it belongs.']
+  pack: ['Picture boxes', 'Each box is the same size and shows the molecules in it, one molecule for each. Count the molecules, and drag a box to where it belongs.']
 });

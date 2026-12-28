@@ -5,7 +5,7 @@ addTourText({
   'ph:phscale': {
     title: 'Flask', dials: false,
     text: f => (f.props.dilute
-      ? 'Drag the meter into the seat. Each Dilute makes the acid a tenth as concentrated.'
-      : 'Drag a meter into the seat under a flask to read it.')
+      ? 'Drag the meter under the flask. Each Dilute makes the acid a tenth as concentrated.'
+      : 'Drag a meter under a flask to read it.')
   }
 }, {});

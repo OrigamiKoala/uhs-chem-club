@@ -260,8 +260,8 @@ function paintPress(ctx, f, state, b) {
 /** Pour: the jar in the slot is tipped into the tank. Taking it out and putting it back pours it again (`settle` clears the pour). */
 function runPress(state, fid) {
   const r = pressRead(state, fid);
-  if (!r.jar) return { noop: 'Put a jar in the square first.' };
-  if (r.poured) return { noop: 'That jar is already poured. Take it out and put it back to pour it again.' };
+  if (!r.jar) return { noop: 'Place a flask in the slot first.' };
+  if (r.poured) return { noop: 'That flask has already been transferred. Remove and replace it to transfer again.' };
   return { stamp: { [r.jar.id]: { poured: true, did: { ...(r.jar.props.did || {}), pour: r.shape } } } };
 }
 
@@ -302,9 +302,9 @@ export function pressFixture(id, at, { w = 90, title = 'Piston and tank' } = {})
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
     fixture: {
-      id, kind: 'press', label: title, at: { ...at }, size: { w, h }, runLabel: 'Pour',
+      id, kind: 'press', label: title, at: { ...at }, size: { w, h }, runLabel: 'Transfer',
       dials: { squeeze: { min: 1, max: 4, step: 1, value: 1, label: 'Piston', labels: [...SQUEEZE_NAMES] } },
-      props: { backdrop: true, slot: slotId }
+      props: { backdrop: true, slot: slotId, noTickLabels: true }
     },
     slot: { id: slotId, label: ' ', accepts: ['jar'], at: { x: x0 + 13.5, y: y0 + top + 11.5 }, size: { w: 22, h: 16 } },
     slotId, size: { w, h }
@@ -349,7 +349,7 @@ function paintWindow(ctx, f, state, b) {
 
 function runWindow(state, fid) {
   const r = windowRead(state, fid);
-  if (!r.jar) return { noop: 'Put a jar in the square first.' };
+  if (!r.jar) return { noop: 'Place a flask in the slot first.' };
   const names = readerNames({ sample: r.jar.props.sample, split: r.jar.props.split });
   return { stamp: { [r.jar.id]: { reads: { ...r.reads, [String(r.T)]: names } } } };
 }
@@ -357,7 +357,7 @@ function runWindow(state, fid) {
 registerFixture('window', { paint: paintWindow, run: runWindow });
 
 /** The window: Ts are the heater's temperatures in degC. */
-export function windowFixture(id, at, { Ts, title = 'Window' } = {}) {
+export function windowFixture(id, at, { Ts, title = 'Particle view' } = {}) {
   const top = contentTop(1);
   const w = 72; const h = 50.5;
   const slotId = `${id}.well`;
@@ -397,7 +397,7 @@ function runScale(state, fid) {
   const f = state.fixtures[fid];
   const seated = seatedIn(state, f.props.slot);
   const jar = seated?.kind === 'jar' ? seated : null;
-  if (!jar) return { noop: 'Put a jar on the balance first.' };
+  if (!jar) return { noop: 'Place a flask on the balance first.' };
   return { stamp: { [jar.id]: { mass: jarMass(jarStateOf(jar), f.props.litres ?? 1) } } };
 }
 
@@ -423,19 +423,19 @@ export function scaleFixture(id, at, { litres = 1, lines = [], title = 'Balance'
 addTourText({
   'matter:press': {
     title: 'Piston and tank', dials: false,
-    text: 'A jar goes in the square on the left. Beside it stands a glass tube with a piston, and past that a wide empty tank. Turn the "Piston" dial to push the piston down on the contents of the jar, and press "Pour" to tip the contents into the tank. The picture shows what the contents do. Take the jar out and put it back to pour it again.'
+    text: 'A flask goes in the slot on the left. Beside it stands a glass tube with a piston, and past that a wide empty tank. Turn the "Piston" dial to press the piston down on the contents of the flask, and press "Transfer" to move the contents into the tank. The picture shows what the contents do. Take the flask out and put it back to transfer it again.'
   },
   'matter:window': {
-    title: 'Window and analyzer', dials: false,
-    text: 'A jar goes in the square on the left, and the glass on the right shows the molecules inside it. The short streak behind each molecule shows how far it moves in a moment. Turn the "Heater" dial to set the temperature of the jar in degrees Celsius. Press "Read Molecule" and the analyzer names the molecules in the glass, then keeps a line for each temperature you pressed it at.'
+    title: 'Particle view and analyzer', dials: false,
+    text: 'A flask goes in the slot on the left, and the glass on the right shows the molecules inside it. The short streak behind each molecule shows how far it moves in a moment. Turn the "Heater" dial to set the temperature of the flask in degrees Celsius. Press "Read Molecule" and the analyzer names the molecules in the glass, then keeps a line for each temperature you pressed it at.'
   },
   'matter:jarscale': {
     title: 'Balance', dials: false,
-    text: 'The balance has one balance, and every jar is the same size. Drag a jar onto the balance and press "Weigh". The balance prints how much the jar has a mass of, and the jar keeps that number when you take it off.'
+    text: 'The balance has one pan, and every flask is the same size. Drag a flask onto the balance and press "Weigh". The balance prints the mass of the flask, and the flask keeps that number when you take it off.'
   }
 }, {
-  'matter:jar': ['Jars', 'Each jar is sealed, and its label is all it shows. Drag a jar into the square of an instrument to try it, or into a tray, a slot or onto the strip to file it.'],
-  pbox: ['Molecule boxes', 'Each box is a picture of the molecules in one jar at one moment. A short streak behind a molecule shows how far it moves in a moment. Drag a box into a tray to file it. A real gas has far wider gaps than the picture can fit.']
+  'matter:jar': ['Flasks', 'Each flask is sealed, and its label is all it shows. Drag a flask into the slot of an instrument to try it, or into a tray, a slot or onto the strip to file it.'],
+  pbox: ['Molecule boxes', 'Each box is a picture of the molecules in one flask at one moment. A short streak behind a molecule shows how far it moves in a moment. Drag a box into a tray to file it. A real gas has far wider gaps than the picture can fit.']
 });
 
 /**

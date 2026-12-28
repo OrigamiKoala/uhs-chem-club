@@ -103,6 +103,21 @@ export function sceneAt(spec, t) {
       balls.push({ kind: 'gas', x: st.x + (hash(i + bi * 9, 7) - 0.5) * 0.05, y: 0.12 + p * 0.3, z: (hash(i, 8) - 0.5) * 0.06, r: 0.009 + 0.004 * p, color: b.color || '#dcd6cc', a: 0.9 - p * 0.5, label: '' });
     }
   });
+  // Free/surface electrons leaving a strip (e.g. direct displacement predict scene) so electrons are visibly shown and labeled.
+  (spec.electrons || []).forEach((eg, ei) => {
+    const st = strips[eg.strip ?? 0];
+    if (!st) return;
+    const n = Math.min(6, eg.n || 2);
+    for (let i = 0; i < n; i++) {
+      const p = frac(t * 0.45 + i / n + ei * 0.13);
+      const side = i % 2 ? 1 : -1;
+      const x = st.x + side * (0.02 + ease(p) * 0.085);
+      const y = 0.08 + ((i * 0.065) % 0.18) + Math.sin(p * Math.PI) * 0.03;
+      const z = (hash(i + ei * 11, 9) - 0.5) * 0.08;
+      balls.push({ kind: 'e', x, y, z, r: 0.012, color: '#e59b24', a: 1 - p * 0.45, label: 'e⁻' });
+    }
+  });
+  for (const tx of spec.texts || []) texts.push(tx);
   if (balls.length > MAX_BALLS) balls.length = MAX_BALLS;
   if (spec.note) texts.push({ x: 0.5, y: 0.5, label: spec.note, note: true });
   return { boxes, balls, lines, texts };

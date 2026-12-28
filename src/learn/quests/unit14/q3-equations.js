@@ -281,10 +281,10 @@ export const STAGES = [
     ],
     check(state) {
       const W = walkAt(state.table.fixtures.chart);
-      if (!W.alphas && !W.betas) return { ok: false, notYet: true, msg: 'Move the marker with the Alpha or Beta buttons first.' };
+      if (!W.alphas && !W.betas) return { ok: false, notYet: true, msg: 'Move the cursor with the Alpha or Beta buttons first.' };
       if (W.Z === 82 && W.N === 124) return { ok: true };
-      if (W.Z < 80 || W.Z > 93 || W.N < 122 || W.N > 147) return { ok: false, msg: 'The marker went off the chart; press Undo and mix alpha and beta steps.' };
-      return { ok: false, msg: `The marker is on ${nameOf(W.Z)}-${W.Z + W.N}, not lead-206; the total mass number must drop by 32.` };
+      if (W.Z < 80 || W.Z > 93 || W.N < 122 || W.N > 147) return { ok: false, msg: 'The cursor went off the chart; press Undo and mix alpha and beta steps.' };
+      return { ok: false, msg: `The cursor is on ${nameOf(W.Z)}-${W.Z + W.N}, not lead-206; the total mass number must drop by 32.` };
     },
     reward: { log: 'Uranium-238 to lead-206: eight alpha, six beta.', title: 'Decay Series', body: 'Eight alpha and six beta steps turn uranium-238 into lead-206. A chain of decays ending in a stable nucleus is a decay series.',
       math: {

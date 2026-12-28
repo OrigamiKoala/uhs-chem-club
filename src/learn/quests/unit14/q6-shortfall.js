@@ -174,7 +174,7 @@ export const STAGES = [
         find: 'the energy that holds a helium-4 nucleus together, in MeV',
         key: [['u', 'atomic mass unit: $1\\text{ u} = 931.5\\text{ MeV}$'], ['\\text{MeV}', 'million electronvolts, an energy unit sized for nuclei']],
         steps: [
-          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'Same as for deuterium: the parts weigh more than the nucleus.' },
+          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'Same as for deuterium: the parts have more mass than the nucleus.' },
           { tex: '\\text{mass defect} = \\hl{4.031882} - \\hl{4.001506} = 0.030376 \\approx \\hl{0.0304\\text{ u}}', say: 'Two protons and two neutrons, minus the helium-4 nucleus. Round to the 0.0304 u the balance shows.' },
           { tex: 'E = (\\hl{0.0304\\text{ u}})(\\hl{931.5\\text{ MeV/u}})', say: 'Every 1 u of mass is worth 931.5 MeV of energy.' },
           { tex: 'E \\approx \\hl{28.3\\text{ MeV}}', say: 'Multiply. The u cancels, leaving MeV.' }

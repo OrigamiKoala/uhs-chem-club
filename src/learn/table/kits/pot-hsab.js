@@ -457,10 +457,11 @@ export const hsabChip = (id, label, at, props = {}, extra = {}) => ({
 function paintHsabChip(ctx, p, state, o) {
   const box = slab(ctx, o, HSAB_CHIP_RECT, '#181613');
   const sc = o.sc;
-  say(ctx, p.label, o.x, o.y, Math.max(6.0, 1.8 * sc), {
+  say(ctx, p.label, o.x, o.y, Math.max(6.0, 2.2 * sc), {
     align: 'center',
     weight: 600,
     color: '#e4dfd5',
+    wrap: true,
     maxW: box.w - 1.6 * sc
   });
 }

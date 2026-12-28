@@ -232,7 +232,7 @@ export const STAGES = [
       ],
       check(state) {
         const t2 = state.table;
-        if (!scaleRead(t2, 'scale').tank) return { ok: false, notYet: true, msg: 'Put the sealed tank on the scale to weigh its gas.' };
+        if (!scaleRead(t2, 'scale').tank) return { ok: false, notYet: true, msg: 'Put the sealed tank on the scale first.' };
         const card = cardIn(t2, 'answer');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const hit = GAS_CARDS.find(c => c[0] === card.id);

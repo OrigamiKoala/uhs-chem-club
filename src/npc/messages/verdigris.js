@@ -45,7 +45,7 @@ export const MESSAGES = [
     fromRole: 'Mast rigger',
     subject: 'Tower three anchor is solid',
     body: [
-      'Understanding why weak and strong acids ate steel at completely different speeds let us swap the rotted bolts on tower three before the wind picked up. First climb all week my belt felt hooked to solid iron.',
+      'Understanding why weak and strong acids corroded steel at completely different speeds let us swap the rotted bolts on tower three before the wind picked up. First climb all week my belt felt hooked to solid iron.',
       'Delphine sends her thanks from the radio room too.'
     ],
     signoff: 'Matthias'
@@ -93,7 +93,7 @@ export const MESSAGES = [
     fromRole: 'Fort medic',
     subject: 'Every barrel is labeled honestly',
     body: [
-      'Measuring that unknown acid carefully meant our cleanup crew labeled every drum with its real strength instead of guessing behind thick gloves. Nobody else gets burned clearing our gate.',
+      'Measuring that unknown acid carefully meant our cleanup crew labeled every drum with its real concentration instead of guessing behind thick gloves. Nobody else gets burned clearing our gate.',
       'Tobiah brought fresh marsh flowers to my window this evening. Good ending to a hard week.'
     ],
     signoff: 'Rhea Lund'

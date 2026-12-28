@@ -135,10 +135,10 @@ function undertowFinale(ctx, w, h, t) {
   const P4 = ((54 / PHASE_WATER.M) * PHASE_WATER.fus + (54 * PHASE_WATER.cLiquid * 100) / 1000);
   const steps = [
     ['states', 'solid  liquid  gas'],
-    ['grips', `${SUBSTANCES.ether.grip.toFixed(1)} to ${SUBSTANCES.H2O.grip.toFixed(1)} kJ`],
+    ['forces', `${SUBSTANCES.ether.grip.toFixed(1)} to ${SUBSTANCES.H2O.grip.toFixed(1)} kJ`],
     ['boiling', `ethanol ${boilingPoint('ethanol', 45).toFixed(0)} °C at 45 kPa`],
     ['heat', `${P4.toFixed(1)} kJ for 54 g of ice`],
-    ['dose', `${stockVolume(1.5, 0.3, 250).toFixed(0)} mL of 1.50 M stock`]
+    ['dilution', `${stockVolume(1.5, 0.3, 250).toFixed(0)} mL of 1.50 M stock`]
   ];
   const grip = 1 - ease(win(t, 0.5, 0.78));
   // The crawler: a dark mass over the quay that loses its hold as the benches light and settles once it is done.

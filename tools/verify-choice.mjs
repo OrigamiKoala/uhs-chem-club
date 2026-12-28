@@ -52,7 +52,7 @@ const OTHER_PIECES = new Set([
   'Drag a sample card into the cooler to test it.',
   'Place cards above or below the line; ² squares that amount.',
   'Place a reaction card on the tray, then press "Read K".',
-  'Place reaction cards on the K reader to test their combined K.',
+  'Place reaction cards on the K analyzer to test their combined K.',
   'Place both nitrogen cards on the K reader and press "Read K" first.',
   'Two reactions run one after the other add up to one combined reaction. Put both nitrogen cards on the K reader and compare their two K values with the combined K.'
 ]);

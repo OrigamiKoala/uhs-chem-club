@@ -14,80 +14,80 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 1',
     stageIndex: 0,
-    title: 'Opposite Charges Pull Together',
-    body: 'Regions with extra negative charge (red) naturally pull toward hungry positive spots (blue) to link together and form a chemical bond.'
+    title: 'Opposite Charges Attract',
+    body: 'Regions with high electron density (red) attract electron-deficient positive regions (blue) to form a chemical bond.'
   },
   {
     id: 'camp_1',
-    term: 'Making Room',
+    term: 'Leaving-Group Displacement',
     road: 'campaign',
     stageLabel: 'Pylon 2',
     stageIndex: 1,
-    title: 'Pushing Out Old Connections',
-    body: 'Atoms can only hold so many bonds at once. When a new piece snaps on, it bumps an attached piece out so there is enough room.'
+    title: 'Displacing an Existing Bond',
+    body: 'Atoms have a fixed valence capacity. When a nucleophile forms a new bond, it displaces a leaving group so there is enough room.'
   },
   {
     id: 'camp_2',
-    term: 'Givers & Receivers',
+    term: 'Nucleophiles & Electrophiles',
     road: 'campaign',
     stageLabel: 'Pylon 3',
     stageIndex: 2,
-    title: 'Charge Givers and Receivers',
-    body: 'Red spots have spare negative charge to share; blue spots are hungry positive centers looking for a partner.'
+    title: 'Electron Donors and Acceptors',
+    body: 'Electron-rich sites (red) donate electron pairs; electron-deficient centers (blue) accept them to form new bonds.'
   },
   {
     id: 'camp_3',
-    term: 'Physical Crowding',
+    term: 'Steric Hindrance',
     road: 'campaign',
     stageLabel: 'Pylon 4',
     stageIndex: 3,
-    title: 'Atoms Take Up 3D Space',
-    body: 'Atoms have physical size. Big neighboring groups can crowd around a reactive spot and physically block incoming pieces from reaching it.'
+    title: 'Atoms Occupy 3D Space',
+    body: 'Atoms have physical size. Bulky neighboring groups can crowd around a reactive center and physically block an incoming nucleophile from reaching it.'
   },
   {
     id: 'camp_4',
-    term: 'The Open Path',
+    term: 'Steric Accessibility',
     road: 'campaign',
     stageLabel: 'Pylon 5',
     stageIndex: 4,
-    title: 'Choosing the Unblocked Route',
-    body: 'When a molecule has several hungry spots, an incoming piece naturally heads for the one with a clear, uncrowded path.'
+    title: 'Reacting at the Unhindered Site',
+    body: 'When a molecule has several electron-deficient centers, an incoming nucleophile reacts preferentially at the least sterically hindered site.'
   },
   {
     id: 'camp_5',
-    term: 'Empty Seats Pull Hard',
+    term: 'Unfilled Orbitals Attract Electrons',
     road: 'campaign',
     stageLabel: 'Pylon 6',
     stageIndex: 5,
-    title: 'Vacant Spots Are Super Hungry',
-    body: 'When an attached piece breaks off and leaves an empty bond slot behind, the vacant center becomes strongly positive and eagerly pulls in a new partner.'
+    title: 'Vacant Orbitals Are Strongly Electrophilic',
+    body: 'When a leaving group departs and leaves an unfilled orbital behind, the resulting positively charged center strongly attracts an incoming electron donor.'
   },
   {
     id: 'camp_6',
-    term: 'Passing Pieces Along',
+    term: 'Proton Transfer',
     road: 'campaign',
     stageLabel: 'Pylon 7',
     stageIndex: 6,
-    title: 'Hopping Along a Chain',
-    body: 'Tiny, light pieces like hydrogen can easily hop between partner atoms, trading places in quick step-by-step handoffs.'
+    title: 'Stepwise Proton Transfer',
+    body: 'Protons transfer rapidly between donor and acceptor atoms in reversible proton transfer steps.'
   },
   {
     id: 'camp_10',
-    term: 'Push-and-Leave',
+    term: 'Concerted Substitution',
     road: 'campaign',
     stageLabel: 'Pylon 11',
     stageIndex: 10,
-    title: 'Pushing In as One Leaves',
-    body: 'In single-step reactions, the incoming piece connects from the open back side at the exact moment the old piece pops free.'
+    title: 'Backside Attack and Simultaneous Departure',
+    body: 'In a single-step substitution, the incoming nucleophile attacks from the open back side at the exact moment the leaving group departs.'
   },
   {
     id: 'camp_18',
-    term: 'Leave First, Then Fill',
+    term: 'Stepwise Substitution',
     road: 'campaign',
     stageLabel: 'Pylon 19',
     stageIndex: 18,
-    title: 'Leaving First to Open a Seat',
-    body: 'When a center is packed with big groups, the old piece must drift away first to clear an empty seat before a new piece can land.'
+    title: 'Ionization Before Nucleophilic Attack',
+    body: 'When a reactive center is sterically hindered by bulky groups, the leaving group must depart first to form an open intermediate before a nucleophile can bond.'
   },
 
   // --- Learn Unit 1: Tallow (Atoms, Elements, Core) ---
@@ -344,7 +344,7 @@ export const FIELD_MANUAL_TERMS = [
     stageIndex: 1,
     route: '#/learn/unit02/q4-cloud',
     title: 'A Cloud of Probability',
-    body: 'A region around the nucleus where an electron is likely to be found, drawn from where many shots of it land.'
+    body: 'A region around the nucleus where an electron is likely to be found, mapped from many position measurements.'
   },
   {
     id: 'u2l_node',
@@ -388,7 +388,7 @@ export const FIELD_MANUAL_TERMS = [
     stageIndex: 1,
     route: '#/learn/unit02/q6-filling',
     title: 'Spread Before Pairing',
-    body: 'Electrons occupy the boxes of a row singly, all pointing the same way, before any pair up.'
+    body: 'Electrons occupy equal-energy orbitals singly, with parallel spins, before any pair up.'
   },
   {
     id: 'u2l_noblegas',
@@ -399,7 +399,7 @@ export const FIELD_MANUAL_TERMS = [
     stageIndex: 0,
     route: '#/learn/unit02/q6-filling',
     title: "Spread Out Before Pairing",
-    body: "In a row of boxes, electrons spread across the boxes before any pair up, and the single ones all point the same way."
+    body: "In a set of equal-energy orbitals, electrons occupy each orbital singly with parallel spins before any pair up."
   },
   {
     id: 'u2l_binding',
@@ -559,7 +559,7 @@ const LIGAR_LATER = [
   ['q6-shape', 6, 7, 'Octahedral and Square Planar', 'Six Domains', 'Six domains point to the corners of an octahedron. Two opposite lone pairs leave four atoms in a square plane.'],
   ['q6-shape', 6, 8, 'Electron and Molecular Geometry', 'Domains versus Atoms', 'The electron geometry names the arrangement of all domains; the molecular geometry names only where the atoms are.'],
   ['q7-polarity', 7, 1, 'Polar Bond', 'An Uneven Pull', 'A bond in which the atom that pulls the shared pair harder carries a partial negative charge and the other a partial positive one.'],
-  ['q7-polarity', 7, 2, 'Nonpolar Covalent, Polar Covalent', 'From Even to Handed Over', 'Equal sharing is nonpolar covalent, unequal sharing is polar covalent, and complete transfer is ionic.'],
+  ['q7-polarity', 7, 2, 'Nonpolar Covalent, Polar Covalent', 'From Equal Sharing to Transfer', 'Equal sharing is nonpolar covalent, unequal sharing is polar covalent, and complete transfer is ionic.'],
   ['q7-polarity', 7, 3, 'Molecular Dipole', 'A Net Pull', 'The overall separation of charge in a molecule whose bond pulls do not cancel. Such a molecule turns in an electric field.'],
   ['q7-polarity', 7, 4, 'Bond Dipole', 'An Arrow Along a Bond', 'The pull of one polar bond, drawn as an arrow toward the more electronegative atom. Bond dipoles add or cancel.'],
   ['q8-hybrid', 8, 2, 'Hybrid Orbital (sp³)', 'Four Equal Lobes', 'One s and three p orbitals blend into four equivalent sp³ orbitals at 109.5 degrees.'],
@@ -592,12 +592,12 @@ for (const [questId, bench, stage, term, title, body] of LIGAR_LATER) {
  * [quest id, bench number, stage number, term, title, body]
  */
 const BELLOWS = [
-  ['q1-knocks', 1, 1, 'Pressure', 'The Push of the Knocks', 'The combined force of all the particles of a gas striking a wall, divided by the area of the wall. It rises when the particles knock more often or harder.'],
+  ['q1-knocks', 1, 1, 'Pressure', 'Pressure from Molecular Collisions', 'The combined force of all the particles of a gas striking a wall, divided by the area of the wall. It rises when the particles collide more often or with greater force.'],
   ['q1-knocks', 1, 3, 'Kinetic Energy', 'The Energy of Motion', 'The energy a particle has because it is moving. Temperature measures the average kinetic energy of the particles of a substance.'],
   ['q1-knocks', 1, 4, 'Maxwell–Boltzmann Distribution', 'A Spread of Speeds', 'The spread of particle speeds in a gas: a curve with a peak. Heating moves the peak to higher speeds and flattens the curve.'],
-  ['q1-knocks', 1, 6, 'Atmospheres, Kilopascals, mmHg', 'One Push, Three Scales', 'Three units of pressure: one atmosphere (atm) is 101.3 kilopascals (kPa) is 760 millimetres of mercury (mmHg).'],
+  ['q1-knocks', 1, 6, 'Atmospheres, Kilopascals, mmHg', 'One Pressure, Three Units', 'Three units of pressure: one atmosphere (atm) is 101.3 kilopascals (kPa) is 760 millimetres of mercury (mmHg).'],
   ['q1-knocks', 1, 7, 'Absolute Zero and Kelvin', 'The Coldest Possible', 'The temperature, −273.15 °C, at which particles would have no motion left to lose. The kelvin scale counts from it, so 0 K is absolute zero.'],
-  ['q1-knocks', 1, 8, 'Kinetic Molecular Theory', 'A Crowd of Moving Particles', 'A gas is a crowd of tiny particles in constant random motion, far apart, and its pressure is their knocking on the walls.'],
+  ['q1-knocks', 1, 8, 'Kinetic Molecular Theory', 'Gas as Moving Particles', 'A gas consists of tiny particles in constant random motion, far apart, and its pressure arises from their collisions with the walls.'],
   ['q2-laws', 2, 1, "Boyle's Law", 'Pressure Against Volume', 'At a fixed temperature and amount, the pressure of a gas rises as its volume falls: pressure times volume stays the same.'],
   ['q2-laws', 2, 2, 'Inversely Proportional', 'As One Falls, the Other Rises', 'Two quantities are inversely proportional when their product stays constant, so one rises by the factor the other falls.'],
   ['q2-laws', 2, 3, "Charles's Law", 'Volume Against Temperature', 'At a fixed pressure and amount, the volume of a gas is proportional to its kelvin temperature.'],
@@ -606,7 +606,7 @@ const BELLOWS = [
   ['q2-laws', 2, 7, 'Combined Gas Law', 'Three Quantities at Once', 'For a fixed amount of gas, pressure times volume over kelvin temperature is constant, so P₁V₁/T₁ = P₂V₂/T₂.'],
   ['q3-ideal', 3, 1, 'Molar Volume', 'What a Mole Fills', 'The volume of one mole of a gas: about 22.4 litres at 0 °C and 1 atm, whichever gas it is.'],
   ['q3-ideal', 3, 2, 'Gas Constant and the Ideal Gas Law', 'One Number for Every Gas', '$PV = nRT$. The gas constant $R$ is $8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$, or $0.0821\\text{ L}\\cdot\\text{atm}/(\\text{mol}\\cdot\\text{K})$, and its value depends on the units of pressure and volume.'],
-  ['q4-mixtures', 4, 1, 'Partial Pressure', 'A Gas\'s Share of the Push', 'The pressure a gas in a mixture would exert if it were alone in the container.'],
+  ['q4-mixtures', 4, 1, 'Partial Pressure', 'A Gas\'s Share of Total Pressure', 'The pressure a gas in a mixture would exert if it were alone in the container.'],
   ['q4-mixtures', 4, 1, "Dalton's Law", 'Partial Pressures Add', 'The total pressure of a mixture of gases is the sum of the partial pressures of its gases.'],
   ['q4-mixtures', 4, 3, 'Mole Fraction', 'A Share of the Moles', 'The moles of one substance in a mixture divided by the total moles. A partial pressure is the mole fraction times the total pressure.'],
   ['q5-speed', 5, 4, 'Effusion', 'Through a Pinhole', 'The escape of a gas through a very small hole. A lighter gas effuses faster because its particles move faster.'],
@@ -681,12 +681,12 @@ for (const [questId, bench, stage, term, title, body] of EMBER_REACH) {
  */
 const MIRROWEN = [
   ['q1-states', 1, 5, 'Intermolecular Forces', 'What Holds Molecules to Each Other', 'The attractions between neighbouring molecules. They are much weaker than the bonds inside a molecule, so melting or boiling pulls molecules apart and leaves each one whole.'],
-  ['q2-grip', 2, 1, 'London Dispersion Forces', 'The Grip Every Particle Has', 'A weak attraction between any two neighbouring atoms or molecules, from momentary uneven charge in their electron clouds. Larger clouds attract harder.'],
-  ['q2-grip', 2, 1, 'Polarizability', 'How Easily a Cloud Is Pushed', 'How easily an electron cloud is pushed out of shape. A larger cloud is more polarizable, so its dispersion forces are stronger.'],
+  ['q2-grip', 2, 1, 'London Dispersion Forces', 'Temporary Dipole Attractions', 'A weak attraction between any two neighbouring atoms or molecules, from momentary uneven charge in their electron clouds. Larger clouds attract harder.'],
+  ['q2-grip', 2, 1, 'Polarizability', 'How Easily an Electron Cloud Distorts', 'How easily an electron cloud is distorted by neighboring charges. A larger cloud is more polarizable, so its dispersion forces are stronger.'],
   ['q2-grip', 2, 2, 'Dipole–Dipole Forces', 'Partial Charges Pulling', 'The attraction between the partly positive end of one polar molecule and the partly negative end of its neighbour.'],
   ['q2-grip', 2, 4, 'Hydrogen Bonding', 'A Hydrogen Between Two Atoms', 'A strong dipole–dipole attraction between a hydrogen bonded to nitrogen, oxygen or fluorine and a lone pair on nitrogen, oxygen or fluorine in a neighbouring molecule.'],
   ['q2-grip', 2, 5, 'Ion–Dipole Forces', 'An Ion and the Water Around It', 'The attraction between an ion and the oppositely charged end of a polar molecule, such as a sodium ion and the oxygen end of water.'],
-  ['q3-boil', 3, 1, 'Vapor Pressure', 'The Push of the Vapour Above a Liquid', 'The pressure of the vapour over a liquid in a sealed container once it stops rising. It grows with temperature and is lower where the intermolecular forces are stronger.'],
+  ['q3-boil', 3, 1, 'Vapor Pressure', 'Pressure of Vapor Above a Liquid', 'The pressure of the vapour over a liquid in a sealed container once it stops rising. It grows with temperature and is lower where the intermolecular forces are stronger.'],
   ['q6-solution', 6, 2, 'Molarity', 'Moles in Each Litre', 'The moles of solute in one litre of solution, M = n / V.'],
   ['q6-solution', 6, 3, 'Dilution', 'Same Moles, More Water', 'Adding solvent lowers the concentration but not the moles of solute, so M₁V₁ = M₂V₂.'],
   ['q7-separate', 7, 1, 'Chromatography', 'Parts Travelling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],

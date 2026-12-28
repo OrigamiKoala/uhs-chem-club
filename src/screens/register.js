@@ -70,7 +70,7 @@ export function renderRegister(container) {
         </button>
         <p id="reg-guest-note" class="form-help" style="text-align: center; margin-top: 0.5rem;">Make an account to save progress across devices.</p>
 
-        <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
+        <div class="m-foot m-foot-center" style="text-align: center; margin-top: 1.5rem; font-size: var(--fs-detail);">
           <a href="#/login" class="link-accent">Sign in</a>
         </div>
       </div>

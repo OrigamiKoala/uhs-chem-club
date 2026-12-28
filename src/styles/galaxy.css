@@ -61,7 +61,9 @@
 }
 .galaxy-plate-line { grid-area: line; margin: 0; font-size: var(--fs-body-sm); line-height: 1.45; color: var(--text-secondary); }
 .galaxy-plate-moons { grid-area: moons; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.galaxy-plate-count { grid-area: count; font-size: var(--fs-label); }
+.galaxy-plate-count { grid-area: count; margin-top: 2px; font-size: var(--fs-label); }
+/* In a terminal the plate has no box, so it takes its distance from the chart here. */
+.in-world-terminal .galaxy-plate { margin-top: 1rem; }
 .galaxy-plate-actions { grid-area: actions; display: flex; flex-direction: column; gap: 0.4rem; align-self: end; min-width: 150px; }
 .galaxy-plate-actions > * { text-align: center; }
 
@@ -98,6 +100,6 @@
     grid-template-columns: 1fr;
     grid-template-areas: "head" "name" "line" "moons" "count" "actions";
   }
-  .galaxy-plate-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
+  .galaxy-plate-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; margin-top: 0.75rem; }
   .galaxy-plate-actions > * { flex: 1 1 40%; }
 }

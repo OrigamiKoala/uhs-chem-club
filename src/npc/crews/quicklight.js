@@ -293,8 +293,8 @@ export const CREW = Object.freeze([
         id: 'help',
         when: { beforeBench: 'q2-law' },
         ask: 'What keeps your tankers parked?',
-        say: [          'Three different liquids feed that reactor line, and nobody proved which one pushed the speed sky-high.',
-          'Test each liquid separately so my drivers know what is genuinely safe to haul.'
+        say: [          'Three different reactants flow into that reactor line, and nobody proved which one accelerated the reaction rate.',
+          'Test each reactant separately so my drivers know what is genuinely safe to haul.'
         ]
       },
       {

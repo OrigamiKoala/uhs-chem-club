@@ -413,7 +413,7 @@ export const orbital = (id, type, atom, at, { e = 0, axis = null, to = null, dir
 /** A mixing bowl: the container the orbitals are dropped in, and the fixture with a Mix button that blends them. */
 export function mixbowl(id, at, { size = { w: 92, h: 42 }, hub = 'C', label = 'Mixer', bowlH = 26, cell = 13, dy = 4, out = null } = {}) {
   const bowlW = 48;
-  const bowl = { id: `${id}-bowl`, label: 'Pan', at: { x: at.x - size.w / 2 + bowlW / 2 + 3, y: at.y + dy }, size: { w: bowlW, h: bowlH }, cell, props: { still: true } };
+  const bowl = { id: `${id}-bowl`, label: 'Tray', at: { x: at.x - size.w / 2 + bowlW / 2 + 3, y: at.y + dy }, size: { w: bowlW, h: bowlH }, cell, props: { still: true } };
   return {
     bowl,
     fixture: {

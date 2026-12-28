@@ -130,7 +130,8 @@ export function paintSurface(ctx, f, state, b) {
     ctx.setLineDash?.([3, 2]);
     ctx.beginPath(); ctx.moveTo(F.x(G.x0), F.y(wy)); ctx.lineTo(F.x(G.x1), F.y(wy)); ctx.stroke();
     ctx.setLineDash?.([]);
-    word(ctx, 'CLIMB OUT', F.x(G.x1), F.y(wy - 1.6), small, { align: 'right', color: PLATE_TEXT });
+    // With the photon's lift split, the words for the part left over stand above the line: this one goes under it.
+    word(ctx, 'CLIMB OUT', F.x(G.x1), F.y(wy + (f.props.split && s.freed ? 1.8 : -1.6)), small, { align: 'right', color: PLATE_TEXT });
   }
 }
 const PLATE_TEXT = '#dcd6cc';

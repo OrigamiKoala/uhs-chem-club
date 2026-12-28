@@ -143,7 +143,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'mole-batch',
-      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is $6.02 \\times 10^{23}$ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
+      body: 'Atoms are far too small to count one at a time, so chemists count them in moles: one mole is $6.02 \\times 10^{23}$ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
     },
     prompt: 'How many grams of oxygen hold as many atoms as the 12 g of carbon?',
     widget: { type: 'table', label: 'The bench' },
@@ -163,13 +163,13 @@ export const STAGES = [
       capacity: 32
     }),
     hints: [
-      'Use the oxygen drum and the right pan.',
-      'Watch the atom counter on the right pan as you pour oxygen.',
-      'Stop pouring when both counters show the same number of atoms.'
+      'Use the oxygen sample cylinder and the right pan.',
+      'Watch the atom counter on the right pan as you add oxygen.',
+      'Stop adding oxygen when both counters show the same number of atoms.'
     ],
     check(state) {
       const grams = state.table.zones.containers['pan-r'].contents.oxygen || 0;
-      if (grams === 0) return { ok: false, notYet: true, msg: 'Pour oxygen from the drum onto the right pan.' };
+      if (grams === 0) return { ok: false, notYet: true, msg: 'Add oxygen from the sample cylinder onto the right pan.' };
       if (grams < 16) return { ok: false, msg: 'The right counter holds fewer atoms than the 12 g of carbon on the left.' };
       if (grams > 16) return { ok: false, msg: 'The right counter holds more atoms than the 12 g of carbon on the left.' };
       return { ok: true };
@@ -177,13 +177,13 @@ export const STAGES = [
     reward: {
       log: '12 g of carbon and 16 g of oxygen each hold $6.02 \\times 10^{23}$ atoms.',
       title: 'The Mole',
-      body: '12 g of carbon and 16 g of oxygen each hold $6.02 \\times 10^{23}$ atoms: one mole of each. An oxygen atom has more mass than a carbon atom, so a mole of oxygen weighs more.'
+      body: '12 g of carbon and 16 g of oxygen each hold $6.02 \\times 10^{23}$ atoms: one mole of each. An oxygen atom has more mass than a carbon atom, so a mole of oxygen has a greater mass.'
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
   {
-    title: 'Moles in a Drum',
+    title: 'Moles in a Sample',
     briefing: {
       speaker: SPEAKER,
       see: 'moles-scoops',
@@ -198,28 +198,28 @@ export const STAGES = [
         ]
       }
     },
-    prompt: 'How many moles of water are in the 72-gram drum?',
+    prompt: 'How many moles of water are in the 72-gram sample?',
     entry: { id: 'ans', label: 'Moles of $\\ce{H2O}$', unit: 'mol' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(84, 46),
       pieces: [
-        { ...crate('w', 'WATER DRUM', { x: 15, y: 23 }, { species: 'water', grams: 72, sealed: true, note: '72.0 g' }) }
+        { ...crate('w', 'WATER SAMPLE', { x: 15, y: 23 }, { species: 'water', grams: 72, sealed: true, note: '72.0 g' }) }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Water ($\\ce{H2O}$)', at: { x: 56, y: 23 }, size: { w: 50, h: 30 }, noRun: true, props: { lines: ['molar mass of $\\ce{H2O} = 18.0\\text{ g/mol}$', 'drum mass $= 72.0\\text{ g}$'] } }
+        { id: 'plate', kind: 'plate', label: 'Water ($\\ce{H2O}$)', at: { x: 56, y: 23 }, size: { w: 50, h: 30 }, noRun: true, props: { lines: ['molar mass of $\\ce{H2O} = 18.0\\text{ g/mol}$', 'sample mass $= 72.0\\text{ g}$'] } }
       ]
     }),
     hints: [
-      'Read the drum mass and water\'s molar mass on the plate.',
+      'Read the sample mass and water\'s molar mass on the plate.',
       'Each mole of water has a mass of 18.0 g.',
-      'Follow the worked example in the briefing: divide the drum\'s mass by the molar mass.'
+      'Follow the worked example in the briefing: divide the sample\'s mass by the molar mass.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ans');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type the number of moles.' };
       if (Math.abs(v - 4) < 0.01) return { ok: true };
-      if (Math.abs(v - 72) < 0.01) return { ok: false, msg: '72 is the mass of the drum in grams, not the number of moles.' };
+      if (Math.abs(v - 72) < 0.01) return { ok: false, msg: '72 is the mass of the sample in grams, not the number of moles.' };
       if (Math.abs(v - 18) < 0.01) return { ok: false, msg: '18 g is the mass of one mole of water.' };
       return { ok: false, msg: `${v} mol of water would have a mass of ${(v * 18).toFixed(1)} g, not 72.0 g.` };
     },
@@ -228,12 +228,12 @@ export const STAGES = [
       title: 'Moles From Mass',
       body: '72 g of water at a molar mass of 18 g is 4 mol.',
       math: {
-        find: 'the moles of water in the 72 g drum',
+        find: 'the moles of water in the 72 g sample',
         key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
         steps: [
           { tex: 'M = 2(1) + 16', say: 'One water molecule is two hydrogen atoms (1 u each) and one oxygen atom (16 u), so add them.' },
           { tex: 'M = \\hl{18\\text{ g/mol}}', say: 'So one mole of water has a mass of 18 g.' },
-          { tex: 'n = \\frac{m}{M} = \\frac{\\hl{72\\text{ g}}}{\\hl{18\\text{ g/mol}}}', say: 'Divide the drum\'s mass by the mass of one mole.' },
+          { tex: 'n = \\frac{m}{M} = \\frac{\\hl{72\\text{ g}}}{\\hl{18\\text{ g/mol}}}', say: 'Divide the sample\'s mass by the mass of one mole.' },
           { tex: 'n = \\hl{4\\text{ mol}}', say: '72 g holds four 18 g portions.' }
         ]
       }
@@ -242,15 +242,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   {
-    title: 'Which Drum Holds the Most',
-    prompt: 'Which drum holds the most atoms, and which the fewest?',
+    title: 'Which Sample Holds the Most',
+    prompt: 'Which sample holds the most atoms, and which the fewest?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(124, 70),
       pieces: [
-        crate('d1', 'CARBON', { x: 0, y: 0 }, { species: 'carbon', grams: 60, note: 'drum' }),
-        crate('d2', 'OXYGEN', { x: 0, y: 0 }, { species: 'oxygen', grams: 64, note: 'drum' }),
-        crate('d3', 'HYDROGEN', { x: 0, y: 0 }, { species: 'hydrogen', grams: 6, note: 'drum' })
+        crate('d1', 'CARBON', { x: 0, y: 0 }, { species: 'carbon', grams: 60, note: 'sample' }),
+        crate('d2', 'OXYGEN', { x: 0, y: 0 }, { species: 'oxygen', grams: 64, note: 'sample' }),
+        crate('d3', 'HYDROGEN', { x: 0, y: 0 }, { species: 'hydrogen', grams: 6, note: 'sample' })
       ],
       zones: {
         slots: [{ id: 'weigh', label: 'Scale pan', at: { x: 106, y: 54 }, size: { w: 24, h: 20 } }],
@@ -263,24 +263,24 @@ export const STAGES = [
     }),
     hints: [
       'Use the scale\'s pan and the row of slots that runs from fewest atoms to most.',
-      'The heaviest drum does not always hold the most atoms, so weigh each drum first.',
-      'Compare the moles in each drum using its mass and molar mass, with the fewest on the left.'
+      'The sample with the greatest mass does not always hold the most atoms, so measure each sample first.',
+      'Compare the moles in each sample using its mass and molar mass, with the fewest on the left.'
     ],
     check(state) {
       const t = state.table;
       const order = t.zones.rail.order;
-      if (order.length < 3) return { ok: false, notYet: true, msg: 'All three drums belong on the rail. Put the drum on the scale back.' };
+      if (order.length < 3) return { ok: false, notYet: true, msg: 'All three samples belong on the rail. Put the sample on the scale back.' };
       const atoms = id => molesOf(t.pieces[id].props.species, t.pieces[id].props.grams);
       const want = ['d1', 'd2', 'd3'].sort((a, b) => atoms(a) - atoms(b));
       if (order.join() !== want.join()) {
-        return { ok: false, msg: 'The rail is not in order of how many atoms each drum holds.' };
+        return { ok: false, msg: 'The rail is not in order of how many atoms each sample holds.' };
       }
       return { ok: true };
     },
     reward: {
-      log: 'The lightest drum holds the most atoms.',
+      log: 'The sample with the least mass holds the most atoms.',
       title: 'Mass Is Not Count',
-      body: 'The lightest drum holds the most atoms, because each hydrogen atom has so little mass. Atoms are compared in moles, not grams.'
+      body: 'The sample with the least mass holds the most atoms, because each hydrogen atom has so little mass. Atoms are compared in moles, not grams.'
     }
   },
 
@@ -381,7 +381,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Read the mass of each drum and the molar masses on the plate.',
+      'Read the mass of each sample and the molar masses on the plate.',
       'Convert each element\'s mass to moles first: atoms combine in the ratio of their moles.',
       'Follow the worked example in the briefing to compare the moles of hydrogen and carbon.'
     ],
@@ -391,7 +391,7 @@ export const STAGES = [
       if (Math.abs(v - 3) < 0.01) return { ok: true };
       if (Math.abs(v - 0.25) < 0.01) return { ok: false, msg: 'That is the ratio of the grams, not of the atoms, and it is upside down.' };
       if (Math.abs(v - 4) < 0.01) return { ok: false, msg: 'That is the ratio of the grams. Carbon and hydrogen atoms do not have the same mass.' };
-      return { ok: false, msg: 'That ratio does not match the moles of hydrogen and carbon in the drums.' };
+      return { ok: false, msg: 'That ratio does not match the moles of hydrogen and carbon in the samples.' };
     },
     reward: {
       log: '2.0 mol carbon, 6.0 mol hydrogen: 3 hydrogen for each carbon.',
@@ -457,11 +457,11 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Nobody can count atoms, so everybody weighs them instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of: $6.02 \\times 10^{23}$ of them.'
+      body: 'Nobody can count atoms directly, so chemists measure their mass instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of: $6.02 \\times 10^{23}$ of them.'
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'If there are 72 grams of water and each mole has a mass of 18 grams, then there are 4 moles of water. The molar mass connects the mass on the balance to the particle count in the recipe.'
+      body: 'If there are 72 grams of water and each mole has a mass of 18 grams, then there are 4 moles of water. The molar mass connects the mass on the balance to the particle count in the chemical formula.'
     }
   ]
 };

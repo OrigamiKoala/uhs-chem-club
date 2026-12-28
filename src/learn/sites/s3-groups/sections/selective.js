@@ -57,11 +57,11 @@ export default {
       misses: [
         { when: { step: 0, from: 'p.O1:lp' }, msg: 'Oxygen has pairs to give too, but it pulls harder on them than its rival on the other side of the ring does.' },
         { when: { step: 0, to: 'y.O2' }, msg: 'The group leaves in the second step. First the pi pair of the carbonyl moves up on to oxygen.' },
-        { when: { step: 1, to: 'p.N1' }, msg: 'That pushes the newcomer back out. Compare how well the two groups on that carbon leave.' },
+        { when: { step: 1, to: 'p.N1' }, msg: 'That displaces the newcomer back out. Compare how well the two groups on that carbon leave.' },
         { when: lonely(/^y\.C[23]$/), msg: FIVE },
         { when: lonely(/h\d+$/), msg: TWOH }
       ],
-      hints: ['Look at the two groups on the ring that have a lone pair.', 'Compare how strongly each atom holds its pair.', 'The atom that holds its pair more loosely attacks, a group is pushed out, and that ion then takes the extra proton.'],
+      hints: ['Look at the two groups on the ring that have a lone pair.', 'Compare how strongly each atom holds its pair.', 'The atom that holds its pair more loosely attacks, a group is displaced, and that ion then takes the extra proton.'],
       reward: { text: 'Nitrogen attacked, because it holds its pair more loosely than oxygen does. The product is an amide, and its $\\ce{OH}$ is untouched. It is sold for fever and pain.' },
       slips: [{ payload: { arrows: add('p.O1', 'y.C2', 'y.O1') } }, { payload: { arrows: [{ from: 'p.N1:lp', to: 'y.C2' }] } }, { step: 1, payload: { arrows: [{ from: 'y.O1:lp', to: 'y.C2-y.O1' }, { from: 'y.C2-p.N1', to: 'p.N1' }] } }]
     },
@@ -129,7 +129,7 @@ export default {
       misses: [
         { when: { step: 0, to: 'a.C6' }, msg: 'That is the acetal. Its carbon is crowded, and neither oxygen leaves unless acid has given it a proton.' },
         { when: { step: 0, to: 'w.O1h1' }, msg: 'Fluoride is only a weak base. Look for the atom it makes a very strong bond with.' },
-        { when: p => p.arrows.some(a => /^a\.C[123]$/.test(a.to)), msg: 'That would send out one of the small carbon groups or pair with carbon. The group that leaves has to be the one with oxygen.' },
+        { when: p => p.arrows.some(a => /^a\.C[123]$/.test(a.to)), msg: 'That would displace one of the small carbon groups or pair with carbon. The group that leaves has to be the one with oxygen.' },
         { when: lonely(/^a\.Si1$/), msg: 'The cover is still joined to oxygen. That bond has to break, and its pair has to go somewhere.' },
         { when: lonely(/h\d+$/), msg: TWOH }
       ],

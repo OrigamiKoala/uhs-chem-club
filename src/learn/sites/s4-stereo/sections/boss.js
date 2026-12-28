@@ -71,7 +71,7 @@ export default {
         { when: { choice: 'b' }, msg: 'There boron would have come in on the side of the large group.' },
         { when: { choice: 'd' }, msg: 'That has $\\ce{OH}$ on the more branched carbon. Boron joins the end with more room.' }
       ],
-      hints: ['Decide which carbon of the double bond boron joins.', 'Then compare the two faces of the ring, with the large group on one of them.', 'Boron and hydrogen come to the open face together, which pushes the $\\ce{CH3}$ group to the other one.'],
+      hints: ['Decide which carbon of the double bond boron joins.', 'Then compare the two faces of the ring, with the large group on one of them.', 'Boron and hydrogen add to the open face together, placing the $\\ce{CH3}$ group on the opposite face.'],
       reward: { text: 'Boron took the carbon with more room, on the face away from the large group, with hydrogen beside it on the same face. The end, the face and the form are all settled in one step.' },
       slips: [{ payload: { choice: 'a' } }, { payload: { choice: 'b' } }, { payload: { choice: 'd' } }]
     }

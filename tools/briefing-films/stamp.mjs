@@ -46,3 +46,22 @@ export function staleReason(id, stamps) {
   if (had.timing !== now.timing) return 'its shot lengths (src/ui/cutscene/films.json) have changed';
   return null;
 }
+
+/* ---- The page loops (`make-loops.mjs`): short silent videos at the top of a page and in Vess's dialogue. ---- */
+const loopSpec = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/loops.json'), 'utf8'));
+export const LOOPS = loopSpec.loops;
+export const LOOP_FPS = loopSpec.fps;
+export const LOOP_DIR = path.join(ROOT, 'public/loops');
+export const LOOP_STAMPS = path.join(LOOP_DIR, 'loops.lock.json');
+export const readLoopStamps = () => (fs.existsSync(LOOP_STAMPS) ? JSON.parse(fs.readFileSync(LOOP_STAMPS, 'utf8')) : {});
+export const loopStamp = id => ({ shot: sha(fs.readFileSync(path.join(here, 'loops', `${LOOPS[id].shot.split(':')[0]}.py`))), entry: sha(JSON.stringify(LOOPS[id])) });
+
+/** Why the loop must be made again, or null when it is current. */
+export function loopStale(id, stamps) {
+  const had = stamps[id];
+  if (!had || !fs.existsSync(path.join(LOOP_DIR, `${id}.mp4`))) return 'it has not been made';
+  const now = loopStamp(id);
+  if (had.shot !== now.shot) return `its shot file (tools/briefing-films/loops/${LOOPS[id].shot.split(':')[0]}.py) has changed`;
+  if (had.entry !== now.entry) return 'its entry in src/ui/loops.json has changed';
+  return null;
+}

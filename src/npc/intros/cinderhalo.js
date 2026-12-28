@@ -30,7 +30,7 @@ export const INTROS = {
   },
   'q5-half-gone': {
     prop: { kind: 'jars', opts: { colors: [0x8c8a72, 0x5d8db0, 0xb8b29a] }, effects: [{ kind: 'plume', at: 'top', color: 0xd8e0d8, opacity: 0.14, rise: 0.3, spread: 0.3 }] },
-    steps: walkUp('cinderhalo-ranger', 'We recovered these jars from the shuttered camp downrange.')
+    steps: walkUp('cinderhalo-ranger', 'We recovered these sample vials from the shuttered camp downrange.')
   },
   'q6-shortfall': {
     prop: { kind: 'shieldCask', effects: [{ kind: 'glow', part: 'skin', max: 1.15 }, { kind: 'plume', at: 'top', color: 0xffffff, opacity: 0.2, rise: 0.8, spread: 0.45 }] },

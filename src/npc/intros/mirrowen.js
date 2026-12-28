@@ -14,7 +14,7 @@ export const SYMPTOM = {
 export const INTROS = {
   'q1-states': {
     prop: { kind: 'iceboat', effects: [{ kind: 'plume', at: 'top', color: 0xeef6ff, opacity: 0.2, rise: 0.4, spread: 0.65 }] },
-    steps: cloaked('mirrowen-dockwatch', 'Someone crouched beside the skiff pouring from a dark flask.', null)
+    steps: cloaked('mirrowen-dockwatch', 'Someone crouched beside the skiff emptying a dark flask into the water.', null)
   },
   'q2-grip': {
     prop: { kind: 'crystal', opts: { color: 0xb6d8ee, cracked: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xeef6ff, opacity: 0.18, rise: 0.28, spread: 0.3 }] },

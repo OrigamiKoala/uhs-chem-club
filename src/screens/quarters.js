@@ -47,15 +47,14 @@ export function renderQuarters(container) {
 
   const terminalHeaderMarkup = isT4 ? `
     <div class="terminal-header">
-      <div>
-        <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">PROFILE</h2>
+      <h2 class="section-title" style="font-size: var(--fs-heading); margin: 0;">Profile</h2>
+      <div class="case-terminal-keys">
+        <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Field Manual</button>
+        <button type="button" id="close-quarters-terminal-btn" class="terminal-close-btn">CLOSE</button>
       </div>
-      <button type="button" id="close-quarters-terminal-btn" class="terminal-close-btn">CLOSE</button>
     </div>
   ` : pageHeader({
-    art: '/art/quarters.jpg',
-    scene: 'airlock_loop',
-    artAlt: '',
+    scene: 'quarters_loop',
     title: 'Profile',
     actions: `
       <div style="display: flex; gap: 0.5rem; align-items: center;">
@@ -69,17 +68,12 @@ export function renderQuarters(container) {
     <div class="${isT4 ? 'in-world-terminal quarters-terminal m-screen m-quarters' : 'screen-container m-screen m-quarters'}" ${isT4 ? '' : 'style="max-width: 900px;"'}>
       ${terminalHeaderMarkup}
 
-      ${isT4 ? `
-        <div style="margin-bottom: 1rem; text-align: right;">
-          <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual (${manual.earned}/${manual.total})</button>
-        </div>
-      ` : ''}
-
       <div class="m-grid-1 quarters-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
         <!-- Left: Avatar & Dossier -->
-        <div class="holo-card quarters-dossier" style="text-align: center;">
-          <div class="quarters-avatar" style="width: 126px; height: 126px; margin: 0 auto 1.25rem; background: var(--plate-100); border: 1px solid var(--border-durasteel); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 14px rgba(0,0,0,0.9);">
-            <svg viewBox="0 0 100 100" width="90" height="90">
+        <div class="holo-card quarters-dossier">
+          <div class="quarters-id">
+          <div class="quarters-avatar" style=" background: var(--plate-100); border: 1px solid var(--border-durasteel); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 14px rgba(0,0,0,0.9);">
+            <svg viewBox="0 0 100 100" width="66" height="66">
               <circle cx="50" cy="45" r="28" fill="#1f1d1a" stroke="#393430" stroke-width="2"/>
               <ellipse cx="50" cy="46" rx="20" ry="14" fill="${avatar.visor === 'gold' ? '#c39a63' : avatar.visor === 'green' ? '#6f8f3f' : '#9c5423'}" opacity="0.85"/>
               <path d="M 38 40 Q 50 36 62 40" stroke="rgba(233,224,208,0.25)" stroke-width="1.5" fill="none"/>
@@ -87,20 +81,23 @@ export function renderQuarters(container) {
             </svg>
           </div>
 
-          <div class="nameplate-plate ${esc(userLoadout.nameplate || 'default')}" style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 0; margin-bottom: 0.35rem;">
+          <div class="quarters-who">
+          <div class="nameplate-plate ${esc(userLoadout.nameplate || 'default')}" style="display: inline-block; padding: ${(userLoadout.nameplate || 'default') === 'default' ? '0' : '0.3rem 0.8rem'}; border-radius: 0; margin-bottom: 0.35rem;">
             <div class="m-wrap" style="font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-bright); text-shadow: var(--engrave);">
               ${esc(p.display_name || 'Player')}
             </div>
           </div>
-          <div class="eyebrow" style="color: var(--accent-amber); margin-bottom: 0.75rem;">
+          <div class="eyebrow" style="color: var(--accent-amber);">
             ${esc(session.team?.name || session.team?.team_id || 'Unassigned')} Guild ${userLoadout.title ? `· <span style="color: var(--accent-gold);">${esc(userLoadout.title)}</span>` : ''}
           </div>
 
           ${bg ? `
-            <div style="margin-bottom: 0.75rem;">
+            <div style="margin-top: 0.5rem;">
               <span class="tag warn">${esc(bg.name)}</span>
             </div>
           ` : ''}
+          </div>
+          </div>
 
           ${trinket ? `
             <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold); margin-bottom: 1.25rem;">
@@ -131,7 +128,7 @@ export function renderQuarters(container) {
 
           <div style="margin-bottom: 1.25rem;">
             <label class="form-label" for="select-nameplate" style="font-size: var(--fs-small);">Nameplate Finish</label>
-            <select id="select-nameplate" class="form-select" style="margin-bottom: 0.75rem;">
+            <select id="select-nameplate" class="form-select" style="margin-bottom: 1rem;">
               <option value="default" ${userLoadout.nameplate === 'default' ? 'selected' : ''}>Default</option>
               ${nameplateReqs.map(r => `
                 <option value="${esc(r.id)}" ${userLoadout.nameplate === r.id ? 'selected' : ''}>${esc(r.name)}${r.source?.level ? ` (Lvl ${r.source.level})` : ''}</option>
@@ -146,16 +143,16 @@ export function renderQuarters(container) {
               `).join('')}
             </select>
 
-            <button type="button" id="save-loadout-btn" class="btn-primary" style="width: 100%; margin-bottom: 1.25rem;">Save Loadout</button>
+            <button type="button" id="save-loadout-btn" class="btn-primary" style="width: 100%;">Save Loadout</button>
           </div>
 
           <!-- Rename Form -->
           <div style="border-top: 1px solid var(--border-durasteel); padding-top: 1rem;">
             <h3 class="section-title" style="font-size: var(--fs-body-sm); margin-bottom: 0.75rem;">Display Name</h3>
             <form id="rename-form">
-              <div class="form-group" style="margin-bottom: 0.5rem;">
+              <div class="form-group">
                 <input type="text" id="new-display-name" class="form-input" minlength="3" maxlength="20" required autocapitalize="off" placeholder="New display name">
-                <span class="form-help" id="rename-help" style="font-size: var(--fs-label);">3–20 chars · letters, numbers, space, - _</span>
+                <span class="form-help" id="rename-help">3–20 chars · letters, numbers, space, - _</span>
               </div>
               <div id="rename-error" class="form-banner hidden" role="alert"></div>
               <button type="submit" id="rename-btn" class="btn-secondary" style="width: 100%;">Update Name</button>
@@ -165,7 +162,7 @@ export function renderQuarters(container) {
       </div>
 
       <!-- Section: Commendations Board -->
-      <div class="glass-panel quarters-section" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+      <div class="quarters-section">
         <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
             <h2 class="section-title" style="margin: 0;">Badges</h2>
@@ -189,7 +186,7 @@ export function renderQuarters(container) {
                     const earned = earnedCommendations.includes(comm.id);
                     const isPinned = pinnedPlates.includes(comm.id);
                     return `
-                      <div style="display: flex; flex-direction: column; justify-content: space-between; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 0; padding: 0.75rem;">
+                      <div style="display: flex; flex-direction: column;">
                         ${renderCommendationPlate({ commendation: comm, earned })}
                         ${earned ? `
                           <div style="margin-top: 0.5rem; text-align: right;">

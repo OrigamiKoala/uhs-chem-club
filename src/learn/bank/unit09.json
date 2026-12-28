@@ -372,7 +372,7 @@
         {
           "id": "q1-handover#b1",
           "quest": "q1-handover",
-          "question": "Ammonia, $\\ce{NH3}$, is poured into water and forms $\\ce{NH4+}$ and $\\ce{OH-}$. What did the ammonia do?",
+          "question": "Ammonia, $\\ce{NH3}$, is dissolved in water and forms $\\ce{NH4+}$ and $\\ce{OH-}$. What did the ammonia do?",
           "options": [
             {
               "id": "a",
@@ -688,7 +688,7 @@
         {
           "id": "q6-titrate#b2",
           "quest": "q6-titrate",
-          "question": "A weak acid is titrated, and the pH reads 4.80 when half of the base needed to reach the equivalence point has been poured. What is the pKa of the acid?",
+          "question": "A weak acid is titrated, and the pH reads 4.80 when half of the base needed to reach the equivalence point has been added. What is the pKa of the acid?",
           "options": [
             {
               "id": "a",
@@ -718,7 +718,7 @@
         "setup": "A 20.00 mL sample of hydrochloric acid needs 16.0 mL of 0.150 M sodium hydroxide to reach its equivalence point. What is the concentration of the acid?",
         "steps": [
           {
-            "say": "How many moles of sodium hydroxide were poured? Use litres for the volume.",
+            "say": "How many moles of sodium hydroxide were added? Use litres for the volume.",
             "kind": "number",
             "answer": 0.0024,
             "calc": "0.150*0.0160",
@@ -728,7 +728,7 @@
             "explain": "0.150 mol/L times 0.0160 L is 0.00240 mol."
           },
           {
-            "say": "At the equivalence point, how does the amount of hydrochloric acid compare with the base poured?",
+            "say": "At the equivalence point, how does the amount of hydrochloric acid compare with the base added?",
             "kind": "choice",
             "options": [
               {
@@ -769,7 +769,7 @@
             "explain": "0.00240 mol in 0.02000 L is 0.120 mol/L."
           }
         ],
-        "finish": "At the equivalence point the amount of base poured equals the amount of acid, so divide that amount by the volume of the sample."
+        "finish": "At the equivalence point the amount of base added equals the amount of acid, so divide that amount by the volume of the sample."
       }
     },
     "q7-buffer": {
@@ -777,7 +777,7 @@
         {
           "id": "q7-buffer#b1",
           "quest": "q7-buffer",
-          "question": "A flask holds 0.10 M acetic acid and 0.10 M acetate. A little strong acid is poured in and the pH barely moves. What took up the acid?",
+          "question": "A flask holds 0.10 M acetic acid and 0.10 M acetate. A small volume of strong acid is added and the pH barely moves. What reacted with the added acid?",
           "options": [
             {
               "id": "a",
@@ -1170,7 +1170,7 @@
         "id": "boss-leach#w",
         "quest": "boss-leach",
         "title": "pH of a Weak Base Solution",
-        "setup": "A bottle holds a 0.150 M aqueous solution of ammonia, $\\ce{NH3}$, at $25^\\circ\\text{C}$. Ammonia is a weak base with Kb = $1.80 \\times 10^{-5}$. Find the hydroxide concentration $[\\ce{OH-}]$, pOH, pH, and percent ionization. (Kw = $1.00 \\times 10^{-14}$)",
+        "setup": "A flask holds a 0.150 M aqueous solution of ammonia, $\\ce{NH3}$, at $25^\\circ\\text{C}$. Ammonia is a weak base with Kb = $1.80 \\times 10^{-5}$. Find the hydroxide concentration $[\\ce{OH-}]$, pOH, pH, and percent ionization. (Kw = $1.00 \\times 10^{-14}$)",
         "steps": [
           {
             "say": "Which equilibrium reaction and expression represent the base dissociation of ammonia in water?",

@@ -36,9 +36,8 @@ export function renderLearn(container) {
   container.innerHTML = `
     <div class="screen-container m-screen m-learn">
       ${pageHeader({
-        art: '/art/starmap.jpg',
         scene: 'starmap_loop',
-        artAlt: '',
+        loop: 'learn',
         title: 'Learn',
         actions: `
           <a href="#/briefing" class="btn-secondary m-tap learn-head-link">Briefing</a>

@@ -34,7 +34,7 @@ export const INTROS = {
   },
   'q6-shape': {
     prop: { kind: 'gasRig', opts: { frost: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.15, 1], speed: 1.4, opacity: 0.42 }, { kind: 'needle', from: 0.7, to: -0.7 }] },
-    steps: walkUp('ligar-carter', 'Both valves feed from the same fractured manifold.', { speed: 1.5 })
+    steps: walkUp('ligar-carter', 'Both valves draw from the same fractured manifold.', { speed: 1.5 })
   },
   'q7-polarity': {
     prop: { kind: 'crystal', opts: { color: 0x7098c8, cracked: false }, effects: [{ kind: 'sparks', at: 'crack', color: 0xcca56e }] },

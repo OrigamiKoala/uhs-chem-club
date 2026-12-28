@@ -41,7 +41,7 @@ import { ATOMS_KIT, SCOPE_KINDS, symOfKind } from './atoms.js';
 import { CARDS_KIT } from './cards.js';
 import { planPour, packBin } from '../../engine/assay.js';
 import { TINTS } from '../../engine/scope.js';
-import { PLATE_COLORS, plateText } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, fitText } from '../../engine/plates.js';
 import { BUILTIN_TOOLS } from '../tools.js';
 import { gliding } from '../glide.js';
 import { since, memOf } from './lantern-scene.js';
@@ -265,13 +265,7 @@ function frame(ctx, x0, y0, w, h, fill, lit) {
   ctx.lineWidth = 1;
 }
 
-function fitted(ctx, text, x, y, maxW, o) {
-  ctx.font = `${o.weight || 500} ${o.size}px "JetBrains Mono", "Quantico", monospace`;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = o.color || PLATE_COLORS.text;
-  ctx.fillText(text, x, y, maxW);
-}
+const fitted = fitText;
 
 function paintSample(ctx, p, state, o) {
   const hw = SAMPLE_RECT.hw * o.sc;
@@ -484,7 +478,7 @@ function paintCoder(ctx, f, state, b) {
   if (!sample || !sample.props.poured) return;
   bins.forEach((bn, i) => {
     const code = read[i];
-    plateText(ctx, code ? `bin ${i + 1}: ${code}` : `bin ${i + 1}`, b.x0 + 2 * sc, b.y0 + (11.4 + i * 3.2) * sc, { size, weight: code ? 700 : 500, color: code ? PLATE_COLORS.phosphor : PLATE_COLORS.dim });
+    plateText(ctx, code ? `channel ${i + 1}: ${code}` : `channel ${i + 1}`, b.x0 + 2 * sc, b.y0 + (11.4 + i * 3.2) * sc, { size, weight: code ? 700 : 500, color: code ? PLATE_COLORS.phosphor : PLATE_COLORS.dim });
   });
 }
 
@@ -668,7 +662,7 @@ function paintScoops(ctx, f, read, b, top, bottom) {
     }
     plateText(ctx, `${weightText(per * fill)} g`, cx, by + bowlH * 0.95, { size: Math.max(6, Math.round(1.7 * sc)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: pitch * 0.96 });
   }
-  plateText(ctx, 'Each full scoop: 6.02 × 10²³ atoms', b.x0 + w / 2, bottom, { size: Math.max(7, Math.round(2.0 * sc)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 3 * sc });
+  plateText(ctx, 'Each 1 mol sample: 6.02 × 10²³ atoms', b.x0 + w / 2, bottom, { size: Math.max(7, Math.round(2.0 * sc)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 3 * sc });
 }
 
 /** The k-th ball of a seven-ball heap (four, then two, then one), as an offset from the heap's foot for balls of radius r. */
@@ -758,7 +752,7 @@ function paintScale(ctx, f, state, b) {
   const size = Math.max(8, Math.round(2.4 * sc));
   const unit = read.unit === 'g' ? 'g' : '';
   const scoops = Boolean(f.props.scoops);
-  plateText(ctx, read.empty ? 'WEIGHT 0' : `WEIGHT ${weightText(read.weight)}${unit ? ` ${unit}` : ''}`, b.x0 + 2 * sc, b.y0 + h * (scoops ? 0.3 : 0.5), { size, weight: 700, color: read.empty ? PLATE_COLORS.dim : PLATE_COLORS.text });
+  plateText(ctx, read.empty ? 'MASS 0' : `MASS ${weightText(read.weight)}${unit ? ` ${unit}` : ''}`, b.x0 + 2 * sc, b.y0 + h * (scoops ? 0.3 : 0.5), { size, weight: 700, color: read.empty ? PLATE_COLORS.dim : PLATE_COLORS.text });
   if (scoops) paintScoops(ctx, f, read, b, b.y0 + h * 0.42, b.y0 + h * 0.9);
   if (f.props.counter) {
     plateText(ctx, `${f.props.counter.label || 'ATOMS'} ${read.empty || read.crate?.props.sealed ? ', ' : countText(read.particles)}`, b.x0 + 2 * sc, b.y0 + h * 0.74, { size: Math.max(7, Math.round(2.1 * sc)), weight: 700, color: PLATE_COLORS.dust });
@@ -808,7 +802,7 @@ function paintSpectrum(ctx, f, b) {
     ctx.fillRect(x - bw / 2, yOf(p.pct), bw, base - yOf(p.pct));
     plateText(ctx, String(p.mass), x, base + 3.2 * sc, { size, align: 'center', base: 'middle', weight: 700, color: PLATE_COLORS.text });
   }
-  plateText(ctx, 'weight of one atom', (left + right) / 2, b.y1 - 2.6 * sc, { size: Math.max(7, size - 1), align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+  plateText(ctx, 'mass of one atom', (left + right) / 2, b.y1 - 2.6 * sc, { size: Math.max(7, size - 1), align: 'center', base: 'middle', color: PLATE_COLORS.dust });
 }
 
 function paintMixer(ctx, f, state, b) {
@@ -825,16 +819,16 @@ function paintMixer(ctx, f, state, b) {
 /** "Tip Sample": the planner pours it, and the sample remembers what landed. */
 function tip(state, f) {
   const sample = sampleIn(state, f.props.slot);
-  if (!sample) return { noop: 'There is no sample in the chute.' };
-  if (sample.props.sealed) return { noop: 'A sealed sample cannot be tipped.' };
-  if (sample.props.poured) return { noop: 'That sample has been tipped already.' };
+  if (!sample) return { noop: 'There is no sample in the inlet.' };
+  if (sample.props.sealed) return { noop: 'A sealed sample cannot be opened.' };
+  if (sample.props.poured) return { noop: 'That sample has been loaded already.' };
   return { stamp: { [sample.id]: { poured: true, landed: pourOf(sample).totals } } };
 }
 
 /** "Read Code": the element of the bin the dial names, written on the sample. */
 function readCode(state, f) {
   const sample = sampleIn(state, state.fixtures[f.props.assay].props.slot);
-  if (!sample || !sample.props.poured) return { noop: 'Tip a sample into the chute first.' };
+  if (!sample || !sample.props.poured) return { noop: 'Load a sample into the inlet first.' };
   const i = f.dials.bin.value - 1;
   // A bin may carry its own code (a sample of two elements reads two names); else the sample's one code answers for all.
   const code = binsOf(sample)[i]?.code || sample.props.code;
@@ -846,8 +840,8 @@ function readCode(state, f) {
 function weigh(state, f) {
   if (f.noRun) return null;
   const read = scaleRead(state, f.id);
-  if (!read.crate) return { noop: 'There is nothing on the scale to weigh.' };
-  if (read.crate.props.goods) return { noop: 'The scale reads its own dial; nothing to log.' };
+  if (!read.crate) return { noop: 'There is nothing on the balance to measure.' };
+  if (read.crate.props.goods) return { noop: 'The balance reads its own dial; nothing to log.' };
   return { x: speciesMass(read.crate.props.species), y: read.weight, label: read.crate.label };
 }
 
@@ -945,8 +939,8 @@ export function balanceTable({
     pieces: [{ ...refCrate, fixed: true, zone: 'container:pan-l' }, ...(extra.pieces || [])],
     zones: {
       containers: [
-        pan('pan-l', refCrate.props.sealed ? 'Crate pan' : 'Reference pan', { x: balanceAt.x - balanceW * 0.34, y: pansY }, { size: panSize }),
-        pan('pan-r', 'Pour pan', { x: balanceAt.x + balanceW * 0.34, y: pansY }, { size: panSize, capacity }),
+        pan('pan-l', refCrate.props.sealed ? 'Sample pan' : 'Reference pan', { x: balanceAt.x - balanceW * 0.34, y: pansY }, { size: panSize }),
+        pan('pan-r', 'Transfer pan', { x: balanceAt.x + balanceW * 0.34, y: pansY }, { size: panSize, capacity }),
         { id: 'drum', label: drum.label, at: { x: balanceAt.x, y: pansY }, size: { w: drumW, h: panSize.h }, capacity: drum.amount, contents: { [drum.what]: drum.amount } }
       ],
       ...(extra.zones || {})

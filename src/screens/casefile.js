@@ -45,7 +45,7 @@ function manifestMarkup() {
   }).join('');
   return `
     <section class="case-manifest">
-      <h3 class="case-manifest-title">${esc(MANIFEST.title)}</h3>
+      <h2 class="case-manifest-title">${esc(MANIFEST.title)}</h2>
       <p class="case-manifest-struck">${esc(MANIFEST.struck)}</p>
       <ol class="case-manifest-rows">${rows}</ol>
     </section>
@@ -124,7 +124,6 @@ export function renderCaseFile(container) {
       </div>
     </div>
   ` : pageHeader({
-    art: '/art/comms.jpg',
     title: 'Briefing',
     actions: `
       ${statRow([
@@ -150,7 +149,7 @@ export function renderCaseFile(container) {
 
     return `
       <section class="holo-card case-act${solved ? ' is-solved' : ''}">
-        <h3 class="case-act-question">${esc(act.question)}</h3>
+        <h2 class="case-act-question">${esc(act.question)}</h2>
 
         <div class="case-clues">
           ${actClues.map(clue => {
@@ -170,7 +169,7 @@ export function renderCaseFile(container) {
 
         ${actMessages.length ? `
           <div class="case-block">
-            <h4 class="case-section-label">Messages</h4>
+            <h3 class="case-section-label">Messages</h3>
             ${actMessages.map(beat => `
               <div class="case-message">
                 <div class="case-message-from">${esc(beat.speaker)} · ${esc(beat.title)}</div>
@@ -182,7 +181,7 @@ export function renderCaseFile(container) {
 
         ${actPins.length ? `
           <div class="case-block">
-            <h4 class="case-section-label">Bench Notes (${actPins.length})</h4>
+            <h3 class="case-section-label">Bench Notes (${actPins.length})</h3>
             ${actPins.map(p => `
               <div class="case-pin">
                 ${p.ask ? `<div class="case-pin-ask">${esc(p.ask)}</div>` : ''}

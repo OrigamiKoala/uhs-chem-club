@@ -10,7 +10,7 @@ export default {
     {
       idea: 'molmass', title: 'The Whole Molecule', kind: 'spectrum',
       lead: [
-        { text: 'A mass spectrometer knocks one electron out of a molecule. What is left is the **molecular ion**. It has a mass of almost the same as the molecule and has a charge of $1+$.', mols: { m: 'CCO' }, view: 'drawing' },
+        { text: 'A mass spectrometer ejects one electron from a molecule. What is left is the **molecular ion**. It has almost the same mass as the molecule and a charge of $1+$.', mols: { m: 'CCO' }, view: 'drawing' },
         { text: 'The instrument sorts ions by mass divided by charge, **m/z**. At a charge of $1+$ that number is the mass of the ion. Peaks further left are pieces of the molecule.', mols: { m: 'CCO' }, view: 'drawing', panel: 'spectrum', spectrum: { of: 'CCO', mass: { peaks: '27:22 29:30 31:100 45:52 46:22', range: [20, 60] }, notes: { m46: 'molecular ion' }, ring: ['m46'] } },
         { text: 'About one carbon in a hundred is $\\ce{^{13}C}$, one unit heavier. Molecules that hold one give a small peak just to the right of the molecular ion. The molecular ion is the peak of the common isotopes.', mols: { m: 'C1=CC=CC=C1' }, view: 'drawing', panel: 'spectrum', spectrum: { of: 'C1=CC=CC=C1', mass: { peaks: '50:16 51:19 52:19 77:14 78:100 79:6.5', range: [40, 90], show: [79] }, notes: { m78: 'molecular ion' }, ring: ['m79'] } }
       ],
@@ -47,10 +47,10 @@ export default {
       answer: { sites: ['c.C1'] },
       misses: [
         { when: { site: 'a.C1' }, msg: 'Twelve hydrogens add nearly 0.1, so that one has a mass of 88.0888.' },
-        { when: { site: 'b.C1' }, msg: 'Its two oxygens each weigh a little under 16, so that one weighs 88.0524.' },
-        { when: () => true, msg: 'Twelve hydrogens and two nitrogens all weigh a little over a whole number. That one has a mass of 88.1000.' }
+        { when: { site: 'b.C1' }, msg: 'Its two oxygens each have a mass slightly under 16 u, so that one has a mass of 88.0524 u.' },
+        { when: () => true, msg: 'Twelve hydrogens and two nitrogens all have masses slightly over a whole number. That one has a mass of 88.1000 u.' }
       ],
-      hints: ['Look at the table for which atoms weigh a little more than a whole number, and which a little less.', 'Compare how many hydrogens each molecule has, since they add most to the decimals.', 'Write each formula, then add up only the parts after the decimal point.'],
+      hints: ['Look at the table for which atoms have a mass slightly above a whole number, and which slightly below.', 'Compare how many hydrogens each molecule has, since they add most to the decimals.', 'Write each formula, then add up only the parts after the decimal point.'],
       reward: {
         text: 'Only $\\ce{C3H8N2O}$ adds up to 88.0637. A precise mass gives the formula.',
         math: { find: 'the exact mass of $\\ce{C3H8N2O}$', steps: [{ tex: '3(12.0000) + 8(1.0078) + 2(14.0031) + 15.9949', say: 'Multiply the mass of each atom by how many of them there are.' }, { tex: '\\hl{36.0000 + 8.0624 + 28.0062 + 15.9949}', say: 'Work out each product.' }, { tex: '\\hl{88.0635}', say: 'Add them. It is off the measured 88.0637 only by rounding, and the next nearest formula is off by 0.011.' }] }
@@ -119,7 +119,7 @@ export default {
         { when: { site: 'a.C1-a.C2' }, msg: 'Breaking there takes off 15 and leaves 57, with the charge on a carbon beside no oxygen.' },
         { when: () => true, msg: 'That is a double bond. Breaking it would take off only the oxygen, 16.' }
       ],
-      hints: ['Look at the molecular ion and take the mass of the fragment from it.', 'Compare the mass that left with the groups on each side of the carbonyl.', 'The piece that left weighs 29, and the piece that stayed holds the carbonyl.'],
+      hints: ['Look at the molecular ion and take the mass of the fragment from it.', 'Compare the mass that left with the groups on each side of the carbonyl.', 'The neutral fragment that left has a mass of 29 u, and the ion that stayed holds the carbonyl.'],
       reward: { text: 'The bond let go of $\\ce{C2H5}$, 29. What stayed is the carbonyl with one $\\ce{CH3}$, at 43, a positive ion that oxygen shares a pair with.' },
       slips: [{ payload: { sites: ['a.C3-a.C4'] } }, { payload: { sites: ['a.C1-a.C2'] } }, { payload: { sites: ['a.C3-a.O1'] } }]
     },

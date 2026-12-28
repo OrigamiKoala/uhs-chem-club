@@ -65,7 +65,7 @@ export const UNIT_06 = {
     {
       id: 'q5-crossing',
       title: 'Phase Changes',
-      line: 'Pour heat in and the temperature stops moving. Find out where it went.',
+      line: 'Add heat and the temperature stops rising. Find out where the energy went.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -74,7 +74,7 @@ export const UNIT_06 = {
     {
       id: 'q6-solution',
       title: 'Solutions and Solubility',
-      line: 'A solid goes missing and is still in the jar.',
+      line: 'A solid dissolves and remains in the flask.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',

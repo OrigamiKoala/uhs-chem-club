@@ -6,6 +6,6 @@ import { addTourText } from '../tour.js';
 addTourText({
   'ph:phburette': {
     title: 'Burette and flask', dials: false,
-    text: 'Hold the burette button to pour; let go to stop. Undo reverses the last addition.'
+    text: 'Hold the burette button to dispense; let go to stop. Undo reverses the last addition.'
   }
 }, {});

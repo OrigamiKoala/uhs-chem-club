@@ -466,7 +466,7 @@
         {
           "id": "boss-core#b1",
           "quest": "boss-core",
-          "question": "Control rods in a reactor absorb neutrons. Why does pushing them further in slow the chain reaction?",
+          "question": "Control rods in a reactor absorb neutrons. Why does inserting them further into the core slow the chain reaction?",
           "options": [
             {
               "id": "a",

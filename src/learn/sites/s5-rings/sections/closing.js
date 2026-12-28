@@ -14,7 +14,7 @@ export default {
         { text: 'Rings of five and six close fastest. A shorter chain has to make a strained ring. The ends of a longer chain seldom meet.', mols: { m: 'C1CCNCC1' }, cloud: false }
       ],
       mols: { a: 'BrCCC(=O)[O-]', b: 'BrCCCC(=O)[O-]', c: 'BrCCCCCCC(=O)[O-]' },
-      prompt: 'In each ion a negative oxygen can push out the bromine. Which ion closes into a ring fastest?',
+      prompt: 'In each ion a negative oxygen can displace the bromine. Which ion closes into a ring fastest?',
       answer: { sites: ['b.Br1'] },
       misses: [
         { when: { site: 'a.Br1' }, msg: 'Count that ring from the oxygen to the carbon that holds bromine. Its corners would be near $90^\\circ$.' },
@@ -40,7 +40,7 @@ export default {
     {
       idea: 'closing', title: 'Two Ways to Close', kind: 'arrows',
       mols: { m: 'NCC(CBr)CCBr' },
-      prompt: 'Nitrogen pushes out one of the two bromines and closes a ring. Draw the arrows for the faster way.',
+      prompt: 'Nitrogen displaces one of the two bromines and closes a ring. Draw the arrows for the faster way.',
       answer: { steps: [[{ from: 'm.N1:lp', to: 'm.C5' }, { from: 'm.C5-m.Br2', to: 'm.Br2' }]] },
       misses: [
         { when: p => has(p, null, /^m\.C3$/), msg: 'That closes a ring of four, with corners near $90^\\circ$.' },
@@ -76,7 +76,7 @@ export default {
         { when: p => has(p, /m\.O1:lp/, /^m\.C5$/), msg: 'That joins oxygen to the carbonyl carbon. In an aldol reaction the new bond is between two carbons.' },
         { when: p => has(p, null, /^m\.C[346]$/), msg: 'That carbon has four single bonds and no leaving group. Look for a carbon that is electron-poor.' }
       ],
-      hints: ['Start at the charge, with a lone pair on that oxygen.', 'Compare the two ends of the carbon-carbon double bond, and see which one is free to make a bond.', 'Each new bond pushes a pair along, until a pair settles on the oxygen at the other end.'],
+      hints: ['Start at the charge, with a lone pair on that oxygen.', 'Compare the two ends of the carbon-carbon double bond, and see which one is free to make a bond.', 'Each new bond shifts an electron pair along, until a pair settles on the oxygen at the other end.'],
       reward: { text: 'The end carbon of the enolate attacked the carbonyl five atoms along the chain. The charge ended on the oxygen of the new ring.' },
       slips: [{ payload: { arrows: [{ from: 'm.O1:lp', to: 'm.C5' }, { from: 'm.C5-m.O2', to: 'm.O2' }] } }, { payload: { arrows: [{ from: 'm.C1-m.C2', to: 'm.C5' }, { from: 'm.C5-m.O2', to: 'm.O2' }] } }]
     },

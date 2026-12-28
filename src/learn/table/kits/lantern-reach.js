@@ -69,7 +69,7 @@ export function paintReach(ctx, f, state, b) {
     word(ctx, q.id, F.x(x1), F.y(gy0 + 1.6), F.size(2.6, 7), { align: 'right', color: PHOS, weight: 700 });
     word(ctx, `${(q.inside * 100).toFixed(q.inside < 0.01 ? 2 : 1)}% near nucleus`, F.x(x0 + 0.5), F.y(gy1 + 1.9), small, { color: INK.amber, maxW: F.len(x1 - x0) });
   });
-  word(ctx, 'Probability ↑', F.x(4), F.y(top - 2.2), small, { color: INK.dim, maxW: F.len(w - 8) });
+  word(ctx, 'Probability ↑', F.x(4), F.y(top - 1.4), small, { color: INK.dim, maxW: F.len(w - 8) });
   word(ctx, 'Distance →', F.x(w - 2.5), F.y(h - 3.0), small, { align: 'right', color: INK.dim, maxW: F.len(w - 8) });
 }
 const PHOS = '#6f8f3f';

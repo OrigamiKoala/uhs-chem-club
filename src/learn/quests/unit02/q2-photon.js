@@ -130,7 +130,7 @@ export const STAGES = [
       title: 'Light on Metal',
       briefing: {
         speaker: SPEAKER,
-        body: 'Shining light on a metal plate can knock electrons right out of the surface. Place the sodium plate and the violet lamp in the photocell to watch what happens.'
+        body: 'Shining light on a metal plate can eject electrons right out of the surface. Place the sodium plate and the violet lamp in the photocell to watch what happens.'
       },
       prompt: 'Put the sodium plate and violet lamp in the photocell to see what light does to the metal.',
       widget,
@@ -144,21 +144,21 @@ export const STAGES = [
         ...tall(134, 78)
       }),
       hints: [
-        'Drag the sodium plate into the holder and the violet lamp into the lamp slot.',
-        'Watch the tube and the collector cup once both are seated.',
+        'Drag the sodium plate into the plate mount and the violet lamp into the lamp slot.',
+        'Watch the tube and the collector once both are seated.',
         'Wait for electrons to start leaving the sodium plate, then press Submit.'
       ],
       check(state) {
         const r = cellRead(state.table, 'cell');
-        if (!r.plate) return { ok: false, notYet: true, msg: 'Put the sodium plate in the holder.' };
+        if (!r.plate) return { ok: false, notYet: true, msg: 'Put the sodium plate in the plate mount.' };
         if (r.nm == null) return { ok: false, notYet: true, msg: 'Put the violet lamp in the lamp slot.' };
         if (r.freed) return { ok: true };
         return { ok: false, msg: 'No electrons are leaving the plate yet.' };
       },
       reward: {
-        log: 'Violet light knocked electrons off sodium.',
+        log: 'Violet light ejected electrons from sodium.',
         title: 'The Photoelectric Effect',
-        body: 'Light knocked electrons straight out of the sodium plate and into the collector. This release of electrons by light is the photoelectric effect.'
+        body: 'Light ejected electrons straight out of the sodium plate and into the collector. This release of electrons by light is the photoelectric effect.'
       }
     };
   })(),
@@ -172,7 +172,7 @@ export const STAGES = [
       predict: true,
       briefing: {
         speaker: SPEAKER,
-        body: 'If light were only a wave, a brighter lamp would deliver more energy, so a bright enough lamp of any colour should knock electrons off sodium.'
+        body: 'If light were only a wave, a brighter lamp would deliver more energy, so a bright enough lamp of any colour should eject electrons from sodium.'
       },
       prompt: 'A very bright red lamp shines on a sodium plate: how many electrons does it remove?',
       widget,
@@ -234,13 +234,13 @@ export const STAGES = [
         ...tall(136, 84)
       }),
       hints: [
-        'Put the sodium plate in the holder, then use the Colour dial and the Brightness dial.',
+        'Put the sodium plate in the plate mount, then use the Colour dial and the Brightness dial.',
         'Compare what red light does at full brightness with what violet light does at the lowest brightness.',
         'Find a colour that frees electrons even when Brightness is set to 1.'
       ],
       check(state) {
         const r = cellRead(state.table, 'cell');
-        if (!r.plate) return { ok: false, notYet: true, msg: 'Put the sodium plate in the holder.' };
+        if (!r.plate) return { ok: false, notYet: true, msg: 'Put the sodium plate in the plate mount.' };
         if (r.freed && r.brightness === 1) return { ok: true };
         if (r.freed) return { ok: false, msg: `Electrons leave the plate at this colour, with Brightness at ${r.brightness} of 5: a dimmer light may still remove some.` };
         if (r.fixture.dials.colour.value === 1 && r.brightness === 5) return { ok: false, notYet: true, msg: 'Red light at full brightness reaches the plate and no electron leaves.' };
@@ -336,7 +336,7 @@ export const STAGES = [
         recorder: SHEET
       }),
       hints: [
-        'Put each plate in the holder in turn and step the Colour dial; "Record" keeps a reading.',
+        'Put each plate in the plate mount in turn and step the Colour dial; "Record" keeps a reading.',
         'Compare the frequency at which each metal first gives up electrons.',
         'A photon\'s energy rises with its frequency, so think what it means that one metal needs photons of higher frequency than another.'
       ],
@@ -429,7 +429,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Next',
-      body: 'A glowing gas gives out light at only a few wavelengths. Next: what its electrons do to make those lines.'
+      body: 'An excited gas emits light at only a few wavelengths. Next: what its electrons do to make those lines.'
     }
   ]
 };

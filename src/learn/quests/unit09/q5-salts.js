@@ -88,7 +88,7 @@ function pourStage({ id, title, spec, prompt, hints, reward }) {
     // The graded answer is the flask itself: poured to the first pour at which none of what it held is left.
     check(state) {
       const k = Math.round(dialValue(state.table, 'mix', 'poured'));
-      if (k === 0) return { ok: false, notYet: true, msg: 'Press "Pour" first.' };
+      if (k === 0) return { ok: false, notYet: true, msg: 'Press "Mix" first.' };
       if (k === EQUAL_K) return { ok: true };
       const now = mixAfter(spec, k); const n = UNITS - k;
       if (k < EQUAL_K) return { ok: false, msg: `After ${now.mL} mL, ${n} ${spec.left[n === 1 ? 0 : 1]} ${n === 1 ? 'is' : 'are'} still left in the flask.` };
@@ -104,7 +104,7 @@ export const STAGES = [
     id: 's1-strong', title: 'Strong Acid, Strong Base', spec: S1,
     prompt: 'How much $\\ce{NaOH}$ neutralizes this $\\ce{HCl}$, using up all of the acid with no base left over?',
     hints: [
-      'Look at the $\\ce{H3O+}$ ions in the window.',
+      'Look at the $\\ce{H3O+}$ ions in the particle view.',
       'Compare the number of $\\ce{OH-}$ ions added each time with the number of $\\ce{H3O+}$ ions still there.',
       'Each $\\ce{OH-}$ takes one proton, so stop when every $\\ce{H3O+}$ has met one.'
     ],
@@ -159,7 +159,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour $\\ce{NaOH}$ into the acetic acid and read the pH when all of it is used up.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, add $\\ce{NaOH}$ to the acetic acid and read the pH when all of it is used up.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
@@ -168,9 +168,9 @@ export const STAGES = [
     const st = pourStage({
       id: 's3-weak-acid', title: 'Weak Acid, Strong Base', spec: S3, prompt: ask,
       hints: [
-        'Look at the acetic acid molecules in the window.',
-        'Compare the number of $\\ce{OH-}$ ions poured with the number of acetic acid molecules still there.',
-        'Go by the molecules in the window, because the pH does not have to be 7 when the acid is used up.'
+        'Look at the acetic acid molecules in the particle view.',
+        'Compare the number of $\\ce{OH-}$ ions added with the number of acetic acid molecules still there.',
+        'Go by the molecules in the particle view, because the pH does not have to be 7 when the acid is used up.'
       ]
     });
     Object.defineProperty(st, 'prompt', { get() { return guessLine(ask, recall(QUEST_KEY)); }, enumerable: true });
@@ -195,8 +195,8 @@ export const STAGES = [
     id: 's4-weak-base', title: 'Weak Base, Strong Acid', spec: S4,
     prompt: 'How much $\\ce{HCl}$ neutralizes this ammonia, a weak base, and what pH does it leave?',
     hints: [
-      'Look at the ammonia molecules in the window.',
-      'Compare the number of $\\ce{H3O+}$ ions poured with the number of ammonia molecules still there.',
+      'Look at the ammonia molecules in the particle view.',
+      'Compare the number of $\\ce{H3O+}$ ions added with the number of ammonia molecules still there.',
       'Each ammonia takes one proton, so stop when none is left without one.'
     ],
     reward: {
@@ -261,13 +261,13 @@ export const STAGES = [
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
-      prompt: 'What is the pH after 20 mL of 0.10 M $\\ce{NaOH}$ is poured into 30 mL of 0.10 M $\\ce{HCl}$?',
+      prompt: 'What is the pH after 20 mL of 0.10 M $\\ce{NaOH}$ is mixed with 30 mL of 0.10 M $\\ce{HCl}$?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
       table: mixTable(S6, { pH: false, w: 116, window: 46, title: 'Mixing flask' }),
       hints: [
-        'Pour the $\\ce{NaOH}$ and look at how much of the $\\ce{H3O+}$ is left.',
-        'Compare the moles of $\\ce{H3O+}$ at the start with the moles of $\\ce{OH-}$ poured in.',
+        'Add the $\\ce{NaOH}$ and look at how much of the $\\ce{H3O+}$ is left.',
+        'Compare the moles of $\\ce{H3O+}$ at the start with the moles of $\\ce{OH-}$ added.',
         'Divide the moles of $\\ce{H3O+}$ left over by the total volume of both solutions, then take $-\\log$.'
       ],
       check(state) {
@@ -277,7 +277,7 @@ export const STAGES = [
         if (Math.abs(v - r.pH) <= TOL_PH) return { ok: true };
         const win = '1 of every 3 $\\ce{H3O+}$ ions is left over';
         if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: `${win}; pH 7.00 would mean none was left.` };
-        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is the $\\ce{HCl}$ before any $\\ce{NaOH}$ is poured.` };
+        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is the $\\ce{HCl}$ before any $\\ce{NaOH}$ is added.` };
         if (Math.abs(v - 1.48) <= 0.03) return { ok: false, msg: `pH 1.48 is the leftover $\\ce{H3O+}$ in 30 mL, but the flask now holds both solutions.` };
         return { ok: false, msg: `${win}, in both volumes together. That does not give pH ${fmt(v, 2)}.` };
       },

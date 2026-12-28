@@ -95,7 +95,7 @@ export default {
       prompt: 'Which of the other three bases can hold the labeled one with three hydrogen bonds?',
       answer: { sites: ['c.C1'] },
       misses: [
-        { when: has(['t.C1']), msg: 'Its N–H would stand against another N–H in the middle, and its C=O against a C=O. Hydrogens push hydrogens away.' },
+        { when: has(['t.C1']), msg: 'Its N–H would stand against another N–H in the middle, and its C=O against a C=O. Partially positive hydrogens repel each other.' },
         { when: has(['a.C1']), msg: 'That base also has two rings, so the pair would be too wide, and it has no third place along the edge.' },
         { when: has(['g.C1']), msg: 'That is the base itself. Its N–H groups would stand against each other.' }
       ],

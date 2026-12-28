@@ -316,7 +316,7 @@ export const STAGES = [
     return {
       id: 's3c-ice-density',
       title: 'Why Ice Floats',
-      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Weigh equal $1\\text{ cm}^3$ cubes of each and compare the 3D molecular arrangements.',
+      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Measure the mass of equal $1\\text{ cm}^3$ cubes of each and compare the 3D molecular arrangements.',
       prompt: 'Which 3D molecular arrangement is crystalline ice, and which is liquid water at 0 °C?',
       widget,
       table: matterTable({
@@ -327,7 +327,7 @@ export const STAGES = [
         zones: { slots: [cell.slot], trays: [tray('ice', 'Ice', 86), tray('water', 'Liquid water', 118)] }
       }),
       hints: [
-        'Weigh both equal-volume samples in the box, then drag each 3D molecule box into its matching tray.',
+        'Measure both equal-volume samples in the box, then drag each 3D molecule box into its matching tray.',
         'Compare the masses of the two equal cubes and count how many water molecules fit in each 3D arrangement.',
         'Fewer molecules in the same volume means less mass per cubic centimeter, which means lower density.'
       ],
@@ -487,9 +487,9 @@ export const STAGES = [
       ],
       check: fileCheck(S5, recordSay, t => ['x1', 'x5'].map(id => t.pieces[id]).find(p => !p.props.melt)),
       reward: {
-        log: 'X1 (window glass) matched the ionic solid in every test except its melt trace.',
+        log: 'X1 (soda-lime glass) matched the ionic solid in every test except its melt trace.',
         title: 'The Whole Record',
-        body: 'X1 (window glass) and X5 (ionic) both shattered and conducted only when molten. Their melting traces told them apart: X1 softened over a range, proving it is amorphous.'
+        body: 'X1 (soda-lime glass) and X5 (ionic) both shattered and conducted only when molten. Their melting traces told them apart: X1 softened over a range, proving it is amorphous.'
       }
     };
   })(),

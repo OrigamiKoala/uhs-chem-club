@@ -52,7 +52,7 @@ export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit06/q7-separate';
-const GUESS_LABEL = { clean: 'clean water in the cup', same: 'the same salty water in the cup', less: 'less salty water in the cup' };
+const GUESS_LABEL = { clean: 'clean water in the beaker', same: 'the same salty water in the beaker', less: 'less salty water in the beaker' };
 
 const MIXES = ['sand', 'sawdust', 'salt', 'dye'];
 const TRAY_LABEL = { filter: 'Filter it', boil: 'Boil the water off' };
@@ -79,7 +79,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['clean', 'same', 'less'] },
     // A PREDICT STAGE: the filter is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'If you pour salty water through filter paper into a clean cup, what ends up in the cup?',
+    prompt: 'If you filter salty water through filter paper into a clean beaker, what ends up in the beaker?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },
@@ -95,7 +95,7 @@ export const STAGES = [
     hints: [
       'Read all three predictions before you pick one.',
       'Think about what filter paper can trap and whether dissolved salt is small enough to pass through.',
-      'Pick what you expect to find in the cup after filtering.'
+      'Pick what you expect to find in the beaker after filtering.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -109,7 +109,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, pour four mixtures through filter paper and watch what stays on the paper and what enters the cup.'
+      body: 'Next, pass four mixtures through filter paper and watch what stays on the paper and what enters the receiving beaker.'
     }
   },
 
@@ -131,36 +131,36 @@ export const STAGES = [
         zones: { slots: [fil.slot], trays: [tray('filter', 82), tray('boil', 127)] }
       }),
       hints: [
-        'Pour each mixture through the filter with "Pour Through", then sort each card into a tray.',
-        'Watch whether grains stay trapped on the filter paper or pass right through into the cup.',
-        'Put a mixture under "Filter it" when the paper traps the solid, and under "Boil the water off" when it passes into the cup.'
+        'Filter each mixture through the filter paper with "Filter", then sort each card into a tray.',
+        'Watch whether grains stay trapped on the filter paper or pass right through into the receiving beaker.',
+        'Put a mixture under "Filter it" when the paper traps the solid, and under "Boil the water off" when it passes into the beaker.'
       ],
       check(state) {
         const t = state.table;
         const placed = MIXES.map(m => whereIs(t, m));
         if (placed.some(w => !t.zones.trays[w])) return { ok: false, notYet: true, msg: 'Sort every mixture into a tray.' };
         const unpoured = MIXES.find(m => t.pieces[m].props.poured == null);
-        if (unpoured) return { ok: false, msg: `Pour ${MIXTURES[unpoured].name} through the filter first.` };
+        if (unpoured) return { ok: false, msg: `Filter ${MIXTURES[unpoured].name} through the filter paper first.` };
         const wrong = MIXES.filter(m => whereIs(t, m) !== methodFor(m));
         if (!wrong.length) return { ok: true };
         const m = wrong[0];
         const res = pourThrough(m);
         const tray = TRAY_LABEL[whereIs(t, m)];
         return { ok: false, msg: res.onPaper
-          ? `${MIXTURES[m].name} is in "${tray}", but the filter paper trapped its grains while clean water entered the cup.`
-          : `${MIXTURES[m].name} is in "${tray}", but nothing stayed on the paper and it passed straight into the cup.` };
+          ? `${MIXTURES[m].name} is in "${tray}", but the filter paper trapped its grains while clean water entered the receiving beaker.`
+          : `${MIXTURES[m].name} is in "${tray}", but nothing stayed on the paper and it passed straight into the receiving beaker.` };
       },
       get reward() {
         const g = recall(QUEST_KEY);
         const verdict = g === 'same'
-          ? 'Your prediction was right: salt passed straight through into the cup with the water (the filtrate). '
+          ? 'Your prediction was right: salt passed straight through into the beaker with the water (the filtrate). '
           : g && GUESS_LABEL[g]
-            ? 'The test overturned your prediction: dissolved salt particles are far too small for filter paper pores to trap, so the salt passed straight through into the cup with the water (the filtrate). '
+            ? 'The test overturned your prediction: dissolved salt passed through the filter paper into the beaker with the water (the filtrate). '
             : 'The liquid that passes through filter paper is the filtrate. ';
         return {
           log: 'Salt and dye passed through the filter paper with the water.',
           title: 'The Filtrate',
-          body: `${verdict}Filter paper traps large grains like sand and sawdust, while tiny dissolved salt and dye particles pass through and need the water boiled off.`
+          body: `${verdict}Filter paper traps large grains like sand and sawdust, while dissolved salt and dye pass through.`
         };
       }
     };

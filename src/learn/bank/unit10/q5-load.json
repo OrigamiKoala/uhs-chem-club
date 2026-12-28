@@ -79,7 +79,7 @@
         "explain": "Each Fe atom loses 2 electrons and each $\\ce{Cu^{2+}}$ gains 2, so n = 2."
       },
       {
-        "say": "What is Q, the $\\ce{Fe^{2+}}$ strength divided by the $\\ce{Cu^{2+}}$ strength?",
+        "say": "What is Q, the $\\ce{Fe^{2+}}$ concentration divided by the $\\ce{Cu^{2+}}$ concentration?",
         "kind": "number",
         "answer": 0.02,
         "calc": "0.010/0.50",
@@ -127,9 +127,9 @@
         ],
         "answer": "a",
         "hint": "Compare Q with 1.",
-        "explain": "Q is below 1, so the cell is farther from balance than at standard conditions and reads above $E^\\circ$."
+        "explain": "Q is below 1, so the cell is farther from equilibrium than at standard conditions and reads above $E^\\circ$."
       }
     ],
-    "finish": "Count the electrons moved, write Q from the ion strengths, take its base-ten log, and subtract ($\\frac{0.0592}{n}$) log Q from $E^\\circ$."
+    "finish": "Count the electrons transferred, write Q from the ion concentrations, take its base-ten log, and subtract ($\\frac{0.0592}{n}$) log Q from $E^\\circ$."
   }
 }

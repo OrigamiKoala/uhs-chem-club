@@ -48,7 +48,7 @@ export const STAGES = [
     const M = magnetFixture('mag', { x: 74, y: 26 }, { w: 100, h: 46 });
     return {
       id: 's1-iron',
-      title: 'Two Iron Drums',
+      title: 'Two Iron(II) Complexes',
       prompt: 'Which iron(II) complex is pulled by the magnet?',
       briefing: { speaker: SPEAKER, body: 'Unpaired electrons make a substance paramagnetic, meaning a magnet pulls on it. Paired electrons cancel each other out and produce no pull.' },
       widget,
@@ -270,7 +270,7 @@ export const STAGES = [
         zones: { slots: [S.slot, { id: 'answer', label: 'Pulled', at: { x: 112, y: 62 }, size: { w: 24, h: 16 } }] }
       }, { w: 128, h: 76 }),
       hints: [
-        'Put each vial in the holder and find its dark band.',
+        'Put each vial in the sample slot and find its dark band.',
         'Which one absorbs the higher-energy color, so has the wider gap?',
         'A wide gap pairs all six electrons, so nothing is left to pull.'
       ],
@@ -295,10 +295,10 @@ export const STAGES = [
     const D = dsplitFixture('ds', { x: 105, y: 27 }, { mode: 'fill', countDial: [5, 6], gapDial: true, w: 62, h: 48, title: 'Test arrangements' });
     return {
       id: 's7-sealed',
-      title: 'The Sealed Drum',
+      title: 'The Sealed Sample',
       choice: { slot: 'answer', options: ['c-fe2-n', 'c-fe2-w', 'c-fe3-n', 'c-fe3-w'] },
-      briefing: { speaker: SPEAKER, body: '$\\ce{Cu^{2+}}$ has 9 $d$ electrons and 1 unpaired. Compare the sealed drum\'s pull with $\\ce{Cu^{2+}}$, then use the ladder to identify the iron ion and gap.' },
-      prompt: 'Which iron complex is inside the sealed drum?',
+      briefing: { speaker: SPEAKER, body: '$\\ce{Cu^{2+}}$ has 9 $d$ electrons and 1 unpaired. Compare the sealed sample\'s pull with $\\ce{Cu^{2+}}$, then use the ladder to identify the iron ion and gap.' },
+      prompt: 'Which iron complex is inside the sealed sample?',
       widget,
       table: lodeTable({
         pieces: [
@@ -310,23 +310,23 @@ export const STAGES = [
           numCard('c-fe3-w', '$\\ce{Fe^{3+}}$ (5 $d$ electrons), wide gap', { x: 122, y: 61 }, 4)
         ],
         fixtures: [M.fixture, D.fixture],
-        zones: { slots: [M.slot, { id: 'answer', label: 'Sealed drum', at: { x: 86, y: 74 }, size: { w: 26, h: 12 } }] }
+        zones: { slots: [M.slot, { id: 'answer', label: 'Sealed sample', at: { x: 86, y: 74 }, size: { w: 26, h: 12 } }] }
       }, { w: 138, h: 86 }),
       hints: [
-        'Compare the sealed drum\'s pull with $\\ce{Cu^{2+}}$\'s pull on the magnet balance.',
-        'Use that pull to find how many unpaired electrons the sealed drum holds.',
+        'Compare the sealed sample\'s pull with $\\ce{Cu^{2+}}$\'s pull on the magnet balance.',
+        'Use that pull to find how many unpaired electrons the sealed sample holds.',
         'Fill 5 and 6 electrons with each gap and find the one that leaves a single unpaired electron.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'c-fe3-w') return { ok: true };
-        return { ok: false, msg: 'Check on the ladder how many unpaired electrons that iron ion and gap width leave, and compare with the sealed drum\'s pull.' };
+        return { ok: false, msg: 'Check on the ladder how many unpaired electrons that iron ion and gap width leave, and compare with the sealed sample\'s pull.' };
       },
       reward: {
         log: '$\\ce{Fe^{3+}}$ with a wide gap.',
         title: 'One Unpaired Electron',
-        body: 'The drum holds $\\ce{Fe^{3+}}$ with a wide gap. Four of its five $d$ electrons pair in the lower level, leaving one unpaired electron and the same pull as $\\ce{Cu^{2+}}$.',
+        body: 'The sample holds $\\ce{Fe^{3+}}$ with a wide gap. Four of its five $d$ electrons pair in the lower level, leaving one unpaired electron and the same pull as $\\ce{Cu^{2+}}$.',
         math: {
           find: 'how many $d$ electrons $\\ce{Fe^{3+}}$ has',
           steps: [

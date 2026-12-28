@@ -102,7 +102,7 @@ export default {
       prompt: `These are ends of side chains. Which one can hold both oxygens of ${M('*C(=O)[O-]')} with two hydrogen bonds?`,
       answer: { sites: ['r.C1'] },
       misses: [
-        { when: has(['g.C1']), msg: 'Its two N–H bonds point away from each other, and the oxygen beside them would push the acid\'s oxygen away.' },
+        { when: has(['g.C1']), msg: 'Its two N–H bonds point away from each other, and the oxygen beside them would repel the acid\'s oxygen.' },
         { when: has(['s.C1']), msg: 'That one has a single O–H, so it can give only one hydrogen bond.' },
         { when: has(['v.C1']), msg: 'That one has hydrogens only on carbon. Those do not form hydrogen bonds.' }
       ],

@@ -14,7 +14,7 @@ export const S7_TERMS = [
   T(27, 'triglyceride', 'triglyceride', 'A fat: three carbon chains, each held by an ester on one small molecule with three O–H groups.', /\btriglycerides?\b/i),
   T(29, 'phospholipid', 'phospholipid', 'A molecule with two long chains held as esters and a charged phosphate. Cell membranes are made of them.', /\bphospholipids?\b/i),
   T(35, 'bilayer', 'bilayer', 'Two sheets of phospholipids whose chains meet in the middle, with water outside both.', /\bbilayers?\b/i),
-  T(37, 'active-site', 'active site', 'The pocket of an enzyme that holds the reacting molecule, lined with the side chains that take part.', /\bactive sites?\b/i),
+  T(37, 'active-site', 'active site', 'The binding cavity of an enzyme that holds the reacting substrate, lined with the side chains that take part.', /\bactive sites?\b/i),
   T(44, 'inhibitor', 'inhibitor', 'A molecule that slows or stops an enzyme, for example by filling its active site.', /\binhibitors?\b/i),
   T(46, 'nucleotide', 'nucleotide', 'One link of DNA or RNA: a sugar with a phosphate on one side and a base on the other.', /\bnucleotides?\b/i),
   T(50, 'base-pair', 'base pair', 'Two bases held edge to edge by hydrogen bonds.', /\bbase pairs?\b/i)

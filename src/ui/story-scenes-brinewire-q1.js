@@ -1,130 +1,135 @@
 /**
- * story-scenes-brinewire-q1.js — the story painter of Brinewire's `q1-halves`, registered in `story-scenes.js` through `legacy()`.
+ * story-scenes-brinewire-q1.js — Vess's debrief for Bench 1 (`unit10/q1-halves`: Oxidation Numbers & Redox).
  *
- * `half-join`: a pure function of `t` on the 960-wide plate. Every number printed is counted from what is drawn. Beat one drags the electrons
- * of a zinc atom over to a copper ion: each atom's number is its electrons gone (or its vacancies left), counted from the discs that have
- * crossed. Beat two writes the zinc and copper halves and counts the charge on each side from the species and electron discs standing there.
- * Beat three sends 6 electrons from two aluminium atoms to three copper ions, and the given and taken tallies are the discs that left and
- * arrived. Beat four sends 5 electrons from five iron(II) ions to one permanganate ion; its number is 7 minus the electrons that arrived, and
- * the charge on each side is summed from the species of the overall equation (`celldata-q1.js` `overall`).
+ *   beat 1 (t <= 0.26)  Zn transfers 2 electrons to Cu²⁺ (OIL RIG: oxidation is loss, reduction is gain; 0 to +2 and +2 to 0)
+ *   beat 2 (t <= 0.50)  Oxidation numbers in neutral molecules (CO₂: C = +4) and polyatomic ions (MnO₄⁻: Mn = +7)
+ *   beat 3 (t <= 0.76)  Uncluttered OIL RIG & oxidizing/reducing agent transfer diagram:
+ *                       Atom A —e⁻→ Atom B, labeled "Loses electrons / Is oxidized / Reducing agent"
+ *                       and "Gains electrons / Is reduced / Oxidizing agent"
+ *   beat 4 (t >  0.76)  Redox vs. non-redox reactions (A and C change oxidation numbers; B and D do not)
  */
 
-import { SPECIES, matchElectrons } from '../learn/engine/celldata.js';
-import { HALF, overall, oxText } from '../learn/engine/celldata-q1.js';
+import { SPECIES, oxNumber } from '../learn/engine/celldata.js';
+import { oxText } from '../learn/engine/celldata-q1.js';
 import { C, text, ground, win, ease, disc, line } from './story-kit.js';
 
-const E_R = 9;
+const E_R = 11;
 
-function electron(ctx, x, y) { disc(ctx, x, y, E_R, C.pale); }
+function electron(ctx, x, y, label = 'e⁻') {
+  disc(ctx, x, y, E_R, C.amber);
+  text(ctx, label, x, y, { size: 14, color: '#0d0c0a', weight: 700 });
+}
+
 const tagNum = (ctx, n, x, y, color = C.amber) => text(ctx, oxText(n), x, y, { size: 30, color, weight: 700 });
-const arch = (a, b, p, lift = 90) => ({ x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p - Math.sin(Math.PI * p) * lift });
+const arch = (a, b, p, lift = 75) => ({ x: a.x + (b.x - a.x) * p, y: a.y + (b.y - a.y) * p - Math.sin(Math.PI * p) * lift });
 
-/** An atom or ion: a labelled disc. */
-function body(ctx, id, x, y, r, fill) {
+function body(ctx, id, x, y, r, fill, customLabel = null) {
   disc(ctx, x, y, r, fill);
-  text(ctx, SPECIES[id].text, x, y, { size: Math.round(r * 0.62), color: '#16140f', weight: 700 });
+  text(ctx, customLabel || SPECIES[id]?.text || id, x, y, { size: Math.round(r * 0.56), color: '#16140f', weight: 700 });
 }
 
 function halfJoin(ctx, w, h, t) {
   ground(ctx, w, h);
-  /* ---- beat one: zinc's two electrons cross to copper; numbers are counted from the discs ---- */
+
+  /* ---- beat 1: electron transfer & OIL RIG ---- */
   if (t <= 0.26) {
-    text(ctx, 'Zinc into copper(II) sulfate', w / 2, 36, { size: 24, color: C.dust });
-    const zn = { x: 230, y: 300 }; const cu = { x: 730, y: 300 };
+    text(ctx, 'OIL RIG — Oxidation Is Loss · Reduction Is Gain', w / 2, 40, { size: 24, color: C.amber, weight: 700 });
+    const zn = { x: 230, y: 290 }; const cu = { x: 730, y: 290 };
     const ps = [0, 1].map(i => ease(win(t, 0.03 + i * 0.07, 0.16 + i * 0.07)));
     const crossed = ps.filter(p => p >= 0.5).length;
     body(ctx, 'Zn', zn.x, zn.y, 58, '#8f9ca4');
-    body(ctx, 'Cu2+', cu.x, cu.y, 58, '#b66a3e');
+    body(ctx, 'Cu2+', cu.x, cu.y, 58, '#4f86a8');
     ps.forEach((p, i) => {
-      const home = { x: zn.x + 78, y: zn.y - 34 + i * 68 };
-      const away = { x: cu.x - 78, y: cu.y - 34 + i * 68 };
-      const q = arch(home, away, p, 70);
+      const home = { x: zn.x + 78, y: zn.y - 30 + i * 60 };
+      const away = { x: cu.x - 78, y: cu.y - 30 + i * 60 };
+      const q = arch(home, away, p, 65);
       electron(ctx, q.x, q.y);
     });
-    text(ctx, 'zinc', zn.x, zn.y + 96, { size: 22, color: C.dust });
-    text(ctx, 'copper ion', cu.x, cu.y + 96, { size: 22, color: C.dust });
-    tagNum(ctx, 0 + crossed, zn.x, zn.y - 100);
-    tagNum(ctx, 2 - crossed, cu.x, cu.y - 100);
-    text(ctx, 'oxidation number', w / 2, 120, { size: 20, color: C.dim });
-    text(ctx, `${crossed} electron${crossed === 1 ? '' : 's'} crossed`, w / 2, 470, { size: 22, color: C.dust });
+    text(ctx, 'zinc (oxidized)', zn.x, zn.y + 92, { size: 22, color: C.dust });
+    text(ctx, 'copper ion (reduced)', cu.x, cu.y + 92, { size: 22, color: C.dust });
+    tagNum(ctx, 0 + crossed, zn.x, zn.y - 96);
+    tagNum(ctx, 2 - crossed, cu.x, cu.y - 96);
+    text(ctx, 'oxidation number', w / 2, 118, { size: 20, color: C.dim });
+    text(ctx, `${crossed} electron${crossed === 1 ? '' : 's'} crossed`, w / 2, 468, { size: 22, color: C.dust });
     return;
   }
-  /* ---- beat two: the two halves, each counting its own charge ---- */
-  if (t <= 0.5) {
-    const p = ease(win(t, 0.28, 0.44));
-    text(ctx, 'Each half counts its own charge', w / 2, 36, { size: 24, color: C.dust });
-    const n = Math.round(p * 2);
-    const halves = [
-      { x: 250, name: 'oxidation: zinc loses electrons', l: [['Zn', 1]], r: [['Zn2+', 1]], eSide: 'right' },
-      { x: 710, name: 'reduction: copper gains electrons', l: [['Cu2+', 1]], r: [['Cu', 1]], eSide: 'left' }
-    ];
-    halves.forEach(hf => {
-      text(ctx, hf.name, hf.x, 100, { size: 21, color: C.dust });
-      const xs = { l: hf.x - 130, r: hf.x + 130 };
-      line(ctx, hf.x - 40, 230, hf.x + 40, 230, C.steel, 3);
-      let qL = 0; let qR = 0;
-      for (const [id] of hf.l) { body(ctx, id, xs.l - (hf.eSide === 'left' ? 52 : 0), 230, 42, id === 'Zn' ? '#8f9ca4' : '#b66a3e'); qL += SPECIES[id].charge; }
-      for (const [id] of hf.r) { body(ctx, id, xs.r + (hf.eSide === 'right' ? -52 : 0), 230, 42, id === 'Zn2+' ? '#8f9ca4' : '#b66a3e'); qR += SPECIES[id].charge; }
-      for (let i = 0; i < n; i++) {
-        const ex = hf.eSide === 'left' ? xs.l + 14 + i * 28 : xs.r + 38 + i * 28;
-        electron(ctx, ex, 230);
-        if (hf.eSide === 'left') qL -= 1; else qR -= 1;
-      }
-      text(ctx, `charge ${oxText(qL)}`, xs.l, 330, { size: 28, color: C.amber, weight: 700 });
-      text(ctx, `charge ${oxText(qR)}`, xs.r, 330, { size: 28, color: C.amber, weight: 700 });
-    });
-    if (p > 0.95) text(ctx, '2 electrons lost, 2 electrons gained', w / 2, 450, { size: 26, color: C.green, weight: 700 });
+
+  /* ---- beat 2: oxidation numbers in molecules and polyatomic ions ---- */
+  if (t <= 0.50) {
+    const p = ease(win(t, 0.28, 0.45));
+    text(ctx, 'Oxidation Numbers Add Up to Total Charge', w / 2, 40, { size: 24, color: C.dust, weight: 700 });
+    const cOx = oxNumber('CO2', 'C');
+    const mnOx = oxNumber('MnO4', 'Mn');
+
+    // Left: CO₂ (neutral)
+    const lx = 250; const ly = 240;
+    line(ctx, lx - 84, ly, lx + 84, ly, C.steel, 5);
+    body(ctx, 'O', lx - 84, ly, 34, '#d9534f', 'O −2');
+    body(ctx, 'O', lx + 84, ly, 34, '#d9534f', 'O −2');
+    body(ctx, 'C', lx, ly, 42, '#9098a4', p > 0.5 ? `C ${oxText(cOx)}` : 'C ?');
+    text(ctx, 'CO₂  (neutral: charge 0)', lx, 128, { size: 22, color: C.text, weight: 700 });
+    text(ctx, `C + 2(−2) = 0   →   C = ${oxText(cOx)}`, lx, 360, { size: 24, color: C.amber, weight: 700 });
+
+    // Right: MnO₄⁻ (polyatomic ion, charge -1)
+    const rx = 710; const ry = 240;
+    const offs = [[-72, -56], [72, -56], [-72, 56], [72, 56]];
+    for (const [dx, dy] of offs) line(ctx, rx, ry, rx + dx, ry + dy, C.steel, 4);
+    for (const [dx, dy] of offs) body(ctx, 'O', rx + dx, ry + dy, 28, '#d9534f', 'O −2');
+    body(ctx, 'Mn', rx, ry, 42, '#a85ca0', p > 0.5 ? `Mn ${oxText(mnOx)}` : 'Mn ?');
+    text(ctx, 'MnO₄⁻  (ion: charge −1)', rx, 128, { size: 22, color: C.text, weight: 700 });
+    text(ctx, `Mn + 4(−2) = −1   →   Mn = ${oxText(mnOx)}`, rx, 360, { size: 24, color: C.amber, weight: 700 });
+    text(ctx, 'O = −2   ·   Sum of oxidation numbers = overall charge', w / 2, 466, { size: 21, color: C.dust });
     return;
   }
-  /* ---- beat three: aluminium and copper, written enough times that the electrons match ---- */
+
+  /* ---- beat 3: uncluttered OIL RIG & oxidizing/reducing agent diagram ---- */
   if (t <= 0.76) {
-    const p = win(t, 0.53, 0.72);
-    const m = matchElectrons(3, 2);
-    text(ctx, 'Aluminum and copper(II) ions', w / 2, 36, { size: 24, color: C.dust });
-    const als = Array.from({ length: m.a }, (_, i) => ({ x: 170, y: 190 + i * 150 }));
-    const cus = Array.from({ length: m.b }, (_, i) => ({ x: 790, y: 130 + i * 120 }));
-    als.forEach(a => body(ctx, 'Al', a.x, a.y, 48, '#bcc0c2'));
-    cus.forEach(c => body(ctx, 'Cu2+', c.x, c.y, 48, '#b66a3e'));
-    const total = m.electrons;
-    let left = 0; let arrived = 0;
-    for (let k = 0; k < total; k++) {
-      const from = als[Math.floor(k / 3)]; const to = cus[Math.floor(k / 2)];
-      const pk = ease(win(p, (k / total) * 0.7, (k / total) * 0.7 + 0.3));
-      const a = { x: from.x + 64, y: from.y - 20 + (k % 3) * 22 };
-      const b = { x: to.x - 64, y: to.y - 12 + (k % 2) * 24 };
-      const q = arch(a, b, pk, 40);
-      electron(ctx, q.x, q.y);
-      if (pk > 0.02) left++;
-      if (pk >= 0.98) arrived++;
-    }
-    text(ctx, `${als.length} Al`, 170, 480, { size: 24, color: C.dust });
-    text(ctx, `${cus.length} Cu²⁺`, 790, 480, { size: 24, color: C.dust });
-    text(ctx, `electrons given ${left}`, w / 2, 400, { size: 26, color: C.amber, weight: 700 });
-    text(ctx, `electrons taken ${arrived}`, w / 2, 444, { size: 26, color: C.amber, weight: 700 });
+    const p = ease(win(t, 0.53, 0.72));
+    text(ctx, 'OIL RIG — Reducing and Oxidizing Agents', w / 2, 42, { size: 26, color: C.amber, weight: 700 });
+
+    const lx = 250; const rx = 710; const ay = 215;
+    // Clean transfer arrow between Atom A and Atom B
+    line(ctx, lx + 84, ay, rx - 88, ay, C.amber, 5);
+    line(ctx, rx - 110, ay - 16, rx - 84, ay, C.amber, 5);
+    line(ctx, rx - 110, ay + 16, rx - 84, ay, C.amber, 5);
+
+    body(ctx, 'A', lx, ay, 58, '#b66a3e', 'Atom A');
+    body(ctx, 'B', rx, ay, 58, '#4f86a8', 'Atom B');
+
+    const q = arch({ x: lx + 84, y: ay }, { x: rx - 88, y: ay }, p, 52);
+    electron(ctx, q.x, q.y, 'e⁻');
+    text(ctx, 'electron transfer', w / 2, ay - 76, { size: 20, color: C.dust });
+
+    // Uncluttered 3-line labels under each atom
+    text(ctx, 'Loses electrons', lx, 336, { size: 24, color: C.text, weight: 700 });
+    text(ctx, 'Is oxidized', lx, 378, { size: 24, color: C.amber, weight: 700 });
+    text(ctx, 'Reducing agent', lx, 422, { size: 26, color: C.green, weight: 700 });
+
+    text(ctx, 'Gains electrons', rx, 336, { size: 24, color: C.text, weight: 700 });
+    text(ctx, 'Is reduced', rx, 378, { size: 24, color: C.amber, weight: 700 });
+    text(ctx, 'Oxidizing agent', rx, 422, { size: 26, color: '#7cc4e8', weight: 700 });
     return;
   }
-  /* ---- beat four: permanganate takes five electrons from five iron(II) ions ---- */
-  const p = win(t, 0.79, 0.92);
-  const mn = HALF.mn(); const fe = HALF.fe();
-  const m = matchElectrons(mn.eLeft, 1);
-  const o = overall(fe, m.b, mn, m.a);
-  text(ctx, 'Permanganate in acid with iron(II)', w / 2, 36, { size: 24, color: C.dust });
-  const mnPos = { x: 760, y: 280 };
-  body(ctx, 'MnO4', mnPos.x, mnPos.y, 66, '#9a4a2e');
-  let arrived = 0;
-  for (let k = 0; k < m.b; k++) {
-    const pos = { x: 150, y: 110 + k * 82 };
-    const pk = ease(win(p, k * 0.14, k * 0.14 + 0.3));
-    const gone = pk >= 0.5;
-    body(ctx, gone ? 'Fe3+' : 'Fe2+', pos.x, pos.y, 30, gone ? '#7a5a40' : '#7a7a78');
-    const q = arch({ x: pos.x + 40, y: pos.y }, { x: mnPos.x - 80, y: mnPos.y + (k - 2) * 12 }, pk, 20);
-    electron(ctx, q.x, q.y);
-    if (pk >= 0.98) arrived++;
-  }
-  text(ctx, `Mn ${oxText(7 - arrived)}`, mnPos.x, mnPos.y - 100, { size: 32, color: C.amber, weight: 700 });
-  if (p > 0.9) {
-    text(ctx, `charge ${o.charge.left} on the left, ${o.charge.right} on the right`, w / 2, 470, { size: 26, color: C.green, weight: 700 });
-  }
+
+  /* ---- beat 4: spotting redox vs non-redox ---- */
+  text(ctx, 'A Reaction Is Redox Only If Oxidation Numbers Change', w / 2, 42, { size: 24, color: C.dust, weight: 700 });
+  const rows = [
+    ['A: Zn + CuSO₄ → ZnSO₄ + Cu', 'Zn 0 → +2,  Cu +2 → 0', 'REDOX', C.green],
+    ['B: AgNO₃ + NaCl → AgCl + NaNO₃', 'no oxidation number changes', 'not redox', C.dim],
+    ['C: Mg + 2 HCl → MgCl₂ + H₂', 'Mg 0 → +2,  H +1 → 0', 'REDOX', C.green],
+    ['D: NaOH + HCl → NaCl + H₂O', 'no oxidation number changes', 'not redox', C.dim]
+  ];
+  rows.forEach(([eq, detail, badge, col], i) => {
+    const y = 138 + i * 90;
+    ctx.fillStyle = '#171511';
+    ctx.fillRect(80, y - 32, 800, 68);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(80, y - 32, 800, 68);
+    text(ctx, eq, 106, y - 6, { size: 22, color: C.text, align: 'left', weight: 700 });
+    text(ctx, detail, 106, y + 20, { size: 18, color: C.dust, align: 'left' });
+    text(ctx, badge, 854, y + 2, { size: 22, color: col, align: 'right', weight: 700 });
+  });
 }
 
 export const BRINEWIRE_Q1_SCENES = { 'half-join': halfJoin };

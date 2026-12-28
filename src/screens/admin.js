@@ -19,19 +19,19 @@ export function renderAdmin(container) {
         <!-- Live Counters -->
         <div class="admin-counters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           <div class="holo-card admin-counter" style="padding: 1rem;">
-            <div class="stat-label">Total Players</div>
+            <div class="stat-label" style="color: var(--text-secondary);">Total Players</div>
             <div class="admin-counter-value" id="stat-total-players" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-amber);">${stats.totalPlayers}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
-            <div class="stat-label">Submissions</div>
+            <div class="stat-label" style="color: var(--text-secondary);">Submissions</div>
             <div class="admin-counter-value" id="stat-total-subs" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-green);">${stats.totalSubmissions}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
-            <div class="stat-label">Completions</div>
+            <div class="stat-label" style="color: var(--text-secondary);">Completions</div>
             <div class="admin-counter-value" id="stat-completions" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-amber);">${stats.completions}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
-            <div class="stat-label">3D Off Submissions</div>
+            <div class="stat-label" style="color: var(--text-secondary);">3D Off Submissions</div>
             <div class="admin-counter-value" id="stat-t1-subs" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-gold);">${stats.gfxTiers?.T1 ?? 0}</div>
           </div>
         </div>

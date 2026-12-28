@@ -74,10 +74,10 @@ function saidOf(jar) {
   return bits.join(' and ');
 }
 
-const jarName = j => `Jar ${j.label}`;
+const jarName = j => `Flask ${j.label}`;
 
 /** Where every jar of a sorting stage should be filed, and a refusal that names what the press and tank showed for the first that is not. */
-function sortCheck(want, trayLabel, blank = 'Sort every jar into a tray.') {
+function sortCheck(want, trayLabel, blank = 'Sort every flask into a tray.') {
   return state => {
     const t = state.table;
     const jars = Object.keys(want).map(id => t.pieces[id]);
@@ -138,18 +138,18 @@ export const STAGES = [
     const want = Object.fromEntries(S1_JARS.map(j => [j.id, S1_TRAY[j.state]]));
     return {
       id: 's1-jars',
-      title: 'Three Jars',
-      prompt: 'Which jar holds a solid, which holds a liquid, and which holds a gas?',
+      title: 'Three Flasks',
+      prompt: 'Which flask holds a solid, which holds a liquid, and which holds a gas?',
       widget,
       table: matterTable({ bounds: BOUNDS, recorder: STRIP, pieces: jars, fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
       hints: [
-        'Drag each jar into the piston, try the "Piston" dial and "Pour" button, then sort it into a tray.',
-        'Notice whether each sample compresses under the piston and how it behaves when poured into the tank.',
-        'Match each jar to the tray whose picture matches what the sample did in the tank.'
+        'Drag each flask into the piston, try the "Piston" dial and "Transfer" button, then sort it into a tray.',
+        'Notice whether each sample compresses under the piston and how it behaves when transferred into the tank.',
+        'Match each flask to the tray whose picture matches what the sample did in the tank.'
       ],
       check: sortCheck(want, id => S1_TRAY_LABEL[id]),
       reward: {
-        log: 'One jar kept its shape, one kept its volume, and one filled the tank.',
+        log: 'One flask kept its shape, one kept its volume, and one filled the tank.',
         title: 'Solid, Liquid, Gas',
         body: 'A solid keeps its shape, and a liquid keeps its volume while taking its container\'s shape. A gas expands to fill its container and can be compressed.'
       }
@@ -164,25 +164,25 @@ export const STAGES = [
     const trays = [1, 2, 3].map((n, i) => tray(`pair${n}`, `Pair ${n}`, 121, 17 + i * 26, 50, 21, 24, 20));
     return {
       id: 's2-boxes',
-      title: 'Molecules in the Jars',
-      briefing: { speaker: SPEAKER, body: 'A molecule is a group of atoms joined by bonds, moving together as one unit. Pair each jar with the molecule picture that matches it.' },
-      prompt: 'Pair each jar with its matching molecule picture.',
+      title: 'Molecules in the Flasks',
+      briefing: { speaker: SPEAKER, body: 'A molecule is a group of atoms joined by bonds, moving together as one unit. Pair each flask with the molecule picture that matches it.' },
+      prompt: 'Pair each flask with its matching molecule picture.',
       widget,
       table: matterTable({ bounds: { w: 148, h: 86 }, recorder: { at: { x: 145.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [...jars, ...boxes], fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
       hints: [
-        'Test each jar in the piston and tank, then drag each jar and its matching molecule picture into the same Pair box.',
+        'Test each flask in the piston and tank, then drag each flask and its matching molecule picture into the same Pair box.',
         'Compare how closely the molecules are packed in each picture and whether they stay in fixed spots.',
-        'Pair each jar\'s behavior in the tank and piston with how its molecules are arranged and moving.'
+        'Pair each flask\'s behavior in the tank and piston with how its molecules are arranged and moving.'
       ],
       check(state) {
         const t = state.table;
         const allPlaced = [...S2_JARS, ...S2_BOXES].every(p => t.zones.trays[whereIs(t, p.id)]);
-        if (!allPlaced) return { ok: false, notYet: true, msg: 'Place every jar and molecule picture into a Pair box.' };
+        if (!allPlaced) return { ok: false, notYet: true, msg: 'Place every flask and molecule picture into a Pair box.' };
         for (const n of [1, 2, 3]) {
           const tid = `pair${n}`;
           const js = S2_JARS.filter(j => whereIs(t, j.id) === tid);
           const bs = S2_BOXES.filter(b => whereIs(t, b.id) === tid);
-          if (js.length !== 1 || bs.length !== 1) return { ok: false, msg: `Put one jar and one molecule picture together in Pair ${n}.` };
+          if (js.length !== 1 || bs.length !== 1) return { ok: false, msg: `Put one flask and one molecule picture together in Pair ${n}.` };
           const j = js[0]; const b = bs[0];
           if (b.state !== j.state) {
             const jar = t.pieces[j.id];
@@ -237,7 +237,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, heat a jar of ice and let the analyzer identify the molecules inside.'
+      body: 'Next, heat a flask of ice and let the analyzer identify the molecules inside.'
     }
   },
 
@@ -250,7 +250,7 @@ export const STAGES = [
     return {
       id: 's4-reader',
       title: 'The Analyzer',
-      briefing: { speaker: SPEAKER, body: 'The analyzer identifies the molecules inside whichever jar you place in its window.' },
+      briefing: { speaker: SPEAKER, body: 'The analyzer identifies the molecules inside whichever flask you place in its particle view.' },
       get prompt() {
         const g = recall(QUEST_KEY);
         return g && GUESS_LABEL[g]
@@ -260,8 +260,8 @@ export const STAGES = [
       widget,
       table: matterTable({ bounds: { w: 136, h: 74 }, recorder: { at: { x: 133.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [...jars, ...changes], fixtures: [win.fixture], zones: { slots: [win.slot], trays } }),
       hints: [
-        'Put a jar in the analyzer, turn the "Heater" dial, and press "Read Molecule" at each temperature.',
-        'Compare what the analyzer reads for the heated ice jar with what it reads for the split water jar.',
+        'Put a flask in the analyzer, turn the "Heater" dial, and press "Read Molecule" at each temperature.',
+        'Compare what the analyzer reads for the heated ice flask with what it reads for the split water flask.',
         'If the molecules stayed intact during a change, the analyzer still reads $\\ce{H2O}$.'
       ],
       check(state) {
@@ -271,19 +271,19 @@ export const STAGES = [
         const reads = t.pieces.ja.props.reads || {};
         const split = t.pieces.jd.props.reads || {};
         const ice = reads['-10']; const warm = reads['20']; const hot = reads['110']; const sp = split['20'];
-        if (!ice || !warm || !hot) return { ok: false, msg: 'Heat the ice jar to −10 °C, 20 °C, and 110 °C, and press "Read Molecule" at each.' };
-        if (!sp) return { ok: false, msg: 'Test the "Split water" jar in the analyzer too.' };
+        if (!ice || !warm || !hot) return { ok: false, msg: 'Heat the ice flask to −10 °C, 20 °C, and 110 °C, and press "Read Molecule" at each.' };
+        if (!sp) return { ok: false, msg: 'Test the "Split water" flask in the analyzer too.' };
         const bad = ids.find(id => whereIs(t, id) !== S4_CHANGES[id]);
         if (!bad) return { ok: true };
-        if (bad === 'melt') return { ok: false, msg: `For the ice jar, the analyzer read ${ice} at −10 °C and ${warm} at 20 °C.` };
-        if (bad === 'boil') return { ok: false, msg: `For the ice jar, the analyzer read ${warm} at 20 °C and ${hot} at 110 °C.` };
-        return { ok: false, msg: `The analyzer read ${ice} for the ice jar, but ${sp} for the split water jar.` };
+        if (bad === 'melt') return { ok: false, msg: `For the ice flask, the analyzer read ${ice} at −10 °C and ${warm} at 20 °C.` };
+        if (bad === 'boil') return { ok: false, msg: `For the ice flask, the analyzer read ${warm} at 20 °C and ${hot} at 110 °C.` };
+        return { ok: false, msg: `The analyzer read ${ice} for the ice flask, but ${sp} for the split water flask.` };
       },
       get reward() {
         const g = recall(QUEST_KEY);
         const verdict = g === 'whole' ? 'The analyzer matched your prediction. ' : g && GUESS_LABEL[g] ? 'The analyzer disagreed with your prediction. ' : '';
         return {
-          log: 'The analyzer read $\\ce{H2O}$ at every temperature of the ice jar.',
+          log: 'The analyzer read $\\ce{H2O}$ at every temperature of the ice flask.',
           title: 'Phase Change',
           body: `${verdict}Melting and boiling are phase changes: the molecules stay whole and only rearrange. Splitting water breaks bonds to form new hydrogen and oxygen molecules.`
         };
@@ -312,7 +312,7 @@ export const STAGES = [
         zones: { slots: [win.slot, { id: 'holds', label: 'Holds the ice', at: { x: 97, y: 60 }, size: { w: 35, h: 14 } }] }
       }),
       hints: [
-        'Heat the ice jar in the analyzer and press "Read Molecule" at −10 °C and 5 °C.',
+        'Heat the ice flask in the analyzer and press "Read Molecule" at −10 °C and 5 °C.',
         'Notice that the analyzer still reads $\\ce{H2O}$ after melting, and the molecules move at nearly the same speed at −10 °C and 5 °C.',
         'Rule out any card that contradicts what the analyzer showed.'
       ],
@@ -323,7 +323,7 @@ export const STAGES = [
         const readCount = Object.keys(t.pieces.ja.props.reads || {}).length;
         if (card === 'between') return { ok: true };
         if (card === 'inside') {
-          if (readCount < 2) return { ok: false, msg: 'Read the ice jar at two different temperatures in the analyzer first.' };
+          if (readCount < 2) return { ok: false, msg: 'Read the ice flask at two different temperatures in the analyzer first.' };
           const n = (t.pieces.ja.props.reads || {})['5'] || Object.values(t.pieces.ja.props.reads || {})[0];
           return { ok: false, msg: `The analyzer still reads ${n} after ice melts, so each water molecule stayed intact. Nothing inside the molecule broke.` };
         }
@@ -339,58 +339,58 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const sc = scaleFixture('scale', { x: 61, y: 22 }, { lines: ['EACH JAR HOLDS 1.00 L', 'OF WATER'] });
+    const sc = scaleFixture('scale', { x: 61, y: 22 }, { lines: ['EACH FLASK HOLDS 1.00 L', 'OF WATER'] });
     const pos = [{ x: 24, y: 60 }, { x: 61, y: 60 }, { x: 98, y: 60 }];
     const jars = S6_JARS.map((j, i) => jarCard(j.id, j.label, pos[i], { sample: 'H2O', state: j.state, T: S6_STATE_AT[j.state], showMols: true }));
     return {
       id: 's6-room',
       title: 'Density of Three States',
-      briefing: { speaker: SPEAKER, body: 'Each jar holds 1.00 L of water in a different state. Density is mass per unit volume.' },
-      prompt: 'Order the three jars of equal size from most dense to least dense.',
+      briefing: { speaker: SPEAKER, body: 'Each flask holds 1.00 L of water in a different state. Density is mass per unit volume.' },
+      prompt: 'Order the three flasks of equal size from most dense to least dense.',
       widget,
       table: matterTable({
         bounds: { w: 122, h: 72 }, layout: 'as-drawn', recorder: { at: { x: 119.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [sc.fixture],
         zones: { slots: [sc.slot], rail: { at: { x: 61, y: 60 }, size: { w: 110, h: 16 }, first: 'Most dense', last: 'Least dense', items: jars.map(j => j.id) } }
       }),
       hints: [
-        'Weigh each jar on the balance, then place the jars in order along the rail.',
-        'Every jar has the same 1.00 L volume and holds the same kind of molecule.',
-        'In jars of equal size, greater mass means higher density.'
+        'Measure each flask on the balance, then place the flasks in order along the rail.',
+        'Every flask has the same 1.00 L volume and holds the same kind of molecule.',
+        'In flasks of equal size, greater mass means higher density.'
       ],
       check(state) {
         const t = state.table;
         const order = t.zones.rail.order;
-        if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all 3 jars on the rail.' };
+        if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all 3 flasks on the rail.' };
         const cards = order.map(id => t.pieces[id]);
-        if (cards.some(p => p.props.mass == null)) return { ok: false, msg: 'Weigh every jar on the balance first.' };
+        if (cards.some(p => p.props.mass == null)) return { ok: false, msg: 'Measure every flask on the balance first.' };
         if (order.join() === S6_ORDER.join()) return { ok: true };
         const k = cards.findIndex((p, i) => i > 0 && cards[i - 1].props.mass < p.props.mass);
-        if (k < 1) return { ok: false, msg: 'Check the order of the jars on the rail.' };
+        if (k < 1) return { ok: false, msg: 'Check the order of the flasks on the rail.' };
         const a = cards[k - 1]; const b = cards[k];
         return { ok: false, msg: `${jarName(a)} (${fmt(a.props.mass)} g) is left of ${jarName(b)} (${fmt(b.props.mass)} g), even though ${jarName(b)} has a larger mass in the same volume.` };
       },
       reward: {
         log: 'Ice (917 g) was less dense than liquid water (1000 g), and steam was nearly empty.',
         title: 'Density',
-        body: 'Density is mass per unit volume. In jars of equal size, greater mass means more molecules packed into the same volume, and ice (917 g) is less dense than liquid water (1000 g).'
+        body: 'Density is mass per unit volume. In flasks of equal size, greater mass means more molecules packed into the same volume, and ice (917 g) is less dense than liquid water (1000 g).'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const sc = scaleFixture('scale', { x: 32, y: 23 }, { lines: ['EACH JAR HOLDS 1.00 L'] });
+    const sc = scaleFixture('scale', { x: 32, y: 23 }, { lines: ['EACH FLASK HOLDS 1.00 L'] });
     const jars = [jarCard('jw', 'Water', { x: 74, y: 13 }, { sample: 'H2O', state: 'liquid', T: 0 }), jarCard('js', 'Steam', { x: 74, y: 34 }, { sample: 'H2O', state: 'gas', T: 100 })];
     return {
       id: 's7-count',
       title: 'Water and Steam',
-      prompt: 'How many times more molecules are in the liquid water jar than in the steam jar?',
+      prompt: 'How many times more molecules are in the liquid water flask than in the steam flask?',
       entry: { id: 'times', label: 'Times as many', unit: '×' },
       widget,
       table: matterTable({ bounds: { w: 86, h: 48 }, recorder: { at: { x: 83.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [sc.fixture], zones: { slots: [sc.slot] } }),
       hints: [
-        'Weigh both jars on the balance, then enter your answer in the field at the bottom.',
-        'Both jars are of equal size and hold the same kind of molecule, so compare their masses.',
+        'Measure both flasks on the balance, then enter your answer in the field at the bottom.',
+        'Both flasks are of equal size and hold the same kind of molecule, so compare their masses.',
         'Because every water molecule has the same mass, the ratio of the two masses equals the ratio of their molecule counts.'
       ],
       check(state) {
@@ -399,13 +399,13 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
         if (Math.abs(v - TIMES) <= TIMES * 0.05) return { ok: true };
         const w = t.pieces.jw.props.mass; const s = t.pieces.js.props.mass;
-        if (w == null || s == null) return { ok: false, msg: 'Weigh both jars on the balance first.' };
-        return { ok: false, msg: `The water jar is ${fmt(w)} g and the steam jar is ${fmt(s)} g, which does not match ${fixed(v, v < 10 ? 2 : 0)}×.` };
+        if (w == null || s == null) return { ok: false, msg: 'Measure both flasks on the balance first.' };
+        return { ok: false, msg: `The water flask is ${fmt(w)} g and the steam flask is ${fmt(s)} g, which does not match ${fixed(v, v < 10 ? 2 : 0)}×.` };
       },
       reward: {
         log: 'A liter of liquid water holds about 1,700 times as many molecules as a liter of steam.',
         title: 'A Gas Is Mostly Empty',
-        body: 'A jar of liquid water holds about 1,700 times as many molecules as a jar of steam of equal size. A gas is mostly empty space.'
+        body: 'A flask of liquid water holds about 1,700 times as many molecules as a flask of steam of equal size. A gas is mostly empty space.'
       }
     };
   })()

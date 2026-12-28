@@ -23,7 +23,7 @@ const FIXTURES = {
   },
   'lode:lchoice': null,
   'lode:beaker': {
-    title: 'Flask & window', dials: false,
+    title: 'Flask & particle view', dials: false,
     text: 'Press "Add Ammonia" to watch the solution and copper ion change, then pick what happened.'
   },
   'lode:cplx': {
@@ -31,7 +31,7 @@ const FIXTURES = {
     text: f => {
       const m = f.props?.mode;
       if (m === 'bond') return 'Press "Bond" and watch the colored electrons, then pick which electrons formed the bond.';
-      if (m === 'ring6') return 'Press "Release" to watch the ligands push apart (arrows show the push), then drag the "Turn" dial to inspect the settled shape.';
+      if (m === 'ring6') return 'Press "Release" to watch the ligands repel apart (arrows show the repulsion), then drag the "Turn" dial to inspect the settled shape.';
       if (m === 'supply') return 'Press the "Add" button until no more ligands can bond.';
       if (m === 'cycle') return 'Tap an empty place around the ion to put a ligand there; tap it again to change which ligand it is.';
       if (f.props?.mark) return 'Drag each "Turn" dial to "Above", then tap models to select them.';
@@ -45,10 +45,10 @@ const FIXTURES = {
   'lode:spec': {
     title: 'Prism & strip', dials: false,
     text: f => (f.props?.ammonia
-      ? 'Drop the vial in the holder, press "Add Ammonia", then tap a color on the strip.'
+      ? 'Drop the vial in the mount, press "Add Ammonia", then tap a color on the strip.'
       : f.props?.tapBands
-        ? 'Drop the vial in the holder, then tap the dark absorbed color on the strip.'
-        : 'Drop a vial in the holder to see which colors it absorbs.')
+        ? 'Drop the vial in the mount, then tap the dark absorbed color on the strip.'
+        : 'Drop a vial in the mount to see which colors it absorbs.')
   },
   'lode:wheel': {
     title: 'Color wheel', dials: false,
@@ -71,19 +71,19 @@ const FIXTURES = {
         const set = [f.props?.countDial ? 'set the number of d electrons' : '', f.props?.gapDial ? 'pick a gap' : ''].filter(Boolean).join(' and ');
         return `${set ? `${set[0].toUpperCase()}${set.slice(1)}, then press` : 'Press'} "Fill Lowest" to see how the d electrons arrange themselves.`;
       }
-      if (m === 'vial') return 'Drop a vial in the holder and press "Shine Light" to see if an electron can jump the gap.';
+      if (m === 'vial') return 'Drop a vial in the mount and press "Shine Light" to see if an electron can jump the gap.';
       return 'Inspect the split d orbitals.';
     }
   },
   'lode:lodelead': null,
   'lode:magnet': {
     title: 'Magnet balance', dials: false,
-    text: 'Drag a vial into the holder between the poles and press "Switch On" to measure its pull.'
+    text: 'Drag a vial into the mount between the poles and press "Switch On" to measure its magnetic attraction.'
   }
 };
 
 const PIECES = {
-  'lode:vial': ['Sample vials', 'Drag a vial into a holder to test it.'],
+  'lode:vial': ['Sample vials', 'Drag a vial into a mount to test it.'],
   'lode:elem': ['Element cards', 'Drag a card onto the square beside the ladder to see its electrons.']
 };
 

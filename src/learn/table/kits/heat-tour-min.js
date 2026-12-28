@@ -12,14 +12,22 @@ import { addTourDemo, stageDemo } from '../tour-demo.js';
 
 const T = (title, text) => ({ title, text, dials: false });
 
+// The benches before "calorimeter" is taught (q2-calorimetry, stage 4) call it what is written on it: water, iron, a water bath.
+const early = f => /^(water|iron)\b/i.test(f?.label || '');
+const cupOf = t => Object.values(t?.fixtures || {}).find(f => f.kind === 'cup');
+
 addTourText({
-  'heat:cup': T('Cup and thermometer', 'Drop a sample into the insulated cup and watch the water temperature change.'),
-  'heat:lattice': T('Particles in the blocks', 'Each box shows the particles in the block above. Hotter particles jiggle faster.'),
+  'heat:cup': T(f => (f.props?.joulesList ? 'Heater and thermometer' : early(f) ? 'Water bath' : 'Calorimeter'), (f, t) => {
+    if (f.props?.joulesList) return 'Turn the "Heater" dial to add heat and watch the temperature change.';
+    const name = early(f) ? 'water bath' : 'calorimeter';
+    return Object.keys(t?.pieces || {}).length ? `Drop a sample into the ${name} and watch the water temperature change.` : `Read the thermometer on the ${name} to see how much the water warmed.`;
+  }),
+  'heat:lattice': T('Particles in the blocks', 'Each box shows the particles in the block above. Hotter particles vibrate faster.'),
   'heat:rxn': T('Reaction view', 'Molecules collide, old bonds break, and new bonds snap together.'),
   'heat:curve': T('Heating curve', 'Slide the Burner dial to warm, melt, and boil the sample.'),
   'heat:lead': T('Preview', 'Watch this example play first.'),
   'heat:shelves': T('Energy diagram', 'Drag the right level up or down, or turn the ΔH dial.'),
-  'heat:well': T('Bond puller', 'Slide the Pull knob or drag the atoms apart to read the energy.'),
+  'heat:well': T('Bond dissociation tool', 'Slide the knob or drag the atoms apart to read the energy.'),
   'heat:ledger': T('Bond table', 'Totals the bonds in each tray. Move or duplicate a card to update both totals.'),
   'heat:stack': T('Reaction stack', 'Adds the cards in the tray. Matching substances cancel, and the ladder tracks ΔH.'),
   'heat:cells': T('Cells and gate', 'Drag a particle into a cell, then press "Log".'),
@@ -33,7 +41,7 @@ addTourText({
   'heat:selector': T('Answer list', 'Tap an option directly to select it.')
 }, {
   block: ['Metal block', 'Drag one block onto another to join them. Tap the gap to separate.'],
-  charge: ['Sample', 'Drag a sample onto the cup mouth. Any dots count its molecules in batches.'],
+  charge: ['Sample', (p, t) => `Drag a sample onto the mouth of the ${early(cupOf(t)) ? 'water bath' : 'calorimeter'}. Any dots count its molecules in moles.`],
   eqn: ['Reaction card', 'Drag into the stack. Tap to Flip, Duplicate, or Remove.'],
   bond: ['Bond card', 'Drag into a tray. Tap to Duplicate or Remove.'],
   shelf: ['Energy diagram', 'Drag it into the matching slot or tray.'],

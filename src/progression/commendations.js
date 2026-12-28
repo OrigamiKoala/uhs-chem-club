@@ -250,7 +250,7 @@ export const COMMENDATIONS = [
   },
   {
     id: 'learn_q6_handover',
-    name: 'The Handover',
+    name: 'Proton Transfer',
     line: 'Followed a proton across the sluice gate of Verdigris.',
     tier: 'brass',
     road: 'learn',
@@ -269,7 +269,7 @@ export const COMMENDATIONS = [
   {
     id: 'learn_q4_weigh',
     name: 'Molar Scale',
-    line: 'Counted by weighing on the salt flats of Tallow.',
+    line: 'Counted moles by mass on the salt flats of Tallow.',
     tier: 'brass',
     road: 'learn',
     hidden: false,

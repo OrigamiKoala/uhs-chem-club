@@ -88,7 +88,7 @@ export const STAGES = [
     prompt: 'Place the sample whose atoms are all of one kind in the tray.',
     // table: <kit>Table({ pieces: [...], fixtures: [...], zones: {...} }),
     hints: [
-      'Use the lens and the dish.',
+      'Use the microscope and the sample well.',
       'Compare the picture of each sample with the others.',
       'Look at how many different kinds of atom each picture shows.'
     ],

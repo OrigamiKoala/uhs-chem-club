@@ -11,7 +11,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import {
   blockRead, cupRead, shelvesRead, wellRead, ledgerRead, stackRead, cardTerms, fmtEqn, fmtSide, signedKJ, fixed, markerRead, plotRead, warmRead,
   cellsOpen, loggedArrangements, waysOf, shakesOf, occupiedCells, sig, WELL, LID_LOSS, whereIs, seededRng
@@ -39,7 +39,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 /** The cards and slabs the kit's pieces are drawn as (half widths and heights, in table units). */
@@ -518,7 +518,7 @@ function paintLeadFace(ctx, f, state, b) {
   const w = f.size.w; const h = f.size.h;
   if (f.props.scene === 'meet') {
     if (f.props.asymmetric) {
-      say(ctx, 'TINY HOT SPECK', F.x(w * 0.18), F.y(h - 2.6), F.size(1.85, 5.6), { color: WARM, align: 'center', maxW: F.len(w * 0.34) });
+      say(ctx, 'SMALL HOT SAMPLE', F.x(w * 0.18), F.y(h - 2.6), F.size(1.85, 5.6), { color: WARM, align: 'center', maxW: F.len(w * 0.34) });
       say(ctx, 'LARGE FROZEN VALVE', F.x(w * 0.66), F.y(h - 2.6), F.size(1.85, 5.6), { color: COLD, align: 'center', maxW: F.len(w * 0.56) });
     } else {
       const cw = LEAD_MEET.cw(w);

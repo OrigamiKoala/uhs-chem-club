@@ -42,7 +42,7 @@ export function averageOf(bins) {
 const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
 
 const SAMPLE_X = 13;
-const CHUTE = { id: 'chute', label: 'Chute', at: { x: SAMPLE_X, y: 12 }, size: { w: 20, h: 17 } };
+const CHUTE = { id: 'chute', label: 'Inlet', at: { x: SAMPLE_X, y: 12 }, size: { w: 20, h: 17 } };
 
 const sample = (id, label, bins, at, props = {}) => ({
   id, kind: 'sample', label, at, props: { bins, note: `${bins.reduce((n, b) => n + b.n, 0)} atoms`, ...props }
@@ -138,7 +138,7 @@ export const STAGES = [
     ],
     check(state) {
       const r = chuteSample(state.table);
-      if (!r.sample || !r.poured) return { ok: false, notYet: true, msg: 'Drop Chlorine sample A in the chute, press "Run sample", and slide the pivot.' };
+      if (!r.sample || !r.poured) return { ok: false, notYet: true, msg: 'Drop Chlorine sample A in the inlet, press "Run sample", and slide the pivot.' };
       if (!r.level) {
         return { ok: false, msg: r.net > 0
           ? 'The beam dips on the heavy side.'
@@ -185,7 +185,7 @@ export const STAGES = [
     ],
     check(state) {
       const r = chuteSample(state.table);
-      if (!r.sample || !r.poured) return { ok: false, notYet: true, msg: 'Drop the boron sample in the chute and press "Run sample" first.' };
+      if (!r.sample || !r.poured) return { ok: false, notYet: true, msg: 'Drop the boron sample in the inlet and press "Run sample" first.' };
       const v = entryNumber(state.table, 'ans');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type the average atomic mass.' };
       const want = averageOf(B);

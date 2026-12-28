@@ -16,7 +16,7 @@ export const TERMS = [
   { id: 'gamma', term: 'gamma ray', gloss: 'high-energy light with no charge and no mass', quest: 'q2-what-comes-off', stage: 1, re: /\bgamma rays?\b/i },
   { id: 'beta', term: 'beta particle', gloss: 'a negatively charged electron ejected from a nucleus', quest: 'q2-what-comes-off', stage: 1, re: /\bbeta particles?\b/i },
   { id: 'alpha', term: 'alpha particle', gloss: 'two protons and two neutrons ejected together (a helium-4 nucleus)', quest: 'q2-what-comes-off', stage: 2, re: /\balpha particles?\b/i },
-  { id: 'ionizing', term: 'ionizing radiation', gloss: 'radiation that knocks electrons off atoms, leaving ions behind', quest: 'q2-what-comes-off', stage: 4, re: /\bionizing\b/i },
+  { id: 'ionizing', term: 'ionizing radiation', gloss: 'radiation that removes electrons from atoms, leaving ions behind', quest: 'q2-what-comes-off', stage: 4, re: /\bionizing\b/i },
   // q3-equations
   { id: 'nuclear-equation', term: 'nuclear equation', gloss: 'an equation where mass numbers and atomic numbers both balance on each side', quest: 'q3-equations', stage: 1, re: /\bnuclear equations?\b/i },
   { id: 'positron', term: 'positron', gloss: 'a particle like an electron, but with a positive charge', quest: 'q3-equations', stage: 4, re: /\bpositrons?\b/i },
@@ -54,7 +54,10 @@ export const BANNED = [
   { re: /\bhappy\b/i, use: 'stable', why: 'anthropomorphic motive' },
   { re: /\bunstable atoms?\b/i, use: 'a nucleus that decays', why: 'the nucleus decays, not the atom\'s electrons' },
   { re: /\bsplit(ting)? (the )?atoms?\b/i, use: 'split a nucleus', why: 'fission splits the nucleus' },
-  { re: /\bhot sample\b/i, use: 'radioactive sample', why: 'radioactive is not hot' }
+  { re: /\bhot sample\b/i, use: 'radioactive sample', why: 'radioactive is not hot' },
+  { re: /\b(jar|pot)s?\b/i, use: 'vessel or container', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['drum', 'drums', 'ore', 'crater', 'Core', 'slag', 'store', 'cask', 'works'];

@@ -14,16 +14,16 @@ import { addTourText } from '../tour.js';
 
 const FIXTURES = {
   'heat:cup': {
-    title: 'Calorimeter cup', dials: false,
-    text: 'There are several kinds of calorimeters: this one is a coffee-cup calorimeter, an insulated cup holding a water bath and a thermometer. Drag a sample or hot block onto the cup mouth to see how the water temperature changes.'
+    title: 'Calorimeter', dials: false,
+    text: 'There are several kinds of calorimeters: this one is a coffee-cup calorimeter, an insulated calorimeter holding a water bath and a thermometer. Drag a sample or hot block onto the calorimeter mouth to see how the water temperature changes.'
   },
   'heat:shelves': {
     title: 'Energy diagram', dials: false,
     text: 'Two energy levels sit side by side: the left shows stored energy before a change, and the right shows stored energy after. Turn the dial below the diagram to raise or lower the right level.'
   },
   'heat:well': {
-    title: 'Bond puller', dials: false,
-    text: 'Two atoms are joined by a bond. Slide the dial to pull the atoms apart or let them come back together, and watch the meter below show the energy absorbed or released.'
+    title: 'Bond dissociation tool', dials: false,
+    text: 'Two atoms are joined by a bond. Slide the dial to separate the atoms or let them come back together, and watch the meter below show the energy absorbed or released.'
   },
   'heat:ledger': {
     title: 'Bond table', dials: false,
@@ -69,7 +69,7 @@ const FIXTURES = {
 
 const PIECES = {
   block: ['Metal blocks', 'Each block shows its mass and temperature. Drag one block onto another to join them, or tap the gap between joined blocks to separate them.'],
-  charge: ['Samples', 'Drag a sample onto the cup mouth to test it in the water bath. Once tested, the sample remembers how much the bath warmed or cooled.'],
+  charge: ['Samples', 'Drag a sample onto the calorimeter mouth to test it in the water bath. Once tested, the sample remembers how much the bath warmed or cooled.'],
   eqn: ['Reaction cards', 'Each card shows a measured reaction and its energy change. Drag cards into the stack, or tap a card to Flip it (reversing its arrow and sign), Duplicate it to add another copy, or Remove an extra copy.'],
   bond: ['Bond cards', 'Each card shows one type of bond and its energy. Drag cards into the Broken or Formed trays. Tap a card and press Duplicate to add another copy of that bond, or Remove to delete an extra copy.'],
   shelf: ['Energy diagrams', 'Each small diagram shows energy before on the left and energy after on the right. Drag it into the matching tray.'],

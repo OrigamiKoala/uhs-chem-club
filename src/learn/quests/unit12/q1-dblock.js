@@ -165,7 +165,7 @@ export const STAGES = [
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }, { w: 122, h: 72 }),
       hints: [
-        'Watch 4s and 3d trade places as soon as the charge reaches +1.',
+        'Watch 4s and 3d switch energy order as soon as the charge reaches +1.',
         'Compare the heights of 4s and 3d once iron is positively charged.',
         'Electrons leave from the highest-energy level of the ion, not the neutral atom.'
       ],
@@ -223,30 +223,30 @@ export const STAGES = [
     const L = dshellFixture('ladder', { x: 82, y: 29 }, { mode: 'remove', load: true, title: 'Ladder', w: 80, h: 52, slotAt: { x: 31, y: 40 } });
     return {
       id: 's6-drum',
-      title: 'The Sealed Drum',
+      title: 'The Sealed Sample',
       prompt: 'Which metal forms an ion of charge $+3$ with five $3d$ electrons?',
       widget,
       table: lodeTable({
         pieces: ['Mn', 'Fe', 'Co', 'Ni'].map((el, i) => elemCard(`el-${el}`, el, { x: 26 + i * 24, y: 64 })),
         fixtures: [
           L.fixture,
-          plaqueFixture('drum', 'The sealed drum', { x: 21, y: 15 }, ['Charge $+3$', 'Five $3d$ electrons'], { w: 38 })
+          plaqueFixture('drum', 'The sealed sample', { x: 21, y: 15 }, ['Charge $+3$', 'Five $3d$ electrons'], { w: 38 })
         ],
-        zones: { slots: [L.slot, { id: 'answer', label: 'Drum metal', at: { x: 11, y: 40 }, size: { w: 18, h: 14 } }] }
+        zones: { slots: [L.slot, { id: 'answer', label: 'Sample metal', at: { x: 11, y: 40 }, size: { w: 18, h: 14 } }] }
       }, { w: 124, h: 74 }),
       hints: [
         'Place each metal card on the square at left, then remove three electrons.',
-        'Compare how many 3d electrons remain with the five listed on the drum.',
+        'Compare how many 3d electrons remain with the five listed on the sample card.',
         'Work backward from the ion: give back the three lost electrons in the order the atom would hold them.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a metal card in the drum\'s slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Place a metal card in the sample slot.' };
         if (card.props.el === 'Fe') return { ok: true };
         return { ok: false, msg: `Place ${ELEMENTS[card.props.el].name} on the square at left, remove three electrons, and count how many stay in 3d.` };
       },
       reward: {
-        log: 'The drum holds $\\ce{Fe^{3+}}$.',
+        log: 'The sample holds $\\ce{Fe^{3+}}$.',
         title: 'Iron(III), $\\ce{Fe^{3+}}$',
         body: 'Iron ($4s^2\\,3d^6$) loses both $4s$ electrons and one $3d$ electron, leaving $\\ce{Fe^{3+}}$ (iron(III)) with five unpaired $3d$ electrons.'
       }

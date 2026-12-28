@@ -50,7 +50,7 @@ function run(state, fid) {
   if (gate) return gate;
   if (f.kind === 'cup') {
     const r = cupRead(state, fid);
-    if (!r.item && !r.joules) return { noop: 'Put something in the cup, or turn the heater up, first.' };
+    if (!r.item && !r.joules) return { noop: 'Place a sample in the calorimeter, or turn the heater up, first.' };
     return { x: Math.round(r.dT * 100) / 100, y: Math.round(r.Tf * 100) / 100, label: r.item?.label || 'heater' };
   }
   if (f.kind === 'well') {
@@ -447,7 +447,7 @@ const nDials = d => Object.keys(d).length;
 export function cupFixture(id, at, o = {}) {
   const {
     water = 100, waters = null, T0 = 22, c = null, joules = 0, joulesList = null, joulesStart = 1, molesList = null, molesStart = 1, lid = false,
-    showHeat = false, showVerdict = false, boundary = false, title = 'Cup', record = false, runLabel = 'Record', showLid = false, vmax = 220, waterStart = 1
+    showHeat = false, showVerdict = false, boundary = false, title = 'Calorimeter', record = false, runLabel = 'Record', showLid = false, vmax = 220, waterStart = 1
   } = o;
   const dials = {};
   if (waters) dials.water = { min: 1, max: waters.length, step: 1, value: waterStart, label: 'Water', labels: waters.map(g => `${g} g`) };
@@ -477,9 +477,9 @@ export function cupFixture(id, at, o = {}) {
  * player set the after shelf with a dial, or `dir` to let them swap the sides (Reverse). `scale` is the ΔH a full-height step stands for.
  */
 export function shelvesFixture(id, at, o = {}) {
-  const { reactants = '', products = '', dH = 0, scale = null, hideValue = false, hideVerdict = false, build = null, dir = false, reverse = false, levels = null, title = 'Energy shelves', w = 44, h = null, afterStart = 3, record = false, runLabel = 'Record' } = o;
+  const { reactants = '', products = '', dH = 0, scale = null, hideValue = false, hideVerdict = false, build = null, dir = false, reverse = false, levels = null, title = 'Energy levels', w = 44, h = null, afterStart = 3, record = false, runLabel = 'Record' } = o;
   const dials = {};
-  if (build) dials.after = { min: 1, max: build.afterList.length, step: 1, value: afterStart, label: build.label || 'After shelf', labels: build.labels };
+  if (build) dials.after = { min: 1, max: build.afterList.length, step: 1, value: afterStart, label: build.label || 'Final level', labels: build.labels };
   if (dir) dials.dir = { min: 1, max: 2, step: 1, value: 1, label: 'Direction', labels: ['Forward', 'Reverse'] };
   const top = contentTop(nDials(dials));
   return {
@@ -490,7 +490,7 @@ export function shelvesFixture(id, at, o = {}) {
 
 /** A bond in its well, and the crank that pulls it (or lets it fall back, `forming`). */
 export function wellFixture(id, at, o = {}) {
-  const { bond, atoms = ['', ''], D = null, forming = false, hideCost = false, pullLabel = 'Crank', title = 'Bond crank', w = 46, h = null, bondLabel = '', record = false, runLabel = 'Let go' } = o;
+  const { bond, atoms = ['', ''], D = null, forming = false, hideCost = false, pullLabel = 'Bond dial', title = 'Bond-energy dial', w = 46, h = null, bondLabel = '', record = false, runLabel = 'Let go' } = o;
   const names = forming
     ? ['Free atoms', 'Falling in', 'Closer', 'Closer still', 'Nearly bonded', 'Almost bonded', 'Bonded']
     : ['Bonded', 'Pulled a little', 'Pulled further', 'Further still', 'Nearly free', 'Almost free', 'Free atoms'];
@@ -502,7 +502,7 @@ export function wellFixture(id, at, o = {}) {
 }
 
 /** A ledger: the totals of the chips lying in the `broken` and `formed` trays. */
-export function ledgerFixture(id, at, { broken, formed, hideNet = false, hideTotals = false, hideTotalsUntilCommit = false, hideNetUntilCommit = false, gate = null, w = 60, h = 22, title = 'Bond ledger' } = {}) {
+export function ledgerFixture(id, at, { broken, formed, hideNet = false, hideTotals = false, hideTotalsUntilCommit = false, hideNetUntilCommit = false, gate = null, w = 60, h = 22, title = 'Bond-energy table' } = {}) {
   return {
     id, kind: 'ledger', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {},
     props: {

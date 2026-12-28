@@ -41,9 +41,9 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'double', 'four', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'The three feeds are A, B, and C, and brackets like $[\\ce{A}]$ mean concentration in $\\frac{\\text{mol}}{\\text{L}}$. Initial rate is the reaction speed at the very start, before reactant runs low.'
+      body: 'The three reactants are A, B, and C, and brackets like $[\\ce{A}]$ mean concentration in $\\frac{\\text{mol}}{\\text{L}}$. Initial rate is the reaction speed at the very start, before reactant runs low.'
     },
-    prompt: 'When the concentration of feed A doubles, what happens to the initial rate?',
+    prompt: 'When the concentration of reactant A doubles, what happens to the initial rate?',
     widget,
     table: rateTable({
       pieces: [
@@ -54,7 +54,7 @@ export const STAGES = [
       ],
       fixtures: [
         kvesselFixture('v1', { x: 44, y: 29 }, {
-          title: 'Feed A',
+          title: 'Reactant A',
           order: 1,
           k: 0.05,
           a0: 0.40,
@@ -149,7 +149,7 @@ export const STAGES = [
       }
     }, { w: 144, h: 84, recorder: { at: { x: 123, y: 78 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Look at two rows in the log where only one feed concentration changed.',
+      'Look at two rows in the log where only one reactant concentration changed.',
       'Compare each new row in the log with the baseline row.',
       'See how many times larger the rate gets when $[\\ce{B}]$ doubles, and whether doubling $[\\ce{C}]$ changes it at all.'
     ],
@@ -186,8 +186,8 @@ export const STAGES = [
     title: 'Writing the Law',
     briefing: {
       speaker: SPEAKER,
-      parts: [{ title: 'The Rate Law', body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant, a number fixed for the reaction at one temperature. Each exponent is that feed\'s order.' }, { title: 'Reading an Order', body: 'Doubling a feed multiplies the rate by 2 raised to its order: 1× for order 0, 2× for order 1 and 4× for order 2.' }],
-      body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant and each exponent is that feed\'s order.'
+      parts: [{ title: 'The Rate Law', body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant, a number fixed for the reaction at one temperature. Each exponent is that reactant\'s order.' }, { title: 'Reading an Order', body: 'Doubling a reactant multiplies the rate by 2 raised to its order: 1× for order 0, 2× for order 1 and 4× for order 2.' }],
+      body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant and each exponent is that reactant\'s order.'
     },
     prompt: 'What is the rate law for this reaction?',
     widget,
@@ -217,9 +217,9 @@ export const STAGES = [
       zones: {}
     }, { w: 126, h: 72 }),
     hints: [
-      'Look at pairs of rows in the measured log where only one feed concentration changes.',
-      'Compare how many times larger the rate gets when a single feed doubles.',
-      'Each feed\'s doubling result, read as a power of 2, is its order.'
+      'Look at pairs of rows in the measured log where only one reactant concentration changes.',
+      'Compare how many times larger the rate gets when a single reactant doubles.',
+      'Each reactant\'s doubling result, read as a power of 2, is its order.'
     ],
     check(state) {
       const d = state.table.fixtures.board.dials;
@@ -227,10 +227,10 @@ export const STAGES = [
       const o1 = Math.round(d.o1.value);
       const o2 = Math.round(d.o2.value);
       if (o0 === 0 && o1 === 0 && o2 === 0) {
-        return { ok: false, notYet: true, msg: 'Tap an order for each feed on the rate-law board.' };
+        return { ok: false, notYet: true, msg: 'Tap an order for each reactant on the rate-law board.' };
       }
       if (o0 !== 1 || o1 !== 2 || o2 !== 0) {
-        return { ok: false, msg: 'At least one order does not match the log. Pick two rows where only one feed changes and check how much the rate scales.' };
+        return { ok: false, msg: 'At least one order does not match the log. Pick two rows where only one reactant changes and check how much the rate scales.' };
       }
       return { ok: true };
     },

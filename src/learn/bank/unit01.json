@@ -54,7 +54,7 @@
     {
       "id": "q1-grain#3",
       "quest": "q1-grain",
-      "question": "Carbon (C) atoms and sodium (Na) atoms sit in the same jar, not bonded to each other. What is in the jar?",
+      "question": "Carbon (C) atoms and sodium (Na) atoms sit in the same flask, not bonded to each other. What is in the flask?",
       "options": [
         {
           "id": "a",
@@ -95,16 +95,16 @@
         },
         {
           "id": "d",
-          "label": "A loose heap of atoms"
+          "label": "A loose cluster of atoms"
         }
       ],
       "answer": "c",
-      "explanation": "Different elements bonded together in a fixed recipe make a compound. No amount of shaking will separate it."
+      "explanation": "Different elements bonded together in a fixed ratio make a compound. No physical separation can split it apart."
     },
     {
       "id": "q2-core#0",
       "quest": "q2-core",
-      "question": "You fire 40 shots at an atom. 39 go straight through and 1 bounces back. What does that tell you?",
+      "question": "You fire 40 alpha particles at an atom. 39 go straight through and 1 bounces back. What does that tell you?",
       "options": [
         {
           "id": "a",
@@ -116,7 +116,7 @@
         },
         {
           "id": "c",
-          "label": "The atom is a hollow ball"
+          "label": "The atom is a hollow sphere"
         },
         {
           "id": "d",
@@ -204,7 +204,7 @@
     {
       "id": "q2-core#4",
       "quest": "q2-core",
-      "question": "You knock 2 electrons off a magnesium atom that had 12 protons and 12 electrons. What have you made?",
+      "question": "You remove 2 electrons from a magnesium atom that had 12 protons and 12 electrons. What have you made?",
       "options": [
         {
           "id": "a",
@@ -291,7 +291,7 @@
         },
         {
           "id": "c",
-          "label": "Their outer shell is already full, so trading gains them nothing"
+          "label": "Their outer shell is already full, so gaining or losing electrons does not lower their energy"
         },
         {
           "id": "d",
@@ -299,7 +299,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Eight outer-shell electrons is a full shell. Every other element reacts because it is reaching for that; a noble gas already has it."
+      "explanation": "Eight outer-shell electrons is a full shell. Other elements gain, lose, or share electrons to reach a lower-energy full shell; a noble gas already has one."
     },
     {
       "id": "q3-catalogue#3",
@@ -329,7 +329,7 @@
     {
       "id": "q3-catalogue#4",
       "quest": "q3-catalogue",
-      "question": "A slot in the periodic table sits between aluminium (13) and phosphorus (15), in the same column as carbon. What can you say about the missing element?",
+      "question": "A position in the periodic table sits between aluminium (13) and phosphorus (15), in the same group as carbon. What can you say about the missing element?",
       "options": [
         {
           "id": "a",
@@ -349,7 +349,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "The table runs in atomic number order, so the slot is 14. A column shares outer-shell electrons, so it behaves like carbon."
+      "explanation": "The table runs in atomic number order, so that position is 14. Elements in the same group share outer-shell electrons, so it behaves like carbon."
     },
     {
       "id": "q4-ledger#0",
@@ -374,7 +374,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Mass number is protons plus neutrons: 15 + 16 = 31. Electrons weigh too little to count."
+      "explanation": "Mass number is protons plus neutrons: 15 + 16 = 31. Electrons have too little mass to count."
     },
     {
       "id": "q4-ledger#1",
@@ -479,7 +479,7 @@
     {
       "id": "q5-assay#0",
       "quest": "q5-assay",
-      "question": "Chlorine is listed at 35.5, but no chlorine atom weighs 35.5. Why?",
+      "question": "Chlorine is listed at 35.5 u, but no chlorine atom has a mass of 35.5 u. Why?",
       "options": [
         {
           "id": "a",
@@ -491,7 +491,7 @@
         },
         {
           "id": "c",
-          "label": "Chlorine atoms lose mass when weighed"
+          "label": "Chlorine atoms lose mass when measured"
         },
         {
           "id": "d",
@@ -579,7 +579,7 @@
     {
       "id": "q5-assay#4",
       "quest": "q5-assay",
-      "question": "Two samples are both pure chlorine, but one weighs 35.5 per atom and the other 36.0. What is true of the second one?",
+      "question": "Two samples are both pure chlorine, but one has an average atomic mass of 35.5 u and the other 36.0 u. What is true of the second one?",
       "options": [
         {
           "id": "a",
@@ -595,7 +595,7 @@
         },
         {
           "id": "d",
-          "label": "It was weighed wrong"
+          "label": "Its mass was measured wrong"
         }
       ],
       "answer": "c",
@@ -624,7 +624,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "One molecule of water weighs 16.0 + 1.0 + 1.0 = 18.0, so the molar mass is 18 grams per mole. $\\frac{36}{18}$ = 2 moles."
+      "explanation": "One molecule of water has a mass of 16.0 + 1.0 + 1.0 = 18.0 u, so the molar mass is 18 grams per mole. $\\frac{36}{18}$ = 2 moles."
     },
     {
       "id": "q6-weigh#1",
@@ -666,7 +666,7 @@
         },
         {
           "id": "c",
-          "label": "They hold the same number, because they weigh the same"
+          "label": "They hold the same number, because they have the same mass"
         },
         {
           "id": "d",
@@ -716,7 +716,7 @@
         },
         {
           "id": "c",
-          "label": "You have $6.02 \\times 10^{23}$ iron atoms, which weigh 55.8 grams"
+          "label": "You have $6.02 \\times 10^{23}$ iron atoms, with a mass of 55.8 grams"
         },
         {
           "id": "d",
@@ -724,7 +724,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "A mole is a fixed count, $6.02 \\times 10^{23}$, chosen so that one mole of any element weighs its listed atomic mass in grams. Iron is listed at 55.8, so one mole of it is 55.8 grams."
+      "explanation": "A mole is a fixed count, $6.02 \\times 10^{23}$, chosen so that one mole of any element has a mass in grams equal to its listed atomic mass. Iron is listed at 55.8, so one mole of it has a mass of 55.8 grams."
     },
     {
       "id": "boss-hopper#0",
@@ -1158,25 +1158,25 @@
             "explain": "0.7899 x 100 = 78.99"
           },
           {
-            "say": "In total, how much do the 12-neutron atoms weigh?",
+            "say": "What is the total mass of the 12-neutron atoms?",
             "kind": "number",
             "answer": 1896,
             "calc": "78.99*24",
             "tol": 5,
-            "hint": "How many 12-neutron atoms are there? How much does each one weigh?",
+            "hint": "How many 12-neutron atoms are there? What is the mass of each one?",
             "explain": "78.99 x 24 = 1896."
           },
           {
-            "say": "In total, how much do the 13-neutron atoms weigh?",
+            "say": "What is the total mass of the 13-neutron atoms?",
             "kind": "number",
             "answer": 250,
             "calc": "10*25",
             "tol": 5,
-            "hint": "Same method: find the number of 13-neutron atoms, and how much each weighs.",
+            "hint": "Same method: find the number of 13-neutron atoms, and the mass of each one.",
             "explain": "10.00 x 25 = 250.0."
           },
           {
-            "say": "In total, how much do the 14-neutron atoms weigh?",
+            "say": "What is the total mass of the 14-neutron atoms?",
             "kind": "number",
             "answer": 286.3,
             "calc": "11.01*26",
@@ -1342,7 +1342,7 @@
             "explain": "$\\frac{18.0}{45.0}$ x 100 = 40.0%. This is the same for any amount of glucose."
           }
         ],
-        "finish": "Mass led to moles, moles to molecules, and molecules to atoms. The mole is what links a weighed mass to a count of atoms."
+        "finish": "Mass led to moles, moles to molecules, and molecules to atoms. The mole is what links a measured mass to a count of atoms."
       }
     },
     "boss-hopper": {

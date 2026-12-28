@@ -7,7 +7,7 @@
  * decides anything: it paints what it is handed, and the hub, the card and the frame each hand it the same vectors.
  */
 
-import { PLATE_COLORS, plateText } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, fitText } from '../../engine/plates.js';
 import { TINTS } from '../../engine/scope.js';
 import { rotateView } from '../../engine/domainrig.js';
 
@@ -141,13 +141,7 @@ export function paintStar(ctx, cx, cy, S, hubSym, vectors, view = {}, opts = {})
 }
 
 /** The bold box a reading is printed in: fills `w` pixels at most. */
-export function fitted(ctx, text, x, y, maxW, o = {}) {
-  ctx.font = `${o.weight || 500} ${o.size}px "JetBrains Mono", "Quantico", monospace`;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = o.base || 'middle';
-  ctx.fillStyle = o.color || PLATE_COLORS.text;
-  ctx.fillText(text, x, y, maxW);
-}
+export const fitted = fitText;
 
 /** A card: a dark slab with a hairline edge, amber when it is in the hand. */
 export function slab(ctx, x0, y0, w, h, lit, fill = '#2a2620') {

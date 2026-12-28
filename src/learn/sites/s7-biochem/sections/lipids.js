@@ -53,7 +53,7 @@ export default {
       prompt: 'Cold, dilute hydroxide breaks two bonds of this phospholipid and leaves the others for later. Mark the two.',
       answer: { sites: ['a.C5-a.O2', 'a.C11-a.O7'] },
       misses: [
-        { when: p => p.sites.some(s => /a\.P1/.test(s)), msg: 'Phosphorus stands among oxygens with a negative charge, and they push hydroxide away. That makes it react far more slowly.' },
+        { when: p => p.sites.some(s => /a\.P1/.test(s)), msg: 'Phosphorus stands among oxygens with a negative charge, and they repel hydroxide. That makes it react far more slowly.' },
         { when: has(['a.O2-a.C6', 'a.C7-a.O7']), msg: 'You marked a bond on the far side of the oxygen, where there is no carbonyl for hydroxide to attack.' }
       ],
       hints: ['Look for the atoms that hydroxide could attack: two carbons and one phosphorus.', 'Compare the charge on the oxygens around each of them.', 'Hydroxide is negative, so it reaches the neutral esters first.'],

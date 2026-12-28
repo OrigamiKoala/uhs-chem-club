@@ -680,7 +680,7 @@
         13.6,
         -35.5
       ],
-      "label": "Bench 1 - Half-Reactions",
+      "label": "Bench 1 - Oxidation & Redox",
       "structure": "hoist-house",
       "built": true,
       "room": "room-1"
@@ -699,7 +699,7 @@
         13.6,
         -7.8
       ],
-      "label": "Bench 2 - Activity Series",
+      "label": "Bench 2 - Balancing Redox",
       "structure": "anode-store",
       "built": true,
       "room": "room-2"
@@ -718,7 +718,7 @@
         7.6,
         20.7
       ],
-      "label": "Bench 3 - Galvanic Cells",
+      "label": "Bench 3 - Activity & Galvanic",
       "structure": "bridge-chamber",
       "built": true,
       "room": "room-3"

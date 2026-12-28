@@ -136,7 +136,7 @@ export function flaskFixture(id, x0, y0, o = {}) {
   const { pan = false, volume = 250, fills = null, stocks = null, liquids = null, dilute = null, showM = false, count = false, keep = false, fillStart = 1, stockStart = 1, liquidStart = 1, title = 'Flask bench' } = o;
   const dials = {};
   if (fills) dials.fill = { min: 1, max: fills.length, step: 1, value: fillStart, label: 'Flask', labels: fills.map(v => `${v} mL`) };
-  if (stocks) dials.stock = { min: 1, max: stocks.length, step: 1, value: stockStart, label: 'Stock poured in', labels: stocks.map(v => `${v} mL`) };
+  if (stocks) dials.stock = { min: 1, max: stocks.length, step: 1, value: stockStart, label: 'Stock volume added', labels: stocks.map(v => `${v} mL`) };
   if (liquids) dials.solvent = { min: 1, max: liquids.length, step: 1, value: liquidStart, label: 'Liquid', labels: liquids.map(l => LIQUIDS[l].label) };
   if (dilute) dials.pours = { min: 0, max: dilute.maxPours, step: 1, value: 0, label: 'Water additions' };
   const visibleDials = Object.keys(dials).filter(k => !(dilute && k === 'pours'));
@@ -483,19 +483,19 @@ addTourText({
     text: (f) => {
       const p = f.props;
       const bits = [];
-      if (p.pan) bits.push('On the left is a balance. Drag a card onto the balance and it reads how many grams the card holds. The card keeps that weight.');
+      if (p.pan) bits.push('On the left is a balance. Drag a card onto the balance and it reads how many grams the card holds. The card keeps that mass.');
       bits.push(`${p.pan ? 'Next to it' : 'On the left'} is a flask with a mark around its neck. Drag a card onto the flask's mouth and the card goes into the water in the flask, filled up to the mark.`);
-      bits.push('The window beside the flask shows a small drop of what is in the flask, close up. Water molecules are small and faint. Every other disc or blob is one particle, and a disc with a + or − on it carries that charge. The same size of drop is shown every time, so more particles in the window means more crowded.');
+      bits.push('The particle view beside the flask shows a small drop of what is in the flask, close up. Water molecules are small and faint. Every other symbol is one particle, and one with a + or − on it carries that charge. The same size of drop is shown every time, so more particles in the view means more crowded.');
       if (f.dials.fill) bits.push('The "Flask" dial swaps in a bigger or smaller flask, always filled to its mark.');
-      if (f.dials.stock) bits.push('The "Stock poured in" dial sets how much of the stock card goes in before the flask is filled to its mark with water.');
-      if (f.dials.solvent) bits.push('The "Liquid" dial changes what is in the flask: water, or an oil. A card that has been in the flask keeps a line for what the window showed.');
-      if (p.showM) bits.push('The number under the window is the molarity of what is in the flask.');
-      if (p.count) bits.push('The count under the window is every particle in the drop.');
+      if (f.dials.stock) bits.push('The "Stock volume added" dial sets how much of the stock card goes in before the flask is filled to its mark with water.');
+      if (f.dials.solvent) bits.push('The "Liquid" dial changes what is in the flask: water, or an oil. A card that has been in the flask keeps a line for what the particle view showed.');
+      if (p.showM) bits.push('The number under the particle view is the molarity of what is in the flask.');
+      if (p.count) bits.push('The count under the particle view is every particle in the drop.');
       return bits.join(' ');
     }
   }
 }, {
-  sample: ['Sample cards', 'Each card is one sample: a powder, a liquid, or a flask someone has already made up. Drag a card onto the balance or the flask\'s mouth, and then onto a tray or the strip if you want to file it. A card that has been on the balance keeps its weight, and a card that has been in the flask keeps what the window showed.']
+  sample: ['Sample cards', 'Each card is one sample: a powder, a liquid, or a flask someone has already made up. Drag a card onto the balance or the flask\'s mouth, and then onto a tray or the strip if you want to file it. A card that has been on the balance keeps its mass, and a card that has been in the flask keeps what the particle view showed.']
 });
 
 void SUBSTANCES;

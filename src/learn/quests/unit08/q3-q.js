@@ -123,7 +123,7 @@ export const STAGES = [
     title: 'Already at Equilibrium',
     briefing: {
       speaker: 'Vess',
-      body: '$Q$ (the reaction quotient) uses the same products-over-reactants formula as $K$, but for any mixture right now. The marker shows $Q$; the line shows $K$.'
+      body: '$Q$ (the reaction quotient) uses the same products-over-reactants formula as $K$, but for any mixture right now. The indicator shows $Q$; the line shows $K$.'
     },
     prompt: 'Which mixture is already at equilibrium?',
     widget,
@@ -133,13 +133,13 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, TABLE),
     hints: [
-      'Look at where the $Q$ marker lands relative to the $K$ line for each mixture.',
-      'Compare the $Q$ marker against the $K$ line for each mixture.',
+      'Look at where $Q$ lands relative to the $K$ line for each mixture.',
+      'Compare $Q$ against the $K$ line for each mixture.',
       'A mixture already at equilibrium has $Q$ equal to $K$ and stays unchanged when run.'
     ],
     check: seatCheck('butane', S1, 'none', (c, r) => (r.ran
-      ? `${c.label} moved when it was run: its $Q$ marker went from ${fmtNum(r.Q0, 3)} to the $K$ line.`
-      : `The $Q$ marker stands at ${fmtNum(r.Q0, 3)}, which does not match $K = ${fmtNum(BUT.K, 3)}$.`)),
+      ? `${c.label} moved when it was run: its $Q$ value went from ${fmtNum(r.Q0, 3)} to the $K$ line.`
+      : `$Q$ stands at ${fmtNum(r.Q0, 3)}, which does not match $K = ${fmtNum(BUT.K, 3)}$.`)),
     reward: {
       log: 'The mixture with $Q$ on $K$ did not change.',
       title: '$Q$, the Ratio Now',
@@ -202,8 +202,8 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, { w: 124, h: 76 }),
     hints: [
-      'Look at the $Q$ marker relative to $K$ and watch the butane and isobutane bars as the vessel runs.',
-      'Watch which bar rises, which falls, and which way the $Q$ marker moves.',
+      'Look at $Q$ relative to $K$ and watch the butane and isobutane bars as the vessel runs.',
+      'Watch which bar rises, which falls, and which way $Q$ moves.',
       'See which substance increases as $Q$ drops back down to $K$.'
     ],
     check(state) {
@@ -234,7 +234,7 @@ export const STAGES = [
     widget,
     table: pansTable(stageCards('butane', S4, { noRun: true }), TABLE),
     hints: [
-      'Look at where the $Q$ marker lands against $K$ for each of the three mixtures.',
+      'Look at where $Q$ lands against $K$ for each of the three mixtures.',
       'Compare $Q$ and $K$ for all three mixtures.',
       'To make more product (isobutane), $Q$ must start below $K$.'
     ],
@@ -259,7 +259,7 @@ export const STAGES = [
     table: pansTable(stageCards('n2o4', S5), TABLE),
     hints: [
       'Place each mixture card in the test vessel and check where $Q$ lands against $K$.',
-      'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
+      'Compare $Q$ against the $K$ line for the two mixtures that have equal pressures.',
       'Leave the mixture where $Q$ starts above $K$ in the vessel: it reacts back toward $\\ce{NO2}$.'
     ],
     check: seatCheck('n2o4', S5, 'reverse', (c, r) => (r.ran

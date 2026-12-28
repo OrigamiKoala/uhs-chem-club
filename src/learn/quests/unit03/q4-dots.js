@@ -191,7 +191,7 @@ export const STAGES = [
     title: 'Water\'s Electrons',
     briefing: {
       speaker: SPEAKER,
-      body: 'When atoms bond into a molecule, all of their valence electrons go into one shared pool. A drawing of the molecule must place every one of them.'
+      body: 'When atoms bond into a molecule, all of their valence electrons form one shared supply. A drawing of the molecule must place every one of them.'
     },
     prompt: 'How many total valence electrons do water\'s three atoms have?',
     widget: { type: 'table', label: 'The bench' },
@@ -320,7 +320,7 @@ export const STAGES = [
     title: 'Fewer Than Eight',
     briefing: {
       speaker: SPEAKER,
-      body: 'Boron is in column 13 (3 valence electrons) and each fluorine brings 7. Fluorine pulls strongly on electrons and only ever forms single bonds.'
+      body: 'Boron is in column 13 (3 valence electrons) and each fluorine brings 7. Fluorine is strongly electronegative and only ever forms single bonds.'
     },
     prompt: 'How are the 24 valence electrons of $\\ce{BF3}$ arranged?',
     widget: { type: 'table', label: 'The bench' },

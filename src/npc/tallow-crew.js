@@ -197,7 +197,7 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you end up as lab clerk?',
-        say: [          'I broke my leg hauling sacks in my twenties. The old clerk let me sit on a stool and weigh sample jars while it healed.',
+        say: [          'I broke my leg hauling sacks in my twenties. The old clerk let me sit on a stool and weigh sample vials while it healed.',
           'Turns out I had a steady eye for numbers. I promised myself no bad batch would ever leave Tallow under my stamp.'
         ]
       },

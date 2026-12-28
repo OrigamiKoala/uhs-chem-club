@@ -119,7 +119,7 @@ function runMagnet(state, fid) {
   const p = f.props;
   if (!gateOpen(state, p.gate)) return { noop: p.gate.msg || 'Complete the step first.' };
   const v = seated(state, p.slot);
-  if (!v) return { noop: 'There is no sample in the holder.' };
+  if (!v) return { noop: 'There is no sample in the mount.' };
   const val = spinPull(COMPLEXES[v.props.cx].unpaired);
   v.props.pull = val;
   p.last = { id: v.id, pull: val };

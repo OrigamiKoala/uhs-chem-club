@@ -29,7 +29,7 @@ export const UNIT_09 = {
     {
       id: 'q1-handover',
       title: 'Proton Transfer',
-      line: 'Green runoff is eating through the fort pipes; find what an acid does to water.',
+      line: 'Green runoff is corroding the fort pipes; find what an acid does to water.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -110,7 +110,7 @@ export const UNIT_09 = {
     {
       id: 'boss-leach',
       title: 'The Leach',
-      line: 'The sump pump at the pump house calls every vat safe; test five vats against it.',
+      line: 'The sump pump at the pump house calls every vessel safe; test five vessels against it.',
       arena: 'boss',
       stageCount: 5,
       status: 'live',

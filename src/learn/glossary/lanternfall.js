@@ -58,7 +58,11 @@ export const BANNED = [
   { re: /\bknocks? loose\b/i, use: 'removes', why: 'stand-in word' },
   { re: /\bgrips?\b/i, use: 'work function or binding energy', why: 'stand-in word' },
   { re: /\bstrings?\b/i, use: 'waves', why: 'stand-in word' },
-  { re: /\bstrippers?\b/i, use: 'Remove an electron', why: 'stand-in word' }
+  { re: /\bstrippers?\b/i, use: 'Remove an electron', why: 'stand-in word' },
+  { re: /\bjars?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' },
+  { re: /\b(wants?|prefers?|happy)\b/i, use: 'lower energy / stable', why: 'anthropomorphic motive' }
 ];
 
 export const STORY_ALLOW = ['shot', 'grip', 'string'];

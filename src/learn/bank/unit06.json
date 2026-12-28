@@ -508,7 +508,7 @@
         {
           "id": "q1-states#b1",
           "quest": "q1-states",
-          "question": "A sealed jar of gas is compressed into a third of its original volume. What happens to its molecules?",
+          "question": "A sealed cylinder of gas is compressed into a third of its original volume. What happens to its molecules?",
           "options": [
             {
               "id": "a",
@@ -533,7 +533,7 @@
         {
           "id": "q1-states#b2",
           "quest": "q1-states",
-          "question": "A 1.00 L jar of liquid water has a mass of 1000 g and a 1.00 L jar of ice has a mass of 917 g. What does this say about the molecules?",
+          "question": "A 1.00 L flask of liquid water has a mass of 1000 g and a 1.00 L flask of ice has a mass of 917 g. What does this say about the molecules?",
           "options": [
             {
               "id": "a",
@@ -553,7 +553,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Both jars hold the same kind of molecule, so the jar with less mass holds fewer of them in the same space. Each molecule in the ice has slightly more volume."
+          "explanation": "Both flasks hold the same kind of molecule, so the flask with less mass holds fewer of them in the same volume. Each molecule in the ice occupies slightly more volume."
         }
       ],
       "worked": {
@@ -730,7 +730,7 @@
         {
           "id": "q3-boil#b1",
           "quest": "q3-boil",
-          "question": "Ethanol and water are each sealed in a flask at $25^\\circ\\text{C}$. Ethanol's pressure gauge settles at 7.9 kPa and water's at 3.2 kPa. What does this say about the forces between their molecules?",
+          "question": "Ethanol and water are each sealed in a flask at $25^\\circ\\text{C}$. Ethanol's pressure meter settles at 7.9 kPa and water's at 3.2 kPa. What does this say about the forces between their molecules?",
           "options": [
             {
               "id": "a",
@@ -782,10 +782,10 @@
         "id": "q3-boil#w",
         "quest": "q3-boil",
         "title": "Gas Over Water at $40^\\circ\\text{C}$",
-        "setup": "A gas is collected over water at $40^\\circ\\text{C}$. The jar's pressure gauge reads 98.0 kPa, and the vapor pressure of water at $40^\\circ\\text{C}$ is 7.4 kPa.",
+        "setup": "A gas is collected over water at $40^\\circ\\text{C}$. The flask's pressure meter reads 98.0 kPa, and the vapor pressure of water at $40^\\circ\\text{C}$ is 7.4 kPa.",
         "steps": [
           {
-            "say": "What does the jar's pressure gauge add up?",
+            "say": "What does the flask's pressure meter measure?",
             "kind": "choice",
             "options": [
               {
@@ -802,8 +802,8 @@
               }
             ],
             "answer": "b",
-            "hint": "Everything in the jar adds to the pressure gauge reading.",
-            "explain": "The pressure gauge reads the pressure of everything in the jar: the gas and the water vapor mixed with it."
+            "hint": "Every gas in the flask contributes to the pressure meter reading.",
+            "explain": "The pressure meter reads the pressure of everything in the flask: the gas and the water vapor mixed with it."
           },
           {
             "say": "How much of the total pressure is water vapor?",
@@ -812,7 +812,7 @@
             "calc": "7.4",
             "unit": "kPa",
             "tol": 0.01,
-            "hint": "Water's own pressure at the jar's temperature is given.",
+            "hint": "Water's own vapor pressure at the flask's temperature is given.",
             "explain": "The water vapor exerts its own vapor pressure at $40^\\circ\\text{C}$, 7.4 kPa."
           },
           {
@@ -857,7 +857,7 @@
             "explain": "More of the total pressure is water vapor, so the gas alone is 98.0 - 19.9 = 78.1 kPa."
           }
         ],
-        "finish": "The total pressure is the gas plus the water vapor. Find the water's vapor pressure at the jar's temperature and take it from the total."
+        "finish": "The total pressure is the gas plus the water vapor. Find the water's vapor pressure at the flask's temperature and subtract it from the total."
       }
     },
     "q5-crossing": {
@@ -1127,7 +1127,7 @@
         {
           "id": "q7-separate#b2",
           "quest": "q7-separate",
-          "question": "A salt solution is poured through filter paper and a drop of the filtrate is left to dry on glass. What is left on the glass?",
+          "question": "A salt solution is passed through filter paper and a drop of the filtrate is left to dry on glass. What is left on the glass?",
           "options": [
             {
               "id": "a",

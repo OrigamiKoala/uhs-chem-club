@@ -83,9 +83,9 @@ function rateLaw(ctx, w, h, t) {
   ground(ctx, w, h);
   const p = ease(win(t, 0, 0.45));
   const panels = [
-    { label: 'Feed A (order 1)', fn: x => x, col: C.amber },
-    { label: 'Feed B (order 2)', fn: x => x * x, col: '#5cc8f0' },
-    { label: 'Feed C (order 0)', fn: () => 0.45, col: C.dim }
+    { label: 'Reactant A (order 1)', fn: x => x, col: C.amber },
+    { label: 'Reactant B (order 2)', fn: x => x * x, col: '#5cc8f0' },
+    { label: 'Reactant C (order 0)', fn: () => 0.45, col: C.dim }
   ];
   const pw = 210, ph = 180, gap = 40;
   const startX = (w - (pw * 3 + gap * 2)) / 2;

@@ -24,10 +24,20 @@ function normalizeEventUrl(event) {
 }
 
 /**
+ * Returns true on local hosts where Vercel's `/_vercel/insights/*` edge script
+ * does not exist (e.g. `vite dev`, `vite preview`, or a local static server).
+ */
+function isLocalHost() {
+  if (typeof window === 'undefined') return true;
+  const h = window.location.hostname;
+  return !h || h === 'localhost' || h === '127.0.0.1' || h === '::1' || h === '[::1]' || h === '0.0.0.0' || h.endsWith('.local');
+}
+
+/**
  * Initialize Vercel Analytics with custom hash-routing support.
  */
 export function initAnalytics() {
-  if (initialized || typeof window === 'undefined') return;
+  if (initialized || typeof window === 'undefined' || isLocalHost()) return;
   try {
     inject({
       mode: 'auto',
@@ -46,7 +56,7 @@ export function initAnalytics() {
  * @param {string} [route] - Parameterized route pattern, e.g. '/learn/[worldId]/[questId]'
  */
 export function trackPageView(path, route) {
-  if (typeof window === 'undefined') return;
+  if (!initialized || typeof window === 'undefined') return;
   const currentPath = path || (window.location.hash.slice(1).split('?')[0]) || '/';
   const currentRoute = route || currentPath;
   try {
@@ -63,7 +73,7 @@ export function trackPageView(path, route) {
  * @param {Record<string, string | number | boolean | null>} [data] - Event properties
  */
 export function trackEvent(name, data) {
-  if (typeof window === 'undefined') return;
+  if (!initialized || typeof window === 'undefined') return;
   try {
     track(name, data);
   } catch (_) {}

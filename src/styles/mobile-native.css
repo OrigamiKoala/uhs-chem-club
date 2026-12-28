@@ -67,7 +67,10 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     max-width: none !important;
     max-height: none;
     margin: 0 !important;
-    padding: 0 var(--m-right) var(--m-foot) var(--m-left) !important;
+    /* Text needs more room from the glass than a key does. */
+    --t-left: max(16px, env(safe-area-inset-left));
+    --t-right: max(16px, env(safe-area-inset-right));
+    padding: 0 var(--t-right) var(--m-foot) var(--t-left) !important;
     border: 0;
     box-shadow: none;
     background-color: rgb(14, 12, 10);
@@ -82,13 +85,13 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     z-index: 3;
     align-items: center;
     min-height: 40px;
-    margin: 0 calc(var(--m-right) * -1) 0.6rem calc(var(--m-left) * -1);
+    margin: 0 calc(var(--t-right) * -1) 0.6rem calc(var(--t-left) * -1);
     padding: max(2px, env(safe-area-inset-top)) var(--m-right) 0 var(--m-key);
     background: rgb(14, 12, 10);
     border-bottom: 1px solid var(--border-durasteel);
   }
   .in-world-terminal .terminal-header .section-title {
-    font-size: var(--fs-body-sm) !important;
+    font-size: var(--fs-heading) !important;
     margin: 0 !important;
   }
   .in-world-terminal .terminal-header .eyebrow { display: none; }
@@ -204,7 +207,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .glass-panel.page-header { padding: 0.5rem 0.8rem; margin-bottom: 0.6rem; }
   .page-header-body { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0.75rem; text-align: left; }
   .page-header-body > div:first-child { min-width: 0; }
-  .page-title { font-size: var(--fs-headline); margin: 0; }
+  .page-title { font-size: var(--fs-display); margin: 0; }
   .page-sub { font-size: var(--fs-small); margin-top: 0.15rem; line-height: 1.4; }
   .page-actions { width: auto; flex-wrap: nowrap; flex: none; gap: 0.5rem; }
   .page-actions .btn-primary,
@@ -353,7 +356,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
 
   /* ---------- Drill Deck ---------- */
   .m-drills { gap: 0.6rem; }
-  .drill-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .drill-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
   .drill-card { padding: 0.6rem 0.8rem; gap: 0.3rem; }
   .drill-card-title { font-size: var(--fs-body-sm); }
 
@@ -394,6 +397,8 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     padding-left: calc(var(--m-key) - var(--m-left));
   }
   .drill-run-top .quest-btn-sm { min-height: 34px !important; }
+  /* A worked problem fills the glass the same way, so its first row also leaves the menu key clear. */
+  .m-drills .bp-bar { padding-left: calc(var(--m-key) - var(--m-left)); padding-bottom: 0.4rem; }
   .drill-pips { margin-bottom: 0.5rem; }
   .drill-question { font-size: var(--fs-body); line-height: 1.4; margin-bottom: 0.55rem; }
   .drill-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }

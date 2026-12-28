@@ -203,7 +203,7 @@ export const STAGES = [
       ]
     }, { w: 158, h: 88 }),
     hints: [
-      'Pour acid into both flasks the same number of times.',
+      'Add acid to both flasks the same number of times.',
       'Compare how far each pH has moved from where it started.',
       'Watch what happens to an $\\ce{H3O+}$ that finds no acetate left.'
     ],
@@ -227,7 +227,7 @@ export const STAGES = [
   {
     id: 's5-limit',
     title: 'The Fort’s Tank',
-    briefing: 'This 100 mL sample holds $0.30\\text{ M}$ acetic acid ($\\ce{CH3COOH}$) and $0.30\\text{ M}$ acetate ($\\ce{CH3COO-}$). Pressing Pour acid adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ each time.',
+    briefing: 'This 100 mL sample holds $0.30\\text{ M}$ acetic acid ($\\ce{CH3COOH}$) and $0.30\\text{ M}$ acetate ($\\ce{CH3COO-}$). Pressing Add acid adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ each time.',
     prompt: 'How many moles of $\\ce{H3O+}$ are needed to use up all the acetate in $2.0\\text{ L}$ of this buffer?',
     widget,
     entry: { id: 'n', label: 'Amount of $\\ce{H3O+}$', unit: 'mol' },
@@ -235,7 +235,7 @@ export const STAGES = [
       fixtures: [flaskAt('f1', 57, 2, { title: '0.30 M $\\ce{CH3COOH}$, 0.30 M $\\ce{CH3COO-}$ (100 mL)', showAdded: true, ...FLASK, cols: 3, w: 110, maxPour: 5 }).fixture]
     }, { w: 114, h: 69 }),
     hints: [
-      'Press Pour acid until no acetate ($\\ce{CH3COO-}$) is left in the 100 mL sample.',
+      'Press Add acid until no acetate ($\\ce{CH3COO-}$) is left in the 100 mL sample.',
       'Note that $0.30\\text{ M}$ acetate means $0.30\\text{ mol}$ of $\\ce{CH3COO-}$ in every liter of buffer.',
       'Multiply $0.30\\text{ mol/L}$ by $2.0\\text{ L}$, since one $\\ce{H3O+}$ reacts with one $\\ce{CH3COO-}$.'
     ],
@@ -289,7 +289,7 @@ export const STAGES = [
       return {
         log: 'Acid Y had plenty of both forms.',
         title: 'Match the $\\text{p}K_a$ to the pH',
-        body: `At pH ${fmt(WANTED_PH, 1)}, acid Y is ${y1}% $\\ce{HY}$ and ${y2}% $\\ce{Y-}$, so it has plenty of both. To make a buffer, pick an acid whose $\\text{p}K_a$ is close to the pH you want.`
+        body: `At pH ${fmt(WANTED_PH, 1)}, acid Y is ${y1}% $\\ce{HY}$ and ${y2}% $\\ce{Y-}$, so it has plenty of both. To make a buffer, pick an acid whose $\\text{p}K_a$ is close to the target pH.`
       };
     }
   },
@@ -310,13 +310,13 @@ export const STAGES = [
       ]
     }, { w: 156, h: 81 }),
     hints: [
-      'Pour acid into both beakers.',
+      'Add acid to both beakers.',
       'Compare what happens to the $\\ce{H3O+}$ in each beaker.',
       'Look at which negative ion takes an $\\ce{H+}$, and what the metal ion beside it does then.'
     ],
     check(state) {
       const m = solidRead(state.table, 'mg'); const a = solidRead(state.table, 'ag');
-      if (!m.n || !a.n) return { ok: false, notYet: true, msg: 'Pour acid into both beakers first.' };
+      if (!m.n || !a.n) return { ok: false, notYet: true, msg: 'Add acid to both beakers first.' };
       const c = pieceIn(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'p-mg') return { ok: true };

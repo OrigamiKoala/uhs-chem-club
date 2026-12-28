@@ -184,7 +184,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const c = cupFixture('cup', { x: 27, y: 25 }, { title: 'Cup', boundary: true, water: 100, T0: 22 });
+    const c = cupFixture('cup', { x: 27, y: 25 }, { title: 'Water bath', boundary: true, water: 100, T0: 22 });
     return {
       id: 's4-tins',
       title: 'Warmers, Packs, and Tablets',
@@ -214,7 +214,7 @@ export const STAGES = [
       }),
       hints: [
         'Watch the thermometer in the water bath outside the dashed line.',
-        'Drop each sample into the cup and compare the bath temperature before and after.',
+        'Drop each sample into the water bath and compare the bath temperature before and after.',
         'If the bath warms up, the sample released energy to it; if the bath cools down, the sample absorbed energy from it.'
       ],
       check(state) {
@@ -225,7 +225,7 @@ export const STAGES = [
         if (!wrong) return { ok: true };
         const tin = t.pieces[wrong[0]];
         const tray = t.zones.trays[whereIs(t, wrong[0])];
-        if (tin.props.rise == null) return { ok: false, msg: 'Test every sample in the cup first.' };
+        if (tin.props.rise == null) return { ok: false, msg: 'Test every sample in the water bath first.' };
         return { ok: false, msg: `The bath ${tin.props.rise > 0 ? 'warmed' : 'cooled'} around the ${tin.label}, which you placed in the "${tray.label}" tray.` };
       },
       reward: {

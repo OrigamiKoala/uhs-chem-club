@@ -175,7 +175,7 @@ export default {
         { when: p => join.includes(p.sites[0]), msg: 'That carbon joins the two rings. It has three bonds to carbon and no hydrogen to replace.' }
       ],
       hints: ['Look at which carbons have a hydrogen, and which of these are beside the join.', 'Compare how crowded a large group would be at each of the two kinds of place.', 'When a group can come off and go on again, it ends up where the energy is lowest, not where it lands first.'],
-      reward: { text: 'Away from the join, nothing on the other ring crowds it. Kept near $80\\ ^\\circ\\text{C}$, most of it would stay beside the join, where it forms fastest.' },
+      reward: { text: 'Away from the join, nothing on the other ring causes steric hindrance. Kept near $80\\ ^\\circ\\text{C}$, most of it would stay beside the join, where it forms fastest.' },
       slips: [{ payload: { sites: ['a.C3'] } }, { payload: { sites: ['a.C4'] } }]
     }
   ]

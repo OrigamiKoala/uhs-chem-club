@@ -276,7 +276,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{FeO}$ is iron(II) oxide; $\\ce{Fe2O3}$ is iron(III) oxide.',
         title: 'The Roman Numeral',
-        body: 'One iron cancels −2 in $\\ce{FeO}$ and two irons cancel −6 in $\\ce{Fe2O3}$: iron(II) oxide and iron(III) oxide. The ore crates are iron(III) oxide.'
+        body: 'One iron cancels −2 in $\\ce{FeO}$ and two irons cancel −6 in $\\ce{Fe2O3}$: iron(II) oxide and iron(III) oxide. The ore samples are iron(III) oxide.'
       }
     };
   })(),
@@ -428,25 +428,25 @@ export const STAGES = [
     const toks = ['iron', 'copper', '(II)', '(III)', 'sulfate', 'nitrate'];
     return {
       id: 's8-sealed',
-      title: 'The Unmarked Drum',
-      prompt: 'What is the compound in the unmarked drum called?',
+      title: 'The Unlabeled Sample',
+      prompt: 'What is the compound in the unlabeled sample container called?',
       widget,
       table: tbl({
         pieces: [
-          crate('crx', 'Drum', { x: 12, y: 54 }, { content: { type: 'salt', ...SEALED, hide: [SEALED.cat] } }),
+          crate('crx', 'Sample', { x: 12, y: 54 }, { content: { type: 'salt', ...SEALED, hide: [SEALED.cat] } }),
           ...toks.map((n, i) => inTray(chipAt(`k_${i}`, n, 0, 0), 'cards'))
         ],
         fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 110, y: 54 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate'], { w: 28 })],
         zones: { trays: [cardsTray('Cards', 97, 20)], slots: [win.slot, ...lab.slots] }
       }, 128, 72),
       hints: [
-        'Look at the dissolved drum in the particle view and the ion-name plate.',
+        'Look at the dissolved sample in the particle view and the ion-name plate.',
         'Count the iron ions and the polyatomic ions in the water, and check the charge printed on each.',
         'Total positive and negative charges must cancel to zero, which tells you each iron ion\'s charge.'
       ],
       check(state) {
         const t = state.table;
-        if (!t.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the drum in the particle view first.' };
+        if (!t.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the sample in the particle view first.' };
         const w = labelWords(t, 'lab');
         if (w.some(x => !x)) return { ok: false, notYet: true, msg: 'Place a card in each label slot.' };
         const text = `${w[0]}${w[1]} ${w[2]}`;
@@ -457,8 +457,8 @@ export const STAGES = [
         return { ok: false, msg: `Your label says "${text}", while the particle view shows ${metal.count} Fe and ${anion.count} groups with charge ${IONS[anion.ion].q < 0 ? '' : '+'}${String(IONS[anion.ion].q).replace('-', '−')}.` };
       },
       reward: {
-        log: 'The unmarked drum is iron(III) sulfate.',
-        title: 'The Unmarked Drum',
+        log: 'The unlabeled sample is iron(III) sulfate.',
+        title: 'The Unlabeled Sample',
         body: 'Three $\\ce{SO4^{2-}}$ carry −6, so each of the two irons is $3+$: iron(III) sulfate, $\\ce{Fe2(SO4)3}$.'
       }
     };

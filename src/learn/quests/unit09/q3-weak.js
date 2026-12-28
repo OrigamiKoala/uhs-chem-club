@@ -161,7 +161,7 @@ export const STAGES = [
     hints: [
       'Read all four options: predictions are ungraded.',
       'Think about what the pH meter measures in an acid solution.',
-      'Choose the outcome you want to test side by side in the next stage.'
+      'Choose the outcome you expect to test side by side in the next stage.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -200,9 +200,9 @@ export const STAGES = [
       }, { w: 176, h: 96 });
     })(),
     hints: [
-      'Look at each flask’s particle window and pH reading at the same 0.10 M concentration.',
+      'Look at each flask’s particle view and pH reading at the same 0.10 M concentration.',
       'Compare the ionized counts and pH readings across all three flasks.',
-      'Count how many of the 200 molecules in each window have donated a proton to see which flasks are nearly complete.'
+      'Count how many of the 200 molecules in each particle view have donated a proton to see which flasks are nearly complete.'
     ],
     check(state) {
       const t = state.table;
@@ -213,7 +213,7 @@ export const STAGES = [
         const mostly = w.ionized / w.units >= 0.9;
         const want = mostly ? 'tray:all' : 'tray:some';
         if (where[s.id] === want) continue;
-        return { ok: false, msg: `In the window of ${NAMES[s.id].toLowerCase()}, ${w.ionized} of ${w.units} molecules have donated a proton, and its meter reads ${fmt(flaskSol({ solute: s }).pH, 2)}.` };
+        return { ok: false, msg: `In the particle view of ${NAMES[s.id].toLowerCase()}, ${w.ionized} of ${w.units} molecules have donated a proton, and its meter reads ${fmt(flaskSol({ solute: s }).pH, 2)}.` };
       }
       return { ok: true };
     },
@@ -363,10 +363,10 @@ export const STAGES = [
       const ref = flaskSol({ solute: ACETIC });
       const slipNoRoot = pOf(ACIDS.acetic.Ka * HARD.c);
       const slipFull = pOf(HARD.c);
-      if (Math.abs(v - slipNoRoot) <= 0.05) return { ok: false, msg: `The window shows ${w.ionized} of ${w.units} molecules ionized; pH ${fmt(slipNoRoot, 2)} would mean almost none.` };
-      if (Math.abs(v - slipFull) <= 0.05) return { ok: false, msg: `The window shows ${w.whole} of ${w.units} molecules still whole; pH ${fmt(slipFull, 2)} would require every molecule to ionize.` };
+      if (Math.abs(v - slipNoRoot) <= 0.05) return { ok: false, msg: `The particle view shows ${w.ionized} of ${w.units} molecules ionized; pH ${fmt(slipNoRoot, 2)} would mean almost none.` };
+      if (Math.abs(v - slipFull) <= 0.05) return { ok: false, msg: `The particle view shows ${w.whole} of ${w.units} molecules still whole; pH ${fmt(slipFull, 2)} would require every molecule to ionize.` };
       if (Math.abs(v - ref.pH) <= 0.03) return { ok: false, msg: `That is the pH of the ${concText(ACETIC.c)} flask; this flask holds ${concText(HARD.c)}.` };
-      return { ok: false, msg: `The window shows ${w.ionized} of ${w.units} molecules ionized, which does not match pH ${fmt(v, 2)}.` };
+      return { ok: false, msg: `The particle view shows ${w.ionized} of ${w.units} molecules ionized, which does not match pH ${fmt(v, 2)}.` };
     },
     get reward() {
       const s = flaskSol({ solute: HARD });

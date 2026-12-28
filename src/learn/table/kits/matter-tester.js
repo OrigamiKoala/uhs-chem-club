@@ -376,13 +376,13 @@ registerFixture('solidtest', { paint: paintTester, run: runTester, dress3d: dres
 
 const TESTER_TEXT = (f) => {
   if (f.props.view === 'window') {
-    return 'The tester has a slot on the left and a window on the right. Drag a sample into the slot and the window draws the particles it is made of. Each disc is one particle, a line joins two that are bonded, and a small amber dot is an electron that is free to move.';
+    return 'The tester has a slot on the left and a particle view on the right. Drag a sample into the slot and the particle view draws the particles it is made of. Each sphere is one particle, a line joins two that are bonded, and a small amber dot is an electron that is free to move.';
   }
   const list = f.props.tests || [];
   const parts = [];
   if (list.includes('melt')) parts.push('Heat warms the sample and the panel traces how rigid it stays as the temperature rises: a line that falls shows the sample going runny.');
   if (list.includes('strike')) parts.push('Strike drops a hammer once, and the panel shows what is left.');
-  if (list.includes('current')) parts.push('Current clips two leads to the sample and lights a lamp if current passes, first cold and then molten.');
+  if (list.includes('current')) parts.push('Current clips two leads to the sample and lights an indicator if current passes, first cold and then molten.');
   const how = list.length > 1 ? 'Drag a sample into the slot on the left, turn the "Test" dial to a test, and press "Test". ' : `Drag a sample into the slot on the left and press "${{ melt: 'Heat', strike: 'Strike', current: 'Test' }[list[0]]}". `;
   return `${how}${list.length > 1 ? parts.join(' ').replace('Heat warms', 'Melt warms') : parts.join(' ')} The sample card keeps what each test showed.`;
 };

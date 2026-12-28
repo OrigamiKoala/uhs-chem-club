@@ -51,7 +51,7 @@ export default {
       mols: { a: '[CH2-]C=CC(C)=O' },
       prompt: 'First move the charge to the carbon beside the carbonyl. Then move it on to the oxygen. Draw the arrows for each step.',
       answer: { steps: [[{ from: 'a.C1:lp', to: 'a.C1-a.C2' }, { from: 'a.C2-a.C3', to: 'a.C3' }], [{ from: 'a.C3:lp', to: 'a.C3-a.C4' }, { from: 'a.C4-a.O1', to: 'a.O1' }]] },
-      hints: ['Start each step at the pair that carries the charge.', 'After each arrow, compare the bonds at every carbon with four.', 'A pair makes a new bond, and the pair it pushes out settles on the next atom but one.'],
+      hints: ['Start each step at the pair that carries the charge.', 'After each arrow, compare the bonds at every carbon with four.', 'A pair makes a new bond, and the displaced electron pair settles on the next atom but one.'],
       reward: { text: 'The charge moved two atoms along in each step. In the real ion, all three places share it at once.' },
       slips: [{ payload: { arrows: [{ from: 'a.C1:lp', to: 'a.C1-a.C2' }] } }, { step: 1, payload: { arrows: [{ from: 'a.C3:lp', to: 'a.C3-a.C4' }] } }]
     },

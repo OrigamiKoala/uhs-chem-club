@@ -165,19 +165,19 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, run the reaction in the 3D jar on several amounts of hydrogen, then pick up the jar and weigh it on the balance.'
+      body: 'Next, run the reaction in the 3D flask on several amounts of hydrogen, then pick up the flask and measure it on the balance.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const r = reactorFixture('pot', { x: 36, y: 32 }, {
-      eq: EQ_WATER, pour: { species: 'H2', unit: 'g', list: H2_DIAL }, pourLabel: 'Hydrogen fed', plenty: ['O2'], out: 'H2O', window: false, title: 'Reaction vessel', w: 68
+      eq: EQ_WATER, pour: { species: 'H2', unit: 'g', list: H2_DIAL }, pourLabel: 'Hydrogen supplied', plenty: ['O2'], out: 'H2O', window: false, title: 'Reaction vessel', w: 68
     });
     const b = weighFixture('bal', { x: 94, y: 42 }, { w: 42 });
     return {
       id: 's2-grams',
-      title: 'Weigh the Water',
+      title: 'Measure the Water',
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `Your guess for 4.0 g was ${GUESS[g]}. Now test: ` : '';
@@ -186,14 +186,14 @@ export const STAGES = [
       entry: { id: 'g', label: 'Water made', unit: 'g' },
       widget,
       table: tbl({
-        pieces: [jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
+        pieces: [jar('catch', 'Flask', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
         fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 94, y: 12 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 42 })],
         zones: { slots: [...r.slots, b.slot] }
       }, 118, 64, { x: 115, y: 61.5 }),
       hints: [
-        'Run the reaction in the jar, then drag the jar onto the balance to weigh the water made.',
-        'Compare the grams of hydrogen fed on the dial with the grams of water weighed on the balance at each setting.',
-        'The mass of water grows steadily with the hydrogen fed in, so see how much water each gram of hydrogen makes.'
+        'Run the reaction in the flask, then drag the flask onto the balance to measure the water made.',
+        'Compare the grams of hydrogen supplied on the dial with the grams of water measured on the balance at each setting.',
+        'The mass of water grows steadily with the hydrogen supplied, so see how much water each gram of hydrogen makes.'
       ],
       check(state) {
         const t = state.table;
@@ -210,7 +210,7 @@ export const STAGES = [
         const verdict = g && GUESS[g] ? (g === 'g36' ? 'Your 4.0 g prediction matched. ' : `You predicted ${GUESS[g]} for 4.0 g. `) : '';
         return {
           log: '4.0 g of hydrogen made 36 g of water; 5.0 g makes 45 g.',
-          title: 'Grams Follow the Amount Fed',
+          title: 'Grams Follow the Amount Supplied',
           body: `${verdict}Every gram of hydrogen made 9 g of water, so 4.0 g makes 36 g and 5.0 g makes 45 g.`
         };
       }
@@ -224,22 +224,22 @@ export const STAGES = [
     });
     return {
       id: 's3-recipe',
-      title: 'A Chemical Recipe',
+      title: 'Reaction Ratios',
       briefing: {
-        title: 'Equations Are Recipes',
-        body: 'Read $\\ce{N2 + 3 H2 -> 2 NH3}$ like a recipe: 1 molecule of $\\ce{N2}$ + 3 molecules of $\\ce{H2}$ react to form 2 molecules of $\\ce{NH3}$. Double the recipe ($\\ce{2 N2 + 6 H2 -> 4 NH3}$) and the $1 : 3 : 2$ ratio stays the same.'
+        title: 'Balanced Equations Give Ratios',
+        body: 'Read $\\ce{N2 + 3 H2 -> 2 NH3}$ as a fixed ratio: 1 molecule of $\\ce{N2}$ + 3 molecules of $\\ce{H2}$ react to form 2 molecules of $\\ce{NH3}$. Double the amounts ($\\ce{2 N2 + 6 H2 -> 4 NH3}$) and the $1 : 3 : 2$ ratio stays the same.'
       },
       prompt: `How many $\\ce{NH3}$ molecules does ${H2_ASKED_MOL} molecules of $\\ce{H2}$ make with plenty of $\\ce{N2}$?`,
       entry: { id: 'n', label: '$\\ce{NH3}$ molecules', unit: '' },
       widget,
       table: tbl({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 56, y: 11 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '$\\ce{1 N2 + 3 H2 -> 2 NH3}$', '$\\ce{2 N2 + 6 H2 -> 4 NH3}$'], { w: 104 })],
+        fixtures: [r.fixture, plaqueFixture('eq', 'Balanced equation (molecules)', { x: 56, y: 11 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '$\\ce{1 N2 + 3 H2 -> 2 NH3}$', '$\\ce{2 N2 + 6 H2 -> 4 NH3}$'], { w: 104 })],
         zones: { slots: [] }
       }, 114, 75, { x: 111, y: 72.5 }),
       hints: [
         'Compare the $\\ce{H2}$ molecules in the Before flask with the $\\ce{NH3}$ molecules in the After flask.',
         'Try 3, 6, and 9 molecules of $\\ce{H2}$ and notice how the number of $\\ce{NH3}$ molecules scales up.',
-        'Every 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$: scale that recipe up to 12 molecules of $\\ce{H2}$.'
+        'Every 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$: scale that ratio up to 12 molecules of $\\ce{H2}$.'
       ],
       check(state) {
         const t = state.table;
@@ -262,26 +262,26 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   (() => {
     const r = reactorFixture('pot', { x: 58, y: 52 }, {
-      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen fed', plenty: ['N2'], unitMol: 1, unitKind: 'mol', window: true, title: 'Reaction vessel', w: 108
+      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen supplied', plenty: ['N2'], unitMol: 1, unitKind: 'mol', window: true, title: 'Reaction vessel', w: 108
     });
     return {
       id: 's4-moles',
       title: 'Scaling Up to Moles',
       briefing: {
         title: 'Counting in Moles',
-        body: 'A mole is $6.022 \\times 10^{23}$ of something: for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a ratio, scaling it up keeps the same numbers ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$), with each crate holding 1 mole.'
+        body: 'A mole is $6.022 \\times 10^{23}$ of something: for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a fixed ratio, scaling it up keeps the same coefficients ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$).'
       },
-      prompt: `With each crate holding 1 mole ($6.022 \\times 10^{23}$ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
+      prompt: `With coefficients counting moles ($6.022 \\times 10^{23}$ molecules each), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
       entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
       widget,
       table: tbl({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 58, y: 13 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 108 })],
+        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 58, y: 13 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles'], { w: 108 })],
         zones: { slots: [] }
       }, 118, 80, { x: 115, y: 77.5 }),
       hints: [
-        'Compare the $\\ce{H2}$ crates before the reaction with the $\\ce{NH3}$ crates after it.',
-        'Notice that the number of crates scales in the exact same $3 : 2$ pattern as individual molecules did.',
-        'Compare the moles of hydrogen fed with the moles of ammonia made, then scale up to 12 mol.'
+        'Compare the $\\ce{H2}$ moles before the reaction with the $\\ce{NH3}$ moles after it.',
+        'Notice that the number of moles scales in the exact same $3 : 2$ pattern as individual molecules did.',
+        'Compare the moles of hydrogen supplied with the moles of ammonia made, then scale up to 12 mol.'
       ],
       check(state) {
         const t = state.table;
@@ -296,7 +296,7 @@ export const STAGES = [
       reward: {
         log: '12 mol of hydrogen makes 8 mol of ammonia.',
         title: 'The Mole Ratio',
-        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 crates (3 mol) of $\\ce{H2}$ make 2 crates (2 mol) of $\\ce{NH3}$. Scaling a recipe by $6.022 \\times 10^{23}$ keeps the exact same ratio: that is the mole ratio.'
+        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 mol of $\\ce{H2}$ make 2 mol of $\\ce{NH3}$. Scaling a balanced equation by $6.022 \\times 10^{23}$ keeps the exact same ratio: that is the mole ratio.'
       }
     };
   })(),
@@ -318,7 +318,7 @@ export const STAGES = [
       table: tbl({
         pieces: [
           jar('cl2', 'Chlorine', { x: 36, y: 55 }, { species: 'Cl2', grams: CL2_TRIAL, shown: `${CL2_TRIAL.toFixed(1)} g` }),
-          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
+          jar('catch', 'Flask', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -335,10 +335,10 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of salt in grams.' };
-        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and weigh the reaction jar first.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and measure the reaction flask on the balance first.' };
         if (within(v, NACL_ASKED, 0.6)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g $\\ce{Cl2}$ with ${CL2_ASKED.toFixed(1)} g $\\ce{Cl2}$.` : ' Weigh the reaction jar on the balance.';
+        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g measured from ${CL2_TRIAL.toFixed(1)} g $\\ce{Cl2}$ with ${CL2_ASKED.toFixed(1)} g $\\ce{Cl2}$.` : ' Measure the reaction flask on the balance.';
         return { ok: false, msg: `${fixed(v, 1)} g does not match.${trial}` };
       },
       reward: {
@@ -419,7 +419,7 @@ export const STAGES = [
         pieces: [
           jar('h2', 'Hydrogen', { x: 24, y: 55 }, { species: 'H2', grams: S6.H2, shown: `${S6.H2.toFixed(1)} g` }),
           jar('o2', 'Oxygen', { x: 48, y: 55 }, { species: 'O2', grams: S6.O2, shown: `${S6.O2.toFixed(1)} g` }),
-          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
+          jar('catch', 'Flask', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -504,7 +504,7 @@ export const STAGES = [
         fixtures: [
           plaqueFixture('eq', 'Equation and listed masses', { x: 38, y: 21 }, [
             '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$',
-            `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$ (plenty of $\\ce{CO}$)`,
+            `Ore supplied: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$ (plenty of $\\ce{CO}$)`,
             '$\\ce{Fe2O3}$: $159.6\\text{ g/mol}$',
             '$\\ce{Fe}$: $55.8\\text{ g/mol}$'
           ], { w: 68 })
@@ -543,7 +543,7 @@ export const STAGES = [
       table: tbl({
         pieces: [
           jar('ore', 'Iron ore', { x: 36, y: 59 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
+          jar('catch', 'Flask', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -552,18 +552,18 @@ export const STAGES = [
         zones: { slots: [...r.slots, b.slot] }
       }, 120, 68, { x: 117, y: 65.5 }),
       hints: [
-        'Place the 79.8 g iron ore jar in the furnace, press Run, and watch where the iron atoms go.',
-        'Drag the jar from the furnace onto the balance to measure the iron produced.',
-        'Weigh only what the furnace made, and compare it with the 55.8 g the equation predicted.'
+        'Place the 79.8 g iron ore flask in the furnace, press Run, and watch where the iron atoms go.',
+        'Drag the flask from the furnace onto the balance to measure the iron produced.',
+        'Measure only what the furnace made, and compare it with the 55.8 g the equation predicted.'
       ],
       check(state) {
         const t = state.table;
         const v = typedValue(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of iron shown on the balance.' };
-        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the iron on the balance first.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and measure the iron on the balance first.' };
         if (within(v, FE_MADE, 0.3)) return { ok: true };
         const w = weighed(t, 'bal');
-        const note = w != null && w > 0 ? ` Look at the balance reading (${fixed(w, 1)} g).` : ' Drag the jar onto the balance to weigh the iron.';
+        const note = w != null && w > 0 ? ` Look at the balance reading (${fixed(w, 1)} g).` : ' Drag the flask onto the balance to measure the iron.';
         return { ok: false, msg: `${fixed(v, 1)} g does not match what the furnace actually made.${note}` };
       },
       reward: {
@@ -590,7 +590,7 @@ export const STAGES = [
         pieces: [],
         fixtures: [
           plaqueFixture('eq', 'Furnace results', { x: 37, y: 21 }, [
-            `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$`,
+            `Ore supplied: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$`,
             `Theoretical yield (equation): ${FE_POSSIBLE.toFixed(1)} g $\\ce{Fe}$`,
             `Actual yield (furnace): ${FE_MADE.toFixed(1)} g $\\ce{Fe}$`
           ], { w: 66 })

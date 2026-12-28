@@ -52,7 +52,7 @@ function paintCurve(ctx, f, state, b) {
   }
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(R.x0)) + 0.5, Math.round(F.y(R.y0)) + 0.5, Math.round(F.len(R.w)), Math.round(F.len(R.h)));
   put(ctx, 'pH', F.x(R.x0 - 1.4), F.y(R.y0 - 3.0), F.size(2.4, 7.0), { color: DUST, weight: 700, align: 'right' });
-  put(ctx, 'mL poured', F.x(R.x1), F.y(f.size.h - 3.8), F.size(2.2, 6.6), { color: DUST, align: 'right' });
+  put(ctx, 'mL added', F.x(R.x1), F.y(f.size.h - 3.8), F.size(2.2, 6.6), { color: DUST, align: 'right' });
   const all = p.series.map((s, k) => ({ s, rows: curveRows(state, p.burette, s.sample) }));
   all.forEach(({ s, rows }, k) => {
     const ink = CURVE_INKS[k % CURVE_INKS.length];
@@ -94,7 +94,7 @@ registerFixture('phcurve', { paint: paintCurve });
 export function curveFixture(id, at, { burette, series, xMax = 50, xTick = 10, mark = false, markStep = 0.5, w = 96, h = 64, title = 'Curve' } = {}) {
   return {
     id, kind: 'phcurve', label: title, at: { ...at }, size: { w, h }, noRun: true,
-    dials: mark ? { mark: { min: 0, max: xMax, step: markStep, value: 0, label: 'Marker' } } : {},
+    dials: mark ? { mark: { min: 0, max: xMax, step: markStep, value: 0, label: 'Cursor' } } : {},
     props: { backdrop: true, burette, series, xMax, xTick, mark }
   };
 }

@@ -92,7 +92,7 @@ const FIXTURE = {
   },
   'mo:rack': {
     title: 'Energy levels',
-    text: () => 'Drag electrons from the jar into the orbitals.',
+    text: () => 'Drag electrons from the electron supply into the orbitals.',
     dials: false
   }
 };
@@ -109,7 +109,7 @@ const PIECE = {
   'atoms:pairs': ['Electron pair', 'Drag onto a gap to share, or onto an atom as a lone pair.'],
   'atoms:single': ['Single electron', 'Drag onto an atom to place one electron on it.'],
   'atoms:lift': ['Remove', 'Drag onto a gap or atom to take back what you placed there.'],
-  'atoms:fcstamp': ['Charge reader', 'Drag onto an atom to read its formal charge.'],
+  'atoms:fcstamp': ['Formal-charge probe', 'Drag onto an atom to read its formal charge.'],
   'atoms:mark': ['Mark', 'Drag onto an atom to mark it as your answer.'],
   'atoms:gauge': ['Length meter', 'Drag onto a bond to measure its length.'],
   'domain:hub': ['Central atom', 'Drop bonds and lone pairs here; they repel and spread out. Click an outer atom, the central atom, and a second outer atom to measure the bond angle.'],

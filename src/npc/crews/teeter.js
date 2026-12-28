@@ -147,7 +147,7 @@ export const CREW = Object.freeze([
   },
   {
     id: 'teeter-sampler', name: 'Ottilie Brand', role: 'Brine sampler', model: 'lab-f152',
-    bio: 'Logs pond water jars while nursing salt-burned hands from secret overflows.',
+    bio: 'Logs pond water samples while nursing salt-burned hands from secret overflows.',
     helpsWith: ['q2-k', 'q5-ice'],
     schedule: [
       { post: 'ice-4', act: 'idleShift', for: [20, 30] },
@@ -156,13 +156,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I scoop water jars across all six terraces. Every pond marked empty on the official map holds strong active mixtures.'],
+        ['I collect water samples across all six terraces. Every pond marked empty on the official map holds strong active mixtures.'],
         ['My knuckles sting raw every afternoon because secret overflows soak straight through my spare gloves.'],
-        ['If I miss one reading across the settled jars, regional safety fines hit the whole crew.']
+        ['If I miss one reading across the settled sample flasks, regional safety fines hit the whole crew.']
       ],
       afterBench: {
         'q2-k': [
-          ['Comparing those settled jars proved every terrace follows one rule regardless of how much started inside.']
+          ['Comparing those settled sample flasks proved every terrace follows one rule regardless of how much started inside.']
         ],
         'q5-ice': [
           ['Calculating the final settled amounts caught the exact basin pushing excess salt out nightly.']
@@ -180,16 +180,16 @@ export const CREW = Object.freeze([
       {
         id: 'impact',
         ask: 'What trouble did the Fifth Guild dump on your lab?',
-        say: [          'Night flows scrambled my clean baseline records. Two separate inspectors threatened to shut down our water grant over mismatched jars.',
+        say: [          'Night flows scrambled my clean baseline records. Two separate inspectors threatened to shut down our water grant over mismatched sample flasks.',
           'Worse, strong brine splashes ruined my only thick rubber gloves during a sudden pump surge.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-k' },
-        ask: 'What looks weird across the pond jars?',
+        ask: 'What looks weird across the pond samples?',
         say: [          'Different starting depths still settle into familiar ratios that nobody here knew how to compare cleanly.',
-          'Test the settled jars so my report stands up when inspectors knock.'
+          'Test the settled sample flasks so my report stands up when inspectors knock.'
         ]
       },
       {
@@ -197,7 +197,7 @@ export const CREW = Object.freeze([
         when: { bench: 'q2-k' },
         ask: 'Did the inspectors accept your logs?',
         say: [          'Signed without a single red mark. I bought a fresh pair of thick gloves with the safety bonus.',
-          'Thanks for taking my sample jars seriously.'
+          'Thanks for taking my sample vials seriously.'
         ]
       }
     ]
@@ -300,7 +300,7 @@ export const CREW = Object.freeze([
         when: { beforeBench: 'q3-q' },
         ask: 'Which basin needs bracing first?',
         say: [          'Two newly mixed pools read wild on my test sheet, and I cannot brace every yard of wall at once.',
-          'Work out which way the mixed jar will shift so I reinforce the right stone wall before dusk.'
+          'Work out which way the mixed solution will shift so I reinforce the right stone wall before dusk.'
         ]
       },
       {

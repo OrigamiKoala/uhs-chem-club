@@ -26,7 +26,7 @@ export const INTROS = {
   },
   'q4-structure': {
     prop: { kind: 'corrodedVat', opts: { liquid: 0x7e9a3c, level: 0.52 }, effects: [{ kind: 'plume', at: 'centre', color: 0xc0d488, opacity: 0.22, rise: 0.38, spread: 0.5 }, { kind: 'bubbles', at: 'centre', color: 0xd0e090 }] },
-    steps: fortCall('verdigris-rigger', 'Each runoff vat hit the iron lining since dawn.')
+    steps: fortCall('verdigris-rigger', 'Each runoff tank corroded the iron lining since dawn.')
   },
   'q5-salts': {
     prop: { kind: 'reactTray', opts: { liquidA: 0x8aa892, liquidB: 0xb4c8a0, sediment: true }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xc8e0d0 }, { kind: 'precipitate', at: 'topA', color: 0xe0e4d0, drop: 0.5 }] },
@@ -38,7 +38,7 @@ export const INTROS = {
   },
   'q6-titrate': {
     prop: { kind: 'corrodedVat', opts: { liquid: 0x8da436, level: 0.76 }, effects: [{ kind: 'drip', at: 'spout', color: 0xaec458 }, { kind: 'bubbles', at: 'centre', color: 0xcad888 }, { kind: 'plume', at: 'centre', color: 0xc0d488, opacity: 0.16, rise: 0.35, spread: 0.4 }] },
-    steps: fortCall('verdigris-rigger', 'This is the last hot vat left along the south marsh.')
+    steps: fortCall('verdigris-rigger', 'This is the last acid tank left along the south marsh.')
   },
   'q7-buffer': {
     prop: { kind: 'acidTrough', opts: { liquidA: 0x628786, liquidB: 0x8fb4c8, corroded: false }, effects: [{ kind: 'colorShift', part: 'strip', from: 0x78a142, to: 0xb8382c, speed: 1.1 }, { kind: 'bubbles', at: 'centre', color: 0xd0e4ec }] },

@@ -135,7 +135,7 @@ const atomAt = (id, el, x, y, props = {}) => ({ id, kind: 'atom', label: props.m
 /** The lens's power dial: a fixture with no Run key, printing what each step shows. */
 const POWER_LABELS = Object.entries(POWER_SCALES).map(([n, s]) => `${n} (${s})`);
 const scopeAt = (x, y, w = 28, h = 16) => ({
-  id: 'scope', kind: 'scope', label: 'Lens', at: { x, y }, size: { w, h }, noRun: true,
+  id: 'scope', kind: 'scope', label: 'Microscope', at: { x, y }, size: { w, h }, noRun: true,
   props: { top: 10.5 },
   dials: { power: { min: 1, max: 6, step: 1, value: 1, label: 'Power', labels: POWER_LABELS } }
 });
@@ -164,21 +164,21 @@ export const STAGES = [
       ...fit(58, 36),
       pieces: [
         dishAt('dishA', 'SAMPLE A', sample('c7', 4, [{ kinds: ['k06'], n: 46 }]), 16, 11),
-        toolAt('lens', 'Lens', 42, 11)
+        toolAt('lens', 'Microscope', 42, 11)
       ],
       fixtures: [scopeAt(29, 28, 52, 14)]
     }),
     hints: [
-      'Drag the lens over Sample A and turn the Power dial.',
+      'Place the microscope over Sample A and turn the Power dial.',
       'Compare the picture at neighbouring powers: what changes between them, and what only gets bigger?',
-      'Find the first power where single particles appear; one step lower should still look like clumps.'
+      'Find the first power where single particles appear; one step lower still looks like a solid aggregate.'
     ],
     check(state) {
       const t = state.table;
       const p = power(t);
       if (p === 4) return { ok: true };
-      if (!lensOver(t)) return { ok: false, notYet: true, msg: 'Drag the lens over the dish to look through it.' };
-      if (p < 4) return { ok: false, msg: 'Too low. At that power the sample still looks like solid clumps.' };
+      if (!lensOver(t)) return { ok: false, notYet: true, msg: 'Place the microscope over the sample well to look through it.' };
+      if (p < 4) return { ok: false, msg: 'Too low. At that power the sample still looks like a solid aggregate.' };
       return { ok: false, msg: 'Too high. That power shows the same particles, just bigger. Go back to the first power where they appear.' };
     },
     reward: {
@@ -193,7 +193,7 @@ export const STAGES = [
     title: 'One Kind or Two?',
     briefing: {
       speaker: SPEAKER,
-      body: 'An element is a substance made of only one kind of atom. Look at the atoms in each sample through the lens.'
+      body: 'An element is a substance made of only one kind of atom. Look at the atoms in each sample through the microscope.'
     },
     prompt: 'Which samples are elements?',
     widget: { type: 'table', label: 'The bench' },
@@ -204,7 +204,7 @@ export const STAGES = [
         dishAt('dishB', 'SAMPLE B', sample('c14', 4, [{ kinds: ['k06'], n: 26 }, { kinds: ['k11'], n: 18 }]), 30, 11),
         dishAt('dishC', 'SAMPLE C', sample('c21', 4, [{ kinds: ['k06'], n: 30 }, { kinds: ['k11'], n: 14 }]), 49, 11),
         dishAt('dishD', 'SAMPLE D', sample('c33', 4, [{ kinds: ['k11'], n: 42 }]), 68, 11),
-        toolAt('lens', 'Lens', 94, 11)
+        toolAt('lens', 'Microscope', 94, 11)
       ],
       zones: {
         trays: [
@@ -215,7 +215,7 @@ export const STAGES = [
       fixtures: [scopeAt(93, 42, 26, 24)]
     }),
     hints: [
-      'Use the lens on each sample, at a power where single atoms show.',
+      'Use the microscope on each sample, at a power where single atoms show.',
       'Compare the atoms within one picture by tint and size.',
       'A sample is an element only if every atom you can find in it matches every other.'
     ],
@@ -270,8 +270,8 @@ export const STAGES = [
     }),
     hints: [
       'Drop an atom in the scale slot to see its mass.',
-      'Two kinds look the same through the lens; compare their masses.',
-      'Weigh any atoms that look alike, then group atoms of the same mass into one tray.'
+      'Two kinds look the same through the microscope; compare their masses.',
+      'Measure the mass of any atoms that look alike, then group atoms of the same mass into one tray.'
     ],
     check(state) {
       const t = state.table;
@@ -305,7 +305,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'bond-molecule',
-      body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Place the Break bonds tool on a dish to break every bond in it.'
+      body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Place the Break bonds tool on a sample well to break every bond in it.'
     },
     prompt: 'Which sample has no bonds to break?',
     widget: { type: 'table', label: 'The bench' },
@@ -321,7 +321,7 @@ export const STAGES = [
       zones: { trays: [dishTray('safe', 'No bonds', 34, 37, 54, 22)] }
     }),
     hints: [
-      'Drag the Break bonds tool onto each dish in turn.',
+      'Drag the Break bonds tool onto each sample well in turn.',
       'Compare each picture before and after using the tool to see where bonds broke.',
       'The sample that did not change had no bonds holding its atoms together.'
     ],
@@ -343,7 +343,7 @@ export const STAGES = [
     title: 'Copy the Molecule',
     briefing: {
       speaker: SPEAKER,
-      body: 'Look at Sample A through the lens. The atom labels C, H and O stand for carbon, hydrogen and oxygen.'
+      body: 'Look at Sample A through the microscope. The atom labels C, H and O stand for carbon, hydrogen and oxygen.'
     },
     prompt: 'Build one molecule of Sample A from the loose atoms.',
     widget: { type: 'table', label: 'The bench' },
@@ -352,13 +352,13 @@ export const STAGES = [
       pieces: [
         dishAt('dishA', 'SAMPLE A', sample('v9', 4, [{ ...CLUSTER_A, n: 20 }], 1.5), 13, 12),
         ...heap(36, [['c1', 'C'], ['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']], 9, 10.6),
-        toolAt('lens', 'Lens', 33, 12)
+        toolAt('lens', 'Microscope', 33, 12)
       ],
       fixtures: [scopeAt(62, 12, 34, 18)],
       opts: { atom3d: false }
     }),
     hints: [
-      'Use the lens on Sample A, then join loose atoms.',
+      'Use the microscope on Sample A, then join loose atoms.',
       'Every molecule here is the same, so look at just one: the atom in the middle and each atom joined to it.',
       'Count how many of each element are in that molecule and join the same atoms.'
     ],
@@ -366,9 +366,9 @@ export const STAGES = [
       const mols = moleculesOf(state.table);
       if (!mols.length) return { ok: false, notYet: true, msg: 'Join some atoms together first.' };
       if (mols.some(m => m.counts.H === 2 && m.counts.O === 1 && Object.keys(m.counts).length === 2)) return { ok: true };
-      if (mols.some(m => m.counts.C)) return { ok: false, msg: 'A molecule on the table holds carbon, and the lens shows none in Sample A.' };
-      if (mols.some(m => m.counts.H && m.counts.O)) return { ok: false, msg: 'Your molecule and the lens picture disagree on how many atoms of one element it holds.' };
-      return { ok: false, msg: 'Your molecule holds one element; the lens picture shows two.' };
+      if (mols.some(m => m.counts.C)) return { ok: false, msg: 'A molecule on the table holds carbon, and the microscope shows none in Sample A.' };
+      if (mols.some(m => m.counts.H && m.counts.O)) return { ok: false, msg: 'Your molecule and the microscope image disagree on how many atoms of one element it holds.' };
+      return { ok: false, msg: 'Your molecule holds one element; the microscope image shows two.' };
     },
     reward: {
       log: 'Copy built: 1 x oxygen, 2 x hydrogen.',
@@ -394,13 +394,13 @@ export const STAGES = [
         dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 16 }], 1.5), 12, 12),
         dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 14 }], 1.5), 31, 12),
         ...heap(38, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['o3', 'O'], ['h4', 'H']], 13, 11),
-        toolAt('lens', 'Lens', 50, 12)
+        toolAt('lens', 'Microscope', 50, 12)
       ],
       fixtures: [scopeAt(76, 12, 28, 18)],
       opts: { atom3d: false }
     }),
     hints: [
-      'Use the lens on each sample, then join loose atoms.',
+      'Use the microscope on each sample, then join loose atoms.',
       'Both samples hold only hydrogen and oxygen, so compare how many of each atom sit in one molecule.',
       'Count the oxygen and hydrogen atoms in a molecule of each sample and match those counts.'
     ],
@@ -409,8 +409,8 @@ export const STAGES = [
       const has = (h, o) => mols.some(m => m.counts.H === h && m.counts.O === o && Object.keys(m.counts).length === 2);
       if (!mols.length) return { ok: false, notYet: true, msg: 'Build a molecule of each sample before you submit.' };
       if (has(2, 1) && has(2, 2)) return { ok: true };
-      if (!has(2, 1)) return { ok: false, msg: 'No molecule on the table matches one molecule of Sample A in the lens.' };
-      return { ok: false, msg: 'No molecule on the table matches one molecule of Sample B in the lens.' };
+      if (!has(2, 1)) return { ok: false, msg: 'No molecule on the table matches one molecule of Sample A in the microscope.' };
+      return { ok: false, msg: 'No molecule on the table matches one molecule of Sample B in the microscope.' };
     },
     reward: {
       log: 'Sample A: $\\ce{H2O}$. Sample B: $\\ce{H2O2}$.',
@@ -482,7 +482,7 @@ export const STAGES = [
         dishAt('m2', 'SAMPLE B', sample('m2', 4, [{ ...CLUSTER_A, n: 18 }]), 30, 11),
         dishAt('m3', 'SAMPLE C', sample('m3', 4, [{ kinds: ['k06'], n: 12 }, { kinds: ['k16'], n: 12 }]), 49, 11),
         dishAt('m4', 'SAMPLE D', sample('m4', 4, [{ ...PAIR_LIGHT, n: 18 }]), 68, 11),
-        toolAt('lens', 'Lens', 93, 11),
+        toolAt('lens', 'Microscope', 93, 11),
         toolAt('cutter', 'Break bonds', 93, 52)
       ],
       zones: {
@@ -495,7 +495,7 @@ export const STAGES = [
       fixtures: [scopeAt(93, 33, 26, 18)]
     }),
     hints: [
-      'Use the lens on each sample, and the Break bonds tool to test for bonds.',
+      'Use the microscope on each sample, and the Break bonds tool to test for bonds.',
       'For each sample, check how many kinds of atom it holds and whether its atoms are bonded.',
       'A sample can have bonds and still be an element, so settle the kinds of atom first.'
     ],

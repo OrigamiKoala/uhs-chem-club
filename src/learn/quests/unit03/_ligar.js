@@ -103,7 +103,7 @@ export function wells(id, rows, { at, size, dmax = 300, top = 9, pitch = 7, marg
   return {
     id, kind: 'wells', label, at, size, ...(runLabel ? { runLabel } : { noRun: true }), dials,
     props: {
-      rows, top, rowPitch: pitch, margin, discs, plot, ...(components ? { components } : {}), ...(discK ? { discK } : {}), ...(marker ? { marker: marker.id } : {}), ...(release ? { release } : {}),
+      rows, top, rowPitch: pitch, margin, discs, plot, ...(components ? { components } : {}), ...(discK ? { discK } : {}), ...(discs === true ? { noDialHeader: true } : discs === 'rows' ? { dialIndent: 4.8 } : {}), ...(marker ? { marker: marker.id } : {}), ...(release ? { release } : {}),
       ...(grab ? { grab: { [rows[0].id]: grab } } : {}), ...(icon ? { icon } : {})
     }
   };

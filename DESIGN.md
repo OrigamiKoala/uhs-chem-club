@@ -143,8 +143,8 @@ rounded:
   md: "0px"
   lg: "0px"
   full: "9999px"
-  chamfer: "10px"
-  chamfer-sm: "6px"
+  chamfer: "8px"
+  chamfer-sm: "4px"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -154,15 +154,15 @@ spacing:
   hud: "64px"
 components:
   button-primary:
-    backgroundColor: "#c08420"
-    textColor: "#14110b"
+    backgroundColor: "#c2831f"
+    textColor: "#0f0e11"
     typography: "{typography.title}"
     rounded: "{rounded.sm}"
-    padding: "11px 24px"
+    padding: "12px 24px"
     height: "44px"
   button-primary-hover:
-    backgroundColor: "#d09424"
-    textColor: "#14110b"
+    backgroundColor: "#e6a131"
+    textColor: "#0f0e11"
   button-primary-disabled:
     backgroundColor: "{colors.plate-400}"
     textColor: "{colors.text-muted}"
@@ -170,7 +170,7 @@ components:
     backgroundColor: "{colors.plate-300}"
     textColor: "{colors.text-primary}"
     rounded: "{rounded.sm}"
-    padding: "11px 22px"
+    padding: "12px 22px"
     height: "44px"
   button-secondary-hover:
     backgroundColor: "{colors.plate-400}"
@@ -197,7 +197,7 @@ components:
     backgroundColor: "rgba(22, 21, 25, 0.94)"
     textColor: "{colors.text-primary}"
     rounded: "{rounded.sm}"
-    padding: "1.6rem 1.75rem"
+    padding: "1.8rem 2rem"
   status-tag:
     backgroundColor: "{colors.plate-100}"
     textColor: "{colors.text-muted}"
@@ -218,7 +218,7 @@ Name: Avalon
 Colors: primary: accent-amber #e59b24; secondary: accent-gold #cca56e; tertiary: accent-green #78a142; neutral: plate-200 #161519; primary: lamp-amber #f5b742; secondary: accent-rust #ab5722 (+11 more in the sidecar)
 Fonts: Quantico; Silkscreen for headings at 3D Off (pixel 1.5, pixel-lg 2: multiples of its 8px grid); type scale label 0.6875 (11px), caption 0.75, small 0.8, detail 0.88, body-sm 0.95, body 1, headline 1.05, lead 1.15, heading 1.3, display 1.55, display-lg 1.8, hero 2.4, numeral 3.2, pixel 1.5, pixel-lg 2 (rem, tokens --fs-*)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 28px, hud 64px
-Radius: sm 0px, md 0px, lg 0px, full 9999px, chamfer 10px, chamfer-sm 6px
+Radius: sm 0px, md 0px, lg 0px, full 9999px, chamfer 8px, chamfer-sm 4px
 North Star: "The Scoured Plate"
 Rules:
 - The One Lamp Rule. Amber is a signal, not a surface.

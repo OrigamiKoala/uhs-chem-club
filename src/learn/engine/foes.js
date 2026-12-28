@@ -124,7 +124,7 @@ export const SPECIES = {
       cleaved: () => 'The crystal cleaves along flat planes.',
       conductive: () => 'Current flows through mobile ions.',
       // The rig benches (q6 to q8): the warden shows what the hub, the field or the bond does.
-      splayed: p => `Its columns spread to ${p.arms === 1 ? 'one arm' : `${p.arms} arms`} and stop.`,
+      splayed: p => `Its columns spread to ${p.arms === 1 ? 'one domain' : `${p.arms} domains`} and stop.`,
       turned: () => 'The warden swings round and comes to rest facing the plate.',
       still: () => 'The warden does not turn. It only shivers.',
       locked: () => 'The warden\'s upper blocks will not turn against its lower ones.',
@@ -166,7 +166,7 @@ export const SPECIES = {
     name: 'Recipe golem',
     counter: 'Trial missed: the reactant mole ratio is unbalanced.',
     knockback: 'Knocked back. The golem draws fresh mass, but the stoichiometry you proved is still logged.',
-    hit: 'The golem runs out of feed and crumbles.',
+    hit: 'The golem runs out of reactant and crumbles.',
     lines: {
       unmoved: () => 'The reaction vessel holds pressure.',
       balanced: () => 'The stoichiometry balances without excess.',
@@ -185,10 +185,10 @@ export const SPECIES = {
     lines: {
       idle: () => 'Its pistons run at their old stroke.',
       unmoved: () => 'Its pistons keep their stroke.',
-      laboured: () => 'Its pistons labour against a rising push.',
+      laboured: () => 'Its pistons labour against rising pressure.',
       easy: () => 'Its pistons run light.',
       venting: () => 'A pinhole hisses in its flank and its tank sinks.',
-      steady: () => 'Its tank holds the push it was filled to.'
+      steady: () => 'Its tank holds the pressure it was filled to.'
     },
     /**
      * @param {object} probe `{ kind: 'gas', item, cfg, rest }` as the Compressor reads it, or
@@ -234,15 +234,15 @@ export const SPECIES = {
 
   'the leach': {
     name: 'The Leach',
-    counter: 'Trial missed: the reading does not match what that vat of the acid marsh shows.',
+    counter: 'Trial missed: the reading does not match what that vessel of the acid marsh shows.',
     knockback: 'Knocked back. The Leach draws its hoses in, but every reading on your flasks remains.',
-    hit: 'The Leach runs dry and its hoses go slack over the empty vats.',
+    hit: 'The Leach runs dry and its hoses go slack over the empty vessels.',
     lines: {
-      idle: () => 'The motor shudders and the five vats slop.',
-      unmoved: () => 'The Leach sits with its hoses in the vats.',
-      acid: () => 'The Leach lifts its hoses; the vats stand high.',
-      neutral: () => 'The Leach holds its hoses level over the vats.',
-      base: () => 'The Leach lets its hoses sag; the vats stand low.'
+      idle: () => 'The motor shudders and the five vessels slosh.',
+      unmoved: () => 'The Leach sits with its hoses in the vessels.',
+      acid: () => 'The Leach lifts its hoses; the vessels stand high.',
+      neutral: () => 'The Leach holds its hoses level over the vessels.',
+      base: () => 'The Leach lets its hoses sag; the vessels stand low.'
     },
     /**
      * @param {object} probe `{ pose }` (a table: the Leach only watches), or `{ kind: 'ph', pH, T }` as a meter reads a flask: the vats
@@ -323,7 +323,7 @@ export const SPECIES = {
       unmoved: () => 'The crucible shell holds steady.',
       heated: () => 'Heat surges across the vessel wall.',
       cracked: () => 'A hairline seam opens across the firebrick.',
-      vented: () => 'Steam and flue gas pour from the top vent.'
+      vented: () => 'Steam and flue gas vent from the top exhaust.'
     },
     plan(enc, foe, probe) {
       if (probe?.kind === 'thermo') {
@@ -368,7 +368,7 @@ export const SPECIES = {
       unmoved: () => 'The Flare roars over the cracking manifold.',
       live: () => 'The Flare draws fuel faster through the vent.',
       flat: () => 'The Flare sputters low above the manifold.',
-      reversed: () => 'The Flare recoils as the feed slows.'
+      reversed: () => 'The Flare recoils as the reactant flow slows.'
     },
     plan(enc, foe, probe) {
       return { pose: probe?.pose || 'unmoved' };
@@ -417,9 +417,9 @@ export const SPECIES = {
     lines: {
       idle: () => 'Copper windings hum round an iron core.',
       unmoved: () => 'The Coil pulls at every unpaired electron on the bench.',
-      live: () => 'The Coil\'s windings surge with a stronger pull.',
+      live: () => 'The Coil\'s windings surge with stronger magnetic force.',
       flat: () => 'The Coil\'s hum drops to a low buzz.',
-      reversed: () => 'The Coil recoils as the pull falls.'
+      reversed: () => 'The Coil recoils as the magnetic force falls.'
     },
     plan(enc, foe, probe) {
       return { pose: probe?.pose || 'unmoved' };

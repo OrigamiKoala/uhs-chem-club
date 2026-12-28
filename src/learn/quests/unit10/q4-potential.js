@@ -120,7 +120,7 @@ export const STAGES = [
       }
     ),
     hints: [
-      'Look at each electrode\'s signed voltage on the board after placing it in the seat.',
+      'Look at each electrode\'s signed voltage on the board after placing it in the electrode slot.',
       'Compare the positive and negative voltages recorded on the board.',
       'Line the electrodes up from the lowest reading to the highest, negative readings first.'
     ],
@@ -277,17 +277,20 @@ export const STAGES = [
   {
     id: 's5-scale',
     title: 'Doubling the Equation',
+    choice: { slot: 'ans', options: ['sameDouble', 'bothDouble', 'doubleSame', 'neither'] },
     get prompt() { return guessLine('When twice as much zinc reacts, what changes: voltage, energy released, or both?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const r = rigFixture('rig', { x: 41, y: 49 }, { left: 'zn', right: 'cu', energy: true, equation: true, scalable: true, w: 76 });
       return cellTable({
-        fixtures: [
-          r,
-          selectorFixture('pick', 'What changes', { x: 125, y: 21 }, {
-            options: ['Voltage the same, energy doubles', 'Voltage and energy both double', 'Voltage doubles, energy the same', 'Neither changes', ' '], start: 5, w: 84, list: true
-          })
-        ]
+        fixtures: [r],
+        pieces: [
+          note('sameDouble', 'Voltage stays the same, energy doubles', { x: 125, y: 12 }),
+          note('bothDouble', 'Voltage and energy both double', { x: 125, y: 28 }),
+          note('doubleSame', 'Voltage doubles, energy stays the same', { x: 125, y: 44 }),
+          note('neither', 'Neither changes', { x: 125, y: 60 })
+        ],
+        zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 125, y: 80 }, size: { w: 46, h: 14 } }] }
       }, { w: 170, h: 98 });
     })(),
     hints: [
@@ -296,9 +299,9 @@ export const STAGES = [
       'Check which number stays constant and which one doubles with the equation.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
-      if (v === 1) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
+      if (card.id === 'sameDouble') return { ok: true };
       const r = rigRead({ fixtures: state.table.fixtures }, 'rig');
       if (r.rows.length < 2) return { ok: false, msg: 'Run the cell at both 1× and 2× settings so you can compare them.' };
       const [a, b] = r.rows;
@@ -477,7 +480,7 @@ export const SOLUTIONS = [
   [put('e-mg', SEAT), put('e-ag', SEAT), typed('e', fmt(cellE0('ag', 'mg'), 2))],
   [...S3_CELLS.filter(([, l, r]) => cellE0(r, l) > 0).map(([id]) => dial(id, 'mark', 1)), ...S3_CELLS.map(([id]) => run(id))],
   [put('same', 'slot:guess')],
-  [run('rig'), dial('rig', 'scale', 2), run('rig'), dial('pick', 'value', 1)],
+  [run('rig'), dial('rig', 'scale', 2), run('rig'), put('sameDouble', 'slot:ans')],
   [run('rig'), typed('kj', fmt(-deltaG0(cellE0('cu', 'mg'), 2), 0))],
   [run('rig'), typed('logk', fmt(logK(cellE0('ag', 'zn'), 2), 0))]
 ];
@@ -487,7 +490,7 @@ export const MISSES = [
   [put('e-mg', SEAT), put('e-ag', SEAT), typed('e', '-1.57')],
   [dial('rb', 'mark', 1), dial('rc', 'mark', 1), run('ra'), run('rb'), run('rc'), run('rd')],
   [],
-  [run('rig'), dial('rig', 'scale', 2), run('rig'), dial('pick', 'value', 2)],
+  [run('rig'), dial('rig', 'scale', 2), run('rig'), put('bothDouble', 'slot:ans')],
   [typed('kj', '261')],
   [typed('logk', '26')]
 ];
@@ -514,6 +517,6 @@ attachCloseUps(STAGES, {
   0: () => ladderFixture('close', { x: 131, y: 31 }, { of: 'board', w: 68, h: 56 }),
   1: () => ladderFixture('close', { x: 130, y: 44 }, { of: 'board', drop: false, w: 64, h: 82 }),
   2: () => ladderFixture('close', { x: 145, y: 50 }, { of: ['ra', 'rb', 'rc', 'rd'], w: 74, h: 96 }),
-  4: () => ladderFixture('close', { x: 124, y: 67 }, { of: 'rig', energy: true, w: 82, h: 48 }),
+  4: () => ladderFixture('close', { x: 124, y: 49 }, { of: 'rig', energy: true, w: 82, h: 74 }),
   5: () => ladderFixture('close', { x: 115, y: 56 }, { of: 'rig', w: 72, h: 48 })
 });

@@ -76,7 +76,7 @@ export const UNIT_01 = {
     {
       id: 'q6-weigh',
       title: 'Molar Mass',
-      line: 'Use molar mass to count atoms and molecules by weight.',
+      line: 'Use molar mass to count atoms and molecules by mass.',
       arena: 'bench',
       stageCount: 8,
       status: 'live',

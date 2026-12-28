@@ -13,12 +13,12 @@
  */
 export const STAGE_STORY = {
   /* ---- Unit 01 — Tallow (Atoms) ---- */
-  'q1-grain': { 1: 'Test the white salt mixed with dark grit from the broken bin.' },
+  'q1-grain': { 1: 'Test the white salt mixed with dark grit from the broken container.' },
   'q2-core': { 1: 'Look inside the atom to see whether salt can turn into gold.' },
   'q3-catalogue': { 1: 'Line up the elements to see how their properties repeat.' },
   'q4-ledger': { 1: 'Count protons and neutrons to identify what is inside the unlabeled tank.' },
-  'q5-assay': { 1: 'Weigh the chlorine atoms to see if they match natural chlorine.' },
-  'q6-weigh': { 1: 'Weigh the sealed salt drums to find out how much is left inside.' },
+  'q5-assay': { 1: 'Measure the chlorine atoms\' mass to see if they match natural chlorine.' },
+  'q6-weigh': { 1: 'Measure the sealed salt samples to find how much remains inside.' },
 
   /* ---- Unit 02 — Lanternfall (Light and Electrons) ---- */
   'q1-wave': { 1: 'Compare the red and violet warning lights flashing together.' },
@@ -35,16 +35,16 @@ export const STAGE_STORY = {
   /* ---- Unit 03 — Ligar (Bonding) ---- */
   'q1-joins': { 1: 'Test why some broken rock crumbles easily while other rock stays hard.' },
   'q2-lattice': { 1: 'Pick a solid that survives high heat without carrying electricity.' },
-  'q3-distance': { 1: 'Measure how much energy it takes to pull bonded atoms apart.' },
+  'q3-distance': { 1: 'Measure how much energy it takes to separate bonded atoms.' },
   'q4-dots': { 1: 'Draw how carbon and oxygen share electrons in the leaking gas.' },
   'q5-resonance': { 1: 'See why two bonds in one molecule end up the exact same length.' },
   'q6-shape': { 1: 'Work out the real 3D shape of each gas molecule.' },
-  'q7-polarity': { 1: 'Find out why only some leaking gases cling to charged tools.' },
+  'q7-polarity': { 1: 'Find why only some leaking gases attract charged surfaces.' },
   'q8-hybrid': { 1: 'See how orbitals mix so carbon makes four identical bonds.' },
   'q9-orbitals': { 1: 'Test how a magnet can spot oxygen inside the air pipe.' },
 
   /* ---- Unit 04 — Bellows (Gases) ---- */
-  'q1-knocks': { 1: 'Find why the pressure gauge keeps climbing on the sealed tank.' },
+  'q1-knocks': { 1: 'Find why the pressure meter keeps climbing on the sealed tank.' },
   'q2-laws': { 1: 'Check how freezing wind should change a sealed gas tank\'s pressure.' },
   'q3-ideal': { 1: 'Calculate how much gas sits inside the tank without opening it.' },
   'q4-mixtures': { 1: 'Measure how much pressure each gas adds inside the mixed tank.' },
@@ -62,7 +62,7 @@ export const STAGE_STORY = {
 
   /* ---- Unit 06 — Mirrowen (States of Matter) ---- */
   'q1-states': { 1: 'Check whether the frozen canal ice is still water or something new.' },
-  'q2-grip': { 1: 'Measure how strongly water molecules pull on one another.' },
+  'q2-grip': { 1: 'Measure how strongly water molecules attract one another.' },
   'q3-boil': { 1: 'Find why water evaporates well below its boiling temperature.' },
   'q4-solids': { 1: 'Melt samples to tell crystal ice apart from glass.' },
   'q5-crossing': { 1: 'Track where added heat goes while solid ice melts at a steady temperature.' },
@@ -70,8 +70,8 @@ export const STAGE_STORY = {
   'q7-separate': { 1: 'Separate the dissolved chemical back out of the canal water.' },
 
   /* ---- Unit 07 — Kettle (Stoichiometry) ---- */
-  'q2-names': { 1: 'Match the chemical formulas stenciled on the crates to their names.' },
-  'q3-change': { 1: 'Weigh a reaction before and after to test if mass can appear.' },
+  'q2-names': { 1: 'Match the chemical formulas labeled on the samples to their names.' },
+  'q3-change': { 1: 'Measure mass before and after a reaction to test whether mass changes.' },
   'q4-balance': { 1: 'Balance the furnace equation so every atom matches on both sides.' },
   'q5-ionic': { 1: 'Find which dissolved ions reacted to turn the clear water cloudy yellow.' },
   'q6-stoich': { 1: 'Calculate the most iron that 40 tons of ore can possibly make.' },
@@ -80,29 +80,29 @@ export const STAGE_STORY = {
 
   /* ---- Unit 08 — Teeter (Equilibrium) ---- */
   'q1-both': { 1: 'Check whether anything is still happening inside the quiet salt pond.' },
-  'q2-k': { 1: 'Compare three settled jars that started with very different amounts.' },
-  'q3-q': { 1: 'Predict which way a newly mixed jar will react.' },
-  'q4-properties': { 1: 'See how the balance number changes when you flip or combine equations.' },
-  'q5-ice': { 1: 'Calculate how much product a sealed jar holds once it settles.' },
+  'q2-k': { 1: 'Compare three equilibrium flasks that started with very different amounts.' },
+  'q3-q': { 1: 'Predict which way a newly mixed flask will react.' },
+  'q4-properties': { 1: 'See how the equilibrium constant changes when you flip or combine equations.' },
+  'q5-ice': { 1: 'Calculate how much product a sealed flask holds at equilibrium.' },
   'q6-lean': { 1: 'Find why pumping product away keeps the salt pond running nonstop.' },
-  'q7-dissolve': { 1: 'Find how to pull dissolved minerals out before they clog the pipes.' },
+  'q7-dissolve': { 1: 'Find how to precipitate dissolved minerals before they clog the pipes.' },
   'q8-free': { 1: 'Compare reactions that stop early with ones that make mostly product.' },
 
   /* ---- Unit 09 — Verdigris (Acids and Bases) ---- */
   'q1-handover': { 1: 'Test what the green runoff is actually doing to the water.' },
   'q2-scale': { 1: 'Measure how acidic each tank is on the pH scale.' },
-  'q3-weak': { 1: 'Find why two tanks with the same acid amount eat steel differently.' },
+  'q3-weak': { 1: 'Find why two tanks with equal acid concentration corrode steel differently.' },
   'q4-structure': { 1: 'See how a molecule\'s shape makes one acid stronger than another.' },
   'q5-salts': { 1: 'Test whether a neutralized waste tank is actually safe.' },
-  'q9-titrate': { 1: 'Use a dripping tube and color indicator to measure an unknown acid.' },
+  'q9-titrate': { 1: 'Use a burette and color indicator to measure an unknown acid.' },
   'q6-titrate': { 1: 'Follow the pH curve as base neutralizes the strong acid tank.' },
   'q7-buffer': { 1: 'Build a water mix that holds steady when acid splashes in.' },
   'q8-capacity': { 1: 'Measure how much acid the protected water tank can absorb before failing.' },
 
   /* ---- Unit 10 — Brinewire (Electrochemistry) ---- */
   'q1-halves': { 1: 'Find what is moving between the two bolted metal plates.' },
-  'q2-activity': { 1: 'Compare pairs of metals to see which one gives up electrons first.' },
-  'q3-galvanic': { 1: 'Reconnect the cut tube between two jars to restart the dead battery.' },
+  'q2-activity': { 1: 'Balance the electrons and water in the marsh reactions.' },
+  'q3-galvanic': { 1: 'Test which metal loses electrons and reconnect the dead marsh battery.' },
   'q4-potential': { 1: 'Test which pair of metals produces the highest voltage.' },
   'q5-load': { 1: 'Track why the backup batteries lose voltage as they run.' },
   'q6-electrolysis': { 1: 'See what electric current pulls out of the salty water pool.' },
@@ -116,16 +116,16 @@ export const STAGE_STORY = {
   'q6-shortcut': { 1: 'Test what the yellow dust does to speed up the fuel burn.' },
 
   /* ---- Unit 12 — Lodestone (Transition Metals) ---- */
-  'q1-dblock': { 1: 'Check iron\'s electrons to identify the mysterious +3 metal drum.' },
+  'q1-dblock': { 1: 'Check iron\'s electrons to identify the unknown +3 metal sample.' },
   'q2-charges': { 1: 'Test how one metal can form both +2 and +3 charges.' },
   'q3-complex': { 1: 'See why spilled ammonia turned pale blue water deep ink blue.' },
-  'q4-shapes': { 1: 'Compare two drums with the same formula that act differently.' },
+  'q4-shapes': { 1: 'Compare two samples with the same formula that behave differently.' },
   'q5-colour': { 1: 'Use the color of each liquid to identify the metal inside.' },
-  'q6-spin': { 1: 'Find out why the big magnet lifts some metal drums and skips others.' },
+  'q6-spin': { 1: 'Find why the magnet attracts some metal samples and ignores others.' },
 
   /* ---- Unit 14 — Cinder Halo (Nuclear Chemistry) ---- */
-  'q1-still-warm': { 1: 'Find out why the sealed metal drums stay warm in freezing air.' },
-  'q2-what-comes-off': { 1: 'Test which materials stop the rays leaking from the sealed drums.' },
+  'q1-still-warm': { 1: 'Find why the sealed ore samples stay warm in freezing air.' },
+  'q2-what-comes-off': { 1: 'Test which materials block radiation emitted by the sealed samples.' },
   'q3-equations': { 1: 'Trace where the unexpected metals in the leftover dust came from.' },
   'q4-stability': { 1: 'Check which nuclei stay steady and which keep breaking down.' },
   'q5-half-gone': { 1: 'Use steady decay times to measure how old the camp samples are.' },

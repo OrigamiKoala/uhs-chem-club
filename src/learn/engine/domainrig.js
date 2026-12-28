@@ -162,9 +162,9 @@ export class DomainRig extends PlateBench {
   /** One tap on the hub with a stocked arm held. */
   clip(item, stockId) {
     const s = item.stock.find(x => x.id === stockId);
-    if (!s) return { action: 'refused', reason: 'That arm is not in the tray.' };
+    if (!s) return { action: 'refused', reason: 'That electron domain is not in the tray.' };
     if (s.left <= 0) return { action: 'refused', reason: 'The tray has no more of those.' };
-    if (item.arms.length >= 6) return { action: 'refused', reason: 'The hub has room for six arms and no more.' };
+    if (item.arms.length >= 6) return { action: 'refused', reason: 'The central atom holds at most six electron domains.' };
     s.left -= 1;
     item.arms.push(s.kind === 'lone' ? { kind: 'lone' } : { kind: 'atom', sym: s.sym, mult: s.mult || 1 });
     item.measure = null; item.first = null;
@@ -173,9 +173,9 @@ export class DomainRig extends PlateBench {
   }
 
   unclip(item, armIndex) {
-    if (item.locked) return { action: 'refused', reason: 'These arms are fixed on this stage.' };
+    if (item.locked) return { action: 'refused', reason: 'These electron domains are fixed on this stage.' };
     const arm = item.arms[armIndex];
-    if (!arm) return { action: 'refused', reason: 'There is no arm there.' };
+    if (!arm) return { action: 'refused', reason: 'There is no electron domain there.' };
     const s = item.stock.find(x => (arm.kind === 'lone' ? x.kind === 'lone' : x.kind === 'atom' && x.sym === arm.sym && (x.mult || 1) === (arm.mult || 1)));
     if (s) s.left += 1;
     item.arms.splice(armIndex, 1);
@@ -203,8 +203,8 @@ export class DomainRig extends PlateBench {
 
     if (hit.key === 'hub') {
       const h = this.cfg.hand || '';
-      if (!h.startsWith('arm:')) return { mark: {}, read: { kind: 'rig', plateId: item.id, action: 'refused', reason: 'Pick an arm from the tray, then tap the hub.' } };
-      if (item.locked || item.head === 'show') return { mark: {}, read: { kind: 'rig', plateId: item.id, action: 'refused', reason: 'These arms are fixed on this stage.' } };
+      if (!h.startsWith('arm:')) return { mark: {}, read: { kind: 'rig', plateId: item.id, action: 'refused', reason: 'Select an electron domain from the tray, then tap the central atom.' } };
+      if (item.locked || item.head === 'show') return { mark: {}, read: { kind: 'rig', plateId: item.id, action: 'refused', reason: 'These electron domains are fixed on this stage.' } };
       const res = this.clip(item, h.slice(4));
       return { mark: {}, read: { kind: 'rig', plateId: item.id, ...res, arms: this.armsOf(item.id), plan: planDomains(item.arms) } };
     }
@@ -412,7 +412,7 @@ function drawHub(ctx, w, h, item, cfg) {
   const hits = [];
   const pad = 10;
   plateText(ctx, item.label, pad, small * 1.7, { size: small * 1.5, color: PLATE_COLORS.dust, weight: 700 });
-  plateText(ctx, `ARMS ${item.arms.length}`, w - pad, small * 1.5, { align: 'right', size: small * 1.1, color: PLATE_COLORS.phosphor, weight: 700 });
+  plateText(ctx, `DOMAINS ${item.arms.length}`, w - pad, small * 1.5, { align: 'right', size: small * 1.1, color: PLATE_COLORS.phosphor, weight: 700 });
   const m = item.measure;
   const angle = m ? angleBetween(planDomains(item.arms), m.i, m.j) : null;
   plateText(ctx, angle != null ? `ANGLE ${angle}°` : 'ANGLE', w - pad, small * 2.9, {
@@ -528,7 +528,7 @@ function drawMixer(ctx, w, h, item, cfg) {
   plateText(ctx, item.label, pad, small * 1.7, { size: small * 1.5, color: PLATE_COLORS.dust, weight: 700 });
   const p = item.noMix ? null : cfg.mix;
   const plan = p ? planMix(p) : null;
-  if (item.want != null) plateText(ctx, `ARMS NEEDED ${item.want}`, pad, small * 3.3, { size: small * 1.05, color: PLATE_COLORS.amber, weight: 700 });
+  if (item.want != null) plateText(ctx, `NEEDED ${item.want}`, pad, small * 3.3, { size: small * 1.05, color: PLATE_COLORS.amber, weight: 700 });
   plateText(ctx, plan ? `LOBES ${plan.lobes}` : item.unpaired != null ? `UNPAIRED ${item.unpaired}` : 'LOBES', w - pad, small * 1.5, {
     align: 'right', size: small * 1.1, color: PLATE_COLORS.phosphor, weight: 700
   });

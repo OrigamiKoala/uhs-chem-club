@@ -13,7 +13,7 @@ export const MESSAGES = [
     fromRole: 'Bargeman',
     subject: 'My boat is still solid wood',
     body: [
-      'Knowing that ice squeezing my boat is still plain water and not something eating through the planks let me sleep downstairs tonight for the first time since the freeze.',
+      'Knowing that ice squeezing my boat is still plain water and not something corroding through the planks let me sleep downstairs tonight for the first time since the freeze.',
       'Ragna chipped a small gap along the front too. Once she floats free, first hot cup on the roof is yours.'
     ],
     signoff: 'Pim Doorn'
@@ -93,7 +93,7 @@ export const MESSAGES = [
     fromRole: 'Water chemist',
     subject: 'First clear map of the spill',
     body: [
-      'Checking how much got mixed into each liter turned a shelf of scary jars into a clear map. I stayed late by lantern light updating every well sign so families stop guessing.',
+      'Checking how much dissolved into each liter turned a shelf of unlabeled sample vials into a clear map. I stayed late by lantern light updating every well sign so families stop guessing.',
       'Thank you for bringing calm numbers into a tense shed.'
     ],
     signoff: 'Elif'
@@ -109,7 +109,7 @@ export const MESSAGES = [
     fromRole: 'Water chemist',
     subject: 'Drinking water passed clean',
     body: [
-      'Pulling that mystery stuff back out cleanly proved our water filter works. Three tests came back pure after lunch, and I poured myself a cold glass straight off the tap.',
+      'Separating that unknown substance back out cleanly proved our water treatment works. Three tests came back pure after lunch, and I poured myself a cold glass straight off the tap.',
       'My neighbors can boil their evening tea without fear tonight because of what you worked through.'
     ],
     signoff: 'Elif Sander'
@@ -126,7 +126,7 @@ export const MESSAGES = [
     subject: 'The medicine boat is in',
     body: [
       'Every box of clinic medicine and heating fuel came off under Joss’s crane dry and unbroken an hour ago. I stood by the water listening to ordinary waves slap the wood again.',
-      'Whoever cooked up that freezing stuff left our whole town scared for a week. Thank you for breaking it up and bringing our boats home.'
+      'Whoever synthesized that freezing agent left our whole town scared for a week. Thank you for breaking it up and bringing our boats home.'
     ],
     signoff: 'Lise Arden and everyone at the harbor'
   }

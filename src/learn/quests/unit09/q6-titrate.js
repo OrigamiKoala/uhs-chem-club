@@ -99,7 +99,7 @@ export const STAGES = [
   {
     id: 's1-curve',
     title: 'Using Up the Acid',
-    briefing: 'A titration curve plots the pH in the flask against the volume of base poured in.',
+    briefing: 'A titration curve plots the pH in the flask against the volume of base added.',
     prompt: 'What volume of $\\ce{NaOH}$ uses up all the $\\ce{HCl}$ in the flask?',
     widget,
     entry: { id: 'v', label: 'Volume', unit: 'mL' },
@@ -107,9 +107,9 @@ export const STAGES = [
       fixtures: oneFlask({ samples: [sample('Hydrochloric acid', HCL)] }, { series: [{ sample: 0, name: 'Hydrochloric acid' }], xMax: 50 }, { acid: 'H3O+', places: 5 })
     }, ONE),
     hints: [
-      'Watch the molecules in the flask as you pour.',
+      'Watch the molecules in the flask as you titrate.',
       'Compare the curve before and after the last $\\ce{H3O+}$ is gone.',
-      'Slide the marker to the middle of the steepest part of the curve and read its volume.'
+      'Slide the cursor to the middle of the steepest part of the curve and read its volume.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'v');
@@ -180,7 +180,7 @@ export const STAGES = [
     hints: [
       'Watch the acetic acid molecules in the flask until the last one has reacted.',
       'Compare the two curves at the volume where both jump.',
-      'Slide the marker to the middle of the jump and compare the acetic acid pH with 7.'
+      'Slide the cursor to the middle of the jump and compare the acetic acid pH with 7.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'pick');
@@ -219,7 +219,7 @@ export const STAGES = [
     }, TWO),
     hints: [
       'Find the volume where each curve jumps; the two flasks jump at different volumes.',
-      'Slide the marker to half of each of those volumes and read that acid’s pH.',
+      'Slide the cursor to half of each of those volumes and read that acid’s pH.',
       'Compare each halfway pH with the numbers printed under that flask.'
     ],
     check(state) {
@@ -264,7 +264,7 @@ export const STAGES = [
       ]
     }, { w: 170, h: 90 }),
     hints: [
-      'Watch the four tubes and the curve together as you pour.',
+      'Watch the four tubes and the curve together as you titrate.',
       'Compare the volume where each tube changes color with the volume where the curve jumps.',
       'Rule out every tube that changes while the curve is still climbing slowly.'
     ],
@@ -300,7 +300,7 @@ export const STAGES = [
       fixtures: oneFlask({ samples: [sample('Sulfurous acid', SULFUROUS)], cap: 30 }, { series: [{ sample: 0, name: 'Sulfurous acid' }], xMax: 30, xTick: 5 })
     }, ONE_BARE),
     hints: [
-      'Keep pouring until the curve has flattened out near the top.',
+      'Keep titrating until the curve has flattened out near the top.',
       'Compare the shape of this curve with the one for $\\ce{HCl}$.',
       'Remember what had just been used up each time an earlier curve jumped.'
     ],
@@ -308,7 +308,7 @@ export const STAGES = [
       const c = pieceIn(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'p-two') return { ok: true };
-      return { ok: false, msg: 'Pour at least 25 mL, then count how many times the curve jumps.' };
+      return { ok: false, msg: 'Dispense at least 25 mL, then count how many times the curve jumps.' };
     },
     get reward() {
       const e = eq(SULFUROUS);
@@ -334,9 +334,9 @@ export const STAGES = [
       fixtures: oneFlask({ samples: [sample('Ammonia', AMMONIA)], titrant: '$0.100\\text{ M}$ $\\ce{HCl}$' }, { series: [{ sample: 0, name: 'Ammonia' }], xMax: 50 })
     }, ONE_BARE),
     hints: [
-      'Watch which way the curve goes when acid is poured into a base.',
+      'Watch which way the curve goes when acid is titrated into a base.',
       'Find the volume where the curve drops steeply.',
-      'Slide the marker to the middle of the drop and compare the pH with 7.'
+      'Slide the cursor to the middle of the drop and compare the pH with 7.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'pick');
@@ -367,8 +367,8 @@ export const STAGES = [
       fixtures: oneFlask({ samples: [{ title: 'Unknown weak acid', sub: '25.0 mL', ...UNKNOWN_WEAK, meter: true }], cap: 40 }, { series: [{ sample: 0, name: 'Unknown acid' }], xMax: 40 })
     }, ONE_BARE),
     hints: [
-      'Pour until the curve has jumped, then find the volume of the jump.',
-      'Slide the marker to half of that volume and read the pH.',
+      'Dispense base until the curve has jumped, then find the volume of the jump.',
+      'Slide the cursor to half of that volume and read the pH.',
       'At the half-equivalence point the pH is the $\\text{p}K_a$, and $K_a = 10^{-\\text{p}K_a}$.'
     ],
     check(state) {
@@ -377,7 +377,7 @@ export const STAGES = [
       if (Math.abs(v / TITRATION_UNKNOWNS.weak.Ka - 1) <= TOL_KA) return { ok: true };
       const e = eq(UNKNOWN_WEAK);
       if (v >= 1 && v <= 14) return { ok: false, msg: `${fmt(v, 2)} looks like a pH. $K_a$ is a concentration ratio, so it is far smaller than 1 here.` };
-      if (Math.abs(Math.log10(v) + titrationML(UNKNOWN_WEAK, 0)) <= 0.1) return { ok: false, msg: 'That comes from the pH before any base was poured. Almost none of the acid had been used up yet.' };
+      if (Math.abs(Math.log10(v) + titrationML(UNKNOWN_WEAK, 0)) <= 0.1) return { ok: false, msg: 'That comes from the pH before any base was added. Almost none of the acid had been used up yet.' };
       if (Math.abs(Math.log10(v) + titrationML(UNKNOWN_WEAK, e)) <= 0.15) return { ok: false, msg: 'That comes from the pH at the jump, where all of the acid has been used up.' };
       return { ok: false, msg: `A $K_a$ of $${sciTex(v, 2)}$ does not fit this curve.` };
     },

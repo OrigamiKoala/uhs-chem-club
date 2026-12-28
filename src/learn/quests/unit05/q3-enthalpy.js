@@ -105,7 +105,7 @@ export const STAGES = [
         zones: { slots: [c.slot] }
       }),
       hints: [
-        'Drop the powder into the cup, then read the bath\'s HEAT and the moles on the powder label.',
+        'Drop the powder into the calorimeter, then read the bath\'s HEAT and the moles on the powder label.',
         'That heat came from 0.05 mol, so compare it with what 1 full mole would release.',
         'Convert the heat per mole to kilojoules (1 kJ = 1,000 J), and use a negative sign because the bath warmed.'
       ],
@@ -115,7 +115,7 @@ export const STAGES = [
         if (r.dH === 0) return { ok: false, notYet: true, msg: 'Both levels are equal: turn the "ΔH" dial.' };
         if (r.dH === POWDER.dH) return { ok: true };
         const rise = t.pieces.powder.props.rise;
-        if (rise == null) return { ok: false, msg: 'Test the powder in the cup first.' };
+        if (rise == null) return { ok: false, msg: 'Test the powder in the calorimeter first.' };
         const bath = `the bath ${rise > 0 ? 'warmed' : 'cooled'} by ${fixed(Math.abs(rise), 1)} °C`;
         if (Math.sign(r.dH) !== Math.sign(POWDER.dH)) return { ok: false, msg: `A ${r.dH > 0 ? 'higher' : 'lower'} product level means the powder ${r.dH > 0 ? 'absorbed heat' : 'released heat'}, but ${bath}.` };
         return { ok: false, msg: `The diagram shows a drop of ${Math.abs(r.dH)} kJ/mol, while ${bath} from ${POWDER.moles} mol.` };
@@ -147,7 +147,7 @@ export const STAGES = [
         zones: { slots: [c.slot] }
       }),
       hints: [
-        'Drop the powder into the cup, turn the "Moles reacted" dial, and watch the HEAT reading.',
+        'Drop the powder into the calorimeter, turn the "Moles reacted" dial, and watch the HEAT reading.',
         'Compare the heat released at 0.05 mol, 0.10 mol, and 0.20 mol.',
         'Because heat scales directly with moles, extend that pattern to 0.30 mol, just beyond the dial.'
       ],
@@ -157,7 +157,7 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the heat in kilojoules.' };
         if (Math.abs(v - Q_ASKED) <= 1) return { ok: true };
         const r = cupRead(t, 'cup');
-        if (!r.item) return { ok: false, msg: 'Test the powder in the cup first.' };
+        if (!r.item) return { ok: false, msg: 'Test the powder in the calorimeter first.' };
         return { ok: false, msg: `At ${fixed(r.moles, 2)} mol, the bath absorbed ${fixed(r.q / 1000, 1)} kJ, so check how much 0.30 mol would release.` };
       },
       reward: {
@@ -192,7 +192,7 @@ export const STAGES = [
         zones: { slots: [c.slot] }
       }),
       hints: [
-        'Drop the powder into the 400 g cup, turn the "Moles reacted" dial, and read the RISE at each setting.',
+        'Drop the powder into the 400 g calorimeter, turn the "Moles reacted" dial, and read the RISE at each setting.',
         'Compare the temperature rise at 0.05 mol with the rise at 0.10 mol.',
         'Scale that rise to 0.25 mol and add it to the starting temperature of 20.0 °C.'
       ],

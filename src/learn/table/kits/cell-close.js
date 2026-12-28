@@ -47,7 +47,7 @@ for (const kind of CLOSE_GLASS_KINDS) {
   const h = fixtureHandler(kind);
   if (!h) continue;
   h.dress3d = drivenDress({
-    windows: (f, state, found) => found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.5, height: Math.min(w.h, 14), liquid: { level: 0.94, tint: '#5f7f90' }, species, spin: () => 0.4 })),
+    windows: (f, state, found) => found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.5, height: Math.min(w.h, 14), liquid: { level: 0.94, tint: '#5f7f90' }, species, spin: () => 0.4, showLabels: true })),
     rest: (f, state, c, outside) => dressRecorded(h, { flat: true, keep: outside })(f, state, c)
   });
 }

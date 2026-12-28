@@ -86,6 +86,20 @@ function pruneBuildOutput() {
   };
 }
 
+async function handleApiRequest(req, res) {
+  try {
+    const { default: handler } = await import('./api/[...route].js');
+    await handler(req, res);
+  } catch (err) {
+    console.error('API middleware error:', err);
+    if (!res.headersSent) {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ ok: false, error: { code: 'INTERNAL_ERROR', message: String(err.message || err) } }));
+    }
+  }
+}
+
 export default defineConfig({
   // ONE COPY OF THREE. Every bare `three` import (ours and the addons') resolves to the WebGPU build,
   // which carries the core classes too, so the bundle never holds two builds side by side
@@ -153,18 +167,7 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use(async (req, res, next) => {
           if (req.url && req.url.startsWith('/api/')) {
-            try {
-              const { default: handler } = await import('./api/[...route].js');
-              await handler(req, res);
-            } catch (err) {
-              console.error('API middleware error:', err);
-              if (!res.headersSent) {
-                res.statusCode = 500;
-                res.setHeader('Content-Type', 'application/json');
-                res.end(JSON.stringify({ ok: false, error: { code: 'INTERNAL_ERROR', message: String(err.message || err) } }));
-              }
-            }
-            return;
+            return handleApiRequest(req, res);
           }
 
           // Block repo-only paths and unknown HTML navigations with our real 404 page in dev too.
@@ -198,6 +201,32 @@ export default defineConfig({
                 res.statusCode = 404;
                 return res.end('404 Not Found');
               }
+            }
+          }
+          next();
+        });
+      },
+      configurePreviewServer(server) {
+        const distDir = path.resolve(ROOT, server.config.build.outDir);
+        server.middlewares.use(async (req, res, next) => {
+          if (req.url && req.url.startsWith('/api/')) {
+            return handleApiRequest(req, res);
+          }
+
+          if (req.url && req.method === 'GET') {
+            const [urlPath] = req.url.split('?');
+            const isRoot = urlPath === '/' || urlPath === '/index.html' || urlPath === '/404.html';
+            const rel = urlPath.replace(/^\/+/, '');
+            const resolved = path.resolve(distDir, rel);
+            const insideDist = resolved.startsWith(distDir + path.sep);
+            const existsInDist = !isRoot && insideDist && fs.existsSync(resolved);
+            const isHtmlNav = (req.headers.accept || '').includes('text/html');
+
+            if (!isRoot && !existsInDist && isHtmlNav) {
+              const dist404 = path.join(distDir, '404.html');
+              res.statusCode = 404;
+              res.setHeader('Content-Type', 'text/html; charset=utf-8');
+              return res.end(fs.existsSync(dist404) ? fs.readFileSync(dist404, 'utf8') : '404 Not Found');
             }
           }
           next();

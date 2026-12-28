@@ -8,8 +8,8 @@ import { addTourText } from '../tour.js';
 addTourText({
   'cell:cellboard': {
     title: 'Potential board', dials: false,
-    text: 'The board has two cups joined to a voltmeter. The left cup is a fixed reference: hydrogen gas bubbling over a metal strip in acid. The right cup has a seat on top of it. Lay an electrode in the seat and the voltmeter shows its voltage against the reference, with a plus or minus sign. A strip beside it keeps one line for every electrode that has been read.'
+    text: 'The board has two half-cells joined to a voltmeter. The left half-cell is a fixed reference: hydrogen gas bubbling over a metal strip in acid. The right half-cell has a slot on top of it. Lay an electrode in the slot and the voltmeter shows its voltage against the reference, with a plus or minus sign. A strip beside it keeps one line for every electrode that has been read.'
   }
 }, {
-  cellelectrode: ['Electrode', 'A bar of one metal, named on its face. Drag it into the seat on the board, or tap it and then tap the seat. The voltmeter then reads that metal against the reference. Lift it out and the reading stays on the strip.']
+  cellelectrode: ['Electrode', 'A bar of one metal, named on its face. Drag it into the slot on the board, or tap it and then tap the slot. The voltmeter then reads that metal against the reference. Lift it out and the reading stays on the strip.']
 });

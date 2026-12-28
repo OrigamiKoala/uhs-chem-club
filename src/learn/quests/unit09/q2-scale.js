@@ -106,7 +106,7 @@ export const STAGES = [
       }, { w: 112, h: 56 });
     })(),
     hints: [
-      'Put the meter in the seat and read it after each press of Dilute.',
+      'Put the meter in the meter slot and read it after each press of Dilute.',
       'Compare how much the reading changes with how much the $\\ce{H3O+}$ count changes at each press.',
       'The count falls to a tenth at every press; see what the meter does over one such step.'
     ],
@@ -320,8 +320,8 @@ export const STAGES = [
       }, { w: 144, h: 84 });
     })(),
     hints: [
-      'Look at the formula $\\ce{Ba(OH)2}$ and the ion window of the barium hydroxide flask.',
-      'Compare the window of barium hydroxide with the windows of the sodium hydroxide flasks.',
+      'Look at the formula $\\ce{Ba(OH)2}$ and the particle view of the barium hydroxide flask.',
+      'Compare the particle view of barium hydroxide with the particle views of the sodium hydroxide flasks.',
       'Each $\\ce{Ba(OH)2}$ releases two $\\ce{OH-}$ ions, so $[\\ce{OH-}]$ is twice the concentration on the label.'
     ],
     check(state) {

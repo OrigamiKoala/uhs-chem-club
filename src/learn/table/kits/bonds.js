@@ -45,7 +45,7 @@ import { registerKit } from './registry.js';
 import { ATOMS_KIT } from './atoms.js';
 import { planSlab, conductionOf, TINTS } from '../../engine/joinbench.js';
 import { PAIRS, IONS, LATTICES, DISC_RADIUS, morse, planCurve, energySpan, centresOf, shakeShare } from '../../engine/bonddata.js';
-import { PLATE_COLORS, plateText, lampMark, mulberry32, hashId } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, lampMark, mulberry32, hashId, fitText } from '../../engine/plates.js';
 import { SIZES, rectOf } from '../snap.js';
 import { fixtureLayout } from '../layout.js';
 import { glideValue } from '../glide.js';
@@ -380,13 +380,7 @@ function frame(ctx, x0, y0, w, h, fill, lit) {
   ctx.lineWidth = 1;
 }
 
-function fitted(ctx, text, x, y, maxW, o) {
-  ctx.font = `${o.weight || 500} ${o.size}px "JetBrains Mono", "Quantico", monospace`;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = o.color || PLATE_COLORS.text;
-  ctx.fillText(text, x, y, maxW);
-}
+const fitted = fitText;
 
 function disc(ctx, x, y, r, tint, stroke) {
   ctx.fillStyle = tint.fill;
@@ -986,7 +980,8 @@ function paintWells(ctx, f, state, b) {
   ctx.stroke();
   ctx.setLineDash?.([]);
   // Y-axis energy ticks and labels so the scale is always readable.
-  const yStep = (hi - lo) > 900 ? 200 : 100;
+  // The finest scale whose numbers still stand clear of each other.
+  const yStep = [100, 200, 400, 500, 1000].find(s => ((hi - lo) <= 900 || s > 100) && Math.abs(Y(s) - Y(0)) > size * 1.25) || 1000;
   const firstTick = Math.ceil(lo / yStep) * yStep;
   for (let e = firstTick; e <= hi; e += yStep) {
     const yy = Y(e);

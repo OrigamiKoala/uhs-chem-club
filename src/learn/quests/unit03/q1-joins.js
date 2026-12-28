@@ -241,7 +241,7 @@ export const STAGES = [
         { title: 'Ionic and Covalent', see: 'ionic-covalent', body: 'In an ionic bond one atom takes an electron from the other and the two oppositely charged ions attract. In a covalent bond the two atoms share a pair of electrons held between them.' },
         { title: 'Electronegativity', body: 'Electronegativity, the number on each atom, measures how strongly an atom attracts shared electrons.' }
       ],
-      body: 'Electronegativity (the number on each atom) measures how strongly an atom pulls on shared electrons. In an ionic bond, one atom takes electrons from the other so opposite ions attract, while in a covalent bond, atoms share electron pairs.'
+      body: 'Electronegativity (the number on each atom) measures how strongly an atom attracts shared electrons. In an ionic bond, one atom takes electrons from the other so opposite ions attract, while in a covalent bond, atoms share electron pairs.'
     },
     prompt: 'Which pairs form an ionic bond, and which form a covalent bond?',
     widget: { type: 'table', label: 'The bench' },

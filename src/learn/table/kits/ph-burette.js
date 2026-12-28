@@ -165,7 +165,7 @@ export function buretteFixture(id, at, { samples, titrant = '$0.100\\text{ M}$ $
   const dy = rack && rackBelow ? 0 : Math.round((h - 58) / 2);
   return {
     id, kind: 'phburette', label: title, at: { ...at }, size: { w, h }, ...(pour ? { runLabel: 'Hold' } : { noRun: true }),
-    dials: { v: { min: 0, max: cap * 10, step: 1, value: 0, label: 'Poured' } },
+    dials: { v: { min: 0, max: cap * 10, step: 1, value: 0, label: 'Dispensed' } },
     props: {
       hidden: ['v'], backdrop: true, hideLabel: true, samples: samples.map(s => ({ ...s })), titrant, cap, rack: rack ? [...rack] : null, rackBelow: Boolean(rack && rackBelow), dy, step,
       runRect: { x0: TAP_RECT.x0, x1: TAP_RECT.x1, y0: TAP_RECT.y0 + dy, y1: TAP_RECT.y1 + dy }, runOn3d: true, holdRun: step > POUR_STEP ? 320 : 120

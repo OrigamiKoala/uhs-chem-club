@@ -531,7 +531,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "The double bond forms between neighboring carbons. The pair of the bond to hydrogen has to push the group out from the side opposite it."
+          "explanation": "The double bond forms between neighboring carbons. The electron pair from the C–H bond displaces the leaving group from the opposite side."
         },
         {
           "id": "s2-nucleophiles#b10",
@@ -740,7 +740,7 @@
         {
           "id": "s3-groups#b6",
           "quest": "s3-groups",
-          "question": "Plenty of $\\ce{CH3MgBr}$ is added to $\\smiles{CCCCC(=O)OCC}$, and acid at the end. What is the product?",
+          "question": "Excess $\\ce{CH3MgBr}$ is added to $\\smiles{CCCCC(=O)OCC}$, and acid at the end. What is the product?",
           "options": [
             {
               "id": "a",
@@ -760,7 +760,7 @@
             }
           ],
           "answer": "d",
-          "explanation": "The first carbon group pushes out $\\ce{CH3CH2O-}$ and leaves a ketone. The ketone reacts again, so two $\\ce{CH3}$ groups end up on the same carbon."
+          "explanation": "The first methyl group displaces $\\ce{CH3CH2O-}$ and leaves a ketone. The ketone reacts again, so two $\\ce{CH3}$ groups end up on the same carbon."
         },
         {
           "id": "s3-groups#b7",
@@ -1114,7 +1114,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "Boron joins the end carbon, because it has more room, and $\\ce{OH}$ takes its place. Water with acid would put the $\\ce{OH}$ on the next carbon."
+          "explanation": "Boron adds to the less substituted terminal carbon, where there is less steric hindrance, and $\\ce{OH}$ takes its place. Water with acid would put the $\\ce{OH}$ on the next carbon."
         },
         {
           "id": "s4-stereo#b9",
@@ -1547,7 +1547,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "An odd mass needs an odd number of nitrogens. This ring is $\\ce{C4H9NO}$, which weighs 87. The other three hold no nitrogen, so their masses are even."
+          "explanation": "An odd mass needs an odd number of nitrogens. This ring is $\\ce{C4H9NO}$, which has a molar mass of 87 g/mol. The other three hold no nitrogen, so their masses are even."
         },
         {
           "id": "s6-spectra#b2",

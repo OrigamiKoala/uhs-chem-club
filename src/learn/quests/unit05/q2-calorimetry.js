@@ -207,7 +207,7 @@ export const STAGES = [
         zones: { slots: [w.slot] }
       }),
       hints: [
-        'Read the bath\'s mass on the cup and its RISE beside the thermometer.',
+        'Read the bath\'s mass on the water bath panel and its RISE beside the thermometer.',
         'Find the bath\'s heat capacity first using $C = m c$, then pair it with $\\Delta T$.',
         'Multiply $C$ by $\\Delta T$ ($q = C \\Delta T$), just like the worked example.'
       ],
@@ -243,7 +243,7 @@ export const STAGES = [
     return {
       id: 's5-reaction',
       title: 'Catching a Reaction',
-      briefing: { speaker: SPEAKER, body: 'A calorimeter is any insulated device that measures heat flow. There are several types (such as bomb calorimeters); one common type is a coffee-cup calorimeter, where reaction heat goes into the water bath.' },
+      briefing: { speaker: SPEAKER, body: 'A calorimeter is any insulated device that measures heat flow. There are several types (such as bomb calorimeters); one common type is a constant-pressure calorimeter, where reaction heat goes into the water bath.' },
       prompt: 'How much heat did the reaction release?',
       entry: { id: 'joules', label: 'Heat released', unit: 'J' },
       widget,
@@ -261,7 +261,7 @@ export const STAGES = [
         zones: { slots: [a.slot] }
       }),
       hints: [
-        'Drop the mix into the cup, then read the bath\'s mass on the cup and the RISE beside the thermometer.',
+        'Drop the mix into the calorimeter, then read the bath\'s mass on the calorimeter and the RISE beside the thermometer.',
         'Because the thermometer sits in the water, the mass and RISE belong to the water bath.',
         'Calculate the heat the water absorbed with $q = m c \\Delta T$; that equals the heat the reaction released.'
       ],
@@ -271,7 +271,7 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the heat in joules.' };
         if (Math.abs(v - Q_STAGE4) <= 35) return { ok: true };
         const rise = t.pieces.mix.props.rise;
-        if (rise == null) return { ok: false, msg: 'Drop the mix into the cup first.' };
+        if (rise == null) return { ok: false, msg: 'Drop the mix into the calorimeter first.' };
         return { ok: false, msg: `${v.toLocaleString('en-US')} J would warm the ${BATH_4} g bath by ${fixed(v / (BATH_4 * SPECIFIC_HEAT_WATER), 1)} °C, but the bath rose ${fixed(rise, 1)} °C.` };
       },
       reward: {
@@ -311,7 +311,7 @@ export const STAGES = [
         zones: { slots: [a.slot, { id: 'answer', label: 'The fitting is', at: { x: 64, y: 45 }, size: { w: 28, h: 12 } }] }
       }),
       hints: [
-        'Drop the fitting into the cup, then read how much the bath warmed and how much the fitting cooled.',
+        'Drop the fitting into the calorimeter, then read how much the bath warmed and how much the fitting cooled.',
         'First find the heat the water absorbed, then compare it with the fitting\'s mass and temperature drop.',
         'Use $c = \\frac{q}{m \\Delta T}$ for the fitting and match your result to the metals on the reference plate.'
       ],
@@ -321,7 +321,7 @@ export const STAGES = [
         if (!p) return { ok: false, notYet: true, msg: 'Choose a metal.' };
         if (p.id === 'cu') return { ok: true };
         const trial = t.pieces.fitting.props.trial;
-        if (!trial) return { ok: false, msg: 'Test the fitting in the cup first.' };
+        if (!trial) return { ok: false, msg: 'Test the fitting in the calorimeter first.' };
         return { ok: false, msg: `The 100 g bath rose ${fixed(trial.rise, 1)} °C while the 50.0 g fitting fell ${fixed(trial.fall, 1)} °C, which does not match ${p.label.toLowerCase()}.` };
       },
       reward: {

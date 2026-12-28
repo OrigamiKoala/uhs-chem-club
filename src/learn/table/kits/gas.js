@@ -292,7 +292,7 @@ export function scaleFixture(id, at, { w = 42, h = 36 } = {}) {
   const x0 = at.x - w / 2;
   const y0 = at.y - h / 2;
   return {
-    fixture: { id, kind: 'scale', label: 'Scale', at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { backdrop: true, slot: slotId } },
+    fixture: { id, kind: 'scale', label: 'Balance', at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { backdrop: true, slot: slotId } },
     slots: [{ id: slotId, label: '', at: { x: x0 + w / 2, y: y0 + h - 10 }, size: { w: 18, h: 17 } }],
     slotId
   };
@@ -377,7 +377,7 @@ export function walk(id, at, { times, timeStart = 1, seed = id, w = 62, h = 40, 
 /** A pressure gauge with three rings, turned by hand to a pressure (`atms`, in atmospheres). */
 export function rings(id, at, { atms, start = 1, w = 56, h = 32 } = {}) {
   return {
-    id, kind: 'rings', label: 'Reference gauge', at: { ...at }, size: { w, h }, noRun: true,
+    id, kind: 'rings', label: 'Reference meter', at: { ...at }, size: { w, h }, noRun: true,
     dials: { pressure: { min: 1, max: atms.length, step: 1, value: start, label: 'Set to', labels: atms.map(a => `${a} atm`) } },
     props: { atms, max: Math.max(...atms) * 1.1, ringsAt: 22 }
   };

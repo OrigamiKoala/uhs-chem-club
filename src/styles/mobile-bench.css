@@ -119,7 +119,8 @@
   body:has(.boss-hud:not(.gone)) .ch-hud .quest-nav-cluster :is([data-do="prev"], [data-do="next"]):disabled { display: none; }
 
   /* ---- Thornmere's chamber: one row over the glass, then the card ---- */
-  :root:has(.ch-root) { --hud-h: 0px; }
+  :root:has(.ch-root),
+  :root:has(#hud-nav.hidden):has(.ch-root) { --hud-h: 0px; }
   :root:has(.ch-root) .hud { height: 44px; z-index: 50; }
   .ch-hud .quest-hud-top { position: absolute; top: var(--m-top); left: var(--m-key); right: var(--m-right); }
   .ch-hud .quest-nav-cluster { flex-wrap: nowrap; gap: var(--m-gap); width: 100%; }
@@ -372,7 +373,7 @@
   /* A ship terminal's title bar: title and Close on one line, the width of its panel. */
   .in-world-terminal { padding: 0 12px 12px !important; }
   .in-world-terminal .terminal-header { align-items: center; min-height: 48px; margin: 0 -12px 12px !important; padding: 0 12px !important; }
-  .in-world-terminal .terminal-header .section-title { margin: 0 !important; }
+  .in-world-terminal .terminal-header .section-title { margin: 0 !important; font-size: var(--fs-heading); }
   .in-world-terminal .terminal-header .eyebrow { display: none; }
 
   /* The two keys stand over the look stick, and the prompt over both. */

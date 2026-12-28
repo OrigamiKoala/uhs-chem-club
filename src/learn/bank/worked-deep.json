@@ -97,7 +97,7 @@
       }
     ],
     "finish": "Bounding a mixture between its two pure extremes predicts the answer before you write an equation and catches algebra slips instantly.",
-    "takeaway": "For any two-component mixture, compute the pure-A and pure-B endpoints first; the observed value's lever-arm position between them gives the composition."
+    "takeaway": "For any two-component mixture, compute the pure-A and pure-B endpoints first; the observed value's fractional position between them gives the composition."
   },
   {
     "id": "deep-u02-ap#w",
@@ -172,7 +172,7 @@
         ],
         "answer": "a",
         "hint": "At A = 2, only 1% of incident light transmits; any small detector noise or stray light dominates.",
-        "explain": "At high absorbance almost no light reaches the detector, so tiny stray-light errors distort A; diluting brings A into the reliable ~0.1–1.0 window."
+        "explain": "At high absorbance almost no light reaches the detector, so tiny stray-light errors distort A; diluting brings A into the reliable ~0.1–1.0 absorbance range."
       },
       {
         "beat": "Calculate",
@@ -198,7 +198,7 @@
       }
     ],
     "finish": "Light energy bridges watts to moles through E = $\\frac{hc}{\\lambda}$ and $N_A$, while Beer–Lambert readings scale straight back through the dilution factor.",
-    "takeaway": "Always check the measurement window (A around 0.1–1.0) and undo dilutions by multiplying by V_final / V_aliquot."
+    "takeaway": "Always check the measurement range (A around 0.1–1.0) and undo dilutions by multiplying by V_final / V_aliquot."
   },
   {
     "id": "deep-u03-ap#w",
@@ -421,7 +421,7 @@
     ],
     "tier": "ap",
     "beyondAp": false,
-    "title": "Calorimetry with Cup Heat Capacity and Excess Acid",
+    "title": "Calorimetry with Calorimeter Heat Capacity and Excess Acid",
     "setup": "50.0 mL of 1.20 M $\\ce{HCl}$ and 50.0 mL of 0.800 M $\\ce{NaOH}$ (both at $22.0^\\circ\\text{C}$) are mixed in a calorimeter whose heat capacity is C_cal = 25.0 J/$^\\circ\\text{C}$. The temperature rises to $27.1^\\circ\\text{C}$. Assume solution density 1.00 g/mL and specific heat 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$. Find $\\Delta H$_rxn in kJ per mole of $\\ce{H2O}$ formed.",
     "strategy": "Account for every heat sink (both the full 100 g solution and the calorimeter body), then divide by moles of the limiting reactant only.",
     "steps": [
@@ -465,7 +465,7 @@
         "options": [
           {
             "id": "a",
-            "label": "Too small in magnitude, because some heat released went into the cup uncounted"
+            "label": "Too small in magnitude, because some heat released went into the calorimeter uncounted"
           },
           {
             "id": "b",
@@ -473,7 +473,7 @@
           },
           {
             "id": "c",
-            "label": "Unchanged, because the cup starts at $22.0^\\circ\\text{C}$"
+            "label": "Unchanged, because the calorimeter starts at $22.0^\\circ\\text{C}$"
           },
           {
             "id": "d",
@@ -482,7 +482,7 @@
         ],
         "answer": "a",
         "hint": "Total heat released equals q_soln + q_cal; dropping q_cal undercounts heat released.",
-        "explain": "Omitting C_cal misses the 127.5 J absorbed by the cup, underestimating |$\\Delta H$_rxn| by ~6%."
+        "explain": "Omitting C_cal misses the 127.5 J absorbed by the calorimeter, underestimating |$\\Delta H$_rxn| by ~6%."
       },
       {
         "beat": "Calculate",
@@ -496,7 +496,7 @@
         "explain": "q_rxn = −(2134 + 127.5) J = −2.261 kJ; dividing by 0.0400 mol gives −56.5 kJ/mol (right near the literature −55.8 kJ/mol)."
       }
     ],
-    "finish": "Every calorimetry error comes from missing a heat sink (the cup) or dividing by the wrong moles (the excess reagent).",
+    "finish": "Every calorimetry error comes from missing a heat sink (the calorimeter) or dividing by the wrong moles (the excess reagent).",
     "takeaway": "Write q_rxn = −(q_solution + q_calorimeter) first, and always divide by moles of the limiting reactant."
   },
   {
@@ -511,7 +511,7 @@
     "tier": "ap",
     "beyondAp": false,
     "title": "Ice in Warm Water — Boundary Test First",
-    "setup": "40.0 g of ice at $0.0^\\circ\\text{C}$ is dropped into 100.0 g of liquid water at $25.0^\\circ\\text{C}$ in an insulated cup. Given c(water) = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$ and $\\Delta H$_fus = 333.5 J/g, find the final temperature and the mass of ice left unmelted (if any).",
+    "setup": "40.0 g of ice at $0.0^\\circ\\text{C}$ is dropped into 100.0 g of liquid water at $25.0^\\circ\\text{C}$ in an insulated calorimeter. Given c(water) = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$ and $\\Delta H$_fus = 333.5 J/g, find the final temperature and the mass of ice left unmelted (if any).",
     "strategy": "Never assume the final phase before checking the energy budget at the $0^\\circ\\text{C}$ phase boundary.",
     "steps": [
       {
@@ -538,7 +538,7 @@
       },
       {
         "beat": "Intuition",
-        "say": "Comparing 10,460 J available against 13,340 J needed, what is the final state of the cup?",
+        "say": "Comparing 10,460 J available against 13,340 J needed, what is the final state of the mixture?",
         "kind": "choice",
         "options": [
           {
@@ -1118,8 +1118,8 @@
           }
         ],
         "answer": "a",
-        "hint": "By Le Chatelier's principle, heating an exothermic equilibrium pushes it toward reactants.",
-        "explain": "Heating breaks apart the weakly bound $\\ce{N2O2}$ dimer, starving Step 2 of its reactant."
+        "hint": "By Le Chatelier's principle, heating an exothermic equilibrium shifts it toward reactants.",
+        "explain": "Heating breaks apart the weakly bound $\\ce{N2O2}$ dimer, depleting the reactant for Step 2."
       },
       {
         "beat": "Calculate",
@@ -1881,7 +1881,7 @@
     "steps": [
       {
         "beat": "Intuition",
-        "say": "Why can a voltmeter measure $[\\ce{Ag+}]$ ≈ $10^{-15}$ M in saturated $\\ce{AgI}$ when no balance or pipette could ever weigh that amount?",
+        "say": "Why can a voltmeter measure $[\\ce{Ag+}]$ ≈ $10^{-15}$ M in saturated $\\ce{AgI}$ when no analytical balance or pipette could ever measure that amount?",
         "kind": "choice",
         "options": [
           {
@@ -1945,7 +1945,7 @@
         "options": [
           {
             "id": "a",
-            "label": "Rise by +0.0592 V (to 0.947 V), because common-ion $\\ce{I-}$ pushes $[\\ce{Ag+}]$ down 10×"
+            "label": "Rise by +0.0592 V (to 0.947 V), because common-ion $\\ce{I-}$ drives $[\\ce{Ag+}]$ down 10×"
           },
           {
             "id": "b",

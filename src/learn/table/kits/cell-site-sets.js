@@ -68,13 +68,13 @@ siteSets.sides = (state, scene) => {
   const map = scene.props.pickMap || [1, 2]; const xs = scene.props.siteX || [0.24, 0.76];
   const cur = val(state, sel, dial);
   const labels = scene.props.siteLabels || (xs.length === 2 ? ['Left', 'Right'] : xs.map((_, i) => `#${i + 1}`));
-  return xs.map((x, i) => ({ id: `side${i}`, x, y: 0.43, r: 0.032, on: cur === map[i], label: labels[i] || '', color: AMBER, read: cur === map[i] ? 'chosen' : '', ring: cur === map[i], act: { type: 'pick', fixture: sel, dial, value: map[i] } }));
+  return xs.map((x, i) => ({ id: `side${i}`, x, y: 0.43, r: 0.032, on: cur === map[i], label: labels[i] || '', color: AMBER, read: '', ring: cur === map[i], act: { type: 'pick', fixture: sel, dial, value: map[i] } }));
 };
 
 /** Two strips, each given its role by tapping "Anode" or "Cathode" beside it (dial 1 = anode, 2 = cathode). */
 siteSets.marks2 = (state, scene) => [0, 1].flatMap(i => [1, 2].map(k => {
   const v = val(state, scene.id, `m${i}`);
-  return { id: `m${i}${k}`, x: (i ? 0.76 : 0.24) + (k === 1 ? -0.11 : 0.11), y: 0.43, r: 0.034, on: v === k, label: k === 1 ? 'Anode' : 'Cathode', color: AMBER, ring: v === k, read: v === k ? 'chosen' : '', act: { type: 'pick', fixture: scene.id, dial: `m${i}`, value: k } };
+  return { id: `m${i}${k}`, x: (i ? 0.76 : 0.24) + (k === 1 ? -0.11 : 0.11), y: 0.43, r: 0.034, on: v === k, label: k === 1 ? 'Anode' : 'Cathode', color: AMBER, ring: v === k, read: v === k ? '' : '', act: { type: 'pick', fixture: scene.id, dial: `m${i}`, value: k } };
 }));
 
 /** `q1-halves` stage 5: the strip metal or the ion of each beaker, tapped for the one that gives up electrons. */
@@ -82,7 +82,7 @@ siteSets.q1gives = (state, scene) => {
   const names = [['Cu', 'Ag⁺'], ['Mg', 'Fe²⁺']];
   return [0, 1].flatMap(v => [1, 2].map(k => {
     const cur = val(state, scene.id, `g${v + 1}`);
-    return { id: `g${v}${k}`, x: (v ? 0.76 : 0.24) + (k === 1 ? -0.11 : 0.11), y: 0.43, r: 0.034, on: cur === k, label: names[v][k - 1], color: AMBER, read: cur === k ? 'chosen' : '', ring: cur === k, act: { type: 'pick', fixture: scene.id, dial: `g${v + 1}`, value: k } };
+    return { id: `g${v}${k}`, x: (v ? 0.76 : 0.24) + (k === 1 ? -0.11 : 0.11), y: 0.43, r: 0.034, on: cur === k, label: names[v][k - 1], color: AMBER, read: cur === k ? '' : '', ring: cur === k, act: { type: 'pick', fixture: scene.id, dial: `g${v + 1}`, value: k } };
   }));
 };
 

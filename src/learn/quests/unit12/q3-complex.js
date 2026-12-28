@@ -57,7 +57,7 @@ export const STAGES = [
   {
     id: 's1-ammonia',
     title: 'Ammonia on Copper',
-    briefing: { speaker: SPEAKER, see: 'ligand-ring', body: 'A molecule or ion bonded to a metal ion is a ligand; in water, each copper(II) ion ($\\ce{Cu^{2+}}$) carries six water ligands. The magnified window shows one ion while ammonia is added.' },
+    briefing: { speaker: SPEAKER, see: 'ligand-ring', body: 'A molecule or ion bonded to a metal ion is a ligand; in water, each copper(II) ion ($\\ce{Cu^{2+}}$) carries six water ligands. The magnified view shows one ion while ammonia is added.' },
     prompt: 'What happens to the copper(II) ions when ammonia is added?',
     widget,
     table: lodeTable({
@@ -68,7 +68,7 @@ export const STAGES = [
       ]
     }, { w: 122, h: 80 }),
     hints: [
-      'Watch the magnified copper ion in the window as you add ammonia.',
+      'Watch the magnified copper ion in the particle view as you add ammonia.',
       'Compare the molecules around the copper ion before and after each press.',
       'If the liquids only mixed, the copper ion would keep the same water molecules around it.'
     ],
@@ -79,7 +79,7 @@ export const STAGES = [
       if (c === 'Ammonia replaces water on each ion') return { ok: true };
       const r = beakerRead(t, 'flask');
       if (!r.added) return { ok: false, msg: 'Press "Add Ammonia" first to see what changes.' };
-      return { ok: false, msg: 'Mixing alone would leave the same molecules on the copper ion. Compare the window before and after a press.' };
+      return { ok: false, msg: 'Mixing alone would leave the same molecules on the copper ion. Compare the particle view before and after a press.' };
     },
     reward: {
       log: 'Ammonia bonded to each $\\ce{Cu^{2+}}$.',
@@ -267,18 +267,18 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-drum',
-    title: 'The Sealed Drum',
-    prompt: 'Which mix of $\\ce{H2O}$ and $\\ce{Cl-}$ ligands around $\\ce{Cr^{3+}}$ matches the sealed drum?',
+    title: 'The Sealed Sample',
+    prompt: 'Which mix of $\\ce{H2O}$ and $\\ce{Cl-}$ ligands around $\\ce{Cr^{3+}}$ matches the sealed sample?',
     widget,
     table: lodeTable({
       pieces: [],
       fixtures: [
         cplxFixture('cx', { x: 44, y: 36 }, { metal: 'Cr', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], title: '$\\ce{Cr^{3+}}$ with water and chloride', w: 80, h: 64 }),
-        plaqueFixture('drum', 'The sealed drum', { x: 108, y: 36 }, ['Metal: $\\ce{Cr^{3+}}$, six ligands', 'Ligands: $\\ce{H2O}$ ($0$) or $\\ce{Cl-}$ ($-1$)', 'Overall charge: $+1$'], { w: 40 })
+        plaqueFixture('drum', 'The sealed sample', { x: 108, y: 36 }, ['Metal: $\\ce{Cr^{3+}}$, six ligands', 'Ligands: $\\ce{H2O}$ ($0$) or $\\ce{Cl-}$ ($-1$)', 'Overall charge: $+1$'], { w: 40 })
       ]
     }, { w: 132, h: 72 }),
     hints: [
-      'The drum\'s card gives each ligand\'s charge and the charge of the whole complex.',
+      'The sample card gives each ligand\'s charge and the charge of the whole complex.',
       'Start from $\\ce{Cr^{3+}}$\'s $+3$ and add the charge of each ligand you place.',
       'Each $\\ce{Cl-}$ lowers the total by $1$; each $\\ce{H2O}$ leaves it unchanged.'
     ],
@@ -289,9 +289,9 @@ export const STAGES = [
       return { ok: false, msg: 'Add $+3$ for $\\ce{Cr^{3+}}$ and $-1$ for each $\\ce{Cl-}$ ($\\ce{H2O}$ adds $0$). Your build does not add up to $+1$.' };
     },
     reward: {
-      log: 'The drum holds $\\ce{[Cr(H2O)4Cl2]+}$.',
+      log: 'The sample holds $\\ce{[Cr(H2O)4Cl2]+}$.',
       title: 'Reading the Charge',
-      body: 'Two $\\ce{Cl-}$ and four $\\ce{H2O}$ give $+3 - 2 = +1$, so the drum holds $\\ce{[Cr(H2O)4Cl2]+}$. The overall charge reveals how many chloride ions are attached.',
+      body: 'Two $\\ce{Cl-}$ and four $\\ce{H2O}$ give $+3 - 2 = +1$, so the sample holds $\\ce{[Cr(H2O)4Cl2]+}$. The overall charge reveals how many chloride ions are attached.',
       math: {
         find: 'how many $\\ce{Cl-}$ ligands give a charge of $+1$',
         key: [['n', 'the number of $\\ce{Cl-}$ ligands; the other $6 - n$ are $\\ce{H2O}$']],

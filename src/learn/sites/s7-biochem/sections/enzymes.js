@@ -13,7 +13,7 @@ export default {
     {
       idea: 'steps', title: 'The First Attack', kind: 'arrows', cloud: false,
       lead: [
-        { text: 'An enzyme is a protein that speeds up one reaction. It holds a molecule in a pocket, its **active site**, where a few side chains stand in just the right places.', mols: { r: 'CCNC(=[NH2+])N', c: 'CC(=O)[O-]' }, place: { r: { holds: [['r.N1h1', 'c.O1'], ['r.N2h2', 'c.O2']] } }, links: 'holds', cloud: false },
+        { text: 'An enzyme is a protein that speeds up one reaction. It holds a substrate in a binding cavity, its **active site**, where a few side chains stand in just the right places.', mols: { r: 'CCNC(=[NH2+])N', c: 'CC(=O)[O-]' }, place: { r: { holds: [['r.N1h1', 'c.O1'], ['r.N2h2', 'c.O2']] } }, links: 'holds', cloud: false },
         { text: 'An $\\ce{OH}$ group is a weak nucleophile, because attacking leaves it with a proton too many. In an active site a base takes that proton in the same step.', mols: { a: 'CO', b: HIS }, place: { b: { holds: [['a.O1h1', 'b.N1']] } }, links: 'holds', cloud: false }
       ],
       mols: { p: 'CC(=O)NC', s: 'CO', h: HIS }, place: { s: { atom: 's.O1', to: 'p.C2' }, h: { atom: 'h.N1', to: 's.O1h1' } },

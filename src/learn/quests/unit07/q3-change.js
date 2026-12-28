@@ -149,14 +149,14 @@ export const STAGES = [
       ],
       check(state) {
         const r = sortCheck(state.table, truth);
-        if (r.open) return { ok: false, notYet: true, msg: 'Put every jar in one of the two trays.' };
+        if (r.open) return { ok: false, notYet: true, msg: 'Put every sample flask in one of the two trays.' };
         if (r.ok) {
           const unrun = Object.keys(truth).find(id => !wasRun(state.table, id));
           if (unrun) return { ok: false, notYet: true, msg: `Run ${nameOf(unrun)} in the reaction vessel before submitting.` };
           return { ok: true };
         }
         if (!wasRun(state.table, r.wrong)) return { ok: false, msg: `Run ${nameOf(r.wrong)} in the reaction vessel first to check its particles.` };
-        const more = r.extra ? ` (${r.extra} more ${r.extra === 1 ? 'jar is' : 'jars are'} in the wrong tray.)` : '';
+        const more = r.extra ? ` (${r.extra} more ${r.extra === 1 ? 'flask is' : 'flasks are'} in the wrong tray.)` : '';
         return { ok: false, msg: `${shown(r.wrong)}.${more}` };
       },
       reward: {
@@ -193,8 +193,8 @@ export const STAGES = [
       ],
       check(state) {
         const jar = cardIn(state.table, 'pick');
-        if (!jar) return { ok: false, notYet: true, msg: 'Put a jar in the slot.' };
-        if (!wasRun(state.table, jar.props.case)) return { ok: false, notYet: true, msg: 'Run this jar in the reaction vessel before submitting it.' };
+        if (!jar) return { ok: false, notYet: true, msg: 'Put a sample flask in the slot.' };
+        if (!wasRun(state.table, jar.props.case)) return { ok: false, notYet: true, msg: 'Run this sample flask in the reaction vessel before submitting it.' };
         const p = plan(jar.props.case);
         if (p.newSubstance) return { ok: false, msg: `${shown(jar.props.case)}.` };
         if (!litNames(p).length) return { ok: false, msg: `${shown(jar.props.case)}.` };
@@ -272,7 +272,7 @@ export const STAGES = [
       hints: [
         'Look at the balance before and after the burn and at the particle view.',
         'Compare the mass on the balance before and after burning with the particles shown before and after.',
-        'Look at which particles were not in the jar at the start but appear in the iron oxide afterwards.'
+        'Look at which particles were not in the flask at the start but appear in the iron oxide afterwards.'
       ],
       check(state) {
         const card = cardIn(state.table, 'ans');
@@ -326,7 +326,7 @@ export const STAGES = [
       ],
       check(state) {
         const r = sortCheck(state.table, truth);
-        if (r.open) return { ok: false, notYet: true, msg: 'Put every jar in one of the two trays.' };
+        if (r.open) return { ok: false, notYet: true, msg: 'Put every sample flask in one of the two trays.' };
         if (r.ok) {
           const unrun = Object.keys(truth).find(id => !wasRun(state.table, id));
           if (unrun) return { ok: false, notYet: true, msg: `Run ${nameOf(unrun)} in the reaction vessel before submitting.` };

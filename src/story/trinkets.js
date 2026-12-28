@@ -12,7 +12,7 @@ export const TRINKETS = [
   { id: 'trinket_5', roll: 5, name: 'Tarnished Guild Cog', rarity: 'common', provenance: 'Cast with the four-fold Imperial cogmark.' },
   { id: 'trinket_6', roll: 6, name: 'Woven Wire Tether', rarity: 'common', provenance: 'Braided durasteel cable from an atmospheric harvester scoop.' },
   { id: 'trinket_7', roll: 7, name: 'Sand-Scoured Lens', rarity: 'common', provenance: 'Optical glass smoothed by forty seasons of Erebus dust.' },
-  { id: 'trinket_8', roll: 8, name: 'Annealed Copper Washer', rarity: 'common', provenance: 'Heat-tempered seal ring from a crucible feed tube.' },
+  { id: 'trinket_8', roll: 8, name: 'Annealed Copper Washer', rarity: 'common', provenance: 'Heat-tempered seal ring from a crucible intake tube.' },
   { id: 'trinket_9', roll: 9, name: 'Dented Pressure Valve', rarity: 'common', provenance: 'Relieved valve head stamped with inspection initials.' },
   { id: 'trinket_10', roll: 10, name: 'Engraved Throttle Shim', rarity: 'common', provenance: 'Machined alloy shim from the Avalon\'s starboard lever.' },
   { id: 'trinket_11', roll: 11, name: 'Inert Vacuum Tube', rarity: 'common', provenance: 'Cold cathode tube with intact tungsten filaments.' },

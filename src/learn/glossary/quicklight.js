@@ -7,7 +7,7 @@
 export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'boss-flare'];
 
 export const TERMS = [
-  { id: 'concentration', term: 'concentration', gloss: 'how much of a substance is packed into each liter, written $[\\ce{A}]$ in $\\text{mol}/\\text{L}$', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
+  { id: 'concentration', term: 'concentration', gloss: 'how many moles of a substance are dissolved in each liter, written $[\\ce{A}]$ in $\\text{mol}/\\text{L}$', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
   { id: 'reaction-rate', term: 'reaction rate', gloss: 'how fast the concentration of a reactant or product changes each second', quest: 'q1-watch', stage: 2, re: /\breaction rates?\b/i },
   { id: 'initial-rate', term: 'initial rate', gloss: 'the reaction speed at the very start, before any reactant is used up', quest: 'q2-law', stage: 1, re: /\binitial rates?\b/i },
   { id: 'rate-law', term: 'rate law', gloss: 'an equation linking reaction rate to each reactant\'s concentration raised to its order, times a constant $k$', quest: 'q2-law', stage: 3, re: /\brate laws?\b/i },
@@ -30,14 +30,17 @@ export const TERMS = [
   { id: 'adsorb', term: 'adsorb', gloss: 'to stick onto the outside surface of a solid catalyst instead of soaking inside', quest: 'q6-shortcut', stage: 5, re: /\badsorbs?(ed|ing)?\b/i },
   { id: 'heterogeneous-catalyst', term: 'heterogeneous catalyst', gloss: 'a catalyst in a different phase from the reactants, like a solid metal with a gas', quest: 'q6-shortcut', stage: 5, re: /\bheterogeneous catalysts?\b/i },
   { id: 'enzyme', term: 'enzyme', gloss: 'a biological catalyst, usually a protein, that binds reactants at an active site', quest: 'q6-shortcut', stage: 5, re: /\benzymes?\b/i },
-  { id: 'active-site', term: 'active site', gloss: 'the pocket on an enzyme where the reacting molecule binds and reacts', quest: 'q6-shortcut', stage: 5, re: /\bactive sites?\b/i }
+  { id: 'active-site', term: 'active site', gloss: 'the binding site on an enzyme where the reacting molecule attaches and reacts', quest: 'q6-shortcut', stage: 5, re: /\bactive sites?\b/i }
 ];
 
 export const BANNED = [
   { re: /\bknock(s|ed)?\b/i, use: 'collision', why: 'vague word' },
   { re: /\bpush(es|ed)?\b/i, use: 'energy / concentration', why: 'vague word' },
   { re: /\broom\b/i, use: 'volume', why: 'vague word' },
-  { re: /\bwants to react\b/i, use: 'has enough energy to react', why: 'anthropomorphic motive' }
+  { re: /\bwants to react\b/i, use: 'has enough energy to react', why: 'anthropomorphic motive' },
+  { re: /\bjars?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['tower', 'manifold', 'flare'];

@@ -283,7 +283,7 @@ const seesawAverage = {
 
 const moleBatch = {
   dur: 5.5,
-  alt: 'A lens shows the atoms inside a pile. They are counted out in batches: one batch of 6.02 × 10²³ atoms is one mole. A mole of helium has a mass of 4 g and a mole of carbon 12 g.',
+  alt: 'A microscope reveals the atoms in a sample. They are counted in moles: one mole is 6.02 × 10²³ atoms. A mole of helium has a mass of 4 g and a mole of carbon 12 g.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     // The pile and the lens that sees its atoms.
@@ -320,7 +320,7 @@ const moleBatch = {
 
 const molesScoops = {
   dur: 4.5,
-  alt: 'A drum holding 48 g of oxygen atoms is scooped out in 16 g scoops, each one mole: three scoops, so three moles.',
+  alt: 'A 48 g sample of oxygen atoms is divided into 16 g portions, each one mole: three portions, so three moles.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     ctx.fillStyle = '#3c3833'; ctx.fillRect(70, 110, 130, 150);

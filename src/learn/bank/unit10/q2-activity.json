@@ -3,154 +3,111 @@
     {
       "id": "q2-activity#b1",
       "quest": "q2-activity",
-      "question": "A strip of metal M comes out of a copper(II) solution coated with copper. A copper strip dipped in a solution of M's ions stays clean. Where does M stand compared with copper in the activity series?",
+      "question": "When balancing $\\ce{NO3- -> NO}$ in acidic solution, which step comes first after checking nitrogen atoms?",
       "options": [
         {
           "id": "a",
-          "label": "M is more active than copper"
+          "label": "Add $2\\,\\ce{H2O}$ to the products side to balance the 3 oxygen atoms"
         },
         {
           "id": "b",
-          "label": "M is less active than copper"
+          "label": "Add $2\\,\\ce{O2}$ molecules to the products side"
         },
         {
           "id": "c",
-          "label": "M and copper are equally active"
+          "label": "Add $4\\,\\ce{H+}$ to the products side"
         },
         {
           "id": "d",
-          "label": "The dips do not say"
+          "label": "Add electrons before balancing atoms"
         }
       ],
       "answer": "a",
-      "explanation": "M displaced copper, so M loses electrons more readily than copper. Copper did not displace M, which agrees: a displacement runs only from the more active metal to the less active one."
+      "explanation": "In aqueous acid, balance missing oxygen atoms with $\\ce{H2O}$ first ($\\ce{NO3- -> NO + 2 H2O}$), then balance hydrogen with $\\ce{H+}$, then balance charge with electrons."
     },
     {
       "id": "q2-activity#b2",
       "quest": "q2-activity",
-      "question": "Zinc displaces iron from solution, and iron displaces copper from solution. Wired to an iron nail in brine, which metal keeps the nail from rusting?",
+      "question": "Starting from the acid-balanced half-reaction $\\ce{MnO4- + 4 H+ + 3 e- -> MnO2 + 2 H2O}$, how do you convert it to basic solution?",
       "options": [
         {
           "id": "a",
-          "label": "Zinc"
+          "label": "Add $4\\,\\ce{OH-}$ to both sides, turn $4\\,\\ce{H+} + 4\\,\\ce{OH-}$ into $4\\,\\ce{H2O}$, and cancel $2\\,\\ce{H2O}$"
         },
         {
           "id": "b",
-          "label": "Copper"
+          "label": "Replace every $\\ce{H+}$ directly with $\\ce{OH-}$ on the same side"
         },
         {
           "id": "c",
-          "label": "Both zinc and copper"
+          "label": "Remove all $\\ce{H+}$ and $\\ce{H2O}$ without changing anything else"
         },
         {
           "id": "d",
-          "label": "Neither"
+          "label": "Double the number of electrons on the left side"
         }
       ],
       "answer": "a",
-      "explanation": "Zinc is more active than iron, so it loses its electrons in place of the iron and is used up first. Copper is less active than iron, so the iron loses its electrons and rusts."
+      "explanation": "Adding $4\\,\\ce{OH-}$ to both sides keeps atoms and charge balanced while turning $4\\,\\ce{H+}$ into $4\\,\\ce{H2O}$; cancelling $2\\,\\ce{H2O}$ gives $\\ce{MnO4- + 2 H2O + 3 e- -> MnO2 + 4 OH-}$."
     }
   ],
   "worked": {
     "id": "q2-activity#w",
     "quest": "q2-activity",
-    "title": "Zinc in Copper Solution",
-    "setup": "A zinc strip of mass 6.54 g is left in copper(II) sulfate solution until it has all reacted: $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$. $E^\\circ$ is −0.76 V for $\\ce{Zn^{2+}}$/Zn and +0.34 V for $\\ce{Cu^{2+}}$/Cu. Molar masses: Zn 65.4 g/mol, Cu 63.5 g/mol.",
+    "title": "Balancing Permanganate in Base",
+    "setup": "Balance $\\ce{MnO4- -> MnO2}$ in basic solution by balancing in acid first, then neutralizing $\\ce{H+}$ with $\\ce{OH-}$.",
     "steps": [
       {
-        "say": "Which metal loses electrons more readily?",
-        "kind": "choice",
-        "options": [
-          {
-            "id": "a",
-            "label": "Zinc"
-          },
-          {
-            "id": "b",
-            "label": "Copper"
-          },
-          {
-            "id": "c",
-            "label": "They give equally readily"
-          }
-        ],
-        "answer": "a",
-        "hint": "The metal with the lower $E^\\circ$ loses electrons more readily.",
-        "explain": "Zinc's $E^\\circ$ of −0.76 V is lower than copper's +0.34 V, so zinc loses electrons more readily."
-      },
-      {
-        "say": "What does the zinc strip show?",
-        "kind": "choice",
-        "options": [
-          {
-            "id": "a",
-            "label": "A coating of copper"
-          },
-          {
-            "id": "b",
-            "label": "A coating of zinc"
-          },
-          {
-            "id": "c",
-            "label": "Nothing, it stays clean"
-          }
-        ],
-        "answer": "a",
-        "hint": "The more active metal takes the place of the less active one.",
-        "explain": "Zinc displaces copper, so copper plates onto the strip while zinc goes into solution as $\\ce{Zn^{2+}}$."
-      },
-      {
-        "say": "How many moles of zinc are in the 6.54 g strip?",
+        "say": "How many $\\ce{H2O}$ go on the right to balance the 4 oxygens in $\\ce{MnO4-}$ against 2 oxygens in $\\ce{MnO2}$?",
         "kind": "number",
-        "answer": 0.1,
-        "calc": "6.54/65.4",
-        "unit": "mol",
-        "tol": 0.002,
-        "hint": "Divide the mass by the molar mass.",
-        "explain": "$\\frac{6.54\\,\\text{g}}{65.4\\,\\text{g/\\text{mol}}}$ = 0.100 mol."
+        "answer": 2,
+        "calc": "4-2",
+        "unit": "",
+        "tol": 0.01,
+        "hint": "Each $\\ce{H2O}$ adds 1 oxygen atom.",
+        "explain": "4 − 2 = 2 missing oxygen atoms, so add 2 $\\ce{H2O}$ to the right."
       },
       {
-        "say": "How many moles of copper are deposited for each mole of zinc that dissolves?",
-        "kind": "choice",
-        "options": [
-          {
-            "id": "a",
-            "label": "1"
-          },
-          {
-            "id": "b",
-            "label": "2"
-          },
-          {
-            "id": "c",
-            "label": "0.5"
-          }
-        ],
-        "answer": "a",
-        "hint": "Read the coefficients in $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$.",
-        "explain": "Each Zn atom loses 2 electrons and each $\\ce{Cu^{2+}}$ gains 2, so one Cu is deposited for each Zn."
-      },
-      {
-        "say": "What mass of copper is deposited, in grams?",
+        "say": "How many $\\ce{H+}$ go on the left to balance the hydrogen atoms in 2 $\\ce{H2O}$?",
         "kind": "number",
-        "answer": 6.35,
-        "calc": "0.100*63.5",
-        "unit": "g",
-        "tol": 0.03,
-        "hint": "Multiply the moles of copper by its molar mass.",
-        "explain": "$0.100\\,\\text{mol} \\times 63.5\\,\\text{g/\\text{mol}}$ = 6.35 g."
+        "answer": 4,
+        "calc": "2*2",
+        "unit": "",
+        "tol": 0.01,
+        "hint": "Each water molecule holds 2 hydrogen atoms.",
+        "explain": "2 × 2 = 4 hydrogen atoms, so add 4 $\\ce{H+}$ to the left."
       },
       {
-        "say": "By how many grams does the strip's mass change, counting the zinc lost and the copper gained?",
+        "say": "How many electrons go on the left so total charge matches neutral $\\ce{MnO2 + 2 H2O}$ (charge 0)?",
         "kind": "number",
-        "answer": -0.19,
-        "calc": "6.35-6.54",
-        "unit": "g",
-        "tol": 0.02,
-        "hint": "Subtract the mass of zinc lost from the mass of copper gained.",
-        "explain": "6.35 − 6.54 = −0.19 g, so the strip ends slightly lighter."
+        "answer": 3,
+        "calc": "-1+4",
+        "unit": "",
+        "tol": 0.01,
+        "hint": "Sum the charge of $\\ce{MnO4-}$ (−1) and 4 $\\ce{H+}$ (+4).",
+        "explain": "−1 + 4 = +3 on the left, so add 3 electrons to reach 0."
+      },
+      {
+        "say": "To switch from acid to base, how many $\\ce{OH-}$ must be added to BOTH sides?",
+        "kind": "number",
+        "answer": 4,
+        "calc": "4",
+        "unit": "",
+        "tol": 0.01,
+        "hint": "Add one $\\ce{OH-}$ for every $\\ce{H+}$ ion.",
+        "explain": "4 $\\ce{H+}$ require 4 $\\ce{OH-}$ on both sides, turning the left into 4 $\\ce{H2O}$."
+      },
+      {
+        "say": "After cancelling 2 $\\ce{H2O}$ from each side, how many $\\ce{H2O}$ remain on the left?",
+        "kind": "number",
+        "answer": 2,
+        "calc": "4-2",
+        "unit": "",
+        "tol": 0.01,
+        "hint": "Subtract the 2 $\\ce{H2O}$ on the right from the 4 $\\ce{H2O}$ on the left.",
+        "explain": "4 − 2 = 2 $\\ce{H2O}$ remain on the left: $\\ce{MnO4- + 2 H2O + 3 e- -> MnO2 + 4 OH-}$."
       }
     ],
-    "finish": "Find which metal has the lower $E^\\circ$, write the one-for-one swap, then follow the moles through it: the mass lost and the mass gained differ because the molar masses differ."
+    "finish": "Balance O with $\\ce{H2O}$, H with $\\ce{H+}$, charge with $\\ce{e-}$, then add $\\ce{OH-}$ to both sides and cancel excess $\\ce{H2O}$: $\\ce{MnO4- + 2 H2O + 3 e- -> MnO2 + 4 OH-}$."
   }
 }

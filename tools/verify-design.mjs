@@ -9,7 +9,11 @@
  *   4. HUD text under 11px.
  *   5. A font size off the --fs-* type scale.
  *   6. A rounded box (border-radius other than 0, 50% or a --radius-* token).
- *   7. Any finding from the Impeccable detector, when it is installed.
+ *   7. Any finding from the Impeccable detector, when it is installed (source only; `DETECT=1 node tools/page-shots.mjs <outdir>`
+ *      runs it on the drawn pages).
+ *   8. A var(--name) that nothing defines and that has no fallback: the browser drops the whole declaration, and text fell
+ *      back to the system font.
+ *   9. A hard-edged drop shadow deeper than 2px (3D Off draws one pixel-step).
  *
  * Scans src/styles/*.css and inline styles in src/**\/*.js and index.html.
  */
@@ -137,6 +141,25 @@ for (const file of [...cssFiles, ...inline]) {
     try { found = JSON.parse(r.stdout); } catch { /* the detector could not run; the checks above still hold */ }
     if (Array.isArray(found)) {
       for (const f of found) fails.push(`${relative(root, f.file)}:${f.line}: impeccable ${f.antipattern} — ${f.snippet}`);
+    }
+  }
+}
+
+// 8 and 9. Variables nothing defines; deep hard-edged shadows.
+{
+  const read = f => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
+  const everything = [...cssFiles, ...inline].map(read).join('\n');
+  const defined = new Set([...everything.matchAll(/(--[\w-]+)['"`]?\s*[:,]/g)].map(m => m[1]));
+  for (const file of cssFiles) {
+    const rel = relative(root, file); const s = read(file);
+    for (const m of s.matchAll(/var\((--[\w-]+)\s*\)/g)) {
+      if (!defined.has(m[1])) fails.push(`${rel}:${lineOf(s, m.index)}: ${m[1]} is not defined anywhere, so this line does nothing — use a token from tokens.css.`);
+    }
+    for (const m of s.matchAll(/box-shadow\s*:\s*([^;{}]*);/g)) {
+      for (const seg of splitTop(m[1].replace('!important', ''))) {
+        const hard = /^(-?\d+)px\s+(-?\d+)px\s+0(?:px)?\s+(?!\d)/.exec(seg.trim());
+        if (hard && Math.min(Math.abs(hard[1]), Math.abs(hard[2])) > 2) fails.push(`${rel}:${lineOf(s, m.index)}: hard-edged shadow "${seg.trim()}" — 2px 2px at most.`);
+      }
     }
   }
 }

@@ -267,24 +267,24 @@ export const STAGES = [
   (() => {
     const nTotal = (OVER_WATER.total / 7.5006168 * 10) / (R * 298.15);
     const jar = rig('jar', { x: 45, y: 26 }, {
-      cyls: [{ id: 'a', label: 'Jar over water', gas: 'N2', n: nTotal, hold: 'V', V: 10, T: 298.15, sealed: true }],
+      cyls: [{ id: 'a', label: 'Gas-collection flask', gas: 'N2', n: nTotal, hold: 'V', V: 10, T: 298.15, sealed: true }],
       vmax: 20, w: 84, h: 48, units: 'mmHg', overWater: true,
-      title: `Jar over water · H₂O = ${OVER_WATER.vapor} mmHg`, show: { amount: false, temperature: true, gauge: true, volume: true }
+      title: `Gas-collection flask · H₂O = ${OVER_WATER.vapor} mmHg`, show: { amount: false, temperature: true, gauge: true, volume: true }
     });
     return {
       title: 'Gas Over Water',
       briefing: {
         speaker: 'Vess',
-        body: `Pressure can also be measured in mmHg ($760\\text{ mmHg} = 1\\text{ atm}$). Water evaporates into a jar collected over water, and its vapor adds its own partial pressure (${OVER_WATER.vapor} mmHg at 25 °C) to the total.`
+        body: `Pressure can also be measured in mmHg ($760\\text{ mmHg} = 1\\text{ atm}$). Water evaporates into a flask collected over water, and its vapor adds its own partial pressure (${OVER_WATER.vapor} mmHg at 25 °C) to the total.`
       },
-      prompt: 'If a jar over water reads 752 mmHg total (including 24 mmHg of water vapor), what is the partial pressure of the gas alone?',
+      prompt: 'If a flask over water reads 752 mmHg total (including 24 mmHg of water vapor), what is the partial pressure of the gas alone?',
       entry: { id: 'ans', label: 'Gas alone', unit: 'mmHg' },
       widget,
       table: gasTable({ fixtures: [jar] }, { w: 90, h: 56 }),
       hints: [
-        'Read the total pressure on the jar (752 mmHg) and the water vapor pressure (24 mmHg).',
+        'Read the total pressure on the flask (752 mmHg) and the water vapor pressure (24 mmHg).',
         'By Dalton\'s law, total pressure equals the dry gas\'s pressure plus the water vapor pressure.',
-        'The total is the sum of the partial pressures of every gas in the jar, water vapor included.'
+        'The total is the sum of the partial pressures of every gas in the flask, water vapor included.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');

@@ -1363,8 +1363,8 @@ export function mountModel(host, spec) {
     const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const w = Math.max(240, view.clientWidth || 320);
-    const h = 220;
-    renderer.setSize(w, h);
+    const h = Math.max(120, view.clientHeight || 200);
+    renderer.setSize(w, h, false);
     view.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 100);

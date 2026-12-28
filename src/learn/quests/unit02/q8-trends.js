@@ -231,7 +231,7 @@ export const STAGES = [
         zones: { slots: sp.slots, rail: railAt('Smallest', 'Largest') }
       }),
       hints: [
-        'The cards are all drawn the same size; put any atom in the holder to see the charge its outermost electron feels.',
+        'The cards are all drawn the same size; put any atom in the sample mount to see the charge its outermost electron feels.',
         'Compare the charge felt in the four atoms, and notice that all four have the same number of shells.',
         'The outermost electrons are in the same shell in all four, so think what a stronger attraction does to that shell.'
       ],
@@ -276,7 +276,7 @@ export const STAGES = [
         zones: { slots: sp.slots, rail: railAt('Smallest', 'Largest') }
       }),
       hints: [
-        'Put each atom in the holder to see the charge its outermost electron feels.',
+        'Put each atom in the sample mount to see the charge its outermost electron feels.',
         'Compare the charge felt in the three atoms, then count the shells drawn on each card.',
         'The charge felt does not tell these three apart, so think what one more shell of electrons does to the size of an atom.'
       ],
@@ -312,7 +312,7 @@ export const STAGES = [
         zones: { slots: sp.slots, rail: railAt('Lowest ionization energy', 'Highest ionization energy') }
       }),
       hints: [
-        'Put each card in the holder to see its outermost electron\'s pull, then drag the three cards onto the rail.',
+        'Put each card in the sample mount to see its outermost electron\'s attraction, then drag the three cards onto the rail.',
         'Compare the charge each atom\'s outermost electron feels and how far that electron sits from the nucleus.',
         'An electron is attracted more strongly when it feels a larger charge and when it is closer to the nucleus.'
       ],
@@ -371,7 +371,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const sz = sizerFixture('sz', { x: 28, y: 20 }, { label: 'Radius reader', w: 50 });
+    const sz = sizerFixture('sz', { x: 28, y: 20 }, { label: 'Radius meter', w: 50 });
     return {
       title: 'Ions',
       choice: { slot: 'answer', options: ['larger', 'same', 'smaller'] },
@@ -393,7 +393,7 @@ export const STAGES = [
         zones: { slots: [...sz.slots, { id: 'answer', label: 'Answer', at: { x: 112, y: 8 }, size: { w: 24, h: 10 } }] }
       }),
       hints: [
-        'Put Chlorine in the Radius reader to see its radius, then drag "Add Electron" onto Chlorine.',
+        'Put Chlorine in the Radius meter to see its radius, then drag "Add Electron" onto Chlorine.',
         'Compare the radius of the neutral chlorine atom with the chloride ion after adding an electron.',
         'Chlorine\'s nucleus stays +17 while its outer shell gains an electron, and electrons repel one another.'
       ],
@@ -477,7 +477,7 @@ export const STAGES = [
         zones: { slots: sp.slots, rail: railAt('Lowest electronegativity', 'Highest electronegativity') }
       }),
       hints: [
-        'Put each atom in the holder to see the charge its outermost electron feels and its distance from the nucleus.',
+        'Put each atom in the sample mount to see the charge its outermost electron feels and its distance from the nucleus.',
         'Compare the charge felt and the distance for the four atoms.',
         'A shared electron is attracted like an outermost one: most strongly by a large charge felt at a short distance.'
       ],

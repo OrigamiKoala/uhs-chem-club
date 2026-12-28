@@ -222,7 +222,7 @@ registerFixture('beaker', { paint: paintBeaker, run, live: () => true, flat3d: t
 export function beakerFixture(id, at, { salt, scoops = false, total = 0, cat0 = 0, an0 = 0, common = null, showDissolved = false, showPure = false, gauge = false, tallies = true, compact = false, eq = true, note = null, ref = null, barMax = null, gaugeDomain = null, w = null, title = 'Beaker' } = {}) {
   const props = { salt, total, cat0, an0, showDissolved, showPure, gauge, tallies, compact, eq, ...(note ? { note } : {}), ...(ref ? { ref } : {}), ...(barMax ? { barMax } : {}), ...(gaugeDomain ? { gaugeDomain } : {}) };
   const dials = {};
-  if (scoops) { props.keyed = true; dials.n = { min: 0, max: MAX_SCOOPS, step: 1, value: 0, label: 'Scoops' }; props.hidden = ['n']; }
+  if (scoops) { props.keyed = true; dials.n = { min: 0, max: MAX_SCOOPS, step: 1, value: 0, label: 'Additions' }; props.hidden = ['n']; }
   if (common) {
     dials.c = { min: 1, max: common.list.length, step: 1, value: 1, label: common.label, labels: common.labels };
     props.commonList = common.list; props.commonIon = common.ion;

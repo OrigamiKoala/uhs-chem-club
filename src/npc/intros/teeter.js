@@ -24,7 +24,7 @@ export const INTROS = {
   },
   'q3-q': {
     prop: { kind: 'boilVat', opts: { liquid: 0x8c8a5c, level: 0.62 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xe6e2a0 }, { kind: 'plume', at: 'top', color: 0xe8e8d0, opacity: 0.16, rise: 0.4, spread: 0.3 }] },
-    steps: cloaked('teeter-pumps', 'Someone tipped a fresh bucket into the open vat.', null, { start: true })
+    steps: cloaked('teeter-pumps', 'Someone added a fresh salt solution to the open basin.', null, { start: true })
   },
   'q4-properties': {
     prop: { kind: 'boilVat', opts: { liquid: 0x6a8a88, liquidB: 0x9c8256, twin: true, level: 0.55, levelB: 0.55 }, effects: [{ kind: 'plume', at: 'top', color: 0xd8e6e4, opacity: 0.16, rise: 0.35, spread: 0.3 }] },

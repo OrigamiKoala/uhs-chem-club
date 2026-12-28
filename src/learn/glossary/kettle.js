@@ -10,7 +10,7 @@ export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-st
 
 export const TERMS = [
   { id: 'ionic-compound', term: 'ionic compound', gloss: 'a compound made of positive and negative ions held together, with no net charge', quest: 'q2-names', stage: 1, re: /\bionic compounds?\b/i },
-  { id: 'charge-meter', term: 'charge meter', gloss: 'an instrument that adds up the charges of the ions in the tray', quest: 'q2-names', stage: 2, re: /\bcharge meters?\b/i },
+  { id: 'charge-meter', term: 'charge meter', gloss: 'an instrument that adds up the charges of the ions in the sample', quest: 'q2-names', stage: 2, re: /\bcharge meters?\b/i },
   { id: 'roman-numeral', term: 'Roman numeral', gloss: 'the number in parentheses after a metal\'s name that gives the charge of one metal ion', quest: 'q2-names', stage: 4, re: /\bRoman numerals?\b/i },
   { id: 'polyatomic-ion', term: 'polyatomic ion', gloss: 'a group of atoms that stays together and carries one charge', quest: 'q2-names', stage: 5, re: /\bpolyatomic ions?\b/i },
 
@@ -64,7 +64,10 @@ export const BANNED = [
   { re: /\bneedles?\b/i, use: 'charge meter', why: 'stand-in name' },
   { re: /\blamps?\b/i, use: 'signs', why: 'stand-in name' },
   { re: /\bweights?\b|\bweighs\b/i, use: 'mass or has a mass of', why: 'vague word' },
-  { re: /\b(firmness|squishy|rigid|prefers?)\b/i, use: 'hard/soft electron cloud', why: 'stand-in or motive word' }
+  { re: /\b(firmness|squishy|rigid|prefers?)\b/i, use: 'hard/soft electron cloud', why: 'stand-in or motive word' },
+  { re: /\bjars?\b/i, use: 'flask or vessel', why: 'stand-in word' },
+  { re: /\bpour(s|ed|ing)?\b/i, use: 'add, transfer, or dispense', why: 'vague word' },
+  { re: /\b(feed|feeds|fed)\b/i, use: 'reactant, reagent, or supply', why: 'stand-in word' }
 ];
 
 export const STORY_ALLOW = ['pot', 'recipe', 'heap'];

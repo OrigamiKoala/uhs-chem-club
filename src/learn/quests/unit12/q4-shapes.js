@@ -116,7 +116,7 @@ export const STAGES = [
       const c = chosen(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Tap the complex that is flat.' };
       if (c === 'Pt²⁺') return { ok: true };
-      return { ok: false, msg: 'Viewed edge-on, two of $\\ce{Zn^{2+}}$\'s ligands stick out above the ion and two below it.' };
+      return { ok: false, msg: 'Viewed edge-on, two of $\\ce{Zn^{2+}}$\'s ligands project above the ion and two below it.' };
     },
     reward: {
       log: '$\\ce{Pt^{2+}}$ holds four in a square.',
@@ -262,7 +262,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const marked = SEALED.filter(m => Math.round(t.fixtures[`m${m.id}`].dials.mark.value) === 1);
-      if (!marked.length) return { ok: false, notYet: true, msg: 'Tap the models you want to select.' };
+      if (!marked.length) return { ok: false, notYet: true, msg: 'Tap the models to select them.' };
       const wrong = SEALED.find(m => (cisTrans('sq', m.arr, 'cl') === 'trans') !== marked.includes(m));
       if (!wrong) return { ok: true };
       return { ok: false, msg: `Look again at Model ${wrong.id} from above: where are its two $\\ce{Cl-}$?` };

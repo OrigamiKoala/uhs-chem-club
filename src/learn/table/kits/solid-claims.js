@@ -66,10 +66,10 @@ claimSolids('pot', {
 const PANS = { minR: 0.1, bonds: 'none', build: false };
 claimSolids('pans', { fixtures: Object.fromEntries(['pan', 'clip', 'beaker', 'vessel', 'vsl', 'kbars', 'kcheck', 'qk'].map(k => [k, PANS])) });
 
-// Brinewire: ions and atoms in the half-cells, the dip dishes, the galvanic cell and the load run.
-// The ions inside the beakers of the dip rack, galvanic cell, redox beaker and load run stand in glass (`cell-vessels.js`); the rest stand here.
+// Brinewire: ions and atoms in the half-cells, the galvanic cell and the load run.
+// `celldip` and `cellscene` build their own 3D glassware and particles directly; `cell-vessels.js` dresses the rest.
 const BEAKERS = new Set(CELL_GLASS_KINDS);
-claimSolids('cell', { fixtures: Object.fromEntries(['celldip', 'cellgalv', 'cellloadrun', 'cellredox', 'cellscene', 'cellboard'].map(k => [k, BEAKERS.has(k) ? { ...MOVING, keepAt: outsideWindows } : MOVING])) });
+claimSolids('cell', { fixtures: Object.fromEntries(['cellgalv', 'cellloadrun', 'cellredox', 'cellboard'].map(k => [k, BEAKERS.has(k) ? { ...MOVING, keepAt: outsideWindows } : MOVING])) });
 
 // Lodestone: the complex in its beaker, the complex builder, the ligands closing in on the field, the lead clips.
 claimSolids('lode', {

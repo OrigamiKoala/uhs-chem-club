@@ -880,7 +880,7 @@ function balanceBins(ctx, w, h, t, clock = 0) {
       [xOf(35), px, xOf(37)].forEach(x => line(ctx, x, y - 8, x, y + 8, C.text, 2));
       text(ctx, '0.5', (xOf(35) + px) / 2, y + 30, { size: 26, color: C.amber, weight: 700, scale: true });
       text(ctx, '1.5', (px + xOf(37)) / 2, y + 30, { size: 26, color: C.dust, weight: 700, scale: true });
-      tag(ctx, 'every atom weighs 35 or 37', w * 0.6, h * 0.4, { size: 24, a: ease(win(t, 0.58, 0.66)), color: C.text });
+      tag(ctx, 'every atom has mass 35 or 37', w * 0.6, h * 0.4, { size: 24, a: ease(win(t, 0.58, 0.66)), color: C.text });
     });
   }
 
@@ -1102,7 +1102,7 @@ function scaleCount(ctx, w, h, t, clock = 0) {
         ctx.fillRect(w * x - 40, dy + 44, 80, 6);
         drum(ctx, w * x, dy + 40, 76, 170 - (i % 2) * 20, true);
       });
-      tag(ctx, 'sealed: counted by weight', w * 0.5, h * 0.12, { size: 26, color: C.text });
+      tag(ctx, 'sealed: counted by mass', w * 0.5, h * 0.12, { size: 26, color: C.text });
     });
   }
   const f = stamp(t, 0.9, 0.97);

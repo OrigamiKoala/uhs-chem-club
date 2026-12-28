@@ -60,12 +60,12 @@ export async function checkBrinewireBoss({ ok, fail }) {
   const E2 = C.cellE0('ag', 'mg');
   near(E2, 3.17, 1e-9, 'Ag|Mg E°cell'); near(G.loopCurrent('ag', 'mg'), 3.17 / 2.2, 1e-9, 'Ag|Mg loop current'); near(G.loopCurrent('ag', 'mg'), 1.4409, 5e-5, 'Ag|Mg loop current (hand)');
   holds(G.electronsToward('ag', 'mg') === 'left' && B.CHECKS.P2_ANODE === 'mg', 'the electrons move toward the silver beaker and magnesium is the anode');
-  holds(run(1, [dial('pick', 'value', 2)]).ok, 'phase 2 accepts the right strip');
-  const m2 = run(1, [{ run: 'rig' }, dial('pick', 'value', 1)]);
+  holds(run(1, [put('right', 'slot:ans')]).ok, 'phase 2 accepts the right strip');
+  const m2 = run(1, [{ run: 'rig' }, put('left', 'slot:ans')]);
   holds(!m2.ok && /ammeter pointed left and read 1\.44 A/.test(m2.msg), `phase 2 refuses the left strip naming the ammeter: "${m2.msg}"`);
-  const m2b = run(1, [dial('pick', 'value', 1)]);
+  const m2b = run(1, [put('left', 'slot:ans')]);
   holds(!m2b.ok && /has not been run/.test(m2b.msg), 'phase 2 says when the cell has not been run');
-  holds(run(1, []).notYet, 'phase 2 waits for the dial');
+  holds(run(1, []).notYet, 'phase 2 waits for a choice');
 
   /* ---- phase 3 ---- */
   near(B.CHECKS.P3_WANT, 1.24, 1e-9, 'Fe|Ag E°cell');
@@ -87,11 +87,11 @@ export async function checkBrinewireBoss({ ok, fail }) {
   const cc = C.concentrationCell('zn', 0.010, 1.0);
   near(cc.E, 0.05916, 2e-5, 'zinc concentration cell voltage'); holds(cc.anodeSide === 'A', 'the dilute side (left) is the anode');
   near(Q5.concCellSigned('zn', 0.010, 1.0), 0.05916, 2e-5, 'the voltmeter reads the right bar against the left, positive');
-  holds(run(3, [dial('pick', 'value', 1)]).ok, 'phase 4 accepts the left bar');
-  const m4 = run(3, [{ run: 'cc' }, dial('pick', 'value', 2)]);
+  holds(run(3, [put('left', 'slot:ans')]).ok, 'phase 4 accepts the left bar');
+  const m4 = run(3, [{ run: 'cc' }, put('right', 'slot:ans')]);
   holds(!m4.ok && /read 0\.059 V/.test(m4.msg) && /swung toward the right electrode/.test(m4.msg), `phase 4 refuses the right electrode naming the meter: "${m4.msg}"`);
-  holds(!run(3, [dial('pick', 'value', 2)]).ok && /not been run/.test(run(3, [dial('pick', 'value', 2)]).msg), 'phase 4 says when the cell has not been run');
-  holds(run(3, []).notYet, 'phase 4 waits for the dial');
+  holds(!run(3, [put('right', 'slot:ans')]).ok && /not been run/.test(run(3, [put('right', 'slot:ans')]).msg), 'phase 4 says when the cell has not been run');
+  holds(run(3, []).notYet, 'phase 4 waits for a choice');
 
   /* ---- phase 5 ---- */
   const g5 = C.faradayMass(1.5, 1200, 'cu');

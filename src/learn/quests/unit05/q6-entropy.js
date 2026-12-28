@@ -99,13 +99,13 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     id: 's2-shake',
-    title: 'Shake and Count',
+    title: 'Count the Arrangements',
     choice: { slot: 'answer', options: ['left', 'spread', 'right'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Each Shake drops every particle at random into the left or the right box. After every shake the chart adds one to the column for how many landed on the left, from 0 to 4.'
+      body: 'Each trial places every particle at random into the left or the right box. After every trial the chart adds one to the column for how many landed on the left, from 0 to 4.'
     },
-    prompt: 'After many shakes, where are the four particles found most often?',
+    prompt: 'After many trials, where are the four particles found most often?',
     widget,
     table: heatTable({
       bounds: { w: 124, h: 68 },
@@ -114,11 +114,11 @@ export const STAGES = [
         tag('spread', 'Spread across both boxes', { x: 105, y: 26 }),
         tag('right', 'All in the right box', { x: 105, y: 40 })
       ],
-      fixtures: [chamberFixture('chamber', { x: 44, y: 31 }, { cells: 2, particles: 4, title: 'Two boxes (left and right)', w: 80, h: 50 })],
+      fixtures: [chamberFixture('chamber', { x: 44, y: 31 }, { cells: 2, particles: 4, title: 'Two boxes (left and right)', runLabel: 'Run Trial', w: 80, h: 50 })],
       zones: { slots: [{ id: 'answer', label: 'Most often', at: { x: 105, y: 55 }, size: { w: 32, h: 12 } }] }
     }),
     hints: [
-      'Press "Shake" at least 10 times and watch the overall bar chart build up across all shakes.',
+      'Press "Run Trial" at least 10 times and watch the overall bar chart build up across all trials.',
       'Compare column 4 (all four in the left box) and column 0 (all four in the right box) with the middle columns 1, 2, and 3.',
       'Each middle outcome can happen in more ways than putting all four in one box, so it happens much more often.'
     ],
@@ -127,11 +127,11 @@ export const STAGES = [
       const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       const k = shakesOf(t, 'chamber').length;
-      if (k < 10) return { ok: false, notYet: true, msg: `You have only shaken ${k} times so far; shake at least 10 times.` };
+      if (k < 10) return { ok: false, notYet: true, msg: `You have only run ${k} trials so far; run at least 10 trials.` };
       if (card.id === 'spread') return { ok: true };
       return card.id === 'left'
-        ? { ok: false, msg: `All four landed in the left box on only ${tally(t, 4)} of ${k} shakes.` }
-        : { ok: false, msg: `All four landed in the right box on only ${tally(t, 0)} of ${k} shakes.` };
+        ? { ok: false, msg: `All four landed in the left box on only ${tally(t, 4)} of ${k} trials.` }
+        : { ok: false, msg: `All four landed in the right box on only ${tally(t, 0)} of ${k} trials.` };
     },
     reward: {
       log: 'The particles almost always ended up spread across both boxes.',
@@ -147,7 +147,7 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['center', 'flat', 'corner'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'With 4 particles, all four land on the left about once in 16 shakes. Change the number of particles and watch the shape of the chart.'
+      body: 'With 4 particles, all four land on the left about once in 16 trials. Change the number of particles and watch the shape of the chart.'
     },
     prompt: 'As the number of particles grows to real-world scales, what happens to the distribution?',
     widget,
@@ -538,7 +538,7 @@ export function mount(container, ctx) {
     onLoad(r) {
       if (r.index === 1) {
         const g = recall(QUEST_KEY);
-        if (g && GUESS_LABEL[g]) r.frame.note(`You predicted: ${GUESS_LABEL[g]}. Shake the chamber to test it.`);
+        if (g && GUESS_LABEL[g]) r.frame.note(`You predicted: ${GUESS_LABEL[g]}. Run trials in the chamber to test it.`);
       }
     }
   });

@@ -29,11 +29,18 @@ function inline(src) {
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => {
     const url = href.replace(/\u0000(\d+)\u0000/g, (m, i) => parked[i]);
     const external = /^https?:/i.test(url);
-    return park(`<a href="${url}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${emphasis(text)}${external ? EXT_ICON : ''}</a>`);
+    return park(`<a href="${url}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${external ? tieIcon(emphasis(text)) : emphasis(text)}</a>`);
   });
   s = emphasis(s);
   while (/\u0000\d+\u0000/.test(s)) s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => parked[i]);
-  return s;
+  // A comma after the outside-link arrow stays with it.
+  return s.replace(/(<a [^>]*target="_blank"[^>]*>(?:(?!<\/a>).)*<\/a>)([,.;:!?)]+)/g, '<span class="md-tie">$1$2</span>');
+}
+
+/** The arrow stays on the line of the last letters before it. A long address may still break earlier on. */
+function tieIcon(html) {
+  const cut = html.search(/[^\s<>&;]{1,12}$/);
+  return cut < 0 ? html + EXT_ICON : `${html.slice(0, cut)}<span class="md-tie">${html.slice(cut)}${EXT_ICON}</span>`;
 }
 
 function emphasis(s) {

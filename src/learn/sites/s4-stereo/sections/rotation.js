@@ -34,7 +34,7 @@ export default {
       prompt: 'Turn the middle bond until this molecule is at its lowest energy.',
       answer: { angles: [180], tol: 16 },
       misses: [
-        { when: p => near(p.angle, 60, 300), msg: 'The bonds point into the gaps there, so this is a low place. The two end groups still crowd each other, and there is a lower one.' },
+        { when: p => near(p.angle, 60, 300), msg: 'The bonds point into the gaps there, so this is a low place. The two end groups still sterically crowd each other, and there is a lower one.' },
         { when: p => near(p.angle, 0, 120, 240), msg: 'Bonds on the front carbon cover bonds on the back carbon there. Turn on until they point into the gaps.' }
       ],
       hints: ['Look along the middle bond and find the two end carbons.', 'Compare the conformations in which bonds point into the gaps: how far apart are the ends in each?', 'Bonds and large groups both have to be as far apart as they can be.'],
@@ -118,7 +118,7 @@ export default {
         { when: p => near(p.angle, 0, 120, 240), msg: 'Bonds on the front carbon cover bonds on the back carbon there. Turn on until they point into the gaps.' }
       ],
       hints: ['Look at what each end is made of.', 'Compare these ends with the ends of a plain carbon chain: do they repel or attract?', 'A hydrogen on one oxygen is attracted to a lone pair on another if they are close enough.'],
-      reward: { text: 'The bonds point into the gaps, and the two oxygens are near enough for a hydrogen bond. Here that lowers the energy more than crowding raises it.' },
+      reward: { text: 'The bonds point into the gaps, and the two oxygens are near enough for a hydrogen bond. Here that lowers the energy more than steric crowding raises it.' },
       slips: [{ payload: { angle: 180 } }, { payload: { angle: 0 } }]
     },
     {
@@ -131,7 +131,7 @@ export default {
         { when: has(['a.C1']), msg: 'Two carbon groups lower its energy. But look at how close the hydrogens of those two groups are.' }
       ],
       hints: ['Count the carbon groups on each double bond first.', 'If two molecules have the same number, compare how close those groups are to each other.', 'All three end at one energy, so the lowest start gives out the least.'],
-      reward: { text: 'Two carbon groups on opposite sides stay clear of each other. On the same side they crowd, which raises the energy by about $5\\,\\text{kJ/mol}$.' },
+      reward: { text: 'Two carbon groups on opposite sides stay clear of each other. On the same side they sterically crowd each other, which raises the energy by about $5\\,\\text{kJ/mol}$.' },
       slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['b.C1'] } }]
     },
     {

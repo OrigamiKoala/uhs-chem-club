@@ -14,7 +14,7 @@
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { paintMolGlyph } from '../../engine/molglyph.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { isRevealed, isCommitted } from './commit-gate.js';
 import { paintCrowd, groupsOf, trueRadius2d } from './gas-crowd.js';
 import { crowdAt, easeToward } from '../../engine/gas-flat.js';
@@ -49,7 +49,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 /** The cards, tokens and tools the kit's pieces are drawn as (half widths and heights, in table units). */
@@ -988,7 +988,7 @@ function paintHits(ctx, f, state, b) {
     say(ctx, `${c.sym}  ${sig(c.M, 3)} g/mol`, F.x(c.ch.x0), F.y(7.2), F.size(2.1, 6), { color: DUST, weight: 700, maxW: F.len(colW - 3) });
     const bx = c.ch.x0 + c.ch.w + 2;
     const lw = colW - (bx - i * colW) - 2;
-    [['HITS ON WALL', c.bars.hits], ['PUSH PER HIT', c.bars.push], ['PRESSURE', c.bars.pressure]].forEach(([name, v], k) => {
+    [['HITS ON WALL', c.bars.hits], ['IMPULSE PER HIT', c.bars.push], ['PRESSURE', c.bars.pressure]].forEach(([name, v], k) => {
       const y = c.ch.y0 + 1.6 + k * (c.ch.h / 3);
       say(ctx, name, F.x(bx), F.y(y), F.size(1.8, 5.5), { color: DIM, maxW: F.len(lw) });
       ctx.fillStyle = k === 2 ? PHOS : DUST;

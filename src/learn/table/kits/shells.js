@@ -284,7 +284,7 @@ export function magnet(id, at, { sample = null, rack = 'rack', size = { w: 30, h
 }
 
 /** A plain dial a player sets to a figure they have counted. */
-export function marker(id, label, at, { min = 0, max = 10, step = 1, value = 0, size = { w: 40, h: 12 }, title = 'Marker' } = {}) {
+export function marker(id, label, at, { min = 0, max = 10, step = 1, value = 0, size = { w: 40, h: 12 }, title = 'Dial' } = {}) {
   return { id, kind: 'marker', label: title, at: { ...at }, size, noRun: true, dials: { n: { min, max, step, value, label } }, props: {} };
 }
 

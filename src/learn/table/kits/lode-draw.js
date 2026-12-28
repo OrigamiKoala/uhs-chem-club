@@ -5,7 +5,7 @@
 
 import { printsTitle } from '../layout.js';
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { glide as heatGlide, sinceChange } from './heat-motion.js';
 
 export const C = Object.freeze({
@@ -41,7 +41,7 @@ export function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || C.text;
-  if (o.maxW) ctx.fillText(String(text), x, y, o.maxW); else ctx.fillText(String(text), x, y);
+  if (o.maxW) fillFit(ctx, String(text), x, y, o.maxW); else ctx.fillText(String(text), x, y);
 }
 
 /** Where the painted content of a fixture begins (below its row of dials). */

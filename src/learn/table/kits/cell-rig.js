@@ -175,7 +175,7 @@ export function rigFixture(id, at, { left, right, energy = false, equation = fal
     last: { min: 0, max: 2, step: 1, value: 0, label: 'Last run' },
     r1: { min: 0, max: 1, step: 1, value: 0, label: 'Run at 1' },
     r2: { min: 0, max: 1, step: 1, value: 0, label: 'Run at 2' },
-    ...(markable ? { mark: { min: 0, max: 1, step: 1, value: 0, label: 'Lamp lit' } } : {}),
+    ...(markable ? { mark: { min: 0, max: 1, step: 1, value: 0, label: 'Circuit active' } } : {}),
     ...(scalable ? { scale: { min: 1, max: 2, step: 1, value: 1, label: 'Equation written', labels: ['once', 'twice over'] } } : {})
   };
   return {

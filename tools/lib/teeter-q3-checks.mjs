@@ -30,7 +30,7 @@ export async function checkTeeterQ3(ok, bad) {
   const run = (i, script) => Q.STAGES[i].check(Q.stateFor(i, script));
   const put = (piece, to) => ({ place: { piece, to } });
   const m = run(0, [put('c2', 'slot:tv.seat')]);
-  if (!m.ok && /marker stands at/.test(m.msg)) ok(`q3 s1 refuses a moving mixture: "${m.msg}"`); else bad(`q3 s1: ${m.msg}`);
+  if (!m.ok && /\$Q\$ stands at .* does not match/.test(m.msg)) ok(`q3 s1 refuses a moving mixture: "${m.msg}"`); else bad(`q3 s1: ${m.msg}`);
   const m2 = run(0, [put('c2', 'slot:tv.seat'), { run: 'tv' }]);
   if (!m2.ok && /moved when it was run/.test(m2.msg)) ok('q3 s1 after Run says what moved'); else bad(`q3 s1 after run: ${m2.msg}`);
   const m4 = run(3, [put('m3', 'slot:tv.seat')]);

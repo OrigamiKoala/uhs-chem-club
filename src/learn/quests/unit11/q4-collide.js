@@ -90,8 +90,8 @@ export const STAGES = [
       }
     }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Watch the reactant particles moving and bumping inside the chamber.',
-      'Think about whether every bump between reactants is strong enough and lined up to react.',
+      'Watch the reactant particles moving and colliding inside the chamber.',
+      'Think about whether every collision between reactants is strong enough and lined up to react.',
       'Pick the share you expect, then test slow-motion collisions on the next bench.'
     ],
     check(state) {

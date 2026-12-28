@@ -855,8 +855,9 @@ class Person:
             elif path == 'translation': tr[nm] = v
         return rot, tr
 
-    def pose(self, p, yaw=0, clip='idle', t=0.0, bend=None, drop=0.0, blend=None, scale=1.0, look=None):
-        """blend: (clip, t, amount) mixed over the first. look: a point to aim the head lamp at."""
+    def pose(self, p, yaw=0, clip='idle', t=0.0, bend=None, drop=0.0, blend=None, scale=1.0, look=None, move=None):
+        """blend: (clip, t, amount) mixed over the first. look: a point to aim the head lamp at.
+        move: {bone: (x, y, z) metres in the body's axes}: the face is worked this way (jaw, lips, eyelids)."""
         rot, tr = self._clip(clip, t)
         if blend and blend[2] > 0:
             r2, t2 = self._clip(blend[0], blend[1])
@@ -879,6 +880,8 @@ class Person:
             if b:
                 q = quat_mul(axis_q((0, 1, 0), b[1]), quat_mul(axis_q((1, 0, 0), b[0]), axis_q((0, 0, 1), b[2])))
                 w = w.copy(); w[:3, :3] = quat_mat(q) @ w[:3, :3]
+            d = (move or {}).get((nm or '').replace('Bip01 ', ''))
+            if d: w = w.copy(); w[:3, 3] += d
             W[i] = w
         self.W = W
         M = np.stack([W[jn] for jn in self.joints]) @ self.ibm

@@ -169,7 +169,7 @@ export const PRIMERS = {
     title: 'Electron-rich, electron-poor, and the curved arrow',
     html: `<p>Electrons are negative. A spot with an exposed electron pair is electron-rich, while an atom whose shared electrons are pulled away is electron-poor. Opposite charges attract, so an electron pair moves from an electron-rich site to an electron-poor one.</p>
       <p>A curved arrow tracks one pair of electrons, starting at the pair and pointing to the atom it moves to. Slide how strongly atom B pulls on the shared pair.</p>
-      ${slider('pm-n', 'Pull of atom B', 0, 4, 1, 2)}<p id="pm-v"></p>`,
+      ${slider('pm-n', 'Attraction of atom B', 0, 4, 1, 2)}<p id="pm-v"></p>`,
     wire(root) {
       bind(root, ['pm-n'], (v, set) => {
         const n = v('pm-n');

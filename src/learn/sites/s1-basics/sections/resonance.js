@@ -24,7 +24,7 @@ export default {
       mols: { a: '[CH2-]C(C)=O' },
       prompt: 'Draw the arrows that move the charge from carbon to oxygen.',
       answer: { steps: [[{ from: 'a.C1:lp', to: 'a.C1-a.C2' }, { from: 'a.C2-a.O1', to: 'a.O1' }]] },
-      hints: ['Look for the pair that is in no bond on the charged carbon.', 'Compare how many bonds the carbon in the middle has with how many it can hold.', 'The first pair makes a new bond, and the pair it pushes out has to settle on an atom.'],
+      hints: ['Look for the pair that is in no bond on the charged carbon.', 'Compare how many bonds the carbon in the middle has with how many it can hold.', 'The first pair makes a new bond, and the displaced electron pair has to settle on an atom.'],
       reward: { text: 'The pair on carbon became a double bond, and the pair of the old double bond settled on oxygen. Both ends share the charge.' },
       slips: [{ payload: { arrows: [{ from: 'a.C1:lp', to: 'a.C1-a.C2' }] } }, { payload: { arrows: [{ from: 'a.C1:lp', to: 'a.O1' }] } }]
     },

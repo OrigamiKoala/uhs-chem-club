@@ -134,26 +134,33 @@ export const STAGES = [
   {
     id: 's2-run',
     title: 'The Cell Runs Down',
+    choice: { slot: 'ans', options: ['both', 'tinOnly', 'leadOnly', 'neither'] },
     get prompt() { return guessLine('Which ions ($\\ce{Sn^{2+}}$, $\\ce{Pb^{2+}}$) are still in the beakers when the voltage reaches zero?', recall(QUEST_KEY)); },
     widget,
     table: cellTable({
       fixtures: [
-        loadFixture('load', { x: 78, y: 39 }, { ...TL })
-      ]
-    }, { w: 224, h: 120 }),
+        loadFixture('load', { x: 88, y: 39 }, { ...TL })
+      ],
+      pieces: [
+        note('both', 'Both Sn²⁺ and Pb²⁺ are still present', { x: 26, y: 10 }),
+        note('tinOnly', 'Only Sn²⁺ is left (all Pb²⁺ is gone)', { x: 76, y: 10 }),
+        note('leadOnly', 'Only Pb²⁺ is left (all Sn²⁺ is gone)', { x: 26, y: 29 }),
+        note('neither', 'Neither ion is left', { x: 76, y: 29 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 176, h: 120 }),
     hints: [
-      'Look at the voltmeter and both ion windows as the cell runs down to 0 V.',
-      'Watch the tin and lead ion counts as the voltage drops to zero.',
-      'At 0 V, count how many tin ions and how many lead ions each window still shows.'
+      'Press "Run" repeatedly until the voltmeter reaches 0 V and watch both particle views.',
+      'Look at the tin and lead ion counts once the voltage drops to zero.',
+      'At 0 V, check whether either beaker is empty or if both still hold ions.'
     ],
     check(state) {
-      const d = state.table.fixtures.scene.dials;
-      const tin = Math.round(d.t0.value) === 1; const lead = Math.round(d.t1.value) === 1;
-      if (!tin && !lead) return { ok: false, notYet: true, msg: 'Tap each ion still present on the Model.' };
-      if (tin && lead) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
+      if (card.id === 'both') return { ok: true };
       const r = loadRead({ fixtures: state.table.fixtures }, 'load');
-      if (!r.ran) return { ok: false, msg: `Press Run first; the beakers currently hold ${r.now.nAnode} tin and ${r.now.nCathode} lead ions.` };
-      return { ok: false, msg: `At step ${r.tick}, the voltage is ${milliText(r.now.E)} V; the tin window held ${r.now.nAnode} ions and the lead window held ${r.now.nCathode}.` };
+      if (!r.ran) return { ok: false, msg: `Press "Run" first; the beakers currently hold ${r.now.nAnode} tin and ${r.now.nCathode} lead ions.` };
+      return { ok: false, msg: `At step ${r.tick}, the voltage is ${milliText(r.now.E)} V; the tin beaker view holds ${r.now.nAnode} ions and the lead beaker view holds ${r.now.nCathode}.` };
     },
     get reward() {
       const e = END();
@@ -171,14 +178,20 @@ export const STAGES = [
   {
     id: 's3-zinc',
     title: 'More Zinc Ions',
+    choice: { slot: 'ans', options: ['rises', 'falls', 'same'] },
     briefing: { speaker: SPEAKER, body: 'Concentration is measured in M (moles per liter): 0.010 M has few ions per liter; 1.0 M has many.' },
-    prompt: 'How does the cell voltage change when zinc ion concentration increases from 0.010 M to 1.0 M (moles per liter)?',
+    prompt: 'How does the cell voltage change when zinc ion concentration increases from 0.010 M to 1.0 M?',
     widget,
     table: cellTable({
       fixtures: [
-        readFixture('rig', { x: 41, y: 44 }, { left: 'zn', right: 'cu', aC: 0.01, cC: 1, aDial: true, aLabel: 'Zn²⁺' }),
-        selectorFixture('pick', 'The voltage', { x: 125, y: 19 }, { options: ['rises', 'falls', 'stays the same', ' '], start: 4, w: 84, list: true })
-      ]
+        readFixture('rig', { x: 41, y: 44 }, { left: 'zn', right: 'cu', aC: 0.01, cC: 1, aDial: true, aLabel: 'Zn²⁺' })
+      ],
+      pieces: [
+        note('rises', 'The voltage rises', { x: 125, y: 12 }),
+        note('falls', 'The voltage falls', { x: 125, y: 28 }),
+        note('same', 'The voltage stays the same', { x: 125, y: 44 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 125, y: 66 }, size: { w: 46, h: 14 } }] }
     }, { w: 170, h: 96 }),
     hints: [
       'Look at the voltage log on the cell at 0.010 M and at 1.0 M zinc ions.',
@@ -186,9 +199,9 @@ export const STAGES = [
       'See which way the voltage moved when the zinc concentration went up.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
-      if (v === 2) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
+      if (card.id === 'falls') return { ok: true };
       const r = readsOf(state.table);
       if (r.rows.length < 2) return { ok: false, msg: 'Run the cell at both zinc concentrations so you can compare them.' };
       const [lo, hi] = r.rows;
@@ -229,7 +242,7 @@ export const STAGES = [
     }, { w: 204, h: 122 }),
     hints: [
       'Look at the tin and lead ion counts under the beakers and the $K$ value on the plate.',
-      'Compare the ratio of tin ions to lead ions under the windows with the $K$ value on the plate.',
+      'Compare the ratio of tin ions to lead ions under the particle views with the $K$ value on the plate.',
       'Divide the tin ion count by the lead ion count ($Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$) and see how it compares to $K$.'
     ],
     check(state) {
@@ -237,7 +250,7 @@ export const STAGES = [
       if (!card) return { ok: false, notYet: true, msg: 'Choose a reason first.' };
       if (card.id === 'eq') return { ok: true };
       const e = END();
-      if (card.id === 'out') return { ok: false, msg: `Both windows still hold ions: ${e.nAnode} tin and ${e.nCathode} lead.` };
+      if (card.id === 'out') return { ok: false, msg: `Both beaker views still hold ions: ${e.nAnode} tin and ${e.nCathode} lead.` };
       return { ok: false, msg: `The two ion counts are not equal: ${e.nAnode} tin and ${e.nCathode} lead.` };
     },
     get reward() {
@@ -249,7 +262,7 @@ export const STAGES = [
         math: {
           find: 'why the voltage is 0 V when the cell stops',
           steps: [
-            { tex: `Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}} = \\frac{\\hl{${e.nAnode}}}{\\hl{${e.nCathode}}} = \\hl{${fmt(e.nAnode / e.nCathode, 1)}}`, say: 'Count the ions in each window and put the product (tin) on top.' },
+            { tex: `Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}} = \\frac{\\hl{${e.nAnode}}}{\\hl{${e.nCathode}}} = \\hl{${fmt(e.nAnode / e.nCathode, 1)}}`, say: 'Count the ions in each particle view and put the product (tin) on top.' },
             { tex: `K = \\hl{${fmt(b.K, 1)}}`, say: 'This is the value of $Q$ at equilibrium, printed on the plate.' },
             { tex: `Q = K \\;\\Rightarrow\\; \\hl{E = 0\\text{ V}}`, say: 'Once $Q$ has caught up to $K$, the reaction has no driving force left in either direction, so no current flows.' }
           ]
@@ -262,27 +275,32 @@ export const STAGES = [
   {
     id: 's5-copper',
     title: 'Two Copper Beakers',
+    choice: { slot: 'ans', options: ['conc', 'dilute'] },
     briefing: { speaker: SPEAKER, body: 'Even with the same metal on both sides, different ion concentrations create a voltage: electrons leave the dilute side to raise its concentration while ions plate onto the concentrated side.' },
     prompt: 'In this copper cell (1.0 M vs 0.010 M), which electrode do electrons leave?',
     widget,
     table: cellTable({
       fixtures: [
-        ccFixture('cc', { x: 49, y: 35 }, { ...S5, names: ['Left', 'Right'] }),
-        hideDials(selectorFixture('pick', 'Electrons leave', { x: 140, y: 17 }, { options: ['the electrode in the 1.0 M beaker', 'the electrode in the 0.010 M beaker', ' '], start: 3, w: 84, list: true }))
-      ]
+        ccFixture('cc', { x: 92, y: 36 }, { ...S5, names: ['Left', 'Right'] })
+      ],
+      pieces: [
+        note('conc', 'The electrode in the 1.0 M beaker (left)', { x: 40, y: 10 }),
+        note('dilute', 'The electrode in the 0.010 M beaker (right)', { x: 120, y: 10 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 120, y: 30 }, size: { w: 46, h: 14 } }] }
     }, { w: 186, h: 112 }),
     hints: [
-      'Look at the ammeter needle and the concentration printed under each beaker after pressing Run.',
+      'Look at the ammeter pointer and the concentration printed under each beaker after pressing Run.',
       'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
-      'The ammeter needle points toward the beaker receiving electrons, so they leave the other side.'
+      'The ammeter pointer points toward the beaker receiving electrons, so they leave the other side.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 3) return { ok: false, notYet: true, msg: 'Tap an electrode on the Model first.' };
-      if (v === 2) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an electrode first.' };
+      if (card.id === 'dilute') return { ok: true };
       const r = ccRead({ fixtures: state.table.fixtures }, 'cc');
-      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; the ammeter needle is at rest.' };
-      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the meter pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
+      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press "Run" first.' };
+      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
     },
     get reward() {
       const c = concCellRead(S5.metal, S5.cLeft, S5.cRight);
@@ -374,7 +392,7 @@ export const STAGES = [
     widget,
     table: (() => {
       const fixtures = S7_CELLS.map(([fid, , name, a, c], i) => readFixture(fid, { x: 31 + i * 57, y: 29 }, { left: 'zn', right: 'cu', aC: a, cC: c, w: 52, title: name }));
-      for (const f of fixtures) { f.props.gate = { railFull: S7_CELLS.length }; f.props.gateMsg = 'Order all three cans on the rail first, then press "Run".'; }
+      for (const f of fixtures) { f.props.gate = { railFull: S7_CELLS.length }; f.props.gateMsg = 'Order all three cells on the rail first, then press "Run".'; }
       return cellTable({
         fixtures,
         pieces: S7_CELLS.map(([, cid, name], i) => canPiece(cid, name, { x: 24 + i * 28, y: 70 })),
@@ -389,12 +407,12 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const order = t.zones.rail.order;
-      if (order.length < S7_CELLS.length) return { ok: false, notYet: true, msg: `Place all ${S7_CELLS.length} cans on the rail first.` };
+      if (order.length < S7_CELLS.length) return { ok: false, notYet: true, msg: `Place all ${S7_CELLS.length} cells on the rail first.` };
       const want = S7_WANT.map(c => c[1]);
       if (order.join() === want.join()) return { ok: true };
       const byCard = id => S7_CELLS.find(c => c[1] === id);
       const k = order.findIndex((id, i) => i > 0 && S7_V(byCard(id)) < S7_V(byCard(order[i - 1])));
-      if (k < 1) return { ok: false, msg: 'Check the order of the cans on the rail.' };
+      if (k < 1) return { ok: false, msg: 'Check the order of the cells on the rail.' };
       const a = byCard(order[k - 1]); const b = byCard(order[k]);
       const ra = readRead({ fixtures: t.fixtures }, a[0]).now; const rb = readRead({ fixtures: t.fixtures }, b[0]).now;
       if (!ra || !rb) return { ok: false, msg: `${a[2]} is left of ${b[2]}, and you have not run ${!ra ? a[2] : b[2]} yet.` };
@@ -413,11 +431,9 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  skip: [2, 3, 6], demos: { 0: 'sn-pb-running' },
+  skip: [1, 2, 3, 4, 6], demos: { 0: 'sn-pb-running' },
   own: {
     0: { rect: { x: 80, y: 72, w: 154, h: 60 } },
-    1: { rect: { x: 188, y: 39, w: 64, h: 74 }, sitesKey: 'ionsLeft', dials: { t0: { min: 0, max: 1, step: 1, value: 0, label: 'Tin ions' }, t1: { min: 0, max: 1, step: 1, value: 0, label: 'Lead ions' } } },
-    4: { rect: { x: 140, y: 49, w: 84, h: 36 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['1.0 M', '0.010 M'] } },
     5: { rect: { x: 81, y: 84, w: 156, h: 34 } }
   }
 });
@@ -429,20 +445,20 @@ export const DEBRIEF = {
 
 export const SOLUTIONS = [
   [put('both', 'slot:guess')],
-  [...times(PRESSES, () => run('load')), dial('scene', 't0', 1), dial('scene', 't1', 1)],
-  [run('rig'), dial('rig', 'a', 2), run('rig'), dial('pick', 'value', 2)],
+  [...times(PRESSES, () => run('load')), put('both', 'slot:ans')],
+  [run('rig'), dial('rig', 'a', 2), run('rig'), put('falls', 'slot:ans')],
   [put('eq', 'slot:reason')],
-  [run('cc'), dial('pick', 'value', 2)],
+  [run('cc'), put('dilute', 'slot:ans')],
   [typed('v', fmt(readAt('cu', 'zn', S6.aC, S6.cC), 2))],
   [...S7_WANT.map((c, i) => put(c[1], `rail:${i}`)), ...S7_CELLS.map(c => run(c[0]))]
 ];
 
 export const MISSES = [
   [],
-  [run('load'), run('load'), dial('scene', 't0', 1)],
-  [run('rig'), dial('rig', 'a', 2), run('rig'), dial('pick', 'value', 1)],
+  [run('load'), run('load'), put('tinOnly', 'slot:ans')],
+  [run('rig'), dial('rig', 'a', 2), run('rig'), put('rises', 'slot:ans')],
   [put('equal', 'slot:reason')],
-  [run('cc'), dial('pick', 'value', 1)],
+  [run('cc'), put('conc', 'slot:ans')],
   [typed('v', '1.19')],
   [...['fa', 'fb', 'fc'].map((f, i) => put(`t${f[1]}`, `rail:${i}`)), ...S7_CELLS.map(c => run(c[0]))]
 ];
@@ -466,8 +482,8 @@ export const CHECKS = { TL, START, S5, S6, S7_CELLS, S7_WANT, TOL_V, GUESS };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  1: () => pairFixture('close', { x: 112, y: 96 }, { of: 'load', w: 216, h: 36 }),
-  2: () => pairFixture('close', { x: 125, y: 65 }, { of: 'rig', w: 84, h: 52 }),
+  1: () => pairFixture('close', { x: 88, y: 96 }, { of: 'load', w: 168, h: 36 }),
+  2: () => pairFixture('close', { x: 125, y: 48 }, { of: 'rig', w: 84, h: 72 }),
   3: () => pairFixture('close', { x: 150, y: 97 }, { of: 'load', w: 98, h: 36 }),
   4: () => pairFixture('close', { x: 92, y: 88 }, { of: 'cc', w: 178, h: 36 }),
   6: () => pairFixture('close', { x: 138, y: 86 }, { of: ['fa', 'fb', 'fc'], w: 70, h: 46 })

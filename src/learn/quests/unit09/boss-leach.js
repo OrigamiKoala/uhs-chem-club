@@ -190,7 +190,7 @@ export const STAGES = [
     encounter: {
       species: 'the leach',
       act: 'Commit Order',
-      intent: 'The Leach draws three acids from three vats, each at a concentration of its own.'
+      intent: 'The Leach draws three acids from three flasks, each at a concentration of its own.'
     },
     hints: [
       'Read the concentration and the percent ionized of each flask.',
@@ -231,7 +231,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   {
     id: 'p3-salts',
-    title: 'Phase 3 · The Salt Vats',
+    title: 'Phase 3 · Salt Solutions',
     prompt: 'Which salt solutions are acidic, which neutral and which basic?',
     widget,
     table: (() => {
@@ -249,7 +249,7 @@ export const STAGES = [
     encounter: {
       species: 'the leach',
       act: 'Commit Sort',
-      intent: 'The Leach pours three salts into its vats and calls them all safe.'
+      intent: 'The Leach dissolves three salts in its flasks and calls them all safe.'
     },
     hints: [
       'Look at the salt flasks’ pH readings and the plate of strong acids and bases.',
@@ -281,9 +281,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     id: 'p4-dye',
-    title: 'Phase 4 · The Dosing Run',
+    title: 'Phase 4 · The Titration',
     choice: { slot: 'dye', options: ['c-methylOrange', 'c-methylRed', 'c-bromothymol', 'c-phenolphthalein'] },
-    prompt: 'When $\\ce{HCl}$ is poured into the ammonia flask, which indicator changes color at equivalence?',
+    prompt: 'When $\\ce{HCl}$ is titrated into the ammonia flask, which indicator changes color at equivalence?',
     widget,
     table: phTable({
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 30 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 20 })),
@@ -299,10 +299,10 @@ export const STAGES = [
     encounter: {
       species: 'the leach',
       act: 'Commit Indicator',
-      intent: 'The Leach doses a vat of ammonia from a tube of acid.'
+      intent: 'The Leach titrates a flask of ammonia from a burette of acid.'
     },
     hints: [
-      'Watch the pH readout and the four indicator tubes as $\\ce{HCl}$ is poured.',
+      'Watch the pH readout and the four indicator tubes as $\\ce{HCl}$ is dispensed.',
       'Compare the volume where each indicator changes color with the equivalence volume.',
       'Look for the indicator that changes color right across the steep pH drop at equivalence.'
     ],
@@ -341,7 +341,7 @@ export const STAGES = [
     encounter: {
       species: 'the leach',
       act: 'Commit Mixture',
-      intent: 'The Leach empties its last flask and wants it held at one pH.'
+      intent: 'The Leach empties its last flask and needs it buffered at one pH.'
     },
     hints: [
       'Look at the $\\text{p}K_a$ on the flask and the pH you need.',
@@ -385,7 +385,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'The Leach stops drawing and stands still. In its last vat is a sample the Fifth labeled only "acid", with nothing measured.'
+      body: 'The Leach stops drawing and stands still. In its last flask is a sample the Fifth labeled only "acid", with nothing measured.'
     },
     {
       heading: 'Why It Is Worth It',
@@ -393,7 +393,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Next',
-      body: 'The last vat goes into the Case File. The water was never only acid; someone stopped reading it.'
+      body: 'The last flask goes into the Case File. The water was never only acid; someone stopped reading it.'
     }
   ]
 };

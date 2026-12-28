@@ -165,7 +165,7 @@ export const STAGES = [
       }, 90, 62),
       hints: [
         'Put the phenolphthalein in the slot beside the flask.',
-        'Hold the burette button to pour, and watch the color of the flask.',
+        'Hold the burette button to dispense base, and watch the color of the flask.',
         'Let go when it turns pink, then use Undo to check that the step before was still colorless.'
       ],
       check(state) {
@@ -196,22 +196,22 @@ export const STAGES = [
       title: 'Equivalence Point',
       briefing: {
         speaker: SPEAKER,
-        body: 'The window shows a few of the particles in the flask. In water, each $\\ce{H+}$ from the acid is carried by a water molecule as $\\ce{H3O+}$.'
+        body: 'The particle view shows a few of the particles in the flask. In water, each $\\ce{H+}$ from the acid is carried by a water molecule as $\\ce{H3O+}$.'
       },
       prompt: 'What volume of $\\ce{NaOH}$ uses up all the $\\ce{H3O+}$, with no $\\ce{OH-}$ left over?',
       widget,
       table: tableOf({ fixtures: [t.fixture], zones: { slots: [...t.slots] } }, 116, 70),
       hints: [
         'Watch what each $\\ce{OH-}$ does when it reaches an $\\ce{H3O+}$.',
-        'Pour in short taps when only one $\\ce{H3O+}$ is left.',
-        'If an $\\ce{OH-}$ stays in the window, too much base went in, so press Undo.'
+        'Dispense in short taps when only one $\\ce{H3O+}$ is left.',
+        'If an $\\ce{OH-}$ stays in the particle view, too much base went in, so press Undo.'
       ],
       check(state) {
         const r = titratorRead(state.table, 'tit');
         if (!r.rows.length) return START;
         if (within(r.vMl, EQ3, 0.01)) return { ok: true };
         return r.flask.acidLeft > 0
-          ? { ok: false, msg: `At ${fixed(r.vMl, 1)} mL, the window still shows $\\ce{H3O+}$.` }
+          ? { ok: false, msg: `At ${fixed(r.vMl, 1)} mL, the particle view still shows $\\ce{H3O+}$.` }
           : { ok: false, msg: `At ${fixed(r.vMl, 1)} mL, $\\ce{OH-}$ is left over. Press Undo to step back.` };
       },
       reward: {
@@ -302,7 +302,7 @@ export const STAGES = [
       }, 140, 76),
       hints: [
         'Find the volume of $\\ce{NaOH}$ at which the flask first turns pink.',
-        'In the window, count the $\\ce{H3O+}$ for each $\\ce{SO4^{2-}}$, the ion $\\ce{H2SO4}$ leaves behind.',
+        'In the particle view, count the $\\ce{H3O+}$ for each $\\ce{SO4^{2-}}$, the ion $\\ce{H2SO4}$ leaves behind.',
         'The moles of $\\ce{NaOH}$ equal the moles of $\\ce{H+}$, which is not the same as the moles of $\\ce{H2SO4}$.'
       ],
       check(state) {
@@ -340,7 +340,7 @@ export const STAGES = [
       choice: { slot: 'cause', options: ['gain', 'lose', 'base'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An indicator is a weak acid, written $\\ce{HIn}$: $\\ce{H}$ is the hydrogen it can give away and $\\ce{In}$ is the rest of the molecule. The window draws only the end that holds the $\\ce{H}$.'
+        body: 'An indicator is a weak acid, written $\\ce{HIn}$: $\\ce{H}$ is the hydrogen it can donate and $\\ce{In}$ is the rest of the molecule. The particle view draws only the end that holds the $\\ce{H}$.'
       },
       prompt: 'What makes phenolphthalein ($\\ce{HIn}$) turn pink?',
       widget,
@@ -355,7 +355,7 @@ export const STAGES = [
         zones: { slots: [...t.slots, { id: 'cause', label: 'Why it turns pink', at: { x: 110, y: 36 }, size: { w: 20, h: 10 } }] }
       }, 142, 72),
       hints: [
-        'Add phenolphthalein, pour until the flask turns pink, and watch the $\\ce{HIn}$ molecules.',
+        'Add phenolphthalein, dispense base until the flask turns pink, and watch the $\\ce{HIn}$ molecules.',
         'Compare what $\\ce{OH-}$ meets while $\\ce{H3O+}$ is left with what it meets afterward.',
         'Look at which atom is missing from each $\\ce{HIn}$ once its ring is pink.'
       ],
@@ -363,7 +363,7 @@ export const STAGES = [
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
         if (!r.indicator) return NO_DYE;
-        if (r.colour === 'colourless') return { ok: false, notYet: true, msg: 'Pour until the flask turns pink, so you can see what changes in the window.' };
+        if (r.colour === 'colourless') return { ok: false, notYet: true, msg: 'Dispense base until the flask turns pink, so you can see what changes in the particle view.' };
         const card = cardIn(t2, 'cause');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'gain') return { ok: false, msg: 'Count the $\\ce{H}$ atoms on each indicator molecule before and after the flask turns pink.' };
@@ -403,18 +403,18 @@ export const STAGES = [
         zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 110, y: 36 }, size: { w: 20, h: 10 } }] }
       }, 142, 72),
       hints: [
-        'Add methyl orange, pour, and stop when the flask first changes color.',
-        'Look in the window for $\\ce{H3O+}$ at that moment.',
+        'Add methyl orange, dispense base, and stop when the flask first changes color.',
+        'Look in the particle view for $\\ce{H3O+}$ at that moment.',
         'The equivalence point is where the last $\\ce{H3O+}$ is used up.'
       ],
       check(state) {
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
         if (!r.indicator) return NO_DYE;
-        if (r.vMl < END6) return { ok: false, notYet: true, msg: `At ${fixed(r.vMl, 1)} mL the flask is still red. Keep pouring until its color changes.` };
+        if (r.vMl < END6) return { ok: false, notYet: true, msg: `At ${fixed(r.vMl, 1)} mL the flask is still red. Keep dispensing until its color changes.` };
         const card = cardIn(t2, 'when');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-        if (card.id !== 'before') return { ok: false, msg: `The color first changed at ${fixed(END6, 1)} mL. Use Undo to see what the window showed there.` };
+        if (card.id !== 'before') return { ok: false, msg: `The color first changed at ${fixed(END6, 1)} mL. Use Undo to see what the particle view showed there.` };
         return { ok: true };
       },
       reward: {
@@ -445,7 +445,7 @@ export const STAGES = [
         zones: { slots: [...t.slots, { id: 'best', label: 'Best indicator', at: { x: 100, y: 36 }, size: { w: 20, h: 10 } }] }
       }, 142, 72),
       hints: [
-        'Pour until the last $\\ce{H3O+}$ is used up, and note the volume.',
+        'Dispense base until the last $\\ce{H3O+}$ is used up, and note the volume.',
         'Try each indicator in turn and note the volume at which its color first changes.',
         'Compare how far each of those volumes is from the equivalence point.'
       ],

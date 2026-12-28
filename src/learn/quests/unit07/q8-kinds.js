@@ -223,7 +223,7 @@ export const STAGES = [
         }
       }, 122, 70),
       hints: [
-        'Place the methane jar on the fuel seat and press Burn to watch the reaction inside the glass vessel.',
+        'Place the methane flask on the burner port and press Burn to watch the reaction inside the glass vessel.',
         'Watch what molecules fly around and what collects on the glass after the flame.',
         'Drag the two substances formed by burning methane into the tray.'
       ],
@@ -232,7 +232,7 @@ export const STAGES = [
         const filed = BURN_FILES.filter(f => trayOf(t, f.id) === 'made');
         if (!filed.length) return { ok: false, notYet: true, msg: 'Drag what the burning made into the tray.' };
         const br = burnerRead(t, 'burn');
-        if (!br.ran) return { ok: false, notYet: true, msg: 'Place the methane jar on the burner and press Burn first.' };
+        if (!br.ran) return { ok: false, notYet: true, msg: 'Place the methane flask on the burner and press Burn first.' };
         const want = new Set(burnerGases());
         const extra = filed.find(f => !want.has(f.gas));
         const missing = BURN_FILES.find(f => want.has(f.gas) && trayOf(t, f.id) !== 'made');
@@ -470,12 +470,12 @@ export const STAGES = [
     const g = gasrigFixture('rig', { x: 33, y: 17.5 }, { w: 62 });
     return {
       id: 's8-gases',
-      title: 'Three Gas Jars',
+      title: 'Three Gas Flasks',
       briefing: {
         title: 'Testing Unknown Gases',
         body: 'Test each gas to determine its contents.'
       },
-      prompt: 'Which gas is in each sample jar?',
+      prompt: 'Which gas is in each sample flask?',
       widget,
       table: tbl({
         pieces: [
@@ -497,8 +497,8 @@ export const STAGES = [
         }
       }, 126, 70, { x: 123, y: 67.5 }),
       hints: [
-        'Place each sample jar on the gas tester seat and press Test to run all four tests at once.',
-        'Compare each jar\'s test results with the Gas test guide.',
+        'Place each sample flask on the gas analyzer slot and press Test to run all four tests at once.',
+        'Compare each flask\'s test results with the Gas test guide.',
         'Drag the matching gas name into each sample\'s slot.'
       ],
       check(state) {

@@ -156,7 +156,7 @@ function paintProbe(ctx, f, state, b) {
   put(ctx, 'After', F.x(w * 0.84), F.y(p.headY), F.size(2.2, 6.2), { color: DUST, weight: 700 });
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(2), F.y(p.rowsY - 2), F.len(w - 4), F.len(p.rowsH));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(2)) + 0.5, Math.round(F.y(p.rowsY - 2)) + 0.5, Math.round(F.len(w - 4)), Math.round(F.len(p.rowsH)));
-  if (!r.rows) put(ctx, 'Nothing on the seat', F.x(w / 2), F.y(p.rowsY + 1.5), F.size(2.2, 6.2), { color: DIM });
+  if (!r.rows) put(ctx, 'Nothing in the slot', F.x(w / 2), F.y(p.rowsY + 1.5), F.size(2.2, 6.2), { color: DIM });
   else {
     r.rows.forEach((row, i) => {
       const y = p.rowsY + 1.5 + i * 3.6;

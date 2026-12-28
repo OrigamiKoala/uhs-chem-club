@@ -67,7 +67,7 @@ const board = t => boardRead(t, 'bd');
 const untouched = r => r.coefs.every(n => n === 1) && !Object.keys(r.subs).length;
 function ledgerMiss(t, lid = 'led') {
   const row = ledgerRead(t, lid).rows.find(r => r.left !== r.right);
-  return row ? `The ledger counts ${pretty(row.el)}: ${row.left} on the left and ${row.right} on the right.` : null;
+  return row ? `The atom balance counts ${pretty(row.el)}: ${row.left} on the left and ${row.right} on the right.` : null;
 }
 
 /* Phase 4: aluminium frees iron from its ore (Fe2O3 + 2 Al -> Al2O3 + 2 Fe); the furnace keeps 80 % of the iron its limit allows. */
@@ -87,7 +87,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- Phase 1 */
   {
     id: 'phase1',
-    title: 'Limiting Feed',
+    title: 'Limiting Reactant',
     briefing: {
       speaker: 'Vess',
       body: 'This golem builds each unit of sodium chloride from one sodium atom and one chlorine atom, using whatever its two supply trays hold.'
@@ -120,7 +120,7 @@ export const STAGES = [
     encounter: {
       species: 'recipe golem',
       act: 'Meter Intake',
-      intent: 'The golem opens its twin supply trays to draw in feed.'
+      intent: 'The golem opens its twin reactant trays to load its supply.'
     },
     check(state) {
       const t = state.table;
@@ -149,25 +149,25 @@ export const STAGES = [
     return {
       id: 'phase2',
       title: "The Golem's Label",
-      prompt: "What is the compound in the golem's drum called?",
+      prompt: "What is the compound in the golem's reagent vessel called?",
       widget,
       table: tbl({
         pieces: [
-          crate('crx', 'Drum', { x: 11, y: 56 }, { content: { type: 'salt', ...GOLEM_DRUM, hide: [GOLEM_DRUM.cat] } }),
+          crate('crx', 'Sample', { x: 11, y: 56 }, { content: { type: 'salt', ...GOLEM_DRUM, hide: [GOLEM_DRUM.cat] } }),
           ...DRUM_TOKS.map((n, i) => inTray(chip(`k_${i}`, n, { x: 0, y: 0 }), 'cards'))
         ],
         fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 106, y: 61 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate', '(II)/(III) = metal charge'], { w: 32 })],
         zones: { trays: [cardsTray('Cards', 94, 37)], slots: [win.slot, ...lab.slots] }
       }, 126, 72, { x: 69, y: 2.5 }),
       foes: GOLEM_FOE,
-      encounter: { species: 'recipe golem', act: 'Seal Drum', intent: 'The golem stamps a blank drum and sets it on the belt.' },
+      encounter: { species: 'recipe golem', act: 'Label Sample', intent: 'The golem stamps an unlabeled sample container and sets it on the belt.' },
       hints: [
         'Look at the copper ions and nitrate groups in the particle view.',
         'Compare the pieces in the water with the ion names on the plate, and count each kind.',
         'The ions together have no charge, and only the nitrate\'s charge is printed.'
       ],
       check(state) {
-        if (!state.table.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the drum in the particle view first.' };
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the sample in the particle view first.' };
         const w = labelWords(state.table, 'lab');
         if (w.some(x => !x)) return { ok: false, notYet: true, msg: 'Place a card in each label slot.' };
         const text = `${w[0]}${w[1]} ${w[2]}`;
@@ -179,7 +179,7 @@ export const STAGES = [
       reward: {
         title: "The Golem's Label",
         body: 'Two $\\ce{NO3-}$ carry $-2$, so the single copper ion is $2+$: copper(II) nitrate, $\\ce{Cu(NO3)2}$.',
-        log: 'The golem\'s drum is copper(II) nitrate.'
+        log: 'The golem\'s sample is copper(II) nitrate.'
       }
     };
   })(),
@@ -196,8 +196,8 @@ export const STAGES = [
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Set Dials', intent: 'The golem resets the equation dials on its furnace.' },
       hints: [
-        'Compare the Reactants and Products columns in the atom ledger.',
-        'Compare the two sides of the ledger one atom at a time as you turn each dial.',
+        'Compare the Reactants and Products columns in the atom balance.',
+        'Compare the two sides of the atom balance one element at a time as you turn each dial.',
         'Balance the atoms that appear in only one substance on each side first, leaving oxygen for last.'
       ],
       check(state) {
@@ -229,7 +229,7 @@ export const STAGES = [
         pieces: [
           jar('ore', 'Iron ore', { x: 82, y: 68 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
           jar('al', 'Aluminum', { x: 100, y: 68 }, { species: 'Al', grams: AL_G, shown: `${AL_G.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 118, y: 68 }, { catchFor: 'Fe' })
+          jar('catch', 'Catch flask', { x: 118, y: 68 }, { catchFor: 'Fe' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -238,7 +238,7 @@ export const STAGES = [
         zones: { slots: [...r.slots, b.slot] }
       }, 128, 76, { x: 74, y: 2.5 }),
       foes: GOLEM_FOE,
-      encounter: { species: 'recipe golem', act: 'Charge Furnace', intent: 'The golem feeds its furnace from two supply trays.' },
+      encounter: { species: 'recipe golem', act: 'Charge Furnace', intent: 'The golem supplies its furnace from two reactant trays.' },
       hints: [
         'Compare the moles of $\\ce{Fe2O3}$ (79.8 g) and $\\ce{Al}$ (10.8 g) to find which reactant runs out first.',
         'Compare the iron on the balance with the iron the equation allows from the reactant that runs out first.',
@@ -247,10 +247,10 @@ export const STAGES = [
       check(state) {
         const v = entryNumber(state.table, 'pct');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
-        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and measure the catch flask on the balance first.' };
         if (Math.abs(v - GOLEM_PCT) <= 1) return { ok: true };
         const w = weighRead(state.table, 'bal');
-        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron: divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and weigh the catch jar.';
+        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron: divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and measure the catch flask on the balance.';
         return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${note}` };
       },
       reward: {
@@ -267,41 +267,41 @@ export const STAGES = [
     const b = weighFixture('bal', { x: 96, y: 45 }, { w: 36 });
     return {
       id: 'phase5',
-      title: 'The Ledger',
+      title: 'Mass Balance',
       prompt: `What is the most iron, in tons, that ${LEDGER.oreTons.toFixed(1)} tons of ore can give?`,
       entry: { id: 't', label: 'Iron possible', unit: 't' },
       widget,
       table: tbl({
         pieces: [
           jar('ore', 'Iron ore', { x: 87, y: 68 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 108, y: 68 }, { catchFor: 'Fe' })
+          jar('catch', 'Catch flask', { x: 108, y: 68 }, { catchFor: 'Fe' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('led', 'The golem\'s ledger', { x: 36, y: 63 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$ · 1 g bench = 1 t foundry'], { w: 68 })
+          plaqueFixture('led', 'Foundry output log', { x: 36, y: 63 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$ · 1 g bench = 1 t foundry'], { w: 68 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }, 122, 76, { x: 74, y: 2.5 }),
       foes: GOLEM_FOE,
-      encounter: { species: 'recipe golem', act: 'Log Output', intent: 'The golem writes its output into the ledger.' },
+      encounter: { species: 'recipe golem', act: 'Log Output', intent: 'The golem records its claimed output in the foundry log.' },
       hints: [
-        'Compare the mass of iron on the balance with the mass of ore fed into the furnace.',
-        'Compare the grams of ore fed with the grams of iron on the balance, and scale that same ratio to tons.',
-        'Find how much iron the furnace makes from the ore jar, then scale that iron-to-ore ratio to 39.9 tons.'
+        'Compare the mass of iron on the balance with the mass of ore supplied to the furnace.',
+        'Compare the grams of ore supplied with the grams of iron on the balance, and scale that same ratio to tons.',
+        'Find how much iron the furnace makes from the ore flask, then scale that iron-to-ore ratio to 39.9 tons.'
       ],
       check(state) {
         const v = entryNumber(state.table, 't');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the tons of iron.' };
-        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and measure the catch flask on the balance first.' };
         if (Math.abs(v - LEDGER.possibleTons) <= 0.3) return { ok: true };
         const w = weighRead(state.table, 'bal');
-        const note = w.item && w.grams > 0 ? ` Scale the furnace's iron-to-ore ratio up to ${LEDGER.oreTons.toFixed(1)} tons.` : ' Run the furnace and weigh the catch jar.';
+        const note = w.item && w.grams > 0 ? ` Scale the furnace's iron-to-ore ratio up to ${LEDGER.oreTons.toFixed(1)} tons.` : ' Run the furnace and measure the catch flask on the balance.';
         return { ok: false, msg: `${fixed(v, 1)} t does not match the furnace ratio.${note}` };
       },
       reward: {
-        title: 'The Ledger Cannot Be True',
-        body: '39.9 tons of ore can produce at most 27.9 tons of iron. The ledger claims 50.0 tons, which is impossible from that much ore.',
-        log: 'The ledger claims 50.0 t of metal from ore that can give 27.9 t.'
+        title: 'The Output Claim Cannot Be True',
+        body: '39.9 tons of ore can produce at most 27.9 tons of iron. The foundry log claims 50.0 tons, which is impossible from that much ore.',
+        log: 'The foundry log claims 50.0 t of metal from ore that can give 27.9 t.'
       }
     };
   })()
@@ -344,15 +344,15 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'The golem vents its boiler and freezes. Inside its vault is a ledger claiming 50 tons of iron from 40 tons of ore. No furnace can produce more metal than the ore contains.'
+      body: 'The golem vents its boiler and freezes. Inside its vault is a foundry log claiming 50 tons of iron from 40 tons of ore. No furnace can produce more metal than the ore contains.'
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'Every phase came down to what a chemical equation allows: which reactant runs out, what compound is in the drum, how the atoms balance, and how much metal ore can yield.'
+      body: 'Every phase came down to what a chemical equation allows: which reactant runs out, what compound is in the sample container, how the atoms balance, and how much metal ore can yield.'
     },
     {
       heading: 'Next',
-      body: 'The ledger goes into the Case File. Someone in the foundry is logging metal that never came from the ore.'
+      body: 'The foundry log goes into the Case File. Someone in the foundry is logging metal that never came from the ore.'
     }
   ]
 };

@@ -159,18 +159,18 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   (() => {
     const p = pinhole(PIN, { x: 49, y: 28 }, {
-      chambers: [{ id: 'a', label: 'REFERENCE', pick: 'ref' }, { id: 'b', gas: SAMPLE, label: 'STACK LEAK', sealed: true }],
+      chambers: [{ id: 'a', label: 'REFERENCE', pick: 'ref' }, { id: 'b', gas: SAMPLE, label: 'GAS LEAK', sealed: true }],
       picks: { ref: { gases: REFERENCE_GASES, label: 'Gas', start: 1 } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 92, chamberH: 16
     });
     return {
       title: 'Identifying an Unknown Gas',
-      prompt: 'Which reference gas leaks out at the same rate as the stack sample?',
+      prompt: 'Which reference gas effuses at the same rate as the unknown gas leak?',
       widget,
       table: gasTable({ fixtures: [p] }, { w: 98, h: 60 }),
       hints: [
-        'Turn the Gas dial and compare REFERENCE\'s half-empty time with STACK LEAK (6.45 s).',
+        'Turn the Gas dial and compare REFERENCE\'s half-empty time with GAS LEAK (6.45 s).',
         'Heavier gases take longer to half-empty, while lighter gases empty faster.',
-        'Match the reference gas whose half-empty time equals the stack leak\'s time.'
+        'Match the reference gas whose half-empty time equals the gas leak\'s time.'
       ],
       check(state) {
         const t = state.table;
@@ -179,12 +179,12 @@ export const STAGES = [
         const leak = r.chambers[1];
         if (Math.round(t.fixtures[PIN].dials.ref.value) === 1) return { ok: false, notYet: true, msg: 'Turn the Gas dial to test different gases.' };
         if (ref.gas === leak.gas) return { ok: true };
-        return { ok: false, msg: ref.half < leak.half ? `The reference (${ref.half.toFixed(2)} s) empties faster than the stack leak (${leak.half.toFixed(2)} s).` : `The reference (${ref.half.toFixed(2)} s) empties slower than the stack leak (${leak.half.toFixed(2)} s).` };
+        return { ok: false, msg: ref.half < leak.half ? `The reference (${ref.half.toFixed(2)} s) empties faster than the gas leak (${leak.half.toFixed(2)} s).` : `The reference (${ref.half.toFixed(2)} s) empties slower than the gas leak (${leak.half.toFixed(2)} s).` };
       },
       reward: {
         log: 'Effusion rate matched to reference gas.',
-        title: 'Matching by Leak Rate',
-        body: 'The stack leak emptied at the same pace as krypton (6.45 s), showing it has krypton\'s molar mass (84 g/mol).'
+        title: 'Matching by Effusion Rate',
+        body: 'The gas leak effused at the same pace as krypton (6.45 s), showing it has krypton\'s molar mass (84 g/mol).'
       }
     };
   })(),

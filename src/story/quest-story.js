@@ -136,7 +136,7 @@ export const QUEST_STORY = {
   'unit12/q4-shapes': {
     scene: 'lode-shapes',
     role: 'Direct Clue',
-    mystery: 'Two jars share the exact same formula yet behave differently. How can one formula make two different substances?',
+    mystery: 'Two reagent flasks share the exact same formula yet behave differently. How can one formula make two different substances?',
     beats: [
       { to: 0.3, say: 'Six ligands spread $90^\\circ$ apart into an octahedron; four form a tetrahedron or, on $\\ce{Pt^{2+}}$, a flat square.' },
       { to: 0.62, say: 'Around $\\ce{Pt^{2+}}$, two $\\ce{NH3}$ and two $\\ce{Cl-}$ formed two distinct isomers that no rotation or flip could match.' },
@@ -192,13 +192,13 @@ export const QUEST_STORY = {
   'unit11/q2-law': {
     scene: 'rate-law',
     role: 'Direct Clue',
-    mystery: 'Three liquids (A, B, and C) pour into the overheating tank. Which ones change how fast it burns?',
+    mystery: 'Three reactants (A, B, and C) flow into the overheating reactor. Which ones change how fast it burns?',
     beats: [
       { to: 0.32, say: 'Twice the A gave twice as many reactions each second, so the rate doubled. The order in A is 1.' },
       { to: 0.64, say: 'B reacts when two B meet. Twice the B gave about four times the meetings, so the order in B is 2.' },
       { to: 0.96, say: 'Twice the C changed nothing, so the order in C is 0 and C drops out: $\\text{rate} = k[\\ce{A}][\\ce{B}]^2$. Only measuring found this; the equation did not.' }
     ],
-    pin: 'Only feeds A and B change the rate; feed C makes no difference.'
+    pin: 'Only reactants A and B change the rate; reactant C makes no difference.'
   },
   'unit11/q3-time': {
     scene: 'rate-time',
@@ -251,7 +251,7 @@ export const QUEST_STORY = {
     mystery: 'Yellow dust made this fuel tower flare out of control. What sped up the burn, and who left it here?',
     beats: [
       { to: 0.19, say: 'The vent gas fell from $0.50$ to $0.20\\,\\frac{\\text{mol}}{\\text{L}}$ in 10 s, a rate of $0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' },
-      { to: 0.38, say: 'Doubling A made the feed four times as fast and doubling B made it twice as fast, so $\\text{rate} = k[\\ce{A}]^2[\\ce{B}]$.' },
+      { to: 0.38, say: 'Doubling A made the reaction four times as fast and doubling B made it twice as fast, so $\\text{rate} = k[\\ce{A}]^2[\\ce{B}]$.' },
       { to: 0.57, say: 'Half the core reacted every 12 s, so after four half-lives $\\frac{1}{16}$ of it was left.' },
       { to: 0.76, say: 'To ignite, the fuel had to climb an $80\\,\\frac{\\text{kJ}}{\\text{mol}}$ hill.' },
       { to: 0.95, say: 'A fast step $\\ce{2X <=> X2}$, then a slow step $\\ce{X2 + Y -> Z}$, gives $\\text{rate} = k[\\ce{X}]^2[\\ce{Y}]$. That mechanism shut the flare down.' }
@@ -287,38 +287,38 @@ export const QUEST_STORY = {
   'unit10/q2-activity': {
     scene: 'dip-order',
     role: 'Direct Clue',
-    mystery: 'Two different metals sit bolted side by side in salty water. Which one gives up its electrons?',
+    mystery: 'Every electron lost must be gained in acid or base. How do we balance atoms, water, and electrons?',
     beats: [
-      { to: 0.26, say: 'Both zinc and copper were coated in the silver solution, only zinc in the copper solution, and neither in the zinc solution. A coating means one metal took the place of another: displacement.' },
-      { to: 0.52, say: 'Zinc coated in 3 of the other solutions, iron in 2, lead in 1 and copper in none. That order, from most ready to lose electrons to least, is the activity series.' },
-      { to: 0.76, say: 'A copper strip in zinc solution stayed clean: the swap runs one way only. In acid, magnesium, zinc and iron bubbled while copper and silver did not, placing hydrogen after iron.' },
-      { to: 0.94, say: 'Nails wired to zinc or magnesium had no blue spots, and nails wired to copper or tin had 5. The more active metal in the activity series gives its electrons first, so it is used up.' }
+      { to: 0.26, say: 'Splitting a redox reaction into half-reactions makes every electron visible: zinc emits 2 electrons and copper(II) absorbs 2 electrons, balancing charge on both sides.' },
+      { to: 0.50, say: 'Electrons cannot disappear: aluminum emits 3 electrons and copper absorbs 2, so scaling by 2 and 3 matches 6 electrons emitted and 6 electrons absorbed.' },
+      { to: 0.74, say: 'In acid, balance oxygen with H₂O, hydrogen with H⁺, and charge with e⁻. Permanganate absorbs 5 electrons from 5 iron(II) ions, with charge +17 on both sides.' },
+      { to: 0.94, say: 'In base, add OH⁻ to both sides to neutralize H⁺ into water and cancel extra H₂O: MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻.' }
     ],
-    pin: 'The more active metal gives up its electrons first.'
+    pin: 'Every electron emitted by oxidation must be absorbed by reduction, in acid or base.'
   },
   'unit10/q1-halves': {
     scene: 'half-join',
     role: 'Direct Clue',
     mystery: 'Where two different metals are bolted together, the joint is rotting away. What is passing between them?',
     beats: [
-      { to: 0.26, say: 'In the zinc and copper beaker, zinc went from 0 to +2 and copper from +2 to 0. An atom\'s oxidation number counts the electrons it has lost or gained.' },
-      { to: 0.5, say: 'Written as half-reactions, zinc loses 2 electrons in oxidation and copper gains 2 in reduction: together a redox reaction. The electrons lost equal the electrons gained.' },
-      { to: 0.76, say: 'Aluminum gives 3 electrons and copper takes 2, so the halves are scaled 2 and 3 times: 6 electrons given and 6 taken.' },
-      { to: 0.94, say: 'Permanganate takes 5 electrons from 5 iron(II) ions, balancing atoms and charge (+17 on each side).' }
+      { to: 0.26, say: 'OIL RIG: oxidation is loss of electrons and reduction is gain. In zinc with copper(II), zinc goes from 0 to +2 and copper goes from +2 to 0.' },
+      { to: 0.50, say: 'Oxidation numbers add up to overall charge: with oxygen at −2, carbon in neutral CO₂ is +4 and manganese in MnO₄⁻ is +7.' },
+      { to: 0.76, say: 'The reducing agent loses electrons (is oxidized) and causes the other substance to be reduced; the oxidizing agent gains electrons (is reduced) and causes the other to be oxidized.' },
+      { to: 0.94, say: 'Reactions A and C changed oxidation numbers (redox), while B and D kept every element unchanged.' }
     ],
     pin: 'Electrons are moving between the two metals, and that is what corrodes the pylons.'
   },
   'unit10/q3-galvanic': {
     scene: 'cell-open',
     role: 'Station Fix',
-    mystery: 'Someone cut the small tube between two jars of liquid, and the battery died. What does it need that tube for?',
+    mystery: 'Which metal gives up electrons, and why did the battery die when the connector was cut?',
     beats: [
-      { to: 0.24, say: 'With a wire alone the current fell from 0.50 A to zero at 3 s. A salt bridge held it at 0.50 A for the whole 10 s.' },
-      { to: 0.48, say: 'In the zinc and copper cell, 4 electrons crossed the wire as Zn²⁺ rose from 8 to 10 and Cu²⁺ fell from 8 to 6. Oxidation happens at the anode and reduction at the cathode.' },
-      { to: 0.72, say: 'Each electron through the wire sends one charge through the bridge: 4 negative ions moved toward the anode and 4 positive ions toward the cathode. The electrons never enter the bridge.' },
-      { to: 0.94, say: 'After an hour the iron anode had lost 0.37 g and the copper cathode had gained 0.42 g. The mass follows the atoms.' }
+      { to: 0.24, say: 'A more active metal displaces a less active one, never the reverse. Without a salt bridge, current fell to zero at 3 s; with one, it held at 0.50 A for 10 s.' },
+      { to: 0.48, say: 'In the zinc and copper galvanic cell, 4 electrons crossed the wire as Zn²⁺ rose from 8 to 10 at the anode and Cu²⁺ fell from 8 to 6 at the cathode.' },
+      { to: 0.72, say: 'Negative ions from the salt bridge moved toward the anode beaker and positive ions toward the cathode beaker: 4 ions each way to keep both solutions neutral.' },
+      { to: 0.94, say: 'Cell notation writes the cell from anode to cathode with || for the salt bridge: Zn | Zn²⁺ || Cu²⁺ | Cu.' }
     ],
-    pin: 'The salt bridge lets ions flow. Replacing it brings the marsh batteries back.'
+    pin: 'The more active metal is the anode; a salt bridge balances charge so current flows.'
   },
   'unit10/q4-potential': {
     scene: 'cell-gap',
@@ -351,7 +351,7 @@ export const QUEST_STORY = {
   'unit09/q2-scale': {
     scene: 'scale',
     role: 'Direct Clue',
-    mystery: 'Some water tanks barely sting while others eat metal fast. How do we measure how acidic a tank is?',
+    mystery: 'Some water tanks barely sting while others corrode metal fast. How do we measure how acidic a tank is?',
     beats: [
       { to: 0.26, say: 'Each tenfold dilution of hydrochloric acid raised the pH by 1: 1.00, 2.00, 3.00. Each step down on the pH scale means ten times more $\\ce{H3O+}$.' },
       { to: 0.52, say: 'On sodium hydroxide, pOH measures hydroxide the way pH measures hydronium. At 25 °C the two always add up to 14.00.' },
@@ -363,7 +363,7 @@ export const QUEST_STORY = {
   'unit09/q1-handover': {
     scene: 'handover',
     role: 'Direct Clue',
-    mystery: 'Bright green runoff is eating straight through solid steel pipes. What is it doing to the water?',
+    mystery: 'Bright green runoff is corroding straight through solid steel pipes. What is it doing to the water?',
     beats: [
       { to: 0.26, say: 'Every $\\ce{HCl}$ handed its hydrogen, as a proton, to a water molecule, making hydronium ($\\ce{H3O+}$). A proton donor is a Brønsted–Lowry acid.' },
       { to: 0.52, say: 'Ammonia has no $\\ce{OH-}$, yet it took a proton from water, leaving $\\ce{OH-}$ behind. A proton acceptor is a Brønsted–Lowry base.' },
@@ -398,7 +398,7 @@ export const QUEST_STORY = {
   'unit09/q3-weak': {
     scene: 'weak-windows',
     role: 'Direct Clue',
-    mystery: 'Two tanks hold the same amount of acid, yet one eats steel and the other barely stains it. Why?',
+    mystery: 'Two tanks hold the same amount of acid, yet one corrodes steel and the other barely stains it. Why?',
     beats: [
       { to: 0.26, say: 'At the same 0.10 M concentration, hydrochloric acid donated every proton while acetic acid donated only a few: pH 1.00 against 2.88.' },
       { to: 0.54, say: 'Diluting acetic acid makes a larger share of it ionize: 3 of 200 molecules at 0.10 M, 8 at 0.010 M and 25 at 0.0010 M.' },
@@ -418,7 +418,7 @@ export const QUEST_STORY = {
       { to: 0.8, say: 'Sulfurous acid is polyprotic. It gives up one $\\ce{H+}$ and then a second, so its curve jumps twice.' },
       { to: 0.95, say: 'Ammonia is a base, so adding acid makes its curve fall instead. It ends below 7, because $\\ce{NH4+}$ gives $\\ce{H+}$ to water.' }
     ],
-    pin: 'Pour base until the pH jumps: that volume is exactly enough.'
+    pin: 'Add base until the pH jumps: that volume is exactly enough.'
   },
   'unit09/q4-structure': {
     scene: 'race-pairs',
@@ -449,13 +449,13 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'Every tank here is stamped "acid" with no real measurement. What is actually inside each tank?',
     beats: [
-      { to: 0.20, say: 'The first vat was neutral. At 60 °C, water with equal $\\ce{H3O+}$ and $\\ce{OH-}$ reads pH 6.51, not 7.' },
-      { to: 0.40, say: 'The second vat held weak acids. The one with the most $\\ce{H3O+}$ had the lowest pH, and that depends on both the concentration and the share ionized.' },
-      { to: 0.60, say: 'The third vat held salts. $\\ce{NH4+}$ gives $\\ce{H+}$ to water and makes it acidic, while $\\ce{CO3^{2-}}$ takes $\\ce{H+}$ from water and makes it basic.' },
-      { to: 0.80, say: 'The fourth vat was ammonia, a base. Methyl red changes color where its pH drops, which is below 7 because $\\ce{NH4+}$ is left.' },
+      { to: 0.20, say: 'The first tank was neutral. At 60 °C, water with equal $\\ce{H3O+}$ and $\\ce{OH-}$ reads pH 6.51, not 7.' },
+      { to: 0.40, say: 'The second tank held weak acids. The one with the most $\\ce{H3O+}$ had the lowest pH, and that depends on both the concentration and the share ionized.' },
+      { to: 0.60, say: 'The third tank held salts. $\\ce{NH4+}$ gives $\\ce{H+}$ to water and makes it acidic, while $\\ce{CO3^{2-}}$ takes $\\ce{H+}$ from water and makes it basic.' },
+      { to: 0.80, say: 'The fourth tank was ammonia, a base. Methyl red changes color where its pH drops, which is below 7 because $\\ce{NH4+}$ is left.' },
       { to: 0.94, say: 'The last was a buffer. With 3 ammonia for every ammonium it holds pH 9.73, so it is basic too.' }
     ],
-    pin: 'Only one vat held just acid; the others held water, salts, a base and a buffer.'
+    pin: 'Only one tank held just acid; the others held water, salts, a base and a buffer.'
   },
   /* ---- Teeter: is a pan the Fifth calls finished really finished? ---- */
   'unit08/boss-tipper': {
@@ -518,7 +518,7 @@ export const QUEST_STORY = {
   'unit08/q2-k': {
     scene: 'ratio-holds',
     role: 'Direct Clue',
-    mystery: 'Three sealed jars started with very different amounts. What do they share once each one settles?',
+    mystery: 'Three sealed vessels started with very different amounts. What do they share once each one settles?',
     beats: [
       { to: 0.33, say: 'Three vessels of butane and isobutane started with different amounts and finished with different amounts, yet isobutane over butane matched on all three.' },
       { to: 0.68, say: 'When H₂ and I₂ form 2 HI, the 2 becomes an exponent, so HI squared divided by H₂ times I₂ matches on every vessel.' },
@@ -529,10 +529,10 @@ export const QUEST_STORY = {
   'unit08/q3-q': {
     scene: 'needle-to-k',
     role: 'Direct Clue',
-    mystery: 'A fresh salt mixture was just poured into a tank. Which way will it react next?',
+    mystery: 'A fresh salt solution was added to a vessel. Which way will it react next?',
     beats: [
       { to: 0.33, say: 'A mixture with too much isobutane has a current ratio Q above K, so it shifts toward butane until Q drops to K.' },
-      { to: 0.66, say: 'For K = 2.0, equal amounts give Q = 1.0, below K, so the vessel shifts toward isobutane. The ratio, not which pile is bigger, sets the direction.' },
+      { to: 0.66, say: 'For K = 2.0, equal amounts give Q = 1.0, below K, so the vessel shifts toward isobutane. The ratio, not which side has more moles, sets the direction.' },
       { to: 0.92, say: 'When Q already equals K, nothing shifts. With Q below K a reaction makes products; with Q above K it makes reactants.' }
     ],
     pin: 'Comparing the current ratio Q to K shows which way the tank mix will move.'
@@ -540,7 +540,7 @@ export const QUEST_STORY = {
   'unit08/q8-free': {
     scene: 'free-k',
     role: 'Direct Clue',
-    mystery: 'Some reactions stop with mostly starting stuff while others make mostly product. What explains the difference?',
+    mystery: 'Some reactions stop with mostly reactants while others make mostly product. What explains the difference?',
     beats: [
       { to: 0.26, say: 'Settle three vessels and the more negative ΔG° is, the more product each holds. Even a vessel with positive ΔG° holds a little product.' },
       { to: 0.52, say: 'Graphing product against ΔG° gives one smooth curve: ΔG° = 0 means K = 1 (equal amounts), and negative ΔG° means K > 1.' },
@@ -554,7 +554,7 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Hard white crust keeps choking the water pipes. How can we pull it out before it clogs them?',
     beats: [
-      { to: 0.26, say: 'Add solid CaF₂ to water and the ion meters rise, until one more scoop changes nothing. The water is saturated, and extra solid stays on the bottom.' },
+      { to: 0.26, say: 'Add solid CaF₂ to water and the ion meters rise, until adding more changes nothing. The water is saturated, and extra solid stays on the bottom.' },
       { to: 0.5, say: 'Even then, ions keep leaving the solid and returning at about the same rate. That balance is why Ksp, the product of ion concentrations, stays fixed.' },
       { to: 0.76, say: 'Ksp alone does not rank solubility across different formulas. Ag₂CrO₄ has a smaller Ksp yet dissolves more: 6.5 × 10⁻⁵ mol/L vs 1.3 × 10⁻⁵ mol/L for AgCl.' },
       { to: 0.94, say: 'Adding a common ion dramatically lowers solubility: with 0.10 mol/L chloride already in the water, only 1.8 × 10⁻⁹ mol/L of AgCl dissolves instead of 1.3 × 10⁻⁵ mol/L.' }
@@ -579,7 +579,7 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Rumors say the Fifth Guild turned white salt into gold. What decides which element an atom really is?',
     beats: [
-      { to: 0.24, say: 'Fire a beam at a thin foil and nearly every shot goes straight through. An atom is mostly empty space, with a tiny dense center, the nucleus.' },
+      { to: 0.24, say: 'Fire a beam at a thin foil and nearly every alpha particle passes straight through. An atom is mostly empty space, with a tiny dense center, the nucleus.' },
       { to: 0.50, say: 'The nucleus holds protons, each +1, and neutrons, which carry no charge. The electrons, each -1, sit far outside it in shells.' },
       { to: 0.74, say: 'The protons decide which element an atom is. The electrons in the outer shell, the valence electrons, decide how it reacts.' },
       { to: 0.90, say: 'To turn salt into gold, the Fifth Guild would have to change the protons in the nucleus. Ordinary chemistry cannot reach that deep.' }
@@ -627,12 +627,12 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'These sealed salt drums feel much lighter than before. How can we count what is inside without opening them?',
     beats: [
-      { to: 0.24, say: 'Nobody can count atoms, so we weigh them. Atoms of one kind all weigh the same, so a pan that balances the crate holds the same number.' },
+      { to: 0.24, say: 'Nobody can count atoms directly, so we measure their mass. Atoms of one element share the same mass, so equal masses hold equal numbers.' },
       { to: 0.50, say: 'The listed mass of a substance, in grams, is one mole of it. One mole always holds 6.02 × 10²³ atoms or molecules, whatever it is made of.' },
       { to: 0.76, say: 'If there are 72 grams of water and each mole has a mass of 18 grams, then there are 4 moles of water.' },
       { to: 0.90, say: 'So a sealed crate can be counted without opening it, and nothing in the stores can hide inside one. The sealed drums on the dock are next.' }
     ],
-    pin: 'Weighing a sealed drum gives its moles, so we can count what is inside.'
+    pin: 'Measuring a sealed sample\'s mass gives its moles, so we can count what is inside.'
   },
   /* ---- Ligar (2026-10-23 rollout): the blast at the rescue pass, and what held the rock together ---- */
   'unit03/q1-joins': {
@@ -702,7 +702,7 @@ export const QUEST_STORY = {
       { to: 0.5, say: 'Replace one bonded atom with a lone pair and the shape becomes trigonal pyramidal. Because a lone pair repels more strongly than a bond, the bond angle narrows to 107°.' },
       { to: 0.76, say: 'With two lone pairs, the shape is bent and the angle narrows to 104.5°. Count total domains first, then lone pairs, to predict the shape.' }
     ],
-    pin: 'Electron pairs push apart in 3D, setting each molecule\'s true shape and angle.'
+    pin: 'Electron pairs repel in 3D, setting each molecule\'s true shape and bond angle.'
   },
   'unit03/q8-hybrid': {
     scene: 'hybrid-mix',
@@ -822,7 +822,7 @@ export const QUEST_STORY = {
   'unit04/q6-real': {
     scene: 'crowd-and-pull',
     role: 'Station Fix',
-    mystery: 'A tank squeezed into a tiny space shattered even though simple gas math said it was safe. Why?',
+    mystery: 'A gas compressed into a small volume shattered its tank even though simple gas math said it was safe. Why?',
     beats: [
       { to: 0.25, say: 'At high pressure, real gas particles take up a noticeable share of the volume, leaving less empty space and raising the pressure above the ideal gas law.' },
       { to: 0.5, say: 'When a real gas is cold, attractions between particles pull them slightly away from the walls, lowering the pressure below the ideal gas law.' },
@@ -848,7 +848,7 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Two clear water streams meet in this pool and instantly turn cloudy yellow. What solid is forming?',
     beats: [
-      { to: 0.2, say: 'One jar holds dissolved lead and nitrate ions; the other holds potassium and iodide ions. Pour them together and a yellow solid forms.' },
+      { to: 0.2, say: 'One flask holds dissolved lead and nitrate ions; the other holds potassium and iodide ions. Mix them together and a yellow solid forms.' },
       { to: 0.5, say: 'Only lead and iodide ions lock together into a solid precipitate (PbI₂); potassium and nitrate ions stay dissolved as spectators.' },
       { to: 0.74, say: 'Solubility rules track which ions stay dissolved (like Na⁺, K⁺, NH₄⁺, NO₃⁻). Clear solutions can still react, like H⁺ and OH⁻ forming water.' },
       { to: 0.94, say: 'A complete ionic equation lists every dissolved ion; canceling the spectators on both sides leaves the net ionic equation.' }
@@ -860,7 +860,7 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'The foundry log shows 50 tons of iron from 39.9 tons of ore. Where did the extra metal actually come from?',
     beats: [
-      { to: 0.22, say: 'We checked all five of the Recipe Golem\'s tests: limiting feed, compound labels, balanced equations, percent yield, and the shipping log.' },
+      { to: 0.22, say: 'We checked all five of the Recipe Golem\'s tests: limiting reactant, compound labels, balanced equations, percent yield, and the shipping log.' },
       { to: 0.5, say: 'Every reaction obeyed conservation of mass and stoichiometry: once a limiting reactant runs out, production stops.' },
       { to: 0.7, say: 'With the golem dispersed, we compared the foundry\'s shipping log against the iron ore equation: 39.9 tons of ore in, 50.0 tons of iron claimed out.' },
       { to: 0.92, say: '39.9 tons of Fe₂O₃ ore can produce at most 27.9 tons of iron. Claiming 50.0 tons leaves 22.1 tons that could never have come from that ore.' }
@@ -910,7 +910,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.24, say: 'An equation counts molecules, not grams. Two H₂ molecules and one O₂ molecule make two H₂O molecules, and the masses still add to 36.0 g on both sides.' },
       { to: 0.5, say: 'To go from grams of one substance to grams or gas volume of another, convert through moles using molar mass and the equation\'s mole ratio.' },
-      { to: 0.72, say: 'Feed two reactants and the reaction stops when the limiting reactant runs out; what remains is excess. Impurities also lower the measured element percent.' },
+      { to: 0.72, say: 'Combine two reactants and the reaction stops when the limiting reactant runs out; what remains is excess. Impurities also lower the measured element percent.' },
       { to: 0.94, say: 'Forty tons of ore can give at most 28.0 tons of iron (the theoretical yield), and a real furnace keeps only part of that.' }
     ],
     pin: 'No, this is not possible. 40 tons of ore make at most 28 tons of iron.'
@@ -918,7 +918,7 @@ export const QUEST_STORY = {
   'unit09/q9-titrate': {
     scene: 'titration',
     role: 'Station Fix',
-    mystery: 'A jar holds clear acid of unknown strength. How can we measure how concentrated it is?',
+    mystery: 'A flask holds clear acid of unknown concentration. How can we measure how much acid is dissolved?',
     beats: [
       { to: 0.24, say: 'Each $\\ce{OH-}$ from the burette takes one $\\ce{H+}$ from one $\\ce{H3O+}$. When the acid is exactly used up, the flask is at its equivalence point.' },
       { to: 0.5, say: 'Each $\\ce{H2SO4}$ releases two $\\ce{H+}$, so it needs twice as much base as $\\ce{HCl}$ of the same concentration.' },
@@ -1080,7 +1080,7 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'If electrons do not circle an atom like tiny planets, where do they actually live?',
     beats: [
-      { to: 0.25, say: 'An electron has no path. Five hundred shots find it in five hundred places, and together they make a ball, not a ring.' },
+      { to: 0.25, say: 'An electron has no path. Five hundred position measurements find it in five hundred places, forming a sphere, not a ring.' },
       { to: 0.5, say: 'What it has is an orbital, a cloud of probability: round for s, two-lobed for p, four-lobed or ringed for d. Each orbital holds a standing wave that fits its shell.' },
       { to: 0.75, say: 'Every bond is made of these clouds overlapping, and every shape a molecule takes follows from how they point. Next, every electron gets an address.' }
     ],
@@ -1111,7 +1111,7 @@ export const QUEST_STORY = {
   'unit02/q7-pes': {
     scene: 'peak-rows',
     role: 'Direct Clue',
-    mystery: 'Unlabeled gray powder blew under the lighthouse door. Can knocking electrons loose tell us which element it is?',
+    mystery: 'Unlabeled gray powder blew under the lighthouse door. Can ejecting electrons tell us which element it is?',
     beats: [
       { to: 0.25, say: 'A photoelectron spectrum shows one peak for each electron subshell. Peak height counts how many electrons sit there, and position shows how tightly they are held.' },
       { to: 0.5, say: 'This experiment measures electron shells directly instead of just drawing them, proving those energy levels are real.' },
@@ -1181,9 +1181,9 @@ export const QUEST_STORY = {
   'unit06/q1-states': {
     scene: 'states-three',
     role: 'Direct Clue',
-    mystery: 'Someone poured something onto the harbor, and it froze hard overnight. Is the ice still water, or something new?',
+    mystery: 'Someone released a substance onto the harbor, and it froze hard overnight. Is the ice still water, or something new?',
     beats: [
-      { to: 0.28, say: 'A solid keeps its shape, a liquid keeps its volume, and a gas fills its container. Each jar holds the same eight molecules of water.' },
+      { to: 0.28, say: 'A solid keeps its shape, a liquid keeps its volume, and a gas fills its container. Each vessel holds the same eight molecules of water.' },
       { to: 0.62, say: 'Heat the water from solid to liquid to gas and the analyzer reads H₂O the whole way. The molecules only rearrange, so no bond breaks.' },
       { to: 0.9, say: 'A liter of liquid water has a mass about 1,700 times more than a liter of steam, so gas is mostly empty space. Phase changes overcome intermolecular forces, never internal bonds.' }
     ],
@@ -1214,7 +1214,7 @@ export const QUEST_STORY = {
   'unit06/q5-crossing': {
     scene: 'crossing-curve',
     role: 'Station Fix',
-    mystery: 'Heat pours into the frozen barrier, yet its temperature stops rising. Where is all that heat going?',
+    mystery: 'Heat transfers into the frozen barrier, yet its temperature stops rising. Where is all that heat going?',
     beats: [
       { to: 0.3, say: 'A heating curve climbs as heat warms the ice, then stays flat at 0 °C while 6.01 kJ per mole goes into melting.' },
       { to: 0.62, say: 'That heat frees molecules from their fixed crystal spots, and boiling a mole of liquid water takes 40.65 kJ.' },

@@ -255,7 +255,7 @@ export const STAGES = [
         fixtures: [rack.fixture, marker('bo', 'Bond order', { x: 113, y: 37 }, { max: 3, value: 1, size: { w: 26, h: 18 } })]
       }),
       hints: [
-        'Drag the four electrons from the jar into the two molecular orbitals in the middle, then set the "Bond order" dial.',
+        'Drag the four electrons from the electron supply into the two molecular orbitals in the middle, then set the "Bond order" dial.',
         'Compare the number of electrons in the bonding orbital ($\\sigma$) with the number in the antibonding orbital ($\\sigma^*$).',
         'Use the same formula as the $\\ce{H2}$ example: $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$.'
       ],
@@ -304,14 +304,14 @@ export const STAGES = [
         fixtures: [rack.fixture, magnet('magnet', { x: 113, y: 37 }, { mol: 'O2', size: { w: 26, h: 36 } })]
       }),
       hints: [
-        'Drag the two electrons from the jar into molecular orbitals; "Test Sample" shows how a magnet reacts to real oxygen.',
+        'Drag the two electrons from the electron supply into molecular orbitals; "Test Sample" shows how a magnet reacts to real oxygen.',
         'Compare placing both electrons in one orbital versus placing one in each equal-energy orbital, then check the magnet.',
         'Because electrons repel each other, two orbitals of equal energy each take one electron before either takes a second.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'a');
-        if (r.total !== DIATOMICS.O2.e) return { ok: false, notYet: true, msg: 'Place both electrons from the jar.' };
+        if (r.total !== DIATOMICS.O2.e) return { ok: false, notYet: true, msg: 'Place both electrons from the electron supply.' };
         if (matchesGround(t, 'a', DIATOMICS.O2.e)) return { ok: true };
         if (r.unpaired !== DIATOMICS.O2.unpaired) return { ok: false, msg: `This diagram has ${r.unpaired} unpaired electrons, so a gas like this would not be attracted to a magnet the way oxygen is.` };
         return { ok: false, msg: 'An electron is in a higher orbital while a lower orbital still has space.' };

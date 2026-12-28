@@ -282,7 +282,7 @@ export function frame(id, hubSym, n, at, { size = { w: 70, h: 62 } } = {}) {
   return {
     slots,
     fixture: {
-      id, kind: 'sockets', label: 'Hub', at: { x: at.x, y: at.y }, size, noRun: true, dials: {},
+      id, kind: 'sockets', label: 'Center', at: { x: at.x, y: at.y }, size, noRun: true, dials: {},
       props: { hub: hubSym, n, centre: { ...at }, slots: slots.map(s => s.id), backdrop: true }
     }
   };
@@ -613,7 +613,7 @@ export function paintHubFixture(ctx, f, state, b) {
  * A hub on its plate: the fixture that holds its readings and the hub piece at its middle, and (when `turner` names a place) a
  * smooth 3D joystick fixture that orbits the view in yaw and pitch. `at` is the middle of the plate's box.
  */
-export function hubSet(id, sym, at, { label = 'Hub', size = { w: 66, h: 60 }, gauge = false, turner = null, turnerSize = { w: 24, h: 16 } } = {}) {
+export function hubSet(id, sym, at, { label = 'Central atom', size = { w: 66, h: 60 }, gauge = false, turner = null, turnerSize = { w: 24, h: 16 } } = {}) {
   const turnerId = turner ? `${id}-turn` : null;
   return {
     fixture: { id: `${id}-plate`, kind: 'hubplate', label, at, size, noRun: true, dials: {}, props: { hub: id, gauge, backdrop: true } },

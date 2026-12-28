@@ -138,9 +138,9 @@ export const STAGES = [
         zones: { slots: [fl.mouth], trays: [tray('spread', 'Dissolves', 92, 32, 17, 'apart'), tray('lumps', 'Does not dissolve', 126, 32, 17, 'together')] }
       }),
       hints: [
-        'Drag each sample into the flask, watch the particle window, then sort the sample into a tray.',
-        'Notice whether the particles spread apart through the water or stay clumped together.',
-        'Sort samples whose particles spread apart into "Dissolves" and clumped ones into "Does not dissolve".'
+        'Drag each sample into the flask, watch the particle view, then sort the sample into a tray.',
+        'Notice whether the particles disperse through the water or remain as undissolved solid.',
+        'Sort samples whose particles disperse into "Dissolves" and undissolved solids into "Does not dissolve".'
       ],
       check(state) {
         const t = state.table;
@@ -152,10 +152,10 @@ export const STAGES = [
         const wrong = POWDERS.find(s => whereIs(t, s.id) !== s.tray);
         if (!wrong) return { ok: true };
         const p = t.pieces[wrong.id];
-        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the window its particles ${p.props.saw_water === 'spreads' ? 'spread apart through the water' : 'stayed clumped together'}.` };
+        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the particle view its particles ${p.props.saw_water === 'spreads' ? 'dispersed through the water' : 'remained as undissolved solid'}.` };
       },
       reward: {
-        log: 'Salt and sugar spread out in water; chalk and sand stayed in clumps.',
+        log: 'Salt and sugar dissolved in water; chalk and sand remained as insoluble solids.',
         title: 'Solutions',
         body: 'A solution is a uniform mixture where the solute spreads as separate particles throughout the solvent. Dissolved salt does not vanish; its particles are still in the water.'
       }
@@ -194,7 +194,7 @@ export const STAGES = [
         zones: { slots: [fl.mouth, fl.pan] }
       }),
       hints: [
-        'Weigh the salt on the balance, drag it into the flask, and check the molar mass on the plate.',
+        'Measure the salt on the balance, drag it into the flask, and check the molar mass on the plate.',
         'Convert the measured mass in grams into moles using the molar mass on the plate.',
         'Find how many moles of salt are in each liter when the total volume is 400 mL (0.400 L).'
       ],
@@ -203,7 +203,7 @@ export const STAGES = [
         const v = entryNumber(t, 'm');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
         if (Math.abs(v - M_ASKED) <= 0.01) return { ok: true };
-        if (t.pieces.salt.props.weighed == null) return { ok: false, msg: 'Weigh the salt on the balance first.' };
+        if (t.pieces.salt.props.weighed == null) return { ok: false, msg: 'Measure the salt on the balance first.' };
         const moles = SALT_G / SOLUTES.NaCl.M;
         if (Math.abs(v - moles) <= 0.003) return { ok: false, msg: `${fixed(v, 3)} mol is the amount of salt in the flask, not the molarity for ${ASKED_ML} mL.` };
         return { ok: false, msg: `${v} M does not match ${fixed(SALT_G, 2)} g of salt dissolved in ${ASKED_ML} mL of solution.` };
@@ -251,7 +251,7 @@ export const STAGES = [
         zones: {}
       }),
       hints: [
-        'Press "Add Water" to pour water from the dropper into the flask and watch how the molarity changes.',
+        'Press "Add Water" to add water from the dropper into the flask and watch how the molarity changes.',
         'Check the molarity just above and just below 0.500 M to see what amount of added water falls between them.',
         'Adding water keeps the moles of solute the same while increasing the total volume; remember to subtract the 25 mL already in the flask.'
       ],
@@ -313,7 +313,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, dissolve each sample in the flask and count the particles in the window.'
+      body: 'Next, dissolve each sample in the flask and count the particles in the particle view.'
     }
   },
 
@@ -335,8 +335,8 @@ export const STAGES = [
         zones: { slots: [fl.mouth] }
       }),
       hints: [
-        'Drag each sample into the flask and inspect the particle window.',
-        'Count how many separate particles each formula unit breaks into in the window.',
+        'Drag each sample into the flask and inspect the particle view.',
+        'Count how many separate particles each formula unit breaks into in the particle view.',
         'Scale 0.100 mol by the number of separate ions each unit of $\\ce{CaCl2}$ produces.'
       ],
       check(state) {
@@ -344,13 +344,13 @@ export const STAGES = [
         const v = entryNumber(t, 'n');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
         if (Math.abs(v - N_ASKED) <= 0.01) return { ok: true };
-        if (Math.abs(v - MOLES) <= 0.01) return { ok: false, msg: `${v} mol assumes one particle per $\\ce{CaCl2}$ unit, but the window shows each unit splitting into more than one particle.` };
-        return { ok: false, msg: `${v} mol does not match 0.100 mol of $\\ce{CaCl2}$ based on the particles shown in the window.` };
+        if (Math.abs(v - MOLES) <= 0.01) return { ok: false, msg: `${v} mol assumes one particle per $\\ce{CaCl2}$ unit, but the particle view shows each unit splitting into more than one particle.` };
+        return { ok: false, msg: `${v} mol does not match 0.100 mol of $\\ce{CaCl2}$ based on the particles shown in the particle view.` };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
-        const verdict = guess === 'cacl2' ? 'The window matched your prediction. '
-          : guess && GUESS_LABEL[guess] ? 'The window disagreed with your prediction. ' : '';
+        const verdict = guess === 'cacl2' ? 'The particle view matched your prediction. '
+          : guess && GUESS_LABEL[guess] ? 'The particle view disagreed with your prediction. ' : '';
         return {
           log: '0.100 mol of $\\ce{CaCl2}$ put 0.300 mol of particles in water.',
           title: 'Dissolving Into Ions',
@@ -383,7 +383,7 @@ export const STAGES = [
       }),
       hints: [
         'Drag each sample into the flask, switch the "Liquid" dial between water and oil, then sort the sample into a tray.',
-        'Watch the particle window in both water and oil to see whether each sample spreads apart or stays clumped.',
+        'Watch the particle view in both water and oil to see whether each sample disperses or remains as undissolved solid.',
         'Sort each sample into the tray matching the liquid or liquids in which its particles spread out.'
       ],
       check(state) {
@@ -396,9 +396,9 @@ export const STAGES = [
         const wrong = LIKE.find(s => whereIs(t, s.id) !== s.tray);
         if (!wrong) return { ok: true };
         const p = t.pieces[wrong.id];
-        const wDesc = p.props.saw_water === 'spreads' ? 'spreads in water' : 'clumps in water';
-        const oDesc = p.props.saw_hexane === 'spreads' ? 'spreads in oil' : 'clumps in oil';
-        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the window it ${wDesc} and ${oDesc}.` };
+        const wDesc = p.props.saw_water === 'spreads' ? 'disperses in water' : 'remains undissolved in water';
+        const oDesc = p.props.saw_hexane === 'spreads' ? 'disperses in oil' : 'remains undissolved in oil';
+        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the particle view it ${wDesc} and ${oDesc}.` };
       },
       reward: {
         log: 'Salt and sugar dissolved in water, wax in oil, and acetone in both.',

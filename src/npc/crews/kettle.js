@@ -210,7 +210,7 @@ export const CREW = Object.freeze([
       default: [
         ['Raw ore is mostly oxygen and rock. Nobody who actually shovels carts believes extra iron just springs up inside a furnace.'],
         ['Some carts rolled in coated in fine dark dust during the takeover. My cousin’s cart got impounded for testing.'],
-        ['Weighing reactions before and after helps prove nobody skimmed ore off my loading ramp.']
+        ['Measuring mass before and after reactions helps prove nobody skimmed ore off my loading ramp.']
       ],
       afterBench: {
         'q3-change': [
@@ -238,7 +238,7 @@ export const CREW = Object.freeze([
         when: { beforeBench: 'q3-change' },
         ask: 'What helps clear the ore ramp?',
         say: [          'Folk still argue whether burning ore creates extra metal out of thin air.',
-          'Weigh a sealed reaction before and after so nobody blames my shovel for magic math.'
+          'Measure a sealed reaction\'s mass before and after so nobody blames my shovel for magic math.'
         ]
       },
       {

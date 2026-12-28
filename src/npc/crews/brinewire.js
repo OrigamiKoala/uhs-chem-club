@@ -178,7 +178,7 @@ export const CREW = Object.freeze([
         id: 'impact',
         ask: 'How did the copper theft change your work?',
         say: [          'I lost three tools ruined by thick crust and had to explain pale dead pools to inspectors who thought I misread my charts.',
-          'Seeing our clean pools drained to feed from out of town wire felt like watching someone steal your garden before harvest.'
+          'Seeing our clean pools tapped by an outside power line felt like watching someone steal your garden before harvest.'
         ]
       },
       {
@@ -239,7 +239,7 @@ export const CREW = Object.freeze([
         id: 'help',
         when: { beforeBench: 'q3-galvanic' },
         ask: 'What brings the dead backup cells back online?',
-        say: [          'Without intact salt bridges linking both jars, charge stops cold even with fresh metal plates standing inside.',
+        say: [          'Without intact salt bridges linking both half-cell beakers, current stops cold even with fresh metal electrodes standing inside.',
           'Reconnect the working cell on your bench so we rebuild the station banks properly.'
         ]
       },

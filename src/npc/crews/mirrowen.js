@@ -44,7 +44,7 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['Our supply boat with winter clinic medicine sits locked three piers out in solid ice. You can hear the tide groaning beneath it.'],
-        ['Mirrowen’s harbor never froze in living memory. Someone poured barrels off the dock overnight and shut down our whole town.'],
+        ['Mirrowen’s harbor never froze in living memory. Someone dumped barrels off the dock overnight and shut down our whole town.'],
         ['Every hour that cargo boat stays trapped, I answer anxious calls from the clinic nurse and dock families.']
       ],
       afterClue: {
@@ -127,7 +127,7 @@ export const CREW = Object.freeze([
         id: 'help',
         when: { beforeBench: 'q1-states' },
         ask: 'What worries you most about the canal ice?',
-        say: [          'Dock folk whisper the Fifth Guild turned our water into something alien that eats timber planks.',
+        say: [          'Dock folk whisper the Fifth Guild turned our water into something alien that corrodes timber planks.',
           'Test the ice honestly so I know whether my boat is sitting in frozen water or something worse.'
         ]
       },
@@ -254,7 +254,7 @@ export const CREW = Object.freeze([
   },
   {
     id: 'mirrowen-chemist', name: 'Elif Sander', role: 'Water chemist', model: 'lab-f152',
-    bio: 'Tests every canal jar while worrying tainted water will reach town taps.',
+    bio: 'Tests every canal water sample while worrying tainted water will reach town taps.',
     helpsWith: ['q6-solution', 'q7-separate'],
     schedule: [
       { post: 'separate-6', act: 'idle', for: [20, 30] },
@@ -264,7 +264,7 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['They dumped whole cargo drums into our lock. Now the canal water refuses to behave like pure water anywhere downstream.'],
-        ['I label every jar twice because town water tanks sit dangerously close to the flooded west slip.'],
+        ['I label every sample vial twice because town water tanks sit dangerously close to the flooded west slip.'],
         ['Until I separate that mystery additive out of the water, nobody dares let a pump pull from the east basin.']
       ],
       afterBench: {
@@ -287,8 +287,8 @@ export const CREW = Object.freeze([
       {
         id: 'impact',
         ask: 'What scares you most about the chemical dump?',
-        say: [          'High tide pushes canal water back toward the low wells. I stayed awake testing jars by lantern light fearing sick kids by morning.',
-          'Whoever dumped it vanished without leaving a warning sheet or telling us what they poured in.'
+        say: [          'High tide pushes canal water back toward the low wells. I stayed awake testing water samples by lantern light fearing sick kids by morning.',
+          'Whoever dumped it vanished without leaving a warning sheet or telling us what they released into the water.'
         ]
       },
       {

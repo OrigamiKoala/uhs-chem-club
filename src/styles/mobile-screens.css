@@ -76,6 +76,8 @@
     min-height: 40px;
   }
   .m-screen .m-foot-center a { justify-content: center; padding: 0 0.5rem; }
+  /* The tap area is taller than the words, so the rule goes under the words. */
+  .m-screen .m-foot a.link-accent { border-bottom: 0; text-decoration: underline; text-underline-offset: 4px; }
 
   /* Stacked CTAs span the panel. */
   .m-screen .m-cta-stack { max-width: none !important; }
@@ -226,16 +228,6 @@
 
   /* ---------- Crew / quarters ---------- */
   .m-quarters .quarters-grid { margin-bottom: 1rem !important; }
-  .m-quarters .quarters-avatar {
-    width: 104px !important;
-    height: 104px !important;
-    margin-bottom: 1rem !important;
-  }
-  .m-quarters .quarters-avatar svg { width: 76px; height: 76px; }
-  .m-quarters .quarters-section {
-    padding: 1rem 0.9rem !important;
-    margin-bottom: 1rem !important;
-  }
   .m-quarters .mission-log-entry { padding: 0.65rem 0.8rem !important; }
   .m-quarters .crew-roster-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr)) !important;
@@ -292,7 +284,7 @@
   .m-learn .learn-world-code .eyebrow { display: none; }
   .m-learn .learn-code-num { font-size: var(--fs-heading); }
   .m-learn .learn-world-body { grid-area: body; min-width: 0; }
-  .m-learn .learn-world-head { align-items: flex-start; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+  .m-learn .learn-world-head { align-items: center; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
   .m-learn .learn-world-line { font-size: var(--fs-body-sm); }
   .m-learn .learn-world-meta {
     grid-area: meta;
@@ -306,7 +298,9 @@
     padding-top: 0.75rem;
     border-top: 1px solid var(--border-durasteel);
   }
-  .m-learn .learn-meter { grid-area: meter; flex-wrap: wrap; }
+  /* One row, however many quests: the marks narrow to fit. */
+  .m-learn .learn-meter { grid-area: meter; justify-content: flex-start; }
+  .m-learn .learn-pip { flex: 0 1 16px; min-width: 3px; }
   .m-learn .learn-world-count { grid-area: count; text-align: left; }
   .m-learn .learn-world-keys {
     grid-area: keys;
@@ -474,10 +468,10 @@
 
 /* Narrow phones (360–430 px): tighter panels, full-width stacked choices. */
 @media (max-width: 480px) {
-  .m-screen .glass-panel:not(.page-header) { padding: 1rem 0.9rem; }
+  .m-screen:not(.in-world-terminal) .glass-panel:not(.page-header) { padding: 1rem 0.9rem; }
 
 
-  .m-register .m-foot { justify-content: space-between; }
+
 }
 
 /* Very narrow (≤ 359 px): the guild picker goes to a single column. */
@@ -500,7 +494,7 @@
   .map-links {
     order: -1;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.4rem;
     padding: 0 0 0.75rem;
   }

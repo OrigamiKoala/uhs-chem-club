@@ -10,15 +10,15 @@ import './heat-tour.js';
 const FIXTURES = {
   'pans:pan': {
     title: 'Vessel', dials: false,
-    text: 'A shallow dish seen from above, with a window of small orange and blue particles and a graph beside it. The graph counts the orange particles and the blue ones against time. Press "Run" to let ten more seconds go by. Under the graph, the count of each change says how many particles turned each way in the last fifty seconds. Where some particles wear a white ring, a strip under the graph keeps the colour of each ringed particle, one cell for every second.'
+    text: 'A reaction vessel seen from above, with a particle view of small orange and blue particles and a graph beside it. The graph counts the orange particles and the blue ones against time. Press "Run" to let ten more seconds go by. Under the graph, the count of each change says how many particles turned each way in the last fifty seconds. Where some particles wear a white ring, a strip under the graph keeps the colour of each ringed particle, one cell for every second.'
   },
   'pans:plaque': {
     title: 'Plate', dials: false,
     text: 'A plate prints facts for the stage. Read it; it does not change.'
   },
   'pans:marker': {
-    title: 'Number marker', dials: false,
-    text: 'The marker holds a number. Drag its knob along the groove, or tap the groove, to set the number you read off the vessel. Whatever it reads when you press Submit is your answer.'
+    title: 'Value dial', dials: false,
+    text: 'The dial holds a number. Drag its knob along the groove, or tap the groove, to set the number you read off the vessel. Whatever it reads when you press Submit is your answer.'
   },
   'pans:selector': {
     title: 'Answer dial', dials: false,
@@ -28,7 +28,7 @@ const FIXTURES = {
 
 const PIECES = {
   arw: ['Reaction cards', 'Each card writes the reaction of a vessel with an arrow. Drag the card you choose into the slot under a vessel.'],
-  dgm: ['Diagram cards', 'Each card draws a dish of orange and blue spheres, frozen. Drag the card you choose into the slot.']
+  dgm: ['Diagram cards', 'Each card draws a vessel of orange and blue spheres, frozen. Drag the card you choose into the slot.']
 };
 
 addTourText(FIXTURES, PIECES);

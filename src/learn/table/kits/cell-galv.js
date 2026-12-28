@@ -327,7 +327,7 @@ export function galvFixture(id, at, {
   const slots = [];
   const ids = {};
   if (link === 'seat') { const s = slot('link', 'Between beakers', cx, by - 5); slots.push(s); ids.linkSeat = s.id; }
-  if (wire2) { const s = slot('wire', 'Wire seat', cx, oy + 5.5); slots.push(s); ids.wireSeat = s.id; }
+  if (wire2) { const s = slot('wire', 'Wire slot', cx, oy + 5.5); slots.push(s); ids.wireSeat = s.id; }
   if (strips) {
     const a = slot('L', sealed ? 'Beaker A' : `${METALS[left].symbol} beaker`, lx + cupW / 2, by - 5, 19, 10);
     const b = slot('R', sealed ? 'Beaker B' : `${METALS[right].symbol} beaker`, rx + cupW / 2, by - 5, 19, 10);
@@ -379,7 +379,7 @@ function paintPlot(ctx, f, state, b) {
     put(ctx, String(t), F.x(X(t)), F.y(y1 + 3.4), F.size(2.0, 6), { color: DUST });
   }
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x0)) + 0.5, Math.round(F.y(y0)) + 0.5, Math.round(F.len(x1 - x0)), Math.round(F.len(y1 - y0)));
-  put(ctx, 'Current (A)', F.x(x0), F.y(y0 - 2.4), F.size(2.2, 6.4), { align: 'left', color: DUST, weight: 700 });
+  put(ctx, 'Current (A)', F.x(x0), F.y(y0 - 1.7), F.size(2.2, 6.4), { align: 'left', color: DUST, weight: 700 });
   put(ctx, 'seconds', F.x(x1), F.y(y1 + 7.2), F.size(2.0, 6), { color: DIM, align: 'right' });
   for (let k = 1; k <= r.runs; k++) {
     const rows = state.recorder.rows.filter(q => q.label === `${p.rig}|${k}`);

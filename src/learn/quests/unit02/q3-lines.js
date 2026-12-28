@@ -97,14 +97,14 @@ export const STAGES = [
   (() => {
     const sp = spectrograph('psp', 'Band', { x: 48, y: 21 }, { size: { w: 92, h: 38 } });
     return {
-      title: 'A Glowing Tube',
+      title: 'An Excited Gas Tube',
       // A PREDICT STAGE: the prism is not on the table yet. The guess is made first, here, and comes back with the test.
       predict: true,
       briefing: {
         speaker: SPEAKER,
         body: 'A prism spreads light out into a band, with each wavelength at its own place along it. White light from a hot lamp filament fills the band with every colour.'
       },
-      prompt: 'Light from glowing hydrogen gas passes through a prism: which colours appear in its band?',
+      prompt: 'Light from excited hydrogen gas passes through a prism: which colours appear in its band?',
       widget,
       table: opticsTable({
         ...tall(128, 70),
@@ -125,7 +125,7 @@ export const STAGES = [
       }),
       hints: [
         'Read all three predictions before you pick one.',
-        'Think of the hot filament, which glows with every colour, and ask whether a glowing gas would do the same.',
+        'Think of the hot filament, which emits every colour, and ask whether an excited gas would do the same.',
         'A prediction is not graded, so choose the one you think is most likely.'
       ],
       check(state) {
@@ -139,7 +139,7 @@ export const STAGES = [
       reward: {
         log: 'Prediction made.',
         title: 'Prediction',
-        body: 'Next, a prism spreads out the light of a hot filament and of three glowing gases.'
+        body: 'Next, a prism spreads out the light of a hot filament and of three excited gases.'
       }
     };
   })(),
@@ -190,9 +190,9 @@ export const STAGES = [
           ? 'Your prediction held. '
           : 'The prism did not agree with your prediction. ';
         return {
-          log: 'A hot filament: every colour. A glowing gas: a few lines.',
+          log: 'A hot filament: every colour. An excited gas: a few lines.',
           title: 'Continuous Spectrum and Line Spectrum',
-          body: `${verdict}The hot filament gives a continuous spectrum. Each glowing gas gives a line spectrum: a few bright lines with darkness between them.`
+          body: `${verdict}The hot filament gives a continuous spectrum. Each excited gas gives a line spectrum: a few bright lines with darkness between them.`
         };
       }
     };
@@ -229,7 +229,7 @@ export const STAGES = [
       reward: {
         log: 'The sealed tube\'s lines matched one reference exactly.',
         title: 'Emission Spectrum',
-        body: 'Every line matched helium\'s strip and no other. The lines a glowing gas gives out are its emission spectrum, and each element has its own.'
+        body: 'Every line matched helium\'s strip and no other. The lines an excited gas emits are its emission spectrum, and each element has its own.'
       }
     };
   })(),
@@ -298,7 +298,7 @@ export const STAGES = [
         ...tall(138, 78)
       }),
       hints: [
-        'Put the filament in the socket, the cool cell in the cell holder and a strip in the reference slot.',
+        'Put the filament in the socket, the cool cell in the sample mount and a strip in the reference slot.',
         'Compare the dark lines in the band with the lines on each strip, position by position.',
         'A climb between two levels needs the same energy as the drop between them gives out, so think which wavelengths a cool gas can take in.'
       ],
@@ -312,7 +312,7 @@ export const STAGES = [
       reward: {
         log: 'Cool hydrogen takes out exactly what hot hydrogen gives.',
         title: 'Absorption Spectrum',
-        body: 'The dark lines sit exactly where hydrogen\'s bright lines do: cool hydrogen takes in the same wavelengths that glowing hydrogen gives out. The wavelengths a cool gas takes in are its absorption spectrum.',
+        body: 'The dark lines sit exactly where hydrogen\'s bright lines do: cool hydrogen absorbs the same wavelengths that excited hydrogen emits. The wavelengths a cool gas absorbs are its absorption spectrum.',
         model: { type: 'absorption-ladder', caption: 'A photon whose energy matches a step lifts the electron up the ladder; photons of other colours pass right through.' },
         last: true
       }
@@ -333,7 +333,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'Bright lines show which atoms are glowing, and dark lines show which cool gas lies in front of a light. Chemists and astronomers identify elements this way.'
+      body: 'Bright lines show which atoms are emitting light, and dark lines show which cool gas lies in front of a light. Chemists and astronomers identify elements this way.'
     },
     {
       heading: 'Next',

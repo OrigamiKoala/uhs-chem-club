@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'verdigris-radio', name: 'Delphine Aske', role: 'Radio operator', model: 'pilot-f168',
-    bio: 'Keeps three marsh towns linked by radio while acid eats her tower legs.',
+    bio: 'Keeps three marsh towns linked by radio while acid corrodes her tower legs.',
     helpsWith: ['boss-leach'],
     schedule: [
       { post: 'scale-6', act: 'look', for: [20, 30] },
@@ -44,7 +44,7 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['If these towers fall, three marsh towns lose weather alerts and medical the office overnight.'],
-        ['Acid runoff upstream is chewing straight through our copper and steel legs while regional bosses delay repair crews.'],
+        ['Acid runoff upstream is corroding straight through our copper and steel legs while regional bosses delay repair crews.'],
         ['Late at night I still catch coded chatter in the static coming downriver from their ore-washing tanks.']
       ],
       afterClue: {
@@ -64,15 +64,15 @@ export const CREW = Object.freeze([
       {
         id: 'impact',
         ask: 'How badly is the acid hurting the fort?',
-        say: [          'One tower base already thinned by a third. Matthias climbs up trembling whenever wind pushes against those eaten bolts.',
+        say: [          'One tower base already thinned by a third. Matthias climbs up trembling whenever wind pushes against those corroded bolts.',
           'Meanwhile Kofi fights to keep clean drinking water flowing because runoff crept within yards of our intake.'
         ]
       },
       {
         id: 'help',
         when: { beforeClue: 'clue_verdigris_leach' },
-        ask: 'How do we stop the runoff eating your masts?',
-        say: [          'We cannot neutralize blind when acid strengths swing wildly every tide.',
+        ask: 'How do we stop the runoff corroding your masts?',
+        say: [          'We cannot neutralize blind when acid concentrations swing wildly every tide.',
           'Measure the marsh runoff across the benches so we neutralize their tanks and save these towers before storm season.'
         ]
       },
@@ -97,8 +97,8 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My two kids drink from the water tank fed by that intake pipe. Reeds right beside it turned yellow last week.'],
-        ['Clear marsh water hides dangerous acid easily. I stopped trusting my eyes and measure every single jar on the meter.'],
+        ['My two kids drink from the water tank supplied by that intake pipe. Reeds right beside it turned yellow last week.'],
+        ['Clear marsh water hides dangerous acid easily. I stopped trusting my eyes and measure every single sample vial on the meter.'],
         ['If I cannot build a mix that holds steady against sudden splashes, we ration bottled water by tomorrow night.']
       ],
       afterBench: {
@@ -178,7 +178,7 @@ export const CREW = Object.freeze([
       {
         id: 'impact',
         ask: 'How hard has the acid spill hit your clinic?',
-        say: [          'Burn salve runs low, clean gauze runs low, and Sigurd brought in an eaten rubber glove that frightened the whole mess hall.',
+        say: [          'Burn salve runs low, clean gauze runs low, and Sigurd brought in a corroded rubber glove that frightened the whole mess hall.',
           'Seeing healthy workers blister because someone dumped ore waste upstream makes me furious.'
         ]
       },
@@ -212,12 +212,12 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['Green rust climbs higher up my copper anchor cables every shift. Fumes burn my throat sixty feet above the deck.'],
-        ['Two drums with matching acid labels chewed steel at completely different speeds. Nobody climbs safe with numbers like that.'],
+        ['Two drums with matching acid labels corroded steel at completely different speeds. Nobody climbs safe with numbers like that.'],
         ['I promised Delphine I would keep her towers standing until winter passes, fumes or no fumes.']
       ],
       afterBench: {
         'q3-weak': [
-          ['Explaining why two tanks eat steel differently stopped us from misjudging the rust rate on tower three.']
+          ['Explaining why two tanks corrode steel differently stopped us from misjudging the corrosion rate on tower three.']
         ],
         'q8-capacity': [
           ['Measuring how much acid the water mix can absorb told me how long my bolts stay protected during heavy rain.']
@@ -242,7 +242,7 @@ export const CREW = Object.freeze([
       {
         id: 'help',
         when: { beforeBench: 'q3-weak' },
-        ask: 'Why are matching tanks eating metal unequally?',
+        ask: 'Why are matching tanks corroding metal unequally?',
         say: [          'One tank leaves my wrench shiny while the other pits steel black in minutes, even though both read the same amount.',
           'Check weak versus strong acid behavior so we prioritize which tower anchor gets swapped first.'
         ]
@@ -268,13 +268,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My grandfather taught me every dry ridge through this marsh. Now the acid eats half the reeds and drives every fish belly up.'],
+        ['My grandfather taught me every dry ridge through this marsh. Now the acid burns half the reeds and drives every fish belly up.'],
         ['Upstream their ore-washing lights burn bright all night while guards chase local families off our own trails.'],
         ['Knowing what that green runoff actually does to water is how we prove what they poisoned here.']
       ],
       afterBench: {
         'q1-handover': [
-          ['Seeing how the runoff hands off protons explained why the marsh pools shifted so quickly downstream.']
+          ['Seeing how the runoff transfers protons explained why the marsh pools shifted so quickly downstream.']
         ],
         'q4-structure': [
           ['Comparing acid structures showed Kofi which upstream runoff hits the reeds hardest.']
@@ -301,7 +301,7 @@ export const CREW = Object.freeze([
         when: { beforeBench: 'q1-handover' },
         ask: 'Where does the green runoff hit first?',
         say: [          'Right past the willow bend where clean channels meet the culvert. Testing what it actually changes in water gives council real evidence.',
-          'Run the handover check so we stop arguing with town clerks over color alone.'
+          'Run the proton-transfer check so we stop arguing with town clerks over color alone.'
         ]
       },
       {
@@ -316,7 +316,7 @@ export const CREW = Object.freeze([
   },
   {
     id: 'verdigris-sentry', name: 'Sigurd Vale', role: 'Fort sentry', model: 'watch-m171',
-    bio: 'Watches barrel carts roll past at night after finding an acid-eaten glove.',
+    bio: 'Watches barrel carts roll past at night after finding an acid-corroded glove.',
     helpsWith: ['q6-titrate'],
     schedule: [
       { post: 'handover-8', act: 'idleShift', for: [40, 60] },
@@ -326,7 +326,7 @@ export const CREW = Object.freeze([
     task: 'verdigris-glove',
     talk: {
       default: [
-        ['Heavy chemical carts groan along the marsh stone wall every night. One dropped barrel ate straight through rubber gloves.'],
+        ['Heavy chemical carts groan along the marsh stone wall every night. One dropped barrel corroded straight through rubber gloves.'],
         ['I stood watch through cold drizzle wishing we could safely neutralize the spilled acid pool right by our gate.'],
         ['The fence keeps strangers outside, though nobody can fence off fumes creeping beneath the plank walk.']
       ],
@@ -377,7 +377,7 @@ export const TASKS = Object.freeze({
     id: 'verdigris-glove',
     worldId: 'unit09',
     giver: 'verdigris-sentry',
-    item: { label: 'Eaten Work Glove', kind: 'glove', pos: [1.25, -4.75] },
+    item: { label: 'Corroded Work Glove', kind: 'glove', pos: [1.25, -4.75] },
     ask: [
       'Last night a barrel fell off a cart on the middle marsh road, and the Fifth Guild crew dropped a work glove.',
       'Could you bring it in carefully? Make sure you do not touch whatever leaked inside it.'
@@ -386,13 +386,13 @@ export const TASKS = Object.freeze({
       'Look near the middle of the marsh beside the road for a dropped work glove.'
     ],
     thanks: [
-      'Thick rubber, eaten straight through at the fingertips. Whatever acid was in those barrels is seriously harsh.',
+      'Thick rubber, corroded straight through at the fingertips. Whatever acid was in those barrels is seriously harsh.',
       'I will pass this straight to the fort medic.'
     ],
     note: {
       title: 'Verdigris · Sentry Report',
       speaker: 'Sigurd Vale',
-      text: 'A thick rubber work glove dropped by the barrel crew, eaten right through at the fingertips by strong acid.'
+      text: 'A thick rubber work glove dropped by the barrel crew, corroded right through at the fingertips by strong acid.'
     }
   }
 });

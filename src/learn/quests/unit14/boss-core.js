@@ -39,36 +39,36 @@ export const STAGES = [
     const R = ncountFixture('rig', { x: 70, y: 28 }, { w: 48, h: 52 });
     return {
       id: 'p1-cans',
-      title: 'Phase 1 · The Vented Cans',
-      briefing: { speaker: SPEAKER, body: 'The Core keeps three cans near its vents. Only one holds a radioactive sample.' },
-      prompt: 'Which of the three vented cans holds a radioactive sample?',
+      title: 'Phase 1 · The Vented Samples',
+      briefing: { speaker: SPEAKER, body: 'The Core keeps three sealed containers near its vents. Only one holds a radioactive sample.' },
+      prompt: 'Which of the three vented containers holds a radioactive sample?',
       widget,
       table: nukeTable({
         layout: 'as-drawn',
         pieces: [
-          nsrc('can-a', 'oreFe', { x: 13, y: 12 }, { text: 'Can A', temp: 300 }),
-          nsrc('can-b', 'oreFe', { x: 13, y: 28 }, { text: 'Can B', temp: 20 }),
-          nsrc('can-c', 'oreU', { x: 13, y: 44 }, { text: 'Can C', temp: -40 })
+          nsrc('can-a', 'oreFe', { x: 13, y: 12 }, { text: 'Sample A', temp: 300 }),
+          nsrc('can-b', 'oreFe', { x: 13, y: 28 }, { text: 'Sample B', temp: 20 }),
+          nsrc('can-c', 'oreU', { x: 13, y: 44 }, { text: 'Sample C', temp: -40 })
         ],
         fixtures: [R.fixture],
         zones: { slots: [R.slot, { id: 'hot', label: 'Answer: radioactive', at: { x: 70, y: 60 }, size: { w: 48, h: 11 } }] }
       }, { w: 120, h: 72 }),
       foes: FOE,
-      encounter: { species: 'the core', act: 'Find Sample', intent: 'The Core hides its radioactive sample among cans at three temperatures.' },
+      encounter: { species: 'the core', act: 'Find Sample', intent: 'The Core hides its radioactive sample among containers at three temperatures.' },
       hints: [
-        'Look at each can\'s count rate on the counter rather than its temperature.',
-        'Compare each can\'s count rate with background.',
-        'Vent heat changes a can\'s temperature, not how fast a radioactive nucleus decays.'
+        'Look at each container\'s count rate on the counter rather than its temperature.',
+        'Compare each container\'s count rate with background.',
+        'Vent heat changes a container\'s temperature, not how fast a radioactive nucleus decays.'
       ],
       check(state) {
         const card = inSlot(state, 'hot');
-        if (!card) return { ok: false, notYet: true, msg: 'Drag a can card into the answer slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Drag a sample card into the answer slot.' };
         const c = keptCount(state.table, card.id);
         if (c == null) return { ok: false, notYet: true, msg: `${card.label} has not been counted yet.` };
         if (card.id === 'can-c') return { ok: true };
         return { ok: false, msg: `${card.label} counted ${commas(c)}, about the same as background.` };
       },
-      reward: { log: 'Phase 1: the frozen can, C, is the radioactive one.', title: 'Found Frozen', model: { type: 'cinderhalo-scene', scene: 'ice-can' }, body: 'Can C, the frozen one, counted far above background. Cold does not slow nuclear decay.' }
+      reward: { log: 'Phase 1: the frozen sample, C, is the radioactive one.', title: 'Found Frozen', model: { type: 'cinderhalo-scene', scene: 'ice-can' }, body: 'Sample C, the frozen one, counted far above background. Cold does not slow nuclear decay.' }
     };
   })(),
 
@@ -77,21 +77,21 @@ export const STAGES = [
     const R = ncountFixture('rig', { x: 70, y: 22 }, { shields: true, w: 50, h: 40 });
     return {
       id: 'p2-cask',
-      title: 'Phase 2 · The Leaking Cask',
-      prompt: 'Which types of radiation does the leaking cask give off?',
+      title: 'Phase 2 · The Unshielded Source',
+      prompt: 'Which types of radiation does the unshielded source emit?',
       widget,
       table: nukeTable({
         pieces: [
-          nsrc('cask', 'co60', { x: 13, y: 12 }, { text: 'The cask' }),
+          nsrc('cask', 'co60', { x: 13, y: 12 }, { text: 'Source' }),
           nshield('sh-paper', 'paper', { x: 13, y: 28 }), nshield('sh-al', 'aluminium', { x: 13, y: 44 }), nshield('sh-pb', 'lead', { x: 13, y: 60 })
         ],
-        fixtures: [R.fixture, nchoiceFixture('ans', 'The cask gives off', { x: 74, y: 58 }, { options: ['Alpha and gamma', 'Beta and gamma', 'Beta only'], w: 94 })],
+        fixtures: [R.fixture, nchoiceFixture('ans', 'The source emits', { x: 74, y: 58 }, { options: ['Alpha and gamma', 'Beta and gamma', 'Beta only'], w: 94 })],
         zones: { slots: [R.slot, R.shieldSlot] }
       }, { w: 124, h: 74 }),
       foes: FOE,
-      encounter: { species: 'the core', act: 'Seal Cask', intent: 'The Core\'s fuel cask leaks through its lid.' },
+      encounter: { species: 'the core', act: 'Shield Source', intent: 'The Core\'s radioactive source is unshielded.' },
       hints: [
-        'Look at how the cask\'s count rate changes with no shield, paper, aluminum, and lead.',
+        'Look at how the source\'s count rate changes with no shield, paper, aluminum, and lead.',
         'Notice which shield drops the count sharply and what gets through each one.',
         'Paper stops alpha, aluminum stops beta, and only thick lead slows gamma.'
       ],
@@ -100,14 +100,14 @@ export const STAGES = [
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
         const n = sh => keptCount(state.table, 'cask', { shield: sh });
         if (pick === 2) {
-          if (n('paper') == null || n('aluminium') == null) return { ok: false, notYet: true, msg: 'Count the cask behind paper and aluminum first.' };
-          if (n('lead') == null) return { ok: false, notYet: true, msg: 'Test the cask behind lead too to confirm what slows the remaining counts.' };
+          if (n('paper') == null || n('aluminium') == null) return { ok: false, notYet: true, msg: 'Count the source behind paper and aluminum first.' };
+          if (n('lead') == null) return { ok: false, notYet: true, msg: 'Test the source behind lead too to confirm what slows the remaining counts.' };
           return { ok: true };
         }
-        if (pick === 1) return { ok: false, msg: n('open') != null && n('paper') != null ? `Paper only changed the count from ${commas(n('open'))} to ${commas(n('paper'))}, so there is no alpha.` : 'Count the cask open and behind paper first.' };
-        return { ok: false, msg: n('aluminium') != null ? `Behind aluminum, the cask still counted ${commas(n('aluminium'))}, so something passes aluminum.` : 'Count the cask behind aluminum first.' };
+        if (pick === 1) return { ok: false, msg: n('open') != null && n('paper') != null ? `Paper only changed the count from ${commas(n('open'))} to ${commas(n('paper'))}, so there is no alpha.` : 'Count the source open and behind paper first.' };
+        return { ok: false, msg: n('aluminium') != null ? `Behind aluminum, the source still counted ${commas(n('aluminium'))}, so something passes aluminum.` : 'Count the source behind aluminum first.' };
       },
-      reward: { log: 'Phase 2: the cask gives off beta and gamma.', title: 'Cask Identified', model: { type: 'cinderhalo-scene', scene: 'mixed-bg' }, body: 'Beta and gamma: paper barely changed the count, aluminum blocked the beta particles, and thick lead slowed the gamma rays.' }
+      reward: { log: 'Phase 2: the source emits beta and gamma.', title: 'Source Identified', model: { type: 'cinderhalo-scene', scene: 'mixed-bg' }, body: 'Beta and gamma: paper barely changed the count, aluminum blocked the beta particles, and thick lead slowed the gamma rays.' }
     };
   })(),
 

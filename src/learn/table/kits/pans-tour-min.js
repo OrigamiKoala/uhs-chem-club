@@ -46,7 +46,7 @@ addTourText({
     if (p.trap) acts.push('Tap "take out"');
     if (p.supply) acts.push('Tap the gas supply');
     if (p.answer) acts.push('tap the graph (higher / same / lower)');
-    if (!acts.length) return f?.noRun ? 'Use the vessel readings and Q marker to decide how each change shifts the balance.' : 'Press "Run" to watch how fast and where the vessel settles.';
+    if (!acts.length) return f?.noRun ? 'Use the vessel readings and Q indicator to decide how each change shifts the balance.' : 'Press "Run" to watch how fast and where the vessel settles.';
     return `${acts.join(', then ')}${f?.noRun ? '.' : ', then press "Run".'}`;
   }),
   'pans:selector': T('Answer dial', 'Drag the knob or tap a label below the track to choose your answer.'),
@@ -56,12 +56,12 @@ addTourText({
       : 'Press "Run". Each bar animates to equilibrium, leaving its start as a dotted outline.'
   ),
   'pans:clip': T('Demonstration', 'Watch how the particles move as the clip plays.'),
-  'pans:kcheck': T('K reader', 'Place a reaction card on the tray, then press "Read K".'),
+  'pans:kcheck': T('K analyzer', 'Place a reaction card on the tray, then press "Read K".'),
   'pans:kstack': T('Stack', 'Drag reaction cards onto the stack. Shared substances on opposite sides cancel out.'),
   'pans:stack': T('Stack', 'Drag reaction cards onto the stack. Shared substances on opposite sides cancel out.'),
   'pans:pgas': T('Gas box', 'More particles in the same box give higher pressure.'),
   'pans:beaker': T('Beaker', f => {
-    if (f?.runLabel) return `Press "${f.runLabel}" to add scoops until extra solid stays on the bottom.`;
+    if (f?.runLabel) return `Press "${f.runLabel}" to add solid until extra solid stays on the bottom.`;
     if (f?.dials?.c) return 'Drag or tap the "Sulfate added" dial at the bottom to add sulfate.';
     if (f?.props?.showDissolved) return 'Compare the dissolved salt amounts on each beaker, then tap your choice.';
     return 'Read the ion readings on each beaker and compare with the plate.';
@@ -92,12 +92,12 @@ addTourText({
       ? 'Place a mixture card in the test vessel to compare Q against K.'
       : hasFixtureKind(t, 'clip')
         ? 'Read the mixture amounts and K to make your prediction.'
-        : 'Calculate Q from the amounts on each card, then sort it into a bin.'
+        : 'Calculate Q from the amounts on each card, then sort it into a tray.'
   ],
   'pans:rxn': ['Reaction card', (p, t) =>
     (t?.tools || []).includes('scale')
-      ? 'Select a card, use Flip or Double reaction, then place it on the K reader.'
-      : 'Place reaction cards on the K reader to test their combined K.'
+      ? 'Select a card, use Flip or Double reaction, then place it on the K analyzer.'
+      : 'Place reaction cards on the K analyzer to test their combined K.'
   ],
   'pans:ktile': ['K card', 'Drag the matching K value into the answer slot.'],
   'pans:ichip': ['Change card', (p, t) =>
@@ -105,7 +105,7 @@ addTourText({
       ? 'Drag a change card into each column of the Change row.'
       : 'The Change row is already filled; read the Equilibrium row at the bottom.'
   ],
-  'pans:chip': ['Change card', 'Drag each change card into the bin for the direction it shifts the vessel.'],
+  'pans:chip': ['Change card', 'Drag each change card into the tray for the direction it shifts the vessel.'],
   'pans:eqn': ['Reaction card', 'Drag two reaction cards onto the stack so their sum matches the target reaction.']
 });
 

@@ -94,6 +94,39 @@ export function plateText(ctx, text, x, y, o = {}) {
 }
 
 /**
+ * `fillText` for a place `maxW` pixels wide, in the font already set on `ctx`. The canvas's own `maxWidth` squashes the letters, which
+ * made tall, thin words no other label has: here a line that is too long is set smaller. With `wrap` (a card
+ * with room for two lines) one that would have to shrink a lot is broken at a space first. Letters are narrowed only if it still does
+ * not fit at 6 px.
+ */
+export function fillFit(ctx, text, x, y, maxW, { wrap = false } = {}) {
+  const str = String(text);
+  const font = String(ctx.font || '');
+  const size = Number(/([\d.]+)px/.exec(font)?.[1]) || 0;
+  const wide = t => ctx.measureText?.(t)?.width || 0;
+  if (!maxW || !size || wide(str) <= maxW) { ctx.fillText(str, x, y); return; }
+  let lines = [str];
+  if (wrap && wide(str) * 0.8 > maxW && /\S \S/.test(str)) {
+    const mid = str.length / 2;
+    const cut = [...str.matchAll(/ /g)].map(m => m.index).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+    lines = [str.slice(0, cut), str.slice(cut + 1)];
+  }
+  const set = Math.min(size, Math.max(6, size * maxW / Math.max(...lines.map(wide))));
+  ctx.font = font.replace(/[\d.]+px/, `${set}px`);
+  lines.forEach((t, i) => ctx.fillText(t, x, y + (i - (lines.length - 1) / 2) * set * 1.15, maxW));
+  ctx.font = font;
+}
+
+/** One line on a card, in at most `maxW` pixels, with its own font and ink. */
+export function fitText(ctx, text, x, y, maxW, o = {}) {
+  ctx.font = `${o.weight || 500} ${o.size || 12}px "JetBrains Mono", "Quantico", monospace`;
+  ctx.textAlign = o.align || 'center';
+  ctx.textBaseline = o.base || 'middle';
+  ctx.fillStyle = o.color || PLATE_COLORS.text;
+  fillFit(ctx, text, x, y, maxW, o);
+}
+
+/**
  * The stencilled `!` lamp: a small amber-edged square with a bar and a dot, printed on a
  * tray or a piece that holds more than it should. A mark, never a glow.
  */

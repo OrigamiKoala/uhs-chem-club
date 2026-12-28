@@ -141,6 +141,6 @@ export function paintArrive(ctx, f, state, b) {
 }
 
 /** The radius reader's close-up (`swell`) or the adder's (`arrive`), following fixture `of`. */
-export function ionView(id, kind, at, { of, w = 52, h = 38, label = kind === 'swell' ? 'The atom in the reader' : 'An electron arriving' } = {}) {
+export function ionView(id, kind, at, { of, w = 52, h = 38, label = kind === 'swell' ? 'The atom in the meter' : 'An electron arriving' } = {}) {
   return { id, kind, label, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { backdrop: true, of } };
 }

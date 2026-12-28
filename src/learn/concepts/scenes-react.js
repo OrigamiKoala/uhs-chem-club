@@ -13,7 +13,7 @@ function ion(ctx, x, y, r, sym, charge, color) {
 
 const precipitate = {
   dur: 6,
-  alt: 'Two clear solutions are poured together. Calcium ions meet carbonate ions and lock into a solid that sinks: a precipitate. Lithium and chloride ions stay dissolved, unchanged: spectator ions.',
+  alt: 'Two clear solutions are mixed together. Calcium ions meet carbonate ions and form a solid that settles out: a precipitate. Lithium and chloride ions stay dissolved, unchanged: spectator ions.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const mix = ph(p, 0.1, 0.45); const fall = ph(p, 0.45, 0.85);
@@ -44,7 +44,7 @@ const limitingReactant = {
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const made = Math.min(3, Math.floor(ph(p, 0.1, 0.8) * 3.999));
-    label(ctx, 'recipe: 1 bolt + 2 nuts → 1 product', 320, 40, { size: 18 });
+    label(ctx, 'ratio: 1 bolt + 2 nuts → 1 product', 320, 40, { size: 18 });
     panel(ctx, 30, 70, 260, 200, 'Start');
     panel(ctx, 350, 70, 260, 200, `Made: ${made}`);
     const bolt = (x, y) => { ctx.fillStyle = '#8f887b'; ctx.fillRect(x - 4, y - 16, 8, 32); ctx.fillRect(x - 10, y - 18, 20, 6); };

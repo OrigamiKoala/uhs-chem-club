@@ -50,14 +50,12 @@ export function renderInventory(container) {
     const terminalHeader = isT4 ? `
       <div class="terminal-header">
         <div>
-          <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">INVENTORY</h2>
+          <h2 class="section-title" style="font-size: var(--fs-heading); margin: 0;">Inventory</h2>
         </div>
         <button type="button" id="close-inv-terminal-btn" class="terminal-close-btn">CLOSE</button>
       </div>
     ` : pageHeader({
-      art: '/art/cargo.jpg',
       scene: 'cargo_loop',
-      artAlt: '',
       title: 'Inventory',
       actions: `<span class="tag">${inventory.length} / 8 slots</span>`
     });

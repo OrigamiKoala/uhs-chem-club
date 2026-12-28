@@ -38,5 +38,5 @@ export function titrFixture(id, at, { of, acid, sample = 0, places = 4, w = 150,
 }
 
 addTourText({
-  'ph:phtitr': { title: 'Inside the flask', dials: false, text: 'These are the molecules in the flask. Watch what each $\\ce{OH-}$ does as you pour.' }
+  'ph:phtitr': { title: 'Inside the flask', dials: false, text: 'These are the molecules in the flask. Watch what each $\\ce{OH-}$ does as you titrate.' }
 }, {});

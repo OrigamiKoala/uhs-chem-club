@@ -75,10 +75,10 @@ export default {
       slips: [{ payload: { value: 4 } }, { payload: { value: 1 } }]
     },
     {
-      idea: 'attack', title: 'Push the Bromide Out', kind: 'arrows',
+      idea: 'attack', title: 'Displace the Bromide', kind: 'arrows',
       lead: [{ text: 'A **curved arrow** shows where a pair of electrons goes. It starts at the pair and ends where the pair is going.', mols: { h: '[H+]', w: 'O' }, place: { h: { atom: 'h.H1', to: 'w.O1', gap: 2.6 } }, play: [[{ from: 'w.O1:lp', to: 'h.H1' }]] }],
       mols: { nu: HYDROXIDE, sub: 'CBr' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1', away: 'sub.Br1' } },
-      prompt: 'Draw the arrows that join hydroxide to the carbon and send bromide away.',
+      prompt: 'Draw the arrows that join hydroxide to the carbon and displace bromide.',
       answer: { steps: [[{ from: 'nu.O1:lp', to: 'sub.C1' }, { from: 'sub.C1-sub.Br1', to: 'sub.Br1' }]] },
       hints: ['Look for the reddest pair and the bluest atom.', 'Compare how many bonds the carbon would have after one arrow with how many it can hold.', 'When one pair joins an atom that is already full, another pair has to leave it.'],
       reward: { text: 'Hydroxide joined from the side opposite bromine. As one bond formed the other broke, and the other three groups turned over.' },

@@ -105,7 +105,7 @@ export const STAGES = [
     title: 'How Evenly Is It Shared',
     briefing: {
       speaker: SPEAKER,
-      body: 'Electronegativity measures how strongly an atom pulls on shared electrons; each card prints both atoms\' values. Equal values mean equal sharing, while a very large difference means one atom takes the electron completely.'
+      body: 'Electronegativity measures how strongly an atom attracts shared electrons; each card prints both atoms\' values. Equal values mean equal sharing, while a very large difference means one atom takes the electron completely.'
     },
     prompt: 'How evenly does each pair of atoms share its bonding electrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -125,7 +125,7 @@ export const STAGES = [
     hints: [
       'Each card prints the electronegativity of its two atoms; drag each card into a tray.',
       'Find the difference between the two values on each card, then compare those differences across the four cards.',
-      'The atom with the higher electronegativity pulls the shared electrons closer; the larger the difference, the more unequal the sharing.'
+      'The atom with the higher electronegativity attracts the shared electrons more strongly; the larger the difference, the more unequal the sharing.'
     ],
     check(state) {
       const t = state.table;

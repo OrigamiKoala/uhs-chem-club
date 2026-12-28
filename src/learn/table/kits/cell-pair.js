@@ -192,18 +192,20 @@ function paintFace(ctx, F, b, box, face, clock, seed) {
   const live = [];
   face.events.forEach((ev, k) => events(clock, ev.rate, seed + 13 * k, ev.kind === 'o2gas' ? LIFE * 2 : LIFE).forEach(e => live.push({ ...e, ev, col: Math.floor(e.h(1) * cols) })));
   const mSym = m === 'pt' ? '' : (METALS[m]?.symbol || '');
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym);
+  const bid = seed * 10000;
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym, { id: bid + 100 + c });
   for (let c = 0; c < cols; c++) {
     if (live.some(e => e.ev.kind === 'leave' && e.col === c && e.g > 0.25)) continue;
-    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, mInk, mSym);
+    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, mInk, mSym, { id: bid + 200 + c });
   }
   let k = 0;
   for (const q of face.loose || []) {
     const s = LOOSE[q.id] || { ink: ION[q.id] || '#9aa3b8', label: ionLab(q.id), r: R_ION };
-    for (let i = 0; i < q.n; i++, k++) { const p = wander(k, seed, clock, water, 1.3, R_ION * 1.15); dot(ctx, F, b, p.x, p.y, s.r, s.ink, s.label); }
+    for (let i = 0; i < q.n; i++, k++) { const p = wander(k, seed, clock, water, 1.3, R_ION * 1.15); dot(ctx, F, b, p.x, p.y, s.r, s.ink, s.label, { id: bid + 400 + k }); }
   }
   let out = 0; let inn = 0;
   for (const e of live) {
+    const eid = bid + 2000 + ((e.sl & 127) * 32) + (e.j * 8);
     const cx = x0 + e.col * step;
     const from = { x: clamp(cx + (e.h(3) - 0.5) * 8, water.x + R_ION, water.x + water.w - R_ION), y: water.y + 1.2 + e.h(4) * water.h * 0.5 };
     const g = e.g; const ev = e.ev;
@@ -211,29 +213,29 @@ function paintFace(ctx, F, b, box, face, clock, seed) {
       for (let j = 0; j < n; j++) {
         const kk = ease(clamp(k * 1.4 - j * 0.2));
         const y = sign > 0 ? faceY + (faceY + step * 1.6 - faceY) * kk : faceY + step * 1.6 + (top - faceY - step * 1.6) * kk;
-        dot(ctx, F, b, cx + (j - (n - 1) / 2) * 0.9, y, 0.42, E_INK);
+        dot(ctx, F, b, cx + (j - (n - 1) / 2) * 0.9, y, 0.42, E_INK, 'e⁻', { id: eid + 10 + j });
       }
     };
     if (ev.kind === 'leave') {
       const n = METALS[ev.ion].n;
-      if (g < 0.25) dot(ctx, F, b, cx, faceY, R_ATOM, mInk);
+      if (g < 0.25) dot(ctx, F, b, cx, faceY, R_ATOM, mInk, mSym, { id: eid + 1 });
       if (g > 0.15 && g < 0.5) eDown((g - 0.15) / 0.35, n, 1);
-      if (g >= 0.25) { const k = ease(clamp((g - 0.25) / 0.75)); dot(ctx, F, b, cx + (from.x - cx) * k, faceY + (from.y - faceY) * k, R_ION, ION[ev.ion], ionLab(ev.ion)); }
+      if (g >= 0.25) { const k = ease(clamp((g - 0.25) / 0.75)); dot(ctx, F, b, cx + (from.x - cx) * k, faceY + (from.y - faceY) * k, R_ION, ION[ev.ion], ionLab(ev.ion), { id: eid + 1 }); }
       if (ev.back) ringAt(ctx, F, cx + (from.x - cx) * ease(clamp((g - 0.25) / 0.75)), faceY + (from.y - faceY) * ease(clamp((g - 0.25) / 0.75)), R_ION * 1.6, DIM, 0.18);
       out++;
     } else if (ev.kind === 'land') {
       const n = METALS[ev.ion].n;
       const k = ease(clamp(g / 0.4));
-      if (g < 0.62) dot(ctx, F, b, from.x + (cx - from.x) * k, from.y + (top - from.y) * k, R_ION, ION[ev.ion], ionLab(ev.ion));
+      if (g < 0.62) dot(ctx, F, b, from.x + (cx - from.x) * k, from.y + (top - from.y) * k, R_ION, ION[ev.ion], ionLab(ev.ion), { id: eid + 1 });
       if (g > 0.35 && g < 0.62) eDown((g - 0.35) / 0.27, n, -1);
-      if (g >= 0.62) dot(ctx, F, b, cx, top, R_ATOM, METAL[ev.ion], METALS[ev.ion].symbol);
+      if (g >= 0.62) dot(ctx, F, b, cx, top, R_ATOM, METAL[ev.ion], METALS[ev.ion].symbol, { id: eid + 1 });
       if (ev.back && g < 0.62) ringAt(ctx, F, from.x + (cx - from.x) * k, from.y + (top - from.y) * k, R_ION * 1.6, DIM, 0.18);
       inn++;
     } else if (ev.kind === 'o2') {
       const k = ease(clamp(g / 0.4));
-      if (g < 0.6) { dot(ctx, F, b, from.x + (cx - 0.5 - from.x) * k, from.y + (top - from.y) * k, 0.8, O_INK, 'O₂'); dot(ctx, F, b, from.x + (cx + 0.5 - from.x) * k, from.y + (top - from.y) * k, 0.8, O_INK); }
+      if (g < 0.6) { dot(ctx, F, b, from.x + (cx - 0.5 - from.x) * k, from.y + (top - from.y) * k, 0.8, O_INK, 'O₂', { id: eid + 1 }); dot(ctx, F, b, from.x + (cx + 0.5 - from.x) * k, from.y + (top - from.y) * k, 0.8, O_INK, '', { id: eid + 2 }); }
       if (g > 0.35 && g < 0.62) eDown((g - 0.35) / 0.27, 4, -1);
-      if (g >= 0.6) [0, 1].forEach(j => { const kk = ease(clamp((g - 0.6) / 0.4)); dot(ctx, F, b, cx + (j ? 1 : -1) * (0.8 + kk * 4), top - kk * (top - water.y - 2), 0.9, ION.oh, j ? '' : 'OH⁻'); });
+      if (g >= 0.6) [0, 1].forEach(j => { const kk = ease(clamp((g - 0.6) / 0.4)); dot(ctx, F, b, cx + (j ? 1 : -1) * (0.8 + kk * 4), top - kk * (top - water.y - 2), 0.9, ION.oh, j ? '' : 'OH⁻', { id: eid + 1 + j }); });
       inn++;
     } else if (ev.kind === 'cl2' || ev.kind === 'h2' || ev.kind === 'na') {
       const pair = ev.kind !== 'na';
@@ -244,25 +246,25 @@ function paintFace(ctx, F, b, box, face, clock, seed) {
       const spots = pair ? [cx - 1.3, cx + 1.3] : [cx];
       spots.forEach((sx, j) => {
         const fx = from.x + (j ? 2 : -2);
-        if (g < 0.6) dot(ctx, F, b, fx + (sx - fx) * k, from.y + (top - from.y) * k, R_ION, ink, lab);
+        if (g < 0.6) dot(ctx, F, b, fx + (sx - fx) * k, from.y + (top - from.y) * k, R_ION, ink, lab, { id: eid + 1 + j });
       });
       if (g > 0.38 && g < 0.62) eDown((g - 0.38) / 0.24, spots.length, gives ? 1 : -1);
       if (g >= 0.6) {
         const kk = ease(clamp((g - 0.6) / 0.4));
-        if (pair) spots.forEach((sx, j) => dot(ctx, F, b, sx + (cx + (j ? 0.6 : -0.6) - sx) * Math.min(1, kk * 3), top - kk * (top - water.y - 2), 0.85, ev.kind === 'cl2' ? '#a8c47a' : '#e8e2d6', j ? '' : (ev.kind === 'cl2' ? 'Cl₂' : 'H₂')));
-        else dot(ctx, F, b, cx, top, R_ATOM, METAL.na, 'Na');
+        if (pair) spots.forEach((sx, j) => dot(ctx, F, b, sx + (cx + (j ? 0.6 : -0.6) - sx) * Math.min(1, kk * 3), top - kk * (top - water.y - 2), 0.85, ev.kind === 'cl2' ? '#a8c47a' : '#e8e2d6', j ? '' : (ev.kind === 'cl2' ? 'Cl₂' : 'H₂'), { id: eid + 1 + j }));
+        else dot(ctx, F, b, cx, top, R_ATOM, METAL.na, 'Na', { id: eid + 1 });
       }
       if (gives) out++; else inn++;
     } else if (ev.kind === 'o2gas') {
       // two waters come to the surface; four electrons go into the electrode one at a time; an O₂ forms and rises
       const k = ease(clamp(g / 0.2));
       const spots = [cx - 1.2, cx + 1.2];
-      spots.forEach((sx, j) => { const fx = from.x + (j ? 2 : -2); if (g < 0.75) dot(ctx, F, b, fx + (sx - fx) * k, from.y + (top - from.y) * k, 0.95, '#4d7486', 'H₂O'); });
+      spots.forEach((sx, j) => { const fx = from.x + (j ? 2 : -2); if (g < 0.75) dot(ctx, F, b, fx + (sx - fx) * k, from.y + (top - from.y) * k, 0.95, '#4d7486', 'H₂O', { id: eid + 1 + j }); });
       for (let j = 0; j < 4; j++) {
         const t0 = 0.22 + j * 0.13;
-        if (g > t0 && g < t0 + 0.13) { const kk = ease((g - t0) / 0.13); dot(ctx, F, b, cx, top + (faceY + step * 1.6 - top) * kk, 0.42, E_INK); }
+        if (g > t0 && g < t0 + 0.13) { const kk = ease((g - t0) / 0.13); dot(ctx, F, b, cx, top + (faceY + step * 1.6 - top) * kk, 0.42, E_INK, 'e⁻', { id: eid + 10 + j }); }
       }
-      if (g > 0.75) { const kk = ease(clamp((g - 0.75) / 0.25)); [0, 1].forEach(j => dot(ctx, F, b, cx + (j ? 0.6 : -0.6), top - kk * (top - water.y - 2), 0.8, O_INK, j ? '' : 'O₂')); }
+      if (g > 0.75) { const kk = ease(clamp((g - 0.75) / 0.25)); [0, 1].forEach(j => dot(ctx, F, b, cx + (j ? 0.6 : -0.6), top - kk * (top - water.y - 2), 0.8, O_INK, j ? '' : 'O₂', { id: eid + 1 + j })); }
       out++;
     }
   }
@@ -309,7 +311,7 @@ function paintPair(ctx, f, state, b) {
         let u = ((clock * Math.abs(net) * 0.12) + j / nDots) % 1;
         if (net < 0) u = 1 - u;
         const [x, y] = at(u * total);
-        dot(ctx, F, b, x, y, 0.5, E_INK);
+        dot(ctx, F, b, x, y, 0.5, E_INK, 'e⁻', { id: 9000 + j });
       }
     } else if (r.rates) line(ctx, F, 'no net flow', f.size.w / 2, 1.6, F.size(1.8, 6), { color: DIM, align: 'center' });
   }

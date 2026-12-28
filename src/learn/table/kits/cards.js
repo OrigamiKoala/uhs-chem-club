@@ -35,7 +35,7 @@ import { registerKit } from './registry.js';
 import { zOf, nameOf } from '../../engine/electrons.js';
 import { shellPlan } from '../../engine/joinbench.js';
 import { hessStackEnthalpy } from '../../engine/thermodata.js';
-import { PLATE_COLORS, plateText } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, fitText } from '../../engine/plates.js';
 import { shellsFor } from './atoms.js';
 import { makeTesterScene, paintTesterWindow, testerLayout } from './test-closeup.js';
 import { sceneDress } from './lantern-scene.js';
@@ -285,13 +285,7 @@ function paintElement(ctx, p, state, o) {
 }
 
 /** A line of text squeezed to fit `maxW` pixels (a card has only so much room). */
-function fitted(ctx, text, x, y, maxW, o) {
-  ctx.font = `${o.weight || 500} ${o.size}px "JetBrains Mono", "Quantico", monospace`;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = o.color || PLATE_COLORS.text;
-  ctx.fillText(text, x, y, maxW);
-}
+const fitted = fitText;
 
 const signed = n => (n === 0 ? '0' : `${n > 0 ? '+' : '−'}${Math.abs(round(n))}`);
 

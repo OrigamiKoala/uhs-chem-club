@@ -24,7 +24,7 @@ export const UNIT_07 = {
     {
       id: 'q2-names',
       title: 'Names and Formulas',
-      line: "Read the labels on the foundry's crates.",
+      line: "Read the chemical labels on the foundry's samples.",
       arena: 'bench',
       stageCount: 8,
       status: 'live',
@@ -88,7 +88,7 @@ export const UNIT_07 = {
     {
       id: 'boss-golem',
       title: 'Recipe Golem',
-      line: 'Starve the foundry golem and weigh its recipe.',
+      line: "Starve the foundry golem and calculate its stoichiometry.",
       arena: 'boss',
       stageCount: 5,
       status: 'live',

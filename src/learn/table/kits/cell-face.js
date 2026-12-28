@@ -110,25 +110,27 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
   // the strip: a back row, and the surface row whose atoms can leave
   const mSym = sealed ? 'X' : METALS[m].symbol;
   const coatSym = takers.length && takers[0].id !== 'h' ? METALS[takers[0].id].symbol : '';
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym);
+  const bid = seed * 10000;
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym, { id: bid + 100 + c });
   for (let c = 0; c < cols; c++) {
     const leaving = live.find(e => (e.kind === 'take' || e.kind === 'gas') && c === e.col && e.g > 0.42);
     if (leaving) continue;
     const coated = coatInk && hash(c, seed + 99) < coatShare;
-    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, coated ? coatInk : mInk, coated ? coatSym : mSym);
-    if (coated) dot(ctx, F, b, x0 + c * step, faceY - step * 0.92, R_ATOM, coatInk, coatSym);
+    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, coated ? coatInk : mInk, coated ? coatSym : mSym, { id: bid + 200 + c });
+    if (coated) dot(ctx, F, b, x0 + c * step, faceY - step * 0.92, R_ATOM, coatInk, coatSym, { id: bid + 300 + c });
   }
   // loose ions in the water: the solution's own, the strip's ions it has given, and spectators
   const loose = [];
-  cs.ions.forEach((ion, k) => { for (let i = 0; i < 3; i++) loose.push({ ink: ION[ion.id], label: ionLabel(ion.id), r: R_ION, i: i + k * 7, s: seed + 200 + k }); });
+  cs.ions.forEach((ion, k) => { for (let i = 0; i < 3; i++) loose.push({ ink: ION[ion.id], label: ionLabel(ion.id), r: R_ION, id: bid + 400 + k * 20 + i }); });
   const given = takers.length && !cs.gas ? Math.round(1 + coatShare * 4) : cs.gas ? Math.round(1 + clamp(clock / 45) * 3) : 0;
-  for (let i = 0; i < given; i++) loose.push({ ink: ION[m] || '#9aa3b8', label: ionLabel(m, sealed), r: R_ION, i: i + 40, s: seed + 300 });
+  for (let i = 0; i < given; i++) loose.push({ ink: ION[m] || '#9aa3b8', label: ionLabel(m, sealed), r: R_ION, id: bid + 600 + i });
   const sp = SPECTATOR[cs.spectator];
-  for (let i = 0; i < 3; i++) loose.push({ ink: sp.ink, label: sp.label, r: R_ION * 1.15, i: i + 60, s: seed + 400 });
-  loose.forEach((q, k) => { const p = wander(k, seed, clock, water, 1.4, R_ION * 1.15); dot(ctx, F, b, p.x, p.y, q.r, q.ink, q.label); });
+  for (let i = 0; i < 3; i++) loose.push({ ink: sp.ink, label: sp.label, r: R_ION * 1.15, id: bid + 700 + i });
+  loose.forEach((q, k) => { const p = wander(k, seed, clock, water, 1.4, R_ION * 1.15); dot(ctx, F, b, p.x, p.y, q.r, q.ink, q.label, { id: q.id }); });
   // the events
   let lastIon = null;
   for (const e of live) {
+    const eid = bid + 2000 + ((e.sl & 127) * 32) + (e.j * 8);
     const cx = x0 + e.col * step;
     const from = { x: clamp(cx + (e.h(3) - 0.5) * 8, water.x + R_ION, water.x + water.w - R_ION), y: water.y + 1.5 + e.h(4) * Math.max(1, water.h * 0.4) };
     const top = faceY - step * 0.95; // an ion sitting on the surface
@@ -136,7 +138,7 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
     if (e.kind === 'bounce') {
       const g = e.g; const k = g < 0.5 ? ease(g / 0.5) : 1 - ease((g - 0.5) / 0.5);
       const x = from.x + (cx - from.x) * k; const y = from.y + (top - from.y) * k;
-      dot(ctx, F, b, x, y, R_ION, ink, lab);
+      dot(ctx, F, b, x, y, R_ION, ink, lab, { id: eid + 1 });
       if (Math.abs(g - 0.5) < 0.12) ringAt(ctx, F, x, y, R_ION * 1.7, DIM, 0.2);
       continue;
     }
@@ -150,14 +152,14 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
       const k1 = ease(clamp(g / 0.32));
       const fx = from.x + (k - (ionsPer - 1) / 2) * 3;
       const x = fx + (sx - fx) * k1; const y = from.y + (top - from.y) * k1;
-      if (g < 0.52) { dot(ctx, F, b, x, y, R_ION, ink, lab); lastIon = { x, y }; }
-      else if (e.kind === 'take') dot(ctx, F, b, sx, top, R_ATOM, METAL[e.ion.id], METALS[e.ion.id].symbol);
+      if (g < 0.52) { dot(ctx, F, b, x, y, R_ION, ink, lab, { id: eid + 2 + k }); lastIon = { x, y }; }
+      else if (e.kind === 'take') dot(ctx, F, b, sx, top, R_ATOM, METAL[e.ion.id], METALS[e.ion.id].symbol, { id: eid + 2 + k });
       else {
         // two hydrogen atoms pair up and rise as H₂
         const k2 = ease(clamp((g - 0.52) / 0.18));
         const mid = cx; const hx = sx + (mid + (k ? 0.55 : -0.55) - sx) * k2;
         const rise = ease(clamp((g - 0.7) / 0.3)) * (top - water.y - 2);
-        dot(ctx, F, b, hx, top - rise, 0.7, '#e8e2d6', k === 0 && g > 0.7 ? 'H₂' : '');
+        dot(ctx, F, b, hx, top - rise, 0.7, '#e8e2d6', k === 0 && g > 0.7 ? 'H₂' : '', { id: eid + 2 + k });
       }
     });
     // the electrons: nI per ion, from the giving atom(s) on the surface to the ions, through the metal
@@ -169,7 +171,7 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
         for (let j = 0; j < per; j++, idx++) {
           const ax = cx + (idx % atomsPer) * step * 0.2; const ay = faceY;
           const kk = ease(clamp(k * 1.3 - j * 0.25));
-          dot(ctx, F, b, ax + (sx - ax) * kk + j * 0.5, ay + (top - ay) * kk, 0.45, E_INK);
+          dot(ctx, F, b, ax + (sx - ax) * kk + j * 0.5, ay + (top - ay) * kk, 0.45, E_INK, 'e⁻', { id: eid + 5 + idx });
         }
       });
     }
@@ -178,7 +180,7 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
       for (let a = 0; a < atomsPer; a++) {
         const k = ease(clamp((g - 0.5) / 0.5));
         const x = cx + a * step * 0.2 + (e.h(6) - 0.5) * 10 * k; const y = faceY + (water.y + 2 - faceY) * k;
-        dot(ctx, F, b, x, y, R_ION, ION[m] || '#9aa3b8', ionLabel(m, sealed));
+        dot(ctx, F, b, x, y, R_ION, ION[m] || '#9aa3b8', ionLabel(m, sealed), { id: eid + 12 + a });
       }
     }
   }
@@ -270,15 +272,15 @@ function paintPlate(ctx, f, state, b) {
   const sent = run.idle ? 0 : Math.min(total, Math.floor(t * run.rate));
   const done = Math.floor(sent / n);
   // atoms already made, filling the surface's spots left to right, a second layer after the first
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, METAL.pt);
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, METAL.pt);
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, METAL.pt, '', { id: 100 + c });
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, METAL.pt, '', { id: 200 + c });
   const shown = run.sealed ? Math.floor(t * run.rate / n) % (cols * 2) : done;
   for (let a = 0; a < Math.min(shown, cols * 2); a++) {
     const c = a % cols; const layer = Math.floor(a / cols);
-    dot(ctx, F, b, x0 + c * step, top - layer * step * 0.95, R_ATOM, mInk, run.sealed ? '?' : METALS[m].symbol);
+    dot(ctx, F, b, x0 + c * step, top - layer * step * 0.95, R_ATOM, mInk, run.sealed ? '?' : METALS[m].symbol, { id: 300 + a });
   }
   // loose ions waiting in the water
-  for (let i = 0; i < 6; i++) { const p = wander(i, 911, clock, water, 1.4, R_ION); dot(ctx, F, b, p.x, p.y, R_ION, ionInk, ionLab); }
+  for (let i = 0; i < 6; i++) { const p = wander(i, 911, clock, water, 1.4, R_ION); dot(ctx, F, b, p.x, p.y, R_ION, ionInk, ionLab, { id: 400 + i }); }
   // the ion now being filled: it sits over the next spot and holds the electrons it has been given so far
   const busy = !run.idle && (run.sealed || sent < total);
   if (busy) {
@@ -286,8 +288,8 @@ function paintPlate(ctx, f, state, b) {
     const c = a % cols; const layer = Math.floor(a / cols);
     const sx = x0 + c * step; const sy = top - layer * step * 0.95;
     const have = Math.floor(t * run.rate) % n;
-    dot(ctx, F, b, sx, sy - 0.2, R_ION, ionInk, ionLab);
-    for (let j = 0; j < have; j++) dot(ctx, F, b, sx - 0.7 + j * 1.4, sy - R_ION - 0.6, 0.42, E_INK);
+    dot(ctx, F, b, sx, sy - 0.2, R_ION, ionInk, ionLab, { id: 500 });
+    for (let j = 0; j < have; j++) dot(ctx, F, b, sx - 0.7 + j * 1.4, sy - R_ION - 0.6, 0.42, E_INK, 'e⁻', { id: 510 + j });
     // the electron on its way: along the wire, then along the surface to the ion
     const k = (t * run.rate) % 1;
     const path = [[box.x + 1, box.y + 1], [box.x + 1, faceY + step], [sx, faceY + step], [sx, sy]];
@@ -295,7 +297,7 @@ function paintPlate(ctx, f, state, b) {
     let d = k * lens.reduce((s, v) => s + v, 0); let i = 0;
     while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
     const u = lens[i] ? d / lens[i] : 0;
-    dot(ctx, F, b, path[i][0] + (path[i + 1][0] - path[i][0]) * u, path[i][1] + (path[i + 1][1] - path[i][1]) * u, 0.5, E_INK);
+    dot(ctx, F, b, path[i][0] + (path[i + 1][0] - path[i][0]) * u, path[i][1] + (path[i + 1][1] - path[i][1]) * u, 0.5, E_INK, 'e⁻', { id: 520 });
   }
   const ky = box.y + box.h + 2.6;
   if (run.sealed || run.idle) return;
@@ -324,6 +326,7 @@ function paintFourPanel(ctx, F, b, box, which, clock) {
   const floor = box.y + box.h - ra - 0.6;
   const lerp = (a, c, k) => ({ x: a.x + (c.x - a.x) * k, y: a.y + (c.y - a.y) * k });
   const P = (fx, fy) => ({ x: box.x + fx * box.w, y: box.y + fy * box.h });
+  const pid = (which.key.charCodeAt(0) - 64) * 1000;
   if (which.key === 'A' || which.key === 'C') {
     const metalInk = which.key === 'A' ? METAL.zn : METAL.mg;
     const ionInk = which.key === 'A' ? ION.zn : ION.mg;
@@ -331,21 +334,21 @@ function paintFourPanel(ctx, F, b, box, which, clock) {
     const n = Math.max(3, Math.floor((box.w - 1) / (ra * 2.1)));
     const sx = i => box.x + 0.5 + ra + i * ra * 2.1;
     const hit = Math.floor(n / 2);
-    for (let i = 0; i < n; i++) if (i !== hit) dot(ctx, F, b, sx(i), floor, ra, metalInk, mSym);
+    for (let i = 0; i < n; i++) if (i !== hit) dot(ctx, F, b, sx(i), floor, ra, metalInk, mSym, { id: pid + 10 + i });
     const atom = { x: sx(hit), y: floor };
-    if (u <= 0.45) dot(ctx, F, b, atom.x, atom.y, ra, metalInk, mSym);
-    else { const q = lerp(atom, P(0.3, 0.22), k2); dot(ctx, F, b, q.x, q.y, ri, ionInk, `${mSym}²⁺`); }
+    if (u <= 0.45) dot(ctx, F, b, atom.x, atom.y, ra, metalInk, mSym, { id: pid + 30 });
+    else { const q = lerp(atom, P(0.3, 0.22), k2); dot(ctx, F, b, q.x, q.y, ri, ionInk, `${mSym}²⁺`, { id: pid + 30 }); }
     const seat = { x: atom.x, y: floor - ra * 1.9 };
     if (which.key === 'A') {
       const q = lerp(P(0.8, 0.2), seat, k1);
-      if (u < 0.45) dot(ctx, F, b, q.x, q.y, ri, ION.cu, 'Cu²⁺');
-      else dot(ctx, F, b, seat.x, seat.y, ra, METAL.cu, 'Cu');
+      if (u < 0.45) dot(ctx, F, b, q.x, q.y, ri, ION.cu, 'Cu²⁺', { id: pid + 40 });
+      else dot(ctx, F, b, seat.x, seat.y, ra, METAL.cu, 'Cu', { id: pid + 40 });
     } else {
       [0, 1].forEach(j => {
         const st = { x: seat.x + (j ? 1.1 : -1.1), y: seat.y };
         const q = lerp(P(j ? 0.85 : 0.15, 0.22), st, k1);
-        if (u < 0.45) dot(ctx, F, b, q.x, q.y, rs, ION.h, 'H⁺');
-        else { const up = lerp(st, { x: seat.x + (j ? 0.7 : -0.7), y: box.y + 2.4 }, k2); dot(ctx, F, b, up.x, up.y, rs, '#e8e2d6', 'H'); }
+        if (u < 0.45) dot(ctx, F, b, q.x, q.y, rs, ION.h, 'H⁺', { id: pid + 40 + j });
+        else { const up = lerp(st, { x: seat.x + (j ? 0.7 : -0.7), y: box.y + 2.4 }, k2); dot(ctx, F, b, up.x, up.y, rs, '#e8e2d6', 'H', { id: pid + 40 + j }); }
       });
     }
     return;
@@ -353,25 +356,25 @@ function paintFourPanel(ctx, F, b, box, which, clock) {
   if (which.key === 'B') {
     // a small solid of Ag⁺ and Cl⁻ on the floor; one more pair meets and joins it, both keeping their charges
     const sx = i => box.x + 1.6 + i * 2.5;
-    for (let i = 0; i < 3; i++) dot(ctx, F, b, sx(i), floor, i % 2 ? ri * 1.1 : ri * 0.9, i % 2 ? ION.cl : ION.ag, i % 2 ? 'Cl⁻' : 'Ag⁺');
+    for (let i = 0; i < 3; i++) dot(ctx, F, b, sx(i), floor, i % 2 ? ri * 1.1 : ri * 0.9, i % 2 ? ION.cl : ION.ag, i % 2 ? 'Cl⁻' : 'Ag⁺', { id: pid + 10 + i });
     const ag = lerp(P(0.25, 0.2), { x: sx(3), y: floor }, k1);
     const cl = lerp(P(0.8, 0.3), { x: sx(4), y: floor }, k1);
-    dot(ctx, F, b, ag.x, ag.y, ri * 0.9, ION.ag, 'Ag⁺');
-    dot(ctx, F, b, cl.x, cl.y, ri * 1.1, ION.cl, 'Cl⁻');
+    dot(ctx, F, b, ag.x, ag.y, ri * 0.9, ION.ag, 'Ag⁺', { id: pid + 20 });
+    dot(ctx, F, b, cl.x, cl.y, ri * 1.1, ION.cl, 'Cl⁻', { id: pid + 21 });
     const na = P(0.22 + Math.sin(clock * 0.7) * 0.06, 0.5); const no3 = P(0.75 + Math.cos(clock * 0.6) * 0.06, 0.62);
-    dot(ctx, F, b, na.x, na.y, ri * 0.9, ION.na, 'Na⁺');
-    dot(ctx, F, b, no3.x, no3.y, ri * 1.1, ION.no3, 'NO₃⁻');
+    dot(ctx, F, b, na.x, na.y, ri * 0.9, ION.na, 'Na⁺', { id: pid + 30 });
+    dot(ctx, F, b, no3.x, no3.y, ri * 1.1, ION.no3, 'NO₃⁻', { id: pid + 31 });
     return;
   }
   // D: H⁺ joins OH⁻; the two stay together as one water molecule, neither changing its charge's share
   const oh = P(0.6, 0.45);
   const h = lerp(P(0.18, 0.2), { x: oh.x - ri * 1.25, y: oh.y - 0.9 }, k1);
-  dot(ctx, F, b, oh.x, oh.y, ri * 1.1, ION.oh, u < 0.4 ? 'OH⁻' : 'OH');
-  dot(ctx, F, b, h.x, h.y, rs, ION.h, u < 0.4 ? 'H⁺' : 'H');
+  dot(ctx, F, b, oh.x, oh.y, ri * 1.1, ION.oh, u < 0.4 ? 'OH⁻' : 'OH', { id: pid + 10 });
+  dot(ctx, F, b, h.x, h.y, rs, ION.h, u < 0.4 ? 'H⁺' : 'H', { id: pid + 11 });
   if (u >= 0.4) line(ctx, F, 'H₂O', oh.x, oh.y + ri * 2.3, F.size(1.9, 6), { color: DUST, weight: 700, align: 'center' });
   const na = P(0.2 + Math.sin(clock * 0.8) * 0.05, 0.75); const cl = P(0.82, 0.22 + Math.cos(clock * 0.7) * 0.05);
-  dot(ctx, F, b, na.x, na.y, ri * 0.9, ION.na, 'Na⁺');
-  dot(ctx, F, b, cl.x, cl.y, ri * 1.1, ION.cl, 'Cl⁻');
+  dot(ctx, F, b, na.x, na.y, ri * 0.9, ION.na, 'Na⁺', { id: pid + 20 });
+  dot(ctx, F, b, cl.x, cl.y, ri * 1.1, ION.cl, 'Cl⁻', { id: pid + 21 });
 }
 
 function paintFour(ctx, f, state, b) {

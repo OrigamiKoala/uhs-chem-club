@@ -7,6 +7,6 @@ import { addTourText } from '../tour.js';
 addTourText({
   'ph:phsolid': {
     title: 'Beaker with a solid', dials: false,
-    text: 'Press Pour acid and watch what each $\\ce{H3O+}$ does to the solid.'
+    text: 'Press Add acid and watch what each $\\ce{H3O+}$ does to the solid.'
   }
 }, {});

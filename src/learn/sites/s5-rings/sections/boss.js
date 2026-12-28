@@ -64,7 +64,7 @@ export default {
         { when: p => has(p, null, /^m\.C9$/), msg: 'That carbonyl is at the far end. Count the atoms of the ring it would close.' },
         { when: p => has(p, /m\.O1:lp/, /^m\.C[59]$/), msg: 'That joins oxygen to the carbonyl carbon. The new bond of an aldol reaction is between two carbons.' }
       ],
-      hints: ['Look for the carbon of the enolate that makes the new bond.', 'Count the atoms from that carbon to each carbonyl carbon, and compare the two rings.', 'Rings of five or six close fastest, and each new bond pushes a pair along to the next.'],
+      hints: ['Look for the carbon of the enolate that makes the new bond.', 'Count the atoms from that carbon to each carbonyl carbon, and compare the two rings.', 'Rings of five or six close fastest, and each new bond shifts an electron pair to the next atom.'],
       reward: { text: 'The nearer carbonyl closed a ring of five. The other would have needed a ring of nine, whose ends seldom meet.' },
       slips: [{ payload: { arrows: [{ from: 'm.O1:lp', to: 'm.C2-m.O1' }, { from: 'm.C1-m.C2', to: 'm.C9' }, { from: 'm.C9-m.O3', to: 'm.O3' }] } }, { payload: { arrows: [{ from: 'm.O1:lp', to: 'm.C5' }, { from: 'm.C5-m.O2', to: 'm.O2' }] } }]
     },

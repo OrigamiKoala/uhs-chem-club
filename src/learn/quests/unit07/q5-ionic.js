@@ -90,7 +90,7 @@ const pucks = (ids, row, x0, dx) => ids.flatMap((spec, i) => {
 const trayAt = (id, label, at, size) => ({ id, label, at, size, cell: 14, cellH: 14 });
 
 /* Stages 3, 5, 6, and 7 start with the jars already in the seats of the pot. */
-const jarsSeated = (pair, ids, o = {}) => pair.map((s, i) => solutionJar(ids[i], { x: 0, y: 0 }, { ...s, ...(o.sealed ? { label: `Jar ${'AB'[i]}`, sealed: true } : {}), ...(o.names?.[i] ? { name: o.names[i] } : {}) }, { zone: `slot:pot.in${i + 1}` }));
+const jarsSeated = (pair, ids, o = {}) => pair.map((s, i) => solutionJar(ids[i], { x: 0, y: 0 }, { ...s, ...(o.sealed ? { label: `Flask ${'AB'[i]}`, sealed: true } : {}), ...(o.names?.[i] ? { name: o.names[i] } : {}) }, { zone: `slot:pot.in${i + 1}` }));
 
 const GUESS = {
   gnone: 'No ions are left in the water',
@@ -203,7 +203,7 @@ export const STAGES = [
       }, 124, 68),
       hints: [
         'Compare the ions dissolved before mixing with the ions still dissolved after mixing.',
-        'Look at which ions stay moving freely in the liquid instead of clumping at the bottom of the flask.',
+        'Look at which ions stay moving freely in the liquid instead of settling as a solid at the bottom of the flask.',
         'Dissolved ions keep moving freely through the water, while the ions in the solid sit packed at the bottom.'
       ],
       check(state) {
@@ -223,7 +223,7 @@ export const STAGES = [
         return {
           log: '$\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved in the water before and after.',
           title: 'Spectator Ions',
-          body: `${verdict}$\\ce{Pb^{2+}}$ and $\\ce{I-}$ clumped into a solid on the bottom, while $\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved, unchanged. Ions that stay dissolved and do not react are called spectator ions.`
+          body: `${verdict}$\\ce{Pb^{2+}}$ and $\\ce{I-}$ precipitated into a solid on the bottom, while $\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved, unchanged. Ions that stay dissolved and do not react are called spectator ions.`
         };
       }
     };

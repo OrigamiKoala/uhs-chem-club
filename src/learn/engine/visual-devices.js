@@ -149,7 +149,7 @@ export function drawShareBars(ctx, x, y, w, h, components = []) {
 
   // Bar 2: Share of push (partial pressure)
   const y2 = y + small + barH + 12;
-  plateText(ctx, 'SHARE OF PUSH (PRESSURE)', x, y2 + small * 0.8, { size: small * 0.9, color: DIM });
+  plateText(ctx, 'PARTIAL PRESSURE SHARE', x, y2 + small * 0.8, { size: small * 0.9, color: DIM });
   let acc2 = 0;
   components.forEach((c, idx) => {
     const segW = c.pressureShare * w;

@@ -26,8 +26,22 @@ export function mountPixelCanvas(canvas, sceneId, opts = {}) {
   const prev = ACTIVE.get(canvas);
   if (prev) prev.stop();
 
-  canvas.width = scene.width;
-  canvas.height = scene.height;
+  let w = scene.width;
+  let h = scene.height;
+  /** A `fit` scene is painted at the size of the box it stands in, in whole screen pixels, so none of it is cropped or stretched. */
+  function fit() {
+    const box = scene.fit ? canvas.parentElement?.getBoundingClientRect() : null;
+    if (box?.width) {
+      const k = box.height >= 120 ? 3 : 2;
+      w = Math.min(720, Math.ceil(box.width / k));
+      h = Math.min(100, Math.ceil(box.height / k));
+      canvas.style.width = `${w * k}px`;
+      canvas.style.height = `${h * k}px`;
+    }
+    canvas.width = w;
+    canvas.height = h;
+  }
+  fit();
   const ctx = canvas.getContext('2d');
   if (!ctx) return { stop() {}, freeze() {} };
   ctx.imageSmoothingEnabled = false;
@@ -45,18 +59,24 @@ export function mountPixelCanvas(canvas, sceneId, opts = {}) {
   let frozen = false;
   let startTs = 0;
   let lastDraw = 0;
+  let shownT = 0;
 
   function drawAt(t) {
+    shownT = t;
     ctx.imageSmoothingEnabled = false;
-    scene.paint(ctx, scene.width, scene.height, t, opts.getOpts ? opts.getOpts() : undefined);
+    scene.paint(ctx, w, h, t, opts.getOpts ? opts.getOpts() : undefined);
   }
 
   // Always draw a crisp initial frame immediately so there is no blank flash.
   const stillT = duration ? duration * 0.55 : 2.2;
   drawAt(reduced ? stillT : 0);
 
+  // The banner changes size with the window.
+  const sizes = scene.fit && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { fit(); drawAt(shownT); }) : null;
+  if (sizes && canvas.parentElement) sizes.observe(canvas.parentElement);
+
   if (reduced) {
-    const handle = { stop() { stopped = true; }, freeze() { frozen = true; } };
+    const handle = { stop() { stopped = true; sizes?.disconnect(); }, freeze() { frozen = true; } };
     ACTIVE.set(canvas, handle);
     return handle;
   }
@@ -95,6 +115,7 @@ export function mountPixelCanvas(canvas, sceneId, opts = {}) {
     stopped = true;
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
+    sizes?.disconnect();
     ACTIVE.delete(canvas);
   }
 

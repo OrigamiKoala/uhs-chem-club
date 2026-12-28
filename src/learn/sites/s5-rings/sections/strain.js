@@ -22,10 +22,10 @@ export default {
       idea: 'strain', title: 'The Tightest Corner', kind: 'pick', touch: ['atom'], cloud: false,
       lead: [
         { text: 'Four groups around a carbon spread as far apart as they can, about $109.5^\\circ$. In a chain nothing prevents that.', mols: { m: 'CCCC' }, cloud: false },
-        { text: 'A ring of four holds its carbons near $90^\\circ$. The electron pairs of the bonds are pushed together, so the molecule has extra energy. That extra energy is **ring strain**.', mols: { m: 'C1CCC1' }, cloud: false }
+        { text: 'A ring of four holds its carbons near $90^\\circ$. The bonding electron pairs are forced closer together, so the molecule has extra energy. That extra energy is **ring strain**.', mols: { m: 'C1CCC1' }, cloud: false }
       ],
       mols: { a: 'C1CC1CC2CCCC2' },
-      prompt: 'Which three carbons have their ring bonds squeezed closest together?',
+      prompt: 'Which three carbons have their ring bonds compressed closest together?',
       answer: { sites: ['a.C1', 'a.C2', 'a.C3'] },
       misses: [
         { when: has(/C[5-9]$/), msg: 'The ring of five has corners of about $108^\\circ$, very near the angle carbon takes in a chain. Look for a sharper corner.' },
@@ -46,7 +46,7 @@ export default {
       answer: { steps: [[{ from: 'n.S1:lp', to: 'r.C6' }, { from: 'r.C6-r.O2', to: 'r.O2' }]] },
       misses: [
         { when: p => p.arrows.some(a => ['r.C3', 'r.C4'].includes(a.to) || /r\.O1/.test(a.to)), msg: 'That opens the ring of five, which has almost no strain. Little energy would be released.' },
-        { when: p => p.arrows.some(a => a.to === 'r.C5'), msg: 'That carbon is in the strained ring, but the other ring crowds it. A nucleophile has to reach the back of the bond that breaks.' }
+        { when: p => p.arrows.some(a => a.to === 'r.C5'), msg: 'That carbon is in the strained ring, but the other ring causes steric hindrance there. A nucleophile has to reach the back of the bond that breaks.' }
       ],
       hints: ['Look for the ring with the sharpest corners.', 'Compare how easily a nucleophile can reach each of its two carbons.', 'The ion brings a pair to the less crowded carbon, and the pair of the bond that breaks stays with oxygen.'],
       reward: { text: 'Opening the ring of three released its strain. The ring of five has the same kind of bond to oxygen, but almost no strain to release.' },
@@ -96,13 +96,13 @@ export default {
         { when: p => p.sites[0] === 'a.F1', msg: 'That one is axial now. Think about what a flip does to every axial place.' },
         { when: p => !/F/.test(p.sites[0]), msg: 'The question is about the two fluorines.' }
       ],
-      hints: ['Look at which fluorine stands upright now.', 'Compare that place with the same place after the flip on the lesson card.', 'The two places on one carbon trade roles when the chair flips.'],
+      hints: ['Look at which fluorine stands upright now.', 'Compare that place with the same place after the flip on the lesson card.', 'The two positions on one carbon interconvert when the chair flips.'],
       reward: { text: 'The fluorine that pointed outward now stands upright. Both are still on the same carbon, and no bond was broken.' },
       slips: [{ payload: { sites: ['a.F1'] } }, { payload: { sites: [hydrogens(placesOf(twoF).axial)[0]] } }]
     },
     {
       idea: 'crowd', title: 'Which Chair Has Lower Energy?', kind: 'pick', touch: ['molecule'], stack: true, cloud: false,
-      lead: [{ text: 'An axial group stands beside the two axial hydrogens on its own side of the ring. They crowd each other, which raises the energy. A larger group is crowded more.', mols: { a: bromo }, mark: bromoNear, cloud: false }],
+      lead: [{ text: 'An axial group stands beside the two axial hydrogens on its own side of the ring. They sterically crowd each other, which raises the energy. A larger group experiences more steric crowding.', mols: { a: bromo }, mark: bromoNear, cloud: false }],
       mols: { a: chairOf('CC1(F)CCCCC1', { axial: ['C1'] }), b: chairOf('CC1(F)CCCCC1', { axial: ['F1'] }) },
       prompt: 'These are the two chairs of one molecule. Which one has lower energy?',
       answer: { sites: ['b.C1'], exact: true },
@@ -120,7 +120,7 @@ export default {
       prompt: 'Both groups are on the same side of this ring. Which of its two chairs has lower energy?',
       answer: { sites: ['b.C1'], exact: true },
       misses: [
-        { when: p => p.sites[0] === 'a.C1', msg: 'In that chair both groups stand upright on one side of the ring, so they also crowd each other.' },
+        { when: p => p.sites[0] === 'a.C1', msg: 'In that chair both groups stand upright on one side of the ring, so they also sterically crowd each other.' },
         { when: p => p.sites.length !== 1, msg: 'One of the two has lower energy. Mark one.' }
       ],
       hints: ['Look at which way each group points in the two chairs.', 'Compare how many upright groups stand near one another on the same side.', 'The chair whose groups all point away from the ring is crowded least.'],
@@ -138,20 +138,20 @@ export default {
         { when: () => true, msg: 'That ring carbon holds only hydrogens.' }
       ],
       hints: ['Look at the wedges to see whether the two groups are on the same side of the ring.', 'Compare the sizes of the two groups.', 'On opposite sides two corners apart, one group has to be axial, and the smaller one is crowded less.'],
-      reward: { text: `The large group is equatorial and the ${CH3} group is axial. A flip would only trade their places, and the large group would be crowded.` },
+      reward: { text: `The large group is equatorial and the ${CH3} group is axial. A flip would only exchange their positions, causing steric crowding on the large group.` },
       slips: [{ payload: { sites: ['a.C5'] } }, { payload: { sites: ['a.C10'] } }, { payload: { sites: ['a.C7'] } }]
     },
     {
       idea: 'crowd', title: 'Two Chairs Joined', kind: 'pick', touch: ['atom'], cloud: false,
       mols: { a: chairOf('CC1(C)CCC[C@]2(C)CCCC[C@@H]12') },
-      prompt: `Two of these three ${CH3} groups crowd each other. Mark the carbons of those two.`,
+      prompt: `Two of these three ${CH3} groups sterically crowd each other. Mark the carbons of those two.`,
       answer: { sites: ['a.C1', 'a.C8'], exact: true },
       misses: [
         { when: p => p.sites.includes('a.C3'), msg: `One of those ${CH3} groups is equatorial. It points away from the rest of the molecule.` },
         { when: p => p.sites.some(s => !['a.C1', 'a.C3', 'a.C8'].includes(s)), msg: `One of those is not the carbon of a ${CH3} group on a ring.` }
       ],
       hints: [`Turn the model until you see both rings from the edge, then find the ${CH3} groups.`, 'Compare which of the three stand upright, and on which side.', 'Two axial groups on the same side, two corners apart, come close to each other.'],
-      reward: { text: 'These two are both axial and on the same side. Two rings joined this way cannot flip, so the molecule cannot get rid of the crowding.' },
+      reward: { text: 'These two are both axial and on the same side. Two rings joined this way cannot flip, so the molecule cannot relieve the steric crowding.' },
       slips: [{ payload: { sites: ['a.C3', 'a.C8'] } }, { payload: { sites: ['a.C1', 'a.C7'] } }]
     }
   ]

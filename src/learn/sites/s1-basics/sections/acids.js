@@ -138,7 +138,7 @@ export default {
       mols: { a: 'CC([O-])=CC(C)=O' },
       prompt: 'This ion is a conjugate base. Draw all the arrows that move its charge from one oxygen to the other.',
       answer: { steps: [[{ from: 'a.O1:lp', to: 'a.C2-a.O1' }, { from: 'a.C2-a.C3', to: 'a.C3-a.C4' }, { from: 'a.C4-a.O2', to: 'a.O2' }]] },
-      hints: ['Start at the charge, with a lone pair on that oxygen.', 'After each arrow, compare the bonds at every carbon with four.', 'Each new bond pushes one pair along, until a pair settles on the other oxygen.'],
+      hints: ['Start at the charge, with a lone pair on that oxygen.', 'After each arrow, compare the bonds at every carbon with four.', 'Each new bond shifts one electron pair along, until a pair settles on the other oxygen.'],
       reward: { text: 'Three pairs moved along the chain, and the charge went from one end to the other. A charge spread this widely has low energy.' },
       slips: [{ payload: { arrows: [{ from: 'a.O1:lp', to: 'a.C2-a.O1' }] } }, { payload: { arrows: [{ from: 'a.O1:lp', to: 'a.O2' }] } }, { payload: { arrows: [{ from: 'a.O1:lp', to: 'a.C2-a.O1' }, { from: 'a.C2-a.C3', to: 'a.C3-a.C4' }] } }]
     },

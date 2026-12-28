@@ -14,7 +14,7 @@
 
 import katex from 'katex';
 import 'katex/contrib/mhchem';
-import { esc } from './layout.js';
+import { esc } from './escape.js';
 import { SMILES_TEX, smilesSvg } from './molecule-text.js';
 
 const SUP_MAP = {
@@ -185,6 +185,14 @@ export function renderLatexRaw(tex, displayMode = false) {
 }
 
 /**
+ * Tie punctuation to the formula it touches. The browser may break a line on either side of a formula, which left a
+ * bracket alone at the end of one line or a comma at the start of the next. `.katex` inside still wraps as usual.
+ */
+function glue(head, html, tail) {
+  return head || tail ? `<span class="math-tie">${escPlain(head)}${html}${escPlain(tail)}</span>` : html;
+}
+
+/**
  * Render a string containing plain text and `$...$` / `$$...$$` LaTeX into safe HTML.
  * Plain text is HTML-escaped; math segments are rendered inline via KaTeX + mhchem.
  * @param {string} str
@@ -198,16 +206,21 @@ export function renderMath(str) {
   const hit = cache.get('S:' + s);
   if (hit !== undefined) return hit;
 
+  // Text is held back a piece at a time, so a bracket or comma touching a formula can be tied to it (see glue()).
   let out = '';
   let last = 0;
   MATH_RE.lastIndex = 0;
   let m;
   while ((m = MATH_RE.exec(s)) !== null) {
-    if (m.index > last) out += escPlain(s.slice(last, m.index).replace(/\\\$/g, '$'));
+    const before = s.slice(last, m.index).replace(/\\\$/g, '$');
     const isDisplay = m[1] !== undefined;
     const tex = (isDisplay ? m[1] : m[2]).trim();
-    out += renderLatexRaw(tex, isDisplay);
     last = m.index + m[0].length;
+    if (isDisplay) { out += escPlain(before) + renderLatexRaw(tex, true); continue; }
+    const head = /[([“‘"'~±−-]*$/.exec(before)[0];
+    const tail = /^(?:[,.;:!?)\]”’"'%]+|-)?/.exec(s.slice(last))[0];
+    last += tail.length;
+    out += escPlain(before.slice(0, before.length - head.length)) + glue(head, renderLatexRaw(tex, false), tail);
   }
   if (last < s.length) out += escPlain(s.slice(last).replace(/\\\$/g, '$'));
 

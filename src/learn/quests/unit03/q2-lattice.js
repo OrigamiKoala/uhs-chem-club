@@ -213,7 +213,7 @@ export const STAGES = [
       see: 'four-solids',
       parts: [
         { title: 'Four Kinds of Solid', body: 'The four kinds of solid are molecular (separate molecules), ionic (ions), metal (positive ions in free-moving electrons), and covalent network (atoms covalently bonded throughout). The melting point is the temperature where a solid melts into a liquid.' },
-        { title: 'Heat', body: 'Heat makes particles shake about their places. Watch each block\'s picture as the plate warms.' }
+        { title: 'Heat', body: 'Heat makes particles vibrate about their positions. Watch each block\'s picture as the plate warms.' }
       ],
       body: 'The four kinds of solid are molecular (separate molecules), ionic (ions), metal (positive ions in free-moving electrons), and covalent network (atoms covalently bonded throughout). The melting point is the temperature where a solid melts into a liquid.'
     },
@@ -233,7 +233,7 @@ export const STAGES = [
     }),
     hints: [
       'Drag the blocks onto the hotplate and turn up the heat dial; each block shows MOLTEN once it reaches its melting point.',
-      'At one plate temperature, compare how hard the particles in each picture shake, and which block has separate small groups.',
+      'At one plate temperature, compare how strongly the particles in each picture vibrate, and which block has separate small groups.',
       'Melting frees particles from each other, so look at what holds neighboring particles together in each block.'
     ],
     check(state) {

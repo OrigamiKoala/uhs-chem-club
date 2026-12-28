@@ -225,7 +225,7 @@ function make(state, f) {
   const contents = {};
   for (const [sym, n] of Object.entries(dock.counts)) {
     const heap = f.props.heaps?.[sym];
-    if (!heap) return { noop: `No supply feeds ${nameOf(sym)}, so this maker cannot make that molecule.` };
+    if (!heap) return { noop: `No source supplies ${nameOf(sym)}, so this maker cannot make that molecule.` };
     if (heapLeft(state, heap, sym) < n) {
       return { noop: `The ${nameOf(sym)} supply holds too few for another.` };
     }
@@ -238,7 +238,7 @@ function make(state, f) {
 /** "Weigh" with atoms on the pan: a row of molecules made against what the pan weighs, so a change shows. */
 function weighAtoms(state, f) {
   const read = panRead(state, f.props.pan);
-  if (!read.ids.length) return { noop: 'There is nothing on the scale to weigh.' };
+  if (!read.ids.length) return { noop: 'There is nothing on the balance to measure.' };
   return { x: read.molecules.length, y: read.weight, label: `${read.molecules.length} made` };
 }
 
@@ -319,7 +319,7 @@ function paintLedger(ctx, f, state, b) {
   const rows = ledgerOf(state, f.props.pan);
   const size = Math.max(8, Math.round(2.4 * sc));
   if (!rows.length) {
-    plateText(ctx, 'nothing on the pan', b.x0 + 2 * sc, b.y0 + (b.y1 - b.y0) * 0.62, { size, color: PLATE_COLORS.dim });
+    plateText(ctx, 'balance pan empty', b.x0 + 2 * sc, b.y0 + (b.y1 - b.y0) * 0.62, { size, color: PLATE_COLORS.dim });
     return;
   }
   const room = (b.y1 - b.y0) - 6 * sc;

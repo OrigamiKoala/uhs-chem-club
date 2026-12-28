@@ -1,13 +1,15 @@
 /**
  * transmission.js — Diegetic comms transmission component.
  *
- * Displays a CRT inset showing the Vess silhouette / analog static raster,
+ * Displays an inset of Vess at the comms station (a rendered video at 3D On, a pixel portrait at 3D Off),
  * with typewriter-printed transmission copy and subtle radio murmur audio.
  * Clicking/tapping skips typing immediately.
  */
 
 import { soundscape } from '../audio/soundscape.js';
 import { mountPixelCanvas } from '../pixel/player.js';
+import { loopHtml } from './loop-video.js';
+import { tierManager } from '../three/tier.js';
 import { hasMath, renderMath, stripMath } from './math.js';
 
 export function createTransmissionElement(opts = {}) {
@@ -36,10 +38,11 @@ export function createTransmissionElement(opts = {}) {
     container.style.borderLeftColor = accentColor;
   }
 
+  // The two videos lie on each other; the stylesheet shows the speaking one until the line has finished printing.
+  const film = tierManager.is3D();
   container.innerHTML = `
     <div class="transmission-crt">
-      <canvas class="transmission-canvas" width="32" height="32" aria-hidden="true"></canvas>
-      <div class="transmission-raster" aria-hidden="true"></div>
+      ${film ? loopHtml('vess-idle', 'transmission-video') + loopHtml('vess-talk', 'transmission-video transmission-talk') : '<canvas class="transmission-canvas" width="64" height="48" aria-hidden="true"></canvas>'}
     </div>
     <div class="transmission-body">
       <div class="transmission-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
@@ -109,11 +112,7 @@ export function createTransmissionElement(opts = {}) {
     }, interval);
   }
 
-  crtPlayer = mountPixelCanvas(crtCanvas, 'vess_transmission', {
-    loop: true,
-    getOpts: () => ({ speaking: !isDone })
-  });
-
+  if (crtCanvas) crtPlayer = mountPixelCanvas(crtCanvas, 'vess_transmission', { loop: true, getOpts: () => ({ speaking: !isDone }) });
   startTyping();
 
   function update(newOpts = {}) {
@@ -143,12 +142,7 @@ export function createTransmissionElement(opts = {}) {
     }
     if (newOpts.text !== undefined && newOpts.text !== currentText) {
       currentText = newOpts.text;
-      crtPlayer = mountPixelCanvas(crtCanvas, 'vess_transmission', {
-    loop: true,
-    getOpts: () => ({ speaking: !isDone })
-  });
-
-  startTyping();
+      startTyping();
     }
   }
 

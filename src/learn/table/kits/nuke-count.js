@@ -406,7 +406,7 @@ registerPiece('nshield', {
 /**
  * Two sealed drums on a deck. `drums`: `[{ name, temp, o2, hot }]`, `hot` drums hold decaying ore. A tap on a drum looks inside its wall.
  */
-export function ndrumFixture(id, at, { drums, deck = 9, w = 96, h = 46, title: ttl = 'Sealed drums' } = {}) {
+export function ndrumFixture(id, at, { drums, deck = 9, w = 96, h = 46, title: ttl = 'Sealed samples' } = {}) {
   return {
     id, kind: 'ndrum', label: ttl, at: { ...at }, size: { w, h }, noRun: true,
     dials: { look: { min: 0, max: drums.length, step: 1, value: 0, label: 'Look inside' } },

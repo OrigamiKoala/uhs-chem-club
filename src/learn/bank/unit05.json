@@ -4,7 +4,7 @@
     {
       "id": "q1-flow#0",
       "quest": "q1-flow",
-      "question": "Two identical copper blocks at $90^\\circ\\text{C}$ and $30^\\circ\\text{C}$ are placed in contact inside an insulated box. At what temperature do both blocks finish?",
+      "question": "Two identical copper blocks at $90^\\circ\\text{C}$ and $30^\\circ\\text{C}$ are placed in contact inside an insulated container. At what temperature do both blocks finish?",
       "options": [
         {
           "id": "a",
@@ -71,11 +71,11 @@
     {
       "id": "q1-flow#3",
       "quest": "q1-flow",
-      "question": "Why can a 1000 g pot of water at $50^\\circ\\text{C}$ melt more ice than a 10 g iron nail at $200^\\circ\\text{C}$?",
+      "question": "Why can a 1000 g beaker of water at $50^\\circ\\text{C}$ melt more ice than a 10 g iron nail at $200^\\circ\\text{C}$?",
       "options": [
         {
           "id": "a",
-          "label": "The pot holds far more particles, so it has far more energy to give up in total"
+          "label": "The beaker of water holds far more particles, so it has far more thermal energy to transfer in total"
         },
         {
           "id": "b",
@@ -184,7 +184,7 @@
     {
       "id": "q2-calorimetry#3",
       "quest": "q2-calorimetry",
-      "question": "In a coffee-cup calorimeter, 0.020 mol of a salt dissolves and absorbs 520 J from the bath. How much heat is absorbed per mole?",
+      "question": "In a constant-pressure calorimeter, 0.020 mol of a salt dissolves and absorbs 520 J from the water bath. How much heat is absorbed per mole?",
       "options": [
         {
           "id": "a",
@@ -209,7 +209,7 @@
     {
       "id": "q2-calorimetry#4",
       "quest": "q2-calorimetry",
-      "question": "A student runs an exothermic neutralisation in a thin metal beaker instead of an insulated cup. How does the calculated heat compare with the true value?",
+      "question": "A student runs an exothermic neutralisation in a thin metal beaker instead of an insulated calorimeter. How does the calculated heat compare with the true value?",
       "options": [
         {
           "id": "a",
@@ -1044,7 +1044,7 @@
         {
           "id": "q1-flow#b2",
           "quest": "q1-flow",
-          "question": "A 5 g iron nail at $300^\\circ\\text{C}$ and a 2,000 g tank of water at $40^\\circ\\text{C}$ are each pressed against a large block of ice. Which melts more ice?",
+          "question": "A 5 g iron nail at $300^\\circ\\text{C}$ and a 2,000 g vessel of water at $40^\\circ\\text{C}$ are each pressed against a large block of ice. Which melts more ice?",
           "options": [
             {
               "id": "a",
@@ -1052,7 +1052,7 @@
             },
             {
               "id": "b",
-              "label": "The tank, because it can pass on far more energy"
+              "label": "The vessel of water, because it can transfer far more energy"
             },
             {
               "id": "c",
@@ -1064,14 +1064,14 @@
             }
           ],
           "answer": "b",
-          "explanation": "Temperature tells how fast the particles move, not how much energy there is. The tank is cooler but holds far more material, so it passes on far more energy as heat before it has cooled to $0^\\circ\\text{C}$."
+          "explanation": "Temperature tells how fast the particles move, not how much energy there is. The vessel of water is cooler but holds far more material, so it transfers far more energy as heat before it has cooled to $0^\\circ\\text{C}$."
         }
       ],
       "worked": {
         "id": "q1-flow#w",
         "quest": "q1-flow",
         "title": "A Hot Block Meets a Cold One",
-        "setup": "100 g of water at $80^\\circ\\text{C}$ is poured into 100 g of water at $20^\\circ\\text{C}$ in an insulated cup. (c = 4.18 $\\text{J}/(\\text{g}\\cdot\\text{K})$.) Find the final temperature.",
+        "setup": "100 g of water at $80^\\circ\\text{C}$ is mixed with 100 g of water at $20^\\circ\\text{C}$ in an insulated calorimeter. (c = 4.18 $\\text{J}/(\\text{g}\\cdot\\text{K})$.) Find the final temperature.",
         "steps": [
           {
             "say": "By symmetry, what final temperature do equal masses of the same liquid reach?",
@@ -1103,7 +1103,7 @@
             "explain": "q = $100 \\times 4.18 \\times 30$ = 12 540 J. The two agree, so no heat was lost to the surroundings."
           },
           {
-            "say": "Now the cold cup holds 200 g at $20^\\circ\\text{C}$. Heat lost by the 100 g hot water equals heat gained by the cold water, so 100(80 − T) = 200(T − 20). What is T?",
+            "say": "Now the calorimeter holds 200 g of cold water at $20^\\circ\\text{C}$. Heat lost by the 100 g hot water equals heat gained by the cold water, so 100(80 − T) = 200(T − 20). What is T?",
             "kind": "number",
             "answer": 40,
             "calc": "(100*80+200*20)/300",
@@ -1126,7 +1126,7 @@
               },
               {
                 "id": "c",
-                "label": "Heat is lost to the cup"
+                "label": "Heat is lost to the calorimeter"
               }
             ],
             "answer": "a",
@@ -1194,7 +1194,7 @@
         "id": "q2-calorimetry#w",
         "quest": "q2-calorimetry",
         "title": "Which Metal Is It?",
-        "setup": "A 50.0 g piece of metal at $100.0^\\circ\\text{C}$ is dropped into 100.0 g of water at $20.0^\\circ\\text{C}$ in an insulated cup. The temperature settles at $23.5^\\circ\\text{C}$. Find the specific heat capacity of the metal and identify it. (c of water = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$)",
+        "setup": "A 50.0 g sample of metal at $100.0^\\circ\\text{C}$ is placed into 100.0 g of water at $20.0^\\circ\\text{C}$ in an insulated calorimeter. The temperature settles at $23.5^\\circ\\text{C}$. Find the specific heat capacity of the metal and identify it. (c of water = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$)",
         "steps": [
           {
             "say": "By how much does the water warm?",
@@ -1246,7 +1246,7 @@
               }
             ],
             "answer": "a",
-            "hint": "The cup is insulated.",
+            "hint": "The calorimeter is insulated.",
             "explain": "No heat escapes, so all the heat the metal lost went into the water."
           },
           {
@@ -1803,7 +1803,7 @@
             "explain": "The total is positive, so the reaction is spontaneous even though the system entropy falls."
           }
         ],
-        "finish": "A system can lose entropy if it passes enough heat to the surroundings. The total decides."
+        "finish": "A system can lose entropy if it passes enough heat to the surroundings. The total entropy change determines spontaneity."
       }
     },
     "q7-gibbs": {

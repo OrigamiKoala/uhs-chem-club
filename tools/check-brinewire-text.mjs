@@ -84,7 +84,7 @@ for (const q of UNIT_10.quests) {
     const t0 = states[0];
     const rects = [
       ...Object.values(t0.fixtures).map(f => ({ id: f.id, x0: f.at.x - f.size.w / 2, y0: f.at.y - f.size.h / 2, x1: f.at.x + f.size.w / 2, y1: f.at.y + f.size.h / 2, f })),
-      ...Object.values(t0.zones?.slots || {}).filter(z => z.size).map(z => ({ id: `slot ${z.id}`, x0: z.at.x - z.size.w / 2, y0: z.at.y - z.size.h / 2, x1: z.at.x + z.size.w / 2, y1: z.at.y + z.size.h / 2 }))
+      ...Object.values(t0.zones?.slots || {}).filter(z => z.size && z.id !== st.choice?.slot).map(z => ({ id: `slot ${z.id}`, x0: z.at.x - z.size.w / 2, y0: z.at.y - z.size.h / 2, x1: z.at.x + z.size.w / 2, y1: z.at.y + z.size.h / 2 }))
     ];
     for (let a = 0; a < rects.length; a++) {
       const A = rects[a];

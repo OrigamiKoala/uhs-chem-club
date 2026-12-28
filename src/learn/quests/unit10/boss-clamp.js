@@ -25,7 +25,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { session } from '../../../session.js';
 import {
-  cellTable, selectorFixture, plaqueFixture, tag, pieceIn, dialValue, voltText, boardFixture, electrodePiece, hideDials
+  cellTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, voltText, boardFixture, electrodePiece, hideDials
 } from '../../table/kits/cell.js';
 import { dipFixture, stripPiece, triedIn } from '../../table/kits/cell-dip.js';
 import { galvFixture, galvRead } from '../../table/kits/cell-galv.js';
@@ -123,7 +123,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     id: 'p1-rank',
-    title: 'Phase 1 · The Dip Rack',
+    title: 'Phase 1 · Activity Series',
     prompt: 'Which of iron, nickel, tin and silver loses electrons most easily, and which least?',
     widget,
     table: (() => {
@@ -177,16 +177,18 @@ export const STAGES = [
   {
     id: 'p2-anode',
     title: 'Phase 2 · The Open Cell',
+    choice: { slot: 'ans', options: ['left', 'right'] },
     prompt: 'Which strip is the anode of this magnesium–silver cell?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 46 }, { left: P2.left, right: P2.right, link: 'fixed', ammeter: true });
       return cellTable({
-        fixtures: [
-          g.fixture,
-          hideDials(selectorFixture('pick', 'The anode is', { x: 132, y: 38 }, { options: ['The left strip', 'The right strip', ' '], start: 3, w: 84, list: true }))
+        fixtures: [g.fixture],
+        pieces: [
+          note('left', 'The left strip (Ag)', { x: 132, y: 34 }),
+          note('right', 'The right strip (Mg)', { x: 132, y: 52 })
         ],
-        zones: { slots: g.slots }
+        zones: { slots: [...g.slots, { id: 'ans', label: 'Answer', at: { x: 132, y: 74 }, size: { w: 46, h: 14 } }] }
       }, { w: 178, h: 100 });
     })(),
     foes: CLAMP_FOE,
@@ -196,17 +198,17 @@ export const STAGES = [
       intent: 'The Clamp clips a magnesium strip and a silver strip into a pair of beakers.'
     },
     hints: [
-      'Look at the ammeter needle and its LEFT/RIGHT label after pressing Run.',
+      'Look at the ammeter pointer and its LEFT/RIGHT label after pressing Run.',
       'Look at which way the ammeter points, and what its label says that direction means.',
       'The ammeter tells which beaker the electrons move toward, so they left through the other strip.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 3) return { ok: false, notYet: true, msg: 'Tap a strip on the Model first.' };
-      const want = P2_ANODE === P2.left ? 1 : 2;
-      if (v === want) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a strip first.' };
+      const want = P2_ANODE === P2.left ? 'left' : 'right';
+      if (card.id === want) return { ok: true };
       const r = galvRead(state.table, 'rig');
-      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press Run to read the ammeter.' };
+      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press "Run" to read the ammeter.' };
       return { ok: false, msg: `The ammeter pointed ${r.I > 0 ? 'right' : 'left'} and read ${fmt(Math.abs(r.I), 2)} A.` };
     },
     get reward() {
@@ -282,13 +284,18 @@ export const STAGES = [
   {
     id: 'p4-bar',
     title: 'Phase 4 · The Zinc Beakers',
+    choice: { slot: 'ans', options: ['left', 'right'] },
     prompt: 'In this zinc cell (0.010 M vs 1.0 M), which electrode do electrons leave?',
     widget,
     table: cellTable({
       fixtures: [
-        ccFixture('cc', { x: 49, y: 36 }, { ...P4, names: ['Left', 'Right'], title: 'Zinc cell' }),
-        hideDials(selectorFixture('pick', 'Electrons leave', { x: 138, y: 42 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 76, list: true }))
-      ]
+        ccFixture('cc', { x: 49, y: 36 }, { ...P4, names: ['Left', 'Right'], title: 'Zinc cell' })
+      ],
+      pieces: [
+        note('left', 'The left electrode (0.010 M)', { x: 132, y: 34 }),
+        note('right', 'The right electrode (1.0 M)', { x: 132, y: 52 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 132, y: 74 }, size: { w: 46, h: 14 } }] }
     }, { w: 180, h: 110 }),
     foes: CLAMP_FOE,
     encounter: {
@@ -297,18 +304,18 @@ export const STAGES = [
       intent: 'The Clamp stands two beakers of zinc salt at different concentrations and joins them with a wire.'
     },
     hints: [
-      'Look at the ammeter needle and the concentration printed under each beaker after pressing Run.',
+      'Look at the ammeter pointer and the concentration printed under each beaker after pressing Run.',
       'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
-      'The ammeter needle points toward the beaker receiving electrons, so they leave the other electrode.'
+      'The ammeter pointer points toward the beaker receiving electrons, so they leave the other electrode.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 3) return { ok: false, notYet: true, msg: 'Tap an electrode on the Model first.' };
-      const want = concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves === 'left' ? 1 : 2;
-      if (v === want) return { ok: true };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an electrode first.' };
+      const want = concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves;
+      if (card.id === want) return { ok: true };
       const r = ccRead({ fixtures: state.table.fixtures }, 'cc');
-      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press Run to read the ammeter.' };
-      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the meter pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
+      if (!r.ran) return { ok: false, msg: 'The cell has not been run yet; press "Run" to read the ammeter.' };
+      return { ok: false, msg: `The meter read ${fmt(r.V, 3)} V and the pointer swung toward the ${r.needle > 0 ? 'right' : 'left'} electrode.` };
     },
     get reward() {
       const c = concCellRead(P4.metal, P4.cLeft, P4.cRight);
@@ -337,7 +344,7 @@ export const STAGES = [
     encounter: {
       species: 'the clamp',
       act: 'Commit Mass',
-      intent: 'The Clamp pushes 1.50 A through a copper pool: find how much copper it plates.'
+      intent: 'The Clamp drives 1.50 A through a copper pool: find how much copper it plates.'
     },
     hints: [
       'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
@@ -390,9 +397,9 @@ attachScenes(STAGES, {
   demos: {}, foe: true,
   own: {
     0: { rect: { x: 152, y: 56, w: 46, h: 52 } },
-    1: { rect: { x: 132, y: 74, w: 84, h: 42 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (Ag)', 'Right (Mg)'] } },
+    1: { rect: { x: 132, y: 66, w: 84, h: 48 } },
     2: { rect: { x: 76, y: 77, w: 144, h: 30 } },
-    3: { rect: { x: 89, y: 90, w: 172, h: 36 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (0.010 M)', 'Right (1.0 M)'] } },
+    3: { rect: { x: 89, y: 90, w: 172, h: 36 } },
     4: { rect: { x: 92, y: 94, w: 178, h: 36 } }
   }
 });
@@ -429,18 +436,18 @@ const dipAll = P1_METALS.flatMap(ion => P1_METALS.filter(m => m !== ion).map(m =
 
 export const SOLUTIONS = [
   [...dipAll, ...P1_WANT.map((m, i) => put(`s-${m}`, `rail:${i}`))],
-  [run('rig'), dial('pick', 'value', P2_ANODE === P2.left ? 1 : 2)],
+  [run('rig'), put(P2_ANODE === P2.left ? 'left' : 'right', 'slot:ans')],
   [put('e-ag', 'slot:board.seat'), put('e-fe', 'slot:board.seat'), typed('e', fmt(P3_WANT, 2))],
-  [run('cc'), dial('pick', 'value', concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves === 'left' ? 1 : 2)],
+  [run('cc'), put(concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves, 'slot:ans')],
   [dial('sup', 'cur', 2), dial('sup', 'time', 2), run('sup'), typed('g', fmt(faradayMass(P5.I, P5.minutes * 60, P5.metal), 2))]
 ];
 
 /** A plausible wrong answer per phase. Each must be refused, and must say why. */
 export const MISSES = [
   [dip('fe', 'ni'), ...['ni', 'fe', 'sn', 'ag'].map((m, i) => put(`s-${m}`, `rail:${i}`))],
-  [run('rig'), dial('pick', 'value', P2_ANODE === P2.left ? 2 : 1)],
+  [run('rig'), put(P2_ANODE === P2.left ? 'right' : 'left', 'slot:ans')],
   [typed('e', '-1.24')],
-  [run('cc'), dial('pick', 'value', concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves === 'left' ? 2 : 1)],
+  [run('cc'), put(concCellRead(P4.metal, P4.cLeft, P4.cRight).leaves === 'left' ? 'right' : 'left', 'slot:ans')],
   [typed('g', '0.0102')]
 ];
 

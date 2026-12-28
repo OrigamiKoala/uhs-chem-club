@@ -248,8 +248,15 @@ export const SPECIES = Object.freeze({
   'Na+':  { text: 'Na⁺',     comp: { Na: 1 }, charge: 1 },
   SO4:    { text: 'SO₄²⁻',   comp: { S: 1, O: 4 }, charge: -2 },
   NO3:    { text: 'NO₃⁻',    comp: { N: 1, O: 3 }, charge: -1 },
+  NO:     { text: 'NO',      comp: { N: 1, O: 1 }, charge: 0 },
+  CO2:    { text: 'CO₂',     comp: { C: 1, O: 2 }, charge: 0 },
   MnO4:   { text: 'MnO₄⁻',   comp: { Mn: 1, O: 4 }, charge: -1 },
+  MnO2:   { text: 'MnO₂',    comp: { Mn: 1, O: 2 }, charge: 0 },
   'Mn2+': { text: 'Mn²⁺',    comp: { Mn: 1 }, charge: 2 },
+  'OH-':  { text: 'OH⁻',     comp: { O: 1, H: 1 }, charge: -1 },
+  'ClO-': { text: 'ClO⁻',    comp: { Cl: 1, O: 1 }, charge: -1 },
+  Cr2O7:  { text: 'Cr₂O₇²⁻', comp: { Cr: 2, O: 7 }, charge: -2 },
+  'Cr3+': { text: 'Cr³⁺',    comp: { Cr: 1 }, charge: 3 },
   AgCl:   { text: 'AgCl',    comp: { Ag: 1, Cl: 1 }, charge: 0 },
   NaCl:   { text: 'NaCl',    comp: { Na: 1, Cl: 1 }, charge: 0 },
   NaOH:   { text: 'NaOH',    comp: { Na: 1, O: 1, H: 1 }, charge: 0 },
@@ -307,6 +314,34 @@ export function balanceAcidHalf(left, right) {
   const q = side => Object.entries(half[side]).reduce((s, [id, k]) => s + SPECIES[id].charge * k, 0);
   const dq = q('left') - q('right');
   if (dq > 0) half.eLeft = dq; else if (dq < 0) half.eRight = -dq;
+  return half;
+}
+
+/**
+ * Solve the basic-solution half-reaction: balance in acid first, then add OH⁻ to both sides for every H⁺
+ * (turning H⁺ + OH⁻ into H₂O), and cancel excess H₂O from both sides.
+ */
+export function balanceBaseHalf(left, right) {
+  const half = balanceAcidHalf(left, right);
+  const hL = half.left['H+'] || 0;
+  const hR = half.right['H+'] || 0;
+  if (hL > 0) {
+    delete half.left['H+'];
+    half.left.H2O = (half.left.H2O || 0) + hL;
+    half.right['OH-'] = (half.right['OH-'] || 0) + hL;
+  }
+  if (hR > 0) {
+    delete half.right['H+'];
+    half.right.H2O = (half.right.H2O || 0) + hR;
+    half.left['OH-'] = (half.left['OH-'] || 0) + hR;
+  }
+  const wMin = Math.min(half.left.H2O || 0, half.right.H2O || 0);
+  if (wMin > 0) {
+    half.left.H2O -= wMin;
+    half.right.H2O -= wMin;
+    if (half.left.H2O === 0) delete half.left.H2O;
+    if (half.right.H2O === 0) delete half.right.H2O;
+  }
   return half;
 }
 

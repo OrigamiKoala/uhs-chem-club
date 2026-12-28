@@ -18,7 +18,7 @@
 }
 
 .info-doc {
-  max-width: 42rem;
+  max-width: 38rem;
   margin: 0 auto;
   font-size: var(--fs-headline);
   line-height: 1.72;
@@ -137,3 +137,7 @@
   .info-doc h1 { font-size: var(--fs-display-lg); }
   .info-doc h2 { font-size: var(--fs-heading); margin-top: 2.5rem; }
 }
+
+/* An outside link's arrow, and any comma after it, stay beside its last word (ui/markdown.js). */
+.md-tie { white-space: nowrap; }
+.md-tie > a { white-space: normal; }

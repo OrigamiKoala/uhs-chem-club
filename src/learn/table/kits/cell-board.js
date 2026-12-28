@@ -12,7 +12,7 @@
  */
 
 import * as THREE from 'three';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import { roundedSlab } from '../../engine/table-props.js';
 import { metalTint } from '../../engine/lab-props.js';
 import { registerFixture, registerPiece } from './cell-registry.js';
@@ -32,7 +32,7 @@ function font(ctx, size, weight = 500) { ctx.font = `${weight} ${Math.max(6, siz
 export function put(ctx, s, x, y, size, { color = TEXT, align = 'center', weight = 500, maxW = null } = {}) {
   font(ctx, size, weight);
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
-  if (maxW) ctx.fillText(s, x, y, maxW); else ctx.fillText(s, x, y);
+  if (maxW) fillFit(ctx, s, x, y, maxW); else ctx.fillText(s, x, y);
 }
 
 /** Ink of each metal's bar, for the flat face. */

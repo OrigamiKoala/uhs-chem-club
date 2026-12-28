@@ -10,7 +10,7 @@
  */
 
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
-import { PLATE_COLORS } from '../../engine/plates.js';
+import { PLATE_COLORS, fillFit } from '../../engine/plates.js';
 import {
   arrowsOf, readOf, finderLight, addressOfFinder, magnetRead, wellRead, reachPm, rowOf, mlOf, fmtMl, groundConfig, LADDER, capacityOf, fmtMs, zOf, symbolOf, findRoom, addressOfToken, pairsLayout
 } from './shells-read.js';
@@ -35,7 +35,7 @@ function say(ctx, text, x, y, size, o = {}) {
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';
   ctx.fillStyle = o.color || PLATE_COLORS.text;
-  if (o.maxW) ctx.fillText(text, x, y, o.maxW); else ctx.fillText(text, x, y);
+  if (o.maxW) fillFit(ctx, text, x, y, o.maxW); else ctx.fillText(text, x, y);
 }
 
 /** An arrow standing in a box: a shaft with its head, up or down. */
@@ -433,7 +433,7 @@ function paintFinder(ctx, f, state, b) {
   const parts = [];
   for (const k of ['n', 'l', 'ml']) if (f.dials[k] || f.props.fixed?.[k] != null) parts.push(`${k} ${k === 'ml' ? fmtMl(a.ml) : a[k]}`);
   if (f.dials.ms) parts.push(`ms ${a.ms > 0 ? '+1/2' : '-1/2'}`);
-  say(ctx, parts.join('   '), F.x(f.size.w / 2), F.y(f.size.h - 3.2), F.size(2.5, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
+  say(ctx, parts.join('   '), F.x(f.size.w / 2), F.y(f.size.h - 2), F.size(2.5, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
 }
 
 /**

@@ -68,7 +68,7 @@ const tile = (kind, label, [x, y]) => ({ id: kind, kind, label, at: { x, y } });
 const PAIR = (at) => tile('pairs', 'Pair', at);
 const LIFT = (at) => tile('lift', 'Lift Out', at);
 const GAUGE = (at) => tile('gauge', 'Length Meter', at);
-const STAMP = (at) => tile('fcstamp', 'Charge Reader', at);
+const STAMP = (at) => tile('fcstamp', 'Formal-charge meter', at);
 const MARK = (at) => tile('mark', 'Mark', at);
 
 /** One stage's table: its slates (`[id, molecule, cx, cy, size, prefill?]`), the pieces on top and any extra furniture. */
@@ -306,7 +306,7 @@ export const STAGES = [
       ['b', 'CO2', 52, 39, 60, DRAWINGS.CO2_triple]
     ], { bounds: { w: 92, h: 56 }, pieces: [STAMP([11, 27])], markable: 'co2-pick', layout: 'as-drawn' }),
     hints: [
-      'Drag the Charge Reader onto the atoms of both structures to compare their formal charges, then click the better structure.',
+      'Drag the Formal-charge meter onto the atoms of both structures to compare their formal charges, then click the better structure.',
       'Compare the formal charges on the oxygens in the two-double-bond structure with those in the triple-and-single-bond structure.',
       'Every atom has an octet in both structures, so the one whose formal charges are all zero is more stable.'
     ],
@@ -337,7 +337,7 @@ export const STAGES = [
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([['a', 'SCN', 42, 35, 76]], { bounds: { w: 84, h: 50 }, pieces: [PAIR([20, 9]), LIFT([42, 9]), STAMP([64, 9])], layout: 'as-drawn' }),
     hints: [
-      'Finish a valid structure with the Pair piece, then drag the Charge Reader onto each atom to see where the −1 sits.',
+      'Finish a valid structure with the Pair piece, then drag the Formal-charge meter onto each atom to see where the −1 sits.',
       'Try a second valid arrangement of bonds and compare which atom gets the −1 formal charge.',
       'Check the electronegativities printed on the plate: the more electronegative atom should carry the −1.'
     ],

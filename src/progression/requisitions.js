@@ -272,7 +272,7 @@ export const REQUISITIONS = [
   {
     id: 'quarters_tallow_jar',
     kind: 'quarters',
-    name: 'Tallow Specimen Jar',
+    name: 'Tallow Specimen Vial',
     line: 'Sealed glass cylinder of coarse sodium chloride precipitate.',
     finish: 'brass',
     source: { commendation: 'tallow_surveyed' },
@@ -292,7 +292,7 @@ export const REQUISITIONS = [
   {
     id: 'quarters_ligar_jar',
     kind: 'quarters',
-    name: 'Ligar Specimen Jar',
+    name: 'Ligar Specimen Vial',
     line: 'Glass ampoule holding powdered basalt and crushed olivine.',
     finish: 'brass',
     source: { commendation: 'ligar_surveyed' },

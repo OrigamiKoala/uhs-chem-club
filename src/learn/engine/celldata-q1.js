@@ -9,9 +9,9 @@
  * the usual rules (oxygen -2, hydrogen +1, alkali metals +1, chlorine -1 away from oxygen, an element on its own 0).
  */
 
-import { SPECIES, oxNumber, oxStates, ledgerRows, balanceAcidHalf, matchElectrons } from './celldata.js';
+import { SPECIES, oxNumber, oxStates, ledgerRows, balanceAcidHalf, balanceBaseHalf, matchElectrons } from './celldata.js';
 
-export { ledgerRows, balanceAcidHalf, matchElectrons, SPECIES };
+export { ledgerRows, balanceAcidHalf, balanceBaseHalf, matchElectrons, SPECIES };
 
 /** An oxidation number as the probe prints it: a plus sign, a true minus, a plain zero. */
 export const oxText = n => (n === 0 ? '0' : n > 0 ? `+${n}` : `−${-n}`);
@@ -120,15 +120,19 @@ export function windowCharge(id, side) {
 
 /* ------------------------------------------------------------------ halves (stages 3, 4, 6, 7) */
 
-/** A half as the ledger holds it, from the main species, balanced in acid by the planner. */
+/** A half as the ledger holds it, from the main species, balanced in acid or base by the planner. */
 export const targetHalf = (left, right) => balanceAcidHalf(left, right);
+export const targetBaseHalf = (left, right) => balanceBaseHalf(left, right);
 
 export const HALF = Object.freeze({
-  zn:  () => targetHalf({ Zn: 1 }, { 'Zn2+': 1 }),
-  cu:  () => targetHalf({ 'Cu2+': 1 }, { Cu: 1 }),
-  al:  () => targetHalf({ Al: 1 }, { 'Al3+': 1 }),
-  mn:  () => targetHalf({ MnO4: 1 }, { 'Mn2+': 1 }),
-  fe:  () => targetHalf({ 'Fe2+': 1 }, { 'Fe3+': 1 })
+  zn:      () => targetHalf({ Zn: 1 }, { 'Zn2+': 1 }),
+  cu:      () => targetHalf({ 'Cu2+': 1 }, { Cu: 1 }),
+  al:      () => targetHalf({ Al: 1 }, { 'Al3+': 1 }),
+  mn:      () => targetHalf({ MnO4: 1 }, { 'Mn2+': 1 }),
+  fe:      () => targetHalf({ 'Fe2+': 1 }, { 'Fe3+': 1 }),
+  no3:     () => targetHalf({ NO3: 1 }, { NO: 1 }),
+  mnBase:  () => targetBaseHalf({ MnO4: 1 }, { MnO2: 1 }),
+  cloBase: () => targetBaseHalf({ 'ClO-': 1 }, { 'Cl-': 1 })
 });
 
 /** A half with its electrons taken off: the species a student starts from. */

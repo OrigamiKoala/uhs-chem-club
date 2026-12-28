@@ -14,7 +14,7 @@ import './heat-tour.js';
 const FIXTURES = {
   'ph:phflask': {
     title: 'Flask', dials: false,
-    text: 'The window shows a few of the particles dissolved in this flask.'
+    text: 'The particle view shows a few of the particles dissolved in this flask.'
   },
   'ph:phrig': {
     title: 'Expression board', dials: false,
@@ -23,7 +23,7 @@ const FIXTURES = {
 };
 
 const PIECES = {
-  phmeter: ['pH meter', 'Drag the meter into the seat under a flask to read its pH.'],
+  phmeter: ['pH meter', 'Drag the meter into the slot under a flask to read its pH.'],
   // Cards get no step: dragging a card into a slot is taught in the first world, and a single pick is made from the choice bar.
 };
 

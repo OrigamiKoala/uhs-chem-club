@@ -84,8 +84,8 @@ export async function checkBrinewireQ6({ ok, fail }) {
     holds(!r.ok && /\d mg/.test(r.msg || '') && /strip/.test(r.msg), `stage 1 setting ${v},${d} is not refused with a strip reading (${r.msg})`);
   }
   holds(run(0, []).notYet, 'stage 1 without a run is not an answer');
-  holds(run(1, [go('sup'), dial('pick', 'value', 1)]).ok && !run(1, [go('sup'), dial('pick', 'value', 2)]).ok, 'stage 2 grading');
-  holds(/silvery liquid/.test(run(1, [dial('sup', 'dir', 2), go('sup'), dial('pick', 'value', 1)]).msg), 'stage 2 refusal names the product and the electrode');
+  holds(run(1, [go('sup'), put('left', 'slot:ans')]).ok && !run(1, [go('sup'), put('right', 'slot:ans')]).ok, 'stage 2 grading');
+  holds(/silvery liquid/.test(run(1, [dial('sup', 'dir', 2), go('sup'), put('left', 'slot:ans')]).msg), 'stage 2 refusal names the product and the electrode');
   const rank = (a) => a.map((id, i) => put(id, `rail:${i}`));
   const three = [dial('sup', 'sel', 1), go('sup'), dial('sup', 'sel', 2), go('sup'), dial('sup', 'sel', 3), go('sup')];
   holds(run(2, rank(['r2', 'r1', 'r3'])).ok, 'stage 3: a correct rank must be accepted without every run made');

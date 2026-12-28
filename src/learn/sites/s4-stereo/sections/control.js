@@ -175,7 +175,7 @@ export default {
       misses: [
         { when: { choice: 'warm' }, msg: 'There protons go back and forth, so mostly the enolate with more carbon groups is present. The new carbon would join the branched side.' },
         { when: { choice: 'none' }, msg: 'Without a base there is no enolate, and a ketone carbon has no pair to give.' },
-        { when: { choice: 'acid' }, msg: 'Acid turns any enolate back into the ketone, so no carbon has a pair strong enough to push iodide out.' }
+        { when: { choice: 'acid' }, msg: 'Acid turns any enolate back into the ketone, so no carbon has a pair strong enough to displace iodide.' }
       ],
       hints: ['Compare the two drawings and find the side of the carbonyl that has gained a carbon.', 'Then decide whether that side gives the kinetic or the thermodynamic enolate.', 'Think about whether a proton, once taken, should be able to come back.'],
       reward: { text: 'The new carbon is on the less crowded side. The enolate there forms fastest, and it stays only if the base is strong and the flask is cold.' },

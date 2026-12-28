@@ -33,6 +33,7 @@ const replayClock = () => nowSec() - REPLAY.t0;
 /* ------------------------------------------------------------------ flat */
 
 function paintScene(ctx, f, state, b) {
+  if (b.bodies) return; // At 3D On, dressScene builds the full 3D model; never draw a 2D projection underneath it.
   const spec = specFor(state, f);
   if (!spec) return;
   const F = frameOf(b);
@@ -112,12 +113,6 @@ function dressScene(f, state, c) {
   const segs = Array.from({ length: CAP.segs }, () => { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 6), mat('#6b625a', 1)); m.visible = false; root.add(m); return m; });
   const st = { spec: specFor(state, f), clock: 0 };
   const siteMeshes = Array.from({ length: 24 }, () => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat('#e59b24', 1));
-    m.visible = false;
-    root.add(m);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.14, 10, 28), mat('#f2b138', 1));
-    ring.visible = false;
-    root.add(ring);
     let sprite = null;
     if (typeof document !== 'undefined') {
       const cvs = document.createElement('canvas');
@@ -133,8 +128,47 @@ function dressScene(f, state, c) {
       sprite.userData._key = '';
       root.add(sprite);
     }
-    return { m, ring, sprite };
+    return { sprite };
   });
+  const labelSprites = Array.from({ length: 16 }, () => {
+    if (typeof document === 'undefined') return null;
+    const cvs = document.createElement('canvas');
+    cvs.width = 224 * TEXT_RES; cvs.height = 64 * TEXT_RES;
+    const tex = new THREE.CanvasTexture(cvs);
+    tex.anisotropy = TEXT_ANISO;
+    const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(sm);
+    sp.visible = false;
+    sp.renderOrder = 18;
+    sp.userData._cvs = cvs;
+    sp.userData._tex = tex;
+    sp.userData._key = '';
+    root.add(sp);
+    return sp;
+  }).filter(Boolean);
+  const paintLabel = (sprite, text, color = '#f5ede0', accent = false) => {
+    const key = `${text}|${color}|${accent ? 1 : 0}`;
+    if (sprite.userData._key === key) return;
+    sprite.userData._key = key;
+    const cvs = sprite.userData._cvs;
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.setTransform(TEXT_RES, 0, 0, TEXT_RES, 0, 0);
+    const cw = cvs.width / TEXT_RES, chh = cvs.height / TEXT_RES;
+    if (!text) return;
+    ctx.fillStyle = accent ? 'rgba(229, 155, 36, 0.92)' : 'rgba(14, 13, 10, 0.84)';
+    ctx.strokeStyle = accent ? '#fff1d0' : '#6b625a';
+    ctx.lineWidth = 3;
+    ctx.fillRect(6, 6, cw - 12, chh - 12);
+    ctx.strokeRect(6, 6, cw - 12, chh - 12);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = accent ? '#0d0c0a' : color;
+    ctx.font = '700 30px "JetBrains Mono", monospace';
+    ctx.fillText(text, cw / 2, chh / 2, cw - 20);
+    sprite.userData._tex.needsUpdate = true;
+  };
   const paintTag = (sprite, top, sub, active) => {
     if (!sprite) return;
     const key = `${top}|${sub}|${active ? 1 : 0}`;
@@ -168,28 +202,17 @@ function dressScene(f, state, c) {
   };
   const showSites = (fx, stt) => {
     const list = sitesFor(stt, fx).filter(q => q.act);
-    siteMeshes.forEach(({ m, ring, sprite }, i) => {
+    siteMeshes.forEach(({ sprite }, i) => {
       const q = list[i];
-      m.visible = Boolean(q);
-      ring.visible = Boolean(q);
-      if (sprite) sprite.visible = Boolean(q && (q.label || q.read));
-      if (!q) { m.userData.hotUnits = null; ring.userData.hotUnits = null; return; }
-      const sc = Math.max(q.r * U * 1.45, 0.028);
-      const col = q.color || '#e59b24';
-      m.material = mat(col, q.on ? 1 : 0.72);
-      m.position.set(q.x * U, q.y * U, 0.13 * U);
-      m.scale.setScalar(sc);
+      if (!sprite) return;
+      sprite.visible = Boolean(q && (q.label || q.read));
+      if (!q) { sprite.userData.hotUnits = null; return; }
+      const sc = Math.max(q.r * U * 1.35, 0.024);
       const hu = toUnits(fx, q.x, q.y);
-      m.userData.hotUnits = hu;
-      ring.material = mat(q.ring || q.on ? '#ffd166' : col, q.ring || q.on ? 1 : 0.9);
-      ring.position.set(q.x * U, q.y * U, 0.13 * U);
-      ring.scale.setScalar(sc);
-      ring.userData.hotUnits = hu;
-      if (sprite && (q.label || q.read)) {
-        paintTag(sprite, q.label || '', q.read || '', Boolean(q.on));
-        sprite.position.set(q.x * U, q.y * U - sc * 1.9, 0.16 * U);
-        sprite.scale.set(Math.max(0.11, sc * 4.2), Math.max(0.042, sc * 1.6), 1);
-      }
+      paintTag(sprite, q.label || '', q.read || '', Boolean(q.on));
+      sprite.position.set(q.x * U, q.y * U, 0.14 * U);
+      sprite.scale.set(Math.max(0.10, sc * 3.8), Math.max(0.038, sc * 1.45), 1);
+      sprite.userData.hotUnits = hu;
     });
   };
   showSites(f, state);
@@ -226,6 +249,29 @@ function dressScene(f, state, c) {
       }
     }
     for (; k < CAP.segs; k++) segs[k].visible = false;
+    // Crisp 3D labels for texts and one representative particle of each labeled species (including e⁻).
+    let li = 0;
+    for (const t of m.texts || []) {
+      if (li >= labelSprites.length) break;
+      const sp = labelSprites[li++];
+      paintLabel(sp, t.label, t.note ? '#f2b138' : '#f5ede0', false);
+      sp.position.set(t.x * U, Math.max(0.025, t.y * U), 0.12 * U);
+      sp.scale.set(Math.max(0.085, U * 0.22), Math.max(0.028, U * 0.064), 1);
+      sp.visible = true;
+    }
+    const seen = new Set();
+    for (const bl of m.balls) {
+      if (li >= labelSprites.length) break;
+      if (!bl.label || seen.has(bl.label)) continue;
+      seen.add(bl.label);
+      const sp = labelSprites[li++];
+      const isE = bl.kind === 'e' || bl.label === 'e⁻';
+      paintLabel(sp, bl.label, isE ? '#0d0c0a' : '#f5ede0', isE);
+      sp.position.set(bl.x * U, bl.y * U + Math.max(0.032, bl.r * U * 2.2), bl.z * U + 0.04 * U);
+      sp.scale.set(Math.max(0.068, U * 0.15), Math.max(0.024, U * 0.048), 1);
+      sp.visible = true;
+    }
+    for (; li < labelSprites.length; li++) labelSprites[li].visible = false;
   };
   render();
   group.userData.sync = (fx, stt) => { st.spec = specFor(stt, fx); showSites(fx, stt); render(); };

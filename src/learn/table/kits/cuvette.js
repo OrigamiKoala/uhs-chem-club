@@ -53,7 +53,7 @@ function planJoin(a, b) {
     const drops = b.props.drops || 0;
     if (a.kind === 'rinse') {
       if (drops === 0) return { holds: false, home: true, reason: 'That cuvette is already empty.' };
-      return { holds: true, once: true, set: { b: { drops: 0 } }, reason: 'Poured out.' };
+      return { holds: true, once: true, set: { b: { drops: 0 } }, reason: 'Rinsed out.' };
     }
     if (drops >= MAX_DROPS) return { holds: false, home: true, reason: 'That cuvette is full.' };
     return { holds: true, once: true, set: { b: { drops: drops + 1 } }, reason: 'A drop added.' };

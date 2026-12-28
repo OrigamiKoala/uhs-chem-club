@@ -16,6 +16,9 @@
  *   node tools/verify-walk.mjs [ship|world ...]
  */
 import { installDomShim } from './lib/dom-shim.mjs';
+
+/** Processor time this script has used since `t0`, in ms. Not the clock on the wall: on a busy machine that measures the other programs. */
+const cpuMs = t0 => { const u = process.cpuUsage(t0); return (u.user + u.system) / 1000; };
 installDomShim({ tier: 'T4' });
 const THREE = await import('three');
 const { buildWalkGrid, isBodyMesh, markStanding } = await import('../src/three/walk-grid.js');
@@ -198,9 +201,9 @@ if (want('ship')) {
   const { SHIP_BOUNDS, SHIP_SPAWN, ROOMS } = await import('../src/three/ship-rooms.js');
   const { floodFill } = await import('./lib/reach.mjs');
   const ship = new ShipInterior(new THREE.Scene());
-  const t0 = performance.now();
+  const t0 = process.cpuUsage();
   const grid = walkGridOf(ship, { ship: true, bounds: SHIP_BOUNDS });
-  const ms = performance.now() - t0;
+  const ms = cpuMs(t0);
   check(ms < 5000, `the collision map builds in ${ms.toFixed(0)} ms (${grid.count} solid cells)`);
   // Doors open as the player comes up to them, so reachability is against the ship without its doors.
   const blocked = blockedFor(ship.colliders, grid);
@@ -263,11 +266,10 @@ for (const [name, cls] of Object.entries(WORLDS)) {
     for (const [o, v] of shown) o.visible = v;
     check(lost.length === 0, `what is put away by distance is still solid (${all.n} bodies)${lost.length ? `: ${lost.length} lost, ${lost.slice(0, 4).map(o => o.name || o.parent?.name).join(', ')}` : ''}`);
   }
-  const t0 = performance.now();
+  const t0 = process.cpuUsage();
   const grid = walkGridOf(w);
-  const ms = performance.now() - t0;
-  // Alone this takes 0.2-1.6 s; verify-all runs scripts side by side, so the bar is set for a busy machine. It is
-  // here for the blow-up class (a needle triangle once cost 15 s), not for milliseconds.
+  const ms = cpuMs(t0);
+  // Alone this takes 0.2-1.6 s. The bar is here for the blow-up class (a needle triangle once cost 15 s), not for milliseconds.
   check(ms < 10000, `the collision map builds in ${ms.toFixed(0)} ms (${grid.count} solid cells, ${grid.floorCount} raised-floor cells)`);
   const blocked = blockedFor(w.colliders, grid);
   const sp = Array.isArray(w.data.spawn) ? w.data.spawn : w.data.spawn.pos;

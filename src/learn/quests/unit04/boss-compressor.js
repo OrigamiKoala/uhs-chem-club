@@ -103,7 +103,7 @@ const STAGE_REWARDS = [
   },
   {
     reward: {
-      log: 'Tank weighed.',
+      log: 'Tank mass calculated.',
       title: 'Mass From the Gas Law',
       body: 'Using 300 K (not 27 °C), $n = \\frac{2.0 \\times 10}{0.0821 \\times 300} = 0.81\\text{ mol}$. Multiplying by 4.0 g/mol gives about 3.2 g.'
     }
@@ -230,7 +230,7 @@ export const STAGES = [
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',
-        act: 'Weigh Gas',
+        act: 'Find Mass',
         intent: 'The compressor seals the tank and locks its dial.'
       },
       hints: [

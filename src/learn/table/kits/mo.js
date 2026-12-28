@@ -25,7 +25,7 @@
 
 import { registerKit } from './registry.js';
 import { pileSlots } from './heap.js';
-import { PLATE_COLORS, plateText } from '../../engine/plates.js';
+import { PLATE_COLORS, plateText, fitText } from '../../engine/plates.js';
 import { rowsMO, readMO, fillMO, boxKeyMO, DIATOMICS } from '../../engine/mo.js';
 import { rectOf, SIZES } from '../snap.js';
 import { LIGAR_SKIN, buildEnamelTile, ligarDeck } from '../../engine/ligar-props.js';
@@ -187,13 +187,7 @@ function pourRefusal(state, from, to) {
    PAINTING (the drawn table and the built table's faces call the same functions)
    ------------------------------------------------------------------ */
 
-function fitted(ctx, text, x, y, maxW, o = {}) {
-  ctx.font = `${o.weight || 500} ${o.size}px "JetBrains Mono", "Quantico", monospace`;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = o.color || PLATE_COLORS.text;
-  ctx.fillText(text, x, y, maxW);
-}
+const fitted = fitText;
 
 /** An arrow standing in a box: a shaft with its head, up for the first electron and down for the second. */
 function spinArrow(ctx, x, y, len, up, color) {

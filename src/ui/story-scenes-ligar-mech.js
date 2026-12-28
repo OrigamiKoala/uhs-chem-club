@@ -66,8 +66,8 @@ function bondPairs(ctx, w, h, t) {
     text(ctx, '8', naX, y + R + 36, { size: 30, color: C.amber, weight: 700 });
     ctx.globalAlpha = 1;
   }
-  if (t > 0.18) text(ctx, 'handed over', 250, 140, { size: 24, color: C.amber });
-  if (t > 0.18) text(ctx, 'held between them', 710, 140, { size: 24, color: C.amber });
+  if (t > 0.18) text(ctx, 'transferred', 250, 140, { size: 24, color: C.amber });
+  if (t > 0.18) text(ctx, 'shared between them', 710, 140, { size: 24, color: C.amber });
   if (t > 0.5) {
     text(ctx, 'ionic', 250, 170, { size: 22, color: C.dust });
     text(ctx, 'covalent', 710, 170, { size: 22, color: C.dust });
@@ -117,7 +117,7 @@ function wellDepth(ctx, w, h, t) {
   line(ctx, mx, my, mx, sy - 30, C.dim, 1, [3, 5]);
   disc(ctx, mx, my, 9, C.amber);
   // Pushing in climbs the near wall; the bottom is where the push and the pull balance.
-  if (t > 0.18 && t < 0.5) text(ctx, 'too close: atoms push apart', X(80), zeroY + 70, { size: 18, color: C.dust, align: 'left' });
+  if (t > 0.18 && t < 0.5) text(ctx, 'too close: atoms repel', X(80), zeroY + 70, { size: 18, color: C.dust, align: 'left' });
   if (t > 0.3 && t < 0.52) text(ctx, 'bonded (lowest energy)', X(P.r0), botY + 30, { size: 22, color: C.amber });
   // Taking them apart: the energy that must be put in is the height of the climb back to zero.
   const taken = Math.max(0, morse('H-Cl', rr) - morse('H-Cl', P.r0));

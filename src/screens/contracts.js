@@ -61,38 +61,37 @@ export function renderContracts(container) {
   const headerMarkup = isT4 ? `
     <div class="terminal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.5rem;">
       <div>
-        <h2 class="section-title" style="font-size: var(--fs-lead); margin: 0;">Contracts</h2>
+        <h2 class="section-title" style="font-size: var(--fs-heading); margin: 0;">Contracts</h2>
       </div>
       <a href="#/bridge" class="terminal-close-btn" style="text-decoration: none; padding: 4px 10px; font-family: var(--font-mono); font-size: var(--fs-caption); border: 1px solid var(--border-durasteel); color: var(--text-muted);">CLOSE</a>
     </div>
   ` : pageHeader({
-    art: '/art/starmap.jpg',
     title: 'Contracts'
   });
 
   container.innerHTML = `
-    <div class="${isT4 ? 'in-world-terminal contracts-terminal' : 'screen-container'} m-screen m-contracts" style="max-width: 960px; margin: 0 auto; padding: 1.25rem;">
+    <div class="${isT4 ? 'in-world-terminal contracts-terminal' : 'screen-container'} m-screen m-contracts"${isT4 ? '' : ' style="max-width: 960px;"'}>
       ${headerMarkup}
 
-      <div class="contracts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+      <div class="contracts-grid" style="display: grid; grid-template-columns: ${isT4 ? 'minmax(0, 1fr)' : 'repeat(auto-fit, minmax(250px, 1fr))'}; gap: 1.1rem;">
         ${CONTRACTS.map(c => {
           const isLive = c.status !== 'locked';
           return `
-            <article class="holo-card contract-card" style="padding: 1.15rem; border: 1px solid ${isLive ? 'var(--accent-gold)' : 'var(--border-durasteel)'}; background: ${isLive ? 'var(--plate-200)' : 'var(--plate-100)'}; opacity: ${isLive ? '1' : '0.6'}; display: flex; flex-direction: column;">
+            <article class="holo-card contract-card" style="${isT4 ? '' : `padding: 1.15rem; border-color: ${isLive ? 'var(--accent-gold)' : 'var(--border-durasteel)'}; background: ${isLive ? 'var(--plate-200)' : 'var(--plate-100)'}; `}display: flex; flex-direction: column;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <span class="tag ${c.status === 'complete' ? 'live' : c.status === 'underway' ? 'warn' : 'locked'}" style="font-size: var(--fs-label);">${esc(c.statusLabel)}</span>
                 ${c.payout ? `<span style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold);">${esc(c.payout)}</span>` : ''}
               </div>
 
-              <h3 style="font-family: var(--font-imperial); font-size: var(--fs-lead); letter-spacing: 0.1em; text-transform: uppercase; color: ${isLive ? 'var(--text-bright)' : 'var(--text-muted)'}; margin: 0 0 0.5rem;">
+              <h2 style="font-family: var(--font-imperial); font-size: var(--fs-lead); letter-spacing: 0.1em; text-transform: uppercase; color: ${isLive ? 'var(--text-bright)' : 'var(--text-secondary)'}; margin: 0;">
                 ${esc(c.title)}
-              </h3>
+              </h2>
 
               ${c.summary ? `
-                <p style="font-size: var(--fs-small); line-height: 1.45; color: var(--text-secondary); margin-bottom: 0.85rem; flex: 1;">
+                <p style="font-size: var(--fs-small); line-height: 1.45; color: var(--text-secondary); margin: 0.5rem 0 0.85rem; flex: 1;">
                   ${esc(c.summary)}
                 </p>
-              ` : '<div style="flex: 1;"></div>'}
+              ` : ''}
 
               <div style="margin-top: auto;">
                 ${c.actionUrl && canPlay ? `
@@ -103,11 +102,7 @@ export function renderContracts(container) {
                   <a href="#/register" class="btn-primary quest-btn-sm" style="display: block; text-align: center; text-decoration: none; padding: 8px 14px; font-size: var(--fs-caption);">
                     Sign In
                   </a>
-                ` : `
-                  <div style="text-align: center; padding: 8px; font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); border: 1px dashed var(--border-durasteel);">
-                    ${esc(c.actionLabel)}
-                  </div>
-                `}
+                ` : ''}
               </div>
             </article>
           `;
