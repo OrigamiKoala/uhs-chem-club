@@ -52,7 +52,7 @@ def seen(co, tri, part, names, mod):
     gone = {}
     for k in range(len(mod.SHED) + 1):
         gone[k] = [i for i, n in enumerate(names) if off(n, mod.SHED[:k])]; here = np.where(~np.isin(part, gone[k]))[0]; new = here[visible(co, tri[here], part[here], ground)]; when[new[when[new] < 0]] = k
-    # Beside what is uncovered lies a strip that sat in the shade of the lost part. It is lit with it, or the old shade would end in a hard edge.
+    # Beside what is uncovered lies a strip that sat in the shade of the lost part, so it is lit with it (`fade` takes it on from there).
     for k in range(1, len(mod.SHED) + 1):
         for _ in range(2):
             v = np.zeros(len(co), bool); v[tri[when == k].ravel()] = True; when[v[tri].any(1) & (when == 0) & (part != ground) & ~np.isin(part, gone[k])] = k
@@ -92,6 +92,18 @@ def unwrap(co, tri, part, ground, res):
 def only(ob, keep):
     """A copy of a mesh with just these faces."""
     o = ob.copy(); o.data = ob.data.copy(); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.where(~keep)[0]], context='FACES'); bm.to_mesh(o.data); bm.free(); return o
+
+
+def fade(ob, co, tri, when, k, may, rings=5):
+    """How much of the light of phase k each corner takes: all of it on what is uncovered, less with each ring of faces beyond, so no edge shows between the two lights."""
+    w = np.zeros(len(co), np.float32); w[tri[when == k].ravel()] = 1
+    for i in range(1, rings):
+        v = tri[(w[tri] > 0).any(1) & may].ravel(); v = v[w[v] == 0]; w[v] = 1 - i / rings
+    a = ob.data.attributes.get('fade') or ob.data.attributes.new('fade', 'FLOAT', 'POINT'); a.data.foreach_set('value', w); return (when == k) | (may & (w[tri] > 0).any(1))
+
+
+def faded(t, s):
+    n = t.nodes.new('ShaderNodeAttribute'); n.attribute_name = 'fade'; return n.outputs['Fac']
 
 
 def split(ob, ok):
@@ -187,8 +199,10 @@ def run(id, mod, res, spp):
     for k in range(1, len(mod.SHED) + 1):   # what a lost part uncovers is lit with that part gone
         if not (when == k).any():
             continue
-        stay = ~np.isin(part, gone[k]); mine = only(ob, when == k); others = [only(ob, stay & (when != k)), only(rest, ~np.isin(hid, gone[k]))]; ob.hide_render = rest.hide_render = True; b.ob = mine
-        bk.margin = 0; m0 = b.data(1.0, 1)[..., 0] > 0.5; bk.margin = 3; use = (b.data(1.0, 1)[..., 0] > 0.5) & (m0 | ~cover); key[use] = b.light(spp, False)[use]; lamp[use] = b.light(spp, True)[use]
+        stay = ~np.isin(part, gone[k]); near = fade(ob, co, tri, when, k, stay & (when == 0) & (part != ground)); mine = only(ob, near); others = [only(ob, stay & ~near), only(rest, ~np.isin(hid, gone[k]))]; ob.hide_render = rest.hide_render = True; b.ob = mine
+        bk.margin = 0; m0 = b.data(1.0, 1)[..., 0] > 0.5; bk.margin = 3; use = (b.data(1.0, 1)[..., 0] > 0.5) & (m0 | ~cover); w = b.data(faded, 1)[use][:, :1]
+        for a, on in ((key, False), (lamp, True)):
+            a[use] = a[use] * (1 - w) + b.light(spp, on)[use] * w
         ob.hide_render = rest.hide_render = False; b.ob = ob
         for o in (mine, *others):
             bpy.data.objects.remove(o)

@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { texture, uniform, uv, attribute, vec2, vec3, float, normalMap, normalView, positionView, positionLocal, positionViewDirection, dot, max, min, mix, pow, normalize, reflect, smoothstep, clamp, asin, atan, length, sqrt } from 'three/tsl';
+import { texture, uniform, uv, attribute, vec2, vec3, float, normalMap, positionView, positionLocal, positionViewDirection, dot, max, min, mix, pow, normalize, reflect, smoothstep, clamp, asin, atan, length, sqrt } from 'three/tsl';
 import { loadImageTexture } from '../../three/materials/image-texture.js';
 import { isTouchPrimary } from '../../three/tier.js';
 import { Foe } from './foe.js';
