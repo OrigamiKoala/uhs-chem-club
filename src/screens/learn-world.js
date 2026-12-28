@@ -248,7 +248,7 @@ export function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
           ${renderMath(q.title)}${q.beyondAp ? ' <span class="tag tag-dim learn-tag-xs">Beyond AP</span>' : ''}
         </span>
         <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">${renderMath(q.line)}${progNote ? `<span class="learn-quest-prog">${progNote}</span>` : ''}</span>
-        ${enterable && q.sections ? stationKeysHtml(world, q, openCls) : ''}
+        ${enterable && q.sections && q.arena !== 'boss' ? stationKeysHtml(world, q, openCls) : ''}
       </span>
       <span class="learn-row-action">
         ${enterable

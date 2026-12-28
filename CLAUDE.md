@@ -18,7 +18,8 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 
 - `src/main.js` — App bootstrapper (stage, HUD, hash router).
 - `src/learn/` — Learn track: `curriculum.js`, quests, tabletop engine (`engine/`, `table/`, `table/kits/`), glossary (`glossary/`), and practice banks (`bank/`).
-- `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`.
+- `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`. Its finale is `sites/boss-carapace/`.
+- `tools/foe-forge/` & `public/foes/` — The bosses' bodies in the chamber: built from scans in Blender and baked with their light (`README.md` there); after a new bake or a change to `foe3d.js`, run `node tools/foe-forge/stills.mjs` for 3D Off.
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
 - `src/three/scan/` — Shared library for the photographed worlds (Tallow, Ligar, Ember Reach, Mirrowen, Brinewire, Quicklight and others): picture store, world-metre skins, packed scan models. Records: `docs/plans/<world>-photoreal.md`.
 - `src/three/ship/` — The Avalon's interior: photographed coats, scanned props, and light baked by a path tracer (`tools/bake-ship.mjs`; no live lights aboard). **After any change to the ship's shape, paint or lamps, run `node tools/bake-ship.mjs`** (about 7 minutes) and commit `public/textures/ship/light/`; `verify:ship` fails until you do. Record: `docs/plans/ship-photoreal.md`.

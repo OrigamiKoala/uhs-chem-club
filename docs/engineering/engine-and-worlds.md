@@ -38,6 +38,14 @@ Site 7 added: `ph` (`ph.js`: the student sets the pH and the drawing loses or ta
 (`COIL`, `STRAND`), `holdsOf` finds which hydrogen meets which oxygen on it, `straight` stretches a carbon chain out. `place: { holds }` stands two molecules where two or three hydrogen bonds hold at once, `links` and
 `linksAfter` draw those bonds dashed, and `trim: true` leaves the hydrogens on carbon out.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
+The finale added: `route` (`route.js`, a synthesis planned on one board: places for the start, what is added and the ion, and the flask of `energy.js` in one of them) and bodies.
+
+**Bodies in the chamber (2026-12-28, `tools/foe-forge/README.md`).** Each boss section stands a body behind the molecules (`FOES` in `foe.js`, by section title).
+`tools/foe-forge/` builds one in Blender from CC0 scans, unwraps it to a 2048 atlas and path-traces the light onto it, once for the lights outside and once for its own lamps.
+`foe3d.js` draws that with one unlit material and works out only the shine, from the same lights (`LIGHTS`), so a body costs no lamp and no shadow map and looks the same on WebGL 2.
+`foe.js` is pure: rigid parts on pivots that sway, lunge on a miss, reel and lose a part on a cleared phase (`shed`), and go down into the tar on the last. `foe2d.js` shows stills of the same body at 3D Off
+(`node tools/foe-forge/stills.mjs`). A body that does not arrive holds nothing up (`FOE_PATIENCE`). `verify:foes` holds files, rig, motion, fit and lights.
+**The Carapace** keeps `arena: 'boss'`, so it opens when all seven sites are done, and has `play: 'chamber'`, so `learn-quest.js` mounts the chamber and stands no arena table. It has one section and no station: its key is its plain id.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
 `localDevHandler` (full in-memory mock when `APPS_SCRIPT_URL` unset; `localTotalXp` must match
@@ -55,7 +63,7 @@ orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kett
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
 (7 + `boss-crucible`), Kettle (`q1-recipe` + `boss-golem`; no walkable world, so at T4 its bench builds its
-own room); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is being rebuilt as seven chamber sites; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
+own room); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.

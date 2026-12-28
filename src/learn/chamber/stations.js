@@ -51,6 +51,9 @@ export function stationStart(quest, station) {
   return here[0].first;
 }
 
+/** A quest whose sections stand at stations of their own. A finale is played in the chamber too, but it is one fight at one place: the arena. */
+const isSite = quest => Boolean(quest?.sections) && quest.arena !== 'boss';
+
 /* A world's benches by key: a plain quest id behaves as it always did, a station key answers for its sections. */
 
 const find = (world, key) => { const { questId, station } = parseKey(key); return { quest: world?.quests.find(q => q.id === questId) || null, station }; };
@@ -58,7 +61,7 @@ const find = (world, key) => { const { questId, station } = parseKey(key); retur
 /** 'complete' | 'open' | 'locked' | 'charted' for a bench key. */
 export function benchStatus(world, key) {
   const { quest, station } = find(world, key);
-  if (!quest || station === null || !quest.sections) return questStatus(world, quest);
+  if (!quest || station === null || !isSite(quest)) return questStatus(world, quest);
   const st = questStatus(world, quest);
   if (st === 'charted' || st === 'locked') return st;
   const here = sectionsOf(quest).filter(s => s.station === station);
@@ -69,9 +72,9 @@ export function benchStatus(world, key) {
 export const isBenchComplete = (world, key) => benchStatus(world, key) === 'complete';
 
 /** The keys a quest's benches go by in the world: one per station for a site, the quest's own id for anything else. */
-export const benchKeys = quest => (quest?.sections ? Array.from({ length: stationCount(quest) }, (_, n) => stationKey(quest.id, n)) : [quest.id]);
+export const benchKeys = quest => (isSite(quest) ? Array.from({ length: stationCount(quest) }, (_, n) => stationKey(quest.id, n)) : [quest.id]);
 /** The bench a quest is entered at from a list: the current station of a site, or the quest itself. */
-export const benchFor = quest => (quest?.sections ? currentStation(quest) : quest?.id);
+export const benchFor = quest => (isSite(quest) ? currentStation(quest) : quest?.id);
 /** The bench to work at next in a world, as a key, or null when the world is done. */
 export const nextBench = world => { const q = nextQuest(world); return q ? benchFor(q) : null; };
 

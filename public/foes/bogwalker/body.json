@@ -1,0 +1,160 @@
+{
+ "id": "bogwalker",
+ "name": "The Bogwalker",
+ "verts": 68877,
+ "tris": 76819,
+ "scale": 0.0001220703125,
+ "key": 2.8783,
+ "lamp": 7.641,
+ "lampColor": [
+  1.4749,
+  0.6195,
+  0.1475
+ ],
+ "box": [
+  [
+   -1.965,
+   -0.058,
+   -1.32
+  ],
+  [
+   1.964,
+   3.21,
+   1.304
+  ]
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 35835
+  },
+  {
+   "name": "cask",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 35835,
+   "count": 26553
+  },
+  {
+   "name": "kegL",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 62388,
+   "count": 5781
+  },
+  {
+   "name": "kegR",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 68169,
+   "count": 5517
+  },
+  {
+   "name": "stack",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 73686,
+   "count": 4122
+  },
+  {
+   "name": "lamp",
+   "parent": "body",
+   "pivot": [
+    0.12,
+    2.46,
+    0.35
+   ],
+   "start": 77808,
+   "count": 14271
+  },
+  {
+   "name": "hook",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.36,
+    -0.45
+   ],
+   "start": 92079,
+   "count": 3837
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "pivot": [
+    -0.4,
+    1.72,
+    0.25
+   ],
+   "start": 95916,
+   "count": 24234
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "pivot": [
+    0.4,
+    1.72,
+    0.25
+   ],
+   "start": 120150,
+   "count": 24786
+  },
+  {
+   "name": "leg3",
+   "parent": "body",
+   "pivot": [
+    -0.4,
+    1.72,
+    -0.33
+   ],
+   "start": 144936,
+   "count": 22596
+  },
+  {
+   "name": "leg4",
+   "parent": "body",
+   "pivot": [
+    0.4,
+    1.72,
+    -0.33
+   ],
+   "start": 167532,
+   "count": 23658
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 191190,
+   "count": 39267
+  }
+ ]
+}

@@ -51,6 +51,7 @@ export class Eye {
     return moving;
   }
 
+  get fov() { return FOV; }
   /** Pixels per angstrom at one angstrom away. */
   get focal() { return this.H / 2 / Math.tan(FOV / 2); }
   /** Far enough back for the whole scene to fit the open part of the glass. */

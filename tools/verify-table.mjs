@@ -860,7 +860,7 @@ function driveRailWidget(w, start, want, hand) {
 console.log('\nOrder rails — drag into place, never tap in sequence\n');
 const quests = allQuests();
 // A chamber site has no tabletop: `verify:chamber` works its stages.
-const live = quests.filter(q => q.status === 'live' && q.arena !== 'chamber');
+const live = quests.filter(q => q.status === 'live' && q.arena !== 'chamber' && q.play !== 'chamber');
 const mods = new Map();
 for (const q of live) mods.set(q.key, await q.module());
 

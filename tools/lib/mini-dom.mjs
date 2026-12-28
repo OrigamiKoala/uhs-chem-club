@@ -43,7 +43,7 @@ export class El {
     if (stack.length > 1) throw new Error(`mini-dom: <${stack[stack.length - 1].tag}> never closes`);
   }
   get children() { return this.kids.filter(k => k instanceof El); }
-  appendChild(e) { e.remove?.(); e.parentNode = this; this.kids.push(e); return e; } append(...e) { e.forEach(x => this.appendChild(x)); }
+  appendChild(e) { e.remove?.(); e.parentNode = this; this.kids.push(e); return e; } append(...e) { e.forEach(x => this.appendChild(x)); } prepend(e) { e.remove?.(); e.parentNode = this; this.kids.unshift(e); }
   remove() { if (this.parentNode) { this.parentNode.kids = this.parentNode.kids.filter(k => k !== this); this.parentNode = null; } }
   querySelectorAll(sel) { const out = []; const go = e => e.children.forEach(k => { if (matches(k, sel)) out.push(k); go(k); }); go(this); return out; }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }

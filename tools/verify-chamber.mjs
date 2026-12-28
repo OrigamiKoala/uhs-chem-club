@@ -41,7 +41,7 @@ const { getWorld } = await import('../src/learn/curriculum.js');
 const { isMathSpec, mathText } = await import('../src/ui/math-explainer.js');
 const { mixAt, endMix, crossings } = await import('../src/learn/chamber/energy.js'); await import('../src/learn/chamber/twist.js');
 const PH = await import('../src/learn/chamber/ph.js'); const chain = await import('../src/learn/chamber/chain.js');
-const spectra = await import('../src/learn/chamber/spectra.js'); const { spread, enlarged } = await import('../src/learn/chamber/spectrum.js'); const sketch = await import('../src/learn/chamber/sketch.js'); const { shaker } = await import('../src/learn/chamber/vibrate.js');
+await import('../src/learn/chamber/route.js'); const spectra = await import('../src/learn/chamber/spectra.js'); const { spread, enlarged } = await import('../src/learn/chamber/spectrum.js'); const sketch = await import('../src/learn/chamber/sketch.js'); const { shaker } = await import('../src/learn/chamber/vibrate.js');
 const { View3D } = await import('../src/learn/chamber/view3d.js');
 const THREE = await import('three');
 const { tierManager } = await import('../src/three/tier.js');
@@ -180,11 +180,12 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
 /* ------------------------------------------------------------------ the sites */
 
 const world = getWorld('unit13'); const jobs = [];
-for (const quest of world.quests.filter(x => x.arena === 'chamber')) {
+for (const quest of world.quests.filter(x => x.arena === 'chamber' || x.play === 'chamber')) {
+  const finale = quest.arena === 'boss';
   const file = `${root}src/learn/sites/${quest.id}/index.js`; const built = existsSync(file); where = `${quest.id}: `;
-  ok(quest.stageCount === quest.sections.reduce((n, s) => n + s.stages, 0), 'stageCount is not the sum of its sections'); ok(quest.stageCount >= 50 && quest.stageCount <= 62, `${quest.stageCount} stages; a site has 50 to 62`);
+  ok(quest.stageCount === quest.sections.reduce((n, s) => n + s.stages, 0), 'stageCount is not the sum of its sections'); if (finale) ok(quest.sections.length === 1 && quest.stageCount === 5, 'the finale is one section of five phases'); else ok(quest.stageCount >= 50 && quest.stageCount <= 62, `${quest.stageCount} stages; a site has 50 to 62`);
   ok(quest.sections[quest.sections.length - 1].boss, 'the last section is not the boss'); ok((quest.status === 'live') <= built, 'live in the chart with no src/learn/sites module');
-  if (built) jobs.push({ mod: await import(file), chart: quest, draft: quest.status !== 'live' });
+  if (built) jobs.push({ mod: await import(file), chart: quest, draft: quest.status !== 'live', finale });
 }
 { const t = await import('../src/learn/sites/_template/index.js'); jobs.push({ mod: t, chart: t.CHART, template: true }); }
 if (existsSync(`${root}src/learn/chamber/demo-site.js`)) { const d = await import('../src/learn/chamber/demo-site.js'); jobs.push({ mod: d, chart: d.CHART, template: true }); }
@@ -230,17 +231,17 @@ function builds(scene, name) {
 }
 
 /** Every string a stage prints. */
-const textOf = s => [s.title, s.prompt, ...(s.hints || []), s.reward?.text, mathText(s.reward?.math), ...(s.lead || []).map(c => c.text), ...(s.options || []).map(o => o.label), ...(s.misses || []).map(m => m.msg)].filter(Boolean);
+const textOf = s => [s.title, s.prompt, ...(s.hints || []), s.reward?.text, mathText(s.reward?.math), ...(s.lead || []).map(c => c.text), ...(s.options || []).map(o => o.label), ...(s.misses || []).map(m => m.msg), ...(s.route?.line || []).flatMap(p => [p.name, p.note, p.miss, ...(p.cards || []).flatMap(c => [c.label, c.miss])])].filter(Boolean);
 const taught = []; const upTo = id => { const k = QUESTS.indexOf(id); return TERMS.filter(t => k < 0 || QUESTS.indexOf(t.quest) <= k); };
 
 let played = 0;
-for (const { mod, chart, template } of jobs) {
+for (const { mod, chart, template, finale } of jobs) {
   if (only && chart.id !== only) { taught.push(...(mod.SITE.names || [])); continue; }
   const S = mod.SITE; where = `${chart.id}: `;
   ok(typeof mod.mount === 'function', 'exports no mount'); if (!mod.CHART || mod.meta) ok(mod.meta?.stageCount === site.stagesOf(S).length, 'exports no meta.stageCount, or a wrong one'); ok(S.sections.length === chart.sections.length && S.sections.every((s, i) => s.id === chart.sections[i].id), 'sections are not the chart\'s, in its order');
   S.sections.forEach((s, i) => ok(s.stages.length === chart.sections[i]?.stages, `section ${s.id} has ${s.stages.length} stages; the chart says ${chart.sections[i]?.stages}`));
   const stages = site.stagesOf(S); const told = stages.filter(s => s.kind === 'choice' || s.kind === 'number').length; if (!template) ok(told <= stages.length * 0.35, `${told} of ${stages.length} stages are a choice or a number; at least two thirds are answered on the molecule`);
-  if (!template) for (const f of practiceFaults(S, stages)) ok(false, f); for (const f of nameFaults(S, stages, textOf, { terms: upTo(chart.id), known: taught, big: BIG_NAMES[chart.id] })) ok(false, f); taught.push(...(S.names || []));
+  if (!template && !finale) for (const f of practiceFaults(S, stages)) ok(false, f); if (finale) finaleRules(S, stages); for (const f of nameFaults(S, stages, textOf, { terms: upTo(chart.id), known: taught, big: BIG_NAMES[chart.id] })) ok(false, f); taught.push(...(S.names || []));
   for (const stage of stages) {
     where = `${chart.id} ${stage.sectionId} ${stage.inSection + 1} (${stage.title}): `;
     ok(kindOf(stage.kind), `no kind "${stage.kind}"`); if (!kindOf(stage.kind)) continue;
@@ -276,6 +277,20 @@ for (const { mod, chart, template } of jobs) {
   sheets(stages, chart); play(mod, chart);
 }
 
+/** The finale practices nothing, so it is held to other rules: an idea to each phase, no molecule a site has shown in a stage, and a board whose every wrong card says why. */
+function finaleRules(S, stages) {
+  ok(new Set(stages.map(s => s.idea)).size === stages.length && stages.every(s => S.ideas[s.idea]), 'two phases work on one idea, or on none it lists'); ok(stages.every(s => !s.lead), 'a phase of the finale teaches with a lead card');
+  const shown = new Set(jobs.filter(j => !j.template && j.mod.SITE !== S).flatMap(j => site.stagesOf(j.mod.SITE)).flatMap(s => Object.values(s.mols || {}).map(moleculeKey)));
+  for (const s of stages) for (const id of new Set([...(s.answer.sites || []), ...(s.answer.steps || []).flat().map(a => a.from)].map(x => x.split('.')[0]))) { const m = s.mols[id]; if (chem.parseSmiles(m.smiles || m).atoms.filter(A => A.el !== 'H').length > 4) ok(!shown.has(moleculeKey(m)), `"${s.title}" is answered on a molecule a site has shown already, ${m.smiles || m}`); }
+}
+/** A plan's board: each place has one right card and a reason for every other, no reason draws the right card, and the flask can and can fail to give what is asked. */
+function board(s) {
+  const R = s.route; const A = s.answer; const heat = R.line.find(p => p.flask); const mols = [];
+  for (const p of R.line) if (p.cards) { ok(p.cards.some(c => c.id === A.route[p.id]), `${p.name}: its answer is not one of its cards`); for (const c of p.cards) { ok((c.id === A.route[p.id]) === !c.miss, `${p.name}: "${c.id}" ${c.miss ? 'is right and says it is wrong' : 'is wrong and says nothing'}`); if (c.mol) mols.push(c.mol); else for (const m of smilesIn(c.label)) mols.push(m); if (c.miss) { ok(words(c.miss) <= 40, `${p.name}: "${c.id}" gives a reason of over 40 words`); const right = p.cards.find(k => k.id === A.route[p.id]); for (const m of smilesIn(c.miss)) ok(!right.mol || moleculeKey(m) !== moleculeKey(right.mol), `${p.name}: a reason draws the answer`); } } } else if (p.show) mols.push(p.show);
+  for (const m of mols) try { soundScene(sc.buildDrawing({ mols: { a: m } }), m); } catch (e) { ok(false, `${m}: ${e.message}`); }
+  const [lo, hi] = R.energy.range; const good = []; for (let t = lo; t <= hi; t += 5) if (endMix(R.energy, t)[A.most] >= A.share) good.push(t); ok(good.includes(A.temp), `its own temperature gives ${Math.round(100 * endMix(R.energy, A.temp)[A.most])}% of what it asks for`); ok(good.length >= 3 && good.length <= (hi - lo) / 10, `${good.length} settings of the thermometer work (${good.join(', ')})`); ok(heat?.miss, 'a flask that gives the wrong mixture says nothing');
+}
+
 /* ------------------------------------------------------------------ 4b. sheets */
 
 function sheets(stages, chart) {
@@ -285,6 +300,7 @@ function sheets(stages, chart) {
     if (s.kind === 'spectrum' && s.answer.marks) { const r = spectra.readSpectrum(s.spectrum); for (const id of [...s.answer.marks, ...(s.slips || []).flatMap(x => x.payload.marks || [])]) ok(spectra.peakOf(r, id), `"${id}" is no peak of its spectrum`); }
     if ((s.panel || s.panelAfter) && s.spectrum?.of && !s.mols) ok(['sketch', 'choice', 'number'].includes(s.kind), 'a spectrum with no molecule beside it');
     if (s.kind === 'pick' && s.spectrum?.of && s.touch?.includes('molecule')) { const mol = s.answer.sites[0].split('.')[0]; ok(moleculeKey(s.mols[mol]) === moleculeKey(s.spectrum.of), 'its spectrum is not of the molecule that is the answer'); }
+    if (s.kind === 'route') board(s);
     if (s.kind === 'sketch') try { ok(spectra.alike(chem.parseSmiles(s.answer.smiles), chem.parseSmiles(s.spectrum.of)), 'its spectrum is not of the molecule that is the answer'); const { end } = sketch.tapsFor(s.answer.smiles); ok(spectra.alike(chem.parseSmiles(sketch.smilesOf(end).smiles), chem.parseSmiles(s.answer.smiles)), 'its answer cannot be built with the tools'); } catch (e) { ok(false, e.message); }
   }
 }
@@ -304,7 +320,7 @@ function play(mod, chart) {
         const stage = stages[n]; where = `${chart.id} played on a ${name}, ${stage.sectionId} ${stage.inSection + 1}: `; settle();
         for (let k = 0; k < (stage.lead || []).length; k++) { ok(host.querySelector('[data-text]').textContent.length > 5, 'an empty lead card'); press('go'); settle(); }
         for (let h = 0; h < 3; h++) press('hint'); ok(host.querySelectorAll('.hint-rung').length === 3, 'three hints do not show'); press('go'); ok(say().length > 5, 'Submit with nothing marked says nothing');
-        const enter = payload => { const g = game.test; const T = g.touch; if (payload.arrows) for (const a of payload.arrows) { T.armed = null; tap(T, a.from); tap(T, a.to); } else if (payload.sites) for (const s of payload.sites) tap(T, s); else if (payload.choice) host.querySelector(`[data-id="${payload.choice}"]`).click(); else if (payload.value !== undefined) { const i = host.querySelector('.ch-number input'); i.value = String(payload.value); i.fire('input'); } else if (payload.smiles && stage.kind === 'sketch' && payload.smiles === stage.answer.smiles) build(host, g, payload.smiles); else if (payload.marks && g.panel()?.spot) for (const id of payload.marks) mark(host, g.panel(), id); else g.panel()?.set?.(payload); };
+        const enter = payload => { const g = game.test; const T = g.touch; if (payload.arrows) for (const a of payload.arrows) { T.armed = null; tap(T, a.from); tap(T, a.to); } else if (payload.sites) for (const s of payload.sites) tap(T, s); else if (payload.choice) host.querySelector(`[data-id="${payload.choice}"]`).click(); else if (payload.value !== undefined) { const i = host.querySelector('.ch-number input'); i.value = String(payload.value); i.fire('input'); } else if (payload.smiles && stage.kind === 'sketch' && payload.smiles === stage.answer.smiles) build(host, g, payload.smiles); else if (payload.marks && g.panel()?.spot) for (const id of payload.marks) mark(host, g.panel(), id); else if (payload.route) plan(host, payload); else g.panel()?.set?.(payload); };
         // Three misses lose a boss, so only its first two phases are answered wrong here.
         const spare = !chart.sections[stage.sectionIndex].boss || stage.inSection < 2; const slip = spare && (stage.slips || []).find(s => !s.step); if (slip) { enter(slip.payload); press('go'); ok(/bad|Not yet|Integrity/.test(say()) || say().length > 10, 'a wrong answer gets no reason'); press('clear'); }
         for (let k = 0; k < stepsOf(stage); k++) { enter(solutionOf(stage, k)); press('go'); settle(); ok(host.querySelector('[data-say]').querySelector('.stage-success-banner'), `the right answer is not taken at step ${k + 1}: "${say()}"`); }
@@ -325,6 +341,11 @@ function play(mod, chart) {
 function mark(host, panel, id) {
   const s = panel.spot(id); if (!s) throw new Error(`no peak "${id}" on the sheet`); if (panel.hit(s.x, s.y) !== id) throw new Error(`a tap on peak "${id}" marks "${panel.hit(s.x, s.y)}"`);
   const e = { clientX: s.x, clientY: s.y, pointerId: 1, pointerType: 'touch', button: 0 }; const c = host.querySelector('.ch-sheet canvas'); c.fire('pointerdown', e); c.fire('pointerup', e);
+}
+/** Fill a plan as a student would: a place, then its card; and the flask's thermometer and its Run key. */
+function plan(host, payload) {
+  const press = (sel, what) => { const k = host.querySelector(sel); if (!k) throw new Error(`no ${what} on the board`); k.click(); };
+  for (const b of host.querySelectorAll('[data-at]').map(k => k.dataset.at)) { press(`[data-at="${b}"]`, `place "${b}"`); if (payload.route[b]) { press(`[data-card="${payload.route[b]}"]`, `card "${payload.route[b]}"`); continue; } const t = host.querySelector('.ch-route-flask input'); t.value = String(payload.temp); t.fire('input'); press('.ch-route-flask [data-run]', 'Run key'); for (let k = 0; k < 400; k++) frame(1 / 30); }
 }
 /** Draw a molecule as a student would: a tool from the card, then a tap on the glass, for every atom and bond. */
 function build(host, game, smiles) {

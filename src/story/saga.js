@@ -221,7 +221,7 @@ export const SPINE_BEATS = [
     act: 'act4',
     order: 5,
     title: 'The Trail Ends at Cinder Halo',
-    prereq: { clues: ['clue_brinewire_clamp', 'clue_lodestone_coil'] },
+    prereq: { clues: ['clue_brinewire_clamp', 'clue_lodestone_coil', 'clue_thornmere_carapace'] },
     speaker: 'Vess',
     transmission: 'Every copper wire and sorted drum points to an old station on Cinder Halo. Whatever they are running there is giving off heat and radiation we can detect from orbit.',
     onScreen: 'The star map locks onto Cinder Halo as warning lights blink steady.'

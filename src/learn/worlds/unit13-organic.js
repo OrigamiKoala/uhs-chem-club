@@ -116,6 +116,11 @@ export const UNIT_13 = {
       status: 'live',
       module: () => import('../sites/s7-biochem/index.js')
     },
-    { id: 'boss-carapace', title: 'The Carapace', line: 'Break through the Fifth\'s armored gate.', arena: 'boss', stageCount: 5, status: 'draft' }
+    {
+      id: 'boss-carapace', title: 'The Carapace', line: 'Break through the Fifth\'s armored gate.', arena: 'boss', play: 'chamber', stageCount: 5,
+      sections: [{ id: 'boss', title: 'The Carapace', stages: 5, boss: true }],
+      status: 'live',
+      module: () => import('../sites/boss-carapace/index.js')
+    }
   ]
 };

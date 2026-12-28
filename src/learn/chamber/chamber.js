@@ -19,6 +19,8 @@ import { tierManager } from '../../three/tier.js';
 import { glossaryFor, needsFor } from '../glossary/index.js';
 import { PRIMERS } from '../engine/primers.js';
 import { BossHud } from '../engine/boss-hud.js';
+import { foeOf } from './foe.js';
+import { Foe2D } from './foe2d.js';
 import { Eye, freeBox } from './eye.js';
 import { Touch } from './touch.js';
 import { grade, stepsOf } from './grade.js';
@@ -43,6 +45,8 @@ const TIPS = {
 };
 /** Pixels kept free under the lowest molecule for its name. */
 const TAG_ROOM = 18;
+/** How long (ms) the loading plate waits for a boss's body; after that it comes when it comes. */
+const FOE_PATIENCE = 9000;
 
 /** Which tip and which memory of it a stage goes by: marking a molecule is not marking an atom. */
 const wayOf = S => (S.touch?.includes('molecule') ? (S.kind === 'rank' ? 'rank-molecule' : 'molecule') : S.ask === 'place' ? 'place' : S.kind);
@@ -87,7 +91,7 @@ addPanel('number', (host, stage, onChange) => {
 export function mountChamber(container, ctx, SITE) {
   const all = stagesOf(SITE); const done = ctx.done || new Set(); const flat3 = !tierManager.is3D() || !ctx.stage; const off = [];
   const chart = ctx.quest?.sections || []; const rungs = new Map(); const eye = new Eye();
-  let at = null; let phase = 'work'; let card = 0; let step = 0; let scene = null; let start = null; let lastScenes = null; let panel = null; let play = null; let boss = null; let dead = false; let raf = 0; let view = null; let clock = 0; let cloudOn = true; let math = null; let side = null; let shake = null;
+  let at = null; let phase = 'work'; let card = 0; let step = 0; let scene = null; let start = null; let lastScenes = null; let panel = null; let play = null; let boss = null; let dead = false; let raf = 0; let view = null; let clock = 0; let cloudOn = true; let math = null; let side = null; let shake = null; let foe = null; let still = null;
 
   container.innerHTML = `
     <div class="ch-root">
@@ -147,7 +151,8 @@ export function mountChamber(container, ctx, SITE) {
     const beside = k && bar && k.left > W * 0.4 && k.width < W * 0.6; // a phone held sideways, its card at the right
     // A boss's plate lies over the glass, so the sheets start below it, unless it stands over the card.
     const under = plate && plate.top < H * 0.4 && !(beside && plate.left > k.left - 20) ? plate.bottom : 0; const part = over && scene ? (beside ? 0.6 : 0.54) : 1;
-    if (over && beside) { const from = Math.max(bar.bottom, under) + 4; left = '4px'; right = `${Math.round(W - k.left + 6)}px`; top = `${Math.round(from)}px`; height = `${Math.round((H - from - 6) * part)}px`; }
+    // Panels that are worked by hand stand beside such a card at their full height; a sheet leaves room for the molecule under it.
+    if (open && beside && (over || p.querySelector('.ch-energy, .ch-route'))) { const from = Math.max(bar.bottom, under) + 4; left = '4px'; right = `${Math.round(W - k.left + 6)}px`; top = `${Math.round(from)}px`; height = `${Math.round((H - from - 6) * part)}px`; }
     else if (open && W <= 760 && bar && k) { const from = Math.max(bar.bottom, under); const h = k.top - from - 12; if (h > 40) { top = `${Math.round(from + 6)}px`; height = `${Math.round(part < 1 ? Math.max(130, h * part) : Math.max(200, h))}px`; } }
     else if (over && under) { const h = H - under - 6; top = `${Math.round(under + 6)}px`; height = `${Math.round(Math.min(part < 1 ? 460 : 620, h * (part < 1 ? 0.56 : 0.92)))}px`; }
     for (const [name, v] of Object.entries({ top, height, left, right })) if (p.style[name] !== v) p.style[name] = v;
@@ -159,6 +164,7 @@ export function mountChamber(container, ctx, SITE) {
     if (dead) return; boxAge += dt;
     if (boxAge > 0.15) { boxAge = 0; fitPanel(); const { W, H, box } = openBox(); touch.resize(W, H); const was = JSON.stringify([eye.W, eye.H, eye.want]); eye.setGlass(W, H, box); if (was !== JSON.stringify([W, H, box])) touch.dirty = true; }
     if (eye.step(dt)) touch.dirty = true;
+    still?.update(dt, eye);
     if (shake && !play) { shake.t += dt; shake.step(shake.t); touch.dirty = true; view?.moved(scene); }
     if (play) {
       play.t += dt / play.seconds; const t = Math.min(1, play.t); const f = scene.drawing ? { t, k: 0, p: null } : { ...between(play.from, play.to, t), t };
@@ -192,8 +198,16 @@ export function mountChamber(container, ctx, SITE) {
   }
   /** Coming to a section: a boss brings its health plate and a fresh rig. */
   function enter() {
-    boss?.hud.dispose(); boss = null; if (!isBoss()) return;
+    boss?.hud.dispose(); boss = null; standFoe(); if (!isBoss()) return;
     const total = mates().length; boss = { left: INTEGRITY, hud: new BossHud({ name: chart[section()].title, maxHp: total * 100, total, integrity: INTEGRITY }) }; boss.hud.setPhase(0, total); boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.showIntro();
+  }
+
+  /** The body of the boss whose section this is, behind the molecules (`foe3d.js`; the still of it at 3D Off, `foe2d.js`). */
+  function standFoe() {
+    foe = null; view?.setFoe(null); still?.dispose(); still = null; const it = foeOf(chart[section()]); if (!it || dead) return Promise.resolve(); const opts = { shed: it.shed, calm: calm() }; const here = section();
+    if (flat3) { still = foe = new Foe2D(el('view'), it.id, opts); foe.motion.stand(all[at].inSection); return Promise.resolve(); }
+    if (!view) return Promise.resolve();
+    return import('./foe3d.js').then(m => m.loadFoe(it.id).then(f => { if (dead || section() !== here || foe) return; foe = new m.Foe3D(f, opts); foe.motion.stand(all[at].inSection); view.setFoe(foe); ctx.stage.warmActiveQuest?.(); })).catch(e => console.warn('Chamber: a boss came without its body.', e));
   }
 
   /** Draw the card and the glass for where things stand. */
@@ -279,14 +293,14 @@ export function mountChamber(container, ctx, SITE) {
   function miss(msg) {
     soundscape.playMissBuzzer?.(); touch.shake(); const c = el('card'); c.classList.remove('error-state'); void c.offsetWidth; c.classList.add('error-state'); reopen();
     if (!boss) { say('bad', 'Not yet', msg); return; }
-    boss.left -= 1; boss.hud.setRig(boss.left, INTEGRITY, { hit: true });
+    boss.left -= 1; boss.hud.setRig(boss.left, INTEGRITY, { hit: true }); foe?.motion.strike();
     if (boss.left > 0) { say('bad', 'Not yet', msg); return; }
     // Out of Integrity: the trial starts over from its first phase. Hints already opened stay open.
-    const first = mates()[0].n; boss.left = INTEGRITY; boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.setHp(boss.hud.maxHp); boss.hud.setPhase(0, mates().length); load(first, { skipLead: true }); say('bad', 'Integrity lost', `${msg} The trial starts again from its first phase.`);
+    const first = mates()[0].n; boss.left = INTEGRITY; boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.setHp(boss.hud.maxHp); boss.hud.setPhase(0, mates().length); load(first, { skipLead: true }); foe?.motion.stand(0); say('bad', 'Integrity lost', `${msg} The trial starts again from its first phase.`);
   }
   function win() {
     const S = all[at]; const m = mates(); const lastHere = S.inSection === m.length - 1; phase = 'done'; touch.locked = true; soundscape.playPylonWake?.();
-    if (boss) { boss.hud.hit(); boss.hud.setHp((m.length - S.inSection - 1) * 100); if (lastHere) { boss.hud.defeat(); m.forEach(s => clear(s.n)); } else boss.hud.setPhase(S.inSection + 1, m.length); } else clear(at);
+    if (boss) { boss.hud.hit(); boss.hud.setHp((m.length - S.inSection - 1) * 100); if (lastHere) { boss.hud.defeat(); foe?.motion.end(); m.forEach(s => clear(s.n)); } else { boss.hud.setPhase(S.inSection + 1, m.length); foe?.motion.hit(); } } else clear(at);
     if (done.size >= all.length) ctx.reportComplete?.();
     noted();
     el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = ''; el('hints').innerHTML = ''; say('good', '', S.reward?.text || ''); if (S.reward?.math) math = mountMathExplainer(el('math'), S.reward.math);
@@ -339,7 +353,7 @@ export function mountChamber(container, ctx, SITE) {
   container.addEventListener('keydown', onKey); off.push(() => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); });
 
   const from = Math.max(0, Math.min(all.length - 1, ctx.initialStage || 0));
-  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
+  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); return Promise.race([standFoe(), new Promise(r => { setTimeout(r, FOE_PATIENCE); })]); }));
   load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
@@ -350,6 +364,6 @@ export function mountChamber(container, ctx, SITE) {
     ready,
     /** For `verify:chamber`, which works the stages by touch. */
     test: { touch, panel: () => panel, side: () => side },
-    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); panel?.dispose?.(); side?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
+    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); still?.dispose(); panel?.dispose?.(); side?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
   };
 }

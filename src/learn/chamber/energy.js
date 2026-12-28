@@ -58,7 +58,8 @@ addKind('energy', {
 const clockOf = s => (s < 60 ? `${Math.max(1, Math.round(s))} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.round(s / 360) / 10} h`);
 const RUN_SECONDS = 5;
 
-addPanel('energy', (host, stage, onChange) => {
+/** The graph with its flask, for a panel of its own (below) or for a place in another one (`route.js`). */
+export function flask(host, stage, onChange) {
   const E = stage.energy; const [lo, hi] = E.range || [-80, 80]; const set = E.ask === 'set'; const live = set || E.run !== undefined; const at0 = E.temp ?? E.run ?? 20; const names = [E.paths[0].id, 'start', E.paths[1].id]; const molsOf = id => (id === 'start' ? E.start : E.paths.find(p => p.id === id))?.mols;
   host.innerHTML = `<div class="ch-energy">
     <div class="ch-energy-graph"><canvas role="img" aria-label="Graph of energy"></canvas><div class="ch-energy-spots"></div></div>
@@ -130,4 +131,5 @@ addPanel('energy', (host, stage, onChange) => {
     lock(on) { locked = on; for (const k of host.querySelectorAll('button, input')) k.disabled = on; },
     dispose() { dead = true; cancelAnimationFrame(raf); watch?.disconnect(); }
   };
-}, { area: 'glass' });
+}
+addPanel('energy', flask, { area: 'glass' });
