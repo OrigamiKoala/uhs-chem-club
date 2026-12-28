@@ -10,9 +10,9 @@ def build():
     scan('tree_stump_01', 'body', (0, 0.62, 2.30), (0, 0, 40), (0.72, 0.86, 1.05), 9000, gain=0.62); belly = [(0, 1.45, 2.12), (0, 0.9, 1.98), (0, 0.35, 1.98), (0, -0.12, 2.10)]; tube(belly, (0.10, 0.40, 0.44, 0.22), bark(gain=0.7, moss=0.3), 'body', 34, 50, True, 0.16, 0.34, 5)
     tail = [(0, 1.2, 2.1), (0, 1.75, 2.42), (0, 2.15, 2.30)]; tube(tail, (0.30, 0.44, 0.10), bark(), 'body', 28, 40, True, 0.16, 0.3, 8)
     # Eight legs, thin and high-kneed.
-    feet = []
+    feet, bent = [], []
     for i, (x, y, k) in enumerate(((-1.72, -0.75, 2.55), (1.72, -0.75, 2.55), (-1.95, 0.05, 2.40), (1.95, 0.05, 2.40), (-1.80, 1.05, 2.45), (1.80, 1.05, 2.45), (-1.25, 1.95, 2.50), (1.25, 1.95, 2.50))):
-        s = -1 if x < 0 else 1; h = V((s * 0.30, 0.35 + 0.28 * (y - 0.35), 2.05)); knee = V((x * 0.66, 0.4 + (y - 0.4) * 0.60, k)); shin = V((x * 0.93, 0.4 + (y - 0.4) * 0.92, k * 0.52)); foot = V((x, y, -0.05)); feet.append(foot); p = f'leg{i + 1}'
+        s = -1 if x < 0 else 1; h = V((s * 0.30, 0.35 + 0.28 * (y - 0.35), 2.05)); knee = V((x * 0.66, 0.4 + (y - 0.4) * 0.60, k)); shin = V((x * 0.93, 0.4 + (y - 0.4) * 0.92, k * 0.52)); foot = V((x, y, -0.05)); feet.append(foot); bent.append((knee, shin, foot)); p = f'leg{i + 1}'
         path = [h, h.lerp(knee, 0.55) + V((0, 0, 0.16)), knee, shin, foot]; tube(path, (0.105, 0.085, 0.082, 0.055, 0.022), bark(gain=0.85), p, 14, 90, True, 0.16, 0.34, i + 40)
         if i < 6:
             scan('dry_branches_medium_01', p, along=[knee + V((0, 0, 0.02)), shin + V((s * 0.02, 0, 0)), foot + V((0, 0, 0.05))][::-1], girth=(0.8, 1.05, 1.25), tris=1800, only='medium_01_a' if i % 2 else 'medium_01_b', gain=0.5)
@@ -41,8 +41,12 @@ def build():
         rope([(s * 1.30, -0.42, 2.50), (s * 1.10, -0.2, 2.60), (s * 0.88, 0.1, 2.52)], 0.015, q)
     for i in range(11):
         x = -1.15 + 0.23 * i; tube([(x * 1.05, 1.35, 2.35 - 0.25 * abs(x)), (x * 0.9 + 0.03, 1.30, 1.2), (x * 1.2, 1.35, 0.0)], 0.0065, hemp, 'web', 5, 24, False)
+    def tied(i, z):
+        """Where the ith leg is at height z: the web is tied there."""
+        a, b, c = bent[i]; a, b = (a, b) if z > b.z else (b, c); return a.lerp(b, (a.z - z) / (a.z - b.z))
     for z in (0.5, 0.95, 1.35, 1.72, 2.02):
-        tube([(-1.25, 1.33, z + 0.10), (-0.4, 1.28, z - 0.05), (0.4, 1.28, z - 0.05), (1.25, 1.33, z + 0.10)], 0.006, hemp, 'web', 5, 40, False)
+        tube([tied(4, z + 0.18), (-1.15, 1.32, z + 0.08), (-0.4, 1.28, z - 0.05), (0.4, 1.28, z - 0.05), (1.15, 1.32, z + 0.08), tied(5, z + 0.18)], 0.006, hemp, 'web', 5, 60, False)
+    tube([tied(4, 2.16), *[(x * 1.05, 1.35, 2.35 - 0.25 * abs(x)) for x in np.linspace(-1.15, 1.15, 7)], tied(5, 2.16)], 0.011, hemp, 'web', 6, 70, False)   # the strand the rest hangs from
 
 
 PARTS = {'body': None, 'wheel': ('body', (0, -0.3, 2.4)), 'lamp': 'body', 'feelL': ('body', (-0.17, -0.38, 1.92)), 'feelR': ('body', (0.17, -0.38, 1.92)), 'warpL': ('body', (-1.0, -0.25, 2.47)), 'warpR': ('body', (1.0, -0.25, 2.47)), 'web': 'body'}

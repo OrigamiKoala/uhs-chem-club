@@ -10,7 +10,7 @@
 export const FOES = {
   'The Bogwalker': { id: 'bogwalker', shed: ['kegL', 'stack', 'kegR', 'cask'] },
   'The Flanker': { id: 'flanker', shed: ['wheel1', 'wheel2', 'bladeL', 'bladeR'] },
-  'The Sorter': { id: 'sorter', shed: ['pail1', 'pail4', 'limb5', 'limb2'] },
+  'The Sorter': { id: 'sorter', shed: ['pail3', 'pail4', 'limb5', 'limb6'] },
   'The Twin': { id: 'twin', shed: ['wingL', 'wingR', 'headL', 'headR'] },
   'The Knot': { id: 'knot', shed: ['leg5', 'arc4', 'leg6', 'leg2'] },
   'The Static': { id: 'static', shed: ['wires', 'hornL', 'lamp', 'hornR'] },

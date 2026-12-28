@@ -48,4 +48,4 @@ def build():
 PARTS = {'body': None, 'head': ('body', (0, 0.86, 2.45)), 'lamp': ('head', (0.5, 0.4, 2.74))}
 for _k, (_s, _z, _w, _y) in enumerate(REACH):
     PARTS[f'limb{_k + 1}'] = ('body', (_s * 0.20, 0.72, _z + 0.05)); PARTS[f'pail{_k + 1}'] = (f'limb{_k + 1}', (_s * _w, _y - 0.02, _z + 0.42)); PARTS[f'root{_k + 1}'] = ('body', (0, 0.85, 0.62))
-SHED = ['pail1', 'pail4', 'limb5', 'limb2']
+SHED = ['pail3', 'pail4', 'limb5', 'limb6']
