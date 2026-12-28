@@ -50,4 +50,4 @@ PARTS = {'arc3': None}
 PARTS.update({'arc1': ('arc3', tuple(C)), 'arc2': ('arc3', tuple(C)), 'arc4': ('arc3', tuple(C)), 'lamp': ('arc1', tuple(C + V((0, -0.3, 1.1))))})
 for _i, (_x, _z) in enumerate(((-1.62, 0.95), (1.62, 0.95), (-0.78, 0.52), (0.80, 0.52), (-1.5, 0.9), (1.5, 0.9))):
     PARTS[f'leg{_i + 1}'] = ('arc3', (_x * 0.62, 0.55, _z * 0.72))
-SHED = ['leg5', 'arc4', 'leg6', 'arc2']
+SHED = ['leg5', 'arc4', 'leg6', 'leg2']

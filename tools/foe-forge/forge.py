@@ -15,7 +15,7 @@ from mathutils import Vector as V, Matrix
 from mathutils.bvhtree import BVHTree
 import kit
 
-OUT = os.path.realpath(os.path.join(kit.HERE, '../../public/foes'))
+OUT = os.path.realpath(os.environ.get('OUT') or os.path.join(kit.HERE, '../../public/foes'))
 EYE, LOOK, FOV = V((0, -8.6, 1.05)), V((0, 0, 1.32)), 30
 KEY = dict(at=(-3.4, 1.2, 5.6), aim=(0, 0, 1.0), size=2.6, power=620, color=(0.80, 0.90, 1.0))
 RIM = dict(at=(4.4, 2.8, 2.6), aim=(0, 0, 1.2), size=1.6, power=380, color=(1.0, 0.72, 0.46))
@@ -69,12 +69,20 @@ def sky():
 def main():
     if sys.argv[1:2] == ['sky']:
         return sky()
-    ap = argparse.ArgumentParser(); ap.add_argument('do', choices=['look', 'bake', 'still']); ap.add_argument('id'); ap.add_argument('--view', default='front'); ap.add_argument('--spp', type=int, default=0); ap.add_argument('--size', default='960x720'); ap.add_argument('--out'); ap.add_argument('--res', type=int, default=2048)
+    ap = argparse.ArgumentParser(); ap.add_argument('do', choices=['look', 'bake', 'still']); ap.add_argument('id'); ap.add_argument('--view', default='front'); ap.add_argument('--spp', type=int, default=0); ap.add_argument('--size', default='960x720'); ap.add_argument('--out'); ap.add_argument('--res', type=int, default=2048); ap.add_argument('--bare', action='store_true', help='look at it with everything it sheds gone')
     a = ap.parse_args(); t = time.time(); mod = build(a.id); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     print('BUILT', a.id, len(obs), 'pieces', sum(len(o.data.polygons) for o in obs), 'faces', f'{time.time() - t:.0f}s', flush=True)
     for d, n in ((KEY, 'key'), (RIM, 'rim'), (FILL, 'fill')):
         lamp(d, n)
     world()
+    if a.bare:
+        up = {n: (s[0] if isinstance(s, tuple) else s) for n, s in mod.PARTS.items()}
+        for o in obs:
+            n = o['part']
+            while n:
+                if n in mod.SHED:
+                    o.hide_render = True
+                n = up.get(n)
     if a.do == 'look':
         render(os.path.abspath(a.out or os.path.join(kit.WORK, 'look', f'{a.id}-{a.view}.png')), tuple(map(int, a.size.split('x'))), a.spp or 24, a.view)
     else:

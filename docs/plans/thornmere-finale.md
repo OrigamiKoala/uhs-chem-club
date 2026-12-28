@@ -28,7 +28,7 @@ One for each small boss and one for the Carapace, built by `tools/foe-forge/`. W
 | The Flanker | A raft of lashed logs on wheels that reaches round with a sluice blade on each side | wheel, wheel, blade, blade |
 | The Sorter | A tapped trunk that got up and walked, with six limbs and a pail on every rope | pail, pail, limb, limb |
 | The Twin | Two heads on two necks, each the mirror image of the other | wing, wing, head, head |
-| The Knot | Three roots grown round one another into a ring and clamped shut | leg, arc, leg, arc |
+| The Knot | Three roots grown round one another into a ring and clamped shut | leg, arc, leg, leg |
 | The Static | A snag the lightning split, strung with wire and wound with copper | wires, horn, lamp, horn |
 | The Weaver | A loom on eight legs that strings links onto one long thread | threads, wheel, threads, feeler |
 | The Carapace | Rows of lapped plate over sheet lead, on a crawler with six legs and two shears | four rows of plate |

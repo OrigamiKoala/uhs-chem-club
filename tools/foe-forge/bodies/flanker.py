@@ -16,6 +16,7 @@ def blade(s):
     for o, r in ((b, 0.17), (c, 0.13)):
         lathe([(0, -0.2), (r * 0.8, -0.2), (r, -0.17), (r, 0.17), (r * 0.8, 0.2), (0, 0.2)], iron(drip=0.2), p, o, (90, 0, 0), 28); bolt(o + V((0, -0.2, 0)), (0, -1, 0), None, p, 0.05)
     j, k = a + V((-s * 0.2, -0.2, 0.42)), on(upper, 0.34)[0] + V((0, -0.14, 0)); m = j.lerp(k, 0.55); tube([j, m], 0.052, plateiron(), p, 16, 8); tube([m, k], 0.027, iron(gain=1.5, wear=1, dirt=0.2), p, 12, 6); hoop(m, k - j, 0.054, iron(), p, 0.06, 0.014, 20)
+    beam((j.x, j.y, 0.62), (j.x, j.y, j.z + 0.05), 0.11, 0.09, timber(), 'body'); bolt(j + V((0, -0.07, 0)), (0, -1, 0), None, 'body', 0.04)
     # The gate: planks in an iron frame, hung from the wrist and swung in toward the middle.
     w = c + V((-s * 0.20, -0.22, -0.02)); tilt = s * 21; n = 5; made = []
     for i in range(n):
@@ -26,7 +27,7 @@ def blade(s):
     made.append(tube([(0, 0, 0.16), (0, 0, -0.12)], 0.05, iron(), q, 14, 6)); made.append(lathe([(0.05, 0), (0.11, 0), (0.11, 0.05), (0.05, 0.05)], iron(), q, (0, 0, -0.10), sides=20))
     for o in made:
         place(o, w, (6, tilt, -s * 26))
-    chain([w + V((0, 0, 0.1)), c + V((-s * 0.05, -0.05, 0.16)), on(upper, 0.6)[0] + V((s * 0.05, -0.17, 0.1))], 0.07, None, p)
+    chain([w + V((0, 0, 0.1)), c + V((-s * 0.05, -0.05, 0.16)), on(upper, 0.6)[0] + V((s * 0.05, -0.17, 0.1))], 0.07, None, q)
 
 
 def build():
@@ -57,7 +58,7 @@ def build():
     scan('old_military_compressor', 'house', (0.0, 1.30, 1.18), (0, 0, 90), 0.80, 9000, gain=0.42, sat=0.5)
     tube([(0.02, 0.60, 1.58), (0.0, 0.2, 1.80), (0, -0.06, 1.72), (0, -0.08, 1.64)], 0.026, iron(), 'lamp', 12, 24); lantern((0, -0.08, 1.42), 1.65, 'lamp', (0, 0, -20), 60)
     for s in (-1, 1):
-        rope([(s * 0.30, 0.50, 1.26), (s * 0.9, 0.3, 1.70), (s * 1.44, 0.02, 2.34)], 0.017, 'house')
+        rope([(s * 0.30, 0.50, 1.26), (s * 0.9, 0.3, 1.70), (s * 1.44, 0.02, 2.34)], 0.017, 'bladeL' if s < 0 else 'bladeR')
     chain([(-1.05, -0.60, 0.60), (-0.5, -0.76, 0.42), (0, -0.78, 0.36), (0.5, -0.76, 0.42), (1.05, -0.60, 0.60)], 0.09, None, 'body')
     strings([((x, -0.70, 0.38), RNG.uniform(0.08, 0.22)) for x in (-0.85, -0.55, -0.28, 0.05, 0.33, 0.6, 0.88)])
 

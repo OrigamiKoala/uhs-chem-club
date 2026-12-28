@@ -40,8 +40,27 @@ def arrays(me):
     part = np.empty(n, np.int32); me.attributes['part'].data.foreach_get('value', part); no = np.empty(n * 9, np.float32); me.corner_normals.foreach_get('vector', no); return co.reshape(-1, 3), tri.reshape(-1, 3), part, no.reshape(-1, 3, 3)
 
 
-def seen(co, tri, part, ground):
-    """Faces some place the player can look from can see, with two rings of slack for a body that moves."""
+def seen(co, tri, part, names, mod):
+    """When each face first shows: 0 on the whole body, k once k parts have been shed, -1 never."""
+    up = {n: (s[0] if isinstance(s, tuple) else s) for n, s in mod.PARTS.items()}; ground = names.index('ground'); when = np.full(len(tri), -1)
+    def off(n, gone):
+        while n:
+            if n in gone:
+                return True
+            n = up.get(n)
+        return False
+    gone = {}
+    for k in range(len(mod.SHED) + 1):
+        gone[k] = [i for i, n in enumerate(names) if off(n, mod.SHED[:k])]; here = np.where(~np.isin(part, gone[k]))[0]; new = here[visible(co, tri[here], part[here], ground)]; when[new[when[new] < 0]] = k
+    # Beside what is uncovered lies a strip that sat in the shade of the lost part. It is lit with it, or the old shade would end in a hard edge.
+    for k in range(1, len(mod.SHED) + 1):
+        for _ in range(2):
+            v = np.zeros(len(co), bool); v[tri[when == k].ravel()] = True; when[v[tri].any(1) & (when == 0) & (part != ground) & ~np.isin(part, gone[k])] = k
+    return when, gone
+
+
+def visible(co, tri, part, ground):
+    """The faces some place the player can look from can see, with two rings of slack for a body that moves."""
     tree = BVHTree.FromPolygons(co.tolist(), tri.tolist()); mid = co[tri].mean(1); fn = np.cross(co[tri[:, 1]] - co[tri[:, 0]], co[tri[:, 2]] - co[tri[:, 0]]); ln = np.linalg.norm(fn, axis=1, keepdims=True); fn = fn / np.maximum(ln, 1e-12); ok = np.zeros(len(tri), bool)
     R = (forge.EYE - forge.LOOK).length
     for yaw, pitch in ((0, 0), (-32, 4), (32, 4), (0, 22), (-16, -6), (16, -6), (-24, 28), (24, 28), (0, -9)):
@@ -68,6 +87,11 @@ def unwrap(co, tri, part, ground, res):
     if atlas.atlas_count > 1:   # it asked for more than one page: shrink everything until it fits
         raise RuntimeError('pages')
     big = max(atlas.width, atlas.height); return uv * np.array([atlas.width / big, atlas.height / big], np.float32)
+
+
+def only(ob, keep):
+    """A copy of a mesh with just these faces."""
+    o = ob.copy(); o.data = ob.data.copy(); bpy.context.scene.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in np.where(~keep)[0]], context='FACES'); bm.to_mesh(o.data); bm.free(); return o
 
 
 def split(ob, ok):
@@ -108,7 +132,7 @@ class Baker:
         bpy.ops.object.bake(type=kind, **(dict(pass_filter=flt) if flt else {})); px = np.empty(self.res * self.res * 4, np.float32); im.pixels.foreach_get(px); bpy.data.images.remove(im); say('  baked', kind, spp, f'{time.time() - t0:.0f}s'); return px.reshape(self.res, self.res, 4)[::-1, :, :3]
 
     def data(self, value, spp=3):
-        self._emit(value); return self.run('EMIT', spp)
+        self._emit(value if callable(value) else lambda t, s: value); return self.run('EMIT', spp)
 
     def light(self, spp, lamp):
         """What falls on each point (a white body, so the colour can be laid on later): the two lights and the sky, or what burns aboard."""
@@ -152,14 +176,23 @@ def save(px, dir, name, q, small):
 
 
 def run(id, mod, res, spp):
-    names = [*mod.PARTS, 'ground']; ground = len(names) - 1; t0 = time.time(); ob = join(names); co, tri, part, _ = arrays(ob.data); say('joined', len(tri), 'tris'); ok = seen(co, tri, part, ground); say('seen', int(ok.sum()), f'{time.time() - t0:.0f}s')
+    names = [*mod.PARTS, 'ground']; ground = len(names) - 1; t0 = time.time(); ob = join(names); co, tri, part, _ = arrays(ob.data); say('joined', len(tri), 'tris'); when, gone = seen(co, tri, part, names, mod); ok = when >= 0; hid = part[~ok]; when = when[ok]; say('seen', int(ok.sum()), 'by phase', np.bincount(when).tolist(), f'{time.time() - t0:.0f}s')
     rest = split(ob, ok); co, tri, part, no = arrays(ob.data); uv = unwrap(co, tri, part, ground, res); say('unwrapped', f'{time.time() - t0:.0f}s')
     lay = ob.data.uv_layers.new(name='atlas'); lay.data.foreach_set('uv', uv.reshape(-1, 2).ravel()); ob.data.uv_layers.active = lay; lay.active_render = True
     glow = np.array([1 if s.material.get('glow') else 0 for s in ob.material_slots]); mi = np.empty(len(tri), np.int32); ob.data.polygons.foreach_get('material_index', mi); glow = glow[mi]
     b = Baker(ob, res); mask = (b.data(lambda t, s: 1.0, 1)[..., 0] > 0.5).astype(np.float32)
     color = b.data(lambda t, s: s['color']); rm = np.stack([b.data(lambda t, s, k=k: s[k])[..., 0] for k in ('rough', 'metal')], 2)
     b._shade(lambda t, s: (lambda d: (s['normal'] and t.links.new(s['normal'], d.inputs['Normal']), d.outputs[0])[1])(t.nodes.new('ShaderNodeBsdfDiffuse'))); normal = b.run('NORMAL', 8)
-    key = quiet(b.light(spp, False), normal, mask); lamp = quiet(b.light(spp, True), normal, mask)
+    key, lamp = b.light(spp, False), b.light(spp, True); bk = bpy.context.scene.render.bake; bk.margin = 0; cover = b.data(1.0, 1)[..., 0] > 0.5
+    for k in range(1, len(mod.SHED) + 1):   # what a lost part uncovers is lit with that part gone
+        if not (when == k).any():
+            continue
+        stay = ~np.isin(part, gone[k]); mine = only(ob, when == k); others = [only(ob, stay & (when != k)), only(rest, ~np.isin(hid, gone[k]))]; ob.hide_render = rest.hide_render = True; b.ob = mine
+        bk.margin = 0; m0 = b.data(1.0, 1)[..., 0] > 0.5; bk.margin = 3; use = (b.data(1.0, 1)[..., 0] > 0.5) & (m0 | ~cover); key[use] = b.light(spp, False)[use]; lamp[use] = b.light(spp, True)[use]
+        ob.hide_render = rest.hide_render = False; b.ob = ob
+        for o in (mine, *others):
+            bpy.data.objects.remove(o)
+    key, lamp = quiet(key, normal, mask), quiet(lamp, normal, mask)
     d = os.path.join(forge.OUT, id); os.makedirs(d, exist_ok=True); S = res // 2
     kmax = float(np.percentile(key[mask > 0], 99.7)); lamp_ = lamp @ np.array([0.5, 0.4, 0.1], np.float32); lmax = float(np.percentile(lamp_[mask > 0], 99.5)) or 1.0
     save(srgb(color), d, 'color', 86, S); save(normal, d, 'normal', 88, S); save(np.sqrt(np.clip(key / kmax, 0, 1)), d, 'light', 88, S); save(np.stack([np.sqrt(np.clip(lamp_ / lmax, 0, 1)), rm[..., 0], rm[..., 1]], 2), d, 'mask', 90, S)
