@@ -11,9 +11,9 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
 | 3 | Sites 2 to 7, one fresh session each, in order | All six built: Site 2 (with the flume works round its rooms, `thornmere-s2-nucleophiles.md`) and Site 3 (with the Tapped Grove, `thornmere-s3-groups.md`) built 2026-12-22; Sites 4–7 (Still Pools, Root Rings, High Snags, Green Mire: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`, `thornmere-s7-biochem.md`) built 2026-12-23 and consolidated 2026-12-26. |
-| 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
+| 4 | The finale: the Carapace, and a body in the chamber for each small boss | Built 2026-12-28 (`thornmere-finale.md`); waiting for the owner to play it |
 
-All seven sites (1 to 7) are live.
+All seven sites (1 to 7) and the Carapace are live.
 
 ## 1. What the owner decided
 
@@ -398,8 +398,8 @@ positions come from published tables, and the source is written beside the data.
 ### The finale: the Carapace (5 phases)
 
 One phase for each pair of sites up to the sixth, one for biochemistry, and a last one that joins them: the starting material, reagents and
-structure of one short synthesis, with one step where cold or warm conditions decide the product. Beating it gives `clue_thornmere_carapace`. When it goes live, put that clue back into the
-prerequisites of `beat_cinder_halo` in `src/story/saga.js` (a comment marks the place).
+structure of one short synthesis, with one step where cold or warm conditions decide the product. Beating it gives `clue_thornmere_carapace`. It is live, and that clue is
+again a prerequisite of `beat_cinder_halo` in `src/story/saga.js`. Phase by phase: `thornmere-finale.md`.
 
 ## 5. What phase 0 built
 

@@ -2129,6 +2129,60 @@
           "explanation": "Without its proton that oxygen attacks the phosphate next to it, and the rest of the chain leaves. In DNA only a hydroxide from outside can attack, and the charge of the phosphate keeps it away."
         }
       ]
+    },
+    "boss-carapace": {
+      "problems": [
+        {
+          "id": "boss-carapace#b1",
+          "quest": "boss-carapace",
+          "question": "A strong, bulky base makes an enolate from an unsymmetrical ketone at $-78\\,^\\circ\\text{C}$. A little ketone is left over, and the flask is warmed overnight before $\\ce{CH3I}$ is added. Where does most of the new $\\ce{CH3}$ group end up?",
+          "options": [
+            {
+              "id": "a",
+              "label": "On the carbon beside the carbonyl that holds fewer carbon groups"
+            },
+            {
+              "id": "b",
+              "label": "On the carbon beside the carbonyl that holds more carbon groups"
+            },
+            {
+              "id": "c",
+              "label": "On the carbonyl carbon"
+            },
+            {
+              "id": "d",
+              "label": "Equally on both carbons beside the carbonyl"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The ketone left over can give a proton to one enolate and lose one to make the other. Warm, the two enolates change into each other until most are the one of lower energy, whose double bond holds more carbon groups."
+        },
+        {
+          "id": "boss-carapace#b2",
+          "quest": "boss-carapace",
+          "question": "A benzene ring with one $\\smiles{*OC}$ group reacts once with an acid chloride and $\\ce{AlCl3}$. The six ring carbons of the product give four signals in its $\\ce{^{13}C}$ spectrum. Where is the new group?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ortho to the first group"
+            },
+            {
+              "id": "b",
+              "label": "Meta to the first group"
+            },
+            {
+              "id": "c",
+              "label": "Para to the first group"
+            },
+            {
+              "id": "d",
+              "label": "The spectrum cannot tell"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The lone pairs of oxygen direct the new group ortho or para. Only the para product keeps a mirror plane through both groups, which makes two pairs of ring carbons match. Four signals are left out of six."
+        }
+      ]
     }
   }
 }

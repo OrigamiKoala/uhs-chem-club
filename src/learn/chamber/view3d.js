@@ -108,20 +108,24 @@ export class View3D {
 
   setCloud(on) { this.cloudOn = on; }
 
+  /** A boss's body behind the molecules (`foe3d.js`), or none. */
+  setFoe(foe) { this.foe?.dispose(); this.foe = foe; this.last = null; if (foe) this.scene.add(...foe.nodes); }
+
   update(delta) {
     this.onTick?.(delta);
-    const E = this.eye; const cam = this.camera; const [cx, cy] = E.centre; const at = `${E.W}|${E.H}|${cx}|${cy}|${E.dist}|${E.yaw}|${E.pitch}`;
+    const E = this.eye; const cam = this.camera; const [cx, cy] = E.centre; const at = `${E.W}|${E.H}|${cx}|${cy}|${E.dist}|${E.yaw}|${E.pitch}|${E.box?.w}|${E.box?.h}`;
     if (at !== this.last) {
-      this.last = at; cam.aspect = E.W / E.H; cam.far = Math.max(200, E.dist * 4); cam.position.set(0, 0, E.dist); cam.setViewOffset(E.W, E.H, E.W / 2 - cx, E.H / 2 - cy, E.W, E.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      this.last = at; cam.aspect = E.W / E.H; this.foe?.place(E); cam.far = Math.max(200, E.dist * 4, (this.foe?.reachZ || 0) * 1.1); cam.position.set(0, 0, E.dist); cam.setViewOffset(E.W, E.H, E.W / 2 - cx, E.H / 2 - cy, E.W, E.H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       this.root.matrix.makeRotationX(E.pitch).multiply(new THREE.Matrix4().makeRotationY(E.yaw)); this.root.matrixWorldNeedsUpdate = true;
     }
+    this.foe?.update(delta);
     this.skin.opacity = 0.42 * this.cloudK;
     const show = Boolean(this.molecule && !this.molecule.drawing && this.hasCloud && this.cloudOn && this.cloudK > 0.02); const n = show ? pieces(this.molecule.graph).count : 0;
     this.clouds.forEach((c, i) => { c.visible = i < n; });
   }
 
   dispose() {
-    this.onTick = null; this.ball.dispose(); this.rod.dispose(); this.capsule.dispose();
+    this.onTick = null; this.setFoe(null); this.ball.dispose(); this.rod.dispose(); this.capsule.dispose();
     for (const m of [...this.mats.values(), this.stick, this.pair, this.skin, this.lobe]) m.dispose();
     for (const c of this.clouds) c.geometry.dispose();
   }

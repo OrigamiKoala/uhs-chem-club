@@ -1,0 +1,160 @@
+{
+ "id": "bogwalker",
+ "name": "The Bogwalker",
+ "verts": 68078,
+ "tris": 76015,
+ "scale": 0.0001220703125,
+ "key": 2.8744,
+ "lamp": 7.5548,
+ "lampColor": [
+  1.4749,
+  0.6195,
+  0.1475
+ ],
+ "box": [
+  [
+   -1.965,
+   -0.058,
+   -1.32
+  ],
+  [
+   1.964,
+   3.21,
+   1.304
+  ]
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 34821
+  },
+  {
+   "name": "cask",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 34821,
+   "count": 26436
+  },
+  {
+   "name": "kegL",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 61257,
+   "count": 5781
+  },
+  {
+   "name": "kegR",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 67038,
+   "count": 5511
+  },
+  {
+   "name": "stack",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 72549,
+   "count": 4113
+  },
+  {
+   "name": "lamp",
+   "parent": "body",
+   "pivot": [
+    0.12,
+    2.46,
+    0.35
+   ],
+   "start": 76662,
+   "count": 14271
+  },
+  {
+   "name": "hook",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.36,
+    -0.45
+   ],
+   "start": 90933,
+   "count": 3837
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "pivot": [
+    -0.4,
+    1.72,
+    0.25
+   ],
+   "start": 94770,
+   "count": 24213
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "pivot": [
+    0.4,
+    1.72,
+    0.25
+   ],
+   "start": 118983,
+   "count": 24822
+  },
+  {
+   "name": "leg3",
+   "parent": "body",
+   "pivot": [
+    -0.4,
+    1.72,
+    -0.33
+   ],
+   "start": 143805,
+   "count": 22122
+  },
+  {
+   "name": "leg4",
+   "parent": "body",
+   "pivot": [
+    0.4,
+    1.72,
+    -0.33
+   ],
+   "start": 165927,
+   "count": 22851
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 188778,
+   "count": 39267
+  }
+ ]
+}

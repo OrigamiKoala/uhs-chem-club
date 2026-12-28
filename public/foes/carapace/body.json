@@ -1,0 +1,237 @@
+{
+ "id": "carapace",
+ "name": "The Carapace",
+ "verts": 64223,
+ "tris": 81524,
+ "scale": 0.0001220703125,
+ "key": 3.0875,
+ "lamp": 8.3277,
+ "lampColor": [
+  1.4925,
+  0.597,
+  0.1493
+ ],
+ "box": [
+  [
+   -2.06,
+   -0.047,
+   -1.779
+  ],
+  [
+   2.06,
+   2.706,
+   0.986
+  ]
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 11466
+  },
+  {
+   "name": "face",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   "start": 11466,
+   "count": 22629
+  },
+  {
+   "name": "scales1",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.05,
+    -0.62
+   ],
+   "start": 34095,
+   "count": 20199
+  },
+  {
+   "name": "scales2",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.05,
+    -0.62
+   ],
+   "start": 54294,
+   "count": 25299
+  },
+  {
+   "name": "scales3",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.05,
+    -0.62
+   ],
+   "start": 79593,
+   "count": 23220
+  },
+  {
+   "name": "scales4",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.05,
+    -0.62
+   ],
+   "start": 102813,
+   "count": 20379
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -1.02,
+    0.86,
+    -0.02
+   ],
+   "start": 123192,
+   "count": 17139
+  },
+  {
+   "name": "jawL",
+   "parent": "armL",
+   "pivot": [
+    -1.62,
+    1.94,
+    0.8
+   ],
+   "start": 140331,
+   "count": 4521
+  },
+  {
+   "name": "pinL",
+   "parent": "armL",
+   "pivot": [
+    -1.62,
+    1.94,
+    0.8
+   ],
+   "start": 144852,
+   "count": 4545
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    1.02,
+    0.86,
+    -0.02
+   ],
+   "start": 149397,
+   "count": 17148
+  },
+  {
+   "name": "jawR",
+   "parent": "armR",
+   "pivot": [
+    1.62,
+    1.94,
+    0.8
+   ],
+   "start": 166545,
+   "count": 4572
+  },
+  {
+   "name": "pinR",
+   "parent": "armR",
+   "pivot": [
+    1.62,
+    1.94,
+    0.8
+   ],
+   "start": 171117,
+   "count": 4521
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "pivot": [
+    -0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 175638,
+   "count": 5751
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "pivot": [
+    0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 181389,
+   "count": 5724
+  },
+  {
+   "name": "leg3",
+   "parent": "body",
+   "pivot": [
+    -0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 187113,
+   "count": 4491
+  },
+  {
+   "name": "leg4",
+   "parent": "body",
+   "pivot": [
+    0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 191604,
+   "count": 4371
+  },
+  {
+   "name": "leg5",
+   "parent": "body",
+   "pivot": [
+    -0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 195975,
+   "count": 3828
+  },
+  {
+   "name": "leg6",
+   "parent": "body",
+   "pivot": [
+    0.7,
+    0.7,
+    -0.3
+   ],
+   "start": 199803,
+   "count": 3780
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 203583,
+   "count": 40989
+  }
+ ]
+}

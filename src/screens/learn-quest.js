@@ -107,7 +107,7 @@ export function renderLearnQuest(container, params = {}) {
   // A chamber site is opened at one of its stations (`s1-basics@3`); its plain id means the station its next section is worked at.
   const key = parseKey(params.questId);
   const quest = getQuest(world.id, key.questId);
-  const chamber = quest?.arena === 'chamber';
+  const chamber = quest?.arena === 'chamber' || quest?.play === 'chamber';
   if (!quest || !isWorldOpen(world)) {
     window.location.hash = `#/learn/${world.id}`;
     return;
@@ -119,7 +119,7 @@ export function renderLearnQuest(container, params = {}) {
     window.location.hash = `#/learn/${world.id}`;
     return;
   }
-  const bench = chamber ? (key.station === null ? benchFor(quest) : params.questId) : quest.id;
+  const bench = chamber ? (key.station === null ? benchFor(quest) : params.questId) : quest.id; // a finale's is its plain id: it is one fight at one place
   if (chamber && !['open', 'complete'].includes(benchStatus(world, bench))) {
     window.location.hash = `#/learn/${world.id}`;
     return;
@@ -140,12 +140,15 @@ export function renderLearnQuest(container, params = {}) {
   const inWorld = false;
   const isBoss = quest.arena === 'boss';
   const bossSpot = isBoss ? BOSS_ARENA_SPOTS[quest.id] : null;
+  // A finale played in the chamber brings its own body (`learn/chamber/foe.js`), so its arena needs neither a table nor a boss of its own.
+  const tableFight = bossSpot && !chamber;
   let bossArena = null;
   if (walkable) {
     stage.setWorldWaypoint(null);
     const w3d = world3dFor(world.id);
-    if (bossSpot) {
-      w3d?.enter(stage, null, bossSpot.playerPos, bossSpot.lookAtPos);
+    if (bossSpot) w3d?.enter(stage, null, bossSpot.playerPos, bossSpot.lookAtPos); // leaving the fight finds the player here
+    if (bossSpot && !tableFight) setBenchSite(null);
+    else if (bossSpot) {
       // The fight is played over a table stood in the arena, between the player and the boss, so the boss is in the glass
       // while the table is worked (`three/arena-table.js`). It is registered as this quest's bench; the tabletop deploys onto it.
       stage.setArenaBench(quest.id, bossSpot);
@@ -231,7 +234,7 @@ export function renderLearnQuest(container, params = {}) {
   if (chamber) {
     ctx.stage = tierManager.is3D() && stage.canvas ? stage : null;
     ctx.done = new Set(prog.complete ? Array.from({ length: quest.stageCount }, (_, i) => i) : questRecord(world.id, quest.id).stages);
-    ctx.initialStage = params.initialStage ?? stationStart(quest, parseKey(bench).station);
+    ctx.initialStage = params.initialStage ?? stationStart(quest, parseKey(bench).station ?? 0);
   }
 
   const token = {};
