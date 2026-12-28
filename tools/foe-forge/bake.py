@@ -222,3 +222,71 @@ def run(id, mod, res, spp):
     body = co[tri[part != ground]].reshape(-1, 3); lo, hi = flip(body).min(0), flip(body).max(0)
     json.dump(dict(id=id, name=mod.NAME, verts=len(verts), tris=len(tri), scale=1 / Q, key=round(kmax, 4), lamp=round(lmax, 4), lampColor=tint(ob), box=[[round(float(x), 3) for x in lo], [round(float(x), 3) for x in hi]], parts=parts), open(f'{d}/body.json', 'w'), indent=1)
     say('WROTE', d, {f: os.path.getsize(f'{d}/{f}') // 1024 for f in sorted(os.listdir(d))}, 'KB', f'{time.time() - t0:.0f}s')
+
+
+# ------------------------------------------------------------------ a body that stands in a world
+
+def looked_at(co, tri, part, turn=0):
+    """What can be seen of a body the player walks round: 2 from where the fight is fought, 1 only from the side or behind, 0 never."""
+    tree = BVHTree.FromPolygons(co.tolist(), tri.tolist()); mid = co[tri].mean(1); fn = np.cross(co[tri[:, 1]] - co[tri[:, 0]], co[tri[:, 2]] - co[tri[:, 0]]); ln = np.linalg.norm(fn, axis=1, keepdims=True); fn = fn / np.maximum(ln, 1e-12); got = np.zeros(len(tri), int)
+    for lvl, eyes in ((2, ((0, 8), (-35, 3), (35, 3), (0, -9), (-70, 14), (70, 14), (0, 40), (-30, 34), (30, 34), (-14, 0), (14, 0))), (1, ((110, 6), (180, 5), (250, 6), (145, 30), (215, 30)))):
+        for yaw, pitch in eyes:
+            y, p = math.radians(yaw + turn), math.radians(pitch); eye = np.array([8 * math.sin(y) * math.cos(p), -8 * math.cos(y) * math.cos(p), 1.5 + 8 * math.sin(p)]); d = eye - mid; L = np.linalg.norm(d, axis=1); d /= L[:, None]
+            for f in np.where((got == 0) & ((d * fn).sum(1) > 0.0))[0]:
+                if tree.ray_cast(V(mid[f] + fn[f] * 0.002), V(d[f]), 20.0)[0] is None:
+                    got[f] = lvl
+        for _ in range(2):
+            v = np.zeros(len(co), bool); v[tri[got == lvl].ravel()] = True; got[v[tri].any(1) & (got == 0)] = lvl
+    got[ln[:, 0] <= 1e-10] = 0; return got
+
+
+def world(id, mod, res):
+    """Color, normal, what blocks the sky (with roughness and metal), and the light of its own lamps. The world's lights do the rest."""
+    names = list(mod.PARTS); t0 = time.time(); ob = join([*names, 'ground']); co, tri, part, _ = arrays(ob.data); say('joined', len(tri), 'tris'); got = looked_at(co, tri, part, getattr(mod, 'TURN', 0)); ok = got > 0; far = got[ok] == 1; ob.data.attributes.new('far', 'INT', 'FACE').data.foreach_set('value', (got == 1).astype(np.int32)); say('seen', int(ok.sum()), 'from behind only', int(far.sum()), f'{time.time() - t0:.0f}s')
+    rest = split(ob, ok); thin(ob, getattr(mod, 'TRIS', 72000)); co, tri, part, no = arrays(ob.data); far = np.empty(len(tri), np.int32); ob.data.attributes['far'].data.foreach_get('value', far); far = far > 0; say('thinned', len(tri)); uv = unwrap_two(co, tri, part, far, res); say('unwrapped', f'{time.time() - t0:.0f}s')
+    lay = ob.data.uv_layers.new(name='atlas'); lay.data.foreach_set('uv', uv.reshape(-1, 2).ravel()); ob.data.uv_layers.active = lay; lay.active_render = True
+    glow = np.array([1 if s.material.get('glow') else 0 for s in ob.material_slots]); mi = np.empty(len(tri), np.int32); ob.data.polygons.foreach_get('material_index', mi); glow = glow[mi]; b = Baker(ob, res); b.data(1.0, 1); mask = (b.data(lambda t, s: 1.0, 1)[..., 0] > 0.5).astype(np.float32)
+    def burn(t, s):   # what burns is not one flat colour: hotter and cooler patches, as in coals or a flame behind glass
+        if not s['glow']:
+            return s['color']
+        n = t.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 13; n.inputs['Detail'].default_value = 6; g = t.nodes.new('ShaderNodeNewGeometry'); t.links.new(g.outputs['Position'], n.inputs['Vector']); r = t.nodes.new('ShaderNodeValToRGB'); c = s['p'].inputs['Emission Color'].default_value
+        r.color_ramp.elements[0].position, r.color_ramp.elements[1].position = 0.34, 0.68; r.color_ramp.elements[0].color = (c[0] * .42, c[1] * .22, c[2] * .14, 1); r.color_ramp.elements[1].color = tuple(min(1, x * .9 + .10) for x in c[:3]) + (1,); t.links.new(n.outputs[0], r.inputs[0]); return r.outputs[0]
+    color = b.data(burn, 4); rm = np.stack([b.data(lambda t, s, k=k: s[k], 2)[..., 0] for k in ('rough', 'metal')], 2)
+    b._shade(lambda t, s: (lambda d: (s['normal'] and t.links.new(s['normal'], d.inputs['Normal']), d.outputs[0])[1])(t.nodes.new('ShaderNodeBsdfDiffuse'))); normal = b.run('NORMAL', 6)
+    def sky(t, s):
+        a = t.nodes.new('ShaderNodeAmbientOcclusion'); a.samples = 12; a.inputs['Distance'].default_value = 0.7; return a.outputs['AO']
+    ao = b.data(sky, 4); w = bpy.data.worlds.new('none') if not bpy.context.scene.world else bpy.context.scene.world; bpy.context.scene.world = w; w.use_nodes = True; b.res = res // 2; lamp = b.light(14, True); half = mask[::2, ::2]; lamp, ao = quiet(lamp, normal[::2, ::2], half), quiet(ao, normal, mask)[..., 0]
+    d = os.path.join(forge.OUT, id); os.makedirs(d, exist_ok=True); S = res // 2; lum = lamp @ np.array([0.5, 0.4, 0.1], np.float32); lmax = max(float(np.percentile(lum[half > 0], 99.5)), 1e-3)
+    save(srgb(color), d, 'color', 86, S); save(normal, d, 'normal', 82, S); Image.fromarray((np.clip(np.stack([ao, rm[..., 0], rm[..., 1]], 2), 0, 1) * 255 + 0.5).astype(np.uint8), 'RGB').resize((S, S), Image.LANCZOS).save(f'{d}/orm.webp', quality=86, method=6); im = np.repeat(np.sqrt(np.clip(lum / lmax, 0, 1))[..., None], 3, 2); Image.fromarray((im * 255 + .5).astype(np.uint8), 'RGB').resize((S, S), Image.LANCZOS).save(f'{d}/lamp.webp', quality=84, method=6)
+    flip = lambda a: np.stack([a[..., 0], a[..., 2], -a[..., 1]], -1); order = np.argsort(part, kind='stable'); P = np.round(flip(co[tri[order]]) * Q); assert np.abs(P).max() < 32767, 'too big'; P = P.astype(np.int16).reshape(-1, 3); nn = np.round(flip(no[order]) * 127).astype(np.int8).reshape(-1, 3); T = np.round(np.clip(uv[order].reshape(-1, 2), 0, 1) * 65535).astype(np.uint16); g = np.repeat(glow[order], 3).astype(np.int16)
+    rec = np.zeros(len(P), dtype=[('p', '<i2', 4), ('n', 'i1', 4), ('t', '<u2', 2)]); rec['p'][:, :3] = P; rec['p'][:, 3] = g; rec['n'][:, :3] = nn; rec['t'] = T; keyed = np.zeros(len(P), dtype=[('r', rec.dtype), ('k', '<i4')]); keyed['r'] = rec; keyed['k'] = np.repeat(part[order], 3)
+    _, first, inv = np.unique(keyed.view(f'V{keyed.dtype.itemsize}'), return_index=True, return_inverse=True); inv = inv.ravel(); idx = np.argsort(np.argsort(first))[inv].astype(np.uint32); verts = rec[np.sort(first)]
+    with open(f'{d}/body.bin', 'wb') as f:
+        f.write(verts.tobytes()); f.write(idx.tobytes())
+    three = lambda p: [round(float(p[0]), 4), round(float(p[2]), 4), round(float(-p[1]), 4)]; parts = []; count = np.bincount(part, minlength=len(names)); at = 0
+    for i, n in enumerate(names):
+        parent, pivot = mod.PARTS[n] or (None, (0, 0, 0)); parts.append(dict(name=n, parent=parent, pivot=three(pivot), start=int(at * 3), count=int(count[i] * 3))); at += count[i]
+    P3 = flip(co); json.dump(dict(id=id, name=mod.NAME, kind='world', verts=len(verts), tris=len(tri), scale=1 / Q, lamp=round(lmax, 4), lampColor=tint(ob), box=[[round(float(x), 3) for x in P3.min(0)], [round(float(x), 3) for x in P3.max(0)]], marks={k: dict(part=p, at=three(q), r=round(float(r), 3)) for k, (p, q, r) in mod.PARTS.marks.items()}, parts=parts), open(f'{d}/body.json', 'w'), indent=1)
+    say('WROTE', id, len(verts), 'verts', {f: os.path.getsize(f'{d}/{f}') // 1024 for f in sorted(os.listdir(d))}, 'KB', f'{time.time() - t0:.0f}s')
+
+
+def thin(ob, most):
+    """Fold away the triangles that change the shape least; round things lose sides nobody counts, silhouettes stay."""
+    n = len(ob.data.polygons)
+    if n > most:
+        m = ob.modifiers.new('d', 'DECIMATE'); m.ratio = most / n; m.use_collapse_triangulate = True; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; bpy.ops.object.modifier_apply(modifier='d')
+    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(42))
+
+
+def unwrap_two(co, tri, part, far, res):
+    """As `unwrap`, but what is only seen from behind gets half the detail."""
+    atlas = xatlas.Atlas(); where = []
+    for p in sorted(set(part)):
+        for back in (False, True):
+            f = np.where((part == p) & (far == back))[0]
+            if len(f):
+                used, idx = np.unique(tri[f], return_inverse=True); atlas.add_mesh((co[used] * (0.5 if back else 1.0)).astype(np.float32), idx.reshape(-1, 3).astype(np.uint32)); where.append(f)
+    c = xatlas.ChartOptions(); c.max_iterations = 1; c.normal_deviation_weight = 1.2; c.max_cost = 3.5; po = xatlas.PackOptions(); po.resolution = res; po.padding = 3; po.bilinear = True; po.create_image = False; po.bruteForce = False; atlas.generate(c, po); uv = np.zeros((len(tri), 3, 2), np.float32)
+    for i, f in enumerate(where):
+        _, idx, u = atlas[i]; uv[f] = u[idx]
+    say('atlas', atlas.width, atlas.height, 'pages', atlas.atlas_count, 'used', round(float(atlas.utilization), 3)); assert atlas.atlas_count == 1, 'pages'; big = max(atlas.width, atlas.height); return uv * np.array([atlas.width / big, atlas.height / big], np.float32)

@@ -840,14 +840,30 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   registers it in `world.benchAnchors` like a host's, so the tabletop **deploys onto it with the world behind it** and the boss
   in the glass (no private room); `disposeLearnQuest` takes it down. The player keeps their feet (walk is not suspended). The
   table's corner toy foe stands down in an arena (`viewer.arenaFight`). `BossArena` asks the leaned-in view to **look up at the
-  boss** for each beat (`bench-host.js` `requestGaze`: arrival, the volley, the wind-up and bolt, the roar between phases, the
+  boss** for each beat (`bench-host.js` `requestGaze`: arrival, a missed trial's blow, the
   collapse; `BenchViewer3D.gaze` turns the camera, never moves it; presses on the plate are ignored while it is away; reduced
-  motion never moves the camera), and the arena's shake is applied by the leaned-in view (`setShakeSource`). Damage is seen:
-  bolts leave a boss's own `muzzle`, armour plates are struck off at wound thresholds (`monster.armour(mesh, at)`, sparks on
-  `'plate'`), it rears now and then with no bolt and no cost. The five bodies (hopper, lantern-eater, warden, compressor,
-  crucible) are articulated rigs in `learn/engine/boss-models.js` (`buildBossRig`, `attackPose`; weathered plate maps, filament
-  lenses only, no point lights), posed by `CombatMonster3D.update` from the fight state. Kettle's golem is fought on the cast house floor of the works (`verify:arena`). `verify:arena` holds the table's ground in
-  all five worlds, the bodies, the gaze and the shake.
+  motion never moves the camera), and the arena's shake is applied by the leaned-in view (`setShakeSource`). It smokes and
+  scorches more with every phase behind it. `verify:arena` holds the table's ground, the size of the bodies, the open line in front of
+  each boss, the gaze and the shake.
+- **Boss assaults (`src/learn/fight/`):** after each solved phase, already recorded, the boss comes at the player in real time, then the
+  table comes back. `sim.js` is the rules (pure: a line to run on, blows with a wind-up, integrity, strain, parry, charge) and `bosses.js`
+  every boss's moves; both are the same for all views. `assault.js` runs one: it steps the rules at 120 Hz, reads `input.js`, and tells the
+  view, `hud.js` and `score.js` (music and sound, synthesised, in the boss's own tempo) what happened. The views:
+  - `arena3d.js`: first person, in the world. `BossArena` owns it; `stage.fight = { update, scene?, camera? }` hands the stage's frame to
+    it (the walk and the bench viewer rest, nothing else is drawn over). The line is `ground.js` `lineOf`, measured from the world's colliders.
+  - `bog3d.js`: Thornmere's bosses, in their own scene, since the chamber has no ground. `chamber.js` `comeAt` starts it.
+  - `view2d.js` with `flat.js`: 3D Off, in pixels. `FlatArena` stands in for `BossArena`; the chamber calls `fightFlat`.
+  A body is rigid parts (`body3d.js`) posed by `pose.js` from the channels of `motion.js`; the pixel body is the same parts cut into
+  pictures and hung by the same pose, so a wind-up is the same at 3D On and Off. Effects are pooled and built before the first fight
+  (`fx3d.js` `warm`); fire and flashes borrow `world.lampPool`, no light is added. Everything under the page's body but the canvas and the
+  fight is hidden while `body.fight-on` is set (`fight.css`).
+  The player's blasts leave from the `orb` (`orbOf` in `body3d.js`; at 3D Off `view2d.js` `me`): a glowing sphere turning in brass rings.
+  Never give the player anything shaped like a gun, or call it one.
+  Reduced motion, the pause card and Settings (`known.js`) turn assaults off; then a solved phase plays the old volley.
+  To work on one alone (dev server): `/src/learn/fight/lab/lab.html?boss=the%20hopper&phase=2`, `lab/bog.html?boss=bogwalker`,
+  `lab/flat.html?boss=hopper`; Enter starts the first, `&hand=1` stops the clock until `lab.run(seconds, true)` lets the bot play.
+  **After a change to `sim.js` or `bosses.js` run `npm run verify:fights`**: it plays every phase of every boss as a fair player, a
+  fumbling one and an idle one. New boss: `bosses.js`, `names.js`, a body in `tools/foe-forge/`, `sprites.mjs`, and a place in `view2d.js` `PLACES`.
 - **Mobile:** twin sticks (`three/touch-controls.js`, `syncTouchControls` in `stage.js`) show whenever the
   walk is the foreground — on planets and at a built bench (`bench-deployed`) — and hide for modals,
   sidebar/dropdown, terminals, cinematics, full-page `.screen-container`/`.lq` pages and the chamber; an

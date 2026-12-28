@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { installMiniDom, setBox } from './lib/mini-dom.mjs';
 
 const { document, frame } = installMiniDom(); document.compatMode = 'CSS1Compat';
+localStorage.setItem('avalon_fight_off', '1'); // this plays the chemistry; `verify:fights` plays the assaults that come between the phases
 const root = fileURLToPath(new URL('..', import.meta.url));
 const only = process.argv[2] || null;
 const bad = []; let count = 0; let where = '';

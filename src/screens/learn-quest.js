@@ -24,7 +24,8 @@ import { parseKey, benchStatus, benchFor, isBenchComplete, stationStart } from '
 import { canWalk, world3dFor } from '../learn/worlds3d.js';
 import { setBenchSite } from '../learn/engine/bench-host.js';
 import { benchIsBuilt } from '../learn/engine/instruments.js';
-import { BossArena, BOSS_ARENA_SPOTS } from '../learn/engine/boss-arena.js';
+import { BossArena, BOSS_ARENA_SPOTS, setActiveBossArena } from '../learn/engine/boss-arena.js';
+import { FlatArena } from '../learn/fight/flat.js';
 import { holdLoading } from '../ui/loading-screen.js';
 import { worldThemeStyle } from '../learn/world-themes.js';
 
@@ -143,6 +144,8 @@ export function renderLearnQuest(container, params = {}) {
   // A finale played in the chamber brings its own body (`learn/chamber/foe.js`), so its arena needs neither a table nor a boss of its own.
   const tableFight = bossSpot && !chamber;
   let bossArena = null;
+  // At 3D Off there is no arena to stand in: the bench keeps its foe plate, and the assaults come as the pixel game (`learn/fight/flat.js`).
+  if (!walkable && bossSpot && !chamber && quest.status === 'live') { bossArena = new FlatArena(bossSpot); setActiveBossArena(bossArena); }
   if (walkable) {
     stage.setWorldWaypoint(null);
     const w3d = world3dFor(world.id);
@@ -286,7 +289,7 @@ export function renderLearnQuest(container, params = {}) {
       active.mounted = mod.mount(mountPoint, ctx) || null;
       const extra = bossArena?.monster?.group ? [bossArena.monster.group] : [];
       // A chamber fetches its 3D view after it is mounted; the loading plate waits for it.
-      return Promise.resolve(active.mounted?.ready).then(() => stage.warmActiveQuest?.(extra));
+      return Promise.all([active.mounted?.ready, bossArena?.ready]).then(() => stage.warmActiveQuest?.(extra));
     } catch (err) {
       console.error(`Learn quest "${quest.key}" failed to mount:`, err);
       mountPoint.innerHTML = failed();

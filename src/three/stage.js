@@ -153,6 +153,7 @@ class Stage {
     this.activeWorld = null;
     this.activeQuestScene = null;
     this.activeQuestViewer = null;
+    this.fight = null; // an assault that has the view (`learn/fight/`)
 
     this.starfield = null;
     this.isPaused = false;
@@ -1866,6 +1867,7 @@ class Stage {
     );
     const active = Boolean(
       camMoved ||
+      this.fight ||
       this.voyage?.aboard ||
       this.director?.active ||
       this.cameraRig?.isTransitioning ||
@@ -1936,11 +1938,14 @@ class Stage {
       // W/A/S/D, the terrain clamp and the colliders all keep working while it
       // is being worked; the bench reads the camera rather than writing it.
       if (this.fpsControls) this.fpsControls.holdBase = false;
-      if (this.activeQuestViewer.inWorld && this.fpsControls && this.fpsControls.enabled) {
+      // An assault (`learn/fight/`) has the view and the keys for as long as it lasts; the table waits as it was left.
+      const fight = this.fight;
+      if (fight) { this.fpsControls?.releaseKeys?.(); this.fpsControls?.hidePrompt(); fight.update(delta, time); }
+      else if (this.activeQuestViewer.inWorld && this.fpsControls && this.fpsControls.enabled) {
         this.fpsControls.update(delta);
         if (typeof this.activeQuestViewer.aimedInteraction === "function") this.syncAimPrompt();
       }
-      this.activeQuestViewer.update(delta, time);
+      if (!fight) this.activeQuestViewer.update(delta, time);
       // An instrument deployed on a world the player walked to is standing IN
       // that world: its dust still drifts, its lamps still flicker and its sock
       // still turns while the player works. Without this the flat would freeze
@@ -1958,9 +1963,9 @@ class Stage {
       // deployed in a world takes that world's.
       const worldExposure = this.renderer.toneMappingExposure;
       if (!this.activeQuestViewer.inWorld) this.renderer.toneMappingExposure = SHIP_EXPOSURE;
-      this.draw(this.activeQuestScene, this.activeQuestViewer.camera);
+      this.draw(fight?.scene || this.activeQuestScene, fight?.camera || this.activeQuestViewer.camera);
       this.renderer.toneMappingExposure = worldExposure;
-      worldUI.render(this.activeQuestScene, this.activeQuestViewer.camera);
+      if (!fight) worldUI.render(this.activeQuestScene, this.activeQuestViewer.camera);
       return;
     } else if (this.mode === "world" && this.isLearnWorld(this.activeWorld)) {
       const learnWorld = this.activeWorld;

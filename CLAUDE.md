@@ -18,8 +18,9 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 
 - `src/main.js` — App bootstrapper (stage, HUD, hash router).
 - `src/learn/` — Learn track: `curriculum.js`, quests, tabletop engine (`engine/`, `table/`, `table/kits/`), glossary (`glossary/`), and practice banks (`bank/`).
+- `src/learn/fight/` — Boss assaults: the real-time fight after each solved phase, in the world, in Thornmere's bog and in pixels at 3D Off. Rules in `sim.js`, moves in `bosses.js`, playable alone in `lab/`; `verify:fights` plays every one. Details: engine-and-worlds.md.
 - `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`. Its finale is `sites/boss-carapace/`.
-- `tools/foe-forge/` & `public/foes/` — The bosses' bodies in the chamber: built from scans in Blender and baked with their light (`README.md` there); after a new bake or a change to `foe3d.js`, run `node tools/foe-forge/stills.mjs` for 3D Off.
+- `tools/foe-forge/` & `public/foes/` — The bosses' bodies, built from scans in Blender and baked (`README.md` there); after a new bake run `node tools/foe-forge/sprites.mjs` for the pixel fights and, for Thornmere's or after a change to `foe3d.js`, `stills.mjs` too.
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
 - `src/three/scan/` — Shared library for the photographed worlds (Tallow, Ligar, Ember Reach, Mirrowen, Brinewire, Quicklight and others): picture store, world-metre skins, packed scan models. Records: `docs/plans/<world>-photoreal.md`.
 - `src/three/ship/` — The Avalon's interior: photographed coats, scanned props, and light baked by a path tracer (`tools/bake-ship.mjs`; no live lights aboard). **After any change to the ship's shape, paint or lamps, run `node tools/bake-ship.mjs`** (about 7 minutes) and commit `public/textures/ship/light/`; `verify:ship` fails until you do. Record: `docs/plans/ship-photoreal.md`.
@@ -39,7 +40,7 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 - **Tabletop as the answer:** Constructed on the table with 2D/3D Off parity, not MCQs (unless reading-only). Every drag has a two-tap twin. A single pick among plain-text cards (a prediction, a reason) is given from the choice bar over Submit (`src/learn/table/choice.js`), never by dragging a card into a slot; `verify:choice` holds it.
 - **Predict first, test second:** Commit hypothesis before revealing instruments (`commit-gate.js`); predictions are never graded.
 - **Hints & rewards:** 3 one-sentence hint rungs (where to look → what to compare → how to reason; never the answer). Reward card (≤40 words) confirms what was seen; never introduces new concepts. Under the reward card sits at most one explainer: a 3D model (`reward.model`), an animation (`reward.anim`), or a math explainer (`reward.math`, `src/ui/math-explainer.js`: a Find line, an optional symbol key, then 2–7 steps revealed one per click, each one LaTeX line plus one plain sentence of what was done and why). A briefing worked case (`briefing.worked`) uses the same format on a neighbouring case, never the stage's own numbers; a stage with one also gets `reward.math` on its own numbers. `verify:mathx` holds it.
-- **Trials, not combat:** Misses are "missed trials" with reasons. Foes are dispersed, never killed; only bosses fight.
+- **Trials, not combat:** Misses are "missed trials" with reasons. Foes are dispersed, never killed; only bosses fight, in real time, after a phase is solved and recorded. The chemistry is never timed and an assault never costs a solved phase.
 
 ## Hard Engineering Rules
 

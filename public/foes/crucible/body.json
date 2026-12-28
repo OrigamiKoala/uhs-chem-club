@@ -1,0 +1,253 @@
+{
+ "id": "crucible",
+ "name": "The Crucible",
+ "kind": "world",
+ "verts": 102162,
+ "tris": 71999,
+ "scale": 0.0001220703125,
+ "lamp": 6.8482,
+ "lampColor": [
+  1.5361,
+  0.553,
+  0.1075
+ ],
+ "box": [
+  [
+   -1.899,
+   -0.023,
+   -1.265
+  ],
+  [
+   1.899,
+   3.13,
+   1.346
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "pot",
+   "at": [
+    0.0,
+    1.32,
+    0.85
+   ],
+   "r": 0.26
+  },
+  "weak2": {
+   "part": "pot",
+   "at": [
+    0.0,
+    2.12,
+    0.8
+   ],
+   "r": 0.25
+  },
+  "muzzle": {
+   "part": "pot",
+   "at": [
+    0.0,
+    2.1,
+    1.05
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "pot",
+   "at": [
+    0.0,
+    2.1,
+    -0.0
+   ],
+   "r": 0.6
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 42843
+  },
+  {
+   "name": "pot",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.8,
+    -0.0
+   ],
+   "start": 42843,
+   "count": 25452
+  },
+  {
+   "name": "jaw",
+   "parent": "pot",
+   "pivot": [
+    0.0,
+    1.2,
+    0.62
+   ],
+   "start": 68295,
+   "count": 3858
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -1.16,
+    2.56,
+    0.05
+   ],
+   "start": 72153,
+   "count": 13290
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.72,
+    2.4,
+    0.36
+   ],
+   "start": 85443,
+   "count": 7329
+  },
+  {
+   "name": "fistL",
+   "parent": "foreL",
+   "pivot": [
+    -1.62,
+    2.02,
+    0.98
+   ],
+   "start": 92772,
+   "count": 5247
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -1.02,
+    1.1,
+    0.52
+   ],
+   "start": 98019,
+   "count": 10848
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -1.3,
+    0.82,
+    0.86
+   ],
+   "start": 108867,
+   "count": 12639
+  },
+  {
+   "name": "leg2L",
+   "parent": "body",
+   "pivot": [
+    -1.02,
+    1.1,
+    -0.54
+   ],
+   "start": 121506,
+   "count": 11475
+  },
+  {
+   "name": "leg2Lb",
+   "parent": "leg2L",
+   "pivot": [
+    -1.34,
+    0.86,
+    -0.92
+   ],
+   "start": 132981,
+   "count": 12744
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    1.16,
+    2.56,
+    0.05
+   ],
+   "start": 145725,
+   "count": 12753
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.72,
+    2.4,
+    0.36
+   ],
+   "start": 158478,
+   "count": 7185
+  },
+  {
+   "name": "fistR",
+   "parent": "foreR",
+   "pivot": [
+    1.62,
+    2.02,
+    0.98
+   ],
+   "start": 165663,
+   "count": 5190
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    1.02,
+    1.1,
+    0.52
+   ],
+   "start": 170853,
+   "count": 9867
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    1.3,
+    0.82,
+    0.86
+   ],
+   "start": 180720,
+   "count": 12504
+  },
+  {
+   "name": "leg2R",
+   "parent": "body",
+   "pivot": [
+    1.02,
+    1.1,
+    -0.54
+   ],
+   "start": 193224,
+   "count": 10044
+  },
+  {
+   "name": "leg2Rb",
+   "parent": "leg2R",
+   "pivot": [
+    1.34,
+    0.86,
+    -0.92
+   ],
+   "start": 203268,
+   "count": 12729
+  }
+ ]
+}

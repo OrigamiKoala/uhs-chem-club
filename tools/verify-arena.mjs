@@ -11,10 +11,8 @@
  *  - IT IS REGISTERED AS A BENCH: `benchAnchor` answers for the boss quest, deploying it counts as an open bench, taking it down
  *    leaves the world exactly as it was (anchor, collider, scene children).
  *  - IT FACES THE PLAYER, between the player and the boss.
- *  - EVERY BOSS BODY IS WELL FORMED (the seven of the walkable worlds): built, finite, grounded (the flier hovers with its tendrils clear of the ground), a size that
- *    reads as a boss at the arena's scale, a few thousand to a few tens of thousands of triangles, a muzzle, armour that is struck
- *    off as it is hurt and is already gone when a fight is resumed late, every pose (gathering, striking, rearing, hurt,
- *    convulsing) a finite one, and a collapse that ends.
+ *  - EVERY BOSS BODY FITS ITS ARENA: grounded, and of a size that reads as a boss (`verify:fights` holds the bodies themselves).
+ *  - THERE IS ROOM TO FIGHT: the line the player runs on in an assault is open ground, wide enough to dodge on.
  *  - THE CAMERA LOOKS UP AT THE BOSS and comes back: a leaned-in table in an arena turns toward a gaze request, holds it, returns to
  *    the lean pose exactly, ignores presses on the plate while it is away, and a deployed table takes the arena's shake.
  *  - THE CORNER FOE STANDS DOWN: a table in an arena has no toy on its pad.
@@ -41,7 +39,12 @@ await import('../src/three/thornmere.js');
 await import('../src/three/cinderhalo.js');
 const { collectBoxes } = await import('./lib/overlap.mjs');
 const { arenaTablePlan, buildArenaTable, ARENA_TABLE } = await import('../src/three/arena-table.js');
-const { BOSS_ARENA_SPOTS } = await import('../src/learn/engine/boss-arena.js');
+const { BOSS_ARENA_SPOTS, SCALE } = await import('../src/learn/engine/boss-arena.js');
+const { BODIES } = await import('../src/learn/fight/names.js');
+const { lineOf, LINE } = await import('../src/learn/fight/ground.js');
+const { readFileSync, existsSync } = await import('node:fs');
+const { fileURLToPath } = await import('node:url');
+const FOES = fileURLToPath(new URL('../public/foes/', import.meta.url));
 
 let failures = 0;
 const fail = msg => { console.log(`  FAIL ${msg}`); failures++; };
@@ -160,80 +163,25 @@ for (const [unit, name, file, ctor, questId] of WORLDS) {
   const bg = [ground(spot.bossPos[0], spot.bossPos[2]), ground(spot.bossPos[0] + 4, spot.bossPos[2]), ground(spot.bossPos[0] - 4, spot.bossPos[2]), ground(spot.bossPos[0], spot.bossPos[2] + 4)];
   check(Math.max(...bg) - Math.min(...bg) < 1.2, `the boss stands on level ground (${(Math.max(...bg) - Math.min(...bg)).toFixed(2)} m over its stride)`, 'the boss stands on a slope');
   void half;
+
+  // The line the player runs on in an assault: open ground to both sides, wide enough to get out of the way of anything thrown.
+  if (questId !== 'boss-carapace') { const line = lineOf(spot, world); check(line.half >= LINE.min, `the line in front of the boss is open for ${(line.half * 2).toFixed(1)} m`, `only ${(line.half * 2).toFixed(1)} m of open line in front of the boss (at least ${LINE.min * 2} m)`); }
   world.dispose?.();
 }
 
 /* ------------------------------------------------------------ the bodies */
 
+// Their files, their moves and their fall are held by `verify:fights`; this is how each stands in its arena.
 console.log('\nthe bodies');
-{
-  const { CombatMonster3D } = await import('../src/learn/engine/combat-monster-3d.js');
-  const { BOSS_SPECIES } = await import('../src/learn/engine/boss-models.js');
-  const SPECIES = ['the hopper', 'the lantern-eater', 'basalt warden', 'the compressor', 'the crucible', 'the undertow', 'recipe golem', 'the tipper', 'the leach', 'the clamp', 'the flare', 'the coil', 'the carapace', 'the core'];
-  check(SPECIES.every(s => BOSS_SPECIES.includes(s)) && BOSS_SPECIES.length === SPECIES.length, `boss-models.js builds all ${SPECIES.length}`, `boss-models.js builds ${BOSS_SPECIES.join(', ')}`);
-
-  const SCALE = { 'the hopper': 1.8, 'the lantern-eater': 1.1, 'basalt warden': 1.0, 'the compressor': 1.5, 'the crucible': 1.4, 'the undertow': 1.5, 'recipe golem': 1.4, 'the tipper': 1.4, 'the leach': 1.4, 'the clamp': 1.4, 'the flare': 1.4, 'the coil': 1.5, 'the carapace': 1.5, 'the core': 1.5 };
-  for (const spec of SPECIES) {
-    const spotEntry = Object.values(BOSS_ARENA_SPOTS).find(s => s.species === spec);
-    const scale = spotEntry?.scale ?? SCALE[spec];
-    const m = new CombatMonster3D(spec, { id: 'boss' }, { x: 0, y: 0, z: 0, scale: 1 });
-    const scene = new THREE.Scene();
-    scene.add(m.group);
-    const eye = new THREE.Vector3(0, 1.6, 30);
-    const flier = Boolean(spotEntry?.flies);
-    const label = spec;
-
-    check(Boolean(m.rig) && m.isBoss, `${label}: a rig, flagged a boss`, `${label}: no rig`);
-    m.update(0.016, false, eye);
-    m.hitBox.visible = false;
-    let tris = 0, meshes = 0, bad = 0;
-    m.group.traverse(o => {
-      if (!o.isMesh) return;
-      meshes++;
-      const g = o.geometry;
-      tris += (g.index ? g.index.count : g.attributes.position.count) / 3;
-      const p = g.attributes.position;
-      for (let i = 0; i < p.count; i++) if (!Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))) { bad++; break; }
-    });
-    check(bad === 0, `${label}: every vertex is finite`, `${label}: ${bad} geometries have NaN vertices`);
-    check(tris >= 3000 && tris <= 40000 && meshes <= 260, `${label}: ${meshes} meshes, ${Math.round(tris)} triangles`, `${label}: ${meshes} meshes, ${Math.round(tris)} triangles (3000..40000 triangles, 260 meshes)`);
-
-    const box = new THREE.Box3().setFromObject(m.group);
-    const size = box.getSize(new THREE.Vector3());
-    const h = size.y * scale;
-    check(h >= 5.2 && h <= 10.5, `${label}: ${h.toFixed(1)} m tall at its arena's scale ${scale}`, `${label}: ${h.toFixed(1)} m tall at scale ${scale} (a boss stands 5..10 m)`);
-    check(size.x * scale <= 14 && size.z * scale <= 11, `${label}: ${(size.x * scale).toFixed(1)} m across, ${(size.z * scale).toFixed(1)} m deep`, `${label}: ${(size.x * scale).toFixed(1)} x ${(size.z * scale).toFixed(1)} m is too much body for the arena`);
-    if (flier) check(box.min.y > -3.2 * scale && box.min.y < 0, `${label}: hovers, tendrils ${(-box.min.y * scale).toFixed(1)} m below its middle`, `${label}: the flier's lowest point is ${box.min.y.toFixed(2)}`);
-    else check(box.min.y > -0.4 && box.min.y < 0.2, `${label}: stands on the ground (lowest point ${box.min.y.toFixed(2)})`, `${label}: lowest point ${box.min.y.toFixed(2)} m: it floats or sinks`);
-    check(Boolean(m.muzzle), `${label}: has a muzzle for its bolt`, `${label}: no muzzle`);
-    check(m.armourPlates.length >= 2, `${label}: ${m.armourPlates.length} armour plates`, `${label}: only ${m.armourPlates.length} armour plates to strike off`);
-
-    // Every pose, finite, then a collapse that ends.
-    const run = n => { for (let i = 0; i < n; i++) m.update(0.016, false, eye); };
-    const finite = () => { const b = new THREE.Box3().setFromObject(m.group); return Number.isFinite(b.min.x + b.min.y + b.min.z + b.max.x + b.max.y + b.max.z); };
-    let posesOk = true;
-    m.triggerTelegraph(0.55); for (let i = 0; i < 70 && posesOk; i++) { m.update(0.016, false, eye); posesOk = finite(); }
-    m.triggerHitReact(1); run(40); posesOk = posesOk && finite();
-    m.triggerRoar(); run(80); posesOk = posesOk && finite();
-    m.setDamage(0.5); run(120); posesOk = posesOk && finite();
-    check(posesOk, `${label}: gather, strike, hit, roar and wound all pose to finite geometry`, `${label}: a pose produced non-finite geometry`);
-    let events = [];
-    m.onEvent = (n) => events.push(n);
-    m.setDamage(1); run(240);
-    check(m.armourPlates.every(p => p.off), `${label}: every plate is off at full wound`, `${label}: ${m.armourPlates.filter(p => !p.off).length} plates still on at full wound`);
-    check(events.includes('plate'), `${label}: a plate struck off says so (the arena throws sparks)`, `${label}: striking a plate off raised no event`);
-    m.triggerDeathThroes(); run(70); m.shatter(); run(60 * 6);
-    check(m.isGone, `${label}: comes apart and is gone`, `${label}: still standing after the collapse`);
-    m.dispose();
-
-    // Resumed at phase 4: it arrives already hurt, plates already off, nothing flying.
-    const r = new CombatMonster3D(spec, { id: 'boss' }, { x: 0, y: 0, z: 0, scale: 1 });
-    const rs = new THREE.Scene(); rs.add(r.group);
-    r.setDamage(0.8, true);
-    const early = r.armourPlates.filter(p => p.at <= 0.8);
-    check(early.every(p => p.off && !p.mesh.visible) && r.flying.length === 0, `${label}: a fight resumed at 80% finds its first plates already gone`, `${label}: resuming a fight left plates on or threw them`);
-    r.dispose();
-  }
+for (const spot of Object.values(BOSS_ARENA_SPOTS)) {
+  if (spot.species === 'the carapace') continue; // fought in the chamber (`verify:foes`)
+  const it = BODIES[spot.species];
+  if (!it) { fail(`${spot.species}: no body`); continue; }
+  if (!existsSync(`${FOES}${it.id}/body.json`)) { fail(`${it.id}: not baked`); continue; }
+  const [lo, hi] = JSON.parse(readFileSync(`${FOES}${it.id}/body.json`, 'utf8')).box.map(v => v.map(n => n * SCALE));
+  check(hi[1] >= 4.4 && hi[1] <= 9.5, `${it.id}: ${hi[1].toFixed(1)} m tall`, `${it.id}: ${hi[1].toFixed(1)} m tall (a boss stands 4.4..9.5 m)`);
+  check(hi[0] - lo[0] <= 12 && hi[2] - lo[2] <= 11, `${it.id}: ${(hi[0] - lo[0]).toFixed(1)} m across, ${(hi[2] - lo[2]).toFixed(1)} m deep`, `${it.id}: ${(hi[0] - lo[0]).toFixed(1)} x ${(hi[2] - lo[2]).toFixed(1)} m is too much body for the arena`);
+  check(lo[1] > -0.6 && lo[1] < 0.4, `${it.id}: its feet are on the ground (${lo[1].toFixed(2)})`, `${it.id}: lowest point ${lo[1].toFixed(2)} m: it floats or sinks`);
 }
 
 /* ------------------------------------------------------------ the camera */

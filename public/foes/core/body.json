@@ -1,0 +1,264 @@
+{
+ "id": "core",
+ "name": "The Transmutation Core",
+ "kind": "world",
+ "verts": 93273,
+ "tris": 72000,
+ "scale": 0.0001220703125,
+ "lamp": 12.2294,
+ "lampColor": [
+  1.3966,
+  0.6983,
+  0.2235
+ ],
+ "box": [
+  [
+   -1.94,
+   -0.024,
+   -1.323
+  ],
+  [
+   1.937,
+   3.227,
+   1.702
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.46,
+    0.95
+   ],
+   "r": 0.3
+  },
+  "weak2": {
+   "part": "crown",
+   "at": [
+    0.0,
+    3.02,
+    -0.0
+   ],
+   "r": 0.3
+  },
+  "muzzle": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.46,
+    1.15
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.46,
+    0.86
+   ],
+   "r": 0.2
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 31782
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.46,
+    0.6
+   ],
+   "start": 31782,
+   "count": 2442
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    1.08,
+    0.8
+   ],
+   "start": 34224,
+   "count": 3801
+  },
+  {
+   "name": "crown",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.36,
+    -0.0
+   ],
+   "start": 38025,
+   "count": 35430
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -0.9,
+    1.96,
+    0.1
+   ],
+   "start": 73455,
+   "count": 13797
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.62,
+    2.16,
+    0.24
+   ],
+   "start": 87252,
+   "count": 4554
+  },
+  {
+   "name": "clawL",
+   "parent": "foreL",
+   "pivot": [
+    -1.56,
+    1.8,
+    0.92
+   ],
+   "start": 91806,
+   "count": 7947
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.54,
+    1.02,
+    0.38
+   ],
+   "start": 99753,
+   "count": 8577
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -1.12,
+    1.1,
+    0.8
+   ],
+   "start": 108330,
+   "count": 13350
+  },
+  {
+   "name": "leg2L",
+   "parent": "body",
+   "pivot": [
+    -0.54,
+    1.02,
+    -0.42
+   ],
+   "start": 121680,
+   "count": 9777
+  },
+  {
+   "name": "leg2Lb",
+   "parent": "leg2L",
+   "pivot": [
+    -1.12,
+    1.12,
+    -0.86
+   ],
+   "start": 131457,
+   "count": 12933
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    0.9,
+    1.96,
+    0.1
+   ],
+   "start": 144390,
+   "count": 13935
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.62,
+    2.16,
+    0.24
+   ],
+   "start": 158325,
+   "count": 4542
+  },
+  {
+   "name": "clawR",
+   "parent": "foreR",
+   "pivot": [
+    1.56,
+    1.8,
+    0.92
+   ],
+   "start": 162867,
+   "count": 7977
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.54,
+    1.02,
+    0.38
+   ],
+   "start": 170844,
+   "count": 9027
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    1.12,
+    1.1,
+    0.8
+   ],
+   "start": 179871,
+   "count": 13242
+  },
+  {
+   "name": "leg2R",
+   "parent": "body",
+   "pivot": [
+    0.54,
+    1.02,
+    -0.42
+   ],
+   "start": 193113,
+   "count": 9831
+  },
+  {
+   "name": "leg2Rb",
+   "parent": "leg2R",
+   "pivot": [
+    1.12,
+    1.12,
+    -0.86
+   ],
+   "start": 202944,
+   "count": 13056
+  }
+ ]
+}

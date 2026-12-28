@@ -1,0 +1,238 @@
+{
+ "id": "flare",
+ "name": "The Flare",
+ "kind": "world",
+ "verts": 101159,
+ "tris": 72000,
+ "scale": 0.0001220703125,
+ "lamp": 12.6693,
+ "lampColor": [
+  1.4577,
+  0.6414,
+  0.1458
+ ],
+ "box": [
+  [
+   -1.676,
+   -0.023,
+   -1.799
+  ],
+  [
+   1.676,
+   3.461,
+   1.59
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.36,
+    0.75
+   ],
+   "r": 0.24
+  },
+  "weak2": {
+   "part": "head",
+   "at": [
+    0.0,
+    3.0,
+    0.12
+   ],
+   "r": 0.26
+  },
+  "muzzle": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.36,
+    0.95
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "head",
+   "at": [
+    0.0,
+    3.2,
+    0.14
+   ],
+   "r": 0.34
+  },
+  "fire2": {
+   "part": "fistL",
+   "at": [
+    -1.3898,
+    1.3629,
+    1.2859
+   ],
+   "r": 0.16
+  },
+  "fire3": {
+   "part": "fistR",
+   "at": [
+    1.3898,
+    1.3629,
+    1.2859
+   ],
+   "r": 0.16
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 52182
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.3,
+    -0.0
+   ],
+   "start": 52182,
+   "count": 19563
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -0.62,
+    1.98,
+    -0.02
+   ],
+   "start": 71745,
+   "count": 18579
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.32,
+    2.2,
+    0.1
+   ],
+   "start": 90324,
+   "count": 8151
+  },
+  {
+   "name": "fistL",
+   "parent": "foreL",
+   "pivot": [
+    -1.36,
+    1.72,
+    0.78
+   ],
+   "start": 98475,
+   "count": 8250
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    0.62,
+    1.98,
+    -0.02
+   ],
+   "start": 106725,
+   "count": 18423
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.32,
+    2.2,
+    0.1
+   ],
+   "start": 125148,
+   "count": 8181
+  },
+  {
+   "name": "fistR",
+   "parent": "foreR",
+   "pivot": [
+    1.36,
+    1.72,
+    0.78
+   ],
+   "start": 133329,
+   "count": 8169
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.2709,
+    1.04,
+    0.3467
+   ],
+   "start": 141498,
+   "count": 11115
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -0.628,
+    1.16,
+    0.8038
+   ],
+   "start": 152613,
+   "count": 15183
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.2709,
+    1.04,
+    0.3467
+   ],
+   "start": 167796,
+   "count": 10473
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    0.628,
+    1.16,
+    0.8038
+   ],
+   "start": 178269,
+   "count": 15246
+  },
+  {
+   "name": "leg2R",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.04,
+    -0.44
+   ],
+   "start": 193515,
+   "count": 8061
+  },
+  {
+   "name": "leg2Rb",
+   "parent": "leg2R",
+   "pivot": [
+    0.0,
+    1.16,
+    -1.02
+   ],
+   "start": 201576,
+   "count": 14424
+  }
+ ]
+}
