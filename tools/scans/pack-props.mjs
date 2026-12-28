@@ -2,7 +2,7 @@
  * scans/pack-props.mjs — cut a set of scanned glTF props down and pack them into one file, for the prep_*_props.mjs scripts.
  *
  * Every piece shares one picture (a square sheet, `grid` x `grid`, default 4), so its uvs are moved into its own square here and a world's
- * whole clutter is one material. `pieces` is name: [asset, nodes (null: all), triangles, square (default: its place in the list)]; `bare`
+ * whole clutter is one material. `pieces` is name: [asset[/material], nodes (null: all), triangles, square (default: its place in the list)]; `bare`
  * pieces wear a skin of the world's own and keep their uvs. Positions are 16-bit inside the piece's own box, normals 8-bit, uvs 16-bit over
  * the sheet. A piece stands with its middle over the origin and its foot at y 0; the JSON gives its size and where its numbers lie in props.bin.
  */
@@ -10,7 +10,8 @@ import fs from 'node:fs';
 import { simplify } from './simplify.mjs';
 
 const N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
-function read(dl, asset, names) {
+function read(dl, which, names) {
+  const [asset, only] = which.split('/');   // asset, or asset/material: only what wears it
   const g = JSON.parse(fs.readFileSync(`${dl}/${asset}/${asset}.gltf`)), bins = g.buffers.map(b => fs.readFileSync(`${dl}/${asset}/${b.uri}`));
   const acc = i => {
     const a = g.accessors[i], v = g.bufferViews[a.bufferView], c = N[a.type], b = bins[v.buffer], bytes = { 5126: 4, 5123: 2, 5125: 4 }[a.componentType];
@@ -24,7 +25,7 @@ function read(dl, asset, names) {
   g.nodes.forEach((n, i) => {
     if (n.mesh === undefined || (names && !names.includes(n.name))) return;
     for (const prim of g.meshes[n.mesh].primitives) {
-      if (g.materials[prim.material]?.alphaMode === 'BLEND') continue;
+      if (g.materials[prim.material]?.alphaMode === 'BLEND' || (only && g.materials[prim.material]?.name !== only)) continue;
       const base = m.pos.length / 3, P = acc(prim.attributes.POSITION), Q = acc(prim.attributes.NORMAL);
       for (let k = 0; k < P.length; k += 3) {
         let p = P.slice(k, k + 3), q = Q.slice(k, k + 3);

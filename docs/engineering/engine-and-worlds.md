@@ -810,14 +810,16 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `lowBodies` reads the ground mesh itself near a wall foot (skip `terrainMesh`); an air hose's bounding box reached 2 cm into a bay.
 - **Avalon ship** (`three/ship.js` over `three/ship/`, `ship-rooms.js`, `ship-graph.js`): built from a
   shared kit; doors open as you approach, portals are arches; `SHIP_ANCHORS` derived from the graph and
-  must stand on clear deck; every doorway names its destination on both faces; lighting rooms declare
-  sources (`ship.addLight`, ≤8 pool lights). `[E]` acts on what the camera is pointed at
-  (`aim-target.js`), never what is nearest. Surfaces (`ship/materials.js`): a material tagged
-  `userData.worldUV` is laid at a fixed size in metres by `applyWorldUVs` (`ship/kit.js`), box-projected
-  per triangle with u to the viewer's right. Lining materials (panel, rib, ceiling, bulkhead) are unbroken
-  sheets (`platedMetal({ panels: 0 })`): seams and fasteners are modelled parts, because a grid or rivet row
-  in a world-scale texture cuts across the parts at random. Only the hull plating wears a plate pattern
-  (`/art/durasteel_plate.jpg`); drums and casings wear `M.vesselMat` on the cylinder's own UVs.
+  must stand on clear deck; every doorway names its destination on both faces. `[E]` acts on what the camera is pointed at
+  (`aim-target.js`), never what is nearest. Photographed 2026-12-28 (`docs/plans/ship-photoreal.md`; before it: `archive/2026-12-28/ship/`):
+  every surface is a `coat` (`ship/skins.js`), a scanned skin in a paint, laid in the part's own metres; the mesh's uv carries two facts about the
+  part (broken edge, part number). Loose things are scans (`ship/props.js`, placed in `ship/stowage.js`), controls are modelled (`ship/controls.js`).
+  **No live lights.** `ship/light.js` reads a path-traced bake (`node tools/bake-ship.mjs`, about 7 minutes; needs g++, python3 with Pillow and numpy)
+  from `public/textures/ship/light/`: a sheet for flat faces, a volume for everything else, a reflection probe a room. The bake is stamped with a
+  fingerprint of the build (`ship/charts.js`): **re-bake after any change to the ship's shape, paint or lamps** (`verify:ship` fails when they part; the
+  game then falls back to the volume alone). Lamps and their strengths are in `ship/light-plan.js`, read by both. `ship.addLight` only declares.
+  `showRooms` hides what stands in any room behind a shut door. `node tools/ship-stills.mjs <dir> [view]` takes stills. Seams and fasteners are modelled
+  parts, never drawn on a texture; only hazard stripes use `userData.worldUV`.
 - **Voyage** (`three/voyage.js`, `ship-exterior.js`, `guide-arrow.js`, `screens/voyage.js`): at T4 a world
   is flown to, never stepped into; two passes with one camera; the only cut is inside a full cloud deck.
   Stepping off must not change a world's light count (`hatchLamp` descriptor into the `LampPool`). Stands

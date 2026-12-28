@@ -24,39 +24,16 @@
 import * as THREE from "three";
 import { boltLine, boltRing, placard, pipeFlange, pipeRun, dialGauge } from "../../materials/pbr-kit.js";
 import {
-  dressRoomShell, box, cyl, cylGeo, extrude, chamferedRect, chamferedHole, lamp
+  dressRoomShell, box, cyl, cylGeo, extrude, chamferedRect, chamferedHole, lamp, chamferGeo
 } from "../kit.js";
+import { lampMaterial } from "../light-plan.js";
+import { switchDeck } from "../controls.js";
 
 /* ---------------------------------------------------------------- parts */
 
 const ALL = ['tl', 'tr', 'bl', 'br'];
 const _geo = new Map();
 const kf = v => Math.round(v * 1000);
-
-/**
- * A box with the edges that run along `axis` cut off by `c`: 'y' chamfers the
- * uprights of a crate, 'z' the rim of a face plate, 'x' the length of a rail.
- */
-function chamferGeo(w, h, d, c, axis) {
-  const key = `${axis}${kf(w)}_${kf(h)}_${kf(d)}_${kf(c)}`;
-  let g = _geo.get(key);
-  if (g) return g;
-  const o = { bevelEnabled: false, curveSegments: 1 };
-  if (axis === 'y') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, d, c, ALL), { ...o, depth: h });
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, -h / 2, 0);
-  } else if (axis === 'z') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, h, c, ALL), { ...o, depth: d });
-    g.translate(0, 0, -d / 2);
-  } else {
-    g = new THREE.ExtrudeGeometry(chamferedRect(d, h, c, ALL), { ...o, depth: w });
-    g.rotateY(Math.PI / 2);
-    g.translate(-w / 2, 0, 0);
-  }
-  _geo.set(key, g);
-  return g;
-}
 
 function cbox(parent, mat, w, h, d, x, y, z, c = 0.02, axis = 'y', rx = 0, ry = 0, rz = 0) {
   const lim = axis === 'y' ? Math.min(w, d) : axis === 'z' ? Math.min(w, h) : Math.min(d, h);
@@ -119,19 +96,6 @@ function handwheel(parent, M, r, x, y, z, mat = M.steelMat) {
     rod(parent, mat, r * 0.06, [x, y, z], [x + Math.cos(a) * r, y + Math.sin(a) * r, z], 6);
   }
   cyl(parent, M.gunmetalMat, r * 0.22, r * 0.3, x, y, z, 'z', 10);
-}
-
-/** Hazard paint laid at a fixed size in the world, so a long stripe is not one stretched chevron. */
-function stripeMat(ship) {
-  if (!ship._worldStripeMat) {
-    const t = ship.hazardTex.clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.needsUpdate = true;
-    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.78, metalness: 0.18 });
-    m.userData.worldUV = 0.34;
-    ship._worldStripeMat = m;
-  }
-  return ship._worldStripeMat;
 }
 
 /* ------------------------------------------------------------ the pieces */
@@ -300,7 +264,7 @@ function locker(g, M, doorMat) {
 
 export function buildFurnaceRoom(ship) {
   const M = ship;
-  const S = stripeMat(ship);
+  const S = M.stripeMat;
 
   dressRoomShell(ship, 'furnace', {
     ceilingRuns: false,   // the flue takes the deckhead
@@ -323,7 +287,7 @@ export function buildFurnaceRoom(ship) {
   g.name = 'furnace';
 
   // The one warm fire aboard, on its own material so it can breathe.
-  const glow = new THREE.MeshBasicMaterial({ color: 0xe0762a });
+  const glow = lampMaterial('fireMat');
 
   /* ---------------- THE REACTOR, port ---------------- */
   const cx = -3.2, cz = -9.8;
@@ -402,7 +366,7 @@ export function buildFurnaceRoom(ship) {
   D.rotation.x = 0.2;
   C.add(D);
   cbox(D, M.trimMat, W + 0.04, 0.05, 0.36, 0, 0, 0, 0.02, 'x');
-  box(D, M.controlPanelMat, 1.4, 0.01, 0.26, -0.35, 0.03, 0);
+  switchDeck(D, M, 1.5, 0.29, -0.32, 0.025, -0.01, 0, 0, 0, 4);
   cbox(D, M.gunmetalMat, 0.3, 0.08, 0.24, 0.85, 0.06, -0.02, 0.02);
   for (const x of [0.76, 0.85, 0.94]) {
     rod(D, M.steelMat, 0.012, [x, 0.1, 0.02], [x, 0.24, 0.08], 6);
@@ -530,7 +494,7 @@ export function buildFurnaceRoom(ship) {
   Dn.rotation.x = 0.22;
   Nc.add(Dn);
   cbox(Dn, M.trimMat, 1.86, 0.045, 0.3, 0, 0, 0, 0.02, 'x');
-  box(Dn, M.controlPanelMat, 0.8, 0.01, 0.22, -0.4, 0.028, 0);
+  switchDeck(Dn, M, 1.74, 0.24, 0, 0.0225, -0.015, 0, 0, 0, 6);
   cyl(Dn, M.steelMat, 0.014, 1.6, 0, 0.035, 0.16, 'x', 8);
   const Fn = new THREE.Group();
   Fn.position.set(0, 1.35, 0.2);
@@ -592,7 +556,7 @@ export function buildFurnaceRoom(ship) {
   ship.addLight('engine-motivator', [3.3, 2.4, -8.95], 0xffc070, 1.8, 7);
 
   // The fire never quite holds still: two slow beats and a faster one.
-  const base = new THREE.Color(0xe0762a);
+  const base = glow.color.clone();
   ship.animatedElements.push({
     update(delta, time) {
       const f = 0.86 + 0.07 * Math.sin(time * 1.7) + 0.05 * Math.sin(time * 6.3 + 1.3) + 0.03 * Math.sin(time * 13.1);

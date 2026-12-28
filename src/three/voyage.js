@@ -1629,7 +1629,6 @@ export class Voyage {
     if (this.interiorVisible) {
       const bg = st.shipScene.background;
       st.shipScene.background = null;
-      if (st.cameraLight) st.cameraLight.position.copy(cam.position);
       renderer.toneMappingExposure = baseExposure;
       renderer.render(st.shipScene, cam);
       st.shipScene.background = bg;

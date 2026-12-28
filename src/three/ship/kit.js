@@ -92,7 +92,8 @@ const faceIndex = (k, s) => k * 2 + (s > 0 ? 0 : 1);
 
 function chamferBoxGeometry(w, h, d, r) {
   const a = [w / 2, h / 2, d / 2];
-  const pos = [], nor = [], uv = [];
+  const pos = [], nor = [], uv = [], edge = [];
+  let broken = 0;   // 1 while the vertices laid belong to a chamfer
   const groups = BOX_FACES.map(() => []);
   let nv = 0;
 
@@ -106,6 +107,7 @@ function chamferBoxGeometry(w, h, d, r) {
       0.5 + (p[F.u[0]] * F.u[1]) / (2 * a[F.u[0]]),
       0.5 + (p[F.v[0]] * F.v[1]) / (2 * a[F.v[0]])
     );
+    edge.push(broken);
     return nv++;
   };
   /** A triangle, wound outward whatever order its corners arrive in. */
@@ -134,6 +136,7 @@ function chamferBoxGeometry(w, h, d, r) {
   });
 
   // The twelve chamfer strips, each owned by the first of its two faces.
+  broken = 1;
   for (let k1 = 0; k1 < 3; k1++) for (let k2 = k1 + 1; k2 < 3; k2++) {
     const m = 3 - k1 - k2;
     for (const s1 of [1, -1]) for (const s2 of [1, -1]) {
@@ -164,6 +167,7 @@ function chamferBoxGeometry(w, h, d, r) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1));
   const index = [];
   groups.forEach((list, f) => { g.addGroup(index.length, list.length, f); index.push(...list); });
   g.setIndex(index);
@@ -181,7 +185,53 @@ function roundSegs(r, seg) {
 
 export function cylGeo(rt, rb, h, seg = 12) {
   seg = roundSegs(Math.max(rt, rb), seg);
-  return cached(`c${k3(rt)}_${k3(rb)}_${k3(h)}_${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg));
+  return cached(`c${k3(rt)}_${k3(rb)}_${k3(h)}_${seg}`, () => {
+    const b = Math.min(0.008, Math.min(rt, rb) * 0.16, h * 0.2);
+    return Math.min(rt, rb) < 0.014 || b < 0.0012 ? new THREE.CylinderGeometry(rt, rb, h, seg) : turnedGeometry(rt, rb, h, seg, b);
+  });
+}
+
+/**
+ * A drum with both rims turned off by `b`, as a lathe leaves them: `CylinderGeometry`'s groups (side, top, bottom) and its uvs, with a
+ * band at each rim whose normals roll from the side to the end, marked as a broken edge.
+ */
+function turnedGeometry(rt, rb, h, seg, b) {
+  const pos = [], nor = [], uv = [], edge = [], index = [];
+  const slope = (rb - rt) / h, k = 1 / Math.hypot(1, slope), hh = h / 2;
+  const rAt = y => rt + (rb - rt) * (hh - y) / h;
+  const ring = (r, y, ny, e, cap) => {
+    const start = pos.length / 3;
+    for (let i = 0; i <= seg; i++) {
+      const a = (i / seg) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
+      pos.push(r * s, y, r * c);
+      if (ny) nor.push(0, ny, 0); else nor.push(s * k, slope * k, c * k);
+      if (cap) uv.push(c * (r / cap) * 0.5 + 0.5, s * (r / cap) * 0.5 * ny + 0.5); else uv.push(i / seg, 0.5 + y / h);
+      edge.push(e);
+    }
+    return start;
+  };
+  const band = (a, c) => { for (let i = 0; i < seg; i++) index.push(a + i, c + i, a + i + 1, c + i, c + i + 1, a + i + 1); };
+  const yT = hh - b, yB = -hh + b;
+  band(ring(rAt(yT), yT, 0, 0), ring(rAt(yB), yB, 0, 0));
+  band(ring(rt - b, hh, 1, 1), ring(rAt(yT), yT, 0, 1));
+  band(ring(rAt(yB), yB, 0, 1), ring(rb - b, -hh, -1, 1));
+  const side = index.length;
+  const cap = (r, y, ny, full) => {
+    const start = ring(r, y, ny, 0, full), mid = pos.length / 3;
+    pos.push(0, y, 0); nor.push(0, ny, 0); uv.push(0.5, 0.5); edge.push(0);
+    for (let i = 0; i < seg; i++) { if (ny > 0) index.push(start + i, start + i + 1, mid); else index.push(start + i + 1, start + i, mid); }
+  };
+  cap(rt - b, hh, 1, rt);
+  const top = index.length;
+  cap(rb - b, -hh, -1, rb);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1));
+  g.setIndex(index);
+  g.addGroup(0, side, 0); g.addGroup(side, top - side, 1); g.addGroup(top, index.length - top, 2);
+  return g;
 }
 
 /** A box, placed. Rotations are Euler XYZ in radians. */
@@ -222,6 +272,113 @@ export function slab(parent, mat, len, u, y0, z0, y1, z1, thick = 0.02) {
 export function tube(parent, mat, points, r = 0.03, seg = 8, tension = 0.2) {
   const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'catmullrom', tension);
   const g = new THREE.TubeGeometry(curve, Math.max(12, points.length * 10), r, roundSegs(r, seg), false);
+  const m = new THREE.Mesh(g, mat);
+  parent.add(m);
+  return m;
+}
+
+/*
+ * STUFFED THINGS. A cushion is a box only in the catalogue: it is round at every edge, it stands proud in the middle of each face where the
+ * stuffing is, and it is dented where it has been sat on. The surface is one skin with smooth normals over a subdivided box.
+ */
+const lump = (x, y, z) => Math.sin(x * 9.1 + Math.sin(z * 7.3)) * Math.sin(y * 8.3 + 1.7) * Math.sin(z * 9.7 + Math.sin(x * 6.1 + 0.6));
+export function softGeo(w, h, d, r = 0.04, { crown = 0.35, rumple = 0.004, sag = 0, seams = 0, cell = 0.045 } = {}) {
+  return cached(`s${k3(w)}_${k3(h)}_${k3(d)}_${k3(r)}_${crown}_${k3(rumple)}_${k3(sag)}_${seams}`, () => {
+    const S = [w, h, d], rr = Math.min(r, Math.min(w, h, d) * 0.49);
+    const pos = [], index = [];
+    // Lines across a face: close together through the rounding, `cell` apart between.
+    const lines = L => {
+      const a = L / 2, inner = a - rr, out = [];
+      for (const k of [0, 0.35, 0.7]) out.push(-a + rr * k);
+      const n = Math.max(1, Math.round((inner * 2) / cell));
+      for (let i = 0; i <= n; i++) out.push(-inner + (inner * 2 * i) / n);
+      for (const k of [0.7, 0.35, 0]) out.push(a - rr * k);
+      return out;
+    };
+    BOX_FACES.forEach(F => {
+      const [i, j] = [F.u[0], F.v[0]], U = lines(S[i]), V = lines(S[j]), start = pos.length / 3;
+      for (const v of V) for (const u of U) {
+        const p = [0, 0, 0]; p[F.k] = F.s * S[F.k] / 2; p[i] = u; p[j] = v;
+        const c = p.map((q, k) => Math.max(-(S[k] / 2 - rr), Math.min(S[k] / 2 - rr, q)));
+        const o = p.map((q, k) => q - c[k]), l = Math.hypot(...o) || 1;
+        const q = c.map((q0, k) => q0 + (o[k] / l) * rr);
+        const cu = 1 - (2 * u / S[i]) ** 2, cv = 1 - (2 * v / S[j]) ** 2;
+        const full = Math.max(0, cu) ** 0.6 * Math.max(0, cv) ** 0.6;
+        // Still at its edges, where it is sewn to the next face; a thin thing's two faces move together, or they would cross.
+        const sheet = S[F.k] < 0.07 && S[F.k] === Math.min(...S);
+        let push = full * crown * Math.min(rr, 0.05) + lump(...q.map((v, k) => (sheet && k === F.k ? 0 : v * 2.4) + S[k])) * rumple * (sheet ? F.s : 1) * Math.min(1, Math.max(0, cu) * 3) * Math.min(1, Math.max(0, cv) * 3);
+        if (F.k === 1 && F.s > 0) push -= sag * full;
+        if (seams) { const t = ((u / S[i] + 0.5) * seams) % 1; push -= Math.exp(-(((Math.min(t, 1 - t) * S[i]) / seams / 0.012) ** 2)) * 0.012 * Math.min(1, cv * 6); }
+        q[F.k] += F.s * push;
+        pos.push(...q);
+      }
+      const nu = U.length, turn = ((j - i + 3) % 3 === 1 ? 1 : -1) * F.s > 0;   // which way round looks out of this face
+      for (let y = 0; y < V.length - 1; y++) for (let x = 0; x < nu - 1; x++) {
+        const a = start + y * nu + x, b = a + 1, c = a + nu, e = c + 1;
+        if (turn) index.push(a, b, e, a, e, c); else index.push(a, e, b, a, c, e);
+      }
+    });
+    // Weld the faces along the rounding, so the normals run on.
+    const seen = new Map(), to = [], P = [];
+    for (let v = 0; v < pos.length / 3; v++) {
+      const key = [0, 1, 2].map(k => Math.round(pos[v * 3 + k] * 2000)).join();
+      if (!seen.has(key)) { seen.set(key, P.length / 3); P.push(pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]); }
+      to.push(seen.get(key));
+    }
+    const I = [];
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = [to[index[t]], to[index[t + 1]], to[index[t + 2]]];
+      if (a === b || b === c || a === c) continue;
+      I.push(a, b, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+    g.setIndex(I);
+    g.computeVertexNormals();
+    return g;
+  });
+}
+
+/** A cushion, a mattress, a folded blanket: placed like a `box`. */
+export function soft(parent, mat, w, h, d, x = 0, y = 0, z = 0, { r = 0.04, rx = 0, ry = 0, rz = 0, ...shape } = {}) {
+  const m = new THREE.Mesh(softGeo(w, h, d, r, shape), mat);
+  m.position.set(x, y, z);
+  if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+  parent.add(m);
+  return m;
+}
+
+/**
+ * A sleeve of cloth from `a` to `b`, `ra` thick at one end and `rb` at the other, lying in the folds cloth takes on a hung limb: rings that
+ * bunch toward `bunch` (0 at `a`, 1 at `b`), each a little out of true.
+ */
+export function sleeve(parent, mat, a, b, ra, rb, { folds = 7, depth = 0.09, bunch = 1, seg = 18 } = {}) {
+  const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), L = D.length(), rows = folds * 5, pos = [], index = [];
+  D.normalize();
+  const U = new THREE.Vector3(Math.abs(D.y) > 0.9 ? 1 : 0, Math.abs(D.y) > 0.9 ? 0 : 1, 0).cross(D).normalize(), W = D.clone().cross(U), p = new THREE.Vector3();
+  for (let i = 0; i <= rows; i++) {
+    const t = i / rows, near = 1 - Math.abs(t - bunch), end = Math.min(1, Math.min(t, 1 - t) * 9);
+    for (let j = 0; j <= seg; j++) {
+      const th = ((j % seg) / seg) * Math.PI * 2, c = Math.cos(th), s0 = Math.sin(th);
+      const wave = Math.sin(t * folds * Math.PI * 2 + 1.5 * lump(c * 1.3 + a[0] * 9, t * 2, s0 * 1.3 + a[2] * 9) + Math.sin(th * 2 + a[0] * 20) * 0.9);
+      const r = (ra + (rb - ra) * t) * (0.86 + 0.14 * end) * (1 + depth * (0.35 + 0.65 * near) * wave * end + 0.05 * lump(c * 2 + a[0], t * 4, s0 * 2 + a[2]));
+      p.copy(A).addScaledVector(D, t * L).addScaledVector(U, c * r).addScaledVector(W, s0 * r);
+      pos.push(p.x, p.y, p.z);
+      if (i && j) { const q = i * (seg + 1) + j; index.push(q - seg - 2, q - seg - 1, q - 1, q - seg - 1, q, q - 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  // The seam's two edges are one line of cloth.
+  const n = g.attributes.normal, u = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i <= rows; i++) {
+    const e = i * (seg + 1);
+    u.fromBufferAttribute(n, e).add(v.fromBufferAttribute(n, e + seg)).normalize();
+    n.setXYZ(e, u.x, u.y, u.z); n.setXYZ(e + seg, u.x, u.y, u.z);
+  }
   const m = new THREE.Mesh(g, mat);
   parent.add(m);
   return m;
@@ -291,15 +448,48 @@ export function slotPath(w, h, cx = 0, cy = 0) {
   return p;
 }
 
-/** Extrude a shape `depth` along +z (from z = 0). */
-export function extrude(parent, mat, shape, depth, { bevel = 0 } = {}) {
+/**
+ * A plate cut to a shape, `depth` thick from z = 0, with its edges broken like every other part's: the bevel is taken out of the plate and
+ * not added to it, so the outline and the thickness are the ones asked for.
+ */
+export function plateGeo(shape, depth, { bevel = Math.min(0.005, depth * 0.22), curveSegments = 16 } = {}) {
+  if (bevel < 0.001) return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments });
   const g = new THREE.ExtrudeGeometry(shape, {
-    depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1,
-    curveSegments: 16
+    depth: depth - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments
   });
-  const m = new THREE.Mesh(g, mat);
+  g.translate(0, 0, bevel);
+  // The bevel's faces are the ones that look neither along the plate nor square out of it.
+  const n = g.attributes.normal, edge = new Float32Array(n.count);
+  for (let i = 0; i < n.count; i++) { const z = Math.abs(n.getZ(i)); edge[i] = z > 0.08 && z < 0.97 ? 1 : 0; }
+  g.setAttribute('edge', new THREE.BufferAttribute(edge, 1));
+  return g;
+}
+
+/** Extrude a shape `depth` along +z (from z = 0). */
+export function extrude(parent, mat, shape, depth, opts) {
+  const m = new THREE.Mesh(plateGeo(shape, depth, opts), mat);
   parent.add(m);
   return m;
+}
+
+const ALL_CORNERS = ['tl', 'tr', 'bl', 'br'];
+/**
+ * A box with the edges that run along `axis` cut off by `c`: 'y' chamfers the uprights of a crate, 'z' the rim of a face plate, 'x' the
+ * length of a rail. A small cut is an edge that wears like one; a wide one is a face of its own.
+ */
+export function chamferGeo(w, h, d, c, axis) {
+  return cached(`h${axis}${k3(w)}_${k3(h)}_${k3(d)}_${k3(c)}`, () => {
+    const [a, b, len] = axis === 'y' ? [w, d, h] : axis === 'z' ? [w, h, d] : [d, h, w];
+    const g = plateGeo(chamferedRect(a, b, c, ALL_CORNERS), len, { curveSegments: 1, bevel: Math.min(0.004, len * 0.2, Math.min(a, b) * 0.12) });
+    if (c <= 0.03 && g.attributes.edge) {
+      const n = g.attributes.normal, e = g.attributes.edge;
+      for (let i = 0; i < n.count; i++) if (Math.abs(n.getX(i)) > 0.2 && Math.abs(n.getY(i)) > 0.2) e.setX(i, 1);
+    }
+    if (axis === 'y') { g.rotateX(-Math.PI / 2); g.translate(0, -h / 2, 0); }
+    else if (axis === 'z') g.translate(0, 0, -d / 2);
+    else { g.rotateY(Math.PI / 2); g.translate(-w / 2, 0, 0); }
+    return g;
+  });
 }
 
 /** A small status lamp in a bezel, facing +z. */
@@ -335,8 +525,10 @@ export function applyWorldUVs(root) {
     const ax = Math.abs(v.x), ay = Math.abs(v.y), az = Math.abs(v.z);
     return ax >= ay && ax >= az ? 0 : ay >= az ? 1 : 2;
   };
+  let part = 0;
   root.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh) return;
+    if (o.material?.userData?.partFacts) { o.geometry = withFacts(o.geometry, part++); return; }
     const s = o.material?.userData?.worldUV;
     if (!s || !o.geometry?.attributes?.position || !o.geometry.attributes.normal) return;
     let g = o.geometry.clone();
@@ -385,6 +577,19 @@ export function applyWorldUVs(root) {
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     o.geometry = g;
   });
+}
+
+/**
+ * A coat (skins.js) lays its picture by itself, so the uv of a part that wears one says two things about the part instead: x how far this
+ * vertex is on a broken edge, y a number of the part's own.
+ */
+function withFacts(geometry, part) {
+  const g = geometry.clone(), n = g.attributes.position.count, e = g.attributes.edge;
+  const uv = new Float32Array(n * 2), own = (part * 0.6180339887) % 1;
+  for (let i = 0; i < n; i++) { uv[i * 2] = e ? e.getX(i) : 0; uv[i * 2 + 1] = own; }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.deleteAttribute('edge');
+  return g;
 }
 
 /* =========================================================================
@@ -1192,10 +1397,10 @@ export function crashSeat(parent, M, { w = 0.56 } = {}) {
   cyl(g, M.gunmetalMat, 0.06, 0.4, 0, 0.2, -0.05, 'y', 10);
   box(g, M.gunmetalMat, 0.5, 0.04, 0.4, 0, 0.02, -0.05);
   box(g, M.trimMat, w, 0.06, 0.52, 0, 0.42, 0.0);
-  box(g, M.leatherMat, w - 0.06, 0.08, 0.48, 0, 0.49, 0.01);
+  soft(g, M.leatherMat, w - 0.04, 0.1, 0.5, 0, 0.495, 0.01, { r: 0.04, seams: 5, sag: 0.01 });
   box(g, M.trimMat, w, 0.72, 0.07, 0, 0.84, -0.27, -0.12);
-  box(g, M.leatherMat, w - 0.08, 0.64, 0.05, 0, 0.84, -0.22, -0.12);
-  box(g, M.leatherMat, w * 0.6, 0.2, 0.08, 0, 1.3, -0.33, -0.12);
+  soft(g, M.leatherMat, w - 0.06, 0.66, 0.085, 0, 0.85, -0.212, { r: 0.036, rx: -0.12, seams: 5 });
+  soft(g, M.leatherMat, w * 0.6, 0.2, 0.1, 0, 1.3, -0.32, { r: 0.045, rx: -0.12 });
   for (const s of [-1, 1]) {
     box(g, M.trimMat, 0.06, 0.05, 0.4, s * (w / 2 + 0.02), 0.68, -0.02);
     box(g, M.gunmetalMat, 0.03, 0.22, 0.03, s * (w / 2 + 0.02), 0.56, 0.1);

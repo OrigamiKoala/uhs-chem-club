@@ -22,6 +22,8 @@
  *   uv             (textureNode) => uv node for the map slots (`slots`), before each map's own transform
  *   direct(c, light)  light colour of one direct light (`light` is the three.js light): return the new colour
  *   indirect()        { diffuse, specular } float multipliers on the indirect light, applied after it is summed
+ *   environment(builder)  the material's own environment, in place of the scene's: add to `builder.context.radiance`
+ *                     and `iblIrradiance` (a place whose light is baked: three/ship/light.js)
  *   fog(builder)      a fog node for this material in place of the scene's (only when the scene has fog and
  *                     the material takes it, as GLSL's USE_FOG); mixed after tone mapping, like three's fog
  *   setup(builder)    run before the material builds (rarely needed)
@@ -43,7 +45,7 @@
  */
 
 import * as THREE from 'three';
-import { TextureNode, NodeUpdateType } from 'three/webgpu';
+import { TextureNode, NodeUpdateType, LightingNode } from 'three/webgpu';
 import {
   materialColor, materialRoughness, materialMetalness, materialEmissive, materialNormal, materialAO,
   vec4, vec3, uv, uniform, attribute, positionLocal, nodeObject, Fn
@@ -86,6 +88,13 @@ class MaterialTextureNode extends TextureNode {
     }
     return base._matrixUniform;
   }
+}
+
+/** A patch's `environment` hook as the lighting node three asks a material for. */
+class PatchEnvironmentNode extends LightingNode {
+  static get type() { return 'PatchEnvironmentNode'; }
+  constructor(run) { super(); this.run = run; }
+  setup(builder) { this.run(builder); }
 }
 
 const BLANK = new THREE.Texture();
@@ -200,6 +209,16 @@ function install(material) {
         };
       }
       return Object.getPrototypeOf(this).setup.call(this, builder);
+    }
+  });
+
+  Object.defineProperty(material, 'setupEnvironment', {
+    configurable: true,
+    enumerable: true,
+    writable: true,
+    value: function (builder) {
+      const p = [...st.list].reverse().find(q => q.environment);
+      return p ? new PatchEnvironmentNode(b => p.environment(b, material)) : Object.getPrototypeOf(this).setupEnvironment?.call(this, builder) ?? null;
     }
   });
 

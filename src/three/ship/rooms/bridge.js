@@ -29,8 +29,9 @@ import * as THREE from "three";
 import { boltLine, boltRing, placard } from "../../materials/pbr-kit.js";
 import { createClubHoloTexture } from "../../materials/textures.js";
 import { ROOMS } from "../../ship-rooms.js";
+import { keyboard, rackUnits } from "../controls.js";
 import {
-  dressRoomShell, box, cyl, tube, extrude, chamferedRect, chamferedHole, lamp, cabinet
+  dressRoomShell, box, chamferGeo, cyl, soft, tube, extrude, chamferedRect, chamferedHole, lamp, cabinet
 } from "../kit.js";
 
 /** Where the club board hangs, and where a player stands to read it. */
@@ -223,37 +224,43 @@ export function crewSeat(parent, M, { harness = true, arms = true, rails = true 
 
   // Pan: shell, four quilted rolls, bolsters and a front roll.
   box(g, M.trimMat, 0.56, 0.05, 0.52, 0, 0.43, 0.01);
-  for (let i = 0; i < 4; i++) box(g, M.leatherMat, 0.085, 0.05, 0.44, -0.135 + i * 0.09, 0.475, 0.0);
-  for (const s of [-1, 1]) box(g, M.leatherMat, 0.08, 0.085, 0.46, s * 0.235, 0.49, 0.01);
-  cyl(g, M.leatherMat, 0.035, 0.46, 0, 0.47, 0.245, 'x', 8);
+  soft(g, M.leatherMat, 0.4, 0.085, 0.5, 0, 0.485, 0.01, { r: 0.034, seams: 4, sag: 0.012, crown: 0.4 });
+  for (const s of [-1, 1]) soft(g, M.leatherMat, 0.09, 0.115, 0.5, s * 0.236, 0.5, 0.01, { r: 0.042 });
 
   // Back, leaning aft.
   const back = new THREE.Group();
   back.position.set(0, 0.45, -0.23);
   back.rotation.x = -0.18;
   g.add(back);
-  box(back, M.trimMat, 0.56, 0.8, 0.05, 0, 0.42, -0.035);
-  for (let j = 0; j < 6; j++) box(back, M.leatherMat, 0.4, 0.1, 0.05, 0, 0.1 + j * 0.11, 0.01);
-  for (const s of [-1, 1]) box(back, M.leatherMat, 0.075, 0.64, 0.08, s * 0.24, 0.38, 0.03, 0, -s * 0.3, 0);
+  const shell = new THREE.Mesh(chamferGeo(0.56, 0.8, 0.05, 0.05, 'z'), M.gunmetalMat);
+  shell.position.set(0, 0.42, -0.035);
+  back.add(shell);
+  // Pressed ribs, the frame's two tubes and a stowage pouch on the back of it.
+  for (const s of [-1, 1]) cyl(back, M.steelMat, 0.013, 0.78, s * 0.2, 0.43, -0.066, 'y', 10);
+  for (const y of [0.12, 0.72]) box(back, M.trimMat, 0.46, 0.035, 0.02, 0, y, -0.066);
+  soft(back, M.fabricMat, 0.32, 0.26, 0.035, 0, 0.36, -0.07, { r: 0.014, crown: 0.6, rumple: 0.006 });
+  box(back, M.rubberMat, 0.33, 0.022, 0.012, 0, 0.485, -0.088);
+  for (let j = 0; j < 5; j++) soft(back, M.leatherMat, 0.41, 0.142, 0.075, 0, 0.12 + j * 0.138, 0.018, { r: 0.032, crown: 0.5 });
+  for (const s of [-1, 1]) soft(back, M.leatherMat, 0.09, 0.68, 0.1, s * 0.238, 0.4, 0.03, { r: 0.042, ry: -s * 0.3 });
   for (const s of [-1, 1]) cyl(back, M.steelMat, 0.012, 0.12, s * 0.08, 0.86, -0.01, 'y', 6);
-  box(back, M.leatherMat, 0.3, 0.2, 0.08, 0, 1.0, 0.01);
-  for (const s of [-1, 1]) box(back, M.leatherMat, 0.06, 0.2, 0.1, s * 0.17, 1.0, 0.04, 0, -s * 0.4, 0);
+  soft(back, M.leatherMat, 0.3, 0.21, 0.1, 0, 1.0, 0.01, { r: 0.045, crown: 0.5 });
+  for (const s of [-1, 1]) soft(back, M.leatherMat, 0.075, 0.2, 0.115, s * 0.168, 1.0, 0.035, { r: 0.034, ry: -s * 0.4 });
   box(back, M.trimMat, 0.32, 0.03, 0.09, 0, 1.115, -0.005);
   if (harness) {
-    for (const s of [-1, 1]) box(back, M.liveryMat, 0.045, 0.62, 0.008, s * 0.1, 0.55, 0.041);
-    for (const s of [-1, 1]) box(back, M.steelMat, 0.05, 0.03, 0.012, s * 0.1, 0.62, 0.046);
+    for (const s of [-1, 1]) box(back, M.liveryMat, 0.045, 0.62, 0.008, s * 0.1, 0.55, 0.072);
+    for (const s of [-1, 1]) box(back, M.steelMat, 0.05, 0.03, 0.012, s * 0.1, 0.62, 0.077);
   }
   if (harness) {
     // Lap belts to a centre buckle, and the crotch strap under it.
-    for (const s of [-1, 1]) box(g, M.liveryMat, 0.2, 0.008, 0.045, s * 0.13, 0.505, 0.07, 0, s * 0.35, 0);
-    box(g, M.liveryMat, 0.045, 0.008, 0.16, 0, 0.503, 0.16);
-    cyl(g, M.steelMat, 0.034, 0.012, 0, 0.512, 0.1, 'y', 12);
-    cyl(g, M.brassMat, 0.016, 0.014, 0, 0.516, 0.1, 'y', 8);
+    for (const s of [-1, 1]) box(g, M.liveryMat, 0.2, 0.008, 0.045, s * 0.13, 0.54, 0.07, 0, s * 0.35, 0);
+    box(g, M.liveryMat, 0.045, 0.008, 0.16, 0, 0.538, 0.16);
+    cyl(g, M.steelMat, 0.034, 0.012, 0, 0.547, 0.1, 'y', 24);
+    cyl(g, M.brassMat, 0.016, 0.014, 0, 0.551, 0.1, 'y', 16);
   }
   if (arms) {
     for (const s of [-1, 1]) {
       box(g, M.gunmetalMat, 0.035, 0.22, 0.035, s * 0.31, 0.56, -0.04);
-      box(g, M.leatherMat, 0.08, 0.05, 0.36, s * 0.31, 0.695, 0.0);
+      soft(g, M.leatherMat, 0.085, 0.06, 0.38, s * 0.31, 0.695, 0.0, { r: 0.026 });
       box(g, M.trimMat, 0.085, 0.06, 0.04, s * 0.31, 0.695, 0.19);
     }
   }
@@ -307,7 +314,7 @@ function buildTactical(ship, g) {
   knob(face, M, 0.97, 0.08); knob(face, M, 0.97, -0.05);
   // Keyboards on the desk ledge, one per seat.
   for (const z of [1.45, 2.55]) {
-    box(g, M.keyboardMat, 0.1, 0.018, 0.44, X + 0.69, 0.805, z, 0, 0, -0.29);
+    keyboard(facePlate(g, [X + 0.69, 0.806, z], [0, 0, -1], [-0.957, 0.29, 0]), M, 0.44, 0.13, 0, 0, 0, Math.PI / 2);
   }
 
   // The meter bridge face: three scopes.
@@ -361,13 +368,13 @@ function buildNavBank(ship, g) {
   // Each bay's face: local x = world +z, y = world y, z out of the rack (−x).
   const [b1, b2, b3] = bays.map(zc => facePlate(g, [x0, 0, zc], [0, 0, 1], [0, 1, 0]));
 
-  box(b1, M.rackPanelMat, 0.7, 0.78, 0.012, 0, 0.62, 0.006);
+  rackUnits(b1, M, 0.7, 0.8, 0, 0.62, 0, 1);
   gauge(b1, M, M.dialGaugePsiMat, -0.17, 1.52, 0, 0.07);
   gauge(b1, M, M.dialGaugeBarMat, 0.17, 1.52, 0, 0.07);
   for (let i = 0; i < 7; i++) lamp(b1, M, -0.24 + i * 0.08, 1.3, 0, i === 3 ? M.greenLampMat : M.amberLampMat, 0.01);
   screenBezel(b1, M, M.crtAmberMat, 0.32, 0.2, 0, 1.86);
   toggleBank(b1, M, 8, 0, 1.14);
-  grabHandle(b1, M, 0.3, 0.62, 0.012, 0.3, { vertical: true });
+  
 
   // The sensor scope, deep-hooded against the room light.
   screenBezel(b2, M, M.crtRadarMat, 0.44, 0.34, 0, 1.52, 0, { lip: false });
@@ -376,12 +383,12 @@ function buildNavBank(ship, g) {
   for (let i = 0; i < 5; i++) knob(b2, M, -0.24 + i * 0.12, 1.2, 0, 0.02);
   box(b2, M.trimMat, 0.7, 0.025, 0.2, 0, 1.02, 0.1);
   for (const s of [-1, 1]) box(b2, M.gunmetalMat, 0.025, 0.1, 0.16, s * 0.33, 0.96, 0.08);
-  box(b2, M.rackPanelMat, 0.7, 0.72, 0.012, 0, 0.5, 0.006);
+  rackUnits(b2, M, 0.7, 0.72, 0, 0.5, 0, 2);
   const navTag = placard('NAV / SENSOR  03', { w: 0.34, h: 0.06 });
   navTag.position.set(0, 1.98, 0.004);
   b2.add(navTag);
 
-  box(b3, M.rackPanelMat, 0.7, 0.8, 0.012, 0, 1.5, 0.006);
+  rackUnits(b3, M, 0.7, 0.8, 0, 1.5, 0, 3);
   toggleBank(b3, M, 9, 0, 0.98, 0, { guard: true });
   toggleBank(b3, M, 9, 0, 0.84);
   keypad(b3, M, -0.2, 0.52, 0, 3, 4);
@@ -629,7 +636,7 @@ function buildShoulderStations(ship, F) {
     }
     for (const m of [-0.82, 0.82]) {
       const kb = at(um + m, 0.6);
-      box(F, M.keyboardMat, 0.5, 0.02, 0.13, kb[0], 0.805, kb[1], 0, Math.atan2(-dir[1], dir[0]), 0);
+      keyboard(F, M, 0.46, 0.14, kb[0], 0.802, kb[1], 0, Math.atan2(nIn[0], nIn[1]), 0);
     }
 
     // Operator's stool, bolted to the deck facing the console.

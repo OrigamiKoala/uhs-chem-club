@@ -23,7 +23,8 @@ import { boltLine, boltRing, placard, pipeFlange, dialGauge } from "../../materi
 import { ROOMS } from "../../ship-rooms.js";
 import { aimBoxFromBounds } from "../../aim-target.js";
 import {
-  dressRoomShell, box, cyl, cylGeo, tube, extrude, chamferedRect, chamferedHole, lamp
+  dressRoomShell, box, cyl, cylGeo, tube, extrude, chamferedRect, chamferedHole, lamp, chamferGeo,
+  soft, sleeve
 } from "../kit.js";
 
 /* ---------------------------------------------------------------- parts */
@@ -31,31 +32,6 @@ import {
 const ALL = ['tl', 'tr', 'bl', 'br'];
 const _geo = new Map();
 const kf = v => Math.round(v * 1000);
-
-/**
- * A box with the edges that run along `axis` cut off by `c`: 'y' chamfers the
- * uprights of a crate, 'z' the rim of a face plate, 'x' the length of a rail.
- */
-function chamferGeo(w, h, d, c, axis) {
-  const key = `${axis}${kf(w)}_${kf(h)}_${kf(d)}_${kf(c)}`;
-  let g = _geo.get(key);
-  if (g) return g;
-  const o = { bevelEnabled: false, curveSegments: 1 };
-  if (axis === 'y') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, d, c, ALL), { ...o, depth: h });
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, -h / 2, 0);
-  } else if (axis === 'z') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, h, c, ALL), { ...o, depth: d });
-    g.translate(0, 0, -d / 2);
-  } else {
-    g = new THREE.ExtrudeGeometry(chamferedRect(d, h, c, ALL), { ...o, depth: w });
-    g.rotateY(Math.PI / 2);
-    g.translate(-w / 2, 0, 0);
-  }
-  _geo.set(key, g);
-  return g;
-}
 
 function cbox(parent, mat, w, h, d, x, y, z, c = 0.02, axis = 'y', rx = 0, ry = 0, rz = 0) {
   const lim = axis === 'y' ? Math.min(w, d) : axis === 'z' ? Math.min(w, h) : Math.min(d, h);
@@ -120,19 +96,6 @@ function handwheel(parent, M, r, x, y, z, mat = M.steelMat) {
   cyl(parent, M.brassMat, r * 0.22, r * 0.3, x, y, z, 'z', 10);
 }
 
-/** Hazard paint laid at a fixed size in the world, so a long stripe is not one stretched chevron. */
-function stripeMat(ship) {
-  if (!ship._worldStripeMat) {
-    const t = ship.hazardTex.clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.needsUpdate = true;
-    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.78, metalness: 0.18 });
-    m.userData.worldUV = 0.34;
-    ship._worldStripeMat = m;
-  }
-  return ship._worldStripeMat;
-}
-
 /* ------------------------------------------------------------ the pieces */
 
 /**
@@ -155,34 +118,46 @@ function suitRack(g, M) {
   box(g, M.steelMat, 0.3, 0.025, 0.04, 0, 1.8, 0.3);
   cyl(g, M.steelMat, 0.01, 0.14, 0, 1.73, 0.3, 'y', 6);
 
-  // The suit.
-  const z = 0.3;
-  cbox(g, M.paintWhiteMat, 0.42, 0.55, 0.26, 0, 1.38, z, 0.07);
-  cbox(g, M.gunmetalMat, 0.3, 0.22, 0.03, 0, 1.47, z + 0.14, 0.04, 'z');
-  cbox(g, M.panelDarkMat, 0.14, 0.08, 0.05, 0.04, 1.33, z + 0.155, 0.012, 'z');
-  lamp(g, M, 0.08, 1.34, z + 0.18, M.greenLampMat, 0.008);
-  lamp(g, M, 0.01, 1.34, z + 0.18, M.amberLampMat, 0.008);
-  box(g, M.liveryMat, 0.05, 0.4, 0.01, -0.15, 1.36, z + 0.133);
-  ring(g, M.steelMat, 0.12, 0.025, 0, 1.68, z, 'y', 16);
+  // The suit, hung by its collar: cloth over nobody, so it sags where a body would fill it.
+  const z = 0.3, cloth = { crown: 0.7, rumple: 0.016, cell: 0.032 };
+  soft(g, M.suitMat, 0.44, 0.56, 0.27, 0, 1.38, z, { r: 0.11, ...cloth });
+  soft(g, M.suitMat, 0.4, 0.24, 0.26, 0, 0.96, z, { r: 0.1, ...cloth });
+  cyl(g, M.cableMat, 0.185, 0.045, 0, 1.085, z, 'y', 24);
+  cyl(g, M.steelMat, 0.035, 0.012, 0, 1.085, z + 0.188, 'z', 14);
+  // The chest pack, its hoses and the harness it hangs on.
+  cbox(g, M.gunmetalMat, 0.27, 0.19, 0.07, 0, 1.4, z + 0.155, 0.02, 'z');
+  cbox(g, M.panelDarkMat, 0.13, 0.075, 0.02, 0.045, 1.43, z + 0.197, 0.008, 'z');
+  for (let i = 0; i < 3; i++) { cyl(g, M.keyDarkMat, 0.014, 0.022, -0.09, 1.45 - i * 0.045, z + 0.2, 'z', 12); cyl(g, M.steelMat, 0.018, 0.005, -0.09, 1.45 - i * 0.045, z + 0.192, 'z', 12); }
+  lamp(g, M, 0.08, 1.355, z + 0.19, M.greenLampMat, 0.007);
+  lamp(g, M, 0.02, 1.355, z + 0.19, M.amberLampMat, 0.007);
+  for (const s of [-1, 1]) {
+    box(g, M.liveryMat, 0.04, 0.24, 0.014, s * 0.14, 1.45, z + 0.17);
+    box(g, M.liveryMat, 0.04, 0.15, 0.014, s * 0.14, 1.63, z + 0.139, -0.45);
+    box(g, M.steelMat, 0.052, 0.028, 0.012, s * 0.14, 1.39, z + 0.18);
+  }
+  ring(g, M.steelMat, 0.12, 0.018, 0, 1.685, z, 'y', 24);
+  ring(g, M.trimMat, 0.128, 0.012, 0, 1.66, z, 'y', 24);
   cbox(g, M.gunmetalMat, 0.36, 0.52, 0.13, 0, 1.4, 0.105, 0.03);
   for (const sx of [-0.1, 0.1]) cyl(g, M.panelDarkMat, 0.045, 0.46, sx, 1.4, 0.1, 'y', 10);
-  tube(g, M.cableMat, [[0.19, 1.28, 0.15], [0.27, 1.2, 0.3], [0.14, 1.28, 0.45]], 0.018, 6);
-  tube(g, M.cableMat, [[-0.19, 1.5, 0.15], [-0.25, 1.62, 0.3], [-0.1, 1.55, 0.44]], 0.014, 6);
+  tube(g, M.cableMat, [[0.19, 1.28, 0.13], [0.285, 1.25, 0.3], [0.25, 1.28, 0.45], [0.125, 1.36, 0.49]], 0.018, 8);
+  tube(g, M.cableMat, [[-0.19, 1.28, 0.13], [-0.285, 1.23, 0.3], [-0.25, 1.26, 0.45], [-0.125, 1.35, 0.49]], 0.014, 8);
   for (const s of [-1, 1]) {
-    ball(g, M.paintWhiteMat, 0.085, s * 0.25, 1.58, z);
-    rod(g, M.paintWhiteMat, 0.062, [s * 0.27, 1.55, z], [s * 0.3, 1.25, z + 0.01], 10);
-    cyl(g, M.liveryMat, 0.066, 0.05, s * 0.28, 1.44, z, 'y', 10);
-    cyl(g, M.cableMat, 0.066, 0.06, s * 0.3, 1.22, z + 0.01, 'y', 10);
-    rod(g, M.paintWhiteMat, 0.056, [s * 0.3, 1.2, z + 0.01], [s * 0.29, 0.94, z + 0.04], 10);
-    cyl(g, M.steelMat, 0.06, 0.03, s * 0.29, 0.93, z + 0.04, 'y', 10);
-    cbox(g, M.cableMat, 0.08, 0.13, 0.07, s * 0.29, 0.84, z + 0.05, 0.02);
-    rod(g, M.paintWhiteMat, 0.08, [s * 0.1, 0.9, z], [s * 0.1, 0.52, z + 0.01], 10);
-    cyl(g, M.cableMat, 0.083, 0.06, s * 0.1, 0.49, z + 0.01, 'y', 10);
-    rod(g, M.paintWhiteMat, 0.072, [s * 0.1, 0.46, z + 0.01], [s * 0.1, 0.17, z], 10);
-    cbox(g, M.cableMat, 0.13, 0.13, 0.25, s * 0.1, 0.105, z + 0.03, 0.03);
+    sleeve(g, M.suitMat, [s * 0.17, 1.6, z], [s * 0.3, 1.22, z + 0.01], 0.092, 0.072, { folds: 5, bunch: 1, depth: 0.06 });
+    soft(g, M.suitMat, 0.17, 0.17, 0.2, s * 0.19, 1.575, z, { r: 0.075, crown: 0.4, rumple: 0.01, cell: 0.03, rz: -s * 0.5 });
+    cyl(g, M.liveryMat, 0.081, 0.035, s * 0.262, 1.33, z + 0.006, 'y', 18).rotation.z = s * 0.33;
+    sleeve(g, M.suitMat, [s * 0.3, 1.25, z + 0.01], [s * 0.29, 0.93, z + 0.04], 0.074, 0.058, { folds: 6, bunch: 0, depth: 0.07 });
+    cyl(g, M.steelMat, 0.06, 0.028, s * 0.29, 0.925, z + 0.04, 'y', 18);
+    // The glove: a palm, four fingers curled as an empty glove's are, a thumb.
+    soft(g, M.rubberMat, 0.085, 0.1, 0.05, s * 0.29, 0.862, z + 0.045, { r: 0.022 });
+    for (let k = 0; k < 4; k++) rod(g, M.rubberMat, 0.0115, [s * 0.29 + (k - 1.5) * 0.021, 0.825, z + 0.047], [s * 0.29 + (k - 1.5) * 0.019, 0.762 + Math.abs(k - 1.4) * 0.007, z + 0.066], 8);
+    rod(g, M.rubberMat, 0.013, [s * 0.25, 0.87, z + 0.055], [s * 0.238, 0.815, z + 0.083], 8);
+    sleeve(g, M.suitMat, [s * 0.1, 0.94, z], [s * 0.105, 0.5, z + 0.012], 0.108, 0.086, { folds: 5, bunch: 1, depth: 0.06 });
+    soft(g, M.cableMat, 0.13, 0.13, 0.035, s * 0.105, 0.53, z + 0.09, { r: 0.016, rx: -0.08 });
+    sleeve(g, M.suitMat, [s * 0.105, 0.54, z + 0.012], [s * 0.1, 0.18, z], 0.09, 0.08, { folds: 6, bunch: 1, depth: 0.08 });
+    soft(g, M.rubberMat, 0.13, 0.11, 0.27, s * 0.1, 0.135, z + 0.035, { r: 0.045, crown: 0.3, rumple: 0.002 });
+    box(g, M.cableMat, 0.128, 0.035, 0.275, s * 0.1, 0.058, z + 0.035);
+    cyl(g, M.steelMat, 0.084, 0.022, s * 0.1, 0.2, z, 'y', 18);
   }
-  cyl(g, M.cableMat, 0.17, 0.07, 0, 1.075, z, 'y', 14);
-  cbox(g, M.paintWhiteMat, 0.38, 0.2, 0.25, 0, 0.95, z, 0.05);
 
   // The helmet on the shelf: collar, dome, a visor across its face, a lamp.
   const hz = 0.19;
@@ -202,7 +177,7 @@ function suitRack(g, M) {
 
 export function buildAirlockRoom(ship) {
   const M = ship;
-  const S = stripeMat(ship);
+  const S = M.stripeMat;
   const room = ROOMS.airlock;
   const midZ = -6.6;
 
