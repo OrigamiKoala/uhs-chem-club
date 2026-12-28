@@ -20,6 +20,9 @@ import { glossaryFor, needsFor } from '../glossary/index.js';
 import { PRIMERS } from '../engine/primers.js';
 import { BossHud } from '../engine/boss-hud.js';
 import { foeOf } from './foe.js';
+import { assaultsOff } from '../fight/known.js';
+import { fightFlat } from '../fight/flat.js';
+import { loadSprite } from '../fight/view2d.js';
 import { Foe2D } from './foe2d.js';
 import { Eye, freeBox } from './eye.js';
 import { Touch } from './touch.js';
@@ -198,8 +201,8 @@ export function mountChamber(container, ctx, SITE) {
   }
   /** Coming to a section: a boss brings its health plate and a fresh rig. */
   function enter() {
-    boss?.hud.dispose(); boss = null; standFoe(); if (!isBoss()) return;
-    const total = mates().length; boss = { left: INTEGRITY, hud: new BossHud({ name: chart[section()].title, maxHp: total * 100, total, integrity: INTEGRITY }) }; boss.hud.setPhase(0, total); boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.showIntro();
+    boss?.hud.dispose(); boss = null; drain(); standFoe(); if (!isBoss()) return;
+    const total = mates().length; boss = { left: INTEGRITY, hud: new BossHud({ name: chart[section()].title, maxHp: total * 100, total, integrity: INTEGRITY }) }; boss.hud.setPhase(0, total); boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.showIntro(); ready4(foeOf(chart[section()]));
   }
 
   /** The body of the boss whose section this is, behind the molecules (`foe3d.js`; the still of it at 3D Off, `foe2d.js`). */
@@ -209,6 +212,25 @@ export function mountChamber(container, ctx, SITE) {
     if (!view) return Promise.resolve();
     return import('./foe3d.js').then(m => m.loadFoe(it.id).then(f => { if (dead || section() !== here || foe) return; foe = new m.Foe3D(f, opts); foe.motion.stand(all[at].inSection); view.setFoe(foe); ctx.stage.warmActiveQuest?.(); })).catch(e => console.warn('Chamber: a boss came without its body.', e));
   }
+
+  /**
+   * The boss comes at the player for the phase just solved (`../fight/`): in its own bog at 3D On, in pixels at 3D Off. Once for each phase; the
+   * phase is already won, so nothing here can lose it.
+   */
+  const fought = new Set(); let assault = null, coming = false, bog = null;
+  function comeAt(S, m, last) {
+    const it = foeOf(chart[section()]), at0 = `${section()}.${S.inSection}`; if (!it || coming || fought.has(at0) || calm() || assaultsOff()) return; fought.add(at0); hold(true); const gone = () => dead || all[at] !== S || phase !== 'done';
+    const o = { stage: ctx.stage, id: it.id, species: it.id, shed: it.shed, place: 'bog', index: S.inSection, total: m.length, last, clean: boss.left === INTEGRITY, dead: gone, onEnd: () => { assault = null; hold(false); key('go').focus({ preventScroll: true }); } };
+    new Promise(r => setTimeout(r, 420)).then(() => (gone() ? null : flat3 || !ctx.stage ? fightFlat(o) : (bog || ready4(it))?.then(b => b?.run(o)))).then(f => { if (!f) hold(false); else if (dead) f.dispose(); else if (coming) assault = f; }).catch(e => { console.warn('The assault could not start:', e); document.body.classList.remove('fight-on'); hold(false); });
+  }
+  /** While the boss is on its way the next phase waits. */
+  function hold(on) { coming = on; if (!dead) key('go').disabled = key('go2').disabled = on; }
+  /** What a fight needs is fetched and built while the first phase is being worked. */
+  function ready4(it) {
+    if (!it || calm() || assaultsOff()) return null; if (flat3 || !ctx.stage) { loadSprite(it.id).catch(() => {}); return null; }
+    let mine = null; const left = () => dead || bog !== mine; mine = bog = import('../fight/bog3d.js').then(b => b.Bog.build(ctx.stage, { id: it.id, species: it.id, shed: it.shed }, left)); mine.catch(() => { if (bog === mine) bog = null; }); return mine;
+  }
+  function drain() { const was = bog; bog = null; was?.then(b => b?.dispose()).catch(() => {}); }
 
   /** Draw the card and the glass for where things stand. */
   function fill() {
@@ -301,10 +323,10 @@ export function mountChamber(container, ctx, SITE) {
   function win() {
     const S = all[at]; const m = mates(); const lastHere = S.inSection === m.length - 1; phase = 'done'; touch.locked = true; soundscape.playPylonWake?.();
     if (boss) { boss.hud.hit(); boss.hud.setHp((m.length - S.inSection - 1) * 100); if (lastHere) { boss.hud.defeat(); foe?.motion.end(); m.forEach(s => clear(s.n)); } else { boss.hud.setPhase(S.inSection + 1, m.length); foe?.motion.hit(); } } else clear(at);
-    if (done.size >= all.length) ctx.reportComplete?.();
+        if (done.size >= all.length) ctx.reportComplete?.();
     noted();
     el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = ''; el('hints').innerHTML = ''; say('good', '', S.reward?.text || ''); if (S.reward?.math) math = mountMathExplainer(el('math'), S.reward.math);
-    tools(); label(lastHere ? endOf().label : 'Next'); key('go').disabled = key('go2').disabled = false; reopen(); key('go').focus({ preventScroll: true });
+    tools(); label(lastHere ? endOf().label : 'Next'); key('go').disabled = key('go2').disabled = false; reopen(); key('go').focus({ preventScroll: true }); if (boss) comeAt(S, m, lastHere);
     if (!boss) el('dots').querySelector(`[data-to="${at}"]`)?.classList.add('completed');
   }
   /** A panel's names for the atoms, put beside them in whichever molecule on the glass the panel is about. */
@@ -320,7 +342,7 @@ export function mountChamber(container, ctx, SITE) {
     return next && spot(here + 1) === spot(here) ? { label: 'Next section', go: () => load(all.find(s => s.sectionIndex === here + 1).n) } : { label: 'Leave station', go: () => ctx.exit?.() };
   }
   function go() {
-    if (phase === 'busy') return; const S = all[at]; // a replay or a lead card's run is cut short
+    if (phase === 'busy' || coming) return; const S = all[at]; // a replay or a lead card's run is cut short
     if (phase === 'lead') { play = null; touch.frame = null; if (card < lead().length - 1) { card += 1; fillLead(); } else { phase = 'work'; fill(); } return; }
     if (phase === 'done') { if (S.inSection < mates().length - 1) load(at + 1); else endOf().go(); return; }
     submit();
@@ -358,12 +380,12 @@ export function mountChamber(container, ctx, SITE) {
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
   // Development only: open any stage of the site (1-based), on its lead cards if asked, and reach the glass to answer it for a still.
-  if (typeof window !== 'undefined' && import.meta.env?.DEV) { window.__lqStage = (n, { lead = false } = {}) => { if (!dead) load(n - 1, { skipLead: !lead }); }; window.__chamber = { touch, eye, panel: () => panel, stage: () => all[at] }; }
+  if (typeof window !== 'undefined' && import.meta.env?.DEV) { window.__lqStage = (n, { lead = false } = {}) => { if (!dead) load(n - 1, { skipLead: !lead }); }; window.__chamber = { touch, eye, panel: () => panel, stage: () => all[at], win: () => win(), fight: () => assault }; }
 
   return {
     ready,
     /** For `verify:chamber`, which works the stages by touch. */
     test: { touch, panel: () => panel, side: () => side },
-    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); still?.dispose(); panel?.dispose?.(); side?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
+    dispose() { dead = true; assault?.dispose(); drain(); cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); still?.dispose(); panel?.dispose?.(); side?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
   };
 }

@@ -68,7 +68,7 @@ function skinOf(f, u, ground) {
   const R = reflect(V.negate(), N).toVar(); const skyAt = vec2(atan(R.x, R.z.negate()).div(2 * Math.PI).add(0.5), asin(clamp(R.y, -1, 1)).div(Math.PI).add(0.5)); const sky = texture(f.sky, skyAt).level(rough.mul(5)).rgb; const seen = F0.add(max(vec3(float(1).sub(rough)), F0).sub(F0).mul(pow(float(1).sub(nv), 5)));
   const lampTint = vec3(...f.body.lampColor); let c = albedo.mul(float(1).sub(metal.mul(0.72))).mul(key.mul(u.lit).add(lampTint.mul(own).mul(u.lamp)));
   c = c.add(shine.mul(through).mul(u.lit)).add(sky.mul(sky).mul(seen).mul(u.lit).mul(smoothstep(0, 0.5, through).mul(0.8).add(0.2)).mul(0.55)).add(F0.mul(lampTint).mul(own).mul(u.lamp).mul(0.35));
-  const burn = attribute('aGlow', 'float'); c = c.add(lampTint.mul(burn).mul(u.lamp).mul(nv.mul(nv).mul(1.7).add(0.8))); m.colorNode = c.mul(u.gain).mul(u.rise);
+  const burn = attribute('aGlow', 'float'); c = c.add(lampTint.mul(burn).mul(u.lamp).mul(nv.mul(nv).mul(1.7).add(0.8))); if (!ground) c = c.add(vec3(1.0, 0.80, 0.52).mul(pow(float(1).sub(nv), 2.2).mul(0.85).add(0.10)).mul(u.flash)); m.colorNode = c.mul(u.gain).mul(u.rise);
   if (ground) { m.transparent = true; m.depthWrite = false; m.opacityNode = float(1).sub(smoothstep(1.75, 3.25, length(positionLocal.xz.mul(vec2(0.92, 1.12))))).mul(u.rise); }
   return m;
 }
@@ -77,7 +77,7 @@ export class Foe3D {
   /** `f` is what `loadFoe` gave. */
   constructor(f, { shed, calm = false }) {
     this.f = f; const { body } = f; const s = shapeOf(body, f.bin); this.motion = new Foe({ parts: s.parts }, { shed, calm }); this.calm = calm; this.age = 0; this.group = new THREE.Group(); this.group.matrixAutoUpdate = false; this.own = [];
-    this.u = { lights: LIGHTS.map(() => uniform(new THREE.Vector3())), scale: uniform(1), lamp: uniform(1), lit: uniform(1), gain: uniform(GAIN), rise: uniform(calm ? 1 : 0) };
+    this.u = { lights: LIGHTS.map(() => uniform(new THREE.Vector3())), scale: uniform(1), lamp: uniform(1), lit: uniform(1), gain: uniform(GAIN), flash: uniform(0), rise: uniform(calm ? 1 : 0) };
     const A = { position: new THREE.BufferAttribute(s.pos, 3), normal: new THREE.BufferAttribute(s.nor, 4, true), uv: new THREE.BufferAttribute(s.uvs, 2, true), aGlow: new THREE.BufferAttribute(s.glow, 1) }; const index = new THREE.BufferAttribute(s.idx, 1);
     const skin = skinOf(f, this.u, false); const mud = skinOf(f, this.u, true); this.own.push(skin, mud); this.mesh = new Map();
     for (const p of s.parts) {

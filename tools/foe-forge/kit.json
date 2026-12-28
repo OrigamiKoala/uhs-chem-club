@@ -14,7 +14,17 @@
     "spinning_wheel_01": "1k",
     "old_drill_press": "1k",
     "old_military_compressor": "2k",
-    "power_box_01": "1k"
+    "power_box_01": "1k",
+    "ocean_buoy": "1k",
+    "portable_generator": "1k",
+    "namaqualand_boulder_04": "1k",
+    "namaqualand_boulder_05": "1k",
+    "rock_07": "1k",
+    "rock_09": "1k",
+    "hanging_industrial_lamp": "1k",
+    "propane_tank": "1k",
+    "utility_box_01": "1k",
+    "Barrel_01": "1k"
   },
   "textures": {
     "rusty_metal_04": "2k",
@@ -22,7 +32,19 @@
     "metal_plate_02": "2k",
     "brown_mud_02": "2k",
     "brown_planks_09": "2k",
-    "bark_willow": "2k"
+    "bark_willow": "2k",
+    "rusty_metal_02": "2k",
+    "rusty_metal_03": "2k",
+    "metal_plate": "2k",
+    "green_metal_rust": "2k",
+    "blue_metal_plate": "2k",
+    "rusty_painted_metal": "2k",
+    "rust_coarse_01": "2k",
+    "rock_boulder_cracked": "2k",
+    "dark_rock": "2k",
+    "rock_08": "2k",
+    "worn_corrugated_iron": "2k",
+    "rusty_metal_sheet": "2k"
   },
   "hdris": {
     "misty_pines": "1k"

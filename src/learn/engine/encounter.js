@@ -82,7 +82,7 @@ export class Encounter {
     }
     this.fight = newFight();
     this.line = this.enc.intent;
-    this.host.hidden = Boolean(getActiveBossArena() && this.host.closest?.('.lq-tstrip'));
+    this.host.hidden = Boolean(getActiveBossArena() && !getActiveBossArena().flat && this.host.closest?.('.lq-tstrip'));
     this.paint();
     if (this.phase) {
       try { getActiveBossArena()?.setPhase(this.phase.index, this.phase.count, this.rig()); } catch (e) { /* the arena is scenery */ }
@@ -159,7 +159,7 @@ export class Encounter {
     const index = this.phase?.index ?? 0;
     const count = this.phase?.count ?? 1;
     try {
-      getActiveBossArena()?.onCorrect({ index, total: count, last: index >= count - 1 });
+      getActiveBossArena()?.onCorrect({ index, total: count, last: index >= count - 1, clean: flawless });
     } catch (e) { /* the arena is scenery */ }
   }
 

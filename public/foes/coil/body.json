@@ -1,0 +1,174 @@
+{
+ "id": "coil",
+ "name": "The Coil",
+ "kind": "world",
+ "verts": 89971,
+ "tris": 72000,
+ "scale": 0.0001220703125,
+ "lamp": 0.0601,
+ "lampColor": [
+  1.4749,
+  0.6195,
+  0.1475
+ ],
+ "box": [
+  [
+   -2.042,
+   0.005,
+   -0.956
+  ],
+  [
+   2.042,
+   3.344,
+   1.3
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "head",
+   "at": [
+    0.0,
+    2.27,
+    0.36
+   ],
+   "r": 0.22
+  },
+  "weak2": {
+   "part": "head",
+   "at": [
+    0.67,
+    2.1,
+    0.4
+   ],
+   "r": 0.26
+  },
+  "muzzle": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.95,
+    0.6
+   ],
+   "r": 0.1
+  },
+  "spark1": {
+   "part": "head",
+   "at": [
+    -0.4,
+    3.42,
+    -0.24
+   ],
+   "r": 0.1
+  },
+  "spark2": {
+   "part": "head",
+   "at": [
+    0.4,
+    3.42,
+    -0.24
+   ],
+   "r": 0.1
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 69897
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.92,
+    -0.06
+   ],
+   "start": 69897,
+   "count": 66111
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    1.88,
+    0.2
+   ],
+   "start": 136008,
+   "count": 2412
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -0.56,
+    1.56,
+    -0.24
+   ],
+   "start": 138420,
+   "count": 23535
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.44,
+    2.06,
+    -0.04
+   ],
+   "start": 161955,
+   "count": 8094
+  },
+  {
+   "name": "fistL",
+   "parent": "foreL",
+   "pivot": [
+    -1.5,
+    1.86,
+    0.72
+   ],
+   "start": 170049,
+   "count": 7137
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    0.56,
+    1.56,
+    -0.24
+   ],
+   "start": 177186,
+   "count": 23508
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.44,
+    2.06,
+    -0.04
+   ],
+   "start": 200694,
+   "count": 8160
+  },
+  {
+   "name": "fistR",
+   "parent": "foreR",
+   "pivot": [
+    1.5,
+    1.86,
+    0.72
+   ],
+   "start": 208854,
+   "count": 7146
+  }
+ ]
+}

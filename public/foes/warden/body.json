@@ -1,0 +1,209 @@
+{
+ "id": "warden",
+ "name": "The Basalt Warden",
+ "kind": "world",
+ "verts": 77176,
+ "tris": 71999,
+ "scale": 0.0001220703125,
+ "lamp": 4.0377,
+ "lampColor": [
+  1.6,
+  0.48,
+  0.08
+ ],
+ "box": [
+  [
+   -1.776,
+   -0.01,
+   -0.545
+  ],
+  [
+   1.766,
+   3.071,
+   1.179
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.7,
+    0.3
+   ],
+   "r": 0.24
+  },
+  "weak2": {
+   "part": "head",
+   "at": [
+    0.0,
+    2.58,
+    0.4
+   ],
+   "r": 0.18
+  },
+  "muzzle": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.75,
+    0.45
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.7,
+    0.2
+   ],
+   "r": 0.2
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 60702
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.4,
+    0.12
+   ],
+   "start": 60702,
+   "count": 12303
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    2.46,
+    0.14
+   ],
+   "start": 73005,
+   "count": 2259
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -0.82,
+    2.14,
+    -0.0
+   ],
+   "start": 75264,
+   "count": 12186
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.3,
+    1.52,
+    0.1
+   ],
+   "start": 87450,
+   "count": 16494
+  },
+  {
+   "name": "fistL",
+   "parent": "foreL",
+   "pivot": [
+    -1.34,
+    0.98,
+    0.62
+   ],
+   "start": 103944,
+   "count": 10002
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    0.82,
+    2.14,
+    -0.0
+   ],
+   "start": 113946,
+   "count": 16932
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.3,
+    1.52,
+    0.1
+   ],
+   "start": 130878,
+   "count": 16986
+  },
+  {
+   "name": "fistR",
+   "parent": "foreR",
+   "pivot": [
+    1.34,
+    0.98,
+    0.62
+   ],
+   "start": 147864,
+   "count": 10491
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.38,
+    1.2,
+    -0.02
+   ],
+   "start": 158355,
+   "count": 10941
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -0.54,
+    0.7,
+    0.16
+   ],
+   "start": 169296,
+   "count": 18363
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.38,
+    1.2,
+    -0.02
+   ],
+   "start": 187659,
+   "count": 10629
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    0.54,
+    0.7,
+    0.16
+   ],
+   "start": 198288,
+   "count": 17709
+  }
+ ]
+}

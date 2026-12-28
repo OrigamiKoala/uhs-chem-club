@@ -1,0 +1,176 @@
+{
+ "id": "eater",
+ "name": "The Lantern-Eater",
+ "kind": "world",
+ "verts": 80247,
+ "tris": 72000,
+ "scale": 0.0001220703125,
+ "lamp": 18.81,
+ "lampColor": [
+  1.2987,
+  0.8052,
+  0.2857
+ ],
+ "box": [
+  [
+   -2.554,
+   -0.041,
+   -1.176
+  ],
+  [
+   2.554,
+   3.253,
+   0.938
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.45,
+    0.1
+   ],
+   "r": 0.32
+  },
+  "weak2": {
+   "part": "head",
+   "at": [
+    0.0,
+    2.5763,
+    0.6681
+   ],
+   "r": 0.22
+  },
+  "muzzle": {
+   "part": "head",
+   "at": [
+    0.0,
+    2.5526,
+    0.8162
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.5,
+    -0.0
+   ],
+   "r": 0.2
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 85011
+  },
+  {
+   "name": "neck",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.34,
+    -0.02
+   ],
+   "start": 85011,
+   "count": 1383
+  },
+  {
+   "name": "head",
+   "parent": "neck",
+   "pivot": [
+    0.0,
+    2.62,
+    0.34
+   ],
+   "start": 86394,
+   "count": 20247
+  },
+  {
+   "name": "wingL",
+   "parent": "body",
+   "pivot": [
+    -0.42,
+    2.16,
+    -0.24
+   ],
+   "start": 106641,
+   "count": 14064
+  },
+  {
+   "name": "wingLb",
+   "parent": "wingL",
+   "pivot": [
+    -1.1,
+    2.62,
+    -0.42
+   ],
+   "start": 120705,
+   "count": 16686
+  },
+  {
+   "name": "wingR",
+   "parent": "body",
+   "pivot": [
+    0.42,
+    2.16,
+    -0.24
+   ],
+   "start": 137391,
+   "count": 13800
+  },
+  {
+   "name": "wingRb",
+   "parent": "wingR",
+   "pivot": [
+    1.1,
+    2.62,
+    -0.42
+   ],
+   "start": 151191,
+   "count": 16692
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.2,
+    0.98,
+    -0.1
+   ],
+   "start": 167883,
+   "count": 17172
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.2,
+    0.98,
+    -0.1
+   ],
+   "start": 185055,
+   "count": 17049
+  },
+  {
+   "name": "tail",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.74,
+    -0.16
+   ],
+   "start": 202104,
+   "count": 13896
+  }
+ ]
+}

@@ -1,0 +1,211 @@
+{
+ "id": "tipper",
+ "name": "The Tipper",
+ "kind": "world",
+ "verts": 102401,
+ "tris": 72000,
+ "scale": 0.0001220703125,
+ "lamp": 2.4326,
+ "lampColor": [
+  1.4749,
+  0.6195,
+  0.1475
+ ],
+ "box": [
+  [
+   -2.695,
+   -0.023,
+   -1.325
+  ],
+  [
+   2.695,
+   3.048,
+   1.226
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.94,
+    0.6
+   ],
+   "r": 0.28
+  },
+  "weak2": {
+   "part": "beam",
+   "at": [
+    0.0,
+    2.56,
+    0.22
+   ],
+   "r": 0.22
+  },
+  "muzzle": {
+   "part": "head",
+   "at": [
+    0.0,
+    1.62,
+    0.75
+   ],
+   "r": 0.1
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 41370
+  },
+  {
+   "name": "beam",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.52,
+    -0.06
+   ],
+   "start": 41370,
+   "count": 11856
+  },
+  {
+   "name": "panL",
+   "parent": "beam",
+   "pivot": [
+    -1.96,
+    2.22,
+    -0.06
+   ],
+   "start": 53226,
+   "count": 23676
+  },
+  {
+   "name": "panR",
+   "parent": "beam",
+   "pivot": [
+    1.96,
+    2.22,
+    -0.06
+   ],
+   "start": 76902,
+   "count": 24408
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    1.92,
+    0.22
+   ],
+   "start": 101310,
+   "count": 13383
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    1.62,
+    0.36
+   ],
+   "start": 114693,
+   "count": 2148
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.6,
+    1.12,
+    0.26
+   ],
+   "start": 116841,
+   "count": 10932
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -1.12,
+    1.18,
+    0.66
+   ],
+   "start": 127773,
+   "count": 13539
+  },
+  {
+   "name": "leg2L",
+   "parent": "body",
+   "pivot": [
+    -0.6,
+    1.12,
+    -0.46
+   ],
+   "start": 141312,
+   "count": 11484
+  },
+  {
+   "name": "leg2Lb",
+   "parent": "leg2L",
+   "pivot": [
+    -1.14,
+    1.22,
+    -0.92
+   ],
+   "start": 152796,
+   "count": 13737
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.6,
+    1.12,
+    0.26
+   ],
+   "start": 166533,
+   "count": 10776
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    1.12,
+    1.18,
+    0.66
+   ],
+   "start": 177309,
+   "count": 13566
+  },
+  {
+   "name": "leg2R",
+   "parent": "body",
+   "pivot": [
+    0.6,
+    1.12,
+    -0.46
+   ],
+   "start": 190875,
+   "count": 11466
+  },
+  {
+   "name": "leg2Rb",
+   "parent": "leg2R",
+   "pivot": [
+    1.14,
+    1.22,
+    -0.92
+   ],
+   "start": 202341,
+   "count": 13659
+  }
+ ]
+}

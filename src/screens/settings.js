@@ -7,6 +7,7 @@ import { pageHeader } from '../ui/layout.js';
 import { bindPasswordReveal } from './register.js';
 import { soundscape } from '../audio/soundscape.js';
 import { startSiteTour } from '../ui/site-tour.js';
+import { assaultsOff, setAssaultsOff } from '../learn/fight/known.js';
 
 export function renderSettings(container) {
   const sound = session.sound || { master: 60, ambience: 60, effects: 60, muted: false };
@@ -66,6 +67,10 @@ export function renderSettings(container) {
         <label class="settings-row">
           <span class="settings-row-label">Reduce Motion</span>
           <input type="checkbox" class="settings-switch" id="reduce-motion-checkbox" ${session.reduceMotion ? 'checked' : ''}>
+        </label>
+        <label class="settings-row">
+          <span class="settings-row-label">Boss Fights<span class="settings-choice-help">After each solved phase of a boss. Off, the boss is worn down by the trials alone. Reduce Motion also turns them off.</span></span>
+          <input type="checkbox" class="settings-switch" id="boss-fights-checkbox" ${assaultsOff() ? '' : 'checked'}>
         </label>
       </section>
 
@@ -167,6 +172,11 @@ export function renderSettings(container) {
   motionCheck?.addEventListener('change', (e) => {
     session.setReduceMotion(e.target.checked);
     showToast(`Reduce motion ${e.target.checked ? 'on' : 'off'}.`, 'info');
+  });
+
+  container.querySelector('#boss-fights-checkbox')?.addEventListener('change', (e) => {
+    setAssaultsOff(!e.target.checked);
+    showToast(`Boss fights ${e.target.checked ? 'on' : 'off'}.`, 'info');
   });
 
   // Password form

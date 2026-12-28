@@ -45,14 +45,23 @@ def ground():
     mat = kit.tile('brown_mud_02', 2.0, 0.03, metal=0.0, round=0, tar=0.03, drip=0, moss=0.0, dirt=0.3, gain=0.55, sat=0.8, damp=0.6); return kit.mesh(verts, faces, mat, 'ground', uv, shut=False)
 
 
+def day():
+    """How a body that stands in a world is looked at: a low sun, an open sky, plain ground. The world lights it in the game, so nothing here is baked."""
+    L = bpy.data.lights.new('sun', 'SUN'); L.energy = 3.4; L.angle = 0.02; L.color = (1.0, 0.93, 0.82); o = bpy.data.objects.new('sun', L); bpy.context.scene.collection.objects.link(o); o.rotation_euler = (math.radians(48), 0, math.radians(-38))
+    w = world(1.1); return w
+
+
 def build(id):
     mod = importlib.import_module('bodies.' + id); kit.WEATHER.update(tar=0.0, drip=0.0, moss=0.0, dirt=0.7, wear=0.5, damp=0.8, soot=0.0, tone=(1, 1, 1), sat=1.0, gain=1.0)
-    kit.reset(sum(map(ord, id))); mod.build(); ground(); bpy.context.view_layer.update(); return mod
+    kit.reset(sum(map(ord, id))); mod.build(); world_body = getattr(mod, 'WORLD', False); world_body or ground(); bpy.context.view_layer.update(); return mod
 
 
 def render(path, size, spp, view):
     sc = bpy.context.scene; cam = bpy.data.objects.new('eye', bpy.data.cameras.new('eye')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.angle = math.radians(FOV * size[0] / size[1] if size[0] < size[1] else 2 * math.degrees(math.atan(math.tan(math.radians(FOV / 2)) * size[0] / size[1])))
-    at = {'front': EYE, 'side': V((5.6, -5.2, 1.9)), 'close': V((-0.6, -4.2, 1.5)), 'left': V((-5.6, -5.2, 1.4))}[view]; cam.location = at; cam.rotation_euler = (LOOK - at).to_track_quat('-Z', 'Y').to_euler()
+    at = {'front': EYE, 'side': V((5.6, -5.2, 1.9)), 'close': V((-0.6, -4.2, 1.5)), 'left': V((-5.6, -5.2, 1.4)), 'back': V((3.5, 7.8, 2.4)), 'low': V((-1.2, -5.2, 0.5)), 'fight': V((0.9, -4.5, 0.72)), 'fightl': V((-2.6, -4.0, 0.72)), 'behind': V((-2.4, 4.6, 2.6))}[view]; cam.location = at
+    if view.startswith('fight'):
+        cam.data.angle = math.radians(74)
+    cam.location = at; cam.rotation_euler = (LOOK - at).to_track_quat('-Z', 'Y').to_euler()
     sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 5; sc.render.resolution_x, sc.render.resolution_y = size; sc.render.filepath = path; sc.view_settings.view_transform = 'AgX'; sc.view_settings.exposure = 0.0; bpy.ops.render.render(write_still=True)
 
 
@@ -72,9 +81,15 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('do', choices=['look', 'bake', 'still']); ap.add_argument('id'); ap.add_argument('--view', default='front'); ap.add_argument('--spp', type=int, default=0); ap.add_argument('--size', default='960x720'); ap.add_argument('--out'); ap.add_argument('--res', type=int, default=2048); ap.add_argument('--bare', action='store_true', help='look at it with everything it sheds gone')
     a = ap.parse_args(); t = time.time(); mod = build(a.id); obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
     print('BUILT', a.id, len(obs), 'pieces', sum(len(o.data.polygons) for o in obs), 'faces', f'{time.time() - t:.0f}s', flush=True)
-    for d, n in ((KEY, 'key'), (RIM, 'rim'), (FILL, 'fill')):
-        lamp(d, n)
-    world()
+    if getattr(mod, 'WORLD', False):
+        if a.do == 'look':
+            day(); kit.box((14, 14, .1), kit.tile('brown_mud_02', 2.0, 0.02, metal=0.0, round=0, gain=.9, sat=.4), 'ground', (0, 0, -.05))
+        else:
+            import bake; bake.world(a.id, mod, a.res); return print('DONE', f'{time.time() - t:.0f}s', flush=True)
+    else:
+        for d, n in ((KEY, 'key'), (RIM, 'rim'), (FILL, 'fill')):
+            lamp(d, n)
+        world()
     if a.bare:
         up = {n: (s[0] if isinstance(s, tuple) else s) for n, s in mod.PARTS.items()}
         for o in obs:

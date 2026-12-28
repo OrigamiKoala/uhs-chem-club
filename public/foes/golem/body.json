@@ -1,0 +1,218 @@
+{
+ "id": "golem",
+ "name": "The Recipe Golem",
+ "kind": "world",
+ "verts": 86649,
+ "tris": 71999,
+ "scale": 0.0001220703125,
+ "lamp": 7.7056,
+ "lampColor": [
+  1.4451,
+  0.6503,
+  0.1734
+ ],
+ "box": [
+  [
+   -1.801,
+   -0.008,
+   -1.016
+  ],
+  [
+   1.801,
+   3.34,
+   1.452
+  ]
+ ],
+ "marks": {
+  "weak1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.42,
+    0.82
+   ],
+   "r": 0.26
+  },
+  "weak2": {
+   "part": "head",
+   "at": [
+    0.0,
+    2.52,
+    0.48
+   ],
+   "r": 0.18
+  },
+  "muzzle": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.42,
+    1.0
+   ],
+   "r": 0.1
+  },
+  "fire1": {
+   "part": "body",
+   "at": [
+    0.0,
+    1.42,
+    0.7
+   ],
+   "r": 0.2
+  },
+  "fire2": {
+   "part": "body",
+   "at": [
+    0.11,
+    3.3,
+    -0.74
+   ],
+   "r": 0.15
+  }
+ },
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 82308
+  },
+  {
+   "name": "head",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.26,
+    0.08
+   ],
+   "start": 82308,
+   "count": 16530
+  },
+  {
+   "name": "jaw",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    2.36,
+    0.16
+   ],
+   "start": 98838,
+   "count": 7005
+  },
+  {
+   "name": "armL",
+   "parent": "body",
+   "pivot": [
+    -1.04,
+    2.16,
+    -0.02
+   ],
+   "start": 105843,
+   "count": 16989
+  },
+  {
+   "name": "foreL",
+   "parent": "armL",
+   "pivot": [
+    -1.4,
+    1.56,
+    0.08
+   ],
+   "start": 122832,
+   "count": 13614
+  },
+  {
+   "name": "fistL",
+   "parent": "foreL",
+   "pivot": [
+    -1.34,
+    1.18,
+    0.74
+   ],
+   "start": 136446,
+   "count": 7071
+  },
+  {
+   "name": "armR",
+   "parent": "body",
+   "pivot": [
+    1.04,
+    2.16,
+    -0.02
+   ],
+   "start": 143517,
+   "count": 17064
+  },
+  {
+   "name": "foreR",
+   "parent": "armR",
+   "pivot": [
+    1.4,
+    1.56,
+    0.08
+   ],
+   "start": 160581,
+   "count": 13788
+  },
+  {
+   "name": "fistR",
+   "parent": "foreR",
+   "pivot": [
+    1.34,
+    1.18,
+    0.74
+   ],
+   "start": 174369,
+   "count": 7071
+  },
+  {
+   "name": "leg1L",
+   "parent": "body",
+   "pivot": [
+    -0.36,
+    1.04,
+    -0.02
+   ],
+   "start": 181440,
+   "count": 7890
+  },
+  {
+   "name": "leg1Lb",
+   "parent": "leg1L",
+   "pivot": [
+    -0.52,
+    0.64,
+    0.18
+   ],
+   "start": 189330,
+   "count": 9426
+  },
+  {
+   "name": "leg1R",
+   "parent": "body",
+   "pivot": [
+    0.36,
+    1.04,
+    -0.02
+   ],
+   "start": 198756,
+   "count": 7875
+  },
+  {
+   "name": "leg1Rb",
+   "parent": "leg1R",
+   "pivot": [
+    0.52,
+    0.64,
+    0.18
+   ],
+   "start": 206631,
+   "count": 9366
+  }
+ ]
+}

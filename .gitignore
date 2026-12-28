@@ -12,3 +12,4 @@ tools/pixel-previews/
 tools/bake-previews/
 tools/foe-forge/.work/
 tools/foe-forge/__pycache__/
+tools/foe-forge/bodies/__pycache__/
