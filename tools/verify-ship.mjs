@@ -500,6 +500,31 @@ assert(ship.isStarmapHoloVisible() === true, 'toggleStarmapHolo re-opens closed 
 ship.toggleStarmapHolo();
 assert(ship.isStarmapHoloVisible() === false, 'toggleStarmapHolo closes open starmap hologram');
 
+/* ================================================================= LIGHT */
+
+/*
+ * The light aboard is baked for one build of the ship. Its fingerprint must be this one's, or the game drops the sheet and lights the rooms
+ * from the coarse volume. The scanned props are read off the disk first: the bake saw them, so must this.
+ */
+console.log('\nThe baked light belongs to this ship\n');
+{
+  const zlib = await import('node:zlib'), fs = await import('node:fs');
+  const { bakedMeshes, chartsOf } = await import('../src/three/ship/charts.js');
+  await (await import('../src/three/ship/props.js')).piecesFromDisk();
+  const whole = new ShipInterior(new THREE.Scene());
+  const raw = zlib.inflateSync(fs.readFileSync(new URL('../public/textures/ship/light/light.bin', import.meta.url)));
+  const head = JSON.parse(raw.subarray(4, 4 + raw.readUInt32LE(0)).toString());
+  const { charts, hash } = chartsOf(bakedMeshes(whole.group));
+  assert(head.hash === hash && head.charts === charts.length, `the bake is of this build (${head.hash}, the ship is ${hash}): if not, node tools/bake-ship.mjs`);
+  for (const f of ['sheet', 'open', 'probes']) assert(fs.existsSync(new URL(`../public/textures/ship/light/${f}.webp`, import.meta.url)), `${f}.webp is there`);
+  let live = 0;
+  whole.group.traverse(o => { if (o.isLight) live++; });
+  assert(live === 0, `no live lamps aboard (${live}): the light is in the bake`);
+  whole.update(0.016, 0, new THREE.Vector3(0, 1.6, 2));
+  const drawn = whole._roomGroups.filter(([g]) => g.visible).map(([, r]) => r);
+  assert(drawn.length && drawn.every(r => r === 'bridge'), 'with its doors shut, the bridge is the only room drawn from the bridge');
+}
+
 /* ============================================================== GEOMETRY */
 
 console.log('\nPhysical occupancy — nothing shares space with anything else\n');

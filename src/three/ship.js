@@ -36,6 +36,10 @@ import { session } from "../session.js";
 import { createShipMaterials } from "./ship/materials.js";
 import { applyWorldUVs } from "./ship/kit.js";
 import { applyShipWear } from "./ship/wear.js";
+import { applyShipLight, loadShipLight } from "./ship/light.js";
+import { loadShipProps } from "./ship/props.js";
+import { stow } from "./ship/stowage.js";
+import { shipPictures } from "./ship/skins.js";
 import { buildHull } from "./ship/hull.js";
 import { buildDoors, updateDoors } from "./ship/doors.js";
 import { buildCorridor } from "./ship/corridor.js";
@@ -74,7 +78,8 @@ export class ShipInterior {
    * Build the ship in small time-sliced chunks, yielding between heavy phases so
    * pointer events keep reaching the loading screen's crystal worker during boot.
    */
-  static async createAsync(scene, yieldFn) {
+  static async createAsync(scene, yieldFn, renderer = null) {
+    await Promise.all([loadShipLight(), loadShipProps()]);
     const ship = new ShipInterior(scene, { deferBuild: true });
     const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
     let lastYield = now();
@@ -85,6 +90,8 @@ export class ShipInterior {
         lastYield = now();
       }
     }
+    // The photographs land in the surfaces as they come; the light's pictures are already on their way.
+    ship.ready = Promise.all([shipPictures.prepare(), renderer ? shipPictures.fetchSkins(renderer) : null, ship.light.ready]).catch(() => {});
     return ship;
   }
 
@@ -107,6 +114,7 @@ export class ShipInterior {
     yield () => { buildCommsRoom(this); };
     yield () => { buildAirlockRoom(this); };
     yield () => { buildFurnaceRoom(this); };
+    yield () => { stow(this); };
     yield () => { this.buildAtmosphericDust(); this.buildPlanetaryVista(); };
     // World-scale texture, then bake: the lining alone is thousands of parts
     // and must cost a handful of draw calls, not thousands.
@@ -116,7 +124,8 @@ export class ShipInterior {
       yield () => { mergeStatic(g); };
     }
     yield () => { this.enableAmbientOcclusion(); };
-    yield () => { applyShipWear(this.group, { deckY: 0, ceilY: CEIL.room }); };
+    yield () => { applyShipWear(this.group); };
+    yield () => { this.group.updateMatrixWorld(true); this.light = applyShipLight(this.group); };
     yield () => {
       this.scene.add(this.group);
       this.clubHoloClosed = false;
@@ -125,6 +134,26 @@ export class ShipInterior {
       this.setClubHoloVisible(isAuthed);
       this.setStarmapHoloVisible(true);
     };
+  }
+
+  /**
+   * Draw only the rooms that can be seen: the one the viewer stands in, and whatever lies through a door that is off its seal. The lining is
+   * one hull and always drawn; what fills a room is most of the ship's draw calls, and a shut door hides all of it.
+   */
+  showRooms(viewer) {
+    if (!this._roomGroups) {
+      const box = new THREE.Box3(), c = new THREE.Vector3();
+      this._roomGroups = this._bakes.map(g => { box.setFromObject(g).getCenter(c); return [g, roomAt(c.x, c.z)]; });
+      this._doorSides = this.doors.map(d => [d, ...[-0.5, 0.5].map(k => roomAt(d.pos[0] + d.doorway.through[0] * k, d.pos[1] + d.doorway.through[1] * k))]);
+    }
+    // In the thickness of a doorway it is the room just left; before the first step, everything.
+    this._lastRoom = roomAt(viewer.x, viewer.z) || this._lastRoom;
+    const seen = new Set([this._lastRoom]), all = !this._lastRoom;
+    if (!all) for (let n = 0; n !== seen.size;) {
+      n = seen.size;
+      for (const [d, a, b] of this._doorSides) if (d.open > 0 && (seen.has(a) || seen.has(b))) { seen.add(a); seen.add(b); }
+    }
+    for (const [g, room] of this._roomGroups) g.visible = all || !room || seen.has(room);
   }
 
   /* ====================================================================
@@ -136,8 +165,8 @@ export class ShipInterior {
   }
 
   /**
-   * Declare a point light the pool may use. The ship has far more fixtures
-   * than the forward renderer has lights; `ShipLightPool` lights the nearest.
+   * Declare where a room's light comes from. The light itself is baked from the lamps that are drawn (`ship/light.js`); this list is what
+   * `verify:ship` reads to hold every room to having some, and what a caller may ask for a place to stand a live lamp.
    */
   addLight(id, pos, color, intensity = 2.6, distance = 9, decay = 1.2) {
     this.lightSources.push({
@@ -439,6 +468,7 @@ export class ShipInterior {
    */
   update(delta, time, viewer = null) {
     const changed = updateDoors(this.doors, delta, viewer);
+    if (viewer) this.showRooms(viewer);
 
     for (const el of this.animatedElements) {
       if (typeof el.update === 'function') {

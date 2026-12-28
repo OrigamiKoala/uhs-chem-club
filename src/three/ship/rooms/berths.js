@@ -23,7 +23,8 @@ import * as THREE from "three";
 import { boltLine, placard } from "../../materials/pbr-kit.js";
 import { ROOMS } from "../../ship-rooms.js";
 import { aimBoxFromBounds } from "../../aim-target.js";
-import { dressRoomShell, box, cyl } from "../kit.js";
+import { dressRoomShell, box, cyl, soft, softGeo, plateGeo } from "../kit.js";
+import { keyboard } from "../controls.js";
 
 /* =========================================================================
    SHARED SHAPE HELPERS
@@ -40,6 +41,7 @@ export function bevGeo(w, h, d, r = 0.012, seg = 1) {
   const key = `bev${k3(w)}_${k3(h)}_${k3(d)}_${k3(r)}_${seg}`;
   let g = shapeCache.get(key);
   if (g) return g;
+  if (seg > 1) return softGeo(w, h, d, r);
   const rr = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
   const s = new THREE.Shape();
   const iw = w / 2 - rr, ih = h / 2 - rr;
@@ -49,6 +51,11 @@ export function bevGeo(w, h, d, r = 0.012, seg = 1) {
     bevelThickness: rr, bevelSize: rr, bevelSegments: seg, curveSegments: 4
   });
   g.translate(0, 0, -(d - rr * 2) / 2);
+  if (rr < 0.03) {
+    const n = g.attributes.normal, edge = new Float32Array(n.count);
+    for (let i = 0; i < n.count; i++) edge[i] = Math.max(Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))) < 0.95 ? 1 : 0;
+    g.setAttribute('edge', new THREE.BufferAttribute(edge, 1));
+  }
   shapeCache.set(key, g);
   return g;
 }
@@ -71,7 +78,7 @@ function shapeOf(pts) {
 
 /** A profile drawn in (z, y), extruded along x from x0 to x1. */
 export function prismX(parent, mat, pts, x0, x1) {
-  const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: x1 - x0, bevelEnabled: false });
+  const g = plateGeo(shapeOf(pts), x1 - x0);
   const m = new THREE.Mesh(g, mat);
   m.rotation.y = -Math.PI / 2;
   m.position.x = x1;
@@ -81,7 +88,7 @@ export function prismX(parent, mat, pts, x0, x1) {
 
 /** A profile drawn in (x, y), extruded along z from z0 to z1. */
 export function prismZ(parent, mat, pts, z0, z1) {
-  const g = new THREE.ExtrudeGeometry(shapeOf(pts), { depth: z1 - z0, bevelEnabled: false });
+  const g = plateGeo(shapeOf(pts), z1 - z0);
   const m = new THREE.Mesh(g, mat);
   m.position.z = z0;
   parent.add(m);
@@ -90,7 +97,7 @@ export function prismZ(parent, mat, pts, z0, z1) {
 
 /** An outline drawn in (x, z) seen from above, extruded up from y0 to y1. */
 export function prismY(parent, mat, pts, y0, y1) {
-  const g = new THREE.ExtrudeGeometry(shapeOf(pts.map(([x, z]) => [x, -z])), { depth: y1 - y0, bevelEnabled: false });
+  const g = plateGeo(shapeOf(pts.map(([x, z]) => [x, -z])), y1 - y0);
   const m = new THREE.Mesh(g, mat);
   m.rotation.x = -Math.PI / 2;
   m.position.y = y0;
@@ -143,9 +150,9 @@ function cloth(ship) {
   let c = clothCache.get(ship);
   if (!c) {
     c = {
-      blanket: new THREE.MeshStandardMaterial({ color: 0x3e3a31, roughness: 0.97, metalness: 0 }),
-      curtain: new THREE.MeshStandardMaterial({ color: 0x544836, roughness: 0.96, metalness: 0 }),
-      sheet: ship.paintWhiteMat
+      blanket: ship.blanketMat,
+      curtain: ship.curtainMat,
+      sheet: ship.sheetMat
     };
     clothCache.set(ship, c);
   }
@@ -223,8 +230,8 @@ function buildBunks(g, M, C, { x0, x1, zB, zF, lived, drawerMats, designator }) 
     box(g, M.gunmetalMat, L, 0.06, zF - zB - 0.03, mid, pan + 0.03, (zB + zF) / 2 - 0.015);
     bev(g, M.trimMat, L, 0.14, 0.05, mid, pan + 0.06, zF - 0.025, 0.01);
     const mTop = pan + 0.2;
-    bev(g, M.fabricMat, L - 0.04, 0.14, 0.72, mid, pan + 0.13, zB + 0.39, 0.04, 2);
-    bev(g, M.paintWhiteMat, 0.34, 0.1, 0.54, x0 + t + 0.22, mTop + 0.03, zB + 0.37, 0.04, 2, 0, lived ? 0.12 : 0, lived ? 0.08 : 0);
+    bev(g, M.mattressMat, L - 0.04, 0.14, 0.72, mid, pan + 0.13, zB + 0.39, 0.04, 2);
+    bev(g, C.sheet, 0.34, 0.1, 0.54, x0 + t + 0.22, mTop + 0.03, zB + 0.37, 0.04, 2, 0, lived ? 0.12 : 0, lived ? 0.08 : 0);
     // Quilted pads on the bulkhead behind the berth.
     const padTop = head - 0.08, padBot = mTop + 0.02;
     for (let i = 0; i < 3; i++) {
@@ -240,9 +247,9 @@ function buildBunks(g, M, C, { x0, x1, zB, zF, lived, drawerMats, designator }) 
     }
     // Bedding.
     if (lived) {
-      bev(g, C.blanket, L * 0.62, 0.05, 0.74, x1 - t - L * 0.31 - 0.02, mTop + 0.02, zB + 0.4, 0.02, 1, 0, 0.05, 0);
-      cyl(g, C.blanket, 0.055, 0.66, x1 - t - L * 0.64, mTop + 0.05, zB + 0.4, 'z', 8);
-      if (level === 1) box(g, C.blanket, 0.46, 0.26, 0.02, x1 - t - 0.35, pan + 0.02, zF + 0.01, 0.12, 0, 0);
+      soft(g, C.blanket, L * 0.62, 0.055, 0.74, x1 - t - L * 0.31 - 0.02, mTop + 0.04, zB + 0.4, { r: 0.025, ry: 0.05, rumple: 0.006, cell: 0.04 });
+      soft(g, C.blanket, 0.13, 0.1, 0.7, x1 - t - L * 0.64, mTop + 0.06, zB + 0.4, { r: 0.045, rumple: 0.012, cell: 0.03, ry: 0.06 });
+      if (level === 1) soft(g, C.blanket, 0.46, 0.28, 0.022, x1 - t - 0.35, pan + 0.02, zF + 0.03, { r: 0.011, rx: 0.03, rumple: 0.005, cell: 0.03 });
     } else {
       bev(g, C.sheet, L * 0.7, 0.03, 0.7, x1 - t - L * 0.35 - 0.02, mTop + 0.012, zB + 0.39, 0.01);
       bev(g, C.blanket, 0.46, 0.12, 0.34, x1 - t - 0.28, mTop + 0.07, zB + 0.39, 0.02);
@@ -338,7 +345,7 @@ function buildDesk(g, M, C, { xW, z0, z1, lived }) {
   for (let i = 0; i < 5; i++) box(head, M.ventMat, 0.3, 0.012, 0.004, 0, -0.1 + i * 0.04, -0.162);
   // Keyboard on the desk in front of it.
   bev(term, M.gunmetalMat, 0.4, 0.03, 0.17, 0, 0.015, 0.2, 0.006);
-  box(term, M.keyboardMat, 0.36, 0.006, 0.13, 0, 0.033, 0.2, 0.08);
+  keyboard(term, M, 0.37, 0.135, 0, 0.036, 0.2, 0.06);
   // Its feed, down the wall into a gland in the deck.
   box(g, M.cableMat, 0.02, top - 0.05, 0.02, xW + 0.02, (top - 0.05) / 2, z0 + 0.34);
   box(g, M.cableMat, 0.016, top - 0.05, 0.016, xW + 0.045, (top - 0.05) / 2, z0 + 0.38);
@@ -423,7 +430,7 @@ function buildForwardWall(g, M, C, { zN, lived }) {
     }
   }
   // A duffel stowed on top.
-  const duff = cyl(g, lived ? M.fabricMat : C.blanket, 0.12, 0.62, lx0 + 0.5, top + 0.14, zb - 0.2, 'x', 10);
+  const duff = soft(g, lived ? M.fabricMat : C.blanket, 0.62, 0.23, 0.25, lx0 + 0.5, top + 0.14, zb - 0.2, { r: 0.1, rumple: 0.03, crown: 0.6, cell: 0.035 });
   duff.rotation.y = lived ? 0.2 : 0;
 
   // --- Washbasin module ---
@@ -465,7 +472,7 @@ function buildForwardWall(g, M, C, { zN, lived }) {
     box(g, M.liveryMat, 0.08, 0.05, 0.006, hookA - 0.08, 1.58, zb - 0.163);
   } else {
     // A kit bag.
-    cyl(g, C.blanket, 0.11, 0.46, hookA, 1.46, zb - 0.13, 'y', 10);
+    soft(g, C.blanket, 0.23, 0.46, 0.22, hookA, 1.46, zb - 0.13, { r: 0.09, rumple: 0.03, crown: 0.6, cell: 0.035 });
     box(g, M.rubberMat, 0.03, 0.22, 0.01, hookA, 1.7, zb - 0.1);
   }
   // Helmet on the other hook.

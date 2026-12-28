@@ -9,7 +9,6 @@ import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-scree
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled } from "./gpu/renderer.js";
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
@@ -28,7 +27,6 @@ import { TouchControls } from "./touch-controls.js";
 import { session } from "../session.js";
 import { currentWorld, worldProgress, nextQuest } from "../learn/progress.js";
 import { stripMath } from "../ui/math-strip.js";
-import { ShipLightPool } from "./ship-lighting.js";
 import { soundscape } from "../audio/soundscape.js";
 import { gameMode } from "../game-mode.js";
 import { worldUI } from "./world-ui.js";
@@ -263,37 +261,10 @@ class Stage {
     this.shipScene = new THREE.Scene();
     this.shipScene.background = new THREE.Color(0x020203);
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    // Blurred and dim: the room environment is a clean white studio, and a
-    // sharp bright copy of it in every metal edge is what makes a ship
-    // interior read as a product render.
-    this.shipScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.shipScene.environmentIntensity = 0.42;
-    pmrem.dispose();
-
+    // Its light is baked (ship/light.js): no lamp, sky or environment is in the scene.
     await yieldInput();
 
-    // Lighting rig: atmospheric bounce + forward canopy starlight + personal inspection light
-    const hemiLight = new THREE.HemisphereLight(0x8faac8, 0x2e3544, 1.85);
-    const ambientLight = new THREE.AmbientLight(0x4a5668, 1.1);
-    const starlight = new THREE.DirectionalLight(0xdce6f8, 2.6);
-    starlight.position.set(-8, 16, 26);
-    starlight.target.position.set(0, 1.5, 0);
-
-    // Personal inspection light (cadet suit chest luminaire).
-    // Lives on shipScene directly (never a child of this.camera), so moving
-    // this.camera into a world on disembark can never carry a PointLight into
-    // world.scene and force a full-world shader recompile.
-    this.cameraLight = new THREE.PointLight(0xffedd2, 1.1, 12, 1.3);
-    this.cameraLight.position.copy(this.camera.position);
-    this.shipScene.add(this.cameraLight);
-
     this.shipScene.add(this.camera);
-
-    this.shipScene.add(hemiLight, ambientLight, starlight, starlight.target);
-
-    // Dynamic pooled interior compartment lighting rig
-    this.shipLightPool = new ShipLightPool(this.shipScene, 7);
 
     // Starfield
     const starCount = tierAtLeast("T3") ? 9000 : 4000;
@@ -303,10 +274,7 @@ class Stage {
     await yieldInput();
 
     // Ship Interior Model (time-sliced so pointermove stays responsive during boot)
-    this.shipInterior = await ShipInterior.createAsync(this.shipScene, yieldInput);
-    if (this.shipInterior.lightSources.length) {
-      this.shipLightPool.sources = this.shipInterior.lightSources;
-    }
+    this.shipInterior = await ShipInterior.createAsync(this.shipScene, yieldInput, this.renderer);
 
     await yieldInput();
 
@@ -1946,11 +1914,6 @@ class Stage {
     this._drawFrame++;
 
     tierManager.recordFrame(now);
-    // Keep the ship's chest lamp on the player while aboard ship. Because it is
-    // a child of shipScene (not this.camera), it can never enter a world scene.
-    if (this.cameraLight && this.camera.parent === this.shipScene) {
-      this.cameraLight.position.copy(this.camera.position);
-    }
     this.clock.update(now);
     const delta = Math.min(this.clock.getDelta(), 0.1);
     const time = this.clock.getElapsed();
@@ -2066,9 +2029,6 @@ class Stage {
         this.fpsControls.hidePrompt();
       }
 
-      if (this.shipLightPool) {
-        this.shipLightPool.update(this.camera.position);
-      }
       // The doors answer to where the player is standing; when one opens or
       // shuts, the walk gets the new set of colliders at once.
       if (this.shipInterior && this.shipInterior.update(delta, time, this.camera.position)) {

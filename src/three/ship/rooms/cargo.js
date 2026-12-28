@@ -21,38 +21,14 @@ import { boltLine, placard } from "../../materials/pbr-kit.js";
 import { createCargoManifestTexture } from "../../materials/textures.js";
 import { ROOMS } from "../../ship-rooms.js";
 import { aimBoxFromBounds } from "../../aim-target.js";
-import { dressRoomShell, box, cyl, cylGeo, chamferedRect, lamp } from "../kit.js";
+import { dressRoomShell, box, cyl, cylGeo, chamferedRect, lamp, chamferGeo } from "../kit.js";
+import { keyboard } from "../controls.js";
 
 /* ---------------------------------------------------------------- parts */
 
 const ALL = ['tl', 'tr', 'bl', 'br'];
 const _geo = new Map();
 const kf = v => Math.round(v * 1000);
-
-/**
- * A box with the edges that run along `axis` cut off by `c`: 'y' chamfers the
- * uprights of a crate, 'z' the rim of a face plate, 'x' the length of a rail.
- */
-function chamferGeo(w, h, d, c, axis) {
-  const key = `${axis}${kf(w)}_${kf(h)}_${kf(d)}_${kf(c)}`;
-  let g = _geo.get(key);
-  if (g) return g;
-  const o = { bevelEnabled: false, curveSegments: 1 };
-  if (axis === 'y') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, d, c, ALL), { ...o, depth: h });
-    g.rotateX(-Math.PI / 2);
-    g.translate(0, -h / 2, 0);
-  } else if (axis === 'z') {
-    g = new THREE.ExtrudeGeometry(chamferedRect(w, h, c, ALL), { ...o, depth: d });
-    g.translate(0, 0, -d / 2);
-  } else {
-    g = new THREE.ExtrudeGeometry(chamferedRect(d, h, c, ALL), { ...o, depth: w });
-    g.rotateY(Math.PI / 2);
-    g.translate(-w / 2, 0, 0);
-  }
-  _geo.set(key, g);
-  return g;
-}
 
 function cbox(parent, mat, w, h, d, x, y, z, c = 0.02, axis = 'y', rx = 0, ry = 0, rz = 0) {
   const lim = axis === 'y' ? Math.min(w, d) : axis === 'z' ? Math.min(w, h) : Math.min(d, h);
@@ -97,26 +73,13 @@ function mount(parent, x, z, ry = 0) {
   return g;
 }
 
-/** Hazard paint laid at a fixed size in the world, so a long stripe is not one stretched chevron. */
-function stripeMat(ship) {
-  if (!ship._worldStripeMat) {
-    const t = ship.hazardTex.clone();
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.needsUpdate = true;
-    const m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.78, metalness: 0.18 });
-    m.userData.worldUV = 0.34;
-    ship._worldStripeMat = m;
-  }
-  return ship._worldStripeMat;
-}
-
 function holdMats(ship) {
   if (!ship._holdMats) {
     ship._holdMats = {
       // Olive drab, the colour every surplus crate in the sector was issued in.
-      crate: new THREE.MeshStandardMaterial({ color: 0x4b4a38, roughness: 0.84, metalness: 0.28 }),
+      crate: ship.oliveMat,
       // Plant yellow, faded to ochre under forty years of hands.
-      plant: new THREE.MeshStandardMaterial({ color: 0x8a6a28, roughness: 0.66, metalness: 0.35 })
+      plant: ship.ochreMat
     };
   }
   return ship._holdMats;
@@ -186,7 +149,7 @@ function deckRing(g, M, x, z) {
 export function buildCargoRoom(ship) {
   const M = ship;
   const K = holdMats(ship);
-  const S = stripeMat(ship);
+  const S = M.stripeMat;
 
   dressRoomShell(ship, 'cargo', {
     // The whole starboard plating carries the rack, the terminal and the skid.
@@ -293,7 +256,7 @@ export function buildCargoRoom(ship) {
   desk.rotation.x = 0.24;
   T.add(desk);
   cbox(desk, M.trimMat, 0.8, 0.045, 0.38, 0, 0, 0, 0.02, 'x');
-  box(desk, M.keyboardMat, 0.52, 0.012, 0.18, -0.06, 0.026, 0.02);
+  keyboard(desk, M, 0.52, 0.19, -0.06, 0.03, 0.03);
   cyl(desk, M.steelMat, 0.014, 0.7, 0, 0.04, 0.2, 'x', 8);
   for (const sx of [-0.3, 0.3]) box(desk, M.gunmetalMat, 0.03, 0.04, 0.04, sx, 0.02, 0.19);
   cbox(desk, M.panelDarkMat, 0.08, 0.04, 0.16, 0.3, 0.04, -0.04, 0.012);

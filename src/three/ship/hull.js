@@ -24,7 +24,7 @@ import {
   HULL, ROOMS, WALLS, CEIL, WALL_T, DOOR_H, BRIDGE_OUTLINE, CANOPY,
   HULL_WINDOWS, SHOULDER_PORTS, FLOOR_HATCH, AIRLOCK_HATCH, wallSegments, outlineSpan
 } from "../ship-rooms.js";
-import { DRESS, box, cyl, extrude, slotPath, chamferedRect, chamferedHole } from "./kit.js";
+import { DRESS, box, cyl, extrude, plateGeo, boxGeo, slotPath, chamferedRect, chamferedHole } from "./kit.js";
 
 /** The corridor's lit service channel, recessed into the deck. */
 export const DECK_CHANNEL = { minX: -0.28, maxX: 0.28, minZ: -7.8 + WALL_T / 2, maxZ: 0.5 - WALL_T / 2 };
@@ -72,7 +72,7 @@ function plating(parent, mat, a, b, inward, height, thick, holes = []) {
       shape.holes.push(slotPath(h.w, h.h, h.u, h.y));
     }
   }
-  const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false, curveSegments: 20 });
+  const g = plateGeo(shape, thick, { bevel: 0.006, curveSegments: 20 });
   const m = new THREE.Mesh(g, mat);
   // Local x along a→b, y up, local +z = extrusion direction = outward.
   const theta = Math.atan2(-dz, dx);
@@ -149,7 +149,7 @@ export function canopyGeometry() {
 export function beam(parent, mat, p, q, w, d) {
   const a = new THREE.Vector3(...p), b = new THREE.Vector3(...q);
   const len = a.distanceTo(b);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, len, d), mat);
+  const m = new THREE.Mesh(boxGeo(w, len, d), mat);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   const yAx = b.clone().sub(a).normalize();
   let xAx = new THREE.Vector3(0, 1, 0).cross(yAx);
@@ -274,7 +274,7 @@ export function buildHull(ship) {
     ]), 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 1, 1]), 2));
     geo.computeVertexNormals();
-    canopy.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.7, metalness: 0.5, side: THREE.DoubleSide })));
+    canopy.add(new THREE.Mesh(geo, M.cheekMat));
     beam(canopy, M.ribMat, [s[0], sill, s[1]], [s[0], top + 0.2, s[1]], 0.18, 0.18);
   }
 

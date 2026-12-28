@@ -23,6 +23,8 @@ import { ROOMS } from "../../ship-rooms.js";
 import { aimBoxFromBounds } from "../../aim-target.js";
 import { dressRoomShell, box, cyl, slab } from "../kit.js";
 import { bev, prismX, rod, face } from "./berths.js";
+import { keyboard, rackUnits } from "../controls.js";
+import { prop } from "../props.js";
 
 /* =========================================================================
    RACK EQUIPMENT — built facing +z with its back at z = 0
@@ -68,11 +70,8 @@ function rackModule(g, M, kind, w, h, y, d, tubes, rng) {
   }
   const fz = d + 0.001;
   if (kind === 'patch') {
-    face(g, M.rackPanelMat, fw - 0.08, h - 0.04, 0, cy, fz);
-    // Two rows of jacks, and cords looping between them.
-    for (const row of [-1, 1]) {
-      box(g, M.ventMat, fw - 0.12, 0.03, 0.006, 0, cy + row * h * 0.2, fz + 0.003);
-    }
+    rackUnits(g, M, fw - 0.03, h - 0.01, 0, cy, fz - 0.004, Math.round(y * 100));
+    // Cords looping between them.
     const n = 3;
     for (let i = 0; i < n; i++) {
       const a = -fw / 2 + 0.1 + rng() * (fw - 0.2), b = -fw / 2 + 0.1 + rng() * (fw - 0.2);
@@ -109,11 +108,7 @@ function rackModule(g, M, kind, w, h, y, d, tubes, rng) {
       cyl(g, m, 0.01, 0.008, -fw / 2 + 0.08 + i * ((fw - 0.16) / 7), cy, fz + 0.012, 'z', 8);
     }
   } else if (kind === 'drawer') {
-    face(g, M.rackPanelMat, fw - 0.08, h - 0.04, 0, cy, fz, 0, 0);
-    for (const s of [-1, 1]) {
-      box(g, M.steelMat, 0.018, h * 0.5, 0.018, s * (fw / 2 - 0.06), cy, fz + 0.03);
-      for (const oy of [-1, 1]) box(g, M.steelMat, 0.018, 0.018, 0.03, s * (fw / 2 - 0.06), cy + oy * h * 0.22, fz + 0.015);
-    }
+    rackUnits(g, M, fw - 0.03, h - 0.01, 0, cy, fz - 0.004, Math.round(y * 100) + 1);
   } else {
     for (let i = 0; i < Math.floor((h - 0.06) / 0.035); i++) box(g, M.ventMat, fw * 0.7, 0.012, 0.004, 0, y + 0.04 + i * 0.035, fz + 0.002);
   }
@@ -204,7 +199,7 @@ export function buildCommsRoom(ship) {
   for (let i = 0; i < 6; i++) box(cg, M.ventMat, 0.8, 0.012, 0.004, cmid, 0.22 + i * 0.05, -7.02, -0.2);
 
   // The raked face: switchgear in the middle, a scope at each end.
-  slab(cg, M.controlPanelMat, 0.96, cmid, 0.765, -7.3, 1.055, -7.6, 0.01);
+  slab(cg, M.panelDarkMat, 0.96, cmid, 0.765, -7.3, 1.055, -7.6, 0.01);
   const rake = new THREE.Group();
   rake.position.set(cmid, 0.91, -7.455);
   rake.rotation.x = -0.82;
@@ -233,10 +228,12 @@ export function buildCommsRoom(ship) {
   }
   // Keyboard and a gooseneck microphone.
   bev(cg, M.gunmetalMat, 0.54, 0.03, 0.2, cmid, 0.78, -7.06, 0.008, 1, 0.06, 0, 0);
-  box(cg, M.keyboardMat, 0.5, 0.006, 0.16, cmid, 0.797, -7.06, 0.06);
+  keyboard(cg, M, 0.5, 0.18, cmid, 0.8, -7.06, 0.06);
   rod(cg, M.gunmetalMat, [cmid + 0.55, 0.79, -7.25], [cmid + 0.52, 1.05, -7.12], 0.008, 6);
   rod(cg, M.gunmetalMat, [cmid + 0.52, 1.05, -7.12], [cmid + 0.45, 1.1, -7.0], 0.008, 6);
   cyl(cg, M.rubberMat, 0.022, 0.06, cmid + 0.45, 1.1, -6.98, 'z', 8);
+  prop(ship, cg, 'radio', cx0 + 0.25, 0.768, -7.09, 0.15);
+  prop(ship, cg, 'thermos', cx1 - 0.21, 0.768, -7.04, -0.5);
   // A headset on a hook on the console's inboard cheek.
   const hx = cx1 + 0.012;
   box(cg, M.steelMat, 0.03, 0.02, 0.05, hx, 0.66, -7.1);
