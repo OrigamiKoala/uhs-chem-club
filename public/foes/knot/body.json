@@ -1,0 +1,160 @@
+{
+ "id": "knot",
+ "name": "The Knot",
+ "verts": 55063,
+ "tris": 72224,
+ "scale": 0.0001220703125,
+ "key": 2.7816,
+ "lamp": 2.1613,
+ "lampColor": [
+  1.3986,
+  0.6993,
+  0.2098
+ ],
+ "box": [
+  [
+   -1.998,
+   -0.209,
+   -1.588
+  ],
+  [
+   2.002,
+   3.049,
+   0.79
+  ]
+ ],
+ "parts": [
+  {
+   "name": "arc3",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 23052
+  },
+  {
+   "name": "arc1",
+   "parent": "arc3",
+   "pivot": [
+    0.0,
+    1.42,
+    -0.55
+   ],
+   "start": 23052,
+   "count": 31422
+  },
+  {
+   "name": "arc2",
+   "parent": "arc3",
+   "pivot": [
+    0.0,
+    1.42,
+    -0.55
+   ],
+   "start": 54474,
+   "count": 24540
+  },
+  {
+   "name": "arc4",
+   "parent": "arc3",
+   "pivot": [
+    0.0,
+    1.42,
+    -0.55
+   ],
+   "start": 79014,
+   "count": 24513
+  },
+  {
+   "name": "lamp",
+   "parent": "arc1",
+   "pivot": [
+    0.0,
+    2.52,
+    -0.25
+   ],
+   "start": 103527,
+   "count": 13176
+  },
+  {
+   "name": "leg1",
+   "parent": "arc3",
+   "pivot": [
+    -1.0044,
+    0.684,
+    -0.55
+   ],
+   "start": 116703,
+   "count": 10254
+  },
+  {
+   "name": "leg2",
+   "parent": "arc3",
+   "pivot": [
+    1.0044,
+    0.684,
+    -0.55
+   ],
+   "start": 126957,
+   "count": 9939
+  },
+  {
+   "name": "leg3",
+   "parent": "arc3",
+   "pivot": [
+    -0.4836,
+    0.3744,
+    -0.55
+   ],
+   "start": 136896,
+   "count": 10908
+  },
+  {
+   "name": "leg4",
+   "parent": "arc3",
+   "pivot": [
+    0.496,
+    0.3744,
+    -0.55
+   ],
+   "start": 147804,
+   "count": 10806
+  },
+  {
+   "name": "leg5",
+   "parent": "arc3",
+   "pivot": [
+    -0.93,
+    0.648,
+    -0.55
+   ],
+   "start": 158610,
+   "count": 8244
+  },
+  {
+   "name": "leg6",
+   "parent": "arc3",
+   "pivot": [
+    0.93,
+    0.648,
+    -0.55
+   ],
+   "start": 166854,
+   "count": 9192
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 176046,
+   "count": 40626
+  }
+ ]
+}

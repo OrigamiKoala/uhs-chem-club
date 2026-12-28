@@ -1,0 +1,171 @@
+{
+ "id": "static",
+ "name": "The Static",
+ "verts": 59036,
+ "tris": 67922,
+ "scale": 0.0001220703125,
+ "key": 2.764,
+ "lamp": 2.6327,
+ "lampColor": [
+  1.2048,
+  0.8675,
+  0.506
+ ],
+ "box": [
+  [
+   -1.739,
+   -0.122,
+   -1.735
+  ],
+  [
+   1.739,
+   2.97,
+   0.624
+  ]
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 6102
+  },
+  {
+   "name": "hornL",
+   "parent": "body",
+   "pivot": [
+    -0.12,
+    0.9,
+    -0.92
+   ],
+   "start": 6102,
+   "count": 31680
+  },
+  {
+   "name": "hornR",
+   "parent": "body",
+   "pivot": [
+    0.12,
+    0.9,
+    -0.92
+   ],
+   "start": 37782,
+   "count": 31287
+  },
+  {
+   "name": "coil",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.62,
+    -0.34
+   ],
+   "start": 69069,
+   "count": 57222
+  },
+  {
+   "name": "lamp",
+   "parent": "coil",
+   "pivot": [
+    0.0,
+    2.1,
+    -0.3
+   ],
+   "start": 126291,
+   "count": 8757
+  },
+  {
+   "name": "wires",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 135048,
+   "count": 6912
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "pivot": [
+    -0.243,
+    0.42,
+    -0.95
+   ],
+   "start": 141960,
+   "count": 3921
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "pivot": [
+    -0.1296,
+    0.42,
+    -0.95
+   ],
+   "start": 145881,
+   "count": 4278
+  },
+  {
+   "name": "leg3",
+   "parent": "body",
+   "pivot": [
+    0.135,
+    0.42,
+    -0.95
+   ],
+   "start": 150159,
+   "count": 4302
+  },
+  {
+   "name": "leg4",
+   "parent": "body",
+   "pivot": [
+    0.2484,
+    0.42,
+    -0.95
+   ],
+   "start": 154461,
+   "count": 4116
+  },
+  {
+   "name": "leg5",
+   "parent": "body",
+   "pivot": [
+    -0.18,
+    0.42,
+    -0.95
+   ],
+   "start": 158577,
+   "count": 3126
+  },
+  {
+   "name": "leg6",
+   "parent": "body",
+   "pivot": [
+    0.18,
+    0.42,
+    -0.95
+   ],
+   "start": 161703,
+   "count": 3282
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 164985,
+   "count": 38781
+  }
+ ]
+}

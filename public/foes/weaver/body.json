@@ -1,0 +1,215 @@
+{
+ "id": "weaver",
+ "name": "The Weaver",
+ "verts": 72018,
+ "tris": 81069,
+ "scale": 0.0001220703125,
+ "key": 2.7781,
+ "lamp": 1.6867,
+ "lampColor": [
+  1.3263,
+  0.7692,
+  0.2918
+ ],
+ "box": [
+  [
+   -1.974,
+   -0.052,
+   -2.055
+  ],
+  [
+   1.973,
+   2.87,
+   1.038
+  ]
+ ],
+ "parts": [
+  {
+   "name": "body",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 0,
+   "count": 25554
+  },
+  {
+   "name": "wheel",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.4,
+    0.3
+   ],
+   "start": 25554,
+   "count": 22689
+  },
+  {
+   "name": "lamp",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 48243,
+   "count": 4608
+  },
+  {
+   "name": "feelL",
+   "parent": "body",
+   "pivot": [
+    -0.17,
+    1.92,
+    0.38
+   ],
+   "start": 52851,
+   "count": 5085
+  },
+  {
+   "name": "feelR",
+   "parent": "body",
+   "pivot": [
+    0.17,
+    1.92,
+    0.38
+   ],
+   "start": 57936,
+   "count": 5313
+  },
+  {
+   "name": "warpL",
+   "parent": "body",
+   "pivot": [
+    -1.0,
+    2.47,
+    0.25
+   ],
+   "start": 63249,
+   "count": 21015
+  },
+  {
+   "name": "warpR",
+   "parent": "body",
+   "pivot": [
+    1.0,
+    2.47,
+    0.25
+   ],
+   "start": 84264,
+   "count": 20856
+  },
+  {
+   "name": "web",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 105120,
+   "count": 12981
+  },
+  {
+   "name": "leg1",
+   "parent": "body",
+   "pivot": [
+    -0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 118101,
+   "count": 10032
+  },
+  {
+   "name": "leg2",
+   "parent": "body",
+   "pivot": [
+    0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 128133,
+   "count": 12165
+  },
+  {
+   "name": "leg3",
+   "parent": "body",
+   "pivot": [
+    -0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 140298,
+   "count": 9894
+  },
+  {
+   "name": "leg4",
+   "parent": "body",
+   "pivot": [
+    0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 150192,
+   "count": 12306
+  },
+  {
+   "name": "leg5",
+   "parent": "body",
+   "pivot": [
+    -0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 162498,
+   "count": 9657
+  },
+  {
+   "name": "leg6",
+   "parent": "body",
+   "pivot": [
+    0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 172155,
+   "count": 12183
+  },
+  {
+   "name": "leg7",
+   "parent": "body",
+   "pivot": [
+    -0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 184338,
+   "count": 8598
+  },
+  {
+   "name": "leg8",
+   "parent": "body",
+   "pivot": [
+    0.3,
+    2.05,
+    -0.35
+   ],
+   "start": 192936,
+   "count": 9111
+  },
+  {
+   "name": "ground",
+   "parent": null,
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start": 202047,
+   "count": 41160
+  }
+ ]
+}
