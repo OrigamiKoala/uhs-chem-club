@@ -35,5 +35,5 @@ One for each small boss and one for the Carapace, built by `tools/foe-forge/`. W
 
 ## Left for the owner
 
-- Play the five phases and each small boss at 3D On and 3D Off. Nobody has played them by hand; the checks work them by touch, and stills were looked at.
+- Play the five phases and each small boss at 3D On and 3D Off. Nobody has played them by hand; the checks work them by touch, and stills of every body and of phases 1, 2, 4 and 5 were looked at.
 - `verify:bake` failed on Thornmere before this work began (the scenery is newer than its light bake), and still does. It is not part of the finale.

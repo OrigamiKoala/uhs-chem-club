@@ -8,7 +8,7 @@ import { FOE_DIR, STILL, metre } from './foe3d-files.js';
 export class Foe2D {
   constructor(host, id, { shed, calm }) {
     this.motion = new Foe({ parts: [] }, { shed, calm }); this.id = id; this.shown = -1; this.key = ''; this.age = calm ? 9 : 0;
-    this.el = document.createElement('div'); this.el.className = 'ch-foe'; this.el.setAttribute('aria-hidden', 'true'); this.pics = [0, 1].map(() => { const i = document.createElement('img'); i.alt = ''; i.decoding = 'async'; this.el.append(i); return i; }); host.prepend(this.el);
+    this.el = document.createElement('div'); this.el.className = 'ch-foe'; this.el.setAttribute('aria-hidden', 'true'); const bog = document.createElement('div'); bog.className = 'ch-foe-bog'; bog.style.backgroundImage = `url(${FOE_DIR}/bog.webp)`; this.el.append(bog); this.pics = [0, 1].map(() => { const i = document.createElement('img'); i.alt = ''; i.decoding = 'async'; this.el.append(i); return i; }); host.prepend(this.el);
   }
   /** Lay it behind the molecules in the part of the glass nothing covers. */
   update(dt, E) {
