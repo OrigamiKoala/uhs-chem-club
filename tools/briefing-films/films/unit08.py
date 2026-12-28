@@ -11,9 +11,12 @@ def base(K, ev=-0.1, haze=True):
     return k
 
 
+def brine(k): k.solid('tt:panWater'); k.calm('tt:panWater', rough=0.16)
+
+
 def terraces(K, dur):
     """Morning over the salt terraces. Every pond is a mirror; nothing moves but the mills and one raker."""
-    k = base(K)
+    k = base(K); brine(k); k.calm('tt:coat-worn', 'tt:coat-plain', rough=0.75, relief=0.3)    # thin rails in full sun, a hundred metres off
     a = k.person('yard-m106'); b = k.person('town-f004'); ga = k.ground_at(57.0, 6, 26); gb = k.ground_at(57.5, 12, 26)
     rk = k.mat('rake', '#7a6448', 0.7, pack='teeter/timber', tile=0.5); pole = k.cyl((0, 0, 0), 0.016, 1.9, rk, seg=8)
     def update(t):
@@ -27,12 +30,12 @@ def terraces(K, dur):
 
 def above(K, dur):
     """Straight down from the lander: grids of still water, and the lander's shadow sliding across them."""
-    k = base(K, -0.15); L = k.craft('LANDER'); burn = jets(k, L)
-    a = k.person('town-m009'); g = k.ground_at(8, 9, 14)
+    k = base(K, -0.15); brine(k); L = k.craft('LANDER'); burn = jets(k, L)
+    a = k.person('town-m009'); xs = np.arange(-1, 9, 0.25); hs = np.convolve(np.pad([max(k.ground_at(x + e, 9, 11.6) for e in (-0.3, 0, 0.3)) for x in xs], 1, 'edge'), np.ones(3) / 3, 'valid'); g = k.ground_at(8, 9, 14)
     def update(t):
         x, z = 6 - 1.6 * t, 4 - 0.4 * t
         k.place(L, (x + 19 - 1.2 * t, 46, z + 23 - 0.7 * t), 250, 0, 2 * wob(t, 1)); burn(0.4, t)
-        a.pose((8 - 1.1 * t, g, 9), 270, 'walk', t)
+        a.pose((8 - 1.1 * t, float(np.interp(8 - 1.1 * t, xs, hs)), 9), 270, 'walk', t)
         k.shoot([x + 1.4, 58 - 1.6 * t, z + 2.2], [x, 6, z], 32, hand=0.05, t=t, roll=8 + 1.2 * t)
     return k, update
 

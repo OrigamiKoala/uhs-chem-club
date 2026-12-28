@@ -25,7 +25,7 @@ def old_reactor(K, dur):
 
 def glide(K, dur):
     """The lander comes in low with its lights out, engines barely lit, a black shape over the crater rim."""
-    k = base(K, 1.9); L = k.craft('LANDER'); burn = jets(k, L); a = k.person('crew-m103'); g = k.ground_at(9.6, 71, 20, 'ground'); k.world_lamps(200, '#ffc27c', near=(0, 0, 80), reach=70, limit=5)
+    k = base(K, 1.9); k.cut(9.5, 89.8, 1.8, 0.4); L = k.craft('LANDER'); burn = jets(k, L); a = k.person('crew-m103'); g = k.ground_at(9.6, 71, 20, 'ground'); k.world_lamps(200, '#ffc27c', near=(0, 0, 80), reach=70, limit=5)
     _, am = k.plume((0, 0.1, 80), 3.4, 2.4, 0.10, '#a59a9a', rise=0.3, spread=2.2, amb=0.06); under = k.lamp((0, 5, 80), 0, '#ffb884', 0.5)
     def update(t):
         u = ease(t, -1.0, 5.6); p = (lerp(34, 1.5, u), lerp(11.5, 2.9, u), lerp(28, 79, u)); k.place(L, p, lerp(-36, -14, u), -3 + 2 * u, lerp(-7, 0, u)); burn(0.30 + 0.08 * wob(t * 6), t); am(ease(t, 2.4, 4.6)); under.location = G((p[0], p[1] + 0.4, p[2])); under.data.energy = 420
@@ -37,7 +37,7 @@ def glide(K, dur):
 def crawl(K, dur):
     """Two of the crew on their bellies along the rim while a searchlight walks over the ash behind them."""
     k = base(K, 2.1, haze=0.010); X, Z = -14.0, 52.0; src = (X + 30, 14, Z - 52); B = beam(k, 90, 0.35, 5.0, '#eef2ff', 1.3); sp = k.spot(src, (X, 0, Z), 90000, 8, '#eef2ff', 0.25, 0.3); who = [k.person('crew-m107'), k.person('crew-f101')]
-    xs = [X - 3 + 0.25 * q for q in range(37)]; hs = [[max(k.ground_at(x, Z - 0.75 + 0.35 * i + e, 20, 'ground') for e in (-0.15, 0.15)) for x in xs] for i in range(2)]; g = k.ground_at(X, Z + 0.4, 20, 'ground'); k.clear(X, Z, 9); k.scatter((X, g, Z), 6, 260, k.mat('ash_rock', '#4b423e', 0.95, pack='cinderhalo/cinder', tile=0.5, tint='#a89a92'), (0.02, 0.12), 6, top=g + 3, hole=0.0)
+    xs = [X - 3 + 0.25 * q for q in range(37)]; hs = [[max(k.ground_at(x, Z - 0.35 + 0.35 * i + e, 20, 'ground') for e in (-0.15, 0.15)) for x in xs] for i in range(2)]; g = k.ground_at(X, Z + 0.4, 20, 'ground'); k.clear(X, Z, 9); k.scatter((X, g, Z), 6, 260, k.mat('ash_rock', '#4b423e', 0.95, pack='cinderhalo/cinder', tile=0.5, tint='#a89a92'), (0.02, 0.12), 6, top=g + 3, hole=0.0)
     con = k.mat('barrier', '#77736c', 0.9, pack='cinderhalo/concrete', tile=1.5, look=dict(dirt=0.8), tint='#c9c2b6')
     for i in range(4): k.box((X + 2.4 + 2.3 * i - 4.6, g + 0.34, Z - 2.7 - 0.10 * (i % 2)), (2.2, 0.72, 0.36), con, yaw=3 * (-1) ** i, bevel=0.03)
     k.lamp((X - 3.4, g + 2.6, Z + 3.4), 90, '#a9bde0', 0.9)
@@ -48,7 +48,7 @@ def crawl(K, dur):
             c = math.sin(go * 3.4 + i * 2); d = math.cos(go * 3.4 + i * 2)
             # Hands and knees, chest low: thighs under the hips, shins along the ground, arms reaching in turn.
             bd = {'Pelvis': (74, 0, 0), 'Spine': (0, 6 * c, 0), 'Neck': (-52, 0, 0), 'L Thigh': (-78 + 17 * c, 0, 5), 'R Thigh': (-78 - 17 * c, 0, -5), 'L Calf': (86 - 10 * c, 0, 0), 'R Calf': (86 + 10 * c, 0, 0), 'L Foot': (44, 0, 0), 'R Foot': (44, 0, 0), 'L UpperArm': (-40 - 20 * c, 0, 7), 'R UpperArm': (-40 + 20 * c, 0, -7), 'L Forearm': (-8, 0, 0), 'R Forearm': (-8, 0, 0)}
-            px, pz = X - 1.5 + 0.42 * go + 1.75 * i, Z - 0.75 + 0.35 * i; w.pose((px, float(np.interp(px, xs, hs[i])), pz), 92, 'idle', t + i, bend=bd, drop=0.45)
+            px, pz = X - 1.5 + 0.42 * go + 1.75 * i, Z - 0.35 + 0.35 * i; w.pose((px, float(np.interp(px, xs, hs[i])), pz), 92, 'idle', t + i, bend=bd, drop=0.45)
         k.shoot([X + 0.3 + 0.10 * t, g + 0.62, Z + 3.0], [X + 0.1 + 0.08 * t, g + 0.68, Z - 1.6], 27, focus=(X, g + 0.4, Z - 0.7), fstop=3.2, hand=0.012, t=t)
     return k, update
 

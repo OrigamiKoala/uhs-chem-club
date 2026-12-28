@@ -93,6 +93,10 @@ def pour(K, dur):
         for c in range(6):
             for lay in range(5 if row < 5 else 3):
                 k.box((3.2 + c * 0.62, 0.11 + lay * 0.2, -47.2 + row * 0.27), (0.56, 0.17, 0.2), cast, yaw=float(r.normal() * 2), bevel=0.03)
+    # The game's shader makes the metal in the furnace mouth glow; the export only knows it is lit, so give it the colour.
+    for m in {m for o in k.world_objs if o.name.startswith('sight:cast') and o.type == 'MESH' for m in o.data.materials if m}:
+        e = m.node_tree.nodes.get('Principled BSDF')
+        if e and not e.inputs['Emission Color'].is_linked and min(e.inputs['Emission Color'].default_value[:3]) > 0.99 and e.inputs['Emission Strength'].default_value > 0: e.inputs['Emission Color'].default_value = (1, 0.24, 0.035, 1); e.inputs['Emission Strength'].default_value = 7
     a, b = k.person('fire-m134'), k.person('fire-m138')
     def update(t):
         tip = 38 + 5 * ease(t, 0, 3)
@@ -107,7 +111,8 @@ def pour(K, dur):
 
 def backlot(K, dur):
     """Behind the works, no lamps but one: hooded figures unload finished ingots from unmarked crates."""
-    k = K('kettle', dict(LOOK, wet=0.95))
+    k = K('kettle', dict(LOOK, wet=0.95)); k.cut(37, 50, 7, 0.12)    # a slag wagon stands on the spot
+    k.calm('clinker', rough=0.7, relief=0.35)
     k.sky(**NIGHT); k.exposure(1.7)
     k.fog(0.011, '#9fabbd', (30, 0, 50), (120, 24, 120), aniso=0.55)
     cast = k.mat('ingot', '#8d8a86', 0.34, 0.95, pack='kettle/metal', tile=0.6, look=dict(dirt=0.45))

@@ -882,6 +882,28 @@ body.has-landing-reel #fallback-backdrop {
   justify-content: center;
 }
 
+/* Create Account: playing as a guest comes first and biggest; the form is the second choice. */
+.m-register > .glass-panel {
+  container-type: inline-size;
+}
+
+.btn-primary.register-guest {
+  width: 100%;
+  min-height: 68px;
+  font-size: var(--fs-heading);
+}
+
+.register-or {
+  margin: 1.25rem 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: min(var(--fs-detail), 2.85cqi);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-secondary);
+}
+
 /* Landing page: hide the navbar bar, leave only 3D and Sound in the top right */
 body:has(.m-landing) .hud {
   background: transparent !important;
@@ -942,6 +964,16 @@ body:has(.m-landing) .app-viewport {
   object-fit: cover;
   filter: brightness(0.68) contrast(1.04) saturate(0.92);
   pointer-events: none;
+}
+
+/* The video lies over its own first frame, and comes in once it is drawing (src/ui/landing-reel.js). */
+.landing-backdrop .landing-reel-video {
+  opacity: 0;
+  transition: opacity 600ms linear;
+}
+
+.landing-backdrop .landing-reel-video.is-playing {
+  opacity: 1;
 }
 
 .landing-backdrop::after {

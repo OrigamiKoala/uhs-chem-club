@@ -13,6 +13,7 @@ from mathutils import Vector, Matrix, Quaternion
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 TEX = os.path.join(ROOT, 'public', 'textures')
+OWN = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pictures')    # what the films' props wear and the worlds no longer do
 NPC = os.path.join(ROOT, 'public', 'models', 'npc')
 
 
@@ -35,6 +36,21 @@ def rgb(h, k=1.0):
     return [k * (v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for v in c]
 
 
+CAMERAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cameras.json')
+
+
+def note_cameras(id, n, eyes):
+    """Keep where a shot's camera stood, a couple of metres apart: the next export paints the world finest there (looks.js)."""
+    every = json.load(open(CAMERAS)) if os.path.exists(CAMERAS) else {}
+    kept = []
+    for e in eyes:
+        if not any(q[0] == e[0] and sum((a - b) ** 2 for a, b in zip(q[1:], e[1:])) < 4 for q in kept): kept.append(e)
+    every.setdefault(id, {})[str(n)] = kept
+    order = list(json.load(open(os.path.join(ROOT, 'src/ui/cutscene/films.json')))['films'])
+    every = {i: dict(sorted(every[i].items())) for i in sorted(every, key=order.index)}
+    with open(CAMERAS, 'w') as f: f.write('{\n' + ',\n'.join(f' {json.dumps(i)}: {json.dumps(v)}' for i, v in every.items()) + '\n}\n')
+
+
 class Kit:
     def __init__(self, glb_dir, world=None, look=None):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -44,12 +60,14 @@ class Kit:
         self.updates = []
         self.mats = {}
         self.key = world
+        self.eye = None         # where the camera stands, in the game's metres
         self.data = {}
         self._engine()
         if world:
             self.data = json.load(open(os.path.join(ROOT, 'src/three/world-data', world + '.json')))
             self.meta = json.load(open(os.path.join(glb_dir, world + '.json')))
             self.world_objs = self.load(world)
+            self._paint()
             self._dress(look or {})
 
     # ---------------------------------------------------------------- render settings
@@ -57,11 +75,16 @@ class Kit:
         s = self.s
         s.render.engine = 'BLENDER_EEVEE'
         e = s.eevee
-        e.taa_render_samples = 12
+        e.taa_render_samples = 16
         e.use_raytracing = True
-        e.ray_tracing_options.resolution_scale = '2'
+        e.ray_tracing_options.resolution_scale = '1'
         e.use_shadows = True
-        e.shadow_resolution_scale = 0.75
+        # Grain on lit ground is the soft shadow of a big lamp, sampled too thinly. Four rays a sample clear it for a fraction of
+        # what more samples cost, and the coarser shadow map pays for them.
+        e.shadow_ray_count = 4
+        e.shadow_resolution_scale = 0.5
+        # With the usual 6 steps, light slips through thin walls and lands as speckle on the floor behind them. 16 stop it for 5% more time.
+        e.shadow_step_count = 16
         e.volumetric_tile_size = '16'
         e.volumetric_samples = 48
         e.volumetric_start = 0.3
@@ -99,7 +122,7 @@ class Kit:
             if o.name.startswith(which):
                 o.parent = e
                 if o.type == 'MESH':
-                    for m in o.data.materials: self._weather(m, {'dirt': 0.6})
+                    for m in o.data.materials: self._weather(m, {'dirt': 0.6, 'own': True})
             else:
                 bpy.data.objects.remove(o)
         return e
@@ -115,6 +138,45 @@ class Kit:
         for o in self.world_objs:
             if any(n in o.name for n in names): o.hide_render = o.hide_viewport = True
 
+    def calm(self, *names, rough=0.6, relief=0.0):
+        """Take the glitter off a surface in this shot: no shinier than `rough`, and only `relief` of its bumps. For wet gravel,
+        thin sunlit rails and the like, whose glints are smaller than a pixel and twinkle as grain."""
+        hit = [m for m in bpy.data.materials if m.node_tree and any(m.name == n or m.name.startswith(n + '~') for n in names)]
+        if not hit: raise KeyError(f'calm: no material called {names}')
+        for m in hit:
+            N, L, b = m.node_tree.nodes, m.node_tree.links, self._bsdf(m)
+            r = b.inputs['Roughness']
+            if r.is_linked:
+                n = N.new('ShaderNodeMath'); n.operation = 'MAXIMUM'; n.inputs[1].default_value = rough
+                L.new(r.links[0].from_socket, n.inputs[0]); L.new(n.outputs[0], r)
+            else: r.default_value = max(r.default_value, rough)
+            if not relief:
+                for l in list(b.inputs['Normal'].links): L.remove(l)
+                continue
+            for q in [q for q in N if q.type in ('BUMP', 'NORMAL_MAP')]:
+                i = q.inputs['Strength']
+                if i.is_linked:
+                    n = N.new('ShaderNodeMath'); n.operation = 'MULTIPLY'; n.inputs[1].default_value = relief
+                    L.new(i.links[0].from_socket, n.inputs[0]); L.new(n.outputs[0], i)
+                else: i.default_value *= relief
+
+    def solid(self, *names, reach=24):
+        """Make a see-through painted surface (looks.js) opaque in this shot. Blender draws see-through as random dots, which on a wide pond seen
+        from above is grain. The black between the pieces of its colour picture is filled from beside it too: a hair-thin triangle caught it as a scratch."""
+        hit = [m for m in bpy.data.materials if m.node_tree and any(m.name == n or m.name.startswith(n + '~') for n in names)]
+        if not hit: raise KeyError(f'solid: no material called {names}')
+        for m in hit:
+            a = self._bsdf(m).inputs['Alpha']
+            for l in list(a.links): m.node_tree.links.remove(l)
+            a.default_value = 1
+            for i in [n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and '_col' in n.image.name]:
+                w, h = i.size; px = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(px); px = px.reshape(h, w, 4); todo = px[..., :3].max(axis=2) < 0.12
+                for q in range(reach):
+                    if not todo.any(): break
+                    for ax, d in ((0, 1), (1, 1), (0, -1), (1, -1)):
+                        take = todo & ~np.roll(todo, d, ax); px[take] = np.roll(px, d, ax)[take]; todo &= ~take
+                i.pixels.foreach_set(px.ravel()); i.update()
+
     def even_haze(self, amount=0.6):
         """Light the haze by a second sun that casts no shadow. In a wide fog the sun's own shadow can come and go from
         frame to frame, and the whole sky jumps in brightness with it."""
@@ -124,15 +186,117 @@ class Kit:
 
     def cut(self, x, z, r, y):
         """Remove whatever of the world stands above height y within r metres of (x, z), even part of a larger merged mesh."""
+        self._carve(lambda w: (np.hypot(w[:, 0] - x, -w[:, 1] - z) < r) & (w[:, 2] > y))
+
+    def cut_box(self, a, b):
+        """The same inside the box between two corners [x, y, z]."""
+        lo, hi = np.minimum(a, b), np.maximum(a, b)
+        self._carve(lambda w: (w[:, 0] > lo[0]) & (w[:, 0] < hi[0]) & (w[:, 2] > lo[1]) & (w[:, 2] < hi[1]) & (-w[:, 1] > lo[2]) & (-w[:, 1] < hi[2]))
+
+    def _carve(self, inside):
         import bmesh
         bpy.context.view_layer.update()
         for o in self.world_objs:
             if o.type != 'MESH' or 'ground' in o.name: continue
-            n = len(o.data.vertices); v = np.empty(n * 3); o.data.vertices.foreach_get('co', v); M = np.array(o.matrix_world); w = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
-            hit = (np.hypot(w[:, 0] - x, -w[:, 1] - z) < r) & (w[:, 2] > y)
+            n = len(o.data.vertices); v = np.empty(n * 3); o.data.vertices.foreach_get('co', v); M = np.array(o.matrix_world); hit = inside(v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3])
             if not hit.any(): continue
             if o.data.users > 1: o.data = o.data.copy()
             b = bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b, geom=[b.verts[i] for i in np.nonzero(hit)[0]], context='VERTS'); b.to_mesh(o.data); b.free()
+
+    def _paint(self):
+        """Put the world's own paint on (what looks.js wrote beside the .glb): the two photographs of each skin at their size, and the surfaces the game's shaders painted."""
+        looks = json.load(open(os.path.join(self.glb, self.key + '.looks.json')))
+        ROOTP = os.path.join(ROOT, 'public')
+        def image(path, data):
+            i = bpy.data.images.load(path, check_existing=True); i.colorspace_settings.name = 'Non-Color' if data else 'sRGB'; return i
+        for m in bpy.data.materials:
+            k = looks.get(m.name)
+            b = k and self._bsdf(m)
+            if not b: continue
+            N, L = m.node_tree.nodes, m.node_tree.links
+            def new(t, **kw):
+                n = N.new(t); [setattr(n, a, v) for a, v in kw.items()]; return n
+            def put(sock, v):
+                if isinstance(v, (int, float)): sock.default_value = v
+                elif isinstance(v, (tuple, list)): sock.default_value = tuple(v) + (1,) * (len(sock.default_value) - len(v))
+                else: L.new(v, sock)
+            def M(op, *v):
+                n = new('ShaderNodeMath', operation=op); [put(n.inputs[i], x) for i, x in enumerate(v)]; return n.outputs[0]
+            def V(op, *v):
+                n = new('ShaderNodeVectorMath', operation=op); [put(n.inputs[i], x) for i, x in enumerate(v)]; return n.outputs[0]
+            def xyz(x=0.0, y=0.0, z=0.0):
+                n = new('ShaderNodeCombineXYZ'); [put(n.inputs[i], v) for i, v in enumerate((x, y, z))]; return n.outputs[0]
+            def split(v): n = new('ShaderNodeSeparateXYZ'); L.new(v, n.inputs[0]); return n.outputs
+            def pick(f, a, c):
+                n = new('ShaderNodeMix', data_type='VECTOR'); put(n.inputs[0], f); put(n.inputs[4], a); put(n.inputs[5], c); return n.outputs[1]
+            def tex(path, at, data=False):
+                n = new('ShaderNodeTexImage'); n.image = image(path, data); L.new(at, n.inputs[0]); return n.outputs[0]
+            def noise(x, y, k):
+                n = new('ShaderNodeTexNoise'); n.inputs['Detail'].default_value = 0; n.inputs['Scale'].default_value = k; L.new(xyz(x, y), n.inputs['Vector']); return n.outputs[0]
+            def ramp(v, lo, hi, a=0.0, c=1.0):
+                n = new('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); [put(n.inputs[i], x) for i, x in enumerate((v, lo, hi, a, c))]; return n.outputs[0]
+            uv = new('ShaderNodeUVMap').outputs[0]
+            if 'painted' in k:
+                f = os.path.join(self.glb, k['painted'])
+                put(b.inputs['Base Color'], tex(f + '_col.jpg', uv))
+                o = split(tex(f + '_orm.jpg', uv, True)); put(b.inputs['Roughness'], o[1]); put(b.inputs['Metallic'], o[2])
+                if k.get('clear'): put(b.inputs['Alpha'], o[0])
+                n = new('ShaderNodeVectorMath', operation='MULTIPLY_ADD'); L.new(tex(f + '_nor.jpg', uv, True), n.inputs[0]); n.inputs[1].default_value = (2, 2, 2); n.inputs[2].default_value = (-1, -1, -1)
+                put(b.inputs['Normal'], V('NORMALIZE', n.outputs[0]))
+                continue
+            tint = b.inputs['Base Color']; tint = tint.links[0].from_socket if tint.is_linked else list(tint.default_value)
+            carried = k.get('carried') or k.get('skin', {}).get('carried')
+            if k.get('tinted'):
+                c = new('ShaderNodeVertexColor').outputs[0]
+                if isinstance(tint, list): tint = V('MULTIPLY', c, tint[:3])
+            if carried:
+                r = new('ShaderNodeAttribute', attribute_name='_rm'); r = split(r.outputs['Vector'])
+                if 'skin' not in k: put(b.inputs['Roughness'], r[0])
+                put(b.inputs['Metallic'], r[1])
+            if 'skin' not in k: put(b.inputs['Base Color'], tint); continue
+            s = k['skin']; geo = new('ShaderNodeNewGeometry'); P = split(geo.outputs['Position']); X, Y, Z = P[0], P[2], M('MULTIPLY', P[1], -1.0)
+            broad = noise(M('ADD', X, M('MULTIPLY', Y, 0.7)), M('SUBTRACT', Z, M('MULTIPLY', Y, 0.6)), 0.29)
+            wide = noise(M('ADD', X, Y), M('SUBTRACT', Z, M('MULTIPLY', Y, 0.8)), 0.13)
+            if s['box']:
+                g = split(V('ABSOLUTE', geo.outputs['True Normal'])); up = M('GREATER_THAN', g[2], 0.7); side = M('MULTIPLY', M('GREATER_THAN', g[0], g[1]), M('SUBTRACT', 1.0, up))
+                at = V('SCALE', pick(up, pick(side, xyz(X, Y), xyz(Z, Y)), xyz(X, Z))); at.node.inputs[3].default_value = 1 / s['metres']
+            else:
+                at = V('SCALE', uv); at.node.inputs[3].default_value = s['uvMetres'] / s['metres']
+            def both(at_, c=s['c'], n=s['n']): return tex(ROOTP + c, at_), tex(ROOTP + n, at_, True) if n else None
+            col, nor = both(at)
+            if s['mixing'] > 0 or s.get('mend'):
+                if s.get('mend'):
+                    w = ramp(broad, 0.5, 0.58); at2 = at; col2, nor2 = both(at, s['mend']['c'], s['mend']['n'])
+                else:
+                    w = M('MULTIPLY', ramp(broad, 0.42, 0.62), s['mixing'])
+                    # Courses (brick, boards) are read again a step along, not turned: they must stay level.
+                    if s['box'] and not s.get('shift'):
+                        q = split(at); at2 = xyz(M('ADD', M('MULTIPLY', M('ADD', M('MULTIPLY', q[0], 0.8), M('MULTIPLY', q[1], 0.6)), 0.47), 0.37), M('ADD', M('MULTIPLY', M('SUBTRACT', M('MULTIPLY', q[1], 0.8), M('MULTIPLY', q[0], 0.6)), 0.47), 0.11))
+                    else: at2 = V('ADD', at, tuple(s.get('shift') or (0.5, 0.31)) + (0,))
+                    col2, nor2 = both(at2)
+                col = pick(w, col, col2); nor = nor and pick(w, nor, nor2)
+            if s.get('soft') and s.get('mean') is not None: col = pick(s['soft'], col, rgb(s['mean'])[:3] if isinstance(s['mean'], str) else self._hex(s['mean']) if isinstance(s['mean'], (int, float)) else s['mean'])
+            shade = M('ADD', 1.0, M('MULTIPLY', M('SUBTRACT', wide, 0.5), 1.7 * s['drift']))
+            if s['streaks'] > 0:
+                st = noise(M('MULTIPLY', M('ADD', X, Z), 2.3), M('ADD', M('MULTIPLY', Y, 0.13), M('MULTIPLY', M('SUBTRACT', X, Z), 0.9)), 1.0)
+                shade = M('MULTIPLY', shade, M('SUBTRACT', 1.0, M('MULTIPLY', ramp(st, 0.5, 0.95), s['streaks'])))
+            col = V('SCALE', col); put(col.node.inputs[3], shade)
+            put(b.inputs['Base Color'], V('MULTIPLY', col, tint if not isinstance(tint, list) else tint[:3]))
+            if s.get('glow'): e = b.inputs['Emission Color']; put(e, V('MULTIPLY', col, list(e.default_value)[:3]))
+            if not nor: continue
+            t = split(nor); n = M('MULTIPLY', M('ADD', M('MULTIPLY', t[2], s['rk']), s['rp']), b.inputs['Roughness'].default_value if not carried else r[0]); put(b.inputs['Roughness'], M('MINIMUM', M('MAXIMUM', n, 0.08), 1.0))
+            tx, ty = (M('MULTIPLY', M('SUBTRACT', M('MULTIPLY', t[i], 2.0), 1.0), s['bump']) for i in (0, 1))
+            if s['box']:
+                # The slope runs along the picture's own two axes, as they lie in the world (Blender's y is the game's -z).
+                lie = pick(up, pick(side, xyz(tx, 0.0, ty), xyz(0.0, M('MULTIPLY', tx, -1.0), ty)), xyz(tx, M('MULTIPLY', ty, -1.0), 0.0))
+                put(b.inputs['Normal'], V('NORMALIZE', V('ADD', geo.outputs['Normal'], lie)))
+            else:
+                nm = new('ShaderNodeNormalMap'); L.new(xyz(t[0], t[1], 1.0), nm.inputs['Color']); nm.inputs['Strength'].default_value = min(2.0, s['bump']); put(b.inputs['Normal'], nm.outputs[0])
+
+    @staticmethod
+    def _hex(h):
+        """A colour the game wrote as a number, in linear light."""
+        return [(v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4) for v in (((int(h) >> q) & 255) / 255 for q in (16, 8, 0))]
 
     def _dress(self, look):
         """The exported world, made ready to film: light-shaft and smoke cards go, every surface weathers."""
@@ -158,7 +322,8 @@ class Kit:
     def _weather(self, m, look):
         """Break the clean surface: stains, uneven sheen, fine relief, and what lies on it (water, snow, dust).
 
-        look: dirt 0..1, wet 0..1 (puddles and sheen on level faces), snow 0..1, dust (hex) + dust_amt, gain (albedo)."""
+        look: dirt 0..1, wet 0..1 (puddles and sheen on level faces), snow 0..1, dust (hex) + dust_amt, gain (albedo),
+        own (the wear rides on the thing itself: for whatever moves, or the stains slide over it as it goes)."""
         if not m or m.get('wx') or not m.node_tree: return
         m['wx'] = 1
         b = self._bsdf(m)
@@ -169,10 +334,11 @@ class Kit:
             for k, v in kw.items(): setattr(n, k, v)
             return n
         geo = new('ShaderNodeNewGeometry')
+        where = new('ShaderNodeTexCoord').outputs['Object'] if look.get('own') else geo.outputs['Position']
         def noise(scale, detail=6, rough=0.6, stretch=None):
             mp = new('ShaderNodeMapping')
             mp.inputs['Scale'].default_value = stretch or (1, 1, 1)
-            L.new(geo.outputs['Position'], mp.inputs[0])
+            L.new(where, mp.inputs[0])
             n = new('ShaderNodeTexNoise')
             n.inputs['Scale'].default_value = scale
             n.inputs['Detail'].default_value = detail
@@ -209,11 +375,21 @@ class Kit:
         col = src('Base Color')
         if not hasattr(col, 'node'): col = list(col)[:3]
         rough = src('Roughness')
+        polished = isinstance(rough, float) and rough < 0.15 and not b.inputs['Normal'].is_linked
         dirt = look.get('dirt', 0.7)
+        # Anything finer than a pixel is drawn as grain that boils from frame to frame. `fit` says how much of it still shows at this
+        # distance and slant (1 at about ten metres, square on); each halving takes away one step of detail, then the layer itself.
+        slant = new('ShaderNodeVectorMath', operation='DOT_PRODUCT'); L.new(geo.outputs['Incoming'], slant.inputs[0]); L.new(geo.outputs['True Normal'], slant.inputs[1])
+        fit = math_('DIVIDE', math_('MULTIPLY', math_('ABSOLUTE', slant.outputs['Value'], 0), 10.0), math_('MAXIMUM', new('ShaderNodeCameraData').outputs['View Distance'], 0.1))
+        def fitted(scale, detail, rough, stretch=None):
+            n, f = noise(scale, detail, rough, stretch), math_('MULTIPLY', fit, 38 / scale)
+            L.new(math_('MINIMUM', math_('MAXIMUM', math_('LOGARITHM', f, 2.0), 0.0), float(detail)), n.node.inputs['Detail'])
+            return n, math_('MINIMUM', f, 1.0)
         # Broad patches, then streaks run down the walls, then fine speckle.
-        col = mixc(1.0, col, mixc(ramp(noise(0.23, 8, 0.65), 0.3, 0.7), [1 - 0.55 * dirt] * 3, [1.08] * 3), 'MULTIPLY')
-        col = mixc(ramp(noise(2.2, 5, 0.6, (1, 1, 0.07)), 0.5, 0.78, 0, 0.55 * dirt), col, [0.035, 0.026, 0.02])
-        col = mixc(ramp(noise(9.0, 4, 0.7), 0.56, 0.8, 0, 0.35 * dirt), col, [0.05, 0.043, 0.036])
+        col = mixc(1.0, col, mixc(ramp(fitted(0.23, 8, 0.65)[0], 0.3, 0.7), [1 - 0.55 * dirt] * 3, [1.08] * 3), 'MULTIPLY')
+        col = mixc(ramp(fitted(2.2, 5, 0.6, (1, 1, 0.07))[0], 0.5, 0.78, 0, 0.55 * dirt), col, [0.035, 0.026, 0.02])
+        speck, shown = fitted(9.0, 4, 0.7)
+        col = mixc(math_('MULTIPLY', ramp(speck, 0.56, 0.8, 0, 0.35 * dirt), shown), col, [0.05, 0.043, 0.036])
         if look.get('gain'): col = mixc(1.0, col, [look['gain']] * 3, 'MULTIPLY')
         rough = math_('MULTIPLY', rough, ramp(noise(1.7, 6, 0.7), 0.25, 0.75, 0.72, 1.12))
         sep = new('ShaderNodeSeparateXYZ')
@@ -223,11 +399,13 @@ class Kit:
             f = math_('MULTIPLY', ramp(up, 0.35, 0.95), ramp(noise(0.8, 8, 0.7), 0.3, 0.62, 0, look.get('dust_amt', 0.6)))
             col = mixc(f, col, rgb(look['dust']))
             rough = math_('MAXIMUM', rough, math_('MULTIPLY', f, 0.95))
-        relief = 0.006
+        relief, bare = 0.006, None
         if look.get('snow'):
             f = ramp(math_('ADD', math_('MULTIPLY', up, 1.0), math_('MULTIPLY', noise(1.1, 8, 0.65), 0.5)), 1.32 - 0.5 * look['snow'], 1.42 - 0.5 * look['snow'])
             col = mixc(f, col, [0.78, 0.82, 0.88])
             rough = mixv = math_('ADD', math_('MULTIPLY', rough, math_('SUBTRACT', 1.0, f)), math_('MULTIPLY', f, 0.62))
+            # Lying snow buries what is under it: a deck's tread pattern showed through it as a weave.
+            bare = math_('SUBTRACT', 1.0, f)
             if not b.inputs['Metallic'].is_linked and b.inputs['Metallic'].default_value > 0:
                 put('Metallic', math_('MULTIPLY', b.inputs['Metallic'].default_value, math_('SUBTRACT', 1.0, f)))
         if look.get('wet'):
@@ -243,15 +421,21 @@ class Kit:
         else: flat = None
         put('Base Color', col if not isinstance(col, list) else mixc(0.0, col, col))
         put('Roughness', rough)
+        # Glass and polish stay flat: relief on them breaks one clean reflection into glitter.
+        if polished: return
         bump = new('ShaderNodeBump')
         bump.inputs['Distance'].default_value = relief
-        bump.inputs['Strength'].default_value = 0.7
-        L.new(noise(38, 6, 0.72), bump.inputs['Height'])
-        if flat is not None: L.new(math_('MULTIPLY', flat, 0.7), bump.inputs['Strength'])
+        grain, shown = fitted(38, 6, 0.72)
+        L.new(grain, bump.inputs['Height'])
+        strong = math_('MULTIPLY', shown, 0.7)
+        L.new(strong if flat is None else math_('MULTIPLY', flat, strong), bump.inputs['Strength'])
         n0 = b.inputs['Normal']
         if n0.is_linked:
             from_ = n0.links[0].from_socket
             if flat is not None and from_.node.type == 'NORMAL_MAP': L.new(flat, from_.node.inputs['Strength'])
+            if bare is not None:
+                # Under snow the ground's own bumps go, however many pictures they are mixed from: only the bare normal is left.
+                n = new('ShaderNodeMix', data_type='VECTOR'); L.new(bare, n.inputs[0]); L.new(geo.outputs['Normal'], n.inputs[4]); L.new(from_, n.inputs[5]); from_ = n.outputs[1]
             L.new(from_, bump.inputs['Normal'])
         put('Normal', bump.outputs[0])
 
@@ -278,8 +462,11 @@ class Kit:
             mp.inputs['Scale'].default_value = (1 / tile,) * 3
             L.new(uv.outputs[0], mp.inputs[0])
             def img(kind, data):
-                f = os.path.join(TEX, f'{pack}_{kind}.jpg')
-                if not os.path.exists(f): return None
+                f = next((q for q in (os.path.join(d, f'{pack}_{kind}.jpg') for d in (OWN, TEX)) if os.path.exists(q)), None)
+                if not f:
+                    # A surface without its picture is plain colour, and nobody is told: so say it, and stop.
+                    if kind == 'diff': raise FileNotFoundError(f'no photograph {pack}_diff.jpg for the material "{name}"')
+                    return None
                 n = N.new('ShaderNodeTexImage')
                 n.image = bpy.data.images.load(f, check_existing=True)
                 if data: n.image.colorspace_settings.name = 'Non-Color'
@@ -658,6 +845,7 @@ class Kit:
         c = self.cam.data
         p = [p[0] + hand * wob(t, 1), p[1] + hand * 0.8 * wob(t * 1.1, 2), p[2] + hand * wob(t * 0.9, 3)]
         to = [to[0] + hand * 0.9 * wob(t * 0.8, 4), to[1] + hand * 0.8 * wob(t, 5), to[2] + hand * 0.9 * wob(t * 0.9, 6)]
+        self.eye = p
         self.aim(self.cam, p, to)
         if roll: self.cam.rotation_quaternion = self.cam.rotation_quaternion @ Quaternion((0, 0, 1), math.radians(roll))
         c.lens = lens

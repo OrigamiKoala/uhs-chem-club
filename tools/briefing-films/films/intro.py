@@ -141,8 +141,9 @@ def guardian(K, dur):
     P = to(0.95, 4.95, 1.42); ar = k.lamp(P, 0, '#cfe2ff', 0.03); k.sparks(P, 300, (0.4 * math.sin(a), 0.8, 0.4 * math.cos(a)), 1.6, 1.1, '#ffd09a', 70, 0.010, floor=g); tipm = k.mat('arctip', '#000000', 1, emit='#e4efff', power=160); dot = k.lathe((0, 0, 0), [(0, -0.02), (0.02, 0), (0, 0.02)], tipm, seg=12); w = k.person('fire-m134'); wt = k.person('crew-m108'); f1 = to(1.25, 3.58, 2.12); f2 = to(-2.4, 0, 6.6); g2 = k.ground_at(f2[0], f2[2], g + 3)
     _, sm = k.plume(P, 0.10, 2.6, 0.9, '#cfd6e0', rise=0.9, spread=3, amb=0.15); k.spot(to(-7, 5.5, 9.5), to(0, 4.6, 0), 2400, 40, '#ffdcb0', 1.2); k.spot(to(-9, 12, -9), to(0, 5, 0), 3000, 42, '#ffcf9a', 0.6); k.spot(to(8, 7, -6), to(0, 5, 0), 2600, 42, '#9fb6dc', 0.6); se = k._bsdf(eye).inputs['Emission Strength']
     rod = k.cyl((0, 0, 0), 0.008, 0.3, cy, seg=8)
+    dot.visible_shadow = rod.visible_shadow = False   # the arc's light sits inside its own tip: with a shadow the tip blocks it, as speckle on the barrel and whole dark frames
     def update(t):
-        on = 0 if (t % 2.9) > 2.45 else 0.55 + 0.45 * abs(wob(t * 26, 3)); ar.data.energy = 1500 * on; dot.location = G(P); dot.hide_render = not on; sm(0.5 + 0.5 * on)
+        on = 0 if (t % 2.9) > 2.45 else 0.55 + 0.45 * abs(wob(t * 26, 3)); ar.data.energy = 750 * on; dot.location = G(P); dot.hide_render = not on; sm(0.5 + 0.5 * on)
         w.pose(f1, yaw + 196, 'idle', t, bend={'R UpperArm': (-80, 0, 0), 'R Forearm': (-22, 0, 0), 'L UpperArm': (-62, 0, 0), 'L Forearm': (-46, 0, 0), 'Neck': (6, 0, 0)}); h = w.at('R Hand'); v = np.array(P) - np.array(h); rod.location = G(h); rod.rotation_mode = 'QUATERNION'; rod.rotation_quaternion = Vector(G(v)).to_track_quat('Z', 'Y'); rod.scale = (1, 1, np.linalg.norm(v) / 0.3)
         wt.pose((f2[0], g2, f2[2]), yaw + 176, 'look', t); e = ease(t, 5.2, 5.6) * (0.4 if (int(t * 22) % 3 == 0 and t < 5.9) else 1); se.default_value = 26 * e
         c = to(-3.7 + 0.22 * t, 1.35 + 0.10 * t, 10.2 - 0.18 * t); k.shoot(c, to(0.35, 4.15 + 0.12 * t, 0), 27, focus=9.5, fstop=4, hand=0.02, t=t)

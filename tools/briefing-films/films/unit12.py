@@ -43,7 +43,7 @@ def drums(k, spots, seed=2):
 
 def sorting(K, dur):
     """In the canyon a travelling crane swings its magnet across a yard of drums; the iron ones jump up to it, the rest stay down."""
-    k = base(K); k.hide('roof'); X, Z = 60.0, 88.0; g = k.ground_at(X, Z, 9); gantry(k, X + 2, Z, g, 15, 9.5); mg = magnet(k); r = np.random.default_rng(6)
+    k = base(K); k.hide('roof'); X, Z = 60.0, 88.0; g = k.ground_at(X, Z, 9); k.cut_box((50, -1, 93), (64, 3.4, 97)); gantry(k, X + 2, Z, g, 15, 9.5); mg = magnet(k); r = np.random.default_rng(6)
     S_ = [(X - 3.4 + 0.72 * i + 0.10 * r.normal(), g, Z - 2.2 + 0.74 * j + 0.10 * r.normal()) for i in range(12) for j in range(7) if r.random() > 0.16]; D = drums(k, S_)
     cx, cz = X + 0.2, Z - 0.2; up_ = sorted([i for i, p in enumerate(S_) if math.hypot(p[0] - cx, p[2] - cz) < 1.25], key=lambda i: math.hypot(S_[i][0] - cx, S_[i][2] - cz)); go = [i for n, i in enumerate(up_) if n % 4 != 3]
     a, b = k.person('crew-m108'), k.person('hand-m110'); k.scatter((X, g, Z + 5), 7, 220, k.mat('grit', '#7b5a48', 0.95), (0.01, 0.07), 4, top=g + 2)
@@ -60,7 +60,7 @@ def sorting(K, dur):
 
 def descend(K, dur):
     """The lander lets itself down between rock walls barely wider than it is."""
-    k = base(K, 0.05); fly = touchdown(k, (PX, 0.12, PZ), 200, dust=('#a8988c', 0.26), power=2600, rest=300, height=15, end=4.6, wash=6.5); a = k.person('crew-m107'); g = k.ground_at(73.5, 86.5, 9)
+    k = base(K, 0.05); k.hide('fuel-point'); fly = touchdown(k, (PX, 0.12, PZ), 200, dust=('#a8988c', 0.26), power=2600, rest=300, height=15, end=4.6, wash=6.5); a = k.person('crew-m107'); g = k.ground_at(73.5, 86.5, 9)
     def update(t):
         y = fly(t); a.pose((73.5, g, 86.5), 214, 'idle', t, bend={'R UpperArm': (-98, 0, 0), 'R Forearm': (-80, 40, 0)})
         k.shoot([76.5 - 0.1 * t, g + 1.35, 92.5 - 0.1 * t], [66.5, 3.4 + 0.42 * y, 74], 24, focus=(68, 3, 77), fstop=4.0, hand=0.025, t=t)

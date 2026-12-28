@@ -39,9 +39,9 @@ def blast(K, dur):
             k.place(o, (M[0] + vx * tt, y, z0 + vz * tt), sp * tt, sp * tt * 0.7, 0, scale=s)
         g = ease(u, 0.08, 0.45); duck = {'Spine': (44 * g, 0, 0), 'Neck': (18 * g, 0, 0), 'R UpperArm': (-128 * g, 0, 0), 'L UpperArm': (-128 * g, 0, 0), 'R Forearm': (-88 * g, 0, 0), 'L Forearm': (-88 * g, 0, 0), 'L Thigh': (-42 * g, 0, 0), 'R Thigh': (-42 * g, 0, 0), 'L Calf': (72 * g, 0, 0), 'R Calf': (72 * g, 0, 0)}
         ga, gb = k_ga, k_gb
-        a.pose((41.2, ga, 5.9), 112 + 120 * g, 'idle', t, bend=duck, drop=0.16 * g); b.pose((39.7, gb, 4.4), 96 + 150 * ease(u, 0.12, 0.6), 'idle', t + 2, bend=duck, drop=0.16 * g)
+        a.pose((41.2, ga, 5.9), 112 + 120 * g, 'idle', t, bend=duck, drop=0.16 * g); b.pose((40.85, gb, 4.2), 96 + 150 * ease(u, 0.12, 0.6), 'idle', t + 2, bend=duck, drop=0.16 * g)
         k.shoot([36.2 + 0.05 * t, k_ga + 1.7, 9.0], [53.5, 3.0, -0.6], 30, focus=lerp(16, 7, ease(u, 0.5, 1.4)), fstop=4.0, hand=0.02 + 0.22 * math.exp(-on * 2.0) * (u > 0), t=t * (1 + 3 * (u > 0) * math.exp(-on)))
-    k_ga, k_gb = k.ground_at(41.2, 5.9, 12), k.ground_at(39.7, 4.4, 12)
+    k_ga, k_gb = k.ground_at(41.2, 5.9, 12), k.ground_at(40.85, 4.2, 12)
     return k, update
 
 
@@ -50,11 +50,11 @@ def winch(K, dur):
     k = base(K); L = k.craft('LANDER'); burn = jets(k, L)
     st = k.mat('cable', '#6a6862', 0.4, 0.9); red = k.mat('harness', '#b5521c', 0.7)
     a = k.person('town-m007'); c = k.cyl((0, 0, 0), 0.02, 1, st, seg=8); h = k.box((0, 0, 0), (0.12, 0.2, 0.10), red)
-    k.plume((-8, -4.9, -21), 5.0, 9, 0.35, '#b3a692', rise=1.4, spread=1.6, churn=1.1)
+    k.plume((2, -4.9, -15), 5.0, 9, 0.35, '#b3a692', rise=1.4, spread=1.6, churn=1.1)
     w = k.person('crew-m107')
     gy = k.ground_at(4.5, -39.5, 30, 'ground'); k_w = k.ground_at(3.4, -36.2, 30)
     def update(t):
-        X, Y, Z = -8.6 + 0.1 * wob(t * 0.5, 1), 15.5 + 0.15 * wob(t * 0.8, 2), -20.5
+        X, Y, Z = 2.0 + 0.1 * wob(t * 0.5, 1), 15.5 + 0.15 * wob(t * 0.8, 2), -15.0
         k.place(L, (X, Y, Z), 118, 1.0 * wob(t, 3), 1.4 * wob(t, 4)); burn(0.9, t)
         y = 10.2 - 1.5 * t; sw = 0.22 * math.sin(t * 1.1)
         a.pose((X + sw, y - 0.95, Z + 0.1 * math.sin(t * 0.8)), 60 + 26 * math.sin(t * 0.5), 'idle', t, bend={'R UpperArm': (-160, 0, -10), 'L UpperArm': (-150, 0, 14), 'R Forearm': (-22, 0, 0), 'L Forearm': (-34, 0, 0), 'L Thigh': (-34, 0, 0), 'L Calf': (46, 0, 0), 'R Thigh': (-10, 0, 0), 'R Calf': (22, 0, 0), 'Neck': (18, 0, 0)})
@@ -107,10 +107,11 @@ def mirror(K, dur):
     mx = N.new('ShaderNodeMixShader'); L.new(smooth(noise(geo.outputs['Position'], 7, 12), 0.40, 0.72, 0.26, 0.72), mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(st.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs[0])
     pane = k.mesh('pane', [(W[0] - 4.5, Y, Z0), (W[0] + 4.5, Y, Z0), (W[0] + 4.5, Y + 3.8, Z0), (W[0] - 4.5, Y + 3.8, Z0)], [(0, 1, 2, 3)], m, tile_uv=False); pane.visible_shadow = False
     back, N, L, noise, maths, smooth = shader('reflected', 'DITHERED'); em = N.new('ShaderNodeEmission'); em.inputs[1].default_value = 0.75; geo = N.new('ShaderNodeNewGeometry'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], sp.inputs[0])
-    edge = maths('ADD', sp.outputs[2], maths('MULTIPLY', noise(geo.outputs['Position'], 0.9, 8), 1.6)); mc = N.new('ShaderNodeMix'); mc.data_type = 'RGBA'; mc.inputs[6].default_value = (0.030, 0.028, 0.026, 1); mc.inputs[7].default_value = (0.42, 0.47, 0.54, 1); L.new(smooth(edge, Y + 3.2, Y + 3.5), mc.inputs[0]); L.new(mc.outputs[2], em.inputs[0]); L.new(em.outputs[0], N['Material Output'].inputs[0])
+    edge = maths('ADD', sp.outputs[2], maths('MULTIPLY', noise(geo.outputs['Position'], 0.9, 8), 1.6)); mc = N.new('ShaderNodeMix'); mc.data_type = 'RGBA'; mc.inputs[6].default_value = (0.030, 0.028, 0.026, 1); mc.inputs[7].default_value = (0.42, 0.47, 0.54, 1); L.new(smooth(edge, Y + 4.6, Y + 5.6), mc.inputs[0]); L.new(mc.outputs[2], em.inputs[0]); L.new(em.outputs[0], N['Material Output'].inputs[0])
     k.mesh('reflected', [(W[0] - 12, Y - 0.5, Z0 - 7), (W[0] + 12, Y - 0.5, Z0 - 7), (W[0] + 12, Y + 9, Z0 - 7), (W[0] - 12, Y + 9, Z0 - 7)], [(0, 1, 2, 3)], back, tile_uv=False)
     k.mesh('floor2', [(W[0] - 12, Y + 0.01, Z0 - 7), (W[0] + 12, Y + 0.01, Z0 - 7), (W[0] + 12, Y + 0.01, Z0), (W[0] - 12, Y + 0.01, Z0)], [(0, 1, 2, 3)], rk)
-    clear = [o for o in k.world_objs if o.type == 'MESH' and ('cut-walls' in o.name or 'tube' in o.name)]
+    # The quarry's own rock and pipes stand where the reflection has to be.
+    k.cut_box((W[0] - 4.4, Y - 1, Z0 - 7.2), (W[0] + 4.4, Y + 3.7, Z0 + 0.6))
     r = np.random.default_rng(2)
     for i in range(70):
         o = bpy.data.objects.new('rough', k.rock_mesh(i % 9, 0.22, 3, 0.9)); k.s.collection.objects.link(o); o.data.materials.append(rk) if not o.data.materials else None

@@ -4,14 +4,14 @@
  * and its poster frame (public/art/landing-reel.jpg) from the game's code-rendered 3D world films.
  *
  * Every source clip in public/briefings/*.mp4 was rendered by Blender from Avalon's own 3D worlds
- * (tools/briefing-films/). This script selects diverse, scenic moments across 8 worlds and joins
- * them with smooth crossfades into a compact, fast-starting looping H.264 showcase reel.
+ * (tools/briefing-films/). This script takes one long, scenic moment from each of 8 films and joins
+ * them with slow crossfades into a looping H.264 video that starts before it has all arrived.
  *
  * Run:
  *   node tools/landing-media/make-reel.mjs
  */
 
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,52 +21,60 @@ const BRIEFINGS = path.join(ROOT, 'public', 'briefings');
 const OUT_MP4 = path.join(ROOT, 'public', 'art', 'landing-reel.mp4');
 const OUT_POSTER = path.join(ROOT, 'public', 'art', 'landing-reel.jpg');
 
-const WIDTH = 960;
-const HEIGHT = 540;
-const FPS = 24;
-const FADE = 0.45;
+const WIDTH = 1280;
+const HEIGHT = 720;
+const FADE = 0.8;
+// Seconds from one scene's arrival to the next one's: long enough to take a place in behind the sign-in card.
+const HOLD = 3.95;
+// How different two neighbouring frames may be (ffmpeg's scdet score, 0-100) before it counts as a cut.
+const CUT = 4;
 
-// Curated scenic clips across Avalon's worlds (all rendered from the game's 3D scenes).
+const { fps: FPS, films: FILMS } = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8'));
+
+// The scenes, in order: a film, one of its shots, and how many seconds into that shot to join it.
 const CLIPS = [
-  { file: 'intro.mp4',  start: 0.4,  dur: 2.6, label: 'Avalon in orbit' },
-  { file: 'unit02.mp4', start: 0.6,  dur: 2.4, label: 'Lanternfall aurora & lighthouses' },
-  { file: 'unit04.mp4', start: 0.5,  dur: 2.4, label: 'Bellows cloud-deck rig' },
-  { file: 'unit05.mp4', start: 0.6,  dur: 2.4, label: 'Ember Reach magma lake' },
-  { file: 'unit01.mp4', start: 16.4, dur: 2.4, label: 'Tallow bismuth crystal' },
-  { file: 'unit08.mp4', start: 11.2, dur: 2.4, label: 'Teeter salt ponds' },
-  { file: 'unit11.mp4', start: 0.5,  dur: 2.4, label: 'Quicklight twilight towers' },
-  { file: 'unit06.mp4', start: 11.2, dur: 2.4, label: 'Mirrowen frozen canal' },
+  { film: 'intro',  shot: 4, from: 0,   label: 'Avalon setting out past the planets' },
+  { film: 'unit02', shot: 1, from: 0.4, label: 'Lanternfall aurora & lighthouses' },
+  { film: 'unit04', shot: 1, from: 0.4, label: 'Bellows cloud-deck rig' },
+  { film: 'unit05', shot: 1, from: 0.4, label: 'Ember Reach magma lake' },
+  { film: 'unit01', shot: 4, from: 0,   label: 'Tallow bismuth crystal' },
+  { film: 'unit08', shot: 3, from: 0.4, label: 'Teeter salt ponds' },
+  { film: 'unit11', shot: 1, from: 0.4, label: 'Quicklight twilight towers' },
+  { film: 'unit06', shot: 3, from: 0.4, label: 'Mirrowen frozen canal' },
 ];
 
-for (const c of CLIPS) {
-  const p = path.join(BRIEFINGS, c.file);
-  if (!fs.existsSync(p)) {
-    console.error(`Missing source briefing film: ${p}`);
-    process.exit(1);
-  }
-}
+// Counted in whole frames, so a clip never runs over the cut into its film's next shot.
+const frames = s => Math.round(s * FPS);
+const LEN = frames(HOLD + FADE);
+const cut = c => {
+  const file = path.join(BRIEFINGS, `${c.film}.mp4`);
+  if (!fs.existsSync(file)) { console.error(`Missing source briefing film: ${file}`); process.exit(1); }
+  const shots = FILMS[c.film].shots.map(s => frames(s.dur));
+  const first = shots.slice(0, c.shot - 1).reduce((a, b) => a + b, 0);
+  const start = first + frames(c.from);
+  if (start + LEN > first + shots[c.shot - 1]) { console.error(`${c.label}: ${HOLD + FADE} s from ${c.from} s runs past the end of ${c.film} shot ${c.shot}`); process.exit(1); }
+  // A shot can hold a cut of its own (the intro's first goes from the ship to a window), which would make one scene into two hurried ones.
+  const seen = spawnSync('ffmpeg', ['-hide_banner', '-ss', String(start / FPS), '-i', file, '-frames:v', String(LEN), '-vf', 'scale=320:-2,scdet=threshold=0', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
+  const at = [...seen.matchAll(/lavfi\.scd\.score: *([\d.]+), lavfi\.scd\.time: *([\d.]+)/g)].map(m => [+m[1], +m[2]]).filter(m => m[1] > 0.5 / FPS).sort((a, b) => b[0] - a[0])[0];
+  if (!at) { console.error(`${c.label}: could not look for cuts in ${c.film}`); process.exit(1); }
+  if (process.env.SCORES) console.log(c.label, at);
+  if (at[0] > CUT) { console.error(`${c.label}: ${c.film} shot ${c.shot} has a cut ${at[1].toFixed(2)} s in; pick a shot that runs unbroken`); process.exit(1); }
+  return { file, start };
+};
 
-// Build ffmpeg inputs and xfade filtergraph.
-const inputs = [];
-for (const c of CLIPS) {
-  inputs.push('-ss', String(c.start), '-t', String(c.dur), '-i', path.join(BRIEFINGS, c.file));
-}
-
-const filters = [];
-for (let i = 0; i < CLIPS.length; i++) {
-  filters.push(
-    `[${i}:v]scale=${WIDTH}:${HEIGHT}:force_original_aspect_ratio=increase,crop=${WIDTH}:${HEIGHT},fps=${FPS},format=yuv420p,setpts=PTS-STARTPTS[v${i}]`
-  );
-}
-
+// The first scene comes round again at the end and the video is cut inside it, so the loop has no visible join.
+const run = [...CLIPS, CLIPS[0]].map(cut);
+const inputs = run.flatMap(c => ['-i', c.file]);
+const filters = run.map((c, i) =>
+  `[${i}:v]trim=start_frame=${c.start}:end_frame=${c.start + LEN},setpts=PTS-STARTPTS,scale=${WIDTH}:${HEIGHT},fps=${FPS},settb=1/${FPS},format=yuv420p[v${i}]`
+);
 let prev = 'v0';
-let offset = CLIPS[0].dur - FADE;
-for (let i = 1; i < CLIPS.length; i++) {
-  const out = i === CLIPS.length - 1 ? 'vout' : `x${i}`;
-  filters.push(`[${prev}][v${i}]xfade=transition=fade:duration=${FADE}:offset=${offset.toFixed(3)}[${out}]`);
-  prev = out;
-  offset += CLIPS[i].dur - FADE;
+for (let i = 1; i < run.length; i++) {
+  filters.push(`[${prev}][v${i}]xfade=transition=fade:duration=${FADE}:offset=${(i * frames(HOLD) / FPS).toFixed(4)}[x${i}]`);
+  prev = `x${i}`;
 }
+const from = frames(FADE);
+filters.push(`[${prev}]trim=start_frame=${from}:end_frame=${from + CLIPS.length * frames(HOLD)},setpts=PTS-STARTPTS[vout]`);
 
 fs.mkdirSync(path.dirname(OUT_MP4), { recursive: true });
 

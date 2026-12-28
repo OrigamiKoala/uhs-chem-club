@@ -11,7 +11,7 @@ node tools/briefing-films/make.mjs --stale
 ```
 
 This remakes every film whose world, shot file or shot lengths changed since it was filmed, and leaves the rest alone.
-One film takes about 15 minutes on an M2. `npm run verify:films` lists which films are out of date without making them.
+One film takes about 40 minutes on an M2, so all sixteen take a night. `npm run verify:films` lists which films are out of date without making them.
 It only warns about a changed world, because a film is best made once the world is finished; `node tools/verify-films.mjs --strict` fails on it.
 
 "Changed" means the world's shape: the fingerprint of its static triangles that the light bake keeps in
@@ -36,13 +36,20 @@ node tools/landing-media/make-reel.mjs
 ```
 
 Lightning, sparks and somebody crossing the lens are listed too, and are fine. Shots stand at fixed spots, so a building moved into one will be filmed from the inside. If that
-happened, follow "Changing a shot".
+happened, follow "Changing a shot". To find out before filming, stand in every shot of a film with the checker. It lists people off the ground,
+a camera up against something, and faces hidden behind something, and writes down where each camera stood:
+
+```bash
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P tools/briefing-films/check-scene.py -- unit07
+```
+
+It reads the last export in `.work/glb`, and it cannot tell a kneeling pose from a mistake, so look at a still before moving anybody.
 
 ## What you need
 
 - Blender 5.0 or later. `BLENDER=<path>` if it is not in `/Applications`.
 - `ffmpeg` (`brew install ffmpeg`).
-- About 5 GB free. Make one film at a time on a Mac with 16 GB of memory: two at once spill onto the disk, and when that fills up the render stops (run the same command again to carry on).
+- About 10 GB free (the exported worlds with their painted pictures take most of it). Make one film at a time on a Mac with 16 GB of memory: two at once spill onto the disk, and when that fills up the render stops (run the same command again to carry on).
 - Work files go to `tools/briefing-films/.work`, which git ignores; delete it whenever you like. `WORK=<dir>` moves it.
 
 ## Changing a shot
@@ -106,6 +113,10 @@ face, clothes or headset change in `loops/vess.py`.
 |------|--------------|
 | `make.mjs` | The one command: export, render, encode, poster, stamp. Options are listed at its top. |
 | `export-worlds.mjs` | Opens the game in a headless browser and saves a world, the lander and the freighter as `.glb`. Starts a dev server if none is running. |
+| `looks.js` | Carries the world's surfaces across: the photographs its shader patches lay down, and pictures of the surfaces a shader paints, finest near the cameras. |
+| `cameras.json` | Where every shot's camera stands, for `looks.js`. Written by `render.py` and `check-scene.py`; run one of them after moving a shot. |
+| `pictures/` | Photographs only the films' own props use. |
+| `check-scene.py` | Stands in every shot without filming it and lists what a changed world has broken. |
 | `render.py` | Runs inside Blender. Renders the frames that are not on disk yet. |
 | `kit.py` | The studio: loading a world and weathering its materials, sky, fog, steam, water, lamps, lens, people. |
 | `props.py` | Things more than one film uses: lander touching down, lantern, crate, lightning, searchlight, pylon, rippling pool. |
@@ -129,14 +140,22 @@ The game plays them with `src/ui/cutscene-player.js`, which holds on the last fr
 - Reflections only show what is in the picture. For a face in a mirror, stand a second, mirrored figure behind dark glass (`unit03`, shot 4).
 - Thick steam shades itself to black. Give `plume` an `amb` (0.1 to 0.9), which stands in for light scattered inside it.
 - A thin jet or breath needs `k.fine(end)`, and no large `k.fog` in the same shot, or it is lost in the haze.
+- Grain comes from soft shadows and reflections with too few rays, not from the encode. `kit.py` uses 16 samples and 4 shadow rays. Stills made with fewer
+  show speckle on water and wet ground that the film does not have: judge grain at full size. Other causes, none of which more samples cure:
+  dirt or relief finer than a pixel (`_weather` coarsens both with distance and leaves glass flat), light slipping through a thin wall (16 shadow steps),
+  clear glass casting a shadow (turn `visible_shadow` off), and a tiny lamp far too bright seen through glass (keep its glow under about 10).
+- A patch that still twinkles is one of two things. Glints smaller than a pixel, on wet gravel or thin sunlit rails: `k.calm('name', rough=0.7, relief=0.3)`.
+  Or wide see-through water, which Blender draws as random dots: `k.solid('name')`. To tell them apart, render one frame at 16 samples and again at 64:
+  dots halve, glints do not. The name is the material's, without its `~number`.
 - Haze that shows square blotches needs `k.fine(end, '8', 128)` and thinner, wider steam.
 - In a wide fog the whole sky can jump in brightness between two frames, because the sun's shadow in the fog comes and goes.
   `k.even_haze()` lights the fog evenly instead. A still never shows this; `check-film.py` does.
-- Only plain materials and what stands in the scene can be exported. A look mixed in a shader comes out white, and has to be built again in
-  the shot file: `swamp_ground` and `photo_sky` in `films/unit13.py` do it for Thornmere, from the game's own photographs. Trees and plants
-  that the game draws only where the player looks are asked for round the spots in `SPOTS`, in `export-worlds.mjs`.
+- The game's surfaces are mixed in shaders, which a `.glb` cannot hold. `looks.js` rebuilds the common kind (two photographs at a known size) and has
+  the game paint the rest into pictures. The export prints `painted:` for those. A new kind of shader patch that it does not know comes out white: teach
+  it to `looks.js`. Thornmere still has its own in `films/unit13.py` (`swamp_ground`, `photo_sky`). What a shader makes glow comes out white too; give it its colour in the shot, as `pour` in `films/unit07.py` does.
+- Trees and plants that the game draws only where the player looks are asked for round the spots in `SPOTS`, in `export-worlds.mjs`.
 - Limb bends add up down the limb: a thigh at -88 needs its calf at +88 to hang straight.
 - A light placed inside a lamp's own mesh is blocked by it. Set the mesh's `visible_shadow = False`.
 - Put loose grit down before anything that will move, or it lies on top of it and hangs in the air afterwards.
 - Aim for a photograph: sun close to white, shade you can see into, restrained colour. Judge stills on a phone as well.
-- No words in the picture. The place name and the lines are laid over the video by the player.
+- No words in the picture. The export leaves the lettering off the world's signs. The place name and the lines are laid over the video by the player.

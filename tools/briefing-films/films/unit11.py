@@ -50,19 +50,23 @@ def overheating(K, dur):
 
 def evacuate(K, dur):
     """Everyone is running the other way: past the landed ship, under turning red beacons."""
-    k = base(K, 0.55); k.hide('lamp-post'); k.clear(-70, -63, 9); L = k.craft('LANDER'); k.place(L, (-79, 0.12, -74.5), 250); g = k.ground_at(-70, -66, 30)
+    k = base(K, 0.55); k.hide('lamp-post'); k.clear(-70, -63, 9); under = {}; g = k.ground_at(-70, -66, 30)
     st = k.mat('mast', '#4d4a44', 0.5, 0.7); B = []
     for i, (x, z) in enumerate(((-77.8, -62.5), (-62.8, -71.0), (-68.4, -83.5))):
         k.cyl((x, g, z), 0.06, 3.1, st); m = k.mat(f'beacon{i}', '#4a0805', 0.2, emit='#ff2a14', power=8); k.lathe((x, g + 3.1, z), [(0, 0), (0.12, 0), (0.13, 0.18), (0.08, 0.27), (0, 0.29)], m, seg=24)
         sp = k.spot((x, g + 3.25, z), (x + 1, g + 2.6, z), 26000, 60, '#ff2a14', 0.08, 0.6); B.append((sp, (x, g + 3.25, z), i))
     who = [k.person(n) for n in ('crew-m102', 'crew-f101', 'crew-m111', 'town-m009', 'crew-m107')]; at = [(-74.0, -73.0, 0.0), (-72.4, -76.0, 0.4), (-70.6, -72.0, 0.2), (-73.6, -79.0, 0.7), (-69.6, -77.6, 0.5)]
+    # The height of what each of them runs over: the pad, its edge, then the paving. Read before the ship stands there.
+    for i, (x, z, d) in enumerate(at):
+        q = math.radians(18 - 5 * i); h = [k.ground_at(x + s * math.sin(q), z + s * math.cos(q), 2) for s in np.arange(0, 20, 0.2)]; under[i] = np.convolve(np.pad(h, 2, 'edge'), np.ones(5) / 5, 'valid')
+    L = k.craft('LANDER'); k.place(L, (-79, 0.12, -74.5), 250)
     k.spot((-60, 12, -58), (-72, 1, -68), 5200, 44, '#ffd9b0', 0.5)
     def update(t):
         for sp, p, i in B: a = t * 5.2 + i * 2; k.aim(sp, p, (p[0] + 4 * math.sin(a), p[1] - 1.1, p[2] + 4 * math.cos(a)))
         for i, (w, (x, z, d)) in enumerate(zip(who, at)):
             v = 3.1; q = math.radians(18 - 5 * i); X, Z = x + v * t * math.sin(q), z + v * t * math.cos(q); c = 6.9 * t + i * 1.9; s = math.sin(c); u = math.cos(c)
             # Running: longer stride and lifted heels over the walk clip's body.
-            w.pose((X, g + 0.05 * abs(u), Z), 18 - 5 * i, 'idle', t, bend={'Spine': (13, 7 * s, 0), 'L Thigh': (-22 - 40 * s, 0, 0), 'R Thigh': (-22 + 40 * s, 0, 0), 'L Calf': (42 + 44 * max(0, -u) , 0, 0), 'R Calf': (42 + 44 * max(0, u), 0, 0), 'L UpperArm': (-4 + 38 * s, 0, 5), 'R UpperArm': (-4 - 38 * s, 0, -5), 'L Forearm': (-78, 0, 0), 'R Forearm': (-78, 0, 0), 'Neck': (-8, 0, 0)}, drop=0.07)
+            w.pose((X, float(np.interp(v * t, np.arange(0, 20, 0.2), under[i])) + 0.05 * abs(u), Z), 18 - 5 * i, 'idle', t, bend={'Spine': (13, 7 * s, 0), 'L Thigh': (-22 - 40 * s, 0, 0), 'R Thigh': (-22 + 40 * s, 0, 0), 'L Calf': (42 + 44 * max(0, -u) , 0, 0), 'R Calf': (42 + 44 * max(0, u), 0, 0), 'L UpperArm': (-4 + 38 * s, 0, 5), 'R UpperArm': (-4 - 38 * s, 0, -5), 'L Forearm': (-78, 0, 0), 'R Forearm': (-78, 0, 0), 'Neck': (-8, 0, 0)}, drop=0.07)
         k.shoot([-69.4 - 0.1 * t, g + 1.25, -58.6], [-73.0, g + 1.75, -74], 27, focus=lerp(15, 7, ease(t, 0, 3.4)), fstop=3.2, hand=0.045, t=t * 1.6)
     return k, update
 

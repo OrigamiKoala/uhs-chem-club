@@ -8,6 +8,8 @@
  * into. Each world is built in a headless browser (dev server on :3013, the `avalon-nohmr` launch entry; BASE to change)
  * so its photographed textures are on it, then written with three's GLTFExporter. Left out: skies, particles and any
  * other shader-only mesh, which Blender lights or simulates itself. An instanced mesh is written as plain copies.
+ * What a world paints in shaders goes beside the .glb: `<world>.looks.json` and its pictures (`looks.js`), finest near where the films' cameras stand
+ * (`cameras.json`, which make.mjs keeps).
  * A world that draws its trees and plants only where the player looks (Thornmere) is asked for all its trees, and for the
  * plants round the spots in SPOTS: where that world's film stands. Move a shot far, and its spot has to move with it.
  */
@@ -20,6 +22,10 @@ try { setPriority(10); } catch (e) { /* not permitted */ }
 
 const ALL = ['erebus', 'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle', 'teeter', 'verdigris',
   'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo', 'craft'];
+const LOOKS = fs.readFileSync(new URL('./looks.js', import.meta.url), 'utf8');
+/** Where every shot's camera stands: film -> shot -> [world, x, y, z]. */
+const CAMERAS = JSON.parse(fs.readFileSync(new URL('./cameras.json', import.meta.url), 'utf8'));
+const eyesIn = key => Object.values(CAMERAS).flatMap(shots => Object.values(shots).flat()).filter(c => c[0] === key).map(c => c.slice(1));
 /** [x, z] in the game's metres, the most important first: full trees stand round it. */
 const SPOTS = { thornmere: [[3, 63], [-32, 56]] };
 const [out, ...named] = process.argv.slice(2);
@@ -42,9 +48,20 @@ for (const key of named.length ? named : ALL) {
       const { session } = await import('/src/session.js');
       session.startGuest();
       session.setGfxTier?.('T4', true);
+      // No words in the picture: the world's signs are drawn without their lettering.
+      for (const C of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D]) C.prototype.fillText = C.prototype.strokeText = () => {};
     });
-    const wait = page.waitForEvent('download', { timeout: 110000 });
-    const info = page.evaluate(async ([key, spots]) => {
+    // Painted pictures come out one by one, and the world last.
+    await page.exposeBinding('keepFile', (_, name, b64) => fs.writeFileSync(path.join(out, name), Buffer.from(b64, 'base64')));
+    for (const f of fs.readdirSync(out)) if (f.startsWith(`${key}.`)) fs.unlinkSync(path.join(out, f));
+    const wait = page.waitForEvent('download', { timeout: 240000 });
+    const info = page.evaluate(async ([key, spots, eyes, looksText]) => {
+      performance.setResourceTimingBufferSize(20000);
+      // looks.js comes along as text (the dev server serves no tools), its imports pointed at the very copies of three the game has loaded.
+      const loaded = performance.getEntriesByType('resource').map(e => e.name), three = n => loaded.find(u => new RegExp(`/deps/${n}\\.js\\?`).test(u)) || `${location.origin}/node_modules/.vite/deps/${n}.js`;
+      const at = { three: three('three'), 'three/webgpu': three('three_webgpu'), 'three/tsl': three('three_tsl') };
+      const text = looksText.replace(/from '([^']+)'/g, (_, k) => `from '${at[k] || location.origin + k}'`);
+      const { lookOf, paint, fetched } = await import(URL.createObjectURL(new Blob([text], { type: 'text/javascript' })));
       const { stage } = await import('/src/three/stage.js');
       const THREE = await import('/node_modules/.vite/deps/three.js').catch(() => import('three'));
       const { GLTFExporter } = await import('/node_modules/three/examples/jsm/exporters/GLTFExporter.js');
@@ -64,6 +81,8 @@ for (const key of named.length ? named : ALL) {
         s.group.name = 'AVALON';
         scene.add(lander, s.group);
       } else {
+        // The landing page holds the 3D stage back until the player leaves it, so ask for it here.
+        if (!stage.renderer) stage.init();
         for (let i = 0; i < 100 && !stage.renderer; i++) await new Promise(r => setTimeout(r, 200));
         if (!stage.renderer) throw new Error('the stage has no renderer');
         await stage.loadWorld(key);
@@ -100,11 +119,15 @@ for (const key of named.length ? named : ALL) {
 
       const root = new THREE.Scene();
       const skipped = {};
+      const looks = {}, files = fetched(), painted = new Map();
       const mats = new Map();
       const plain = m => {
         if (mats.has(m)) return mats.get(m);
         const c = new THREE.MeshStandardMaterial();
-        c.name = m.name || `m${mats.size}`;
+        const look = lookOf(m, key, files);
+        // A look is found again by its material's name, so no two of those share one.
+        c.name = look ? `${m.name || 'm'}~${mats.size}` : m.name || `m${mats.size}`;
+        if (look && !look.paint) looks[c.name] = { ...look, ...(m.vertexColors || look.carried || look.skin?.carried ? { tinted: true } : {}) };
         if (m.color) c.color.copy(m.color);
         for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]?.image) c[k] = m[k];
         if (m.roughnessMap?.image && m.roughnessMap.image === m.metalnessMap?.image) { c.roughnessMap = m.roughnessMap; c.metalnessMap = m.metalnessMap; }
@@ -126,6 +149,9 @@ for (const key of named.length ? named : ALL) {
         if (geos.has(g)) return geos.get(g);
         const c = new THREE.BufferGeometry();
         for (const [k, sizes] of Object.entries(SIZE)) if (sizes.includes(g.attributes[k]?.itemSize)) c.setAttribute(k, g.attributes[k]);
+        // Painted steel carries its colour and its shine (roughness, metal) on its corners.
+        if (!c.attributes.color && g.attributes.tint?.itemSize === 3) c.setAttribute('color', g.attributes.tint);
+        if (g.attributes.rm?.itemSize === 2) c.setAttribute('_rm', g.attributes.rm);
         if (g.index) c.setIndex(g.index);
         if (Array.isArray(g.groups)) for (const q of g.groups) c.addGroup(q.start, q.count, q.materialIndex);
         geos.set(g, c);
@@ -144,12 +170,18 @@ for (const key of named.length ? named : ALL) {
       scene.traverse(o => {
         if (!o.isMesh || !o.geometry?.attributes?.position || !(seen(o) || planted.has(o))) return;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
-        const why = !m ? 'no material' : /NodeMaterial|ShaderMaterial/.test(m.type) && !/Standard|Physical|Basic/.test(m.type) ? m.type : m.blending === THREE.AdditiveBlending ? 'additive' : null;
+        const why = !m ? 'no material' : /NodeMaterial|ShaderMaterial/.test(m.type) && !/Standard|Physical|Basic/.test(m.type) ? m.type : m.blending === THREE.AdditiveBlending ? 'additive' : m.colorWrite === false || /shadow-caster/.test(o.name) ? 'shadow only' : m.isMeshBasicMaterial && m.transparent && !m.map ? 'smoke card' : null;
         if (why) { skipped[why] = (skipped[why] || 0) + 1; return; }
         let top = o;
         while (top.parent && top.parent !== scene && top.parent.name !== '') top = top.parent;
         const owner = key === 'craft' ? (() => { let p = o; while (p.parent && p.parent !== scene) p = p.parent; return p.name; })() : (o.name || top.name || 'part');
         const name = `${owner}#${n++}`;
+        if (!Array.isArray(o.material) && !planted.has(o) && lookOf(m, key, files)?.paint) {
+          // Kept for the brush below: everything one material covers is painted together. Copies of one shape share the first one's paint.
+          if (!painted.has(m)) painted.set(m, []);
+          painted.get(m).push({ o, name }); tris += o.geometry.index ? o.geometry.index.count / 3 : o.geometry.attributes.position.count / 3;
+          return;
+        }
         tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
         if (planted.has(o)) {
           // Thousands of small plants: one mesh a kind, or Blender would spend minutes on them.
@@ -169,17 +201,40 @@ for (const key of named.length ? named : ALL) {
           for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); add(o, `${name}.${i}`, im.clone().premultiply(o.matrixWorld)); }
         } else add(o, name, o.matrixWorld);
       });
+      const b64 = async blob => { const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return btoa(s); };
+      const brush = [];
+      let q = 0;
+      for (const [m, list] of painted) {
+        const im = new THREE.Matrix4(), solid = list.filter(l => !l.o.isInstancedMesh), take = solid.map(l => ({ mesh: l.o, matrix: l.o.matrixWorld })), copies = [];
+        const count = o => (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
+        for (const { o } of list) if (o.isInstancedMesh) {
+          if (count(o) * o.count < 300000) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); take.push({ mesh: o, matrix: im.clone().premultiply(o.matrixWorld) }); }
+          else copies.push(o);
+        }
+        for (const set of [take, ...copies.map(o => [{ mesh: o, matrix: o.matrixWorld }])]) {
+          if (!set.length) continue;
+          const ground = set.some(t => /ground|terrain|yard|land/.test(t.mesh.name)), made = await paint(stage.renderer, m, set, eyes.length ? eyes : [[0, 2, 0]], ground ? 8192 : 4096);
+          const id = `${key}.paint${q++}`, c = new THREE.MeshStandardMaterial({ side: m.side }); c.name = `${m.name || list[0].name.replace(/#.*/, '')}~painted${q}`;
+          for (const k of ['col', 'orm', 'nor']) await window.keepFile(`${id}_${k}.jpg`, await b64(made[k]));
+          looks[c.name] = { painted: id, ...(m.transparent || m.alphaTest ? { clear: true } : {}) };
+          const mesh = new THREE.Mesh(made.geometry, c); mesh.name = `${list[0].name}`;
+          if (set !== take) { const o = set[0].mesh, back = new THREE.Matrix4().copy(o.matrixWorld).invert(); made.geometry.applyMatrix4(back); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); add(mesh, `${list[0].name}.${i}`, im.clone().premultiply(o.matrixWorld)); } }
+          else root.add(mesh);
+          brush.push(`${lookOf(m, key, files).paint.slice(0, 40)} ${made.tris} tris at ${made.size}`);
+        }
+      }
+      await window.keepFile(`${key}.looks.json`, btoa(unescape(encodeURIComponent(JSON.stringify(looks, null, 1)))));
       const buf = await new Promise((res, rej) => new GLTFExporter().parse(root, res, rej, { binary: true, maxTextureSize: 1024, onlyVisible: false }));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf]));
       a.download = `${key}.glb`;
       a.click();
-      return { ...meta, meshes: n, tris: Math.round(tris), skipped, mb: +(buf.byteLength / 1e6).toFixed(1) };
-    }, [key, SPOTS[key] || []]);
+      return { ...meta, painted: brush, meshes: n, tris: Math.round(tris), skipped, mb: +(buf.byteLength / 1e6).toFixed(1) };
+    }, [key, SPOTS[key] || [], eyesIn(key), LOOKS]);
     const [dl, meta] = await Promise.all([wait, info]);
     await dl.saveAs(path.join(out, `${key}.glb`));
     fs.writeFileSync(path.join(out, `${key}.json`), JSON.stringify(meta, null, 1));
-    console.log(`${key}: ${meta.meshes} meshes, ${meta.tris} triangles, ${meta.mb} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s, left out ${JSON.stringify(meta.skipped)}`);
+    console.log(`${key}: ${meta.meshes} meshes, ${meta.tris} triangles, ${meta.mb} MB, ${((Date.now() - t0) / 1000).toFixed(0)} s, left out ${JSON.stringify(meta.skipped)}${meta.painted.length ? `\n  painted: ${meta.painted.join('; ')}` : ''}`);
   } catch (err) {
     failed++;
     console.log(`${key}: FAILED ${String(err).slice(0, 400)}`);

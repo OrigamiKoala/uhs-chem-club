@@ -89,29 +89,35 @@ def lens(k, p, r=0.62):
     return e
 
 
-def room(k, p):
-    """The lamp room at the top of a tower: iron floor, twelve glazing bars, a ring of windows on the night."""
+def room(k, p, leave_out=None):
+    """The lamp room at the top of a tower: iron floor, twelve glazing bars (`leave_out` drops one the camera would swing through, or one behind the lens that breaks the filament's reflection into sparks), a ring of windows on the night."""
     ir = k.mat('roomiron', '#33383b', 0.5, 0.8, pack='lanternfall/plate', tile=0.9, look=dict(dirt=0.7), tint='#848c90'); gl = k.mat('pane', '#bcd0d8', 0.04, trans=0.96)
     k.lathe(p, [(0, -0.06), (2.4, -0.06), (2.4, 0), (0, 0)], ir, seg=48); k.lathe(p, [(2.1, 0), (2.1, 0.8), (2.18, 0.8), (2.18, 0)], ir, seg=12, smooth=False)
     k.lathe(p, [(2.3, 3.0), (1.7, 3.35), (0.3, 3.8), (0, 3.8)], ir, seg=36)
-    for i in range(12): a = i * math.pi / 6; k.cyl((p[0] + 2.13 * math.cos(a), p[1] + 0.8, p[2] + 2.13 * math.sin(a)), 0.03, 2.25, ir, seg=8)
+    for i in range(12):
+        if i == leave_out: continue
+        a = i * math.pi / 6; k.cyl((p[0] + 2.13 * math.cos(a), p[1] + 0.8, p[2] + 2.13 * math.sin(a)), 0.03, 2.25, ir, seg=8)
     k.lathe((p[0], p[1] + 1.9, p[2]), [(2.1, -0.02), (2.16, -0.02), (2.16, 0.02), (2.1, 0.02)], ir, seg=12, smooth=False)
 
 
 def relight(K, dur):
     """The keeper throws the switch. The filament burns bright inside the lens, and still no beam leaves the tower."""
     k = base(K); aurora(k, z=-640, y=150, h=420, wide=1900, power=1.2); k.exposure(1.0)
-    P = (0, 24.0, 40); room(k, P); C = (P[0] - 0.55, P[1] + 1.55, P[2] - 0.35); e = lens(k, C)
+    P = (0, 24.0, 40); room(k, P, leave_out=9); C = (P[0] - 0.55, P[1] + 1.55, P[2] - 0.35); e = lens(k, C)
     k.place(e, C, 150)
     fil = k.mat('filament', '#000000', 1, emit='#ffb765', power=0); k.tube([(C[0] - 0.05, C[1] - 0.09, C[2]), (C[0] - 0.03, C[1] + 0.07, C[2]), (C[0], C[1] - 0.05, C[2]), (C[0] + 0.03, C[1] + 0.07, C[2]), (C[0] + 0.05, C[1] - 0.09, C[2])], 0.006, fil)
     k.lathe(C, [(0.05, -0.16), (0.10, -0.1), (0.13, 0.02), (0.09, 0.14), (0, 0.18)], k.mat('bulb', '#ffffff', 0.02, trans=1.0), seg=36)
-    L = k.lamp(C, 0, '#ffbe78', 0.06); em = fil.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
+    # A bulb is a thin shell of glass, not a solid ball: what is inside it is seen straight. Clear glass casts no shadow here: it would land as grain.
+    k._bsdf(k.mats['bulb']).inputs['IOR'].default_value = 1.0
+    for o in bpy.data.objects:
+        if hasattr(o.data, 'materials') and any(m and m.name in ('bulb', 'filament', 'fresnel') for m in o.data.materials): o.visible_shadow = False
+    L = k.lamp(C, 0, '#ffbe78', 0.06); L.data.specular_factor = L.data.transmission_factor = 0; em = fil.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     box = k.mat('switchbox', '#3b4a44', 0.5, 0.3, pack='lanternfall/plate', tile=0.6, look=dict(dirt=0.6)); lever = k.mat('lever', '#8c2f22', 0.4)
     k.box((1.42, P[1] + 1.15, P[2] - 0.95), (0.30, 0.42, 0.18), box); k.cyl((1.42, P[1] + 0.0, P[2] - 0.95), 0.03, 0.95, box)
     lv = k.box((1.42, P[1] + 1.28, P[2] - 0.82), (0.03, 0.20, 0.03), lever)
     a = k.person('yard-m106'); k.area((-0.6, P[1] + 2.7, P[2] + 1.8), (0.9, P[1] + 1.4, P[2] - 0.4), 40, (0.8, 0.8), '#b8cbe6')
     def update(t):
-        on = ease(t, 1.15, 1.5) * (1 - 0.5 * (1.62 < t < 1.68)); em.default_value = 420 * on; L.data.energy = 46 * on
+        on = ease(t, 1.15, 1.5) * (1 - 0.5 * (1.62 < t < 1.68)); em.default_value = 7 * on; L.data.energy = 46 * on
         th = ease(t, 0.8, 1.15); lv.rotation_euler = (math.radians(-35 + 70 * th), 0, 0)
         out = ease(t, 0.0, 0.6) * (1 - ease(t, 1.7, 2.4))
         a.pose((1.12, P[1], P[2] - 0.34), 172 + 96 * ease(t, 1.9, 2.9), 'idle', t, bend={'L UpperArm': (-52 * out, 0, -10), 'L Forearm': (-40 * out, 0, 0), 'Neck': (6, 0, 0)}, look=None)
@@ -122,7 +128,7 @@ def relight(K, dur):
 def violet(K, dur):
     """Close on the lens. A dim violet edge crawls through the glass: something is shining on it from outside, almost past what an eye can see."""
     k = base(K); aurora(k, z=-640, y=150, h=420, wide=1900, power=1.0); k.exposure(0.9)
-    P = (0, 24.0, 40); room(k, P); C = (P[0], P[1] + 1.55, P[2]); e = lens(k, C); k.place(e, C, 0)
+    P = (0, 24.0, 40); room(k, P, leave_out=3); C = (P[0], P[1] + 1.55, P[2]); e = lens(k, C); k.place(e, C, 0)
     v = k.spot((-3.4, P[1] + 2.4, P[2] + 3.4), C, 0, 26, '#5a2cff', 0.04); w = k.spot((1.2, P[1] + 1.2, P[2] - 1.9), C, 0, 22, '#7a3cff', 0.04)
     k.area((1.3, P[1] + 2.8, P[2] + 1.5), C, 22, (0.8, 0.5), '#ffe0b8'); k.area((-1.6, P[1] + 1.0, P[2] + 0.9), C, 16, (0.4, 1.2), '#c6d6ea')
     dust = k.falling('dust', 260, ((-0.9, P[1] + 0.9, P[2] + 0.3), (0.9, P[1] + 2.2, P[2] + 1.2)), (0.02, 0.01), 0.15, 0.0016)

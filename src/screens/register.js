@@ -34,9 +34,10 @@ export function renderRegister(container) {
   container.innerHTML = `
     <div class="screen-container m-screen m-register" style="max-width: 520px;">
       <div class="glass-panel">
-        <div style="text-align: center; margin-bottom: 1.25rem;">
-          <h1 class="page-title" style="font-size: var(--fs-display);">Create Account</h1>
-        </div>
+        <button type="button" id="reg-guest-btn" class="btn-primary register-guest">
+          Continue as Guest
+        </button>
+        <h1 class="register-or">Or create an account to save progress across devices</h1>
 
         <form id="register-form" novalidate>
           <div id="reg-account-fields">
@@ -59,19 +60,14 @@ export function renderRegister(container) {
 
             <div id="reg-error" class="form-banner hidden" role="alert"></div>
 
-            <button type="submit" id="reg-submit-btn" class="btn-primary" style="width: 100%; margin-top: 1rem;">
+            <button type="submit" id="reg-submit-btn" class="btn-secondary" style="width: 100%; margin-top: 1rem;">
               Create Account
             </button>
           </div>
         </form>
 
-        <button type="button" id="reg-guest-btn" class="btn-secondary" style="width: 100%; margin-top: 0.75rem;">
-          Continue as Guest
-        </button>
-        <p id="reg-guest-note" class="form-help" style="text-align: center; margin-top: 0.5rem;">Make an account to save progress across devices.</p>
-
-        <div class="m-foot m-foot-center" style="text-align: center; margin-top: 1.5rem; font-size: var(--fs-detail);">
-          <a href="#/login" class="link-accent">Sign in</a>
+        <div class="m-foot m-foot-center" style="text-align: center; margin-top: 1.5rem; font-size: var(--fs-detail); color: var(--text-secondary);">
+          <span>Already have an account? <a href="#/login" class="link-accent">Sign in</a></span>
         </div>
       </div>
     </div>

@@ -55,7 +55,7 @@ def works(K, dur):
     k = K('bellows', LOOK); clouds_only(k); cloud_sea(k)
     k.sky(**HIGH); k.exposure(-0.1)
     for p, r in (((-50, 18, -48), 1.6), ((0, 34, 4), 1.4), ((60, 44, -64), 1.2)): k.plume(p, r, 26, 0.16, '#eef0f4', rise=4.0, spread=2.6, lean=(18, 3), churn=1.2)
-    def update(t): k.shoot([70 - 1.3 * t, 24 + 0.15 * t, 112 - 1.6 * t], [-2, 5, 4], 34, hand=0.05, t=t)
+    def update(t): k.shoot([-60 + 1.1 * t, 30 - 0.2 * t, 100 - 1.6 * t], [5, 8, 0], 30, hand=0.05, t=t)
     return k, update
 
 

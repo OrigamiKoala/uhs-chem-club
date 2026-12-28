@@ -31,7 +31,7 @@ def runoff(K, dur):
     for i in range(n):
         for j in range(mm): a = i * (mm + 1) + j; f.append((a, a + 1, a + mm + 2, a + mm + 1))
     m = acid(k); N, L = m.node_tree.nodes, m.node_tree.links; b = k._bsdf(m); tc = N.new('ShaderNodeTexCoord'); tm = N.new('ShaderNodeValue'); k.t_nodes.append((tm.outputs[0], 3.4)); cx = N.new('ShaderNodeCombineXYZ'); L.new(tm.outputs[0], cx.inputs[2]); ad = N.new('ShaderNodeVectorMath'); ad.operation = 'ADD'; L.new(tc.outputs['Object'], ad.inputs[0]); L.new(cx.outputs[0], ad.inputs[1])
-    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 9, 1.4); L.new(ad.outputs[0], mp.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2; nz.inputs['Detail'].default_value = 6; L.new(mp.outputs[0], nz.inputs['Vector']); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = 0.09; L.new(nz.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1, 9, 1.4); L.new(ad.outputs[0], mp.inputs[0]); nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 2.2; nz.inputs['Detail'].default_value = 3; L.new(mp.outputs[0], nz.inputs['Vector']); bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.5; b.inputs['Roughness'].default_value = 0.32; b.inputs['Transmission Weight'].default_value = 0; bp.inputs['Distance'].default_value = 0.09; L.new(nz.outputs[0], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = 0.42; cr.color_ramp.elements[0].color = (*rgb('#5c9a2a'), 1); cr.color_ramp.elements[1].position = 0.68; cr.color_ramp.elements[1].color = (*rgb('#dcebaa'), 1); L.new(nz.outputs[0], cr.inputs[0]); L.new(cr.outputs[0], b.inputs['Base Color'])
     k.mesh('fall', v, f, m, smooth=True, tile_uv=False).location = G((X, W, Z))
     # The stain spreads on the marsh water, bright at the fall and thinning to brown.
@@ -86,7 +86,7 @@ def sandbags(K, dur):
     for row in range(5):
         for i in range(9 - row):
             o = bag.copy(); k.s.collection.objects.link(o); k.place(o, (X - 1.0 - 0.02 * row + 0.03 * r.normal(), g + 0.08 + 0.145 * row, Z - 2.6 + (i + 0.5 * (row % 2) + row * 0.3) * 0.60), 90 + 6 * r.normal(), 2 * r.normal(), 3 * r.normal())
-    who = [k.person(n) for n in ('crew-m108', 'yard-m106', 'crew-m103', 'crew-f101')]; at = [(X + 0.1, Z - 0.2), (X + 1.55, Z + 0.1), (X + 3.0, Z - 0.1), (X + 4.45, Z + 0.15)]
+    who = [k.person(n) for n in ('crew-m108', 'yard-m106', 'crew-m103', 'crew-f101')]; at = [(X + 0.1, Z - 0.2), (X + 1.55, Z + 0.1), (X + 3.0, Z - 0.1), (X + 4.45, Z + 0.15)]; on = [max(k.ground_at(x + e, z, 3) for e in (-0.2, 0, 0.2)) for x, z in at]
     fly_ = [bag, bag.copy(), bag.copy(), bag.copy()]; [k.s.collection.objects.link(o) for o in fly_[1:]]
     k.falling('rain', 2600, ((X - 2, g, Z - 4), (X + 8, g + 7, Z + 8)), (1.8, 0.6))
     k.spot((X + 6, g + 6, Z + 7), (X + 1, g + 0.8, Z), 1500, 44, '#e9f0f2', 0.5); lantern(k, (X - 1.0, g + 0.81, Z - 1.4), 70)
@@ -95,7 +95,7 @@ def sandbags(K, dur):
         ph = (t % T) / T; s = math.cos(ph * 2 * math.pi)
         for i, (p, (x, z)) in enumerate(zip(who, at)):
             sg = s if i % 2 == 0 else -s; lean = 34 * sg
-            p.pose((x, g, z), 0, 'idle', t + i, bend={'Spine': (16, lean, 0), 'R UpperArm': (-40, 0, 0), 'L UpperArm': (-40, 0, 0), 'R Forearm': (-46, 0, 0), 'L Forearm': (-46, 0, 0), 'L Thigh': (0, 0, 7), 'R Thigh': (0, 0, -7)})
+            p.pose((x, on[i], z), 0, 'idle', t + i, bend={'Spine': (16, lean, 0), 'R UpperArm': (-40, 0, 0), 'L UpperArm': (-40, 0, 0), 'R Forearm': (-46, 0, 0), 'L Forearm': (-46, 0, 0), 'L Thigh': (0, 0, 7), 'R Thigh': (0, 0, -7)})
         for i, o in enumerate(fly_):
             u = (t / T + i) % 4; j = int(u); q = u - j
             if j >= 3:
@@ -129,7 +129,7 @@ def snap(K, dur):
     r = np.random.default_rng(5); ST = []
     for i in range(16):
         a = i / 16 * 6.283; c = np.array((math.cos(a) * 0.010, 0, math.sin(a) * 0.010)); o = k.tube([tuple(O + D * (cut - 0.02) + c * 0.6), tuple(O + D * (cut + 0.03) + c * (2.4 + 2 * r.random())), tuple(O + D * (cut + 0.05 + 0.03 * r.random()) + c * (4 + 5 * r.random()))], 0.0018, wire, seg=5); ST.append((o, 0.5 + 2.0 * i / 16))
-    foam = k.mat('fizz', '#e3ead0', 0.25, trans=0.5); ball = k.lathe((0, 0, 0), [(0, -0.6), (0.8, -0.4), (1, 0), (0.7, 0.6), (0, 0.9)], foam, seg=10); FZ = []
+    foam = k.mat('fizz', '#e3ead0', 0.25); ball = k.lathe((0, 0, 0), [(0, -0.6), (0.8, -0.4), (1, 0), (0.7, 0.6), (0, 0.9)], foam, seg=10); FZ = []
     for i in range(170):
         x, z = BL[i % 4]; a = r.random() * 6.283; d = 0.028 + 0.030 * r.random(); o = ball if i == 0 else ball.copy(); i and k.s.collection.objects.link(o); FZ.append((o, x + d * math.cos(a), z + d * math.sin(a), 0.002 + 0.006 * r.random() ** 2, r.random() * 9, 1.2 + 2 * r.random()))
     pl = [k.plume((x, g + 0.28, z), 0.035, 0.40, 5.0, '#e6eedb', rise=0.25, spread=2.6, churn=1.8, soft=0.42, amb=0.30)[1] for x, z in BL[1:4]]

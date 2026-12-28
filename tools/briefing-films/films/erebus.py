@@ -43,6 +43,7 @@ def dark_ring(K, dur):
     def update(t):
         for i, s in enumerate(T):
             u = t - (0.7 + 0.19 * ((i + 9) % 20)); s(1.0 if u < 0 else (0.5 if 0.05 < u < 0.09 or 0.16 < u < 0.2 else 0.0))
+        k.exposure(lerp(1.9, 2.8, ease(t, 2.4, 4.6)))    # the eye getting used to the dark, so the ring can still be made out
         k.shoot([14 - 0.4 * t, 25 + 0.1 * t, 84 - 0.8 * t], [0, 2, 2], 26, hand=0.08, t=t)
     return k, update
 

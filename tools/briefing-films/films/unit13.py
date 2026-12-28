@@ -156,7 +156,7 @@ def skiff(K, dur):
 
 def searchlight(K, dur):
     """A searchlight comes round. Two of the crew drop flat behind a fallen trunk, and it goes over their heads."""
-    k = base(K, EVE, 1.5, fog=0.022, light=0.11); k.clear(1.5, 61.5, 5.5); X, Z = 2.0, 60.0; g = k.ground_at(X, Z, 9); bk = k.mat('logbark', '#4d4238', 0.95, pack='thornmere/bark', tile=0.9, look=dict(dirt=0.6, wet=0.3), tint='#a39482')
+    k = base(K, EVE, 1.5, fog=0.022, light=0.11); k.clear(1.5, 61.5, 5.5); X, Z = 2.0, 60.0; g = k.ground_at(X, Z, 9); k.cut_box((-2.4, g + 0.1, 58.2), (6.4, g + 3, 62.6)); bk = k.mat('logbark', '#4d4238', 0.95, pack='thornmere/bark', tile=0.9, look=dict(dirt=0.6, wet=0.3), tint='#a39482')
     from mathutils import noise
     n, m = 60, 26; v, f = [], []
     for i in range(n + 1):

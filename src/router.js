@@ -16,6 +16,7 @@ import { renderVoyageHud } from './screens/voyage.js';
 import { renderStarMap as renderStarMapNow } from './screens/starmap.js';
 import { trackPageView } from './analytics.js';
 import { beginLoading, afterPaint, runWithLoading, isLoading } from './ui/loading-screen.js';
+import { syncLandingReel } from './ui/landing-reel.js';
 import { tierManager } from './three/tier.js';
 
 /**
@@ -65,30 +66,6 @@ function openWorldStoryModal(...args) {
 const DEFER_STAGE_ROUTES = new Set(['/', '/landing', '/login', '/register', '/info']);
 const REEL_ROUTES = new Set(['/', '/landing', '/login', '/register']);
 
-/** Keep one persistent showcase reel mounted across landing and auth routes so navigating never restarts it. */
-function syncLandingReel(active) {
-  let el = document.getElementById('landing-backdrop');
-  if (active) {
-    document.body.classList.add('has-landing-reel');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'landing-backdrop';
-      el.className = 'landing-backdrop';
-      el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = '<video class="landing-reel" src="/art/landing-reel.mp4" poster="/art/landing-reel.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>';
-      document.body.insertBefore(el, document.body.firstChild);
-    }
-    const video = el.querySelector('video');
-    if (video) {
-      video.muted = true;
-      if (video.paused) video.play().catch(() => {});
-    }
-  } else {
-    document.body.classList.remove('has-landing-reel');
-    if (el) el.remove();
-  }
-}
-
 const ROUTE_ROOM = {
   '/': 'cockpit',
   '/login': 'cockpit',
@@ -113,10 +90,10 @@ const ROUTE_ROOM = {
 };
 
 const ROUTE_BACKDROPS = {
-  '/': '/art/landing-bg.jpg',
-  '/landing': '/art/landing-bg.jpg',
-  '/login': '/art/landing-bg.jpg',
-  '/register': '/art/landing-bg.jpg',
+  '/': '/art/landing-reel.jpg',
+  '/landing': '/art/landing-reel.jpg',
+  '/login': '/art/landing-reel.jpg',
+  '/register': '/art/landing-reel.jpg',
   '/onboarding': '/art/landing-bg.jpg',
   '/bridge': '/art/bridge.jpg',
   '/starmap': '/art/starmap.jpg',

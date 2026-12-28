@@ -8,7 +8,7 @@
  * 3. Every pixel scene renders cleanly (no throws, no NaN coordinates, draws pixels) across sample timestamps.
  * 4. No .mp4/.webm files are under public/ or assets-src/, and no <video or /video/ markup is in src/, but for the briefing films (named in
  *    src/ui/cutscene/films.json, played by src/ui/cutscene-player.js) and the page loops (named in src/ui/loops.json, played by
- *    src/ui/loop-video.js). `verify:films` checks the videos themselves.
+ *    src/ui/loop-video.js), and the landing backdrop (src/ui/landing-reel.js, held by `verify:landing`). `verify:films` checks the films and loops.
  * 5. A page top and Vess's portrait are a rendered video at 3D On and a pixel scene at 3D Off, never a still or pixels at 3D On, and a
  *    page that shows its 3D Off form is redrawn when 3D is switched on.
  */
@@ -28,7 +28,7 @@ const VIDEOS = new Set([
   ...Object.keys(LOOPS).map(id => path.join('public', 'loops', `${id}.mp4`)),
   path.join('public', 'art', 'landing-reel.mp4')
 ]);
-const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/ui/loop-video.js', 'src/router.js']);
+const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/ui/loop-video.js']);
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };

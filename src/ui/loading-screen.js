@@ -55,6 +55,8 @@ let stageFrames = 0;
 let wholeFrames = 0;
 let settleRun = 0;
 let capTimer = null;
+/** Waiting for the plate to lift (afterLoading). */
+let lifted = [];
 
 function now() {
   return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -165,6 +167,7 @@ function hide() {
   p.removeAttribute('aria-busy');
   clearTimeout(capTimer);
   capTimer = null;
+  for (const go of lifted.splice(0)) go();
 }
 
 function forceHide() {
@@ -227,6 +230,11 @@ export function holdLoading(promise) {
   const end = beginLoading();
   promise.then(end, end);
   return promise;
+}
+
+/** Resolves once the plate is down (at once if it is not up). For downloads the screen can do without, so they never slow the ones it needs. */
+export function afterLoading() {
+  return isLoading() ? new Promise(resolve => lifted.push(resolve)) : Promise.resolve();
 }
 
 /** Resolves after the browser has painted what is on screen now (two animation frames + macrotask so queued input flushes). */

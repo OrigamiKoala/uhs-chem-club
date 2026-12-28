@@ -57,7 +57,7 @@ async function exportWorlds(id) {
   fs.mkdirSync(dir, { recursive: true });
   const need = [...new Set([...FILMS[id].worlds, 'craft'])].filter(w => {
     const mark = path.join(dir, `${w}.shape`);
-    return flag('--fresh-world') || !fs.existsSync(path.join(dir, `${w}.glb`)) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') !== shape(w));
+    return flag('--fresh-world') || !fs.existsSync(path.join(dir, `${w}.glb`)) || !fs.existsSync(path.join(dir, `${w}.looks.json`)) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') !== shape(w));
   });
   if (!need.length) return;
   const base = process.env.BASE || 'http://localhost:3013/';
@@ -99,17 +99,18 @@ for (const id of todo) {
   if (stills) { console.log(`  stills in ${out}`); continue; }
 
   // Encode: every shot back to back, a key frame at each shot's start so Back and Next land at once, highlights that
-  // bleed a little as they do through glass, corners a touch darker, and a light filter over time for the renderer's noise.
+  // bleed a little as they do through glass, corners a touch darker, and a light filter over time for the renderer's
+  // last grain. Encoded finely, with extra care in the dark parts: mist and night skies break into blocks otherwise.
   const list = path.join(out, 'list.txt');
   const lines = [];
   film.shots.forEach((s, i) => { for (let f = 0; f < Math.round(s.dur * FPS); f++) lines.push(`file 's${i + 1}_${String(f).padStart(4, '0')}.jpg'`, `duration ${1 / FPS}`); });
   fs.writeFileSync(list, lines.join('\n') + '\n');
   const starts = film.shots.map((s, i) => film.shots.slice(0, i).reduce((t, x) => t + Math.round(x.dur * FPS), 0));
-  const glow = '[0:v]format=gbrp,split[a][b];[b]curves=all=\'0/0 0.72/0 1/1\',gblur=sigma=16[g];[a][g]blend=all_mode=screen:all_opacity=0.45,vignette=PI/6.5,format=yuv420p,hqdn3d=1.5:1.2:5:4[v]';
+  const glow = '[0:v]format=gbrp,split[a][b];[b]curves=all=\'0/0 0.72/0 1/1\',gblur=sigma=16[g];[a][g]blend=all_mode=screen:all_opacity=0.45,vignette=PI/6.5,format=yuv420p,hqdn3d=0.8:0.6:4:3[v]';
   fs.mkdirSync(VIDEO_DIR, { recursive: true });
   const mp4 = path.join(VIDEO_DIR, `${id}.mp4`);
   await run('ffmpeg', ['-y', '-r', String(FPS), '-f', 'concat', '-safe', '0', '-i', list, '-filter_complex', glow, '-map', '[v]', '-r', String(FPS), '-frames:v', String(total),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-force_key_frames', starts.map(f => (f / FPS).toFixed(4)).join(','), '-movflags', '+faststart', mp4]);
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-aq-mode', '3', '-pix_fmt', 'yuv420p', '-force_key_frames', starts.map(f => (f / FPS).toFixed(4)).join(','), '-movflags', '+faststart', mp4]);
   // The poster is what shows while the video loads.
   await run('ffmpeg', ['-y', '-ss', '0.9', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(VIDEO_DIR, `${id}.jpg`)]);
   const stamps = readStamps();

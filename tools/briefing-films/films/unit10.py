@@ -29,7 +29,7 @@ def flicker(t, seed=0, rate=17):
 
 def clamps(K, dur):
     """High on the line over the marsh: black cables clamped where no cable should be, spitting arcs."""
-    k = base(K, EVE, 0.75, haze=False); Y = 24.0; X, Z = -18.0, 62.0
+    k = base(K, EVE, 0.75, haze=False); Y = 26.0; X, Z = -62.0, 92.0
     al = k.mat('line', '#8a8880', 0.45, 0.9); Ln = [cable(k, (X - 60, Y + 3.2 + 0.7 * i, Z - 24 - 0.5 * i), (X + 40, Y + 2.0 + 0.7 * i, Z + 12 - 0.5 * i), 3.0, 0.021, al, 40) for i in range(3)]
     def on(i, u): return (lerp(X - 60, X + 40, u), Y + 0.7 * i + lerp(3.2, 2.0, u) - 12.0 * u * (1 - u), lerp(Z - 24, Z + 12, u) - 0.5 * i)
     yaw = math.degrees(math.atan2(-36, 100)) + 180; A = []
@@ -68,8 +68,8 @@ def lights_out(K, dur):
 
 def hot_stick(K, dur):
     """A lineworker on the pylon's stage reaches out with a long insulated pole and hooks a stolen tap off the line."""
-    k = base(K, BLUE, 1.25, haze=False); k.fine(40); X, Y, Z = -8.0, 26.0, 60.0
-    st = k.mat('stage', '#7b756b', 0.6, 0.6, pack='brinewire/steel', tile=1.0, look=dict(dirt=0.8), tint='#a8a092'); T = pylon(k, (X - 1.6, Y - 17.5, Z - 0.6), 0, 24.0)
+    k = base(K, BLUE, 1.25, haze=False); k.fine(40); X, Y, Z = 30.0, 28.0, 20.0
+    st = k.mat('stage', '#625d54', 0.6, 0.5, look=dict(dirt=0.8)); T = pylon(k, (X - 1.6, Y - 17.5, Z - 0.6), 0, 24.0)
     k.box((X - 0.9, Y - 0.04, Z), (2.6, 0.06, 1.7), st, bevel=0.004)
     for x in (-2.15, -0.9, 0.35): k.cyl((X + x, Y, Z + 0.82), 0.02, 1.05, st, seg=8); k.cyl((X + x, Y, Z - 0.82), 0.02, 1.05, st, seg=8)
     for s in (-0.82, 0.82):

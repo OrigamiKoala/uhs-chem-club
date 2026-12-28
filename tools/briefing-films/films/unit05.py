@@ -53,12 +53,12 @@ def ashfall(K, dur):
     """The lander comes down through falling ash onto a colony with its lights out."""
     k = base(K, 0.95)
     fly = touchdown(k, (66, 24.12, 76), 214, dust=('#6d625a', 0.24), power=6500, rest=900, height=12)
-    a = k.person('crew-m107', lamp=50); gy = k.ground_at(58.5, 86.5, 60, 'ground'); cy = k.ground_at(54.5, 93.0, 60, 'ground')
+    a = k.person('crew-m107', lamp=50); gy = k.ground_at(58.5, 86.5, 60, 'ground'); cy = k.ground_at(54.5, 91.0, 60, 'ground')
     k.falling('ash', 2600, ((48, 23, 74), (78, 36, 96)), (0.7, -0.3), 0.7, 0.016)
     def update(t):
         y = fly(t)
         a.pose((58.5, gy, 86.5), 138, 'idle', t, bend={'R UpperArm': (-105, 0, -16), 'R Forearm': (-55, 30, 0)} if t < 3.6 else None)
-        k.shoot([54.5 + 0.12 * t, cy + 1.45, 93.0 - 0.1 * t], [64.8, 26.0 + 0.45 * y, 76], 28, focus=(63, 26, 78), fstop=3.2, hand=0.02, t=t)
+        k.shoot([54.5 + 0.12 * t, cy + 1.45, 91.3 - 0.1 * t], [64.8, 26.0 + 0.45 * y, 76], 26, focus=(63, 26, 78), fstop=3.2, hand=0.02, t=t)
     return k, update
 
 
@@ -74,7 +74,7 @@ def stove(k, p):
 
 def huddle(K, dur):
     """Cold colony: crew shoulder to shoulder round one small stove, breath showing."""
-    k = base(K, 0.9); k.fine(18); P0 = (-33.5, 0, 79.5); gy = k.ground_at(P0[0], P0[2], 60, 'ground'); P = (P0[0], gy, P0[2])
+    k = base(K, 0.9); k.fine(18); P0 = (-33.5, 0, 79.5); gy = k.ground_at(P0[0], P0[2], 60, 'ground'); P = (P0[0], gy, P0[2]); k.cut(P0[0] + 0.6, P0[2] + 1.6, 2.6, gy + 0.03)
     L = stove(k, P)
     who = [(k.person(n), a, r) for n, a, r in (('crew-m108', 108, 0.96), ('town-f018', 160, 1.02), ('crew-m103', 204, 0.98), ('town-m009', 250, 1.02), ('crew-f101', 300, 0.98))]
     k.falling('ash', 1400, ((P[0] - 6, gy, P[2] - 5), (P[0] + 6, gy + 6, P[2] + 6)), (0.4, 0.1), 0.6, 0.010)
@@ -109,7 +109,7 @@ def dive(K, dur):
         for s in (-1, 1): k.box((X + x, gy + H / 2 - 0.35, Z + s * 0.42), (0.16, H - 0.75, 0.10), fl)
         k.box((X + x, gy + H - R - 0.10, Z), (0.34, 0.16, 1.2), fl)
     # The ground round the collar has cracked and shows heat from below.
-    gm = lava(k, 'cracks', 0.9, 2.2, 0.03); g = k.lathe((X, gy + 0.012, Z), [(1.4, 0.0), (2.9, -0.004)], gm, seg=64)
+    gm = lava(k, 'cracks', 0.9, 2.2, 0.03); top = max(k.ground_at(X + q * math.cos(a), Z + q * math.sin(a), 60, 'ground') for q in (1.5, 2.2) for a in np.linspace(0, 6.28, 16)); g = k.lathe((X, top + 0.012, Z), [(1.4, 0.0), (2.9, -0.004)], gm, seg=64)
     N, L = gm.node_tree.nodes, gm.node_tree.links; b = k._bsdf(gm); tc = N.new('ShaderNodeTexCoord'); ln = N.new('ShaderNodeVectorMath'); ln.operation = 'LENGTH'; L.new(tc.outputs['Object'], ln.inputs[0])
     mr = N.new('ShaderNodeMapRange'); [setattr(mr.inputs[q], 'default_value', v) for q, v in zip(('From Min', 'From Max', 'To Min', 'To Max'), (1.4, 2.8, 1, 0))]; L.new(ln.outputs['Value'], mr.inputs[0]); L.new(mr.outputs[0], b.inputs['Alpha']); gm.surface_render_method = 'BLENDED'
     up = k.lamp((X + 1.0, gy + 0.5, Z + 1.4), 60, '#ff6a24', 0.5); pl = k.lamp((X - 4.2, gy + H + 0.2, Z + 1.0), 26, '#ff6a24', 0.2)

@@ -18,6 +18,8 @@ film = spec['films'][opt['id']]
 mod = importlib.import_module('films.' + opt['id'])
 shots = [int(s) for s in opt['shots'].split(',')] if opt.get('shots') else range(1, len(film['shots']) + 1)
 os.makedirs(opt['out'], exist_ok=True)
+
+
 for n in shots:
     dur = film['shots'][n - 1]['dur']
     if opt.get('stills'): times = [(f's{n}_t{x}', float(x)) for x in opt['stills'].split(',')]
@@ -29,7 +31,7 @@ for n in shots:
     parts = mod.SHOTS[n - 1]
     if callable(parts): parts = [(parts, dur)]
     starts = [sum(s for _, s in parts[:i]) for i in range(len(parts))]
-    built = None
+    built, eyes = None, []
     for nm, at in todo:
         t1 = time.time()
         i = max(j for j, s in enumerate(starts) if at >= s - 1e-6)
@@ -41,8 +43,11 @@ for n in shots:
             print(f'SHOT {n} set in {time.time() - t1:.1f}s', flush=True)
         t = at - starts[i]
         k.frame(t, update)
+        if k.key and k.eye: eyes.append([k.key, *(round(v, 2) for v in k.eye)])
         # Written under another name first: a render stopped half way never leaves a broken frame behind.
         k.s.render.filepath = path('tmp')
         bpy.ops.render.render(write_still=True)
         os.replace(path('tmp'), path(nm))
         print(f'FRAME {nm} {time.time() - t1:.2f}s', flush=True)
+    # A look at one or two moments does not say where the whole shot goes.
+    if len(eyes) > 2: kit.note_cameras(opt['id'], n, eyes)

@@ -227,7 +227,7 @@ def beam(k, length=60, r0=0.5, r1=7, color='#ffe9c4', power=1.2):
 
 def pylon(k, p, yaw=0, h=22.0, mat=None, arms=3):
     """A lattice power pylon as one mesh. Returns the six places its cables hang (game axes)."""
-    m = mat or k.mat('lattice', '#6f6a62', 0.6, 0.7, pack='brinewire/steel', tile=1.4, look=dict(dirt=0.9), tint='#a39a8c')
+    m = mat or k.mat('lattice', '#5c5850', 0.6, 0.5, look=dict(dirt=0.9))   # plain steel: the brinewire/steel picture is corrugated sheet, and striped every beam
     V, F = [], []
     def bar(a, b, w=0.09):
         a, b = np.array(a, float), np.array(b, float); d = b - a; d /= np.linalg.norm(d); u = np.cross(d, (0, 1, 0) if abs(d[1]) < 0.9 else (1, 0, 0)); u /= np.linalg.norm(u); v = np.cross(d, u); n = len(V)

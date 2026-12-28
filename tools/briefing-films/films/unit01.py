@@ -21,19 +21,19 @@ def digging(K, dur):
     k.sky(**dict(DAY, sun=(62, 27))); k.exposure(-0.35)
     k.fog(0.0022, '#e6e2da', (0, 0, 0), (300, 30, 300))
     s = salt(k)
-    H = k.mesh('heap', *heap_mesh(2.6, 1.15, 4), s, smooth=True); k.place(H, (22, 0, 31))
-    k.scatter((21.2, 0, 33.4), 3.2, 420, s, (0.008, 0.06), 3, rough=0.25)
-    bismuth(k, (20.95, 0.07, 33.7), 0.055, 2)
+    H = k.mesh('heap', *heap_mesh(2.6, 1.15, 4), s, smooth=True); g = k.ground_at(6, 34, 5, 'ground'); k.place(H, (7, g, 30.6))
+    k.scatter((6.2, g, 33.4), 3.2, 420, s, (0.008, 0.06), 3, rough=0.25)
+    bismuth(k, (5.95, g + 0.07, 33.7), 0.055, 2)
     a, b = k.person('yard-m106'), k.person('crew-m103')
     sp = spade(k)
     def update(t):
         u = ease(t, 0.2, 1.4) - ease(t, 1.5, 2.2)
-        a.pose((19.55, 0, 31.2), 80, 'idle', t, bend={'Spine': (22 + 16 * u, 0, 0), 'R UpperArm': (-46 + 12 * u, 0, -8), 'L UpperArm': (-34 + 10 * u, 0, 10), 'R Forearm': (-52, 0, 0), 'L Forearm': (-40, 0, 0)})
+        a.pose((4.55, g, 31.2), 80, 'idle', t, bend={'Spine': (22 + 16 * u, 0, 0), 'R UpperArm': (-46 + 12 * u, 0, -8), 'L UpperArm': (-34 + 10 * u, 0, 10), 'R Forearm': (-52, 0, 0), 'L Forearm': (-40, 0, 0)})
         h = a.at('R Hand')
         k.place(sp, (h[0] - 0.33, h[1] - 0.86, h[2] + 0.02), 90, 22 + 8 * u, 0)
-        g = ease(t, 0.3, 1.6); bend, drop = kneel(g, 0.9 * ease(t, 1.2, 2.4))
-        b.pose((21.55, 0, 33.05), 318, 'idle', t, bend=bend, drop=drop)
-        k.shoot([20.15 - 0.03 * t, 0.36 + 0.01 * t, 35.75 - 0.05 * t], [21.05, 0.62, 32.6], 30, focus=lerp(3.4, 2.15, ease(t, 2.0, 3.0)), fstop=2.0, hand=0.006, t=t)
+        dn = ease(t, 0.3, 1.6); bend, drop = kneel(dn, 0.9 * ease(t, 1.2, 2.4))
+        b.pose((6.75, g, 33.4), 318, 'idle', t, bend=bend, drop=drop)
+        k.shoot([5.15 - 0.03 * t, g + 0.36 + 0.01 * t, 35.75 - 0.05 * t], [6.05, g + 0.62, 32.6], 30, focus=lerp(3.4, 2.15, ease(t, 2.0, 3.0)), fstop=2.0, hand=0.006, t=t)
     return k, update
 
 
@@ -80,17 +80,17 @@ def rush(K, dur):
     m = k.person('town-m007')
     who = [k.person(n) for n in ('crew-m102', 'crew-f101', 'crew-m107', 'yard-m106', 'crew-m111')]
     lump = bismuth(k, (0, 0, 0), 0.05, 4)
-    k.scatter((3, 0, 29), 6, 260, salt(k), (0.01, 0.07), 8, rough=0.25)
-    at = [(5.6, 24.4, 14), (1.2, 22.2, 24), (3.1, 20.4, 2), (-1.6, 24.0, 52), (7.5, 21.0, -24)]
+    g = k.ground_at(3, 28.6, 5, 'ground'); k.scatter((3, g, 29), 6, 260, salt(k), (0.01, 0.07), 8, rough=0.25)
+    at = [(5.6, 24.4, 14), (1.2, 22.2, 24), (3.1, 20.4, 2), (-1.6, 24.0, 52), (8.2, 23.0, -4)]
     def update(t):
         up = ease(t, 0.1, 0.9)
-        m.pose((3.0, 0, 28.6), 28, 'idle', t, bend={'R UpperArm': (-118 * up, 0, -14), 'R Forearm': (-26 * up, 0, 0), 'Neck': (-16 * up, 0, 0)})
+        m.pose((3.0, g, 28.6), 28, 'idle', t, bend={'R UpperArm': (-118 * up, 0, -14), 'R Forearm': (-26 * up, 0, 0), 'Neck': (-16 * up, 0, 0)})
         h = m.at('R Finger2'); k.place(lump, (h[0], h[1] + 0.03, h[2]), 40 * t, 12)
         for i, (p, (x, z, y)) in enumerate(zip(who, at)):
             go = min(t, 2.6 + 0.25 * i) * 1.25; a = math.radians(y)
             X, Z = x + math.sin(a) * go, z + math.cos(a) * go
-            p.pose((X, 0, Z), y, 'walk' if t < 2.6 + 0.25 * i else 'talk', t * 1.3 + i)
-        k.shoot([4.9 - 0.12 * t, 1.42, 32.5 - 0.12 * t], [3.0, 1.66, 28.4], 38, focus=lerp(4.3, 3.7, ease(t, 0, 3)), fstop=2.2, hand=0.012, t=t)
+            p.pose((X, g, Z), y, 'walk' if t < 2.6 + 0.25 * i else 'talk', t * 1.3 + i)
+        k.shoot([4.9 - 0.12 * t, g + 1.42, 32.5 - 0.12 * t], [3.0, g + 1.66, 28.4], 38, focus=lerp(4.3, 3.7, ease(t, 0, 3)), fstop=2.2, hand=0.012, t=t)
     return k, update
 
 
