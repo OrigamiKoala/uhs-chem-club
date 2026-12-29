@@ -66,12 +66,12 @@ body.fight-on > :not(#webgl-canvas, .bf) { visibility: hidden !important; opacit
 .bf-tally b { margin-left: 8px; color: var(--text-bright); font-variant-numeric: tabular-nums; }
 
 .bf-touch { --bf-key: clamp(54px, 17.4vw, 68px); }
-.bf-stick { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: min(170px, calc(100vw - 3 * var(--bf-key) - 54px)); height: 104px; background: rgba(8, 7, 8, 0.42); border: 1px solid var(--plate-500); touch-action: none; }
+.bf-stick { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: min(170px, calc(100vw - 3 * var(--bf-key) - 54px)); height: 104px; background: rgba(8, 7, 8, 0.42); border: 1px solid var(--plate-500); touch-action: none; }
 .bf-stick::before, .bf-stick::after { content: ''; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; border: solid var(--text-secondary); border-width: 2px 0 0 2px; }
 .bf-stick::before { left: 16px; transform: rotate(-45deg); }
 .bf-stick::after { right: 16px; transform: rotate(135deg); }
 .bf-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; background: rgba(214, 196, 168, 0.24); border: 1px solid var(--text-bright); }
-.bf-keys { position: absolute; left: max(12px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, var(--bf-key)); gap: 8px; touch-action: none; }
+.bf-keys { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, var(--bf-key)); gap: 8px; touch-action: none; }
 .bf-keys button { height: 58px; padding: 0; font-family: var(--font-display); font-size: var(--fs-small); color: var(--text-bright); background: rgba(8, 7, 8, 0.55); border: 1px solid var(--plate-500); touch-action: none; }
 .bf-keys .is-down { background: rgba(229, 155, 36, 0.5); }
 .bf-keys [data-key='burst'] { grid-column: 1; }

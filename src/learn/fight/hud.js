@@ -7,7 +7,7 @@ import { esc } from '../../ui/layout.js';
 import { COUNTER, threat, touches } from './sim.js';
 
 const KEY = { move: ['Move', 'A D'], jump: ['Jump', 'Space'], parry: ['Parry', 'E'], shoot: ['Shoot it down', 'Hold the button'], burst: ['Release', 'F'] };
-const THUMB = { move: 'Right pad', jump: 'Jump', parry: 'Parry', shoot: 'Blast', burst: 'Release' };
+const THUMB = { move: 'Left pad', jump: 'Jump', parry: 'Parry', shoot: 'Blast', burst: 'Release' };
 const RED = '#d8553f', AMBER = '#f0a637', PALE = '#f1e6d2', GREY = 'rgba(241,230,210,0.34)';
 const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const BOLT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
