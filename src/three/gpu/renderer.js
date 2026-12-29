@@ -32,6 +32,7 @@ import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
 import { isTouchPrimary } from '../tier.js';
 import { noteHitchCause } from '../hitch-log.js';
 import { warmDressed } from '../dissolve.js';
+import { stillAtIt } from '../arrivals.js';
 
 /**
  * Render targets drawn as the screen is (tone mapped and sRGB-encoded by each material): the scene pass of the
@@ -300,6 +301,27 @@ export function createRendererNow({
  * Wrapping `_beginPreCompile` / `_finishPreCompile` snapshots `contextNode` when the compile starts, rebinds it and
  * the pass's target for every item, and restores whatever was bound right before each slice instead of leaking the pass.
  */
+/**
+ * BEHIND THE LOADING PLATE, NO WAITING FOR THE NEXT FRAME. three builds for 8 ms and then waits until a frame has been drawn, so that an animation
+ * stays smooth: on a 60 Hz screen more than half of the time a world took to build was spent waiting. While the plate hides the scene there is no
+ * such animation, and the browser draws the plate itself between two tasks. three has no option for it: its wait is a `requestAnimationFrame`
+ * called straight after `_finishPreCompile`, and that one call is answered with a new task instead.
+ */
+const tasks = typeof MessageChannel === 'undefined' ? null : { port: new MessageChannel(), waiting: [] };
+if (tasks) {
+  tasks.port.port1.onmessage = () => tasks.waiting.shift()?.(performance.now());
+  tasks.port.port1.unref?.(); // Node, in the checks
+}
+function hurryNextYield() {
+  const frame = globalThis.requestAnimationFrame;
+  if (!tasks || typeof frame !== 'function' || frame.hurried) return;
+  const back = () => { if (globalThis.requestAnimationFrame === soon) globalThis.requestAnimationFrame = frame; };
+  const soon = cb => { back(); tasks.waiting.push(cb); tasks.port.port2.postMessage(0); return 0; };
+  soon.hurried = true;
+  globalThis.requestAnimationFrame = soon;
+  queueMicrotask(back);
+}
+
 export function installPreCompileContext(renderer) {
   if (!renderer?._beginPreCompile || !renderer?._finishPreCompile || renderer.userData?.preCompileContext) return;
   const origBegin = renderer._beginPreCompile.bind(renderer);
@@ -332,6 +354,7 @@ export function installPreCompileContext(renderer) {
       renderer.setMRT(prev.mrt);
       renderer.setRenderTarget(prev.rt, prev.face, prev.mip);
     }
+    if (!renderer.userData.compileOpening && renderer.userData.unseen?.()) hurryNextYield();
   };
   renderer.userData ??= {};
   renderer.userData.preCompileContext = true;
@@ -469,6 +492,45 @@ export function keepLinkingPrograms(backend) {
   backend.destroyPipeline = pipeline => { if (linking.has(pipeline)) gone.add(pipeline); else destroy(pipeline); };
 }
 
+/**
+ * THE SAME SHADER, WRITTEN THE SAME WAY EVERY TIME.
+ *
+ * A browser keeps the shaders it has compiled, from one visit to the next, and finds one again by its exact text. three writes the uniforms that all
+ * materials share (the camera, the lamps, the air) in the order of their nodes' numbers, and a node's number is how many nodes were made before it: by
+ * whichever world was visited first, whichever file loaded first, whatever changed in the last release. The lines were the same and their order was
+ * not, so a world flown to by another road, and every world after every release, was compiled from nothing: ten seconds instead of two or three.
+ *
+ * Here they stand in the order the first shader with that set of them names them, which its own code decides. Later shaders with the same set take the
+ * same order, so they go on sharing one buffer as three means them to. three's own function otherwise, line by line.
+ */
+export function installSteadyUniforms(renderer) {
+  const b = renderer?._bindings;
+  if (!b?.getSharedBindGroup || !b._sharedBindGroups || b.steady) return;
+  const orders = new Map();
+  b.getSharedBindGroup = function (bindGroup, renderContext = null) {
+    if (renderContext === null) renderContext = this.backend.renderer._currentRenderContext || this.backend.renderer;
+    let key = '';
+    for (const binding of bindGroup.bindings) {
+      if (!binding.isNodeUniformsGroup) { key += `${binding.nodeUniform.id},`; continue; }
+      const idOf = u => u.nodeUniform.node.id, set = binding.uniforms.map(idOf).sort((p, q) => p - q).join();
+      const order = orders.get(set);
+      if (!order) orders.set(set, new Map(binding.uniforms.map((u, i) => [idOf(u), i])));
+      else binding.uniforms.sort((p, q) => order.get(idOf(p)) - order.get(idOf(q)));
+      key += `${set};`;
+    }
+    let groups = this._sharedBindGroups.get(renderContext);
+    if (!groups) this._sharedBindGroups.set(renderContext, groups = new Map());
+    let shared = groups.get(key);
+    if (!shared) {
+      shared = this.has(bindGroup) ? bindGroup.clone() : bindGroup;
+      groups.set(key, shared);
+      Object.assign(this.get(shared), { renderContext, cacheKey: key });
+    }
+    return shared;
+  };
+  b.steady = true;
+}
+
 const MAX_PIPELINES_IN_FLIGHT = 4;
 const _now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -478,6 +540,7 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
   keepLinkingPrograms(backend);
   installNearFirst(renderer);
   installSendOnChange(renderer);
+  installSteadyUniforms(renderer);
   const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
   renderer.userData.smooth = st;
 
@@ -676,6 +739,15 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  * for the screen (other targets, the occlusion context). Built for the pass by default; `{ screen: true }` builds
  * what a plain draw to the screen uses (the voyage draws the world and the ship that way on the way down).
  *
+ * `{ background: true }` is for what may be wanted later: a few objects at a time with a rest between, and anything else asked for goes first.
+ *
+ * `{ fading: false }` leaves out the second material a thing wears while it dissolves into another copy (dissolve.js), `{ fading: 'only' }` builds
+ * just those: a world is whole without them, and until they are there the change is made at once.
+ *
+ * `{ fresh: true }` leaves out what has been built for the same picture before and has not changed since.
+ *
+ * `{ borrow: true }`: `root` stands in another scene, and is lent to this one for the moment each build needs.
+ *
  * `{ into: mirror }` builds for a mirror's picture (gpu/mirror.js), which is a third build.
  *
  * ONE SLICE AT A TIME, ONE WARM-UP AT A TIME. Each `compileAsync` keeps up to 16 GPU pipelines compiling at once.
@@ -690,7 +762,7 @@ const warmQueues = new WeakMap();
 function getWarmQueue(renderer) {
   let q = warmQueues.get(renderer);
   if (!q) {
-    q = { running: false, items: [] };
+    q = { running: false, items: [], background: false };
     warmQueues.set(renderer, q);
   }
   return q;
@@ -701,6 +773,7 @@ function pumpWarmQueue(q) {
   const next = q.items.shift();
   if (!next) return;
   q.running = true;
+  q.background = Boolean(next.opts.background);
   warmCompileNow(next.renderer, next.scene, next.camera, next.root, next.opts)
     .catch(() => {})
     .finally(() => {
@@ -722,27 +795,64 @@ export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   });
 }
 
+/** Are shaders being built that something is waiting for (not a warm-up in the background)? */
+export function buildingShaders(renderer) {
+  const q = renderer && warmQueues.get(renderer);
+  return Boolean(q?.running && (!q.background || q.items.length));
+}
+
 /**
  * A world still building its last corners in the background is hundreds of objects long, and a bench asked for
  * meanwhile used to wait behind all of them. Between two slices the long one stands aside for it.
  */
-async function letPriorityPass(renderer) {
-  const { items } = getWarmQueue(renderer);
-  while (items[0]?.opts.priority) {
+async function letPriorityPass(renderer, anyone = false) {
+  const q = getWarmQueue(renderer), { items } = q;
+  while (items.length && (anyone || items[0].opts.priority)) {
     const it = items.shift();
+    q.background = Boolean(it.opts.background);
     await warmCompileNow(it.renderer, it.scene, it.camera, it.root, it.opts).catch(() => {});
     it.resolve();
   }
+  q.background = anyone;
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { slice = 16, screen = false, hidden = false, priority = false, into = null } = {}) {
+/**
+ * Every slice walks the whole scene and then waits for its last pipeline, so a world in slices of 16 spent most of its time waiting: a hundred
+ * milliseconds a slice, sixty slices. three itself hands the page back every few milliseconds inside a slice and never has more than 16
+ * pipelines compiling, so a slice is only as short as something urgent can wait (`letPriorityPass`).
+ */
+const SLICE = 192;
+/** Between two slices of a warm-up in the background, so the walk it runs behind stays smooth. */
+const BACKGROUND_REST_MS = 120;
+
+/**
+ * What was built for a picture (the pass, the screen, a mirror) and has not changed since: a world is swept twice, the second time for what came
+ * in the meantime, and going through the nine hundred things that were there already took three three-quarters of a second.
+ */
+const builtFor = new WeakMap(); // renderer -> picture -> object -> what it wore when it was built
+function wears(o, light) {
+  let s = `${light}|${o.geometry?.uuid}|${o.receiveShadow ? 1 : 0}${o.castShadow ? 1 : 0}`;
+  for (const m of [].concat(o.material)) s += m ? `|${m.uuid}:${m.version}` : '|';
+  return s;
+}
+/** What the whole scene's shaders depend on: its lamps, its sky, its air. */
+function lightOf(scene) {
+  let s = `${scene.environment?.uuid}:${scene.environment?.version}:${scene.fogNode?.uuid || Boolean(scene.fog)}:${scene.environmentNode?.uuid}`;
+  scene.traverseVisible(o => { if (o.isLight) s += `:${o.id}${o.castShadow ? 's' : ''}`; });
+  return s;
+}
+
+async function warmCompileNow(renderer, scene, camera, root, { background = false, slice = background ? 4 : SLICE, screen = false, hidden = false, priority = false, into = null, fading = true, fresh = false, borrow = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
   // Put a root that is not in a scene in this one while it is built (a crew body still loading, a ship shell).
   let host = root;
   while (host.parent) host = host.parent;
-  const borrowed = host !== scene && !root.parent ? root : null;
+  let owner = null; // where it stands at the moment, which may have been taken down since
+  const borrowed = host !== scene && (borrow || !root.parent) ? root : null;
+  const lend = () => { owner = borrowed.parent; scene.add(borrowed); };
+  const giveBack = () => { if (owner) owner.add(borrowed); else scene.remove(borrowed); };
   if (host !== scene && !borrowed) return renderer.compileAsync(root, camera, scene).catch(() => {});
   // The world's own air and roof shade go into a material's shader. A world gives them to what came late (a bench, a body) every tenth frame, which
   // threw away the shader built here a moment before and left the thing missing while it was built again: they go on first.
@@ -757,27 +867,40 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
     if (isDrawn(o)) targets.push(o);
     for (const c of o.children) walk(c);
   };
-  if (borrowed) scene.add(borrowed);
+  if (borrowed) lend();
   const rootWasVisible = root.visible;
   root.visible = true;
   walk(root);
-  if (borrowed) scene.remove(borrowed);
+  if (borrowed) giveBack();
   root.visible = rootWasVisible;
 
   // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
   // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
   renderer.getDrawingBufferSize?.(_warmSize);
   const usePost = !screen && !into && Boolean(renderer.userData?.enterPostPass);
+  const picture = into?.target || (usePost ? 'pass' : 'screen'), light = lightOf(scene);
+  let built = builtFor.get(renderer); if (!built) builtFor.set(renderer, built = new Map());
+  if (!built.has(picture)) built.set(picture, new WeakMap());
+  const was = built.get(picture);
+  if (fresh) for (let i = targets.length - 1; i >= 0; i--) if (was.get(targets[i]) === wears(targets[i], light)) targets.splice(i, 1);
   // What dissolves into another copy (dissolve.js) wears a second material for that moment: built after the rest.
-  const groups = [targets, targets.filter(o => o.userData.willFade)];
+  const groups = [fading === 'only' ? [] : targets, fading ? targets.filter(o => o.userData.willFade) : []];
+  // Read by tools/perf-load.mjs: what the wait for a world is spent on (`ms` is null while it is still being built).
+  const t0 = _now(), log = ((renderer.userData ||= {}).warmLog ||= []);
+  const entry = { of: scene.name || root.name || 'scene', part: root === scene ? 'all' : root.name || 'part', build: into ? 'mirror' : usePost ? 'pass' : 'screen', objects: groups[0].length, fading: groups[1].length, done: 0, at: Math.round(t0), ms: null };
+  log.push(entry);
+  if (log.length > 60) log.shift();
 
   for (const group of groups) {
     for (let i = 0; i < group.length; i += slice) {
       if (scene.userData.takenDown) return;
-      const batch = group.slice(i, i + slice);
+      let batch = group.slice(i, i + slice);
+      // A long background build may have been overtaken by one that was waited for.
+      if (fresh && group === groups[0]) { batch = batch.filter(o => was.get(o) !== wears(o, light)); if (!batch.length) continue; }
+      if (group === groups[0]) for (const o of batch) was.set(o, wears(o, light));
       const keep = new Set();
       for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
-      if (borrowed) scene.add(borrowed);
+      if (borrowed) lend();
       const hiddenNow = [];
       const culled = [];
       const shownNow = [];
@@ -794,13 +917,15 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
       const empty = batch.filter(o => o.isInstancedMesh && o.count === 0);
       for (const o of empty) o.count = 1;
       for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
-      const undress = group === targets ? null : warmDressed(batch);
+      const undress = group === groups[0] ? null : warmDressed(batch);
       // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
       const leavePass = (into ? into.enter(renderer) : usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
       let done;
       try {
+        renderer.userData.compileOpening = true;
         done = renderer.compileAsync(scene, camera).catch(() => {});
       } finally {
+        renderer.userData.compileOpening = false;
         // Item 0 suspends inside getForRenderAsync while _precompilationState is still open; update its saved
         // restore target after leavePass() so _finishPreCompile restores the screen instead of the pass.
         const open = renderer._precompilationState;
@@ -820,13 +945,17 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
         for (const o of empty) o.count = 0;
         undress?.();
         root.visible = rootWasVisible;
-        if (borrowed) scene.remove(borrowed);
+        if (borrowed) giveBack();
       }
       await done;
-      if (!priority) await letPriorityPass(renderer);
-      if (i + slice < group.length) await new Promise(r => setTimeout(r, 0));
+      entry.done += batch.length;
+      if (undress && usePost) for (const o of batch) o.userData.fadeBuilt = true;
+      stillAtIt();
+      if (!priority) await letPriorityPass(renderer, background);
+      if (i + slice < group.length) await new Promise(r => setTimeout(r, background ? BACKGROUND_REST_MS : 0));
     }
   }
+  entry.ms = Math.round(_now() - t0);
 }
 
 /**
@@ -839,6 +968,8 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
  * Render targets, depth, video and textures with no image yet are left to be sent when they are drawn.
  */
 const UPLOAD_TEXELS_PER_FRAME = 2.1e6;
+/** Behind the loading plate, where no frame of the scene is waiting: this many times as much. */
+const UPLOAD_UNSEEN = 3;
 const uploadQueues = new WeakMap();
 
 function pumpUploadQueue(renderer, q) {
@@ -851,7 +982,7 @@ function pumpUploadQueue(renderer, q) {
   }
   q.scheduled = true;
   const step = () => {
-    let budget = UPLOAD_TEXELS_PER_FRAME;
+    let budget = UPLOAD_TEXELS_PER_FRAME * (renderer.userData?.unseen?.() ? UPLOAD_UNSEEN : 1);
     while (q.items.length && budget > 0) {
       const t = q.items.shift();
       const w = t.image?.width || 1, h = t.image?.height || 1;

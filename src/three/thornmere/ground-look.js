@@ -17,7 +17,7 @@ import * as THREE from 'three';
 import {
   float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraPosition, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select, step, fract, dot, screenCoordinate
 } from 'three/tsl';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, ownNumbers } from '../gpu/patch.js';
 import { surfaceNormalWorld, noise127, optionalAttribute } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { TAR_LEVEL } from './site-plan.js';
@@ -82,6 +82,7 @@ function layer(name, p, k) {
 export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = true, mirror = null } = {}) {
   if (!material || material.userData.groundLook) return material;
   material.userData.groundLook = true;
+  const own = ownNumbers(material, 'groundlook', { lift, moss, litter });
   let made = null;
   const look = () => made || (made = (() => {
     const w = positionWorld, N = surfaceNormalWorld().toVar();
@@ -100,8 +101,8 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
     // How much of each would like to lie here.
     // The plan's drifts (terrain.js `groundCover`, which the grass grows by as well), their edges broken up by the finer noise.
     const ragged = n2.sub(0.5).mul(0.5).add(n3.sub(0.5).mul(0.35));
-    const wantL = smoothstep(0.2, 0.75, trod.w.add(ragged)).mul(litter);
-    const wantG = smoothstep(0.25, 0.75, trod.z.add(ragged)).mul(smoothstep(0.02, 0.12, trod.z)).mul(smoothstep(0.5, 0.75, up)).mul(moss);
+    const wantL = smoothstep(0.2, 0.75, trod.w.add(ragged)).mul(own.litter);
+    const wantG = smoothstep(0.25, 0.75, trod.z.add(ragged)).mul(smoothstep(0.02, 0.12, trod.z)).mul(smoothstep(0.5, 0.75, up)).mul(own.moss);
     const SHARP = 0.22;
     const wM = M.h.mul(0.55).add(0.35).toVar(), wL = L.h.mul(0.35).add(wantL.mul(1.25)).sub(0.12).toVar(), wG = G.h.mul(0.45).add(wantG.mul(1.45)).sub(0.12).toVar();
     const top = max(wM, max(wL, wG)).sub(SHARP).toVar();
@@ -125,13 +126,13 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
   })());
   addPatch(material, {
     key: 'groundlook',
-    share: `${lift}:${moss}:${litter}:${rain}:${Boolean(mirror)}`,
+    share: `${rain}:${Boolean(mirror)}`,
     setup() { made = null; },
     color: c => {
       const k = look();
       // Under water the ground is seen through a hand's depth of brown rain.
       const wet = k.col.mul(mix(float(1), float(0.46), k.damp)).toVar();
-      return vec4(mix(wet, wet.mul(vec3(0.52, 0.47, 0.4)), k.pool).mul(lift), c.a);
+      return vec4(mix(wet, wet.mul(vec3(0.52, 0.47, 0.4)), k.pool).mul(own.lift), c.a);
     },
     roughness: () => {
       const k = look();

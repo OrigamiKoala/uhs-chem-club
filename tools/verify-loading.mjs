@@ -88,7 +88,7 @@ if (!/onLaunch:[\s\S]{0,300}runWithLoading/.test(router)) fail('src/router.js: l
 
 const stage = read('src/three/stage.js');
 if (!/skipRefresh\(now(?:,\s*[^)]+)?\)\) return;[\s\S]{0,80}noteStageFrame\(drawsSettled\(this\.renderer\)\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
-if (!/holdLoading\(warmCompile\(r, /.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until shaders are compiled.');
+if (!/if \(!flown\) \{\s*holdLoading\(world\.madeWhole\);/.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until a world walked onto is whole.');
 if (/this\.camera\.add\(\s*this\.cameraLight\s*\)/.test(stage)) fail('src/three/stage.js: cameraLight must live on shipScene, never on this.camera, or disembarking carries a PointLight into world.scene and recompiles every shader.');
 
 const learnQuest = read('src/screens/learn-quest.js');
@@ -96,6 +96,8 @@ if (!/holdLoading\(loadQuestModule\(quest\)[\s\S]{0,1400}warmActiveQuest/.test(l
 
 const voyage = read('src/three/voyage.js');
 if (!/this\.state === 'flight'[\s\S]{0,60}!isLoading\(\)/.test(voyage)) fail('src/three/voyage.js: update() must hold the flight timeline while the loading plate is up so takeoff never plays behind it.');
+
+if ((voyage.match(/this\._readyAll\(\);/g) || []).length !== 3 || !/_readyAll\(\) \{[\s\S]{0,900}to\.madeWhole\);[\s\S]{0,600}beginLoading\(\);\s*Promise\.all\(waits\)\.then\(end, end\)/.test(voyage) || !/name: 'spool'[\s\S]{0,120}enter\(\) \{ self\._makeAhead\(\);/.test(voyage)) fail('src/three/voyage.js: every flight, first, onward or turned round in the jump, must hold the plate until the world ahead is whole (_readyAll; tools/verify-voyage-load.mjs).');
 
 /* ----------------------------------------------------- 3. plate timing */
 

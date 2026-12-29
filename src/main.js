@@ -6,7 +6,7 @@ import { api } from './api.js';
 import { session, levelProgress } from './session.js';
 import { stage } from './three/stage.js';
 import { tierManager } from './three/tier.js';
-import { Router } from './router.js';
+import { Router, isWalkableLearnRoute } from './router.js';
 import { soundscape } from './audio/soundscape.js';
 import { setBenchHost } from './learn/engine/bench-host.js';
 import { gameMode } from './game-mode.js';
@@ -16,6 +16,7 @@ import { initPwa } from './pwa-install.js';
 import { sync } from './sync.js';
 import { initAnalytics } from './analytics.js';
 import { beginLoading, afterPaint } from './ui/loading-screen.js';
+import { reelMoving } from './ui/landing-reel.js';
 import { unreadInboxCount, inboxMetaForQuest } from './npc/inbox-index.js';
 
 /** Guild liveries, keyed by team id. Legacy ids are aliased in session.js. */
@@ -50,15 +51,18 @@ async function bootstrapApp() {
   initPwa();
 
   // Canvas text (bench cards, plaques, the mat's words) is painted once into a texture and kept: a face that is not loaded
-  // yet is painted in the browser's fallback and stays that way. A canvas never asks for a font, so ask for them here.
-  try {
+  // yet is painted in the browser's fallback and stays that way. A canvas never asks for a font, so ask for them here. The landing
+  // and sign-in pages have no canvas text: there, the video behind them comes first.
+  reelMoving().then(() => {
     for (const f of ['400 16px "Quantico"', '700 16px "Quantico"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '700 16px "JetBrains Mono"']) document.fonts?.load(f);
-  } catch (e) { /* no FontFaceSet: the fallback face */ }
+  }).catch(() => { /* no FontFaceSet: the fallback face */ });
 
   // 1. Initialize 3D Engine (deferred on signed-out landing so the page is interactive immediately;
   //    #webgl-canvas is hidden on .m-landing anyway, and the router starts the stage when leaving it).
   const initialHash = (window.location.hash || '#/').split('?')[0];
   const isSignedOutLanding = !session.token && (initialHash === '#/' || initialHash === '#' || initialHash === '#/landing');
+  // Opened on a world: the ship's shaders come after the world's (stage.js _buildStage).
+  stage.shipLater = Boolean(session.token) && isWalkableLearnRoute(initialHash.slice(1));
   if (isSignedOutLanding) stage.init({ defer: true });
   else stage.init();
 

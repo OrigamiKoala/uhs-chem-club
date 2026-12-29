@@ -111,8 +111,8 @@ for (const id of todo) {
   const mp4 = path.join(VIDEO_DIR, `${id}.mp4`);
   await run('ffmpeg', ['-y', '-r', String(FPS), '-f', 'concat', '-safe', '0', '-i', list, '-filter_complex', glow, '-map', '[v]', '-r', String(FPS), '-frames:v', String(total),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-aq-mode', '3', '-pix_fmt', 'yuv420p', '-force_key_frames', starts.map(f => (f / FPS).toFixed(4)).join(','), '-movflags', '+faststart', mp4]);
-  // The poster is what shows while the video loads.
-  await run('ffmpeg', ['-y', '-ss', '0.9', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(VIDEO_DIR, `${id}.jpg`)]);
+  // The poster lies under the video until it has drawn: its very first frame, so that nothing jumps when it does.
+  await run('ffmpeg', ['-y', '-i', mp4, '-frames:v', '1', '-q:v', '5', path.join(VIDEO_DIR, `${id}.jpg`)]);
   const stamps = readStamps();
   stamps[id] = stamp;
   fs.writeFileSync(STAMPS, JSON.stringify(Object.fromEntries(Object.keys(FILMS).filter(k => stamps[k]).map(k => [k, stamps[k]])), null, 1) + '\n');

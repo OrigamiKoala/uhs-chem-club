@@ -92,7 +92,7 @@ export class LevelMirror {
    * Build what this mirror shows before it is looked at. Its picture is a build of its own (another target, no post effects), and was only made
    * when water first came into view: the reflection then filled in over a couple of seconds, a ship and a roof at a time.
    */
-  warm(renderer, scene, camera) { return warmCompile(renderer, scene, camera, scene, { hidden: true, into: this }); }
+  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, fading: false, ...opts, into: this }); }
 
   draw(renderer, scene, camera) {
     if (!renderer || this.drawing) return;
@@ -162,6 +162,18 @@ export class StillMirror {
     this.camera.position.copy(at);
   }
 
+  /** Bind the picture as `draw` does (`warmCompile`'s `into`); returns what puts everything back. */
+  enter(renderer) {
+    const rt = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel(), mrt = renderer.getMRT(), ctx = renderer.contextNode;
+    renderer.setMRT(null);
+    if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
+    renderer.setRenderTarget(this.target, this.face, 0);
+    return () => { renderer.setRenderTarget(rt, face, level); renderer.setMRT(mrt); renderer.contextNode = ctx; };
+  }
+
+  /** Build everything it is about to show: left to the drawing, a few shaders a frame, it went round for seconds. */
+  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, fading: false, ...opts, into: this }); }
+
   /** The finished picture, ready to be an `envMap`. */
   get texture() { return this.blurred?.texture; }
 
@@ -171,19 +183,16 @@ export class StillMirror {
     if (c.coordinateSystem !== renderer.coordinateSystem) { c.coordinateSystem = renderer.coordinateSystem; c.updateCoordinateSystem(); }
     c.updateMatrixWorld(true);
     const hidden = this.hide().filter(o => o && o.visible); for (const o of hidden) o.visible = false;
-    const rt = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel(), mrt = renderer.getMRT(), ctx = renderer.contextNode, clear = renderer.autoClear;
+    const clear = renderer.autoClear, leave = this.enter(renderer);
     try {
-      renderer.setMRT(null);
-      if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
       renderer.autoClear = true;
-      renderer.setRenderTarget(this.target, this.face, 0);
       renderer.render(scene, c.children[this.face]);
       // The last face of the last round: blurred for rough surfaces here, between frames (three would do it inside the frame's own pass, at its targets).
       if (this.face === 5 && (this.calm >= 1 && drawsSettled(renderer) || this.round >= 40)) {
         const gen = new PMREMGenerator(renderer); this.blurred = gen.fromCubemap(this.target.texture); gen.dispose(); this.done = true;
       }
     } finally {
-      renderer.setRenderTarget(rt, face, level); renderer.setMRT(mrt); renderer.contextNode = ctx; renderer.autoClear = clear;
+      leave(); renderer.autoClear = clear;
       for (const o of hidden) o.visible = true;
     }
     if (this.done) { this.target.dispose(); return true; }

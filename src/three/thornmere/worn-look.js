@@ -5,25 +5,26 @@
  */
 
 import { float, vec2, vec3, vec4, positionLocal, positionWorld, normalLocal, normalize, mix, smoothstep, clamp, fract, abs } from 'three/tsl';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, ownNumbers } from '../gpu/patch.js';
 import { wvN } from '../gpu/tsl-lib.js';
 
 /** `mud` how much of it, `chips` how much paint has gone, `low` the height (m, in the thing's own frame) the mud has splashed up to. */
 export function wornLook(material, { mud = 0.5, chips = 0.5, low = 0.6 } = {}) {
   if (!material?.isMeshStandardMaterial || material.map || material.transparent && material.opacity < 0.85 || material.userData.wornLook) return material;
   material.userData.wornLook = true;
+  const own = ownNumbers(material, 'wornlook', { mud, chips, low });
   let made = null;
   const look = () => made || (made = (() => {
     const p = positionLocal, n1 = wvN(p.mul(1.9)).toVar(), n2 = wvN(p.mul(7.3).add(5)).toVar(), n3 = wvN(p.mul(31).add(2)).toVar(), n4 = wvN(p.mul(96)).toVar();
     const up = clamp(normalLocal.y, 0, 1);
-    const splash = float(1).sub(smoothstep(low * 0.25, low, p.y.add(n2.sub(0.5).mul(low * 0.7))));
-    const dirt = clamp(smoothstep(0.42, 0.8, n2.mul(0.5).add(n3.mul(0.3)).add(up.mul(0.24)).add(splash.mul(0.36))).mul(mud * 1.5), 0, 0.92).toVar();
-    const chip = smoothstep(0.66, 0.7, n3.mul(0.55).add(n1.mul(0.3)).add(n4.mul(0.15))).mul(chips).toVar();
+    const splash = float(1).sub(smoothstep(own.low.mul(0.25), own.low, p.y.add(n2.sub(0.5).mul(own.low.mul(0.7)))));
+    const dirt = clamp(smoothstep(0.42, 0.8, n2.mul(0.5).add(n3.mul(0.3)).add(up.mul(0.24)).add(splash.mul(0.36))).mul(own.mud.mul(1.5)), 0, 0.92).toVar();
+    const chip = smoothstep(0.66, 0.7, n3.mul(0.55).add(n1.mul(0.3)).add(n4.mul(0.15))).mul(own.chips).toVar();
     const worn = n1.mul(0.26).add(n2.mul(0.2)).add(n4.mul(0.1)).add(0.68).toVar();
     return { dirt, chip, worn, n3, n4 };
   })());
   addPatch(material, {
-    key: 'wornlook', share: `${mud}:${chips}:${low}:${material.transparent}`,
+    key: 'wornlook', share: `${material.transparent}`,
     setup() { made = null; },
     color: c => { const k = look(); return vec4(mix(mix(c.rgb.mul(k.worn), vec3(0.085, 0.062, 0.045).mul(k.n4.add(0.6)), k.chip), vec3(0.074, 0.06, 0.045).mul(k.n3.mul(0.6).add(0.7)), k.dirt), c.a); },
     roughness: r => { const k = look(); return clamp(mix(r.add(k.n3.sub(0.4).mul(0.28)), float(0.88), k.dirt.max(k.chip.mul(0.7))), 0.05, 1); },

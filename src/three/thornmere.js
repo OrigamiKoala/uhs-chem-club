@@ -17,7 +17,6 @@
  *   bounds, offLimits(x, z, r), vehicle, aimTargets(), settle(x, z)
  */
 
-import { holdLoading } from '../ui/loading-screen.js';
 import * as THREE from 'three';
 import thornmereData from './world-data/thornmere.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
@@ -208,8 +207,10 @@ export class ThornmereWorld {
     M.catwalk = buildMaterial(haulRoad({ size: texSize(512), seed: 13 }), { repeat: 3, roughness: 1.0 });
 
     // Bark: a 2.15 m tile (the photographed willow's). The procedural ribs are its lower-tier look.
-    const bark = (tint, seed, repeat = 1 / 2.15) => {
-      const m = buildMaterial(ribbedBark({ size: texSize(512), seed, tint }), { repeat, roughness: 1.0 });
+    // Where the photographs come (`initPacks`) nobody sees it, and it is painted at half the size: ten of them took a second and a half.
+    const photographed = this.t4 && packsAvailable(this.renderer);
+    const bark = (tint, seed, repeat = 1 / 2.15, standIn = photographed) => {
+      const m = buildMaterial(ribbedBark({ size: texSize(512) / (standIn ? 2 : 1), seed, tint }), { repeat, roughness: 1.0 });
       m.normalScale.set(1.4, 1.4);
       m.aoMapIntensity = 0.9;
       return m;
@@ -265,7 +266,7 @@ export class ThornmereWorld {
     M.brick = M.brickwork;
     M.sheet = buildMaterial(ribbedSheet({ size: texSize(512), seed: 67, paint: '#77766e', rust: '#6e4630', weather: 0.7 }), { repeat: 1 / 1.8, roughness: 1.0 });
     // Rope and sacking: coarse, dry, no two lengths one tone.
-    M.sack = bark(['#30291f', '#5d503c', '#786a51'], 37, 1 / 0.3);
+    M.sack = bark(['#30291f', '#5d503c', '#786a51'], 37, 1 / 0.3, false);
     M.sack.normalScale.set(0.8, 0.8);
     M.canvas = buildMaterial(sailcloth({ size: texSize(512) }), { repeat: 14, roughness: 1.0, vertexColors: true });
     // Old panes seen from inside a hall, with the day behind them: soot-streaked, brighter in the middle of each.
@@ -484,7 +485,7 @@ export class ThornmereWorld {
     if (rich) {
       this.mirror.hide = () => [tar, ...this.unmirrored];
       tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin, still: regionOf('s4-stereo') }));
-      this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.seen(camera); this.mirror.draw(renderer, this.scene, camera); this.lookInVault(renderer, camera); leafNoise.value = step; };
+      this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.seen(camera); this.mirror.draw(renderer, this.scene, camera); if (!this.picturesWait) this.takePictures(renderer, camera); leafNoise.value = step; };
     }
     this.scene.add(tar);
     if (!real) this.scene.add(buildPools(this.ctx));
@@ -497,23 +498,43 @@ export class ThornmereWorld {
     this.undergrowth?.look(this.sight, turned);
   }
 
-  /** The polished plates in the mirror vault (site 3) show the place round them, photographed once as the player arrives, under the loading plate: taken as they came near, the plates were seen to change. */
-  lookInVault(renderer, camera) {
-    if (this.vault?.done) return;
+  /**
+   * The polished plates in the mirror vault (site 3) show the place round them, photographed once, a face a call; true when it is done. The
+   * stage takes it before the world is shown (`picturesWait`): taken as the player came near, the plates were seen to change, and taken as
+   * the ship came down, the whole world was drawn a second time in the frames that had least to spare.
+   */
+  takePictures(renderer, camera) {
+    if (!this.mirror || this.vault?.done) return true;
+    if (!this.vault) this.warmPictures(renderer, camera);
+    if (!this.vault.warmed) return false;
+    // A face a frame, all six behind the loading plate.
+    for (let faces = renderer.userData?.unseen?.() ? 6 : 1; faces > 0; faces--) if (this.photograph(renderer, camera)) return true;
+    return false;
+  }
+
+  /** The shaders the photograph is drawn with (stage.js asks for them with the world's own). */
+  warmPictures(renderer, camera, opts = {}) {
+    if (!this.mirror || this.vault?.done) return null;
     if (!this.vault) {
       const plan = HOST_PLAN['site-3'];
-      holdLoading(new Promise(done => { this._vaultShown = done; }));
       const [x, z] = hostToWorld(plan, 1.6, ROOM.cz - 4.2), panes = [];
       this.scene.traverse(o => { if (o.isMesh && o.material === this.M.mirror) panes.push(o); });
       this.vault = this.own(new StillMirror({ at: new THREE.Vector3(x, this.getTerrainHeight(x, z) + 1.9, z), hide: () => panes }));
     }
+    return this.vault.warm(renderer, this.scene, camera, opts).finally(() => { this.vault.warmed = true; });
+  }
+
+  /** One face of it; true when it is done. */
+  photograph(renderer, camera) {
     // It looks every way at once, so nothing may be left out while it does.
     this.sight.all = this.forest.stale = true;
-    if (!this.vault.draw(renderer, this.scene)) return;
-    this.sight.all = false;
+    this.seen(camera);
+    const done = this.vault.draw(renderer, this.scene);
+    this.sight.all = false; this.forest.stale = true;
+    if (!done) return false;
     Object.assign(this.M.mirror, { envMap: this.vault.texture, envMapIntensity: 1, roughness: 0.03 });
     this.M.mirror.needsUpdate = true;
-    this._vaultShown();
+    return true;
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */
@@ -745,7 +766,6 @@ export class ThornmereWorld {
   }
 
   dispose() {
-    this._vaultShown?.();
     this._disposed = true;
     this.mirror?.dispose();
     this.vehicle.dispose();

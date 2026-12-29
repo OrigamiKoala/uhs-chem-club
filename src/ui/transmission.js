@@ -8,9 +8,13 @@
 
 import { soundscape } from '../audio/soundscape.js';
 import { mountPixelCanvas } from '../pixel/player.js';
-import { loopHtml } from './loop-video.js';
+import { loopHtml, readyLoops } from './loop-video.js';
+import { afterLoading } from './loading-screen.js';
 import { tierManager } from '../three/tier.js';
 import { hasMath, renderMath, stripMath } from './math.js';
+
+// Every debrief opens on Vess, and each step of one makes the portrait afresh: its first picture is here before the first of them.
+if (typeof document !== 'undefined') afterLoading().then(() => { if (tierManager.is3D()) readyLoops(['vess-idle', 'vess-talk']); });
 
 export function createTransmissionElement(opts = {}) {
   const {

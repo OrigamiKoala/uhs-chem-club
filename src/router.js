@@ -201,7 +201,7 @@ function isLearnQuestRoute(raw) {
  * the ship: both routes live on the same planet, so the world scene is kept and
  * only the camera moves.
  */
-function isWalkableLearnRoute(raw) {
+export function isWalkableLearnRoute(raw) {
   const m = matchParamRoute(raw);
   if (!m) return false;
   return canWalk(m.params.worldId);
@@ -386,8 +386,7 @@ export class Router {
         isPreLaunch: true,
         onLaunch: () => {
           // Fetching and building the destination is the slow part of launching: do it under the loading plate.
-          if (stage.hasWorld(target.key)) this._executeVoyage(target, raw);
-          else runWithLoading(() => stage.loadWorld(target.key).then(() => this._executeVoyage(target, raw)));
+          runWithLoading(() => stage.loadWorld(target.key).then(() => this._executeVoyage(target, raw)));
         },
         onClose: () => {
           try { history.replaceState(null, '', prevHash); } catch (e) {}
@@ -509,6 +508,7 @@ export class Router {
     if (routeDef.screen && !routeDef.screen.fn) waits.push(routeDef.screen.load());
     // If boot deferred the 3D stage on a signed-out landing screen, start it now under the loading plate.
     if (tierManager.is3D() && !stage.renderer && (session.token || !DEFER_STAGE_ROUTES.has(raw))) {
+      stage.shipLater = Boolean(params?.worldId && routeDef.pattern?.[0] === 'learn' && canWalk(params.worldId));
       stage.init();
       if (stage.ready) waits.push(stage.ready);
     }

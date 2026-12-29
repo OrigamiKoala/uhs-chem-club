@@ -856,6 +856,11 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   display: block;
 }
 
+/* A video lies clear over a still of its own first frame until it has drawn one (src/ui/first-frame.js). */
+video.waits-for-frame { opacity: 0 !important; }
+.video-still { pointer-events: none; }
+.panel-banner .video-still + video { position: absolute; inset: 0; }
+
 /* Landing page cinematic photo backdrop and title copy */
 html:has(.m-landing),
 body:has(.m-landing),

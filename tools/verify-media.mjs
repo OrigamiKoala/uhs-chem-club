@@ -186,6 +186,28 @@ if (!/is3D\(\)\) return loopHtml\(/.test(layout)) fail('src/ui/layout.js: at 3D 
 if (!/tierManager\.subscribe/.test(layout)) fail('src/ui/layout.js: a page top must change form when 3D is switched');
 for (const id of ['vess-talk', 'vess-idle']) if (!vess.includes(`loopHtml('${id}'`)) fail(`src/ui/transmission.js: Vess is not the video "${id}" at 3D On`);
 
+// 6. No video is seen before it has a picture (src/ui/first-frame.js): each lies clear over a still of its own first frame, and none
+// leans on `poster`, which the browser takes down before there is a frame to show.
+for (const f of ALLOWED_VIDEO_FILES) {
+  const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const [tag] of text.matchAll(/<video\b[^>]*>/g)) {
+    if (!/class="[^"]*\bwaits-for-frame\b/.test(tag)) fail(`${f}: its video is not \`waits-for-frame\`, so it is black until its first frame is decoded`);
+    if (/\bposter=/.test(tag)) fail(`${f}: \`poster\` is taken down before the first frame is drawn; lay the video over stillHtml()`);
+  }
+  if (!/stillHtml\(/.test(text) || !/showWhenDrawn\(/.test(text)) fail(`${f}: its video needs stillHtml() under it and showWhenDrawn() on it (src/ui/first-frame.js)`);
+}
+if (!/video\.waits-for-frame\s*\{[^}]*opacity:\s*0/.test(src('styles/main.css'))) fail('src/styles/main.css: a video that has not drawn yet must be clear');
+{
+  const { showWhenDrawn } = await import('../src/ui/first-frame.js');
+  const set = new Set(['waits-for-frame']), on = {}; let framed = null;
+  const v = { dataset: {}, readyState: 0, currentTime: 0, seeking: false, paused: false, classList: { remove: c => set.delete(c) }, requestVideoFrameCallback: fn => { framed = fn; }, addEventListener: (k, fn) => { on[k] = fn; }, removeEventListener: k => { delete on[k]; } };
+  showWhenDrawn(v);
+  on.timeupdate();
+  if (!set.has('waits-for-frame')) fail('first-frame.js shows a video that has no frame yet');
+  framed();
+  if (set.has('waits-for-frame')) fail('first-frame.js leaves a video clear after it has drawn');
+}
+
 if (failures === 0) {
   ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; no video but the ${VIDEOS.size} briefing films and page loops; ${tops} page tops are video at 3D On`);
 }

@@ -42,6 +42,9 @@ export function expect(promise, what = 'something') {
   return promise;
 }
 
+/** Something is still being done for what is to come (a shader was built): whoever waits goes on waiting. */
+export function stillAtIt() { lastArrival = now(); for (const fn of listeners) fn(); }
+
 /** How many things are still to come. */
 export const expected = () => waiting;
 

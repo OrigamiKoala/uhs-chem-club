@@ -379,7 +379,7 @@ console.log('\nphone: nothing stalls the walk');
       check(built.has(shown) && !built.has(item) && !built.has(inGroup), 'off a phone hidden objects stay unbuilt, as before');
     }
   }
-  check(/warmCompile\(r, world\.scene, this\.camera, world\.scene, \{ hidden: true \}\)/.test(stageSrc),
+  check(/const build = \(root, opts = \{\}\) => warmCompile\(r, world\.scene, this\.camera, root, \{ hidden: true, fading: false, \.\.\.opts \}\)/.test(stageSrc) && /const all = \(opts = \{\}\) => Promise\.all\(\[build\(world\.scene, opts\)/.test(stageSrc),
     'stage.js warmWorld builds hidden objects, on every device');
 
   // 4. Nothing on the page is laid out again on every frame or every finger move while walking on a phone.
@@ -412,6 +412,28 @@ console.log('\nphone: nothing stalls the walk');
   const fpsSrc = fs.readFileSync(path.join(ROOT, 'src/three/fps-controls.js'), 'utf8');
   check(/if \(this\.promptText !== text\)/.test(fpsSrc), 'fps-controls.js showPrompt writes the prompt only when its text changes');
   check(!/lockLandscape|orientation\.lock/.test(stageSrc), 'stage.js never asks the browser to turn or lock the screen (the game works either way up)');
+}
+
+// 14. A shader is written the same way every time, or the browser cannot find the one it compiled on the last visit (gpu/renderer.js).
+{
+  const { installSteadyUniforms } = await import('../src/three/gpu/renderer.js');
+  const { default: Bindings } = await import('../node_modules/three/src/renderers/common/Bindings.js');
+  // One shader's shared uniforms in the order its code names them; `first` is how many nodes had been made before, `shuffle` the order they were made in.
+  const visit = (first, shuffle) => {
+    const b = Object.create(Bindings.prototype), data = new Map(), context = {};
+    Object.assign(b, { backend: { renderer: { _currentRenderContext: context } }, _sharedBindGroups: new WeakMap(), has: o => data.has(o), get: o => { if (!data.has(o)) data.set(o, {}); return data.get(o); } });
+    installSteadyUniforms({ _bindings: b });
+    const names = ['view', 'lamp', 'fog', 'sun'], ids = Object.fromEntries(shuffle.map((n, i) => [n, first + i]));
+    const group = order => ({ bindings: [{ isNodeUniformsGroup: true, uniforms: order.map(n => ({ n, nodeUniform: { node: { id: ids[n] } } })) }] });
+    const one = b.getSharedBindGroup(group(names)), other = group([...names].reverse()), two = b.getSharedBindGroup(other);
+    return { text: one.bindings[0].uniforms.map(u => u.n).join(), later: other.bindings[0].uniforms.map(u => u.n).join(), shared: one === two };
+  };
+  const a = visit(10, ['view', 'lamp', 'fog', 'sun']), c = visit(5000, ['sun', 'fog', 'view', 'lamp']);
+  check(a.text === c.text, `shared uniforms stand in the same order whatever was built before them (${a.text} / ${c.text})`);
+  check(a.shared && a.later === a.text && c.shared && c.later === c.text, 'shaders with the same shared uniforms still use one buffer, in one order');
+  check(/binding\.uniforms\.sort\( \( a, b \) => a\.nodeUniform\.node\.id - b\.nodeUniform\.node\.id \)/.test(Bindings.prototype.getSharedBindGroup.toString()), 'three still orders them by node number (if not, look at installSteadyUniforms again)');
+  const stageSrc = fs.readFileSync(path.join(ROOT, 'src/three/stage.js'), 'utf8');
+  check(/const sentAsTheyCome = /.test(stageSrc) && /Promise\.all\(\[all\(\), sentAsTheyCome\(\)\]\)/.test(stageSrc), 'a world\'s pictures are sent to the graphics card while its shaders are built, not after');
 }
 
 if (failed) { console.log(`\n${failed} pacing check(s) failed`); process.exit(1); }

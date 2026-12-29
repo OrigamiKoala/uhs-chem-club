@@ -201,7 +201,11 @@ export class Crew {
         fig.play('idle', 0);
         const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], compiled: !this.renderer, gait: new Gait('idle') };
         this.queueTextures(body);
-        if (this.renderer?.compileAsync) {
+        if (this.renderer?.compileAsync && this.world.whole === false && this.world.madeWhole) {
+          // The world is still being built, and builds whoever has come as it finishes (stage.js), all together: one after another, each
+          // waited for the graphics card by itself.
+          this.world.madeWhole.then(() => { body.compiled = true; });
+        } else if (this.renderer?.compileAsync) {
           warmCamera ||= new THREE.PerspectiveCamera();
           warmCompile(this.renderer, this.world.scene, warmCamera, fig.root)
             .catch(() => {})

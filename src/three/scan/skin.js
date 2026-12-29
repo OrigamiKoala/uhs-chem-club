@@ -19,7 +19,7 @@ import {
   vec2, vec3, vec4, float, uv, texture, uniform, mix, abs, normalize, cross, dFdx, dFdy, positionWorld, select, smoothstep,
   cameraViewMatrix, cameraPosition, clamp, If, length, fract, sin, min
 } from 'three/tsl';
-import { addPatch, sharedUniforms } from '../gpu/patch.js';
+import { addPatch, sharedUniforms, ownNumbers } from '../gpu/patch.js';
 import { perturbNormalFromUv, weatherNoise } from '../gpu/tsl-lib.js';
 
 /**
@@ -49,6 +49,8 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
       per: uniform(box ? 1 / metres : uvMetres / metres), bump: uniform(bump), rk: uniform(rough[0]), rp: uniform(rough[1]),
       mixing: uniform(mixing), drift: uniform(drift), streaks: uniform(streaks), ...(soft ? { soft: uniform(soft), mean: uniform(new THREE.Color(meanOf[name])) } : {})
     }));
+    // Per material, not per shader: brick laid by half a tile and brick laid by a third are one shader.
+    const own = shift ? ownNumbers(mat, `${key}-skin`, { shift: new THREE.Vector2(...shift) }) : null;
     let S = null;
     const at = () => S || (S = (() => {
       const s = {};
@@ -71,9 +73,9 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
         s.uv.assign(vec2(s.uv.x.add(h.mul(pitch).floor().div(pitch)), s.uv.y.add(h.mul(7.31))));
       }
       if (mixing > 0) {
-        const moved = !box || shift, by = shift || [0.5, 0.31];
+        const moved = !box || shift, by = own ? own.shift : vec2(0.5, 0.31);
         const turn = v => vec2(v.x.mul(0.8).add(v.y.mul(0.6)), v.x.mul(-0.6).add(v.y.mul(0.8))).mul(0.47);
-        s.uv2 = moved ? s.uv.add(vec2(...by)) : turn(s.uv).add(vec2(0.37, 0.11));
+        s.uv2 = moved ? s.uv.add(by) : turn(s.uv).add(vec2(0.37, 0.11));
         s.dx2 = moved ? s.dx : turn(s.dx); s.dy2 = moved ? s.dy : turn(s.dy);
         const q = P.mul(0.37);
         s.w = smoothstep(0.42, 0.62, weatherNoise((upright ? s.uv.div(U.per).mul(0.37) : vec2(q.x.add(q.y.mul(0.7)), q.z.sub(q.y.mul(0.6)))).add(3.7))).mul(U.mixing)
@@ -95,7 +97,7 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
       return s;
     })());
     return addPatch(mat, {
-      key: `${key}:${box ? 1 : 0}:${mixing > 0 ? 1 : 0}:${streaks > 0 ? 1 : 0}${shift ? `:s${shift.join()}` : ''}${panels ? `:p${panels},${pitch}` : ''}${glow ? ':glow' : ''}${soft ? ':soft' : ''}${upright ? ':up' : ''}`,
+      key: `${key}:${box ? 1 : 0}:${mixing > 0 ? 1 : 0}:${streaks > 0 ? 1 : 0}${shift ? ':s' : ''}${panels ? `:p${panels},${pitch}` : ''}${glow ? ':glow' : ''}${soft ? ':soft' : ''}${upright ? ':up' : ''}`,
       share,
       setup() { S = null; },
       color(c) {

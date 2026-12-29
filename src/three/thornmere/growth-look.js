@@ -5,7 +5,7 @@
  */
 
 import { float, vec2, vec3, vec4, positionWorld, cameraPosition, cameraViewMatrix, uv, abs, clamp, dot, fract, mix, normalize, select, smoothstep, length, fwidth } from 'three/tsl';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, ownNumbers } from '../gpu/patch.js';
 import { surfaceNormalWorld, noise127 } from '../gpu/tsl-lib.js';
 import { groundTextures } from './ground-look.js';
 
@@ -13,26 +13,27 @@ import { groundTextures } from './ground-look.js';
 export function mossLook(material, { tile = 1.35, fuzz = 0.55 } = {}) {
   if (material.userData.mossLook) return material;
   material.userData.mossLook = true;
+  const own = ownNumbers(material, 'mosslook', { tile, fuzz });
   let made = null;
   const look = () => made || (made = (() => {
     const w = positionWorld, N = surfaceNormalWorld().toVar(), steep = N.y.abs().lessThan(0.62), facesX = abs(N.x).greaterThan(abs(N.z));
     const p = select(steep, select(facesX, vec2(w.z, w.y), vec2(w.x, w.y)), w.xz).toVar();
     const flat = w.xz.add(w.y.mul(vec2(0.47, -0.39))), n0 = noise127(flat.mul(0.31).add(3)).toVar(), n1 = noise127(flat.mul(1.3).add(17)).toVar(), n2 = noise127(flat.mul(6.1).add(5)).toVar();
     // Read at two turns, dealt between by a slow noise with an edge the relief gives it.
-    const a = p.div(tile).toVar(), b = vec2(p.x.mul(0.6).sub(p.y.mul(0.8)), p.x.mul(0.8).add(p.y.mul(0.6))).div(tile * 1.37).add(0.41).toVar();
+    const a = p.div(own.tile).toVar(), b = vec2(p.x.mul(0.6).sub(p.y.mul(0.8)), p.x.mul(0.8).add(p.y.mul(0.6))).div(own.tile.mul(1.37)).add(0.41).toVar();
     const k = smoothstep(0.4, 0.6, n1.mul(0.7).add(n0.mul(0.3))).toVar();
     const c = mix(groundTextures.mossC.sample(a).rgb, groundTextures.mossC.sample(b).rgb, k), r = mix(groundTextures.mossN.sample(a), groundTextures.mossN.sample(b), k).toVar();
     const g = r.xy.mul(2).sub(1).toVar(), tilt = select(steep, select(facesX, vec3(0, g.y, g.x), vec3(g.x, g.y, 0)), vec3(g.x, 0, g.y));
     return { c, h: r.b, n: normalize(N.add(tilt.mul(1.25))).toVar(), N, n0, n1, n2 };
   })());
   addPatch(material, {
-    key: 'mosslook', share: `${tile}:${fuzz}`, setup() { made = null; },
+    key: 'mosslook', share: '', setup() { made = null; },
     color: c => {
       const k = look(), edge = float(1).sub(clamp(dot(normalize(cameraPosition.sub(positionWorld)), k.N).abs(), 0, 1));
       // The photograph is of wet moss in shade. From old green in the hollows to new yellow-green at the tips, and here and there gone brown.
       const tone = mix(vec3(1.55, 1.8, 1.25), vec3(2.25, 2.5, 1.35), clamp(k.n0.mul(0.55).add(k.n2.mul(0.45)), 0, 1)).mul(k.h.mul(0.7).add(0.55));
       const dead = smoothstep(0.66, 0.82, k.n1.mul(0.6).add(k.n2.mul(0.4))).mul(0.38);
-      return vec4(mix(k.c, vec3(dot(k.c, vec3(0.6, 0.55, 0.1))).mul(vec3(1.25, 0.95, 0.6)), dead).mul(tone).mul(edge.pow(3).mul(fuzz).add(1)).mul(c.rgb), c.a);
+      return vec4(mix(k.c, vec3(dot(k.c, vec3(0.6, 0.55, 0.1))).mul(vec3(1.25, 0.95, 0.6)), dead).mul(tone).mul(edge.pow(3).mul(own.fuzz).add(1)).mul(c.rgb), c.a);
     },
     roughness: () => float(0.97), metalness: () => float(0),
     ao: () => clamp(look().h.mul(0.8).add(0.55), 0, 1),

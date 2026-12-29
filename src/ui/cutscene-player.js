@@ -15,6 +15,7 @@
 import { cutsceneFor } from './cutscene/index.js';
 import { soundscape } from '../audio/soundscape.js';
 import { session } from '../session.js';
+import { readyStills, showWhenDrawn, stillHtml } from './first-frame.js';
 
 const CHAR_MS = 24;
 /** A shot is held this long before its end: later, and the first frame of the next shot could already be up. */
@@ -27,6 +28,9 @@ const NAME_TO = 4.2;
 export function hasCutscene(id) {
   return Boolean(cutsceneFor(id));
 }
+
+/** What was on screen stays there until the film's first picture is here, or this long at most. */
+const POSTER_WAIT_MS = 1500;
 
 /**
  * @param {string} id
@@ -47,14 +51,15 @@ export function playCutscene(id, opts = {}) {
     const lastBeat = beats.length - 1;
 
     const overlay = document.createElement('div');
-    overlay.className = 'cutscene';
+    overlay.className = 'cutscene is-opening';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', opts.title || 'Briefing');
     overlay.innerHTML = `
       <div class="cutscene-frame">
         <div class="cutscene-stage">
-          <video class="cutscene-video" width="1280" height="720" muted playsinline disablepictureinpicture preload="auto" poster="${scene.poster}" src="${scene.video}" aria-hidden="true" tabindex="-1"></video>
+          ${stillHtml(scene.poster, 'cutscene-video')}
+          <video class="cutscene-video waits-for-frame" width="1280" height="720" muted playsinline disablepictureinpicture preload="auto" src="${scene.video}" aria-hidden="true" tabindex="-1"></video>
           ${scene.name ? `<div class="cutscene-name"><strong>${scene.name}</strong><span>${scene.place}</span></div>` : ''}
           <button type="button" class="cutscene-close" data-act="close" aria-label="Close">Close</button>
         </div>
@@ -70,9 +75,11 @@ export function playCutscene(id, opts = {}) {
         </div>
       </div>`;
     document.body.appendChild(overlay);
+    Promise.race([readyStills([scene.poster]), new Promise(done => setTimeout(done, POSTER_WAIT_MS))]).then(() => overlay.classList.remove('is-opening'));
     const video = overlay.querySelector('video');
     // The attribute alone does not mute a video made from markup in every browser, and an unmuted one may not start itself.
     video.muted = true;
+    showWhenDrawn(video);
     const nameEl = overlay.querySelector('.cutscene-name');
     const speakerEl = overlay.querySelector('.cutscene-speaker');
     const shownEl = overlay.querySelector('.cutscene-line-shown');
@@ -205,7 +212,8 @@ export function playCutscene(id, opts = {}) {
     nextBtn.addEventListener('click', e => { e.stopPropagation(); next(); });
     video.addEventListener('click', () => next());
 
-    enter(still ? spoken[0] : 0, last);
+    // The film is at its start already: a jump there would throw away the frame it has.
+    enter(still ? spoken[0] : 0, last, still);
     nextBtn.focus();
     if (still) { nameEl?.classList.add('on'); return; }
 

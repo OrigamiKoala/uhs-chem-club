@@ -207,7 +207,10 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
   // One triangle, world space. For every cell its footprint touches, the triangle's height range over
   // that cell (the clipped polygon's lowest and highest corner) against the ground at the cell's centre.
   // Exact for walls (a footprint that is a line) and floors alike, and its cost is the cells it covers.
+  const gx1 = gx0 + grid.nx * cell, gz1 = gz0 + grid.nz * cell;
   const triangle = (ax, ay, az, bx, by, bz, cx, cy, cz) => {
+    // Beyond the grid: most of a world's far country, whose ground is worked out afresh at every corner (Ember: two seconds of it).
+    if ((ax < gx0 && bx < gx0 && cx < gx0) || (ax > gx1 && bx > gx1 && cx > gx1) || (az < gz0 && bz < gz0 && cz < gz0) || (az > gz1 && bz > gz1 && cz > gz1)) return;
     const hA = ay - groundAt(ax, az), hB = by - groundAt(bx, bz), hC = cy - groundAt(cx, cz);
     const hMax = Math.max(hA, hB, hC), hMin = Math.min(hA, hB, hC);
     // Lying on the ground it is drawn on (the terrain itself, a pavement, a decal): nothing to meet.

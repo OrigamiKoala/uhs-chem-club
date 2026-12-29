@@ -1230,6 +1230,12 @@
   cursor: pointer;
 }
 
+/* Up at once, so a second click cannot start another; seen once its first picture is here. */
+.cutscene.is-opening { opacity: 0; }
+
+/* The film lies over its own first picture until it has drawn (src/ui/first-frame.js). */
+.cutscene-video + .cutscene-video { position: absolute; inset: 0; background: none; }
+
 .cutscene-name {
   position: absolute;
   left: clamp(12px, 4%, 44px);

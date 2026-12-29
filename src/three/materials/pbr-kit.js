@@ -36,7 +36,7 @@
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { tierAtLeast } from '../tier.js';
-import { addPatch, liveTexture } from '../gpu/patch.js';
+import { addPatch, liveTexture, ownNumbers } from '../gpu/patch.js';
 import { wvN, perturbNormalFromUv, transformNormalToWorld } from '../gpu/tsl-lib.js';
 import {
   positionWorld, positionLocal, normalLocal, normalViewGeometry, faceDirection, modelWorldMatrix, materialReference,
@@ -1380,14 +1380,15 @@ export function disposeGreeble(obj) {
 export function addWorldVariation(material, { scale = 9, strength = 0.12, roughShift = 0.1, antiTile = 0.5, streaks = 0 } = {}) {
   if (!material || material.userData.worldVariation) return material;
   material.userData.worldVariation = true;
+  const own = ownNumbers(material, 'wvar', { scale, strength, roughShift, antiTile, streaks });
   const macro = () => {
-    const q = positionWorld.div(scale);
+    const q = positionWorld.div(own.scale);
     return wvN(q).mul(0.6).add(wvN(q.mul(2.7).add(11.3)).mul(0.4));
   };
   let m = null;
   return addPatch(material, {
-    key: `wvar:${scale}:${strength}:${roughShift}:${antiTile}:${streaks}`,
-    share: '', // constants and live material reads only
+    key: 'wvar',
+    share: `${antiTile > 0}:${streaks > 0}`, // and live material reads only
     color(c, mat) {
       m = macro();
       let rgb = c.rgb;
@@ -1397,22 +1398,22 @@ export function addWorldVariation(material, { scale = 9, strength = 0.12, roughS
         const uv2 = vec2(base.x.mul(0.8).add(base.y.mul(0.6)), base.x.mul(-0.6).add(base.y.mul(0.8))).mul(0.43).add(vec2(0.37, 0.11));
         const s1 = liveTexture(mat, 'map', base).rgb;
         const s2 = liveTexture(mat, 'map', uv2).rgb;
-        let w = smoothstep(0.35, 0.65, wvN(positionWorld.mul(0.31).add(5.0))).mul(antiTile);
+        let w = smoothstep(0.35, 0.65, wvN(positionWorld.mul(0.31).add(5.0))).mul(own.antiTile);
         // Another patch may switch the anti-tile off where the map's uv no longer fits (Brinewire's cliffs).
         if (mat.userData.antiTileMask) w = w.mul(float(1.0).sub(mat.userData.antiTileMask()));
         rgb = rgb.mul(mix(vec3(1.0), clamp(s2.div(max(s1, vec3(0.03))), 0.4, 2.5), w));
       }
-      rgb = rgb.mul(m.sub(0.5).mul(2.0 * strength).add(1.0));
+      rgb = rgb.mul(m.sub(0.5).mul(own.strength.mul(2.0)).add(1.0));
       if (streaks > 0) {
         const p = positionWorld;
         let st = wvN(vec3(p.x.mul(2.3).add(p.z.mul(2.3)), p.y.mul(0.11), p.z.mul(1.7).sub(p.x.mul(0.6))));
         st = smoothstep(0.55, 0.95, st).mul(wvN(p.mul(0.4)).mul(0.4).add(0.6));
-        rgb = rgb.mul(st.mul(-streaks).add(1.0));
+        rgb = rgb.mul(st.mul(own.streaks.negate()).add(1.0));
       }
       return vec4(rgb, c.a);
     },
     roughness(r) {
-      return clamp(r.add((m || macro()).sub(0.5).mul(2.0 * roughShift)), 0.04, 1.0);
+      return clamp(r.add((m || macro()).sub(0.5).mul(own.roughShift.mul(2.0))), 0.04, 1.0);
     }
   });
 }
@@ -1462,6 +1463,70 @@ export function addWorldBoxUV(material, { metres = 2 } = {}) {
 /* ==========================================================================
    7. DRAW-CALL BUDGET
    ========================================================================== */
+
+const _bake = new THREE.Matrix4(), _turn = new THREE.Matrix3();
+const plainFloats = a => Boolean(a) && a.isBufferAttribute && !a.isInstancedBufferAttribute && a.array instanceof Float32Array && !a.normalized;
+
+/**
+ * `geometry.clone().applyMatrix4(m)` with the attributes a bake keeps, to the last bit, in a fraction of the time: worlds bake thousands of small
+ * parts while they load, and three's own way copies every attribute and then goes through each corner by way of a Vector3. Anything out of the
+ * ordinary is left to three. The index is shared, not copied: it is only read.
+ */
+export function bakedCopy(geometry, m, keep = []) {
+  const { position: p, normal: n, uv: t } = geometry.attributes, e = m.elements;
+  const usual = plainFloats(p) && p.itemSize === 3 && plainFloats(n) && n.itemSize === 3 && (!t || t.isBufferAttribute) && Object.keys(geometry.morphAttributes).length === 0 && e[3] === 0 && e[7] === 0 && e[11] === 0 && e[15] === 1;
+  if (!usual) return geometry.clone().applyMatrix4(m);
+  const g = new THREE.BufferGeometry(), count = p.count, from = p.array, to = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i += 3) {
+    const x = from[i], y = from[i + 1], z = from[i + 2];
+    to[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; to[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; to[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
+  }
+  const k = _turn.getNormalMatrix(m).elements, nf = n.array, nt = new Float32Array(n.count * 3);
+  for (let i = 0; i < n.count * 3; i += 3) {
+    const x = nf[i], y = nf[i + 1], z = nf[i + 2];
+    const a = k[0] * x + k[3] * y + k[6] * z, b = k[1] * x + k[4] * y + k[7] * z, c = k[2] * x + k[5] * y + k[8] * z, by = 1 / (Math.sqrt(a * a + b * b + c * c) || 1);
+    nt[i] = a * by; nt[i + 1] = b * by; nt[i + 2] = c * by;
+  }
+  // In the order the source has them, as a clone would.
+  for (const name of Object.keys(geometry.attributes)) {
+    if (name === 'position') g.setAttribute(name, new THREE.BufferAttribute(to, 3));
+    else if (name === 'normal') g.setAttribute(name, new THREE.BufferAttribute(nt, 3));
+    else if (name === 'uv' || keep.includes(name)) g.setAttribute(name, geometry.attributes[name].clone());
+  }
+  if (geometry.index) g.setIndex(geometry.index);
+  return g;
+}
+
+/** `mergeGeometries` for parts that all carry the same plain attributes, without going through each number twice; null when they do not. */
+export function joinPlain(geos) {
+  const first = geos[0], names = Object.keys(first.attributes), indexed = Boolean(first.index);
+  let vertices = 0, corners = 0;
+  for (const g of geos) {
+    if (Boolean(g.index) !== indexed || Object.keys(g.attributes).length !== names.length || Object.keys(g.morphAttributes).length || g.morphTargetsRelative) return null;
+    for (const name of names) {
+      const a = g.attributes[name], b = first.attributes[name];
+      if (!a || !a.isBufferAttribute || a.isInstancedBufferAttribute || a.array.constructor !== b.array.constructor || a.itemSize !== b.itemSize || a.normalized !== b.normalized || a.gpuType !== b.gpuType || a.count !== g.attributes.position.count) return null;
+    }
+    vertices += g.attributes.position.count; corners += indexed ? g.index.count : 0;
+  }
+  const out = new THREE.BufferGeometry();
+  if (indexed) {
+    const all = new Uint32Array(corners); let at = 0, base = 0, most = 0;
+    for (const g of geos) {
+      const idx = g.index.array, n = g.index.count;
+      for (let i = 0; i < n; i++) { const v = idx[i] + base; all[at++] = v; if (v > most) most = v; }
+      base += g.attributes.position.count;
+    }
+    out.setIndex(new THREE.BufferAttribute(most >= 65535 ? all : Uint16Array.from(all), 1));
+  }
+  for (const name of names) {
+    const b = first.attributes[name], array = new b.array.constructor(vertices * b.itemSize); let at = 0;
+    for (const g of geos) { array.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+    const a = new THREE.BufferAttribute(array, b.itemSize, b.normalized); a.gpuType = b.gpuType;
+    out.setAttribute(name, a);
+  }
+  return out;
+}
 
 /**
  * Bake a prop into one mesh per material.
@@ -1513,8 +1578,7 @@ export function mergeStatic(group, { keep = [] } = {}) {
     if (!buckets.has(key)) buckets.set(key, { geos: [], cast: false, receive: false });
     const bucket = buckets.get(key);
 
-    const g = o.geometry.clone();
-    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse, o.matrixWorld));
+    const g = bakedCopy(o.geometry, _bake.multiplyMatrices(inverse, o.matrixWorld), keep);
     // Merging needs every input to carry the same attributes; a geometry
     // missing uv or normal would silently poison the whole batch.
     if (!g.attributes.uv) {
@@ -1575,7 +1639,7 @@ export function mergeStatic(group, { keep = [] } = {}) {
         if (!g.attributes[name]) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size).fill(1), size));
       }
     }
-    const merged = BufferGeometryUtils.mergeGeometries(bucket.geos, false);
+    const merged = joinPlain(bucket.geos) || BufferGeometryUtils.mergeGeometries(bucket.geos, false);
     if (!merged) console.warn(`mergeStatic: could not bake ${bucket.geos.length} parts of ${group.name || 'a group'}`);
     for (const g of bucket.geos) g.dispose();
     if (!merged) continue;

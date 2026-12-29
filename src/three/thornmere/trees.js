@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { float, vec3, vec4, uv, positionWorld, normalViewGeometry, cameraPosition, normalize, clamp, dot, fract, length, max, renderGroup, screenCoordinate, smoothstep, step, uniform, vec2 } from 'three/tsl';
 import { rng, noise3 } from '../ember/kit.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, ownNumbers } from '../gpu/patch.js';
 import { noise127 } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { THORNMERE_SUN } from './atmosphere.js';
@@ -151,13 +151,14 @@ const cover = (c, size) => {
 /** Leaf and hanging moss: lit by the crown's own normal on both faces, with a little of the sky coming through from behind. */
 export function leafMaterial({ size = 1024, through = 0.12, tone = 0xffffff, rough = 0.78, baked = true } = {}) {
   const m = new THREE.MeshStandardMaterial({ color: tone, roughness: rough, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: baked });
+  const own = ownNumbers(m, 'leaf', { size, through });
   let base = null;
   addPatch(m, {
-    key: 'leaf', share: `${size}:${through}:${baked}`,
+    key: 'leaf', share: `${baked}`,
     setup() { base = null; },
-    color: c => { const k = noise127(positionWorld.xz.mul(0.09)).mul(0.3).add(noise127(positionWorld.xz.mul(0.8).add(positionWorld.y)).mul(0.25)).add(baked ? 0.36 : 0.45); const v = cover(c, size); base = v.rgb.mul(vec3(k, k.mul(0.96).add(0.03), k.mul(0.9))).toVar(); return vec4(base, v.a); },
+    color: c => { const k = noise127(positionWorld.xz.mul(0.09)).mul(0.3).add(noise127(positionWorld.xz.mul(0.8).add(positionWorld.y)).mul(0.25)).add(baked ? 0.36 : 0.45); const v = cover(c, own.size); base = v.rgb.mul(vec3(k, k.mul(0.96).add(0.03), k.mul(0.9))).toVar(); return vec4(base, v.a); },
     normal: () => normalize(normalViewGeometry),
-    emissive: e => { const V = normalize(positionWorld.sub(cameraPosition)); return base ? e.add(base.mul(float(through).add(clamp(dot(V, vec3(THORNMERE_SUN.x, THORNMERE_SUN.y, THORNMERE_SUN.z)), 0, 1).pow(4).mul(through * 6)))) : e; }
+    emissive: e => { const V = normalize(positionWorld.sub(cameraPosition)); return base ? e.add(base.mul(own.through.add(clamp(dot(V, vec3(THORNMERE_SUN.x, THORNMERE_SUN.y, THORNMERE_SUN.z)), 0, 1).pow(4).mul(own.through.mul(6))))) : e; }
   });
   return m;
 }

@@ -65,6 +65,7 @@
     "verify:solids": "node tools/verify-solids.mjs",
     "verify:vessels": "node tools/verify-vessels.mjs",
     "verify:loading": "node tools/verify-loading.mjs",
+    "verify:voyage-load": "node tools/verify-voyage-load.mjs",
     "verify:residency": "node tools/verify-residency.mjs",
     "verify:landing": "node tools/verify-landing.mjs",
     "verify:crystal": "node tools/verify-crystal.mjs",

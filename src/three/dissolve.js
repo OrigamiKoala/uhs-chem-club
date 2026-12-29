@@ -17,7 +17,7 @@
 
 import * as THREE from 'three';
 import { uniform, renderGroup, screenCoordinate, positionWorld, vec2, fract, dot, clamp, length, select, Discard } from 'three/tsl';
-import { twin } from './gpu/patch.js';
+import { twin, ownNumbers } from './gpu/patch.js';
 
 /** Turned by the stage each frame while TRAA is there to average it (stage.js `draw`), still otherwise. */
 export const dots = uniform(0).setGroup(renderGroup);
@@ -47,11 +47,17 @@ function finish(o, g) {
   o.visible = g.show;
   going.delete(o);
 }
+function twinsBuilt(o) {
+  let all = true;
+  o.traverse(m => { if (m.isMesh && m.userData.willFade && !m.userData.fadeBuilt && ![].concat(m.material).some(q => !q || q.transparent)) all = false; });
+  return all;
+}
 /** `object.visible = show`, over a moment. Call it as often as you like. */
 export function fadeTo(o, show) {
   const g = going.get(o);
   if (g ? g.show === show : o.visible === show) return;
-  if (instant || typeof document === 'undefined') { if (g) finish(o, g); o.visible = show; return; }
+  // Its twins are built after the world is up (stage.js): until they are, it changes at once, since a twin without its shader draws nothing.
+  if (instant || typeof document === 'undefined' || !twinsBuilt(o)) { if (g) finish(o, g); o.visible = show; return; }
   if (g) { g.show = show; g.k = 1 - g.k; return; }
   const meshes = new Map();
   o.traverse(m => {
@@ -87,14 +93,17 @@ export function warmDressed(meshes) {
  * `band`: together the two cover every pixel once. Both have to be listed for whatever reaches into the band (`inBand`).
  */
 export function dissolveAt(material, { at, band, side }) {
-  return twin(material, {
-    key: 'dissolve-at', share: `${at}:${band}:${side}`,
+  let own = null;
+  const t = twin(material, {
+    key: 'dissolve-at', share: `${side}`,
     color: c => {
-      const gone = clamp(length(positionWorld.xz.sub(eyeAt)).sub(at - band).div(2 * band), 0, 1), n = noise();
+      const gone = clamp(length(positionWorld.xz.sub(eyeAt)).sub(own.from).div(own.wide), 0, 1), n = noise();
       Discard(side > 0 ? n.lessThan(gone) : n.greaterThanEqual(gone));
       return c;
     }
   });
+  own = ownNumbers(t, 'dissolve-at', { from: at - band, wide: 2 * band });
+  return t;
 }
 /** Which copies of a thing `r` metres wide each way at `d` are drawn: 0 near alone, 1 far alone, 2 both, each dressed for the band. */
 export const inBand = (d, r, at, band) => (d + r < at - band ? 0 : d - r > at + band ? 1 : 2);

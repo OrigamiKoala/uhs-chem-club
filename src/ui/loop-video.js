@@ -8,6 +8,7 @@
 
 import spec from './loops.json' with { type: 'json' };
 import { session } from '../session.js';
+import { readyStills, showWhenDrawn, stillHtml } from './first-frame.js';
 
 const BASE = `${import.meta.env?.BASE_URL || '/'}loops/`;
 
@@ -17,12 +18,18 @@ function still() {
   return Boolean(session.reduceMotion || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
 }
 
-/** The markup of one loop. It starts by itself once it is in the document and in view. */
+/** Have the first pictures of these loops decoded before they are wanted. */
+export const readyLoops = ids => readyStills(ids.map(id => `${BASE}${id}.jpg`));
+
+/**
+ * The markup of one loop. It starts by itself once it is in the document and in view, from the moment its still was taken (`#t=`), so
+ * nothing jumps as the one gives way to the other.
+ */
 export function loopHtml(id, cls = '') {
   if (!hasLoop(id)) return '';
-  const [w, h] = spec.loops[id].size;
+  const { size: [w, h], still: at } = spec.loops[id];
   if (still()) return `<img class="${cls}" src="${BASE}${id}.jpg" width="${w}" height="${h}" alt="" />`;
-  return `<video class="${cls}" data-loop="${id}" width="${w}" height="${h}" muted loop playsinline disablepictureinpicture preload="none" poster="${BASE}${id}.jpg" src="${BASE}${id}.mp4" aria-hidden="true" tabindex="-1"></video>`;
+  return `${stillHtml(`${BASE}${id}.jpg`, cls)}<video class="${cls} waits-for-frame" data-loop="${id}" width="${w}" height="${h}" muted loop playsinline disablepictureinpicture preload="none" src="${BASE}${id}.mp4${at ? `#t=${at}` : ''}" aria-hidden="true" tabindex="-1"></video>`;
 }
 
 const seen = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => {
@@ -41,6 +48,7 @@ export function watchLoops(root) {
     if (v.dataset.watched) continue;
     v.dataset.watched = '1';
     v.muted = true;
+    showWhenDrawn(v);
     seen?.observe(v);
   }
 }

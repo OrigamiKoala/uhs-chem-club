@@ -280,6 +280,29 @@ function programKey(material, st) {
 }
 
 /**
+ * A NUMBER OF THE MATERIAL'S OWN, not of its shader. Written into the shader, a number makes a second shader for each value it has: Thornmere had
+ * fifty that differed from another by one digit, each compiled for half a second. `ownNumbers(material, 'wornlook', { mud, low })` keeps the values
+ * with the material and returns a uniform for each, which every draw reads from the material drawn: leave them out of the patch's `share`. Only for
+ * numbers that change no line of the shader (one that decides whether a part is there at all stays in `share`).
+ */
+const OWN_NUMBERS = new Map(), NUMBERS = new WeakMap();
+const numberOf = (m, key, name) => (m && typeof m === 'object' ? NUMBERS.get(m)?.[key]?.[name] ?? NUMBERS.get(STATE.get(m)?.twinOf)?.[key]?.[name] : undefined);
+export function ownNumbers(material, key, values) {
+  NUMBERS.set(material, { ...NUMBERS.get(material), [key]: { ...values } });
+  const out = {};
+  for (const name of Object.keys(values)) {
+    const k = `${key}.${name}`;
+    if (!OWN_NUMBERS.has(k)) {
+      const first = values[name];
+      // The sun's shadow map draws a thing in a material of its own: then what the thing wears is asked.
+      OWN_NUMBERS.set(k, uniform(first).onObjectUpdate(({ material: m, object }) => numberOf(m, key, name) ?? numberOf(object?.material, key, name) ?? first));
+    }
+    out[name] = OWN_NUMBERS.get(k);
+  }
+  return out;
+}
+
+/**
  * Per-call uniforms made once per set of parameters, so every material patched with the same ones holds the
  * same nodes and can share a build: `sharedUniforms('tallow-salt', [ground.uuid, creep], () => ({ ... }))`.
  * Returns `{ U, share }`; pass `share` as the patch's `share`. Never write a value into these per material.

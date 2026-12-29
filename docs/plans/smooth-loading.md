@@ -38,3 +38,28 @@ Measured by turns on one page, since the machine drifts: sending lists only when
 - No real phone was used. Whether Thornmere still crashes on one is the test that matters.
 - The plate stays up about 1.5 s longer on the eight worlds with water, whose reflections are now ready when it lifts.
 - Each frame still costs three.js 5 to 10 ms of script in the busiest views, for its own work on each of 300 to 600 objects.
+
+## Second pass, 2026-12-28: slow loads, a white landing, a hanging trip
+
+The first pass made the plate wait for every shader and picture, which made loads longer and stopped the voyage. What was done: `docs/engineering/engine-and-worlds.md`, "Loading plate". Not committed yet.
+
+| Opening a world, seconds until the plate lifts | Before this file's work (`fbf57b01`, plate lifted early) | First visit now | Return visit now |
+|---|---|---|---|
+| Tallow | 11.5 | 13.0 | 6.4 to 9.7 |
+| Lanternfall | 8.4 | 12.3 to 16.5 | 9.8 |
+| Ligar | 9.2 | 13.2 | 6.7 to 12.4 |
+| Bellows | 22.5 | 10.8 | 5.3 |
+| Ember Reach | 15.1 | 10.7 to 17.3 | 7.5 |
+| Mirrowen | 10.8 | 15.9 to 21.5 | 7.6 |
+| Kettle | 9.1 | 11.1 to 15.1 | 6.6 |
+| Teeter | 18.8 | 11.6 | 8.6 |
+| unit09 | 24.2 | 16 to 18 | 8.4 to 10.2 |
+| unit10 | 9.8 | 19.1 | 8.3 |
+| unit11 | 18.7 | 22.9 | 8.6 to 9.7 |
+| unit12 | 9.5 | 13.3 | 7.4 |
+| Thornmere | 25.6 | 20.9 | 9.8 |
+| unit14 | 11.1 | 19.8 | 9.3 |
+
+One headless Mac, one or two runs each, and the Mac was in use for some, so take a few seconds either way. Nearly all of a first visit is the graphics card compiling shaders, about 13 a second however many are asked for at once: only fewer or shorter shaders would cut it further.
+
+Flights, in headless Chrome: Ligar 5.9 s behind the plate, Quicklight 6.5 s, 20 to 25 s on a first visit; Quicklight to Thornmere 0.7 s, then 17.9 s once in space. All at 60 frames a second, the ship never standing still, no frame longer than 85 ms.

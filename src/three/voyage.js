@@ -47,7 +47,7 @@
  */
 
 import * as THREE from "three";
-import { isLoading, runWithLoading } from '../ui/loading-screen.js';
+import { beginLoading, isLoading, runWithLoading } from '../ui/loading-screen.js';
 import { createStarfield } from "./materials/starfield.js";
 import { NodeMaterial } from 'three/webgpu';
 import {
@@ -552,18 +552,22 @@ export class Voyage {
    * The voyage draws space, the ship's interior and the world outside plainly to the screen, but with the post
    * effects on, the ship is otherwise drawn through their pass, a different build. Unbuilt, the interior's every
    * material was built on the first frames of the first flight. Built here, before the destination world (whose own
-   * plain build `stage.warmWorld` asks for), queued on the renderer one at a time (gpu/renderer.js warmCompile).
+   * plain build `stage.warmWorld` asks for), queued on the renderer one at a time (gpu/renderer.js warmCompile). Resolves when they can be
+   * drawn. Hidden things too: the planet ahead is hidden until the ship drops out in front of it, and a door's leaf until it opens. The
+   * home sky must be out in space already (`_adoptHomeSky`): it is drawn there from the first frame.
    */
-  _warmPlainDraws() {
+  warmPlainDraws() {
     const st = this.stage;
     const r = st.renderer;
-    if (!r?.compileAsync) return;
+    if (!r?.compileAsync) return Promise.resolve();
     this._ensureSpace();
-    warmCompile(r, this.space.scene, st.camera, this.space.scene, { screen: true }).catch(() => {});
+    const now = { screen: true, hidden: true, priority: true };
+    const built = [this.space.scene, this.veil.scene].map(scene => warmCompile(r, scene, st.camera, scene, now));
     if (!this._shipPlainWarm && st.shipScene && st.post?.enabled) {
       this._shipPlainWarm = true;
-      warmCompile(r, st.shipScene, st.camera, st.shipScene, { screen: true }).catch(() => {});
+      built.push(warmCompile(r, st.shipScene, st.camera, st.shipScene, now));
     }
+    return Promise.all(built).catch(() => {});
   }
 
   _planetFor(key) {
@@ -612,21 +616,59 @@ export class Voyage {
     return solveLanding(world, landingPrefsFor(world));
   }
 
+  /** Where the ship is bound, with the world itself still to be made (`_makeAhead`). */
+  _bound(target) {
+    const def = DESTINATIONS[target.key];
+    return { key: target.key, def, world: null, landing: null, hash: target.hash || def.hash, waypoint: target.waypoint || null };
+  }
+
   /** Everything a destination needs before the ship can fly to it. */
   _prepare(target) {
     const def = DESTINATIONS[target.key];
     if (!def) return null;
-    // The planet, space and the ship's own interior are on screen before the world is: built first.
     this._planetFor(target.key);
-    this._warmPlainDraws();
-    const world = this.stage.worldFor(target.key);
+    const world = this.stage.worldFor(target.key, { flown: true });
     if (!world) return null;
     const landing = this._landingOn(world);
+    // Part of what is seen on the way down, so it is built with the rest of the world, not as it comes into view.
+    this._addFarGround(world);
     return {
       key: target.key, def, world, landing,
       hash: target.hash || def.hash,
       waypoint: target.waypoint || null
     };
+  }
+
+  /**
+   * EVERYTHING THAT IS SEEN NEXT IS READY BEFORE IT PLAYS. The loading plate is up until then, and the flight's clock stands still behind it
+   * (`update`); once it lifts, the ship waits for nothing and nothing is built beside it. From the ship's place in space that is the whole trip,
+   * the world ahead included. From a world the lift-off needs only that world, which is there already, so it plays first; once the ship is out in
+   * space the world it left is taken down and the one ahead is built, behind the plate (`_makeAhead`). Both at once would be 2 to 2.7 GB of
+   * graphics memory, and a browser closes the tab at about that.
+   */
+  _readyAll() {
+    const from = this.leaving?.world, to = this.dest?.world, r = this.stage.renderer;
+    if (from) { this._planetFor(this.leaving.key); this._addFarGround(from); }
+    const waits = [this.warmPlainDraws(), from ? this.stage.readyToFly(from) : null];
+    if (to) {
+      waits.push(to.flightReady || to.madeWhole);
+      // The outside of the ship, as the player will see it from the foot of the ramp.
+      const shell = this._exteriorModel()?.group;
+      if (shell && r?.compileAsync && this._shellBuiltFor !== to) waits.push(warmCompile(r, to.scene, this.stage.camera, shell, { hidden: true, borrow: true }));
+      this._shellBuiltFor = to;
+    }
+    const end = beginLoading();
+    Promise.all(waits).then(end, end);
+  }
+
+  /** Out in space, with nothing of the world behind in sight: now the world ahead (see `_readyAll`). */
+  _makeAhead() {
+    if (!this.dest || this.dest.world) return;
+    const target = this.dest;
+    runWithLoading(() => {
+      const d = this.dest === target && this.state === 'flight' ? this._prepare(target) : null;
+      if (d) { this.dest = d; this._readyAll(); }
+    });
   }
 
   /* -------------------------------------------------------------- requests */
@@ -644,8 +686,9 @@ export class Voyage {
       const idx = this.phases.findIndex(p => p.name === 'dropout');
       if (idx > this.phaseIdx) {
         if (target.key !== this.dest?.key) {
-          const d = this._prepare(target);
-          if (d) this.dest = d;
+          this.dest = this._bound(target);
+          // Before the ship is out in space the spool will do it.
+          if (!this.leaving?.world || this.exterior === 'space') this._makeAhead();
         } else {
           this.dest.hash = target.hash || this.dest.hash;
           this.dest.waypoint = target.waypoint || null;
@@ -690,6 +733,7 @@ export class Voyage {
     this.shipPos.set(0, 0, 0);
     this.shipQuat.identity();
     this._adoptHomeSky();
+    this._readyAll();
     this.phases = [
       this._phaseAlign(),
       this._phaseSpool(),
@@ -706,14 +750,15 @@ export class Voyage {
 
   _startDeparture(target) {
     const from = this.parked;
-    const dest = this._prepare(target);
-    if (!dest || !from) return false;
+    if (!from || !DESTINATIONS[target.key]) return false;
+    const dest = this._bound(target);
     this._ensureSpace();
     this.dest = dest;
     this.leaving = from;
     // Leaving a world, the sky outside is that world's, never the home vista.
     this._adoptHomeSky();
     this._releaseHomeSky();
+    this._readyAll();
     this._beginFlight();
     this.phases = [
       this._phaseAlign(),
@@ -828,7 +873,7 @@ export class Voyage {
     const self = this;
     return {
       name: 'spool', dur: 2.6, label: () => 'Jump drive spooling',
-      enter() { soundscape.setEngine?.(0.45, 1.1); },
+      enter() { self._makeAhead(); soundscape.setEngine?.(0.45, 1.1); },
       tick(u) {
         self.warp = 0.22 * easeIn(u);
         self.fov = BASE_FOV + 4 * ease(u);
@@ -1214,7 +1259,8 @@ export class Voyage {
       // main thread where the driver allows, so its first frame in view — the
       // player turning round at the foot of the ramp — costs nothing.
       const r = this.stage.renderer;
-      if (r?.compileAsync) warmCompile(r, world.scene, this.stage.camera, model.group).catch(() => {});
+      if (r?.compileAsync && world.whole !== false && this._shellBuiltFor !== world) warmCompile(r, world.scene, this.stage.camera, model.group).catch(() => {}); // else it was built before the flight, or is with the world (stage.js)
+      this._shellBuiltFor = world;
       // Never drawn while the player is inside it.
       model.group.visible = false;
     }
@@ -1404,6 +1450,7 @@ export class Voyage {
     this.exterior = 'world';
     this.extWorld = world;
     this.extExposure = st.exposureFor(this.parked.key);
+    this._addFarGround(world);
     this.shipPos.set(this.parked.landing.x, this.parked.landing.deckY, this.parked.landing.z);
     this.shipQuat.setFromAxisAngle(_Y, this.parked.landing.yaw);
     if (this.exteriorModel) this.exteriorModel.group.visible = false;
@@ -1435,6 +1482,7 @@ export class Voyage {
     if (this.parked?.world === world) this._unpark(this.parked);
     if (this.leaving?.world === world) this.leaving = { ...this.leaving, world: null };
     if (this.dest?.world === world) this.dest = null;
+    if (this._shellBuiltFor === world) this._shellBuiltFor = null;
     this._removeFarGround(world);
     this._fogSaved.delete(world);
     if (this.extWorld === world) this.extWorld = null;
@@ -1552,7 +1600,7 @@ export class Voyage {
       }
       const p = this.phases[this.phaseIdx];
       this.phaseT += dt;
-      // The jump lasts until the world ahead is whole (stage.js warmWorld), so nothing of it is still arriving when it comes into view.
+      // Only if the plate gave up on a line that brings nothing (loading-screen.js): the jump lasts until the world ahead is whole.
       if (p.name === 'warp' && this.dest?.world?.whole === false && this.phaseT > p.dur * 0.85) this.phaseT = p.dur * 0.85;
       const u = clamp01(this.phaseT / p.dur);
       p.tick?.(u, this.phaseT);

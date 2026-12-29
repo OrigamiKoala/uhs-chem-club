@@ -5,12 +5,12 @@
  */
 
 import * as THREE from "three";
-import { noteStageFrame, holdLoading, runWithLoading, isLoading } from "../ui/loading-screen.js";
+import { noteStageFrame, holdLoading, runWithLoading, isLoading, loadingHeld } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
-import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled } from "./gpu/renderer.js";
+import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled, buildingShaders } from "./gpu/renderer.js";
 import { installSharedTextures } from "./gpu/shared-textures.js";
 import { allArrived, expected, holdDecodes, setDecodes, whilePreparing } from "./arrivals.js";
 import { freeScene, loosenSpares } from "./free-scene.js";
@@ -113,6 +113,8 @@ const WORLD_MODULES = {
   thornmere: () => import("./thornmere.js").then(m => m.prepare().then(() => m.ThornmereWorld)),
   cinderhalo: () => import("./cinderhalo.js").then(m => m.prepare().then(() => m.CinderHaloWorld)),
 };
+/** Behind the loading plate, while shaders are being built: one frame this often (`draw`). */
+const HELD_FRAME_MS = 250;
 const worldClasses = {};
 const worldLoads = {};
 /** Whose photographs a world wears besides its own (`verify:residency` reads the worlds' code and holds this list to it): kept while it stands. */
@@ -249,6 +251,8 @@ class Stage {
 
     // 2. The renderer (gpu/renderer.js): ACES and sRGB are applied in each material.
     this.renderer = renderer;
+    // Behind the loading plate, shaders are built without waiting for frames nobody sees (gpu/renderer.js hurryNextYield).
+    renderer.userData.unseen = loadingHeld;
     // Nothing new on screen stops a frame for its shaders (gpu/renderer.js installSmoothDraws).
     installSmoothDraws(this.renderer);
     // A picture is sent to the graphics card once, however many materials wear it, and its decoded copy is not kept.
@@ -489,10 +493,14 @@ class Stage {
     // 6. Build the ship's shaders under the loading plate (a slice at a time, gpu/renderer.js warmCompile), then
     // warm the post-effects passes (GTAO + TRAA) before starting the loop so frame 1 never stalls on offscreen pipelines.
     await yieldInput();
-    await warmCompile(this.renderer, this.shipScene, this.camera).catch(() => {});
+    // Unless the page was opened on a world: then the ship is not what the player is waiting to see, and its own come after the world's.
+    const bridge = warmCompile(this.renderer, this.shipScene, this.camera, this.shipScene, { background: this.shipLater }).catch(() => {});
+    if (!this.shipLater) await bridge;
     await yieldInput();
-    this.post?.warm(this.shipScene, this.camera);
+    this.post?.warm(this.shipLater ? new THREE.Scene() : this.shipScene, this.camera);
     this.renderer.setAnimationLoop(this.render.bind(this));
+    // The rooms that are out of sight now, before the player walks to them.
+    warmCompile(this.renderer, this.shipScene, this.camera, this.shipScene, { hidden: true, background: true });
   }
 
   closeClubHolo() {
@@ -902,9 +910,9 @@ class Stage {
   /**
    * The built world a voyage can fly to, by key — built on first use, the
    * same instance the walk uses, so the ground the ship lands on is the
-   * ground the player then stands on.
+   * ground the player then stands on. `flown`: the voyage is about to show it, which draws it another way (`warmWorld`).
    */
-  worldFor(key) {
+  worldFor(key, { flown = false } = {}) {
     const prop = WORLD_PROPS[key];
     if (!this.renderer || !prop) return null;
     if (!this[prop]) {
@@ -916,8 +924,8 @@ class Stage {
       const world = new W(this.renderer);
       // The world's air and roof shade go on whatever arrives later before its shader is built (`warmCompileNow`).
       if (world.dressLate) world.scene.userData.dressLate = root => world.dressLate(root);
-      this[prop] = this.warmWorld(world, key);
-    }
+      this[prop] = this.warmWorld(world, key, flown);
+    } else if (flown) this.readyToFly(this[prop]);
     return this[prop];
   }
 
@@ -978,7 +986,7 @@ class Stage {
    * A world's light count never changes after it is built (lamp-pool.js), so
    * what is compiled here is what is drawn.
    */
-  warmWorld(world, key) {
+  warmWorld(world, key, flown = false) {
     if (world && key) world._worldKey = key;
     const r = this.renderer;
     if (world?.scene && Array.isArray(world.disposables)) loosenSpares(world);
@@ -989,41 +997,93 @@ class Stage {
       try { installBake(world, r, key); } catch (e) { console.warn(`bake not applied to ${key}; lighting stays live:`, e?.message || e); }
       // The sun and sky set to the world's real balance, measured from its own sky (daylight.js). Lights are
       // uniforms, so nothing built above is built again; hold the loading plate so lighting never pops after landing.
-      holdLoading(balanceDaylight(world, r, key).then((d) => {
+      const balanced = balanceDaylight(world, r, key).then((d) => {
         if (d && this.renderer && this.activeWorld === world) this.renderer.toneMappingExposure = this.exposureFor(key);
-      }).catch(() => {}));
+      }).catch(() => {});
+      holdLoading(balanced);
     }
-    if (world?.scene && r?.compileAsync) {
-      // Part of a world built while the player walks it (Thornmere's regions) asks for its shaders and textures here before it is drawn;
-      // `arriving` when the player is about to stand in it, and then the loading plate waits for them.
-      world.warmPart = (root, arriving) => {
-        const done = warmCompile(r, world.scene, this.camera, root, { hidden: true, slice: 8, priority: arriving }).then(() => uploadTextures(r, root)).catch(() => {});
-        if (arriving) holdLoading(done);
-        return done;
-      };
-      /*
-       * WHOLE BEFORE IT IS SEEN. The loading plate, or the flight (voyage.js, the jump), waits for `world.whole`: every shader linked, every
-       * picture asked for here (arrivals.js) and on the graphics card. Every object is built, not only what the ship's camera happens to face,
-       * and what is hidden now as well (`hidden`): a world hides what stands too far off to matter and what comes in its lighter copy, so on
-       * the first step, or as the plate lifted, trees had no trunks until their shader came. A slice at a time (gpu/renderer.js warmCompile).
-       */
-      const pass = warmCompile(r, world.scene, this.camera, world.scene, { hidden: true }).catch(() => {});
-      // The voyage draws the world plainly on the way down and the post effects draw it once the player is on
-      // the ground, and the two are different builds. Before 2026-12-12 only the pass's was made, so every material
-      // in the world was built on the frames of the descent, all at once, and the whole computer stalled while the
-      // ship landed. The plain build is queued after the pass's; a world entered without a flight never draws it.
-      const flown = this.voyage?.aboard;
-      // What the water shows is a build of its own as well.
-      const mirrored = Promise.all([world.mirror, ...Object.values(world.mirrors || {})].map(m => m?.warm?.(r, world.scene, this.camera)));
-      const plain = flown && this.post?.enabled && !this.post.failed ? warmCompile(r, world.scene, this.camera, world.scene, { screen: true }).catch(() => {}) : null;
-      // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
-      // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
-      const sent = () => (r.initTexture && !world._disposed ? uploadTextures(r, world.scene) : null);
-      const whole = Promise.all([pass, plain, mirrored, sent()]).then(() => allArrived()).then(sent).then(() => allArrived()).then(() => { world.whole = true; });
-      world.whole = false;
-      holdLoading(whole);
-    } else if (world) world.whole = true;
+    if (!world?.scene || !r?.compileAsync) { if (world) world.whole = true; return world; }
+
+    /*
+     * THREE WAYS OF DRAWING IT, THREE BUILDS. The post effects draw a world once the player is on the ground; the voyage draws it plainly to
+     * the screen, all the way down and from inside the parked ship; water shows it in a target of its own. A shader built for one is no use to
+     * the others. The plain build was once asked for only if the player was already aboard, which on a first flight they are not yet: the
+     * ship came down over a white world that filled in piece by piece. So whoever asks for the world says whether it is flown to.
+     */
+    world.plain = flown;
+    const { voyage, camera } = this;
+    const mirrors = [world.mirror, ...Object.values(world.mirrors || {})].filter(m => m?.warm);
+    const build = (root, opts = {}) => warmCompile(r, world.scene, this.camera, root, { hidden: true, fading: false, ...opts }).catch(() => {});
+    const plainly = (root, opts = {}) => (world.plain && this.post?.enabled && !this.post.failed ? build(root, { ...opts, screen: true }) : null);
+    world.buildPlain = opts => plainly(world.scene, opts);
+    // Part of a world built while the player walks it (Thornmere's regions) asks for its shaders and textures here before it is drawn;
+    // `arriving` when the player is about to stand in it, and then the loading plate waits for them.
+    world.warmPart = (root, arriving) => {
+      const how = { slice: 8, priority: arriving, fading: true };
+      const done = Promise.all([build(root, how), this.voyage?.aboard ? plainly(root, how) : null]).then(() => uploadTextures(r, root)).catch(() => {});
+      if (arriving) holdLoading(done);
+      return done;
+    };
+
+    /*
+     * WHOLE BEFORE IT IS SEEN. The loading plate, at launch as on foot, waits for `world.whole`: every shader linked, every
+     * picture asked for here (arrivals.js) and on the graphics card. Every object is built, not only what the ship's camera happens to face,
+     * and what is hidden now as well (`hidden`): a world hides what stands too far off to matter and what comes in its lighter copy, so on
+     * the first step, or as the plate lifted, trees had no trunks until their shader came. A slice at a time (gpu/renderer.js warmCompile).
+     * Then once more, for what came in the meantime (a crew body, the undergrowth): what is already built costs next to nothing.
+     */
+    const all = (opts = {}) => Promise.all([build(world.scene, opts), ...mirrors.map(m => m.warm(r, world.scene, this.camera, opts)), world.warmPictures?.(r, this.camera, opts), plainly(world.scene, opts)]);
+    // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
+    // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
+    const sent = () => (r.initTexture && !world._disposed ? uploadTextures(r, world.scene) : null);
+    world.picturesWait = Boolean(world.takePictures);
+    world.whole = false;
+    // Its photographs come while its shaders are built, and go up then too: sent afterwards they were another second and a half of waiting.
+    const sentAsTheyCome = () => Promise.resolve(sent()).then(() => allArrived()).then(sent);
+    world.madeWhole = Promise.all([all(), sentAsTheyCome()]).then(() => allArrived()).then(() => (world._disposed ? null : Promise.all([all({ fresh: true }), sent()])))
+      .then(() => allArrived()).then(() => this.takePictures(world)).then(() => { if (!world.asked) world.whole = true; });
+    // What a thing wears for the half second it dissolves into its lighter copy, for the picture and for the water: a sixth of Thornmere's
+    // shaders, and nothing is missing without them (dissolve.js changes at once until they are there), so they come while the player walks:
+    // never during a flight, which has nothing to wait for and nothing beside it.
+    world.madeWhole.then(function later() {
+      if (world._disposed) return;
+      if (voyage?.state === "flight") { setTimeout(later, 500); return; }
+      const fades = { fading: 'only', background: true };
+      build(world.scene, fades);
+      for (const m of mirrors) m.warm(r, world.scene, camera, fades);
+    });
+    // The plate waits for it here on foot, and in voyage.js `_readyAll` before a flight. The trip used to set out first and the jump to last until
+    // the world was there: the two shared one machine, so the world took longer and the ship hung in its tunnel, and it looked broken.
+    if (!flown) {
+      holdLoading(world.madeWhole);
+      // The player may board the ship here later, and look out at the world from it: built bit by bit while they walk.
+      world.madeWhole.then(() => { if (!world._disposed && !world.plain) { world.plain = true; world.buildPlain({ background: true, fresh: true }); } });
+    }
     return world;
+  }
+
+  /**
+   * The plain build for a world that was walked onto, not flown to, now that the ship is to be flown to it or from it. Resolves when it can
+   * be drawn; quick if it has been built already.
+   */
+  readyToFly(world) {
+    if (!world?.buildPlain) return Promise.resolve();
+    world.plain = true;
+    const was = world.whole, asked = {};
+    world.asked = asked; world.whole = false;
+    world.flightReady = Promise.all([world.madeWhole, world.buildPlain({ priority: was })]).then(() => { if (world.asked === asked) world.whole = true; });
+    return world.flightReady;
+  }
+
+  /**
+   * What a world photographs of itself once (Thornmere's mirror vault), when everything in it is there and before anyone sees it. A step a
+   * frame, inside the frame (`render`), where a build that is still missing is put off rather than waited for.
+   */
+  takePictures(world) {
+    if (!world?.takePictures || world._disposed) return Promise.resolve();
+    this._photograph?.done();
+    const from = performance.now();
+    return new Promise(done => { this._photograph = { world, done: () => { world.photographMs = Math.round(performance.now() - from); done(); } }; });
   }
 
   baseExposureFor(key) {
@@ -1661,7 +1721,10 @@ class Stage {
     this._arrivalHold = null;
     this.arrivedByVoyage = false;
     if (this.voyage) {
-      if (boarding) this.voyage.board(leftWorld);
+      if (boarding) {
+        this.voyage.board(leftWorld);
+        holdLoading(Promise.all([this.voyage.warmPlainDraws(), this.readyToFly(leftWorld)]));
+      }
       else {
         if (this.voyage.state === "ground") this.voyage.reset();
         this.voyage.setGroundWaypoint(null);
@@ -1936,6 +1999,13 @@ class Stage {
 
   /** One scene to the screen: through the post effects when they are on, else plainly. */
   draw(scene, camera) {
+    // Behind the loading plate nobody sees a frame, and one of a world costs as much as several shaders: while shaders are being built there,
+    // a few frames a second are drawn and the rest of the time goes to them.
+    const now = performance.now();
+    if (this.activeWorld) this.shipLater = false;
+    if (this.shipLater && loadingHeld()) return;
+    if (loadingHeld() && buildingShaders(this.renderer) && now - (this._drawnAt ?? -Infinity) < HELD_FRAME_MS) return;
+    this._drawnAt = now;
     // The static sun map near the player is redrawn when they have walked far enough (bake/runtime.js).
     scene.userData.bakeFollow?.(camera);
     // The sun maps' taps turn each frame only when TRAA is there to average them (bake/runtime.js).
@@ -1964,6 +2034,8 @@ class Stage {
     noteStageFrame(drawsSettled(this.renderer));
     this._drawFrame++;
     this.tidyWorlds();
+    const shot = this._photograph;
+    if (shot && (shot.world._disposed || shot.world.takePictures(this.renderer, this.camera))) { this._photograph = null; shot.world.picturesWait = false; shot.done(); }
     // Every few seconds, once nothing more is coming: the decoded copies of pictures that are on the graphics card.
     if (this._drawFrame % 120 === 0 && expected() === 0) this.renderer.userData.pictures?.letGo();
 

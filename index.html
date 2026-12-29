@@ -26,12 +26,23 @@
     });
   </script>
   <script>
-    // The picture behind the landing and sign-in pages, asked for now so it is there when the loading plate lifts.
-    if (/^(#\/?(landing|login|register)?)?(\?|$)/.test(window.location.hash)) {
+    // What stands behind the landing and sign-in pages, asked for before anything else: the opening of the video, which
+    // plays while the rest of it is still arriving, and its first frame, which is up until then. src/ui/landing-reel.js puts them on the page.
+    (() => {
+      const kept = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      const [, page] = /^#?\/?(landing|login|register)?(?:\?|$)/.exec(window.location.hash) || [null, null];
+      // Signed in, every one of these but the landing page itself goes straight aboard the ship.
+      if (page === null || (page !== 'landing' && kept('avalon_session_token'))) return;
       const l = document.createElement('link');
       l.rel = 'preload'; l.as = 'image'; l.href = '/art/landing-reel.jpg'; l.fetchPriority = 'high';
       document.head.appendChild(l);
-    }
+      if (kept('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+      const v = document.createElement('video');
+      v.muted = v.defaultMuted = v.loop = v.playsInline = true;
+      v.preload = 'metadata'; // its opening only, so it takes little from the app's own files; the rest once it is on the page
+      v.src = '/art/landing-reel.mp4';
+      window.__landingVideo = v;
+    })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">

@@ -206,6 +206,11 @@ export function isLoading() {
   return Boolean(el && el.classList.contains('is-active'));
 }
 
+/** True while the plate is up and something it covers is still being done: not yet settling, so nothing waits for a frame to be drawn. */
+export function loadingHeld() {
+  return holds > 0 && isLoading();
+}
+
 /**
  * Put the plate up now. Returns `end()`; call it once when the work it covers
  * has been done. The plate lifts when every open hold has ended.

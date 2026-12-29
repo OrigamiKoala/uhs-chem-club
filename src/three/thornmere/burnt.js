@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { float, vec2, vec3, vec4, texture, uv, positionWorld, normalViewGeometry, mix, smoothstep, clamp, normalize, dot } from 'three/tsl';
 import { rng, noise3 } from '../ember/kit.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, ownNumbers } from '../gpu/patch.js';
 import { noise127, optionalAttribute } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 
@@ -125,16 +125,17 @@ export function loadBare(onTexture = null, aniso = 8) {
 export function burntLook(material, { burn = 0.6, drift = 0.5 } = {}) {
   if (material.userData.burntLook) return material;
   material.userData.burntLook = true;
+  const own = ownNumbers(material, 'burntlook', { burn, drift });
   let made = null;
   const look = () => made || (made = (() => {
     const m = uv().toVar(), w = positionWorld, flat = w.xz.add(w.y.mul(vec2(0.37, -0.29)));
     // Plates longer than they are wide, as char cracks: along the grain, then across it.
     const n1 = noise127(m.mul(vec2(2.4, 0.55)).add(7)).toVar(), n2 = noise127(m.mul(vec2(7.5, 2.6)).add(19)).toVar(), n3 = noise127(m.mul(vec2(26, 5))).toVar(), far = noise127(flat.mul(0.31).add(23)).toVar();
-    const b = optionalAttribute('burn', 'float', float(burn)).add(far.sub(0.5).mul(drift)).add(n1.sub(0.5).mul(0.62)).add(n2.sub(0.5).mul(0.34)).add(n3.sub(0.5).mul(0.12)).toVar();
+    const b = optionalAttribute('burn', 'float', own.burn).add(far.sub(0.5).mul(own.drift)).add(n1.sub(0.5).mul(0.62)).add(n2.sub(0.5).mul(0.34)).add(n3.sub(0.5).mul(0.12)).toVar();
     return { m, char: smoothstep(0.47, 0.56, b).toVar(), scorch: smoothstep(0.12, 0.52, b).toVar(), n1, n2, n3 };
   })());
   addPatch(material, {
-    key: 'burntlook', share: `${burn}:${drift}`,
+    key: 'burntlook', share: '',
     setup() { made = null; },
     color: c => {
       const k = look(), grey = dot(c.rgb, vec3(0.3, 0.6, 0.1));
