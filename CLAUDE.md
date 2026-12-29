@@ -11,7 +11,7 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `docs/teaching-pass/BRIEF.md` — Teaching standard and text rules (the pass itself finished 2026-11-12; its record is `PROGRESS.md`).
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).
-- `docs/prompts/` — Briefs for a fresh agent: one Thornmere site (`thornmere-site.md`), its map and ATV (`thornmere-map-atv.md`), and stripping filler text from a world's benches (`bench-cleanup-world.md`).
+- `docs/prompts/` — Briefs for a fresh agent: one Thornmere site (`thornmere-site.md`), its map and ATV (`thornmere-map-atv.md`), stripping filler text from a world's benches (`bench-cleanup-world.md`), and making a world teach clearly (`teach-world.md`).
 - `docs/story/bible.md` & `docs/archive/2026-12-13/AP-coverage-audit.md` — Lore and AP Chemistry alignment.
 
 ## Codebase Map

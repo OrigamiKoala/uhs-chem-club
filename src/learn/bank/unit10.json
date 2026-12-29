@@ -29,27 +29,27 @@
     {
       "id": "q2-activity#e1",
       "quest": "q2-activity",
-      "question": "Metal X is coated when dipped in a solution of $\\ce{Y^{2+}}$ ions, but metal Y stays clean in a solution of $\\ce{X^{2+}}$ ions. Which statement is correct?",
+      "question": "To balance $\\ce{NO3- -> NO}$ in acidic solution, what must you add to balance oxygen atoms?",
       "options": [
         {
           "id": "a",
-          "label": "Y loses electrons more readily than X"
+          "label": "$2\\,\\ce{H2O}$ on the reactants side"
         },
         {
           "id": "b",
-          "label": "X loses electrons more readily than Y"
+          "label": "$2\\,\\ce{H2O}$ on the products side"
         },
         {
           "id": "c",
-          "label": "X and Y give electrons equally readily"
+          "label": "$\\ce{O2}$ on the products side"
         },
         {
           "id": "d",
-          "label": "Neither can be compared without an acid"
+          "label": "$2\\,\\ce{OH-}$ on the products side"
         }
       ],
       "answer": "b",
-      "explanation": "X transferred electrons to $\\ce{Y^{2+}}$ while Y could not do the same to $\\ce{X^{2+}}$, so X sits above Y in the activity series. Displacement runs one way only."
+      "explanation": "$\\ce{NO3-}$ has 3 oxygen atoms and $\\ce{NO}$ has 1, so the products side is short 2 oxygen atoms. Adding $2\\,\\ce{H2O}$ to the products side balances oxygen in aqueous acid."
     },
     {
       "id": "q3-galvanic#e1",
@@ -149,7 +149,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "A running cell is not at equilibrium, so Le Châtelier's principle does not apply to it. More $\\ce{Cu^{2+}}$ makes Q smaller, and E = $E^\\circ$ − (0.0592/n) log Q rises. $E^\\circ$ does not change."
+      "explanation": "Le Châtelier's principle applies only to a system disturbed from equilibrium, not to a running cell. Adding more $\\ce{Cu^{2+}}$ makes $Q$ smaller, so $E = E^\\circ - \\frac{0.0592}{n}\\log Q$ rises while $E^\\circ$ stays the same."
     },
     {
       "id": "q6-electrolysis#e1",
@@ -174,7 +174,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "The charge is 0.500 A × 965 s = 482.5 C, which is 0.00500 mol of electrons. One electron plates each silver ion, so $0.00500\\,\\text{mol} \\times 107.9\\,\\text{g/\\text{mol}}$ = 0.540 g."
+      "explanation": "The charge is $0.500\\text{ A} \\times 965\\text{ s} = 482.5\\text{ C}$, which is $0.00500\\text{ mol}$ of electrons. One electron plates each $\\ce{Ag+}$ ion, so $0.00500\\text{ mol} \\times 107.9\\text{ g/mol} = 0.540\\text{ g}$."
     }
   ],
   "bench": {
@@ -253,7 +253,7 @@
             "calc": "-2 * 96485 * 1.10 / 1000",
             "unit": "kJ/mol",
             "hint": "Use $\\Delta G^\\circ$ = −nFE°cell and divide by 1000 to convert J to kJ.",
-            "explain": "$\\Delta G^\\circ$ = $- 2 \\times 96,485$ × $\\frac{1.10}{1000}$ = −212.3 kJ/mol."
+            "explain": "$\\Delta G^\\circ = -2 \\times 96{,}485 \\times \\frac{1.10}{1000} = -212.3\\text{ kJ/mol}$."
           },
           {
             "say": "How much total charge passes when 2.50 A runs for 16.0 minutes?",

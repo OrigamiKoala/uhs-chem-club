@@ -64,7 +64,8 @@ export const VOCABULARY = [
   { term: /\bneutrons?\b/i, introducedAt: 3 },
   { term: /\belectrons?\b/i, introducedAt: 4 },
   { term: /\bshells?\b/i, introducedAt: 5 },
-  { term: /\bvalence\b/i, introducedAt: 6 }
+  { term: /\bvalence\b/i, introducedAt: 6 },
+  { term: /\batomic numbers?\b/i, introducedAt: 7 }
 ];
 
 const SPEAKER = 'Vess';
@@ -176,9 +177,19 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'To find out what is inside an atom, fast particles are fired at a very thin metal foil. A particle that meets something heavy is turned back; one that meets nothing goes straight on.'
+      parts: [
+        {
+          title: 'Probing Inside an Atom',
+          body: 'Breaking chemical bonds never splits an atom, so we cannot look inside with that tool. Instead, scientists fire fast particles through a very thin metal foil to see what lies inside.'
+        },
+        {
+          title: 'Three Competing Models',
+          body: 'A fast particle that hits something heavy bounces back, while one that meets empty space passes straight through. Pick the picture of the atom that matches what you expect.'
+        }
+      ],
+      body: 'To find out what is inside an atom, fast particles are fired at a very thin metal foil. A particle that meets something heavy is turned back, while one that meets empty space goes straight on.'
     },
-    prompt: 'Which picture of the atom do you expect the experiment to support?',
+    prompt: 'Predict: Which picture of the atom do you expect the experiment to support?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(82, 50),
@@ -193,9 +204,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three picture cards into the slot.',
-      'Think about how fast particles would behave if an atom were solid, spread thinly, or mostly empty with a heavy center.',
-      'There is no wrong guess yet; pick the picture you expect the experiment to match.'
+      'A solid ball stops particles that strike it, while empty space lets them pass straight through.',
+      'Compare how mass spread evenly through an atom would deflect a fast particle compared with a dense lump.',
+      'Pick the model whose particle path makes the most sense before we fire the beam.'
     ],
     check(state) {
       const model = piecesIn(state.table, 'slot:model')[0];
@@ -265,7 +276,7 @@ export const STAGES = [
       return {
         log: 'Per 40 particles: most through, 2 turned aside, 1 straight back.',
         title: 'The Nucleus',
-        body: `${verdict}Nearly every particle went straight through a mostly empty atom, while the few that came back met a small, heavy center: the nucleus.`,
+        body: `${verdict}Nearly every particle went straight through a mostly empty atom, while the few that came back met a small, heavy center called the nucleus.`,
         model: { type: 'rutherford-beam', caption: 'Most particles pass straight through the empty space; the few that pass close to the tiny, dense nucleus are turned aside, and one aimed straight at it is sent back.' }
       };
     }
@@ -276,19 +287,29 @@ export const STAGES = [
     title: 'What the Nucleus Holds',
     briefing: {
       speaker: SPEAKER,
-      see: 'plates-bend',
-      body: 'The nucleus holds two kinds of particle: protons, which carry a + charge, and neutrons, which carry none. Between charged plates a charged particle is pulled sideways, + toward the − plate, while an uncharged one goes straight.'
+      parts: [
+        {
+          title: 'Inside the Nucleus',
+          see: 'plates-bend',
+          body: 'The beam showed a tiny, heavy nucleus at the center of every atom. Here are six identical-looking particles taken out of a nucleus.'
+        },
+        {
+          title: 'Testing for Electric Charge',
+          body: 'Electric charge comes in two kinds, positive ($+$) and negative ($-$). Between charged plates, a positive particle curves toward the $-$ plate, while an uncharged particle goes straight.'
+        }
+      ],
+      body: 'Electric charge comes in two kinds, positive ($+$) and negative ($-$). Between charged plates, a positive particle curves toward the $-$ plate, while an uncharged particle goes straight.'
     },
-    prompt: 'Which particles from the nucleus are protons and which are neutrons?',
+    prompt: 'Which of these nuclear particles carry a positive charge, and which carry no charge?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(106, 64),
       pieces: SPECK_ORDER.map((charge, i) => ({ id: `sp${i + 1}`, kind: 'speck', label: 'Particle', at: { x: 13 + i * 16, y: 6 }, props: { charge } })),
       zones: {
         trays: [
-          trayAt('bed', 'Bed', 53, 26, 56, 10),
-          trayAt('bends', 'Proton (charge +1)', 27, 55, 48, 14),
-          trayAt('straight', 'Neutron (no charge)', 79, 55, 48, 14)
+          trayAt('bed', 'Bed', 53, 27.5, 56, 7.5),
+          trayAt('bends', 'Positive (+)', 27, 55, 48, 14),
+          trayAt('straight', 'No charge (0)', 79, 55, 48, 14)
         ]
       },
       fixtures: [{
@@ -298,8 +319,8 @@ export const STAGES = [
     }),
     hints: [
       'Put the particles on the Bed, press "Switch On", then sort them into the trays.',
-      'Watch which particles curve toward the − plate and which go straight.',
-      'Charged protons curve between the plates; uncharged neutrons go straight.'
+      'Watch which particles curve toward the $-$ plate and which travel straight across.',
+      'Only charged particles feel a pull between the plates, so compare each particle\'s path with the plate signs.'
     ],
     check(state) {
       const t = state.table;
@@ -307,15 +328,15 @@ export const STAGES = [
       if (specks.some(p => !p.props.deflect)) return { ok: false, notYet: true, msg: 'A particle has not been through the plates yet.' };
       const where = id => (t.pieces[id].zone || '').replace('tray:', '');
       if (specks.some(p => !['bends', 'straight'].includes(where(p.id)))) return { ok: false, notYet: true, msg: 'Every particle needs a tray.' };
-      if (specks.some(p => p.props.deflect === 'straight' && where(p.id) === 'bends')) return { ok: false, msg: 'The "Proton (charge +1)" tray holds a particle that went straight.' };
-      if (specks.some(p => p.props.deflect === 'bent' && where(p.id) === 'straight')) return { ok: false, msg: 'The "Neutron (no charge)" tray holds a particle that bent.' };
+      if (specks.some(p => p.props.deflect === 'straight' && where(p.id) === 'bends')) return { ok: false, msg: 'The "Positive (+)" tray holds a particle that went straight.' };
+      if (specks.some(p => p.props.deflect === 'bent' && where(p.id) === 'straight')) return { ok: false, msg: 'The "No charge (0)" tray holds a particle that bent.' };
       return { ok: true };
     },
     reward: {
       log: 'Three particles bent, three went straight.',
       model: { type: 'charge-plates', caption: 'A positive proton curves toward the negative plate; an uncharged neutron flies straight through.' },
       title: 'Protons and Neutrons',
-      body: 'The particles that bent toward the − plate are protons. The ones that went straight are neutrons.'
+      body: 'The positive ($+1$) particles that curved toward the $-$ plate are protons. The uncharged ($0$) particles that went straight are neutrons.'
     }
   },
 
@@ -324,9 +345,19 @@ export const STAGES = [
     title: 'The Charge Balance',
     briefing: {
       speaker: SPEAKER,
-      body: 'Around the nucleus are electrons. Each has a charge of −1 and almost no mass, and the charge meter adds up every charge on the atom.'
+      parts: [
+        {
+          title: 'Balancing a Positive Nucleus',
+          body: 'The nucleus holds positive protons ($+1$) and uncharged neutrons ($0$), so every nucleus is positive. Yet ordinary matter is electrically neutral (zero overall charge), so negative particles must cancel those protons.'
+        },
+        {
+          title: 'Electrons and the Charge Meter',
+          body: 'Those negative particles are electrons, sitting outside the nucleus with a charge of $-1$ and almost no mass. The charge meter adds up $+1$ for each proton and $-1$ for each electron.'
+        }
+      ],
+      body: 'Around the positive nucleus are electrons, each with a charge of $-1$ and almost no mass. The charge meter adds up every charge on the atom.'
     },
-    prompt: 'Add electrons to Sample D until its charge reads zero.',
+    prompt: 'Place electrons on Sample D until the atom is electrically neutral.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(108, 62),
@@ -345,14 +376,16 @@ export const STAGES = [
     }),
     hints: [
       'Drag electrons from the tray onto Sample D and watch the charge meter.',
-      'Each electron adds −1, and a neutral atom has a total charge of zero.',
-      'Match the −1 charges of the electrons to the +1 charges of the protons in the nucleus.'
+      'Each electron adds $-1$, and a neutral atom has a total charge of zero.',
+      'Match the $-1$ charges of the electrons to the $+1$ charges of the protons in the nucleus.'
     ],
     check(state) {
+      const placed = inZone(state.table, 'tray:atom', 'electron');
+      if (placed === 0) return { ok: false, notYet: true, msg: 'Drag electrons from the tray onto Sample D first.' };
       const q = needleReading(state.table, 'needle');
       if (q === 0) return { ok: true };
-      if (q > 0) return { ok: false, msg: 'The charge meter still reads positive.' };
-      return { ok: false, msg: 'The charge meter reads negative.' };
+      if (q > 0) return { ok: false, msg: `The charge meter still reads +${q}, because 8 protons outweigh ${placed} electron${placed === 1 ? '' : 's'}.` };
+      return { ok: false, msg: `The charge meter reads ${q}, because ${placed} electrons outweigh 8 protons.` };
     },
     reward: {
       log: 'Sample D carries 8 electrons.',
@@ -366,7 +399,17 @@ export const STAGES = [
     title: 'Where the Electrons Sit',
     briefing: {
       speaker: SPEAKER,
-      see: 'shells-fill',
+      parts: [
+        {
+          title: 'Layers Around the Nucleus',
+          see: 'shells-fill',
+          body: 'You balanced Sample D\'s charge with electrons outside the nucleus. Electrons sit in shells, layers around the nucleus at set distances.'
+        },
+        {
+          title: 'Compare Three Open Samples',
+          body: 'Samples A, B, and C show how three other atoms arrange their electrons. Look at how many fit in each inner shell before the next shell begins.'
+        }
+      ],
       body: 'Electrons sit in shells, layers around the nucleus at set distances. Samples A, B, and C show how three other atoms fill theirs.'
     },
     prompt: 'How are the 11 electrons of Sample D arranged in its shells?',
@@ -425,57 +468,68 @@ export const STAGES = [
     title: 'The Outer Shell Decides',
     briefing: {
       speaker: SPEAKER,
-      see: 'electron-transfer',
-      body: 'Electrons in the outermost shell are valence electrons. The electron transfer test holds a sample between a sodium atom and a chlorine atom and shows whether an outer electron leaves the sample, joins it, or neither.'
+      parts: [
+        {
+          title: 'Valence Electrons',
+          see: 'electron-transfer',
+          body: 'Electrons in the outermost shell are valence electrons. They sit farthest from the nucleus and inner electrons partly cancel the nucleus\'s pull on them, so they take part in chemical reactions (changes when atoms meet).'
+        },
+        {
+          title: 'The Electron Transfer Test',
+          body: 'The electron transfer test holds a sample beside a partner atom and shows whether an outer electron leaves the sample, joins it, or neither. Test the samples and sort all five.'
+        }
+      ],
+      body: 'Electrons in the outermost shell are valence electrons. The electron transfer test shows whether an outer electron leaves the sample, joins it, or neither.'
     },
-    prompt: 'What does each sample do in the electron transfer test?',
+    prompt: 'Test the samples and sort all five by what happens to their outer shell.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
-      ...fit(112, 60),
+      ...fit(120, 62),
       pieces: [
-        specimen('s1', 'SAMPLE A', 12, 10, { p: 3, n: 4, rings: [2, 1] }),
-        specimen('s2', 'SAMPLE B', 34, 10, { p: 17, n: 18, rings: [2, 8, 7] }),
-        specimen('s3', 'SAMPLE C', 56, 10, { p: 10, n: 10, rings: [2, 8] }),
-        specimen('s4', 'SAMPLE D', 78, 10, { p: 19, n: 20, rings: [2, 8, 8, 1] }),
-        specimen('s5', 'SAMPLE E', 100, 10, { p: 9, n: 10, rings: [2, 7] })
+        specimen('s1', 'SAMPLE A', 14, 10, { p: 3, n: 4, rings: [2, 1] }),
+        specimen('s2', 'SAMPLE B', 37, 10, { p: 17, n: 18, rings: [2, 8, 7] }),
+        specimen('s3', 'SAMPLE C', 60, 10, { p: 10, n: 10, rings: [2, 8] }),
+        specimen('s4', 'SAMPLE D', 83, 10, { p: 19, n: 20, rings: [2, 8, 8, 1] }),
+        specimen('s5', 'SAMPLE E', 106, 10, { p: 9, n: 10, rings: [2, 7] })
       ],
       zones: {
-        slots: [{ id: 'tester', label: 'Test slot', at: { x: 11, y: 50 } }],
+        slots: [{ id: 'tester', label: 'Test slot', at: { x: 12, y: 51 } }],
         trays: [
-          specimenTray('gives', 'Loses an electron', 20, 31, 34, 15),
-          specimenTray('takes', 'Gains an electron', 56, 31, 34, 15),
-          specimenTray('inert', 'No change', 92, 31, 34, 15)
+          { ...specimenTray('gives', 'Loses an electron', 21, 31, 37, 16), cell: 17 },
+          { ...specimenTray('takes', 'Gains an electron', 60, 31, 37, 16), cell: 17 },
+          { ...specimenTray('inert', 'No change', 99, 31, 37, 16), cell: 17 }
         ]
       },
       fixtures: [{
-        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 66.5, y: 50 }, size: { w: 87, h: 20 },
-        props: { slot: 'tester', runRect: testerRunRect(87, 20) }
+        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 69.5, y: 51 }, size: { w: 91, h: 20 },
+        props: { slot: 'tester', runRect: testerRunRect(91, 20) }
       }]
     }),
     hints: [
       'Drop each sample into the electron transfer test slot and press "Run Test".',
-      'Watch whether an electron leaves or joins the outer shell.',
-      'Sort Sample D and Sample E into the trays matching what happened in the test.'
+      'Compare how many valence electrons are in the outer shell of each sample that loses, gains, or stays unchanged.',
+      'Sort every sample into the tray that matches what happened in the test.'
     ],
     check(state) {
       const t = state.table;
       const where = id => (t.pieces[id].zone || '').replace('tray:', '');
-      const d = where('s4');
-      const e = where('s5');
-      if (!['gives', 'takes', 'inert'].includes(d) || !['gives', 'takes', 'inert'].includes(e)) {
-        return { ok: false, notYet: true, msg: 'Both Sample D and Sample E need a tray.' };
+      const want = { s1: 'gives', s2: 'takes', s3: 'inert', s4: 'gives', s5: 'takes' };
+      const names = { s1: 'Sample A', s2: 'Sample B', s3: 'Sample C', s4: 'Sample D', s5: 'Sample E' };
+      const idsAll = Object.keys(want);
+      const missing = idsAll.filter(id => !['gives', 'takes', 'inert'].includes(where(id)));
+      if (missing.length) {
+        return { ok: false, notYet: true, msg: `${missing.length === 5 ? 'All five samples need a tray' : `${names[missing[0]]} still needs a tray`}.` };
       }
-      if (d === 'inert' || e === 'inert') {
-        return { ok: false, msg: 'A sample with an incomplete outer shell will not stay unchanged.' };
+      const wrong = idsAll.find(id => where(id) !== want[id]);
+      if (wrong) {
+        return { ok: false, msg: `${names[wrong]} does not match what the electron transfer test shows for its outer shell.` };
       }
-      if (d !== 'gives') return { ok: false, msg: 'Sample D has 1 valence electron, like Sample A.' };
-      if (e !== 'takes') return { ok: false, msg: 'Sample E has 7 valence electrons, like Sample B.' };
       return { ok: true };
     },
     reward: {
       log: 'Samples sorted by valence electrons.',
       title: 'Valence Electrons',
-      body: 'An atom with one valence electron loses it, and one a single electron short of a full shell gains one. Either way it ends with a full outer shell, as a rule for these light elements.'
+      body: 'One valence electron is weakly held and leaves easily, while a shell one electron short attracts one more. Full outer shells stay unchanged, for these light elements.'
     }
   },
 
@@ -484,6 +538,16 @@ export const STAGES = [
     title: 'Which Are the Same Element?',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'What Sets the Element?',
+          body: 'Earlier we weighed atoms to tell elements apart, but two samples here share the same total of 13 protons and neutrons. Something more basic must decide which element an atom is.'
+        },
+        {
+          title: 'Atomic Number',
+          body: 'The number of protons in the nucleus is the atomic number. It alone decides which element an atom is, even when the neutron count changes.'
+        }
+      ],
       body: 'The number of protons in the nucleus is the atomic number. It alone decides which element an atom is.'
     },
     prompt: 'Which samples are the same element as Sample A?',
@@ -509,7 +573,7 @@ export const STAGES = [
     hints: [
       'Compare each sample\'s particle counts with Sample A.',
       'Check whether proton count or total particle count separates the samples.',
-      'Only one count decides the element; neutrons can vary without changing it.'
+      'Only one count decides the element, because neutrons can vary without changing it.'
     ],
     check(state) {
       const t = state.table;
@@ -519,7 +583,7 @@ export const STAGES = [
       if (Object.keys(want).some(id => !['same', 'other'].includes(where(id)))) return { ok: false, notYet: true, msg: 'All four samples need a tray.' };
       const wrong = Object.keys(want).filter(id => where(id) !== want[id]);
       if (wrong.length) {
-        return { ok: false, msg: `${names[wrong[0]]}'s atomic number does not agree with its tray${wrong.length > 1 ? ', and neither does another sample\'s' : ''}.` };
+        return { ok: false, msg: `${names[wrong[0]]}'s proton count does not match its tray${wrong.length > 1 ? ', and neither does another sample\'s' : ''}.` };
       }
       return { ok: true };
     },
@@ -570,7 +634,9 @@ export const SOLUTIONS = [
   moveAll(ids('e', 1, 8), 'tray:atom'),
   [...moveAll(ids('e', 1, 2), 'tray:sh1'), ...moveAll(ids('e', 3, 10), 'tray:sh2'), to('e11', 'tray:sh3')],
   [
-    to('s1', 'slot:tester'), run('tester'), to('s2', 'slot:tester'), run('tester'), to('s3', 'slot:tester'), run('tester'),
+    to('s1', 'slot:tester'), run('tester'), to('s1', 'tray:gives'),
+    to('s2', 'slot:tester'), run('tester'), to('s2', 'tray:takes'),
+    to('s3', 'slot:tester'), run('tester'), to('s3', 'tray:inert'),
     to('s4', 'tray:gives'), to('s5', 'tray:takes')
   ],
   [to('sb', 'tray:same'), to('sc', 'tray:other'), to('sd', 'tray:other'), to('se', 'tray:same')]
@@ -583,7 +649,7 @@ export const MISSES = [
   [...SPECK_ORDER.map((c, i) => to(`sp${i + 1}`, 'tray:bed')), run('field'), ...SPECK_ORDER.map((c, i) => to(`sp${i + 1}`, 'tray:bends'))],
   moveAll(ids('e', 1, 5), 'tray:atom'),
   [...moveAll(ids('e', 1, 3), 'tray:sh1'), ...moveAll(ids('e', 4, 11), 'tray:sh2')],
-  [to('s4', 'tray:inert'), to('s5', 'tray:takes')],
+  [to('s1', 'tray:gives'), to('s2', 'tray:takes'), to('s3', 'tray:inert'), to('s4', 'tray:inert'), to('s5', 'tray:takes')],
   [to('sb', 'tray:other'), to('sc', 'tray:other'), to('sd', 'tray:other'), to('se', 'tray:same')]
 ];
 

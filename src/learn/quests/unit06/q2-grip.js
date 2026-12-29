@@ -225,7 +225,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['heavier', 'lighter', 'same'] },
     // A PREDICT STAGE: the probe is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Which needs more energy to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
+    prompt: 'Predict: Which needs more energy to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

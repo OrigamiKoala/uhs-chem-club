@@ -120,7 +120,7 @@ export const STAGES = [
     title: 'Beta Decay',
     choice: { slot: 'guess', options: ['g-down', 'g-same', 'g-up'] },
     predict: true,
-    prompt: 'When thorium-234 (90 protons) ejects one electron, how many protons will it have left?',
+    prompt: 'Predict: When thorium-234 (90 protons) ejects one electron, how many protons will it have left?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

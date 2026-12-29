@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'bellows-master', name: 'Odile Farrow', role: 'Deck master', model: 'town-f009',
-    bio: 'Runs the cloud fuel platform that heats her elderly parents’ town below.',
+    bio: 'Runs the fuel platform that heats her elderly parents’ town below.',
     helpsWith: ['q3-ideal', 'boss-compressor'],
     schedule: [
       { post: 'speed-12', act: 'look', for: [20, 30] },
@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['This deck heats every town under the clouds, including the brick terrace where my elderly parents sleep.'],
-        ['The Fifth Guild wedged our valves shut and smashed the gauges in one night. We have to bleed each tank slowly or lose the deck.'],
-        ['Every hour those planes stay grounded, indoor frost creeps closer to the kitchens down below.']
+        ['This deck heats every town under the clouds, including the brick row where my parents sleep.'],
+        ['The Fifth Guild wedged our valves shut and smashed the gauges in one night. We have to bleed each tank slowly.'],
+        ['Every hour those planes stay grounded, the frost gets closer to the kitchens down below.']
       ],
       afterBench: {
         'q3-ideal': [
-          ['Measuring the gas inside without popping a jammed valve gave us back our first safe fuel transfer.']
+          ['Once we knew how much gas was inside without forcing the valve, we made our first safe fuel run.']
         ]
       },
       afterClue: {
         clue_bellows_warm: [
-          ['Twelve freezing days and that cylinder still burns hot to the touch. Nothing we ever stored up here behaves like that.'],
+          ['Twelve freezing days and that tank is still hot to the touch. Nothing we’ve ever stored up here does that.'],
           ['At least the towns below have heating fuel moving again tonight.']
         ]
       }
@@ -63,31 +63,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Who is waiting for fuel down below?',
-        say: [          'My mother and father live three tiers down in the valley clinic row. They are too frail for thin cloud air now.',
-          'I took this deck job so their stoves never ran dry in winter. It hurts watching the planes sit chained.'
+        say: [          'My mom and dad live three tiers down near the valley clinic. They’re too frail for the thin air up here.',
+          'I took this job so their stoves wouldn’t run dry in winter. It hurts watching the planes sit chained.'
         ]
       },
       {
         id: 'impact',
         ask: 'How badly did the sabotage hurt the deck?',
-        say: [          'Matched steel wedges jammed every main valve. Without gauges, guessing pressure inside could rip a fuel tank open in front of my crew.',
-          'My mother radioed yesterday asking if she should burn furniture wood. I promised her we would get gas moving.'
+        say: [          'They jammed every main valve with steel wedges. Without gauges, guessing the pressure could rip a tank open.',
+          'My mom radioed yesterday asking if she should burn furniture. I promised her we’d get fuel down there.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-ideal' },
         ask: 'How can we safely restart fuel transfers?',
-        say: [          'Before Lennart flies a supply flight load down, we have to know how much gas is sealed inside each tank without forcing the valve.',
-          'Work out the tank amount honestly so nobody risks a burst line.'
+        say: [          'Before Lennart flies a load down, we need to know how much gas is in each tank without forcing the valve.',
+          'Figure out the amount carefully so nobody risks a burst line.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-ideal' },
         ask: 'Are the valley towns warm yet?',
-        say: [          'First tank cleared and two planes landed down below before dusk. My mother sent a recipe card back up with Lennart.',
-          'I can finally breathe out in the wind up here.'
+        say: [          'The first tank cleared and two planes landed below before dusk. My mom sent a recipe card back up with Lennart.',
+          'I can finally stop pacing the rail up here.'
         ]
       }
     ]
@@ -103,13 +103,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Pop a high-pressure valve too fast in freezing wind and the pipe joint locks into solid ice in seconds.'],
-        ['They jammed every wheel with identical cut steel wedges. Whoever planned it meant to leave us staring at silent pipes.'],
-        ['I keep listening for a faint hiss along the pipe line. One split seam sends us tumbling off the deck.']
+        ['Pop a pressure valve too fast in freezing wind and the joint freezes solid in seconds.'],
+        ['They jammed every wheel with the same steel wedges. Whoever did it meant to shut us down completely.'],
+        ['I keep listening for a hiss along the pipe. One split seam and we’re in real trouble.']
       ],
       afterBench: {
         'q2-laws': [
-          ['Checking how cold air should drop tank pressure stopped me from prying open a live line blind.']
+          ['Checking how the cold affects tank pressure kept me from prying open a live line blind.']
         ]
       }
     },
@@ -117,31 +117,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you tended valves in the clouds?',
-        say: [          'Ten years swaying above fog. You learn which pipes sing warm and which whine when ice creeps inside.',
-          'Corin and I trade shifts playing cards in the warm shack so neither of us freezes alone on the rail.'
+        say: [          'Ten years swaying above the fog. You learn which pipes sound fine and which whine when ice builds up.',
+          'Corin and I play cards in the shack on breaks so neither of us freezes alone.'
         ]
       },
       {
         id: 'impact',
         ask: 'Did the jammed valves injure anyone?',
-        say: [          'Frostbite nipped two fingers on my left hand while I wrestled a wedged steel collar before dawn.',
-          'The worst part is guessing whether freezing wind drops pressure enough to work safely or hides a dangerous surge.'
+        say: [          'Frostbite got two fingers on my left hand while I fought a jammed collar before dawn.',
+          'I hate guessing whether the cold made the tank safer or hid a spike.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-laws' },
         ask: 'What should we verify before clearing a valve?',
-        say: [          'Odile needs proof of how cold air changes gas pressure inside a sealed tank before I lay a wrench on it.',
-          'Check the cold-weather pressure rule so I keep the rest of my fingers intact.'
+        say: [          'Odile won’t let me put a wrench on it till we know how cold weather affects pressure inside a sealed tank.',
+          'Check that first so I keep the rest of my fingers.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-laws' },
         ask: 'How is your hand doing now?',
-        say: [          'Wrapped warm and healing fine. Knowing the real pressure drop let us loosen three jammed valves with zero bursts.',
-          'Thanks for keeping the wrench work honest.'
+        say: [          'It’s wrapped warm and healing up. Once we knew the real drop, we loosened three jammed valves without a single burst.',
+          'Thanks for making sure we checked first.'
         ]
       }
     ]
@@ -157,16 +157,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They smashed my main glass dials right off their fittings. Glass dust is still crunching beneath my boots.'],
-        ['I tap every old dial twice before trusting a reading. Cold sticks needles faster than rust ever does.'],
-        ['Without real numbers from the gauges, my pressure log feels useless when a tank starts humming too loud.']
+        ['They smashed my main dials right off the pipes. There’s still glass crunching under my boots.'],
+        ['I tap every old dial twice before trusting it. Cold sticks the needle faster than rust.'],
+        ['Without real numbers from the gauges, my log doesn’t help much when a tank gets loud.']
       ],
       afterBench: {
         'q1-knocks': [
-          ['Seeing why temperature climbs with faster hits helped me spot which tank was really dangerous.']
+          ['Now that I see why heat makes the pressure jump, I can tell which tank is actually risky.']
         ],
         'q3-ideal': [
-          ['Calculating the gas inside saved me from begging Odile to bleed a healthy tank early.']
+          ['Your math saved me from begging Odile to bleed a tank that was completely fine.']
         ]
       }
     },
@@ -174,31 +174,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What made you take the gauge desk?',
-        say: [          'I grew up watching my older brother fix ship boilers. He taught me steady notes save lives faster than brute strength.',
-          'I check each tank before sunrise with a thermos of spiced tea so nothing slips past sleepy eyes.'
+        say: [          'I grew up watching my older brother fix ship boilers. He taught me steady notes save lives.',
+          'I check each tank before sunrise with a thermos of tea so I don’t miss anything.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild sabotage affect you?',
-        say: [          'They cracked every gauge I calibrated all season. Now I stand by the line straining my ears instead of reading numbers.',
-          'Safety reviewers threatened to ground my whole watch unless we explain why the pressure keeps climbing.'
+        say: [          'They broke every dial I spent the season checking. Now I’m stuck listening to the pipe instead of reading numbers.',
+          'Safety inspectors threatened to shut down my shift unless we explain why pressure keeps climbing.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-knocks' },
         ask: 'Why is the sealed tank climbing in pressure?',
-        say: [          'With the dial glass shattered, I need to show the crew what actually drives pressure up inside a tank.',
-          'Check the temperature and pressure behavior so we stop guessing beside a humming tank.'
+        say: [          'With the glass smashed, I need to show everyone what’s actually pushing pressure up inside a tank.',
+          'Check how heat and pressure move together so we stop guessing beside a loud tank.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-knocks' },
         ask: 'Are your watch logs back on track?',
-        say: [          'Back up and trusted. Odile taped your reading right beside my backup chart on the deckhouse wall.',
-          'Never thought a broken dial could make me so grateful for careful work.'
+        say: [          'I’m back in business. Odile taped your reading right beside my backup chart on the wall.',
+          'I never thought a broken dial would make me this glad for careful notes.'
         ]
       }
     ]
@@ -214,13 +214,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['This whole platform hangs from heavy steel cables over open cloud. You get used to swaying, never to ice weight.'],
-        ['Mixed gas hissed out of the damaged north vent before dawn. Nobody climbs near a mixed tank without knowing what sits inside.'],
-        ['If an extra heavy gas builds up low along the catwalk, my climbers pass out before smelling anything.']
+        ['This whole deck hangs on steel cables over open cloud. You get used to the sway, never to the ice.'],
+        ['Mixed gas hissed out of the damaged north vent before dawn. Nobody climbs out there without knowing what it is.'],
+        ['If a heavy gas pools along the catwalk, my climbers pass out before they even smell it.']
       ],
       afterBench: {
         'q4-mixtures': [
-          ['Sorting out how much pressure each gas brings cleared us to walk the north cableway again.']
+          ['Once we knew how much each gas added to the pressure, I could clear the crew to climb the north cableway.']
         ]
       }
     },
@@ -228,31 +228,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Are you ever scared working that high up?',
-        say: [          'First week my knees locked solid halfway along the north truss. Now the clouds look calmer than city traffic.',
-          'I send half my hazard pay home to my sister’s farm. Knowing her barn roof stays dry keeps my clip latched tight.'
+        say: [          'My first week, my knees locked up halfway along the beam. Now the clouds look calmer than city traffic.',
+          'I send half my pay home to my sister’s farm. Knowing her roof stays dry keeps my clip latched tight.'
         ]
       },
       {
         id: 'impact',
         ask: 'What risk did the vent damage leave behind?',
-        say: [          'Ice kept piling onto cables I could not inspect while the mixed gas tank hissed blindly beside the ladder.',
-          'One rusted strand snapping in a gust puts every crew member on this platform into open sky.'
+        say: [          'Ice kept building on cables I couldn’t inspect while that damaged tank hissed right by the ladder.',
+          'One rusted strand snapping in a gust drops someone into open sky.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-mixtures' },
         ask: 'What do you need known about the leaking vent?',
-        say: [          'Three gases share that tank. I need to know how much pressure each one adds before ordering my climbers across the beam.',
-          'Check the mixed tank readings so we clear the north cables safely.'
+        say: [          'Three gases share that tank. I need to know how much pressure each one adds before sending climbers across.',
+          'Check the mixed tank readings so we can clear the north cables safely.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-mixtures' },
         ask: 'Did you finish the cable check?',
-        say: [          'Every bolt greased and cleared before wind picked up. My crew came down grinning instead of coughing.',
-          'You looked out for the folk hanging off the edge of the deck.'
+        say: [          'Every bolt’s greased and checked before the wind picked up. My crew came down joking instead of coughing.',
+          'Thanks for looking out for the people hanging off the edge.'
         ]
       }
     ]
@@ -268,13 +268,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['One stray spark near a leaking tank takes this whole platform straight into the clouds. I never put my detector down.'],
-        ['Snow melts right off that warm cylinder they left on deck. I keep my chalk line drawn wide around it.'],
-        ['My detector catches motion, though I need to know which gas is escaping from that hissing seam.']
+        ['One stray spark near a leak sends this whole deck up in flames. I never put my detector down.'],
+        ['Snow melts right off that warm tank they left out here. I drew a wide chalk circle around it.'],
+        ['My detector picks up movement, but I still need to know what’s leaking from that seam.']
       ],
       afterBench: {
         'q5-speed': [
-          ['Timing that leak named the escaping gas fast enough to seal the spark zone before wind shifted.']
+          ['Timing that leak told us what gas was coming out fast enough to clear the area before the wind turned.']
         ]
       }
     },
@@ -282,38 +282,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why are you so careful about stray sparks?',
-        say: [          'Years ago on a smaller machine, my mentor dropped an iron wrench beside a silent leak. He never walked off that deck.',
-          'Every time I pull a shift here, I check my boots for grit so steel never kisses spark near fuel.'
+        say: [          'Years ago on another deck, my mentor dropped a wrench near a quiet leak. He never walked off.',
+          'I check my boots for grit every shift so steel never strikes a spark near fuel.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild scare you most?',
-        say: [          'They cracked a seam downwind of our ignition housing and left a hot mystery cylinder melting snow right beside it.',
-          'For two shifts I stood awake in freezing wind holding a foam extinguisher because nobody could name the leaking gas.'
+        say: [          'They cracked a seam downwind of our starter box and left that warm tank melting snow right beside it.',
+          'I stood two shifts in freezing wind with an extinguisher because nobody knew what was leaking.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-speed' },
         ask: 'How can we tell what is leaking?',
-        say: [          'I can hear the vent hiss, though I cannot see whether it is heavy fuel or a lighter harmless gas.',
-          'Time how fast it slips through the opening so I know whether to shut down the whole deck.'
+        say: [          'I can hear the hiss, but I can’t tell if it’s heavy fuel or something harmless.',
+          'Time how fast it escapes so I know whether to shut the whole deck down.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-speed' },
         ask: 'Did you get the leak sealed?',
-        say: [          'Patched tight and tested spark-free. I finally unclipped the extinguisher strap and drank something hot.',
-          'Good knowing you respect a hissing pipe.'
+        say: [          'We got it patched and tested spark-free. I finally took the extinguisher strap off and had some hot tea.',
+          'I’m glad you take a hissing pipe seriously.'
         ]
       }
     ]
   },
   {
-    id: 'bellows-courier', name: 'Lennart Voss', role: 'Skiff pilot', model: 'pilot-m167',
-    bio: 'Flies heating fuel down to freezing valley towns when tanks pass inspection.',
+    id: 'bellows-courier', name: 'Lennart Voss', role: 'Cargo pilot', model: 'pilot-m167',
+    bio: 'Flies heating fuel down to freezing valley towns when tanks pass checks.',
     helpsWith: ['q6-real'],
     schedule: [
       { post: 'speed-2', act: 'idleShift', for: [40, 60] },
@@ -323,13 +323,13 @@ export const CREW = Object.freeze([
     task: 'bellows-tag',
     talk: {
       default: [
-        ['My small plane sits strapped to the yard with frozen wings while families wait below for heating fuel.'],
-        ['Two hooded figures rolled that warm cylinder right past my hangar door in the sleet.'],
-        ['The tight-packed storage tank stopped obeying our old rules after they jammed it. I refuse to haul a tank that might burst mid-flight.']
+        ['My plane’s strapped down with frosted wings while families wait below for heating fuel.'],
+        ['Two people in hoods rolled that warm tank right past my hangar door in the sleet.'],
+        ['That packed tank stopped matching our old charts after they jammed it. I won’t haul a tank that could burst mid-flight.']
       ],
       afterBench: {
         'q6-real': [
-          ['Seeing how compressed gas behaves inside a cramped tank let me clear the small plane load and launch for the valley.']
+          ['Once we checked how tightly packed gas behaves in that tank, I cleared the load and flew down to the valley.']
         ]
       }
     },
@@ -337,31 +337,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What is the worst part of flying the cloud drop?',
-        say: [          'Crosswinds off the lower ridge throw my small plane sideways like paper. Landing beside the town stove yard feels like threading a needle.',
-          'Still, kids wave mittens from the roof whenever I bring warm fuel canisters down before sundown.'
+        say: [          'Crosswinds off the lower ridge throw my plane sideways. Landing by the town stove yard is never easy.',
+          'Still, kids wave mittens from the roof whenever I drop off warm fuel before dark.'
         ]
       },
       {
         id: 'impact',
         ask: 'Why are your planes still grounded?',
-        say: [          'If a tank stuffed past its limit heats up during descent, the tank tears open inside cloud cover.',
-          'Every day I miss a drop, Odile’s parents and half the valley school wrap in coats indoors.'
+        say: [          'If an overpacked tank warms up on the way down, it tears open inside the clouds.',
+          'Every day I miss a drop, Odile’s parents and half the school wrap up in coats indoors.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-real' },
         ask: 'What keeps the cargo tanks grounded?',
-        say: [          'Our quick rule broke once the gas was tightly compressed. We need real gas numbers before I strap it aboard.',
-          'Check the compressed tank so I can fly this run safely.'
+        say: [          'Our old rule of thumb stopped working once the gas was packed that tight. I need real numbers before loading it.',
+          'Check that tank so I can fly this run safely.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-real' },
         ask: 'How did the flight go?',
-        say: [          'Smooth drop, zero frost alarms. Townfolk cheered as soon as the small plane bumped the concrete yard.',
-          'Thank you for checking the math before letting me climb aboard.'
+        say: [          'It was a smooth drop with no alarms. People cheered the second my plane rolled into the yard.',
+          'Thanks for checking the math before I climbed aboard.'
         ]
       }
     ]
@@ -376,20 +376,20 @@ export const TASKS = Object.freeze({
     giver: 'bellows-courier',
     item: { label: 'Stamped Cylinder Tag', kind: 'metal', pos: [13.75, 91.25] },
     ask: [
-      'The night the tanks were jammed, I saw two hooded figures roll a strange sealed cylinder onto the platform.',
-      'A metal tag fell off it near the north airstrip. Could you grab it before the wind blows it away?'
+      'The night the tanks were jammed, I saw two people in hoods roll a strange sealed tank onto the deck.',
+      'A metal tag fell off near the north airstrip. Could you grab it before the wind blows it away?'
     ],
     remind: [
-      'Check the north edge near where the planes land. It is a small steel tag.'
+      'Check the north edge near where the planes land. It’s a small steel tag.'
     ],
     thanks: [
-      'There is a triangle stamped right into the steel, and none of the Four Guilds use that mark.',
-      'That proves the Fifth Guild brought that warm cylinder here themselves.'
+      'There’s a triangle stamped in the steel, and none of the Four Guilds use that mark.',
+      'That proves the Fifth Guild brought that warm tank up here themselves.'
     ],
     note: {
-      title: 'Bellows · Shuttle Pilot\'s Report',
+      title: 'Bellows · Pilot\'s Report',
       speaker: 'Lennart Voss',
-      text: 'A steel tag from the sealed cylinder, stamped with the Fifth Guild\'s triangle mark. Fifth Guild workers brought the warm cylinder here themselves.'
+      text: 'A steel tag from the sealed tank, stamped with the Fifth Guild\'s triangle mark. They brought the warm tank up here themselves.'
     }
   }
 });

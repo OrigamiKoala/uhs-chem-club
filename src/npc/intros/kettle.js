@@ -9,12 +9,12 @@ export const INTROS = {
   'q2-names': {
     prop: { kind: 'crates', opts: { n: 3, tag: 0x8c2a1e }, effects: [{ kind: 'plume', at: 'top', color: 0xd8d0c4, opacity: 0.12, rise: 0.25, spread: 0.45 }] },
     steps: overheard('kettle-loader', 'kettle-clerk',
-      'Every crate off the morning barge came stenciled without a word.',
+      'Every crate off the morning boat came stamped without a name.',
       null)
   },
   'q3-change': {
     prop: { kind: 'ingots', opts: { rows: 5 }, effects: [{ kind: 'plume', at: 'top', color: 0xd8c8b4, opacity: 0.14, rise: 0.3, spread: 0.4 }] },
-    steps: calledOver('kettle-weigh', 'The morning weigh sheet does not agree with the pallet.')
+    steps: calledOver('kettle-weigh', 'The morning weigh sheet doesn’t match the pallet.')
   },
   'q4-balance': {
     prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 0.95 }, { kind: 'plume', at: 'mouth', color: 0xe6ddd0, opacity: 0.22, rise: 0.85, spread: 0.35 }] },
@@ -30,12 +30,12 @@ export const INTROS = {
   },
   'q6-stoich': {
     prop: { kind: 'ingots', opts: { rows: 6 }, effects: [{ kind: 'plume', at: 'top', color: 0xe0d4c2, opacity: 0.14, rise: 0.32, spread: 0.4 }] },
-    steps: calledOver('kettle-boss', 'Someone signed off on the smelter ledger before checking the yard.')
+    steps: calledOver('kettle-boss', 'Someone signed the smelter log before checking the yard.')
   },
   'q8-kinds': {
     prop: { kind: 'boilVat', opts: { liquid: 0x8a6d48, liquidB: 0x5c7c88, twin: true, level: 0.6, levelB: 0.72 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xead8b0 }] },
     steps: overheard('kettle-clerk', 'kettle-loader',
-      'Every run from last month ended up in one unlabelled binder.',
+      'Every run from last month ended up in one unlabeled binder.',
       null)
   },
   'q9-hsab': {

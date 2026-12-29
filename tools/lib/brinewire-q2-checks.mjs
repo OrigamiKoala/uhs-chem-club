@@ -65,19 +65,22 @@ export async function checkBrinewireQ2({ ok, fail }) {
       }
     }
   }
-  const t2 = Q.stateFor(1, Q.SOLUTIONS[1]).table;
-  same([L.tallyRead(t2, 'tl').given, L.tallyRead(t2, 'tl').taken], [6, 6], 'stage 2 tally');
+  const t2 = Q.stateFor(2, Q.SOLUTIONS[2]).table;
+  same([L.tallyRead(t2, 'tl').given, L.tallyRead(t2, 'tl').taken], [6, 6], 'stage 3 tally');
   ok('q2-activity Kettle-style boards: zero dials, full drawn reactions, Reactants/Products counts');
 
   /* ---- grading ---- */
   Q.STAGES.forEach((st, i) => {
     holds(run(i, Q.SOLUTIONS[i]).ok, `stage ${i + 1} refuses its own solution`);
-    const m = run(i, Q.MISSES[i]);
-    holds(!m.ok && !m.notYet && Boolean(m.msg), `stage ${i + 1} accepts its miss or gives no message`);
+    if (Q.MISSES[i].length) {
+      const m = run(i, Q.MISSES[i]);
+      holds(!m.ok && !m.notYet && Boolean(m.msg), `stage ${i + 1} accepts its miss or gives no message`);
+    }
   });
-  holds(run(0, []).notYet && run(2, []).notYet && run(4, []).notYet && run(6, []).notYet && run(7, []).notYet, 'untouched balance stages wait for input');
-  holds(/O row reads 4 on reactants and 0 on products/.test(run(4, [dial('hm', 'eL', 5)]).msg), 'stage 5 miss names unbalanced O row');
-  ok('q2-activity grading: all 8 acid/base balancing stages pass solutions and refuse misses cleanly');
+  holds(run(0, []).notYet && run(0, Q.SOLUTIONS[0]).ok, 'stage 1 predict waits and accepts guess');
+  holds(run(1, []).notYet && run(3, []).notYet && run(5, []).notYet && run(7, []).notYet && run(8, []).notYet, 'untouched balance stages wait for input');
+  holds(/O row reads 4 on reactants and 0 on products/.test(run(5, [dial('hm', 'eL', 5)]).msg), 'stage 6 miss names unbalanced O row');
+  ok('q2-activity grading: all 9 stages pass solutions and refuse misses cleanly');
 
   /* ---- story & bank ---- */
   const story = QUEST_STORY['unit10/q2-activity'];

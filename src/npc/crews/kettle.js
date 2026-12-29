@@ -43,13 +43,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They locked my entire crew outside our own iron foundry for seven freezing nights while running our furnaces past safe heat.'],
-        ['Firebricks cracked inside the walls, and regional bosses suspended our operating license until we explain the fake shipping count.'],
-        ['Aurelio and Felix barely slept all week. I will not let my crew take the blame for someone else’s forged log.']
+        ['They locked my whole crew outside our foundry for seven freezing nights while running the furnaces way too hot.'],
+        ['The firebricks cracked inside, and the regional bosses pulled our license until we explain the fake shipping count.'],
+        ['Aurelio and Felix barely slept all week. I won’t let my crew take the fall for someone else’s forged log.']
       ],
       afterClue: {
         clue_kettle_ledger: [
-          ['Forty tons of ore cannot make fifty tons of iron. Your proof handed us back our license and cleared every worker on my floor.']
+          ['Forty tons of ore can’t make fifty tons of iron. Your report got our license back and cleared everyone on my floor.']
         ]
       }
     },
@@ -57,30 +57,30 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you become furnace boss?',
-        say: [          'Started skimming hot slag when my boots were still two sizes too wide. Worked every furnace door in this building before making boss.',
-          'My crew sweats through brutal shifts side by side. When you share heat that fierce, nobody walks out on a partner.'
+        say: [          'I started skimming slag when my boots were two sizes too big. I worked every furnace door here before making boss.',
+          'My crew sweats through brutal shifts together. When you share heat like that, nobody walks out on a partner.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the takeover cost your foundry?',
-        say: [          'Scorched firebricks cost months of wages to radio, and the forged iron count brought auditors demanding fines we cannot pay.',
-          'Three young hands almost packed up for another planet because nobody knew if Kettle would reopen next month.'
+        say: [          'Cracked firebricks cost months of wages to replace, and the fake count brought fines we can’t pay.',
+          'Three younger hands almost moved away because nobody knew if Kettle would reopen next month.'
         ]
       },
       {
         id: 'help',
         when: { beforeClue: 'clue_kettle_ledger' },
         ask: 'How can I help reopen the foundry?',
-        say: [          'Audit officers trust hard arithmetic over tired foremen. Prove what our raw ore can actually yield and expose the forged numbers.',
-          'Check every bench here so we shut down the broken machine and reclaim our floor.'
+        say: [          'The auditors trust hard numbers more than tired foremen. Show what our ore can really make and expose the fake log.',
+          'Help us prove it so we can shut down that mess and get our floor back.'
         ]
       },
       {
         id: 'after',
         when: { clue: 'clue_kettle_ledger' },
         ask: 'Are the furnaces yours again?',
-        say: [          'Signed back to my crew this morning, fines dropped completely. Toma already started patching the north brick collar.',
+        say: [          'They signed it back to us this morning, and the fines are gone. Toma already started patching the north brick wall.',
           'You saved forty jobs on this ridge. None of us will forget it.'
         ]
       }
@@ -97,13 +97,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I test my iron scale with a standard block every single morning. My weights never lied once until the Fifth Guild forged the log.'],
-        ['The main office froze my pension and charged me with skimming ore because the output claimed fifty tons from forty tons in.'],
-        ['Felix tore out the real sheet to help save my skin. I owe that young clerk more than words can carry.']
+        ['I test my scale with a standard block every morning. My weights never lied once until the Fifth Guild forged the log.'],
+        ['The main office froze my pension and accused me of skimming ore because the sheet said fifty tons out from forty in.'],
+        ['Felix tore out the real sheet to help save me. I owe that kid more than I can say.']
       ],
       afterBench: {
         'q6-stoich': [
-          ['Your math proved forty tons of ore cannot produce fifty tons of iron. The main office dropped the fraud charge this morning.']
+          ['Your math proved forty tons of ore can’t make fifty tons of iron. The main office dropped the charge this morning.']
         ]
       }
     },
@@ -111,31 +111,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you run the scale house?',
-        say: [          'Thirty-two winters. My brass balance beam still gleams because I oil the knife edges every Sunday afternoon.',
-          'An honest weighmaster is how miners know they got paid fairly and buyers know they got true weight.'
+        say: [          'Thirty-two winters. My brass beam still shines because I oil the edges every Sunday afternoon.',
+          'An accurate scale is how miners know they got paid fairly and buyers know they got true weight.'
         ]
       },
       {
         id: 'impact',
         ask: 'What happened when the fake count reached auditors?',
-        say: [          'They served me a suspension notice at my front door in front of my neighbors. Thirty years of honesty vanished in one afternoon.',
-          'I barely ate all week knowing a false ledger could cost my wife our little house down the slope.'
+        say: [          'They handed me a suspension notice at my front door in front of the neighbors. Thirty years vanished in one afternoon.',
+          'I barely ate all week worried a fake ledger would cost my wife our little house.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-stoich' },
         ask: 'What proves your scale was never fixed?',
-        say: [          'Auditors keep repeating that fifty tons left the spout. They refuse to check how much iron forty tons of ore actually holds.',
-          'Calculate the real yield from our ore so the truth stares them right in the face.'
+        say: [          'Auditors keep saying fifty tons came out. They won’t check how much iron forty tons of ore even holds.',
+          'Work out what our ore can really make so they can’t ignore it.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-stoich' },
         ask: 'How did your wife take the good news?',
-        say: [          'She hung your yield sheet right beside the kitchen clock. My pension is cleared, and Magda gave me my keys back.',
-          'Thank you for defending an old man’s good name.'
+        say: [          'She hung your sheet right next to the kitchen clock. My pension’s safe, and Magda gave me my keys back.',
+          'Thank you for sticking up for my name.'
         ]
       }
     ]
@@ -151,16 +151,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They ran our furnaces screaming hot, blistering brick faces that were meant to last five more years.'],
-        ['Clear quench water turned cloudy yellow overnight, and my boots smell like spoiled sulfur after every inspection.'],
-        ['I need those waste tanks identified before anyone opens a drain valve into the creek.']
+        ['They ran our furnaces way too hot, blistering brick faces that should’ve lasted five more years.'],
+        ['The clear rinse water turned cloudy yellow overnight, and my boots smell like rotten eggs after every check.'],
+        ['We need to know what’s in those waste tanks before anyone drains them toward the creek.']
       ],
       afterBench: {
         'q5-ionic': [
-          ['Spotting which dissolved ions turned the water yellow kept us from dumping bad runoff toward the town well.']
+          ['Finding out what turned the water yellow kept us from dumping bad runoff toward the town well.']
         ],
         'q8-kinds': [
-          ['Sorting the furnace reaction logs showed Magda exactly which runs damaged our inner walls.']
+          ['Sorting those old logs showed Magda which runs cracked our inside walls.']
         ]
       }
     },
@@ -168,31 +168,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What keeps you working beside hot iron?',
-        say: [          'I grew up watching sparks drift over the foundry roof. Rough work, sure, though it paid for my daughter’s bicycle and teeth braces.',
-          'Nils and I bet lunch every week on whose ladle cleans out faster without cracking slag.'
+        say: [          'I grew up watching sparks drift over the roof. Rough work, sure, but it paid for my daughter’s bike and braces.',
+          'Nils and I bet lunch every week on whose ladle cleans out faster.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild ruin your shift?',
-        say: [          'Every cracked brick adds weeks of brutal dusty masonry before iron pours again. Half our repair budget already vanished.',
-          'Plus they left mystery chemical runoff bubbling right beside the trough where we wash our gloves.'
+        say: [          'Every cracked brick means weeks of dusty masonry before we pour iron again. Half our repair budget is gone.',
+          'And they left mystery runoff bubbling right next to the trough where we wash our gloves.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-ionic' },
         ask: 'What worries you about the yellow water?',
-        say: [          'Clear quench water never turns cloudy yellow on its own. I need to know which ions reacted before touching that drain.',
-          'Check the water sample so my crew stops working blind beside it.'
+        say: [          'Clear water doesn’t turn cloudy yellow on its own. I need to know what mixed in there before touching that drain.',
+          'Check that sample so my crew isn’t working blind beside it.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-ionic' },
         ask: 'Are the troughs safe to clean?',
-        say: [          'Cleared the yellow sediment safely into sealed barrels before lunch. Even the foreman smiled for a second.',
-          'Thanks for saving my skin from a nasty guess.'
+        say: [          'We sealed the yellow sludge into safe barrels before lunch. Even the boss cracked a smile.',
+          'Thanks for keeping me from making a nasty guess.'
         ]
       }
     ]
@@ -208,13 +208,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Raw ore is mostly oxygen and rock. Nobody who actually shovels carts believes extra iron just springs up inside a furnace.'],
-        ['Some carts rolled in coated in fine dark dust during the takeover. My cousin’s cart got impounded for testing.'],
-        ['Measuring mass before and after reactions helps prove nobody skimmed ore off my loading ramp.']
+        ['Raw ore is mostly rock and oxygen. Nobody who shovels carts thinks extra iron just pops up in a furnace.'],
+        ['Some carts came in coated in black dust during the takeover. My cousin’s truck got impounded for testing.'],
+        ['Weighing things before and after helps prove nobody stole ore off my loading ramp.']
       ],
       afterBench: {
         'q3-change': [
-          ['Proving mass never appears out of nowhere cleared my loading ramp with the yard boss.']
+          ['Proving mass doesn’t come out of nowhere got my loading ramp cleared with the yard boss.']
         ]
       }
     },
@@ -222,38 +222,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you hauled ore carts?',
-        say: [          'Nine years with bad shoulders and good friends. Toma and I keep cold cider hidden in the shade tank for scorching afternoons.',
-          'I am saving up to buy a small truck so my cousin and I run our own freight route someday.'
+        say: [          'Nine years with sore shoulders and good friends. Toma and I stash cold cider in the shade tank for hot afternoons.',
+          'I’m saving up for a small truck so my cousin and I can run our own hauling route.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the takeover hit your crew?',
-        say: [          'Auditors locked down my loading ramp claiming someone swapped ore sacks for gravel mid-shift.',
-          'No loading means no tonnage pay. Every stalled week pushes back my truck savings by a month.'
+        say: [          'Auditors locked down my ramp saying someone swapped ore sacks for gravel mid-shift.',
+          'No loading means no pay. Every stalled week pushes my truck savings back another month.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-change' },
         ask: 'What helps clear the ore ramp?',
-        say: [          'Folk still argue whether burning ore creates extra metal out of thin air.',
-          'Measure a sealed reaction\'s mass before and after so nobody blames my shovel for magic math.'
+        say: [          'People still argue over whether burning ore makes extra metal out of thin air.',
+          'Weigh a sealed test before and after so nobody blames my shovel for fake math.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-change' },
         ask: 'Is the loading ramp moving again?',
-        say: [          'Carts rolling smoothly since dawn. My cousin even got his truck back out of impound.',
-          'Glad someone finally checked the scales honestly.'
+        say: [          'Carts have been rolling since dawn. My cousin even got his truck out of impound.',
+          'I’m glad someone finally checked the scales.'
         ]
       }
     ]
   },
   {
-    id: 'kettle-assayer', name: 'Hana Ostrova', role: 'Assayer', model: 'lab-f153',
-    bio: 'Locks spare lab notes in a safe after saboteurs altered her ore records.',
+    id: 'kettle-assayer', name: 'Hana Ostrova', role: 'Lab tester', model: 'lab-f153',
+    bio: 'Locks spare lab notes in a safe after someone altered her ore records.',
     helpsWith: ['q4-balance', 'q9-hsab'],
     schedule: [
       { post: 'names-15', act: 'idle', for: [20, 30] },
@@ -262,16 +262,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['After the Fifth Guild tampered with my foundry sheets, I bought a steel padlock and hide backup notes every evening.'],
-        ['Smelting is like baking bread with molten iron: mess up the ingredient ratio and the whole pour ruins.'],
-        ['Our waste tank holds mixed dissolved metals nobody dared separate until we knew which pair drops out cleanly.']
+        ['After the Fifth Guild messed with my sheets, I bought a padlock and hide backup notes every night.'],
+        ['Smelting is like baking with molten iron: mess up the ratios and the whole batch is ruined.'],
+        ['Our waste tank holds mixed metals nobody dared separate till we knew what drops out first.']
       ],
       afterBench: {
         'q4-balance': [
-          ['Balancing every atom on both sides backed up Aurelio’s scale records completely.']
+          ['Getting every count matched on both sides backed up Aurelio’s scale logs completely.']
         ],
         'q9-hsab': [
-          ['Separating those mixed dissolved metals saved us from scrapping an entire week’s recovery batch.']
+          ['Pulling those mixed metals apart saved us from scrapping a whole week’s batch.']
         ]
       }
     },
@@ -279,31 +279,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why are you so protective of your lab notes?',
-        say: [          'My lab bench is the only defense a foundry crew has when shipments go crooked. Numbers remember what angry bosses forget.',
-          'I trained under Aurelio’s late brother years ago. Keeping these records true honors both of them.'
+        say: [          'My lab book is the only defense a crew has when shipments go wrong. Numbers remember what angry bosses forget.',
+          'I trained under Aurelio’s late brother years ago. Keeping these records accurate honors both of them.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the Fifth Guild do in your lab?',
-        say: [          'They ripped open my filing cabinet and scribbled over three months of batch recipes, framing our shift for botched iron.',
-          'I spent four straight nights rewriting clean balance sheets from pencil scraps kept inside my apron pocket.'
+        say: [          'They pried open my cabinet and scribbled over three months of batch sheets, blaming our shift for bad iron.',
+          'I spent four nights rewriting clean sheets from pencil scraps I kept in my apron pocket.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-balance' },
         ask: 'What needs fixing in the furnace recipes?',
-        say: [          'Half our posted equations lost their matching counts when the raiders swapped sheets.',
-          'Balance the furnace equation honestly so every atom accounts for itself on both sides.'
+        say: [          'Half our posted sheets lost their right counts when those people swapped the pages.',
+          'Check the furnace sheet so both sides actually add up.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-balance' },
         ask: 'Do your records feel safe again?',
-        say: [          'Safe behind iron hinges and backed by your balanced proof. Even auditors nodded quietly when they read them.',
-          'Thank you for caring about the small careful work.'
+        say: [          'They’re locked behind iron hinges and backed by your sheet. Even the auditors nodded when they read them.',
+          'Thanks for caring about the careful stuff.'
         ]
       }
     ]
@@ -320,13 +320,13 @@ export const CREW = Object.freeze([
     task: 'kettle-page',
     talk: {
       default: [
-        ['I tossed the true weight page out the window before they grabbed my ledger. Hands shook so badly I dropped my pen twice.'],
-        ['Crate stencils across the yard got smeared in soot, leaving loaders guessing at chemical formulas.'],
-        ['Aurelio trained me when nobody else would hire a stammering kid. No way was I letting him take the fall.']
+        ['I threw the real weight page out the window before they grabbed my book. My hands shook so bad I dropped my pen twice.'],
+        ['Soot smeared half the crate labels across the yard, leaving drivers guessing what’s inside.'],
+        ['Aurelio hired me when nobody else would take a kid with a stutter. No way was I letting him take the fall.']
       ],
       afterBench: {
         'q2-names': [
-          ['Matching every stenciled formula back to its proper name saved my desk from a week of shipping mix-ups.']
+          ['Matching those smeared labels back to their real names saved my desk from a week of mix-ups.']
         ]
       }
     },
@@ -334,30 +334,30 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why did you risk grabbing that page?',
-        say: [          'Aurelio slipped me half his sandwich my first month when my paycheck got delayed. He treats every rookie like family.',
-          'When hooded folk demanded my logbook, ripping out the true figures felt like the only decent thing left to do.'
+        say: [          'Aurelio gave me half his sandwich my first month when my check was late. He treats every new kid like family.',
+          'When strangers demanded my logbook, ripping out the true sheet was the only thing I could think to do.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the takeover affect you?',
-        say: [          'I barely slept three hours a night since. Every knock on the clerk door makes my pulse leap straight into my throat.',
-          'Plus my own shipping shipping lists turned unusable after someone painted over half our crate labels.'
+        say: [          'I’ve barely slept three hours a night since. Every knock on my door makes my heart jump.',
+          'And my own shipping lists got useless once someone painted over half our crate labels.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-names' },
         ask: 'How can I help sort out your shipping yard?',
-        say: [          'Drivers refuse to move crates stamped with bare formulas nobody in the cab recognizes.',
-          'Match the stenciled formulas to their real names so deliveries stop piling up by the scale house.'
+        say: [          'Drivers won’t move crates stamped with short codes nobody in the cab recognizes.',
+          'Match the stamped labels to their real names so deliveries stop piling up by the scale.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-names' },
         ask: 'Are you sleeping any easier now?',
-        say: [          'Actually nodded off on the porch chair for an hour this afternoon. Aurelio brought me warm rolls to say thanks.',
+        say: [          'I actually napped on the porch chair for an hour this afternoon. Aurelio brought me warm rolls to say thanks.',
           'You made this yard feel like ours again.'
         ]
       }
@@ -373,15 +373,15 @@ export const TASKS = Object.freeze({
     giver: 'kettle-clerk',
     item: { label: 'Torn Log Page', kind: 'paper', pos: [0.25, 4.75] },
     ask: [
-      'Before they took my logbook, I tore out the page with the real iron weights and tossed it out the window.',
-      'It should still be lying out in the yard near the roads. Could you grab it for me?'
+      'Before they took my book, I tore out the page with the real weights and threw it out the window.',
+      'It should still be lying out in the yard by the roads. Could you grab it for me?'
     ],
     remind: [
-      'Look near the middle of the foundry yard for a crumpled logbook page with my handwriting.'
+      'Check the middle of the yard for a crumpled page with my handwriting.'
     ],
     thanks: [
-      'Here are my real weight numbers, with someone else\'s fake higher number scribbled right over the top.',
-      'I need to show this to the weighmaster immediately.'
+      'Here are my real numbers, with someone else’s bigger fake number scribbled right over them.',
+      'I need to show this to the weighmaster right away.'
     ],
     note: {
       title: 'Kettle · Night Clerk\'s Page',

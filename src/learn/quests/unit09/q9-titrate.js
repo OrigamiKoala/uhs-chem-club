@@ -113,7 +113,7 @@ export const STAGES = [
       title: 'Neutralizing an Acid',
       body: 'Each $\\ce{OH-}$ from $\\ce{NaOH}$ neutralizes one $\\ce{H+}$ from the acid. Concentration in $\\text{M}$ (moles per liter) tells how many of them each liter holds.'
     },
-    prompt: 'How much $0.100\\text{ M}$ $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$?',
+    prompt: 'Predict: How much $0.100\\text{ M}$ $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$?',
     widget,
     table: tableOf({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 16 })),

@@ -34,6 +34,8 @@ export default async function check(eater, { D, TABLE, near, same, holds, rig })
     const b = idx => `piece:${SHL.boxPieceId('rack', '2p', idx)}`;
     const paired = TABLE.runScript(start(2), [0, 1].flatMap(i => [{ place: { piece: 'up', to: b(i) } }, { place: { piece: 'down', to: b(i) } }]));
     holds(SHL.rackPull(paired, 'rack') !== SHL.MEASURED.O, 'unit02/boss-eater phase 3: pairing the p electrons first still matches the magnet');
+    const pairedWithTwo = TABLE.runScript(start(2), [...[0, 1].flatMap(i => [{ place: { piece: 'up', to: b(i) } }, { place: { piece: 'down', to: b(i) } }]), { setDial: { fixture: 'alone', dial: 'n', value: 2 } }]);
+    holds(eater.STAGES[2].check({ table: pairedWithTwo }).ok === false, 'unit02/boss-eater phase 3: passes with paired 2p electrons when the dial reads 2');
     holds(start(2).fixtures.alone.dials.n.value !== SHL.MEASURED.O, 'unit02/boss-eater phase 3: the marker starts on the answer');
   }
   // 4. the sealed core is neon: peaks of 2, 2 and 6, and no other candidate has its electron count

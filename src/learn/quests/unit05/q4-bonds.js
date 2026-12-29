@@ -85,7 +85,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['in', 'out', 'none'] },
     // A PREDICT STAGE: the crank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'When two bonded hydrogen atoms are pulled apart, does that absorb energy or release energy?',
+    prompt: 'Predict: When two bonded hydrogen atoms are pulled apart, does that absorb energy or release energy?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },
@@ -206,7 +206,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['warm', 'cool', 'same'] },
     // A PREDICT STAGE on a new case of the same idea: the ledger is not on the table yet.
     predict: true,
-    prompt: 'Nitrogen ($\\ce{N#N}$) and oxygen ($\\ce{O=O}$) have very strong bonds, so will forming nitric oxide ($\\ce{NO}$) warm or cool the bath?',
+    prompt: 'Predict: Nitrogen ($\\ce{N#N}$) and oxygen ($\\ce{O=O}$) have very strong bonds, so will forming nitric oxide ($\\ce{NO}$) warm or cool the bath?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

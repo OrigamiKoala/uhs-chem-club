@@ -355,16 +355,17 @@ function paintWave(ctx, f, state, b) {
   const rw = w - x0 - 2;
   // The readouts.
   const showRate = f.props.rate !== false;
+  const showNm = f.props.showNm !== false;
   const rh = 9;
   if (read) {
     if (read.kind === 'water') {
-      readout(ctx, F, x0, top, showRate ? rw * 0.42 : rw, rh, 'WAVELENGTH', `${read.metres.toFixed(2)} m`);
-      if (showRate) readout(ctx, F, x0 + rw * 0.44, top, rw * 0.56, rh, 'FREQUENCY', `${read.hz.toFixed(1)} /s`);
+      if (showNm) readout(ctx, F, x0, top, showRate ? rw * 0.42 : rw, rh, 'WAVELENGTH', `${read.metres.toFixed(2)} m`);
+      if (showRate) readout(ctx, F, showNm ? x0 + rw * 0.44 : x0, top, showNm ? rw * 0.56 : rw, rh, 'FREQUENCY', `${read.hz.toFixed(1)} /s`);
     } else {
       // Plain words until the card that earns them has been read (`plain` on the fixture).
       const plain = Boolean(f.props.plain);
-      readout(ctx, F, x0, top, showRate ? rw * 0.4 : rw, rh, plain ? 'CREST TO CREST' : 'WAVELENGTH', `${fmtSig(read.nm)} nm`);
-      if (showRate) readout(ctx, F, x0 + rw * 0.42, top, rw * 0.58, rh, plain ? 'CRESTS A SECOND' : 'FREQUENCY', e14Text(read.e14));
+      if (showNm) readout(ctx, F, x0, top, showRate ? rw * 0.4 : rw, rh, plain ? 'CREST TO CREST' : 'WAVELENGTH', `${fmtSig(read.nm)} nm`);
+      if (showRate) readout(ctx, F, showNm ? x0 + rw * 0.42 : x0, top, showNm ? rw * 0.58 : rw, rh, plain ? 'CRESTS A SECOND' : 'FREQUENCY', e14Text(read.e14));
     }
   } else {
     well(ctx, F.x(x0), F.y(top), F.len(rw), F.len(rh));

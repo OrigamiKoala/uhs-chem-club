@@ -117,7 +117,7 @@ export const STAGES = [
     title: 'Where Do They End?',
     choice: { slot: 'guess', options: ['equal', 'same', 'diff', 'gone'] },
     predict: true,
-    prompt: 'Three vessels start with different amounts: what do they have in common at equilibrium?',
+    prompt: 'Predict: Three vessels start with different amounts: what do they have in common at equilibrium?',
     widget,
     table: pansTable({
       pieces: [

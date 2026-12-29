@@ -34,7 +34,7 @@ export const LEADS = Object.freeze({
       {
         do: 'deliver', to: 'tallow-watch',
         say: [
-          'There is a stamp under the soot: DC-7.',
+          'There’s a stamp under the soot: DC-7.',
           'Tomas keeps the old crew book in the bagging shed.'
         ]
       },
@@ -73,8 +73,8 @@ export const LEADS = Object.freeze({
       {
         do: 'talk', who: 'tallow-foreman',
         say: [
-          'Whoever broke into the salt bin also opened our food crate.',
-          'Nobody counted the packs before they left. Can you tell how many are gone?'
+          'Whoever broke into the salt bin opened our food crate too.',
+          'Nobody counted the packs before they left. Can you figure out how many are gone?'
         ]
       },
       {
@@ -85,7 +85,7 @@ export const LEADS = Object.freeze({
         do: 'talk', who: 'tallow-foreman',
         say: [
           'Thirty-six food packs is enough to feed a whole crew.',
-          'Whoever took them was not trying to sell magic. They were feeding people.'
+          'Whoever took them wasn’t pulling off a trick. They were feeding people.'
         ]
       }
     ],

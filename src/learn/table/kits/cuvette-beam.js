@@ -25,11 +25,13 @@ const SHAKE = 1.3;
 
 const hex = nm => { const c = wavelengthRgb(nm) || [107, 98, 90]; return `#${c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('')}`; };
 
-export function beamLayout(f) {
+export function beamLayout(f, path = 1) {
   const w = f.size.w; const h = f.size.h;
   const win = { x0: 2, y0: 6.5, x1: w - 2, y1: h - 6 };
   const W = win.x1 - win.x0;
-  return { w, h, win, wallL: win.x0 + W * 0.16, wallR: win.x1 - W * 0.16 };
+  // Widen the drawn cell when the path-length dial increases (1 cm, 2 cm, 4 cm).
+  const inset = path >= 4 ? 0.08 : path >= 2 ? 0.14 : 0.22;
+  return { w, h, win, wallL: win.x0 + W * inset, wallR: win.x1 - W * inset };
 }
 
 /** What stands in the beam: the cuvette, how many ions it shows, and the light. */
@@ -41,9 +43,10 @@ export function beamRead(state, f) {
   const conc = piece ? concOf(piece) : 0;
   const ions = piece ? Math.min(MAX_IONS, Math.round(conc / PER_ION)) : 0;
   const solute = piece?.props.solute || 'cuso4';
+  const path = r.path || 1;
   // The share of the light that gets through at `nm`: the strip's own share for white light, 10^-A at the dial's wavelength.
   const through = nm => (!piece ? 1 : white ? gotThrough(solute, conc, nm) : Math.pow(10, -(r.A || 0)));
-  return { piece, white, nm: r.nm, conc, ions, through, key: piece ? `${piece.id}|${conc}|${r.nm}|${white}` : 'none' };
+  return { piece, white, nm: r.nm, path, conc, ions, through, key: piece ? `${piece.id}|${conc}|${r.nm}|${path}|${white}` : 'none' };
 }
 
 /** Where each ion stands in the slice: a jittered grid between the walls, the same every time for a count. */
@@ -82,8 +85,8 @@ function photon(n, s, ions, L) {
 }
 
 export function beamScene(f, state, t) {
-  const L = beamLayout(f);
   const s = beamRead(state, f);
+  const L = beamLayout(f, s.path);
   const out = [];
   // The cuvette's two glass walls; the beam crosses them.
   for (const x of [L.wallL, L.wallR]) out.push({ t: 'seg', x0: x, y0: L.win.y0 + 0.6, x1: x, y1: L.win.y1 - 0.6, c: INK.steel, w: 0.3 });

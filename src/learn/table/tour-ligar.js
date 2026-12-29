@@ -39,9 +39,11 @@ const FIXTURE = {
   },
   'atoms:slate': {
     title: 'Structure board',
-    text: f => (f.props?.loose
-      ? 'Drag one atom onto another: they share an electron pair, drawn as a line (a bond). The number on each atom counts the electrons in its outer shell, and its ring lights when that shell is full.'
-      : 'Drag an Electron pair onto a gap to form a bond, or onto an atom as a lone pair.'),
+    text: (f, t) => (f.props?.loose
+      ? 'Drag one atom onto another to share an electron pair, drawn as a line (a bond). The number on each atom counts the electrons in its outer shell, and its ring lights up when that shell is full.'
+      : hasKind(t, 'pairs')
+        ? 'Drag an Electron pair onto a gap between two atoms to form a bond, or onto an atom as a lone pair.'
+        : 'Shows a completed Lewis structure. Inspect the bonds and lone pairs, or use the tools on the bench to measure it.'),
     key: f => (f.props?.loose ? 'fx_slateloose' : null),
     dials: false
   },
@@ -103,13 +105,15 @@ const PIECE = {
   'bonds:hammer': ['Hammer', 'Drag the hammer onto a block to strike it.'],
   'bonds:guess': null,
   'bonds:leads': ['Conductivity tester', 'Sends a small electric current through a sample and lights up if charge can flow. Drag it onto a block, cold or molten, to test whether electricity passes through.'],
-  'bonds:salt': ['Salt cards', 'Drag a salt card onto the hotplate to melt it.'],
+  'bonds:salt': ['Salt cards', t => (hasFixture(t, 'hotplate')
+    ? 'Drag a salt card onto the hotplate to melt it.'
+    : 'Each salt card prints its ion charges and center-to-center distance. Drag cards onto the rail to rank them.')],
   'bonds:pairtag': null,
   'bonds:ion': ['Ions', 'Each ion shows its element and charge.'],
   'atoms:pairs': ['Electron pair', 'Drag onto a gap to share, or onto an atom as a lone pair.'],
   'atoms:single': ['Single electron', 'Drag onto an atom to place one electron on it.'],
   'atoms:lift': ['Remove', 'Drag onto a gap or atom to take back what you placed there.'],
-  'atoms:fcstamp': ['Formal-charge probe', 'Drag onto an atom to read its formal charge.'],
+  'atoms:fcstamp': ['Formal-charge meter', 'Drag onto an atom to read its formal charge.'],
   'atoms:mark': ['Mark', 'Drag onto an atom to mark it as your answer.'],
   'atoms:gauge': ['Length meter', 'Drag onto a bond to measure its length.'],
   'domain:hub': ['Central atom', 'Drop bonds and lone pairs here; they repel and spread out. Click an outer atom, the central atom, and a second outer atom to measure the bond angle.'],
@@ -119,17 +123,19 @@ const PIECE = {
   'domain:dmol': ['Molecule cards', 'Drag into the gap between plates, then press "Switch Field".'],
   'domain:tmol': ['Molecule card', 'Drag between plates, then use "Rotate Molecule" and "Switch Field".'],
   'domain:mol': ['Molecule card', 'Shows the molecule and its printed data for this stage.', table => (Object.values(table.pieces).some(p => p.kind === 'mol' && (p.props.show || []).includes('pair'))
-    ? 'The two dots on the bond are the shared pair, drawn as far toward one atom as Pauling\'s estimate of its share puts it. The pair is really a cloud; the dots mark its centre.'
+    ? ' The two dots on the bond mark the center of the shared electron region (cloud), shifted toward the more electronegative atom.'
     : '')],
   'domain:arrows': ['Dipole arrows', 'Drag onto a molecule card to draw its bond dipoles.'],
-  'domain:orb': ['Orbitals', 'Drag into the mixer, or onto another atom\'s orbital to bond.'],
+  'domain:orb': ['Orbitals', (table) => (hasFixture(table, 'mixbowl')
+    ? 'Drag orbitals into the mixer tray, then press "Mix" to combine them.'
+    : 'Drag one orbital onto another atom\'s orbital to overlap and bond.')],
   'mo:mocard': ['Gas cards', 'Drag into the slot and press "Test Sample".']
 };
 
 /** On a loose slate (atoms bonded by dragging them together) the electron pieces say what they do there. */
 const LOOSE_PIECE = {
   'atoms:pairs': ['Electron pair', 'Drag onto an atom to give it a lone pair: two electrons that stay on that atom. Drag onto a bond to share one more pair.', 'pc_pairsloose'],
-  'atoms:lift': ['Remove', 'Drag onto an atom or a bond to take back one electron pair.', 'pc_liftloose'],
+  'atoms:lift': ['Remove', 'Drag onto an atom or a bond to take back one electron pair or single electron.', 'pc_liftloose'],
   'atoms:single': ['Single electron', 'Drag onto an atom to place one electron on it, alone.', 'pc_singleloose']
 };
 const looseSlate = t => Object.values(t?.fixtures || {}).some(f => f.kind === 'slate' && f.props?.loose);
@@ -151,7 +157,7 @@ export const ligarPiece = (kind, kitId, table) => {
   const loose = looseSlate(table) && LOOSE_PIECE[`${kitId}:${kind}`];
   if (loose) return loose.slice();
   const e = PIECE[`${kitId}:${kind}`];
-  return e ? [e[0], e[1] + (e[2] ? e[2](table) : '')] : null;
+  return e ? [e[0], (typeof e[1] === 'function' ? e[1](table) : e[1]) + (e[2] ? e[2](table) : '')] : null;
 };
 
 /** Fixture and piece keys this file speaks for, for `verify:table`. */

@@ -26,11 +26,11 @@ export const INTROS = {
   },
   'q4-stability': {
     prop: { kind: 'shieldCask', effects: [{ kind: 'glow', part: 'skin', max: 0.8 }, { kind: 'plume', at: 'top', color: 0xf0ece0, opacity: 0.14, rise: 0.5, spread: 0.4 }] },
-    steps: walkUp('cinderhalo-veteran', 'Some samples inside this vault cooled long ago while others stay hot.')
+    steps: walkUp('cinderhalo-veteran', 'Some samples in this vault cooled long ago while others stay hot.')
   },
   'q5-half-gone': {
     prop: { kind: 'jars', opts: { colors: [0x8c8a72, 0x5d8db0, 0xb8b29a] }, effects: [{ kind: 'plume', at: 'top', color: 0xd8e0d8, opacity: 0.14, rise: 0.3, spread: 0.3 }] },
-    steps: walkUp('cinderhalo-ranger', 'We recovered these sample vials from the shuttered camp downrange.')
+    steps: walkUp('cinderhalo-ranger', 'We brought these sample vials back from the closed camp.')
   },
   'q6-shortfall': {
     prop: { kind: 'shieldCask', effects: [{ kind: 'glow', part: 'skin', max: 1.15 }, { kind: 'plume', at: 'top', color: 0xffffff, opacity: 0.2, rise: 0.8, spread: 0.45 }] },

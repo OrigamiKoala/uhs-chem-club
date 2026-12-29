@@ -41,7 +41,7 @@ export default {
     {
       idea: 'attack', title: 'Say Where It Goes', kind: 'choice', predict: true,
       mols: { nu: HYDROXIDE, sub: 'CBr' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1', away: 'sub.Br1' } },
-      prompt: 'Hydroxide meets this molecule. Which atom do you think its lone pair will go to?',
+      prompt: 'Predict: Hydroxide meets this molecule. Which atom do you think its lone pair will go to?',
       options: [{ id: 'c', label: 'The carbon' }, { id: 'br', label: 'The bromine' }, { id: 'h', label: 'A hydrogen' }],
       answer: { choice: 'c' },
       after: { play: [[{ from: 'nu.O1:lp', to: 'sub.C1' }, { from: 'sub.C1-sub.Br1', to: 'sub.Br1' }]] },

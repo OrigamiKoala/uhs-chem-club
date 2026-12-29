@@ -114,7 +114,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
     btn.type = 'button';
     btn.textContent = m.label;
     const isAct = m.id === currentMode.id;
-    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? 'var(--plate-400)' : 'var(--plate-200)'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       if (currentMode.id === m.id) {
         animTime = 0;
@@ -124,9 +124,9 @@ export function mountIonicRadius(view, wrap, spec, still) {
       animTime = 0;
       modeButtons.forEach(({ b, mode }) => {
         const act = mode.id === currentMode.id;
-        b.style.borderColor = act ? '#d99423' : '#3e3933';
-        b.style.background = act ? '#2a2214' : '#1a1815';
-        b.style.color = act ? '#d99423' : '#a59c86';
+        b.style.borderColor = act ? 'var(--accent-amber)' : 'var(--plate-500)';
+        b.style.background = act ? 'var(--plate-400)' : 'var(--plate-200)';
+        b.style.color = act ? 'var(--accent-amber)' : 'var(--text-secondary)';
       });
       updateStatus();
       syncSceneMode();

@@ -601,7 +601,7 @@ function paintSalt(ctx, p, state, o) {
   }
   const size = Math.max(7, Math.round(h * 0.15));
   fitted(ctx, p.label, o.x, y0 + h * 0.71, w * 0.9, { size: Math.max(7, Math.round(h * 0.18)), weight: 700, color: PLATE_COLORS.text });
-  fitted(ctx, v.molten ? 'MOLTEN' : `centres ${v.centres} pm`, o.x, y0 + h * 0.89, w * 0.92, { size, color: v.molten ? AMBER : PLATE_COLORS.dust });
+  fitted(ctx, v.molten ? 'MOLTEN' : `centers ${v.centres} pm`, o.x, y0 + h * 0.89, w * 0.92, { size, color: v.molten ? AMBER : PLATE_COLORS.dust });
 }
 
 /** A mini pair: two discs to the same scale joined by as many rods as the pair shares. */

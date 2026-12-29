@@ -30,7 +30,7 @@ export const UNIT_04 = {
       title: 'Pressure and Temperature',
       line: 'Learn what a pressure meter measures and what temperature does.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit04/q1-knocks.js')
     },
@@ -39,7 +39,7 @@ export const UNIT_04 = {
       title: 'The Gas Laws',
       line: 'Compress, heat, and cool a gas to find its laws.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit04/q2-laws.js')
     },
@@ -48,7 +48,7 @@ export const UNIT_04 = {
       title: 'The Ideal Gas Law',
       line: 'Find how much gas sits inside a sealed tank with one equation.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit04/q3-ideal.js')
     },
@@ -76,7 +76,7 @@ export const UNIT_04 = {
       title: 'Real Gases',
       line: 'Find when real gases stop following the ideal gas law.',
       arena: 'bench',
-      stageCount: 4,
+      stageCount: 5,
       status: 'live',
       module: () => import('../quests/unit04/q6-real.js')
     },

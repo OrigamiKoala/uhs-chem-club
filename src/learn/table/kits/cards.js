@@ -92,7 +92,13 @@ export function elementCard(id, sym, at, props = {}) {
 }
 
 /** What a tested card reads, as the face prints it. */
-const TESTED_TEXT = { gives: 'loses 1', takes: 'gains 1', shares: 'shares', inert: 'no change' };
+function testedText(tested, outer) {
+  if (tested === 'gives') return `loses ${outer}`;
+  if (tested === 'takes') return `gains ${8 - outer}`;
+  if (tested === 'shares') return 'shares';
+  if (tested === 'inert') return 'no change';
+  return '';
+}
 
 /* ------------------------------------------------------------------
    EQUATION CARDS AND STACKS
@@ -272,12 +278,12 @@ function paintElement(ctx, p, state, o) {
   plateText(ctx, v.sym, mid, y0 + h * (rows ? 0.42 : 0.36), { size: Math.max(10, Math.round(h * (rows ? 0.24 : 0.3))), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.text, maxW: w * 0.88 });
   const tested = p.props.tested;
   if (tested) {
-    plateText(ctx, TESTED_TEXT[tested] || '', mid, y0 + h * (rows ? 0.62 : 0.58), { size: Math.max(7, Math.round(h * (roomy ? 0.12 : 0.13))), weight: 700, align: 'center', base: 'middle', color: AMBER, maxW: w * 0.88 });
+    plateText(ctx, testedText(tested, v.outer), mid, y0 + h * (rows ? 0.62 : 0.58), { size: Math.max(7, Math.round(h * (roomy ? 0.12 : 0.13))), weight: 700, align: 'center', base: 'middle', color: AMBER, maxW: w * 0.88 });
   } else if (roomy) {
     plateText(ctx, v.name.toUpperCase(), mid, y0 + h * (rows ? 0.62 : 0.58), { size: Math.max(6, Math.round(h * 0.108)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
   }
   if (!v.hide.includes('z')) {
-    plateText(ctx, roomy ? `${v.z} protons` : `${v.z}p`, mid, y0 + h * 0.76, { size: Math.max(7, Math.round(h * (roomy ? 0.13 : 0.17))), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
+    plateText(ctx, roomy ? `${v.z} proton${v.z === 1 ? '' : 's'}` : `${v.z}p`, mid, y0 + h * 0.76, { size: Math.max(7, Math.round(h * (roomy ? 0.13 : 0.17))), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
   }
   if (roomy && v.mass != null && !v.hide.includes('mass')) {
     plateText(ctx, `mass ${v.mass.toFixed(1)}`, mid, y0 + h * 0.90, { size: Math.max(6, Math.round(h * 0.095)), align: 'center', base: 'middle', color: PLATE_COLORS.steel, maxW: w * 0.88 });
@@ -497,7 +503,7 @@ function paintTester(ctx, f, state, b) {
   const tested = held?.props.tested;
   if (tested) {
     plateText(ctx, nameOf(held.props.sym), left + sc, b.y0 + 7 * sc, { size: Math.max(7, Math.round(2.0 * sc)), align: 'left', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 2 * sc });
-    plateText(ctx, TESTED_TEXT[tested] || '', left + sc, b.y0 + 10.6 * sc, { size: Math.max(8, Math.round(2.4 * sc)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * sc });
+    plateText(ctx, testedText(tested, elementView(held).outer), left + sc, b.y0 + 10.6 * sc, { size: Math.max(8, Math.round(2.4 * sc)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * sc });
   }
   paintTesterWindow(ctx, f, state, b, testerSubject(f, state), testerScene);
 }

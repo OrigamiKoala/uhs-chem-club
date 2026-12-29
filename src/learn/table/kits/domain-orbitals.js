@@ -254,7 +254,7 @@ function paintSeated(ctx, p, state, o) {
   }
   const name = p.props.atomLabel ? `${p.props.atomLabel} ${p.label}` : p.label;
   const lx = p.props.type === 'p' ? cx : o.x;
-  const ly = p.props.type === 'p' ? cy + 13 * k : o.y + 5.5 * k;
+  const ly = p.props.type === 'p' ? cy + 20 * k : o.y + 5.5 * k;
   plateText(ctx, name, lx, ly, { size: Math.max(6, Math.round(o.r * 0.38)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
 }
 

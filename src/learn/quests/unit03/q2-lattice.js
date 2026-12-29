@@ -110,7 +110,7 @@ const heat = value => ({ setDial: { fixture: 'hp', dial: 'heat', value } });
 
 /** The twelve ions of stage 5: six sodium ions and six chlorine ions in two rows, and a 4 x 3 grid of cells. */
 const CELLS = Array.from({ length: 3 }, (_, r) => Array.from({ length: 4 }, (_, c) => `g${r}${c}`));
-const GRID_SLOTS = CELLS.flatMap((row, r) => row.map((id, c) => ({ id, label: '', at: { x: 74 + c * 14, y: 11 + r * 14 }, size: { w: 13.4, h: 13.4 } })));
+const GRID_SLOTS = CELLS.flatMap((row, r) => row.map((id, c) => ({ id, label: '', at: { x: 22 + c * 14, y: 11 + r * 14 }, size: { w: 13.4, h: 13.4 } })));
 /** The crystal stands built (teaching pass 2026-11-12: placing twelve ions by hand came before the idea and taught nothing): a sodium ion where row + column is even. */
 const IONS = (() => {
   let na = 0;
@@ -122,11 +122,11 @@ const IONS = (() => {
 })();
 /** What the slid crystal does: the cards of stage 5 and the slot one is laid in. */
 const SLIDE_CARDS = [
-  guessCard('hold', 'it holds together as before', ['It holds together', 'as before'], { x: 17, y: 13 }),
-  guessCard('bend', 'it bends and stays in one piece', ['It bends and stays', 'in one piece'], { x: 17, y: 35 }),
-  guessCard('split', 'it splits along the layer', ['It splits along', 'the layer'], { x: 17, y: 57 })
+  guessCard('hold', 'it holds together as before', ['It holds together', 'as before'], { x: 16, y: 14 }),
+  guessCard('bend', 'it bends and stays in one piece', ['It bends and stays', 'in one piece'], { x: 43, y: 14 }),
+  guessCard('split', 'it splits along the layer', ['It splits along', 'the layer'], { x: 70, y: 14 })
 ];
-const SLIDE_SLOT = { id: 'guess', label: 'What happens', at: { x: 50, y: 35 }, size: { w: 30, h: 18 } };
+const SLIDE_SLOT = { id: 'guess', label: 'What happens', at: { x: 43, y: 38 }, size: { w: 30, h: 18 } };
 
 /** The block standing in a tray, as pieces. */
 const trayOf = (t, id) => piecesIn(t, `tray:${id}`, 'slab');
@@ -134,7 +134,7 @@ const trayOf = (t, id) => piecesIn(t, `tray:${id}`, 'slab');
 const carries = d => (conductionOf(d, false) ? 'both' : conductionOf(d, true) ? 'molten' : 'never');
 
 const UNTRAYED = 'Sort every block into a tray before you submit.';
-const name = p => p.label.charAt(0) + p.label.slice(1).toLowerCase();
+const name = p => p.label.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase());
 
 /* ------------------------------------------------------------------
    THE FIVE STAGES
@@ -144,13 +144,27 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Salt and the Lamp',
-    prompt: 'If you wire a cold block of salt to a lamp, does the lamp light up?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'From Bonds to Solids',
+          body: 'On the last bench, we saw how pairs of atoms form ionic or covalent bonds. When billions of bonded particles pack together, they build solid materials.'
+        },
+        {
+          title: 'Electric Current',
+          body: 'An electric current flows only when charged particles are free to move. Table salt ($\\ce{NaCl}$, sodium $\\ce{Na}$ and chlorine $\\ce{Cl}$) is packed with positive $\\ce{Na+}$ and negative $\\ce{Cl-}$ ions; molten means melted into a liquid.'
+        }
+      ],
+      body: 'An electric current flows only when charged particles are free to move. Table salt ($\\ce{NaCl}$) is made of positive $\\ce{Na+}$ and negative $\\ce{Cl-}$ ions packed into a solid.'
+    },
+    prompt: 'Predict: If you wire a cold block of salt to a lamp, does the lamp light up?',
     cards: GUESSES,
     preview: 'salt-lamp',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Salt is made of charged sodium and chloride ions packed tightly together in a solid.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'A lamp lights only when charged particles can move from one wire to the other.',
+      'Salt contains charged ions, so ask whether those ions can move while the salt is solid.',
+      'Compare how tightly ions are held in a cold solid versus in a melted liquid.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -163,7 +177,22 @@ export const STAGES = [
     title: 'Wire Each Block',
     briefing: {
       speaker: SPEAKER,
-      body: 'A material conducts electricity only if it has charged particles that are free to move. Each block shows its particles, with + or − on any that carry a charge.'
+      parts: [
+        {
+          title: 'Testing Conduction',
+          body: 'A material conducts electricity when it lets an electric current flow through it, which requires charged particles that are free to move.'
+        },
+        {
+          title: 'Four Kinds of Solid',
+          see: 'four-solids',
+          body: 'A molecule is a separate group of covalently bonded atoms. The four solids are molecular (separate molecules), ionic (positive and negative ions), metal (metal atoms hold outer electrons weakly, so they move freely around positive ions), and covalent network (atoms covalently bonded across the whole solid).'
+        },
+        {
+          title: 'Reading Each Block',
+          body: 'Each block shows its particles, with $+$ or $-$ on any that carry a charge. Test every block both cold and molten on the hotplate.'
+        }
+      ],
+      body: 'A material conducts electricity only if charged particles are free to move. The four solids are molecular (separate molecules), ionic (ions), metal (positive ions with free outer electrons), and covalent network (atoms covalently bonded throughout).'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'which blocks conduct when cold, which only when molten, and which never conduct?');
@@ -210,12 +239,17 @@ export const STAGES = [
     title: 'Heat All Four',
     briefing: {
       speaker: SPEAKER,
-      see: 'four-solids',
       parts: [
-        { title: 'Four Kinds of Solid', body: 'The four kinds of solid are molecular (separate molecules), ionic (ions), metal (positive ions in free-moving electrons), and covalent network (atoms covalently bonded throughout). The melting point is the temperature where a solid melts into a liquid.' },
-        { title: 'Heat', body: 'Heat makes particles vibrate about their positions. Watch each block\'s picture as the plate warms.' }
+        {
+          title: 'Melting Point',
+          body: 'Those same particle structures determine each solid\'s melting point, which is the temperature where it turns into a liquid.'
+        },
+        {
+          title: 'How Heat Acts',
+          body: 'Heating makes particles vibrate faster until they break free from their neighbors. Raise the hotplate dial to see the temperature and watch each block read MOLTEN once it melts.'
+        }
       ],
-      body: 'The four kinds of solid are molecular (separate molecules), ionic (ions), metal (positive ions in free-moving electrons), and covalent network (atoms covalently bonded throughout). The melting point is the temperature where a solid melts into a liquid.'
+      body: 'A solid\'s melting point is the temperature where it turns into a liquid. Heating makes particles vibrate faster until they break free from their neighbors.'
     },
     prompt: 'How do these four solids rank from lowest to highest melting point?',
     widget: { type: 'table', label: 'The bench' },
@@ -258,9 +292,20 @@ export const STAGES = [
     title: 'What Breaks When It Melts',
     briefing: {
       speaker: SPEAKER,
-      body: 'Melting point depends on what holds the particles together. Molecular solids are held together only by weak intermolecular forces between separate molecules; ionic solids, metals, and covalent networks are held by strong bonds throughout.'
+      parts: [
+        {
+          title: 'Why Melting Points Differ',
+          body: 'The four solids melted at very different temperatures because melting breaks different kinds of attractions between particles.'
+        },
+        {
+          title: 'Inside vs Between',
+          see: 'imf-bond',
+          body: 'In a molecular solid, strong covalent bonds stay inside each molecule, while weak intermolecular forces ("inter-" means between) attract neighboring molecules. Heat each block and watch what breaks.'
+        }
+      ],
+      body: 'Melting a solid breaks whatever holds neighboring particles together, such as weak intermolecular forces between molecules or strong bonds throughout a solid. Heat each block and watch which links come apart.'
     },
-    prompt: 'What has to be overcome for each solid to melt?',
+    prompt: 'What has to break for each solid to melt?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
       bounds: { w: 130, h: 78 },
@@ -281,9 +326,9 @@ export const STAGES = [
       fixtures: [plate(2000)]
     }),
     hints: [
-      'Set each block on the hotplate, turn up the heat until it melts, and watch which links come apart.',
-      'When a molecular solid melts, the covalent bonds inside each molecule stay intact and only the weak attractions between molecules break.',
-      'Match each solid to what holds its particles together: weak forces between molecules, ionic or metallic bonds, or covalent bonds throughout.'
+      'Set each block on the hotplate, raise the heat until it melts, and watch its particle picture.',
+      'Compare which blocks break into intact small groups and which pull apart individual ions or bonded atoms.',
+      'Stronger attractions between neighbors require higher melting points, so connect each block\'s melting temperature to what holds its particles together.'
     ],
     check(state) {
       const t = state.table;
@@ -305,16 +350,30 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'Slide a Layer',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Ionic Lattices',
+          body: 'Melting tested how heat affects these solids; now test what happens when an ionic solid is struck. Its positive and negative ions alternate in a regular 3D pattern called a lattice (a crystal).'
+        },
+        {
+          title: 'Striking a Crystal',
+          body: 'Press "Slide a Layer" to shift the top row sideways by one ion, then predict what the shifted crystal does.'
+        }
+      ],
+      body: 'In an ionic lattice, positive and negative ions alternate in a regular pattern. Press "Slide a Layer" to see what happens when one row shifts by one ion.'
+    },
     choice: { slot: 'guess', options: ['hold', 'bend', 'split'] },
     prompt: 'What happens to a salt crystal when one layer of ions shifts over by one ion?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
-      bounds: { w: 138, h: 74 },
+      bounds: { w: 86, h: 74 },
       layout: 'as-drawn',
       pieces: [...IONS, ...SLIDE_CARDS],
       zones: { slots: [...GRID_SLOTS, SLIDE_SLOT] },
       fixtures: [{
-        id: 'grid', kind: 'lattice', label: 'Salt crystal', at: { x: 95, y: 60 }, size: { w: 58, h: 18 }, runLabel: 'Slide a Layer',
+        id: 'grid', kind: 'lattice', label: 'Salt crystal', at: { x: 43, y: 60 }, size: { w: 58, h: 18 }, runLabel: 'Slide a Layer',
         props: { cells: CELLS, layer: 0, hideLabel: true }
       }],
       opts: { diskAtoms: true }
@@ -329,14 +388,14 @@ export const STAGES = [
       const g = gridRead(t, 'grid');
       const card = piecesIn(t, `slot:${SLIDE_SLOT.id}`)[0];
       if (!g.slid) return { ok: false, notYet: true, msg: 'Press "Slide a Layer" first.' };
-      if (!card) return { ok: false, notYet: true, msg: 'Drag an answer card into the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer below.' };
       if (card.id === 'split') return { ok: true };
-      return { ok: false, msg: `${g.faced} pairs of ions with the same charge now sit next to each other, and like charges repel.` };
+      return { ok: false, msg: `${g.faced} pairs of identical charges now sit face to face across the shifted row.` };
     },
     reward: {
       log: 'The slid layer put like charges side by side.',
       title: 'Why Salt Is Brittle',
-      body: 'After the slide, ions with the same charge lined up and repelled each other, splitting the crystal. This is why an ionic lattice (the regular arrangement of ions) is brittle.',
+      body: 'After the slide, ions with the same charge lined up and repelled each other, splitting the crystal. This is why an ionic lattice is brittle.',
       model: { type: 'crystal', cation: 'Na', anion: 'Cl', n: 3, caption: 'Sodium and chloride ions alternating in a crystal.' }
     }
   },
@@ -344,7 +403,11 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   {
     title: 'Solid at 900 °C',
-    prompt: 'Which sealed block stays solid at 900 °C and never conducts electricity?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A tunnel support must stay solid at $900^\\circ\\text{C}$ and never conduct electricity. Each sealed block hides its identity, so test all four on the hotplate and with the conductivity tester.'
+    },
+    prompt: 'Which sealed block stays solid at $900^\\circ\\text{C}$ and never conducts electricity?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
       bounds: { w: 124, h: 72 },
@@ -385,7 +448,17 @@ export const STAGES = [
     title: 'Hammer the Metals',
     briefing: {
       speaker: SPEAKER,
-      body: 'An alloy is a metal with atoms of another element mixed in. Two of these three blocks are alloys.'
+      parts: [
+        {
+          title: 'Why Pure Metals Bend',
+          body: 'A metal conducts too well to be an insulating support, yet metals are useful for their strength. Unlike a brittle ionic crystal, a pure metal bends when struck because its atom rows slide while free electrons keep holding them together.'
+        },,
+        {
+          title: 'Alloys',
+          body: 'An alloy is a metal with atoms of another element mixed in. Two of these three blocks are alloys, so hammer all three to compare how they hold their shape.'
+        }
+      ],
+      body: 'An alloy is a metal with atoms of another element mixed in. Two of these three blocks are alloys, so hammer all three to compare how they change shape.'
     },
     prompt: 'How much does each block change shape when hammered?',
     widget: { type: 'table', label: 'The bench' },
@@ -414,7 +487,7 @@ export const STAGES = [
       if (ids.some(id => !where[id])) return { ok: false, notYet: true, msg: UNTRAYED };
       if (ids.some(id => !t.pieces[id].props.struck)) return { ok: false, notYet: true, msg: 'Strike every block before you submit.' };
       const wrong = ids.find(id => where[id] !== want(id));
-      if (wrong) return { ok: false, msg: `${name(t.pieces[wrong])} is in the wrong tray: check the result printed on it after striking it.` };
+      if (wrong) return { ok: false, msg: `${name(t.pieces[wrong])} is in the wrong tray: strike it with the hammer and compare how far its atom rows shifted.` };
       return { ok: true };
     },
     reward: {
@@ -429,7 +502,17 @@ export const STAGES = [
     title: 'Where the Atoms Go',
     briefing: {
       speaker: SPEAKER,
-      body: 'An alloy is substitutional if the added atoms replace host metal atoms, and interstitial if they sit in the gaps between them.'
+      parts: [
+        {
+          title: 'Two Ways to Mix Atoms',
+          body: 'On the last stage, added atoms made each alloy harder by keeping the metal rows from sliding. Those added atoms can fit into a metal in two different ways.'
+        },
+        {
+          title: 'Substitutional and Interstitial',
+          body: 'In a substitutional alloy, similar-sized added atoms replace host metal atoms in the rows. In an interstitial alloy, much smaller added atoms sit in the gaps between the rows.'
+        }
+      ],
+      body: 'An alloy is substitutional if added atoms replace host metal atoms in the rows, and interstitial if much smaller added atoms sit in the gaps between rows.'
     },
     prompt: 'Which alloys are substitutional, and which are interstitial?',
     widget: { type: 'table', label: 'The bench' },
@@ -454,7 +537,7 @@ export const STAGES = [
       const where = Object.fromEntries(ids.map(id => [id, ['sub', 'int'].find(k => trayOf(t, k).some(p => p.id === id)) || null]));
       if (ids.some(id => !where[id])) return { ok: false, notYet: true, msg: UNTRAYED };
       const wrong = ids.find(id => where[id] !== declOf(t.pieces[id]).alloy);
-      if (wrong) return { ok: false, msg: where[wrong] === 'sub' ? `${name(t.pieces[wrong])}'s added atoms sit in the gaps between rows, not inside the rows.` : `${name(t.pieces[wrong])}'s added atoms sit inside the rows, replacing metal atoms.` };
+      if (wrong) return { ok: false, msg: `Look at the added atoms in ${name(t.pieces[wrong])} and compare their size and position with the host metal atoms.` };
       return { ok: true };
     },
     reward: {

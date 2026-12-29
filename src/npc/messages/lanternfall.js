@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Lamp fitter',
     subject: 'Towers are working right again',
     body: [
-      'Just climbed off the north ladder and my gloves are still dry. Knowing which light belonged on each line let me fix the wiring in one trip instead of freezing up there trying to guess.',
-      'Edvin had hot soup waiting at the door. Thanks for keeping my hands warm.'
+      'I just got off the north ladder and my gloves are still dry. Knowing which light belonged on each line let me fix the wiring in one trip instead of freezing up there guessing.',
+      'Edvin had hot soup waiting at the door. Thanks for saving my hands.'
     ],
     signoff: 'Bram'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Lighthouse keeper',
     subject: 'Liv has her medicine',
     body: [
-      'The supply plane landed on the ice an hour ago. I drove the inhalers down to the valley myself and listened to my daughter breathe quietly without wheezing.',
-      'Three nights I stared at bright red lamps wondering what I broke. You gave me back my lighthouses and my peace of mind. I flashed the main light twice for Liv tonight, and one extra time for you.'
+      'The supply plane landed on the ice an hour ago. I drove the inhalers down to the valley myself and finally heard Liv breathing without a wheeze.',
+      'For three nights I stared at those red lamps wondering what I broke. I flashed the main light twice for Liv tonight, and one extra time for you.'
     ],
     signoff: 'Ines Halloran'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Lens grinder',
     subject: 'Saved my spare glass',
     body: [
-      'The new lamp seal dried cleanly on the warm table this evening. Reading the colored lines caught two mixed-up tubes before I ruined another lens I shaped by hand.',
-      'I still miss the three months of glass they smashed in the snow, yet tonight the shop feels hopeful again. Come knock on the glass next time you pass through.'
+      'The new lamp seal dried nicely on the warm table this evening. Your test caught two mixed-up tubes before I ruined another lens I shaped by hand.',
+      'I still miss the three months of glass they smashed in the snow, but tonight the shop feels normal again. Knock on the window next time you pass by.'
     ],
     signoff: 'Selwyn'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Sled pilot',
     subject: 'Landed clean between the flags',
     body: [
-      'Took the mail sled out to my brother’s camp this morning and set both runners down right between the snow flags. No blind guessing through sleet this time.',
-      'That near miss in the dark shook me worse than I let on. Having working lights to trust again makes the sky feel friendly.'
+      'I took the mail sled out to my brother’s camp this morning and set both runners down right between the flags. No guessing in the sleet this time.',
+      'That near miss in the dark shook me more than I let on. Having lights I can trust makes flying feel a lot less stressful.'
     ],
     signoff: 'Tavi'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Signal watcher',
     subject: 'My desk is tidy again',
     body: [
-      'Putting every reading in its proper spot helped me sort out the torn watch sheets they left in my room. Nothing feels half as messy once everything sits where it belongs.',
-      'Thanks for stopping by and taking time with the quiet work nobody else notices.'
+      'Your readings helped me sort out the torn watch sheets they left in my room. Everything is finally back in the right folder.',
+      'Thanks for taking time with the dull desk work nobody else pays attention to.'
     ],
     signoff: 'Mara Quill'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Camp hand',
     subject: 'Heaters stayed warm all night',
     body: [
-      'First evening in a week I did not have to carry coal sacks up the icy hill before sunrise. The camp heaters held steady right through the wind.',
-      'Even Ines took her heavy coat off at supper. My sore back thanks you, and there is always a warm chair by the stove waiting.'
+      'For the first evening in a week I didn’t have to lug coal sacks up the icy hill before sunrise. The camp heaters held steady all night.',
+      'Even Ines took her coat off at supper. My sore back thanks you, and there’s a warm chair by the stove anytime.'
     ],
     signoff: 'Edvin'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Signal watcher',
     subject: 'Back on watch tonight',
     body: [
-      'The office read what you found about that gray powder spilled across my desk and gave me my watch job back right away. They even added a short apology at the bottom.',
-      'I tucked your sheet inside the front cover of the new notebook. Years of staying awake through long winter nights finally feel respected again.'
+      'The office read what you found about that gray powder on my desk and put me back on watch right away. They even tacked on a short apology.',
+      'I tucked your sheet inside the front cover of the new notebook. Thanks for backing me up.'
     ],
     signoff: 'Mara'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Lamp fitter',
     subject: 'The cold-weather part held',
     body: [
-      'Put in the new part before the afternoon snow rolled over the ridge. Picking a metal that holds up in bitter cold saved me another climb up thirty feet of icy steel.',
-      'If every job started with good checks like that, I would keep all ten fingers warm till retirement. Thanks.'
+      'I put in the new part before the afternoon snow rolled in. A metal that holds up in bitter cold saves me another climb up thirty feet of icy steel.',
+      'If every job started with checks like that, I’d keep all ten fingers warm till retirement. Thanks.'
     ],
     signoff: 'Bram Okoro'
   },
@@ -141,8 +141,8 @@ export const MESSAGES = [
     fromRole: 'Lens grinder',
     subject: 'Shop tank is clean again',
     body: [
-      'Drained out the blue contaminant they dumped into my polishing tank after you checked what was inside. My grandfather’s measuring tools and the last good glass pieces are safe.',
-      'Funny how calm a shop feels once you stop wondering what is quietly ruining your work.'
+      'I drained out the blue stuff they dumped into my polishing tank once you tested it. My grandfather’s tools and the last good glass blanks are safe.',
+      'It’s a relief to work without wondering what’s quietly wrecking everything.'
     ],
     signoff: 'Selwyn Dace'
   },
@@ -157,8 +157,8 @@ export const MESSAGES = [
     fromRole: 'Sled pilot',
     subject: 'Clear radio the whole way',
     body: [
-      'We mapped out the quiet spots in the signal right along the bend. Flew groceries out to my brother after lunch and heard the tower loud and clear every mile.',
-      'You earned yourself a sunny ride over the snow ridge whenever the wind settles down.'
+      'We marked the dead spots right along the bend. I flew groceries out to my brother after lunch and heard the tower clearly every mile.',
+      'You earned a ride over the snow ridge whenever the wind dies down.'
     ],
     signoff: 'Tavi Rourke'
   },
@@ -173,8 +173,8 @@ export const MESSAGES = [
     fromRole: 'Lighthouse keeper',
     subject: 'Every lighthouse is lit tonight',
     body: [
-      'We stood out in the snow together watching every tower light turn back on one by one. Knowing someone slipped past us using invisible light feels unsettling, yet nobody here is flying blind anymore.',
-      'Liv drew a bright orange lighthouse on the back of her medicine box for you. Thank you for bringing light back to Lanternfall.'
+      'We stood out in the snow watching every tower turn back on one by one. It’s unsettling knowing someone slipped past using invisible light, but at least nobody here is flying blind anymore.',
+      'Liv drew an orange lighthouse on the back of her medicine box for you. Thanks for getting our lights back.'
     ],
     signoff: 'Ines and everyone at camp'
   }

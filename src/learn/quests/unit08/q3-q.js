@@ -153,7 +153,7 @@ export const STAGES = [
     title: 'Far More Isobutane',
     choice: { slot: 'guess', options: ['more', 'stay', 'back', 'all'] },
     predict: true,
-    prompt: 'What will this mixture do as it reaches equilibrium?',
+    prompt: 'Predict: What will this mixture do as it reaches equilibrium?',
     widget,
     table: pansTable({
       pieces: [

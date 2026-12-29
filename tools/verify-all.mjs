@@ -45,6 +45,12 @@ const PRIORITY = new Map([
 const rank = job => PRIORITY.get(job.name) ?? PRIORITY.get(job.name.split('#')[0]) ?? 99;
 jobs.sort((a, b) => rank(a) - rank(b));
 
+// Checks that measure wall-clock frame step time must run without parallel workers competing for CPU.
+const SOLO = new Set(['verify:thornmere#5']);
+const parallelQueue = [];
+const soloQueue = [];
+jobs.forEach((job, idx) => (SOLO.has(job.name) ? soloQueue : parallelQueue).push(idx));
+
 function runCommand(cmd) {
   return new Promise(resolve => {
     const t0 = performance.now();
@@ -68,27 +74,34 @@ const concurrency = Math.max(1, Number(process.env.VERIFY_JOBS) || Math.floor(co
 let next = 0;
 const results = new Array(jobs.length);
 
+async function runJob(idx) {
+  const job = jobs[idx];
+  const res = await runCommand(job.cmd);
+  results[idx] = { ...job, ...res };
+  const secs = (res.ms / 1000).toFixed(2);
+  if (res.code === 0) {
+    console.log(`  ok   ${job.name} (${secs}s)`);
+    if (verbose && res.output.trim()) console.log(res.output);
+    // A check may pass and still have something to say.
+    else for (const line of res.output.split('\n')) if (/^\s*warn /.test(line)) console.log(`       ${line.trim()}`);
+  } else {
+    console.log(`  FAIL ${job.name} (${secs}s)`);
+  }
+}
+
 async function worker() {
   while (true) {
-    const idx = next++;
-    if (idx >= jobs.length) return;
-    const job = jobs[idx];
-    const res = await runCommand(job.cmd);
-    results[idx] = { ...job, ...res };
-    const secs = (res.ms / 1000).toFixed(2);
-    if (res.code === 0) {
-      console.log(`  ok   ${job.name} (${secs}s)`);
-      if (verbose && res.output.trim()) console.log(res.output);
-      // A check may pass and still have something to say.
-      else for (const line of res.output.split('\n')) if (/^\s*warn /.test(line)) console.log(`       ${line.trim()}`);
-    } else {
-      console.log(`  FAIL ${job.name} (${secs}s)`);
-    }
+    const q = next++;
+    if (q >= parallelQueue.length) return;
+    await runJob(parallelQueue[q]);
   }
 }
 
 console.log(`Running ${jobs.length} verification checks across ${concurrency} workers...\n`);
 await Promise.all(Array.from({ length: concurrency }, () => worker()));
+for (const idx of soloQueue) {
+  await runJob(idx);
+}
 
 const failed = results.filter(r => r.code !== 0);
 if (failed.length) {

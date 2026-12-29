@@ -96,7 +96,7 @@
         "unit": "kJ",
         "tol": 0.01,
         "hint": "Multiply 2, 96,485 and 0.78, make it negative, then divide by 1000.",
-        "explain": "$- 2 \\times 96,485 \\times 0.78$ = −150,500 J, which is −150.5 kJ."
+        "explain": "$-2 \\times 96{,}485 \\times 0.78 = -150{,}500\\text{ J}$, which is $-150.5\\text{ kJ}$."
       },
       {
         "say": "What is log K, using log K = $\\frac{nE^\\circ}{0.0592}$?",
@@ -106,7 +106,7 @@
         "unit": "",
         "tol": 0.02,
         "hint": "Multiply 2 by 0.78 and divide by 0.0592.",
-        "explain": "$\\frac{2 \\times 0.78}{0.0592}$ = 26.4, so K is near $10^{26}$."
+        "explain": "$\\frac{2 \\times 0.78}{0.0592} = 26.4$, so $K$ is near $10^{26}$."
       }
     ],
     "finish": "Take the lower reading from the higher one for $E^\\circ_{\\text{cell}}$, count the electrons the balanced equation moves, then use that voltage for both the energy and K."

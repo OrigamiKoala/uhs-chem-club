@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Control operator',
     subject: 'Back on solo night watch',
     body: [
-      'Timing two identical burns matched my notes minute by minute. The bosses shredded the warning sitting inside my file and put me right back on solo desk tonight.',
-      'Ottavio brought warm pastries for the control room. First time in a week I did not wake up hearing that loud alarm echoing in my bedroom. Thank you.'
+      'Your test on two identical burns matched my notes minute for minute. The bosses tore up the warning in my file and put me back on solo desk tonight.',
+      'Ottavio brought warm pastries for the control room. First time in a week I didn’t wake up hearing that alarm in my head. Thank you.'
     ],
     signoff: 'Mirela Pask'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Tanker driver',
     subject: 'Made it home for pancakes',
     body: [
-      'Pinning down which liquid actually drives burn speed stopped the office from putting dangerous loads back on my truck. Finished the first safe trip before noon and got home early enough to flip pancakes with my kids.',
-      'Nobody likes driving blind through flooded roads. Thank you for checking honestly.'
+      'Once we knew which liquid sped up the burn, the office stopped putting dangerous loads on my truck. I finished the first safe trip before noon and made it home for pancakes with my kids.',
+      'Nobody likes driving blind through flooded roads. Thanks for checking first.'
     ],
     signoff: 'Bastian'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Weather watch',
     subject: 'Storm timing is locked in',
     body: [
-      'Checking steady half-life times gave me reliable backup fuel numbers ahead of the next lightning storm. I sat drinking tea by the window tonight instead of pacing back and forth guessing.',
-      'Thank you for taking the storms seriously out here.'
+      'Your test gave me reliable backup fuel numbers ahead of the next lightning storm. I sat drinking tea by the window tonight instead of pacing back and forth guessing.',
+      'Thanks for taking the storms seriously out here.'
     ],
     signoff: 'June'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Radio clerk',
     subject: 'Still listening on the quiet line',
     body: [
-      'Comparing cold and hot collisions helped everyone set safer cooling limits across the warm storage yard. Hearing the radio hum softly instead of alarms feels strangely peaceful.',
-      'If you ever meet whoever left that note, please tell them someone here still keeps a shoebox of old call signs waiting.'
+      'Once we saw how heat speeds up the fuel, everyone set safer cooling limits around the warm storage yard. Hearing quiet radio static instead of alarms feels weirdly peaceful.',
+      'If you ever meet whoever left that note, tell them someone here still keeps a shoebox of old call signs.'
     ],
     signoff: 'Caspar Lind'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Vent sweeper',
     subject: 'Breathing cleaner today',
     body: [
-      'Finding which step controlled the whole reaction stopped inspectors from sending us crawling through the wrong soot pipe. Got a fresh mask seal too, and my cough finally eased up.',
-      'My little brother starts trade school next year. Good keeping my lungs healthy enough to see him finish.'
+      'Once we knew which step actually slowed the burn, the inspectors stopped making us crawl through the wrong soot pipe. I got a new mask seal too, and my cough finally eased up.',
+      'My little brother starts trade school next year. Good keeping my lungs healthy enough to watch him finish.'
     ],
     signoff: 'Lio'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Tower chief',
     subject: 'My crew is cleared',
     body: [
-      'Proving that yellow dust acted as a catalyst and sped up the burn without burning itself cleared every worker on my shift. The bosses had nothing left to blame on them.',
-      'Thank you for looking past the panic for facts nobody else slowed down to check.'
+      'Your test proved that yellow dust sped up the burn without burning up itself, so every worker on my shift is cleared. The bosses have nothing left to pin on them.',
+      'Thanks for slowing down and looking past the panic.'
     ],
     signoff: 'Ottavio Brask'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Tower chief',
     subject: 'That note will stay with me',
     body: [
-      'The towers cooled safely and the storm moved east. Still, reading that note from workers our own guilds cut off years ago shook me harder than the alarm did.',
-      'Caspar stayed up listening to the radio long after shift ended. Find out who they are and help bring everyone home safe.'
+      'The towers cooled safely and the storm moved east. Still, reading that note from workers our own guilds cut off years ago shook me harder than the alarm.',
+      'Caspar stayed up listening to the radio long after shift ended. Find out who they are and get everyone home safe.'
     ],
     signoff: 'Ottavio Brask and everyone at Quicklight'
   }

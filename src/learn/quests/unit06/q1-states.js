@@ -207,7 +207,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['break', 'whole', 'melts'] },
     // A PREDICT STAGE: no instrument. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'What happens to water molecules when ice melts into liquid and boils into steam?',
+    prompt: 'Predict: What happens to water molecules when ice melts into liquid and boils into steam?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

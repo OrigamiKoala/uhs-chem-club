@@ -14,7 +14,7 @@ export const SYMPTOM = {
 export const INTROS = {
   'q1-handover': {
     prop: { kind: 'acidTrough', opts: { liquidA: 0x7d9a3a, liquidB: 0x628786, corroded: true }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xc8d890 }, { kind: 'plume', at: 'top', color: 0xb8c890, opacity: 0.2, rise: 0.35, spread: 0.4 }, { kind: 'colorShift', part: 'strip', from: 0xd6c88a, to: 0xb8382c, speed: 1.2 }] },
-    steps: fortCall('verdigris-radio', 'We dipped an indicator strip just as the spill hit the joint.')
+    steps: fortCall('verdigris-radio', 'We dipped a test strip right as the spill hit the joint.')
   },
   'q2-scale': {
     prop: { kind: 'acidTrough', opts: { liquidA: 0x9cb448, liquidB: 0x6e8a62, corroded: true }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xd8e898 }, { kind: 'plume', at: 'top', color: 0xd0d898, opacity: 0.22, rise: 0.4, spread: 0.3 }, { kind: 'colorShift', part: 'strip', from: 0xd6c88a, to: 0xb8382c, speed: 1.3 }] },
@@ -42,7 +42,7 @@ export const INTROS = {
   },
   'q7-buffer': {
     prop: { kind: 'acidTrough', opts: { liquidA: 0x628786, liquidB: 0x8fb4c8, corroded: false }, effects: [{ kind: 'colorShift', part: 'strip', from: 0x78a142, to: 0xb8382c, speed: 1.1 }, { kind: 'bubbles', at: 'centre', color: 0xd0e4ec }] },
-    steps: fortCall('verdigris-intake', 'Every splash swings the indicator strip right away.')
+    steps: fortCall('verdigris-intake', 'Every splash flips the test strip right away.')
   },
   'q8-capacity': {
     prop: { kind: 'acidTrough', opts: { liquidA: 0x628786, liquidB: 0x9ab04a, corroded: false }, effects: [{ kind: 'colorShift', part: 'strip', from: 0x78a142, to: 0xe59b24, speed: 1.0 }, { kind: 'plume', at: 'top', color: 0xc0d8c8, opacity: 0.16, rise: 0.3, spread: 0.3 }] },

@@ -138,7 +138,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['below', 'seven', 'above'] },
     predict: true,
     noTour: true,
-    prompt: 'What pH will acetic acid read at its equivalence point, if $\\ce{HCl}$ read 7.00 at its own?',
+    prompt: 'Predict: What pH will acetic acid read at its equivalence point, if $\\ce{HCl}$ read 7.00 at its own?',
     widget,
     table: phTable({
       pieces: ['below', 'seven', 'above'].map((id, i) => note(id, GUESS[id], { x: 22 + i * 36, y: 14 })),

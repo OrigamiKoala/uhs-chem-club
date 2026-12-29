@@ -3,10 +3,11 @@
  *
  * 1  PREDICT: one mole of helium vs one mole of carbon dioxide, which fills more volume
  * 2  TEST: how many moles of carbon dioxide fill the same volume as one mole of helium  -> Avogadro's law
- * 3  what does P × V ÷ (n × T) come to for this gas                                     -> Gas constant R, PV = nRT
+ * 3  what does P × V / (n × T) come to for this gas                                     -> Gas constant R, PV = nRT
  * 4  how many moles of gas are in Tank X (worked case first)                            -> Using the ideal gas law
  * 5  weigh a sealed tank and name the gas                                               -> Molar mass from a tank
  * 6  moles in Tank Y with atmospheres and Celsius                                       -> Units in the gas law
+ * 7  pressure in Tank Z from moles, volume, and Celsius                                 -> Solving for P
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -15,12 +16,13 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { gasTable, rig, tank, numCard, cylRead, scaleFixture, scaleRead, plaqueFixture, GASES, R } from '../../table/kits/gas.js';
 import { widget, put, dial, cardIn, predictStage, choiceColumn, typed } from './_shared.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\bavogadro.?s law\b/i, introducedAt: 2 },
   { term: /\bgas constant\b/i, introducedAt: 3 },
   { term: /\bideal gas law\b/i, introducedAt: 3 },
+  { term: /\bmolar mass\b/i, introducedAt: 5 },
   { term: /\batmospheres?\b|\batm\b/i, introducedAt: 6 }
 ];
 
@@ -45,7 +47,7 @@ export const GUESSES = [['he', 'Helium fills more'], ['co2', 'Carbon dioxide fil
 /** Stage 2's amounts of carbon dioxide, in moles; the one that fills helium's volume is not the first. */
 export const CO2_AMOUNTS = [0.5, 1, 1.5, 2];
 
-/** Stage 3's cards for R in kPa·L/(mol·K). */
+/** Stage 3's cards for R in L·kPa/(mol·K). */
 export const R_CARDS = [['n831', '8.31', 8.31], ['n0831', '0.0831', 0.0831], ['n83', '83.1', 83.1], ['n101', '101.3', 101.3]];
 
 /** Stage 4: Tank X (distinct from the worked case). */
@@ -59,8 +61,11 @@ export const GAS_CARDS = [['n2', 'Nitrogen, 28 g/mol', 'N2'], ['o2', 'Oxygen, 32
 export const ATM_PLATE = { P: 2.5, V: 5, TC: 27 };
 export const R_ATM = 0.0821;
 
+/** Stage 7: Tank Z solving PV = nRT for pressure P in kPa. */
+export const P_PLATE = { gas: 'N2', n: 0.50, V: 10.0, TC: 27 };
+
 /* ------------------------------------------------------------------
-   THE SIX STAGES
+   THE SEVEN STAGES
    ------------------------------------------------------------------ */
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -68,7 +73,7 @@ export const STAGES = [
     ...predictStage({
       key: QUEST_KEY,
       title: 'Heavy Gas, Light Gas',
-      prompt: 'Between one mole of helium and one mole of carbon dioxide at the same temperature and pressure, which fills more volume?',
+      prompt: 'Predict: Between one mole of helium and one mole of carbon dioxide at the same temperature and pressure, which fills more volume?',
       items: GUESSES,
       props: [
         tank('prop-he', 'He', { x: 0, y: 0 }, { gas: 'He', n: 1, V: 22.4, T: STP, showAmount: true, noGauge: true, fixed: true }),
@@ -87,7 +92,11 @@ export const STAGES = [
     }),
     briefing: {
       speaker: 'Vess',
-      body: 'A mole is a counting unit, like a dozen, but for particles: $1\\text{ mole} = 6.02 \\times 10^{23}$ particles.'
+      body: 'A mole is a counting unit for particles: $1\\text{ mol} = 6.02 \\times 10^{23}$ particles. Now test whether the mass of those particles changes a gas\'s volume.',
+      parts: [
+        { title: 'Vess', see: 'mole-batch', body: 'The first two benches varied pressure, volume, and temperature for a fixed gas sample. Now we vary the amount of gas, counted in moles ($1\\text{ mol} = 6.02 \\times 10^{23}$ particles, a huge fixed count like a dozen).' },
+        { title: 'Vess', body: 'Helium ($\\ce{He}$, single atoms) is light, while carbon dioxide ($\\ce{CO2}$, molecules made of one carbon and two oxygen atoms) is eleven times heavier. At one temperature, both share the same average kinetic energy.' }
+      ]
     }
   },
 
@@ -103,7 +112,15 @@ export const STAGES = [
     });
     return {
       title: 'Equal Moles, Equal Volumes',
-      prompt: 'How many moles of carbon dioxide in Cylinder B fill the same volume as 1 mol of helium in Cylinder A?',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Test your prediction on two cylinders at $273\\text{ K}$ and $101.3\\text{ kPa}$. Watch how hit frequency and force per hit balance out.',
+        parts: [
+          { title: 'Vess', body: 'Test your prediction on two cylinders at $273\\text{ K}$ ($0\\,^\\circ\\text{C}$) and ordinary air pressure ($101.3\\text{ kPa}$).' },
+          { title: 'Vess', body: 'Watch the two bars under each cylinder: helium hits the walls often with lighter taps, while heavier $\\ce{CO2}$ hits less often with harder blows.' }
+        ]
+      },
+      prompt: 'How many moles of carbon dioxide in Cylinder B fill the same volume as $1\\text{ mol}$ of helium in Cylinder A?',
       widget,
       table: gasTable({ fixtures: [a, b] }, { w: 104, h: 60 }),
       hints: [
@@ -122,7 +139,7 @@ export const STAGES = [
       reward: {
         log: 'A mole of either gas fills the same volume.',
         title: 'Avogadro\'s Law',
-        body: 'One mole of any gas fills the same volume (22.4 L at 0 °C and 101.3 kPa), no matter how heavy its particles are. This is Avogadro\'s law.'
+        body: 'Faster light hits and harder heavy hits produce the same pressure per mole. One mole of any gas fills $22.4\\text{ L}$ at $0\\,^\\circ\\text{C}$ and $101.3\\text{ kPa}$: Avogadro\'s law.'
       }
     };
   })(),
@@ -139,9 +156,13 @@ export const STAGES = [
       choice: { slot: 'answer', options: ['n831', 'n0831', 'n83', 'n101'] },
       briefing: {
         speaker: 'Vess',
-        body: 'Pressure rises with moles (n) and kelvin temperature (T), and drops as volume (V) grows.'
+        body: 'You now have four laws linking $P$, $V$, $n$, and $T$. Combining them means $\\frac{PV}{nT}$ should equal one fixed number at every setting.',
+        parts: [
+          { title: 'Vess', body: 'You now have four laws: $P \\times V$ stays constant, while $P$ and $V$ grow with kelvin temperature ($T$), and $V$ grows with moles ($n$).' },
+          { title: 'Vess', body: 'Combining all four means $\\frac{PV}{nT}$ should equal one fixed number (with units $\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$, where the dot means multiply) at every setting.' }
+        ]
       },
-      prompt: 'What constant value does $\\frac{PV}{nT}$ equal across different dial settings?',
+      prompt: 'What constant value (in $\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$) does $\\frac{PV}{nT}$ equal across different dial settings?',
       widget,
       table: gasTable({
         pieces: R_CARDS.map(([id, label, v], i) => numCard(id, label, { x: 82 + (i % 2) * 20, y: 35 + Math.floor(i / 2) * 15 }, v)),
@@ -150,7 +171,7 @@ export const STAGES = [
       }, { w: 118, h: 74, recorder: { at: { x: 92, y: 15 }, size: { w: 46, h: 22 }, xLabel: 'n × K', xUnit: 'mol K', yLabel: 'P × V', yUnit: 'kPa L' } }),
       hints: [
         'Press Record at two different dial settings so you have two sets of P, V, n, and T readings.',
-        'Use the Calc button to divide $P \\times V$ by $n \\times T$ at each setting.',
+        'Use the calculator to divide $P \\times V$ by $n \\times T$ at each recorded setting.',
         'Check the size of $P \\times V$ divided by $n \\times T$ to see where the decimal point belongs.'
       ],
       check(state) {
@@ -164,7 +185,16 @@ export const STAGES = [
       reward: {
         log: 'One number ties every reading together.',
         title: 'The Ideal Gas Law',
-        body: 'It equals 8.31 at every setting. That constant is $R$ (the gas constant), and $PV = nRT$ is the ideal gas law.'
+        body: 'It equals $8.31$ at every setting. That constant is $R$ (the gas constant), and multiplying by $nT$ gives $PV = nRT$, the ideal gas law.',
+        math: {
+          find: 'the gas constant $R$ and the ideal gas law',
+          key: [['P', 'pressure (kPa)'], ['V', 'volume (L)'], ['n', 'moles (mol)'], ['T', 'temperature (K)']],
+          steps: [
+            { tex: '\\frac{PV}{nT} = \\frac{101.3\\,\\text{kPa} \\times 22.4\\,\\text{L}}{1.00\\,\\text{mol} \\times 273\\,\\text{K}}', say: 'Substitute the readings from $1.00\\text{ mol}$ at $273\\text{ K}$ and $22.4\\text{ L}$.' },
+            { tex: '\\frac{PV}{nT} = \\hl{8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}} = \\hl{R}', say: 'Every valid dial setting gives this same number, called $R$.' },
+            { tex: '\\hl{PV = nRT}', say: 'Multiply both sides by $nT$ to get the ideal gas law.' }
+          ]
+        }
       }
     };
   })(),
@@ -181,7 +211,20 @@ export const STAGES = [
       title: 'Moles in a Tank',
       briefing: {
         speaker: 'Vess',
-        body: 'Rearranging $PV = nRT$ gives $n = \\frac{PV}{RT}$, with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$. The units of $R$ are those of $P \\times V$ divided by those of $n \\times T$, so $P$ goes in kPa, $V$ in litres and $T$ in kelvin.'
+        body: 'Rearranging $PV = nRT$ gives $n = \\frac{PV}{RT}$ with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$. Match $P$ in kPa, $V$ in liters, and $T$ in kelvin so units cancel.',
+        parts: [
+          { title: 'Vess', body: 'Stage 3 gave the ideal gas law, $PV = nRT$, with the constant $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$ (the dot means multiply). Dividing both sides by $RT$ puts moles on its own: $n = \\frac{PV}{RT}$.' },
+          { title: 'Vess', body: 'The units of $R$ tell you what each reading needs: $P$ in kPa, $V$ in liters, and $T$ in kelvin. Step through an example tank below.' }
+        ],
+        worked: {
+          find: 'the moles in a $12.0\\text{ L}$ tank at $200\\text{ kPa}$ and $300\\text{ K}$',
+          key: [['P', '$200\\text{ kPa}$'], ['V', '$12.0\\text{ L}$'], ['T', '$300\\text{ K}$'], ['R', '$8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$']],
+          steps: [
+            { tex: 'PV = nRT \\implies n = \\hl{\\frac{PV}{RT}}', say: 'Divide both sides by $RT$ to get moles on its own.' },
+            { tex: 'n = \\frac{\\hl{200\\,\\cancel{\\text{kPa}} \\times 12.0\\,\\cancel{\\text{L}}}}{\\hl{8.314\\,\\frac{\\cancel{\\text{L}}\\cdot\\cancel{\\text{kPa}}}{\\text{mol}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}}', say: 'Put in each reading; kPa, liters, and kelvin cancel, leaving moles.' },
+            { tex: 'n = \\frac{2400}{2494} = \\hl{0.96\\,\\text{mol}}', say: 'Multiply top and bottom, then divide to get the moles.' }
+          ]
+        }
       },
       prompt: 'How many moles of gas are in Tank X?',
       entry: { id: 'ans', label: 'Moles in Tank X', unit: 'mol' },
@@ -190,7 +233,7 @@ export const STAGES = [
       hints: [
         'Read Tank X\'s pressure (kPa), volume (L), and temperature (K) directly from the tank.',
         'Rearrange $PV = nRT$ to solve for moles: $n = \\frac{PV}{RT}$.',
-        'Check that every reading is in the units $R$ expects (kPa, litres and kelvin) before you use it.'
+        'Check that every reading is in the units $R$ expects (kPa, liters, and kelvin) before you divide.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
@@ -202,7 +245,16 @@ export const STAGES = [
       reward: {
         log: '$\\frac{PV}{RT}$ gives the moles in Tank X.',
         title: 'Moles in a Tank',
-        body: 'For Tank X, $n = \\frac{400 \\times 10}{8.31 \\times 300} \\approx 1.60\\text{ mol}$. You found the amount of gas from outside without opening the tank.'
+        body: 'For Tank X, $n = \\frac{400 \\times 10}{8.31 \\times 300} \\approx 1.60\\text{ mol}$. You found the amount of gas from outside without opening the tank.',
+        math: {
+          find: 'the moles of gas in Tank X',
+          key: [['P', '$400\\text{ kPa}$'], ['V', '$10.0\\text{ L}$'], ['T', '$300\\text{ K}$']],
+          steps: [
+            { tex: 'n = \\frac{PV}{RT}', say: 'Use the ideal gas law solved for moles.' },
+            { tex: 'n = \\frac{\\hl{400\\,\\cancel{\\text{kPa}} \\times 10.0\\,\\cancel{\\text{L}}}}{\\hl{8.314\\,\\frac{\\cancel{\\text{L}}\\cdot\\cancel{\\text{kPa}}}{\\text{mol}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}}', say: 'Substitute Tank X\'s readings with matching units.' },
+            { tex: 'n = \\frac{4000}{2494} = \\hl{1.60\\,\\text{mol}}', say: 'Divide the numerator by the denominator.' }
+          ]
+        }
       }
     };
   })(),
@@ -217,7 +269,22 @@ export const STAGES = [
     return {
       title: 'Naming a Gas',
       choice: { slot: 'answer', options: ['n2', 'o2', 'ar', 'co2'] },
-      briefing: { speaker: 'Vess', body: 'The molar mass of a substance is the mass of one mole of it, in grams per mole (g/mol). Each gas has its own molar mass, so it can name the gas.' },
+      briefing: {
+        speaker: 'Vess',
+        body: 'Molar mass ($\\text{g/mol}$) is the mass of one mole of a substance. Find the gas\'s moles with $n = \\frac{PV}{RT}$, weigh it, and divide mass by moles.',
+        parts: [
+          { title: 'Vess', body: 'Now combine $n = \\frac{PV}{RT}$ with a balance to identify an unknown sealed gas. Molar mass ($\\text{g/mol}$) is the mass of one mole, found by dividing grams by moles.' },
+          { title: 'Vess', body: 'Each gas has its own molar mass, so calculating $\\frac{\\text{mass}}{\\text{moles}}$ names the gas inside. Step through an example below.' }
+        ],
+        worked: {
+          find: 'the molar mass of a sealed tank holding $2.0\\text{ mol}$ with mass $56\\text{ g}$',
+          key: [['m', 'gas mass in g'], ['n', 'moles from $n = \\frac{PV}{RT}$']],
+          steps: [
+            { tex: 'M = \\frac{m}{n}', say: 'Molar mass is the gas mass divided by the number of moles.' },
+            { tex: 'M = \\frac{\\hl{56\\,\\text{g}}}{\\hl{2.0\\,\\text{mol}}} = \\hl{28\\,\\text{g/mol}}', say: 'A molar mass of $28\\text{ g/mol}$ matches nitrogen ($\\ce{N2}$).' }
+          ]
+        }
+      },
       prompt: 'Which gas is inside the sealed tank?',
       widget,
       table: gasTable({
@@ -228,7 +295,7 @@ export const STAGES = [
       hints: [
         'Drag the sealed tank onto the scale to measure the mass of the gas inside.',
         'Use $n = \\frac{PV}{RT}$ with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
-        'The tank\'s mass and its moles together say the mass of one mole of this gas.'
+        'Divide the measured mass by the moles to find the mass of one mole of this gas.'
       ],
       check(state) {
         const t2 = state.table;
@@ -242,7 +309,15 @@ export const STAGES = [
       reward: {
         log: 'Mass over moles named the gas.',
         title: 'Naming a Gas',
-        body: 'The tank holds about 1.0 mol and 44 g of gas, so one mole is 44 g: carbon dioxide.'
+        body: 'The tank holds $1.00\\text{ mol}$ and $44\\text{ g}$ of gas, giving a molar mass of $44\\text{ g/mol}$: carbon dioxide.',
+        math: {
+          find: 'the molar mass of the gas in the sealed tank',
+          key: [['P', '$250\\text{ kPa}$'], ['V', '$10.0\\text{ L}$'], ['T', '$300\\text{ K}$'], ['m', '$44.0\\text{ g}$ on the scale']],
+          steps: [
+            { tex: 'n = \\frac{250 \\times 10.0}{8.314 \\times 300} = \\hl{1.00\\,\\text{mol}}', say: 'Find the moles from the tank\'s pressure, volume, and temperature.' },
+            { tex: 'M = \\frac{\\hl{44.0\\,\\text{g}}}{\\hl{1.00\\,\\text{mol}}} = \\hl{44\\,\\text{g/mol}}', say: 'Divide the mass by the moles; $44\\text{ g/mol}$ is $\\ce{CO2}$.' }
+          ]
+        }
       }
     };
   })(),
@@ -264,7 +339,20 @@ export const STAGES = [
       title: 'Atmospheres and Celsius',
       briefing: {
         speaker: 'Vess',
-        body: '1 atm (atmosphere) is the air pressure at sea level (101.3 kPa). With atm and liters, use $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$, and always convert temperature to kelvin so you never use zero or negative Celsius values.'
+        body: 'One atmosphere ($1\\text{ atm}$) equals $101.3\\text{ kPa}$. Match pressure in atm with $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ and convert Celsius to kelvin.',
+        parts: [
+          { title: 'Vess', body: 'Sea-level air pressure is $1\\text{ atm}$ (atmosphere), which equals $101.3\\text{ kPa}$. Dividing $R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$ (a more exact value of $8.31$) by $101.3\\,\\frac{\\text{kPa}}{\\text{atm}}$ cancels kPa and gives $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$.' },
+          { title: 'Vess', body: 'The ideal gas law works identically in atmospheres as long as you match $R$ to atm and convert Celsius to kelvin first. Step through an example tank below.' }
+        ],
+        worked: {
+          find: 'the moles in an $8.00\\text{ L}$ tank at $1.50\\text{ atm}$ and $127\\,^\\circ\\text{C}$',
+          key: [['P', '$1.50\\text{ atm}$'], ['V', '$8.00\\text{ L}$'], ['R', '$0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$']],
+          steps: [
+            { tex: 'T = 127 + 273 = \\hl{400\\,\\text{K}}', say: 'Convert Celsius to kelvin before substituting.' },
+            { tex: 'n = \\frac{\\hl{1.50\\,\\cancel{\\text{atm}} \\times 8.00\\,\\cancel{\\text{L}}}}{\\hl{0.0821\\,\\frac{\\cancel{\\text{L}}\\cdot\\cancel{\\text{atm}}}{\\text{mol}\\cdot\\cancel{\\text{K}}} \\times 400\\,\\cancel{\\text{K}}}}', say: 'Use $R$ in atmospheres so every unit except mol cancels.' },
+            { tex: 'n = \\frac{12.0}{32.84} = \\hl{0.365\\,\\text{mol}}', say: 'Divide top by bottom to find the moles.' }
+          ]
+        }
       },
       prompt: 'How many moles of gas are in Tank Y?',
       entry: { id: 'ans', label: 'Moles in Tank Y', unit: 'mol' },
@@ -273,7 +361,7 @@ export const STAGES = [
       hints: [
         'Read Tank Y\'s pressure (atm), volume (L), and temperature (°C) along with the Constants plaque.',
         'Convert the Celsius temperature to kelvin before using $PV = nRT$.',
-        'Pressure here is in atm, so use the $R$ whose units match atm, litres and kelvin.'
+        'Pressure here is in atm, so use the $R$ whose units match atm, liters, and kelvin.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
@@ -289,7 +377,83 @@ export const STAGES = [
       reward: {
         log: 'Same law, matched units.',
         title: 'Atmospheres and Celsius',
-        body: '2.5 atm, 5.0 L, and 300 K give 0.51 mol. Using 27 °C instead of 300 K would give a number eleven times too large.',
+        body: '$2.5\\text{ atm}$, $5.0\\text{ L}$, and $300\\text{ K}$ give $0.51\\text{ mol}$. Using $27\\,^\\circ\\text{C}$ instead of $300\\text{ K}$ would give a number eleven times too large.',
+        math: {
+          find: 'the moles of gas in Tank Y',
+          key: [['P', '$2.50\\text{ atm}$'], ['V', '$5.00\\text{ L}$'], ['T', '$27\\,^\\circ\\text{C}$']],
+          steps: [
+            { tex: 'T = 27 + 273 = \\hl{300\\,\\text{K}}', say: 'Convert $27\\,^\\circ\\text{C}$ to kelvin.' },
+            { tex: 'n = \\frac{\\hl{2.50\\,\\cancel{\\text{atm}} \\times 5.00\\,\\cancel{\\text{L}}}}{\\hl{0.0821\\,\\frac{\\cancel{\\text{L}}\\cdot\\cancel{\\text{atm}}}{\\text{mol}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}}', say: 'Use $R = 0.0821$ to match atmospheres.' },
+            { tex: 'n = \\frac{12.5}{24.63} = \\hl{0.51\\,\\text{mol}}', say: 'Divide to get the moles in Tank Y.' }
+          ]
+        }
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 7 */
+  (() => {
+    const rz = rig('rz', { x: 46, y: 19 }, {
+      cyls: [{ id: 'a', label: 'Tank Z', gas: P_PLATE.gas, n: P_PLATE.n, hold: 'V', V: P_PLATE.V, T: P_PLATE.TC + 273.15, sealed: true }],
+      vmax: 10, w: 84, h: 32,
+      title: 'Tank Z · N₂', show: { gauge: false, amount: true, volume: true, temperature: true }
+    });
+    const refPlaque = plaqueFixture('refz', 'Constants', { x: 46, y: 47 }, [
+      '$R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$',
+      '$\\text{K} = {}^\\circ\\text{C} + 273$'
+    ], { w: 84 });
+    return {
+      title: 'Finding Pressure from Moles',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Dividing $PV = nRT$ by $V$ solves for pressure instead: $P = \\frac{nRT}{V}$. Step through an example tank before calculating Tank Z\'s pressure.',
+        parts: [
+          { title: 'Vess', body: 'So far you solved $PV = nRT$ for moles ($n$). Dividing both sides by $V$ solves it for pressure instead: $P = \\frac{nRT}{V}$.' },
+          { title: 'Vess', body: 'Tank Z\'s pressure meter is broken, but you know its moles, volume, and Celsius temperature. Step through a similar calculation below.' }
+        ],
+        worked: {
+          find: 'the pressure of $0.80\\text{ mol}$ in $4.0\\text{ L}$ at $127\\,^\\circ\\text{C}$',
+          key: [['n', '$0.80\\text{ mol}$'], ['V', '$4.0\\text{ L}$'], ['R', '$8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$']],
+          steps: [
+            { tex: 'T = 127 + 273 = \\hl{400\\,\\text{K}}', say: 'Convert Celsius to kelvin first.' },
+            { tex: 'P = \\hl{\\frac{nRT}{V}} = \\frac{\\hl{0.80\\,\\cancel{\\text{mol}} \\times 8.314\\,\\frac{\\cancel{\\text{L}}\\cdot\\text{kPa}}{\\cancel{\\text{mol}}\\cdot\\cancel{\\text{K}}} \\times 400\\,\\cancel{\\text{K}}}}{\\hl{4.0\\,\\cancel{\\text{L}}}}', say: 'Divide both sides of $PV = nRT$ by $V$ and plug in the values.' },
+            { tex: 'P = \\hl{665\\,\\text{kPa}}', say: 'All units cancel except kPa.' }
+          ]
+        }
+      },
+      prompt: 'What is the pressure inside Tank Z, in kilopascals?',
+      entry: { id: 'ans', label: 'Pressure in Tank Z', unit: 'kPa' },
+      widget,
+      table: gasTable({ fixtures: [rz, refPlaque] }, { w: 92, h: 64 }),
+      hints: [
+        'Read Tank Z\'s amount (mol), volume (L), and temperature (°C) along with the Constants plaque.',
+        'Convert the Celsius temperature to kelvin before using $P = \\frac{nRT}{V}$.',
+        'Multiply $n$, $R$, and kelvin temperature, then divide by the volume in liters.'
+      ],
+      check(state) {
+        const v = entryNumber(state.table, 'ans');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the pressure in kPa.' };
+        const want = (P_PLATE.n * R * (P_PLATE.TC + 273.15)) / P_PLATE.V;
+        if (Math.abs(v - want) / want < 0.03) return { ok: true };
+        const celsiusTrap = (P_PLATE.n * R * P_PLATE.TC) / P_PLATE.V;
+        if (Math.abs(v - celsiusTrap) / celsiusTrap < 0.15) {
+          return { ok: false, msg: 'That pressure is about eleven times too small for 300 K.' };
+        }
+        return { ok: false, msg: v > want ? 'That is higher than Tank Z\'s pressure.' : 'That is lower than Tank Z\'s pressure.' };
+      },
+      reward: {
+        log: 'Rearranging PV = nRT gives pressure directly.',
+        title: 'Solving for Pressure',
+        body: 'Using $27\\,^\\circ\\text{C} = 300\\text{ K}$ in $P = \\frac{nRT}{V}$ gives about $125\\text{ kPa}$ inside Tank Z.',
+        math: {
+          find: 'the pressure in Tank Z',
+          key: [['n', '$0.50\\text{ mol}$'], ['V', '$10.0\\text{ L}$'], ['T', '$27\\,^\\circ\\text{C}$']],
+          steps: [
+            { tex: 'T = 27 + 273 = \\hl{300\\,\\text{K}}', say: 'Convert $27\\,^\\circ\\text{C}$ to kelvin.' },
+            { tex: 'P = \\frac{\\hl{0.50\\,\\cancel{\\text{mol}} \\times 8.314\\,\\frac{\\cancel{\\text{L}}\\cdot\\text{kPa}}{\\cancel{\\text{mol}}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}}{\\hl{10.0\\,\\cancel{\\text{L}}}}', say: 'Substitute Tank Z\'s readings into $P = \\frac{nRT}{V}$.' },
+            { tex: 'P = \\frac{1247}{10.0} = \\hl{125\\,\\text{kPa}}', say: 'Divide by the volume to get the pressure in kPa.' }
+          ]
+        },
         last: true
       }
     };
@@ -320,7 +484,8 @@ export const SOLUTIONS = [
   [dial(RIG, 'temp', 2), { run: RIG }, dial(RIG, 'amount', 2), { run: RIG }, put('n831', 'slot:answer')],
   [typed('ans', '1.60')],
   [put('sealed', 'slot:scale.pan'), put('co2', 'slot:answer')],
-  [typed('ans', '0.51')]
+  [typed('ans', '0.51')],
+  [typed('ans', '125')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -330,7 +495,8 @@ export const MISSES = [
   [dial(RIG, 'temp', 2), { run: RIG }, dial(RIG, 'amount', 2), { run: RIG }, put('n0831', 'slot:answer')],
   [typed('ans', '16')],
   [put('sealed', 'slot:scale.pan'), put('n2', 'slot:answer')],
-  [typed('ans', '5.6')]
+  [typed('ans', '5.6')],
+  [typed('ans', '11.2')]
 ];
 
 function blankState() { return {}; }

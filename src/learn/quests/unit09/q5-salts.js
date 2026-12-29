@@ -130,7 +130,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['seven', 'above', 'below'] },
     predict: true,
     noTour: true,
-    prompt: 'What will the pH be once $\\ce{NaOH}$ has used up all of this acetic acid, a weak acid?',
+    prompt: 'Predict: What will the pH be once $\\ce{NaOH}$ has used up all of this acetic acid, a weak acid?',
     widget,
     table: (() => {
       const m = neut(S3, { x: 5 + NEUT_W / 2, y: 0 }, { pour: false, pH: false, waiting: true, title: 'Equal amounts, before they react' });

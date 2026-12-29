@@ -35,11 +35,11 @@ const FIXTURES = {
       const run = f.runLabel ? ` Press "${f.runLabel}" to record a point on the graph.` : '';
       if (!ds.length) {
         if (f.props?.speedScreen) return 'The bar graph next to the cylinder shows how many particles move at each speed, from slow (left) to fast (right). Turn the Heater dial and compare each snapshot card with the graph.';
-        return 'Read the cylinder\'s measurements, then enter your answer or place a card.';
+        return 'Read the measurements on the display.';
       }
       const list = ds.map(n => `"${n}"`).join(' and ');
-      if (table.zones?.rail) return `Turn ${list} to compare the readings, then drag the pieces along the strip to order them.${run}`;
-      return `Slide ${list} to change the gas and watch how the readings respond.${run}`;
+      if (table.zones?.rail) return `Turn ${list} to compare the readings, then drag the cards along the strip to order them.${run}`;
+      return `Slide ${list} and watch how the readings respond.${run}`;
     }
   },
   box: {
@@ -58,7 +58,7 @@ const FIXTURES = {
   },
   common: {
     title: 'Common tank',
-    text: 'Drag tanks into the glass common tank to open them into it and watch the total and partial pressures. {runSentence}'
+    text: 'Drag tanks into the glass common tank to open them into it and watch how the pressure changes. {runSentence}'
   },
   pinhole: {
     title: 'Pinhole chambers',

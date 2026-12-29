@@ -25,7 +25,7 @@ import {
   readOf, rackOf, rackPull, rackFor, groundConfig, readRack, isLaddered, boxPieceId, configString, shortString, symbolOf
 } from '../../table/kits/shells.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bconfigurations?\b/i, introducedAt: 3 },
@@ -77,7 +77,11 @@ export const STAGES = [
       title: 'Five for Boron',
       briefing: {
         speaker: SPEAKER,
-        body: 'A subshell is a set of orbitals with the same energy, such as $2s$ or the three $2p$ orbitals. The diagram draws each subshell as a row, with higher energy higher up.'
+        parts: [
+          { title: 'Orbitals and Spin', body: 'Each square is one 3D orbital from Bench 4 (one $s$, three $p$, five $d$), holding at most two electrons with opposite spin (a two-way property drawn $\\uparrow$ or $\\downarrow$; a lone electron can point either way).' },
+          { title: 'Shells, Subshells, and Z', body: 'The leading number ($1, 2, 3, 4$) names the shell (main energy level), and a subshell groups equal-energy orbitals like $2s$ or $2p$. Atomic number $Z$ counts protons (and electrons when neutral); boron has $Z = 5$.' }
+        ],
+        body: 'Each square is one 3D orbital (one $s$, three $p$, five $d$) holding at most two opposite-spin electrons ($\\uparrow$ or $\\downarrow$). The leading number is the shell; neutral boron ($Z = 5$) has five electrons.'
       },
       prompt: 'How are boron\'s five electrons arranged when the atom has its lowest energy?',
       widget,
@@ -113,6 +117,10 @@ export const STAGES = [
     const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 34, y: 34 }, { pre: rackFor(5), locked: true, verdict: false });
     return {
       title: 'Six for Carbon',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Boron\'s five electrons filled $1s$ and $2s$, leaving one in $2p$. Carbon ($Z = 6$) adds one more electron inside $2p$; test where it reaches the lowest energy.'
+      },
       prompt: 'Where does carbon\'s sixth electron go, and with which spin?',
       widget,
       table: shellsTable({
@@ -154,7 +162,7 @@ export const STAGES = [
       choice: { slot: 'reads', options: ['p4', 'p6', 'p5', 's4'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An electron configuration lists each subshell that holds electrons, followed by a small raised number saying how many it holds. $1s^2$ means two electrons in the $1s$ subshell.'
+        body: 'Instead of drawing boxes every time, chemists write an electron configuration: each subshell followed by a raised electron count (for example, $1s^2$ means two electrons in $1s$). Neutral oxygen ($Z = 8$) has 8 electrons.'
       },
       prompt: 'Which electron configuration describes the oxygen atom on the diagram?',
       widget,
@@ -169,16 +177,16 @@ export const STAGES = [
         zones: { slots: [{ id: 'reads', label: 'Oxygen', at: { x: 116, y: 8 }, size: { w: 28, h: 10 } }] }
       }),
       hints: [
-        'The diagram shows oxygen\'s eight electrons as arrows; pick the configuration that matches it.',
-        'Count the arrows in each row of the diagram.',
-        'Each raised number on a card must equal the number of arrows in the row that card names.'
+        'The diagram shows oxygen\'s eight electrons ($Z = 8$) as arrows; pick the configuration that matches it.',
+        'Count the arrows in each subshell of the diagram.',
+        'Each raised number on a card must equal the number of arrows in the subshell that card names.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         const card = Object.values(t.pieces).find(p => p.kind === 'ccard' && p.zone === 'slot:reads');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-        if (card.label !== r.config) return { ok: false, msg: 'A raised number on that card is not the number of arrows in the row it names.' };
+        if (card.label !== r.config) return { ok: false, msg: 'A raised number on that card is not the number of arrows in the subshell it names.' };
         return { ok: true };
       },
       reward: {
@@ -196,7 +204,11 @@ export const STAGES = [
     return {
       title: 'Potassium\'s Last',
       predict: true,
-      prompt: 'Argon\'s eighteen electrons fill $1s$ to $3p$: which subshell does potassium\'s nineteenth electron go into?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Argon ($Z = 18$) fills $1s$ through $3p$. Potassium ($Z = 19$) has one more electron; the leading number is the shell, so shell 3 still has empty $3d$ orbitals while shell 4 begins with $4s$.'
+      },
+      prompt: 'Predict: After argon\'s 18 electrons fill $1s$ through $3p$, which subshell does potassium\'s nineteenth electron enter?',
       widget,
       table: shellsTable({
         bounds: { w: 120, h: 82 },
@@ -215,8 +227,8 @@ export const STAGES = [
       }),
       hints: [
         'Read both predictions before you pick one.',
-        'The third shell still has its five $3d$ orbitals empty, and the fourth shell has not been started.',
-        'A prediction is not graded, so choose the one you think is most likely.'
+        'Shell 3 still has five empty $3d$ orbitals, while shell 4 has not started yet.',
+        'Ask whether filling strictly by shell number always guarantees the lowest energy, or whether a $4s$ orbital could lie lower than $3d$.'
       ],
       check(state) {
         if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -239,10 +251,18 @@ export const STAGES = [
     const rack = shelf('rack', ROWS, SHELF_AT, { pre: AR_CORE, locked: true, verdict: false });
     return {
       title: 'Place the Nineteenth',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Time Near the Nucleus', body: 'Compare $4s$ and $3d$ on the "Time near the nucleus" graph beside the diagram. Notice which subshell spends more time close to the positive nucleus.' },
+          { title: 'Shielding and Energy', body: 'Inner electrons partly block (shield) the nucleus\'s pull from outer electrons. An electron that gets closer to the nucleus feels stronger attraction, which can lower its energy; use "Test Energy" to check.' }
+        ],
+        body: 'Inner electrons partly block (shield) the nucleus\'s pull. Compare $4s$ and $3d$ on the "Time near the nucleus" graph and use "Test Energy" to find which subshell sits lower.'
+      },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": which subshell does potassium's nineteenth electron go into?`
+          ? `You predicted "${GUESS_LABEL[guess]}", so which subshell does potassium's nineteenth electron go into?`
           : 'Which subshell does potassium\'s nineteenth electron go into?';
       },
       widget,
@@ -254,14 +274,14 @@ export const STAGES = [
       }),
       hints: [
         'Drag "Add $\\uparrow$" onto an orbital for the nineteenth electron, and press "Test Energy".',
-        'Compare the heights of the $3d$ row and the $4s$ row on the diagram.',
-        'The aufbau principle goes by energy, so the row drawn lower fills first whatever its shell number.'
+        'Compare the heights of the $3d$ subshell and the $4s$ subshell on the diagram.',
+        'The aufbau principle goes by energy, so the lower subshell fills first regardless of its shell number.'
       ],
       check(state) {
         const r = readOf(state.table, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place potassium\'s nineteenth electron.' };
         if (r.total !== 19) return { ok: false, msg: `Potassium has nineteen electrons, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] !== 1) return { ok: false, msg: 'The electron sits in a row drawn above an empty one, so the atom could lose energy.' };
+        if (r.counts['4s'] !== 1) return { ok: false, msg: 'The electron sits in a subshell drawn above an empty one, so the atom could lose energy.' };
         return { ok: true };
       },
       get reward() {
@@ -281,6 +301,10 @@ export const STAGES = [
     const rack = shelf('rack', ROWS, SHELF_AT, { pre: AR_CORE, locked: true, verdict: false });
     return {
       title: 'Scandium\'s Twenty-First',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Scandium ($Z = 21$) adds three electrons past argon\'s filled core (the 18 locked inner electrons, written $[\\text{Ar}]$ for short). As in potassium, $4s$ still fills before $3d$ in neutral scandium.'
+      },
       prompt: 'How are scandium\'s last three electrons arranged when the atom has its lowest energy?',
       widget,
       table: shellsTable({
@@ -319,9 +343,13 @@ export const STAGES = [
       title: 'A Chloride Ion',
       briefing: {
         speaker: SPEAKER,
-        body: 'An ion is an atom that has gained or lost electrons. A chlorine atom has 17 electrons; the chloride ion, $\\ce{Cl-}$, has a charge of $-1$.'
+        parts: [
+          { title: 'Atoms and Ions', body: 'An ion is an atom that has gained or lost electrons. Because each electron carries a $-1$ charge, gaining electrons makes an ion negative and losing them makes it positive.' },
+          { title: 'Chloride Ion', body: 'A neutral chlorine atom has 17 protons and 17 electrons. Build the chloride ion ($\\ce{Cl-}$, where $-$ means a $-1$ charge).' }
+        ],
+        body: 'An ion is an atom that has gained or lost electrons. Chlorine has 17 protons; build the chloride ion ($\\ce{Cl-}$, charge $-1$).'
       },
-      prompt: 'What is the electron configuration of the chloride ion, $\\ce{Cl-}$?',
+      prompt: 'How are the electrons of a chloride ion ($\\ce{Cl-}$) arranged at lowest energy?',
       widget,
       table: shellsTable({
         bounds: { w: 120, h: 68 },
@@ -338,26 +366,81 @@ export const STAGES = [
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 10) return { ok: false, notYet: true, msg: 'Place the ion\'s remaining electrons.' };
-        if (r.total !== 18) return { ok: false, msg: `The diagram holds ${r.total} electrons against chlorine's 17 protons, which gives a charge of ${17 - r.total > 0 ? '+' : '−'}${Math.abs(17 - r.total)}${17 - r.total === 0 ? ' (no charge)' : ''}.` };
+        if (r.total !== 18) {
+          const q = 17 - r.total;
+          const qStr = q === 0 ? '0 (neutral)' : `${q > 0 ? '+' : '−'}${Math.abs(q)}`;
+          return { ok: false, msg: `The diagram holds ${r.total} electrons against chlorine's 17 protons, giving a charge of ${qStr}.` };
+        }
         if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has an open slot.' };
         return { ok: true };
       },
       reward: {
         log: 'Chloride has the same configuration as argon.',
         title: 'Configurations of Ions',
-        body: 'Chloride has 18 electrons: $1s^2\\,2s^2\\,2p^6\\,3s^2\\,3p^6$, the same configuration as argon. For main-group ions, the configuration follows from the number of electrons.'
+        body: 'Chloride has 18 electrons ($1s^2\\,2s^2\\,2p^6\\,3s^2\\,3p^6$), matching argon. For main-group ions, simply add or remove electrons to match the charge.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
+    const rows = ['1s', '2s', '2p', '3s'];
+    const rack = shelf('rack', rows, { x: 34, y: 34 }, { pre: rackFor(2), locked: true, verdict: false });
+    return {
+      title: 'A Sodium Ion',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Positive Ions', body: 'Chloride gained an electron to form a $-1$ ion. Positive ions form when an atom loses electrons, always from its highest-numbered shell first.' },
+          { title: 'Sodium Ion', body: 'A neutral sodium atom ($Z = 11$) has 11 protons and 11 electrons. Build the sodium ion ($\\ce{Na+}$, where $+$ means a $+1$ charge).' }
+        ],
+        body: 'Positive ions lose electrons from the highest-numbered shell first. Sodium has 11 protons; build the sodium ion ($\\ce{Na+}$, charge $+1$).'
+      },
+      prompt: 'How are the electrons of a sodium ion ($\\ce{Na+}$) arranged at lowest energy?',
+      widget,
+      table: shellsTable({
+        bounds: { w: 120, h: 68 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(77, 13, 15)],
+        fixtures: [rack.fixture, energyWell('well', { x: 90, y: 43 }, { rack: 'rack', size: { w: 46, h: 36 } })]
+      }),
+      hints: [
+        'Two $1s$ electrons are already placed; add the remaining electrons with "Add $\\uparrow$" and "Add $\\downarrow$".',
+        'Decide whether a $+1$ charge means one fewer electron or one more electron than sodium\'s 11.',
+        'Electrons are negative, so losing one leaves 11 protons balanced against how many electrons?'
+      ],
+      check(state) {
+        const t = state.table;
+        const r = readOf(t, 'rack');
+        if (r.total <= 2) return { ok: false, notYet: true, msg: 'Place the ion\'s remaining electrons.' };
+        if (r.total !== 10) {
+          const q = 11 - r.total;
+          const qStr = q === 0 ? '0 (neutral)' : `${q > 0 ? '+' : '−'}${Math.abs(q)}`;
+          return { ok: false, msg: `The diagram holds ${r.total} electrons against sodium's 11 protons, giving a charge of ${qStr}.` };
+        }
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'An electron sits in a higher subshell while a lower one still has an open slot.' };
+        return { ok: true };
+      },
+      reward: {
+        log: 'Sodium ion has the same configuration as neon.',
+        title: 'Positive Ion Configurations',
+        body: 'Sodium ion ($\\ce{Na+}$) has 10 electrons ($1s^2\\,2s^2\\,2p^6$, like neon). Positive ions always lose electrons from the highest shell first, so transition metals lose $4s$ before $3d$.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 9 */
+  (() => {
     const rack = shelf('rack', ROWS, SHELF_AT, { pre: AR_CORE, locked: true, verdict: false });
     return {
       title: 'Chromium\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: '$4s$ and $3d$ lie so close in energy that the plain filling order does not always give the lowest energy. A $d$ subshell that is exactly half full, or completely full, has less repulsion between its electrons than one electron short of it.'
+        parts: [
+          { title: 'Close Subshells', body: 'In elements filling $d$ orbitals like chromium ($Z = 24$, six electrons past $[\\text{Ar}]$), $4s$ and $3d$ lie very close in energy.' },
+          { title: 'Repulsion vs. Matching Spins', body: 'Sharing one orbital box with an opposite-spin partner adds repulsion, while matching-spin electrons in separate $3d$ boxes (linked by arcs) stabilize the atom. Compare arrangements to find the lowest energy.' }
+        ],
+        body: 'In chromium ($Z = 24$), $4s$ and $3d$ lie very close in energy. Compare sharing one box against spreading matching-spin electrons across $3d$ (counted by the arcs).'
       },
       prompt: 'Which arrangement of chromium\'s six electrons after argon gives the atom its lowest energy?',
       widget,
@@ -369,34 +452,34 @@ export const STAGES = [
       }),
       hints: [
         'Argon\'s 18 electrons are already placed; chromium needs 6 more electrons across $4s$ and $3d$.',
-        'Compare the plain filling order, $4s$ first, with arrangements that put more of the six electrons in $3d$.',
-        'Ask how many $3d$ electrons would leave that subshell exactly half full, and where the rest must then sit.'
+        'Compare the plain filling order ($4s$ full first) with moving one electron from $4s$ into $3d$.',
+        'Ask how many $3d$ electrons fill each of the five $3d$ orbitals singly with matching spins, and where the sixth electron sits.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place chromium\'s six remaining electrons.' };
         if (r.total !== 24) return { ok: false, msg: `Chromium has 24 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '$4s^2\\,3d^4$ follows the plain filling order, but it leaves $3d$ one electron short of half full.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '$4s^2\\,3d^4$ pairs both electrons in $4s$ and leaves one $3d$ orbital empty.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 5 && r.ruleHolds) return { ok: true };
         return { ok: false, msg: 'That arrangement does not give chromium its lowest energy: count the electrons in $3d$ and check their spins.' };
       },
       reward: {
         log: 'Chromium: $[\\text{Ar}]\\,4s^1\\,3d^5$ (half-filled $d$ subshell).',
         title: 'Half-Filled Subshell Exception',
-        body: 'Chromium is $[\\text{Ar}]\\,4s^1\\,3d^5$ rather than $4s^2\\,3d^4$. A half-filled $d$ subshell lowers electron-electron repulsion and is more stable.'
+        body: 'Chromium is $[\\text{Ar}]\\,4s^1\\,3d^5$ rather than $4s^2\\,3d^4$. Avoiding pairing in $4s$ and filling all five $3d$ orbitals with matching spins lowers the atom\'s energy.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
     const rack = shelf('rack', ROWS, SHELF_AT, { pre: AR_CORE, locked: true, verdict: false });
     return {
       title: 'Copper\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: 'Copper ($Z = 29$) has eleven electrons after argon. Its $4s$ and $3d$ lie as close in energy as chromium\'s.'
+        body: 'Copper ($Z = 29$) has eleven electrons past $[\\text{Ar}]$. As in chromium, $4s$ and $3d$ sit very close in energy; compare arrangements to find the lowest-energy state.'
       },
       prompt: 'Which arrangement of copper\'s eleven electrons after argon gives the atom its lowest energy?',
       widget,
@@ -408,15 +491,15 @@ export const STAGES = [
       }),
       hints: [
         'Argon\'s 18 electrons are placed; copper needs 11 more electrons across $4s$ and $3d$.',
-        'Compare the plain filling order with an arrangement that moves one electron between $4s$ and $3d$.',
-        'Ask which count of $3d$ electrons, nine or ten, leaves that subshell completely full.'
+        'Compare the plain filling order with moving one electron from $4s$ into $3d$.',
+        'Ask which count of $3d$ electrons, nine or ten, completes the $3d$ subshell.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place copper\'s eleven remaining electrons.' };
         if (r.total !== 29) return { ok: false, msg: `Copper has 29 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '$4s^2\\,3d^9$ follows the plain filling order, but it leaves $3d$ one electron short of full.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '$4s^2\\,3d^9$ pairs both electrons in $4s$ and leaves $3d$ one electron short of full.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 10) return { ok: true };
         return { ok: false, msg: 'That arrangement does not give copper its lowest energy: count the electrons in $4s$ and in $3d$.' };
       },
@@ -470,6 +553,7 @@ export const SOLUTIONS = [
   [up('4s', 0)],
   [...pair('4s', 0), up('3d', 0), { run: 'well' }],
   [...pair('3s', 0), ...pair('3p', 0), ...pair('3p', 1), ...pair('3p', 2)],
+  [...pair('2s', 0), ...pair('2p', 0), ...pair('2p', 1), ...pair('2p', 2), { run: 'well' }],
   [up('4s', 0), up('3d', 0), up('3d', 1), up('3d', 2), up('3d', 3), up('3d', 4)],
   [up('4s', 0), ...pair('3d', 0), ...pair('3d', 1), ...pair('3d', 2), ...pair('3d', 3), ...pair('3d', 4)]
 ];
@@ -482,6 +566,7 @@ export const MISSES = [
   [up('3d', 0)],
   [up('4s', 0), ...pair('3d', 0)],
   [...pair('3s', 0), ...pair('3p', 0), ...pair('3p', 1), up('3p', 2)],
+  [...pair('2s', 0), ...pair('2p', 0), ...pair('2p', 1), ...pair('2p', 2), up('3s', 0)],
   [...pair('4s', 0), up('3d', 0), up('3d', 1), up('3d', 2), up('3d', 3)],
   [...pair('4s', 0), ...pair('3d', 0), ...pair('3d', 1), ...pair('3d', 2), ...pair('3d', 3), up('3d', 4)]
 ];

@@ -152,7 +152,7 @@ export const STAGES = [
     title: 'Through or Not',
     choice: { slot: 'guess', options: ['g-alpha', 'g-beta', 'g-gamma'] },
     predict: true,
-    prompt: 'Which radiation do you expect to pass most easily through paper and aluminum?',
+    prompt: 'Predict: Which radiation do you expect to pass most easily through paper and aluminum?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

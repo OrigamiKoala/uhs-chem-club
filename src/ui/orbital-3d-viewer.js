@@ -346,14 +346,14 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = t.label;
     const isAct = t.type === activeType;
-    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? 'var(--plate-400)' : 'var(--plate-200)'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeType = t.type;
       tabBtns.forEach(({ b, item }) => {
         const act = item.type === activeType;
-        b.style.borderColor = act ? '#d99423' : '#3e3933';
-        b.style.background = act ? '#2a2214' : '#1a1815';
-        b.style.color = act ? '#d99423' : '#a59c86';
+        b.style.borderColor = act ? 'var(--accent-amber)' : 'var(--plate-500)';
+        b.style.background = act ? 'var(--plate-400)' : 'var(--plate-200)';
+        b.style.color = act ? 'var(--accent-amber)' : 'var(--text-secondary)';
       });
       dSubNav.style.display = activeType === 'd' ? 'flex' : 'none';
       updateScene();
@@ -376,14 +376,14 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = o.label;
     const isAct = idx === activeDIndex;
-    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-400)'};background:${isAct ? '#241e12' : '#14120f'};color:${isAct ? 'var(--accent-amber)' : '#8c8376'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-400)'};background:${isAct ? 'var(--plate-300)' : 'var(--plate-100)'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-muted)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeDIndex = idx;
       dBtns.forEach(({ b, i }) => {
         const act = i === activeDIndex;
-        b.style.borderColor = act ? '#d99423' : '#322d26';
-        b.style.background = act ? '#241e12' : '#14120f';
-        b.style.color = act ? '#d99423' : '#8c8376';
+        b.style.borderColor = act ? 'var(--accent-amber)' : 'var(--plate-400)';
+        b.style.background = act ? 'var(--plate-300)' : 'var(--plate-100)';
+        b.style.color = act ? 'var(--accent-amber)' : 'var(--text-muted)';
       });
       updateScene();
       updateDesc();

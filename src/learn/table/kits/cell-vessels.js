@@ -20,9 +20,11 @@ const species = d => BY_INK.get(String(d.color).toLowerCase()) || null;
 export const CELL_GLASS_KINDS = ['cellgalv', 'cellredox', 'cellloadrun'];
 
 const glass = drivenDress({
-  windows: (f, state, found) => found.map(w => ({
-    ...w, view: 'side', shape: 'beaker', depth: Math.min(w.w, w.h), height: Math.min(w.h, 14), liquid: { level: 0.8, tint: '#5f7f90' }, species, spin: () => 0.5
-  }))
+  windows: (f, state, found) => found
+    .filter(w => !(f.kind === 'cellloadrun' && f.props.plot && w.x >= f.props.plot.x0 - 4))
+    .map(w => ({
+      ...w, view: 'side', shape: 'beaker', depth: Math.min(w.w, w.h), height: Math.min(w.h, 14), liquid: { level: 0.8, tint: '#5f7f90' }, species, spin: () => 0.5
+    }))
 });
 
 for (const kind of CELL_GLASS_KINDS) {

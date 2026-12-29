@@ -9,7 +9,7 @@ export const INTROS = {
   'q1-dblock': {
     prop: { kind: 'colorDrums', opts: { colors: [0x9e4b2e, 0xc87a2a, 0x6b7a88] }, effects: [{ kind: 'glow', part: 'glows', max: 0.7 }] },
     steps: overheard('lodestone-assay', 'lodestone-tally',
-      'Every stencil on this pallet arrived from the same smelter.',
+      'Every stamp on this pallet came from the same smelter.',
       null)
   },
   'q2-charges': {
@@ -21,13 +21,13 @@ export const INTROS = {
   'q3-complex': {
     prop: { kind: 'reactTray', opts: { liquidA: 0x5c94b8, liquidB: 0x1f3fa8 }, effects: [{ kind: 'colorShift', part: 'liqA', from: 0x5c94b8, to: 0x1c3598, speed: 0.9 }, { kind: 'bubbles', at: 'centre', color: 0x9ec4e8 }] },
     steps: overheard('lodestone-hauler', 'lodestone-foreman',
-      'I tipped the ammonia reagent bottle right beside the sample flask.',
+      'I tipped the ammonia bottle right next to the sample flask.',
       null)
   },
   'q4-shapes': {
     prop: { kind: 'colorDrums', opts: { colors: [0x3d8868, 0xc97b38] }, effects: [{ kind: 'glow', part: 'glows', max: 0.8 }] },
     steps: overheard('lodestone-guard', 'lodestone-hauler',
-      'The shipment invoice swears both flasks hold the same compound.',
+      'The invoice swears both flasks hold the same stuff.',
       null)
   },
   'q5-colour': {

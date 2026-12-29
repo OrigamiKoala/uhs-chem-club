@@ -145,7 +145,7 @@ export const STAGES = [
     // A PREDICT STAGE: no flask is on the table. The guess is made here and comes back with the test.
     predict: true,
     noTour: true,
-    prompt: 'Between 0.10 M hydrochloric acid and 0.10 M acetic acid, which has the higher pH?',
+    prompt: 'Predict: Between 0.10 M hydrochloric acid and 0.10 M acetic acid, which has the higher pH?',
     widget,
     table: phTable({
       pieces: [

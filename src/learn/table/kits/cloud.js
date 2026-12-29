@@ -344,7 +344,7 @@ export function cloudPlate(id, label, at, orbital, { seed = 1, ring = null, ring
 
 /** The joystick view every turning cloud shares: turn (0 to 330 degrees, 30 a step) and tilt (-90 to 90), and optionally a slice switch. */
 export function viewFixture(id, at, { slice = false } = {}) {
-  const size = slice ? { w: 54, h: 32 } : { w: 42, h: 24 };
+  const size = slice ? { w: 54, h: 32 } : { w: 42, h: 29 };
   const dials = {
     turn: { min: 0, max: 12, step: 0.05, value: 1, label: 'Turn' },
     tilt: { min: -3, max: 3, step: 0.05, value: 1, label: 'Tilt' }

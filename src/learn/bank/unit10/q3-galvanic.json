@@ -65,7 +65,7 @@
         "unit": "ions",
         "tol": 0.01,
         "hint": "Divide the electrons that left by the electrons each atom loses.",
-        "explain": "$\\frac{12\\,\\text{electrons}}{2\\,\\text{electrons}}$ for each atom = 6 $\\ce{Zn^{2+}}$ ions."
+        "explain": "$\\frac{12\\text{ electrons}}{2\\text{ electrons per atom}} = 6$ $\\ce{Zn^{2+}}$ ions."
       },
       {
         "say": "Each $\\ce{Ni^{2+}}$ ion gains 2 electrons at the cathode. How many $\\ce{Ni^{2+}}$ ions are used up?",
@@ -75,7 +75,7 @@
         "unit": "ions",
         "tol": 0.01,
         "hint": "The same 12 electrons arrive at the cathode.",
-        "explain": "$\\frac{12\\,\\text{electrons}}{2\\,\\text{electrons}}$ for each ion = 6 $\\ce{Ni^{2+}}$ ions."
+        "explain": "$\\frac{12\\text{ electrons}}{2\\text{ electrons per ion}} = 6$ $\\ce{Ni^{2+}}$ ions."
       },
       {
         "say": "Each $\\ce{Zn^{2+}}$ carries 2 units of positive charge. How many units of positive charge does the zinc beaker gain?",
@@ -116,7 +116,7 @@
         "unit": "ions",
         "tol": 0.01,
         "hint": "Divide the positive charge to cancel by the charge on each ion.",
-        "explain": "$\\frac{12\\,\\text{units}}{2\\,\\text{units}}$ for each ion = 6 $\\ce{SO4^{2-}}$ ions."
+        "explain": "$\\frac{12\\text{ units}}{2\\text{ units per ion}} = 6$ $\\ce{SO4^{2-}}$ ions."
       },
       {
         "say": "The nickel beaker lost 6 $\\ce{Ni^{2+}}$ ions. Each $\\ce{K+}$ carries 1 unit. How many $\\ce{K+}$ ions reach the nickel beaker?",

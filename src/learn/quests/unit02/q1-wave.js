@@ -40,9 +40,9 @@ import {
   waveRead, rulerRead, bandRead, pulseRead, seated, pickedUpBy, detectorsOn
 } from '../../table/kits/optics.js';
 
-export const meta = { stageCount: 5 };
+export const meta = { stageCount: 6 };
 
-/** The stage whose card confirms each term. Wavelength and frequency are defined in stage 1's briefing, before the screens are touched. */
+/** The stage whose card confirms each term. Wavelength, frequency and hertz are defined in stage 1's briefing. */
 export const VOCABULARY = [
   { term: /\belectromagnetic spectrum\b/i, introducedAt: 4 },
   { term: /\bspeed of light\b/i, introducedAt: 3 },
@@ -102,9 +102,11 @@ function timings(t) {
   return out;
 }
 
-/** Stage 5: the lamp on the bench, and the lamp the briefing works through. Neither is a setting of stage 1's dial. */
+/** Stage 5 and Stage 6: the lamps on the benches and their worked cases. None sits on stage 1's dial (400–700 in steps of 50). */
 const ASKED_NM = 625;
 const WORKED_NM = 470;
+const ASKED_HZ14 = 6.25;
+const WORKED_HZ14 = 4.0;
 
 /**
  * Frequency from a wavelength in nm, one move per line (`ui/math-explainer.js`): the worked case uses the blue lamp, the reward card
@@ -115,12 +117,33 @@ function waveMath(find, nm) {
   const q = 3 / (nm / 100);
   return {
     find,
+    key: [['c', 'speed of light, $3.00 \\times 10^8\\text{ m/s}$'], ['\\lambda', 'wavelength in meters'], ['f', 'frequency in hertz ($\\text{Hz}$, waves per second)']],
     steps: [
-      { tex: '\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}', say: 'Light travels $3.00 \\times 10^8$ m each second; dividing by the length of one wave counts how many waves fit in that distance.' },
-      { tex: `${nm}\\text{ nm} = ${nm} \\times 10^{-9}\\text{ m} = \\hl{${front} \\times 10^{-7}\\text{ m}}`, say: `The speed is in metres, so convert: 1 nm is $10^{-9}$ m, and writing ${nm} as ${front} raises the power by 2.` },
-      { tex: `\\text{frequency} = \\frac{\\hl{3.00 \\times 10^{8}}}{\\hl{${front} \\times 10^{-7}}}`, say: 'Put the numbers in. Metres on the top and bottom cancel, leaving "each second".' },
-      { tex: `\\text{frequency} = \\frac{\\hl{3.00}}{\\hl{${front}}} \\times 10^{\\hl{8 - (-7)}}`, say: 'Divide the front numbers, and subtract the powers of ten, because dividing powers means subtracting them.' },
-      { tex: `\\text{frequency} = \\hl{${q.toFixed(3)}} \\times 10^{\\hl{15}} = \\hl{${(q * 10).toFixed(2)} \\times 10^{14}}\\text{ each second}`, say: 'Moving the decimal one place right makes the front number 10 times bigger, so the power drops by 1 to keep the value the same.' }
+      { tex: 'f = \\frac{c}{\\lambda}', say: 'Light travels $3.00 \\times 10^8$ meters each second, so dividing by the length of one wave counts how many waves pass each second.' },
+      { tex: `${nm}\\text{ nm} = ${nm} \\times 10^{-9}\\text{ m} = \\hl{${front} \\times 10^{-7}\\text{ m}}`, say: `The speed is in meters, so convert: $1\\text{ nm}$ is $10^{-9}\\text{ m}$, and writing ${nm} as ${front} raises the power by 2.` },
+      { tex: `f = \\frac{\\hl{3.00 \\times 10^{8}}}{\\hl{${front} \\times 10^{-7}}}`, say: 'Put both numbers in. Meters on top and bottom cancel, leaving waves per second (Hz).' },
+      { tex: `f = \\frac{\\hl{3.00}}{\\hl{${front}}} \\times 10^{\\hl{8 - (-7)}}`, say: 'Divide the front numbers, and subtract the powers of ten ($8 - (-7) = 8 + 7 = 15$) because dividing powers means subtracting them.' },
+      { tex: `f = \\hl{${q.toFixed(3)}} \\times 10^{\\hl{15}} = \\hl{${(q * 10).toFixed(2)} \\times 10^{14}}\\text{ Hz}`, say: 'Moving the decimal one place right makes the front number 10 times bigger, so the power drops by 1 to keep the value the same.' }
+    ]
+  };
+}
+
+/**
+ * Wavelength in nm from a frequency in $\times 10^{14}$ Hz, one move per line (`ui/math-explainer.js`).
+ */
+function wavelengthMath(find, hz14) {
+  const fStr = hz14.toFixed(2);
+  const q = 3 / hz14;
+  const nm = Math.round(q * 1000);
+  return {
+    find,
+    key: [['c', 'speed of light, $3.00 \\times 10^8\\text{ m/s}$'], ['f', 'frequency in hertz ($\\text{Hz}$)'], ['\\lambda', 'wavelength in meters']],
+    steps: [
+      { tex: '\\lambda = \\frac{c}{f}', say: 'Rearranging $c = \\lambda f$ puts wavelength alone: divide the speed of light by the frequency.' },
+      { tex: `\\lambda = \\frac{\\hl{3.00 \\times 10^{8}\\text{ m/s}}}{\\hl{${fStr} \\times 10^{14}\\text{ s}^{-1}}}`, say: 'Put in both numbers. One hertz is $\\text{s}^{-1}$, so the seconds cancel and meters remain.' },
+      { tex: `\\lambda = \\frac{\\hl{3.00}}{\\hl{${fStr}}} \\times 10^{\\hl{8 - 14}} = \\hl{${q.toFixed(3)}} \\times 10^{\\hl{-6}}\\text{ m}`, say: 'Divide the front numbers and subtract the exponents ($8 - 14 = -6$).' },
+      { tex: `\\lambda = ${q.toFixed(3)} \\times 10^{-6}\\text{ m} \\times 10^{9}\\text{ nm/m} = \\hl{${q.toFixed(3)} \\times 10^{3}\\text{ nm}}`, say: 'Because $1\\text{ m} = 10^9\\text{ nm}$, multiply by $10^9$ by adding $9$ to the exponent ($-6 + 9 = 3$).' },
+      { tex: `\\lambda = \\hl{${nm}\\text{ nm}}`, say: 'Move the decimal three places right to write the wavelength in nanometers.' }
     ]
   };
 }
@@ -137,10 +160,13 @@ export const STAGES = [
       title: 'Red to Violet',
       briefing: {
         speaker: SPEAKER,
-        see: 'wave-freq',
-        body: 'Light is a wave. The distance from one crest (the top of a wave) to the next is its wavelength, and the number of crests that pass a point each second is its frequency.'
+        parts: [
+          { title: 'Waves and Wavelength', body: 'Light travels as a wave. The distance from one crest (the top of a wave) to the next is its wavelength, measured in nanometers ($1\\text{ nm} = 10^{-9}\\text{ m}$, one billionth of a meter).' },
+          { title: 'Frequency', see: 'wave-freq', body: 'The number of crests that pass a point each second is the wave\'s frequency, measured in hertz ($\\text{Hz}$, meaning waves per second, also written $\\text{s}^{-1}$). The screens show frequencies in units of $10^{14}\\text{ Hz}$ (hundreds of trillions of waves per second); Beacon 1 is the fixed reference lamp already on the top screen.' }
+        ],
+        body: 'Light travels as a wave whose crest-to-crest distance is its wavelength (in nanometers, $\\text{nm}$). The number of crests passing each second is its frequency (in hertz, $\\text{Hz}$).'
       },
-      prompt: 'Find a colour of light that has a higher frequency than Beacon 1\'s green light.',
+      prompt: 'Find a color of light that has a higher frequency than Beacon 1\'s green light.',
       widget,
       table: opticsTable({
         bounds: { w: 132, h: 78 },
@@ -153,7 +179,7 @@ export const STAGES = [
         zones: { slots: [...a.slots, ...l.slots] }
       }),
       hints: [
-        'Turn the Colour dial on the spare lamp\'s screen and watch its wave.',
+        'Turn the Color dial on the spare lamp\'s screen and watch its wave.',
         'Compare how far apart the crests are on the two screens, and the two frequencies printed above them.',
         'Watch the right-hand edge of each screen, and see whether crests that are closer together reach it more often or less often.'
       ],
@@ -183,7 +209,11 @@ export const STAGES = [
       title: 'Race Red and Violet',
       // A PREDICT STAGE: the timer is not on the table yet. The guess is made first, here, and comes back with the test.
       predict: true,
-      prompt: 'Which colour of light travels faster: red, violet, or neither?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Red light has a longer wavelength, while violet light has a higher frequency. Now both lamps flash at the same instant toward a distant detector.'
+      },
+      prompt: 'Predict: Does red light travel faster, violet light travel faster, or do both travel at the same speed?',
       widget,
       table: opticsTable({
         bounds: { w: 120, h: 70 },
@@ -206,7 +236,7 @@ export const STAGES = [
       hints: [
         'Read all three predictions before you pick one.',
         'Think about what changed on the screen between red and violet: the wavelength, the frequency, or how fast the wave crossed.',
-        'A prediction is not graded, so choose the one you think is most likely.'
+        'Ask yourself whether packing crests closer together forces a wave to move faster across a room, or whether both waves can share one speed.'
       ],
       check(state) {
         if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -219,7 +249,7 @@ export const STAGES = [
       reward: {
         log: 'Prediction made.',
         title: 'Prediction',
-        body: 'Next, a pulse timer measures how long light of each colour takes to cross the same gap.'
+        body: 'Next, a pulse timer measures how long light of each color takes to cross the same gap.'
       }
     };
   })(),
@@ -233,11 +263,15 @@ export const STAGES = [
     });
     return {
       title: 'Time a Pulse',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The pulse timer measures light\'s travel time in nanoseconds ($1\\text{ ns} = 10^{-9}\\text{ s}$, one billionth of a second). Time both lamps over the exact same gap to test your prediction.'
+      },
       // The guess comes back here: it is the first thing the player reads about the test.
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": does red or violet light cross the gap in less time, or do they take the same time?`
+          ? `You predicted "${GUESS_LABEL[guess]}", so which lamp crosses the gap in less time?`
           : 'Does red or violet light cross the gap in less time, or do they take the same time?';
       },
       widget,
@@ -260,13 +294,13 @@ export const STAGES = [
       hints: [
         'Stand a lamp in the lamp mount and a detector on each of two marks, then press "Fire Pulse" to send one short flash of light.',
         'Compare the pulse times of the two lamps over the same gap, on the timer or on the paper strip.',
-        'A lamp whose light travelled faster would show a shorter pulse time over the same gap.'
+        'A lamp whose light traveled faster would show a shorter pulse time over the same gap.'
       ],
       check(state) {
         const t = state.table;
         const got = timings(t);
         if (!got.red || !got.violet) return { ok: false, notYet: true, msg: 'Time a pulse from each of the two lamps first.' };
-        if (got.red.gap !== got.violet.gap) return { ok: false, notYet: true, msg: `The red lamp was timed over ${got.red.gap.toFixed(1)} m and the violet lamp over ${got.violet.gap.toFixed(1)} m: time both over one gap.` };
+        if (got.red.gap !== got.violet.gap) return { ok: false, notYet: true, msg: `The red lamp was timed over ${got.red.gap.toFixed(1)} m, while the violet lamp was timed over ${got.violet.gap.toFixed(1)} m. Time both over the same gap.` };
         const pick = FIRST[t.fixtures.first.dials.n.value - 1];
         if (pick === 'Not set') return { ok: false, notYet: true, msg: 'Set the dial to your answer.' };
         if (pick === 'Neither is faster') return { ok: true };
@@ -278,7 +312,7 @@ export const STAGES = [
         return {
           log: 'Red and violet crossed the same gap in the same time.',
           title: 'The Speed of Light',
-          body: `${verdict}Red and violet light cross the gap in the same time. In air or empty space all light travels at $3.00 \\times 10^8$ metres per second, the speed of light.`
+          body: `${verdict}Red and violet cross the gap in the same time. In empty space (and to three digits in air), all light travels at $3.00 \\times 10^8\\text{ m/s}$, the speed of light.`
         };
       }
     };
@@ -293,7 +327,11 @@ export const STAGES = [
       title: 'One Scale',
       briefing: {
         speaker: SPEAKER,
-        body: 'Radio waves, microwaves and X-rays are the same kind of wave as visible light, and they travel at the same speed. The whole range of wavelengths is called the electromagnetic spectrum.'
+        parts: [
+          { title: 'One Spectrum', body: 'Every wave from radio waves to microwaves to X-rays travels at the speed of light, just like visible light. Together, the whole range of wavelengths is called the electromagnetic spectrum.' },
+          { title: 'Reading the Ruler', body: 'At one fixed speed, a longer wavelength always means a lower frequency. The ruler jumps by factors of 1,000: $1\\text{ }\\mu\\text{m}$ (micrometer) $= 1{,}000\\text{ nm}$, $1\\text{ mm}$ (millimeter) $= 1{,}000\\text{ }\\mu\\text{m}$, and $1\\text{ m} = 1{,}000\\text{ mm}$.' }
+        ],
+        body: 'Radio waves, microwaves, and X-rays are the same kind of wave as visible light, and all travel at the speed of light. The whole range of wavelengths is called the electromagnetic spectrum.'
       },
       prompt: 'What is the order of the five sources from the lowest frequency to the highest?',
       widget,
@@ -344,14 +382,14 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         parts: [
-          { title: 'Powers of Ten', see: 'sci-notation', body: '$3.00 \\times 10^8$ means $3.00$ with the decimal point moved 8 places to the right: 300,000,000. A negative power moves it left, so $1\\text{ nm}$ (one nanometre) is $10^{-9}\\text{ m}$.' },
-          { title: 'Frequency From Wavelength', body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.' }
+          { title: 'Powers of Ten', see: 'sci-notation', body: 'The speed of light is $c = 3.00 \\times 10^8\\text{ m/s}$ ($300{,}000{,}000\\text{ m/s}$). A negative power moves the decimal left, so $1\\text{ nm} = 10^{-9}\\text{ m}$ and $470\\text{ nm} = 4.70 \\times 10^{-7}\\text{ m}$.' },
+          { title: 'Frequency From Wavelength', body: 'Because speed stays fixed (stages 3 and 4), wavelength ($\\lambda$, lambda) times frequency ($f$) always equals $c$: $c = \\lambda f$. Dividing $c$ by wavelength in meters gives $f = \\frac{c}{\\lambda}$.' }
         ],
-        body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.',
+        body: 'Speed, wavelength, and frequency link through $c = \\lambda f$. Dividing the speed of light ($3.00 \\times 10^8\\text{ m/s}$) by wavelength in meters gives frequency in hertz: $f = \\frac{c}{\\lambda}$.',
         worked: waveMath(`how many waves of a blue lamp's ${WORKED_NM} nm light pass each second`, WORKED_NM)
       },
       prompt: 'What is the frequency of the orange lamp\'s light?',
-      entry: { id: 'ans', label: 'Frequency', unit: '$\\times 10^{14}$ each second' },
+      entry: { id: 'ans', label: 'Frequency', unit: '$\\times 10^{14}\\text{ Hz}$' },
       widget,
       table: opticsTable({
         bounds: { w: 112, h: 72 },
@@ -361,22 +399,74 @@ export const STAGES = [
         zones: { slots: screen.slots }
       }),
       hints: [
-        'The screen draws the orange lamp\'s wave, and the plate gives its wavelength in metres.',
-        'Compare this wavelength with the blue lamp\'s in the briefing, and decide whether the frequency should come out higher or lower.',
-        'Follow the worked case under the briefing, with this lamp\'s wavelength in place of the blue lamp\'s.'
+        'The screen draws the orange lamp\'s wave, and the plate gives its wavelength in meters.',
+        'Compare this wavelength with the blue lamp\'s in the briefing to judge whether the frequency is higher or lower.',
+        'Follow the worked case under the briefing, using the orange lamp\'s wavelength in place of the blue lamp\'s.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the frequency, counted in units of $10^{14}$ crests each second.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the frequency in units of $10^{14}\\text{ Hz}$.' };
         if (Math.abs(v - want) / want < 0.03) return { ok: true };
-        if (v >= worked) return { ok: false, msg: `The orange lamp's wavelength is longer than the blue lamp's, and the blue lamp's frequency is $${worked.toFixed(2)} \\times 10^{14}$ each second.` };
+        if (v >= worked) return { ok: false, msg: `The orange lamp's wavelength is longer than the blue lamp's, and the blue lamp's frequency is $${worked.toFixed(2)} \\times 10^{14}\\text{ Hz}$.` };
         return { ok: false, msg: `That frequency times $${(ASKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$ does not give $3.00 \\times 10^8\\text{ m/s}$.` };
       },
       reward: {
         log: 'Speed of light divided by wavelength gives frequency.',
         title: 'Speed, Wavelength and Frequency',
-        body: `The orange lamp's frequency is $${want.toFixed(2)} \\times 10^{14}$ each second, lower than the blue lamp's. $\\text{wavelength} \\times \\text{frequency}$ is the speed of light for every colour.`,
-        math: waveMath(`how many waves of the orange lamp's ${ASKED_NM} nm light pass each second`, ASKED_NM),
+        body: `The orange lamp's frequency is $${want.toFixed(2)} \\times 10^{14}\\text{ Hz}$, lower than the blue lamp's. For every color, $\\lambda \\times f = c$.`,
+        math: waveMath(`how many waves of the orange lamp's ${ASKED_NM} nm light pass each second`, ASKED_NM)
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
+    const askedNm = Math.round((3e8 / (ASKED_HZ14 * 1e14)) * 1e9);
+    const workedNm = Math.round((3e8 / (WORKED_HZ14 * 1e14)) * 1e9);
+    const screen = waveScreen('s', 'Blue-green lamp', { x: 56, y: 20 }, { rate: true, showNm: false, size: { w: 104, h: 36 } });
+    const plate = plaque('plate', 'For this lamp', { x: 56, y: 53 }, [
+      `Frequency: $${ASKED_HZ14.toFixed(2)} \\times 10^{14}\\text{ Hz}$`,
+      'Speed of light: $c = 3.00 \\times 10^8\\text{ m/s}$',
+      'Conversion: $1\\text{ m} = 10^9\\text{ nm}$'
+    ], { w: 104, h: 26 });
+    return {
+      title: 'Frequency to Wavelength',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Reversing the Equation', body: 'On the last stage you divided $c$ by wavelength to find frequency. Turning $c = \\lambda f$ around lets you divide $c$ by frequency to find wavelength: $\\lambda = \\frac{c}{f}$.' }
+        ],
+        body: 'Turning $c = \\lambda f$ around gives $\\lambda = \\frac{c}{f}$. Convert the result from meters to nanometers by multiplying by $10^9$.',
+        worked: wavelengthMath(`the wavelength in nm of a deep red lamp with frequency $${WORKED_HZ14.toFixed(2)} \\times 10^{14}\\text{ Hz}$`, WORKED_HZ14)
+      },
+      prompt: 'What is the wavelength of the blue-green lamp\'s light in nanometers?',
+      entry: { id: 'ans', label: 'Wavelength', unit: 'nm' },
+      widget,
+      table: opticsTable({
+        bounds: { w: 112, h: 72 },
+        layout: 'as-drawn',
+        pieces: [seatedLamp('cyan', 'Blue-green lamp', screen, askedNm)],
+        fixtures: [screen.fixture, plate],
+        zones: { slots: screen.slots }
+      }),
+      hints: [
+        'The screen shows the blue-green lamp\'s wave and frequency, while the plate lists $c$ and the meter-to-nanometer conversion.',
+        'Compare this frequency with the deep red lamp\'s frequency in the briefing to judge whether its wavelength is shorter or longer.',
+        'Follow the worked case under the briefing, using this lamp\'s frequency in place of the deep red lamp\'s.'
+      ],
+      check(state) {
+        const v = entryNumber(state.table, 'ans');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the wavelength in nanometers.' };
+        if (Math.abs(v - askedNm) / askedNm < 0.03) return { ok: true };
+        if (v < 1) return { ok: false, msg: 'That value is smaller than $1\\text{ nm}$, which is in meters rather than nanometers.' };
+        if (v >= workedNm - 20) return { ok: false, msg: `This lamp has a higher frequency than the deep red lamp, whose wavelength is $${workedNm}\\text{ nm}$.` };
+        return { ok: false, msg: `A wavelength of $${v}\\text{ nm}$ times $${ASKED_HZ14.toFixed(2)} \\times 10^{14}\\text{ Hz}$ does not give $3.00 \\times 10^8\\text{ m/s}$.` };
+      },
+      reward: {
+        log: 'Speed of light divided by frequency gives wavelength.',
+        title: 'Frequency to Wavelength',
+        body: `The blue-green lamp's wavelength is $${askedNm}\\text{ nm}$, shorter than the deep red lamp's $${workedNm}\\text{ nm}$ because its frequency is higher.`,
+        math: wavelengthMath(`the wavelength in nm of the blue-green lamp with frequency $${ASKED_HZ14.toFixed(2)} \\times 10^{14}\\text{ Hz}$`, ASKED_HZ14),
         last: true
       }
     };
@@ -395,7 +485,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Light is a wave with a wavelength and a frequency. All light travels at one speed, $3.00 \\times 10^8$ metres per second, so a shorter wavelength always means a higher frequency.'
+      body: 'Light is a wave with a wavelength and a frequency. All light travels at $3.00 \\times 10^8$ meters per second, so a shorter wavelength always means a higher frequency.'
     },
     {
       heading: 'Why It Is Worth It',
@@ -428,7 +518,8 @@ export const SOLUTIONS = [
   [{ predict: 'same' }],
   [...timeBoth(3), answer('first', FIRST.indexOf('Neither is faster') + 1)],
   [put('radio', 'rail:0'), put('micro', 'rail:1'), put('red', 'rail:2'), put('violet', 'rail:3'), put('xray', 'rail:4')],
-  [typed('ans', '4.8')]
+  [typed('ans', '4.8')],
+  [typed('ans', '480')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -437,7 +528,8 @@ export const MISSES = [
   [],
   [...timeBoth(2), answer('first', FIRST.indexOf('Violet is faster') + 1)],
   [put('violet', 'rail:0')],
-  [typed('ans', '6.9')]
+  [typed('ans', '6.9')],
+  [typed('ans', '750')]
 ];
 
 function blankState() { return {}; }
@@ -461,4 +553,4 @@ export function mount(container, ctx) {
 }
 
 /* Exported for `verify:learn`, which holds every graded figure to the planners. */
-export { planTrace, fmtLength, rulerRead, bandRead, pulseRead, pickedUpBy, detectorsOn, seated, SOURCES, BY_FREQUENCY, QUEST_KEY, FIRST, ASKED_NM, WORKED_NM, timings };
+export { planTrace, fmtLength, rulerRead, bandRead, pulseRead, pickedUpBy, detectorsOn, seated, SOURCES, BY_FREQUENCY, QUEST_KEY, FIRST, ASKED_NM, WORKED_NM, ASKED_HZ14, WORKED_HZ14, timings };

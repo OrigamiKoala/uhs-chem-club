@@ -20,11 +20,11 @@ export const INTROS = {
   },
   'q2-calorimetry': {
     prop: { kind: 'pipe', opts: { len: 2.6, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.85 }, { kind: 'plume', at: 'joint', color: 0xf4e4d0, opacity: 0.18, rise: 0.45, spread: 0.3 }] },
-    steps: walkUp('ember-fitter', 'Every stamp and paint band scraped off this casting.')
+    steps: walkUp('ember-fitter', 'Every stamp and paint band was scraped off this part.')
   },
   'q3-enthalpy': {
     prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 1.15 }, { kind: 'plume', at: 'mouth', color: 0xf0dcd0, opacity: 0.24, rise: 0.9, spread: 0.35 }] },
-    steps: walkUp('ember-heatcrew', 'We need to compare both burners before the craft lifts.', { speed: 1.5 })
+    steps: walkUp('ember-heatcrew', 'We need to compare both burners before the plane leaves.', { speed: 1.5 })
   },
   'q4-bonds': {
     prop: { kind: 'reactTray', opts: { liquidA: 0xab5722, liquidB: 0x628786, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.95 }, { kind: 'bubbles', at: 'centre', color: 0xf5b742 }, { kind: 'plume', at: 'topA', color: 0xeef4f8, opacity: 0.22, rise: 0.55, spread: 0.25 }] },
@@ -39,11 +39,11 @@ export const INTROS = {
   'q6-entropy': {
     prop: { kind: 'gasRig', opts: { hot: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.2, 1], speed: 1.8, opacity: 0.5 }, { kind: 'flex', part: 'chamber', amp: 0.1 }, { kind: 'needle', from: 0.9, to: -0.9 }] },
     steps: overheard('ember-pumps', 'ember-fitter',
-      'The seal gave out while I stood right beside the deck.',
+      'The seal broke while I was standing right next to the deck.',
       null)
   },
   'q7-gibbs': {
     prop: { kind: 'boilVat', opts: { liquid: 0xaad4ec, level: 0.58 }, effects: [{ kind: 'plume', at: 'top', color: 0xe8f4ff, opacity: 0.18, rise: 0.4, spread: 0.3 }] },
-    steps: walkUp('ember-warden', 'Check the water trough inside versus outside the shelter.', { speed: 1.5 })
+    steps: walkUp('ember-warden', 'Compare the water trough inside with the one outside.', { speed: 1.5 })
   }
 };

@@ -109,7 +109,7 @@ export const STAGES = [
     title: 'Phase 1 · The Plating',
     briefing: {
       speaker: SPEAKER,
-      body: 'The Basalt Warden has five phases, each on a bench you have already worked. Nothing new is needed.'
+      body: 'The Basalt Warden has five phases, each based on a bench you have already worked. Each salt card represents an ionic solid.'
     },
     prompt: 'Which of these three ionic solids has the highest melting point?',
     widget: { type: 'table', label: 'The bench' },
@@ -150,6 +150,10 @@ export const STAGES = [
   {
     id: 'phase2',
     title: 'Phase 2 · The Vent',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The Warden vents hydrogen cyanide ($\\ce{HCN}$), with 10 valence electrons. Arrange them so every atom has a full outer shell.'
+    },
     prompt: 'How are the 10 valence electrons of hydrogen cyanide (HCN) arranged?',
     widget: { type: 'table', label: 'The bench' },
     table: ventTable(),
@@ -182,6 +186,10 @@ export const STAGES = [
   {
     id: 'phase3',
     title: 'Phase 3 · The Joints',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Build ammonia ($\\ce{NH3}$) around nitrogen, then drag the Protractor across two N–H bonds to measure the H–N–H angle.'
+    },
     prompt: 'What is the H–N–H bond angle in ammonia, $\\ce{NH3}$?',
     widget: { type: 'table', label: 'The bench' },
     table: hubTable(),
@@ -218,6 +226,10 @@ export const STAGES = [
   {
     id: 'phase4',
     title: 'Phase 4 · The Coolant',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Drag Dipole Arrows onto each molecule card to draw its bond dipoles (the dipole across each polar bond), then test each card between the charged plates.'
+    },
     prompt: 'Which of these three molecules are polar?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
@@ -264,6 +276,10 @@ export const STAGES = [
   {
     id: 'phase5',
     title: 'Phase 5 · The Core',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A paramagnetic gas has unpaired electrons and is attracted to a magnet. Test each gas card beside the magnet.'
+    },
     prompt: 'Which of these three gases is paramagnetic?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({

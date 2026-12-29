@@ -50,29 +50,38 @@ export default async function check(q8, { TABLE, same, holds, rig }) {
     same(e.pieces.p.zone, 'slot:answer', 'unit02/q8-trends stage 6 (the answer)');
     holds(q8.STAGES[5].check({ table: run(5, [{ place: { piece: 'p', to: 'slot:answer' } }]) }).ok === false, 'unit02/q8-trends stage 6: passes with nothing measured');
   }
-  // 7. chlorine gains an electron to form chloride, which is larger
+  // 7. sodium loses an electron to form Na+, which is smaller
   {
-    holds(EL.ION_RADIUS['Na+'] < EL.ION_RADIUS.Na && EL.ION_RADIUS['Cl-'] > EL.ION_RADIUS.Cl, 'unit02/q8-trends stage 7: the ions do not go the way the stage says');
+    holds(EL.ION_RADIUS['Na+'] < EL.ION_RADIUS.Na, 'unit02/q8-trends stage 7: Na+ is not smaller than Na');
     const e = end(6);
-    same(e.pieces.cl.props.charge, -1, 'unit02/q8-trends stage 7 (the chloride ion made)');
-    same(TR.sizeNow(e.pieces.cl), EL.ION_RADIUS['Cl-'], 'unit02/q8-trends stage 7 (its card is the ion\'s size)');
-    same(e.pieces.larger.zone, 'slot:answer', 'unit02/q8-trends stage 7 (the answer)');
-    holds(q8.STAGES[6].check({ table: run(6, [{ place: { piece: 'larger', to: 'slot:answer' } }]) }).ok === false, 'unit02/q8-trends stage 7: passes without the chloride ion made');
+    same(e.pieces.na.props.charge, 1, 'unit02/q8-trends stage 7 (the sodium ion made)');
+    same(TR.sizeNow(e.pieces.na), EL.ION_RADIUS['Na+'], 'unit02/q8-trends stage 7 (its card is the ion\'s size)');
+    same(e.pieces.smaller.zone, 'slot:answer', 'unit02/q8-trends stage 7 (the answer)');
+    holds(q8.STAGES[6].check({ table: run(6, [{ place: { piece: 'smaller', to: 'slot:answer' } }]) }).ok === false, 'unit02/q8-trends stage 7: passes without stripping sodium');
   }
-  // 8. only carbon is measured; fluorine releases the most of the three cards
+  // 8. chlorine gains an electron to form chloride, which is larger
   {
-    const t = start(7);
-    holds(t.pieces.c.fixed, 'unit02/q8-trends stage 8: carbon can be taken out of the adder');
-    const ids = loose(t).map(p => p.id);
-    same(by(t, ids, s => -EL.ELECTRON_AFFINITY[s])[0], 'f', 'unit02/q8-trends stage 8 (the atom that releases the most)');
+    holds(EL.ION_RADIUS['Cl-'] > EL.ION_RADIUS.Cl, 'unit02/q8-trends stage 8: the anion does not grow');
     const e = end(7);
-    same(e.pieces.c.props.lastGain, EL.ELECTRON_AFFINITY.C, 'unit02/q8-trends stage 8 (carbon measured)');
-    same(e.pieces.f.zone, 'slot:most', 'unit02/q8-trends stage 8 (the answer)');
+    same(e.pieces.cl.props.charge, -1, 'unit02/q8-trends stage 8 (the chloride ion made)');
+    same(TR.sizeNow(e.pieces.cl), EL.ION_RADIUS['Cl-'], 'unit02/q8-trends stage 8 (its card is the ion\'s size)');
+    same(e.pieces.larger.zone, 'slot:answer', 'unit02/q8-trends stage 8 (the answer)');
+    holds(q8.STAGES[7].check({ table: run(7, [{ place: { piece: 'larger', to: 'slot:answer' } }]) }).ok === false, 'unit02/q8-trends stage 8: passes without the chloride ion made');
   }
-  // 9. no instrument prints electronegativity; the rail is Pauling's order
+  // 9. only carbon is measured; fluorine releases the most of the three cards
   {
     const t = start(8);
-    holds(!kinds(t).includes('gain'), 'unit02/q8-trends stage 9: an instrument prints the property being ranked');
-    same(end(8).zones.rail.order, by(t, ['na', 'c', 'o', 'f'], s => EL.ELECTRONEGATIVITY[s]), 'unit02/q8-trends stage 9 (lowest first)');
+    holds(t.pieces.c.fixed, 'unit02/q8-trends stage 9: carbon can be taken out of the adder');
+    const ids = loose(t).map(p => p.id);
+    same(by(t, ids, s => -EL.ELECTRON_AFFINITY[s])[0], 'f', 'unit02/q8-trends stage 9 (the atom that releases the most)');
+    const e = end(8);
+    same(e.pieces.c.props.lastGain, EL.ELECTRON_AFFINITY.C, 'unit02/q8-trends stage 9 (carbon measured)');
+    same(e.pieces.f.zone, 'slot:most', 'unit02/q8-trends stage 9 (the answer)');
+  }
+  // 10. no instrument prints electronegativity; the rail is Pauling's order
+  {
+    const t = start(9);
+    holds(!kinds(t).includes('gain'), 'unit02/q8-trends stage 10: an instrument prints the property being ranked');
+    same(end(9).zones.rail.order, by(t, ['na', 'c', 'o', 'f'], s => EL.ELECTRONEGATIVITY[s]), 'unit02/q8-trends stage 10 (lowest first)');
   }
 }

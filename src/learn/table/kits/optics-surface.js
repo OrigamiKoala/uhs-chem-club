@@ -122,7 +122,7 @@ export function paintSurface(ctx, f, state, b) {
       ctx.fillRect(F.x(bx), F.y(top), F.len(bw), F.len(wy - top));
       word(ctx, 'LEFT AS MOTION', F.x(bx + bw + 1), F.y((top + wy) / 2), small, { color: '#6f8f3f', maxW: F.len(G.x1 - bx - bw - 1) });
     }
-    word(ctx, 'ONE PHOTON', F.x(bx + bw / 2), F.y(G.base + 4.6), small, { align: 'center', color: INK.amber });
+    word(ctx, 'ONE PHOTON', F.x(bx + bw / 2), F.y(G.base + 2.2), small, { align: 'center', color: INK.amber });
   }
   if (f.props.depth !== false && s.work != null) {
     const wy = G.base - s.work * k;

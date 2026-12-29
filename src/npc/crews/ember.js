@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'ember-warden', name: 'Agnes Thorne', role: 'Shelter warden', model: 'town-f018',
-    bio: 'Packed forty families into one warm hall after the volcano line went cold.',
+    bio: 'Moved forty families into one warm hall after the volcano line went cold.',
     helpsWith: ['q7-gibbs', 'boss-crucible'],
     schedule: [
       { post: 'calorimetry-6', act: 'look', for: [20, 30] },
@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['We moved every family into the south hall after the heat died. My granddaughter slept curled under three wool coats last night.'],
+        ['We moved every family into the south hall after the heat died. My granddaughter slept under three wool coats last night.'],
         ['People only settled Ember Reach for the volcano steam. Without those pipes, this mountain freezes hard by midnight.'],
-        ['I cannot keep telling tired parents to burn spare chairs until we find out where the heat vanished.']
+        ['I can’t keep telling tired parents to burn spare chairs until we find out where the heat went.']
       ],
       afterBench: {
         'q7-gibbs': [
-          ['Understanding when a heat-absorbing change runs on its own showed us why their hidden setup drained our line so cleanly.']
+          ['Now we know why their hidden setup drained our line so fast without needing a fire.']
         ]
       },
       afterClue: {
         clue_ember_siphon: [
-          ['A hidden pipe stealing our heat to warm someone else’s underground shelter. Now I feel angry and sad at the exact same time.']
+          ['A hidden pipe stealing our heat for an underground shelter. I’m angry and sad at the same time.']
         ]
       }
     },
@@ -62,23 +62,23 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you looked after these shelters?',
-        say: [          'Since my husband helped lay the first steam radiators thirty years ago. Most kids in the south hall grew up calling me Aunt Agnes.',
-          'My granddaughter Tessa shares my bed now while her parents take turns watching the boiler gauges.'
+        say: [          'Since my husband helped put in the first radiators thirty years ago. Most kids here call me Aunt Agnes.',
+          'My granddaughter Tessa shares my bed now while her parents take turns checking the boiler.'
         ]
       },
       {
         id: 'impact',
         ask: 'What happened when the heat cut out?',
-        say: [          'Frost crawled across the kitchen pots overnight. Babies cried from the cold while Wren brewed broth nonstop on emergency burners.',
-          'I held meetings trying to calm panic while hiding how worried I was for our oldest neighbors.'
+        say: [          'Frost covered the kitchen pots overnight. Babies cried from the cold while Wren made soup on backup burners.',
+          'I held meetings to keep everyone calm and tried not to show how worried I was about our oldest neighbors.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q7-gibbs' },
         ask: 'Why did the heat flow vanish so fast?',
-        say: [          'Something attached to our main line pulls heat straight out of steaming pipe without even burning fuel.',
-          'Find out what makes that change happen on its own so we can turn the warmth back toward the families.'
+        say: [          'Something hooked onto our main line is pulling heat right out of the steaming pipe with no fuel burning.',
+          'Figure out why that keeps happening on its own so we can send the heat back to our homes.'
         ]
       },
       {
@@ -86,7 +86,7 @@ export const CREW = Object.freeze([
         when: { bench: 'q7-gibbs' },
         ask: 'How are the families tonight?',
         say: [          'Warm enough to sleep in their own beds again. Tessa kicked off her extra sweater before dinner.',
-          'Thank you for looking after people you had never even met.'
+          'Thanks for helping people you’ve never even met.'
         ]
       }
     ]
@@ -102,16 +102,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['These steam pipes hummed warmly my whole career. Since the Fifth Guild cut a branch into the line, they sit silent and frosted.'],
-        ['Someone spliced a side branch cleanly in the dark. I hate admitting whoever cut it knew steam fitting as well as I do.'],
-        ['My knuckles split wide open wrapping blankets around frozen valves before the pipes could crack.']
+        ['These steam pipes have run warm my whole career. Since the Fifth Guild cut a branch in, they’re frosted dead.'],
+        ['Someone spliced a side pipe in the dark. I hate to admit it, but they knew pipe fitting as well as I do.'],
+        ['My knuckles split open wrapping blankets around frozen valves so the pipes wouldn’t burst.']
       ],
       afterBench: {
         'q1-flow': [
-          ['Frost on their side branch proved it was pulling heat straight out of our volcano line.']
+          ['Frost on their side branch proved it was pulling heat right off our main line.']
         ],
         'q5-hess': [
-          ['Summing the heating steps gave us the exact drop across the sealed branch before I cut it free.']
+          ['Those heating steps gave us the exact drop across the branch before I sawed it free.']
         ]
       }
     },
@@ -119,31 +119,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you tended the steam lines?',
-        say: [          'Longer than half these houses stood. I learned fitting beside Agnes’s late husband when iron valves cost less than boots.',
-          'When the radiators tick awake every dusk, I always feel like I tucked the whole town in properly.'
+        say: [          'Longer than half these houses have been here. I learned fitting beside Agnes’s late husband when valves were cheap.',
+          'When the radiators start clicking every evening, I feel like I tucked the town in for the night.'
         ]
       },
       {
         id: 'impact',
         ask: 'What stung most about the tapped pipe?',
-        say: [          'I blamed myself first, running down half a mile of frosted pipe hunting a burst collar I never missed.',
-          'Seeing someone cut right into a town’s warmth line in the dead of winter made my stomach drop.'
+        say: [          'I blamed myself first, running down half a mile of frosted pipe looking for a burst collar.',
+          'Seeing someone cut into a town’s heat line in midwinter made me sick to my stomach.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-flow' },
         ask: 'What should I check along the frosted pipe?',
-        say: [          'Townfolk insist cold moved into our pipes like fog. I need clear proof of which way the heat is actually traveling.',
-          'Track the heat flow so Agnes lets me isolate the illegal branch.'
+        say: [          'People here insist cold leaked into our pipes like fog. I need proof of which way the heat’s actually going.',
+          'Check the heat flow so Agnes lets me cut off the side branch.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-flow' },
         ask: 'Did heat return to the main line?',
-        say: [          'Pipe is singing loud again, warm enough to melt snow off my tool bag.',
-          'Glad to have a sharp set of eyes beside the wrench.'
+        say: [          'It’s warm enough to melt snow right off my tool bag.',
+          'Good to have a sharp pair of eyes beside the wrench.'
         ]
       }
     ]
@@ -159,13 +159,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Council clerks blamed my sensors when the heat vanished, saying the mountain was dying underneath us.'],
-        ['Yellow sulfur crust clings around every active vent. The mountain is fine; someone diverted the line downstream.'],
-        ['An unknown piece of metal sits beside our water bath. Until we identify it, nobody trusts my vent chart.']
+        ['Council clerks blamed my sensors when the heat dropped, saying the mountain was dying under us.'],
+        ['Yellow sulfur crust still coats every vent. The mountain’s fine. Someone redirected the line.'],
+        ['A scrap of unknown metal is sitting by our water bath. Till we name it, nobody trusts my chart.']
       ],
       afterBench: {
         'q2-calorimetry': [
-          ['Checking the water temperature rise identified the mystery pipe metal and cleared my vent logs.']
+          ['Your water test identified that mystery metal and cleared my vent logs.']
         ]
       }
     },
@@ -173,31 +173,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What brought you to study volcanic ridges?',
-        say: [          'I grew up near flat farmland and fell in love with the first hot spring I saw on a field trip.',
-          'Ember Reach sits right on ancient layered lava. Reading its quiet heat feels like checking a living pulse.'
+        say: [          'I grew up near flat farmland and loved the first hot spring I saw on a school trip.',
+          'Ember Reach sits on layered lava. Tracking its heat feels like checking a pulse.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild affect your survey?',
-        say: [          'When the shelters went cold, anxious residents marched to my hut demanding to know why I failed to predict a dying volcano.',
-          'I nearly lost my research grant, which pays for the safety alarms watching every crack around town.'
+        say: [          'When the shelters went cold, worried neighbors marched to my hut asking why I missed a dying volcano.',
+          'I nearly lost my research grant, which pays for the warning alarms around town.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-calorimetry' },
         ask: 'What helps prove the mountain is steady?',
-        say: [          'A scrap of metal left near the tap does not match our copper piping. Identifying it tells us what they installed.',
-          'Use water temperature changes to identify that mystery metal.'
+        say: [          'A scrap of metal left near the tap doesn’t match our copper pipes. Naming it tells us what they put in.',
+          'Test it in the water bath so we know what that scrap is.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-calorimetry' },
         ask: 'Did the town stop worrying about the volcano?',
-        say: [          'Town meeting calmed right down once I showed your numbers. My grant stays safe for another year.',
-          'Thanks for proving the mountain never let us down.'
+        say: [          'The town meeting calmed down once I showed your numbers. My grant’s safe for another year.',
+          'Thanks for proving the mountain wasn’t the problem.'
         ]
       }
     ]
@@ -213,13 +213,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My crew climbs right beside glowing lava cracks in insulated boots to keep those valves turning.'],
-        ['That night shift nearly cooked our safety lines when pressure swung backward after the tap cut in.'],
-        ['We need better fuel and reaction balance before sending hands back down by the open ridge.']
+        ['My crew climbs right beside glowing lava cracks in thick boots to keep those valves turning.'],
+        ['The night shift nearly fried our safety lines when pressure swung backward after the tap cut in.'],
+        ['We need to know which mix cools a hot pipe safely before sending anyone back down the ridge.']
       ],
       afterBench: {
         'q4-bonds': [
-          ['Comparing bonds broken and formed helped us predict which emergency mix cools a hot pipe without flashing steam.']
+          ['Now we know which emergency mix cools a hot pipe without flashing steam in our faces.']
         ]
       }
     },
@@ -227,31 +227,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How do you handle working near lava vents?',
-        say: [          'You respect every inch of black rock. My brother built these insulated boots after I scorched a sole my first week.',
-          'Wren always saves our shift extra hot bread because you sweat half your strength out on the ridge.'
+        say: [          'You respect every inch of black rock. My brother built these boots after I burned a sole my first week.',
+          'Wren always saves us extra warm bread because you sweat half your strength out on the ridge.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the siphon danger hit your crew?',
-        say: [          'Backflow pressure threw boiling hot water across two pairs of gloves. Nobody went home unscarred that morning.',
-          'All because a stranger tapped into a high-heat line without flagging a single downstream crew.'
+        say: [          'Backflow threw boiling water across two pairs of gloves. Nobody came back from that shift unmarked.',
+          'All because someone tapped a hot line without warning a single person downstream.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-bonds' },
         ask: 'What do you need checked before vent repairs?',
-        say: [          'Some reaction mixes absorb heat smoothly while others flare hot enough to melt suit seams.',
-          'Compare the bonds broken and formed so we keep our crews safe on the vent ledges.'
+        say: [          'Some mixes absorb heat gently while others flare hot enough to melt suit seams.',
+          'Check which mixes cool safely so our crew stays unburned on the ledges.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-bonds' },
         ask: 'How are your crews doing on the ridge?',
-        say: [          'Back out repairing valves with zero flare-ups. Even the rookies stopped flinching beside the vents.',
-          'Appreciate you keeping heat work grounded in real checks.'
+        say: [          'They’re back out fixing valves with no flare-ups. Even the new hires stopped flinching beside the vents.',
+          'Thanks for making sure we checked before mixing anything.'
         ]
       }
     ]
@@ -267,13 +267,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My soup pots sat frozen solid on top of the volcanic stove the morning they tapped our heat line.'],
-        ['I have been stretching backup fuel drums to feed sixty hungry neighbors, and we are nearly down to the last crate.'],
-        ['Even the little kids swear ghosts stole our heat. Ghosts do not leave muddy boot tracks by my pantry door.']
+        ['My soup pots froze solid right on top of the stove the morning they tapped our heat line.'],
+        ['I’ve been stretching backup fuel drums to feed sixty hungry people, and we’re down to the last crate.'],
+        ['Even the kids swear ghosts stole our heat. Ghosts don’t leave muddy boot prints by my pantry door.']
       ],
       afterBench: {
         'q3-enthalpy': [
-          ['Picking the fuel that gives the most heat per gram stretched our last drum right through the cold snap.']
+          ['Picking the fuel that burns hottest stretched our last drum right through the cold snap.']
         ]
       }
     },
@@ -281,31 +281,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you start cooking for the whole town?',
-        say: [          'I ran a tiny soup stall near the quarry before moving up here with my husband. Cooking on clean steam felt like magic.',
-          'Even when everything smells faintly of sulfur, a warm bowl keeps tempers soft during storm season.'
+        say: [          'I ran a soup stall near the quarry before moving here with my husband. Cooking on clean steam felt wonderful.',
+          'Even when everything smells faintly of sulfur, a hot bowl keeps tempers down in storm season.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did losing the steam line do to your kitchen?',
-        say: [          'We tossed three pots of ruined stew and dipped into winter rations meant for spring blizzards.',
-          'Every extra cup of cold milk I hand to a shivering toddler breaks my heart a little more.'
+        say: [          'We threw out three pots of ruined stew and dipped into rations saved for spring blizzards.',
+          'Every cup of cold milk I hand to a shivering toddler hurts a little more.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-enthalpy' },
         ask: 'How can I help stretch the kitchen fuel?',
-        say: [          'We have three backup fuel cans left and no room to waste a single drop hauling the weakest one uphill.',
-          'Measure which fuel releases the most heat per gram so we keep soup hot until the steam returns.'
+        say: [          'We’ve got three backup fuel cans left and can’t waste effort hauling the weakest one uphill.',
+          'Test which fuel puts out the most heat so we keep soup hot till the steam comes back.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-enthalpy' },
         ask: 'Is the kitchen holding steady?',
-        say: [          'Two pots bubbling right now, and we still have half a can left over. Kids even came back for seconds.',
-          'Swing by the south hall whenever you need a warm bowl.'
+        say: [          'I’ve got two pots bubbling right now, and half a can left over. Kids even came back for seconds.',
+          'Stop by the south hall whenever you need a warm bowl.'
         ]
       }
     ]
@@ -322,13 +322,13 @@ export const CREW = Object.freeze([
     task: 'ember-bolt',
     talk: {
       default: [
-        ['My main steam pump nearly rattled itself off its anchor bolts the night the Fifth Guild sliced our line.'],
-        ['I found sheared steel bolts lying in the ash outside my pump house. Clean cutter work, rushed in the dark.'],
-        ['Gas keeps spreading straight out through the empty chamber instead of returning to the line.']
+        ['My main pump nearly rattled off its bolts the night the Fifth Guild cut our line.'],
+        ['I found cut steel bolts in the ash outside my pump house. Rushed work in the dark.'],
+        ['Steam keeps spreading out through the empty chamber instead of returning to the pipe.']
       ],
       afterBench: {
         'q6-entropy': [
-          ['Watching how gas spreads out on its own explained why our stalled pump refused to refill without fresh pressure.']
+          ['Seeing why steam spreads out on its own explained why my pump wouldn’t refill without more pressure.']
         ]
       }
     },
@@ -336,31 +336,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Do you work the east well alone?',
-        say: [          'Mostly. I prefer quiet gauges and steam knocking softly against cast iron.',
-          'Theo walks over twice a week to borrow wrench grease and trade chess moves while the sun drops behind the crater.'
+        say: [          'Mostly. I prefer quiet gauges and steam knocking softly against iron.',
+          'Theo walks over twice a week to borrow grease and play chess before sunset.'
         ]
       },
       {
         id: 'impact',
         ask: 'How close did the pump come to failing?',
-        say: [          'Seconds away from seizing dry. If that pump wheel cracks out here, replacement parts take a full month by supply truck.',
-          'I spent two freezing nights wedged behind the casing keeping pressure steady by hand.'
+        say: [          'Seconds from seizing dry. If that pump wheel cracks, spares take a full month by truck.',
+          'I spent two freezing nights wedged behind the casing holding pressure by hand.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-entropy' },
         ask: 'Why does the steam chamber refuse to gather back?',
-        say: [          'I kept hoping cooling vapor would settle straight back into the intake pipe on its own.',
-          'Check how gas spreads across open space so we understand how to rebuild real flow.'
+        say: [          'I kept hoping cooling vapor would settle back into the intake pipe on its own.',
+          'Check why gas spreads out like that so we can get normal flow back.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-entropy' },
         ask: 'How is the east pump sounding today?',
-        say: [          'Smooth steady thump again, zero rattle. I even had time to oil my chess board.',
-          'Appreciate you helping an old pump hand sleep tonight.'
+        say: [          'It’s got a smooth steady thump again, no rattle. I even had time to oil my chess board.',
+          'Thanks for helping an old pump hand get some sleep.'
         ]
       }
     ]
@@ -375,15 +375,15 @@ export const TASKS = Object.freeze({
     giver: 'ember-pumps',
     item: { label: 'Sheared Pipe Bolt', kind: 'bolt', pos: [90.75, 70.75] },
     ask: [
-      'Whoever tapped our main heat pipe tossed the old pipe bolts aside in a hurry.',
-      'One bolt landed near the far east steam well. Bring it to me so I can see how they cut it.'
+      'Whoever tapped our main heat pipe tossed the old bolts aside in a hurry.',
+      'One landed near the east steam well. Could you grab it so I can see how they cut it?'
     ],
     remind: [
-      'Check near the steam well at the east end of the field for a short cut steel bolt.'
+      'Look near the steam well at the east end for a short cut steel bolt.'
     ],
     thanks: [
-      'This bolt was sliced cleanly with a heavy cutter. They opened our main heat pipe deliberately.',
-      'I will hand this over to the shelter warden.'
+      'This bolt was cut clean with a heavy cutter. They opened our main pipe on purpose.',
+      'I’ll hand this over to the shelter warden.'
     ],
     note: {
       title: 'Ember Reach · Pump Keeper\'s Note',

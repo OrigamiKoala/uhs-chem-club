@@ -13,7 +13,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { massTable, assayRead } from '../../table/kits/mass.js';
 import { elementCard } from '../../table/kits/cards.js';
 
-export const meta = { stageCount: 5 };
+export const meta = { stageCount: 6 };
 
 export const VOCABULARY = [
   { term: /\babundances?\b/i, introducedAt: 1 },
@@ -72,9 +72,23 @@ export const STAGES = [
     title: 'Sorted by Mass',
     briefing: {
       speaker: SPEAKER,
-      body: 'A mass spectrometer gives each atom a charge and sends it through a magnet, which deflects every atom with the same force, then counts how many land at each mass. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
+      parts: [
+        {
+          title: 'Why Chlorine Is Listed at 35.5',
+          body: 'You saw that every single atom has a whole-number mass number, like chlorine-35 or chlorine-37. Yet the periodic table lists chlorine at mass 35.5 because natural samples mix isotopes.'
+        },
+        {
+          title: 'How the Mass Spectrometer Works',
+          body: 'The mass spectrometer charges each atom and sends it past a magnet that pushes every ion with the same force. Lighter atoms curve more sharply than heavier ones, sorting them into separate mass bins.'
+        },
+        {
+          title: 'Percent Abundance',
+          body: 'The percent of an element\'s atoms that belong to one isotope is its abundance. Divide an isotope\'s count by the total number of atoms, then multiply by $100\\%$ to get its percent.'
+        }
+      ],
+      body: 'A mass spectrometer charges each atom and bends lighter atoms more than heavier ones to count each isotope. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
     },
-    prompt: 'What is the abundance of chlorine-35 in each sample?',
+    prompt: 'Run each sample and sort it by its abundance of chlorine-35.',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(134, 74),
@@ -120,10 +134,20 @@ export const STAGES = [
     title: 'Where the Atoms Balance',
     briefing: {
       speaker: SPEAKER,
-      see: 'seesaw-average',
-      body: 'The beam is a seesaw: each atom sits on it at its own mass, and the beam dips toward the side carrying more atoms or carrying them further from the pivot. Where it is level is the average mass of one atom in the sample.'
+      parts: [
+        {
+          title: 'Why Not Halfway?',
+          see: 'seesaw-average',
+          body: 'Natural chlorine is $75\\%$ chlorine-35 and $25\\%$ chlorine-37. Because three atoms in four have mass 35, the average mass cannot sit halfway at 36.'
+        },
+        {
+          title: 'The Seesaw Beam',
+          body: 'Each atom sits on the beam at its own mass, dipping the side with more atoms or atoms farther from the pivot. Slide the pivot until the beam lies level to find the average mass.'
+        }
+      ],
+      body: 'The beam is a seesaw where each atom sits at its own mass. Where it lies level is the average mass of one atom in the sample.'
     },
-    prompt: 'What is the average mass of an atom in Chlorine sample A?',
+    prompt: 'Run Chlorine sample A and slide the pivot until the beam lies level at the average mass.',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(120, 66),
@@ -158,14 +182,24 @@ export const STAGES = [
     title: 'Work Out the Average',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'From 100 Atoms to a Formula',
+          body: 'In 100 chlorine atoms, 75 have mass 35 and 25 have mass 37. Adding all 100 masses and dividing by 100 is the same as multiplying each mass by its decimal share and adding.'
+        },
+        {
+          title: 'Weighted Average',
+          body: 'This calculation gives the weighted average atomic mass. Follow the worked chlorine example below to calculate the average atomic mass of boron.'
+        }
+      ],
       body: 'The average is each mass times its fraction of the atoms, added together.',
       worked: {
-        find: 'the average mass of chlorine, whose atoms are 75% mass 35 and 25% mass 37',
+        find: 'the average mass of chlorine from 40 counted atoms (30 mass 35, 10 mass 37)',
         steps: [
-          { tex: '\\text{average} = (\\text{mass} \\times \\text{share}) + (\\text{mass} \\times \\text{share})', say: 'Each mass counts as much as its share of the atoms, so multiply each mass by its share, then add.' },
-          { tex: '\\text{average} = (\\hl{35} \\times \\hl{0.75}) + (\\hl{37} \\times \\hl{0.25})', say: 'Write each percent as a decimal (75% is 0.75) and put the numbers in.' },
-          { tex: '\\text{average} = \\hl{26.25} + \\hl{9.25}', say: 'Do each multiplication first.' },
-          { tex: '\\text{average} = \\hl{35.5}', say: 'Add. It sits nearer 35 than 37 because most of the atoms have mass 35.' }
+          { tex: '\\text{share} = \\frac{\\text{atoms at that mass}}{\\text{total atoms}}', say: 'Turn each atom count into a decimal share first.' },
+          { tex: '\\frac{\\hl{30}}{\\hl{40}} = \\hl{0.75} \\qquad \\frac{\\hl{10}}{\\hl{40}} = \\hl{0.25}', say: '30 of 40 atoms have mass 35 (75%), and 10 of 40 have mass 37 (25%).' },
+          { tex: '\\text{average} = (\\hl{35} \\times \\hl{0.75}) + (\\hl{37} \\times \\hl{0.25})', say: 'Multiply each isotope\'s mass by its decimal share.' },
+          { tex: '\\text{average} = \\hl{26.25} + \\hl{9.25} = \\hl{35.5\\text{ u}}', say: 'Multiply first, then add. It sits nearer 35 because most atoms have mass 35.' }
         ]
       }
     },
@@ -216,9 +250,28 @@ export const STAGES = [
     title: 'Reading a Spectrum',
     briefing: {
       speaker: SPEAKER,
-      body: 'A mass spectrum is the spectrometer\'s count drawn as bars: mass along the bottom, percent of the atoms up the side.'
+      parts: [
+        {
+          title: 'From Counts to a Bar Graph',
+          body: 'Instead of sorting 40 atoms one by one, a mass spectrum draws the spectrometer\'s result as bars. Mass runs along the bottom axis, and percent abundance runs up the side.'
+        },
+        {
+          title: 'Three Isotopes Work the Same Way',
+          body: 'With three or more isotopes, still multiply each mass by its decimal share and add them all. Follow the worked neon example below, then solve the spectrum on the table.'
+        }
+      ],
+      body: 'A mass spectrum draws mass along the bottom and percent abundance up the side. Multiply each bar\'s mass by its decimal share and add them all.',
+      worked: {
+        find: 'the average mass of neon from three isotope bars',
+        steps: [
+          { tex: '\\text{average} = (\\text{mass}_1 \\times \\text{share}_1) + (\\text{mass}_2 \\times \\text{share}_2) + (\\text{mass}_3 \\times \\text{share}_3)', say: 'With three isotopes, include one term for each bar and add them all.' },
+          { tex: '\\text{average} = (20 \\times \\hl{0.90}) + (21 \\times \\hl{0.01}) + (22 \\times \\hl{0.09})', say: 'Neon is 90% mass 20, 1% mass 21, and 9% mass 22. Convert each percent to a decimal.' },
+          { tex: '\\text{average} = \\hl{18.00} + \\hl{0.21} + \\hl{1.98}', say: 'Multiply each mass by its decimal share first.' },
+          { tex: '\\text{average} = \\hl{20.19} \\approx \\hl{20.2\\text{ u}}', say: 'Add the three terms. The result sits just above 20 because most neon atoms have mass 20.' }
+        ]
+      }
     },
-    prompt: 'What is the average atomic mass of this element, from its mass spectrum?',
+    prompt: 'From this mass spectrum, what is the average atomic mass (to one decimal place)?',
     entry: { id: 'ans', label: 'Average atomic mass', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
@@ -231,7 +284,7 @@ export const STAGES = [
     hints: [
       'Read the mass under each bar and the percent up the side.',
       'Most of the atoms are at 24, so the average sits just above 24.',
-      'Multiply each mass by its percent as a decimal and add the three terms.'
+      'Follow the neon worked example: multiply each mass by its percent as a decimal and add the three terms.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ans');
@@ -244,13 +297,31 @@ export const STAGES = [
     reward: {
       log: 'The magnesium spectrum averages 24.3 u.',
       title: 'Mass Spectrum',
-      body: 'A mass spectrum with three isotopes is averaged the same way as two. Most of the atoms are at 24, so the average, 24.3, is just above it.'
+      body: 'A mass spectrum with three isotopes is averaged the same way as two. Most of the atoms are at 24, so the average, 24.3, is just above it.',
+      math: {
+        find: 'the average mass of magnesium from the three bars',
+        steps: [
+          { tex: '\\text{average} = (24 \\times 0.79) + (25 \\times 0.10) + (26 \\times 0.11)', say: 'Convert each bar\'s percent to a decimal and multiply by its mass.' },
+          { tex: '\\text{average} = \\hl{18.96} + \\hl{2.50} + \\hl{2.86}', say: 'Do each multiplication first.' },
+          { tex: '\\text{average} = \\hl{24.32} \\approx \\hl{24.3\\text{ u}}', say: 'Add the three terms. It sits just above 24 because 79% of atoms have mass 24.' }
+        ]
+      }
     }
   },
 
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'Name the Element',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Using the Periodic Table',
+          body: 'Because every element has its own natural mix of isotopes, its average atomic mass is listed right on its periodic table card. Use this spectrum to identify the unknown element.'
+        }
+      ],
+      body: 'Every element has its own average atomic mass listed on its periodic table card. Estimate the spectrum\'s average to identify the element.'
+    },
     prompt: 'Which element gave this mass spectrum?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
@@ -286,7 +357,73 @@ export const STAGES = [
     reward: {
       log: 'The spectrum matches silicon (28.09).',
       title: 'Identifying an Element',
-      body: 'The average sits just above 28, and silicon\'s listed mass is 28.09. A mass spectrum is enough to name an element.',
+      body: 'The average sits just above 28, and silicon\'s listed mass is 28.09. A mass spectrum is enough to name an element.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 6 */
+  {
+    title: 'Read Backwards From the Average',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'What the Average Reveals',
+          body: 'You saw that an average atomic mass always leans toward the more abundant isotope. If two isotopes were equally abundant ($50\\%$ each), the average would sit halfway between their masses.'
+        },
+        {
+          title: 'Working Backwards',
+          body: 'Each card below lists an element\'s two natural isotopes and its average atomic mass. Compare each average with the midpoint between its two isotopes.'
+        }
+      ],
+      body: 'An average atomic mass leans toward the more abundant isotope and sits halfway when both are equal. Compare each listed average with the midpoint of its two isotopes.'
+    },
+    prompt: 'Sort each element by which of its two isotopes is more abundant.',
+    widget: { type: 'table', label: 'The bench' },
+    table: massTable({
+      ...fit(124, 68),
+      pieces: [
+        { id: 'cu', kind: 'crate', label: 'Copper', at: { x: 24, y: 31 }, props: { goods: true, grams: 63.5, note: '63 & 65 · 63.5 u' } },
+        { id: 'br', kind: 'crate', label: 'Bromine', at: { x: 62, y: 31 }, props: { goods: true, grams: 79.9, note: '79 & 81 · 79.9 u' } },
+        { id: 'li', kind: 'crate', label: 'Lithium', at: { x: 100, y: 31 }, props: { goods: true, grams: 6.9, note: '6 & 7 · 6.9 u' } }
+      ],
+      zones: {
+        trays: [
+          trayAt('light', 'Mostly lighter', 22, 54, 36, 18, 22),
+          trayAt('equal', 'About equal', 62, 54, 36, 18, 22),
+          trayAt('heavy', 'Mostly heavier', 102, 54, 36, 18, 22)
+        ]
+      },
+      fixtures: [
+        { id: 'info', kind: 'plate', label: 'Two-isotope elements', at: { x: 62, y: 12 }, size: { w: 112, h: 18 }, noRun: true, props: { lines: ['Copper (Cu) has isotopes 63 and 65, average 63.5 u', 'Bromine (Br) has isotopes 79 and 81, average 79.9 u', 'Lithium (Li) has isotopes 6 and 7, average 6.9 u'] } }
+      ]
+    }),
+    hints: [
+      'Place each element card in one of the three abundance trays.',
+      'Find the midpoint halfway between each element\'s two isotope masses and compare it with the listed average.',
+      'An average well below the midpoint means more lighter atoms, well above means more heavier atoms, and near the midpoint means about equal.'
+    ],
+    check(state) {
+      const t = state.table;
+      const want = { cu: 'light', br: 'equal', li: 'heavy' };
+      const labels = { cu: 'Copper', br: 'Bromine', li: 'Lithium' };
+      const mids = { cu: '64.0', br: '80.0', li: '6.5' };
+      const info = { cu: '63.5 u, midpoint between 63 and 65', br: '79.9 u, midpoint between 79 and 81', li: '6.9 u, midpoint between 6 and 7' };
+      const trays = ['light', 'equal', 'heavy'];
+      for (const id of Object.keys(want)) {
+        if (!trays.includes(trayOf(t, id))) return { ok: false, notYet: true, msg: `${labels[id]} has no tray yet.` };
+      }
+      for (const id of Object.keys(want)) {
+        if (trayOf(t, id) !== want[id]) {
+          return { ok: false, msg: `Compare ${labels[id]}'s average (${info[id]} is ${mids[id]} u).` };
+        }
+      }
+      return { ok: true };
+    },
+    reward: {
+      log: 'Copper is mostly Cu-63, bromine is nearly 50-50, and lithium is mostly Li-7.',
+      title: 'Reading Abundance From Mass',
+      body: 'An average atomic mass leans toward the more abundant isotope. Copper is mostly Cu-63, lithium is mostly Li-7, and bromine is nearly 50–50.',
       last: true
     }
   }
@@ -316,7 +453,8 @@ export const SOLUTIONS = [
   [...tip('a'), slide(35.5)],
   [...tip('a'), typed('ans', '10.8')],
   [typed('ans', '24.3')],
-  [to('si', 'slot:match')]
+  [to('si', 'slot:match')],
+  [to('cu', 'tray:light'), to('br', 'tray:equal'), to('li', 'tray:heavy')]
 ];
 
 export const MISSES = [
@@ -324,7 +462,8 @@ export const MISSES = [
   [...tip('a'), slide(36)],
   [...tip('a'), typed('ans', '10.5')],
   [typed('ans', '25')],
-  [to('p', 'slot:match')]
+  [to('p', 'slot:match')],
+  [to('cu', 'tray:heavy'), to('br', 'tray:equal'), to('li', 'tray:light')]
 ];
 
 function blankState() { return {}; }

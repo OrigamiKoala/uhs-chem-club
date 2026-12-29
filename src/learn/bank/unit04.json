@@ -158,7 +158,7 @@
       "options": [
         {
           "id": "a",
-          "label": "−$273^\\circ\\text{C}$"
+          "label": "$-273\\,^\\circ\\text{C}$"
         },
         {
           "id": "b",
@@ -170,7 +170,7 @@
         },
         {
           "id": "d",
-          "label": "+$273^\\circ\\text{C}$"
+          "label": "$+273\\,^\\circ\\text{C}$"
         }
       ],
       "answer": "a",
@@ -249,7 +249,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "0 K is absolute zero, about −$273^\\circ\\text{C}$. Water freezes at 273 K."
+      "explanation": "0 K is absolute zero, about $-273\\,^\\circ\\text{C}$. Water freezes at 273 K."
     },
     {
       "id": "q3-ideal#0",
@@ -349,7 +349,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "n = $\\frac{PV}{RT}$ = $\\frac{300 \\times 8.31}{8.31 \\times 300}$ = 1.00 mol."
+      "explanation": "$n = \\frac{PV}{RT}$ = $\\frac{300 \\times 8.31}{8.31 \\times 300}$ = 1.00 mol."
     },
     {
       "id": "q3-ideal#4",
@@ -499,7 +499,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The partial pressures add up to the total (Dalton's law): 300 − 120 − 100 = 80 kPa."
+      "explanation": "The partial pressures add up to the total (Dalton's law): $300 - 120 - 100 = 80\\text{ kPa}$."
     },
     {
       "id": "q5-speed#0",
@@ -849,7 +849,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "12.25 g is 0.100 mol $\\ce{KClO3}$, which gives 0.150 mol $\\ce{O2}$. V = $\\frac{nRT}{P}$ = $0.150 \\times 0.0821$ × $\\frac{298}{1.00}$ = 3.67 L."
+      "explanation": "12.25 g is 0.100 mol $\\ce{KClO3}$, which gives 0.150 mol $\\ce{O2}$. $V = \\frac{nRT}{P}$ = $0.150 \\times 0.0821$ × $\\frac{298}{1.00}$ = 3.67 L."
     }
   ],
   "bench": {
@@ -878,7 +878,7 @@
             }
           ],
           "answer": "d",
-          "explanation": "At a fixed temperature, pressure x volume stays constant. Half the volume means twice the pressure: 100 x 4.0 = 200 x 2.0."
+          "explanation": "At a fixed temperature, pressure x volume stays constant. Half the volume means twice the pressure: $100 \\times 4.0 = 200 \\times 2.0$."
         },
         {
           "id": "q1-knocks#b2",
@@ -913,7 +913,7 @@
         "setup": "A cylinder holds 6.00 L of helium (4.00 g/mol) at 120 kPa and 300 K. A piston compresses it to 2.00 L while the temperature stays at 300 K.",
         "steps": [
           {
-            "say": "What is the product $\\ce{P1V1}$ before compression?",
+            "say": "What is the product $P_1 V_1$ before compression?",
             "kind": "number",
             "answer": 720,
             "calc": "120 * 6.00",
@@ -922,13 +922,13 @@
             "explain": "$120\\,\\text{kPa} \\times 6.00\\,\\text{L}$ = 720 $\\text{kPa}\\cdot\\text{L}$."
           },
           {
-            "say": "What is the new pressure $\\ce{P2}$ at 2.00 L and 300 K?",
+            "say": "What is the new pressure $P_2$ at 2.00 L and 300 K?",
             "kind": "number",
             "answer": 360,
             "calc": "120 * 6.00 / 2.00",
             "unit": "kPa",
-            "hint": "At constant T and n, $\\ce{P1V1}$ = $\\ce{P2V2}$.",
-            "explain": "$\\ce{P2}$ = $\\frac{720}{2.00}$ = 360 kPa (three times the pressure for one-third the volume)."
+            "hint": "At constant T and n, $P_1 V_1$ = $P_2 V_2$.",
+            "explain": "$P_2$ = $\\frac{720}{2.00}$ = 360 kPa (three times the pressure for one-third the volume)."
           },
           {
             "say": "Why did the pressure triple when the temperature stayed at 300 K?",
@@ -977,7 +977,7 @@
               }
             ],
             "answer": "a",
-            "hint": "In KMT, average kinetic energy is proportional to Kelvin temperature alone.",
+            "hint": "In kinetic molecular theory, average kinetic energy is proportional to Kelvin temperature alone.",
             "explain": "At the same temperature (300 K), both gases have the same average kinetic energy; helium simply moves faster because its mass is smaller."
           }
         ],
@@ -1009,7 +1009,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "At constant pressure, volume is proportional to kelvin temperature: 3.0 x $\\left(\\frac{200}{300}\\right)$ = 2.0 L."
+          "explanation": "At constant pressure, volume is proportional to kelvin temperature: $3.0 \\times \\left(\\frac{200}{300}\\right) = 2.0\\text{ L}$."
         },
         {
           "id": "q2-laws#b2",
@@ -1034,7 +1034,7 @@
             }
           ],
           "answer": "d",
-          "explanation": "Convert to kelvin: 300 K to 400 K. At constant volume, pressure is proportional to temperature: 150 x $\\left(\\frac{400}{300}\\right)$ = 200 kPa."
+          "explanation": "Convert to kelvin: 300 K to 400 K. At constant volume, pressure is proportional to temperature: $150 \\times \\left(\\frac{400}{300}\\right) = 200\\text{ kPa}$."
         }
       ],
       "worked": {
@@ -1066,7 +1066,7 @@
             "kind": "number",
             "answer": 2,
             "calc": "101/50.5",
-            "hint": "Less pressure on the gas lets it expand: volume goes as $\\frac{1}{p}$ressure.",
+            "hint": "Less pressure on the gas lets it expand: volume goes as $\\frac{1}{\\text{pressure}}$.",
             "explain": "$\\frac{101}{50.5}$ = 2.00, so the pressure drop alone doubles the volume."
           },
           {
@@ -1086,7 +1086,7 @@
             "unit": "L",
             "tol": 0.005,
             "hint": "Multiply the starting volume by both factors.",
-            "explain": "2.0 x 2.00 x 0.833 = 3.3 L."
+            "explain": "$2.0 \\times 2.00 \\times 0.833 = 3.3\\text{ L}$."
           }
         ],
         "finish": "Each change acts independently on the volume. Convert to kelvin, find each factor and multiply them together."
@@ -1097,7 +1097,7 @@
         {
           "id": "q3-ideal#b1",
           "quest": "q3-ideal",
-          "question": "How many moles of gas are in 2.46 L at 1.00 atm and 300 K? (R = 0.0821 L atm/mol K)",
+          "question": "How many moles of gas are in 2.46 L at 1.00 atm and 300 K? ($R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$)",
           "options": [
             {
               "id": "a",
@@ -1117,7 +1117,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "n = $\\frac{PV}{RT}$ = $\\frac{1.00 \\times 2.46}{0.0821 \\times 300}$ = 0.100 mol."
+          "explanation": "$n = \\frac{PV}{RT}$ = $\\frac{1.00 \\times 2.46}{0.0821 \\times 300}$ = 0.100 mol."
         },
         {
           "id": "q3-ideal#b2",
@@ -1149,7 +1149,7 @@
         "id": "q3-ideal#w",
         "quest": "q3-ideal",
         "title": "Identifying a Gas from a Sealed Sample",
-        "setup": "A flask of 0.250 L holds 0.440 g of a gas at 100 kPa and $27^\\circ\\text{C}$. The gas is one of $\\ce{CH4}$ (16.0 g/mol), $\\ce{N2}$ (28.0 g/mol), $\\ce{CO2}$ (44.0 g/mol) or $\\ce{Cl2}$ (71.0 g/mol). Which is it? (R = 8.314 kPa L/mol K)",
+        "setup": "A flask of 0.250 L holds 0.440 g of a gas at 100 kPa and $27^\\circ\\text{C}$. The gas is one of $\\ce{CH4}$ (16.0 g/mol), $\\ce{N2}$ (28.0 g/mol), $\\ce{CO2}$ (44.0 g/mol) or $\\ce{Cl2}$ (71.0 g/mol). Which is it? ($R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$)",
         "steps": [
           {
             "say": "Write the temperature in kelvin, using 273 as the offset.",
@@ -1167,7 +1167,7 @@
             "calc": "100*0.250/(8.314*300)",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "n = $\\frac{PV}{RT}$ with P in kPa, V in L.",
+            "hint": "$n = \\frac{PV}{RT}$ with P in kPa, V in L.",
             "explain": "n = $\\frac{100 \\times 0.250}{8.314 \\times 300}$ = 0.0100 mol."
           },
           {
@@ -1243,7 +1243,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "A gas's partial pressure is its mole fraction times the total pressure: 0.21 x 101 = 21 kPa."
+          "explanation": "A gas's partial pressure is its mole fraction times the total pressure: $0.21 \\times 101 = 21\\text{ kPa}$."
         },
         {
           "id": "q4-mixtures#b2",
@@ -1268,14 +1268,14 @@
             }
           ],
           "answer": "d",
-          "explanation": "The total is the sum of the partial pressures. Subtract the water vapor: 100 - 3.2 = 96.8 kPa."
+          "explanation": "The total is the sum of the partial pressures. Subtract the water vapor: $100 - 3.2 = 96.8\\text{ kPa}$."
         }
       ],
       "worked": {
         "id": "q4-mixtures#w",
         "quest": "q4-mixtures",
         "title": "Hydrogen Collected Over Water",
-        "setup": "A student reacts 0.654 g of zinc (65.4 g/mol) with acid, giving one mole of hydrogen gas for each mole of zinc. The hydrogen is collected over water at $25^\\circ\\text{C}$ (298 K) with a total pressure of 101.3 kPa. The water vapor pressure at $25^\\circ\\text{C}$ is 3.2 kPa. What volume of gas is collected? (R = 8.314 kPa L/mol K)",
+        "setup": "A student reacts 0.654 g of zinc (65.4 g/mol) with acid, giving one mole of hydrogen gas for each mole of zinc. The hydrogen is collected over water at $25^\\circ\\text{C}$ (298 K) with a total pressure of 101.3 kPa. The water vapor pressure at $25^\\circ\\text{C}$ is 3.2 kPa. What volume of gas is collected? ($R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$)",
         "steps": [
           {
             "say": "How many moles of zinc react?",
@@ -1302,7 +1302,7 @@
             "calc": "101.3-3.2",
             "unit": "kPa",
             "hint": "Total pressure minus the pressure of the water vapor.",
-            "explain": "101.3 - 3.2 = 98.1 kPa."
+            "explain": "$101.3 - 3.2 = 98.1\\text{ kPa}$."
           },
           {
             "say": "What volume does the hydrogen fill?",
@@ -1311,7 +1311,7 @@
             "calc": "0.0100*8.314*298/98.1",
             "unit": "L",
             "tol": 0.005,
-            "hint": "V = $\\frac{nRT}{P}$ using the hydrogen's own pressure.",
+            "hint": "$V = \\frac{nRT}{P}$ using the hydrogen's own pressure.",
             "explain": "V = $\\frac{0.0100 \\times 8.314 \\times 298}{98.1}$ = 0.253 L."
           },
           {
@@ -1337,7 +1337,7 @@
             ],
             "answer": "a",
             "hint": "A higher pressure compresses the same moles into less volume.",
-            "explain": "V = $\\frac{nRT}{P}$, so a larger P gives a smaller V. The hydrogen's partial pressure is only 98.1 kPa."
+            "explain": "$V = \\frac{nRT}{P}$, so a larger P gives a smaller V. The hydrogen's partial pressure is only 98.1 kPa."
           }
         ],
         "finish": "A gas over water is a mixture, so subtract the vapor pressure before using the gas law for the dry gas."
@@ -1348,7 +1348,7 @@
         {
           "id": "q5-speed#b1",
           "quest": "q5-speed",
-          "question": "Root-mean-square speed is proportional to the square root of temperature. By what factor does it change when a gas is heated from 100 K to 400 K?",
+          "question": "Average particle speed is proportional to the square root of temperature. By what factor does it change when a gas is heated from 100 K to 400 K?",
           "options": [
             {
               "id": "a",
@@ -1364,7 +1364,7 @@
             },
             {
               "id": "d",
-              "label": "1/2"
+              "label": "$\\frac{1}{2}$"
             }
           ],
           "answer": "c",
@@ -1400,10 +1400,10 @@
         "id": "q5-speed#w",
         "quest": "q5-speed",
         "title": "Naming an Unknown Gas by Its Speed",
-        "setup": "An unknown gas effuses at 0.707 times the rate of oxygen (32.0 g/mol) at the same temperature. Oxygen takes 60.0 s to effuse out of a chamber. Identify the gas and find its time. (R = 8.314 J/mol K)",
+        "setup": "An unknown gas effuses at 0.707 times the rate of oxygen (32.0 g/mol) at the same temperature. Oxygen takes 60.0 s to effuse out of a chamber. Identify the gas and find its time. ($R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$)",
         "steps": [
           {
-            "say": "What is the root-mean-square speed of oxygen at 300 K? Use u = $\\sqrt{\\frac{3RT}{M}}$ with M in kg/mol.",
+            "say": "What is the average speed of oxygen (using $u = \\sqrt{\\frac{3RT}{M}}$) at 300 K? Use u = $\\sqrt{\\frac{3RT}{M}}$ with M in kg/mol.",
             "kind": "number",
             "answer": 483.6,
             "calc": "Math.sqrt(3*8.314*300/0.0320)",
@@ -1429,7 +1429,7 @@
             "unit": "g/mol",
             "tol": 0.01,
             "hint": "Multiply 32.0 by the result of the last step.",
-            "explain": "2.00 x 32.0 = 64.0 g/mol."
+            "explain": "$2.00 \\times 32.0 = 64.0\\text{ g/mol}$."
           },
           {
             "say": "Which gas has this molar mass?",
@@ -1475,7 +1475,7 @@
         {
           "id": "q6-real#b1",
           "quest": "q6-real",
-          "question": "In the van der Waals equation, why does the attraction between particles lower the pressure below the ideal value?",
+          "question": "In a real gas, why does the attraction between particles lower the pressure below the ideal value?",
           "options": [
             {
               "id": "a",
@@ -1529,7 +1529,7 @@
         {
           "id": "boss-compressor#b1",
           "quest": "boss-compressor",
-          "question": "What is the pressure of 2.0 mol of gas in a 10 L tank at 300 K? (R = 8.314 kPa L/mol K)",
+          "question": "What is the pressure of 2.0 mol of gas in a 10 L tank at 300 K? ($R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$)",
           "options": [
             {
               "id": "a",
@@ -1549,12 +1549,12 @@
             }
           ],
           "answer": "b",
-          "explanation": "P = $\\frac{nRT}{V}$ = $\\frac{2.0 \\times 8.314 \\times 300}{10}$ = 499 kPa."
+          "explanation": "$P = \\frac{nRT}{V}$ = $\\frac{2.0 \\times 8.314 \\times 300}{10}$ = 499 kPa."
         },
         {
           "id": "boss-compressor#b2",
           "quest": "boss-compressor",
-          "question": "What is the density of nitrogen (28.0 g/mol) at 100 kPa and 300 K? (R = 8.314 kPa L/mol K)",
+          "question": "What is the density of nitrogen (28.0 g/mol) at 100 kPa and 300 K? ($R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$)",
           "options": [
             {
               "id": "a",
@@ -1574,14 +1574,14 @@
             }
           ],
           "answer": "d",
-          "explanation": "d = $\\frac{PM}{RT}$ = $\\frac{100 \\times 28.0}{8.314 \\times 300}$ = 1.12 g/L."
+          "explanation": "Since $PV = nRT$ and $n = \\frac{m}{M}$, density is $d = \\frac{m}{V} = \\frac{PM}{RT} = \\frac{100 \\times 28.0}{8.314 \\times 300} = 1.12\\text{ g/L}$."
         }
       ],
       "worked": {
         "id": "boss-compressor#w",
         "quest": "boss-compressor",
         "title": "A Mixture in a Rigid Cylinder",
-        "setup": "A rigid 10.0 L cylinder holds 0.40 mol of nitrogen (28.0 g/mol) and 0.10 mol of oxygen (32.0 g/mol) at 300 K. Find the pressure, the density, and what heating to 600 K does. (R = 8.314 kPa L/mol K)",
+        "setup": "A rigid 10.0 L cylinder holds 0.40 mol of nitrogen (28.0 g/mol) and 0.10 mol of oxygen (32.0 g/mol) at 300 K. Find the pressure, the density, and what heating to 600 K does. ($R = 8.314\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$)",
         "steps": [
           {
             "say": "What is the total number of moles of gas?",
@@ -1599,7 +1599,7 @@
             "calc": "0.5*8.314*300/10.0",
             "unit": "kPa",
             "tol": 0.005,
-            "hint": "P = $\\frac{nRT}{V}$ with all the moles.",
+            "hint": "$P = \\frac{nRT}{V}$ with all the moles.",
             "explain": "P = $\\frac{0.50 \\times 8.314 \\times 300}{10.0}$ = 125 kPa."
           },
           {
@@ -1619,7 +1619,7 @@
             "calc": "0.40*28.0+0.10*32.0",
             "unit": "g",
             "hint": "Moles times molar mass for each gas, added.",
-            "explain": "0.40 x 28.0 + 0.10 x 32.0 = 11.2 + 3.2 = 14.4 g."
+            "explain": "$0.40 \\times 28.0 + 0.10 \\times 32.0 = 11.2 + 3.2 = 14.4\\text{ g}$."
           },
           {
             "say": "What is the density of the mixture?",

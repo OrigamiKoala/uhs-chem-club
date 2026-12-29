@@ -9,6 +9,7 @@
  */
 
 import { modelParts, captionOf, electronAt, ejectionState } from '../learn/engine/model-parts.js';
+import { renderMath } from './math.js';
 import { planTrace, bohrJoules } from '../learn/engine/lightdata.js';
 import { tierManager } from '../three/tier.js';
 import { session } from '../session.js';
@@ -1085,8 +1086,8 @@ export function mountModel(host, spec) {
   const still = Boolean(session.reduceMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const wrap = document.createElement('div');
   wrap.className = 'lq-model';
-  const caption = (captionOf(spec) || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  wrap.innerHTML = `<div class="lq-model-view"></div>${caption ? `<p class="lq-model-caption">${caption}</p>` : ''}`;
+  const rawCaption = captionOf(spec) || '';
+  wrap.innerHTML = `<div class="lq-model-view"></div>${rawCaption ? `<p class="lq-model-caption">${renderMath(rawCaption)}</p>` : ''}`;
   host.appendChild(wrap);
   const view = wrap.querySelector('.lq-model-view');
 

@@ -119,10 +119,10 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         parts: [
-          { title: 'Shell and Shape', see: 'orbital-boxes', body: 'Every orbital is picked out by three quantum numbers. The first, $n$, is its shell (its main energy layer), and the second, $\\ell$, is its shape: $0$ for $s$ and $1$ for $p$.' },
-          { title: 'Direction', body: 'The third, $m_\\ell$, tells apart orbitals of the same shape that point in different directions. The diagram draws each orbital as one square.' }
+          { title: 'From Shapes to Addresses', see: 'orbital-boxes', body: 'Bench 4 mapped $s$, $p$, and $d$ orbitals in space. Three quantum numbers address each orbital box (one square slot): $n$ for its shell (main energy level), and $\\ell$ for its subshell shape ($0 = s$, $1 = p$, $2 = d$).' },
+          { title: 'Direction Across a Subshell', body: 'The third number, $m_\\ell$, runs from $-\\ell$ to $+\\ell$ to tell apart orbitals pointing different ways. That gives one $s$ box, three $p$ boxes, and five $d$ boxes.' }
         ],
-        body: 'Every orbital is picked out by three quantum numbers. The diagram draws each orbital as a square: $n$ is its shell (its main energy layer), $\\ell$ is its shape ($0$ for $s$, $1$ for $p$), and $m_\\ell$ tells apart orbitals of the same shape that point in different directions.'
+        body: 'Three quantum numbers address each orbital box: $n$ is its shell, $\\ell$ is its shape ($0 = s$, $1 = p$, $2 = d$), and $m_\\ell$ ($-\\ell$ to $+\\ell$) picks the direction.'
       },
       prompt: 'What are the three quantum numbers of the orbital marked TARGET?',
       widget,
@@ -142,7 +142,7 @@ export const STAGES = [
       reward: {
         log: 'Three quantum numbers name one orbital.',
         title: 'Three Quantum Numbers',
-        body: 'The target is $n = 2$, $\\ell = 1$, $m_\\ell = +1$: one of the three $2p$ orbitals. Their full names are the principal ($n$), angular momentum ($\\ell$) and magnetic ($m_\\ell$) quantum numbers.'
+        body: 'The target is $n = 2$, $\\ell = 1$, $m_\\ell = +1$, one of the three $2p$ orbitals. Their names are principal ($n$), angular momentum ($\\ell$), and magnetic ($m_\\ell$).',
       }
     };
   })(),
@@ -154,9 +154,13 @@ export const STAGES = [
       title: 'The Pauli Principle',
       briefing: {
         speaker: SPEAKER,
-        body: 'Each electron also has a spin quantum number, $m_s$ ($+\\frac{1}{2}$ $\\uparrow$ or $-\\frac{1}{2}$ $\\downarrow$). Every orbital holds at most two electrons of opposite spin, and no two electrons in an atom can share all four quantum numbers.'
+        parts: [
+          { title: 'Electron Spin', body: 'Three quantum numbers name an orbital box, and a fourth number names the electron inside it. Every electron has a two-way magnetic property called spin: $m_s = +\\frac{1}{2}$ ($\\uparrow$) or $-\\frac{1}{2}$ ($\\downarrow$).' },
+          { title: 'Pauli Exclusion Principle', body: 'By the Pauli exclusion principle, no two electrons in an atom can share all four quantum numbers. Because only two spins exist, each orbital holds at most two opposite-spin electrons.' }
+        ],
+        body: 'Each electron has a spin ($m_s = +\\frac{1}{2}$ or $-\\frac{1}{2}$). By the Pauli exclusion principle, no two electrons in an atom share all four quantum numbers.'
       },
-      prompt: 'Place each electron card into its matching orbital on the diagram, and put the duplicate card into Refused.',
+      prompt: 'Place every allowed electron in its orbital and move the one that cannot fit into Refused.',
       widget,
       table: shellsTable({
         bounds: { w: 136, h: 74 },
@@ -168,7 +172,7 @@ export const STAGES = [
       hints: [
         'Drag each electron card onto the diagram; once placed, it turns into an arrow and label inside its orbital.',
         'Compare the four numbers on a refused card with those of the electrons already placed.',
-        'Two electrons may share an orbital only with opposite spins ($+\\frac{1}{2}$ and $-\\frac{1}{2}$); put the duplicate card in Refused.'
+        'Two electrons share an orbital only when their spins point opposite ways ($+\\frac{1}{2}$ and $-\\frac{1}{2}$).'
       ],
       check(state) {
         const t = state.table;
@@ -195,6 +199,10 @@ export const STAGES = [
     const count = marker('count', 'Electrons in the third shell', { x: 104, y: 50 }, { min: 0, max: 32, step: 2, value: 0, size: { w: 46, h: 24 } });
     return {
       title: 'Shell Capacity',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Shell 3 has one $3s$, three $3p$, and five $3d$ orbitals. Because each orbital holds up to two opposite-spin electrons, counting the orbitals sets the whole shell\'s capacity.'
+      },
       prompt: 'How many electrons can the third shell hold?',
       widget,
       table: shellsTable({ bounds: { w: 130, h: 72 }, layout: 'as-drawn', pieces: [...rack.boxes, ...hands(88, 22, 15)], fixtures: [rack.fixture, count] }),
@@ -214,7 +222,7 @@ export const STAGES = [
       reward: {
         log: 'Nine orbitals, two electrons each.',
         title: 'Shell Capacity',
-        body: 'Nine orbitals with two electrons each: 18. The first shell has one orbital and holds 2; the second has four and holds 8.'
+        body: 'Nine orbitals holding two electrons each gives 18. In general, shell $n$ has $n^2$ orbitals and holds up to $2n^2$ electrons (2, 8, then 18).'
       }
     };
   })(),
@@ -225,6 +233,10 @@ export const STAGES = [
     const ids = Object.keys(SORT_SHELL2).map(k => `s${k}`);
     return {
       title: 'Sort Into Shell 1 and 2',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Practice translating all four quantum numbers $(n, \\ell, m_\\ell, m_s)$ into orbital boxes. Remember $\\ell$ runs from $0$ up to $n - 1$, so shell 1 has only $1s$ while shell 2 has $2s$ and $2p$.'
+      },
       prompt: 'Place every electron card into the exact orbital box matching its quantum numbers.',
       widget,
       table: shellsTable({
@@ -235,8 +247,8 @@ export const STAGES = [
       }),
       hints: [
         'Use $n$ for the shell ($1$ or $2$), $\\ell$ for the subshell ($0 = s$, $1 = p$), and $m_\\ell$ ($-1, 0, +1$) for the box across the row.',
-        'Drop each card directly onto its matching orbital box.',
-        'Every card disappears into its box with its quantum numbers labeled beside the arrow once placed.'
+        'Check all three orbital numbers ($n, \\ell, m_\\ell$) before dropping each card into its box.',
+        'A box accepts a card only when its shell, shape, and direction match all three numbers on the card.'
       ],
       check(state) {
         const t = state.table;
@@ -260,6 +272,10 @@ export const STAGES = [
     const at5 = i => (i < 3 ? { x: 22 + i * 38, y: 60 } : { x: 41 + (i - 3) * 38, y: 74 });
     return {
       title: 'Sort Into Shell 3',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Extend the same addressing system to shell 3, which includes the five $3d$ orbitals ($\\ell = 2$, with $m_\\ell$ running from $-2$ to $+2$) alongside $3s$ and $3p$.'
+      },
       prompt: 'Sort all five electrons into their exact $3s$, $3p$, and $3d$ orbital boxes.',
       widget,
       table: shellsTable({

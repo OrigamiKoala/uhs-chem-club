@@ -171,7 +171,7 @@ export const STAGES = [
     title: 'Same Copper, New Ligand',
     choice: { slot: 'guess', options: ['g-same', 'g-change'] },
     predict: true,
-    prompt: 'When ammonia replaces water around $\\ce{Cu^{2+}}$, does the $d$-orbital gap stay the same or change?',
+    prompt: 'Predict: When ammonia replaces water around $\\ce{Cu^{2+}}$, does the $d$-orbital gap stay the same or change?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

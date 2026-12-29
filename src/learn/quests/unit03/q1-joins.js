@@ -140,13 +140,27 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Two of the Same',
-    prompt: 'What happens when two hydrogen atoms are brought together?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Inside an Atom',
+          body: 'Every atom has a positive nucleus (holding positive protons) at its center and negative electrons around it. Opposite charges attract, and like charges repel.'
+        },
+        {
+          title: 'Two Hydrogen Atoms',
+          body: 'A hydrogen atom has one proton and one electron. Think about the attractions and repulsions when two hydrogen atoms approach each other.'
+        }
+      ],
+      body: 'Each hydrogen atom has a positive nucleus and a negative electron, where opposite charges attract and like charges repel. Predict what happens when two hydrogen atoms approach.'
+    },
+    prompt: 'Predict: What happens when two hydrogen atoms are brought together?',
     cards: GUESSES,
     preview: 'atoms',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Each hydrogen atom has one positive nucleus and one negative electron, so think about how each nucleus attracts the other atom\'s electron.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'Each atom holds one positive nucleus and one negative electron.',
+      'Compare how each nucleus pulls on the other atom\'s electron with how the two nuclei repel each other.',
+      'Think about whether two identical atoms can lower their energy by staying near each other.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -160,10 +174,20 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Why Atoms Hold', body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.' },
-        { title: 'On the Track', body: 'The dots are the two electrons. Green lines show the nuclei pulling on them, and grey arrows show the nuclei repelling each other.' }
+        {
+          title: 'Distance and Energy',
+          body: 'The graph plots potential energy (stored energy based on position) against distance between the two nuclei (plural of nucleus) in picometers ($\\text{pm}$, trillionths of a meter).'
+        },
+        {
+          title: 'Attraction vs Repulsion',
+          body: 'Energy is zero when the atoms are far apart, measured in $\\text{kJ/mol}$ (kilojoules for a batch of $6.02 \\times 10^{23}$ pairs, called a mole). Opposite charges attracting lowers energy, while two nuclei too close repel sharply, so the pair settles at the lowest energy.'
+        },
+        {
+          title: 'On the Track',
+          body: 'The dots are the two electrons. Green lines show attraction to the nuclei, and gray arrows show the two nuclei repelling each other.'
+        }
       ],
-      body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.'
+      body: 'Each nucleus attracts both electrons (lowering energy), while the two nuclei repel each other sharply when too close. Drag the pair along the track to find the distance with the lowest energy.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'at what distance apart do two hydrogen atoms settle?');
@@ -191,7 +215,7 @@ export const STAGES = [
       return {
         log: 'The lowest point of the curve.',
         title: 'Chemical Bond',
-        body: `${verdictLine(QUEST_KEY, 'hold')}The pair settles where energy is lowest: close enough for each nucleus to attract both electrons, without strong nuclear repulsion. Atoms held together this way form a chemical bond.`
+        body: `${verdictLine(QUEST_KEY, 'hold')}The pair settles at the lowest energy, where each nucleus attracts both electrons without strong nuclear repulsion. Atoms held together this way form a chemical bond.`
       };
     }
   },
@@ -199,6 +223,21 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   {
     title: 'Press Them Together',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Do All Pairs Bond?',
+          body: 'Two hydrogen atoms formed a chemical bond because coming together lowered their energy. Now test four different pairs of atoms to see which ones stay joined.'
+        },
+        {
+          title: 'Outer Shells',
+          see: 'shells-fill',
+          body: 'Electrons sit in layers called shells, and only outer-shell (valence) electrons take part in bonding. An outer shell is full at 2 electrons in the first shell or 8 in the next; a lit ring means that shell is already full, so adding or sharing electrons raises energy instead of bonding.'
+        }
+      ],
+      body: 'Electrons sit in shells around the nucleus, and a lit ring means the outer shell is already full (2 in the first shell, 8 in the next). Test all four pairs to see which ones form a bond.'
+    },
     prompt: 'Which pairs of atoms form a bond?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
@@ -238,10 +277,21 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Ionic and Covalent', see: 'ionic-covalent', body: 'In an ionic bond one atom takes an electron from the other and the two oppositely charged ions attract. In a covalent bond the two atoms share a pair of electrons held between them.' },
-        { title: 'Electronegativity', body: 'Electronegativity, the number on each atom, measures how strongly an atom attracts shared electrons.' }
+        {
+          title: 'Electronegativity',
+          body: 'Sodium with chlorine and hydrogen with hydrogen both bonded, yet sodium chloride forms charged solids while hydrogen is a gas. The number on each atom is its electronegativity, measuring how strongly it attracts bonding electrons.'
+        },
+        {
+          title: 'Ionic Bonds',
+          see: 'ionic-covalent',
+          body: 'When electronegativities differ greatly, one atom takes negative electrons from the other. Press each pair together and watch whether an electron transfers to one atom (making opposite ions that attract, an ionic bond) or a pair settles between them.'
+        },
+        {
+          title: 'Covalent Bonds',
+          body: 'When electronegativities are close, neither atom can take electrons away. Instead they share pairs of electrons between them, forming a covalent bond.'
+        }
       ],
-      body: 'Electronegativity (the number on each atom) measures how strongly an atom attracts shared electrons. In an ionic bond, one atom takes electrons from the other so opposite ions attract, while in a covalent bond, atoms share electron pairs.'
+      body: 'Electronegativity (the number on each atom) measures how strongly it attracts bonding electrons. A large difference gives electron transfer and charged ions (ionic bond); similar values give shared electron pairs (covalent bond).'
     },
     prompt: 'Which pairs form an ionic bond, and which form a covalent bond?',
     widget: { type: 'table', label: 'The bench' },
@@ -274,7 +324,7 @@ export const STAGES = [
     reward: {
       log: 'Two pairs transferred an electron, two shared a pair.',
       title: 'Ionic and Covalent Bonds',
-      body: 'Where the electronegativities differed greatly, one atom took an electron and the two ions attracted: ionic. Where they were close, the atoms shared a pair: covalent.',
+      body: 'When electronegativities differed greatly, one atom took an electron and the opposite ions attracted (ionic bond). When they were close, the atoms shared a pair (covalent bond).',
       model: { type: 'electronegativity-pull', left: 'H', right: 'Cl', enLeft: 2.2, enRight: 3.2, caption: 'A more electronegative atom pulls shared electrons closer.' }
     }
   },
@@ -284,7 +334,17 @@ export const STAGES = [
     title: 'How Many It Takes',
     briefing: {
       speaker: SPEAKER,
-      body: 'When magnesium bonds to chlorine, one of magnesium\'s valence electrons moves to the chlorine atom. A ring lights when a joined atom\'s outer shell holds 8 electrons.'
+      parts: [
+        {
+          title: 'Balancing Electrons',
+          body: 'In an ionic bond, electrons transfer until every joined atom has a full outer shell and the total charge balances to zero. That fixes the ratio of atoms in the compound (a substance of two or more elements bonded together).'
+        },
+        {
+          title: 'Magnesium and Chlorine',
+          body: 'Magnesium has 2 valence electrons above a full inner shell of 8, and each chlorine needs 1 electron to reach 8. A ring lights up when a joined atom\'s outer shell is full.'
+        }
+      ],
+      body: 'In an ionic bond, electrons transfer until every joined atom has a full outer shell and the charges balance to zero. Magnesium has 2 valence electrons to give up, and each chlorine needs 1.'
     },
     prompt: 'How many chlorine atoms does one magnesium atom bond with?',
     widget: { type: 'table', label: 'The bench' },
@@ -319,7 +379,17 @@ export const STAGES = [
     title: 'Multiple Bonds',
     briefing: {
       speaker: SPEAKER,
-      body: 'Two atoms can share more than one pair of electrons: one pair is a single bond, two is a double bond, and three is a triple bond.'
+      parts: [
+        {
+          title: 'Sharing More Than One Pair',
+          body: 'When two atoms form a covalent bond, each shared pair counts toward both atoms\' outer shells. If sharing one pair still leaves an atom short of a full shell, they can share two or three pairs.'
+        },
+        {
+          title: 'Naming the Bonds',
+          body: 'One shared pair is a single bond, two shared pairs make a double bond, and three make a triple bond. Press each set of two atoms together and watch the close-up update automatically.'
+        }
+      ],
+      body: 'Each shared pair counts toward both atoms\' outer shells, so atoms can share one pair (single bond), two pairs (double bond), or three pairs (triple bond).'
     },
     prompt: 'How many electron pairs does each pair of atoms share?',
     widget: { type: 'table', label: 'The bench' },
@@ -366,15 +436,15 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Two atoms bond when coming together lowers their energy: each nucleus attracts the other atom\'s electrons. Most atoms reach a full outer shell of 8 electrons (full s and p subshells); atoms with full outer shells do not bond.'
+      body: 'Two atoms form a chemical bond when coming together lowers their energy, because each nucleus attracts both electrons. Atoms with already full outer shells (2 in the first shell, 8 in the next) do not form bonds.'
     },
     {
       heading: 'Two Kinds of Bond',
-      body: 'When electronegativities differ greatly, an electron transfers and the opposite ions attract strongly (an ionic bond). When they are similar, atoms share electron pairs (a single, double, or triple covalent bond). Ionic bonds hold solids together much more strongly than separate covalent molecules.'
+      body: 'When electronegativities differ greatly, electrons transfer and opposite ions attract strongly (an ionic bond). When they are similar, atoms share one, two, or three electron pairs (a single, double, or triple covalent bond).'
     },
     {
       heading: 'Next',
-      body: 'The next bench tests solids: which conduct, which melt easily and which break.'
+      body: 'Billions of these bonds build solid materials. The next bench asks which solids conduct electricity, which melt easily, and which shatter.'
     }
   ]
 };

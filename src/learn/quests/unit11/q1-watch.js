@@ -63,7 +63,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'A reaction turns starting substances into products. The vertical axis shows how much product has formed, and the horizontal axis shows time.'
     },
-    prompt: 'When two reactions make the same total product, how does the faster one\'s graph look different?',
+    prompt: 'Predict: When two reactions make the same total product, how does the faster one\'s graph look different?',
     widget,
     table: rateTable({
       pieces: [

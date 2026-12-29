@@ -59,4 +59,17 @@ export default async function check(q6, { TABLE, same, holds, rig }) {
     same(read(end(6)).counts, EL.groundConfig(18), 'unit02/q6-filling stage 7 (chloride)');
     holds(read(miss(6)).total === 17, 'unit02/q6-filling stage 7: the miss is not the neutral atom');
   }
+  // 8. sodium ion (Na+): ten electrons, neon's configuration; miss is neutral sodium (11)
+  {
+    same(read(end(7)).counts, EL.groundConfig(10), 'unit02/q6-filling stage 8 (sodium ion)');
+    holds(read(miss(7)).total === 11, 'unit02/q6-filling stage 8: the miss is not neutral sodium');
+  }
+  // 9 & 10. chromium and copper exceptions
+  {
+    const cr = read(end(8));
+    same([cr.counts['4s'], cr.counts['3d']], [1, 5], 'unit02/q6-filling stage 9 (chromium)');
+    holds(cr.ruleHolds, 'unit02/q6-filling stage 9: chromium spins do not satisfy Hund\'s rule');
+    const cu = read(end(9));
+    same([cu.counts['4s'], cu.counts['3d']], [1, 10], 'unit02/q6-filling stage 10 (copper)');
+  }
 }

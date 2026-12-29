@@ -74,7 +74,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['one', 'two', 'same'] },
     // A PREDICT STAGE: the stacks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Carbon can burn to $\\ce{CO2}$ in one step or via $\\ce{CO}$ in two steps: which route releases more total heat?',
+    prompt: 'Predict: Carbon can burn to $\\ce{CO2}$ in one step or via $\\ce{CO}$ in two steps: which route releases more total heat?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

@@ -13,7 +13,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Atoms, Elements and Mixtures",
     "fromId": "tallow-clerk",
     "fromName": "Tomas Ilve",
-    "fromRole": "Assay clerk",
+    "fromRole": "Lab clerk",
     "subject": "My job is safe"
   },
   {
@@ -376,7 +376,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Real Gases",
     "fromId": "bellows-courier",
     "fromName": "Lennart Voss",
-    "fromRole": "Skiff pilot",
+    "fromRole": "Cargo pilot",
     "subject": "Valley drop went smooth"
   },
   {
@@ -388,7 +388,7 @@ export const INBOX_INDEX = Object.freeze([
     "fromId": "bellows-master",
     "fromName": "Odile Farrow",
     "fromRole": "Deck master",
-    "subject": "Everyone is breathing easy tonight"
+    "subject": "Towns below are warm tonight"
   },
   {
     "id": "unit05/q1-flow",
@@ -476,7 +476,7 @@ export const INBOX_INDEX = Object.freeze([
     "fromId": "ember-warden",
     "fromName": "Agnes Thorne",
     "fromRole": "Shelter warden",
-    "subject": "Warm roofs, heavy thoughts"
+    "subject": "Warm roofs, mixed feelings"
   },
   {
     "id": "unit06/q1-states",
@@ -486,7 +486,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "States of Matter",
     "fromId": "mirrowen-barge",
     "fromName": "Pim Doorn",
-    "fromRole": "Bargeman",
+    "fromRole": "Boatman",
     "subject": "My boat is still solid wood"
   },
   {
@@ -596,7 +596,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Balancing Equations",
     "fromId": "kettle-assayer",
     "fromName": "Hana Ostrova",
-    "fromRole": "Assayer",
+    "fromRole": "Lab tester",
     "subject": "They accepted my backup notes"
   },
   {
@@ -608,7 +608,7 @@ export const INBOX_INDEX = Object.freeze([
     "fromId": "kettle-furnace",
     "fromName": "Toma Grieg",
     "fromRole": "Furnace hand",
-    "subject": "Yellow runoff is safely sealed"
+    "subject": "Found out what turned the water yellow"
   },
   {
     "id": "unit07/q6-stoich",
@@ -640,7 +640,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Hard–Soft Ions",
     "fromId": "kettle-assayer",
     "fromName": "Hana Ostrova",
-    "fromRole": "Assayer",
+    "fromRole": "Lab tester",
     "subject": "Saved the mixed metal batch"
   },
   {
@@ -817,7 +817,7 @@ export const INBOX_INDEX = Object.freeze([
     "fromId": "verdigris-medic",
     "fromName": "Rhea Lund",
     "fromRole": "Fort medic",
-    "subject": "Every barrel is labeled honestly"
+    "subject": "Every barrel is labeled accurately"
   },
   {
     "id": "unit09/q6-titrate",
@@ -868,7 +868,7 @@ export const INBOX_INDEX = Object.freeze([
     "questKey": "unit10/q1-halves",
     "worldId": "unit10",
     "worldName": "Brinewire",
-    "questTitle": "Half-Reactions",
+    "questTitle": "Oxidation & Redox",
     "fromId": "brinewire-lineman",
     "fromName": "Dorian Platt",
     "fromRole": "Lineman",
@@ -879,7 +879,7 @@ export const INBOX_INDEX = Object.freeze([
     "questKey": "unit10/q2-activity",
     "worldId": "unit10",
     "worldName": "Brinewire",
-    "questTitle": "Activity Series",
+    "questTitle": "Balancing Redox",
     "fromId": "brinewire-pools",
     "fromName": "Wendel Graf",
     "fromRole": "Pool keeper",
@@ -890,7 +890,7 @@ export const INBOX_INDEX = Object.freeze([
     "questKey": "unit10/q3-galvanic",
     "worldId": "unit10",
     "worldName": "Brinewire",
-    "questTitle": "Galvanic Cells",
+    "questTitle": "Activity & Galvanic",
     "fromId": "brinewire-cells",
     "fromName": "Arun Sethi",
     "fromRole": "Cell technician",
@@ -1025,7 +1025,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "The d-Block",
     "fromId": "lodestone-assay",
     "fromName": "Saskia Imre",
-    "fromRole": "Ore assayer",
+    "fromRole": "Ore tester",
     "subject": "The truck left on time"
   },
   {
@@ -1036,7 +1036,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Oxidation States",
     "fromId": "lodestone-tally",
     "fromName": "Remy Osei",
-    "fromRole": "Drum tallyman",
+    "fromRole": "Shipping clerk",
     "subject": "My retirement savings are safe"
   },
   {
@@ -1103,7 +1103,7 @@ export const INBOX_INDEX = Object.freeze([
     "fromId": "thornmere-guide",
     "fromName": "Morwen Ashby",
     "fromRole": "Swamp guide",
-    "subject": "Folk stopped fearing shadows"
+    "subject": "People stopped fearing shadows"
   },
   {
     "id": "unit13/s2-nucleophiles",
@@ -1168,7 +1168,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Biochemistry",
     "fromId": "thornmere-medic",
     "fromName": "Tamsin Orr",
-    "fromRole": "Outpost medic",
+    "fromRole": "Camp medic",
     "subject": "The clinic felt calm tonight"
   },
   {

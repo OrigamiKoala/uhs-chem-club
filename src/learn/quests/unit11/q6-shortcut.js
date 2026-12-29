@@ -63,7 +63,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Reactants are the starting substances. An added substance like this yellow dust that speeds up a reaction is called a catalyst.'
     },
-    prompt: 'What is the yellow dust doing to speed up the burn?',
+    prompt: 'Predict: What is the yellow dust doing to speed up the burn?',
     widget,
     table: rateTable({
       pieces: [

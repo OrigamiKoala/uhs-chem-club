@@ -108,7 +108,7 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
 .ch-sheet-table { position: absolute; inset: 40px 34px 48px 44px; /* set again from the sheet's own size, `spectrum.js` */ overflow: auto; color: var(--plate-300); font-size: var(--fs-caption); columns: 260px 3; column-gap: 1.6rem; }
 .ch-sheet-table table { width: 100%; border-collapse: collapse; break-inside: avoid; margin-bottom: 0.7rem; }
 .ch-sheet-table caption { text-align: left; font-weight: 700; padding-bottom: 2px; }
-.ch-sheet-table td { padding: 2px 0; border-top: 1px solid rgba(124, 104, 66, 0.45); vertical-align: top; line-height: 1.35; }
+.ch-sheet-table td { padding: 2px 0; border-top: 1px solid var(--border-durasteel); vertical-align: top; line-height: 1.35; }
 .ch-sheet-table td:last-child { padding-left: 0.8rem; text-align: right; white-space: nowrap; }
 .ch-sheet-table .katex { color: inherit; }
 .ch-sheet-table.is-short { columns: 1; font-size: var(--fs-detail); }

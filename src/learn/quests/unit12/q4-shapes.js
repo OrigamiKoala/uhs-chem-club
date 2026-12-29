@@ -133,7 +133,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['g-1', 'g-2', 'g-6'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Molecules with the same atoms arranged differently are called isomers. Two models are the same isomer if rotating or flipping one makes it match the other.' },
-    prompt: 'How many different ways can two $\\ce{NH3}$ and two $\\ce{Cl-}$ be arranged in a flat square around $\\ce{Pt^{2+}}$?',
+    prompt: 'Predict: How many different ways can two $\\ce{NH3}$ and two $\\ce{Cl-}$ be arranged in a flat square around $\\ce{Pt^{2+}}$?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

@@ -43,8 +43,9 @@ export const VOCABULARY = [
   { term: /\boctahedral\b/i, introducedAt: 7 },
   { term: /\bbent\b/i, introducedAt: 6 },
   { term: /\btrigonal pyramidal\b/i, introducedAt: 5 },
-  { term: /\btetrahedral\b/i, introducedAt: 3 },
-  { term: /\bvsepr\b/i, introducedAt: 3 },
+  { term: /\btetrahedral\b/i, introducedAt: 4 },
+  { term: /\bvsepr\b/i, introducedAt: 4 },
+  { term: /\btrigonal planar\b/i, introducedAt: 2 },
   { term: /\blinear\b/i, introducedAt: 1 },
   { term: /\b(?:electron )?domains?\b/i, introducedAt: 1 }
 ];
@@ -122,12 +123,18 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Electron Domains', body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.' },
-        { title: 'The Pairs', body: 'Each domain holds a pair of electrons: the white dots on each bond, or the two inside a lone pair. The grey arcs show neighbouring pairs repelling each other, thicker where the repulsion is stronger.' }
+        {
+          title: 'From Flat Drawings to 3D',
+          body: 'Lewis structures show bonding, not real 3D angles. Around the central atom (the atom in the middle), each single, double, or triple bond counts as 1 electron domain, and each lone pair counts as 1 domain.'
+        },
+        {
+          title: 'Repulsion Sets the Angle',
+          body: 'Negative domains repel each other to spread as far apart as possible, shown by gray arcs. Attach both bonds from the tray, then click an outer atom, the center, and the other outer atom.'
+        }
       ],
-      body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.'
+      body: 'An electron domain is a bond (single, double, or triple) or a lone pair on the central atom. Domains repel each other to spread as far apart as they can.'
     },
-    prompt: 'What is the angle between two electron domains?',
+    prompt: 'What is the angle (in degrees) between two electron domains?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
     table: hubTable({ sym: 'A', arms: bonds(2) }),
@@ -149,75 +156,83 @@ export const STAGES = [
     reward: {
       log: 'Two domains settle opposite.',
       title: 'Linear',
-      body: '180°: the two domains point in opposite directions, as far apart as they can be. This shape is linear.',
+      body: '$180^\\circ$: the two domains point in opposite directions, as far apart as possible. This shape is linear, as in $\\ce{CO2}$ (where each double bond is one domain).',
       model: { type: 'shape', mol: 'CO2', angleLabel: '180°', caption: '$\\ce{CO2}$ · Linear ($180^\\circ$)' }
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
-  predictStage({
-    key: QUEST_KEY,
-    title: 'Four Domains',
-    prompt: 'How do four electron domains arrange themselves around a central atom?',
-    cards: GUESSES,
-    hints: [
-      'Drag one of the three 3D models into the slot.',
-      'Domains repel each other in 3D space, not just on a flat sheet.',
-      'Predictions are never graded, so pick the model you think is most likely.'
-    ],
-    reward: {
-      title: 'Prediction Recorded',
-      body: 'The next stage attaches four bonds to a central atom, one at a time.'
-    }
-  }),
-
-  /* ---------------------------------------------------------------- 3 */
   {
-    title: 'Leaving the Plane',
-    briefing: { speaker: SPEAKER, body: 'Three electron domains lie flat, 120° apart (trigonal planar). Attach the four bonds one at a time and watch how the fourth changes the shape.' },
-    get prompt() {
-      return testPrompt(QUEST_KEY, GUESSES, 'what is the angle between any two of four electron domains?');
+    title: 'Three Domains',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Two domains settled $180^\\circ$ apart in a straight line. Now attach three bonds to the central atom and measure how far apart they spread.'
     },
+    prompt: 'What is the angle between any two of three electron domains?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
-    table: hubTable({ sym: 'A', arms: bonds(4), roomy: true }),
+    table: hubTable({ sym: 'A', arms: bonds(3) }),
     hints: [
-      'Attach the bonds one at a time, rotate the 3D view with the joystick, and click three atoms (outer, center, outer) to measure the angle.',
-      'Compare the flat three-bond model with the model after the fourth bond is attached.',
-      'Four flat domains would be 90° apart, so check whether spreading into 3D lets them get farther apart.'
+      'Attach all three bonds to the central atom, then click an outer atom, the center, and another outer atom to read the angle.',
+      'Notice whether the three bonds stay in one flat plane when you rotate the 3D view.',
+      'Three equal domains split a full $360^\\circ$ circle evenly around the center.'
     ],
     check(state) {
       const t = state.table;
       const r = hubRead(t, 'hub');
       const v = entryNumber(t, 'angle');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: unread };
-      if (r.n !== 4) return { ok: false, msg: 'All four bonds are not attached to the central atom yet.' };
+      if (r.n !== 3) return { ok: false, msg: 'All three bonds are not attached to the central atom yet.' };
       const real = angleBetween(r.plan, 0, 1);
       if (near(v, real, ANGLE_TOL)) return { ok: true };
       return { ok: false, msg: off(v) };
     },
-    get reward() {
-      return {
-        log: 'Two and three domains lie flat; four do not.',
-        title: 'Tetrahedral',
-        body: `${verdictLine(QUEST_KEY, 'solid')}109.5°, wider than 90° in a flat cross. This shape is tetrahedral, and the rule that domains spread as far apart as possible is VSEPR (valence shell electron pair repulsion).`,
-        model: { type: 'shape', mol: 'CH4', angleLabel: '109.5°', caption: '4 domains · Tetrahedral (109.5°)' }
-      };
+    reward: {
+      log: 'Three domains form a flat triangle.',
+      title: 'Trigonal Planar',
+      body: '$120^\\circ$: three domains lie in a flat triangle, as far apart as possible. This shape is trigonal planar, as in $\\ce{BF3}$.',
+      model: { type: 'shape', mol: 'BF3', angleLabel: '120°', caption: '$\\ce{BF3}$ · Trigonal planar ($120^\\circ$)' }
     }
   },
+
+  /* ---------------------------------------------------------------- 3 */
+  predictStage({
+    key: QUEST_KEY,
+    title: 'Four Domains',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Both two domains ($180^\\circ$) and three domains ($120^\\circ$) lie flat in one plane. Now predict how four domains arrange themselves in 3D space.'
+    },
+    prompt: 'Predict: How do four electron domains arrange themselves around a central atom?',
+    cards: GUESSES,
+    hints: [
+      'If four domains stayed flat in a cross, neighboring domains would be $90^\\circ$ apart.',
+      'Think about whether tilting into three dimensions lets the four domains get farther than $90^\\circ$ apart.',
+      'All four domains repel each other equally, so compare the three models for equal spacing.'
+    ],
+    reward: {
+      title: 'Prediction Recorded',
+      body: 'The next stage builds methane ($\\ce{CH4}$) with four bonds around carbon.'
+    }
+  }),
 
   /* ---------------------------------------------------------------- 4 */
   {
     title: 'Methane',
-    briefing: { speaker: SPEAKER, body: 'Methane, $\\ce{CH4}$, has four single bonds and no lone pairs on carbon. Build methane and measure the angle between any two hydrogen atoms.' },
-    prompt: 'What is the H–C–H bond angle in methane, $\\ce{CH4}$?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Test your prediction with methane ($\\ce{CH4}$), which has four single bonds and no lone pairs on carbon. Attach all four hydrogens and measure the H–C–H bond angle.'
+    },
+    get prompt() {
+      return testPrompt(QUEST_KEY, GUESSES, 'what is the H–C–H bond angle in methane, $\\ce{CH4}$?');
+    },
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
     table: hubTable({ sym: 'C', label: 'Carbon', arms: [A('h1', 'H'), A('h2', 'H'), A('h3', 'H'), A('h4', 'H')], roomy: true }),
     hints: [
-      'Attach all four hydrogen atoms to carbon, then click H, C, and another H to measure the H–C–H bond angle.',
-      'All four domains around carbon are identical C–H bonds, with no lone pairs.',
-      'Four equal domains spread as far apart as they can in three dimensions, not in a flat square.'
+      'Attach all four hydrogen atoms to carbon, rotate the 3D view, then click H, C, and another H to read the angle.',
+      'Compare the four-bond 3D model with what a flat cross ($90^\\circ$) would give.',
+      'Four identical domains spread into three dimensions to reach a wider angle than $90^\\circ$.'
     ],
     check(state) {
       const t = state.table;
@@ -229,19 +244,34 @@ export const STAGES = [
       if (near(v, real, ANGLE_TOL)) return { ok: true };
       return { ok: false, msg: off(v) };
     },
-    reward: {
-      log: 'Methane: four bonds, 109.5°.',
-      title: 'Methane (109.5°)',
-      body: '109.5°: with four identical C–H bonds and zero lone pairs, methane is a symmetric tetrahedron. Watch how this angle changes as bonds are replaced by lone pairs.',
-      model: { type: 'shape', mol: 'CH4', angleLabel: '109.5°', caption: '$\\ce{CH4}$ · Tetrahedral ($109.5^\\circ$)' }
+    get reward() {
+      return {
+        log: 'Methane: four bonds, 109.5°.',
+        title: 'Tetrahedral',
+        body: `${verdictLine(QUEST_KEY, 'solid')}$109.5^\\circ$, wider than $90^\\circ$ in a flat cross. This shape is tetrahedral, and the rule that domains spread as far apart as possible is VSEPR (valence shell electron pair repulsion).`,
+        model: { type: 'shape', mol: 'CH4', angleLabel: '109.5°', caption: '$\\ce{CH4}$ · Tetrahedral ($109.5^\\circ$)' }
+      };
     }
   },
 
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'A Lone Pair',
-    briefing: { speaker: SPEAKER, body: 'A molecule\'s shape is named only from its atoms. A lone pair still counts as an electron domain, even though it has no atom attached.' },
-    prompt: 'How do ammonia\'s three hydrogen atoms arrange around nitrogen with one lone pair?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Shape Comes From the Atoms',
+          body: 'Ammonia ($\\ce{NH3}$) also has four electron domains, except one is a lone pair. A lone pair counts as a domain, though a molecule\'s shape name describes only its bonded atoms.'
+        },
+        {
+          title: 'Why Lone Pairs Repel Harder',
+          body: 'A bond\'s electrons are pulled between two nuclei, while a lone pair is held by only one nucleus and spreads wider. That makes a lone pair repel neighboring bonds more strongly.'
+        }
+      ],
+      body: 'A lone pair counts as an electron domain, though molecular shape is named only from the bonded atoms. Held by only one nucleus, a lone pair spreads wider and repels bonds more strongly.'
+    },
+    prompt: 'Build ammonia ($\\ce{NH3}$) with its three bonds to hydrogen and one lone pair.',
     widget: { type: 'table', label: 'The bench' },
     table: hubTable({ sym: 'N', label: 'Nitrogen', arms: [A('h1', 'H'), A('h2', 'H'), A('h3', 'H'), L('l1')], gauge: true }),
     hints: [
@@ -266,6 +296,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   {
     title: 'Two Lone Pairs',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'In ammonia, one lone pair narrowed the bond angle from $109.5^\\circ$ to $107^\\circ$. Water ($\\ce{H2O}$) replaces a second bond with a second lone pair.'
+    },
     prompt: 'What is the H–O–H bond angle in water?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
@@ -297,6 +331,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   {
     title: 'Six Domains',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'On Bench 4, atoms in period 3 and lower could hold more than 8 electrons (expanded octets), allowing 5 or 6 domains. Start with six, because all six positions are identical.'
+    },
     prompt: 'What is the angle between neighboring electron domains when there are six?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
@@ -327,6 +365,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   {
     title: 'Four Bonds, Two Lone Pairs',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Now replace two of the six bonds with lone pairs. Because lone pairs repel more strongly than bonds, watch where they settle among the six positions.'
+    },
     prompt: 'With four bonds and two lone pairs around a central atom, what is the angle between neighboring bonds?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
@@ -357,14 +399,18 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 9 */
   {
     title: 'Five Domains',
-    prompt: 'With five electron domains, three form a flat ring: what is the angle between two domains in that ring?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Unlike four or six domains, five domains cannot all share identical positions. Attach all five bonds to see the two kinds of positions they form.'
+    },
+    prompt: 'When five electron domains put three in a flat triangle, what is the angle between two domains in that triangle?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
     table: hubTable({ sym: 'A', arms: bonds(5), roomy: true }),
     hints: [
-      'Attach all five bonds, rotate with the joystick until you see the flat ring of three, and click an atom in that ring, the center, and another ring atom.',
-      'Compare the angle between two bonds in the ring with the angle between a ring bond and one of the top or bottom bonds.',
-      'Five domains cannot all be equivalent: three form a flat ring around the middle, and two sit directly above and below it.'
+      'Attach all five bonds, rotate with the joystick until you see the flat triangle of three, and click an atom in that triangle, the center, and another triangle atom.',
+      'Compare the angle between two bonds in the triangle with the angle between a triangle bond and one of the top or bottom bonds.',
+      'Five domains cannot all be equivalent: three form a flat triangle around the middle, and two sit directly above and below it.'
     ],
     check(state) {
       const t = state.table;
@@ -375,13 +421,13 @@ export const STAGES = [
       const angles = bondAngles(r.plan);
       const middle = angles[Math.floor(angles.length / 2)];
       if (near(v, middle, ANGLE_TOL)) return { ok: true };
-      if (angles.some(x => near(v, x, ANGLE_TOL))) return { ok: false, msg: `${v}° is an angle on this model, but not between two bonds in the flat ring.` };
+      if (angles.some(x => near(v, x, ANGLE_TOL))) return { ok: false, msg: `${v}° is an angle on this model, but not between two bonds in the flat triangle.` };
       return { ok: false, msg: `No two bonds on the model are ${v}° apart.` };
     },
     reward: {
       log: 'Five domains make two kinds of position.',
       title: 'Trigonal Bipyramidal',
-      body: '$120^\\circ$ between domains in the flat ring, and $90^\\circ$ to the two domains above and below it. This shape is trigonal bipyramidal, as in phosphorus pentachloride ($\\ce{PCl5}$).',
+      body: '$120^\\circ$ between domains in the flat triangle, and $90^\\circ$ to the two domains above and below it. This shape is trigonal bipyramidal, as in phosphorus pentachloride ($\\ce{PCl5}$).',
       model: { type: 'shape', mol: 'PCl5', angleLabel: '120° / 90°', caption: '$\\ce{PCl5}$ · Trigonal bipyramidal ($90^\\circ$, $120^\\circ$, $180^\\circ$)' }
     }
   },
@@ -389,14 +435,18 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 10 */
   {
     title: 'Two Bonds, Three Lone Pairs',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Now place three lone pairs among five electron domains. Compare the flat triangle positions ($120^\\circ$ apart) with the two opposite pole positions ($90^\\circ$ from the triangle).'
+    },
     prompt: 'With two bonds and three lone pairs around a central atom, what is the angle between the two bonds?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
     table: hubTable({ sym: 'A', arms: [...bonds(2), L('l1'), L('l2'), L('l3')], roomy: true }),
     hints: [
       'Attach the two bonds and three lone pairs, rotate with the joystick, and click a bonded atom, the center, and the other bonded atom.',
-      'Compare where the three lone pairs settled with the ring and top/bottom positions from the last stage.',
-      'Lone pairs repel more than bonds, so ask which positions give the three lone pairs the most space; in the flat ring, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
+      'Compare where the three lone pairs settled with the triangle and top/bottom positions from the last stage.',
+      'Lone pairs repel more than bonds, so ask which positions give the three lone pairs the most space; in the flat triangle, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
     ],
     check(state) {
       const t = state.table;
@@ -412,7 +462,7 @@ export const STAGES = [
     reward: {
       log: 'Three lone pairs leave the two atoms opposite.',
       title: 'Linear, From Five Domains',
-      body: '$180^\\circ$: the three lone pairs take the flat ring where they are farthest apart, leaving the two bonds pointing opposite ways in a straight line (linear), as in $\\ce{XeF2}$.',
+      body: '$180^\\circ$: the three lone pairs take the flat triangle where they are farthest apart, leaving the two bonds pointing opposite ways in a straight line (linear), as in $\\ce{XeF2}$.',
       model: { type: 'shape', mol: 'XeF2', angleLabel: '180°', caption: '$\\ce{XeF2}$ · Linear ($180^\\circ$)' }
     }
   },
@@ -420,6 +470,36 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 11 */
   {
     title: 'Count the Domains',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Finding Domains From Valence Electrons',
+          body: 'To predict a molecule\'s shape without a model, count each bond (single, double, or triple = 1) and each lone pair on the central atom. Here $e^-$ means electrons.'
+        },
+        {
+          title: 'A Worked Example',
+          body: 'For neutral single-bonded molecules, any leftover valence electrons on the central atom form lone pairs. Here is ammonia ($\\ce{NH3}$):',
+          worked: {
+            find: 'the number of electron domains around nitrogen in $\\ce{NH3}$',
+            steps: [
+              { tex: '\\text{leftover on N} = \\hl{5} - \\hl{3} = \\hl{2\\text{ e}^-}', say: 'Nitrogen brings 5 valence electrons and uses 3 of them in single bonds to hydrogen.' },
+              { tex: '\\text{lone pairs} = \\frac{\\hl{2}}{2} = \\hl{1}', say: 'Two leftover electrons make 1 lone pair on nitrogen.' },
+              { tex: '\\text{domains} = \\hl{3\\text{ bonds}} + \\hl{1\\text{ lone pair}} = \\hl{4}', say: 'Each bond and each lone pair counts as 1 domain, giving 4 domains total.' }
+            ]
+          }
+        }
+      ],
+      body: 'Count each bond (single, double, or triple) as 1 domain and each lone pair of leftover valence electrons on the central atom as 1 domain. Here is the example for $\\ce{NH3}$:',
+      worked: {
+        find: 'the number of electron domains around nitrogen in $\\ce{NH3}$',
+        steps: [
+          { tex: '\\text{leftover on N} = \\hl{5} - \\hl{3} = \\hl{2\\text{ e}^-}', say: 'Nitrogen brings 5 valence electrons and uses 3 of them in single bonds to hydrogen.' },
+          { tex: '\\text{lone pairs} = \\frac{\\hl{2}}{2} = \\hl{1}', say: 'Two leftover electrons make 1 lone pair on nitrogen.' },
+          { tex: '\\text{domains} = \\hl{3\\text{ bonds}} + \\hl{1\\text{ lone pair}} = \\hl{4}', say: 'Each bond and each lone pair counts as 1 domain, giving 4 domains total.' }
+        ]
+      }
+    },
     prompt: 'How many electron domains surround the sulfur atom in $\\ce{SF4}$?',
     widget: { type: 'table', label: 'The bench' },
     entry: DOMAIN_ENTRY,
@@ -440,14 +520,21 @@ export const STAGES = [
       const n = planDomains(RIG_MOLECULES.SF4.arms).n;
       if (v === n) return { ok: true };
       return v === 4
-        ? { ok: false, msg: 'Four counts only the bonds: two of sulfur\'s six valence electrons form a lone pair.' }
+        ? { ok: false, msg: 'Four counts only the bonds to fluorine: check how many of sulfur\'s six valence electrons are left over.' }
         : { ok: false, msg: `${v} is not the total number of bonds and lone pairs on sulfur.` };
     },
     reward: {
       log: 'Four bonds and one lone pair make five domains.',
       title: 'Counting Domains',
-      body: 'Four bonds use four of sulfur\'s six valence electrons, and the remaining two form a lone pair: five electron domains.',
-      model: { type: 'shape', mol: 'SF4', angleLabel: '90° / 120°', caption: '$\\ce{SF4}$ · 5 domains (Seesaw)' },
+      body: 'Four bonds use four of sulfur\'s six valence electrons, and the remaining two form a lone pair: five electron domains (seesaw shape).',
+      math: {
+        find: 'the number of electron domains around sulfur in $\\ce{SF4}$',
+        steps: [
+          { tex: '\\text{leftover on S} = \\hl{6} - \\hl{4} = \\hl{2\\text{ e}^-}', say: 'Sulfur is in column 16 (6 valence electrons) and uses 4 in single bonds to fluorine.' },
+          { tex: '\\text{lone pairs} = \\frac{\\hl{2}}{2} = \\hl{1}', say: 'Those 2 leftover electrons form 1 lone pair on sulfur.' },
+          { tex: '\\text{domains} = \\hl{4\\text{ bonds}} + \\hl{1\\text{ lone pair}} = \\hl{5}', say: 'Four bonds plus one lone pair give 5 electron domains.' }
+        ]
+      },
       last: true
     }
   }
@@ -488,8 +575,8 @@ const guess = id => ({ place: { piece: id, to: 'slot:guess' } });
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
 export const SOLUTIONS = [
   [...on('a1', 'a2'), typeAng(180)],
+  [...on('a1', 'a2', 'a3'), typeAng(120)],
   [guess('solid')],
-  [...on('a1', 'a2', 'a3', 'a4'), typeAng(109.5)],
   [...on('h1', 'h2', 'h3', 'h4'), typeAng(109.5)],
   [...on('h1', 'h2', 'h3', 'l1')],
   [...on('h1', 'h2', 'l1', 'l2'), typeAng(104.5)],
@@ -503,8 +590,8 @@ export const SOLUTIONS = [
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
   [...on('a1', 'a2'), typeAng(120)],
+  [...on('a1', 'a2', 'a3'), typeAng(90)],
   [],
-  [...on('a1', 'a2', 'a3', 'a4'), typeAng(90)],
   [...on('h1', 'h2', 'h3', 'h4'), typeAng(90)],
   [...on('h1', 'h2', 'h3')],
   [...on('h1', 'h2', 'l1', 'l2'), typeAng(109.5)],

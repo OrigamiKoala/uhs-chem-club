@@ -153,7 +153,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give'] },
     predict: true,
     noTour: true,
-    prompt: 'When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is added to water, what will it do?',
+    prompt: 'Predict: When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is added to water, what will it do?',
     widget,
     table: phTable({
       pieces: [

@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Lineman',
     subject: 'Tower four feels solid again',
     body: [
-      'Knowing which way electrons move between bolted metals kept us from putting back the same bad brackets in salty fog. Every joint on tower four held firm under my climbing spikes today.',
-      'My two dogs met me at the door without me carrying a bandaged hand. Thanks.'
+      'Now we know which metal wears down first between bolted plates, so we won’t put the same bad brackets back in salt fog. Every joint on tower four held firm under my spikes today.',
+      'My two dogs met me at the door and I didn’t even need a bandage on my hand. Thanks.'
     ],
     signoff: 'Dorian Platt'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Pool keeper',
     subject: 'Everyone stopped muttering about magic mud',
     body: [
-      'Showing how metals swap places in salt water ended the wild talk about cursed mud turning my wrenches into copper. Folks calm down fast when you show honest chemistry instead of rumors.',
-      'Thank you for defending my grandmother’s old blue pools.'
+      'Your metal test ended the wild talk about cursed mud turning my wrenches into copper. People calm down fast once you show them what’s really happening in the water.',
+      'Thanks for sticking up for my grandma’s blue pools.'
     ],
     signoff: 'Wendel'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Cell technician',
     subject: 'Clinic backups are all green',
     body: [
-      'Rebuilding those galvanic cells put all six backup tanks back online before evening. My sister texted from night shift at the shore clinic saying the storm test passed without a single flicker in the hallway.',
-      'You lifted a huge knot straight off my chest tonight.'
+      'All six backup tanks are back online after we rebuilt those cells. My sister texted from the shore clinic saying the storm test passed without a single flicker in the hall.',
+      'You took a huge knot out of my chest tonight.'
     ],
     signoff: 'Arun Sethi'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Meter reader',
     subject: 'Town bills got fixed this morning',
     body: [
-      'Testing which metal pairs produced the strongest voltage proved where those cables bypassed our glass meters. The office refunded every coastal household before noon.',
-      'Three retirees waved smiling from their porches on my walk today. Thank you.'
+      'Your voltage test proved where those cables bypassed our meters. The office refunded every coastal household before noon.',
+      'Three retirees waved from their porches on my walk today. Thank you.'
     ],
     signoff: 'Noor'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Night patrol',
     subject: 'Radio held clear till sunrise',
     body: [
-      'Knowing why voltage drops as concentrations shift kept our patrol batteries steady straight through heavy fog and rain. Not a single dead moment calling back to Ilse all night.',
-      'My twisted ankle is wrapped snug and healing fine. Good knowing someone watches out for people walking dark boardwalks.'
+      'Now we know why voltage drops as batteries run down, so our patrol packs stayed strong through fog and rain. I didn’t lose Ilse once all night.',
+      'My twisted ankle is wrapped up and healing. Good knowing someone watches out for people on dark boardwalks.'
     ],
     signoff: 'Ambrose'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Grid supervisor',
     subject: 'Clinics have steady power again',
     body: [
-      'Seeing what electric current actually pulled from the salt pools let us cut their clamp loose cleanly without shocking anyone on the poles. Steady lights came back across all four coastal towns before dark.',
-      'The head nurse called personally to thank us. Thank you for keeping calm beside wet wire.'
+      'Once we knew how much current was pulling copper out of the salt pools, we cut their clamp loose without shocking anyone on the poles. All four coastal towns had steady power before dark.',
+      'The head nurse called personally to thank us. Thanks for keeping your cool around wet wire.'
     ],
     signoff: 'Ilse Varga'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Grid supervisor',
     subject: 'Bought pastries for the morning crew',
     body: [
-      'Every last stolen cable is off our lines and the Clamp is shut down. Seeing tons of pure copper plated out of public pools reminds me how hard those cut-off workers must be fighting to stay wired up.',
-      'Still, hospital fridges run cold and steady tonight because of you. Our whole coast sends thanks.'
+      'Every last stolen cable is off our lines and the Clamp is shut down. All that copper pulled from public pools makes you wonder how hard those cut-off workers are scrambling to keep their lights on.',
+      'Still, hospital fridges are cold and steady tonight because of you. Our whole coast sends thanks.'
     ],
     signoff: 'Ilse Varga and everyone at Brinewire'
   }

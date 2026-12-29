@@ -262,7 +262,7 @@ export const STAGES = [
     title: 'How Much Changes?',
     choice: { slot: 'guess', options: ['half', 'few', 'most', 'none'] },
     predict: true,
-    prompt: 'How much of 1.0 M $\\ce{N2O4}$ turns into $\\ce{NO2}$ when $K = 0.0059$ for $\\ce{N2O4 <=> 2 NO2}$?',
+    prompt: 'Predict: How much of 1.0 M $\\ce{N2O4}$ turns into $\\ce{NO2}$ when $K = 0.0059$ for $\\ce{N2O4 <=> 2 NO2}$?',
     widget,
     table: pansTable({
       pieces: [note('half', GUESS.half, { x: 24, y: 10 }), note('few', GUESS.few, { x: 70, y: 10 }), note('most', GUESS.most, { x: 24, y: 27 }), note('none', GUESS.none, { x: 70, y: 27 })],

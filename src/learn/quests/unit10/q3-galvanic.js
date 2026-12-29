@@ -7,7 +7,7 @@
  *   2  3D dip beakers + fixed rail: rank Zn, Fe, Pb, Cu from most to least ready to lose e⁻      -> activity series
  *   3  PREDICT: zinc gets coated in copper(II) solution; what happens with copper in zinc?
  *   4  TEST: dip copper into 3D zinc solution (one-way displacement confirmed)
- *   5  galvanic cell: wire alone dies quickly; test connectors to keep current flowing            -> salt bridge
+ *   5  galvanic cell: wire alone dies quickly; test connectors to keep current flowing            -> salt bridge, ampere
  *   6  anode & cathode: identify which strip loses atoms (oxidation) and which gains (reduction) -> anode, cathode, galvanic cell
  *   7  salt bridge ion flow: which way negative ions move when anode & cathode swap sides
  *   8  cell notation: write Zn | Zn²⁺ || Cu²⁺ | Cu on the fixed rail                             -> cell notation
@@ -22,7 +22,7 @@ import {
   cellTable, plaqueFixture, note, chip, pieceIn, dialValue
 } from '../../table/kits/cell.js';
 import { dipFixture, stripPiece, triedIn } from '../../table/kits/cell-dip.js';
-import { galvFixture, plotFixture, galvRead } from '../../table/kits/cell-galv.js';
+import { galvFixture, plotFixture, galvRead, toolPiece } from '../../table/kits/cell-galv.js';
 import { METALS, cellDirection, activityOrder, fmt } from '../../engine/celldata.js';
 import { dipWords, coated } from '../../engine/celldata-q2-activity.js';
 import {
@@ -40,6 +40,7 @@ export const meta = { stageCount: 8 };
 export const VOCABULARY = [
   { term: /\bdisplacement\b/i, introducedAt: 1 },
   { term: /\bactivity series\b/i, introducedAt: 2 },
+  { term: /\bamperes?\b/i, introducedAt: 5 },
   { term: /\bsalt bridges?\b/i, introducedAt: 5 },
   { term: /\banodes?\b/i, introducedAt: 6 },
   { term: /\bcathodes?\b/i, introducedAt: 6 },
@@ -87,6 +88,7 @@ const S7_OPTS = {
 
 const nm = id => METALS[id].name;
 const Nm = id => nm(id)[0].toUpperCase() + nm(id).slice(1);
+const lowerFirst = s => s.replace(/^[A-Z]/, c => c.toLowerCase());
 const solutionOf = id => `${METALS[id].ion} solution`;
 const bid = (metals, id) => `b${metals.indexOf(id)}`;
 const seatOf = (metals, id) => `slot:dip.${bid(metals, id)}`;
@@ -107,8 +109,6 @@ function dipLine(t, metals, stripId, ionId) {
   return res.coats.length ? `The ${nm(stripId)} strip got a ${dipWords(res)} coating in the ${solutionOf(ionId)}.` : `No coating formed on the ${nm(stripId)} strip in the ${solutionOf(ionId)}.`;
 }
 
-import { toolPiece } from '../../table/kits/cell-galv.js';
-
 /* ---------------------------------------------------------------- stages */
 
 export const STAGES = [
@@ -118,9 +118,19 @@ export const STAGES = [
     title: 'Metal Displacement',
     briefing: {
       speaker: SPEAKER,
-      body: 'Copper(II) solution is blue because of dissolved $\\ce{Cu^{2+}}$ ions. Drag a strip into a beaker to test for coating, then tap the winning beaker directly to select it.'
+      parts: [
+        {
+          title: 'Testing Metals Directly',
+          body: 'In Benches 1 and 2, you saw zinc give electrons to $\\ce{Cu^{2+}}$ ions. Now test which metals give electrons to which dissolved ions by dipping solid strips into solutions.'
+        },
+        {
+          title: 'Why a Coating Forms',
+          body: 'When a strip gives electrons to ions in solution, strip atoms dissolve while the solution\'s ions coat the strip as solid metal (displacement). Drag each strip into the beakers, then tap the matching beaker to select it.'
+        }
+      ],
+      body: 'When a metal strip gives electrons to ions in solution, the ions coat the strip as solid metal. Dip each strip into the beakers, then tap the matching beaker.'
     },
-    prompt: 'Dip the strips in the solutions: which beaker\'s ions take electrons from both other metals?',
+    prompt: 'Which beaker\'s ions take electrons from both other metal strips?',
     widget,
     table: (() => {
       const d = rack(S1_METALS, { x: 50, y: 34 }, { selectable: true });
@@ -132,8 +142,8 @@ export const STAGES = [
     })(),
     hints: [
       'Drag each metal strip directly into the 3D beakers, then lift it out to test the next beaker.',
-      'Watch which beaker leaves a solid coating on both of the other metal strips.',
-      'A metal strip gets coated when it loses electrons to the ions in that beaker, so tap the beaker that coated both.'
+      'Compare which beaker leaves a solid coating on both of the other metal strips.',
+      'A strip gets coated when it loses electrons to the beaker\'s ions, so tap the beaker that coated both.'
     ],
     check(state) {
       const t = state.table;
@@ -149,7 +159,7 @@ export const STAGES = [
       return {
         log: 'Silver ions coated both zinc and copper strips.',
         title: 'Displacement',
-        body: `Both ${nm(got[0])} and ${nm(got[1])} got coated in ${solutionOf(S1_ANSWER)}. Atoms from the strip dissolved as ions while silver took their place as solid metal: this is displacement.`
+        body: `Both ${nm(got[0])} and ${nm(got[1])} got coated in ${solutionOf(S1_ANSWER)}. Atoms from the strip dissolved while silver took their place as solid metal, which is called displacement.`
       };
     }
   },
@@ -160,7 +170,17 @@ export const STAGES = [
     title: 'The Activity Series',
     briefing: {
       speaker: SPEAKER,
-      body: 'A metal that loses electrons more easily will react and get coated in more solutions. Dip the strips to test them, then drag them onto the rail in order.'
+      parts: [
+        {
+          title: 'Ranking Four Metals',
+          body: 'In Stage 1, silver ions took electrons from both zinc and copper. Now compare four metal strips against each other\'s solutions to build an activity series—a ranking of metals by how readily they lose electrons.'
+        },
+        {
+          title: 'Reading the Coatings',
+          body: 'A metal that loses electrons more easily gets coated in more solutions. Dip the strips to test them, then drag them onto the rail from most ready to lose electrons to least.'
+        }
+      ],
+      body: 'A metal that loses electrons more easily gets coated in more solutions. Dip the strips to test them, then rank them on the rail.'
     },
     prompt: 'Rank zinc, iron, lead, and copper from most ready to lose electrons to least.',
     widget,
@@ -191,13 +211,13 @@ export const STAGES = [
       const a = order[k - 1].slice(2); const b = order[k].slice(2);
       const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', bid(S2_METALS, a), b);
       if (!res) return { ok: false, msg: `Dip the ${nm(b)} strip in the ${solutionOf(a)} to compare ${nm(a)} and ${nm(b)}.` };
-      return { ok: false, msg: `${Nm(a)} sits left of ${nm(b)}, but ${dipLine(t, S2_METALS, b, a)}` };
+      return { ok: false, msg: `${Nm(a)} sits left of ${nm(b)}, but ${lowerFirst(dipLine(t, S2_METALS, b, a))}` };
     },
     get reward() {
       return {
         log: 'The four metals fell into an exact order.',
         title: 'Activity Series',
-        body: `From most to least ready to lose electrons, the order is ${S2_WANT.map(nm).join(', ')}: this ranking is the activity series.`
+        body: `From most to least ready to lose electrons, the order is ${S2_WANT.map(nm).join(', ')}. This ranking is called the activity series.`
       };
     }
   },
@@ -208,7 +228,17 @@ export const STAGES = [
     title: 'Flipping the Pair',
     choice: { slot: 'guess', options: ['coat', 'none', 'dissolve', 'both'] },
     predict: true,
-    prompt: 'A zinc strip in copper(II) solution gets coated with copper, so what happens when you dip copper into zinc solution instead?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Reversing the Pair',
+          body: 'In Stage 2, zinc sat ahead of copper in the activity series because zinc gives up electrons more easily than copper. Before testing on the next stage, predict what happens if we swap the strip and the solution.'
+        }
+      ],
+      body: 'In Stage 2, zinc sat ahead of copper in the activity series because zinc gives up electrons more easily than copper. Before testing on the next stage, predict what happens if we swap the strip and the solution.'
+    },
+    prompt: 'Predict: If zinc gets coated in $\\ce{Cu^{2+}}$ solution, what happens when copper is dipped in $\\ce{Zn^{2+}}$ solution?',
     widget,
     table: cellTable({
       pieces: [
@@ -220,7 +250,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 106 }),
     hints: [
-      'Think about which of zinc and copper loses electrons more easily.',
+      'Recall the order of zinc and copper on your activity series from Stage 2.',
       'In the first beaker, zinc gave electrons to copper(II) ions.',
       'Consider whether copper can give electrons back to zinc ions in the reverse direction.'
     ],
@@ -245,7 +275,7 @@ export const STAGES = [
     id: 's4-test',
     title: 'One Way Only',
     choice: { slot: 'ans', options: ['coat', 'none', 'dissolve', 'both'] },
-    get prompt() { return guessLine('Dip the copper strip in zinc solution: what happens?', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('What happens to copper in $\\ce{Zn^{2+}}$ solution?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const d = rack(S4_METALS, { x: 40, y: 33 });
@@ -263,7 +293,7 @@ export const STAGES = [
     })(),
     hints: [
       'Drag the copper strip directly into the $\\ce{Zn^{2+}}$ beaker and watch both the 3D strip and the close-up.',
-      'Compare what happens to copper in $\\ce{Zn^{2+}}$ with what happens to zinc in $\\ce{Cu^{2+}}$.',
+      'Compare what happens to copper in $\\ce{Zn^{2+}}$ with what happened to zinc in $\\ce{Cu^{2+}}$.',
       'Because copper holds its electrons more tightly than zinc, $\\ce{Zn^{2+}}$ ions bounce off without reacting.'
     ],
     check(state) {
@@ -281,7 +311,7 @@ export const STAGES = [
       return {
         log: 'Copper did not react in zinc solution.',
         title: 'One Way Only',
-        body: `${verdict} happened to copper in zinc solution. Displacement runs one way only: a more active metal replaces ions of a less active one, never the reverse.`
+        body: `${verdict} happened to copper in zinc solution. Displacement runs one way only, because a more active metal replaces ions of a less active one, never the reverse.`
       };
     }
   },
@@ -292,7 +322,17 @@ export const STAGES = [
     title: 'Keep It Running',
     briefing: {
       speaker: SPEAKER,
-      body: 'Place zinc and copper in separate beakers joined by a wire to drive electrons through a circuit. With only a wire, charge builds up and current dies within seconds — test each piece between the beakers.'
+      parts: [
+        {
+          title: 'Making Electrons Flow in a Wire',
+          body: 'Separating a zinc strip in $\\ce{Zn^{2+}}$ solution and a copper strip in $\\ce{Cu^{2+}}$ solution, joined by a wire, forces electrons through the wire. That flow is electric current, measured in amperes (A).'
+        },
+        {
+          title: 'Why the Current Stops',
+          body: 'As electrons leave zinc, extra positive $\\ce{Zn^{2+}}$ builds up on the left while negative ions are left behind on the right, pulling electrons back and repelling incoming ones. Test each connector between the beakers to see which one keeps current steady.'
+        }
+      ],
+      body: 'Separating zinc and copper into two beakers joined by a wire drives electric current (measured in amperes, A), but charge builds up and stops it. Test each connector between the beakers to keep current steady.'
     },
     prompt: 'Which connector between the two beakers keeps the electric current flowing?',
     widget,
@@ -322,7 +362,7 @@ export const STAGES = [
     reward: {
       log: 'Only the salt tube kept the current steady.',
       title: 'Salt Bridge',
-      body: 'Current died in seconds until you added the salt tube. Its ions flow into both beakers to balance charge and complete the circuit: that is a salt bridge.'
+      body: 'Current stayed steady at 0.50 amperes (A) only with the salt tube. Its ions flow into both beakers to balance charge, forming a salt bridge.'
     }
   },
 
@@ -333,9 +373,19 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['znAnode', 'cuAnode', 'bothAnode', 'neither'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'In a galvanic cell, each metal strip is an electrode. Oxidation happens at the anode (atoms leave as ions), and reduction happens at the cathode (ions plate onto the strip as atoms).'
+      parts: [
+        {
+          title: 'Galvanic Cell',
+          body: 'Joining two half-cells (each beaker with its strip) using a wire and a salt tube (called a salt bridge) builds a galvanic cell. It uses a spontaneous reaction (one that runs on its own) to drive electric current.'
+        },
+        {
+          title: 'Anode and Cathode',
+          body: 'Each metal strip is an electrode. Oxidation happens at the anode (atoms leave as ions), and reduction happens at the cathode (ions plate onto the strip as atoms).'
+        }
+      ],
+      body: 'Each metal strip in a galvanic cell is an electrode. Oxidation happens at the anode, and reduction happens at the cathode.'
     },
-    prompt: 'Run the zinc–copper cell: which metal strip is the anode and which is the cathode?',
+    prompt: 'In this zinc–copper galvanic cell, which strip is the anode and which is the cathode?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 50 }, { ...S6, link: 'fixed', ammeter: false, windows: 'metal' });
@@ -381,6 +431,16 @@ export const STAGES = [
     id: 's7-ions',
     title: 'What the Salt Bridge Carries',
     choice: { slot: 'ans', options: ['anode', 'cathode', 'stay', 'wire'] },
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Balancing Charge Across the Bridge',
+          body: 'The salt bridge carries dissolved ions between the two beakers so neither builds up excess charge. Watch carefully which side is the anode, because zinc is now on the right.'
+        }
+      ],
+      body: 'The salt bridge carries dissolved ions between the two beakers so neither builds up excess charge. Watch carefully which side is the anode, because zinc is now on the right.'
+    },
     prompt: 'Toward which beaker do the negative ions in the salt bridge move while the cell runs?',
     widget,
     table: (() => {
@@ -398,7 +458,7 @@ export const STAGES = [
     })(),
     hints: [
       'Press "Run" and watch the ion counts in each beaker and the moving ions inside the salt bridge.',
-      'Check which beaker gains extra positive metal ions from its strip (note that zinc is on the right here).',
+      'Compare which beaker gains extra positive metal ions from its strip while the cell runs.',
       'Negative ions from the salt bridge move into the beaker gaining positive ions to keep charge balanced.'
     ],
     check(state) {
@@ -431,7 +491,17 @@ export const STAGES = [
     title: 'Cell Notation',
     briefing: {
       speaker: SPEAKER,
-      body: 'Cell notation writes a galvanic cell from anode (left) to cathode (right). Use one bar (`|`) between a solid and its ions, and two bars (`||`) for the salt bridge.'
+      parts: [
+        {
+          title: 'Shorthand for a Cell',
+          body: 'Instead of drawing two beakers every time, chemists use cell notation, listing the anode half on the left and the cathode half on the right.'
+        },
+        {
+          title: 'Bars as Boundaries',
+          body: 'One bar (`|`) separates a solid electrode from its ions, and two bars (`||`) stand for the salt bridge, with solids on the outside and ions next to `||`. For example, with magnesium as the anode and iron(II) ($\\ce{Fe^{2+}}$, the $+2$ ion) as the cathode, it is $\\ce{Mg | Mg^{2+} || Fe^{2+} | Fe}$.'
+        }
+      ],
+      body: 'Cell notation lists the anode half on the left, the cathode half on the right, one bar (`|`) between solid and ions, and two bars (`||`) for the salt bridge.'
     },
     prompt: 'How is the zinc–copper galvanic cell written in cell notation?',
     widget,
@@ -441,14 +511,14 @@ export const STAGES = [
       const at = Array.from({ length: 7 }, (_, i) => [15 + i * 20, 36]);
       return cellTable({
         pieces: order.map((k, i) => chip(`k${k}`, chips[k], { x: at[i][0], y: at[i][1] })),
-        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 75, y: 13 }, ['Zinc strip (anode) in $\\ce{Zn^{2+}}$ solution, copper strip (cathode) in $\\ce{Cu^{2+}}$ solution.', 'Order from anode on the left to cathode on the right.'], { w: 144 })],
+        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 75, y: 13 }, ['Zinc strip (anode) in $\\ce{Zn^{2+}}$ solution, copper strip (cathode) in $\\ce{Cu^{2+}}$ solution.'], { w: 144 })],
         zones: { rail: { at: { x: 75, y: 86 }, size: { w: 144, h: 12 }, first: 'Anode side', last: 'Cathode side', items: [], start: [], slots: 7 } }
       }, { w: 150, h: 98 });
     })(),
     hints: [
-      'Read the cell plaque and place the anode half-cell on the left end of the rail.',
+      'Read the cell plaque and place the anode half-cell tokens on the left end of the rail.',
       'Put the salt bridge symbol (`||`) in the middle between the two half-cells.',
-      'Write anode solid | anode ions || cathode ions | cathode solid.'
+      'Match the pattern of $\\ce{Mg | Mg^{2+} || Fe^{2+} | Fe}$ with solid metals on the outside and ions next to the salt bridge.'
     ],
     check(state) {
       const t = state.table;
@@ -464,7 +534,7 @@ export const STAGES = [
       return {
         log: 'The zinc–copper cell was written in cell notation.',
         title: 'Cell Notation',
-        body: `${notationText('zn', 'cu')} is cell notation: anode half on the left, cathode half on the right, and a double bar (||) for the salt bridge.`
+        body: `${notationText('zn', 'cu')} is cell notation, showing the anode half on the left, the cathode half on the right, and a double bar (||) for the salt bridge.`
       };
     }
   }
@@ -481,7 +551,7 @@ attachScenes(STAGES, {
 
 export const DEBRIEF = {
   title: 'Activity Series & Galvanic Cells',
-  body: 'A more active metal displaces ions of a less active one, never the reverse. Separating the two halves with a wire and salt bridge makes a galvanic cell: electrons flow from anode to cathode while bridge ions balance charge.'
+  body: 'A more active metal displaces ions of a less active one, never the reverse. Separating the two halves with a wire and salt bridge makes a galvanic cell, where electrons flow from anode to cathode while bridge ions balance charge.'
 };
 
 const dip = (metals, strip, ionId) => put(`s-${strip}`, seatOf(metals, ionId));

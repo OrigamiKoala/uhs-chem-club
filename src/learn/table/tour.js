@@ -33,16 +33,26 @@ const DIAL = {
  * `dials: false` means the text already covers the fixture's dials.
  */
 const FIXTURE = {
-  scope: { title: 'Microscope & Power', dials: false, text: 'The microscope magnifies whatever sample well it sits on. Drag it onto a sample well, then turn "Power" to zoom. Each step up shows a smaller part of the sample, larger.' },
+  scope: { title: 'Microscope & Power', dials: false, text: 'The microscope magnifies whatever sample well it sits on. Drag it onto a sample well, then turn "Power" to zoom. Each step up zooms in closer on a smaller spot.' },
   reader: { title: 'Balance', text: 'The balance measures the mass of a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
   beam: { title: 'Beam & detectors', text: 'The beam fires fast particles at a thin foil, and the detectors around it count where each one lands. Press "{run}" to fire a burst. The Ahead, Side and Back counts say how many went straight on, were nudged aside, or bounced back.' },
-  field: { title: 'Charged plates', text: 'Two charged plates, + on one side and − on the other. Drag particles onto the bed between them, then press "{run}". Watch which particles are pulled sideways and which go straight.' },
-  needle: { title: 'Charge meter', text: 'The charge meter adds up every charge on the atom: +1 for each proton, −1 for each electron. Watch it as you add or take away particles. A reading of zero means the charges cancel.' },
+  field: { title: 'Charged plates', text: 'Two charged plates, $+$ on one side and $-$ on the other. Drag particles onto the bed between them, then press "{run}". Watch which particles are pulled sideways and which go straight.' },
+  needle: {
+    title: 'Charge meter',
+    text: (f, t) => (Object.values(t.pieces || {}).some(p => p.kind === 'ion')
+      ? 'The charge meter adds up the charges of every ion card on the pad. A reading of zero means the charges cancel.'
+      : 'The charge meter adds up every charge on the atom: $+1$ for each proton, $-1$ for each electron. Watch it as you add or take away particles. A reading of zero means the charges cancel.')
+  },
   mass: { title: 'Mass counter', text: 'The mass counter counts 1 for each proton and each neutron; electrons are too light to count. Watch it as you add particles to the middle. Its reading is the total of protons and neutrons.' },
   tester: { title: 'Electron transfer test', text: 'The test brings a partner atom up to the {item} in its slot and shows what happens to the outer shell. Drag a {item} into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
   'cards:tester': { title: 'Electron transfer test', text: 'The test brings a partner atom up to the element on the card in its slot. Drag a card into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
   stamp: { title: 'Charge probe', dials: false, text: 'Set the "Protons" dial for the unmeasured card.' },
-  assay: { title: 'Mass spectrometer', text: 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample into the inlet, then press "{run}". Each bar is one mass, and its height is how many atoms had it.' },
+  assay: {
+    title: 'Mass spectrometer',
+    text: (f) => (f.dials?.pivot
+      ? 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample into the inlet, press "{run}", then slide "Pivot" until the beam lies level.'
+      : 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample into the inlet, then press "{run}". Each bar is one mass, and its height is how many atoms had it.')
+  },
   coder: { title: 'Element analyzer', dials: false, text: 'Pick a "Channel", then press "{run}" to read its element.' },
   balance: { title: 'Balance', text: 'Two pans on one beam. Drag items onto the pans. The beam lies level when both pans hold the same mass and dips on the heavier side.' },
   scale: { title: 'Balance', text: 'The balance measures the mass of whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
@@ -57,7 +67,7 @@ const PIECE = {
   dish: ['Sample wells', 'Each sample well holds one sample. Drag the microscope onto a sample well to look inside it.'],
   lens: ['Microscope', 'The microscope magnifies the sample well it sits on. Drag it onto a sample well, then turn its power up.'],
   cutter: ['Break bonds', 'This tool breaks every bond in the sample well it is laid on. Drag it onto a sample well. Compare the picture before and after to see what came apart.'],
-  atom: ['Atoms', 'Loose atoms to build with. Drag one atom onto another to join them with a bond; tap a bond to break it.'],
+  atom: ['Atoms', (p, t) => (t.fixtures?.reader ? 'Loose atoms to weigh and sort. Drag an atom into the balance slot to measure its mass, then place it in a tray.' : 'Loose atoms to build with. Drag one atom onto another to join them with a bond; tap a bond to break it.')],
   proton: ['Particles', 'Loose particles from the trays. Drag a particle onto the atom to add it, or off the atom to take it away. Watch the meters change as you do.'],
   neutron: null,
   electron: null,
@@ -67,7 +77,7 @@ const PIECE = {
   model: null,
   detector: ['Detectors', 'A detector counts every particle that lands on it.'],
   ion: ['Ion cards', 'Each card is one ion, with its charge printed on it. Drag cards onto the pad. The pad\'s meter adds the charges of every card on it.'],
-  element: ['Element cards', 'Each card is one element: its symbol, its atomic number (the number of protons) and its outer-shell electrons as dots. Drag a card to move it.'],
+  element: ['Element cards', (p, t) => (Object.values(t.pieces || {}).some(q => (q.props?.hide || []).includes('z')) ? 'Each card is one element: its symbol and its outer-shell electrons as dots. Drag a card to move it.' : 'Each card is one element: its symbol, its atomic number (the number of protons), its listed mass, and its outer-shell electrons as dots. Drag a card to move it.')],
   sample: ['Samples', 'Samples to test. Drag a sample into the inlet to run it.'],
   crate: ['Samples', 'Sealed samples of one substance, named on the label. Drag a sample onto a pan or the balance to measure its mass.'],
   token: null,
@@ -137,10 +147,10 @@ function fixtureStep(f, kitId, table) {
   const rawKey = typeof entry.key === 'function' ? entry.key(f, table) : entry.key;
   if (rawText == null || rawText === '') return null;
   const text = rawText
-    .replace('{run}', f.runLabel || 'Run')
-    .replace('{item}', 'sample')
-    .replace('{runSentence}', runSentence)
-    .replace('{counters}', '')
+    .replaceAll('{run}', f.runLabel || 'Run')
+    .replaceAll('{item}', 'sample')
+    .replaceAll('{runSentence}', runSentence)
+    .replaceAll('{counters}', '')
     .trim();
   return { title: rawTitle || f.label, text, ...(rawKey ? { key: rawKey } : {}) };
 }
@@ -225,6 +235,7 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
     if (kind === 'lens' && hasFixture('scope')) continue;
     if (kind === 'detector' && hasFixture('beam')) continue;
     if (kind === 'dish' && (hasFixture('scope') || hasFixture('cutter') || hasPiece('cutter') || !hasPiece('lens'))) continue;
+    if (kind === 'atom' && hasFixture('plate') && !hasFixture('scope') && !hasFixture('scale')) continue;
     if (kind === 'speck' && hasFixture('field')) continue;
     if (kind === 'sample' && (hasFixture('assay') || hasFixture('tester') || hasFixture('flask'))) continue;
     if (kind === 'cuvette:cuvette' && hasFixture('spectro')) continue;
@@ -265,7 +276,7 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
   }
 
   const drum = Object.values(table.zones?.containers || {}).find(z => z.id === 'drum');
-  if (drum) add('drum', drum.label || 'Sample', 'Click the sample, then click the empty pan to transfer.', { drum: drum.id });
+  if (drum) add('drum', drum.label || 'Sample', 'Click the sample, then click the right pan to transfer.', { drum: drum.id });
 
   for (const t of table.tools || []) {
     const entry = TOOL[t];

@@ -172,7 +172,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['more', 'less', 'same'] },
     // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'If argon (an unreactive gas) is added at fixed volume, what happens to the amount of $\\ce{NH3}$?',
+    prompt: 'Predict: If argon (an unreactive gas) is added at fixed volume, what happens to the amount of $\\ce{NH3}$?',
     widget,
     table: pansTable({
       pieces: [note('more', GUESS.more, { x: 24, y: 12 }), note('less', GUESS.less, { x: 71, y: 12 }), note('same', GUESS.same, { x: 118, y: 12 })],

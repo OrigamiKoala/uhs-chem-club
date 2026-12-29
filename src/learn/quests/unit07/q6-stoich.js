@@ -140,7 +140,7 @@ export const STAGES = [
     title: 'Water From Hydrogen',
     choice: { slot: 'guess', options: ['g2', 'g4', 'g18', 'g36', 'g72'] },
     predict: true,
-    prompt: 'How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen (guess now, test next)?',
+    prompt: 'Predict: How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen?',
     widget,
     table: tbl({
       layout: 'as-drawn',

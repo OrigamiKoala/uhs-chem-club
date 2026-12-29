@@ -99,7 +99,7 @@ export const STAGES = [
     title: 'The Heavy End',
     choice: { slot: 'guess', options: ['g-same', 'g-more', 'g-fewer'] },
     predict: true,
-    prompt: 'With 82 protons, do you expect stable lead to have more, fewer, or the same number of neutrons?',
+    prompt: 'Predict: With 82 protons, do you expect stable lead to have more, fewer, or the same number of neutrons?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

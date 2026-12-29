@@ -87,7 +87,7 @@ export const STAGES = [
     title: 'Spread or Pair',
     choice: { slot: 'guess', options: ['g-spread', 'g-pair'] },
     predict: true,
-    prompt: 'With a wide energy gap, do six d electrons spread across all five orbitals or pair in the lower three?',
+    prompt: 'Predict: With a wide energy gap, do six d electrons spread across all five orbitals or pair in the lower three?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

@@ -95,7 +95,7 @@ export const STAGES = [
     title: 'Whose Electrons',
     choice: { slot: 'guess', options: ['g-each', 'g-nh3', 'g-cu'] },
     predict: true,
-    prompt: 'Which electrons form the bond between ammonia and a copper(II) ion?',
+    prompt: 'Predict: Which electrons form the bond between ammonia and a copper(II) ion?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

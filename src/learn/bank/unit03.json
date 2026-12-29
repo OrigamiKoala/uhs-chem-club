@@ -104,7 +104,7 @@
     {
       "id": "q1-joins#4",
       "quest": "q1-joins",
-      "question": "Aluminium has three electrons on its outer shell and chlorine needs one. What is the ratio of aluminium to chlorine in the compound they make?",
+      "question": "Aluminum has three electrons on its outer shell and chlorine needs one. What is the ratio of aluminum to chlorine in the compound they make?",
       "options": [
         {
           "id": "a",
@@ -124,7 +124,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Aluminium forms an Al3+ cation and each chlorine forms a Cl- anion. Three chloride ions balance one aluminium ion, yielding $\\ce{AlCl3}$."
+      "explanation": "Aluminum forms an $\\ce{Al^{3+}}$ positive ion and each chlorine forms a $\\ce{Cl-}$ negative ion. Three chloride ions balance one aluminum ion, yielding $\\ce{AlCl3}$."
     },
     {
       "id": "q2-lattice#0",
@@ -224,7 +224,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Both are covalent, but they are built differently. Every carbon in diamond is bonded on to its neighbours right through the crystal, so melting it means breaking those bonds; melting iodine only separates $\\ce{I2}$ molecules that were weakly attracted to each other."
+      "explanation": "Both are covalent, but they are built differently. Every carbon in diamond is bonded on to its neighbors right through the crystal, so melting it means breaking those bonds; melting iodine only separates $\\ce{I2}$ molecules that were weakly attracted to each other."
     },
     {
       "id": "q2-lattice#4",
@@ -374,7 +374,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Both ions carry one unit of charge, but fluoride is smaller, so the centres are closer and the lattice energy is larger. More heat is needed to free the ions."
+      "explanation": "Both ions carry one unit of charge, but fluoride is smaller, so the centers are closer and the lattice energy is larger. More heat is needed to free the ions."
     },
     {
       "id": "q4-dots#0",
@@ -1204,7 +1204,7 @@
     {
       "id": "q8-hybrid#5",
       "quest": "q8-hybrid",
-      "question": "1,2-dichloroethene has cis and trans forms but 1,2-dichloroethane does not. Why?",
+      "question": "1,2-dichloroethene has cis (same side) and trans (opposite sides) forms, but 1,2-dichloroethane does not. Why?",
       "options": [
         {
           "id": "a",
@@ -1366,7 +1366,7 @@
         {
           "id": "q3-distance#b2",
           "quest": "q3-distance",
-          "question": "The ions in one crystal carry charges of 1+ and 1-. In another, at the same spacing, they carry 2+ and 2-. How do the attractions between neighbouring ions compare?",
+          "question": "The ions in one crystal carry charges of 1+ and 1-. In another, at the same spacing, they carry 2+ and 2-. How do the attractions between neighboring ions compare?",
           "options": [
             {
               "id": "a",
@@ -1393,10 +1393,10 @@
         "id": "q3-distance#w",
         "quest": "q3-distance",
         "title": "Why Magnesium Oxide Outlasts Sodium Fluoride",
-        "setup": "Sodium fluoride ($\\ce{Na+}$, $\\ce{F-}$) and magnesium oxide ($\\ce{Mg^{2+}}$, $\\ce{O^{2-}}$) are both lattices of alternating ions. The ion radii are $\\ce{Na+}$ 102 pm, $\\ce{F-}$ 133 pm, $\\ce{Mg^{2+}}$ 72 pm and $\\ce{O^{2-}}$ 140 pm. Compare the attraction between neighbouring ions in the two crystals.",
+        "setup": "Sodium fluoride ($\\ce{Na+}$, $\\ce{F-}$) and magnesium oxide ($\\ce{Mg^{2+}}$, $\\ce{O^{2-}}$) are both lattices of alternating ions. The ion radii are $\\ce{Na+}$ 102 pm, $\\ce{F-}$ 133 pm, $\\ce{Mg^{2+}}$ 72 pm and $\\ce{O^{2-}}$ 140 pm. Compare the attraction between neighboring ions in the two crystals.",
         "steps": [
           {
-            "say": "What is the distance between the centres of a $\\ce{Na+}$ and an $\\ce{F-}$ that touch?",
+            "say": "What is the distance between the centers of a $\\ce{Na+}$ and an $\\ce{F-}$ that touch?",
             "kind": "number",
             "answer": 235,
             "calc": "102+133",
@@ -1405,7 +1405,7 @@
             "explain": "Distance = sum of the radii = 102 + 133 = 235 pm."
           },
           {
-            "say": "What is the distance between the centres of an $\\ce{Mg^{2+}}$ and an $\\ce{O^{2-}}$ that touch?",
+            "say": "What is the distance between the centers of an $\\ce{Mg^{2+}}$ and an $\\ce{O^{2-}}$ that touch?",
             "kind": "number",
             "answer": 212,
             "calc": "72+140",
@@ -1517,7 +1517,7 @@
         "id": "q4-dots#w",
         "quest": "q4-dots",
         "title": "Valence Electron Budget of the Sulfate Ion",
-        "setup": "Draw a single-bonded Lewis structure of the sulfate ion, $\\ce{SO4^{2-}}$, with sulfur in the centre and four single S–O bonds.",
+        "setup": "Draw a single-bonded Lewis structure of the sulfate ion, $\\ce{SO4^{2-}}$, with sulfur in the center and four single S–O bonds.",
         "steps": [
           {
             "say": "How many valence electrons do one sulfur atom (6) and four oxygen atoms (6 each) bring, plus the 2− charge?",
@@ -1552,12 +1552,12 @@
             "explain": "Each oxygen needs 6 more electrons (3 lone pairs), using $4 \\times 6$ = 24 electrons and leaving 0 for sulfur."
           },
           {
-            "say": "In this all-single-bond structure, what is the formal charge on sulfur?",
+            "say": "How many electrons surround the central sulfur atom in this single-bonded structure?",
             "kind": "number",
-            "answer": 2,
-            "calc": "6 - 4",
-            "hint": "Formal charge = valence electrons − (nonbonding electrons + bonds).",
-            "explain": "Sulfur has 6 valence electrons, 0 nonbonding electrons, and 4 bonds: 6 − 4 = +2 (which can be lowered by forming S=O double bonds in expanded-octet resonance)."
+            "answer": 8,
+            "calc": "4 * 2",
+            "hint": "Each single bond counts as 2 electrons toward sulfur's outer shell.",
+            "explain": "Four single bonds give sulfur $4 \\times 2 = 8$ electrons (an octet)."
           }
         ],
         "finish": "Counting total valence electrons first, placing bonds, and filling outer octets keeps every Lewis structure accounted for."
@@ -1620,7 +1620,7 @@
         "id": "q5-resonance#w",
         "quest": "q5-resonance",
         "title": "Drawing the Nitrate Ion",
-        "setup": "Build a Lewis structure of the nitrate ion, $\\ce{NO3-}$, with nitrogen in the centre, and work out its formal charges and bond order.",
+        "setup": "Build a Lewis structure of the nitrate ion, $\\ce{NO3-}$, with nitrogen in the center, and work out its formal charges and bond order.",
         "steps": [
           {
             "say": "How many valence electrons must be placed?",
@@ -1738,11 +1738,11 @@
             },
             {
               "id": "d",
-              "label": "See-saw"
+              "label": "Seesaw"
             }
           ],
           "answer": "a",
-          "explanation": "Five domains form a trigonal bipyramid. The two lone pairs take places in the ring of three, where they are furthest apart, leaving the three fluorines in a T."
+          "explanation": "Five domains form a trigonal bipyramid. The two lone pairs take places in the ring of three, where they are farthest apart, leaving the three fluorines in a T."
         }
       ],
       "worked": {
@@ -1889,12 +1889,12 @@
         "setup": "Hydrogen chloride has a measured dipole moment of 1.08 D and a bond length of 127.4 pm. Estimate its percent ionic character by comparing with a full charge of one electron separated by that distance. (e = $1.602 \\times 10^{-19}\\,\\text{C}$, 1 D = $3.336 \\times 10^{-30}\\,\\text{C}$ m)",
         "steps": [
           {
-            "say": "Write the bond length in metres.",
+            "say": "Write the bond length in meters.",
             "kind": "number",
             "answer": 1.274e-10,
             "calc": "127.4e-12",
             "unit": "m",
-            "hint": "One picometre is $10^{-12}$ m.",
+            "hint": "One picometer is $10^{-12}$ m.",
             "explain": "127.4 pm = $1.274 \\times 10^{-10}\\,\\text{m}$."
           },
           {
@@ -2119,7 +2119,7 @@
         "id": "boss-warden#w",
         "quest": "boss-warden",
         "title": "Everything About Sulfur Dioxide",
-        "setup": "Work out the Lewis structure, formal charges, bond order, shape, polarity and hybridization of $\\ce{SO2}$, with sulfur in the centre.",
+        "setup": "Work out the Lewis structure, formal charges, bond order, shape, polarity and hybridization of $\\ce{SO2}$, with sulfur in the center.",
         "steps": [
           {
             "say": "How many valence electrons does $\\ce{SO2}$ have?",

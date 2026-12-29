@@ -215,7 +215,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['more', 'same', 'less'] },
     // A PREDICT STAGE: the vessel is not on the table yet. The guess is made first and comes back with the test.
     predict: true,
-    prompt: 'When steel wool burns in an open vessel, will the mass be greater, the same, or less?',
+    prompt: 'Predict: When steel wool burns in an open vessel, will the mass be greater, the same, or less?',
     widget,
     table: tbl({
       pieces: [

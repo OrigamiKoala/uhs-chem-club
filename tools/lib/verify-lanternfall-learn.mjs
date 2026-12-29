@@ -94,8 +94,8 @@ function lanternfallRules({ mods, TABLE, fail, holds, rig }) {
     // T7: a bench keeps the stages that carry a distinct idea, and at most one prediction pair per three stages (never every stage).
     const predicts = q.STAGES.filter(s => s.predict).length;
     if (!id.startsWith('boss-')) {
-      // 2026-11-12: raised from 7 to 9. `q8-trends` gives each trend and each of its two causes a stage of its own (teaching pass).
-      holds(q.STAGES.length >= 3 && q.STAGES.length <= 9, `unit02/${id}: ${q.STAGES.length} stages (a bench keeps 3 to 9)`);
+      // 2026-12-29: raised from 9 to 10 (docs/prompts/teach-world.md): q6-filling adds Na+ cation and q8-trends adds Na+ ionic radius.
+      holds(q.STAGES.length >= 3 && q.STAGES.length <= 10, `unit02/${id}: ${q.STAGES.length} stages (a bench keeps 3 to 10)`);
       // 2026-11-15 user audit removed the prediction + orbital-capacity stages from q5-numbers.
       if (id !== 'q5-numbers') holds(predicts >= 1, `unit02/${id}: no predict stage on the quest's click`);
       holds(predicts * 2 <= q.STAGES.length, `unit02/${id}: a prediction on too many stages`);

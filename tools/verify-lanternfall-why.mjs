@@ -36,12 +36,12 @@ console.log('Lanternfall why pass\n');
 
 /* ------------------------------------------------ every named stage carries its close-up */
 const WANT = {
-  'q2-photon': { surface: [1, 3, 4, 5, 6] },
-  'q3-lines': { inside: [2, 3, 5] },
+  'q2-photon': { surface: [1, 3, 4, 5, 6, 7] },
+  'q3-lines': { inside: [2, 3, 6] },
   'q6-filling': { well: [1, 2, 5, 6], reach: [5] },
   'q7-pes': { ionize: [2, 4] },
-  'q8-trends': { reach: [6], spring: [3, 4, 9], swell: [7], arrive: [8] },
-  'q9-absorb': { beam: [2, 3, 4] }
+  'q8-trends': { reach: [6], spring: [3, 4, 10], swell: [7, 8], arrive: [9] },
+  'q9-absorb': { beam: [2, 3, 4, 5] }
 };
 for (const [q, kinds] of Object.entries(WANT)) {
   const mod = await quest(q);

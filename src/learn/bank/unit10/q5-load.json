@@ -86,7 +86,7 @@
         "unit": "",
         "tol": 0.001,
         "hint": "Divide 0.010 by 0.50; the metals are left out of Q.",
-        "explain": "Q = $\\frac{0.010}{0.50}$ = 0.020."
+        "explain": "$Q = \\frac{0.010}{0.50} = 0.020$."
       },
       {
         "say": "What is log Q, to two decimal places?",
@@ -106,7 +106,7 @@
         "unit": "V",
         "tol": 0.005,
         "hint": "Subtract ($\\frac{0.0592}{2}$) × log Q from 0.78; log Q is negative.",
-        "explain": "0.78 − $0.0296 \\times ( - 1.70)$ = 0.83 V."
+        "explain": "$0.78 - 0.0296 \\times (-1.70) = 0.83\\text{ V}$."
       },
       {
         "say": "Compared with 0.78 V, does the cell read higher, lower or the same?",

@@ -138,7 +138,7 @@ export const STAGES = [
     title: 'A Way to Agree',
     choice: { slot: 'guess', options: ['chg', 'front', 'add'] },
     predict: true,
-    prompt: 'How can you make the oxygen atoms match on both sides of $\\ce{H2 + O2 -> H2O}$?',
+    prompt: 'Predict: How can you make the oxygen atoms match on both sides of $\\ce{H2 + O2 -> H2O}$?',
     widget,
     table: tbl({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 44, y: 38 + Math.floor(i / 2) * 18 })),

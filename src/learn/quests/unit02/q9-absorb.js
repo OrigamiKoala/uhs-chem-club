@@ -42,13 +42,14 @@ import {
   COLOURS, COPPER_SWEEP, PATHS, REGIONS, DROP, MAX_DROPS, SOLUTES, gotThrough
 } from '../../table/kits/cuvette.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bcomplementary colou?rs?\b/i, introducedAt: 2 },
   { term: /\babsorbance\b/i, introducedAt: 3 },
-  { term: /\bcalibration (?:curves?|lines?)\b/i, introducedAt: 5 },
-  { term: /\bmolecular spectroscopy\b/i, introducedAt: 6 }
+  { term: /\bbeer.lambert\b/i, introducedAt: 5 },
+  { term: /\bcalibration (?:curves?|lines?)\b/i, introducedAt: 6 },
+  { term: /\bmolecular spectroscopy\b/i, introducedAt: 7 }
 ];
 
 export const BUILDS_ON = ['unit02/q1-wave', 'unit02/q3-lines'];
@@ -76,6 +77,26 @@ export const COPPER = 0.01;
 
 const REC = { at: { x: 105, y: 21 }, size: { w: 46, h: 34 } };
 const recorder = (xLabel, xUnit) => ({ ...REC, xLabel, xUnit, yLabel: 'Absorbance', yUnit: '' });
+const card = (id, label, at) => ({ id, kind: 'card', label, at, r: 7.4, props: {} });
+
+/**
+ * Calibration line calculation: divide an unknown's absorbance by the standards' slope (`A = slope * c`), one step per line.
+ * Used as a worked neighboring example (`c = 3.0 mmol/L`, `A = 0.075`) on stage 6's briefing and on the sealed sample (`5.0 mmol/L`, `A = 0.125`) in the reward.
+ */
+function calMath(find, slope, A) {
+  const c = A / slope;
+  const stdA = (slope * 2).toFixed(3);
+  return {
+    find,
+    key: [['A', 'absorbance measured by the spectrometer'], ['c', 'concentration in $\\text{mmol/L}$']],
+    steps: [
+      { tex: '\\text{slope} = \\frac{A_{\\text{standard}}}{c_{\\text{standard}}} = \\frac{\\hl{' + stdA + '}}{\\hl{2.0\\text{ mmol/L}}} = \\hl{' + slope.toFixed(3) + '}\\text{ per mmol/L}', say: 'Using a known standard on the line, divide absorbance by concentration to find how much absorbance rises per $1.0\\text{ mmol/L}$.' },
+      { tex: 'A = \\hl{\\text{slope}} \\times c', say: 'Because the calibration line passes through zero, absorbance equals the slope times concentration.' },
+      { tex: `c = \\frac{A}{\\text{slope}} = \\frac{\\hl{${A.toFixed(3)}}}{\\hl{${slope.toFixed(3)}}}`, say: 'Divide both sides by the slope to solve for the unknown concentration.' },
+      { tex: `c = \\hl{${c.toFixed(1)}\\text{ mmol/L}}`, say: 'Dividing gives the concentration in $\\text{mmol/L}$.' }
+    ]
+  };
+}
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -90,7 +111,11 @@ export const STAGES = [
       title: 'A Blue Solution',
       // A PREDICT STAGE: the spectrometer is not on the table yet. The guess is made first, here, and comes back with the test.
       predict: true,
-      prompt: 'White light passes through a blue copper solution: which colour does the solution absorb?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Benches 1–8 showed how light interacts with atoms. White light mixes every visible color; when it passes through a colored liquid, some colors are absorbed and the rest reach your eyes.'
+      },
+      prompt: 'Predict: When white light passes through a blue copper solution, which color does the solution absorb?',
       widget,
       table: cuvetteTable({
         bounds: { w: 118, h: 68 },
@@ -109,8 +134,8 @@ export const STAGES = [
       }),
       hints: [
         'Read all three predictions before you pick one.',
-        'Think about what is left of white light once one colour has been taken out of it, and what colour that leaves.',
-        'There is no wrong guess yet; commit to the one you would bet on.'
+        'Think about what is left of white light once one color has been taken out of it, and what color reaches your eyes.',
+        'If blue light reaches your eyes from white light, ask whether blue was absorbed or let straight through.'
       ],
       check(state) {
         if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -133,12 +158,16 @@ export const STAGES = [
     const sp = spectro(SP, { x: 40, y: 22 }, { strip: true, label: 'White light through the cuvette' });
     const chips = COLOURS.map((c, i) => chip(`c-${c.id}`, c.label, c.nm, { x: 18 + i * 22, y: 62 }));
     return {
-      title: 'Complementary Colour',
+      title: 'Complementary Color',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now test your prediction with the spectrometer. Look at the strip of white light passing through the cuvette (the small clear cell holding the liquid) and watch which photons the copper ions take out.'
+      },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": which colour does the copper solution absorb from white light?`
-          : 'Which colour does the copper solution absorb from white light?';
+          ? `You predicted "${GUESS_LABEL[guess]}", so which color does the copper solution absorb from white light?`
+          : 'Which color does the copper solution absorb from white light?';
       },
       widget,
       table: cuvetteTable({
@@ -150,15 +179,15 @@ export const STAGES = [
       }),
       hints: [
         'Put the cuvette (the clear cell holding the solution) in the sample mount and read the strip of light that gets through.',
-        'Compare the colours missing from that strip with the colour the solution looks.',
-        'Find where the strip is darkest, and see which colour of the spectrum sits there.'
+        'Compare the colors missing from that strip with the color the solution looks.',
+        'Find where the strip is darkest, and see which color of the spectrum sits there.'
       ],
       check(state) {
         const t = state.table;
         const c = chipIn(t, 'taken');
         if (!c) return { ok: false, notYet: true, msg: 'Put a wavelength filter in the slot.' };
         if (c.id === missingColour('cuso4').id) return { ok: true };
-        return { ok: false, msg: 'That colour still gets through the cuvette.' };
+        return { ok: false, msg: 'That color still gets through the cuvette.' };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
@@ -167,8 +196,8 @@ export const STAGES = [
           : 'The strip did not agree with your prediction. ';
         return {
           log: 'Orange missing, so the rest looks blue.',
-          title: 'Complementary Colour',
-          body: `${verdict}It absorbs orange and lets blue through. The colour seen is the complementary colour of the one absorbed.`,
+          title: 'Complementary Color',
+          body: `${verdict}It absorbs orange and lets blue through. The color seen is the complementary color of the one absorbed.`,
           model: { type: 'cuvette', solute: 'cuso4', conc: 0.01, nm: 630, mode: 'white', caption: 'White light enters the copper solution: copper(II) ions absorb orange photons, allowing blue light to pass through.' }
         };
       }
@@ -182,7 +211,11 @@ export const STAGES = [
       title: 'Peak Absorbance',
       briefing: {
         speaker: SPEAKER,
-        body: 'Absorbance measures how much of the light at one wavelength a solution absorbs.'
+        parts: [
+          { title: 'Measuring Absorbance', body: 'You saw copper ions absorb orange light. Now we measure how strongly they absorb each single wavelength using a number called absorbance ($A$).' },
+          { title: 'Reading the Spectrometer', body: 'The screen prints absorbance ($A$), the percentage of light transmitted through the cell ($T$), the wavelength in $\\text{nm}$, and the cell width ($1\\text{ cm}$).' }
+        ],
+        body: 'Absorbance ($A$) measures how much light at one wavelength a solution absorbs. Transmittance ($T$) is the percentage of light passing straight through.'
       },
       prompt: 'At which wavelength does the solution absorb the most light?',
       widget,
@@ -218,14 +251,18 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const sp = spectro(SP, SPEC_AT, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrophotometer' });
+    const sp = spectro(SP, SPEC_AT, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrometer' });
     return {
       title: 'Concentration and Absorbance',
       briefing: {
         speaker: SPEAKER,
-        body: 'Concentration is how much dissolved substance sits in a fixed volume of liquid. The stock dropper adds dissolved copper ions to raise the concentration.'
+        parts: [
+          { title: 'Concentration at Peak Wavelength', body: 'With the spectrometer locked at copper\'s peak ($630\\text{ nm}$), we test how concentration (how much solute, the dissolved substance, sits in each liter) changes absorbance.' },
+          { title: 'Millimoles per Liter', body: 'Concentration is in millimoles per liter ($\\text{mmol/L}$): thousandths of a mole ($6.02 \\times 10^{23}$ particles) per liter ($1\\text{ mol/L}$, written $1\\text{ M} = 1{,}000\\text{ mmol/L}$). Each drop adds $2.0\\text{ mmol/L}$ of dissolved copper ions ($\\ce{Cu^{2+}}$).' }
+        ],
+        body: 'Concentration measures dissolved solute per liter in $\\text{mmol/L}$ (thousandths of $1\\text{ mol/L}$, written $1\\text{ M}$). Each drop of stock adds $2.0\\text{ mmol/L}$ of copper ions ($\\ce{Cu^{2+}}$).'
       },
-      prompt: 'What concentration has twice the absorbance of Cuvette A?',
+      prompt: 'Fill Cuvette B so its absorbance is twice Cuvette A\'s.',
       widget,
       table: cuvetteTable({
         bounds: { w: 138, h: 76 },
@@ -253,33 +290,90 @@ export const STAGES = [
       reward: {
         log: 'Twice the concentration, twice the absorbance.',
         title: 'Concentration and Absorbance',
-        body: 'Twice the concentration gives twice the absorbance. Absorbance rises in step with concentration.'
+        body: 'Twice the concentration puts twice as many absorbing $\\ce{Cu^{2+}}$ ions in the beam, doubling the absorbance.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const sp = spectro(SP, SPEC_AT, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrophotometer' });
+    const sp = spectro(SP, SPEC_AT, { pathDial: true, xAxis: 'path', word: 'ABSORBANCE', label: 'Spectrometer' });
+    return {
+      title: 'Path Length and Absorbance',
+      choice: { slot: 'answer', options: ['double', 'same', 'half'] },
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Path Length', body: 'Keep concentration fixed and test widening the cell with the Path dial to see how path length ($b$, the distance light travels through the liquid) affects absorbance.' },
+          { title: 'Record Two Widths', body: 'Use the Path dial ($1\\text{ cm}$, $2\\text{ cm}$, $4\\text{ cm}$) and press "Record" at two or more widths to compare absorbance.' }
+        ],
+        body: 'Keeping concentration fixed, widen the cell with the Path dial to see how path length ($b$) changes absorbance.'
+      },
+      prompt: 'How does doubling the path length through the solution change its absorbance?',
+      widget,
+      table: cuvetteTable({
+        bounds: { w: 146, h: 86 },
+        layout: 'as-drawn',
+        pieces: [
+          cuvette('cu', 'COPPER', { x: 0, y: 0 }, { conc: 0.004, zone: BEAM }),
+          card('double', 'It doubles', { x: 20, y: 74 }),
+          card('same', 'Stays the same', { x: 50, y: 74 }),
+          card('half', 'It halves', { x: 80, y: 74 })
+        ],
+        fixtures: [sp.fixture, beamView('inside', { x: 111, y: 21 }, { of: SP, w: 58, h: 34 })],
+        zones: { slots: [...sp.slots, { id: 'answer', label: 'Answer', at: { x: 30, y: 52 }, size: { w: 34, h: 11 } }] }
+      }, { recorder: { ...recorder('Path length', 'cm'), at: { x: 111, y: 60 }, size: { w: 58, h: 28 } } }),
+      hints: [
+        'Press "Record" at $1\\text{ cm}$, turn the Path dial to $2\\text{ cm}$, and press "Record" again.',
+        'Compare the two absorbance readings on the spectrometer sheet.',
+        'Think how many absorbing $\\ce{Cu^{2+}}$ ions the beam encounters when it travels twice as far through the same solution.'
+      ],
+      check(state) {
+        const t = state.table;
+        const rows = t.recorder?.rows || [];
+        const tried = [...new Set(rows.map(r => r.x))];
+        if (tried.length < 2) return { ok: false, notYet: true, msg: 'Record absorbance at two different path lengths first.' };
+        const pick = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
+        if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+        if (pick.id === 'double') return { ok: true };
+        const lo = rows.reduce((m, r) => (r.x < m.x ? r : m));
+        const hi = rows.reduce((m, r) => (r.x > m.x ? r : m));
+        return { ok: false, msg: `At ${lo.x} cm the absorbance was ${lo.y.toFixed(3)}, and at ${hi.x} cm it was ${hi.y.toFixed(3)}.` };
+      },
+      reward: {
+        log: 'Doubling path length doubles absorbance: Beer-Lambert law.',
+        title: 'The Beer-Lambert Law',
+        body: 'Doubling path length doubles the ions in the beam, doubling absorbance. Together, $A = \\varepsilon b c$ is the Beer-Lambert law: absorbance grows linearly with path length ($b$) and concentration ($c$).'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
+    const sp = spectro(SP, SPEC_AT, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrometer' });
+    const slope = planAbsorb('cuso4', 630, 1, 0.002) / 2;
+    const sealedA = planAbsorb('cuso4', 630, 1, SEALED_CONC);
+    const workedA = slope * 3.0;
     return {
       title: 'Calibration Line',
       briefing: {
         speaker: SPEAKER,
-        body: 'Calibration means measuring samples whose concentrations you already know (called standards) so you can turn any absorbance reading into a concentration. Plot the standards, draw a calibration line with the Straightedge, then use that line to find the sealed sample\'s concentration.',
+        body: 'Measure three known standards, lay the Straightedge to draw the calibration line, and read the sealed sample\'s concentration from its absorbance.',
         parts: [
           {
             title: 'What Calibration Means',
-            body: 'The spectrophotometer only measures how much light is absorbed: it cannot read concentration directly. To find an unknown sample\'s concentration, we first calibrate the instrument by measuring a few samples whose concentrations we already know (called standards).'
+            body: 'With path length ($b = 1.0\\text{ cm}$) and wavelength fixed (setting how strongly copper absorbs, $\\varepsilon$), the Beer-Lambert law ($A = \\varepsilon b c$) simplifies to $A = \\text{slope} \\times c$. Zero dissolved ions absorb zero light, so the line passes through zero.'
           },
           {
-            title: 'Drawing the Calibration Line',
-            body: 'Fill the three standards to different concentrations (in mmol/L) and press Record on each one to plot them on the graph. Then press Straightedge to draw a line of best fit through your points: its slope tells you how much absorbance rises for each 1 mmol/L.'
+            title: 'Drawing the Line',
+            body: 'Fill the three standards to different concentrations in $\\text{mmol/L}$ and press Record on each one. Then press Straightedge to draw the line through zero.'
           },
           {
             title: 'Finding the Unknown',
-            body: 'Measure the sealed sample to get its absorbance ($A$). Because the line goes through zero ($A = \\text{slope} \\times \\text{concentration}$), you can find the unknown concentration by dividing its absorbance by the slope: or by tracing across from its absorbance to the line and straight down to the concentration axis.'
+            body: 'Measure the sealed sample to get its absorbance ($A$). Trace across to the line and down to the axis, or divide $A$ by the slope, to read its concentration.'
           }
-        ]
+        ],
+        worked: calMath('the concentration of a test copper sample reading $A = 0.075$', slope, workedA)
       },
       prompt: 'What is the concentration of the sealed sample?',
       widget,
@@ -296,9 +390,9 @@ export const STAGES = [
         tools: ['straightedge']
       }, { recorder: { ...recorder('Concentration', 'mmol/L'), at: { x: 105, y: 15 }, size: { w: 46, h: 24 } } }),
       hints: [
-        'Fill the three standards with stock, record each in the spectrophotometer, and place the straightedge across them.',
+        'Fill the three standards with stock, record each in the spectrometer, and place the straightedge across them.',
         'Record the sealed sample, then see where its absorbance meets the line.',
-        'Match the sealed sample\'s absorbance on the line to the concentration scale below.'
+        'Match the sealed sample\'s absorbance on the line to the concentration scale below, or divide $A$ by the line\'s slope.'
       ],
       check(state) {
         const t = state.table;
@@ -310,13 +404,13 @@ export const STAGES = [
       reward: {
         log: 'Calibration line gave the unknown concentration.',
         title: 'Calibration Line',
-        body: 'The standards make a straight line of absorbance against concentration. The sealed sample\'s absorbance sits on that line at its concentration.',
-        model: { type: 'cuvette', mode: 'beers', solute: 'cuso4', conc: SEALED_CONC, nm: 630 }
+        body: 'The standards form a straight line of absorbance against concentration. The sealed sample\'s absorbance sits on that line at $5.0\\text{ mmol/L}$.',
+        math: calMath('the concentration of the sealed sample', slope, sealedA)
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const sp = spectro(SP, { x: 40, y: 24 }, { region: true, label: 'Light and a molecule' });
     const slot = (id, label, y) => ({ id, label, at: { x: 104, y }, size: { w: 28, h: 11 } });
@@ -324,9 +418,13 @@ export const STAGES = [
       title: 'What Each Light Does',
       briefing: {
         speaker: SPEAKER,
-        body: 'This bench shines radiation through a cuvette to see how each band affects a molecule; turn the Light dial to choose the radiation and watch the molecule.'
+        parts: [
+          { title: 'Beyond Visible Light', body: 'So far visible light interacted with copper ions. Here we test three bands from Bench 1\'s electromagnetic spectrum — microwaves, infrared, and ultraviolet (UV) or visible — on a single molecule.' },
+          { title: 'Watching Each Band', body: 'Turn the Light dial through all three settings and watch how the hydrogen chloride gas molecule ($\\ce{HCl}$) responds to each band.' }
+        ],
+        body: 'Turn the Light dial to compare how microwaves, infrared, and ultraviolet (UV) or visible light each affect the $\\ce{HCl}$ molecule.'
       },
-      prompt: 'Put each kind of light beside the motion it makes in the molecule.',
+      prompt: 'What change does microwave, infrared, and ultraviolet-visible light each cause in a molecule?',
       widget,
       table: cuvetteTable({
         bounds: { w: 126, h: 74 },
@@ -340,9 +438,9 @@ export const STAGES = [
         zones: { slots: [slot('microwave', 'Microwave', 11), slot('infrared', 'Infrared', 28), slot('uv', 'UV and visible', 45)] }
       }),
       hints: [
-        'Turn the light dial through its three settings and watch what the molecule does.',
-        'Compare how the molecule moves under each setting, and note which movement belongs to which kind of light.',
-        'Match the whole molecule turning to the longest waves, the bond changing length to the middle ones, and the electron to the shortest.'
+        'Turn the Light dial through its three settings and watch what the molecule does.',
+        'Compare how the molecule moves under each setting, and note which movement belongs to each kind of light.',
+        'Order the three light bands from lowest to highest energy and pair them with the smallest through largest motions.'
       ],
       check(state) {
         const t = state.table;
@@ -350,25 +448,33 @@ export const STAGES = [
         const seat = k => Object.values(t.pieces).find(p => p.zone === `slot:${k}`)?.id || null;
         if (Object.keys(want).some(k => !seat(k))) return { ok: false, notYet: true, msg: 'Match all three kinds of light.' };
         for (const k of Object.keys(want)) {
-          if (seat(k) !== want[k]) return { ok: false, msg: 'Turn the light dial to that kind of light and watch what the molecule does before you match it.' };
+          if (seat(k) !== want[k]) return { ok: false, msg: 'Turn the Light dial to that kind of light and watch what the molecule does before you match it.' };
         }
         return { ok: true };
       },
       reward: {
         log: 'Three lights, three movements.',
         title: 'Molecular Spectroscopy',
-        body: 'Microwaves make a molecule spin (rotational transitions), infrared makes its bonds stretch and bend (vibrational transitions), and ultraviolet or visible light lifts an electron to a higher energy level. Reading which light a substance takes in is molecular spectroscopy.'
+        body: 'Microwaves spin molecules (rotation), infrared stretches and bends bonds (vibration), and UV or visible light lifts electrons to higher levels. Reading these changes is molecular spectroscopy.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const where = (t, id) => (t.pieces[id].zone || '').replace(/^(tray|slot):/, '');
     const tray = (id, label, x) => ({ id, label, at: { x, y: 36 }, size: { w: 36, h: 26 }, cell: 25 });
     return {
       title: 'Three Readings',
-      prompt: 'Put each recorded wavelength in the tray for the kind of light that caused it.',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Around the Visible Band', body: 'Visible light spans $380$–$750\\text{ nm}$ and ultraviolet (UV) is shorter ($<380\\text{ nm}$). Infrared spans about $750\\text{ nm}$ to $1\\text{ mm}$ ($1{,}000\\text{ }\\mu\\text{m}$), and microwaves are longer than $1\\text{ mm}$.' },
+          { title: 'Converting Units', body: 'Compare every card against the visible band using $1\\text{ }\\mu\\text{m}$ (micrometer) $= 1{,}000\\text{ nm}$ and $1\\text{ cm} = 10^7\\text{ nm}$ ($10{,}000{,}000\\text{ nm}$).' }
+        ],
+        body: 'Visible light spans $380\\text{ nm}$ to $750\\text{ nm}$: UV is shorter, IR is longer, and microwave is longer still ($1\\text{ }\\mu\\text{m} = 1{,}000\\text{ nm}$; $1\\text{ cm} = 10^7\\text{ nm}$).'
+      },
+      prompt: 'Which band of the electromagnetic spectrum does each recorded wavelength belong to?',
       widget,
       table: cuvetteTable({
         bounds: { w: 126, h: 74 },
@@ -378,8 +484,8 @@ export const STAGES = [
         zones: { trays: [tray('microwave', 'Microwave', 24), tray('infrared', 'Infrared', 63), tray('ultraviolet', 'Ultraviolet', 102)] }
       }),
       hints: [
-        'Read the wavelength printed on each card.',
-        'Compare each wavelength with the band of visible light on the plate, and with the order of the spectrum from the first bench.',
+        'Read the wavelength and unit printed on each card.',
+        'Convert each wavelength to nanometers and compare it with the $380\\text{ nm}$ to $750\\text{ nm}$ visible band.',
         'The longest wavelength belongs to the lowest-energy light and the shortest to the highest.'
       ],
       check(state) {
@@ -395,7 +501,7 @@ export const STAGES = [
       reward: {
         log: 'Longer waves, smaller movements.',
         title: 'Bigger Change, Shorter Wave',
-        body: 'The longer the wavelength a molecule takes in, the smaller the change it makes: rotation takes the least energy, vibration more, and lifting an electron the most.',
+        body: 'Longer absorbed wavelengths cause smaller molecular changes. Rotation takes the least energy, vibration takes more, and lifting an electron takes the most.',
         last: true
       }
     };
@@ -437,6 +543,7 @@ export const SOLUTIONS = [
   [put('c-orange', 'slot:taken')],
   [dial(SP, 'nm', 3), { run: SP }, dial(SP, 'nm', 4), { run: SP }, dial(SP, 'nm', 5), { run: SP }, dial(SP, 'nm', 6), { run: SP }, dial(SP, 'nm', 5)],
   [...read('a'), ...drops('b', 4), ...read('b')],
+  [{ run: SP }, dial(SP, 'path', 2), { run: SP }, put('double', 'slot:answer')],
   [
     ...drops('s1', 1), ...drops('s2', 2), ...drops('s3', 3), ...read('s1'), ...read('s2'), ...read('s3'),
     { lay: { kind: 'straightedge', through: [0, 2] } }, ...read('sealed'), dial('conc', 'value', 5)
@@ -451,6 +558,7 @@ export const MISSES = [
   [put('c-blue', 'slot:taken')],
   [dial(SP, 'nm', 3), { run: SP }, dial(SP, 'nm', 4), { run: SP }],
   [...read('a'), ...drops('b', 2), ...read('b')],
+  [{ run: SP }, dial(SP, 'path', 2), { run: SP }, put('same', 'slot:answer')],
   [...drops('s1', 1), ...drops('s2', 2), ...drops('s3', 3), ...read('s1'), ...read('s2'), ...read('s3'), { lay: { kind: 'straightedge', through: [0, 2] } }, ...read('sealed'), dial('conc', 'value', 4)],
   [put('stretches', 'slot:microwave'), put('spins', 'slot:infrared'), put('jumps', 'slot:uv')],
   [put('r1', 'tray:ultraviolet'), put('r2', 'tray:infrared'), put('r3', 'tray:microwave')]

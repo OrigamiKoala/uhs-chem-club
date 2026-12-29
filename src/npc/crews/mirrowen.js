@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'mirrowen-harbour', name: 'Lise Arden', role: 'Harbourmaster', model: 'town-f019',
-    bio: 'Watches every boat freeze fast while medicine sits locked in the outer canal.',
+    bio: 'Watches boats freeze fast while clinic medicine sits stuck in the outer canal.',
     helpsWith: ['boss-undertow'],
     schedule: [
       { post: 'gantry-crane-1', act: 'look', for: [20, 30] },
@@ -43,14 +43,14 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Our supply boat with winter clinic medicine sits locked three piers out in solid ice. You can hear the tide groaning beneath it.'],
-        ['Mirrowen’s harbor never froze in living memory. Someone dumped barrels off the dock overnight and shut down our whole town.'],
-        ['Every hour that cargo boat stays trapped, I answer anxious calls from the clinic nurse and dock families.']
+        ['Our supply boat with winter medicine is stuck three piers out in solid ice. You can hear the tide groaning under it.'],
+        ['Mirrowen’s harbor never froze in living memory. Someone dumped barrels off the dock overnight and shut down the whole town.'],
+        ['Every hour that boat stays stuck, I get anxious calls from the clinic nurse and dock families.']
       ],
       afterClue: {
         clue_mirrowen_agent: [
-          ['Mixed in a real factory from out of town. Whoever locked up our harbor did not care whose medicine sat on that deck.'],
-          ['With the canals thawing out, the clinic cargo boat finally nudged forward toward the crane.']
+          ['They mixed it in a real factory somewhere else. Whoever froze our harbor didn’t care whose medicine was on that deck.'],
+          ['Now that the canals are thawing, the clinic boat finally nudged toward the crane.']
         ]
       }
     },
@@ -58,38 +58,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you run this harbor?',
-        say: [          'Twenty-two tides and counting. My family ran flat-bottom ferries before the overhead crane cranes went up.',
-          'Every dockworker knows I keep dry socks inside the harbor office for anyone who slips off a slick dock post.'
+        say: [          'Twenty-two years and counting. My family ran flat-bottom ferries before the overhead cranes went up.',
+          'Every dockworker knows I keep dry socks in the harbor office for anyone who slips off a wet post.'
         ]
       },
       {
         id: 'impact',
         ask: 'What is trapped out in the frozen canal?',
-        say: [          'Food, heating fuel, and the clinic’s insulin shipment. I can see the blue crate tarps from my window and still cannot reach them.',
-          'A harbor town dies fast when its boats lock solid. Folks spent their savings waiting for delayed deliveries.'
+        say: [          'Food, heating fuel, and the clinic’s insulin. I can see the blue crate tarps from my window and still can’t reach them.',
+          'A harbor town hurts fast when its boats freeze in. People spent their savings waiting for delayed deliveries.'
         ]
       },
       {
         id: 'help',
         when: { beforeClue: 'clue_mirrowen_agent' },
         ask: 'What clears the ice barrier for good?',
-        say: [          'Our water chemist Elif and cutter Ragna are testing how the canal froze. Once we understand the chemical, we break the block.',
-          'Work through the harbor benches so we can pull that clinic boat to the dock.'
+        say: [          'Elif and Ragna are testing how the canal froze. Once we know what’s in it, we can break the block.',
+          'Help us get through these checks so we can pull that clinic boat to the dock.'
         ]
       },
       {
         id: 'after',
         when: { clue: 'clue_mirrowen_agent' },
         ask: 'Did the clinic boat reach the dock?',
-        say: [          'Moored snug beneath Joss’s crane an hour ago. Every crate landed dry and intact.',
-          'I never thought I would be so glad to hear ordinary waves slapping wood again.'
+        say: [          'It tied up right under Joss’s crane an hour ago. Every crate came off dry and intact.',
+          'I never thought I’d be so glad to hear plain old waves slapping wood again.'
         ]
       }
     ]
   },
   {
-    id: 'mirrowen-barge', name: 'Pim Doorn', role: 'Bargeman', model: 'hand-m112',
-    bio: 'Lives aboard his frozen cargo boat and fears the tank splitting open.',
+    id: 'mirrowen-barge', name: 'Pim Doorn', role: 'Boatman', model: 'hand-m112',
+    bio: 'Lives aboard his frozen cargo boat and worries the planks will split.',
     helpsWith: ['q1-states'],
     schedule: [
       { post: 'shed-1', act: 'idle', for: [20, 30] },
@@ -98,45 +98,45 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My boat carries everything I own, and the frozen canal keeps squeezing her timber boat tighter every night.'],
-        ['Normal ice forms slowly from the stone wall inward. This locked up from the center outward before sunrise.'],
-        ['If the ice expands one more inch without cracking, I lose my home and my livelihood before morning.']
+        ['My boat carries everything I own, and the ice keeps squeezing the wooden sides tighter every night.'],
+        ['Normal ice forms slowly from the stone wall out. This froze from the middle outward before sunrise.'],
+        ['If the ice pushes one more inch without cracking, I lose my home and my job before morning.']
       ],
       afterBench: {
         'q1-states': [
-          ['Seeing it is still water behaving differently calmed my nerves. At least the tank is not rotting under acid.']
+          ['Hearing it’s still plain water calmed my nerves. At least the wood isn’t rotting in acid.']
         ]
       }
     },
     topics: [
       {
         id: 'story',
-        ask: 'You actually live on the cargo cargo boat?',
-        say: [          'Bought her used twelve years ago with my father’s pension. Repainted the wheelhouse green every spring.',
+        ask: 'You actually live on the cargo boat?',
+        say: [          'I bought her used twelve years ago with my dad’s pension. I repaint the wheelhouse green every spring.',
           'Hauling grain and hardware between canals paid enough to raise my son comfortably ashore.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the sudden freeze cost you?',
-        say: [          'Four missed freight runs and a boat groaning like broken ribs whenever tide lifts underneath.',
-          'If I lose my certificate over late medicine crates, no shipper will hire a boatman my age.'
+        say: [          'Four missed freight runs and a boat groaning like broken ribs whenever the tide lifts.',
+          'If I lose my license over late medicine crates, no shipper will hire a boatman my age.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-states' },
         ask: 'What worries you most about the canal ice?',
-        say: [          'Dock folk whisper the Fifth Guild turned our water into something alien that corrodes timber planks.',
-          'Test the ice honestly so I know whether my boat is sitting in frozen water or something worse.'
+        say: [          'People on the dock whisper the Fifth Guild turned our water into something that eats right through wood.',
+          'Check the ice so I know if my boat’s stuck in frozen water or something worse.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-states' },
         ask: 'How is the boat holding up?',
-        say: [          'boat planks stayed sound, and Ragna chipped a narrow breath seam along the bow today.',
-          'First drink on deck is yours once I float her clear.'
+        say: [          'The planks stayed sound, and Ragna chipped a narrow gap along the front today.',
+          'First drink on deck is yours once she floats free.'
         ]
       }
     ]
@@ -152,13 +152,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My crane sits idle overhead while crates pile up nowhere near the dock. No lifted crates means zero pay for dock hands.'],
-        ['From up in the cab you see cloudy patches beside glassy water. Something weird happened to evaporation here.'],
-        ['I still grease the gears each morning so we lift the second Lise blows the thaw whistle.']
+        ['My crane sits idle while crates pile up nowhere near the dock. No lifted crates means no pay for the crew.'],
+        ['From up in the cab you see cloudy patches next to glassy water. Something weird happened to the surface.'],
+        ['I still grease the gears every morning so we can lift the second Lise blows the thaw whistle.']
       ],
       afterBench: {
         'q3-boil': [
-          ['Understanding how water escapes below boiling explained the fog hovering strangely off the cold channel.']
+          ['Now we know why mist kept rising off cold water, so nobody’s panicking about weird fumes near my cab.']
         ]
       }
     },
@@ -166,31 +166,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What is it like working way up in that cab?',
-        say: [          'Quiet above the shouting. You hear gulls argue and see every boat turn into the lock half a mile early.',
-          'I started slinging hemp ropes at sixteen and promised my wife I would never miss a shift.'
+        say: [          'It’s calm above the shouting. You hear gulls argue and see every boat turn in half a mile early.',
+          'I started tying ropes at sixteen and promised my wife I’d never miss a shift.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the harbor shutdown hit dock families?',
-        say: [          'No cargo offloaded means zero wages for twelve loaders, and grocery tabs at the corner shop are stretching thin.',
-          'Nobody from the Fifth Guild left a note explaining why working families had to pay for their experiment.'
+        say: [          'No cargo unloaded means no wages for twelve loaders, and grocery tabs at the corner shop are getting tight.',
+          'The Fifth Guild didn’t even leave a note saying why working families had to pay for their stunt.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-boil' },
         ask: 'What looked odd from the crane cab?',
-        say: [          'Strange mist rises off the unfrozen slip even when the temperature stays well under boiling.',
-          'Check how liquid turns to vapor so Elif knows what we are breathing up in the cab.'
+        say: [          'Strange mist rises off the unfrozen slip even when the water’s nowhere near boiling.',
+          'Check how that happens so Elif can tell us what we’re breathing up in the cab.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-boil' },
         ask: 'Are the loaders getting work again?',
-        say: [          'We swung four pallets ashore this morning just testing the dockside lift. Good hearing steel clink again.',
-          'You brought movement back to a silent pier.'
+        say: [          'We swung four pallets ashore this morning just to test the lift. It felt good hearing steel clink again.',
+          'You brought life back to an empty pier.'
         ]
       }
     ]
@@ -206,16 +206,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I saw a gap open for Pim’s boat before dark, and by morning it locks back tighter than before.'],
-        ['This ice grips hard enough to dull steel blades twice as fast as winter river ice.'],
-        ['My shoulders burn every night lifting the saw. Knowing how much heat melting really takes will save my whole crew.']
+        ['I saw a gap open for Pim’s boat before dark, and by morning it freezes back tighter than before.'],
+        ['This ice is tough enough to dull steel blades twice as fast as normal river ice.'],
+        ['My shoulders burn every night from the saw. Knowing how much heat melting takes would save my whole crew.']
       ],
       afterBench: {
         'q2-grip': [
-          ['Seeing how tightly water molecules pull together explains why my saw blades shrieked against this barrier.']
+          ['Now I see why my blades screamed against this ice. It’s sticking together way harder than normal frost.']
         ],
         'q5-crossing': [
-          ['Knowing how much heat goes into melting stopped us from wasting fuel warming slush halfheartedly.']
+          ['Once we knew how much heat melting really takes, we stopped wasting fuel warming slush.']
         ]
       }
     },
@@ -223,31 +223,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Where did you learn ice cutting?',
-        say: [          'Northern mountain lakes, clearing ferry docks before sunrise. My forearms came built for timber saws and cold water.',
-          'Most folks hide indoors when sleet blows sideways. Someone has to cut the path for Pim and the mail boat.'
+        say: [          'Northern lakes, clearing ferry docks before sunrise. My arms were built for saws and cold water.',
+          'Most people hide inside when sleet blows sideways. Someone has to cut the path for Pim and the mail boat.'
         ]
       },
       {
         id: 'impact',
         ask: 'How is this ice different from normal winter ice?',
-        say: [          'Two snapped blades and a wrenched shoulder in one week. Every cut we make refreezes crooked before lunch.',
-          'It felt cruel watching all that sweating work vanish overnight after a stranger dumped chemical drums in the lock.'
+        say: [          'Two snapped blades and a wrenched shoulder in one week. Every cut we make refreezes before lunch.',
+          'It felt rotten watching all that hard work vanish after someone dumped drums in the lock.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-crossing' },
         ask: 'Why are your heat torches failing to cut through?',
-        say: [          'We hold torches over the slab until the flame dies, and the thermometer barely budges past freezing.',
-          'Track where that heat actually goes so we stop draining propane for nothing.'
+        say: [          'We hold torches over the ice until the fuel runs out, and the thermometer barely moves past freezing.',
+          'Figure out where that heat’s going so we stop burning through propane for nothing.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-crossing' },
         ask: 'Are the channels breaking open?',
-        say: [          'Opened a clean path past the first bend before noon. Pim nearly threw his hat overboard cheering.',
-          'Thank you for sparing my aching arms another wasted shift.'
+        say: [          'We opened a clean path past the first bend before noon. Pim nearly threw his hat in the water cheering.',
+          'Thanks for sparing my arms another wasted shift.'
         ]
       }
     ]
@@ -263,16 +263,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They dumped whole cargo drums into our lock. Now the canal water refuses to behave like pure water anywhere downstream.'],
-        ['I label every sample vial twice because town water tanks sit dangerously close to the flooded west slip.'],
-        ['Until I separate that mystery additive out of the water, nobody dares let a pump pull from the east basin.']
+        ['They dumped whole drums into our lock. Now the canal water doesn’t act like plain water anywhere downstream.'],
+        ['I label every vial twice because the town water tanks sit way too close to the flooded west slip.'],
+        ['Till I get that mystery stuff separated out, nobody dares pump water from the east basin.']
       ],
       afterBench: {
         'q6-solution': [
-          ['Measuring how much additive dissolved in each liter gave me my first real map of the dump plume.']
+          ['Checking how much dissolved in each liter gave me my first clear map of the spill.']
         ],
         'q7-separate': [
-          ['Separating the added chemical out of our sample let me send clean water tests to the town council.']
+          ['Once I could pull that mystery stuff back out, I sent clean test reports to the town council.']
         ]
       }
     },
@@ -280,31 +280,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you start testing canal water?',
-        say: [          'I grew up drinking muddy river water after storms until my town built its first sand filter. Clean water stuck with me.',
-          'My lab bench stays cramped under the shed roof, yet it protects every kettle boiled in Mirrowen.'
+        say: [          'I grew up drinking muddy river water after storms until our town built a sand filter. Clean water matters to me.',
+          'My worktable is cramped under the shed roof, but it protects every kettle boiled in Mirrowen.'
         ]
       },
       {
         id: 'impact',
         ask: 'What scares you most about the chemical dump?',
-        say: [          'High tide pushes canal water back toward the low wells. I stayed awake testing water samples by lantern light fearing sick kids by morning.',
-          'Whoever dumped it vanished without leaving a warning sheet or telling us what they released into the water.'
+        say: [          'High tide pushes canal water toward the low wells. I stayed up testing samples worried kids would get sick.',
+          'Whoever dumped it took off without leaving a warning or telling us what it was.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q7-separate' },
         ask: 'How can I help clean up the sample?',
-        say: [          'Town council refuses to open the drinking intake until we pull the dissolved chemical back out cleanly.',
-          'Separate the added chemical from the canal water so we prove what we are dealing with.'
+        say: [          'The town council won’t open the drinking intake until we pull the dissolved stuff back out cleanly.',
+          'Separate it from the canal water so we know what we’re dealing with.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q7-separate' },
         ask: 'Are the town wells safe?',
-        say: [          'Tested clean three rounds straight. I finally poured myself a glass straight from the water tank tap.',
-          'You protected more than boats today.'
+        say: [          'It tested clean three times in a row. I finally poured myself a glass right from the tap.',
+          'You did a lot more than free a few boats today.'
         ]
       }
     ]
@@ -321,13 +321,13 @@ export const CREW = Object.freeze([
     task: 'mirrowen-seal',
     talk: {
       default: [
-        ['I heard heavy drums rolling across the planks in the fog. By the time my lantern flickered on, only splash rings remained.'],
-        ['I walked these docks for decades without missing a smuggler. Missing them stung worse than the sleet.'],
-        ['White crystal grit coats the frozen mooring rings. We need to tell crystal salt apart from glass debris before reopening the gate.']
+        ['I heard heavy drums rolling across the planks in the fog. By the time my lantern lit, all I saw were ripples.'],
+        ['I’ve walked these docks for decades without missing a smuggler. Missing them stung worse than the sleet.'],
+        ['White crusty grit coats the mooring rings. We need to sort salt from glass chips before opening the gate.']
       ],
       afterBench: {
         'q4-solids': [
-          ['Sorting crystal ice from glassy debris stopped me from clearing the wrong pile onto the public dock.']
+          ['Sorting the ice from the glass scraps kept me from shoveling sharp pieces onto the public walkway.']
         ]
       }
     },
@@ -335,31 +335,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you walked night watch?',
-        say: [          'Thirty years since my trawler ran aground. My knees forecast rain better than the weather mast.',
-          'Most nights it is just slapping ropes and sleeping gulls. I never imagined waking up to a frozen ocean harbor.'
+        say: [          'Thirty years since my fishing boat ran aground. My knees call rain better than the weather mast.',
+          'Most nights it’s just slapping ropes and sleeping gulls. I never pictured waking up to a frozen harbor.'
         ]
       },
       {
         id: 'impact',
-        ask: 'How did the harbor folk react to your watch?',
-        say: [          'Angry loaders asked how two crews dumped cargo drums right past my beat. I had no honest answer except thick fog.',
-          'Lise stood by me, yet I still carry that sour guilt every time I hear Pim’s boat creak.'
+        ask: 'How did the harbor crew react to your watch?',
+        say: [          'Angry loaders asked how two crews dumped drums right past my beat. All I had was thick fog.',
+          'Lise stood by me, but I still feel awful every time I hear Pim’s boat creak.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-solids' },
         ask: 'What is crusted along the mooring dock?',
-        say: [          'Half the broken crust melts warm while shiny flecks stay stubbornly solid under the lamp.',
-          'Test the solid samples so we keep dangerous glassy scrap off the walkway.'
+        say: [          'Half the broken crust melts warm while shiny flecks stay solid under the lamp.',
+          'Check those solid pieces so we keep sharp glass scrap off the walkway.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-solids' },
         ask: 'Is the pier safe for foot traffic?',
-        say: [          'Swept clean and rope-marked. Even the loaders stopped glaring when I passed the dock post gate.',
-          'Thank you for standing behind an old watchman.'
+        say: [          'It’s swept clean and roped off. Even the loaders stopped glaring when I walked past the gate.',
+          'Thanks for backing up an old watchman.'
         ]
       }
     ]
@@ -374,20 +374,20 @@ export const TASKS = Object.freeze({
     giver: 'mirrowen-dockwatch',
     item: { label: 'Drum Seal', kind: 'bolt', pos: [-8.75, 25.75] },
     ask: [
-      'Hooded figures dumped those drums into the canal and dragged the empties away in the dark.',
-      'One drum dropped its metal cap near the mooring posts on the near dock. Could you bring it to me?'
+      'People in hoods dumped those drums in the canal and dragged the empties off in the dark.',
+      'One drum dropped its metal cap by the mooring posts on the near dock. Could you grab it for me?'
     ],
     remind: [
-      'Look by the mooring posts along the near dock for a fist-sized metal drum seal.'
+      'Check by the mooring posts on the near dock for a metal drum cap.'
     ],
     thanks: [
-      'It is stamped with an industrial batch number. Nobody on Mirrowen ships chemicals in drums like this.',
-      'The Fifth Guild must have a real chemical factory somewhere far away.'
+      'It’s stamped with a factory batch number. Nobody on Mirrowen ships drums like this.',
+      'The Fifth Guild has to have a real workshop somewhere far away.'
     ],
     note: {
       title: 'Mirrowen · Dock Watch Log',
       speaker: 'Bertil Moss',
-      text: 'A metal drum seal found on the dock, stamped with a factory batch number. No local business uses drums like it.'
+      text: 'A metal drum seal found on the dock with a factory batch number. No local business uses drums like it.'
     }
   }
 });

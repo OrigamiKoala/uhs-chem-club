@@ -264,10 +264,10 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'The backup batteries lose voltage the longer they run. Why do they fade?',
     beats: [
-      { to: 0.26, say: 'Under load, the tin and lead cell dropped from 0.012 V to 0 V as tin ions built up and lead ions ran low.' },
-      { to: 0.5, say: 'It stopped with 72 tin ions and 28 lead ions still left. A dead battery has reached balance, even before running empty.' },
+      { to: 0.26, say: 'Under load, the tin and lead cell dropped from 0.012 V to 0 V as tin ions built up and lead ions fell.' },
+      { to: 0.5, say: 'It stopped with 72 tin ions and 28 lead ions still left. So a dead battery has reached balance, even before running empty.' },
       { to: 0.74, say: 'Tin ions divided by lead ions was 2.6, matching K = 2.5. As Q rises toward K, cell voltage drops to 0 V.' },
-      { to: 0.94, say: 'Zinc at 1.0 M with copper at 0.0010 M has Q = 1000 and reads 1.01 V. Copper at 0.010 M against 1.0 M has Q = 0.01 and reads 0.059 V.' }
+      { to: 0.94, say: 'Zinc 1.0 M with copper 0.0010 M (Q = 1000) reads 1.01 V. At 0.010 M vs 1.0 M (Q = 0.01), copper reads 0.059 V and silver reads 0.12 V.' }
     ],
     pin: 'As they run, their ion concentrations shift toward balance, and the voltage falls.'
   },
@@ -279,7 +279,7 @@ export const QUEST_STORY = {
       { to: 0.22, say: 'Driven at 1.50 V against its own 1.10 V, the zinc–copper cell ran backwards and plated 4.1 mg onto the zinc strip. Electrolysis forces a reaction in reverse.' },
       { to: 0.44, say: 'In molten sodium chloride, 6 sodium ions took 6 electrons at the cathode to form sodium, while chloride ions gave electrons at the anode to form chlorine.' },
       { to: 0.64, say: 'One ampere for 30 s passed 30 C and 2 A for 10 s passed 20 C, while 0.5 A for 100 s passed 50 C and plated the most silver.' },
-      { to: 0.80, say: 'Two cells in series split water into hydrogen and oxygen gas; in salty brine, chloride reacts instead of oxygen to make chlorine gas.' },
+      { to: 0.80, say: 'Two cells in series split water into hydrogen and oxygen gas. In salty brine, because of overpotential, chloride reacts instead of water to make chlorine gas.' },
       { to: 0.94, say: '2.00 A for 1800 s passed 3600 C, or 0.0373 mol of electrons. At two electrons per copper atom, that makes 0.0187 mol, or 1.19 g of copper by Faraday\'s law.' }
     ],
     pin: 'The stolen electricity is plating pure copper out of the marsh pools.'
@@ -287,12 +287,12 @@ export const QUEST_STORY = {
   'unit10/q2-activity': {
     scene: 'dip-order',
     role: 'Direct Clue',
-    mystery: 'Every electron lost must be gained in acid or base. How do we balance atoms, water, and electrons?',
+    mystery: 'How do you track every atom and electron when redox reactions run in acid or base?',
     beats: [
-      { to: 0.26, say: 'Splitting a redox reaction into half-reactions makes every electron visible: zinc emits 2 electrons and copper(II) absorbs 2 electrons, balancing charge on both sides.' },
-      { to: 0.50, say: 'Electrons cannot disappear: aluminum emits 3 electrons and copper absorbs 2, so scaling by 2 and 3 matches 6 electrons emitted and 6 electrons absorbed.' },
+      { to: 0.26, say: 'Splitting a redox reaction into half-reactions makes every electron visible. Zinc emits 2 electrons and copper(II) absorbs 2 electrons, balancing charge on both sides.' },
+      { to: 0.50, say: 'Electrons cannot disappear. Aluminum emits 3 electrons and copper absorbs 2, so scaling by 2 and 3 matches 6 electrons emitted and 6 electrons absorbed.' },
       { to: 0.74, say: 'In acid, balance oxygen with H₂O, hydrogen with H⁺, and charge with e⁻. Permanganate absorbs 5 electrons from 5 iron(II) ions, with charge +17 on both sides.' },
-      { to: 0.94, say: 'In base, add OH⁻ to both sides to neutralize H⁺ into water and cancel extra H₂O: MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻.' }
+      { to: 0.94, say: 'In base, add OH⁻ to both sides to neutralize H⁺ into water and cancel extra H₂O. That turns permanganate into MnO₄⁻ + 2 H₂O + 3 e⁻ → MnO₂ + 4 OH⁻.' }
     ],
     pin: 'Every electron emitted by oxidation must be absorbed by reduction, in acid or base.'
   },
@@ -301,9 +301,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Where two different metals are bolted together, the joint is rotting away. What is passing between them?',
     beats: [
-      { to: 0.26, say: 'OIL RIG: oxidation is loss of electrons and reduction is gain. In zinc with copper(II), zinc goes from 0 to +2 and copper goes from +2 to 0.' },
-      { to: 0.50, say: 'Oxidation numbers add up to overall charge: with oxygen at −2, carbon in neutral CO₂ is +4 and manganese in MnO₄⁻ is +7.' },
-      { to: 0.76, say: 'The reducing agent loses electrons (is oxidized) and causes the other substance to be reduced; the oxidizing agent gains electrons (is reduced) and causes the other to be oxidized.' },
+      { to: 0.26, say: 'OIL RIG means oxidation loses electrons and reduction gains them. In zinc with copper(II), zinc goes from 0 to +2 and copper goes from +2 to 0.' },
+      { to: 0.50, say: 'Oxidation numbers add up to overall charge. With oxygen at −2, carbon in neutral CO₂ is +4 and manganese in MnO₄⁻ is +7.' },
+      { to: 0.76, say: 'The reducing agent loses electrons (is oxidized) and causes its partner to be reduced. The oxidizing agent gains electrons (is reduced) and causes its partner to be oxidized.' },
       { to: 0.94, say: 'Reactions A and C changed oxidation numbers (redox), while B and D kept every element unchanged.' }
     ],
     pin: 'Electrons are moving between the two metals, and that is what corrodes the pylons.'
@@ -315,8 +315,8 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.24, say: 'A more active metal displaces a less active one, never the reverse. Without a salt bridge, current fell to zero at 3 s; with one, it held at 0.50 A for 10 s.' },
       { to: 0.48, say: 'In the zinc and copper galvanic cell, 4 electrons crossed the wire as Zn²⁺ rose from 8 to 10 at the anode and Cu²⁺ fell from 8 to 6 at the cathode.' },
-      { to: 0.72, say: 'Negative ions from the salt bridge moved toward the anode beaker and positive ions toward the cathode beaker: 4 ions each way to keep both solutions neutral.' },
-      { to: 0.94, say: 'Cell notation writes the cell from anode to cathode with || for the salt bridge: Zn | Zn²⁺ || Cu²⁺ | Cu.' }
+      { to: 0.72, say: 'Negative ions from the salt bridge moved toward the anode beaker and positive ions toward the cathode beaker. Four ions moved each way to keep both solutions neutral.' },
+      { to: 0.94, say: 'Cell notation writes the cell from anode to cathode with || for the salt bridge, so zinc and copper is written Zn | Zn²⁺ || Cu²⁺ | Cu.' }
     ],
     pin: 'The more active metal is the anode; a salt bridge balances charge so current flows.'
   },
@@ -326,10 +326,10 @@ export const QUEST_STORY = {
     mystery: 'The dead power bank needs its strongest batteries back. Which pair of metals gives the highest voltage?',
     beats: [
       { to: 0.22, say: 'Against the hydrogen reference (0 V), magnesium read −2.37 V, zinc −0.76 V, copper +0.34 V, and silver +0.80 V. Each reading is that metal\'s E°.' },
-      { to: 0.44, say: 'A cell takes its voltage from the gap between two readings: silver minus magnesium is 3.17 V. A positive gap lights the lamp.' },
+      { to: 0.44, say: 'A cell takes its voltage from the gap between two readings, so silver minus magnesium is 3.17 V. A positive gap lights the lamp.' },
       { to: 0.66, say: 'Doubled, the zinc and copper cell moved twice as many electrons and released twice the energy, yet the voltmeter still read 1.10 V.' },
-      { to: 0.82, say: 'Energy released follows ΔG° = −nFE°. For zinc with silver (n = 2, E° = 1.56 V), ΔG° = −301 kJ.' },
-      { to: 0.95, say: 'Equilibrium follows log K = nE° ÷ 0.0592. For zinc with silver, log K = 52.7, so K is near 10⁵³.' }
+      { to: 0.82, say: 'Energy released follows $\\Delta G^\\circ = -nFE^\\circ$. For magnesium with copper ($n = 2$, $E^\\circ = 2.71\\text{ V}$), $\\Delta G^\\circ = -523\\text{ kJ}$.' },
+      { to: 0.95, say: 'Equilibrium follows $\\log K = \\frac{nE^\\circ}{0.0592}$. For zinc with silver ($E^\\circ = 1.56\\text{ V}$), $\\log K = 52.7$, so $K$ is near $10^{53}$.' }
     ],
     pin: 'Magnesium paired with silver gives the highest voltage (3.17 V) for Brinewire\'s grid.'
   },
@@ -579,7 +579,7 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Rumors say the Fifth Guild turned white salt into gold. What decides which element an atom really is?',
     beats: [
-      { to: 0.24, say: 'Fire a beam at a thin foil and nearly every alpha particle passes straight through. An atom is mostly empty space, with a tiny dense center, the nucleus.' },
+      { to: 0.24, say: 'Fire a beam at a thin foil and nearly every fast positive particle passes straight through. An atom is mostly empty space, with a tiny dense center, the nucleus.' },
       { to: 0.50, say: 'The nucleus holds protons, each +1, and neutrons, which carry no charge. The electrons, each -1, sit far outside it in shells.' },
       { to: 0.74, say: 'The protons decide which element an atom is. The electrons in the outer shell, the valence electrons, decide how it reacts.' },
       { to: 0.90, say: 'To turn salt into gold, the Fifth Guild would have to change the protons in the nucleus. Ordinary chemistry cannot reach that deep.' }
@@ -605,7 +605,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.24, say: 'Three numbers describe any atom: its protons, its neutrons and its charge. Protons plus neutrons is the mass number.' },
       { to: 0.48, say: 'Change the protons and it is a different element. Change only the neutrons and it is an isotope, which behaves exactly the same.' },
-      { to: 0.74, say: 'Take electrons off and the atom is a cation; add some and it is an anion. One magnesium and two chlorines cancel to zero.' },
+      { to: 0.74, say: 'Remove electrons and the atom is a cation; add some and it is an anion. One $\\ce{Mg^{2+}}$ and two $\\ce{Cl-}$ cancel to zero, forming $\\ce{MgCl2}$.' },
       { to: 0.90, say: 'A label can claim anything, but the counts cannot be argued with. I will run the unlabeled salt tanks through the same check.' }
     ],
     pin: 'Neutrons change an atom\'s mass, not its element: the tank still holds sodium chloride.'
@@ -628,9 +628,9 @@ export const QUEST_STORY = {
     mystery: 'These sealed salt drums feel much lighter than before. How can we count what is inside without opening them?',
     beats: [
       { to: 0.24, say: 'Nobody can count atoms directly, so we measure their mass. Atoms of one element share the same mass, so equal masses hold equal numbers.' },
-      { to: 0.50, say: 'The listed mass of a substance, in grams, is one mole of it. One mole always holds 6.02 × 10²³ atoms or molecules, whatever it is made of.' },
+      { to: 0.50, say: 'The listed mass of a substance, in grams, is one mole of it. One mole always holds $6.02 \\times 10^{23}$ atoms or molecules, whatever it is made of.' },
       { to: 0.76, say: 'If there are 72 grams of water and each mole has a mass of 18 grams, then there are 4 moles of water.' },
-      { to: 0.90, say: 'So a sealed crate can be counted without opening it, and nothing in the stores can hide inside one. The sealed drums on the dock are next.' }
+      { to: 0.90, say: 'So a sealed drum can be counted without opening it, and nothing in the stores can hide inside one. The sealed drums on the dock are next.' }
     ],
     pin: 'Measuring a sealed sample\'s mass gives its moles, so we can count what is inside.'
   },
@@ -640,9 +640,9 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Some broken rock crumbles in your hand while other rock will not chip. Why does it hold together differently?',
     beats: [
-      { to: 0.25, say: 'Two atoms bond when coming together lowers their energy. For most atoms, a full outer shell means a full s and p subshell (8 electrons).' },
+      { to: 0.25, say: 'Two atoms form a chemical bond when coming together lowers their energy, because each nucleus attracts both electrons. Atoms with full outer shells (2 in the first shell, 8 in the next) do not bond.' },
       { to: 0.55, say: 'When electronegativities differ greatly, one atom takes electrons and the oppositely charged ions attract in an ionic bond. When electronegativities are similar, atoms share electron pairs in a covalent bond.' },
-      { to: 0.85, say: 'Ionic bonds between attracting ions hold solids together much more strongly than separate covalent molecules, which is why some rubble will not chip while other pieces crumble.' }
+      { to: 0.85, say: 'Ionic bonds between attracting ions hold solids together much more strongly than separate covalent molecules. Next, we test how those different bonds shape whole solid blocks.' }
     ],
     pin: 'Ionic bonds hold far more strongly than separate covalent molecules, explaining the mixed rubble.'
   },
@@ -652,9 +652,9 @@ export const QUEST_STORY = {
     mystery: 'A tunnel support must survive extreme heat without carrying electricity. What kind of solid can do both?',
     beats: [
       { to: 0.25, say: 'Molecular solids are held together by weak forces between molecules, so they melt at low temperatures and never conduct electricity.' },
-      { to: 0.5, say: 'Ionic solids lock ions in a rigid lattice, so they melt at high temperatures and conduct only when melted.' },
-      { to: 0.75, say: 'Metals have free-moving outer electrons, so they conduct electricity even when cold.' },
-      { to: 0.95, say: 'Covalent networks are bonded all the way through, so they survive 900 °C and carry no current.' }
+      { to: 0.5, say: 'Ionic solids lock ions in a rigid lattice, so they melt at high temperatures, shatter when a layer shifts, and conduct only when melted.' },
+      { to: 0.75, say: 'Metals have free-moving outer electrons, so they conduct electricity cold and bend easily unless alloy atoms block the rows.' },
+      { to: 0.95, say: 'Covalent networks are bonded all the way through, so they survive $900^\\circ\\text{C}$ and carry no current. Next, we measure how much energy breaks a single bond.' }
     ],
     pin: 'A covalent network survives the heat and carries no current.'
   },
@@ -663,9 +663,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Solid rock here was sliced as smooth as glass. How much energy does it take to pull bonded atoms apart?',
     beats: [
-      { to: 0.4, say: 'Two atoms settle where attraction and repulsion balance, at the lowest point of their potential energy curve. That distance is the bond length.' },
-      { to: 0.65, say: 'Pulling bonded atoms completely apart means lifting them from the bottom of the curve back up to zero. That depth is the bond energy.' },
-      { to: 0.85, say: 'Stronger bonds hold atoms closer together and have deeper energy wells, so slicing straight through rock packed with strong bonds takes enormous energy.' }
+      { to: 0.4, say: 'Two atoms settle where attraction and repulsion balance, at the lowest point of their potential energy curve. That distance is the bond length, and its depth below zero is the bond energy.' },
+      { to: 0.65, say: 'Sharing more electron pairs (higher bond order) and having smaller atoms with fewer shells both pull bonded nuclei closer and deepen the energy well.' },
+      { to: 0.85, say: 'For ionic solids, Coulomb\'s law says larger ion charges and shorter center-to-center distances give higher lattice energy. Next, we map where every outer-shell electron sits inside a molecule.' }
     ],
     pin: 'Stronger bonds hold atoms closer and require enormous energy to pull apart.'
   },
@@ -674,76 +674,76 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Carbon dioxide is leaking out of a fresh crack in the rock. How do its atoms share electrons?',
     beats: [
-      { to: 0.26, say: 'Count first: carbon brings 4 valence electrons and each oxygen brings 6, giving 16 electrons to place.' },
-      { to: 0.48, say: 'Two single bonds use 4 electrons. Filling each oxygen to 8 with lone pairs uses the remaining 12.' },
-      { to: 0.72, say: 'Carbon then has only 4 electrons in its outer shell, and none are left to give it.' },
-      { to: 0.92, say: 'So each oxygen shares one of its lone pairs with carbon. Both bonds become double bonds, and every atom has 8.' }
+      { to: 0.26, say: 'Count valence electrons from the periodic table columns first, adjusting for any overall ion charge. Carbon brings 4 and each oxygen brings 6, giving 16 electrons for $\\ce{CO2}$.' },
+      { to: 0.48, say: 'Two single bonds use 4 electrons, and filling each oxygen to 8 with lone pairs uses the remaining 12.' },
+      { to: 0.72, say: 'Because carbon still has only 4 electrons, each oxygen shares a lone pair to form a double bond ($\\ce{O=C=O}$), giving every atom 8.' },
+      { to: 0.92, say: 'Some molecules break the octet rule: $\\ce{BF3}$ stops at 6, period 3+ atoms like $\\ce{SF4}$ hold more than 8, and odd counts leave a free radical. Next, we test what happens when two valid drawings exist.' }
     ],
-    pin: 'Carbon dioxide is O=C=O: each oxygen shares two pairs with carbon, so every atom has 8.'
+    pin: 'Carbon dioxide is $\\ce{O=C=O}$, with each oxygen sharing two pairs so every atom has 8.'
   },
   'unit03/q5-resonance': {
     scene: 'resonance-hybrid',
     role: 'Direct Clue',
     mystery: 'On paper a molecule has one short bond and one long bond, yet measurements show both match. Why?',
     beats: [
-      { to: 0.28, say: 'Ozone can be drawn with a double bond on the left and a single bond on the right. Drawn that way, one bond would be short and the other long.' },
-      { to: 0.52, say: 'The other drawing swaps them, and it fits the formula just as well. Neither drawing matches what is measured.' },
-      { to: 0.78, say: 'Both bonds measure 128 pm, halfway between a double bond and a single bond (bond order 1.5). The molecule is not flipping between drawings.' },
-      { to: 0.92, say: 'Each outer oxygen carries a formal charge of −1/2. The individual drawings only exist on paper; the real molecule is their average.' }
+      { to: 0.28, say: 'Ozone can be drawn with a double bond on the left and a single bond on the right, or the other way round. Either drawing predicts one short bond and one long one.' },
+      { to: 0.52, say: 'Yet both bonds measure $128\\text{ pm}$, halfway between single and double (bond order $1.5$). The molecule is not flipping between drawings.' },
+      { to: 0.78, say: 'It is one steady average of the drawings, with each outer oxygen carrying a formal charge of $-\\frac{1}{2}$ and shared pairs spread evenly across equal bonds.' },
+      { to: 0.92, say: 'When candidate structures differ, the more stable one keeps formal charges closest to zero and puts negative charge on the more electronegative atom. Next, we turn flat drawings into 3D shapes.' }
     ],
-    pin: 'Shared electrons spread evenly across both bonds, making one real average structure.'
+    pin: 'Shared electrons spread evenly across equal bonds, making one real average structure.'
   },
   'unit03/q6-shape': {
     scene: 'domain-shapes',
     role: 'Direct Clue',
     mystery: 'Two gases have the same number of atoms, yet they act completely differently. How do they arrange in 3D space?',
     beats: [
-      { to: 0.27, say: 'Electron domains repel, so they spread as far apart as they can. Four domains point to the corners of a tetrahedron, 109.5° apart.' },
-      { to: 0.5, say: 'Replace one bonded atom with a lone pair and the shape becomes trigonal pyramidal. Because a lone pair repels more strongly than a bond, the bond angle narrows to 107°.' },
-      { to: 0.76, say: 'With two lone pairs, the shape is bent and the angle narrows to 104.5°. Count total domains first, then lone pairs, to predict the shape.' }
+      { to: 0.27, say: 'Electron domains repel to spread as far apart as possible. Two domains are linear ($180^\\circ$), three are trigonal planar ($120^\\circ$), and four leave the flat plane into a tetrahedron ($109.5^\\circ$).' },
+      { to: 0.5, say: 'A lone pair spreads wider than a bond and repels more strongly, narrowing four-domain shapes to trigonal pyramidal ($107^\\circ$) and bent ($104.5^\\circ$).' },
+      { to: 0.76, say: 'Five and six domains add trigonal bipyramidal and octahedral shapes, placing lone pairs where they have the most space. Next, 3D shape decides whether a molecule has a positive side and a negative side.' }
     ],
-    pin: 'Electron pairs repel in 3D, setting each molecule\'s true shape and bond angle.'
+    pin: 'Electron domains repel in 3D, setting each molecule\'s true shape and bond angle.'
   },
   'unit03/q8-hybrid': {
     scene: 'hybrid-mix',
     role: 'Direct Clue',
     mystery: 'A single bond twists freely, yet a double bond snaps if you twist it. What locks it in place?',
     beats: [
-      { to: 0.26, say: 'A carbon atom has one s orbital and three p orbitals: four orbitals of two different shapes.' },
-      { to: 0.5, say: 'Mixed together, they form four identical sp³ hybrid orbitals, 109.5° apart. That is the angle of carbon\'s bonds in methane.' },
-      { to: 0.76, say: 'A double bond has two parts: a sigma bond overlapping head-on between the nuclei, and a pi bond overlapping side-by-side above and below them.' },
-      { to: 0.92, say: 'Twisting one end breaks the side-by-side pi overlap, so a double bond cannot rotate freely without breaking. A single sigma bond can rotate freely.' }
+      { to: 0.26, say: 'Carbon\'s unmixed $2s$ and $2p$ orbitals form only two bonds at $90^\\circ$, which does not match tetrahedral methane.' },
+      { to: 0.5, say: 'Mixing orbitals gives one identical hybrid orbital per electron domain: $sp^3$ for four, $sp^2$ for three (with 1 leftover $p$), and $sp$ for two (with 2 leftover $p$).' },
+      { to: 0.76, say: 'A double bond combines one head-on sigma bond with one side-by-side pi bond from the leftover $p$ orbitals.' },
+      { to: 0.92, say: 'A single sigma bond rotates freely, while twisting a double bond breaks its pi overlap. Next, we test a property of $\\ce{O2}$ that even Lewis structures miss.' }
     ],
-    pin: 'Mixed orbitals form head-on single bonds and side-by-side double bonds that cannot twist.'
+    pin: 'Mixed orbitals form head-on sigma bonds and side-by-side pi bonds that lock double bonds.'
   },
   'unit03/q7-polarity': {
     scene: 'field-swing',
     role: 'Station Fix',
     mystery: 'Some leaking gases cling to charged metal tools while others drift straight past. Why do only some cling?',
     beats: [
-      { to: 0.25, say: 'A bond is polar when its atoms share electrons unequally, and a molecule is polar when its bond dipoles do not cancel.' },
-      { to: 0.8, say: 'Shape decides: water turned in the electric field, while linear carbon dioxide did not, even though its individual bonds are polar.' },
-      { to: 0.9, say: 'Polarity determines what a molecule dissolves in and how it behaves near electric charge. In hydrogen chloride, the shared electrons shift only about 18% of the way toward chlorine.' }
+      { to: 0.25, say: 'Unequal sharing across an electronegativity difference gives partial charges ($\\delta^-, \\delta^+$) and a bond dipole.' },
+      { to: 0.8, say: '3D shape decides whether the whole molecule is polar: bent $\\ce{H2O}$ turned in the electric field, while linear $\\ce{CO2}$ stayed straight because its two equal opposite dipoles canceled.' },
+      { to: 0.9, say: 'Comparing a bond\'s measured dipole with a full-transfer dipole gives percent ionic character ($18\\%$ for $\\ce{HCl}$). Next, we look at the atomic orbitals behind these bonds.' }
     ],
-    pin: 'Polar gases cling to the gear, and nonpolar gases vent away.'
+    pin: 'Polar gases cling to charged gear, and nonpolar gases drift past.'
   },
   'unit03/q9-orbitals': {
     scene: 'magnet-pull',
     role: 'Station Fix',
     mystery: 'This sealed pipe should carry breathable air. How can a simple magnet tell whether oxygen is inside?',
     beats: [
-      { to: 0.25, say: 'When two atoms meet, their orbitals combine into molecular orbitals. Like signs add between the nuclei to make a bonding orbital; opposite signs cancel there to make an antibonding orbital.' },
-      { to: 0.5, say: 'Electrons fill from the lowest energy level up. Oxygen\'s last two electrons remain unpaired, so a magnet attracts it; nitrogen has all electrons paired and is not attracted.' },
-      { to: 0.75, say: 'Molecular orbitals explain oxygen\'s magnetism where Lewis structures cannot, which is why chemists use both models. Ligar\'s final guard waits at the end of the cut.' }
+      { to: 0.25, say: 'When two atoms meet, their orbitals combine into molecular orbitals. Same wave signs add between nuclei to make a lower-energy bonding orbital; opposite signs cancel at a node to make a higher-energy antibonding orbital.' },
+      { to: 0.5, say: 'Electrons fill from lowest energy up, giving bond order $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$, and placing one electron in each equal-energy orbital before pairing.' },
+      { to: 0.75, say: 'That leaves two unpaired electrons in $\\ce{O2}$ ($\\pi^*_{2p}$) and in $\\ce{B2}$ ($\\pi_{2p}$ below $\\sigma_{2p}$), explaining why both are paramagnetic. Ligar\'s final guard waits ahead.' }
     ],
-    pin: 'Oxygen is pulled toward a magnet and nitrogen is not, so the magnet finds it.'
+    pin: 'Oxygen is attracted to a magnet and nitrogen is not, because $\\ce{O2}$ has two unpaired electrons.'
   },
   'unit03/boss-warden': {
     scene: 'warden-cut',
     role: 'Boss Payoff',
     mystery: 'Solid dark rock was melted glass-smooth along the wall. What could produce that much heat?',
     beats: [
-      { to: 0.25, say: 'Testing its crystals, bond shapes, polarity, and magnetism took the Basalt Warden apart step by step.' },
+      { to: 0.25, say: 'Testing lattice energy, triple bonding, 3D bond angles, polarity, and magnetism took the Basalt Warden apart phase by phase.' },
       { to: 0.5, say: 'The warden crumbled back into ordinary rock, revealing a quarry slab sliced completely smooth through every crystal bond.' },
       { to: 0.75, say: 'No normal torch gets hot enough to melt solid volcanic rock like glass. We logged the slab in the Case File.' }
     ],
@@ -756,7 +756,7 @@ export const QUEST_STORY = {
     mystery: 'The salt bin held only pure salt, yet heavy gray metal turned up inside. What is it?',
     beats: [
       { to: 0.26, say: 'Using everything from the refinery benches, we broke the Hopper down and shut off its sorting chute.' },
-      { to: 0.50, say: 'The machine collapsed into cold metal, leaving behind a heavy grey lump that nobody on Tallow mined.' },
+      { to: 0.50, say: 'The machine collapsed into cold metal, leaving behind a heavy gray lump that nobody on Tallow mined.' },
       { to: 0.74, say: 'Tests show it is bismuth. Salt holds only sodium and chlorine, so ordinary chemistry could never create bismuth here.' },
       { to: 0.90, say: 'The metal chunk goes into the Case File. Next, Lanternfall\'s dark towers await.' }
     ],
@@ -767,11 +767,11 @@ export const QUEST_STORY = {
   'unit04/q1-knocks': {
     scene: 'gauge-walls',
     role: 'Station Fix',
-    mystery: 'A sealed tank\'s gauge needle keeps climbing even though no gas was added. What is happening inside?',
+    mystery: 'A sealed tank\'s meter keeps climbing even though no gas was added. What is happening inside?',
     beats: [
       { to: 0.25, say: 'Pressure meters on the roof, side wall, and floor of a sealed box all read the same because gas particles collide equally with every wall.' },
-      { to: 0.5, say: 'Shrinking the volume or heating the gas makes particles hit the walls harder and more often, raising the pressure.' },
-      { to: 0.75, say: 'Temperature measures the average kinetic energy of the particles, so higher temperature means faster collisions and higher pressure.' }
+      { to: 0.5, say: 'Heating spreads particle speeds higher and cools them toward absolute zero ($-273\\,^\\circ\\text{C}$, or $0\\text{ K}$), where the kelvin scale begins.' },
+      { to: 0.75, say: 'Temperature measures average kinetic energy, while compressing a gas at fixed temperature raises wall collisions and pressure ($P_1 V_1 = P_2 V_2$).' }
     ],
     pin: 'Particles hitting tank walls cause pressure; heat makes them hit harder and faster.'
   },
@@ -780,9 +780,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'This sealed tank sat in freezing wind all night, yet its pressure never fell. What should the cold have done?',
     beats: [
-      { to: 0.25, say: 'A gas\'s volume and pressure follow kelvin temperature (counted from absolute zero), not Celsius.' },
-      { to: 0.5, say: 'Cool a sealed tank by 50 degrees from 293 K to 243 K and its kelvin temperature drops by about a sixth (17%), so its pressure drops by about a sixth too.' },
-      { to: 0.75, say: 'When both volume and kelvin temperature change at once, their pressure factors multiply.' }
+      { to: 0.25, say: 'At constant pressure, gas volume scales directly with kelvin temperature (Charles\'s law), and at constant volume, pressure does too (Gay-Lussac\'s law).' },
+      { to: 0.5, say: 'Cool a sealed tank from $293\\text{ K}$ to $243\\text{ K}$ and its kelvin temperature drops by about a sixth ($17\\%$), so its pressure drops by about a sixth too.' },
+      { to: 0.75, say: 'Combining Boyle\'s, Charles\'s, and Gay-Lussac\'s laws lets volume and temperature changes multiply together ($\\frac{P_1 V_1}{T_1} = \\frac{P_2 V_2}{T_2}$).' }
     ],
     pin: 'Cold drops a sealed tank\'s pressure; steady pressure means something inside makes heat.'
   },
@@ -792,8 +792,8 @@ export const QUEST_STORY = {
     mystery: 'Opening a pressurized tank could make it burst. How can we find how much gas is inside from outside?',
     beats: [
       { to: 0.25, say: 'At the same temperature and pressure, a gas\'s volume depends on how many moles of particles it holds, not which gas it is.' },
-      { to: 0.5, say: 'One mole of helium and one mole of carbon dioxide fill the same volume (22.4 L at 0 °C and 1 atm), even though carbon dioxide has a mass of eleven times as much.' },
-      { to: 0.75, say: 'So pressure, volume, and kelvin temperature are enough to calculate the moles inside any sealed tank with PV = nRT without opening it.' }
+      { to: 0.5, say: 'One mole of helium and one mole of carbon dioxide fill the same volume ($22.4\\text{ L}$ at $0\\,^\\circ\\text{C}$ and $1\\text{ atm}$), even though each carbon dioxide molecule is eleven times heavier.' },
+      { to: 0.75, say: 'Putting all four laws together gives $PV = nRT$, so pressure, volume, and kelvin temperature reveal the moles inside without opening the tank.' }
     ],
     pin: 'Finding the pressure, volume, and kelvin temperature gives the moles of gas without opening the tank.'
   },
@@ -802,9 +802,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'A second gas leaked into a sealed tank and pressure jumped. How much pressure comes from each gas?',
     beats: [
-      { to: 0.25, say: 'Each gas in a mixture produces the same pressure as if it were alone, and the total pressure is the sum of those partial pressures.' },
+      { to: 0.25, say: 'Each gas in a mixture keeps the same pressure it would have alone, and the total pressure is the sum of those partial pressures.' },
       { to: 0.5, say: 'Each gas\'s share of the total pressure equals its mole fraction (its moles divided by total moles), not its mass in grams.' },
-      { to: 0.75, say: 'When a gas is collected over water, subtracting the water vapor\'s partial pressure leaves the pressure of the gas alone.' }
+      { to: 0.75, say: 'When a gas is collected over water, subtracting the water vapor pressure leaves the pressure of the dry gas alone.' }
     ],
     pin: 'Each gas adds its own partial pressure: its mole fraction times the total.'
   },
@@ -813,9 +813,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Invisible gas is hissing out of a pinhole in this pipe. How can we tell which gas is escaping?',
     beats: [
-      { to: 0.25, say: 'Lighter gas particles move faster at the same temperature, so they escape faster through a pinhole (effusion) and spread faster through air (diffusion).' },
-      { to: 0.5, say: 'The stack leak emptied at the same rate as krypton, showing the leaking gas has krypton\'s molar mass (84 g/mol).' },
-      { to: 0.75, say: 'Half-empty time scales with the square root of molar mass (Graham\'s law): twice the time means four times the molar mass.' }
+      { to: 0.25, say: 'Lighter gas particles move faster at the same temperature, so they escape faster through a pinhole into a vacuum (effusion) and spread faster through air (diffusion).' },
+      { to: 0.5, say: 'The pipe leak emptied at the same pace as krypton, showing the escaping gas has krypton\'s molar mass ($84\\text{ g/mol}$).' },
+      { to: 0.75, say: 'Because kinetic energy depends on $m v^2$, half-empty time scales with the square root of molar mass (Graham\'s law).' }
     ],
     pin: 'The vent is leaking a gas with krypton\'s molar mass (84 g/mol).'
   },
@@ -825,10 +825,10 @@ export const QUEST_STORY = {
     mystery: 'A gas compressed into a small volume shattered its tank even though simple gas math said it was safe. Why?',
     beats: [
       { to: 0.25, say: 'At high pressure, real gas particles take up a noticeable share of the volume, leaving less empty space and raising the pressure above the ideal gas law.' },
-      { to: 0.5, say: 'When a real gas is cold, attractions between particles pull them slightly away from the walls, lowering the pressure below the ideal gas law.' },
-      { to: 0.75, say: 'A gas behaves closest to ideal at low pressure and high temperature, where particle volume and attractions barely matter.' }
+      { to: 0.5, say: 'When a real gas is cold, attractions between neighboring particles pull them back from the walls, lowering the pressure below the ideal gas law.' },
+      { to: 0.75, say: 'A real gas behaves closest to ideal at low pressure (large volume) and high temperature, where particle size and attractions fade.' }
     ],
-    pin: 'No. Compressed gas reads high from particle volume; cold gas reads low from attractions.'
+    pin: 'Compressed gas reads high from particle volume; cold gas reads low from attractions.'
   },
   'unit04/boss-compressor': {
     scene: 'warm-cylinder',
@@ -1046,110 +1046,110 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Red and violet warning lamps flash at the exact same moment. Does one color of light travel faster?',
     beats: [
-      { to: 0.25, say: 'Light is a wave, and every wave has a wavelength and a frequency that trade against each other through one fixed speed, 3.00 × 10⁸ metres per second.' },
-      { to: 0.5, say: 'What the eye calls colour is a thin slice of the electromagnetic spectrum. A radio mast, an oven and an X-ray tube sit on the same scale, at other wavelengths.' },
-      { to: 0.75, say: 'Red and violet cross the same gap in the same time: every colour of light travels at the same speed.' }
+      { to: 0.25, say: 'Light travels as a wave, so a shorter wavelength always means a higher frequency because both trade against one fixed speed.' },
+      { to: 0.5, say: 'Visible color is a thin slice of the electromagnetic spectrum. Radio masts, ovens, and X-ray tubes sit on that same scale, so $c = \\lambda f$ connects all of them.' },
+      { to: 0.75, say: 'Red and violet crossed the same gap in the same time, so every color travels at $3.00 \\times 10^8$ meters per second.' }
     ],
-    pin: 'No. Every colour of light travels at the same speed, 3.00 × 10⁸ metres per second.'
+    pin: 'No. Every color of light travels at the same speed, 3.00 × 10⁸ meters per second.'
   },
   'unit02/q2-photon': {
     scene: 'photon-plate',
     role: 'Direct Clue',
-    mystery: 'A bright red lamp shines straight on a solar plate, yet makes zero power. Why does red light do nothing?',
+    mystery: 'A bright red lamp shines straight on a solar plate while a dim violet lamp runs nearby. Does bright red light make power?',
     beats: [
-      { to: 0.25, say: 'Light comes in packets called photons, and each photon\'s energy is set by its frequency. An electron leaves a metal only if one photon carries more than the metal\'s work function.' },
-      { to: 0.5, say: 'No number of weaker photons can add up to it. A photon of red carries too little, however many arrive, while one photon of violet is enough.' },
-      { to: 0.75, say: 'Energy comes in fixed packets, so electrons can only hold specific energies. Next, let us see why glowing gases shine in sharp colors.' }
+      { to: 0.25, say: 'Light arrives in separate packets called photons, and each photon carries energy $E = h f$ set by its frequency.' },
+      { to: 0.5, say: 'An electron leaves a metal only when one photon exceeds the work function, so no number of weaker red photons can add up to remove it.' },
+      { to: 0.75, say: 'Any energy left over becomes the electron\'s kinetic energy. Next, let us see how fixed energy packets appear in glowing gases.' }
     ],
     pin: 'One red photon carries too little energy to free an electron, however many arrive.'
   },
   'unit02/q3-lines': {
     scene: 'line-gas',
     role: 'Direct Clue',
-    mystery: 'A glass tube left outside the dark tower glows in only a few sharp colors. Which gas is inside?',
+    mystery: 'A glass tube left outside the dark tower glows when powered. What does a prism reveal inside its light?',
     beats: [
-      { to: 0.2, say: 'An atom\'s electrons sit only on certain energy levels, in the ground state or in an excited state. Light is given out or taken in exactly when an electron moves between two levels.' },
-      { to: 0.4, say: 'So a glowing gas gives an emission spectrum of a few exact lines that no other gas shares, while a hot solid gives a continuous rainbow.' },
-      { to: 0.6, say: 'Every aurora, neon sign and star is read this way: bright lines show which atoms are glowing, and dark lines show which cool atoms sit in front.' },
-      { to: 0.8, say: 'This simple ring model only fits hydrogen, because electrons do not travel on fixed tracks. Next we map where an electron actually lives.' }
+      { to: 0.2, say: 'Electrons inside an atom hold only fixed energy levels, in the ground state or an excited state, so light leaves or enters only at exact energy gaps.' },
+      { to: 0.4, say: 'Because each element has its own gaps, glowing gases give unique bright emission spectra instead of a hot solid\'s continuous spectrum.' },
+      { to: 0.6, say: 'A bigger energy drop emits a shorter-wavelength photon, and cool gas absorbs those exact same wavelengths as dark lines.' },
+      { to: 0.8, say: 'The helium strip matched every line from the dark tower tube. Next we ask why electrons can hold only those fixed energies.' }
     ],
-    pin: 'The glowing tube\'s spectrum lines match helium.'
+    pin: 'The glowing tube\'s emission lines match helium.'
   },
   'unit02/q4-cloud': {
     scene: 'cloud-ball',
     role: 'Direct Clue',
-    mystery: 'If electrons do not circle an atom like tiny planets, where do they actually live?',
+    mystery: 'Where around an atom\'s center does an electron actually live?',
     beats: [
-      { to: 0.25, say: 'An electron has no path. Five hundred position measurements find it in five hundred places, forming a sphere, not a ring.' },
-      { to: 0.5, say: 'What it has is an orbital, a cloud of probability: round for s, two-lobed for p, four-lobed or ringed for d. Each orbital holds a standing wave that fits its shell.' },
-      { to: 0.75, say: 'Every bond is made of these clouds overlapping, and every shape a molecule takes follows from how they point. Next, every electron gets an address.' }
+      { to: 0.25, say: 'Five hundred position measurements of hydrogen\'s electron formed a dense ball, not a ring, so an electron has no fixed path.' },
+      { to: 0.5, say: 'Because an electron acts as both a particle and a wave, only whole-number standing waves reinforce around the nucleus, explaining why atoms allow only fixed energy levels.' },
+      { to: 0.75, say: 'In three dimensions, those standing waves form probability clouds called orbitals: round $s$, two-lobed $p$, and four-lobed or ringed $d$.' }
     ],
-    pin: 'Electrons live in shaped probability clouds called orbitals, not neat circular tracks.'
+    pin: 'Electrons live in standing-wave probability clouds called orbitals, not circular tracks.'
   },
   'unit02/q5-numbers': {
     scene: 'rack-address',
     role: 'Direct Clue',
     mystery: 'An atom holds dozens of electrons around one tiny center. How do we tell every slot apart?',
     beats: [
-      { to: 0.25, say: 'Numbers name every box: n for its shell, l for its shape and ml for its orientation.' },
-      { to: 0.5, say: 'A box holds two electrons that point opposite ways, and no two electrons in an atom share all four numbers. From that one rule the capacity of every shell follows.' },
-      { to: 0.75, say: 'Shell 1 holds 1 orbital (2 electrons), shell 2 holds 4 orbitals (8 electrons), and shell 3 holds 9 orbitals (18 electrons). Those capacities match the lengths of the rows on the periodic table.' }
+      { to: 0.25, say: 'Three quantum numbers name each orbital: $n$ for shell, $\\ell$ for shape, and $m_\\ell$ for direction.' },
+      { to: 0.5, say: 'A fourth number, spin, distinguishes two electrons inside the same orbital, and the Pauli exclusion principle forbids all four from matching.' },
+      { to: 0.75, say: 'So each orbital holds at most two electrons, setting shell capacities of 2, 8, and 18 ($2n^2$).' }
     ],
-    pin: 'Four numbers give every electron slot its own unique address and set each shell\'s size.'
+    pin: 'Four quantum numbers give every electron its own address and set each shell\'s capacity.'
   },
   'unit02/q6-filling': {
     scene: 'rack-fill',
     role: 'Direct Clue',
     mystery: 'When an atom gains more electrons, which level do they go into first?',
     beats: [
-      { to: 0.25, say: 'Electrons fill the lowest rows first and spread across a row before pairing, so carbon\'s last two stand alone.' },
-      { to: 0.5, say: 'The ladder is ordered by energy and not by shell, so potassium\'s last electron settles in the fourth shell while the third is still not full.' },
-      { to: 0.75, say: 'Nearly everything an element does follows from its outer rows, written down in energy order. Next I measure what each electron costs.' }
+      { to: 0.25, say: 'Electrons fill subshells from the lowest energy upward (aufbau) and spread singly with matching spins before pairing (Hund\'s rule).' },
+      { to: 0.5, say: 'Because $4s$ spends more time close to the nucleus than $3d$, $4s$ sits slightly lower in potassium and fills first.' },
+      { to: 0.75, say: 'Ions add electrons or lose them from the highest shell first, while chromium and copper shift one $4s$ electron into $3d$ to lower repulsion.' }
     ],
-    pin: 'Electrons fill the lowest-energy slots first, spreading out before they pair up.'
+    pin: 'Electrons fill the lowest-energy subshells first and spread out before pairing.'
   },
   'unit02/q7-pes': {
     scene: 'peak-rows',
     role: 'Direct Clue',
     mystery: 'Unlabeled gray powder blew under the lighthouse door. Can ejecting electrons tell us which element it is?',
     beats: [
-      { to: 0.25, say: 'A photoelectron spectrum shows one peak for each electron subshell. Peak height counts how many electrons sit there, and position shows how tightly they are held.' },
-      { to: 0.5, say: 'This experiment measures electron shells directly instead of just drawing them, proving those energy levels are real.' },
-      { to: 0.75, say: 'The powder from the tower shows peaks of 2, 2, and 4 electrons, which matches oxygen. Next we trace how binding energy changes across the periodic table.' }
+      { to: 0.25, say: 'High-energy light ejects electrons from every subshell, so a photoelectron spectrum shows one peak per subshell with height equal to electron count.' },
+      { to: 0.5, say: 'More protons hold inner electrons tighter at higher binding energy, and a giant jump in the energy to remove each electron in turn counts valence electrons.' },
+      { to: 0.75, say: 'The powder\'s peaks held 2, 2, and 4 electrons, matching oxygen. Next we follow nuclear pull across the periodic table.' }
     ],
-    pin: 'Its spectrum shows 2, 2, and 4 electrons in its shells, matching oxygen.'
+    pin: 'Its photoelectron spectrum shows 2, 2, and 4 electrons, matching oxygen.'
   },
   'unit02/q8-trends': {
     scene: 'radii-row',
     role: 'Station Fix',
     mystery: 'A solar plate cracked right across and needs a replacement metal. Which metal lets go of electrons most easily?',
     beats: [
-      { to: 0.25, say: 'One rule explains periodic trends: more protons pull harder, greater distance weakens the pull, and inner electrons shield some of the charge.' },
-      { to: 0.5, say: 'Across a row, extra protons pull the same shell closer, making atoms smaller. Atomic radius and ionization energy both follow that pull.' },
-      { to: 0.75, say: 'Knowing where an element sits on the periodic table lets us pick a metal that gives up electrons easily for the tower\'s solar plate.' }
+      { to: 0.25, say: 'Inner electrons shield part of the nuclear charge, so effective nuclear charge and shell distance together drive every periodic trend.' },
+      { to: 0.5, say: 'Across a period, stronger pull shrinks atomic radius and raises ionization energy, electron affinity, and electronegativity; down a group, added shells reverse them.' },
+      { to: 0.75, say: 'Losing an outer shell shrinks positive ions ($\\ce{Na+}$), while extra repulsion expands negative ions ($\\ce{Cl-}$).' }
     ],
-    pin: 'A metal with low ionization energy gives up electrons easily to rebuild the plate.'
+    pin: 'A metal with low ionization energy releases electrons easily for the replacement plate.'
   },
   'unit02/q9-absorb': {
     scene: 'beam-dim',
     role: 'Direct Clue',
-    mystery: 'This cooling fluid should run clear, yet it drips bright blue. What leaked into it, and how much?',
+    mystery: 'Blue coolant is leaking from a copper pipe. How do we measure how much copper is dissolved in it?',
     beats: [
-      { to: 0.25, say: 'A solution looks the color of the light it lets through: copper absorbs orange light and leaves blue, its complementary color.' },
-      { to: 0.5, say: 'Higher concentration absorbs more light in a straight line, so measuring light lets us measure how much substance is dissolved.' },
-      { to: 0.75, say: 'Three known samples set the calibration line, and the coolant sample\'s reading fell right on it. Labs and hospitals measure dissolved substances the same way.' },
+      { to: 0.25, say: 'Copper ions absorb orange light and let blue through, so the solution looks blue: the complementary color.' },
+      { to: 0.5, say: 'Absorbance rises linearly with both concentration and path length ($A = \\varepsilon b c$), because the beam meets more absorbing ions.' },
+      { to: 0.75, say: 'Known standards fixed the calibration line, so dividing the coolant\'s absorbance by the slope revealed how much copper leaked.' },
       { to: 0.9, say: 'Only the Lantern-Eater remains on the ice, feeding on the light from the glacier towers.' }
     ],
-    pin: 'The blue tint is copper, and its light absorbance tells us how much leaked.'
+    pin: 'The blue tint is copper, and its absorbance along the calibration line gives the concentration.'
   },
   'unit02/q10-wavefunctions': {
     scene: 'cloud-ball',
     role: 'Direct Clue',
     mystery: 'Why are there empty gaps inside an atom\'s electron clouds where electrons never show up?',
     beats: [
-      { to: 0.3, say: 'An orbital comes from a wavefunction, ψ, with + crests and − troughs.' },
-      { to: 0.65, say: 'The chance of finding the electron goes as ψ², so + and − lobes hold dots alike, while zero crossings leave empty nodes.' },
-      { to: 0.9, say: 'Radial nodes are empty shells and angular nodes are empty planes; every orbital in shell n has n − 1 nodes in all.' }
+      { to: 0.3, say: 'An orbital comes from a wavefunction ($\\psi$) with $+$ crests and $-$ troughs.' },
+      { to: 0.65, say: 'Probability density goes as $\\psi^2$, so $+$ and $-$ regions hold dots alike, while zero crossings leave empty nodes.' },
+      { to: 0.9, say: 'Radial nodes are empty spheres and angular nodes are empty planes; every orbital in shell $n$ has $n - 1$ nodes in all.' }
     ],
     pin: 'Electron waves cancel to zero at nodes, leaving empty shells and planes inside orbitals.'
   },
@@ -1158,9 +1158,9 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'People report Fifth Guild ships flying right past dark lighthouses unseen. How?',
     beats: [
-      { to: 0.25, say: 'Testing its light waves, photons, and spectra broke the Lantern-Eater\'s hold on the glacier towers.' },
+      { to: 0.25, say: 'Testing its emission line, photocell speed, unpaired spins, photoelectron peaks, and absorbance broke the Lantern-Eater\'s hold.' },
       { to: 0.5, say: 'The Lantern-Eater collapsed into ice, leaving behind a fluorite lens built for invisible ultraviolet light.' },
-      { to: 0.75, say: 'No regular lighthouse uses light that short. The Fifth Guild installed these lenses so their ships could fly unseen.' },
+      { to: 0.75, say: 'No regular lighthouse uses wavelengths that short, so the Fifth Guild fitted these lenses to fly unseen.' },
       { to: 0.9, say: 'The UV lens goes into the Case File. Next, we head to Ligar\'s rock quarry.' }
     ],
     pin: 'The recovered lens works in ultraviolet light, letting Fifth Guild ships fly unseen.'

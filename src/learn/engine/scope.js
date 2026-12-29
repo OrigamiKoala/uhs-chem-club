@@ -85,14 +85,16 @@ export function buildUnits(sample, kinds) {
     cells.push([0, 0]);
   } else {
     const across = Math.max(3, Math.ceil(Math.sqrt(total / 0.72)));
+    const hasMolecules = entries.some(e => e.kinds.length > 1);
+    const jitter = (hasMolecules ? 0.32 : 1.1) / across;
     for (let gy = 0; gy < across; gy++) {
       for (let gx = 0; gx < across; gx++) {
         const x = ((gx + 0.5) / across) * 2 - 1;
         const y = ((gy + 0.5) / across) * 2 - 1;
         if (x * x + y * y > 0.92) continue;
         cells.push([
-          x + (rand() - 0.5) * (1.1 / across),
-          y + (rand() - 0.5) * (1.1 / across)
+          x + (rand() - 0.5) * jitter,
+          y + (rand() - 0.5) * jitter
         ]);
       }
     }
@@ -349,11 +351,11 @@ function fieldLumps(ctx, g, sample, kinds) {
 
 function fieldPieces(ctx, g, sample, kinds, probe) {
   // Joins first, so a stick reads as being behind the pieces it holds.
-  ctx.strokeStyle = '#4a443d';
+  ctx.strokeStyle = '#a69c8e';
   ctx.lineCap = 'round';
   sample.units.forEach(unit => {
     if (unit.members.length < 2) return;
-    ctx.lineWidth = Math.max(2, g.pieceR * 0.42);
+    ctx.lineWidth = Math.max(2.2, g.pieceR * 0.46);
     unit.bonds.forEach(([a, b]) => {
       const pa = memberScreen(g, unit, unit.members[a]);
       const pb = memberScreen(g, unit, unit.members[b]);

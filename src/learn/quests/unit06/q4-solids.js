@@ -195,7 +195,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['alike', 'differ', 'higher'] },
     // A PREDICT STAGE: the tester is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'How will quartz and glass behave differently when heated, even though both contain silicon and oxygen?',
+    prompt: 'Predict: How will quartz and glass behave differently when heated, even though both contain silicon and oxygen?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

@@ -79,7 +79,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['clean', 'same', 'less'] },
     // A PREDICT STAGE: the filter is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'If you filter salty water through filter paper into a clean beaker, what ends up in the beaker?',
+    prompt: 'Predict: If you filter salty water through filter paper into a clean beaker, what ends up in the beaker?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

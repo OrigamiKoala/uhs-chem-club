@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They bolted a giant sorting magnet across our canyon floor and stripped off only the rarest drums, wrecking our shipping contract.'],
-        ['Keep steel wrenches off your belt near that coil. One careless step rips tools straight through your glove.'],
-        ['If we cannot prove why certain drums moved, the canyon shuts down and fifty families move away.']
+        ['They bolted a giant magnet across our canyon floor and stripped off only the rarest drums, wrecking our contract.'],
+        ['Keep steel wrenches off your belt near that coil. One careless step rips tools right out of your glove.'],
+        ['If we can’t prove why only certain drums moved, the canyon shuts down and fifty families have to leave.']
       ],
       afterBench: {
         'q6-spin': [
-          ['Showing how unpaired electrons explain magnetic pull stopped buyers from blaming Remy for hiding stolen drums.']
+          ['Your magnet test stopped the buyers from blaming Remy for hiding stolen drums.']
         ]
       },
       afterClue: {
         clue_lodestone_coil: [
-          ['Every stolen metal drum led straight to Cinder Halo. At least now my crew gets back our sorting track.']
+          ['Every stolen metal drum went straight to Cinder Halo. At least now my crew gets our sorting track back.']
         ]
       }
     },
@@ -62,23 +62,23 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long has your crew worked Lodestone?',
-        say: [          'Twenty-four dry summers cutting ore out of red walls. My daughter learned to drive a rock truck right beside these cliffs.',
-          'We never had a hijacked line in a century until those dark trucks rolled past Pavel’s gate.'
+        say: [          'Twenty-four dry summers cutting ore out of red rock. My daughter learned to drive a rock truck right beside these cliffs.',
+          'We never had a hijacked line until those dark trucks rolled past Pavel’s gate.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the stolen drums hit your workers?',
-        say: [          'Buyers withheld payment across the whole quarter. Remy nearly lost his house over missing drum tallies he never signed.',
-          'Half my crane crew sits idle waiting for inspectors to clear our magnetic sorting track.'
+        say: [          'Buyers held back pay for the whole quarter. Remy nearly lost his house over missing drum counts he never signed.',
+          'Half my crane crew is stuck waiting for inspectors to clear the sorting track.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-spin' },
         ask: 'What shuts down the magnet mystery?',
-        say: [          'Buyers think our workers picked favorite shipments out by hand. Nobody believes one huge magnet separated drums selectively.',
-          'Test magnetism on the bench so everyone sees why only certain drums jumped onto those trucks.'
+        say: [          'Buyers think our workers picked favorite shipments by hand. Nobody believes one huge magnet separated drums on its own.',
+          'Show why only certain drums pulled onto those trucks so they clear my crew.'
         ]
       },
       {
@@ -86,14 +86,14 @@ export const CREW = Object.freeze([
         when: { bench: 'q6-spin' },
         ask: 'Is the canyon contract safe now?',
         say: [          'Buyers restored our quarterly order this morning. Remy even joked he might sleep without count sheets under his pillow.',
-          'Thank you for keeping this canyon open for its families.'
+          'Thanks for keeping this canyon open for its families.'
         ]
       }
     ]
   },
   {
-    id: 'lodestone-tally', name: 'Remy Osei', role: 'Drum tallyman', model: 'town-m007',
-    bio: 'Faces ruin over dozens of vanished drums stamped with his signature.',
+    id: 'lodestone-tally', name: 'Remy Osei', role: 'Shipping clerk', model: 'town-m007',
+    bio: 'Faces ruin over dozens of missing drums stamped with his signature.',
     helpsWith: ['q2-charges'],
     schedule: [
       { post: 'spin-1', act: 'idle', for: [20, 30] },
@@ -102,13 +102,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Dozens of sealed drums vanished straight off my count sheet in the dark. The office says I owe the missing value out of my savings.'],
-        ['Every drum wears identical steel skin until you test what charge sits inside the powder.'],
-        ['Teodor swore he would not let them ruin me before retirement, yet the numbers still haunt my sleep.']
+        ['Dozens of sealed drums vanished right off my count sheet in the dark. The office says I owe the missing money.'],
+        ['Every drum looks the same on the outside until you test what’s in the powder.'],
+        ['Teodor swore he won’t let them ruin me before retirement, but the numbers still keep me up at night.']
       ],
       afterBench: {
         'q2-charges': [
-          ['Proving how one metal forms separate charges matched my inventory tags and took the debt off my shoulders.']
+          ['Your test proved one metal can turn up with different charges, matching my tags and taking that debt off my back.']
         ]
       }
     },
@@ -116,38 +116,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you tallied canyon drums?',
-        say: [          'Thirty-one years without a single missing barrel. I keep spare chalk stubs in every coat pocket and check stacks twice.',
-          'Two more winters and I promised my wife we would retire near green orchards on the coast.'
+        say: [          'Thirty-one years without a single missing barrel. I keep spare chalk in every pocket and count stacks twice.',
+          'Two more winters and I promised my wife we’d retire near the orchards on the coast.'
         ]
       },
       {
         id: 'impact',
         ask: 'How badly did the theft threaten your family?',
-        say: [          'Company lawyers froze my retirement payout while blaming missing barrels on sloppy counting.',
-          'Watching thirty years of honest work wobble over stolen metal hurt deeper than losing money.'
+        say: [          'Company lawyers froze my retirement pay and blamed the missing barrels on sloppy counting.',
+          'Watching thirty years of clean work wobble over stolen metal hurt worse than losing money.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-charges' },
         ask: 'What helps fix your drum sheet?',
-        say: [          'Clerks refused to accept two different color batches carrying the same metal name.',
-          'Check how one metal carries different charges so my old log entries make sense to the main office.'
+        say: [          'Clerks won’t accept two different colored batches carrying the same metal name.',
+          'Show how one metal can look different so my old logs make sense to the main office.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-charges' },
         ask: 'Did the main office release your pension?',
-        say: [          'Cleared in full before afternoon mail closed. My wife already started picking out orchard seeds.',
+        say: [          'They cleared it in full before afternoon mail closed. My wife already started picking out orchard seeds.',
           'I owe you a basket of fresh peaches someday.'
         ]
       }
     ]
   },
   {
-    id: 'lodestone-assay', name: 'Saskia Imre', role: 'Ore assayer', model: 'lab-f152',
-    bio: 'Washes flasks thrice against red dust while verifying burned-off labels.',
+    id: 'lodestone-assay', name: 'Saskia Imre', role: 'Ore tester', model: 'lab-f152',
+    bio: 'Rinses flasks three times against red dust while sorting burned-off labels.',
     helpsWith: ['q1-dblock'],
     schedule: [
       { post: 'dblock-3', act: 'idleShift', for: [20, 30] },
@@ -156,13 +156,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Raw metal powders look near identical under red canyon dust. Someone burned our shipping stencils clean off half the yard.'],
-        ['They only stole specialized transition metals, never common ore. That tells me they are building real precision hardware.'],
-        ['Without real electron checks, nobody here dares ship unlabeled drums back to buyers.']
+        ['Raw metal powders look almost identical under red dust. Someone burned our labels right off half the yard.'],
+        ['They only took rare specialized metals, never common ore. That tells me they’re building real gear.'],
+        ['Until we test them properly, nobody dares ship unmarked drums back to buyers.']
       ],
       afterBench: {
         'q1-dblock': [
-          ['Checking those electron shells sorted the burned drums cleanly and got our yard shipping again.']
+          ['Your tests sorted out the burned drums and got our yard shipping again.']
         ]
       }
     },
@@ -170,31 +170,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How do you keep a clean lab in all this dust?',
-        say: [          'Sealed windows, double water rinses, and stubborn patience. My uncle ran a jewelers lab desk and taught me dust lies fast.',
-          'I love seeing blue and amber liquids shine clear against the rusty cliffs outside.'
+        say: [          'Sealed windows, double water rinses, and stubborn patience. My uncle ran a jeweler’s desk and taught me dust lies fast.',
+          'I love seeing blue and amber liquids clear against the rusty cliffs outside.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the burned labels do to your shop?',
-        say: [          'Three months of careful sorting vanished in one fire barrel. I stood alone retesting forty crates before dawn.',
-          'My lab assistant quit mid-week saying she could not stand working behind locked canyon gates.'
+        say: [          'Three months of careful sorting disappeared in one fire barrel. I stayed up alone retesting forty crates before dawn.',
+          'My lab assistant quit mid-week saying she couldn’t stand working behind locked gates.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-dblock' },
         ask: 'Which unlabeled drum comes first?',
-        say: [          'One mystery iron-group drum holds up the entire export truck waiting by Yara’s ramp.',
-          'Check its electrons so we put the right tag on it honestly.'
+        say: [          'One mystery drum is holding up the entire truck waiting by Yara’s ramp.',
+          'Test what’s inside so we can put the right label on it.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-dblock' },
         ask: 'Is your lab caught up now?',
-        say: [          'Every waiting crate tagged and rolling out smoothly. Even my assistant texted asking if things calmed down enough to return.',
-          'Thank you for keeping careful science alive down here.'
+        say: [          'Every waiting crate is tagged and rolling out smoothly. Even my assistant texted asking if things calmed down enough to come back.',
+          'Thanks for keeping careful work going down here.'
         ]
       }
     ]
@@ -210,13 +210,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Every time that magnet hums awake, steel hooks swing sideways straight toward the cliff wall. Nearly pinned my chest against a drum Tuesday.'],
-        ['Vibration travels straight through your boots. Loose gravel rains off the canyon rim whenever trucks grind past.'],
-        ['We need clear shape checks on the complex samples before buyers trust our crane sorting sheets again.']
+        ['Every time that magnet turns on, steel hooks swing sideways toward the cliff. Nearly pinned me to a drum Tuesday.'],
+        ['The buzz travels right through your boots. Loose gravel rains off the rim whenever trucks grind past.'],
+        ['We need those mixed-up samples sorted out before buyers trust our shipping sheets again.']
       ],
       afterBench: {
         'q4-shapes': [
-          ['Sorting out the complex shapes and isomers cleared the last buyer dispute hanging over my loading area.']
+          ['Sorting out how those two samples differ cleared the last buyer dispute hanging over my loading area.']
         ]
       }
     },
@@ -224,31 +224,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you fixed drums in this canyon?',
-        say: [          'Nine dusty years. My brother drives loaders down south, so we compare bruised knuckles over Sunday calls.',
-          'Normally the crane area moves smooth as clockwork before midday heat hits the walls.'
+        say: [          'Nine dusty years. My brother drives loaders down south, so we compare bruised knuckles on Sunday calls.',
+          'Normally the crane area runs smooth as clockwork before midday heat hits.'
         ]
       },
       {
         id: 'impact',
         ask: 'What happened when the magnet kicked on?',
-        say: [          'Five hundred pounds of chain swung straight past my shoulder without warning. Bruised my elbow diving behind a concrete block.',
-          'Whoever bolted that illegal coil beside our crane never checked if a human stood between it and steel.'
+        say: [          'Five hundred pounds of chain swung right past my shoulder with no warning. I bruised my elbow diving behind a block.',
+          'Whoever bolted that coil next to our crane never checked if a person stood between it and steel.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-shapes' },
         ask: 'What is holding up the crane area?',
-        say: [          'Buyers rejected two shipments because identically filled metal samples gave different properties.',
-          'Work out how those shapes and isomers differ so our loading area clears inspection.'
+        say: [          'Buyers rejected two shipments because two samples with the same formula didn’t act the same.',
+          'Figure out how they’re different so our loading area passes inspection.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-shapes' },
         ask: 'Are the chains behaving again?',
-        say: [          'Hanging dead straight and safe. Loaded eight pallets before dusk without flinching once.',
-          'Good knowing you watch out for ground crews.'
+        say: [          'They’re hanging dead straight and safe. We loaded eight pallets before dusk without flinching once.',
+          'It’s good knowing you look out for ground crews.'
         ]
       }
     ]
@@ -264,13 +264,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Dark trucks crawled up the hidden side trail with headlights dead off, nearly knocking my truck toward the canyon drop.'],
+        ['Dark trucks crawled up the side trail with no headlights, nearly knocking me toward the canyon drop.'],
         ['Ten years hauling ore here and nobody ever moved metal in secret like that.'],
-        ['Mixed liquid drums turned deep ink blue right beside my yard, frightening every dock driver off the route.']
+        ['Mixed drums turned deep ink blue right beside my yard, scaring every driver off the route.']
       ],
       afterBench: {
         'q3-complex': [
-          ['Seeing how dissolved complexes shift liquid color calmed every driver lined up at my airstrip.']
+          ['Once drivers understood why those blue drums shifted color, everyone lined back up at my ramp.']
         ]
       }
     },
@@ -278,31 +278,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Are those cliff roads as steep as they look?',
-        say: [          'Steeper in rain. I taught myself double-clutching on an old farm truck before moving out to canyon freight.',
-          'Seeing dawn sweep gold across the red walls makes the dust worth it most days.'
+        say: [          'Steeper in rain. I taught myself to shift an old farm truck before moving out to canyon freight.',
+          'Sunrise hitting the red walls makes the dust worth it most days.'
         ]
       },
       {
         id: 'impact',
         ask: 'How close did the night trucks come to your machine?',
-        say: [          'Bumper brushed my front tire on the blind hairpin turn. I locked my brakes smelling burnt rubber and stared straight down the drop.',
-          'Worse, half the contract drivers refused to haul our blue liquid drums afterward, leaving my paycheck short.'
+        say: [          'Their bumper brushed my front tire on a blind hairpin turn. I slammed the brakes smelling burnt rubber over the drop.',
+          'Then half the contract drivers refused to haul our blue drums, leaving my paycheck short.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-complex' },
         ask: 'Why are drivers scared of the liquid drums?',
-        say: [          'Clear blue barrels turned deep ink blue overnight without anyone opening a lid. Folk whispered about cursed poison.',
-          'Explain the complex ions inside so drivers climb back into their cabs.'
+        say: [          'Pale blue barrels turned deep ink blue overnight without anyone opening a lid. People whispered it was cursed poison.',
+          'Find out why they changed color so drivers climb back in their cabs.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-complex' },
         ask: 'Are the freight runs moving again?',
-        say: [          'Full convoy rolled down to the yards this morning. I even waved at the clerk grinning wide.',
-          'Appreciate you keeping honest drivers on the road.'
+        say: [          'A full convoy rolled down to the yards this morning. I even waved at the clerk grinning wide.',
+          'Thanks for keeping drivers on the road.'
         ]
       }
     ]
@@ -319,13 +319,13 @@ export const CREW = Object.freeze([
     task: 'lodestone-label',
     talk: {
       default: [
-        ['Not one stolen drum crossed my front barrier. They cut a back trail while I watched red dust blow across empty lamps.'],
-        ['The main office pinned a formal reprimand inside my jacket file because I refused to blame honest canyon drivers.'],
-        ['Understanding why those metal solutions swap color helps verify which stolen batches belonged to our yard.']
+        ['Not one stolen drum crossed my front gate. They cut a back trail while I watched red dust blow past empty lamps.'],
+        ['The main office put a formal warning in my file because I wouldn’t blame our canyon drivers.'],
+        ['Finding out why those metal mixes shift color helps match the spilled drops back to our yard.']
       ],
       afterBench: {
         'q5-colour': [
-          ['Linking each color shift to split orbitals matched the residue on the back trail directly to our drums.']
+          ['Your color tests matched the stains on the back trail right back to our drums.']
         ]
       }
     },
@@ -333,31 +333,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you held the canyon gate?',
-        say: [          'Eleven quiet years. I brew tea on a tiny tin stove in the guard box and share snacks with Yara waiting for loads.',
-          'Nothing slipped past my chain until that back-rim haul road opened up.'
+        say: [          'Eleven quiet years. I make tea on a tin stove in the guard box and share snacks with Yara between loads.',
+          'Nothing slipped past my chain until that back-rim road opened up.'
         ]
       },
       {
         id: 'impact',
         ask: 'Why did the office write you up?',
-        say: [          'They demanded a scapegoat fast, and the night guard standing by an open gate makes easy paper.',
-          'I stayed proud knowing I never accused Remy or Yara to save myself.'
+        say: [          'They needed someone to blame fast, and the night guard at an open gate is an easy target.',
+          'I’m still proud I never accused Remy or Yara just to save myself.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-colour' },
         ask: 'What links the spilled trail drops to your drums?',
-        say: [          'Dry splashes along the back track glowed strange shades that clerks dismissed as canyon rust.',
-          'Check why those metals throw off different colors so my trail report carries real proof.'
+        say: [          'Dry splashes along the back track had weird colors the clerks brushed off as rust.',
+          'Check why those metals turn different colors so my trail report has proof.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-colour' },
         ask: 'Did the main office drop the reprimand?',
-        say: [          'Torn up and thrown in the bin this morning. Teodor shook my hand right beside the chain post.',
-          'Good knowing truth still outlasts loud paperwork.'
+        say: [          'They tore it up and tossed it in the bin this morning. Teodor shook my hand right by the chain post.',
+          'Good to know the truth still beats loud paperwork.'
         ]
       }
     ]
@@ -372,15 +372,15 @@ export const TASKS = Object.freeze({
     giver: 'lodestone-guard',
     item: { label: 'Torn Shipping Label', kind: 'paper', pos: [-4.75, -1.25] },
     ask: [
-      'A night crew dropped a shipping tag near the middle of the canyon floor while loading drums.',
-      'Could you bring it to me so I can figure out where all those stolen drums are going?'
+      'A night crew dropped a shipping tag near the middle of the canyon while loading drums.',
+      'Could you grab it for me so I can see where those stolen drums are headed?'
     ],
     remind: [
-      'Look near the middle of the canyon floor for a torn scrap of shipping label.'
+      'Look near the middle of the canyon floor for a torn shipping label.'
     ],
     thanks: [
-      'The planet name is torn off, yet the shipping code matches every single drum taken at night.',
-      'They have been shipping our metals to one secret destination for months.'
+      'The planet name’s torn off, but the route code matches every drum taken at night.',
+      'They’ve been shipping our metals to one secret spot for months.'
     ],
     note: {
       title: 'Lodestone · Gate Guard\'s Find',

@@ -282,7 +282,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['same', 'salt', 'cacl2', 'sugar'] },
     // A PREDICT STAGE: the flask is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'If you dissolve 0.100 mol each of salt, calcium chloride, and sugar, which puts the most particles in water?',
+    prompt: 'Predict: If you dissolve 0.100 mol each of salt, calcium chloride, and sugar, which puts the most particles in water?',
     widget,
     table: matterTable({
       bounds: { w: 130, h: 74 },

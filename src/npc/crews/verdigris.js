@@ -43,13 +43,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['If these towers fall, three marsh towns lose weather alerts and medical the office overnight.'],
-        ['Acid runoff upstream is corroding straight through our copper and steel legs while regional bosses delay repair crews.'],
-        ['Late at night I still catch coded chatter in the static coming downriver from their ore-washing tanks.']
+        ['If these towers fall, three marsh towns lose weather alerts and medical calls overnight.'],
+        ['Acid runoff upstream is eating through our steel and copper legs while the bosses stall repair crews.'],
+        ['Late at night I still catch coded chatter in the static from downriver near their ore tanks.']
       ],
       afterClue: {
         clue_verdigris_leach: [
-          ['Strong acid waste from washing rare metal ore. Stopping that flow saved our masts and three towns’ only lifeline.']
+          ['Strong acid waste from washing ore. Stopping that flow saved our towers and three towns’ only lifeline.']
         ]
       }
     },
@@ -57,31 +57,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Who depends on this radio fort?',
-        say: [          'Three fishing villages beyond the reed belt. Last flood season, my radio call got boats out an hour before the stone wall broke.',
-          'My grandmother still lives in the furthest town. Hearing her check in every Sunday evening keeps me wide awake on night shift.'
+        say: [          'Three fishing villages past the reeds. Last flood season, my radio call got boats out an hour before the wall broke.',
+          'My grandma still lives in the farthest town. Hearing her check in every Sunday keeps me awake on night shift.'
         ]
       },
       {
         id: 'impact',
         ask: 'How badly is the acid hurting the fort?',
-        say: [          'One tower base already thinned by a third. Matthias climbs up trembling whenever wind pushes against those corroded bolts.',
-          'Meanwhile Kofi fights to keep clean drinking water flowing because runoff crept within yards of our intake.'
+        say: [          'One tower leg already thinned by a third. Matthias climbs up nervous whenever wind shakes those rusted bolts.',
+          'Meanwhile Kofi’s fighting to keep drinking water safe because runoff crept close to our intake.'
         ]
       },
       {
         id: 'help',
         when: { beforeClue: 'clue_verdigris_leach' },
         ask: 'How do we stop the runoff corroding your masts?',
-        say: [          'We cannot neutralize blind when acid concentrations swing wildly every tide.',
-          'Measure the marsh runoff across the benches so we neutralize their tanks and save these towers before storm season.'
+        say: [          'We can’t dump neutralizer blind when acid strength swings every tide.',
+          'Test the marsh runoff so we can treat their tanks and save these towers before storm season.'
         ]
       },
       {
         id: 'after',
         when: { clue: 'clue_verdigris_leach' },
         ask: 'Are the radio towers safe now?',
-        say: [          'Clear signal all the way to my grandmother’s village this morning. She laughed when I told her we held the fort.',
-          'Thank you for keeping our voices alive across the marsh.'
+        say: [          'We’ve got a clear signal all the way to my grandma’s village this morning. She laughed when I told her we held the fort.',
+          'Thanks for keeping our voices on the air across the marsh.'
         ]
       }
     ]
@@ -97,16 +97,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My two kids drink from the water tank supplied by that intake pipe. Reeds right beside it turned yellow last week.'],
-        ['Clear marsh water hides dangerous acid easily. I stopped trusting my eyes and measure every single sample vial on the meter.'],
-        ['If I cannot build a mix that holds steady against sudden splashes, we ration bottled water by tomorrow night.']
+        ['My two kids drink from the tank fed by that intake pipe. The reeds beside it turned yellow last week.'],
+        ['Clear water hides acid easily. I stopped trusting my eyes and check every sample on the meter.'],
+        ['If I can’t make a mix that holds steady against sudden splashes, we’re rationing bottled water by tomorrow night.']
       ],
       afterBench: {
         'q2-scale': [
-          ['Seeing how sharply acidity jumps on the scale keeps me ahead of every tide change.']
+          ['Seeing how fast acidity jumps on the scale helps me stay ahead of every tide change.']
         ],
         'q7-buffer': [
-          ['That steady buffer mix held clean through last night’s runoff surge. My kids brushed their teeth from the tap safely.']
+          ['That steady mix held up through last night’s surge. My kids brushed their teeth from the tap safely.']
         ]
       }
     },
@@ -114,31 +114,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Do your children live here at the fort?',
-        say: [          'In the quarters block behind the water tank. Their mother passed two summers ago, so I took this steady fort post to keep them close.',
-          'Delphine lets them watch the aurora from the radio loft when homework finishes early.'
+        say: [          'In the quarters block behind the water tank. Their mom passed two summers ago, so I took this post to keep them close.',
+          'Delphine lets them watch the aurora from the radio loft when homework’s done.'
         ]
       },
       {
         id: 'impact',
         ask: 'How close did the acid get to your drinking pipe?',
-        say: [          'Six paces away at high tide. I threw sandbags across the ditch myself in pouring rain until my sleeves dissolved ragged.',
-          'Nobody should lie awake wondering if their children’s morning cup of water will burn them.'
+        say: [          'Six paces away at high tide. I threw sandbags across the ditch in pouring rain until my sleeves fell apart.',
+          'Nobody should lie awake wondering if their kids’ morning water will burn them.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q7-buffer' },
         ask: 'What protects the drinking tank right now?',
-        say: [          'Even a small splash upstream throws our water balance wildly acidic. We need a mix that absorbs shocks without collapsing.',
-          'Build a steady buffer mix so our water tank stays safe overnight.'
+        say: [          'Even a little splash upstream swings our water way too acidic. We need a mix that can take a splash.',
+          'Set up a steady mix so our drinking tank stays safe overnight.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q7-buffer' },
         ask: 'How is the water tank reading today?',
-        say: [          'Rock steady all morning even after light rain washed the bank. I finally slept six straight hours.',
-          'Thank you for protecting my kids along with the fort.'
+        say: [          'It’s held steady all morning even after rain washed the bank. I finally slept six hours straight.',
+          'Thanks for looking out for my kids too.'
         ]
       }
     ]
@@ -154,16 +154,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Acid burns before skin feels pain. Two guards waded past a broken board this week and spent all night screaming in rinse tubs.'],
-        ['Every doorway keeps clean rinse jugs now, though I cannot waste half our supply on mystery neutralized tanks.'],
-        ['Even after neutralizing waste, I need real proof it is safe before letting guards touch it barehanded.']
+        ['Acid burns before your skin feels it. Two guards waded past a broken board and spent all night in rinse tubs.'],
+        ['Every doorway has clean rinse jugs now, though I can’t waste half our supply on tanks that weren’t tested.'],
+        ['Even after someone treats waste, I need proof it’s safe before letting guards touch it barehanded.']
       ],
       afterBench: {
         'q5-salts': [
-          ['Testing whether neutralized waste truly stayed safe kept another guard out of my sickbay this week.']
+          ['Checking whether treated waste was really safe kept another guard out of my clinic this week.']
         ],
         'q9-titrate': [
-          ['Measuring the unknown acid carefully let me label every barrel honestly for the cleanup crew.']
+          ['Testing that unknown acid let me label every barrel accurately for the cleanup crew.']
         ]
       }
     },
@@ -172,30 +172,30 @@ export const CREW = Object.freeze([
         id: 'story',
         ask: 'How long have you served as fort medic?',
         say: [          'Five rainy seasons. Most days used to mean sprained ankles and marsh fever.',
-          'Tobiah brings wildflowers for my windowsill when the reeds bloom. Good crew deserves safer footing than this.'
+          'Tobiah brings wildflowers for my windowsill when the reeds bloom. This crew deserves safer footing.'
         ]
       },
       {
         id: 'impact',
         ask: 'How hard has the acid spill hit your clinic?',
-        say: [          'Burn salve runs low, clean gauze runs low, and Sigurd brought in a corroded rubber glove that frightened the whole mess hall.',
-          'Seeing healthy workers blister because someone dumped ore waste upstream makes me furious.'
+        say: [          'Burn salve and clean gauze are running low, and Sigurd brought in an eaten-through glove that scared the whole mess hall.',
+          'Watching healthy workers blister because someone dumped ore waste upstream makes me furious.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-salts' },
         ask: 'Why are neutralized tanks still worrying you?',
-        say: [          'Crews assume mixing acid and base always yields harmless plain water. One bad guess sends someone straight back onto my cot.',
-          'Test the neutralized salts so I know what is genuinely safe to handle.'
+        say: [          'Crews assume mixing acid and base always leaves harmless water. One wrong guess puts someone back on my cot.',
+          'Test the treated mixes so I know what’s actually safe to handle.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-salts' },
         ask: 'Is the sickbay quieter now?',
-        say: [          'Empty cots all afternoon, first time in a fortnight. Both guards are healing well with dry bandages.',
-          'Appreciate you checking before trusting a label.'
+        say: [          'We’ve had empty cots all afternoon, for the first time in two weeks. Both guards are healing up with dry bandages.',
+          'Thanks for checking before trusting a label.'
         ]
       }
     ]
@@ -211,16 +211,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Green rust climbs higher up my copper anchor cables every shift. Fumes burn my throat sixty feet above the deck.'],
-        ['Two drums with matching acid labels corroded steel at completely different speeds. Nobody climbs safe with numbers like that.'],
-        ['I promised Delphine I would keep her towers standing until winter passes, fumes or no fumes.']
+        ['Green rust climbs higher on my anchor cables every shift. Fumes sting my throat sixty feet up.'],
+        ['Two drums with the same acid label ate through steel at totally different speeds. Nobody climbs safe with numbers like that.'],
+        ['I promised Delphine I’d keep her towers standing till winter passes, fumes or not.']
       ],
       afterBench: {
         'q3-weak': [
-          ['Explaining why two tanks corrode steel differently stopped us from misjudging the corrosion rate on tower three.']
+          ['Now we know why those two tanks ate steel so differently. We caught tower three in time.']
         ],
         'q8-capacity': [
-          ['Measuring how much acid the water mix can absorb told me how long my bolts stay protected during heavy rain.']
+          ['Knowing how much acid that mix can handle told me how long my bolts last in heavy rain.']
         ]
       }
     },
@@ -228,31 +228,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What keeps you climbing in acid fumes?',
-        say: [          'I grew up climbing sailboat masts in salt wind. Heights never bothered me, though green fog stinging your eyes tests patience.',
-          'Keeping the towns connected feels worth every ache in my forearms.'
+        say: [          'I grew up climbing sailboat masts in salt wind. Heights never bugged me, though green fog in your eyes tries your patience.',
+          'Keeping those towns connected is worth the ache in my forearms.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the runoff do to your cables?',
-        say: [          'Replaced four rusted guy-wire cable hooks in ten days. One snapped loose while I hung from the harness, nearly tossing me into the muck.',
-          'Whoever dumped raw acid waste upstream never had to tighten a rotting bolt above a cliff.'
+        say: [          'I replaced four rusted cable hooks in ten days. One snapped while I was on the harness and nearly threw me in the muck.',
+          'Whoever dumped acid upstream never had to tighten a rotting bolt sixty feet up.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-weak' },
         ask: 'Why are matching tanks corroding metal unequally?',
-        say: [          'One tank leaves my wrench shiny while the other pits steel black in minutes, even though both read the same amount.',
-          'Check weak versus strong acid behavior so we prioritize which tower anchor gets swapped first.'
+        say: [          'One tank leaves my wrench shiny while the other pits steel black in minutes, though both labels look the same.',
+          'Check which one’s stronger so we swap the worst tower anchor first.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-weak' },
         ask: 'Are the anchor bolts holding safe?',
-        say: [          'Swapped the worst bolts out before dusk and coated every joint thick. Tower three barely swayed in tonight’s gust.',
-          'Thanks for keeping me attached to solid steel.'
+        say: [          'I swapped the worst bolts before dusk and coated every joint thick. Tower three barely budged in the wind tonight.',
+          'Thanks for keeping me bolted to good steel.'
         ]
       }
     ]
@@ -268,16 +268,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['My grandfather taught me every dry ridge through this marsh. Now the acid burns half the reeds and drives every fish belly up.'],
-        ['Upstream their ore-washing lights burn bright all night while guards chase local families off our own trails.'],
-        ['Knowing what that green runoff actually does to water is how we prove what they poisoned here.']
+        ['My granddad taught me every dry ridge through this marsh. Now the acid burns half the reeds and kills the fish.'],
+        ['Upstream their lights burn all night while guards chase local families off our own trails.'],
+        ['Finding out what that green runoff really does to the water is how we prove what they ruined here.']
       ],
       afterBench: {
         'q1-handover': [
-          ['Seeing how the runoff transfers protons explained why the marsh pools shifted so quickly downstream.']
+          ['Now we know why that runoff flipped the marsh water so fast downstream.']
         ],
         'q4-structure': [
-          ['Comparing acid structures showed Kofi which upstream runoff hits the reeds hardest.']
+          ['Your acid test showed Kofi which upstream pipe hits the reeds hardest.']
         ]
       }
     },
@@ -285,31 +285,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Has your family always lived in Verdigris?',
-        say: [          'Four generations poling boats through clear reed channels. We used to net silver fish straight behind the old stone bridge.',
-          'Nothing feels quieter than dawn mist out here before the acid drums started rolling down the track.'
+        say: [          'Four generations poling boats through clear channels. We used to net silver fish right behind the old stone bridge.',
+          'Nothing beats dawn mist out here before those acid drums started rolling down the track.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did you lose when the runoff arrived?',
-        say: [          'My whole guiding trade dried up overnight, and the quiet pools went silent. No frogs singing at dusk feels eerie.',
-          'I still guide Rhea and Kofi across the dry mounds because I refuse to surrender the marsh to carelessness.'
+        say: [          'My whole guiding trade dried up overnight, and the pools went dead. Hearing no frogs at dusk feels eerie.',
+          'I still guide Rhea and Kofi across the dry mounds because I won’t give up this marsh.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-handover' },
         ask: 'Where does the green runoff hit first?',
-        say: [          'Right past the willow bend where clean channels meet the culvert. Testing what it actually changes in water gives council real evidence.',
-          'Run the proton-transfer check so we stop arguing with town clerks over color alone.'
+        say: [          'Right past the willow bend where clean channels meet the culvert. Testing the water gives the council proof they can’t brush off.',
+          'Check what that green runoff is doing so we stop arguing over color alone.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-handover' },
         ask: 'Think the marsh can recover?',
-        say: [          'Marshes are stubborn if you give them half a chance. Stop the dumping and reeds sprout back green inside two summers.',
-          'Appreciate you listening to an old guide.'
+        say: [          'Marshes are stubborn if you give them a chance. Stop the dumping and reeds grow back green in two summers.',
+          'Thanks for listening to an old guide.'
         ]
       }
     ]
@@ -326,13 +326,13 @@ export const CREW = Object.freeze([
     task: 'verdigris-glove',
     talk: {
       default: [
-        ['Heavy chemical carts groan along the marsh stone wall every night. One dropped barrel corroded straight through rubber gloves.'],
-        ['I stood watch through cold drizzle wishing we could safely neutralize the spilled acid pool right by our gate.'],
-        ['The fence keeps strangers outside, though nobody can fence off fumes creeping beneath the plank walk.']
+        ['Heavy carts groan along the marsh wall every night. One dropped barrel ate right through rubber gloves.'],
+        ['I stood watch in cold drizzle wishing we could clean up the acid spill by our gate safely.'],
+        ['The fence keeps strangers out, but nobody can fence off fumes drifting under the planks.']
       ],
       afterBench: {
         'q6-titrate': [
-          ['Tracking the full curve showed us how to neutralize the gate spill cleanly without overshooting into harsh base.']
+          ['Your numbers showed us how to clean up the gate spill without swinging it too far the other way.']
         ]
       }
     },
@@ -340,31 +340,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you guarded this fort wall?',
-        say: [          'Seven years since retiring off river patrol. My knee hates damp mornings, yet Delphine and Kofi make good company.',
-          'I make sure the night lantern stays lit so Tobiah spots the boardwalk coming home late.'
+        say: [          'Seven years since I retired off river patrol. My knee hates damp mornings, but Delphine and Kofi are good company.',
+          'I keep the night lantern lit so Tobiah spots the boardwalk coming home late.'
         ]
       },
       {
         id: 'impact',
         ask: 'What bothered you most about that spilled barrel?',
-        say: [          'They saw it crack open beside our gate and drove away faster instead of throwing chalk or a warning rag.',
-          'If Kofi’s youngest boy had wandered down chasing frogs, that puddle would have ruined his feet.'
+        say: [          'They saw it crack open beside our gate and drove off faster without leaving chalk or a warning rag.',
+          'If Kofi’s youngest had wandered down chasing frogs, that puddle would’ve ruined his feet.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-titrate' },
         ask: 'What stops us from dumping base straight on the spill?',
-        say: [          'Too little leaves acid biting our boots; too much burns nearly as hard going the other way.',
-          'Follow the neutralization curve so we treat the tank safely on the first pass.'
+        say: [          'Too little leaves acid eating our boots; too much burns almost as bad the other way.',
+          'Check how much to add so we treat that tank safely the first time.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-titrate' },
         ask: 'Is the fort gate safe to walk past now?',
-        say: [          'Cleaned dry and double-checked. Even Kofi’s kids hopped safely past the gate post this afternoon.',
-          'Good knowing you care who walks behind our wall.'
+        say: [          'It’s clean and double-checked. Even Kofi’s kids hopped right past the gate post this afternoon.',
+          'It’s good knowing you care who walks behind our wall.'
         ]
       }
     ]
@@ -379,15 +379,15 @@ export const TASKS = Object.freeze({
     giver: 'verdigris-sentry',
     item: { label: 'Corroded Work Glove', kind: 'glove', pos: [1.25, -4.75] },
     ask: [
-      'Last night a barrel fell off a cart on the middle marsh road, and the Fifth Guild crew dropped a work glove.',
-      'Could you bring it in carefully? Make sure you do not touch whatever leaked inside it.'
+      'Last night a barrel fell off a cart on the middle marsh road, and the crew dropped a glove.',
+      'Could you bring it in carefully? Don’t touch whatever leaked inside it.'
     ],
     remind: [
       'Look near the middle of the marsh beside the road for a dropped work glove.'
     ],
     thanks: [
-      'Thick rubber, corroded straight through at the fingertips. Whatever acid was in those barrels is seriously harsh.',
-      'I will pass this straight to the fort medic.'
+      'Thick rubber, eaten right through at the fingertips. Whatever acid was in those barrels is brutal.',
+      'I’ll take this straight to the fort medic.'
     ],
     note: {
       title: 'Verdigris · Sentry Report',

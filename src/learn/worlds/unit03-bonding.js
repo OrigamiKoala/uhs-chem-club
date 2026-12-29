@@ -49,7 +49,7 @@ export const UNIT_03 = {
       title: 'Bond Energy',
       line: 'Examine potential energy curves and bond energies.',
       arena: 'bench',
-      stageCount: 5,
+      stageCount: 6,
       status: 'live',
       module: () => import('../quests/unit03/q3-distance.js')
     },
@@ -58,7 +58,7 @@ export const UNIT_03 = {
       title: 'Lewis Structures',
       line: 'Count valence electrons and draw Lewis structures.',
       arena: 'bench',
-      stageCount: 10,
+      stageCount: 11,
       status: 'live',
       module: () => import('../quests/unit03/q4-dots.js')
     },
@@ -103,7 +103,7 @@ export const UNIT_03 = {
       title: 'Molecular Orbitals',
       line: 'See atomic orbitals combine, fill molecular orbitals and explain paramagnetism.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       optional: true,
       module: () => import('../quests/unit03/q9-orbitals.js')

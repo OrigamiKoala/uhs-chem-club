@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Pond warden',
     subject: 'We get to keep our house',
     body: [
-      'The inspectors stopped calling me a liar once you showed that both forward and reverse reactions are still happening beneath a still salt pond. The bosses pulled the eviction notice off our cottage this morning.',
-      'My wife hung fresh curtains in the kitchen window and made dinner early. Thirty honest years watching these terraces stayed intact because you checked carefully.'
+      'The inspectors stopped calling me a liar once you showed a still salt pond is still active underneath. The bosses pulled the eviction notice off our cottage this morning.',
+      'My wife hung fresh curtains in the kitchen and made dinner early. Thirty years watching these terraces stayed intact because you checked carefully.'
     ],
     signoff: 'Abram Fisk'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Brine sampler',
     subject: 'Inspectors signed without a mark',
     body: [
-      'Comparing those settled sample flasks proved every pond reaches the same equilibrium ratio no matter how much started inside. Inspectors signed off on my entire notebook with zero fines.',
-      'I bought myself a fresh pair of thick rubber gloves with the bonus. My knuckles thank you.'
+      'Your test on those settled flasks proved every pond reaches the same balance no matter how much started inside. The inspectors signed off on my whole notebook with no fines.',
+      'I bought a new pair of thick rubber gloves with the bonus. My knuckles thank you.'
     ],
     signoff: 'Ottilie'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Terrace surveyor',
     subject: 'The stone wall held dry',
     body: [
-      'Working out which way those freshly mixed ponds would shift told me which stone wall to brace before night flow hit. Checked the road edge at sunrise and it stayed dry as chalk.',
-      'The school bus rolled down the hill safe and quiet. Thank you.'
+      'I braced the weak stone wall before night flow hit once we knew which way those fresh ponds would move. I checked the road edge at sunrise and it stayed dry.',
+      'The school bus rolled down the hill with no trouble. Thank you.'
     ],
     signoff: 'Hugo'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Terrace surveyor',
     subject: 'My wall map is checked',
     body: [
-      'Combining the equilibrium values let me double-check every connected pond on my old map without guessing. My granddad would have liked how clean the sheet looks.',
-      'Thanks for helping keep these old stone terraces safe.'
+      'I double-checked every connected pond on my old map using your numbers, with no more guessing. My granddad would’ve liked how clean the sheet looks.',
+      'Thanks for helping keep these stone terraces safe.'
     ],
     signoff: 'Hugo Lantz'
   },
@@ -77,7 +77,7 @@ export const MESSAGES = [
     fromRole: 'Brine sampler',
     subject: 'Found the pond making extra salt',
     body: [
-      'Calculating the final concentrations singled out the exact pond pushing extra crust down into our drain valve every night. Saved Jonah hours of scraping blind and kept my water charts honest.',
+      'Your numbers singled out the exact pond pushing extra crust into our drain valve every night. That saved Jonah hours of scraping blind and kept my water charts straight.',
       'I lined the sunset marbles along my windowsill again tonight. The shed feels calmer.'
     ],
     signoff: 'Ottilie Brand'
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Pump mechanic',
     subject: 'Pump motors stayed cool all night',
     body: [
-      'Once we saw how draining product away pulled the reaction forward, Abram knew where to shut down the hidden pipe. The power switch never even tripped tonight and our motors finally cooled off.',
-      'Ezra’s porch lamp burns steady again too. Saved me a rough week rewiring by lantern.'
+      'Once we saw why draining kept pulling the pond forward, Abram knew where to shut off the hidden pipe. The power switch didn’t even trip tonight and our motors cooled off.',
+      'Ezra’s porch light stays steady again too. Saved me a rough week rewiring by lantern.'
     ],
     signoff: 'Cass Okafor'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Salt raker',
     subject: 'Lightest shift all month',
     body: [
-      'Pulling the extra dissolved salt out ahead of the narrow valves kept every pipe clear through two full tides. My wrists stopped swelling and I got off early enough to walk my mother by the stream.',
-      'Still owe you lemon tea on the hill next time you pass through.'
+      'Once we cleared the extra salt early, every pipe stayed open through two full tides. My wrists stopped swelling and I got off in time to walk my mom by the creek.',
+      'I still owe you lemon tea on the hill next time you pass through.'
     ],
     signoff: 'Jonah'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Retired raker',
     subject: 'Still leaving the porch lamp lit',
     body: [
-      'Watching you compare reactions that stall early against ones that push forward reminded me how stubborn my twin Rin always was. Nobody builds something this careful unless they are trying to keep people alive.',
-      'Twelve quiet years felt heavy until this week. If you ever cross Rin’s path out there, tell my twin Ezra kept the lamp lit.'
+      'Seeing how hard some setups push through reminded me how stubborn my twin Rin always was. Nobody builds something this careful unless they’re trying to keep people alive.',
+      'Twelve years felt heavy until this week. If you ever run into Rin out there, tell my twin Ezra kept the light on.'
     ],
     signoff: 'Ezra Pine'
   },
@@ -141,8 +141,8 @@ export const MESSAGES = [
     fromRole: 'Pond warden',
     subject: 'Hidden pumps are quiet',
     body: [
-      'The Tipper stopped and the hidden drain motors finally went silent beneath our ponds. Ezra stood staring down at the quiet lower terrace for a long time without saying a word.',
-      'We kept our homes and our good name here tonight. Thank you for listening to the people nobody else checked on.'
+      'The Tipper stopped and those hidden drain motors finally went silent under our ponds. Ezra stood looking down at the lower terrace for a long time without saying a word.',
+      'We kept our homes and our good name tonight. Thanks for listening to the people nobody else checked on.'
     ],
     signoff: 'Abram Fisk and everyone at Teeter'
   }

@@ -40,7 +40,7 @@ import {
   bandRead, ladderRead, rungOf, seated, TOP
 } from '../../table/kits/optics.js';
 
-export const meta = { stageCount: 5 };
+export const meta = { stageCount: 6 };
 
 export const VOCABULARY = [
   { term: /\bcontinuous spectrum\b/i, introducedAt: 2 },
@@ -49,7 +49,7 @@ export const VOCABULARY = [
   { term: /\benergy levels?\b/i, introducedAt: 4 },
   { term: /\bground state\b/i, introducedAt: 4 },
   { term: /\bexcited states?\b/i, introducedAt: 4 },
-  { term: /\babsorption spectrum\b/i, introducedAt: 5 }
+  { term: /\babsorption spectrum\b/i, introducedAt: 6 }
 ];
 
 export const BUILDS_ON = ['unit02/q1-wave', 'unit02/q2-photon'];
@@ -57,7 +57,7 @@ export const BUILDS_ON = ['unit02/q1-wave', 'unit02/q2-photon'];
 const SPEAKER = 'Vess';
 
 const QUEST_KEY = 'unit02/q3-lines';
-const GUESS_LABEL = { rainbow: 'Every colour', exact: 'A few colours', one: 'One colour' };
+const GUESS_LABEL = { rainbow: 'Every color', exact: 'A few colors', one: 'One color' };
 
 /** Every key on this bench says what it does on its cap, so none carries a legend. */
 export function toolNoteFor() { return null; }
@@ -82,6 +82,8 @@ const LINES_AT = { x: 92, y: 36 };
 
 /** The red line: the one visible line of hydrogen that is longer than orange. */
 const isRed = nm => nm >= 620 && nm <= 750;
+/** Stage 5's violet line (5 -> 2): 434 nm. Distinct from boss phase 1's 486 nm (4 -> 2). */
+const VIOLET_LINE = 434;
 
 /** The sources of stage 2, and the band each makes (a hot solid fills the band; a glowing gas lights a few places). */
 const SOURCES = { fil: 'band', h: 'lines', he: 'lines', na: 'lines' };
@@ -102,9 +104,13 @@ export const STAGES = [
       predict: true,
       briefing: {
         speaker: SPEAKER,
-        body: 'A prism spreads light out into a band, with each wavelength at its own place along it. White light from a hot lamp filament fills the band with every colour.'
+        parts: [
+          { title: 'From Photons to Glowing Gas', body: 'Bench 2 showed that light carries energy in photons whose energy depends on frequency. Inside a glowing tube, excited atoms (energized by electricity) release photons as light.' },
+          { title: 'Spreading Light With a Prism', body: 'A prism spreads light out into a band, placing each wavelength at its own position. White light from a hot solid filament (the glowing wire inside a bulb) fills that band with every color.' }
+        ],
+        body: 'A prism spreads light into a band by wavelength. White light from a hot filament fills the band with every color, so what happens with glowing hydrogen gas?'
       },
-      prompt: 'Light from excited hydrogen gas passes through a prism: which colours appear in its band?',
+      prompt: 'Predict: When light from excited hydrogen gas passes through a prism, which colors appear in its band?',
       widget,
       table: opticsTable({
         ...tall(128, 70),
@@ -117,16 +123,16 @@ export const STAGES = [
         prediction: {
           slot: { id: 'predict', label: 'My prediction', at: { x: 56, y: 18 }, size: { w: 30, h: 14 } },
           tokens: [
-            { id: 'rainbow', label: 'Every colour', at: { x: 34, y: 54 }, r: 7 },
-            { id: 'exact', label: 'A few colours', at: { x: 58, y: 54 }, r: 7 },
-            { id: 'one', label: 'One colour', at: { x: 82, y: 54 }, r: 7 }
+            { id: 'rainbow', label: 'Every color', at: { x: 34, y: 54 }, r: 7 },
+            { id: 'exact', label: 'A few colors', at: { x: 58, y: 54 }, r: 7 },
+            { id: 'one', label: 'One color', at: { x: 82, y: 54 }, r: 7 }
           ]
         }
       }),
       hints: [
         'Read all three predictions before you pick one.',
-        'Think of the hot filament, which emits every colour, and ask whether an excited gas would do the same.',
-        'A prediction is not graded, so choose the one you think is most likely.'
+        'Think about whether excited atoms inside a gas glow the same way as a packed, hot solid filament.',
+        'If an atom only gives out photons of certain allowed energies, ask how many colors would appear through the prism.'
       ],
       check(state) {
         if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -151,12 +157,12 @@ export const STAGES = [
       title: 'Filament and Tubes',
       briefing: {
         speaker: SPEAKER,
-        body: 'The band a source makes is called its spectrum. A band with every colour in it is a continuous spectrum, and a band with only separate bright lines is a line spectrum.'
+        body: 'The band of light a source makes is called its spectrum. A continuous spectrum shows every color unbroken, while a line spectrum shows only separate bright lines.'
       },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": which sources give a continuous spectrum and which give a line spectrum?`
+          ? `You predicted "${GUESS_LABEL[guess]}", so which sources give a continuous spectrum and which give a line spectrum?`
           : 'Which sources give a continuous spectrum and which give a line spectrum?';
       },
       widget,
@@ -190,7 +196,7 @@ export const STAGES = [
           ? 'Your prediction held. '
           : 'The prism did not agree with your prediction. ';
         return {
-          log: 'A hot filament: every colour. An excited gas: a few lines.',
+          log: 'A hot filament: every color. An excited gas: a few lines.',
           title: 'Continuous Spectrum and Line Spectrum',
           body: `${verdict}The hot filament gives a continuous spectrum. Each excited gas gives a line spectrum: a few bright lines with darkness between them.`
         };
@@ -203,6 +209,10 @@ export const STAGES = [
     const sp = spectrograph('sp', 'Band', { x: 44, y: 27 }, { ref: true, size: { w: 84, h: 52 } });
     return {
       title: 'Name the Gas',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'You just saw that glowing gases produce line spectra instead of full rainbows. Because each element has its own unique set of bright lines, comparing against reference strips identifies the gas.'
+      },
       prompt: 'Which element is in the sealed tube?',
       widget,
       table: opticsTable({
@@ -241,7 +251,11 @@ export const STAGES = [
       title: 'Hydrogen\'s Red Line',
       briefing: {
         speaker: SPEAKER,
-        body: 'An electron in an atom can have only certain energies, called energy levels. When it drops to a lower level, the atom gives out one photon carrying the energy of the drop.'
+        parts: [
+          { title: 'Why Only Fixed Energies?', body: 'Why do atoms emit only a few sharp lines? Electrons inside an atom can hold only fixed energy levels, numbered $n = 1, 2, 3, \\dots$ Zero at the top is a free electron; negative values mean it is bound to the nucleus (the atom\'s tiny positive center).' },
+          { title: 'Drops Emit Photons', body: 'When an electron drops from a higher level to a lower one, the atom emits one photon carrying the energy difference. A smaller drop gives a lower-frequency, longer-wavelength photon.' }
+        ],
+        body: 'Electrons in an atom can have only fixed energy levels (negative values are bound; zero is free). Dropping to a lower level emits one photon carrying the energy difference.'
       },
       prompt: 'Which drop between energy levels gives hydrogen\'s red line?',
       widget,
@@ -254,7 +268,7 @@ export const STAGES = [
       hints: [
         'Drag the electron up to a higher energy level, then down to a lower one.',
         'Compare the wavelength of the line each drop writes on the strip with the size of the drop.',
-        'A photon of red light carries less energy than one of any other visible colour, so compare the sizes of the drops that give visible lines.'
+        'A photon of red light carries less energy than one of any other visible color, so compare the sizes of the drops that give visible lines.'
       ],
       check(state) {
         const read = ladderRead(state.table, 'lad');
@@ -267,7 +281,7 @@ export const STAGES = [
       reward: {
         log: 'The red line: down from level 3 to level 2.',
         title: 'Energy Levels',
-        body: 'The drop from level 3 to level 2 gives the red line; each line in the spectrum is one drop. The lowest level is the ground state, and any higher one is an excited state.',
+        body: 'The drop from $n = 3$ to $n = 2$ gives the red line, so each spectral line is one drop. Level 1 is the ground state, and any higher level is an excited state.',
         model: { type: 'ladder', hi: 3, lo: 2, caption: 'An electron dropping from the third energy level to the second emits the difference in energy as a photon of red light.' }
       }
     };
@@ -275,12 +289,51 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
+    const lad = energyLadder('lad', 'Hydrogen', LADDER_AT, { size: { w: 56, h: 66 } });
+    return {
+      title: 'Bigger Drop, Shorter Wave',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Dropping from $n = 3$ to $n = 2$ released red light at $656\\text{ nm}$. A larger energy drop emits a higher-energy photon, which has a higher frequency and a shorter wavelength.'
+      },
+      prompt: 'Which drop between energy levels gives hydrogen\'s violet 434 nm line?',
+      widget,
+      table: opticsTable({
+        ...tall(128, 72),
+        pieces: [lad.electron],
+        fixtures: [lad.fixture, linesStrip('made', 'Lines made', LINES_AT, 'lad', { size: { w: 64, h: 46 } })],
+        zones: { slots: lad.slots }
+      }),
+      hints: [
+        'Drag the electron up to a higher level, then drop it to a lower level to record a line on the strip.',
+        'Compare each recorded wavelength with $434\\text{ nm}$ and notice how the energy gap on the ladder changes.',
+        'Violet light has shorter wavelength and more energy than red ($3 \\to 2$), so compare larger drops ending on $n = 2$.'
+      ],
+      check(state) {
+        const read = ladderRead(state.table, 'lad');
+        const l = read.last;
+        if (!l) return { ok: false, notYet: true, msg: 'Move the electron to another energy level.' };
+        if (l.up || l.nm == null) return { ok: false, msg: 'The electron climbed, and a climb gives out no light.' };
+        if (Math.abs(l.nm - VIOLET_LINE) < 1) return { ok: true };
+        return { ok: false, msg: l.nm < 380 || l.nm > 750 ? `That drop gave out light of ${Math.round(l.nm)} nm, which is outside the visible range.` : `That drop gave out a line at ${Math.round(l.nm)} nm, not ${VIOLET_LINE} nm.` };
+      },
+      reward: {
+        log: 'The violet 434 nm line: down from level 5 to level 2.',
+        title: 'Bigger Drop, Shorter Wave',
+        body: 'The drop from $n = 5$ to $n = 2$ releases more energy than $n = 3$ to $n = 2$, emitting a shorter-wavelength violet photon at $434\\text{ nm}$.',
+        model: { type: 'ladder', hi: 5, lo: 2, caption: 'A bigger drop ($n = 5$ to $n = 2$) emits a photon of higher energy and shorter wavelength ($434\\text{ nm}$, violet).' }
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
     const sp = spectrograph('sp', 'Band', { x: 44, y: 27 }, { cell: true, ref: true, size: { w: 84, h: 52 } });
     return {
       title: 'Light Through Cool Gas',
       briefing: {
         speaker: SPEAKER,
-        body: 'An electron can also climb to a higher energy level, by taking in a photon that carries exactly the energy of the climb. Photons of any other energy pass straight through the atom.'
+        body: 'Electrons can also climb to higher energy levels by absorbing a photon whose energy matches the exact climb. Photons of any other energy pass straight through the cool gas.'
       },
       prompt: 'Which element is in the cool cell?',
       widget,
@@ -312,8 +365,8 @@ export const STAGES = [
       reward: {
         log: 'Cool hydrogen takes out exactly what hot hydrogen gives.',
         title: 'Absorption Spectrum',
-        body: 'The dark lines sit exactly where hydrogen\'s bright lines do: cool hydrogen absorbs the same wavelengths that excited hydrogen emits. The wavelengths a cool gas absorbs are its absorption spectrum.',
-        model: { type: 'absorption-ladder', caption: 'A photon whose energy matches a step lifts the electron up the ladder; photons of other colours pass right through.' },
+        body: 'The dark lines match hydrogen\'s bright lines, so cool hydrogen absorbs the same wavelengths excited hydrogen emits. Those dark lines form its absorption spectrum.',
+        model: { type: 'absorption-ladder', caption: 'A photon whose energy matches a step lifts the electron up the ladder; photons of other colors pass right through.' },
         last: true
       }
     };
@@ -358,6 +411,7 @@ export const SOLUTIONS = [
   [put('fil', 'slot:sp.src'), put('h', 'slot:sp.src'), put('he', 'slot:sp.src'), put('na', 'slot:sp.src'), put('fil', 'tray:band'), put('h', 'tray:lines'), put('he', 'tray:lines'), put('na', 'tray:lines')],
   [put('x', 'slot:sp.src'), put('h', 'slot:sp.ref'), put('he', 'slot:sp.ref')],
   [rung(3), rung(2)],
+  [rung(5), rung(2)],
   [put('fil', 'slot:sp.src'), put('cell', 'slot:sp.cell'), put('he', 'slot:sp.ref'), put('h', 'slot:sp.ref')]
 ];
 
@@ -367,6 +421,7 @@ export const MISSES = [
   [put('fil', 'tray:lines'), put('h', 'tray:band'), put('he', 'tray:lines'), put('na', 'tray:lines')],
   [put('x', 'slot:sp.src'), put('h', 'slot:sp.ref')],
   [rung(4), rung(2)],
+  [rung(3), rung(2)],
   [put('fil', 'slot:sp.src'), put('cell', 'slot:sp.cell'), put('he', 'slot:sp.ref')]
 ];
 
@@ -391,4 +446,4 @@ export function mount(container, ctx) {
 }
 
 /* Exported for `verify:learn`, which holds every graded figure to the planners. */
-export { planJump, jumpsForLine, photonJoules, bohrJoules, LINES, seated, rungOf, SOURCES, STRIP_GAS, QUEST_KEY };
+export { planJump, jumpsForLine, photonJoules, bohrJoules, LINES, seated, rungOf, SOURCES, STRIP_GAS, QUEST_KEY, VIOLET_LINE };

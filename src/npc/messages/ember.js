@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Pipe fitter',
     subject: 'Heat pipes are warm again',
     body: [
-      'Tracking which way the heat moved through that frosted side pipe proved it was draining our main line. Agnes let me shut it off right away, and my pipe started humming warm enough to dry my gloves.',
-      'I stopped blaming myself for missing a burst pipe. Feels good having real proof behind a wrench.'
+      'Your test on that frosted side pipe proved it was draining our main line. Agnes let me shut it off right away, and my pipe got warm enough to dry my gloves.',
+      'I stopped blaming myself for missing a burst pipe. It feels good having proof behind a wrench.'
     ],
     signoff: 'Ruben Acker'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Vent geologist',
     subject: 'Town calmed down and my work is safe',
     body: [
-      'The town meeting settled right down once I showed your water bath test naming that mystery metal. Nobody blames my mountain sensors anymore.',
-      'My funding stays safe for another year, keeping the warning alarms watching over every house here. Thank you.'
+      'The town meeting settled down once I showed your water bath test naming that mystery metal. Nobody blames my mountain sensors anymore.',
+      'My funding is safe for another year, so the warning alarms stay on around town. Thank you.'
     ],
     signoff: 'Theo Mbeki'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Shelter cook',
     subject: 'Two hot pots bubbling tonight',
     body: [
-      'Switching to the fuel that gave the most heat stretched our last drum right through the cold snap. I even had enough left to keep extra milk warm for the littlest kids tonight.',
-      'One toddler fell asleep smiling with soup on his chin. Save room for a hot bowl next time you visit.'
+      'We switched to the fuel that burns hottest, and our last drum lasted right through the cold snap. I even had enough left to warm extra milk for the little kids tonight.',
+      'One toddler fell asleep with soup on his chin. Save room for a bowl next time you’re through.'
     ],
     signoff: 'Wren'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Heat crew',
     subject: 'Safe repairs on the ridge',
     body: [
-      'My crew finished fixing the hot ridge valves without a single steam burn hitting anyone’s gloves. Checking the heat balance before mixing our patch kept everyone out of harm.',
-      'Even the newest worker walked down joking tonight. Thanks for watching out for us.'
+      'My crew finished fixing the hot ridge valves without a single steam burn. Testing those mixes before we started kept everyone safe.',
+      'Even the newest guy walked down cracking jokes tonight. Thanks for watching out for us.'
     ],
     signoff: 'Lars Brennan'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Pipe fitter',
     subject: 'Cut that side pipe free cleanly',
     body: [
-      'Adding up those heating steps gave us the exact drop waiting inside that sealed branch before I put the saw anywhere near it. No surprise blast, no cracked metal.',
-      'Agnes’s late husband would have liked working beside you. I sure did.'
+      'Your numbers gave us the exact drop waiting inside that sealed branch before I put the saw anywhere near it. No surprise blast, no cracked metal.',
+      'Agnes’s late husband would’ve liked working with you. I sure did.'
     ],
     signoff: 'Ruben'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Pump keeper',
     subject: 'East pump sounds smooth',
     body: [
-      'Once we stopped expecting steam to compress back into the intake on its own, setting steady pressure got simple. My old pump hums nicely tonight with no rattling bolts.',
-      'Even had energy to oil my chess board for Theo’s visit tomorrow. Thank you for helping an old man sleep easy.'
+      'Once we stopped expecting steam to go back into the intake on its own, setting steady pressure was straightforward. My old pump runs nicely tonight with no rattling bolts.',
+      'I even had energy to oil my chess board before Theo comes over tomorrow. Thanks for helping me get some sleep.'
     ],
     signoff: 'Silas'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Shelter warden',
     subject: 'Families are back in their own beds',
     body: [
-      'Heaters warmed up along every lane just before bedtime. My granddaughter Tessa kicked off her third sweater and laughed watching frost slide off the window.',
-      'Figuring out how they pulled heat straight away from our pipes gave us our whole town back. Thank you for caring about strangers on a cold mountain.'
+      'The heaters warmed up along every lane right before bedtime. Tessa kicked off her third sweater and laughed watching frost slide off the window.',
+      'Now we know how they pulled heat straight off our pipes, and we have our town back. Thanks for helping strangers on a cold mountain.'
     ],
     signoff: 'Agnes Thorne'
   },
@@ -123,10 +123,10 @@ export const MESSAGES = [
     fromId: 'ember-warden',
     fromName: 'Agnes Thorne',
     fromRole: 'Shelter warden',
-    subject: 'Warm roofs, heavy thoughts',
+    subject: 'Warm roofs, mixed feelings',
     body: [
-      'Our heat pipes are ours again, and Wren is already packing extra biscuits for the school morning. Still, finding that buried pipe warming a hidden shelter sits strangely with me.',
-      'Angry as I felt watching babies shiver, whoever built that line was trying to keep people warm too. You did right by every family here tonight.'
+      'Our heat pipes are ours again, and Wren is packing extra biscuits for the kids’ morning. Still, finding that buried pipe warming a hidden shelter left me uneasy.',
+      'As angry as I felt watching babies shiver, whoever built that line was trying to keep people warm too. You did right by every family here.'
     ],
     signoff: 'Agnes Thorne and the shelter families'
   }

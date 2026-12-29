@@ -49,7 +49,7 @@ export async function checkBrinewireQ1({ ok, fail }) {
     h.paint(ctx, f, state, { X: v => v, Y: v => v, sc: 1, lay: { box: { x0: 0, y0: 0 } } });
     return ctx.stats;
   };
-  for (const idx of [0, 1, 2, 3, 5, 6, 7]) {
+  for (const idx of [0, 1, 2, 3, 4, 5, 6]) {
     const st = Q.stateFor(idx, []).table;
     for (const f of Object.values(st.fixtures)) {
       const h = R.fixtureHandler(f.kind);
@@ -58,12 +58,12 @@ export async function checkBrinewireQ1({ ok, fail }) {
       holds(res.nan === 0, `stage ${idx + 1} fixture ${f.id} painted NaN`);
     }
   }
-  const agentsSt = Q.stateFor(5, []).table;
+  const agentsSt = Q.stateFor(4, []).table;
   const agPaint = paint(agentsSt.fixtures.micro, agentsSt);
-  for (const lbl of ['Loses electrons', 'Is oxidized', 'Reducing agent', 'Gains electrons', 'Is reduced', 'Oxidizing agent']) {
-    holds(agPaint.text.includes(lbl), `stage 6 agents diagram missing "${lbl}"`);
+  for (const lbl of ['Reducing agent', 'Oxidizing agent']) {
+    holds(!agPaint.text.includes(lbl), `stage 5 agents diagram leaks "${lbl}" on the bench`);
   }
-  ok('q1-halves painters: microscopic viewer, agents diagram, and selector grids paint cleanly');
+  ok('q1-halves painters: microscopic viewer, agents transfer view, and selector grids paint cleanly without leaking agent labels');
 
   /* ---- every stage passes its solution and refuses its miss ---- */
   Q.STAGES.forEach((st, i) => {
@@ -75,8 +75,8 @@ export async function checkBrinewireQ1({ ok, fail }) {
   });
   holds(run(1, [typed('ox', '+4')]).ok && !run(1, [typed('ox', '-4')]).ok, 'stage 2 CO₂ grading');
   holds(run(2, [typed('ox', '+7')]).ok && !run(2, [typed('ox', '8')]).ok, 'stage 3 MnO₄⁻ grading');
-  holds(run(3, []).notYet && run(7, []).notYet, 'stages 4 and 8 wait for a selection');
-  holds(!run(7, [dial('pick', 'c2', 1)]).ok && /Reaction A/.test(run(7, [dial('pick', 'c2', 1)]).msg), 'stage 8 partial miss names missing reaction');
+  holds(run(3, []).notYet && run(6, []).notYet, 'stages 4 and 7 wait for a selection');
+  holds(!run(6, [dial('pick', 'c1', 1)]).ok && /Reaction A/.test(run(6, [dial('pick', 'c1', 1)]).msg), 'stage 7 partial miss names missing reaction');
   ok('q1-halves grading: every stage passes its solution and refuses slips with specific readings');
 
   /* ---- Vess debrief carries OIL RIG and the agents diagram ---- */

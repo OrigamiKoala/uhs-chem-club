@@ -54,60 +54,60 @@
   "worked": {
     "id": "q2-activity#w",
     "quest": "q2-activity",
-    "title": "Balancing Permanganate in Base",
-    "setup": "Balance $\\ce{MnO4- -> MnO2}$ in basic solution by balancing in acid first, then neutralizing $\\ce{H+}$ with $\\ce{OH-}$.",
+    "title": "Balancing Bromate in Base",
+    "setup": "Balance $\\ce{BrO3- -> Br-}$ in basic solution by balancing in acid first, then neutralizing $\\ce{H+}$ with $\\ce{OH-}$.",
     "steps": [
       {
-        "say": "How many $\\ce{H2O}$ go on the right to balance the 4 oxygens in $\\ce{MnO4-}$ against 2 oxygens in $\\ce{MnO2}$?",
+        "say": "How many $\\ce{H2O}$ go on the right to balance the 3 oxygens in $\\ce{BrO3-}$?",
         "kind": "number",
-        "answer": 2,
-        "calc": "4-2",
+        "answer": 3,
+        "calc": "3-0",
         "unit": "",
         "tol": 0.01,
         "hint": "Each $\\ce{H2O}$ adds 1 oxygen atom.",
-        "explain": "4 − 2 = 2 missing oxygen atoms, so add 2 $\\ce{H2O}$ to the right."
+        "explain": "$3 - 0 = 3$ missing oxygen atoms, so add $3\\,\\ce{H2O}$ to the right."
       },
       {
-        "say": "How many $\\ce{H+}$ go on the left to balance the hydrogen atoms in 2 $\\ce{H2O}$?",
+        "say": "How many $\\ce{H+}$ go on the left to balance the hydrogen atoms in $3\\,\\ce{H2O}$?",
         "kind": "number",
-        "answer": 4,
-        "calc": "2*2",
+        "answer": 6,
+        "calc": "3*2",
         "unit": "",
         "tol": 0.01,
         "hint": "Each water molecule holds 2 hydrogen atoms.",
-        "explain": "2 × 2 = 4 hydrogen atoms, so add 4 $\\ce{H+}$ to the left."
+        "explain": "$3 \\times 2 = 6$ hydrogen atoms, so add $6\\,\\ce{H+}$ to the left."
       },
       {
-        "say": "How many electrons go on the left so total charge matches neutral $\\ce{MnO2 + 2 H2O}$ (charge 0)?",
+        "say": "How many electrons go on the left so total charge matches $\\ce{Br-}$ ($-1$) on the right?",
         "kind": "number",
-        "answer": 3,
-        "calc": "-1+4",
+        "answer": 6,
+        "calc": "-1+6-(-1)",
         "unit": "",
         "tol": 0.01,
-        "hint": "Sum the charge of $\\ce{MnO4-}$ (−1) and 4 $\\ce{H+}$ (+4).",
-        "explain": "−1 + 4 = +3 on the left, so add 3 electrons to reach 0."
+        "hint": "Compare the left charge ($-1 + 6 = +5$) with the right charge ($-1$).",
+        "explain": "$+5$ on the left minus $-1$ on the right equals 6 electrons on the left."
       },
       {
-        "say": "To switch from acid to base, how many $\\ce{OH-}$ must be added to BOTH sides?",
+        "say": "To switch from acid to base, how many $\\ce{OH-}$ must be added to both sides?",
         "kind": "number",
-        "answer": 4,
-        "calc": "4",
+        "answer": 6,
+        "calc": "6",
         "unit": "",
         "tol": 0.01,
         "hint": "Add one $\\ce{OH-}$ for every $\\ce{H+}$ ion.",
-        "explain": "4 $\\ce{H+}$ require 4 $\\ce{OH-}$ on both sides, turning the left into 4 $\\ce{H2O}$."
+        "explain": "$6\\,\\ce{H+}$ need $6\\,\\ce{OH-}$ on both sides, turning the left into $6\\,\\ce{H2O}$."
       },
       {
-        "say": "After cancelling 2 $\\ce{H2O}$ from each side, how many $\\ce{H2O}$ remain on the left?",
+        "say": "After cancelling $3\\,\\ce{H2O}$ from each side, how many $\\ce{H2O}$ remain on the left?",
         "kind": "number",
-        "answer": 2,
-        "calc": "4-2",
+        "answer": 3,
+        "calc": "6-3",
         "unit": "",
         "tol": 0.01,
-        "hint": "Subtract the 2 $\\ce{H2O}$ on the right from the 4 $\\ce{H2O}$ on the left.",
-        "explain": "4 − 2 = 2 $\\ce{H2O}$ remain on the left: $\\ce{MnO4- + 2 H2O + 3 e- -> MnO2 + 4 OH-}$."
+        "hint": "Subtract the $3\\,\\ce{H2O}$ on the right from the $6\\,\\ce{H2O}$ on the left.",
+        "explain": "$6 - 3 = 3\\,\\ce{H2O}$ remain on the left, giving $\\ce{BrO3- + 3 H2O + 6 e- -> Br- + 6 OH-}$."
       }
     ],
-    "finish": "Balance O with $\\ce{H2O}$, H with $\\ce{H+}$, charge with $\\ce{e-}$, then add $\\ce{OH-}$ to both sides and cancel excess $\\ce{H2O}$: $\\ce{MnO4- + 2 H2O + 3 e- -> MnO2 + 4 OH-}$."
+    "finish": "Balance O with $\\ce{H2O}$, H with $\\ce{H+}$, charge with $\\ce{e-}$, then add $\\ce{OH-}$ to both sides and cancel extra $\\ce{H2O}$ to get $\\ce{BrO3- + 3 H2O + 6 e- -> Br- + 6 OH-}$."
   }
 }

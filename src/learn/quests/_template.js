@@ -25,8 +25,9 @@
  *   - Usually 8 stages (6 for a recap). One idea per stage; a stage that only repeats another is
  *     cut, an application to a new case is kept. The last stage is normally a sealed sample.
  *   - One predict stage on the click (`predict: true`: the question and the guesses, no
- *     instrument, no runnable control), tested by the NEXT stage, which quotes the locked guess
- *     in its prompt and reward (`engine/predict.js`). A guess is never graded.
+ *     instrument, no runnable control; its `prompt` must start with `"Predict: "`), tested by
+ *     the NEXT stage, which quotes the locked guess in its prompt and reward (`engine/predict.js`).
+ *     A guess is never graded.
  *   - An open tabletop graded on what is on the table. Every drag has a two-tap twin.
  *   - A boss (`arena: 'boss'`) is the only place a foe, a health bar and Integrity appear. It has
  *     five phases that re-test earlier ideas on a new case, an `encounter` per phase, and no lead

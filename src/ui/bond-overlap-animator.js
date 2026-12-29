@@ -130,7 +130,7 @@ function button(text, active) {
   btn.type = 'button';
   btn.textContent = text;
   const paint = on => {
-    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${on ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${on ? '#2a2214' : '#1a1815'};color:${on ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
+    btn.style.cssText = `font-family:Quantico,sans-serif;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${on ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${on ? 'var(--plate-400)' : 'var(--plate-200)'};color:${on ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
   };
   paint(active);
   btn.paint = paint;

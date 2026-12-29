@@ -18,7 +18,7 @@ export const INTROS = {
   },
   'q2-lattice': {
     prop: { kind: 'crystal', opts: { color: 0xd9a060, hot: true, cracked: true }, effects: [{ kind: 'glow', part: 'skin', max: 1.1 }, { kind: 'plume', at: 'crack', color: 0xf0d8c0, opacity: 0.18, rise: 0.45, spread: 0.25 }] },
-    steps: walkUp('ligar-carter', 'The far wall needs a new brace before the crew go back in.', { speed: 1.5 })
+    steps: walkUp('ligar-carter', 'The far wall needs a new brace before the crew goes back in.', { speed: 1.5 })
   },
   'q3-distance': {
     prop: { kind: 'rubble', opts: { cut: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xd8c8b8, opacity: 0.22, rise: 0.4, spread: 0.25 }] },
@@ -30,15 +30,15 @@ export const INTROS = {
   },
   'q5-resonance': {
     prop: { kind: 'crystal', opts: { color: 0x8fb8d0, cracked: true }, effects: [{ kind: 'sparks', at: 'crack', color: 0xe59b24 }] },
-    steps: walkUp('ligar-surveyor', 'Our lab scan on the fresh dust contradicted my sketch.', { speed: 1.5 })
+    steps: walkUp('ligar-surveyor', 'The lab test on that dust didn’t match my sketch.', { speed: 1.5 })
   },
   'q6-shape': {
     prop: { kind: 'gasRig', opts: { frost: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.15, 1], speed: 1.4, opacity: 0.42 }, { kind: 'needle', from: 0.7, to: -0.7 }] },
-    steps: walkUp('ligar-carter', 'Both valves draw from the same fractured manifold.', { speed: 1.5 })
+    steps: walkUp('ligar-carter', 'Both valves feed off the same cracked pipe.', { speed: 1.5 })
   },
   'q7-polarity': {
     prop: { kind: 'crystal', opts: { color: 0x7098c8, cracked: false }, effects: [{ kind: 'sparks', at: 'crack', color: 0xcca56e }] },
-    steps: walkUp('ligar-guard', 'Something strange happened when we carried iron bars past the vent.', { speed: 1.5 })
+    steps: walkUp('ligar-guard', 'Something weird happened when we carried iron bars past the vent.', { speed: 1.5 })
   },
   'q8-hybrid': {
     prop: { kind: 'crystal', opts: { color: 0xb8a0c8, hot: true, cracked: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.85 }] },
@@ -46,6 +46,6 @@ export const INTROS = {
   },
   'q9-orbitals': {
     prop: { kind: 'pipe', opts: { len: 2.0 }, effects: [{ kind: 'plume', at: 'joint', color: 0xd0d8e0, opacity: 0.18, rise: 0.4, spread: 0.25 }] },
-    steps: walkUp('ligar-medic', 'We cannot open the valve until we know what is inside.', { speed: 1.5 })
+    steps: walkUp('ligar-medic', 'We can’t open that valve till we know what’s inside.', { speed: 1.5 })
   }
 };

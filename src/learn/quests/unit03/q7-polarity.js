@@ -92,9 +92,9 @@ function ionicMath(find, mol) {
   return {
     find,
     steps: [
-      { tex: '\\text{percent ionic} = \\frac{\\text{measured dipole}}{\\text{full-transfer dipole}} \\times 100\\%', say: 'Compare the real dipole with the biggest one possible, which a full transfer of the electron would make.' },
-      { tex: `\\text{percent ionic} = \\frac{\\hl{${mu.toFixed(2)}\\text{ D}}}{\\hl{${full}\\text{ D}}} \\times 100\\%`, say: 'Put in the measured dipole and the full-transfer dipole. Debye on the top and bottom cancel.' },
-      { tex: `\\text{percent ionic} = \\hl{${frac.toFixed(3)}} \\times 100\\% \\approx \\hl{${Math.round(frac * 100)}\\%}`, say: 'Divide, then multiply by 100 to turn the decimal into a percent.' }
+      { tex: '\\text{percent ionic} = \\frac{\\text{measured dipole}}{\\text{full-transfer dipole}} \\times 100\\%', say: 'Compare the measured dipole with the full-transfer dipole (the largest dipole possible if one electron transferred completely).' },
+      { tex: `\\text{percent ionic} = \\frac{\\hl{${mu.toFixed(2)}\\text{ D}}}{\\hl{${full}\\text{ D}}} \\times 100\\%`, say: 'Put in both dipoles. The debye unit (D) on top and bottom cancels.' },
+      { tex: `\\text{percent ionic} = \\hl{${frac.toFixed(3)}} \\times 100\\% \\approx \\hl{${Math.round(frac * 100)}\\%}`, say: 'Divide, then multiply by 100 and round to the nearest whole percent.' }
     ]
   };
 }
@@ -105,7 +105,17 @@ export const STAGES = [
     title: 'How Evenly Is It Shared',
     briefing: {
       speaker: SPEAKER,
-      body: 'Electronegativity measures how strongly an atom attracts shared electrons; each card prints both atoms\' values. Equal values mean equal sharing, while a very large difference means one atom takes the electron completely.'
+      parts: [
+        {
+          title: 'From Sharing to Polarity',
+          body: 'First sort single bonds by how evenly two atoms share electrons: shared equally, shared unequally, or one atom takes it. Then we will combine that with 3D shapes to test whole molecules.'
+        },
+        {
+          title: 'Reading the Dots',
+          body: 'Each card prints both atoms\' electronegativities. The two dots on the bond mark where the shared electron pair sits: centered means equal, shifted means unequal, and on one atom means full transfer.'
+        }
+      ],
+      body: 'Electronegativity measures how strongly an atom attracts shared electrons. Each card shows both values and where the shared pair sits between them.'
     },
     prompt: 'How evenly does each pair of atoms share its bonding electrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -150,7 +160,18 @@ export const STAGES = [
     title: 'Which End',
     briefing: {
       speaker: SPEAKER,
-      body: 'When electrons are shared unequally, the atom they sit closer to is slightly negative ($\\delta^-$) and the other is slightly positive ($\\delta^+$): these are partial charges. A bond with partial charges is a polar covalent bond, and its two charged ends form a dipole.'
+      parts: [
+        {
+          title: 'Partial Charges',
+          see: 'dipole-line',
+          body: 'When electrons are shared unequally, the more electronegative atom becomes slightly negative ($\\delta^-$, "delta minus") and the other becomes slightly positive ($\\delta^+$, "delta plus"). A bond with partial charges is a polar covalent bond.'
+        },
+        {
+          title: 'Dipoles and Charged Plates',
+          body: 'A pair of opposite charges a small distance apart forms a dipole (a bond dipole across one polar bond). Turn on the electric field with "Switch Field" so the $+$ and $-$ plates attract opposite ends, and find which way $\\ce{HCl}$ stays aligned without rotating.'
+        }
+      ],
+      body: 'Unequal sharing creates partial charges ($\\delta^-$, $\\delta^+$), making a polar covalent bond and a dipole. Between charged plates, opposite charges attract.'
     },
     prompt: 'Which way should $\\ce{HCl}$ face so the electric field does not rotate it?',
     widget: { type: 'table', label: 'The bench' },
@@ -169,7 +190,7 @@ export const STAGES = [
       const b = dmolBehaviour(state.table.pieces.a, state.table);
       if (!b.around) return { ok: false, notYet: true, msg: 'Put the molecule between the plates.' };
       if (b.aligned) return { ok: true };
-      return { ok: false, msg: 'The molecule still turns when the field switches on. Rotate it so the negative end faces the positive (+) plate.' };
+      return { ok: false, msg: 'The molecule rotated when the field switched on, so its charged ends were not aligned with the attracting plates.' };
     },
     reward: {
       log: 'The chlorine end faces the positive plate.',
@@ -183,13 +204,17 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Two Bond Dipoles',
-    prompt: 'Both bonds in carbon dioxide ($\\ce{O=C=O}$) are polar: does the whole molecule turn in an electric field?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Each $\\ce{C=O}$ bond in carbon dioxide has a bond dipole, with $\\delta^-$ on oxygen. Because $\\ce{CO2}$ is linear ($180^\\circ$ apart), predict whether an unaligned $\\ce{CO2}$ molecule turns to line up with an electric field.'
+    },
+    prompt: 'Predict: Both bonds in linear $\\ce{CO2}$ are polar, so will the whole molecule turn in an electric field?',
     cards: GUESSES,
     preview: 'co2-field',
     hints: [
-      'Read both predictions before you pick one.',
-      'Carbon dioxide is linear, so its two bonds point in opposite directions from carbon.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'Both oxygen atoms pull shared electrons away from carbon with equal strength.',
+      'Because $\\ce{CO2}$ is linear, those two equal bond dipoles point in exactly opposite directions.',
+      'Think about whether two equal opposite dipoles leave one side of the molecule more negative than the other.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -202,7 +227,17 @@ export const STAGES = [
     title: 'Five Molecules',
     briefing: {
       speaker: SPEAKER,
-      body: 'A molecule with a $\\delta^-$ side and a $\\delta^+$ side turns in an electric field and is polar. One whose bond dipoles cancel out symmetrically around the center has no charged sides and is nonpolar.'
+      parts: [
+        {
+          title: 'Polar and Nonpolar Molecules',
+          body: 'Test all five molecules by pressing "Switch Field" (each rotates automatically if it has a charged side). A polar molecule turns in the field; a nonpolar molecule has equal bond dipoles pulling in opposite symmetric directions so they cancel.'
+        },
+        {
+          title: 'Using 3D Shapes',
+          body: 'Check each molecule\'s 3D shape from Bench 6: linear $\\ce{CO2}$, bent $\\ce{H2O}$, trigonal pyramidal $\\ce{NH3}$, and tetrahedral $\\ce{CCl4}$ and chloroform ($\\ce{CHCl3}$).'
+        }
+      ],
+      body: 'A polar molecule has bond dipoles that do not cancel and turns in an electric field. A nonpolar molecule has dipoles arranged symmetrically around its 3D shape so they cancel.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'which of these five molecules are polar?');
@@ -256,7 +291,18 @@ export const STAGES = [
     title: 'How Ionic Is It',
     briefing: {
       speaker: SPEAKER,
-      body: 'Dipole strength is measured in debye (D). Full electron transfer would produce the maximum possible dipole, and percent ionic character is the measured dipole as a percentage of that maximum:',
+      parts: [
+        {
+          title: 'Measuring Dipole Strength',
+          body: 'Now return to single bonds from Stage 1 to measure how unequal their sharing is. Dipole strength is measured in debye ($\\text{D}$), a tiny unit printed on each card.'
+        },
+        {
+          title: 'Percent Ionic Character',
+          body: 'The card prints both the measured dipole and the full-transfer dipole (if one electron moved completely). Divide measured by full-transfer to get percent ionic character, rounded to the nearest whole percent:',
+          worked: ionicMath('the percent ionic character of the H–F bond in hydrogen fluoride', 'HF')
+        }
+      ],
+      body: 'Dipole strength is measured in debye ($\\text{D}$). Percent ionic character is the measured dipole divided by the full-transfer dipole, times $100\\%$:',
       worked: ionicMath('the percent ionic character of the H–F bond in hydrogen fluoride', 'HF')
     },
     prompt: 'What is the percent ionic character of the H–Cl bond?',

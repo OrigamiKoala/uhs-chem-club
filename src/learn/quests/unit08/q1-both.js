@@ -146,7 +146,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['stopped', 'allB', 'both', 'oneway'] },
     // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'Once the graph is flat, what are the particles in the vessel doing?',
+    prompt: 'Predict: Once the graph is flat, what are the particles in the vessel doing?',
     widget,
     table: pansTable({
       pieces: [predictCard('stopped', { x: 24, y: 10 }), predictCard('allB', { x: 70, y: 10 }), predictCard('both', { x: 24, y: 27 }), predictCard('oneway', { x: 70, y: 27 })],

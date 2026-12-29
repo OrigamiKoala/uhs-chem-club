@@ -33,12 +33,12 @@ import { atomTable, slateOf, looseSlateParts } from '../../table/kits/atoms.js';
 import { MOLECULES, DRAWINGS, planLewis, allLit, trayFor } from '../../engine/lewis.js';
 import { predictStage, testPrompt, verdictLine } from './_ligar.js';
 
-export const meta = { stageCount: 10 };
+export const meta = { stageCount: 11 };
 
 export const VOCABULARY = [
-  { term: /\bincomplete octets?\b/i, introducedAt: 8 },
-  { term: /\bexpanded octets?\b/i, introducedAt: 9 },
-  { term: /\bfree radicals?\b/i, introducedAt: 10 },
+  { term: /\bincomplete octets?\b/i, introducedAt: 9 },
+  { term: /\bexpanded octets?\b/i, introducedAt: 10 },
+  { term: /\bfree radicals?\b/i, introducedAt: 11 },
   { term: /\bcentral atoms?\b/i, introducedAt: 7 },
   { term: /\blewis structures?\b/i, introducedAt: 4 },
   { term: /\blone pairs?\b/i, introducedAt: 4 },
@@ -128,7 +128,17 @@ export const STAGES = [
     title: 'The Outer Shell',
     briefing: {
       speaker: SPEAKER,
-      body: 'An atom\'s electrons sit in shells around its nucleus, and only the electrons in the outermost shell take part in bonding. Here the small ring is oxygen\'s inner shell and the large ring is its outer shell.'
+      parts: [
+        {
+          title: 'Mapping Electrons',
+          body: 'So far we measured how strong bonds are and how solids behave. Now we will learn to draw where every outer-shell electron sits inside a molecule.'
+        },
+        {
+          title: 'Inner vs Outer Shells',
+          body: 'Only electrons in the outermost shell take part in bonding. Here the small ring is oxygen\'s inner shell and the large ring is its outer shell.'
+        }
+      ],
+      body: 'Only electrons in the outermost shell take part in bonding. Here the small ring is oxygen\'s inner shell and the large ring is its outer shell.'
     },
     prompt: 'How many electrons does an oxygen atom have in its outer shell?',
     widget: { type: 'table', label: 'The bench' },
@@ -156,7 +166,17 @@ export const STAGES = [
     title: 'Read the Column',
     briefing: {
       speaker: SPEAKER,
-      body: 'The periodic table\'s columns are numbered 1 to 18, and atoms in the same column have the same number of valence electrons. Sulfur\'s shells are covered, but its column is printed.'
+      parts: [
+        {
+          title: 'The Periodic Table',
+          body: 'The periodic table arranges every element into rows (periods) and numbered columns (groups, 1 to 18).'
+        },
+        {
+          title: 'Matching Columns',
+          body: 'Elements in the same column have the same number of valence electrons (for columns 13 to 18, subtract 10 to get the count). Sulfur\'s shells are covered, so compare its column number with the uncovered atoms.'
+        }
+      ],
+      body: 'The periodic table arranges elements into rows (periods) and numbered columns (groups, 1 to 18). Elements in the same column have the same number of valence electrons.'
     },
     prompt: 'How many valence electrons does a sulfur atom have?',
     widget: { type: 'table', label: 'The bench' },
@@ -191,7 +211,7 @@ export const STAGES = [
     title: 'Water\'s Electrons',
     briefing: {
       speaker: SPEAKER,
-      body: 'When atoms bond into a molecule, all of their valence electrons form one shared supply. A drawing of the molecule must place every one of them.'
+      body: 'Water ($\\ce{H2O}$) has two hydrogen atoms and one oxygen atom. Add their valence electrons into one combined total that the drawing must place.'
     },
     prompt: 'How many total valence electrons do water\'s three atoms have?',
     widget: { type: 'table', label: 'The bench' },
@@ -222,9 +242,9 @@ export const STAGES = [
       body: 'In a Lewis structure, every electron pair is either shared between two atoms (a bond, drawn as a line) or kept by one atom (a lone pair, drawn as two dots). Each atom ends with a full outer shell: 8 electrons, or 2 for hydrogen.',
       parts: [
         { title: 'Lewis Structure', body: 'A Lewis structure shows where every valence electron in a molecule sits. Electrons are placed in pairs.' },
-        { title: 'Bonds', body: 'A pair shared between two atoms is a bond, drawn as a line. It counts toward both atoms\' outer shells.' },
+        { title: 'Bonds', body: 'A pair shared between two atoms is a bond, drawn as a line. Each bond counts toward both atoms\' outer shells, while the board\'s counter tracks total electrons left.' },
         { title: 'Lone Pairs', body: 'A pair kept by one atom is a lone pair, drawn as two dots. It counts only toward that atom\'s outer shell.' },
-        { title: 'Full Shells', body: 'The number on each atom counts all electrons in its outer shell (shared and lone). A shell is full at 8 (or 2 for hydrogen), and its ring lights up.' }
+        { title: 'Full Shells', body: 'The number on each atom counts all electrons in its outer shell (shared and lone). A shell is full at 8 (an octet, or 2 for hydrogen), and its ring lights up.' }
       ]
     },
     prompt: 'How are water\'s 8 valence electrons arranged so every atom has a full outer shell?',
@@ -249,15 +269,25 @@ export const STAGES = [
     title: 'Carbon Dioxide',
     briefing: {
       speaker: SPEAKER,
-      body: 'The gas from the crack is carbon dioxide: one carbon atom and two oxygen atoms. Carbon brings 4 valence electrons and each oxygen brings 6, giving 16 electrons to place.'
+      parts: [
+        {
+          title: 'Carbon Dioxide',
+          body: 'Carbon dioxide ($\\ce{CO2}$) has one carbon (4 valence electrons) and two oxygens (6 each), giving 16 electrons to place.'
+        },
+        {
+          title: 'Beyond Single Bonds',
+          body: 'If carbon formed only single bonds to both oxygens and each oxygen filled its octet (8 electrons), carbon would have only 4 electrons. Think about how all three atoms can reach 8.'
+        }
+      ],
+      body: 'Carbon dioxide ($\\ce{CO2}$) has 16 valence electrons (4 from C, 6 from each O). Predict how many electron pairs carbon shares with each oxygen so every atom reaches 8.'
     },
-    prompt: 'How many electron pairs does carbon share with each oxygen in carbon dioxide?',
+    prompt: 'Predict: How many electron pairs does carbon share with each oxygen in carbon dioxide?',
     cards: GUESSES,
     preview: 'co2-atoms',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Water needed one shared pair per hydrogen; think about how carbon can reach 8 electrons.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'Two single bonds use 4 electrons, and filling both oxygens with lone pairs uses the remaining 12.',
+      'With only single bonds, carbon holds just 4 electrons and has none left in the supply.',
+      'Think about how sharing extra pairs raises carbon\'s count without lowering oxygen\'s.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -270,7 +300,17 @@ export const STAGES = [
     title: 'More Than One Pair',
     briefing: {
       speaker: SPEAKER,
-      body: 'Two atoms can share more than one electron pair. Drag an atom onto one it is already bonded to, or drag an Electron pair onto the bond, to share another pair.'
+      parts: [
+        {
+          title: 'Testing Your Prediction',
+          body: 'Build $\\ce{CO2}$ with its 16 valence electrons. A shared pair counts for both atoms instead of only one, so adding an extra pair to a bond raises carbon\'s count without lowering oxygen\'s.'
+        },
+        {
+          title: 'Sharing Extra Pairs',
+          body: 'Drag an atom onto one it is already bonded to, or drag an Electron pair onto a bond, to share another pair.'
+        }
+      ],
+      body: 'Two atoms can share more than one electron pair because each shared pair counts toward both atoms. Drag an atom onto a bonded partner or an Electron pair onto a bond to share another pair.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'how are carbon dioxide\'s 16 valence electrons arranged?');
@@ -297,9 +337,19 @@ export const STAGES = [
     title: 'The Middle',
     briefing: {
       speaker: SPEAKER,
-      body: 'HOF has one hydrogen, one oxygen, and one fluorine atom. Hydrogen and fluorine can each form only one bond.'
+      parts: [
+        {
+          title: 'Which Atom Goes in the Middle?',
+          body: 'In water and carbon dioxide, it was clear which atom sat in the middle. Now you have three different atoms: H, O, and F ($\\ce{HOF}$).'
+        },
+        {
+          title: 'Counting Needed Electrons',
+          body: 'Hydrogen (1 valence electron) needs 1 electron to reach 2, and fluorine (7 valence electrons) needs 1 to reach 8, so each forms only 1 bond. Oxygen (6 valence electrons) needs 2 electrons to reach 8.'
+        }
+      ],
+      body: 'Hydrogen and fluorine each need 1 electron to fill their outer shells, so each forms only 1 bond. Oxygen needs 2 electrons to reach 8.'
     },
-    prompt: 'Which atom in HOF bonds to both of the others?',
+    prompt: 'Build the Lewis structure of $\\ce{HOF}$ so every atom has a full outer shell.',
     widget: { type: 'table', label: 'The bench' },
     table: boardTable('HOF'),
     hints: [
@@ -317,10 +367,69 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   {
+    title: 'Charged Ions',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Polyatomic Ions',
+          body: 'Every molecule so far was neutral. When bonded atoms carry an overall charge (a polyatomic ion), adjust the electron total: because electrons are negative, add for a negative charge and subtract for a positive charge.'
+        },
+        {
+          title: 'Counting an Ion\'s Budget',
+          body: 'Ammonium ($\\ce{NH4+}$) has one nitrogen (5 valence electrons), four hydrogens (1 each), and a $+1$ charge (1 fewer electron), giving 8 total. See the $\\ce{OH-}$ example below:',
+          worked: {
+            find: 'the valence electrons in hydroxide ($\\ce{OH-}$)',
+            steps: [
+              { tex: '\\text{total} = \\text{O} + \\text{H} + 1', say: 'A $-1$ charge means one extra negative electron, so add 1 to the sum.' },
+              { tex: '\\text{total} = \\hl{6} + \\hl{1} + \\hl{1} = \\hl{8}', say: 'Oxygen brings 6, hydrogen brings 1, and the $-1$ charge adds 1: 8 electrons total.' },
+              { tex: '\\text{structure: } \\hl{1\\text{ bond}} + \\hl{3\\text{ lone pairs on O}}', say: 'One bond gives hydrogen 2, and three lone pairs on oxygen complete its octet.' }
+            ]
+          }
+        }
+      ],
+      body: 'For a charged ion, add electrons for a negative charge and subtract them for a positive charge. Ammonium ($\\ce{NH4+}$) has 5 + 4 − 1 = 8 valence electrons to place.'
+    },
+    prompt: 'Build the Lewis structure of the ammonium ion ($\\ce{NH4+}$) using all 8 valence electrons.',
+    widget: { type: 'table', label: 'The bench' },
+    table: boardTable('NH4p', { r: 5 }),
+    hints: [
+      'Hydrogen can form only one bond, so drag each hydrogen onto nitrogen.',
+      'Count how many of the 8 valence electrons are used once all four hydrogens are bonded.',
+      'With 8 electrons placed in four single bonds, check whether every atom\'s outer shell is full.'
+    ],
+    check: litCheck,
+    reward: {
+      log: 'Four single bonds use all 8 valence electrons.',
+      title: 'Polyatomic Ions',
+      body: 'With a $+1$ charge removing one electron, $\\ce{NH4+}$ has 8 valence electrons. Four single bonds give nitrogen an octet and each hydrogen 2 electrons.',
+      math: {
+        find: 'the valence electrons placed in ammonium ($\\ce{NH4+}$)',
+        steps: [
+          { tex: '\\text{total} = \\text{N} + 4\\,\\text{H} - 1', say: 'A $+1$ charge means one fewer negative electron, so subtract 1 from the sum.' },
+          { tex: '\\text{total} = \\hl{5} + 4(\\hl{1}) - \\hl{1} = \\hl{8}', say: 'Nitrogen brings 5, four hydrogens bring 4, and the $+1$ charge removes 1: 8 electrons total.' },
+          { tex: '\\text{structure: } \\hl{4\\text{ N–H bonds}} = \\hl{8\\text{ electrons}}', say: 'Four single bonds place all 8 electrons, giving nitrogen 8 and each hydrogen 2.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 9 */
+  {
     title: 'Fewer Than Eight',
     briefing: {
       speaker: SPEAKER,
-      body: 'Boron is in column 13 (3 valence electrons) and each fluorine brings 7. Fluorine is strongly electronegative and only ever forms single bonds.'
+      parts: [
+        {
+          title: 'When the Octet Rule Breaks',
+          body: 'So far every atom reached a full octet of 8 (or 2 for hydrogen). Some molecules break that rule.'
+        },
+        {
+          title: 'Boron Trifluoride',
+          body: 'Boron (3 valence electrons) and three fluorines (7 each) give 24 electrons total. Fluorine only ever forms single bonds, and boron\'s ring turns amber when it stops at 6.'
+        }
+      ],
+      body: 'Boron is in column 13 (3 valence electrons) and each fluorine brings 7 (24 total). Fluorine is strongly electronegative and only ever forms single bonds.'
     },
     prompt: 'How are the 24 valence electrons of $\\ce{BF3}$ arranged?',
     widget: { type: 'table', label: 'The bench' },
@@ -347,14 +456,24 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   {
     title: 'More Than Eight',
     briefing: {
       speaker: SPEAKER,
-      body: 'Sulfur is in row 3 of the periodic table, while fluorine is in row 2. Atoms from row 3 and below can hold more than 8 electrons in their outer shell.'
+      parts: [
+        {
+          title: 'Periods and Larger Shells',
+          body: 'Sulfur sits in period 3 (row 3 of the periodic table), while fluorine sits in period 2.'
+        },
+        {
+          title: 'Room Past Eight',
+          body: 'Atoms in period 3 and lower rows have larger outer shells that can hold more than 8 electrons. Build $\\ce{SF4}$ using all 34 valence electrons (6 from S, 7 from each of the four F atoms).'
+        }
+      ],
+      body: 'Sulfur is in period 3 (row 3) of the periodic table, while fluorine is in period 2. Atoms from period 3 and below can hold more than 8 electrons in their outer shell.'
     },
-    prompt: 'Where do the leftover electrons go once every fluorine in $\\ce{SF4}$ has a full shell?',
+    prompt: 'Build the Lewis structure of $\\ce{SF4}$ using all 34 valence electrons.',
     widget: { type: 'table', label: 'The bench' },
     table: boardTable('SF4', { r: 5 }),
     hints: [
@@ -375,18 +494,28 @@ export const STAGES = [
     reward: {
       log: 'Sulfur holds ten.',
       title: 'Expanded Octet',
-      body: 'The leftover pair becomes a lone pair on sulfur, giving it 10 electrons: an expanded octet. Only atoms from row 3 and below can hold more than 8.'
+      body: 'The leftover pair becomes a lone pair on sulfur, giving it 10 electrons: an expanded octet. Only atoms from period 3 and below can hold more than 8.'
     }
   },
 
-  /* ---------------------------------------------------------------- 10 */
+  /* ---------------------------------------------------------------- 11 */
   {
     title: 'One Left Over',
     briefing: {
       speaker: SPEAKER,
-      body: 'Nitric oxide, NO, has 5 + 6 = 11 valence electrons, an odd number, so one electron cannot be paired. Use the Single piece to place one unpaired electron.'
+      parts: [
+        {
+          title: 'Odd Electron Counts',
+          body: 'Nitric oxide ($\\ce{NO}$) has $5 + 6 = 11$ valence electrons, an odd number, so one electron cannot be paired. Use the Single electron piece to place one unpaired electron.'
+        },,
+        {
+          title: 'Which Atom Keeps 8?',
+          body: 'Oxygen is more electronegative than nitrogen, so oxygen keeps a full octet of 8 electrons while nitrogen is left with 7.'
+        }
+      ],
+      body: 'Nitric oxide ($\\ce{NO}$) has $5 + 6 = 11$ valence electrons, so one electron cannot be paired. Use the Single piece; oxygen is more electronegative and keeps a full octet of 8.'
     },
-    prompt: 'Where does nitric oxide\'s odd electron go?',
+    prompt: 'Build the Lewis structure of nitric oxide ($\\ce{NO}$) using all 11 valence electrons.',
     widget: { type: 'table', label: 'The bench' },
     table: boardTable('NO', { single: true }),
     hints: [
@@ -422,7 +551,8 @@ export const DEBRIEF = {
     { heading: 'Place', body: 'Each pair is a bond between two atoms or a lone pair on one. Most atoms end with 8, hydrogen with 2.' },
     { heading: 'Share More', body: 'When single bonds leave an atom short, neighbors share a second or third pair.' },
     { heading: 'The Gas', body: 'Carbon dioxide is $\\ce{O=C=O}$: two double bonds, and every atom has 8.' },
-    { heading: 'Exceptions', body: 'Boron can stop at 6, sulfur can hold more than 8, and an odd count leaves one electron alone.' }
+    { heading: 'Exceptions', body: 'Boron can stop at 6, period 3+ atoms like sulfur can hold more than 8, and an odd count leaves one electron alone.' },
+    { heading: 'Next', body: 'What if a single molecule has two valid Lewis structures? The next bench tests ozone against real bond-length measurements.' }
   ]
 };
 
@@ -446,6 +576,7 @@ export const SOLUTIONS = [
   [guess('two')],
   [...bond(0, 1), ...bond(2, 1), ...bond(0, 1), ...deal('aj12'), ...deal('a0', 2), ...deal('a2', 2)],
   [...bond(0, 1), ...bond(2, 1), ...deal('a1', 2), ...deal('a2', 3)],
+  [...bond(1, 0), ...bond(2, 0), ...bond(3, 0), ...bond(4, 0)],
   [...bond(1, 0), ...bond(2, 0), ...bond(3, 0), ...deal('a1', 3), ...deal('a2', 3), ...deal('a3', 3)],
   [...bond(1, 0), ...bond(2, 0), ...bond(3, 0), ...bond(4, 0), ...deal('a0'), ...deal('a1', 3), ...deal('a2', 3), ...deal('a3', 3), ...deal('a4', 3)],
   [...bond(0, 1, 2), ...deal('a0'), ...deal('a0', 1, 'single'), ...deal('a1', 2)]
@@ -460,6 +591,7 @@ export const MISSES = [
   [],
   [...bond(0, 1), ...bond(2, 1), ...deal('a0', 3), ...deal('a2', 3)],
   [...bond(0, 2), ...deal('a1', 3), ...deal('a2', 3)],
+  [...bond(1, 0), ...bond(2, 0), ...bond(3, 0), ...deal('a0')],
   [...bond(1, 0), ...bond(2, 0), ...deal('a1', 2), ...deal('a2', 2), ...deal('a3', 2)],
   [...bond(1, 0), ...bond(2, 0), ...bond(3, 0), ...bond(4, 0), ...deal('a1', 3), ...deal('a2', 3), ...deal('a3', 3), ...deal('a4', 3)],
   [...bond(0, 1, 3), ...deal('a0'), ...deal('a1')]

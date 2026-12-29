@@ -10,7 +10,7 @@
  *   2  the open cell     find the anode of a magnesium and silver cell from its ammeter             (bench 3, galvanic cells)
  *   3  the potential board  type the voltage of an iron and silver cell                            (bench 4, cell potential)
  *   4  the concentration cell  say which bar the electrons leave in a zinc cell                    (bench 5, under load)
- *   5  the supply bench  type the grams of zinc plated by 1.50 A in 20.0 minutes                   (bench 6, electrolysis)
+ *   5  the supply bench  type the grams of copper plated by 1.50 A in 20.0 minutes                 (bench 6, electrolysis)
  *
  * The fight keeps every rule a bench stage keeps. A phase prompt states the objective and never the route. A hint rung is one sentence and
  * never the answer; rung 1 names the control. A refusal names a reading the table shows, never the rule. Nothing blocks a correct commit.
@@ -65,6 +65,7 @@ const typed = (entry, value) => ({ type: { entry, value: String(value) } });
 
 const nm = id => METALS[id].name;
 const Nm = id => nm(id)[0].toUpperCase() + nm(id).slice(1);
+const lowerFirst = s => s.replace(/^[A-Z]/, c => c.toLowerCase());
 const list = names => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
 /* ------------------------------------------------------------------
@@ -124,7 +125,7 @@ export const STAGES = [
   {
     id: 'p1-rank',
     title: 'Phase 1 · Activity Series',
-    prompt: 'Which of iron, nickel, tin and silver loses electrons most easily, and which least?',
+    prompt: 'Rank iron, nickel, tin, and silver from most ready to lose electrons to least.',
     widget,
     table: (() => {
       const d = dipFixture('dip', { x: 64, y: 32 }, { beakers: P1_METALS.map((ion, i) => ({ id: `b${i}`, ion })) });
@@ -159,7 +160,7 @@ export const STAGES = [
       const a = order[k - 1].slice(2); const b = order[k].slice(2);
       const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', bid(P1_METALS, a), b);
       if (!res) return { ok: false, msg: `The ${nm(b)} strip has not been dipped in the ${METALS[a].ion} solution yet.` };
-      return { ok: false, msg: `${Nm(a)} sits left of ${nm(b)}, but ${dipLine(t, P1_METALS, b, a)}` };
+      return { ok: false, msg: `${Nm(a)} sits left of ${nm(b)}, but ${lowerFirst(dipLine(t, P1_METALS, b, a))}` };
     },
     get reward() {
       const o = P1_WANT;
@@ -199,8 +200,8 @@ export const STAGES = [
     },
     hints: [
       'Look at the ammeter pointer and its LEFT/RIGHT label after pressing Run.',
-      'Look at which way the ammeter points, and what its label says that direction means.',
-      'The ammeter tells which beaker the electrons move toward, so they left through the other strip.'
+      'Compare which direction the ammeter needle swings with its LEFT/RIGHT label.',
+      'The ammeter points toward the beaker receiving electrons, so they left from the other strip.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'ans');
@@ -226,7 +227,7 @@ export const STAGES = [
   {
     id: 'p3-volts',
     title: 'Phase 3 · The Potential Board',
-    prompt: 'What voltage (in V) does an iron–silver cell give?',
+    prompt: 'What voltage (in V) does an iron(II)–silver cell give?',
     widget,
     entry: { id: 'e', label: 'Cell voltage', unit: 'V' },
     table: (() => {
@@ -245,8 +246,8 @@ export const STAGES = [
     },
     hints: [
       'Look at the two readings logged on the board for iron and silver.',
-      'Compare the two readings: the cell takes its voltage from how far apart they are.',
-      'Take the lower reading away from the higher one.'
+      'Compare the two readings, remembering the cell voltage is the gap between them.',
+      'Subtract the lower reading from the higher one.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'e');
@@ -305,8 +306,8 @@ export const STAGES = [
     },
     hints: [
       'Look at the ammeter pointer and the concentration printed under each beaker after pressing Run.',
-      'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
-      'The ammeter pointer points toward the beaker receiving electrons, so they leave the other electrode.'
+      'Compare which beaker receives electrons on the ammeter with each beaker\'s concentration.',
+      'The ammeter points toward the beaker receiving electrons, so they leave the other electrode.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'ans');
@@ -331,7 +332,7 @@ export const STAGES = [
   {
     id: 'p5-plate',
     title: 'Phase 5 · The Plating Run',
-    prompt: 'How many grams of copper does the Clamp plate from Brinewire\'s pool at 1.50 A for 20.0 minutes?',
+    prompt: 'How many grams of copper does the Clamp plate from Brinewire\'s $\\ce{Cu^{2+}}$ pool at 1.50 A for 20.0 minutes?',
     widget,
     entry: { id: 'g', label: 'Copper plated', unit: 'g' },
     table: (() => {

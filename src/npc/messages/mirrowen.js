@@ -10,11 +10,11 @@ export const MESSAGES = [
     questTitle: 'States of Matter',
     fromId: 'mirrowen-barge',
     fromName: 'Pim Doorn',
-    fromRole: 'Bargeman',
+    fromRole: 'Boatman',
     subject: 'My boat is still solid wood',
     body: [
-      'Knowing that ice squeezing my boat is still plain water and not something corroding through the planks let me sleep downstairs tonight for the first time since the freeze.',
-      'Ragna chipped a small gap along the front too. Once she floats free, first hot cup on the roof is yours.'
+      'I slept downstairs tonight for the first time since the freeze. Now I know that ice around my boat is plain water, not something eating through the planks.',
+      'Ragna chipped a small gap along the front too. Once she floats free, the first hot drink on deck is yours.'
     ],
     signoff: 'Pim Doorn'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Ice cutter',
     subject: 'Now I see why my blades broke',
     body: [
-      'My arms stopped feeling defeated once you showed how tightly those tiny parts hold together. It was never sloppy sawing on my end.',
-      'Tried a steadier cut angle this afternoon and saved my last good blade for the main boat path. Appreciate you.'
+      'I stopped blaming myself for dull blades once you showed why this ice sticks together so hard. It wasn’t sloppy sawing on my end.',
+      'I tried a steadier angle this afternoon and saved my last good blade for the main boat path. Thanks.'
     ],
     signoff: 'Ragna'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Crane driver',
     subject: 'First crane test went smoothly',
     body: [
-      'Seeing why mist kept rising off cold water stopped the loaders from worrying about fumes near my cab. We lifted four test pallets before sunset just to hear the crane working again.',
-      'Twelve families on this dock owe you a real paycheck coming back soon. Thanks.'
+      'Once we knew why mist kept rising off cold water, the loaders stopped worrying about fumes near my cab. We lifted four test pallets before sunset just to hear the crane run again.',
+      'Twelve families on this dock owe you their next paycheck. Thanks.'
     ],
     signoff: 'Joss Kell'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Dock watch',
     subject: 'Walkway swept safe',
     body: [
-      'Sorting ice crystals from sharp glass kept me from shoveling broken scraps onto the town walkway. Even the upset loaders slowed down and nodded when I locked the gate tonight.',
-      'Thank you for giving an old watchman solid ground to stand on again.'
+      'Your test helped me sort ice crystals from sharp glass before I shoveled anything onto the town walkway. Even the loaders nodded when I locked the gate tonight.',
+      'Thanks for backing me up when everyone was on edge.'
     ],
     signoff: 'Bertil Moss'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Ice cutter',
     subject: 'Opened a path past the bend',
     body: [
-      'Seeing where all our heater warmth was going saved half a fuel tank and opened a clean path past the first bend before noon. Pim nearly threw his wool cap in the water cheering.',
-      'My arms ache plenty, though tonight it is the good kind of tired.'
+      'We saved half a fuel tank once we saw where our heater warmth was going, and opened a path past the first bend before noon. Pim nearly threw his wool cap in the water cheering.',
+      'My arms ache plenty, but tonight it’s the good kind of tired.'
     ],
     signoff: 'Ragna Holt'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Water chemist',
     subject: 'First clear map of the spill',
     body: [
-      'Checking how much dissolved into each liter turned a shelf of unlabeled sample vials into a clear map. I stayed late by lantern light updating every well sign so families stop guessing.',
-      'Thank you for bringing calm numbers into a tense shed.'
+      'I turned a shelf of unlabeled vials into a clear map of the spill using your numbers. I stayed late by lantern light updating every well sign so people stop guessing.',
+      'Thanks for bringing some calm into a tense shed.'
     ],
     signoff: 'Elif'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Water chemist',
     subject: 'Drinking water passed clean',
     body: [
-      'Separating that unknown substance back out cleanly proved our water treatment works. Three tests came back pure after lunch, and I poured myself a cold glass straight off the tap.',
-      'My neighbors can boil their evening tea without fear tonight because of what you worked through.'
+      'Three water tests came back clean after lunch once we pulled that mystery stuff out. I poured myself a cold glass right off the tap.',
+      'My neighbors can boil their evening tea without worrying tonight. Thanks.'
     ],
     signoff: 'Elif Sander'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Harbourmaster',
     subject: 'The medicine boat is in',
     body: [
-      'Every box of clinic medicine and heating fuel came off under Joss’s crane dry and unbroken an hour ago. I stood by the water listening to ordinary waves slap the wood again.',
-      'Whoever synthesized that freezing agent left our whole town scared for a week. Thank you for breaking it up and bringing our boats home.'
+      'Every box of clinic medicine and heating fuel came off under Joss’s crane dry and unbroken an hour ago. I stood by the water just listening to normal waves slap the wood again.',
+      'That freezing agent scared our whole town for a week. Thanks for clearing it out and getting our boats back in.'
     ],
     signoff: 'Lise Arden and everyone at the harbor'
   }

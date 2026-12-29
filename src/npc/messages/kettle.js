@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Night clerk',
     subject: 'Shipping sheets make sense again',
     body: [
-      'Matching every soot-covered box label back to its real name cleared a whole row of stuck deliveries before evening. Even better, I actually napped an hour on my porch chair without jumping at every footstep.',
-      'Aurelio brought warm rolls to thank me for saving that logbook page. Thank you for saving my desk too.'
+      'Once every soot-covered box label matched its real name, we cleared a whole row of stuck deliveries before evening. I even napped an hour on my porch chair without jumping at every sound.',
+      'Aurelio brought warm rolls to thank me for saving that page. Thanks for saving my desk too.'
     ],
     signoff: 'Felix'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Ore loader',
     subject: 'Loading ramp is open again',
     body: [
-      'Measuring mass before and after stopped inspectors from accusing my crew of swapping rock sacks for gravel. Carts rolled smoothly all morning, and my cousin got his truck back.',
-      'My savings for a truck of my own are back on track. Thank you for standing up for honest workers.'
+      'Your before-and-after weight test stopped the inspectors from blaming my crew for missing ore. Carts rolled all morning, and my cousin got his truck back.',
+      'My savings for a truck of my own are back on track. Thanks for sticking up for us.'
     ],
     signoff: 'Nils Corran'
   },
@@ -42,11 +42,11 @@ export const MESSAGES = [
     questTitle: 'Balancing Equations',
     fromId: 'kettle-assayer',
     fromName: 'Hana Ostrova',
-    fromRole: 'Assayer',
+    fromRole: 'Lab tester',
     subject: 'They accepted my backup notes',
     body: [
-      'Every count lined up cleanly on both sides, matching the pencil scraps I hid in my apron after they tore up my cabinet. Even the toughest inspector nodded quietly when we laid them together.',
-      'Aurelio’s brother taught me honest numbers never forget the truth. Thank you for proving him right.'
+      'Every count lined up on both sides, matching the pencil scraps I hid in my apron after they tore up my cabinet. Even the toughest inspector nodded when we laid them side by side.',
+      'Aurelio’s brother used to say good records never lie. Thanks for proving him right.'
     ],
     signoff: 'Hana'
   },
@@ -59,10 +59,10 @@ export const MESSAGES = [
     fromId: 'kettle-furnace',
     fromName: 'Toma Grieg',
     fromRole: 'Furnace hand',
-    subject: 'Yellow runoff is safely sealed',
+    subject: 'Found out what turned the water yellow',
     body: [
-      'Finding out what turned our wash water cloudy yellow kept us from opening that drain toward the town stream. We put every barrel into safe storage before lunch.',
-      'Feels good walking home to my daughter without wondering what soaked into my boots.'
+      'Your water test showed us what turned our rinse water cloudy yellow, so we didn’t open that drain toward the town stream. We put every barrel in safe storage before lunch.',
+      'It feels good walking home to my daughter without wondering what soaked into my boots.'
     ],
     signoff: 'Toma'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Weighmaster',
     subject: 'The charges are dropped',
     body: [
-      'Your math proved forty tons of rock cannot make fifty tons of iron. The bosses dropped the blame before noon and gave me back every penny of my retirement.',
-      'My wife hung your sheet right beside our kitchen clock. Thirty-two winters of honest scales stayed clean because you checked. I do not know how to thank you enough.'
+      'Your math proved forty tons of rock can’t make fifty tons of iron. The bosses dropped the blame before noon and gave me back every penny of my pension.',
+      'My wife hung your sheet right next to our kitchen clock. Thirty-two winters at this scale stayed clean because you checked. I can’t thank you enough.'
     ],
     signoff: 'Aurelio Benn'
   },
@@ -93,7 +93,7 @@ export const MESSAGES = [
     fromRole: 'Furnace hand',
     subject: 'Found which batches cracked the walls',
     body: [
-      'Sorting those old logs showed Magda exactly which runs ruined the inside bricks during the takeover. Cuts our repair time way down so we start making iron weeks sooner.',
+      'Your work on those old logs showed Magda which runs ruined the inside bricks during the takeover. That cuts our repair time way down so we start making iron weeks sooner.',
       'Nils owes me lunch now, though I told him we both owe you one.'
     ],
     signoff: 'Toma Grieg'
@@ -106,11 +106,11 @@ export const MESSAGES = [
     questTitle: 'Hard–Soft Ions',
     fromId: 'kettle-assayer',
     fromName: 'Hana Ostrova',
-    fromRole: 'Assayer',
+    fromRole: 'Lab tester',
     subject: 'Saved the mixed metal batch',
     body: [
-      'Pulling those mixed metals apart saved a whole week of work we almost threw away as waste. Every honest win counts while we patch the scorched walls.',
-      'Thank you for taking the careful small work just as seriously as the big moments.'
+      'We pulled those mixed metals apart and saved a whole week of work we almost threw out as waste. Every small win helps while we patch the scorched walls.',
+      'Thanks for taking the fussy small jobs just as seriously as the big ones.'
     ],
     signoff: 'Hana Ostrova'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Furnace boss',
     subject: 'Keys are back in our hands',
     body: [
-      'The bosses signed our foundry back to my crew this morning and wiped every fake fine off our books. Toma already started laying fresh brick in the north wall.',
-      'Forty families kept their paychecks and their pride because you refused to accept a fifty-ton lie. Our gates are open to you anytime.'
+      'The bosses signed the foundry back over to us this morning and wiped every fake fine off our books. Toma already started laying new brick in the north wall.',
+      'Forty families kept their paychecks because you didn’t buy that fifty-ton lie. Our gate is open to you anytime.'
     ],
     signoff: 'Magda Rusk and everyone at Kettle'
   }

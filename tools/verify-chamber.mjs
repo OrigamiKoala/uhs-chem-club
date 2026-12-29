@@ -246,7 +246,7 @@ for (const { mod, chart, template, finale } of jobs) {
   for (const stage of stages) {
     where = `${chart.id} ${stage.sectionId} ${stage.inSection + 1} (${stage.title}): `;
     ok(kindOf(stage.kind), `no kind "${stage.kind}"`); if (!kindOf(stage.kind)) continue;
-    ok(stage.title && words(stage.title) <= 6, 'title is over 6 words'); ok(words(stage.prompt) <= 25 && words(stage.prompt) > 2, `prompt is ${words(stage.prompt)} words (25 at most)`); ok((stage.hints || []).length === 3, 'needs three hints'); for (const h of stage.hints || []) ok(sentences(h) === 1 && words(h) <= 25, `hint is not one sentence of 25 words at most: "${h}"`);
+    ok(stage.title && words(stage.title) <= 6, 'title is over 6 words'); ok(words(stage.prompt) <= 25 && words(stage.prompt) > 2, `prompt is ${words(stage.prompt)} words (25 at most)`); if (stage.predict) ok(/^Predict:\s/.test(String(stage.prompt || '').trim()), 'predict stage prompt must start with "Predict: "'); ok((stage.hints || []).length === 3, 'needs three hints'); for (const h of stage.hints || []) ok(sentences(h) === 1 && words(h) <= 25, `hint is not one sentence of 25 words at most: "${h}"`);
     ok(stage.reward?.text && words(stage.reward.text) <= 40, `reward is ${words(stage.reward?.text)} words (40 at most)`); if (stage.reward?.math) ok(isMathSpec(stage.reward.math), 'reward.math is not a math explainer');
     for (const c of stage.lead || []) ok(c.text && words(c.text) <= 45, `a lead card is ${words(c.text)} words (45 at most)`);
     const text = textOf(stage); ok(!smilesIn(stage.title).length, 'its title holds a drawing');

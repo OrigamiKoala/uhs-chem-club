@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Gauge clerk',
     subject: 'My watch notes are trusted again',
     body: [
-      'With half my dial glass smashed, I hated standing beside humming tanks unable to show why pressure kept climbing. Odile taped your reading right beside my backup chart on the wall.',
-      'Safety bosses called off the review of my desk. Thank you for giving me solid proof when the glass broke.'
+      'With half my dial glass smashed, I hated standing next to loud tanks unable to show why pressure kept climbing. Odile taped your reading beside my backup chart on the wall.',
+      'The safety bosses called off their review of my desk. Thanks for backing me up when the glass broke.'
     ],
     signoff: 'Yusra Malik'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Valve hand',
     subject: 'Three stuck valves loosened safely',
     body: [
-      'Knowing what freezing wind does to tank pressure stopped me from forcing a pipe blind. We eased three jammed valves open before sunset with zero leaks and no new frostbite on my left hand.',
-      'Corin warmed my fingers up in the shack over cards. Thanks for keeping the repair work safe.'
+      'I stopped myself from forcing a pipe blind once I saw what the cold did to tank pressure. We eased three jammed valves open before sunset with no leaks and no more frostbite on my left hand.',
+      'Corin helped me warm my fingers in the shack over cards. Thanks for keeping the job safe.'
     ],
     signoff: 'Kasimir'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Deck master',
     subject: 'First fuel deliveries made it down',
     body: [
-      'Working out how much gas sat inside our sealed tanks let us load the first two planes safely without forcing a jammed valve. Both landed in the valley before dark.',
-      'My mother sent back a handwritten recipe card just to say her kitchen stove is warm again. I had to step outside so the crew would not see me crying.'
+      'Once we figured out how much gas was inside the sealed tanks, we loaded the first two planes without forcing a jammed valve. Both landed in the valley before dark.',
+      'My mom sent back a handwritten recipe card to say her kitchen stove is warm again. I had to step outside so the crew wouldn’t see me tearing up.'
     ],
     signoff: 'Odile Farrow'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Rigger',
     subject: 'North cables cleared before the wind',
     body: [
-      'Knowing what sat inside that damaged vent tank let my team climb the north cables safely. Every bolt got greased and cleared of ice before evening wind hit.',
-      'Everyone came back inside smiling instead of coughing. Thank you for looking out for folks working up high.'
+      'Once we knew what was inside that damaged vent tank, my team climbed the north cables safely. We greased every bolt and cleared the ice before the evening wind picked up.',
+      'Everyone came back inside joking instead of coughing. Thanks for looking out for people working up high.'
     ],
     signoff: 'Corin'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Fire watch',
     subject: 'Finally put the extinguisher down',
     body: [
-      'Timing that leak told us what was slipping out of the cracked pipe fast enough to seal the area before wind shifted. First time in two shifts I set the extinguisher down and drank warm tea.',
-      'After losing my teacher years ago, I never shrug at a hissing leak. Thanks for taking it seriously with me.'
+      'Your timing test told us what was leaking fast enough to seal the area before the wind turned. For the first time in two shifts I set the extinguisher down and had hot tea.',
+      'After losing my mentor years ago, I never ignore a hissing pipe. Thanks for taking it seriously with me.'
     ],
     signoff: 'Dace Morrow'
   },
@@ -90,11 +90,11 @@ export const MESSAGES = [
     questTitle: 'Real Gases',
     fromId: 'bellows-courier',
     fromName: 'Lennart Voss',
-    fromRole: 'Skiff pilot',
+    fromRole: 'Cargo pilot',
     subject: 'Valley drop went smooth',
     body: [
-      'Flew the tight-packed fuel tank down through the clouds with zero alarms and rolled right up to the town yard. Kids waved mittens from the roof as soon as the door swung open.',
-      'Checking real numbers instead of taking shortcuts keeps pilots alive. Glad to fly with your checks anytime.'
+      'I flew that packed fuel tank down through the clouds with no alarms and rolled straight into the town yard. Kids waved mittens from the roof as soon as the door opened.',
+      'Checking the real numbers beats taking shortcuts every time. Glad to fly with your checks anytime.'
     ],
     signoff: 'Lennart'
   },
@@ -107,10 +107,10 @@ export const MESSAGES = [
     fromId: 'bellows-master',
     fromName: 'Odile Farrow',
     fromRole: 'Deck master',
-    subject: 'Everyone is breathing easy tonight',
+    subject: 'Towns below are warm tonight',
     body: [
-      'That loud pump machine is cold and quiet, and our normal delivery flights start back at sunrise. We still cannot figure out why that sealed tank stayed hot twelve freezing days straight, yet the towns below sleep warm tonight.',
-      'My parents send their thanks along with every worker up here. Safe travels.'
+      'That loud compressor is cold and off, and our regular flights start back up at sunrise. We still don’t know why that sealed tank stayed hot for twelve freezing days, but at least the towns below have heat tonight.',
+      'My parents send their thanks along with everyone up here. Safe travels.'
     ],
     signoff: 'Odile Farrow and everyone at Bellows'
   }

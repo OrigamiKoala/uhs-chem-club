@@ -129,7 +129,7 @@ export const STAGES = [
     title: 'Which Is Strongest?',
     predict: true,
     noTour: true,
-    prompt: 'Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
+    prompt: 'Predict: Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
     widget,
     table: phTable({
       pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 20 + i * 28, y: 14 })),

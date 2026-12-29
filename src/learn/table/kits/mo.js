@@ -71,11 +71,11 @@ export function rackGeometry(order, at) {
     width: row.boxes * bw + (row.boxes - 1) * gap
   }));
   // The atoms' own boxes, one level each: a 1s box between the two, or the 2s below the 2p.
-  const side = 31;
+  const side = two ? 26 : 29;
   const ao = two
     ? [{ name: '1s', y: (yOf(0) + yOf(1)) / 2, n: 1 }]
     : [{ name: '2s', y: (yOf(0) + yOf(1)) / 2, n: 1 }, { name: '2p', y: (yOf(3) + yOf(4)) / 2, n: 3 }];
-  return { order, rows: out, bw, bh, pitch, side, ao, aoW: two ? 12 : 8.5, aoH: two ? 8 : 6, left: at.x - side, right: at.x + side };
+  return { order, rows: out, bw, bh, pitch, side, ao, aoW: two ? 12 : 6.5, aoH: two ? 8 : 5.5, left: at.x - side, right: at.x + side };
 }
 
 /** The id of a box's container. */
@@ -268,7 +268,7 @@ function paintRack(ctx, f, state, b) {
   // The energy axis up the left edge.
   const top = Y(g.rows[g.rows.length - 1].y - g.bh / 2 - 1);
   const bottom = Y(g.rows[0].y + g.bh / 2 + 1);
-  const ax = X(f.at.x - RACK_SIZE.w / 2 + 4);
+  const ax = X(f.at.x - f.size.w / 2 + 5);
   ctx.strokeStyle = PLATE_COLORS.dim;
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -279,7 +279,7 @@ function paintRack(ctx, f, state, b) {
   ctx.lineTo(ax + 3, top + 6);
   ctx.closePath();
   ctx.stroke();
-  plateText(ctx, 'ENERGY', ax, bottom + size * 1.1, { size: size * 0.8, align: 'center', color: PLATE_COLORS.dim });
+  plateText(ctx, 'ENERGY', ax - 2, bottom + size * 1.1, { size: size * 0.8, align: 'left', color: PLATE_COLORS.dim });
 
   // The atoms' own boxes, one at each side.
   for (const side of [-1, 1]) {

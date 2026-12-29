@@ -183,7 +183,7 @@ export const STAGES = [
     title: 'The Cold Sample',
     choice: { slot: 'guess', options: ['g-falls', 'g-same', 'g-rises'] },
     predict: true,
-    prompt: 'If you chill the ore from 20 °C to −40 °C, what do you expect its one-minute count to do?',
+    prompt: 'Predict: If you chill the ore from 20 °C to −40 °C, what do you expect its one-minute count to do?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

@@ -96,7 +96,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: FORMS },
     predict: true,
     noTour: true,
-    prompt: 'Is there more acetic acid or more acetate in a solution held at pH 3, and in one held at pH 6?',
+    prompt: 'Predict: Is there more acetic acid or more acetate in a solution held at pH 3, and in one held at pH 6?',
     widget,
     table: stripTable({ acids: [ACETIC], start: 5, w: 114, plotH: 24, title: 'Acetic acid', noDials: true, hidePct: true }, {
       pieces: FORMS.map((id, i) => note(id, GUESS[id], { x: 26 + (i % 2) * 54, y: 12 + Math.floor(i / 2) * 22 })),

@@ -69,11 +69,11 @@ const CORE = 'Ne';
 const CH = { x: 57, y: 41 };
 const CHAMBER = 'ch';
 
-/** Phase 5: the standards are filled by the player; the sealed solution is a fixed strength (mol/L). */
+/** Phase 5: the standards are filled by the player; the sealed solution is a fixed concentration (mol/L). */
 export const SEALED_CONC = 0.007;
 const SP = 'sp';
 const BEAM = `slot:${SP}.cuv`;
-const REC = { at: { x: 96, y: 14 }, size: { w: 34, h: 22 }, xLabel: 'Concentration', xUnit: 'mmol/L', yLabel: 'Reading', yUnit: '' };
+const REC = { at: { x: 100, y: 17 }, size: { w: 42, h: 28 }, xLabel: 'Concentration', xUnit: 'mmol/L', yLabel: 'Absorbance', yUnit: '' };
 
 /* ------------------------------------------------------------------
    THE FIVE PHASES
@@ -87,7 +87,11 @@ export const STAGES = [
       title: 'Phase 1 · The Eater\'s Lamp',
       briefing: {
         speaker: SPEAKER,
-        body: 'Each phase presents a measurement from a previous bench. Three incorrect attempts will reset the phase, but your data is preserved.'
+        parts: [
+          { title: 'The Lantern-Eater', body: 'The Lantern-Eater feeds on the tower\'s light. Each phase tests an idea from an earlier bench on a fresh sample.' },
+          { title: 'How Boss Trials Work', body: 'Three missed trials reset the phase, while keeping every reading and open hint.' }
+        ],
+        body: 'Each phase tests a previous bench on a fresh sample. Three missed trials reset the phase, while keeping every reading and open hint.'
       },
       prompt: 'Which drop between energy levels gives the 486 nm line?',
       widget,
@@ -106,7 +110,7 @@ export const STAGES = [
         hit: 'The eater loses the line it was feeding on and scatters into cold aurora.'
       },
       hints: [
-        'Use the electron: drag it up the ladder, then drop it onto a lower rung.',
+        'Drag the electron up to a higher rung, then drop it onto a lower rung to record the emitted line.',
         'Compare the wavelength of the line each drop gives out with the 486 nm line.',
         'Compare how the wavelength changes with the size of the drop.'
       ],
@@ -152,8 +156,8 @@ export const STAGES = [
         hit: 'The shell gives way and the eater\'s emission fades into the ice.'
       },
       hints: [
-        'Use the lamp slot and the speed meter under the tube.',
-        'Compare the speed readings across the three lamps rather than the counter.',
+        'Place each lamp in the photocell slot to compare the electron speeds it produces.',
+        'Compare the speed readings across the three lamps rather than the electron count.',
         'Compare how close each lamp\'s energy is to the threshold that just frees an electron.'
       ],
       check(state) {
@@ -197,17 +201,18 @@ export const STAGES = [
         hit: 'The shell opens and the eater is left bare in the dark.'
       },
       hints: [
-        'Use $\\uparrow$ and $\\downarrow$ to place oxygen\'s remaining four electrons in the $2p$ orbitals.',
-        'Remember how electrons fill orbitals of the same energy before pairing.',
+        'Place oxygen\'s remaining four electrons in the $2p$ orbitals using "Add $\\uparrow$" and "Add $\\downarrow$".',
+        'Apply Hund\'s rule when filling equal-energy orbitals before pairing any electrons.',
         'Count the electrons that sit alone in their orbital.'
       ],
       check(state) {
-        const total = readOf(state.table, 'rack').total;
-        if (total < 8) return { ok: false, notYet: true, msg: 'Place all eight of oxygen\'s electrons in the orbitals first.' };
+        const rack = readOf(state.table, 'rack');
+        if (rack.total < 8) return { ok: false, notYet: true, msg: 'Place all eight of oxygen\'s electrons in the orbitals first.' };
+        if (!rack.ruleHolds) return { ok: false, msg: 'Two electrons share a $2p$ orbital while another stands empty, or single $2p$ electrons have opposite spins.' };
         const v = state.table.fixtures.alone.dials.n.value;
         if (!v) return { ok: false, notYet: true, msg: 'Set the Unpaired dial to the number you found.' };
         if (v === MEASURED.O) return { ok: true };
-        return { ok: false, msg: 'Check how many electrons sit alone in $2p$ when orbitals fill singly before pairing.' };
+        return { ok: false, msg: 'The Unpaired dial does not match the number of lone electrons on the $2p$ diagram.' };
       },
       reward: {
         title: 'Unpaired Electrons in $2p$',
@@ -223,7 +228,7 @@ export const STAGES = [
     return {
       id: 'phase4',
       title: 'Phase 4 · The Sealed Core',
-      prompt: 'Which atom gives the sealed core\'s spectrum?',
+      prompt: 'Which neutral atom gives the sealed core\'s spectrum?',
       widget,
       table: pesTable({
         bounds: { w: 150, h: 82 },
@@ -240,7 +245,7 @@ export const STAGES = [
         hit: 'The core is named, and the eater has nothing left to hide behind.'
       },
       hints: [
-        'Use "Fire Light" on the sealed core, then the Protons and Electrons dials of the build.',
+        'Press "Fire Light" on the sealed core, then adjust the Protons and Electrons dials to overlay an atom.',
         'Compare the outlines the build makes with the peaks on the strip, and what the heights add up to.',
         'Use the heights of the peaks to count the electrons in each subshell, then build the neutral atom.'
       ],
@@ -268,17 +273,17 @@ export const STAGES = [
       prompt: 'What is the concentration of the sealed copper solution, in mmol/L?',
       widget,
       table: cuvetteTable({
-        bounds: { w: 140, h: 78 },
+        bounds: { w: 146, h: 84 },
         layout: 'as-drawn',
         pieces: [
-          cuvette('s1', 'STANDARD 1', { x: 14, y: 66 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 36, y: 66 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 58, y: 66 }, { drops: 0 }),
-          cuvette('sealed', 'SEALED SAMPLE', { x: 80, y: 66 }, { conc: SEALED_CONC, sealed: true }),
-          dropper('drop', { x: 103, y: 66 }), rinser('empty', { x: 124, y: 66 })
+          cuvette('s1', 'STANDARD 1', { x: 14, y: 69 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 36, y: 69 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 58, y: 69 }, { drops: 0 }),
+          cuvette('sealed', 'SEALED SAMPLE', { x: 80, y: 69 }, { conc: SEALED_CONC, sealed: true }),
+          dropper('drop', { x: 103, y: 69 }), rinser('empty', { x: 124, y: 69 })
         ],
         fixtures: [
           sp.fixture,
-          plaqueFixture('drop-note', 'One drop = 2 mmol/L', { x: 96, y: 33 }, [], { w: 34 }),
-          markerFixture('conc', 'Sealed sample (mmol/L)', { x: 114, y: 48 }, { max: 12, step: 0.5, w: 44 })
+          plaqueFixture('drop-note', 'One drop = 2 mmol/L', { x: 100, y: 37 }, [], { w: 42 }),
+          markerFixture('conc', 'Sealed sample (mmol/L)', { x: 114, y: 52 }, { max: 12, step: 0.5, w: 44 })
         ],
         zones: { slots: sp.slots },
         tools: ['straightedge']
@@ -291,7 +296,7 @@ export const STAGES = [
         hit: 'The absorbance is measured, and the eater has no shadow left to hide in.'
       },
       hints: [
-        'Use the dropper on the standards, "Record" for each, the straightedge, and the concentration dial.',
+        'Fill the three standards with the dropper, record each in the spectrometer, and lay the straightedge across them.',
         'Place the straightedge across the standards\' points and find where the sealed sample\'s reading falls along the line.',
         'Use the line of standards to find the concentration (in mmol/L) whose reading matches the sealed sample.'
       ],

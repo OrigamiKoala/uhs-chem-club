@@ -233,7 +233,7 @@ export const STAGES = [
     id: 's4-predict',
     title: 'Sulfide',
     predict: true,
-    prompt: 'Which ions do you expect sulfide to form a solid with: $\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both or neither?',
+    prompt: 'Predict: Which ions do you expect sulfide to form a solid with: $\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both or neither?',
     widget,
     hints: [
       'Compare sulfide\'s large size with the ions you tested in Stages 1 and 2.',

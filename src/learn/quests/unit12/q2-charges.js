@@ -102,7 +102,7 @@ export const STAGES = [
     title: 'The Third Electron',
     choice: { slot: 'guess', options: ['g-fe', 'g-mn', 'g-same'] },
     predict: true,
-    prompt: 'Which ion needs more energy to lose its next electron, $\\ce{Mn^{2+}}$ or $\\ce{Fe^{2+}}$?',
+    prompt: 'Predict: Which ion needs more energy to lose its next electron, $\\ce{Mn^{2+}}$ or $\\ce{Fe^{2+}}$?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

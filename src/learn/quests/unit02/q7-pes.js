@@ -89,9 +89,13 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Light with enough energy removes an electron from any atom, not only from a metal. Lithium has three electrons: two in its first shell and one in its second.'
+      parts: [
+        { title: 'Testing the Subshell Model', body: 'Bench 6 predicted that electrons fill distinct shells and subshells. Turning up the light energy in Bench 2\'s photocell removes outer electrons first and then deeper ones, testing that picture directly.' },
+        { title: 'Lithium\'s Layout', body: 'Lithium has 3 protons and 3 electrons: two in its inner first shell and one in its outer second shell.' }
+      ],
+      body: 'High-energy light removes electrons from any atom, not just metals. Lithium has 3 electrons: two in its inner shell and one in its outer shell.'
     },
-    prompt: 'Light just strong enough to remove an electron shines on lithium: how many of its three electrons leave?',
+    prompt: 'Predict: When light just strong enough to remove an electron shines on lithium, how many of its three electrons leave?',
     widget,
     table: pesTable({
       bounds: { w: 108, h: 72 },
@@ -115,8 +119,8 @@ export const STAGES = [
     }),
     hints: [
       'Read all three predictions before you pick one.',
-      'Think whether the nucleus holds all three electrons equally tightly, given where each one is.',
-      'A prediction is not graded, so choose the one you think is most likely.'
+      'Think whether the nucleus attracts all three electrons equally strongly, given their different distances from the center.',
+      'Compare how tightly the positive nucleus holds an inner-shell electron versus an outer-shell electron.'
     ],
     check(state) {
       if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -140,12 +144,16 @@ export const STAGES = [
       title: 'The Weakest Light',
       briefing: {
         speaker: SPEAKER,
-        body: 'The energy needed to remove one electron from an atom is that electron\'s binding energy. Light removes an electron only if its energy is at least that much.'
+        parts: [
+          { title: 'Binding Energy', body: 'The minimum energy needed to remove an electron from an atom is its binding energy. Light removes an electron only when its energy is at least that much.' },
+          { title: 'Units: MJ/mol', body: 'This chamber measures binding energy in megajoules per mole ($\\text{MJ/mol}$): millions of joules per mole (a standard counting batch of $6.02 \\times 10^{23}$ atoms).' }
+        ],
+        body: 'The minimum energy needed to remove an electron is its binding energy, measured here in megajoules per mole ($\\text{MJ/mol}$).'
       },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": what is the least energy of light that removes an electron from lithium?`
+          ? `You predicted "${GUESS_LABEL[guess]}", so what is the least energy of light that removes an electron from lithium?`
           : 'What is the least energy of light that removes an electron from lithium?';
       },
       widget,
@@ -192,7 +200,11 @@ export const STAGES = [
       title: 'Name the Specimen',
       briefing: {
         speaker: SPEAKER,
-        body: 'A photoelectron spectrum counts the electrons removed at each binding energy. A peak\'s position says how tightly those electrons are held, and its height says how many of them there are.'
+        parts: [
+          { title: 'Photoelectron Spectrum', body: 'A photoelectron spectrum counts the electrons removed at each binding energy. Each peak\'s position shows how tightly those electrons are held, and its height counts how many sit there.' },
+          { title: 'Counting Every Electron', body: 'Because the high-energy light removes every electron from the atom, the peak heights add up to the atom\'s total electrons (and protons, when neutral).' }
+        ],
+        body: 'A photoelectron spectrum counts electrons removed at each binding energy. Peak position shows how tightly they are held; peak height counts how many there are.'
       },
       prompt: 'Which atom gives the sealed specimen\'s spectrum?',
       widget,
@@ -231,6 +243,10 @@ export const STAGES = [
     const ch = chamber(CHAMBER, { x: 57, y: 26 }, ['o', 'f', 'n'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 46 });
     return {
       title: 'Oxygen, Fluorine, Neon',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Peak height counted electrons; now ask what shifts peak position. Oxygen, fluorine, and neon all have two innermost $1s$ electrons, yet their nuclei hold 8, 9, and 10 protons.'
+      },
       prompt: 'What is the order of the three atoms from the lowest binding energy of their innermost electrons to the highest?',
       widget,
       table: pesTable({
@@ -272,6 +288,10 @@ export const STAGES = [
     const ch = chamber(CHAMBER, CH, ['c'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 66 });
     return {
       title: 'The Sealed Specimen\'s Subshells',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The scale reads from high binding energy on the left (innermost, tightly held electrons) to low on the right (outer electrons). Reading left to right follows the subshell order $1s, 2s, 2p, 3s, 3p$.'
+      },
       prompt: 'What electron configuration does this sealed specimen\'s spectrum show?',
       widget,
       table: pesTable({
@@ -320,8 +340,11 @@ export const STAGES = [
       title: 'Counting Outer Electrons',
       briefing: {
         speaker: SPEAKER,
-        see: 'successive-ie',
-        body: 'The energy needed to remove the outermost electron from an atom is its ionization energy. Removing a second electron, then a third, takes more energy each time.'
+        parts: [
+          { title: 'Successive Ionization Energies', see: 'successive-ie', body: 'Removing lithium\'s outermost electron earlier took energy in $\\text{MJ/mol}$. Here we measure removing one electron after another in $\\text{kJ/mol}$ ($1\\text{ MJ} = 1{,}000\\text{ kJ}$): each next removal takes more energy.' },
+          { title: 'Core Jump in Sodium', body: 'The comparison atom below is sodium (shells 2, 8, 1). Removing its single outer electron takes $496\\text{ kJ/mol}$, while the second comes from an inner shell and jumps to $4562\\text{ kJ/mol}$.' }
+        ],
+        body: 'Ionization energy (in $\\text{kJ/mol}$) is the energy to remove an atom\'s outermost electron. Each next electron costs more, with a huge jump when removing from an inner shell.'
       },
       prompt: 'How many electrons are in this atom\'s outer shell?',
       entry: { id: 'ans', label: 'Outer-shell electrons', unit: '' },
@@ -363,25 +386,37 @@ export const STAGES = [
     return {
       id: 's7-ie-group',
       title: 'Group From Ionization Energies',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Valence Electrons', body: 'Outer-shell electrons are called valence electrons. The giant jump in successive ionization energies (first $\\text{IE}_1$, second $\\text{IE}_2$, and so on) appears right after every valence electron has been removed.' },
+          { title: 'Groups on the Periodic Table', body: 'Groups 1 and 2 have 1 and 2 valence electrons. Past the ten middle columns (Groups 3–12), Group 13 has 3 and Group 14 has 4 (for example, carbon sits in Group 14).' }
+        ],
+        body: 'The big jump in successive ionization energies counts an atom\'s outer (valence) electrons. Groups 1, 2, 13, and 14 have 1, 2, 3, and 4 valence electrons.'
+      },
       prompt: 'Which periodic table group (1, 2, 13, or 14) does element X belong to?',
       entry: { id: 'grp', label: 'Group', unit: '' },
       widget,
       table: pesTable({ bounds: { w: 132, h: 72 }, layout: 'as-drawn', pieces: [], fixtures: [plate, chart], zones: {} }),
       hints: [
         'Find where the largest jump in ionization energy occurs on the plate and bar chart.',
-        'Count how many outer-shell electrons are removed before that core jump.',
-        'An element with 3 valence electrons sits in Group 13.'
+        'Count how many outer-shell electrons are removed before that inner-shell jump.',
+        'Match that count to the periodic table: Groups 1 and 2 have 1 and 2, while Groups 13 and 14 have 3 and 4.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'grp');
         if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a group number (1, 2, 13, or 14).' };
         if (v === 13) return { ok: true };
-        return { ok: false, msg: `Group ${v} does not match the jump between $\\text{IE}_3$ (2745 kJ/mol) and $\\text{IE}_4$ (11,577 kJ/mol).` };
+        const expected = v > 10 ? v - 10 : v;
+        if (v === 1 || v === 2 || v === 14) {
+          return { ok: false, msg: `Group ${v} has ${expected} outer electron${expected === 1 ? '' : 's'}, yet the large jump on the chart does not occur right after removal ${expected}.` };
+        }
+        return { ok: false, msg: `Group ${v} is not one of the four groups listed in the prompt (1, 2, 13, or 14).` };
       },
       reward: {
         log: 'Jump after $\\text{IE}_3$: 3 valence electrons, Group 13.',
         title: 'Valence Count and Group',
-        body: 'The huge jump from $\\text{IE}_3$ to $\\text{IE}_4$ shows 3 valence electrons before the core shell, placing element X in Group 13 (like aluminium).',
+        body: 'The huge jump from $\\text{IE}_3$ to $\\text{IE}_4$ shows 3 valence electrons before the inner shell, placing element X in Group 13 (like aluminum).',
         last: true
       }
     };

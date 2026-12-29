@@ -343,9 +343,9 @@ function checkStageTable(q, mod) {
     // Bellows. Each holds out only what it has yet to earn.
     'unit04/q6-real': /\b(ideal gas(?! law)|ideal gases|real gases?|van der waals)\b/i,
     'unit04/q5-speed': /\b(effusion|graham.?s law|diffusion)\b/i,
-    'unit04/q4-mixtures': /\b(partial pressures?|dalton.?s law|mole fractions?)\b/i,
+    'unit04/q4-mixtures': /\b(partial pressures?|dalton.?s law|mole fractions?|vapor pressure)\b/i,
     'unit04/q3-ideal': /\b(molar volume|gas constant|ideal gas law|avogadro.?s law)\b/i,
-    'unit04/q2-laws': /\b(charles.?s law|gay.lussac.?s law)\b/i,
+    'unit04/q2-laws': /\b(charles.?s law|gay.lussac.?s law|combined gas law)\b/i,
     // Lanternfall. Longer phrases first, so "visible spectrum" is read as the
     // phrase and not as a stray word.
     'unit02/q8-trends': /\b(electron affinity|electronegativity|successive ionization energies|ionization energ(?:y|ies)|ionic radi(?:us|i)|atomic radi(?:us|i)|effective nuclear charge|shielding|coulomb.?s law)\b/i,
@@ -437,6 +437,10 @@ function checkStageTable(q, mod) {
     // W5.2: the story lives in the .lq-story line, so a prompt carries no setting clause.
     if (/\b(we're|we are|our crew|the crew|down in|out on|out here|in the (?:quarry|refinery|foundry|rig)|at the (?:quarry|refinery|foundry|rig))\b/i.test(st.prompt)) {
       fail(`${label}: prompt carries a setting clause — "${st.prompt}"`);
+      bad++;
+    }
+    if (st.predict && !/^Predict:\s/.test(st.prompt.trim())) {
+      fail(`${label}: predict stage prompt must start with "Predict: " — "${st.prompt}"`);
       bad++;
     }
 
@@ -1875,22 +1879,29 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       holds(order.every((p, k) => !k || p.de < order[k - 1].de), 'unit03/q3-distance stage 3: a shorter bond is not a lower curve');
       same(new Set(order.map(p => p.a + p.b)).size, 1, 'unit03/q3-distance stage 3 (all three pairs are carbon with carbon)');
     }
-    // 4. salts, lowest melting point first: the real melting points, the hotplate reaches them, and charge over distance agrees
+    // 4. atom size: three single bonds (bond order 1), shortest first
     {
       const t = endOf(3);
-      const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
-      same(graded.join(), graded.slice().sort((a, b) => LATTICES[a].melts - LATTICES[b].melts).join(), 'unit03/q3-distance stage 4 (salts, lowest melting point first)');
-      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 4: charge over distance orders the salts as the real melting points do');
-      const heat = t.fixtures.hp.dials.heat;
-      const melts = graded.map(l => LATTICES[l].melts).sort((x, y) => x - y);
-      if (!(heat.max >= melts[2] + heat.step)) fail('unit03/q3-distance stage 4: the hotplate cannot reach the highest melting point');
-      for (let k = 1; k < 3; k++) if (!(melts[k] - melts[k - 1] > heat.step)) fail('unit03/q3-distance stage 4: two salts melt within one step of the dial');
+      const order = t.zones.rail.order.map(id => PAIRS[t.pieces[id].props.pair]);
+      same(order.map(p => p.r0).join(), order.map(p => p.r0).slice().sort((a, b) => a - b).join(), 'unit03/q3-distance stage 4 (shortest single bond first)');
+      holds(order.every(p => p.order === 1), 'unit03/q3-distance stage 4: all three pairs are single bonds (bond order 1)');
     }
-    // 5. four salts never heated: the rail's order is the order of charge over distance
+    // 5. salts, lowest melting point first: the real melting points, the hotplate reaches them, and charge over distance agrees
     {
       const t = endOf(4);
       const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
-      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 5 (weakest attraction first, by charge over distance)');
+      same(graded.join(), graded.slice().sort((a, b) => LATTICES[a].melts - LATTICES[b].melts).join(), 'unit03/q3-distance stage 5 (salts, lowest melting point first)');
+      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 5: charge over distance orders the salts as the real melting points do');
+      const heat = t.fixtures.hp.dials.heat;
+      const melts = graded.map(l => LATTICES[l].melts).sort((x, y) => x - y);
+      if (!(heat.max >= melts[2] + heat.step)) fail('unit03/q3-distance stage 5: the hotplate cannot reach the highest melting point');
+      for (let k = 1; k < 3; k++) if (!(melts[k] - melts[k - 1] > heat.step)) fail('unit03/q3-distance stage 5: two salts melt within one step of the dial');
+    }
+    // 6. four salts never heated: the rail's order is the order of charge over distance
+    {
+      const t = endOf(5);
+      const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
+      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 6 (weakest attraction first, by charge over distance)');
     }
   }
 
@@ -1931,7 +1942,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       const drawn = (t, id) => { const sl = ATOMS.slateOf(t, id); return { bonds: sl.placed.bonds, lone: sl.placed.lone, dots: sl.placed.dots, sl }; };
       const nz = o => Object.entries(o).filter(([, v]) => v).sort();
       const norm = d => JSON.stringify([nz(d.bonds), nz(d.lone), nz(d.dots)]);
-      for (const [i, key] of [[3, 'H2O'], [5, 'CO2'], [7, 'BF3']]) {
+      for (const [i, key] of [[3, 'H2O'], [5, 'CO2'], [7, 'NH4p'], [8, 'BF3']]) {
         const d = drawn(endOf(i), 'a');
         if (norm(d) !== norm(DRAWINGS[key])) fail(`unit03/q4-dots stage ${i + 1}: the solution leaves a ${key} drawing that is not the intended one`);
         if (!lit(key, DRAWINGS[key])) fail(`unit03/q4-dots stage ${i + 1}: the intended ${key} drawing does not light every lamp`);
@@ -1955,7 +1966,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
         same(endOf(2).fixtures.count.dials.count.value, ['o', 'h1', 'h2'].reduce((n, id) => n + outer(t2, id), 0), 'unit03/q4-dots stage 3 (water\'s valence electrons, from the rings)');
       }
       // The loose board: its atoms start apart (nothing bonded, no joint shown), and every move leaves them clear of each other.
-      for (const i of [3, 5, 6, 7, 8, 9]) {
+      for (const i of [3, 5, 6, 7, 8, 9, 10]) {
         const t0 = tableOf(i);
         const f = t0.fixtures.a;
         holds(f.props.loose && f.props.joints.every(([jid]) => t0.pieces[jid].hidden), `unit03/q4-dots stage ${i + 1}: the board does not start with its atoms apart`);
@@ -1994,7 +2005,8 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
         if (sl.placed.bonds['0-2'] || sl.placed.bonds['0-1'] !== 1) fail('unit03/q4-dots stage 7: a refused bond changed the drawing');
       }
       const bf = planLewis('BF3', DRAWINGS.BF3);
-      if (bf.atoms[0].lamp !== 'amber') fail('unit03/q4-dots stage 8: boron\'s lamp is not amber in the intended BF3 drawing');
+      if (bf.atoms[0].lamp !== 'amber') fail('unit03/q4-dots stage 9: boron\'s lamp is not amber in the intended BF3 drawing');
+      same(trayFor('NH4p'), 8, 'unit03/q4-dots stage 8 (ammonium ion electron budget)');
     }
     if (q5) {
       // Every slate on a bench-five table is Lewis's own molecule, and every graded answer is recomputed here from `planLewis`, the drawings
@@ -2048,18 +2060,18 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     const DOM = await import('../src/learn/table/kits/domain.js');
     const end = i => TABLE.runScript(TABLE.createTable(q6.STAGES[i].table, q6.STAGES[i].title), q6.SOLUTIONS[i], { strict: true });
     const ans = (t, key = 'angle') => Number(t.entries?.[key]);
-    // 1, 3, 4, 6. an angle is entered against what the planner settles the arms at, and the arms the stage hands over are the ones that settle
+    // 1, 2, 4, 6. an angle is entered against what the planner settles the arms at, and the arms the stage hands over are the ones that settle
     {
       const t1 = end(0); const r1 = DOM.hubRead(t1, 'hub');
       same(r1.n, 2, 'unit03/q6-shape stage 1 (two arms are on the hub)');
       near(ans(t1), angleBetween(r1.plan, 0, 1), 1.5, 'unit03/q6-shape stage 1 (two arms, degrees)');
-      const t3 = end(2); const r3 = DOM.hubRead(t3, 'hub');
-      same(r3.n, 4, 'unit03/q6-shape stage 3 (four arms are on the hub)');
-      same(bondAngles(r3.plan).join(), '109.5', 'unit03/q6-shape stage 3 (four arms, every pair)');
-      near(ans(t3), 109.5, 1.5, 'unit03/q6-shape stage 3 (four domains, degrees)');
+      const t2 = end(1); const r2 = DOM.hubRead(t2, 'hub');
+      same(r2.n, 3, 'unit03/q6-shape stage 2 (three arms are on the hub)');
+      same(bondAngles(r2.plan).join(), '120', 'unit03/q6-shape stage 2 (three arms, every pair)');
+      near(ans(t2), 120, 1.5, 'unit03/q6-shape stage 2 (three domains, degrees)');
       const armsOf = n => planDomains(Array.from({ length: n }, () => ({ kind: 'atom', sym: 'A' })));
-      for (const n of [2, 3]) same(VSEPR.hubThickness(armsOf(n)), 0, `unit03/q6-shape stage 3 (${n} domains lie flat)`);
-      holds(VSEPR.hubThickness(armsOf(4)) > 0.1, 'unit03/q6-shape stage 3: four domains do not leave the flat');
+      for (const n of [2, 3]) same(VSEPR.hubThickness(armsOf(n)), 0, `unit03/q6-shape stage 2 (${n} domains lie flat)`);
+      holds(VSEPR.hubThickness(armsOf(4)) > 0.1, 'unit03/q6-shape stage 4: four domains do not leave the flat');
       const t4 = end(3); const r4m = DOM.hubRead(t4, 'hub');
       same(bondAngles(r4m.plan).join(), '109.5', 'unit03/q6-shape stage 4 (methane)');
       near(ans(t4), 109.5, 1.5, 'unit03/q6-shape stage 4 (methane angle)');
@@ -2067,15 +2079,15 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(bondAngles(r6.plan).join(), '104.5', 'unit03/q6-shape stage 6 (water)');
       near(ans(t6), 104.5, 1.5, 'unit03/q6-shape stage 6 (the H-O-H angle, entered directly)');
     }
-    // 2. the predict stage holds the guesses and no instrument; the flat idea (a plus sign at 90 degrees) is a card, and four arms do not settle there
+    // 3. the predict stage holds the guesses and no instrument; the flat idea (a plus sign at 90 degrees) is a card, and four arms do not settle there
     {
-      const t0 = TABLE.createTable(q6.STAGES[1].table, q6.STAGES[1].title);
-      holds(q6.STAGES[1].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q6-shape stage 2: the predict stage shows an instrument');
-      holds(['cross', 'solid', 'triangle'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q6-shape stage 2: the guesses are the three cards and nothing else');
+      const t0 = TABLE.createTable(q6.STAGES[2].table, q6.STAGES[2].title);
+      holds(q6.STAGES[2].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q6-shape stage 3: the predict stage shows an instrument');
+      holds(['cross', 'solid', 'triangle'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q6-shape stage 3: the guesses are the three cards and nothing else');
       const four = planDomains(RIG_MOLECULES.CH4.arms);
       const [va, vb, vc] = four.vectors.map(v => v.v);
       const triple = va[0] * (vb[1] * vc[2] - vb[2] * vc[1]) - va[1] * (vb[0] * vc[2] - vb[2] * vc[0]) + va[2] * (vb[0] * vc[1] - vb[1] * vc[0]);
-      holds(angleBetween(four, 0, 1) > 100 && Math.abs(triple) > 0.1, 'unit03/q6-shape stage 2: four arms do not leave the flat');
+      holds(angleBetween(four, 0, 1) > 100 && Math.abs(triple) > 0.1, 'unit03/q6-shape stage 3: four arms do not leave the flat');
     }
     // 5. ammonia's atoms are a pyramid only with its lone pair on the hub; without it they lie flat
     {
@@ -2086,7 +2098,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(VSEPR.hubHeight(flat), 0, 'unit03/q6-shape stage 5 (three atoms alone lie flat)');
     }
     // The shapes the reward cards stand up are the ones the planner settles.
-    for (const [i, mol] of [[0, 'CO2'], [2, 'CH4'], [3, 'CH4'], [4, 'NH3'], [5, 'H2O']]) {
+    for (const [i, mol] of [[0, 'CO2'], [1, 'BF3'], [3, 'CH4'], [4, 'NH3'], [5, 'H2O']]) {
       const m = q6.STAGES[i].reward.model;
       same(m && m.type === 'shape' && m.mol, mol, `unit03/q6-shape stage ${i + 1} (the reward model)`);
     }
@@ -2205,26 +2217,35 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       const m = q8.STAGES[2].reward.model;
       same(m && m.type === 'lobes' && m.n, planMix(3).lobes, 'unit03/q8-hybrid stage 3 (the reward model stands up the lobes the bowl made)');
     }
-    // 4. ethene: each carbon has three lobes and a p left over, and the bonds that can be built are the molecule's own
+    // 4. BF3: sp2 (three lobes)
+    {
+      same(DOM.bowlRead(end(3), 'mx').hybrid, 'sp2', 'unit03/q8-hybrid stage 4 (the bowl)');
+      same(planMix(2).lobes, 3, 'unit03/q8-hybrid stage 4 (planMix agrees)');
+    }
+    // 5. CO2: sp (two lobes)
+    {
+      same(DOM.bowlRead(end(4), 'mx').hybrid, 'sp', 'unit03/q8-hybrid stage 5 (the bowl)');
+      same(planMix(1).lobes, 2, 'unit03/q8-hybrid stage 5 (planMix agrees)');
+    }
+    // 6. ethene: each carbon has three lobes and a p left over, and the bonds that can be built are the molecule's own
     {
       const ethene = planDomains(RIG_MOLECULES.C2H4.arms);
-      same(`${ethene.n}/${planMix(ethene.n - 1).leftoverP}`, '3/1', 'unit03/q8-hybrid stage 4 (an ethene carbon: three lobes and one p left over)');
-      const t4 = start(3);
+      same(`${ethene.n}/${planMix(ethene.n - 1).leftoverP}`, '3/1', 'unit03/q8-hybrid stage 6 (an ethene carbon: three lobes and one p left over)');
+      const t6 = start(5);
       for (const c of ['c1', 'c2']) {
-        const mine = Object.values(t4.pieces).filter(p => p.props.atom === c);
-        same(`${mine.filter(p => p.props.type === 'sp2').length}/${mine.filter(p => p.props.type === 'p').length}`, '3/1', `unit03/q8-hybrid stage 4 (${c}'s orbitals)`);
-        holds(mine.filter(p => p.props.type === 'sp2').every(p => p.label === 'hybrid'), `unit03/q8-hybrid stage 4: ${c}'s hybrid orbitals carry a name (sp²) the bench has not earned`);
+        const mine = Object.values(t6.pieces).filter(p => p.props.atom === c);
+        same(`${mine.filter(p => p.props.type === 'sp2').length}/${mine.filter(p => p.props.type === 'p').length}`, '3/1', `unit03/q8-hybrid stage 6 (${c}'s orbitals)`);
       }
-      const b4 = DOM.bondsBuilt(end(3));
-      same(`${b4.sigma}/${b4.pi}`, `1/${SKELETONS.C2H4.find(b => b[0] === 'C' && b[1] === 'C')[2] - 1}`, 'unit03/q8-hybrid stage 4 (the carbons\' own bonds: one end to end, the rest side by side)');
+      const b6 = DOM.bondsBuilt(end(5));
+      same(`${b6.sigma}/${b6.pi}`, `1/${SKELETONS.C2H4.find(b => b[0] === 'C' && b[1] === 'C')[2] - 1}`, 'unit03/q8-hybrid stage 6 (the carbons\' own bonds: one end to end, the rest side by side)');
     }
-    // 5. a single bond turns and a double bond does not
+    // 8. a single bond turns and a double bond does not
     {
-      const t = end(5);
-      same(DOM.twistRead(t, 'tw1').free, planTwist('single').free, 'unit03/q8-hybrid stage 6 (the single bond turns)');
-      same(DOM.twistRead(t, 'tw2').free, planTwist('double').free, 'unit03/q8-hybrid stage 6 (the double bond holds)');
-      same(DOM.twistRead(t, 'tw1').angle, 90, 'unit03/q8-hybrid stage 6 (ethane\'s far end is a quarter turn round)');
-      same(DOM.twistRead(t, 'tw2').angle, 0, 'unit03/q8-hybrid stage 6 (ethene\'s far end has not moved)');
+      const t = end(7);
+      same(DOM.twistRead(t, 'tw1').free, planTwist('single').free, 'unit03/q8-hybrid stage 8 (the single bond turns)');
+      same(DOM.twistRead(t, 'tw2').free, planTwist('double').free, 'unit03/q8-hybrid stage 8 (the double bond holds)');
+      same(DOM.twistRead(t, 'tw1').angle, 90, 'unit03/q8-hybrid stage 8 (ethane\'s far end is a quarter turn round)');
+      same(DOM.twistRead(t, 'tw2').angle, 0, 'unit03/q8-hybrid stage 8 (ethene\'s far end has not moved)');
     }
   }
 
@@ -2248,7 +2269,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
         same(boxes.length, rowsMO(d.order).reduce((n, r) => n + r.boxes, 0), `unit03/q9-orbitals stage ${i + 1} (boxes on ${f.props.mol}'s rack)`);
         holds(boxes.every(c => c.capacity === 2), `unit03/q9-orbitals stage ${i + 1}: a box that does not hold exactly a pair`);
         same(MO.supplyLeft(t) + MO.readOf(t, f.props.rack).total, d.e, `unit03/q9-orbitals stage ${i + 1} (the jar and the seated boxes hold ${f.props.mol}'s valence electrons)`);
-        holds(i === 6 || Object.keys(MO.rackOf(t, f.props.rack)).length === 0, `unit03/q9-orbitals stage ${i + 1}: the rack starts with electrons on it`);
+        holds(i >= 6 || Object.keys(MO.rackOf(t, f.props.rack)).length === 0, `unit03/q9-orbitals stage ${i + 1}: the rack starts with electrons on it`);
         // The graded fill is the ground state, and it is the planner's: the rack reads what fillMO says.
         const e = end(i);
         same(MO.readOf(e, f.props.rack).total, d.e, `unit03/q9-orbitals stage ${i + 1} (electrons on the rack)`);
@@ -2302,6 +2323,15 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(MO.readOf(t, 'a').unpaired, DIATOMICS.O2.unpaired, 'unit03/q9-orbitals stage 7 (the rack\'s unpaired count)');
       const paired = TABLE.runScript(start(6), q9.MISSES[6].filter(a => a.pour), { strict: true });
       holds(MO.readOf(paired, 'a').unpaired !== DIATOMICS.O2.unpaired, 'unit03/q9-orbitals stage 7: pairing the last two electrons still matches the magnet');
+    }
+    // 8. B2: pi2p lies below sigma2p, so the last two electrons go singly into pi2p (2 unpaired)
+    {
+      if (!(DIATOMICS.B2.unpaired > 0)) fail('unit03/q9-orbitals stage 8: B2 measures no unpaired electrons');
+      const t = end(7);
+      same(MO.magnetRead(t, 'magnet').pull, DIATOMICS.B2.unpaired, 'unit03/q9-orbitals stage 8 (what the magnet read)');
+      same(MO.readOf(t, 'a').unpaired, DIATOMICS.B2.unpaired, 'unit03/q9-orbitals stage 8 (the rack\'s unpaired count)');
+      const paired = TABLE.runScript(start(7), q9.MISSES[7].filter(a => a.pour), { strict: true });
+      holds(MO.readOf(paired, 'a').unpaired !== DIATOMICS.B2.unpaired, 'unit03/q9-orbitals stage 8: pairing the last two electrons still matches the magnet');
     }
   }
 
@@ -2436,7 +2466,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
   /* ---- q1-knocks ---- */
   if (b1) {
     const q = 'unit04/q1-knocks';
-    // Stage 2: the three gauges read alike at every heater setting, and the whole box rises together when it is warmed.
+    // Stage 2: the three meters read alike at every heater setting, and the whole box rises together when it is warmed.
     {
       const t = start(b1, 1);
       const temps = props(t, 'box').temps;
@@ -2445,69 +2475,80 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
         const r = GK.boxRead(turned(t, 'box', 'temp', k + 1), 'box');
         near(r.walls[0].P, r.walls[1].P, 1e-9, `${q} stage 2: the roof and the side wall read differently at setting ${k + 1}`);
         near(r.walls[1].P, r.walls[2].P, 1e-9, `${q} stage 2: the side wall and the floor read differently at setting ${k + 1}`);
-        holds(r.P > last, `${q} stage 2: warming the box does not raise the gauges`);
+        holds(r.P > last, `${q} stage 2: warming the box does not raise the meters`);
         last = r.P;
       });
       same(b1.wallMost(GK.boxRead(t, 'box')), 'same', `${q} stage 2 (no wall reads more than another)`);
       same(slotCard(done(b1, 1), 'show'), 'same', `${q} stage 2 (the verdict laid)`);
       holds(b1.GUESSES.length === 4 && b1.GUESSES.some(g => g[0] === 'floor'), `${q} stage 1: the weight model is not a card`);
     }
-    // Stage 3: box pressure against °C extrapolates to absolute zero (−273.15 °C).
+    // Stage 3: the snapshots are four temperatures in order, the screen's peak moves right and flattens, the crowd is a spread.
     {
       const t = done(b1, 2);
-      const v = marker(t, 'zero');
-      near(v, -273.15, 10, `${q} stage 3: the absolute zero marker is off`);
+      const temps = t.zones.rail.order.map(id => t.pieces[id].props.T);
+      holds(temps.every((v, k) => !k || v > temps[k - 1]) && temps.length === 4, `${q} stage 3: the rail is not coldest first`);
+      const lo = G.speedBins('N2', temps[0], 40, 2400); const hi = G.speedBins('N2', temps[3], 40, 2400);
+      const peak = a => a.indexOf(Math.max(...a));
+      holds(peak(hi) > peak(lo) && Math.max(...hi) < Math.max(...lo), `${q} stage 3: heating does not move the peak right and flatten it`);
+      const PQ = await import('../src/learn/engine/gas-particles.js');
+      const sp = PQ.speedQuantiles('N2', 300, 24);
+      holds(sp[sp.length - 1] > sp[0] * 3, `${q} stage 3: the 3D crowd is not a spread of speeds`);
+      near(sp.reduce((a, b) => a + b, 0) / sp.length, G.speeds('N2', 300).mean, G.speeds('N2', 300).mean * 0.06, `${q} stage 3: the 3D crowd does not average the gas's mean speed`);
     }
-    // Stage 4: while the piston moves, nothing but the collisions follows the pressure, and half the volume is twice the pressure.
+    // Stage 4: box pressure against °C extrapolates to absolute zero (−273.15 °C).
     {
-      const t = start(b1, 3);
+      const t = done(b1, 3);
+      const v = marker(t, 'zero');
+      near(v, -273.15, 10, `${q} stage 4: the absolute zero marker is off`);
+    }
+    // Stage 5: one temperature, one energy, two speeds.
+    {
+      const t = done(b1, 4);
+      const a = GK.cylRead(t, 'ra', 0); const b = GK.cylRead(t, 'rb', 0);
+      near(a.energy, b.energy, 1e-9, `${q} stage 5: the two gases do not share an average kinetic energy`);
+      holds(a.mean > b.mean * 2, `${q} stage 5: helium is not much faster than carbon dioxide`);
+      near(a.T, b.T, 1e-9, `${q} stage 5: the solution leaves the two cylinders at different temperatures`);
+    }
+    // Stage 6: while the piston moves, nothing but the collisions follows the pressure, and half the volume is twice the pressure.
+    {
+      const t = start(b1, 5);
       const n = props(t, 'rig').volumes.length;
       const r = k => rd(t, 'rig', { volume: k });
       for (let k = 2; k <= n; k++) {
-        near(r(k).P * r(k).V, r(1).P * r(1).V, 1e-6, `${q} stage 4: pressure times volume is not constant`);
-        near(r(k).knocks / r(1).knocks, r(k).P / r(1).P, 1e-9, `${q} stage 4: the collisions counter does not follow the pressure`);
-        near(r(k).mean, r(1).mean, 1e-9, `${q} stage 4: the particles change speed while the piston moves`);
-        near(r(k).T, r(1).T, 1e-9, `${q} stage 4: the temperature changes while the piston moves`);
+        near(r(k).P * r(k).V, r(1).P * r(1).V, 1e-6, `${q} stage 6: pressure times volume is not constant`);
+        near(r(k).knocks / r(1).knocks, r(k).P / r(1).P, 1e-9, `${q} stage 6: the collisions counter does not follow the pressure`);
+        near(r(k).mean, r(1).mean, 1e-9, `${q} stage 6: the particles change speed while the piston moves`);
+        near(r(k).T, r(1).T, 1e-9, `${q} stage 6: the temperature changes while the piston moves`);
       }
-      near(r(2).P / r(1).P, 2, 1e-9, `${q} stage 4: half the volume is not twice the pressure`);
-      holds(props(t, 'rig').volumes[1] * 2 === props(t, 'rig').volumes[0], `${q} stage 4: the second piston setting is not half the first`);
-      same(slotCard(done(b1, 3), 'answer'), 'twice', `${q} stage 4 (the verdict laid)`);
+      near(r(2).P / r(1).P, 2, 1e-9, `${q} stage 6: half the volume is not twice the pressure`);
+      holds(props(t, 'rig').volumes[1] * 2 === props(t, 'rig').volumes[0], `${q} stage 6: the second piston setting is not half the first`);
+      same(slotCard(done(b1, 5), 'answer'), 'twice', `${q} stage 6 (the verdict laid)`);
     }
-    // Stage 5 goes beyond the dial's last setting: the figure comes from pressure x volume.
+    // Stage 7 goes beyond the dial's last setting: the figure comes from pressure x volume.
     {
-      const t5 = start(b1, 4);
-      const a = rd(t5, 'rig', { volume: 1 });
+      const t7 = start(b1, 6);
+      const a = rd(t7, 'rig', { volume: 1 });
       const real = (a.P * a.V) / 1.5;
-      near(real, 1660, 15, `${q} stage 5: expected pressure at 1.5 L`);
-      holds(Math.min(...props(t5, 'rig').volumes) > 1.5, `${q} stage 5: the dial reaches 1.5 L, so the figure can be read off`);
+      near(real, 1660, 15, `${q} stage 7: expected pressure at 1.5 L`);
+      holds(Math.min(...props(t7, 'rig').volumes) > 1.5, `${q} stage 7: the dial reaches 1.5 L, so the figure can be read off`);
     }
-    // Stage 6: the snapshots are four temperatures in order, the screen's peak moves right and flattens, the crowd is a spread.
+    // Stage 8 expands nitrogen beyond the dial's last setting (12 L -> 16 L): P2 = 60 kPa.
     {
-      const t = done(b1, 5);
-      const temps = t.zones.rail.order.map(id => t.pieces[id].props.T);
-      holds(temps.every((v, k) => !k || v > temps[k - 1]) && temps.length === 4, `${q} stage 6: the rail is not coldest first`);
-      const lo = G.speedBins('N2', temps[0], 40, 2400); const hi = G.speedBins('N2', temps[3], 40, 2400);
-      const peak = a => a.indexOf(Math.max(...a));
-      holds(peak(hi) > peak(lo) && Math.max(...hi) < Math.max(...lo), `${q} stage 6: heating does not move the peak right and flatten it`);
-      const PQ = await import('../src/learn/engine/gas-particles.js');
-      const sp = PQ.speedQuantiles('N2', 300, 24);
-      holds(sp[sp.length - 1] > sp[0] * 3, `${q} stage 6: the 3D crowd is not a spread of speeds`);
-      near(sp.reduce((a, b) => a + b, 0) / sp.length, G.speeds('N2', 300).mean, G.speeds('N2', 300).mean * 0.06, `${q} stage 6: the 3D crowd does not average the gas's mean speed`);
-    }
-    // Stage 7: one temperature, one energy, two speeds.
-    {
-      const t = done(b1, 6);
-      const a = GK.cylRead(t, 'ra', 0); const b = GK.cylRead(t, 'rb', 0);
-      near(a.energy, b.energy, 1e-9, `${q} stage 7: the two gases do not share an average kinetic energy`);
-      holds(a.mean > b.mean * 2, `${q} stage 7: helium is not much faster than carbon dioxide`);
-      near(a.T, b.T, 1e-9, `${q} stage 7: the solution leaves the two cylinders at different temperatures`);
+      const t8 = start(b1, 7);
+      const a = rd(t8, 'rig', { volume: 1 });
+      near(a.P, 240, 0.5, `${q} stage 8: starting pressure at 4.0 L`);
+      const real = (a.P * a.V) / b1.EXPAND_BEYOND;
+      near(real, 60, 0.2, `${q} stage 8: expected pressure at 16.0 L`);
+      holds(Math.max(...props(t8, 'rig').volumes) < b1.EXPAND_BEYOND, `${q} stage 8: the dial reaches 16.0 L, so the figure can be read off`);
+      same(b1.STAGES[7].check(b1.stateFor(7, b1.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
+      same(b1.STAGES[7].check(b1.stateFor(7, b1.MISSES[7])).ok, false, `${q} stage 8 (the miss)`);
     }
   }
 
   /* ---- q2-laws ---- */
   if (b2) {
     const q = 'unit04/q2-laws';
-    // Stage 2: the volume doubles at 586.3 K; volume over kelvin is constant.
+    // Stage 2: the volume doubles at 600 K; volume over kelvin is constant.
     {
       const t = start(b2, 1);
       const k = props(t, 'rb').temps.length;
@@ -2542,10 +2583,22 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(slotCard(done(b2, 4), 'show'), 'sixth', `${q} stage 5 (the card laid)`);
       holds(Math.abs(rd(t, 'rig', { temp: b2.COOL_AT }).T - 243) < 0.5, `${q} stage 5: the setting the prompt names is not 243 K`);
     }
-    // Stage 6: two changes at once (100 kPa -> 900 kPa).
+    // Stage 6: Using Gay-Lussac's law (180 kPa at 300 K heated past the 350 K dial to 500 K -> 300 kPa).
     {
+      const t = start(b2, 5);
+      holds(Math.max(...props(t, 'rig').temps) < b2.GL_BEYOND_K, `${q} stage 6: the dial reaches 500 K, so the figure can be read off`);
+      const a0 = rd(t, 'rig', { temp: 3 });
+      near(a0.P, 180, 0.5, `${q} stage 6: starting pressure at 300 K`);
+      near((a0.P / a0.T) * b2.GL_BEYOND_K, 300, 0.5, `${q} stage 6: expected pressure at 500 K`);
       same(b2.STAGES[5].check(b2.stateFor(5, b2.SOLUTIONS[5])).ok, true, `${q} stage 6 (the solution)`);
-      same(b2.STAGES[5].check(b2.stateFor(5, b2.MISSES[5])).ok, false, `${q} stage 6 (one change only)`);
+      same(b2.STAGES[5].check(b2.stateFor(5, b2.MISSES[5])).ok, false, `${q} stage 6 (the miss)`);
+    }
+    // Stage 7: two changes at once (dials stop at 3 L and 600 K, so 2 L and 900 K cannot be read off).
+    {
+      const t = start(b2, 6);
+      holds(Math.min(...props(t, 'rig').volumes) > 2 && Math.max(...props(t, 'rig').temps) < 900, `${q} stage 7: the dials reach 2 L or 900 K, so the answer can be read off`);
+      same(b2.STAGES[6].check(b2.stateFor(6, b2.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
+      same(b2.STAGES[6].check(b2.stateFor(6, b2.MISSES[6])).ok, false, `${q} stage 7 (one change only)`);
     }
   }
 
@@ -2587,6 +2640,10 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       near(n6, 0.508, 0.01, `${q} stage 6: expected moles in Tank Y`);
       same(b3.STAGES[5].check(b3.stateFor(5, b3.SOLUTIONS[5])).ok, true, `${q} stage 6 (the solution)`);
       same(b3.STAGES[5].check(b3.stateFor(5, b3.MISSES[5])).ok, false, `${q} stage 6 (the Celsius slip)`);
+      const p7 = (b3.P_PLATE.n * G.R * (b3.P_PLATE.TC + 273.15)) / b3.P_PLATE.V;
+      near(p7, 124.77, 0.2, `${q} stage 7: expected pressure in Tank Z`);
+      same(b3.STAGES[6].check(b3.stateFor(6, b3.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
+      same(b3.STAGES[6].check(b3.stateFor(6, b3.MISSES[6])).ok, false, `${q} stage 7 (the Celsius slip)`);
     }
   }
 
@@ -2713,6 +2770,20 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       const noFetch = TABLE.runScript(t, [put3('c', 0), put3('a', 1), put3('b', 2)], { strict: true });
       holds(b6.STAGES[3].check({ ...b6.stateFor(3, {}), table: noFetch }).ok, `${q} stage 4: the stage cannot be passed without the fetch`);
     }
+    // Stage 5: 20 L and 800 K is strictly closest to ideal among all nine dial settings.
+    {
+      const t = start(b6, 4);
+      const vs = props(t, 'rig').volumes.length;
+      const ks = props(t, 'rig').temps.length;
+      const dev = (v, k) => { const c = rd(t, 'rig', { volume: v, temp: k }); return Math.abs(c.P - c.ideal) / c.ideal; };
+      const best = dev(vs, ks);
+      for (let v = 1; v <= vs; v++) for (let k = 1; k <= ks; k++) {
+        if (v === vs && k === ks) continue;
+        holds(best < dev(v, k), `${q} stage 5: (${v},${k}) is as close to ideal as (${vs},${ks})`);
+      }
+      same(b6.STAGES[4].check(b6.stateFor(4, b6.SOLUTIONS[4])).ok, true, `${q} stage 5 (the solution)`);
+      same(b6.STAGES[4].check(b6.stateFor(4, b6.MISSES[4])).ok, false, `${q} stage 5 (the miss)`);
+    }
     function put3(piece, index) { return { place: { piece, to: `rail:${index}` } }; }
   }
 
@@ -2779,12 +2850,13 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(bb.STAGES[2].check(bb.stateFor(2, bb.SOLUTIONS[2])).ok, true, `${q} phase 3 (the card laid)`);
       holds(Object.values(start(bb, 2).fixtures).some(f => f.kind === 'rig' && f.props.show?.temperature), `${q} phase 3: the plate does not print degrees C`);
     }
-    // Phase 4: the heater crosses the gas law, and exactly one setting reads on it.
+    // Phase 4: the heater crosses the gas law, and the player explains why hot NH3 reads above ideal.
     {
       const t = start(bb, 3);
       const sides = props(t, 'rig').temps.map((_, k) => { const c = rd(t, 'rig', { temp: k + 1 }); return Math.abs(c.P / c.ideal - 1) <= 0.02 ? 'on' : c.P < c.ideal ? 'below' : 'above'; });
       same(sides.join(), 'below,below,below,on,above', `${q} phase 4 (the side of the law at each heater setting)`);
-      same(Math.round(done(bb, 3).fixtures.rig.dials.temp.value), 4, `${q} phase 4 (the graded setting)`);
+      same(Math.round(done(bb, 3).fixtures.rig.dials.temp.value), 5, `${q} phase 4 (the 2000 K setting)`);
+      same(slotCard(done(bb, 3), 'answer'), 'hot_vol', `${q} phase 4 (the card laid)`);
     }
     {
       const d = done(bb, 4);
@@ -3246,7 +3318,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(['tray:sh1', 'tray:sh2', 'tray:sh3'].map(zn => n(u, zn, 'electron')), [2, 8, 8], 'unit01/q4-ledger stage 6 (the outer shell is full)');
       same(A.needleReading(u, 'needle'), -1, 'unit01/q4-ledger stage 6 (one more electron than protons)');
     }
-    // 7. the pad: the smallest whole numbers that cancel the two ions' charges
+    // 7. the pad: the smallest whole numbers that cancel the two ions' charges (Mg²⁺ and Cl⁻)
     {
       const t = end(g4, 6);
       const qa = prop(t, 'a1').charge;
@@ -3257,15 +3329,25 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       holds(qa * (Math.abs(qb) / g) + qb * (Math.abs(qa) / g) === 0, 'unit01/q4-ledger stage 7: the ratio does not cancel');
       same([qa, qb], [A.shellsFor(12).slice(-1)[0], -(8 - A.shellsFor(17).slice(-1)[0])], 'unit01/q4-ledger stage 7 (magnesium gives its outer two, chlorine takes the one it lacks)');
     }
-    // 8. isotope, ion or another element, against the reference
+    // 8. non-1:1 ratio pad (Al³⁺ and O²⁻ -> 2:3)
     {
       const t = end(g4, 7);
+      const qa = prop(t, 'a1').charge;
+      const qb = prop(t, 'b1').charge;
+      const g = ((a, b) => { while (b) [a, b] = [b, a % b]; return a; })(Math.abs(qa), Math.abs(qb));
+      same([piecesOf(t, 'tray:pad').filter(p => p.props.el === 'Al').length, piecesOf(t, 'tray:pad').filter(p => p.props.el === 'O').length], [Math.abs(qb) / g, Math.abs(qa) / g], 'unit01/q4-ledger stage 8 (the smallest ratio for Al2O3)');
+      same(A.needleReading(t, 'needle'), 0, 'unit01/q4-ledger stage 8 (the pad reads zero)');
+      holds(qa * (Math.abs(qb) / g) + qb * (Math.abs(qa) / g) === 0, 'unit01/q4-ledger stage 8: the ratio does not cancel');
+    }
+    // 9. isotope, ion or another element, against the reference
+    {
+      const t = end(g4, 8);
       const ref = prop(t, 'std');
       const e = id => prop(t, id).rings.reduce((a, b) => a + b, 0);
       const kind = id => (prop(t, id).p !== ref.p ? 'other' : prop(t, id).n !== ref.n ? 'heavy' : e(id) !== e('std') ? 'charged' : 'match');
-      for (const id of ['n1', 'n2', 'n3', 'n4']) same(t.pieces[id].zone, `tray:${kind(id)}`, `unit01/q4-ledger stage 8 (${t.pieces[id].label})`);
-      same(new Set(['n1', 'n2', 'n3', 'n4'].map(kind)).size, 4, 'unit01/q4-ledger stage 8 (all four kinds of difference appear)');
-      for (const id of ['std', 'n1', 'n2', 'n3', 'n4']) holds(prop(t, id).rings.reduce((a, b) => a + b, 0) <= A.shellsFor(prop(t, id).p).reduce((a, b) => a + b, 0) + 2, `unit01/q4-ledger stage 8 (${id} carries a believable charge)`);
+      for (const id of ['n1', 'n2', 'n3', 'n4']) same(t.pieces[id].zone, `tray:${kind(id)}`, `unit01/q4-ledger stage 9 (${t.pieces[id].label})`);
+      same(new Set(['n1', 'n2', 'n3', 'n4'].map(kind)).size, 4, 'unit01/q4-ledger stage 9 (all four kinds of difference appear)');
+      for (const id of ['std', 'n1', 'n2', 'n3', 'n4']) holds(prop(t, id).rings.reduce((a, b) => a + b, 0) <= A.shellsFor(prop(t, id).p).reduce((a, b) => a + b, 0) + 2, `unit01/q4-ledger stage 9 (${id} carries a believable charge)`);
     }
   }
   if (failures === before) ok('Tallow: every declared dish, atom, specimen, nucleus, ion and card is real, and every graded answer (power, kinds, elements, cut, molecules, layers, beam, protons, shells, tester, isotopes, the chart, the periods, the trades, the labels, the ledger\'s builds and ratio) agrees with the scope\'s and the kit\'s own planners');
@@ -3346,6 +3428,13 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       const t = end(q5, 4);
       same(Object.values(t.pieces).find(p => p.zone === 'slot:match')?.id, 'si', 'unit01/q5-assay stage 5 (silicon matches the spectrum)');
     }
+    // 6. reverse reasoning: reading abundance from average atomic mass relative to midpoint
+    {
+      const t = end(q5, 5);
+      same(t.pieces.cu.zone, 'tray:light', 'unit01/q5-assay stage 6 (copper 63.5 < midpoint 64.0 -> mostly lighter)');
+      same(t.pieces.br.zone, 'tray:equal', 'unit01/q5-assay stage 6 (bromine 79.9 ~ midpoint 80.0 -> about equal)');
+      same(t.pieces.li.zone, 'tray:heavy', 'unit01/q5-assay stage 6 (lithium 6.9 > midpoint 6.5 -> mostly heavier)');
+    }
   }
 
   if (q6) {
@@ -3367,18 +3456,20 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     }
     // 4. counting by weighing: 72 g water is 4 moles
     near(Number(end(q6, 3).entries.ans), 72 / m('water'), 'unit01/q6-weigh stage 4 (moles in 72 g drum of water)');
-    // 5. rank by atoms, not by mass: the heaviest drum is not the one with the most
+    // 5. reverse: mass from moles (2.5 mol CO2 is 110 g)
+    near(Number(end(q6, 4).entries.ans), 2.5 * m('carbon dioxide'), 'unit01/q6-weigh stage 5 (mass of 2.5 mol CO2)');
+    // 6. rank by atoms, not by mass: the heaviest drum is not the one with the most
     {
-      const drums = ['d1', 'd2', 'd3'].map(id => ({ id, atoms: declared(q6, 4, id).props.grams / m(declared(q6, 4, id).props.species), grams: declared(q6, 4, id).props.grams }));
-      same(end(q6, 4).zones.rail.order, drums.slice().sort((a, b) => a.atoms - b.atoms).map(d => d.id), 'unit01/q6-weigh stage 5 (the rail, fewest atoms to most)');
-      holds(drums.slice().sort((a, b) => b.grams - a.grams)[0].id !== drums.slice().sort((a, b) => b.atoms - a.atoms)[0].id, 'unit01/q6-weigh stage 5: the heaviest drum holds the most atoms, so weight is no trap');
+      const drums = ['d1', 'd2', 'd3'].map(id => ({ id, atoms: declared(q6, 5, id).props.grams / m(declared(q6, 5, id).props.species), grams: declared(q6, 5, id).props.grams }));
+      same(end(q6, 5).zones.rail.order, drums.slice().sort((a, b) => a.atoms - b.atoms).map(d => d.id), 'unit01/q6-weigh stage 6 (the rail, fewest atoms to most)');
+      holds(drums.slice().sort((a, b) => b.grams - a.grams)[0].id !== drums.slice().sort((a, b) => b.atoms - a.atoms)[0].id, 'unit01/q6-weigh stage 6: the heaviest drum holds the most atoms, so weight is no trap');
     }
-    // 6 to 8. the typed worked figures, recomputed from the listed masses
+    // 7 to 9. the typed worked figures, recomputed from the listed masses
     {
       const typedOf = k => Number(end(q6, k).entries.ans);
-      near(typedOf(5), Math.round(m('oxygen') / (m('oxygen') + 2 * m('hydrogen')) * 1000) / 10, 'unit01/q6-weigh stage 6 (oxygen\'s percent by mass in water)');
-      near(typedOf(6), 6 / 2, 'unit01/q6-weigh stage 7 (hydrogen atoms for each carbon)');
-      near(typedOf(7), 30 / (m('carbon') + 3 * M.listedMass('H')), 'unit01/q6-weigh stage 8 (carbon atoms in one molecule)');
+      near(typedOf(6), Math.round(m('oxygen') / (m('oxygen') + 2 * m('hydrogen')) * 1000) / 10, 'unit01/q6-weigh stage 7 (oxygen\'s percent by mass in water)');
+      near(typedOf(7), 6 / 2, 'unit01/q6-weigh stage 8 (hydrogen atoms for each carbon)');
+      near(typedOf(8), 30 / (m('carbon') + 3 * M.listedMass('H')), 'unit01/q6-weigh stage 9 (carbon atoms in one molecule)');
     }
   }
 

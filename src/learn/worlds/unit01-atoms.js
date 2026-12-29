@@ -60,7 +60,7 @@ export const UNIT_01 = {
       title: 'Isotopes and Ions',
       line: 'Track protons, neutrons, and electrons to describe isotopes and ions.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit01/q4-ledger.js')
     },
@@ -69,7 +69,7 @@ export const UNIT_01 = {
       title: 'Atomic Mass',
       line: 'Calculate average atomic mass from isotope abundances.',
       arena: 'bench',
-      stageCount: 5,
+      stageCount: 6,
       status: 'live',
       module: () => import('../quests/unit01/q5-assay.js')
     },
@@ -78,7 +78,7 @@ export const UNIT_01 = {
       title: 'Molar Mass',
       line: 'Use molar mass to count atoms and molecules by mass.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit01/q6-weigh.js')
     },

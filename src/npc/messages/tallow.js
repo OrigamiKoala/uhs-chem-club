@@ -10,11 +10,11 @@ export const MESSAGES = [
     questTitle: 'Atoms, Elements and Mixtures',
     fromId: 'tallow-clerk',
     fromName: 'Tomas Ilve',
-    fromRole: 'Assay clerk',
+    fromRole: 'Lab clerk',
     subject: 'My job is safe',
     body: [
-      'I just hung up with the main office and I am still sitting by the shed catching my breath. They gave me back my testing stamp an hour ago. Forty years of honest work nearly got wiped out by one broken bin, and you put the facts straight on the table.',
-      'My wife waited up with tea. When I told her our savings were safe, she laughed for the first time since the break-in. Thank you for actually checking the salt instead of going along with the rumors.'
+      'I just got off the phone with the main office and I’m still catching my breath. They gave me back my testing stamp an hour ago. One broken bin nearly erased forty years of work, and your sheet set them straight.',
+      'My wife waited up with tea. When I told her our savings are safe, she laughed for the first time since the break-in. Thanks for checking the salt instead of buying the rumors.'
     ],
     signoff: 'Tomas Ilve'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Yard hand',
     subject: 'Our salt buyer called back',
     body: [
-      'Thought you would like to hear this. The boat buyer put in his full salt order again this morning. My brother finally stopped telling me to sell the house and move away.',
-      'Even better, the lunch room quieted down once folks heard the plain truth. Nothing strange is living in our salt piles. If you are ever back this way around sunset, I owe you a chair on my porch.'
+      'The coast buyer put in his full salt order again this morning. My brother finally stopped telling me to sell the house and move.',
+      'Even better, the lunch room calmed down once people heard there’s nothing strange in our salt piles. If you’re ever back around sunset, stop by my porch.'
     ],
     signoff: 'Jory'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Belt hand',
     subject: 'Mina got her school spot',
     body: [
-      'Inspectors let us start the salt line back up before lunch, and the whole building sounded right again. Getting those unlabeled barrels sorted saved us days of missed pay.',
-      'My sister Mina wrote from town too. Her tuition went through and she got her room for autumn. I keep smiling every time a clean sack rolls off the line. Thank you for keeping us working.'
+      'The inspectors let us restart the salt line before lunch, and the whole shed finally sounded normal again. Sorting out those unlabeled drums saved us days of missed pay.',
+      'Mina wrote from the city too. Her tuition went through and she has a dorm room for the fall. Thanks for keeping us working.'
     ],
     signoff: 'Rena'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Fitter',
     subject: 'Steam is back on',
     body: [
-      'I got the boiler pipe hooked back up safely this afternoon after checking every number twice. Not a single leak, and nobody got burned guessing at what those strangers left beside my shed.',
-      'I also welded a much thicker latch onto the gate. It should slow down the next person who sneaks in with bolt cutters while I am asleep. Thank you for stepping in before anyone got hurt.'
+      'I got the boiler pipe hooked back up this afternoon after double-checking every label. No leaks, and nobody got burned guessing what was inside those unmarked tanks.',
+      'I welded a much thicker latch onto the gate too. It should slow down the next person who sneaks in with bolt cutters. Thanks for stepping in before someone got hurt.'
     ],
     signoff: 'Abel Mott'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Night watch',
     subject: 'They tore up my warning',
     body: [
-      'Dario pinned your test sheet right beside my night report in the office and threw my write-up in the stove. Folks on the road actually waved when I walked out to my gate tonight.',
-      'I still keep picturing the shadows crossing the flat, wishing I had heard them sooner. Knowing our salt matches forty years of clean batches lifted a heavy weight right off my chest. Thank you for backing me up.'
+      'Dario pinned your test sheet beside my night report in the office and threw my write-up in the stove. People on the road even waved when I walked out to the gate tonight.',
+      'I still keep picturing those shadows crossing the flat, wishing I’d heard them sooner. At least now everyone knows our salt is as clean as ever. Thanks for backing me up.'
     ],
     signoff: 'Orrin'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Shift foreman',
     subject: 'Paychecks went through',
     body: [
-      'The bosses lifted the pay freeze an hour ago. Every single family on my night shift got paid in full, including the extra hours they almost lost.',
-      'I stood outside the office watching people breathe easier for the first time in weeks. You kept twenty households standing on their own feet. I will not forget that.'
+      'The main office lifted the pay freeze an hour ago. Every family on my night shift got paid in full, including the overtime they almost lost.',
+      'I stood outside watching people look relieved for the first time in weeks. You kept twenty households going. I won’t forget that.'
     ],
     signoff: 'Dario Venn'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Shift foreman',
     subject: 'The salt flat is quiet tonight',
     body: [
-      'We dragged the smashed bins out of the yard and watched that loud machine finally shut down for good. Finding out someone carried that grey metal in from outside ended the whispers across the whole plant.',
-      'Tomorrow morning we load the first clean order since the break-in. Every person working here sends thanks, and if you ever need a dry place to stop, our yard is open to you.'
+      'We dragged the smashed bins out of the yard, and that loud hopper machine is finally shut down for good. Once people heard the metal came from outside, the rumors stopped fast.',
+      'Tomorrow morning we load the first clean order since the break-in. Everyone here sends thanks, and our yard is open whenever you need a stopover.'
     ],
     signoff: 'Dario Venn and everyone at Tallow'
   }

@@ -63,7 +63,7 @@ export const STAGES = [
     title: 'Where Will They End Up?',
     choice: { slot: 'guess', options: ['left', 'spread', 'right'] },
     predict: true,
-    prompt: 'When the barrier is removed, where will the four particles end up?',
+    prompt: 'Predict: When the barrier is removed, where will the four particles end up?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

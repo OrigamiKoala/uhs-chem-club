@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Every coastal town and clinic relies on this grid. When those clamps bite in, hospital generators kick on across the coast.'],
-        ['Four main lines dropped while my small crew scrambled across salt pools pulling down illegal taps.'],
-        ['I hate seeing skilled electrical workers twist a safety grid into a dark copper-plating machine.']
+        ['Every coastal town and clinic relies on this grid. When those clamps bite in, hospital generators kick on all down the coast.'],
+        ['Four main lines dropped while my small crew scrambled across salt pools pulling illegal taps down.'],
+        ['I hate seeing skilled electrical workers turn a safety grid into a copper-plating trap.']
       ],
       afterBench: {
         'q6-electrolysis': [
-          ['Measuring what electric current pulled straight from the brine gave us everything needed to cut the tap clean.']
+          ['Your numbers showed how much copper that stolen power was pulling out, so we cut the tap cleanly.']
         ]
       },
       afterClue: {
         clue_brinewire_clamp: [
-          ['Tons of copper pulled out of our salt pools with stolen power. Now the coastal clinics finally have steady voltage again.']
+          ['Tons of copper pulled from our salt pools with stolen power. Now the clinics finally have steady lights again.']
         ]
       }
     },
@@ -62,15 +62,15 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you run the marsh grid?',
-        say: [          'Twelve years keeping saltwater power poles steady through summer squalls. My father wired the original shore transformer before retiring.',
+        say: [          'Twelve years keeping saltwater poles steady through summer storms. My dad wired the original shore transformer before retiring.',
           'Dorian and Noor know I buy hot pastries every dawn after an overnight blackout shift.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild clamps hurt the coast?',
-        say: [          'Rolling brownouts knocked out refrigeration at the harbor clinic twice this month, ruining cold medicine families saved months to buy.',
-          'Regional bosses threatened to dock our crew bonuses for losses stolen right past our meters.'
+        say: [          'Brownouts knocked out the fridges at the harbor clinic twice this month, spoiling cold medicine families saved up for.',
+          'Regional bosses threatened to dock our bonuses for power stolen right past our meters.'
         ]
       },
       {
@@ -78,15 +78,15 @@ export const CREW = Object.freeze([
         when: { beforeBench: 'q6-electrolysis' },
         ask: 'What helps shut down the plating clamps safely?',
         say: [          'Pulling a live tap off salt water arcs wide enough to drop a lineman.',
-          'See what current actually drives inside the brine pools so we cut power cleanly and save the coastal lines.'
+          'Find out what that current is doing in the pools so we cut the line safely and save the grid.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-electrolysis' },
         ask: 'Are the coastal clinics back on steady power?',
-        say: [          'Green steady lamps across all four towns since dusk. The head nurse even radioed personally to thank the crew.',
-          'Thank you for keeping your cool beside wet wire.'
+        say: [          'Green lights across all four towns since dusk. The head nurse even called in to thank the crew herself.',
+          'Thanks for keeping your head around wet wire.'
         ]
       }
     ]
@@ -102,13 +102,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Marsh water makes every mistake twice as loud. Their clamps bit straight through rubber sleeves into live copper.'],
-        ['power poles bolted with mismatched metals are crumbling fast in salt mist. One bracket gave out under my boot Tuesday.'],
-        ['I test every power switch twice before clipping onto a cross-arm now.']
+        ['Marsh water makes every mistake twice as loud. Their clamps bit right through rubber sleeves into live copper.'],
+        ['Power poles bolted with mismatched metals rot fast in salt mist. One bracket gave out under my boot Tuesday.'],
+        ['I check every power switch twice before clipping onto a cross-arm now.']
       ],
       afterBench: {
         'q1-halves': [
-          ['Knowing which way electrons move between bolted metals saved us from swapping in the same bad brackets.']
+          ['Now that we know which metal wears down between those joints, we won’t put the same bad brackets back up.']
         ]
       }
     },
@@ -116,31 +116,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you start climbing wet power poles?',
-        say: [          'Started carrying coil drums behind Ilse’s father right out of trade school. Loved seeing town windows light up after a storm.',
-          'I have two small dogs waiting at home on the boardwalk; staying insulated means making it back to feed them.'
+        say: [          'I started carrying coil drums behind Ilse’s dad right out of trade school. Loved seeing town windows light back up after a storm.',
+          'I’ve got two little dogs waiting at home. Staying insulated means making it back to feed them.'
         ]
       },
       {
         id: 'impact',
         ask: 'How close did you come to getting hurt?',
-        say: [          'Last Tuesday a corroded steel strap snapped off an illegal clamp splice. My safety lanyard caught me three feet above salt water.',
-          'My hands shook so hard climbing down I could not unbuckle my helmet.'
+        say: [          'Last Tuesday a rusted steel strap snapped off an illegal splice. My safety lanyard caught me three feet above salt water.',
+          'My hands shook so hard climbing down I couldn’t unbuckle my helmet.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-halves' },
         ask: 'Why are the new power pole joints rotting so fast?',
-        say: [          'Wherever two different metals meet in salt air, one dissolves fast while the other stays bright.',
-          'Check what actually shifts between the two metal plates so we replace the weak brackets safely.'
+        say: [          'Wherever two different metals touch in salt air, one wears away fast while the other stays shiny.',
+          'Check what’s happening between the two plates so we replace the weak brackets safely.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-halves' },
         ask: 'Are the power poles safe to climb again?',
-        say: [          'Swapped every suspect joint on tower four before wind picked up. Felt solid under my climbing spikes today.',
-          'You looked out for the crew up on the poles.'
+        say: [          'I swapped every sketchy joint on tower four before the wind picked up. They held firm under my spikes today.',
+          'Thanks for looking out for the crew up on the poles.'
         ]
       }
     ]
@@ -156,13 +156,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['These pools glowed bright blue-green since I was a boy. Now half look pale as dishwater, stripped dry overnight.'],
-        ['Every iron wrench I fish out comes up plated in shiny red copper crust.'],
-        ['Someone bled our shared mineral pools dry without caring how the towns down-channel keep their salt works running.']
+        ['These pools glowed bright blue-green since I was a boy. Now half look pale as dishwater, stripped overnight.'],
+        ['Every iron wrench I fish out comes up coated in shiny red copper.'],
+        ['Someone drained our mineral pools without caring how towns down-channel keep their salt works going.']
       ],
       afterBench: {
         'q2-activity': [
-          ['Ranking which metals give up electrons first explained why my dropped steel tools coated in copper so fast.']
+          ['Your metal ranking explains why my dropped steel tools got coated in copper so fast.']
         ]
       }
     },
@@ -170,31 +170,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you watched these blue pools?',
-        say: [          'Twenty-eight summers. My grandmother showed me how sunlight turns copper-rich brine turquoise at noon.',
-          'Even when rain hides the dock, I know every stone wall board by the creak under my boots.'
+        say: [          'Twenty-eight summers. My grandma showed me how noon sun turns copper-rich brine turquoise.',
+          'Even when rain hides the dock, I know every board by the creak under my boots.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the copper theft change your work?',
         say: [          'I lost three tools ruined by thick crust and had to explain pale dead pools to inspectors who thought I misread my charts.',
-          'Seeing our clean pools tapped by an outside power line felt like watching someone steal your garden before harvest.'
+          'Seeing our pools tapped by an outside line felt like watching someone steal your garden before harvest.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-activity' },
         ask: 'Why do iron tools turn copper-coated in this water?',
-        say: [          'Local rumors insist the marsh grew magic mud that turns iron into copper overnight.',
-          'Compare pairs of metals cleanly so folks see the real metal swap happening inside the pools.'
+        say: [          'Rumors around here say the marsh grew magic mud that turns iron into copper overnight.',
+          'Test those metals side by side so people see what’s really happening in the pools.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-activity' },
         ask: 'Did the rumors finally settle down?',
-        say: [          'Even the boat hands stopped muttering about cursed iron once I showed them your ranking.',
-          'Appreciate you defending the honest truth about my pools.'
+        say: [          'Even the boat hands stopped muttering about cursed iron once I showed them your chart.',
+          'Thanks for clearing up the rumors about my pools.'
         ]
       }
     ]
@@ -210,13 +210,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['They snipped the connecting tubes across every backup battery tank on the same night. Whole station went dark in one blink.'],
-        ['Hospital radio lines sit right behind those backup cells. When they fail, doctors work under flashlight beams.'],
-        ['I kept soldering glass joints by hand, yet we need every half-cell rebuilt cleanly to hold charge again.']
+        ['They snipped the connecting tubes across every backup battery tank on the same night. The whole station went dark in one blink.'],
+        ['Hospital radio lines run off those backup tanks. When they fail, doctors work by flashlight.'],
+        ['I kept soldering glass joints by hand, but we need every tank rebuilt cleanly to hold charge again.']
       ],
       afterBench: {
         'q3-galvanic': [
-          ['Rebuilding a working chemical cell proved our backup tanks are ready for the next coastal storm.']
+          ['Getting a working tank back together proved our backups are ready for the next storm.']
         ]
       }
     },
@@ -224,30 +224,30 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why chemical backup batteries instead of diesel?',
-        say: [          'Diesel cargo boats get trapped out in fog for weeks here. Simple salt-bridge cells stay reliable through every hurricane season if left untouched.',
-          'I built my own first lantern battery with my uncle at eleven and never stopped tinkering.'
+        say: [          'Diesel boats get stuck out in fog for weeks here. Simple salt-bridge batteries last through every storm if you leave them alone.',
+          'I built my first lantern battery with my uncle at eleven and never stopped tinkering.'
         ]
       },
       {
         id: 'impact',
         ask: 'What stung most about the cut battery banks?',
-        say: [          'All that steady prep work undone in ten quiet minutes with a pair of wire snips.',
-          'My sister works night triage at the shore clinic. Hearing her describe flickering hallway lights broke my calm completely.'
+        say: [          'All that prep work undone in ten minutes with a pair of wire snips.',
+          'My sister works night shift at the shore clinic. Hearing her describe flickering hallway lights broke my heart.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-galvanic' },
         ask: 'What brings the dead backup cells back online?',
-        say: [          'Without intact salt bridges linking both half-cell beakers, current stops cold even with fresh metal electrodes standing inside.',
-          'Reconnect the working cell on your bench so we rebuild the station banks properly.'
+        say: [          'Without connecting tubes linking both jars, current stops dead even with fresh metal plates inside.',
+          'Get that test cell working again so we can rebuild the station banks.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-galvanic' },
         ask: 'Are the hospital backups holding steady?',
-        say: [          'Full green across all six tanks. My sister texted that even the storm test passed without a blink.',
+        say: [          'Green lights across all six tanks. My sister texted that even the storm test passed without a blink.',
           'You took a huge weight off my shoulders today.'
         ]
       }
@@ -264,13 +264,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I walk miles of slick boardwalk logging every meter dial by hand. Every voltage dropped on the exact same night.'],
-        ['They clipped cables overhead to skip right past my glass meters, leaving towns paying for stolen draw.'],
-        ['Families down the coast cannot afford inflated electric bills caused by hidden taps in the marsh.']
+        ['I walk miles of slick boardwalk logging every meter dial by hand. Every voltage dropped on the same night.'],
+        ['They clipped cables overhead to skip right past my meters, leaving towns paying for stolen power.'],
+        ['Families down the coast can’t afford inflated electric bills from hidden taps in the marsh.']
       ],
       afterBench: {
         'q4-potential': [
-          ['Testing which metal pairs produce the highest voltage caught the exact bypassed circuit robbing our line.']
+          ['Testing which metal pairs put out the strongest voltage caught the exact bypassed line draining us.']
         ]
       }
     },
@@ -278,31 +278,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How do you manage walking the whole marsh every week?',
-        say: [          'Good wool socks, sturdy boots, and a dry pocket notebook wrapped in wax cloth.',
-          'I know every fisherman sitting along the jetty by first name. Checking fair meters protects honest neighbors.'
+        say: [          'Good wool socks, sturdy boots, and a pocket notebook wrapped in wax cloth.',
+          'I know every fisherman on the jetty by first name. Accurate meters protect my neighbors.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the stolen taps affect town bills?',
-        say: [          'Automated billing split the missing marsh load across every coastal household. Retirees called our office crying over double charges.',
-          'I walked extra night miles hunting hidden wire because nobody should pay for power they never burned.'
+        say: [          'Auto-billing split the missing marsh load across every household. Retirees called our office crying over double bills.',
+          'I walked extra miles at night looking for hidden wire because nobody should pay for power they didn’t use.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-potential' },
         ask: 'How can I help pin down the missing voltage?',
-        say: [          'My field sheet disagrees with every suspect pair along the north dock.',
-          'Test which metal pairs build the strongest cell voltage so Ilse can clear the town billing dispute.'
+        say: [          'My field sheet doesn’t match any suspect pair along the north dock.',
+          'Check which metal pairs make the strongest voltage so Ilse can clear up the billing mess.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-potential' },
         ask: 'Did the towns get their bills corrected?',
-        say: [          'Credits posted this morning for every household on the coast. I walked past three porches smiling ear to ear.',
-          'Thank you for helping honest folk keep their lights on.'
+        say: [          'Refunds posted this morning for every household on the coast. I walked past three porches smiling ear to ear.',
+          'Thanks for helping everyone keep their lights on.'
         ]
       }
     ]
@@ -319,13 +319,13 @@ export const CREW = Object.freeze([
     task: 'brinewire-jaw',
     talk: {
       default: [
-        ['I caught two shadows clamping our poles last week. They chopped the steel jaw free and vanished straight into fog.'],
-        ['Our spare batteries sag mid-shift whenever load spikes. Knowing why keeps my patrol radio alive out on the dark boards.'],
-        ['I twisted an ankle chasing them on wet cedar planks, though I still saved a piece of their clamp jaw for evidence.']
+        ['I caught two shadows clamping our poles last week. They chopped the steel jaw free and disappeared into the fog.'],
+        ['Our spare batteries sag mid-shift whenever the load jumps. Knowing why keeps my radio working on the dark boards.'],
+        ['I twisted an ankle chasing them on wet planks, but I kept a piece of their clamp jaw.']
       ],
       afterBench: {
         'q5-load': [
-          ['Tracking how voltage fades as cells run kept my night radio singing clear till morning relief arrived.']
+          ['Checking how voltage fades as batteries drain kept my night radio clear till morning shift showed up.']
         ]
       }
     },
@@ -333,31 +333,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you walked night boardwalks?',
-        say: [          'Six years. I like fog rolling silent over the pools, just hearing gulls shift on the pilings.',
-          'Arun lends me a spare battery pack whenever gale warnings keep relief boats ashore.'
+        say: [          'Six years. I like fog rolling over the pools, just hearing gulls shift on the posts.',
+          'Arun lends me a spare battery pack whenever storms keep the relief boat ashore.'
         ]
       },
       {
         id: 'impact',
         ask: 'What happened during the chase?',
-        say: [          'They swung a bolt cutter fast, dropped half the clamp into the planks, and nearly ran me off the narrow edge.',
-          'Even scarier, my patrol radio faded halfway through calling Ilse because the drain pulled our station cells flat.'
+        say: [          'They swung a bolt cutter fast, dropped half the clamp on the planks, and nearly knocked me off the edge.',
+          'Worse, my radio died halfway through calling Ilse because the drain pulled our cells flat.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q5-load' },
         ask: 'Why did the backup radio batteries sag so fast?',
-        say: [          'They read healthy at sunset and droop dangerously low halfway through the shift.',
-          'Work out how changing concentrations affect cell voltage so I never lose radio contact out on the wet boards again.'
+        say: [          'They read fine at sunset and sag dangerously low halfway through the night.',
+          'Figure out why the voltage drops as a battery runs down so I don’t lose radio contact out here.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q5-load' },
         ask: 'How is your ankle and your radio?',
-        say: [          'Ankle’s wrapped tight and improving. Radio held crisp all night through wind and rain.',
-          'Appreciate you keeping watchmen connected out in the dark.'
+        say: [          'My ankle’s wrapped up and getting better. My radio held clear all night through the rain.',
+          'Thanks for keeping night watch connected out in the dark.'
         ]
       }
     ]
@@ -372,15 +372,15 @@ export const TASKS = Object.freeze({
     giver: 'brinewire-patrol',
     item: { label: 'Cut Clamp Jaw', kind: 'metal', pos: [-4.25, -1.75] },
     ask: [
-      'When that Fifth Guild crew bolted, one of them chopped their power clamp loose and dropped half of it.',
-      'It fell somewhere near the middle boardwalks. Could you grab it for me?'
+      'When that Fifth Guild crew ran off, one of them chopped their clamp loose and dropped half of it.',
+      'It fell near the middle boardwalks. Could you grab it for me?'
     ],
     remind: [
-      'Check near the middle boardwalks for a heavy steel clamp jaw with teeth.'
+      'Look near the middle boardwalks for a heavy steel clamp jaw with teeth.'
     ],
     thanks: [
-      'Look at the bright copper crusted right onto the steel teeth. They were using stolen power to plate copper from our pools.',
-      'I will hand this straight to the grid supervisor.'
+      'Look at the bright copper stuck right on the steel teeth. They were using stolen power to pull copper out of our pools.',
+      'I’ll take this straight to the grid supervisor.'
     ],
     note: {
       title: 'Brinewire · Night Patrol Report',

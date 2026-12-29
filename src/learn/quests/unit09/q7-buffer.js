@@ -95,7 +95,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['water', 'mix', 'same'] },
     predict: true,
     noTour: true,
-    prompt: 'If the same acid goes into water and into a mixture of acetic acid and acetate, which pH will change more?',
+    prompt: 'Predict: If the same acid goes into water and into a mixture of acetic acid and acetate, which pH will change more?',
     widget,
     table: phTable({
       pieces: ['water', 'mix', 'same'].map((id, i) => note(id, GUESS[id], { x: 24 + i * 40, y: 14 })),

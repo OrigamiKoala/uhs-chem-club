@@ -149,7 +149,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['lost', 'apart', 'other'] },
     // A PREDICT STAGE: the recorder is not on the table. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Where did the added heat go while the ice stayed at 0 °C?',
+    prompt: 'Predict: Where did the added heat go while the ice stayed at 0 °C?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

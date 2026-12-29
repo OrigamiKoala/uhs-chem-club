@@ -225,7 +225,7 @@ function makeSprite(THREE, w = 220, h = 64) {
   cvs.width = w * TEXT_RES; cvs.height = h * TEXT_RES;
   const tex = new THREE.CanvasTexture(cvs);
   tex.anisotropy = TEXT_ANISO;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, toneMapped: false });
   const sp = new THREE.Sprite(mat);
   sp.renderOrder = 22;
   sp.userData = { _cvs: cvs, _tex: tex, _key: '' };
@@ -262,10 +262,10 @@ function dressMicro(f, state, c) {
   const group = new THREE.Group();
   group.name = 'cell-micro';
   const cx = (box.x0 + box.x1) / 2;
-  const cy = box.y0 + f.size.h * (p.mode === 'agents' ? 0.36 : 0.44);
+  const cy = box.y0 + f.size.h * (p.mode === 'agents' ? 0.36 : p.mode === 'molecule' ? 0.56 : 0.50);
   const center = toPlate({ x: cx, y: cy });
   const root = new THREE.Group();
-  root.position.set(center.x, ground + 0.11, center.z);
+  root.position.set(center.x, ground + (p.mode === 'molecule' ? 0.08 : 0.095), center.z);
   group.add(root);
 
   const mat = (col, metal = 0.25, rough = 0.42) => {
@@ -299,15 +299,15 @@ function dressMicro(f, state, c) {
     const lSp = makeSprite(THREE, 200, 64);
     if (lSp) {
       drawSprite(lSp, p.leftSym || (p.mode === 'agents' ? 'Atom A' : 'Zn'), { border: '#e59b24' });
-      lSp.position.set(-dx, R + 0.045, 0.02);
-      lSp.scale.set(0.14, 0.045, 1);
+      lSp.position.set(-dx, R + 0.036, 0.02);
+      lSp.scale.set(0.125, 0.04, 1);
       root.add(lSp);
     }
     const rSp = makeSprite(THREE, 200, 64);
     if (rSp) {
       drawSprite(rSp, p.rightSym || (p.mode === 'agents' ? 'Atom B' : 'Cu²⁺'), { border: '#7cc4e8' });
-      rSp.position.set(dx, R + 0.045, 0.02);
-      rSp.scale.set(0.14, 0.045, 1);
+      rSp.position.set(dx, R + 0.036, 0.02);
+      rSp.scale.set(0.125, 0.04, 1);
       root.add(rSp);
     }
 
@@ -322,7 +322,7 @@ function dressMicro(f, state, c) {
       if (i === 0) {
         sp = makeSprite(THREE, 120, 56);
         if (sp) {
-          drawSprite(sp, p.eLabel || (nE > 1 ? `${nE} e⁻` : 'e⁻'), { bg: 'rgba(229,155,36,0.94)', border: '#fff1d0', color: '#0d0c0a', fontSize: 30 });
+          drawSprite(sp, p.eLabel || (nE > 1 ? `${nE} e⁻` : 'e⁻'), { bg: '#261b0b', border: '#e59b24', color: '#f6c25b', fontSize: 30 });
           sp.scale.set(0.09, 0.042, 1);
           root.add(sp);
         }
@@ -352,7 +352,7 @@ function dressMicro(f, state, c) {
     const preset = MOL_PRESETS[p.mol] || MOL_PRESETS.CO2;
     const molRoot = new THREE.Group();
     root.add(molRoot);
-    const M = Math.max(0.28, Math.min(0.46, span * 0.9));
+    const M = Math.max(0.24, Math.min(0.38, span * 0.72));
     const bondMat = mat('#8c8376', 0.3, 0.5);
     const pts = preset.atoms.map(a => new THREE.Vector3(a.pos[0] * M, a.pos[1] * M, a.pos[2] * M));
 
@@ -373,12 +373,12 @@ function dressMicro(f, state, c) {
       const sp = makeSprite(THREE, 176, 60);
       if (sp) {
         drawSprite(sp, `${a.sym} (${a.ox})`, {
-          bg: a.accent ? 'rgba(229,155,36,0.92)' : 'rgba(14,13,10,0.86)',
-          border: a.accent ? '#fff1d0' : '#8c8376',
-          color: a.accent ? '#0d0c0a' : '#f5ede0',
+          bg: a.accent ? '#261b0b' : 'rgba(14,13,10,0.90)',
+          border: a.accent ? '#e59b24' : '#8c8376',
+          color: a.accent ? '#f6c25b' : '#f5ede0',
           fontSize: 28
         });
-        sp.scale.set(0.11, 0.038, 1);
+        sp.scale.set(0.105, 0.036, 1);
         root.add(sp);
         labelNodes.push({ sp, local: pts[i].clone(), r });
       }

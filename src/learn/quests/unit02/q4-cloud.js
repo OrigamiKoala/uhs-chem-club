@@ -90,9 +90,13 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'A measurement can find where an atom\'s electron is at one moment, and a dot marks the place. Older pictures of the atom drew the electron circling the nucleus on a fixed ring.'
+      parts: [
+        { title: 'From Energy to Location', body: 'Bench 3 showed that hydrogen\'s electron sits only at fixed energy levels. Now we ask where around the nucleus (the atom\'s tiny positive center) that electron actually lives.' },
+        { title: 'Mapping Measurements', body: 'A measurement locates an electron at one moment and leaves a dot. Older pictures drew the electron circling on a fixed ring, while some shapes have lobes (rounded regions jutting out from the center).' }
+      ],
+      body: 'Older pictures drew an electron circling the nucleus on a fixed ring. Now we locate hydrogen\'s electron 500 times and mark each position with a dot.'
     },
-    prompt: 'Hydrogen\'s electron is located five hundred times: where do the dots land?',
+    prompt: 'Predict: If we locate hydrogen\'s electron five hundred times, what shape do the dots form?',
     widget,
     table: cloudTable({
       bounds: { w: 120, h: 66 },
@@ -118,8 +122,8 @@ export const STAGES = [
     }),
     hints: [
       'Read all three predictions before you pick one.',
-      'Think where the dots would land if the electron circled on a ring, and where they would land if it did not.',
-      'A prediction is not graded, so choose the one you think is most likely.'
+      'Think where the dots would land if the electron circled on a ring, and where they would land if it spread out around the center.',
+      'Compare a flat circular path with a three-dimensional region pulled inward by the positive nucleus.'
     ],
     check(state) {
       if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -143,10 +147,14 @@ export const STAGES = [
     const shapes = ['ring', 'disc', 'hollow', 'lobes'];
     return {
       title: 'Measuring the Cloud',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now test your prediction by collecting 500 measurements on the plate. Place each same-size film ring over the dots to see where the electron lands most often.'
+      },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}": in which region around the nucleus is hydrogen's electron found most often?`
+          ? `You predicted "${GUESS_LABEL[guess]}", so in which region around the nucleus is hydrogen's electron found most often?`
           : 'In which region around the nucleus is hydrogen\'s electron found most often?';
       },
       widget,
@@ -165,7 +173,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const f = filmRead(t, 'a');
-        if (f.fired < ENOUGH_SHOTS) return { ok: false, notYet: true, msg: 'Take more measurements first: a few dots do not show where most of them fall.' };
+        if (f.fired < ENOUGH_SHOTS) return { ok: false, notYet: true, msg: 'Take more measurements first. A few dots do not show where most of them fall.' };
         if (!f.shape) return { ok: false, notYet: true, msg: 'Place a film on the plate.' };
         const best = Math.max(...Object.keys(FILMS).map(k => catchOf(t, 'a', k)));
         if (f.caught === best) return { ok: true };
@@ -194,15 +202,19 @@ export const STAGES = [
       choice: { slot: 'ans', options: ['both', 'part', 'wave'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'Record single detections to watch individual electron hits, then switch the exposure up to 500 to see the overall pattern that builds up.'
+        parts: [
+          { title: 'A Higher-Energy Cloud', body: 'An orbital is the cloud map showing where an electron is likely to be found. The round level-1 cloud is called $1s$; now inspect the higher-energy round cloud called $2s$.' },
+          { title: 'Compare Both Scales', body: 'Take 1 measurement at a time to watch individual hits land, then set Measurements to 500 to see the spread-out ring pattern that builds up.' }
+        ],
+        body: 'Take 1 measurement and then 500 measurements on the $2s$ orbital (the higher-energy round cloud) to compare a single hit with the full pattern.'
       },
-      prompt: 'From single hits and the 500-detection pattern, how does an electron behave?',
+      prompt: 'From single hits and the 500-measurement pattern, how does an electron behave?',
       widget,
       table: cloudTable({
         bounds: { w: 136, h: 74 },
         layout: 'as-drawn',
         pieces: [
-          { id: 'both', kind: 'tile', label: 'Both particle & wave', at: { x: 118, y: 27 }, props: { choice: 'both' } },
+          { id: 'both', kind: 'tile', label: 'Both particle and wave', at: { x: 118, y: 27 }, props: { choice: 'both' } },
           { id: 'part', kind: 'tile', label: 'Only a particle', at: { x: 118, y: 46 }, props: { choice: 'part' } },
           { id: 'wave', kind: 'tile', label: 'Only a wave', at: { x: 118, y: 65 }, props: { choice: 'wave' } }
         ],
@@ -212,9 +224,9 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Press "Measure" at 1 detection to see a single dot land, then turn Exposure to 500 and press "Measure" again.',
-        'Notice that each individual measurement is a single localized point, while hundreds of measurements form concentric wave-like rings.',
-        'Pick the answer that covers both the single hits, like a particle, and the pattern of many hits, like a wave.'
+        'Press "Measure" at 1 measurement to see a single dot land, then turn Measurements to 500 and press "Measure" again.',
+        'Notice that each individual measurement is a single localized point, while hundreds of measurements form wave-like rings.',
+        'Think which kind of object lands at one sharp point, and which kind spreads into rings separated by empty gaps.'
       ],
       check(state) {
         const t = state.table;
@@ -241,8 +253,11 @@ export const STAGES = [
       title: 'Waves That Fit',
       briefing: {
         speaker: SPEAKER,
-        see: 'standing-ring',
-        body: 'An electron also behaves as a wave, and a wave wrapped around a ring reinforces itself only when crests land on crests after each lap. Otherwise crests meet troughs and the wave cancels out.'
+        parts: [
+          { title: 'Why Energy Levels Are Fixed', see: 'standing-ring', body: 'Why did Bench 3 allow only fixed energy levels? As a simplified model, picture an electron wave wrapped around a flat ring track: it reinforces only when crests meet crests after each lap.' },
+          { title: 'Measuring in Picometers', body: 'Atomic sizes and wavelengths here are measured in picometers ($1\\text{ pm} = 10^{-12}\\text{ m}$, one trillionth of a meter). Waves that do not fit evenly cancel out.' }
+        ],
+        body: 'As a simplified model, picture an electron wave wrapped around a ring track, reinforcing only when crests meet crests. Sizes here are in picometers ($1\\text{ pm} = 10^{-12}\\text{ m}$).'
       },
       prompt: 'Which wavelengths grow stronger on this ring and which grow weaker?',
       widget,
@@ -259,7 +274,7 @@ export const STAGES = [
       hints: [
         'Drag a wave onto the ring track and watch whether the 3D wave grows taller or shrinks away.',
         'Compare wavelengths that divide the track circumference into a whole number of waves with those that do not.',
-        'Waves that fit a whole number of times grow stronger; all others grow weaker and vanish.'
+        'Ask what happens after one full lap when a crest returns to meet a crest versus a trough.'
       ],
       check(state) {
         const t = state.table;
@@ -272,7 +287,7 @@ export const STAGES = [
       reward: {
         log: 'Only whole numbers of wavelengths grow stronger.',
         title: 'Standing Wave',
-        body: 'Only a whole number of wavelengths fits the ring and reinforces into a standing wave; any other wavelength cancels itself out.',
+        body: 'Only a whole number of wavelengths fits the ring as a standing wave, which explains why atoms allow only fixed energy levels.',
         model: {
           type: 'standing-wave',
           caption: 'A wave that does not fit cancels out; a whole number of wavelengths reinforces into a standing wave.'
@@ -285,14 +300,18 @@ export const STAGES = [
   (() => {
     const orbitals = ['1s', '2pz', '2s', '2px'];
     const cards = orbitals.map((o, i) => cloudCard(`sp${i + 1}`, `CLOUD ${'ABCD'[i]}`, { x: 13 + i * 20, y: 15 }, o, { extent: 12 }));
-    const v = viewFixture('view', { x: 106, y: 15 });
+    const v = viewFixture('view', { x: 106, y: 16 });
     return {
       title: 's and p Orbitals',
       briefing: {
         speaker: SPEAKER,
-        body: 'Not every orbital is round. While s orbitals are spherical, p orbitals have two opposite lobes separated by a flat empty plane (a node) through the nucleus.'
+        parts: [
+          { title: 'Shapes in Three Dimensions', body: 'In three dimensions, stable reinforcing waves (standing waves) create orbital shapes. While $s$ orbitals are round spheres, $p$ orbitals have two opposite lobes separated by a flat empty plane (a node) through the nucleus.' },
+          { title: 'Inspecting From All Sides', body: 'A two-lobed cloud can look round when viewed end-on. Use the View joystick to rotate every cloud before sorting it.' }
+        ],
+        body: 'Standing waves in three dimensions produce spherical $s$ orbitals and two-lobed $p$ orbitals separated by a flat empty plane (a node).'
       },
-      prompt: 'Which of these clouds are round s orbitals, and which are two-lobed p orbitals?',
+      prompt: 'Which of these clouds are round $s$ orbitals, and which are two-lobed $p$ orbitals?',
       widget,
       table: cloudTable({
         bounds: { w: 130, h: 70 },
@@ -338,9 +357,9 @@ export const STAGES = [
       title: 'd Orbitals',
       briefing: {
         speaker: SPEAKER,
-        body: 'Beyond s and p orbitals sit the five d orbitals: four of them have four lobes like a cloverleaf, and one has two lobes with a ring around its middle.'
+        body: 'Beyond one $s$ and three $p$ orbitals sit the five $d$ orbitals. Four have four lobes like a cloverleaf, and one has two lobes with a ring around its middle.'
       },
-      prompt: 'Rotate the clouds to tell the p orbital apart from the four d orbitals by shape.',
+      prompt: 'Which cloud is a $p$ orbital, which are four-lobed $d$ orbitals, and which is the ringed $d$ orbital?',
       widget,
       table: cloudTable({
         bounds: { w: 142, h: 76 },

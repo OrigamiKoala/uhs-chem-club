@@ -20,11 +20,11 @@ export const UNIT_10 = {
   brief: 'Explore oxidation-reduction reactions, galvanic cells, standard reduction potentials, and electrolysis across six benches.',
 
   quests: [
-    { id: 'q1-halves', title: 'Oxidation & Redox', line: 'The pylons are corroding; track electrons, oxidation numbers, and redox agents.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit10/q1-halves.js') },
-    { id: 'q2-activity', title: 'Balancing Redox', line: 'Balance half-reactions step by step in acidic and basic solution.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit10/q2-activity.js') },
+    { id: 'q1-halves', title: 'Oxidation & Redox', line: 'The pylons are corroding; track electrons, oxidation numbers, and redox agents.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q1-halves.js') },
+    { id: 'q2-activity', title: 'Balancing Redox', line: 'Balance half-reactions step by step in acidic and basic solution.', arena: 'bench', stageCount: 9, status: 'live', module: () => import('../quests/unit10/q2-activity.js') },
     { id: 'q3-galvanic', title: 'Activity & Galvanic Cells', line: 'Rank metals by reactivity and wire them into working galvanic cells.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit10/q3-galvanic.js') },
     { id: 'q4-potential', title: 'Cell Potential', line: 'Each marsh cell reads a different voltage; find what sets the voltage.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q4-potential.js') },
-    { id: 'q5-load', title: 'Nernst Equation', line: 'The marsh cells fade over a day; find what a cell does as it runs.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q5-load.js') },
+    { id: 'q5-load', title: 'Nernst Equation', line: 'The marsh cells fade over a day; find what a cell does as it runs.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit10/q5-load.js') },
     { id: 'q6-electrolysis', title: 'Electrolysis', line: 'Someone is driving current through the pools; find what it does.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q6-electrolysis.js') },
     { id: 'boss-clamp', title: 'The Clamp', line: 'The drain clamp holds five cells; test each of them using what you have learned.', arena: 'boss', stageCount: 5, status: 'live', module: () => import('../quests/unit10/boss-clamp.js') }
   ]

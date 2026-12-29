@@ -24,7 +24,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Frequency is c divided by wavelength: $\\frac{3.00 \\times 10^8\\,\\text{m}/s}{600 \\times 10^{-9}\\,\\text{m}}$ = $5.00 \\times 10^{14}\\,\\text{Hz}$. Forgetting to convert nanometres to metres is what gives the other figures."
+      "explanation": "Frequency is c divided by wavelength: $\\frac{3.00 \\times 10^8\\,\\text{m/s}}{600 \\times 10^{-9}\\,\\text{m}} = 5.00 \\times 10^{14}\\,\\text{Hz}$. Forgetting to convert nanometers to meters is what gives the other figures."
     },
     {
       "id": "q1-wave#1",
@@ -124,7 +124,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "A photon's energy is Planck's constant times its frequency: ($6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$)($6.0 \\times 10^{14}\\,\\text{s}$^-1) = $4.0 \\times 10^{-19}\\,\\text{J}$. Dividing instead of multiplying gives the other figures."
+      "explanation": "A photon's energy is Planck's constant times its frequency: $(6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s})(6.0 \\times 10^{14}\\,\\text{s}^{-1}) = 4.0 \\times 10^{-19}\\,\\text{J}$. Dividing instead of multiplying gives the other figures."
     },
     {
       "id": "q2-photon#1",
@@ -179,7 +179,7 @@
     {
       "id": "q2-photon#3",
       "quest": "q2-photon",
-      "question": "Metal X has a lower work function than metal Y. Compared with Y, metal X has:",
+      "question": "Metal X has a lower work function than metal Y. How does metal X's threshold frequency compare with Y's?",
       "options": [
         {
           "id": "a",
@@ -499,7 +499,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "l sets the shape: 0 for s, 1 for p, 2 for d. n sets the size and energy, ml the orientation and ms the direction of spin."
+      "explanation": "l sets the shape: $0$ for $s$, $1$ for $p$, $2$ for $d$. $n$ sets the size and energy, $m_\\ell$ the orientation, and $m_s$ the direction of spin."
     },
     {
       "id": "q5-numbers#1",
@@ -524,7 +524,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "For d, l = 2, so ml takes the values -2, -1, 0, +1 and +2: five orbitals, which hold ten electrons between them."
+      "explanation": "For $d$, $\\ell = 2$, so $m_\\ell$ takes the values $-2, -1, 0, +1$, and $+2$: five orbitals, which hold ten electrons between them."
     },
     {
       "id": "q5-numbers#2",
@@ -574,7 +574,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "A shell holds 2n² electrons. For n = 4 that is 2 x 16 = 32."
+      "explanation": "A shell holds $2n^2$ electrons. For $n = 4$ that is $2 \\times 16 = 32$."
     },
     {
       "id": "q5-numbers#4",
@@ -624,7 +624,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Oxygen has 8 electrons. They fill 1s (2), then 2s (2), leaving 4 for the 2p row."
+      "explanation": "Oxygen has 8 electrons. They fill $1s$ (2), then $2s$ (2), leaving 4 for the $2p$ subshell."
     },
     {
       "id": "q6-filling#1",
@@ -654,7 +654,7 @@
     {
       "id": "q6-filling#2",
       "quest": "q6-filling",
-      "question": "Which row does potassium's nineteenth electron go into?",
+      "question": "Which subshell does potassium's nineteenth electron go into?",
       "options": [
         {
           "id": "a",
@@ -733,7 +733,7 @@
       "options": [
         {
           "id": "a",
-          "label": "The number of electrons in that row"
+          "label": "The number of electrons in that subshell"
         },
         {
           "id": "b",
@@ -749,7 +749,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Peak height is proportional to the number of electrons removed at that binding energy, which is the number in that row. Position gives the binding energy."
+      "explanation": "Peak height is proportional to the number of electrons removed at that binding energy, which is the number in that subshell. Position gives the binding energy."
     },
     {
       "id": "q7-pes#1",
@@ -849,7 +849,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "In the same shell a p row is held a little less tightly than the s row, so its peak sits closer to the low-energy end."
+      "explanation": "In the same shell a $p$ subshell is held a little less tightly than the $s$ subshell, so its peak sits closer to the low-energy end."
     },
     {
       "id": "q8-trends#0",
@@ -904,7 +904,7 @@
     {
       "id": "q8-trends#2",
       "quest": "q8-trends",
-      "question": "Which of these costs the most energy to strip one electron from?",
+      "question": "Which of these costs the most energy to remove one electron from?",
       "options": [
         {
           "id": "a",
@@ -929,7 +929,7 @@
     {
       "id": "q8-trends#3",
       "quest": "q8-trends",
-      "question": "A sodium atom loses its outer electron and becomes Na+. How does its size change?",
+      "question": "A sodium atom loses its outer electron and becomes $\\ce{Na+}$. How does its size change?",
       "options": [
         {
           "id": "a",
@@ -954,7 +954,7 @@
     {
       "id": "q8-trends#4",
       "quest": "q8-trends",
-      "question": "A chlorine atom gains an electron and becomes Cl-. How does its size change?",
+      "question": "A chlorine atom gains an electron and becomes $\\ce{Cl-}$. How does its size change?",
       "options": [
         {
           "id": "a",
@@ -979,7 +979,7 @@
     {
       "id": "q9-absorb#0",
       "quest": "q9-absorb",
-      "question": "A solution of potassium permanganate looks purple. Which colour of light does it absorb most strongly?",
+      "question": "A solution of potassium permanganate looks purple. Which color of light does it absorb most strongly?",
       "options": [
         {
           "id": "a",
@@ -999,7 +999,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "A solution looks the complementary colour of the light it absorbs. Purple is the complement of green, and permanganate takes in light near 525 nm, which is green."
+      "explanation": "A solution looks the complementary color of the light it absorbs. Purple is the complement of green, and permanganate absorbs light near 525 nm, which is green."
     },
     {
       "id": "q9-absorb#1",
@@ -1104,23 +1104,23 @@
     {
       "id": "boss-eater#0",
       "quest": "boss-eater",
-      "question": "Which electronic transition in a hydrogen atom emits a photon in the visible Balmer series?",
+      "question": "Which electron transition in a hydrogen atom emits a photon of visible light?",
       "options": [
         {
           "id": "a",
-          "label": "n = 3 to n = 2"
+          "label": "$n = 3$ to $n = 2$"
         },
         {
           "id": "b",
-          "label": "n = 1 to n = 2"
+          "label": "$n = 1$ to $n = 2$"
         },
         {
           "id": "c",
-          "label": "n = 4 to n = 1"
+          "label": "$n = 4$ to $n = 1$"
         }
       ],
       "answer": "a",
-      "explanation": "The Balmer series consists of transitions ending at n = 2, producing visible light such as the red 656 nm line from n = 3 to n = 2."
+      "explanation": "Visible hydrogen lines end at $n = 2$, such as the red $656\\text{ nm}$ line from $n = 3$ to $n = 2$."
     },
     {
       "id": "boss-eater#3",
@@ -1141,7 +1141,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "A greater nuclear charge exerts a stronger Coulombic attraction on core electrons, requiring more energy to eject them."
+      "explanation": "A greater nuclear charge exerts a stronger electrical attraction on inner electrons, requiring more energy to remove them."
     },
     {
       "id": "q6-filling#5",
@@ -1521,14 +1521,14 @@
             "explain": "KE = $7.95 \\times 10^{-19}$ - $3.20 \\times 10^{-19}$ = $4.75 \\times 10^{-19}\\,\\text{J}$."
           },
           {
-            "say": "What is the electron's speed? Use KE = ½mv².",
+            "say": "What is the electron's speed? Use $KE = \\frac{1}{2}mv^2$.",
             "kind": "number",
             "answer": 1021000,
             "calc": "Math.sqrt(2*4.751e-19/9.109e-31)",
             "unit": "m/s",
             "tol": 0.015,
-            "hint": "Rearrange to v = $\\sqrt{\\frac{2 KE}{m}}$.",
-            "explain": "v = $\\sqrt{\\frac{2 \\times 4.75 \\times 10^{-19}}{9.109 \\times 10^{-31}}}$ = $1.02 \\times 10^6\\,\\text{m/s}$."
+            "hint": "Rearrange to $v = \\sqrt{\\frac{2KE}{m}}$.",
+            "explain": "$v = \\sqrt{\\frac{2 \\times 4.75 \\times 10^{-19}}{9.109 \\times 10^{-31}}} = 1.02 \\times 10^6\\,\\text{m/s}$."
           },
           {
             "say": "The lamp is made twice as bright. What happens to each electron's speed?",
@@ -1925,7 +1925,7 @@
           "options": [
             {
               "id": "a",
-              "label": "Aluminium"
+              "label": "Aluminum"
             },
             {
               "id": "b",
@@ -1946,7 +1946,7 @@
         {
           "id": "q7-pes#b2",
           "quest": "q7-pes",
-          "question": "Sodium's 1s electrons need over 1000 eV to remove, but its 3s electron needs about 5 eV. Why such a difference?",
+          "question": "Sodium's $1s$ electrons need about $104\\text{ MJ/mol}$ to remove, while its $3s$ electron needs about $0.50\\text{ MJ/mol}$. Why such a difference?",
           "options": [
             {
               "id": "a",
@@ -2045,7 +2045,7 @@
             "unit": "J",
             "tol": 0.02,
             "hint": "Convert 1.01 MJ to joules (1 MJ = $10^{6}$ J), then divide by Avogadro's number.",
-            "explain": "$\\frac{1.01 \\times 10^6\\,\\text{J/\\text{mol}}}{6.022 \\times 10^{23}\\,\\text{atoms/\\text{mol}}}$ = $1.68 \\times 10^{-18}\\,\\text{J}$ per atom."
+            "explain": "$\\frac{1.01 \\times 10^6\\,\\text{J/mol}}{6.022 \\times 10^{23}\\,\\text{atoms/mol}} = 1.68 \\times 10^{-18}\\,\\text{J}$ per atom."
           },
           {
             "say": "In the spectrum of sulfur (Z = 16), where would the 1s peak appear compared to phosphorus (Z = 15)?",
@@ -2066,7 +2066,7 @@
             ],
             "answer": "a",
             "hint": "Sulfur has 16 protons in its nucleus, while phosphorus has only 15.",
-            "explain": "With 16 protons, sulfur exerts a stronger Coulombic attraction on its 1s electrons than phosphorus does, shifting the 1s peak to a higher binding energy (around 247 MJ/mol)."
+            "explain": "With 16 protons, sulfur exerts a stronger electrical attraction on its $1s$ electrons than phosphorus does, shifting the $1s$ peak to a higher binding energy (around $247\\text{ MJ/mol}$)."
           }
         ],
         "finish": "Photoelectron spectroscopy reads subshells by distance and shielding: higher binding energy means closer to the nucleus, and peak height counts the electrons."
@@ -2077,7 +2077,7 @@
         {
           "id": "q8-trends#b1",
           "quest": "q8-trends",
-          "question": "Which of lithium, sodium and potassium has the highest first ionisation energy?",
+          "question": "Which of lithium, sodium, and potassium has the highest first ionization energy?",
           "options": [
             {
               "id": "a",
@@ -2132,7 +2132,7 @@
         "setup": "Treat the 10 core electrons of Na, Mg and Cl as shielding the valence electrons completely.",
         "steps": [
           {
-            "say": "What is the effective nuclear charge on a valence electron of Na (Z = 11)? Use Zeff = Z − core electrons.",
+            "say": "What is the effective nuclear charge on a valence electron of Na ($Z = 11$)? Use $Z_{\\text{eff}} = Z - \\text{core electrons}$.",
             "kind": "number",
             "answer": 1,
             "calc": "11-10",
@@ -2174,7 +2174,7 @@
             ],
             "answer": "a",
             "hint": "Compare 1, 2 and 7.",
-            "explain": "A larger Zeff pulls the valence shell inward, so atomic radius falls and ionization energy rises from Na to Cl."
+            "explain": "A larger $Z_{\\text{eff}}$ pulls the valence shell inward, so atomic radius falls and ionization energy rises from Na to Cl."
           }
         ],
         "finish": "Zeff rises across a period because protons are added while the core shielding stays the same, so atoms get smaller and hold their electrons more tightly."
@@ -2289,7 +2289,7 @@
             "calc": "0.015*0.0100",
             "unit": "mol",
             "tol": 0.01,
-            "hint": "Moles = concentration x volume in litres.",
+            "hint": "Moles = concentration × volume in liters.",
             "explain": "0.015 mol/L x 0.0100 L = $1.5 \\times 10^{-4}$ mol. Diluting does not change the moles."
           }
         ],
@@ -2326,7 +2326,7 @@
         {
           "id": "q10-wavefunctions#b2",
           "quest": "q10-wavefunctions",
-          "question": "What is the physical meaning of squaring the wavefunction, |ψ|²?",
+          "question": "What is the physical meaning of squaring the wavefunction, $|\\psi|^2$?",
           "options": [
             {
               "id": "a",
@@ -2346,7 +2346,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "According to the Born interpretation of quantum mechanics, |ψ|² gives the probability density of finding the electron per unit volume."
+          "explanation": "Squaring the wavefunction gives the probability density of finding the electron at each point in space."
         }
       ]
     },

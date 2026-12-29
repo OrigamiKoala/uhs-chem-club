@@ -15,6 +15,7 @@ import { planDomains, RIG_MOLECULES, angleBetween } from '../learn/engine/vsepr.
 import { COLOR } from '../learn/engine/model-parts-ligar.js';
 import { session } from '../session.js';
 import { tierManager } from '../three/tier.js';
+import { renderMath } from './math.js';
 
 const RADIUS = { H: 0.25, C: 0.38, N: 0.36, O: 0.34, F: 0.30, B: 0.36, S: 0.44, Cl: 0.44, P: 0.42, Xe: 0.46 };
 const dim = el => RADIUS[el] || 0.34;
@@ -149,7 +150,7 @@ export function mountShapeExplainer(host, spec) {
 
   const cap = document.createElement('div');
   cap.className = 'lq-model-caption';
-  cap.textContent = spec.caption || `${mol.label} · ${baseAngleText}`;
+  cap.innerHTML = renderMath(spec.caption || `${mol.label} · ${baseAngleText}`);
   wrap.appendChild(cap);
   host.appendChild(wrap);
 

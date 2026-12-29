@@ -125,7 +125,7 @@ export const STAGES = [
     title: 'Which Two Leave',
     choice: { slot: 'guess', options: ['g-3d', 'g-4s', 'g-one'] },
     predict: true,
-    prompt: 'When iron loses two electrons to become $\\ce{Fe^{2+}}$, which two leave?',
+    prompt: 'Predict: When iron loses two electrons to become $\\ce{Fe^{2+}}$, which two leave?',
     widget,
     table: lodeTable({
       layout: 'as-drawn',

@@ -31,7 +31,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { atomTable, piecesIn, needleReading } from '../../table/kits/atoms.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 /**
  * When each withheld word is earned. Everything the first three benches taught
@@ -146,6 +146,16 @@ export const STAGES = [
     title: 'Three Numbers Off One Atom',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Beyond Atomic Number',
+          body: 'You learned that protons set the element and outer electrons set how it reacts. Neutrons do not change the element, but they do add mass, so copy Sample A onto the builder.'
+        },
+        {
+          title: 'Mass Number',
+          body: 'Each proton and each neutron has a mass of about $1\\text{ u}$, while electrons weigh almost nothing. The mass counter adds protons and neutrons together to give the mass number.'
+        }
+      ],
       body: 'The mass counter adds 1 for each proton and each neutron. The protons and neutrons together are the atom\'s mass number.'
     },
     prompt: 'Which particles, and how many of each, make up Sample A?',
@@ -186,6 +196,20 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     title: 'Read the Label',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'From Open Atoms to Labels',
+          body: 'An atom\'s label gives its atomic number (protons) and mass number (protons plus neutrons). On open Sample A, 3 protons and 4 neutrons make mass number 7.'
+        },
+        {
+          title: 'Finding Neutrons',
+          body: 'Subtract atomic number from mass number to find the neutrons. Because Label B says charge 0, place as many electrons as protons to keep the atom neutral.'
+        }
+      ],
+      body: 'An atom\'s label gives its atomic number (protons) and mass number (protons plus neutrons). Subtract atomic number from mass number to find the neutrons.'
+    },
     prompt: 'What is inside sealed Sample B, from its label?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
@@ -231,6 +255,16 @@ export const STAGES = [
     title: 'Which Ones React Alike',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'What Isotopes Are',
+          body: 'Lithium-7 and lithium-6 both have 3 protons, so both are lithium with different neutron counts. Atoms of one element with different numbers of neutrons are isotopes.'
+        },
+        {
+          title: 'What Controls Reactions',
+          body: 'Reactions involve only electrons, and a neutral atom has as many electrons as protons. Sort these four neutral samples by whether they react like Sample A.'
+        }
+      ],
       body: 'Atoms of one element with different numbers of neutrons are isotopes. Reactions involve only electrons, and a neutral atom has as many electrons as protons.'
     },
     prompt: 'Which samples react the same way as Sample A?',
@@ -263,13 +297,15 @@ export const STAGES = [
       for (const id of ids) if (!['same', 'other'].includes(where(id))) return { ok: false, notYet: true, msg: `${labels[id]} has no tray yet.` };
       const ref = spec(t.pieces.ref);
       const outer = id => {
-        const r = spec(t.pieces[id]).rings;
+        const r = t.pieces[id].props.rings;
         return r ? r[r.length - 1] : spec(t.pieces[id]).p;
       };
       for (const id of ids) {
         const alike = spec(t.pieces[id]).p === ref.p;
         if ((where(id) === 'same') !== alike) {
-          return { ok: false, msg: `${labels[id]} has ${spec(t.pieces[id]).p} protons (${outer(id)} outer electrons); Sample A has ${ref.p} protons (${outer('ref')} outer electrons).` };
+          const ao = outer(id);
+          const ro = outer('ref');
+          return { ok: false, msg: ao === ro ? `${labels[id]} has ${ao} outer electrons, the same as Sample A.` : `${labels[id]} has ${ao} outer electrons, while Sample A has ${ro}.` };
         }
       }
       return { ok: true };
@@ -286,6 +322,16 @@ export const STAGES = [
     title: 'The Meter Is Not on Zero',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'From Neutral Atoms to Ions',
+          body: 'So far every atom on this bench had zero charge because its electrons matched its protons. In reactions, atoms can lose or gain electrons, which changes that balance.'
+        },
+        {
+          title: 'What an Ion Is',
+          body: 'An atom whose electrons do not equal its protons carries an electric charge and is called an ion. Read Label B and the charge meter on Sample B to build it.'
+        }
+      ],
       body: 'An atom whose electrons do not equal its protons has a charge and is called an ion.'
     },
     prompt: 'How many protons and electrons does the sealed ion hold?',
@@ -333,8 +379,22 @@ export const STAGES = [
     title: 'Lose the Outer Shell',
     briefing: {
       speaker: SPEAKER,
-      see: 'ions-form',
-      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The valence-shell indicator lights when the outermost shell that holds electrons is full, and each green line is as thick as the charge pulling its electron in: the nucleus\'s charge less the electrons on the shells inside.'
+      parts: [
+        {
+          title: 'Cations and Anions',
+          see: 'ions-form',
+          body: 'An atom that loses electrons becomes a positive ion called a cation. One that gains electrons becomes a negative ion called an anion.'
+        },
+        {
+          title: 'Pull and Shielding',
+          body: 'The positive nucleus attracts every electron, and a thicker green line shows a stronger attraction. Electrons in inner shells repel the outer ones, canceling part of that pull.'
+        },
+        {
+          title: 'Magnesium\'s Shells',
+          body: 'Magnesium has 12 protons and 10 inner electrons, so its two outer electrons feel only a $+2$ pull while the shell beneath feels $+10$. The indicator lights when the outer shell is full.'
+        }
+      ],
+      body: 'An atom that loses electrons becomes a positive cation, and one that gains electrons becomes a negative anion. Inner electrons shield outer ones, weakening the nucleus\'s pull.'
     },
     prompt: 'What ion does magnesium form when it loses its valence electrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -383,6 +443,20 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   {
     title: 'Fill It Past Neutral',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Gaining Electrons',
+          body: 'Magnesium lost its two weakly held outer electrons to become a cation, $\\ce{Mg^{2+}}$ (the superscript $2+$ means $+2$ charge). Chlorine has 17 protons and 10 inner electrons.'
+        },
+        {
+          title: 'A Strong Outer Pull',
+          body: 'Because chlorine\'s outer shell feels a strong $+7$ pull, compare its 7 outer electrons with a full shell of 8. Add electrons until the outer shell is full.'
+        }
+      ],
+      body: 'Chlorine has 17 protons and 10 inner electrons, giving a strong $+7$ pull on its outer shell. Add electrons until the outer shell is full.'
+    },
     prompt: 'What ion does chlorine form when its outer shell fills?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
@@ -423,7 +497,7 @@ export const STAGES = [
     reward: {
       log: 'Chlorine loaded 2 / 8 / 8. Charge -1.',
       title: 'Anions',
-      body: 'One more electron fills chlorine\'s outer shell and leaves $\\ce{Cl-}$, with a charge of $-1$: an anion.'
+      body: 'One more electron fills chlorine\'s outer shell and leaves $\\ce{Cl-}$, a negative ion called an anion with charge $-1$.'
     }
   },
 
@@ -432,9 +506,19 @@ export const STAGES = [
     title: 'Cancel The Charges',
     briefing: {
       speaker: SPEAKER,
-      body: 'Chlorine\'s $-1$ ion is called chloride, $\\ce{Cl-}$. The pad\'s charge meter adds up the charges of every ion card on the pad.'
+      parts: [
+        {
+          title: 'Joining Positive and Negative Ions',
+          body: 'You just formed magnesium cations ($\\ce{Mg^{2+}}$) and chloride anions ($\\ce{Cl-}$, the name for chlorine\'s $-1$ ion). Opposite charges attract, so these ions group together.'
+        },
+        {
+          title: 'Zero Overall Charge',
+          body: 'In bulk matter, positive and negative charges cancel to zero overall. Drag ions onto the pad to make the smallest group whose charge meter reads zero.'
+        }
+      ],
+      body: 'Chlorine\'s $-1$ ion is called chloride, $\\ce{Cl-}$. Combine $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ into the smallest group with zero overall charge.'
     },
-    prompt: 'How many magnesium ions and chloride ions make a group with no charge?',
+    prompt: 'How many magnesium ions and chloride ions make the smallest neutral group?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(104, 56),
@@ -471,7 +555,69 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   {
+    title: 'Balance Another Compound',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'When Neither Ion Is ±1',
+          body: 'Magnesium ($+2$) and chloride ($-1$) balanced easily with one $\\ce{Mg^{2+}}$ and two $\\ce{Cl-}$. What if neither ion has a charge of $+1$ or $-1$?'
+        },
+        {
+          title: 'Aluminum and Oxide',
+          body: 'Aluminum forms a $+3$ cation ($\\ce{Al^{3+}}$), and oxygen forms a $-2$ anion called oxide ($\\ce{O^{2-}}$). Find the smallest neutral group.'
+        }
+      ],
+      body: 'Aluminum forms $\\ce{Al^{3+}}$ and oxygen forms oxide, $\\ce{O^{2-}}$. Combine them into the smallest group with zero overall charge.'
+    },
+    prompt: 'How many aluminum ions and oxide ions make the smallest neutral group?',
+    widget: { type: 'table', label: 'The bench' },
+    table: atomTable({
+      ...fit(104, 56),
+      pieces: [
+        ...[9, 19, 29, 39].map((x, i) => ({ id: `a${i + 1}`, kind: 'ion', label: 'Al³⁺', at: { x, y: 10 }, props: { el: 'Al', charge: 3 } })),
+        ...[54, 64, 74, 84, 94].map((x, i) => ({ id: `b${i + 1}`, kind: 'ion', label: 'O²⁻', at: { x, y: 10 }, props: { el: 'O', charge: -2 } }))
+      ],
+      zones: { trays: [trayAt('pad', 'Pad', 77, 38, 48, 28)] },
+      fixtures: [{ id: 'needle', kind: 'needle', label: 'Pad charge', at: { x: 26, y: 38 }, size: { w: 46, h: 28 }, noRun: true, props: { zones: ['tray:pad'], range: 6 } }],
+      opts: { atom3d: false }
+    }),
+    hints: [
+      'Drag $\\ce{Al^{3+}}$ and $\\ce{O^{2-}}$ ions onto the pad and watch the Pad charge meter.',
+      'Each $\\ce{Al^{3+}}$ adds $+3$ and each $\\ce{O^{2-}}$ adds $-2$, so find the smallest total both can hit.',
+      'Match the total positive charge and total negative charge so they cancel to zero.'
+    ],
+    check(state) {
+      const t = state.table;
+      const al = piecesIn(t, 'tray:pad').filter(p => p.props.el === 'Al').length;
+      const ox = piecesIn(t, 'tray:pad').filter(p => p.props.el === 'O').length;
+      if (al === 0 && ox === 0) return { ok: false, notYet: true, msg: 'The pad is still empty. Drag ions onto it.' };
+      if (al === 0 || ox === 0) return { ok: false, msg: 'The pad holds only one kind of ion, so its charge cannot reach 0.' };
+      const net = needleReading(t, 'needle');
+      if (net !== 0) return { ok: false, msg: `The pad reads ${net > 0 ? '+' : '-'}${Math.abs(net)}.` };
+      if (al !== 2 || ox !== 3) return { ok: false, msg: 'That combination balances, and a smaller one does too.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Two $\\ce{Al^{3+}}$ to three $\\ce{O^{2-}}$. Charge zero.',
+      title: 'Simplest Neutral Ratio',
+      body: 'Two $\\ce{Al^{3+}}$ ($+6$) balance three $\\ce{O^{2-}}$ ($-6$) to zero, giving $\\ce{Al2O3}$. Ions always combine in the simplest whole-number ratio that cancels charge.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 9 */
+  {
     title: 'File Them All',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Three Numbers Together',
+          body: 'You now know all three quantities that identify an atom or ion: protons, neutrons, and charge. Compare protons, neutrons, and charge against Sample A to classify each sample.'
+        }
+      ],
+      body: 'Compare protons, neutrons, and charge against Sample A to tell whether each sample is identical, an isotope, an ion, or a different element.'
+    },
     prompt: 'How does each sample differ from Sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
@@ -562,6 +708,7 @@ export const SOLUTIONS = [
   moveAll(['e11', 'e12'], 'tray:src'),
   [to('e18', 'tray:sh3')],
   [to('a1', 'tray:pad'), to('b1', 'tray:pad'), to('b2', 'tray:pad')],
+  [to('a1', 'tray:pad'), to('a2', 'tray:pad'), to('b1', 'tray:pad'), to('b2', 'tray:pad'), to('b3', 'tray:pad')],
   [to('n1', 'tray:heavy'), to('n2', 'tray:charged'), to('n3', 'tray:other'), to('n4', 'tray:match')]
 ];
 
@@ -574,6 +721,7 @@ export const MISSES = [
   [to('e11', 'tray:src')],
   moveAll(['e18', 'e19'], 'tray:sh3'),
   [to('a1', 'tray:pad'), to('a2', 'tray:pad'), to('b1', 'tray:pad'), to('b2', 'tray:pad'), to('b3', 'tray:pad'), to('b4', 'tray:pad')],
+  [to('a1', 'tray:pad'), to('b1', 'tray:pad')],
   [to('n1', 'tray:heavy'), to('n2', 'tray:match'), to('n3', 'tray:other'), to('n4', 'tray:match')]
 ];
 

@@ -40,8 +40,10 @@ import { predictStage, testPrompt, verdictLine } from './_ligar.js';
 export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
-  { term: /\bsigma\b|\bpi bonds?\b|\bpi\b/i, introducedAt: 4 },
+  { term: /\bsigma\b|\bpi bonds?\b|\bpi\b/i, introducedAt: 6 },
+  { term: /\bsp[2²](?!\w)/i, introducedAt: 4 },
   { term: /\bsp[3³](?!\w)/i, introducedAt: 3 },
+  { term: /\bsp\b(?!\w)/i, introducedAt: 5 },
   { term: /\bhybrid(?:s|i[sz]ation|i[sz]ed)?\b/i, introducedAt: 3 }
 ];
 
@@ -117,14 +119,28 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Carbon as It Stands',
-    briefing: { speaker: SPEAKER, parts: [{ title: 'Orbitals', see: 'orbital-shapes', body: 'An orbital is the region around a nucleus where an electron is likely to be found, and it holds at most two electrons. An s orbital is a sphere; a p orbital has two lobes on opposite sides of the nucleus.' }, { title: 'Carbon', body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' }], body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
-    prompt: 'How many hydrogen atoms can carbon bond with using its unmixed s and p orbitals?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Outer-Shell Orbitals',
+          see: 'orbital-shapes',
+          body: 'Methane ($\\ce{CH4}$) has four identical bonds at $109.5^\\circ$. Inside shell 2 (carbon\'s outer shell), electrons sit in orbitals: one spherical $2s$ orbital and three dumbbell-shaped $2p$ orbitals at $90^\\circ$ along $x$, $y$, and $z$.'
+        },
+        {
+          title: 'Carbon\'s Electrons',
+          body: 'In a lone carbon atom, two electrons fill the lower-energy $2s$ orbital and two sit singly in two of the $2p$ orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.'
+        }
+      ],
+      body: 'Carbon\'s four valence electrons sit as a pair in $2s$ and one each in two $2p$ orbitals. A covalent bond forms when two orbitals holding one electron each overlap.'
+    },
+    prompt: 'Predict: Keeping carbon\'s $s$ and $p$ orbitals separate (unmixed), how many bonds to hydrogen can it form?',
     cards: GUESSES,
     preview: 'c-orbitals',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Count how many of carbon\'s orbitals hold exactly one electron.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'A covalent bond needs one unpaired electron from each overlapping orbital.',
+      'Count how many of carbon\'s unmixed $2s$ and $2p$ orbitals hold exactly one electron.',
+      'Think about whether a full orbital (2 electrons) or an empty orbital (0 electrons) can pair with hydrogen\'s single electron.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -135,8 +151,12 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     title: 'The Puzzle',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Test your prediction by dragging hydrogen atoms onto carbon\'s unmixed orbitals. Remember, each orbital must hold one electron to form a covalent bond.'
+    },
     get prompt() {
-      return testPrompt(QUEST_KEY, GUESSES, 'drag hydrogen atoms onto carbon\'s unmixed orbitals to see how many bonds form.');
+      return testPrompt(QUEST_KEY, GUESSES, 'how many bonds to hydrogen form on carbon\'s unmixed orbitals?');
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
@@ -176,8 +196,21 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'C', size: { w: 92, h: 48 }, bowlH: 30 });
     return {
       title: 'Four Hybrids',
-      briefing: { speaker: SPEAKER, body: 'An atom\'s orbitals can mix into the same number of identical new orbitals, called hybrid orbitals. The mixer tray mixes whatever orbitals you put in it.' },
-      prompt: 'How many of carbon\'s orbitals must mix to make four identical orbitals for $\\ce{CH4}$?',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          {
+            title: 'Mixing Orbitals',
+            body: 'Because unmixed $s$ and $p$ (atomic) orbitals formed only two bonds at $90^\\circ$, atoms mix them into identical new hybrid orbitals. Mixing $n$ atomic orbitals always produces $n$ hybrid orbitals pointing to the VSEPR positions.'
+          },
+          {
+            title: 'Using the Mixer',
+            body: 'Always include the lowest-energy $s$ orbital first. Drag orbitals into the mixer tray and press "Mix" to match methane\'s four electron domains (no bonding needed here).'
+          }
+        ],
+        body: 'An atom\'s orbitals mix into the same number of identical hybrid orbitals, one for each electron domain (single bond or lone pair). Drag orbitals into the mixer and press "Mix".'
+      },
+      prompt: 'Which of carbon\'s orbitals mix to make four identical hybrid orbitals for $\\ce{CH4}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         bounds: { w: 124, h: 72 },
@@ -213,10 +246,110 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 4 */
+  (() => {
+    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'B', size: { w: 92, h: 48 }, bowlH: 30 });
+    return {
+      title: 'Three Hybrids',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Four electron domains mixed one $s$ and three $p$ orbitals, written $sp^3$ (the superscript counts $p$ orbitals, not "cubed"). Boron in $\\ce{BF3}$ has 3 valence electrons and 3 flat domains: include $s$ first and mix just enough orbitals.'
+      },
+      prompt: 'Which of boron\'s orbitals mix to make three hybrid orbitals for $\\ce{BF3}$?',
+      widget: { type: 'table', label: 'The bench' },
+      table: domainTable({
+        bounds: { w: 124, h: 72 },
+        layout: 'as-drawn',
+        pieces: [
+          orb('os', 's', 'b', { x: 16, y: RAIL_Y }, { e: 1, label: 's' }), orb('opx', 'p', 'b', { x: 38, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
+          orb('opy', 'p', 'b', { x: 60, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'b', { x: 82, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
+          molCard('ref', 'BF3', { x: 110, y: 36 }, { show: ['arms'] })
+        ],
+        zones: { containers: [mx.bowl] },
+        fixtures: [mx.fixture]
+      }),
+      hints: [
+        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{BF3}$.',
+        'Compare the number of hybrid orbitals the mixer draws with the number of electron domains on the card.',
+        'The mixer outputs as many hybrid orbitals as you put in, while any unmixed orbital stays unchanged.'
+      ],
+      check(state) {
+        const r = bowlRead(state.table, 'mx');
+        if (!r.held.length) return { ok: false, notYet: true, msg: 'Put some orbitals in the mixer.' };
+        if (!r.mixed) return { ok: false, notYet: true, msg: 'Press "Mix" to combine the orbitals in the tray.' };
+        const want = molRead(state.table.pieces.ref).domains;
+        if (r.lobes === want) return { ok: true };
+        return { ok: false, msg: `The mixer gives ${r.lobes} orbitals, and the card shows ${want} electron domains on the central atom.` };
+      },
+      reward: {
+        log: 'An s orbital and two p orbitals make three.',
+        title: 'Hybrid Orbitals: $sp^2$',
+        body: 'One $s$ and two $p$ orbitals mix into three $sp^2$ hybrid orbitals, $120^\\circ$ apart in a flat plane. One unmixed $p$ orbital stays upright above and below that plane.',
+        model: { type: 'lobes', n: 3, kind: 'sp2', caption: '$sp^2$ Hybrid Orbitals' }
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
+    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'C', size: { w: 92, h: 48 }, bowlH: 30 });
+    return {
+      title: 'Two Hybrids',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Three domains mixed one $s$ and two $p$ orbitals ($sp^2$). Carbon in $\\ce{CO2}$ has only two electron domains (each double bond counts as one): include $s$ first and mix just enough orbitals.'
+      },
+      prompt: 'Which of carbon\'s orbitals mix to make two hybrid orbitals for $\\ce{CO2}$?',
+      widget: { type: 'table', label: 'The bench' },
+      table: domainTable({
+        bounds: { w: 124, h: 72 },
+        layout: 'as-drawn',
+        pieces: [
+          ...carbon('c', { x: 0, y: 0 }, ['os', 'opx', 'opy', 'opz']).map((p, i) => ({ ...p, at: { x: 16 + i * 22, y: RAIL_Y } })),
+          molCard('ref', 'CO2', { x: 110, y: 36 }, { show: ['arms'] })
+        ],
+        zones: { containers: [mx.bowl] },
+        fixtures: [mx.fixture]
+      }),
+      hints: [
+        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{O=C=O}$.',
+        'Compare the number of electron domains on carbon with the number of bonds to each oxygen.',
+        'A double bond counts as one electron domain and uses one hybrid orbital, leaving unmixed $p$ orbitals for the extra bonds.'
+      ],
+      check(state) {
+        const r = bowlRead(state.table, 'mx');
+        if (!r.held.length) return { ok: false, notYet: true, msg: 'Put some orbitals in the mixer.' };
+        if (!r.mixed) return { ok: false, notYet: true, msg: 'Press "Mix" to combine the orbitals in the tray.' };
+        const want = molRead(state.table.pieces.ref).domains;
+        if (r.lobes === want) return { ok: true };
+        return { ok: false, msg: `The mixer gives ${r.lobes} orbitals, and the card shows ${want} electron domains on the central atom.` };
+      },
+      reward: {
+        log: 'An s orbital and one p orbital make two.',
+        title: 'Hybrid Orbitals: $sp$',
+        body: 'One $s$ and one $p$ orbital mix into two $sp$ hybrid orbitals, $180^\\circ$ apart. Two unmixed $p$ orbitals remain, ready to form the extra bonds to each oxygen.',
+        model: { type: 'lobes', n: 2, kind: 'co2', caption: '$\\ce{CO2}$ Orbitals' }
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
   {
     title: 'The Second Bond',
-    briefing: { speaker: SPEAKER, body: 'Two orbitals overlapping head-on along the line between the nuclei form a sigma bond. Two p orbitals overlapping side-by-side above and below that line form a pi bond.' },
-    prompt: 'Ethene ($\\ce{C2H4}$) has a $\\ce{C=C}$ double bond: which orbitals overlap to form each of its two bonds?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'What Do Leftover $p$ Orbitals Do?',
+          body: 'In ethene ($\\ce{C2H4}$), each carbon has three electron domains, giving three flat $sp^2$ hybrid orbitals plus one upright leftover $p$ orbital, just like boron in $\\ce{BF3}$.'
+        },
+        {
+          title: 'Sigma and Pi Bonds',
+          body: 'Two orbitals overlapping head-on along the line between the nuclei form a sigma bond ($\\sigma$). Two $p$ orbitals overlapping side-by-side above and below that line form a pi bond ($\\pi$).'
+        }
+      ],
+      body: 'Each carbon in $\\ce{C2H4}$ has three flat $sp^2$ orbitals and one upright $p$ orbital. Head-on overlap makes a sigma bond; side-by-side $p$ overlap makes a pi bond.'
+    },
+    prompt: 'Which orbitals overlap to form the $\\ce{C=C}$ double bond in ethene ($\\ce{C2H4}$)?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
       bounds: { w: 124, h: 72 },
@@ -242,22 +375,26 @@ export const STAGES = [
     reward: {
       log: 'End to end, then side to side.',
       title: 'Sigma and Pi Bonds',
-      body: 'Two hybrid orbitals overlap head-on to form a sigma bond, and two p orbitals overlap side-by-side to form a pi bond. A double bond is one sigma bond and one pi bond.',
+      body: 'Two $sp^2$ orbitals overlap head-on to form a sigma bond, and two $p$ orbitals overlap side-by-side to form a pi bond. A double bond is one sigma bond and one pi bond.',
       model: { type: 'sigma-pi', mode: 'both' }
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 7 */
   predictStage({
     key: TWIST_KEY,
     title: 'Which Bond Turns',
-    prompt: 'Which bond lets one end of the molecule rotate freely: ethane\'s single bond, ethene\'s double bond, both, or neither?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Ethane\'s ($\\ce{C2H6}$) C–C single bond is a single head-on sigma bond. Ethene\'s ($\\ce{C2H4}$) $\\ce{C=C}$ double bond has both a head-on sigma bond and a side-by-side pi bond.'
+    },
+    prompt: 'Predict: Between ethane\'s single bond and ethene\'s double bond, which lets one end rotate freely?',
     cards: TWIST_GUESSES,
     preview: 'c2-twist',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Picture what twisting does to a head-on overlap versus a side-by-side overlap of two p orbitals.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'When you twist a bond around its axis, think about what happens to head-on overlap along that axis.',
+      'Now picture twisting two upright $p$ orbitals that overlap side-by-side above and below the axis.',
+      'A bond stays intact only while its overlapping orbitals remain aligned.'
     ],
     reward: {
       title: 'Prediction',
@@ -265,11 +402,15 @@ export const STAGES = [
     }
   }),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 8 */
   {
     title: 'Twisting',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Turn the "Far End" dial on both ethane ($\\ce{C2H6}$) and ethene ($\\ce{C2H4}$) to test which bond keeps its orbitals overlapping as it rotates.'
+    },
     get prompt() {
-      return testPrompt(TWIST_KEY, TWIST_GUESSES, 'Which bond still holds once its far end has turned 90 degrees?');
+      return testPrompt(TWIST_KEY, TWIST_GUESSES, 'which bond keeps its orbitals overlapping when turned 90 degrees?');
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
@@ -300,12 +441,12 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 9 */
   {
     title: 'Counting Pi Bonds',
     briefing: {
       speaker: SPEAKER,
-      body: 'Every covalent bond has one sigma bond; any second or third shared pair in a double or triple bond is a pi bond.'
+      body: 'Every covalent bond starts with one sigma bond, and each additional shared pair in a double or triple bond is a pi bond. In hydrogen cyanide (H–C≡N), the $sp$ carbon ($1s + 1p$, as in $\\ce{CO2}$) has two leftover $p$ orbitals.'
     },
     prompt: 'How many pi bonds are in hydrogen cyanide, H–C≡N?',
     widget: { type: 'table', label: 'The bench' },
@@ -332,89 +473,10 @@ export const STAGES = [
     reward: {
       log: 'Two sigma bonds and two pi bonds.',
       title: 'Counting Pi Bonds',
-      body: 'Two. Every covalent link has one sigma bond, and each additional shared pair is a pi bond, so the triple bond has one sigma and two pi bonds.'
+      body: 'Two. Every covalent bond has one sigma bond, and each additional shared pair is a pi bond, so the triple bond has one sigma and two pi bonds.',
+      last: true
     }
-  },
-
-  /* ---------------------------------------------------------------- 8 */
-  (() => {
-    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'B', size: { w: 92, h: 48 }, bowlH: 30 });
-    return {
-      title: 'Three Hybrids',
-      prompt: 'How many of boron\'s orbitals must mix to give one hybrid orbital for each bond in $\\ce{BF3}$?',
-      widget: { type: 'table', label: 'The bench' },
-      table: domainTable({
-        bounds: { w: 124, h: 72 },
-        layout: 'as-drawn',
-        pieces: [
-          orb('os', 's', 'b', { x: 16, y: RAIL_Y }, { e: 1, label: 's' }), orb('opx', 'p', 'b', { x: 38, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
-          orb('opy', 'p', 'b', { x: 60, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'b', { x: 82, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
-          molCard('ref', 'BF3', { x: 110, y: 36 }, { show: ['arms'] })
-        ],
-        zones: { containers: [mx.bowl] },
-        fixtures: [mx.fixture]
-      }),
-      hints: [
-        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{BF3}$.',
-        'Compare the number of hybrid orbitals the mixer draws with the number of electron domains on the card.',
-        'The mixer outputs as many hybrid orbitals as you put in, while any unmixed orbital stays unchanged.'
-      ],
-      check(state) {
-        const r = bowlRead(state.table, 'mx');
-        if (!r.held.length) return { ok: false, notYet: true, msg: 'Put some orbitals in the mixer.' };
-        if (!r.mixed) return { ok: false, notYet: true, msg: 'Press "Mix" to combine the orbitals in the tray.' };
-        const want = molRead(state.table.pieces.ref).domains;
-        if (r.lobes === want) return { ok: true };
-        return { ok: false, msg: `The mixer gives ${r.lobes} orbitals, and the card shows ${want} electron domains on the central atom.` };
-      },
-      reward: {
-        log: 'An s orbital and two p orbitals make three.',
-        title: 'Hybrid Orbitals: $sp^2$',
-        body: 'One $s$ and two $p$ orbitals mix into three $sp^2$ hybrid orbitals, $120^\\circ$ apart in a flat plane. The leftover $p$ orbital stands perpendicular to that plane.',
-        model: { type: 'lobes', n: 3, kind: 'sp2', caption: '$sp^2$ Hybrid Orbitals' }
-      }
-    };
-  })(),
-
-  /* ---------------------------------------------------------------- 9 */
-  (() => {
-    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'C', size: { w: 92, h: 48 }, bowlH: 30 });
-    return {
-      title: 'Two Hybrids',
-      prompt: 'How many of carbon\'s orbitals must mix to give one hybrid orbital for each oxygen in $\\ce{CO2}$?',
-      widget: { type: 'table', label: 'The bench' },
-      table: domainTable({
-        bounds: { w: 124, h: 72 },
-        layout: 'as-drawn',
-        pieces: [
-          ...carbon('c', { x: 0, y: 0 }, ['os', 'opx', 'opy', 'opz']).map((p, i) => ({ ...p, at: { x: 16 + i * 22, y: RAIL_Y } })),
-          molCard('ref', 'CO2', { x: 110, y: 36 }, { show: ['arms'] })
-        ],
-        zones: { containers: [mx.bowl] },
-        fixtures: [mx.fixture]
-      }),
-      hints: [
-        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{O=C=O}$.',
-        'Compare the number of electron domains on carbon with the number of bonds to each oxygen.',
-        'A double bond counts as one electron domain and uses one hybrid orbital for its sigma bond, leaving unmixed p orbitals for its pi bonds.'
-      ],
-      check(state) {
-        const r = bowlRead(state.table, 'mx');
-        if (!r.held.length) return { ok: false, notYet: true, msg: 'Put some orbitals in the mixer.' };
-        if (!r.mixed) return { ok: false, notYet: true, msg: 'Press "Mix" to combine the orbitals in the tray.' };
-        const want = molRead(state.table.pieces.ref).domains;
-        if (r.lobes === want) return { ok: true };
-        return { ok: false, msg: `The mixer gives ${r.lobes} orbitals, and the card shows ${want} electron domains on the central atom.` };
-      },
-      reward: {
-        log: 'An s orbital and one p orbital make two.',
-        title: 'Hybrid Orbitals: $sp$',
-        body: 'One $s$ and one $p$ orbital mix into two $sp$ hybrid orbitals, $180^\\circ$ apart. The two leftover $p$ orbitals each form a pi bond with one oxygen.',
-        model: { type: 'lobes', n: 2, kind: 'co2', caption: '$\\ce{CO2}$ Orbitals' },
-        last: true
-      }
-    };
-  })()
+  }
 ];
 
 
@@ -456,12 +518,12 @@ export const SOLUTIONS = [
   [guess('two')],
   [bond('h1', 'cpx'), bond('h2', 'cpy')],
   [...['os', 'opx', 'opy', 'opz'].map(id => mix(id, 'mx')), { run: 'mx' }],
+  [...['os', 'opx', 'opy'].map(id => mix(id, 'mx')), { run: 'mx' }],
+  [...['os', 'opx'].map(id => mix(id, 'mx')), { run: 'mx' }],
   [bond('a1', 'b1'), bond('ap', 'bp')],
   [guess('single')],
   [turn('tw1', 90), turn('tw2', 90)],
-  [{ setDial: { fixture: 'pi', dial: 'value', value: 2 } }],
-  [...['os', 'opx', 'opy'].map(id => mix(id, 'mx')), { run: 'mx' }],
-  [...['os', 'opx'].map(id => mix(id, 'mx')), { run: 'mx' }]
+  [{ setDial: { fixture: 'pi', dial: 'value', value: 2 } }]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -469,12 +531,12 @@ export const MISSES = [
   [],
   [bond('h1', 'cpx')],
   [mix('os', 'mx'), mix('opx', 'mx'), { run: 'mx' }],
+  [mix('os', 'mx'), mix('opx', 'mx'), { run: 'mx' }],
+  [mix('os', 'mx'), mix('opx', 'mx'), mix('opy', 'mx'), { run: 'mx' }],
   [bond('a1', 'b1')],
   [],
   [turn('tw1', 60), turn('tw2', 90)],
-  [{ setDial: { fixture: 'pi', dial: 'value', value: 4 } }],
-  [mix('os', 'mx'), mix('opx', 'mx'), { run: 'mx' }],
-  [mix('os', 'mx'), mix('opx', 'mx'), mix('opy', 'mx'), { run: 'mx' }]
+  [{ setDial: { fixture: 'pi', dial: 'value', value: 4 } }]
 ];
 
 function blankState() { return {}; }

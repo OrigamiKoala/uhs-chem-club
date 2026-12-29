@@ -78,7 +78,7 @@ export const STAGES = [
     title: 'Two Half-Lives',
     choice: { slot: 'guess', options: ['g-none', 'g-quarter', 'g-half'] },
     predict: true,
-    prompt: 'If half of the iodine-131 remains after 8 days, how much do you expect remains after 16 days?',
+    prompt: 'Predict: If half of the iodine-131 remains after 8 days, how much do you expect remains after 16 days?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

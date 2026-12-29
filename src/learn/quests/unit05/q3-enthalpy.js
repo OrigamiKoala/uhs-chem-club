@@ -265,7 +265,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['hydrogen', 'methane', 'methanol', 'carbon'] },
     // A PREDICT STAGE: the tank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Which fuel releases the most heat per gram burned?',
+    prompt: 'Predict: Which fuel releases the most heat per gram burned?',
     widget,
     table: heatTable({
       bounds: { w: 124, h: 76 },

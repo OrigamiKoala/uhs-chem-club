@@ -58,7 +58,11 @@ export const STAGES = [
       title: 'A Gap in the Cloud',
       briefing: {
         speaker: SPEAKER,
-        body: 'The dots show where the electron was found in many measurements, and a place where the electron is never found is called a node. Sweep the counting ring outward to locate the empty ring.'
+        parts: [
+          { title: 'Revisiting the 2s Cloud', body: 'Bench 4 showed that electrons act as standing waves and that the $2s$ orbital forms concentric rings with an empty gap. A place where the electron is never found is called a node.' },
+          { title: 'Finding the Gap', body: 'Sweep the counting ring outward in picometers ($\\text{pm}$) across 500 measurements to locate that empty shell.' }
+        ],
+        body: 'The dots map where the $2s$ electron is found across 500 measurements. A place where the electron is never found is called a node.'
       },
       prompt: 'At what distance from the nucleus is the $2s$ electron never found?',
       widget,
@@ -92,19 +96,15 @@ export const STAGES = [
       choice: { slot: 'answer', options: ['never', 'same', 'more'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'The cloud comes from a standing wave called the wavefunction, $\\psi$, whose $+$ and $-$ sides are wave peaks and valleys (not electric charges). Probe both sides to see where the electron is found.',
+        body: 'The orbital comes from a standing wave called the wavefunction ($\\psi$, pronounced "sigh"). Its $+$ and $-$ signs mark opposite sides of the wave, never electric charge; probe both sides to see where dots appear.',
         parts: [
           {
             title: 'What a Wave Is',
-            body: 'Picture a jump rope shaken up and down: it rises into high crests (marked $+$) and dips into low troughs (marked $-$), with still points in between where it crosses zero.'
+            body: 'Picture a jump rope shaken up and down. It rises into $+$ crests and dips into $-$ troughs, with still points in between where it crosses zero.'
           },
           {
-            title: 'Electrons as Standing Waves',
-            body: 'An electron around a nucleus behaves like a standing wave called a wavefunction ($\\psi$). Its $+$ and $-$ labels only mean the up and down sides of the wave: they are NOT positive or negative electric charge.'
-          },
-          {
-            title: 'From Wave to Cloud',
-            body: 'Where the wave reaches far from zero: whether on the $+$ side or the $-$ side: the electron is found often. Where the wave crosses zero, the electron is never found: that is the node.'
+            title: 'Electrons as Waves',
+            body: 'An electron\'s standing wave is called a wavefunction ($\\psi$, pronounced "sigh"). Its $+$ and $-$ signs only mark opposite sides of the wave, never electric charge. Probe both sides to see where dots appear.'
           }
         ]
       },
@@ -133,7 +133,7 @@ export const STAGES = [
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (pick.id === 'same') return { ok: true };
-        return { ok: false, msg: 'Look at the dot band below the curve on the $-$ side: the dots are just as dense where $\\psi$ is $-$ as where it is $+$.' };
+        return { ok: false, msg: 'Check the dot count readout at the same distance from zero on the $+$ side and on the $-$ side.' };
       },
       reward: {
         log: 'The chance of finding the electron is the same for $+$ and $-$.',
@@ -154,7 +154,11 @@ export const STAGES = [
       choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'A node shaped like a sphere around the nucleus is a radial node.'
+        parts: [
+          { title: 'Radial Nodes', body: 'In $2s$, the wavefunction crossed zero on one spherical shell around the nucleus, forming one radial node.' },
+          { title: 'Comparing s Orbitals', body: 'Switch the Orbital dial through $1s$, $2s$, and $3s$ ($n = 1, 2, 3$) and sweep the ring outward to count the empty shells in each.' }
+        ],
+        body: 'A node shaped like a sphere around the nucleus is a radial node. Compare $1s$, $2s$, and $3s$ as you sweep outward.'
       },
       prompt: 'How many radial nodes does the $3s$ orbital have?',
       widget,
@@ -194,7 +198,11 @@ export const STAGES = [
       title: 'Nodes That Are Planes',
       briefing: {
         speaker: SPEAKER,
-        body: 'A node that is a flat plane through the nucleus is an angular node. Switch on Slice and step through $2s$, $2p_x$ and $3d_{xy}$ (where $x$ and $xy$ mark how the lobes point) to see the empty planes cut through the nucleus.'
+        parts: [
+          { title: 'Angular Nodes', body: 'Unlike spherical radial nodes, an angular node is a flat empty plane passing straight through the nucleus (like the plane dividing Bench 4\'s two-lobed $p$ orbital).' },
+          { title: 'Slicing in 3D', body: 'The subscript letters ($2p_x$, $3d_{xy}$) tell which direction the lobes point. Switch Slice on and step through $2s$, $2p_x$, and $3d_{xy}$ to count their empty planes.' }
+        ],
+        body: 'A flat empty plane through the nucleus is an angular node. Switch Slice on and step through $2s$, $2p_x$, and $3d_{xy}$ to count the empty planes.'
       },
       prompt: 'How many angular nodes does each orbital have?',
       widget,
@@ -251,8 +259,12 @@ export const STAGES = [
     const p = cloudPlate('p', '3d ORBITAL', { x: 50, y: 35 }, '3dxy', { ring: 'band', ringMax: 420, ringStep: 20, extent: 12, pic: 38, w: 94 });
     return {
       title: 'All the Nodes',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'You counted radial nodes for $s$ orbitals and angular nodes for $s$, $p$, and $d$. Now inspect $3d$ to see how both kinds of nodes add up inside shell $n$.'
+      },
       choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
-      prompt: 'A $3d$ orbital has two angular nodes: how many radial nodes does it have?',
+      prompt: 'A $3d$ orbital has two angular nodes, so how many radial nodes does it have?',
       widget,
       table: cloudTable({
         bounds: { w: 132, h: 70 },
@@ -273,7 +285,7 @@ export const STAGES = [
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Put a number card in the slot.' };
         if (pick.id === 'n0') return { ok: true };
-        return { ok: false, msg: 'The $3d$ plate shows no empty spherical shell; its two nodes are both angular.' };
+        return { ok: false, msg: 'Sweep the Ring dial across the $3d$ cloud and check whether the count drops to an empty spherical shell between inner and outer rings.' };
       },
       reward: {
         log: 'Total nodes $= n - 1$.',

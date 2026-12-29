@@ -1,22 +1,11 @@
 /**
  * boss-compressor.js — Learn world 4 elite: THE COMPRESSOR.
  *
- * The machine that runs every pump on the cloud deck, gone rogue. It is made of everything Bellows measured. Five phases, each on the
- * TABLETOP of a bench the player has worked, on the gas kit (`table/kits/gas.js`), with the compressor standing in the table's corner,
- * watching it. Each phase is a DIFFERENT idea from a different bench, and each asks the player to use it, not to read a figure off a plate:
- *
- *   1  the intake   set a piston AND a heater so the gauge reads six times the plaque (benches 1 and 2: room and kelvin together; the gauge is hidden)
- *   2  the blend    open tanks until nitrogen pushes 60 kPa of a 100 kPa gauge        (bench 4: the moles decide each push, and the pushes add)
- *   3  the tanks    the mass of gas in a sealed tank from its plate in atm, L and C    (bench 3: the gas law with its units, then the molar mass)
- *   4  the cold box warm a cramped cold gas until its gauge reads on the gas law      (bench 6: pull and size cancel)
- *   5  the seals    set a reference chamber to leak at the pace of the unmarked one   (bench 5: the lighter gas leaks first)
- *
- * (There is no prediction and no field stage in a fight. Phases 1 to 3 ask for a worked figure or a target that cannot be read off the bench; a phase 3 card is a figure, never a guess.)
- *
- * The fight keeps every rule a bench stage keeps. A phase prompt states the objective and never the route. A hint rung is one sentence
- * and never the answer. Nothing blocks a correct commit. A miss costs one point of Integrity and three knock the table back, with every
- * reading and hint still kept. The foe is the compressor itself, in the corner pad of each table (`table/layout.js` `FOE_PAD`): it only
- * observes, and a boss phase never declares a field stage (the walk is suspended while the compressor stands).
+ *   1  the intake   set a piston AND a heater so the pressure reads six times the plaque (benches 1–2, hidden meter)
+ *   2  the blend    open tanks until nitrogen is 75 kPa of a 125 kPa total               (bench 4: partial pressures)
+ *   3  the tanks    the mass of helium in a sealed tank in atm, L, and °C                (bench 3: ideal gas law + molar mass)
+ *   4  the cold box warm cramped NH₃ from 300 K to 2000 K to explain the crossover       (bench 6: real-gas crossover)
+ *   5  the seals    set a reference chamber to leak at SEAL B's pace (effusion recapped) (bench 5: effusion)
  *
  * Clearing it files the Case File clue `clue_bellows_warm`. The boss pays no XP: the main story never does.
  */
@@ -48,31 +37,26 @@ const CT = 'ct';
 const VALVES = `${CT}.valves`;
 const T0 = 300;
 
-/* ------------------------------------------------------------------
-   THE TABLES
-   Each phase keeps the top-right corner clear for the foe (`FOE_PAD`: x from 126.5, y to 23.5 on a 150 x 64 table).
-   ------------------------------------------------------------------ */
-
-/** Phase 1: the intake's cylinder (it starts at 20 L and 27 C), and the factor the gauge is asked to climb. Only one pair of settings makes six. */
+/** Phase 1: the intake's cylinder (starts at 20 L and 27 °C), and the factor the pressure must climb. Only one pair makes six. */
 const INTAKE_VOLUMES = [5, 10, 20, 40];
 const INTAKE_START = 3;
 const INTAKE_TEMPS = [27, 77, 127, 177, 327];
 export const INTAKE_FACTOR = 6;
-/** Phase 2: four tanks of 100 L at 300 K. Nitrogen must contribute 75 kPa of a 125 kPa total pressure, which three of them do together. */
+/** Phase 2: four tanks of 100 L at 300 K. Nitrogen must contribute 75 kPa of a 125 kPa total pressure. */
 export const BLEND = [['a', 'N2', 1.8], ['b', 'N2', 1.2], ['c', 'He', 2.0], ['d', 'Ar', 1.0]];
 export const BLEND_V = 100;
 export const BLEND_WANT = { N2: 75, total: 125, tol: 1 };
-/** Phase 3: the mass of gas in a tank from its plate (atmospheres, litres, degrees C). */
+/** Phase 3: the mass of gas in a tank from its plate (atmospheres, liters, degrees C). */
 export const WEIGH = { gas: 'He', P: 2.0, V: 10, TC: 27 };
 export const R_ATM = 0.0821;
 export const WEIGH_CARDS = [['a', '3.2 g', 3.2], ['b', '36 g', 36], ['c', '0.81 g', 0.81], ['d', '6.5 g', 6.5]];
-/** Phase 4: ammonia in a small volume, and the heater's settings (kelvin): the pressure reads on the gas law at one of them. */
+/** Phase 4: ammonia in a small volume, and the heater's settings (kelvin): crosses from below ideal to above it. */
 export const COLD_V = 0.5;
 export const COLD_TEMPS = [300, 600, 900, 1200, 2000];
 export const COLD_CARDS = [
-  ['attractions', 'Attractions between particles lower pressure'],
-  ['volume', 'Particle volume raises pressure'],
-  ['none', 'Neither effect changes pressure']
+  ['hot_vol', 'Fast particles outrun attractions, so particle volume dominates'],
+  ['hot_attr', 'Heating makes attractions between particles stronger'],
+  ['hot_size', 'Heating makes each ammonia molecule expand larger']
 ];
 /** Phase 5: the unmarked seal's gas, and the gases the reference can be set to. */
 export const SEAL = 'Xe';
@@ -85,41 +69,68 @@ export function weighGrams(w = WEIGH) {
 
 const cyl = (id, label, gas, extra = {}) => ({ id, label, gas, n: 1, T: T0, V: 20, hold: 'dial', ...extra });
 
-/** The reward card of each phase: the idea just worked out, named. */
+/** The reward card of each phase: the idea just worked out, confirmed. */
 const STAGE_REWARDS = [
   {
     reward: {
       log: 'Intake pressure set.',
       title: 'Combined Gas Law',
-      body: 'Volume and kelvin factors multiply: a quarter of the volume gives 4× pressure, and 450 K over 300 K gives 1.5×, totaling 6×.'
+      body: 'Volume and kelvin factors multiply: a quarter of the volume gives $4\\times$ pressure, and $450\\text{ K}$ over $300\\text{ K}$ gives $1.5\\times$, totaling $6\\times$.',
+      math: {
+        find: 'why $5\\text{ L}$ and $177\\,^\\circ\\text{C}$ give $6\\times$ the starting pressure',
+        key: [['V_1, V_2', '$20\\text{ L} \\to 5\\text{ L}$'], ['T_1, T_2', '$27\\,^\\circ\\text{C} \\to 177\\,^\\circ\\text{C}$']],
+        steps: [
+          { tex: 'T_1 = 27 + 273 = \\hl{300\\,\\text{K}}, \\quad T_2 = 177 + 273 = \\hl{450\\,\\text{K}}', say: 'Convert both Celsius readings to kelvin.' },
+          { tex: '\\frac{P_2}{P_1} = \\hl{\\frac{20\\,\\cancel{\\text{L}}}{5\\,\\cancel{\\text{L}}}} \\times \\hl{\\frac{450\\,\\cancel{\\text{K}}}{300\\,\\cancel{\\text{K}}}}', say: 'Multiply the volume factor and the kelvin temperature factor.' },
+          { tex: '\\frac{P_2}{P_1} = \\hl{4 \\times 1.5} = \\hl{6}', say: 'Together the two changes multiply pressure by $6$.' }
+        ]
+      }
     }
   },
   {
     reward: {
       log: 'Blend pressures set.',
       title: 'Partial Pressures',
-      body: 'Each gas adds pressure according to its moles. Nitrogen\'s 3.0 mol out of 5.0 mol gives a mole fraction of 0.60, or 75 kPa of the 125 kPa total.'
+      body: 'Each gas adds pressure according to its moles. Nitrogen\'s $3.0\\text{ mol}$ out of $5.0\\text{ mol}$ gives a mole fraction of $0.60$, or $75\\text{ kPa}$ of the $125\\text{ kPa}$ total.',
+      math: {
+        find: 'nitrogen\'s partial pressure in Tanks A, B, and C',
+        key: [['n_{\\ce{N2}}', 'Tanks A + B'], ['n_{\\text{total}}', 'Tanks A + B + C']],
+        steps: [
+          { tex: 'n_{\\ce{N2}} = 1.8 + 1.2 = \\hl{3.0\\,\\text{mol}}', say: 'Add the moles from the two nitrogen tanks.' },
+          { tex: 'n_{\\text{total}} = 3.0 + 2.0 = \\hl{5.0\\,\\text{mol}}', say: 'Add the $2.0\\text{ mol}$ of helium in Tank C.' },
+          { tex: 'P_{\\ce{N2}} = \\hl{\\frac{3.0}{5.0}} \\times 125\\,\\text{kPa} = \\hl{75\\,\\text{kPa}}', say: 'Multiply nitrogen\'s mole fraction ($0.60$) by the total pressure.' }
+        ]
+      }
     }
   },
   {
     reward: {
       log: 'Tank mass calculated.',
       title: 'Mass From the Gas Law',
-      body: 'Using 300 K (not 27 °C), $n = \\frac{2.0 \\times 10}{0.0821 \\times 300} = 0.81\\text{ mol}$. Multiplying by 4.0 g/mol gives about 3.2 g.'
+      body: 'Using $300\\text{ K}$ (not $27\\,^\\circ\\text{C}$), $n = \\frac{2.0 \\times 10}{0.0821 \\times 300} = 0.81\\text{ mol}$. Multiplying by $4.0\\text{ g/mol}$ gives about $3.2\\text{ g}$.',
+      math: {
+        find: 'the mass of helium in the sealed tank',
+        key: [['P, V', '$2.00\\text{ atm}$, $10.0\\text{ L}$'], ['M', 'helium, $4.0\\text{ g/mol}$']],
+        steps: [
+          { tex: 'T = 27 + 273 = \\hl{300\\,\\text{K}}', say: 'Convert Celsius to kelvin first.' },
+          { tex: 'n = \\frac{\\hl{2.00\\,\\cancel{\\text{atm}} \\times 10.0\\,\\cancel{\\text{L}}}}{\\hl{0.0821\\,\\frac{\\cancel{\\text{L}}\\cdot\\cancel{\\text{atm}}}{\\text{mol}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}} = \\hl{0.81\\,\\text{mol}}', say: 'Solve $PV = nRT$ for moles using $R$ in atmospheres.' },
+          { tex: 'm = \\hl{0.81\\,\\cancel{\\text{mol}} \\times 4.0\\,\\frac{\\text{g}}{\\cancel{\\text{mol}}}} = \\hl{3.2\\,\\text{g}}', say: 'Multiply moles by helium\'s molar mass to get grams.' }
+        ]
+      }
     }
   },
   {
     reward: {
-      log: 'Cylinder read on the law.',
-      title: 'Real Gas Behavior',
-      body: 'Cold ammonia reads below the ideal gas law because attractions lower pressure, while hot ammonia reads above it from particle volume. Stronger attractions shift the crossover to ~1200 K.'
+      log: 'Crossover explained.',
+      title: 'Real Gas Crossover',
+      body: 'Cold ammonia reads below the ideal gas law because slow particles feel strong attractions. At $2000\\text{ K}$ they move too fast for attractions to matter, so particle volume dominates above the law.'
     }
   },
   {
     reward: {
       log: 'Seal leak identified.',
       title: 'Effusion Match',
-      body: 'Gases that effuse at the same rate have the same molar mass. The 8.07 s half-empty time matches xenon.',
+      body: 'Gases that effuse at the same rate have the same molar mass. The $8.07\\text{ s}$ half-empty time matches xenon.',
       last: true
     }
   }
@@ -141,7 +152,7 @@ export const STAGES = [
       title: 'Phase 1 · The Intake',
       briefing: {
         speaker: SPEAKER,
-        body: 'Use the gas laws to balance the Compressor\'s five stages. Here the pressure meter is hidden, so use the volume and kelvin factors to set the dials.'
+        body: 'Use the gas laws to balance the Compressor\'s five stages. Here the pressure meter is hidden, so use how volume and kelvin temperature each multiply the pressure to set the dials.'
       },
       prompt: `Which Piston and Heater settings make the pressure six times the starting ${began} kPa?`,
       widget,
@@ -176,7 +187,11 @@ export const STAGES = [
     return {
       id: 'phase2',
       title: 'Phase 2 · The Blend',
-      prompt: 'Open tanks into the common tank until nitrogen\'s partial pressure is 75 kPa and total pressure is 125 kPa.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'In Bench 4, each gas added pressure in proportion to its moles. Open the right mix of tanks (here $\\ce{Ar}$ is argon) so nitrogen\'s partial pressure and the total pressure both hit their targets.'
+      },
+      prompt: 'Open tanks into the common tank until nitrogen\'s partial pressure is $75\\text{ kPa}$ and total pressure is $125\\text{ kPa}$.',
       widget,
       table: gasTable({
         pieces: BLEND.map(([id, gas, n], i) => tank(id, `TANK ${id.toUpperCase()}`, { x: at[i][0], y: at[i][1] }, { gas, n, V: BLEND_V, T: T0, showAmount: true, noGauge: true, plate: false })),
@@ -221,11 +236,15 @@ export const STAGES = [
     return {
       id: 'phase3',
       title: 'Phase 3 · The Tanks',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Remember $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ and $\\text{K} = {}^\\circ\\text{C} + 273$. Use $n = \\frac{PV}{RT}$ to find moles of helium, then multiply by its molar mass ($4.0\\text{ g/mol}$) for grams.'
+      },
       prompt: 'What is the mass of helium gas in the sealed tank?',
       entry: { id: 'ans', label: 'Mass of gas', unit: 'g' },
       widget,
       table: gasTable({
-        fixtures: [tankRig],
+        fixtures: [tankRig]
       }, { w: 104, h: 60 }),
       foes: COMPRESSOR_FOE,
       encounter: {
@@ -247,6 +266,10 @@ export const STAGES = [
         if (Math.abs(v - moles) / moles < 0.1) {
           return { ok: false, msg: `${v} is the value in mol, not g.` };
         }
+        const celsiusSlip = moles * ((WEIGH.TC + 273.15) / WEIGH.TC) * GASES[WEIGH.gas].M;
+        if (Math.abs(v - celsiusSlip) / celsiusSlip < 0.15) {
+          return { ok: false, msg: 'That value is about eleven times too large; check the temperature unit used with R.' };
+        }
         return { ok: false, msg: v > want ? 'The tank holds less gas than that.' : 'The tank holds more gas than that.' };
       },
       ...STAGE_REWARDS[2]
@@ -259,12 +282,16 @@ export const STAGES = [
       cyls: [cyl('a', 'CYLINDER', 'NH3', { V: COLD_V, hold: 'V', vdw: true })], temps: COLD_TEMPS, tempList: 'K', tempStart: 1, vmax: 24.6, w: 78, h: 60, trueSize: true, attractions: true,
       title: `Cylinder  ${GASES.NH3.sym}, ${COLD_V} L`, show: { temperature: false, amount: false, volume: false, ideal: true }
     });
-    const ch = choiceColumn(COLD_CARDS, { x: 104, slotId: 'answer', slotLabel: 'Why cold NH₃ reads low', cardY0: 31, pitch: 13.5, slotY: 70 });
+    const ch = choiceColumn(COLD_CARDS, { x: 104, slotId: 'answer', slotLabel: 'Why NH₃ crosses ideal', cardY0: 31, pitch: 13.5, slotY: 70 });
     return {
       id: 'phase4',
       title: 'Phase 4 · The Cold Box',
-      choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
-      prompt: 'Why does cold $\\ce{NH3}$ at 300 K read lower pressure than the ideal gas law predicts?',
+      choice: { slot: 'answer', options: ['hot_vol', 'hot_attr', 'hot_size'] },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Warm this cramped $0.5\\text{ L}$ cylinder of ammonia ($\\ce{NH3}$) from $300\\text{ K}$ to $2000\\text{ K}$ and watch how the measured pressure crosses the ideal-law value.'
+      },
+      prompt: 'Why does cramped $\\ce{NH3}$ switch from reading below the ideal gas law at $300\\text{ K}$ to above it at $2000\\text{ K}$?',
       widget,
       table: gasTable({
         pieces: ch.pieces,
@@ -278,9 +305,9 @@ export const STAGES = [
         intent: 'The compressor compresses a cold cylinder of ammonia.'
       },
       hints: [
-        'Compare the measured pressure and ideal gas law at 300 K, then warm the gas with the Heater dial.',
-        'Watch how measured pressure shifts from below the ideal gas law at 300 K to above it at 2000 K.',
-        'Think about how attractions between slow particles affect their collisions with the walls.'
+        'Compare the measured pressure and ideal gas law at 300 K, then warm the gas to 2000 K.',
+        'Watch the dashed attraction lines and notice how the particles still take up real space inside the cramped cylinder.',
+        'Ask which real-gas effect fades when particles move much faster while the other stays present.'
       ],
       check(state) {
         const t = state.table;
@@ -288,8 +315,8 @@ export const STAGES = [
         if (seen.length < 2) return { ok: false, notYet: true, msg: 'Turn the Heater dial to compare 300 K with a warmer setting.' };
         const card = cardIn(t, 'answer');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-        if (card.id === 'attractions') return { ok: true };
-        return { ok: false, msg: 'Particle volume raises pressure; cold attractions between particles lower it.' };
+        if (card.id === 'hot_vol') return { ok: true };
+        return { ok: false, msg: 'Compare the dashed lines and the PRESSURE vs IDEAL LAW readings at 300 K and at 2000 K.' };
       },
       ...STAGE_REWARDS[3]
     };
@@ -304,7 +331,15 @@ export const STAGES = [
     return {
       id: 'phase5',
       title: 'Phase 5 · The Seals',
-      prompt: 'Which reference gas matches SEAL B\'s half-empty time (8.07 s)?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Gas escaping through a tiny pinhole into empty space is called effusion. Lighter particles escape sooner, so matching half-empty time identifies SEAL B\'s gas.',
+        parts: [
+          { title: SPEAKER, body: 'Gas escaping through a tiny pinhole into empty space is called effusion. At the same temperature, lighter particles move faster and escape sooner, while heavier ones take longer to half-empty (here $\\ce{Ne}$ neon, $\\ce{Ar}$ argon, $\\ce{Kr}$ krypton, $\\ce{Xe}$ xenon).' },
+          { title: SPEAKER, body: 'Switch the reference gas on the Gas dial until its half-empty time matches SEAL B ($8.07\\text{ s}$), showing both gases have the same molar mass.' }
+        ]
+      },
+      prompt: 'Which reference gas matches SEAL B\'s half-empty time ($8.07\\text{ s}$)?',
       widget,
       table: gasTable({ fixtures: [p] }, { w: 108, h: 64 }),
       foes: COMPRESSOR_FOE,
@@ -358,16 +393,13 @@ export const DEBRIEF = {
 
 /* ------------------------------------------------------------------
    SOLUTIONS AND MISSES: SCRIPTS OF THE PLAYER'S OWN ACTIONS
-   A solution is what a player does, not what the table ends as: `verify:table` replays each one through the reducer by direct
-   actions, by drag and by two taps. Nothing here says what a reading is.
    ------------------------------------------------------------------ */
 
-/** The bench state that solves each phase, in order. Checked by verify:learn and verify:table. */
 export const SOLUTIONS = [
   [dial(RIG, 'volume', 1), dial(RIG, 'temp', 4)],
   [put('a', `tray:${VALVES}`), put('b', `tray:${VALVES}`), put('c', `tray:${VALVES}`)],
-  [typed('ans', "3.2")],
-  [dial(RIG, 'temp', 4), put('attractions', 'slot:answer')],
+  [typed('ans', '3.2')],
+  [dial(RIG, 'temp', 5), put('hot_vol', 'slot:answer')],
   [dial(PIN, 'time', 4), dial(PIN, 'ref', 4)]
 ];
 
@@ -375,8 +407,8 @@ export const SOLUTIONS = [
 export const MISSES = [
   [dial(RIG, 'volume', 1), dial(RIG, 'temp', 3)],
   [put('a', `tray:${VALVES}`), put('b', `tray:${VALVES}`), put('d', `tray:${VALVES}`)],
-  [typed('ans', "36")],
-  [dial(RIG, 'temp', 2), put('volume', 'slot:answer')],
+  [typed('ans', '36')],
+  [dial(RIG, 'temp', 5), put('hot_attr', 'slot:answer')],
   [dial(PIN, 'ref', 3)]
 ];
 
@@ -391,7 +423,6 @@ export function stateFor(i, overrides) {
    ================================================================== */
 
 export function mount(container, ctx) {
-  // Clearing the last phase files the clue. The boss pays no XP, so this is not a rail.
   const bossCtx = {
     ...ctx,
     reportComplete() {

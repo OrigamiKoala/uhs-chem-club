@@ -82,31 +82,36 @@ export async function checkBrinewireQ5({ ok, fail }) {
   holds(L.ccRead({ fixtures: { x: cc } }, 'x').needle === -1, 'the needle swings toward the bar the electrons go to (left, from the dilute right beaker)');
   ok('q5-load instruments: the plot reaches only the tick run, the meters read the planner and the needle swings the right way');
 
-  /* ---- stage 2 to 7: right answers pass, every slip is refused with a reading ---- */
+  /* ---- stage 2 to 8: right answers pass, every slip is refused with a reading ---- */
   const put = (piece, to) => ({ place: { piece, to } });
-  for (const [i, k] of [[1, 'both ions'], [2, 'falls'], [3, 'Q = K'], [4, 'right bar'], [5, 'Nernst'], [6, 'rank']]) {
+  for (const [i, k] of [[1, 'both ions'], [2, 'Q = K'], [3, 'falls'], [4, 'Nernst'], [5, 'rank'], [6, 'right bar'], [7, 'conc calc']]) {
     holds(Q.STAGES[i].check(Q.stateFor(i, Q.SOLUTIONS[i])).ok, `stage ${i + 1} refuses its own solution (${k})`);
   }
-  holds(run(3, [put('eq', 'slot:reason')]).ok && !run(3, [put('out', 'slot:reason')]).ok && !run(3, [put('equal', 'slot:reason')]).ok, 'stage 4 accepts eq, refuses out and equal');
+  holds(run(2, [put('eq', 'slot:reason')]).ok && !run(2, [put('out', 'slot:reason')]).ok && !run(2, [put('equal', 'slot:reason')]).ok, 'stage 3 accepts eq, refuses out and equal');
   for (const [bad, w] of [['out', 'Both beaker views still hold ions'], ['equal', 'not equal']]) {
-    const r = run(3, [put(bad, 'slot:reason')]);
-    holds(!r.ok && r.msg && r.msg.includes(w) && r.msg.includes('72') && r.msg.includes('28'), `stage 4 slip ${bad} is not refused with the windows' counts naming "${w}" (${r.msg})`);
+    const r = run(2, [put(bad, 'slot:reason')]);
+    holds(!r.ok && r.msg && r.msg.includes(w) && r.msg.includes('72') && r.msg.includes('28'), `stage 3 slip ${bad} is not refused with the windows' counts naming "${w}" (${r.msg})`);
   }
-  holds(run(5, [typed('v', '1.01')]).ok && !run(5, [typed('v', '1.10')]).ok, 'stage 6 grading');
+  holds(run(4, [typed('v', '1.01')]).ok && !run(4, [typed('v', '1.10')]).ok, 'stage 5 grading');
   for (const [bad, w] of [['1.19', 'above the 1.10 V'], ['0.92', 'one electron'], ['0.90', 'natural log'], ['1.10', 'equal concentrations'], ['-28.5', 'far from']]) {
-    const r = run(5, [typed('v', bad)]);
-    holds(!r.ok && r.msg && r.msg.includes(w), `stage 6 slip ${bad} is not refused naming "${w}" (${r.msg})`);
+    const r = run(4, [typed('v', bad)]);
+    holds(!r.ok && r.msg && r.msg.includes(w), `stage 5 slip ${bad} is not refused naming "${w}" (${r.msg})`);
+  }
+  holds(run(7, [typed('v', '0.12')]).ok && !run(7, [typed('v', '0.059')]).ok, 'stage 8 grading');
+  for (const [bad, w] of [['0', 'ignores the concentration'], ['0.059', 'n = 2'], ['-0.12', 'negative reading'], ['0.27', 'natural log']]) {
+    const r = run(7, [typed('v', bad)]);
+    holds(!r.ok && r.msg && r.msg.includes(w), `stage 8 slip ${bad} is not refused naming "${w}" (${r.msg})`);
   }
   holds(run(1, [{ run: 'load' }, put('tinOnly', 'slot:ans')]).msg.includes('tin beaker view holds'), 'stage 2 miss names the beaker views');
-  holds(run(2, [{ run: 'rig' }, { setDial: { fixture: 'rig', dial: 'a', value: 2 } }, { run: 'rig' }, put('same', 'slot:ans')]).msg.includes('1.16 V'), 'stage 3 miss names both readings');
-  holds(/not been run/.test(run(4, [put('conc', 'slot:ans')]).msg), 'stage 5 unrun miss says cell not run');
+  holds(run(3, [{ run: 'rig' }, { setDial: { fixture: 'rig', dial: 'a', value: 2 } }, { run: 'rig' }, put('same', 'slot:ans')]).msg.includes('1.16 V'), 'stage 4 miss names both readings');
+  holds(/not been run/.test(run(6, [put('conc', 'slot:ans')]).msg), 'stage 7 unrun miss says cell not run');
   ok('q5-load stages: every right answer passes and every slip or miss is refused with a reading from the table');
 
   /* ---- a correct answer is accepted at once, with no run needed ---- */
   holds(run(1, [put('both', 'slot:ans')]).ok, 'stage 2: the right answer must be accepted without a run');
-  holds(run(6, ['tb', 'ta', 'tc'].map((c, i) => ({ place: { piece: c, to: `rail:${i}` } }))).ok, 'stage 7: a right rank must be accepted without every cell read');
+  holds(run(5, ['tb', 'ta', 'tc'].map((c, i) => ({ place: { piece: c, to: `rail:${i}` } }))).ok, 'stage 6: a right rank must be accepted without every cell read');
 
-  /* ---- no Le Châtelier language, no Q before stage 4, no arrows in keys, and no refusal that carries the rule ---- */
+  /* ---- no Le Châtelier language, no Q before stage 3, no arrows in keys, and no refusal that carries the rule ---- */
   const all = [];
   Q.STAGES.forEach((s, i) => {
     const r = s.reward;
@@ -115,7 +120,7 @@ export async function checkBrinewireQ5({ ok, fail }) {
   for (const { i, text } of all) {
     holds(!/shift|Le Ch|equilibrium position|favou?rs? the (reactants|products)/i.test(text), `stage ${i + 1} uses shift or Le Châtelier language`);
     holds(!/[+−-] ?electrode|positive electrode|negative electrode/i.test(text), `stage ${i + 1} labels an electrode + or −`);
-    if (i < 3) holds(!/\bQ\b|reaction quotient|Nernst|concentration cell/.test(text.replace(/Prediction/, '')), `stage ${i + 1} uses a word that stage 4 or later earns`);
+    if (i < 2) holds(!/\bQ\b|reaction quotient|Nernst|concentration cell/.test(text.replace(/Prediction/, '')), `stage ${i + 1} uses a word that stage 3 or later earns`);
   }
   const rule = /\b(more product|farther from balance|log Q)\b|Q = K|multiply by 0\.0592|subtract|takes? the log/i;
   const msgs = [];

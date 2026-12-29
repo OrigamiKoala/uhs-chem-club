@@ -57,7 +57,7 @@ export const STAGES = [
     title: 'Whole or Parts',
     choice: { slot: 'guess', options: ['g-more', 'g-same', 'g-less'] },
     predict: true,
-    prompt: 'Does a helium-4 nucleus have more, less, or the same mass as its four separate parts?',
+    prompt: 'Predict: Does a helium-4 nucleus have more, less, or the same mass as its four separate parts?',
     widget,
     table: nukeTable({
       layout: 'as-drawn',

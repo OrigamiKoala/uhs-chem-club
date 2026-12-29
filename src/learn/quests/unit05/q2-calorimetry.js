@@ -101,7 +101,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['water', 'iron', 'same'] },
     // A PREDICT STAGE: the cups are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'With the same heat added to 100 g of water and 100 g of iron, which reaches a higher temperature?',
+    prompt: 'Predict: With the same heat added to 100 g of water and 100 g of iron, which reaches a higher temperature?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

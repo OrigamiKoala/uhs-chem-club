@@ -35,7 +35,7 @@ import {
   RADIUS, ION_RADIUS, IONIZATION, zOf, nameOf
 } from '../../table/kits/trends.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 10 };
 
 /** The stage whose card confirms each term; each is defined in a briefing before it is needed. */
 export const VOCABULARY = [
@@ -43,8 +43,8 @@ export const VOCABULARY = [
   { term: /\batomic radi(?:us|i)\b/i, introducedAt: 3 },
   { term: /\bionization energ(?:y|ies)\b/i, introducedAt: 5 },
   { term: /\bionic radi(?:us|i)\b/i, introducedAt: 7 },
-  { term: /\belectron affinity\b/i, introducedAt: 8 },
-  { term: /\belectronegativity\b/i, introducedAt: 9 }
+  { term: /\belectron affinity\b/i, introducedAt: 9 },
+  { term: /\belectronegativity\b/i, introducedAt: 10 }
 ];
 
 export const BUILDS_ON = ['unit02/q7-pes', 'unit02/q6-filling'];
@@ -126,10 +126,13 @@ export const STAGES = [
       title: 'Electron Shielding',
       briefing: {
         speaker: SPEAKER,
-        see: 'shielding-pull',
-        body: 'Inner-shell electrons sit between the positive nucleus and the outer valence electron, blocking part of the nucleus\'s pull. This blocking is called shielding.'
+        parts: [
+          { title: 'Shielding', see: 'shielding-pull', body: 'Bench 7 showed that more protons hold electrons tighter, while outer shells sit farther away. Inner-shell electrons sit between the nucleus and the outer electron, canceling most of that pull (called shielding).' },
+          { title: 'A Rough Rule', body: 'Each inner-shell electron cancels about one unit of nuclear charge, while electrons in the same outer shell shield each other far less. Count sodium\'s inner electrons from its configuration: $1s^2\\,2s^2\\,2p^6\\,3s^1$.' }
+        ],
+        body: 'Inner-shell electrons sit between the positive nucleus and the outer valence electron, canceling part of its pull (shielding). Each inner electron cancels about one unit of nuclear charge.'
       },
-      prompt: 'Sodium has a +11 nucleus and 10 inner electrons: what net charge does its outer electron feel?',
+      prompt: 'Sodium ($1s^2\\,2s^2\\,2p^6\\,3s^1$) has 11 protons, so set its inner electrons on the model to see what charge its outer electron feels.',
       widget,
       table: trendsTable({
         bounds: { w: 128, h: 70 },
@@ -140,8 +143,8 @@ export const STAGES = [
       }),
       hints: [
         'Use the "Inner electrons shielding" dial and watch the amber pull lines from the +11 nucleus.',
-        'Each inner electron blocks one unit of nuclear charge from reaching the outer electron.',
-        'Each inner electron cancels the pull of about one proton, so the net charge is what the inner electrons leave uncancelled.'
+        'Each inner-shell electron cancels about one unit of nuclear charge from reaching the outer electron.',
+        'Read sodium\'s configuration to count how many electrons sit in inner shells 1 and 2 before shell 3 begins.'
       ],
       check(state) {
         const d = state.table.fixtures.shield.dials;
@@ -165,7 +168,11 @@ export const STAGES = [
     title: 'Bigger Atoms',
     // A PREDICT STAGE: right before stage 3, which tests it.
     predict: true,
-    prompt: 'Carbon has six protons and six electrons, lithium has three of each: which atom is bigger?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Lithium ($Z = 3$ protons) and carbon ($Z = 6$ protons) both have 2 inner electrons and put their outer electrons in shell 2. Compare the effective nuclear charge (net pull from stage 1) on shell 2 in each atom.'
+    },
+    prompt: 'Predict: Carbon has six protons and six electrons, while lithium has three of each — which atom is bigger?',
     widget,
     table: trendsTable({
       bounds: { w: 112, h: 80 },
@@ -188,8 +195,8 @@ export const STAGES = [
     }),
     hints: [
       'Read all three predictions before you pick one.',
-      'Think what carbon has more of, and what each of those things does to the size of the atom.',
-      'A prediction is not graded, so choose the one you think is most likely.'
+      'Compare how many shells both atoms use and how much effective nuclear charge pulls on that outer shell.',
+      'Ask whether adding more electrons to the same shell makes the atom grow, or whether the extra protons pull that shell closer.'
     ],
     check(state) {
       if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
@@ -214,12 +221,16 @@ export const STAGES = [
       title: 'Across a Period',
       briefing: {
         speaker: SPEAKER,
-        body: 'An atom\'s size is given as its atomic radius, the distance from the nucleus to its outermost electrons. A period is a row of the periodic table: lithium, beryllium, boron and carbon are neighbours in one.'
+        parts: [
+          { title: 'Atomic Radius and Periods', body: 'An atom\'s size is its atomic radius, the distance from the nucleus to its outermost electrons in picometers ($1\\text{ pm} = 10^{-12}\\text{ m}$). A period is a horizontal row of the periodic table.' },
+          { title: 'Same Shell, Rising Pull', body: 'Lithium, beryllium, boron, and carbon are neighbors in Period 2 with 2 inner electrons each. Compare the effective nuclear charge pulling on shell 2 in each atom.' }
+        ],
+        body: 'Atomic radius is the distance from the nucleus to the outermost electrons (in picometers, pm). All four atoms are neighbors in Period 2 with the same number of inner electrons.'
       },
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
-          ? `You predicted "${GUESS_LABEL[guess]}" is bigger: what is the order of these four atoms from smallest to largest?`
+          ? `You predicted "${GUESS_LABEL[guess]}" is bigger, so what is the order of these four atoms from smallest to largest?`
           : 'What is the order of these four atoms from the smallest to the largest?';
       },
       widget,
@@ -245,7 +256,7 @@ export const STAGES = [
         return {
           log: 'Across a period: more charge felt, same shell, smaller atom.',
           title: 'Atomic Radius Across a Period',
-          body: `${verdict}Each step across adds a proton but no inner electrons, so the same shell is pulled closer. Atomic radius falls across a period: lithium 152 pm (picometres), carbon 77 pm.`,
+          body: `${verdict}Each step across adds a proton but no inner electrons, so the same shell is pulled closer. Atomic radius falls across a period: lithium 152 pm (picometers), carbon 77 pm.`,
           model: {
             type: 'radii',
             shrink: true,
@@ -264,7 +275,7 @@ export const STAGES = [
       title: 'Down a Group',
       briefing: {
         speaker: SPEAKER,
-        body: 'A group is a column of the periodic table. Lithium, sodium and potassium stand one below another in the first group.'
+        body: 'Across a period, effective nuclear charge rose while the outer shell stayed the same. Going down a group (a column of the periodic table), lithium, sodium, and potassium all feel about $+1$, while each adds another shell.'
       },
       prompt: 'What is the order of lithium, sodium and potassium from the smallest atom to the largest?',
       widget,
@@ -300,7 +311,11 @@ export const STAGES = [
       title: 'Removing an Electron',
       briefing: {
         speaker: SPEAKER,
-        body: 'The energy needed to remove the outermost electron from an atom is its ionization energy. The more strongly the nucleus attracts that electron, the more energy it takes.'
+        parts: [
+          { title: 'Linking Size and Pull to Removal', body: 'Bench 7 measured ionization energy, the energy needed to remove an atom\'s outermost electron. Now use effective nuclear charge and atomic radius to predict it.' },
+          { title: 'Stronger Attraction Costs More', body: 'An electron held by a larger effective nuclear charge at a shorter distance is attracted more strongly, so it takes more energy to remove.' }
+        ],
+        body: 'Ionization energy is the energy needed to remove an atom\'s outermost electron. A larger effective nuclear charge and a shorter distance mean a stronger attraction.'
       },
       prompt: 'What is the order of sodium, carbon and fluorine from the lowest ionization energy to the highest?',
       widget,
@@ -333,6 +348,14 @@ export const STAGES = [
     const st = stripFixture(STRIP, { x: 26, y: 19 });
     return {
       title: 'Boron\'s Dip',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'An Unexpected Dip', body: 'Ionization energy usually rises across a period, yet from beryllium to boron across period 2 it dips instead. Remove an electron from both atoms to see the dip.' },
+          { title: 'Comparing Subshells', body: 'Inspect both element cards, the subshell diagram, and the "Time near the nucleus" graph beside them to find out why.' }
+        ],
+        body: 'From beryllium to boron across period 2, first ionization energy dips instead of rising. Inspect both element cards, their subshells, and the "Time near the nucleus" graph to find out why.'
+      },
       choice: { slot: 'answer', options: ['p', 'z', 'r'] },
       prompt: 'Why does boron\'s outermost electron take less energy to remove than beryllium\'s?',
       widget,
@@ -371,15 +394,63 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
+    const st = stripFixture(STRIP, { x: 27, y: 17 });
+    const sz = sizerFixture('sz', { x: 27, y: 48 }, { label: 'Radius meter', w: 48 });
+    return {
+      title: 'Losing an Electron',
+      choice: { slot: 'answer', options: ['smaller', 'same', 'larger'] },
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          { title: 'Size of an Ion', body: 'Removing an electron takes energy; now check how losing one changes an atom\'s size (its ionic radius). Earlier you saw sodium loses its single shell-3 electron to form $\\ce{Na+}$.' },
+          { title: 'Measure Before and After', body: 'Sodium sits in the Radius meter showing its neutral size. Move it to the Electron Remover to form $\\ce{Na+}$, then place it back in the Radius meter.' }
+        ],
+        body: 'An atom that has lost or gained electrons is an ion, and its size is its ionic radius. Remove sodium\'s outer electron and compare $\\ce{Na+}$ with neutral sodium.'
+      },
+      prompt: 'When sodium loses its outer electron to form $\\ce{Na+}$, is the ion larger or smaller than the atom?',
+      widget,
+      table: trendsTable({
+        bounds: { w: 132, h: 72 },
+        layout: 'as-drawn',
+        pieces: [
+          atomCard('na', NAMES.Na, 'Na', { x: 27, y: 48 }, { zone: 'slot:sz.atom' }),
+          ...[['smaller', 'Smaller'], ['same', 'The same size'], ['larger', 'Larger']].map(([id, label], i) => ({ id, kind: 'card', label, at: { x: 116, y: 28 + i * 16 }, r: 7, props: {} }))
+        ],
+        fixtures: [st.fixture, sz.fixture, ionView('ion', 'swell', { x: 80, y: 34 }, { of: 'sz', w: 50, h: 56 })],
+        zones: { slots: [...st.slots, ...sz.slots, { id: 'answer', label: 'Answer', at: { x: 116, y: 8 }, size: { w: 24, h: 10 } }] }
+      }),
+      hints: [
+        'Note sodium\'s radius in the Radius meter, move it to the Electron Remover to remove its outer electron, then measure it again.',
+        'Compare the number of electron shells and the radius reading before and after removing the electron.',
+        'Losing sodium\'s single shell-3 electron leaves 10 electrons pulled by the same +11 nucleus.'
+      ],
+      check(state) {
+        const t = state.table;
+        if ((t.pieces.na.props.charge || 0) <= 0) return { ok: false, notYet: true, msg: 'Remove an electron from sodium in the Electron Remover first.' };
+        const pick = answered(t);
+        if (!pick) return { ok: false, notYet: true, msg: 'Put an answer card in the Answer slot.' };
+        if (pick.id === 'smaller') return { ok: true };
+        return { ok: false, msg: 'Sodium lost its entire third shell, leaving 10 electrons around a +11 nucleus.' };
+      },
+      reward: {
+        log: 'Positive ions are smaller than their atoms.',
+        title: 'Ionic Radius: Cations',
+        body: 'Losing its outer electron removes sodium\'s whole third shell, so $\\ce{Na+}$ ($102\\text{ pm}$) is much smaller than neutral sodium ($186\\text{ pm}$). Positive ions shrink.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 8 */
+  (() => {
     const sz = sizerFixture('sz', { x: 28, y: 20 }, { label: 'Radius meter', w: 50 });
     return {
-      title: 'Ions',
+      title: 'Adding an Electron',
       choice: { slot: 'answer', options: ['larger', 'same', 'smaller'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An atom that has lost or gained electrons is an ion. Its size is its ionic radius.'
+        body: 'Removing an electron changed sodium\'s size. Compare how gaining an extra electron in its outer shell changes chlorine\'s size when it forms the chloride ion ($\\ce{Cl-}$).'
       },
-      prompt: 'A chlorine atom gains one electron to form a chloride ion: is the chloride ion larger or smaller than the atom?',
+      prompt: 'When chlorine gains an electron to form $\\ce{Cl-}$, is the chloride ion larger or smaller than the atom?',
       widget,
       table: trendsTable({
         bounds: { w: 126, h: 70 },
@@ -403,24 +474,24 @@ export const STAGES = [
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Put an answer card in the Answer slot.' };
         if (pick.id === 'larger') return { ok: true };
-        return { ok: false, msg: 'Chloride has 18 electrons around the same nucleus of +17 that held 17, and the added one is in the outer shell.' };
+        return { ok: false, msg: 'Chloride has 18 electrons around the same +17 nucleus that held 17, and the added one joins the outer shell.' };
       },
       reward: {
         log: 'Positive ions are smaller than their atoms; negative ions are larger.',
-        title: 'Ionic Radius',
-        body: 'Chloride\'s extra electron adds repulsion with no extra protons, so its ionic radius (181 pm) is larger than the neutral chlorine atom (99 pm).'
+        title: 'Ionic Radius: Anions',
+        body: 'Chloride\'s extra electron adds repulsion with no extra protons, expanding its ionic radius from $99\\text{ pm}$ to $181\\text{ pm}$. Positive ions shrink; negative ions grow.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const g = gainFixture(GAIN, { x: 26, y: 20 }, { mode: 'affinity' });
     return {
-      title: 'Gaining an Electron',
+      title: 'Electron Affinity',
       briefing: {
         speaker: SPEAKER,
-        body: 'An atom usually releases energy when it gains an electron, and the energy released is its electron affinity. The more strongly the nucleus attracts the added electron, the more is released.'
+        body: 'Being pulled toward a positive nucleus lowers an electron\'s energy, releasing the difference (electron affinity). Stronger nuclear attraction releases more energy when an electron is added.'
       },
       prompt: 'Which of nitrogen, oxygen and fluorine releases the most energy when it gains an electron?',
       widget,
@@ -452,12 +523,12 @@ export const STAGES = [
       reward: {
         log: 'Fluorine releases the most.',
         title: 'Electron Affinity',
-        body: 'Fluorine: an added electron feels the largest charge from the shortest distance.'
+        body: 'Fluorine releases the most energy when gaining an electron, because an added electron feels the largest effective nuclear charge from the shortest distance.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
     const sp = springFixture(SPRING, { x: 35, y: 24 }, { show: { feel: true, dist: true, tug: true } });
     const ids = ['na', 'c', 'o', 'f'];
@@ -465,7 +536,7 @@ export const STAGES = [
       title: 'Pull in a Bond',
       briefing: {
         speaker: SPEAKER,
-        body: 'When two atoms join in a chemical bond, they share electrons at the edge of each atom. Electronegativity is how strongly an atom attracts the electrons it shares.'
+        body: 'When two atoms share outer electrons in a chemical bond, effective nuclear charge and atomic radius set electronegativity: how strongly each atom attracts the shared electrons.'
       },
       prompt: 'What is the order of sodium, carbon, oxygen and fluorine from the lowest electronegativity to the highest?',
       widget,
@@ -535,6 +606,7 @@ export const SOLUTIONS = [
   [put('na', SPRING_SLOT), put('k', SPRING_SLOT), ...onRail(['li', 'na', 'k'])],
   [...onRail(['na', 'c', 'f'])],
   [...strip('be'), ...strip('b'), put('p', 'slot:answer')],
+  [put('na', STRIP_SLOT), { run: STRIP }, put('na', 'slot:sz.atom'), put('smaller', 'slot:answer')],
   [{ join: ['addE', 'cl'] }, put('cl', 'slot:sz.atom'), put('larger', 'slot:answer')],
   [{ run: GAIN }, put('f', 'slot:most')],
   [put('f', SPRING_SLOT), ...onRail(['na', 'c', 'o', 'f'])]
@@ -548,6 +620,7 @@ export const MISSES = [
   [...onRail(['k', 'na', 'li'])],
   [...onRail(['c', 'na', 'f'])],
   [...strip('be'), ...strip('b'), put('z', 'slot:answer')],
+  [put('na', STRIP_SLOT), { run: STRIP }, put('na', 'slot:sz.atom'), put('larger', 'slot:answer')],
   [{ join: ['addE', 'cl'] }, put('smaller', 'slot:answer')],
   [{ run: GAIN }, put('n', 'slot:most')],
   [...onRail(['f', 'o', 'c', 'na'])]

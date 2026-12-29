@@ -52,9 +52,9 @@ const dishTray = (id, label, x, y = 40, w = 32, h = 28) => ({ id, label, at: { x
 const trayAt = (id, label, x, y, w, h, cap) => ({ id, label, at: { x, y }, size: { w, h }, ...(cap != null ? { cap } : {}) });
 
 /** A dish of hull plating, open at the power where atoms resolve: the picture is the evidence. */
-const plate = (id, label, particles, x, y) => ({
+const plate = (id, label, particles, x, y, magnify) => ({
   id, kind: 'dish', label, at: { x, y },
-  props: { sample: { id: `hull-${id}`, floorPower: 4, particles }, view: 4 }
+  props: { sample: { id: `hull-${id}`, floorPower: 4, ...(magnify ? { magnify } : {}), particles }, view: 4 }
 });
 
 /** The pieces of a built atom: a heap of protons and electrons, the middle and outside trays and the needle. */
@@ -87,7 +87,7 @@ export const STAGES = [
       ...fit(108, 58),
       pieces: [
         plate('plate1', 'SAMPLE A', [{ kinds: ['k06'], n: 36 }], 16, 11),
-        plate('plate2', 'SAMPLE B', [{ kinds: ['k11', 'k17'], pairs: [{ a: 0, b: 1 }, { a: 2, b: 3 }, { a: 4, b: 5 }, { a: 6, b: 7 }], n: 24 }], 38, 11),
+        plate('plate2', 'SAMPLE B', [{ kinds: ['k11', 'k17'], pairs: [{ a: 0, b: 1 }, { a: 2, b: 3 }, { a: 4, b: 5 }, { a: 6, b: 7 }], geom: [[-0.82, 0], [0.82, 0]], bonds: [[0, 1]], n: 8 }], 38, 11, 0.55),
         plate('plate3', 'SAMPLE C', [{ kinds: ['k06'], n: 16 }, { kinds: ['k16'], n: 16 }], 60, 11)
       ],
       zones: {
@@ -116,7 +116,7 @@ export const STAGES = [
       return { ok: true };
     },
     hints: [
-      'Use the three trays.',
+      'Inspect the atoms inside each hull plate, then sort each plate into Element, Compound, or Mixture.',
       'For each sample, check how many different kinds of atom it holds and whether any of them are joined.',
       'Settle how many kinds of atom a plate holds first, and only then whether any are joined.'
     ],
@@ -131,7 +131,7 @@ export const STAGES = [
   {
     id: 'phase2',
     title: 'Phase 2 · Core Readout',
-    prompt: 'Which neutral atom has the same atomic number as the sealed core?',
+    prompt: 'Build a neutral atom with the same atomic number as the sealed core.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(114, 63),
@@ -167,7 +167,7 @@ export const STAGES = [
       return { ok: true };
     },
     hints: [
-      'Use the particles, the two trays and the charge meter.',
+      'Drag protons into the nucleus and electrons onto the shells while watching the charge meter.',
       'Count the protons in the nucleus of the sealed core and the electrons in its shells, then compare the two counts.',
       'A neutral atom balances its charge, and the atomic number is the count of protons.'
     ],
@@ -209,7 +209,7 @@ export const STAGES = [
       return { ok: true };
     },
     hints: [
-      'Use the loose cards and the open place.',
+      'Drag the loose cards into the open place on the chart to test which fits.',
       'Read the proton count on the card just left of the open place and on each loose card.',
       'The open place takes the card with one more proton than the card on its left.'
     ],
@@ -258,7 +258,7 @@ export const STAGES = [
       return { ok: true };
     },
     hints: [
-      'Use "Run sample" and the "Pivot" dial.',
+      'Drop the slag into the inlet, press "Run sample", then slide the "Pivot" dial.',
       'Read the atom count at each mass, then compare where the beam balances with the listed masses on the trays.',
       'The point where the slag balances is its average atomic mass, and only one tray lists that mass.'
     ],
@@ -273,7 +273,7 @@ export const STAGES = [
   {
     id: 'phase5',
     title: 'Phase 5 · Swarm Mass',
-    prompt: 'How many moles of carbon are in the sealed sample?',
+    prompt: 'Balance the sealed carbon sample with 1 mol carbon portions to find how many moles it holds.',
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
@@ -309,7 +309,7 @@ export const STAGES = [
       return { ok: true };
     },
     hints: [
-      'Use the 1 mol carbon samples and the right pan.',
+      'Add 1 mol carbon portions to the right pan until the balance beam levels.',
       'Each sample added is one mole of carbon, and the beam is level when both pans have the same mass.',
       'Count the 1 mol samples on the right pan when the beam is level.'
     ],

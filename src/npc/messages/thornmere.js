@@ -11,10 +11,10 @@ export const MESSAGES = [
     fromId: 'thornmere-guide',
     fromName: 'Morwen Ashby',
     fromRole: 'Swamp guide',
-    subject: 'Folk stopped fearing shadows',
+    subject: 'People stopped fearing shadows',
     body: [
-      'Reading those carbon chains gave our village our first real picture of what sits behind that fence. People stopped whispering about swamp magic once real drawings sat on the table.',
-      'Thank you for trudging across wet trails for people nobody else visits.'
+      'Our village finally has a real picture of what’s behind that fence. People stopped whispering about swamp magic once we laid real drawings on the table.',
+      'Thanks for slogging across wet trails for people nobody else visits.'
     ],
     signoff: 'Morwen'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Reed cutter',
     subject: 'Good reeds for the last roof',
     body: [
-      'Ivo traced how those drain washes react thanks to your work, and I cut two full boatloads of healthy reeds on the south bank away from the pipe. Enough to finish the last leaking cottage before autumn rain hits.',
-      'Feels good seeing someone care about a quiet patch of reeds.'
+      'Ivo traced how those drain washes react thanks to you, and I cut two boatloads of healthy reeds on the south bank away from the pipe. That’s enough to finish the last leaking cottage before rain hits.',
+      'It feels good seeing someone care about a patch of reeds.'
     ],
     signoff: 'Elias Fenn'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Field chemist',
     subject: 'Found the weak spot in the plastic',
     body: [
-      'Mapping every reactive group showed exactly where those tough plastic sheets actually give way. Bought myself a stronger pocket knife too, just in case.',
-      'Nice doing sharp chemistry alongside someone who does not mind mud on their boots.'
+      'We now know where those tough plastic sheets actually give way. I bought myself a sturdier pocket knife too, just in case.',
+      'It’s nice working alongside someone who doesn’t mind mud on their boots.'
     ],
     signoff: 'Ivo'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Salvager',
     subject: 'My back is healing up',
     body: [
-      'Sorting those mirror-image shapes showed why half the dumped seals leaked straight into the mud. Roped off the heavy lead-lined sheets till carts arrive, and my pulled back is finally letting me sit up comfortably.',
-      'Thanks for keeping a stubborn worker out of worse trouble.'
+      'Your shape tests showed why half those dumped seals leaked right into the mud. I roped off the heavy panels until carts get here, and my back finally lets me sit up comfortably.',
+      'Thanks for keeping a stubborn guy out of worse trouble.'
     ],
     signoff: 'Brann Hollow'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Lookout',
     subject: 'Nora is weaving baskets again',
     body: [
-      'Came down off the hill before midnight for the first time in ten days. Sorting those ring molecules let Ivo map the leak safely away from the berry patch, and my little sister sat smiling by the fire weaving baskets again.',
-      'I owe you more than words can say, friend.'
+      'I came down off the hill before midnight for the first time in ten days. Ivo mapped the leak away from the berry patch, and my little sister sat by the fire weaving baskets again.',
+      'I owe you a lot, friend.'
     ],
     signoff: 'Gideon'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Field chemist',
     subject: 'Named the exact solvent in the water',
     body: [
-      'Reading those spectra named the exact solvent sitting downstream of Elias’s reed patch. No more guessing in dark water with a flashlight.',
-      'Our village is lucky you stopped in.'
+      'Your scan readings named the exact solvent downstream of Elias’s reed patch. No more guessing in dark water with a flashlight.',
+      'Our village is lucky you stopped by.'
     ],
     signoff: 'Ivo Kalnins'
   },
@@ -106,11 +106,11 @@ export const MESSAGES = [
     questTitle: 'Biochemistry',
     fromId: 'thornmere-medic',
     fromName: 'Tamsin Orr',
-    fromRole: 'Outpost medic',
+    fromRole: 'Camp medic',
     subject: 'The clinic felt calm tonight',
     body: [
-      'Gideon’s sister sat up eating warm soup smiling tonight, and both sick workers walked outside for fresh air. Having plain honest answers calmed terrified parents faster than any rulebook ever could.',
-      'Thank you for standing beside a small village clinic.'
+      'Gideon’s sister sat up eating warm soup tonight, and both sick workers walked outside for fresh air. Straight answers calmed worried parents faster than any rulebook ever could.',
+      'Thanks for backing up a small village clinic.'
     ],
     signoff: 'Tamsin Orr'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Swamp guide',
     subject: 'Thick lead behind the plastic',
     body: [
-      'Opening those walls revealed thick sheets of lead right beside our dry firewood ridge. Knowing radiation was hiding inside explains every dizzy spell our village had.',
-      'Tamsin and I put clear warning flags all along the water. Go carefully on Cinder Halo.'
+      'Opening those walls turned up thick sheets of lead right beside our firewood ridge. Knowing radiation was hiding inside explains every dizzy spell our village had.',
+      'Tamsin and I put warning flags all along the water. Be careful on Cinder Halo.'
     ],
     signoff: 'Morwen Ashby and everyone at Thornmere'
   }

@@ -102,8 +102,8 @@ export const CARDS = {
 
 /** What each card does when another atom is pushed at it. */
 export const DOES_TEXT = {
-  gives: 'Loses one electron.',
-  takes: 'Gains one electron.',
+  gives: 'Loses electrons.',
+  takes: 'Gains electrons.',
   shares: 'Shares electrons with a partner.',
   inert: 'No change.'
 };
@@ -175,7 +175,17 @@ export const STAGES = [
     title: 'Find the Repeat',
     briefing: {
       speaker: SPEAKER,
-      body: 'These eighteen elements lie in order of atomic number. Each row of dots on a card is one shell of electrons; the bright row is the outer shell, its valence electrons.'
+      parts: [
+        {
+          title: 'Ordering by Atomic Number',
+          body: 'You found that an atom\'s atomic number decides which element it is, and its outer electrons decide how it reacts. These eighteen element cards lie in order of atomic number.'
+        },
+        {
+          title: 'Reading the Dot Rows',
+          body: 'Each row of dots on a card shows one electron shell, with inner shells dim and the outer valence shell bright. Set aside the cards where the bright outer count drops back to one.'
+        }
+      ],
+      body: 'These eighteen elements lie in order of atomic number. Each row of dots on a card is one electron shell, and the bright row is its outer shell of valence electrons.'
     },
     prompt: 'At which elements does the count of valence electrons start again at one?',
     widget: { type: 'table', label: 'The desk' },
@@ -216,6 +226,20 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   {
     title: 'Complete the Last Row',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Stacking Periods Into Rows',
+          body: 'Starting a new row each time the valence electron count restarts at 1 turns the strip into rows called periods. The first two periods are already placed.'
+        },
+        {
+          title: 'Why the Middle Columns Skip',
+          body: 'The column numbers jump from 2 to 13 because columns 3 through 12 belong to heavier elements that only begin in row 4. Place the loose cards in order along the bottom row.'
+        }
+      ],
+      body: 'Starting a new row where valence electrons restart at 1 forms periods. Columns 3 to 12 belong to heavier elements that only begin in row 4.'
+    },
     prompt: 'Where does each loose card belong in the bottom row?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
@@ -245,7 +269,7 @@ export const STAGES = [
       for (let i = 0; i < got.length; i++) {
         if (got[i] !== want[i]) {
           const here = CARDS[got[i]];
-          return { ok: false, msg: `Place ${i + 1} holds ${here.name} with atomic number ${here.z}, which is out of order with its neighbours.` };
+          return { ok: false, msg: `Place ${i + 1} holds ${here.name} with atomic number ${here.z}, which is out of order with its neighbors.` };
         }
       }
       return { ok: false, msg: 'The row is out of order: read the cards and place the lowest on the left.' };
@@ -262,7 +286,17 @@ export const STAGES = [
     title: 'Read Down, Not Along',
     briefing: {
       speaker: SPEAKER,
-      body: 'A row of the periodic table is a period and a column is a group.'
+      parts: [
+        {
+          title: 'Rows and Columns',
+          body: 'Now that the chart is built, a horizontal row is called a period and a vertical column is called a group.'
+        },
+        {
+          title: 'Matching by Valence Dots',
+          body: 'The atomic numbers are hidden on the three loose cards below. Compare their outer-shell dots with the cards standing above each open place.'
+        }
+      ],
+      body: 'A row of the periodic table is a period and a column is a group. Compare the outer-shell dots on the three loose cards with the cards above each open place.'
     },
     prompt: 'Which group does each loose card belong to?',
     widget: { type: 'table', label: 'The desk' },
@@ -297,7 +331,7 @@ export const STAGES = [
     reward: {
       log: 'Columns share outer-shell electrons.',
       title: 'Groups',
-      body: 'Every element in a group has the same number of valence electrons, so the elements of a group react alike.'
+      body: 'Elements in a group share the same valence electron count, so they react alike. Helium sits in group 18 with 2 because the first shell is full at 2.'
     }
   },
 
@@ -306,7 +340,17 @@ export const STAGES = [
     title: 'The Ones That Do Not React',
     briefing: {
       speaker: SPEAKER,
-      body: 'In the electron transfer test an atom with a full outer shell neither loses nor gains an electron.'
+      parts: [
+        {
+          title: 'Full Outer Shells',
+          body: 'On the Atomic Structure bench you saw that the electron transfer test shows no change when an atom\'s outer shell is already full.'
+        },
+        {
+          title: 'Checking the Groups',
+          body: 'Use the outer-shell dots or drag cards into the electron transfer test to check them. Place every card that shows no change into the "No change" tray.'
+        }
+      ],
+      body: 'In the electron transfer test, an atom with a full outer shell neither loses nor gains an electron.'
     },
     prompt: 'Which elements on the chart will show no change in the electron transfer test?',
     widget: { type: 'table', label: 'The desk' },
@@ -352,7 +396,17 @@ export const STAGES = [
     title: 'Metals and Nonmetals',
     briefing: {
       speaker: SPEAKER,
-      body: 'An element that loses electrons when it reacts is a metal; one that gains them is a nonmetal. Six tested cards stand along the bottom.'
+      parts: [
+        {
+          title: 'Metals and Nonmetals',
+          body: 'An element that loses electrons when it reacts is a metal, and one that gains electrons is a nonmetal. Elements with 4 valence electrons share electrons instead.'
+        },
+        {
+          title: 'Using the Tested Cards',
+          body: 'Six tested cards stand along the bottom row showing whether each loses, gains, or shares electrons. Use them to sort each loose card by what it will do when it reacts.'
+        }
+      ],
+      body: 'An element that loses electrons when it reacts is a metal, and one that gains them is a nonmetal. Six tested cards stand along the bottom.'
     },
     prompt: 'What will each loose card do when it reacts?',
     widget: { type: 'table', label: 'The desk' },
@@ -404,6 +458,20 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   {
     title: 'The Card That Is Not There',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Finding a Missing Element',
+          body: 'Because the periodic table follows atomic number across each row, an empty gap still tells you what belongs there. Scientists used gaps like this to predict undiscovered elements.'
+        },
+        {
+          title: 'Read the Neighbors',
+          body: 'Check the cards to the left and right of the unmeasured card to find its atomic number. Set that number on the dial.'
+        }
+      ],
+      body: 'Because atomic number rises by one across each period, a gap between two cards reveals the missing element\'s atomic number.'
+    },
     prompt: 'What is the atomic number of the element missing from the chart?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
@@ -426,26 +494,36 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'The dial is still on zero: set the atomic number of the missing element.' };
       }
       if (claim !== 14) {
-        return { ok: false, msg: `${claim} does not sit between the neighbours of that place.` };
+        return { ok: false, msg: `${claim} does not sit between the neighbors of that place.` };
       }
       return { ok: true };
     },
     reward: {
       log: 'Missing card worked out: 14.',
       title: 'A Chart That Predicts',
-      body: 'The missing element sits between 13 and 15, so its atomic number is 14: silicon. The table predicted it from its neighbours.'
+      body: 'The missing element sits between 13 and 15, so it is silicon (14). Sitting under carbon in group 14 also predicts that silicon shares electrons.'
     }
   },
 
   /* ---------------------------------------------------------------- 7 */
   {
-    title: 'Estimating From Neighbours',
+    title: 'Estimating From Neighbors',
     briefing: {
       speaker: SPEAKER,
-      see: 'atomic-radius',
-      body: 'An atom\'s radius is the distance from its nucleus to the outer edge of its electrons. Atoms are so small that radii are given in picometres (pm), and one picometre is a trillionth of a metre.'
+      parts: [
+        {
+          title: 'Atomic Radius',
+          see: 'atomic-radius',
+          body: 'An atom\'s radius is the distance from its nucleus to the outer edge of its electrons. Because atoms are tiny, radius is measured in picometers ($\\text{pm}$), or trillionths of a meter.'
+        },
+        {
+          title: 'Why Atoms Grow Down a Group',
+          body: 'Each step down Group 1 adds a whole new electron shell outside the last, making each atom wider than the one above. Compare lithium and sodium to estimate potassium.'
+        }
+      ],
+      body: 'An atom\'s radius is the distance from its nucleus to its outer electrons, measured in picometers ($\\text{pm}$). Going down Group 1 adds another electron shell each row, so each atom is wider.'
     },
-    prompt: 'Lithium (152 pm) and sodium (186 pm) sit above potassium in Group 1: what is a reasonable atomic radius for potassium?',
+    prompt: 'Lithium ($152\\text{ pm}$) and sodium ($186\\text{ pm}$) sit above potassium in Group 1, so what is a reasonable radius for potassium?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
       ...fit(126, 76),

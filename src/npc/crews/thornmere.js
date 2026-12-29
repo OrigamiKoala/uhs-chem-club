@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'thornmere-guide', name: 'Morwen Ashby', role: 'Swamp guide', model: 'town-f017',
-    bio: 'Guides folk around the armored swamp walled building while fearing what hums inside.',
+    bio: 'Guides people around the armored fort in the swamp while worried about what runs inside.',
     helpsWith: ['s1-basics', 'boss-carapace'],
     schedule: [
       { post: 'chains-12', act: 'look', for: [20, 30] },
@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['The Fifth Guild built their armored walled building across the only dry mound our village used for winter firewood.'],
-        ['Keep both boots on high earth. At night heavy machines hum behind those slick plastic walls without stopping.'],
-        ['Two of our neighbors came back dizzy from walking near their ditch. I refuse to guide anyone inside until we know what hides there.']
+        ['The Fifth Guild built their armored fort across the only dry mound our village used for winter firewood.'],
+        ['Keep both boots on high ground. At night heavy machines run nonstop behind those slick plastic walls.'],
+        ['Two of our neighbors came back dizzy from walking near their ditch. I won’t guide anyone inside till we know what’s in there.']
       ],
       afterBench: {
         's1-basics': [
-          ['Reading the carbon chains in those scrap pieces finally gave us a starting map of what surrounds our village.']
+          ['Sorting out those scrap pieces gave us our first clear look at what surrounds the village.']
         ]
       },
       afterClue: {
         clue_thornmere_carapace: [
-          ['Heavy lead plates tucked underneath tough plastic armor. Everything humming inside was giving off radiation right beside our bog.']
+          ['Heavy lead plates tucked under tough plastic armor. Everything inside was giving off radiation right beside our bog.']
         ]
       }
     },
@@ -62,38 +62,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you guided people through Thornmere?',
-        say: [          'Since my boots barely cleared the sedge grass. Every dry tussock and willow trail here has a name in my family.',
-          'Tamsin and I share lantern oil during wet autumn weeks when fog swallows the fence line.'
+        say: [          'Since my boots barely cleared the grass. Every dry mound and willow trail here has a name in my family.',
+          'Tamsin and I share lamp oil during wet autumn weeks when fog swallows the fence.'
         ]
       },
       {
         id: 'impact',
-        ask: 'What did the walled building take from your village?',
-        say: [          'They staked wire straight across the only dry timber ridge for miles, forcing older folk to wade knee-deep mud for firewood.',
-          'Then people started getting strangely nauseous near their fence with no fever at all.'
+        ask: 'What did the fort take from your village?',
+        say: [          'They put wire straight across the only dry wood ridge for miles, forcing older people through knee-deep mud for firewood.',
+          'Then people started getting nauseous near their fence with no fever at all.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's1-basics' },
         ask: 'How can I help figure out that armor?',
-        say: [          'Even steel knives bend off the panels bolted around that compound.',
-          'Start with the basics of those carbon chains in the workshop so we learn what holds their walls together.'
+        say: [          'Even steel knives bend off the panels bolted around that fort.',
+          'Check out the workshop samples so we can figure out what holds those walls together.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's1-basics' },
         ask: 'Do the village trails feel safer now?',
-        say: [          'A little. Folk stopped whispering about dark magic once we started reading real molecules instead.',
-          'Thank you for walking out into this wet mire for us.'
+        say: [          'A little. People stopped whispering about swamp magic once we had real drawings on the table.',
+          'Thanks for coming out into this wet mire for us.'
         ]
       }
     ]
   },
   {
     id: 'thornmere-reeds', name: 'Elias Fenn', role: 'Reed cutter', model: 'yard-m106',
-    bio: 'Watches marsh reeds he weaves for roofs snap brittle near the walled building drain.',
+    bio: 'Watches marsh reeds he weaves for roofs turn brittle near the fort drain.',
     helpsWith: ['s2-nucleophiles'],
     schedule: [
       { post: 'reactions-11', act: 'idle', for: [20, 30] },
@@ -102,13 +102,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Healthy reeds bend soft in gales. Every stalk downstream of their walled building turned gray and snaps clean in my fingers.'],
+        ['Healthy reeds bend in the wind. Every stalk downstream of their fort turned gray and snaps in my fingers.'],
         ['Thatching roofs pays my winter flour bill. Half my harvest patch rotted into brittle straw in one season.'],
-        ['I need to know what reactions run behind those walls so our bog recovers before autumn leaks set in.']
+        ['I need to know what they’re dumping behind those walls so our bog recovers before autumn leaks hit.']
       ],
       afterBench: {
         's2-nucleophiles': [
-          ['Seeing how those reactive pieces swap cleanly helped Ivo figure out what broke down the tough coating in the drain.']
+          ['Seeing what was in the drain helped Ivo figure out how to break down that tough coating.']
         ]
       }
     },
@@ -116,31 +116,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long has your family thatched roofs here?',
-        say: [          'Three generations tying tight reed bundles before rain season hits. Good thatch lasts fifteen winters dry as bread.',
-          'I like working quiet in the cattails while dragonflies hang bright above the ditch.'
+        say: [          'Three generations tying reed bundles before rainy season. Good thatch keeps a roof dry fifteen winters.',
+          'I like working alone in the cattails while dragonflies hang over the ditch.'
         ]
       },
       {
         id: 'impact',
-        ask: 'How badly did the walled building ruin your harvest?',
-        say: [          'Lost half the north bed in one dry spell. Three cottages still wait on winter roofs because good stalks are scarce.',
-          'Every time I haul broken bundles past their gate, nobody even opens a slot to answer me.'
+        ask: 'How badly did the fort ruin your harvest?',
+        say: [          'I lost half the north bed in one dry spell. Three cottages still need winter roofs because good stalks are scarce.',
+          'Whenever I haul broken bundles past their gate, nobody even opens a slot to answer me.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's2-nucleophiles' },
         ask: 'What is happening along the drain ditch?',
-        say: [          'Sharp chemical wash runs off every rainstorm, leaving waxy gray scum across the roots.',
-          'Work through the attack reactions at the station so Ivo knows how to break down whatever coats the armor.'
+        say: [          'Sharp runoff comes down after every rainstorm, leaving waxy gray scum across the roots.',
+          'Test that drain wash at the station so Ivo knows how to break down whatever coats the armor.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's2-nucleophiles' },
         ask: 'Have you found enough healthy reeds?',
-        say: [          'Cut two clean boatloads over on the south bank away from the pipe. Enough to finish the last leaking cottage before rain.',
-          'Glad someone finally paid attention to our bog.'
+        say: [          'I cut two clean boatloads on the south bank away from the pipe. Enough to finish the last leaking cottage before rain.',
+          'I’m glad someone finally paid attention to our bog.'
         ]
       }
     ]
@@ -156,16 +156,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I tried cutting a discarded panel scrap and bent my steel blade sideways. That plastic armor was engineered hard.'],
+        ['I tried cutting a scrap panel and bent my steel blade sideways. Whoever made that plastic armor knew their stuff.'],
         ['They haul black tar and swamp oils behind their fence every night to cook new coatings.'],
-        ['Reading spectra and functional groups tells us honestly what hides inside those unmarked drums.']
+        ['Those test scans tell us what’s actually inside their unmarked drums.']
       ],
       afterBench: {
         's3-groups': [
-          ['Mapping the reactive groups showed us which weak spots actually open their plastic casing.']
+          ['Mapping those weak spots showed us where their plastic casing actually gives way.']
         ],
         's6-spectra': [
-          ['Matching those spectral peaks nailed down the exact solvent they dumped beside Elias’s reed patch.']
+          ['Those scan peaks nailed down the exact solvent they dumped beside Elias’s reed patch.']
         ]
       }
     },
@@ -173,38 +173,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why run field chemistry out in a swamp?',
-        say: [          'City labs sit clean and boring. Thornmere leaks wild marsh oils and weird bark resins nobody cataloged properly.',
-          'I promised Morwen I would watch the ditch water so village roofs and wells stay safe.'
+        say: [          'City labs are clean and boring. Thornmere has wild oils and weird bark resins nobody cataloged properly.',
+          'I promised Morwen I’d watch the ditch water so village roofs and wells stay safe.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild push past your work?',
-        say: [          'Ruined my favorite pocket blade and left flammable vapors pooling across the path Brann hauls salvage down.',
-          'Worse, knowing someone built armor this thick right beside a tiny swamp village means they are hiding something serious.'
+        say: [          'It ruined my favorite pocket knife and left nasty fumes pooling across Brann’s salvage path.',
+          'Worse, building armor this thick beside a tiny village means they’re hiding something serious.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's3-groups' },
         ask: 'What breaks down those slick armor plates?',
-        say: [          'Plain guessing bounces straight off tough polymers. We need to identify the reactive groups baked inside them.',
-          'Work through the functional group stations so we know where the armor actually gives way.'
+        say: [          'Guessing bounces right off tough plastics. We need to find the weak groups built into them.',
+          'Check out the workshop samples so we know where the armor gives way.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's3-groups' },
         ask: 'Did you figure out the panel makeup?',
-        say: [          'Close enough to make my old professor proud. Even bought myself a sturdier knife just in case.',
-          'Thanks for doing the sharp thinking with me.'
+        say: [          'Close enough to make my old professor proud. I even bought myself a sturdier knife just in case.',
+          'Thanks for thinking it through with me.'
         ]
       }
     ]
   },
   {
     id: 'thornmere-salvage', name: 'Brann Hollow', role: 'Salvager', model: 'crew-m111',
-    bio: 'Wrenched his back lifting shockingly heavy plastic panels dumped in the mud.',
+    bio: 'Wrenched his back lifting shockingly heavy panels dumped in the mud.',
     helpsWith: ['s4-stereo'],
     schedule: [
       { post: 'isomers-3', act: 'look', for: [20, 30] },
@@ -213,13 +213,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I haul iron pipe for a living, and one dumped plastic panel nearly tore my back open. Way too heavy for plain plastic.'],
-        ['They dump gleaming valves straight into the muck without reusing them, as if time mattered more than cash.'],
-        ['Wait till you see what sits tucked under that plastic skin.']
+        ['I haul iron pipe for a living, and one dumped panel nearly tore my back open. Way too heavy for plain plastic.'],
+        ['They toss shiny valves straight into the muck without reusing them, like time mattered more than cash.'],
+        ['Wait till you see what’s tucked under that plastic skin.']
       ],
       afterBench: {
         's4-stereo': [
-          ['Working out the three-dimensional shapes showed why mirrored molecules act completely differently around their seals.']
+          ['Seeing how mirrored shapes act differently explained why half those dumped seals leaked into the mud.']
         ]
       }
     },
@@ -227,38 +227,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How long have you salvaged gear in the mire?',
-        say: [          'Ten wet years with muddy elbows. If an old water gate pump drops under peat, I usually drag it back working by Friday.',
-          'Sells enough iron to keep my boat caulked and my niece’s school books paid up.'
+        say: [          'Ten wet years with muddy elbows. If an old pump drops under peat, I usually have it working by Friday.',
+          'It sells enough iron to keep my boat patched and pay for my niece’s school books.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the heavy panel hurt you?',
-        say: [          'Pulled a ligament lifting what looked like light foam board. Spent four days flat on my cot cursing expensive garbage.',
-          'Later Tamsin warned me two of my friends came back dizzy after hauling scrap beside the same fence.'
+        say: [          'I pulled a muscle lifting what looked like light foam board. Spent four days flat on my cot cursing expensive junk.',
+          'Later Tamsin told me two friends came back dizzy after hauling scrap beside the same fence.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's4-stereo' },
         ask: 'What confuses you about the scrap seals?',
-        say: [          'Two rubber rings with identical formulas sit completely differently inside the valves, one sealing tight and one leaking wet.',
-          'Work out how molecule shapes and directions change how they fit.'
+        say: [          'Two rubber rings with the same formula fit totally differently in the valves, one tight and one leaking.',
+          'Check how their shapes change the way they fit.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's4-stereo' },
         ask: 'Is your back healing up?',
-        say: [          'Slowly getting back on my feet. Left those heavy lined panels strictly untouched until we have proper lead trolleys.',
-          'Appreciate you warning a stubborn salvager off trouble.'
+        say: [          'I’m slowly getting back on my feet. Left those heavy panels alone till we get proper carts.',
+          'Thanks for warning a stubborn guy off trouble.'
         ]
       }
     ]
   },
   {
-    id: 'thornmere-medic', name: 'Tamsin Orr', role: 'Outpost medic', model: 'medic-f154',
-    bio: 'Treats dizzy salvagers with zero fever after they lingered near the fence.',
+    id: 'thornmere-medic', name: 'Tamsin Orr', role: 'Camp medic', model: 'medic-f154',
+    bio: 'Treats dizzy salvagers with no fever after they lingered near the fence.',
     helpsWith: ['s7-biochem'],
     schedule: [
       { post: 'groups-2', act: 'idle', for: [20, 30] },
@@ -267,13 +267,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Two salvagers walked back pale and sick from that fence, zero fever and zero cuts. I never saw symptoms like that in this bog.'],
-        ['Gideon’s younger sister came in shaking too after picking berries downwind of the south mound.'],
-        ['I tell every household to boil drinking water twice and stay back behind the timber markers until we understand the danger.']
+        ['Two salvagers walked back pale and sick from that fence, no fever and no cuts. I’ve never seen that in this bog.'],
+        ['Gideon’s little sister came in shaking too after picking berries downwind of the south mound.'],
+        ['I tell every home to boil drinking water twice and stay back behind the markers till we know what’s wrong.']
       ],
       afterBench: {
         's7-biochem': [
-          ['Understanding how those biological molecules hold together helped me explain real safe limits to terrified parents.']
+          ['Your plain answers helped me explain safe limits to worried parents without scaring them half to death.']
         ]
       }
     },
@@ -281,31 +281,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What is practicing medicine like in Thornmere?',
-        say: [          'Mostly thorn scratches, damp coughs, and patching muddy knees. Simple honest care out of a tin roof cabin.',
-          'Nobody in this village deserves to sit guessing whether their backyard air is quietly making them sick.'
+        say: [          'Mostly thorn scratches, damp coughs, and muddy knees. Plain care out of a tin-roof cabin.',
+          'Nobody here should sit around wondering if the air in their yard is making them sick.'
         ]
       },
       {
         id: 'impact',
         ask: 'How are the sick salvagers doing?',
-        say: [          'Resting indoors drinking warm broth. Both look steadier today, yet my stomach still twists thinking what caused it.',
-          'I begged regional clinic boats to visit twice and got told to wait behind a paperwork queue.'
+        say: [          'They’re resting indoors drinking warm soup. Both look steadier today, but I still feel sick wondering what caused it.',
+          'I begged clinic boats to visit twice and got told to wait behind a paperwork queue.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's7-biochem' },
         ask: 'How can I help your village patients?',
-        say: [          'Parents need plain answers about how complex molecules work inside living bodies before panic empties the village.',
-          'Finish the biochemistry work so I can give honest calm guidance to every worried family.'
+        say: [          'Parents need plain answers about how this stuff affects the body before panic empties the village.',
+          'Finish those checks so I can give worried families clear advice.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's7-biochem' },
         ask: 'Did the parents calm down?',
-        say: [          'Gideon’s sister sat up eating hot soup smiling tonight. The whole clinic cabin felt lighter than it has all month.',
-          'Thank you for standing beside a small town doctor.'
+        say: [          'Gideon’s sister sat up eating hot soup tonight. The whole cabin felt lighter than it has all month.',
+          'Thanks for sticking up for a small village clinic.'
         ]
       }
     ]
@@ -322,13 +322,13 @@ export const CREW = Object.freeze([
     task: 'thornmere-thread',
     talk: {
       default: [
-        ['My little sister got dizzy picking blackberries downwind of that gate. I have watched every hooded cart since that afternoon.'],
-        ['They roll heavy drums inside past midnight with lamps shaded low, leaving dark torn cloth on the thorns.'],
-        ['I stay on the high ridge through rain until someone pulls those walls open and explains what they parked beside our village.']
+        ['My little sister got dizzy picking berries downwind of that gate. I’ve watched every hooded cart since that day.'],
+        ['They roll heavy drums inside past midnight with shaded lamps, leaving torn dark cloth on the thorns.'],
+        ['I stay on this ridge in the rain till someone opens those walls and explains what they parked by our village.']
       ],
       afterBench: {
         's5-rings': [
-          ['Sorting out those sturdy ring molecules helped Ivo prove why their dark tar drums resisted plain soap and rain.']
+          ['Your tests helped Ivo explain why their dark tar drums shrugged off plain soap and rain.']
         ]
       }
     },
@@ -336,31 +336,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Who else lives with you on the ridge?',
-        say: [          'Just my sister Nora and an old hound that refuses to chase anything faster than a toad.',
-          'She weaves rush baskets to sell at the ferry landing. Seeing her too tired to sit up broke my calm wide open.'
+        say: [          'Just my sister Nora and an old dog that won’t chase anything faster than a toad.',
+          'She weaves baskets to sell at the ferry landing. Seeing her too weak to sit up scared me badly.'
         ]
       },
       {
         id: 'impact',
         ask: 'Why refuse to come down off the ridge?',
-        say: [          'Somebody has to count how many drums roll past that gate. If authorities ignore us, at least our notebook holds every time and load.',
-          'That torn gray cloak matches the fabric Tallow described. Knowing one group caused both hurts makes me even angrier.'
+        say: [          'Somebody has to count how many drums go past that gate. If nobody listens, at least our book has every time and load.',
+          'That torn gray cloak matches what Tallow described. Knowing one group caused both makes me furious.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 's5-rings' },
         ask: 'What is in the drums rolling into the compound?',
-        say: [          'Thick sweet-smelling oil rings that cling hard on the fence wire whenever trucks scrape past.',
-          'Work through the ring structures so Ivo finishes mapping what leaks downhill toward Nora’s berry patch.'
+        say: [          'Thick sweet-smelling oils that cling to the fence wire whenever trucks scrape past.',
+          'Check those oil samples so Ivo can finish mapping what leaks downhill toward Nora’s berry patch.'
         ]
       },
       {
         id: 'after',
         when: { bench: 's5-rings' },
         ask: 'How is Nora doing tonight?',
-        say: [          'Already braiding reeds again by the hearth. First time I left the watch ridge before midnight in ten days.',
-          'I owe you more than words can carry, friend.'
+        say: [          'She’s braiding reeds by the fire again. First time I came off the ridge before midnight in ten days.',
+          'I owe you a lot, friend.'
         ]
       }
     ]
@@ -375,20 +375,20 @@ export const TASKS = Object.freeze({
     giver: 'thornmere-lookout',
     item: { label: 'Torn Cloak Thread', kind: 'cloth', pos: [31.75, -70.25] },
     ask: [
-      'Last night one of the hooded Fifth Guild workers snagged their cloak on the thorns near the gate.',
-      'Could you grab that torn cloth for me? Just stay clear of the gate itself.'
+      'Last night one of those hooded workers snagged their cloak on the thorns by the gate.',
+      'Could you grab that torn cloth for me? Stay clear of the gate itself.'
     ],
     remind: [
-      'Check the thorn bushes near the gate for a snag of dark grey cloth.'
+      'Check the thorn bushes near the gate for a scrap of dark gray cloth.'
     ],
     thanks: [
-      'Heavy dark grey fabric, the exact same cloak cloth the night watch on Tallow described.',
-      'It really is the same Fifth Guild crew operating across every world.'
+      'Heavy dark gray fabric, the exact same cloth the night watch on Tallow described.',
+      'It really is the same Fifth Guild crew working across every world.'
     ],
     note: {
       title: 'Thornmere · Lookout\'s Find',
       speaker: 'Gideon Marsh',
-      text: 'Dark grey cloak cloth torn on the thorns near the gate, matching the cloaks seen during the raid on Tallow.'
+      text: 'Dark gray cloak cloth torn on the thorns near the gate, matching the cloaks seen during the raid on Tallow.'
     }
   }
 });

@@ -18,11 +18,11 @@ export const INTROS = {
   },
   'q2-activity': {
     prop: { kind: 'metalRack', opts: { plated: false }, effects: [{ kind: 'sparks', at: 'jaw', color: 0xf5b742 }, { kind: 'flicker', part: 'lamp' }] },
-    steps: witness('brinewire-meter', 'Only one side of the bolted rack is corroding.', { walk: true })
+    steps: witness('brinewire-meter', 'Only one side of the rack is rusting.', { walk: true })
   },
   'q3-galvanic': {
     prop: { kind: 'cells', opts: { n: 4 }, effects: [{ kind: 'dark', part: 'lamp' }] },
-    steps: witness('brinewire-cells', 'I watched the bridge tube snap a minute ago.', { snap: true })
+    steps: witness('brinewire-cells', 'I watched the glass tube snap a minute ago.', { snap: true })
   },
   'q4-potential': {
     prop: { kind: 'metalRack', opts: { plated: true }, effects: [{ kind: 'glow', part: 'lamp', max: 0.9 }, { kind: 'sparks', at: 'jaw', color: 0xe59b24 }] },
@@ -30,10 +30,10 @@ export const INTROS = {
   },
   'q5-load': {
     prop: { kind: 'cells', opts: { n: 3 }, effects: [{ kind: 'flicker', part: 'lamp' }] },
-    steps: witness('brinewire-patrol', 'I left this cell running under full load since dusk.', { walk: true })
+    steps: witness('brinewire-patrol', 'I left this battery running full tilt since dusk.', { walk: true })
   },
   'q6-electrolysis': {
     prop: { kind: 'electroCell', opts: { liquid: 0x42877f }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xd8e8e6 }, { kind: 'colorShift', part: 'cathode', from: 0x9aa1a6, to: 0xb06a3e, speed: 0.8 }, { kind: 'sparks', at: 'lead', color: 0xf5b742 }, { kind: 'glow', part: 'lamp', max: 1.0 }] },
-    steps: cloaked('brinewire-patrol', 'Someone clamped live cables straight down into the bath.', null, { start: true })
+    steps: cloaked('brinewire-patrol', 'Someone clamped live cables right down into the bath.', null, { start: true })
   }
 };

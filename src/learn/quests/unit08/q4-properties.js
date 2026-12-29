@@ -132,7 +132,7 @@ export const STAGES = [
     title: 'Doubling a Reaction',
     choice: { slot: 'guess', options: ['doubles', 'same', 'squares', 'halves'] },
     predict: true,
-    prompt: 'What happens to $K$ when every coefficient in $\\ce{H2 + I2 <=> 2 HI}$ is doubled?',
+    prompt: 'Predict: What happens to $K$ when every coefficient in $\\ce{H2 + I2 <=> 2 HI}$ is doubled?',
     widget,
     table: pansTable({
       pieces: [note('doubles', GUESS.doubles, { x: 24, y: 10 }), note('same', GUESS.same, { x: 70, y: 10 }), note('squares', GUESS.squares, { x: 24, y: 27 }), note('halves', GUESS.halves, { x: 70, y: 27 })],

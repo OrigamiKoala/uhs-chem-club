@@ -152,7 +152,7 @@ export const STAGES = [
     title: 'What Is Left in the Water',
     choice: { slot: 'guess', options: ['gnone', 'gall', 'gleft', 'gspec', 'gmetal'] },
     predict: true,
-    prompt: 'Which ions stay dissolved in the water after the precipitate settles?',
+    prompt: 'Predict: Which ions stay dissolved in the water after the precipitate settles?',
     widget,
     table: tbl({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 3) * 40, y: 38 + Math.floor(i / 3) * 18 })),

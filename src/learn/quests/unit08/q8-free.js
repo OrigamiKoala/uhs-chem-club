@@ -104,7 +104,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'Free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against entropy ($T\\Delta S$).'
     },
-    prompt: `Starting with only reactant and $\\Delta G^\\circ = +${DG_PREDICT}\\text{ kJ/mol}$, what does the vessel at equilibrium hold?`,
+    prompt: `Predict: Starting with only reactant and $\\Delta G^\\circ = +${DG_PREDICT}\\text{ kJ/mol}$, what does the vessel at equilibrium hold?`,
     widget,
     table: pansTable({
       pieces: [

@@ -75,7 +75,7 @@
         "unit": "mol",
         "tol": 0.0005,
         "hint": "Divide the charge by the charge carried by one mole of electrons.",
-        "explain": "$\\frac{3600\\,\\text{C}}{96,485\\,\\text{C/\\text{mol}}}$ = 0.0373 mol of electrons."
+        "explain": "$\\frac{3600\\text{ C}}{96{,}485\\text{ C/mol}} = 0.0373\\text{ mol}$ of electrons."
       },
       {
         "say": "How many electrons does each nickel ion take?",
@@ -106,7 +106,7 @@
         "unit": "mol",
         "tol": 0.0005,
         "hint": "Share the moles of electrons between the electrons each atom needs.",
-        "explain": "$\\frac{0.0373\\,\\text{mol} of \\text{electrons}}{2}$ = 0.0187 mol of nickel."
+        "explain": "$\\frac{0.0373\\text{ mol of electrons}}{2} = 0.0187\\text{ mol}$ of nickel."
       },
       {
         "say": "What mass of nickel was plated, in grams?",
@@ -116,7 +116,7 @@
         "unit": "g",
         "tol": 0.01,
         "hint": "Multiply the moles of nickel by its molar mass.",
-        "explain": "$0.01866\\,\\text{mol} \\times 58.69\\,\\text{g/\\text{mol}}$ = 1.095 g."
+        "explain": "$0.01866\\text{ mol} \\times 58.69\\text{ g/mol} = 1.095\\text{ g}$."
       }
     ],
     "finish": "Current times time gives the charge, the charge gives the moles of electrons, the half-reaction gives the moles of metal, and the molar mass gives the grams."

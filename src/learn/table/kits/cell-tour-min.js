@@ -27,7 +27,7 @@ addTourText({
   'cell:cellsupply': f('Power supply', 'Set voltage and electron direction dials, then press Run.'),
   'cell:selector': f('Answer panel', 'Turn the dial or tap an option to answer.')
 }, {
-  celldipstrip: ['Metal strip', 'Drag into a beaker to test, or onto the rail.'],
+  celldipstrip: ['Metal strip', 'Drag into a beaker to test (or rail to rank).'],
   cellgalvtube: ['Salt tube', 'Drag into the slot between beakers, then press Run.'],
   cellgalvrod: ['Glass rod', 'Drag into the slot between beakers to test it.'],
   cellgalvwire: ['Second wire', 'Drag into the slot between beakers to test it.'],

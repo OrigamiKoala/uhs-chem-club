@@ -200,7 +200,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['agcl', 'ag2', 'same'] },
     // A PREDICT STAGE: no beaker on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'Which salt dissolves more per liter of water: $\\ce{AgCl}$ or $\\ce{Ag2CrO4}$?',
+    prompt: 'Predict: Which salt dissolves more per liter of water: $\\ce{AgCl}$ or $\\ce{Ag2CrO4}$?',
     widget,
     table: pansTable({
       pieces: [

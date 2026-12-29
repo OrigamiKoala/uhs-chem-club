@@ -36,6 +36,8 @@ const kit = makeKit();
 
 console.log('Opening scenes and world problems\n');
 
+const INTRO_JARGON = /\b(dispatch|rig|rigs|rigged|rigging|off-world|off world|shuttle|shuttles|freighter|freighters|relay|relays|console|transmitter|beacon|beacons|clearance|transmitted|hull|hatch|bay|pad|pads|landing pad|skiff|skiffs|barge|barges|outpost|colony|headquarters|bunk|bunkhouse|sector|sub-zero|cistern|cisterns|dike|dikes|quay|bollard|gantry|sluice|manifold|impeller|flange|turnbuckle|turnbuckles|condensate|calipers|manifest|manifests|breaker|breakers|feeder|winch|winches|pylon|pylons|carapace|vessel|signal strip|signal hut|tally|tallyman|reagent)\b/i;
+
 // 1. Data.
 const shapes = new Map();
 let scenes = 0;
@@ -64,6 +66,8 @@ for (const iw of INTRO_WORLDS) {
       for (const line of s.lines || []) {
         if (words(line) > 25 || sentences(line) > 2) fail(`${key}: line over 25 words or 2 sentences: "${line}"`);
         if (/!/.test(line) || /\p{Extended_Pictographic}/u.test(line)) fail(`${key}: line carries "!" or an emoji: "${line}"`);
+        const jm = line.match(INTRO_JARGON);
+        if (jm) fail(`${key}: jargon "${jm[0]}" in "${line}"`);
       }
     }
     const usesNpc = intro.steps.filter(s => String(s.who || '').startsWith('npc:'));

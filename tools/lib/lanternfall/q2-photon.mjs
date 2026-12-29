@@ -57,16 +57,26 @@ export default async function check(q2, { D, near, same, holds, rig }) {
     same(end(4).recorder.rows.map(r => r.label), ['Cs', 'Na', 'Zn'], 'unit02/q2-photon stage 5 (a reading for each plate)');
     holds(t.zones.rail.order.join() !== order.join(), 'unit02/q2-photon stage 5: the rail starts in the answer\'s order');
   }
-  // 6. the typed kinetic energy is the photon's energy less sodium's work function, and the worked case is another lamp on another metal
+  // 6. standalone photon energy: E = h * f for green light, worked case on red light
+  {
+    const photon = q2.H * q2.ASKED_PHOTON.hz14 * 1e14 / 1e-19;
+    near(photon, D.photonJoules(q2.ASKED_PHOTON.nm) / 1e-19, 0.1, 'unit02/q2-photon stage 6 (the green photon\'s energy)');
+    near(Number(q2.SOLUTIONS[5][0].type.value), photon, 0.1, 'unit02/q2-photon stage 6 (the typed energy)');
+    const r = OPT.cellRead(start(5), 'cell');
+    holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED_PHOTON.nm, 'unit02/q2-photon stage 6: the photocell is not drawing the case the plate describes');
+    const worked = mathText(q2.STAGES[5].briefing.worked);
+    holds(!worked.includes('6.0') && !worked.includes('4.0'), 'unit02/q2-photon stage 6: the worked case carries this bench\'s own numbers');
+  }
+  // 7. the typed kinetic energy is the photon's energy less sodium's work function, and the worked case is another lamp on another metal
   {
     const photon = q2.H * q2.ASKED.hz14 * 1e14 / 1e-19;
-    near(photon, D.photonJoules(q2.ASKED.nm) / 1e-19, 0.1, 'unit02/q2-photon stage 6 (the photon\'s energy)');
-    near(q2.ASKED.work, D.METALS.Na.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 6 (sodium\'s work function)');
-    near(q2.WORKED.work, D.METALS.Cs.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 6 (cesium\'s work function)');
-    near(Number(q2.SOLUTIONS[5][0].type.value), photon - q2.ASKED.work, 0.1, 'unit02/q2-photon stage 6 (the typed energy)');
-    const r = OPT.cellRead(start(5), 'cell');
-    holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED.nm, 'unit02/q2-photon stage 6: the photocell is not drawing the case the plate describes');
-    const worked = mathText(q2.STAGES[5].briefing.worked);
-    holds(!worked.includes('7.5') && !worked.includes('3.7') && !worked.includes('1.3'), 'unit02/q2-photon stage 6: the worked case carries this bench\'s own numbers');
+    near(photon, D.photonJoules(q2.ASKED.nm) / 1e-19, 0.1, 'unit02/q2-photon stage 7 (the photon\'s energy)');
+    near(q2.ASKED.work, D.METALS.Na.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 7 (sodium\'s work function)');
+    near(q2.WORKED.work, D.METALS.Cs.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 7 (cesium\'s work function)');
+    near(Number(q2.SOLUTIONS[6][0].type.value), photon - q2.ASKED.work, 0.1, 'unit02/q2-photon stage 7 (the typed energy)');
+    const r = OPT.cellRead(start(6), 'cell');
+    holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED.nm, 'unit02/q2-photon stage 7: the photocell is not drawing the case the plate describes');
+    const worked = mathText(q2.STAGES[6].briefing.worked);
+    holds(!worked.includes('7.5') && !worked.includes('3.7') && !worked.includes('1.3'), 'unit02/q2-photon stage 7: the worked case carries this bench\'s own numbers');
   }
 }

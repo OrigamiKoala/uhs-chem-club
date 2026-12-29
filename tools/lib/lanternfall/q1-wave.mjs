@@ -77,4 +77,17 @@ export default async function check(q1, { D, TABLE, near, same, holds, rig }) {
     const dial = start(0).fixtures.l.props.settings;
     holds(!dial.includes(q1.ASKED_NM) && !dial.includes(q1.WORKED_NM), 'unit02/q1-wave stage 5: a lamp whose frequency stage 1 printed');
   }
+  // 6. reverse: typed wavelength in nm from frequency; the screen hides wavelength, and the worked case uses a different lamp
+  {
+    const t = start(5);
+    const askedNm = Math.round((D.LIGHT_SPEED / (q1.ASKED_HZ14 * 1e14)) * 1e9);
+    const read = OPT.waveRead(t, 's');
+    same(read.nm, askedNm, 'unit02/q1-wave stage 6 (the lamp on the screen)');
+    holds(t.fixtures.s.props.showNm === false, 'unit02/q1-wave stage 6: the screen prints the wavelength that is asked for');
+    near(Number(q1.SOLUTIONS[5][0].type.value), askedNm, 2, 'unit02/q1-wave stage 6 (the typed wavelength)');
+    const worked = mathText(q1.STAGES[5].briefing.worked);
+    holds(!worked.includes(String(askedNm)) && !worked.includes(q1.ASKED_HZ14.toFixed(2)), 'unit02/q1-wave stage 6: the worked case carries this bench\'s own numbers');
+    const dial = start(0).fixtures.l.props.settings;
+    holds(!dial.includes(askedNm), 'unit02/q1-wave stage 6: a lamp whose wavelength stage 1 printed');
+  }
 }

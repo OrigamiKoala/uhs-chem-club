@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Rescue chief',
     subject: 'Braces held all night',
     body: [
-      'Moved our wooden supports onto the solid rock wall you pointed out, and nothing slipped an inch all night. We cleared four more yards toward the trapped miners before morning.',
-      'When you are leading tired friends into cracked stone, solid facts matter more than loud talk. Thank you.'
+      'We moved our wooden supports onto the solid rock wall you flagged, and nothing slipped an inch all night. By morning we cleared four more yards toward the trapped miners.',
+      'When you’re sending tired friends into cracked stone, you need reliable numbers instead of loud talk. Thank you.'
     ],
     signoff: 'Hollis Brandt'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Surveyor',
     subject: 'Wall cover stayed cool',
     body: [
-      'Fitted the safe covering across the scorched rock and tested it twice. Cool to the touch and zero chance of shocking the crew climbing past on ropes.',
-      'Every cliff marker stayed still overnight too. Thanks for helping us work safely under loose rock.'
+      'We fitted the cover across the scorched rock and tested it twice. It stays cool to the touch, so nobody climbing past on ropes is going to get shocked.',
+      'Every cliff stake stayed put overnight too. Thanks for helping us keep the shaft safe.'
     ],
     signoff: 'Anselm'
   },
@@ -45,8 +45,8 @@ export const MESSAGES = [
     fromRole: 'Shift miner',
     subject: 'They knocked back loud',
     body: [
-      'Just came off the air pipe. Three strong knocks, loud enough that Gus laughed and nearly dropped his shovel. Our tools opened the seam cleanly without shaking their ceiling.',
-      'Every hour I wait for Maren and the others feels long, yet tonight I truly believe we will pull them out smiling. Thank you.'
+      'I just came off the air pipe. Three strong knocks, loud enough that Gus laughed and nearly dropped his shovel. Our tools opened the seam without shaking their roof.',
+      'Waiting for Maren and the others has felt endless, but tonight I finally believe we’re pulling them out alive.'
     ],
     signoff: 'Petra'
   },
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Field medic',
     subject: 'Clean shift out of the tunnel',
     body: [
-      'The last dig team walked out breathing easily with zero coughing fits. Packing the right breathing filters made all the difference down beside that leaking crack.',
-      'I even caught Hollis resting his head on a wooden box for ten quiet minutes. You kept the rescuers safe tonight.'
+      'The last dig team walked out without a single coughing fit. Having the right breathing filters made all the difference beside that leaking crack.',
+      'I even caught Hollis resting his head on a crate for ten minutes. You kept the rescuers safe tonight.'
     ],
     signoff: 'Nkem Ade'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Shift miner',
     subject: 'Air checks make sense now',
     body: [
-      'Double-checked our air monitor against what you showed us, and everything matches cleanly. Waiting by a cold pipe is hard enough without weird numbers scaring the crew.',
-      'Maren sent another knock right on the hour. We are getting close.'
+      'I double-checked our air monitor against your notes, and everything matches. Waiting by a cold pipe is stressful enough without confusing numbers scaring everyone.',
+      'Maren knocked again right on the hour. We’re getting close.'
     ],
     signoff: 'Petra Vos'
   },
@@ -93,8 +93,8 @@ export const MESSAGES = [
     fromRole: 'Ore carter',
     subject: 'Heard my boy whistle',
     body: [
-      'Once Nkem aimed the fans right, clean air blew straight into the tunnel. An hour later Petra waved me over to listen, and I heard my boy Tomas whistle our family tune back up the pipe.',
-      'I stepped behind my cart and cried like a kid. When he walks out of there, the biggest dinner on Ligar is on me.'
+      'Once Nkem aimed the fans right, clean air started moving straight into the tunnel. An hour later Petra waved me over, and I heard Tomas whistle our tune back up the pipe.',
+      'I stepped behind my cart and cried like a kid. When he walks out, the biggest dinner on Ligar is on me.'
     ],
     signoff: 'Gus'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Gate guard',
     subject: 'Lift lines are safe',
     body: [
-      'Pulled two loaded rock baskets past the cable lift with zero sparks and no gas clinging near the metal. Keeping that line moving saved hours off the night shift.',
-      'Good knowing someone checks the danger before sending workers near a wet cable.'
+      'We pulled two loaded rock baskets past the cable lift with no sparks and no gas pooling near the metal. Keeping that line open saved hours off the night shift.',
+      'I’m glad someone checks the danger before sending workers next to a wet cable.'
     ],
     signoff: 'Ivo Strand'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Surveyor',
     subject: 'Caught the weak rock early',
     body: [
-      'Checked the fresh rock samples along the west wall and set the weak ones aside early. Knowing how they held together kept us from bracing against soft stone.',
-      'Thank you for helping me bring a safer map back to Hollis.'
+      'I checked the fresh rock samples along the west wall and set the weak ones aside early. That kept us from bracing against soft stone.',
+      'Thanks for helping me hand Hollis a map he can actually trust.'
     ],
     signoff: 'Anselm Ruiz'
   },
@@ -141,8 +141,8 @@ export const MESSAGES = [
     fromRole: 'Field medic',
     subject: 'Fresh air is reaching them',
     body: [
-      'That magnet check proved real oxygen is making it straight through our pipe to the miners below. I laid warm blankets right outside the entrance waiting for them.',
-      'Thank you for giving everyone on this hill a reason to keep hoping tonight.'
+      'That magnet check proves real oxygen is making it through our pipe to the miners below. I laid warm blankets right outside the entrance so they’re ready when the wall opens.',
+      'Thanks for giving everyone on this hill some good news tonight.'
     ],
     signoff: 'Nkem'
   },
@@ -157,8 +157,8 @@ export const MESSAGES = [
     fromRole: 'Rescue chief',
     subject: 'Every last miner is out',
     body: [
-      'We broke past the smooth-cut wall right after the machine stopped. All of them came out alive into Nkem’s warm blankets. Gus held his boy so tight nobody could pry them apart for ten minutes.',
-      'I took my helmet off and sat on the truck bed watching sunrise hit the cliffs. You saved real lives here. None of us will ever forget it.'
+      'We broke through the smooth-cut wall right after that machine stopped. Every single miner walked out alive into Nkem’s blankets. Gus hugged his boy so tight nobody could get near them for ten minutes.',
+      'I took my helmet off and sat on the truck bed watching sunrise hit the cliffs. You saved lives here, and none of us will forget it.'
     ],
     signoff: 'Hollis Brandt and everyone at Ligar'
   }

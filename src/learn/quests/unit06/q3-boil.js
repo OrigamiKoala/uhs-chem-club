@@ -260,7 +260,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['always', 'lower', 'higher'] },
     // A PREDICT STAGE: the flask is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: `On a mountain where air pressure is lower (${MOUNTAIN_KPA} kPa instead of 101 kPa), will water boil below, above, or at 100 °C?`,
+    prompt: `Predict: On a mountain where air pressure is lower (${MOUNTAIN_KPA} kPa instead of 101 kPa), will water boil below, above, or at 100 °C?`,
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },

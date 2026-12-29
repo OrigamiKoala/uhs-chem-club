@@ -261,6 +261,7 @@ console.log(`npc: ${W.key} lines`);
 {
   const BANNED = /\b(level|levels|button|game|games|quest|quests|menu|user|click|player|happy|wants?|wanted|xp|points)\b/i;
   const SCIFI_JARGON = /\b(dispatch|rig|rigs|rigged|rigging|off-world|off world|shuttle|shuttles|freighter|freighters|relay|relays|console|transmitter|beacon|beacons|clearance|transmitted|hull|hatch|bay|pad|pads|landing pad|skiff|skiffs|barge|barges|outpost|colony|headquarters|bunk|bunkhouse|sector|sub-zero|cistern|cisterns|dike|dikes|quay|bollard|gantry|sluice|manifold|impeller|flange|turnbuckle|turnbuckles|condensate|calipers|manifest|manifests|breaker|breakers|feeder|winch|winches|pylon|pylons|carapace|vessel|signal strip|signal hut|tally|tallyman)\b/i;
+  const AWKWARD_COPY = /\b(from out of town|cargo cargo|walled building|lighthouse lamp tower|supply flight|benches?|crane cranes|stone stone|shipping shipping|boat boat)\b/i;
   const bad = [];
   const lines = allLines(CREW, TASKS);
   for (const { who, l } of lines) {
@@ -271,6 +272,8 @@ console.log(`npc: ${W.key} lines`);
     if (m) bad.push(`${who}: "${m[0]}" in "${l}"`);
     const jm = l.match(SCIFI_JARGON);
     if (jm) bad.push(`${who}: sci-fi jargon "${jm[0]}" in "${l}"`);
+    const am = l.match(AWKWARD_COPY);
+    if (am) bad.push(`${who}: awkward phrase "${am[0]}" in "${l}"`);
   }
   for (const c of CREW) {
     for (const set of c.talk?.default || []) if (set.length < 1 || set.length > 3) bad.push(`${c.id}: a line set of ${set.length}`);
@@ -451,6 +454,7 @@ console.log('npc: inbox messages');
   const bad = [];
   const MSG_BANNED = /\b(xp|button|click|player|user|level|levels|game|games|quest|quests|menu)\b/i;
   const SCIFI_JARGON = /\b(dispatch|rig|rigs|rigged|rigging|off-world|off world|shuttle|shuttles|freighter|freighters|relay|relays|console|transmitter|beacon|beacons|clearance|transmitted|hull|hatch|bay|pad|pads|landing pad|skiff|skiffs|barge|barges|outpost|colony|headquarters|bunk|bunkhouse|sector|sub-zero|cistern|cisterns|dike|dikes|quay|bollard|gantry|sluice|manifold|impeller|flange|turnbuckle|turnbuckles|condensate|calipers|manifest|manifests|breaker|breakers|feeder|winch|winches|pylon|pylons|carapace|vessel|signal strip|signal hut|tally|tallyman)\b/i;
+  const AWKWARD_COPY = /\b(from out of town|cargo cargo|walled building|lighthouse lamp tower|supply flight|benches?|crane cranes|stone stone|shipping shipping|boat boat)\b/i;
   const AI_TELLS = /\b(testament|tapestry|delve|pivotal|unwavering)\b/i;
   const NOT_JUST = /not (just|only|merely)\b.{1,60}\bbut\b/i;
   const EMOJI = /\p{Extended_Pictographic}/u;
@@ -487,6 +491,8 @@ console.log('npc: inbox messages');
     if (m) bad.push(`${q.key}: banned word "${m[0]}"`);
     const jm = text.match(SCIFI_JARGON);
     if (jm) bad.push(`${q.key}: sci-fi jargon "${jm[0]}"`);
+    const am = text.match(AWKWARD_COPY);
+    if (am) bad.push(`${q.key}: awkward phrase "${am[0]}"`);
     const ai = text.match(AI_TELLS);
     if (ai) bad.push(`${q.key}: AI tell word "${ai[0]}"`);
     if (NOT_JUST.test(text)) bad.push(`${q.key}: contains "not just ... but" pattern`);

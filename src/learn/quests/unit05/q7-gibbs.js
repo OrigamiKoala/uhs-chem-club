@@ -63,7 +63,7 @@ export const STAGES = [
     title: 'A Pack That Chills',
     choice: { slot: 'guess', options: ['on', 'off', 'warm'] },
     predict: true,
-    prompt: 'Like a cold pack, this salt absorbs heat as it dissolves, so will it dissolve on its own at room temperature?',
+    prompt: 'Predict: Like a cold pack, this salt absorbs heat as it dissolves, so will it dissolve on its own at room temperature?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

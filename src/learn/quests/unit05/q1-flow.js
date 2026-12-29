@@ -109,7 +109,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['spark', 'tank', 'same'] },
     // A PREDICT STAGE: the blocks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Which warms a frozen pipe valve more: a welding spark or a warm water tank?',
+    prompt: 'Predict: Which warms a frozen pipe valve more: a welding spark or a warm water tank?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },

@@ -101,7 +101,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'An ionic compound is made of positive and negative ions held together. A small number in a formula counts how many of that ion are in one unit.'
     },
-    prompt: 'Which formula do you expect for an ionic compound of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$?',
+    prompt: 'Predict: Which formula do you expect for an ionic compound of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$?',
     widget,
     table: tbl({
       pieces: [

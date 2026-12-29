@@ -283,8 +283,9 @@ function paintSpectro(ctx, f, state, b) {
   if (f.props.strip) { paintStrip(ctx, f, state, b); return; }
   const r = spectroRead(state, f.id);
 
-  // When the Wavelength dial sits across the top, push the optical well header & LCD screen cleanly below it.
-  const topY = f.props.tune ? 11.5 : 4.5;
+  // When the Wavelength or Path dial sits across the top, push the optical well header & LCD screen cleanly below it.
+  const hasTopDial = f.props.tune || f.props.pathDial;
+  const topY = hasTopDial ? 11.5 : 4.5;
 
   // Optical compartment (Left: x = 1.5 to 24.5)
   const optX0 = F.x(1.5);
@@ -312,7 +313,7 @@ function paintSpectro(ctx, f, state, b) {
   const sx = 26;
   const sy = topY;
   const sw = f.size.w - sx - 2.5;
-  const sh = f.props.tune ? 17.5 : 21.5;
+  const sh = hasTopDial ? 17.5 : 21.5;
 
   const scrX = F.x(sx);
   const scrY = F.y(sy);
@@ -324,9 +325,9 @@ function paintSpectro(ctx, f, state, b) {
   ctx.strokeStyle = '#1e282c';
   ctx.strokeRect(Math.round(scrX) + 0.5, Math.round(scrY) + 0.5, Math.round(scrW), Math.round(scrH));
 
-  const row1 = sy + (f.props.tune ? 5.2 : 9.5);
-  const row2 = sy + (f.props.tune ? 10.0 : 14.2);
-  const row3 = sy + (f.props.tune ? 13.5 : 17.2);
+  const row1 = sy + (hasTopDial ? 5.2 : 9.5);
+  const row2 = sy + (hasTopDial ? 10.0 : 14.2);
+  const row3 = sy + (hasTopDial ? 13.5 : 17.2);
 
   if (!r.piece) {
     say(ctx, `${r.nm} nm  |  1.0 cm`, F.x(sx + 2), F.y(row2), F.size(2.0, 6.5), { color: DUST });

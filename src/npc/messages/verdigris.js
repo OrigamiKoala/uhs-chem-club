@@ -13,8 +13,8 @@ export const MESSAGES = [
     fromRole: 'Marsh guide',
     subject: 'Town hall finally listened',
     body: [
-      'Showing how that green runoff transfers protons turned a lazy argument over water color into proof nobody at town hall could dodge. Marshes heal fast once dumping stops.',
-      'I heard two frogs call past the willow bend at dusk. Best sound in weeks.'
+      'Your water test turned a lazy argument over color into proof nobody at town hall could dodge. Marshes bounce back fast once the dumping stops.',
+      'I heard two frogs call past the willow bend at dusk. That’s the best sound I’ve heard in weeks.'
     ],
     signoff: 'Tobiah'
   },
@@ -29,8 +29,8 @@ export const MESSAGES = [
     fromRole: 'Intake engineer',
     subject: 'Catching surges before high tide',
     body: [
-      'Knowing how sharply acidity jumps across each step on the pH scale keeps me ahead of the tide now. I stopped guessing at clear water and threw double sandbags where readings actually move.',
-      'Thank you for looking out for the drinking water tank behind our rooms.'
+      'Now I know how fast acidity jumps from one pH step to the next, so I can stay ahead of the tide. I stopped trusting clear water and put double sandbags where the readings actually move.',
+      'Thanks for looking out for the water tank behind our rooms.'
     ],
     signoff: 'Kofi'
   },
@@ -45,7 +45,7 @@ export const MESSAGES = [
     fromRole: 'Mast rigger',
     subject: 'Tower three anchor is solid',
     body: [
-      'Understanding why weak and strong acids corroded steel at completely different speeds let us swap the rotted bolts on tower three before the wind picked up. First climb all week my belt felt hooked to solid iron.',
+      'We swapped the rotted bolts on tower three before the wind picked up once we knew which acid eats steel faster. First climb all week my belt felt hooked to good iron.',
       'Delphine sends her thanks from the radio room too.'
     ],
     signoff: 'Matthias'
@@ -61,8 +61,8 @@ export const MESSAGES = [
     fromRole: 'Marsh guide',
     subject: 'Found the harshest runoff pipe',
     body: [
-      'Comparing those acid structures pinned down which pipe upstream bites hardest into the reed beds. Kofi moved our markers back right before afternoon rain swept through.',
-      'Four generations of my family know these water trails. Thank you for helping keep them alive.'
+      'Your test pinned down which upstream pipe hits the reed beds hardest. Kofi moved our markers back right before the afternoon rain rolled in.',
+      'Four generations of my family have walked these water trails. Thanks for helping keep them alive.'
     ],
     signoff: 'Tobiah Reed'
   },
@@ -77,8 +77,8 @@ export const MESSAGES = [
     fromRole: 'Fort medic',
     subject: 'Empty clinic beds today',
     body: [
-      'Checking whether neutralized mixtures genuinely stayed safe kept every guard out of my clinic wash tub all afternoon. Both folks from last week are walking comfortably with clean bandages.',
-      'The burn cream finally gets to stay on the shelf where it belongs. Thank you.'
+      'Nobody ended up in my clinic wash tub all afternoon once we verified the treated mixes were actually safe. Both guards from last week are walking fine with dry bandages.',
+      'The burn cream finally gets to stay on the shelf. Thank you.'
     ],
     signoff: 'Rhea'
   },
@@ -91,10 +91,10 @@ export const MESSAGES = [
     fromId: 'verdigris-medic',
     fromName: 'Rhea Lund',
     fromRole: 'Fort medic',
-    subject: 'Every barrel is labeled honestly',
+    subject: 'Every barrel is labeled accurately',
     body: [
-      'Measuring that unknown acid carefully meant our cleanup crew labeled every drum with its real concentration instead of guessing behind thick gloves. Nobody else gets burned clearing our gate.',
-      'Tobiah brought fresh marsh flowers to my window this evening. Good ending to a hard week.'
+      'Our cleanup crew labeled every drum with its real strength instead of guessing behind thick gloves. Nobody else is going to get burned clearing our gate.',
+      'Tobiah brought fresh marsh flowers to my window this evening. Good way to end a rough week.'
     ],
     signoff: 'Rhea Lund'
   },
@@ -109,8 +109,8 @@ export const MESSAGES = [
     fromRole: 'Fort sentry',
     subject: 'Gate path is safe again',
     body: [
-      'Following the titration curve stopped us from overshooting the gate spill into strong base. Cleaned dry and checked twice before evening shift change.',
-      'Even Kofi’s youngest hopped safely past the gate post on his way to dinner. Good knowing you care who walks behind our wall.'
+      'Your curve kept us from swinging the gate spill too far into strong base. We cleaned it up and checked it twice before shift change.',
+      'Even Kofi’s youngest hopped right past the gate post on his way to dinner. Good knowing you care who walks behind our wall.'
     ],
     signoff: 'Sigurd Vale'
   },
@@ -125,8 +125,8 @@ export const MESSAGES = [
     fromRole: 'Intake engineer',
     subject: 'My kids drank clean water tonight',
     body: [
-      'That buffer mix held steady straight through last night’s runoff surge. I watched my two kids brush their teeth from the tap without my stomach tying itself into knots for the first time all month.',
-      'Then I slept six straight hours. You gave a tired dad real peace tonight.'
+      'That steady mix held right through last night’s runoff surge. I watched my two kids brush their teeth from the tap without my stomach twisting up for the first time all month.',
+      'Then I slept six hours straight. You gave a tired dad real relief tonight.'
     ],
     signoff: 'Kofi Mensah'
   },
@@ -141,8 +141,8 @@ export const MESSAGES = [
     fromRole: 'Mast rigger',
     subject: 'Storm safety margin is set',
     body: [
-      'Knowing how much acid our protective mix can absorb told us how long our bolts hold through heavy rain. No more hanging halfway up a swaying tower wondering when protection runs out.',
-      'Thank you for keeping our fort standing tall.'
+      'Now we know how much acid our mix can soak up, so we know how long my bolts hold in heavy rain. No more hanging halfway up a swaying tower guessing when it’ll give out.',
+      'Thanks for keeping our fort standing.'
     ],
     signoff: 'Matthias Kern'
   },
@@ -157,8 +157,8 @@ export const MESSAGES = [
     fromRole: 'Radio operator',
     subject: 'All three villages came in clear',
     body: [
-      'The acid runoff stopped flowing downstream once the Leach shut down. Just spoke on the radio with my grandmother’s fishing village beyond the reeds, crisp and loud with no static.',
-      'I laughed so hard I nearly dropped my headphones. You kept our voices alive across the marsh.'
+      'The acid runoff stopped once the Leach shut down. I just talked on the radio with my grandma’s village beyond the reeds, loud and clear with no static.',
+      'I laughed so hard I nearly dropped my headphones. Thanks for keeping our voices on the air.'
     ],
     signoff: 'Delphine Aske and everyone at the fort'
   }

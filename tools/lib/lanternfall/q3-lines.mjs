@@ -44,12 +44,20 @@ export default async function check(q3, { D, TABLE, near, same, holds, rig }) {
     near(r.last.nm, D.planJump(3, 2).nm, 0.01, 'unit02/q3-lines stage 4 (the line the strip kept)');
     same(OPT.ladderRead(start(3), 'lad').rung, 1, 'unit02/q3-lines stage 4 (the electron starts on the ground rung)');
   }
-  // 5. cool hydrogen cuts out of the filament's light exactly the lines hot hydrogen gives, and no other of four strips fits
+  // 5. the violet 434 nm line is uniquely the 5 to 2 drop
   {
-    const t = start(4);
+    same(D.jumpsForLine(q3.VIOLET_LINE).map(j => [j.hi, j.lo]), [[5, 2]], 'unit02/q3-lines stage 5 (the drop that makes 434 nm)');
+    const r = OPT.ladderRead(end(4), 'lad');
+    same([r.last.hi, r.last.lo], [5, 2], 'unit02/q3-lines stage 5 (the last drop)');
+    near(r.last.nm, D.planJump(5, 2).nm, 0.01, 'unit02/q3-lines stage 5 (the line the strip kept)');
+    holds(Math.abs(r.last.nm - q3.VIOLET_LINE) < 1, 'unit02/q3-lines stage 5: the 5 to 2 drop is not within 1 nm of 434 nm');
+  }
+  // 6. cool hydrogen cuts out of the filament's light exactly the lines hot hydrogen gives, and no other of four strips fits
+  {
+    const t = start(5);
     const tryStrip = id => OPT.bandRead(TABLE.runScript(t, [{ place: { piece: 'fil', to: 'slot:sp.src' } }, { place: { piece: 'cell', to: 'slot:sp.cell' } }, { place: { piece: id, to: 'slot:sp.ref' } }], { strict: true }), 'sp');
     const full = ['h', 'he', 'na', 'hg'].filter(id => { const r = tryStrip(id); return r.whole && r.refLines.length === r.seen.length; });
-    same(full, ['h'], 'unit02/q3-lines stage 5 (the one strip that matches the dark lines)');
-    holds(tryStrip('h').plan.continuous && tryStrip('h').seen.length === D.LINES.H.length, 'unit02/q3-lines stage 5: the band behind the cell is not the filament with hydrogen\'s lines cut out');
+    same(full, ['h'], 'unit02/q3-lines stage 6 (the one strip that matches the dark lines)');
+    holds(tryStrip('h').plan.continuous && tryStrip('h').seen.length === D.LINES.H.length, 'unit02/q3-lines stage 6: the band behind the cell is not the filament with hydrogen\'s lines cut out');
   }
 }

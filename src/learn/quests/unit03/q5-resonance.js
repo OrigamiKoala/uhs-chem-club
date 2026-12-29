@@ -112,13 +112,17 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Drawn Two Ways',
-    prompt: 'Ozone\'s Lewis structure shows one single bond and one double bond: how will their measured lengths compare?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'On Bench 3 you saw that a double bond is shorter than a single bond. On Bench 4 you drew Lewis structures, and ozone ($\\ce{O3}$) has one single bond and one double bond.'
+    },
+    prompt: 'Predict: Since ozone\'s Lewis structure shows one single bond and one double bond, how will their measured lengths compare?',
     cards: GUESSES,
     preview: 'o3-lewis',
     hints: [
-      'Read all three predictions before you pick one.',
-      'On the bond-energy bench, carbon atoms sharing more pairs sat closer together.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'In a carbon–carbon pair, two shared pairs pulled the atoms closer than one shared pair.',
+      'Ask whether ozone\'s double bond could be drawn on the other side just as easily.',
+      'Think about whether the real molecule matches one fixed drawing or sits between both drawings.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -132,8 +136,8 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Measuring', body: 'Measure both bonds on ozone\'s structure, then set the dial to match what the length meter shows.' },
-        { title: 'The Electrons', body: 'Once every bond is measured, dots show where its bonding electrons are. A faint pair is spread over more than one bond.' }
+        { title: 'Measuring Real Bonds', body: 'Measure both bonds on ozone\'s structure, then set the answer dial beside it to match what the length meter shows.' },
+        { title: 'The Electrons', body: 'Once both bonds are measured, dots appear along them to show where bonding electrons sit; faint dots mean electrons are spread over more than one bond.' }
       ],
       body: 'Measure both bonds on ozone\'s structure, then set the dial to match what the length meter shows.'
     },
@@ -178,9 +182,19 @@ export const STAGES = [
     title: 'Both Ways',
     briefing: {
       speaker: SPEAKER,
-      body: 'When a molecule has more than one valid Lewis structure that differs only in where electrons are placed, those drawings are resonance structures. The real molecule is their average, called a resonance hybrid.'
+      parts: [
+        {
+          title: 'Resonance Structures',
+          body: 'Both ozone bonds measured $128\\text{ pm}$, between a single O–O bond ($148\\text{ pm}$) and a double O=O bond ($121\\text{ pm}$), closer to the double bond. Multiple valid Lewis structures differing only in electron positions are resonance structures.'
+        },
+        {
+          title: 'A Steady Average',
+          body: 'The real molecule is not flipping back and forth; it is one steady average called a resonance hybrid. Here, drag an Electron pair onto the empty gap between two atoms to add a bond.'
+        }
+      ],
+      body: 'When a molecule has multiple valid Lewis structures differing only in electron placement, they are resonance structures. The real molecule is their steady average, called a resonance hybrid.'
     },
-    prompt: 'What are ozone\'s two resonance structures?',
+    prompt: 'Draw both of ozone\'s resonance structures.',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([
       ['a', 'O3', 30, 41, 48, skeleton('O3')],
@@ -213,7 +227,25 @@ export const STAGES = [
     title: 'Formal Charge',
     briefing: {
       speaker: SPEAKER,
-      body: 'Formal charge equals an atom\'s normal valence electrons minus the electrons assigned to it in a structure (counting 2 for each lone pair and 1 for each bond). Here is an example for oxygen in water:',
+      parts: [
+        {
+          title: 'Comparing Different Structures',
+          body: 'Ozone\'s two drawings were identical mirror images. When two valid Lewis structures are different, chemists use formal charge to decide which one is more stable.'
+        },
+        {
+          title: 'How to Assign Electrons',
+          body: 'Formal charge equals an atom\'s valence electrons minus its assigned electrons: count 2 per lone pair and 1 per shared bond pair (so a double bond counts as 2, and a triple bond as 3). Here is water\'s oxygen:',
+          worked: {
+            find: 'the formal charge on oxygen in water',
+            steps: [
+              { tex: '\\text{formal charge} = \\text{valence electrons} - \\text{assigned electrons}', say: 'Formal charge compares the electrons an atom brings with the electrons it holds in the drawing.' },
+              { tex: '\\text{assigned} = \\hl{2 \\times 2} + \\hl{2 \\times 1} = \\hl{6}', say: 'Oxygen in water has 2 lone pairs (2 electrons each, all its own) and 2 bonds (1 electron each, its half of the pair).' },
+              { tex: '\\text{formal charge} = \\hl{6} - \\hl{6} = \\hl{0}', say: 'Oxygen brings 6 valence electrons and holds 6, so it has no formal charge.' }
+            ]
+          }
+        }
+      ],
+      body: 'Formal charge equals an atom\'s valence electrons minus the electrons assigned to it (2 per lone pair, 1 per bond). Here is an example for oxygen in water:',
       worked: {
         find: 'the formal charge on oxygen in water',
         steps: [
@@ -263,6 +295,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'Do the Count',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Practice the same formal-charge count on ozone. Count 2 per lone pair and 1 per shared bond pair (a double bond counts as 2) on the middle oxygen, then subtract from the 6 it brings.'
+    },
     prompt: 'What is the formal charge of the middle oxygen in this structure of ozone?',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([['a', 'O3', 34, 31, 54, DRAWINGS.O3]], {
@@ -288,7 +324,15 @@ export const STAGES = [
     reward: {
       log: 'Six brought, five by the count.',
       title: 'Counting Formal Charge',
-      body: 'The middle oxygen brings 6 valence electrons and is assigned 2 + 3 = 5, giving +1. All formal charges in a neutral molecule add up to 0.'
+      body: 'The middle oxygen brings 6 valence electrons and is assigned $2 + 3 = 5$, giving $+1$. All formal charges in a neutral molecule add up to 0.',
+      math: {
+        find: 'the formal charge on the middle oxygen in ozone',
+        steps: [
+          { tex: '\\text{assigned} = \\hl{1 \\times 2} + \\hl{3 \\times 1} = \\hl{5}', say: 'The middle oxygen has 1 lone pair (2 electrons) and 3 bonds total (1 double + 1 single = 3).' },
+          { tex: '\\text{formal charge} = \\hl{6} - \\hl{5} = \\hl{+1}', say: 'Oxygen brings 6 valence electrons and holds 5, so its formal charge is $+1$.' },
+          { tex: '\\text{sum} = 0 + (\\hl{+1}) + (-1) = \\hl{0}', say: 'The outer oxygens carry $0$ and $-1$, so the neutral molecule sums to $0$.' }
+        ]
+      }
     }
   },
 
@@ -297,7 +341,17 @@ export const STAGES = [
     title: 'Two Structures',
     briefing: {
       speaker: SPEAKER,
-      body: 'Carbon dioxide has two valid structures where every atom has an octet. Between valid structures, the more stable one has formal charges closest to zero.'
+      parts: [
+        {
+          title: 'Choosing the Better Structure',
+          body: 'Carbon dioxide has two valid Lewis structures where every atom has an octet. Separating positive and negative charge costs energy.'
+        },
+        {
+          title: 'Closest to Zero',
+          body: 'Between valid structures, the more stable one has formal charges closest to zero. Use the Formal-charge meter to compare both structures.'
+        }
+      ],
+      body: 'Carbon dioxide has two valid structures where every atom has an octet. Separating charge costs energy, so the more stable structure has formal charges closest to zero.'
     },
     prompt: 'Which Lewis structure of carbon dioxide is more stable?',
     widget: { type: 'table', label: 'The bench' },
@@ -317,7 +371,7 @@ export const STAGES = [
       if (!pickA && !pickB) return { ok: false, notYet: true, msg: 'Click one of the two structures to choose it.' };
       if (pickA) return { ok: true };
       const d = drawn(t, 'b');
-      return { ok: false, msg: `This structure is valid, but its formal charges are ${d.fcs.map(q => (q > 0 ? '+' : q < 0 ? '−' : '') + Math.abs(q)).join(', ')}; the other structure leaves every formal charge at zero.` };
+      return { ok: false, msg: `This structure puts formal charges of ${d.fcs.map(q => (q > 0 ? '+' : q < 0 ? '−' : '') + Math.abs(q)).join(', ')} on the atoms: check the formal charges on the other structure.` };
     },
     reward: {
       log: 'Formal charges of zero.',
@@ -331,9 +385,19 @@ export const STAGES = [
     title: 'Where the Minus Goes',
     briefing: {
       speaker: SPEAKER,
-      body: 'An ion\'s formal charges add up to its overall charge, so thiocyanate ($\\ce{SCN-}$) must have a $-1$ somewhere. When structures have equally small formal charges, the more stable one puts the negative charge on the more electronegative atom.'
+      parts: [
+        {
+          title: 'A Charged Ion',
+          body: 'All formal charges in an ion add up to the ion\'s overall charge. Thiocyanate ($\\ce{SCN-}$) has $6 + 4 + 5 + 1 = 16$ valence electrons, and its electronegativities are printed on the plate (S 2.6, C 2.6, N 3.0).'
+        },
+        {
+          title: 'Where Does the $-1$ Sit?',
+          body: 'When two structures have equally small formal charges, the more stable one puts the negative charge on the more electronegative atom, which attracts negative charge more strongly.'
+        }
+      ],
+      body: 'Thiocyanate ($\\ce{SCN-}$) has a $-1$ charge, so its formal charges sum to $-1$. When structures tie in formal-charge size, the negative charge goes on the more electronegative atom.'
     },
-    prompt: 'Which Lewis structure of $\\ce{SCN-}$ is most stable?',
+    prompt: 'Build the most stable Lewis structure of $\\ce{SCN-}$.',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([['a', 'SCN', 42, 35, 76]], { bounds: { w: 84, h: 50 }, pieces: [PAIR([20, 9]), LIFT([42, 9]), STAMP([64, 9])], layout: 'as-drawn' }),
     hints: [
@@ -364,7 +428,25 @@ export const STAGES = [
     title: 'A Bond Order Between',
     briefing: {
       speaker: SPEAKER,
-      body: 'In a resonance hybrid, shared electron pairs are spread evenly across the equivalent bonds, so bond order can be a fraction. Measure every bond to see the electrons. Here is the example for ozone:',
+      parts: [
+        {
+          title: 'Spreading Shared Pairs',
+          body: 'Return now to equal-bond resonance hybrids like ozone. Nitrate ($\\ce{NO3-}$) has three equivalent resonance structures, so its shared pairs divide evenly across all three N–O bonds.'
+        },
+        {
+          title: 'Fractional Bond Order',
+          body: 'Measure every bond, then divide total shared pairs by the number of equal bonds (the dial shows decimals, like $1.50$ for $\\frac{3}{2}$ in ozone below). Here is ozone:',
+          worked: {
+            find: 'the bond order of each O–O bond in ozone',
+            steps: [
+              { tex: '\\text{bond order} = \\frac{\\text{shared pairs}}{\\text{equal bonds they spread over}}', say: 'In a resonance hybrid the shared pairs spread evenly, so divide them evenly among the equal bonds.' },
+              { tex: '\\text{bond order} = \\frac{\\hl{3}}{\\hl{2}}', say: 'Ozone is drawn with one double bond and one single bond: 3 shared pairs over 2 equal O–O bonds.' },
+              { tex: '\\text{bond order} = \\hl{1.5}', say: 'Each bond sits halfway between a single bond and a double bond.' }
+            ]
+          }
+        }
+      ],
+      body: 'In a resonance hybrid, shared electron pairs spread evenly across the equivalent bonds, so bond order can be a fraction. Here is the example for ozone:',
       worked: {
         find: 'the bond order of each O–O bond in ozone',
         steps: [

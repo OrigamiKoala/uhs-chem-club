@@ -1,15 +1,16 @@
 /**
  * q6-weigh.js — Tallow, bench six: COUNTING BY WEIGHT.
  *
- * Eight stages:
- *   1  Predicting Formula Mass (typed)
+ * Nine stages:
+ *   1  Predicting Formula Mass (typed — worked NH3)
  *   2  Confirming on the Scale
- *   3  The Same Number of Atoms (new — balance with atom counters on both pans)
- *   4  Moles in a Drum (typed, was 3 — worked case)
- *   5  Which Drum Holds the Most (was 4)
- *   6  Where the Mass Sits (typed, was 5 — worked case)
- *   7  The Formula From the Masses (typed, was 7 — worked case)
- *   8  The Whole Molecule (typed, was 8)
+ *   3  The Same Number of Atoms (balance with atom counters on both pans)
+ *   4  Moles in a Sample (typed — worked O)
+ *   5  Mass From Moles (typed — worked H2O)
+ *   6  Which Sample Holds the Most
+ *   7  Where the Mass Sits (typed — worked case)
+ *   8  The Formula From the Masses (typed — worked case)
+ *   9  The Whole Molecule (typed — worked HO -> H2O2)
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
@@ -18,15 +19,15 @@ import {
   massTable, balanceTable, crate, pourSteps, speciesMass, scaleRead, panLoad
 } from '../../table/kits/mass.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\bformula mass\b/i, introducedAt: 1 },
-  { term: /\bmolar mass\b/i, introducedAt: 4 },
   { term: /\bmoles?\b/i, introducedAt: 3 },
-  { term: /\bpercent by mass\b/i, introducedAt: 6 },
-  { term: /\bempirical formula\b/i, introducedAt: 7 },
-  { term: /\bmolecular formula\b/i, introducedAt: 8 }
+  { term: /\bmolar mass\b/i, introducedAt: 4 },
+  { term: /\bpercent by mass\b/i, introducedAt: 7 },
+  { term: /\bempirical formula\b/i, introducedAt: 8 },
+  { term: /\bmolecular formula\b/i, introducedAt: 9 }
 ];
 
 const SPEAKER = 'Vess';
@@ -51,13 +52,30 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     title: 'Predicting Formula Mass',
-    noTour: true,
     initActions: [['c', 'h1'], ['c', 'h2'], ['c', 'h3'], ['c', 'h4']].map(j => ({ join: j })),
     briefing: {
       speaker: SPEAKER,
-      body: 'The mass of one atom is measured in atomic mass units, u. The plate lists the mass of each kind of atom.'
+      parts: [
+        {
+          title: 'From Atomic Mass to Molecules',
+          body: 'You just saw how average atomic mass in $\\text{u}$ is found for one atom. A molecule\'s mass is the sum of the atomic masses of every atom in its formula.'
+        },
+        {
+          title: 'Adding Up a Formula',
+          body: 'Remember that a subscript counts how many atoms of that element appear in one molecule. Follow the worked ammonia ($\\ce{NH3}$) example below, then find methane\'s mass.'
+        }
+      ],
+      body: 'The mass of one atom is measured in atomic mass units ($\\text{u}$). Add the atomic masses of every atom in a formula to get its formula mass.',
+      worked: {
+        find: 'the formula mass of ammonia, $\\ce{NH3}$',
+        steps: [
+          { tex: '\\text{formula mass} = (1 \\times \\text{N}) + (3 \\times \\text{H})', say: 'The formula $\\ce{NH3}$ has 1 nitrogen atom and 3 hydrogen atoms.' },
+          { tex: '\\text{formula mass} = (1 \\times \\hl{14.0}) + (3 \\times \\hl{1.0})', say: 'Substitute nitrogen\'s mass (14.0 u) and hydrogen\'s mass (1.0 u).' },
+          { tex: '\\text{formula mass} = \\hl{14.0} + \\hl{3.0} = \\hl{17.0\\text{ u}}', say: 'Multiply first, then add to get the mass of one molecule.' }
+        ]
+      }
     },
-    prompt: 'What is the mass of one molecule of methane, $\\ce{CH4}$, in u?',
+    prompt: 'What is the mass in u of one molecule of methane ($\\ce{CH4}$)?',
     entry: { id: 'ans', label: 'Mass of $\\ce{CH4}$', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
@@ -76,7 +94,7 @@ export const STAGES = [
     hints: [
       'Use the formula $\\ce{CH4}$ and the "Atomic masses" plate.',
       'Count each kind of atom the formula gives.',
-      'Every atom in the molecule adds its own mass.'
+      'Follow the worked ammonia example: multiply each atom\'s mass by its count and add them.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ans');
@@ -88,14 +106,32 @@ export const STAGES = [
     reward: {
       log: 'Predicted methane formula mass: 16.0 u.',
       title: 'Formula Mass',
-      body: 'One carbon and four hydrogens add up to 16.0 u. The sum of the atomic masses in a formula is the formula mass.'
+      body: 'One carbon and four hydrogens add up to 16.0 u. The sum of the atomic masses in a formula is the formula mass.',
+      math: {
+        find: 'the formula mass of methane, $\\ce{CH4}$',
+        steps: [
+          { tex: '\\text{formula mass} = (1 \\times \\text{C}) + (4 \\times \\text{H})', say: 'Methane holds 1 carbon atom and 4 hydrogen atoms.' },
+          { tex: '\\text{formula mass} = (1 \\times \\hl{12.0}) + (4 \\times \\hl{1.0})', say: 'Substitute carbon (12.0 u) and hydrogen (1.0 u) from the plate.' },
+          { tex: '\\text{formula mass} = \\hl{12.0} + \\hl{4.0} = \\hl{16.0\\text{ u}}', say: 'Multiply, then add all five atoms.' }
+        ]
+      }
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   {
     title: 'Confirming on the Scale',
-    prompt: 'Does a molecule of methane have the mass you predicted?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Testing Your Calculation',
+          body: 'You predicted that one molecule of methane ($\\ce{CH4}$) has a mass of 16.0 u. Build it from the loose atoms and place it on the scale pan to confirm.'
+        }
+      ],
+      body: 'Build one molecule of methane ($\\ce{CH4}$) and place it on the scale pan to confirm your 16.0 u prediction.'
+    },
+    prompt: 'Build one molecule of methane ($\\ce{CH4}$) and place it on the scale pan to confirm its mass.',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(108, 64),
@@ -142,10 +178,24 @@ export const STAGES = [
     title: 'The Same Number of Atoms',
     briefing: {
       speaker: SPEAKER,
-      see: 'mole-batch',
-      body: 'Atoms are far too small to count one at a time, so chemists count them in moles: one mole is $6.02 \\times 10^{23}$ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
+      parts: [
+        {
+          title: 'Counting Huge Numbers of Atoms',
+          see: 'mole-batch',
+          body: 'Real samples hold far too many atoms to count one by one, so chemists count them in a fixed batch called a mole ($\\text{mol}$). One mole is $6.02 \\times 10^{23}$ particles, which is 602 followed by 21 zeros.'
+        },
+        {
+          title: 'Why That Number?',
+          body: 'That exact number was chosen so that one mole of carbon-12 atoms has a mass of 12.0 grams. The left pan holds 12.0 g of carbon, which is one mole.'
+        },
+        {
+          title: 'Reading the Pans',
+          body: 'Each pan has a live atom counter, and each block above a pan is one quarter of a mole. Match the atom counters, not the balance beam, because oxygen atoms are heavier than carbon atoms.'
+        }
+      ],
+      body: 'Chemists count atoms in moles, where one mole is $6.02 \\times 10^{23}$ particles. That number was chosen so one mole of carbon-12 has a mass of 12.0 g.'
     },
-    prompt: 'How many grams of oxygen hold as many atoms as the 12 g of carbon?',
+    prompt: 'Add oxygen to the right pan until it holds as many atoms as the 12 g of carbon.',
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
@@ -186,7 +236,17 @@ export const STAGES = [
     title: 'Moles in a Sample',
     briefing: {
       speaker: SPEAKER,
-      see: 'moles-scoops',
+      parts: [
+        {
+          title: 'Why Grams Match Atomic Mass Units',
+          see: 'moles-scoops',
+          body: 'An oxygen atom is $\\frac{16}{12}$ as heavy as a carbon atom, so one mole of oxygen has $\\frac{16}{12}$ the mass of one mole of carbon: 16.0 g instead of 12.0 g. That means the mass of one mole in grams matches the atomic or formula mass in u.'
+        },
+        {
+          title: 'Molar Mass and Counting Moles',
+          body: 'The mass of one mole in grams is the molar mass ($\\text{g/mol}$). Dividing a sample\'s mass by its molar mass counts how many moles fit inside, as in the worked oxygen example below.'
+        }
+      ],
       body: 'The mass of one mole in grams is the molar mass, and it matches the atomic mass in u. The number of moles is the mass divided by the molar mass.',
       worked: {
         find: 'how many moles are in 48 g of oxygen atoms',
@@ -242,8 +302,91 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   {
+    title: 'Mass From Moles',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Turning the Formula Around',
+          body: 'Dividing mass by molar mass gave moles ($n = \\frac{m}{M}$). So multiplying moles by molar mass gives the sample\'s mass in grams ($m = n \\times M$).'
+        },
+        {
+          title: 'Working From the Formula',
+          body: 'Add the atomic masses in the formula first to find the molar mass of one mole. Follow the worked water example below, then solve for carbon dioxide ($\\ce{CO2}$).'
+        }
+      ],
+      body: 'Multiply moles by molar mass ($m = n \\times M$) to find a sample\'s mass in grams. Add the atomic masses in the formula first to get the molar mass.',
+      worked: {
+        find: 'the mass of 0.50 mol of water, $\\ce{H2O}$',
+        key: [['m', 'mass, in g'], ['n', 'moles'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'M = (2 \\times 1.0) + 16.0 = \\hl{18.0\\text{ g/mol}}', say: 'One water molecule has 2 hydrogens and 1 oxygen, so one mole weighs 18.0 g.' },
+          { tex: 'm = n \\times M = \\hl{0.50\\text{ mol}} \\times \\hl{18.0\\text{ g/mol}}', say: 'Multiply the number of moles by the mass of one mole.' },
+          { tex: 'm = \\hl{9.0\\text{ g}}', say: 'Half of one 18.0 g mole is 9.0 g. The mol units cancel, leaving grams.' }
+        ]
+      }
+    },
+    prompt: 'What is the mass in grams of $2.5\\text{ mol}$ of carbon dioxide ($\\ce{CO2}$)?',
+    entry: { id: 'ans', label: 'Mass of $\\ce{CO2}$', unit: 'g' },
+    widget: { type: 'table', label: 'The bench' },
+    table: massTable({
+      ...fit(84, 46),
+      pieces: [
+        { ...crate('co2', 'CO₂ SAMPLE', { x: 15, y: 23 }, { species: 'carbon dioxide', grams: 110, sealed: true, note: '2.5 mol' }) }
+      ],
+      fixtures: [
+        { id: 'plate', kind: 'plate', label: 'Carbon dioxide ($\\ce{CO2}$)', at: { x: 56, y: 23 }, size: { w: 50, h: 30 }, noRun: true, props: { lines: ['carbon (C) $12.0\\text{ g/mol}$', 'oxygen (O) $16.0\\text{ g/mol}$', 'amount $= 2.5\\text{ mol}$'] } }
+      ]
+    }),
+    hints: [
+      'Read the amount in moles and the atomic masses on the plate.',
+      'Find the molar mass of one mole of $\\ce{CO2}$ before multiplying by the number of moles.',
+      'Follow the worked water example: multiply moles by molar mass to get total grams.'
+    ],
+    check(state) {
+      const v = entryNumber(state.table, 'ans');
+      if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type the mass in grams.' };
+      if (Math.abs(v - 110) <= 0.5) return { ok: true };
+      if (Math.abs(v - 70) <= 0.5) return { ok: false, msg: 'Check the formula $\\ce{CO2}$: each molecule holds two oxygen atoms, not one.' };
+      if (Math.abs(v - 44) <= 0.5) return { ok: false, msg: '44 g is the mass of 1 mole of $\\ce{CO2}$, and this sample holds 2.5 moles.' };
+      if (Math.abs(v - 17.6) <= 0.5) return { ok: false, msg: 'Dividing by 2.5 gives less than one mole; multiply moles by molar mass to get total grams.' };
+      return { ok: false, msg: `${v} g does not equal 2.5 moles of $\\ce{CO2}$ at 44.0 g/mol.` };
+    },
+    reward: {
+      log: '2.5 mol of carbon dioxide has a mass of 110 g.',
+      title: 'Mass From Moles',
+      body: 'One mole of $\\ce{CO2}$ has a mass of 44.0 g, so 2.5 moles have a mass of 110 g.',
+      math: {
+        find: 'the mass of 2.5 mol of carbon dioxide, $\\ce{CO2}$',
+        key: [['m', 'mass, in g'], ['n', 'moles'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'M = 12.0 + 2(16.0)', say: 'Each $\\ce{CO2}$ molecule holds 1 carbon and 2 oxygens.' },
+          { tex: 'M = \\hl{44.0\\text{ g/mol}}', say: 'So one mole of $\\ce{CO2}$ has a mass of 44.0 g.' },
+          { tex: 'm = n \\times M = \\hl{2.5\\text{ mol}} \\times \\hl{44.0\\text{ g/mol}}', say: 'Multiply moles by the mass of one mole.' },
+          { tex: 'm = \\hl{110\\text{ g}}', say: 'Two and a half 44.0 g portions weigh 110 g.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 6 */
+  {
     title: 'Which Sample Holds the Most',
-    prompt: 'Which sample holds the most atoms, and which the fewest?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Mass Does Not Equal Count',
+          body: 'You can convert between grams and moles using molar mass. Because atoms of different elements differ in mass, a heavier sample does not always hold more atoms.'
+        },
+        {
+          title: 'Weigh, Then Compare Moles',
+          body: 'Weigh each sealed sample on the scale, then divide its mass by its molar mass from the plate. Order the three samples from fewest atoms to most atoms.'
+        }
+      ],
+      body: 'Weigh each sample and divide its mass by its molar mass to compare how many moles of atoms it holds.'
+    },
+    prompt: 'Arrange the three samples on the rail from fewest atoms to most atoms.',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       ...fit(124, 70),
@@ -284,11 +427,21 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     title: 'Where the Mass Sits',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Part of a Formula\'s Mass',
+          body: 'You have added atomic masses to get formula mass and compared how many atoms a sample holds. Next, ask what fraction of a compound\'s mass comes from one element.'
+        },
+        {
+          title: 'Percent by Mass',
+          body: 'Percent by mass is one element\'s mass divided by the whole formula mass, times $100\\%$. Follow the worked methane example below, then build water and calculate oxygen\'s share.'
+        }
+      ],
       body: 'Percent by mass is the mass of one element divided by the formula mass.',
       worked: {
         find: 'what percent of the mass of methane, $\\ce{CH4}$, is carbon',
@@ -299,7 +452,7 @@ export const STAGES = [
         ]
       }
     },
-    prompt: 'What percent of the mass of water is oxygen?',
+    prompt: 'Build water ($\\ce{H2O}$) on the scale pan, then find oxygen\'s percent by mass (to one decimal place).',
     entry: { id: 'ans', label: 'Oxygen', unit: '%' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
@@ -349,13 +502,23 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     title: 'The Formula From the Masses',
     briefing: {
       speaker: SPEAKER,
-      see: 'empirical-ratio',
-      body: 'The empirical formula is the simplest whole-number ratio of atoms in a compound, found by comparing moles.',
+      parts: [
+        {
+          title: 'Why Grams Come First as Moles',
+          see: 'empirical-ratio',
+          body: 'A chemical formula counts atoms, not grams, and carbon atoms are 12 times heavier than hydrogen atoms. So to find a formula from measured grams, convert each element\'s mass into moles first.'
+        },
+        {
+          title: 'Empirical Formula',
+          body: 'The simplest whole-number ratio of atoms in a compound is its empirical formula. Follow the worked water example (4.0 g H and 32.0 g O) below, then solve for carbon and hydrogen.'
+        }
+      ],
+      body: 'The empirical formula is the simplest whole-number ratio of atoms in a compound, found by converting each element\'s mass to moles first.',
       worked: {
         find: 'hydrogen atoms per oxygen atom, in 4.0 g of H with 32.0 g of O',
         key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
@@ -409,12 +572,30 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   {
     title: 'The Whole Molecule',
     briefing: {
       speaker: SPEAKER,
-      body: 'A molecule can hold the empirical formula\'s atoms more than once. Its molecular formula says how many it really holds.'
+      parts: [
+        {
+          title: 'From Ratio to Real Molecule',
+          body: 'Remember hydrogen peroxide ($\\ce{H2O2}$) from the first bench. Its simplest ratio is 1 H to 1 O ($\\ce{HO}$, mass 17.0 u), yet one real molecule has mass 34.0 u because it holds two $\\ce{HO}$ units.'
+        },
+        {
+          title: 'Molecular Formula',
+          body: 'The molecular formula tells how many of each atom sit in one real molecule. Divide the molecule\'s mass by the empirical unit\'s mass to find how many units fit inside.'
+        }
+      ],
+      body: 'A molecule can hold the empirical formula\'s atoms more than once. Divide the molecule\'s mass by the empirical unit\'s mass to find the molecular formula.',
+      worked: {
+        find: 'the molecular formula of hydrogen peroxide (ratio $\\ce{HO}$, mass 34.0 u)',
+        steps: [
+          { tex: '\\text{unit mass of }\\ce{HO} = 1.0 + 16.0 = \\hl{17.0\\text{ u}}', say: 'First add the atomic masses inside one empirical unit.' },
+          { tex: '\\text{units per molecule} = \\frac{\\hl{34.0\\text{ u}}}{\\hl{17.0\\text{ u}}} = \\hl{2}', say: 'Divide the real molecule\'s mass by one unit\'s mass.' },
+          { tex: '2 \\times \\ce{HO} = \\hl{\\ce{H2O2}}', say: 'Multiply every atom count in $\\ce{HO}$ by 2 to get the molecular formula.' }
+        ]
+      }
     },
     prompt: 'How many carbon atoms are in one molecule of this compound?',
     entry: { id: 'ans', label: 'Carbon atoms in one molecule', unit: '' },
@@ -434,7 +615,7 @@ export const STAGES = [
     hints: [
       'Use the atoms and the scale\'s pan to build trial molecules.',
       'Keep the 3-to-1 ratio of hydrogen to carbon as you test sizes on the pan.',
-      'Compare the mass of one $\\ce{CH3}$ unit with the mass of the molecule.'
+      'Follow the worked example: compare the mass of one $\\ce{CH3}$ unit with 30.0 u.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ans');
@@ -447,6 +628,14 @@ export const STAGES = [
       log: '$\\ce{CH3}$ is $15.0\\text{ u}$; the molecule is $30.0\\text{ u}$: $\\ce{C2H6}$.',
       title: 'Molecular Formula',
       body: '$\\ce{CH3}$ is $15.0\\text{ u}$ and the molecule is $30.0\\text{ u}$, so the molecular formula holds two units: $\\ce{C2H6}$.',
+      math: {
+        find: 'the number of carbon atoms in one molecule (mass 30.0 u)',
+        steps: [
+          { tex: '\\text{unit mass of }\\ce{CH3} = 12.0 + 3(1.0) = \\hl{15.0\\text{ u}}', say: 'Find the mass of one empirical $\\ce{CH3}$ unit.' },
+          { tex: '\\text{units per molecule} = \\frac{\\hl{30.0\\text{ u}}}{\\hl{15.0\\text{ u}}} = \\hl{2}', say: 'Divide the molecule\'s mass by one unit\'s mass.' },
+          { tex: '2 \\times \\ce{CH3} = \\hl{\\ce{C2H6}} \\rightarrow \\hl{2\\text{ C atoms}}', say: 'Two units hold 2 carbon atoms and 6 hydrogen atoms.' }
+        ]
+      },
       last: true
     }
   }
@@ -475,6 +664,7 @@ export const SOLUTIONS = [
   [joinTo('h1', 'c'), joinTo('h2', 'c'), joinTo('h3', 'c'), joinTo('h4', 'c'), to('c', 'container:pan')],
   pourSteps('oxygen', 4, 4),
   [typed('ans', '4')],
+  [typed('ans', '110')],
   [to('d2', 'slot:weigh'), to('d2', 'rail:0'), to('d1', 'slot:weigh'), to('d1', 'rail:1'), to('d3', 'slot:weigh'), to('d3', 'rail:2')],
   [joinTo('h1', 'o'), joinTo('h2', 'o'), to('o', 'container:pan'), typed('ans', '88.9')],
   [typed('ans', '3')],
@@ -486,6 +676,7 @@ export const MISSES = [
   [joinTo('h1', 'c'), joinTo('h2', 'c'), to('c', 'container:pan')],
   pourSteps('oxygen', 4, 2),
   [typed('ans', '72')],
+  [typed('ans', '70')],
   [to('d3', 'slot:weigh'), to('d3', 'rail:2')],
   [joinTo('h1', 'o'), joinTo('h2', 'o'), to('o', 'container:pan'), typed('ans', '33.3')],
   [typed('ans', '4')],

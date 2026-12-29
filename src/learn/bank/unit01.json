@@ -104,7 +104,7 @@
     {
       "id": "q2-core#0",
       "quest": "q2-core",
-      "question": "You fire 40 alpha particles at an atom. 39 go straight through and 1 bounces back. What does that tell you?",
+      "question": "You fire 40 fast positive particles at a thin metal foil. 39 go straight through and 1 bounces back. What does that tell you?",
       "options": [
         {
           "id": "a",
@@ -158,23 +158,23 @@
       "options": [
         {
           "id": "a",
-          "label": "+6"
+          "label": "$+6$"
         },
         {
           "id": "b",
-          "label": "−6"
+          "label": "$-6$"
         },
         {
           "id": "c",
-          "label": "0 (electrically neutral)"
+          "label": "$0$ (electrically neutral)"
         },
         {
           "id": "d",
-          "label": "+12"
+          "label": "$+12$"
         }
       ],
       "answer": "c",
-      "explanation": "Protons are +1 and electrons are −1, so equal numbers of them cancel out to zero."
+      "explanation": "Protons are $+1$ and electrons are $-1$, so equal numbers of them cancel out to zero."
     },
     {
       "id": "q2-core#3",
@@ -204,27 +204,27 @@
     {
       "id": "q2-core#4",
       "quest": "q2-core",
-      "question": "You remove 2 electrons from a magnesium atom that had 12 protons and 12 electrons. What have you made?",
+      "question": "A neutral sodium atom has 11 protons and 11 electrons arranged in shells of 2, 8, and 1. What happens in the electron transfer test?",
       "options": [
         {
           "id": "a",
-          "label": "$\\ce{Mg^{2-}}$ (charge -2)"
+          "label": "It gains 1 electron into its outer shell"
         },
         {
           "id": "b",
-          "label": "$\\ce{Mg^{2+}}$ (charge +2)"
+          "label": "It loses its 1 outer valence electron"
         },
         {
           "id": "c",
-          "label": "Mg (still neutral)"
+          "label": "It shows no change"
         },
         {
           "id": "d",
-          "label": "$\\ce{Na+}$ (a different element)"
+          "label": "It loses 1 proton from its nucleus"
         }
       ],
       "answer": "b",
-      "explanation": "The 12 protons stay, so it is still magnesium. With 10 electrons against 12 protons the charge is +2."
+      "explanation": "Sodium has 1 valence electron in its third shell. That single outer electron is weakly held and leaves in the test, leaving a full inner shell of 8."
     },
     {
       "id": "q3-catalogue#0",
@@ -308,7 +308,7 @@
       "options": [
         {
           "id": "a",
-          "label": "Take electrons on, like a halogen"
+          "label": "Take electrons on, like a nonmetal in Group 17"
         },
         {
           "id": "b",
@@ -329,7 +329,7 @@
     {
       "id": "q3-catalogue#4",
       "quest": "q3-catalogue",
-      "question": "A position in the periodic table sits between aluminium (13) and phosphorus (15), in the same group as carbon. What can you say about the missing element?",
+      "question": "A position in the periodic table sits between aluminum (13) and phosphorus (15), in the same group as carbon. What can you say about the missing element?",
       "options": [
         {
           "id": "a",
@@ -437,11 +437,11 @@
         },
         {
           "id": "b",
-          "label": "An anion with a charge of -2"
+          "label": "An anion with a charge of $-2$"
         },
         {
           "id": "c",
-          "label": "A cation with a charge of +2"
+          "label": "A cation with a charge of $+2$"
         },
         {
           "id": "d",
@@ -474,7 +474,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Charge is protons minus electrons, so protons = 3 + 10 = 13. That is aluminium."
+      "explanation": "Charge is protons minus electrons, so protons $= 3 + 10 = 13$. That is aluminum."
     },
     {
       "id": "q5-assay#0",
@@ -524,7 +524,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Multiply each mass by its share and add: (0.20 x 10) + (0.80 x 11) = 2 + 8.8 = 10.8. It sits near 11 because mass 11 is the common one."
+      "explanation": "Multiply each mass by its share and add: $(0.20 \\times 10) + (0.80 \\times 11) = 2 + 8.8 = 10.8$. It sits near 11 because mass 11 is the common one."
     },
     {
       "id": "q5-assay#2",
@@ -699,7 +699,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Each water molecule holds 2 hydrogen atoms, so each mole of water holds 2 moles of hydrogen. Two moles of water therefore hold 2 x 2 = 4 moles of hydrogen atoms."
+      "explanation": "Each water molecule holds 2 hydrogen atoms, so each mole of water holds 2 moles of hydrogen. Two moles of water therefore hold $2 \\times 2 = 4$ moles of hydrogen atoms."
     },
     {
       "id": "q6-weigh#4",
@@ -754,24 +754,24 @@
       "options": [
         {
           "id": "a",
-          "label": "-2"
+          "label": "$-2$"
         },
         {
           "id": "b",
-          "label": "+2"
+          "label": "$+2$"
         },
         {
           "id": "c",
-          "label": "0"
+          "label": "$0$"
         }
       ],
       "answer": "a",
-      "explanation": "Eight protons (+8) plus ten electrons (-10) gives a net charge of -2."
+      "explanation": "Eight protons ($+8$) plus ten electrons ($-10$) gives a net charge of $-2$."
     },
     {
       "id": "q6-weigh#5",
       "quest": "q6-weigh",
-      "question": "How many atoms are in 0.250 mol of aluminium? (One mole is $6.02 \\times 10^{23}$.)",
+      "question": "How many atoms are in $0.250\\text{ mol}$ of aluminum? (One mole is $6.02 \\times 10^{23}$.)",
       "options": [
         {
           "id": "a",
@@ -791,57 +791,57 @@
         }
       ],
       "answer": "a",
-      "explanation": "Atoms = moles × $6.02 \\times 10^{23}$ = 0.250 × $6.02 \\times 10^{23}$ = $1.51 \\times 10^{23}$."
+      "explanation": "Atoms $= \\text{moles} \\times 6.02 \\times 10^{23} = 0.250 \\times 6.02 \\times 10^{23} = 1.51 \\times 10^{23}$."
     },
     {
       "id": "q3-catalogue#5",
       "quest": "q3-catalogue",
-      "question": "Why is potassium more reactive than lithium?",
+      "question": "Why does potassium have a larger atomic radius than lithium?",
       "options": [
         {
           "id": "a",
-          "label": "Its outer electron is farther from the nucleus and more shielded, so it is lost more easily"
+          "label": "Potassium has more electron shells around its nucleus"
         },
         {
           "id": "b",
-          "label": "It has more outer electrons"
+          "label": "Potassium has more valence electrons than lithium"
         },
         {
           "id": "c",
-          "label": "It has a higher ionization energy"
+          "label": "Potassium is a nonmetal"
         },
         {
           "id": "d",
-          "label": "Its nucleus holds the outer electron more strongly"
+          "label": "Lithium has more protons than potassium"
         }
       ],
       "answer": "a",
-      "explanation": "Both have one outer electron, but potassium has more shells. The outer electron is farther away and shielded, so it comes off with less energy."
+      "explanation": "Both sit in Group 1 with 1 valence electron, but potassium is lower down the group and has more electron shells, making the atom wider."
     },
     {
       "id": "q3-catalogue#6",
       "quest": "q3-catalogue",
-      "question": "Which halogen is the most reactive?",
+      "question": "Which element reacts most like chlorine (Group 17)?",
       "options": [
         {
           "id": "a",
-          "label": "Fluorine"
+          "label": "Fluorine (Group 17)"
         },
         {
           "id": "b",
-          "label": "Chlorine"
+          "label": "Argon (Group 18)"
         },
         {
           "id": "c",
-          "label": "Bromine"
+          "label": "Sodium (Group 1)"
         },
         {
           "id": "d",
-          "label": "Iodine"
+          "label": "Sulfur (Group 16)"
         }
       ],
       "answer": "a",
-      "explanation": "Halogens gain an electron. Fluorine is the smallest, so the added electron is pulled in most strongly, and reactivity falls down the group."
+      "explanation": "Elements in the same group share the same number of valence electrons. Fluorine and chlorine both sit in Group 17 with 7 valence electrons, so they react alike."
     }
   ],
   "bench": {
@@ -1086,7 +1086,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "(0.20 x 10) + (0.80 x 11) = 2.0 + 8.8 = 10.8. It sits close to 11 because boron-11 is the common isotope."
+          "explanation": "$(0.20 \\times 10) + (0.80 \\times 11) = 2.0 + 8.8 = 10.8$. It sits close to 11 because boron-11 is the common isotope."
         },
         {
           "id": "q5-assay#b2",
@@ -1155,7 +1155,7 @@
             "answer": 78.99,
             "calc": "0.7899*100",
             "hint": "What percentage of atoms have 12 neutrons? How many atoms total are there?",
-            "explain": "0.7899 x 100 = 78.99"
+            "explain": "$0.7899 \\times 100 = 78.99$"
           },
           {
             "say": "What is the total mass of the 12-neutron atoms?",
@@ -1164,7 +1164,7 @@
             "calc": "78.99*24",
             "tol": 5,
             "hint": "How many 12-neutron atoms are there? What is the mass of each one?",
-            "explain": "78.99 x 24 = 1896."
+            "explain": "$78.99 \\times 24 = 1896$."
           },
           {
             "say": "What is the total mass of the 13-neutron atoms?",
@@ -1173,7 +1173,7 @@
             "calc": "10*25",
             "tol": 5,
             "hint": "Same method: find the number of 13-neutron atoms, and the mass of each one.",
-            "explain": "10.00 x 25 = 250.0."
+            "explain": "$10.00 \\times 25 = 250.0$."
           },
           {
             "say": "What is the total mass of the 14-neutron atoms?",
@@ -1182,7 +1182,7 @@
             "calc": "11.01*26",
             "tol": 5,
             "hint": "Same method again.",
-            "explain": "11.01 x 26 = 286.3."
+            "explain": "$11.01 \\times 26 = 286.3$."
           },
           {
             "say": "What is the average mass of the 100 atoms?",
@@ -1247,7 +1247,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "The molar mass of $\\ce{CO2}$ is 12.0 + 2(16.0) = 44.0 g/mol. Half a mole is 44.0 x 0.50 = 22 g."
+          "explanation": "The molar mass of $\\ce{CO2}$ is $12.0 + 2(16.0) = 44.0\\text{ g/mol}$. Half a mole is $44.0 \\times 0.50 = 22\\text{ g}$."
         },
         {
           "id": "q6-weigh#b2",
@@ -1272,7 +1272,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Atoms are proportional to moles, and moles = grams / molar mass. For equal masses the lightest atom gives the most moles: helium gives 2.5 mol."
+          "explanation": "Atoms are proportional to moles, and $\\text{moles} = \\frac{\\text{grams}}{\\text{molar mass}}$. For equal masses the lightest atom gives the most moles: helium gives 2.5 mol."
         }
       ],
       "worked": {
@@ -1305,7 +1305,7 @@
             "answer": 1.505e+23,
             "calc": "0.25*6.02e23",
             "hint": "Multiply moles by $6.02 \\times 10^{23}$. Type it like 1.5e23.",
-            "explain": "0.250 x $6.02 \\times 10^{23}$ = $1.51 \\times 10^{23}$ molecules."
+            "explain": "$0.250 \\times 6.02 \\times 10^{23} = 1.51 \\times 10^{23}$ molecules."
           },
           {
             "say": "How many hydrogen atoms does each molecule hold?",
@@ -1321,7 +1321,7 @@
             "answer": 1.806e+24,
             "calc": "0.25*6.02e23*12",
             "hint": "Molecules times hydrogen atoms per molecule.",
-            "explain": "$1.51 \\times 10^{23}$ x 12 = $1.81 \\times 10^{24}$ hydrogen atoms."
+            "explain": "$1.51 \\times 10^{23} \\times 12 = 1.81 \\times 10^{24}$ hydrogen atoms."
           },
           {
             "say": "What mass of carbon is in the sample? Each molecule has 6 carbon atoms.",
@@ -1330,7 +1330,7 @@
             "calc": "0.25*6*12",
             "unit": "g",
             "hint": "Moles of carbon atoms is 6 times the moles of glucose. Then multiply by 12.0.",
-            "explain": "0.250 mol x 6 = 1.50 mol of carbon atoms, and 1.50 x 12.0 = 18.0 g."
+            "explain": "$0.250\\text{ mol} \\times 6 = 1.50\\text{ mol}$ of carbon atoms, and $1.50 \\times 12.0 = 18.0\\text{ g}$."
           },
           {
             "say": "What percentage of the sample's mass is carbon?",
@@ -1339,7 +1339,7 @@
             "calc": "18/45*100",
             "unit": "%",
             "hint": "Mass of carbon divided by mass of sample, times 100.",
-            "explain": "$\\frac{18.0}{45.0}$ x 100 = 40.0%. This is the same for any amount of glucose."
+            "explain": "$\\frac{18.0}{45.0} \\times 100\\% = 40.0\\%$. This is the same for any amount of glucose."
           }
         ],
         "finish": "Mass led to moles, moles to molecules, and molecules to atoms. The mole is what links a measured mass to a count of atoms."

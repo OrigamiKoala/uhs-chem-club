@@ -3,16 +3,15 @@
  *
  * Brinewire's voltage bench, on the cell kit (`table/kits/cell.js`: the potential board and its electrodes in `cell-board.js`, the
  * ready-built cell in `cell-rig.js`). The board reads one metal against a hydrogen reference; the cell reads two metals against each other.
- * Eight stages and ONE click: the belief that writing a reaction twice over doubles the volts.
+ * Seven stages and ONE click: the belief that writing a reaction twice over doubles the volts.
  *
  *   1  rank four metals by their voltage against the reference                                -> standard reduction potential
- *   2  typed: the voltage of a cell nobody has wired (readings on the board's strip)          -> E°cell
+ *   2  typed: the voltage of a cell nobody has wired (Zn|Cu worked, Mg|Ag graded)             -> E°cell
  *   3  wire four cells and sort them by the lamp                                              -> a positive voltage runs
  *   4  PREDICT: the cell is written twice over; what does the voltmeter read?
  *   5  TEST: write the equation once and twice over and compare the voltage and the energy
- *   6  typed: the energy released per mole of magnesium reacting with copper(II)              -> ΔG° = −nFE°
- *   7  typed: log K of zinc with silver ions                                                   -> K from E°
- *   8  typed: the voltage of a cell made from two sealed metals
+ *   6  typed: the energy released per mole of magnesium reacting with copper(II)              -> ΔG° = −nFE°, coulomb, Faraday constant
+ *   7  typed: log K of zinc with silver ions                                                   -> K from E° (derived)
  *
  * THE WRONG MODEL IS ON THE TABLE. The same cell run once and twice over reads 1.10 V both times while the energy counter goes from 212
  * kJ to 424 kJ: a number that doubles with the amount of reaction cannot be a voltage that does not.
@@ -24,24 +23,20 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  cellTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, boardFixture, electrodePiece, rigFixture, rigRead, voltText
+  cellTable, plaqueFixture, note, pieceIn, boardFixture, electrodePiece, rigFixture, rigRead, voltText
 } from '../../table/kits/cell.js';
-import { METALS, cellE0, electronsMoved, deltaG0, logK, activityOrder, fmt, sci } from '../../engine/celldata.js';
+import { METALS, cellE0, electronsMoved, deltaG0, logK, activityOrder, fmt } from '../../engine/celldata.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
 import { attachCloseUps } from '../../table/kits/cell-close.js';
-import { faceFixture } from '../../table/kits/cell-face.js';
-import { pairFixture } from '../../table/kits/cell-pair.js';
-import { chargeFixture } from '../../table/kits/cell-charge.js';
 import { ladderFixture } from '../../table/kits/cell-ladder.js';
-import { mno4Fixture } from '../../table/kits/cell-mno4.js';
-const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\bstandard reduction potential\b/i, introducedAt: 1 },
   { term: /\bE°cell\b/, introducedAt: 2 },
+  { term: /\bcoulombs?\b/i, introducedAt: 6 },
   { term: /ΔG°/, introducedAt: 6 },
   { term: /\bFaraday constant\b/i, introducedAt: 6 }
 ];
@@ -86,7 +81,7 @@ const put = (piece, to) => ({ place: { piece, to } });
 const run = fixture => ({ run: fixture });
 const typed = (entry, value) => ({ type: { entry, value: String(value) } });
 
-function boardTable(electrodes, { w = 176, h = 64, extras = [], fixtures = [], pieces = [], zones = {} } = {}) {
+function boardTable(electrodes, { w = 176, h = 64, fixtures = [], pieces = [], zones = {} } = {}) {
   const b = boardFixture('board', BOARD_AT);
   return cellTable({
     pieces: [...electrodes, ...pieces],
@@ -108,7 +103,21 @@ export const STAGES = [
     title: 'Against a Reference',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each metal\'s half-cell is measured against a hydrogen half-cell set at 0 V. The reading is its standard reduction potential, $E^\\circ$: the higher it is, the more readily its ions gain electrons.'
+      parts: [
+        {
+          title: 'From Order to Volts',
+          body: 'Bench 3 ranked metals in order from most to least reactive. To measure how strongly each metal drives electrons, we use the volt (V), which is energy per unit of charge moved.'
+        },
+        {
+          title: 'A Shared Zero Point',
+          body: 'Electrons only flow between two half-cells, so chemists measure every metal strip (in its own ions) against a 0.00 V standard hydrogen electrode (a hydrogen gas electrode in acid). Solutions use 1.00 M (moles per liter, where a mole is $6.02 \\times 10^{23}$ particles) at 25 °C.'
+        },
+        {
+          title: 'Standard Reduction Potential',
+          body: 'The voltmeter reading is the standard reduction potential, $E^\\circ$ (the $^\\circ$ marks standard conditions, 1.00 M at 25 °C). A lower $E^\\circ$ means electrons sit higher in energy and flow downhill to a higher-$E^\\circ$ metal.'
+        }
+      ],
+      body: 'Each metal half-cell (1.00 M, moles per liter, at 25 °C) is measured in volts against a 0.00 V hydrogen reference. That reading is its standard reduction potential, $E^\\circ$.'
     },
     prompt: 'What is the order of the four metals from lowest $E^\\circ$ to highest?',
     widget,
@@ -142,7 +151,7 @@ export const STAGES = [
       return {
         log: 'Each metal read its own voltage against the hydrogen reference.',
         title: 'Standard Reduction Potential',
-        body: `${r.join(', ')}. Lower $E^\\circ$ means the metal gives up electrons more easily: the same order as the activity series.`
+        body: `${r.join(', ')}. Lower $E^\\circ$ means the metal gives up electrons more easily, matching the activity series.`
       };
     }
   },
@@ -151,15 +160,37 @@ export const STAGES = [
   {
     id: 's2-cell',
     title: 'A Cell Nobody Wired',
-    briefing: { speaker: SPEAKER, body: 'Each metal pulls electrons with its own potential against hydrogen (0 V). A cell\'s voltage is the distance (gap) between its two metals\' potentials on the voltage scale.' },
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'The Gap Between Two Metals',
+          body: 'In Stage 1, every metal got a position on the voltage scale relative to hydrogen. When you pair two metals in a cell, electrons move from the lower-$E^\\circ$ anode to the higher-$E^\\circ$ cathode.'
+        },
+        {
+          title: 'Cell Voltage Formula',
+          body: 'The cell voltage $E^\\circ_{\\text{cell}}$ is the gap between those two positions: $E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}$. Follow the zinc–copper example below, then measure magnesium\'s and silver\'s $E^\\circ$ values on the board and subtract.'
+        }
+      ],
+      body: 'A cell\'s voltage is the gap between its two metals\' potentials on the voltage scale. Subtract the lower (anode) reading from the higher (cathode) reading.',
+      worked: {
+        find: 'the voltage of a zinc–copper cell',
+        key: [['E^\\circ_{\\text{cell}}', 'cell voltage, in V'], ['E^\\circ_{\\text{cathode}}', 'reading of the metal whose ions gain electrons'], ['E^\\circ_{\\text{anode}}', 'reading of the metal that loses electrons']],
+        steps: [
+          { tex: 'E^\\circ_{\\text{Cu}} = \\hl{+0.34\\text{ V}}, \\qquad E^\\circ_{\\text{Zn}} = \\hl{-0.76\\text{ V}}', say: 'Read both metals\' potentials against hydrogen (copper is higher, so it is the cathode).' },
+          { tex: 'E^\\circ_{\\text{cell}} = \\hl{E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}}', say: 'Find the gap by subtracting the lower reading from the higher one.' },
+          { tex: 'E^\\circ_{\\text{cell}} = 0.34 - (-0.76) = \\hl{1.10\\text{ V}}', say: 'Subtracting a negative adds its size, giving 1.10 V.' }
+        ]
+      }
+    },
     prompt: 'What is the voltage, in volts, of a cell made from magnesium and silver?',
     widget,
     entry: { id: 'e', label: 'Cell voltage', unit: 'V' },
     table: boardTable([electrodePiece('e-mg', 'mg', { x: 26, y: 76 }), electrodePiece('e-ag', 'ag', { x: 70, y: 76 })], { w: 166, h: 92 }),
     hints: [
-      'Look at the two readings logged on the board for magnesium and silver.',
-      'Compare the two readings: the cell takes its voltage from how far apart they are.',
-      'Subtract the negative magnesium reading from the positive silver reading to find the total gap.'
+      'Measure both magnesium and silver in the board slot, then check the Readings taken strip.',
+      'Compare how far apart magnesium and silver sit on the electron energy ladder.',
+      'Follow the zinc–copper example by finding the distance from the lower reading up to the higher reading.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'e');
@@ -186,8 +217,8 @@ export const STAGES = [
           key: [['E^\\circ_{\\text{cell}}', 'cell voltage, in V'], ['E^\\circ_{\\text{cathode}}', 'reading of the metal whose ions gain electrons'], ['E^\\circ_{\\text{anode}}', 'reading of the metal that loses electrons']],
           steps: [
             { tex: `E^\\circ_{\\text{Ag}} = \\hl{+${fmt(E('ag'), 2)}\\text{ V}}, \\qquad E^\\circ_{\\text{Mg}} = \\hl{${fmt(E('mg'), 2)}\\text{ V}}`, say: 'Read each metal\'s potential from the board.' },
-            { tex: 'E^\\circ_{\\text{cell}} = \\hl{E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}}', say: 'The cell voltage is the gap between the two readings: the higher one minus the lower one.' },
-            { tex: `E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = \\hl{${fmt(want, 2)}\\text{ V}}`, say: 'Subtracting a negative number adds its size, so the gap is the two sizes added together.' }
+            { tex: 'E^\\circ_{\\text{cell}} = \\hl{E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}}', say: 'The cell voltage is the gap between the two readings.' },
+            { tex: `E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = \\hl{${fmt(want, 2)}\\text{ V}}`, say: 'Subtracting a negative number adds its size, so the gap is 3.17 V.' }
           ]
         }
       };
@@ -198,6 +229,20 @@ export const STAGES = [
   {
     id: 's3-lamp',
     title: 'Which Cells Run',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Sign Matters',
+          body: 'Each cell below is wired with its left metal as the anode and its right metal as the cathode, so its voltmeter reads $E^\\circ_{\\text{right}} - E^\\circ_{\\text{left}}$.'
+        },
+        {
+          title: 'Predict, Then Run',
+          body: 'A cell drives electrons on its own (spontaneously) and lights its lamp only when that voltage is positive. Tap the lamps you think will light first, then press Run on each cell.'
+        }
+      ],
+      body: 'Each cell is wired left-to-right ($E^\\circ_{\\text{right}} - E^\\circ_{\\text{left}}$), so it lights its lamp only when the voltage is positive. Tap the lamps you expect to light first, then press Run.'
+    },
     prompt: 'Which of the four cells will light its lamp?',
     widget,
     table: (() => {
@@ -209,7 +254,7 @@ export const STAGES = [
     hints: [
       'Look at which metal stands on each side of the four cells, then check each voltmeter and lamp.',
       'Compare each cell\'s voltmeter reading with its lamp, and look at which metal stands on which side.',
-      'Check the sign of each voltage: only a positive voltage lights the lamp.'
+      'Check the sign of each voltage, because only a positive voltage lights the lamp.'
     ],
     check(state) {
       const t = state.table;
@@ -229,7 +274,7 @@ export const STAGES = [
       return {
         log: 'The cells that lit the lamp read above zero.',
         title: 'A Positive Voltage',
-        body: `${rows.join(', ')}. A positive voltage runs on its own; flip the cell and the sign reverses, so it will not run.`
+        body: `${rows.join(', ')}. A positive voltage runs on its own, and flipping the cell reverses the sign so it will not run.`
       };
     }
   },
@@ -239,9 +284,18 @@ export const STAGES = [
     id: 's4-predict',
     title: 'Twice Over',
     choice: { slot: 'guess', options: ['same', 'double', 'half', 'zero'] },
-    // A PREDICT STAGE: no cell is on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'If a 1.10 V zinc–copper cell reacts twice as much metal, what voltage does it read?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Scaling a Reaction',
+          body: 'In Bench 2, we doubled whole equations to match electrons. Before testing on the next stage, predict whether reacting twice as much zinc and copper changes the voltmeter reading.'
+        }
+      ],
+      body: 'In Bench 2, we doubled whole equations to match electrons. Before testing on the next stage, predict whether reacting twice as much zinc and copper changes the voltmeter reading.'
+    },
+    prompt: 'Predict: If a 1.10 V zinc–copper cell reacts twice as much metal, what voltage does it read?',
     widget,
     table: cellTable({
       pieces: [
@@ -253,7 +307,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 106 }),
     hints: [
-      'Look at the two equations on the bench.',
+      'Recall what a volt measures from Stage 1.',
       'Think about whether voltage measures energy per electron or total energy.',
       'Compare what changes and what stays the same when twice as much metal reacts.'
     ],
@@ -278,7 +332,17 @@ export const STAGES = [
     id: 's5-scale',
     title: 'Doubling the Equation',
     choice: { slot: 'ans', options: ['sameDouble', 'bothDouble', 'doubleSame', 'neither'] },
-    get prompt() { return guessLine('When twice as much zinc reacts, what changes: voltage, energy released, or both?', recall(QUEST_KEY)); },
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Voltage vs. Total Energy',
+          body: 'Run the zinc–copper cell once and then twice over to test your prediction. The energy counter reports kilojoules (kJ), where 1 kJ equals 1000 joules (J).'
+        }
+      ],
+      body: 'Run the zinc–copper cell once and then twice over to test your prediction. The energy counter reports kilojoules (kJ), where 1 kJ equals 1000 joules (J).'
+    },
+    get prompt() { return guessLine('When twice as much zinc reacts, what changes?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const r = rigFixture('rig', { x: 41, y: 49 }, { left: 'zn', right: 'cu', energy: true, equation: true, scalable: true, w: 76 });
@@ -295,7 +359,7 @@ export const STAGES = [
     })(),
     hints: [
       'Look at the voltage and energy lines logged on the cell at 1× and 2×.',
-      'Compare the two lines kept on the cell: the voltage and the energy released for each setting.',
+      'Compare the two lines kept on the cell for each setting.',
       'Check which number stays constant and which one doubles with the equation.'
     ],
     check(state) {
@@ -325,7 +389,21 @@ export const STAGES = [
     title: 'The Energy Released',
     briefing: {
       speaker: SPEAKER,
-      body: 'The energy a cell releases per mole is $\\Delta G^\\circ = -nFE^\\circ$: $n$ moles of electrons, $F = 96{,}485$ coulombs in a mole of electrons, and $E^\\circ$ in volts, where $1\\text{ V} = 1\\text{ J}$ for each coulomb.',
+      parts: [
+        {
+          title: 'Counting Charge in Coulombs',
+          body: 'In Stage 5, doubling the electrons doubled the energy even though the voltage stayed the same. Electric charge is measured in coulombs (C), and one mole ($6.02 \\times 10^{23}$) of electrons carries the Faraday constant, $F = 96{,}485\\text{ C/mol}$.'
+        },
+        {
+          title: 'From Voltage to Free Energy',
+          body: 'Because $n$ moles of electrons carry $nF$ coulombs and $1\\text{ V} = 1\\text{ J/C}$, the cell releases $nFE^\\circ_{\\text{cell}}$ joules. Chemists call this free energy change ($\\Delta$ means change) $\\Delta G^\\circ = -nFE^\\circ_{\\text{cell}}$, negative when energy is released.'
+        },
+        {
+          title: 'Worked Example',
+          body: 'Follow the example below for 1 mole of electrons through 0.80 V, remembering to divide joules by 1000 for kilojoules. Enter the energy released as a positive number rounded to the nearest whole kJ.'
+        }
+      ],
+      body: 'Because $1\\text{ V} = 1\\text{ J/C}$ and 1 mol of electrons carries $F = 96{,}485\\text{ C}$ (the Faraday constant), the standard free energy change is $\\Delta G^\\circ = -nFE^\\circ_{\\text{cell}}$.',
       worked: {
         find: 'the energy released when 1 mole of electrons moves through a 0.80 V cell',
         key: ENERGY_KEY,
@@ -337,7 +415,7 @@ export const STAGES = [
         ]
       }
     },
-    prompt: 'How much energy, in kJ per mole, does this cell release ($n = 2$ electrons per $\\ce{Mg}$)?',
+    prompt: 'How much energy, in kJ per mole of $\\ce{Mg}$, does this magnesium–copper cell release ($n = 2$ electrons per $\\ce{Mg}$)?',
     widget,
     entry: { id: 'kj', label: 'Energy released', unit: 'kJ' },
     table: cellTable({
@@ -368,12 +446,13 @@ export const STAGES = [
     },
     get reward() {
       const E0 = cellE0(S6.cathode, S6.anode); const n = electronsMoved(S6.cathode, S6.anode);
+      const q = n * FARADAY_ROUND;
       return {
         log: 'The energy released followed the electrons moved and the voltage.',
         title: 'Free Energy from a Voltage',
-        body: `The cell releases ${fmt(-deltaG0(E0, n), 0)} kJ. Using the Faraday constant $F$, $\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$.`,
+        body: `The cell moves ${grouped(q).replaceAll('{,}', ',')} coulombs (${n} mol $\\ce{e-}$), releasing ${fmt(-deltaG0(E0, n), 0)} kJ. Using the Faraday constant $F$, $\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$.`,
         math: (() => {
-          const q = n * FARADAY_ROUND; const j = q * E0;
+          const j = q * E0;
           return {
             find: 'the energy this magnesium–copper cell releases per mole',
             key: ENERGY_KEY,
@@ -395,12 +474,28 @@ export const STAGES = [
     title: 'How Far It Goes',
     briefing: {
       speaker: SPEAKER,
-      body: 'A cell runs until it reaches equilibrium, where the equilibrium constant $K$ compares products to reactants. A larger $E^\\circ$ means a much larger $K$.',
+      parts: [
+        {
+          title: 'Equilibrium and K',
+          see: 'k-expression',
+          body: 'A reaction runs until forward and reverse changes balance at equilibrium. The equilibrium constant $K$ compares products to reactants at equilibrium, so a huge $K$ means almost all reactants turn into products.'
+        },
+        {
+          title: 'Linking Voltage to K',
+          see: 'log-scale',
+          body: 'Free energy links to $K$ by $\\Delta G^\\circ = -RT\\ln K$ ($R$ is the gas constant, $T$ is kelvin temperature—298 K at 25 °C—and $\\ln$ is natural log, base $e \\approx 2.718$). Since $\\ln K = 2.303\\log K$, equating to $-nFE^\\circ_{\\text{cell}}$ gives $\\log K = \\frac{nE^\\circ_{\\text{cell}}}{0.0592}$ at 25 °C.'
+        },
+        {
+          title: 'Worked Example',
+          body: 'Follow the zinc–copper worked example below. Then run the zinc–silver cell ($\\ce{Zn + 2 Ag+ -> Zn^{2+} + 2 Ag}$, so $n = 2$) and calculate its $\\log K$.'
+        }
+      ],
+      body: 'Equating $\\Delta G^\\circ = -nFE^\\circ$ and $\\Delta G^\\circ = -RT\\ln K$ gives $\\log K = \\frac{nE^\\circ}{0.0592}$ at 25 °C, where $\\log K$ is the power of ten in $K$.',
       worked: {
         find: '$\\log K$ for $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$, with $E^\\circ = 1.10\\text{ V}$',
         key: LOGK_KEY,
         steps: [
-          { tex: '\\log K = \\frac{n E^\\circ}{0.0592}', say: 'Use the rule on the plate. 0.0592 V is a fixed number for cells at 25 °C.' },
+          { tex: '\\log K = \\frac{n E^\\circ}{0.0592}', say: 'Derived from $-nFE^\\circ = -RT\\ln K$, where $\\frac{2.303\\,RT}{F} = 0.0592\\text{ V}$ at 25 °C.' },
           { tex: '\\log K = \\frac{(\\hl{2})(\\hl{1.10})}{0.0592}', say: 'Each zinc atom gives 2 electrons to a copper ion, and the cell reads 1.10 V.' },
           { tex: '\\log K = \\frac{\\hl{2.20}}{0.0592} = \\hl{37.2}', say: 'Multiply the top, then divide.' },
           { tex: 'K \\approx 10^{\\hl{37}}', say: '$\\log K$ is the power of ten in $K$, so the reaction runs nearly to completion.' }
@@ -413,7 +508,7 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         rigFixture('rig', { x: 38, y: 44 }, { left: S7.anode, right: S7.cathode, equation: true, w: 70, title: 'Zinc with silver' }),
-        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 16 }, ['$\\log K = \\frac{n E^\\circ}{0.0592}$'], { w: 74 })
+        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 16 }, ['At $25\\,^\\circ\\text{C}$: $\\frac{2.303\\,RT}{F} = 0.0592\\text{ V}$'], { w: 74 })
       ]
     }, { w: 156, h: 88 }),
     hints: [
@@ -454,7 +549,6 @@ export const STAGES = [
   }
 ];
 
-/** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
   skip: [0, 1, 2, 4, 5], demos: { 3: 'running' },
   own: {
@@ -512,7 +606,6 @@ export function mount(container, ctx) {
 
 export const CHECKS = { S1_METALS, S1_WANT, S3_CELLS, S6, S7, TOL_V, GUESS };
 
-/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
   0: () => ladderFixture('close', { x: 131, y: 31 }, { of: 'board', w: 68, h: 56 }),
   1: () => ladderFixture('close', { x: 130, y: 44 }, { of: 'board', drop: false, w: 64, h: 82 }),

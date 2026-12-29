@@ -124,12 +124,12 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   // 2. Readout bar (Nuclear charge - inner electrons = effective pull)
   const readoutBar = document.createElement('div');
   readoutBar.className = 'shielding-readout';
-  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid #221e1a;font-family:Quantico,sans-serif;font-size:var(--fs-label);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid var(--border-durasteel);font-family:Quantico,sans-serif;font-size:var(--fs-label);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   // 3. Legend / explanation footer
   const infoFooter = document.createElement('div');
   infoFooter.className = 'shielding-footer';
-  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid #221e1a;font-family:Quantico,sans-serif;font-size:var(--fs-label);color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid var(--border-durasteel);font-family:Quantico,sans-serif;font-size:var(--fs-label);color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   const updateButtons = () => {
     Object.keys(atomBtns).forEach(k => {
@@ -156,9 +156,9 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
       readoutBar.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="color:var(--accent-amber);font-weight:700;">+${atom.z} Protons</span>
-          <span style="color:#6b625a;">−</span>
+          <span style="color:var(--text-muted);">−</span>
           <span style="color:#628786;font-weight:700;">${atom.coreElectrons} Core</span>
-          <span style="color:#6b625a;">=</span>
+          <span style="color:var(--text-muted);">=</span>
           <span style="color:#78a142;font-weight:700;">Zeff = +${atom.zeff}</span>
         </div>
       `;
@@ -173,7 +173,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
       readoutBar.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;">
           <span style="color:var(--text-danger);font-weight:700;">+${atom.z} Unshielded Protons</span>
-          <span style="color:#6b625a;">=</span>
+          <span style="color:var(--text-muted);">=</span>
           <span style="color:var(--text-danger);font-weight:700;">Full Pull (+${atom.z})</span>
         </div>
       `;

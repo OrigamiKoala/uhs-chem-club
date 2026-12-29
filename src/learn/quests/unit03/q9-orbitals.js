@@ -23,7 +23,7 @@ import {
 } from '../../table/kits/mo.js';
 import { predictStage, testPrompt, verdictLine } from './_ligar.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bparamagnetic\b/i, introducedAt: 2 },
@@ -49,9 +49,11 @@ export function toolNoteFor() { return null; }
    THE TABLES
    ------------------------------------------------------------------ */
 
-const RACK_AT = { x: 60, y: 37 };
+const RACK_AT = { x: 74, y: 37 };
 const SEATED = 10;
-const JAR_AT = { x: 14, y: 37 };
+const SEATED_B2 = 4;
+const JAR_AT = { x: 13, y: 37 };
+const JAR_SIZE = { w: 22, h: 22 };
 const GASES = [['n2', 'N₂', 'N2'], ['o2', 'O₂', 'O2'], ['f2', 'F₂', 'F2'], ['b2', 'B₂', 'B2']];
 const TRACK_AT = { x: 58, y: 27 };
 const ANSWER_AT = { x: 58, y: 61 };
@@ -80,13 +82,27 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'A Magnet and a Gas',
-    prompt: 'Is oxygen gas attracted to a magnet?',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'A Deeper Model of Bonding',
+          body: 'On Bench 4 you drew the Lewis structure of oxygen ($\\ce{O2}$): a double bond and two lone pairs on each atom, so every electron appears paired.'
+        },
+        {
+          title: 'Paired vs Unpaired Electrons',
+          body: 'A substance is strongly attracted to a magnet only if it has unpaired electrons (electrons alone in an orbital); when every electron is paired, a magnet has almost no visible effect. Predict how $\\ce{O2}$ behaves near a magnet.'
+        }
+      ],
+      body: 'A substance is attracted to a magnet only if it has unpaired electrons. The Lewis structure of $\\ce{O2}$ shows every electron paired.'
+    },
+    prompt: 'Predict: Is oxygen gas attracted to a magnet?',
     cards: GUESSES,
     preview: 'o2-magnet',
     hints: [
-      'Read all three predictions before you pick one.',
-      'The Lewis structure of $\\ce{O2}$ shows a double bond and two lone pairs on each atom, with every electron paired.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'A magnet attracts a substance only when one or more electrons sit alone without a partner.',
+      'Count the electrons in $\\ce{O2}$\'s Lewis structure: every bond and lone pair holds two electrons.',
+      'Ask whether the Lewis model predicts any unpaired electrons in $\\ce{O2}$.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -99,7 +115,7 @@ export const STAGES = [
     title: 'Four Gases',
     briefing: {
       speaker: SPEAKER,
-      body: 'An electron alone in an orbital is called unpaired. A substance with unpaired electrons is attracted to a magnet (paramagnetic); one with all electrons paired is not.'
+      body: 'Test four gases beside the magnet. A substance attracted to a magnet because it has unpaired electrons is paramagnetic.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'which of these four gases are attracted to the magnet?');
@@ -147,9 +163,19 @@ export const STAGES = [
     title: 'Two Orbitals Add',
     briefing: {
       speaker: SPEAKER,
-      body: 'An orbital is a wave with a sign (+ or −), like the high and low parts of a water wave (not an electric charge). When two atoms approach, their orbitals overlap and combine into molecular orbitals that span the whole molecule.'
+      parts: [
+        {
+          title: 'Molecular Orbitals',
+          body: 'Because $\\ce{O2}$ and diboron ($\\ce{B2}$) are paramagnetic, we need a model beyond Lewis structures. When two atoms approach, their atomic orbitals combine into molecular orbitals that span the whole molecule.'
+        },
+        {
+          title: 'Orbitals as Waves',
+          body: 'An orbital (the electron cloud where an electron is likely to be found) acts like a wave with a $+$ or $-$ sign (like crests and troughs, not electric charge). Bring two same-sign $1s$ orbitals (shell 1) together and watch the cloud and energy level.'
+        }
+      ],
+      body: 'An orbital acts like a wave with a $+$ or $-$ sign (not electric charge). When two atoms approach, their orbitals combine into molecular orbitals spanning the whole molecule.'
     },
-    prompt: 'When two 1s orbitals of the same sign overlap, where is the electron most likely to be found?',
+    prompt: 'When two $1s$ orbitals of the same sign overlap, where is the electron most likely to be found?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
       bounds: { w: 116, h: 72 },
@@ -167,7 +193,7 @@ export const STAGES = [
     reward: {
       log: 'Like signs add between the nuclei.',
       title: 'Bonding Orbital',
-      body: 'Between the two nuclei: the two waves add there, lowering the energy, so this molecular orbital is a bonding orbital.'
+      body: 'Between the two nuclei: the two waves add there, where extra electron density attracts both nuclei and lowers energy. This molecular orbital is a bonding orbital.'
     }
   },
 
@@ -176,9 +202,9 @@ export const STAGES = [
     title: 'Two Orbitals Cancel',
     briefing: {
       speaker: SPEAKER,
-      body: 'When two orbitals of opposite sign overlap, they cancel each other out. This higher-energy antibonding orbital is marked with a star (*).'
+      body: 'Same-sign waves formed a lower-energy bonding orbital between the nuclei. Flip "Signs" to Opposite to see a higher-energy antibonding orbital, marked with a star ($*$).'
     },
-    prompt: 'When two 1s orbitals of opposite sign overlap, where is the electron never found?',
+    prompt: 'When two $1s$ orbitals of opposite sign overlap, where is the electron never found?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
       bounds: { w: 116, h: 72 },
@@ -205,9 +231,9 @@ export const STAGES = [
     title: 'Side by Side',
     briefing: {
       speaker: SPEAKER,
-      body: 'A p orbital has two lobes of opposite sign on opposite sides of its nucleus. Here two p orbitals sit side by side with matching signs aligned.'
+      body: 'Each $p$ orbital has two lobes that always carry opposite wave signs. Here two $p$ orbitals sit side by side with matching signs aligned, just as in pi bonds on Bench 8.'
     },
-    prompt: 'Where is the electron most likely to be found when two p orbitals overlap side by side?',
+    prompt: 'Where is the electron most likely to be found when two $p$ orbitals overlap side by side?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
       bounds: { w: 116, h: 72 },
@@ -225,18 +251,36 @@ export const STAGES = [
     reward: {
       log: 'Side by side: above and below the line.',
       title: 'Sigma and Pi Orbitals',
-      body: 'Above and below the line between the nuclei, with none on the line itself: a pi orbital ($\\pi$). Orbitals overlapping along the line, like $1s$ orbitals, form sigma orbitals ($\\sigma$).'
+      body: 'Above and below the line between the nuclei, with none on the line itself: a pi orbital ($\\pi$). Opposite signs give an antibonding $\\pi^*$ orbital; head-on overlap forms sigma orbitals ($\\sigma$, $\\sigma^*$).'
     }
   },
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const rack = moRack('a', 'He2', RACK_AT, { counts: true, size: { w: 72, h: 66 } });
+    const rack = moRack('a', 'He2', RACK_AT, { counts: true, size: { w: 94, h: 66 } });
     return {
       title: 'Filling the Levels',
       briefing: {
         speaker: SPEAKER,
-        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$, matching the number of shared pairs:',
+        parts: [
+          {
+            title: 'Filling From the Bottom',
+            body: 'Electrons fill molecular orbitals from lowest energy to highest, up to two per orbital. Here $\\sigma$ names a head-on molecular orbital (matching sigma bonds from Bench 8).'
+          },
+          {
+            title: 'Bond Order From Orbitals',
+            body: 'Bonding electrons hold atoms together and antibonding electrons cancel that hold, so bond order is $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$. Here is $\\ce{H2}$:',
+            worked: {
+              find: 'the bond order of $\\ce{H2}$',
+              steps: [
+                { tex: '\\text{bond order} = \\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}', say: 'Bonding electrons hold the atoms together and antibonding ones undo that, so subtract, then halve to count pairs.' },
+                { tex: '\\text{bond order} = \\frac{\\hl{2} - \\hl{0}}{2}', say: '$\\ce{H2}$ has 2 electrons, and both fit in the lower, bonding orbital $\\sigma$.' },
+                { tex: '\\text{bond order} = \\hl{1}', say: 'One shared pair: a single bond.' }
+              ]
+            }
+          }
+        ],
+        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$:',
         worked: {
           find: 'the bond order of $\\ce{H2}$',
           steps: [
@@ -249,10 +293,10 @@ export const STAGES = [
       prompt: 'What is the bond order of $\\ce{He2}$, which has four electrons?',
       widget: { type: 'table', label: 'The bench' },
       table: moTable({
-        bounds: { w: 128, h: 74 },
+        bounds: { w: 150, h: 74 },
         layout: 'as-drawn',
-        zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.He2.e), ...rack.containers] },
-        fixtures: [rack.fixture, marker('bo', 'Bond order', { x: 113, y: 37 }, { max: 3, value: 1, size: { w: 26, h: 18 } })]
+        zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.He2.e, JAR_SIZE), ...rack.containers] },
+        fixtures: [rack.fixture, marker('bo', 'Bond order', { x: 136, y: 37 }, { max: 3, value: 1, size: { w: 24, h: 18 } })]
       }),
       hints: [
         'Drag the four electrons from the electron supply into the two molecular orbitals in the middle, then set the "Bond order" dial.',
@@ -286,22 +330,32 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const rack = moRack('a', 'O2', RACK_AT, { size: { w: 72, h: 66 } });
+    const rack = moRack('a', 'O2', RACK_AT, { size: { w: 94, h: 66 } });
     const seated = fillMO(DIATOMICS.O2.order, SEATED);
     for (const c of rack.containers) c.contents = { electron: (seated[boxKeyMO(c.props.mo.row, c.props.mo.idx)] || '').length };
     return {
       title: 'Oxygen\'s Last Two',
       briefing: {
         speaker: SPEAKER,
-        body: 'Two oxygen atoms combine their $2s$ and $2p$ orbitals into a set of $\\sigma$ and $\\pi$ molecular orbitals (with $*$ for antibonding). Ten of $\\ce{O2}$\'s twelve valence electrons are already placed in the lowest orbitals.'
+        parts: [
+          {
+            title: 'Solving the Oxygen Mystery',
+            body: 'Now return to $\\ce{O2}$ (6 valence electrons per O, 12 total). Its $2s$ and $2p$ orbitals combine into $\\sigma_{2s}$, $\\sigma^*_{2s}$, $\\sigma_{2p}$, two $\\pi_{2p}$, two $\\pi^*_{2p}$, and $\\sigma^*_{2p}$, with 10 electrons already placed.'
+          },
+          {
+            title: 'Equal-Energy Orbitals',
+            body: 'Because negative electrons repel each other, putting two into one orbital costs extra energy. Place the last two electrons and test $\\ce{O2}$ with the magnet.'
+          }
+        ],
+        body: 'Two oxygen atoms combine their $2s$ and $2p$ orbitals into $\\sigma$ and $\\pi$ molecular orbitals, with 10 of 12 valence electrons placed. Because electrons repel, place the last two to match the magnet.'
       },
       prompt: 'Where do oxygen\'s last two electrons go?',
       widget: { type: 'table', label: 'The bench' },
       table: moTable({
-        bounds: { w: 128, h: 74 },
+        bounds: { w: 150, h: 74 },
         layout: 'as-drawn',
-        zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.O2.e - SEATED), ...rack.containers] },
-        fixtures: [rack.fixture, magnet('magnet', { x: 113, y: 37 }, { mol: 'O2', size: { w: 26, h: 36 } })]
+        zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.O2.e - SEATED, JAR_SIZE), ...rack.containers] },
+        fixtures: [rack.fixture, magnet('magnet', { x: 136, y: 37 }, { mol: 'O2', size: { w: 24, h: 36 } })]
       }),
       hints: [
         'Drag the two electrons from the electron supply into molecular orbitals; "Test Sample" shows how a magnet reacts to real oxygen.',
@@ -319,7 +373,57 @@ export const STAGES = [
       reward: {
         log: 'Two electrons stand unpaired.',
         title: 'Why Oxygen Is Paramagnetic',
-        body: 'One in each of the two equal-energy $\\pi^*$ orbitals. Those two unpaired electrons explain why oxygen is attracted to a magnet, which its Lewis structure could not show.',
+        body: 'One in each of the two equal-energy $\\pi^*$ orbitals. Those two unpaired electrons explain why oxygen is attracted to a magnet, which its Lewis structure could not show.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 8 */
+  (() => {
+    const rack = moRack('a', 'B2', RACK_AT, { size: { w: 94, h: 66 } });
+    const seated = fillMO(DIATOMICS.B2.order, SEATED_B2);
+    for (const c of rack.containers) c.contents = { electron: (seated[boxKeyMO(c.props.mo.row, c.props.mo.idx)] || '').length };
+    return {
+      title: 'Boron\'s Six Electrons',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          {
+            title: 'The Other Magnetic Gas',
+            body: 'In Stage 2, diboron ($\\ce{B2}$, 6 valence electrons total) was also attracted to the magnet.'
+          },
+          {
+            title: 'Orbital Order in Lighter Molecules',
+            body: 'The $2p$ subscript marks orbitals made from shell 2 $p$ orbitals. Due to interactions between $2s$ and $2p$ in $\\ce{B2}$, $\\ce{C2}$, and $\\ce{N2}$, the two equal-energy $\\pi_{2p}$ orbitals sit below $\\sigma_{2p}$; four electrons are already placed.'
+          }
+        ],
+        body: 'For lighter molecules ($\\ce{B2}$, $\\ce{C2}$, $\\ce{N2}$), the two $\\pi_{2p}$ orbitals sit below $\\sigma_{2p}$. Place $\\ce{B2}$\'s last two valence electrons to match the magnet.'
+      },
+      prompt: 'Where do diboron\'s ($\\ce{B2}$) last two valence electrons go?',
+      widget: { type: 'table', label: 'The bench' },
+      table: moTable({
+        bounds: { w: 150, h: 74 },
+        layout: 'as-drawn',
+        zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.B2.e - SEATED_B2, JAR_SIZE), ...rack.containers] },
+        fixtures: [rack.fixture, magnet('magnet', { x: 136, y: 37 }, { mol: 'B2', size: { w: 24, h: 36 } })]
+      }),
+      hints: [
+        'Drag the two electrons from the electron supply into the lowest open molecular orbitals; "Test Sample" checks real $\\ce{B2}$.',
+        'Notice that the two $\\pi_{2p}$ orbitals sit lower than $\\sigma_{2p}$ on this diagram.',
+        'Two equal-energy orbitals each take one electron before either takes a second.'
+      ],
+      check(state) {
+        const t = state.table;
+        const r = readOf(t, 'a');
+        if (r.total !== DIATOMICS.B2.e) return { ok: false, notYet: true, msg: 'Place both electrons from the electron supply.' };
+        if (matchesGround(t, 'a', DIATOMICS.B2.e)) return { ok: true };
+        if (r.unpaired !== DIATOMICS.B2.unpaired) return { ok: false, msg: `This diagram has ${r.unpaired} unpaired electrons, so a gas like this would not be attracted to a magnet the way diboron is.` };
+        return { ok: false, msg: 'An electron is in a higher orbital while a lower orbital still has space.' };
+      },
+      reward: {
+        log: 'Two unpaired electrons in the pi orbitals.',
+        title: 'Why Diboron Is Paramagnetic',
+        body: 'One in each of the two equal-energy $\\pi_{2p}$ orbitals. That gives $\\ce{B2}$ two unpaired electrons (paramagnetic) and a bond order of $\\frac{4 - 2}{2} = 1$.',
         last: true
       }
     };
@@ -375,7 +479,8 @@ export const SOLUTIONS = [
   [flip, together, answer(1)],
   [together, answer(2)],
   [...fillSteps('a', DIATOMICS.He2.order, DIATOMICS.He2.e), order(0)],
-  [...lastSteps(), { run: 'magnet' }]
+  [...lastSteps(), { run: 'magnet' }],
+  [pour('p2p:0', 1), pour('p2p:1', 1), { run: 'magnet' }]
 ];
 
 export const MISSES = [
@@ -385,7 +490,8 @@ export const MISSES = [
   [flip, together, answer(2)],
   [together, answer(1)],
   [...fillSteps('a', DIATOMICS.He2.order, DIATOMICS.He2.e), order(2)],
-  [pour('q2p:0', 2), { run: 'magnet' }]
+  [pour('q2p:0', 2), { run: 'magnet' }],
+  [pour('p2p:0', 2), { run: 'magnet' }]
 ];
 
 function blankState() { return {}; }

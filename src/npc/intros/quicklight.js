@@ -20,11 +20,11 @@ export const INTROS = {
   },
   'q2-law': {
     prop: { kind: 'boilVat', opts: { liquid: 0xd98a3c, liquidB: 0x6c8ca0, twin: true, level: 0.65, levelB: 0.65 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xf5b742 }, { kind: 'plume', at: 'top', color: 0xf4dec0, opacity: 0.22, rise: 0.7, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-tanker', 'We can throttle each reactant valve one at a time.', { speed: 1.5 }))
+    steps: flare(walkUp('quicklight-tanker', 'We can turn each valve down one at a time.', { speed: 1.5 }))
   },
   'q3-time': {
     prop: { kind: 'tank', opts: { liquid: 0xc99640, level: 0.45 }, effects: [{ kind: 'drip', at: 'spout', color: 0xc99640 }, { kind: 'plume', at: 'spout', color: 0xe8d0a0, opacity: 0.18, rise: 0.4, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-radio', 'We logged the tank level at every hour mark.', { speed: 1.5 }))
+    steps: flare(walkUp('quicklight-radio', 'We wrote down the tank reading every hour.', { speed: 1.5 }))
   },
   'q4-collide': {
     prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 1.5 }, { kind: 'sparks', at: 'mouth', color: 0xf5b742 }, { kind: 'plume', at: 'mouth', color: 0xf0d8b0, opacity: 0.2, rise: 1.2, spread: 0.3 }] },
@@ -36,6 +36,6 @@ export const INTROS = {
   },
   'q6-shortcut': {
     prop: { kind: 'vent', effects: [{ kind: 'plume', at: 'mouth', color: 0xcca56e, opacity: 0.35, rise: 0.85, spread: 0.5 }] },
-    steps: flare(walkUp('quicklight-control', 'None of the dust burned up, yet the exhaust turned wild.', { speed: 1.5 }))
+    steps: flare(walkUp('quicklight-control', 'None of the dust burned up, but the exhaust flared wild.', { speed: 1.5 }))
   }
 };

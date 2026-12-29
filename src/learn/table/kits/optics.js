@@ -235,9 +235,10 @@ const slot = (id, at, size = { w: 22, h: 14 }, label = '') => ({ id, label, at, 
 
 /**
  * A screen: a lamp put in its slot draws its wave, with its wavelength and (unless `rate: false`) the crests that pass each
- * second. `settings` gives a colour dial for a TUNED lamp, red end first (the dial's value is the position, 1 to n).
+ * second. `showNm: false` hides the wavelength readout when the stage asks the student to calculate it from frequency.
+ * `settings` gives a colour dial for a TUNED lamp, red end first (the dial's value is the position, 1 to n).
  */
-export function waveScreen(id, label, at, { settings = null, start = 1, rate = true, size = null, plain = false } = {}) {
+export function waveScreen(id, label, at, { settings = null, start = 1, rate = true, showNm = true, size = null, plain = false } = {}) {
   const sz = size || { w: 70, h: settings ? 40 : 33 };
   const x0 = at.x - sz.w / 2;
   const y0 = at.y - sz.h / 2;
@@ -245,8 +246,8 @@ export function waveScreen(id, label, at, { settings = null, start = 1, rate = t
   return {
     fixture: {
       id, kind: 'wave', label, at: { ...at }, size: sz, noRun: true,
-      dials: settings ? { colour: { min: 1, max: settings.length, step: 1, value: start, label: 'Colour', labels: settings.map(n => `${n} nm`) } } : {},
-      props: { backdrop: true, slot: slotId, settings, rate, left: 24, ...(plain ? { plain: true } : {}) }
+      dials: settings ? { colour: { min: 1, max: settings.length, step: 1, value: start, label: 'Color', labels: settings.map(n => `${n} nm`) } } : {},
+      props: { backdrop: true, slot: slotId, settings, rate, showNm, left: 24, ...(plain ? { plain: true } : {}) }
     },
     slots: [slot(slotId, { x: x0 + 12.5, y: y0 + sz.h - 9.5 }, { w: 22, h: 14 })]
   };
@@ -333,7 +334,7 @@ export function photocell(id, label, at, { settings = null, start = 1, lamp: lam
   const holder = `${id}.holder`;
   const lampId = `${id}.lamp`;
   const dials = {};
-  if (settings) dials.colour = { min: 1, max: settings.length, step: 1, value: start, label: 'Colour', labels: settings.map(n => `${n} nm`) };
+  if (settings) dials.colour = { min: 1, max: settings.length, step: 1, value: start, label: 'Color', labels: settings.map(n => `${n} nm`) };
   if (typeof brightness === 'object') dials.brightness = { min: 1, max: 5, step: 1, value: brightness.start ?? 3, label: 'Brightness' };
   // The lamp stands in a slot of its own to the left of the tube (a lamp is 21 units across); the plate's holder is a slot in the tube.
   const slots = [slot(holder, { x: x0 + (lampSlot ? 38 : 28), y: y0 + tubeTop + tubeH / 2 }, { w: 15, h: tubeH })];

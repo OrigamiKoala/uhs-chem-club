@@ -39,7 +39,7 @@ import { PAIRS, LATTICES, planCurve, byLatticeEnergy, coulombIndex, IONS } from 
 import { bondsTable, hotplate, pairTag, saltPiece, wellRead, piecesIn } from '../../table/kits/bonds.js';
 import { predictStage, testPrompt, verdictLine, wells, wellRow } from './_ligar.js';
 
-export const meta = { stageCount: 5 };
+export const meta = { stageCount: 6 };
 
 export const BUILDS_ON = ['unit03/q1-joins', 'unit03/q2-lattice', 'unit02/q8-trends'];
 
@@ -70,9 +70,9 @@ const RAIL = (items, start, first, last) => ({ id: 'rail', at: { x: 49, y: 64 },
 /** The key the player's guess is kept under (`engine/predict.js`), and the cards it is chosen from. */
 const QUEST_KEY = 'unit03/q3-distance';
 const GUESSES = [
-  ['further', 'the triple bond sits further apart', ['Further apart', 'More pairs', 'fill the space']],
-  ['same', 'the triple bond sits the same distance apart', ['The same distance', 'Both are carbon', 'atoms']],
-  ['closer', 'the triple bond sits closer together', ['Closer together', 'More pairs', 'attract more']]
+  ['further', 'the two carbons sit farther apart', ['Farther apart', 'More pairs', 'fill the space']],
+  ['same', 'the two carbons sit the same distance apart', ['The same distance', 'Both are carbon', 'atoms']],
+  ['closer', 'the two carbons sit closer together', ['Closer together', 'More pairs', 'attract more']]
 ];
 
 export const STAGES = [
@@ -82,12 +82,18 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Potential Energy', body: 'Potential energy is energy stored in where the atoms sit: the lower the curve, the more tightly the two atoms are held. kJ/mol means kilojoules for a whole mole of bonds, $6.02 \\times 10^{23}$ of them.' },
-        { title: 'Reading the Curve', body: 'This graph plots potential energy against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy. On the track, the dots are the two electrons of the bond.' }
+        {
+          title: 'Measuring Bond Strength',
+          body: 'A mole is $6.02 \\times 10^{23}$ particles (6 followed by 23 zeros), and a kilojoule is $1000$ joules of energy. Here $\\ce{H-Cl}$ means hydrogen (H) and chlorine (Cl) joined by a single bond (the dash).'
+        },
+        {
+          title: 'Reading the Curve',
+          body: 'Potential energy is energy stored in where the atoms sit, set to zero when separated. The lowest point\'s distance ($\\text{pm}$) is the bond length, and its positive depth below zero ($\\text{kJ/mol}$) is the bond energy.'
+        }
       ],
-      body: 'This graph plots potential energy (kJ/mol) against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy needed to break one mole of bonds.'
+      body: 'Potential energy is zero when atoms are completely separated, and $\\text{kJ/mol}$ means kilojoules for one mole ($6.02 \\times 10^{23}$) of bonds. The lowest point gives the bond length ($\\text{pm}$), and its depth below zero is the bond energy.'
     },
-    prompt: 'What is the bond energy of one mole of H–Cl bonds?',
+    prompt: 'What is the bond energy of one mole of $\\ce{H-Cl}$ bonds?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
       bounds: { w: 120, h: 72 },
@@ -115,7 +121,7 @@ export const STAGES = [
     reward: {
       log: 'The depth of the curve.',
       title: 'Bond Energy',
-      body: 'The lowest point is about 431 kJ/mol below zero, so breaking one mole of H–Cl bonds takes 431 kJ. The atoms sit 127 pm apart there, which is the bond length.'
+      body: 'The lowest point is about $431\\text{ kJ/mol}$ below zero, so breaking one mole of $\\ce{H-Cl}$ bonds takes $431\\text{ kJ}$. The atoms sit $127\\text{ pm}$ apart there, which is the bond length.'
     }
   },
 
@@ -123,13 +129,17 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'More Pairs',
-    prompt: 'Would a triple bond between two carbons be shorter or longer than a single bond?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'On Bench 1, two atoms shared one, two, or three pairs of electrons. Now compare a single bond with a triple bond between two carbon atoms.'
+    },
+    prompt: 'Predict: Would a triple bond between two carbons be shorter or longer than a single bond?',
     cards: GUESSES,
     preview: 'cc-bonds',
     hints: [
-      'Read all three predictions before you pick one.',
-      'Shared electrons sit between the two nuclei, attracting both nuclei toward the center.',
-      'Predictions are never graded, so pick the one you think is most likely.'
+      'Both nuclei are positive, and shared electrons are negative.',
+      'Compare how much negative charge sits between the two carbon nuclei in a single bond versus a triple bond.',
+      'Think about whether extra shared electrons pull the nuclei closer together or crowd them farther apart.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -142,7 +152,17 @@ export const STAGES = [
     title: 'Three Curves',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each track shows the electrons its two carbons share: two in a single bond, four in a double, six in a triple. Green lines show the nuclei pulling on them; grey arrows show the nuclei repelling each other.'
+      parts: [
+        {
+          title: 'Bond Order',
+          body: 'Bond order is the number of electron pairs shared between two atoms: 1 for a single bond, 2 for a double bond, and 3 for a triple bond.'
+        },
+        {
+          title: 'On the Track',
+          body: 'Each slider track shows the shared electrons between two carbon atoms (2, 4, or 6 dots). Green lines show attraction to the nuclei, and gray arrows show repulsion between the nuclei.'
+        }
+      ],
+      body: 'Bond order is the number of shared electron pairs (1 single, 2 double, 3 triple). Drag each carbon pair along its track to compare their bond lengths and curve depths.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'how do these three carbon–carbon bonds rank from shortest to longest?');
@@ -175,22 +195,81 @@ export const STAGES = [
       return {
         log: 'The more pairs shared, the shorter the bond.',
         title: 'Bond Order',
-        body: `${verdictLine(QUEST_KEY, 'closer')}More shared pairs pull the two carbon atoms closer together and hold them more tightly, so the triple bond is shortest and has the deepest curve.`
+        body: `${verdictLine(QUEST_KEY, 'closer')}Higher bond order (more shared pairs) pulls the two carbon atoms closer together and lowers their energy, so the triple bond is shortest and has the deepest curve.`
       };
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
   {
+    title: 'Atom Size and Bond Length',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Same Bond Order, Different Atoms',
+          body: 'When both atoms were carbon, higher bond order shortened the bond. Now all three pairs are single bonds (bond order 1), so only the size of the atoms changes.'
+        },
+        {
+          title: 'Comparing Electron Shells',
+          body: 'Hydrogen has 1 small electron shell, while chlorine has 3 shells. Drag $\\ce{H-H}$, $\\ce{H-Cl}$, and $\\ce{Cl-Cl}$ along their tracks to compare their bond lengths.'
+        }
+      ],
+      body: 'All three pairs here are single bonds (bond order 1), so only atom size changes: hydrogen has 1 shell and chlorine has 3. Measure each curve to compare their bond lengths.'
+    },
+    prompt: 'How do these three single bonds rank from shortest to longest?',
+    widget: { type: 'table', label: 'The bench' },
+    table: bondsTable({
+      bounds: { w: 128, h: 80 },
+      layout: 'as-drawn',
+      pieces: [tagAt('a', 'H–H', 'H-H', 28), tagAt('b', 'H–Cl', 'H-Cl', 64), tagAt('c', 'Cl–Cl', 'Cl-Cl', 100)],
+      zones: { rail: { id: 'rail', at: { x: 64, y: 13 }, size: { w: 116, h: 12 }, first: 'Shortest bond', last: 'Longest bond', items: ['a', 'b', 'c'], start: ['c', 'a', 'b'] } },
+      fixtures: [wells('w', [row('a', 'H-H', 'H–H', 240), row('b', 'H-Cl', 'H–Cl', 240), row('c', 'Cl-Cl', 'Cl–Cl', 240)], {
+        at: { x: 64, y: 48 }, size: { w: 118, h: 50 }, dmax: 260, top: 9, pitch: 7.5, margin: 6, discs: 'rows', icon: 0.019, plot: { y0: 31, foot: 8 }
+      })]
+    }),
+    hints: [
+      'Drag each pair along its track to trace its energy curve, then place the cards on the rail.',
+      'Compare the distance axis reading at the lowest point of each curve.',
+      'Match each card to its lowest-point distance and order them from smallest distance to largest.'
+    ],
+    check(state) {
+      const t = state.table;
+      const order = t.zones.rail.order;
+      if (order.length < 3) return { ok: false, notYet: true, msg: 'Put all three pairs on the rail in order.' };
+      const want = order.slice().sort((x, y) => PAIRS[t.pieces[x].props.pair].r0 - PAIRS[t.pieces[y].props.pair].r0);
+      if (order.join() === want.join()) return { ok: true };
+      const k = order.findIndex((id, i) => id !== want[i]);
+      return { ok: false, msg: `${t.pieces[order[k]].label} is out of order: compare the distance at its curve's lowest point with its neighbor's.` };
+    },
+    reward: {
+      log: 'Smaller atoms formed shorter, stronger single bonds.',
+      title: 'Atom Size',
+      body: 'Smaller atoms have fewer electron shells, so their nuclei sit closer to the shared pair: $\\ce{H-H}$ ($74\\text{ pm}$) is shortest, $\\ce{H-Cl}$ ($127\\text{ pm}$) is middle, and $\\ce{Cl-Cl}$ ($199\\text{ pm}$) is longest.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
     title: 'Ionic Lattice Energy',
     briefing: {
       speaker: SPEAKER,
-      see: 'coulomb-pull',
       parts: [
-        { title: 'Coulomb\'s Law', body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.' },
-        { title: 'Heat', body: 'Heat makes ions vibrate about their positions. Watch each card\'s two ions as the plate warms.' }
+        {
+          title: 'From Covalent to Ionic',
+          body: 'Chemists call any ionic solid a salt. Lattice energy is the energy needed to pull a salt\'s positive and negative ions completely apart, and stronger attraction means a higher melting point.'
+        },
+        {
+          title: 'Coulomb\'s Law',
+          see: 'coulomb-pull',
+          body: 'Coulomb\'s law says the attraction between two ions is proportional to $\\frac{|q_1 q_2|}{r}$: multiply the two ion charges ($q_1, q_2$, ignoring signs) and divide by the distance between their centers ($r$).'
+        },
+        {
+          title: 'Melting a Salt',
+          body: 'Heating makes ions vibrate faster until they break free from the lattice. Watch each salt card\'s ions on the hotplate as you raise the temperature.'
+        }
       ],
-      body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.'
+      body: 'By Coulomb\'s law, attraction grows with the product of ion charges and shrinks with distance between ion centers. Lattice energy is the energy needed to pull an ionic solid\'s ions apart.'
     },
     prompt: 'How do these three ionic solids rank from lowest to highest melting point?',
     widget: { type: 'table', label: 'The bench' },
@@ -226,12 +305,12 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     title: 'A Salt Not Yet Heated',
     briefing: {
       speaker: SPEAKER,
-      body: 'No hotplate this time: each card prints its ion charges and the distance between the ion centres. Coulomb\'s law decides which pair attracts most strongly.'
+      body: 'No hotplate this time. Use Coulomb\'s law ($\\frac{|q_1 q_2|}{r}$, charge product divided by center-to-center distance) to rank the four salt cards on the ranking rail.'
     },
     prompt: 'How do these four ionic solids rank from weakest to strongest attraction?',
     widget: { type: 'table', label: 'The bench' },
@@ -263,7 +342,17 @@ export const STAGES = [
     reward: {
       log: 'Charges and distance ranked all four salts.',
       title: 'Coulomb\'s Law',
-      body: 'Among the $1+/1-$ salts, $\\ce{KCl}$\'s ions are farthest apart and $\\ce{NaF}$\'s are closest; $\\ce{MgO}$ has double the charge on each ion. Coulomb\'s law gives $\\ce{KCl}$, $\\ce{NaCl}$, $\\ce{NaF}$, $\\ce{MgO}$.',
+      body: 'Among the $1+/1-$ salts, $\\ce{KCl}$ has the farthest centers and $\\ce{NaF}$ the closest; $\\ce{MgO}$ has double the charge on each ion. Coulomb\'s law gives $\\ce{KCl}$, $\\ce{NaCl}$, $\\ce{NaF}$, $\\ce{MgO}$.',
+      math: {
+        find: 'the Coulomb ratio $\\frac{|q_1 q_2|}{r}$ for each salt',
+        steps: [
+          { tex: '\\text{attraction} \\propto \\frac{|q_1 q_2|}{r}', say: 'Ignore signs and multiply the ion charges, then divide by the distance between ion centers ($r$).' },
+          { tex: '\\ce{KCl}:\\ \\frac{1 \\times 1}{319} \\approx \\hl{0.0031}', say: 'Both ions carry 1 charge and sit farthest apart, so $\\ce{KCl}$ has the weakest attraction.' },
+          { tex: '\\ce{NaCl}:\\ \\frac{1 \\times 1}{283} \\approx \\hl{0.0035}', say: 'Same $1+/1-$ charges as $\\ce{KCl}$, but smaller sodium ions sit closer together.' },
+          { tex: '\\ce{NaF}:\\ \\frac{1 \\times 1}{235} \\approx \\hl{0.0043}', say: 'Smaller fluoride ions bring the $1+/1-$ pair even closer than in $\\ce{NaCl}$.' },
+          { tex: '\\ce{MgO}:\\ \\frac{2 \\times 2}{212} \\approx \\hl{0.0189}', say: 'Doubling both charges multiplies the top by 4, and the shorter distance increases the attraction even further.' }
+        ]
+      },
       last: true
     }
   }
@@ -281,15 +370,15 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'The lowest point of a pair\'s energy curve gives its bond length, and its depth below zero is the bond energy. Sharing more electron pairs makes a bond shorter and stronger.'
+      body: 'The lowest point of a pair\'s energy curve gives its bond length, and its depth below zero is the bond energy. Higher bond order and smaller atom size both make covalent bonds shorter and stronger.'
     },
     {
       heading: 'Ionic Solids',
-      body: 'Ions attract more strongly when their charges are larger and their centers are closer, giving the solid a higher lattice energy and melting point.'
+      body: 'By Coulomb\'s law, ions attract more strongly when their charges are larger and their centers are closer, raising lattice energy and melting point.'
     },
     {
       heading: 'Next',
-      body: 'The next bench places the valence electrons of a molecule into bonds and lone pairs.'
+      body: 'We now know how strong bonds are, so the next bench asks how to draw where every outer-shell electron sits inside a molecule.'
     }
   ]
 };
@@ -312,6 +401,7 @@ export const SOLUTIONS = [
   [hand('a', 200), hand('a', 127), hand('a', 300), hand('depth', 430)],
   [guess('closer')],
   [hand('a', 120), hand('b', 154), hand('c', 134), to('a', 0), to('c', 1), to('b', 2)],
+  [hand('a', 74), hand('b', 128), hand('c', 200), to('a', 0), to('b', 1), to('c', 2)],
   [onPlate('a', 0), onPlate('b', 1), onPlate('c', 2), heat(775), heat(825), heat(2875), to('b', 0), to('a', 1), to('c', 2)],
   [to('b', 0), to('a', 1), to('d', 2), to('c', 3)]
 ];
@@ -321,6 +411,7 @@ export const MISSES = [
   [hand('a', 127), hand('depth', 860)],
   [],
   [to('b', 0), to('c', 1), to('a', 2)],
+  [to('c', 0), to('b', 1), to('a', 2)],
   [to('a', 0), to('b', 1), to('c', 2)],
   [to('b', 0), to('a', 1), to('c', 2), to('d', 3)]
 ];

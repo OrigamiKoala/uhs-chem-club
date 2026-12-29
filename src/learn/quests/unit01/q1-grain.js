@@ -88,7 +88,7 @@ const CLUSTER_A = { kinds: ['k08', 'k01', 'k01'] };
 /** Two heavy atoms in a chain with one light atom on each end — not a star. */
 const CLUSTER_B = {
   kinds: ['k08', 'k08', 'k01', 'k01'],
-  geom: [[-0.52, 0], [0.52, 0], [-1.0, -0.78], [1.0, 0.78]],
+  geom: [[-0.65, 0], [0.65, 0], [-1.22, -0.88], [1.22, 0.88]],
   bonds: [[0, 1], [0, 2], [1, 3]]
 };
 
@@ -158,6 +158,16 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     title: 'Zoom In',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Inside the Salt Sample',
+          body: 'Dark grit showed up inside a broken salt bin, and it looks smooth to the bare eye. Drag the microscope over Sample A and turn "Power" up to zoom in closer.'
+        }
+      ],
+      body: 'Dark grit showed up inside a broken salt bin, and it looks smooth to the bare eye. Drag the microscope over Sample A and turn "Power" up to zoom in closer.'
+    },
     prompt: 'How far must you zoom in before Sample A shows separate particles?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
@@ -170,21 +180,21 @@ export const STAGES = [
     }),
     hints: [
       'Place the microscope over Sample A and turn the Power dial.',
-      'Compare the picture at neighbouring powers: what changes between them, and what only gets bigger?',
-      'Find the first power where single particles appear; one step lower still looks like a solid aggregate.'
+      'Compare the picture at neighboring powers to see what changes and what only gets bigger.',
+      'Find the first power where single particles appear; one step lower still looks like a smooth solid.'
     ],
     check(state) {
       const t = state.table;
       const p = power(t);
       if (p === 4) return { ok: true };
       if (!lensOver(t)) return { ok: false, notYet: true, msg: 'Place the microscope over the sample well to look through it.' };
-      if (p < 4) return { ok: false, msg: 'Too low. At that power the sample still looks like a solid aggregate.' };
+      if (p < 4) return { ok: false, msg: 'Too low. At that power the sample still looks like a smooth solid.' };
       return { ok: false, msg: 'Too high. That power shows the same particles, just bigger. Go back to the first power where they appear.' };
     },
     reward: {
       log: 'Atoms resolved at power 4.',
       title: 'Atoms',
-      body: 'Zoomed in far enough, the sample is not smooth: it is made of separate particles called atoms.'
+      body: 'Zoomed in far enough, the sample is no longer smooth. It is made of separate particles called atoms.'
     }
   },
 
@@ -193,6 +203,16 @@ export const STAGES = [
     title: 'One Kind or Two?',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        {
+          title: 'From Atoms to Elements',
+          body: 'Sample A turned out to be made of separate atoms. Some substances hold only one kind of atom, while others hold more than one kind.'
+        },
+        {
+          title: 'What an Element Is',
+          body: 'A substance made of only one kind of atom is an element. Look at the atoms inside each sample through the microscope to compare them.'
+        }
+      ],
       body: 'An element is a substance made of only one kind of atom. Look at the atoms in each sample through the microscope.'
     },
     prompt: 'Which samples are elements?',
@@ -242,7 +262,17 @@ export const STAGES = [
     title: 'Count the Elements',
     briefing: {
       speaker: SPEAKER,
-      body: 'Atoms of different elements can look alike, but each element has its own mass. Drop an atom in the scale slot to weigh it, then sort the atoms so each tray holds one element.'
+      parts: [
+        {
+          title: 'When Atoms Look Alike',
+          body: 'You sorted elements by how their atoms look, but atoms of different elements can look identical. Each element still has its own mass.'
+        },
+        {
+          title: 'Atomic Mass Units',
+          body: 'The balance measures the mass of one atom in atomic mass units ($\\text{u}$). Drop each atom in the slot to weigh it, then group atoms of the same element together.'
+        }
+      ],
+      body: 'Atoms of different elements can look alike, but each element has its own mass in atomic mass units ($\\text{u}$). Drop an atom in the scale slot to weigh it, then sort the atoms so each tray holds one element.'
     },
     prompt: 'Sort these atoms so each element sits in its own tray.',
     widget: { type: 'table', label: 'The bench' },
@@ -270,8 +300,8 @@ export const STAGES = [
     }),
     hints: [
       'Drop an atom in the scale slot to see its mass.',
-      'Two kinds look the same through the microscope; compare their masses.',
-      'Measure the mass of any atoms that look alike, then group atoms of the same mass into one tray.'
+      'All six atoms look alike on the table, so compare their measured masses.',
+      'Weigh every atom and group atoms with the same mass into one tray.'
     ],
     check(state) {
       const t = state.table;
@@ -304,15 +334,25 @@ export const STAGES = [
     title: 'What Cannot Be Split',
     briefing: {
       speaker: SPEAKER,
-      see: 'bond-molecule',
-      body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Place the Break bonds tool on a sample well to break every bond in it.'
+      parts: [
+        {
+          title: 'Bonds and Molecules',
+          see: 'bond-molecule',
+          body: 'We have seen single atoms of different elements. Atoms can also join together with bonds, and a bonded group of two or more atoms is a molecule.'
+        },
+        {
+          title: 'Testing for Bonds',
+          body: 'The "Break bonds" tool breaks every bond in a sample well, pulling molecules apart into single atoms. Drag it onto each sample well and compare before and after.'
+        }
+      ],
+      body: 'Atoms can be joined by bonds, and a group of atoms bonded together is a molecule. Place the Break bonds tool on a sample well to break every bond in it.'
     },
     prompt: 'Which sample has no bonds to break?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(86, 50),
       pieces: [
-        dishAt('t1', 'SAMPLE A', sample('t1', 1, [{ kinds: ['k06'], n: 20 }], 1.5), 13, 12, true),
+        dishAt('t1', 'SAMPLE A', sample('t1', 1, [{ kinds: ['k06', 'k08', 'k08'], geom: [[0, 0], [-1.35, 0], [1.35, 0]], bonds: [[0, 1], [0, 2]], n: 1 }], 3.0), 13, 12, true),
         dishAt('t2', 'SAMPLE B', sample('t2', 1, [{ ...CLUSTER_A, n: 1 }], 3.6), 33, 12, true),
         dishAt('t3', 'SAMPLE C', sample('t3', 1, [{ ...PAIR_LIGHT, n: 1 }], 3.6), 53, 12, true),
         dishAt('t4', 'SAMPLE D', sample('t4', 1, [{ kinds: ['k02'], n: 1 }], 3.6), 73, 12, true),
@@ -334,7 +374,7 @@ export const STAGES = [
     reward: {
       log: 'A single helium atom has no bonds to break.',
       title: 'Atoms Do Not Split',
-      body: 'Three molecules came apart into single atoms. The fourth was a single atom already, and breaking bonds cannot split an atom.'
+      body: 'Three molecules came apart into single atoms. The fourth was a single helium atom, and breaking bonds cannot split an atom.'
     }
   },
 
@@ -343,14 +383,24 @@ export const STAGES = [
     title: 'Copy the Molecule',
     briefing: {
       speaker: SPEAKER,
-      body: 'Look at Sample A through the microscope. The atom labels C, H and O stand for carbon, hydrogen and oxygen.'
+      parts: [
+        {
+          title: 'Inside a Molecular Sample',
+          body: 'Breaking bonds pulled molecules apart into single atoms. Now look at Sample A through the microscope to see which atoms are bonded in one molecule.'
+        },
+        {
+          title: 'Element Symbols',
+          body: 'Every element has a short letter symbol, so C is carbon, H is hydrogen, and O is oxygen. Drag one loose atom onto another to join them.'
+        }
+      ],
+      body: 'Look at Sample A through the microscope. The atom labels C, H, and O stand for carbon, hydrogen, and oxygen.'
     },
     prompt: 'Build one molecule of Sample A from the loose atoms.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(82, 46),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('v9', 4, [{ ...CLUSTER_A, n: 20 }], 1.5), 13, 12),
+        dishAt('dishA', 'SAMPLE A', sample('v9', 4, [{ ...CLUSTER_A, n: 9 }], 1.35), 13, 12),
         ...heap(36, [['c1', 'C'], ['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']], 9, 10.6),
         toolAt('lens', 'Microscope', 33, 12)
       ],
@@ -359,7 +409,7 @@ export const STAGES = [
     }),
     hints: [
       'Use the microscope on Sample A, then join loose atoms.',
-      'Every molecule here is the same, so look at just one: the atom in the middle and each atom joined to it.',
+      'Every molecule here is the same, so look at just one, both the center atom and the atoms joined to it.',
       'Count how many of each element are in that molecule and join the same atoms.'
     ],
     check(state) {
@@ -373,7 +423,7 @@ export const STAGES = [
     reward: {
       log: 'Copy built: 1 x oxygen, 2 x hydrogen.',
       title: 'Water, $\\ce{H2O}$',
-      body: 'Each molecule here is one oxygen atom bonded to two hydrogen atoms: water, $\\ce{H2O}$.',
+      body: 'Each molecule is one oxygen bonded to two hydrogens, written $\\ce{H2O}$. The small 2 counts the two hydrogen atoms.',
       model: { type: 'molecule', name: 'water' }
     }
   },
@@ -383,16 +433,26 @@ export const STAGES = [
     title: 'Same Elements, Different Compound',
     briefing: {
       speaker: SPEAKER,
-      see: 'same-elements',
-      body: 'A compound is a substance made of two or more elements bonded together. Its formula counts the atoms of each element in one molecule: water is $\\ce{H2O}$.'
+      parts: [
+        {
+          title: 'What a Compound Is',
+          see: 'same-elements',
+          body: 'You built one molecule of water, $\\ce{H2O}$. Because water bonds two different elements together, it is a compound.'
+        },
+        {
+          title: 'Formulas Count Every Atom',
+          body: 'A chemical formula lists the exact count of each element in one molecule. Compare Sample A and Sample B under the microscope to see how their molecules differ.'
+        }
+      ],
+      body: 'A compound is a substance made of two or more elements bonded together. Its formula counts the atoms of each element in one molecule, like $\\ce{H2O}$ for water.'
     },
     prompt: 'Build one molecule of Sample A and one of Sample B.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(92, 50),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 16 }], 1.5), 12, 12),
-        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 14 }], 1.5), 31, 12),
+        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 10 }], 0.85), 12, 12),
+        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 10 }], 0.85), 31, 12),
         ...heap(38, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['o3', 'O'], ['h4', 'H']], 13, 11),
         toolAt('lens', 'Microscope', 50, 12)
       ],
@@ -416,7 +476,7 @@ export const STAGES = [
       log: 'Sample A: $\\ce{H2O}$. Sample B: $\\ce{H2O2}$.',
       title: 'Compounds',
       body: '$\\ce{H2O}$ and $\\ce{H2O2}$ are made of the same two elements in different counts, so they are different compounds.',
-      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water ($\\ce{H2O}$). Right: hydrogen peroxide ($\\ce{H2O2}$): the same two elements in a different formula.' }
+      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water ($\\ce{H2O}$). Right: hydrogen peroxide ($\\ce{H2O2}$). Same two elements, different atom counts.' }
     }
   },
 
@@ -425,8 +485,18 @@ export const STAGES = [
     title: 'Mixture or Compound?',
     briefing: {
       speaker: SPEAKER,
-      see: 'compound-mixture',
-      body: 'In a mixture, different substances lie side by side with no bonds between them.'
+      parts: [
+        {
+          title: 'Two Ways to Have Two Elements',
+          see: 'compound-mixture',
+          body: 'In a compound like $\\ce{H2O}$, different elements are bonded together into molecules.'
+        },
+        {
+          title: 'What a Mixture Is',
+          body: 'In a mixture, different substances sit side by side with no bonds between them. Use the same loose H and O atoms to build both.'
+        }
+      ],
+      body: 'In a mixture, different substances lie side by side with no bonds between them, unlike a compound where different elements are bonded together.'
     },
     prompt: 'Make a mixture in one tray and a compound in the other.',
     widget: { type: 'table', label: 'The bench' },
@@ -473,15 +543,25 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   {
     title: 'Sort Them All',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Put It Together',
+          body: 'Tell an element, a compound, and a mixture apart by checking two things. An element has only one kind of atom, a compound bonds different kinds together, and a mixture holds different substances unbonded.'
+        }
+      ],
+      body: 'Tell an element, a compound, and a mixture apart by checking how many kinds of atom a sample holds and whether those atoms are bonded.'
+    },
     prompt: 'Sort the four samples into Element, Compound and Mixture.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       ...fit(108, 60),
       pieces: [
         dishAt('m1', 'SAMPLE A', sample('m1', 4, [{ kinds: ['k06'], n: 24 }]), 11, 11),
-        dishAt('m2', 'SAMPLE B', sample('m2', 4, [{ ...CLUSTER_A, n: 18 }]), 30, 11),
+        dishAt('m2', 'SAMPLE B', sample('m2', 4, [{ ...CLUSTER_A, n: 10 }], 1.35), 30, 11),
         dishAt('m3', 'SAMPLE C', sample('m3', 4, [{ kinds: ['k06'], n: 12 }, { kinds: ['k16'], n: 12 }]), 49, 11),
-        dishAt('m4', 'SAMPLE D', sample('m4', 4, [{ ...PAIR_LIGHT, n: 18 }]), 68, 11),
+        dishAt('m4', 'SAMPLE D', sample('m4', 4, [{ ...PAIR_LIGHT, n: 10 }], 1.35), 68, 11),
         toolAt('lens', 'Microscope', 93, 11),
         toolAt('cutter', 'Break bonds', 93, 52)
       ],
@@ -515,7 +595,7 @@ export const STAGES = [
       log: 'All four filed correctly.',
       title: 'Elements, Compounds, and Mixtures',
       last: true,
-      body: 'One kind of atom is an element, and different elements bonded are a compound. Different substances not bonded to each other are a mixture.'
+      body: 'One kind of atom is an element, and different elements bonded are a compound. Different substances unbonded side by side, like the grit in Tallow\'s salt, are a mixture.'
     }
   }
 ];

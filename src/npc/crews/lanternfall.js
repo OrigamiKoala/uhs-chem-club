@@ -34,7 +34,7 @@ export const POSTS = Object.freeze({
 export const CREW = Object.freeze([
   {
     id: 'lanternfall-keeper', name: 'Ines Halloran', role: 'Lighthouse keeper', model: 'pilot-f168',
-    bio: 'Keeps the glacier lighthouse lamps lit so supply flights reach her daughter’s clinic.',
+    bio: 'Keeps the glacier lighthouses lit so supply planes reach her daughter’s clinic.',
     helpsWith: ['q2-photon', 'boss-eater'],
     schedule: [
       { post: 'wave-9', act: 'look', for: [20, 30] },
@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Every tower went dark in one night, turning away the medicine flight carrying my daughter’s winter inhalers.'],
-        ['I have kept these lighthouse lamps burning through blizzards for twelve years. Losing them all at once felt like losing my post.'],
-        ['Bright red lamps burn straight in front of my eyes, yet the solar plates stay dead cold.']
+        ['Every tower went dark in one night, turning away the medicine plane carrying my daughter’s winter inhalers.'],
+        ['I’ve kept these lights burning through blizzards for twelve years. Losing them all at once felt awful.'],
+        ['Those bright red lamps shine right in my face, but the solar panels stay dead.']
       ],
       afterBench: {
         'q2-photon': [
-          ['So light hits the solar plate in separate packets of energy. That explains why our red lamps left the batteries dry.']
+          ['Now I know why those red lamps never charged the batteries. It wasn’t a dead panel after all.']
         ]
       },
       afterClue: {
         clue_lantern_lens: [
-          ['An ultraviolet lens. Ships moved straight across my dark ice channel while my daughter waited for breathing medicine.']
+          ['An ultraviolet lens. Ships crossed my dark ice channel while my daughter waited for breathing medicine.']
         ]
       }
     },
@@ -62,31 +62,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you become head keeper?',
-        say: [          'I flew cargo mail across this ridge until my lungs froze on a winter crash. They gave me the light tower desk instead.',
-          'My daughter Liv lives down in the valley camp. Every evening I blink the lighthouse lamp twice to tell her dinner is warm.'
+        say: [          'I flew mail across this ridge until my lungs froze in a winter crash. They gave me the tower desk instead.',
+          'My daughter Liv lives down in the valley camp. Every evening I blink the light twice to say dinner’s ready.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the blackout cost you?',
-        say: [          'With the towers dark, the weekly supply plane circled twice above the whiteout and turned back carrying Liv’s medicine.',
-          'I stayed up three nights straight checking fuses with frozen fingers, blaming myself for failing every pilot overhead.'
+        say: [          'With the towers dark, the weekly plane circled twice in the whiteout and turned back with Liv’s medicine.',
+          'I stayed up three nights checking fuses with frozen fingers, blaming myself for failing every pilot overhead.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-photon' },
         ask: 'Why are the backup lamps failing?',
-        say: [          'Our emergency red lamps shine brighter than ever, yet the solar receiver charges zero power from them.',
-          'Find out why bright light still fails to wake the plate so we can bring the supply plane home.'
+        say: [          'Our backup red lamps are brighter than ever, but the solar panel won’t charge at all from them.',
+          'Find out why bright light still leaves the panel dead so we can bring that plane in.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-photon' },
-        ask: 'Did the supply flight make it in?',
-        say: [          'Wheels down on the ice strip an hour ago. Liv has her inhalers beside her pillow, breathing quiet again.',
-          'I blinked the lighthouse lamp twice for her tonight. You gave our whole ridge its eyes back.'
+        ask: 'Did the supply plane make it in?',
+        say: [          'It touched down on the ice strip an hour ago. Liv has her inhalers beside her bed and she’s breathing easily.',
+          'I blinked the main light twice for her tonight. You gave our whole ridge its eyes back.'
         ]
       }
     ]
@@ -102,16 +102,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Someone swapped the lenses in three towers without cracking a single lock. My hands still ache from climbing down in frostbite wind.'],
-        ['Never touch a tower lamp case barehanded, even when the sky looks dead dark.'],
-        ['Ines pushed herself past exhaustion after the blackout. I just need the right lamp wiring so she gets some rest.']
+        ['Someone swapped the lenses in three towers without breaking a lock. My hands still ache from climbing down in that wind.'],
+        ['Never touch a lamp casing barehanded, even when the whole sky looks dead dark.'],
+        ['Ines pushed herself way too hard after the blackout. I just need the right wiring so she can get some sleep.']
       ],
       afterBench: {
         'q1-wave': [
-          ['Now I know which warning light matches each frequency before I climb back up that icy ladder.']
+          ['Now I know which warning light matches each line before I climb back up that icy ladder.']
         ],
         'q8-trends': [
-          ['Picking a metal that actually stands up to this cold saved me half a day on the mast.']
+          ['Using metal that actually holds up in this cold saved me half a day on the pole.']
         ]
       }
     },
@@ -119,31 +119,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you learn lighthouse repair?',
-        say: [          'My uncle wired harbor cranes down south before bringing me up here to apprentice on the wind towers.',
-          'It is lonely metal work, though Edvin keeps hot broth waiting whenever I come off the ladder shivering.'
+        say: [          'My uncle wired harbor cranes down south before bringing me up here to train on the towers.',
+          'It’s lonely work, though Edvin keeps hot soup ready whenever I come off the ladder shivering.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild sabotage affect you?',
-        say: [          'They tampered with my locked lamp housings while I slept below. I nearly lost two fingers in the frost checking every bolt twice.',
-          'The inspector assumed I left the doors unlocked. One more slip gets me pulled off the glacier completely.'
+        say: [          'They messed with my locked lamp boxes while I slept below. I nearly froze two fingers checking every bolt twice.',
+          'The inspector assumed I left the doors unlocked. One more slip and I’m off the glacier for good.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-wave' },
-        ask: 'What went wrong with the warning lighthouse lamps?',
-        say: [          'Both red and violet lights blink from the mast now, yet the receiver signals conflict on my meter.',
-          'Compare the flashing beams so I can wire the right lamp into the main lighthouse lamp tower.'
+        ask: 'What went wrong with the warning lights?',
+        say: [          'Both red and violet lights blink from the pole now, but the readings clash on my meter.',
+          'Compare the two beams so I can wire the right lamp into the main lighthouse.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-wave' },
         ask: 'Are the towers safe to climb now?',
-        say: [          'Much safer. The signals stopped fighting each other, and my gloves finally stayed dry long enough to warm up.',
-          'Appreciate you backing up my check log.'
+        say: [          'Much safer. The signals stopped clashing, and my gloves finally stayed dry long enough to warm up.',
+          'Thanks for backing up my inspection log.'
         ]
       }
     ]
@@ -160,15 +160,15 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['They pried out a lens that took me three frozen months to polish by hand and smashed it in the snow.'],
-        ['Every splinter on the drift out there stings my pride. Ordinary tower glass is clear, never black.'],
-        ['Until we identify what replaced our coolant and lamp tubes, I cannot grind a proper replacement.']
+        ['Every glass splinter out there stings. Normal tower glass is clear, never black.'],
+        ['Until we figure out what replaced our coolant and lamp tubes, I can’t grind a proper spare.']
       ],
       afterBench: {
         'q3-lines': [
-          ['Reading those colored lines saved my spare tubes from being swapped by mistake.']
+          ['Checking those colored lines saved my spare tubes from getting mixed up.']
         ],
         'q9-absorb': [
-          ['Checking how much color the coolant absorbs catches tainted glass before I mount it on a tower.']
+          ['Testing how dark the coolant turns catches bad glass before I put it up on a tower.']
         ]
       }
     },
@@ -176,31 +176,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why grind lenses by hand out here?',
-        say: [          'Machine-cast glass cracks under sudden glacier cold. Only slow hand-polishing catches tiny hairline flaws before winter hits.',
-          'My grandfather made spectacles on the coast. I brought his brass measuring tools with me and never left the workshop.'
+        say: [          'Machine-made glass cracks in sudden glacier cold. Hand-polishing lets me catch tiny flaws before winter sets in.',
+          'My grandfather made glasses on the coast. I brought his brass tools with me and never left the shop.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the Fifth Guild take from your shop?',
-        say: [          'My winter lens cracked into dark shards outside the north tower, and someone dumped a blue solution into my polishing coolant tank.',
-          'My knuckles are split open from rushing spare blanks so Tavi can fly safely through the pass.'
+        say: [          'They smashed my winter lens outside the north tower, and someone dumped blue stuff into my polishing tank.',
+          'My knuckles are cracked from rushing spare blanks so Tavi can fly safely through the pass.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-lines' },
         ask: 'How can I help your workshop?',
-        say: [          'Our spare gas tubes lost their labels in the raid. Fitting the wrong gas ruins a polished glass ring in seconds.',
-          'Check the colored lines in the glowing tubes so I know what I am actually sealing inside.'
+        say: [          'Our spare gas tubes lost their labels in the break-in. The wrong gas ruins a polished glass ring in seconds.',
+          'Check the glowing tubes so I know what I’m actually sealing inside.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-lines' },
         ask: 'Is the new lens ready?',
-        say: [          'Already curing on the warm bench. Knowing the exact tube gas saved me weeks of wasted grinding.',
-          'Next time you pass the shop, I will show you how clean the crystal rings when you tap it.'
+        say: [          'It’s already curing on the warm table. Knowing which gas went in saved me weeks of wasted work.',
+          'Next time you stop by the shop, tap the glass and hear how clean it rings.'
         ]
       }
     ]
@@ -216,16 +216,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['During the blackout a dark ship cut straight across my nose with zero lights on. I banked so hard my sled clipped a ridge.'],
-        ['I steer by tower flashes through sleet. Without them, every run out to the weather camps feels like flying blindfolded.'],
-        ['My sled runner is bent from that near miss. I owe Ines soup every morning she fights to get those towers lit.']
+        ['During the blackout a dark ship cut right across my nose with no lights on. I banked so hard I clipped a ridge.'],
+        ['I steer by tower flashes through sleet. Without them, every run to the weather camps feels like flying blind.'],
+        ['My sled runner is bent from that near miss. I owe Ines soup every morning she keeps pushing to relight those towers.']
       ],
       afterBench: {
         'q4-cloud': [
-          ['Mapping where the signals actually drift gives me faith in the instruments again before I take off into fog.']
+          ['Now that we mapped where the signal actually drifts, I trust my gauges in the fog again.']
         ],
         'q10-wavefunctions': [
-          ['Understanding the empty bands in our receiver wave stopped me from trusting dead spots over the canyon.']
+          ['Finding those dead spots in the signal kept me from flying blind over the canyon.']
         ]
       }
     },
@@ -233,30 +233,30 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What keeps you flying on this glacier?',
-        say: [          'My brother works the outer weather camp with no road out. If I stop hauling groceries and fuel, his team goes hungry.',
-          'Flying clear mornings over blue ice beats any desk job, even when my ears ring from engine wind.'
+        say: [          'My brother works the outer weather camp with no road out. If I stop flying food and fuel, they run out.',
+          'Clear mornings over blue ice beat any desk job, even when the wind leaves my ears ringing.'
         ]
       },
       {
         id: 'impact',
         ask: 'How close was that blackout encounter?',
-        say: [          'Close enough to hear the tank whistle over my canopy. I dropped twenty feet into snow drift before leveling the skids.',
-          'They had every lighthouse lamp killed while flying clean as daylight. That felt cruel, risking ordinary pilots to slip past unseen.'
+        say: [          'Close enough to hear the air rush over my roof. I dropped twenty feet into snow before catching myself.',
+          'They killed every tower lamp while flying fine in the dark. Risking pilots like that just to slip past is rotten.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q4-cloud' },
         ask: 'What is throwing off your cockpit gear?',
-        say: [          'My training manuals drew tidy neat rings, yet our receiver tracks fuzzy zones instead of solid lines.',
-          'Map where electrons really sit so our flight engineers rebuild the lighthouse lamp receivers honestly.'
+        say: [          'My old manuals drew neat little rings, but our gear picks up fuzzy clouds instead of clean lines.',
+          'Map out what’s really going on so our engineers can fix these receivers properly.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q4-cloud' },
         ask: 'Are the flight runs safe again?',
-        say: [          'Flew mail out to my brother this morning and landed square between the flags.',
+        say: [          'I flew mail out to my brother this morning and landed right between the flags.',
           'I owe you a ride over the glacier rim on the next calm afternoon.'
         ]
       }
@@ -274,16 +274,16 @@ export const CREW = Object.freeze([
     task: 'lanternfall-shard',
     talk: {
       default: [
-        ['Someone tore out my blackout log sheet and wiped the log sheet. Regional the office thinks I slept through the night.'],
-        ['I sit awake watching faint flashes against green aurora sky for hours. I know when someone flies past unlogged.'],
-        ['An unlabeled gray powder showed up beside the signal desk. I cannot restart the log radio until it is identified.']
+        ['Someone tore out my blackout page and wiped the logbook. The regional office thinks I slept through my shift.'],
+        ['I stay awake watching faint flashes against the sky for hours. I notice when someone flies past unlogged.'],
+        ['Some unlabeled gray powder turned up beside my desk. I can’t turn the radio back on until we know what it is.']
       ],
       afterBench: {
         'q5-numbers': [
-          ['Clear addresses for every electron slot helped me untangle the tangled log sheets.']
+          ['Sorting out the labels helped me untangle the torn log sheets.']
         ],
         'q7-pes': [
-          ['Identifying that gray powder proved someone planted residue right beside my watch desk.']
+          ['Your test on that gray powder proved someone tracked it right beside my desk.']
         ]
       }
     },
@@ -291,31 +291,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you end up in the watch room?',
-        say: [          'I grew up memorizing morse lamps with my deaf grandfather. Quiet visual signals always made more sense to me than loud voices.',
-          'Everyone calls the hut lonely, yet I hear every plane safe home over the static.'
+        say: [          'I grew up learning lamp codes from my deaf grandfather. Quiet lights always made more sense to me than loud voices.',
+          'People call the hut lonely, but I hear every plane check in safe over the static.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild hit your post?',
-        say: [          'They slipped behind the mast while the aurora peaked and scrubbed the ink straight off my watch book.',
-          'The office suspended my radio job pending review. I spent years earning that post for my family.'
+        say: [          'They slipped behind the pole during the aurora and scrubbed the ink off my watch book.',
+          'The office suspended me pending review. I spent years earning that job for my family.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q7-pes' },
-        ask: 'What sits beside your signal desk?',
+        ask: 'What turned up beside your desk?',
         say: [          'Whoever wiped my desk spilled fine gray powder right across the battery tray.',
-          'Check the energy peaks so I can tell the office exactly what they dragged into my hut.'
+          'Check it out so I can tell the office what they left in my hut.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q7-pes' },
         ask: 'Did the office restore your job?',
-        say: [          'Back on full watch tonight. I pinned the powder report inside the front cover of the new logbook.',
-          'Thank you for keeping my name clean.'
+        say: [          'I’m back on full watch tonight. I pinned your report inside the front cover of the new logbook.',
+          'Thanks for clearing my name.'
         ]
       }
     ]
@@ -331,13 +331,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Hot coffee freezes solid in your mug if you leave it on the rail here. The dark week nearly broke camp spirits.'],
-        ['Half the camp swore the Fifth Guild owns magic night vision. I just keep extra kerosene lanterns lit so nobody panics.'],
-        ['Since the power dropped, I have been hauling coal uphill by hand to keep the camp house pipes from bursting.']
+        ['Coffee freezes solid in your mug if you leave it on the rail out here. That dark week nearly broke everyone.'],
+        ['Half the camp swore the Fifth Guild has magic night vision. I keep extra oil lanterns lit so nobody panics.'],
+        ['Since power dropped, I’ve hauled coal uphill by hand to keep the house pipes from bursting.']
       ],
       afterBench: {
         'q6-filling': [
-          ['Filling the camp power banks properly cut my coal hauling in half. My back owes you dinner.']
+          ['Getting the camp power banks wired right cut my coal hauling in half. My back owes you a meal.']
         ]
       }
     },
@@ -345,31 +345,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What brought you to Lanternfall?',
-        say: [          'I ran a ferry stove down on the flats before my arthritis pushed me somewhere dry and steady.',
-          'Somebody has to patch the tent doors and warm Bram’s boots after a climb. I like being useful.'
+        say: [          'I ran a ferry stove down on the flats before my bad joints pushed me somewhere drier.',
+          'Somebody has to patch the doors and warm Bram’s boots after a climb. I like being useful.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the blackout change camp life?',
-        say: [          'Without lighthouse lamp batteries holding charge, our camp heaters sputtered out twice in freezing wind.',
-          'Two younger hands threatened to quit before dawn. It wears on you watching good folk shiver indoors.'
+        say: [          'Without the lighthouse batteries holding charge, our heaters cut out twice in the freezing wind.',
+          'Two younger hands nearly quit before dawn. It wears on you watching everyone shiver inside.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-filling' },
         ask: 'What would ease the load on camp?',
-        say: [          'Our diagnostic bench tracks how electrons fill the subshells of an atom, and nobody here can calibrate it cleanly.',
-          'Get that bank balanced so we can stop running backup generators all night.'
+        say: [          'Our test box is out of tune, and nobody here knows how to set it right.',
+          'Get those power banks sorted so we can stop running backup generators all night.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-filling' },
         ask: 'Is the camp house warm tonight?',
-        say: [          'Toasty enough that Ines took off her wool coat for the first time since the blackout.',
-          'I kept a dry chair by the stove with your name on it.'
+        say: [          'It’s warm enough that Ines took her wool coat off for the first time since the blackout.',
+          'There’s a dry chair by the stove waiting for you.'
         ]
       }
     ]
@@ -384,15 +384,15 @@ export const TASKS = Object.freeze({
     giver: 'lanternfall-watch',
     item: { label: 'Tinted Glass Shard', kind: 'glass', pos: [63.75, 3.75] },
     ask: [
-      'The night they came, I saw a flash out by the aurora mast. No colour I could name.',
-      'Something broke out there. Bring me whatever glass you find by the mast.'
+      'The night they came, I saw a flash by the north pole. A color I couldn’t name.',
+      'Something broke out there. Bring me whatever glass you find near the bottom.'
     ],
     remind: [
-      'The mast stands out on the ice to the east. Look at its foot.'
+      'The pole is out on the ice to the east. Check around the base.'
     ],
     thanks: [
       'Dark glass, almost black. None of our lamps use glass like this.',
-      'I will log it with the night of the blackout.'
+      'I’ll file it with the blackout report.'
     ],
     note: {
       title: 'Lanternfall · Signal Log',

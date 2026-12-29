@@ -69,7 +69,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Reactants are the starting particles. Watch them collide and see how many collisions produce product.'
     },
-    prompt: 'Out of all the collisions between reactant particles, how many lead to a reaction?',
+    prompt: 'Predict: Out of all the collisions between reactant particles, how many lead to a reaction?',
     widget,
     table: rateTable({
       pieces: [

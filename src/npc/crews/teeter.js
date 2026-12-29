@@ -43,18 +43,18 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['The main office shut down these ponds years ago, yet hidden motors still hum beneath the ledges every single night.'],
-        ['They accused me of sneaking salt out after closing to pay my mortgage. I spent thirty years keeping these terraces honest.'],
-        ['A quiet pool can still run wild underneath the surface. Nobody believes me until we prove it right on the bench.']
+        ['The main office shut these ponds down years ago, but hidden motors still run under the ledges every night.'],
+        ['They accused me of sneaking salt out after closing to pay my mortgage. I’ve watched these terraces for thirty years.'],
+        ['A still pool can still be busy underneath the surface. Nobody believes me until we prove it.']
       ],
       afterBench: {
         'q1-both': [
-          ['Showing that quiet pools keep moving both ways backed up my logbook with the council.']
+          ['Now we can prove a still pool is still moving both ways. That backed up my logbook with the council.']
         ]
       },
       afterClue: {
         clue_teeter_pan: [
-          ['Hidden pumps draining product nonstop all night. Your proof lifted the theft accusation hanging over my head.']
+          ['Hidden pumps draining the basin all night. Your report lifted the theft claim hanging over my head.']
         ]
       }
     },
@@ -63,30 +63,30 @@ export const CREW = Object.freeze([
         id: 'story',
         ask: 'How long have you tended these terraces?',
         say: [          'Since the concrete walls were still pale and wet. My wife and I raised two kids in the white cottage on the north ridge.',
-          'Even after closure, I stayed on half pay as caretaker so the stone stone walls would never crumble in winter rain.'
+          'Even after closure, I stayed on half pay as caretaker so the stone walls wouldn’t crumble in winter rain.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild affect your life here?',
-        say: [          'Someone wired hidden pumps under my shut gates. When fresh salt turned up missing, the main office blamed the caretaker on site.',
-          'They threatened to evict us from the ridge cottage if I could not prove who restarted the terraces.'
+        say: [          'Someone wired hidden pumps under my locked gates. When fresh salt turned up missing, the office blamed me.',
+          'They threatened to evict us from our cottage if I couldn’t prove who restarted the terraces.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q1-both' },
         ask: 'What clears your caretaker report?',
-        say: [          'Inspectors claim nothing can happen inside a pond that sits still as glass.',
-          'Check whether reactions are still active inside that quiet basin so the main office stops calling me a liar.'
+        say: [          'Inspectors swear nothing can happen in a pond that looks dead still.',
+          'Show them it’s still active under the surface so the office stops calling me a liar.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q1-both' },
         ask: 'Are you and your wife staying on the ridge?',
-        say: [          'The eviction letter got pulled this morning. My wife hung fresh curtains in the kitchen window.',
-          'Thank you for standing behind folks nobody else checked on.'
+        say: [          'They pulled the eviction letter this morning. My wife already hung fresh curtains in the kitchen window.',
+          'Thanks for sticking up for people nobody else checked on.'
         ]
       }
     ]
@@ -102,13 +102,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Lower steps grow thick white crust every single night while I catch the blame for letting abandoned basins clog up.'],
-        ['Dry salt sings under the rake teeth. Wet crust from illegal pumping pulls my shoulders halfway off.'],
-        ['If we cannot drop dissolved salt out before it coats the intake valves, the whole terrace floods.']
+        ['The lower steps grow thick white crust every night, and I catch the blame for letting old basins clog up.'],
+        ['Dry salt sings under the rake. Wet crust from illegal pumping feels like pulling concrete.'],
+        ['If we can’t drop the extra salt out before it coats the intake valves, the whole terrace floods.']
       ],
       afterBench: {
         'q7-dissolve': [
-          ['Knowing how to pull minerals out ahead of time kept my pipes clear through two full tides.']
+          ['Pulling those minerals out early kept my pipes clear through two full tides.']
         ]
       }
     },
@@ -116,31 +116,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Why stay on a closed salt terrace?',
-        say: [          'Ezra taught me to read crust thickness before he retired. It is quiet morning work, and I care for my aging mother nearby.',
-          'Nobody else brings spare wrench pins out to Cass when her motors rattle.'
+        say: [          'Ezra taught me to read crust thickness before he retired. It’s calm morning work, and I care for my mom nearby.',
+          'Nobody else brings spare pins out to Cass when her motors rattle.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the night pumps hit you?',
-        say: [          'Every morning I face twice the crust I was hired to rake, with zero extra hours on my sheet.',
-          'My wrists swell nightly while whoever runs those secret drains pockets the harvest and vanishes.'
+        say: [          'Every morning I face twice the crust I was hired to rake, with no extra pay on my sheet.',
+          'My wrists swell every night while whoever runs those secret drains takes the harvest and disappears.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q7-dissolve' },
         ask: 'What keeps clogging your drain pipes?',
-        say: [          'Dissolved solids ride right into the narrow valve sleeves and lock into stone before sunrise.',
-          'Find how to drop extra salt out safely so we stop chipping valves open with hammers.'
+        say: [          'Salt rides right into the narrow valve sleeves and sets like stone before sunrise.',
+          'Find a way to clear that extra salt out early so we stop chipping valves open with hammers.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q7-dissolve' },
         ask: 'How are your wrists feeling now?',
-        say: [          'Lightest shift I pulled all month. Finished raking early enough to walk my mother down by the creek.',
-          'Owe you a good cup of lemon tea on the ledge.'
+        say: [          'Lightest shift I’ve had all month. I finished early enough to walk my mom down by the creek.',
+          'I owe you a cup of lemon tea on the hill.'
         ]
       }
     ]
@@ -156,16 +156,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I collect water samples across all six terraces. Every pond marked empty on the official map holds strong active mixtures.'],
-        ['My knuckles sting raw every afternoon because secret overflows soak straight through my spare gloves.'],
-        ['If I miss one reading across the settled sample flasks, regional safety fines hit the whole crew.']
+        ['I sample water across all six terraces. Every pond marked empty on the official map is still full of strong brine.'],
+        ['My knuckles sting raw every afternoon because secret overflows soak right through my spare gloves.'],
+        ['If I miss one reading across those settled flasks, safety fines hit the whole crew.']
       ],
       afterBench: {
         'q2-k': [
-          ['Comparing those settled sample flasks proved every terrace follows one rule regardless of how much started inside.']
+          ['Your test on those settled flasks proved every pond follows the same rule no matter how much starts inside.']
         ],
         'q5-ice': [
-          ['Calculating the final settled amounts caught the exact basin pushing excess salt out nightly.']
+          ['Your numbers caught the exact basin pushing out extra salt every night.']
         ]
       }
     },
@@ -173,30 +173,30 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you become brine sampler?',
-        say: [          'I used to bottle rainwater samples for a farm co-op. Abram offered steady indoor lab space if I watched his six basins.',
-          'I keep small colored glass marbles on my windowsill to catch the sunset over the terraces.'
+        say: [          'I used to bottle rainwater for a farm co-op. Abram offered me dry lab space if I watched his six basins.',
+          'I keep colored glass marbles on my windowsill to catch the sunset.'
         ]
       },
       {
         id: 'impact',
         ask: 'What trouble did the Fifth Guild dump on your lab?',
-        say: [          'Night flows scrambled my clean baseline records. Two separate inspectors threatened to shut down our water grant over mismatched sample flasks.',
-          'Worse, strong brine splashes ruined my only thick rubber gloves during a sudden pump surge.'
+        say: [          'Those night flows scrambled my baseline records. Two inspectors threatened to shut us down over mismatched flasks.',
+          'And strong brine splashes ruined my only thick rubber gloves during a sudden surge.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q2-k' },
         ask: 'What looks weird across the pond samples?',
-        say: [          'Different starting depths still settle into familiar ratios that nobody here knew how to compare cleanly.',
-          'Test the settled sample flasks so my report stands up when inspectors knock.'
+        say: [          'Different starting depths still settle into familiar ratios nobody here knew how to compare.',
+          'Check those settled flasks so my report holds up when the inspectors come back.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q2-k' },
         ask: 'Did the inspectors accept your logs?',
-        say: [          'Signed without a single red mark. I bought a fresh pair of thick gloves with the safety bonus.',
+        say: [          'They signed without a single red mark. I bought a new pair of thick gloves with the safety bonus.',
           'Thanks for taking my sample vials seriously.'
         ]
       }
@@ -213,13 +213,13 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['Hidden motors run scorching hot every night on my circuit. Somebody bypassed our power switch box and drained power straight off the pump shack.'],
-        ['My own starter coils burnt crisp last week from their extra load. Spare windings eat two months of our parts budget.'],
-        ['Every time they drain product from the basin, the whole terrace swings forward and works twice as hard.']
+        ['Hidden motors run scorching hot every night on my circuit. Someone bypassed our switch box and stole power from the shack.'],
+        ['My starter coils burned out last week from their extra load. Spares eat two months of our parts budget.'],
+        ['Every time they drain the basin, the whole terrace just speeds up and makes more.']
       ],
       afterBench: {
         'q6-lean': [
-          ['Seeing how disturbing a settled pond pulls it forward explains exactly why their hidden drain kept running all night.']
+          ['Now I see why draining the pond made it keep running all night instead of stopping.']
         ]
       }
     },
@@ -227,38 +227,38 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'How did you learn pump repair?',
-        say: [          'My mother rebuilt irrigation motors out in dry country. I could swap a bearing cap before I learned long division.',
-          'Working alongside Abram and Jonah keeps me grounded; we look out for each other when parts arrive late.'
+        say: [          'My mom rebuilt farm pumps out in dry country. I could swap a bearing before I learned long division.',
+          'Working with Abram and Jonah keeps me steady; we look out for each other when parts are late.'
         ]
       },
       {
         id: 'impact',
         ask: 'What did the secret drains do to your shack?',
-        say: [          'Tripped power switches and smoked copper coils left me crawling under wet decks at midnight with a torch between my teeth.',
-          'Their illegal load nearly fried our main transformer, which also runs the lights along Ezra’s porch steps.'
+        say: [          'Tripped switches and smoked coils left me crawling under wet decks at midnight with a flashlight in my mouth.',
+          'Their extra load nearly fried our main transformer, which also lights Ezra’s porch steps.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q6-lean' },
         ask: 'Why did draining the pool keep the salt flowing?',
-        say: [          'I expected removing material to drain a pond empty and stop it dead. Instead, it keeps churning out more crust.',
-          'Show how pulling product away shifts the whole balance so Abram can shut their tap down properly.'
+        say: [          'I thought draining it would empty the pond and stop it cold. Instead, it keeps churning out more crust.',
+          'Show how draining keeps the pond running so Abram can shut their tap off.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q6-lean' },
         ask: 'How are the pump coils holding up?',
-        say: [          'Cool and quiet all shift. Our power switch needle never even twitched once tonight.',
-          'Saved me a week of rewiring by lantern light.'
+        say: [          'They’ve stayed cool and quiet all shift. Our switch needle didn’t even twitch tonight.',
+          'You saved me a week of rewiring by lantern light.'
         ]
       }
     ]
   },
   {
     id: 'teeter-surveyor', name: 'Hugo Lantz', role: 'Terrace surveyor', model: 'crew-m101',
-    bio: 'Watches aging stone stone walls and dreads one leak flooding the lower road.',
+    bio: 'Watches aging stone walls and worries one leak could flood the lower road.',
     helpsWith: ['q3-q', 'q4-properties'],
     schedule: [
       { post: 'both-5', act: 'idle', for: [20, 30] },
@@ -267,16 +267,16 @@ export const CREW = Object.freeze([
     ],
     talk: {
       default: [
-        ['I inspect every mortar crack between the stepped pools. Surging night pumps chew straight through old stone walls.'],
-        ['One collapsed stone wall dumps concentrated brine right across the school bus road below the ridge.'],
-        ['Freshly mixed basins shift fast before settling. Knowing which direction a basin leans keeps me ahead of the next crack.']
+        ['I check every mortar crack between the stepped pools. Surging night pumps chew right through old stone.'],
+        ['One collapsed wall dumps thick brine right across the school bus road below the ridge.'],
+        ['Freshly mixed basins shift fast before settling. Knowing which way one leans helps me stay ahead of the next crack.']
       ],
       afterBench: {
         'q3-q': [
-          ['Predicting which way a freshly mixed pond moves let me brace the weak wall before night flow hit.']
+          ['Knowing which way that fresh pond would move let me brace the weak wall before night flow hit.']
         ],
         'q4-properties': [
-          ['Combining the balance numbers cleanly helped me double-check every basin link on my stone wall map.']
+          ['Your balance numbers helped me double-check every basin link on my wall map.']
         ]
       }
     },
@@ -284,31 +284,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'What keeps you walking these stone walls?',
-        say: [          'My granddad laid half these granite blocks by mule cart. Watching someone beat them up with hidden night pumping feels personal.',
-          'I carry lime putty in my pack and patch hairline cracks before rain freezes inside them.'
+        say: [          'My granddad laid half these granite blocks by mule cart. Watching secret pumps beat them up feels personal.',
+          'I carry putty in my pack and patch hairline cracks before rain freezes in them.'
         ]
       },
       {
         id: 'impact',
         ask: 'How did the Fifth Guild risk the terraces?',
-        say: [          'Unlogged surges loosened three corner stones right above the public road. I stayed up staking warning boards in the dark.',
-          'If a wall bursts while kids ride down that switchback, nobody forgives the surveyor who missed it.'
+        say: [          'Unlogged surges loosened three corner stones right above the road. I stayed up putting warning boards out in the dark.',
+          'If a wall bursts while kids ride down that hill, nobody forgives the surveyor who missed it.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q3-q' },
         ask: 'Which basin needs bracing first?',
-        say: [          'Two newly mixed pools read wild on my test sheet, and I cannot brace every yard of wall at once.',
-          'Work out which way the mixed solution will shift so I reinforce the right stone wall before dusk.'
+        say: [          'Two freshly mixed pools look wild on my sheet, and I can’t brace every yard of wall at once.',
+          'Figure out which way the mix will shift so I brace the right wall before dark.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q3-q' },
-        ask: 'Are the stone stone walls holding safe?',
-        say: [          'Dry as chalk along the road edge this morning. Bracing the right seam saved us half a week of concrete work.',
-          'Appreciate you keeping the ridge road safe for everyone below.'
+        ask: 'Are the stone walls holding safe?',
+        say: [          'It’s dry along the road edge this morning. Bracing the right seam saved us half a week of concrete work.',
+          'Thanks for keeping the road safe for everyone below.'
         ]
       }
     ]
@@ -325,13 +325,13 @@ export const CREW = Object.freeze([
     task: 'teeter-filter',
     talk: {
       default: [
-        ['Forty years raking salt, and lately I spot my twin’s old wrench marks right beside those hidden pumps.'],
-        ['Dry Basin Twelve got cut off years back while I was away on medical leave. Rin never made the last supply flight out.'],
-        ['Part of me hopes those night crews are strangers, and part of me prays Rin is still alive out there.']
+        ['Forty years raking salt, and lately I keep spotting my twin’s old wrench marks beside those hidden pumps.'],
+        ['Dry Basin Twelve got cut off years back while I was away on medical leave. Rin never made the last plane out.'],
+        ['Part of me hopes those night crews are strangers, and part of me prays Rin’s still alive.']
       ],
       afterBench: {
         'q8-free': [
-          ['Comparing reactions that stall early against ones that push through reminded me how stubborn Rin always was.']
+          ['Seeing how hard some setups push through reminded me how stubborn Rin always was.']
         ]
       }
     },
@@ -339,31 +339,31 @@ export const CREW = Object.freeze([
       {
         id: 'story',
         ask: 'Tell me about your twin Rin.',
-        say: [          'We did everything together growing up, sharing one coat during winter shifts at Dry Basin Twelve.',
-          'I broke my hip on supply leave the week the main office sealed the route. By the time I healed, the map erased their name.'
+        say: [          'We did everything together growing up, even sharing one coat on winter shifts at Dry Basin Twelve.',
+          'I broke my hip on leave the week the office closed the route. By the time I healed, they’d wiped it off the map.'
         ]
       },
       {
         id: 'impact',
         ask: 'Why do you think Rin touched these ponds?',
-        say: [          'Only one person stamps a wrench check mark inside a pipe collar with two tilted lines. That is Rin’s old habit.',
-          'If my twin is alive among the Fifth Guild, then the Four Guilds left good people starving in the dark.'
+        say: [          'Only one person stamps a wrench check mark inside a collar with two tilted lines. That’s Rin’s habit.',
+          'If my twin is alive in the Fifth Guild, then the Four Guilds left good people behind in the dark.'
         ]
       },
       {
         id: 'help',
         when: { beforeBench: 'q8-free' },
         ask: 'What keeps you walking the ledges?',
-        say: [          'My knees ache, yet sitting indoors waiting for silence hurts worse. Understanding how strongly a reaction drives forward helps me read their setup.',
-          'Check that bench when you have a moment, and tell me straight if they built it to last.'
+        say: [          'My knees ache, but sitting inside waiting for silence hurts worse. I need to know if they built this setup to last.',
+          'Check that basin when you can, and tell me straight.'
         ]
       },
       {
         id: 'after',
         when: { bench: 'q8-free' },
         ask: 'Still holding out hope for Rin?',
-        say: [          'More than I have in twelve quiet years. Nobody builds something this careful unless they mean to keep people alive.',
-          'If you ever cross my twin’s path out there, tell them Ezra still leaves the porch lamp burning.'
+        say: [          'More than I have in twelve years. Nobody builds something this careful unless they’re trying to keep people alive.',
+          'If you ever cross paths with my twin, tell them Ezra still leaves the porch light on.'
         ]
       }
     ]
@@ -378,15 +378,15 @@ export const TASKS = Object.freeze({
     giver: 'teeter-oldhand',
     item: { label: 'Clogged Pump Filter', kind: 'bolt', pos: [-3.75, -3.25] },
     ask: [
-      'A metal pump filter washed down from the lower ponds last night, and I spotted it from the upper ledge.',
-      'Could you fetch it for me? My knees cannot handle the steep stone ramps anymore.'
+      'A metal filter washed down from the lower ponds last night, and I spotted it from up here.',
+      'Could you grab it for me? My knees can’t handle those steep ramps anymore.'
     ],
     remind: [
-      'Look down in the middle of the salt ponds for a short mesh pipe crusted white with salt.'
+      'Look in the middle of the salt ponds for a short mesh pipe crusted white with salt.'
     ],
     thanks: [
-      'It is packed solid with fresh crystals. An abandoned pump would never clog up like this.',
-      'Someone has been running these ponds hard every night.'
+      'It’s packed full of fresh crystals. An abandoned pump wouldn’t clog up like this.',
+      'Someone’s been running these ponds hard every night.'
     ],
     note: {
       title: 'Teeter · Old Raker\'s Find',
