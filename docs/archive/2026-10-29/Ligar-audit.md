@@ -37,7 +37,7 @@ This section is the status of record. Older sections below are a history; where 
 | 11 | Protractor: once laid on the plate it is a clear disc, nearly invisible, and a hand-made drag did not read an angle (the scripted pointer path does) | `q6` 1, 3, 5 to 9 | disc made visible; a drag by hand is still unconfirmed |
 | 12 | Dial label sits under the knob at its start position; the nitrate slate's title sits behind the frame | shared marker painter, `atoms.js` | done |
 | 13 | The new pull numbers on `q1` stage 3 have no Tour step; the line printed on the plate is the only legend | `tour-ligar.js` | done |
-| 14 | `fadeAudio` throws `IndexSizeError` (volume 3.1 outside [0, 1]) in `src/ui/cinematic.js:105` during the landing | not Ligar | done |
+| 14 | `fadeAudio` throws `IndexSizeError` (volume 3.1 outside [0, 1]) in `/Volumes/hard-drive/Builds/avalon-archive/src/ui/cinematic.js:105` during the landing | not Ligar | done |
 | 17 | Expanded octets: `q4` stage 7 asks for sulfur tetrafluoride; fluorine takes one pair, so the last two electrons can only go on sulfur, whose lamp shows ten | `q4-dots` 7 | done (scripts only) |
 | 18 | Odd-electron species: `q4` stage 8 places nitric oxide's eleven electrons with the new Single tile; oxygen is full and nitrogen ends at seven with one electron on its own | `q4-dots` 8 | done (scripts only) |
 | 19 | Percent ionic character: `q7` stage 7 prints HCl's measured dipole (1.08 D), bond length (127 pm) and the full-charge figure (4.80 D per Å); the student sets the marker to the percent (about 18). Data in `vsepr.js` `BOND_DIPOLE`, `ionicPercent` | `q7-polarity` 7 | done (scripts only) |
@@ -157,7 +157,7 @@ Work after this audit is recorded at the end of this file.
 
 ## Blockers and bugs logged, not fixed
 
-- `src/ui/cinematic.js:105` `fadeAudio` throws `IndexSizeError` (volume 3.1173 outside [0, 1]) during the landing sequence. Not Ligar-specific, not touched.
+- `/Volumes/hard-drive/Builds/avalon-archive/src/ui/cinematic.js:105` `fadeAudio` throws `IndexSizeError` (volume 3.1173 outside [0, 1]) during the landing sequence. Not Ligar-specific, not touched.
 - Deep links such as `#/learn/unit03/q1-joins` first redirect to the world (the ship flies there); a page reload on the quest hash lands on the bench. Quests also stay locked until the one before is complete, so auditing a later bench needs the guest profile unlocked (`session.markLearnQuestComplete`).
 - `__LQ_TEST__.runner` plus `runner.loadStage(i)` is the fastest way to open a given stage when auditing.
 

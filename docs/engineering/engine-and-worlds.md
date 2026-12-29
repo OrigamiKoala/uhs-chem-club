@@ -12,7 +12,7 @@ note and the code disagree, the code wins and this file should be fixed.
 `tryVoyage`; leaving a quest calls `disposeLearnQuest()`). `session.js` (token, guest mode, player, XP, flags, learn
 state; the only XP curve: 45·(N−1)², cap level 12). `guest.js` (intercepts calls in guest mode, mocks account routes locally from localStorage without Sheet traffic). `api.js` thin POST wrapper. `sync.js` +
 `shared/statemerge.js`. `ui/` (`layout.js` `pageHeader` — every screen builds its header from it, with a `scene` (pixels, 3D Off) and a `loop` (`loop-video.js`, a video rendered in Blender, 3D On);
-`modal.js`, `toast.js`, `transmission.js`, `cinematic.js`, `galaxy-map.js`). `story/` (`saga.js`, `lore.js`, `story-modal.js`). `screens/` one render function per
+`modal.js`, `toast.js`, `transmission.js`, `galaxy-map.js`). `story/` (`saga.js`, `lore.js`, `story-modal.js`). `screens/` one render function per
 route. `three/` persistent WebGL stage (`stage.js`; modes `ship|world|quest`), ship, worlds, voyage.
 `fallback2d/` DOM-only Tier 1. `learn/` the Learn track.
 
@@ -399,7 +399,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   with `low`/`high`, `doors`, `slots` (a belt's way through a wall, closed to the walk), `windows`, `lamps`, `kind` clad/block/plinth, `sky`, `shed` for rooms of one building) and
   derives wall strips with sloped tops (`wallPieces`), colliders less doors (`hallColliders`), door points, cover boxes (a second, narrower box under a pitched roof so the roof's
   underside is covered and its top stays lit) and the door-by-door route (`routeTo`; `tallow.js` walks each blocked leg round on a 1 m grid A*). `tallow/halls.js` builds a
-  building into its host's group (one object with the machinery): slab (`phys: 'ground'`), walls (profiled sheet over a kerb or plinth, its trapezoid ribs every 0.3 m drawn by `wallSheetMat` (`materials/sheet-profile.js`), or blockwork), H columns,
+  building into its host's group (one object with the machinery): slab (`phys: 'ground'`), walls (profiled sheet over a kerb or plinth, its trapezoid ribs every 0.3 m drawn by `wallSheetMat`, or blockwork), H columns,
   rafters and purlins, corrugated roof at 0.2 m pitch, shutter boxes, luminaires on rods. Inside a building's slab `getTerrainHeight` is its floor (the highest crust under it +
   2 cm; the head house and bagging shed share one). `makeCover` is applied after the salt and air patches (10 boxes). Traps met: the belt's tail hood stands 3.7 m high and
   1 m to the side of the belt's line, so anything over the tail must clear it; raising a host 5 cm onto a slab pushed the weigh hopper's lamp into the belt head (the lamps moved
@@ -408,8 +408,8 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   **Big works (2026-12-27):** the salt dome, stacker, crystalliser house, tanks, railway, pipe racks, vehicles and yard gear are in `tallow/works/`, placed by
   `works/works-plan.js` and joined up in `works/index.js` (record: `docs/plans/tallow-structures.md`). To add one: a builder on the `Works` kit, its place in the plan,
   a `put` in the index; colliders are read off its parts. `node tools/blender-stills.mjs <outdir> name:x,z,h,tx,tz,ty` renders Tallow with no browser.
-- **Tallow realism pass (2026-11-26, `docs/archive/2026-12-09/plans/realism-tallow.md`).** Photographed CC0 surfaces through a shared,
-  opt-in loader: `materials/texture-pack.js` (`dressWorld` / `dressFromPack`) fetches `public/textures/<world>/<name>_{diff,nor,arm}.jpg`
+- **Tallow realism pass (2026-11-26, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-tallow.md`).** Photographed CC0 surfaces through a shared,
+  opt-in loader: `materials/texture-pack.js` (`loadTexturePack` / `dressFromPack`) fetches `public/textures/<world>/<name>_{diff,nor,arm}.jpg`
   after the world is built and swaps them into the map slots the procedural materials already hold (same program, no
   recompile), uploading each with `renderer.initTexture` during the flight; nothing is fetched with no renderer (Node
   checks), no DOM or below T4, and a failed file leaves the procedural map. `arm` is R=AO, G=roughness, B=metalness,
@@ -442,9 +442,9 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `pieces.js` `pieceStore` (packed models). Ember's own: `land.js` (the ground, whose far country is weathered offline into `real/land.bin`), `ground-real.js`,
   `scarps.js` (cliff scans along each road cut), `air.js`, `lake.js`, `door-light.js`. A change to the land in `caldera-plan.js` means remaking the
   land files, `ember.json`, the lightmaps and the pixel map, in that order (the plan lists the commands).
-- **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
+- **Lanternfall realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
-  Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief
+  Lanternfall calls `loadTexturePack` + `dressFromPack` itself so a pack can be used for its relief
   only (`{ diff: null, nor, arm: null }`: the ice faces take the rock photo's normal and keep their own colour) and so
   a metal's paint can move into `color` when its neutral photo lands. Three reusable things, all in Lanternfall's own
   files: `lanternfall/kit.js` `chunkGeometry` / `Buckets.chunk` (a seeded, rounded, worn, chipped block that only ever
@@ -461,9 +461,9 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `userData.partBoxes`, which `tools/lib/overlap.mjs` reads. `skin.js` and `pictures.js` are thin files over `materials/scan-skin.js`, `scan-pictures.js`
   and `scan-props.js`. The bench plate keeps its own plain material (`M.benchTop`), so no photo reaches it. `cullFar` in
   `bellows.js` hides a room's machinery past 55 m and a cell of clutter past 60 m.
-- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and its `ember/ground.js` is in `archive/2026-12-27/cinderhalo-procedural/shared/`).** Fourth user of `texture-pack.js`, through
+- **Ember Reach realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and its `ember/ground.js` is in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/cinderhalo-procedural/shared/`).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
-  (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
+  (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
   `ember/ground.js` `patchEmberGround` (a terrain material samples photographs in WORLD METRES: one pack projected
   from above for level ground, one triplanar for steep ground, blended by slope with a frayed edge, anti-tile and far
   samples, each divided by its own mean so the vertex paint still sets the colour; the patch compiles at build with
@@ -487,7 +487,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `materials/pictures.js` and `materials/pieces.js` (as Tallow's). A material that wears a skin keeps `vertexColors` for the pixel map and the light bake and divides
   the colour out again in its patch, because three multiplies it in after the colour hook. `kettle/gear.js` holds machinery made of the kit (`lathe`, `run`,
   `gallery`, `heap`, `strew`, scanned `piece`); `roof-plan.js` says where the gables and the windows are; a new window needs no other list.
-- **Kettle realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
+- **Kettle realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
   six Poly Haven packs (since archived but for Thornmere's `concrete`; 2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
   building material re-tinted to its old paint (old colour over the pack's linear mean). Reusable pieces:
   `kettle/kit.js` BUILT SHAPES, opt-in per world (`w.builtKit = true`; Verdigris, Brinewire, Lodestone, Quicklight and
@@ -502,7 +502,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   opt-in extra attributes (Kettle passes `['color']`) carried through the bake; the default is unchanged.
   `kettle/terrain.js` `patchKettleGround`: a `kheap` vertex attribute flattens the crust's relief on the heaps and,
   once the `slag` pack lands (`setKettleSlag`, a uniform), draws them in clinker in world metres.
-- **Mirrowen realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-mirrowen.md`).** Sixth user of `texture-pack.js`, through
+- **Mirrowen realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-mirrowen.md`).** Sixth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`MirrowenWorld.initPacks`): ten Poly Haven packs in `public/textures/mirrowen/`
   (4.0 MB, T4 only, graded by `prep_mirrowen.py`, archived 2026-12-26, which prints each albedo's linear mean; `tintTo` sets a
   material's colour to its old paint over that mean when the pack lands). The bench plate is its own clone
@@ -516,14 +516,14 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   blockwork); Mirrowen sets `antiTile: 0` on every directional map. A mover's material is copied before the world-uv
   patch (`initSurfaces`), since a projection in the world's frame swims on a moving part.
 - **Teeter photographed and rebuilt (2026-12-27, `docs/plans/teeter-photoreal.md`; the packs and shaders of the pass below are in
-  `archive/2026-12-27/teeter-procedural/`).** The walk, rooms and benches are unchanged (`terrace-plan.js`). `teeter/pictures.js` `prepare()` fetches the pictures, scans and
+  `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/teeter-procedural/`).** The walk, rooms and benches are unchanged (`terrace-plan.js`). `teeter/pictures.js` `prepare()` fetches the pictures, scans and
   surveyed heights; `skin.js`, `wardrobe.js` dress the materials; `ground.js` lays clay, crust and marl; `pans.js` the pans' banks and brine, `salt.js` heaps and
   curtains, `water.js` the brine (a `LevelMirror` that takes the level of the terrace the player looks over), `far.js` the Urubamba, `things.js` the scanned props.
   - *Cost* (`economy.js`): `Assembly` parts stay loose (`w.loose`) and carry a `plain` maker, so the near and far copies are built straight from them, never cut out of
     a merged mesh. `new TeeterWorld(null, { drawn: true })` builds it so without a renderer. An `Assembly` that moves is made with `{ whole: true }`.
-- **Teeter realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-teeter.md`).** Seventh user of `texture-pack.js`
+- **Teeter realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-teeter.md`).** Seventh user of `texture-pack.js`
   (`TeeterWorld.initPacks`, six Poly Haven packs in `public/textures/teeter/`, 2.9 MB, T4 only, graded by
-  `archive/2026-12-27/teeter-procedural/prep_teeter.py`), and the second world on Kettle's opt-in built kit (`builtKit = true`; `ctx` carries
+  `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/teeter-procedural/prep_teeter.py`), and the second world on Kettle's opt-in built kit (`builtKit = true`; `ctx` carries
   the flag so `kitFor(ctx)` works from helpers handed only the context). Reusable pieces: masonry blocks whose uvs are
   laid from their FINAL world position in metres on each face's plane (`teeter/terrain.js` `finish`), so courses run on
   across blocks and through rotations; `stoneRun` (a seeded coping or kerb cut into stones); foot grime as a per-block
@@ -534,7 +534,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
 - **Brinewire photographed and rebuilt (2026-12-26, `docs/plans/brinewire-photoreal.md`).** Built as Verdigris was (`brinewire/pictures.js` `prepare()`, `skin.js`, two
   `LevelMirror`s in `water.js`, `BrinewireWorld.showRooms`). `build.js` is the kit (`bucketer()`: boxes, beams, arches and tubes gathered per material and drawn as one by
   `gather`); each structure has its own module, listed in `plant.js` `PLANT_BUILDERS`. The land's shape was weathered offline (`tools/scans/prep_brinewire_land.py`). The pass
-  below is retired: seven of its packs and `prep_brinewire.py` are in `archive/2026-12-26/brinewire-before-photoreal/`; the eighth, `roof`, is Thornmere's sheet iron.
+  below is retired: seven of its packs and `prep_brinewire.py` are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/brinewire-before-photoreal/`; the eighth, `roof`, is Thornmere's sheet iron.
 - **A phone's lamps do not fade each other out (2026-12-26, `three/lamp-pool.js`).** Off desktop WebGPU a world lights its 2 to 4 nearest lamps. They used to be weighed by distance against the
   first lamp left out, so wherever one lamp too many stood about equally near, all of them went dark: at their benches Tallow, Quicklight and Cinder Halo kept a fraction of one lamp.
   Now a light keeps its lamp at full strength and changes lamps over time (`HOLD`, `FADE`). `verify:lite` walks an eye through it.
@@ -542,7 +542,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   walk and colliders with fewer faces: `kit.lite` is set at the top of the world's constructor and cleared at its end, and each kit's own primitives read it (plain edges, fewer
   sides, coarser snow; `thin()` for the large scans, `landLines()` for the ground away from the walk). It has no mirror. Node checks and the bakes pass no renderer and always get
   the full version. A builder must draw the same random numbers in both, or the two differ in more than detail; `verify:lite` holds the colliders, the floors and the budget.
-- **Brinewire realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-brinewire.md`).** A user of `texture-pack.js`
+- **Brinewire realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-brinewire.md`).** A user of `texture-pack.js`
   (`BrinewireWorld.initPacks`, eight Poly Haven packs in `public/textures/brinewire/`, 3.0 MB, T4 only, graded by
   `prep_brinewire.py`, archived 2026-12-26) and of Kettle's opt-in built kit (`builtKit = true`). Every material's repeat is
   1 / its tile in metres; the bench keeps stock-box materials at the old repeat (`M.benchTop`, `M.benchDark`). In
@@ -573,7 +573,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `wardrobe.js`, a `LevelMirror` in `water.js`, `MirrowenWorld.showRooms`). Every ship, shed, crane and house is made with `mirrowen/forge.js` (`structure()`: merged per
   material, `far` for what stands a hundred metres off, `own` for what is hidden as one); `ships.js`, `works.js`, `town.js`, `props.js` hold them. `wearSkin` takes `soft` and
   `upright` (opt-in). Trap: a mesh that is `phys: 'ground'` reads the ground's lightmap, and so does all else in its material; `userData.probed` makes it read the probes
-  (`bake/static-set.js` `isGround`, kept apart by `consolidateStatic`). The realism pass below is retired: its packs and `prep_mirrowen.py` are in `archive/2026-12-26/mirrowen-procedural/`.
+  (`bake/static-set.js` `isGround`, kept apart by `consolidateStatic`). The realism pass below is retired: its packs and `prep_mirrowen.py` are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/mirrowen-procedural/`.
 - **Verdigris, the grand works (2026-12-27, `docs/plans/verdigris-grand-works.md`).** `verdigris/works/` (`index.js` `buildWorks`): gate drums, tower crowns, engine
   house, belfry, noria, mill, yards, ruins, the copper giant, the marsh's craft, the walk's dressing, and one machine in each room (`fittings.js`, part of its host).
   Plots in `works-plan.js`. Small parts are meshes of their own (`renderOrder` `FINE_ORDER`), drawn only within `REACH` metres and never in the mirror (`thinWorks`). `userData.grained` keeps `grainTimber` off timber whose grain is laid. Budget 860 draws, 1950k triangles.
@@ -583,7 +583,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `Sight`). `VerdigrisWorld.showRooms` hides a host unless the eye is in its room, door or stair, or can see in from outside. Traps: a mirror's material must
   switch off the sky's own reflection (`indirect`), or the two add up and the water goes pale; a cut-out's alpha is raised by the level it is read at (`keepThin`), or
   reeds vanish with distance; `STATIC_MERGE` is what both the world and `verify:verdigris` merge by. The pass below built the masonry; its packs and `grime.js` are retired.
-- **Verdigris realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-verdigris.md`).** A user of `texture-pack.js`
+- **Verdigris realism pass (2026-11-27, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-verdigris.md`).** A user of `texture-pack.js`
   (`VerdigrisWorld.initPacks`, four Poly Haven packs in `public/textures/verdigris/`, 1.9 MB, T4 only, graded by
   `tools/textures/prep_verdigris.py`, which can also turn a photo a quarter turn with its normals turned to match) and
   of Kettle's built kit (`builtKit = true`). In `verdigris/terrain.js`: every masonry and deck block is the kit's
@@ -595,7 +595,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   on cloned materials, only where `vdOut` is 1. Water trap: a normal map derived from an 8-bit height draws the
   height's contour lines as bright rims under a sharp sky reflection; `marshWater` returns `normalCanvas`, normals
   worked from its tiling sine ripples, and the world swaps it in at a low `normalScale`.
-- **Thornmere realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-thornmere.md`).** A user of `texture-pack.js`
+- **Thornmere realism pass (2026-11-28, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-thornmere.md`).** A user of `texture-pack.js`
   (`ThornmereWorld.initPacks`, six Poly Haven packs in `public/textures/thornmere/`, 2.5 MB, T4 only, graded by
   `tools/textures/prep_thornmere.py`). Thornmere keeps its own `stations.js` kit, now building with Kettle's
   `chamferBoxGeometry` / `turnedGeometry` (uvs in metres); the bench, lamp posts and pad wear stock-repeat twins
@@ -672,7 +672,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
     between frames (three cannot build a PMREM inside a frame's pass).
   - *Wear* (`worn-look.js`, `wood-look.js`): rust, grime and rain on painted things, moss and runs on wood.
 - **Cinder Halo photographed and rebuilt (2026-12-27, `docs/plans/cinderhalo-photoreal.md`; replaces the realism pass of 2026-11-28, kept in
-  `archive/2026-12-27/cinderhalo-procedural/`).** The walk, the cells' rooms and the benches are unchanged (`site-plan.js`). `cinderhalo/pictures.js` `prepare()`
+  `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/cinderhalo-procedural/`).** The walk, the cells' rooms and the benches are unchanged (`site-plan.js`). `cinderhalo/pictures.js` `prepare()`
   fetches the pictures and scans (phones take `real/small/`), `skin.js` and `wardrobe.js` dress the materials, `terrain.js` lays the ground from one height field
   on a grid fine only near the walk (`lib/quad-ground.js`). `Plant` (`build.js`) is Lodestone's `Works` with this world's concrete; what stands is in
   `stations.js` (the cells), `core.js`, `arch.js`, `yards.js`, `crossings.js`, `field.js`, `far.js`, gathered in `works.js`, whose `FOOTINGS` shade the ground.
@@ -693,7 +693,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   lays the alcoves' lamplight on what stands in them.
   Traps met: a picture asked for only inside a shader never loads (ask when the material is made); `Forge` owns a field called `stack`; a tussock over 0.35 m
   on the walk counts as a low body. The next entry describes the world before this.
-- **Lodestone realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-lodestone.md`).** A user of `texture-pack.js`
+- **Lodestone realism pass (2026-11-28, `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/realism-lodestone.md`).** A user of `texture-pack.js`
   (`LodestoneWorld.initPacks`, three Poly Haven packs in `public/textures/lodestone/`, 1.4 MB, T4 only, graded by
   `tools/textures/prep_lodestone.py`, which prints each photo's mean linear luminance) and of Kettle's built kit. Reuse
   pattern for a colour drawn procedurally over a photo: the banded rock (`lodestone/rock.js` `bandRock`) takes its
@@ -903,7 +903,7 @@ windows). Molecules lie level, each at the height of its biggest ball.
 ## The 3D reaction kit: glassware with molecules in it (2026-12-01)
 
 Where a bench draws a container of particles (a reaction pot, a beaker, a flask, a window onto a sample), `3D On` stands real glass on
-the plate with ball-and-stick molecules inside that move by phase. Plan and status: `docs/archive/2026-12-09/plans/reaction-kit-3d.md`.
+the plate with ball-and-stick molecules inside that move by phase. Plan and status: `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/reaction-kit-3d.md`.
 
 - **Shapes** (`src/learn/engine/molecules3d.js`, pure): `molecule(text)` gives a species in three dimensions with bond orders: hand-written
   shapes for the common species (water bent, CO2 linear, NH3 pyramidal, CH4 tetrahedral, nitrate planar, sugar rings), VSEPR for one centre
@@ -966,7 +966,7 @@ the plate with ball-and-stick molecules inside that move by phase. Plan and stat
 
 ## Quest questions, opening scenes and world troubles (2026-11-20)
 
-Plan and status: `docs/archive/2026-12-09/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its
+Plan and status: `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its
 debrief's Case Pin answers it; the debrief (`ui/story-anim.js`) and the Case Board show the question above the pin.
 
 - **Asking.** 3D On, on foot, with an opening scene for that quest (`src/npc/intros/<world>.js` `INTROS`) and its crew loaded: `[E]` at the
@@ -992,7 +992,7 @@ debrief's Case Pin answers it; the debrief (`ui/story-anim.js`) and the Case Boa
 
 ## Crews (NPCs) — every Learn world (2026-11-19)
 
-Plan and status: `docs/archive/2026-12-09/plans/npc-plan.md`. Every Learn world has six people walking their rounds: Tallow (`unit01`, the pilot) and the
+Plan and status: `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/npc-plan.md`. Every Learn world has six people walking their rounds: Tallow (`unit01`, the pilot) and the
 thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side task.
 
 - **Bodies** are Microsoft Rocketbox avatars (MIT; notice in `public/models/npc/LICENSE-rocketbox.txt`), 28 listed in `src/npc/models.js`
@@ -1047,7 +1047,7 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `onInteract` advances the open talk card first; `worldColliders` appends the crew's moving discs (updated in place, so the player cannot walk
   through a person); `syncCrew` switches the standing world's crew on and the rest off; `setArenaBench` hides the crew during a boss fight.
 - **Talk card and carry chip**: `src/ui/npc-card.js` (bottom card, name + role, one line per [E]/click/tap, Esc or walking 4 m away closes).
-- **Side leads** replace the old side tasks (plan `docs/archive/2026-12-09/plans/side-leads-plan.md`, patterns `docs/archive/2026-12-09/plans/side-leads-patterns.md`):
+- **Side leads** replace the old side tasks (plan `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/side-leads-plan.md`, patterns `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/side-leads-patterns.md`):
   a step machine (`src/npc/lead-state.js`, flag `npc_lead_<id>`), per-world data (`src/npc/leads/<world>.js`, registry
   `src/npc/leads.js`; a world not yet given leads runs its old `TASKS` entry as a three-step lead), props (`three/npc/lead-props.js`),
   field checks (`src/npc/checks/`, opened over the world by `ui/field-check.js`), and the Manifest 30-A story (`src/story/threads.js`).
@@ -1203,9 +1203,9 @@ The 2D bench (`.learn-quest-2d`) and the world screen (`.m-learn-world`) take ea
 Every world's fixed scenery is lit partly from a bake, so the sun's live shadow map holds only what moves. Plan and measurements: `docs/plans/webgpu-bake.md`.
 
 - **What is baked and what stays live** is one definition, `src/three/bake/static-set.js` (`isLive`), read by the bake, the game and the check. Live, never baked: anything under a bench (`buildBayBench` sets `userData.bench`; `consolidateStatic` merges a bench's parts only with the same bench's and marks the result a bench's), `mover`, `noMerge`, `noBake` or hidden nodes, instanced, skinned (crew), sprites and point sprites, transparent materials and the sky. Everything else is static; the static meshes with `phys: 'ground'` are the baked ground.
-- **The bake**: `node tools/bake-lightmaps.mjs [world ...]` (`npm run bake`; no world means all fifteen: Erebus and the fourteen Learn worlds). It builds the world headlessly and ray traces (three-mesh-bvh, worker threads) a 1024² map over the walked square `BAKE_SQUARE` (x and z from -110 to 110 m, 21 cm a texel), looking down onto the top ground surface: R sun visibility (soft shadow, from rays spread over the sun's disc), G sky visibility (ambient occlusion), B light bounced from nearby static surfaces as a share of the open sky. Ground inside one of the world's cover boxes (`lib/cover.js` and kin) is left neutral, because the cover mask already takes the sun and sky away there and the two would darken it twice. Output: `public/lightmaps/<world>/ground.png` (8-bit RGB, 0.6–1 MB) and `manifest.json` (the square, the sun direction, mean values, and fingerprints of the static triangles and of the ground). About 40 s a world on 8 cores.
+- **The bake**: `node tools/bake-lightmaps.mjs [world ...]` (`npm run bake`; no world means all fifteen: Erebus and the fourteen Learn worlds). It builds the world headlessly and ray traces (three-mesh-bvh, worker threads) a 1024² map over the walked square `BAKE_SQUARE` (x and z from -110 to 110 m, 21 cm a texel), looking down onto the top ground surface: R sun visibility (soft shadow, from rays spread over the sun's disc), G sky visibility (ambient occlusion), B light bounced from nearby static surfaces as a share of the open sky. Ground inside one of the world's cover boxes (`lib/cover.js` and kin) is left neutral, because the cover mask already takes the sun and sky away there and the two would darken it twice. Output: `public/lightmaps/<world>/ground.webp` (8-bit RGB, 0.6–1 MB) and `manifest.json` (the square, the sun direction, mean values, and fingerprints of the static triangles and of the ground). About 40 s a world on 8 cores.
 - **In the game** (`src/three/bake/runtime.js`, `installBake`, called from `stage.warmWorld` before compiling): (1) at desktop T4, where shadow maps exist, the static casters are drawn once from the sun into a 2048² depth map covering the square, and stop casting into the live map; every lit material (scenery, benches, crew, instruments; late materials are patched within a second) reads that map through a `direct` patch on the sun, so a bench under an awning is still shaded by it. (2) The ground's material gets the lightmap: its sky plus bounce (capped at 1, open ground's level, since the live sky light already carries ground bounce) scales the indirect light; below T4 its sun channel also shades the ground, which had no shadows there before. The sun's direction, colour and strength stay live, so bench and ground are lit by the same light.
-- **The scenery's probe grid** (2026-12-12, the fourteen Learn worlds, `PROBE_WORLDS` in `src/three/bake/probes.js`): the same bake also writes `probes.png`, light probes every 1.5 m over the square in 9 layers following the ground (0.4 to 12.9 m above it). Each probe holds, for the six axis directions, the light a surface facing that way gets there (open sky, plus one bounce off the static scenery, sun and sky lit) as a ratio of what it would get alone on an open sunlit plain of that ground, and one colour tint (from the sides and below). Every lit material but the ground's multiplies its indirect light (sky, environment) by the grid's ratio, read 0.8 m off its surface along its normal (`runtime.js`, `probeRatio`; `sampleProbes` is the same reading on the CPU). Benches and crew read it, never cast into it. Ratios are held to 0.2–1.6 (floor: one bounce only is traced; cap: surface colours come from materials, so nothing may glow). Where a probe's ray along an axis meets a roof or slab before the next probe, that facing is traced from beyond it, so a roof's top reads the sky. Probes inside cover boxes or solid geometry, and the outer rind of shut-in air (a tank's inside), are filled from their open neighbours, each facing from the open probe on that facing's side, so a wall's outside never reads a building's dark inside and a slab's underside never reads its sunlit top. Look at a grid with `node tools/inspect-probes.mjs <world>` (pictures in `tools/bake-previews/`, numbers against light traced at real surface points). Cost: 7 texture reads per lit fragment, 0.36 to 0.86 MB a world, fetched with the ground map.
+- **The scenery's probe grid** (2026-12-12, the fourteen Learn worlds, `PROBE_WORLDS` in `src/three/bake/probes.js`): the same bake also writes `probes.webp`, light probes every 1.5 m over the square in 9 layers following the ground (0.4 to 12.9 m above it). Each probe holds, for the six axis directions, the light a surface facing that way gets there (open sky, plus one bounce off the static scenery, sun and sky lit) as a ratio of what it would get alone on an open sunlit plain of that ground, and one colour tint (from the sides and below). Every lit material but the ground's multiplies its indirect light (sky, environment) by the grid's ratio, read 0.8 m off its surface along its normal (`runtime.js`, `probeRatio`; `sampleProbes` is the same reading on the CPU). Benches and crew read it, never cast into it. Ratios are held to 0.2–1.6 (floor: one bounce only is traced; cap: surface colours come from materials, so nothing may glow). Where a probe's ray along an axis meets a roof or slab before the next probe, that facing is traced from beyond it, so a roof's top reads the sky. Probes inside cover boxes or solid geometry, and the outer rind of shut-in air (a tank's inside), are filled from their open neighbours, each facing from the open probe on that facing's side, so a wall's outside never reads a building's dark inside and a slab's underside never reads its sunlit top. Look at a grid with `node tools/inspect-probes.mjs <world>` (pictures in `tools/bake-previews/`, numbers against light traced at real surface points). Cost: 7 texture reads per lit fragment, 0.36 to 0.86 MB a world, fetched with the ground map.
 - **Soft sun-map shadows** (2026-12-12): the five filtered taps (three in the far map, which only matters 30 m and more away) sit on a circle turned by a different angle at every pixel and every frame (interleaved gradient noise) while TRAA is drawing (`setSunNoise`, set in `stage.draw`; off for plain draws), so the frames average to a smooth penumbra. A fixed pattern left a stepped edge that TRAA's jitter made crawl. The near map's redraws reuse one depth material per renderer (`depthMaterial`): a new one each time rebuilt its shader and pipelines on the main thread every 20 m of a walk.
 - **Live shadow pacing** (`shadow-pace.js`, `castersMoved`): with the scenery in the static map, the live map holds only what moves, so it is re-drawn on any frame a live caster moved, appeared or went, and every other frame while a skinned body (crew) casts. Before, most worlds re-drew it one frame in 30 while the player stood still, and a crew member's shadow jumped twice a second.
 - **Failure is never dark**: until the lightmap loads, or if it fails, the ground reads a neutral texel (lit, full sky, no bounce), which is the live lighting it had before; the probe grid reads 1 until it loads, outside the square and above its top; if the static map cannot be drawn, the scenery keeps casting live.
@@ -1269,7 +1269,7 @@ TRAA jitters the camera through its view offset, so it puts back one the caller 
 - **Eight vertex buffers at most.** WebGPU rejects a pipeline that binds more than 8 (`maxVertexBuffers`, 8 on every adapter seen), and three then skips the object every frame with one console error. The pass's motion output gives an instanced mesh one more buffer (the previous instance matrices; matrices too big for a 64 KB uniform buffer, about 1000 instances, are vertex buffers). Ligar's scrub used 8 and vanished only with the effects on. Per-instance data goes in ONE interleaved buffer (`instanceColumns`, `gpu/patch.js`).
 - **TRAA history is dropped on a cut** (`keepHistoryHonest`, `gpu/post.js`): when the chain was not drawn on the frame before (a world after the voyage drew it plainly), it is drawing a new scene (back to the ship after a trip), or the camera moved more than 1.5 m or 0.6 rad in a frame. Otherwise the first frames blended a view from minutes before into the new one.
 - **Standing still means still** (2026-12-16): the jitter stops and GTAO rests once the camera has moved less than `STILL_STEP_M` / `STILL_TURN_RAD` (0.1 mm, 10 µrad) a frame for 8 frames. The walk camera has no idle sway: its old "breathing" (3.5 mm lift, 1.6 mrad pitch) slid the picture about 1.5 px up and down at rest, so thin edges landed on new pixels every frame and shimmered. Raising the thresholds to call that sway still made it worse (jitter off and GTAO resting while the picture moved). `verify:walk` fails if a standing view drifts at all.
-- **No relief thinner than a pixel** (2026-12-16): TRAA cannot hold a line that some frames miss: its history is clipped to the current frame's 3x3 neighbourhood, so a rib that a frame's sample falls beside is erased from history. Tallow's halls had a 6 cm box rib every 0.3 m and the corrugated roofs (Tallow, Ligar) rippled their vertices; from 15 m on, every rib flickered on every wall. Profiled and corrugated sheet is now a flat slab whose profile is drawn in the shading (`materials/sheet-profile.js`, `addSheetProfile` with `TRAPEZOID_RIB` or `corrugation(pitch, amp)`). The profile's slope is averaged over the pixel's footprint (`fwidth` of uv x, laid 2 m a unit), so a rib is sharp up close and fades smoothly to flat sheet as it shrinks toward a pixel. Build fine repeated surface relief the same way, never as geometry.
+- **No relief thinner than a pixel** (2026-12-16): TRAA cannot hold a line that some frames miss: its history is clipped to the current frame's 3x3 neighbourhood, so a rib that a frame's sample falls beside is erased from history. Tallow's halls had a 6 cm box rib every 0.3 m and the corrugated roofs (Tallow, Ligar) rippled their vertices; from 15 m on, every rib flickered on every wall. Profiled and corrugated sheet is now a flat slab whose profile is drawn in the shading (first by `sheet-profile.js`, now in `/Volumes/hard-drive/Builds/avalon-archive/src/three/materials/`, `addSheetProfile` with `TRAPEZOID_RIB` or `corrugation(pitch, amp)`). The profile's slope is averaged over the pixel's footprint (`fwidth` of uv x, laid 2 m a unit), so a rib is sharp up close and fades smoothly to flat sheet as it shrinks toward a pixel. Build fine repeated surface relief the same way, never as geometry.
 - **Checked by `verify:shaders`:** the pass draws the scene once a frame and its normal and motion targets follow the material's blending; every material of every world and the ship built into the pass on both backends (GLSL compiled), each writing all three targets and binding no more than 8 vertex buffers, and the last draw neither tone mapping nor encoding a second time; a lit material built in the pass samples one texture more than without the pass's context (the occlusion). Planted faults (MRT step removed; `rawOutput` off; four separate `iCol` buffers; the occlusion context left off) fail it.
 
 ## Clustered lighting and GPU compute particles (2026-12-13)
@@ -1305,6 +1305,40 @@ Building or entering a 3D scene blocks the main thread. Every such step runs und
   Look at frames with no browser: `node tools/crystal-stills.mjs <outdir> [--pixel] [--size=390x844] [--rub=2]`.
   `npm run verify:crystal` holds the chemistry, the framing and the wiring.
 - `npm run verify:loading` keeps a ledger of every scene-building call; a new one fails the check until it is covered and listed.
+
+## What stands in memory, and nothing changing in view (2026-12-28)
+
+Three complaints led here: worlds were heavy and crashed phones, trunks and leaves arrived after the player did, and benches were built in front of
+them. Record and numbers: `docs/plans/smooth-loading.md`. The rules that came of it:
+
+- **Everything a world asks for is counted.** `arrivals.js`: a picture, a model or a shader build is given to `expect(promise)`, and the plate waits for
+  `allArrived()`. Pictures go through `materials/image-texture.js`, never `THREE.TextureLoader`. A few are decoded at a time, so a phone never holds
+  them all twice.
+- **One picture, one place** (`gpu/shared-textures.js`). WebGPURenderer sent a photograph once for each texture wearing it. Textures of one picture now
+  share a place; its decoded copy is let go once sent and fetched again if wanted.
+- **A phone takes half-size pictures** (`small/` beside each, folders in `materials/halved.json`, made by `tools/scans/half_pictures.py`).
+- **A world left behind is freed** (`free-scene.js`, `freeWorld` in `stage.js`). Pictures it lends stay while the borrower stands: `BORROWS` says who wears whose.
+- **What changes with distance dissolves** (`dissolve.js`): `fadeTo(o, show)` over half a second, `putAt(o, show)` at once for what a wall hides. A mesh that will
+  fade is marked `willFade`, so its dissolving shader is built under the plate. A room seen through a door is on while the door can be seen, not
+  only from near it.
+- **Late materials are dressed before they are built.** A world that lays cover, air or wet on materials arriving after it (a bench's, the crew's) does it in
+  `dressLate(root)`; `warmCompile` runs it first.
+- **A bench's next table is made behind the one on show** (`learn/engine/table3d.js` `setAside`, `stage.warmBench`) and changed over in one frame. Its shaders go
+  ahead of the world's own background builds (`warmCompile`'s `priority`). Mirrors' own versions of the shaders are built under the plate too.
+- **Surfaces in one plane** change places as the player walks, because the last one drawn shows. `materials/flush.js` `setBehind(material)` sets the wall back a hair in
+  depth, so its trim always shows.
+- **Near things first** (`installNearFirst`). three orders solid things by where their middles land in clip space, which puts a large merged piece
+  whose middle is behind the player last. They are ordered by distance.
+- **Sent when changed** (`installSendOnChange`). three re-sends an attribute marked `DynamicDrawUsage` at every draw. One that has been marked `needsUpdate` goes only when
+  its version moves, so always mark it. A `uniformArray` the whole world shares takes `.setGroup(renderGroup)`, or it is sent for every object.
+
+`npm run verify:residency` holds what can be held without a picture. The rest is measured, in a headless browser on a build of its own (`--build` after a change):
+
+| Tool | What it says |
+|---|---|
+| `node tools/pop-meter.mjs unit13 [--phone] [--max=0.3]` | how much of the picture changes at once on a walk to every bench; `--flush` finds surfaces in one plane |
+| `node tools/perf-arrive.mjs unit13 [--phone]` | how long the plate is up, what is fetched, memory; `--stages=n` opens benches and counts frames with parts missing |
+| `node tools/perf-frame.mjs unit13 [--passes]` | what a frame costs; `--ab="..."` compares two ways by turns, since the machine's own speed drifts |
 
 ## First load, idle cost and machine load (2026-12-16)
 

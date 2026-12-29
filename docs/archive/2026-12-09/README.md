@@ -2,6 +2,8 @@
 
 Archived all files from `docs/plans/` and all feedback notes and feedback screenshots from `docs/` and `docs/images/`. Nothing was deleted.
 
+On 2026-12-28 `plans/`, except `world-plans.md` and `erebus-feedback.md` with its pictures, was moved to `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/`. `feedback/` and `erebus-feedback.md` are still here, but git no longer tracks them.
+
 ## Archived Files
 
 ### `plans/` (50 files)

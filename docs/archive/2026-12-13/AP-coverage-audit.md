@@ -1,10 +1,10 @@
 # AP Chemistry Coverage Audit
 
-Audited Nov 13, 2026 against `docs/ap-chemistry-course-and-exam-description.pdf` (Course Framework V.1 — 91 topics across Units 1–9, 28 `EQN:` lines, and CED exclusions).
+Audited Nov 13, 2026 against `/Volumes/hard-drive/Builds/avalon-archive/docs/ap-chemistry-course-and-exam-description.pdf` (Course Framework V.1 — 91 topics across Units 1–9, 28 `EQN:` lines, and CED exclusions).
 
 ## Method & Scope
 
-- **Source of truth:** `docs/ap-chemistry-course-and-exam-description.pdf` (all 91 topics, learning objectives, essential knowledge statements, `EQN:` lines, and exclusion statements).
+- **Source of truth:** `/Volumes/hard-drive/Builds/avalon-archive/docs/ap-chemistry-course-and-exam-description.pdf` (all 91 topics, learning objectives, essential knowledge statements, `EQN:` lines, and exclusion statements).
 - **Built track:** All 12 live Learn worlds (`unit01`–`unit12`, 107 charted quests, all `src/learn/quests/` modules and `src/learn/bank/*.json` practice + worked problems).
 - **Content beyond AP:** Worlds/benches beyond the AP CED (`unit02/q5-numbers`, `unit02/q10-wavefunctions`, `unit03/q9-orbitals`, `unit04/q5-speed` Graham's law/effusion, `unit06/q5-crossing` phase diagrams, `unit06/q7-separate` boiling-point elevation, `unit07/q9-hsab`, `unit12` Lodestone, `unit13` Thornmere (built 2026-11-14, organic chemistry; its `q6-polymers` also gives 3.1.A.5 and 3.2.A.7 a bench of their own, and `q4-groups` stages 3 to 8 work 8.6 on carboxylic acids and amines), and `unit14` Cinder Halo (built 2026-11-14, nuclear chemistry; its `q5-half-gone` also works CED 5.3.A.5 and 5.3.A.6 on radioactive decay)) are preserved as-is.
 - **Boundary of this pass:** Where a quantitative or qualitative AP gap could be patched on an existing bench without modifying quest/stage code, a guided `worked` problem was added to `src/learn/bank/<unit>.json` and verified with `npm run verify:learn`. Where a missing topic is best covered by a new stage or bench, it is **flagged below** and scheduled in [ap-gap-implementation-plan.md](file:///Users/carlliu/chem-3d/docs/plans/ap-gap-implementation-plan.md) with no quest code written.

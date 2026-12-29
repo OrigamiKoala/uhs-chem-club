@@ -670,7 +670,7 @@ Total **165 base XP**, ~200 with bonuses. Target 25–35 minutes.
 
 ### 8.6 Asset pipeline
 
-`tools/density/`:
+`/Volumes/hard-drive/Builds/avalon-archive/tools/density/`:
 
 1. `molecules.py` — geometries for H₂, LiH, HF, and the quest-6 reaction pair.
 2. `isosurface.py` — PySCF RHF, evaluate density on a 3D grid, `skimage.measure.marching_cubes` at two isovalues.
@@ -866,7 +866,7 @@ git init && npm create vite@latest . -- --template vanilla
 npm i three && npm i -D @google/clasp
 mkdir -p apps-script api docs/quests \
          src/{three/{materials,lib},quest3d/interactions,fallback2d,screens,ui,styles} \
-         public/{quests/q1,fallback,art} tools/density
+         public/{quests/q1,fallback,art} /Volumes/hard-drive/Builds/avalon-archive/tools/density
 cd apps-script && npx clasp login && npx clasp create --type standalone --title "Avalon Backend"
 ```
 

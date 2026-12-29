@@ -2,7 +2,7 @@
 
 Kept for reference; nothing imports these. They are the files as they stood before the pass (`git show HEAD:<path>`),
 saved as `.txt` so no tool or bundler picks them up. The live code is in `src/three/lanternfall.js`,
-`src/three/lanternfall/` and `src/three/materials/lanternfall-textures.js`. Plan and reasons:
+`src/three/lanternfall/` and `/Volumes/hard-drive/Builds/avalon-archive/src/three/materials/lanternfall-textures.js`. Plan and reasons:
 `docs/plans/realism-lanternfall.md`.
 
 What each held that the pass replaced:

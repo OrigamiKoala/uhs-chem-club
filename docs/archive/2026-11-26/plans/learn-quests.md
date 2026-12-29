@@ -1540,7 +1540,7 @@ The Bellows and Ember Reach versions are built first because their error-directi
 
 ### AP coverage (every CED topic → its quest)
 
-Rewritten 2026-10-29 against the current CED (Course Framework V.1; `docs/ap-chemistry-course-and-exam-description.pdf`),
+Rewritten 2026-10-29 against the current CED (Course Framework V.1; `/Volumes/hard-drive/Builds/avalon-archive/docs/ap-chemistry-course-and-exam-description.pdf`),
 which has 7.1 to 7.12, 8.1 to 8.11 and 9.1 to 9.11. The full reasoning and the built-track findings are in
 `docs/AP-coverage-audit.md`. **B** = built, **P** = planned in this file, **FIX** = a stage owed that is not yet in
 the built quest.

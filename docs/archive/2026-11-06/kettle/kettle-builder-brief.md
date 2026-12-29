@@ -21,7 +21,7 @@ played and green: copy its pattern, do not reinvent it. You work in your OWN git
 3. The slice: `src/learn/quests/unit07/q6-stoich.js` (stages, `SOLUTIONS`, `MISSES`, `NOTES`, `CHECKS`, predict pair, typed figures), `src/learn/table/kits/pot-reactor.js` + `pot-read.js` + `pot-draw.js` + `pot.js` (pieces, fixtures, painters, Tour words),
    `tools/lib/kettle-learn-checks.mjs` (the verifier pattern), `src/ui/story-scenes-kettle.js` and the entries in `src/story/quest-story.js` (the story pattern), `src/learn/quests/_template.js`.
 4. The heat kit your kit extends: `heat.js`, `heat-draw.js`, `heat-read.js` (plaque, marker, selector, rail, note, tag, stmt, num, chip, eqn and shift cards are yours to use). How a table is graded: `src/learn/table/model.js` (actions `place`, `setDial`, `run`, `type`), `engine/stagerunner.js`.
-5. `docs/plans/learn-quests.md` World 7 (your bench's brief) and, if you need CED wording, `docs/ap-chemistry-course-and-exam-description.pdf` (read by page range; the Unit 4 topics are 4.1 to 4.9).
+5. `docs/plans/learn-quests.md` World 7 (your bench's brief) and, if you need CED wording, `/Volumes/hard-drive/Builds/avalon-archive/docs/ap-chemistry-course-and-exam-description.pdf` (read by page range; the Unit 4 topics are 4.1 to 4.9).
 
 ## What a finished bench is (every item, no stubs)
 

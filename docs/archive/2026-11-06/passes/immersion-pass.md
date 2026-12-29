@@ -269,7 +269,7 @@ CLAUDE.md requires to stay unchanged.
 Keep this small, because the demo has to work reliably first.
 - [ ] Generate the P0 clips: `cold_open`, `cockpit_loop`, `crucible_loop`, `launch`, `erebus_descent`, `gardens_restored`
 - [ ] `tools/bake-video.sh` + `npm run bake:video`
-- [ ] `src/media/manifest.js`, and `src/ui/cinematic.js` → `playCinematic(id): Promise` (skip on click/Esc/Space, captions, resolves on error, and falls back to the poster on T1 or reduced motion)
+- [ ] `src/media/manifest.js`, and `/Volumes/hard-drive/Builds/avalon-archive/src/ui/cinematic.js` → `playCinematic(id): Promise` (skip on click/Esc/Space, captions, resolves on error, and falls back to the poster on T1 or reduced motion)
 - [ ] Cold open on the landing page, and `gardens_restored` before the epilogue
 - [ ] `pageHeader({ video })` support, with the banner loop used on the landing page and the quest screen
 - [ ] Minimal `soundscape.js`: bed hum, key cap thunk, bond snap, and a mute toggle

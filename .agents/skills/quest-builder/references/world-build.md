@@ -87,7 +87,6 @@ for it.
   for the contract's route.
 - `src/ui/galaxy-map.js` and `src/screens/starmap.js`: the planet's plate (`verify:galaxy`).
 - `src/story/saga.js`: the world's arrival lines and clue.
-- `src/media/manifest.js`: only if a cinematic is added; a missing cinematic must not block play.
 - `package.json`: a `verify:<world>` script. `npm run verify` runs every `verify:*` script by itself.
 
 ## Checks
