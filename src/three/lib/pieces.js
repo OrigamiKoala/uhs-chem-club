@@ -6,12 +6,13 @@
  */
 
 import * as THREE from 'three';
+import { unpacked } from '../../shared/packed-file.js';
 
 export function makePieces(man) {
   let bin = null;
   return {
     /** Fetch the shapes. Resolves either way. */
-    prepare: url => fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { bin = b; }).catch(() => {}),
+    prepare: url => fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { bin = b; }).catch(() => {}),
     size: name => man[name].size,
     /** One piece's geometry, standing on y = 0 with its middle over the origin, in metres. */
     geometry(name) {

@@ -1708,7 +1708,7 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
 /**
  * Derive a normal, roughness and occlusion set from a painted albedo image.
  *
- * THE SHIP'S PLATE IS ART, NOT NOISE. `/art/durasteel_plate.jpg` is a real
+ * THE SHIP'S PLATE IS ART, NOT NOISE. It began as a real
  * tiling durasteel sheet — panels, bolt rings, scratches, rust streaks, stencil
  * text — and it is the authority for what the Avalon looks like. Replacing it
  * with a procedural plate would be throwing away the reference to make the

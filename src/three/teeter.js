@@ -60,7 +60,7 @@ import { HOST_BUILDERS } from './teeter/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
 import { kit, isLite } from './lib/lite.js';
-import { LevelMirror } from './gpu/mirror.js';
+import { LevelMirror, wayInView } from './gpu/mirror.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
@@ -514,9 +514,9 @@ export class TeeterWorld {
   }
 
   /** The cover and the air on every material, the crew's and a bench's too, which come later. */
-  dressLate() {
-    this.cover.applyTo(this.scene);
-    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyTtAir(m); });
+  dressLate(root = this.scene) {
+    this.cover.applyTo(root);
+    root.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyTtAir(m); });
   }
 
   /* ------------------------------------------------------------ frame */
@@ -540,7 +540,7 @@ export class TeeterWorld {
   /** The pans on the player's own terrace, or on the next one down when they stand at its edge, show what stands round them. */
   drawMirror(renderer, camera) {
     const p = camera.position;
-    if (this.indoors(p) >= 1) { this.mirror.on.value = 0; return; }
+    if (this.indoors(p) >= 1) { const d = this.doors?.find(({ rect: r }) => p.x > r.minX && p.x < r.maxX && p.z > r.minZ && p.z < r.maxZ); if (d && !wayInView(camera, [{ minX: d.at, maxX: d.inner, minY: d.floor, maxY: d.top, minZ: d.lo, maxZ: d.hi }])) return; }
     let k = 0; while (k < LEVEL.length - 1 && LEVEL[k] + PAN.water > p.y - 0.4) k++;
     this.mirror.y = LEVEL[k] + PAN.water; this.mirror.level.value = this.mirror.y; this.mirror.on.value = 1;
     const back = plainSquares(this);   // it is half the size and rippled: the plain copies are enough

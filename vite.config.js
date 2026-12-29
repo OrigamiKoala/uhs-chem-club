@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { leaveOut, packShapes, woff2Only } from './build/slim.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const BLOCKED_DIRS = ['docs', 'archive', 'scratch', 'tools', 'apps-script', 'assets-src', '.agents', '.claude', '.impeccable'];
@@ -128,6 +129,9 @@ export default defineConfig({
     optionalKeepDroppedArt(),
     blockRepoOnlyImports(),
     pruneBuildOutput(),
+    woff2Only(),
+    leaveOut(),
+    packShapes(),
     {
       name: 'inline-crystal-worker',
       transformIndexHtml(html, ctx) {

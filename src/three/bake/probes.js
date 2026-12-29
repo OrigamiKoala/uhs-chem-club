@@ -21,7 +21,7 @@
  * most of the scenery is, further apart higher up. Above the top layer, and near the square's edge, the light fades
  * back to the live light. Following the ground keeps a hill's foot and its top equally well covered.
  *
- * STORAGE: one 8-bit RGB PNG atlas, `public/lightmaps/<world>/probes.png`. Tiles of N x N texels (N = PROBE_N):
+ * STORAGE: one 8-bit RGB atlas (lossless WebP), `public/lightmaps/<world>/probes.webp`. Tiles of N x N texels (N = PROBE_N):
  *   columns  0: (+X, -X, +Y)   1: (-Y, +Z, -Z)   2: (tint r, tint b, 128)
  *   rows     0 .. PROBE_LAYERS-1: one row of tiles per layer;  row PROBE_LAYERS, column 0: the ground height (R)
  * A ratio or a tint is byte / 128 (128 = 1 exactly). The ground height is hMin + R/255 * (hMax - hMin), from the

@@ -43,7 +43,7 @@ One plant, laid out the way the steam goes through it.
 - `lava.js` is the lake's crust carried down a channel: `uv` in metres, `color` red across and green down.
 - What moves (fans, the gantry crane, buckets, the travelling block, the probe, wind cups) casts no shadow and is never merged.
 - `propCoats()` in `ember.js` gives the story's loose props the world's own materials.
-- The plant these replaced is in `archive/2026-12-27/ember-plant/`.
+- The plant these replaced is in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/ember-plant/`.
 
 ## Held by
 

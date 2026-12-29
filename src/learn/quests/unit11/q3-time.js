@@ -71,7 +71,6 @@ export const STAGES = [
           title: '',
           equation: 'A → products',
           rule: 'self',
-          tally: true,
           order: 1,
           k: K_20,
           a0: 0.80,
@@ -454,7 +453,6 @@ export const STAGES = [
         kvesselFixture('v1', { x: 74, y: 35 }, {
           title: '',
           equation: '2 NO₂ → 2 NO + O₂',
-          tally: true,
           order: 2,
           k: 0.0625,
           a0: 0.80,

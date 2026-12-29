@@ -415,9 +415,9 @@ export class LodestoneWorld {
   }
 
   /** The cover and the canyon's air on every material, the crew's and a bench's too, which come later. */
-  dressLate() {
-    this.cover.applyTo(this.scene);
-    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyLsAir(m); });
+  dressLate(root = this.scene) {
+    this.cover.applyTo(root);
+    root.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyLsAir(m); });
   }
 
   /* ------------------------------------------------------------ frame */

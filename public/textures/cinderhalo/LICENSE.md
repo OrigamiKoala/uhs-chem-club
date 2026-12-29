@@ -81,9 +81,3 @@ The scanned things, in the order of `tools/scans/prep_cinderhalo_props.txt`, thi
 | [namaqualand_boulder_05](https://polyhaven.com/a/namaqualand_boulder_05) | Jenelle van Heerden, Dario Barresi | re |
 | [namaqualand_boulder_06](https://polyhaven.com/a/namaqualand_boulder_06) | Greg Zaal, Jenelle van Heerden | rf |
 | [rock_face_01](https://polyhaven.com/a/rock_face_01) | Dario Barresi | rg |
-
-## `concrete_*.jpg`: the briefing film
-
-[concrete_wall_006](https://polyhaven.com/a/concrete_wall_006) (Charlotte Baglioni, Dario Barresi) at 1K, one tile 2.0 m wide. Only
-`tools/briefing-films/films/unit14.py` reads it. The world's older `cinder_` and `rock_` packs, and the script that graded all three, are in
-`archive/2026-12-27/cinderhalo-procedural/`.

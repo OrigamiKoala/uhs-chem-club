@@ -28,7 +28,7 @@ export const wearSkin = wardrobe({ key: 'ql-skin', picture, metres: SKIN_METRES,
 
 const SHELTERS = 20;
 const shelter = Array.from({ length: SHELTERS * 2 }, (_, i) => (i < SHELTERS ? new THREE.Vector4(1e6, 1e6, 1e6, 0) : new THREE.Vector4(-1e6, -1e6, -1e6, 0)));
-const shelterU = uniformArray(shelter, 'vec4');
+const shelterU = uniformArray(shelter, 'vec4').setGroup(renderGroup);
 /** The air under every roof, as boxes `{ min, max }`: no rain falls in them. */
 export function setShelter(boxes) {
   if (boxes.length > SHELTERS) throw new Error(`${boxes.length} shelters; the rain knows ${SHELTERS}`);

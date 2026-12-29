@@ -1197,47 +1197,47 @@ async function checkEncounterLayer() {
       ]
     };
     const host = { hidden: true, className: '', dataset: {}, innerHTML: '' };
-    const pips = () => (host.innerHTML.match(/<i class="on">/g) || []).length;
+    const poseOf = id => plate.poses.get(id)?.pose || 'idle';
 
     const pack = FOES.resolveEncounter(warden.STAGES[0]);
     const plate = new Encounter(host);
     plate.begin(pack);
-    if (host.hidden) fail('encounter plate: hidden on a stage that is a fight');
-    if ((host.innerHTML.match(/data-foe=/g) || []).length !== 3) fail('encounter plate: a pack of three samples must draw three foes');
-    if (pips() !== INTEGRITY) fail('encounter plate: a fresh fight must start at full Integrity');
+    if (!host.hidden) fail('encounter plate: DOM banner should stay hidden');
+    if (plate.snapshot()?.enc?.foes?.length !== 3) fail('encounter plate: a pack of three samples must track three foes');
+    if (plate.fight?.integrity !== INTEGRITY) fail('encounter plate: a fresh fight must start at full Integrity');
 
     plate.react('b', { rig: 'hold', lattice: 'MgO' });
-    if (!/data-foe="b" data-pose="gripped"/.test(host.innerHTML)) fail('encounter plate: a held lattice must show the warden gripping on the plate');
-    if (!/data-foe="a" data-pose="idle"/.test(host.innerHTML)) fail('encounter plate: a foe nobody worked must stay as it was');
+    if (poseOf('b') !== 'gripped') fail('encounter plate: a held lattice must show the warden gripping');
+    if (poseOf('a') !== 'idle') fail('encounter plate: a foe nobody worked must stay as it was');
 
     plate.onMiss();
-    if (pips() !== INTEGRITY - 1) fail('encounter plate: a miss must cost one Integrity at once');
-    if (host.innerHTML.includes(pack.counter)) fail('encounter plate: the counter spoke before the reason had time to land');
+    if (plate.fight?.integrity !== INTEGRITY - 1) fail('encounter plate: a miss must cost one Integrity at once');
+    if (plate.line === pack.counter) fail('encounter plate: the counter spoke before the reason had time to land');
     await new Promise(res => setTimeout(res, COUNTER_DELAY_MS + 60));
-    if (!host.innerHTML.includes(pack.counter)) fail('encounter plate: the counter never followed the reason');
+    if (plate.line !== pack.counter) fail('encounter plate: the counter never followed the reason');
     plate.onMiss(); plate.onMiss();
     await new Promise(res => setTimeout(res, COUNTER_DELAY_MS + 60));
-    if (pips() !== INTEGRITY) fail('encounter plate: a knock-back must refill Integrity');
-    if (!host.innerHTML.includes('Knocked back')) fail('encounter plate: a knock-back must say so');
-    if (/data-pose="gripped"/.test(host.innerHTML)) fail('encounter plate: a knock-back must leave the foe whole again');
+    if (plate.fight?.integrity !== INTEGRITY) fail('encounter plate: a knock-back must refill Integrity');
+    if (plate.tag !== 'knockback') fail('encounter plate: a knock-back must say so');
+    if (poseOf('b') === 'gripped') fail('encounter plate: a knock-back must leave the foe whole again');
 
     plate.onClear();
-    if (/data-pose="(idle|gripped)"/.test(host.innerHTML) || !host.innerHTML.includes('data-pose="dispersed"')) {
+    if (pack.foes.some(f => poseOf(f.id) !== 'dispersed')) {
       fail('encounter plate: a win must disperse every foe');
     }
-    if (host.innerHTML.includes('Flawless')) fail('encounter plate: a win that cost Integrity must not be called flawless');
+    if (plate.tag === 'flawless') fail('encounter plate: a win that cost Integrity must not be called flawless');
 
     const lone = FOES.resolveEncounter(warden.STAGES[1]);
     plate.begin(lone);
     plate.react('a', { rig: 'lamps', lit: 1, of: 5 });
-    if (!host.innerHTML.includes('data-pose="unmoved"')) fail('encounter plate: one lamp lit must leave the warden unmoved');
+    if (poseOf('a') !== 'unmoved') fail('encounter plate: one lamp lit must leave the warden unmoved');
     plate.react('a', { rig: 'lamps', lit: 5, of: 5 });
-    if (!host.innerHTML.includes('data-pose="cleaved"')) fail('encounter plate: every lamp lit must cleave the warden');
+    if (poseOf('a') !== 'cleaved') fail('encounter plate: every lamp lit must cleave the warden');
     plate.onClear();
-    if (!host.innerHTML.includes('Flawless')) fail('encounter plate: a win with full Integrity must be called flawless');
+    if (plate.tag !== 'flawless') fail('encounter plate: a win with full Integrity must be called flawless');
 
     plate.begin(null);
-    if (!host.hidden) fail('encounter plate: a stage that is not a fight must show no plate');
+    if (!host.hidden || plate.snapshot() !== null) fail('encounter plate: a stage that is not a fight must clear the encounter');
     plate.dispose();
   }
 

@@ -2,7 +2,7 @@
 
 The owner's order: Mirrowen did not look or feel impressive, so upgrade what stands there and build many new detailed structures; make it photoreal; build without
 minding the rendering limits, then optimize at the very end; leave the videos as they were filmed. The walk, the levels, the rooms, the doors, the benches, the
-story and the 3D Off game's rules are unchanged. Sources and authors: `public/textures/mirrowen/LICENSE.md`. What stood here before: `archive/2026-12-26/mirrowen-procedural/`.
+story and the 3D Off game's rules are unchanged. Sources and authors: `public/textures/mirrowen/LICENSE.md`. What stood here before: `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/mirrowen-procedural/`.
 
 ## What was built
 

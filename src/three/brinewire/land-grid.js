@@ -2,13 +2,14 @@
  * brinewire/land-grid.js — the weathered country round the barrage (`tools/scans/brinewire-land-grid.mjs`), as a grid of heights. Only what lies
  * beyond the walk is read from it; without the file (Node, or if it does not come) the plan's own land stands.
  */
+import { unpacked } from '../../shared/packed-file.js';
 
 /** The square the grid covers (metres about the origin), its cells a side, and the heights its 16 bits run between. */
 const HALF = 900, N = 720, LO = -8, HI = 260;
 let grid = null;
 
 export function prepareLand(url) {
-  return fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b?.byteLength === N * N * 2) grid = new Uint16Array(b); }).catch(() => {});
+  return fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { if (b?.byteLength === N * N * 2) grid = new Uint16Array(b); }).catch(() => {});
 }
 export const hasLand = () => Boolean(grid);
 

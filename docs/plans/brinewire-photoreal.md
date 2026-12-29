@@ -49,7 +49,7 @@ Finished in the second:
 - [x] **Lamps on a phone**: room 5 had almost no lamplight in places, because the pooled lights faded each other out. Fixed in `lamp-pool.js`, for every world.
 - [x] **3D Off map**: the lagoon, the tideway, the marsh and the headlands have their own colours (`mapGround`).
 - [x] A crew member's post stood inside the new terminal pylon's foot; moved (`npc/crews/brinewire.js`, `electrolysis-10`).
-- [x] `engine-and-worlds.md` and the header of `plant.js` describe what stands here now. Seven old texture packs and their script are in `archive/2026-12-26/brinewire-before-photoreal/`.
+- [x] `engine-and-worlds.md` and the header of `plant.js` describe what stands here now. Seven old texture packs and their script are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/brinewire-before-photoreal/`.
 
 Frame time on desktop WebGPU at 1600x900 (median, drawing and waiting for the GPU): 14 to 23 ms at walking height, 26 from the air, with two other sessions working the Mac; Verdigris
 measured 21 to 23 beside it. On a quiet Mac the first session measured 6 to 12.5, and Verdigris 14.7.

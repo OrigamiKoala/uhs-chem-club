@@ -28,8 +28,7 @@ export function iBeamGeometry(len, { h = 0.2, w = 0.14, tf = 0.014, tw = 0.009 }
 /**
  * A corrugated sheet in the xz plane, `w` across the corrugations (x) and `d` along them (z), `thick` thick.
  *
- * The slab is flat: the corrugation is drawn by the sheet's material (`materials/sheet-profile.js`,
- * `addSheetProfile(mat, corrugation(pitch, amp))`), which reads the profile along uv x. Rippled vertices
+ * The slab is flat: the corrugation is drawn by the sheet's material, along uv x. Rippled vertices
  * put a crest and a trough inside one pixel from a few metres away, and those flickered as the view moved.
  * `pitch` and `amp` are kept on the geometry (`userData.corrugation`) for the material that draws it.
  */

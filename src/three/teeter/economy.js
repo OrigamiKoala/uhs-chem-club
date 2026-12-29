@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NO_FOOT } from './grime.js';
+import { fadeTo, putAt, willFade } from '../dissolve.js';
 
 export const NEAR = 30;
 const SIZE = 40, HOLD = 3;
@@ -92,7 +93,7 @@ export function economise(world) {
     const lay = (lots, set, phys, walkThrough) => {
       const sub = new THREE.Group(), plain = set === 'far' && reached; sub.name = `works-${set}@${k}:${phys || 'works'}`; Object.assign(sub.userData, { noMerge: true, ...(phys ? { phys } : {}), ...(walkThrough ? { walkThrough } : {}), ...(plain ? {} : { baked: true }) });
       for (const m of lots.meshes(sub.name, world, plain, true)) { if (set === 'near' && phys === 'ambient') m.userData.phys = 'ambient'; sub.add(m); }
-      scene.add(sub); e[set].push(sub);
+      scene.add(sub); e[set].push(reached ? willFade(sub) : sub); // what has only one copy never changes
     };
     for (const s of q.kinds.values()) {
       const near = new Lots(coats);
@@ -137,7 +138,7 @@ const roomOf = (world, p) => world.doors.findIndex(({ rect: r, floor, top }) => 
 function through(d, r, p) {
   if (r.minX > d.at) return false;
   const line = (z, x) => p.z + (z - p.z) * (p.x - x) / (p.x - d.at), far = r.minX, near = Math.min(r.maxX, d.at);
-  return Math.min(line(d.lo, far), line(d.lo, near)) - 0.5 < r.maxZ && Math.max(line(d.hi, far), line(d.hi, near)) + 0.5 > r.minZ;
+  return Math.min(line(d.lo, far), line(d.lo, near)) - 2 < r.maxZ && Math.max(line(d.hi, far), line(d.hi, near)) + 2 > r.minZ;
 }
 /** Whether an eye at `p` out of doors has a line in through both ends of the door's passage. */
 function into(d, p) {
@@ -154,7 +155,9 @@ export function showSquares(world, p) {
   if (!world.squares) return;
   const reach = world.lite ? 0.4 : world.t4 ? 1 : 0.7, room = roomOf(world, p), d = room >= 0 ? world.doors[room] : null, seen = r => !d || gap(r, p) < 1 || through(d, r, p);
   world.shutIn = Boolean(d);
-  for (const q of world.squares) { const s = seen(q.rect), on = !q.far.length || (q.near.length > 0 && gap(q.rect, p) < NEAR * reach + (q.close ? HOLD : 0)); q.close = on; all(q.near, s && on); all(q.far, s && !on); }
+  for (const q of world.squares) { const s = seen(q.rect), on = !q.far.length || (q.near.length > 0 && gap(q.rect, p) < NEAR * reach + (q.close ? HOLD : 0)); 
+    // Near for plain is seen, and dissolves; what a doorway opens on to is simply there.
+    const turn = s && q.shown !== false ? fadeTo : putAt; q.close = on; q.shown = s; for (const o of q.near) turn(o, s && on); for (const o of q.far) turn(o, s && !on); }
   // (the first tile carries the others)
   for (const t of world.tiles) if (!t.first) show(t.m, seen(t.rect));
   for (const e of world.outdoors) show(e.o, seen(e.rect));
@@ -163,7 +166,7 @@ export function showSquares(world, p) {
 
 /** Every square at its plain copy, for the picture lying in the pans; returns what puts them back. */
 export function plainSquares(world) {
-  const near = (world.squares || []).filter(q => q.far.length && q.near.some(o => o.visible));
-  for (const q of near) { all(q.near, false); all(q.far, true); }
-  return () => { for (const q of near) { all(q.near, true); all(q.far, false); } };
+  const near = (world.squares || []).filter(q => q.far.length && q.near.some(o => o.visible)).map(q => [q, q.far.map(o => o.visible)]);
+  for (const [q] of near) { all(q.near, false); all(q.far, true); }
+  return () => { for (const [q, was] of near) { all(q.near, true); q.far.forEach((o, i) => { o.visible = was[i]; }); } };
 }

@@ -4,11 +4,13 @@
  */
 
 import { pictureStore, plain } from '../scan/store.js';
+import { realPicture } from '../scan/shared-pictures.js';
 import { pieceStore } from '../scan/pieces.js';
 import { kit, thin } from '../lib/lite.js';
 import { prepareLand } from './land-grid.js';
 import { farFrom } from './far-plan.js';
 import PROPS from '../world-data/teeter-props.json' with { type: 'json' };
+import { unpacked } from '../../shared/packed-file.js';
 
 export const REAL = '/textures/teeter/real';
 
@@ -34,7 +36,7 @@ export async function piecesFromDisk() {
 
 /** The surveyed country: a function (x, z) => height, or null until it has come (and in the Node checks). */
 export const country = { height: null };
-const prepareFar = url => fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b?.byteLength === 1024 * 192 * 2) country.height = farFrom(new Int16Array(b)); }).catch(() => {});
+const prepareFar = url => fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { if (b?.byteLength === 1024 * 192 * 2) country.height = farFrom(new Int16Array(b)); }).catch(() => {});
 
 export const { picture, fetchSkins, prepare } = pictureStore({
   early: {
@@ -48,7 +50,7 @@ export const { picture, fetchSkins, prepare } = pictureStore({
     land: () => plain([[128, 128, 255]], false), far_c: () => plain([[140, 124, 100]], true), far_n: () => plain([[128, 128, 255]], false)
   },
   // Metals and paint are Cinder Halo's photographs: the same steel, another place's dust on it.
-  url: (name, small) => (name.startsWith('cinderhalo:') ? `/textures/cinderhalo/real/${small ? 'small/' : ''}${name.slice(11)}.jpg` : `${REAL}/${small ? 'small/' : ''}${name}.jpg`),
+  url: (name, small) => (name.startsWith('cinderhalo:') ? realPicture('cinderhalo', name.slice(11), small) : `${REAL}/${small ? 'small/' : ''}${name}.jpg`),
   pieces: () => [shapes.preparePieces(`${REAL}/props.bin`), prepareLand(`${REAL}/land.bin`), prepareFar(`${REAL}/far.bin`)],
   clamped: ['sky', 'land', 'far_c', 'far_n']
 });

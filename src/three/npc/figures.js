@@ -16,14 +16,21 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { NPC_MODEL_DIR, NPC_STRIDE, npcModel } from '../../npc/models.js';
 import { ClipPlayer } from '../../npc/gait.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 const loader = new GLTFLoader();
 const files = new Map();      // url -> Promise<gltf>
 let manifest = null;
 
 function load(url) {
-  if (!files.has(url)) files.set(url, loader.loadAsync(url));
+  if (!files.has(url)) files.set(url, fetch(url).then(r => (r.ok ? unpacked(r) : Promise.reject(new Error(`${url}: ${r.status}`)))).then(b => loader.parseAsync(b, `${NPC_MODEL_DIR}/`)));
   return files.get(url);
+}
+
+/** Let go of the bodies fetched so far but those of `keep` (model ids): a world has been taken down. A crew that needs one again fetches it from the browser's own store. */
+export function forgetFigures(keep = []) {
+  const stays = new Set([...keep].map(id => npcModel(id)?.id));
+  for (const url of files.keys()) if (!url.includes('/clips-') && !stays.has(url.split('/').pop().split('.')[0])) files.delete(url);
 }
 
 export async function npcManifest() {

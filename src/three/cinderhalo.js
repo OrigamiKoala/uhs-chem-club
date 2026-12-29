@@ -203,9 +203,9 @@ export class CinderHaloWorld {
   }
 
   /** The cover and the air on every material, the crew's and a bench's too, which come later. */
-  dressLate() {
-    this.cover.applyTo(this.scene);
-    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyChAir(m); });
+  dressLate(root = this.scene) {
+    this.cover.applyTo(root);
+    root.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyChAir(m); });
   }
 
   /* ------------------------------------------------------------ the ground */
@@ -426,13 +426,13 @@ export class CinderHaloWorld {
    * before its opening.
    */
   showRooms(p) {
-    const at = this.roomAt(p.x, p.z, 4.5); if (at === this._room) return; this._room = at;
-    this.data.sites.forEach((s, i) => { const h = this.siteMarkers.get(s.questId); for (const o of [h?.inside, h?.bench]) if (o) o.visible = i === at; });
+    const by = i => [0, 1].some(k => { const b = this.coverBoxes[i * 2 + k]; return p.x > b.min[0] - 18 && p.x < b.max[0] + 18 && p.z > b.min[2] - 18 && p.z < b.max[2] + 18; });
+    this.data.sites.forEach((s, i) => { const h = this.siteMarkers.get(s.questId), on = by(i); for (const o of [h?.inside, h?.bench]) if (o && o.visible !== on) o.visible = on; });
   }
 
   /** The glass is only seen from inside the great crater and its rim. */
   drawMirror(renderer, camera) {
-    const G = PARTS.G, p = camera.position; if (Math.hypot(p.x - G.x, p.z - G.z) > 66 || this.roomAt(p.x, p.z) >= 0) return;
+    const G = PARTS.G, p = camera.position; if (Math.hypot(p.x - G.x, p.z - G.z) > 66 || this.shutIn) return;
     const back = plainSquares(this); // it is half the size and rippled: the plain copies are enough
     try { this.mirror.draw(renderer, this.scene, camera); } finally { back(); }
   }

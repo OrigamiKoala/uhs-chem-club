@@ -13,6 +13,8 @@
 
 import { esc } from '../../ui/layout.js';
 
+const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+
 export class BossHud {
   /**
    * @param {{ name: string, maxHp: number, total: number, integrity?: number }} cfg
@@ -31,7 +33,6 @@ export class BossHud {
     document.body.appendChild(this.root);
 
     this.el = {
-      phase: this.root.querySelector('.boss-hud-phase'),
       ghost: this.root.querySelector('.boss-hud-ghost'),
       fill: this.root.querySelector('.boss-hud-fill'),
       hp: this.root.querySelector('.boss-hud-hp'),
@@ -56,7 +57,6 @@ export class BossHud {
     return `
       <div class="boss-hud-top">
         <span class="boss-hud-name">${esc(this.name)}</span>
-        <span class="boss-hud-phase"></span>
       </div>
       <div class="boss-hud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${this.maxHp}">
         <i class="boss-hud-ghost"></i>
@@ -65,7 +65,7 @@ export class BossHud {
       </div>
       <div class="boss-hud-foot">
         <span class="boss-hud-hp"></span>
-        <span class="boss-hud-rig" aria-label="Rig integrity">${pips}</span>
+        <span class="boss-hud-rig" aria-label="Rig integrity"><span class="boss-hud-heart" aria-hidden="true">${HEART_SVG}</span>${pips}</span>
       </div>`;
   }
 
@@ -83,9 +83,8 @@ export class BossHud {
     this.buildTicks();
   }
 
-  setPhase(index, total) {
+  setPhase(_index, total) {
     this.setTotal(total);
-    this.el.phase.textContent = `Phase ${Math.min(index + 1, this.total)} of ${this.total}`;
   }
 
   /** The main bar drops at once; the pale chunk follows after a beat. */
@@ -93,12 +92,7 @@ export class BossHud {
     const pct = Math.max(0, Math.min(100, (hp / this.maxHp) * 100));
     this.el.fill.style.width = `${pct}%`;
     this.el.bar.setAttribute('aria-valuenow', String(Math.round(hp)));
-    if (hp > 0) {
-      const lit = Math.max(1, Math.ceil((hp / this.maxHp) * this.total));
-      this.el.hp.innerHTML = `<span class="boss-hud-lamps" aria-label="${lit} of ${this.total} phases left"><span class="boss-hud-label">PHASES</span>${Array.from({ length: this.total }, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('')}</span>`;
-    } else {
-      this.el.hp.textContent = 'Dispersed';
-    }
+    this.el.hp.textContent = hp > 0 ? '' : 'Dispersed';
     if (snap) {
       this.el.ghost.style.transition = 'none';
       this.el.ghost.style.width = `${pct}%`;
@@ -112,7 +106,8 @@ export class BossHud {
   /** The foe's blow lands: a pip goes out. */
   setRig(integrity, max = this.rigMax, { hit = false } = {}) {
     this.rigMax = max;
-    this.el.rig.innerHTML = `<span class="boss-hud-label">INTEGRITY</span>` + Array.from({ length: max }, (_, i) =>
+    this.el.rig.setAttribute('aria-label', `Integrity ${integrity} of ${max}`);
+    this.el.rig.innerHTML = `<span class="boss-hud-heart" aria-hidden="true">${HEART_SVG}</span>` + Array.from({ length: max }, (_, i) =>
       `<i class="${i < integrity ? 'on' : ''}"></i>`).join('');
     if (hit) this.kick(this.el.rig);
   }

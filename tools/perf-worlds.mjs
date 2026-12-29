@@ -9,7 +9,7 @@
  *
  * With the bake (`src/three/bake/`), at desktop T4 the static casters are drawn into the static sun map once and
  * leave the live one: `live casters` / `live k tris` are what the live shadow map still re-draws, `static casters`
- * what was drawn once. `lightmap KB` is the world's ground.png, `probes KB` its probes.png (the scenery's probe grid). `--no-bake` reports every caster as live.
+ * what was drawn once. `lightmap KB` is the world's ground.webp, `probes KB` its probes.webp (the scenery's probe grid). `--no-bake` reports every caster as live.
  *
  *   node tools/perf-worlds.mjs [world ...] [-v] [--props] [--at=x,z]   (`--at`: where the player stands, on a world built in parts)
  */
@@ -40,7 +40,7 @@ const WORLDS = {
 };
 
 const fileKB = file => name => { try { return Math.round(fs.statSync(new URL(`../public/lightmaps/${name}/${file}`, import.meta.url)).size / 1024); } catch (e) { return 0; } };
-const lightmapKB = fileKB('ground.png'), probesKB = fileKB('probes.png');
+const lightmapKB = fileKB('ground.webp'), probesKB = fileKB('probes.webp');
 const pick = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const verbose = process.argv.includes('-v');
 const rows = [];

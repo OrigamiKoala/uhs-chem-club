@@ -26,6 +26,7 @@
  */
 
 import { LOADING_FACTS } from './loading-facts.js';
+import { onArrival } from '../three/arrivals.js';
 
 const HAS_DOM = typeof document !== 'undefined' && typeof window !== 'undefined';
 
@@ -39,6 +40,8 @@ const MIN_VISIBLE_MS = 300;
 const MIN_TURN_MS = 2000;
 /** Never leave the player stuck behind the plate if something never settles. */
 const MAX_VISIBLE_MS = 20000;
+/** ... counted from the last thing that arrived, so a slow line is waited for, up to this long in all. */
+const MAX_WAIT_MS = 90000;
 /** How long each chemistry fun fact stays on screen before rotating to the next. */
 const FACT_ROTATE_MS = 10000;
 
@@ -231,6 +234,13 @@ export function holdLoading(promise) {
   promise.then(end, end);
   return promise;
 }
+
+// While a place's pictures keep coming, the plate is not given up on.
+onArrival(() => {
+  if (!isLoading() || now() - shownAt > MAX_WAIT_MS) return;
+  clearTimeout(capTimer);
+  capTimer = setTimeout(forceHide, MAX_VISIBLE_MS);
+});
 
 /** Resolves once the plate is down (at once if it is not up). For downloads the screen can do without, so they never slow the ones it needs. */
 export function afterLoading() {

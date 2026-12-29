@@ -24,7 +24,7 @@ export class Assault {
   constructor(o) {
     this.o = o; this.view = o.view; const known = new Set((read(KNOWN) || '').split(' ').filter(Boolean)); this.known = known; this.touch = isTouchPrimary();
     this.s = newAssault(o.boss, { index: o.index, total: o.total, half: o.half, clean: o.clean, ease: o.ease || 0, seed: (Date.now() % 1e6) | 1, teach: [...new Set(Object.values(COUNTER))].filter(c => !known.has(c)) });
-    this.hud = new FightHud({ name: o.boss.name, index: o.index, total: o.total, touch: this.touch, flat: o.flat, onPause: () => this.pause() }); this.input = new FightInput(this.hud.root, { touch: this.touch, onPause: away => this.pause(away) }); if (this.touch) this.input.thumbs(this.hud.root.querySelector('.bf-stick'), this.hud.root.querySelectorAll('.bf-keys button'));
+    this.hud = new FightHud({ name: o.boss.name, index: o.index, total: o.total, touch: this.touch, flat: o.flat, onPause: () => this.pause() }); this.input = new FightInput(this.hud.root, { touch: this.touch, onPause: away => { if (!away && this.state === 'paused') this.resume(); else this.pause(away); } }); if (this.touch) this.input.thumbs(this.hud.root.querySelector('.bf-stick'), this.hud.root.querySelectorAll('.bf-keys button'));
     this.score = new Score({ bpm: o.boss.bpm, key: o.boss.key }); this.hold = 0; this.lag = 0; this.state = 'on'; this.cue = new Set(); this.beat = 0; this.endT = 0; this.was = document.activeElement; document.body.classList.add('fight-on'); this.input.on = true; this.view.enter(); if (this.view.attach) this.view.attach(this.hud.view); this.score.start(); this.hud.root.tabIndex = -1; this.hud.root.focus({ preventScroll: true });
   }
 

@@ -115,7 +115,7 @@ export class PointSprites extends THREE.Mesh {
       let m = quad.getAttribute(key);
       if (!m || m.array !== a.array || m.itemSize !== a.itemSize) {
         m = new THREE.InstancedBufferAttribute(a.array, a.itemSize, a.normalized);
-        m.setUsage(THREE.DynamicDrawUsage);
+        m.setUsage(THREE.DynamicDrawUsage); m.needsUpdate = true; // sent again only when marked again (renderer.js, installSendOnChange)
         m.srcVersion = a.version;
         quad.setAttribute(key, m);
       } else if (m.srcVersion !== a.version) {

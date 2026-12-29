@@ -380,7 +380,7 @@ export function mountChamber(container, ctx, SITE) {
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
   // Development only: open any stage of the site (1-based), on its lead cards if asked, and reach the glass to answer it for a still.
-  if (typeof window !== 'undefined' && import.meta.env?.DEV) { window.__lqStage = (n, { lead = false } = {}) => { if (!dead) load(n - 1, { skipLead: !lead }); }; window.__chamber = { touch, eye, panel: () => panel, stage: () => all[at], win: () => win(), fight: () => assault }; }
+  if (typeof window !== 'undefined' && (import.meta.env?.DEV || globalThis.navigator?.webdriver)) { window.__lqStage = (n, { lead = false } = {}) => { if (!dead) load(n - 1, { skipLead: !lead }); }; window.__chamber = { touch, eye, panel: () => panel, stage: () => all[at], win: () => win(), fight: () => assault }; }
 
   return {
     ready,

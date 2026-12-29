@@ -11,15 +11,15 @@
  * light, per texel of a `size`-square map over the walked square (`BAKE_SQUARE`). See `tools/lib/bake-worker.mjs`.
  *
  * Output, under `public/lightmaps/<world>/`:
- *   ground.png      8-bit RGB: R sun visibility, G sky visibility, B bounce (row 0 is the square's minZ edge)
- *   probes.png      the Learn worlds only (`PROBE_WORLDS`): the scenery's light probes, an RGB atlas of ratios
+ *   ground.webp     8-bit RGB, lossless: R sun visibility, G sky visibility, B bounce (row 0 is the square's minZ edge)
+ *   probes.webp     the Learn worlds only (`PROBE_WORLDS`): the scenery's light probes, an RGB atlas of ratios
  *                   (layout in `src/three/bake/probes.js`, rays in `tools/lib/probe-worker.mjs`)
  *   manifest.json   the square, the size, the sun the shadows were cast from, how many cover boxes were left to the
  *                   cover mask (texels inside one stay neutral), and a fingerprint of the static
  *                   triangles (`verify:bake` fails when the world no longer matches it, and names this command);
- *                   `probes` describes probes.png (its ground-height range, how many probes were filled, its bytes)
+ *                   `probes` describes probes.webp (its ground-height range, how many probes were filled, its bytes)
  *
- * `--only probes` re-bakes the probes and keeps ground.png (the scenery must be unchanged since the ground's bake).
+ * `--only probes` re-bakes the probes and keeps ground.webp (the scenery must be unchanged since the ground's bake).
  *
  * Nothing here runs in the browser; the game reads the two files (`src/three/bake/runtime.js`).
  */
@@ -29,7 +29,7 @@ import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { bakeScene, BAKE_WORLDS, BAKE_VERSION, sunDirection, sunToSky } from './lib/bake-scene.mjs';
-import { encodePNG } from './lib/png.mjs';
+import { encodeWebP } from './lib/webp.mjs';
 import {
   PROBE_WORLDS, PROBE_TILT_CAP, PROBE_N, PROBE_LAYERS, PROBE_BIAS, ATLAS_W, ATLAS_H, LUM, encodeRatio, atlasIndex, layerHeight, PROBE_VERSION
 } from '../src/three/bake/probes.js';
@@ -108,8 +108,8 @@ async function bakeGround(name, s, dir, t0) {
     rows.forEach((j, r) => rgb.set(out.subarray(r * SIZE * 3, (r + 1) * SIZE * 3), j * SIZE * 3));
   });
 
-  const png = encodePNG(rgb, SIZE, SIZE);
-  fs.writeFileSync(path.join(dir, 'ground.png'), png);
+  const picture = encodeWebP(rgb, SIZE, SIZE);
+  fs.writeFileSync(path.join(dir, 'ground.webp'), picture);
   let sum = [0, 0, 0];
   for (let i = 0; i < rgb.length; i += 3) for (let c = 0; c < 3; c++) sum[c] += rgb[i + c];
   const mean = sum.map(v => +(v / (rgb.length / 3) / 255).toFixed(3));
@@ -125,10 +125,10 @@ async function bakeGround(name, s, dir, t0) {
     occluderTriangles: s.occ.length / 9,
     coverBoxes: s.cover.length,
     mean: { sun: mean[0], sky: mean[1], bounce: mean[2] },
-    bytes: png.length,
+    bytes: picture.length,
     command: `node tools/bake-lightmaps.mjs ${name}`
   };
-  console.log(`${name}: ${SIZE}x${SIZE}, ${(png.length / 1024).toFixed(0)} KB, ${manifest.occluderTriangles} occluder triangles, ` +
+  console.log(`${name}: ${SIZE}x${SIZE}, ${(picture.length / 1024).toFixed(0)} KB, ${manifest.occluderTriangles} occluder triangles, ` +
     `mean sun ${mean[0]} sky ${mean[1]} bounce ${mean[2]}, ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   return manifest;
 }
@@ -240,11 +240,11 @@ async function bakeProbes(name, s, dir) {
       for (const v of Ls) { sum += v; min = Math.min(min, v); n++; }
     }
   }
-  const png = encodePNG(rgb, ATLAS_W, ATLAS_H);
-  fs.writeFileSync(path.join(dir, 'probes.png'), png);
+  const picture = encodeWebP(rgb, ATLAS_W, ATLAS_H);
+  fs.writeFileSync(path.join(dir, 'probes.webp'), picture);
   const info = {
     version: PROBE_VERSION,
-    file: 'probes.png',
+    file: 'probes.webp',
     n: N, layers: K, cell: +((s.square.maxX - s.square.minX) / N).toFixed(6), bias: PROBE_BIAS,
     layerHeights: Array.from({ length: K }, (_, k) => +layerHeight(k).toFixed(3)),
     hMin: +hMin.toFixed(3), hMax: +hMax.toFixed(3),
@@ -253,9 +253,9 @@ async function bakeProbes(name, s, dir) {
     hash: s.hash,
     probes: counts,
     mean: +(sum / n).toFixed(3), min: +min.toFixed(3),
-    bytes: png.length
+    bytes: picture.length
   };
-  console.log(`${name}: probes ${N}x${N}x${K}, ${(png.length / 1024).toFixed(0)} KB, traced ${counts.traced}, inside geometry ${counts.solid}, ` +
+  console.log(`${name}: probes ${N}x${N}x${K}, ${(picture.length / 1024).toFixed(0)} KB, traced ${counts.traced}, inside geometry ${counts.solid}, ` +
     `in cover ${counts.cover}, shut in ${counts.shutIn} (rind ${counts.shutInRind}), faces traced beyond a sheet ${lifted}, left neutral ${counts.neutral}, mean ratio ${info.mean} (min ${info.min}), ${((performance.now() - t0) / 1000).toFixed(1)} s`);
   return info;
 }

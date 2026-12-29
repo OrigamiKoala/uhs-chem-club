@@ -31,6 +31,7 @@ import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
 import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
 import { isTouchPrimary } from '../tier.js';
 import { noteHitchCause } from '../hitch-log.js';
+import { warmDressed } from '../dissolve.js';
 
 /**
  * Render targets drawn as the screen is (tone mapped and sRGB-encoded by each material): the scene pass of the
@@ -337,6 +338,47 @@ export function installPreCompileContext(renderer) {
 }
 
 /**
+ * SEND A LIST WHEN IT HAS CHANGED.
+ *
+ * three sends an attribute marked `DynamicDrawUsage` to the graphics card at every draw, whether or not anything in it has changed: Verdigris's reeds
+ * and Thornmere's trees went over whole, several times a frame, while the player stood still. A list that has ever been marked with `needsUpdate` is one
+ * whose owner says when it changes, so it goes over when its version moves and not otherwise. One never marked keeps three's rule.
+ */
+export function installSendOnChange(renderer) {
+  const attributes = renderer?._attributes;
+  if (!attributes?.update || attributes.sendOnChange) return;
+  const update = attributes.update.bind(attributes);
+  attributes.update = (attribute, ...rest) => {
+    const list = attribute.isInterleavedBufferAttribute ? attribute.data : attribute;
+    if (attributes.sendOnChange && list.usage === THREE.DynamicDrawUsage && list.version > 0 && attributes.has(list) && attributes.get(list).version >= list.version) return undefined;
+    return update(attribute, ...rest);
+  };
+  attributes.sendOnChange = true;
+}
+
+/**
+ * NEAR THINGS FIRST.
+ *
+ * What is hidden behind something already drawn costs next to nothing, so solid things go from near to far. three orders them by where the middle of
+ * each lands on the screen's depth, and that is no order for a world joined into large pieces: the middle of the building beside the player is often
+ * behind them, where the division by depth turns it round and it was drawn last, after everything it hides had been shaded. Ordered by the plain
+ * distance to its middle instead; only the order changes, never the picture. What is see-through keeps three's order, which its blending needs.
+ */
+const _nearEye = new THREE.Vector3(), _nearMid = new THREE.Vector3();
+export function installNearFirst(renderer) {
+  const p = renderer?.drawingPipeline;
+  if (!p?.pushRenderItem || !p.begin || p.nearFirst) return;
+  const begin = p.begin.bind(p), push = p.pushRenderItem.bind(p);
+  p.begin = (camera, ...rest) => { _nearEye.setFromMatrixPosition(camera.matrixWorld); return begin(camera, ...rest); };
+  p.pushRenderItem = (list, object, geometry, material, groupOrder, z, ...rest) => {
+    const ball = (object.isInstancedMesh && object.boundingSphere) || geometry?.boundingSphere;
+    if (p.nearFirst && ball && !material.transparent && !(material.transmission > 0)) z = _nearMid.copy(ball.center).applyMatrix4(object.matrixWorld).distanceTo(_nearEye);
+    return push(list, object, geometry, material, groupOrder, z, ...rest);
+  };
+  p.nearFirst = true;
+}
+
+/**
  * KEEP A BACKGROUND COMPILE FROM STEALING THE SCREEN.
  *
  * Since r18x, `compileAsync` builds in slices spread over later frames. Around each slice it binds the target the
@@ -434,6 +476,8 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
   const nodes = renderer?._nodes, pipelines = renderer?._pipelines, objects = renderer?._objects, backend = renderer?.backend;
   if (!nodes || !pipelines || !objects || !backend || renderer.userData.smooth) return renderer?.userData?.smooth || null;
   keepLinkingPrograms(backend);
+  installNearFirst(renderer);
+  installSendOnChange(renderer);
   const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
   renderer.userData.smooth = st;
 
@@ -560,9 +604,9 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
         if (pipelines.get(ro).pipeline === undefined) {
           const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
           if (!built) {
-            if (st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) { st.deferred++; return; }
+            if (st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) { st.deferred++; st.onHeld?.(object, material); return; }
           } else if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT && !hasCachedPipeline(ro)) {
-            st.deferred++;
+            st.deferred++; st.onHeld?.(object, material);
             return;
           }
         }
@@ -632,6 +676,8 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  * for the screen (other targets, the occlusion context). Built for the pass by default; `{ screen: true }` builds
  * what a plain draw to the screen uses (the voyage draws the world and the ship that way on the way down).
  *
+ * `{ into: mirror }` builds for a mirror's picture (gpu/mirror.js), which is a third build.
+ *
  * ONE SLICE AT A TIME, ONE WARM-UP AT A TIME. Each `compileAsync` keeps up to 16 GPU pipelines compiling at once.
  * Started side by side (every slice of a world at once, plus the ship's shell and each crew body), a world had 18
  * compiles and 40 pipelines in flight together: the browser's GPU process took every core and the whole computer
@@ -669,13 +715,27 @@ export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   const q = getWarmQueue(renderer);
   return new Promise((resolve) => {
     const item = { renderer, scene, camera, root, opts, resolve };
-    if (opts.priority) q.items.unshift(item);
+    // What the player is waiting for goes ahead of the rest, in the order it was asked for.
+    if (opts.priority) q.items.splice(q.items.filter(i => i.opts.priority).length, 0, item);
     else q.items.push(item);
     pumpWarmQueue(q);
   });
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { slice = 16, screen = false, hidden = false } = {}) {
+/**
+ * A world still building its last corners in the background is hundreds of objects long, and a bench asked for
+ * meanwhile used to wait behind all of them. Between two slices the long one stands aside for it.
+ */
+async function letPriorityPass(renderer) {
+  const { items } = getWarmQueue(renderer);
+  while (items[0]?.opts.priority) {
+    const it = items.shift();
+    await warmCompileNow(it.renderer, it.scene, it.camera, it.root, it.opts).catch(() => {});
+    it.resolve();
+  }
+}
+
+async function warmCompileNow(renderer, scene, camera, root, { slice = 16, screen = false, hidden = false, priority = false, into = null } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -684,10 +744,15 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
   while (host.parent) host = host.parent;
   const borrowed = host !== scene && !root.parent ? root : null;
   if (host !== scene && !borrowed) return renderer.compileAsync(root, camera, scene).catch(() => {});
+  // The world's own air and roof shade go into a material's shader. A world gives them to what came late (a bench, a body) every tenth frame, which
+  // threw away the shader built here a moment before and left the thing missing while it was built again: they go on first.
+  if (!borrowed) scene.userData.dressLate?.(root);
 
   // What to build: drawn objects under root whose own chain up to root is visible.
   const targets = [];
+  const left = new Set(into?.hide().concat(scene.userData.offMirror?.table) || []); // what a mirror never shows (gpu/mirror.js)
   const walk = (o) => {
+    if (left.has(o)) return;
     if (!o.visible && o !== root && !hidden) return;
     if (isDrawn(o)) targets.push(o);
     for (const c of o.children) walk(c);
@@ -702,11 +767,13 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
   // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
   // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
   renderer.getDrawingBufferSize?.(_warmSize);
-  const usePost = !screen && Boolean(renderer.userData?.enterPostPass);
-  const groups = [targets];
+  const usePost = !screen && !into && Boolean(renderer.userData?.enterPostPass);
+  // What dissolves into another copy (dissolve.js) wears a second material for that moment: built after the rest.
+  const groups = [targets, targets.filter(o => o.userData.willFade)];
 
   for (const group of groups) {
     for (let i = 0; i < group.length; i += slice) {
+      if (scene.userData.takenDown) return;
       const batch = group.slice(i, i + slice);
       const keep = new Set();
       for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
@@ -723,9 +790,13 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
       // `hidden`: what is hidden now (a lead's item, a symptom, a part that shows later) is built as well, shown just
       // for the projection, so it does not build in the frame it first appears.
       if (hidden) for (const o of keep) if (!o.visible) { o.visible = true; shownNow.push(o); }
+      // A thing drawn from a list (trees, grass) may have nobody on its list yet: built as if it had one.
+      const empty = batch.filter(o => o.isInstancedMesh && o.count === 0);
+      for (const o of empty) o.count = 1;
       for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
+      const undress = group === targets ? null : warmDressed(batch);
       // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
-      const leavePass = (usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
+      const leavePass = (into ? into.enter(renderer) : usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
       let done;
       try {
         done = renderer.compileAsync(scene, camera).catch(() => {});
@@ -746,10 +817,13 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 16, scree
         for (const o of hiddenNow) o.visible = true;
         for (const o of shownNow) o.visible = false;
         for (const o of culled) o.frustumCulled = true;
+        for (const o of empty) o.count = 0;
+        undress?.();
         root.visible = rootWasVisible;
         if (borrowed) scene.remove(borrowed);
       }
       await done;
+      if (!priority) await letPriorityPass(renderer);
       if (i + slice < group.length) await new Promise(r => setTimeout(r, 0));
     }
   }

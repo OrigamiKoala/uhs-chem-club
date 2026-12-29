@@ -4,6 +4,7 @@
  */
 import { land } from './terrace-plan.js';
 import { wild, gully } from './hill-plan.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 /** The square the grid covers (metres about the origin), its cells a side, and the heights its 16 bits run between. */
 export const HALF = 430;
@@ -11,7 +12,7 @@ const N = 600, LO = -64, HI = 128;
 let grid = null;
 
 export function prepareLand(url) {
-  return fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { if (b?.byteLength === N * N * 2) grid = new Uint16Array(b); }).catch(() => {});
+  return fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { if (b?.byteLength === N * N * 2) grid = new Uint16Array(b); }).catch(() => {});
 }
 
 function gridHeight(x, z) {

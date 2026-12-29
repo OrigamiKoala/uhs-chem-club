@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import {
-  Fn, If, Loop, float, vec2, vec3, vec4, uniform, uniformArray, texture, positionWorld, cameraPosition, cameraViewMatrix, normalize, dot, max, abs, pow,
+  Fn, If, Loop, float, vec2, vec3, vec4, uniform, uniformArray, renderGroup, texture, positionWorld, cameraPosition, cameraViewMatrix, normalize, dot, max, abs, pow,
   smoothstep, mix, clamp, fract, sin, select, all, greaterThanEqual, lessThanEqual
 } from 'three/tsl';
 import { wardrobe } from '../scan/skin.js';
@@ -37,7 +37,7 @@ export const wearSkin = wardrobe({ key: 'mw-skin', picture, metres: SKIN_METRES,
 
 const SHELTERS = 24;
 const shelter = Array.from({ length: SHELTERS * 2 }, (_, i) => (i < SHELTERS ? new THREE.Vector4(1e6, 1e6, 1e6, 0) : new THREE.Vector4(-1e6, -1e6, -1e6, 0)));
-const shelterU = uniformArray(shelter, 'vec4');
+const shelterU = uniformArray(shelter, 'vec4').setGroup(renderGroup);
 /** The air under every roof, as boxes `{ min, max }`: no snow falls in them. */
 export function setShelter(boxes) {
   if (boxes.length > SHELTERS) throw new Error(`${boxes.length} shelters; the snow knows ${SHELTERS}`);

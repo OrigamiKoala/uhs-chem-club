@@ -292,14 +292,12 @@ export class Table3D extends BenchViewer3D {
     if (opts.stageIndex != null) this.stageIndex = opts.stageIndex;
     this.state = state;
     const key = this.boardSignature(state);
-    const rebuilt = key !== this.boardKey;
+    const rebuilt = key !== this.boardKey || (stageChanged && !first);
     if (rebuilt) {
       this.boardKey = key;
       this.map = plateMap(state.bounds);
+      this.setAside();
       this.buildBoard();
-      // A different table is different pieces, whatever ids they share with the last one: build them afresh.
-      for (const e of this.entries.values()) { this.pieceRoot.remove(e.group); this.freeGroup(e.group); }
-      this.entries.clear();
     }
     for (const id of Object.keys(this.shown)) if (!state.pieces[id]) delete this.shown[id];
     for (const p of Object.values(state.pieces)) {
@@ -323,6 +321,7 @@ export class Table3D extends BenchViewer3D {
 
     // A fight's foe stands in the table's corner pad: it moves with the board it stands on.
     if (rebuilt && this.foes?.enc) this.foes.dirty = true;
+    if (rebuilt) this.showWhole();
 
     // The stage's table is the part of the plate in use: frame that (what is on it, and room to work), not the whole mat. A fight's foe
     // stands in the table's top corner (`FOE_PAD`), so that corner is in use too, and the body rises above the table's far edge there.
@@ -343,6 +342,7 @@ export class Table3D extends BenchViewer3D {
       zones.push({ x0: pa.x, x1: pb.x, z0: pa.z - FOE_HEADROOM_M, z1: pa.z });
       void pb;
     }
+    this.whenShown(() => {
     this.leanZones = zones;
     // A table with the instrument near and the options far is looked at more from above (`LEAN.nearPitchDeg`).
     this.leanPitchDeg = state.near ? LEAN.nearPitchDeg : undefined;
@@ -350,7 +350,50 @@ export class Table3D extends BenchViewer3D {
       // A table stood in a boss's arena flies in from the player's standing view, where the boss is in the glass, rather than cutting to the plate.
       this.leanIn({ instant: !(first && this.arenaFight), zones });
     }
+    });
   }
+
+  /**
+   * A NEW TABLE IS SEEN WHOLE OR NOT AT ALL. A stage's table used to be taken off the plate and the next one built there in view: its trays, then its
+   * pieces, came up over the next ten frames as their shaders were built. Now the last table stays where it is (`setAside`) while the new one is made
+   * out of sight, its shaders built and its pictures sent (the stage's `warmBench`); then the two change places in one frame, and the camera with them.
+   * A different table is different pieces, whatever ids they share with the last one, so nothing is carried over.
+   */
+  setAside() {
+    const old = { roots: [this.fixtureRoot, this.pieceRoot, this.joinRoot], textures: [this.ground?.tex, this.sheet?.tex] };
+    // A table that was never shown is not kept: the one before it still stands.
+    if (this.coming || !this.leaving) { if (this.coming) this.putAway(old); else this.leaving = old; } else this.putAway(old);
+    this.ground = this.sheet = null;
+    this.entries.clear();
+    this.swarms?.clear();
+    this.joinRods = [];
+    [this.fixtureRoot, this.pieceRoot, this.joinRoot] = ['fixtures', 'pieces', 'joins'].map(n => { const g = new THREE.Group(); g.name = `tabletop-${n}`; return g; });
+    this.table.add(this.fixtureRoot, this.joinRoot, this.pieceRoot);
+  }
+
+  /** Free a table that has been taken off the plate. */
+  putAway(old) {
+    for (const g of old.roots) this.freeGroup(g);
+    for (const t of old.textures) t?.dispose();
+  }
+
+  showWhole() {
+    const done = benchHost().warm?.(this, () => [this.fixtureRoot, this.joinRoot, this.pieceRoot]);
+    const coming = this.coming = done ? {} : null;
+    if (!coming) { this.changeOver(); return; }
+    for (const g of [this.fixtureRoot, this.joinRoot, this.pieceRoot]) g.visible = false;
+    this.whole = done.then(() => { if (this.coming === coming && !this.disposed) this.changeOver(); });
+  }
+
+  changeOver() {
+    this.coming = null;
+    for (const g of [this.fixtureRoot, this.joinRoot, this.pieceRoot]) g.visible = true;
+    if (this.leaving) { this.putAway(this.leaving); this.leaving = null; }
+    const then = this.onShown; this.onShown = null; then?.();
+  }
+
+  /** Do `fn` when the table being made is on the plate: now, if it is. */
+  whenShown(fn) { if (this.coming) this.onShown = fn; else fn(); }
 
   /** What the board's furniture is, so a changed stage rebuilds it and a move does not. */
   boardSignature(state) {
@@ -371,12 +414,6 @@ export class Table3D extends BenchViewer3D {
   /* ---------------- the board ---------------- */
 
   buildBoard() {
-    this.ground?.tex.dispose();
-    this.sheet?.tex.dispose();
-    this.freeGroup(this.fixtureRoot);
-    this.fixtureRoot = new THREE.Group();
-    this.fixtureRoot.name = 'tabletop-fixtures';
-    this.table.add(this.fixtureRoot);
     if (this.hit) { this.freeGroup(this.hit); this.hit = null; }
     this.unGrab?.();
 
@@ -614,6 +651,8 @@ export class Table3D extends BenchViewer3D {
     this.unGrab = this.addGrabbable({
       object: this.hit,
       accepts: (rc, e) => {
+        // Nothing is taken hold of on a table that is not on the plate yet.
+        if (this.coming) return false;
         const u = this.unitsAtRay(rc.ray);
         if (!u) return false;
         if (this.gestures.wouldGrab(u)) return true;
@@ -1382,6 +1421,7 @@ export class Table3D extends BenchViewer3D {
     this.freeGroup(this.joinRoot);
     this.joinRoot = new THREE.Group();
     this.joinRoot.name = 'tabletop-joins';
+    this.joinRoot.visible = !this.coming;
     this.table.add(this.joinRoot);
     this.joinRods = [];
     // For the atom/mass kits, connect the centers of the 2D base plates with thick flat lines instead of elevated center cylinders.
@@ -1860,6 +1900,8 @@ export class Table3D extends BenchViewer3D {
     this.sheet?.tex.dispose();
     for (const t of this.plaques.values()) t.dispose();
     this.plaques.clear();
+    if (this.leaving) { this.putAway(this.leaving); this.leaving = null; }
+    this.coming = this.onShown = null;
     this.freeGroup(this.table);
     this.entries.clear();
     for (const m of Object.values(this.kitMats || {})) m.dispose?.();

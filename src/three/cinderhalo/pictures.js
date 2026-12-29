@@ -4,6 +4,7 @@
  */
 
 import { pictureStore, plain } from '../scan/store.js';
+import { realPicture } from '../scan/shared-pictures.js';
 import { pieceStore } from '../scan/pieces.js';
 import { kit, thin } from '../lib/lite.js';
 import PROPS from '../world-data/cinderhalo-props.json' with { type: 'json' };
@@ -38,8 +39,8 @@ export const { picture, fetchSkins, prepare } = pictureStore({
   },
   url: (name, small) => {
     // The refinery's aluminium jacketing, for lagged pipe.
-    if (name.startsWith('quicklight:')) return `/textures/quicklight/real/${small ? 'small/' : ''}${name.slice(11)}.jpg`;
-    return `${REAL}/${small ? 'small/' : ''}${name}.jpg`;
+    if (name.startsWith('quicklight:')) return realPicture('quicklight', name.slice(11), small);
+    return realPicture('cinderhalo', name, small);
   },
   pieces: () => [shapes.preparePieces(`${REAL}/props.bin`)]
 });

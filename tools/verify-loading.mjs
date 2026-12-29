@@ -35,7 +35,7 @@ const LEDGER = {
   'src/screens/learn-quest.js': [4, 'route render: router plate; bench module held with holdLoading'],
   'src/learn/fight/lab/lab.js': [1, 'a page of its own for the dev server (lab.html); no route opens it and the build leaves it out'],
   'src/three/voyage.js': [1, '_prepare: reached from router onLaunch (runWithLoading) or the queued request (runWithLoading)'],
-  'src/three/stage.js': [18, 'enter*Scene bodies call worldFor; builtWorld only reads; _setupWebGL at boot (boot plate) and on 3D On (runWithLoading)']
+  'src/three/stage.js': [17, 'enter*Scene bodies call worldFor; builtWorld only reads; _setupWebGL at boot (boot plate) and on 3D On (runWithLoading)']
 };
 
 function walk(dir, out = []) {

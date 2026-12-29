@@ -6,13 +6,14 @@
  */
 
 import * as THREE from 'three';
+import { unpacked } from '../../shared/packed-file.js';
 
 export function pieceStore(man, fileOf = () => 'props') {
   const bins = {};
 
   /** Fetch a file of shapes. Resolves either way. */
   function preparePieces(url, file = 'props') {
-    return fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { bins[file] = b; }).catch(() => {});
+    return fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { bins[file] = b; }).catch(() => {});
   }
 
   function pieceGeometry(name) {

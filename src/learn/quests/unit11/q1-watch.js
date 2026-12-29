@@ -11,7 +11,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  rateTable, kvesselFixture, rateLeadFixture, choiceFixture, pickable, stmt
+  rateTable, kvesselFixture, rateLeadFixture, pickable, stmt
 } from '../../table/kits/rate.js';
 
 export const meta = { stageCount: 7 };
@@ -35,9 +35,9 @@ const GUESS_LABELS = {
   later: 'It starts later'
 };
 
-// Stage 2: both end at 0.40 mol/L; Vessel 2 reaches it much faster (k = 0.25 vs 0.08).
-const V1 = { order: 1, k: 0.13, a0: 0.40, tMax: 30 };
-const V2 = { order: 1, k: 0.25, a0: 0.40, tMax: 30 };
+// Stage 2: both end at 0.40 mol/L; Vessel 2 reaches it much faster (k = 0.32 vs 0.06).
+const V1 = { order: 1, k: 0.06, a0: 0.40, tMax: 30, play: 10 };
+const V2 = { order: 1, k: 0.32, a0: 0.40, tMax: 30, play: 10 };
 
 // Stage 3: average rate over first 10 s: 0.60 -> 0.20 mol/L => 0.040 mol/(L·s).
 const AVG_RATE = 0.04;
@@ -46,10 +46,10 @@ const AVG_RATE = 0.04;
 const CHANGE_OPTIONS = ['Baseline', 'More A', 'Hotter', 'Powdered solid', 'Larger vessel'];
 const CHANGE_PRESETS = [
   { k: 0.08, a0: 0.40 },
-  { k: 0.08, a0: 0.70, moreParticles: true },
-  { k: 0.16, a0: 0.40, hot: true },
-  { k: 0.18, a0: 0.40, powder: true },
-  { k: 0.04, a0: 0.25, bigger: true }
+  { k: 0.13, a0: 0.70, moreParticles: true },
+  { k: 0.20, a0: 0.40, hot: true },
+  { k: 0.22, a0: 0.40, powder: true },
+  { k: 0.035, a0: 0.25, bigger: true }
 ];
 
 export const STAGES = [
@@ -106,7 +106,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'rate-count',
-      body: 'Reaction rate is how much product appears each second. It is measured in moles per liter per second: $\\dfrac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.'
+      body: 'Reaction rate is how much product appears each second, measured in $\\dfrac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$. Press Run to watch both vessels react side by side.'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -118,26 +118,25 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        pickable(kvesselFixture('v1', { x: 34, y: 32 }, { ...V1, title: 'Vessel 1', w: 60, h: 56 }), 1, 'pick'),
-        pickable(kvesselFixture('v2', { x: 98, y: 32 }, { ...V2, title: 'Vessel 2', w: 60, h: 56 }), 2, 'pick'),
-        choiceFixture('pick', 'Higher rate', { x: 66, y: 69 }, { options: ['Vessel 1', 'Vessel 2', ' '], w: 56 })
+        pickable(kvesselFixture('v1', { x: 33, y: 35 }, { ...V1, title: 'Vessel 1', w: 60, h: 64, syncWith: 'v2', pickOptions: ['Vessel 1', 'Vessel 2', ' '] }), 1, 'v1', 'picked'),
+        pickable(kvesselFixture('v2', { x: 97, y: 35 }, { ...V2, title: 'Vessel 2', w: 60, h: 64, syncWith: 'v1' }), 2, 'v1', 'picked')
       ],
       zones: {}
-    }, { w: 132, h: 78 }),
+    }, { w: 130, h: 74 }),
     hints: [
-      'Look at the two product curves after running both vessels.',
-      'Compare how steeply the two product curves climb.',
+      'Press Run to watch both vessels react at the same time.',
+      'Compare how quickly the orange reactant turns into blue product, and how steeply each curve climbs.',
       'Both reach the same final amount, so look for the one that gets there sooner.'
     ],
     check(state) {
       const t = state.table;
       if (!t.fixtures.v1.props.ran || !t.fixtures.v2.props.ran) {
-        return { ok: false, notYet: true, msg: 'Press "Run" on both Vessel 1 and Vessel 2 first.' };
+        return { ok: false, notYet: true, msg: 'Press "Run" to watch both vessels react first.' };
       }
-      const pick = Math.round(t.fixtures.pick.dials.value.value);
+      const pick = Math.round(t.fixtures.v1.dials.picked.value);
       if (pick === 3) return { ok: false, notYet: true, msg: 'Tap the vessel with the higher reaction rate.' };
       if (pick === 1) {
-        return { ok: false, msg: 'Compare the two curves: one vessel reaches $0.40\\,\\frac{\\text{mol}}{\\text{L}}$ much earlier with a steeper climb.' };
+        return { ok: false, msg: 'Watch both vessels race: one finishes much sooner and climbs to $0.40\\,\\frac{\\text{mol}}{\\text{L}}$ more steeply.' };
       }
       return { ok: true };
     },
@@ -254,7 +253,7 @@ export const STAGES = [
           a0: 0.80,
           tMax: 30,
           mode: 'reactant',
-          tally: true,
+          rule: 'pair',
           w: 108,
           h: 62,
           tapZones: [
@@ -283,7 +282,7 @@ export const STAGES = [
     reward: {
       log: 'Fastest at 0-5 s where most reactant remains.',
       title: 'Rate Over Time',
-      body: 'The curve is steepest at the start, when the most reactant is present. As reactant gets used up, the curve flattens and the reaction slows down.',
+      body: 'The curve is steepest at the start when reactant particles are crowded and collide often. As reactants get used up, fewer remain, so they are less likely to meet and take longer on average to react.',
       model: { type: 'quicklight-scene', scene: 'thinning' }
     }
   },
@@ -295,15 +294,15 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'twice', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Each particle in this vessel is one A or one B. The counts under the vessel say how many A have been used and how many B made so far.'
+      body: 'Every time the reaction happens once, 2 orange A particles join into 1 blue B particle. Think of how many times the reaction happens each second (the rate of reaction), then how fast each substance is used or made.'
     },
-    prompt: 'For $\\ce{2 A -> B}$, how fast is A used up compared to how fast B forms?',
+    prompt: 'For the reaction $\\ce{2 A -> B}$, what is the ratio between the rate of consumption of A and rate of production of B?',
     widget,
     table: rateTable({
       pieces: [
-        stmt('same', 'The same', { x: 20, y: 75 }),
-        stmt('twice', 'Twice as fast', { x: 56, y: 75 }),
-        stmt('half', 'Half as fast', { x: 92, y: 75 })
+        stmt('same', '1 : 1', { x: 20, y: 75 }),
+        stmt('twice', '2 : 1', { x: 56, y: 75 }),
+        stmt('half', '1 : 2', { x: 92, y: 75 })
       ],
       fixtures: [
         kvesselFixture('v1', { x: 74, y: 35 }, {
@@ -315,7 +314,6 @@ export const STAGES = [
           tMax: 30,
           stoich: { a: 2, b: 1 },
           mode: 'both',
-          showCounts: true,
           w: 120,
           h: 64
         })
@@ -325,24 +323,24 @@ export const STAGES = [
       }
     }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Look at the counts of A used and B formed underneath the vessel.',
-      'Compare how many A particles disappear for each B particle that appears.',
-      'The numbers in $\\ce{2 A -> B}$ tell you how many A are consumed for every B made.'
+      'Watch the particles in the vessel and the two curves on the graph as A turns into B.',
+      'Every time the reaction happens once, compare how many A are consumed and how many B are produced.',
+      'If the reaction happens once each second, 2 A are consumed for every 1 B produced.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
-        return { ok: false, notYet: true, msg: 'Press "Run" to watch the particle counts first.' };
+        return { ok: false, notYet: true, msg: 'Press "Run" to watch A turn into B first.' };
       }
       const p = Object.values(state.table.pieces).find(x => x.zone === 'slot:ans');
       if (!p) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (p.id === 'same') return { ok: false, msg: 'Compare the two counts: more A is used up than B is formed.' };
-      if (p.id === 'half') return { ok: false, msg: 'The counts show more A used than B formed in the same time, so A disappears faster.' };
+      if (p.id === 'same') return { ok: false, msg: 'Compare the two curves: A drops faster than B climbs, so their rates are not 1 : 1.' };
+      if (p.id === 'half') return { ok: false, msg: 'A drops faster than B climbs, so the consumption of A is the larger number in the ratio.' };
       return { ok: true };
     },
     reward: {
-      log: 'For $\\ce{2 A -> B}$, A is consumed twice as fast as B forms.',
+      log: 'For $\\ce{2 A -> B}$, A is consumed twice as fast as B forms (2 : 1).',
       title: 'Stoichiometry and Rate',
-      body: 'Two A particles are used for every B formed, so A disappears twice as fast as B appears.',
+      body: 'Each time the reaction runs once, 2 A are consumed and 1 B is produced. So A is consumed twice as fast as B is produced — a 2 : 1 ratio.',
       model: { type: 'quicklight-scene', scene: 'two-for-one' }
     }
   },
@@ -371,7 +369,6 @@ export const STAGES = [
           w: 62,
           h: 72,
           baseline: { order: 1, k: 0.08, a0: 0.40 },
-          tally: true,
           play: 10,
           changeDial: {
             label: 'Change',
@@ -388,13 +385,13 @@ export const STAGES = [
       }
     }, { w: 144, h: 82, recorder: { at: { x: 85, y: 76 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Compare each setting\'s curve against the dashed baseline curve on the graph.',
+      'Tap each change above the vessel and watch how fast the particles react and how the curve compares with the dashed baseline.',
       'Check which settings climb steeper than the baseline and which climb flatter.',
       'A steeper curve than the baseline means a faster reaction; a flatter curve means a slower one.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
-        return { ok: false, notYet: true, msg: 'Press "Run" on the vessel to compare against the dashed baseline first.' };
+        return { ok: false, notYet: true, msg: 'Tap a change above the vessel (or press "Run") to compare against the dashed baseline first.' };
       }
       const pieces = Object.values(state.table.pieces);
       const placed = pieces.filter(p => p.zone && p.zone.startsWith('tray:'));
@@ -426,14 +423,13 @@ export const STAGES = [
     title: 'Rate of Each Substance',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each substance is used or made at a speed set by its coefficient, the number in front of it in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
+      body: 'Each time a reaction happens once, it uses and makes the exact numbers shown in the equation. First find how fast the reaction itself is running, then multiply to find how fast each substance is made.',
       worked: {
-        find: 'how fast B forms in $\\ce{2 A -> B}$ while A is used at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
+        find: 'how fast B is produced in $\\ce{2 A -> B}$ while A is consumed at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
         steps: [
-          { tex: '\\frac{\\text{rate of B}}{\\text{rate of A}} = \\frac{\\text{coefficient of B}}{\\text{coefficient of A}}', say: 'The equation says how many of each are used and made together, so their speeds keep the same ratio.' },
-          { tex: '\\frac{\\text{rate of B}}{\\hl{0.040}} = \\frac{\\hl{1}}{\\hl{2}}', say: 'Two A make one B. Put in the rate of A.' },
-          { tex: '\\text{rate of B} = \\hl{0.040 \\times \\tfrac{1}{2}}', say: 'Multiply both sides by 0.040 to get the rate of B by itself.' },
-          { tex: '\\text{rate of B} = \\hl{0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'B forms at half the speed A is used.' }
+          { tex: '\\ce{2 A -> 1 B}', say: 'Each time the reaction happens once, 2 A are consumed and 1 B is produced.' },
+          { tex: '\\text{rate of reaction} = \\frac{\\hl{0.040}}{\\hl{2}} = \\hl{0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Since 2 A are used each time, divide by 2 to find how fast the reaction itself runs.' },
+          { tex: '\\text{rate of B} = \\hl{1} \\times \\hl{0.020} = \\hl{0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Each reaction makes 1 B, so multiply by 1 to get how fast B is produced.' }
         ]
       }
     },
@@ -453,7 +449,6 @@ export const STAGES = [
           stoich: { a: 3, b: 2 },
           speciesLabels: { a: 'H₂', b: 'NH₃' },
           mode: 'both',
-          showCounts: true,
           w: 108,
           h: 62
         })
@@ -461,32 +456,31 @@ export const STAGES = [
       zones: {}
     }, { w: 116, h: 70 }),
     hints: [
-      'Look at the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed underneath the vessel.',
-      'For every 3 $\\ce{H2}$ used, only 2 $\\ce{NH3}$ form.',
-      'Compare the numbers in front of $\\ce{H2}$ and $\\ce{NH3}$ in the equation: they set how the two speeds compare.'
+      'In $\\ce{N2 + 3 H2 -> 2 NH3}$, each time the reaction happens once, 3 $\\ce{H2}$ are consumed and 2 $\\ce{NH3}$ are produced.',
+      'First divide the rate of $\\ce{H2}$ by 3 to find the rate of the reaction itself.',
+      'Then multiply that reaction rate by 2, since each reaction produces 2 $\\ce{NH3}$.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
-        return { ok: false, notYet: true, msg: 'Press "Run" to see the counts first.' };
+        return { ok: false, notYet: true, msg: 'Press "Run" to watch $\\ce{H2}$ turn into $\\ce{NH3}$ first.' };
       }
       const val = entryNumber(state.table, 'rate_b');
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       if (Math.abs(val - 0.04) <= 0.0015) return { ok: true };
       if (Math.abs(val - 0.06) <= 0.0015) return { ok: false, msg: 'Fewer $\\ce{NH3}$ form than $\\ce{H2}$ are used, so their rates cannot be equal.' };
       if (val > 0.06) return { ok: false, msg: '$\\ce{NH3}$ forms more slowly than $\\ce{H2}$ is used, so the rate must be below $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
-      return { ok: false, msg: 'Use the equation ratio: 2 $\\ce{NH3}$ form for every 3 $\\ce{H2}$ used.' };
+      return { ok: false, msg: 'First divide 0.060 by 3 to find the rate of reaction, then multiply by 2 for $\\ce{NH3}$.' };
     },
     reward: {
-      log: '$\\ce{NH3}$ forms at $0.060 \\times \\frac{2}{3} = 0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
+      log: '$\\ce{NH3}$ forms at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ (reaction rate $0.020 \\times 2$).',
       title: 'Rates and Coefficients',
-      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
+      body: 'Consuming $\\ce{H2}$ at 0.060 means the reaction runs at $0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$. Each reaction makes 2 $\\ce{NH3}$, so $\\ce{NH3}$ is produced at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       math: {
-        find: 'how fast $\\ce{NH3}$ forms while $\\ce{H2}$ is used at $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
+        find: 'how fast $\\ce{NH3}$ is produced while $\\ce{H2}$ is consumed at $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
         steps: [
-          { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\text{rate of }\\ce{H2}} = \\frac{\\text{coefficient of }\\ce{NH3}}{\\text{coefficient of }\\ce{H2}}', say: 'Same rule as the example: the speeds keep the ratio of the coefficients.' },
-          { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\hl{0.060}} = \\frac{\\hl{2}}{\\hl{3}}', say: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, every 3 $\\ce{H2}$ used make 2 $\\ce{NH3}$.' },
-          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.060 \\times \\tfrac{2}{3}}', say: 'Multiply both sides by 0.060.' },
-          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Two thirds of 0.060.' }
+          { tex: '\\ce{N2 + 3 H2 -> 2 NH3}', say: 'Each time the reaction happens once, 3 $\\ce{H2}$ are consumed and 2 $\\ce{NH3}$ are produced.' },
+          { tex: '\\text{rate of reaction} = \\frac{\\hl{0.060}}{\\hl{3}} = \\hl{0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Divide by 3 to find how fast the reaction itself is running.' },
+          { tex: '\\text{rate of }\\ce{NH3} = \\hl{2} \\times \\hl{0.020} = \\hl{0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Multiply by 2 because each reaction produces 2 $\\ce{NH3}$.' }
         ]
       }
     }
@@ -505,7 +499,7 @@ const runFx = fixture => ({ run: { fixture } });
 
 export const SOLUTIONS = [
   [put('steeper', 'slot:guess')],
-  [runFx('v1'), runFx('v2'), dial('pick', 'value', 2)],
+  [runFx('v1'), dial('v1', 'picked', 2)],
   [runFx('v1'), { type: { entry: 'rate', value: '0.04' } }],
   [runFx('v1'), dial('v1', 'zone', 1)],
   [runFx('v1'), put('twice', 'slot:ans')],
@@ -515,7 +509,7 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [],
-  [runFx('v1'), runFx('v2'), dial('pick', 'value', 1)],
+  [runFx('v1'), dial('v1', 'picked', 1)],
   [runFx('v1'), { type: { entry: 'rate', value: '0.40' } }],
   [runFx('v1'), dial('v1', 'zone', 3)],
   [runFx('v1'), put('same', 'slot:ans')],

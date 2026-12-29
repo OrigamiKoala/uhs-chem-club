@@ -45,6 +45,7 @@ import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { fadeTo, willFade } from './dissolve.js';
 
 /** What the world must have in hand before it is built (`stage.loadWorld` waits for it). */
 export { prepare };
@@ -628,11 +629,12 @@ export class LanternfallWorld {
     const both = this.plan.volumeAt(p.x, p.z)?.room;
     if ((both?.id || both) === 'room-6') by.set('room-5', 2); else by.set('room-6', by.get('room-5'));
     for (const q of this.interiors) {
+      if (!q.marked) { q.marked = true; for (const o of [...q.inside, ...q.gear]) willFade(o); }
       const on = by.get(q.room.id);
       if (on === q.on) continue;
       q.on = on;
-      for (const o of q.inside) o.visible = on > 0;
-      for (const o of q.gear) o.visible = on > 1;
+      for (const o of q.inside) fadeTo(o, on > 0);
+      for (const o of q.gear) fadeTo(o, on > 1);
     }
   }
 

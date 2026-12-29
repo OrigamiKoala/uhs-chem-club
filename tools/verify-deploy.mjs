@@ -2,13 +2,19 @@
 /**
  * verify-deploy.mjs — Ensures the Vercel deployment and Vite build never load
  * or ship repository-only files (docs/, archive/, scratch/, tools/, apps-script/,
- * license markdown, .DS_Store) while keeping them tracked in git, and verifies
- * the custom 404 entry stays decoupled from the main app bundle.
+ * license markdown, .DS_Store) while keeping them tracked in git, verifies
+ * the custom 404 entry stays decoupled from the main app bundle, and holds what
+ * keeps the site small (`build/slim.mjs`): no file stored twice, shapes packed
+ * and read through `unpacked`, light maps as lossless WebP, one format of each font.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { NOT_SERVED, packBytes } from '../build/slim.mjs';
+import { MAGIC, unpack } from '../src/shared/packed-file.js';
+import { SHARED, realPicture } from '../src/three/scan/shared-pictures.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let failures = 0;
@@ -129,6 +135,48 @@ if (fs.existsSync(distDir)) {
     fs.existsSync(path.join(distDir, '404.html')) && fs.existsSync(path.join(distDir, 'index.html')));
   check('dist/ contains zero docs, archive, .DS_Store, .md, .pdf, or LICENSE files',
     badFiles.length === 0, badFiles.slice(0, 10).join(', '));
+}
+
+/* ---- 6. The size of the site ---- */
+{
+  const walk = dir => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])) : []);
+  const pub = path.join(root, 'public'), files = walk(pub).filter(f => path.basename(f) !== '.DS_Store'), rel = f => path.relative(pub, f);
+  const bySize = Map.groupBy(files, f => fs.statSync(f).size), same = [];
+  for (const [size, group] of bySize) {
+    if (!size || group.length < 2) continue;
+    for (const twins of Map.groupBy(group, f => createHash('sha1').update(fs.readFileSync(f)).digest('hex')).values()) if (twins.length > 1) same.push(twins.map(rel).join(' = '));
+  }
+  check('no file is stored twice under public/', same.length === 0, `${same.join('; ')}: keep one, and name its home in src/three/scan/shared-pictures.js`);
+  const lost = Object.entries(SHARED).flatMap(([w, names]) => Object.keys(names).flatMap(n => [false, true].map(small => realPicture(w, n, small)))).filter(u => !fs.existsSync(path.join(pub, u)));
+  check('every shared picture is where its worlds look for it', lost.length === 0, lost.join(', '));
+  const stale = NOT_SERVED.filter(f => !fs.existsSync(path.join(pub, f)));
+  check('build/slim.mjs leaves out only files that exist', stale.length === 0, `take off NOT_SERVED: ${stale.join(', ')}`);
+  const pngs = files.map(rel).filter(f => /^lightmaps\/.*\.png$/.test(f));
+  check('light maps are lossless WebP', pngs.length === 0, pngs.join(', '));
+
+  const js = walk(path.join(root, 'src')).filter(f => f.endsWith('.js')), OWN = new Set(['src/shared/packed-file.js', 'src/three/ship/light.js']);
+  const raw = js.filter(f => !OWN.has(path.relative(root, f)) && /\.arrayBuffer\(\)|loadAsync\([^)]*glb|FileLoader\(/.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(root, f));
+  check('shape files are read through unpacked() (src/shared/packed-file.js)', raw.length === 0, raw.join(', '));
+  const whole = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), shapes = files.filter(f => /\.(bin|glb)$/.test(f)).sort((a, b) => fs.statSync(a).size - fs.statSync(b).size);
+  const wrong = [];
+  // (The two files left plain in dist/, the ship's light and the stars, are dense already.) The smallest of each kind of file, and lengths that do not fill a block or a row.
+  const trials = [...new Map(shapes.map(f => [path.basename(f), f])).values()].slice(0, 12).map(f => [rel(f), fs.readFileSync(f)]);
+  for (const n of [1, 7, 65535, 65536, 65537, 200003]) trials.push([`${n} bytes`, Buffer.from(Uint8Array.from({ length: n }, (_, i) => (i % 16) * (i >> 9)))]);
+  for (const [name, plain] of trials) { const packed = await packBytes(plain); if (packed && !Buffer.from(await unpack(whole(packed))).equals(plain)) wrong.push(name); }
+  check(`a packed file comes back to the byte (${trials.length} tried)`, wrong.length === 0, wrong.join(', '));
+
+  if (fs.existsSync(distDir)) {
+    const built = walk(distDir).map(f => path.relative(distDir, f));
+    const slipped = NOT_SERVED.filter(f => built.includes(f));
+    check('dist/ holds nothing the game never asks for', slipped.length === 0, slipped.join(', '));
+    check('dist/ holds one format of each font', !built.some(f => /\.(woff|ttf)$/.test(f)));
+    const plain = [], broken = [];
+    for (const f of built.filter(f => /^(foes|models|textures)\/.*\.(bin|glb)$/.test(f) && !['textures/ship/light/light.bin', 'textures/lanternfall/real/stars.bin'].includes(f))) {
+      const b = fs.readFileSync(path.join(distDir, f));
+      if (b.readUInt32LE(0) !== MAGIC) plain.push(f); else await unpack(whole(b)).catch(e => broken.push(`${f}: ${e.message}`));
+    }
+    check('dist/ holds every shape file packed, and each unpacks', !plain.length && !broken.length, [...plain, ...broken].slice(0, 8).join(', '));
+  }
 }
 
 console.log(`\n${failures === 0 ? 'DEPLOY HYGIENE OK' : failures + ' PROBLEM(S) FOUND'}`);

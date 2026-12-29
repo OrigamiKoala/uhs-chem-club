@@ -11,11 +11,11 @@
  *      reads it, so a bench under an awning is still in the awning's shadow, exactly as before.
  *   2. THE LIVE SUN MAP keeps only what can move (benches, crew, the player, movers, doors, effects): the static
  *      meshes stop casting into it. Re-drawing it is now cheap.
- *   3. THE GROUND LIGHTMAP (`public/lightmaps/<world>/ground.png`, from `tools/bake-lightmaps.mjs`) dims the sky's
+ *   3. THE GROUND LIGHTMAP (`public/lightmaps/<world>/ground.webp`, from `tools/bake-lightmaps.mjs`) dims the sky's
  *      light on the ground by how much sky each patch sees, and adds what nearby surfaces bounce onto it. Where
  *      there are no shadow maps (below desktop T4) its ray-traced soft shadow shades the ground as well. The sun's direction, colour and strength
  *      and the sky's colour stay live, so the ground and a bench standing on it are lit by the same light.
- *   4. THE PROBE GRID (`public/lightmaps/<world>/probes.png`, Learn worlds; `probes.js`) does for everything else
+ *   4. THE PROBE GRID (`public/lightmaps/<world>/probes.webp`, Learn worlds; `probes.js`) does for everything else
  *      what the lightmap does for the ground: every lit material but the ground's scales its indirect light (sky,
  *      environment) by the grid's ratio where it stands, for the way it faces. An alcove, an overhang's underside
  *      and the foot of a wall come out darker than an open face; a wall over sunlit ground takes some of its colour.
@@ -426,7 +426,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       pages.set(k, page);
       fetch(dir + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${k}`)))).then(async man => {
         if (hasProbes && (man.probes?.version !== PROBE_VERSION || man.probes.n !== PROBE_N || man.probes.layers !== PROBE_LAYERS)) throw new Error('no probe grid of this layout');
-        const [ground, probes] = await Promise.all([loadData('ground.png', dir), hasProbes ? loadData(man.probes.file, dir) : null]);
+        const [ground, probes] = await Promise.all([loadData('ground.webp', dir), hasProbes ? loadData(man.probes.file, dir) : null]);
         page.ready = { man, ground, probes };
       }).catch(e => console.warn(`baked light for ${k} not loaded; that part keeps live lighting:`, e?.message || e));
       return page;
@@ -452,7 +452,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     const manifest = fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))));
     if (groundMeshes.length) {
       manifest
-        .then(man => loadData('ground.png').then(t => ({ t, man })))
+        .then(man => loadData('ground.webp').then(t => ({ t, man })))
         .then(({ t, man }) => {
           const sqm = man.square || S;
           U.lmOrigin.value.set(sqm.minX, sqm.minZ);
@@ -468,7 +468,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
         .then(man => {
           const pm = man.probes;
           if (!pm || pm.version !== PROBE_VERSION || pm.n !== PROBE_N || pm.layers !== PROBE_LAYERS) throw new Error('no probe grid of this layout');
-          return loadData(pm.file || 'probes.png').then(t => ({ t, man, pm }));
+          return loadData(pm.file || 'probes.webp').then(t => ({ t, man, pm }));
         })
         .then(({ t, man, pm }) => {
           const sqm = man.square || S;
@@ -485,6 +485,8 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     }
   }
   world.bake = bake;
+  // With the world (free-scene.js): its sun maps, and its pages of light.
+  scene.userData.dropBake = () => { bake.follow = null; rt?.dispose(); rt?.depthTexture?.dispose(); nearRt?.dispose(); nearRt?.depthTexture?.dispose(); };
   return bake;
 }
 

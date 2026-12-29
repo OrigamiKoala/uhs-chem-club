@@ -135,32 +135,91 @@ function steeper(ctx, b, { u = 1 } = {}) {
   curve(ctx, g, s => top * (1 - Math.exp(-11 * s)), ease(u), A_COL, 3.5);
 }
 
-/** A first-order crowd: each particle reacts at its own moment, drawn from the same chance per second. */
+/** Pre-simulated collision run for `thinning`: two reactant particles must physically meet to react. */
+let THINNING_CACHE = null;
+function thinningFrames() {
+  if (THINNING_CACHE) return THINNING_CACHE;
+  const N = 20; const R = 0.045; const DT = 1 / 60; const RUN = 8.0; const STEPS = Math.round(RUN / DT);
+  const ps = [];
+  for (let i = 0; i < N; i++) {
+    const col = i % 5; const row = Math.floor(i / 5);
+    const x = 0.12 + col * 0.19 + (hash(i, 11) - 0.5) * 0.05;
+    const y = 0.14 + row * 0.24 + (hash(i, 12) - 0.5) * 0.05;
+    const ang = hash(i, 13) * Math.PI * 2;
+    const spd = 0.36 + hash(i, 14) * 0.18;
+    ps.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, reactedAt: -1 });
+  }
+  const frames = [];
+  for (let st = 0; st <= STEPS; st++) {
+    const t = st * DT;
+    if (st % 2 === 0) {
+      let left = 0;
+      const snap = ps.map(p => { if (p.reactedAt < 0) left++; return [p.x, p.y, p.reactedAt]; });
+      frames.push({ t, left, snap });
+    }
+    for (const p of ps) {
+      p.x += p.vx * DT; p.y += p.vy * DT;
+      if (p.x < R) { p.x = R; p.vx = Math.abs(p.vx); } else if (p.x > 1 - R) { p.x = 1 - R; p.vx = -Math.abs(p.vx); }
+      if (p.y < R) { p.y = R; p.vy = Math.abs(p.vy); } else if (p.y > 1 - R) { p.y = 1 - R; p.vy = -Math.abs(p.vy); }
+    }
+    for (let i = 0; i < N; i++) {
+      for (let j = i + 1; j < N; j++) {
+        const a = ps[i]; const b = ps[j];
+        const dx = b.x - a.x; const dy = b.y - a.y; const rr = R * 2;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 < 1e-9) continue;
+        const d = Math.sqrt(d2); const nx = dx / d; const ny = dy / d;
+        const push = (rr - d) / 2;
+        a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+        const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (rel > 0) {
+          a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
+          if (a.reactedAt < 0 && b.reactedAt < 0) {
+            a.reactedAt = t; b.reactedAt = t;
+          }
+        }
+      }
+    }
+  }
+  THINNING_CACHE = { frames, N, RUN };
+  return THINNING_CACHE;
+}
+
+/** Reactant pairs must meet to react: crowded early on (fast drop), sparse later (long waits, flat curve). */
 function thinning(ctx, b, { clock = 0 } = {}) {
   const [box, gr] = split(b, 0.5, 40);
   frame(ctx, box);
   const g = { x: gr.x + 10, y: gr.y + gr.h * 0.1, w: gr.w - 20, h: gr.h * 0.8 };
   axes(ctx, g);
-  const PERIOD = 9; const RUN = 7.5; const N = 20;
-  const t = clock % PERIOD; const s = Math.min(1, t / RUN);
-  const k = 3.2; // chance per unit of s
-  // Each particle's own reaction moment: an exponential draw, so early moments are crowded and late ones rare.
-  const when = i => -Math.log(1 - hash(i, 9) * 0.985) / k;
+  const { frames, N, RUN } = thinningFrames();
+  const PERIOD = 9.5;
+  const t = clock % PERIOD;
+  const s = Math.min(1, t / RUN);
+  const fi = Math.min(frames.length - 1, Math.round(s * (frames.length - 1)));
+  const fr = frames[fi];
   const r = Math.max(5, Math.min(box.w, box.h) * 0.045);
-  let left = 0;
   for (let i = 0; i < N; i++) {
-    const [x, y] = wander(box, i, clock, r + 4, 0.1);
-    const ti = when(i);
-    if (s < ti) { ball(ctx, x, y, r, A_COL); left++; continue; }
-    const age = (s - ti) * RUN;
-    ball(ctx, x, y, r, I_COL, 0.85);
+    const [ux, uy, reactedAt] = fr.snap[i];
+    const x = box.x + ux * box.w; const y = box.y + uy * box.h;
+    if (reactedAt < 0) { ball(ctx, x, y, r, A_COL); continue; }
+    const age = fr.t - reactedAt;
+    ball(ctx, x, y, r, B_COL, 0.85);
     flash(ctx, x, y, r * 1.9, 1 - age / 0.45);
   }
-  // The curve of reactant left, drawn as far as now, with a dot where it is.
-  curve(ctx, g, q => Math.exp(-k * q), s, A_COL, 3.5);
-  const ny = g.y + g.h - Math.exp(-k * s) * g.h;
-  ball(ctx, g.x + s * g.w, ny, 6, A_COL);
-  return left;
+  // Curve of remaining reactant drawn directly from the live collision count.
+  ctx.save();
+  ctx.strokeStyle = A_COL; ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  for (let k = 0; k <= fi; k++) {
+    const px = g.x + (k / (frames.length - 1)) * g.w;
+    const py = g.y + g.h - (frames[k].left / N) * g.h;
+    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.restore();
+  const ny = g.y + g.h - (fr.left / N) * g.h;
+  ball(ctx, g.x + (fi / (frames.length - 1)) * g.w, ny, 6, A_COL);
+  return fr.left;
 }
 
 /** Two A meet and become one B; bars beside the box keep the count. */

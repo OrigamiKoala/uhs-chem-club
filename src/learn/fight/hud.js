@@ -7,8 +7,10 @@ import { esc } from '../../ui/layout.js';
 import { COUNTER, threat, touches } from './sim.js';
 
 const KEY = { move: ['Move', 'A D'], jump: ['Jump', 'Space'], parry: ['Parry', 'E'], shoot: ['Shoot it down', 'Hold the button'], burst: ['Release', 'F'] };
-const THUMB = { move: 'Left pad', jump: 'Jump', parry: 'Parry', shoot: 'Blast', burst: 'Release' };
+const THUMB = { move: 'Right pad', jump: 'Jump', parry: 'Parry', shoot: 'Blast', burst: 'Release' };
 const RED = '#d8553f', AMBER = '#f0a637', PALE = '#f1e6d2', GREY = 'rgba(241,230,210,0.34)';
+const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+const BOLT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>';
 const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export class FightHud {
@@ -16,13 +18,13 @@ export class FightHud {
   constructor(o) {
     this.o = o; const r = this.root = document.createElement('div'); r.className = `bf${o.touch ? ' bf-touch' : ''}${o.flat ? ' bf-flat' : ''}`; r.setAttribute('role', 'application'); r.setAttribute('aria-label', `${o.name}: assault`);
     r.innerHTML = `${o.flat ? '<canvas class="bf-view" aria-hidden="true"></canvas>' : ''}<canvas class="bf-glass" aria-hidden="true"></canvas><div class="bf-red" aria-hidden="true"></div>
-      <div class="bf-top"><div class="bf-line"><span class="bf-name">${esc(o.name)}</span><span class="bf-phase">Phase ${o.index + 1} of ${o.total}</span></div><div class="bf-bar"><i class="bf-ghost"></i><i class="bf-hp"></i>${Array.from({ length: o.total - 1 }, (_, i) => `<b style="left:${((i + 1) / o.total) * 100}%"></b>`).join('')}</div><div class="bf-strain"><i></i><span>Strain</span></div></div>
+      <div class="bf-top"><div class="bf-line"><span class="bf-name">${esc(o.name)}</span></div><div class="bf-bar"><i class="bf-ghost"></i><i class="bf-hp"></i>${Array.from({ length: o.total - 1 }, (_, i) => `<b style="left:${((i + 1) / o.total) * 100}%"></b>`).join('')}</div><div class="bf-strain"><i></i><span>Strain</span></div></div>
       <div class="bf-word" role="status" aria-live="polite"></div><div class="bf-ask" hidden></div>
-      <div class="bf-low"><div class="bf-pips" role="img"></div><div class="bf-charge"><i></i><span>Charge</span></div></div>
-      <button type="button" class="bf-stop" aria-label="Pause">II</button>
-      ${o.touch ? '<div class="bf-stick"><i></i></div><div class="bf-keys"><button type="button" data-key="burst">Release</button><button type="button" data-key="parry">Parry</button><button type="button" data-key="jump">Jump</button><button type="button" data-key="dash">Dash</button><button type="button" data-key="fire" class="big">Blast</button></div>' : ''}
+      <div class="bf-low"><div class="bf-pips" role="img"></div><div class="bf-charge" role="img" aria-label="Charge 0%"><span class="bf-ico bf-bolt" aria-hidden="true">${BOLT_SVG}</span><div class="bf-charge-track"><i></i></div>${o.touch ? '' : '<kbd class="bf-charge-key" aria-hidden="true">F</kbd>'}</div></div>
+      <button type="button" class="bf-stop" aria-label="Pause"><span>II</span>${o.touch ? '' : '<kbd>K</kbd>'}</button>
+      ${o.touch ? '<div class="bf-stick"><i></i></div><div class="bf-keys"><button type="button" data-key="dash">Dash</button><button type="button" data-key="parry">Parry</button><button type="button" data-key="jump">Jump</button><button type="button" data-key="burst">Release</button><button type="button" data-key="fire" class="big">Blast</button></div>' : ''}
       <div class="bf-card" hidden></div>`;
-    document.body.appendChild(r); const $ = q => r.querySelector(q); this.el = { hp: $('.bf-hp'), ghost: $('.bf-ghost'), strain: $('.bf-strain i'), sbar: $('.bf-strain'), word: $('.bf-word'), ask: $('.bf-ask'), pips: $('.bf-pips'), charge: $('.bf-charge i'), cbar: $('.bf-charge'), red: $('.bf-red'), card: $('.bf-card'), top: $('.bf-top') };
+    document.body.appendChild(r); const $ = q => r.querySelector(q); this.el = { hp: $('.bf-hp'), ghost: $('.bf-ghost'), strain: $('.bf-strain i'), sbar: $('.bf-strain'), word: $('.bf-word'), ask: $('.bf-ask'), pips: $('.bf-pips'), charge: $('.bf-charge-track i'), cbar: $('.bf-charge'), red: $('.bf-red'), card: $('.bf-card'), top: $('.bf-top') };
     this.canvas = $('.bf-glass'); this.g = this.canvas.getContext('2d'); this.view = $('.bf-view'); $('.bf-stop').addEventListener('click', () => o.onPause()); this.marks = []; this.was = {}; this.t = 0; this.wordT = 0; this.spread = 0; this.parryT = 0; this.size();
   }
   size() { const w = this.root.clientWidth || innerWidth, h = this.root.clientHeight || innerHeight, d = Math.min(1.5, devicePixelRatio || 1); if (w === this.w && h === this.h) return; this.w = w; this.h = h; this.canvas.width = w * d; this.canvas.height = h * d; this.g.setTransform(d, 0, 0, d, 0, 0); }
@@ -59,8 +61,8 @@ export class FightHud {
     this.t += dt; const you = s.you, E = this.el; this.size(); if (this.wordT > 0) { this.wordT -= dt; if (this.wordT <= 0) E.word.classList.remove('on'); }
     const hp = (s.total - s.index - 1 + s.hp / s.max) / s.total; this.put('hp', Math.round(hp * 1000), v => { E.hp.style.width = `${v / 10}%`; if (!this.snapped) { this.snapped = true; E.ghost.style.transition = 'none'; void E.ghost.offsetWidth; requestAnimationFrame(() => { E.ghost.style.transition = ''; }); } E.ghost.style.width = `${v / 10}%`; });
     this.put('st', s.down > 0 ? 100 : Math.round(s.strain), v => { E.strain.style.width = `${v}%`; }); this.put('dn', s.down > 0, v => E.sbar.classList.toggle('full', v));
-    this.put('pips', `${you.pips}/${you.maxPips}`, () => { E.pips.innerHTML = '<span>Integrity</span>' + Array.from({ length: you.maxPips }, (_, i) => `<i class="${i < you.pips ? 'on' : ''}"></i>`).join(''); E.pips.setAttribute('aria-label', `Integrity ${you.pips} of ${you.maxPips}`); E.pips.classList.toggle('low', you.pips <= 1); });
-    this.put('ch', Math.round(you.charge), v => { E.charge.style.width = `${v}%`; }); this.put('cr', you.charge >= 100, v => { E.cbar.classList.toggle('full', v); E.cbar.querySelector('span').innerHTML = v ? (this.o.touch ? 'Charged' : 'Charged <kbd>F</kbd>') : 'Charge'; }); this.put('last', you.pips <= 1 && s.state === 'fight', v => this.root.classList.toggle('is-low', v));
+    this.put('pips', `${you.pips}/${you.maxPips}`, () => { E.pips.innerHTML = `<span class="bf-ico bf-heart" aria-hidden="true">${HEART_SVG}</span>` + Array.from({ length: you.maxPips }, (_, i) => `<i class="${i < you.pips ? 'on' : ''}"></i>`).join(''); E.pips.setAttribute('aria-label', `Integrity ${you.pips} of ${you.maxPips}`); E.pips.classList.toggle('low', you.pips <= 1); });
+    this.put('ch', Math.round(you.charge), v => { E.charge.style.width = `${v}%`; E.cbar.setAttribute('aria-label', `Charge ${v}%`); }); this.put('cr', you.charge >= 100, v => { E.cbar.classList.toggle('full', v); }); this.put('last', you.pips <= 1 && s.state === 'fight', v => this.root.classList.toggle('is-low', v));
     this.draw(s, dt, view);
   }
 

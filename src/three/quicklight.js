@@ -41,12 +41,13 @@ import * as THREE from 'three';
 import quicklightData from './world-data/quicklight.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { setBehind } from './materials/flush.js';
 import { fetchSkins } from './quicklight/pictures.js';
 import { quicklightMaterials, makeCoats, movingCopy } from './quicklight/wardrobe.js';
 import { economise, showSquares, plainSquares } from './quicklight/economy.js';
 import { setShelter, roomU } from './quicklight/skin.js';
 import { lavaMaterial, yardMaterial, pavingMaterial } from './quicklight/ground.js';
-import { LevelMirror } from './gpu/mirror.js';
+import { LevelMirror, wayInView } from './gpu/mirror.js';
 import {
   createQlSkyDome, createQlLights, followQlShadow, createQlEnvironment, qlSkyUniforms, followCamera, QLSKY, QUICKLIGHT_SUN,
   buildLightning, applyQlAir
@@ -156,6 +157,7 @@ export class QuicklightWorld {
 
   initMaterials() {
     const M = quicklightMaterials();
+    setBehind(M.concreteG); // facings and copings are flush with it
     const std = o => new THREE.MeshStandardMaterial(o);
     // THE BENCH keeps its look: its parts are stock boxes (`bench-bay.js`, one tile a face), and no photograph lies under a student's work.
     const metal = (paint, base, rust, seed, weather, panels) => {
@@ -342,7 +344,7 @@ export class QuicklightWorld {
   /** The machinery and fittings of a room nobody could see into are not drawn. */
   showRooms(p) {
     const far = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
-    for (const i of this.interiors) { const d = far(i.rect), on = d < 24 && (!this.under || d < 0.5); for (const g of i.groups) g.visible = on; }
+    for (const i of this.interiors) { const d = far(i.rect), on = d < 48 && (!this.under || d < 0.5); for (const g of i.groups) g.visible = on; }
   }
 
   showSquares(p) { showSquares(this, p); }
@@ -510,9 +512,9 @@ export class QuicklightWorld {
   }
 
   /** The cover and the refinery's air on every material, the crew's and a bench's too, which come later. */
-  dressLate() {
-    this.cover.applyTo(this.scene);
-    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyQlAir(m); });
+  dressLate(root = this.scene) {
+    this.cover.applyTo(root);
+    root.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyQlAir(m); });
   }
 
   /* ------------------------------------------------------------ frame */
@@ -532,10 +534,17 @@ export class QuicklightWorld {
     roomU.value = jump ? room : roomU.value + (room - roomU.value) * (1 - Math.exp(-delta / 0.35));
   }
 
-  /** The mirror lies at the level the player walks on; there is none to see under a roof. */
+  /** The wall of a room that its door is in. */
+  wayOut(r) {
+    const box = { ...r.rect, minY: r.floor, maxY: r.floor + r.top }, side = r.door, was = r.rect[side];
+    return Object.assign(box, side.endsWith('X') ? { minX: was, maxX: was } : { minZ: was, maxZ: was });
+  }
+
+  /** The mirror lies at the level the player walks on; under a roof there is one to see only through the door. */
   drawMirror(renderer, camera) {
-    if (!this.mirror || this.under) return;
+    if (!this.mirror) return;
     const v = this.plan.volumeAt(camera.position.x, camera.position.z);
+    if (this.under && !(v?.kind === 'room' && wayInView(camera, [this.wayOut(v.room)]))) return;
     this.mirror.y = this.mirror.level.value = camera.position.y > PLOT + 0.5 ? PLOT : GRADE;
     if (v?.kind === 'ramp') return;
     // A puddle's picture is half the size and ruffled: it is drawn from the plain copies.

@@ -1430,11 +1430,21 @@ export class Voyage {
     return true;
   }
 
+  /** The stage has taken `world` down (stage.freeWorld): nothing here may hold on to it. */
+  forgetWorld(world) {
+    if (this.parked?.world === world) this._unpark(this.parked);
+    if (this.leaving?.world === world) this.leaving = { ...this.leaving, world: null };
+    if (this.dest?.world === world) this.dest = null;
+    this._removeFarGround(world);
+    this._fogSaved.delete(world);
+    if (this.extWorld === world) this.extWorld = null;
+  }
+
   /** Back to space, instantly: the player left the world some other way. */
   reset() {
     const st = this.stage;
     if (this.parked) this._unpark(this.parked);
-    if (this.leaving) this._unpark(this.leaving);
+    if (this.leaving?.world) this._unpark(this.leaving);
     for (const w of [...this._farGround.keys()]) this._removeFarGround(w);
     for (const w of [...this._fogSaved.keys()]) this._restoreFog(w);
     this._restoreHomeSky();
@@ -1542,6 +1552,8 @@ export class Voyage {
       }
       const p = this.phases[this.phaseIdx];
       this.phaseT += dt;
+      // The jump lasts until the world ahead is whole (stage.js warmWorld), so nothing of it is still arriving when it comes into view.
+      if (p.name === 'warp' && this.dest?.world?.whole === false && this.phaseT > p.dur * 0.85) this.phaseT = p.dur * 0.85;
       const u = clamp01(this.phaseT / p.dur);
       p.tick?.(u, this.phaseT);
       if (this.phaseT >= p.dur) {

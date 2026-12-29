@@ -1,6 +1,6 @@
 /**
  * ember-textures.js — The ripple on Ember Reach's hot springs, computed off one height field. The sets that scans replaced are in
- * archive/2026-12-23/ember-procedural/ and archive/2026-12-27/cinderhalo-procedural/shared/.
+ * /Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/ember-procedural/ and /Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/cinderhalo-procedural/shared/.
  */
 
 import { texSize, heightField, canvas2d, fbm, hashStr } from './pbr-kit.js';

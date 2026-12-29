@@ -16,7 +16,6 @@ the roughness in B.
 | `face`, `lid` | seaside_rock (Dimitrios Savva); dark_rock_02 (Amal Kumar); lichen_rock | Rico Cilliers |
 | `gravel` | gravel_floor_03 (Charlotte Baglioni); low_tide_rocks | Dimitrios Savva |
 | `talus` | river_small_rocks | Rob Tuytel (photography), Rico Cilliers (adjustment) |
-| `mud` | muddy_tracks | Amal Kumar |
 | `moss` | ambientCG Moss002 (Lennart Demes); aerial_grass_rock | Rob Tuytel |
 | `tuft` | grass_medium_01, as cut for Thornmere | Rob Tuytel, Rico Cilliers |
 

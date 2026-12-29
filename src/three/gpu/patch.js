@@ -117,7 +117,7 @@ export function slotUv(material, prop) {
 }
 
 function signature(material) {
-  let s = String(material.version);
+  let s = `${material.version}:${STATE.get(material)?.list.length || 0}:`;
   for (const k of MAP_SLOTS) s += material[k] ? '1' : '0';
   s += material.vertexColors ? 'v' : '';
   return s;
@@ -305,11 +305,33 @@ export function sharesBuild(material) {
 export function addPatch(material, patch) {
   if (!material) return material;
   const st = install(material);
+  // A twin has whatever its source is given.
+  if (st.twinOf) return material;
   st.list.push(patch);
   st.memo = null;
   material.needsUpdate = true;
   return material;
 }
+
+/**
+ * A second material that is always what `source` is, now and later (its pictures, its colour, every patch it has or is given), with `patch` on
+ * top. For a look a thing wears only for a moment (`dissolve.js`), so that what it wears the rest of the time does not carry the cost.
+ */
+export function twin(source, patch) {
+  const t = source.clone(), from = install(source), own = new Set(['uuid', 'userData', 'name', 'id', '_listeners', ...SLOTS, ...Object.keys(OWN_HOOKS)]);
+  for (const k of Object.keys(source)) {
+    if (own.has(k)) continue;
+    Object.defineProperty(t, k, { configurable: true, enumerable: true, get: () => source[k], set() {} });
+  }
+  t.userData = source.userData;
+  const st = install(t);
+  st.base = from.base;
+  Object.defineProperty(st, 'list', { get: () => [...from.list, patch] });
+  st.twinOf = source;
+  return t;
+}
+/** Properties `install` puts on a material for itself. */
+const OWN_HOOKS = { customProgramCacheKey: 1, setup: 1, setupEnvironment: 1, setupLightingModel: 1 };
 
 /** True when `material` carries a patch with this key (for checks). */
 export function hasPatch(material, key) {

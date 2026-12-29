@@ -379,8 +379,8 @@ console.log('\nphone: nothing stalls the walk');
       check(built.has(shown) && !built.has(item) && !built.has(inGroup), 'off a phone hidden objects stay unbuilt, as before');
     }
   }
-  check(/warmCompile\(r, world\.scene, this\.camera, world\.scene, \{ hidden: Boolean\(this\.isTouch\) \}\)/.test(stageSrc),
-    'stage.js warmWorld builds hidden objects on touch devices');
+  check(/warmCompile\(r, world\.scene, this\.camera, world\.scene, \{ hidden: true \}\)/.test(stageSrc),
+    'stage.js warmWorld builds hidden objects, on every device');
 
   // 4. Nothing on the page is laid out again on every frame or every finger move while walking on a phone.
   //    a. The overlay check measures the page only after it changed (or every few seconds), not five times a second.

@@ -6,6 +6,7 @@
 
 import { makePictures, plain } from '../materials/scan-pictures.js';
 import { preparePieces } from './props.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 export const REAL = '/textures/bellows/real';
 const grey = [170, 176, 186];
@@ -19,7 +20,7 @@ const EARLY = {
 };
 
 let sea = null;
-const fetchSea = () => fetch(`${REAL}/sea.bin`).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { sea = b; }).catch(() => {});
+const fetchSea = () => fetch(`${REAL}/sea.bin`).then(r => (r.ok ? unpacked(r) : null)).then(b => { sea = b; }).catch(() => {});
 /** The cloud's shape (`tools/scans/prep_bellows_sky.py`), or null when it did not come (the Node checks): the sea is then level. */
 export const seaShape = () => sea;
 

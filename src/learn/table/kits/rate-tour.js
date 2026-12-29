@@ -18,13 +18,13 @@ const FIXTURES = {
         if (p.extendTo) return 'The solid curve shows measured data and the dashed line extends past it. Read the values from the graph and plate.';
         return 'Read the marked points straight off the curve.';
       }
-      if (p.pick) return 'Press "Run" on each vessel to trace its product curve, then tap the vessel you want (or tap the choice plate).';
+      if (p.pick) return 'Press "Run" to watch both vessels react side by side, then tap the vessel you want.';
       if (p.tapZones) return 'Press "Run" to trace the reactant curve as it drops, then tap one of the three time ranges below the axis.';
       if (p.twoStepDial) return 'Tap one setting in the row above the vessel and press "Run", then tap the other and run again. Compare how fast product P forms.';
-      if (p.changeDial) return 'Tap one change in the row above the vessel and press "Run". Its curve is drawn beside the dashed curve of the unchanged reaction. Try each change in turn.';
+      if (p.changeDial) return 'Tap each change in the row above the vessel to watch how the reaction changes and compare its curve with the dashed baseline.';
       if (p.logTo && visibleDials.length > 1) return 'Change one concentration dial at a time and press "Run" after each change to compare rows in the log.';
       if (p.logTo) return 'Set the concentration dial and press "Run", then change it and press "Run" again to compare rows in the log.';
-      if (p.showCounts && p.catalystCount != null) return 'Press "Run" on both vessels and watch the particle counts and catalyst count underneath.';
+      if (p.catalystCount != null && p.catalystCount > 0) return 'Press "Run" on both vessels and watch the catalyst particles and catalyst count underneath.';
       if (p.showCounts) return 'Press "Run" and compare the particle counts underneath the vessel.';
       if (p.halfLives) return 'Press "Run". Dotted lines mark when half, then a quarter of the reactant remains.';
       return 'Press "Run" to watch particles react and trace the curve.';

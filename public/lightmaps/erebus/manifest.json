@@ -35,7 +35,7 @@
   "command": "node tools/bake-lightmaps.mjs erebus",
   "probes": {
     "version": 7,
-    "file": "probes.png",
+    "file": "probes.webp",
     "n": 147,
     "layers": 9,
     "cell": 1.4965986394557824,
@@ -67,6 +67,6 @@
     },
     "mean": 0.963,
     "min": 0.2,
-    "bytes": 685405
+    "bytes": 540226
   }
 }

@@ -70,6 +70,8 @@ async function bootstrapApp() {
     unmount: viewer => {
       if (stage.activeQuestViewer === viewer) stage.exitQuestScene();
     },
+    // A table made out of sight is shown when it can be drawn whole.
+    warm: (viewer, roots) => stage.warmBench(viewer, roots),
     // Where that quest's bench physically stands, when the player walked to it.
     deployment: questId => stage.benchDeployment(questId),
     // A field stage points the way to where it sends the player (the chevron the voyage already draws).

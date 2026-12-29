@@ -17,11 +17,13 @@
  *   bounds, offLimits(x, z, r), vehicle, aimTargets(), settle(x, z)
  */
 
+import { holdLoading } from '../ui/loading-screen.js';
 import * as THREE from 'three';
 import thornmereData from './world-data/thornmere.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
+import { loadTexturePack, dressFromPack, dropReplaced, packsAvailable } from './materials/texture-pack.js';
+import { allArrived } from './arrivals.js';
 import { depotConcrete, haulRoad } from './materials/lodestone-textures.js';
 import { crackedPitch, ribbedBark, sailcloth, tarSkin } from './materials/thornmere-textures.js';
 import { brickwork, ribbedSheet } from './materials/kettle-textures.js';
@@ -95,6 +97,7 @@ export class ThornmereWorld {
   constructor(renderer = null) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
+    this.scene.name = 'thornmere';
     this.data = thornmereData;
     this.colliders = [];
     this.disposables = [];
@@ -153,6 +156,7 @@ export class ThornmereWorld {
     this.vehicle = new Atv(this);
     // A player who comes without a bench to stand at stands at the foot of the ship's ramp, the ATV in front of them (stage.enterLearnWorld).
     this.arrival = ARRIVAL;
+    if (this.renderer) this.country.readyRooms();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/thornmere.js`).
     this.crew = attachCrew(this, 'thornmere');
     // Too small to be made out in the tar.
@@ -395,20 +399,21 @@ export class ThornmereWorld {
       '/textures/brinewire/roof': [[M.sheet, { scale: 1, normalScale: 1.1, aoIntensity: 0.9 }, 0x9d9a92]],
       '/textures/kettle/concrete': [[M.concrete, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xb4aea4], [M.daub, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xe6cfa8], [M.clay, { scale: sc(3.0, 1 / 2.5), normalScale: 0.6 }, 0xb87a55]]
     };
-    for (const [name, mats] of [...Object.entries(plan), ...Object.entries(lent)]) {
+    const replaced = new Set();
+    Promise.all([...Object.entries(plan), ...Object.entries(lent)].map(([name, mats]) => {
       const cut = name.lastIndexOf('/');
-      loadTexturePack(cut < 0 ? '/textures/thornmere' : name.slice(0, cut), name.slice(cut + 1)).then(pack => {
+      return loadTexturePack(cut < 0 ? '/textures/thornmere' : name.slice(0, cut), name.slice(cut + 1)).then(pack => {
         if (this._disposed || !pack) return;
         for (const [mat, opts, grey] of mats) {
           if (!mat) continue;
           // `relief`: the photo's dents and scratches only; the material keeps its own colour and shine.
-          const made = dressFromPack(mat, opts.relief ? { nor: pack.nor } : pack, { ...opts, renderer: this.renderer });
+          const made = dressFromPack(mat, opts.relief ? { nor: pack.nor } : pack, { ...opts, renderer: this.renderer, replaced });
           for (const t of made) t.anisotropy = aniso;
           this.own(...made);
           if (grey !== undefined) mat.color.setHex(grey);
         }
       });
-    }
+    })).then(() => allArrived()).then(() => { if (!this._disposed) dropReplaced(replaced, this.scene, Object.values(this.M)); });
   }
 
   initLighting() {
@@ -492,12 +497,12 @@ export class ThornmereWorld {
     this.undergrowth?.look(this.sight, turned);
   }
 
-  /** The polished plates in the mirror vault (site 3) show the place round them, photographed once when the player first comes near. */
+  /** The polished plates in the mirror vault (site 3) show the place round them, photographed once as the player arrives, under the loading plate: taken as they came near, the plates were seen to change. */
   lookInVault(renderer, camera) {
     if (this.vault?.done) return;
-    const plan = HOST_PLAN['site-3'];
-    if (Math.hypot(camera.position.x - plan.centre[0], camera.position.z - plan.centre[1]) > 34) return;
     if (!this.vault) {
+      const plan = HOST_PLAN['site-3'];
+      holdLoading(new Promise(done => { this._vaultShown = done; }));
       const [x, z] = hostToWorld(plan, 1.6, ROOM.cz - 4.2), panes = [];
       this.scene.traverse(o => { if (o.isMesh && o.material === this.M.mirror) panes.push(o); });
       this.vault = this.own(new StillMirror({ at: new THREE.Vector3(x, this.getTerrainHeight(x, z) + 1.9, z), hide: () => panes }));
@@ -508,6 +513,7 @@ export class ThornmereWorld {
     this.sight.all = false;
     Object.assign(this.M.mirror, { envMap: this.vault.texture, envMapIntensity: 1, roughness: 0.03 });
     this.M.mirror.needsUpdate = true;
+    this._vaultShown();
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */
@@ -739,6 +745,7 @@ export class ThornmereWorld {
   }
 
   dispose() {
+    this._vaultShown?.();
     this._disposed = true;
     this.mirror?.dispose();
     this.vehicle.dispose();

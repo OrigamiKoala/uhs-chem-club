@@ -13,7 +13,8 @@
  */
 
 import * as THREE from 'three';
-import { Pile } from '../scan/pile.js';
+import { Pile, spender } from '../scan/pile.js';
+import { fadeTo, putAt, willFade } from '../dissolve.js';
 
 export const NEAR = 40, MID = 31, FINE = 21;
 const SMALL = 20;
@@ -27,6 +28,7 @@ export function economise(world) {
   const { scene, coats, t4, lite } = world, CELL = lite ? 60 : 40, own = g => world.own(g), squares = new Map(), small = new Map(), gone = [], nm = new THREE.Matrix3();
   const coatOf = (m, range = 'near') => coats[range].get(m) || coats.near.get(m) || { mat: m, c: null };
   scene.updateMatrixWorld(true);
+  const spend = spender(scene);
   const pile = (map, x, z, size, set, mat, cast) => {
     const i = Math.floor(x / size), j = Math.floor(z / size), k = `${i},${j}`; let q = map.get(k); if (!q) map.set(k, q = { rect: { minX: i * size, maxX: (i + 1) * size, minZ: j * size, maxZ: (j + 1) * size }, sets: { near: new Map(), far: new Map(), mid: new Map(), fine: new Map() }, box: new THREE.Box3() });
     const id = `${mat.uuid}|${cast ? 1 : 0}`; let p = q.sets[set].get(id); if (!p) q.sets[set].set(id, p = { mat, cast, pile: new Pile() }); return p.pile;
@@ -40,6 +42,7 @@ export function economise(world) {
       piles.get(id).pile.take(g, 0, g.attributes.position.count, 0, g.index ? g.index.count : 0, m, nm, c); took.push(o);
     }
     for (const { mat, like, pile: p } of piles.values()) { const m = p.mesh(mat, `${group.name}:${mat.name}`, own); m.castShadow = like.castShadow; m.receiveShadow = like.receiveShadow; if (like.userData.phys) m.userData.phys = like.userData.phys; if (like.userData.probed) m.userData.probed = true; group.add(m); }
+    for (const o of took) spend(o.geometry);
     gone.push(...took);
   };
 
@@ -62,7 +65,7 @@ export function economise(world) {
           else if (p.v === 96 && p.i === 132) f.take(g, v, 24, i, 36, m, nm, off.c); else f.take(g, v, p.v, i, p.i, m, nm, off.c); }
         v += p.v; i += p.i;
       }
-      gone.push(o);
+      spend(g); gone.push(o);
     }
   }
   // The kerbs' rails and the steel of the refinery's own shells, laid a square at a time already.
@@ -70,13 +73,13 @@ export function economise(world) {
     const near = coats.near.get(o.material), g = o.geometry; if (!near || !g.attributes.uv || o.children.length) continue;
     g.computeBoundingBox(); g.boundingBox.getCenter(V).applyMatrix4(o.matrixWorld); const x = V.x, z = V.z; nm.getNormalMatrix(o.matrixWorld);
     for (const [set, k] of [['near', near], ['far', coatOf(o.material, 'far')]]) pile(squares, x, z, CELL, set, k.mat, true).take(g, 0, g.attributes.position.count, 0, g.index ? g.index.count : 0, o.matrixWorld, nm, k.c);
-    gone.push(o);
+    spend(g); gone.push(o);
   }
   // What is too small to see past its range is never drawn where nobody comes that close.
   for (const [k, q] of small) for (const [set, reach] of [['mid', MID], ['fine', FINE]]) if (!world.plan.openVols.some(v => apart(v.rect, q.rect) < reach + 2)) q.sets[set].clear();
-  for (const o of gone) { o.parent.remove(o); o.geometry.dispose(); }
+  for (const o of gone) o.parent.remove(o);
 
-  const lay = (map, out, small = false) => { for (const [k, q] of map) { const e = { rect: q.rect }; for (const set of ['near', 'far', 'mid', 'fine']) { if (!q.sets[set].size) continue; const g = new THREE.Group(); g.name = `works-${set}@${k}`; g.userData.noMerge = true; if (set === 'far') g.userData.phys = 'ambient'; else if (set !== 'fine') g.userData.baked = true; if (small) g.userData.walkThrough = true; for (const { mat, cast, pile: p } of q.sets[set].values()) { const m = p.mesh(mat, `${set}@${k}:${mat.name}`, own); m.castShadow = m.userData.cast = Boolean(t4 && cast); m.receiveShadow = Boolean(t4); if (set === 'far') m.userData.phys = 'ambient'; else if (set !== 'fine') m.userData.baked = true; g.add(m); } g.visible = set !== 'far'; scene.add(g); e[set] = g; } out.push(e); } return out; };
+  const lay = (map, out, small = false) => { for (const [k, q] of map) { const e = { rect: q.rect }; for (const set of ['near', 'far', 'mid', 'fine']) { if (!q.sets[set].size) continue; const g = new THREE.Group(); g.name = `works-${set}@${k}`; g.userData.noMerge = true; if (set === 'far') g.userData.phys = 'ambient'; else if (set !== 'fine') g.userData.baked = true; if (small) g.userData.walkThrough = true; for (const { mat, cast, pile: p } of q.sets[set].values()) { const m = p.mesh(mat, `${set}@${k}:${mat.name}`, own); m.castShadow = m.userData.cast = Boolean(t4 && cast); m.receiveShadow = Boolean(t4); if (set === 'far') m.userData.phys = 'ambient'; else if (set !== 'fine') m.userData.baked = true; g.add(m); } g.visible = set !== 'far'; scene.add(willFade(g)); e[set] = g; } out.push(e); } return out; };
   world.squares = lay(squares, []); world.smallSquares = lay(small, [], true);
 }
 
@@ -87,13 +90,14 @@ export function showSquares(world, p) {
   const reach = world.lite ? 0.35 : world.t4 ? 1 : 0.7;
   // Once the still scenery's shadow is in the baked sun map, the plain copies must not cast it a second time.
   if (world.bake && !world.squaresQuiet && world.squares?.some(q => q.near?.children.some(m => m.userData.cast && !m.castShadow))) { world.squaresQuiet = true; for (const q of world.squares) for (const m of q.far?.children || []) m.castShadow = false; }
-  for (const q of world.squares || []) { const on = gap(q.rect, p) < NEAR * reach + (q.near?.visible ? 3 : 0); if (q.near) q.near.visible = on || !q.far; if (q.far) q.far.visible = !on; }
-  for (const q of world.smallSquares || []) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) q[set].visible = !world.under && gap(q.rect, p) < r * reach + (q[set].visible ? 2 : 0);
+  for (const q of world.squares || []) { const on = gap(q.rect, p) < NEAR * reach + (q.on ? 3 : 0); q.on = on; if (q.near) fadeTo(q.near, on || !q.far); if (q.far) fadeTo(q.far, !on); }
+  for (const q of world.smallSquares || []) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) { const on = q[`${set}On`] = gap(q.rect, p) < r * reach + (q[`${set}On`] ? 2 : 0); if (world.under) putAt(q[set], false); else fadeTo(q[set], on); }
 }
 
 /** Every square at its plain copy, for the puddles' picture; returns what puts them back. */
 export function plainSquares(world) {
   const swapped = (world.squares || []).filter(q => q.near?.visible && q.far);
+  const was = swapped.map(q => q.far.visible);
   for (const q of swapped) { q.near.visible = false; q.far.visible = true; }
-  return () => { for (const q of swapped) { q.near.visible = true; q.far.visible = false; } };
+  return () => swapped.forEach((q, i) => { q.near.visible = true; q.far.visible = was[i]; });
 }

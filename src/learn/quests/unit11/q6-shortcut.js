@@ -124,7 +124,6 @@ export const STAGES = [
           k: 0.03,
           a0: 1.0,
           tMax: 40,
-          showCounts: true,
           catalystCount: 0,
           w: 66,
           h: 64
@@ -135,7 +134,6 @@ export const STAGES = [
           k: 0.12,
           a0: 1.0,
           tMax: 40,
-          showCounts: true,
           catalystCount: 6,
           w: 66,
           h: 64

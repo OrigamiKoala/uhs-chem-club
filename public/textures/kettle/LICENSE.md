@@ -45,4 +45,4 @@ were cut to between 560 and 9,000 triangles and faded.
 
 concrete_floor_worn_001 (Dimitrios Savva, Rico Cilliers), one tile 3.0 m, downloaded 2026-11-27 at 1K; saturation x 0.4, warmed slightly, value clamped to
 0.04 to 0.9 by `tools/textures/prep_kettle.py`. `_nor` is the OpenGL normal; `_arm` is occlusion, roughness, metalness (zeroed). The other five packs
-of that pass are in `archive/2026-12-23/kettle-procedural/textures/`, with this file as it was.
+of that pass are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/kettle-procedural/textures/`, with this file as it was.

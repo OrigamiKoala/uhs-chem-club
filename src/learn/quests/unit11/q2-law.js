@@ -62,7 +62,6 @@ export const STAGES = [
           w: 56,
           h: 52,
           logTo: 'log',
-          tally: true,
           concDials: { A: { values: [0.10, 0.20, 0.40], start: 1 } },
           concRateLaw: { k: 0.05, orders: { A: 1 } }
         }),
@@ -124,7 +123,6 @@ export const STAGES = [
           w: 50,
           h: 60,
           logTo: 'log',
-          tally: true,
           feedRule: 'abb',
           feedHold: { A: 10 },
           concDials: {

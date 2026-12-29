@@ -9,7 +9,7 @@
  * where that picture's sun is. The haze answers to `scene.fog.near/.far`, because the voyage closes it into a cloud deck on the way down.
  *
  * The sun's shadow box and the dome that follows the eye are Ember Reach's own (`followErShadow`, `followCamera`): they know nothing about a
- * particular world. The painted sky this replaces is in `archive/2026-12-26/brinewire-before-photoreal/`.
+ * particular world. The painted sky this replaces is in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/brinewire-before-photoreal/`.
  */
 
 import * as THREE from 'three';

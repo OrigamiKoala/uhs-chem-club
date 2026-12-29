@@ -31,7 +31,7 @@ The Fifth's acid works, grown over an older fort, with the marsh taking both.
 
 `works-plan.js` holds every plot; the reeds and the drift keep off them. `kit.js` is the builder (on Lanternfall's `works/kit.js`): it lays courses,
 corbels, merlons, tracery, seamed copper, gears, chains, pipes and hulls. `materials.js` holds the skins that are laid by a part's own uvs, for what
-is round and what moves. The old tower tops are in `archive/2026-12-27/verdigris-tower-roofs/`.
+is round and what moves. The old tower tops are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/verdigris-tower-roofs/`.
 
 ## How it is kept affordable
 

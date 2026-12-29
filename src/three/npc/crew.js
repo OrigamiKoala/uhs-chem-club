@@ -34,6 +34,8 @@ import { leadLoreId } from '../../npc/leads.js';
 import { makeFigure, preloadCrew } from './figures.js';
 import { Gait, isWalkClip } from '../../npc/gait.js';
 import { warmCompile } from '../gpu/renderer.js';
+import { expect } from '../arrivals.js';
+import { fadeTo, willFade } from '../dissolve.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
 const DRAW_FAR = 70;
@@ -45,7 +47,7 @@ const HANDSET_MAX = 4;
 /** Texture pixels sent to the GPU a frame while bodies warm (at least one texture a frame). */
 const UPLOAD_PX = 2.2e6;
 /** Textures already on the GPU: a model's clones share them. */
-const uploaded = new WeakSet();
+let uploaded = new WeakSet();
 let warmCamera = null;
 
 let blobTexture = null;
@@ -175,8 +177,10 @@ export class Crew {
     }
     this._leadCtx = null;
     this._leadCtxAt = -1;
-    preloadCrew(crew.map(c => c.model), { lite: this.lite });
-    this.load(crew);
+    this.models = crew.map(c => c.model);
+    preloadCrew(this.models, { lite: this.lite });
+    // Whoever shows the world waits for its people too, so nobody steps out of thin air.
+    expect(this.load(crew));
   }
 
   async load(crew) {
@@ -191,6 +195,7 @@ export class Crew {
         shade.renderOrder = 1;
         fig.root.add(shade);
         fig.root.visible = false;
+        willFade(fig.root);
         this.group.add(fig.root);
         this.world.cover?.applyTo?.(fig.root);
         fig.play('idle', 0);
@@ -339,7 +344,7 @@ export class Crew {
       this.pose(body, m, dt);
       body.animAcc = Math.min(1, body.animAcc + dt);
       const show = body.ready && d < DRAW_FAR && (!this.lite || rank < HANDSET_MAX);
-      fig.root.visible = show;
+      fadeTo(fig.root, show);
       if (!show) return;
       fig.root.position.set(m.x, this.world.getTerrainHeight(m.x, m.z), m.z);
       fig.root.rotation.y = m.yaw;
@@ -481,6 +486,8 @@ export class Crew {
 
   dispose() {
     this.disposed = true;
+    // The bodies' pictures are freed with the world (stage.freeWorld): the next crew sends its own.
+    uploaded = new WeakSet();
     if (this.talking) closeLineCard();
     setCrewCarry(null);
     for (const b of this.bodies.values()) b.fig.dispose();

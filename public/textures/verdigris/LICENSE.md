@@ -45,4 +45,4 @@ tree_stump_02, dead_tree_trunk (Rob Tuytel); dead_tree_trunk_02 (Jenelle van Hee
 
 Poly Haven's castle_brick_02_red (Rob Tuytel), 1.5 m a tile, 1K, downloaded 2026-11-27 and graded by `tools/textures/prep_verdigris.py`: saturation
 x 0.55, normals unchanged, metalness zeroed. Verdigris no longer uses it; **Thornmere does**. The other three packs of that day are in
-`archive/2026-12-23/verdigris-procedural/textures/`.
+`/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/verdigris-procedural/textures/`.

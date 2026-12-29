@@ -96,9 +96,10 @@ for (const key of named.length ? named : ALL) {
         if (world.undergrowth?.ready) for (const at of eye) {
           const u = world.undergrowth;
           // Squares are worked out a few at a time; ask until the ring round this spot is full.
-          for (let i = 0; i < 4000 && !(u.cx === Math.floor(at.x / 6) && u.next >= u.ring.l.length); i++) u.update(at);
+          for (let i = 0; i < 4000 && !(u.cx === Math.floor(at.x / 6) && u.next >= u.ring?.length); i++) u.update(at);
           u.fill(at, { sees: () => true });
           for (const set of u.sets) for (const mesh of set.lods) {
+            if (mesh.userData.mixedFar) continue;
             if (!planted.has(mesh)) planted.set(mesh, new Map());
             for (let i = 0; i < mesh.count; i++) { const m = mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16); const k = `${m[12].toFixed(2)},${m[14].toFixed(2)}`; if (!planted.get(mesh).has(k)) planted.get(mesh).set(k, m); }
           }

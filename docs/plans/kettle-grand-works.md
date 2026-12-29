@@ -30,7 +30,7 @@ One ironworks that can be followed by eye: ore and coke in from the east, blast 
 What they are made of (rolled sections, lattice girders, riveted plate, pipe with flanges and valves, real brick arches, corrugated sheet, gears,
 chain) is `kit.js`: `Rig`, on Teeter's `Assembly`. Colliders are read off each work's own triangles (`solidsOf`), so what blocks is what is drawn.
 
-Retired to `archive/2026-12-27/kettle/`: the first slag trestle and ore bridge (`heap-plant.js`), the block horizon (`far-country.js`).
+Retired to `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/kettle/`: the first slag trestle and ore bridge (`heap-plant.js`), the block horizon (`far-country.js`).
 
 ## What keeps it affordable
 

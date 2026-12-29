@@ -38,6 +38,7 @@ import * as THREE from 'three';
 import bellowsData from './world-data/bellows.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { setBehind } from './materials/flush.js';
 import {
   createBwSkyDome, createCloudSea, createBwLights, followBwShadow, createBwEnvironment, applyBwAir,
   bwSkyUniforms, followCamera, BWSKY, SUN_DIR
@@ -226,6 +227,7 @@ export class BellowsWorld {
       lantern: std({ color: 0x6a5a48, emissive: FILAMENT, emissiveIntensity: 5, roughness: 0.4 })
     };
     // What stands in the cloud goes down into it and is lost.
+    setBehind(M.darkSteel); setBehind(M.floor); setBehind(M.casing, 2); // rime and the lift cars over steel and floors; rails over the cladding
     for (const [k, m] of Object.entries(M)) { m.name = `bw-${k}`; this.own(m); applyBwAir(m, { sink: ['darkSteel', 'lag', 'steel', 'concrete', 'concreteRound', 'derrick', 'pipePaint', 'copper'].includes(k) }); }
     // The legs hang in the open under the decks: a mesh of their own, which casts no shadow (nothing below them takes one).
     M.leg = M.darkSteel;

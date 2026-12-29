@@ -15,6 +15,7 @@ import { loadImageTexture } from '../../three/materials/image-texture.js';
 import { isTouchPrimary } from '../../three/tier.js';
 import { Foe } from './foe.js';
 import { FOE_DIR, LOOK, metre } from './foe3d-files.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 /** The forge's own lights (`tools/foe-forge/forge.py`: KEY, RIM), in the game's axes: [place, colour, how strong a metre off, how wide]. */
 export const LIGHTS = [
@@ -33,7 +34,7 @@ export function loadFoe(id) {
   if (!files.has(id)) {
     const s = isTouchPrimary() ? '.s' : ''; const at = f => `${FOE_DIR}/${id}/${f}`;
     const got = Promise.all([
-      fetch(at('body.json')).then(r => r.json()), fetch(at('body.bin')).then(r => r.arrayBuffer()), pict(at(`color${s}.webp`), true), pict(at(`normal${s}.webp`)), pict(at(`light${s}.webp`)), pict(at(`mask${s}.webp`)), pict(`${FOE_DIR}/sky.webp`), pict(`${FOE_DIR}/bog.webp`, true)
+      fetch(at('body.json')).then(r => r.json()), fetch(at('body.bin')).then(unpacked), pict(at(`color${s}.webp`), true), pict(at(`normal${s}.webp`)), pict(at(`light${s}.webp`)), pict(at(`mask${s}.webp`)), pict(`${FOE_DIR}/sky.webp`), pict(`${FOE_DIR}/bog.webp`, true)
     ]).then(([body, bin, color, normal, light, mask, sky, bog]) => { sky.wrapS = THREE.RepeatWrapping; return { body, bin, color, normal, light, mask, sky, bog }; });
     got.catch(() => files.delete(id)); files.set(id, got);
   }

@@ -1,7 +1,7 @@
 /**
  * lodestone-textures.js — Procedural PBR sets for Lodestone, the iron canyon.
  *
- * Same contract as the other worlds' sets (brinewire-textures.js): each function takes `{ size, seed }` and returns
+ * Each function takes `{ size, seed }` and returns
  * `{ albedo, height, roughness, ao, normalStrength }` canvases for `buildMaterial`. Maps come off one height field.
  *
  *   canyonGravel  the canyon floor: rust-red gravel over dark ironstone, with black magnetite grains

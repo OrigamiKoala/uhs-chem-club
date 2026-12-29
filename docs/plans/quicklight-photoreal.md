@@ -30,7 +30,7 @@ right up to the fence; and a skyline of stacks, cooling towers and storage spher
 | Steam, smoke, drizzle, flames | `quicklight/effects.js` |
 | Drawing it cheaply | `quicklight/economy.js` |
 
-Before this it was `archive/2026-12-26/quicklight-procedural/`.
+Before this it was `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/quicklight-procedural/`.
 
 ## What was built
 

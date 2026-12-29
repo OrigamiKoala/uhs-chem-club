@@ -2,11 +2,11 @@
  * input.js — The player's hands in an assault: keys, mouse or thumbs. While it is on, nothing it takes reaches the table underneath.
  *
  *   A D / arrows  run      Space  jump      Shift  dash      hold the button (or J)  fire
- *   E / right button  parry      F / Q  release a full charge      Esc / P  pause
+ *   E / right button  parry      F / Q  release a full charge      Esc / P / K  pause
  *
  * The pointer is never locked: the sight simply follows it. On keys alone (J to fire) and on touch, the sight finds its own target.
  */
-const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', KeyW: 'jump', ArrowUp: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyS: 'dash', ArrowDown: 'dash', KeyE: 'parry', KeyK: 'parry', KeyF: 'burst', KeyQ: 'burst', KeyL: 'burst', KeyJ: 'fire', Enter: 'fire' };
+const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'jump', KeyW: 'jump', ArrowUp: 'jump', ShiftLeft: 'dash', ShiftRight: 'dash', KeyS: 'dash', ArrowDown: 'dash', KeyE: 'parry', KeyF: 'burst', KeyQ: 'burst', KeyL: 'burst', KeyJ: 'fire', Enter: 'fire' };
 
 export class FightInput {
   /** @param {HTMLElement} pad what the pointer is read on  @param {{ touch?: boolean, onPause: () => void }} o */
@@ -14,7 +14,7 @@ export class FightInput {
     this.pad = pad; this.touch = touch; this.onPause = onPause; this.held = new Set(); this.once = new Set(); this.sx = 0; this.sy = 0.05; this.auto = touch; this.mouse = false; this.on = false; this.off = []; this.stick = null;
     const on = (t, e, f, o) => { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); };
     const stop = e => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
-    on(window, 'keydown', e => { if (!this.on || e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'Escape' || e.code === 'KeyP') { stop(e); this.onPause(); return; } if (this.paused) return; const k = KEYS[e.code]; if (!k) { if (e.code !== 'Tab' && !/^F\d+$/.test(e.code)) stop(e); return; } stop(e); if (e.repeat) return; this.held.add(k); if (k !== 'left' && k !== 'right' && k !== 'fire') this.once.add(k); if (k === 'fire') this.auto = true; }, true);
+    on(window, 'keydown', e => { if (!this.on || e.metaKey || e.ctrlKey || e.altKey) return; if (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'KeyK') { stop(e); this.onPause(); return; } if (this.paused) return; const k = KEYS[e.code]; if (!k) { if (e.code !== 'Tab' && !/^F\d+$/.test(e.code)) stop(e); return; } stop(e); if (e.repeat) return; this.held.add(k); if (k !== 'left' && k !== 'right' && k !== 'fire') this.once.add(k); if (k === 'fire') this.auto = true; }, true);
     on(window, 'keyup', e => { const k = KEYS[e.code]; if (!this.on || this.paused) { if (k) this.held.delete(k); return; } stop(e); if (k) this.held.delete(k); }, true);
     on(window, 'blur', () => { this.release(); if (this.on && !this.paused) this.onPause(true); });
     const see = e => { const r = pad.getBoundingClientRect(); this.sx = ((e.clientX - r.left) / r.width) * 2 - 1; this.sy = 1 - ((e.clientY - r.top) / r.height) * 2; };

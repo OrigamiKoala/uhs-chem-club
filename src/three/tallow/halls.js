@@ -13,7 +13,7 @@
  *
  * The walls are strips from `wallPieces()`, each a box whose top follows the roof, so a gable end is one wall and
  * never a stack of steps. The sheet's ribs (a trapezoid every 0.3 m) and the roof's corrugations are drawn by their
- * materials (`materials/sheet-profile.js`), not built: a 6 cm rib box is narrower than a pixel from 15 m, and every
+ * materials, not built: a 6 cm rib box is narrower than a pixel from 15 m, and every
  * one of them flickered as the view moved. The sheet's outer face stands where the rib crests did, so the flashings,
  * gutters and door jambs still sit on it. Every lamp is a pooled mark under a caged luminaire (`tallow.js`
  * `buildLuminaire`), hung on a rod from the steel over it.

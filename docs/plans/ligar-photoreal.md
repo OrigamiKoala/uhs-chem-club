@@ -14,7 +14,7 @@ Held as they were: the walk, the nine benches, the three arches' places, the two
 ## Progress
 
 - [x] Stone, ground, growth and sky packed from CC0 scans (`tools/scans/prep_ligar_real.py`, `prep_ligar_props.mjs`)
-- [x] Old version archived (`archive/2026-12-26/ligar-procedural/`; its last stations in `archive/2026-12-27/ligar-stations/`)
+- [x] Old version archived (`/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/ligar-procedural/`; its last stations in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-27/ligar-stations/`)
 - [x] A. Sky, air, light, ground, materials
 - [x] B. Existing structures built again
 - [x] C. New structures

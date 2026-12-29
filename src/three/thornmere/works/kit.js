@@ -5,7 +5,7 @@
  * Nothing here is a bare primitive. A board is bowed, twisted and worn at its edges with its grain along it (`grain.js`); steel is rolled
  * sections, not bars; brick is laid in arches over its openings and steps out under its eaves; plates carry their rivets. Uvs are in
  * metres everywhere, so a material shows at one scale on every part. (The ribs of the roof sheets are in their photographed normals, not
- * built: built ribs flicker from a few metres off, `materials/sheet-profile.js`.) A thing seen from across the lake is built of few faces; a
+ * built: built ribs flicker from a few metres off.) A thing seen from across the lake is built of few faces; a
  * thing seen only from beside it goes into its piece's `d` (detail), which is drawn only near the player and casts no shadow.
  */
 

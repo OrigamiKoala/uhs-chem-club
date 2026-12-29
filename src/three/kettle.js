@@ -526,8 +526,8 @@ export class KettleWorld {
   }
 
   /** The works' air on every material: one that arrives later (a deployed bench) gets it from `update`. */
-  hangAir() {
-    this.scene.traverse(o => {
+  hangAir(root = this.scene) {
+    root.traverse(o => {
       if (!o.isMesh || o === this.sky) return;
       for (const m of [].concat(o.material)) applyKettleAir(m);
     });
@@ -536,13 +536,15 @@ export class KettleWorld {
   /**
    * INSIDE IS DARK. The mask takes the sun and the sky out of every room and lets the sun through the charge door and
    * the louvred bands. A deployed instrument is built after the world with materials of its own, so `update` puts the
-   * mask on whatever has arrived since (as Ligar's `coverNewMaterials`).
+   * mask on whatever has arrived since (as Ligar's `dressLate`).
    */
   initCover() {
     this.cover = makeCover({ sun: KETTLE_SUN, ...this.plan.coverSpec() });
-    this.cover.applyTo(this.scene);
-    this.hangAir();
+    this.dressLate();
   }
+
+  /** The mask and the air on everything under `root`: a bench's instrument and the crew come later than the works. */
+  dressLate(root = this.scene) { this.cover.applyTo(root); this.hangAir(root); }
 
   /* ------------------------------------------------------------ frame */
 
@@ -558,13 +560,13 @@ export class KettleWorld {
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.lampPool?.update(cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) { this.cover.applyTo(this.scene); this.hangAir(); }
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.dressLate();
     if (cameraPos) this.adaptEye(delta, cameraPos);
     this.smoke?.userData.advance(this.elapsed, cameraPos);
-    // The dust in a hall is drawn only from in it or near one of its doors: from the yard it is a pixel or two of the gate.
+    // The dust in a hall is not drawn from across the yard, where it is a pixel or two of the gate. (At 14 m it was seen to switch on in the gate.)
     if (cameraPos) for (const m of this.shafts.children) {
       const b = m.geometry.parameters, d = (c, at, size) => Math.max(0, Math.abs(c - at) - size / 2);
-      m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 14;
+      m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 48;
     }
     this.sight.update(cameraPos);
     this.grand.update(this.elapsed, cameraPos);

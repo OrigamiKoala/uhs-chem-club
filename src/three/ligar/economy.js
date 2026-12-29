@@ -14,6 +14,7 @@
  * near copies, whichever is showing (`bake/runtime.js`), so the plain ones cast nothing.
  */
 
+import { fadeTo, putAt, willFade } from '../dissolve.js';
 import * as THREE from 'three';
 import { Pile } from '../scan/pile.js';
 import { ROCKS } from './basalt.js';
@@ -70,7 +71,7 @@ function layer(world, name, meshes, { plain = false } = {}) {
     if (plain) m.userData.phys = 'ambient'; else m.userData.baked = true;
     g.add(m);
   }
-  world.scene.add(g); return g;
+  world.scene.add(willFade(g)); return g;
 }
 
 /* ------------------------------------------------------------ the plant */
@@ -227,10 +228,12 @@ export function showSquares(world, p) {
     // Down a portal from across the quarry: the rock, and a plain copy of what is in it.
     for (const g of groups) { const show = g.userData.afar ? on && !close : g.userData.baked && !g.userData.fitted ? on : close; if (g.visible !== show) g.visible = show; } }
   if (world.showing.out !== out) { world.showing.out = out; for (const o of world.outside) o.visible = out; }
-  const two = (list, range) => { for (const q of list) { const on = gap(q.rect, p) < range * reach + (q.near?.visible ? 3 : 0); if (q.near) q.near.visible = out && (on || !q.far); if (q.far) q.far.visible = out && !on; } };
+  // What the player can see changes over a moment (dissolve.js); what is put away behind rock goes at once.
+  const turn = (o, show) => { if (!o) return; if (out) fadeTo(o, show); else { putAt(o, false); } };
+  const two = (list, range) => { for (const q of list) { const on = gap(q.rect, p) < range * reach + (q.on ? 3 : 0); q.on = on; turn(q.near, on || !q.far); turn(q.far, !on); } };
   for (const { rect, mesh } of world.grass || []) mesh.visible = out && gap(rect, p) < GRASS;
   for (const b of world.benchesAfar) b.o.visible = out && Math.hypot(b.p.x - p.x, b.p.z - p.z) < AFAR + (b.o.visible ? 3 : 0);
   for (const b of world.plates) b.o.visible = Math.hypot(b.p.x - p.x, b.p.z - p.z) < AFAR + (b.o.visible ? 3 : 0);
   two(world.squares, NEAR); two(world.stoneSquares, STONE);
-  for (const q of world.smallSquares) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) q[set].visible = out && gap(q.rect, p) < r * reach + (q[set].visible ? 2 : 0);
+  for (const q of world.smallSquares) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) turn(q[set], q[`${set}On`] = gap(q.rect, p) < r * reach + (q[`${set}On`] ? 2 : 0));
 }

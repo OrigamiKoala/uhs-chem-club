@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { uniform, vec3, sin, positionGeometry, vec4, float, normalize, cameraViewMatrix } from 'three/tsl';
 import { rng, noise2 } from '../erebus/noise.js';
 import { addPatch } from '../gpu/patch.js';
+import { loadImageTexture } from '../materials/image-texture.js';
 import { instanceRoot, instanceDir, instanceColumns } from '../gpu/patch.js';
 import { RockBuilder } from './basalt.js';
 import { causeway } from './cliffs.js';
@@ -66,7 +67,7 @@ export function buildGrass(w, clear) {
     for (const [s, y, u, v] of [[-1, 0, 0, 0], [1, 0, 1, 0], [1, 1, 1, 1], [-1, 0, 0, 0], [1, 1, 1, 1], [-1, 1, 0, 1]]) { P.push(dx * s - dz * lean * y, y * 0.5, dz * s + dx * lean * y); U.push(cu + u * 0.5, cv + v * 0.498 + 0.001); N.push(0, 1, 0); }
   }
   const geo = w.own(new THREE.BufferGeometry()); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  const tex = w.own(new THREE.TextureLoader().load('/textures/ligar/real/tuft.webp')); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const tex = w.own(new THREE.Texture()); loadImageTexture('/textures/ligar/real/tuft.webp', t => { tex.image = t.image; tex.flipY = t.flipY; tex.needsUpdate = true; }); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const mat = w.own(new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8, metalness: 0 })); mat.name = 'lg-grass';
   w.scrubTime = uniform(0); const time = w.scrubTime;
   addPatch(mat, {

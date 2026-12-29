@@ -33,7 +33,7 @@ import * as THREE from 'three';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import {
-  Fn, If, Loop, uniform, uniformArray, float, vec2, max, min, abs, length, smoothstep, select, all,
+  Fn, If, Loop, uniform, uniformArray, renderGroup, float, vec2, max, min, abs, length, smoothstep, select, all,
   greaterThanEqual, lessThanEqual, positionWorld, faceDirection
 } from 'three/tsl';
 
@@ -77,7 +77,7 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
     uCvOpenLo: { value: packed.slice(OPEN_LO_OFF, OPEN_HI_OFF) },  // where its light may land
     uCvOpenHi: { value: packed.slice(OPEN_HI_OFF) }
   };
-  const cvData = uniformArray(packed, 'vec4');
+  const cvData = uniformArray(packed, 'vec4').setGroup(renderGroup);
 
   function set(nextBoxes, nextOpenings = []) {
     if (nextBoxes.length > COVER_BOXES) throw new Error(`${nextBoxes.length} roofed spaces; the cover mask holds ${COVER_BOXES}`);

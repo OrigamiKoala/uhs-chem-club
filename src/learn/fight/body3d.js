@@ -14,6 +14,7 @@ import { isTouchPrimary } from '../../three/tier.js';
 import { shapeOf } from '../chamber/foe3d.js';
 import { Pose, measure, handOf } from './pose.js';
 import { Motion } from './motion.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 const DIR = '/foes', files = new Map();
 const pict = (url, srgb) => new Promise((done, fail) => loadImageTexture(url, t => { t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; done(t); }, fail));
@@ -22,7 +23,7 @@ const pict = (url, srgb) => new Promise((done, fail) => loadImageTexture(url, t 
 export function loadBody(id) {
   if (!files.has(id)) {
     const s = isTouchPrimary() ? '.s' : '', at = f => `${DIR}/${id}/${f}`, ok = r => { if (!r.ok) throw new Error(`${r.url}: ${r.status}`); return r; };
-    const got = Promise.all([fetch(at('body.json')).then(ok).then(r => r.json()), fetch(at('body.bin')).then(ok).then(r => r.arrayBuffer()), pict(at(`color${s}.webp`), true), pict(at(`normal${s}.webp`)), pict(at('orm.webp')), pict(at('lamp.webp'))]).then(([body, bin, color, normal, orm, lamp]) => ({ body, bin, color, normal, orm, lamp }));
+    const got = Promise.all([fetch(at('body.json')).then(ok).then(r => r.json()), fetch(at('body.bin')).then(ok).then(unpacked), pict(at(`color${s}.webp`), true), pict(at(`normal${s}.webp`)), pict(at('orm.webp')), pict(at('lamp.webp'))]).then(([body, bin, color, normal, orm, lamp]) => ({ body, bin, color, normal, orm, lamp }));
     got.catch(() => files.delete(id)); files.set(id, got);
   }
   return files.get(id);

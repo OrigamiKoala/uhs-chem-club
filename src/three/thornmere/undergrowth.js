@@ -11,13 +11,16 @@
 
 import * as THREE from 'three';
 import { listed, close } from './cull.js';
+import { dissolveAt, inBand } from '../dissolve.js';
 import { rng, noise3 } from '../ember/kit.js';
 import { loadImageTexture } from '../materials/image-texture.js';
+import { expect } from '../arrivals.js';
 import { TAR_LEVEL } from './site-plan.js';
 import { offGround, regionAt } from './map-plan.js';
 import { wearAt, roofedAt, groundCover } from './terrain.js';
 import { leafMaterial } from './trees.js';
 import { woodLook } from './wood-look.js';
+import { unpacked } from '../../shared/packed-file.js';
 
 const REAL = '/textures/thornmere/real';
 const CELL = 6, CELLS_A_FRAME = 6;
@@ -49,18 +52,20 @@ const KINDS = [
     at: p => (p.wear < 0.02 && p.above > 0.3 ? 1 : 0) }
 ];
 const LEAFY = { fern: 1, grass: 1 };
+/** Round a kind's `near`, the share of it in which its two copies are both drawn, mixed (dissolve.js). */
+const RING = 0.3;
 
 export class Undergrowth {
   constructor(world, { own, aniso = 8, onTexture = null }) {
-    Object.assign(this, { world, own, cells: new Map(), at: null, sets: [], ready: false });
+    Object.assign(this, { world, own, cells: new Map(), sets: [], ready: false });
     this.group = new THREE.Group();
     this.group.name = 'undergrowth';
     Object.assign(this.group.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true });
-    this.loaded = this.load(aniso, onTexture).catch(e => console.warn('undergrowth not loaded:', e?.message || e));
+    this.loaded = expect(this.load(aniso, onTexture)).catch(e => console.warn('undergrowth not loaded:', e?.message || e));
   }
 
   async load(aniso, onTexture) {
-    const [man, bin] = await Promise.all([fetch(`${REAL}/models.json`).then(r => r.json()), fetch(`${REAL}/models.bin`).then(r => r.arrayBuffer())]);
+    const [man, bin] = await Promise.all([fetch(`${REAL}/models.json`).then(r => r.json()), fetch(`${REAL}/models.bin`).then(unpacked)]);
     const skins = new Map();
     const skin = name => {
       if (skins.has(name)) return skins.get(name);
@@ -84,21 +89,39 @@ export class Undergrowth {
     };
     for (const k of KINDS) k.pieces.forEach((name, i) => {
       const p = man[name], mat = skin(p.skin);
-      const lods = p.lods.map((l, j) => {
-        const m = listed(new THREE.InstancedMesh(geo(p, l), mat, k.cap));
+      const geos = p.lods.map(l => geo(p, l)), two = k.near && geos.length > 1, mixed = side => this.own(dissolveAt(mat, { at: k.near, band: k.near * RING, side }));
+      // The finer copy, the coarser, and each as it is where they are mixed.
+      const lods = [[geos[0], mat], ...(two ? [[geos[1], mat], [geos[0], mixed(1)], [geos[1], mixed(-1)]] : [])].map(([g, skin], j) => {
+        const m = listed(new THREE.InstancedMesh(g, skin, k.cap));
         m.castShadow = Boolean(k.cast) && this.world.t4; m.receiveShadow = true;
         Object.assign(m.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true });
         m.name = `${k.id}-${name}-${j}`; m.renderOrder = LEAFY[p.skin] ? 3 : 1;
+        m.userData.mixedFar = j === 3;
         this.group.add(m);
         return m;
       });
-      this.sets.push({ kind: k, i, lods, height: p.size[1], mat });
+      this.sets.push({ kind: k, i, lods, height: p.size[1], wide: Math.hypot(p.size[0], p.size[2]) / 2, mat });
     });
     await Promise.all([...skins.values()].map(m => m.userData.maps));
     if (this.world._disposed) return;
     this.world.scene.add(this.group);
-    this.world.warmPart?.(this.group, false);
+    // What stands round the places the player can arrive at is worked out before the world is shown, a few milliseconds at a time.
+    const here = [this.world.arrival, this.world.data?.spawn, this.world.data?.landing, this.world.data?.pad].map(p => p?.pos || p).filter(Array.isArray).map(p => ({ x: p[0], z: p[p.length - 1] }));
+    const laid = (async () => {
+      for (const eye of here) for (const [i, j] of this.squares()) {
+        this.cell(Math.floor(eye.x / CELL) + i, Math.floor(eye.z / CELL) + j);
+        if (performance.now() > this.until) { await new Promise(r => setTimeout(r)); if (this.world._disposed) return; this.until = performance.now() + 5; }
+      }
+    })();
+    await Promise.all([laid, this.world.warmPart?.(this.group, false)]);
+    if (this.world._disposed) return;
     this.ready = true;
+  }
+  until = 0;
+  /** The squares round the player, nearest first. */
+  squares() {
+    if (!this.ring) { const R = Math.ceil(Math.max(...KINDS.map(k => k.reach)) / CELL) + 1, l = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R) l.push([i, j]); l.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2); this.ring = l; }
+    return this.ring;
   }
 
   /** Everything in one square: per kind and piece, a flat list of x, y, z, scale, turn, and the ground's slope there. */
@@ -140,26 +163,25 @@ export class Undergrowth {
   /** Work out squares ahead of the player, nearest first; when the player has moved far enough, fill the lists again. */
   update(eye) {
     if (!this.ready) return;
-    const cx = Math.floor(eye.x / CELL), cz = Math.floor(eye.z / CELL), R = Math.ceil(Math.max(...KINDS.map(k => k.reach)) / CELL) + 1;
-    if (!this.ring || this.ring.r !== R) { const l = []; for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) if (i * i + j * j <= R * R) l.push([i, j]); l.sort((a, b) => a[0] ** 2 + a[1] ** 2 - b[0] ** 2 - b[1] ** 2); this.ring = { r: R, l }; }
-    if (this.cx !== cx || this.cz !== cz) { this.cx = cx; this.cz = cz; this.next = 0; }
-    let made = 0; const first = !this.at;
-    while (this.next < this.ring.l.length && made < (first ? 400 : CELLS_A_FRAME)) { const [i, j] = this.ring.l[this.next++], key = (cx + i + 512) * 2048 + cz + j + 512; if (!this.cells.has(key)) { this.cell(cx + i, cz + j); made++; } }
-    if (made) this.stale = true;
-    if (this.stale && !made) { this.stale = false; this.again = true; }
-    this.at ||= { x: eye.x, z: eye.z };
+    const cx = Math.floor(eye.x / CELL), cz = Math.floor(eye.z / CELL), ring = this.squares();
+    // Put down somewhere else (back from a bench, off the ship): all of it at once, not a few squares a frame in front of the player.
+    const put = this.cx === undefined || Math.hypot(cx - this.cx, cz - this.cz) > 4;
+    if (this.cx !== cx || this.cz !== cz) { this.cx = cx; this.cz = cz; this.next = 0; this.stale = true; }
+    let made = 0;
+    while (this.next < ring.length && (put || made < CELLS_A_FRAME)) { const [i, j] = ring[this.next++], key = (cx + i + 512) * 2048 + cz + j + 512; if (!this.cells.has(key)) { this.cell(cx + i, cz + j); made++; } }
+    if (this.stale && this.next >= ring.length) { this.stale = false; this.again = true; }
   }
 
   /** Before a frame: what stands in the squares the player could see. `turned` when the view has changed since the last time. */
   look(sight, turned) {
-    if (!this.ready || !this.ring || !(turned || this.again)) return;
+    if (!this.ready || this.cx === undefined || !(turned || this.again)) return;
     this.again = false; this.fill(sight.at, sight);
   }
 
   fill(eye, sight) {
     const byId = this.byId ||= new Map(this.sets.map(s => [KINDS.indexOf(s.kind) * 32 + s.i, s]));
     for (const set of this.sets) set.n = set.lods.map(() => 0);
-    for (const [i, j] of this.ring.l) {
+    for (const [i, j] of this.ring) {
       const cell = this.cells.get((this.cx + i + 512) * 2048 + this.cz + j + 512); if (!cell?.size) continue;
       const mx = (this.cx + i + 0.5) * CELL, mz = (this.cz + j + 0.5) * CELL, off = Math.hypot(mx - eye.x, mz - eye.z);
       cell.y ??= this.world.getTerrainHeight(mx, mz);
@@ -170,10 +192,13 @@ export class Undergrowth {
         const placed = list.placed ||= this.place(set, list);
         for (let o = 0, w = 0; o < list.length; o += 7, w += 16) {
           const d = Math.hypot(list[o] - eye.x, list[o + 2] - eye.z), fade = 1 - smooth(k.reach * 0.75, k.reach, d); if (fade < 0.05) continue;
-          const lod = set.lods.length > 1 && d > (k.near ?? 1e9) ? 1 : 0; if (set.n[lod] >= k.cap) continue;
-          const to = set.lods[lod].instanceMatrix.array, at = set.n[lod]++ * 16;
-          for (let c = 0; c < 16; c++) to[at + c] = placed[w + c];
-          if (fade < 1) for (let c = 0; c < 11; c++) to[at + c] *= fade;
+          const is = set.lods.length > 1 ? inBand(d, set.wide * list[o + 3], k.near, k.near * RING) : 0;
+          for (let lod = is; lod < (is === 2 ? 4 : is + 1); lod++) {
+            if (set.n[lod] >= k.cap) continue;
+            const to = set.lods[lod].instanceMatrix.array, at = set.n[lod]++ * 16;
+            for (let c = 0; c < 16; c++) to[at + c] = placed[w + c];
+            if (fade < 1) for (let c = 0; c < 11; c++) to[at + c] *= fade;
+          }
         }
       }
     }

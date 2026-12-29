@@ -27,7 +27,7 @@ import { picture } from './pictures.js';
 import { addPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld, weatherNoise, weatherFbm } from '../gpu/tsl-lib.js';
 import {
-  Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, attribute,
+  Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, renderGroup, attribute,
   positionWorld, cameraPosition, cameraViewMatrix, normalize,
   smoothstep as sstep, mix, max, min, step, abs, dot, floor, fract, sin, length, reflect, clamp as tclamp
 } from 'three/tsl';
@@ -314,7 +314,7 @@ export function createLigarTerrainMaterial({ tracks } = {}) {
   const ruts = segments(tracks?.ruts, MAX_RUTS, 3.3);
   // Ruts, their bounding boxes and their spans in one uniform array.
   const OFF_RUT_BOX = MAX_RUTS, OFF_RUT_SPAN = MAX_RUTS + MAX_TRACK_LINES;
-  const uRutData = uniformArray([...ruts.list, ...ruts.boxes, ...ruts.spans.map(v => new THREE.Vector4(v.x, v.y, 0, 0))], 'vec4');
+  const uRutData = uniformArray([...ruts.list, ...ruts.boxes, ...ruts.spans.map(v => new THREE.Vector4(v.x, v.y, 0, 0))], 'vec4').setGroup(renderGroup);
   const uRutLines = uniform(ruts.lineN, 'int');
   const lc = texture(picture('lid_c')), ln = texture(picture('lid_n')), gc = texture(picture('gravel_c')), gn = texture(picture('gravel_n'));
   const mc = texture(picture('moss_c')), fc = texture(picture('face_c'));

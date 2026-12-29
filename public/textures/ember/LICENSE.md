@@ -44,4 +44,4 @@ exterior_aircon_unit (Monsta3D); concrete_road_barrier_02 (Amal Kumar).
 ## Remaking them
 
 `tools/scans/prep_ember.py` (surfaces), `prep_ember_land.py` (the land) and `prep_ember_props.mjs` (models); the steps are in
-`docs/plans/ember-photoreal.md`. The five 1K packs that stood here before are in `archive/2026-12-23/ember-procedural/textures/`.
+`docs/plans/ember-photoreal.md`. The five 1K packs that stood here before are in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/ember-procedural/textures/`.

@@ -11,7 +11,7 @@
  * lies on the water: thick at its face, gone a few metres up, so towers stand out of it and the reeds go pale at their feet.
  *
  * The sun's shadow box and the dome that follows the eye are Ember Reach's own (`followErShadow`, `followCamera`): they know nothing about a
- * particular world. The procedural sky this replaces is in `archive/2026-12-23/verdigris-procedural/`.
+ * particular world. The procedural sky this replaces is in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/verdigris-procedural/`.
  */
 
 import * as THREE from 'three';

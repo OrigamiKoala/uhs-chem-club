@@ -6,7 +6,7 @@ No attribution is required; it is recorded here anyway.
 ## `roof` (worn by Thornmere's sheet iron)
 
 Three 1024 px JPGs: `roof_diff.jpg` (albedo, sRGB), `roof_nor.jpg` (OpenGL normal) and `roof_arm.jpg` (R ambient occlusion, G roughness, B metalness).
-Graded by `prep_brinewire.py`, now in `archive/2026-12-26/brinewire-before-photoreal/` with the seven packs the old Brinewire wore.
+Graded by `prep_brinewire.py`, now in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/brinewire-before-photoreal/` with the seven packs the old Brinewire wore.
 
 | Pack | Poly Haven asset | Authors | Real size | Grading |
 |---|---|---|---|---|

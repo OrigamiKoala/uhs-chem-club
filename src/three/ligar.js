@@ -255,9 +255,9 @@ export class LigarWorld {
    * would be a bench lit by a sun that cannot reach it, in a room that is dark. So its materials get the
    * air, and with it the mask. (Only the air: it is still not weathered.)
    */
-  coverNewMaterials() {
+  dressLate(root = this.scene) {
     this._aired = this._aired || new WeakSet();
-    this.scene.traverse(o => {
+    root.traverse(o => {
       if (!o.isMesh && !o.isPoints && !o.isLine) return;
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         if (!m || this._aired.has(m)) continue;
@@ -2037,7 +2037,7 @@ export class LigarWorld {
     if (this.benchesOpen > 0) {
       const eager = (this._airWatch ?? 0) > 0;
       if (eager) this._airWatch--;
-      if (eager || (this._airTick = ((this._airTick ?? 0) + 1) % 10) === 0) this.coverNewMaterials();
+      if (eager || (this._airTick = ((this._airTick ?? 0) + 1) % 10) === 0) this.dressLate();
     }
     if (this.scrubTime) this.scrubTime.value = this.elapsed;
     if (cameraPos) {

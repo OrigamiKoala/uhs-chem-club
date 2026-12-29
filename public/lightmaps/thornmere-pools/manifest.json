@@ -35,7 +35,7 @@
   "command": "node tools/bake-lightmaps.mjs thornmere-pools",
   "probes": {
     "version": 7,
-    "file": "probes.png",
+    "file": "probes.webp",
     "n": 147,
     "layers": 9,
     "cell": 1.088435,
@@ -66,6 +66,6 @@
     },
     "mean": 0.965,
     "min": 0.2,
-    "bytes": 664834
+    "bytes": 539558
   }
 }

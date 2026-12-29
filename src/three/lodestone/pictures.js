@@ -5,11 +5,13 @@
  */
 
 import { pictureStore, plain } from '../scan/store.js';
+import { realPicture } from '../scan/shared-pictures.js';
 import { pieceStore } from '../scan/pieces.js';
 import { kit, thin } from '../lib/lite.js';
 import { isTouchPrimary } from '../tier.js';
 import PROPS from '../world-data/lodestone-props.json' with { type: 'json' };
 import WILD from '../world-data/lodestone-wild.json' with { type: 'json' };
+import { unpacked } from '../../shared/packed-file.js';
 
 export const REAL = '/textures/lodestone/real';
 
@@ -38,7 +40,7 @@ export function rockFile() {
   }
   return rock;
 }
-const fetchRock = () => fetch(`${REAL}/${isTouchPrimary() ? 'small/' : ''}rock.bin`).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { rock = b; });
+const fetchRock = () => fetch(`${REAL}/${isTouchPrimary() ? 'small/' : ''}rock.bin`).then(r => (r.ok ? unpacked(r) : null)).then(b => { rock = b; });
 
 export const { picture, fetchSkins, prepare } = pictureStore({
   early: {
@@ -49,7 +51,7 @@ export const { picture, fetchSkins, prepare } = pictureStore({
   },
   url: (name, small) => {
     if (name === 'verdigris:plants') return `/textures/verdigris/real/${small ? 'small/' : ''}plants.webp`;   // a cut-out: it keeps its alpha
-    return `${REAL}/${small ? 'small/' : ''}${name}.jpg`;
+    return realPicture('lodestone', name, small);
   },
   pieces: () => [made.preparePieces(`${REAL}/props.bin`, 'props'), wild.preparePieces(`${REAL}/wild.bin`, 'wild'), fetchRock()],
   clamped: ['sky', 'verdigris:plants']

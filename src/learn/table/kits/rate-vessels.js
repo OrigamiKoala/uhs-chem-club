@@ -42,7 +42,10 @@ function tankHeight(f, w) {
   const base = f.props?.changeDial || f.props?.twoStepDial || f.props?.twoStep?.mode === 'preeq' || Object.keys(f.props?.concDials || {}).length > 1 ? 5.0 : 7.5;
   const top = (f.at?.y ?? 0) - (f.size?.h ?? 0) / 2;
   const room = w.y - top - 3.4;
-  return Math.max(3.2, Math.min(base, w.h * 0.42, f.kind === 'lead' ? base : room * 1.1));
+  const pr = f.props?.changeDial && f.dials?.change ? f.props.changeDial.presets[Math.round(f.dials.change.value) - 1] : null;
+  const h = Math.max(3.2, Math.min(base, w.h * 0.42, f.kind === 'lead' ? base : room * 1.1));
+  // "Larger vessel" visually expands the glass tank height so the extra volume reads in 3D as well as 2D.
+  return pr?.bigger ? Math.min(h * 1.38, w.h * 0.48) : h;
 }
 
 // Under the bench's warm lamps the sky-blue product ink reads green in the glass, the same as the green ink beside it. In 3D the

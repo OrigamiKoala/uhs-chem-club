@@ -27,7 +27,7 @@
  *   atmosphere.js, water.js    the photographed sky and its light; the two waters and the falls
  *   pictures.js, skin.js       the photographs (CC0, `public/textures/brinewire/LICENSE.md`) and how they are worn
  * laid out by `tools/gen-brinewire-layout.mjs`. (Two earlier builds: `archive/2026-11-17/site-brinewire/`, and the painted one this
- * replaced, `archive/2026-12-26/brinewire-before-photoreal/`.)
+ * replaced, `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-26/brinewire-before-photoreal/`.)
  *
  * THE RULES IT KEEPS: nothing occupies the same space as anything else; a site faces the door the player walks in by; there is
  * one floor (the deck over the gallery is a body, never walked); ONLY LAMPS ARE LIT (a lamp is a `lampMark` in the lamp pool);
@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import brinewireData from './world-data/brinewire.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { texSize, mergeStatic, consolidateStatic, canvas2d } from './materials/pbr-kit.js';
+import { setBehind } from './materials/flush.js';
 import {
   createBwSkyDome, createBwLights, followBwShadow, createBwEnvironment, bwSkyUniforms, bwFogNode, followCamera, BWSKY, BRINEWIRE_SUN
 } from './brinewire/atmosphere.js';
@@ -179,6 +180,7 @@ export class BrinewireWorld {
     M.vault = applyWear(wear('pour', { drift: 0.2 }, { color: 0xd8d2c6 }), { runs: 0.6, green: 0.25 });
     M.block = applyWear(wear('brick', { mixing: 0.6, shift: [0.5, 0], drift: 0.2 }, { color: 0xeef2f0 }), { runs: 0.3, green: 0.3 });
     M.ashlar = applyWear(wear('ashlar', { shift: [0.5, 0], drift: 0.18, scale: 1.2 }, { color: 0xd8d2c6 }), { runs: 0.55, green: 0.35 });
+    setBehind(M.block); setBehind(M.ashlar, 2); setBehind(M.vault, 3); // copings, piers and the barrage's face are flush with them
     M.cast = applyWear(wear('cast', { drift: 0.18 }, { color: 0xf0e8d8 }), { runs: 0.5, green: 0.3 });
     M.floor = applyWear(wear('tallow:floor', { drift: 0.25 }, { color: 0xc4beb2 }), { top: 0.6 });
     M.concreteDark = applyWear(wear('pour', {}, { color: 0xb0aca4 }), { runs: 0.5, green: 0.2 });
@@ -565,7 +567,7 @@ export class BrinewireWorld {
     const away = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
     for (const { id, parts } of this.rooms) {
       const room = plan.roomById.get(id);
-      const on = id === 'gallery' ? under : id === 'hall' ? away(HALL) < 75 : room.onto === 'gallery' ? under && away(room.vol.rect) < 26 : away(room.vol.rect) < (room.shell === 'cage' ? 60 : 34);
+      const on = id === 'gallery' ? under : id === 'hall' ? away(HALL) < 75 : room.onto === 'gallery' ? under && away(room.vol.rect) < 40 : away(room.vol.rect) < (room.shell === 'cage' ? 60 : 55);
       for (const o of parts) o.visible = on;
     }
   }
@@ -595,6 +597,9 @@ export class BrinewireWorld {
     for (const m of [this.M.ground, this.M.lagoon, this.M.tail]) m.userData.noWorldCover = true;
     this.cover.applyTo(this.scene);
   }
+
+  /** The cover on every material, the crew's and a bench's too, which come later. */
+  dressLate(root = this.scene) { this.cover.applyTo(root); }
 
   /** The eye opens as it comes in under a roof, and closes again outside. */
   adaptEye(delta, p) {
@@ -629,7 +634,7 @@ export class BrinewireWorld {
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.lampPool?.update(cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.dressLate();
     for (const m of this.movers) m.update(this.elapsed);
     if (cameraPos) { this.adaptEye(delta, cameraPos); this.showRooms(cameraPos); }
     this.M.fall.userData.slide.value = this.elapsed * 5.5;

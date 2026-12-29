@@ -41,7 +41,8 @@ import * as THREE from 'three';
 import verdigrisData from './world-data/verdigris.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
-import { LevelMirror } from './gpu/mirror.js';
+import { setBehind } from './materials/flush.js';
+import { LevelMirror, wayInView } from './gpu/mirror.js';
 import { Sight } from './thornmere/cull.js';
 import { fetchSkins } from './verdigris/pictures.js';
 import { wearSkin, SKIN_MEAN, skinDetail } from './verdigris/skin.js';
@@ -233,6 +234,7 @@ export class VerdigrisWorld {
     M.roof.userData.noWorldCover = true;
 
     // The sun's map is drawn from the walls' lit faces: from their backs, light leaked round a tower's corner onto what clings to its shaded side.
+    setBehind(M.stoneG); setBehind(M.brick, 2); // dressed corners and lintels are flush with the walls
     for (const m of [M.stoneG, M.saltedG, M.copingG, M.capG, M.earth, M.timberG, M.plank]) m.shadowSide = THREE.FrontSide;
 
     for (const m of new Set(Object.values(M))) this.own(m);
@@ -345,8 +347,8 @@ export class VerdigrisWorld {
     this.scene.add(this.reeds.group, this.growth, buildTrees(this));
     this.scene.userData.beforeDraw = (renderer, camera) => {
       if (this.sight.look(camera)) { this.reeds.fill(this.sight); thinGrowth(this.growth, this.sight.at); this.thinWorks(this.sight.at); }
-      // In a chamber or down a stair no water of the swamp's is in sight but through the door, where its last picture does.
-      if (!this.mirror || this.under) return;
+      // In a chamber or down a stair the swamp's water is in sight only through the way out.
+      if (!this.mirror || (this.under && !wayInView(camera, this.waysOut))) return;
       skinDetail.value = 0;
       this.mirror.draw(renderer, this.scene, camera);
       skinDetail.value = 1;
@@ -449,6 +451,7 @@ export class VerdigrisWorld {
   showRooms(p) {
     const here = this.plan.volumeAt(p.x, p.z);
     this.under = here?.kind === 'room' || here?.kind === 'stair';
+    if (this.under) this.waysOut = this.hosts.filter(h => h.mouth && h.ways.has(here.id)).map(({ mouth: m }) => ({ minX: m.x - 2.5, maxX: m.x + 2.5, minY: WATER - 1, maxY: WATER + 7, minZ: m.z - 2.5, maxZ: m.z + 2.5 }));
     for (const h of this.hosts) {
       const mine = here && h.ways.has(here.id);
       h.group.visible = Boolean(mine || (!this.under && h.mouth && (p.x - h.mouth.x) ** 2 + (p.z - h.mouth.z) ** 2 < h.reach ** 2 && (p.x - h.mouth.x) * h.mouth.nx + (p.z - h.mouth.z) * h.mouth.nz > -0.5));
@@ -563,6 +566,9 @@ export class VerdigrisWorld {
     this.cover.applyTo(this.scene);
   }
 
+  /** The cover on every material, the crew's and a bench's too, which come later. */
+  dressLate(root = this.scene) { this.cover.applyTo(root); }
+
   /* ------------------------------------------------------------ frame */
 
   /** What the water's picture leaves out: the water, its bed, the boards' faces, whatever stands in a chamber. */
@@ -600,7 +606,7 @@ export class VerdigrisWorld {
       this.adaptEye(delta, cameraPos);
       this.showRooms(cameraPos);
     }
-    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.cover.applyTo(this.scene);
+    if ((this._coverTick = ((this._coverTick ?? 0) + 1) % 10) === 0) this.dressLate();
     for (const m of this.movers) m.update(this.elapsed);
     this.works.update(this.elapsed, delta);
     this.lanternMat.emissiveIntensity = 9 + Math.sin(this.elapsed * 1.3) * 0.5;

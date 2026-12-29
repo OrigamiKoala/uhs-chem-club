@@ -8,14 +8,14 @@
  */
 
 import * as THREE from 'three';
-import { Fn, If, uniform, uniformArray, positionWorld, vec3, float, dot, max, normalize, diffuseColor, step } from 'three/tsl';
+import { Fn, If, uniform, uniformArray, renderGroup, positionWorld, vec3, float, dot, max, normalize, diffuseColor, step } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 
 const HEAD = 4.2, PANES = 4;
 const U = {
   lo: uniform(new THREE.Vector3(0, -99, 0)), hi: uniform(new THREE.Vector3(0, -99, 0)),
-  pane: uniformArray(Array.from({ length: PANES }, () => new THREE.Vector4()), 'vec4'),   // centre x, centre y, z of the opening's plane, area
+  pane: uniformArray(Array.from({ length: PANES }, () => new THREE.Vector4()), 'vec4').setGroup(renderGroup),   // centre x, centre y, z of the opening's plane, area
   sky: uniform(new THREE.Color(0.95, 0.90, 0.84)), fill: uniform(0.045)
 };
 let at = null;

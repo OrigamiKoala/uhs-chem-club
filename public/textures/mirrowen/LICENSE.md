@@ -19,7 +19,6 @@ roughness in B.
 | `ice` | ambientCG Ice003, Ice004 | Lennart Demes |
 | `ashlar` | stone_brick_wall_001 | Dimitrios Savva, Rico Cilliers |
 | `conc` | concrete_wall_008 | Dario Barresi, Charlotte Baglioni |
-| `forms` | concrete_wall_004 | Dario Barresi, Charlotte Baglioni |
 | `floor` | concrete_floor_worn_001 | Dimitrios Savva, Rico Cilliers |
 | `plaster` | painted_plaster_wall (Amal Kumar); worn_plaster_wall | Dimitrios Savva |
 | `brick` | red_brick_03 | Rob Tuytel |

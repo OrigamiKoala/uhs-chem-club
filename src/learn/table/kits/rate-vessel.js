@@ -68,7 +68,9 @@ export function kvesselFixture(id, at, {
   rule = null,
   play = null,
   feedRule = null,
-  feedHold = null
+  feedHold = null,
+  syncWith = null,
+  pickOptions = null
 } = {}) {
   const dials = {};
   const hidden = [];
@@ -114,6 +116,17 @@ export function kvesselFixture(id, at, {
       labels: [...tapZones.map(z => z.label), ' ']
     };
     hidden.push('zone');
+  }
+  if (pickOptions) {
+    dials.picked = {
+      min: 1,
+      max: pickOptions.length,
+      step: 1,
+      value: pickOptions.length,
+      label: 'Chosen',
+      labels: pickOptions
+    };
+    hidden.push('picked');
   }
 
   // The change is picked by tapping its name in the row above the vessel (`changeRow`), so its dial is never drawn.
@@ -165,6 +178,7 @@ export function kvesselFixture(id, at, {
       play,
       feedRule,
       feedHold,
+      syncWith,
       hidden,
       // The Run key sits under the particle window, clear of the graph's time labels.
       ...(noRun ? {} : { runRect: { x0: 2.5, x1: 2.5 + Math.max(9, runLabel.length * 1.9 + 3), y0: h - 6, y1: h - 1.5 } }),
@@ -227,6 +241,17 @@ function runKvessel(state, fid) {
   const p = f.props;
   p.ran = true;
   p.runSeq = (p.runSeq || 0) + 1;
+  // Paired race vessels start together so the student watches both react side by side.
+  if (p.syncWith) {
+    const peers = Array.isArray(p.syncWith) ? p.syncWith : [p.syncWith];
+    for (const pid of peers) {
+      const pf = state.fixtures[pid];
+      if (pf?.props) {
+        pf.props.ran = true;
+        pf.props.runSeq = (pf.props.runSeq || 0) + 1;
+      }
+    }
+  }
 
   // If linked to an initial-rates log, append the measured run
   if (p.logTo && p.concDials && state.fixtures[p.logTo]) {
@@ -557,9 +582,26 @@ function kvesselTapZones(f) {
   })));
 }
 
+function settleKvessel(state) {
+  for (const f of Object.values(state.fixtures || {})) {
+    if (f.kind !== 'kvessel') continue;
+    const p = f.props;
+    if (p?.changeDial && f.dials?.change) {
+      const cur = Math.round(f.dials.change.value);
+      if (p._lastChangeVal == null) p._lastChangeVal = cur;
+      else if (cur !== p._lastChangeVal) {
+        p._lastChangeVal = cur;
+        p.ran = true;
+        p.runSeq = (p.runSeq || 0) + 1;
+      }
+    }
+  }
+}
+
 registerFixture('kvessel', {
   paint: paintKvessel,
   run: runKvessel,
+  settle: settleKvessel,
   tapZones: kvesselTapZones,
   // The particles always move, before a run as well (they collide whether or not anything is reacting).
   live: () => true
@@ -583,9 +625,10 @@ function paintSim(W, F, sim, x0, y0) {
     const ink = INK[q.kind] || INK.A;
     W.globalAlpha = q.gone != null ? Math.max(0.15, Math.min(1, q.gone / 0.6)) : 1;
     W.fillStyle = ink;
-    W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.held ? q.r * 0.8 : q.r), 0, Math.PI * 2); W.fill();
+    const pop = q.flash > 0 ? 1 + 0.35 * (q.flash / SIM.FLASH) : 1;
+    W.beginPath(); W.arc(X(q.x), Y(q.y), R((q.held ? q.r * 0.8 : q.r) * pop), 0, Math.PI * 2); W.fill();
     W.globalAlpha = 1;
-    // A particle that has just reacted is shown by its new colour alone: no ring is drawn round it (it stood up in 3D as a hoop).
+    // A particle that has just reacted is shown by its new colour and brief pulse: no ring is drawn round it (it stood up in 3D as a hoop).
   }
   for (const q of s.parts) {
     if (q.kind !== 'CAT') continue;
@@ -719,13 +762,18 @@ function paintRateLead(ctx, f, state, b) {
       W.strokeStyle = '#7e8c9e';
       W.strokeRect(F.x(bx), F.y(gy + 2.4), F.len(cw), F.len(gh - 2.4));
       say(ctx, label, F.x(bx + cw / 2), F.y(gy + 1.4), F.size(1.75, 4.6), { align: 'center', color: withDust ? CAT_COL : TEXT, weight: 700 });
-      const nProd = withDust ? 8 : 2;
-      for (let i = 0; i < 11; i++) {
+      // Particles actively react over a looping cycle: slowly on the left, rapidly on the right with yellow dust.
+      const cycle = (b.clock * 0.14) % 1;
+      const rateK = withDust ? 4.2 : 0.75;
+      for (let i = 0; i < 12; i++) {
         const px = bx + 2 + ((hash01(i, withDust ? 21 : 41) * (cw - 4) + b.clock * 5 * (hash01(i, 22) - 0.5)) % (cw - 4) + (cw - 4)) % (cw - 4);
         const py = gy + 4.4 + ((hash01(i, withDust ? 23 : 43) * (gh - 6.4) + b.clock * 5 * (hash01(i, 24) - 0.5)) % (gh - 6.4) + (gh - 6.4)) % (gh - 6.4);
-        W.fillStyle = i < nProd ? B_COL : A_COL;
+        const reactAt = -Math.log(1 - (i + 0.5) / 12.5) / rateK;
+        const reacted = cycle >= reactAt;
+        const pop = reacted && (cycle - reactAt) < 0.08 ? 1.3 : 1;
+        W.fillStyle = reacted ? B_COL : A_COL;
         W.beginPath();
-        W.arc(F.x(px), F.y(py), Math.max(2.4, F.len(0.7)), 0, Math.PI * 2);
+        W.arc(F.x(px), F.y(py), Math.max(2.4, F.len(0.7 * pop)), 0, Math.PI * 2);
         W.fill();
       }
       if (withDust) {
@@ -801,23 +849,26 @@ function paintChoice(ctx, f, state, b) {
 
 registerFixture('choice', { paint: paintChoice, tapZones: choiceTapZones });
 
-export const pickable = (fx, value, target = 'pick') => ({ ...fx, props: { ...fx.props, pick: { fixture: target, dial: 'value', value } } });
+export const pickable = (fx, value, target = 'pick', dial = 'value') => ({ ...fx, props: { ...fx.props, pick: { fixture: target, dial, value } } });
 
 export function paintPickFrame(ctx, f, state, b) {
   const pk = f.props?.pick;
-  if (!pk || pk.fixture === f.id) return;
+  if (!pk || f.kind === 'choice') return;
   const chosen = Math.round(state.fixtures[pk.fixture]?.dials?.[pk.dial || 'value']?.value ?? 0);
   if (pk.value !== chosen) return;
   const F = frameOf(b);
-  ctx.strokeStyle = AMBER;
-  ctx.lineWidth = Math.max(1.6, F.len(0.45));
-  ctx.strokeRect(F.x(0.4), F.y(0.4), F.len(f.size.w - 0.8), F.len(f.size.h - 0.8));
+  ctx.strokeStyle = 'rgba(245,194,66,0.45)';
+  ctx.lineWidth = Math.max(6.0, F.len(1.8));
+  ctx.strokeRect(F.x(0.9), F.y(0.9), F.len(f.size.w - 1.8), F.len(f.size.h - 1.8));
+  ctx.strokeStyle = '#f5c242';
+  ctx.lineWidth = Math.max(3.6, F.len(0.95));
+  ctx.strokeRect(F.x(0.5), F.y(0.5), F.len(f.size.w - 1.0), F.len(f.size.h - 1.0));
   ctx.lineWidth = 1;
 }
 
 export function paintPickHint(ctx, f, state, b) {
   const pk = f.props?.pick;
-  if (!pk || pk.fixture === f.id) return;
+  if (!pk || f.kind === 'choice') return;
   const F = frameOf(b);
   ctx.strokeStyle = DIM;
   ctx.setLineDash([2, 3]);

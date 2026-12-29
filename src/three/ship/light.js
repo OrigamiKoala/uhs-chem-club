@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import {
-  Fn, vec2, vec3, float, uniform, uniformArray, texture, texture3D, attribute, varying, mix, select, abs, max, min, clamp, dot, normalize, reflect,
+  Fn, vec2, vec3, float, uniform, uniformArray, renderGroup, texture, texture3D, attribute, varying, mix, select, abs, max, min, clamp, dot, normalize, reflect,
   smoothstep, exp2, step, positionWorld, normalWorld, cameraPosition, screenCoordinate, fract, int, roughness
 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
@@ -79,8 +79,8 @@ function build() {
   const d = data || standIn(), n = d.probes.length;
   const vA = volume(d.A, d.dim), vB = volume(d.B, d.dim), size = vec3(...d.dim.map(q => q * d.cell)), lo = vec3(...d.lo);
   const sheet = late('sheet', 110), open = late('open', 255), probes = late('probes', 110);
-  const at = uniformArray(d.probes.map(p => new THREE.Vector4(...p.at, p.mean)));
-  const boxLo = uniformArray(d.probes.map(p => new THREE.Vector3(p.box[0], -0.02, p.box[2]))), boxHi = uniformArray(d.probes.map(p => new THREE.Vector3(p.box[1], p.top, p.box[3])));
+  const at = uniformArray(d.probes.map(p => new THREE.Vector4(...p.at, p.mean))).setGroup(renderGroup);
+  const boxLo = uniformArray(d.probes.map(p => new THREE.Vector3(p.box[0], -0.02, p.box[2]))).setGroup(renderGroup), boxHi = uniformArray(d.probes.map(p => new THREE.Vector3(p.box[1], p.top, p.box[3]))).setGroup(renderGroup);
   const cols = 2, rows = Math.ceil(n / cols), TW = 388, TH = 258;
 
   /** Mean radiance and the way the light comes from, at a point. */

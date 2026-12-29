@@ -70,7 +70,7 @@ No person has played the site yet.
 
 ## The molecules' look
 
-They are drawn plainly, as in site 1. A studio-lit version was built and taken out on the owner's word (2026-12-23); it is in `archive/2026-12-23/chamber-studio/`.
+They are drawn plainly, as in site 1. A studio-lit version was built and taken out on the owner's word (2026-12-23); it is in `/Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/chamber-studio/`.
 Photorealism is asked of the world, not of the molecules.
 
 The old charge map was drawn thousands of times over in every frame: `MarchingCubes` keeps its number of points in `count`, which three's WebGPU renderer (and its WebGL fallback) reads as

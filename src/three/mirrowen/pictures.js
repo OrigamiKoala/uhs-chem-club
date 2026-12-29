@@ -4,6 +4,7 @@
  */
 
 import { pictureStore, plain } from '../scan/store.js';
+import { realPicture } from '../scan/shared-pictures.js';
 import { pieceStore } from '../scan/pieces.js';
 import { kit, thin } from '../lib/lite.js';
 import PROPS from '../world-data/mirrowen-props.json' with { type: 'json' };
@@ -32,6 +33,6 @@ export const { picture, fetchSkins, prepare } = pictureStore({
     ice_c: () => plain([[65, 95, 102]], true), ice_n: () => plain([[128, 128, 70]], false),
     rock_c: () => plain([[97, 97, 97]], true), rock_n: () => plain([[128, 128, 200]], false)
   },
-  url: (name, small) => `${REAL}/${small ? 'small/' : ''}${name}.jpg`,
+  url: (name, small) => realPicture('mirrowen', name, small),
   pieces: () => [shapes.preparePieces(`${REAL}/props.bin`)]
 });

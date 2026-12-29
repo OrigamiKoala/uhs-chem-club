@@ -39,6 +39,7 @@ import * as THREE from 'three';
 import mirrowenData from './world-data/mirrowen.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { setBehind } from './materials/flush.js';
 import { fetchSkins } from './mirrowen/pictures.js';
 import { setShelter } from './mirrowen/skin.js';
 import { mirrowenMaterials, movingCopy } from './mirrowen/wardrobe.js';
@@ -47,7 +48,7 @@ import { iceBreaker, tanker, freighter } from './mirrowen/ships.js';
 import { buildQuayside } from './mirrowen/works.js';
 import { buildProps } from './mirrowen/props.js';
 import { structure } from './mirrowen/forge.js';
-import { LevelMirror } from './gpu/mirror.js';
+import { LevelMirror, wayInView } from './gpu/mirror.js';
 import {
   createMwSkyDome, createMwLights, followMwShadow, createMwEnvironment, mwSkyUniforms, followCamera, MWSKY, MIRROWEN_SUN, applyMwAir
 } from './mirrowen/atmosphere.js';
@@ -150,6 +151,7 @@ export class MirrowenWorld {
 
   initMaterials() {
     const M = mirrowenMaterials();
+    setBehind(M.shipWhite); setBehind(M.concrete); // a deckhouse's walls end in the plane of its roof, the quay's concrete in that of its granite
     // The bench's plate keeps the procedural plated steel it has always had: no photograph under a student's work.
     M.benchTop = buildMaterial(platedMetal({ paint: '#8d979a', metal: '#737d80', rust: '#7d5f45', panels: 2, seed: 83, weather: 0.45, size: texSize(256) }), { repeat: 2, roughness: 1.0 });
     M.benchTop.normalScale.set(1.2, 1.2);
@@ -255,7 +257,7 @@ export class MirrowenWorld {
 
     this.floes = buildFloes(this.ctx, this.plan);
     this.scene.add(this.floes);
-    this.scene.userData.beforeDraw = (renderer, camera) => { if (this.mirror && !this.under) this.mirror.draw(renderer, this.scene, camera); };
+    this.scene.userData.beforeDraw = (renderer, camera) => { if (this.mirror && (!this.under || wayInView(camera, [this.wayOut(camera.position)]))) this.mirror.draw(renderer, this.scene, camera); };
   }
 
   /** The ships, the quays' works, the town, and what lies about: `solids` is the ground they keep a walker off. */
@@ -273,6 +275,13 @@ export class MirrowenWorld {
       const v = this.plan.volumeAt(site.pos[0], site.pos[2]), sunk = v.room.floor < -1.5;
       return { rect: v.rect, id: v.id, reach: sunk ? 21 : 60, groups: [this.siteMarkers.get(site.questId)?.group, ...p.groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
     });
+  }
+
+  /** The doorway of the room `p` is in: from under a roof the water is seen only through it. */
+  wayOut(p) {
+    const v = this.plan.volumeAt(p.x, p.z), d = v?.room?.door; if (!d) return { minX: p.x - 1, maxX: p.x + 1, minY: p.y - 1, maxY: p.y + 1, minZ: p.z - 1, maxZ: p.z + 1 };
+    const at = v.rect[d.side], y = v.room.floor;
+    return { minY: y, maxY: y + 3, ...(d.side.endsWith('X') ? { minX: at, maxX: at, minZ: d.lo, maxZ: d.hi } : { minX: d.lo, maxX: d.hi, minZ: at, maxZ: at }) };
   }
 
   /** What the water's picture leaves out: itself, its bed, the insides of the rooms. */
@@ -448,9 +457,9 @@ export class MirrowenWorld {
   }
 
   /** The cover and the harbour's air on every material, the crew's and a bench's too, which come later. */
-  dressLate() {
-    this.cover.applyTo(this.scene);
-    this.scene.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyMwAir(m); });
+  dressLate(root = this.scene) {
+    this.cover.applyTo(root);
+    root.traverse(o => { if (o.isMesh && o !== this.sky) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m?.isMeshStandardMaterial) applyMwAir(m); });
   }
 
   bakeStatics() {

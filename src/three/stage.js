@@ -5,12 +5,17 @@
  */
 
 import * as THREE from "three";
-import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-screen.js";
+import { noteStageFrame, holdLoading, runWithLoading, isLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
 import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled } from "./gpu/renderer.js";
+import { installSharedTextures } from "./gpu/shared-textures.js";
+import { allArrived, expected, holdDecodes, setDecodes, whilePreparing } from "./arrivals.js";
+import { freeScene, loosenSpares } from "./free-scene.js";
+import { dots, eyeAt, dissolving, stepDissolves } from "./dissolve.js";
+import { forgetFigures } from "./npc/figures.js";
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
@@ -110,6 +115,20 @@ const WORLD_MODULES = {
 };
 const worldClasses = {};
 const worldLoads = {};
+/** Whose photographs a world wears besides its own (`verify:residency` reads the worlds' code and holds this list to it): kept while it stands. */
+export const BORROWS = {
+  lanternfall: ["tallow"], ember: ["tallow"], brinewire: ["bellows", "ember", "tallow", "verdigris"], cinderhalo: ["quicklight"], ligar: ["kettle", "quicklight"],
+  lodestone: ["verdigris", "quicklight", "mirrowen"], mirrowen: ["quicklight"], teeter: ["cinderhalo"], thornmere: ["lanternfall", "verdigris", "brinewire", "kettle"]
+};
+/** Whether the picture at `url` belongs to, or is lent to, one of the worlds `keys`. */
+const wornIn = (keys, url) => keys.some(k => [k, ...(BORROWS[k] || [])].some(f => url.includes(`/${f}/`)));
+/** Where the stage keeps each world while it is built. */
+const WORLD_PROPS = {
+  erebus: "worldScene", tallow: "tallowWorld", ligar: "ligarWorld", lanternfall: "lanternfallWorld",
+  bellows: "bellowsWorld", ember: "emberWorld", mirrowen: "mirrowenWorld", kettle: "kettleWorld",
+  teeter: "teeterWorld", verdigris: "verdigrisWorld", brinewire: "brinewireWorld", quicklight: "quicklightWorld",
+  lodestone: "lodestoneWorld", thornmere: "thornmereWorld", cinderhalo: "cinderhaloWorld"
+};
 
 /**
  * The bridge directory board, as `ship.js` builds it: a 1.8 x 1.0125 m plate
@@ -154,6 +173,11 @@ class Stage {
     this.activeQuestScene = null;
     this.activeQuestViewer = null;
     this.fight = null; // an assault that has the view (`learn/fight/`)
+
+    /** Worlds taken down since they were last here (`freeWorld`): what they are built from has to be brought back. */
+    this._freed = new Set();
+    this._newestWorld = null;
+    this._decodeHold = null;
 
     this.starfield = null;
     this.isPaused = false;
@@ -227,6 +251,9 @@ class Stage {
     this.renderer = renderer;
     // Nothing new on screen stops a frame for its shaders (gpu/renderer.js installSmoothDraws).
     installSmoothDraws(this.renderer);
+    // A picture is sent to the graphics card once, however many materials wear it, and its decoded copy is not kept.
+    installSharedTextures(this.renderer);
+    if (isTouchPrimary()) setDecodes(3);
     this.isWebGPUTier = isWebGPUTier(this.renderer);
     // Clustered Forward+ lighting on desktop WebGPU: every lamp in a world can hold its own real PointLight
     // without recompiling materials when lamps toggle. WebGL 2 and touch devices keep the fixed LampPool.
@@ -832,26 +859,31 @@ class Stage {
     if (!this.isPaused) this.clock.reset();
   }
 
-  /** Fetch the code of the world for `key` (once); resolves when `worldFor(key)` can build it. */
+  /**
+   * Fetch the code of the world for `key`, and what it is built from; resolves when `worldFor(key)` can build it. For a world that was taken
+   * down (`freeWorld`), what it is built from is brought back.
+   */
   loadWorld(key) {
-    if (!key || !WORLD_MODULES[key] || worldClasses[key]) return Promise.resolve();
+    if (!key || !WORLD_MODULES[key] || this.worldLoaded(key)) return Promise.resolve();
     if (!worldLoads[key]) {
-      worldLoads[key] = WORLD_MODULES[key]().then(
-        W => { worldClasses[key] = W; },
+      const code = worldClasses[key] ? Promise.resolve(worldClasses[key]) : WORLD_MODULES[key]();
+      const back = this._freed.has(key) ? this.renderer?.userData.pictures?.recall(url => wornIn([key], url)) : null;
+      worldLoads[key] = whilePreparing(Promise.all([code, back])).then(
+        ([W]) => { worldClasses[key] = W; this._freed.delete(key); worldLoads[key] = null; },
         e => { worldLoads[key] = null; throw e; }
       );
     }
     return worldLoads[key];
   }
 
-  /** True when `worldFor(key)` can build that world now (its code is here). */
+  /** True when `worldFor(key)` can give that world now (it stands, or its code and pictures are here). */
   worldLoaded(key) {
-    return !WORLD_MODULES[key] || Boolean(worldClasses[key]);
+    return !WORLD_MODULES[key] || this.hasWorld(key) || Boolean(worldClasses[key] && !this._freed.has(key));
   }
 
   /** The class of a Learn world whose code has been fetched, or null (and the fetch is started). */
   worldClass(key) {
-    if (worldClasses[key]) return worldClasses[key];
+    if (this.worldLoaded(key)) return worldClasses[key];
     console.warn(`World "${key}" was asked for before its code was fetched (stage.loadWorld).`);
     this.loadWorld(key).catch(() => {});
     return null;
@@ -859,18 +891,12 @@ class Stage {
 
   /** True once the world for `key` has been built (building one is the slow part of going there). */
   hasWorld(key) {
-    const prop = {
-      erebus: "worldScene", tallow: "tallowWorld", ligar: "ligarWorld", lanternfall: "lanternfallWorld",
-      bellows: "bellowsWorld", ember: "emberWorld", mirrowen: "mirrowenWorld", kettle: "kettleWorld",
-      teeter: "teeterWorld", verdigris: "verdigrisWorld", brinewire: "brinewireWorld", quicklight: "quicklightWorld",
-      lodestone: "lodestoneWorld", thornmere: "thornmereWorld", cinderhalo: "cinderhaloWorld"
-    }[key];
-    return Boolean(prop && this[prop]);
+    return Boolean(WORLD_PROPS[key] && this[WORLD_PROPS[key]]);
   }
 
   /** The built world for `key`, or null without building it. */
   builtWorld(key) {
-    return this.hasWorld(key) ? this.worldFor(key) : null;
+    return this.hasWorld(key) ? this[WORLD_PROPS[key]] : null;
   }
 
   /**
@@ -879,68 +905,65 @@ class Stage {
    * ground the player then stands on.
    */
   worldFor(key) {
-    if (!this.renderer) return null;
-    if (key === "erebus") {
-      if (!this.worldScene) { const W = this.worldClass(key); if (!W) return null; this.worldScene = this.warmWorld(new W(this.renderer), key); }
-      return this.worldScene;
+    const prop = WORLD_PROPS[key];
+    if (!this.renderer || !prop) return null;
+    if (!this[prop]) {
+      const W = this.worldClass(key);
+      if (!W) return null;
+      // While another world still stands, this one's pictures wait undecoded: `tidyWorlds` lets them in once that one is gone.
+      if (!this._decodeHold && Object.values(WORLD_PROPS).some(p => this[p])) this._decodeHold = holdDecodes();
+      this._newestWorld = key;
+      const world = new W(this.renderer);
+      // The world's air and roof shade go on whatever arrives later before its shader is built (`warmCompileNow`).
+      if (world.dressLate) world.scene.userData.dressLate = root => world.dressLate(root);
+      this[prop] = this.warmWorld(world, key);
     }
-    if (key === "tallow") {
-      if (!this.tallowWorld) { const W = this.worldClass(key); if (!W) return null; this.tallowWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.tallowWorld;
+    return this[prop];
+  }
+
+  /**
+   * ONE WORLD AT A TIME. Every world visited used to be kept, whole: three of them were 2.8 GB of graphics memory and a gigabyte of script
+   * memory, and the browser closed the tab. A world is kept while the player is on it, or can see it from the ship, and the last one built is
+   * kept in case they turn back; any other is taken down and everything it made is freed. Called every frame; it does nothing until a world
+   * has been left. On a flight from one world to another that is when the ship is out of its cloud and in space.
+   */
+  tidyWorlds() {
+    const v = this.voyage;
+    const needed = (w, key) => w === this.activeWorld || key === this._newestWorld || w === v?.extWorld || (w === v?.parked?.world && !this.activeWorld) || (v?.state === "flight" && w === v?.dest?.world) ||
+      (v?.state === "flight" && w === v?.leaving?.world && v.exterior === "world") || (this.mode === "quest" && this.activeQuestViewer?.inWorld && this.activeQuestScene === w.scene);
+    let others = 0;
+    for (const [key, prop] of Object.entries(WORLD_PROPS)) {
+      const w = this[prop];
+      if (!w) continue;
+      if (!needed(w, key)) this.freeWorld(key);
+      else if (key !== this._newestWorld) others++;
     }
-    if (key === "ligar") {
-      if (!this.ligarWorld) { const W = this.worldClass(key); if (!W) return null; this.ligarWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.ligarWorld;
-    }
-    if (key === "lanternfall") {
-      if (!this.lanternfallWorld) { const W = this.worldClass(key); if (!W) return null; this.lanternfallWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.lanternfallWorld;
-    }
-    if (key === "bellows") {
-      if (!this.bellowsWorld) { const W = this.worldClass(key); if (!W) return null; this.bellowsWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.bellowsWorld;
-    }
-    if (key === "ember") {
-      if (!this.emberWorld) { const W = this.worldClass(key); if (!W) return null; this.emberWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.emberWorld;
-    }
-    if (key === "mirrowen") {
-      if (!this.mirrowenWorld) { const W = this.worldClass(key); if (!W) return null; this.mirrowenWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.mirrowenWorld;
-    }
-    if (key === "kettle") {
-      if (!this.kettleWorld) { const W = this.worldClass(key); if (!W) return null; this.kettleWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.kettleWorld;
-    }
-    if (key === "teeter") {
-      if (!this.teeterWorld) { const W = this.worldClass(key); if (!W) return null; this.teeterWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.teeterWorld;
-    }
-    if (key === "verdigris") {
-      if (!this.verdigrisWorld) { const W = this.worldClass(key); if (!W) return null; this.verdigrisWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.verdigrisWorld;
-    }
-    if (key === "brinewire") {
-      if (!this.brinewireWorld) { const W = this.worldClass(key); if (!W) return null; this.brinewireWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.brinewireWorld;
-    }
-    if (key === "quicklight") {
-      if (!this.quicklightWorld) { const W = this.worldClass(key); if (!W) return null; this.quicklightWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.quicklightWorld;
-    }
-    if (key === "lodestone") {
-      if (!this.lodestoneWorld) { const W = this.worldClass(key); if (!W) return null; this.lodestoneWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.lodestoneWorld;
-    }
-    if (key === "thornmere") {
-      if (!this.thornmereWorld) { const W = this.worldClass(key); if (!W) return null; this.thornmereWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.thornmereWorld;
-    }
-    if (key === "cinderhalo") {
-      if (!this.cinderhaloWorld) { const W = this.worldClass(key); if (!W) return null; this.cinderhaloWorld = this.warmWorld(new W(this.renderer), key); }
-      return this.cinderhaloWorld;
-    }
-    return null;
+    // Once the player stands on the newest world its pictures are wanted, whatever else is still there.
+    if ((!others || (this.activeWorld && this.activeWorld === this.builtWorld(this._newestWorld))) && this._decodeHold) { this._decodeHold(); this._decodeHold = null; }
+  }
+
+  /** Take down the world for `key` and free what it holds. It is built again if the player goes back (`loadWorld`). */
+  freeWorld(key) {
+    const w = this.builtWorld(key);
+    if (!w) return;
+    noteHitchCause(`world taken down: ${key}`);
+    this[WORLD_PROPS[key]] = null;
+    this._freed.add(key);
+    if (this._arrivalHold === w) this._arrivalHold = null;
+    this.voyage?.forgetWorld(w);
+    if (this.camera?.parent === w.scene) w.scene.remove(this.camera);
+    if (w._bodyGrid) w._bodyGrid.cancelled = true;
+    const pictures = this.renderer?.userData.pictures;
+    pictures?.letGo();
+    const others = Object.values(WORLD_PROPS).map(p => this[p]?.scene);
+    w.scene.userData.takenDown = true; // a warm-up still under way stops at its next slice
+    freeScene(w.scene, [this.shipScene, this.voyage?.space?.scene, this.voyage?.exteriorModel?.group, ...others], () => { try { w.dispose?.(); } catch (e) { console.warn(`${key} was not taken down cleanly:`, e?.message || e); } });
+    w._disposed = true;
+    // The ship's own pictures stay; so do those of every world still standing, and what it borrows.
+    const standing = Object.keys(WORLD_PROPS).filter(k => this[WORLD_PROPS[k]]);
+    pictures?.free(url => !url.includes("/ship/") && !wornIn(standing, url));
+    forgetFigures(this.builtWorld(this._newestWorld)?.crew?.models);
+    this.post?.forget(w.scene);
   }
 
   /**
@@ -958,6 +981,7 @@ class Stage {
   warmWorld(world, key) {
     if (world && key) world._worldKey = key;
     const r = this.renderer;
+    if (world?.scene && Array.isArray(world.disposables)) loosenSpares(world);
     // What is in the scene now is the world's; a bench's own bodies come later (shadow-pace.js).
     if (world?.scene) { markWorldOwn(world.scene); markStanding(world.scene); }
     // Light the fixed scenery from its bake before compiling, so the compiled programs are the ones drawn (bake/runtime.js).
@@ -977,22 +1001,28 @@ class Stage {
         if (arriving) holdLoading(done);
         return done;
       };
-      // When the loading plate is up, it stays up until the programs are linked,
-      // so the first frame on the ground does not stall waiting for them. Every object, not only what the
-      // ship's camera happens to face, a slice at a time (gpu/renderer.js warmCompile).
-      // On a phone what is hidden now (a lead's item, a symptom, a part that shows later) is built too: there one
-      // shader build in the frame it first appears is a visible stall mid-walk.
-      holdLoading(warmCompile(r, world.scene, this.camera, world.scene, { hidden: Boolean(this.isTouch) }).catch(() => {}));
+      /*
+       * WHOLE BEFORE IT IS SEEN. The loading plate, or the flight (voyage.js, the jump), waits for `world.whole`: every shader linked, every
+       * picture asked for here (arrivals.js) and on the graphics card. Every object is built, not only what the ship's camera happens to face,
+       * and what is hidden now as well (`hidden`): a world hides what stands too far off to matter and what comes in its lighter copy, so on
+       * the first step, or as the plate lifted, trees had no trunks until their shader came. A slice at a time (gpu/renderer.js warmCompile).
+       */
+      const pass = warmCompile(r, world.scene, this.camera, world.scene, { hidden: true }).catch(() => {});
       // The voyage draws the world plainly on the way down and the post effects draw it once the player is on
       // the ground, and the two are different builds. Before 2026-12-12 only the pass's was made, so every material
       // in the world was built on the frames of the descent, all at once, and the whole computer stalled while the
-      // ship landed. The plain build is queued after the pass's (a world entered without a flight never draws it,
-      // so the plate does not wait for it); both finish in the flight's first seconds in space.
-      if (this.post?.enabled && !this.post.failed) warmCompile(r, world.scene, this.camera, world.scene, { screen: true }).catch(() => {});
-    }
-    // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
-    // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
-    if (world?.scene && r?.initTexture) uploadTextures(r, world.scene);
+      // ship landed. The plain build is queued after the pass's; a world entered without a flight never draws it.
+      const flown = this.voyage?.aboard;
+      // What the water shows is a build of its own as well.
+      const mirrored = Promise.all([world.mirror, ...Object.values(world.mirrors || {})].map(m => m?.warm?.(r, world.scene, this.camera)));
+      const plain = flown && this.post?.enabled && !this.post.failed ? warmCompile(r, world.scene, this.camera, world.scene, { screen: true }).catch(() => {}) : null;
+      // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
+      // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
+      const sent = () => (r.initTexture && !world._disposed ? uploadTextures(r, world.scene) : null);
+      const whole = Promise.all([pass, plain, mirrored, sent()]).then(() => allArrived()).then(sent).then(() => allArrived()).then(() => { world.whole = true; });
+      world.whole = false;
+      holdLoading(whole);
+    } else if (world) world.whole = true;
     return world;
   }
 
@@ -1763,9 +1793,11 @@ class Stage {
   setQuestScene(questViewer) {
     if (this.activeQuestViewer && this.activeQuestViewer !== questViewer) {
       this.forgetQuestPost();
+      if (this.activeQuestViewer.scene) this.activeQuestViewer.scene.userData.offMirror = null;
       this.activeQuestViewer.dispose();
     }
     this.activeQuestViewer = questViewer;
+    if (questViewer?.inWorld) questViewer.scene.userData.offMirror = questViewer; // its `table` (gpu/mirror.js)
     // Standalone chambers (Charge Gardens, demo) build their scene before setQuestScene; warm them now under the
     // loading plate. Deployed Learn benches (Table3D) call setQuestScene from their constructor before setState()
     // populates their board/fixtures/pieces, so learn-quest.js calls warmActiveQuest() right after mod.mount().
@@ -1805,11 +1837,23 @@ class Stage {
     const r = this.renderer;
     const v = this.activeQuestViewer;
     if (!r?.compileAsync || !v?.scene) return Promise.resolve();
-    const cam = v.camera || this.camera;
     const roots = [v.inWorld && v.root ? v.root : v.scene, ...extraRoots].filter(Boolean);
-    const bake = v.inWorld ? this.activeWorld?.bake : null;
+    // What a bench hides now (a reading, a tray's fill, the next part of an instrument) is built as well, and every picture of it is on the card.
+    return Promise.all([this.buildFor(v, roots), v.whole]).then(() => allArrived(4000)).then(() => Promise.all(roots.map(root => uploadTextures(r, root))));
+  }
+
+  /** The shaders and textures of `roots`, which stand in the viewer `v`'s scene, hidden or not. */
+  buildFor(v, roots) {
+    const r = this.renderer, cam = v.camera || this.camera, bake = v.inWorld ? this.activeWorld?.bake : null;
     if (bake?.applyTo) for (const root of roots) bake.applyTo(root);
-    return Promise.all(roots.map(root => warmCompile(r, v.scene, cam, root, { priority: true }).catch(() => {})));
+    return Promise.all(roots.flatMap(root => [warmCompile(r, v.scene, cam, root, { priority: true, hidden: true, slice: 48 }), uploadTextures(r, root)].map(p => Promise.resolve(p).catch(() => {}))));
+  }
+
+  /** A table made out of sight (learn/engine/table3d.js `showWhole`): resolves when it can be drawn whole, or after three seconds; null with nothing to wait for. */
+  warmBench(v, roots) {
+    if (!this.renderer?.compileAsync || !v?.scene) return null;
+    // The table is still being laid when this is asked: its parts are read once it has been.
+    return Promise.race([Promise.resolve().then(() => this.buildFor(v, roots())), new Promise(done => setTimeout(done, 3000))]);
   }
 
   /** A chamber with its own room drops its post-effect targets with it (a bench in a world shares the world's). */
@@ -1887,6 +1931,9 @@ class Stage {
     return false;
   }
 
+  /** Where the player stands, for what changes with distance (dissolve.js). */
+  tellEye(p) { eyeAt.value.set(p.x, p.z); }
+
   /** One scene to the screen: through the post effects when they are on, else plainly. */
   draw(scene, camera) {
     // The static sun map near the player is redrawn when they have walked far enough (bake/runtime.js).
@@ -1895,6 +1942,8 @@ class Stage {
     const post = Boolean(this.post?.enabled && !this.post.failed);
     setSunNoise(post, this._drawFrame);
     // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
+    dots.value = post ? 1 + this._drawFrame % 32 : 0;
+    this.tellEye(camera.position);
     scene.userData.beforeDraw?.(this.renderer, camera, post ? 1 + this._drawFrame % 32 : 0);
     // An eye that opens under a roof (Tallow's halls): the world's exposure times its own `eye`, for this draw only.
     const exposure = this.renderer.toneMappingExposure;
@@ -1914,6 +1963,9 @@ class Stage {
     hitchFrame(now);
     noteStageFrame(drawsSettled(this.renderer));
     this._drawFrame++;
+    this.tidyWorlds();
+    // Every few seconds, once nothing more is coming: the decoded copies of pictures that are on the graphics card.
+    if (this._drawFrame % 120 === 0 && expected() === 0) this.renderer.userData.pictures?.letGo();
 
     tierManager.recordFrame(now);
     this.clock.update(now);
@@ -1927,6 +1979,9 @@ class Stage {
       this.activeWorld && (this.mode === "world" ||
         (this.mode === "quest" && this.activeQuestViewer?.inWorld))
     ));
+    // What changes with distance changes over a moment while the player walks (dissolve.js); put somewhere else, they find it done.
+    dissolving(Boolean(this.activeWorld && !isLoading() && !this.voyage?.holdsCamera() && this.camera && this._lastCamPos.distanceTo(this.camera.position) < 4));
+    stepDissolves(delta);
     if (this.camera) {
       this._lastCamPos.copy(this.camera.position);
       this._lastCamQuat.copy(this.camera.quaternion);

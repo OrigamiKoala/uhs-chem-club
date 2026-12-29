@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { unpacked } from '../../shared/packed-file.js';
 
 /** @param {Record<string, object>} MAN the manifest the packer wrote: each piece's size and where its numbers lie. */
 export function makePieces(MAN) {
@@ -13,7 +14,7 @@ export function makePieces(MAN) {
 
   /** Fetch the shapes. Resolves either way. */
   function preparePieces(url) {
-    return fetch(url).then(r => (r.ok ? r.arrayBuffer() : null)).then(b => { bin = b; }).catch(() => {});
+    return fetch(url).then(r => (r.ok ? unpacked(r) : null)).then(b => { bin = b; }).catch(() => {});
   }
 
   /** One piece's geometry, standing on y = 0 with its middle over the origin, in metres. */

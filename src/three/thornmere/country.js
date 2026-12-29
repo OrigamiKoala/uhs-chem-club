@@ -33,6 +33,7 @@ import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
 import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
+import { fadeTo, willFade } from '../dissolve.js';
 
 export const NEAR = 140;
 /** ... it takes its outline's place from here in: early enough that it has long been built, far enough that the change is a shade in the haze. */
@@ -132,7 +133,7 @@ export class Country {
     world.scene.add(always);
     // Each room of the swamp has a stand-in for when it is far off, and the swamp's ground a coarser one for when all of it is.
     this.roomFar = buildSwampOutlines(world.ctx);
-    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; r.o.visible = false; world.scene.add(r.o); }
+    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; r.o.visible = false; world.scene.add(willFade(r.o)); }
     this.worksFar = buildWorksOutline(world.ctx);
     this.worksFar.visible = false;
     world.scene.add(this.worksFar);
@@ -448,12 +449,14 @@ export class Country {
       for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
     }
     for (const q of this.regions.values()) if (q.near) for (const d of q.details || []) { const show = Math.hypot(eye.x - d.x, eye.z - d.z) < d.far + (d.o.visible ? 4 : 0); if (d.o.visible !== show) d.o.visible = show; }
-    for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.o.visible = d > (r.o.visible ? FAR_ROOM - 5 : FAR_ROOM); }
+    for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.away = d > (r.away ? FAR_ROOM - 5 : FAR_ROOM); fadeTo(r.o, r.away); }
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.
     for (const s of this.regions.values()) if (s.grid?.ready) for (const o of s.near.userData.lotted || []) drawLots(o, eye.x, eye.z);
     for (const p of this.props) {
-      const show = p.room ? !p.room.o.visible : Math.hypot(eye.x - p.x, eye.z - p.z) - p.r < p.far + (p.o.visible ? 6 : 0);
+      // A room and its outline take turns (dissolve.js).
+      if (p.room) { fadeTo(p.o, !p.room.away); continue; }
+      const show = Math.hypot(eye.x - p.x, eye.z - p.z) - p.r < p.far + (p.o.visible ? 6 : 0);
       if (p.o.visible !== show) p.o.visible = show;
     }
     // The cased instrument on a bench is a handful of small things indoors.
@@ -466,6 +469,17 @@ export class Country {
       const show = Math.hypot(eye.x - group.getWorldPosition(AT).x, eye.z - AT.z) < NEAR_CASE + 12;
       if (indicator.visible === show) continue;
       for (const o of indicator.parent.children) if (o === indicator || (o.isMesh && o.material.transparent)) o.visible = show;
+    }
+  }
+
+  /** The rooms that give way to an outline: known once the world is built, so that both looks have their shaders before it is shown. */
+  readyRooms() {
+    const b = new THREE.Box3(), c = new THREE.Vector3();
+    this.world.scene.updateMatrixWorld(true);
+    for (const o of this.world.scene.children) {
+      if (!o.visible || o.isLight || o.userData.phys === 'ambient' || o.userData.region || b.setFromObject(o).isEmpty()) continue;
+      b.getCenter(c);
+      if (Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) < 52 && this.roomFar.some(s => Math.hypot(s.x - c.x, s.z - c.z) < 14)) willFade(o);
     }
   }
 

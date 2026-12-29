@@ -110,13 +110,17 @@ export class WalkGrid {
   fill(budgetMs) {
     const total = this.NI * this.NJ;
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-    const t0 = now();
+    const t0 = now(), { at, east } = this.edges ||= { at: {}, east: new Array(this.NJ) };
     while (this.filled < total) {
       const c = this.filled++;
-      const [x, z] = this.center(Math.floor(c / this.NJ), c % this.NJ);
-      this.closed[c] = this.blockedAt(x, z, CLEAR) ? 1 : 0;
+      const j = c % this.NJ, [x, z] = this.center(Math.floor(c / this.NJ), j);
+      // A cell's west edge is the east edge of the one before it in the last row, and its south edge the north edge of its neighbour.
+      at.west = east[j]; at.south = j ? at.north : undefined; at.east = at.north = undefined;
+      this.closed[c] = this.blockedAt(x, z, CLEAR, 0, at) ? 1 : 0;
+      east[j] = at.east;
       if ((this.filled & 255) === 0 && now() - t0 > budgetMs) return this.filled >= total;
     }
+    this.edges = null;
     return true;
   }
 
@@ -130,17 +134,9 @@ export class WalkGrid {
 
   /** True when a body of radius `r` cannot stand at (x, z). */
   /** `stepTol` loosens the step test (the checks allow a little, as they do for walls). */
-  blockedAt(x, z, r = CREW_RADIUS, stepTol = 0) {
+  blockedAt(x, z, r = CREW_RADIUS, stepTol = 0, beside = null) {
     const R = this.rect;
     if (x < R.minX + 1 || x > R.maxX - 1 || z < R.minZ + 1 || z > R.maxZ - 1) return true;
-    const h = this.world.getTerrainHeight;
-    const y = h.call(this.world, x, z);
-    if (!(y >= this.floor[0] && y <= this.floor[1])) return true;
-    if (this.maxStep !== null) {
-      const d = CELL / 2;
-      const ys = [h.call(this.world, x + d, z), h.call(this.world, x - d, z), h.call(this.world, x, z + d), h.call(this.world, x, z - d)];
-      if (Math.max(y, ...ys) - Math.min(y, ...ys) > this.maxStep + stepTol) return true;
-    }
     for (const k of this.keepOff) if (Math.hypot(x - k.x, z - k.z) < k.radius + r) return true;
     const near = this.buckets.get(Math.floor(x / 4) * 100003 + Math.floor(z / 4)) || [];
     for (const c of near) {
@@ -148,6 +144,15 @@ export class WalkGrid {
       else if (inRect(c, x, z, r)) return true;
     }
     for (const b of this.bays) if (inRect(b, x, z, r)) return true;
+    // The ground last: its height is the dear part, and what stands on it rules out much of a world first.
+    const h = this.world.getTerrainHeight, y = h.call(this.world, x, z);
+    if (!(y >= this.floor[0] && y <= this.floor[1])) return true;
+    if (this.maxStep !== null) {
+      const d = CELL / 2, west = beside?.west ?? h.call(this.world, x - d, z), south = beside?.south ?? h.call(this.world, x, z - d);
+      const east = h.call(this.world, x + d, z), north = h.call(this.world, x, z + d);
+      if (beside) { beside.east = east; beside.north = north; }
+      if (Math.max(y, west, south, east, north) - Math.min(y, west, south, east, north) > this.maxStep + stepTol) return true;
+    }
     return false;
   }
 

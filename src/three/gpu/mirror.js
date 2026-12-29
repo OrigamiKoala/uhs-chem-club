@@ -16,10 +16,20 @@ import * as THREE from 'three';
 import { texture, uniform, positionWorld, cameraPosition, vec2, vec4 } from 'three/tsl';
 import { WebGPUCoordinateSystem } from 'three';
 import { CubeRenderTarget, PMREMGenerator } from 'three/webgpu';
-import { markPacedTarget, drawsSettled } from './renderer.js';
+import { markPacedTarget, drawsSettled, warmCompile } from './renderer.js';
 
 const _size = new THREE.Vector2(), _q = new THREE.Vector4(), _clip = new THREE.Vector4(), _plane = new THREE.Plane(), _up = new THREE.Vector3(0, 1, 0);
-const _pos = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3(), _frustum = new THREE.Frustum(), _mat = new THREE.Matrix4(), _ball = new THREE.Sphere();
+const _pos = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3(), _frustum = new THREE.Frustum(), _mat = new THREE.Matrix4(), _ball = new THREE.Sphere(), _way = new THREE.Box3();
+
+/**
+ * Whether any of `ways` ({ minX, maxX, minY, maxY, minZ, maxZ }: a room's doorway) is in the camera's view. Indoors a mirror out of doors shows
+ * only through one, and is drawn while it does: left at its last picture, the water beyond a door went dull and then jumped as the player stepped out.
+ */
+export function wayInView(camera, ways) {
+  camera.updateMatrixWorld();
+  _frustum.setFromProjectionMatrix(_mat.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+  return ways.some(w => _frustum.intersectsBox(_way.set(_look.set(w.minX, w.minY, w.minZ), _dir.set(w.maxX, w.maxY, w.maxZ))));
+}
 
 export class LevelMirror {
   /** `y` the surface's height; `scale` the picture's size against the screen's; `hide()` the objects left out (always the surface itself); `within` a Box3 that must be in view for it to be drawn. */
@@ -63,6 +73,27 @@ export class LevelMirror {
     return this.dots;
   }
 
+  /** Bind the picture as `draw` does, for shaders to be built for it (`warmCompile`'s `into`); returns what puts everything back. */
+  enter(renderer) {
+    const rt = renderer.getRenderTarget(), mrt = renderer.getMRT(), ctx = renderer.contextNode;
+    this.node.value = this.dull;
+    renderer.setMRT(null);
+    if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
+    renderer.setRenderTarget(this.target);
+    return () => {
+      this.node.value = this.target.texture;
+      renderer.setRenderTarget(rt);
+      renderer.setMRT(mrt);
+      renderer.contextNode = ctx;
+    };
+  }
+
+  /**
+   * Build what this mirror shows before it is looked at. Its picture is a build of its own (another target, no post effects), and was only made
+   * when water first came into view: the reflection then filled in over a couple of seconds, a ship and a roof at a time.
+   */
+  warm(renderer, scene, camera) { return warmCompile(renderer, scene, camera, scene, { hidden: true, into: this }); }
+
   draw(renderer, scene, camera) {
     if (!renderer || this.drawing) return;
     camera.updateMatrixWorld();
@@ -98,23 +129,17 @@ export class LevelMirror {
     e[2] = _clip.x; e[6] = _clip.y; e[10] = renderer.coordinateSystem === WebGPUCoordinateSystem ? _clip.z : _clip.z + 1; e[14] = _clip.w;
     v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
 
-    const hidden = [...this.hide(), ...(this.least ? this.specks(scene) : [])].filter(o => o && o.visible);
+    // A bench's table is left out: seen from under the water, the bench's own top is in front of it.
+    const hidden = [...this.hide(), scene.userData.offMirror?.table, ...(this.least ? this.specks(scene) : [])].filter(o => o && o.visible);
     for (const o of hidden) o.visible = false;
-    const rt = renderer.getRenderTarget(), mrt = renderer.getMRT(), ctx = renderer.contextNode, clear = renderer.autoClear;
+    const clear = renderer.autoClear, leave = this.enter(renderer);
     this.drawing = true;
-    this.node.value = this.dull;
     try {
-      renderer.setMRT(null);
-      if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
       renderer.autoClear = true;
-      renderer.setRenderTarget(this.target);
       renderer.render(scene, v);
       this.seenBy.value.multiplyMatrices(v.projectionMatrix, v.matrixWorldInverse);
     } finally {
-      this.node.value = this.target.texture;
-      renderer.setRenderTarget(rt);
-      renderer.setMRT(mrt);
-      renderer.contextNode = ctx;
+      leave();
       renderer.autoClear = clear;
       for (const o of hidden) o.visible = true;
       this.drawing = false;

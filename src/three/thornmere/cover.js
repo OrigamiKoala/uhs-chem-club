@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { addPatch } from '../gpu/patch.js';
 import {
-  Fn, If, Loop, float, vec3, uniform, uniformArray, positionWorld, max, length, smoothstep, cos, sin, min, dot, normalWorldGeometry, faceDirection
+  Fn, If, Loop, float, vec3, uniform, uniformArray, renderGroup, positionWorld, max, length, smoothstep, cos, sin, min, dot, normalWorldGeometry, faceDirection
 } from 'three/tsl';
 
 let coverCount = 0;
@@ -31,7 +31,7 @@ export function createCover(count = 8, fall = 1.4) {
     uCoverHi: { value: packed.slice(count) },
     uCoverFall: uniform(fall)
   };
-  const coverData = uniformArray(packed, 'vec4');
+  const coverData = uniformArray(packed, 'vec4').setGroup(renderGroup);
   const coverAt = Fn(([p, n]) => {
     const c = float(0.0).toVar();
     Loop(count, ({ i }) => {

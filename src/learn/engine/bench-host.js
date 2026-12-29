@@ -31,6 +31,7 @@ let activeQuestId = null;
  *   mount: (viewer: object) => void,
  *   unmount: (viewer: object) => void,
  *   deployment?: (questId: string) => object | null,
+ *   warm?: (viewer: object, roots: () => object[]) => Promise | null,   have these built and their pictures sent; null when there is nothing to wait for
  *   guide?: (waypoint: {x: number, z: number, label: string} | null) => void
  * }} h
  */

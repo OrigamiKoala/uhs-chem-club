@@ -4050,12 +4050,6 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   text-transform: uppercase;
   color: var(--text-bright);
 }
-.boss-hud-phase {
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
 
 .boss-hud-bar {
   position: relative;
@@ -4102,16 +4096,19 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.boss-hud-lamps { display: inline-flex; gap: 5px; align-items: center; }
-.boss-hud-lamps i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--plate-500);
-  border: 1px solid var(--plate-000);
+.boss-hud-hp:empty { display: none; }
+.boss-hud-rig { display: inline-flex; align-items: center; gap: 5px; }
+.boss-hud-heart {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  color: var(--text-danger);
+  flex: 0 0 auto;
 }
-.boss-hud-lamps i.on { background: var(--accent-danger); }
-.boss-hud-rig { display: inline-flex; gap: 5px; }
+.boss-hud-heart svg { width: 100%; height: 100%; display: block; }
 .boss-hud-rig i {
   width: 18px;
   height: 6px;
@@ -4852,30 +4849,28 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-tside { display: contents; }
 .lq-tdock > .lq-more[hidden] { display: none; }
 
-/* At a bench the host bar and prompt strip stand under the header; keep the boss plate on the right edge below the prompt and foe strip with a clean gap. */
+/* At a bench the host bar and prompt strip stand under the header; keep the boss plate on the right edge below the prompt strip with a clean gap. */
 body.bench-deployed .boss-hud {
-  top: calc(var(--hud-h, 56px) + 120px);
+  top: calc(var(--hud-h, 56px) + 76px);
   left: auto;
   right: 14px;
   transform: none;
   width: min(260px, calc(100vw - 24px));
 }
 body.bench-leaning .boss-hud {
-  top: 120px;
+  top: 76px;
   left: auto;
   right: 14px;
   transform: none;
   width: min(260px, calc(100vw - 24px));
 }
-/* The narrow plate stacks its two rows (phases left, rig integrity), each label left and its marks right, so neither runs off the edge. */
+/* Align the heart icon left and integrity pips right on the narrow bench plate. */
 body.bench-deployed .boss-hud-foot,
 body.bench-leaning .boss-hud-foot { flex-direction: column; align-items: stretch; }
 body.bench-deployed .boss-hud-foot > span,
-body.bench-leaning .boss-hud-foot > span,
-body.bench-deployed .boss-hud-lamps,
-body.bench-leaning .boss-hud-lamps { display: flex; width: 100%; align-items: center; }
-body.bench-deployed .boss-hud-label,
-body.bench-leaning .boss-hud-label { margin-right: auto; }
+body.bench-leaning .boss-hud-foot > span { display: flex; width: 100%; align-items: center; }
+body.bench-deployed .boss-hud-heart,
+body.bench-leaning .boss-hud-heart { margin-right: auto; }
 body.bench-deployed .boss-hud.hit,
 body.bench-leaning .boss-hud.hit {
   animation-name: boss-rig-kick;

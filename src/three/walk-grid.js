@@ -184,27 +184,24 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
   const lo = KNEE, hi = HEAD;
   const gx0 = grid.minX, gz0 = grid.minZ;
 
-  // Convex polygon clipping, flat [x, y, z, x, y, z, ...]: keep the side of `axis` (0 = x, 2 = z)
-  // at or above `v` when `keepAbove`, else at or below.
-  const bufA = [], bufB = [], bufC = [];
-  const clip = (src, dst, axis, v, keepAbove) => {
-    dst.length = 0;
-    const n = src.length / 3;
-    for (let i = 0; i < n; i++) {
-      const j = (i + 1) % n;
-      const pa = src[i * 3 + axis], pb = src[j * 3 + axis];
+  // Convex polygon clipping, flat [x, y, z, x, y, z, ...]: keep the side of `axis` (0 = x, 2 = z) at or above `v` when `keepAbove`, else at or
+  // below. The lists are fixed ones with their length beside them: this runs millions of times while the player takes the first steps, and lists
+  // made afresh were over a gigabyte for the browser to clear away in that minute. (A triangle cut by four lines has at most seven corners.)
+  const bufT = new Float64Array(24), bufA = new Float64Array(24), bufB = new Float64Array(24), bufC = new Float64Array(24);
+  const clip = (src, len, dst, axis, v, keepAbove) => {
+    let out = 0;
+    for (let i = 0; i < len; i += 3) {
+      const j = i + 3 < len ? i + 3 : 0, pa = src[i + axis], pb = src[j + axis];
       const ina = keepAbove ? pa >= v : pa <= v, inb = keepAbove ? pb >= v : pb <= v;
-      if (ina) dst.push(src[i * 3], src[i * 3 + 1], src[i * 3 + 2]);
+      if (ina) { dst[out++] = src[i]; dst[out++] = src[i + 1]; dst[out++] = src[i + 2]; }
       if (ina !== inb) {
         const t = (v - pa) / (pb - pa);
-        dst.push(
-          src[i * 3] + (src[j * 3] - src[i * 3]) * t,
-          src[i * 3 + 1] + (src[j * 3 + 1] - src[i * 3 + 1]) * t,
-          src[i * 3 + 2] + (src[j * 3 + 2] - src[i * 3 + 2]) * t
-        );
+        dst[out++] = src[i] + (src[j] - src[i]) * t;
+        dst[out++] = src[i + 1] + (src[j + 1] - src[i + 1]) * t;
+        dst[out++] = src[i + 2] + (src[j + 2] - src[i + 2]) * t;
       }
     }
-    return dst;
+    return out;
   };
 
   // One triangle, world space. For every cell its footprint touches, the triangle's height range over
@@ -219,7 +216,7 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
     if (hMax < FLUSH - 0.6 || hMin > hi + 2.5) return;
     const zMin = Math.min(az, bz, cz), zMax = Math.max(az, bz, cz);
     const j0 = Math.max(0, Math.floor((zMin - gz0) / cell)), j1 = Math.min(grid.nz - 1, Math.floor((zMax - gz0) / cell));
-    const tri = [ax, ay, az, bx, by, bz, cx, cy, cz];
+    const tri = bufT; tri[0] = ax; tri[1] = ay; tri[2] = az; tri[3] = bx; tri[4] = by; tri[5] = bz; tri[6] = cx; tri[7] = cy; tri[8] = cz;
     // Not steep: the height over a cell is the plane's height at its centre, give or take its tilt
     // across half a cell. That is the floors and slabs, most of the cells, at no clipping per cell.
     const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
@@ -230,10 +227,10 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
     const tilt = flat ? (Math.abs(dydx) + Math.abs(dydz)) * cell * 0.5 : 0;
     for (let j = j0; j <= j1; j++) {
       const z0 = gz0 + j * cell;
-      const strip = clip(clip(tri, bufA, 2, z0, true), bufB, 2, z0 + cell, false);
-      if (strip.length < 3) continue;
+      const strip = bufB, sl = clip(bufA, clip(tri, 9, bufA, 2, z0, true), strip, 2, z0 + cell, false);
+      if (sl < 3) continue;
       let sx0 = Infinity, sx1 = -Infinity;
-      for (let k = 0; k < strip.length; k += 3) { sx0 = Math.min(sx0, strip[k]); sx1 = Math.max(sx1, strip[k]); }
+      for (let k = 0; k < sl; k += 3) { sx0 = Math.min(sx0, strip[k]); sx1 = Math.max(sx1, strip[k]); }
       const i0 = Math.max(0, Math.floor((sx0 - gx0) / cell)), i1 = Math.min(grid.nx - 1, Math.floor((sx1 - gx0) / cell));
       for (let i = i0; i <= i1; i++) {
         const x0 = gx0 + i * cell;
@@ -242,9 +239,9 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
           const yc = ay + dydx * (x0 + cell / 2 - ax) + dydz * (z0 + cell / 2 - az);
           y0 = yc - tilt; y1 = yc + tilt;
         } else {
-          const piece = clip(clip(strip, bufA, 0, x0, true), bufC, 0, x0 + cell, false);
-          if (piece.length < 3) continue;
-          for (let k = 1; k < piece.length; k += 3) { y0 = Math.min(y0, piece[k]); y1 = Math.max(y1, piece[k]); }
+          const piece = bufC, pl = clip(bufA, clip(strip, sl, bufA, 0, x0, true), piece, 0, x0 + cell, false);
+          if (pl < 3) continue;
+          for (let k = 1; k < pl; k += 3) { y0 = Math.min(y0, piece[k]); y1 = Math.max(y1, piece[k]); }
         }
         const g = groundAt(x0 + cell / 2, z0 + cell / 2);
         const h0 = y0 - g, h1 = y1 - g;

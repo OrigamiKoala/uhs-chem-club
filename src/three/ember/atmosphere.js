@@ -1,7 +1,7 @@
 /**
  * ember/atmosphere.js — Where Ember Reach's sun stands, and the two followers every world with a sky dome shares: the dome keeps to the eye, and the
  * sun's shadow box keeps to the player. The sky, the haze and the light are `air.js`, from a photograph; the painted sky this file used to
- * hold is in archive/2026-12-23/ember-procedural/.
+ * hold is in /Volumes/hard-drive/Builds/avalon-archive/archive/2026-12-23/ember-procedural/.
  */
 
 import * as THREE from 'three';

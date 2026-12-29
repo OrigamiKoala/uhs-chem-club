@@ -21,21 +21,11 @@
  */
 
 import { esc } from '../../ui/layout.js';
-import { renderMath } from '../../ui/math.js';
 import { activeBenchViewer, setEncounterSource } from './bench-host.js';
 import {
-  COUNTER_DELAY_MS, planFoe, portraitSvg, newFight, afterMiss, afterWin
+  COUNTER_DELAY_MS, planFoe, newFight, afterMiss, afterWin
 } from './foes.js';
 import { getActiveBossArena } from './boss-arena.js';
-
-function reducedMotion() {
-  try {
-    if (localStorage.getItem('avalon_motion_pref') === 'true') return true;
-  } catch { /* storage can be blocked */ }
-  try {
-    return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  } catch { return false; }
-}
 
 export class Encounter {
   /** @param {HTMLElement} host the `.lq-foe` mount inside the deck */
@@ -82,7 +72,7 @@ export class Encounter {
     }
     this.fight = newFight();
     this.line = this.enc.intent;
-    this.host.hidden = Boolean(getActiveBossArena() && !getActiveBossArena().flat && this.host.closest?.('.lq-tstrip'));
+    this.host.hidden = true;
     this.paint();
     if (this.phase) {
       try { getActiveBossArena()?.setPhase(this.phase.index, this.phase.count, this.rig()); } catch (e) { /* the arena is scenery */ }
@@ -177,46 +167,10 @@ export class Encounter {
   /* ---------------- drawing ---------------- */
 
   paint() {
-    const enc = this.enc;
-    if (!enc) return;
-    const f = this.fight;
-    const pack = enc.foes.length > 1;
-    const pips = Array.from({ length: f.max }, (_, i) =>
-      `<i class="${i < f.integrity ? 'on' : ''}"></i>`).join('');
-
-    const foes = enc.foes.map(foe => {
-      const got = this.poses.get(foe.id);
-      const pose = got?.pose || 'idle';
-      return `
-        <li class="lq-foe-one" data-foe="${esc(foe.id)}" data-pose="${esc(pose)}">
-          ${portraitSvg(enc.species, pose, got)}
-          <span class="lq-foe-name">${renderMath(foe.label)}</span>
-          ${pack && got?.line ? `<span class="lq-foe-cap">${renderMath(got.line)}</span>` : ''}
-        </li>`;
-    }).join('');
-
-    const midBoss = this.phase && this.phase.count > 1 && this.phase.index < this.phase.count - 1;
-    const tagText = {
-      counter: 'Missed Trial',
-      knockback: 'Knocked back',
-      won: midBoss ? `Phase ${this.phase.index + 1} cleared` : 'Dispersed',
-      flawless: midBoss ? `Phase ${this.phase.index + 1} cleared` : 'Flawless'
-    }[this.tag] || '';
-
+    if (!this.enc) return;
     this.publish();
-    this.host.className = `lq-foe${pack ? ' lq-foe-pack' : ''}${reducedMotion() ? ' lq-foe-still' : ''}`;
-    this.host.dataset.beat = this.tag || 'idle';
-    this.host.innerHTML = `
-      <div class="lq-foe-top">
-        <span class="lq-foe-species eyebrow">${esc(enc.speciesName)}${pack ? ` x ${enc.foes.length}` : ''}</span>
-        ${tagText ? `<span class="lq-foe-tag">${esc(tagText)}</span>` : ''}
-        <span class="lq-integrity" role="img" aria-label="${f.integrity} of ${f.max} attempts remaining">
-          ${pips}
-        </span>
-      </div>
-      <ul class="lq-foe-row">${foes}</ul>
-      <p class="lq-foe-line" role="status" aria-live="polite">${renderMath(this.line)}</p>
-    `;
+    this.host.hidden = true;
+    this.host.innerHTML = '';
   }
 
   /**

@@ -82,8 +82,9 @@ function inSlot(tex, old, scale) {
  * @param {{ scale?: number|[number, number], normalScale?: number, renderer?: THREE.WebGPURenderer,
  *           albedo?: boolean, aoIntensity?: number }} opts
  *   albedo false keeps the material's own colour map (a pack used for its relief only).
+ *   replaced: a Set the maps it took out are added to (`dropReplaced`).
  */
-export function dressFromPack(mat, pack, { scale = 1, normalScale = null, renderer = null, albedo = true, aoIntensity = null } = {}) {
+export function dressFromPack(mat, pack, { scale = 1, normalScale = null, renderer = null, albedo = true, aoIntensity = null, replaced = null } = {}) {
   if (!mat || !pack) return [];
   const s = Array.isArray(scale) ? scale : [scale, scale];
   const made = [];
@@ -93,6 +94,7 @@ export function dressFromPack(mat, pack, { scale = 1, normalScale = null, render
     const t = inSlot(tex, old, s);
     mat[slot] = t;
     made.push(t);
+    replaced?.add(old);
   };
   if (albedo) put('map', pack.diff);
   put('normalMap', pack.nor);
@@ -108,21 +110,13 @@ export function dressFromPack(mat, pack, { scale = 1, normalScale = null, render
 }
 
 /**
- * Fetch every pack a world names and dress its materials as each arrives.
- *
- * @param {Array<{ name: string, arm?: boolean, mats: Array<[THREE.Material, object]> }>} plan
- *   one entry per pack; `mats` pairs each material with its `dressFromPack` options
- * @param {{ base: string, renderer: THREE.WebGPURenderer, own?: (...t) => void, isLive?: () => boolean }} opts
- *   `isLive` false (the world was disposed while the pack was in flight) skips the dressing
- * @returns {Promise<void>} settles when every pack has landed or failed
+ * Free the graphics memory of the drawn maps the photographs took the place of. Nothing shows them any more, unless a material no pack dressed
+ * wears the same one: those that are still worn in `scene` or by `mats` are kept.
  */
-export function dressWorld(plan, { base, renderer, own = null, isLive = () => true }) {
-  if (!packsAvailable(renderer)) return Promise.resolve();
-  return Promise.all(plan.map(entry => loadTexturePack(base, entry.name, { arm: entry.arm !== false }).then(pack => {
-    if (!isLive()) return;
-    for (const [mat, o] of entry.mats) {
-      const made = dressFromPack(mat, pack, { ...o, renderer });
-      if (own) own(...made);
-    }
-  }))).then(() => {});
+export function dropReplaced(replaced, scene, mats = []) {
+  const look = m => { for (const k in m) if (m[k]?.isTexture) replaced.delete(m[k]); };
+  scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) look(m); });
+  for (const m of mats) if (m?.isMaterial) look(m);
+  for (const t of replaced) t.dispose();
+  replaced.clear();
 }

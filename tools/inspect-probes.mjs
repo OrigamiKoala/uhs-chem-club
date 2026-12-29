@@ -4,7 +4,7 @@
  *
  *   node tools/inspect-probes.mjs [world ...] [--samples 3000] [--numbers]   (--numbers: no pictures, faster)
  *
- * Reads `public/lightmaps/<world>/probes.png` the way the shader does (`sampleProbes`) and compares it with the
+ * Reads `public/lightmaps/<world>/probes.webp` the way the shader does (`sampleProbes`) and compares it with the
  * light traced directly at real surface points (`tools/lib/probe-trace.mjs`, the same rays the bake uses), so the
  * grid's own errors (too coarse, light leaking through a wall, a seam between layers) show as numbers:
  *
@@ -27,7 +27,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakeScene, BAKE_SQUARE, sunDirection, sunToSky } from './lib/bake-scene.mjs';
-import { decodePNG, encodePNG } from './lib/png.mjs';
+import { encodePNG } from './lib/png.mjs';
+import { decodeWebP } from './lib/webp.mjs';
 import { makeTracer } from './lib/probe-trace.mjs';
 
 const THREE = await import('three');
@@ -65,7 +66,7 @@ for (const name of worlds) {
   const dir = path.join(ROOT, 'public', 'lightmaps', name);
   const man = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
   if (!man.probes) { console.error(`${name}: no probes baked`); continue; }
-  const { rgb } = decodePNG(fs.readFileSync(path.join(dir, 'probes.png')));
+  const { rgb } = decodeWebP(path.join(dir, 'probes.webp'));
   const s = await bakeScene(name);
   const bvh = tris => {
     const g = new THREE.BufferGeometry();

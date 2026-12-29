@@ -97,8 +97,8 @@ export function simSpec(f) {
   const ts = twoStepOf(f);
   const sa = p.stoich?.a || 1; const sb = p.stoich?.b || 1;
   const tMax = p.tMax;
-  const zoom = pr?.bigger ? Math.sqrt(1.6) : 1;
-  const speed = SIM.SPEED * (pr?.hot ? 1.3 : 1);
+  const zoom = pr?.bigger ? 1.45 : 1;
+  const speed = SIM.SPEED * (pr?.hot ? 1.75 : 1);
   const solid = p.changeDial?.presets?.some(x => x.powder) ? (pr?.powder ? 'powder' : 'lump') : null;
   if (ts) {
     const plan = planTwoStepRun({ ...ts, tMax }).points;
@@ -159,7 +159,8 @@ const vel = (rnd, speed) => { const a = rnd() * Math.PI * 2; const s = speed * (
 export function simStart(spec, bw, bh, seed = 11) {
   const rnd = mulberry32(seed);
   const W = bw * spec.zoom; const H = bh * spec.zoom;
-  const solids = spec.solid ? solidSites(spec.solid, W, H) : [];
+  const maxHits = Math.max(1, Math.ceil((spec.n0 || 22) / 24));
+  const solids = spec.solid ? solidSites(spec.solid, W, H).map(q => ({ ...q, baseR: q.r, hits: 0, maxHits })) : [];
   const parts = [];
   let id = 0;
   const free = (r) => {
@@ -288,9 +289,11 @@ export function simStep(s, spec, dt, u) {
     }
   }
   // Collisions with the solid (fixed particles).
+  const goneSolids = new Set();
   for (const p of P) {
     if (p.held || kill.has(p)) continue;
     for (const q of s.solids) {
+      if (goneSolids.has(q)) continue;
       const dx = p.x - q.x; const dy = p.y - q.y; const rr = p.r + q.r;
       const d2 = dx * dx + dy * dy;
       if (d2 >= rr * rr || d2 < 1e-9) continue;
@@ -301,10 +304,18 @@ export function simStep(s, spec, dt, u) {
       p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny;
       if (p.kind === 'A') {
         s.log.push({ t: s.t, e: 'solid' });
-        if (spec.rule === 'surface' && want1()) { p.kind = 'B'; p.flash = SIM.FLASH; s.e1++; s.used++; s.made++; s.log.push({ t: s.t, e: 'react' }); }
+        if (spec.rule === 'surface' && want1()) {
+          p.kind = 'B'; p.flash = SIM.FLASH; s.e1++; s.used++; s.made++; s.log.push({ t: s.t, e: 'react' });
+          // The solid visibly shrinks and erodes as it reacts.
+          q.hits = (q.hits || 0) + 1;
+          const cap = q.maxHits || 1;
+          if (q.hits >= cap) goneSolids.add(q);
+          else q.r = (q.baseR || q.r) * (1 - 0.35 * (q.hits / cap));
+        }
       }
     }
   }
+  if (goneSolids.size) s.solids = s.solids.filter(q => !goneSolids.has(q));
   if (kill.size) s.parts = s.parts.filter(p => !kill.has(p));
   // Feed products drift out through the right wall's outlet.
   if (spec.kind === 'feed') {

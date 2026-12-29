@@ -8,13 +8,14 @@
 import { pictureSet, plain } from '../materials/pictures.js';
 import { pieces } from '../materials/pieces.js';
 import MAN from '../world-data/lanternfall-props.json' with { type: 'json' };
+import { unpacked } from '../../shared/packed-file.js';
 
 export const REAL = '/textures/lanternfall/real';
 export const { preparePieces, pieceGeometry, pieceSize } = pieces(MAN);
 
 /** Numbers that are no picture: the far country's heights (Int16 decimetres, 1024 bearings x 192 distances) and the stars. */
 export const numbers = { far: null, stars: null };
-const fetchNumbers = name => fetch(`${REAL}/${name}.bin`).then(r => (r.ok && !/html/.test(r.headers.get('content-type')) ? r.arrayBuffer() : null)).then(b => { numbers[name] = b; }).catch(() => {});
+const fetchNumbers = name => fetch(`${REAL}/${name}.bin`).then(r => (r.ok && !/html/.test(r.headers.get('content-type')) ? unpacked(r) : null)).then(b => { numbers[name] = b; }).catch(() => {});
 
 export const { picture, fetchSkins, prepare } = pictureSet({
   real: REAL,

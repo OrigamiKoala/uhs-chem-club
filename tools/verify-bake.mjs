@@ -6,11 +6,11 @@
  * `tools/bake-lightmaps.mjs` did (`src/three/bake/static-set.js`), then checks `public/lightmaps/<world>/`:
  *   - the manifest exists, is this bake version, and its fingerprints match the scenery and the ground (a moved
  *     wall, a new rock or a reshaped terrain fails here, naming the command that re-bakes the world);
- *   - ground.png decodes at the manifest's size and is no bigger than 2 MB;
- *   - each Learn world (`PROBE_WORLDS`) has its probe grid: probes.png of this probe version and layout, baked from
+ *   - ground.webp decodes at the manifest's size and is no bigger than 2 MB;
+ *   - each Learn world (`PROBE_WORLDS`) has its probe grid: probes.webp of this probe version and layout, baked from
  *     the same static scenery (its fingerprint is the scenery's, so a bench never changes it either), decoding at
  *     the atlas size, no bigger than 2 MB, every ratio at least the floor and the ground heights in range; a world
- *     without a grid holds no stale probes.png; and the grid reads exactly 1 outside the square and above its top.
+ *     without a grid holds no stale probes.webp; and the grid reads exactly 1 outside the square and above its top.
  * And it proves the fingerprint means what it should, on the first world checked:
  *   - a bench (anything under `userData.bench`) can be added or moved without changing it: benches are never baked;
  *   - moving one piece of static scenery by 10 cm does change it.
@@ -21,7 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bakeScene, BAKE_WORLDS, BAKE_VERSION, BAKE_SQUARE, OCCLUDER_MARGIN } from './lib/bake-scene.mjs';
-import { decodePNG } from './lib/png.mjs';
+import { decodeWebP } from './lib/webp.mjs';
 
 const THREE = await import('three');
 const { staticMeshes, worldTriangles, triangleHash } = await import('../src/three/bake/static-set.js');
@@ -56,14 +56,14 @@ for (const name of worlds) {
   if (JSON.stringify(man.square) !== JSON.stringify(s.square)) fail(`${name}: baked over another square: run ${redo}`);
   if (man.hash !== s.hash) fail(`${name}: static scenery changed since the bake (${man.hash} -> ${s.hash}): run ${redo}`);
   if (man.groundHash !== s.groundHash) fail(`${name}: ground changed since the bake: run ${redo}`);
-  const pngPath = path.join(dir, 'ground.png');
-  if (!fs.existsSync(pngPath)) { fail(`${name}: ground.png missing: run ${redo}`); continue; }
-  const bytes = fs.statSync(pngPath).size;
-  if (bytes > MAX_BYTES) fail(`${name}: ground.png is ${(bytes / 1048576).toFixed(2)} MB, over 2 MB`);
+  const file = path.join(dir, 'ground.webp');
+  if (!fs.existsSync(file)) { fail(`${name}: ground.webp missing: run ${redo}`); continue; }
+  const bytes = fs.statSync(file).size;
+  if (bytes > MAX_BYTES) fail(`${name}: ground.webp is ${(bytes / 1048576).toFixed(2)} MB, over 2 MB`);
   try {
-    const { w, h } = decodePNG(fs.readFileSync(pngPath));
-    if (w !== man.size || h !== man.size) fail(`${name}: ground.png is ${w}x${h}, manifest says ${man.size}`);
-  } catch (e) { fail(`${name}: ground.png does not decode (${e.message})`); }
+    const { w, h } = decodeWebP(file);
+    if (w !== man.size || h !== man.size) fail(`${name}: ground.webp is ${w}x${h}, manifest says ${man.size}`);
+  } catch (e) { fail(`${name}: ground.webp does not decode (${e.message})`); }
   rows.push(`${name.padEnd(12)} ${String(Math.round(bytes / 1024)).padStart(5)} KB  ${String(man.occluderTriangles).padStart(8)} occluder triangles` +
     (man.probes ? `  probes ${String(Math.round(man.probes.bytes / 1024)).padStart(4)} KB` : ''));
   checkProbes(name, dir, man, s, redo);
@@ -97,9 +97,9 @@ for (const w of PROBE_WORLDS) if (!BAKE_WORLDS[w]) fail(`PROBE_WORLDS names ${w}
 
 /** The probe grid of `name` (bake/probes.js), or that there is none when the world has no grid. */
 function checkProbes(name, dir, man, s, redo) {
-  const pngPath = path.join(dir, 'probes.png');
+  const file = path.join(dir, 'probes.webp');
   if (!PROBE_WORLDS.includes(name)) {
-    if (man.probes || fs.existsSync(pngPath)) fail(`${name}: has a probe grid but is not in PROBE_WORLDS (archive probes.png and drop it from the manifest)`);
+    if (man.probes || fs.existsSync(file)) fail(`${name}: has a probe grid but is not in PROBE_WORLDS (archive probes.webp and drop it from the manifest)`);
     return;
   }
   const P = man.probes;
@@ -108,12 +108,12 @@ function checkProbes(name, dir, man, s, redo) {
   if (P.n !== PROBE_N || P.layers !== PROBE_LAYERS) fail(`${name}: probe grid is ${P.n}x${P.n}x${P.layers}, the game reads ${PROBE_N}x${PROBE_N}x${PROBE_LAYERS}: run ${redo}`);
   // The grid is traced against the same static set the fingerprint covers, so benches (never static) cannot change it.
   if (P.hash !== s.hash) fail(`${name}: static scenery changed since the probes' bake: run ${redo}`);
-  if (!fs.existsSync(pngPath)) { fail(`${name}: probes.png missing: run ${redo}`); return; }
-  const bytes = fs.statSync(pngPath).size;
-  if (bytes > MAX_BYTES) fail(`${name}: probes.png is ${(bytes / 1048576).toFixed(2)} MB, over 2 MB`);
+  if (!fs.existsSync(file)) { fail(`${name}: probes.webp missing: run ${redo}`); return; }
+  const bytes = fs.statSync(file).size;
+  if (bytes > MAX_BYTES) fail(`${name}: probes.webp is ${(bytes / 1048576).toFixed(2)} MB, over 2 MB`);
   let img;
-  try { img = decodePNG(fs.readFileSync(pngPath)); } catch (e) { fail(`${name}: probes.png does not decode (${e.message})`); return; }
-  if (img.w !== ATLAS_W || img.h !== ATLAS_H) { fail(`${name}: probes.png is ${img.w}x${img.h}, the layout is ${ATLAS_W}x${ATLAS_H}`); return; }
+  try { img = decodeWebP(file); } catch (e) { fail(`${name}: probes.webp does not decode (${e.message})`); return; }
+  if (img.w !== ATLAS_W || img.h !== ATLAS_H) { fail(`${name}: probes.webp is ${img.w}x${img.h}, the layout is ${ATLAS_W}x${ATLAS_H}`); return; }
   const floor = encodeRatio(RATIO_FLOOR) - 1;
   let low = 0;
   for (let k = 0; k < PROBE_LAYERS; k++) for (let j = 0; j < PROBE_N; j++) for (let i = 0; i < PROBE_N; i++) {

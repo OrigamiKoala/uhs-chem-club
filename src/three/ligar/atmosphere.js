@@ -146,7 +146,7 @@ export const ligarCoverUniforms = {
   uCoverHillHi: { value: coverPacked.slice(COVER_HILL_HI_OFF) },
   uCoverFall: uniform(1.3)
 };
-const coverData = uniformArray(coverPacked, 'vec4');
+const coverData = uniformArray(coverPacked, 'vec4').setGroup(renderGroup);
 
 /**
  * Give the mask the workings' boxes, one list per hill: `[{ min: [x, y, z], max: [x, y, z] }, ...]`.

@@ -38,7 +38,7 @@ import { addPatch } from '../gpu/patch.js';
 import { outputTransform } from '../gpu/renderer.js';
 import { picture } from './pictures.js';
 import {
-  Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, varying, attribute,
+  Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, renderGroup, varying, attribute,
   materialReference, modelWorldMatrix, positionLocal, normalLocal, cameraPosition, cameraViewMatrix, Break, log2, dFdx, dFdy, step, distance, normalize,
   smoothstep as sstep, mix, max, min, abs, dot, floor, fract, sin, length, pow, exp, reflect, clamp as tclamp
 } from 'three/tsl';
@@ -260,7 +260,7 @@ export function createTallowTerrainMaterial({ macro, strata, tracks, relief = tr
   const uniforms = {
     uMacro: tex(macro),
     uStrata: tex(strata),
-    uTerrainData: uniformArray(packed, 'vec4'),
+    uTerrainData: uniformArray(packed, 'vec4').setGroup(renderGroup),
     uRutLines: uniform(ruts.lineN, 'int'),
     uPathLines: uniform(paths.lineN, 'int'),
     // Contact occlusion: the ground darkens toward the foot of every building and round structure.
