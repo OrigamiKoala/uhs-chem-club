@@ -559,14 +559,14 @@ const POT_TEXT = f => {
   const p = f.props;
   const hasDials = Object.keys(f.dials || {}).length > 0;
   if (p.seat) return hasDials
-    ? `Drag a jar into the seat, set the dials, and press "${f.runLabel || 'Run'}".`
-    : `Drag a jar into the seat and press "${f.runLabel || 'Run'}".`;
+    ? `Drag a sample flask into the seat, set the dials, and press "${f.runLabel || 'Run'}".`
+    : `Drag a sample flask into the seat and press "${f.runLabel || 'Run'}".`;
   return `Set the dials and press "${f.runLabel || 'Run'}" to see before and after.`;
 };
 
 addTourText({
   'pot:changepot': { title: 'Reaction vessel', dials: false, text: POT_TEXT },
-  'pot:potscale': { title: 'Balance', text: 'Shows the vessel\'s mass before and after Run.' },
+  'pot:potscale': { title: 'Balance', text: 'Shows the mass inside the vessel before and after Run.' },
   'pot:evidence': { title: 'Signs of a reaction', text: 'Lights up each sign observed after pressing Run.' }
 }, {
   cjar: null

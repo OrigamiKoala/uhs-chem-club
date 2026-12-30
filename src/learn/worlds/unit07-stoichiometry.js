@@ -18,7 +18,7 @@ export const UNIT_07 = {
   place: 'Foundry works',
   title: 'Stoichiometry and Reactions',
   line: 'Chemical equations, reaction types, and stoichiometry.',
-  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across eight benches.',
+  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across seven benches and a furnace boss.',
 
   quests: [
     {
@@ -44,7 +44,7 @@ export const UNIT_07 = {
       title: 'Balancing Equations',
       line: "Count the atoms on both sides of the furnace equation.",
       arena: 'bench',
-      stageCount: 10,
+      stageCount: 11,
       status: 'live',
       module: () => import('../quests/unit07/q4-balance.js')
     },

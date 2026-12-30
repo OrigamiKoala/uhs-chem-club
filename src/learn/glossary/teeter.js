@@ -18,7 +18,7 @@ export const TERMS = [
   { id: 'k', term: 'equilibrium constant, $K$', gloss: 'a ratio of product amounts to reactant amounts that is the same for every vessel of one reaction at one temperature', quest: 'q2-k', stage: 2, re: /\bK\b|\bequilibrium constant\b/ },
   { id: 'q', term: 'reaction quotient, $Q$', gloss: 'the same ratio as $K$, worked out with the amounts present right now', quest: 'q3-q', stage: 1, re: /\bQ\b|\breaction quotient\b/ },
   { id: 'ice', term: 'ICE table', gloss: 'a table of Initial amounts, Change and Equilibrium amounts for each substance', quest: 'q5-ice', stage: 2, re: /\bICE table\b|\bICE board\b/i },
-  { id: 'le-chatelier', term: 'Le Chatelier\'s principle', gloss: 'a vessel at equilibrium that is disturbed moves to undo the disturbance', quest: 'q6-lean', stage: 7, re: /\bLe Chatelier/i },
+  { id: 'le-chatelier', term: 'Le Chatelier\'s principle', gloss: 'a vessel at equilibrium that is disturbed shifts to restore $Q = K$', quest: 'q6-lean', stage: 8, re: /\bLe Chatelier/i },
   { id: 'catalyst', term: 'catalyst', gloss: 'a substance that speeds a reaction up and is not used up', quest: 'q6-lean', stage: 6, re: /\bcatalysts?\b/i },
   { id: 'ksp', term: 'solubility product, $K_{sp}$', gloss: '$K$ for a solid dissolving: the product of the dissolved ion concentrations at equilibrium', quest: 'q7-dissolve', stage: 2, re: /\bKsp\b|\bsolubility product\b/ },
   { id: 'solubility', term: 'molar solubility', gloss: 'moles of a solid that dissolve in one liter of water', quest: 'q7-dissolve', stage: 3, re: /\bmolar solubility\b|\bsolubility\b/i },
@@ -45,9 +45,14 @@ export const STORY_ALLOW = ['pan', 'rig', 'squeeze'];
 
 /** What each stage assumes the student can do, and the primer (`engine/primers.js`) offered by the Primer key on that stage. */
 export const NEEDS = {
-  'q2-k:5': ['ratio'],
+  'q2-k:2': ['mole', 'ratio'],
+  'q2-k:6': ['ratio'],
+  'q2-k:8': ['tens'],
   'q3-q:1': ['ratio'],
+  'q3-q:6': ['ratio'],
   'q5-ice:3': ['amount'],
-  'q7-dissolve:3': ['amount'],
+  'q7-dissolve:1': ['ions'],
+  'q7-dissolve:3': ['amount', 'tens'],
+  'q7-dissolve:7': ['tens'],
   'q8-free:3': ['log']
 };

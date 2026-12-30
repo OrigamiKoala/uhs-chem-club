@@ -114,9 +114,19 @@ export const STAGES = [
       title: 'Two Clear Solutions',
       briefing: {
         speaker: SPEAKER,
-        body: 'When an ionic compound dissolves in water, its ions separate and move freely through the water. Each bottle holds a clear solution of dissolved ions.'
+        body: 'When an ionic compound dissolves in water, its ions separate and move freely as a clear solution. Mix the two clear solutions and filter out what forms.',
+        parts: [
+          {
+            title: 'From (aq) to Reactions in Water',
+            body: 'Bench 3 introduced the state symbol (aq) for substances dissolved in water. When an ionic compound dissolves, its positive and negative ions separate and move freely through the water.'
+          },
+          {
+            title: 'Mixing Two Clear Solutions',
+            body: 'Each bottle holds a clear solution of dissolved ions. Mix the two solutions together and filter the mixture to see what forms.'
+          }
+        ]
       },
-      prompt: 'Mix the two solutions and filter them: what do you find on the paper?',
+      prompt: 'What forms when lead(II) nitrate solution and potassium iodide solution are mixed and filtered?',
       widget,
       table: tbl({
         pieces: [
@@ -152,7 +162,21 @@ export const STAGES = [
     title: 'What Is Left in the Water',
     choice: { slot: 'guess', options: ['gnone', 'gall', 'gleft', 'gspec', 'gmetal'] },
     predict: true,
-    prompt: 'Predict: Which ions stay dissolved in the water after the precipitate settles?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Four ions met in Stage 1 and formed a yellow solid. Predict which ions stay dissolved in the water after the solid settles.',
+      parts: [
+        {
+          title: 'Four Ions in One Flask',
+          body: 'In Stage 1, $\\ce{Pb^{2+}}$, $\\ce{NO3-}$, $\\ce{K+}$, and $\\ce{I-}$ met and made a yellow solid. Remember from Bench 1 that an ionic solid pairs a positive ion with a negative ion.'
+        },
+        {
+          title: 'Did Every Ion React?',
+          body: 'Decide whether all four ions locked into the solid or whether some stayed dissolved in the water.'
+        }
+      ]
+    },
+    prompt: 'Predict: Which ions stay dissolved in the water after the yellow solid settles?',
     widget,
     table: tbl({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 3) * 40, y: 38 + Math.floor(i / 3) * 18 })),
@@ -186,7 +210,18 @@ export const STAGES = [
     return {
       id: 's3-water',
       title: 'Still Dissolved',
-      briefing: { speaker: SPEAKER, see: 'precipitate', body: 'The yellow solid is a precipitate: ions that lock together into a solid and leave the solution. The other ions in the flask stay as they were.' },
+      briefing: {
+        speaker: SPEAKER,
+        see: 'precipitate',
+        body: 'Now test your prediction. The yellow solid is a precipitate that leaves the water, while any unchanged ions stay dissolved.',
+        parts: [
+          {
+            title: 'Test Your Prediction',
+            see: 'precipitate',
+            body: 'The yellow solid is a precipitate, made of ions that lock together and settle out of the water. Mix the solutions again and watch which ions stay moving freely.'
+          }
+        ]
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `Your guess was: ${GUESS[g]}. Test it: ` : '';
@@ -235,7 +270,21 @@ export const STAGES = [
     return {
       id: 's4-rules',
       title: 'Four Mixtures',
-      prompt: 'Test all four mixtures: which ions stay dissolved in every single one?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'In Stage 3, $\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved as spectator ions. Test all four mixtures to see which ions stay dissolved every single time.',
+        parts: [
+          {
+            title: 'Finding a Pattern',
+            body: 'In Stage 3, $\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved unchanged (spectator ions) while $\\ce{Pb^{2+}}$ and $\\ce{I-}$ formed a solid.'
+          },
+          {
+            title: 'Test Four Mixtures',
+            body: 'Mix all four pairs using the Mixture dial. Watch which ions stay dissolved in every single mixture and which form a solid at least once.'
+          }
+        ]
+      },
+      prompt: 'Which ions stay dissolved in all four mixtures?',
       widget,
       table: tbl({
         pieces: pucks(POOL.map(id => [`p${id}`, id]), 61, 12, 14.5),
@@ -277,7 +326,21 @@ export const STAGES = [
     return {
       id: 's5-clear',
       title: 'Clear and Still Reacting',
-      prompt: 'Nothing turns cloudy when $\\ce{HCl}$ and $\\ce{NaOH}$ mix: which ions reacted and what new molecule formed?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'So far, every reaction made a solid precipitate. Mix hydrochloric acid and sodium hydroxide to check whether two clear solutions can still react.',
+        parts: [
+          {
+            title: 'No Solid Needed',
+            body: 'In Stages 1 to 4, reactions showed up as a cloudy precipitate. Can two clear solutions still react when no solid forms?'
+          },
+          {
+            title: 'Watch the Particles',
+            body: 'Acids like hydrochloric acid ($\\ce{HCl}$) also split into $\\ce{H+}$ and negative ions in water. Mix $\\ce{HCl}$ and $\\ce{NaOH}$, then watch which ions combine and what new molecule forms.'
+          }
+        ]
+      },
+      prompt: 'When $\\ce{HCl}$ and $\\ce{NaOH}$ mix without turning cloudy, which ions react and what new molecule forms?',
       widget,
       table: tbl({
         pieces: [
@@ -327,7 +390,17 @@ export const STAGES = [
       title: 'Complete Ionic Equation',
       briefing: {
         speaker: SPEAKER,
-        body: 'A complete ionic equation lists every dissolved ion before mixing, then the solid that formed and every ion still dissolved afterward. The ions that stay dissolved and unchanged are the spectator ions.'
+        body: 'A complete ionic equation lists every dissolved ion before mixing, then any solid or new molecule formed and every ion still dissolved afterward.',
+        parts: [
+          {
+            title: 'Writing What Is Really There',
+            body: 'Because dissolved ionic compounds and acids split into free ions, a complete ionic equation writes every (aq) substance as separate ions. Any solid precipitate or new liquid molecule (like $\\ce{H2O}$ in Stage 5) stays written as one formula.'
+          },
+          {
+            title: 'Before and After Mixing',
+            body: 'List every dissolved ion before mixing, then place the solid formed and every ion still dissolved afterward.'
+          }
+        ]
       },
       prompt: 'Build the complete ionic equation for mixing silver nitrate and potassium bromide.',
       widget,
@@ -385,7 +458,17 @@ export const STAGES = [
       title: 'Net Ionic Equation',
       briefing: {
         speaker: SPEAKER,
-        body: 'In a complete ionic equation, spectator ions (ions that stay dissolved and unchanged) appear on both sides. A net ionic equation cancels those spectator ions so it shows only the ions that actually reacted and the solid they formed.'
+        body: 'Spectator ions appear unchanged on both sides of a complete ionic equation. A net ionic equation cancels them to show only the ions that reacted and the solid they formed.',
+        parts: [
+          {
+            title: 'Canceling Spectators',
+            body: 'In Stage 6, $\\ce{K+}$ and $\\ce{NO3-}$ appeared unchanged on both sides of the complete ionic equation. Just like canceling equal terms in math, you can cross out any ion that stays the same on both sides.'
+          },
+          {
+            title: 'The Net Ionic Equation',
+            body: 'What remains is the net ionic equation, showing only the ions that reacted and the solid or new molecule they formed. A subscript inside a dissolved formula (like the $2$ in $\\ce{Pb(NO3)2}$) becomes a count of separate ions ($2\\,\\ce{NO3-}$).'
+          }
+        ]
       },
       prompt: 'Build the net ionic equation for mixing lead(II) nitrate and potassium iodide.',
       widget,
@@ -426,7 +509,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$',
         title: 'Net Ionic Equation',
-        body: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$. Here (aq) means dissolved in water and (s) means solid. $\\ce{K+}$ and $\\ce{NO3-}$ are spectator ions: ions that stay dissolved without reacting: so the net ionic equation leaves them out.'
+        body: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$. Because $\\ce{K+}$ and $\\ce{NO3-}$ stay dissolved unchanged as spectator ions, the net ionic equation leaves them out.'
       }
     };
   })()

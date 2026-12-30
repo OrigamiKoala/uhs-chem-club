@@ -4,16 +4,13 @@
  * Teeter's settling pond, on the pans kit (`table/kits/pans.js`) with the solubility beaker and the expression form
  * (`table/kits/pans-beaker.js`). Seven stages and ONE click: the belief that the salt with the smaller Ksp is always the less soluble.
  *
- *   1  add a salt until another scoop changes nothing     -> a limit: saturated; the solid and the water keep trading units
- *   2  write the equilibrium constant for a dissolving    -> Ksp, the solubility product (solid left out, powers from the equation)
- *   3  TYPED: moles of AgCl that dissolve per litre       -> molar solubility (past any dial; the picture is a nearby salt)
- *   4  PREDICT: AgCl or Ag2CrO4 holds more dissolved      -> the wrong model is on the table: "smaller Ksp, less soluble"
- *   5  TEST: read a beaker of each                        -> Ksp ranks solubility only between salts with the same ion ratio
- *   6  BaSO4 with an "Added sulfate" dial                 -> common-ion effect, precipitate
- *   7  three mixtures with Ksp on a plate (no Q gauge)    -> a precipitate forms only when Q is past Ksp
- *
- * THE WRONG MODEL IS ON THE TABLE. Stage 4's plate prints both Ksp values and its first card says AgCl dissolves more. Stage 5's beakers
- * read the other way: Ag2CrO4 (Ksp 1.1e-12) holds 6.5e-5 mol/L, AgCl (Ksp 1.8e-10) holds 1.3e-5.
+ *   1  add a salt until another addition changes nothing -> a limit: saturated; the solid and the water keep exchanging ions
+ *   2  write the equilibrium constant for a dissolving   -> Ksp, the solubility product (solid left out, powers from the equation)
+ *   3  TYPED: moles of AgCl that dissolve per liter      -> molar solubility (worked case in briefing + reward.math)
+ *   4  PREDICT: AgCl or Ag2CrO4 holds more dissolved     -> the wrong model is on the table: "smaller Ksp, less soluble"
+ *   5  TEST: read a beaker of each                       -> Ksp ranks solubility only between salts with the same ion ratio
+ *   6  BaSO4 with a "Sulfate added" dial                 -> common-ion effect, precipitate
+ *   7  three mixtures with Ksp on a plate (no Q gauge)   -> a precipitate forms only when Q is past Ksp
  *
  * Every figure comes from `engine/eqdata.js` (`KSP`, `molarSolubility`, `dissolveState`, `settleMixture`). Ksp values are at 25 °C. Ideal
  * solution: concentrations stand for activities, no ion pairs, the volume does not change. pH and solubility (CED 8.11) is Verdigris's.
@@ -52,7 +49,6 @@ const QUEST_KEY = 'unit08/q7-dissolve';
 const ions = key => KSP[key].ions;
 const ksp = key => KSP[key].ksp;
 const s0 = key => molarSolubility(ksp(key), ions(key));
-const name = key => KSP[key].formula;
 
 const GUESS = {
   agcl: '$\\ce{AgCl}$ dissolves more',
@@ -95,8 +91,21 @@ export const STAGES = [
   {
     id: 's1-limit',
     title: 'Adding Solid',
-    briefing: { speaker: 'Vess', body: 'A solution that holds as much dissolved salt as it can at that temperature is saturated: any more solid stays undissolved.' },
-    prompt: 'After how many solid additions of $\\ce{CaF2}$ is the water saturated?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Dissolving a solid salt into ions in water is also a reversible reaction. A solution that holds all the dissolved salt it can at that temperature is saturated, so any extra solid stays undissolved.',
+      parts: [
+        {
+          title: 'Dissolving as Equilibrium',
+          body: 'Calcium fluoride ($\\ce{CaF2}$) is an ionic salt built of positive and negative ions (charged atoms). When it dissolves, ions leave the solid crystal for the water, and dissolved ions can land back on it.'
+        },
+        {
+          title: 'Reaching Saturation',
+          body: 'A solution holding as much dissolved salt as it can at that temperature is saturated. Keep adding $\\ce{CaF2}$ until another addition leaves both ion meters unchanged.'
+        }
+      ]
+    },
+    prompt: 'Add solid $\\ce{CaF2}$ until you prove the water is saturated.',
     widget,
     table: pansTable({
       fixtures: [
@@ -105,9 +114,9 @@ export const STAGES = [
       ]
     }, { w: 124, h: 82, recorder: { at: { x: 121.4, y: 80.5 }, size: { w: 4, h: 2.4 } } }),
     hints: [
-      'Look at the two ion meters, the beaker floor and the close-up of the crystal after each addition.',
-      'Watch the two ion meters and the solid collecting on the bottom after each addition.',
-      'Stop once a new solid addition leaves both ion meters unchanged.'
+      'Look at the two ion meters, the beaker floor, and the crystal close-up after each addition.',
+      'Watch whether each new addition raises the ion meters or settles on the bottom.',
+      'Stop only after an extra addition leaves both ion meters unchanged.'
     ],
     check(state) {
       const r = beakerRead(state.table, 'jar');
@@ -119,7 +128,7 @@ export const STAGES = [
     reward: {
       log: 'The meters stopped rising once solid stayed on the floor.',
       title: 'Saturated',
-      body: 'Once solid stayed on the floor, ions landed on the crystal as fast as they left it, so the meters stopped rising. Water holding all the salt it can is saturated: solid and ions are at equilibrium.'
+      body: 'Once solid stayed on the bottom, ions landed as fast as they left, so the meters stopped rising. A saturated solution is at equilibrium between solid and ions.'
     }
   },
 
@@ -127,7 +136,20 @@ export const STAGES = [
   {
     id: 's2-expression',
     title: 'Writing the Expression',
-    briefing: 'A solid at equilibrium with its dissolved ions has an equilibrium constant called the solubility product, $K_{sp}$.',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Because a saturated solution is at equilibrium, it has an equilibrium constant called the solubility product, $K_{sp}$. Remember from Bench 2 that pure solids are left out of $K$.',
+      parts: [
+        {
+          title: 'The Solubility Product',
+          body: 'Stage 1 showed solid and dissolved ions reach equilibrium. That equilibrium has its own constant called the solubility product, $K_{sp}$ ("product" because the ion concentrations are multiplied).'
+        },
+        {
+          title: 'Solids Stay Out',
+          body: 'In Bench 2 Stage 5, pure solids (s) were left out of equilibrium expressions. Set each exponent to match the equation for silver chromate, $\\ce{Ag2CrO4(s)}$ (an exponent of 0 equals 1, leaving a term out).'
+        }
+      ]
+    },
     prompt: 'Build the $K_{sp}$ expression for dissolving $\\ce{Ag2CrO4(s)}$.',
     widget,
     table: pansTable({
@@ -138,13 +160,13 @@ export const STAGES = [
     }, { w: 132, h: 90, recorder: { at: { x: 130, y: 87.5 }, size: { w: 3.4, h: 3.4 } } }),
     hints: [
       'Look at the dissolving equation on the beaker and which substances have ion meters.',
-      'Check the equation on the beaker and notice which substances have concentration meters.',
-      'Raise each ion to its equation coefficient, and leave the solid out.'
+      'Check each ion\'s coefficient in the equation and notice the solid has no meter.',
+      'Raise each dissolved ion to its coefficient, and leave the solid out with exponent 0.'
     ],
     check(state) {
       const e = formExpression(state.table, 'form');
       const [cat, an, solid] = e.parts;
-      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of $K_{sp}$: check which substances have meters.` };
+      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of $K_{sp}$, so set its exponent to 0.` };
       for (const p of [cat, an]) {
         if (p.set !== p.power) return { ok: false, msg: `Check the coefficient in front of ${p.text} in the dissolving equation; the exponent currently reads ${p.set}.` };
       }
@@ -153,7 +175,7 @@ export const STAGES = [
     reward: {
       log: 'Each ion took the power of its coefficient; the solid was left out.',
       title: 'The Solubility Product',
-      body: '$K_{sp} = [\\ce{Ag+}]^2[\\ce{CrO4^{2-}}]$: each dissolved ion is raised to its coefficient, and the pure solid is left out just like in any $K$.'
+      body: 'Each dissolved ion is raised to its equation coefficient, and the pure solid is left out just like in any $K$, giving $K_{sp} = [\\ce{Ag+}]^2[\\ce{CrO4^{2-}}]$.'
     }
   },
 
@@ -163,9 +185,28 @@ export const STAGES = [
     title: 'How Much Dissolves',
     briefing: {
       speaker: 'Vess',
-      body: 'Molar solubility ($s$) is the moles of salt that dissolve in 1 L; for a $1:1$ salt, $K_{sp} = s^2$. Use the $K_{sp}$ plate and calculator to find $s$ for $\\ce{AgCl}$.'
+      body: 'Molar solubility ($s$) is the moles of salt that dissolve in $1\\text{ L}$, giving $K_{sp} = s^2$ for a $1:1$ salt. Type scientific notation like `1.3e-5` in the box.',
+      parts: [
+        {
+          title: 'From ICE Table to $s$',
+          body: 'Molar solubility ($s$) is how many moles of solid dissolve in $1\\text{ L}$ of water. For a $1:1$ salt (one positive ion per negative ion), dissolving $s\\text{ mol/L}$ gives $s\\text{ mol/L}$ of each ion, so $K_{sp} = s^2$.'
+        },
+        {
+          title: 'Typing Tiny Numbers',
+          body: 'Study the worked example for $\\ce{AgBr}$, then use the calculator to find $s$ for $\\ce{AgCl}$. Type scientific notation using `e`, such as `7.3e-7` for $7.3 \\times 10^{-7}$.'
+        }
+      ],
+      worked: {
+        find: 'the molar solubility $s$ of $\\ce{AgBr}$ ($K_{sp} = 5.4 \\times 10^{-13}$)',
+        key: [['s', 'molar solubility, in mol/L']],
+        steps: [
+          { tex: '\\ce{AgBr(s) <=> Ag+ + Br-}', say: 'Each mole of $\\ce{AgBr}$ that dissolves produces one mole of each ion.' },
+          { tex: 'K_{sp} = [\\ce{Ag+}][\\ce{Br-}] = (\\hl{s})(\\hl{s}) = \\hl{s^2}', say: 'Put both ion concentrations equal to $s$.' },
+          { tex: 's = \\sqrt{\\hl{5.4 \\times 10^{-13}}} \\approx \\hl{7.3 \\times 10^{-7}\\text{ mol/L}}', say: 'Take the square root of $K_{sp}$ on the calculator.' }
+        ]
+      }
     },
-    prompt: 'What is the molar solubility of $\\ce{AgCl}$, in mol/L?',
+    prompt: 'What is the molar solubility of $\\ce{AgCl}$ (in mol/L)?',
     entry: { id: 's', label: '$\\ce{AgCl}$ dissolved', unit: 'mol/L' },
     widget,
     table: pansTable({
@@ -174,22 +215,31 @@ export const STAGES = [
       ]
     }, { w: 84, h: 48 }),
     hints: [
-      'Write the dissolving equation $\\ce{AgCl(s) <=> Ag+ + Cl-}$ and its $K_{sp}$ expression.',
-      'Each mole of $\\ce{AgCl}$ that dissolves gives one mole of $\\ce{Ag+}$ and one mole of $\\ce{Cl-}$, so $K_{sp} = s^2$.',
-      'Take the square root of $K_{sp} = 1.8 \\times 10^{-10}$ to find the molar solubility $s$.'
+      'Read the dissolving equation $\\ce{AgCl(s) <=> Ag+ + Cl-}$ and $K_{sp}$ on the plate.',
+      'Each mole of $\\ce{AgCl}$ gives one $\\ce{Ag+}$ and one $\\ce{Cl-}$, so $K_{sp} = s^2$.',
+      'Take the square root of $K_{sp}$ to find the molar solubility $s$.'
     ],
     check(state) {
       const { raw, v } = typed(state.table, 's');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the molar solubility in mol/L.' };
       const want = s0(S3_ASK);
       if (Math.abs(v - want) <= S3_TOL * want) return { ok: true };
-      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is $K_{sp}$ itself, not the molar solubility $s$: remember $K_{sp} = s^2$.` };
+      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is $K_{sp}$ itself, not the molar solubility $s$, because $K_{sp} = s^2$.` };
       return { ok: false, msg: `${raw} mol/L is too ${v > want ? 'high' : 'low'} for $K_{sp} = ${sci(ksp(S3_ASK))}$; remember $K_{sp} = s^2$.` };
     },
     reward: {
       log: 'About $1.3 \\times 10^{-5}\\text{ mol/L}$ of $\\ce{AgCl}$ dissolves.',
       title: 'Molar Solubility',
-      body: 'Each $\\ce{AgCl}$ splits into one $\\ce{Ag+}$ and one $\\ce{Cl-}$, so $K_{sp} = s^2$ and $s = 1.3 \\times 10^{-5}\\text{ mol/L}$.'
+      body: 'Each $\\ce{AgCl}$ splits into one $\\ce{Ag+}$ and one $\\ce{Cl-}$, so $K_{sp} = s^2$ and $s = 1.3 \\times 10^{-5}\\text{ mol/L}$.',
+      math: {
+        find: 'the molar solubility $s$ of $\\ce{AgCl}$ ($K_{sp} = 1.8 \\times 10^{-10}$)',
+        key: [['s', 'molar solubility, in mol/L']],
+        steps: [
+          { tex: 'K_{sp} = [\\ce{Ag+}][\\ce{Cl-}] = s^2', say: 'If $s\\text{ mol/L}$ of $\\ce{AgCl}$ dissolves, it produces $s\\text{ mol/L}$ of $\\ce{Ag+}$ and $s\\text{ mol/L}$ of $\\ce{Cl-}$.' },
+          { tex: 's = \\sqrt{\\hl{1.8 \\times 10^{-10}}}', say: 'Take the square root of both sides.' },
+          { tex: 's \\approx \\hl{1.3 \\times 10^{-5}\\text{ mol/L}}', say: 'Round to two significant figures.' }
+        ]
+      }
     }
   },
 
@@ -198,8 +248,21 @@ export const STAGES = [
     id: 's4-predict',
     title: 'Which Dissolves More',
     choice: { slot: 'guess', options: ['agcl', 'ag2', 'same'] },
-    // A PREDICT STAGE: no beaker on the table. The guess is made here and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: 'Vess',
+      body: '$\\ce{AgCl}$ splits into 2 ions ($K_{sp} = s^2$), whereas $\\ce{Ag2CrO4}$ splits into 3 ions ($K_{sp} = (2s)^2(s) = 4s^3$). Compare their formulas and $K_{sp}$ values before making your prediction.',
+      parts: [
+        {
+          title: 'Two Different Ion Ratios',
+          body: 'In Stage 3, $\\ce{AgCl}$ split into two ions ($1\\,\\ce{Ag^+} + 1\\,\\ce{Cl^-}$), so $K_{sp} = s^2$. In Stage 2, $\\ce{Ag2CrO4}$ split into three ions ($2\\,\\ce{Ag^+} + 1\\,\\ce{CrO4^{2-}}$).'
+        },
+        {
+          title: 'Why the Formula Matters',
+          body: 'When $s\\text{ mol/L}$ of $\\ce{Ag2CrO4}$ dissolves, it makes $2s$ of $\\ce{Ag+}$ and $s$ of $\\ce{CrO4^{2-}}$, so $K_{sp} = (2s)^2(s) = (4s^2)(s) = 4s^3$. Predict which salt dissolves more.'
+        }
+      ]
+    },
     prompt: 'Predict: Which salt dissolves more per liter of water: $\\ce{AgCl}$ or $\\ce{Ag2CrO4}$?',
     widget,
     table: pansTable({
@@ -215,8 +278,8 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 120, y: 48 }, size: { w: 38, h: 16 } }] }
     }, { w: 142, h: 78 }),
     hints: [
-      'Look at both $K_{sp}$ values on the plate and notice their chemical formulas.',
-      'Compare the number of ions each formula splits into.',
+      'Look at both $K_{sp}$ values on the plate and compare their chemical formulas.',
+      'Compare how taking a square root ($s^2$) differs from dividing by 4 and taking a cube root ($\\sqrt[3]{\\;}$) for tiny numbers.',
       'Decide whether a larger $K_{sp}$ always means more salt dissolves.'
     ],
     check(state) {
@@ -242,6 +305,10 @@ export const STAGES = [
     return {
       id: 's5-compare',
       title: 'Two Beakers',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Each beaker prints its individual ion concentrations and its "Dissolved salt" line (the molar solubility, $s$). Compare "Dissolved salt" on both beakers to test your prediction.'
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         return g && GUESS[g] ? `You predicted "${GUESS[g]}". Which salt has more dissolved in its beaker?` : 'Which salt has more dissolved in its beaker?';
@@ -272,7 +339,16 @@ export const STAGES = [
         return {
           log: '$\\ce{Ag2CrO4}$ held more dissolved than $\\ce{AgCl}$.',
           title: '$K_{sp}$ Does Not Rank Alone',
-          body: `${verdict}$\\ce{Ag2CrO4}$ has a smaller $K_{sp}$ yet dissolves more, because its $K_{sp}$ squares $[\\ce{Ag+}]$. $K_{sp}$ compares solubility directly only when salts have the same ion ratio.`
+          body: `${verdict}$\\ce{Ag2CrO4}$ has a smaller $K_{sp}$ yet dissolves more because of its $4s^3$ formula. $K_{sp}$ ranks solubility only for the same ion ratio (both 1:1 or both 2:1).`,
+          math: {
+            find: 'the molar solubility $s$ of $\\ce{AgCl}$ vs. $\\ce{Ag2CrO4}$',
+            key: [['s', 'molar solubility, in mol/L']],
+            steps: [
+              { tex: '\\ce{AgCl}: \\quad s = \\sqrt{1.8 \\times 10^{-10}} \\approx 1.3 \\times 10^{-5}\\text{ mol/L}', say: '$\\ce{AgCl}$ is a $1:1$ salt, so take the square root of $K_{sp}$.' },
+              { tex: '\\ce{Ag2CrO4}: \\quad \\hl{4s^3} = 1.1 \\times 10^{-12} \\;\\Rightarrow\\; s^3 = \\hl{2.75 \\times 10^{-13}}', say: '$\\ce{Ag2CrO4}$ is a $2:1$ salt, so divide $K_{sp}$ by 4 first.' },
+              { tex: 's = \\sqrt[3]{\\hl{2.75 \\times 10^{-13}}} \\approx \\hl{6.5 \\times 10^{-5}\\text{ mol/L}}', say: 'Take the cube root: $\\ce{Ag2CrO4}$ dissolves about five times more than $\\ce{AgCl}$.' }
+            ]
+          }
         };
       }
     };
@@ -285,8 +361,17 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['more', 'solid', 'same'] },
     briefing: {
       speaker: 'Vess',
-      see: 'common-ion-shift',
-      body: 'Adding an ion that is already part of the dissolving equilibrium shifts the reaction back toward solid.'
+      body: 'Sodium sulfate ($\\ce{Na2SO4}$) dissolves completely to release $\\ce{Na+}$ and $\\ce{SO4^{2-}}$ ions, and $\\ce{SO4^{2-}}$ is already part of $\\ce{BaSO4(s) <=> Ba^{2+} + SO4^{2-}}$. Use the dial to test what happens.',
+      parts: [
+        {
+          title: 'Adding a Shared Ion',
+          body: 'This beaker holds saturated barium sulfate ($\\ce{BaSO4(s) <=> Ba^{2+} + SO4^{2-}}$). Sodium sulfate ($\\ce{Na2SO4}$) adds extra $\\ce{SO4^{2-}}$ ions (its $\\ce{Na+}$ ions simply stay dissolved).'
+        },
+        {
+          title: 'Testing With the Dial',
+          body: 'Think back to Bench 6 when a product was added to a settled reaction. Turn the "Sulfate added" dial and watch both the ion meters and the solid on the bottom.'
+        }
+      ]
     },
     prompt: 'What happens to dissolved $\\ce{BaSO4}$ when sodium sulfate is added to its saturated solution?',
     widget,
@@ -307,9 +392,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 114, y: 68 }, size: { w: 46, h: 14 } }] }
     }, { w: 142, h: 94 }),
     hints: [
-      'Look at the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", the solid on the bottom and the crystal close-up as sulfate is added.',
-      'Watch the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
-      'See whether adding sulfate dissolves more $\\ce{BaSO4}$ or forces some out as solid.'
+      'Look at the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", the solid on the bottom, and the close-up as sulfate is added.',
+      'Compare "Dissolved salt" and the solid layer before and after turning the "Sulfate added" dial.',
+      'See whether adding sulfate dissolves more $\\ce{BaSO4}$ or forces ions back onto the solid crystal.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'ans');
@@ -323,7 +408,7 @@ export const STAGES = [
     reward: {
       log: 'Added sulfate drove $\\ce{BaSO4}$ out of solution as a solid.',
       title: 'Common-Ion Effect',
-      body: 'Extra sulfate raised $Q$ above $K_{sp}$: ions landed on the crystal faster than they left, so $\\ce{BaSO4}$ came out as solid (a precipitate) until $Q$ was back at $K_{sp}$. This is the common-ion effect.'
+      body: 'Extra sulfate raised $Q$ above $K_{sp}$, so $\\ce{BaSO4}$ formed solid (a precipitate) until $Q$ returned to $K_{sp}$. That drop in solubility is the common-ion effect.'
     }
   },
 
@@ -336,6 +421,30 @@ export const STAGES = [
     return {
       id: 's7-mix',
       title: 'Mixing Two Solutions',
+      briefing: {
+        speaker: 'Vess',
+        body: 'In Stage 6, extra sulfate raised $Q$ above $K_{sp}$ and formed a precipitate. Use the same $Q$-against-$K_{sp}$ test with the calculator to find which $\\ce{PbI2}$ mixture forms a precipitate.',
+        parts: [
+          {
+            title: 'From Common Ion to $Q$',
+            see: 'common-ion-shift',
+            body: 'In Stage 6, adding sulfate pushed the ion product $Q$ above $K_{sp}$, so solid precipitated until $Q$ returned to $K_{sp}$. Whenever $Q > K_{sp}$, a precipitate forms.'
+          },
+          {
+            title: 'Checking Three Mixtures',
+            body: 'Study the worked example for $\\ce{CaF2}$, then calculate $Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$ for each lead(II) iodide ($\\ce{PbI2}$) mixture against $K_{sp} = 9.8 \\times 10^{-9}$.'
+          }
+        ],
+        worked: {
+          find: 'whether $\\ce{CaF2}$ ($K_{sp} = 3.9 \\times 10^{-11}$) precipitates from $2.0 \\times 10^{-4}\\text{ mol/L }\\ce{Ca^{2+}}$ and $1.0 \\times 10^{-3}\\text{ mol/L }\\ce{F-}$',
+          key: [['Q', 'ion product right after mixing']],
+          steps: [
+            { tex: 'Q = [\\ce{Ca^{2+}}][\\ce{F-}]^2 = (2.0 \\times 10^{-4})(1.0 \\times 10^{-3})^2', say: 'Square $[\\ce{F-}]$ because each $\\ce{CaF2}$ has two fluoride ions.' },
+            { tex: 'Q = (2.0 \\times 10^{-4})(\\hl{1.0 \\times 10^{-6}}) = \\hl{2.0 \\times 10^{-10}}', say: 'Multiply the front digits and add the powers of ten.' },
+            { tex: '\\hl{2.0 \\times 10^{-10}} > 3.9 \\times 10^{-11}', say: '$Q$ is greater than $K_{sp}$, so solid $\\ce{CaF2}$ precipitates.' }
+          ]
+        }
+      },
       prompt: 'Which mixture forms a solid (precipitate) when checked with the calculator?',
       widget,
       table: pansTable({
@@ -354,12 +463,21 @@ export const STAGES = [
         const v = dialValue(state.table, 'pick');
         if (v === 4) return { ok: false, notYet: true, msg: 'Tap a beaker to choose it.' };
         if (v === 2) return { ok: true };
-        return { ok: false, msg: `Mix ${v} has $Q = ${sci(Q(v - 1))}$, which is below $K_{sp} = ${sci(ksp('PbI2'))}$, so no solid forms.` };
+        return { ok: false, msg: `Mix ${v} has Q = ${sci(Q(v - 1))}, which is below $K_{sp}$ = ${sci(ksp('PbI2'))}, so no solid forms.` };
       },
       reward: {
         log: 'Only the mixture with $Q$ past $K_{sp}$ formed a precipitate.',
         title: '$Q$ Against $K_{sp}$',
-        body: 'Only Mix 2 has $Q$ above $K_{sp}$, so only Mix 2 forms a precipitate.'
+        body: 'Only Mix 2 has $Q$ above $K_{sp}$, so only Mix 2 forms a precipitate.',
+        math: {
+          find: '$Q$ for each mixture compared to $K_{sp} = 9.8 \\times 10^{-9}$',
+          key: [['Q', '$[\\ce{Pb^{2+}}][\\ce{I-}]^2$ right after mixing']],
+          steps: [
+            { tex: 'Q_1 = (5.0 \\times 10^{-3})(1.0 \\times 10^{-3})^2 = 5.0 \\times 10^{-9}', say: 'Below $9.8 \\times 10^{-9}$, so no precipitate forms.' },
+            { tex: 'Q_2 = (\\hl{2.0 \\times 10^{-3}})(\\hl{4.0 \\times 10^{-3}})^2 = \\hl{3.2 \\times 10^{-8}}', say: 'Above $9.8 \\times 10^{-9}$, so $\\ce{PbI2}$ precipitates.' },
+            { tex: 'Q_3 = (\\hl{1.0 \\times 10^{-3}})(\\hl{3.0 \\times 10^{-3}})^2 = \\hl{9.0 \\times 10^{-9}}', say: 'Slightly below $9.8 \\times 10^{-9}$, so no precipitate forms.' }
+          ]
+        }
       }
     };
   })()
@@ -368,7 +486,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Solubility Equilibria',
-  body: 'A saturated solution is an equilibrium between a solid and its ions, so the solid has a $K_{sp}$; what the water holds depends on the salt\'s ion ratio and on ions already in it.'
+  body: 'A saturated solution is an equilibrium between a solid and its ions, so it has a $K_{sp}$. Solubility depends on the ion ratio and any common ion.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

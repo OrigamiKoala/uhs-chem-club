@@ -3,21 +3,19 @@
  *
  * Teeter's plotting hut, on the pans kit (`table/kits/pans.js`, the favourability plotter in `pans-free.js`). A settling vessel draws a
  * reaction as bars: faint at the start, solid where it settles. Seven stages and ONE click: the belief that a positive ΔG° means a
- * reaction never happens. ΔG° and its sign are Ember Reach's (`unit05/q7-gibbs`); K is the bench before.
+ * reaction never happens. ΔH, ΔS, kelvin, and ΔG° are introduced on Stage 1 so the bench stands on its own.
  *
  *   1  PREDICT: what does a vessel of a reaction with ΔG° = +8 kJ/mol hold once it reaches equilibrium?
  *   2  TEST: three vessels, three ΔG° cards                   -> sign of ΔG° against K above or below 1, and the order
- *   3  TYPED: K for ΔG° = −10 kJ/mol at 298 K                 -> ΔG° = −RT ln K
+ *   3  TYPED: K for ΔG° = −10 kJ/mol at 298 K                 -> K = exp(−ΔG° / RT)
  *   4  three salts, ΔH and TΔS of each                        -> dissolving is a ΔG question
  *   5  a cold pack in a beaker                                -> a change can cool its water and still run (entropy wins)
- *   6  cards on a stack: ATP with glucose + Pi                -> coupled reactions (ΔG° values add)
+ *   6  cards on a stack: ATP with glucose + Pi                -> coupled reactions (ΔG° values add, since K values multiply)
  *   7  three reactions, sealed                                -> the lowest ΔG reaches equilibrium with the most product
- *
- * THE WRONG MODEL IS ON THE TABLE. Card 1 of the prediction says no product forms. The vessel with ΔG° = +8 kJ/mol reaches equilibrium holding some.
  *
  * SIMPLIFICATIONS, stated on the bench or in a reward: ΔH° and ΔS° are held constant; K is dimensionless
  * (amounts in mol/L or bar over their standard values); the ATP values are for the biochemical standard state at pH 7; spontaneous
- * says nothing about speed. ΔG = ΔG° + RT ln Q is beyond the exam's equation list and is not a stage here.
+ * says nothing about speed.
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -25,7 +23,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  pansTable, note, tag, plaqueFixture, stackFixture, stackRead, stackGap, eqn, pieceIn, dialValue
+  pansTable, note, tag, plaqueFixture, stackFixture, stackRead, eqn, pieceIn, dialValue
 } from '../../table/kits/pans.js';
 import { kbarsFixture, pullsFixture } from '../../table/kits/pans-free.js';
 import { MODEL_PAN, DISSOLVE, pulls, coldPack, COUPLE, coupledPair, settledAt, T_BENCH } from '../../engine/eqdata-free.js';
@@ -33,7 +31,6 @@ import { kFromDeltaG } from '../../engine/eqdata.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
-import { hillFixture } from '../../table/kits/pans-hill.js';
 export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
@@ -58,8 +55,6 @@ const sigK = v => (v >= 100 ? v.toPrecision(3) : v >= 1 ? v.toPrecision(3) : v.t
 // Stages 1 and 2: model reactions A ⇌ B, 1.00 mol/L of A at the start, T = 298 K.
 const DG_PREDICT = 8;
 const PANS2 = [{ id: 'p1', dG: -3 }, { id: 'p2', dG: 8 }, { id: 'p3', dG: 2 }];
-/** The hill under stage 2 is of a reaction none of the cards names, so it shows why without matching a card. */
-const HILL_DG = -6;
 const CARD_OF = { p1: 'tm3', p2: 't8', p3: 't2' };
 const CARD_LABEL = { tm3: 'ΔG° = −3 kJ/mol', t8: 'ΔG° = +8 kJ/mol', t2: 'ΔG° = +2 kJ/mol' };
 const read2 = dG => settledAt(MODEL_PAN, dG, T_BENCH);
@@ -98,11 +93,26 @@ export const STAGES = [
     id: 's1-predict',
     title: 'A Positive $\\Delta G^\\circ$',
     choice: { slot: 'guess', options: ['none', 'little', 'even', 'most'] },
-    // A PREDICT STAGE: the vessels are not on the table. The guess is made here and comes back with the test.
     predict: true,
     briefing: {
       speaker: 'Vess',
-      body: 'Free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against entropy ($T\\Delta S$).'
+      body: 'Standard free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against entropy ($\\Delta S$). Predict what a vessel with positive $\\Delta G^\\circ$ holds at equilibrium.',
+      parts: [
+        {
+          title: 'Heat and Spreading Out',
+          see: 'exo-endo',
+          body: '$\\Delta$ means "change in." Enthalpy change ($\\Delta H$, in kilojoules per mole, $\\text{kJ/mol}$) is heat absorbed ($+$, endothermic) or released ($-$, exothermic); entropy change ($\\Delta S$) is positive when particles spread out more.'
+        },
+        {
+          title: 'Free Energy Combines Both',
+          see: 'energy-rungs',
+          body: 'Kelvin (K) is temperature $T$ starting at absolute zero ($\\text{K} = ^\\circ\\text{C} + 273$; do not confuse upright K with italic $K$). Standard free energy $\\Delta G^\\circ = \\Delta H - T\\Delta S$ (at standard conditions, °) favors products when negative.'
+        },
+        {
+          title: 'What Does Positive $\\Delta G^\\circ$ Mean?',
+          body: 'Watch the two-well clip showing how $\\Delta G^\\circ$ compares reactants and products. Then predict what a vessel with $\\Delta G^\\circ = +8\\text{ kJ/mol}$ holds once it settles.'
+        }
+      ]
     },
     prompt: `Predict: Starting with only reactant and $\\Delta G^\\circ = +${DG_PREDICT}\\text{ kJ/mol}$, what does the vessel at equilibrium hold?`,
     widget,
@@ -117,9 +127,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 18 }, size: { w: 44, h: 16 } }] }
     }, { w: 142, h: 80 }),
     hints: [
-      'Look at the two-well animation and notice what negative vs positive $\\Delta G^\\circ$ means.',
-      'Think about what a positive $\\Delta G^\\circ$ means for how much product forms.',
-      'Pick the prediction that best matches what you expect once the vessel reaches equilibrium.'
+      'Look at the two-well clip and notice that particles still cross between both wells.',
+      'Think about whether positive $\\Delta G^\\circ$ blocks the reaction completely or just leaves more reactant.',
+      'Pick the prediction that best matches what equilibrium means when reactants are favored.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -141,6 +151,10 @@ export const STAGES = [
   {
     id: 's2-sign',
     title: '$\\Delta G^\\circ$ and Where Equilibrium Lies',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Press "Run" on all three vessels to see how much product each holds at equilibrium. Then drag each $\\Delta G^\\circ$ card into the matching slot below its vessel.'
+    },
     get prompt() {
       const g = recall(QUEST_KEY);
       return g && GUESS[g] ? `You predicted "${GUESS[g]}". Which $\\Delta G^\\circ$ belongs to which vessel?` : 'Which $\\Delta G^\\circ$ belongs to which vessel?';
@@ -162,7 +176,7 @@ export const STAGES = [
     hints: [
       'Press "Run" on all three vessels and compare how much product forms in each.',
       'Rank the three vessels from most product to least product.',
-      'More negative $\\Delta G^\\circ$ produces more product; more positive $\\Delta G^\\circ$ leaves more reactant.'
+      'More negative $\\Delta G^\\circ$ produces more product, while more positive $\\Delta G^\\circ$ leaves more reactant.'
     ],
     check(state) {
       const t = state.table;
@@ -171,16 +185,16 @@ export const STAGES = [
       const bad = PANS2.findIndex((p, i) => laid[i].id !== CARD_OF[p.id]);
       if (bad < 0) return { ok: true };
       const r = read2(PANS2[bad].dG);
-      return { ok: false, msg: `Vessel ${bad + 1} reaches equilibrium with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant: check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
+      return { ok: false, msg: `Vessel ${bad + 1} settles with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant, so check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
       const r8 = read2(DG_PREDICT);
-      const verdict = !g || !GUESS[g] ? '' : g === 'little' ? `Your prediction matched: the +${DG_PREDICT} vessel held ${amt(r8.amounts.B)} mol/L product. ` : g === 'none' ? `You predicted no product, yet the +${DG_PREDICT} vessel still made ${amt(r8.amounts.B)} mol/L. ` : `The +${DG_PREDICT} vessel made ${amt(r8.amounts.B)} mol/L product, unlike your prediction. `;
+      const verdict = !g || !GUESS[g] ? '' : g === 'little' ? `Your prediction matched (${amt(r8.amounts.B)} mol/L product). ` : g === 'none' ? `The +${DG_PREDICT} vessel still made ${amt(r8.amounts.B)} mol/L. ` : `The +${DG_PREDICT} vessel made ${amt(r8.amounts.B)} mol/L. `;
       return {
         log: 'The lower the $\\Delta G^\\circ$, the more product the vessel held.',
         title: '$\\Delta G^\\circ$ Sets $K$',
-        body: `${verdict}More negative $\\Delta G^\\circ$ means more product. Positive $\\Delta G^\\circ$ favors reactant, but still makes some product.`
+        body: `${verdict}More negative $\\Delta G^\\circ$ means more product, while positive $\\Delta G^\\circ$ favors reactant yet still makes some product.`
       };
     }
   },
@@ -191,7 +205,17 @@ export const STAGES = [
     title: '$K$ From $\\Delta G^\\circ$',
     briefing: {
       speaker: 'Vess',
-      body: '$\\Delta G^\\circ$ and $K$ are linked by $K = e^{-\\Delta G^\\circ / RT}$ (written $\\exp(-\\Delta G^\\circ / RT)$, where $\\exp(x)$ means $e^x$). Use $\\exp(x)$ on the calculator with $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$ and $\\Delta G^\\circ$ in J/mol.',
+      body: 'Because equal drops in $\\Delta G^\\circ$ multiply $K$ by equal factors, $K = e^{-\\Delta G^\\circ / RT}$. Use $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$ and convert $\\Delta G^\\circ$ to $\\text{J/mol}$.',
+      parts: [
+        {
+          title: 'Why $K$ Is Exponential',
+          body: 'Equal drops in $\\Delta G^\\circ$ multiply $K$ by equal factors, so $K = e^{-\\Delta G^\\circ / (RT)}$, where $e \\approx 2.718$ is the calculator\'s `exp` key. At $\\Delta G^\\circ = 0$, $e^0 = 1$.'
+        },
+        {
+          title: 'Matching Units',
+          body: 'The constant $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$ is in joules (J), so multiply $\\text{kJ/mol}$ by $1000$ to get $\\text{J/mol}$. Study the worked example, then find $K$ for $\\Delta G^\\circ = -10.0\\text{ kJ/mol}$.'
+        }
+      ],
       worked: {
         find: '$K$ at 298 K when $\\Delta G^\\circ = -5.0\\text{ kJ/mol}$',
         key: [['R', 'gas constant, $8.314\\text{ J/(mol}\\cdot\\text{K)}$'], ['T', 'temperature, in K'], ['e^{x}', '$e$ (about 2.718) raised to $x$: the exp key']],
@@ -223,11 +247,11 @@ export const STAGES = [
       const v = entryNumber(state.table, 'k');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type a positive number for $K$.' };
       if (Math.abs(v - K_TYPED) / K_TYPED <= 0.02) return { ok: true };
-      if (Math.abs(v - 7.5) <= 0.4) return { ok: false, msg: '7.5 is $K$ for the $-5.0\\text{ kJ/mol}$ example; this reaction has $\\Delta G^\\circ = -10.0\\text{ kJ/mol}$.' };
+      if (Math.abs(v - 7.5) <= 0.4) return { ok: false, msg: '7.5 is $K$ for the $-5.0\\text{ kJ/mol}$ example, while this vessel reaction has $\\Delta G^\\circ = -10.0\\text{ kJ/mol}$.' };
       const ks = K_PANS.map(d => settledAt(MODEL_PAN, d, T_BENCH).K);
       const reads = `Vessel A (${fmt1(K_PANS[0])} kJ/mol) gives $K = ${sigK(ks[0])}$ and Vessel B (${fmt1(K_PANS[1])} kJ/mol) gives $K = ${sigK(ks[1])}$.`;
-      if (Math.abs(Math.log(v)) < 0.05) return { ok: false, msg: `$K \\approx 1$ means roughly equal reactant and product, whereas both vessels on the bench hold far more product than reactant.` };
-      if (v < 1) return { ok: false, msg: `$K < 1$ means mostly reactant, whereas both vessels on the bench hold more product than reactant.` };
+      if (Math.abs(Math.log(v)) < 0.05) return { ok: false, msg: '$K \\approx 1$ means roughly equal reactant and product, whereas both vessels on the bench hold far more product than reactant.' };
+      if (v < 1) return { ok: false, msg: '$K < 1$ means mostly reactant, whereas both vessels on the bench hold more product than reactant.' };
       return { ok: false, msg: `${reads} Check your sign and kJ-to-J conversion for ${fmt1(DG_TYPED)} kJ/mol.` };
     },
     reward: {
@@ -252,6 +276,21 @@ export const STAGES = [
   {
     id: 's4-salts',
     title: 'Salts in Water',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Bench 7 measured salts like $\\ce{AgCl}$ and $\\ce{BaSO4}$ that barely dissolve. Dissolving obeys $\\Delta G = \\Delta H - T\\Delta S$ too, so compare the heat bar and entropy bar for all three salts.',
+      parts: [
+        {
+          title: 'Connecting Back to Bench 7',
+          see: 'spontaneous-bars',
+          body: 'Dissolving a salt in water also follows $\\Delta G^\\circ = \\Delta H - T\\Delta S$. A salt dissolves readily when its $\\Delta G^\\circ$ is negative.'
+        },
+        {
+          title: 'Heat vs. Entropy',
+          body: 'All three salts absorb heat ($\\Delta H > 0$) when dissolving. Compare each salt\'s $\\Delta H$ bar and $T\\Delta S$ bar to find which one gives a negative $\\Delta G$.'
+        }
+      ]
+    },
     prompt: `Which salt has a negative $\\Delta G$ ($\\Delta H - T\\Delta S$) when dissolving at ${T_BENCH} K?`,
     widget,
     table: pansTable({
@@ -277,7 +316,7 @@ export const STAGES = [
       return {
         log: 'Salt 2 had a negative $\\Delta G$ because $T\\Delta S$ outweighed $\\Delta H$.',
         title: 'Dissolving Is a $\\Delta G$ Question',
-        body: `Sodium chloride (Salt 2) absorbs heat, but its $T\\Delta S$ is larger, giving $\\Delta G = ${fmt1(g('nacl').dG)}\\text{ kJ/mol}$ so it dissolves. The other two have large positive $\\Delta G$ and barely dissolve.`
+        body: `Sodium chloride (Salt 2) absorbs heat, yet its larger $T\\Delta S$ gives $\\Delta G = ${fmt1(g('nacl').dG)}\\text{ kJ/mol}$ so it dissolves. The other two have large positive $\\Delta G$ and barely dissolve.`
       };
     }
   },
@@ -287,6 +326,10 @@ export const STAGES = [
     id: 's5-cold',
     title: 'A Cold Pack',
     choice: { slot: 'why', options: ['cw2', 'cw1', 'cw3'] },
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 4 showed a salt can dissolve even when it absorbs heat ($\\Delta H > 0$). Press "Run" to dissolve ammonium chloride (used in instant cold packs) and watch both the thermometer and the energy bars.'
+    },
     prompt: 'Why does this salt dissolve even though it cools the water?',
     widget,
     table: pansTable({
@@ -301,7 +344,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'why', label: 'What the beaker shows', at: { x: 116, y: 25 }, size: { w: 44, h: 16 } }] }
     }, { w: 142, h: 76 }),
     hints: [
-      'Look at the thermometer, the salt on the bottom, and the $\\Delta H$ and $T\\Delta S$ bars after running.',
+      'Look at the thermometer, the salt on the bottom, and the $\\Delta H$ and $T\\Delta S$ bars after pressing "Run".',
       'Compare the $\\Delta H$ and $T\\Delta S$ bars with the thermometer drop and the remaining salt.',
       'A salt dissolves when $\\Delta G = \\Delta H - T\\Delta S$ is negative, even if $\\Delta H$ is positive.'
     ],
@@ -326,7 +369,20 @@ export const STAGES = [
   {
     id: 's6-couple',
     title: 'Two Reactions Together',
-    briefing: 'Cells pair uphill reactions with ATP splitting (ATP and ADP are cell energy carriers; $\\text{P}_i$ is phosphate; $\\Delta G^\\circ = -30.5\\text{ kJ/mol}$).',
+    briefing: {
+      speaker: 'Vess',
+      body: 'In Bench 4, adding two reactions multiplied their $K$ values; because $K = e^{-\\Delta G^\\circ / RT}$, multiplying $K$ values adds their $\\Delta G^\\circ$ values. Drag two cards onto the stack to match the target reaction.',
+      parts: [
+        {
+          title: 'From Bench 4 to $\\Delta G^\\circ$',
+          body: 'Bench 4 showed that when two reactions add, their $K$ values multiply ($K_1 \\times K_2$). Because $K = e^{-\\Delta G^\\circ / RT}$, multiplying exponentials adds their exponents, so their $\\Delta G^\\circ$ values add.'
+        },
+        {
+          title: 'ATP in Living Cells',
+          body: 'Cells pair reactions that have positive $\\Delta G^\\circ$ with ATP breakdown ($\\Delta G^\\circ = -30.5\\text{ kJ/mol}$, where ATP/ADP are energy carriers and $\\text{P}_i$ is phosphate). Drag two cards onto the stack to cancel shared substances.'
+        }
+      ]
+    },
     prompt: 'Which two reactions add up to $\\text{glucose} + \\text{ATP} \\to \\text{glucose-6-phosphate} + \\text{ADP}$?',
     widget,
     table: pansTable({
@@ -350,7 +406,7 @@ export const STAGES = [
       const t = state.table;
       const r = stackRead(t, 'wanted');
       if (r.empty) return { ok: false, notYet: true, msg: 'Place two cards in the stack tray first.' };
-      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction: pick two cards whose shared substances ($\\text{P}_i$, $\\ce{H2O}$) sit on opposite sides to cancel.' };
+      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction, so pick two cards whose shared substances ($\\text{P}_i$, $\\ce{H2O}$) sit on opposite sides to cancel.' };
       return { ok: true };
     },
     get reward() {
@@ -358,7 +414,7 @@ export const STAGES = [
       return {
         log: 'Pairing the two reactions made a net $\\Delta G^\\circ$ below zero.',
         title: 'Coupled Reactions',
-        body: `Making glucose-6-phosphate alone has a positive $\\Delta G^\\circ$ (${fmt1(COUPLE.g6p.dG)} kJ/mol), so it will not proceed on its own. Pairing it with ATP breakdown (${fmt1(COUPLE.atp.dG)} kJ/mol) gives a negative total (${fmt1(pair.dG)} kJ/mol), driving the coupled reaction forward.`
+        body: `Making glucose-6-phosphate alone has $\\Delta G^\\circ = ${fmt1(COUPLE.g6p.dG)}\\text{ kJ/mol}$. Pairing it with ATP breakdown (${fmt1(COUPLE.atp.dG)} kJ/mol) gives ${fmt1(pair.dG)} kJ/mol, driving the coupled reaction forward.`
       };
     }
   },
@@ -367,6 +423,10 @@ export const STAGES = [
   {
     id: 's7-sealed',
     title: 'Three Reactions',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Combine Stages 1 to 4: work out $\\Delta G^\\circ = \\Delta H - T\\Delta S$ from each panel\'s bars to decide which reaction holds the most product at equilibrium.'
+    },
     prompt: `Which reaction reaches equilibrium with the most product at ${T_BENCH} K?`,
     widget,
     table: pansTable({
@@ -390,7 +450,16 @@ export const STAGES = [
     reward: {
       log: 'The lowest $\\Delta G$ reached equilibrium with the most product.',
       title: 'Free Energy Decides',
-      body: 'The reaction with the most negative $\\Delta H - T\\Delta S$ has the largest $K$, even though it absorbs heat. $\\Delta G^\\circ$ sets where equilibrium lands, not how fast.'
+      body: 'The reaction with the most negative $\\Delta H - T\\Delta S$ has the largest $K$, even though it absorbs heat. $\\Delta G^\\circ$ sets where equilibrium lands, not how fast.',
+      math: {
+        find: '$\\Delta G^\\circ = \\Delta H - T\\Delta S$ for each reaction at 298 K',
+        key: [['\\Delta G^\\circ', 'standard free energy change, in kJ/mol']],
+        steps: [
+          { tex: '\\text{Reaction 1}: \\quad -35.0 - (-26.8) = -8.2\\text{ kJ/mol}', say: 'Slightly negative, so product is favored.' },
+          { tex: '\\text{Reaction 2}: \\quad \\hl{+40.0} - (\\hl{+59.6}) = \\hl{-19.6\\text{ kJ/mol}}', say: 'Most negative $\\Delta G^\\circ$, so it has the largest $K$ and most product.' },
+          { tex: '\\text{Reaction 3}: \\quad \\hl{-30.0} - (\\hl{-35.8}) = \\hl{+5.8\\text{ kJ/mol}}', say: 'Positive $\\Delta G^\\circ$, so reactants are favored.' }
+        ]
+      }
     }
   }
 ];
@@ -398,7 +467,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Free Energy and $K$',
-  body: '$\\Delta G^\\circ$ sets $K$: the lower it is, the more product a vessel holds when it reaches equilibrium.'
+  body: '$\\Delta G^\\circ$ sets $K$, so the more negative it is, the more product a vessel holds at equilibrium.'
 };
 
 /* ------------------------------------------------------------------

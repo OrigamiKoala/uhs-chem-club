@@ -138,7 +138,7 @@ export function solidFixture(id, at, { salt, basic = false, cation, anion, w = 9
   const h = HEAD + wh + 2;
   return {
     fixture: {
-      id, kind: 'phsolid', label: title, at: { ...at }, size: { w, h }, runLabel: 'Pour acid',
+      id, kind: 'phsolid', label: title, at: { ...at }, size: { w, h }, runLabel: 'Add acid',
       dials: { n: { min: 0, max: UNITS, step: 1, value: 0, label: 'Poured' } },
       props: { hidden: ['n'], backdrop: true, hideLabel: true, title, salt, basic, cation, anion, wh, runRect: { x0: w - 22, x1: w - 2, y0: 3, y1: 9 } }
     },

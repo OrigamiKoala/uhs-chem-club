@@ -110,18 +110,29 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['v10', 'v12', 'v25', 'v50'] },
     predict: true,
     briefing: {
-      title: 'Neutralizing an Acid',
-      body: 'Each $\\ce{OH-}$ from $\\ce{NaOH}$ neutralizes one $\\ce{H+}$ from the acid. Concentration in $\\text{M}$ (moles per liter) tells how many of them each liter holds.'
+      speaker: SPEAKER,
+      parts: [
+        {
+          title: 'Measuring an Unknown Acid',
+          see: 'moles-scoops',
+          body: 'Adding a solution of known concentration slowly to measure an unknown solution is called a titration. Here we add $\\ce{NaOH}$ from a tall marked glass tube called a burette.'
+        },
+        {
+          title: 'Comparing Moles',
+          body: 'Because $\\text{moles} = \\text{concentration (M)} \\times \\text{volume (L)}$ and one $\\ce{OH-}$ neutralizes one $\\ce{H+}$, compare the two $0.100\\text{ M}$ solutions to predict the volume needed.'
+        }
+      ],
+      body: 'Each $\\ce{OH-}$ from $\\ce{NaOH}$ neutralizes one $\\ce{H+}$ from the acid. Concentration in $\\text{M}$ (moles per liter) tells how many moles each liter holds.'
     },
     prompt: 'Predict: How much $0.100\\text{ M}$ $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$?',
     widget,
     table: tableOf({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('facts', 'Solutions', { x: 46, y: 24 }, [
+      fixtures: [plaqueFixture('facts', 'Solutions', { x: 35, y: 24 }, [
         'Flask: 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$', 'Burette: $0.100\\text{ M}$ $\\ce{NaOH}$'
-      ], { w: 84 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 46, y: 36 }, size: { w: 32, h: 14 } }] }
-    }, 92, 50),
+      ], { w: 62 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 35, y: 36 }, size: { w: 32, h: 14 } }] }
+    }, 70, 50),
     hints: [
       'Compare the concentrations of the two solutions.',
       'Ask how many $\\ce{OH-}$ it takes to neutralize one $\\ce{H+}$.',
@@ -150,7 +161,17 @@ export const STAGES = [
       title: 'Using the Burette',
       briefing: {
         speaker: SPEAKER,
-        body: 'You cannot see acid run out, so we add an indicator: phenolphthalein, a dye that is colorless in acid and pink in base. The burette, the tall tube, measures the base you add.'
+        parts: [
+          {
+            title: 'The Burette',
+            body: 'The tall glass tube marked in milliliters is a burette. It lets you add base slowly and read the exact volume dispensed.'
+          },
+          {
+            title: 'The Indicator',
+            body: 'Because you cannot see clear acid run out, we add an indicator called phenolphthalein. It is colorless in acid and turns pink in base, signaling when the acid is gone.'
+          }
+        ],
+        body: 'You cannot see acid run out, so we add an indicator: phenolphthalein is colorless in acid and pink in base. The burette measures the base you add.'
       },
       get prompt() {
         const g = recall(QUEST_KEY);
@@ -196,7 +217,17 @@ export const STAGES = [
       title: 'Equivalence Point',
       briefing: {
         speaker: SPEAKER,
-        body: 'The particle view shows a few of the particles in the flask. In water, each $\\ce{H+}$ from the acid is carried by a water molecule as $\\ce{H3O+}$.'
+        parts: [
+          {
+            title: 'Inside the Flask',
+            body: 'In Stage 2, the flask turned pink just after the acid ran out. The particle view shows the $\\ce{H3O+}$ ions inside the flask as base is added.'
+          },
+          {
+            title: 'The Equivalence Point',
+            body: 'Stop at the exact moment every $\\ce{H3O+}$ has reacted with an $\\ce{OH-}$ and none of either is left over. That moment is the equivalence point.'
+          }
+        ],
+        body: 'The particle view shows a few of the particles in the flask. Stop when every $\\ce{H3O+}$ has reacted with an $\\ce{OH-}$ and none is left over.'
       },
       prompt: 'What volume of $\\ce{NaOH}$ uses up all the $\\ce{H3O+}$, with no $\\ce{OH-}$ left over?',
       widget,
@@ -238,11 +269,17 @@ export const STAGES = [
       title: 'Unknown $\\ce{HCl}$',
       briefing: {
         speaker: SPEAKER,
+        parts: [
+          {
+            title: 'Finding an Unknown Concentration',
+            body: 'Now the $\\ce{HCl}$ concentration is hidden. When the flask first turns pink, the moles of $\\ce{NaOH}$ added are nearly equal to the moles of $\\ce{HCl}$ in the flask.'
+          }
+        ],
         body: 'Now the acid is the unknown. When the flask turns pink, the moles of $\\ce{NaOH}$ added are nearly equal to the moles of $\\ce{HCl}$ in the flask.',
         worked: {
           find: 'The concentration of 10.0 mL of $\\ce{HCl}$ that needs 20.0 mL of $0.100\\text{ M}$ $\\ce{NaOH}$.',
           steps: [
-            { tex: '0.100\\text{ M} \\times 0.0200\\text{ L} = 0.00200\\text{ mol }\\ce{NaOH}', say: 'Multiply the concentration of the base by the liters added.' },
+            { tex: '0.100\\text{ M} \\times 0.0200\\text{ L} = 0.00200\\text{ mol }\\ce{NaOH}', say: 'Convert 20.0 mL to 0.0200 L ($\\div 1000$) and multiply by base concentration.' },
             { tex: '\\hl{0.00200\\text{ mol }\\ce{HCl}}', say: 'One $\\ce{NaOH}$ neutralizes one $\\ce{HCl}$, so the moles are equal.' },
             { tex: '\\frac{0.00200\\text{ mol}}{0.0100\\text{ L}} = \\hl{0.200\\text{ M}}', say: 'Divide by the liters of acid in the flask.' }
           ]
@@ -292,6 +329,25 @@ export const STAGES = [
     return {
       id: 's5-sulfuric',
       title: 'Sulfuric Acid',
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          {
+            title: 'Two Protons per Molecule',
+            body: 'Each $\\ce{HCl}$ donated one $\\ce{H+}$, so moles of $\\ce{NaOH}$ equaled moles of $\\ce{HCl}$. Sulfuric acid ($\\ce{H2SO4}$) releases two $\\ce{H+}$ per molecule, so each molecule needs two $\\ce{OH-}$.'
+          }
+        ],
+        worked: {
+          find: 'The concentration of 20.0 mL of $\\ce{H2SO4}$ neutralized by 24.0 mL of $0.100\\text{ M}$ $\\ce{NaOH}$',
+          steps: [
+            { tex: '0.100\\text{ M} \\times 0.0240\\text{ L} = \\hl{0.00240\\text{ mol }\\ce{OH-}}', say: 'Multiply base concentration by liters added to get moles of $\\ce{OH-}$.' },
+            { tex: '\\text{mol }\\ce{H+} = \\hl{0.00240\\text{ mol}}', say: 'One $\\ce{OH-}$ neutralizes one $\\ce{H+}$, so the moles are equal.' },
+            { tex: '\\frac{0.00240\\text{ mol }\\ce{H+}}{2} = \\hl{0.00120\\text{ mol }\\ce{H2SO4}}', say: 'Each $\\ce{H2SO4}$ gave two $\\ce{H+}$, so divide by 2.' },
+            { tex: '\\frac{0.00120\\text{ mol}}{0.0200\\text{ L}} = \\hl{0.0600\\text{ M}}', say: 'Divide by the liters of acid in the flask.' }
+          ]
+        },
+        body: 'Each $\\ce{H2SO4}$ releases two $\\ce{H+}$ ions, so moles of $\\ce{H2SO4}$ are half the moles of $\\ce{OH-}$ added.'
+      },
       prompt: 'What is the concentration of the $\\ce{H2SO4}$ in the flask, in $\\text{M}$, if each $\\ce{H2SO4}$ releases 2 $\\ce{H+}$?',
       entry: { id: 'M', label: 'Concentration', unit: '$\\text{M}$' },
       widget,
@@ -340,7 +396,17 @@ export const STAGES = [
       choice: { slot: 'cause', options: ['gain', 'lose', 'base'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An indicator is a weak acid, written $\\ce{HIn}$: $\\ce{H}$ is the hydrogen it can donate and $\\ce{In}$ is the rest of the molecule. The particle view draws only the end that holds the $\\ce{H}$.'
+        parts: [
+          {
+            title: 'Why Phenolphthalein Waits',
+            body: 'In Stages 2 to 5, phenolphthalein stayed colorless until all the acid was used up, then suddenly turned pink. How does a dye know the acid is gone?'
+          },
+          {
+            title: 'A Weak Acid Dye',
+            body: 'An indicator is itself a weak acid, written $\\ce{HIn}$, where $\\ce{H}$ is its proton and $\\ce{In}$ is the rest of the molecule. The particle view draws only the end that holds the $\\ce{H}$.'
+          }
+        ],
+        body: 'An indicator is a weak acid, written $\\ce{HIn}$, whose $\\ce{H}$ is the proton it can donate. Watch the $\\ce{HIn}$ molecules as base is added.'
       },
       prompt: 'What makes phenolphthalein ($\\ce{HIn}$) turn pink?',
       widget,
@@ -388,7 +454,17 @@ export const STAGES = [
       choice: { slot: 'when', options: ['before', 'at', 'after'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'Methyl orange is another indicator. It is red with its $\\ce{H+}$ and yellow without it, and it looks orange when some molecules have lost theirs.'
+        parts: [
+          {
+            title: 'Different Indicators Switch Differently',
+            body: 'The volume where an indicator changes color is called its endpoint. Because different indicators hold onto their $\\ce{H+}$ with different strengths, their endpoints fall at different points in a titration.'
+          },
+          {
+            title: 'Methyl Orange',
+            body: 'Methyl orange is red with its $\\ce{H+}$ and yellow without it. It looks orange when some molecules have lost their $\\ce{H+}$ and others still keep it.'
+          }
+        ],
+        body: 'Methyl orange is red with its $\\ce{H+}$ and yellow without it, and it looks orange when some molecules have lost theirs.'
       },
       prompt: 'Does methyl orange start to change color before, at, or after the equivalence point?',
       widget,
@@ -432,6 +508,16 @@ export const STAGES = [
       id: 's8-endpoint',
       title: 'Choosing an Indicator',
       choice: { slot: 'best', options: ['c-mo', 'c-ph'] },
+      briefing: {
+        speaker: SPEAKER,
+        parts: [
+          {
+            title: 'Matching Endpoint to Equivalence',
+            body: 'In Stage 7, methyl orange’s endpoint did not land on the equivalence point. Test both indicators on this dilute $\\ce{HCl}$ to see which switches closest to equivalence.'
+          }
+        ],
+        body: 'A good indicator switches color as close to the equivalence point as possible. Test both indicators on this dilute $\\ce{HCl}$.'
+      },
       prompt: 'Which indicator changes color closest to the equivalence point of this $\\ce{HCl}$?',
       widget,
       table: tableOf({

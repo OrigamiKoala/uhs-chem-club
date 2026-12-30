@@ -107,8 +107,8 @@ const S6_CARDS = {
 };
 
 /** Three flasks in a row, each with a seat for the meter. */
-function threeFlasks(solutes) {
-  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 2, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 36, showCount: true }));
+function threeFlasks(solutes, showCount = false) {
+  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 2, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 36, showCount }));
   return { fixtures: fl.map(f => f.fixture), slots: fl.map(f => f.slot) };
 }
 
@@ -144,7 +144,20 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['same', 'lower', 'higher', 'seven'] },
     // A PREDICT STAGE: no flask is on the table. The guess is made here and comes back with the test.
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Same Concentration, Same pH?',
+          body: 'On the pH bench, every $\\ce{HCl}$ molecule donated its proton to water, so $0.10\\text{ M }\\ce{HCl}$ read pH 1.00. Back on Bench 1, ammonia only partly reacted with water ($\\ce{<=>}$).'
+        },
+        {
+          title: 'Predicting Acetic Acid',
+          body: 'Acetic acid ($\\ce{CH3COOH}$) is another acid at $0.10\\text{ M}$. Predict how its pH compares with $0.10\\text{ M }\\ce{HCl}$.'
+        }
+      ],
+      body: 'Every $\\ce{HCl}$ molecule donated its proton, whereas ammonia only partly reacted with water. Predict how $0.10\\text{ M}$ acetic acid compares with $0.10\\text{ M }\\ce{HCl}$.'
+    },
     prompt: 'Predict: Between 0.10 M hydrochloric acid and 0.10 M acetic acid, which has the higher pH?',
     widget,
     table: phTable({
@@ -183,7 +196,20 @@ export const STAGES = [
   {
     id: 's2-sort',
     title: 'Sorting the Flasks',
-    briefing: 'When an acid donates a proton to water, it forms ions: it is ionized.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Ionizing in Water',
+          body: 'When an acid donates a proton to water, it forms ions, so we say it ionizes.'
+        },
+        {
+          title: 'Comparing Three Acids',
+          body: 'Use the pH meter and particle views to compare hydrochloric ($\\ce{HCl}$), acetic ($\\ce{CH3COOH}$), and hydrofluoric ($\\ce{HF}$) acids—separating those that ionize nearly completely (strong) from those that ionize only partly (weak).'
+        }
+      ],
+      body: 'When an acid donates a proton to water, it forms ions, so we say it ionizes. Compare all three $0.10\\text{ M}$ acids.'
+    },
     get prompt() { return guessLine('Which acids ionized nearly completely, and which ionized only a little?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
@@ -236,7 +262,20 @@ export const STAGES = [
     title: 'How Much Ionized',
     briefing: {
       speaker: 'Vess',
-      body: 'Percent ionization is the share of the acid molecules that have donated a proton, as a percent: if 6 of every 200 have, it is $\\frac{6}{200} \\times 100\\% = 3\\%$.'
+      parts: [
+        {
+          title: 'Percent Ionization',
+          body: 'Percent ionization is the share of starting acid molecules ($[\\ce{HA}]_0$, where $\\ce{HA}$ stands for any acid) that donated a proton: $\\frac{[\\ce{H3O+}]}{[\\ce{HA}]_0} \\times 100\\%$. If 6 of 200 ionized, that is $3\\%$.'
+        }
+      ],
+      worked: {
+        find: 'the percent of a 0.20 M weak acid ionized when its pH is 2.50',
+        steps: [
+          { tex: '[\\ce{H3O+}] = 10^{-2.50} = \\hl{3.16 \\times 10^{-3}\\text{ M}}', say: 'Undo the pH to find the hydronium concentration formed.' },
+          { tex: '\\%\\text{ ionized} = \\frac{3.16 \\times 10^{-3}}{0.20} \\times 100\\% = \\hl{1.6\\%}', say: 'Each ionized molecule makes one $\\ce{H3O+}$, so divide by the starting concentration and multiply by 100%.' }
+        ]
+      },
+      body: 'Percent ionization is the share of starting acid molecules that donated a proton, written as a percent: $\\frac{[\\ce{H3O+}]}{[\\ce{HA}]_0} \\times 100\\%$.'
     },
     prompt: 'What percent of the acetic acid in this flask is ionized?',
     widget,
@@ -289,7 +328,18 @@ export const STAGES = [
     title: 'The Steady Ratio',
     briefing: {
       speaker: 'Vess',
-      body: 'Acetic acid ionizes in water: $\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}$, often shortened to $\\ce{CH3COOH <=> H+ + CH3COO-}$. Find which ratio stays constant.'
+      parts: [
+        {
+          title: 'A Reversible Acid',
+          see: 'k-expression',
+          body: 'Acetic acid ($\\ce{CH3COOH}$) ionizes reversibly into hydronium and acetate ($\\ce{CH3COO-}$): $\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}$. Like $K_w$ for water, one equilibrium ratio of products (right side) over reactants (left side) stays fixed.'
+        },
+        {
+          title: 'Leaving Water Out',
+          body: 'Water is the liquid everything sits in, so its concentration barely changes and is left out. Test arrangements on the board across all three acetic acid flasks to find the steady ratio.'
+        }
+      ],
+      body: 'Acetic acid ionizes reversibly in water: $\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}$. Find which ratio stays constant across all three flasks.'
     },
     prompt: 'Which ratio of concentrations is the same for all three acetic acid flasks?',
     widget,
@@ -310,8 +360,8 @@ export const STAGES = [
           find: 'where the steady ratio comes from',
           key: [['K_a', 'the acid ionization constant: $K$ for an acid giving its proton to water']],
           steps: [
-            { tex: '\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}', say: 'The acid ionizing is an equilibrium, so it has a constant $K$ like the reactions in Teeter.' },
-            { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}}', say: 'Products over reactants. Water is left out: it is the liquid the acid is dissolved in, and its amount hardly changes.' },
+            { tex: '\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}', say: 'Because the acid ionizing reaches equilibrium, one ratio of products to reactant stays fixed.' },
+            { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}}', say: 'Products over reactants, with water left out because it is the liquid everything sits in and its amount hardly changes.' },
             { tex: `K_a = \\frac{(1.33 \\times 10^{-3})^2}{0.10 - 0.00133} = \\hl{${sciTex(Ka, 2)}}`, say: 'In the 0.10 M flask, $\\ce{H3O+}$ and $\\ce{CH3COO-}$ are both $1.33 \\times 10^{-3}$ M and the rest of the acid is still whole.' },
             { tex: `K_a = \\hl{${sciTex(Ka, 2)} \\text{ in every flask}}`, say: 'Any acetic acid solution settles where this ratio has this value. A small $K_a$ means the acid ionizes only a little.' }
           ]
@@ -326,16 +376,26 @@ export const STAGES = [
     title: 'Finding pH from $K_a$',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Using $K_a$ Without a Meter',
+          body: 'The steady ratio you found in Stage 4 is called the acid dissociation constant, $K_a$. Because $K_a$ stays fixed for acetic acid at any starting concentration ($c$), you can calculate pH without a meter.'
+        },
+        {
+          title: 'ICE Tables',
+          body: 'Track Initial, Change, and Equilibrium (an ICE table), letting $x$ be the $\\text{mol/L}$ of acid that ionizes. That makes $x$ of $\\ce{H3O+}$ and $x$ of $\\ce{CH3COO-}$, leaving $c - x$ of whole acid.'
+        }
+      ],
       body: 'Track Initial, Change, and Equilibrium (an ICE table): let $x$ be the amount of acid that ionizes per liter, making $x$ of $\\ce{H3O+}$ and $x$ of $\\ce{CH3COO-}$.',
       worked: {
         title: 'Worked example: pH of 0.20 M acetic acid',
         find: 'Find the pH of 0.20 M acetic acid ($K_a = 1.8 \\times 10^{-5}$).',
         steps: [
-          { tex: '\\begin{array}{r|ccc} & \\ce{CH3COOH} & \\ce{H3O+} & \\ce{CH3COO-} \\\\ \\hline \\text{I} & 0.20 & 0 & 0 \\\\ \\text{C} & -x & +x & +x \\\\ \\text{E} & 0.20 - x & x & x \\end{array}', say: 'An ICE table, as in Teeter: the acid starts at 0.20 M with no ions; $x$ per liter ionizes, which makes $x$ of each ion.' },
+          { tex: '\\begin{array}{r|ccc} & \\ce{CH3COOH} & \\ce{H3O+} & \\ce{CH3COO-} \\\\ \\hline \\text{I} & 0.20 & 0 & 0 \\\\ \\text{C} & -x & +x & +x \\\\ \\text{E} & 0.20 - x & x & x \\end{array}', say: 'The acid starts at 0.20 M with no ions, and $x$ per liter ionizes to make $x$ of each ion.' },
           { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = \\hl{\\frac{x \\cdot x}{0.20 - x}}', say: 'Put the equilibrium row into the $K_a$ expression.' },
-          { tex: '\\hl{1.8 \\times 10^{-5}} \\approx \\frac{x^2}{\\hl{0.20}}', say: 'Because $K_a$ is tiny, so little acid ionizes that $x$ is far smaller than 0.20, and $0.20 - x \\approx 0.20$.' },
+          { tex: '\\hl{1.8 \\times 10^{-5}} \\approx \\frac{x^2}{\\hl{0.20}}', say: 'Because $K_a$ is tiny, $x$ is far smaller than 0.20, so $0.20 - x \\approx 0.20$ holds when $x$ is under 5% of 0.20.' },
           { tex: 'x^2 = \\hl{3.6 \\times 10^{-6}}', say: 'Multiply both sides by 0.20 to isolate $x^2$.' },
-          { tex: 'x = \\sqrt{3.6 \\times 10^{-6}} = \\hl{1.9 \\times 10^{-3}\\text{ M}}', say: 'Take the square root to find $[\\ce{H3O+}]$. It is under 1% of 0.20 M, so the approximation holds.' },
+          { tex: 'x = \\sqrt{3.6 \\times 10^{-6}} = \\hl{1.9 \\times 10^{-3}\\text{ M}}', say: 'Take the square root to find $[\\ce{H3O+}]$. It is under 1% of 0.20 M, so the shortcut holds.' },
           { tex: '\\text{pH} = -\\log(1.9 \\times 10^{-3}) = \\hl{2.72}', say: 'Take the negative base-10 logarithm to convert $[\\ce{H3O+}]$ to pH.' }
         ]
       }
@@ -344,14 +404,14 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const f = flaskAt('f1', 38, 2, { solute: HARD, label: NAMES.acetic, w: 72, window: 46, meter: false, showCount: true });
+      const f = flaskAt('f1', 38, 2, { solute: HARD, label: NAMES.acetic, w: 72, window: 46, meter: false, showCount: false });
       return phTable({
         fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 96, y: 33 }, [`$K_a = ${sciTex(ACIDS.acetic.Ka, 2)}$`], { w: 40 })]
       }, { w: 118, h: 66 });
     })(),
     hints: [
       'Look at the acid concentration on the flask and the $K_a$ value on the plate.',
-      'Multiply $K_a$ by 0.15 and take the square root to get $[\\ce{H3O+}]$.',
+      'Use the ICE table with this flask’s concentration to write $K_a$ in terms of $x$, then solve for $x$.',
       'Find $[\\ce{H3O+}]$ first, then turn it into a pH the way you did on the pH bench.'
     ],
     check(state) {
@@ -393,6 +453,16 @@ export const STAGES = [
     id: 's6-dilute',
     title: 'Diluting the Acid',
     choice: { slot: 'ans', options: ['larger', 'smaller', 'same'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Diluting a Weak Acid',
+          body: 'Adding water lowers the concentration of acetic acid, yet $K_a$ stays the same. Press Dilute twice and see whether a larger or smaller share of the molecules ionizes.'
+        }
+      ],
+      body: 'Adding water lowers concentration, yet $K_a$ stays the same. Dilute the flask twice and watch what happens to the percent ionized.'
+    },
     prompt: 'What happens to the percent of acetic acid ionized as you dilute it?',
     widget,
     table: (() => {
@@ -434,7 +504,7 @@ export const STAGES = [
           steps: [
             { tex: 'Q = \\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = K_a', say: 'Before the water is added, the flask is at equilibrium: $Q$, the same ratio worked out from the concentrations right now, equals $K_a$.' },
             { tex: 'Q = \\frac{\\frac{1}{10}[\\ce{H3O+}] \\cdot \\frac{1}{10}[\\ce{CH3COO-}]}{\\frac{1}{10}[\\ce{CH3COOH}]} = \\hl{\\frac{K_a}{10}}', say: 'Adding water until the volume is ten times larger makes every concentration a tenth. Two tenths multiply on top and only one divides below.' },
-            { tex: '\\hl{Q < K_a \\;\\Rightarrow\\; \\ce{CH3COOH + H2O -> H3O+ + CH3COO-}}', say: 'As in Teeter, when $Q$ is below $K$ the reaction runs forward until they match again, so more of the acid ionizes.' },
+            { tex: '\\hl{Q < K_a \\;\\Rightarrow\\; \\ce{CH3COOH + H2O -> H3O+ + CH3COO-}}', say: 'Right after diluting, the current ratio $Q$ is smaller than $K_a$, so more molecules ionize until the ratio climbs back to $K_a$.' },
             { tex: '\\%\\text{ ionized} = \\frac{[\\ce{H3O+}]}{c} \\times 100\\% \\approx \\hl{\\sqrt{\\frac{K_a}{c}} \\times 100\\%}', say: 'With $[\\ce{H3O+}] \\approx \\sqrt{K_a c}$ from the last stage, the starting concentration $c$ ends up under the square root, below the line.' },
             { tex: '0.10\\text{ M} \\rightarrow \\hl{1.3\\%},\\quad 0.010\\text{ M} \\rightarrow \\hl{4.2\\%},\\quad 0.0010\\text{ M} \\rightarrow \\hl{12.5\\%}', say: 'Each tenfold dilution raises the share about $\\sqrt{10} \\approx 3$ times. At 0.0010 M so much ionizes that the shortcut is off and the full calculation gives 12.5%.' }
           ]
@@ -449,6 +519,16 @@ export const STAGES = [
     title: 'The Base Constant',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Weak Bases at Equilibrium',
+          body: 'Weak bases (bases that only partly react with water) reach equilibrium too: $\\ce{NH3 + H2O <=> NH4+ + OH-}$, where $\\ce{NH4+}$ is ammonium.'
+        },
+        {
+          title: 'Finding the Constant',
+          body: 'Leave pure liquid water out and test arrangements across all three ammonia flasks to find the constant for a weak base.'
+        }
+      ],
       body: 'Ammonia reacts with water: $\\ce{NH3 + H2O <=> NH4+ + OH-}$. Find which ratio of products to reactant stays constant.'
     },
     prompt: 'Which ratio is the same for all three ammonia flasks?',
@@ -482,6 +562,16 @@ export const STAGES = [
   {
     id: 's8-pairs',
     title: 'Acid and Base Together',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Linking Conjugate Pairs',
+          body: 'The steady ratio for a weak base (Stage 7) is called $K_b$. Test how $K_a$ and $K_b$ combine across three conjugate pairs: acetic acid/acetate, ammonium/ammonia, and hydrofluoric acid ($\\ce{HF}$)/fluoride ($\\ce{F-}$).'
+        }
+      ],
+      body: 'Every weak acid has a $K_a$, and its conjugate base has a $K_b$. Find which combination stays the same for all three pairs.'
+    },
     prompt: 'Which combination of $K_a$ and $K_b$ is the same for every acid and its conjugate base?',
     widget,
     table: (() => {
@@ -503,7 +593,7 @@ export const STAGES = [
     reward: {
       log: '$K_a$ times $K_b$ came to one number for every pair.',
       title: '$K_a$ Times $K_b$',
-      body: `$K_a \\times K_b$ came to $${sciTex(KW25, 2)}$ for every pair: the same $K_w$ as for water. For any acid and its conjugate base, $K_a \\times K_b = K_w$.`,
+      body: `$K_a \\times K_b = ${sciTex(KW25, 2)} = K_w$ for every conjugate pair. Because their product is fixed, a larger $K_a$ always means a smaller $K_b$.`,
       math: {
         find: 'why $K_a \\times K_b$ is the same for every pair',
         steps: [

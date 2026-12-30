@@ -85,7 +85,7 @@ export function meetRead(f, clock) {
   const doubled = Math.round(f.dials.k.value) === 2;
   const counts = { ...p.counts };
   if (doubled) counts[p.more] *= 2;
-  const box = { x: 3.5, y: 9, w: f.size.w - 7, h: f.size.h - 9 - p.rows * 3.4 - 3 };
+  const box = { x: 3.5, y: 9, w: f.size.w - 7, h: f.size.h - 9 - p.rows * 3.4 - 3 - (f.noRun ? 0 : 6) };
   const key = `${f.id}|${JSON.stringify(counts)}|${p.seed}`;
   const mols = molecules(counts, box, p.seed);
   const now = Math.floor(clock || 0);

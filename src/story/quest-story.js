@@ -353,10 +353,10 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Some water tanks barely sting while others corrode metal fast. How do we measure how acidic a tank is?',
     beats: [
-      { to: 0.26, say: 'Each tenfold dilution of hydrochloric acid raised the pH by 1: 1.00, 2.00, 3.00. Each step down on the pH scale means ten times more $\\ce{H3O+}$.' },
-      { to: 0.52, say: 'On sodium hydroxide, pOH measures hydroxide the way pH measures hydronium. At 25 °C the two always add up to 14.00.' },
-      { to: 0.78, say: 'Diluting $1.0 \\times 10^{-6}\\text{ M}$ hydrochloric acid gave pH 6.00, 6.79, 6.98 and 7.00. Water’s own hydronium ions keep the pH from rising past 7.' },
-      { to: 0.94, say: 'Water at 50 °C reads 6.63 yet still holds equal $\\ce{H3O+}$ and $\\ce{OH-}$. Neutral means equal amounts of both ions, which is pH 7 only at 25 °C.' }
+      { to: 0.26, say: 'Each tenfold dilution of hydrochloric acid raised the pH by 1 (1.00, 2.00, 3.00), so each step down means ten times more $\\ce{H3O+}$.' },
+      { to: 0.52, say: 'On sodium hydroxide, pOH measures hydroxide the way pH measures hydronium. Because $K_w = 1.0 \\times 10^{-14}$, the two always add to 14.00 at $25\\,^{\\circ}\\text{C}$.' },
+      { to: 0.78, say: 'Diluting $1.0 \\times 10^{-6}\\text{ M}$ hydrochloric acid gave pH 6.00, 6.79, 6.98 and 7.00, because water’s own hydronium ions keep the pH from passing 7.' },
+      { to: 0.94, say: 'Water at $50\\,^{\\circ}\\text{C}$ reads 6.63 yet still holds equal $\\ce{H3O+}$ and $\\ce{OH-}$. Neutral means equal amounts of both ions, which is 7 only at $25\\,^{\\circ}\\text{C}$.' }
     ],
     pin: 'pH measures how much $\\ce{H3O+}$ an acid makes; each pH step is a tenfold change.'
   },
@@ -410,25 +410,25 @@ export const QUEST_STORY = {
   'unit09/q6-titrate': {
     scene: 'titration-curves',
     role: 'Station Fix',
-    mystery: 'This strong acid tank needs to be neutralized with no extra left over. How much base does it take?',
+    mystery: 'An indicator only flashes at the end of a titration. How does the pH change along the whole curve?',
     beats: [
-      { to: 0.2, say: 'The pH climbs slowly while $\\ce{H3O+}$ is left, then jumps when the last of it is gone. The volume at the jump is exactly enough base.' },
-      { to: 0.4, say: 'Acetic acid needed the same volume, but its flask read 8.72 at the jump. The acetate left behind takes $\\ce{H+}$ from water and makes $\\ce{OH-}$.' },
-      { to: 0.6, say: 'Halfway to the jump there is as much acetate as acetic acid. At that point the pH equals the $\\text{p}K_a$, so a curve can tell you the $K_a$ of an acid.' },
-      { to: 0.8, say: 'Sulfurous acid is polyprotic. It gives up one $\\ce{H+}$ and then a second, so its curve jumps twice.' },
-      { to: 0.95, say: 'Ammonia is a base, so adding acid makes its curve fall instead. It ends below 7, because $\\ce{NH4+}$ gives $\\ce{H+}$ to water.' }
+      { to: 0.2, say: 'The pH climbs slowly while $\\ce{H3O+}$ is left, then jumps when the last of it is gone. That jump marks the equivalence point.' },
+      { to: 0.4, say: 'Acetic acid needed the same volume, but its flask read 8.72 at the jump, because acetate takes $\\ce{H+}$ from water and makes $\\ce{OH-}$.' },
+      { to: 0.6, say: 'Halfway to the jump, acetic acid and acetate are equal, so the pH equals the $\\text{p}K_a$. That lets a curve reveal an unknown $K_a$.' },
+      { to: 0.8, say: 'Sulfurous acid is polyprotic, so it gives up one $\\ce{H+}$ and then a second, making two jumps on its curve.' },
+      { to: 0.95, say: 'Ammonia is a base, so adding acid makes its curve fall below 7, because $\\ce{NH4+}$ gives $\\ce{H+}$ to water.' }
     ],
-    pin: 'Add base until the pH jumps: that volume is exactly enough.'
+    pin: 'A titration curve maps equivalence, pKa halfway, and which indicator fits the jump.'
   },
   'unit09/q4-structure': {
     scene: 'race-pairs',
     role: 'Direct Clue',
     mystery: 'Different acid molecules do very different damage to metal. What in their shape makes one stronger?',
     beats: [
-      { to: 0.28, say: 'From $\\ce{HF}$ to $\\ce{HCl}$ to $\\ce{HBr}$ the halogen gets bigger. Its bond to H is weaker and its conjugate base spreads the negative charge over more space, so the acid is stronger.' },
-      { to: 0.54, say: 'From $\\ce{CH4}$ to $\\ce{HF}$ the atom holding H is more electronegative. It holds the negative charge better after the proton leaves, so the acid is stronger.' },
-      { to: 0.78, say: 'In $\\ce{ClO-}$ one oxygen carries the whole negative charge. In $\\ce{ClO4-}$ four oxygens share it, so $\\ce{HClO4}$ is far stronger than $\\ce{HClO}$.' },
-      { to: 0.94, say: 'Acetate shares its charge between two oxygens by resonance; the base left by ethanol keeps it on one. Acetic acid is the stronger acid.' }
+      { to: 0.28, say: 'From $\\ce{HF}$ to $\\ce{HCl}$ to $\\ce{HBr}$ the halogen gets bigger, so its bond to H weakens and the larger ion holds charge better.' },
+      { to: 0.54, say: 'From $\\ce{CH4}$ to $\\ce{HF}$ the atom holding H is more electronegative, so it holds the negative charge better after the proton leaves.' },
+      { to: 0.78, say: 'In $\\ce{ClO-}$ one oxygen carries the charge, but in $\\ce{ClO4-}$ four oxygens share it, so $\\ce{HClO4}$ is far stronger.' },
+      { to: 0.94, say: 'Acetate shares its charge between two oxygens by resonance, whereas ethanol keeps it on one, so acetic acid is stronger.' }
     ],
     pin: 'The faster acid is stronger: its conjugate base holds the negative charge better.'
   },
@@ -437,9 +437,9 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Someone neutralized the worst waste tank and called it done. Is the water left behind actually safe?',
     beats: [
-      { to: 0.32, say: 'With the acid and base all used up, only a salt is left. $\\ce{NaCl}$ read 7.00, but sodium acetate read 8.72 and $\\ce{NH4Cl}$ read 5.28, because acetate takes $\\ce{H+}$ from water and $\\ce{NH4+}$ gives it.' },
-      { to: 0.64, say: 'Ions from strong acids and bases leave water alone. An ion from a weak acid makes the water basic, and an ion from a weak base makes it acidic.' },
-      { to: 0.94, say: 'If one runs out first, the other sets the pH. Two $\\ce{OH-}$ could use up only two of every three $\\ce{H3O+}$, so the flask read 1.70, which is still strongly acidic.' }
+      { to: 0.32, say: 'With acid and base used up, $\\ce{NaCl}$ read 7.00, while sodium acetate read 8.72 and $\\ce{NH4Cl}$ read 5.28 because their ions react with water.' },
+      { to: 0.64, say: 'Ions from strong acids and bases leave water alone, while ions from weak acids make water basic and weak-base ions make it acidic.' },
+      { to: 0.94, say: 'When one reactant runs out first, the leftover sets the pH. Two $\\ce{OH-}$ used up only two of three $\\ce{H3O+}$, leaving pH 1.70.' }
     ],
     pin: 'Not always: it is neutral only if both were strong and neither was left over.'
   },
@@ -477,7 +477,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.3, say: 'Flip a reaction around and the same settled vessel gives 1 over the old K. The constant depends on how the equation is written.' },
       { to: 0.58, say: 'Double every coefficient in the equation and K gets squared, because every amount in the ratio is raised to the power of two.' },
-      { to: 0.92, say: 'When two reactions add up to a third, the shared substance cancels out and the overall K equals the product of both constants.' }
+      { to: 0.92, say: 'When two reactions add up to a third, the shared substance cancels and their K values multiply. Combine flipping and doubling one step at a time.' }
     ],
     pin: 'Flipping inverts K, doubling squares K, and adding reactions multiplies their K values.'
   },
@@ -511,7 +511,7 @@ export const QUEST_STORY = {
       { to: 0.25, say: 'Add H₂ to a settled vessel and Q drops below K, so the reaction uses up N₂ and makes more NH₃ until Q returns to K.' },
       { to: 0.48, say: 'Compress the vessel and Q drops below K again, shifting the reaction to make more NH₃ and fewer total gas molecules.' },
       { to: 0.68, say: 'Add inert argon and total pressure rises, but the amount of each reacting gas stays the same, so Q stays on K.' },
-      { to: 0.88, say: 'Heat the vessel and K itself changes: only temperature changes K. Taking NH₃ out lowers Q below K, so the vessel keeps making more.' }
+      { to: 0.88, say: 'Only temperature changes K itself. Removing NH₃ lowers Q below K, so the vessel keeps making more NH₃.' }
     ],
     pin: 'The drain pump keeps removing product, lowering Q below K so the pond keeps making more.'
   },
@@ -521,8 +521,8 @@ export const QUEST_STORY = {
     mystery: 'Three sealed vessels started with very different amounts. What do they share once each one settles?',
     beats: [
       { to: 0.33, say: 'Three vessels of butane and isobutane started with different amounts and finished with different amounts, yet isobutane over butane matched on all three.' },
-      { to: 0.68, say: 'When H₂ and I₂ form 2 HI, the 2 becomes an exponent, so HI squared divided by H₂ times I₂ matches on every vessel.' },
-      { to: 0.92, say: 'That fixed ratio is K. A large K means mostly products at balance, and a small K means mostly reactants.' }
+      { to: 0.68, say: 'Two HI molecules must collide to react back, so HI squared divided by H₂ times I₂ matches on every vessel.' },
+      { to: 0.92, say: 'That fixed ratio is K. A large K means mostly products at equilibrium, and a small K means mostly reactants.' }
     ],
     pin: 'Every vessel of the same reaction settles to the same product-to-reactant ratio, K.'
   },
@@ -557,7 +557,7 @@ export const QUEST_STORY = {
       { to: 0.26, say: 'Add solid CaF₂ to water and the ion meters rise, until adding more changes nothing. The water is saturated, and extra solid stays on the bottom.' },
       { to: 0.5, say: 'Even then, ions keep leaving the solid and returning at about the same rate. That balance is why Ksp, the product of ion concentrations, stays fixed.' },
       { to: 0.76, say: 'Ksp alone does not rank solubility across different formulas. Ag₂CrO₄ has a smaller Ksp yet dissolves more: 6.5 × 10⁻⁵ mol/L vs 1.3 × 10⁻⁵ mol/L for AgCl.' },
-      { to: 0.94, say: 'Adding a common ion dramatically lowers solubility: with 0.10 mol/L chloride already in the water, only 1.8 × 10⁻⁹ mol/L of AgCl dissolves instead of 1.3 × 10⁻⁵ mol/L.' }
+      { to: 0.94, say: 'Adding a common ion lowers solubility: with 0.10 mol/L sulfate already present, dissolved BaSO₄ drops from 1.0 × 10⁻⁵ to 1.1 × 10⁻⁹ mol/L.' }
     ],
     pin: 'Adding a common ion raises Q above Ksp, forcing scale to precipitate before the pipes.'
   },
@@ -874,7 +874,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.22, say: 'The furnace equation lists the reactants, Fe₂O₃ and CO, and the products, Fe and CO₂. Count the atoms and the sides disagree: oxygen is 4 on the left and 2 on the right.' },
       { to: 0.48, say: 'A coefficient in front of a formula counts molecules, changing the atom counts while keeping each substance the same. Raise them one at a time until every row matches.' },
-      { to: 0.72, say: 'At 1, 3, 2, and 3, every row matches: 2 iron, 3 carbon, and 6 oxygen on each side. State symbols: (s), (l), (g), (aq): record each substance\'s state.' },
+      { to: 0.72, say: 'At 1, 3, 2, and 3, every row matches: 2 iron, 3 carbon, and 6 oxygen on each side. State symbols (s), (l), (g), and (aq) record each substance\'s state.' },
       { to: 0.94, say: 'Groups that stay intact (like PO₄) can be counted as one piece, and conserving atoms even reveals the formula hidden inside sealed product bags.' }
     ],
     pin: 'Every atom must match on both sides; coefficients are how you change the count.'
@@ -947,7 +947,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.25, say: 'Hard ions are small and compact with tightly held electron clouds, while soft ions are large with clouds easily pulled out of shape.' },
       { to: 0.5, say: 'In the four test pairs, hard Ca²⁺ paired with hard F⁻ to form a solid, while the mismatched pairs stayed dissolved.' },
-      { to: 0.75, say: 'Soft ions like Ag⁺ and Pb²⁺ pair with soft sulfide (S²⁻): held by attraction plus overlapping clouds: forming dark solids.' },
+      { to: 0.75, say: 'Soft ions like Ag⁺ and Pb²⁺ pair with soft sulfide (S²⁻), held by attraction plus overlapping clouds, forming dark solids.' },
       { to: 0.95, say: 'This principle allows chemists to remove lead from wastewater while leaving magnesium behind.' }
     ],
     pin: 'Add sulfide: soft lead (Pb²⁺) drops out as a solid, while hard magnesium (Mg²⁺) stays dissolved.'

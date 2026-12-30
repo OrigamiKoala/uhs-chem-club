@@ -95,7 +95,20 @@ export const STAGES = [
     title: 'Which Form?',
     choice: { slot: 'guess', options: FORMS },
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Reversing the Question',
+          body: 'On Bench 7, the ratio of acetate to acetic acid set the pH through $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$.'
+        },
+        {
+          title: 'Predicting Which Form Dominates',
+          body: 'Now hold the pH fixed and check acetic acid ($\\text{p}K_a = 4.74$). Predict whether most molecules keep their proton at pH 3 (rich in $\\ce{H3O+}$) and at pH 6 (scarce in $\\ce{H3O+}$).'
+        }
+      ],
+      body: 'At pH 3 there is far more $\\ce{H3O+}$ than at pH 6. Predict whether acetic acid ($\\text{p}K_a = 4.74$) mostly keeps or loses its proton at each pH.'
+    },
     prompt: 'Predict: Is there more acetic acid or more acetate in a solution held at pH 3, and in one held at pH 6?',
     widget,
     table: stripTable({ acids: [ACETIC], start: 5, w: 114, plotH: 24, title: 'Acetic acid', noDials: true, hidePct: true }, {
@@ -123,6 +136,20 @@ export const STAGES = [
     id: 's2-form',
     title: 'Two Forms of One Acid',
     choice: { slot: 'pick', options: FORMS.map(f => `p-${f}`) },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Protonated and Deprotonated',
+          body: 'A molecule still holding its $\\ce{H+}$ ($\\ce{CH3COOH}$) is protonated, while one that has lost its $\\ce{H+}$ ($\\ce{CH3COO-}$) is deprotonated.'
+        },
+        {
+          title: 'Sliding the pH',
+          body: 'Move the pH dial to 3 and to 6 to watch the percentages and molecules shift.'
+        }
+      ],
+      body: 'A molecule holding its $\\ce{H+}$ is protonated, and one that lost it is deprotonated. Slide the pH dial to 3 and 6 to test your prediction.'
+    },
     get prompt() { return guessLine('Which form is there more of at pH 3, and at pH 6?', recall(QUEST_KEY)); },
     widget,
     table: stripTable({ acids: [ACETIC], start: 5, w: 116, title: 'Acetic acid' }, answers(FORMS.map(f => [`p-${f}`, GUESS[f]]), { x: 90, y: 24 })),
@@ -154,6 +181,20 @@ export const STAGES = [
   {
     id: 's3-indicator',
     title: 'The Same Rule in an Indicator',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Indicators Follow the Same Rule',
+          body: 'Back on the titration bench, you saw that an indicator is a weak acid whose protonated and deprotonated forms have different colors.'
+        },
+        {
+          title: 'Where the Color Flips',
+          body: 'Slide the pH dial across methyl red to find the pH where half the molecules keep $\\ce{H+}$ and half have lost it.'
+        }
+      ],
+      body: 'An indicator is a weak acid whose protonated and deprotonated forms have different colors. Find where methyl red splits 50/50.'
+    },
     prompt: 'At what pH has half of the methyl red lost its $\\ce{H+}$?',
     widget,
     entry: { id: 'pka', label: 'pH', unit: '' },
@@ -193,6 +234,20 @@ export const STAGES = [
     id: 's4-amount',
     title: 'The Same Ratio, Less of It',
     choice: { slot: 'pick', options: ['p-dilute', 'p-strong', 'p-same'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Same Ratio, Different Amounts',
+          body: 'Both buffers below have a 1 : 1 ratio of acetic acid to acetate, so both start at pH 4.74. One flask is three times more concentrated ($0.30\\text{ M}$ vs. $0.10\\text{ M}$).'
+        },
+        {
+          title: 'Testing How Long Each Holds',
+          body: 'Add acid to both flasks the same number of times to see whether concentration changes how long a buffer holds its pH.'
+        }
+      ],
+      body: 'Both buffers start at pH 4.74 with a 1 : 1 ratio, but one is three times more concentrated. Add acid to both and compare them.'
+    },
     prompt: 'Which of these two buffers, both starting at the same pH, holds its pH better as acid is added?',
     widget,
     table: phTable({
@@ -227,7 +282,29 @@ export const STAGES = [
   {
     id: 's5-limit',
     title: 'The Fort’s Tank',
-    briefing: 'This 100 mL sample holds $0.30\\text{ M}$ acetic acid ($\\ce{CH3COOH}$) and $0.30\\text{ M}$ acetate ($\\ce{CH3COO-}$). Pressing Add acid adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ each time.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'When a Buffer Runs Out',
+          see: 'moles-scoops',
+          body: 'A buffer fails once added $\\ce{H3O+}$ uses up all of its conjugate base, one for one.'
+        },
+        {
+          title: 'From Sample to Tank',
+          body: 'The 100 mL flask on screen is a small sample of a larger 2.0 L tank ($0.30\\text{ M}$ acetic acid and $0.30\\text{ M}$ acetate; Add acid adds $0.010\\text{ mol}$ $\\ce{H3O+}$ per click). Calculate the acid needed for the full 2.0 L tank using the formate ($\\ce{HCOO-}$) example below.'
+        }
+      ],
+      worked: {
+        find: 'the moles of $\\ce{H3O+}$ needed to use up the formate in $1.5\\text{ L}$ of $0.20\\text{ M}$ formate buffer',
+        steps: [
+          { tex: '0.20\\text{ M} \\times 1.5\\text{ L} = \\hl{0.30\\text{ mol }\\ce{HCOO-}}', say: 'Multiply concentration by volume in liters to find moles of conjugate base.' },
+          { tex: '\\hl{\\ce{HCOO- + H3O+ -> HCOOH + H2O}}', say: 'Each formate reacts with one $\\ce{H3O+}$ ion.' },
+          { tex: '\\text{acid needed} = \\hl{0.30\\text{ mol }\\ce{H3O+}}', say: 'So the moles of $\\ce{H3O+}$ needed equal the moles of formate.' }
+        ]
+      },
+      body: 'This 100 mL sample holds $0.30\\text{ M}$ acetic acid and $0.30\\text{ M}$ acetate, and Add acid adds $0.010\\text{ mol}$ of $\\ce{H3O+}$ each time.'
+    },
     prompt: 'How many moles of $\\ce{H3O+}$ are needed to use up all the acetate in $2.0\\text{ L}$ of this buffer?',
     widget,
     entry: { id: 'n', label: 'Amount of $\\ce{H3O+}$', unit: 'mol' },
@@ -237,7 +314,7 @@ export const STAGES = [
     hints: [
       'Press Add acid until no acetate ($\\ce{CH3COO-}$) is left in the 100 mL sample.',
       'Note that $0.30\\text{ M}$ acetate means $0.30\\text{ mol}$ of $\\ce{CH3COO-}$ in every liter of buffer.',
-      'Multiply $0.30\\text{ mol/L}$ by $2.0\\text{ L}$, since one $\\ce{H3O+}$ reacts with one $\\ce{CH3COO-}$.'
+      'Scale the moles of acetate from 1 liter to 2.0 liters, since each acetate reacts with one $\\ce{H3O+}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'n');
@@ -268,6 +345,16 @@ export const STAGES = [
     id: 's7-choose',
     title: 'Choosing an Acid',
     choice: { slot: 'pick', options: ['p-x', 'p-y', 'p-z'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Picking the Right Buffer Pair',
+          body: 'A buffer holds steady only when plenty of both its acid and conjugate base forms are present. Slide the pH dial to 4.5 to see which acid fits best.'
+        }
+      ],
+      body: 'A buffer holds steady when plenty of both its acid and conjugate base are present. Slide the dial to pH 4.5 to compare all three acids.'
+    },
     prompt: `Which acid, together with its conjugate base, makes the best buffer at pH ${fmt(WANTED_PH, 1)}?`,
     widget,
     table: stripTable({ acids: SEALED, start: 6, w: 156, plotH: 20, title: 'Three acids' }, answers(SEALED.map(a => [`p-${a.letter.toLowerCase()}`, a.name]), { x: 110, y: 18 })),
@@ -299,7 +386,21 @@ export const STAGES = [
     id: 's8-solubility',
     title: 'Acid on the Walls',
     choice: { slot: 'pick', options: ['p-mg', 'p-ag', 'p-both'] },
-    briefing: 'Neither of these solids dissolves much in plain water.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Slightly Soluble Solids',
+          see: 'precipitate',
+          body: 'Neither solid below dissolves much in plain water, releasing only tiny traces of its ions.'
+        },
+        {
+          title: 'Proton Transfer and Solubility',
+          body: 'Remember from Bench 4 that bases like $\\ce{OH-}$ (left by water) take protons readily from $\\ce{H3O+}$, while conjugate bases of strong acids (like $\\ce{Cl-}$) do not. Add acid to both beakers and watch what happens.'
+        }
+      ],
+      body: 'Neither solid dissolves much in plain water. Add acid to both beakers and see which negative ion reacts with $\\ce{H3O+}$.'
+    },
     prompt: 'Which of these two minerals dissolves when acid water runs down the walls of the fort?',
     widget,
     table: phTable({

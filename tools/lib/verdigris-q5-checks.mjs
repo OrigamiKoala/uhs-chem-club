@@ -48,10 +48,20 @@ export async function checkVerdigrisQ5({ ok, fail }) {
     if (m.msg && LEAK.test(m.msg)) no(`stage ${i + 1}: a refusal carries the rule: "${m.msg}"`);
   }
   const polls = n => Array.from({ length: n }, () => ({ run: 'mix' }));
-  for (const i of [0, 2, 3]) {
+  for (const i of [0]) {
     holds(run(i, polls(5)).ok, `stage ${i + 1}: the first pour with none left is refused`);
     holds(!run(i, polls(4)).ok && /\d/.test(run(i, polls(4)).msg || ''), `stage ${i + 1}: stopping early is accepted or has no reading`);
     holds(!run(i, polls(6)).ok && run(i, polls(6)).msg, `stage ${i + 1}: pouring past the point is accepted or has no reason`);
+    holds(run(i, []).notYet, `stage ${i + 1} does not wait for a pour`);
+  }
+  for (const [i, want, wrong, pH] of [[2, 'basic', 'neutral', '8.72'], [3, 'acidic', 'neutral', '5.28']]) {
+    const putAns = a => ({ place: { piece: a, to: 'slot:ans' } });
+    holds(run(i, [...polls(5), putAns(want)]).ok, `stage ${i + 1}: right verdict after neutralizing is refused`);
+    holds(run(i, polls(5)).notYet, `stage ${i + 1}: does not wait for a verdict`);
+    const badAns = run(i, [...polls(5), putAns(wrong)]);
+    holds(!badAns.ok && badAns.msg.includes(pH) && !LEAK.test(badAns.msg), `stage ${i + 1}: wrong verdict missing reading or leaks rule: "${badAns.msg}"`);
+    holds(!run(i, [...polls(4), putAns(want)]).ok && /\d/.test(run(i, [...polls(4), putAns(want)]).msg || ''), `stage ${i + 1}: stopping early is accepted or has no reading`);
+    holds(!run(i, [...polls(6), putAns(want)]).ok && run(i, [...polls(6), putAns(want)]).msg, `stage ${i + 1}: pouring past the point is accepted or has no reason`);
     holds(run(i, []).notYet, `stage ${i + 1} does not wait for a pour`);
   }
   holds(run(1, []).notYet, 'stage 2 does not wait for a guess');

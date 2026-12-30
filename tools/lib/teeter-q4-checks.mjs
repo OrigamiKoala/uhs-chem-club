@@ -39,4 +39,17 @@ export async function checkTeeterQ4(ok, bad) {
   near(kpFromKc(0.0059, 1, 298), 0.14428, 1e-4, 'Kp of N2O4 <-> 2 NO2 from Kc 0.0059 at 298 K');
   near(kpFromKc(100, -1, 298), 4.0892, 1e-4, 'Kp of 2 C <-> D from Kc 100');
   near(kpFromKc(4, 0, 298), 4, 1e-12, 'Kp = Kc when the gas count does not change');
+
+  // Stage 5 (combining two rules: flip + double N2O4 ⇌ 2 NO2, K = 0.250 -> 4 NO2 ⇌ 2 N2O4, K = 16).
+  const { installUiStub } = await import('./ui-stub.mjs');
+  installUiStub();
+  const Q = await import('../../src/learn/quests/unit08/q4-properties.js');
+  const s5 = Q.STAGES[4];
+  const typed = v => s5.check(Q.stateFor(4, [{ type: { entry: 'k', value: v } }]));
+  if (typed('').notYet) ok('q4 s5 waits on a blank box'); else bad('q4 s5 did not wait on blank');
+  for (const v of ['16', '15.8', '16.4']) if (typed(v).ok) ok(`q4 s5 accepts ${v}`); else bad(`q4 s5 should accept ${v}: ${typed(v).msg}`);
+  for (const [v, why] of [['0.0625', 'squared without flipping'], ['4', 'flipped without doubling'], ['8', 'flipped and multiplied by 2'], ['0.5', 'multiplied by 2 without flipping']]) {
+    const r = typed(v);
+    if (!r.ok && r.msg) ok(`q4 s5 refuses ${v} (${why}): "${r.msg}"`); else bad(`q4 s5 should refuse ${v} (${why})`);
+  }
 }

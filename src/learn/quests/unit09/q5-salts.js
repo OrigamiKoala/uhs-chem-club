@@ -79,10 +79,10 @@ const mixTable = (spec, o) => {
 
 /* ---------------------------------------------------------------- the three "pour until nothing is left" stages */
 
-function pourStage({ id, title, spec, prompt, hints, reward }) {
+function pourStage({ id, title, spec, prompt, hints, reward, briefing }) {
   const eq = mixAfter(spec, EQUAL_K);
   return {
-    id, title, prompt, widget,
+    id, title, prompt, widget, ...(briefing ? { briefing } : {}),
     table: mixTable(spec, { title }),
     hints,
     // The graded answer is the flask itself: poured to the first pour at which none of what it held is left.
@@ -98,11 +98,55 @@ function pourStage({ id, title, spec, prompt, hints, reward }) {
   };
 }
 
+/** A neutralization stage that also asks the student to classify the resulting solution as acidic, neutral, or basic. */
+function mixVerdictStage({ id, title, spec, prompt, hints, briefing, want, reward }) {
+  const eq = mixAfter(spec, EQUAL_K);
+  const m = neut(spec, { x: 0, y: 0 }, { title });
+  m.fixture.at = { x: 5 + m.size.w / 2, y: 3 + m.size.h / 2 };
+  const opts = [['acidic', 'Acidic'], ['neutral', 'Neutral'], ['basic', 'Basic']];
+  return {
+    id, title, prompt, widget, briefing,
+    choice: { slot: 'ans', options: opts.map(o => o[0]) },
+    table: phTable({
+      pieces: opts.map(([oid, label], i) => tag(oid, label, { x: 25 + i * 30, y: 20 })),
+      fixtures: [m.fixture],
+      zones: { slots: [{ id: 'ans', label: 'Solution', at: { x: 5 + m.size.w / 2, y: 40 }, size: { w: 22, h: 12 } }] }
+    }, { w: m.size.w + 10, h: m.size.h + 6 }),
+    hints,
+    check(state) {
+      const k = Math.round(dialValue(state.table, 'mix', 'poured'));
+      if (k === 0) return { ok: false, notYet: true, msg: 'Press "Mix" first.' };
+      const now = mixAfter(spec, k); const n = UNITS - k;
+      if (k < EQUAL_K) return { ok: false, msg: `After ${now.mL} mL, ${n} ${spec.left[n === 1 ? 0 : 1]} ${n === 1 ? 'is' : 'are'} still left in the flask.` };
+      if (k > EQUAL_K) return { ok: false, msg: `Nothing was left to use up after ${eq.mL} mL. The last ${now.mL - eq.mL} mL only added extra ${spec.extra}.` };
+      const card = pieceIn(state.table, 'ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose acidic, neutral, or basic.' };
+      if (card.id === want) return { ok: true };
+      return { ok: false, msg: `At ${eq.mL} mL, with all ${spec.name} used up, the flask reads pH ${fmt(eq.pH, 2)}.` };
+    },
+    reward
+  };
+}
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   pourStage({
     id: 's1-strong', title: 'Strong Acid, Strong Base', spec: S1,
-    prompt: 'How much $\\ce{NaOH}$ neutralizes this $\\ce{HCl}$, using up all of the acid with no base left over?',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Neutralizing an Acid',
+          body: 'So far we tested acids and bases on their own. When an acid and a base mix, each $\\ce{H3O+}$ gives a proton to an $\\ce{OH-}$ to form water (neutralization).'
+        },
+        {
+          title: 'Adding Measured Steps',
+          body: 'Press Mix to add 10 mL of 0.10 M $\\ce{NaOH}$ at a time until all $\\ce{H3O+}$ is used up with no extra $\\ce{OH-}$ left over.'
+        }
+      ],
+      body: 'When an acid and a base mix, each $\\ce{H3O+}$ transfers a proton to an $\\ce{OH-}$ to form water (neutralization). Press Mix until no $\\ce{H3O+}$ or extra $\\ce{OH-}$ remains.'
+    },
+    prompt: 'How much $\\ce{NaOH}$ uses up all the $\\ce{HCl}$ with no base left over?',
     hints: [
       'Look at the $\\ce{H3O+}$ ions in the particle view.',
       'Compare the number of $\\ce{OH-}$ ions added each time with the number of $\\ce{H3O+}$ ions still there.',
@@ -129,7 +173,20 @@ export const STAGES = [
     title: 'What Will It Read?',
     choice: { slot: 'guess', options: ['seven', 'above', 'below'] },
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'What Was Left in Stage 1',
+          body: 'When $\\ce{HCl}$ and $\\ce{NaOH}$ neutralized in Stage 1, only $\\ce{Na+}$ and $\\ce{Cl-}$ remained, and the pH was 7.00.'
+        },
+        {
+          title: 'Weak Acid Leftover',
+          body: 'On Bench 4 Stage 6 you saw that $\\ce{Cl-}$ (from strong $\\ce{HCl}$) took 0 of 100 protons from acetic acid, while conjugate bases of weaker acids took far more. Predict the pH once $\\ce{NaOH}$ uses up all the acetic acid.'
+        }
+      ],
+      body: 'On Bench 4 you saw that acetate is a weak base while chloride is not. Predict the pH when $\\ce{NaOH}$ uses up all the acetic acid.'
+    },
     prompt: 'Predict: What will the pH be once $\\ce{NaOH}$ has used up all of this acetic acid, a weak acid?',
     widget,
     table: (() => {
@@ -164,13 +221,23 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const ask = 'How much $\\ce{NaOH}$ neutralizes this acetic acid, and what pH does it leave?';
-    const st = pourStage({
-      id: 's3-weak-acid', title: 'Weak Acid, Strong Base', spec: S3, prompt: ask,
+    const ask = 'Once $\\ce{NaOH}$ uses up all the acetic acid, is the solution acidic, neutral, or basic?';
+    const st = mixVerdictStage({
+      id: 's3-weak-acid', title: 'Weak Acid, Strong Base', spec: S3, prompt: ask, want: 'basic',
+      briefing: {
+        speaker: 'Vess',
+        parts: [
+          {
+            "title": "Salts Left Behind",
+            "body": "Neutralize all five acetic acid molecules with $\\ce{NaOH}$, read the pH, and classify the solution. A salt is a compound made of positive and negative ions (an ionic compound), formed here from the base’s positive ion and the acid’s negative ion."
+          }
+        ],
+        body: 'Neutralize all five acetic acid molecules with $\\ce{NaOH}$, read the pH, and classify the salt solution left behind.'
+      },
       hints: [
-        'Look at the acetic acid molecules in the particle view.',
-        'Compare the number of $\\ce{OH-}$ ions added with the number of acetic acid molecules still there.',
-        'Go by the molecules in the particle view, because the pH does not have to be 7 when the acid is used up.'
+        'Press Mix until all five acetic acid molecules have reacted, then read the pH.',
+        'Compare the pH reading with 7.00 once no acetic acid remains.',
+        'A solution above pH 7 is basic; below pH 7 is acidic.'
       ]
     });
     Object.defineProperty(st, 'prompt', { get() { return guessLine(ask, recall(QUEST_KEY)); }, enumerable: true });
@@ -182,7 +249,7 @@ export const STAGES = [
         return {
           log: 'The flask read 8.72 with the acid used up.',
           title: 'Salt Hydrolysis',
-          body: `${v}Acetate is a weak base. A few acetate ions take a proton from water and leave $\\ce{OH-}$ behind, which makes the solution basic. This is salt hydrolysis.`,
+          body: `${v}Acetate takes a proton from water and leaves $\\ce{OH-}$, making the salt basic. An ion reacting with water like this is salt hydrolysis.`,
           model: { type: 'verdigris-scene', scene: 'acetate-water' }
         };
       }
@@ -191,13 +258,23 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 4 */
-  pourStage({
-    id: 's4-weak-base', title: 'Weak Base, Strong Acid', spec: S4,
-    prompt: 'How much $\\ce{HCl}$ neutralizes this ammonia, a weak base, and what pH does it leave?',
+  mixVerdictStage({
+    id: 's4-weak-base', title: 'Weak Base, Strong Acid', spec: S4, want: 'acidic',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Reversing the Pair',
+          body: 'In Stage 3, neutralizing a weak acid left a basic salt. Now neutralize weak ammonia ($\\ce{NH3}$) with strong $\\ce{HCl}$ and classify the solution.'
+        }
+      ],
+      body: 'Now neutralize weak ammonia ($\\ce{NH3}$) with strong $\\ce{HCl}$, read the pH, and classify the salt solution left behind.'
+    },
+    prompt: 'Once $\\ce{HCl}$ uses up all the ammonia, is the solution acidic, neutral, or basic?',
     hints: [
-      'Look at the ammonia molecules in the particle view.',
-      'Compare the number of $\\ce{H3O+}$ ions added with the number of ammonia molecules still there.',
-      'Each ammonia takes one proton, so stop when none is left without one.'
+      'Press Mix until all five ammonia molecules have reacted, then read the pH.',
+      'Compare the pH reading with 7.00 once no ammonia remains.',
+      'Each ammonia became $\\ce{NH4+}$, which can act as a weak acid in water.'
     ],
     reward: {
       log: 'The flask read 5.28 with the base used up.',
@@ -217,6 +294,20 @@ export const STAGES = [
     return {
       id: 's5-sort',
       title: 'Four Salts',
+      briefing: {
+        speaker: 'Vess',
+        parts: [
+          {
+            title: 'Checking Each Ion',
+            body: 'Every dissolved salt splits into a positive ion and a negative ion (for example, potassium is $\\ce{K+}$ from $\\ce{KOH}$, nitrate is $\\ce{NO3-}$ from $\\ce{HNO3}$, fluoride is $\\ce{F-}$ from $\\ce{HF}$, and ammonium is $\\ce{NH4+}$ from $\\ce{NH3}$).'
+          },
+          {
+            title: 'Sort All Four',
+            body: 'Use the pH meter and the strong-acid and strong-base plate to sort all four salt solutions.'
+          }
+        ],
+        body: 'Every dissolved salt splits into two ions. Ions from strong acids or bases leave water neutral, while ions from weak acids or bases shift the pH.'
+      },
       prompt: 'Which salt solutions are acidic, which neutral and which basic?',
       widget,
       table: phTable({
@@ -261,6 +352,27 @@ export const STAGES = [
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
+      briefing: {
+        speaker: 'Vess',
+        parts: [
+          {
+            title: 'Unequal Amounts',
+            see: 'limiting-reactant',
+            body: 'When acid and base are mixed in unequal amounts, whichever reactant (starting substance) has more moles left over sets the pH. Remember to divide mL by 1000 to convert to liters.'
+          }
+        ],
+        worked: {
+          find: 'pH of 15 mL of 0.10 M $\\ce{NaOH}$ mixed with 25 mL of 0.10 M $\\ce{HCl}$',
+          steps: [
+            { tex: '\\text{mol }\\ce{H3O+} = 0.025 \\times 0.10 = \\hl{0.0025\\text{ mol}}', say: 'Multiply volume in liters by concentration to get moles of acid.' },
+            { tex: '\\text{mol }\\ce{OH-} = 0.015 \\times 0.10 = \\hl{0.0015\\text{ mol}}', say: 'Do the same for the base.' },
+            { tex: '0.0025 - 0.0015 = \\hl{0.0010\\text{ mol }\\ce{H3O+}}', say: 'One $\\ce{OH-}$ uses up one $\\ce{H3O+}$, so subtract to find what is left.' },
+            { tex: '[\\ce{H3O+}] = \\frac{0.0010}{0.025 + 0.015} = \\hl{0.025\\text{ M}}', say: 'Divide the leftover moles by the combined volume of both solutions.' },
+            { tex: '\\text{pH} = -\\log(0.025) = \\hl{1.60}', say: 'Take the negative log to find the pH.' }
+          ]
+        },
+        body: 'When acid and base are mixed in unequal amounts, the leftover moles spread through the total volume decide the pH.'
+      },
       prompt: 'What is the pH after 20 mL of 0.10 M $\\ce{NaOH}$ is mixed with 30 mL of 0.10 M $\\ce{HCl}$?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
@@ -310,12 +422,22 @@ export const STAGES = [
       title: 'Finding a Salt’s pH',
       briefing: {
         speaker: 'Vess',
-        body: 'A salt’s pH is found like the pH of a weak base: its ion takes $\\ce{H+}$ from water, and $K_b$ says how much $\\ce{OH-}$ that makes. Here is fluoride.',
+        parts: [
+          {
+            title: 'Calculating a Salt’s pH',
+            body: 'Because $K_a \\times K_b = K_w$ (Bench 3), we can find $K_b$ for a weak acid’s conjugate base. Then solve for $[\\ce{OH-}]$ just as you solved for $[\\ce{H3O+}]$ in a weak acid.'
+          },
+          {
+            title: 'Worked Example: Sodium Fluoride',
+            body: 'Study the sodium fluoride example below before calculating the pH of sodium acetate.'
+          }
+        ],
+        body: 'A salt’s pH is found like the pH of a weak base: its ion takes $\\ce{H+}$ from water, and $K_b = \\frac{K_w}{K_a}$ says how much $\\ce{OH-}$ that makes.',
         worked: {
           title: 'Worked example: pH of 0.20 M NaF',
           find: 'Find the pH of 0.20 M $\\ce{NaF}$ ($K_a(\\ce{HF}) = 6.8 \\times 10^{-4}$).',
           steps: [
-            { tex: 'K_b = \\frac{K_w}{K_a} = \\frac{1.0 \\times 10^{-14}}{6.8 \\times 10^{-4}} = \\hl{1.5 \\times 10^{-11}}', say: 'Find $K_b$ for fluoride from $K_a$ of its conjugate acid HF.' },
+            { tex: 'K_b = \\frac{K_w}{K_a} = \\frac{1.0 \\times 10^{-14}}{6.8 \\times 10^{-4}} = \\hl{1.5 \\times 10^{-11}}', say: '$\\ce{NaF}$ splits into $\\ce{Na+}$ and $\\ce{F-}$ ($0.20\\text{ M}$). Find $K_b$ for $\\ce{F-}$ from $K_a$ of $\\ce{HF}$.' },
             { tex: 'K_b = \\frac{[\\ce{HF}][\\ce{OH-}]}{[\\ce{F-}]} = \\frac{x^2}{0.20 - x} \\approx \\frac{x^2}{\\hl{0.20}}', say: 'In $\\ce{F- + H2O <=> HF + OH-}$, call the $\\ce{OH-}$ made $x$. It is tiny next to 0.20, so drop it from the bottom.' },
             { tex: 'x^2 = (1.5 \\times 10^{-11})(0.20) = \\hl{3.0 \\times 10^{-12}}', say: 'Multiply $K_b$ by the starting fluoride concentration 0.20 M.' },
             { tex: 'x = [\\ce{OH-}] = \\sqrt{3.0 \\times 10^{-12}} = \\hl{1.7 \\times 10^{-6}\\text{ M}}', say: 'Take the square root to find $[\\ce{OH-}]$ (far under 5% of 0.20 M).' },
@@ -329,7 +451,7 @@ export const STAGES = [
       table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 100, y: 33 }, [`Acetic acid $K_a = ${sciTex(ACIDS.acetic.Ka, 2)}$`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 50 })] }, { w: 128, h: 68 }),
       hints: [
         'Look at the acetate concentration on the flask and the $K_b$ value on the plate.',
-        'With $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$, take $-\\log$ to get pOH.',
+        'Set up $K_b = \\frac{x^2}{c}$ with this flask’s concentration to find $[\\ce{OH-}]$, then take $-\\log$ to get pOH.',
         'Subtract pOH from 14 to get pH.'
       ],
       check(state) {
@@ -374,8 +496,8 @@ const pours = n => Array.from({ length: n }, () => ({ run: 'mix' }));
 export const SOLUTIONS = [
   [...pours(EQUAL_K)],
   [put('seven', 'slot:guess')],
-  [...pours(EQUAL_K)],
-  [...pours(EQUAL_K)],
+  [...pours(EQUAL_K), put('basic', 'slot:ans')],
+  [...pours(EQUAL_K), put('acidic', 'slot:ans')],
   [put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:basic'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
   [{ type: { entry: 'ph', value: '1.70' } }],
   [{ type: { entry: 'ph', value: '8.87' } }]
@@ -384,8 +506,8 @@ export const SOLUTIONS = [
 export const MISSES = [
   [...pours(EQUAL_K + 1)],
   [],
-  [...pours(EQUAL_K - 1)],
-  [...pours(EQUAL_K + 1)],
+  [...pours(EQUAL_K), put('neutral', 'slot:ans')],
+  [...pours(EQUAL_K), put('neutral', 'slot:ans')],
   [put('meter', 'slot:f2.seat'), put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:neutral'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
   [{ type: { entry: 'ph', value: '7' } }],
   [{ type: { entry: 'ph', value: '5.13' } }]

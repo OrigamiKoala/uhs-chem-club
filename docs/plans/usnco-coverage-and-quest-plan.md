@@ -282,6 +282,8 @@ Mirrowen would reach ten benches, the same as Lanternfall and one over the usual
 
 *Working id `unit15`.* Several equilibria at once in one beaker. This is the core of Part II: one problem or more every year. Teeter and Verdigris are full, and every bench here needs both.
 
+**Note from user: Integrate these into Teeter and Verdigris instead of building a separate world (there is no such thing as "full"; just update the tests accordingly)**
+
 | Code | Slug | What the eight stages teach | Kit | Builds on | Past |
 | --- | --- | --- | --- | --- | --- |
 | EQU-1 | `q1-pressure` | $K$ in pressures; to and from $K_c$; how much split, from total pressure; a piston in place of a fixed wall; an inert gas in each; a solid with a gas; the volume where the solid runs out; adding and dividing reactions | `pans`, `gas` | `unit08/q5-ice`, `unit08/q6-lean`, `unit04/q4-mixtures` | 7 + 0 |

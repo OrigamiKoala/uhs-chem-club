@@ -650,7 +650,7 @@ registerFixture('ionfilter', { paint: paintFilter, run: runFilter });
 
 const POT_TEXT = f => (f.props.mixes
   ? 'Pick a "Mixture" with the dial and press "Mix" to combine the solutions.'
-  : 'Put two solution jars in the seats (if empty), then press "Mix" to combine them.');
+  : 'Put two solution bottles in the seats (if empty), then press "Mix" to combine them.');
 
 addTourText({
   'pot:ionpot': { title: 'Reaction vessel', dials: false, text: POT_TEXT },

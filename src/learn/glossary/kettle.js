@@ -34,10 +34,14 @@ export const TERMS = [
 
   { id: 'mole', term: 'mole (mol)', gloss: 'a fixed number of particles, $6.022 \\times 10^{23}$ of them', quest: 'q6-stoich', stage: 4, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
   { id: 'mole-ratio', term: 'mole ratio', gloss: 'the ratio of moles in which substances react, given by the coefficients of a balanced equation', quest: 'q6-stoich', stage: 4, re: /\bmole ratios?\b/i },
+  { id: 'molar-mass', term: 'molar mass', gloss: 'the mass of one mole of a substance, in $\\text{g/mol}$', quest: 'q6-stoich', stage: 5, recap: 'Tallow', re: /\bmolar mass(?:es)?\b/i },
   { id: 'limiting-reactant', term: 'limiting reactant', gloss: 'the reactant that runs out first and stops the reaction', quest: 'q6-stoich', stage: 6, re: /\blimiting reactants?\b/i },
   { id: 'excess', term: 'excess', gloss: 'what is left over of a reactant after the limiting reactant runs out', quest: 'q6-stoich', stage: 6, re: /\bexcess\b/i },
-  { id: 'theoretical-yield', term: 'theoretical yield', gloss: 'the most product a balanced equation allows from the reactants used', quest: 'q6-stoich', stage: 9, re: /\btheoretical yield\b/i },
-  { id: 'percent-yield', term: 'percent yield', gloss: 'the mass actually made divided by the theoretical yield, times 100', quest: 'q6-stoich', stage: 9, re: /\bpercent yield\b/i },
+  { id: 'molar-volume', term: 'molar volume', gloss: 'the volume filled by one mole of any gas ($24.5\\text{ L}$ at $25\\,^\\circ\\text{C}$ and $1.00\\text{ atm}$)', quest: 'q6-stoich', stage: 8, re: /\bmolar volumes?\b/i },
+  { id: 'theoretical-yield', term: 'theoretical yield', gloss: 'the most product a balanced equation allows from the reactants used', quest: 'q6-stoich', stage: 10, re: /\btheoretical yield\b/i },
+  { id: 'actual-yield', term: 'actual yield', gloss: 'the mass of product a real reaction actually produces', quest: 'q6-stoich', stage: 10, re: /\bactual yield\b/i },
+  { id: 'percent-yield', term: 'percent yield', gloss: 'the mass actually made divided by the theoretical yield, times 100', quest: 'q6-stoich', stage: 11, re: /\bpercent yield\b/i },
+  { id: 'percent-purity', term: 'percent purity', gloss: 'the percent of a sample\'s mass that is the pure target compound', quest: 'q6-stoich', stage: 12, re: /\bpercent purity\b/i },
 
   { id: 'synthesis', term: 'synthesis', gloss: 'a reaction in which two or more substances join into one', quest: 'q8-kinds', stage: 1, re: /\bsynthesis\b/i },
   { id: 'decomposition', term: 'decomposition', gloss: 'a reaction in which one substance breaks into two or more', quest: 'q8-kinds', stage: 1, re: /\bdecomposition\b/i },
@@ -74,9 +78,19 @@ export const STORY_ALLOW = ['pot', 'recipe', 'heap'];
 
 /** What each stage assumes the student can do, and the primer (`engine/primers.js`) offered by the Primer key on that stage. */
 export const NEEDS = {
-  'q6-stoich:3': ['mole'],
+  'q2-names:1': ['ions'],
+  'q2-names:4': ['ratio'],
+  'q2-names:8': ['ratio'],
+  'q6-stoich:2': ['ratio'],
+  'q6-stoich:3': ['ratio'],
   'q6-stoich:4': ['mole', 'ratio'],
-  'q6-stoich:6': ['mole', 'ratio'],
+  'q6-stoich:5': ['mole', 'ratio'],
   'q6-stoich:7': ['mole', 'ratio'],
-  'q6-stoich:8': ['ratio']
+  'q6-stoich:8': ['mole', 'ratio'],
+  'q6-stoich:9': ['mole', 'ratio'],
+  'q6-stoich:11': ['ratio'],
+  'q6-stoich:12': ['mole', 'ratio'],
+  'q6-stoich:13': ['mole', 'ratio'],
+  'boss-golem:4': ['mole', 'ratio'],
+  'boss-golem:5': ['ratio']
 };

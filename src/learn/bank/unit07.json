@@ -4,7 +4,7 @@
     {
       "id": "boss-golem#0",
       "quest": "boss-golem",
-      "question": "What is a limiting reagent in a chemical reaction?",
+      "question": "What is a limiting reactant in a chemical reaction?",
       "options": [
         {
           "id": "a",
@@ -20,7 +20,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The limiting reagent runs out first based on stoichiometric ratios, stopping further product formation."
+      "explanation": "The limiting reactant runs out first based on the mole ratio, stopping further product formation."
     },
     {
       "id": "boss-golem#2",
@@ -112,7 +112,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "6.0 g of $\\ce{H2}$ is 3.0 mol. The ratio is 3 $\\ce{H2}$ to 2 $\\ce{NH3}$, so 3.0 mol gives 2.0 mol of $\\ce{NH3}$, which is 2.0 x 17.0 = 34 g."
+          "explanation": "6.0 g of $\\ce{H2}$ is 3.0 mol. The ratio is 3 $\\ce{H2}$ to 2 $\\ce{NH3}$, so 3.0 mol gives 2.0 mol of $\\ce{NH3}$, which is $2.0 \\times 17.0 = 34\\text{ g}$."
         },
         {
           "id": "boss-golem#b2",
@@ -137,7 +137,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "Percent yield = actual / theoretical x 100 = $\\frac{15.0}{20.0}$ x 100 = 75.0%."
+          "explanation": "Percent yield = $\\frac{\\text{actual}}{\\text{theoretical}} \\times 100 = \\frac{15.0}{20.0} \\times 100 = 75.0\\%$."
         }
       ],
       "worked": {
@@ -152,8 +152,8 @@
             "answer": 3,
             "calc": "6.0/2.0",
             "unit": "mol",
-            "hint": "Mass / molar mass.",
-            "explain": "$\\frac{6.0}{2.0}$ = 3.0 mol."
+            "hint": "Divide mass by molar mass.",
+            "explain": "$\\frac{6.0}{2.0} = 3.0\\text{ mol}$."
           },
           {
             "say": "How many moles of oxygen are there?",
@@ -161,8 +161,8 @@
             "answer": 1,
             "calc": "32.0/32.0",
             "unit": "mol",
-            "hint": "Mass / molar mass.",
-            "explain": "$\\frac{32.0}{32.0}$ = 1.0 mol."
+            "hint": "Divide mass by molar mass.",
+            "explain": "$\\frac{32.0}{32.0} = 1.0\\text{ mol}$."
           },
           {
             "say": "Which reactant runs out first?",
@@ -204,8 +204,8 @@
             "answer": 36,
             "calc": "2.0*18.0",
             "unit": "g",
-            "hint": "Moles times molar mass.",
-            "explain": "2.0 x 18.0 = 36.0 g."
+            "hint": "Multiply moles by molar mass.",
+            "explain": "$2.0 \\times 18.0 = 36.0\\text{ g}$."
           },
           {
             "say": "What mass of hydrogen is left over?",
@@ -214,7 +214,7 @@
             "calc": "(3.0-2.0)*2.0",
             "unit": "g",
             "hint": "Hydrogen used is 2.0 mol. Subtract it from 3.0 and convert to grams.",
-            "explain": "3.0 - 2.0 = 1.0 mol left, which is 1.0 x 2.0 = 2.0 g."
+            "explain": "$3.0 - 2.0 = 1.0\\text{ mol}$ left, which is $1.0 \\times 2.0 = 2.0\\text{ g}$."
           },
           {
             "say": "What is the percent yield?",
@@ -222,8 +222,8 @@
             "answer": 85,
             "calc": "30.6/36.0*100",
             "unit": "%",
-            "hint": "Actual divided by theoretical, times 100.",
-            "explain": "$\\frac{30.6}{36.0}$ x 100 = 85.0%."
+            "hint": "Divide actual yield by theoretical yield, then multiply by 100.",
+            "explain": "$\\frac{30.6}{36.0} \\times 100 = 85.0\\%$."
           }
         ],
         "finish": "Convert to moles, find which reactant runs out, and that sets the theoretical yield. Actual divided by theoretical is the percent yield."
@@ -279,23 +279,23 @@
             }
           ],
           "answer": "c",
-          "explanation": "Percent yield = actual / theoretical × 100 = $\\frac{3.6}{4.5}$ × 100 = 80.0%."
+          "explanation": "Percent yield = $\\frac{\\text{actual}}{\\text{theoretical}} \\times 100 = \\frac{3.6}{4.5} \\times 100 = 80.0\\%$."
         }
       ],
       "worked": {
         "id": "q6-stoich#w",
         "quest": "q6-stoich",
-        "title": "Aluminium Burning in Oxygen",
-        "setup": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$. A reaction vessel is supplied with 5.4 g of aluminium and 9.6 g of oxygen. Find the mass of $\\ce{Al2O3}$ formed and the oxygen left over. (Al 27.0, O 16.0)",
+        "title": "Aluminum Burning in Oxygen",
+        "setup": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$. A reaction vessel is supplied with 5.4 g of aluminum and 9.6 g of oxygen. Find the mass of $\\ce{Al2O3}$ formed and the oxygen left over. (Al 27.0, O 16.0)",
         "steps": [
           {
-            "say": "How many moles of aluminium are supplied?",
+            "say": "How many moles of aluminum are supplied?",
             "kind": "number",
             "answer": 0.2,
             "calc": "5.4/27.0",
             "unit": "mol",
-            "hint": "Moles = mass / molar mass.",
-            "explain": "$\\frac{5.4\\,\\text{g}}{27.0\\,\\text{g/\\text{mol}}}$ = 0.200 mol."
+            "hint": "Divide mass by molar mass.",
+            "explain": "$\\frac{5.4\\text{ g}}{27.0\\text{ g/mol}} = 0.200\\text{ mol}$."
           },
           {
             "say": "How many moles of oxygen, $\\ce{O2}$, are supplied?",
@@ -304,7 +304,7 @@
             "calc": "9.6/32.0",
             "unit": "mol",
             "hint": "$\\ce{O2}$ is two oxygen atoms, 32.0 g/mol.",
-            "explain": "$\\frac{9.6\\,\\text{g}}{32.0\\,\\text{g/\\text{mol}}}$ = 0.300 mol."
+            "explain": "$\\frac{9.6\\text{ g}}{32.0\\text{ g/mol}} = 0.300\\text{ mol}$."
           },
           {
             "say": "Which reactant runs out first?",
@@ -312,7 +312,7 @@
             "options": [
               {
                 "id": "a",
-                "label": "Aluminium"
+                "label": "Aluminum"
               },
               {
                 "id": "b",
@@ -325,7 +325,7 @@
             ],
             "answer": "a",
             "hint": "Divide each amount in moles by its coefficient and compare.",
-            "explain": "Aluminium gives $\\frac{0.200}{4}$ = 0.050 and oxygen $\\frac{0.300}{3}$ = 0.100, so aluminium is used up first."
+            "explain": "Aluminum gives $\\frac{0.200}{4} = 0.050$ and oxygen $\\frac{0.300}{3} = 0.100$, so aluminum is used up first."
           },
           {
             "say": "How many moles of $\\ce{Al2O3}$ form?",
@@ -333,8 +333,8 @@
             "answer": 0.1,
             "calc": "0.200*2/4",
             "unit": "mol",
-            "hint": "Use the 4 : 2 ratio of aluminium to $\\ce{Al2O3}$.",
-            "explain": "0.200 mol Al × 2/4 = 0.100 mol $\\ce{Al2O3}$."
+            "hint": "Use the 4 : 2 ratio of aluminum to $\\ce{Al2O3}$.",
+            "explain": "$0.200\\text{ mol Al} \\times \\frac{2}{4} = 0.100\\text{ mol }\\ce{Al2O3}$."
           },
           {
             "say": "What mass of $\\ce{Al2O3}$ (102.0 g/mol) is that?",
@@ -343,8 +343,8 @@
             "calc": "0.100*102.0",
             "unit": "g",
             "tol": 0.005,
-            "hint": "Mass = moles × molar mass.",
-            "explain": "$0.100\\,\\text{mol} \\times 102.0\\,\\text{g/\\text{mol}}$ = 10.2 g."
+            "hint": "Multiply moles by molar mass.",
+            "explain": "$0.100\\text{ mol} \\times 102.0\\text{ g/mol} = 10.2\\text{ g}$."
           },
           {
             "say": "How many grams of oxygen are left over?",
@@ -353,8 +353,8 @@
             "calc": "(0.300-0.200*3/4)*32.0",
             "unit": "g",
             "tol": 0.01,
-            "hint": "Oxygen used = $0.200 \\times 3$/4 mol; subtract it from the initial amount supplied.",
-            "explain": "Used 0.150 mol, left $0.150\\,\\text{mol} \\times 32.0\\,\\text{g/\\text{mol}}$ = 4.8 g."
+            "hint": "Oxygen used = $0.200 \\times \\frac{3}{4}\\text{ mol}$; subtract it from the initial amount supplied.",
+            "explain": "Used $0.150\\text{ mol}$, leaving $0.150\\text{ mol} \\times 32.0\\text{ g/mol} = 4.8\\text{ g}$."
           }
         ],
         "finish": "Change grams to moles, find which reactant runs out, use the mole ratio from that one, and change back to grams."
@@ -426,7 +426,7 @@
             "calc": "2/1",
             "unit": "",
             "hint": "Each $\\ce{CO2}$ holds 1 carbon atom.",
-            "explain": "2 $\\frac{carbon \\text{atoms}}{1}$ per $\\ce{CO2}$ = 2 $\\ce{CO2}$."
+            "explain": "$\\frac{2\\text{ carbon atoms}}{1\\text{ per }\\ce{CO2}} = 2\\,\\ce{CO2}$."
           },
           {
             "say": "One $\\ce{C2H6}$ holds 6 hydrogen atoms. How many $\\ce{H2O}$ molecules carry them?",
@@ -435,7 +435,7 @@
             "calc": "6/2",
             "unit": "",
             "hint": "Each $\\ce{H2O}$ holds 2 hydrogen atoms.",
-            "explain": "6 $\\frac{hydrogen \\text{atoms}}{2}$ per $\\ce{H2O}$ = 3 $\\ce{H2O}$."
+            "explain": "$\\frac{6\\text{ hydrogen atoms}}{2\\text{ per }\\ce{H2O}} = 3\\,\\ce{H2O}$."
           },
           {
             "say": "With 2 $\\ce{CO2}$ and 3 $\\ce{H2O}$, how many oxygen atoms are on the right?",
@@ -504,7 +504,7 @@
         {
           "id": "q2-names#b1",
           "quest": "q2-names",
-          "question": "Aluminium ions are $\\ce{Al^{3+}}$ and oxide ions are $\\ce{O^{2-}}$. What is the formula of the smallest group of them that has no charge?",
+          "question": "Aluminum ions are $\\ce{Al^{3+}}$ and oxide ions are $\\ce{O^{2-}}$. What is the formula of the smallest group of them that has no charge?",
           "options": [
             {
               "id": "a",
@@ -555,8 +555,8 @@
       "worked": {
         "id": "q2-names#w",
         "quest": "q2-names",
-        "title": "Formula and Mass of Aluminium Sulfate",
-        "setup": "Build the neutral ionic compound formed by aluminium ions ($\\ce{Al^{3+}}$) and sulfate ions ($\\ce{SO4^{2-}}$), and find the moles of oxygen atoms in 34.2 g of it. (Al 27.0, S 32.1, O 16.0 g/mol)",
+        "title": "Formula and Mass of Aluminum Sulfate",
+        "setup": "Build the neutral ionic compound formed by aluminum ions ($\\ce{Al^{3+}}$) and sulfate ions ($\\ce{SO4^{2-}}$), and find the moles of oxygen atoms in 34.2 g of it. (Al 27.0, S 32.1, O 16.0 g/mol)",
         "steps": [
           {
             "say": "What is the smallest neutral ratio of $\\ce{Al^{3+}}$ and $\\ce{SO4^{2-}}$ ions?",
@@ -688,8 +688,8 @@
             "calc": "22.3/55.8",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "Moles = mass / molar mass.",
-            "explain": "$\\frac{22.3\\,\\text{g}}{55.8\\,\\text{g/\\text{mol}}}$ = 0.400 mol."
+            "hint": "Divide mass by molar mass.",
+            "explain": "$\\frac{22.3\\text{ g}}{55.8\\text{ g/mol}} = 0.400\\text{ mol}$."
           },
           {
             "say": "How many moles of $\\ce{Fe2O3}$ form?",
@@ -699,7 +699,7 @@
             "unit": "mol",
             "tol": 0.005,
             "hint": "The equation makes 2 mol of $\\ce{Fe2O3}$ for each 4 mol of Fe.",
-            "explain": "$0.400\\,\\text{mol} \\times 2$/4 = 0.200 mol."
+            "explain": "$0.400\\text{ mol} \\times \\frac{2}{4} = 0.200\\text{ mol}$."
           },
           {
             "say": "What is the mass of that $\\ce{Fe2O3}$? (159.6 g/mol)",
@@ -708,8 +708,8 @@
             "calc": "0.200*159.6",
             "unit": "g",
             "tol": 0.1,
-            "hint": "Mass = moles × molar mass.",
-            "explain": "$0.200\\,\\text{mol} \\times 159.6\\,\\text{g/\\text{mol}}$ = 31.9 g."
+            "hint": "Multiply moles by molar mass.",
+            "explain": "$0.200\\text{ mol} \\times 159.6\\text{ g/mol} = 31.9\\text{ g}$."
           },
           {
             "say": "How many grams of oxygen joined the iron?",
@@ -791,8 +791,8 @@
       "worked": {
         "id": "q5-ionic#w",
         "quest": "q5-ionic",
-        "title": "Purity of an Impure Salt by Gravimetric Analysis",
-        "setup": "A 1.500 g sample of impure sodium chloride containing inert water-soluble binder is dissolved in distilled water. Excess silver nitrate solution, $\\ce{AgNO3(aq)}$, is added to precipitate all chloride as silver chloride, $\\ce{AgCl(s)}$. The precipitate is filtered, washed, dried, and has a mass of 2.866 g. Find the percent purity of $\\ce{NaCl}$ in the sample. (Molar masses: $\\ce{AgCl}$ 143.32 g/mol, $\\ce{NaCl}$ 58.44 g/mol)",
+        "title": "Purity of an Impure Salt by Precipitation Analysis",
+        "setup": "A 1.500 g sample of impure sodium chloride containing an unreactive water-soluble filler is dissolved in distilled water. Excess silver nitrate solution, $\\ce{AgNO3(aq)}$, is added to precipitate all chloride as silver chloride, $\\ce{AgCl(s)}$. The precipitate is filtered, washed, dried, and has a mass of 2.866 g. Find the percent purity of $\\ce{NaCl}$ in the sample. (Molar masses: $\\ce{AgCl}$ 143.32 g/mol, $\\ce{NaCl}$ 58.44 g/mol)",
         "steps": [
           {
             "say": "Which net ionic equation describes the precipitate forming?",
@@ -823,7 +823,7 @@
             "unit": "mol",
             "tol": 0.005,
             "hint": "Divide the mass of the precipitate by the molar mass of $\\ce{AgCl}$ (143.32 g/mol).",
-            "explain": "$\\frac{2.866\\,\\text{g}}{143.32\\,\\text{g/\\text{mol}}}$ = 0.02000 mol of $\\ce{AgCl}$."
+            "explain": "$\\frac{2.866\\text{ g}}{143.32\\text{ g/mol}} = 0.02000\\text{ mol}$ of $\\ce{AgCl}$."
           },
           {
             "say": "How many moles of chloride ions, $\\ce{Cl-}$, were in the original sample?",
@@ -843,7 +843,7 @@
             "unit": "g",
             "tol": 0.005,
             "hint": "Multiply the moles of $\\ce{NaCl}$ by its molar mass, 58.44 g/mol.",
-            "explain": "$0.02000\\,\\text{mol} \\times 58.44\\,\\text{g/\\text{mol}}$ = 1.169 g of pure $\\ce{NaCl}$."
+            "explain": "$0.02000\\text{ mol} \\times 58.44\\text{ g/mol} = 1.169\\text{ g}$ of pure $\\ce{NaCl}$."
           },
           {
             "say": "What is the percent by mass of pure $\\ce{NaCl}$ in the 1.500 g sample?",
@@ -861,11 +861,11 @@
             "options": [
               {
                 "id": "a",
-                "label": "It would be erroneously high"
+                "label": "It would be too high"
               },
               {
                 "id": "b",
-                "label": "It would be erroneously low"
+                "label": "It would be too low"
               },
               {
                 "id": "c",
@@ -874,10 +874,10 @@
             ],
             "answer": "a",
             "hint": "Trapped water adds extra mass to the measured precipitate.",
-            "explain": "Trapped water makes the measured mass of $\\ce{AgCl}$ too large, leading to an overestimation of moles of $\\ce{Cl-}$ and an erroneously high calculated percent purity."
+            "explain": "Trapped water makes the measured mass of $\\ce{AgCl}$ too large, giving too many moles of $\\ce{Cl-}$ and a calculated percent purity that is too high."
           }
         ],
-        "finish": "In gravimetric analysis, convert the pure precipitate mass to moles, use the 1 : 1 ion ratio to find the analyte, convert to mass, and divide by the total sample mass."
+        "finish": "In precipitation analysis, convert the pure precipitate mass to moles, use the 1 : 1 ion ratio to find the target salt, convert to mass, and divide by the total sample mass."
       }
     },
     "q8-kinds": {
@@ -946,7 +946,7 @@
             "calc": "7*(-2)",
             "unit": "",
             "hint": "Seven atoms, each −2.",
-            "explain": "$7 \\times ( - 2)$ = −14."
+            "explain": "$7 \\times (-2) = -14$."
           },
           {
             "say": "The whole ion is −2. What must the two chromium atoms add up to?",
@@ -985,7 +985,7 @@
             "explain": "2 atoms × 3 = 6 electrons."
           },
           {
-            "say": "Is the dichromate ion oxidised or reduced?",
+            "say": "Is the dichromate ion oxidized or reduced?",
             "kind": "choice",
             "options": [
               {
@@ -994,7 +994,7 @@
               },
               {
                 "id": "b",
-                "label": "Oxidised: its numbers fall and it gains electrons"
+                "label": "Oxidized: its numbers fall and it gains electrons"
               },
               {
                 "id": "c",
@@ -1014,15 +1014,15 @@
         {
           "id": "q9-hsab#b1",
           "quest": "q9-hsab",
-          "question": "Under Hard Soft Acid Base (HSAB) theory, why does silver fluoride ($\\ce{AgF}$) dissolve in water while silver iodide ($\\ce{AgI}$) precipitates?",
+          "question": "Why does silver fluoride ($\\ce{AgF}$) dissolve in water while silver iodide ($\\ce{AgI}$) forms a solid precipitate?",
           "options": [
             {
               "id": "a",
-              "label": "$\\ce{Ag+}$ and $\\ce{I-}$ are both soft, forming strong covalent overlap that water cannot break"
+              "label": "$\\ce{Ag+}$ and $\\ce{I-}$ are both soft ions with overlapping electron clouds that water cannot easily separate"
             },
             {
               "id": "b",
-              "label": "$\\ce{Ag+}$ and $\\ce{F-}$ are both hard, forming a weak ionic bond"
+              "label": "$\\ce{Ag+}$ and $\\ce{F-}$ are both hard ions that stay tightly held together"
             },
             {
               "id": "c",
@@ -1030,36 +1030,36 @@
             },
             {
               "id": "d",
-              "label": "Silver ions always form soluble compounds with all halides"
+              "label": "Silver ions always form solid precipitates with every negative ion"
             }
           ],
           "answer": "a",
-          "explanation": "Silver ($\\ce{Ag+}$) is a soft cation and iodide ($\\ce{I-}$) is a soft anion. Their soft-soft pairing forms strong covalent orbital overlap that drives precipitation, while mismatched $\\ce{AgF}$ remains dissolved in water."
+          "explanation": "Silver ($\\ce{Ag+}$) and iodide ($\\ce{I-}$) are both soft ions whose loose electron clouds overlap strongly, forming a solid precipitate. Mismatched $\\ce{AgF}$ (soft with hard) stays dissolved in water."
         },
         {
           "id": "q9-hsab#b2",
           "quest": "q9-hsab",
-          "question": "Which reagent selectively precipitates soft cadmium ions ($\\ce{Cd^{2+}}$) from an industrial solution containing hard calcium ions ($\\ce{Ca^{2+}}$)?",
+          "question": "Which reagent selectively precipitates soft cadmium ions ($\\ce{Cd^{2+}}$) from a solution that also holds hard calcium ions ($\\ce{Ca^{2+}}$)?",
           "options": [
             {
               "id": "a",
-              "label": "Sodium sulfide ($\\ce{Na2S}$), because soft sulfide binds soft cadmium into insoluble CdS"
+              "label": "Sodium sulfide ($\\ce{Na2S}$), because soft sulfide pairs with soft cadmium to form solid $\\ce{CdS}$"
             },
             {
               "id": "b",
-              "label": "Sodium fluoride ($\\ce{NaF}$), because hard fluoride binds soft cadmium"
+              "label": "Sodium fluoride ($\\ce{NaF}$), because hard fluoride pairs with soft cadmium"
             },
             {
               "id": "c",
-              "label": "Sodium chloride ($\\ce{NaCl}$), because all chloride salts precipitate"
+              "label": "Sodium chloride ($\\ce{NaCl}$), because all chloride compounds precipitate"
             },
             {
               "id": "d",
-              "label": "Sodium nitrate ($\\ce{NaNO3}$), because all nitrates precipitate"
+              "label": "Sodium nitrate ($\\ce{NaNO3}$), because all nitrate compounds precipitate"
             }
           ],
           "answer": "a",
-          "explanation": "Sulfide ($\\ce{S^{2-}}$) is a soft base that forms a matched, insoluble precipitate with soft metal cations like $\\ce{Cd^{2+}}$, while hard calcium sulfide remains dissolved in water."
+          "explanation": "Sulfide ($\\ce{S^{2-}}$) is a soft negative ion that pairs with soft metal ions like $\\ce{Cd^{2+}}$ to form a solid precipitate, while hard calcium sulfide stays dissolved in water."
         }
       ]
     }

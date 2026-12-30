@@ -38,9 +38,9 @@ export const UNIT_08 = {
     {
       id: 'q2-k',
       title: 'Equilibrium Constant',
-      line: 'Vessels that start differently settle at different amounts—find what they share.',
+      line: 'Vessels that start differently settle at different amounts. Find what they share.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit08/q2-k.js')
     },
@@ -56,9 +56,9 @@ export const UNIT_08 = {
     {
       id: 'q4-properties',
       title: 'Manipulating $K$',
-      line: 'Rewrite a reaction and $K$ changes by a clear rule—find how.',
+      line: 'Rewrite a reaction and $K$ changes by a clear rule. Find how.',
       arena: 'bench',
-      stageCount: 4,
+      stageCount: 5,
       status: 'live',
       module: () => import('../quests/unit08/q4-properties.js')
     },
@@ -83,7 +83,7 @@ export const UNIT_08 = {
     {
       id: 'q7-dissolve',
       title: 'Solubility Equilibria',
-      line: 'Solid dissolves and comes back out—find how much a beaker can hold.',
+      line: 'Solid dissolves and comes back out. Find how much a beaker can hold.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',
@@ -101,7 +101,7 @@ export const UNIT_08 = {
     {
       id: 'boss-tipper',
       title: 'The Tipper',
-      line: 'The beam pump calls every pond finished—test five vessels to prove it wrong.',
+      line: 'The beam pump calls every pond finished. Test five vessels to prove it wrong.',
       arena: 'boss',
       stageCount: 5,
       status: 'live',

@@ -165,10 +165,21 @@ export const STAGES = [
       id: 's1-pieces',
       title: 'Join or Split',
       briefing: {
+        speaker: SPEAKER,
         title: 'Synthesis and Decomposition',
-        body: 'In a synthesis, two or more substances join into one. In a decomposition, one substance breaks into two or more.'
+        body: 'In a synthesis, two or more substances join into one. In a decomposition, one substance breaks into two or more.',
+        parts: [
+          {
+            title: 'Sorting the Furnace Log',
+            body: 'In Bench 5, you calculated how much a reaction makes. Next, we sort reactions by what changes between reactants and products.'
+          },
+          {
+            title: 'Joining vs. Splitting',
+            body: 'In a synthesis, two or more substances join into one. In a decomposition, one substance breaks into two or more.'
+          }
+        ]
       },
-      prompt: 'Put each vessel in a tray: synthesis (joins into one), decomposition (splits into several), or neither.',
+      prompt: 'Which reactions are synthesis, which are decomposition, and which are neither?',
       widget,
       table: tbl({
         pieces: S1_POTS.map((p, i) => kvessel(p.id, p.name, { x: 10.5 + i * 17.5, y: 63 }, { eq: p.eq })),
@@ -198,7 +209,7 @@ export const STAGES = [
       reward: {
         log: 'Some reactions join, some split, some do neither.',
         title: 'Synthesis and Decomposition',
-        body: 'Counting the substances on each side sorts synthesis and decomposition. The "neither" reactions have names you will meet next: combustion and redox: where atoms change partners.'
+        body: 'Counting the substances on each side sorts synthesis and decomposition. The remaining reactions belong to other types you will explore next.'
       }
     };
   })(),
@@ -209,6 +220,20 @@ export const STAGES = [
     return {
       id: 's2-burn',
       title: 'Burn a Fuel',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'One reaction in Stage 1\'s "Neither" tray burned methane in oxygen. Burn methane inside the vessel to see what products form.',
+        parts: [
+          {
+            title: 'Inside the Neither Tray',
+            body: 'In Stage 1, one reaction burned methane ($\\ce{CH4}$) in oxygen ($\\ce{O2}$) and stayed in the "Neither" tray because two substances made two different substances.'
+          },
+          {
+            title: 'Testing a Fuel Burn',
+            body: 'Burning a substance in oxygen ($\\ce{O2}$) is called combustion. Burn methane inside the glass vessel and watch what new products appear.'
+          }
+        ]
+      },
       prompt: 'When methane burns in oxygen, what products come out?',
       widget,
       table: tbl({
@@ -243,7 +268,7 @@ export const STAGES = [
       reward: {
         log: 'Methane burns in oxygen to make carbon dioxide and water.',
         title: 'Combustion',
-        body: 'Burning a carbon compound in oxygen to produce carbon dioxide and water is combustion: a new type of reaction.'
+        body: 'Burning a carbon compound in oxygen to produce carbon dioxide and water is a combustion reaction.'
       }
     };
   })(),
@@ -255,10 +280,23 @@ export const STAGES = [
       id: 's3-proton',
       title: 'A Proton Moves',
       briefing: {
+        speaker: SPEAKER,
+        see: 'hydronium',
         title: 'Acid-Base Reactions',
-        body: 'A hydrogen ion ($\\ce{H+}$) is a single proton. In an acid-base reaction, a proton transfers from an acid to a base.'
+        body: 'A hydrogen ion ($\\ce{H+}$) is a single proton. In an acid-base reaction, a proton transfers from an acid to a base.',
+        parts: [
+          {
+            title: 'A Single Proton',
+            see: 'hydronium',
+            body: 'A hydrogen atom holds one positive proton and one negative electron. When it loses that electron, $\\ce{H+}$ is a single bare proton, just like the $\\ce{H+}$ that met $\\ce{OH-}$ in Bench 4.'
+          },
+          {
+            title: 'Acids and Bases',
+            body: 'In an acid-base reaction, a proton ($\\ce{H+}$) moves from one molecule (the acid) to another molecule (the base). Check every vessel carefully to see where H actually goes.'
+          }
+        ]
       },
-      prompt: 'In which reactions does a proton ($\\ce{H+}$) move from one molecule to another (acid-base)?',
+      prompt: 'In which reactions does a proton ($\\ce{H+}$) transfer from an acid to a base?',
       widget,
       table: tbl({
         pieces: S3_POTS.map((p, i) => kvessel(p.id, p.name, { x: 11 + i * 19, y: 62 }, { eq: p.eq })),
@@ -271,7 +309,7 @@ export const STAGES = [
       hints: [
         'Place each vessel on the test plate and press Run to see where hydrogen (H) moves.',
         'Check whether an $\\ce{H+}$ leaves one molecule and joins a different molecule after the reaction.',
-        'Having $\\ce{HCl}$ present is not enough: check whether $\\ce{H+}$ actually moves to another molecule rather than forming $\\ce{H2}$ gas.'
+        'Having $\\ce{HCl}$ present is not enough, so check whether $\\ce{H+}$ actually moves to another molecule rather than forming $\\ce{H2}$ gas.'
       ],
       check(state) {
         const res = sortCheck(state, S3_POTS, S3_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, t) => {
@@ -302,8 +340,21 @@ export const STAGES = [
       id: 's4-electrons',
       title: 'Zinc in Copper Sulfate',
       briefing: {
+        speaker: SPEAKER,
+        see: 'redox-transfer',
         title: 'Oxidation and Reduction',
-        body: 'Watch the small orange dots (electrons) move between atoms when you press Run. Losing electrons is oxidation; gaining electrons is reduction.'
+        body: 'Watch the orange dots (electrons) move when you press Run. Losing electrons is oxidation, and gaining electrons is reduction.',
+        parts: [
+          {
+            title: 'From Protons to Electrons',
+            see: 'redox-transfer',
+            body: 'In Stage 3, a proton moved between molecules. In many other reactions, electrons move between atoms instead.'
+          },
+          {
+            title: 'Oxidation and Reduction',
+            body: 'Watch the orange dots (electrons) move when you press Run. Losing electrons is oxidation, gaining negative electrons is reduction (it lowers the charge), and together that is a redox reaction.'
+          }
+        ]
       },
       prompt: 'Which particle loses electrons (is oxidized) and which gains electrons (is reduced)?',
       widget,
@@ -347,10 +398,21 @@ export const STAGES = [
     const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: $\\ce{CO2}$', w: 98, h: 42 });
     return {
       id: 's5-ox-neutral',
-      title: 'Oxidation Numbers: Molecules',
+      title: 'Oxidation Numbers (Molecules)',
       briefing: {
+        speaker: SPEAKER,
         title: 'Oxidation Numbers',
-        body: 'An oxidation number tracks how electrons are counted on each atom: oxygen is almost always $-2$, and a neutral molecule adds up to 0. Walk through $\\ce{CO2}$ step by step.'
+        body: 'An oxidation number tracks how electrons are counted on each atom. Oxygen is usually $-2$, and a neutral molecule adds up to $0$.',
+        parts: [
+          {
+            title: 'Tracking Shared Electrons',
+            body: 'In Stage 4, electrons moved completely between $\\ce{Zn}$ and $\\ce{Cu^{2+}}$. When atoms share electrons in molecules, oxidation numbers act as a bookkeeping count of those electrons.'
+          },
+          {
+            title: 'The Oxygen Rule',
+            body: 'Oxygen pulls shared electrons strongly, like an $\\ce{O^{2-}}$ ion from Bench 1, so it usually counts as $-2$. In a neutral molecule, all oxidation numbers add up to $0$.'
+          }
+        ]
       },
       prompt: 'What is the oxidation number of sulfur in $\\ce{SO3}$?',
       entry: { id: 'on', label: 'Oxidation number of $\\ce{S}$', unit: '' },
@@ -377,7 +439,15 @@ export const STAGES = [
       reward: {
         log: 'Sulfur has oxidation number $+6$ in $\\ce{SO3}$.',
         title: 'Oxidation Numbers in Neutral Molecules',
-        body: 'Three oxygens at $-2$ make $-6$, and $\\ce{SO3}$ is neutral (total 0), so sulfur has oxidation number $+6$.'
+        body: 'Three oxygens at $-2$ make $-6$, and $\\ce{SO3}$ is neutral (total 0), so sulfur has oxidation number $+6$.',
+        math: {
+          find: 'the oxidation number of sulfur in $\\ce{SO3}$',
+          steps: [
+            { tex: '\\text{S} + 3(-2) = 0', say: 'Set the sum equal to $0$ because $\\ce{SO3}$ is neutral, with each oxygen at $-2$.' },
+            { tex: '\\text{S} \\hl{- 6} = 0', say: 'Multiply $3$ oxygen atoms by $-2$ to get $-6$.' },
+            { tex: '\\text{S} = \\hl{+6}', say: 'Add $6$ to both sides to find sulfur\'s oxidation number.' }
+          ]
+        }
       }
     };
   })(),
@@ -387,10 +457,21 @@ export const STAGES = [
     const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: $\\ce{NO3-}$', w: 98, h: 42 });
     return {
       id: 's6-ox-ion',
-      title: 'Oxidation Numbers: Ions',
+      title: 'Oxidation Numbers (Ions)',
       briefing: {
+        speaker: SPEAKER,
         title: 'Charged Ions',
-        body: 'For a charged ion, the oxidation numbers add up to the ion\'s overall charge instead of 0. Step through $\\ce{NO3-}$, then find manganese in $\\ce{MnO4-}$.'
+        body: 'For a charged ion, the oxidation numbers add up to the ion\'s overall charge instead of $0$. Walk through $\\ce{NO3-}$, then solve $\\ce{MnO4-}$.',
+        parts: [
+          {
+            title: 'When the Whole Group Carries a Charge',
+            body: 'In Stage 5, the oxidation numbers in neutral $\\ce{SO3}$ summed to $0$. For a charged multi-atom (polyatomic) ion, the oxidation numbers add up to the ion\'s overall charge instead.'
+          },
+          {
+            title: 'Walk Through Nitrate First',
+            body: 'Step through $\\ce{NO3-}$, where the sum equals $-1$. Then find the oxidation number of manganese in $\\ce{MnO4-}$.'
+          }
+        ]
       },
       prompt: 'What is the oxidation number of manganese in $\\ce{MnO4-}$?',
       entry: { id: 'on', label: 'Oxidation number of $\\ce{Mn}$', unit: '' },
@@ -417,7 +498,15 @@ export const STAGES = [
       reward: {
         log: 'Manganese has oxidation number $+7$ in $\\ce{MnO4-}$.',
         title: 'Oxidation Number',
-        body: 'Four oxygens at $-2$ make $-8$, and the ion\'s charge is $-1$, so manganese has oxidation number $+7$. A rising oxidation number means oxidation; a falling one means reduction.'
+        body: 'Four oxygens at $-2$ make $-8$, and the ion\'s charge is $-1$, so manganese has oxidation number $+7$. A rising oxidation number means oxidation; a falling one means reduction.',
+        math: {
+          find: 'the oxidation number of manganese in $\\ce{MnO4-}$',
+          steps: [
+            { tex: '\\text{Mn} + 4(-2) = -1', say: 'Set the sum equal to $-1$ because $\\ce{MnO4-}$ carries a $-1$ charge.' },
+            { tex: '\\text{Mn} \\hl{- 8} = -1', say: 'Four oxygen atoms at $-2$ each total $-8$.' },
+            { tex: '\\text{Mn} = -1 \\hl{+ 8} = \\hl{+7}', say: 'Add $8$ to both sides to find manganese\'s oxidation number.' }
+          ]
+        }
       }
     };
   })(),
@@ -430,7 +519,22 @@ export const STAGES = [
     return {
       id: 's7-sort',
       title: 'The Furnace Log',
-      prompt: 'Label each reaction with its reaction type(s): one reaction can have more than one type.',
+      briefing: {
+        speaker: SPEAKER,
+        title: 'More Than One Type',
+        body: 'You now know five reaction types. Because these types describe different features, a single reaction can belong to more than one type at once.',
+        parts: [
+          {
+            title: 'Putting All Five Together',
+            body: 'You have seen synthesis, decomposition, combustion, acid-base, and redox reactions. A lone pure element (like $\\ce{O2}$, $\\ce{Mg}$, or $\\ce{Zn}$) has oxidation number $0$, hydrogen is usually $+1$, and any change in oxidation numbers marks a redox reaction.'
+          },
+          {
+            title: 'Overlapping Labels',
+            body: 'Because the types test different features (joining, splitting, burning in $\\ce{O2}$, $\\ce{H+}$ transfer, or electron transfer), one reaction can fit several types at once.'
+          }
+        ]
+      },
+      prompt: 'Which reaction types describe each equation on the furnace log?',
       widget,
       table: tbl({
         pieces: S7_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
@@ -440,7 +544,7 @@ export const STAGES = [
       hints: [
         'Click a reaction type on the right panel, then click every reaction card that fits it.',
         'Check each equation under all five reaction types: synthesis, decomposition, combustion, acid-base, and redox.',
-        'One reaction can belong to several types at once: for example, joining with oxygen also transfers electrons.'
+        'Test every feature separately, because one equation can satisfy more than one type at the same time.'
       ],
       check(state) {
         const t = state.table;
@@ -472,8 +576,19 @@ export const STAGES = [
       id: 's8-gases',
       title: 'Three Gas Flasks',
       briefing: {
+        speaker: SPEAKER,
         title: 'Testing Unknown Gases',
-        body: 'Test each gas to determine its contents.'
+        body: 'Many reactions release colorless gases. Run all four tests on each flask to see which diagnostic reaction happens.',
+        parts: [
+          {
+            title: 'Colorless Products',
+            body: 'Decomposition, combustion, and reactions with acids often release colorless gases that all look the same inside a flask.'
+          },
+          {
+            title: 'Diagnostic Reactions',
+            body: 'Four tests check each gas: $\\ce{O2}$ relights a glowing wooden splint, $\\ce{H2}$ pops with a lit splint, $\\ce{CO2}$ clouds limewater (a clear calcium solution), and $\\ce{H2O}$ vapor mists cold glass. $\\ce{N2}$ triggers none of those tests.'
+          }
+        ]
       },
       prompt: 'Which gas is in each sample flask?',
       widget,

@@ -95,7 +95,7 @@ export const STAGE_STORY = {
   'q4-structure': { 1: 'See how a molecule\'s shape makes one acid stronger than another.' },
   'q5-salts': { 1: 'Test whether a neutralized waste tank is actually safe.' },
   'q9-titrate': { 1: 'Use a burette and color indicator to measure an unknown acid.' },
-  'q6-titrate': { 1: 'Follow the pH curve as base neutralizes the strong acid tank.' },
+  'q6-titrate': { 1: 'Track the full pH curve as base neutralizes each acid.' },
   'q7-buffer': { 1: 'Build a water mix that holds steady when acid splashes in.' },
   'q8-capacity': { 1: 'Measure how much acid the protected water tank can absorb before failing.' },
 

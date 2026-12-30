@@ -5,18 +5,16 @@
  * moles of each gas, and a scale that marks Q with a needle and K with a line. Eight stages and TWO clicks: that adding a gas which does not
  * react raises the pressure and so shifts the vessel, and that a catalyst gives more product.
  *
- *   1  add H2 to the settled N2 + 3 H2 <-> 2 NH3 vessel       -> the N2 amount falls (the H2 pushed Q below K)
- *   2  squeeze the vessel                                      -> fewer gas molecules at equilibrium
- *   3  PREDICT: argon at a fixed volume                        -> the held model: more gas, more pressure, so it shifts
- *   4  TEST: argon in the vessel at equilibrium                       -> the pressure of every reacting gas, and Q, do not move
- *   5  heat two vessels, each over its energy hill             -> heating speeds the taller climb most, so the uphill one makes more product
- *   6  iron powder in a vessel mixed from N2 and H2            -> the same end, sooner (a catalyst changes the rate, not K)
- *   7  take NH3 out of the vessel at equilibrium                      -> it makes some back but reaches equilibrium with less than before (a product taken out)
- *   8  sort four new changes by which way the vessel shifts    -> a vessel at equilibrium shifts until Q is back on K (Le Chatelier)
+ *   1  add H2 to the settled N2 + 3 H2 <-> 2 NH3 vessel       -> the N2 amount falls (adding H2 lowered Q below K)
+ *   2  compress the vessel                                    -> fewer gas molecules at equilibrium
+ *   3  PREDICT: argon at a fixed volume                       -> the held model: more gas, more pressure, so it shifts
+ *   4  TEST: argon in the vessel at equilibrium               -> the partial pressure of every reacting gas, and Q, do not move
+ *   5  heat two vessels                                       -> only temperature changes K (endo rises, exo falls)
+ *   6  iron powder in a vessel mixed from N2 and H2           -> the same end, sooner (a catalyst changes the rate, not K)
+ *   7  take NH3 out of the vessel at equilibrium              -> it makes some back but reaches equilibrium with less than before
+ *   8  sort four new changes by which way the vessel shifts   -> a vessel at equilibrium shifts until Q is back on K (Le Chatelier)
  *
  * Simulation: ideal gases, K(T) from the van 't Hoff relation with a constant dH, every amount moving at one rate (`engine/eqdata.js`).
- * Every vessel but stage 8's draws its forward and reverse rates (`rates`), the reason it moves: a change makes one rate larger than the
- * other until they meet again. Stages 5 and 6 add the energy hill (`pans-hill.js`): the climb each way, and iron powder's lower top.
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -29,7 +27,6 @@ import { leanStress, leanTotalP } from '../../engine/eqdata.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
-import { hillFixture } from '../../table/kits/pans-hill.js';
 export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
@@ -45,13 +42,13 @@ const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit08/q6-lean';
 
 const GUESS = {
-  more: 'More $\\ce{NH3}$: the extra gas raises the pressure',
-  less: 'Less $\\ce{NH3}$: the extra gas takes up volume',
-  same: 'The same $\\ce{NH3}$: the extra gas changes nothing'
+  more: 'More $\\ce{NH3}$, because the extra gas raises total pressure',
+  less: 'Less $\\ce{NH3}$, because the extra gas takes up volume',
+  same: 'The same $\\ce{NH3}$, because the extra gas changes none of the reacting gases\' pressures'
 };
 const SHORT = { more: 'more $\\ce{NH3}$', less: 'less $\\ce{NH3}$', same: 'the same $\\ce{NH3}$' };
 
-/** N2 + 3 H2 <-> 2 NH3 at 673 K in a litre, from one mole of N2 and three of H2. */
+/** N2 + 3 H2 <-> 2 NH3 at 673 K in a liter, from one mole of N2 and three of H2. */
 const MIX = { N2: 1, H2: 3 };
 const HABER = { rxn: 'haber', mix: MIX, V0: 1, T0: 673, axis: [-7, -1], addSp: 'H2', takeSp: 'NH3', title: 'Vessel: $\\ce{N2 + 3 H2 <=> 2 NH3}$' };
 const NO2 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel 2: $\\ce{N2O4 <=> 2 NO2}$' };
@@ -97,8 +94,17 @@ export const STAGES = [
     title: 'Adding $\\ce{H2}$',
     briefing: {
       speaker: 'Vess',
-      see: 'le-chatelier-bounce',
-      body: 'When a system at equilibrium is disturbed, nature tries to bounce back and undo the change. Add $\\ce{H2}$, pick your prediction, and press "Run".'
+      body: 'Bench 3 showed that a mixture shifts whenever $Q$ does not equal $K$. Predict what happens to $\\ce{N2}$ when extra $\\ce{H2}$ is added, then test it.',
+      parts: [
+        {
+          title: 'Disturbing Equilibrium',
+          body: 'Bench 3 showed that a mixture shifts whenever $Q$ does not equal $K$. Here $\\ce{N2 + 3 H2 <=> 2 NH3}$ is already settled, with $Q = K$ on the scale.'
+        },
+        {
+          title: 'Adding One Reactant',
+          body: 'Because $\\ce{H2}$ sits on the bottom of $Q = \\frac{P_{\\ce{NH3}}^2}{P_{\\ce{N2}} P_{\\ce{H2}}^3}$, adding $\\ce{H2}$ (in moles) changes $Q$. Predict what happens to $\\ce{N2}$, add $\\ce{H2}$, and press "Run".'
+        }
+      ]
     },
     prompt: 'After $\\ce{H2}$ is added to the vessel at equilibrium, what happens to the amount of $\\ce{N2}$?',
     widget,
@@ -109,8 +115,8 @@ export const STAGES = [
       ]
     }, { w: 116, h: 78 }),
     hints: [
-      'Look at $Q$ and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and running the vessel.',
-      'Watch where $Q$ jumps relative to $K$ after $\\ce{H2}$ goes in, then press "Run" to follow the $\\ce{N2}$ line.',
+      'Look at $Q$ and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and pressing "Run".',
+      'Watch where $Q$ jumps relative to $K$ after $\\ce{H2}$ goes in, then follow the $\\ce{N2}$ line.',
       'Compare the $\\ce{N2}$ line after it flattens again with its dashed starting level.'
     ],
     check(state) {
@@ -126,7 +132,7 @@ export const STAGES = [
     reward: {
       log: 'Adding $\\ce{H2}$ made the $\\ce{N2}$ amount fall.',
       title: 'More of One Reactant',
-      body: 'Adding $\\ce{H2}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: using up $\\ce{N2}$: until $Q$ returned to $K$.'
+      body: 'Adding $\\ce{H2}$ made $Q$ smaller than $K$. The vessel then made more $\\ce{NH3}$, which used up $\\ce{N2}$, until $Q$ was equal to $K$ again.'
     }
   },
 
@@ -134,7 +140,21 @@ export const STAGES = [
   {
     id: 's2-squeeze',
     title: 'Compressing the Vessel',
-    prompt: 'After compressing the vessel and letting it reach equilibrium, does it hold more, fewer, or the same gas molecules?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Cutting a gas vessel\'s volume in half doubles the pressure of every gas inside. Because $\\ce{N2 + 3 H2 <=> 2 NH3}$ has 4 gas molecules on the left and 2 on the right, halving the volume changes $Q$.',
+      parts: [
+        {
+          title: 'Another Way to Move $Q$',
+          body: 'Stage 1 moved $Q$ by adding a reactant gas. Compressing the vessel with the piston also changes gas pressures without adding any moles.'
+        },
+        {
+          title: 'Four Gas Molecules vs. Two',
+          body: 'Halving the volume doubles every gas pressure. In $Q = \\frac{P_{\\ce{NH3}}^2}{P_{\\ce{N2}} P_{\\ce{H2}}^3}$, the top changes by $2^2 = 4$ and the bottom by $2 \\times 2^3 = 16$; drag the piston and watch $Q$.'
+        }
+      ]
+    },
+    prompt: 'After compressing the vessel and letting it reach equilibrium, does it hold more, fewer, or the same number of gas molecules?',
     widget,
     table: pansTable({
       fixtures: [
@@ -161,7 +181,7 @@ export const STAGES = [
     reward: {
       log: 'Compressing the vessel left fewer gas molecules.',
       title: 'Less Volume',
-      body: 'Halving the volume dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: four gas molecules became two, lowering the total count.'
+      body: 'Halving the volume dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$. Turning four gas molecules into two lowered the total count.'
     }
   },
 
@@ -170,8 +190,11 @@ export const STAGES = [
     id: 's3-predict',
     title: 'Argon in the Vessel',
     choice: { slot: 'guess', options: ['more', 'less', 'same'] },
-    // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 2 raised pressure by shrinking the volume, which shifted the reaction. Now raise total pressure a different way by adding unreactive argon gas while keeping the volume fixed.'
+    },
     prompt: 'Predict: If argon (an unreactive gas) is added at fixed volume, what happens to the amount of $\\ce{NH3}$?',
     widget,
     table: pansTable({
@@ -180,9 +203,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 48 }, size: { w: 44, h: 16 } }] }
     }, { w: 142, h: 76 }),
     hints: [
-      'Look at the argon gas animation and the fixed volume of the vessel.',
+      'Look at the argon gas animation and notice that the vessel walls stay fixed.',
       'Think about whether adding argon changes the individual pressures of $\\ce{N2}$, $\\ce{H2}$, or $\\ce{NH3}$.',
-      'Decide if an unreactive gas at fixed volume changes the concentrations of the reacting gases.'
+      'Decide if an unreactive gas at fixed volume changes $Q$ for the reacting gases.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess' && !p.hidden);
@@ -204,6 +227,10 @@ export const STAGES = [
   {
     id: 's4-argon',
     title: 'Argon Added',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Each gas in a mixture has its own partial pressure, set only by its moles, the vessel volume, and the temperature. Add argon, press "Run", and watch both total pressure and $Q$.'
+    },
     get prompt() {
       const g = recall(QUEST_KEY);
       return g && SHORT[g] ? `You predicted ${SHORT[g]}. After argon is added, what happens to the amount of $\\ce{NH3}$?` : 'After argon is added, what happens to the amount of $\\ce{NH3}$?';
@@ -216,7 +243,7 @@ export const STAGES = [
       ]
     }, { w: 116, h: 78 }),
     hints: [
-      'Look at $Q$, total pressure, and the $\\ce{NH3}$ line after adding argon and running.',
+      'Look at $Q$, total pressure, and the $\\ce{NH3}$ line after adding argon and pressing "Run".',
       'Compare total pressure, $Q$, and the $\\ce{NH3}$ line before and after adding argon.',
       'Check whether adding argon moved $Q$ off the $K$ line.'
     ],
@@ -236,7 +263,7 @@ export const STAGES = [
       return {
         log: 'Argon left the $\\ce{NH3}$ amount where it was.',
         title: 'A Gas That Does Not React',
-        body: `${verdict}Argon raised total pressure, but the partial pressures of $\\ce{N2}$, $\\ce{H2}$, and $\\ce{NH3}$ did not change: so $Q$ stayed on $K$ and nothing shifted.`
+        body: `${verdict}Argon raised total pressure, but each reacting gas kept the same partial pressure, so $Q$ stayed equal to $K$.`
       };
     }
   },
@@ -245,7 +272,21 @@ export const STAGES = [
   {
     id: 's5-heat',
     title: 'Heating Two Vessels',
-    briefing: 'Heating a vessel changes $K$ itself. Heat both vessels and watch which one makes more product.',
+    briefing: {
+      speaker: 'Vess',
+      body: 'An exothermic reaction releases heat (like $\\ce{NH3}$ forming), while an endothermic reaction absorbs heat (like $\\ce{NO2}$ forming). Heat both vessels and watch how $K$ itself changes.',
+      parts: [
+        {
+          title: 'Heat In or Heat Out',
+          see: 'exo-endo',
+          body: 'An exothermic reaction releases heat as products form ($\\ce{N2 + 3 H2 <=> 2 NH3 + heat}$). An endothermic reaction absorbs heat as products form ($\\ce{N2O4 + heat <=> 2 NO2}$).'
+        },
+        {
+          title: 'Temperature Changes $K$',
+          body: 'Unlike concentration or volume, temperature changes $K$ itself (shown beside temperature in kelvin, K) toward the heat-absorbing side. Heat both vessels and compare $K$ and the product lines.'
+        }
+      ]
+    },
     prompt: 'Which reaction makes more product when it is heated?',
     widget,
     table: pansTable({
@@ -256,9 +297,9 @@ export const STAGES = [
       ]
     }, { w: 146, h: 82 }),
     hints: [
-      'Look at the two rate lines under each vessel just after you heat it, and at the two climbs on its hill.',
-      'Compare how much each direction speeds up with how tall its climb is.',
-      'Heating helps molecules over a tall climb far more than over a short one; find which way each tall climb goes.'
+      'Tap the temperature control on both vessels and press "Run" to watch each product curve.',
+      'Compare the $K$ value and product line in Vessel 1 and Vessel 2 before and after heating.',
+      'Heating favors the direction that absorbs heat (endothermic), so check which reaction absorbs heat going forward.'
     ],
     check(state) {
       const t = state.table;
@@ -273,7 +314,7 @@ export const STAGES = [
     reward: {
       log: 'Heating lowered $K$ in one vessel and raised it in the other.',
       title: 'Only Temperature Changes $K$',
-      body: 'Heating speeds up the taller climb most. For $\\ce{N2O4 <=> 2 NO2}$ that climb is forward and uphill (it absorbs heat), so heating makes more $\\ce{NO2}$ and raises $K$; for $\\ce{NH3}$ it is backward.'
+      body: 'Heating raised $K$ for $\\ce{N2O4 <=> 2 NO2}$ because its forward step absorbs heat, making more $\\ce{NO2}$. It lowered $K$ for the $\\ce{NH3}$ reaction, which releases heat going forward.'
     }
   },
 
@@ -281,6 +322,20 @@ export const STAGES = [
   {
     id: 's6-powder',
     title: 'Iron Powder',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Industry makes $\\ce{NH3}$ over solid iron powder. Run both identical vessels until they flatten to see whether iron powder changes the final $\\ce{NH3}$ amount or only the time to reach it.',
+      parts: [
+        {
+          title: 'Same Start, With Iron Powder',
+          body: 'Stage 5 showed temperature can change $K$ and shift the final amounts. Does adding solid iron powder change how much $\\ce{NH3}$ forms at equilibrium, or only how fast?'
+        },
+        {
+          title: 'Compare Both Vessels',
+          body: 'Vessel 1 and Vessel 2 hold the exact same $\\ce{N2}$ and $\\ce{H2}$ at the same temperature. Keep pressing "Run" on both until both graphs flatten, then compare.'
+        }
+      ]
+    },
     prompt: 'What does adding iron powder change?',
     widget,
     table: pansTable({
@@ -292,7 +347,7 @@ export const STAGES = [
     }, { w: 146, h: 92 }),
     hints: [
       'Look at both the final $\\ce{NH3}$ levels and the times to equilibrium on Vessel 1 and Vessel 2.',
-      'Compare the final $\\ce{NH3}$ amounts and how many seconds each vessel took to reach equilibrium.',
+      'Compare the final $\\ce{NH3}$ amounts and how many seconds each vessel took to settle.',
       'See whether the iron powder changed where the lines ended or only how fast they got there.'
     ],
     check(state) {
@@ -310,7 +365,7 @@ export const STAGES = [
     reward: {
       log: 'The iron powder gave the same amounts, sooner.',
       title: 'A Catalyst',
-      body: 'Both vessels reached the same amounts. Iron powder is a catalyst: it lowers the hilltop by the same energy from both sides, so both directions speed up alike, changing how soon but not where.'
+      body: 'Both vessels reached the same $\\ce{NH3}$ amount, but Vessel 2 got there five times faster. Iron powder is a catalyst: it speeds up both directions equally without changing $K$.'
     }
   },
 
@@ -318,6 +373,20 @@ export const STAGES = [
   {
     id: 's7-take',
     title: 'Taking $\\ce{NH3}$ Out',
+    briefing: {
+      speaker: 'Vess',
+      body: 'In Stage 1, adding a reactant lowered $Q$ below $K$. Removing a product ($\\ce{NH3}$) also lowers $Q$ below $K$, so test whether the vessel replaces all the removed $\\ce{NH3}$ or only part of it.',
+      parts: [
+        {
+          title: 'Removing a Product',
+          body: 'In Stage 1, adding reactant made $Q$ smaller than $K$. Removing a product ($\\ce{NH3}$) from the top of $Q$ also changes $Q$ relative to $K$.'
+        },
+        {
+          title: 'Does It Replace Everything?',
+          body: 'Tap "take out $\\ce{NH3}$" and press "Run". Compare the new settled $\\ce{NH3}$ line with its dashed starting level to see if all of it comes back.'
+        }
+      ]
+    },
     prompt: 'After removing some $\\ce{NH3}$, how does the new equilibrium amount of $\\ce{NH3}$ compare with before?',
     widget,
     table: pansTable({
@@ -327,7 +396,7 @@ export const STAGES = [
       ]
     }, { w: 116, h: 78 }),
     hints: [
-      'Look at the $\\ce{NH3}$ line relative to its dashed level after removing $\\ce{NH3}$ and running.',
+      'Look at the $\\ce{NH3}$ line relative to its dashed level after removing $\\ce{NH3}$ and pressing "Run".',
       'Compare the equilibrium $\\ce{NH3}$ line against its dashed level from before, and watch $Q$ against $K$.',
       'Notice whether the vessel replaces all the removed $\\ce{NH3}$ or only part of it.'
     ],
@@ -344,7 +413,7 @@ export const STAGES = [
     reward: {
       log: 'Taking $\\ce{NH3}$ out left the vessel at equilibrium with less $\\ce{NH3}$ than before.',
       title: 'Taking a Product Out',
-      body: 'Removing $\\ce{NH3}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: though less than was removed. Continuously draining product keeps a reaction making more.'
+      body: 'Removing $\\ce{NH3}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$, though less than was removed. Draining product continuously keeps a reaction making more.'
     }
   },
 
@@ -352,6 +421,21 @@ export const STAGES = [
   {
     id: 's8-shift',
     title: 'Which Way Will It Shift?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Whenever a disturbance moves $Q$ off $K$, the reaction shifts to restore $Q = K$. That rule is Le Chatelier\'s principle; now sort these four new disturbances for $\\ce{N2 + 3 H2 <=> 2 NH3}$.',
+      parts: [
+        {
+          title: 'One Rule for Every Disturbance',
+          see: 'le-chatelier-bounce',
+          body: 'In Stages 1 to 7, every shift happened because a disturbance moved $Q$ away from $K$ (or changed $K$ itself). That rule is called Le Chatelier\'s principle.'
+        },
+        {
+          title: 'Sorting Four New Changes',
+          body: 'For each change card, check how it changes $Q$ compared to $K$ for $\\ce{N2 + 3 H2 <=> 2 NH3}$ (4 gas molecules on the left, 2 on the right). Sort all four cards into trays.'
+        }
+      ]
+    },
     prompt: 'Sort each change by how it shifts the vessel at equilibrium.',
     widget,
     table: pansTable({
@@ -375,7 +459,7 @@ export const STAGES = [
     hints: [
       'Look at the reaction $\\ce{N2 + 3 H2 <=> 2 NH3}$ and the $Q/K$ scale on the vessel.',
       'For each change, check whether $Q$ drops below $K$, rises above $K$, or stays equal to $K$.',
-      'Use $\\ce{N2 + 3 H2 <=> 2 NH3}$ (4 gas molecules $\\to$ 2) to see which way each change shifts $Q$.'
+      'Use $\\ce{N2 + 3 H2 <=> 2 NH3}$ (4 gas molecules $\\to$ 2) to decide which direction brings $Q$ back to $K$.'
     ],
     check(state) {
       const t = state.table;
@@ -385,12 +469,12 @@ export const STAGES = [
       if (!wrong) return { ok: true };
       const idx = PICKS.indexOf(wrong);
       const { res } = pickKind(f, idx);
-      return { ok: false, msg: `After "${wrong.label}", $Q = ${fmtQ(res.post.Q)}$ vs $K = ${fmtQ(res.post.K)}$: check which direction brings $Q$ back to $K$.` };
+      return { ok: false, msg: `After "${wrong.label}", $Q = ${fmtQ(res.post.Q).replace('e−', ' \\times 10^{-').replace(/e(-?\d+)$/, ' \\times 10^{$1}')}${/e/.test(fmtQ(res.post.Q)) ? '}' : ''}$ vs $K = ${fmtQ(res.post.K).replace('e−', ' \\times 10^{-').replace(/e(-?\d+)$/, ' \\times 10^{$1}')}${/e/.test(fmtQ(res.post.K)) ? '}' : ''}$, so check which direction brings $Q$ back to $K$.` };
     },
     reward: {
       log: 'The four changes were sorted by which way the vessel shifts.',
       title: "Le Chatelier's Principle",
-      body: 'Whenever a disturbance moves $Q$ off $K$, the reaction shifts to bring $Q$ back. That is Le Chatelier\'s principle: a system at equilibrium shifts to counter a disturbance.'
+      body: 'Each disturbance that moved $Q$ off $K$ caused a shift to bring $Q$ back to $K$. That is Le Chatelier\'s principle.'
     }
   }
 ];
@@ -398,7 +482,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: "Le Chatelier's Principle",
-  body: 'A change that moves $Q$ off $K$ makes a vessel at equilibrium shift until $Q$ is back on $K$; only a change of temperature moves $K$.'
+  body: 'A change that moves $Q$ off $K$ makes a vessel shift until $Q = K$ again. Only temperature changes $K$.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

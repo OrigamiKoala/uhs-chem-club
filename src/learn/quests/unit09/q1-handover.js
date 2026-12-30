@@ -103,6 +103,18 @@ export const STAGES = [
     title: 'Where the Hydrogen Goes',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Atoms and Ions',
+          see: 'ions-form',
+          body: 'An atom has equal numbers of positive protons and negative electrons, so its charge is 0. A hydrogen atom has just 1 proton and 1 electron, so losing its electron leaves a bare proton ($\\ce{H+}$).'
+        },
+        {
+          title: 'Formulas, Concentration, and Water',
+          see: 'hydronium',
+          body: 'Formulas list the atoms in a molecule: $\\ce{HCl}$ is hydrogen bonded to chlorine, and $\\ce{H2O}$ is water (the subscript 2 means 2 hydrogens). Concentration is written in $\\text{M}$ (moles per liter), and a proton donor is called an acid.'
+        }
+      ],
       body: 'A hydrogen atom without its electron is a single proton, written $\\ce{H+}$. Watch where the white hydrogen goes when $\\ce{HCl}$ is added to water.'
     },
     prompt: 'When $\\ce{HCl}$ is added to water, which particle holds the proton ($\\ce{H+}$) afterwards?',
@@ -139,8 +151,8 @@ export const STAGES = [
       math: {
         find: 'the equation for what you just watched',
         steps: [
-          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'One $\\ce{HCl}$ donates its proton to one water: water becomes $\\ce{H3O+}$ and chlorine is left as $\\ce{Cl-}$.' },
-          { tex: '\\hl{\\ce{HCl -> H+ + Cl-}}', say: 'Chemists often leave the water out and write the proton as $\\ce{H+}$. It means the same reaction: in water, $\\ce{H+}$ is always riding on a water molecule as $\\ce{H3O+}$.' }
+          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'One $\\ce{HCl}$ donates its proton to one water molecule, so water becomes $\\ce{H3O+}$ and chlorine is left as $\\ce{Cl-}$.' },
+          { tex: '\\hl{\\ce{HCl -> H+ + Cl-}}', say: 'Chemists often leave the water out and write the proton as $\\ce{H+}$. It means the same reaction, because in water $\\ce{H+}$ always rides on a water molecule as $\\ce{H3O+}$.' }
         ]
       }
     }
@@ -152,7 +164,16 @@ export const STAGES = [
     title: 'Ammonia in Water',
     choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give'] },
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Bases Without $\\ce{OH}$',
+          body: 'In Stage 1, $\\ce{HCl}$ donated a proton to water, turning $\\ce{H2O}$ into hydronium ($\\ce{H3O+}$). A substance that accepts a proton is a base; many bases contain hydroxide ($\\ce{OH-}$), but ammonia ($\\ce{NH3}$, nitrogen with 3 hydrogens) has no $\\ce{OH}$ at all.'
+        }
+      ],
+      body: 'Many bases contain hydroxide ($\\ce{OH-}$), but ammonia ($\\ce{NH3}$) has no $\\ce{OH}$ in its formula. Predict how $\\ce{NH3}$ behaves when mixed with water.'
+    },
     prompt: 'Predict: When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is added to water, what will it do?',
     widget,
     table: phTable({
@@ -188,6 +209,16 @@ export const STAGES = [
   {
     id: 's3-nh3',
     title: 'Ammonia Acts',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Testing Ammonia',
+          body: 'Mix ammonia with water and watch where water’s white hydrogens go. Notice whether all four ammonia molecules change or only some of them.'
+        }
+      ],
+      body: 'Mix ammonia with water and watch where water’s white hydrogens go.'
+    },
     get prompt() { return guessLine('When ammonia meets water, which particle gives up a proton and which takes it?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
@@ -224,9 +255,9 @@ export const STAGES = [
         math: {
           find: 'the equation for what you just watched',
           steps: [
-            { tex: '\\ce{NH3 + H2O <=> NH4+ + OH-}', say: 'Water donates one proton to ammonia: ammonia becomes $\\ce{NH4+}$ and the water is left as $\\ce{OH-}$.' },
+            { tex: '\\ce{NH3 + H2O <=> NH4+ + OH-}', say: 'Water donates one proton to ammonia, so ammonia becomes $\\ce{NH4+}$ and the water is left as $\\ce{OH-}$.' },
             { tex: '\\ce{H2O} - \\ce{H+} = \\hl{\\ce{OH-}}', say: 'The $\\ce{OH-}$ is what is left of a water after it gives up a proton. Ammonia has no $\\ce{OH-}$ of its own, yet it still makes the water basic.' },
-            { tex: '\\hl{\\ce{<=>}}', say: 'The double arrow means the proton can go back, so only some ammonia molecules hold one at any moment, as the particle view showed.' }
+            { tex: '\\hl{\\ce{<=>}}', say: 'The double arrow means the reaction runs both ways, so only some ammonia molecules hold a proton at any moment, as the particle view showed.' }
           ]
         }
       };
@@ -239,7 +270,17 @@ export const STAGES = [
     title: 'What Is Left',
     briefing: {
       speaker: 'Vess',
-      see: 'hydronium',
+      parts: [
+        {
+          title: 'What Remains',
+          body: 'In Stages 1 and 3, donating a proton turned $\\ce{HCl}$ into $\\ce{Cl-}$ and $\\ce{H2O}$ into $\\ce{OH-}$. What is left of an acid after it donates a proton is its conjugate base.'
+        },
+        {
+          title: 'The One-Proton Rule',
+          see: 'hydronium',
+          body: 'Removing $\\ce{H+}$ takes away one H and lowers the charge by 1 (for example, $\\ce{HCl}$ leaves $\\ce{Cl-}$). Notice that $\\ce{NH3}$ usually accepts a proton, but in extreme cases it can donate one too.'
+        }
+      ],
       body: 'What is left of an acid after it donates a proton is its conjugate base. The two differ by one proton ($\\ce{H+}$).'
     },
     prompt: 'Match each acid on the left to its conjugate base on the right.',
@@ -265,7 +306,7 @@ export const STAGES = [
       S4_ACIDS.forEach((a, i) => {
         const c = pieceIn(state.table, `p${i}`);
         if (!c) { empty++; return; }
-        if (!isConjugate(a, c.label)) bad.push(`${describe(c.label)}, while ${describe(a)}. A conjugate base has one fewer hydrogen and a charge 1 lower.`);
+        if (!isConjugate(a, c.label)) bad.push(`${describe(c.label)}, while ${describe(a)}. A conjugate base has one fewer hydrogen and a charge 1 lower than its acid.`);
       });
       if (empty === S4_ACIDS.length) return { ok: false, notYet: true, msg: 'Place a formula card beside each acid.' };
       if (bad.length) return { ok: false, msg: bad[0] };
@@ -279,9 +320,9 @@ export const STAGES = [
       math: {
         find: 'each conjugate base from its acid',
         steps: [
-          { tex: '\\ce{HNO3} - \\ce{H+} = \\ce{NO3-}', say: 'A proton carries one hydrogen and a charge of $+1$. Taking it away removes one H and lowers the charge by 1: from 0 to $-1$.' },
-          { tex: '\\ce{NH4+} - \\ce{H+} = \\hl{\\ce{NH3}}', say: 'The same rule from a charge of $+1$: one fewer H, and the charge falls to 0.' },
-          { tex: '\\ce{HCN} - \\ce{H+} = \\hl{\\ce{CN-}}', say: 'Every pair on the board follows it, so the base always has one fewer H and one less charge than its acid.' }
+          { tex: '\\ce{HNO3} - \\ce{H+} = \\ce{NO3-}', say: 'Taking away one proton removes one H and lowers the charge by 1, from 0 to $-1$.' },
+          { tex: '\\ce{NH4+} - \\ce{H+} = \\hl{\\ce{NH3}}', say: 'Applying the same rule from a charge of $+1$ gives one fewer H and drops the charge to 0.' },
+          { tex: '\\ce{HCN} - \\ce{H+} = \\hl{\\ce{CN-}}', say: 'Every pair follows the same rule, so the conjugate base always has one fewer H and one less charge.' }
         ]
       }
     }
@@ -292,6 +333,16 @@ export const STAGES = [
     id: 's5-both',
     title: 'Acting Both Ways',
     choice: { slot: 'both', options: ['c-HNOu8323', 'c-NHu8323', 'c-Hu8322O', 'c-NOu8323u8315', 'c-NHu8324u8314'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Two Roles',
+          body: 'Earlier, $\\ce{HCl}$ acted as an acid (proton donor) and $\\ce{NH3}$ as a base (proton acceptor). Mix nitric acid ($\\ce{HNO3}$) and ammonia ($\\ce{NH3}$) below to see whether any substance plays both roles.'
+        }
+      ],
+      body: 'Earlier, $\\ce{HCl}$ donated a proton and $\\ce{NH3}$ accepted one. Mix both solutions to see whether one substance acts as both acid and base.'
+    },
     prompt: 'Which substance acts as an acid in one solution and as a base in the other?',
     widget,
     table: (() => {
@@ -330,8 +381,8 @@ export const STAGES = [
       math: {
         find: 'water’s role in each solution',
         steps: [
-          { tex: '\\ce{HNO3 + H2O -> NO3- + H3O+}', say: 'With nitric acid, water gains a proton and becomes $\\ce{H3O+}$: here water is the base.' },
-          { tex: '\\hl{\\ce{NH3 + H2O <=> NH4+ + OH-}}', say: 'With ammonia, water loses a proton and becomes $\\ce{OH-}$: here water is the acid.' }
+          { tex: '\\ce{HNO3 + H2O -> NO3- + H3O+}', say: 'With nitric acid, water gains a proton and becomes $\\ce{H3O+}$, so water acts as a base.' },
+          { tex: '\\hl{\\ce{NH3 + H2O <=> NH4+ + OH-}}', say: 'With ammonia, water loses a proton and becomes $\\ce{OH-}$, so water acts as an acid.' }
         ]
       }
     }
@@ -343,7 +394,23 @@ export const STAGES = [
     title: 'Ions in Pure Water',
     briefing: {
       speaker: 'Vess',
-      body: 'Pure water holds small amounts of $\\ce{H3O+}$ and $\\ce{OH-}$ from autoionization, when one water molecule donates a proton to another. The board compares pure water with acidic and basic solutions.'
+      parts: [
+        {
+          title: 'Water Reacts With Itself',
+          see: 'dynamic-eq',
+          body: 'One water molecule occasionally donates a proton to another ($\\ce{2H2O <=> H3O+ + OH-}$), called autoionization. The double arrow ($\\ce{<=>}$) means the reaction runs both ways at the same rate (equilibrium), keeping the ion amounts steady.'
+        },
+        {
+          title: 'Molarity and Powers of Ten',
+          see: 'sci-notation',
+          body: 'Square brackets like $[\\ce{H3O+}]$ mean concentration in moles per liter ($\\text{M}$). Tiny amounts use negative powers of ten: $1.0 \\times 10^{-7}\\text{ M}$ is one ten-millionth of a mole per liter, and multiplying powers adds their exponents.'
+        },
+        {
+          title: 'Finding the Constant',
+          body: 'The board compares pure water with acidic and basic solutions. Arrange the cards on the top or bottom to find an expression that reads the same across all three.'
+        }
+      ],
+      body: 'Pure water holds small amounts of $\\ce{H3O+}$ and $\\ce{OH-}$ from autoionization, when one water molecule donates a proton to another. Arrange the cards to find what stays constant across pure, acidic, and basic water.'
     },
     prompt: 'Arrange the two cards on the board to get the same number for all three solutions.',
     widget,
@@ -378,13 +445,13 @@ export const STAGES = [
         body: `$[\\ce{H3O+}][\\ce{OH-}] = ${sciTex(KW25, 2)}$ in every solution at 25 °C. That constant is $K_w$, and in pure water each ion is $${sciTex(v.h, 2)}\\text{ mol/L}$.`,
         math: {
           find: 'where $K_w$ comes from',
-          key: [['K', 'the equilibrium constant you met in Teeter'], ['K_w', 'that constant for water ionizing itself']],
+          key: [['K', 'the fixed equilibrium ratio of products over reactants'], ['K_w', 'that constant for water ionizing itself']],
           steps: [
-            { tex: '\\ce{2H2O <=> H3O+ + OH-}', say: 'This is the reaction in the close-up: one water donates a proton to another.' },
-            { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{OH-}]}{[\\ce{H2O}]^2}}', say: 'Write its equilibrium constant as you would for any reaction: products over reactants.' },
-            { tex: 'K_w = \\hl{[\\ce{H3O+}][\\ce{OH-}]}', say: 'Water is the liquid everything sits in, and pure liquids are left out of $K$, so only the two ions remain.' },
-            { tex: '(1.0 \\times 10^{-7})(1.0 \\times 10^{-7}) = \\hl{1.0 \\times 10^{-14}}', say: 'In pure water the two ions come in pairs, so each is $1.0 \\times 10^{-7}\\text{ mol/L}$.' },
-            { tex: '(1.0 \\times 10^{-3})(1.0 \\times 10^{-11}) = \\hl{1.0 \\times 10^{-14}}', say: 'Add acid and $[\\ce{H3O+}]$ rises, so $[\\ce{OH-}]$ must fall by the same factor to keep the product fixed.' }
+            { tex: '\\ce{2H2O <=> H3O+ + OH-}', say: 'One water molecule donates a proton to another, forming one $\\ce{H3O+}$ and one $\\ce{OH-}$.' },
+            { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{OH-}]}{[\\ce{H2O}]^2}}', say: 'At equilibrium, a fixed ratio of products over reactants stays constant in every solution at the same temperature.' },
+            { tex: 'K_w = \\hl{[\\ce{H3O+}][\\ce{OH-}]}', say: 'Water is the liquid everything sits in, so its concentration barely changes and is left out of the constant.' },
+            { tex: '(1.0 \\times 10^{-7})(1.0 \\times 10^{-7}) = \\hl{1.0 \\times 10^{-14}}', say: 'In pure water the two ions form in pairs, so each is $1.0 \\times 10^{-7}\\text{ mol/L}$.' },
+            { tex: '(1.0 \\times 10^{-3})(1.0 \\times 10^{-11}) = \\hl{1.0 \\times 10^{-14}}', say: 'When acid raises $[\\ce{H3O+}]$, $[\\ce{OH-}]$ must fall by the same factor so their product stays fixed.' }
           ]
         }
       };
@@ -398,12 +465,22 @@ export const STAGES = [
     choice: { slot: 'verdict', options: ['v-proton', 'v-pair', 'v-nothing'] },
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Shared and Unshared Electron Pairs',
+          body: 'Bonds are formed by shared pairs of electrons. When ammonia ($\\ce{NH3}$) accepted a proton in Stage 3, its unshared electron pair (a lone pair) bonded to the $\\ce{H+}$.'
+        },
+        {
+          title: 'Mixing $\\ce{BF3}$ and $\\ce{NH3}$',
+          body: 'Mix boron trifluoride ($\\ce{BF3}$) with ammonia ($\\ce{NH3}$) and compare where both the hydrogens and the gold lone pair end up.'
+        }
+      ],
       body: 'Not every acid–base reaction moves a proton. Watch the gold lone pair (unshared electron pair) on $\\ce{NH3}$ when you mix them.'
     },
     prompt: 'When $\\ce{BF3}$ gas is mixed with ammonia ($\\ce{NH3}$), what moves between the two particles?',
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 62, y: 36 }, { scene: 'lewis', label: 'Particle view', w: 116, window: 54, mark: 'pair', runLabel: 'Mix BF₃ with NH₃' });
+      const w = pourFixture('win', { x: 62, y: 36 }, { scene: 'lewis', label: 'Particle view', w: 116, window: 54, mark: 'pair', runLabel: 'Mix' });
       return phTable({
         pieces: [
           tag('v-proton', 'A proton', { x: 24, y: 20 }),
@@ -431,12 +508,12 @@ export const STAGES = [
     reward: {
       log: '$\\ce{BF3}$ accepted a lone pair from $\\ce{NH3}$; no proton moved.',
       title: 'Lewis Acid and Base',
-      body: 'Nitrogen shared its lone pair with boron. A substance that accepts an electron pair is a Lewis acid; one that donates it is a Lewis base.',
+      body: 'Nitrogen shared its lone pair with boron. A substance that accepts an electron pair is a Lewis acid, and one that donates it is a Lewis base.',
       math: {
         find: 'the equation for what you just watched',
         steps: [
-          { tex: '\\ce{BF3 + NH3 -> F3B-NH3}', say: 'The two molecules join into one. The new bond between N and B is made from nitrogen’s lone pair, and every hydrogen stays where it was.' },
-          { tex: '\\hl{\\ce{H+}\\ \\text{accepts a pair from}\\ \\ce{NH3}}', say: 'A proton landing on ammonia does the same thing: it bonds to that same lone pair. So every Brønsted–Lowry base is also a Lewis base.' }
+          { tex: '\\ce{BF3 + NH3 -> F3B-NH3}', say: 'The two molecules join into one. The new bond between N and B comes from nitrogen’s lone pair, and every hydrogen stays where it was.' },
+          { tex: '\\hl{\\ce{H+}\\ \\text{accepts a pair from}\\ \\ce{NH3}}', say: 'A proton landing on ammonia bonds to that same lone pair, so every Brønsted–Lowry base is also a Lewis base.' }
         ]
       }
     }

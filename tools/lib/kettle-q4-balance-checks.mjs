@@ -31,6 +31,7 @@ export async function check() {
     ['H2 + O2 -> H2O', [2, 1, 2]],
     ['Fe2O3 + CO -> Fe + CO2', [1, 3, 2, 3]],
     ['C3H8 + O2 -> CO2 + H2O', [1, 5, 3, 4]],
+    ['Fe + O2 -> Fe2O3', [4, 3, 2]],
     ['Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O', [3, 2, 1, 6]],
     ['P4 + O2 -> P2O5', [1, 5, 2]],
     ['Na + H2O -> NaOH + H2', [2, 2, 2, 1]]
@@ -79,7 +80,7 @@ export async function check() {
     walk(0, []);
     return n;
   };
-  for (const [e, expect] of [['C3H8 + O2 -> CO2 + H2O', 1], ['Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O', 1], ['Fe2O3 + CO -> Fe + CO2', 2]]) {
+  for (const [e, expect] of [['C3H8 + O2 -> CO2 + H2O', 1], ['Fe + O2 -> Fe2O3', 1], ['Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O', 1], ['Fe2O3 + CO -> Fe + CO2', 2]]) {
     const nl = R.parseEquation(e).lhs.length;
     const nd = R.parseEquation(e).lhs.length + R.parseEquation(e).rhs.length;
     const n = sets(nd, 6, c => D.boardPlan(e, { coefs: c }).balanced);
@@ -91,7 +92,7 @@ export async function check() {
   const stage1 = stage(0).table;
   const tally = stage1.fixtures.find(f => f.kind === 'eqtally');
   if (tally.dials.before.value === 2 || tally.dials.after.value === 1) bad.push('stage 1: a tally dial starts at the answer');
-  const withLedger = [0, 6, 9];
+  const withLedger = [0, 6, 10];
   withLedger.forEach(i => { if (stage(i).table.fixtures.some(f => f.kind === 'eqledger')) bad.push(`stage ${i + 1}: a ledger is printed where the player is to count`); });
   const startDials = (i, want) => {
     const f = stage(i).table.fixtures.find(x => x.kind === 'eqboard');
@@ -100,9 +101,10 @@ export async function check() {
   };
   if (startDials(5, [1, 3, 2, 3])) bad.push('stage 6: the dials start at the answer');
   if (startDials(7, [1, 5, 3, 4])) bad.push('stage 8: the dials start at the answer');
-  if (startDials(8, [3, 2, 1, 6])) bad.push('stage 9: the dials start at the answer');
-  const fm = stage(9).table.fixtures.find(f => f.kind === 'eqformula');
-  if (Object.values(fm.dials).some(d => d.value !== 0)) bad.push('stage 10: a formula dial starts above 0');
+  if (startDials(8, [4, 3, 2])) bad.push('stage 9: the dials start at the answer');
+  if (startDials(9, [3, 2, 1, 6])) bad.push('stage 10: the dials start at the answer');
+  const fm = stage(10).table.fixtures.find(f => f.kind === 'eqformula');
+  if (Object.values(fm.dials).some(d => d.value !== 0)) bad.push('stage 11: a formula dial starts above 0');
 
   // What is painted on a bench at the start does not carry the answer.
   try {
@@ -116,16 +118,16 @@ export async function check() {
       drawTable(ctx, 667, 375, t, { shown: Object.fromEntries(Object.values(t.pieces).map(p => [p.id, p.at])) });
       return ctx.stats.text.join(' | ');
     };
-    const t10 = textOf(9);
-    if (/P₂O₅|P2O5/.test(t10)) bad.push('stage 10: the bench prints the sealed formula');
-    if (!/\?/.test(t10)) bad.push('stage 10: the sealed bags are not marked');
+    const t11 = textOf(10);
+    if (/P₂O₅|P2O5/.test(t11)) bad.push('stage 11: the bench prints the sealed formula');
+    if (!/\?/.test(t11)) bad.push('stage 11: the sealed bags are not marked');
     if (/3 CO/.test(textOf(5))) bad.push('stage 6: the bench prints the answer 3 CO');
     if (textOf(6).split(' | ').some(seg => /\S\((s|l|g|aq)\)/.test(seg))) bad.push('stage 7: a state is printed before a tile is laid');
     if (/coefficient/i.test(textOf(0))) bad.push('stage 1: the bench uses a word it has not earned');
-    if (/\(rings?\)/i.test(textOf(8))) bad.push('stage 9: the ledger uses "(ring)" instead of polyatomic ion');
+    if (/\(rings?\)/i.test(textOf(9))) bad.push('stage 10: the ledger uses "(ring)" instead of polyatomic ion');
     // Raising Ca3(PO4)2 and other coefficients all the way to 6 must paint without throwing.
-    const t9Max = run(8, [dial('bd', 'c0', 6), dial('bd', 'c1', 6), dial('bd', 'c2', 6), dial('bd', 'c3', 6)]).table;
-    drawTable(makeCtx(667, 375), 667, 375, t9Max, { shown: {} });
+    const t10Max = run(9, [dial('bd', 'c0', 6), dial('bd', 'c1', 6), dial('bd', 'c2', 6), dial('bd', 'c3', 6)]).table;
+    drawTable(makeCtx(667, 375), 667, 375, t10Max, { shown: {} });
   } catch (e) {
     bad.push(`could not draw the benches in Node (${e.message})`);
   }
@@ -139,10 +141,12 @@ export async function check() {
   // 6. The window draws what the board says (counts of molecules are the coefficients).
   const w3 = K.windowRead(run(2, q.SOLUTIONS[2]).table, 'win');
   if (!same(w3.before.map(g => [g.f, g.n]), [['H2', 2], ['O2', 1]]) || !same(w3.after.map(g => [g.f, g.n]), [['H2O', 2]])) bad.push(`stage 3: the window draws ${JSON.stringify([w3.before, w3.after])} for 2 H2 + O2 -> 2 H2O`);
-  const w10 = K.windowRead(run(9, []).table, 'win');
-  if (!w10.after[0].sealed || w10.after[0].n !== 2 || !same(w10.before.map(g => [g.f, g.n]), [['P4', 1], ['O2', 5]])) bad.push('stage 10: the window does not show 1 P4 and 5 O2 before and 2 sealed bags after');
+  const w11 = K.windowRead(run(10, []).table, 'win');
+  if (!w11.after[0].sealed || w11.after[0].n !== 2 || !same(w11.before.map(g => [g.f, g.n]), [['P4', 1], ['O2', 5]])) bad.push('stage 11: the window does not show 1 P4 and 5 O2 before and 2 sealed bags after');
   const l9 = K.ledgerRead(run(8, q.SOLUTIONS[8]).table, 'led').rows.map(r => `${r.el}:${r.left}:${r.right}`).join(',');
-  if (l9 !== 'Ca:3:3,H:6:6,OH:6:6,PO4:2:2') bad.push(`stage 9: the ledger prints ${l9} for the answer`);
+  if (l9 !== 'Fe:4:4,O:6:6') bad.push(`stage 9: the ledger prints ${l9} for the answer`);
+  const l10 = K.ledgerRead(run(9, q.SOLUTIONS[9]).table, 'led').rows.map(r => `${r.el}:${r.left}:${r.right}`).join(',');
+  if (l10 !== 'Ca:3:3,H:6:6,OH:6:6,PO4:2:2') bad.push(`stage 10: the ledger prints ${l10} for the answer`);
   const l8 = K.ledgerRead(run(7, q.SOLUTIONS[7]).table, 'led').rows.map(r => `${r.el}:${r.left}:${r.right}`).join(',');
   if (l8 !== 'C:3:3,H:8:8,O:10:10') bad.push(`stage 8: the ledger prints ${l8} for the answer`);
   const l3 = K.ledgerRead(run(2, []).table, 'led').rows.map(r => `${r.el}:${r.left}:${r.right}`).join(',');
@@ -168,10 +172,12 @@ export async function check() {
   if (/\(s\)|locked in rows/.test(m7)) bad.push(`stage 7: the refusal carries the substance's real state ("${m7}")`);
   const m8 = stage(7).check(run(7, q.MISSES[7])).msg;
   if (/5 O₂ → 3/.test(m8)) bad.push('stage 8: the refusal carries the answer');
-  const m10 = stage(9).check(run(9, q.MISSES[9])).msg;
-  if (/P₂O₅|2 P and 5 O/.test(m10)) bad.push(`stage 10: the refusal carries the answer ("${m10}")`);
+  const m9 = stage(8).check(run(8, q.MISSES[8])).msg;
+  if (/4 Fe \+ 3 O₂/.test(m9)) bad.push(`stage 9: the refusal carries the answer ("${m9}")`);
+  const m11 = stage(10).check(run(10, q.MISSES[10])).msg;
+  if (/P₂O₅|2 P and 5 O/.test(m11)) bad.push(`stage 11: the refusal carries the answer ("${m11}")`);
   // The sealed answer is accepted in any dial order and rejects P4O5.
-  if (!stage(9).check(run(9, [dial('fm', 'el_O', 5), dial('fm', 'el_P', 2)])).ok) bad.push('stage 10: P2O5 is refused when the dials are turned in the other order');
+  if (!stage(10).check(run(10, [dial('fm', 'el_O', 5), dial('fm', 'el_P', 2)])).ok) bad.push('stage 11: P2O5 is refused when the dials are turned in the other order');
 
   // 9. The story scene uses the numbers the planner finds.
   if (!same(D.smallestCoefs('Fe2O3 + CO -> Fe + CO2'), [1, 3, 2, 3])) bad.push('the story scene counts toward 1, 3, 2, 3');

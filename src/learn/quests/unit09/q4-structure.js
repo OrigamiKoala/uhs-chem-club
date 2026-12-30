@@ -47,7 +47,7 @@ const STRONG = 'Strongest acid';
 const S2 = [['hf', ['smallest F atom']], ['hcl', ['medium Cl atom']], ['hbr', ['largest Br atom']]];
 const S3 = [['ch4', ['EN of C: 2.55']], ['nh3', ['EN of N: 3.04']], ['h2o', ['EN of O: 3.44']], ['hf', ['EN of F: 3.98']]];
 const S4 = [['hclo', []], ['hclo2', []], ['hclo3', []], ['hclo4', []]];
-const S5 = [['ethanol', ['no C=O']], ['acetic', ['has C=O']], ['formic', ['has C=O']]];
+const S5 = [['ethanol', ['ethanol, no C=O']], ['acetic', ['acetic acid, C=O']], ['formic', ['formic acid, C=O']]];
 const S6 = [['hcl', 'left by HCl'], ['hf', 'left by HF'], ['hclo', 'left by HClO'], ['h2o', 'left by H₂O']];
 const S7 = [
   { id: 'x1', label: 'A', acid: 'acetic', rows: [] },
@@ -128,7 +128,21 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Which Is Strongest?',
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Why Some Acids Are Stronger',
+          see: 'atomic-radius',
+          body: 'On Bench 3, $\\ce{HCl}$ ionized completely while $\\ce{HF}$ and acetic acid ionized only partly. Next, we look inside each molecule to see what makes it give up $\\ce{H+}$ more easily.'
+        },
+        {
+          title: 'The Halogen Column',
+          body: 'Fluorine ($\\ce{F}$), chlorine ($\\ce{Cl}$), and bromine ($\\ce{Br}$) are halogens—elements in one column of the periodic table, so $\\ce{HF}$, $\\ce{HCl}$, and $\\ce{HBr}$ are hydrogen halides. Atoms grow larger from $\\ce{F}$ to $\\ce{Br}$ while $\\ce{F}$ pulls electrons hardest; predict their order.'
+        }
+      ],
+      body: 'Down the halogen column, atoms grow larger from $\\ce{F}$ to $\\ce{Br}$ while $\\ce{F}$ pulls electrons hardest. Predict the acid order of $\\ce{HF}$, $\\ce{HCl}$, and $\\ce{HBr}$.'
+    },
     prompt: 'Predict: Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
     widget,
     table: phTable({
@@ -159,7 +173,21 @@ export const STAGES = [
   {
     id: 's2-halides',
     title: 'Racing the Halides',
-    briefing: 'When an acid loses its proton, what is left is its conjugate base: $\\ce{HF}$ leaves $\\ce{F-}$. In the race, an acid and another acid’s conjugate base compete for 100 protons; the stronger acid loses more of them.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'How the Proton Race Works',
+          body: 'Placing a card in the Base slot tests its conjugate base (for example, $\\ce{HF}$ becomes $\\ce{F-}$). The acid on the left and that base on the right compete for 100 protons; the stronger acid loses more.'
+        },
+        {
+          title: 'Testing Atom Size',
+          see: 'atomic-radius',
+          body: 'Race the three hydrogen halides and compare the proton counts with atom size. A larger atom forms a longer, weaker bond to hydrogen.'
+        }
+      ],
+      body: 'When an acid loses its proton, what is left is its conjugate base. In the race, an acid and another acid’s conjugate base compete for 100 protons, and the stronger acid loses more.'
+    },
     get prompt() { return guessLine('Order $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.', recall(QUEST_KEY)); },
     widget,
     table: raceTable(cardsOf(S2), ['hcl', 'hf', 'hbr']),
@@ -185,7 +213,21 @@ export const STAGES = [
   {
     id: 's3-period',
     title: 'Across a Row',
-    briefing: 'Electronegativity (EN) measures how strongly an atom pulls the electrons it shares in a bond. Each card gives the EN of the atom the hydrogen is bonded to.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Electronegativity Across a Row',
+          see: 'dipole-line',
+          body: 'Down a column, atom size controlled bond strength. Across one row ($\\ce{C}$, $\\ce{N}$, $\\ce{O}$, $\\ce{F}$), atoms are similar in size, so electronegativity (EN, how strongly an atom pulls shared electrons) takes over.'
+        },
+        {
+          title: 'Compare the EN Values',
+          body: 'Race $\\ce{CH4}$, $\\ce{NH3}$, $\\ce{H2O}$, and $\\ce{HF}$, and compare the proton counts with the EN on each card.'
+        }
+      ],
+      body: 'Electronegativity (EN) measures how strongly an atom pulls shared electrons. Each card gives the EN of the atom bonded to hydrogen.'
+    },
     prompt: 'Order $\\ce{CH4}$, $\\ce{NH3}$, $\\ce{H2O}$ and $\\ce{HF}$ from weakest acid to strongest.',
     widget,
     table: raceTable(cardsOf(S3, 20), ['nh3', 'hf', 'ch4', 'h2o']),
@@ -207,6 +249,20 @@ export const STAGES = [
   {
     id: 's4-oxygens',
     title: 'More Oxygens',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Same $\\ce{O-H}$ Bond',
+          body: 'In $\\ce{HClO}$ through $\\ce{HClO4}$, the hydrogen is bonded to oxygen in every molecule. The only difference is how many extra oxygen atoms attach to chlorine.'
+        },
+        {
+          title: 'Pulling and Sharing Charge',
+          body: 'Oxygen has high electronegativity, so extra oxygens pull electrons away from the $\\ce{O-H}$ bond and share the negative charge after $\\ce{H+}$ leaves. Race all four acids to compare them.'
+        }
+      ],
+      body: 'Each acid has the same $\\ce{O-H}$ bond, differing only in how many extra oxygens attach to chlorine. Race all four to see how extra oxygens change acid strength.'
+    },
     prompt: 'Order these four acids of chlorine (with 1, 2, 3 or 4 oxygen atoms) from weakest to strongest.',
     widget,
     table: raceTable(cardsOf(S4, 20), ['hclo3', 'hclo', 'hclo4', 'hclo2']),
@@ -219,7 +275,7 @@ export const STAGES = [
     reward: {
       log: 'Each extra oxygen made a stronger acid.',
       title: 'Sharing the Charge',
-      body: 'In $\\ce{ClO-}$ the negative charge sits on one oxygen. In $\\ce{ClO4-}$ it is shared by all four, so each carries a quarter of it. A more spread charge makes a more stable base and a stronger acid.',
+      body: 'In $\\ce{ClO-}$ the negative charge sits on one oxygen, while in $\\ce{ClO4-}$ four oxygens share it equally. Spreading charge stabilizes the conjugate base and makes a stronger acid.',
       model: { type: 'verdigris-scene', scene: 'oxyacid-delocalize' }
     }
   },
@@ -228,7 +284,20 @@ export const STAGES = [
   {
     id: 's5-resonance',
     title: 'Sharing the Charge',
-    briefing: 'Sharing negative charge over two oxygens (resonance) spreads out the charge on the conjugate base.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Resonance',
+          body: 'A double bond ($\\ce{C=O}$) shares two pairs of electrons. When $\\ce{C=O}$ sits next to $\\ce{O-H}$, removing $\\ce{H+}$ lets the negative charge spread across both oxygens (resonance).'
+        },
+        {
+          title: 'With and Without $\\ce{C=O}$',
+          body: 'Compare ethanol ($\\ce{CH3CH2OH}$, no $\\ce{C=O}$) with acetic acid ($\\ce{CH3COOH}$) and formic acid ($\\ce{HCOOH}$), which both have $\\ce{C=O}$.'
+        }
+      ],
+      body: 'Sharing negative charge over two oxygens (resonance) stabilizes the conjugate base. Compare ethanol with acetic and formic acids.'
+    },
     prompt: 'Order ethanol, acetic acid, and formic acid from weakest acid to strongest.',
     widget,
     table: raceTable(cardsOf(S5, 30), ['acetic', 'ethanol', 'formic']),
@@ -254,6 +323,20 @@ export const STAGES = [
     return {
       id: 's6-bases',
       title: 'Bases from Acids',
+      briefing: {
+        speaker: 'Vess',
+        parts: [
+          {
+            title: 'Testing $K_a \\times K_b = K_w$',
+            body: 'On Bench 3 you found $K_a \\times K_b = K_w$, which means a stronger acid should leave a weaker conjugate base.'
+          },
+          {
+            title: 'Racing Conjugate Bases',
+            body: 'Keep acetic acid on the left and place each conjugate base ($\\ce{Cl-}$, $\\ce{F-}$, $\\ce{ClO-}$, $\\ce{OH-}$) on the right to see how many protons each takes.'
+          }
+        ],
+        body: 'Because $K_a \\times K_b = K_w$, a stronger acid leaves a weaker conjugate base. Race each base against acetic acid to test that rule.'
+      },
       prompt: 'Order these four conjugate bases from weakest (fewest protons taken) to strongest (most).',
       widget,
       table: raceTable([ref, ...bases], ['h2o', 'hcl', 'hclo', 'hf'], 'Takes the fewest', 'Takes the most'),
@@ -281,6 +364,12 @@ export const STAGES = [
     title: 'Five Unlabeled Acids',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Putting All Four Clues Together',
+          body: 'There is no race on this stage. Use atom size, electronegativity, extra oxygens, and resonance to rank these five acids (a larger halogen acid beats an oxyacid with three oxygens, and compare Stage 6 for $\\ce{CH3COOH}$ vs. $\\ce{HClO}$).'
+        }
+      ],
       body: 'Rank these five acids using the four structure patterns you just found.'
     },
     prompt: 'Order these five acids from weakest to strongest.',

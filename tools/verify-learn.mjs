@@ -357,15 +357,6 @@ function checkStageTable(q, mod) {
     'unit02/q3-lines': /\b(continuous spectrum|line spectrum|emission spectrum|absorption spectrum|energy levels?|ground state|excited states?|bohr|ioniz\w*)\b/i,
     'unit02/q2-photon': /\b(threshold frequency|photoelectric|photons?|planck.?s constant|work functions?)\b/i,
     'unit02/q1-wave': /\b(electromagnetic spectrum|visible spectrum|speed of light|wavelengths?|frequenc(?:y|ies))\b/i,
-    // Verdigris: the words each bench earns on a reward card (its own VOCABULARY says at which stage).
-    'unit09/q2-scale': /\b(pOH|strong bases?|strong acids?)\b/,
-    'unit09/q1-handover': /\b(Br[øo]nsted|hydronium|conjugate|amphoteric|autoionization|Kw|Lewis)\b/i,
-    'unit09/q7-buffer': /\b(buffers?|Henderson.Hasselbalch)\b/i,
-    'unit09/q8-capacity': /\b(protonation state|indicators?|buffer capacity|solubility)\b/i,
-    'unit09/q3-weak': /\b(weak acids?|strong acids?|ioniz\w*|percent ionization|Ka|pKa|Kb)\b/,
-    'unit09/q4-structure': /\b(conjugate bases?|inductive effect)\b/i,
-    'unit09/q5-salts': /\b(salt hydrolysis|hydrolys\w*|buffers?|titrat\w*|equivalence)\b/i,
-    'unit09/q6-titrate': /\b(titration curves?|half-equivalence points?|polyprotic)\b/i,
   };
   const withheldRx = WITHHELD_VOCAB[q.key];
 

@@ -1,10 +1,10 @@
 /**
- * Unit 8 · Bench 1 — Running Both Ways (q1-both)
+ * Unit 8 · Bench 1 — Dynamic Equilibrium (q1-both)
  *
  * Teeter's equilibrium vessels, on the pans kit (`table/kits/pans.js`). A vessel holds 48 particles of butane (orange) or isobutane
- * (blue) at 320 K (K ≈ 2.0), turning into each other with a fixed chance per second. Seven stages:
+ * (blue) at 47 °C (320 K, K ≈ 2.0), turning into each other with a fixed chance per second. Seven stages:
  *
- *   1  Reversible reactions: butane turns into isobutane and isobutane turns back into butane
+ *   1  Reversible reactions: test whether isobutane can turn back into butane
  *   2  Butane alone: run until it settles; does all butane turn into isobutane?
  *   3  PREDICT: what are the particles doing once the graph is flat?
  *   4  Starred particles: both changes go on at the same rate -> dynamic equilibrium
@@ -52,7 +52,7 @@ const P_LEVEL = { kf: 0.1, kr: 0.05 };
 const TOL = 5;
 const LEVEL_A = Math.round(48 * P_LEVEL.kr / (P_LEVEL.kf + P_LEVEL.kr));
 
-/** How many times the starred particles changed colour in the last 40 seconds. */
+/** How many times the starred particles changed color in the last 40 seconds. */
 function starredChanges(r) {
   let k = 0;
   for (const i of TRACERS) for (let t = Math.max(1, r.t - 39); t <= r.t; t++) if (stateOfParticle(r.hist, i, t) !== stateOfParticle(r.hist, i, t - 1)) k++;
@@ -71,8 +71,17 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['yes', 'no'] },
     briefing: {
       speaker: 'Vess',
-      see: 'isomer-flip',
-      body: 'Butane and isobutane have the same atoms arranged in two shapes, and each molecule can rearrange into the other.'
+      body: 'In a chemical reaction, particles rearrange from one substance into another. This vessel starts with only blue isobutane so you can test whether it turns back into orange butane.',
+      parts: [
+        {
+          title: 'A Chemical Reaction',
+          body: 'In a chemical reaction, molecules (particles built from smaller atoms) rearrange from one substance into another. Butane (orange) and isobutane (blue) have the same atoms in two different shapes.'
+        },
+        {
+          title: 'Testing the Reverse',
+          body: 'Just like the salt pond, a sealed vessel can hide changes inside. This vessel starts with only blue isobutane so you can test whether it turns into orange butane.'
+        }
+      ]
     },
     prompt: 'Can isobutane turn back into butane?',
     widget,
@@ -84,23 +93,23 @@ export const STAGES = [
       zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
     }, { w: 142, h: 82 }),
     hints: [
-      'Press Run and watch the blue isobutane particles and the orange butane curve.',
-      'Check whether orange butane particles appear from the blue isobutane.',
-      'If blue isobutane turns into orange butane, the reaction runs in reverse.'
+      'Press "Run" and watch the blue isobutane particles and the orange butane line.',
+      'Check whether any orange butane particles appear when you start from pure blue isobutane.',
+      'If orange butane forms from blue isobutane, the change runs backward as well as forward.'
     ],
     check(state) {
       const t = state.table;
       const c = pieceIn(t, 'ans');
       if (!c) return { ok: false, notYet: true, msg: 'Choose Yes or No.' };
       const r = panRead(t, 'pan');
-      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press Run first to watch the vessel.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" first to watch the vessel.' };
       if (c.id === 'yes') return { ok: true };
       return { ok: false, msg: `After running, ${r.a} orange butane particles formed from the blue isobutane.` };
     },
     reward: {
-      log: 'Isobutane turned back into butane: the reaction runs both ways.',
+      log: 'Isobutane turned back into butane because the reaction runs both ways.',
       title: 'Reversible Reactions',
-      body: 'Isobutane turns back into butane while butane turns into isobutane. A reaction that runs in both directions is a reversible reaction.'
+      body: 'Isobutane turned back into butane while butane can turn into isobutane. A reaction that runs in both directions is called a reversible reaction.'
     }
   },
 
@@ -109,6 +118,21 @@ export const STAGES = [
     id: 's1-settle',
     title: 'Butane Alone',
     choice: { slot: 'ans', options: ['yes', 'no'] },
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 1 showed that isobutane turns back into butane. Now start with only butane and see whether all of it gets used up.',
+      parts: [
+        {
+          title: 'Both Ways at Once',
+          see: 'isomer-flip',
+          body: 'Stage 1 showed that isobutane turns back into butane. Here you can test what happens when you start from the other side with only butane.'
+        },
+        {
+          title: 'Starting From Butane',
+          body: 'This sealed vessel starts with only orange butane at $47\\,^\\circ\\text{C}$ (warm, like a hot summer day). Press "Run" until the graph lines flatten, and check if any butane remains.'
+        }
+      ]
+    },
     prompt: 'Does all the butane turn into isobutane?',
     widget,
     table: pansTable({
@@ -121,21 +145,21 @@ export const STAGES = [
     hints: [
       'Watch the orange butane and blue isobutane lines until both flatten.',
       'Check whether the orange butane line drops to zero or levels off above zero.',
-      'If orange butane remains after the lines flatten, not all of it was used up.'
+      'If orange butane remains after the lines flatten, the reaction did not use it all up.'
     ],
     check(state) {
       const t = state.table;
       const c = pieceIn(t, 'ans');
       if (!c) return { ok: false, notYet: true, msg: 'Choose Yes or No.' };
       const r = panRead(t, 'pan');
-      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running: press "Run" until the lines flatten.' };
+      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running, so press "Run" until the lines flatten.' };
       if (c.id === 'no') return { ok: true };
       return { ok: false, msg: `Once settled, the vessel still holds ${r.a} butane alongside ${r.b} isobutane.` };
     },
     reward: {
-      log: 'Some butane was left when the amounts stopped changing.',
+      log: 'Some butane remained when the counts stopped changing.',
       title: 'The Amounts Settle',
-      body: 'The reaction settled. The reaction did not use up all the butane.'
+      body: 'The counts leveled off with butane still left because isobutane keeps turning back into butane. The reaction did not use up all the butane.'
     }
   },
 
@@ -144,8 +168,11 @@ export const STAGES = [
     id: 's2-predict',
     title: 'What Is Happening?',
     choice: { slot: 'guess', options: ['stopped', 'allB', 'both', 'oneway'] },
-    // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: 'Vess',
+      body: 'In Stage 2, the graph flattened with both butane and isobutane still in the vessel. Use what you saw about reversible reactions to predict what individual particles are doing now.'
+    },
     prompt: 'Predict: Once the graph is flat, what are the particles in the vessel doing?',
     widget,
     table: pansTable({
@@ -154,9 +181,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 18 }, size: { w: 44, h: 16 } }] }
     }, { w: 142, h: 80 }),
     hints: [
-      'Look at the flat part of the graph after the amounts stop changing.',
-      'Compare the steady totals with what individual particles might still be doing.',
-      'Pick the prediction that best matches what you think is happening inside the vessel.'
+      'Look at the flat part of the clip after the overall counts stop changing.',
+      'Compare steady total counts with what individual molecules might still be doing inside.',
+      'Pick the prediction that best explains why both butane and isobutane stay present.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -170,7 +197,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Let\'s test this out on a settled vessel with eight starred particles.'
+      body: 'Next, you will test this on a settled vessel with eight starred particles.'
     }
   },
 
@@ -179,6 +206,10 @@ export const STAGES = [
     id: 's3-tracer',
     title: 'Starred Particles',
     choice: { slot: 'verdict', options: ['stopped', 'both'] },
+    briefing: {
+      speaker: 'Vess',
+      body: 'This vessel is already settled, and eight particles wear stars so you can follow individuals. The graph below counts how many particles change each way every 10 seconds.'
+    },
     get prompt() {
       const g = recall(QUEST_KEY);
       return g && GUESS[g] ? `You predicted "${GUESS[g]}". What do the starred particles show is happening in the settled vessel?` : 'What do the starred particles show is happening in the settled vessel?';
@@ -192,24 +223,24 @@ export const STAGES = [
       zones: { slots: [{ id: 'verdict', label: 'What is happening', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
     }, { w: 142, h: 82 }),
     hints: [
-      'Press Run and watch the eight particles marked with stars inside the vessel.',
+      'Press "Run" and watch the eight particles marked with stars inside the vessel.',
       'Notice whether the starred particles stay one color or keep switching back and forth.',
-      'Check the rate graph below to see that both forward and reverse changes keep going.'
+      'Check the lower graph to see whether both forward and reverse changes stay above zero.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'verdict');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'both') return { ok: true };
       const r = panRead(state.table, 'pan');
-      return { ok: false, msg: `The starred particles switched color ${starredChanges(r)} times: both orange to blue and blue to orange kept happening.` };
+      return { ok: false, msg: `The starred particles switched color ${starredChanges(r)} times, showing both orange to blue and blue to orange kept happening.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
-      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match: the starred particles kept switching. ';
+      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match. ';
       return {
-        log: 'Particles kept changing in a settled vessel.',
+        log: 'Particles kept changing in both directions inside a settled vessel.',
         title: 'Dynamic Equilibrium',
-        body: `${verdict}Butane and isobutane keep turning into each other at about the same rate (changes per second), keeping totals steady: that is dynamic equilibrium.`
+        body: `${verdict}Both changes continue at about the same rate (changes per second), keeping totals steady in dynamic equilibrium.`
       };
     }
   },
@@ -219,7 +250,21 @@ export const STAGES = [
     id: 's4-from-b',
     title: 'Isobutane Alone',
     choice: { slot: 'ans', options: ['less', 'same', 'more'] },
-    prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 2 (dashed line)?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 4 showed that a settled vessel is in dynamic equilibrium. Now test whether starting from pure isobutane (with the same 48 total particles and temperature) reaches the same levels as Stage 2.',
+      parts: [
+        {
+          title: 'Same Balance, Other Side',
+          body: 'Stage 4 showed that a settled vessel is in dynamic equilibrium, with both changes continuing at the same rate. Does the final mix depend on which side you start from?'
+        },
+        {
+          title: 'Reading the Dashed Line',
+          body: 'This vessel starts with 48 blue isobutane particles at $47\\,^\\circ\\text{C}$, matching Stage 2\'s total and temperature. The dashed lines mark Stage 2\'s settled levels, so run and compare.'
+        }
+      ]
+    },
+    prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 2?',
     widget,
     table: pansTable({
       pieces: [note('less', 'Less', { x: 24, y: 73 }), note('same', 'Same', { x: 71, y: 73 }), note('more', 'More', { x: 118, y: 73 })],
@@ -231,21 +276,21 @@ export const STAGES = [
     hints: [
       'Look at the dashed Stage 2 lines alongside the solid lines for this vessel.',
       'Compare where the solid orange butane line flattens against the dashed orange line.',
-      'Ignore tiny wobbles and check whether the two orange lines level off at the same height.'
+      'Ignore small random wobbles and compare the average height of the two orange lines.'
     ],
     check(state) {
       const t = state.table;
       const c = pieceIn(t, 'ans');
       if (!c) return { ok: false, notYet: true, msg: 'Choose Less, Same, or More.' };
       const r = panRead(t, 'pan');
-      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running: press "Run" until the lines flatten.' };
+      if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running, so press "Run" until the lines flatten.' };
       if (c.id === 'same') return { ok: true };
       return { ok: false, msg: `Both the solid orange line and the dashed line settle around the same level (near ${LEVEL_A} butane particles).` };
     },
     reward: {
-      log: 'Isobutane alone reached equilibrium at the same amounts.',
+      log: 'Isobutane alone reached equilibrium at the same amounts as butane alone.',
       title: 'Same Level From Either End',
-      body: 'It reached equilibrium at the same mix as when it started from butane. Where equilibrium lies does not depend on which side you start from.'
+      body: 'Starting from isobutane reached equilibrium at the same mix as starting from butane. For one reaction and temperature, the balance does not depend on which side you start from.'
     }
   },
 
@@ -256,8 +301,18 @@ export const STAGES = [
     choice: { slot: 'false', options: ['c-equal', 'c-both', 'c-agree'] },
     briefing: {
       speaker: 'Vess',
-      see: 'dynamic-eq',
-      body: 'A reactant is what a reaction starts with; a product is what it makes. At equilibrium the forward and reverse changes keep running at the same rate, so the amounts hold steady.'
+      body: 'A reactant is what a reaction starts with, and a product is what it makes. Compare Vessel 1 and Vessel 2 at equilibrium to see whether equal rates require equal amounts.',
+      parts: [
+        {
+          title: 'Reactants and Products',
+          see: 'dynamic-eq',
+          body: 'In a written reaction, the reactant is on the left (R) and the product is on the right (P). At equilibrium, forward and reverse rates match, so total amounts hold steady.'
+        },
+        {
+          title: 'Do Amounts Have to Match?',
+          body: 'Vessel 1 holds butane and isobutane, while Vessel 2 holds a different reaction with equal forward and reverse chances. Compare both to test whether equal rates mean equal amounts.'
+        }
+      ]
     },
     prompt: 'Which statement do these two vessels at equilibrium prove wrong?',
     widget,
@@ -276,7 +331,7 @@ export const STAGES = [
     hints: [
       'Compare where the orange and blue lines level off in Vessel 1 and Vessel 2.',
       'Check whether the two lines end at the same height in Vessel 1, and compare the rates below.',
-      'Check which statement Vessel 1 proves wrong.'
+      'Pick the statement that disagrees with what Vessel 1 shows.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'false');
@@ -286,9 +341,9 @@ export const STAGES = [
       return { ok: false, msg: 'In both vessels, the forward and reverse rates are nearly equal.' };
     },
     reward: {
-      log: 'The amounts were not equal; the rates were about the same.',
+      log: 'The rates were about equal, even though the amounts were not.',
       title: 'Not Equal Amounts',
-      body: 'At equilibrium, forward and reverse rates match, not necessarily the amounts: Vessel 1 holds twice as much isobutane as butane, while Vessel 2 holds similar amounts of each.'
+      body: 'At equilibrium, forward and reverse rates are equal, but amounts do not have to be. Vessel 1 settles with twice as much isobutane as butane.'
     }
   },
 
@@ -298,7 +353,17 @@ export const STAGES = [
     title: 'Writing the Vessels',
     briefing: {
       speaker: 'Vess',
-      body: 'A reversible reaction runs both ways and uses a double arrow ($\\rightleftharpoons$). A one-way reaction uses a single arrow ($\\to$).'
+      body: 'A reversible reaction runs both ways and uses a double arrow ($\\rightleftharpoons$). A one-way reaction never turns back and uses a single arrow ($\\to$).',
+      parts: [
+        {
+          title: 'Two Kinds of Reaction',
+          body: 'Every vessel so far ran both ways, so both reactant and product stayed present. Some reactions only go forward until all the reactant is used up.'
+        },
+        {
+          title: 'Which Arrow to Write',
+          body: 'Under each graph, R stands for reactant and P for product. Chemists write a reversible reaction with a double arrow ($\\rightleftharpoons$) and a one-way reaction with a single arrow ($\\to$).'
+        }
+      ]
     },
     prompt: 'Which arrow describes how each vessel reacts?',
     widget,
@@ -318,7 +383,7 @@ export const STAGES = [
     hints: [
       'Check the $\\text{P} \\to \\text{R}$ count under each graph to see whether product turns back into reactant.',
       'See which vessel uses up all its reactant and which keeps both reactant and product.',
-      'Use $\\to$ for a one-way reaction and $\\rightleftharpoons$ for a reversible reaction.'
+      'Match $\\to$ to the one-way reaction and $\\rightleftharpoons$ to the reversible reaction.'
     ],
     check(state) {
       const t = state.table;
@@ -332,7 +397,7 @@ export const STAGES = [
     reward: {
       log: 'The vessel with changes both ways takes the double arrow.',
       title: 'Reversible Reaction',
-      body: 'Vessel 2 runs both ways, so it takes a double arrow ($\\rightleftharpoons$). Vessel 1 never turns back, so all the reactant is used up ($\\to$).'
+      body: 'Vessel 2 runs both ways, so it takes a double arrow ($\\rightleftharpoons$). Vessel 1 never turns back, so all its reactant is used up ($\\to$).'
     }
   }
 ];
@@ -340,7 +405,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Running Both Ways',
-  body: 'A reaction at equilibrium has not stopped: both forward and reverse changes keep running at the same rate.'
+  body: 'A reaction at equilibrium has not stopped, because forward and reverse changes keep running at the same rate.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

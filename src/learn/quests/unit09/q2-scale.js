@@ -86,6 +86,18 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['rises1', 'falls1', 'halves', 'rises10'] },
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Tiny Concentrations',
+          see: 'sci-notation',
+          body: 'On the last bench, you saw $[\\ce{H3O+}]$ span tiny powers of ten, all keeping $[\\ce{H3O+}][\\ce{OH-}] = K_w = 1.0 \\times 10^{-14}$ at $25\\,^{\\circ}\\text{C}$. Those numbers are clumsy to compare directly.'
+        },
+        {
+          title: 'The pH Meter',
+          see: 'log-scale',
+          body: 'A pH meter turns $[\\ce{H3O+}]$ into a small number, and lower pH means more $\\ce{H3O+}$. Put the meter under the flask and dilute the acid tenfold at a time to see how it steps.'
+        }
+      ],
       body: 'The pH meter reads how much $\\ce{H3O+}$ a solution holds. The lower the pH, the more $\\ce{H3O+}$.'
     },
     prompt: 'As you dilute the acid one tenfold step at a time, what happens to the pH meter reading?',
@@ -142,6 +154,25 @@ export const STAGES = [
   {
     id: 's2-powers',
     title: 'Powers of Ten',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Reading the Exponent',
+          see: 'log-scale',
+          body: 'In Stage 1, every tenfold drop in $[\\ce{H3O+}]$ raised the pH by 1. For a pure power of ten ($1.0 \\times 10^{-n}\\text{ M}$), the pH is simply the exponent with its minus sign dropped.'
+        }
+      ],
+      worked: {
+        find: 'the pH of $1.0 \\times 10^{-4}\\text{ M}$ hydrochloric acid',
+        steps: [
+          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'A single arrow ($\\to$) means every $\\ce{HCl}$ donates one proton to water, making hydronium ($\\ce{H3O+}$).' },
+          { tex: '[\\ce{H3O+}] = \\hl{1.0 \\times 10^{-4}\\text{ M}}', say: 'Write the hydronium concentration as a power of ten.' },
+          { tex: '\\text{pH} = -(-4) = \\hl{4.00}', say: 'Drop the minus sign on the exponent to get the pH.' }
+        ]
+      },
+      body: 'For a pure power of ten ($1.0 \\times 10^{-n}\\text{ M}$), the pH is the exponent with its minus sign dropped. Follow the worked example before finding the pH of the third flask.'
+    },
     prompt: 'What is the pH of $1.0 \\times 10^{-5}\\text{ mol}/\\text{L}$ hydrochloric acid?',
     widget,
     entry: { id: 'ph', label: 'pH (decimals ok)', unit: '' },
@@ -190,10 +221,18 @@ export const STAGES = [
     briefing: {
       speaker: 'Vess',
       parts: [
-        { title: 'Logarithms', see: 'log-scale', body: 'The base-10 logarithm ($\\log$) asks what power of 10 gives a number: $\\log(1000) = 3$ and $\\log(0.001) = -3$. Numbers between two powers of 10 have logarithms between those whole numbers, so $\\log(0.0005)$ sits between $-4$ and $-3$.' },
-        { title: 'pH Between the Steps', body: 'The pH is the log of the $\\ce{H3O+}$ concentration with its sign changed: $\\text{pH} = -\\log[\\ce{H3O+}]$. When the concentration falls between two powers of 10, find its log with the calculator\u2019s log key.' }
+        { title: 'Logarithms', see: 'log-scale', body: 'The base-10 logarithm ($\\log$) asks what power of 10 gives a number, so $\\log(1000) = 3$ and $\\log(0.001) = -3$. Because $0.0005$ lies between $10^{-4}$ and $10^{-3}$, its log sits between $-4$ and $-3$.' },
+        { title: 'pH Between the Steps', body: 'Because $\\text{pH} = -\\log[\\ce{H3O+}]$, you can enter the concentration into the calculator’s $\\log$ key (for $2.0 \\times 10^{-3}$, enter `2.0e-3` or `0.0020`) and flip the sign.' }
       ],
-      body: 'The pH is the log of the $\\ce{H3O+}$ concentration with its sign changed: $\\text{pH} = -\\log[\\ce{H3O+}]$. When the concentration falls between two powers of 10, find its log with the calculator\u2019s log key.'
+      worked: {
+        find: 'the pH of $2.0 \\times 10^{-3}\\text{ M}$ hydrochloric acid',
+        steps: [
+          { tex: '\\text{pH} = -\\log(2.0 \\times 10^{-3})', say: 'Every $\\ce{HCl}$ gives one $\\ce{H3O+}$, so put the concentration into the pH formula.' },
+          { tex: '\\log(0.0020) = \\hl{-2.70}', say: 'Use the calculator’s $\\log$ key: because $0.0020$ lies between $10^{-3}$ and $10^{-2}$, the log lies between $-3$ and $-2$.' },
+          { tex: '\\text{pH} = -(-2.70) = \\hl{2.70}', say: 'Drop the minus sign to get the pH, right between 2.00 and 3.00.' }
+        ]
+      },
+      body: 'The pH is the log of $[\\ce{H3O+}]$ with its sign changed, $\\text{pH} = -\\log[\\ce{H3O+}]$. When the concentration falls between two powers of 10, use the calculator’s log key.'
     },
     prompt: 'What is the pH of $3.2 \\times 10^{-4}\\text{ M}$ hydrochloric acid (to two decimal places)?',
     widget,
@@ -251,6 +290,16 @@ export const STAGES = [
     title: 'Two Meters',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Two Linked Ions',
+          body: 'On the first bench you found $K_w = [\\ce{H3O+}][\\ce{OH-}] = 1.0 \\times 10^{-14}$ at $25\\,^{\\circ}\\text{C}$, so raising one ion always lowers the other.'
+        },
+        {
+          title: 'The pOH Scale',
+          body: 'pOH uses the same negative-log scale for hydroxide: $\\text{pOH} = -\\log[\\ce{OH-}]$. Measure both meters on the sodium hydroxide ($\\ce{NaOH}$, a base) flasks to see what $\\text{pH}$ and $\\text{pOH}$ add up to.'
+        }
+      ],
       body: 'pOH is the same scale used for $\\ce{OH-}$: $\\text{pOH} = -\\log[\\ce{OH-}]$. The pOH meter reads it the way the pH meter reads $\\ce{H3O+}$.'
     },
     prompt: 'What do the pH and the pOH of a solution add up to?',
@@ -307,6 +356,25 @@ export const STAGES = [
   {
     id: 's4-typed',
     title: 'Two Hydroxides Each',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Strong Bases',
+          body: 'Bases such as $\\ce{NaOH}$ and $\\ce{Ba(OH)2}$ split completely into ions in water (strong bases). Count how many $\\ce{OH-}$ ions each formula unit releases, then use $\\text{pH} + \\text{pOH} = 14$.'
+        }
+      ],
+      worked: {
+        find: 'the pH of 0.010 M $\\ce{Ca(OH)2}$',
+        steps: [
+          { tex: '\\ce{Ca(OH)2 -> Ca^{2+} + 2OH-}', say: 'Each unit releases two $\\ce{OH-}$ ions.' },
+          { tex: '[\\ce{OH-}] = 2 \\times 0.010 = \\hl{0.020\\text{ M}}', say: 'Double the label concentration to get $[\\ce{OH-}]$.' },
+          { tex: '\\text{pOH} = -\\log(0.020) = \\hl{1.70}', say: 'Take the negative log of $[\\ce{OH-}]$.' },
+          { tex: '\\text{pH} = 14 - 1.70 = \\hl{12.30}', say: 'Subtract pOH from 14 to get pH.' }
+        ]
+      },
+      body: 'Strong bases split completely into ions in water. Count the $\\ce{OH-}$ ions per formula unit, find pOH, and subtract from 14.'
+    },
     prompt: 'Assuming 0.025 M $\\ce{Ba(OH)2}$ splits completely into $\\ce{Ba^{2+}}$ and two $\\ce{OH-}$ ions, what is its pH (to two decimal places)?',
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
@@ -358,6 +426,16 @@ export const STAGES = [
     id: 's5-chain',
     title: 'Diluting Again and Again',
     choice: { slot: 'ans', options: ['past7', 'near7', 'near14'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Does Acid Keep Climbing?',
+          body: 'Pure water at $25\\,^{\\circ}\\text{C}$ holds $1.0 \\times 10^{-7}\\text{ M}$ $\\ce{H3O+}$ (pH 7). Keep diluting this $1.0 \\times 10^{-6}\\text{ M}$ acid and watch whether the pH climbs past 7.'
+        }
+      ],
+      body: 'Pure water supplies its own $\\ce{H3O+}$ too. Keep diluting this acid and watch what happens to the pH reading.'
+    },
     prompt: 'What happens to the pH of hydrochloric acid as you keep diluting it?',
     widget,
     table: (() => {
@@ -413,6 +491,16 @@ export const STAGES = [
     choice: { slot: 'pick', options: ['p-acidic', 'p-neutral', 'p-basic'] },
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'What Neutral Means',
+          body: 'Pure water at $25\\,^{\\circ}\\text{C}$ has $\\text{pH} = 7.00$ and $\\text{pOH} = 7.00$ because $[\\ce{H3O+}] = [\\ce{OH-}]$. A solution is neutral whenever those two ion concentrations are equal ($\\text{pH} = \\text{pOH}$).'
+        },
+        {
+          title: 'Warming Shifts $K_w$',
+          body: 'Warming water makes more water molecules autoionize, which raises $K_w = [\\ce{H3O+}][\\ce{OH-}]$ above $1.0 \\times 10^{-14}$. Use the temperature dial to warm the pure water to $50\\,^{\\circ}\\text{C}$ and compare both meters.'
+        }
+      ],
       body: 'A solution is neutral when $[\\ce{H3O+}] = [\\ce{OH-}]$, which means $\\text{pH} = \\text{pOH}$. Warm the pure water and watch both meters.'
     },
     prompt: 'Is pure water at 50 °C acidic, neutral, or basic?',
@@ -469,6 +557,21 @@ export const STAGES = [
     title: 'Sealed Flask',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Undoing the Logarithm',
+          see: 'log-scale',
+          body: 'Because $\\text{pH} = -\\log[\\ce{H3O+}]$ turns a power of ten into a pH number, raising 10 to $-\\text{pH}$ turns it back: $[\\ce{H3O+}] = 10^{-\\text{pH}}$.'
+        }
+      ],
+      worked: {
+        find: 'the $[\\ce{H3O+}]$ of a solution with pH 3.30',
+        steps: [
+          { tex: '\\text{pH} = -\\log[\\ce{H3O+}] = 3.30', say: 'Start from the definition of pH.' },
+          { tex: '\\log[\\ce{H3O+}] = \\hl{-3.30}', say: 'Multiply both sides by $-1$.' },
+          { tex: '[\\ce{H3O+}] = 10^{-3.30} = \\hl{5.0 \\times 10^{-4}\\text{ M}}', say: 'Use the calculator’s $10^x$ key to undo the logarithm.' }
+        ]
+      },
       body: 'To go from a pH back to a concentration, undo the logarithm with a power of ten: $[\\ce{H3O+}] = 10^{-\\text{pH}}$.'
     },
     prompt: 'What is the $\\ce{H3O+}$ concentration (in $\\text{mol}/\\text{L}$) in the sealed flask?',

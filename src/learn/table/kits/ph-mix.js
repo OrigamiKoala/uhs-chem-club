@@ -144,7 +144,7 @@ export function neutParts(id, at, { mix, name, reagent, units = 5, poured = 0, p
   const h = TOP + window + (pour ? FOOT : 3);
   return {
     fixture: {
-      id, kind: 'phneut', label: title, ...(pour ? { runLabel: 'Pour' } : { noRun: true }), at: { ...at }, size: { w, h },
+      id, kind: 'phneut', label: title, ...(pour ? { runLabel: 'Mix' } : { noRun: true }), at: { ...at }, size: { w, h },
       dials: { poured: { min: 0, max: mix.max, step: 1, value: poured, label: 'Poured' } },
       props: { hidden: ['poured'], backdrop: true, neut: { ...mix }, name: `${concT(mix.c)} ${name}`, reagent: `${concT(mix.ct)} ${reagent}`, units, wh: window, showPH: pH, waiting }
     },

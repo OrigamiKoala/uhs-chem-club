@@ -30,7 +30,8 @@ export const meta = { stageCount: 6 };
 export const VOCABULARY = [
   { term: /\bphysical changes?\b/i, introducedAt: 1 },
   { term: /\bchemical changes?\b/i, introducedAt: 1 },
-  { term: /\bevidence of reaction\b/i, introducedAt: 2 }
+  { term: /\bevidence of reaction\b/i, introducedAt: 2 },
+  { term: /\bconservation of mass\b/i, introducedAt: 6 }
 ];
 
 /** The conservation of mass is bench 1's: this bench uses it on a whole pot. */
@@ -54,8 +55,8 @@ const plan = (id, o) => planChange(id, o);
 const GUESS = { more: 'Greater', same: 'The same', less: 'Less' };
 const WOOL_OPEN = plan('wool');
 
-// Stage 6: steel wool at three settings reaching 83.7 g (1.5 mol of iron) with the oxygen that goes with it.
-const WOOL_DIAL = { list: [27.9, 55.8, 83.7], scales: [0.5, 1.0, 1.5] };
+// Stage 6: steel wool at two settings below the asked 83.7 g (1.5 mol of iron) with the oxygen that goes with it.
+const WOOL_DIAL = { list: [27.9, 55.8], scales: [0.5, 1.0] };
 const ASKED_SCALE = 1.5;
 const ASKED = plan('wool', { sealed: true, scale: ASKED_SCALE });
 const ASKED_IRON = ASKED.before.find(b => b.from === 'jar').grams;
@@ -133,7 +134,18 @@ export const STAGES = [
       title: 'Same or New',
       briefing: {
         speaker: SPEAKER,
-        body: 'In a physical change, the substance stays the same. In a chemical change, a new substance forms.'
+        body: 'In a physical change, the substance stays the same. In a chemical change, atoms rearrange to form a new substance.',
+        parts: [
+          {
+            title: 'From Formulas to Changes',
+            see: 'bond-molecule',
+            body: 'In Bench 1, you saw how chemical formulas like $\\ce{H2O}$ and $\\ce{Fe2O3}$ identify substances. Next, check whether a change keeps the same formula or makes a new one.'
+          },
+          {
+            title: 'Physical vs. Chemical',
+            body: 'In a physical change, the same substance remains afterward, even if it melts or dissolves. In a chemical change (also called a chemical reaction), particles rearrange into a new substance with a new formula.'
+          }
+        ]
       },
       prompt: 'Which of these changes are physical, and which are chemical?',
       widget,
@@ -173,11 +185,22 @@ export const STAGES = [
     const lamps = evidenceFixture('lamps', 'pot', { x: 88, y: 17 }, { w: 50 });
     return {
       id: 's2-lamp',
-      title: 'A Sign Is Not Proof',
+      title: 'Visible Clues',
       briefing: {
         speaker: SPEAKER,
         fx: 'lamps',
-        body: 'The Signs of a reaction panel lights up when a sample gives off gas, changes color, forms a solid, or changes temperature. Watch both the signs and the particles.'
+        body: 'The Signs of a reaction panel lights up for gas, color change, solid forming, or temperature change. Watch both the signs and the particles.',
+        parts: [
+          {
+            title: 'Visible Clues',
+            body: 'In Stage 1, you checked the particles to tell physical and chemical changes apart. People often look for visible clues instead, like bubbles, a color change, a solid forming, or warmth.'
+          },
+          {
+            title: 'Signs vs. Proof',
+            fx: 'lamps',
+            body: 'The "Signs of a reaction" panel lights up for those clues. Compare the signs with the particle view to see whether a clue alone proves a new substance formed.'
+          }
+        ]
       },
       prompt: 'Which change gives a sign of a reaction without making a new substance?',
       widget,
@@ -215,6 +238,20 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['more', 'same', 'less'] },
     // A PREDICT STAGE: the vessel is not on the table yet. The guess is made first and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Burned steel wool turns into iron oxide ($\ce{Fe2O3}$), a chemical change. Predict what happens to the vessel\'s mass when it burns open to the air.',
+      parts: [
+        {
+          title: 'Now Track the Mass',
+          body: 'In Stages 1 and 2, burning steel wool (iron, $\\ce{Fe}$) turned it into iron(III) oxide ($\\ce{Fe2O3}$), a chemical change. Next, track whether burning changes the total mass (amount of matter, in grams) inside the vessel.'
+        },
+        {
+          title: 'An Open Lid',
+          body: 'Imagine burning $55.8\\text{ g}$ of steel wool in a vessel whose lid is open to the air. Decide whether the mass inside the vessel afterward will be greater, the same, or less.'
+        }
+      ]
+    },
     prompt: 'Predict: When steel wool burns in an open vessel, will the mass be greater, the same, or less?',
     widget,
     table: tbl({
@@ -253,10 +290,14 @@ export const STAGES = [
       id: 's4-open',
       title: 'Burn It Open',
       choice: { slot: 'ans', options: ['air', 'heat', 'none'] },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now burn the steel wool in the open vessel. Watch the balance and particle view to see what changed inside the flask.'
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `You guessed "${GUESS[g].toLowerCase()}". ` : '';
-        return `${guess}Where did the extra mass come from when the steel wool burned?`;
+        return `${guess}What explains the balance reading after the steel wool burned?`;
       },
       widget,
       table: tbl({
@@ -306,6 +347,10 @@ export const STAGES = [
     return {
       id: 's5-lighter',
       title: 'Heavier or Lighter',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Burning iron pulled oxygen gas in from the air and made the open vessel heavier. Test three open reactions to see what happens when gases enter versus escape.'
+      },
       prompt: 'Which reactions make an open vessel gain mass and which make it lose mass?',
       widget,
       table: tbl({
@@ -351,7 +396,29 @@ export const STAGES = [
     return {
       id: 's6-sealed',
       title: 'A Sealed Vessel',
-      prompt: `What is the mass inside a sealed vessel after ${ASKED_IRON.toFixed(1)} g of steel wool burns with ${ASKED_OXYGEN.toFixed(1)} g of oxygen?`,
+      briefing: {
+        speaker: SPEAKER,
+        body: 'In a sealed vessel, nothing can enter or leave, so the total mass stays the same before and after the reaction. Test the sealed trials, then find the final mass for $83.7\\text{ g}$ of iron and $36.0\\text{ g}$ of oxygen.',
+        parts: [
+          {
+            title: 'Sealing the Lid',
+            body: 'In Stage 5, open vessels gained or lost mass only because gases crossed the open lid. What happens if you seal the lid so nothing can enter or leave?'
+          },
+          {
+            title: 'Past the Dial',
+            body: 'Test the sealed vessel at $27.9\\text{ g}$ and $55.8\\text{ g}$ of steel wool and watch the balance. Then work out the final mass inside for a larger sealed sample of $83.7\\text{ g}$ iron and $36.0\\text{ g}$ oxygen.'
+          }
+        ],
+        worked: {
+          find: 'the final mass inside a sealed vessel holding $24.3\\text{ g}$ $\\ce{Mg}$ and $16.0\\text{ g}$ $\\ce{O2}$',
+          key: [['m', 'mass of contents, in grams']],
+          steps: [
+            { tex: 'm_{\\text{before}} = 24.3\\text{ g} + 16.0\\text{ g} = 40.3\\text{ g}', say: 'Combine the masses of all substances sealed inside before the reaction begins.' },
+            { tex: 'm_{\\text{after}} = \\hl{m_{\\text{before}}} = \\hl{40.3\\text{ g}}', say: 'Because the lid is sealed, no gas enters or leaves, so the total mass stays the same.' }
+          ]
+        }
+      },
+      prompt: `What is the mass inside a sealed vessel after $${ASKED_IRON.toFixed(1)}\\text{ g}$ of steel wool burns with $${ASKED_OXYGEN.toFixed(1)}\\text{ g}$ of oxygen?`,
       entry: { id: 'g', label: 'Vessel after', unit: 'g' },
       widget,
       table: tbl({
@@ -371,12 +438,19 @@ export const STAGES = [
         if (!sealedRuns.length) return { ok: false, notYet: true, msg: 'Run the vessel with the lid sealed first.' };
         if (Math.abs(v - ASKED_TOTAL) <= 0.15) return { ok: true };
         if (Math.abs(v - ASKED_IRON) <= 0.15) return { ok: false, msg: `${fixed(v, 1)} g is the steel wool alone; ${ASKED_OXYGEN.toFixed(1)} g of oxygen was sealed in with it.` };
-        return { ok: false, msg: `${fixed(v, 1)} g does not match. In a sealed vessel, the mass stays the same before and after; add the starting masses.` };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match. In your sealed trial, the balance read the same before and after, and both ${ASKED_IRON.toFixed(1)} g of steel wool and ${ASKED_OXYGEN.toFixed(1)} g of oxygen start inside.` };
       },
       reward: {
         log: `${ASKED_IRON.toFixed(1)} g of iron and ${ASKED_OXYGEN.toFixed(1)} g of oxygen have a mass of ${ASKED_TOTAL.toFixed(1)} g as iron oxide.`,
         title: 'A Sealed Vessel Keeps Its Mass',
-        body: `${ASKED_IRON.toFixed(1)} g of iron and ${ASKED_OXYGEN.toFixed(1)} g of oxygen form ${ASKED_TOTAL.toFixed(1)} g of iron oxide. Because nothing enters or leaves, the vessel doesn't gain or lose any mass.`
+        body: `Because nothing enters or leaves a sealed vessel, total mass stays $${ASKED_TOTAL.toFixed(1)}\\text{ g}$. This law is conservation of mass.`,
+        math: {
+          find: 'the final mass inside the sealed vessel',
+          steps: [
+            { tex: 'm_{\\text{before}} = 83.7\\text{ g} + 36.0\\text{ g} = 119.7\\text{ g}', say: 'The steel wool and oxygen sealed inside together start at $119.7\\text{ g}$.' },
+            { tex: 'm_{\\text{after}} = \\hl{m_{\\text{before}}} = \\hl{119.7\\text{ g}}', say: 'Nothing can cross the sealed lid, so the iron oxide formed has the same total mass.' }
+          ]
+        }
       }
     };
   })()
@@ -413,7 +487,7 @@ export const SOLUTIONS = [
   [put('less', 'slot:guess')],
   [seat('wool'), run('pot'), put('air', 'slot:ans')],
   [seat('wool'), run('pot'), file('wool', 'heavier'), seat('magnesium'), run('pot'), file('magnesium', 'heavier'), seat('wood'), run('pot'), file('wood', 'lighter')],
-  [dial('pot', 'lid', 2), dial('pot', 'amount', 3), run('pot'), typed('g', ASKED_TOTAL.toFixed(1))]
+  [dial('pot', 'lid', 2), dial('pot', 'amount', 2), run('pot'), typed('g', ASKED_TOTAL.toFixed(1))]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */

@@ -90,7 +90,7 @@ export const STAGES = [
     title: 'Limiting Reactant',
     briefing: {
       speaker: 'Vess',
-      body: 'This golem builds each unit of sodium chloride from one sodium atom and one chlorine atom, using whatever its two supply trays hold.'
+      body: 'Just like Bench 5\'s water maker, this golem builds each sodium chloride unit from one sodium atom and one chlorine atom using its two supply trays.'
     },
     prompt: 'How many sodium chloride units can the golem build from these two supplies?',
     widget: { type: 'table', label: 'The bench' },
@@ -137,7 +137,7 @@ export const STAGES = [
     ],
     reward: {
       title: 'First Ingredient Runs Out',
-      body: 'The supply that ran out first set the count: it was the limiting reactant. Whatever is left of the other supply is the excess.',
+      body: 'The supply that ran out first set the count because it was the limiting reactant. Whatever remained in the other supply was in excess.',
       log: 'Intake metered by the smaller supply.'
     }
   },
@@ -149,6 +149,10 @@ export const STAGES = [
     return {
       id: 'phase2',
       title: "The Golem's Label",
+      briefing: {
+        speaker: 'Vess',
+        body: 'This combines Bench 1\'s polyatomic ions and Roman numerals. Dissolve the sample, count the copper ions and nitrate ions, and find the name.'
+      },
       prompt: "What is the compound in the golem's reagent vessel called?",
       widget,
       table: tbl({
@@ -178,8 +182,16 @@ export const STAGES = [
       },
       reward: {
         title: "The Golem's Label",
-        body: 'Two $\\ce{NO3-}$ carry $-2$, so the single copper ion is $2+$: copper(II) nitrate, $\\ce{Cu(NO3)2}$.',
-        log: 'The golem\'s sample is copper(II) nitrate.'
+        body: 'Two $\\ce{NO3-}$ carry $-2$, so the single copper ion is $2+$. That gives copper(II) nitrate, $\\ce{Cu(NO3)2}$.',
+        log: 'The golem\'s sample is copper(II) nitrate.',
+        math: {
+          find: 'the charge of the copper ion in $\\ce{Cu(NO3)2}$',
+          steps: [
+            { tex: '2 \\times (-1) = -2', say: 'Two nitrate ions ($\\ce{NO3-}$) add up to a charge of $-2$.' },
+            { tex: '\\hl{1\\text{ Cu}} + (-2) = 0 \\implies \\text{Cu} = \\hl{+2}', say: 'Because the compound has zero net charge, the single copper ion must be $+2$.' },
+            { tex: '\\text{Cu}^{2+} \\implies \\hl{\\text{copper(II) nitrate}}', say: 'A $+2$ charge gives the Roman numeral (II) in the name.' }
+          ]
+        }
       }
     };
   })(),
@@ -190,6 +202,10 @@ export const STAGES = [
     return {
       id: 'phase3',
       title: "The Golem's Board",
+      briefing: {
+        speaker: 'Vess',
+        body: 'Use Bench 3\'s balancing strategy here: balance carbon and hydrogen first, and double every coefficient if an odd oxygen count cannot match whole $\\ce{O2}$ molecules.'
+      },
       prompt: "Which coefficients balance the ethane fuel equation on the golem's board?",
       widget,
       table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds.w, b.bounds.h, { x: 87, y: 2.5 }),
@@ -197,13 +213,13 @@ export const STAGES = [
       encounter: { species: 'recipe golem', act: 'Set Dials', intent: 'The golem resets the equation dials on its furnace.' },
       hints: [
         'Compare the Reactants and Products columns in the atom balance.',
-        'Compare the two sides of the atom balance one element at a time as you turn each dial.',
+        'Compare the two sides of the atom balance one element at a time as you adjust each coefficient.',
         'Balance the atoms that appear in only one substance on each side first, leaving oxygen for last.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Turn a dial on the board.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + or − on the equation board.' };
         const miss = ledgerMiss(t);
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
@@ -222,7 +238,11 @@ export const STAGES = [
     return {
       id: 'phase4',
       title: 'What the Furnace Kept',
-      prompt: 'What is the percent yield of iron from this thermite furnace?',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Combine Bench 5\'s limiting reactant and percent yield. Convert both reactants on the plaque to moles to find which limits the iron, then compare with the scale reading.'
+      },
+      prompt: 'What is the percent yield of iron from this iron-and-aluminum furnace?',
       entry: { id: 'pct', label: 'Percent made', unit: '%' },
       widget,
       table: tbl({
@@ -250,13 +270,23 @@ export const STAGES = [
         if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and measure the catch flask on the balance first.' };
         if (Math.abs(v - GOLEM_PCT) <= 1) return { ok: true };
         const w = weighRead(state.table, 'bal');
-        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron: divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and measure the catch flask on the balance.';
+        const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron from ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$ and ${AL_G.toFixed(1)} g $\\ce{Al}$.` : ' Run the furnace and measure the catch flask on the balance.';
         return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${note}` };
       },
       reward: {
         title: 'Yield From the Limit',
         body: 'Aluminum ran out first, allowing at most 22.3 g of iron. The 17.9 g on the balance is an 80% yield.',
-        log: 'The furnace kept 80% of the iron its limit allowed.'
+        log: 'The furnace kept 80% of the iron its limit allowed.',
+        math: {
+          find: 'the percent yield of iron from the thermite furnace',
+          steps: [
+            { tex: 'n_{\\ce{Fe2O3}} = \\frac{79.8}{159.6} = 0.500\\text{ mol},\\quad n_{\\ce{Al}} = \\frac{10.8}{27.0} = 0.400\\text{ mol}', say: 'Convert both starting masses into moles.' },
+            { tex: '0.400\\text{ mol }\\ce{Al}\\text{ needs } \\hl{0.200\\text{ mol }\\ce{Fe2O3}} < 0.500\\text{ mol}', say: 'Because the equation needs $2\\,\\ce{Al}$ per $1\\,\\ce{Fe2O3}$, aluminum runs out first.' },
+            { tex: 'n_{\\ce{Fe}} = 0.400\\text{ mol }\\ce{Al} \\times \\hl{\\frac{2\\,\\ce{Fe}}{2\\,\\ce{Al}}} = \\hl{0.400\\text{ mol }\\ce{Fe}}', say: 'Use the limiting aluminum to find the maximum moles of iron.' },
+            { tex: 'm_{\\text{theo}} = 0.400\\text{ mol} \\times \\hl{55.8\\text{ g/mol}} = \\hl{22.3\\text{ g }\\ce{Fe}}', say: 'Multiply by iron\'s molar mass to get the theoretical yield.' },
+            { tex: '\\frac{17.9\\text{ g}}{\\hl{22.3\\text{ g}}} \\times 100\\% = \\hl{80.2\\%}', say: 'Divide the $17.9\\text{ g}$ measured on the balance by $22.3\\text{ g}$ and multiply by $100\\%$.' }
+          ]
+        }
       }
     };
   })(),
@@ -268,6 +298,10 @@ export const STAGES = [
     return {
       id: 'phase5',
       title: 'Mass Balance',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Check the foundry output log: it claims $50.0\\text{ tons}$ ($50.0\\text{ t}$) of iron from $39.9\\text{ t}$ of ore. Run this full-yield ($100\\%$) bench furnace ($1\\text{ g} = 1\\text{ t}$) to test the maximum iron possible.'
+      },
       prompt: `What is the most iron, in tons, that ${LEDGER.oreTons.toFixed(1)} tons of ore can give?`,
       entry: { id: 't', label: 'Iron possible', unit: 't' },
       widget,
@@ -295,13 +329,21 @@ export const STAGES = [
         if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and measure the catch flask on the balance first.' };
         if (Math.abs(v - LEDGER.possibleTons) <= 0.3) return { ok: true };
         const w = weighRead(state.table, 'bal');
-        const note = w.item && w.grams > 0 ? ` Scale the furnace's iron-to-ore ratio up to ${LEDGER.oreTons.toFixed(1)} tons.` : ' Run the furnace and measure the catch flask on the balance.';
-        return { ok: false, msg: `${fixed(v, 1)} t does not match the furnace ratio.${note}` };
+        const note = w.item && w.grams > 0 ? ` The bench furnace made ${fixed(w.grams, 1)} g of iron from ${ORE_G.toFixed(1)} g of ore.` : ' Run the furnace and measure the catch flask on the balance.';
+        return { ok: false, msg: `${fixed(v, 1)} t does not match what ${LEDGER.oreTons.toFixed(1)} t of ore can give.${note}` };
       },
       reward: {
         title: 'The Output Claim Cannot Be True',
         body: '39.9 tons of ore can produce at most 27.9 tons of iron. The foundry log claims 50.0 tons, which is impossible from that much ore.',
-        log: 'The foundry log claims 50.0 t of metal from ore that can give 27.9 t.'
+        log: 'The foundry log claims 50.0 t of metal from ore that can give 27.9 t.',
+        math: {
+          find: 'the maximum iron from $39.9\\text{ t}$ of $\\ce{Fe2O3}$ ore',
+          steps: [
+            { tex: '79.8\\text{ g ore} \\rightarrow 55.8\\text{ g }\\ce{Fe}', say: 'The bench furnace shows $79.8\\text{ g}$ of ore gives at most $55.8\\text{ g}$ of iron.' },
+            { tex: '\\frac{39.9\\text{ t}}{\\hl{79.8\\text{ t}}} = \\hl{0.500}', say: 'At $1\\text{ g} = 1\\text{ t}$, the logged $39.9\\text{ t}$ of ore is exactly half of $79.8\\text{ t}$.' },
+            { tex: '0.500 \\times \\hl{55.8\\text{ t}} = \\hl{27.9\\text{ t }\\ce{Fe}}', say: 'Half the ore can make at most half the iron: $27.9\\text{ t}$, far below $50.0\\text{ t}$.' }
+          ]
+        }
       }
     };
   })()

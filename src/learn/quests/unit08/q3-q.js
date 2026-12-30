@@ -16,9 +16,9 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { pansTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue } from '../../table/kits/pans.js';
+import { pansTable, selectorFixture, plaqueFixture, note, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { testVessel, mixCard, qkRead } from '../../table/kits/pans-ratio.js';
-import { K_SYSTEMS, runMixture, systemRatio, fmtNum, spName } from '../../engine/eqdata.js';
+import { K_SYSTEMS, runMixture, fmtNum, spName } from '../../engine/eqdata.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 
 export const meta = { stageCount: 6 };
@@ -85,7 +85,7 @@ function ranText(system, c) {
   const sys = sysOf(system);
   const r = runMixture(sys, Object.fromEntries(Object.keys(sys.species).map(s => [s, c.amounts[s] ?? 0])));
   const parts = Object.keys(sys.species).map(s => `${spName(sys, s)} ${fmtNum(c.amounts[s] ?? 0, 3)} to ${fmtNum(r.after[s], 3)}`);
-  return `When run, ${c.label} goes ${parts.join(', ')} ${sys.unit}.`;
+  return `When run, ${c.label} changes ${parts.join(' and ')} ${sys.unit}.`;
 }
 
 const wayOf = (system, c) => runMixture(sysOf(system), Object.fromEntries(Object.keys(sysOf(system).species).map(s => [s, c.amounts[s] ?? 0]))).dir;
@@ -123,7 +123,17 @@ export const STAGES = [
     title: 'Already at Equilibrium',
     briefing: {
       speaker: 'Vess',
-      body: '$Q$ (the reaction quotient) uses the same products-over-reactants formula as $K$, but for any mixture right now. The indicator shows $Q$; the line shows $K$.'
+      body: '$Q$ (the reaction quotient) uses the same products-over-reactants formula as $K$, but for the amounts present right now. Test each mixture card to compare its $Q$ with the $K$ line.',
+      parts: [
+        {
+          title: 'From $K$ to $Q$',
+          body: 'Bench 2 measured $K$ at equilibrium. For any mixture right now, even before it settles, the same products-over-reactants ratio is called $Q$ (the reaction quotient).'
+        },
+        {
+          title: 'Comparing $Q$ with $K$',
+          body: 'Place each mixture card in the test vessel. The indicator shows $Q$ right now, and the fixed line shows $K$ at equilibrium.'
+        }
+      ]
     },
     prompt: 'Which mixture is already at equilibrium?',
     widget,
@@ -133,9 +143,9 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, TABLE),
     hints: [
-      'Look at where $Q$ lands relative to the $K$ line for each mixture.',
-      'Compare $Q$ against the $K$ line for each mixture.',
-      'A mixture already at equilibrium has $Q$ equal to $K$ and stays unchanged when run.'
+      'Look at where the $Q$ indicator lands relative to the $K$ line for each mixture.',
+      'Place each card in the slot and compare its $Q$ with $K = 2.00$.',
+      'A mixture already at equilibrium has $Q$ equal to $K$ and does not change when run.'
     ],
     check: seatCheck('butane', S1, 'none', (c, r) => (r.ran
       ? `${c.label} moved when it was run: its $Q$ value went from ${fmtNum(r.Q0, 3)} to the $K$ line.`
@@ -143,7 +153,7 @@ export const STAGES = [
     reward: {
       log: 'The mixture with $Q$ on $K$ did not change.',
       title: '$Q$, the Ratio Now',
-      body: 'Mixture 1 has $Q$, the reaction quotient, equal to $K$ (2.00), so it did not change when run. At equilibrium, $Q = K$.'
+      body: 'Mixture 1 has its reaction quotient $Q = 2.00$, matching $K$, so forward and reverse rates already match. At equilibrium, $Q = K$.'
     }
   },
 
@@ -153,6 +163,10 @@ export const STAGES = [
     title: 'Far More Isobutane',
     choice: { slot: 'guess', options: ['more', 'stay', 'back', 'all'] },
     predict: true,
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 1 showed a mixture stays unchanged when $Q = K$. For $\\text{butane} \\rightleftharpoons \\text{isobutane}$ ($K = 2.0$), this mixture gives $Q = \\frac{1.90}{0.10} = 19$.'
+    },
     prompt: 'Predict: What will this mixture do as it reaches equilibrium?',
     widget,
     table: pansTable({
@@ -170,9 +184,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 56 }, size: { w: 46, h: 16 } }] }
     }, { w: 146, h: 78 }),
     hints: [
-      'Look at the butane and isobutane amounts on the Mixture card and the $K = 2.0$ card.',
-      'Compare $\\frac{\\text{isobutane}}{\\text{butane}}$ on the mixture card against $K = 2.0$.',
-      'Decide whether this mixture has too much isobutane or too little compared with $K = 2.0$.'
+      'Look at the butane and isobutane amounts on the mixture card and $K = 2.0$ in the K box.',
+      'Compare $Q = \\frac{1.90}{0.10} = 19$ against $K = 2.0$.',
+      'Decide whether this mixture has too much isobutane or too little to match $K = 2.0$.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -186,7 +200,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we run the mixture in the test vessel.'
+      body: 'Next, we run this mixture in the test vessel to check your prediction.'
     }
   },
 
@@ -194,6 +208,10 @@ export const STAGES = [
   {
     id: 's3-runs-back',
     title: 'Run It',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Now press "Run" on the test vessel containing Stage 2\'s mixture ($Q = 19$ against $K = 2.0$). Watch which bar rises, which bar falls, and how $Q$ changes.'
+    },
     get prompt() { return guessLine('Which way does a mixture react when $Q$ is above $K$?', GUESS_CLICK, KEY_CLICK); },
     widget,
     table: pansTable({
@@ -216,12 +234,12 @@ export const STAGES = [
     },
     get reward() {
       const g = recall(KEY_CLICK);
-      const verdict = g === 'more' ? 'You predicted more isobutane, but it went the other way. ' : g === 'back' || g === 'all' ? 'Your prediction matched. ' : g === 'stay' ? 'You predicted no change, but it shifted. ' : '';
+      const verdict = g === 'back' ? 'Your prediction matched. ' : g === 'all' ? 'Some turned back, not all. ' : g === 'more' ? 'It went the other way. ' : g === 'stay' ? 'It shifted instead of staying. ' : '';
       const Q = CLICK_MIX.isobutane / CLICK_MIX.butane;
       return {
         log: 'The mixture with $Q$ above $K$ made more butane.',
         title: 'Above $K$ Runs Toward Reactants',
-        body: `${verdict}Since $Q$ (${fmtNum(Q, 2)}) was above $K$ (${fmtNum(BUT.K, 2)}), isobutane turned back into butane until $Q = K$. Above $K$, reactions make reactants; below $K$, products.`
+        body: `${verdict}With $Q$ (${fmtNum(Q, 2)}) above $K$ (${fmtNum(BUT.K, 2)}), too much product was present, so the reverse rate ran faster until $Q = K$.`
       };
     }
   },
@@ -230,11 +248,15 @@ export const STAGES = [
   {
     id: 's4-forward',
     title: 'Which Makes More Isobutane',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Stage 3 showed that $Q > K$ shifts back toward reactants. This vessel has no Run button, so compare $Q$ against $K$ directly to find which mixture shifts forward.'
+    },
     prompt: 'Which mixture will make more isobutane?',
     widget,
     table: pansTable(stageCards('butane', S4, { noRun: true }), TABLE),
     hints: [
-      'Look at where $Q$ lands against $K$ for each of the three mixtures.',
+      'Place each mixture card in the slot and look at where $Q$ lands against $K$.',
       'Compare $Q$ and $K$ for all three mixtures.',
       'To make more product (isobutane), $Q$ must start below $K$.'
     ],
@@ -242,7 +264,7 @@ export const STAGES = [
     reward: {
       log: 'The mixture with equal amounts had $Q$ below $K$ and made more isobutane.',
       title: 'Equal Amounts Move Too',
-      body: `Mixture 1 had equal amounts, giving $Q = ${fmtNum(S4[0].amounts.isobutane / S4[0].amounts.butane, 2)}$, which is below $K$ (${fmtNum(BUT.K, 2)}), so it makes more isobutane. Equal amounts do not mean equilibrium.`
+      body: 'Mixture 1 had equal amounts, giving $Q = \\frac{0.60}{0.60} = 1.0 < 2.0$. Because $Q$ is below $K$, it makes more isobutane until $Q = K$.'
     }
   },
 
@@ -252,7 +274,17 @@ export const STAGES = [
     title: 'Which Makes More $\\ce{NO2}$',
     briefing: {
       speaker: 'Vess',
-      body: 'In $\\ce{2 NO2 <=> N2O4}$, the 2 means $\\ce{NO2}$ is squared in $Q$: $$Q = \\frac{[\\ce{N2O4}]}{[\\ce{NO2}]^2}$$'
+      body: 'Coefficients become powers in $Q$ just like in $K$, so for $\\ce{2 NO2 <=> N2O4}$, $Q = \\frac{P_{\\ce{N2O4}}}{P_{\\ce{NO2}}^2}$. Test these three mixtures against $K_p = 6.7$.',
+      parts: [
+        {
+          title: 'Powers in $Q$',
+          body: 'Coefficients become powers in $Q$ just as they do in $K$. For $\\ce{2 NO2 <=> N2O4}$ ($K_p = 6.7$), the expression is $$Q = \\frac{P_{\\ce{N2O4}}}{P_{\\ce{NO2}}^2}$$'
+        },
+        {
+          title: 'Different Pressure Sizes',
+          body: 'Mixtures 1 and 2 both have equal pressures of $\\ce{NO2}$ and $\\ce{N2O4}$, but at different amounts. Place each card in the slot to see what squaring the bottom does to $Q$.'
+        }
+      ]
     },
     prompt: 'Which mixture will make more $\\ce{NO2}$?',
     widget,
@@ -260,7 +292,7 @@ export const STAGES = [
     hints: [
       'Place each mixture card in the test vessel and check where $Q$ lands against $K$.',
       'Compare $Q$ against the $K$ line for the two mixtures that have equal pressures.',
-      'Leave the mixture where $Q$ starts above $K$ in the vessel: it reacts back toward $\\ce{NO2}$.'
+      'To shift back toward $\\ce{NO2}$, $Q$ must start above $K$.'
     ],
     check: seatCheck('n2o4', S5, 'reverse', (c, r) => (r.ran
       ? ranText('n2o4', c)
@@ -268,7 +300,7 @@ export const STAGES = [
     reward: {
       log: 'Two mixtures with equal pressures moved in opposite directions.',
       title: 'Same Pressures, Opposite Ways',
-      body: 'Mixtures 1 and 2 both had equal pressures of $\\ce{NO2}$ and $\\ce{N2O4}$, yet reacted in opposite ways. The magnitude of the pressure matters too.'
+      body: 'For equal pressures, $\\frac{P}{P^2} = \\frac{1}{P}$. So $0.1\\text{ atm}$ gives $Q = 10 > 6.7$ (makes $\\ce{NO2}$), while $0.5\\text{ atm}$ gives $Q = 2.0 < 6.7$ (makes $\\ce{N2O4}$).'
     }
   },
 
@@ -283,6 +315,30 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'Three Sealed Mixtures',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Now calculate $Q$ yourself without a test vessel, then compare each value to $K = 280$. Study the worked example for a different mixture of the same reaction first.',
+        parts: [
+          {
+            title: 'Without a Test Vessel',
+            body: 'So far, the test vessel computed $Q$ for you. Now use $\\ce{2 SO2 + O2 <=> 2 SO3}$ and the calculator to compute $Q$ yourself (`M` is shorthand for $\\text{mol/L}$).'
+          },
+          {
+            title: 'Sorting by $Q$ Against $K$',
+            body: 'Compare each mixture\'s $Q$ to $K = 280$. Below $K$ shifts toward products, above $K$ shifts toward reactants, and equal to $K$ stays unchanged.'
+          }
+        ],
+        worked: {
+          find: 'the direction of $\\ce{2 SO2 + O2 <=> 2 SO3}$ ($K = 280$) with $0.20\\text{ M }\\ce{SO2}$, $0.10\\text{ M }\\ce{O2}$, $0.50\\text{ M }\\ce{SO3}$',
+          key: [['Q', 'products over reactants right now, raised to their coefficients']],
+          steps: [
+            { tex: 'Q = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}', say: 'Write products over reactants, squaring both $\\ce{SO3}$ and $\\ce{SO2}$ because of their coefficients.' },
+            { tex: 'Q = \\frac{\\hl{0.50}^2}{\\hl{0.20}^2 \\times \\hl{0.10}}', say: 'Put in the starting concentrations for this mixture.' },
+            { tex: 'Q = \\frac{\\hl{0.25}}{\\hl{0.040} \\times 0.10} = \\frac{0.25}{\\hl{0.0040}}', say: 'Square the concentrations first, then multiply out the bottom.' },
+            { tex: 'Q = \\hl{62.5} < 280', say: 'Divide. Because $Q$ is below $K = 280$, the mixture makes more $\\ce{SO3}$ (product).' }
+          ]
+        }
+      },
       prompt: 'Which way will each sealed mixture react (find $Q$ with the calculator)?',
       widget,
       table: pansTable({
@@ -295,9 +351,9 @@ export const STAGES = [
         zones: { slots }
       }, { w: 122, h: 72 }),
       hints: [
-        'Look at the amounts on each mixture card and the $Q$ formula on the plate.',
-        'Square both $\\ce{SO3}$ and $\\ce{SO2}$ in $Q = \\frac{\\ce{SO3}^2}{\\ce{SO2}^2 \\cdot \\ce{O2}}$.',
-        'Compare each mixture\'s $Q$ with $K = 280$: below $K$ makes product, above $K$ makes reactant, equal does not change.'
+        'Look at the balanced equation and $K = 280$ on the plate, and the amounts on each mixture card.',
+        'Square both $[\\ce{SO3}]$ and $[\\ce{SO2}]$ in $Q = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.',
+        'Compare each $Q$ with $K = 280$ to decide whether it makes product, makes reactant, or stays unchanged.'
       ],
       check(state) {
         const t = state.table;
@@ -306,7 +362,7 @@ export const STAGES = [
         for (const [s, p] of placed) {
           const c = S6.find(x => x.id === p.id);
           if (wayOf('so3', c) !== WAY[s.id]) {
-            return { ok: false, msg: `${c.label} does not belong in "${s.label}": recheck its $Q$ against $K = ${fmtNum(SO.K, 3)}$.` };
+            return { ok: false, msg: `${c.label} does not belong in "${s.label}", so recheck its $Q$ against $K = ${fmtNum(SO.K, 3)}$.` };
           }
         }
         return { ok: true };
@@ -314,7 +370,17 @@ export const STAGES = [
       reward: {
         log: 'Each mixture went the way its $Q$ against $K$ said.',
         title: 'Reading $Q$ Anywhere',
-        body: 'When $Q$ is below $K$, a mixture makes products; above $K$, it makes reactants; equal to $K$, it stays unchanged.'
+        body: 'When $Q$ is below $K$, a mixture makes products. Above $K$, it makes reactants; equal to $K$, it stays unchanged.',
+        math: {
+          find: '$Q$ and direction for each mixture ($K = 280$)',
+          key: [['Q', 'current ratio compared against $K = 280$']],
+          steps: [
+            { tex: 'Q = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}', say: 'Use the same expression for all three mixtures.' },
+            { tex: 'Q_1 = \\frac{\\hl{0.40}^2}{\\hl{0.10}^2 \\times \\hl{0.20}} = \\hl{80} < 280', say: 'Mixture 1 has $Q$ below $K$, so it makes more product ($\\ce{SO3}$).' },
+            { tex: 'Q_2 = \\frac{\\hl{0.40}^2}{\\hl{0.10}^2 \\times \\hl{0.020}} = \\hl{800} > 280', say: 'Mixture 2 has $Q$ above $K$, so it makes more reactant ($\\ce{SO2}$ and $\\ce{O2}$).' },
+            { tex: 'Q_3 = \\frac{\\hl{0.70}^2}{\\hl{0.10}^2 \\times \\hl{0.175}} = \\hl{280} = K', say: 'Mixture 3 has $Q$ equal to $K$, so it does not change.' }
+          ]
+        }
       }
     };
   })()
@@ -323,7 +389,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Which Way It Goes',
-  body: 'A mixture moves until its $Q$ reaches $K$: toward the products when $Q$ is below $K$, toward the reactants when it is above.'
+  body: 'A mixture moves until its $Q$ reaches $K$, toward products when $Q$ is below $K$ and toward reactants when $Q$ is above $K$.'
 };
 
 export const SOLUTIONS = [

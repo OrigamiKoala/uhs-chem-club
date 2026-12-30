@@ -451,16 +451,16 @@ const REACTOR_TEXT = f => {
   const p = f.props;
   const btn = f.runLabel || 'Run';
   const unit = p.window ? (p.unitKind === 'molecule' ? ' Each particle stands for 1 molecule.' : ` Each crate stands for ${p.unitMol} mol.`) : '';
-  const yv = p.yieldView ? ' Grey balls show iron (1/20 of the iron fed each); red balls show oxygen leaving as CO₂.' : '';
-  return (p.ins?.length ? `Put the jars in the vessel and press "${btn}" to react them.`
+  const yv = p.yieldView ? ' Each grey ball shows 1/20 of the iron supplied; red balls show oxygen leaving as CO₂.' : '';
+  return (p.ins?.length ? `Put the flasks in the vessel and press "${btn}" to react them.`
     : `Set the dial and press "${btn}" to run the reaction.`) + unit + yv;
 };
 
 addTourText({
   'pot:reactor': { title: 'Reaction vessel', dials: false, text: REACTOR_TEXT },
-  'pot:weigh': { title: 'Balance', text: 'Drag a jar onto the balance to weigh its contents.' }
+  'pot:weigh': { title: 'Balance', text: 'Drag a flask onto the balance to measure its mass.' }
 }, {
-  'pot:jar': ['Jars', 'Drag a jar onto a seat to use or weigh it.']
+  'pot:jar': ['Flasks', 'Drag a flask onto a vessel seat to react it, or onto the balance to measure its mass.']
 });
 
 export { molarMass };

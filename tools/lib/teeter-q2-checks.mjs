@@ -55,14 +55,24 @@ export async function checkTeeterQ2(ok, bad) {
   if (inverse.ok) ok('q2 s2 accepts butane over isobutane too (it is a steady ratio)'); else bad(`q2 s2 refused butane over isobutane: ${inverse.msg}`);
   const unsettled = run(1, [put('t-isobutane1', 'slot:rig.t1'), put('t-butane1', 'slot:rig.b1')]);
   if (!unsettled.ok && unsettled.notYet) ok('q2 s2 waits for Settle'); else bad('q2 s2 did not wait for Settle');
-  const bareHi = run(2, [...st, put('t-HI1', 'slot:rig.t1'), put('t-H21', 'slot:rig.b1'), put('t-I21', 'slot:rig.b2')]);
-  if (!bareHi.ok && /reads/.test(bareHi.msg)) ok(`q2 s3 refuses HI without the square: "${bareHi.msg}"`); else bad('q2 s3 HI without the square');
-  const withCaO = run(3, [...st, put('t-CaO1', 'slot:rig.t1'), put('t-CO21', 'slot:rig.t2'), put('t-CaCO31', 'slot:rig.b1')]);
-  if (!withCaO.ok) ok(`q2 s4 refuses the solids: "${withCaO.msg}"`); else bad('q2 s4 accepted the solids');
-  const typed = (v, why) => { const r = run(4, [{ type: { entry: 'k', value: v } }]); return [r, why]; };
+  // Stage 3: collisions (meetFixture) — wait for Double HI, accept quad, refuse same and double.
+  const collideBlank = run(2, []);
+  if (!collideBlank.ok && collideBlank.notYet) ok('q2 s3 waits for an answer'); else bad('q2 s3 did not wait for an answer');
+  const collideNoRun = run(2, [put('quad', 'slot:ans')]);
+  if (!collideNoRun.ok && collideNoRun.notYet) ok('q2 s3 waits for Double HI'); else bad('q2 s3 did not wait for Double HI');
+  const collideOk = run(2, [{ run: 'meet' }, put('quad', 'slot:ans')]);
+  if (collideOk.ok) ok('q2 s3 accepts quadrupling HI-HI collisions'); else bad(`q2 s3 refused quad: ${collideOk.msg}`);
+  const collideDouble = run(2, [{ run: 'meet' }, put('double', 'slot:ans')]);
+  const collideSame = run(2, [{ run: 'meet' }, put('same', 'slot:ans')]);
+  if (!collideDouble.ok && !collideSame.ok && collideDouble.msg && collideSame.msg) ok('q2 s3 refuses double and same with reasons'); else bad('q2 s3 did not refuse double/same');
+  const bareHi = run(3, [...st, put('t-HI1', 'slot:rig.t1'), put('t-H21', 'slot:rig.b1'), put('t-I21', 'slot:rig.b2')]);
+  if (!bareHi.ok && /reads/.test(bareHi.msg)) ok(`q2 s4 refuses HI without the square: "${bareHi.msg}"`); else bad('q2 s4 HI without the square');
+  const withCaO = run(4, [...st, put('t-CaO1', 'slot:rig.t1'), put('t-CO21', 'slot:rig.t2'), put('t-CaCO31', 'slot:rig.b1')]);
+  if (!withCaO.ok) ok(`q2 s5 refuses the solids: "${withCaO.msg}"`); else bad('q2 s5 accepted the solids');
+  const typed = (v, why) => { const r = run(5, [{ type: { entry: 'k', value: v } }]); return [r, why]; };
   for (const [v, want] of [['6.7', true], ['6.6', true], ['1.3', false], ['0.15', false], ['0.67', false], ['', false]]) {
     const [r] = typed(v);
-    if (Boolean(r.ok) === want && (want || r.msg)) ok(`q2 s5 typed "${v}" ${want ? 'accepted' : `refused: "${r.msg}"`}`); else bad(`q2 s5 typed "${v}"`);
+    if (Boolean(r.ok) === want && (want || r.msg)) ok(`q2 s6 typed "${v}" ${want ? 'accepted' : `refused: "${r.msg}"`}`); else bad(`q2 s6 typed "${v}"`);
   }
-  if (/upside down/.test(typed('0.15')[0].msg) && /once/.test(typed('1.3')[0].msg) && /multiplies/.test(typed('0.67')[0].msg)) ok('q2 s5 each slip has its own reason'); else bad('q2 s5 slip reasons');
+  if (/upside down/.test(typed('0.15')[0].msg) && /once/.test(typed('1.3')[0].msg) && /multiplies/.test(typed('0.67')[0].msg)) ok('q2 s6 each slip has its own reason'); else bad('q2 s6 slip reasons');
 }

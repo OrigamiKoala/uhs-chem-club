@@ -86,9 +86,9 @@ export function paintYield(ctx, f, r, b, P) {
     if (!b.bodies) { ctx.fillStyle = SLAG_INK; ctx.fillRect(F.x(Z.slag.x0), F.y(Z.slag.y0 + 0.6), F.len(Z.slag.x1 - Z.slag.x0), F.len(Z.slag.y1 - Z.slag.y0 - 1.2)); }
     say(ctx, `UNREACTED ORE (${S.unreacted} UNITS)`, F.x(Z.ore.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: DUST, maxW: F.len(Z.ore.x1 - Z.ore.x0) });
     say(ctx, 'SLAG', F.x(Z.slag.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: DUST });
-    say(ctx, 'TO THE JAR', F.x(Z.jar.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: AMBER, weight: 700 });
+    say(ctx, 'TO THE FLASK', F.x(Z.jar.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: AMBER, weight: 700 });
   } else {
-    say(ctx, `ORE FED: ${yv.n} UNITS OF ${yv.label}`, F.x(Z.ore.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: DUST, maxW: F.len(Z.jar.x1 - Z.ore.x0) });
+    say(ctx, `ORE LOADED: ${yv.n} UNITS OF ${yv.label}`, F.x(Z.ore.x0), F.y(P.py + 2.2), F.size(1.6, 5.4), { color: DUST, maxW: F.len(Z.jar.x1 - Z.ore.x0) });
   }
   if (!b.bodies) {
     for (const [x, y, kind, k] of atoms) {

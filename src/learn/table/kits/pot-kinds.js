@@ -1097,11 +1097,11 @@ addTourText({
   },
   'pot:burner': {
     title: 'Burner', dials: false,
-    text: 'Place the methane jar on the fuel seat and press "Burn" to watch the reaction inside the vessel.'
+    text: 'Place the methane flask on the fuel seat and press "Burn" to watch the reaction inside the vessel.'
   },
   'pot:gasrig': {
     title: 'Gas tests', dials: false,
-    text: 'Test each gas to determine its contents. Place a gas jar on the seat and press "Test".'
+    text: 'Place a gas flask on the seat and press "Test" to run all four gas tests at once.'
   },
   'pot:klook': {
     title: 'Reaction types', dials: false,

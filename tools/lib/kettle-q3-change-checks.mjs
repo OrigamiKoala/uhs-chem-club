@@ -68,12 +68,13 @@ export async function check({ near }) {
   const w4b = weigh(3, [put('wool', 'slot:pot.in')]);
   if (w4b.after !== null) bad.push('stage 4: the balance reads an after weight before the pot is run');
   const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
-  const w6 = weigh(5, [dial('pot', 'lid', 2), dial('pot', 'amount', 3), run('pot')]);
-  if (!near(w6.before, 119.7, 0.06) || !near(w6.after, 119.7, 0.06)) bad.push(`stage 6: the sealed pot at 83.7 g reads ${w6.before} -> ${w6.after}, worked by hand 119.7 -> 119.7`);
-  const w6o = weigh(5, [dial('pot', 'lid', 1), dial('pot', 'amount', 3), run('pot')]);
+  const w6 = weigh(5, [dial('pot', 'lid', 2), dial('pot', 'amount', 2), run('pot')]);
+  if (!near(w6.before, 79.8, 0.06) || !near(w6.after, 79.8, 0.06)) bad.push(`stage 6: the sealed pot at 55.8 g reads ${w6.before} -> ${w6.after}, worked by hand 79.8 -> 79.8`);
+  if (q.CHECKS.WOOL_DIAL.list.includes(A.askedIron)) bad.push(`stage 6: the dial includes the asked mass ${A.askedIron} g`);
+  const w6o = weigh(5, [dial('pot', 'lid', 1), dial('pot', 'amount', 2), run('pot')]);
   if (!(w6o.after > w6o.before)) bad.push('stage 6: the open pot of steel wool does not gain weight');
   // A different set-up is a new set-up: the lid turned after a run is not yet run.
-  const turned = K.changeRead(q.stateFor(5, [dial('pot', 'amount', 3), run('pot'), dial('pot', 'lid', 1)]).table, 'pot');
+  const turned = K.changeRead(q.stateFor(5, [dial('pot', 'amount', 2), run('pot'), dial('pot', 'lid', 1)]).table, 'pot');
   if (turned.ran) bad.push('stage 6: turning the lid after a run still reads as run');
 
   // Lamps light only after a run, and only from the planner.

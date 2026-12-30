@@ -99,7 +99,18 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'An ionic compound is made of positive and negative ions held together. A small number in a formula counts how many of that ion are in one unit.'
+      body: 'An ionic compound is made of positive and negative ions held together by attraction. A small number (subscript) in a formula counts how many of that ion are in one unit.',
+      parts: [
+        {
+          title: 'Atoms and Ions',
+          see: 'ions-form',
+          body: 'An atom has equal positive protons and negative electrons, so its charge is $0$. Losing electrons leaves a positive ion (like $\\ce{Mg^{2+}}$, which lost $2$), and gaining electrons makes a negative ion (like $\\ce{Cl-}$, which gained $1$).'
+        },
+        {
+          title: 'Ionic Compounds',
+          body: 'Opposite charges attract to form an ionic compound. A small number (subscript) counts how many of that ion sit in one unit, no subscript means $1$, and a lone $-$ sign means $-1$.'
+        }
+      ]
     },
     prompt: 'Predict: Which formula do you expect for an ionic compound of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$?',
     widget,
@@ -116,7 +127,7 @@ export const STAGES = [
       }
     }, 122, 66, { x: 58, y: 2.5 }),
     hints: [
-      'Read the five formulas, then look at the two ions on the plate.',
+      'Read the five formulas, then look at the charges on $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$.',
       'Think about how $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ might combine into one formula.',
       'Choose the formula you expect; the next stage tests it.'
     ],
@@ -141,6 +152,10 @@ export const STAGES = [
     return {
       id: 's2-group',
       title: 'Build the Group',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now test your prediction. Real ionic compounds have zero overall charge, so the positive and negative ion charges must add up to $0$.'
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `You guessed ${GUESS[g]}. ` : '';
@@ -189,7 +204,17 @@ export const STAGES = [
       title: 'Name the Compound',
       briefing: {
         speaker: SPEAKER,
-        body: 'To name a two-element ionic compound, write the metal ion first and change the ending of the nonmetal ion to -ide. For example, $\\ce{Na+}$ and $\\ce{Cl-}$ make sodium chloride.'
+        body: 'To name a two-element ionic compound, write the metal ion first and change the ending of the nonmetal ion to -ide. For example, $\\ce{Na+}$ and $\\ce{Cl-}$ make sodium chloride.',
+        parts: [
+          {
+            title: 'Metals and Nonmetals',
+            body: 'In Stage 2, $\\ce{Mg^{2+}}$ balanced two $\\ce{Cl-}$ ions to make $\\ce{MgCl2}$. Metals (like sodium, $\\ce{Na}$, and magnesium, $\\ce{Mg}$) form positive ions, while nonmetals (like chlorine, $\\ce{Cl}$, and oxygen, $\\ce{O}$) form negative ions.'
+          },
+          {
+            title: 'Naming the Pair',
+            body: 'To name a two-element ionic compound, keep the metal name first and change the nonmetal ending to -ide. For example, $\\ce{Na+}$ with $\\ce{Cl-}$ is sodium chloride.'
+          }
+        ]
       },
       prompt: 'What is the compound of $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$ called?',
       widget,
@@ -212,7 +237,7 @@ export const STAGES = [
         const w = labelWords(state.table, 'lab');
         if (!w[0] || !w[1]) return { ok: false, notYet: true, msg: 'Place a name card in each label slot.' };
         if (wordsText(w) === NAME_MGO) return { ok: true };
-        return { ok: false, msg: `The label reads "${wordsText(w)}". The tray holds $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$, and the second name should end in -ide.` };
+        return { ok: false, msg: `The label reads "${wordsText(w)}", while the tray holds $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$.` };
       },
       reward: {
         log: '$\\ce{Mg^{2+}}$ with $\\ce{O^{2-}}$ is magnesium oxide.',
@@ -234,7 +259,17 @@ export const STAGES = [
       title: 'Name the Iron Oxides',
       briefing: {
         speaker: SPEAKER,
-        body: 'Some metals form ions with different charges. A Roman numeral in parentheses gives the charge of one metal ion.'
+        body: 'Some metals form ions with different charges. A Roman numeral in parentheses gives the charge of one metal ion.',
+        parts: [
+          {
+            title: 'Why Some Metals Need a Numeral',
+            body: 'Magnesium always forms $\\ce{Mg^{2+}}$, so magnesium oxide names just one compound. Metals like iron can form ions with different charges ($\\ce{Fe^{2+}}$ or $\\ce{Fe^{3+}}$), so the name must tell them apart.'
+          },
+          {
+            title: 'Reading Roman Numerals',
+            body: 'A Roman numeral in parentheses ($\\text{I}=1$, $\\text{II}=2$, $\\text{III}=3$, $\\text{IV}=4$) gives the charge of one metal ion, placed right after the metal\'s name (as in copper(II) oxide). It never tells how many metal ions are in the formula.'
+          }
+        ]
       },
       prompt: 'What is the iron oxide in each tray called?',
       widget,
@@ -276,7 +311,15 @@ export const STAGES = [
       reward: {
         log: '$\\ce{FeO}$ is iron(II) oxide; $\\ce{Fe2O3}$ is iron(III) oxide.',
         title: 'The Roman Numeral',
-        body: 'One iron cancels −2 in $\\ce{FeO}$ and two irons cancel −6 in $\\ce{Fe2O3}$: iron(II) oxide and iron(III) oxide. The ore samples are iron(III) oxide.'
+        body: 'One iron balances $-2$ in $\\ce{FeO}$ and two irons balance $-6$ in $\\ce{Fe2O3}$, giving iron(II) oxide and iron(III) oxide. The foundry ore is iron(III) oxide.',
+        math: {
+          find: 'the charge of each iron ion in $\\ce{Fe2O3}$',
+          steps: [
+            { tex: '3 \\times (-2) = -6', say: 'Three oxide ions ($\\ce{O^{2-}}$) add up to a total charge of $-6$.' },
+            { tex: '\\hl{2\\text{ Fe}} + (-6) = 0 \\implies 2\\text{ Fe} = \\hl{+6}', say: 'Because the compound is neutral, the two iron ions must total $+6$.' },
+            { tex: '\\text{each Fe} = \\frac{+6}{\\hl{2}} = \\hl{+3}', say: 'Sharing $+6$ evenly between two iron ions gives $+3$ each, so the name is iron(III) oxide.' }
+          ]
+        }
       }
     };
   })(),
@@ -291,7 +334,17 @@ export const STAGES = [
       title: 'Write the Formula',
       briefing: {
         speaker: SPEAKER,
-        body: 'A polyatomic ion is a group of atoms that stays together as one charged unit. Put parentheses around it when a formula has more than one.'
+        body: 'A polyatomic ion is a group of atoms that stays together as one charged unit. Put parentheses around it when a formula has more than one.',
+        parts: [
+          {
+            title: 'Groups That Stay Together',
+            body: 'So far, each ion was a single atom. A polyatomic ion is a bonded group of atoms that moves together as one charged unit and stays intact in water.'
+          },
+          {
+            title: 'Why Parentheses Matter',
+            body: 'Put parentheses around a polyatomic ion when a formula needs more than one. For example, one $\\ce{Mg^{2+}}$ with two $\\ce{OH-}$ is $\\ce{Mg(OH)2}$, not $\\ce{MgOH2}$, so the $2$ counts the whole group.'
+          }
+        ]
       },
       prompt: 'What is the formula of the compound in Sample B?',
       widget,
@@ -340,7 +393,18 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         fx: 'counts',
-        body: 'Two nonmetals form neutral molecules instead of ions, so there are no charges to balance. Use a prefix to count each element\'s atoms.'
+        body: 'Two nonmetals form neutral molecules instead of ions, so there are no charges to balance. Use a prefix to count each element\'s atoms.',
+        parts: [
+          {
+            title: 'Molecules Instead of Ions',
+            see: 'ionic-covalent',
+            body: 'Every formula so far held positive and negative ions. When two nonmetals join, they share electrons into neutral molecules with no charges to balance.'
+          },
+          {
+            title: 'Counting With Prefixes',
+            body: 'Use the prefixes on the plate to count each element\'s atoms, and end the second element in -ide. Skip "mono-" on the first element (as in carbon dioxide, $\\ce{CO2}$), and drop a trailing vowel before "oxide" (so "tetraoxide" becomes "tetroxide").'
+          }
+        ]
       },
       prompt: 'What is the compound in Sample B called?',
       widget,
@@ -371,7 +435,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{N2O4}$ is dinitrogen tetroxide.',
         title: 'Molecular Prefixes',
-        body: 'Two nitrogens and four oxygens: dinitrogen tetroxide (tetra + oxide is written tetroxide).'
+        body: 'Two nitrogens and four oxygens make dinitrogen tetroxide (tetra + oxide shortens to tetroxide).'
       }
     };
   })(),
@@ -386,7 +450,17 @@ export const STAGES = [
       title: 'Name the Acids',
       briefing: {
         speaker: SPEAKER,
-        body: 'An acid is a compound that releases hydrogen ions, $\\ce{H+}$, in water. If its negative ion ends in -ide the acid is named hydro-…-ic acid ($\\ce{Br-}$ gives hydrobromic acid); if it ends in -ate, drop hydro- and end in -ic.'
+        body: 'An acid releases hydrogen ions, $\\ce{H+}$, in water. Ions ending in -ide take hydro- and -ic acid, while ions ending in -ate drop hydro- and end in -ic acid.',
+        parts: [
+          {
+            title: 'Acids in Water',
+            body: 'Earlier we named ionic compounds and nonmetal molecules. An acid is a compound made of hydrogen paired with a negative ion that releases $\\ce{H+}$ in water.'
+          },
+          {
+            title: 'Reading the Negative Ion Ending',
+            body: 'If the negative ion ends in -ide (like bromide, $\\ce{Br-}$), name the acid hydro-…-ic acid (hydrobromic acid). If it ends in -ate (like sulfate, $\\ce{SO4^{2-}}$), drop hydro- and end in -ic acid (sulfuric acid).'
+          }
+        ]
       },
       prompt: 'What is the acid made of the ions in each tray called?',
       widget,
@@ -429,6 +503,10 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'The Unlabeled Sample',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'This unlabeled foundry sample combines charge balance, Roman numerals, and polyatomic ions. Dissolve it in the particle view, count both ions, and name it (polyatomic ions keep their own name rather than ending in -ide).'
+      },
       prompt: 'What is the compound in the unlabeled sample container called?',
       widget,
       table: tbl({
@@ -459,7 +537,15 @@ export const STAGES = [
       reward: {
         log: 'The unlabeled sample is iron(III) sulfate.',
         title: 'The Unlabeled Sample',
-        body: 'Three $\\ce{SO4^{2-}}$ carry −6, so each of the two irons is $3+$: iron(III) sulfate, $\\ce{Fe2(SO4)3}$.'
+        body: 'Three $\\ce{SO4^{2-}}$ ions carry $-6$, so each of the two iron ions is $3+$. That makes iron(III) sulfate, $\\ce{Fe2(SO4)3}$.',
+        math: {
+          find: 'the charge of each iron ion in $\\ce{Fe2(SO4)3}$',
+          steps: [
+            { tex: '3 \\times (-2) = -6', say: 'Three sulfate ions ($\\ce{SO4^{2-}}$) add up to a total negative charge of $-6$.' },
+            { tex: '\\hl{2\\text{ Fe}} + (-6) = 0 \\implies 2\\text{ Fe} = \\hl{+6}', say: 'Because the compound has zero net charge, the two iron ions must total $+6$.' },
+            { tex: '\\text{each Fe} = \\frac{+6}{\\hl{2}} = \\hl{+3}', say: 'Sharing $+6$ between two iron ions gives $+3$ each, so the name is iron(III) sulfate.' }
+          ]
+        }
       }
     };
   })()

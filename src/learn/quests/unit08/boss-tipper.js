@@ -17,7 +17,6 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { session } from '../../../session.js';
 import { pansTable, panFixture, plaqueFixture, panRead, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { vesselFixture as ratioVessel, vslRead, testVessel, mixCard } from '../../table/kits/pans-ratio.js';
 import { vesselFixture as stressVessel, vesselRead } from '../../table/kits/pans-stress.js';
@@ -113,6 +112,10 @@ export const STAGES = [
   {
     id: 'p1-pans',
     title: 'Phase 1 · The Vessels',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'From Bench 1, dynamic equilibrium has flat graph lines while both forward and reverse counts keep rising. Check all three vessels to find which one truly reached equilibrium.'
+    },
     prompt: 'Which vessel has reached equilibrium?',
     widget,
     table: pansTable({
@@ -139,15 +142,15 @@ export const STAGES = [
       if (v === P1_PICK) return { ok: true };
       if (v === 1) {
         const r = panRead(t, 'p1');
-        return { ok: false, msg: `Vessel 1's "Isobutane to Butane" count reads ${r.rev} and all butane ran out: it is one-way, not equilibrium.` };
+        return { ok: false, msg: `Vessel 1's "Isobutane to Butane" count reads ${r.rev} and all butane ran out, so it is one-way rather than equilibrium.` };
       }
       const r = panRead(t, 'p3');
-      return { ok: false, msg: `Vessel 3 is still changing at ${r.t} s: its orange line is still falling and its blue line is still rising.` };
+      return { ok: false, msg: `Vessel 3 is still changing at ${r.t} s, because its orange line is still falling and its blue line is still rising.` };
     },
     reward: {
       log: 'Vessel 2 held steady with changes counted both ways.',
       title: 'Level, Not Finished',
-      body: 'Vessel 2 held steady with both change counts rising: that is equilibrium. Vessel 1 was one-way (nothing turned back), and Vessel 3 had not yet reached equilibrium.'
+      body: 'Vessel 2 held steady with both change counts rising, which is dynamic equilibrium. Vessel 1 was one-way, and Vessel 3 was still changing.'
     }
   },
 
@@ -155,6 +158,10 @@ export const STAGES = [
   {
     id: 'p2-burner',
     title: 'Phase 2 · The Burner',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'From Bench 2, $K_c$ puts products over reactants with each concentration raised to its balanced coefficient. Read the settled bars for $\\ce{2 SO2 + O2 <=> 2 SO3}$ and round to two leading nonzero digits (two significant figures).'
+    },
     prompt: 'What is $K$ for this vessel, rounded to two significant figures?',
     widget,
     entry: { id: 'k', label: '$K$', unit: '' },
@@ -170,7 +177,7 @@ export const STAGES = [
     hints: [
       'Look at the equilibrium bar heights and the balanced equation on the vessel.',
       'Put product ($\\ce{SO3}$) on top and reactants ($\\ce{SO2}$, $\\ce{O2}$) on the bottom.',
-      'Raise each substance to its equation coefficient: $K = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.'
+      'Raise each substance to its equation coefficient in $K = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'k');
@@ -179,14 +186,23 @@ export const STAGES = [
       if (within(v, pan.K, P2_TOL)) return { ok: true };
       const sl = kSlips(SO, pan.eq);
       const bars = `$\\ce{SO2}$ at ${fmtNum(pan.eq.SO2, 3)}, $\\ce{O2}$ at ${fmtNum(pan.eq.O2, 3)} and $\\ce{SO3}$ at ${fmtNum(pan.eq.SO3, 3)} mol/L`;
-      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars}): put product $\\ce{SO3}$ on top and reactants below.` };
-      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once: the 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ squares both.' };
+      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars}), so put product $\\ce{SO3}$ on top and reactants below.` };
+      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once, because the 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ squares both.' };
       return { ok: false, msg: `Check your math with ${bars}, using $\\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.` };
     },
     reward: {
       log: '$K$ for $\\ce{2 SO2 + O2 <=> 2 SO3}$ came from the bars.',
       title: '$K$ From a Vessel',
-      body: `Squaring $\\ce{SO3}$ and $\\ce{SO2}$ gave $K = ${fmtNum(SO.K, 2)}$ at 1000 K. Every vessel of this reaction at this temperature reaches the same $K$ at equilibrium.`
+      body: `Squaring $\\ce{SO3}$ and $\\ce{SO2}$ gave $K = ${fmtNum(SO.K, 2)}$ at 1000 K. Every vessel of this reaction at this temperature reaches the same $K$ at equilibrium.`,
+      math: {
+        find: '$K_c$ for $\\ce{2 SO2 + O2 <=> 2 SO3}$ from the equilibrium bars',
+        key: [['K_c', 'equilibrium constant using mol/L concentrations']],
+        steps: [
+          { tex: 'K_c = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}', say: 'Put product on top and reactants below, each raised to its coefficient.' },
+          { tex: 'K_c = \\frac{\\hl{0.830}^2}{\\hl{0.170}^2 \\times \\hl{0.0850}}', say: 'Put in the three equilibrium concentrations read from the bars.' },
+          { tex: 'K_c = \\frac{\\hl{0.689}}{\\hl{0.00246}} \\approx \\hl{280}', say: 'Square first, multiply out the bottom, and divide.' }
+        ]
+      }
     }
   },
 
@@ -194,6 +210,10 @@ export const STAGES = [
   {
     id: 'p3-draw',
     title: 'Phase 3 · The Draw',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'From Bench 3, compare each mixture\'s reaction quotient $Q$ against $K = 2.0$. Place the mixture that shifts back to make more butane in the test vessel.'
+    },
     prompt: 'Which mixture will make more butane?',
     widget,
     table: pansTable({
@@ -208,8 +228,8 @@ export const STAGES = [
       intent: 'The Tipper draws a mixture from each of three vessels into its test vessel.'
     },
     hints: [
-      'Look at where $Q$ lands relative to the $K$ line for each mixture.',
-      'Compare where $Q$ sits relative to the $K$ line for each mixture.',
+      'Place each mixture card in the slot and look at where $Q$ lands relative to the $K$ line.',
+      'Compare $Q$ against $K = 2.0$ for all three mixtures.',
       'To make more reactant (butane), $Q$ must start above $K$.'
     ],
     check(state) {
@@ -223,7 +243,7 @@ export const STAGES = [
     reward: {
       log: 'The mixture with $Q$ above $K$ made more butane.',
       title: '$Q$ Above $K$ Moves Back',
-      body: `Mixture 1 had $Q = ${fmtNum(systemRatio(BUTANE, P3_MIX[0].amounts), 2)}$ above $K = ${fmtNum(BUTANE.K, 2)}$, so it made more butane. Mixture 2 had $Q = 1.0$ (below $K$), making isobutane instead.`
+      body: `Mixture 1 had $Q = ${fmtNum(systemRatio(BUTANE, P3_MIX[0].amounts), 2)}$ above $K = ${fmtNum(BUTANE.K, 2)}$, so it made more butane. Mixture 2 had $Q = 1.0$, making isobutane instead.`
     }
   },
 
@@ -231,6 +251,10 @@ export const STAGES = [
   {
     id: 'p4-squeeze',
     title: 'Phase 4 · Compression',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'From Bench 6, compressing a gas vessel raises every pressure and shifts $\\ce{N2O4 <=> 2 NO2}$ toward fewer gas molecules. Drag the piston down, tap the graph to predict, then press "Run".'
+    },
     prompt: 'After compressing the vessel, what happens to the amount of $\\ce{NO2}$?',
     widget,
     table: pansTable({
@@ -255,7 +279,7 @@ export const STAGES = [
       const v = Math.round(dialValue(t, 'ans'));
       if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where $\\ce{NO2}$ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, msg: 'The piston has not moved yet: drag the amber piston down to compress the vessel first.' };
+      if (!r.changed) return { ok: false, msg: 'The piston has not moved yet, so drag the amber piston down to compress the vessel first.' };
       if (v === P4_ANSWER) return { ok: true };
       if (r.t === 0) return { ok: false, msg: 'Press "Run" to let the compressed vessel reach equilibrium.' };
       return { ok: false, msg: `At ${r.res.post.V} L, the NO₂ line reads ${r.now.n.NO2.toFixed(4)} mol now and stood at ${r.base.n.NO2.toFixed(4)} mol before.` };
@@ -271,7 +295,11 @@ export const STAGES = [
   {
     id: 'p5-feed',
     title: 'Phase 5 · Reactant Supply',
-    prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'From Bench 5, equal starting concentrations of $\\ce{H2 + I2 <=> 2 HI}$ give two squares in $K_c$. Write the ICE table on paper, take the square root of both sides, and calculate $[\\ce{HI}]$ in $\\text{mol/L}$.'
+    },
+    prompt: 'What is the equilibrium $\\ce{HI}$ concentration (in mol/L)?',
     widget,
     entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
     table: pansTable({
@@ -289,7 +317,7 @@ export const STAGES = [
     hints: [
       'Look at the starting amounts and $K = 54$ on the plate alongside the equilibrium bars.',
       'Compare the equilibrium bars with the dashed start marks, and read $K = 54$ on the plate.',
-      'Use $K = \\frac{(2x)^2}{(0.80 - x)^2} = 54$, take the square root of both sides, then double $x$ for $[\\ce{HI}]$.'
+      'Set up $\\frac{(2x)^2}{(0.80 - x)^2} = 54$, take the square root of both sides, then double $x$ for $[\\ce{HI}]$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'hi');
@@ -304,7 +332,18 @@ export const STAGES = [
       return {
         log: 'Equal starts gave a square-root equation that matched the bars.',
         title: 'Equal Starts',
-        body: `With equal 0.80 M starts, taking the square root gives $\\frac{2x}{0.80 - x} = \\sqrt{54}$, so $x = ${sig3(P5_ICE.x)}\\text{ M}$ and $[\\ce{HI}] = ${sig3(P5_ICE.amounts.HI)}\\text{ M}$.`
+        body: `With equal 0.80 M starts, taking the square root gives $x = ${sig3(P5_ICE.x)}\\text{ M}$ and $[\\ce{HI}] = ${sig3(P5_ICE.amounts.HI)}\\text{ M}$.`,
+        math: {
+          find: '$[\\ce{HI}]$ at equilibrium from $0.80\\text{ M}$ starts ($K = 54$)',
+          key: [['x', 'amount of $\\ce{H2}$ and $\\ce{I2}$ used up, in M']],
+          steps: [
+            { tex: '54 = \\frac{(2x)^2}{(0.80 - x)^2}', say: 'Put the ICE Equilibrium row into $K$.' },
+            { tex: '\\hl{7.35} = \\frac{2x}{0.80 - x}', say: 'Take the square root of both sides: $\\sqrt{54} \\approx 7.35$.' },
+            { tex: '7.35(0.80 - x) = 2x \\;\\Rightarrow\\; \\hl{5.88 - 7.35x = 2x}', say: 'Multiply both sides by $(0.80 - x)$ and expand.' },
+            { tex: '5.88 = \\hl{9.35x} \\;\\Rightarrow\\; x = \\hl{0.629\\text{ M}}', say: 'Gather the $x$ terms and divide by $9.35$.' },
+            { tex: '[\\ce{HI}] = 2x = \\hl{1.26\\text{ M}}', say: 'Double $x$ to get $[\\ce{HI}]$.' }
+          ]
+        }
       };
     }
   }

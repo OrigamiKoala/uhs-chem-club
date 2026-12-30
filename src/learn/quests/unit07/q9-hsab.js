@@ -67,7 +67,18 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'hard-soft',
-        body: 'An ion\'s electrons form a cloud around its nucleus. A hard ion is small and highly charged and holds its cloud tightly, so it barely stretches near a charge; a soft ion is large, with a loose cloud that stretches easily.'
+        body: 'A hard ion is small and holds its electron cloud tightly. A soft ion is large with a loose electron cloud that stretches easily near another charge.',
+        parts: [
+          {
+            title: 'Why Solubility Rules Happen',
+            see: 'hard-soft',
+            body: 'In Bench 4, solubility rules told you which ion pairs form solids and which stay dissolved. Looking at an ion\'s electron cloud helps explain why.'
+          },
+          {
+            title: 'Hard vs. Soft Ions',
+            body: 'A hard ion is small and holds its electron cloud tightly, so it barely stretches near another charge. A soft ion is large, with a loose cloud that stretches easily.'
+          }
+        ]
       },
       prompt: 'Which of these ions are hard and which are soft?',
       widget,
@@ -133,6 +144,10 @@ export const STAGES = [
     return {
       id: 's2-pairs',
       title: 'Which Pairs Make a Solid',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'In Stage 1, $\\ce{Ca^{2+}}$ and $\\ce{F-}$ were hard ions, while $\\ce{Ag+}$ and $\\ce{I-}$ were soft. Mix all four pairings in the wells to see which ones form solids.'
+      },
       prompt: 'Which pairs of ions form a solid?',
       widget,
       hints: [
@@ -187,6 +202,20 @@ export const STAGES = [
     return {
       id: 's3-bonds',
       title: 'What Holds Each Solid',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Hard-hard and soft-soft pairs formed solids while mismatched pairs stayed dissolved. Compare how the electron clouds behave inside each solid.',
+        parts: [
+          {
+            title: 'Why Like Pairs With Like',
+            body: 'In Stage 2, hard $\\ce{Ca^{2+}}$ paired with hard $\\ce{F-}$, and soft $\\ce{Ag+}$ paired with soft $\\ce{I-}$. Mismatched pairs stayed dissolved.'
+          },
+          {
+            title: 'Separate vs. Overlapping Clouds',
+            body: 'Separate round ions pull together through opposite-charge attraction, while overlapping clouds also share electrons. Compare the two diagrams to see which matches each solid.'
+          }
+        ]
+      },
       prompt: 'What holds the ions together in solid calcium fluoride ($\\ce{CaF2}$) and solid silver iodide ($\\ce{AgI}$)?',
       widget,
       hints: [
@@ -233,7 +262,21 @@ export const STAGES = [
     id: 's4-predict',
     title: 'Sulfide',
     predict: true,
-    prompt: 'Predict: Which ions do you expect sulfide to form a solid with: $\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both or neither?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Sulfide ($\\ce{S^{2-}}$) is a large negative ion. Use the hard-soft pattern from Stages 1 to 3 to predict which metal ion it will form a solid with.',
+      parts: [
+        {
+          title: 'A New Negative Ion',
+          body: 'So far, hard $\\ce{F-}$ matched hard $\\ce{Ca^{2+}}$, and soft $\\ce{I-}$ matched soft $\\ce{Ag+}$. Now consider a new ion, sulfide ($\\ce{S^{2-}}$).'
+        },
+        {
+          title: 'Make Your Prediction',
+          body: 'Sulfide is a large ion whose electron cloud stretches easily. Predict whether it will form a solid with $\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both, or neither.'
+        }
+      ]
+    },
+    prompt: 'Predict: Which ions do you expect sulfide to form a solid with ($\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both, or neither)?',
     widget,
     hints: [
       'Compare sulfide\'s large size with the ions you tested in Stages 1 and 2.',
@@ -284,6 +327,10 @@ export const STAGES = [
     return {
       id: 's5-test-sulfide',
       title: 'Test With Sulfide',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now test your prediction by mixing sulfide with the $\\ce{Ag+}$ and $\\ce{Ca^{2+}}$ solutions in the wells, then collect the solid that forms.'
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         const labels = { ag: 'only $\\ce{Ag+}$', ca: 'only $\\ce{Ca^{2+}}$', both: 'both $\\ce{Ag+}$ and $\\ce{Ca^{2+}}$', neither: 'neither ion' };
@@ -346,8 +393,19 @@ export const STAGES = [
       id: 's6-selective',
       title: 'Take Out the Lead',
       briefing: {
+        speaker: SPEAKER,
         title: 'Separating Two Ions',
-        body: 'Test both reagents with the $\\ce{Pb^{2+}}$ and $\\ce{Mg^{2+}}$ solutions to see where a precipitate forms.'
+        body: 'The wastewater tank holds soft $\\ce{Pb^{2+}}$ and hard $\\ce{Mg^{2+}}$. Test both reagents to find which removes only the lead.',
+        parts: [
+          {
+            title: 'Back to the Wastewater Tank',
+            body: 'The foundry tank holds two dissolved metals mixed together: large soft lead ($\\ce{Pb^{2+}}$) and small hard magnesium ($\\ce{Mg^{2+}}$).'
+          },
+          {
+            title: 'Pick One Out',
+            body: 'Test both hard fluoride ($\\ce{F-}$) and soft sulfide ($\\ce{S^{2-}}$) in the wells. Find which reagent turns only the lead into a solid while keeping magnesium dissolved.'
+          }
+        ]
       },
       prompt: 'Which reagent removes the lead from the water and leaves the magnesium dissolved?',
       widget,

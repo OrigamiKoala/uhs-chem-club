@@ -140,6 +140,20 @@ export const STAGES = [
     title: 'Water From Hydrogen',
     choice: { slot: 'guess', options: ['g2', 'g4', 'g18', 'g36', 'g72'] },
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Balanced equations count molecules, and mass is conserved. In $\\ce{2 H2 + O2 -> 2 H2O}$, predict how much water $4.0\\text{ g}$ of hydrogen makes when plenty of oxygen reacts with it.',
+      parts: [
+        {
+          title: 'From Equations to Amounts',
+          body: 'In Benches 2 and 3, you saw that mass is conserved and balanced equations keep every atom equal on both sides. Now we use a balanced equation to predict how much product forms.'
+        },
+        {
+          title: 'Heavy and Light Atoms',
+          body: 'In $\\ce{2 H2 + O2 -> 2 H2O}$, hydrogen combines with oxygen, and oxygen atoms are much heavier than hydrogen atoms. Predict how many grams of water $4.0\\text{ g}$ of hydrogen makes when plenty of oxygen is available.'
+        }
+      ]
+    },
     prompt: 'Predict: How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen?',
     widget,
     table: tbl({
@@ -149,7 +163,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 16 }, size: { w: 36, h: 14 } }] }
     }, 118, 66, { x: 62, y: 2.5 }),
     hints: [
-      'Look at the equation $\\ce{2 H2 + O2 -> 2 H2O}$ and the five mass cards.',
+      'Look at the equation $\\ce{2 H2 + O2 -> 2 H2O}$ and the five mass choices.',
       'Think about how much water 4.0 g of hydrogen might produce when oxygen is plentiful.',
       'Choose the mass you expect; the next stage measures it.'
     ],
@@ -178,6 +192,27 @@ export const STAGES = [
     return {
       id: 's2-grams',
       title: 'Measure the Water',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Run the vessel at different hydrogen masses and measure the water on the balance. Then use that pattern to find how much water $5.0\\text{ g}$ of hydrogen makes.',
+        parts: [
+          {
+            title: 'Test Your Prediction',
+            body: 'Run the reaction at several amounts of hydrogen ($1$ to $4\\text{ g}$) and measure the flask on the balance each time. Watch how the mass of water grows as you add more hydrogen.'
+          },
+          {
+            title: 'Scaling Beyond the Dial',
+            body: 'Every gram of reactant makes the same fixed share of product. Find that per-gram amount from your trials, then scale it up to $5.0\\text{ g}$ of hydrogen.'
+          }
+        ],
+        worked: {
+          find: 'the $\\ce{SO2}$ mass from $6.0\\text{ g}$ of sulfur if $2.0\\text{ g}$ makes $4.0\\text{ g}$',
+          steps: [
+            { tex: '\\frac{4.0\\text{ g }\\ce{SO2}}{2.0\\text{ g }\\ce{S}} = 2.0\\text{ g }\\ce{SO2}\\text{ per g }\\ce{S}', say: 'Divide the product mass by the reactant mass to find how much product $1.0\\text{ g}$ makes.' },
+            { tex: '6.0\\text{ g }\\ce{S} \\times \\hl{2.0\\text{ g }\\ce{SO2}\\text{ per g }\\ce{S}} = \\hl{12.0\\text{ g }\\ce{SO2}}', say: 'Multiply the new sulfur mass by that same per-gram amount to get the product mass.' }
+          ]
+        }
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `Your guess for 4.0 g was ${GUESS[g]}. Now test: ` : '';
@@ -211,7 +246,14 @@ export const STAGES = [
         return {
           log: '4.0 g of hydrogen made 36 g of water; 5.0 g makes 45 g.',
           title: 'Grams Follow the Amount Supplied',
-          body: `${verdict}Every gram of hydrogen made 9 g of water, so 4.0 g makes 36 g and 5.0 g makes 45 g.`
+          body: `${verdict}Every gram of hydrogen made 9 g of water, so 4.0 g makes 36 g and 5.0 g makes 45 g.`,
+          math: {
+            find: 'the water mass made from $5.0\\text{ g}$ of hydrogen',
+            steps: [
+              { tex: '\\frac{36.0\\text{ g }\\ce{H2O}}{4.0\\text{ g }\\ce{H2}} = 9.0\\text{ g }\\ce{H2O}\\text{ per g }\\ce{H2}', say: 'Every $1.0\\text{ g}$ of hydrogen produces $9.0\\text{ g}$ of water.' },
+              { tex: '5.0\\text{ g }\\ce{H2} \\times \\hl{9.0\\text{ g/g}} = \\hl{45.0\\text{ g }\\ce{H2O}}', say: 'Multiply $5.0\\text{ g}$ of hydrogen by $9.0\\text{ g/g}$ to get $45.0\\text{ g}$ of water.' }
+            ]
+          }
         };
       }
     };
@@ -226,8 +268,26 @@ export const STAGES = [
       id: 's3-recipe',
       title: 'Reaction Ratios',
       briefing: {
+        speaker: SPEAKER,
         title: 'Balanced Equations Give Ratios',
-        body: 'Read $\\ce{N2 + 3 H2 -> 2 NH3}$ as a fixed ratio: 1 molecule of $\\ce{N2}$ + 3 molecules of $\\ce{H2}$ react to form 2 molecules of $\\ce{NH3}$. Double the amounts ($\\ce{2 N2 + 6 H2 -> 4 NH3}$) and the $1 : 3 : 2$ ratio stays the same.'
+        body: 'Balanced equations count molecules, not grams. Read $\\ce{N2 + 3 H2 -> 2 NH3}$ as a fixed $1 : 3 : 2$ molecule ratio that scales evenly.',
+        parts: [
+          {
+            title: 'Why Not Grams?',
+            body: 'In Stage 2, $1\\text{ g}$ of hydrogen made $9\\text{ g}$ of water because oxygen atoms are much heavier than hydrogen atoms. That is why a balanced equation counts molecules, never grams.'
+          },
+          {
+            title: 'A Fixed Molecule Ratio',
+            body: 'Read $\\ce{N2 + 3 H2 -> 2 NH3}$ as $1$ molecule of $\\ce{N2}$ plus $3$ molecules of $\\ce{H2}$ making $2$ molecules of $\\ce{NH3}$. Double the amounts and the $1 : 3 : 2$ ratio stays the same.'
+          }
+        ],
+        worked: {
+          find: 'how many $\\ce{CO2}$ molecules $10\\,\\ce{O2}$ make in $\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$',
+          steps: [
+            { tex: '\\frac{1\\,\\ce{CO2}}{2\\,\\ce{O2}} = \\frac{1}{2}\\,\\ce{CO2}\\text{ per }\\ce{O2}', say: 'Read the coefficients to get the molecule ratio between $\\ce{CO2}$ and $\\ce{O2}$.' },
+            { tex: '10\\,\\ce{O2} \\times \\hl{\\frac{1\\,\\ce{CO2}}{2\\,\\ce{O2}}} = \\hl{5\\,\\ce{CO2}}', say: 'Multiply by that ratio so $\\ce{O2}$ cancels and only $\\ce{CO2}$ molecules remain.' }
+          ]
+        }
       },
       prompt: `How many $\\ce{NH3}$ molecules does ${H2_ASKED_MOL} molecules of $\\ce{H2}$ make with plenty of $\\ce{N2}$?`,
       entry: { id: 'n', label: '$\\ce{NH3}$ molecules', unit: '' },
@@ -254,7 +314,14 @@ export const STAGES = [
       reward: {
         log: '12 molecules of $\\ce{H2}$ make 8 molecules of $\\ce{NH3}$.',
         title: 'Ratios Scale to Any Count',
-        body: '$\\ce{3 H2 -> 2 NH3}$, $\\ce{6 H2 -> 4 NH3}$, $\\ce{9 H2 -> 6 NH3}$, so $\\ce{12 H2 -> 8 NH3}$. Because the equation gives a fixed ratio, you can scale it up by dozens, thousands, or moles.'
+        body: '$\\ce{3 H2 -> 2 NH3}$, $\\ce{6 H2 -> 4 NH3}$, $\\ce{9 H2 -> 6 NH3}$, so $\\ce{12 H2 -> 8 NH3}$. Because the equation gives a fixed ratio, you can scale it up by dozens, thousands, or moles.',
+        math: {
+          find: 'the number of $\\ce{NH3}$ molecules from $12\\,\\ce{H2}$',
+          steps: [
+            { tex: '\\frac{2\\,\\ce{NH3}}{3\\,\\ce{H2}}', say: 'The balanced equation gives $2\\,\\ce{NH3}$ molecules for every $3\\,\\ce{H2}$ molecules.' },
+            { tex: '12\\,\\ce{H2} \\times \\hl{\\frac{2\\,\\ce{NH3}}{3\\,\\ce{H2}}} = \\hl{8\\,\\ce{NH3}}', say: 'Multiply $12\\,\\ce{H2}$ by $\\frac{2}{3}$ to get $8\\,\\ce{NH3}$ molecules.' }
+          ]
+        }
       }
     };
   })(),
@@ -268,10 +335,29 @@ export const STAGES = [
       id: 's4-moles',
       title: 'Scaling Up to Moles',
       briefing: {
+        speaker: SPEAKER,
         title: 'Counting in Moles',
-        body: 'A mole is $6.022 \\times 10^{23}$ of something: for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a fixed ratio, scaling it up keeps the same coefficients ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$).'
+        body: 'A mole is $6.022 \\times 10^{23}$ particles. Scaling a balanced equation by one mole keeps the exact same mole ratio.',
+        parts: [
+          {
+            title: 'Counting Huge Numbers in Moles',
+            see: 'mole-batch',
+            body: 'Real flasks hold far too many molecules to count one by one. A mole (mol) is a fixed batch of $6.022 \\times 10^{23}$ particles, just as a dozen is $12$.'
+          },
+          {
+            title: 'The Mole Ratio',
+            body: 'Multiply every coefficient in $\\ce{N2 + 3 H2 -> 2 NH3}$ by one mole and the ratio stays identical ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$). That is the mole ratio.'
+          }
+        ],
+        worked: {
+          find: 'how many moles of $\\ce{H2O}$ form from $5.0\\text{ mol}$ of $\\ce{O2}$ in $\\ce{2 H2 + O2 -> 2 H2O}$',
+          steps: [
+            { tex: '\\frac{2\\text{ mol }\\ce{H2O}}{1\\text{ mol }\\ce{O2}}', say: 'The coefficients give a mole ratio of $2\\text{ mol }\\ce{H2O}$ per $1\\text{ mol }\\ce{O2}$.' },
+            { tex: '5.0\\text{ mol }\\ce{O2} \\times \\hl{\\frac{2\\text{ mol }\\ce{H2O}}{1\\text{ mol }\\ce{O2}}} = \\hl{10.0\\text{ mol }\\ce{H2O}}', say: 'Multiply by the mole ratio to convert moles of $\\ce{O2}$ into moles of $\\ce{H2O}$.' }
+          ]
+        }
       },
-      prompt: `With coefficients counting moles ($6.022 \\times 10^{23}$ molecules each), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
+      prompt: `How many moles of ammonia ($\\ce{NH3}$) does ${H2_ASKED_MOL} mol of hydrogen ($\\ce{H2}$) make?`,
       entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
       widget,
       table: tbl({
@@ -296,7 +382,14 @@ export const STAGES = [
       reward: {
         log: '12 mol of hydrogen makes 8 mol of ammonia.',
         title: 'The Mole Ratio',
-        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 mol of $\\ce{H2}$ make 2 mol of $\\ce{NH3}$. Scaling a balanced equation by $6.022 \\times 10^{23}$ keeps the exact same ratio: that is the mole ratio.'
+        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 mol of $\\ce{H2}$ make 2 mol of $\\ce{NH3}$. That fixed ratio is the mole ratio.',
+        math: {
+          find: 'the moles of $\\ce{NH3}$ made from $12\\text{ mol}$ of $\\ce{H2}$',
+          steps: [
+            { tex: '\\frac{2\\text{ mol }\\ce{NH3}}{3\\text{ mol }\\ce{H2}}', say: 'Read the balanced equation coefficients as a mole ratio.' },
+            { tex: '12\\text{ mol }\\ce{H2} \\times \\hl{\\frac{2\\text{ mol }\\ce{NH3}}{3\\text{ mol }\\ce{H2}}} = \\hl{8.0\\text{ mol }\\ce{NH3}}', say: 'Multiply $12\\text{ mol }\\ce{H2}$ by $\\frac{2}{3}$ to get $8.0\\text{ mol }\\ce{NH3}$.' }
+          ]
+        }
       }
     };
   })(),
@@ -309,8 +402,33 @@ export const STAGES = [
       id: 's5-gramsgrams',
       title: 'Grams to Grams',
       briefing: {
+        speaker: SPEAKER,
         title: 'Grams Go Through Moles',
-        body: 'A balance measures grams, while molar mass (g/mol) gives the mass of one mole.\nConvert grams → moles with molar mass, apply the equation\'s mole ratio, then convert moles → grams.'
+        body: 'Balances measure grams, while molar mass (g/mol) gives the mass of one mole. Convert grams to moles, apply the mole ratio, then convert back to grams.',
+        parts: [
+          {
+            title: 'Grams to Moles With Molar Mass',
+            see: 'moles-scoops',
+            body: 'In Stage 4, you scaled a reaction in moles, but a balance measures grams. Molar mass ($\\text{g/mol}$) is the mass of one mole of a substance, printed on the table plaque for each equation.'
+          },
+          {
+            title: 'The Three-Step Path',
+            body: 'Divide grams by molar mass to get moles, multiply by the equation\'s mole ratio, then multiply by the product\'s molar mass to get grams.'
+          },
+          {
+            title: 'Test the Trial First',
+            body: 'For $\\ce{2 Na + Cl2 -> 2 NaCl}$, run the $5.0\\text{ g}$ chlorine flask and measure the salt on the balance. Then calculate the $\\ce{NaCl}$ made from $21.3\\text{ g}$ of $\\ce{Cl2}$ using the molar masses on the plaque.'
+          }
+        ],
+        worked: {
+          find: 'the $\\ce{H2O}$ mass from $16.0\\text{ g}$ $\\ce{O2}$ in $\\ce{2 H2 + O2 -> 2 H2O}$',
+          key: [['n', 'amount in moles'], ['m', 'mass in grams']],
+          steps: [
+            { tex: 'n_{\\ce{O2}} = \\frac{16.0\\text{ g}}{32.0\\text{ g/mol}} = 0.500\\text{ mol }\\ce{O2}', say: 'Divide grams of $\\ce{O2}$ by its molar mass ($32.0\\text{ g/mol}$) to get moles.' },
+            { tex: 'n_{\\ce{H2O}} = 0.500\\text{ mol }\\ce{O2} \\times \\hl{\\frac{2\\text{ mol }\\ce{H2O}}{1\\text{ mol }\\ce{O2}}} = \\hl{1.00\\text{ mol }\\ce{H2O}}', say: 'Use the balanced equation\'s mole ratio ($2\\,\\ce{H2O}$ per $1\\,\\ce{O2}$) to find moles of water.' },
+            { tex: 'm_{\\ce{H2O}} = 1.00\\text{ mol} \\times \\hl{18.0\\text{ g/mol}} = \\hl{18.0\\text{ g }\\ce{H2O}}', say: 'Multiply moles of water by its molar mass ($18.0\\text{ g/mol}$) to get grams.' }
+          ]
+        }
       },
       prompt: `How many grams of salt does ${CL2_ASKED.toFixed(1)} g of chlorine make?`,
       entry: { id: 'g', label: 'Salt made', unit: 'g' },
@@ -344,7 +462,15 @@ export const STAGES = [
       reward: {
         log: '21.3 g of chlorine makes 35.1 g of salt.',
         title: 'Grams Through Moles',
-        body: '$\\frac{21.3\\text{ g }\\ce{Cl2}}{71.0\\text{ g/mol}} = 0.30\\text{ mol }\\ce{Cl2} \\to 0.60\\text{ mol }\\ce{NaCl} \\times 58.5\\text{ g/mol} = 35.1\\text{ g}$.'
+        body: '$21.3\\text{ g}$ of $\\ce{Cl2}$ is $0.300\\text{ mol}$, which forms $0.600\\text{ mol}$ of $\\ce{NaCl}$, or $35.1\\text{ g}$.',
+        math: {
+          find: 'the mass of $\\ce{NaCl}$ made from $21.3\\text{ g}$ of $\\ce{Cl2}$',
+          steps: [
+            { tex: 'n_{\\ce{Cl2}} = \\frac{21.3\\text{ g}}{71.0\\text{ g/mol}} = 0.300\\text{ mol }\\ce{Cl2}', say: 'Divide the mass of $\\ce{Cl2}$ by its molar mass to get moles.' },
+            { tex: 'n_{\\ce{NaCl}} = 0.300\\text{ mol }\\ce{Cl2} \\times \\hl{\\frac{2\\text{ mol }\\ce{NaCl}}{1\\text{ mol }\\ce{Cl2}}} = \\hl{0.600\\text{ mol }\\ce{NaCl}}', say: 'The equation makes $2\\text{ mol }\\ce{NaCl}$ for every $1\\text{ mol }\\ce{Cl2}$.' },
+            { tex: 'm_{\\ce{NaCl}} = 0.600\\text{ mol} \\times \\hl{58.5\\text{ g/mol}} = \\hl{35.1\\text{ g }\\ce{NaCl}}', say: 'Multiply moles of $\\ce{NaCl}$ by its molar mass ($58.5\\text{ g/mol}$) to get grams.' }
+          ]
+        }
       }
     };
   })(),
@@ -353,7 +479,22 @@ export const STAGES = [
   {
     id: 's6-limiting',
     title: 'One Reactant Runs Out',
-    briefing: { speaker: SPEAKER, see: 'limiting-reactant', body: 'When one reactant runs out the reaction stops, even if the other is left over. The reactant that runs out first is the limiting reactant, and the one left over is in excess.' },
+    briefing: {
+      speaker: SPEAKER,
+      see: 'limiting-reactant',
+      body: 'When one reactant runs out the reaction stops, even if the other is left over. The reactant that runs out first is the limiting reactant, and the one left over is in excess.',
+      parts: [
+        {
+          title: 'When Both Reactants Are Limited',
+          see: 'limiting-reactant',
+          body: 'In Stages 1 to 5, the second reactant was always plentiful. In real reactions, you start with fixed amounts of both reactants, and the reaction stops as soon as one runs out.'
+        },
+        {
+          title: 'Limiting and Excess',
+          body: 'The reactant that runs out first is the limiting reactant. Whatever remains unused of the other reactant is in excess.'
+        }
+      ]
+    },
     prompt: 'How many water molecules can the two supply trays make?',
     entry: { id: 'made', label: 'Water molecules', unit: '' },
     widget,
@@ -409,8 +550,29 @@ export const STAGES = [
       id: 's7-excess',
       title: 'What Is Left Over',
       briefing: {
+        speaker: SPEAKER,
         title: 'Limiting Reactant in Grams',
-        body: 'When both starting masses are in grams, convert each to moles first to see which reactant runs out, then convert any leftover moles back to grams.'
+        body: 'When both starting masses are in grams, convert each to moles first to see which reactant runs out, then convert any leftover moles back to grams.',
+        parts: [
+          {
+            title: 'Grams Hide Which Runs Out',
+            body: 'In Stage 6, you counted single atoms. When both reactants are measured in grams, the smaller mass is not always limiting because different molecules have different masses.'
+          },
+          {
+            title: 'Compare in Moles',
+            body: 'Convert both reactants to moles to find which one runs out first. Subtract the moles actually used from the excess reactant, then convert what remains back to grams.'
+          }
+        ],
+        worked: {
+          find: 'the excess $\\ce{H2}$ left from $28.0\\text{ g}$ $\\ce{N2}$ and $12.0\\text{ g}$ $\\ce{H2}$ in $\\ce{N2 + 3 H2 -> 2 NH3}$',
+          key: [['n', 'amount in moles'], ['m', 'mass in grams']],
+          steps: [
+            { tex: 'n_{\\ce{N2}} = \\frac{28.0\\text{ g}}{28.0\\text{ g/mol}} = 1.00\\text{ mol},\\quad n_{\\ce{H2}} = \\frac{12.0\\text{ g}}{2.0\\text{ g/mol}} = 6.00\\text{ mol}', say: 'Convert both starting masses to moles using their molar masses.' },
+            { tex: '\\text{need } \\hl{1.00 \\times 3 = 3.00\\text{ mol }\\ce{H2}} < 6.00\\text{ mol}', say: 'All $1.00\\text{ mol }\\ce{N2}$ needs only $3.00\\text{ mol }\\ce{H2}$, so $\\ce{N2}$ runs out first.' },
+            { tex: 'n_{\\text{left}} = 6.00 - \\hl{3.00} = \\hl{3.00\\text{ mol }\\ce{H2}}', say: 'Subtract the moles of $\\ce{H2}$ used from the moles you started with.' },
+            { tex: 'm_{\\text{left}} = 3.00\\text{ mol} \\times \\hl{2.0\\text{ g/mol}} = \\hl{6.0\\text{ g }\\ce{H2}}', say: 'Convert the leftover moles of $\\ce{H2}$ back into grams.' }
+          ]
+        }
       },
       prompt: 'How many grams of hydrogen are left over when the vessel has made all the water it can?',
       entry: { id: 'g', label: 'Hydrogen left', unit: 'g' },
@@ -443,7 +605,16 @@ export const STAGES = [
       reward: {
         log: 'Oxygen ran out; 4.0 g of hydrogen was left.',
         title: 'Excess in Grams',
-        body: 'Oxygen was the limiting reactant. 4.0 mol of the 6.0 mol of hydrogen reacted, leaving 2.0 mol (4.0 g).'
+        body: 'Oxygen was the limiting reactant. 4.0 mol of the 6.0 mol of hydrogen reacted, leaving 2.0 mol (4.0 g).',
+        math: {
+          find: 'the mass of hydrogen left over',
+          steps: [
+            { tex: 'n_{\\ce{H2}} = \\frac{12.0}{2.0} = 6.0\\text{ mol},\\quad n_{\\ce{O2}} = \\frac{64.0}{32.0} = 2.0\\text{ mol}', say: 'Convert both starting masses into moles.' },
+            { tex: '\\text{need } \\hl{2.0 \\times 2 = 4.0\\text{ mol }\\ce{H2}} < 6.0\\text{ mol}', say: 'Two moles of $\\ce{O2}$ react with $4.0\\text{ mol}$ of $\\ce{H2}$, so $\\ce{O2}$ runs out first.' },
+            { tex: 'n_{\\text{left}} = 6.0 - \\hl{4.0} = \\hl{2.0\\text{ mol }\\ce{H2}}', say: 'Subtract the $4.0\\text{ mol}$ used from the $6.0\\text{ mol}$ started.' },
+            { tex: 'm_{\\text{left}} = 2.0\\text{ mol} \\times \\hl{2.0\\text{ g/mol}} = \\hl{4.0\\text{ g }\\ce{H2}}', say: 'Multiply leftover moles by $\\ce{H2}$\'s molar mass ($2.0\\text{ g/mol}$) to get $4.0\\text{ g}$.' }
+          ]
+        }
       }
     };
   })(),
@@ -456,8 +627,30 @@ export const STAGES = [
     return {
       id: 's8-gas',
       title: 'Gas From Limestone',
-      briefing: { speaker: SPEAKER, body: 'At 25 °C and 1.00 atm, one mole of any gas fills 24.5 L: this is the molar volume.' },
-      prompt: `How many liters of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Because gases are mostly empty space, $1\\text{ mol}$ of any gas fills $24.5\\text{ L}$ at $25\\,^\\circ\\text{C}$ and $1.00\\text{ atm}$ (the molar volume).',
+        parts: [
+          {
+            title: 'Why All Gases Fill the Same Volume',
+            body: 'So far we measured solids and liquids in grams, but for a gas, volume is easier to measure. In the Two gases panel, $\\ce{CO2}$ is much heavier than $\\ce{H2}$, yet gases are mostly empty space, so equal molecule counts fill the same volume.'
+          },
+          {
+            title: 'Molar Volume',
+            body: 'At $25\\,^\\circ\\text{C}$ and $1.00\\text{ atm}$ (normal sea-level air pressure), $1\\text{ mol}$ of any gas fills $24.5\\text{ L}$, called its molar volume. Heat the $7.5\\text{ g}$ trial first, then find the $\\ce{CO2}$ volume from $50.0\\text{ g}$ of $\\ce{CaCO3}$ ($\\ce{CaCO3 -> CaO + CO2}$, $100.1\\text{ g/mol}$).'
+          }
+        ],
+        worked: {
+          find: 'the $\\ce{CO2}$ volume from $21.1\\text{ g}$ of $\\ce{MgCO3}$ in $\\ce{MgCO3 -> MgO + CO2}$',
+          key: [['n', 'amount in moles'], ['V', 'volume in liters']],
+          steps: [
+            { tex: 'n_{\\ce{MgCO3}} = \\frac{21.1\\text{ g}}{84.3\\text{ g/mol}} = 0.250\\text{ mol}', say: 'Divide grams of $\\ce{MgCO3}$ by its molar mass to get moles.' },
+            { tex: 'n_{\\ce{CO2}} = 0.250\\text{ mol }\\ce{MgCO3} \\times \\hl{\\frac{1\\,\\ce{CO2}}{1\\,\\ce{MgCO3}}} = \\hl{0.250\\text{ mol }\\ce{CO2}}', say: 'Use the $1 : 1$ mole ratio to find moles of $\\ce{CO2}$ gas.' },
+            { tex: 'V_{\\ce{CO2}} = 0.250\\text{ mol} \\times \\hl{24.5\\text{ L/mol}} = \\hl{6.13\\text{ L}}', say: 'Multiply moles of gas by the molar volume ($24.5\\text{ L/mol}$) to get liters.' }
+          ]
+        }
+      },
+      prompt: `How many liters of $\\ce{CO2}$ does ${LIME_ASKED.toFixed(1)} g of limestone ($\\ce{CaCO3}$) give at 25 °C and 1.00 atm?`,
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
       widget,
       table: tbl({
@@ -486,7 +679,15 @@ export const STAGES = [
       reward: {
         log: '50.0 g of limestone gives 12.2 L of carbon dioxide.',
         title: 'Gas Volume From Moles',
-        body: '50.0 g of limestone is 0.50 mol and gives 0.50 mol of carbon dioxide, which fills 12.2 L.'
+        body: '50.0 g of limestone is 0.50 mol and gives 0.50 mol of carbon dioxide, which fills 12.2 L.',
+        math: {
+          find: 'the volume of $\\ce{CO2}$ from $50.0\\text{ g}$ of $\\ce{CaCO3}$',
+          steps: [
+            { tex: 'n_{\\ce{CaCO3}} = \\frac{50.0\\text{ g}}{100.1\\text{ g/mol}} = 0.500\\text{ mol}', say: 'Convert $50.0\\text{ g}$ of limestone to moles using its molar mass.' },
+            { tex: 'n_{\\ce{CO2}} = 0.500\\text{ mol }\\ce{CaCO3} \\times \\hl{\\frac{1\\,\\ce{CO2}}{1\\,\\ce{CaCO3}}} = \\hl{0.500\\text{ mol }\\ce{CO2}}', say: 'The $1 : 1$ equation makes $0.500\\text{ mol}$ of $\\ce{CO2}$ gas.' },
+            { tex: 'V_{\\ce{CO2}} = 0.500\\text{ mol} \\times \\hl{24.5\\text{ L/mol}} = \\hl{12.2\\text{ L}}', say: 'Multiply by $24.5\\text{ L/mol}$ to get the gas volume at $25\\,^\\circ\\text{C}$ and $1.00\\text{ atm}$.' }
+          ]
+        }
       }
     };
   })(),
@@ -496,6 +697,10 @@ export const STAGES = [
     return {
       id: 's9-yield-predict',
       title: 'Predict the Iron',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Now return to the foundry\'s iron ore question using Stage 5\'s grams-to-grams path and the molar masses on the plaque. With plenty of $\\ce{CO}$, calculate the most iron $79.8\\text{ g}$ of $\\ce{Fe2O3}$ can make.'
+      },
       prompt: `How many grams of iron should ${ORE_G.toFixed(1)} g of iron ore ($\\ce{Fe2O3}$) make according to the balanced equation?`,
       entry: { id: 'g', label: 'Expected iron', unit: 'g' },
       widget,
@@ -525,7 +730,15 @@ export const STAGES = [
       reward: {
         log: 'The equation predicts 55.8 g of iron from 79.8 g of ore.',
         title: 'Now Run the Furnace',
-        body: 'The balanced equation predicts 55.8 g of iron. Next, run the real furnace with 79.8 g of ore and see how much iron actually comes out.'
+        body: 'The balanced equation predicts 55.8 g of iron. Next, run the real furnace with 79.8 g of ore and see how much iron actually comes out.',
+        math: {
+          find: 'the expected mass of iron from $79.8\\text{ g}$ of $\\ce{Fe2O3}$',
+          steps: [
+            { tex: 'n_{\\ce{Fe2O3}} = \\frac{79.8\\text{ g}}{159.6\\text{ g/mol}} = 0.500\\text{ mol}', say: 'Divide the ore mass by its molar mass ($159.6\\text{ g/mol}$) to get moles.' },
+            { tex: 'n_{\\ce{Fe}} = 0.500\\text{ mol }\\ce{Fe2O3} \\times \\hl{\\frac{2\\text{ mol }\\ce{Fe}}{1\\text{ mol }\\ce{Fe2O3}}} = \\hl{1.00\\text{ mol }\\ce{Fe}}', say: 'Each mole of $\\ce{Fe2O3}$ contains $2\\text{ mol}$ of iron.' },
+            { tex: 'm_{\\ce{Fe}} = 1.00\\text{ mol} \\times \\hl{55.8\\text{ g/mol}} = \\hl{55.8\\text{ g }\\ce{Fe}}', say: 'Multiply by iron\'s molar mass to get the maximum predicted mass.' }
+          ]
+        }
       }
     };
   })(),
@@ -537,7 +750,21 @@ export const STAGES = [
     return {
       id: 's10-yield-actual',
       title: 'Run the Furnace',
-      prompt: 'The equation predicted 55.8 g of iron: how much does the furnace actually make from 79.8 g of ore?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Stage 9 predicted $55.8\\text{ g}$ of iron if every atom reacted with zero loss. Run the real furnace to see how much iron actually comes out.',
+        parts: [
+          {
+            title: 'Perfect Equation vs. Real Furnace',
+            body: 'In Stage 9, the balanced equation predicted $55.8\\text{ g}$ of iron if every single atom reacted with no losses.'
+          },
+          {
+            title: 'Watch Where the Iron Goes',
+            body: 'Real furnaces leave some ore unreacted and lose metal into waste slag (rocky byproduct). Run the $79.8\\text{ g}$ ore flask and measure the product on the balance.'
+          }
+        ]
+      },
+      prompt: 'How many grams of iron does the real furnace actually make from 79.8 g of ore?',
       entry: { id: 'g', label: 'Actual iron', unit: 'g' },
       widget,
       table: tbl({
@@ -580,8 +807,26 @@ export const STAGES = [
       id: 's11-yield-pct',
       title: 'Percent Yield',
       briefing: {
+        speaker: SPEAKER,
         title: 'Why Real Reactions Make Less',
-        body: 'Theoretical yield is the maximum product the equation predicts with no losses, whereas real furnaces lose material or leave some ore unreacted so the actual yield is lower. Percent yield compares the two: $\\frac{\\text{actual yield}}{\\text{theoretical yield}} \\times 100\\%$.'
+        body: 'Theoretical yield is the maximum product the equation predicts, while actual yield is what the real furnace collects. Percent yield divides actual by theoretical and multiplies by $100\\%$.',
+        parts: [
+          {
+            title: 'Theoretical vs. Actual Yield',
+            body: 'In Stage 10, the equation allowed $55.8\\text{ g}$ of iron (the theoretical yield), while the furnace collected only $34.6\\text{ g}$ (the actual yield).'
+          },
+          {
+            title: 'Percent Yield',
+            body: 'Percent yield compares what you actually collected with the maximum possible, written as a percent: $\\frac{\\text{actual yield}}{\\text{theoretical yield}} \\times 100\\%$.'
+          }
+        ],
+        worked: {
+          find: 'the percent yield if $18.0\\text{ g}$ forms when $24.0\\text{ g}$ was predicted',
+          steps: [
+            { tex: '\\frac{18.0\\text{ g}}{24.0\\text{ g}} = 0.750', say: 'Divide the actual yield by the theoretical yield to get the fraction collected.' },
+            { tex: '0.750 \\times \\hl{100\\%} = \\hl{75.0\\%}', say: 'Multiply the fraction by $100\\%$ to write it as a percent yield.' }
+          ]
+        }
       },
       prompt: 'What is the percent yield when the furnace actually makes 34.6 g of iron out of the 55.8 g predicted?',
       entry: { id: 'pct', label: 'Percent yield', unit: '%' },
@@ -611,7 +856,14 @@ export const STAGES = [
       reward: {
         log: '34.6 g of the 55.8 g possible: 62% yield.',
         title: 'Percent Yield',
-        body: '$\\frac{34.6\\text{ g}}{55.8\\text{ g}} \\times 100\\% = 62\\%$. Percent yield measures how close a real reaction came to the equation\'s maximum.'
+        body: '$\\frac{34.6\\text{ g}}{55.8\\text{ g}} \\times 100\\% = 62\\%$. Percent yield measures how close a real reaction came to the equation\'s maximum.',
+        math: {
+          find: 'the furnace\'s percent yield of iron',
+          steps: [
+            { tex: '\\frac{34.6\\text{ g}}{55.8\\text{ g}} = 0.620', say: 'Divide the actual yield ($34.6\\text{ g}$) by the theoretical yield ($55.8\\text{ g}$).' },
+            { tex: '0.620 \\times \\hl{100\\%} = \\hl{62.0\\%}', say: 'Multiply by $100\\%$ to get a $62\\%$ yield.' }
+          ]
+        }
       }
     };
   })(),
@@ -622,8 +874,27 @@ export const STAGES = [
       id: 's12-purity-grams',
       title: 'Pretend You Have 100 g',
       briefing: {
+        speaker: SPEAKER,
         title: 'Using a 100 g Sample',
-        body: 'When a lab report only gives a percentage of an element, pretend you have 100.0 g of the impure rock so 24.0% calcium becomes 24.0 g of $\\ce{Ca}$. Convert grams of $\\ce{Ca} \\to$ moles of $\\ce{Ca} \\to$ moles of $\\ce{CaCO3} \\to$ grams of pure $\\ce{CaCO3}$.'
+        body: 'Assume a $100.0\\text{ g}$ sample so a percentage becomes grams directly. Then convert grams of the element to moles, across to the compound, and back to grams.',
+        parts: [
+          {
+            title: 'Impure Rock',
+            body: 'Real furnace losses happen during reactions, and mined rock also starts impure. Grains with no calcium add extra mass to limestone without adding any $\\ce{CaCO3}$.'
+          },
+          {
+            title: 'Why Assume 100.0 g?',
+            body: 'Because percent means "out of $100$", choosing a $100.0\\text{ g}$ sample turns $24.0\\%\\,\\ce{Ca}$ straight into $24.0\\text{ g}$ of $\\ce{Ca}$. Convert grams $\\ce{Ca} \\to$ moles $\\ce{Ca} \\to$ moles $\\ce{CaCO3} \\to$ grams $\\ce{CaCO3}$.'
+          }
+        ],
+        worked: {
+          find: 'the grams of pure $\\ce{MgO}$ in $100.0\\text{ g}$ of rock with $30.0\\%$ $\\ce{Mg}$',
+          steps: [
+            { tex: 'n_{\\ce{Mg}} = \\frac{30.0\\text{ g}}{24.3\\text{ g/mol}} = 1.235\\text{ mol }\\ce{Mg}', say: 'In $100.0\\text{ g}$ of rock, $30.0\\%$ is $30.0\\text{ g}$ $\\ce{Mg}$. Divide by molar mass to get moles.' },
+            { tex: 'n_{\\ce{MgO}} = \\hl{1.235\\text{ mol }\\ce{MgO}}', say: 'Each $\\ce{MgO}$ unit holds one $\\ce{Mg}$ atom, so moles of $\\ce{MgO}$ match moles of $\\ce{Mg}$.' },
+            { tex: 'm_{\\ce{MgO}} = 1.235\\text{ mol} \\times \\hl{40.3\\text{ g/mol}} = \\hl{49.8\\text{ g }\\ce{MgO}}', say: 'Multiply by $\\ce{MgO}$\'s molar mass to get the grams of pure $\\ce{MgO}$ in $100.0\\text{ g}$ of rock.' }
+          ]
+        }
       },
       prompt: 'How many grams of pure $\\ce{CaCO3}$ are in a 100.0 g sample of impure limestone that contains 24.0% calcium (24.0 g $\\ce{Ca}$)?',
       entry: { id: 'g', label: 'Pure $\\ce{CaCO3}$', unit: 'g' },
@@ -643,7 +914,7 @@ export const STAGES = [
       }, 90, 60, { x: 87, y: 2.5 }),
       hints: [
         'Start with the 24.0 g of calcium inside the 100.0 g sample.',
-        'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$: which equals moles of $\\ce{CaCO3}$.',
+        'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$, which equals moles of $\\ce{CaCO3}$.',
         'Each mole of calcium came from one mole of $\\ce{CaCO3}$, so the moles carry straight over before you turn them into grams.'
       ],
       check(state) {
@@ -655,7 +926,15 @@ export const STAGES = [
       reward: {
         log: '24.0 g $\\ce{Ca}$ in 100.0 g rock comes from 59.9 g of pure $\\ce{CaCO3}$ (59.9% pure).',
         title: 'From Grams in 100 g to Percent',
-        body: '24.0 g $\\ce{Ca}$ is 0.599 mol $\\ce{Ca}$, which comes from 59.9 g of pure $\\ce{CaCO3}$. Out of 100.0 g total, 59.9 g is simply 59.9% pure.'
+        body: '24.0 g $\\ce{Ca}$ is 0.599 mol $\\ce{Ca}$, which comes from 59.9 g of pure $\\ce{CaCO3}$. Out of 100.0 g total, 59.9 g is simply 59.9% pure.',
+        math: {
+          find: 'the grams of pure $\\ce{CaCO3}$ in $100.0\\text{ g}$ of rock',
+          steps: [
+            { tex: 'n_{\\ce{Ca}} = \\frac{24.0\\text{ g}}{40.08\\text{ g/mol}} = 0.599\\text{ mol }\\ce{Ca}', say: 'Convert $24.0\\text{ g}$ of $\\ce{Ca}$ into moles.' },
+            { tex: 'n_{\\ce{CaCO3}} = \\hl{0.599\\text{ mol }\\ce{CaCO3}}', say: 'Each mole of $\\ce{CaCO3}$ holds one mole of $\\ce{Ca}$.' },
+            { tex: 'm_{\\ce{CaCO3}} = 0.599\\text{ mol} \\times \\hl{100.09\\text{ g/mol}} = \\hl{59.9\\text{ g}}', say: 'Multiply by $\\ce{CaCO3}$\'s molar mass to get $59.9\\text{ g}$ of pure $\\ce{CaCO3}$.' }
+          ]
+        }
       }
     };
   })(),
@@ -665,7 +944,11 @@ export const STAGES = [
     return {
       id: 's13-purity',
       title: 'Purity From Elemental Mass',
-      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no $\\ce{Ca}$), pretend you have 100.0 g: what percent is pure $\\ce{CaCO3}$?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Apply Stage 12\'s $100.0\\text{ g}$ method to a new limestone sample. Because the sample is $100.0\\text{ g}$, the grams of pure $\\ce{CaCO3}$ equal its percent purity.'
+      },
+      prompt: 'What percent of a limestone sample is pure $\\ce{CaCO3}$ if it measures 32.0% calcium and the impurities contain no $\\ce{Ca}$?',
       entry: { id: 'pct', label: 'Sample purity', unit: '%' },
       widget,
       table: tbl({
@@ -681,8 +964,8 @@ export const STAGES = [
         zones: { slots: [] }
       }, 90, 58, { x: 87, y: 2.5 }),
       hints: [
-        'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of $\\ce{Ca}$.',
-        'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol: that equals the moles of pure $\\ce{CaCO3}$.',
+        'Assume a 100.0 g sample of the limestone, so 32.0% calcium means 32.0 g of $\\ce{Ca}$.',
+        'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol, which equals the moles of pure $\\ce{CaCO3}$.',
         'In a 100.0 g sample, the grams of pure $\\ce{CaCO3}$ and the percent purity are the same number.'
       ],
       check(state) {
@@ -694,7 +977,16 @@ export const STAGES = [
       reward: {
         log: '32.0 g $\\ce{Ca}$ in 100.0 g rock gives 79.9 g pure $\\ce{CaCO3}$ (79.9% purity).',
         title: 'Elemental Purity',
-        body: 'In 100.0 g of limestone, 32.0 g of $\\ce{Ca}$ comes from 79.9 g of pure $\\ce{CaCO3}$: so the sample is 79.9% pure.'
+        body: 'In 100.0 g of limestone, 32.0 g of $\\ce{Ca}$ comes from 79.9 g of pure $\\ce{CaCO3}$, so the sample is 79.9% pure.',
+        math: {
+          find: 'the percent purity of the limestone sample',
+          steps: [
+            { tex: 'n_{\\ce{Ca}} = \\frac{32.0\\text{ g}}{40.08\\text{ g/mol}} = 0.798\\text{ mol }\\ce{Ca}', say: 'Assume $100.0\\text{ g}$ of rock so $32.0\\%\\,\\ce{Ca}$ is $32.0\\text{ g}$, then convert to moles.' },
+            { tex: 'n_{\\ce{CaCO3}} = \\hl{0.798\\text{ mol }\\ce{CaCO3}}', say: 'Each mole of $\\ce{Ca}$ comes from one mole of $\\ce{CaCO3}$.' },
+            { tex: 'm_{\\ce{CaCO3}} = 0.798\\text{ mol} \\times \\hl{100.09\\text{ g/mol}} = \\hl{79.9\\text{ g}}', say: 'Multiply by $\\ce{CaCO3}$\'s molar mass to get grams of pure $\\ce{CaCO3}$.' },
+            { tex: '\\frac{79.9\\text{ g}}{100.0\\text{ g}} \\times 100\\% = \\hl{79.9\\%}', say: 'Divide by the $100.0\\text{ g}$ sample mass to get the percent purity.' }
+          ]
+        }
       }
     };
   })()

@@ -99,7 +99,20 @@ export const STAGES = [
   {
     id: 's1-curve',
     title: 'Using Up the Acid',
-    briefing: 'A titration curve plots the pH in the flask against the volume of base added.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Beyond a Single Color Flash',
+          body: 'On the last bench, an indicator signaled only one moment near equivalence. Now we track the pH throughout the entire titration.'
+        },
+        {
+          title: 'Reading a Titration Curve',
+          body: 'A titration curve plots pH on the vertical axis against volume of base added (mL) on the horizontal axis. Watch both the ions and the curve as you titrate $\\ce{HCl}$.'
+        }
+      ],
+      body: 'A titration curve plots the pH in the flask against the volume of base added. Watch both the ions and the curve as you titrate $\\ce{HCl}$.'
+    },
     prompt: 'What volume of $\\ce{NaOH}$ uses up all the $\\ce{HCl}$ in the flask?',
     widget,
     entry: { id: 'v', label: 'Volume', unit: 'mL' },
@@ -137,7 +150,20 @@ export const STAGES = [
     title: 'The Next Acid',
     choice: { slot: 'guess', options: ['below', 'seven', 'above'] },
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Comparing Two Equivalence Points',
+          body: 'In Stage 1, strong $\\ce{HCl}$ jumped through pH 7.00 at its equivalence point because $\\ce{Na+}$ and $\\ce{Cl-}$ leave water neutral.'
+        },
+        {
+          title: 'What Acetic Acid Leaves',
+          body: 'Recall from Bench 5 what ion acetic acid leaves behind when neutralized with $\\ce{NaOH}$. Predict the pH at its equivalence point.'
+        }
+      ],
+      body: 'Strong $\\ce{HCl}$ jumped through pH 7.00 at equivalence. Recall what ion acetic acid leaves behind and predict its equivalence pH.'
+    },
     prompt: 'Predict: What pH will acetic acid read at its equivalence point, if $\\ce{HCl}$ read 7.00 at its own?',
     widget,
     table: phTable({
@@ -168,6 +194,16 @@ export const STAGES = [
     id: 's3-compare',
     title: 'Two Acids, One Volume',
     choice: { slot: 'pick', options: ['p-below', 'p-seven', 'p-above'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Testing Both Side by Side',
+          body: 'Titrate both acids together to test your prediction and compare the shape of each curve at the equivalence volume.'
+        }
+      ],
+      body: 'Titrate both acids together to compare their curves at the equivalence volume.'
+    },
     get prompt() { return guessLine('At its equivalence point, is the acetic acid flask acidic, neutral, or basic?', recall(QUEST_KEY)); },
     widget,
     table: phTable({
@@ -207,7 +243,21 @@ export const STAGES = [
     id: 's4-half',
     title: 'Halfway There',
     choice: { slot: 'pick', options: ['p-seven', 'p-pka', 'p-eq'] },
-    briefing: '$\\text{p}K_a$ is $-\\log K_a$, just as pH is $-\\log[\\ce{H3O+}]$.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'The $\\text{p}K_a$ Scale',
+          see: 'log-scale',
+          body: 'Notice how gently acetic acid’s curve climbed before the jump. Just as $\\text{pH} = -\\log[\\ce{H3O+}]$, we define $\\text{p}K_a = -\\log K_a$ (for example, $\\ce{HF}$ has $K_a = 6.8 \\times 10^{-4}$, so $\\text{p}K_a = 3.17$).'
+        },
+        {
+          title: 'Halfway to Equivalence',
+          body: 'Titrate acetic acid and formic acid, then slide the curve cursor to half of each acid’s equivalence volume to compare the pH with the $\\text{p}K_a$ printed under each flask.'
+        }
+      ],
+      body: '$\\text{p}K_a$ is $-\\log K_a$, just as pH is $-\\log[\\ce{H3O+}]$. Compare the pH halfway to equivalence with each acid’s $\\text{p}K_a$.'
+    },
     prompt: 'When half of the acid has been used up, what does the pH equal?',
     widget,
     table: phTable({
@@ -242,7 +292,7 @@ export const STAGES = [
             { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}', say: 'Start from the $K_a$ of acetic acid.' },
             { tex: '[\\ce{CH3COO-}] = \\hl{[\\ce{CH3COOH}]}', say: 'Halfway, half of the acid has turned into acetate, so there is as much of one as of the other.' },
             { tex: `K_a = [\\ce{H3O+}] = \\hl{${sciTex(Ka, 2)}}`, say: 'Equal amounts on the top and bottom cancel.' },
-            { tex: `\\text{pH} = \\text{p}K_a = -\\log(${sciTex(Ka, 2)}) = \\hl{${fmt(pOf(Ka), 2)}}`, say: 'Take the negative log of both sides.' }
+            { tex: `\\text{pH} = \\text{p}K_a = -\\log(${sciTex(Ka, 2)}) = \\hl{${fmt(pOf(Ka), 2)}}`, say: 'Take the negative log of both sides; the rounded 4.74 matches the curve’s 4.75 to within 0.01.' }
           ]
         }
       };
@@ -254,6 +304,16 @@ export const STAGES = [
     id: 's5-dye',
     title: 'The Right Indicator',
     choice: { slot: 'dye', options: DYES.map(id => `c-${id}`) },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Matching a Weak Acid’s Jump',
+          body: 'For strong $\\ce{HCl}$, equivalence sat at pH 7. Acetic acid’s equivalence point sits above 7, so watch all four indicator tubes to see which one changes right across the jump.'
+        }
+      ],
+      body: 'Acetic acid’s equivalence point sits above pH 7. Watch which indicator tube changes color right across the steep jump.'
+    },
     prompt: 'Which indicator changes color at the equivalence point of acetic acid?',
     widget,
     table: phTable({
@@ -293,6 +353,20 @@ export const STAGES = [
     id: 's6-two',
     title: 'More Than One Proton',
     choice: { slot: 'pick', options: ['p-one', 'p-two', 'p-three'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Acids With Extra Protons',
+          body: 'On the last bench, $\\ce{H2SO4}$ released two protons per molecule. Weak acids with more than one $\\ce{H+}$ give them up one step at a time, each with its own $K_a$.'
+        },
+        {
+          title: 'Counting the Jumps',
+          body: 'Titrate sulfurous acid ($\\ce{H2SO3}$) all the way until the curve flattens near the top, and count how many steep jumps appear.'
+        }
+      ],
+      body: 'Some acids donate more than one proton, one step at a time. Titrate sulfurous acid and count the steep jumps.'
+    },
     prompt: 'How many $\\ce{H+}$ does one molecule of sulfurous acid give up?',
     widget,
     table: phTable({
@@ -315,7 +389,7 @@ export const STAGES = [
       return {
         log: 'Sulfurous acid showed two jumps.',
         title: 'Polyprotic Acids',
-        body: `The curve jumped at ${mL1(e)} mL and again at ${mL1(2 * e)} mL. Each molecule gives up one $\\ce{H+}$, and only then the second. An acid with more than one $\\ce{H+}$ to give is polyprotic.`,
+        body: `The curve jumped at ${mL1(e)} mL and again at ${mL1(2 * e)} mL as each molecule gave up one $\\ce{H+}$ at a time. An acid with more than one $\\ce{H+}$ to donate is polyprotic.`,
         model: { type: 'verdigris-scene', scene: 'two-steps' }
       };
     }
@@ -326,7 +400,20 @@ export const STAGES = [
     id: 's7-base',
     title: 'Titrating a Base',
     choice: { slot: 'pick', options: ['p-below', 'p-seven', 'p-above'] },
-    briefing: 'This time the flask holds a weak base, and the burette holds a strong acid.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Flipping the Titration',
+          body: 'Now the weak base ammonia ($\\ce{NH3}$) starts in the flask, and strong acid $\\ce{HCl}$ is added from the burette, so the pH falls as you titrate.'
+        },
+        {
+          title: 'Checking Equivalence',
+          body: 'Recall from Bench 5 what ion is left when all ammonia has reacted, and find the pH at the middle of the steep drop.'
+        }
+      ],
+      body: 'This time the flask holds a weak base, and the burette holds a strong acid. Watch where the curve drops steeply.'
+    },
     prompt: 'When $\\ce{HCl}$ has used up all the ammonia, is the flask acidic, neutral, or basic?',
     widget,
     table: phTable({
@@ -360,6 +447,24 @@ export const STAGES = [
   {
     id: 's8-unknown',
     title: 'Finding an Unknown $K_a$',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'From Curve to $K_a$',
+          body: 'Because $\\text{pH} = \\text{p}K_a$ at the half-equivalence point (Stage 4), one titration curve reveals an unknown weak acid’s $K_a$ without even knowing its concentration.'
+        }
+      ],
+      worked: {
+        find: 'the $K_a$ for a curve jumping at 30.0 mL (pH 3.74 at 15.0 mL)',
+        steps: [
+          { tex: 'V_{\\text{half}} = \\frac{30.0\\text{ mL}}{2} = \\hl{15.0\\text{ mL}}', say: 'Divide the equivalence volume by 2 to find the half-equivalence point.' },
+          { tex: '\\text{p}K_a = \\text{pH}_{\\text{half}} = \\hl{3.74}', say: 'Read the pH on the curve at that halfway volume.' },
+          { tex: 'K_a = 10^{-3.74} = \\hl{1.8 \\times 10^{-4}}', say: 'Raise 10 to $-\\text{p}K_a$ to undo the negative logarithm.' }
+        ]
+      },
+      body: 'Read the pH halfway to the equivalence jump to find $\\text{p}K_a$, then compute $K_a = 10^{-\\text{p}K_a}$.'
+    },
     prompt: 'What is the $K_a$ of the unknown weak acid?',
     widget,
     entry: { id: 'ka', label: '$K_a$ (type $5 \\times 10^{-4}$ as 5e-4)', unit: '' },

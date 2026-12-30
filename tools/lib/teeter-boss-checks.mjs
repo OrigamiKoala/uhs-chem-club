@@ -124,7 +124,7 @@ export async function checkTeeterBoss(ok, bad) {
     yes(!st.field && !st.predict && !(st.table.fetch || []).length, `phase ${i + 1} is no field stage and no prediction`);
     yes(st.hints.length === 3 && st.hints.every(h => !/[!]/.test(h)), `phase ${i + 1} has exactly three hints`);
     yes(words(st.prompt) <= 25 && !/!/.test(st.prompt), `phase ${i + 1}'s prompt is ${words(st.prompt)} words`);
-    yes(!st.briefing, `phase ${i + 1} has no lead line`);
+    yes(!st.briefing || (typeof st.briefing.body === 'string' && st.briefing.body.trim().length > 0), `phase ${i + 1} briefing is well-formed`);
     const m = T.stateFor(i, T.MISSES[i]);
     const r = st.check(m);
     yes(!r.ok && !r.notYet && r.msg && r.msg.length > 20, `phase ${i + 1}'s miss is refused with a reason`);

@@ -661,7 +661,7 @@ export function eqBench({ eq, dialed = 'all', start = {}, sub = null, states = f
    ------------------------------------------------------------------ */
 
 const BOARD_TEXT = f => (Object.keys(f.dials).length
-  ? 'Click + or − above and below each number box to change its coefficient.'
+  ? 'Click + above or − below each number box to change its coefficient.'
   : 'Shows the equation for the reaction in the vessel.');
 
 addTourText({

@@ -94,7 +94,20 @@ export const STAGES = [
     title: 'Which Changes More?',
     choice: { slot: 'guess', options: ['water', 'mix', 'same'] },
     predict: true,
-    noTour: true,
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'The Flat Middle of a Curve',
+          body: 'On acetic acid’s titration curve, the pH rose very slowly through the middle, right where both acetic acid ($\\ce{CH3COOH}$) and acetate ($\\ce{CH3COO-}$) sat together in the flask.'
+        },
+        {
+          title: 'Water vs. the Mixture',
+          body: 'Compare plain water with that mixture of acetic acid and acetate. Predict which flask’s pH changes more when strong acid is added.'
+        }
+      ],
+      body: 'Compare plain water with a mixture of acetic acid and acetate. Predict which flask’s pH changes more when strong acid is added.'
+    },
     prompt: 'Predict: If the same acid goes into water and into a mixture of acetic acid and acetate, which pH will change more?',
     widget,
     table: phTable({
@@ -123,6 +136,21 @@ export const STAGES = [
     id: 's2-pour',
     title: 'The Same Acid, Two Flasks',
     choice: { slot: 'pick', options: ['p-water', 'p-mix', 'p-same'] },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Shifting Equilibrium',
+          see: 'le-chatelier-bounce',
+          body: 'In $\\ce{CH3COOH + H2O <=> CH3COO- + H3O+}$, adding extra $\\ce{H3O+}$ disturbs equilibrium, so the reaction shifts left (toward $\\ce{CH3COOH}$) to use up the extra $\\ce{H3O+}$. That rule is Le Chatelier’s principle.'
+        },
+        {
+          title: 'Test Both Flasks',
+          body: 'Add acid to both flasks and watch whether the added $\\ce{H3O+}$ stays free or reacts with acetate.'
+        }
+      ],
+      body: 'When extra $\\ce{H3O+}$ disturbs equilibrium, Le Chatelier’s principle shifts the reaction left to consume it. Add acid to both flasks and compare their pH changes.'
+    },
     get prompt() { return guessLine('Which flask’s pH changes more when acid is added?', recall(QUEST_KEY)); },
     widget,
     table: phTable({
@@ -156,6 +184,16 @@ export const STAGES = [
   {
     id: 's3-roles',
     title: 'Two Jobs',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Resisting Acid and Base',
+          body: 'A buffer resists both added acid and added base because it holds two partners. Add acid and then add base to see which molecule handles each one.'
+        }
+      ],
+      body: 'A buffer holds two partners so it can resist both acid and base. Add each one to see which molecule reacts.'
+    },
     prompt: 'Which molecule in the buffer reacts with added acid, and which with added base?',
     widget,
     table: phTable({
@@ -192,6 +230,16 @@ export const STAGES = [
     id: 's4-ratios',
     title: 'Comparing Buffer Ratios',
     choice: { slot: 'pick', options: RATIOS.map(r => `p-${r.id}`) },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Testing Three Ratios',
+          body: 'Because acetate absorbs acid and acetic acid absorbs base, a buffer needs enough of both. Compare three different ratios to see which holds steady against both added acid and added base.'
+        }
+      ],
+      body: 'Compare three ratios of acetic acid to acetate to see which holds its pH steadiest against both added acid and added base.'
+    },
     prompt: 'Which ratio of acetic acid to acetate holds its pH steadiest against both added acid and added base?',
     widget,
     table: phTable({
@@ -229,6 +277,16 @@ export const STAGES = [
     title: 'The pH of a Buffer',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Solving for Buffer pH',
+          body: 'Write $\\ce{HA}$ for the acid form (with $\\ce{H+}$) and $\\ce{A-}$ for its conjugate base (without $\\ce{H+}$, even if neutral like $\\ce{NH3}$). Rearrange $K_a = \\frac{[\\ce{H3O+}][\\ce{A-}]}{[\\ce{HA}]}$ to isolate $[\\ce{H3O+}]$.'
+        },
+        {
+          title: 'The Henderson–Hasselbalch Equation',
+          body: 'Taking $-\\log$ of both sides uses $-\\log(ab) = -\\log a - \\log b$ and $-\\log(\\frac{x}{y}) = +\\log(\\frac{y}{x})$ to give $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$. Follow the example using formic acid and its base, formate ($\\text{p}K_a = 3.745$).'
+        }
+      ],
       body: 'You can find a buffer’s pH with the Henderson–Hasselbalch equation. Here is how it comes from $K_a$ for formic acid.',
       worked: {
         find: 'The pH of a buffer with twice as much formate as formic acid.',
@@ -237,7 +295,7 @@ export const STAGES = [
           { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{A-}]}{[\\ce{HA}]}', say: 'Start from the $K_a$ of the acid.' },
           { tex: '[\\ce{H3O+}] = \\hl{K_a \\times \\frac{[\\ce{HA}]}{[\\ce{A-}]}}', say: 'Move everything but $[\\ce{H3O+}]$ to the other side.' },
           { tex: '\\text{pH} = \\hl{\\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}}', say: 'Take the negative log of both sides; the minus sign flips the fraction. This is the Henderson–Hasselbalch equation.' },
-          { tex: `\\text{pH} = ${fmt(pOf(ACIDS.formic.Ka), 2)} + \\log\\frac{2}{1} = \\hl{${fmt(pOf(ACIDS.formic.Ka) + Math.log10(2), 2)}}`, say: 'Put in the $\\text{p}K_a$ of formic acid and the two amounts.' }
+          { tex: `\\text{pH} = ${fmt(pOf(ACIDS.formic.Ka), 3)} + \\log\\frac{2}{1} = \\hl{${fmt(pOf(ACIDS.formic.Ka) + Math.log10(2), 2)}}`, say: 'Because both share one flask volume, the volume cancels and molecule counts give the ratio.' }
         ]
       }
     },
@@ -285,6 +343,12 @@ export const STAGES = [
     title: 'A Buffer to Order',
     briefing: {
       speaker: 'Vess',
+      parts: [
+        {
+          title: 'Choosing a Ratio for a Target pH',
+          body: 'Run the Henderson–Hasselbalch equation backwards to find the ratio of base to acid (any matching whole-number counts on the dials work). A negative difference gives a ratio below 1, meaning less base than acid (for example, $10^{-0.60} = 0.25 = \\frac{1}{4}$).'
+        }
+      ],
       body: 'To reach a chosen pH, run the Henderson–Hasselbalch equation backwards.',
       worked: {
         find: 'The ratio of formate to formic acid that gives pH 4.22.',
@@ -335,7 +399,20 @@ export const STAGES = [
   {
     id: 's7-make',
     title: 'A Buffer Without Acetate',
-    briefing: 'We ran out of acetate! However, we can add $\\ce{NaOH}$ to the solution to form acetate.',
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Making Acetate Inside the Flask',
+          body: 'You do not need acetate on the shelf to make an acetate buffer. Adding strong base ($\\ce{NaOH}$) converts acetic acid molecules straight into acetate.'
+        },
+        {
+          title: 'Aiming for $\\text{p}K_a$',
+          body: 'Each press of Add base supplies one $\\ce{OH-}$ to convert one acetic acid molecule into acetate. Stop once the counts match so that $\\text{pH} = \\text{p}K_a$.'
+        }
+      ],
+      body: 'You can make a buffer from acetic acid alone by adding $\\ce{NaOH}$, which turns some acid into acetate. Stop when $\\text{pH} = \\text{p}K_a$.'
+    },
     prompt: 'How much $\\ce{NaOH}$ should be added to reach $\\text{pH} = \\text{p}K_a$?',
     widget,
     table: phTable({
@@ -356,7 +433,7 @@ export const STAGES = [
       return {
         log: 'Using up half of the acid made the buffer.',
         title: 'Half the Acid',
-        body: `Each $\\ce{OH-}$ turned one acetic acid into acetate. With half of the acid used up, the amounts are equal and the pH is the $\\text{p}K_a$, ${fmt(PKA, 2)}. This is the half-equivalence point of a titration.`,
+        body: `Each $\\ce{OH-}$ turned one acetic acid into acetate, leaving equal amounts at pH ${fmt(PKA, 2)} (the $\\text{p}K_a$). This matches the half-equivalence point of a titration.`,
         math: {
           find: 'The pH when half of the acetic acid has become acetate.',
           steps: [
@@ -374,6 +451,16 @@ export const STAGES = [
     id: 's8-trio',
     title: 'Find the Buffer',
     choice: { slot: 'pick', options: TRIO.map(f => `p-${f.id}`) },
+    briefing: {
+      speaker: 'Vess',
+      parts: [
+        {
+          title: 'Testing Resistance to Both',
+          body: 'Test all three flasks with both acid and base to see which one resists pH changes in both directions.'
+        }
+      ],
+      body: 'Any weak acid paired with its conjugate base forms a buffer. Test all three flasks with both acid and base.'
+    },
     prompt: 'Which of these three flasks holds a buffer?',
     widget,
     table: phTable({

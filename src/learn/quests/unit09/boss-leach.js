@@ -174,7 +174,7 @@ export const STAGES = [
   {
     id: 'p2-acids',
     title: 'Phase 2 · The Three Acids',
-    prompt: 'Without a meter, which of these acid solutions has the lowest pH, and which the highest?',
+    prompt: 'Without a meter, order these three acid solutions from lowest pH to highest.',
     widget,
     table: (() => {
       const f = P2_FLASKS.map((x, i) => flaskAt(flaskFixture, `f${i + 1}`, 24 + i * 47, 2, { solute: x.solute, label: `${x.name}, ${concText(x.solute.c)}`, w: 45, window: 28, meter: false, units: 8, cols: 4, showPct: true }));
@@ -272,7 +272,7 @@ export const STAGES = [
         return {
           log: 'Ammonium nitrate read acidic and sodium carbonate read basic.',
           title: 'Which Ion Reacts',
-          body: `$\\ce{NH4+}$ gives $\\ce{H+}$ to water, so ammonium nitrate reads ${p.nh4no3}. $\\ce{CO3^{2-}}$ takes $\\ce{H+}$ from water, so sodium carbonate reads ${p.na2co3}. Neither ion of potassium chloride does either: ${p.kcl}.`,
+          body: `$\\ce{NH4+}$ donates $\\ce{H+}$ to make ammonium nitrate acidic (${p.nh4no3}), while $\\ce{CO3^{2-}}$ accepts $\\ce{H+}$ to make sodium carbonate basic (${p.na2co3}). Neither ion of potassium chloride reacts with water (${p.kcl}).`,
           model: { type: 'verdigris-scene', scene: 'give-take' }
         };
       }
