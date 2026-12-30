@@ -61,7 +61,12 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'heat-flow',
-      body: 'Temperature measures how fast particles move on average, while heat is energy flowing from a hotter object to a colder one. When two blocks touch, heat flows until both reach the same temperature, called thermal equilibrium.'
+      body: 'Temperature measures how fast particles move on average, and heat is energy flowing from a hotter object to a colder one. When two blocks touch, heat flows until both reach thermal equilibrium, the same temperature.',
+      parts: [
+        { title: SPEAKER, see: 'heat-flow', body: 'Temperature measures how fast particles move on average. In the boxes under the blocks, hotter particles vibrate faster.' },
+        { title: SPEAKER, body: 'Heat is energy flowing from a hotter object to a colder one. When two blocks touch, heat flows until both reach the same temperature, called thermal equilibrium.' },
+        { title: SPEAKER, body: 'All four blocks are 100 g of iron (chemical symbol $\\ce{Fe}$). Join any two blocks to see where their temperatures meet.' }
+      ]
     },
     prompt: 'Which two blocks reach thermal equilibrium at 50 °C?',
     widget,
@@ -109,13 +114,21 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['spark', 'tank', 'same'] },
     // A PREDICT STAGE: the blocks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Predict: Which warms a frozen pipe valve more: a welding spark or a warm water tank?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Two identical iron blocks met halfway between their starting temperatures. Now compare a tiny, very hot grain of iron with a huge tank of warm water.',
+      parts: [
+        { title: SPEAKER, body: 'In the last step, both blocks had the same mass (amount of matter, 100 g) and metal, so their temperatures met halfway.' },
+        { title: SPEAKER, body: 'Now compare two very different sources touching a frozen valve. One has fast particles in a tiny grain, and the other has slower particles in a huge tank.' }
+      ]
+    },
+    prompt: 'Predict: Which warms a frozen pipe valve more, a welding spark or a warm water tank?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },
       pieces: [
-        note('spark', 'Welding spark: 1200 °C, tiny grain of iron', { x: 25, y: 11 }),
-        note('tank', 'Warm tank: 40 °C, full tank of water', { x: 71, y: 11 }),
+        note('spark', 'Welding spark (1200 °C, tiny grain of iron)', { x: 25, y: 11 }),
+        note('tank', 'Warm tank (40 °C, full tank of water)', { x: 71, y: 11 }),
         note('same', 'Both warm the valve the same', { x: 96, y: 31 })
       ],
       fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'meet', asymmetric: true, w: 66, h: 42 })],
@@ -147,7 +160,15 @@ export const STAGES = [
     id: 's3-spark-tank',
     title: 'The Spark and the Tank',
     choice: { slot: 'answer', options: ['pick-spark', 'pick-tank'] },
-    prompt: 'Which source warms the frozen valve more: the welding spark or the warm tank?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Choose an answer to unlock the blocks, then join the frozen valve to a source to test it. Compare each source\'s particle speed with its particle count.',
+      parts: [
+        { title: SPEAKER, body: 'Now test the prediction you made in Stage 2. Choose an answer to unlock the blocks, then join the frozen valve to each source (you can change your answer after testing).' },
+        { title: SPEAKER, body: 'As you compare the particle boxes, notice both how fast the particles vibrate and how many particles each source holds.' }
+      ]
+    },
+    prompt: 'Which source warms the frozen valve more, the welding spark or the warm tank?',
     widget,
     table: heatTable({
       bounds: { w: 112, h: 72 },
@@ -173,7 +194,7 @@ export const STAGES = [
       if (!r.joined) return { ok: false, notYet: true, msg: 'Now join the frozen valve to a source and read its thermometer.' };
       if (pick.id === 'pick-tank' && r.T >= 30) return { ok: true };
       if (pick.id === 'pick-spark' && r.T >= 30) return { ok: false, msg: `The frozen valve warmed to ${fixed(r.T, 1)} °C against the warm tank, so check which card is in your answer slot.` };
-      return { ok: false, msg: `Joined to the welding spark, the frozen valve reads ${fixed(r.T, 1)} °C because the spark cooled almost instantly.` };
+      return { ok: false, msg: `Joined to the welding spark, the frozen valve still reads ${fixed(r.T, 1)} °C.` };
     },
     reward: {
       log: 'The tank warmed the valve; the spark barely did.',
@@ -191,7 +212,12 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'exo-endo',
-        body: 'The reaction inside the dashed line is the system, and the water bath around it, where the thermometer sits, is the surroundings. An exothermic process releases heat to the surroundings; an endothermic process absorbs heat from them.'
+        body: 'The chemicals inside the dashed line are the system, and the water bath around them is the surroundings. An exothermic process releases heat to the surroundings, while an endothermic process absorbs heat from them.',
+        parts: [
+          { title: SPEAKER, see: 'exo-endo', body: 'Hot and cold objects are not the only things that transfer heat. Chemical changes can transfer heat too, which may explain why frost formed on the pipe.' },
+          { title: SPEAKER, body: 'The chemicals inside the dashed line are the system. The water bath around them, where the thermometer sits, is the surroundings.' },
+          { title: SPEAKER, body: 'An exothermic process releases heat to the surroundings, warming the bath. An endothermic process absorbs heat from the bath, cooling it.' }
+        ]
       },
       prompt: 'Which processes are exothermic and which are endothermic?',
       widget,

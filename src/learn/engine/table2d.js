@@ -335,14 +335,14 @@ export function drawTable(ctx, w, h, state, view = {}) {
         const n = Math.round((dial.max - dial.min) / dial.step);
         if (n > 0 && n <= 12) {
           const curIdx = Math.round((dial.value - dial.min) / dial.step);
-          const totalChars = dial.labels ? dial.labels.reduce((a, l) => a + String(l ?? '').split(',')[0].trim().length, 0) : 0;
+          const totalChars = dial.labels ? dial.labels.reduce((a, l) => a + String(l ?? '').split(', ')[0].trim().length, 0) : 0;
           const labelsFit = !dial.labels || totalChars * 1.15 <= (d.x1 - d.x0);
           // The next dial's own words stand where this one's tick labels would, on a fixture with its tracks close together.
           const roomBelow = !lay.dials.some(o => o !== d && o.y > d.y && o.y - d.y < TICK_WORDS_BELOW + DIAL_WORDS_ABOVE + 2.4 && o.x0 < d.x1 && o.x1 > d.x0);
           const showTicks = roomBelow && !f.props?.list && !f.props?.noTickLabels && ((f.props?.tickLabels && n <= 8) || (dial.labels && n <= 6 && labelsFit && dial.labels.some(l => String(l ?? '').trim())));
           // Labels that would run into each other (the end ones are aligned to the track's ends, so they lean inward) are thinned to every
           // second or third tick, the last always kept: the dial's own line above names the setting it stands at.
-          const rawOf = i => (dial.labels ? String(dial.labels[i] ?? '').split(',')[0].trim() : String(Math.round((dial.min + i * dial.step) * 100) / 100));
+          const rawOf = i => (dial.labels ? String(dial.labels[i] ?? '').split(', ')[0].trim() : String(Math.round((dial.min + i * dial.step) * 100) / 100));
           const span = d.x1 - d.x0;
           const shownAt = stride => Array.from({ length: n + 1 }, (_, i) => i).filter(i => i === n || (i % stride === 0 && n - i >= stride));
           const clashes = stride => {

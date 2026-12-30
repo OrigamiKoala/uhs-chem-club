@@ -157,7 +157,7 @@ export function bubbleFixture(id, at, { w = 64, h = 46, title = 'Inside the heat
 
 registerFixture('bubble', { paint: paintBubble, dress3d: (f, state, c) => dressBubble(f, state, c) });
 
-addTourText({ 'matter:bubble': { title: 'Heated water, cut away', dials: false, text: 'Set the air and water dials. Watch whether the vapour bubble lives.' } }, {});
+addTourText({ 'matter:bubble': { title: 'Heated water, cut away', dials: false, text: 'Set the air and water dials. Watch whether the vapor bubble survives.' } }, {});
 void h01;
 /** The cut-away's top edge, in fixture units, as the flat painter places it (for the solids). */
 export const bubbleTop = f => { const lay = fixtureLayout(f); return topOf(f, lay) + 1; };

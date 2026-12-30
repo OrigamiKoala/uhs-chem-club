@@ -67,7 +67,7 @@ export const UNIT_06 = {
       title: 'Phase Changes',
       line: 'Add heat and the temperature stops rising. Find out where the energy went.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit06/q5-crossing.js')
     },

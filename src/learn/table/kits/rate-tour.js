@@ -38,7 +38,7 @@ const FIXTURES = {
       const s = f.props?.scene;
       if (s === 'rates') return 'This curve is one reaction making product. Picture a faster reaction that makes the same total amount, then choose your prediction.';
       if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then choose your prediction.';
-      if (s === 'catalyst') return 'Compare how fast product forms in the vessel with no dust and the one with yellow dust, then choose your prediction.';
+      if (s === 'catalyst') return 'Compare how fast product forms in the vessel with no dust and the one with red dust, then choose your prediction.';
       return 'Watch the preview, then choose your prediction.';
     }
   },
@@ -72,6 +72,16 @@ const FIXTURES = {
     dials: false,
     text: 'Each point is one temperature. The dashed triangle shows how far $\\ln k$ rises (up) and $\\frac{1}{T}$ changes (across) between the two points; the slope is the rise divided by that change.'
   },
+  'rate:arrprobe': {
+    title: 'Reactive fraction',
+    dials: false,
+    text: 'Tap different values of $E_a$ and $T$ to see how the ratio $\\frac{E_a}{RT}$ changes the fraction of collisions clearing the barrier.'
+  },
+  'rate:arrlinear': {
+    title: 'Arrhenius plotter',
+    dials: false,
+    text: 'Tap each plot mode. The dashed line is a straightedge from the first point to the last: on the straight plot, every point sits on it.'
+  },
   'rate:collview': {
     title: 'Collision view',
     dials: false,
@@ -95,7 +105,7 @@ const FIXTURES = {
       const p = f.props || {};
       if (p.tapZones) return 'Compare the solid curve and the dashed catalyzed curve, then tap the part of the profile that changes.';
       if (p.noProgress) return 'Read the energy levels on the dashed lines straight off the profile.';
-      return 'Drag the ball along the hill. The energy at the ball shows at the top right, and the box beside the graph shows the molecules at that point.';
+      return 'This energy profile plots potential energy (up) against reaction progress from reactants to products (across). Drag the ball along the curve to see how energy and the molecules change as bonds stretch and form.';
     }
   },
   'rate:stack': {

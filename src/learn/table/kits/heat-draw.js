@@ -666,7 +666,7 @@ function paintStack(ctx, f, state, b) {
     line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', sumY, { color: sumCol, weight: 700 });
   }
   paintStackStrip(ctx, F, f, r, b.clock > 0 ? b.clock : 0);
-  if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? ', ' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
+  if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? '—' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
   if (p.ladder) {
     // The energy ladder: it starts at the reactants' level, and each card in the stack steps down (heat given out) or up (heat taken in)
     // by its own ΔH as it stands. Where the last step ends is the stack's total.
@@ -913,10 +913,10 @@ function paintPlot(ctx, f, state, b) {
     drawCompBars(ctx, F, b, px + pw + 3.5, py + 3.2, totalW - pw - 3.5, ph - 1.2, g.dH, g.TdS, { words: p.words, showNums: !p.hideTug });
   } else if (!p.hideTug) {
     // Below the sliding temperature label, so the two never share a line.
-    const y = f.size.h - 1.7;
+    const y = f.size.h - 2.3;
     say(ctx, p.words ? `HEAT ${signedKJ(r.dH)}   ENTROPY ${signedKJ(r.TdS)}` : `ΔH ${signedKJ(r.dH)}   TΔS ${signedKJ(r.TdS)}`, F.x(f.size.w / 2), F.y(y), F.size(2.1, 5.8), { color: DUST, align: 'center', maxW: F.len(f.size.w * 0.55) });
   }
-  if (!p.hideDG) say(ctx, `${p.words ? 'NET' : 'ΔG'} ${signedKJ(r.dG)} kJ`, F.x(f.size.w - 2.5), F.y(f.size.h - 1.9), F.size(2.5, 6.2), { color: AMBER, weight: 700, align: 'right' });
+  if (!p.hideDG) say(ctx, `${p.words ? 'NET' : 'ΔG'} ${signedKJ(r.dG)} kJ`, F.x(f.size.w - 2.5), F.y(f.size.h - 2.4), F.size(2.5, 6.2), { color: AMBER, weight: 700, align: 'right' });
 }
 
 function paintGibbsBars(ctx, f, state, b) {

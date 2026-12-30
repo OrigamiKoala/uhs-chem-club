@@ -22,7 +22,7 @@ import {
   stmt
 } from '../../table/kits/rate.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\belementary step\b/i, introducedAt: 1 },
@@ -217,11 +217,66 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
+    id: 's4-elem-discover',
+    title: 'Collisions Set the Order',
+    choice: { slot: 'ans', options: ['double', 'same', 'quad'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Unlike an overall equation, a single elementary step is one real collision: in $\\ce{A + B -> P}$, one A hits one B. Test how the rate changes when you double $[\\ce{A}]$.'
+    },
+    prompt: 'In the elementary step $\\ce{A + B -> P}$, what happens to the rate when $[\\ce{A}]$ doubles?',
+    widget,
+    table: rateTable({
+      pieces: [
+        stmt('double', 'Doubles', { x: 20, y: 75 }),
+        stmt('same', 'Stays the same', { x: 56, y: 75 }),
+        stmt('quad', 'Quadruples', { x: 92, y: 75 })
+      ],
+      fixtures: [
+        kvesselFixture('v1', { x: 74, y: 35 }, {
+          title: '$\\ce{A + B -> P}$',
+          concDials: { A: { values: [0.10, 0.20] } },
+          feedHold: { B: 6 },
+          concRateLaw: { k: 0.20, orders: { A: 1 } },
+          feedRule: 'pair',
+          tally: true,
+          w: 120,
+          h: 64
+        })
+      ],
+      zones: {
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
+      }
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
+    hints: [
+      'Run the vessel at $0.10$ and then at $0.20$ and watch how often A meets B.',
+      'Twice as many A particles in the same box hit B twice as often.',
+      'Each colliding molecule enters the rate law to the power of how many copies collide.'
+    ],
+    check(state) {
+      if (!state.table.fixtures.v1.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Run" to watch the collisions first.' };
+      }
+      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (card.id === 'same') return { ok: false, msg: 'Adding twice as many A particles gives B twice as many partners to hit.' };
+      if (card.id === 'quad') return { ok: false, msg: 'Only $[\\ce{A}]$ doubled here; B stayed fixed, so A–B meetings only double.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'In $\\ce{A + B -> P}$, doubling $[\\ce{A}]$ doubles the rate.',
+      title: 'Why Collisions Set Orders',
+      body: 'Because one A must hit one B, doubling $[\\ce{A}]$ doubles the collision rate (order 1 in A). The same holds for B, giving $\\text{rate} = k[\\ce{A}][\\ce{B}]$.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
     id: 's4-elementary-law',
     title: 'One-Step Collision Law',
     briefing: {
       speaker: SPEAKER,
-      body: 'An overall equation cannot tell you the rate law, but a single elementary step can: its orders match the particles colliding in that step.'
+      body: 'For $\\ce{A + B -> P}$, one A and one B collide, giving $\\text{rate} = k[\\ce{A}][\\ce{B}]$. Now two A particles must collide with each other in the elementary step $\\ce{2 A -> B}$.'
     },
     prompt: 'What is the rate law for the elementary step $\\ce{2 A -> B}$?',
     widget,
@@ -435,6 +490,7 @@ export const SOLUTIONS = [
   [put('e1', 'tray:stack'), put('e2', 'tray:stack')],
   [put('NO3', 'slot:ans')],
   [runFx('v1'), dial('v1', 'stepSpeed', 2), runFx('v1'), put('slow', 'slot:ans')],
+  [runFx('v1'), dial('v1', 'A', 2), runFx('v1'), put('double', 'slot:ans')],
   [dial('board', 'o0', 2)],
   [put('m1', 'slot:ans')],
   [dial('board', 'o0', 2), dial('board', 'o1', 1)],
@@ -445,6 +501,7 @@ export const MISSES = [
   [put('e1', 'tray:stack')],
   [put('NO2', 'slot:ans')],
   [runFx('v1'), put('fast', 'slot:ans')],
+  [runFx('v1'), put('quad', 'slot:ans')],
   [dial('board', 'o0', 1)],
   [put('m2', 'slot:ans')],
   [dial('board', 'o0', 1), dial('board', 'o1', 1)],

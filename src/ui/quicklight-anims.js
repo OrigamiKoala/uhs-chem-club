@@ -40,7 +40,7 @@ const B_COL = '#628786';
 const I_COL = '#78a142';
 const C_COL = '#877178';
 const FB_COL = '#7d8b96'; // feed B on the rate-law bench (`rate-sim.js` INK.FB)
-const CAT_COL = '#cca56e';
+const CAT_COL = '#d44d3d';
 const W_COL = '#dcd6cc'; // the middle atom B of the collision bench (`rate-collide.js` W_INK)
 const FLASH = '#f5b742';
 const DIM = '#544e46';
@@ -616,28 +616,68 @@ function catalyst(ctx, b, { clock = 0 } = {}) {
   catSite(ctx, right, right.x + right.w / 2, right.y + right.h * 0.6, clock);
 }
 
-/** One catalyst particle at (cx, cy) in box `box`: an A arrives, is held a moment, and leaves as B; the catalyst stays. */
-function catSite(ctx, box, cx, cy, clock, R = Math.max(12, box.h * 0.1)) {
-  const PERIOD = 4; const t = ((clock % PERIOD) + PERIOD) % PERIOD;
-  ball(ctx, cx, cy, R, CAT_COL);
-  const r = R * 0.55;
-  if (t < 1.2) {
-    const k = ease(t / 1.2);
-    ball(ctx, cx - box.w * 0.16 * (1 - k), cy - R - r + 4 - (1 - k) * box.h * 0.3, r, A_COL);
-  } else if (t < 2.2) {
-    ball(ctx, cx, cy - R - r + 4, r, A_COL);
-    flash(ctx, cx, cy - R, R * 0.8, 0.6 - (t - 1.2) / 0.5);
+/** Draw a red enzyme body with a recessed U-shaped active-site notch facing upward. */
+function drawEnzyme(ctx, cx, cy, R) {
+  ctx.save();
+  const rOuter = R * 1.45;
+  const g = ctx.createRadialGradient(cx - rOuter * 0.25, cy - rOuter * 0.15, rOuter * 0.1, cx, cy + rOuter * 0.1, rOuter * 1.15);
+  g.addColorStop(0, '#ee7868');
+  g.addColorStop(0.5, CAT_COL);
+  g.addColorStop(1, '#6e2119');
+  ctx.fillStyle = g;
+  ctx.strokeStyle = '#40120d';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  // Rounded horseshoe/pac-man silhouette with a crisp active-site pocket on top.
+  ctx.arc(cx, cy + rOuter * 0.15, rOuter, -Math.PI * 0.22, Math.PI * 1.22, false);
+  ctx.lineTo(cx - rOuter * 0.36, cy - rOuter * 0.12);
+  ctx.arc(cx, cy - rOuter * 0.12, rOuter * 0.36, Math.PI, 0, true);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** One enzyme catalyst at (cx, cy): a two-part substrate enters the active site, splits into two products, and the enzyme stays unchanged. */
+function catSite(ctx, box, cx, cy, clock, R = Math.max(14, box.h * 0.11)) {
+  const PERIOD = 4.6; const t = ((clock % PERIOD) + PERIOD) % PERIOD;
+  drawEnzyme(ctx, cx, cy, R);
+  const r = R * 0.42;
+  const pocketY = cy - R * 0.38;
+  const drawSubstrate = (sx, sy, half) => {
+    ctx.strokeStyle = '#dcd6cc'; ctx.lineWidth = Math.max(3, r * 0.32);
+    ctx.beginPath(); ctx.moveTo(sx - half, sy); ctx.lineTo(sx + half, sy); ctx.stroke();
+    ball(ctx, sx - half, sy, r, A_COL);
+    ball(ctx, sx + half, sy, r, A_COL);
+  };
+  if (t < 1.3) {
+    const k = ease(t / 1.3);
+    const sx = cx - box.w * 0.18 * (1 - k);
+    const sy = pocketY - (1 - k) * box.h * 0.34;
+    drawSubstrate(sx, sy, r * 0.9);
+  } else if (t < 2.5) {
+    const k = ease((t - 1.3) / 1.2);
+    if (k < 0.7) {
+      drawSubstrate(cx, pocketY, r * (0.9 + k * 0.45));
+    } else {
+      ball(ctx, cx - r * 1.25, pocketY, r, B_COL);
+      ball(ctx, cx + r * 1.25, pocketY, r, B_COL);
+    }
+    flash(ctx, cx, pocketY, R * 0.7, 0.75 * (1 - Math.abs(k - 0.65) / 0.35));
   } else {
-    const k = ease((t - 2.2) / 1.6);
-    ball(ctx, cx + box.w * 0.16 * k, cy - R - r + 4 - k * box.h * 0.3, r, B_COL);
+    const k = ease((t - 2.5) / 1.8);
+    const spread = r * 1.25 + k * box.w * 0.14;
+    const py = pocketY - k * box.h * 0.36;
+    ball(ctx, cx - spread, py, r, B_COL);
+    ball(ctx, cx + spread, py, r, B_COL);
   }
 }
 
-/** Three catalyst particles, each taking an A, holding it and letting it go as B, out of step. The catalyst count never changes. */
+/** Three enzyme catalyst particles, each binding a substrate, splitting it into products, and remaining unchanged. */
 function catHold(ctx, b, { clock = 0 } = {}) {
   frame(ctx, b);
-  const R = Math.max(14, b.h * 0.09);
-  for (let i = 0; i < 3; i++) catSite(ctx, b, b.x + b.w * (0.2 + 0.3 * i), b.y + b.h * 0.68, clock - i * 1.35, R);
+  const R = Math.max(16, b.h * 0.12);
+  for (let i = 0; i < 3; i++) catSite(ctx, b, b.x + b.w * (0.2 + 0.3 * i), b.y + b.h * 0.68, clock - i * 1.5, R);
 }
 
 /** The bench's energy profile: a ball rolls back on the tall uncatalyzed hill, then crosses on the low catalyzed path. */
@@ -652,14 +692,22 @@ function lowHill(ctx, b, { clock = 0 } = {}) {
 function surface(ctx, b, { clock = 0 } = {}) {
   frame(ctx, b);
   const PERIOD = 6; const t = clock % PERIOD;
-  const R = Math.max(12, b.h * 0.07);
-  const rows = [b.y + b.h * 0.62, b.y + b.h * 0.62 + R * 2.1];
-  rows.forEach((y, k) => {
-    for (let i = 0; i < 9; i++) ball(ctx, b.x + b.w * 0.08 + (k ? R * 1.1 : 0) + i * (b.w * 0.84 / 8.6), y, R, k ? '#8c96a4' : '#c4ceda');
-  });
-  const r = R * 0.8;
+  const R = Math.max(16, b.w / 32);
+  const stepX = R * 2.0;
+  const stepY = R * Math.sqrt(3);
+  const topY = b.y + b.h * 0.54;
+  // Three tightly packed hexagonal close-packed rows spanning the entire width of the box.
+  for (let row = 0; row < 3; row++) {
+    const y = topY + row * stepY;
+    const offset = row % 2 ? R : 0;
+    const col = row === 0 ? '#cfd8e2' : '#85909e';
+    for (let x = b.x + R + offset; x <= b.x + b.w - R + 2; x += stepX) {
+      ball(ctx, x, y, R, col);
+    }
+  }
+  const r = R * 0.72;
   const cx = b.x + b.w * 0.5;
-  const top = b.y + b.h * 0.14; const land = rows[0] - R - r + 2;
+  const top = b.y + b.h * 0.14; const land = topY - R - r + 2;
   let y = top; let half = r * 0.95; let stretched = false; let gone = false;
   if (t < 1.6) y = top + (land - top) * ease(t / 1.6);
   else if (t < 3.6) { y = land; half = r * 0.95 + r * 1.3 * ease((t - 1.6) / 2); stretched = true; }

@@ -50,11 +50,12 @@ const LEAKS = {
   },
   'q2-calorimetry': {
     2: [/tenth|ninth/i, /less energy/i, /\bsmaller\b/i, /needs? (a )?(smaller|lower)/i],
-    3: [/multipl/i, /4\.184/, /502\d/i],
-    4: [/multipl/i, /4\.184/, /\bmass\b/i],
-    5: [/\bcopper\b/i, /\bc\b.*\b0\.\d/i, /\bmass\b/i],
-    6: [/\b334\b/, /fusion/i, /\bmelting (takes|costs)/i],
-    7: [/30\.1/, /\badd\b/i, /2260/]
+    3: [/2,?510/i, /multipl/i, /three times/i],
+    4: [/multipl/i, /4\.184/, /502\d/i],
+    5: [/multipl/i, /4\.184/, /\bmass\b/i],
+    6: [/\bcopper\b/i, /\bc\b.*\b0\.\d/i, /\bmass\b/i],
+    7: [/\b334\b/, /fusion/i, /\bmelting (takes|costs)/i],
+    8: [/30\.1/, /\badd\b/i, /2260/]
   },
   'q1-flow': {
     1: [/halfway/i, /\baverage\b/i, /\bmiddle\b/i],
@@ -151,9 +152,8 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
   const e2 = mods['q2-calorimetry'];
   if (e2) {
     const q = 'unit05/q2-calorimetry';
-    // Seven stages since 2026-11-11: the reaction in a bath comes straight after the heat equation, the heat of fusion is measured on the
-    // heating curve (Ice in the Bath retired), and Steam to Water is retired (archive/2026-11-11/ember).
-    holds(e2.STAGES.length === 7, `${q} should have seven stages`);
+    // Eight stages after teaching pass: proportional scaling stage 3 builds q = m c ΔT before the first typed stage.
+    holds(e2.STAGES.length === 8, `${q} should have eight stages`);
     {
       const t = done(e2, 1);
       near(HK.cupRead(t, 'iron').dT, HK.cupRead(t, 'water').dT, 0.1, `${q} stage 2 (equal rises)`);
@@ -164,33 +164,41 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       holds(Boolean(e2.STAGES[0].predict) && !Object.values(start(e2, 0).fixtures).filter(f => f.kind !== 'lead').length, `${q} stage 1: the predict stage shows an instrument`);
     }
     {
-      // The first typed stage: its briefing works a different bath, and the figure graded is the bench's own.
+      // Stage 3 (index 2): building q = m c ΔT from 100 g (+1.0 °C = 418 J) to 200 g (+3.0 °C = 2,510 J).
       const t = done(e2, 2);
-      const r = HK.cupRead(t, 'water');
-      near(e2.CHECKS.Q_BATH, TD.heatTransfer(r.mWater, TD.SPECIFIC_HEAT_WATER, r.dT), 1, `${q} stage 3 (the heat the bath took in)`);
-      near(typed(t, 'joules'), e2.CHECKS.Q_BATH, 50, `${q} stage 3 (the figure typed)`);
+      near(HK.cupRead(start(e2, 2), 'w100').dT, 1.0, 0.05, `${q} stage 3 (100 g at 418 J rises 1.0 °C)`);
+      near(e2.CHECKS.BUILD_HEAT.answer, Math.round(TD.heatTransfer(200, TD.SPECIFIC_HEAT_WATER, 3)), 1, `${q} stage 3 (200 g rising 3.0 °C)`);
       same(e2.STAGES[2].check(e2.stateFor(2, e2.SOLUTIONS[2])).ok, true, `${q} stage 3 (the solution)`);
-      const w = e2.STAGES[2].briefing?.worked;
-      holds((w?.steps?.length || 0) >= 3, `${q} stage 3: the first typed stage has no worked case in its briefing`);
-      holds(!/\b150\b|\b8(\.0)? °C|502\d/.test(mathText(w)), `${q} stage 3: the worked case is the bench's own bath`);
-      near(50 * 4.184 * 4, 837, 0.5, `${q} stage 3 (the worked case's own arithmetic)`);
+      same(e2.STAGES[2].check(e2.stateFor(2, e2.MISSES[2])).ok, false, `${q} stage 3 (the miss)`);
     }
     {
-      const t = run(start(e2, 3), [{ place: { piece: 'mix', to: 'slot:cup.mouth' } }]);
-      near(e2.CHECKS.Q_STAGE4, HK.cupRead(t, 'cup').q, 1, `${q} stage 4 (the heat the bath caught)`);
-      near(typed(done(e2, 3), 'joules'), HK.cupRead(t, 'cup').q, 35, `${q} stage 4 (the figure typed)`);
+      // The first typed stage: its briefing works a different bath, and the figure graded is the bench's own.
+      const t = done(e2, 3);
+      const r = HK.cupRead(t, 'water');
+      near(e2.CHECKS.Q_BATH, TD.heatTransfer(r.mWater, TD.SPECIFIC_HEAT_WATER, r.dT), 1, `${q} stage 4 (the heat the bath took in)`);
+      near(typed(t, 'joules'), e2.CHECKS.Q_BATH, 50, `${q} stage 4 (the figure typed)`);
+      same(e2.STAGES[3].check(e2.stateFor(3, e2.SOLUTIONS[3])).ok, true, `${q} stage 4 (the solution)`);
+      const w = e2.STAGES[3].briefing?.worked;
+      holds((w?.steps?.length || 0) >= 3, `${q} stage 4: the first typed stage has no worked case in its briefing`);
+      holds(!/\b150\b|\b8(\.0)? °C|502\d/.test(mathText(w)), `${q} stage 4: the worked case is the bench's own bath`);
+      near(50 * 4.184 * 4, 837, 0.5, `${q} stage 4 (the worked case's own arithmetic)`);
+    }
+    {
+      const t = run(start(e2, 4), [{ place: { piece: 'mix', to: 'slot:cup.mouth' } }]);
+      near(e2.CHECKS.Q_STAGE4, HK.cupRead(t, 'cup').q, 1, `${q} stage 5 (the heat the bath caught)`);
+      near(typed(done(e2, 4), 'joules'), HK.cupRead(t, 'cup').q, 35, `${q} stage 5 (the figure typed)`);
     }
     {
       // The fitting is copper: the c the bath's rise gives is the listed copper value, and no other metal on the plate is as near.
-      const t = run(start(e2, 4), [{ place: { piece: 'fitting', to: 'slot:cup.mouth' } }]);
+      const t = run(start(e2, 5), [{ place: { piece: 'fitting', to: 'slot:cup.mouth' } }]);
       const r = HK.cupRead(t, 'cup'); const b = t.pieces.fitting.props;
       const c = TD.blockSpecificHeat(b.m, b.T, r.mWater, r.T0, r.Tf);
       const list = { al: TD.SPECIFIC_HEATS.aluminum.c, fe: TD.SPECIFIC_HEATS.iron.c, cu: TD.SPECIFIC_HEATS.copper.c, ag: TD.SPECIFIC_HEATS.silver.c };
       const nearest = Object.keys(list).sort((x, y) => Math.abs(list[x] - c) - Math.abs(list[y] - c))[0];
-      same(nearest, 'cu', `${q} stage 5 (the metal the measured c names)`);
-      holds(Math.abs(list.fe - c) > 0.04, `${q} stage 5: iron is too near copper to tell apart`);
-      holds(Boolean(t.pieces.fitting.props.trial), `${q} stage 5: a block that has been in the bath does not keep its trial`);
-      same(e2.STAGES[4].check(e2.stateFor(4, e2.SOLUTIONS[4])).ok, true, `${q} stage 5 (the solution)`);
+      same(nearest, 'cu', `${q} stage 6 (the metal the measured c names)`);
+      holds(Math.abs(list.fe - c) > 0.04, `${q} stage 6: iron is too near copper to tell apart`);
+      holds(Boolean(t.pieces.fitting.props.trial), `${q} stage 6: a block that has been in the bath does not keep its trial`);
+      same(e2.STAGES[5].check(e2.stateFor(5, e2.SOLUTIONS[5])).ok, true, `${q} stage 6 (the solution)`);
     }
     {
       // The heat of fusion is measured on the curve (starting at -20 °C): the flat melting plateau absorbs 334 J/g.
@@ -198,21 +206,21 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       const { MELT, L_ICE } = e2.CHECKS;
       const path = M.curvePath({ m: MELT.m, from: MELT.from, to: MELT.to });
       const meltSeg = path.list.find(x => x.kind === 'melt');
-      near(meltSeg.heat / MELT.m, L_ICE, 1, `${q} stage 6 (the heat read across the melting plateau, for each gram)`);
+      near(meltSeg.heat / MELT.m, L_ICE, 1, `${q} stage 7 (the heat read across the melting plateau, for each gram)`);
       const k = 1 + Math.round(meltSeg.u1 * (MELT.steps - 1));
-      holds(M.curveAt(path, (k - 1) / (MELT.steps - 1)).T <= 1 && M.curveAt(path, Math.min(1, (k + 1) / (MELT.steps - 1))).T > 2, `${q} stage 6: the temperature does not start to rise after melting`);
-      const f = start(e2, 5).fixtures.heating;
-      holds(f.props.readout === 'both' && f.dials.heat.max === MELT.steps, `${q} stage 6: the curve does not print the heat added`);
-      same(e2.STAGES[5].check(e2.stateFor(5, e2.SOLUTIONS[5])).ok, true, `${q} stage 6 (the solution)`);
-      same(e2.STAGES[5].check(e2.stateFor(5, e2.MISSES[5])).ok, false, `${q} stage 6 (the miss)`);
+      holds(M.curveAt(path, (k - 1) / (MELT.steps - 1)).T <= 1 && M.curveAt(path, Math.min(1, (k + 1) / (MELT.steps - 1))).T > 2, `${q} stage 7: the temperature does not start to rise after melting`);
+      const f = start(e2, 6).fixtures.heating;
+      holds(f.props.readout === 'both' && f.dials.heat.max === MELT.steps, `${q} stage 7: the curve does not print the heat added`);
+      same(e2.STAGES[6].check(e2.stateFor(6, e2.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
+      same(e2.STAGES[6].check(e2.stateFor(6, e2.MISSES[6])).ok, false, `${q} stage 7 (the miss)`);
     }
     {
       // Ice at 0 degrees to steam at 100: melt, warm, boil. The curve prints the temperature only, never the heat.
-      near(e2.CHECKS.Q_CURVE, (10 * 334 + 10 * 4.184 * 100 + 10 * 2260) / 1000, 1e-9, `${q} stage 7 (the heat for the whole path)`);
-      holds(start(e2, 6).fixtures.heating.props.readout === 'temp', `${q} stage 7: the curve prints the heat it asks for`);
-      same(e2.STAGES[6].check(e2.stateFor(6, e2.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
-      same(e2.STAGES[6].check(e2.stateFor(6, e2.MISSES[6])).ok, false, `${q} stage 7 (the miss)`);
-      same(e2.STAGES[6].check(e2.stateFor(6, {})).notYet, true, `${q} stage 7 (an empty field)`);
+      near(e2.CHECKS.Q_CURVE, (10 * 334 + 10 * 4.184 * 100 + 10 * 2260) / 1000, 1e-9, `${q} stage 8 (the heat for the whole path)`);
+      holds(start(e2, 7).fixtures.heating.props.readout === 'temp', `${q} stage 8: the curve prints the heat it asks for`);
+      same(e2.STAGES[7].check(e2.stateFor(7, e2.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
+      same(e2.STAGES[7].check(e2.stateFor(7, e2.MISSES[7])).ok, false, `${q} stage 8 (the miss)`);
+      same(e2.STAGES[7].check(e2.stateFor(7, {})).notYet, true, `${q} stage 8 (an empty field)`);
     }
   }
 
@@ -290,7 +298,7 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
     {
       const t = run(start(e4, 1), [{ setDial: { fixture: 'crank', dial: 'pull', value: 7 } }]);
       near(HK.wellRead(t, 'crank').E, TD.BOND_ENTHALPIES['H-H'].dH, 1e-9, `${q} stage 2 (the cost of H–H)`);
-      same(e4.CHECKS.FORM_OPTIONS[HK.dialAt(done(e4, 1), 'after', 'value') - 1], `Gives out ${TD.BOND_ENTHALPIES['H-H'].dH} kJ/mol`, `${q} stage 2 (what forming the bond does)`);
+      same(e4.CHECKS.FORM_OPTIONS[HK.dialAt(done(e4, 1), 'after', 'value') - 1], `Releases ${TD.BOND_ENTHALPIES['H-H'].dH} kJ/mol`, `${q} stage 2 (what forming the bond does)`);
       same(e4.STAGES[1].check(e4.stateFor(1, e4.MISSES[1])).ok, false, `${q} stage 2 (the miss)`);
       same(e4.STAGES[1].check(e4.stateFor(1, [{ setDial: { fixture: 'after', dial: 'value', value: e4.CHECKS.FORM_RIGHT } }])).ok, false, `${q} stage 2: the answer passes before the bond has been pulled apart`);
       const fall = run(start(e4, 1), []);
@@ -403,7 +411,7 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
   if (e7) {
     const q = 'unit05/q7-gibbs';
     const { SALT, ICE, T_ICE, GF_DG } = e7.CHECKS;
-    holds(e7.STAGES.length === 7, `${q} should have seven stages`);
+    holds(e7.STAGES.length === 8, `${q} should have eight stages`);
     holds(Boolean(e7.STAGES[0].predict) && !Object.values(start(e7, 0).fixtures).filter(f => f.kind !== 'lead').length, `${q} stage 1: the predict stage shows an instrument`);
     {
       // Stage 3 (index 2): The salt takes heat in at every setting, and still ΔG goes below zero once it is warm enough; one setting stands where it is zero.
@@ -448,6 +456,16 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       near(Number(done(e7, 6).entries.dgf), want, 0.1, `${q} stage 7 (the figure typed)`);
       same(e7.STAGES[6].check(e7.stateFor(6, e7.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
       same(e7.STAGES[6].check(e7.stateFor(6, e7.MISSES[6])).ok, false, `${q} stage 7 (the miss)`);
+    }
+    {
+      // Stage 8 (index 7): coupled reactions (CED 9.6).
+      const want = -TD.FORMATION_TABLE['Fe2O3(s)'].dGf + 3 * (TD.FORMATION_TABLE['CO2(g)'].dGf - TD.FORMATION_TABLE['CO(g)'].dGf);
+      near(e7.CHECKS.COUPLE_DG, want, 0.1, `${q} stage 8 (net ΔG° of coupled pair)`);
+      same(e7.STAGES[7].check(e7.stateFor(7, e7.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
+      same(e7.STAGES[7].check(e7.stateFor(7, e7.MISSES[7])).ok, false, `${q} stage 8 (the miss)`);
+      near(HK.stackRead(done(e7, 7), 'coupled').dH, want, 0.1, `${q} stage 8 (stack net ΔG°)`);
+      const missStack = HK.stackRead(run(start(e7, 7), e7.MISSES[7]), 'coupled');
+      holds(missStack.dH > 0, `${q} stage 8: distractor pair should stay positive`);
     }
   }
 

@@ -29,6 +29,7 @@ import {
 } from './snap.js';
 import { snapDial } from './model.js';
 import { setGlide, clearGlide } from './glide.js';
+import { setArrowDrag } from './kits/lode-draw.js';
 import { fixtureLayout, sitePlate, joystickGeometry } from './layout.js';
 import { isParkedRecorder } from './recorder.js';
 
@@ -198,7 +199,7 @@ export class TableGestures {
       // Only the gap between the two bodies: a press on an atom is a press on the atom.
       if (along <= radiusOf(kit, pa) * 0.85 || along >= len - radiusOf(kit, pb) * 0.85) continue;
       const across = Math.hypot(u.x - (A.x + t * dx), u.y - (A.y + t * dy));
-      if (across <= Math.max(1.4, this.view.pxToUnits(12))) return { a, b };
+      if (across <= Math.max(2.0, this.view.pxToUnits(14))) return { a, b };
     }
     return null;
   }
@@ -395,7 +396,13 @@ export class TableGestures {
       this.gesture = { ...fh };
       return;
     }
-    if (fh?.kind === 'tap') { this.gesture = { ...fh }; if (fh.z.drag) this.tapDrag(fh, u); return; }
+    if (fh?.kind === 'tap') {
+      const d = this.state.fixtures[fh.fixture]?.dials?.[fh.z.dial];
+      const canTransfer = Boolean(fh.z.transfer && d && d.value > d.min + 1e-9);
+      this.gesture = { ...fh, start: u, moved: false, canTransfer };
+      if (fh.z.drag) this.tapDrag(fh, u);
+      return;
+    }
     const ch = this.cloudHit(u);
     if (ch) {
       if (ch.kind === 'cloudImage') {
@@ -439,7 +446,19 @@ export class TableGestures {
       this.dialTo(g, u);
       return;
     }
-    if (g.kind === 'tap') { if (g.z.drag) this.tapDrag(g, u); return; }
+    if (g.kind === 'tap') {
+      if (g.z.drag) { this.tapDrag(g, u); return; }
+      if (g.canTransfer) {
+        if (!g.moved && Math.hypot(u.x - g.start.x, u.y - g.start.y) >= this.view.pxToUnits(SLOP_PX)) g.moved = true;
+        if (g.moved) {
+          const hit = this.fixtureHit(u);
+          const overDial = hit?.kind === 'tap' && hit.fixture === g.fixture && hit.z.transfer && hit.z.dial !== g.z.dial ? hit.z.dial : null;
+          setArrowDrag({ fixture: g.fixture, fromDial: g.z.dial, x: u.x - g.box.x0, y: u.y - g.box.y0, overDial });
+          this.view.changed?.();
+        }
+      }
+      return;
+    }
     if (g.kind === 'cloudRotate') {
       const dx = u.x - g.start.x;
       const dy = u.y - g.start.y;
@@ -516,6 +535,24 @@ export class TableGestures {
     }
     if (g.kind === 'tap') {
       if (g.z.drag) return;
+      if (g.canTransfer) {
+        setArrowDrag(null);
+        if (g.moved) {
+          const hit = this.fixtureHit(u);
+          if (hit?.kind === 'tap' && hit.fixture === g.fixture && hit.z.transfer && hit.z.dial !== g.z.dial) {
+            this.view.dispatch({ moveDial: { fixture: g.fixture, from: g.z.dial, to: hit.z.dial } });
+          } else if (g.z.dropRemove) {
+            const d = this.state.fixtures[g.fixture]?.dials?.[g.z.dial];
+            const insideSame = hit?.kind === 'tap' && hit.fixture === g.fixture && hit.z.dial === g.z.dial;
+            if (d && !insideSame && d.value > d.min + 1e-9) {
+              this.view.dispatch({ setDial: { fixture: g.fixture, dial: g.z.dial, value: d.value - (d.step || 1) } });
+            }
+          }
+          this.view.changed?.();
+          return;
+        }
+        this.view.changed?.();
+      }
       const hit = this.fixtureHit(u);
       if (hit?.kind === 'tap' && hit.fixture === g.fixture && hit.z.x0 === g.z.x0 && hit.z.y0 === g.z.y0) this.tapZone(g);
       return;

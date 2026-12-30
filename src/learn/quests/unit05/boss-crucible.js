@@ -58,11 +58,86 @@ const STACK_TRAY = { id: 'stack', label: '', at: { x: 78, y: 40 }, size: { w: 50
 /** The reward card of each stage: the idea just worked out, named. No new word is introduced here. */
 const S0 = id => FORMATION_TABLE[id].S0;
 const STAGE_REWARDS = [
-  { reward: { log: 'The jacket\'s temperature rise gave the heat.', title: 'Jacket Vented', body: 'The 500 g jacket rose 20.0 °C, absorbing $500 \\times 4.184 \\times 20.0 = 41{,}840\\text{ J}$, or about 41.8 kJ.' } },
-  { reward: { log: 'New bonds released more energy than old bonds cost.', title: 'Coil Cooled', body: `Breaking the bonds absorbed ${NH3.broken.toLocaleString('en-US')} kJ and forming six $\\ce{N-H}$ bonds released ${NH3.formed.toLocaleString('en-US')} kJ, giving $\\Delta H \\approx -93\\text{ kJ}$.` } },
-  { reward: { log: 'Two steps combined to split the slag.', title: 'Slag Cracked', body: 'Flipping the second step changed its $\\Delta H$ to $+849.0\\text{ kJ}$ so $\\ce{CO}$ and $\\ce{CO2}$ canceled. By Hess\'s law, splitting iron oxide has $\\Delta H = +824.2\\text{ kJ}$.' } },
-  { reward: { log: 'Two moles of gas became three.', title: 'Vent Sealed', body: `$\\Delta S = (2 \\times ${S0('H2(g)')} + ${S0('O2(g)')}) - 2 \\times ${S0('H2O(g)')} = +${DS_STEAM.toFixed(1)}\\text{ J/(mol}\\cdot\\text{K)}$. Two moles of gas became three, raising entropy.` } },
-  { reward: { log: 'The seal broke down where $\\Delta G$ reached zero.', title: 'Seal Broken', body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{176{,}000}{160} = 1{,}100\\text{ K}$. Above 1,100 K, $\\Delta G$ is negative and the limestone breaks down spontaneously.', last: true } }
+  {
+    reward: {
+      log: 'The jacket\'s temperature rise gave the heat.',
+      title: 'Jacket Vented',
+      body: 'The 500 g jacket rose 20.0 °C, absorbing $500 \\times 4.184 \\times 20.0 = 41{,}840\\text{ J}$, or about 41.8 kJ.',
+      math: {
+        find: 'the heat absorbed by the 500 g cooling jacket in kJ',
+        key: [['q', 'heat, in J or kJ'], ['m', 'mass of water, in g'], ['\\Delta T', 'temperature rise, in °C']],
+        steps: [
+          { tex: 'q = (500\\text{ g})(4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}})(20.0\\,{}^\\circ\\text{C}) = 41{,}840\\text{ J}', say: 'Use $q = m c \\Delta T$ for the water in the cooling jacket.' },
+          { tex: '\\frac{\\hl{41{,}840\\text{ J}}}{1{,}000} \\approx \\hl{41.8\\text{ kJ}}', say: 'Divide by 1,000 to convert joules into kilojoules.' }
+        ]
+      }
+    }
+  },
+  {
+    reward: {
+      log: 'New bonds released more energy than old bonds cost.',
+      title: 'Coil Cooled',
+      body: `Breaking the bonds absorbed ${NH3.broken.toLocaleString('en-US')} kJ and forming six $\\ce{N-H}$ bonds released ${NH3.formed.toLocaleString('en-US')} kJ, giving $\\Delta H \\approx -93\\text{ kJ}$.`,
+      math: {
+        find: 'the estimated $\\Delta H$ for $\\ce{N2 + 3 H2 -> 2 NH3}$',
+        key: [['\\text{broken}', 'reactant bonds (+)'], ['\\text{formed}', 'product bonds (−)']],
+        steps: [
+          { tex: '\\text{broken} = 945 + 3(436) = 2{,}253\\text{ kJ}', say: 'One $\\ce{N#N}$ bond and three $\\ce{H-H}$ bonds absorb 2,253 kJ.' },
+          { tex: '\\text{formed} = \\hl{6(391) = 2{,}346\\text{ kJ}}', say: 'Two $\\ce{NH3}$ molecules form six $\\ce{N-H}$ bonds, releasing 2,346 kJ.' },
+          { tex: '\\Delta H \\approx \\hl{2{,}253 - 2{,}346 = -93\\text{ kJ}}', say: 'Broken minus formed gives $-93\\text{ kJ}$, releasing heat.' }
+        ]
+      }
+    }
+  },
+  {
+    reward: {
+      log: 'Two steps combined to split the slag.',
+      title: 'Slag Cracked',
+      body: 'Flipping the second step changed its $\\Delta H$ to $+849.0\\text{ kJ}$ so $\\ce{CO}$ and $\\ce{CO2}$ canceled. By Hess\'s law, splitting iron oxide has $\\Delta H = +824.2\\text{ kJ}$.',
+      math: {
+        find: '$\\Delta H$ for $\\ce{Fe2O3(s) -> 2 Fe(s) + 1.5 O2(g)}$',
+        key: [['\\Delta H', 'enthalpy change of each step, in kJ']],
+        steps: [
+          { tex: '\\text{step 1}: -24.8\\text{ kJ}', say: 'Keep the first step as written so $\\ce{Fe2O3}$ stays on the left.' },
+          { tex: '\\text{step 2 (flipped)}: \\hl{+849.0\\text{ kJ}}', say: 'Flipping step 2 reverses its sign and cancels $\\ce{CO}$ and $\\ce{CO2}$.' },
+          { tex: '\\Delta H = \\hl{-24.8 + 849.0 = +824.2\\text{ kJ}}', say: 'Add both steps to get the target enthalpy change.' }
+        ]
+      }
+    }
+  },
+  {
+    reward: {
+      log: 'Two moles of gas became three.',
+      title: 'Vent Sealed',
+      body: `$\\Delta S = (2 \\times ${S0('H2(g)')} + ${S0('O2(g)')}) - 2 \\times ${S0('H2O(g)')} = +${DS_STEAM.toFixed(1)}\\text{ J/(mol}\\cdot\\text{K)}$. Two moles of gas became three, raising entropy.`,
+      math: {
+        find: '$\\Delta S$ for $\\ce{2 H2O(g) -> 2 H2(g) + O2(g)}$',
+        key: [['S^\\circ', 'standard entropy at 298 K, in $\\text{J/(mol}\\cdot\\text{K)}$']],
+        steps: [
+          { tex: 'S^\\circ_{\\text{products}} = 2(130.7) + 205.2 = 466.6', say: 'Two moles of $\\ce{H2(g)}$ plus one mole of $\\ce{O2(g)}$.' },
+          { tex: 'S^\\circ_{\\text{reactants}} = \\hl{2(188.8) = 377.6}', say: 'Two moles of $\\ce{H2O(g)}$.' },
+          { tex: '\\Delta S = \\hl{466.6 - 377.6 = +89.0\\;\\text{J/(mol}\\cdot\\text{K)}}', say: 'Products minus reactants is positive because 2 mol of gas become 3 mol.' }
+        ]
+      }
+    }
+  },
+  {
+    reward: {
+      log: 'The seal broke down where $\\Delta G$ reached zero.',
+      title: 'Seal Broken',
+      body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{176{,}000}{160} = 1{,}100\\text{ K}$. Above 1,100 K, $\\Delta G$ is negative and the limestone breaks down spontaneously.',
+      math: {
+        find: 'the crossover temperature where the limestone seal breaks down',
+        key: [['\\Delta H', 'enthalpy change, in J'], ['\\Delta S', 'entropy change, in J/K']],
+        steps: [
+          { tex: '\\Delta H = +176\\text{ kJ} = 176{,}000\\text{ J}', say: 'Convert $\\Delta H$ from kilojoules to joules to match $\\Delta S$.' },
+          { tex: 'T = \\frac{\\Delta H}{\\Delta S} = \\frac{\\hl{176{,}000\\text{ J}}}{\\hl{160\\text{ J/K}}}', say: 'Set $\\Delta G = 0$ and solve for $T$.' },
+          { tex: 'T = \\hl{1{,}100\\text{ K}}', say: 'Above 1,100 K, $\\Delta G$ turns negative and the seal decomposes.' }
+        ]
+      },
+      last: true
+    }
+  }
 ];
 
 /* ------------------------------------------------------------------
@@ -76,7 +151,8 @@ export const STAGES = [
     return {
       id: 'p1-jacket',
       title: 'Phase 1 · The Jacket',
-      prompt: 'How much heat did the water jacket absorb from the Crucible?',
+      briefing: { speaker: SPEAKER, body: 'Start with calorimetry from Bench 2. Use the water jacket\'s mass, water\'s $c$ ($4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$), and the temperature rise to find the heat absorbed in kilojoules.' },
+      prompt: 'How much heat (in kJ) did the water jacket absorb from the Crucible?',
       entry: { id: 'kj', label: 'Heat absorbed', unit: 'kJ' },
       widget,
       table: heatTable({
@@ -116,6 +192,7 @@ export const STAGES = [
     return {
       id: 'p2-bonds',
       title: 'Phase 2 · The Coil',
+      briefing: { speaker: SPEAKER, body: 'Next, use bond enthalpies from Bench 4. Compare the energy absorbed to break the reactant bonds with the energy released forming ammonia.' },
       prompt: 'What is the estimated $\\Delta H$ for $\\ce{N2 + 3 H2 -> 2 NH3}$?',
       entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
       widget,
@@ -167,6 +244,7 @@ export const STAGES = [
     return {
       id: 'p3-hess',
       title: 'Phase 3 · The Slag',
+      briefing: { speaker: SPEAKER, body: 'Now apply Hess\'s law from Bench 5. Stack and flip the needed steps so intermediates cancel and leave the target iron-oxide equation.' },
       prompt: 'Which steps, flipped as needed, add up to $\\ce{Fe2O3(s) -> 2 Fe(s) + 1.5 O2(g)}$?',
       widget,
       table: heatTable({
@@ -211,7 +289,8 @@ export const STAGES = [
     return {
       id: 'p4-entropy',
       title: 'Phase 4 · The Vent',
-      prompt: 'What is the entropy change ($\\Delta S$) for $\\ce{2 H2O(g) -> 2 H2(g) + O2(g)}$?',
+      briefing: { speaker: SPEAKER, body: 'Now apply standard entropies from Bench 6. Remember to multiply each gas\'s $S^\\circ$ by its coefficient in the equation.' },
+      prompt: 'What is the entropy change ($\\Delta S^\\circ$, in J/K) for $\\ce{2 H2O(g) -> 2 H2(g) + O2(g)}$?',
       entry: { id: 'dS', label: 'Entropy change $\\Delta S$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
       widget,
       table: heatTable({
@@ -241,7 +320,7 @@ export const STAGES = [
         if (Math.abs(v + DS_STEAM) <= 2) return { ok: false, msg: 'That negative sign means entropy decreases, but the reaction turns 2 mol of gas into 3 mol.' };
         if (Math.abs(v - (2 * s0('H2(g)') + s0('O2(g)'))) <= 2) return { ok: false, msg: `That is the products' entropy alone (${(2 * s0('H2(g)') + s0('O2(g)')).toFixed(1)}), without subtracting the reactant.` };
         if (Math.abs(v - (2 * s0('H2(g)') + s0('O2(g)') - s0('H2O(g)'))) <= 2) return { ok: false, msg: `That subtracts $\\ce{H2O(g)}$ (${s0('H2O(g)')}) only once, but the equation uses 2 mol.` };
-        return { ok: false, msg: `${v} $\\text{J/(mol}\\cdot\\text{K)}$ is too ${v > DS_STEAM ? 'high' : 'low'}; subtract $2 \\times \\ce{H2O(g)}$ from $2 \\times \\ce{H2(g)} + \\ce{O2(g)}$.` };
+        return { ok: false, msg: `${v} $\\text{J/(mol}\\cdot\\text{K)}$ is too ${v > DS_STEAM ? 'high' : 'low'}; recheck the product and reactant totals using the equation coefficients.` };
       },
       ...STAGE_REWARDS[3]
     };
@@ -252,7 +331,8 @@ export const STAGES = [
     return {
       id: 'p5-gibbs',
       title: 'Phase 5 · The Seal',
-      prompt: 'At what temperature does the limestone seal start to break down on its own?',
+      briefing: { speaker: SPEAKER, body: 'Finish with Gibbs free energy from Bench 7 on the limestone breakdown ($\\ce{CaCO3 -> CaO + CO2}$) from Benches 5 and 6. Find where $\\Delta G$ crosses zero.' },
+      prompt: 'At what temperature (in kelvin) does the limestone seal start to break down on its own?',
       entry: { id: 'T', label: 'The seal breaks down above', unit: 'K' },
       widget,
       table: heatTable({

@@ -102,3 +102,19 @@ export const supNum = q => { const m = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4:
 /** An ion's symbol as LaTeX, for drawing (`say` sets it): Fe³⁺ as $\\ce{Fe^{3+}}$. */
 export const ionTex = (el, q) => (q ? `$\\ce{${el}^{${Math.abs(q) === 1 ? '' : Math.abs(q)}${q > 0 ? '+' : '-'}}}$` : el);
 export const ionName = (el, q) => (q ? `${el}${q === 1 ? '' : supNum(q)}${q > 0 ? '⁺' : '⁻'}` : el);
+
+/* ---- transient arrow drag state (pure UI feedback while dragging an electron arrow between orbital boxes) ---- */
+let _arrowDrag = null;
+export function setArrowDrag(info) { _arrowDrag = info || null; }
+export function getArrowDrag() { return _arrowDrag; }
+export function paintDraggedArrow(ctx, F, fixtureId) {
+  const dr = _arrowDrag;
+  if (!dr || dr.fixture !== fixtureId) return;
+  const x = F.x(dr.x); const y = F.y(dr.y);
+  const hh = F.len(2.4); const hd = F.len(0.95);
+  ctx.save();
+  ctx.strokeStyle = C.amber; ctx.fillStyle = C.amber; ctx.lineWidth = Math.max(2, F.len(0.4));
+  ctx.beginPath(); ctx.moveTo(x, y + hh); ctx.lineTo(x, y - hh); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y - hh); ctx.lineTo(x - hd, y - hh + hd * 1.25); ctx.lineTo(x + hd, y - hh + hd * 1.25); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}

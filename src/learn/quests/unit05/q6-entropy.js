@@ -63,6 +63,14 @@ export const STAGES = [
     title: 'Where Will They End Up?',
     choice: { slot: 'guess', options: ['left', 'spread', 'right'] },
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Heat changes alone do not explain everything: gas fills an empty room and ice melts on a warm table even without releasing heat. Predict where four bouncing particles will end up once the barrier is removed.',
+      parts: [
+        { title: SPEAKER, body: 'Benches 1 to 5 tracked heat and $\\Delta H$. Yet some changes happen on their own without releasing heat, like gas spreading into an empty room.' },
+        { title: SPEAKER, body: 'Start with four particles trapped on the left behind a barrier. Predict where they will end up after the barrier is removed.' }
+      ]
+    },
     prompt: 'Predict: When the barrier is removed, where will the four particles end up?',
     widget,
     table: heatTable({
@@ -103,7 +111,11 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['left', 'spread', 'right'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Each trial places every particle at random into the left or the right box. After every trial the chart adds one to the column for how many landed on the left, from 0 to 4.'
+      body: 'Each trial places every particle randomly into the left or right box with no force pulling it either way. After each trial, the chart adds 1 to the column for how many landed on the left.',
+      parts: [
+        { title: SPEAKER, body: 'Test your prediction by running random trials. Each trial places each particle into the left or right box with no force pulling it either way.' },
+        { title: SPEAKER, body: 'The chart counts how many particles landed in the left box, from 0 to 4, across all your trials.' }
+      ]
     },
     prompt: 'After many trials, where are the four particles found most often?',
     widget,
@@ -136,7 +148,7 @@ export const STAGES = [
     reward: {
       log: 'The particles almost always ended up spread across both boxes.',
       title: 'Statistically Spread Out',
-      body: 'Of the 16 ways four particles can land, only 1 puts all four on the left, while 6 split them two and two. The spread-out outcomes turned up most.'
+      body: 'There are $2^4 = 16$ ways for four particles to land: only 1 puts all four on the left, while 14 split them across both boxes. Spread-out outcomes turned up most.'
     }
   },
 
@@ -147,14 +159,18 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['center', 'flat', 'corner'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'With 4 particles, all four land on the left about once in 16 trials. Change the number of particles and watch the shape of the chart.'
+      body: 'With 4 particles, all four land on the left about once in 16 trials. Turn the Particles dial to see why real gas never drifts back into one corner.',
+      parts: [
+        { title: SPEAKER, body: 'With 4 particles, all four occasionally landed on one side (1 in 16 trials). Why does the air in a real room never do that?' },
+        { title: SPEAKER, body: 'Turn the "Particles" dial and read the odds table underneath to see how the trace changes as the particle count grows.' }
+      ]
     },
-    prompt: 'As the number of particles grows to real-world scales, what happens to the distribution?',
+    prompt: 'As the number of particles grows to real-world scales, what happens to the chart?',
     widget,
     table: heatTable({
       bounds: { w: 128, h: 76 },
       pieces: [
-        note('center', 'Concentrates sharply at an even split', { x: 102, y: 11 }),
+        note('center', 'Clusters tightly around an even split', { x: 102, y: 11 }),
         note('flat', 'Stays wide so all-left happens often', { x: 102, y: 29 }),
         note('corner', 'Shifts so all particles gather in one box', { x: 102, y: 47 })
       ],
@@ -176,14 +192,16 @@ export const STAGES = [
       'With more particles there are vastly more ways to split them evenly than to gather them all on one side.'
     ],
     check(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
+      const t = state.table;
+      if (Math.round(t.fixtures.spread.dials.n.value) === 1) return { ok: false, notYet: true, msg: 'Turn the "Particles" dial up first to watch how the trace changes.' };
+      const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'center') return { ok: true };
-      return { ok: false, msg: 'Look at how tiny the odds of an uneven split become as the particle count grows from 4 to 20 to a real-world sample.' };
+      return { ok: false, msg: 'Compare the trace swings and odds table from 4 particles up to 20 particles and 1 mole.' };
     },
     reward: {
       log: 'At real-world scales, particles stay spread out.',
-      title: 'Why Entropy Does Not Reverse',
+      title: 'Why Gases Stay Spread Out',
       body: 'As the number of particles grows, the distribution concentrates into a razor-sharp peak at the center. At real-world scales, the odds of a gas un-spreading are effectively zero.'
     }
   },
@@ -192,7 +210,15 @@ export const STAGES = [
   {
     id: 's3-room',
     title: 'More Ways or Fewer?',
-    briefing: { speaker: SPEAKER, body: 'Entropy ($S$) tracks how many ways particles can be arranged: more ways means higher entropy, and statistically a system moves toward states with more ways. An entropy change is written $\\Delta S$, which is positive when entropy increases.' },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Entropy ($S$) measures how many ways particles can be arranged, and an entropy change is written $\\Delta S$. $\\Delta S$ is positive when arrangements increase and negative when they decrease.',
+      parts: [
+        { title: SPEAKER, body: 'Chemists give this idea a name. Entropy ($S$) measures how many ways particles can be arranged, so more ways means higher entropy.' },
+        { title: SPEAKER, body: 'An entropy change is written $\\Delta S$. It is positive when entropy increases and negative when entropy decreases.' },
+        { title: SPEAKER, body: 'Compare the before and after pictures on each card. Watch for phase changes (solid, liquid, or gas) and whether the number of gas molecules goes up or down.' }
+      ]
+    },
     prompt: 'Which changes increase entropy, and which decrease it?',
     widget,
     table: heatTable({
@@ -245,7 +271,11 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'energy-rungs',
-      body: 'Particles share their energy among fixed energy levels, like rungs on a ladder, and when cold they reach only the lowest rungs. The Heater dial warms the sample.'
+      body: 'Particles share energy among fixed energy levels, like rungs on a ladder. Warming a sample lets particles reach higher rungs even when the phase stays the same.',
+      parts: [
+        { title: SPEAKER, see: 'energy-rungs', body: 'Melting and making gas give particles more places to move. What happens if a liquid warms up without changing phase?' },
+        { title: SPEAKER, body: 'Particles store energy in fixed steps called energy levels, like rungs on a ladder. Turn the "Heater" dial to watch the liquid particles as temperature rises.' }
+      ]
     },
     prompt: 'Why does a warmer sample have higher entropy, even with no change of phase?',
     widget,
@@ -272,7 +302,7 @@ export const STAGES = [
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (Math.round(t.fixtures.warmer.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Turn the Heater dial up first to watch the entropy change.' };
       if (card.id === 'levels') return { ok: true };
-      return { ok: false, msg: 'Watch the ENTROPY GAINED readout rise as you warm the water: higher energy opens up more ways to distribute energy.' };
+      return { ok: false, msg: 'Watch the ladder rungs and ENTROPY GAINED readout as you turn the Heater dial up.' };
     },
     reward: {
       log: 'Warming a sample opens more energy levels and increases entropy.',
@@ -285,6 +315,10 @@ export const STAGES = [
   {
     id: 's4-rank',
     title: 'Phase and Temperature',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Put Stages 4 and 5 together. Compare both the phase (solid, liquid, gas) and the temperature of each sample to rank all four boxes.'
+    },
     prompt: 'Rank the four boxes from lowest entropy to highest entropy.',
     widget,
     table: heatTable({
@@ -328,7 +362,11 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['zero', 'neg', 'same'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Warming a substance gives its particles more arrangements, and cooling takes them away. Cool a perfect crystal to absolute zero (0 K, or −273 °C) and every particle sits locked in its single lowest-energy position.'
+      body: 'Temperature on the kelvin scale (K) starts at absolute zero (0 K, or −273 °C), where $\\text{K} = {}^\\circ\\text{C} + 273$. Entropy is measured in $\\text{J/(mol}\\cdot\\text{K)}$; cool the perfect crystal to 0 K to see what happens.',
+      parts: [
+        { title: SPEAKER, body: 'Warming raises entropy and cooling lowers it. Chemists measure temperature from the true bottom using the kelvin scale (K), where $\\text{K} = {}^\\circ\\text{C} + 273$ and 0 K (−273 °C) is absolute zero.' },
+        { title: SPEAKER, body: 'Entropy is measured in $\\text{J/(mol}\\cdot\\text{K)}$. Slide the "Cool to" dial down to 0 K, where every atom in a perfect crystal (a neat, flawless grid) sits locked in its single lowest-energy site.' }
+      ]
     },
     prompt: 'What is the entropy of a perfect crystal cooled to 0 K?',
     widget,
@@ -348,15 +386,17 @@ export const STAGES = [
       'Entropy counts the ways the particles can be arranged, so ask how many ways remain when each particle has only one place.'
     ],
     check(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
+      const t = state.table;
+      if (Math.round(t.fixtures.crystal.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Turn the "Cool to" dial down first to watch the crystal cool toward 0 K.' };
+      const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'zero') return { ok: true };
-      return { ok: false, msg: 'At 0 K a perfect crystal has only 1 possible arrangement, which defines the true zero of entropy.' };
+      return { ok: false, msg: 'Watch the atoms stop shaking at 0 K and ask how many arrangements remain for a perfect crystal.' };
     },
     reward: {
       log: 'A perfect crystal at 0 K has $S = 0$.',
       title: 'The Third Law of Thermodynamics',
-      body: 'With one arrangement left, a perfect crystal at 0 K has $S = 0$: the third law of thermodynamics. Unlike enthalpy, entropy has a true zero.'
+      body: 'With only one arrangement left, a perfect crystal at 0 K has $S = 0$ (the entropy scale defines 1 arrangement as its true zero). That is the third law of thermodynamics.'
     }
   },
 
@@ -367,7 +407,11 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['pmr', 'rmp', 'sum'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Entropy is a state function: $\\Delta S^\\circ$ depends only on where a reaction starts and ends. Picture cooling the reactants to 0 K, reacting there where no arrangement can change, and warming the products back to 298 K.'
+      body: 'Because $S = 0$ at 0 K, every substance has a real standard entropy $S^\\circ$ at 298 K. Like enthalpy in Bench 5, entropy is a state function, so take a detour down to 0 K and back up.',
+      parts: [
+        { title: SPEAKER, body: 'Because entropy has a true zero at 0 K, every substance has a real entropy value ($S^\\circ$) measured at 298 K (25 °C) relative to 0 K.' },
+        { title: SPEAKER, body: 'Just like enthalpy in Bench 5, entropy is a state function, so only the start and finish matter. Picture cooling reactants to 0 K, rearranging at 0 K (which adds 0 because $S = 0$ there), and warming products back to 298 K.' }
+      ]
     },
     prompt: 'Following the path from reactants down to 0 K and back up to products, what is $\\Delta S^\\circ$ for a reaction?',
     widget,
@@ -381,7 +425,7 @@ export const STAGES = [
       fixtures: [
         plaqueFixture('path', 'The 0 K Detour (State Function)', { x: 38, y: 24 }, [
           '1. Cool reactants to 0 K:  $-\\sum S^\\circ(\\text{reactants})$',
-          '2. Rearrange at 0 K:       $0$  (Nernst theorem)',
+          '2. Rearrange at 0 K:       $0$  ($S = 0$ at $0\\text{ K}$)',
           '3. Warm products to 298 K: $+\\sum S^\\circ(\\text{products})$'
         ], { w: 68, h: 36 })
       ],
@@ -389,7 +433,7 @@ export const STAGES = [
     }),
     hints: [
       'Read the three steps on the plaque: cooling reactants removes their entropy, reacting at 0 K adds 0, and warming products adds their entropy.',
-      'Add the three steps together: $(-\\sum S^\\circ(\\text{reactants})) + 0 + (+\\sum S^\\circ(\\text{products}))$.',
+      'Combine the sign of step 1, step 2, and step 3 together.',
       'On the way down the reactants lose all of their $S^\\circ$, and on the way up the products gain all of theirs.'
     ],
     check(state) {
@@ -411,7 +455,11 @@ export const STAGES = [
     title: 'Entropy From a Table',
     briefing: {
       speaker: SPEAKER,
-      body: 'Now use standard third-law entropies ($S^\\circ$ at 298 K) to compute $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$. Remember to multiply each $S^\\circ$ by its coefficient in the equation.',
+      body: 'Use standard third-law entropies ($S^\\circ$ at 298 K) to compute $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$. Unlike $\\Delta H^\\circ_f$, pure elements have $S^\\circ > 0$ at 298 K because they are warm.',
+      parts: [
+        { title: SPEAKER, body: 'Now compute $\\Delta S^\\circ$ with the formula from Stage 8, multiplying each $S^\\circ$ by its coefficient in the equation.' },
+        { title: SPEAKER, body: 'Watch out for one difference from $\\Delta H^\\circ_f$: pure elements are NOT zero at 298 K, because $S$ is only zero at 0 K. Check the worked example, then solve for limestone ($\\ce{CaCO3}$).' }
+      ],
       worked: (() => {
         const p = 2 * S0('NH3(g)'); const r = S0('N2(g)') + 3 * S0('H2(g)');
         return {
@@ -499,11 +547,11 @@ const shakes = n => Array.from({ length: n }, () => ({ run: 'chamber' }));
 export const SOLUTIONS = [
   [put('spread', 'slot:guess')],
   [...shakes(30), put('spread', 'slot:answer')],
-  [put('center', 'slot:answer')],
+  [dial('spread', 'n', 4), put('center', 'slot:answer')],
   [...sort({ melt: 'more', lime: 'more', haber: 'fewer', dew: 'fewer' })],
   [dial('warmer', 'temp', 4), put('levels', 'slot:answer')],
   [put('ice', 'rail:0'), put('cold', 'rail:1'), put('hot', 'rail:2'), put('steam', 'rail:3')],
-  [put('zero', 'slot:answer')],
+  [dial('crystal', 'temp', 5), put('zero', 'slot:answer')],
   [put('pmr', 'slot:answer')],
   [{ type: { entry: 'dS', value: '160.2' } }]
 ];
@@ -512,11 +560,11 @@ export const SOLUTIONS = [
 export const MISSES = [
   [],
   [...shakes(30), put('left', 'slot:answer')],
-  [put('flat', 'slot:answer')],
+  [dial('spread', 'n', 4), put('flat', 'slot:answer')],
   [...sort({ melt: 'fewer', lime: 'more', haber: 'fewer', dew: 'fewer' })],
   [dial('warmer', 'temp', 4), put('same', 'slot:answer')],
   [put('hot', 'rail:0'), put('ice', 'rail:1'), put('cold', 'rail:2'), put('steam', 'rail:3')],
-  [put('neg', 'slot:answer')],
+  [dial('crystal', 'temp', 5), put('neg', 'slot:answer')],
   [put('rmp', 'slot:answer')],
   [{ type: { entry: 'dS', value: '250' } }]
 ];

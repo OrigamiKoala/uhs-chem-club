@@ -31,7 +31,7 @@ const KINDS = {
   // Only the particle box stands up (the histogram beside it is a graph and stays flat).
   mbhist: { tank: true, tankOnly: true, tankK: 0.32, tankColor: '#121720', noFilms: true },
   // Only the close-up of the molecule on the hill stands up; the energy profile stays a flat graph.
-  kprofile: { tank: true, tankOnly: true, tankK: 0.3, tankColor: '#0f1219', noFilms: true, lines: true, linesInTank: true }
+  kprofile: { tank: true, tankOnly: true, tankK: 0.3, tankColor: '#0f1219', noFilms: true, rest: true, bob: 0.8, big: 1.35, lines: true, linesInTank: true }
 };
 
 function recorder() {
@@ -197,6 +197,7 @@ export function rateDress(handler, kindName) {
       });
 
       // Spheres: swimming in a tank, standing on the graph wall at a curve, or resting on the plate.
+      const bobY = opt.rest && opt.bob ? (0.5 + 0.5 * Math.sin(t * 1.8)) * opt.bob * s : 0;
       const nearCurve = d => opt.wall && lines.length && distToLines(lines, d.x, d.y) < 2.4;
       let si = 0;
       for (let i = 0; i < out.dots.length && si < CAP_SPHERE; i++) {
@@ -209,7 +210,7 @@ export function rateDress(handler, kindName) {
           const th = Math.min(tank.w, tank.h) * K * s;
           const pl = where(d.x, d.y);
           const ph = 0.5 + 0.5 * Math.sin(t * (0.45 + hash(i + 3) * 0.7) + i * 2.1);
-          px = pl.x; pz = pl.z; py = ground + 0.004 + rad + (opt.rest ? 0 : ph * Math.max(0, th - rad * 2));
+          px = pl.x; pz = pl.z; py = ground + 0.004 + rad + (opt.rest ? bobY : ph * Math.max(0, th - rad * 2));
         } else if (nearCurve(d)) {
           const pl = where(d.x, baseY);
           px = pl.x; pz = pl.z - (opt.hill ? 1.5 * s : 0); py = ground + 0.006 + H(d.y) + (opt.hill ? rad * 0.6 : 0);
@@ -236,25 +237,28 @@ export function rateDress(handler, kindName) {
       }
       done(rings, ri);
 
-      // Polylines: beads along each, standing on the wall (or laid on the plate for a track).
+      // Polylines: beads along each, standing on the wall (or aligned with the resting atoms in a tank).
+      const atomCenterY = opt.rest && out.dots.length
+        ? ground + 0.004 + Math.max(0.0035, out.dots[0].r * s * 0.85 * (opt.big || 1)) + bobY
+        : ground + 0.02;
       let bi = 0;
       let hillPts = null;
       lines.forEach((l, li) => {
-        const lw = Math.max(0.16, l.lw * 0.5) * s * (l.dash ? 0.7 : 1);
+        const lw = Math.max(opt.rest ? 0.28 : 0.16, l.lw * (opt.rest ? 0.65 : 0.5)) * s * (l.dash ? 0.75 : 1);
         const isAxis = l.pts.length <= 3;
-        const radius = isAxis ? 0.16 * s : lw * 1.4;
+        const radius = isAxis && !opt.rest ? 0.16 * s : lw * 1.4;
         const keep = opt.hill && !isAxis && !l.dash && l.pts.length > 20 && !hillPts;
         if (keep) hillPts = l.pts;
         for (let i = 0; i < l.pts.length - 1 && bi < CAP_BEAD; i++) {
           const a = l.pts[i]; const b2 = l.pts[i + 1];
           const len = Math.hypot(b2.x - a.x, b2.y - a.y);
-          const step = l.dash ? 1.8 : 0.8;
+          const step = l.dash ? 1.5 : 0.65;
           const n = Math.max(1, Math.ceil(len / step));
           for (let k = 0; k < n && bi < CAP_BEAD; k++) {
             if (l.dash && k % 2) continue;
             const u = k / n; const x = a.x + (b2.x - a.x) * u; const y = a.y + (b2.y - a.y) * u;
             const pl = where(x, opt.wall ? baseY : y);
-            const py = opt.wall ? ground + 0.006 + H(y) : ground + 0.02;
+            const py = opt.wall ? ground + 0.006 + H(y) : atomCenterY;
             setM(beads, bi, pl.x, py, pl.z - (opt.hill && !isAxis ? 1.5 * s : 0), radius, radius, radius);
             beads.setColorAt(bi, colorOf(l.color, 1)); bi++;
           }

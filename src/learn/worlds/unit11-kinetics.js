@@ -37,7 +37,7 @@ export const UNIT_11 = {
       title: 'Integrated Rate Laws',
       line: 'Half the fuel broke down in twenty seconds. How long until half of what is left is gone?',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit11/q3-time.js')
     },
@@ -46,7 +46,7 @@ export const UNIT_11 = {
       title: 'Activation Energy',
       line: 'Fuel vapor sits in the cold tank without burning, even though burning releases energy.',
       arena: 'bench',
-      stageCount: 9,
+      stageCount: 11,
       status: 'live',
       module: () => import('../quests/unit11/q4-collide.js')
     },
@@ -55,7 +55,7 @@ export const UNIT_11 = {
       title: 'Reaction Mechanisms',
       line: 'The additive runs in two steps, and only one of them controls how fast the tank burns.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit11/q5-steps.js')
     },

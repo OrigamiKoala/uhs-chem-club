@@ -9,9 +9,10 @@ export const LEAKS = {
   1: [/\bmelt/i, /\bchange of state\b/i, /\bheat of fusion\b/i],
   3: [/\bpull\b/i, /\bgrip\b/i, /\bmelt/i, /\bboil/i],
   4: [/\btwice\b/i, /\bdouble/i, /\b2\.00\b/, /\btwo moles\b/i, /\bmultipl/i],
-  5: [/\bwarming\b.*\bforgot/i, /\bforgot/i, /\bflat\b/i, /\bheat of vaporization\b/i],
-  6: [/\bcondens/i, /\bfreez/i, /\bburns?\b/i],
-  7: [/\btriple\b/i, /\bcritical\b/i, /\bbelow\b/i]
+  5: [/\b12\.6\b/, /\b12\.5\b/, /\bmultiply\b/i, /\b60\b/],
+  6: [/\bwarming\b.*\bforgot/i, /\bforgot/i, /\bflat\b/i, /\bheat of vaporization\b/i],
+  7: [/\bcondens/i, /\bfreez/i, /\bburns?\b/i],
+  8: [/\btriple\b/i, /\bcritical\b/i, /\bbelow\b/i]
 };
 
 export async function check({ q, mod, TABLE, MD, near, same, holds, start, done, fail }) {
@@ -26,11 +27,14 @@ export async function check({ q, mod, TABLE, MD, near, same, holds, start, done,
   // Stage 4: 36.0 g / 18.015 = 1.998 mol * 6.01 = 12.01 kJ.
   near(mod.CHECKS.MELT_36, (36.0 / 18.015) * 6.01, 0.001, `${q} stage 4 (kJ)`);
   holds(Math.abs(mod.CHECKS.MELT_36 - 12.0) < 0.05, `${q} stage 4: the answer should be 12.0 kJ`);
-  // Stage 5: 18.0 g = 0.99917 mol. Water 0 -> 100: 18.0*4.184*100 = 7531.2 J; boil 40650*0.99917 = 40616 J.
+  // Stage 5: 50.0 g * 4.184 J/(g·°C) * (80 - 20) °C / 1000 = 12.552 kJ.
+  near(mod.CHECKS.WARM_50, (50.0 * 4.184 * 60) / 1000, 0.001, `${q} stage 5 (kJ)`);
+  holds(Math.abs(mod.CHECKS.WARM_50 - 12.6) < 0.06, `${q} stage 5: the answer should be 12.6 kJ`);
+  // Stage 6: 18.0 g = 0.99917 mol. Water 0 -> 100: 18.0*4.184*100 = 7531.2 J; boil 40650*0.99917 = 40616 J.
   const n = 18.0 / 18.015;
   const up = (7531.2 + 40650 * n) / 1000;
-  near(mod.CHECKS.UP, up, 0.005, `${q} stage 5 (kJ)`);
-  near(mod.CHECKS.UP, 48.15, 0.05, `${q} stage 5 (the figure the reward card prints)`);
+  near(mod.CHECKS.UP, up, 0.005, `${q} stage 6 (kJ)`);
+  near(mod.CHECKS.UP, 48.15, 0.05, `${q} stage 6 (the figure the reward card prints)`);
   // The planner agrees with the older one in matterdata.js on a heating run from ice, at corners and between them.
   for (const Q of [0, 500, 753, 3000, 6763, 7000, 15000, 50000, 54929, 60000]) {
     const a = C.planThermal(g, C.startOf(-20, 'solid'), Q); const b = MD.planHeating(g, -20, Q);
@@ -50,8 +54,8 @@ export async function check({ q, mod, TABLE, MD, near, same, holds, start, done,
 
   /* ---- the burn: 1.00 g, hand-worked ---- */
   const hand = { w100: 4.184 * 63, s100: 40650 / 18.015 + 4.184 * 63 };
-  for (const s of mod.CHECKS.HAND) near(mod.CHECKS.gaveOf(s), hand[s.id] / 1000, 0.002, `${q} stage 6 (${s.label}, kJ)`);
-  holds(hand.s100 / hand.w100 > 9 && hand.s100 / hand.w100 < 10, `${q} stage 6: the reward card says steam gives about ten times the heat of water at 100 °C`);
+  for (const s of mod.CHECKS.HAND) near(mod.CHECKS.gaveOf(s), hand[s.id] / 1000, 0.002, `${q} stage 7 (${s.label}, kJ)`);
+  holds(hand.s100 / hand.w100 > 9 && hand.s100 / hand.w100 < 10, `${q} stage 7: the reward card says steam gives about ten times the heat of water at 100 °C`);
 
   /* ---- the phase diagram, against IAPWS / CRC reference values ---- */
   near(C.vapourPressure(100), 101.42, 0.05, `${q}: vapour pressure at 100 °C (IF97, kPa)`);
@@ -67,26 +71,28 @@ export async function check({ q, mod, TABLE, MD, near, same, holds, start, done,
   const dial = [0.1, 0.3, 1, 101.325, 30000, 100000];
   for (const P of dial) {
     const direct = C.sweepAt(P).changes.some(c => c.from === 'solid' && c.to === 'gas');
-    holds(direct === (P < 0.611657), `${q} stage 7: sweep at ${P} kPa should ${P < 0.611657 ? '' : 'not '}skip the liquid`);
+    holds(direct === (P < 0.611657), `${q} stage 8: sweep at ${P} kPa should ${P < 0.611657 ? '' : 'not '}skip the liquid`);
   }
   holds(!C.sweepAt(30000).changes.some(c => c.to === 'gas'), `${q}: no boiling above the critical pressure`);
 
   /* ---- the stages: predict shows no instrument, untouched tables never pass, the evidence is on the bench ---- */
   holds(!Object.values(start(mod, 1).fixtures).filter(f => f.kind !== 'lead' && f.kind !== 'mlead').length, `${q} stage 2: the predict stage shows an instrument`);
-  for (const i of [0, 2, 3, 4, 5, 6]) holds(mod.STAGES[i].check(mod.stateFor(i, {})).ok !== true, `${q} stage ${i + 1}: the untouched table passes`);
+  for (const i of [0, 2, 3, 4, 5, 6, 7]) holds(mod.STAGES[i].check(mod.stateFor(i, {})).ok !== true, `${q} stage ${i + 1}: the untouched table passes`);
   holds(Object.values(start(mod, 0).fixtures).some(f => f.kind === 'heatcurve' && !f.props.window), `${q} stage 1: the recorder should show no window (the window is the test)`);
   holds(Object.values(start(mod, 2).fixtures).some(f => f.kind === 'heatcurve' && f.props.window), `${q} stage 3: the test needs the window`);
   // The plots are at least 36 x 22 units.
   const K = await import('../../../src/learn/table/kits/matter-curve.js');
   holds(K.CURVE_BOX.w >= 90, `${q}: fixture too narrow for a 54 x 22 plot`);
-  // Stage 4: the cup holds 18.0 g, half of what the question melts; stage 5 prints no heat total.
+  // Stage 4: the cup holds 18.0 g, half of what the question melts; stages 5 and 6 print no heat total.
   holds(Object.values(start(mod, 3).fixtures).find(f => f.kind === 'heatcurve').props.grams < 36, `${q} stage 4: the cup should hold less than the question asks about`);
   holds(Object.values(start(mod, 4).fixtures).find(f => f.kind === 'heatcurve').props.showHeat === false, `${q} stage 5: the heat total is printed`);
-  // Slip answers are refused: forgotten warming (stage 5), one cup's worth (stage 4).
+  holds(Object.values(start(mod, 5).fixtures).find(f => f.kind === 'heatcurve').props.showHeat === false, `${q} stage 6: the heat total is printed`);
+  // Slip answers are refused: forgotten warming (stage 6), wrong ΔT or joules (stage 5), one cup's worth (stage 4).
   const typed = (i, v) => mod.STAGES[i].check(mod.stateFor(i, [{ type: { entry: 'kj', value: v } }]));
-  holds(typed(4, '40.6').ok === false, `${q} stage 5: 40.6 kJ (no warming) should be refused`);
+  holds(typed(5, '40.6').ok === false, `${q} stage 6: 40.6 kJ (no warming) should be refused`);
+  holds(typed(4, '16.7').ok === false && typed(4, '12552').ok === false, `${q} stage 5: 16.7 kJ or 12552 J should be refused`);
   holds(typed(3, '6.0').ok === false, `${q} stage 4: 6.0 kJ (one cup) should be refused`);
-  holds(typed(4, '48.1').ok === true && typed(3, '12').ok === true, `${q}: the right figures should pass`);
+  holds(typed(5, '48.1').ok === true && typed(4, '12.6').ok === true && typed(3, '12').ok === true, `${q}: the right figures should pass`);
   // The windowed molecules never overlap in any state (spacing in window units on the 18-wide inner box).
   for (const k of ['lattice', 'liquid', 'gas']) {
     let min = 1e9;

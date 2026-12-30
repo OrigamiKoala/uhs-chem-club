@@ -79,6 +79,20 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['clean', 'same', 'less'] },
     // A PREDICT STAGE: the filter is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Bench 6 showed that dissolved salt breaks into separate tiny ions, unlike large grains of sand. Filter paper acts like a screen with microscopic pores, so predict what passes into the beaker.',
+      parts: [
+        {
+          title: 'Separate Mixtures Without Reactions',
+          body: 'Bench 6 mixed solutes into solvents to form solutions. Now we test how to separate mixtures back out without changing the substances themselves.'
+        },
+        {
+          title: 'Make a Prediction',
+          body: 'Filter paper acts like a screen with tiny holes that block large chunks. Predict whether dissolved salt stays trapped on the paper or passes through into the beaker.'
+        }
+      ]
+    },
     prompt: 'Predict: If you filter salty water through filter paper into a clean beaker, what ends up in the beaker?',
     widget,
     table: matterTable({
@@ -122,6 +136,10 @@ export const STAGES = [
     return {
       id: 's2-filter',
       title: 'Four Mixtures',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Test your prediction from Stage 1 by pouring all four mixtures through the filter paper. Watch what stays trapped on the paper and what enters the beaker.'
+      },
       prompt: 'Which mixtures can be separated by filtering, and which need the water boiled off?',
       widget,
       table: matterTable({
@@ -172,7 +190,31 @@ export const STAGES = [
     return {
       id: 's3-rf',
       title: 'Black Ink',
-      briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. The retention factor, $R_f$, is the distance the dye band climbed divided by the distance the solvent front (the wet edge of the liquid) climbed.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'In chromatography, a liquid climbs paper and carries each dye a different distance. The retention factor $R_f$ is the dye\'s distance divided by the solvent front\'s distance from the start line.',
+        parts: [
+          {
+            title: 'Separating Dissolved Dyes',
+            body: 'Stage 2 showed that dissolved dyes pass straight through filter paper. In chromatography, a liquid climbs a paper strip and carries each dissolved dye a different distance.'
+          },
+          {
+            title: 'The Retention Factor ($R_f$)',
+            body: 'The wet edge of the climbing liquid is the solvent front. Measure both distances from the start line; dividing the dye\'s distance by the solvent front\'s gives its retention factor ($R_f = \\frac{d_{\\text{dye}}}{d_{\\text{front}}}$, from $0$ to $1$, measuring how little the paper holds it back).'
+          }
+        ],
+        worked: {
+          find: 'the $R_f$ of a green dye ($3.6\\text{ cm}$ dye, $8.0\\text{ cm}$ front)',
+          key: [
+            ['d_{\\text{dye}}', 'distance the dye climbed from the start line'],
+            ['d_{\\text{front}}', 'distance the solvent front climbed']
+          ],
+          steps: [
+            { tex: 'R_f = \\frac{d_{\\text{dye}}}{d_{\\text{front}}}', say: 'Measure both distances from the start line and divide the dye\'s distance by the front\'s.' },
+            { tex: 'R_f = \\frac{\\hl{3.6\\text{ cm}}}{\\hl{8.0\\text{ cm}}} = \\hl{0.45}', say: 'Centimeters cancel, leaving a number between $0$ and $1$.' }
+          ]
+        }
+      },
       prompt: 'What is the red dye\'s retention factor, $R_f$?',
       entry: { id: 'rf', label: '$R_f$ (0 to 1)', unit: '' },
       widget,
@@ -201,7 +243,18 @@ export const STAGES = [
       reward: {
         log: 'Black ink split into three dyes, and the red dye climbed about half as far as the water.',
         title: 'Chromatography',
-        body: 'Chromatography separates a mixture as a liquid climbs paper that holds each dye differently. A dye\'s retention factor ($R_f$) is its distance divided by the solvent front distance; black ink contains three dyes.'
+        body: 'Chromatography separates a mixture as a liquid climbs paper that holds each dye differently. A dye\'s retention factor ($R_f$) is its distance divided by the solvent front distance; black ink contains three dyes.',
+        math: {
+          find: 'the retention factor $R_f$ of the red dye in water',
+          key: [
+            ['d_{\\text{red}}', 'distance the red band climbed'],
+            ['d_{\\text{front}}', 'distance the water front climbed']
+          ],
+          steps: [
+            { tex: 'R_f = \\frac{d_{\\text{red}}}{d_{\\text{front}}}', say: 'Divide the red band\'s distance by the solvent front\'s distance.' },
+            { tex: 'R_f = \\frac{\\hl{5.1\\text{ cm}}}{\\hl{10.0\\text{ cm}}} = \\hl{0.51}', say: 'The red dye climbed just over half as far as the water front.' }
+          ]
+        }
       }
     };
   })(),
@@ -214,6 +267,20 @@ export const STAGES = [
     return {
       id: 's4-solvent',
       title: 'Another Liquid',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Stage 3 ran black ink in polar water. Now switch to a much less polar blend of hexane and acetone (a liquid solvent) to test whether the dyes still travel in the same order.',
+        parts: [
+          {
+            title: 'Changing the Moving Solvent',
+            body: 'In Stage 3, polar water carried yellow, red, and blue dyes different distances. Hexane and acetone (a liquid solvent) form a blend that is much less polar than water.'
+          },
+          {
+            title: 'Compare with Stage 3',
+            body: 'Switch the Solvent dial to Hexane and acetone and press "Run Strip". Order the three dyes from least distance traveled to farthest on this new strip.'
+          }
+        ]
+      },
       prompt: 'In hexane and acetone, order the three dyes from least distance traveled to farthest.',
       widget,
       table: matterTable({
@@ -260,6 +327,20 @@ export const STAGES = [
     return {
       id: 's5-polarity',
       title: 'Why Dyes Separate',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Each dye is pulled in two directions: toward the polar paper standing still, and toward the moving solvent. Use "like dissolves like" from Bench 6 to rank the dyes by polarity.',
+        parts: [
+          {
+            title: 'A Tug-of-War Between Paper and Solvent',
+            body: 'Stage 4 showed that switching from polar water to the less-polar hexane and acetone blend reversed the dye order completely. The paper itself is polar and holds onto polar dyes.'
+          },
+          {
+            title: 'Apply Like Dissolves Like',
+            body: 'From Bench 6, matching attractions dissolve together. Compare both strips to deduce which dyes attract polar water more and which attract the less-polar blend more.'
+          }
+        ]
+      },
       prompt: 'Given that paper is polar, compare both strips and order the three dyes from least polar to most polar.',
       widget,
       table: matterTable({
@@ -304,6 +385,20 @@ export const STAGES = [
     return {
       id: 's5-still',
       title: 'Three Liquids',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Chromatography separates tiny spots of dye, while distillation separates mixed liquids by boiling point. Recall from Bench 3 that weaker attractions give a lower boiling point.',
+        parts: [
+          {
+            title: 'Separating Mixed Liquids',
+            body: 'Chromatography works for small ink spots, but what about a flask full of three mixed liquids? A still (distillation glassware) boils the mixture gently up a column and cools each vapor into a vial, enriched in one liquid.'
+          },
+          {
+            title: 'Linking Back to Bench 3',
+            body: 'From Bench 3, liquids with weaker attractions reach a higher vapor pressure and boil at a lower temperature. Press "Boil & Collect" until all three vials fill.'
+          }
+        ]
+      },
       prompt: 'Order the three liquids from the first to boil off in the still to the last.',
       widget,
       table: matterTable({
@@ -349,15 +444,38 @@ export const STAGES = [
       id: 's6-colligative',
       title: 'A Salted Flask',
       briefing: {
-        speaker: 'Vess',
-        body: 'Dissolved particles crowd the water\'s surface and make it harder for water molecules to escape as vapor. Test sugar, $\\ce{NaCl}$, and $\\ce{CaCl2}$ in 1.00 kg of water to see how much each raises the boiling point.'
+        speaker: SPEAKER,
+        body: 'Dissolved particles take up space among water molecules and lower water\'s vapor pressure at every temperature, so the solution must be heated above $100\\,^\\circ\\text{C}$ to boil. That rise depends only on total dissolved particles.',
+        parts: [
+          {
+            title: 'When the Solute Stays Behind',
+            body: 'Stage 6 separated liquids that all boil off. When a dissolved solute does not boil off, its particles mix evenly through the liquid and lower water\'s vapor pressure at every temperature, so water must be heated above $100\\,^\\circ\\text{C}$ to match outside air pressure ($101\\text{ kPa}$) and boil.'
+          },
+          {
+            title: 'Boiling Point Elevation',
+            body: 'This rise is boiling point elevation, a colligative property: it depends on the total moles of dissolved particles (including ion splitting from Bench 6), not their identity. For $1.00\\text{ kg}$ of water, $1.00\\text{ mol}$ of particles raises the boiling point by $0.512\\,^\\circ\\text{C}$.'
+          }
+        ],
+        worked: {
+          find: 'how many degrees above $100\\,^\\circ\\text{C}$ water boils with $1.25\\text{ mol}$ of $\\ce{KBr}$ in $1.00\\text{ kg}$ of water',
+          key: [
+            ['i', 'separate particles formed from one unit'],
+            ['K_b', 'boiling-point constant for water ($0.512\\,^\\circ\\text{C}\\cdot\\text{kg/mol}$)'],
+            ['\\Delta T_b', 'rise above $100\\,^\\circ\\text{C}$']
+          ],
+          steps: [
+            { tex: '\\ce{KBr -> K+ + Br-}', say: 'Each unit of $\\ce{KBr}$ splits into $2$ ions, so $i = 2$.' },
+            { tex: 'n_{\\text{particles}} = (\\hl{1.25\\text{ mol}})(\\hl{2}) = \\hl{2.50\\text{ mol}}', say: 'Multiply moles of solute by $i$ to find total moles of dissolved particles.' },
+            { tex: '\\Delta T_b = \\frac{\\hl{2.50\\text{ mol}}}{1.00\\text{ kg}} (\\hl{0.512\\,^\\circ\\text{C}\\cdot\\text{kg/mol}}) = \\hl{1.28\\,^\\circ\\text{C}}', say: 'Divide by $1.00\\text{ kg}$ of water and multiply by $K_b$.' }
+          ]
+        }
       },
       prompt: 'How many degrees above 100 °C does 1.00 kg of water boil when 2.00 mol of $\\ce{CaCl2}$ is dissolved in it?',
       entry: { id: 'rise', label: 'Rise in boiling point', unit: '°C' },
       widget,
       table: matterTable({ bounds: { w: 108, h: 62 }, recorder: { at: { x: 105.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [boil.fixture], zones: { slots: [boil.slot] } }),
       hints: [
-        'Drag a solute card into the boiling flask, set the "Dissolved" dial to 0.50 mol and 1.00 mol, and press "Boil".',
+        'Drag a solute card into the boiling flask, set the "Dissolved" dial to 0.50 mol, then 1.00 mol, and press "Boil".',
         'Notice how doubling the dissolved moles from 0.50 mol to 1.00 mol doubles the boiling-point rise above 100 °C.',
         'Use the boiling-point rise you measured for 1.00 mol of $\\ce{CaCl2}$ in 1.00 kg of water to predict 2.00 mol.'
       ],
@@ -375,7 +493,19 @@ export const STAGES = [
       reward: {
         log: 'Dissolved solute raised the boiling point in proportion to the number of dissolved particles.',
         title: 'Boiling Point Elevation',
-        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each $\\ce{CaCl2}$ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C: a colligative property.'
+        body: 'Dissolved particles lower water\'s vapor pressure, so more heating is needed to reach outside air pressure and boil. That rise is a colligative property because it depends only on total dissolved particles.',
+        math: {
+          find: 'how many degrees above $100\\,^\\circ\\text{C}$ water boils with $2.00\\text{ mol}$ of $\\ce{CaCl2}$ in $1.00\\text{ kg}$ of water',
+          key: [
+            ['i', 'separate particles formed from one unit'],
+            ['\\Delta T_b', 'rise above $100\\,^\\circ\\text{C}$']
+          ],
+          steps: [
+            { tex: '\\ce{CaCl2 -> Ca^{2+} + 2 Cl-}', say: 'Each $\\ce{CaCl2}$ splits into $3$ ions in water, so $i = 3$.' },
+            { tex: 'n_{\\text{particles}} = (\\hl{2.00\\text{ mol}})(\\hl{3}) = \\hl{6.00\\text{ mol}}', say: 'Find total moles of dissolved particles.' },
+            { tex: '\\Delta T_b = (\\hl{6.00\\text{ mol}})(\\hl{0.512\\tfrac{^\\circ\\text{C}}{\\text{mol}}}) = \\hl{3.07\\,^\\circ\\text{C}}', say: 'Multiply by $0.512\\,^\\circ\\text{C}$ per mole of particles in $1.00\\text{ kg}$ of water.' }
+          ]
+        }
       }
     };
   })(),
@@ -387,6 +517,10 @@ export const STAGES = [
     return {
       id: 's7-plan',
       title: 'Sand, Salt and Water',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Put Stages 2 and 6 together to separate sand, salt, and water into three pure parts. Place only the needed step cards on the rail in the right order.'
+      },
       prompt: 'Which steps, in what order, separate a mixture of sand, salt, and water into three pure parts?',
       widget,
       table: matterTable({
@@ -434,7 +568,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Filter paper traps undissolved solids but lets dissolved solutes pass through in the filtrate. Chromatography separates dyes by polarity, distillation separates liquids by boiling point, and boiling off the solvent recovers a dissolved solid.'
+      body: 'Filter paper traps undissolved solids but lets dissolved solutes pass through in the filtrate. Chromatography separates dyes by polarity, distillation separates liquids by boiling point, and dissolved particles raise the boiling point in proportion to total particle count.'
     }
   ]
 };

@@ -61,9 +61,9 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Reactants are the starting substances. An added substance like this yellow dust that speeds up a reaction is called a catalyst.'
+      body: 'Reactants are the starting substances. An added substance like this red dust that speeds up a reaction is called a catalyst.'
     },
-    prompt: 'Predict: What is the yellow dust doing to speed up the burn?',
+    prompt: 'Predict: What is the red dust doing to speed up the burn?',
     widget,
     table: rateTable({
       pieces: [
@@ -84,7 +84,7 @@ export const STAGES = [
       }
     }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Compare the two vessels; the large yellow balls are the dust.',
+      'Compare the two vessels; the large red balls are the dust.',
       'Count the dust grains: product forms faster, yet the dust is still all there.',
       'On the energy profiles from the collision bench, which part decided how many collisions react?'
     ],
@@ -145,7 +145,7 @@ export const STAGES = [
       }
     }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
-      'Watch the large yellow catalyst particles in the "With catalyst" vessel while it runs.',
+      'Watch the large red catalyst particles in the "With catalyst" vessel while it runs.',
       'Compare the Catalyst count before you press "Run" and after the run ends.',
       'Each A that lands on a catalyst particle leaves as B; check whether the catalyst particle is still there afterwards.'
     ],
@@ -163,7 +163,7 @@ export const STAGES = [
       log: 'Catalyst amount is unchanged at the end of the reaction.',
       title: 'Not Used Up',
       model: { type: 'quicklight-scene', scene: 'cat-hold' },
-      body: 'Each A is held on a catalyst particle and leaves as B, and the catalyst particle is free to take the next A. All 6 are still there at the end.'
+      body: 'Each reactant binds to an enzyme\'s active site, turns into products, and leaves the catalyst unchanged and ready for the next one. All 6 are still there at the end.'
     }
   },
 

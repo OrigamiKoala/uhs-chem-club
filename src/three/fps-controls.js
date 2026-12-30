@@ -1,14 +1,13 @@
 /**
- * fps-controls.js — First-Person WASD + drag-look controller with sliding physics collision
- * Handles drag-look, smooth kinematic movement, AABB and radial cylinder
- * collision sliding, terrain clamping, and [E] interaction.
+ * fps-controls.js — First-Person WASD + pointer-lock mouse-look controller with sliding physics collision
+ * Handles pointer-lock look (with drag-look fallback), smooth kinematic movement,
+ * AABB and radial cylinder collision sliding, terrain clamping, and [E] interaction.
  *
- * THE CURSOR IS NEVER CAPTURED. Looking around is left-click-and-drag on the
- * view, and the pointer stays where the player put it — Avalon is a teaching
- * portal with clickable instruments in the world, not an immersive shooter, and
- * a cursor that disappears on the first click takes the crate, the bin or the
- * holo badge with it. `requestPointerLock` is kept as a documented no-op so a
- * future caller finds the reason rather than the gap.
+ * In walkable 3D worlds (the ship and Learn worlds), pointer lock hides the cursor
+ * and mouse movement rotates the view. Pressing Escape releases pointer lock so the
+ * cursor reappears; clicking back in the 3D world re-engages pointer lock. On Learn
+ * benches (`mouseLookLocked` / `walkKeysAtBench`), touch devices, or while any modal
+ * or DOM overlay is open, the pointer is never locked.
  *
  * On a touch device the same rig is driven by the twin sticks in
  * `touch-controls.js` through `analogMove` / `analogLook`. `touchMode` stands
@@ -85,6 +84,8 @@ export class FpsControls {
     // Orientation
     this.euler = new THREE.Euler(0, 0, 0, "YXZ");
     this.isPointerLocked = false;
+    this._pointerLockAt = 0;
+    this.canPointerLock = null; // Optional predicate set by stage.js
     this.isDragging = false;
     this.previousMousePosition = { x: 0, y: 0 };
     this.syncFromCamera();
@@ -226,22 +227,68 @@ export class FpsControls {
     }
   }
 
+  /** True when any modal, DOM screen, cutscene, popup, or dialogue card is covering the 3D view. */
+  _hasBlockingOverlay() {
+    if (typeof document === "undefined") return false;
+    const modal = document.getElementById("modal-container");
+    if (modal && !modal.classList.contains("hidden") && modal.childElementCount > 0) return true;
+
+    const mobileSidebar = document.getElementById("mobile-sidebar");
+    if (mobileSidebar && mobileSidebar.classList.contains("open")) return true;
+
+    const mobileBackdrop = document.getElementById("mobile-sidebar-backdrop");
+    if (mobileBackdrop && mobileBackdrop.classList.contains("open")) return true;
+
+    const userDropdown = document.getElementById("user-dropdown");
+    if (userDropdown && !userDropdown.classList.contains("hidden")) return true;
+
+    if (document.getElementById("site-tour-overlay")) return true;
+
+    const npcCard = document.getElementById("npc-card");
+    if (npcCard && !npcCard.hidden) return true;
+
+    const blocking = document.querySelectorAll(
+      ".screen-container, .lq, .cutscene, .cinematic-overlay, .in-world-terminal, .deployed-chamber-overlay, .quest-hud-overlay, .learn-sites-popup-scrim, .m-info"
+    );
+    for (const el of blocking) {
+      if (el.classList.contains("hidden") || el.hidden || el.style.display === "none") continue;
+      if (typeof el.getClientRects === "function" && el.getClientRects().length === 0) continue;
+      return true;
+    }
+    return false;
+  }
+
+  /** True when pointer lock may be engaged (walkable 3D world, not on a bench or overlay). */
+  canLockPointer() {
+    if (!this.enabled || this.touchMode || this.mouseLookLocked || this.walkKeysAtBench) return false;
+    if (typeof document === "undefined" || !this.domElement || typeof this.domElement.requestPointerLock !== "function") return false;
+    if (document.body && (document.body.classList.contains("bench-deployed") || document.body.classList.contains("bench-leaning"))) return false;
+    if (this.canPointerLock && !this.canPointerLock()) return false;
+    if (this._hasBlockingOverlay()) return false;
+    return true;
+  }
+
   /**
-   * THE CURSOR IS NEVER TAKEN. This is deliberate and it is a product decision,
-   * not an oversight: Avalon is not an immersive shooter, and a pointer that
-   * disappears the moment a player clicks a crate, a bin or a holo screen is a
-   * trap — the one thing they were trying to press is the thing that vanishes.
-   *
-   * Looking around is therefore always left-click-and-drag, the path
-   * `onMouseMove` has always had as its fallback. Keep this a no-op; a caller
-   * that "just needs lock for this one case" will reintroduce the trap.
+   * Engage pointer lock on the 3D canvas so the cursor vanishes and mouse
+   * movement rotates the view. Never engages on Learn benches, touch devices,
+   * or while any modal/overlay is open.
    */
   requestPointerLock() {
-    /* intentionally empty — see above */
+    if (!this.canLockPointer()) return;
+    if (document.pointerLockElement === this.domElement) {
+      this.isPointerLocked = true;
+      return;
+    }
+    try {
+      const res = this.domElement.requestPointerLock();
+      if (res && typeof res.catch === "function") {
+        res.catch(() => {});
+      }
+    } catch (e) {}
   }
 
   exitPointerLock() {
-    if (document.exitPointerLock && document.pointerLockElement) {
+    if (typeof document !== "undefined" && document.exitPointerLock && document.pointerLockElement) {
       try {
         document.exitPointerLock();
       } catch (e) {}
@@ -251,7 +298,15 @@ export class FpsControls {
   }
 
   onPointerlockChange() {
-    this.isPointerLocked = (document.pointerLockElement === this.domElement);
+    const locked = typeof document !== "undefined" && document.pointerLockElement === this.domElement;
+    if (locked && !this.isPointerLocked) {
+      this._pointerLockAt = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    }
+    this.isDragging = false;
+    this.isPointerLocked = locked;
+    if (locked && !this.canLockPointer()) {
+      this.exitPointerLock();
+    }
   }
 
   onMouseDown(e) {
@@ -265,6 +320,7 @@ export class FpsControls {
       e.target.closest(".modal-backdrop") ||
       e.target.closest(".modal-container") ||
       e.target.closest(".modal-card") ||
+      e.target.closest(".cutscene") ||
       e.target.closest(".cinematic-overlay") ||
       e.target.closest(".in-world-terminal") ||
       e.target.closest(".quest-hud-overlay") ||
@@ -274,6 +330,12 @@ export class FpsControls {
       e.target.closest(".erebus-world-hud") ||
       e.target.closest(".learn-walk-hud") ||
       e.target.closest(".learn-sites-popup-scrim") ||
+      e.target.closest("#npc-card") ||
+      e.target.closest("#world-ui-layer") ||
+      e.target.closest("#loading-screen") ||
+      e.target.closest("#mobile-sidebar") ||
+      e.target.closest("#user-dropdown") ||
+      e.target.closest("#site-tour-overlay") ||
       (e.target.closest(".screen-container") && !e.target.closest(".learn-quest-overworld")) ||
       (e.target.closest(".lq") && !e.target.closest(".learn-quest-overworld")) ||
       e.target.closest(".learn-host-bar") ||
@@ -284,8 +346,14 @@ export class FpsControls {
     )) return;
 
     if (e.button === 0) { // Left click
-      this.isDragging = true;
-      this.previousMousePosition = { x: e.clientX, y: e.clientY };
+      if (this.isPointerLocked) return;
+      if (this.canLockPointer()) {
+        this.requestPointerLock();
+      }
+      if (!this.isPointerLocked) {
+        this.isDragging = true;
+        this.previousMousePosition = { x: e.clientX, y: e.clientY };
+      }
     }
   }
 
@@ -301,8 +369,16 @@ export class FpsControls {
     let movementY = 0;
 
     if (this.isPointerLocked) {
+      if (!this.canLockPointer()) {
+        this.exitPointerLock();
+        return;
+      }
       movementX = e.movementX || 0;
       movementY = e.movementY || 0;
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (now - this._pointerLockAt < 100 && (Math.abs(movementX) > 250 || Math.abs(movementY) > 250)) {
+        return;
+      }
     } else if (this.isDragging) {
       movementX = e.clientX - this.previousMousePosition.x;
       movementY = e.clientY - this.previousMousePosition.y;

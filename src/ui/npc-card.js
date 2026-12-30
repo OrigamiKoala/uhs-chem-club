@@ -171,6 +171,9 @@ export function openLineCard({ name, role, lines, topics, askedIds, onTopic, onC
   card.querySelector('.npc-role').textContent = role || '';
   render();
   card.hidden = false;
+  if (typeof document !== 'undefined' && document.pointerLockElement && document.exitPointerLock) {
+    try { document.exitPointerLock(); } catch (e) {}
+  }
 }
 
 export function isLineCardOpen() {

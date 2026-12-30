@@ -958,7 +958,7 @@ export const QUEST_STORY = {
     mystery: 'Frost covers a pipe sitting right over hot volcano rock. Why is the warmth leaving the pipe?',
     beats: [
       { to: 0.34, say: 'Heat always flows from a hotter object to a colder one until both reach the same temperature.' },
-      { to: 0.66, say: 'A thermometer measures the surroundings: when a water bath cools down, heat is flowing into the process, making it endothermic.' },
+      { to: 0.66, say: 'A thermometer reads the surroundings. When a water bath cools, heat is entering the process, so it is endothermic.' },
       { to: 0.95, say: 'Just like the cold pack in your cup, an endothermic process inside the Fifth Guild\'s pipe is pulling heat away from the colony shelters.' }
     ],
     pin: 'An endothermic process inside the Fifth Guild\'s pipe is pulling heat away from the shelters.'
@@ -970,16 +970,16 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.3, say: 'Drop a hot copper fitting into cool water, and heat flows from the metal into the water until both reach the same temperature.' },
       { to: 0.64, say: 'The heat lost by the metal equals the heat gained by the water. No energy is created or lost.' },
-      { to: 0.86, say: 'Using q = C × ΔT (with C = m × c), the water\'s temperature rise identifies the metal, while melting and boiling absorb heat without raising temperature.' }
+      { to: 0.86, say: 'Using $q = m c \\Delta T$, the water\'s temperature rise identifies the metal, while melting and boiling absorb heat without raising temperature.' }
     ],
-    pin: 'Heat capacity identifies the metal: the pipe fitting\'s specific heat capacity (0.385 J/(g·°C)) matches copper.'
+    pin: 'The pipe fitting\'s specific heat capacity ($0.385\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$) matches copper.'
   },
   'unit05/q3-enthalpy': {
     scene: 'fuel-bars',
     role: 'Station Fix',
     mystery: 'A rescue craft can only carry a limited mass of fuel. Which fuel gives the most heat per gram?',
     beats: [
-      { to: 0.3, say: 'The heat a reaction releases scales directly with the amount reacting: twice the moles, twice the heat.' },
+      { to: 0.3, say: 'The heat a reaction releases scales directly with the amount reacting. Twice the moles means twice the heat.' },
       { to: 0.6, say: 'Per mole, methane releases the most heat of these four fuels and hydrogen releases the least.' },
       { to: 0.85, say: 'Per gram, hydrogen wins by a wide margin. Because one mole of hydrogen has a mass of only 2 g, every gram packs far more moles.' }
     ],
@@ -1001,11 +1001,11 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'The main heating pipe is sealed shut. Can we combine side-pipe measurements to find its heat?',
     beats: [
-      { to: 0.25, say: 'A reaction\'s total enthalpy change depends only on its reactants and products, never the steps in between: this is Hess\'s Law.' },
-      { to: 0.5, say: 'Because enthalpy is a state function, you can reverse, duplicate, and add known reactions together to find an unmeasured reaction\'s ΔH.' },
-      { to: 0.75, say: 'Whether carbon burns directly to CO₂ or goes through CO in two steps, both routes release the exact same total heat: −393.5 kJ per mole.' }
+      { to: 0.25, say: 'A reaction\'s total enthalpy change depends only on its reactants and products, never the steps in between. This is Hess\'s law.' },
+      { to: 0.5, say: 'Because enthalpy is a state function, you can reverse, duplicate, and add known reactions to find an unmeasured reaction\'s $\\Delta H$.' },
+      { to: 0.75, say: 'Whether carbon burns directly to $\\ce{CO2}$ or goes through $\\ce{CO}$ in two steps, both routes release $-393.5\\text{ kJ}$ per mole.' }
     ],
-    pin: 'By Hess\'s Law, combining measured steps gives the exact total enthalpy (−393.5 kJ/mol).'
+    pin: 'By Hess\'s law, combining measured steps gives $-393.5\\text{ kJ/mol}$.'
   },
   'unit05/q6-entropy': {
     scene: 'spread-count',
@@ -1013,8 +1013,8 @@ export const QUEST_STORY = {
     mystery: 'Open a gas tank into an empty room and the gas fills every corner, never gathering back. Why?',
     beats: [
       { to: 0.35, say: 'Remove the barrier and the gas spreads across the entire box, even though no force pushes it.' },
-      { to: 0.65, say: 'There are 70 ways for 8 particles to split evenly (4 left, 4 right), compared to only 1 way for all 8 to stay on one side: so statistically, spreading out is far more likely.' },
-      { to: 0.92, say: 'Entropy tracks how many ways particles and their energy can be arranged. With billions of real-world molecules, the odds of them all gathering back on one side are effectively zero.' }
+      { to: 0.65, say: 'There are 70 ways for 8 particles to split evenly (4 left, 4 right), compared to only 1 way for all 8 to stay on one side. Spreading out is far more likely.' },
+      { to: 0.92, say: 'Entropy tracks how many ways particles and their energy can be arranged. With billions of molecules, gathering back on one side effectively never happens.' }
     ],
     pin: 'Gas spreads out because spread-out arrangements overwhelmingly outnumber crowded ones.'
   },
@@ -1023,11 +1023,11 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Ice melts on a warm table even though melting absorbs heat, yet freezes in a freezer. What decides?',
     beats: [
-      { to: 0.25, say: 'Two factors compete to decide whether a process happens on its own: heat change (ΔH) and entropy change (ΔS).' },
-      { to: 0.5, say: 'Gibbs free energy (ΔG = ΔH − TΔS) combines both. Raising the temperature makes the TΔS term larger until even an endothermic process happens on its own.' },
-      { to: 0.75, say: 'Ice melts above 273 K (0 °C) where TΔS overtakes ΔH, and heating limestone (ΔH +178.3 kJ, ΔS +160.2 J/K) starts above 1,113 K.' }
+      { to: 0.25, say: 'Two factors decide whether a process happens on its own: heat change ($\\Delta H$) and entropy change ($\\Delta S$).' },
+      { to: 0.5, say: 'Gibbs free energy ($\\Delta G = \\Delta H - T\\Delta S$) combines both. Raising temperature makes $T\\Delta S$ larger until even an endothermic process can run.' },
+      { to: 0.75, say: 'Ice melts above 273 K (0 °C) where $T\\Delta S$ overtakes $\\Delta H$, and heating limestone decomposes above 1,113 K.' }
     ],
-    pin: 'Gibbs free energy decides spontaneity: limestone decomposes above 1,113 K, where TΔS overtakes ΔH.'
+    pin: 'Limestone decomposes above 1,113 K, where $T\\Delta S$ overtakes $\\Delta H$.'
   },
   'unit05/boss-crucible': {
     scene: 'crucible-open',
@@ -1194,7 +1194,7 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Puddles in the harbor dry up even on cool days well below boiling. How does liquid escape?',
     beats: [
-      { to: 0.32, say: 'In a sealed flask, molecules move from liquid to vapor and from vapor back to liquid. When both happen at the same rate, the number of vapor molecules, and thus the pressure, is about constant.' },
+      { to: 0.32, say: 'In a sealed flask, molecules move from liquid to vapor and from vapor back to liquid. When both happen at the same rate, the number of vapor molecules stays steady, and so does the pressure.' },
       { to: 0.66, say: 'Warming the liquid sends more molecules into the vapor, so its vapor pressure climbs: water reaches 3.2 kPa at 25 °C and 47.3 kPa at 80 °C.' },
       { to: 0.92, say: 'A liquid boils when its vapor pressure reaches the outside air pressure. Water does that at 100 °C at sea level, and at 88 °C where the outside pressure is 65 kPa.' }
     ],
@@ -1225,13 +1225,13 @@ export const QUEST_STORY = {
   'unit06/q6-solution': {
     scene: 'solution-drop',
     role: 'Direct Clue',
-    mystery: 'Empty drums sit beside the water with a spilled chemical inside. Did it dissolve, and how much is in each liter?',
+    mystery: 'Drums sit open beside the water, leaving spilled chemical residue. Did it dissolve, and how much is in each liter?',
     beats: [
       { to: 0.33, say: 'Dissolved salt does not vanish. Its ions leave the crystal one by one and spread through the water, each surrounded by water molecules.' },
       { to: 0.66, say: 'Four units of NaCl split into 8 ions, four of CaCl₂ into 12 ions, and four of sugar stay 4 molecules: so fewer CaCl₂ units give the same particle concentration.' },
       { to: 0.94, say: 'Adding water leaves the moles unchanged and spreads them over more liters: adding 75 mL of water to 25 mL of 2.00 M solution dilutes it to 100 mL of 0.500 M.' }
     ],
-    pin: 'It dissolved into ions, and we measured its molarity (0.250 M) in moles per litre.'
+    pin: 'It dissolved into ions, and we measured its molarity (0.250 M) in moles per liter.'
   },
   'unit06/q7-separate': {
     scene: 'pull-apart',

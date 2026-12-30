@@ -14,7 +14,7 @@
  */
 
 import { registerFixture, registerPiece } from './lode-registry.js';
-import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, ionTex, signed, pairPush } from './lode-draw.js';
+import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, ionTex, signed, pairPush, getArrowDrag, paintDraggedArrow } from './lode-draw.js';
 import { liveDress } from './lode-3d.js';
 import { atomScene, paintAtom, atomDress } from './lode-atom.js';
 import * as THREE from 'three';
@@ -70,7 +70,8 @@ const levelsAt = (f, charge) => (f.props.mode === 'remove' ? shellLevels(charge)
 
 function geometry(f) {
   const lx = 2;
-  const k = Math.min(1.45, Math.max(1, (f.size.w - (f.props.ions ? 40 : 0) - (f.props.atom ? ATOM_W : 0)) / 76));
+  const avail = f.size.w - (f.props.ions ? 42 : 0) - (f.props.atom ? ATOM_W : 0) - 2;
+  const k = Math.min(1.45, Math.max(0.5, avail / 74));
   const top = 6.5 * k;
   const bottom = f.size.h - (f.props.test || f.props.mode === 'remove' ? 10 : 7);
   const bx = lx + 9 * k; const bw = 8 * k; const gap = 1.6 * k; const bh = 6.5 * k;
@@ -95,12 +96,18 @@ function paintDshell(ctx, f, state, b) {
   ctx.beginPath(); ctx.moveTo(ax, F.y(g.top) - 3); ctx.lineTo(ax - 3, F.y(g.top) + 3); ctx.lineTo(ax + 3, F.y(g.top) + 3); ctx.closePath(); ctx.fill();
   say(ctx, 'Energy', F.x(g.lx + 2.6), F.y(g.top + 0.8), F.size(1.9 * g.k, 6.5), { color: C.steel, weight: 600 });
   const test = f.props.test && f.props.test.key === r.occ.join() ? f.props.test : null;
+  const drag = getArrowDrag();
+  const dragOn = drag && drag.fixture === f.id ? drag : null;
   for (let i = 0; i < BOXES; i++) {
     const lv = L[LEVELS_OF[i]];
     const y = g.eY(lv.e);
+    const dialName = `b${i}`;
+    const isDrop = dragOn && dragOn.overDial === dialName && r.occ[i] < 2;
+    const shownN = dragOn && dragOn.fromDial === dialName ? Math.max(0, r.occ[i] - 1) : r.occ[i];
     // Two electrons in one orbital share its space and push each other: the pair trembles apart (`pairPush`).
-    orbital(ctx, F, g.boxX(i), y, g.bw, g.bh, r.occ[i], { colour: i ? C.d3 : C.s4, lit: Boolean(test && test.moves.some(m => m.from === i || m.to === i)), spread: pairPush(r.occ[i], g.bw, b.clock, i) });
+    orbital(ctx, F, g.boxX(i), y, g.bw, g.bh, shownN, { colour: i ? C.d3 : C.s4, lit: Boolean(isDrop || (test && test.moves.some(m => m.from === i || m.to === i))), spread: pairPush(shownN, g.bw, b.clock, i) });
   }
+  if (dragOn) paintDraggedArrow(ctx, F, f.id);
   // Level names, left of their first box.
   say(ctx, '4s', F.x(g.bx - 1), F.y(g.eY(L[0].e) + g.bh / 2), F.size(2.4 * g.k, 7), { align: 'right', color: C.s4, weight: 700 });
   say(ctx, '3d', F.x(g.boxX(1) - 1), F.y(g.eY(L[1].e) + g.bh / 2), F.size(2.4 * g.k, 7), { align: 'right', color: C.d3, weight: 700 });
@@ -164,10 +171,10 @@ function dshellTaps(f, state) {
   const g = geometry(f);
   const out = [];
   for (let i = 0; i < BOXES; i++) {
-    // A whole column is the box's place to tap: the levels glide with the charge, the columns never move.
+    // A whole column is the box's place to tap or drag an electron arrow between boxes.
     const x = g.boxX(i);
-    if (f.props.mode === 'remove') out.push({ x0: x - 0.4, x1: x + g.bw + 0.4, y0: g.top - 1, y1: g.bottom + 0.5, dial: `b${i}`, step: -1 });
-    else out.push({ x0: x - 0.4, x1: x + g.bw + 0.4, y0: g.top - 1, y1: g.bottom + 0.5, dial: `b${i}`, step: 1, wrap: true });
+    if (f.props.mode === 'remove') out.push({ x0: x - 0.4, x1: x + g.bw + 0.4, y0: g.top - 1, y1: g.bottom + 0.5, dial: `b${i}`, step: -1, transfer: true, dropRemove: true });
+    else out.push({ x0: x - 0.4, x1: x + g.bw + 0.4, y0: g.top - 1, y1: g.bottom + 0.5, dial: `b${i}`, step: 1, wrap: true, transfer: true });
   }
   return out;
 }
@@ -239,8 +246,8 @@ export function iestripRead(state, id) {
 
 const stripGeom = f => {
   const lk = Math.min(1.5, Math.max(1, f.size.h / 36));
-  // The bars start low enough that the unit over the axis stays clear of the title; a sealed strip has no ladder on its left.
-  const top = 10; const bottom = f.size.h - 9;
+  // Keep bars and x-axis labels clear above the "Remove an Electron" button at the bottom of the fixture.
+  const top = 10; const bottom = f.size.h - (f.noRun ? 9 : 13.2);
   const bx0 = f.props.sealed ? 8 : 6 + 22 * lk; const bx1 = f.size.w - 2.5 - (f.props.atom ? ATOM_W : 0);
   const bw = (bx1 - bx0) / f.props.n;
   return { lk, top, bottom, bx0, bx1, bw };
@@ -283,7 +290,7 @@ function paintStrip(ctx, f, state, b) {
   // The small ladder: what is left in the atom or ion.
   const left = ladderLeft(p.el, p.q0, p.removed);
   const lx = 2.5; const lk = g.lk; const bs = 3.1 * lk; const pitch = 3.6 * lk; const bhh = 3.8 * lk;
-  const yD = 9 * lk; const yS = yD + 7 * lk; const yP = f.size.h - 15;
+  const yD = 9 * lk; const yS = yD + 7 * lk; const yP = f.size.h - 17;
   // A sealed strip shows no ladder: the atom's own electrons would name it.
   if (!p.sealed) {
     say(ctx, '3d', F.x(lx), F.y(yD + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.d3, weight: 700 });
@@ -375,7 +382,7 @@ registerFixture('iestrip', { paint: paintStrip, run: runStrip, tapZones: stripTa
 
 /** The answer given by tapping an instrument (or tapping an option directly inside this box): a hidden dial (`value`), its options' words, and a blank start. */
 export function lchoiceFixture(id, label, at, { options, w = 44, list = false, row = false } = {}) {
-  const h = list ? 7 + options.length * 7 : row ? 13 : 11;
+  const h = list ? 7 + options.length * 7 : 13.5;
   // Every lchoice box is directly tappable (in addition to any `pickOf` instrument above it).
   const cw = (w - 2) / options.length;
   const taps = list ? options.map((_, i) => ({ x0: 1, x1: w - 1, y0: 5.5 + i * 7, y1: 11.5 + i * 7, dial: 'value', value: i + 1 }))
@@ -398,9 +405,9 @@ function paintChoice(ctx, f, state, b) {
     f.props.options.forEach((o, i) => {
       const on = o === text;
       ctx.strokeStyle = on ? C.amber : C.steel; ctx.lineWidth = on ? 2 : 1;
-      ctx.strokeRect(Math.round(F.x(1.4 + i * cw)) + 0.5, Math.round(F.y(5.4)) + 0.5, Math.round(F.len(cw - 0.8)), Math.round(F.len(6.8)));
+      ctx.strokeRect(Math.round(F.x(1.4 + i * cw)) + 0.5, Math.round(F.y(5.4)) + 0.5, Math.round(F.len(cw - 0.8)), Math.round(F.len(6.6)));
       ctx.lineWidth = 1;
-      say(ctx, o, F.x(1 + (i + 0.5) * cw), F.y(8.8), F.size(2.6, 8), { align: 'center', color: on ? C.amber : C.text, weight: 700, maxW: F.len(cw - 1.5) });
+      say(ctx, o, F.x(1 + (i + 0.5) * cw), F.y(8.7), F.size(2.6, 8), { align: 'center', color: on ? C.amber : C.text, weight: 700, maxW: F.len(cw - 1.5) });
     });
     return;
   }

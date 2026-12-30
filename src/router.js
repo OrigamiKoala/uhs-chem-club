@@ -563,6 +563,17 @@ export class Router {
     this.appContainer.innerHTML = '';
     (routeDef.screen ? routeDef.screen.fn : routeDef.render)(this.appContainer, params);
 
+    // Engage pointer lock in walkable 3D worlds (ship bridge, Learn worlds); release it on DOM screens & benches.
+    const walkable3D = tierManager.is3D() && (
+      (raw === '/bridge' && Boolean(session.token && session.player)) ||
+      isWalkableLearnRoute(raw)
+    );
+    if (walkable3D) {
+      stage.engageWorldPointerLock?.();
+    } else {
+      stage.fpsControls?.exitPointerLock?.();
+    }
+
     // Ensure all muted banner & inline videos play reliably after innerHTML mount
     this.appContainer.querySelectorAll('video:not([data-loop])').forEach(v => {
       v.muted = true;

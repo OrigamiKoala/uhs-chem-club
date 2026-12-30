@@ -19,7 +19,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  heatTable, eqn, note, tag, plaqueFixture, stackFixture, leadFixture, stackRead, whereIs, FORMATION_TABLE
+  heatTable, eqn, note, tag, plaqueFixture, stackFixture, leadFixture, rxnFixture, stackRead, whereIs, FORMATION_TABLE
 } from '../../table/kits/heat.js';
 
 export const meta = { stageCount: 6 };
@@ -74,7 +74,15 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['one', 'two', 'same'] },
     // A PREDICT STAGE: the stacks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Predict: Carbon can burn to $\\ce{CO2}$ in one step or via $\\ce{CO}$ in two steps: which route releases more total heat?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Bond enthalpies only give estimates, and some reactions cannot be run inside a calorimeter. Predict whether burning carbon to carbon dioxide ($\\ce{CO2}$) in one step or via carbon monoxide ($\\ce{CO}$) in two steps releases different total heat.',
+      parts: [
+        { title: SPEAKER, body: 'Bond enthalpies in the last bench only estimate $\\Delta H$ because table values are averages. Calorimeters give exact values, but some reactions are sealed or happen in multiple steps.' },
+        { title: SPEAKER, body: 'Carbon can burn straight to carbon dioxide ($\\ce{CO2}$) in one step, or stop at carbon monoxide ($\\ce{CO}$) first and burn again. Predict whether one route releases more heat than the other, or both release the same.' }
+      ]
+    },
+    prompt: 'Predict: Does burning carbon to $\\ce{CO2}$ in one step or via $\\ce{CO}$ in two steps release more heat?',
     widget,
     table: heatTable({
       bounds: { w: 122, h: 68 },
@@ -113,9 +121,13 @@ export const STAGES = [
     title: 'Two Routes, One Total',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each card is one measured step with its $\\Delta H$, and stacking cards adds their reactions: a substance made in one step and used in the next cancels out. (s) marks a solid and (g) a gas.'
+      body: 'Each card is a measured step with its $\\Delta H$, where (s) marks a solid and (g) a gas. Stacking cards adds their reactions so any intermediate made in one step and used in the next cancels out.',
+      parts: [
+        { title: SPEAKER, body: 'Each card shows a measured step and its $\\Delta H$, with (s) for solid and (g) for gas. Stacking cards adds their equations together.' },
+        { title: SPEAKER, body: 'A substance made in one step and used in the next cancels out. The energy ladder tracks total $\\Delta H$ (down means heat released, up means heat absorbed).' }
+      ]
     },
-    prompt: 'Build both routes to $\\ce{CO2}$: does burning carbon in two steps release the same heat as one?',
+    prompt: 'Build the one-step route in Route A and the two-step route in Route B to compare their total $\\Delta H$.',
     widget,
     table: (() => {
       const target = { lhs: [[1, C], [1, O2]], rhs: [[1, CO2]] };
@@ -140,7 +152,7 @@ export const STAGES = [
     })(),
     hints: [
       'Check the reactants and products on each card against the target reaction at the top of both stacks.',
-      'Place the one-step card in Route A and the two CO-pathway cards in Route B so CO cancels out.',
+      'Compare how many cards each route needs so every substance not in the target cancels out.',
       'Compare the two energy ladders: both routes connect the same reactants to the same product.'
     ],
     check(state) {
@@ -156,7 +168,7 @@ export const STAGES = [
     reward: {
       log: 'Both routes ended at the same total.',
       title: 'Hess\'s Law and State Functions',
-      body: 'A reaction\'s total enthalpy change depends only on its reactants and products, never the steps in between: this is Hess\'s Law. Enthalpy is a state function.'
+      body: 'A reaction\'s total enthalpy change depends only on its reactants and products, never the steps in between. This is Hess\'s law, which means enthalpy is a state function.'
     }
   },
 
@@ -166,7 +178,11 @@ export const STAGES = [
     title: 'Building Methane',
     briefing: {
       speaker: SPEAKER,
-      body: 'Flipping a reaction runs it backwards, so heat it released is now absorbed: $\\Delta H$ keeps its size and changes sign. Doubling a reaction doubles its $\\Delta H$.'
+      body: 'Flipping a card reverses the reaction, so heat released becomes heat absorbed and $\\Delta H$ changes sign. Duplicating a card doubles the moles reacted, which doubles $\\Delta H$.',
+      parts: [
+        { title: SPEAKER, body: 'Because only the start and finish matter, you can rearrange known reactions to make methane ($\\ce{CH4}$) even if you cannot measure it directly.' },
+        { title: SPEAKER, body: 'Flipping a card runs it backward, swapping heat released for heat absorbed so $\\Delta H$ changes sign. Duplicating a card doubles the moles, which doubles $\\Delta H$.' }
+      ]
     },
     prompt: 'Which steps, flipped or duplicated as needed, add up to $\\ce{C(s) + 2 H2(g) -> CH4(g)}$?',
     widget,
@@ -199,9 +215,14 @@ export const STAGES = [
     title: 'Elements in Standard States',
     briefing: {
       speaker: SPEAKER,
-      body: 'An element\'s standard state is its everyday form at 25 °C and 1 atm, such as $\\ce{O2(g)}$ or $\\ce{C(s)}$. The standard enthalpy of formation, $\\Delta H^\\circ_f$, is the heat change for making one mole of a compound from elements in those forms, so an element already in its standard state has $\\Delta H^\\circ_f = 0$.'
+      body: 'An element\'s standard state is its everyday form at 25 °C and 1 atm (ordinary sea-level pressure). Standard enthalpy of formation, $\\Delta H^\\circ_f$, is the heat change to make 1 mol of a substance from those elements, so standard-state elements equal 0.',
+      parts: [
+        { title: SPEAKER, body: 'Instead of hunting for custom reaction cards every time, chemists use one universal shortcut: build every compound (two or more different elements bonded together) from its pure elements.' },
+        { title: SPEAKER, body: 'An element\'s standard state is its normal form at 25 °C and 1 atm (ordinary sea-level pressure), such as $\\ce{O2(g)}$ or $\\ce{C(s)}$. Standard enthalpy of formation ($\\Delta H^\\circ_f$) is $\\Delta H$ for making 1 mol from those elements.' },
+        { title: SPEAKER, body: 'The little circle ($^\\circ$) marks these standard conditions. Every single-element card on this bench is already in its standard state, needing no making at all, so its $\\Delta H^\\circ_f$ is 0.' }
+      ]
     },
-    prompt: 'Sort each substance: is it an element in its standard state ($\\Delta H^\\circ_f = 0$) or a compound?',
+    prompt: 'Sort each substance as an element in its standard state ($\\Delta H^\\circ_f = 0$) or a compound.',
     widget,
     table: heatTable({
       bounds: { w: 128, h: 70 },
@@ -232,7 +253,7 @@ export const STAGES = [
       const wrong = Object.entries(want).find(([k, v]) => whereIs(t, k) !== v);
       if (!wrong) return { ok: true };
       const pc = t.pieces[wrong[0]];
-      return { ok: false, msg: `${pc.label} is ${wrong[1] === 'elem' ? 'a pure element in its standard state ($\\Delta H^\\circ_f = 0$)' : 'a compound made of multiple elements'}.` };
+      return { ok: false, msg: `Count how many different elements appear in ${pc.label} and check its tray.` };
     },
     reward: {
       log: 'Pure elements in standard states have $\\Delta H^\\circ_f = 0$.',
@@ -247,7 +268,11 @@ export const STAGES = [
     title: 'Down to the Elements and Back',
     briefing: {
       speaker: SPEAKER,
-      body: 'Any reaction can be pictured as a detour: break the reactants down into their elements, then build the products from them. Breaking a compound down is its formation step run backwards.'
+      body: 'Any reaction can detour through its elements: break the reactants down by flipping their formation cards, then build the products with theirs.',
+      parts: [
+        { title: SPEAKER, body: 'Now use those formation steps like Hess cards to break limestone ($\\ce{CaCO3}$) into calcium oxide ($\\ce{CaO}$) and $\\ce{CO2}$. Picture any reaction as a detour through the pure elements at $\\Delta H^\\circ_f = 0$.' },
+        { title: SPEAKER, body: 'First break the reactants down into elements (run their formation card backward, flipping its sign), then build the products from those elements.' }
+      ]
     },
     prompt: 'Which formation steps, flipped as needed, add up to $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$?',
     widget,
@@ -270,7 +295,16 @@ export const STAGES = [
     reward: {
       log: 'Broken down to elements and rebuilt into $\\ce{CaO}$ and $\\ce{CO2}$.',
       title: 'Detour Through Elements',
-      body: 'Breaking $\\ce{CaCO3}$ into elements ($+1206.9\\text{ kJ}$) and forming $\\ce{CaO}$ ($-635.1\\text{ kJ}$) and $\\ce{CO2}$ ($-393.5\\text{ kJ}$) gives $\\Delta H^\\circ = +178.3\\text{ kJ}$: always $\\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})$.'
+      body: 'Breaking $\\ce{CaCO3}$ into elements ($+1206.9\\text{ kJ}$) and forming $\\ce{CaO}$ ($-635.1\\text{ kJ}$) and $\\ce{CO2}$ ($-393.5\\text{ kJ}$) gives $\\Delta H^\\circ = +178.3\\text{ kJ}$.',
+      math: {
+        find: '$\\Delta H^\\circ$ for $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$ from the stacked steps',
+        key: [['\\Delta H^\\circ_f', 'formation enthalpy of 1 mol from elements']],
+        steps: [
+          { tex: '\\text{break } \\ce{CaCO3}: +1{,}206.9\\text{ kJ}', say: 'Flipping the reactant\'s formation card reverses its sign from $-1{,}206.9$ to $+1{,}206.9\\text{ kJ}$.' },
+          { tex: '\\text{form products}: \\hl{-635.1 + (-393.5) = -1{,}028.6\\text{ kJ}}', say: 'Add the formation enthalpies of $\\ce{CaO}$ and $\\ce{CO2}$.' },
+          { tex: '\\Delta H^\\circ = \\hl{-1{,}028.6 + 1{,}206.9 = +178.3\\text{ kJ}}', say: 'Combining them gives products minus reactants: $+178.3\\text{ kJ}$.' }
+        ]
+      }
     }
   },
 
@@ -280,24 +314,37 @@ export const STAGES = [
     title: 'Calculating $\\Delta H^\\circ$ From Formation Values',
     briefing: {
       speaker: SPEAKER,
-      body: '$\\Delta H^\\circ_{\\text{rxn}}$ is the formation enthalpies of the products minus those of the reactants, each multiplied by its coefficient in the equation. Elements in their standard states count as zero.'
+      body: 'Because flipping reactants subtracts them, $\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})$. The symbol $\\sum$ means "sum of", and each value is multiplied by its coefficient.',
+      parts: [
+        { title: SPEAKER, body: 'Stage 5 showed why the formula works: flipping reactants subtracts them, while keeping products adds them. So $\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})$, where $\\text{rxn}$ means "reaction" and $\\sum$ means "sum of".' },
+        { title: SPEAKER, body: 'Remember (l) means liquid. Multiply each $\\Delta H^\\circ_f$ (kJ/mol) by its moles in the equation (giving kJ), count standard-state elements as 0, and do not confuse this with bond enthalpies.' },
+        { title: SPEAKER, body: 'Check the worked example for carbon monoxide, then calculate $\\Delta H^\\circ$ for burning methane.' }
+      ],
+      worked: {
+        find: '$\\Delta H^\\circ$ for $\\ce{2 CO(g) + O2(g) -> 2 CO2(g)}$',
+        key: [['\\Delta H^\\circ_f', 'formation enthalpy in kJ/mol'], ['\\sum', 'sum of']],
+        steps: [
+          { tex: '\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})', say: 'Start with products minus reactants.' },
+          { tex: '\\text{products} = \\hl{2(-393.5) = -787.0\\text{ kJ}}', say: 'Multiply $\\ce{CO2}$\'s value by its coefficient of 2.' },
+          { tex: '\\text{reactants} = \\hl{2(-110.5) + 0 = -221.0\\text{ kJ}}', say: 'Two $\\ce{CO}$ molecules plus 0 for standard-state $\\ce{O2(g)}$.' },
+          { tex: '\\Delta H^\\circ = \\hl{-787.0 - (-221.0) = -566.0\\text{ kJ}}', say: 'Subtracting a negative number is the same as adding it.' }
+        ]
+      }
     },
     prompt: 'Using the formation enthalpies on the bench, what is $\\Delta H^\\circ$ for $\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$?',
     entry: { id: 'dh', label: 'Reaction $\\Delta H^\\circ$', unit: 'kJ' },
     widget,
     table: heatTable({
-      bounds: { w: 94, h: 58 },
+      bounds: { w: 132, h: 70 },
       fixtures: [
-        plaqueFixture('eq', 'Target Reaction', { x: 47, y: 14 }, [
+        plaqueFixture('tbl', 'Standard Enthalpies of Formation ($\\Delta H^\\circ_f$)', { x: 40, y: 35 }, [
           '$\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$',
-          '$\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})$'
-        ], { w: 86, h: 18 }),
-        plaqueFixture('tbl', 'Standard Enthalpies of Formation ($\\Delta H^\\circ_f$)', { x: 47, y: 39 }, [
-          '$\\ce{CH4(g)}$:  $-74.8\\text{ kJ/mol}$',
-          '$\\ce{O2(g)}$:    $0.0\\text{ kJ/mol}$  (standard state)',
-          '$\\ce{CO2(g)}$:  $-393.5\\text{ kJ/mol}$',
-          '$\\ce{H2O(l)}$:  $-285.8\\text{ kJ/mol}$'
-        ], { w: 86, h: 26 })
+          '$\\ce{CH4(g)}$: $-74.8\\text{ kJ/mol}$',
+          '$\\ce{O2(g)}$: $0.0\\text{ kJ/mol}$ (standard state)',
+          '$\\ce{CO2(g)}$: $-393.5\\text{ kJ/mol}$',
+          '$\\ce{H2O(l)}$: $-285.8\\text{ kJ/mol}$'
+        ], { w: 72, h: 52 }),
+        rxnFixture('atoms', { x: 104, y: 35 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -890, w: 48, h: 52 })
       ]
     }),
     hints: [
@@ -309,12 +356,25 @@ export const STAGES = [
       const v = entryNumber(state.table, 'dh');
       if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter $\\Delta H^\\circ$ in kJ (include the sign).' };
       if (Math.abs(v - (-890.3)) <= 1.5) return { ok: true };
-      return { ok: false, msg: `Check your coefficients and signs: products total $-965.1\\text{ kJ}$ and reactants total $-74.8\\text{ kJ}$; subtract reactants from products.` };
+      if (Math.abs(v - 890.3) <= 1.5) return { ok: false, msg: 'The sign is reversed: check that you subtracted reactants from products.' };
+      if (Math.abs(v - (-604.5)) <= 1.5) return { ok: false, msg: 'That counts only 1 mol of $\\ce{H2O(l)}$, but the equation produces 2 mol.' };
+      if (Math.abs(v - (-1039.9)) <= 1.5) return { ok: false, msg: 'Check the sign when subtracting the negative $\\Delta H^\\circ_f$ of $\\ce{CH4(g)}$.' };
+      return { ok: false, msg: `${v} kJ does not match the products minus reactants total for this equation.` };
     },
     reward: {
       log: 'Calculated $\\Delta H^\\circ = -890.3\\text{ kJ}$ for burning methane.',
       title: 'Formation Enthalpies in Action',
-      body: 'Products ($-965.1\\text{ kJ}$) minus reactants ($-74.8\\text{ kJ}$) gives $\\Delta H^\\circ = -890.3\\text{ kJ}$. Because enthalpy is a state function, formation tables let you calculate $\\Delta H^\\circ$ for almost any reaction.'
+      body: 'Products ($-965.1\\text{ kJ}$) minus reactants ($-74.8\\text{ kJ}$) gives $\\Delta H^\\circ = -890.3\\text{ kJ}$. Because enthalpy is a state function, formation tables let you calculate $\\Delta H^\\circ$ for almost any reaction.',
+      math: {
+        find: '$\\Delta H^\\circ$ for $\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$',
+        key: [['\\Delta H^\\circ_f', 'formation enthalpy in kJ/mol'], ['\\sum', 'sum of']],
+        steps: [
+          { tex: '\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})', say: 'Same products-minus-reactants rule as the example.' },
+          { tex: '\\text{products} = \\hl{-393.5 + 2(-285.8) = -965.1\\text{ kJ}}', say: 'One mole of $\\ce{CO2}$ plus two moles of liquid water.' },
+          { tex: '\\text{reactants} = \\hl{-74.8 + 0 = -74.8\\text{ kJ}}', say: 'One mole of $\\ce{CH4}$ plus 0 for standard-state $\\ce{O2(g)}$.' },
+          { tex: '\\Delta H^\\circ = \\hl{-965.1 - (-74.8) = -890.3\\text{ kJ}}', say: 'Subtracting $-74.8$ is the same as adding $+74.8$.' }
+        ]
+      }
     }
   }
 ];

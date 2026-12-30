@@ -47,6 +47,7 @@ export function showModal(innerHtml, opts = {}) {
   `;
   if (labelledBy) modal.setAttribute('aria-labelledby', labelledBy);
   modal.classList.remove('hidden');
+  stage?.fpsControls?.exitPointerLock?.();
   stage?.syncTouchControls?.(performance.now(), true);
 
   const close = () => closeModal(onClose);

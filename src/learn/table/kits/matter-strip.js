@@ -404,7 +404,7 @@ function paintBoiler(ctx, f, state, b) {
   const F = frameOf(b);
   const top = f.props.ctop; const r = boilerRead(state, f.id);
   word(ctx, F, 'IN 1.00 kg OF WATER', 3, top + 24.5, 2.0, { maxW: 26 });
-  // The pot: shows water molecules trying to escape at the surface, and dissolved solute particles crowding the surface.
+  // The pot: shows water molecules in the liquid with dissolved solute particles evenly mixed throughout.
   seg(ctx, F, 32, top + 4, 32, top + 22, STEEL); seg(ctx, F, 52, top + 4, 52, top + 22, STEEL); seg(ctx, F, 32, top + 22, 52, top + 22, STEEL);
   rect(ctx, F, 32.6, top + 11.5, 18.8, 10.2, r.item ? GLASS : 'rgba(111,143,176,0.14)');
   const clock = b.clock || 0;
@@ -413,17 +413,15 @@ function paintBoiler(ctx, f, state, b) {
     const [dx, dy] = slideAt(i, clock, 0.7);
     disc(ctx, F, 34.4 + (i % 6) * 3.0 + dx, top + 14.5 + Math.floor(i / 6) * 3.8 + dy, 0.45, '#8db9dc');
   }
-  // Dissolved solute particles crowding the water & surface (more particles = harder for water to escape!)
+  // Dissolved solute particles spread evenly through the liquid (diluting water and lowering its vapor pressure)
   if (r.item) {
     const sol = BOIL_SOLUTES[r.item.props.solute];
     const nParts = Math.min(18, Math.round(sol.i * r.amount * 5));
     const pCol = sol.i === 1 ? '#d8d0c0' : '#8cb85c';
     for (let i = 0; i < nParts; i++) {
       const [dx, dy] = slideAt(i + 30, clock, 0.45);
-      // Half crowd right along the surface line to visually show why water needs more heat to escape
-      const onSurface = i % 2 === 0;
       const px = 34.0 + ((i * 2.9) % 16.0) + dx;
-      const py = onSurface ? top + 12.2 + (dy * 0.4) : top + 15.8 + ((i * 1.9) % 4.5) + dy;
+      const py = top + 12.8 + ((i * 2.17) % 7.4) + dy;
       disc(ctx, F, px, py, 0.62, pCol, '#1d1a16');
     }
     word(ctx, F, `${(sol.i * r.amount).toFixed(1)} mol particles`, 42, top + 25.0, 1.85, { align: 'center', color: AMBER, weight: 700, maxW: 24 });
@@ -569,7 +567,7 @@ addTourText({
   },
   'matter:boiler': {
     title: 'Boiling flask', dials: false,
-    text: 'A flask of 1.00 kg of water has a thermometer beside it with a line where plain water boils. Drag a solute card into the slot, set how many moles are dissolved with the dial, and press "Boil" to watch the particles crowd the surface and raise the boiling point.'
+    text: 'A flask of 1.00 kg of water has a thermometer beside it with a line where plain water boils. Drag a solute card into the slot, set how many moles are dissolved with the dial, and press "Boil" to measure how the dissolved particles raise the boiling point.'
   }
 }, {
   smp: ['Sample cards', 'Each card is a sample to test in an instrument: an ink, a mixture, a dye, or a solute. Drag one into a slot, onto the rail, or into a tray.']

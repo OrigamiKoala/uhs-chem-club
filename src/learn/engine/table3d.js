@@ -1424,13 +1424,11 @@ export class Table3D extends BenchViewer3D {
     this.joinRoot.visible = !this.coming;
     this.table.add(this.joinRoot);
     this.joinRods = [];
-    // For the atom/mass kits, connect the centers of the 2D base plates with thick flat lines instead of elevated center cylinders.
-    const flatPlateBond = this.state.kit === 'atoms' || this.state.kit === 'mass';
+    // Draw bonded atom links as real, elevated cylindrical rods so they are clearly visible and clickable to break.
+    const isAtomsOrMass = this.state.kit === 'atoms' || this.state.kit === 'mass';
     const gear = this.skin && this.kitMats.ligSteel;
-    const geo = flatPlateBond
-      ? new THREE.BoxGeometry(0.011, 0.0024, 1)
-      : new THREE.CylinderGeometry(gear ? 0.0072 : 0.009, gear ? 0.0072 : 0.009, 1, 10);
-    const rodMat = flatPlateBond ? this.mats.amber || this.mats.dark : (gear ? this.kitMats.ligSteel : this.mats.dark);
+    const geo = new THREE.CylinderGeometry(isAtomsOrMass ? 0.0095 : (gear ? 0.0072 : 0.009), isAtomsOrMass ? 0.0095 : (gear ? 0.0072 : 0.009), 1, 12);
+    const rodMat = isAtomsOrMass ? (this.mats.amber || this.kitMats.ligSteel || this.mats.dark) : (gear ? this.kitMats.ligSteel : this.mats.dark);
     for (const key of Object.keys(this.state.links)) {
       const [a, b] = key.split('|');
       const pa = this.state.pieces[a];
@@ -1440,9 +1438,9 @@ export class Table3D extends BenchViewer3D {
       const n = kit.linkRods ? kit.linkRods(this.state.links[key], this.state) : 1;
       for (let i = 0; i < n; i++) {
         const rod = new THREE.Mesh(geo, rodMat);
-        rod.castShadow = !flatPlateBond;
+        rod.castShadow = true;
         this.joinRoot.add(rod);
-        this.joinRods.push({ rod, a, b, flatPlateBond, off: (i - (n - 1) / 2) * (gear ? 0.02 : 0.026) });
+        this.joinRods.push({ rod, a, b, flatPlateBond: isAtomsOrMass, off: (i - (n - 1) / 2) * (gear ? 0.02 : 0.026) });
       }
     }
     this.layJoins();
@@ -1471,10 +1469,10 @@ export class Table3D extends BenchViewer3D {
       const nx = flat > 1e-6 ? -dz / flat : 0;
       const nz = flat > 1e-6 ? dx / flat : 0;
       if (flatPlateBond) {
-        rod.scale.set(1, 1, Math.max(0.001, flat));
-        rod.position.set((A.x + B.x) / 2 + nx * (off || 0), Math.max(A.y, B.y) + 0.0022, (A.z + B.z) / 2 + nz * (off || 0));
+        rod.scale.set(1, Math.max(0.001, flat), 1);
+        rod.position.set((A.x + B.x) / 2 + nx * (off || 0), Math.max(A.y, B.y) + 0.015, (A.z + B.z) / 2 + nz * (off || 0));
         rod.quaternion.identity();
-        rod.rotation.set(0, Math.atan2(dx, dz), 0);
+        rod.rotation.set(0, -Math.atan2(dz, dx), Math.PI / 2);
         continue;
       }
       const ja = ea.userData.joinY;

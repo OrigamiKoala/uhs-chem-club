@@ -18,6 +18,8 @@ import {
   mbhistFixture,
   kprofileFixture,
   arrplotFixture,
+  arrprobeFixture,
+  arrlinearFixture,
   stmt
 } from '../../table/kits/rate.js';
 
@@ -30,10 +32,12 @@ const GUESS_LABELS = {
 const MB_300 = planMB({ T: 300, Ea: 12, eMax: 24, nBins: 36 });
 const MB_360 = planMB({ T: 360, Ea: 12, eMax: 24, nBins: 36 });
 const MB_FACTOR = MB_360.percentAbove / MB_300.percentAbove;
-/** Symbols for the Arrhenius math explainers of stage 9 (`ui/math-explainer.js`). */
+/** Symbols for the Arrhenius math explainers (`ui/math-explainer.js`). */
 const EA_KEY = [['E_a', 'activation energy'], ['R', 'gas constant, $8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$'], ['T', 'temperature, in K']];
+/** Synthetic Arrhenius data (Ea = 60 kJ/mol, A = 1e10 s^-1) for discovering the linear plot. */
+const ARR_PTS = [290, 305, 320, 335, 350].map(T => ({ T, k: 1e10 * Math.exp(-60000 / (8.314 * T)) }));
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 11 };
 
 export const VOCABULARY = [
   { term: /\bactivation energy\b/i, introducedAt: 2 },
@@ -288,7 +292,7 @@ export const STAGES = [
     title: 'Top of the Hill',
     briefing: {
       speaker: SPEAKER,
-      body: 'This curve is an energy profile, a hill whose height is the $E_a$ barrier from before. The peak at the top is the transition state.'
+      body: 'An energy profile plots potential energy (vertical axis) against reaction progress from reactants to products (horizontal axis). Energy climbs as old bonds stretch to the peak (the transition state), then falls as new bonds form.'
     },
     prompt: 'How much energy must the reactants gain to reach the top of the hill?',
     entry: { id: 'ea_fwd', label: 'Forward $E_a$', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
@@ -519,12 +523,128 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   {
-    id: 's9-arrhenius',
+    id: 's9-arrhenius-ratio',
+    title: 'Barrier vs Temperature',
+    beyondAp: true,
+    choice: { slot: 'ans', options: ['same', 'double', 'half'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'How fast a reaction runs depends on how often well-oriented collisions happen ($A$) times the fraction with enough energy to clear $E_a$. Test different $E_a$ and $T$ values to see how they combine.'
+    },
+    prompt: 'When both $E_a$ and $T$ double at once, what happens to the fraction clearing the barrier?',
+    widget,
+    table: rateTable({
+      pieces: [
+        stmt('same', 'Stays the same', { x: 20, y: 75 }),
+        stmt('double', 'Doubles', { x: 56, y: 75 }),
+        stmt('half', 'Drops by half', { x: 92, y: 75 })
+      ],
+      fixtures: [
+        arrprobeFixture('probe', { x: 74, y: 35 }, {
+          title: '',
+          w: 120,
+          h: 64
+        })
+      ],
+      zones: {
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
+      }
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
+    hints: [
+      'Compare $E_a = 20\\,\\frac{\\text{kJ}}{\\text{mol}}$, $T = 300\\text{ K}$ with $E_a = 40\\,\\frac{\\text{kJ}}{\\text{mol}}$, $T = 600\\text{ K}$.',
+      'Watch both the ratio $\\frac{E_a}{RT}$ and the fraction clearing $E_a$ in the readout bar.',
+      'Only the ratio of $E_a$ to $RT$ determines the reactive fraction.'
+    ],
+    check(state) {
+      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (card.id === 'double') return { ok: false, msg: 'Compare the readout at $(20, 300)$ and $(40, 600)$: the reactive fraction does not double.' };
+      if (card.id === 'half') return { ok: false, msg: 'Compare the readout at $(20, 300)$ and $(40, 600)$: the reactive fraction does not drop.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Reactive fraction depends on the ratio $\\frac{E_a}{RT}$: $k = A e^{-E_a/(RT)}$.',
+      title: 'The Arrhenius Equation',
+      body: 'Because doubling both $E_a$ and $T$ keeps $\\frac{E_a}{RT}$ unchanged, the fraction clearing the barrier stays identical. Combining that fraction with the collision factor $A$ gives the Arrhenius equation.',
+      math: {
+        find: 'the Arrhenius equation linking $k$, $E_a$, and $T$',
+        key: [['A', 'collision rate and orientation factor'], ...EA_KEY],
+        steps: [
+          { tex: '\\text{fraction} = e^{-\\frac{E_a}{RT}}', say: 'The share of collisions with energy at least $E_a$ falls exponentially with the ratio $\\frac{E_a}{RT}$.' },
+          { tex: '\\frac{\\hl{2}E_a}{R(\\hl{2}T)} = \\frac{E_a}{RT}', say: 'Doubling both $E_a$ and $T$ cancels the 2, leaving the fraction unchanged.' },
+          { tex: 'k = \\hl{A}\\,e^{-\\frac{E_a}{RT}}', say: 'Multiply by $A$ (how often collisions meet lined up) to get the rate constant $k$.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 10 */
+  {
+    id: 's10-arrhenius-linear',
+    title: 'Straightening Arrhenius Data',
+    beyondAp: true,
+    choice: { slot: 'ans', options: ['k_T', 'lnk_T', 'lnk_invT'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'You just found that $k = A e^{-\\frac{E_a}{RT}}$ curves sharply with temperature. Just like exponential decay earlier, test which plot turns these $(T, k)$ readings into a straight line.'
+    },
+    prompt: 'Which plot of this reaction\'s rate constant data forms a straight line?',
+    widget,
+    table: rateTable({
+      pieces: [
+        stmt('k_T', '$k$ vs $T$', { x: 20, y: 75 }),
+        stmt('lnk_T', '$\\ln k$ vs $T$', { x: 56, y: 75 }),
+        stmt('lnk_invT', '$\\ln k$ vs $\\frac{1}{T}$', { x: 92, y: 75 })
+      ],
+      fixtures: [
+        arrlinearFixture('lin', { x: 74, y: 35 }, {
+          title: '',
+          points: ARR_PTS,
+          w: 120,
+          h: 64
+        })
+      ],
+      zones: {
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
+      }
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
+    hints: [
+      'Tap all three plot buttons and compare the points with the dashed amber straightedge.',
+      'Taking $\\ln$ undoes the exponential $e^{-\\frac{E_a}{RT}}$, leaving $\\frac{1}{T}$ on the right.',
+      'Find the plot where every point sits directly on the dashed straightedge.'
+    ],
+    check(state) {
+      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (card.id === 'k_T') return { ok: false, msg: 'Against the straightedge, $k$ vs $T$ curves steeply upward.' };
+      if (card.id === 'lnk_T') return { ok: false, msg: 'Against the straightedge, $\\ln k$ vs $T$ still bends slightly because $T$ is in the denominator.' };
+      return { ok: true };
+    },
+    reward: {
+      log: '$\\ln k$ vs $\\frac{1}{T}$ is linear with slope $-\\frac{E_a}{R}$.',
+      title: 'Linear Arrhenius Equation',
+      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ produces a straight line whose slope is $-\\frac{E_a}{R}$.',
+      math: {
+        find: 'why $\\ln k$ against $\\frac{1}{T}$ makes a straight line',
+        key: [['A', 'collision and orientation factor'], ...EA_KEY],
+        steps: [
+          { tex: 'k = A\\,e^{-\\frac{E_a}{RT}}', say: 'Start from the Arrhenius equation.' },
+          { tex: '\\hl{\\ln k} = \\ln A + \\ln\\left(e^{-\\frac{E_a}{RT}}\\right)', say: 'Take $\\ln$ of both sides; $\\ln(ab) = \\ln a + \\ln b$.' },
+          { tex: '\\ln k = \\ln A \\hl{- \\frac{E_a}{RT}}', say: 'The natural log and $e^x$ undo each other.' },
+          { tex: '\\ln k = \\ln A + \\left(\\hl{-\\frac{E_a}{R}}\\right)\\hl{\\frac{1}{T}}', say: 'Match $y = b + mx$: slope is $-\\frac{E_a}{R}$ when $\\ln k$ is plotted against $\\frac{1}{T}$.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 11 */
+  {
+    id: 's11-arrhenius',
     title: 'Activation Energy From Two Temperatures',
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$. Divide $\\frac{\\text{J}}{\\text{mol}}$ by 1000 to get $\\frac{\\text{kJ}}{\\text{mol}}$.',
+      body: 'From the linear Arrhenius equation $\\ln k = \\ln A - \\frac{E_a}{R}\\cdot\\frac{1}{T}$ you just derived, the slope is $-\\frac{E_a}{R}$ ($R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$). Divide $\\frac{\\text{J}}{\\text{mol}}$ by 1000 for $\\frac{\\text{kJ}}{\\text{mol}}$.',
       worked: {
         find: '$E_a$ of another reaction, whose Arrhenius plot has a slope of $-6000\\text{ K}$',
         key: EA_KEY,
@@ -597,6 +717,8 @@ export const SOLUTIONS = [
   [{ type: { entry: 'ea_rev', value: '80' } }],
   [put('pathA', 'slot:ans')],
   [{ type: { entry: 'factor', value: MB_FACTOR.toFixed(2) } }],
+  [dial('probe', 'ea', 2), dial('probe', 'T', 3), put('same', 'slot:ans')],
+  [dial('lin', 'plot', 3), put('lnk_invT', 'slot:ans')],
   [{ type: { entry: 'ea_arr', value: '75' } }]
 ];
 
@@ -609,6 +731,8 @@ export const MISSES = [
   [{ type: { entry: 'ea_rev', value: '65' } }],
   [put('pathB', 'slot:ans')],
   [{ type: { entry: 'factor', value: (MB_360.percentAbove - MB_300.percentAbove).toFixed(2) } }],
+  [put('double', 'slot:ans')],
+  [dial('lin', 'plot', 1), put('k_T', 'slot:ans')],
   [{ type: { entry: 'ea_arr', value: '9' } }]
 ];
 

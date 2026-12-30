@@ -126,7 +126,7 @@ function evalProfile(p, u, useCat = false) {
  * follow, so "At this point" would be one fixed picture beside the graph.
  */
 const hasCloseUp = f => f.props.closeUp ?? (f.size.w >= 90 && !f.props.noProgress);
-const CLOSE_W = 22;
+const CLOSE_W = 26;
 
 function profileGeom(f) {
   const p = f.props;
@@ -306,16 +306,16 @@ export function riderLoop(clock) {
  * climb starts and needs less stretching at the top.
  */
 export function hillScene(p, u, cat = false) {
-  const BOND = 2.3; const FAR = 4.6;
+  const BOND = 3.2; const FAR = 5.4;
   const atoms = []; const bonds = [];
   let aX; let bX; let cX; let ab; let bc;
   if (p.valley == null || p.ts2 == null) {
     const peak = 0.45;
     const up = sm(u / peak); const down = sm((u - peak) / (1 - peak));
-    const stretchTop = cat ? 1.3 : 1.45;
-    const start = cat ? 1.15 : 1;
+    const stretchTop = cat ? 1.25 : 1.42;
+    const start = cat ? 1.12 : 1;
     if (u <= peak) { ab = BOND * lerp(start, stretchTop, up); bc = lerp(BOND * 1.9, BOND * stretchTop, up); }
-    else { ab = lerp(BOND * stretchTop, FAR + 2, down); bc = lerp(BOND * stretchTop, BOND, down); }
+    else { ab = lerp(BOND * stretchTop, FAR + 1.8, down); bc = lerp(BOND * stretchTop, BOND, down); }
     bX = 0; aX = -ab; cX = bc;
     const top = Math.abs(u - peak) < 0.12;
     bonds.push([0, 1, u > peak - 0.12 ? (u < peak + 0.12 ? true : null) : false]);
@@ -323,7 +323,7 @@ export function hillScene(p, u, cat = false) {
   } else {
     // 0.28 first top (B–C half made), 0.52 valley (A–B–C), 0.76 second top (A–B half broken).
     if (u <= 0.52) { ab = BOND; bc = lerp(BOND * 2.0, BOND, sm(u / 0.52)); }
-    else { ab = lerp(BOND, FAR + 2, sm((u - 0.52) / 0.48)); bc = BOND; }
+    else { ab = lerp(BOND, FAR + 1.8, sm((u - 0.52) / 0.48)); bc = BOND; }
     bX = 0; aX = -ab; cX = bc;
     const top1 = Math.abs(u - 0.28) < 0.1; const top2 = Math.abs(u - 0.76) < 0.1;
     bonds.push([0, 1, u > 0.86 ? null : top2]);
@@ -343,11 +343,19 @@ function paintCloseUp(ctx, F, b, p, u, x0, y0, w, h) {
   rows.forEach((cat, k) => W.fillRect(F.x(x0), F.y(y0 + k * rh + (k ? 0.4 : 0)), F.len(w), F.len(rh - (rows.length > 1 ? 0.4 : 0))));
   ctx.strokeStyle = '#7e8c9e';
   rows.forEach((cat, k) => ctx.strokeRect(F.x(x0), F.y(y0 + k * rh + (k ? 0.4 : 0)), F.len(w), F.len(rh - (rows.length > 1 ? 0.4 : 0))));
-  const R = 0.85;
+  const R = 1.25;
+  const phaseLabel = p.valley == null
+    ? (u < 0.30 ? 'Reactants' : u < 0.60 ? 'Transition state' : 'Products')
+    : (u < 0.20 ? 'Reactants' : u < 0.38 ? 'Step 1 peak' : u < 0.65 ? 'Intermediate' : u < 0.86 ? 'Step 2 peak' : 'Products');
   // At 3D On the atoms and bonds stand up over the window (`rate-3d.js`); the plate keeps the frame and the words.
   rows.forEach((cat, k) => {
-    if (b.bodies) { if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) }); return; }
-    const cy = y0 + k * rh + rh * (cat ? 0.42 : 0.55);
+    const labelY = y0 + (k + 1) * rh - 2.4;
+    if (b.bodies) {
+      if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) });
+      else say(ctx, phaseLabel, F.x(x0 + w / 2), F.y(labelY), F.size(1.65, 4.4), { align: 'center', color: u >= 0.30 && u < 0.60 && p.valley == null ? AMBER : TEXT, weight: 700, maxW: F.len(w - 2) });
+      return;
+    }
+    const cy = y0 + k * rh + rh * (cat ? 0.42 : 0.5);
     const ccx = x0 + w / 2;
     const sc = hillScene(p, u, cat);
     if (cat) {
@@ -355,20 +363,20 @@ function paintCloseUp(ctx, F, b, p, u, x0, y0, w, h) {
       const sy = cy + 2.0;
       for (let i = 0; i < 9; i++) {
         W.fillStyle = SURF_INK;
-        W.beginPath(); W.arc(F.x(x0 + 1.5 + i * (w - 3) / 8), F.y(sy), Math.max(2, F.len(R)), 0, Math.PI * 2); W.fill();
+        W.beginPath(); W.arc(F.x(x0 + 1.5 + i * (w - 3) / 8), F.y(sy), Math.max(2, F.len(R * 0.7)), 0, Math.PI * 2); W.fill();
       }
       for (const a of sc.atoms) {
         if (Math.abs(a.x) > 4.2) continue;
         W.strokeStyle = 'rgba(200,190,170,0.75)';
         W.setLineDash([2, 2]);
-        W.beginPath(); W.moveTo(F.x(ccx + a.x), F.y(cy)); W.lineTo(F.x(ccx + a.x), F.y(sy - R)); W.stroke();
+        W.beginPath(); W.moveTo(F.x(ccx + a.x), F.y(cy)); W.lineTo(F.x(ccx + a.x), F.y(sy - R * 0.7)); W.stroke();
         W.setLineDash([]);
       }
     }
     for (const [i, j, partial] of sc.bonds) {
       const A = sc.atoms[i]; const B = sc.atoms[j];
       W.strokeStyle = partial ? AMBER : '#c9c2b4';
-      W.lineWidth = Math.max(1.6, F.len(partial ? 0.28 : 0.4));
+      W.lineWidth = Math.max(2.0, F.len(partial ? 0.35 : 0.52));
       W.setLineDash(partial ? [3, 2] : []);
       W.beginPath(); W.moveTo(F.x(ccx + A.x), F.y(cy)); W.lineTo(F.x(ccx + B.x), F.y(cy)); W.stroke();
     }
@@ -376,9 +384,10 @@ function paintCloseUp(ctx, F, b, p, u, x0, y0, w, h) {
     for (const a of sc.atoms) {
       if (Math.abs(a.x) > w / 2 - R) continue;
       W.fillStyle = a.ink;
-      W.beginPath(); W.arc(F.x(ccx + a.x), F.y(cy), Math.max(2.4, F.len(R)), 0, Math.PI * 2); W.fill();
+      W.beginPath(); W.arc(F.x(ccx + a.x), F.y(cy), Math.max(2.8, F.len(R)), 0, Math.PI * 2); W.fill();
     }
     if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) });
+    else say(ctx, phaseLabel, F.x(x0 + w / 2), F.y(labelY), F.size(1.65, 4.4), { align: 'center', color: u >= 0.30 && u < 0.60 && p.valley == null ? AMBER : TEXT, weight: 700, maxW: F.len(w - 2) });
   });
 }
 

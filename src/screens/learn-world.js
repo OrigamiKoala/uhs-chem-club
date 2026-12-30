@@ -442,6 +442,7 @@ function renderWalkHud(container, world, { openSite = null, controls = '' } = {}
   const openSitesPopup = () => {
     if (stage.director?.active) return;
     if (scrim) {
+      stage.fpsControls?.exitPointerLock?.();
       scrim.classList.remove('hidden');
       closeSitesBtn?.focus?.();
     }

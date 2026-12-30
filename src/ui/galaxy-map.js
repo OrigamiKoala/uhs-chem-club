@@ -177,7 +177,7 @@ export function layoutSystems(list, seed = null) {
   let bestOut = null;
   let bestScore = -Infinity;
   // Re-roll the random layout until the worlds are apart AND every label fits without overlap.
-  for (let attempt = 0; attempt < 400; attempt++) {
+  for (let attempt = 0; attempt < 600; attempt++) {
     const starSystems = buildStarSystems(SYSTEM_COUNTS.length, rng);
     // Spread worlds across the 6 star systems at random angles around each host star.
     const slots = [];
@@ -238,13 +238,13 @@ export function layoutSystems(list, seed = null) {
 }
 
 /* Label geometry, shared by layout, drawing and hit-testing (screen pixels). */
-const LABEL_NAME_CHAR = 9.5;  // 12px bold Quantico, per character (generous)
-const LABEL_CODE_CHAR = 7;    // 10px Quantico, per character
-const LABEL_GAP = 12;         // planet edge to label, beside the planet
-/** Smallest chart scale the label layout must hold at (the whole map, zoomed out, on a laptop). */
-const LABEL_REF_K = 0.6;
-const LABEL_REF_PLANET = 9;   // planetPx at about that scale
-const LABEL_PAD = 3;
+const LABEL_NAME_CHAR = 8.4;  // 12px bold Quantico, per character
+const LABEL_CODE_CHAR = 6.5;  // 10px Quantico, per character
+const LABEL_GAP = 10;         // planet edge to label, beside the planet
+/** Smallest chart scale the label layout must hold at (including the 3D terminal overlay). */
+const LABEL_REF_K = 0.45;
+const LABEL_REF_PLANET = 8;   // planetPx at about that scale
+const LABEL_PAD = 2;
 
 function labelWidthPx(node, showName = true) {
   const nameW = showName && node.name ? node.name.length * LABEL_NAME_CHAR : 0;
@@ -367,7 +367,7 @@ export function labelSides(systems) {
   return out;
 }
 
-/** Lanes: each system to the next on the road, bowed away from the core. */
+/** Lanes: each world to the next in road order (01 -> 02 -> ... -> 14), gently curved. */
 export function layoutLanes(systems) {
   const lanes = [];
   for (let i = 0; i + 1 < systems.length; i++) {
@@ -375,16 +375,19 @@ export function layoutLanes(systems) {
     const b = systems[i + 1];
     const mx = (a.x + b.x) / 2;
     const my = (a.y + b.y) / 2;
-    // Push the control point outward from the core so the lane arcs along the spiral.
-    const dx = mx - CORE.x;
-    const dy = my - CORE.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const bow = Math.min(34, Math.hypot(b.x - a.x, b.y - a.y) * 0.18);
+    const segX = b.x - a.x;
+    const segY = b.y - a.y;
+    const len = Math.hypot(segX, segY) || 1;
+    // Gentle perpendicular bow alternating side so random paths read cleanly without crossing through the core.
+    const nx = -segY / len;
+    const ny = segX / len;
+    const side = i % 2 === 0 ? 1 : -1;
+    const bow = Math.min(26, len * 0.1) * side;
     lanes.push({
       from: a.id, to: b.id, index: i,
       ax: a.x, ay: a.y, bx: b.x, by: b.y,
-      cx: mx + (dx / len) * bow, cy: my + (dy / len) * bow,
-      length: Math.hypot(b.x - a.x, b.y - a.y)
+      cx: mx + nx * bow, cy: my + ny * bow,
+      length: len
     });
   }
   return lanes;
@@ -656,7 +659,7 @@ function drawCore(ctx, view, w, h, time, animate) {
   ctx.restore();
 }
 
-function drawLanes(ctx, view, w, h, lanes, nodeById, time, animate) {
+function drawLanes(ctx, view, w, h, lanes, nodeById, time, animate, planetR = 8) {
   for (const l of lanes) {
     const a = nodeById[l.from];
     const b = nodeById[l.to];
@@ -666,29 +669,37 @@ function drawLanes(ctx, view, w, h, lanes, nodeById, time, animate) {
     const p0 = worldToScreen(view, w, h, l.ax, l.ay);
     const p1 = worldToScreen(view, w, h, l.cx, l.cy);
     const p2 = worldToScreen(view, w, h, l.bx, l.by);
+    const segLen = Math.hypot(p2.x - p0.x, p2.y - p0.y) || 1;
+    if (segLen < planetR * 2 + 4) continue;
+    // Trim line ends cleanly to each planet's rim so lanes link planet-to-planet.
+    const d0x = p1.x - p0.x; const d0y = p1.y - p0.y; const d0l = Math.hypot(d0x, d0y) || 1;
+    const d2x = p2.x - p1.x; const d2y = p2.y - p1.y; const d2l = Math.hypot(d2x, d2y) || 1;
+    const trim = planetR + 3;
+    const s0x = p0.x + (d0x / d0l) * trim; const s0y = p0.y + (d0y / d0l) * trim;
+    const s2x = p2.x - (d2x / d2l) * trim; const s2y = p2.y - (d2y / d2l) * trim;
     ctx.save();
-    ctx.lineWidth = flown ? 1.4 : 1;
-    ctx.strokeStyle = flown ? 'rgba(229,155,36,0.7)' : reachable ? 'rgba(204,165,110,0.38)' : 'rgba(214,196,168,0.2)';
-    ctx.setLineDash(flown ? [] : reachable ? [6, 4] : [2, 5]);
+    ctx.lineWidth = flown ? 1.6 : reachable ? 1.25 : 1;
+    ctx.strokeStyle = flown ? 'rgba(229,155,36,0.78)' : reachable ? 'rgba(204,165,110,0.52)' : 'rgba(214,196,168,0.28)';
+    ctx.setLineDash(flown ? [] : reachable ? [6, 4] : [3, 5]);
     ctx.beginPath();
-    ctx.moveTo(p0.x, p0.y);
-    ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+    ctx.moveTo(s0x, s0y);
+    ctx.quadraticCurveTo(p1.x, p1.y, s2x, s2y);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // A chevron at the lane's middle, pointing inward (the way the road goes).
+    // Directional chevron at the curve midpoint pointing from world i to world i + 1.
     const mx = 0.25 * p0.x + 0.5 * p1.x + 0.25 * p2.x;
     const my = 0.25 * p0.y + 0.5 * p1.y + 0.25 * p2.y;
-    const tx = p2.x - p0.x;
-    const ty = p2.y - p0.y;
+    const tx = 0.5 * (p2.x - p0.x);
+    const ty = 0.5 * (p2.y - p0.y);
     const tl = Math.hypot(tx, ty) || 1;
     const ux = tx / tl;
     const uy = ty / tl;
-    ctx.fillStyle = flown ? 'rgba(229,155,36,0.85)' : 'rgba(214,196,168,0.4)';
+    ctx.fillStyle = flown ? 'rgba(229,155,36,0.92)' : reachable ? 'rgba(204,165,110,0.72)' : 'rgba(214,196,168,0.48)';
     ctx.beginPath();
-    ctx.moveTo(mx + ux * 5, my + uy * 5);
-    ctx.lineTo(mx - ux * 3 - uy * 3.5, my - uy * 3 + ux * 3.5);
-    ctx.lineTo(mx - ux * 3 + uy * 3.5, my - uy * 3 - ux * 3.5);
+    ctx.moveTo(mx + ux * 5.2, my + uy * 5.2);
+    ctx.lineTo(mx - ux * 3.2 - uy * 3.5, my - uy * 3.2 + ux * 3.5);
+    ctx.lineTo(mx - ux * 3.2 + uy * 3.5, my - uy * 3.2 - ux * 3.5);
     ctx.closePath();
     ctx.fill();
 
@@ -956,6 +967,8 @@ function drawSystem(ctx, view, w, h, node, opts) {
   const showPlace = (showName || selected || hovered) && planetR >= 11;
   // Above the planet, a third line would run into it: lift the whole block by a line.
   const dy = labelDy(side, planetR) - (side === 2 && showPlace ? 12 : 0);
+  ctx.save();
+  ctx.globalAlpha = 1;
   ctx.textAlign = beside ? (side > 0 ? 'left' : 'right') : 'center';
   ctx.font = fontFor(10, '');
   ctx.fillStyle = selected ? COLORS.amber : stateInk(node.state);
@@ -970,6 +983,7 @@ function drawSystem(ctx, view, w, h, node, opts) {
       ctx.fillText(node.place, lx, p.y + 22 + dy);
     }
   }
+  ctx.restore();
 }
 
 function drawCompass(ctx, w, h) {
@@ -1039,12 +1053,18 @@ function drawActLabels(ctx, view, w, h, nodes, acts) {
  * @param state { nodes, lanes, view, w, h, time, animate, selectedId, hoverId, acts }
  */
 export function drawGalaxy(ctx, state) {
-  const { nodes, view, w, h, time = 0, animate = false, selectedId = null, hoverId = null } = state;
+  const { nodes, lanes = [], view, w, h, time = 0, animate = false, selectedId = null, hoverId = null } = state;
 
   drawBackdrop(ctx, view, w, h, time, animate);
 
   const planetR = planetPx(view, w, h);
   const showName = w >= 480 || view.k / fitScale(w, h) >= 1.5;
+
+  // Ordered road connecting worlds 01 -> 14, drawn behind stars, planets, and labels.
+  if (lanes.length) {
+    const nodeById = Object.fromEntries(nodes.map(n => [n.id, n]));
+    drawLanes(ctx, view, w, h, lanes, nodeById, time, animate, planetR);
+  }
 
   // Draw each unique host star at its static position.
   const seenStars = new Set();
@@ -1058,10 +1078,9 @@ export function drawGalaxy(ctx, state) {
     drawStar(ctx, scr.x, scr.y, starR * (n.system.starScale || 1), n.system.starKind);
   }
 
-  // The layout keeps labels apart down to LABEL_REF_K. On a smaller chart, a name that would land on another is left off
-  // (its number stays, and choosing the world shows it): the chosen world's first, then in road order.
+  // Always print world names at desktop/terminal widths (never drop a previously clicked world's name).
   const crowded = new Set();
-  if (showName && view.k < LABEL_REF_K) {
+  if (showName && view.k < LABEL_REF_K * 0.85) {
     const taken = [];
     ctx.font = fontFor(12, 'bold');
     for (const { system } of nodes) {

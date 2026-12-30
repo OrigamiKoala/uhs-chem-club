@@ -412,6 +412,7 @@ export class LearnFrame {
       if (act === 'more') { this.setMore(Boolean(this.el.more?.hidden)); return; }
       if (e.target.closest('.lq-more')?.contains(e.target.closest('button'))) this.setMore(false);
       if (act === 'put-away') { this.clearBanner(); this.el.tableMsg?.classList.add('is-away'); return; }
+      if (act === 'dismiss-hints') { this.el.hints?.classList.add('is-dismissed'); return; }
       if (act === 'submit') this.opts.onSubmit();
       else if (act === 'next') this.opts.onNext();
       else if (act === 'hint') this.takeHint();
@@ -922,6 +923,7 @@ export class LearnFrame {
     this.bannerSeq = (this.bannerSeq || 0) + 1;
     this.el.banner.innerHTML = '';
     this.el.hints.innerHTML = '';
+    this.el.hints.classList.remove('is-dismissed');
     this.el.controls.innerHTML = '';
     this.el.widget.innerHTML = '';
     if (this.el.deckBody) this.el.deckBody.scrollTop = 0;
@@ -1182,6 +1184,7 @@ export class LearnFrame {
     soundscape.playBondSnap?.();
     this.encounter?.onClear();
     this.el.hints.innerHTML = '';
+    this.el.hints.classList.remove('is-dismissed');
     this.updateStageActions();
     this.bannerSeq = (this.bannerSeq || 0) + 1;
     this.el.banner.innerHTML = `
@@ -1288,13 +1291,23 @@ export class LearnFrame {
   takeHint() {
     if (!this.stage || this.solved) return;
     const plate = this.el.tableMsg;
-    if (plate?.classList.contains('is-away') && this.el.hints.childElementCount) { plate.classList.remove('is-away'); return; }
+    if (plate?.classList.contains('is-away') && this.el.hints.querySelector('.lq-hint')) {
+      plate.classList.remove('is-away');
+      this.el.hints.classList.remove('is-dismissed');
+      return;
+    }
+    if (this.el.hints.classList.contains('is-dismissed') && this.el.hints.querySelector('.lq-hint')) {
+      this.el.hints.classList.remove('is-dismissed');
+      this.reveal(this.el.hints.lastElementChild);
+      return;
+    }
     const hints = this.stage.hints || [];
     const allowed = Math.min(this.availableRung(), hints.length);
     // One waiting line at most: a second press replaces it rather than
     // stacking the same sentence under itself.
     this.el.hints.querySelector('.lq-hint-wait')?.remove();
     if (this.rung >= allowed) {
+      this.ensureHintsBar();
       this.el.hints.insertAdjacentHTML('beforeend',
         `<p class="lq-hint lq-hint-wait">${esc(this.waitLine(hints.length))}</p>`);
       this.reveal(this.el.hints.lastElementChild);
@@ -1302,10 +1315,18 @@ export class LearnFrame {
     }
     this.rung++;
     plate?.classList.remove('is-away');
+    this.el.hints.classList.remove('is-dismissed');
+    this.ensureHintsBar();
     soundscape.playCrtTick?.();
     this.el.hints.insertAdjacentHTML('beforeend',
       `<p class="lq-hint"><span class="lq-hint-rung">${this.rung}</span><span class="lq-hint-text">${renderMath(hints[this.rung - 1])}</span>${this.hintTermButton(hints[this.rung - 1])}</p>`);
     this.reveal(this.el.hints.lastElementChild);
+  }
+
+  ensureHintsBar() {
+    if (!this.el.hints || this.el.hints.querySelector('.lq-hints-bar')) return;
+    this.el.hints.insertAdjacentHTML('afterbegin',
+      '<div class="lq-hints-bar"><button type="button" class="lq-hints-dismiss" data-act="dismiss-hints" aria-label="Dismiss hints">Dismiss</button></div>');
   }
 
   toggleCalculator() {

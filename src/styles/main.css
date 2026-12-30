@@ -1678,6 +1678,10 @@ body:has(.m-landing) .app-viewport {
   padding-bottom: 0.6rem;
   border-bottom: 1px solid var(--border-durasteel);
 }
+.starmap-terminal .terminal-header {
+  margin-bottom: 0;
+  align-items: center;
+}
 
 .terminal-close-btn {
   display: inline-flex;

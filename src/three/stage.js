@@ -5,7 +5,7 @@
  */
 
 import * as THREE from "three";
-import { noteStageFrame, holdLoading, runWithLoading, isLoading, loadingHeld } from "../ui/loading-screen.js";
+import { noteStageFrame, holdLoading, runWithLoading, isLoading, loadingHeld, afterLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
@@ -365,6 +365,18 @@ class Stage {
     // 4. First-person WASD controls with collision sliding and interaction
     this.fpsControls = new FpsControls(this.camera, this.canvas);
     this.fpsControls.enabled = Boolean(session.token && session.player) && tierManager.is3D();
+    this.fpsControls.canPointerLock = () => {
+      if (!tierManager.is3D()) return false;
+      if (this.mode === "quest" || this.activeQuestViewer || this.fight) return false;
+      if (this._walkSuspended || isLoading()) return false;
+      if (this.director?.active) return false;
+      if (this.mode === "ship") {
+        const canMove = Boolean(session.token && session.player);
+        const scripted = Boolean(this.voyage && this.voyage.aboard && this.voyage.holdsCamera());
+        if (!canMove || scripted) return false;
+      }
+      return true;
+    };
 
     // On a phone the mouse path stands down and the twin sticks take over.
     this.isTouch = isTouchPrimary();
@@ -415,7 +427,7 @@ class Stage {
     // Moving the pointer over the page's own panels changes nothing in the 3D, so it does not hold the stage at full
     // rate (reading a bench's card with the mouse moving kept every pass running 60 times a second). Over the canvas
     // (hover, aim, a 3D bench's grab cursor) or with a button held (a drag), it does.
-    window.addEventListener("pointermove", (e) => { if (e.target === this.canvas || e.buttons) wake(); }, { passive: true });
+    window.addEventListener("pointermove", (e) => { if (e.target === this.canvas || e.buttons || document.pointerLockElement === this.canvas) wake(); }, { passive: true });
     window.addEventListener("focus", () => { this._windowFocused = true; wake(); });
     window.addEventListener("blur", () => { this._windowFocused = false; });
     this.onResize();
@@ -1166,6 +1178,17 @@ class Stage {
         this.worldColliders(world)
       );
       this.takeGround(world);
+      this.engageWorldPointerLock();
+    }
+  }
+
+  /** Engage pointer lock when entering a walkable 3D world (waits for loading plate if active). */
+  engageWorldPointerLock() {
+    if (!this.fpsControls) return;
+    if (isLoading()) {
+      afterLoading().then(() => this.fpsControls?.requestPointerLock());
+    } else {
+      this.fpsControls.requestPointerLock();
     }
   }
 
@@ -1619,6 +1642,17 @@ class Stage {
         this.worldColliders(world)
       );
       this.takeGround(world);
+      this.engageWorldPointerLock();
+    }
+  }
+
+  /** Engage pointer lock when entering a walkable 3D world (waits for loading plate if active). */
+  engageWorldPointerLock() {
+    if (!this.fpsControls) return;
+    if (isLoading()) {
+      afterLoading().then(() => this.fpsControls?.requestPointerLock());
+    } else {
+      this.fpsControls.requestPointerLock();
     }
   }
 
@@ -1848,6 +1882,7 @@ class Stage {
     if (on) {
       this.fpsControls.releaseKeys?.();
       this.fpsControls.enabled = false;
+      this.fpsControls.exitPointerLock();
     } else if (this.mode !== "quest") {
       this.fpsControls.enabled = tierManager.is3D();
     }
@@ -1882,9 +1917,9 @@ class Stage {
       const deployed = Boolean(questViewer && questViewer.inWorld);
       this.fpsControls.mouseLookLocked = deployed;
       this.fpsControls.walkKeysAtBench = deployed;
+      if (questViewer) this.fpsControls.exitPointerLock();
       if (questViewer && !deployed) {
         this.fpsControls.enabled = false;
-        this.fpsControls.exitPointerLock();
       } else {
         this.fpsControls.releaseKeys?.();
         this.fpsControls.enabled = tierManager.is3D();
@@ -2067,7 +2102,7 @@ class Stage {
       if (this.fpsControls) this.fpsControls.holdBase = false;
       // An assault (`learn/fight/`) has the view and the keys for as long as it lasts; the table waits as it was left.
       const fight = this.fight;
-      if (fight) { this.fpsControls?.releaseKeys?.(); this.fpsControls?.hidePrompt(); fight.update(delta, time); }
+      if (fight) { this.fpsControls?.releaseKeys?.(); this.fpsControls?.hidePrompt(); this.fpsControls?.exitPointerLock(); fight.update(delta, time); }
       else if (this.activeQuestViewer.inWorld && this.fpsControls && this.fpsControls.enabled) {
         this.fpsControls.update(delta);
         if (typeof this.activeQuestViewer.aimedInteraction === "function") this.syncAimPrompt();
@@ -2098,7 +2133,7 @@ class Stage {
       const learnWorld = this.activeWorld;
       // An opening scene (`mystery/director.js`) has the view: the walk is off, as on the voyage.
       if (this.director?.active) {
-        if (this.fpsControls) { this.fpsControls.enabled = false; this.fpsControls.hidePrompt(); }
+        if (this.fpsControls) { this.fpsControls.enabled = false; this.fpsControls.hidePrompt(); this.fpsControls.exitPointerLock(); }
         this.director.update(delta);
       } else if (this.fpsControls) {
         this.fpsControls.enabled = true;
@@ -2129,6 +2164,9 @@ class Stage {
       const scripted = Boolean(voyage && voyage.holdsCamera());
       if (this.fpsControls) {
         this.fpsControls.enabled = canMove && !scripted;
+        if (!this.fpsControls.enabled && this.fpsControls.isPointerLocked) {
+          this.fpsControls.exitPointerLock();
+        }
       }
       if (voyage) voyage.update(delta, time);
       // Disembarking finishes inside voyage.update(), switching mode to "world" and restoring the ship's

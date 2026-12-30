@@ -151,6 +151,41 @@ export function buildUnits(sample, kinds) {
       });
     }
   });
+  // Push apart overlapping multi-atom molecules so every molecule in a microscope dish reads clearly.
+  if (units.length > 1 && units.some(u => u.members.length > 1)) {
+    const boundOf = u => {
+      let maxR = 0.08;
+      for (const m of u.members) {
+        maxR = Math.max(maxR, (Math.hypot(m.ox, m.oy) + m.size) * PIECE_TO_SPREAD);
+      }
+      return maxR;
+    };
+    const radii = units.map(boundOf);
+    for (let it = 0; it < 24; it++) {
+      let moved = false;
+      for (let i = 0; i < units.length; i++) {
+        for (let j = i + 1; j < units.length; j++) {
+          const a = units[i]; const b = units[j];
+          const dx = b.x - a.x; const dy = b.y - a.y;
+          const d = Math.hypot(dx, dy) || 1e-4;
+          const need = (radii[i] + radii[j]) * 1.06;
+          if (d < need) {
+            const push = (need - d) * 0.5;
+            const ux = dx / d; const uy = dy / d;
+            a.x -= ux * push; a.y -= uy * push;
+            b.x += ux * push; b.y += uy * push;
+            moved = true;
+          }
+        }
+      }
+      for (const u of units) {
+        const r = Math.hypot(u.x, u.y);
+        if (r > 0.80) { u.x *= 0.80 / r; u.y *= 0.80 / r; }
+        u.tx = u.x; u.ty = u.y;
+      }
+      if (!moved) break;
+    }
+  }
   return units;
 }
 

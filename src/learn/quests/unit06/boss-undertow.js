@@ -111,7 +111,11 @@ export const STAGES = [
     return {
       id: 'p1-hold',
       title: 'Phase 1 · The Hold',
-      prompt: 'Three new sealed substances (not water): use the piston and tank to sort which is solid, liquid, and gas.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The Undertow combines every Mirrowen bench. Start with Bench 1: these three flasks hold substances other than water, so test how each behaves under the piston and inside the tank.'
+      },
+      prompt: 'Which sealed flask holds a solid, which holds a liquid, and which holds a gas?',
       widget,
       table: matterTable({ bounds: { w: 140, h: 76 }, recorder: { at: { x: 137.4, y: 45 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
       foes: UNDERTOW_FOE,
@@ -121,7 +125,7 @@ export const STAGES = [
         intent: 'The Undertow drags the quay in three flasks, each in a state of its own.'
       },
       hints: [
-        'Use the piston and the "Transfer" key on each flask, then drag it into a tray.',
+        'Use the piston and the "Transfer" button on each flask, then drag it into a tray.',
         'Compare what each flask did with what the flasks of water did on the first bench.',
         'A flask sorts by how its contents behave, whatever they are made of.'
       ],
@@ -134,7 +138,7 @@ export const STAGES = [
         const bad = P1_JARS.find(j => whereIs(t, j.id) !== j.tray);
         if (!bad) return { ok: true };
         const s = said(t.pieces[bad.id]);
-        return { ok: false, msg: `Flask ${bad.label} sits in the "${STATE_LABEL[whereIs(t, bad.id)]}" tray, and ${s ? `its contents ${s}` : 'it has not been transferred or compressed yet'}.` };
+        return { ok: false, msg: `Flask ${bad.label} sits in the "${STATE_LABEL[whereIs(t, bad.id)]}" tray, but ${s ? `its contents ${s}` : 'it has not been transferred or compressed yet'}.` };
       },
       reward: {
         log: 'Dry ice stayed a solid block, iodine pooled and argon spread.',
@@ -156,7 +160,21 @@ export const STAGES = [
     return {
       id: 'p2-siphons',
       title: 'Phase 2 · The Siphons',
-      prompt: 'Which liquid needs the least heat to separate a mole and which the most?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The probe tests only diethyl ether as a reference value. Use molecular formulas, polarity, and hydrogen-bonding groups from Bench 2 to rank all four liquids.',
+        parts: [
+          {
+            title: 'One Reference Reading',
+            body: 'This damaged probe can only measure diethyl ether directly. Use that reading as a starting point.'
+          },
+          {
+            title: 'Apply Bench 2',
+            body: 'Check each card\'s formula and look for $\\ce{O-H}$ groups that form hydrogen bonds, polar groups, and nonpolar parts to rank the four liquids from least heat to most.'
+          }
+        ]
+      },
+      prompt: 'Order all four liquids from the least heat needed to boil apart a mole to the most.',
       widget,
       table: matterTable({
         bounds: { w: 126, h: 72 },
@@ -185,7 +203,7 @@ export const STAGES = [
         const k = order.findIndex((id, i) => i > 0 && SUBSTANCES[subOf(order[i - 1])].grip > SUBSTANCES[subOf(id)].grip);
         if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
         const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
-        return { ok: false, msg: `${a.label} (${struct[subOf(a.id)]}) sits left of ${b.label} (${struct[subOf(b.id)]}), and ${a.label} holds its molecules more tightly than ${b.label}.` };
+        return { ok: false, msg: `${a.label} (${struct[subOf(a.id)]}) sits left of ${b.label} (${struct[subOf(b.id)]}); check which formula has an $\\ce{O-H}$ group and how polar each molecule is.` };
       },
       reward: {
         log: 'The lightest liquid held on hardest.',
@@ -202,6 +220,10 @@ export const STAGES = [
     return {
       id: 'p3-vent',
       title: 'Phase 3 · The Vent',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Return to Bench 3. Set Outside pressure to $45\\text{ kPa}$, plot ethanol\'s vapor pressure curve with "Settle", and find the temperature where it crosses the amber line.'
+      },
       prompt: `At what temperature does ethanol boil when the outside pressure is ${MOUNTAIN_KPA} kPa?`,
       entry: { id: 'bp', label: 'Ethanol boils at', unit: '°C' },
       widget,
@@ -213,7 +235,7 @@ export const STAGES = [
         intent: 'The Undertow\'s vent opens onto a ridge where the air presses only lightly.'
       },
       hints: [
-        'Use the ethanol card, the Heater and Outside dials, the "Settle" key and the number field.',
+        'Use the ethanol card, the Heater and Outside dials, the "Settle" button and the number field.',
         'Compare the line of readings on the plot with the amber line for the outside pressure.',
         'Read the temperature where the plotted line meets the amber line, between two heater steps, and type it.'
       ],
@@ -222,7 +244,7 @@ export const STAGES = [
         const v = entryNumber(t, 'bp');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type your answer in the field at the bottom.' };
         if (Math.abs(v - P3_BP) <= P3_TOL) return { ok: true };
-        return { ok: false, msg: `At ${fixed(v, 0)} °C the flask's pressure is ${fixed(vaporPressure('ethanol', v), 1)} kPa, and the outside pressure is ${MOUNTAIN_KPA} kPa.` };
+        return { ok: false, msg: `At ${fixed(v, 0)} °C the flask's pressure is ${fixed(vaporPressure('ethanol', v), 1)} kPa, while the outside pressure is ${MOUNTAIN_KPA} kPa.` };
       },
       reward: {
         log: 'Ethanol reached the outside pressure well below its usual boiling point.',
@@ -241,6 +263,10 @@ export const STAGES = [
     return {
       id: 'p4-melt',
       title: 'Phase 4 · The Melt',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Combine Bench 5\'s two rules: melting uses $q = n \\Delta H_{\\text{fus}}$ and warming liquid water uses $q = m c \\Delta T$. Add both stretches in kilojoules.'
+      },
       prompt: 'How much heat melts 54.0 g of ice at 0 °C and warms the water to 100 °C, in kilojoules?',
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
       widget,
@@ -267,12 +293,24 @@ export const STAGES = [
         const v = entryNumber(state.table, 'kj');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the heat in kilojoules.' };
         if (Math.abs(v - P4_KJ) <= 0.5) return { ok: true };
-        return { ok: false, msg: `${fixed(v, 1)} kJ does not match the line the recorder drew for 54.0 g, which it took to ${fixed(P4_G * PHASE_WATER.cLiquid * 100 / 1000, 1)} kJ for the slope alone.` };
+        if (v > 1000) return { ok: false, msg: `${fixed(v, 0)} is in joules, not kilojoules.` };
+        if (Math.abs(v - 22.6) <= 0.5) return { ok: false, msg: `${fixed(v, 1)} kJ only warms the liquid water to 100 °C; remember the ice at 0 °C must melt first.` };
+        if (Math.abs(v - 18.0) <= 0.5) return { ok: false, msg: `${fixed(v, 1)} kJ only melts the ice at 0 °C; remember the water must also warm to 100 °C.` };
+        return { ok: false, msg: `${fixed(v, 1)} kJ does not match the total heat needed to both melt 54.0 g of ice at 0 °C and warm the water to 100 °C.` };
       },
       reward: {
-        log: 'The ice armour took about 40.6 kJ to melt and warm.',
-        title: 'The Armour Melts',
-        body: 'Melting 3.00 mol of ice takes 18.0 kJ and warming 54.0 g of water by 100 °C takes 22.6 kJ more: a level stretch of $n \\Delta H$ and a slope of $m c \\Delta T$, 40.6 kJ together.'
+        log: 'The ice armor took about 40.6 kJ to melt and warm.',
+        title: 'The Armor Melts',
+        body: 'Melting 3.00 mol of ice takes 18.0 kJ and warming 54.0 g of water by 100 °C takes 22.6 kJ more: a level stretch of $n \\Delta H$ and a slope of $m c \\Delta T$, 40.6 kJ together.',
+        math: {
+          find: 'the heat to melt $54.0\\text{ g}$ of ice at $0\\,^\\circ\\text{C}$ and warm the water to $100\\,^\\circ\\text{C}$',
+          steps: [
+            { tex: 'n = \\frac{\\hl{54.0\\text{ g}}}{\\hl{18.0\\text{ g/mol}}} = \\hl{3.00\\text{ mol}}', say: 'Convert grams of water to moles.' },
+            { tex: 'q_{\\text{melt}} = (\\hl{3.00\\text{ mol}})(\\hl{6.01\\text{ kJ/mol}}) = \\hl{18.0\\text{ kJ}}', say: 'Find the heat for the flat melting stretch.' },
+            { tex: 'q_{\\text{warm}} = (\\hl{54.0\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})(\\hl{100\\,^\\circ\\text{C}}) = 22{,}594\\text{ J} = \\hl{22.6\\text{ kJ}}', say: 'Find the heat for the warming slope, then divide by 1000 to convert to kilojoules.' },
+            { tex: 'q_{\\text{total}} = \\hl{18.0} + \\hl{22.6} = \\hl{40.6\\text{ kJ}}', say: 'Add both stretches together.' }
+          ]
+        }
       }
     };
   })(),
@@ -284,6 +322,10 @@ export const STAGES = [
     return {
       id: 'p5-dose',
       title: 'Phase 5 · Dilution',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Return to Bench 6\'s dilution rule, $M_1 V_1 = M_2 V_2$. Test stock volumes on the dial to find one step below and one above the target molarity, then solve for the exact volume.'
+      },
       prompt: `How many mL of ${P5.stockM.toFixed(2)} M stock, topped up to ${P5.flask} mL, make a ${P5.wantM.toFixed(3)} M solution?`,
       entry: { id: 'ml', label: 'Stock needed', unit: 'mL' },
       widget,
@@ -312,12 +354,19 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type your answer in the field at the bottom.' };
         if (Math.abs(v - P5_ML) <= 0.5) return { ok: true };
         if (v > P5.flask) return { ok: false, msg: `${v} mL is more than the ${P5.flask} mL flask holds.` };
-        return { ok: false, msg: `${v} mL of ${P5.stockM.toFixed(2)} M stock in ${P5.flask} mL makes ${fixed(dilute(P5.stockM, v, P5.flask), 3)} M, and the plate target is ${P5.wantM.toFixed(3)} M.` };
+        return { ok: false, msg: `${v} mL of ${P5.stockM.toFixed(2)} M stock in ${P5.flask} mL makes ${fixed(dilute(P5.stockM, v, P5.flask), 3)} M, and the target molarity is ${P5.wantM.toFixed(3)} M.` };
       },
       reward: {
         log: '50.0 mL of 1.50 M stock, topped up to 250 mL, is 0.300 M.',
         title: 'The Undertow Thins',
-        body: 'Water changes the litres the moles share, not the moles: 50.0 mL of 1.50 M stock topped up to 250 mL is 0.300 M, and the crawler\'s brine is too weak to hold the ice.',
+        body: 'Water changes the liters the moles share, not the moles: 50.0 mL of 1.50 M stock topped up to 250 mL is 0.300 M, and the brine (salty water) is too weak to hold the ice.',
+        math: {
+          find: 'the volume of $1.50\\text{ M}$ stock needed to make $250\\text{ mL}$ of $0.300\\text{ M}$ solution',
+          steps: [
+            { tex: 'M_1 V_1 = M_2 V_2', say: 'Diluting keeps solute moles equal.' },
+            { tex: 'V_1 = \\frac{(\\hl{0.300\\text{ M}})(\\hl{250\\text{ mL}})}{\\hl{1.50\\text{ M}}} = \\hl{50.0\\text{ mL}}', say: 'Solve for the volume of stock solution needed.' }
+          ]
+        },
         last: true
       }
     };
@@ -334,7 +383,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'The Freeze',
-      body: 'The Undertow held the harbour with the attractions between molecules: states told by how a flask behaves, attractions ranked by heat, boiling set by the pressure outside, heat counted stretch by stretch, and brine diluted by the litre.'
+      body: 'The Undertow held the harbor with the attractions between molecules: states told by how a flask behaves, attractions ranked by heat, boiling set by the pressure outside, heat counted stretch by stretch, and brine diluted by the liter.'
     }
   ]
 };

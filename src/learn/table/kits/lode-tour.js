@@ -10,10 +10,10 @@ const FIXTURES = {
   'lode:dshell': {
     title: 'Energy ladder', dials: false,
     text: f => (f.props?.mode === 'remove'
-      ? (f.noRun ? 'Tap an orbital box to remove electrons until the ion reaches the target charge.' : 'Tap an orbital box to remove electrons, then press "Test Energy" to check.')
+      ? (f.noRun ? 'Tap or drag electron arrows off the orbital boxes until the ion reaches the target charge.' : 'Tap or drag electron arrows between boxes (or drag off to remove), then press "Test Energy" to check.')
       : f.props?.mode === 'show'
         ? 'Drop an element card on the square beside the ladder to see its orbitals.'
-        : (f.noRun ? 'Each arrow is one electron; two in one box point opposite ways. Tap a box to add or remove one.' : 'Each arrow is one electron; two in one box point opposite ways. Tap a box to add or remove one, then press "Test Energy".'))
+        : (f.noRun ? 'Each arrow is one electron; two in one box point opposite ways. Tap a box or drag arrows between boxes.' : 'Each arrow is one electron; two in one box point opposite ways. Tap a box or drag arrows between boxes, then press "Test Energy".'))
   },
   'lode:iestrip': {
     title: 'Ionization strip', dials: false,
@@ -65,7 +65,7 @@ const FIXTURES = {
     text: f => {
       const m = f.props?.mode;
       if (m === 'ruler') return 'Tap the color bar whose photon energy matches the dashed gap line.';
-      if (m === 'build') return 'Each arrow is one electron. Tap orbital boxes to place electrons, then press "Test Energy".';
+      if (m === 'build') return 'Each arrow is one electron. Tap orbital boxes or drag arrows between boxes to place electrons, then press "Test Energy".';
       if (m === 'fill') {
         if (f.props?.fromSlot) return 'Put a vial on the magnet balance, then press "Fill Lowest" to see how its ion\'s d electrons arrange themselves.';
         const set = [f.props?.countDial ? 'set the number of d electrons' : '', f.props?.gapDial ? 'pick a gap' : ''].filter(Boolean).join(' and ');

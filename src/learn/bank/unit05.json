@@ -50,23 +50,23 @@
     {
       "id": "q1-flow#2",
       "quest": "q1-flow",
-      "question": "On an energy diagram for an exothermic reaction, how do the levels of the products and the reactants compare?",
+      "question": "A tiny welding spark at $1200^\\circ\\text{C}$ and a large tank of water at $40^\\circ\\text{C}$ each touch a cold block of ice. Which melts more ice?",
       "options": [
         {
           "id": "a",
-          "label": "The products sit lower, because the system released energy"
+          "label": "The tank of water, because it holds far more particles and transfers more total energy"
         },
         {
           "id": "b",
-          "label": "The products sit higher, because the bath warmed up"
+          "label": "The welding spark, because its temperature is higher"
         },
         {
           "id": "c",
-          "label": "The two levels sit at the same height"
+          "label": "Both melt the exact same amount of ice"
         }
       ],
       "answer": "a",
-      "explanation": "The energy released to warm the bath comes from the system dropping to a lower level."
+      "explanation": "Temperature measures average particle speed, not total energy. The larger tank holds far more particles, so it transfers much more heat before cooling to $0^\\circ\\text{C}$."
     },
     {
       "id": "q1-flow#3",
@@ -146,7 +146,7 @@
         },
         {
           "id": "b",
-          "label": "Aluminium, because its specific heat capacity is larger"
+          "label": "Aluminum, because its specific heat capacity is larger"
         },
         {
           "id": "c",
@@ -1071,70 +1071,92 @@
         "id": "q1-flow#w",
         "quest": "q1-flow",
         "title": "A Hot Block Meets a Cold One",
-        "setup": "100 g of water at $80^\\circ\\text{C}$ is mixed with 100 g of water at $20^\\circ\\text{C}$ in an insulated calorimeter. (c = 4.18 $\\text{J}/(\\text{g}\\cdot\\text{K})$.) Find the final temperature.",
+        "setup": "Two identical iron blocks start at $80^\\circ\\text{C}$ and $20^\\circ\\text{C}$ and are placed in contact with no heat escaping. Then a $100\\text{ g}$ hot block meets a $200\\text{ g}$ cold block of the same iron.",
         "steps": [
           {
-            "say": "By symmetry, what final temperature do equal masses of the same liquid reach?",
+            "say": "When equal masses of the same metal touch at $80^\\circ\\text{C}$ and $20^\\circ\\text{C}$, what final temperature do they reach?",
             "kind": "number",
             "answer": 50,
             "calc": "(80+20)/2",
             "unit": "$^\\circ\\text{C}$",
-            "hint": "Equal masses change by equal amounts.",
-            "explain": "Equal masses meet halfway: $\\frac{80 + 20}{2}$ = $50^\\circ\\text{C}$."
+            "hint": "Equal masses change temperature by equal amounts.",
+            "explain": "Equal masses meet halfway: $\\frac{80 + 20}{2} = 50^\\circ\\text{C}$."
           },
           {
-            "say": "How much heat does the hot water give out cooling to that temperature?",
-            "kind": "number",
-            "answer": 12540,
-            "calc": "100*4.18*30",
-            "unit": "J",
-            "tol": 0.01,
-            "hint": "q = m × c × $\\Delta T$, with $\\Delta T$ the fall in temperature.",
-            "explain": "q = $100 \\times 4.18 \\times 30$ = 12 540 J."
+            "say": "Which way did heat flow between the two blocks?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "From the $80^\\circ\\text{C}$ block to the $20^\\circ\\text{C}$ block until both reached $50^\\circ\\text{C}$"
+              },
+              {
+                "id": "b",
+                "label": "From the $20^\\circ\\text{C}$ block to the $80^\\circ\\text{C}$ block"
+              },
+              {
+                "id": "c",
+                "label": "No heat flowed between them"
+              }
+            ],
+            "answer": "a",
+            "hint": "Heat always flows from hotter to colder.",
+            "explain": "Energy flows as heat from the hotter object to the colder one until both reach thermal equilibrium."
           },
           {
-            "say": "How much heat does the cold water take in?",
-            "kind": "number",
-            "answer": 12540,
-            "calc": "100*4.18*30",
-            "unit": "J",
-            "tol": 0.01,
-            "hint": "Heat lost by one equals heat gained by the other.",
-            "explain": "q = $100 \\times 4.18 \\times 30$ = 12 540 J. The two agree, so no heat was lost to the surroundings."
-          },
-          {
-            "say": "Now the calorimeter holds 200 g of cold water at $20^\\circ\\text{C}$. Heat lost by the 100 g hot water equals heat gained by the cold water, so 100(80 − T) = 200(T − 20). What is T?",
+            "say": "Now the $100\\text{ g}$ hot block at $80^\\circ\\text{C}$ touches a $200\\text{ g}$ cold block at $20^\\circ\\text{C}$, so $100(80 - T) = 200(T - 20)$. What is $T$?",
             "kind": "number",
             "answer": 40,
             "calc": "(100*80+200*20)/300",
             "unit": "$^\\circ\\text{C}$",
             "tol": 0.01,
-            "hint": "Collect T on one side: 8000 + 4000 = 300 T.",
-            "explain": "8000 + 4000 = 300 T, so T = $40^\\circ\\text{C}$. The larger mass moves less."
+            "hint": "Collect $T$ on one side: $8{,}000 + 4{,}000 = 300 T$.",
+            "explain": "$8{,}000 + 4{,}000 = 300 T$, so $T = 40^\\circ\\text{C}$. The larger mass changes temperature by half as much."
           },
           {
-            "say": "Why does the larger mass change temperature by less?",
+            "say": "Why does the larger block change temperature by less?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "The same heat is spread over more mass"
+                "label": "The same heat is shared among more particles"
               },
               {
                 "id": "b",
-                "label": "Water at $20^\\circ\\text{C}$ holds less heat"
+                "label": "Cold iron cannot absorb heat"
               },
               {
                 "id": "c",
-                "label": "Heat is lost to the calorimeter"
+                "label": "Heat only flows in one direction for equal masses"
               }
             ],
             "answer": "a",
-            "hint": "q = m × c × $\\Delta T$, with q fixed.",
-            "explain": "For the same q, a larger m means a smaller $\\Delta T$."
+            "hint": "Compare how many particles share the transferred energy.",
+            "explain": "Twice the mass means twice as many particles share the same transferred energy, so each changes speed by half as much."
+          },
+          {
+            "say": "A process inside a dashed boundary causes the surrounding water bath to cool from $22^\\circ\\text{C}$ to $18^\\circ\\text{C}$. Which word describes it?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Endothermic"
+              },
+              {
+                "id": "b",
+                "label": "Exothermic"
+              },
+              {
+                "id": "c",
+                "label": "Thermal equilibrium"
+              }
+            ],
+            "answer": "a",
+            "hint": "If the bath cooled, did heat enter or leave the system?",
+            "explain": "The bath lost heat to the system inside the boundary, so the process absorbed heat and is endothermic."
           }
         ],
-        "finish": "Heat left the hot water and entered the cold water in equal amounts, so the final temperature lies halfway for equal masses."
+        "finish": "Heat flows from hotter to colder until thermal equilibrium, larger masses change temperature by less, and a cooling bath signals an endothermic system."
       }
     },
     "q2-calorimetry": {
@@ -1162,7 +1184,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "q = mc$\\Delta T$ = 100 x 0.90 x 50 = 4500 J."
+          "explanation": "$q = m c \\Delta T = 100 \\times 0.90 \\times 50 = 4{,}500\\text{ J}$."
         },
         {
           "id": "q2-calorimetry#b2",
@@ -1213,7 +1235,7 @@
             "unit": "J",
             "tol": 0.005,
             "hint": "q = mc$\\Delta T$ for the water.",
-            "explain": "q = 100.0 x 4.184 x 3.5 = 1464 J."
+            "explain": "$q = 100.0 \\times 4.184 \\times 3.5 = 1{,}464\\text{ J}$."
           },
           {
             "say": "By how much does the metal cool?",
@@ -1269,7 +1291,7 @@
               },
               {
                 "id": "b",
-                "label": "Aluminium, 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
+                "label": "Aluminum, 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
               },
               {
                 "id": "c",
@@ -1313,7 +1335,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Heat scales with the amount reacting: 0.50 x 890 = 445 kJ."
+          "explanation": "Heat scales with the amount reacting: $0.50 \\times 890 = 445\\text{ kJ}$."
         },
         {
           "id": "q3-enthalpy#b2",
@@ -1364,7 +1386,7 @@
             "unit": "J",
             "tol": 0.005,
             "hint": "q = mc$\\Delta T$ for the solution.",
-            "explain": "q = 100.0 x 4.184 x 5.3 = 2218 J."
+            "explain": "$q = 100.0 \\times 4.184 \\times 5.3 = 2{,}218\\text{ J}$."
           },
           {
             "say": "The solution warmed. What does that say about dissolving?",
@@ -1409,7 +1431,7 @@
             "unit": "kJ",
             "tol": 0.005,
             "hint": "Heat released scales with moles.",
-            "explain": "44.35 x 0.200 = 8.87 kJ."
+            "explain": "$44.35 \\times 0.200 = 8.87\\text{ kJ}$."
           }
         ],
         "finish": "Temperature change gives heat, heat divided by moles gives $\\Delta H$ per mole, and the direction of the change gives its sign."
@@ -1533,7 +1555,7 @@
             "calc": "124*2.5",
             "unit": "kJ",
             "hint": "Multiply the heat per mole by the moles.",
-            "explain": "124 x 2.5 = 310 kJ."
+            "explain": "$124 \\times 2.5 = 310\\text{ kJ}$."
           }
         ],
         "finish": "Add up the bonds broken, subtract the bonds formed, and keep only the bonds that change."
@@ -1564,7 +1586,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Reversing flips the sign and tripling multiplies by three: +100 x 3 = +300 kJ."
+          "explanation": "Reversing flips the sign and tripling multiplies by three: $+100 \\times 3 = +300\\text{ kJ}$."
         },
         {
           "id": "q5-hess#b2",
@@ -1694,7 +1716,7 @@
         {
           "id": "q6-entropy#b2",
           "quest": "q6-entropy",
-          "question": "Which has the larger standard entropy per mole at 298 K: $\\ce{CO2(g)}$ or $\\ce{CH4(g)}$?",
+          "question": "Which has the larger standard entropy per mole at 298 K: $\\ce{C3H8(g)}$ or $\\ce{CH4(g)}$?",
           "options": [
             {
               "id": "a",
@@ -1706,7 +1728,7 @@
             },
             {
               "id": "c",
-              "label": "$\\ce{CO2(g)}$"
+              "label": "$\\ce{C3H8(g)}$"
             },
             {
               "id": "d",
@@ -1714,31 +1736,52 @@
             }
           ],
           "answer": "c",
-          "explanation": "$\\ce{CO2}$ has three atoms and more ways to vibrate and rotate, so it has more arrangements. Its $S^\\circ$ is 213.8 against 186.3 $\\text{J}/(\\text{mol}\\cdot\\text{K})$."
+          "explanation": "Propane ($\\ce{C3H8}$, 11 atoms) has more atoms and bonds than methane ($\\ce{CH4}$, 5 atoms), so it can vibrate and rotate in more ways. Its $S^\\circ$ is $270.3$ against $186.3\\text{ J/(mol}\\cdot\\text{K)}$."
         }
       ],
       "worked": {
         "id": "q6-entropy#w",
         "quest": "q6-entropy",
-        "title": "Is Burning Hydrogen Allowed by Entropy?",
-        "setup": "For $\\ce{2 H2(g) + O2(g) -> 2 H2O(g)}$, $\\Delta H$ = -483.6 kJ. Standard entropies in $\\text{J}/(\\text{mol}\\cdot\\text{K})$: $\\ce{H2}$ 130.7, $\\ce{O2}$ 205.2, $\\ce{H2O(g)}$ 188.8. Show that the total entropy rises at 298 K.",
+        "title": "Standard Entropy of Forming Ammonia",
+        "setup": "For $\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$, standard entropies at $298\\text{ K}$ in $\\text{J/(mol}\\cdot\\text{K)}$ are $\\ce{N2}$ $191.6$, $\\ce{H2}$ $130.7$, and $\\ce{NH3}$ $192.8$. Find $\\Delta S^\\circ$ for the reaction.",
         "steps": [
           {
-            "say": "What is $\\Delta S$ of the reaction system?",
+            "say": "What is the total standard entropy of the reactants?",
             "kind": "number",
-            "answer": -89,
-            "calc": "2*188.8-(2*130.7+205.2)",
-            "unit": "J/K",
-            "hint": "Entropy of products minus entropy of reactants, using the coefficients.",
-            "explain": "$\\Delta S$ = 2(188.8) - [2(130.7) + 205.2] = 377.6 - 466.6 = -89.0 J/K."
+            "answer": 583.7,
+            "calc": "191.6+3*130.7",
+            "unit": "$\\text{J/(mol}\\cdot\\text{K)}$",
+            "tol": 0.01,
+            "hint": "Add 1 mol of $\\ce{N2}$ and 3 mol of $\\ce{H2}$.",
+            "explain": "$191.6 + 3(130.7) = 583.7\\text{ J/(mol}\\cdot\\text{K)}$."
           },
           {
-            "say": "Why is that sign expected?",
+            "say": "What is the total standard entropy of the products?",
+            "kind": "number",
+            "answer": 385.6,
+            "calc": "2*192.8",
+            "unit": "$\\text{J/(mol}\\cdot\\text{K)}$",
+            "tol": 0.01,
+            "hint": "Multiply $\\ce{NH3}$'s standard entropy by its coefficient.",
+            "explain": "$2(192.8) = 385.6\\text{ J/(mol}\\cdot\\text{K)}$."
+          },
+          {
+            "say": "Using $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$, what is $\\Delta S^\\circ$?",
+            "kind": "number",
+            "answer": -198.1,
+            "calc": "385.6-583.7",
+            "unit": "$\\text{J/(mol}\\cdot\\text{K)}$",
+            "tol": 0.01,
+            "hint": "Subtract the reactant total from the product total.",
+            "explain": "$385.6 - 583.7 = -198.1\\text{ J/(mol}\\cdot\\text{K)}$."
+          },
+          {
+            "say": "Why is the negative sign expected?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "Three moles of gas become two"
+                "label": "Four moles of gas become two moles of gas"
               },
               {
                 "id": "b",
@@ -1746,64 +1789,44 @@
               },
               {
                 "id": "c",
-                "label": "The reaction absorbs heat"
+                "label": "Pure elements have zero entropy at 298 K"
               },
               {
                 "id": "d",
-                "label": "Water has fewer atoms than hydrogen"
+                "label": "The reaction takes place at 0 K"
               }
             ],
             "answer": "a",
-            "hint": "Count the moles of gas on each side.",
-            "explain": "Fewer gas particles mean fewer arrangements, so the system entropy falls."
+            "hint": "Count the moles of gas on each side of the arrow.",
+            "explain": "Going from 4 mol of gas to 2 mol leaves fewer arrangements for the particles, so entropy decreases."
           },
           {
-            "say": "What is the entropy change of the surroundings, $\\Delta S$ = -$\\frac{\\Delta H}{T}$, in J/K?",
-            "kind": "number",
-            "answer": 1623,
-            "calc": "483600/298",
-            "unit": "J/K",
-            "tol": 0.005,
-            "hint": "Convert $\\Delta H$ to joules first: -483.6 kJ is -483 600 J.",
-            "explain": "Heat released raises the entropy of the surroundings: 483 $\\frac{600}{298}$ = 1623 J/K."
-          },
-          {
-            "say": "What is the total entropy change of system plus surroundings?",
-            "kind": "number",
-            "answer": 1534,
-            "calc": "1623-89",
-            "unit": "J/K",
-            "tol": 0.005,
-            "hint": "Add the two changes.",
-            "explain": "-89 + 1623 = 1534 J/K."
-          },
-          {
-            "say": "What does the sign of the total tell you?",
+            "say": "Why are the $S^\\circ$ values of pure elements like $\\ce{N2(g)}$ and $\\ce{H2(g)}$ not zero at 298 K?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "The reaction is spontaneous"
+                "label": "Entropy is only zero for a perfect crystal at 0 K, so warm elements have $S^\\circ > 0$"
               },
               {
                 "id": "b",
-                "label": "The reaction cannot happen"
+                "label": "Elements can never have zero entropy at any temperature"
               },
               {
                 "id": "c",
-                "label": "The reaction is at equilibrium"
+                "label": "Entropy is measured relative to liquid water"
               },
               {
                 "id": "d",
-                "label": "The reaction is fast"
+                "label": "Gases always have negative entropy"
               }
             ],
             "answer": "a",
-            "hint": "A process is spontaneous when the total entropy rises.",
-            "explain": "The total is positive, so the reaction is spontaneous even though the system entropy falls."
+            "hint": "Recall the third law of thermodynamics.",
+            "explain": "By the third law, $S = 0$ at 0 K. At 298 K, particles move and occupy many energy levels, so $S^\\circ > 0$."
           }
         ],
-        "finish": "A system can lose entropy if it passes enough heat to the surroundings. The total entropy change determines spontaneity."
+        "finish": "Multiply each standard entropy by its coefficient, subtract reactants from products, and remember that pure elements still have $S^\\circ > 0$ at 298 K."
       }
     },
     "q7-gibbs": {
@@ -1831,7 +1854,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "$\\Delta G$ = $\\Delta H$ - T$\\Delta S$ is zero when T = 30 $\\frac{000}{100}$ = 300 K. Above that the -T$\\Delta S$ term wins and $\\Delta G$ is negative."
+          "explanation": "$\\Delta G = \\Delta H - T\\Delta S$ is zero when $T = \\frac{30{,}000}{100} = 300\\text{ K}$. Above that the $-T\\Delta S$ term wins and $\\Delta G$ is negative."
         },
         {
           "id": "q7-gibbs#b2",
@@ -1883,7 +1906,7 @@
             "unit": "kJ",
             "tol": 0.005,
             "hint": "Multiply T by $\\Delta S$.",
-            "explain": "298 x (-0.1981) = -59.03 kJ."
+            "explain": "$298 \\times (-0.1981) = -59.03\\text{ kJ}$."
           },
           {
             "say": "What is $\\Delta G$ at 298 K?",
@@ -2026,7 +2049,7 @@
             "unit": "$^\\circ\\text{C}$",
             "tol": 0.005,
             "hint": "q = mc$\\Delta T$, solved for $\\Delta T$, with q in joules.",
-            "explain": "$\\Delta T$ = 25 $\\frac{700}{1000 \\times 4.184}$ = $6.1^\\circ\\text{C}$."
+            "explain": "$\\Delta T = \\frac{25{,}700}{1{,}000 \\times 4.184} = 6.1^\\circ\\text{C}$."
           },
           {
             "say": "What is $\\Delta G$ at 298 K?",

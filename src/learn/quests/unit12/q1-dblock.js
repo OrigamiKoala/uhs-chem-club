@@ -220,7 +220,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const L = dshellFixture('ladder', { x: 82, y: 29 }, { mode: 'remove', load: true, title: 'Ladder', w: 80, h: 52, slotAt: { x: 31, y: 40 } });
+    const L = dshellFixture('ladder', { x: 81, y: 29 }, { mode: 'remove', load: true, title: 'Ladder', w: 82, h: 52, slotAt: { x: 19, y: 40 } });
+    L.slot.label = 'Sample metal';
     return {
       id: 's6-drum',
       title: 'The Sealed Sample',
@@ -230,20 +231,20 @@ export const STAGES = [
         pieces: ['Mn', 'Fe', 'Co', 'Ni'].map((el, i) => elemCard(`el-${el}`, el, { x: 26 + i * 24, y: 64 })),
         fixtures: [
           L.fixture,
-          plaqueFixture('drum', 'The sealed sample', { x: 21, y: 15 }, ['Charge $+3$', 'Five $3d$ electrons'], { w: 38 })
+          plaqueFixture('drum', 'The sealed sample', { x: 19, y: 15 }, ['Charge $+3$', 'Five $3d$ electrons'], { w: 34 })
         ],
-        zones: { slots: [L.slot, { id: 'answer', label: 'Sample metal', at: { x: 11, y: 40 }, size: { w: 18, h: 14 } }] }
+        zones: { slots: [L.slot] }
       }, { w: 124, h: 74 }),
       hints: [
-        'Place each metal card on the square at left, then remove three electrons.',
+        'Place each metal card on the sample slot, then remove three electrons.',
         'Compare how many 3d electrons remain with the five listed on the sample card.',
-        'Work backward from the ion: give back the three lost electrons in the order the atom would hold them.'
+        'Work backward from the ion: leave the matching metal card in the slot.'
       ],
       check(state) {
-        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
+        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ladder.card');
         if (!card) return { ok: false, notYet: true, msg: 'Place a metal card in the sample slot.' };
         if (card.props.el === 'Fe') return { ok: true };
-        return { ok: false, msg: `Place ${ELEMENTS[card.props.el].name} on the square at left, remove three electrons, and count how many stay in 3d.` };
+        return { ok: false, msg: `With ${ELEMENTS[card.props.el].name} in the slot, remove three electrons and count how many stay in 3d.` };
       },
       reward: {
         log: 'The sample holds $\\ce{Fe^{3+}}$.',
@@ -270,7 +271,7 @@ export const SOLUTIONS = [
   [put('g-3d', 'slot:guess')],
   [box(0, 0), { run: 'ladder' }],
   [box(0, 0), box(1, 1)],
-  [put('el-Fe', 'slot:ladder.card'), box(0, 0), box(1, 1), put('el-Fe', 'slot:answer')]
+  [put('el-Fe', 'slot:ladder.card'), box(0, 0), box(1, 1)]
 ];
 
 export const MISSES = [
@@ -279,7 +280,7 @@ export const MISSES = [
   [],
   [box(1, 1), box(2, 0), { run: 'ladder' }],
   [box(0, 1), box(1, 1), box(2, 0)],
-  [put('el-Mn', 'slot:answer')]
+  [put('el-Mn', 'slot:ladder.card')]
 ];
 
 function blankState() { return {}; }

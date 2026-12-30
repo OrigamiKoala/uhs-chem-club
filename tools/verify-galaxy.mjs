@@ -131,6 +131,19 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
       }
     }
   }
+  // 3D terminal overlay size (538x330): every world name must stay visible regardless of which world is selected.
+  {
+    const w = 538; const h = 330;
+    const view = { k: G.fitScale(w, h), cx: G.GALAXY_W / 2, cy: G.GALAXY_H / 2 };
+    let missing = [];
+    for (const sel of [nodes[0].id, nodes[5].id, nodes[13].id]) {
+      const ctx = makeCtx(w, h);
+      G.drawGalaxy(ctx, { nodes, lanes, view, w, h, time: 0, animate: false, selectedId: sel });
+      const miss = nodes.filter(n => !ctx.stats.text.includes(n.name.toUpperCase())).map(n => n.name);
+      if (miss.length) missing.push(`${sel}: ${miss.join(', ')}`);
+    }
+    missing.length === 0 ? ok('3D terminal (538x330) prints all 14 world names regardless of selection') : fail(`names dropped at 538x330: ${missing.join(' | ')}`);
+  }
 }
 
 /* ---- sizing & CSS aspect-ratio guard ---- */

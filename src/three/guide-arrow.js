@@ -69,7 +69,8 @@ export class GuideArrow {
     this.back.position.z = -0.18;
     this.pivot = new THREE.Group();
     this.pivot.add(this.front, this.back);
-    this.pivot.rotation.x = -0.55;   // raised toward a standing eye
+    // Keep the chevron level so it points straight ahead along the route.
+    this.pivot.rotation.x = 0;
     this.group.add(this.pivot);
     this.group.visible = false;
     this.group.renderOrder = 2;

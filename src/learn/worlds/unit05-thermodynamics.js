@@ -40,7 +40,7 @@ export const UNIT_05 = {
       title: 'Calorimetry',
       line: 'Measure heat with a water bath: specific heat capacity, reaction heat, melting, and boiling.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit05/q2-calorimetry.js')
     },
@@ -85,7 +85,7 @@ export const UNIT_05 = {
       title: 'Free Energy',
       line: 'Combine heat and entropy as free energy to predict when a change happens on its own.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit05/q7-gibbs.js')
     },

@@ -33,7 +33,7 @@ const SCENES = {
   'spread-d6'(ctx, f, F, t) {
     const n = Math.min(6, Math.floor((t % 9) / 1.2));
     const occ = fillLevel(5, n);
-    const k = Math.min(1.6, Math.max(1, f.size.w / 62));
+    const k = Math.min(1.6, Math.max(0.5, f.size.w / 62));
     const bw = 7 * k; const gap = 2 * k; const bh = 6 * k;
     const x0 = (f.size.w - (5 * bw + 4 * gap)) / 2;
     const y0 = (f.size.h - bh) / 2;
@@ -57,7 +57,7 @@ const SCENES = {
   /** Two hydrogen atoms meet: each brings one electron, in its own colour, and the pair between them is the bond. */
   'h2-bond'(ctx, f, F, t) {
     const p = Math.min(1, (t % 6) / 2.6);
-    const k = Math.min(1.5, Math.max(1, f.size.h / 30));
+    const k = Math.min(1.5, Math.max(0.5, f.size.h / 30));
     const cy = F.y(f.size.h / 2 + 1.5); const gap = (16 - 9 * p) * k;
     const ax = F.x(f.size.w / 2 - gap); const bx = F.x(f.size.w / 2 + gap);
     if (p > 0.85) { ctx.strokeStyle = C.steel; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ax, cy); ctx.lineTo(bx, cy); ctx.stroke(); ctx.lineWidth = 1; }
@@ -89,7 +89,7 @@ const SCENES = {
     const n = Math.min(8, Math.floor((t % 11) / 1.1));
     const s = Math.min(2, n); const d = Math.max(0, n - 2);
     const occ = [s, ...fillLevel(5, d)];
-    const k = Math.min(1.55, Math.max(1, Math.min(f.size.w / 62, f.size.h / 30)));
+    const k = Math.min(1.55, Math.max(0.5, Math.min(f.size.w / 62, f.size.h / 30)));
     const bw = 6.5 * k; const gap = 1.6 * k; const bh = 5.4 * k;
     const x0 = (f.size.w - (5 * bw + 4 * gap)) / 2 + 2 * k;
     const y3d = f.size.h * 0.32 - bh / 2;
@@ -103,7 +103,7 @@ const SCENES = {
 
   /** The ladder split by a wide gap, empty, with six electrons waiting beside it: where they go is the question, so none goes in. */
   'd6-split'(ctx, f, F, t) {
-    const k = Math.min(1.55, Math.max(1, Math.min(f.size.w / 62, f.size.h / 30)));
+    const k = Math.min(1.55, Math.max(0.5, Math.min(f.size.w / 62, f.size.h / 30)));
     const bw = 6.5 * k; const gap = 1.6 * k; const bh = 5.4 * k;
     const x0 = f.size.w * 0.16;
     const yLow = f.size.h - bh - 5; const yUp = 8.5;

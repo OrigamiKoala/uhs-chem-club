@@ -23,18 +23,18 @@ addTourText({
     return Object.keys(t?.pieces || {}).length ? `Drop a sample into the ${name} and watch the water temperature change.` : `Read the thermometer on the ${name} to see how much the water warmed.`;
   }),
   'heat:lattice': T('Particles in the blocks', 'Each box shows the particles in the block above. Hotter particles vibrate faster.'),
-  'heat:rxn': T('Reaction view', 'Molecules collide, old bonds break, and new bonds snap together.'),
+  'heat:rxn': T('Reaction view', 'Shows the molecules in the reaction rearranging.'),
   'heat:curve': T('Heating curve', 'Slide the Burner dial to warm, melt, and boil the sample.'),
   'heat:lead': T('Preview', 'Watch this example play first.'),
   'heat:shelves': T('Energy diagram', 'Drag the right level up or down, or turn the ΔH dial.'),
   'heat:well': T('Bond dissociation tool', 'Slide the knob or drag the atoms apart to read the energy.'),
   'heat:ledger': T('Bond table', 'Totals the bonds in each tray. Move or duplicate a card to update both totals.'),
-  'heat:stack': T('Reaction stack', 'Adds the cards in the tray. Matching substances cancel, and the ladder tracks ΔH.'),
+  'heat:stack': T('Reaction stack', 'Adds the cards in the tray. Matching substances cancel, and the ladder tracks totals.'),
   'heat:cells': T('Cells and gate', 'Drag a particle into a cell, then press "Log".'),
-  'heat:chamber': T('Shaking chamber', 'Press "Shake". The bars track the overall distribution across all shakes.'),
+  'heat:chamber': T('Shaking chamber', 'Press "{run}". The bars track how many particles land on the left.'),
   'heat:plot': T('Temperature plot', 'Slide the Temperature dial to compare heat and entropy at each temperature.'),
-  'heat:warm': T('Warmed sample', 'Turn the "Heater" dial: the particles speed up and reach higher rungs.'),
-  'heat:ways': T('Both sides', 'Ways the change gains, beside ways its surroundings lose as they give up heat.'),
+  'heat:warm': T('Warmed sample', 'Turn the "Heater" dial to speed particles up and reach higher rungs.'),
+  'heat:ways': T('Both sides', 'Shows ways the system gains beside ways its surroundings lose.'),
   'heat:spread': T('Drifting particles', 'Turn the Particles dial. The trace follows the share on the left.'),
   'heat:freeze': T('Cooling crystal', 'Turn the "Cool to" dial and watch each atom shake about its site.'),
   'heat:marker': T('Number dial', 'Drag the knob to select your number.'),
@@ -88,8 +88,8 @@ addTourDemo('heat:fx_lead', () => idleDemo('q1-flow', 1));
 demo('pc_note', 'q1-flow', 1, { max: 1 });
 demo('pc_charge', 'q1-flow', 3, { max: 2 });
 demo('fx_cup', 'q1-flow', 3, { max: 2 });
-demo('pc_tag', 'q2-calorimetry', 4, { max: 2 });
-addTourDemo('heat:fx_curve', () => dialDemo('q2-calorimetry', 6, 'heating', 'heat', [0, 0.35, 0.55, 0.8, 1]));
+demo('pc_tag', 'q2-calorimetry', 5, { max: 2 });
+addTourDemo('heat:fx_curve', () => dialDemo('q2-calorimetry', 7, 'heating', 'heat', [0, 0.35, 0.55, 0.8, 1]));
 addTourDemo('heat:fx_shelves', () => dialDemo('q3-enthalpy', 0, 'chart', 'after', [0.5, 1, 0, 0.25]));
 addTourDemo('heat:fx_rxn', () => idleDemo('q3-enthalpy', 3));
 addTourDemo('heat:fx_well', () => dialDemo('q4-bonds', 1, 'crank', 'pull', [0.35, 0.7, 1]));

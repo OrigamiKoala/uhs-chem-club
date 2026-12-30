@@ -14,13 +14,10 @@ import {
   rateTable, kvesselFixture, plotterFixture, plaqueFixture, stmt
 } from '../../table/kits/rate.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
-  { term: /\bhalf-li(fe|ves)\b/i, introducedAt: 1 },
-  { term: /\bfirst[- ]order\b/i, introducedAt: 3 },
-  { term: /\bzero[- ]order\b/i, introducedAt: 4 },
-  { term: /\bsecond[- ]order\b/i, introducedAt: 4 }
+  { term: /\bhalf-li(fe|ves)\b/i, introducedAt: 1 }
 ];
 
 export const BUILDS_ON = ['unit11/q2-law'];
@@ -58,7 +55,11 @@ export const STAGES = [
     id: 's1-half-life',
     title: 'Half, Then Half Again',
     choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
-    prompt: 'How does the time for the second halving of A compare with the first?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'This run is a **first-order** reaction ($\\text{rate} = k[\\ce{A}]$). Watch how long each halving takes: constant half-life applies to first-order reactions, not every order.'
+    },
+    prompt: 'How does the time for A to reach half its initial concentration compare with the time to drop from half to one quarter?',
     widget,
     table: rateTable({
       pieces: [
@@ -69,7 +70,7 @@ export const STAGES = [
       fixtures: [
         kvesselFixture('v1', { x: 74, y: 35 }, {
           title: '',
-          equation: 'A → products',
+          equation: 'A → products (1st order)',
           rule: 'self',
           order: 1,
           k: K_20,
@@ -88,7 +89,7 @@ export const STAGES = [
     hints: [
       'Look at the amber time intervals marked above the decay curve.',
       'Compare the time for the first halving with the time for the second.',
-      'Equal time gaps mean the halving time stays constant.'
+      'Equal time gaps mean the halving time stays constant for this first-order reaction.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
@@ -102,9 +103,9 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'First and second halvings both took 20 s.',
-      title: 'Half-Life',
-      body: 'Both halvings took 20 s. That repeating time gap is the reaction\'s half-life.',
+      log: 'First-order: first and second halvings both took 20 s.',
+      title: 'Half-Life (First-Order)',
+      body: 'In this first-order reaction, both halvings took 20 s. That repeating time gap is its half-life (other orders can differ).',
       model: { type: 'quicklight-scene', scene: 'halving' }
     }
   },
@@ -115,9 +116,9 @@ export const STAGES = [
     title: 'After Three Half-Lives',
     briefing: {
       speaker: SPEAKER,
-      body: 'A half-life is the time it takes for half of what is left to react. Type your answer as a decimal or a fraction (like 1/4).'
+      body: 'For this first-order reaction, each half-life is the same time gap that cuts what is left in half. Type your answer as a decimal or a fraction (like 1/4).'
     },
-    prompt: 'What fraction of the reactant is left after three half-lives?',
+    prompt: 'In this first-order reaction, what fraction of reactant is left after three half-lives?',
     entry: { id: 'frac', label: 'Fraction left', unit: '' },
     widget,
     table: rateTable({
@@ -176,13 +177,13 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   {
     id: 's3-which-plot',
-    title: 'Which Plot Is Straight',
+    title: 'First-Order Plot',
     choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
     briefing: {
       speaker: SPEAKER,
-      body: '$\\ln[\\ce{A}]$, the natural log of $[\\ce{A}]$, is a logarithm like $\\log$ but built on the number $e \\approx 2.72$ instead of 10; the calculator\'s ln key gives it. For a reaction with equal half-lives, one of these three plots turns into a straight line.'
+      body: '$\\ln[\\ce{A}]$ is the natural log of $[\\ce{A}]$, built on $e \\approx 2.72$ (the calculator\'s ln key). Test which plot turns this **first-order** reaction\'s data into a straight line.'
     },
-    prompt: 'Which plot of this reaction\'s data forms a straight line?',
+    prompt: 'Which plot of this first-order reaction\'s data forms a straight line?',
     widget,
     table: rateTable({
       pieces: [
@@ -193,7 +194,7 @@ export const STAGES = [
       fixtures: [
         plotterFixture('plot', { x: 74, y: 35 }, {
           title: '',
-          datasets: [{ label: 'Fuel', points: N2O5_POINTS }],
+          datasets: [{ label: 'First order', points: N2O5_POINTS }],
           w: 120,
           h: 64
         })
@@ -205,7 +206,7 @@ export const STAGES = [
     hints: [
       'Look at how the data points line up against the dashed amber straightedge on each plot.',
       'Find the plot where every point sits right on the dashed line.',
-      'A reaction with a constant half-life straightens out on one specific plot.'
+      'A first-order reaction straightens out on one specific plot.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
@@ -215,16 +216,15 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: '$\\ln[\\ce{A}]$ vs time is straight for $\\ce{N2O5}$.',
-      title: 'First-Order Plot',
-      body: '$\\ln[\\ce{A}]$ versus time is a straight line. That is the signature of a first-order reaction.',
+      log: 'First-order: $\\ln[\\ce{A}]$ vs time is straight.',
+      title: 'First-Order Integrated Rate Law',
+      body: 'Only a first-order reaction gives a straight $\\ln[\\ce{A}]$ vs $t$ line. Matching $y = b + mx$ gives its integrated rate law.',
       math: {
-        find: 'why $\\ln[\\ce{A}]$ falls in a straight line when the half-life stays the same',
+        find: 'the first-order integrated rate law from the straight line',
         steps: [
-          { tex: '\\ln 0.80 = -0.22', say: 'At the start, $[\\ce{A}] = 0.80$.' },
-          { tex: '\\ln 0.40 = \\hl{-0.92}', say: 'After one half-life (20 s), $[\\ce{A}]$ has halved. Its ln dropped by 0.69.' },
-          { tex: '\\ln 0.20 = \\hl{-1.61}', say: 'After the next 20 s it halved again, and its ln dropped by 0.69 again.' },
-          { tex: '\\ln\\left(\\tfrac{x}{2}\\right) = \\ln x - \\hl{0.693}', say: 'Halving any amount lowers its ln by the same 0.693. Equal drops in equal times make a straight line.' }
+          { tex: 'y = b + m x', say: 'Every straight line has a starting value $b$ and a constant slope $m$.' },
+          { tex: '\\hl{\\ln[\\ce{A}]} = \\hl{\\ln[\\ce{A}]_0} - \\hl{kt}', say: 'Here $y$ is $\\ln[\\ce{A}]$, the start is $\\ln[\\ce{A}]_0$, and the slope is $-k$.' },
+          { tex: '\\ln\\left(\\tfrac{x}{2}\\right) = \\ln x - \\hl{0.693}', say: 'Halving any amount always lowers its ln by $0.693$, so equal drops in equal times make a straight line.' }
         ]
       }
     }
@@ -232,11 +232,123 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
-    id: 's4-three-reactions',
+    id: 's4-zero-plot',
+    title: 'Zero-Order Plot',
+    choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Now test a **zero-order** reaction ($\\text{rate} = k$), where concentration drops at a steady pace regardless of how much reactant is left.'
+    },
+    prompt: 'Which plot of this zero-order reaction\'s data forms a straight line?',
+    widget,
+    table: rateTable({
+      pieces: [
+        stmt('A', '$[\\ce{A}]$ vs $t$', { x: 20, y: 75 }),
+        stmt('lnA', '$\\ln[\\ce{A}]$ vs $t$', { x: 56, y: 75 }),
+        stmt('invA', '$\\frac{1}{[\\ce{A}]}$ vs $t$', { x: 92, y: 75 })
+      ],
+      fixtures: [
+        plotterFixture('plot', { x: 74, y: 35 }, {
+          title: '',
+          datasets: [{ label: 'Zero order', points: R2_PTS }],
+          w: 120,
+          h: 64
+        })
+      ],
+      zones: {
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
+      }
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
+    hints: [
+      'Tap all three plots and compare the points with the dashed amber straightedge.',
+      'In a zero-order reaction, the rate is constant, so $[\\ce{A}]$ falls by the same amount each second.',
+      'Find the plot where every point sits directly on the dashed line.'
+    ],
+    check(state) {
+      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (card.id === 'lnA') return { ok: false, msg: 'Against the straightedge, $\\ln[\\ce{A}]$ vs time curves downward.' };
+      if (card.id === 'invA') return { ok: false, msg: 'Against the straightedge, $\\frac{1}{[\\ce{A}]}$ vs time curves upward.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Zero-order: $[\\ce{A}]$ vs time is straight.',
+      title: 'Zero-Order Integrated Rate Law',
+      body: 'For a zero-order reaction, $[\\ce{A}]$ itself drops in a straight line with slope $-k$.',
+      math: {
+        find: 'the zero-order integrated rate law from the straight line',
+        steps: [
+          { tex: 'y = b + m x', say: 'Start from the equation of a straight line.' },
+          { tex: '\\hl{[\\ce{A}]} = \\hl{[\\ce{A}]_0} - \\hl{kt}', say: 'Here $y$ is $[\\ce{A}]$, the start is $[\\ce{A}]_0$, and the constant slope is $-k$.' },
+          { tex: '\\Delta[\\ce{A}] = -k\\,\\hl{\\Delta t}', say: 'Equal amounts of reactant disappear in every equal stretch of time.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
+    id: 's5-second-plot',
+    title: 'Second-Order Plot',
+    choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Now test a **second-order** reaction ($\\text{rate} = k[\\ce{A}]^2$), where losing reactant slows the reaction sharply.'
+    },
+    prompt: 'Which plot of this second-order reaction\'s data forms a straight line?',
+    widget,
+    table: rateTable({
+      pieces: [
+        stmt('A', '$[\\ce{A}]$ vs $t$', { x: 20, y: 75 }),
+        stmt('lnA', '$\\ln[\\ce{A}]$ vs $t$', { x: 56, y: 75 }),
+        stmt('invA', '$\\frac{1}{[\\ce{A}]}$ vs $t$', { x: 92, y: 75 })
+      ],
+      fixtures: [
+        plotterFixture('plot', { x: 74, y: 35 }, {
+          title: '',
+          datasets: [{ label: 'Second order', points: R1_PTS }],
+          w: 120,
+          h: 64
+        })
+      ],
+      zones: {
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
+      }
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
+    hints: [
+      'Tap all three plots and compare the points with the dashed amber straightedge.',
+      'Check which plot rises steadily along the straightedge.',
+      'A second-order reaction gives a straight line on one of these three plots.'
+    ],
+    check(state) {
+      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (card.id === 'A') return { ok: false, msg: 'Against the straightedge, $[\\ce{A}]$ vs time curves downward.' };
+      if (card.id === 'lnA') return { ok: false, msg: 'Against the straightedge, $\\ln[\\ce{A}]$ vs time also curves slightly.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Second-order: $\\frac{1}{[\\ce{A}]}$ vs time is straight.',
+      title: 'Second-Order Integrated Rate Law',
+      body: 'For a second-order reaction, $\\frac{1}{[\\ce{A}]}$ rises in a straight line with positive slope $+k$.',
+      math: {
+        find: 'the second-order integrated rate law from the straight line',
+        steps: [
+          { tex: 'y = b + m x', say: 'Start from the equation of a straight line.' },
+          { tex: '\\hl{\\frac{1}{[\\ce{A}]}} = \\hl{\\frac{1}{[\\ce{A}]_0}} + \\hl{kt}', say: 'Here $y$ is $\\frac{1}{[\\ce{A}]}$, starting at $\\frac{1}{[\\ce{A}]_0}$ with positive slope $+k$.' },
+          { tex: '\\Delta\\left(\\frac{1}{[\\ce{A}]}\\right) = +k\\,\\hl{\\Delta t}', say: 'As $[\\ce{A}]$ drops, its reciprocal rises by the same $k$ every second.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 6 */
+  {
+    id: 's6-three-reactions',
     title: 'Three Reactions',
     briefing: {
       speaker: SPEAKER,
-      body: 'A straight $[\\ce{A}]$ plot means zero order, a straight $\\ln[\\ce{A}]$ plot means first order, and a straight $\\frac{1}{[\\ce{A}]}$ plot means second order.'
+      body: 'Use the three straight-line plots you just discovered to find the order of R1, R2, and R3.'
     },
     prompt: 'What is the order of each reaction?',
     widget,
@@ -268,7 +380,7 @@ export const STAGES = [
     }, { w: 144, h: 82, recorder: { at: { x: 86, y: 77 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at which plot ($[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$) sits straight along the dashed line for each reaction.',
-      'Match each reaction\'s straight plot to its order: $[\\ce{A}]$ is zero, $\\ln[\\ce{A}]$ is first, $\\frac{1}{[\\ce{A}]}$ is second.',
+      'Match each reaction\'s straight plot to the order you just discovered.',
       'Check R1, R2, and R3 individually, since their labels are shuffled.'
     ],
     check(state) {
@@ -288,20 +400,21 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 7 */
   {
-    id: 's5-k-halflife',
+    id: 's7-k-halflife',
     title: '$k$ From the Half-Life',
     briefing: {
       speaker: SPEAKER,
       see: 'ln-halving',
-      body: 'For a first-order reaction, $k = \\frac{0.693}{t_{1/2}}$, where $0.693$ is $\\ln 2$: halving any amount always lowers its $\\ln$ by the same $0.693$. The unit $\\frac{1}{\\text{s}}$ means "per second".',
+      body: 'Start from the first-order integrated rate law you discovered ($\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$) and plug in $[\\ce{A}] = \\frac{1}{2}[\\ce{A}]_0$ at $t = t_{1/2}$ to find $k$. The unit $\\frac{1}{\\text{s}}$ means "per second".',
       worked: {
         find: '$k$ for a first-order reaction with a 10 s half-life',
         steps: [
-          { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'For a first-order reaction, $k$ and the half-life are linked by this rule.' },
-          { tex: 'k = \\frac{0.693}{\\hl{10\\text{ s}}}', say: 'Put in the half-life.' },
-          { tex: 'k = \\hl{0.0693\\,\\frac{1}{\\text{s}}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+          { tex: '\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt', say: 'Start from the first-order integrated rate law.' },
+          { tex: '\\ln\\left(\\hl{\\frac{[\\ce{A}]_0}{2}}\\right) = \\ln[\\ce{A}]_0 - k\\hl{t_{1/2}}', say: 'After one half-life $t_{1/2}$, half the reactant remains.' },
+          { tex: '\\hl{-\\ln 2} = -k t_{1/2}', say: 'Subtract $\\ln[\\ce{A}]_0$; $\\ln\\left(\\frac{1}{2}\\right) = -\\ln 2 \\approx -0.693$.' },
+          { tex: 'k = \\hl{\\frac{0.693}{t_{1/2}}} = \\frac{0.693}{\\hl{10\\text{ s}}} = \\hl{0.0693\\,\\frac{1}{\\text{s}}}', say: 'Divide both sides by $-t_{1/2}$, then put in 10 s.' }
         ]
       }
     },
@@ -311,7 +424,7 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 58, y: 29 }, {
+        kvesselFixture('v1', { x: 58, y: 34 }, {
           title: '',
           rule: 'self',
           order: 1,
@@ -323,15 +436,14 @@ export const STAGES = [
           freezeAt: 1,
           noRun: true,
           w: 108,
-          h: 50
-        }),
-        plaqueFixture('eq', 'First-order half-life', { x: 58, y: 63 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 108 })
+          h: 62
+        })
       ],
       zones: {}
-    }, { w: 116, h: 74 }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Read the half-life from the curve markers.',
-      'Rearrange $t_{1/2} = \\frac{0.693}{k}$ on the plate to solve for $k$.',
+      'Start from $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$ and set $[\\ce{A}] = \\frac{1}{2}[\\ce{A}]_0$ at $t = t_{1/2}$.',
       'A shorter half-life means a faster reaction and a larger $k$.'
     ],
     check(state) {
@@ -339,31 +451,31 @@ export const STAGES = [
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant $k$ in $\\frac{1}{\\text{s}}$.' };
       if (Math.abs(val - K_5) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.693 * T_HALF_5) <= 0.5) {
-        return { ok: false, msg: 'A longer half-life means a smaller $k$. Check which way to rearrange $t_{1/2} = \\frac{0.693}{k}$.' };
+        return { ok: false, msg: 'A longer half-life means a smaller $k$. Check how $t_{1/2}$ and $k$ rearrange from $\\ln 2 = k t_{1/2}$.' };
       }
       if (Math.abs(val - T_HALF_5 / 0.693) <= 1.0) {
-        return { ok: false, msg: 'That flips the ratio upside down; check how $t_{1/2} = \\frac{0.693}{k}$ rearranges for $k$.' };
+        return { ok: false, msg: 'That flips the ratio upside down; solve $\\ln 2 = k t_{1/2}$ for $k$.' };
       }
       return { ok: false, msg: `${val} $\\frac{1}{\\text{s}}$ gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
     },
     reward: {
       log: '$k = \\frac{0.693}{15} = 0.0462\\text{ }\\frac{1}{\\text{s}}$.',
-      title: 'Half-Life and $k$',
-      body: 'A 15 s half-life gives $k = 0.0462\\text{ }\\frac{1}{\\text{s}}$. Shorter half-lives always mean larger $k$.',
+      title: 'Half-Life and $k$ (First-Order)',
+      body: 'A 15 s half-life gives $k = 0.0462\\text{ }\\frac{1}{\\text{s}}$. For first-order reactions, shorter half-lives always mean larger $k$.',
       math: {
-        find: '$k$ for this reaction, whose half-life is 15 s',
+        find: '$k$ for this first-order reaction, whose half-life is 15 s',
         steps: [
-          { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'Same rule as the example.' },
-          { tex: 'k = \\frac{0.693}{\\hl{15\\text{ s}}}', say: 'Put in the half-life.' },
-          { tex: 'k = \\hl{0.0462\\text{ }\\frac{1}{\\text{s}}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+          { tex: '\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt', say: 'Start from the first-order integrated rate law.' },
+          { tex: '\\ln\\left(\\hl{\\frac{1}{2}}\\right) = -k\\hl{t_{1/2}}', say: 'Set $[\\ce{A}] = \\frac{1}{2}[\\ce{A}]_0$ and subtract $\\ln[\\ce{A}]_0$ from both sides.' },
+          { tex: 'k = \\hl{\\frac{0.693}{15\\text{ s}}} = \\hl{0.0462\\,\\frac{1}{\\text{s}}}', say: 'Since $-\\ln\\frac{1}{2} = \\ln 2 \\approx 0.693$, divide by 15 s.' }
         ]
       }
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 8 */
   {
-    id: 's6-integrated',
+    id: 's8-integrated',
     title: 'How Much Is Left',
     beyondAp: true,
     briefing: {
@@ -421,7 +533,7 @@ export const STAGES = [
     reward: {
       log: '$[\\ce{A}]$ after 40 s $= 0.80 \\times e^{-0.0462 \\times 40} = 0.126\\,\\frac{\\text{mol}}{\\text{L}}$.',
       title: 'Integrated Rate Law',
-      body: 'About $0.126\\,\\frac{\\text{mol}}{\\text{L}}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.',
+      body: 'About $0.126\\,\\frac{\\text{mol}}{\\text{L}}$ remains, right between 0.20 at two half-lives and 0.10 at three. The first-order integrated rate law works for any time.',
       math: {
         find: 'the reactant left after 40 s',
         key: [['[\\ce{A}]_0', 'starting concentration'], ['k', 'rate constant, per second'], ['t', 'time, in s'], ['\\ln', 'natural log; $e^{x}$ (the exp key) undoes it']],
@@ -436,9 +548,9 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 9 */
   {
-    id: 's7-second-order-halves',
+    id: 's9-second-order-halves',
     title: 'A Second-Order Reaction',
     choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
     prompt: 'For this second-order reaction, how does the time for the second halving compare with the first?',
@@ -485,8 +597,16 @@ export const STAGES = [
     reward: {
       log: 'Second-order halvings: 20 s, then 40 s.',
       title: 'Second-Order Half-Life',
-      body: 'The second halving took twice as long (40 s vs 20 s) because less reactant means far fewer collisions. Only first-order reactions have a constant half-life.',
-      model: { type: 'quicklight-scene', scene: 'halving-second' }
+      body: 'The second halving took twice as long (40 s vs 20 s). Only first-order reactions have a constant half-life.',
+      math: {
+        find: 'why a second-order half-life doubles when $[\\ce{A}]$ halves',
+        steps: [
+          { tex: '\\frac{1}{[\\ce{A}]} = \\frac{1}{[\\ce{A}]_0} + kt', say: 'Start from the second-order integrated rate law.' },
+          { tex: '\\frac{1}{\\hl{\\tfrac{1}{2}[\\ce{A}]_0}} = \\frac{1}{[\\ce{A}]_0} + k\\hl{t_{1/2}}', say: 'After one half-life, $[\\ce{A}]$ is half its starting value.' },
+          { tex: '\\hl{\\frac{2}{[\\ce{A}]_0}} - \\frac{1}{[\\ce{A}]_0} = k t_{1/2} \\implies t_{1/2} = \\hl{\\frac{1}{k[\\ce{A}]_0}}', say: 'Subtract $\\frac{1}{[\\ce{A}]_0}$ and divide by $k$: half-life depends on starting concentration.' },
+          { tex: 't_{1/2,\\,1} = \\frac{1}{0.0625(\\hl{0.80})} = 20\\text{ s},\\quad t_{1/2,\\,2} = \\frac{1}{0.0625(\\hl{0.40})} = \\hl{40\\text{ s}}', say: 'Starting the second halving at half the concentration doubles $t_{1/2}$.' }
+        ]
+      }
     }
   }
 ];
@@ -505,6 +625,8 @@ export const SOLUTIONS = [
   [runFx('v1'), put('same', 'slot:ans')],
   [{ type: { entry: 'frac', value: '0.125' } }],
   [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
+  [dial('plot', 'plot', 1), put('A', 'slot:ans')],
+  [dial('plot', 'plot', 3), put('invA', 'slot:ans')],
   [put('R1', 'tray:second'), put('R2', 'tray:zero'), put('R3', 'tray:first')],
   [{ type: { entry: 'k', value: '0.0462' } }],
   [{ type: { entry: 'left', value: '0.126' } }],
@@ -515,6 +637,8 @@ export const MISSES = [
   [runFx('v1'), put('longer', 'slot:ans')],
   [{ type: { entry: 'frac', value: '0.25' } }],
   [put('A', 'slot:ans')],
+  [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
+  [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
   [put('R1', 'tray:first'), put('R2', 'tray:first'), put('R3', 'tray:second')],
   [{ type: { entry: 'k', value: '10.4' } }],
   [{ type: { entry: 'left', value: '0.30' } }],

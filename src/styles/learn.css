@@ -1399,6 +1399,34 @@
 
 /* ---- Hints: earned one rung at a time ---- */
 .lq-hints { display: flex; flex-direction: column; gap: 5px; }
+.lq-hints.is-dismissed { display: none !important; }
+
+.lq-hints-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: -2px;
+}
+
+.lq-hints-dismiss {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border-durasteel);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  cursor: pointer;
+  line-height: 1.3;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.lq-hints-dismiss:hover {
+  border-color: var(--accent-amber);
+  color: var(--text-bright);
+  background: var(--plate-200);
+}
 
 .lq-hint {
   margin: 0;
@@ -1640,11 +1668,11 @@
 .learn-walk-card {
   pointer-events: auto;
   position: relative;
-  background: rgba(14, 13, 17, 0.9);
-  border: 1px solid var(--border-durasteel);
+  background: rgba(14, 13, 17, 0.94);
+  border: 1px solid var(--border-strong);
   box-shadow: inset 0 1px 0 var(--seam-light), 0 10px 26px rgba(0, 0, 0, 0.65);
-  padding: 0.75rem 0.85rem 0.65rem;
-  width: min(280px, calc(100vw - 3rem));
+  padding: 0.95rem 1.1rem 0.9rem;
+  width: min(340px, calc(100vw - 3rem));
   box-sizing: border-box;
 }
 
@@ -1681,7 +1709,7 @@
 
 .learn-walk-name {
   font-family: var(--font-display);
-  font-size: var(--fs-body-sm);
+  font-size: var(--fs-lead);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1691,7 +1719,7 @@
 
 .learn-walk-topic {
   font-family: var(--font-mono);
-  font-size: var(--fs-caption);
+  font-size: var(--fs-small);
   letter-spacing: 0.02em;
   color: var(--accent-gold);
 }
@@ -1705,7 +1733,7 @@
 
 .learn-walk-count {
   font-family: var(--font-mono);
-  font-size: var(--fs-label);
+  font-size: var(--fs-small);
   color: var(--text-secondary);
 }
 
@@ -1718,20 +1746,20 @@
 }
 
 .learn-walk-expand {
-  font-size: var(--fs-caption);
-  padding: 6px 12px;
-  min-height: 32px;
-  background: rgba(14, 13, 17, 0.9);
-  border: 1px solid var(--border-durasteel);
+  font-size: var(--fs-small);
+  padding: 9px 14px;
+  min-height: 40px;
+  background: rgba(14, 13, 17, 0.94);
+  border: 1px solid var(--accent-amber);
   box-shadow: inset 0 1px 0 var(--seam-light), 0 8px 24px rgba(0, 0, 0, 0.65);
   color: var(--text-bright);
 }
 
 .learn-walk-keys {
   display: flex;
-  gap: 0.4rem;
-  margin-top: 0.65rem;
-  padding-top: 0.6rem;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
   border-top: 1px solid var(--border-durasteel);
   align-items: stretch;
 }
@@ -1746,8 +1774,23 @@
   text-align: center;
   white-space: nowrap;
   font-size: var(--fs-label);
-  padding: 5px 8px;
-  min-height: 30px;
+  padding: 8px 10px;
+  min-height: 40px;
+}
+
+.learn-walk-keys > .learn-sites-trigger {
+  font-size: var(--fs-body);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--accent-amber);
+  background: rgba(229, 155, 36, 0.16);
+  color: var(--text-bright);
+}
+
+.learn-walk-keys > .learn-sites-trigger:hover {
+  background: rgba(229, 155, 36, 0.28);
 }
 
 /* Quests & Worked Problems modal (no backdrop-filter over live WebGL canvas) */
@@ -2936,11 +2979,12 @@ body.touch-walking .lq-dock-bar {
    three shortcuts to the other boards sit on the same rule, on the right. */
 .map-tabs-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem 0;
+  margin: 0 0 0.75rem 0;
   border-bottom: 1px solid var(--border-durasteel);
 }
 
@@ -2950,12 +2994,22 @@ body.touch-walking .lq-dock-bar {
 }
 
 .map-links {
-  display: flex;
-  gap: 0.4rem;
-  padding-bottom: 0.45rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+  padding-bottom: 0;
+  align-items: stretch;
 }
 .map-links .quest-btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
   font-size: var(--fs-caption);
+  text-align: center;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -4831,11 +4885,12 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   box-shadow: inset 0 1px 0 var(--seam-light), 0 6px 14px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
 }
-.lq-tmsg:not(:has(.lq-banner:not(:empty), .lq-widget:not(:empty), .lq-hints:not(:empty))) { display: none; }
+.lq-tmsg:not(:has(.lq-banner:not(:empty), .lq-widget:not(:empty), .lq-hints:not(:empty):not(.is-dismissed))) { display: none; }
 .lq-tmsg .lq-banner { order: -1; }
 .lq-tmsg .lq-banner:empty,
 .lq-tmsg .lq-widget:empty,
-.lq-tmsg .lq-hints:empty { display: none; }
+.lq-tmsg .lq-hints:empty,
+.lq-tmsg .lq-hints.is-dismissed { display: none; }
 .lq-tmsg .lq-hint { margin: 0 !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
 .lq-tmsg .lq-reward-body { margin: 0 !important; font-size: var(--fs-detail); line-height: 1.45; }
 .lq-mathx sup, .lq-tour-text sup, .lq-brief-text sup, .lq-reward-body sup { font-size: 0.72em; vertical-align: super; line-height: 0; }

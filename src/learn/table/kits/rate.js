@@ -85,7 +85,7 @@ export const RATE_KIT = {
 installRateDresses(allFixtureEntries());
 registerKit(RATE_KIT);
 
-const OWN_TITLE = new Set(['kvessel', 'lead', 'collview', 'kprofile', 'rateslog', 'rateboard', 'choice', 'mbhist', 'plotter', 'arrplot']);
+const OWN_TITLE = new Set(['kvessel', 'lead', 'collview', 'kprofile', 'rateslog', 'rateboard', 'choice', 'mbhist', 'plotter', 'arrplot', 'arrprobe', 'arrlinear']);
 
 export function rateTable(spec, { w = RATE_BOUNDS.w, h = RATE_BOUNDS.h, recorder = null } = {}) {
   // A knob at the low end of a dial stands over the first letter of its own name: Quicklight's dial names start clear of it.
@@ -98,7 +98,7 @@ export function rateTable(spec, { w = RATE_BOUNDS.w, h = RATE_BOUNDS.h, recorder
 export * from './heat.js';
 export { kvesselFixture, rateLeadFixture, choiceFixture, pickable } from './rate-vessel.js';
 export { rateslogFixture, rateboardFixture } from './rate-log.js';
-export { plotterFixture, arrplotFixture } from './rate-plotter.js';
+export { plotterFixture, arrplotFixture, arrprobeFixture, arrlinearFixture } from './rate-plotter.js';
 export { collviewFixture } from './rate-collide.js';
 export { mbhistFixture } from './rate-mb.js';
 export { kprofileFixture } from './rate-profile.js';

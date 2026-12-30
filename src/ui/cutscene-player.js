@@ -41,6 +41,9 @@ export function playCutscene(id, opts = {}) {
   return new Promise(resolve => {
     const scene = cutsceneFor(id);
     if (!scene || typeof document === 'undefined') { resolve('done'); return; }
+    if (document.pointerLockElement && document.exitPointerLock) {
+      try { document.exitPointerLock(); } catch (e) {}
+    }
 
     const still = Boolean(session.reduceMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     const beats = scene.beats;

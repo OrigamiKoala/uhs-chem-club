@@ -46,8 +46,8 @@ const widget = { type: 'table', label: 'The bench' };
 
 const KEY_1 = 'unit05/q4-bonds';
 const KEY_2 = 'unit05/q4-bonds#air';
-const GUESS_1 = { in: '"Takes energy in"', out: '"Gives energy out"', none: '"Needs no energy"' };
-const GUESS_2 = { warm: '"Warms the bath"', cool: '"Cools the bath"', same: '"Leaves the bath as it is"' };
+const GUESS_1 = { in: '"Absorbs energy"', out: '"Releases energy"', none: '"Needs no energy"' };
+const GUESS_2 = { warm: '"Warms the bath"', cool: '"Cools the bath"', same: '"No temperature change"' };
 
 const CH4_BROKEN = [{ bond: 'C-H', count: 4 }, { bond: 'O=O', count: 2 }];
 const CH4_FORMED = [{ bond: 'C=O', count: 2 }, { bond: 'O-H', count: 4 }];
@@ -60,7 +60,7 @@ const HCL_SUMS = bondEnthalpySum([{ bond: 'H-H', count: 1 }, { bond: 'Cl-Cl', co
 
 const HH = BOND_ENTHALPIES['H-H'].dH;
 /** Stage 2: what happens when the two free atoms bond again. The first position is blank (nothing chosen yet). */
-const FORM_OPTIONS = [' ', `Takes in ${HH} kJ/mol`, `Takes in ${HH / 2} kJ/mol`, 'No energy change', `Gives out ${HH / 2} kJ/mol`, `Gives out ${HH} kJ/mol`];
+const FORM_OPTIONS = [' ', `Absorbs ${HH} kJ/mol`, `Absorbs ${HH / 2} kJ/mol`, 'No energy change', `Releases ${HH / 2} kJ/mol`, `Releases ${HH} kJ/mol`];
 const FORM_RIGHT = FORM_OPTIONS.length;
 
 /** The two trays and the ledger over them that the methane stage uses. */
@@ -85,6 +85,15 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['in', 'out', 'none'] },
     // A PREDICT STAGE: the crank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      see: 'bond-molecule',
+      body: 'In the last bench, you measured how much heat reactions release or absorb. Atoms in a molecule are held together by attractions called chemical bonds, and reactions break old bonds and form new ones.',
+      parts: [
+        { title: SPEAKER, see: 'bond-molecule', body: 'In the last bench, you measured the heat reactions release or absorb. Matter is made of tiny atoms that join into molecules, held together by attractions called chemical bonds.' },
+        { title: SPEAKER, body: 'During a reaction, old bonds break and new bonds form. Start with one simple bond between two hydrogen atoms and predict what pulling them apart does.' }
+      ]
+    },
     prompt: 'Predict: When two bonded hydrogen atoms are pulled apart, does that absorb energy or release energy?',
     widget,
     table: heatTable({
@@ -122,8 +131,15 @@ export const STAGES = [
   {
     id: 's2-crank',
     title: 'Apart and Back Together',
-    briefing: { speaker: SPEAKER, body: 'Bond enthalpy is the energy needed to break one mole of a specific bond. The meter below the graph shows the energy absorbed or released as the atoms move.' },
-    prompt: 'The meter shows pulling the bond apart: what is the energy change when the two free H atoms bond again?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Bond enthalpy is the energy needed to break one mole of a specific bond. Because energy is conserved, forming that bond again is the exact reverse process.',
+      parts: [
+        { title: SPEAKER, body: 'Test your prediction by pulling the two hydrogen atoms apart. Bond enthalpy is the energy needed to break one full mole of a specific bond (so the meter reads in kJ/mol).' },
+        { title: SPEAKER, body: 'Watch the energy meter as the atoms separate. Because energy is never created or lost, letting them bond again is the exact reverse of pulling them apart.' }
+      ]
+    },
+    prompt: 'After pulling the H–H bond apart, what is the energy change when the two free H atoms bond again?',
     widget,
     table: heatTable({
       bounds: { w: 120, h: 64 },
@@ -157,7 +173,14 @@ export const STAGES = [
   {
     id: 's3-methane',
     title: 'Burning Methane, Bond by Bond',
-    briefing: { speaker: SPEAKER, body: 'During a reaction, reactant bonds break (absorbing energy) and product bonds form (releasing energy). The bond table totals each side as you sort.' },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'During a reaction, reactant bonds break (absorbing energy) and product bonds form (releasing energy). Check each molecule in the reaction view to count single (–) and double (=) bonds.',
+      parts: [
+        { title: SPEAKER, body: 'Now apply Stage 2 to a full reaction. Reactant bonds (left of the arrow) break, absorbing energy, before product bonds (right of the arrow) form, releasing energy.' },
+        { title: SPEAKER, body: 'A single line (–) is a single bond (one shared pair of electrons) and a double line (=) is a double bond (two shared pairs). Count them inside each molecule, then multiply by the equation\'s coefficient.' }
+      ]
+    },
     prompt: 'Which bonds break and which form when methane burns, and how many of each?',
     widget,
     table: heatTable({
@@ -195,7 +218,16 @@ export const STAGES = [
     reward: {
       log: 'Burning methane released more energy than breaking its bonds cost.',
       title: 'Broken and Formed',
-      body: 'Breaking the reactant bonds absorbed 2,648 kJ, while forming the product bonds released 3,450 kJ. More energy came out than went in, giving $\\Delta H \\approx -802\\text{ kJ}$.'
+      body: 'Breaking the reactant bonds absorbed 2,648 kJ, while forming the product bonds released 3,450 kJ. More energy came out than went in, giving $\\Delta H \\approx -802\\text{ kJ}$.',
+      math: {
+        find: 'the approximate $\\Delta H$ for burning methane',
+        key: [['\\text{broken}', 'energy absorbed (+)'], ['\\text{formed}', 'energy released (−)']],
+        steps: [
+          { tex: '\\text{broken} = 4(413) + 2(498) = 2{,}648\\text{ kJ}', say: 'Four $\\ce{C-H}$ bonds and two $\\ce{O=O}$ bonds absorb 2,648 kJ.' },
+          { tex: '\\text{formed} = \\hl{2(799) + 4(463) = 3{,}450\\text{ kJ}}', say: 'Two $\\ce{C=O}$ bonds and four $\\ce{O-H}$ bonds release 3,450 kJ.' },
+          { tex: '\\Delta H \\approx \\hl{2{,}648 - 3{,}450 = -802\\text{ kJ}}', say: 'More energy was released than absorbed, so $\\Delta H$ is negative.' }
+        ]
+      }
     }
   },
 
@@ -206,6 +238,14 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['warm', 'cool', 'same'] },
     // A PREDICT STAGE on a new case of the same idea: the ledger is not on the table yet.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'When methane burned, forming new bonds released more energy than breaking the old ones cost. Now test nitrogen ($\\ce{N#N}$, a triple bond) and oxygen ($\\ce{O=O}$, a double bond) forming nitric oxide.',
+      parts: [
+        { title: SPEAKER, body: 'Burning methane was exothermic because its new bonds released more energy than breaking the old bonds absorbed.' },
+        { title: SPEAKER, body: 'Now consider nitrogen ($\\ce{N#N}$, a triple bond with three shared electron pairs) and oxygen ($\\ce{O=O}$, a double bond). Predict whether forming nitric oxide ($\\ce{NO}$) warms or cools the bath.' }
+      ]
+    },
     prompt: 'Predict: Nitrogen ($\\ce{N#N}$) and oxygen ($\\ce{O=O}$) have very strong bonds, so will forming nitric oxide ($\\ce{NO}$) warm or cool the bath?',
     widget,
     table: heatTable({
@@ -220,7 +260,7 @@ export const STAGES = [
     }),
     hints: [
       'Watch the clip showing nitrogen and oxygen molecules held together by strong bonds.',
-      'To form nitric oxide, the strong bonds in $\\ce{N2}$ and $\\ce{O2}$ must break before new $\\ce{N-O}$ bonds form.',
+      'To form nitric oxide, the strong bonds in $\\ce{N2}$ and $\\ce{O2}$ must break before new $\\ce{N=O}$ bonds form.',
       'Consider whether forming the new bonds will release more or less energy than breaking the old ones absorbs.'
     ],
     check(state) {
@@ -244,8 +284,15 @@ export const STAGES = [
     id: 's5-air',
     title: 'The Bond Table for Air',
     choice: { slot: 'answer', options: ['warm', 'cool', 'same'] },
-    briefing: { speaker: SPEAKER, body: 'A double line (=) shows a double bond, and a triple line (≡) shows a triple bond. Compare the bonds broken and formed, then choose your answer to unlock the totals.' },
-    prompt: 'In $\\ce{N2 + O2 -> 2 NO}$, does breaking the old bonds cost more energy than forming the new ones releases?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A double line (=) is a double bond and a triple line (≡) is a triple bond. The bond table totals unlock after you choose, so compare the bond energies printed on the cards first.',
+      parts: [
+        { title: SPEAKER, body: 'More shared electron pairs make a bond harder to break. The cards for this reaction are already placed in the Broken and Formed trays.' },
+        { title: SPEAKER, body: 'The bond table totals unlock after you choose your answer. Add the bond energies printed on the cards in each tray to predict what happens to the bath.' }
+      ]
+    },
+    prompt: 'Based on the bonds broken and formed in $\\ce{N2 + O2 -> 2 NO}$, does this reaction warm or cool the bath?',
     widget,
     table: heatTable({
       bounds: { w: 132, h: 76 },
@@ -270,7 +317,7 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare the two totals on the bond table: energy absorbed by broken bonds versus energy released by formed bonds.',
+      'Add the bond energies printed on the cards in the Broken tray and compare with the two cards in the Formed tray.',
       'Check which total is larger: bonds broken or bonds formed.',
       'Any extra energy not paid back by the new bonds must be absorbed from the surrounding water bath.'
     ],
@@ -285,7 +332,7 @@ export const STAGES = [
     reward: {
       log: 'Formed bonds released less energy than broken bonds cost.',
       title: 'An Endothermic Reaction',
-      body: 'Breaking the bonds absorbed 1,443 kJ, while forming the new ones released only 1,262 kJ. The remaining 181 kJ came from the bath, cooling it: $\\Delta H \\approx +181\\text{ kJ}$.'
+      body: 'Breaking the bonds absorbed 1,443 kJ, while forming the new ones released only 1,262 kJ. The remaining 181 kJ came from the bath, so it cooled ($\\Delta H \\approx +181\\text{ kJ}$).'
     }
   },
 
@@ -293,8 +340,24 @@ export const STAGES = [
   {
     id: 's6-estimate',
     title: 'Estimating $\\Delta H$',
-    briefing: { speaker: SPEAKER, body: 'Sort the bonds into Broken and Formed, set the right count for each bond, and calculate $\\Delta H$ from the two totals.' },
-    prompt: 'Using the bond energies on the bench, what is $\\Delta H$ for $\\ce{H2 + Cl2 -> 2 HCl}$?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Because breaking bonds absorbs energy (+) and forming bonds releases energy (−), $\\Delta H \\approx \\text{broken} - \\text{formed}$. Sort the bonds, match the equation counts, and calculate $\\Delta H$.',
+      parts: [
+        { title: SPEAKER, body: 'Now turn what you saw into a formula: $\\Delta H \\approx (\\text{bonds broken}) - (\\text{bonds formed})$, in kJ for the equation as written. The wavy sign ($\\approx$) means estimate, because tabulated bond energies are averages across different molecules.' },
+        { title: SPEAKER, body: 'Check the worked example for forming water vapor, then sort the bonds for $\\ce{H2 + Cl2 -> 2 HCl}$ (hydrogen + chlorine → hydrogen chloride) and calculate $\\Delta H$ in kJ.' }
+      ],
+      worked: {
+        find: 'the estimated $\\Delta H$ for $\\ce{2 H2 + O2 -> 2 H2O(g)}$',
+        key: [['\\text{broken}', 'energy absorbed to break reactant bonds (kJ)'], ['\\text{formed}', 'energy released by new product bonds (kJ)']],
+        steps: [
+          { tex: '\\text{broken} = 2(436) + 498 = 1{,}370\\text{ kJ}', say: 'Two $\\ce{H-H}$ bonds and one $\\ce{O=O}$ bond break, absorbing 1,370 kJ.' },
+          { tex: '\\text{formed} = \\hl{4(463) = 1{,}852\\text{ kJ}}', say: 'Each water molecule has two $\\ce{O-H}$ bonds, so two water molecules form 4 $\\ce{O-H}$ bonds.' },
+          { tex: '\\Delta H \\approx \\hl{1{,}370 - 1{,}852 = -482\\text{ kJ}}', say: 'Subtract the energy released from the energy absorbed. Negative means heat is released.' }
+        ]
+      }
+    },
+    prompt: 'Using the bond energies on the bench, what is $\\Delta H$ (in kJ) for $\\ce{H2 + Cl2 -> 2 HCl}$?',
     entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
     widget,
     table: heatTable({
@@ -313,23 +376,32 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Sort the three bond cards into Broken and Formed, tap the $\\ce{H-Cl}$ card and press Duplicate so there are 2 $\\ce{H-Cl}$ bonds, and read both totals.',
+      'Sort each bond card into Broken or Formed, tap a card to Duplicate it if the equation makes more than one, and read both totals.',
       'Compare the energy absorbed by broken bonds with the energy released by formed bonds.',
-      'Calculate bonds broken minus bonds formed; when more energy is released than absorbed, $\\Delta H$ is negative.'
+      'Use bonds broken minus bonds formed; when more energy is released than absorbed, $\\Delta H$ is negative.'
     ],
     check(state) {
       const t = state.table;
       const v = entryNumber(t, 'dH');
       if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter your calculated $\\Delta H$, including its sign.' };
       const r = ledgerRead(t, 'ledger');
-      if (r.nBroken + r.nFormed < 4) return { ok: false, notYet: true, msg: 'Sort all bond cards into trays and duplicate H–Cl so there are 2 first.' };
+      if (r.nBroken + r.nFormed < 4) return { ok: false, notYet: true, msg: 'Sort all bond cards into trays and match every count to the equation first.' };
       if (Math.abs(v - HCL_SUMS.net) <= 2 && r.net === HCL_SUMS.net) return { ok: true };
       return { ok: false, msg: `The bond table shows ${r.broken} kJ absorbed (broken) and ${r.formed} kJ released (formed); check the difference and sign.` };
     },
     reward: {
       log: 'Bond enthalpies gave $\\Delta H = -184\\text{ kJ}$ for 2 mol of $\\ce{HCl}$.',
       title: 'Estimating $\\Delta H$',
-      body: 'Breaking the bonds absorbed 678 kJ and forming two $\\ce{H-Cl}$ bonds released 862 kJ, giving $\\Delta H \\approx -184\\text{ kJ}$. This is an estimate because tabulated bond enthalpies are averages.'
+      body: 'Breaking the bonds absorbed 678 kJ and forming two $\\ce{H-Cl}$ bonds released 862 kJ, giving $\\Delta H \\approx -184\\text{ kJ}$. This is an estimate because tabulated bond enthalpies are averages.',
+      math: {
+        find: 'the estimated $\\Delta H$ for $\\ce{H2 + Cl2 -> 2 HCl}$',
+        key: [['\\text{broken}', 'reactant bonds (+)'], ['\\text{formed}', 'product bonds (−)']],
+        steps: [
+          { tex: '\\text{broken} = 436 + 242 = 678\\text{ kJ}', say: 'One $\\ce{H-H}$ bond and one $\\ce{Cl-Cl}$ bond absorb 678 kJ.' },
+          { tex: '\\text{formed} = \\hl{2(431) = 862\\text{ kJ}}', say: 'Two $\\ce{H-Cl}$ bonds form, releasing 862 kJ.' },
+          { tex: '\\Delta H \\approx \\hl{678 - 862 = -184\\text{ kJ}}', say: 'Broken minus formed gives $-184\\text{ kJ}$, releasing heat.' }
+        ]
+      }
     }
   }
 ];

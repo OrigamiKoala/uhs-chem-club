@@ -637,10 +637,11 @@ const EMBER_REACH = [
   ['q1-flow', 1, 3, 'Temperature vs Heat', 'Average Kinetic Energy vs Total Energy', 'A measure of the average kinetic energy per particle, whereas total thermal energy also depends on mass (m) and particle count.'],
   ['q1-flow', 1, 4, 'Exothermic and Endothermic', 'Heat Released vs Absorbed', 'An exothermic change gives heat out to the surroundings (warming them); an endothermic change takes heat in (cooling them).'],
   ['q1-flow', 1, 4, 'System and Surroundings', 'What Reacts vs What Catches', 'The system is the sample or reaction being studied; the surroundings are the water bath and everything outside it.'],
-  ['q2-calorimetry', 2, 2, 'Specific Heat Capacity (c)', 'Joules per Gram per Degree', 'The heat needed to warm 1 g of a substance by 1 °C, written c and measured in J/(g·°C).'],
-  ['q2-calorimetry', 2, 3, 'The Heat Equation', 'q = mcΔT', 'The heat gained or lost by a sample is its mass (m) times its specific heat capacity (c) times its temperature change (ΔT).'],
-  ['q2-calorimetry', 2, 5, 'Heat Conservation', 'Gain Equals Loss', 'In an insulated cup, the heat the water gains equals the heat the hotter sample loses.'],
-  ['q2-calorimetry', 2, 4, 'Calorimeter', 'Measuring Heat in Water', 'An insulated cup of water with a thermometer that measures how much heat a change gives out or takes in.'],
+  ['q2-calorimetry', 2, 2, 'Heat Capacity (C)', 'Joules per Degree', 'The heat needed to raise an entire object by 1 °C, written C and measured in J/°C.'],
+  ['q2-calorimetry', 2, 3, 'Specific Heat Capacity (c)', 'Joules per Gram per Degree', 'The heat needed to warm 1 g of a substance by 1 °C, written c and measured in J/(g·°C).'],
+  ['q2-calorimetry', 2, 4, 'The Heat Equation', 'q = mcΔT', 'The heat gained or lost by a sample is its mass (m) times its specific heat capacity (c) times its temperature change (ΔT).'],
+  ['q2-calorimetry', 2, 6, 'Heat Conservation', 'Gain Equals Loss', 'In an insulated cup, the heat the water gains equals the heat the hotter sample loses.'],
+  ['q2-calorimetry', 2, 5, 'Calorimeter', 'Measuring Heat in Water', 'An insulated cup of water with a thermometer that measures how much heat a change gives out or takes in.'],
   ['q3-enthalpy', 3, 1, 'Exothermic', 'Heat Leaves the System', 'A change that gives heat out to the surroundings, warming them up, with a negative $\\Delta H$.'],
   ['q3-enthalpy', 3, 1, 'Endothermic', 'Heat Enters the System', 'A change that takes heat in from the surroundings, cooling them down, with a positive $\\Delta H$.'],
   ['q3-enthalpy', 3, 1, 'Enthalpy Change ($\\Delta H$)', 'Heat of a Reaction', 'The heat a reaction gives out or takes in for each mole of reaction at constant pressure.'],
@@ -653,12 +654,12 @@ const EMBER_REACH = [
   ['q5-hess', 5, 4, 'Enthalpy of Formation', 'Making a Compound from Elements', 'The heat change when one mole of a compound is made from its elements; pure elements start at 0 kJ/mol.'],
   ['q7-gibbs', 7, 2, 'Spontaneous Change', 'Runs on Its Own', 'A change that happens by itself without anything keeping it going.'],
   ['q6-entropy', 6, 2, 'Arrangement', 'One Way to Place Particles', 'One way of arranging the particles and their energy in a sample.'],
-  ['q6-entropy', 6, 3, 'Entropy (S)', 'Counting the Arrangements', 'A measure of how many ways a sample\'s particles and energy can be arranged.'],
+  ['q6-entropy', 6, 4, 'Entropy (S)', 'Counting the Arrangements', 'A measure of how many ways a sample\'s particles and energy can be arranged.'],
   ['q6-entropy', 6, 4, 'Phase and Entropy', 'Solid to Liquid to Gas', 'Entropy rises from solid to liquid to gas, and when a gas expands or a reaction makes more gas molecules.'],
-  ['q7-gibbs', 7, 3, 'Total Entropy', 'Why Spontaneous Changes Happen', 'A change is spontaneous when the combined entropy of the system and its surroundings rises.'],
+  ['q7-gibbs', 7, 2, 'Total Entropy', 'Why Spontaneous Changes Happen', 'A change is spontaneous when the combined entropy of the system and its surroundings rises.'],
   ['q7-gibbs', 7, 2, 'Free Energy Change ($\\Delta G$)', '$\\Delta H - T\\Delta S$', '$\\Delta G = \\Delta H - T\\Delta S$ combines heat taken in ($\\Delta H$) and temperature times entropy gained ($T\\Delta S$); when $\\Delta G$ is negative, the change is spontaneous.'],
-  ['q7-gibbs', 7, 5, 'Crossover Temperature', 'Where $\\Delta H$ and $T\\Delta S$ Balance', 'The temperature $T = \\frac{\\Delta H}{\\Delta S}$ where $\\Delta H$ equals $T\\Delta S$ and $\\Delta G$ switches sign.'],
-  ['q7-gibbs', 7, 5, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change ($\\Delta G > 0$) by pairing it with a spontaneous one so the combined $\\Delta G$ is negative.']
+  ['q7-gibbs', 7, 6, 'Crossover Temperature', 'Where $\\Delta H$ and $T\\Delta S$ Balance', 'The temperature $T = \\frac{\\Delta H}{\\Delta S}$ where $\\Delta H$ equals $T\\Delta S$ and $\\Delta G$ switches sign.'],
+  ['q7-gibbs', 7, 8, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change ($\\Delta G > 0$) by pairing it with a spontaneous one so the combined $\\Delta G$ is negative.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of EMBER_REACH) {
@@ -681,17 +682,22 @@ for (const [questId, bench, stage, term, title, body] of EMBER_REACH) {
  * [quest id, bench number, stage number, term, title, body]
  */
 const MIRROWEN = [
-  ['q1-states', 1, 5, 'Intermolecular Forces', 'What Holds Molecules to Each Other', 'The attractions between neighbouring molecules. They are much weaker than the bonds inside a molecule, so melting or boiling pulls molecules apart and leaves each one whole.'],
-  ['q2-grip', 2, 1, 'London Dispersion Forces', 'Temporary Dipole Attractions', 'A weak attraction between any two neighbouring atoms or molecules, from momentary uneven charge in their electron clouds. Larger clouds attract harder.'],
+  ['q1-states', 1, 5, 'Intermolecular Forces', 'What Holds Molecules to Each Other', 'The attractions between neighboring molecules. They are much weaker than the bonds inside a molecule, so melting or boiling pulls molecules apart and leaves each one whole.'],
+  ['q2-grip', 2, 1, 'London Dispersion Forces', 'Temporary Dipole Attractions', 'A weak attraction between any two neighboring atoms or molecules, from momentary uneven charge in their electron clouds. Larger clouds attract harder.'],
   ['q2-grip', 2, 1, 'Polarizability', 'How Easily an Electron Cloud Distorts', 'How easily an electron cloud is distorted by neighboring charges. A larger cloud is more polarizable, so its dispersion forces are stronger.'],
-  ['q2-grip', 2, 2, 'Dipole–Dipole Forces', 'Partial Charges Pulling', 'The attraction between the partly positive end of one polar molecule and the partly negative end of its neighbour.'],
-  ['q2-grip', 2, 4, 'Hydrogen Bonding', 'A Hydrogen Between Two Atoms', 'A strong dipole–dipole attraction between a hydrogen bonded to nitrogen, oxygen or fluorine and a lone pair on nitrogen, oxygen or fluorine in a neighbouring molecule.'],
+  ['q2-grip', 2, 2, 'Dipole–Dipole Forces', 'Partial Charges Pulling', 'The attraction between the partly positive end of one polar molecule and the partly negative end of its neighbor.'],
+  ['q2-grip', 2, 4, 'Hydrogen Bonding', 'A Hydrogen Between Two Atoms', 'A strong dipole–dipole attraction between a hydrogen bonded to nitrogen, oxygen or fluorine and a lone pair on nitrogen, oxygen or fluorine in a neighboring molecule.'],
   ['q2-grip', 2, 5, 'Ion–Dipole Forces', 'An Ion and the Water Around It', 'The attraction between an ion and the oppositely charged end of a polar molecule, such as a sodium ion and the oxygen end of water.'],
-  ['q3-boil', 3, 1, 'Vapor Pressure', 'Pressure of Vapor Above a Liquid', 'The pressure of the vapour over a liquid in a sealed container once it stops rising. It grows with temperature and is lower where the intermolecular forces are stronger.'],
-  ['q6-solution', 6, 2, 'Molarity', 'Moles in Each Litre', 'The moles of solute in one litre of solution, M = n / V.'],
-  ['q6-solution', 6, 3, 'Dilution', 'Same Moles, More Water', 'Adding solvent lowers the concentration but not the moles of solute, so M₁V₁ = M₂V₂.'],
-  ['q7-separate', 7, 1, 'Chromatography', 'Parts Travelling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],
-  ['q7-separate', 7, 2, 'Rf', 'How Far a Spot Travelled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.']
+  ['q3-boil', 3, 1, 'Vapor Pressure', 'Pressure of Vapor Above a Liquid', 'The pressure of the vapor over a liquid in a sealed container once it stops rising. It grows with temperature and is lower where the intermolecular forces are stronger.'],
+  ['q4-solids', 4, 3, 'Crystalline and Amorphous', 'Repeating Pattern vs. Jumbled Order', 'Crystalline solids arrange particles in a repeating pattern and melt at one sharp temperature. Amorphous solids like glass have no repeating pattern and soften over a range.'],
+  ['q5-crossing', 5, 1, 'Heating Curve', 'Temperature vs. Heat Added', 'A graph showing temperature against total heat added. Slopes warm one state; flat stretches change state at a steady temperature.'],
+  ['q5-crossing', 5, 4, 'Heat of Fusion', 'Heat to Melt One Mole', 'The heat needed to melt one mole of a solid at its melting point ($6.01\\text{ kJ/mol}$ for ice).'],
+  ['q5-crossing', 5, 5, 'Specific Heat Capacity', 'Heat to Warm One Gram', 'The heat needed to raise one gram of a substance by $1\\,^\\circ\\text{C}$ ($4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$ for liquid water).'],
+  ['q5-crossing', 5, 6, 'Heat of Vaporization', 'Heat to Boil One Mole', 'The heat needed to boil one mole of a liquid at its boiling point ($40.65\\text{ kJ/mol}$ for water).'],
+  ['q6-solution', 6, 2, 'Molarity', 'Moles in Each Liter', 'The moles of solute in one liter of solution, $M = \\frac{n}{V}$.'],
+  ['q6-solution', 6, 3, 'Dilution', 'Same Moles, More Water', 'Adding solvent lowers the concentration but not the moles of solute, so $M_1 V_1 = M_2 V_2$.'],
+  ['q7-separate', 7, 3, 'Chromatography', 'Parts Traveling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],
+  ['q7-separate', 7, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of MIRROWEN) {

@@ -144,7 +144,27 @@ export const STAGES = [
     return {
       id: 's1-noble',
       title: 'Four Atoms',
-      briefing: { speaker: SPEAKER, see: 'dispersion', body: 'Electrons keep moving, so for an instant more of them can sit on one side of an atom, giving a brief + and − end that attracts a neighbour: a London dispersion force. How easily an electron cloud is pulled out of shape is its polarizability.' },
+      briefing: {
+        speaker: SPEAKER,
+        see: 'dispersion',
+        body: 'Moving electrons briefly shift to one side of an atom, causing a temporary attraction called a London dispersion force. Polarizability measures how easily an electron cloud shifts out of shape.',
+        parts: [
+          {
+            title: 'Counting and Energy Units',
+            see: 'imf-bond',
+            body: 'Bench 1 showed that attractions between molecules hold liquids and solids together. To start simple before water, we measure the energy in kilojoules ($\\text{kJ}$; $1\\text{ kJ} = 1000\\text{ J}$, joules) to separate one mole ($6.02 \\times 10^{23}$ particles, a fixed counting batch) of single atoms.'
+          },
+          {
+            title: 'London Dispersion Forces',
+            see: 'dispersion',
+            body: 'Atoms have negative electrons moving around a positive center, so for an instant more electrons can sit on one side. That brief $+$ and $-$ imbalance attracts a neighbor, called a London dispersion force.'
+          },
+          {
+            title: 'Polarizability',
+            body: 'Polarizability is how easily an electron cloud shifts out of shape. Test helium ($\\ce{He}$), neon ($\\ce{Ne}$), argon ($\\ce{Ar}$), and xenon ($\\ce{Xe}$) in the probe to see how cloud size affects that energy.'
+          }
+        ]
+      },
       prompt: 'Order the four atoms from the least energy needed to pull them apart to the most.',
       widget,
       table: rankTable(cards, probe),
@@ -183,9 +203,21 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'dipole-line',
-        body: 'A polar molecule has a permanent + end and − end, a dipole, because one atom attracts the shared electrons more strongly than the other. Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe and watch what appears between their molecules.'
+        body: 'A polar molecule has a permanent $+$ and $-$ end (a dipole) because one atom pulls shared electrons more strongly. Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe and watch what appears between them.',
+        parts: [
+          {
+            title: 'Molar Mass',
+            see: 'mole-batch',
+            body: 'Stage 1 showed that larger atoms have stronger dispersion forces. Each card now shows its molar mass in $\\text{g/mol}$, which is the mass in grams of one mole of that substance.'
+          },
+          {
+            title: 'Polar Molecules and Dipoles',
+            see: 'dipole-line',
+            body: 'In a bond, atoms share electrons. In a polar molecule, one atom pulls shared electrons harder, creating permanent $+$ and $-$ ends called a dipole. Compare polar hydrogen chloride ($\\ce{HCl}$) with nonpolar krypton ($\\ce{Kr}$) in the probe.'
+          }
+        ]
       },
-      prompt: 'Which attracts its neighbors more strongly, $\\ce{HCl}$ or $\\ce{Kr}$, and why?',
+      prompt: 'Which property explains why $\\ce{HCl}$ attracts its neighbors more strongly than $\\ce{Kr}$?',
       widget,
       table: matterTable({
         bounds: { w: 110, h: 72 },
@@ -197,7 +229,7 @@ export const STAGES = [
       hints: [
         'Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe, then choose a reason.',
         'Compare the molar masses on the cards and notice what appears on $\\ce{HCl}$ in the probe particle view.',
-        'Krypton has more mass and a larger cloud, so look at what extra feature $\\ce{HCl}$ has.'
+        'Krypton is heavier and has a larger cloud, so focus on what charge feature differs between $\\ce{HCl}$ and $\\ce{Kr}$.'
       ],
       check(state) {
         const t = state.table;
@@ -213,7 +245,7 @@ export const STAGES = [
       reward: {
         log: '$\\ce{HCl}$ needed more energy to separate than $\\ce{Kr}$.',
         title: 'Dipole–Dipole Forces',
-        body: 'A polar molecule has permanent + and − ends (a dipole) that attract opposite ends on neighboring molecules. These dipole–dipole forces are stronger than the London dispersion forces in noble gases.'
+        body: 'A polar molecule has permanent + and − ends (a dipole) that attract opposite ends on neighboring molecules. These dipole–dipole forces are stronger than the dispersion forces in single noble-gas atoms like $\\ce{Kr}$.'
       }
     };
   })(),
@@ -225,7 +257,21 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['heavier', 'lighter', 'same'] },
     // A PREDICT STAGE: the probe is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Predict: Which needs more energy to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Both water ($18\\text{ g/mol}$) and hydrogen sulfide ($34\\text{ g/mol}$) are polar molecules. Use what you saw about cloud size and dipoles to predict which needs more energy to separate.',
+      parts: [
+        {
+          title: 'Two Polar Molecules',
+          body: 'Both water ($\\ce{H2O}$, $18\\text{ g/mol}$) and hydrogen sulfide ($\\ce{H2S}$, $34\\text{ g/mol}$) are polar, so both have dispersion forces and dipole–dipole attractions.'
+        },
+        {
+          title: 'Make a Prediction',
+          body: 'Hydrogen sulfide is heavier and has a larger electron cloud. Predict whether $\\ce{H2S}$ or $\\ce{H2O}$ takes more energy to pull one mole apart.'
+        }
+      ]
+    },
+    prompt: 'Predict: Will water (18 g/mol) or hydrogen sulfide (34 g/mol) need more energy to separate?',
     widget,
     table: matterTable({
       bounds: { w: 112, h: 74 },
@@ -268,11 +314,22 @@ export const STAGES = [
     const tray = (id, label, x) => ({ id, label, at: { x, y: 26 }, size: { w: 30, h: 42 }, cell: 24, cellH: 20 });
     return {
       id: 's4-hydrogen',
-      title: 'Four Hydrides',
+      title: 'Four Hydrogen Compounds',
       briefing: {
         speaker: SPEAKER,
         see: 'hydrogen-bond',
-        body: 'A hydrogen bond is a strong attraction between a hydrogen atom bonded to N, O or F and a lone pair on a neighbouring N, O or F. Separate all four molecules in the probe and watch for dashed attraction lines between them.'
+        body: 'Some polar molecules attract each other far more strongly than their mass suggests, forming a hydrogen bond. Test all four molecules in the probe and watch for dashed attraction lines.',
+        parts: [
+          {
+            title: 'Testing Four Polar Molecules',
+            body: 'Test your prediction on water ($\\ce{H2O}$), hydrogen sulfide ($\\ce{H2S}$), ammonia ($\\ce{NH3}$), and phosphine ($\\ce{PH3}$). Compare each separation energy with its molar mass.'
+          },
+          {
+            title: 'What Causes a Hydrogen Bond',
+            see: 'hydrogen-bond',
+            body: 'When a small atom pulls shared electrons very tightly away from hydrogen, that hydrogen has a strong slight $+$ charge and attracts an unshared pair of electrons (a lone pair) on a neighbor. Watch for dashed lines in the probe.'
+          }
+        ]
       },
       prompt: 'Which of these molecules form strong hydrogen bonds with their own kind?',
       widget,
@@ -285,7 +342,7 @@ export const STAGES = [
       }),
       hints: [
         'Separate each molecule in the probe, then sort each card into a tray.',
-        'Compare each molecule\'s separation energy with its molar mass, and watch for dashed H-bond lines in the probe.',
+        'Compare each molecule\'s separation energy with its molar mass, and watch for dashed attraction lines in the probe.',
         'Look at which atom each molecule\'s hydrogens are bonded to.'
       ],
       check(state) {
@@ -295,7 +352,8 @@ export const STAGES = [
         if (ids.some(id => t.pieces[id].props.grip == null)) return { ok: false, msg: 'Separate all four molecules in the probe first.' };
         const bad = ids.find(id => whereIs(t, id) !== want[id]);
         if (!bad) return { ok: true };
-        return { ok: false, msg: `${t.pieces[bad].label} is in "${t.zones.trays[whereIs(t, bad)].label}". Compare the probe readings: $\\ce{H2O}$ (40.7 kJ) and $\\ce{NH3}$ (23.4 kJ) need far more energy than $\\ce{H2S}$ (18.7 kJ) and $\\ce{PH3}$ (14.6 kJ).` };
+        const subId = HYDRIDES.find(id => id.toLowerCase() === bad);
+        return { ok: false, msg: `${t.pieces[bad].label} (${SUBSTANCES[subId].M.toFixed(1)} g/mol) is in "${t.zones.trays[whereIs(t, bad)].label}" with a probe reading of ${kj(t.pieces[bad].props.grip)} kJ/mol. Watch for dashed lines in the probe.` };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
@@ -304,7 +362,7 @@ export const STAGES = [
         return {
           log: 'Water and ammonia needed far more energy than their mass alone predicts.',
           title: 'Hydrogen Bonding',
-          body: `${verdict}Hydrogen bonds are an especially strong kind of dipole–dipole attraction: N, O, and F pull electrons strongly away from the small hydrogen atom, creating large partial charges that get very close.`
+          body: `${verdict}Hydrogen bonds form when hydrogen is bonded to nitrogen ($\\ce{N}$), oxygen ($\\ce{O}$), or fluorine ($\\ce{F}$), attracting a neighbor's lone pair much more strongly than ordinary dipole–dipole forces.`
         };
       }
     };
@@ -320,7 +378,19 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'ion-dipole',
-        body: 'Water is polar, so an ion attracts the oppositely charged end of every water molecule around it: an ion–dipole force. Drop each ion into water in the probe to measure how strongly water attracts it.'
+        body: 'An ion carries a full electric charge and attracts the opposite end of polar water molecules, called an ion–dipole force. Drop each ion into water to measure the energy released.',
+        parts: [
+          {
+            title: 'What an Ion Is',
+            see: 'ions-form',
+            body: 'Stages 1 to 4 tested neutral molecules with temporary or partial charges. Because electrons are negative, an atom that loses electrons becomes a positively charged ion such as lithium ($\\ce{Li+}$), sodium ($\\ce{Na+}$), potassium ($\\ce{K+}$), or magnesium ($\\ce{Mg^{2+}}$).'
+          },
+          {
+            title: 'Ion–Dipole Forces',
+            see: 'ion-dipole',
+            body: 'Water is polar, so its negative oxygen end pulls in tightly around positive ions. Here the probe measures the energy released as water molecules surround one mole of ions.'
+          }
+        ]
       },
       prompt: 'Order the four ions from the least energy released in water to the most.',
       widget,
@@ -360,9 +430,19 @@ export const STAGES = [
       title: 'Same Formula',
       briefing: {
         speaker: SPEAKER,
-        body: 'Neopentane and n-pentane have the same $\\ce{C5H12}$ formula, but neopentane is compact while n-pentane is a long chain.'
+        body: 'Both n-pentane and neopentane are nonpolar $\\ce{C5H12}$ with the same electrons and mass. Test how shape (a long chain versus a compact ball) changes their dispersion forces.',
+        parts: [
+          {
+            title: 'Same Electrons, Different Shape',
+            body: 'Return to the dispersion forces from Stage 1. Both n-pentane and neopentane have the formula $\\ce{C5H12}$ ($5$ carbon atoms, $12$ hydrogens), so they have the same mass and electron count.'
+          },
+          {
+            title: 'Chain vs. Compact Ball',
+            body: 'Neopentane packs its atoms into a compact ball, while n-pentane stretches out in a chain. Separate both in the probe to see whether shape affects their attraction.'
+          }
+        ]
       },
-      prompt: 'Both n-pentane and neopentane are $\\ce{C5H12}$: which needs more energy to separate a mole?',
+      prompt: 'Both n-pentane and neopentane are $\\ce{C5H12}$, so which needs more energy to separate a mole?',
       widget,
       table: matterTable({
         bounds: { w: 110, h: 64 },
@@ -374,7 +454,7 @@ export const STAGES = [
       hints: [
         'Separate n-pentane and neopentane in the probe, then drag the winning card (or "The same") into the slot.',
         'Which shape can lie flat alongside its neighbors with more surface contact?',
-        'A long chain touches its neighbors over more of its surface than a compact ball.'
+        'More surface contact between neighboring molecules increases temporary dispersion attractions.'
       ],
       check(state) {
         const t = state.table;
@@ -408,6 +488,20 @@ export const STAGES = [
       id: 's7-bond',
       title: 'An Attraction and a Bond',
       choice: { slot: 'cmp', options: ['same', 'twice', 'twenty'] },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Bench 1 showed that boiling leaves $\\ce{H2O}$ molecules intact. Compare the energy to break both shared-electron (covalent) $\\ce{O-H}$ bonds in a mole of water with separating the molecules.',
+        parts: [
+          {
+            title: 'Why Molecules Stay Whole',
+            body: 'In Bench 1, heating ice to steam left every $\\ce{H2O}$ molecule intact. Each $\\ce{O-H}$ link is a covalent bond (atoms sharing electrons), and one $\\ce{H2O}$ molecule has two of them.'
+          },
+          {
+            title: 'Two Kinds of Pull',
+            body: 'Compare the energy for breaking both internal $\\ce{O-H}$ bonds in one mole ($1\\text{ mol}$) of water with the probe reading for pulling one mole of water molecules apart.'
+          }
+        ]
+      },
       prompt: 'How does the energy to break both $\\ce{O-H}$ bonds in a mole of water compare with separating water molecules?',
       widget,
       table: matterTable({
@@ -418,7 +512,7 @@ export const STAGES = [
         zones: { slots: [probe.slot, { id: 'cmp', label: 'Comparison', at: { x: 68, y: 71 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
-        'Pull the $\\ce{O-H}$ bond dial to measure one bond, separate water in the probe, then choose a comparison.',
+        'Drag one atom away in the bond meter to measure one bond, separate water in the probe, then choose a comparison.',
         'Compare the energy for a mole of $\\ce{O-H}$ bonds with the probe reading for water, and count the $\\ce{O-H}$ bonds in $\\ce{H2O}$.',
         'Each water molecule has two $\\ce{O-H}$ bonds, so account for both before comparing with the probe reading.'
       ],
@@ -434,7 +528,18 @@ export const STAGES = [
       reward: {
         log: 'Breaking the bonds in water takes over twenty times more energy than separating the molecules.',
         title: 'An Attraction Is Not a Bond',
-        body: 'Breaking the $\\ce{O-H}$ bonds inside water takes over twenty times more energy than separating the molecules. That is why boiling separates molecules without breaking them apart.'
+        body: 'Breaking the $\\ce{O-H}$ bonds inside water takes over twenty times more energy than separating the molecules. That is why boiling separates molecules without breaking them apart.',
+        math: {
+          find: 'the ratio of breaking both $\\ce{O-H}$ bonds to separating $\\ce{H2O}$ molecules ($1\\text{ mol}$)',
+          key: [
+            ['E_{\\text{bonds}}', 'energy to break both $\\ce{O-H}$ bonds per mole'],
+            ['E_{\\text{separate}}', 'energy to separate $1\\text{ mol}$ of molecules']
+          ],
+          steps: [
+            { tex: 'E_{\\text{bonds}} = 2 \\times \\hl{463\\text{ kJ/mol}} = \\hl{926\\text{ kJ/mol}}', say: 'Each water molecule has two $\\ce{O-H}$ bonds, so double the energy of one bond.' },
+            { tex: '\\frac{E_{\\text{bonds}}}{E_{\\text{separate}}} = \\frac{\\hl{926\\text{ kJ/mol}}}{\\hl{40.7\\text{ kJ/mol}}} = \\hl{22.8\\times}', say: 'Dividing gives $22.8\\times$, over 20 times larger.' }
+          ]
+        }
       }
     };
   })(),
@@ -448,6 +553,10 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'Five Sealed Samples',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Stage 5 covered ions in water. Now combine Stages 1 to 4 to sort five unknown neutral molecules by their strongest intermolecular force.'
+      },
       prompt: 'What is the strongest intermolecular force in each sample?',
       widget,
       table: matterTable({
@@ -469,8 +578,7 @@ export const STAGES = [
         const wrong = SEALED.filter(s => whereIs(t, s.id) !== s.tray);
         if (!wrong.length) return { ok: true };
         const s = wrong[0];
-        const why = s.tray === 'hydrogen' ? 'forms hydrogen bonds in the probe' : s.tray === 'dipole' ? 'has permanent + and − ends' : 'is nonpolar and only has dispersion forces';
-        return { ok: false, msg: `${s.id.toUpperCase()} is in "${t.zones.trays[whereIs(t, s.id)].label}", but it ${why}.` };
+        return { ok: false, msg: `${s.id.toUpperCase()} sits in "${t.zones.trays[whereIs(t, s.id)].label}" with a probe reading of ${kj(t.pieces[s.id].props.grip)} kJ/mol; check the charges and dashed lines shown in the probe.` };
       },
       reward: {
         log: 'Every sample has dispersion; polar ones add dipole–dipole; H on N, O, or F adds hydrogen bonds.',
@@ -483,9 +591,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 9 */
   (() => {
     const DOMAINS = [
-      { id: 'dna', label: 'DNA base pairs ($\\ce{N-H}\\cdots\\ce{O}$, $\\ce{N-H}\\cdots\\ce{N}$)', tray: 'hbond' },
-      { id: 'shell', label: 'Polar protein surface ($\\ce{-OH}$, $\\ce{-NH2}$)', tray: 'hbond' },
-      { id: 'core', label: 'Nonpolar protein core ($\\ce{-CH3}$, $\\ce{-CH2-}$)', tray: 'hydrophobic' }
+      { id: 'dna', label: 'DNA base pairs ($\\ce{N-H}$ facing $\\ce{O}$ or $\\ce{N}$)', tray: 'hbond' },
+      { id: 'shell', label: 'Outer protein groups ($\\ce{-OH}$, $\\ce{-NH2}$)', tray: 'hbond' },
+      { id: 'core', label: 'Inner protein groups ($\\ce{-CH3}$, $\\ce{-CH2-}$)', tray: 'hydrophobic' }
     ];
     const tray = (id, label, x) => ({ id, label, at: { x, y: 26 }, size: { w: 50, h: 42 }, cell: 46, cellH: 18 });
     return {
@@ -493,17 +601,27 @@ export const STAGES = [
       title: 'Attractions in Biomolecules',
       briefing: {
         speaker: SPEAKER,
-        body: 'Large biological molecules like DNA and proteins use these same intermolecular attractions. Sort each region by the attraction that holds it together.'
+        body: 'Large biological molecules like DNA and proteins fold using these same intermolecular attractions. Sort each region by the attraction shown by its atom groups.',
+        parts: [
+          {
+            title: 'From Small Molecules to DNA',
+            body: 'DNA and proteins are giant molecules inside watery cells. They hold their shapes using the exact same attractions you just measured between small molecules.'
+          },
+          {
+            title: 'Reading Group Formulas',
+            body: 'In groups like $\\ce{-OH}$, $\\ce{-NH2}$, $\\ce{-CH3}$, or $\\ce{-CH2-}$ ($\\ce{C}$ is carbon), a dash shows a bond attaching that group to the larger molecule. Sort each region by the strongest attraction its atoms can form.'
+          }
+        ]
       },
       prompt: 'Which attraction holds each biological molecule region together?',
       widget,
       table: matterTable({
-        bounds: { w: 122, h: 84 },
+        bounds: { w: 122, h: 86 },
         recorder: { at: { x: 119.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [
           note(DOMAINS[0].id, DOMAINS[0].label, { x: 34, y: 58 }, { w: 42 }),
           note(DOMAINS[1].id, DOMAINS[1].label, { x: 88, y: 58 }, { w: 42 }),
-          note(DOMAINS[2].id, DOMAINS[2].label, { x: 61, y: 75 }, { w: 42 })
+          note(DOMAINS[2].id, DOMAINS[2].label, { x: 61, y: 74 }, { w: 42 })
         ],
         fixtures: [],
         zones: {
@@ -515,8 +633,8 @@ export const STAGES = [
       }),
       hints: [
         'Sort the three biological molecule region cards into the two trays.',
-        'Check the atoms in each card: $\\ce{N-H}$ and $\\ce{O-H}$ groups form hydrogen bonds, while $\\ce{-CH3}$ and $\\ce{-CH2-}$ chains are nonpolar.',
-        'Nonpolar hydrocarbon chains avoid water and cluster inside a protein core by dispersion.'
+        'Compare the atoms listed on each card with the $\\ce{N}$, $\\ce{O}$, and $\\ce{F}$ rule for hydrogen bonding.',
+        'Groups with only carbon and hydrogen share electrons nearly evenly and interact mainly by dispersion.'
       ],
       check(state) {
         const t = state.table;
@@ -545,7 +663,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Molecules attract neighbors through dispersion forces, dipole–dipole forces, and hydrogen bonds, while ions attract water through ion–dipole forces. Every intermolecular attraction is far weaker than the covalent bonds inside a molecule.'
+      body: 'Strong hydrogen bonds hold water molecules tightly together in canal ice. Molecules attract neighbors through dispersion forces, dipole–dipole forces, and hydrogen bonds, while ions attract water through ion–dipole forces. Every intermolecular attraction is far weaker than the shared-electron (covalent) bonds inside a molecule.'
     }
   ]
 };

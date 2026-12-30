@@ -65,7 +65,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2: The Charges */
   (() => {
-    const S = iestripFixture('ie', { x: 51, y: 29 }, { el: 'V', sealed: true, n: 7, w: 94, h: 48, title: 'Sealed sample: energy to remove each electron' });
+    const S = iestripFixture('ie', { x: 51, y: 29 }, { el: 'V', sealed: true, n: 7, mark: false, w: 94, h: 48, title: 'Sealed sample: energy to remove each electron' });
     return {
       id: 'p2-charges',
       title: 'Phase 2 · The Charges',

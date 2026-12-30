@@ -13,7 +13,7 @@ import { simFor, simTally, simStart, simStep, SIM, INK } from './rate-sim.js';
 const A_COL = '#f0a030';
 const B_COL = '#628786';
 const I_COL = '#c89be0'; // violet: a blue product seen through the amber glass reads green, so the intermediate is not green
-const CAT_COL = '#cca56e';
+const CAT_COL = '#d44d3d';
 const DIM = PLATE_COLORS.dim;
 const DUST = PLATE_COLORS.dust;
 const AMBER = PLATE_COLORS.amber;
@@ -678,8 +678,13 @@ export function rateLeadFixture(id, at, { scene = 'rates', title = 'Preview', w 
   };
 }
 
-/** The lead's own particle box: no reactions are due, so the particles only move and bounce. */
-const LEAD_COLLIDE = { kind: 'one', n0: 14, partners: 0, rule: 'pair', zoom: 1, speed: SIM.SPEED * 0.8, solid: null, cats: 0, a: 1, b: 1, targets: () => ({ e1: 0, e2: 0 }), play: SIM.PLAY, sig: 'lead-collide' };
+/** The lead's own particle box: a small share of collisions flash and react into B while most bounce apart unchanged. */
+const LEAD_COLLIDE = {
+  kind: 'one', n0: 16, partners: 0, rule: 'pair', zoom: 1, speed: SIM.SPEED * 1.15,
+  solid: null, cats: 0, a: 1, b: 1,
+  targets: u => ({ e1: Math.floor(u * 4) * 2, e2: 0 }),
+  play: 9, sig: 'lead-collide-v2'
+};
 const LEAD_MEMO = new Map();
 function leadSim(f, b, bw, bh, spec) {
   const key = `${f.id}|${b.scope || b.sk || 'flat'}`;
@@ -691,7 +696,12 @@ function leadSim(f, b, bw, bh, spec) {
   if (dt > 0) {
     m.clock = b.clock || 0;
     dt = Math.min(dt, 0.25);
-    while (dt > 1e-9) { const h = Math.min(SIM.DT, dt); dt -= h; simStep(m.s, spec, h, null); }
+    while (dt > 1e-9) {
+      const h = Math.min(SIM.DT, dt); dt -= h;
+      const u = (m.s.t % spec.play) / spec.play;
+      if (m.s.t > spec.play) { m.s = simStart(spec, bw, bh, 7 + Math.floor(m.clock)); }
+      simStep(m.s, spec, h, u);
+    }
   }
   return m.s;
 }
@@ -741,14 +751,20 @@ function paintRateLead(ctx, f, state, b) {
     say(ctx, 'Product', F.x(gx + 1.2), F.y(gy + 2.0), F.size(1.9, 5.0), { color: TEXT, weight: 700 });
     say(ctx, 'Time', F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.9, 5.0), { align: 'right', color: TEXT, weight: 700 });
   } else if (p.scene === 'collide') {
-    // The real particle model before any reaction: the particles bounce off the walls and off each other.
+    // Collisions bounce apart unless a pair reacts, flashing briefly and turning into blue-teal product.
     W.fillStyle = '#0e1116';
     W.fillRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
     W.strokeStyle = '#7e8c9e';
     W.strokeRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
     const s0 = leadSim(f, b, gw, gh, LEAD_COLLIDE);
     for (const q of s0.parts) {
-      W.fillStyle = A_COL;
+      if (q.flash > 0) {
+        W.fillStyle = '#f5b742';
+        W.beginPath();
+        W.arc(F.x(gx + q.x), F.y(gy + q.y), Math.max(4.5, F.len(q.r * 1.9)), 0, Math.PI * 2);
+        W.fill();
+      }
+      W.fillStyle = q.kind === 'B' ? B_COL : A_COL;
       W.beginPath();
       W.arc(F.x(gx + q.x), F.y(gy + q.y), Math.max(2.6, F.len(q.r)), 0, Math.PI * 2);
       W.fill();
@@ -789,7 +805,7 @@ function paintRateLead(ctx, f, state, b) {
       }
     };
     drawBox(gx, 'No dust (slow)', false);
-    drawBox(gx + cw + gap, 'With yellow dust (fast)', true);
+    drawBox(gx + cw + gap, 'With red dust (fast)', true);
   }
 }
 

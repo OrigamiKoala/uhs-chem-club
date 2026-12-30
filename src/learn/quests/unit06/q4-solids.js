@@ -56,7 +56,7 @@ const GUESS_LABEL = { alike: 'both would melt at one temperature', differ: 'the 
 
 const S1 = [
   { id: 'ice', solid: 'ice', label: 'ice', tray: 'grips' }, { id: 'iodine', solid: 'iodine', label: 'iodine', tray: 'grips' }, { id: 'naphthalene', solid: 'naphthalene', label: 'mothball', tray: 'grips' },
-  { id: 'gallium', solid: 'gallium', label: 'gallium (metal)', tray: 'stronger' }, { id: 'salt', solid: 'salt', label: 'table salt', tray: 'stronger' }
+  { id: 'gallium', solid: 'gallium', label: 'gallium', tray: 'stronger' }, { id: 'salt', solid: 'salt', label: 'table salt', tray: 'stronger' }
 ];
 const S3 = [
   { id: 'quartz', solid: 'quartz', label: 'quartz', tray: 'one' }, { id: 'silica', solid: 'silica', label: 'fused silica', tray: 'range' },
@@ -170,7 +170,20 @@ export const STAGES = [
     return {
       id: 's1-melt',
       title: 'Molecular Solids',
-      briefing: 'A molecular solid is made of whole, neutral molecules held together by intermolecular forces. Molecular solids do not conduct electricity, even when melted.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'A molecular solid is made of whole, neutral molecules held by intermolecular forces. Electricity flows only when charged particles can move freely, so test each sample cold and molten (melted).',
+        parts: [
+          {
+            title: 'Whole Molecules in a Solid',
+            body: 'Benches 1 to 3 showed how intermolecular forces hold neutral molecules together in liquids. When those same molecules lock into place, they form a molecular solid.'
+          },
+          {
+            title: 'Testing Electric Current',
+            body: 'Electric current flows only when charged particles (negative electrons or charged ions) can move freely. Test whether each solid conducts when cold and when molten (melted), and compare its structure.'
+          }
+        ]
+      },
       prompt: 'Which of these five samples are molecular solids?',
       widget,
       table: benchTable(S1, tester, [['grips', 'Molecular solid'], ['stronger', 'Not molecular']], CARD_AT, { showStruct: true }),
@@ -195,6 +208,20 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['alike', 'differ', 'higher'] },
     // A PREDICT STAGE: the tester is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Quartz and fused silica glass are both made of silicon and oxygen bonded into giant webs, but quartz repeats neatly while glass is jumbled. Predict how each melts when heated.',
+      parts: [
+        {
+          title: 'Same Atoms, Different Pattern',
+          body: 'Not all solids are separate molecules. Both quartz and fused silica (pure glass) are made of silicon and oxygen atoms linked into one giant web by shared-electron (covalent) bonds, written $\\ce{SiO2}$.'
+        },
+        {
+          title: 'Make a Prediction',
+          body: 'Quartz repeats its pattern in neat rows, while glass is jumbled. Predict whether they melt the same way or differently when heated.'
+        }
+      ]
+    },
     prompt: 'Predict: How will quartz and glass behave differently when heated, even though both contain silicon and oxygen?',
     widget,
     table: matterTable({
@@ -235,7 +262,22 @@ export const STAGES = [
     return {
       id: 's3-glass',
       title: 'Quartz and Glass',
-      briefing: { speaker: SPEAKER, see: 'crystal-amorphous', body: 'In a crystalline solid the particles sit in a pattern that repeats; in an amorphous solid, such as glass, they are jumbled with no repeating pattern.' },
+      briefing: {
+        speaker: SPEAKER,
+        see: 'crystal-amorphous',
+        body: 'Crystalline solids have a repeating pattern; amorphous solids like glass are jumbled. On the stiffness graph, a vertical drop means a sharp melting point, while a slope means gradual softening.',
+        parts: [
+          {
+            title: 'Crystalline and Amorphous',
+            see: 'crystal-amorphous',
+            body: 'In a crystalline solid, particles sit in a pattern that repeats in every direction. In an amorphous solid such as glass, they are jumbled with no repeating pattern.'
+          },
+          {
+            title: 'Reading the Stiffness Graph',
+            body: 'Heat each sample in the tester. A steep drop at one temperature means sharp melting, while a gradual downward slope means the solid softens over a range of temperatures.'
+          }
+        ]
+      },
       get prompt() {
         const g = recall(QUEST_KEY);
         return g && GUESS_LABEL[g]
@@ -265,14 +307,18 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   (() => {
     const choices = [
-      note('same', 'In a crystal, every bond sits in the same repeating arrangement and gives way at the same temperature; in glass, irregular bonds vary in strength and give way gradually', { x: 36, y: 57 }, { w: 64 }),
-      note('atoms', 'Glass contains heavier atoms that take longer to warm up than quartz', { x: 106, y: 57 }, { w: 64 }),
-      note('weak', 'Glass has no chemical bonds at all, only loose atoms', { x: 36, y: 78 }, { w: 64 })
+      note('same', 'Equal bonds in a crystal break together, while uneven bonds in glass loosen gradually', { x: 36, y: 57 }, { w: 64 }),
+      note('atoms', 'Glass holds heavier atoms that take a wider range of temperatures to warm up', { x: 106, y: 57 }, { w: 64 }),
+      note('weak', 'Glass has no chemical bonds between its atoms, so it begins flowing right away', { x: 36, y: 78 }, { w: 64 })
     ];
     return {
       id: 's3b-why-amorphous',
       title: 'Why Glass Softens Gradually',
       choice: { slot: 'why', options: ['same', 'atoms', 'weak'] },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Stage 3 showed that quartz melts sharply while glass softens over hundreds of degrees. Turn the Heater dial up to watch when the links let go in each panel.'
+      },
       prompt: 'Why does crystalline quartz melt at one sharp temperature while amorphous glass softens over a range?',
       widget,
       table: matterTable({
@@ -293,7 +339,7 @@ export const STAGES = [
         const card = choices.find(c => t.pieces[c.id].zone === 'slot:why');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an explanation.' };
         if (card.id === 'same') return { ok: true };
-        if (card.id === 'atoms') return { ok: false, msg: 'Quartz and fused silica glass are made of the exact same Si and O atoms.' };
+        if (card.id === 'atoms') return { ok: false, msg: 'Quartz and fused silica glass are made of the exact same silicon and oxygen atoms.' };
         return { ok: false, msg: 'Glass is still a rigid solid up to over 1000 °C because its atoms are strongly bonded, just without a repeating pattern.' };
       },
       reward: {
@@ -316,7 +362,20 @@ export const STAGES = [
     return {
       id: 's3c-ice-density',
       title: 'Why Ice Floats',
-      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Measure the mass of equal $1\\text{ cm}^3$ cubes of each and compare the 3D molecular arrangements.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Bench 1 showed ice is less dense than liquid water at $0\\,^\\circ\\text{C}$. Weigh equal $1\\text{ cm}^3$ cubes ($1\\text{ cm}$ on each side) and match each to its 3D molecular arrangement.',
+        parts: [
+          {
+            title: 'Back to Bench 1\'s Surprise',
+            body: 'In Bench 1 Stage 6, $1.00\\text{ L}$ of ice ($917\\text{ g}$) had less mass than $1.00\\text{ L}$ of liquid water ($1000\\text{ g}$). Hydrogen bonds from Bench 2 and crystal order from Stage 3 explain why.'
+          },
+          {
+            title: 'Equal $1\\text{ cm}^3$ Cubes',
+            body: 'Weigh equal $1\\text{ cm}^3$ cubes ($1\\text{ cm}$ on each side) of ice and water at $0\\,^\\circ\\text{C}$. Compare their masses and count how many water molecules fit inside each 3D box.'
+          }
+        ]
+      },
       prompt: 'Which 3D molecular arrangement is crystalline ice, and which is liquid water at 0 °C?',
       widget,
       table: matterTable({
@@ -364,8 +423,23 @@ export const STAGES = [
     const want = { metal: 'both', ionic: 'molten', molnet: 'neither' };
     return {
       id: 's4a-conduct-why',
-      title: 'Refresher: Why Solids Conduct',
-      briefing: 'Before identifying unknown solids, review the four main solid types (metallic, ionic, covalent network, and molecular) and why each behaves the way it does.',
+      title: 'Why Solids Conduct',
+      briefing: {
+        speaker: SPEAKER,
+        see: 'four-solids',
+        body: 'There are four main kinds of solid: metallic, ionic, covalent network, and molecular. Match each particle structure to whether it conducts electricity when solid, molten, or never.',
+        parts: [
+          {
+            title: 'Four Kinds of Solid',
+            see: 'four-solids',
+            body: 'Metals hold positive ions in a sea of free-moving electrons. Ionic solids lock $+$ and $-$ ions in a grid; covalent networks (like quartz and glass) share electrons across one giant web; molecular solids hold separate neutral molecules.'
+          },
+          {
+            title: 'Free Charges Carry Current',
+            body: 'Electricity flows only when charged particles can move freely. Because molecular and network solids both keep charges locked up, three explanation cards cover all four solid types.'
+          }
+        ]
+      },
       prompt: 'Match each particle-level reason to the kind of solid whose conductivity it explains.',
       widget,
       table: matterTable({ bounds: { w: 148, h: 80 }, recorder: { at: { x: 145.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
@@ -384,7 +458,7 @@ export const STAGES = [
       reward: {
         log: 'Mobile electrons explain metals; mobile molten ions explain salts; bound charges explain molecular and network solids.',
         title: 'Why Conductivity Separates Solids',
-        body: 'Metals conduct when solid via free electrons, and ionic solids conduct once melting frees their ions. Molecular and network solids have no free charges, so they never conduct.'
+        body: 'Metals conduct when solid via free electrons, and ionic solids (salts) conduct once melting frees their ions. Molecular and network solids have no free charges, so they never conduct.'
       }
     };
   })(),
@@ -395,7 +469,7 @@ export const STAGES = [
       reasonCard('metal', 'Positive ion layers slide past each other inside the electron sea → flattens', { x: 38, y: 48 }, 'slide'),
       reasonCard('ionic', 'Shifting a layer forces like-charged ions together so they repel → shatters', { x: 112, y: 48 }, 'repel'),
       reasonCard('network', 'Strong covalent bonds link every atom in 3D → shatters & melts very high', { x: 38, y: 72 }, 'network'),
-      reasonCard('molecular', 'Only weak IMFs hold whole molecules together → crumbles & melts low', { x: 112, y: 72 }, 'molecular')
+      reasonCard('molecular', 'Only weak attractions hold whole molecules together → crumbles & melts low', { x: 112, y: 72 }, 'molecular')
     ];
     const tRow = [
       { id: 'metallic', label: 'Metallic', at: { x: 21, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 23, single: true },
@@ -406,26 +480,40 @@ export const STAGES = [
     const want = { metal: 'metallic', ionic: 'ionic', network: 'network', molecular: 'molecular' };
     return {
       id: 's4b-strike-why',
-      title: 'Refresher: Strength and Shape',
-      prompt: 'Match each molecular explanation to the solid type whose hammer and melting behavior it explains.',
+      title: 'Why Solids Bend or Shatter',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The same four particle structures explain how each solid reacts to a hammer and heat. Match each animated explanation to its solid type.',
+        parts: [
+          {
+            title: 'Beyond Conductivity',
+            body: 'Stage 6 used free charges to separate the four solid types by conductivity. Notice that molecular and covalent network solids both failed to conduct.'
+          },
+          {
+            title: 'Hammer and Heat',
+            body: 'A hammer strike and a heater separate them by showing what happens when layers shift or melt. Match each particle picture to its solid type.'
+          }
+        ]
+      },
+      prompt: 'Match each particle-level explanation to the solid type whose hammer and melting behavior it explains.',
       widget,
       table: matterTable({ bounds: { w: 150, h: 86 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
       hints: [
         'Drag each explanation card into the matching solid type tray.',
         'Compare what breaks or slides when you hit or heat each solid.',
-        'Stronger bonds throughout a 3D network give the highest melting points; weak IMFs between separate molecules give the lowest.'
+        'Stronger bonds throughout a 3D network give the highest melting points; weak attractions between separate molecules give the lowest.'
       ],
       check(state) {
         const t = state.table;
         if (Object.keys(want).some(id => !t.zones.trays[whereIs(t, id)])) return { ok: false, notYet: true, msg: 'Place all four explanation cards in trays.' };
         const bad = Object.keys(want).find(id => whereIs(t, id) !== want[id]);
         if (!bad) return { ok: true };
-        return { ok: false, msg: `Look at what particles are described in "${t.pieces[bad].label}": it belongs in a different tray.` };
+        return { ok: false, msg: `Check what particles are described in "${t.pieces[bad].label}" and match them to the solid type with those particles.` };
       },
       reward: {
         log: 'Particle bonding explains why each solid type bends, shatters, or melts where it does.',
         title: 'Four Solid Types',
-        body: 'Metals flatten as layers slide in free electrons, while ionic solids shatter when like charges align. Network solids melt highest via 3D covalent bonds; molecular solids melt lowest via weak IMFs.'
+        body: 'Metals flatten as layers slide in free electrons, while ionic solids shatter when like charges align. Network solids melt highest via 3D covalent bonds; molecular solids melt lowest via weak intermolecular forces.'
       }
     };
   })(),
@@ -438,14 +526,14 @@ export const STAGES = [
       title: 'Four Sealed Solids',
       briefing: {
         speaker: 'Vess',
-        body: 'Use what you just reviewed: test each sealed solid with Melt, Strike, and Current in the tester to identify all four types.'
+        body: 'Now put Stages 6 and 7 to work. Test each unknown solid with Melt, Strike, and Current in the tester to identify all four solid types.'
       },
       prompt: 'What kind of solid is each sealed sample?',
       widget,
       table: benchTable(S4, tester, [['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular']], CARD_AT_STD4, { w: 134, h: 76 }),
       hints: [
         'Drag a sample into the tester, pick Melt, Strike, or Current on the Mode dial, and press "Test".',
-        'Compare the melt trace, the 3D hammer result, and whether each sample conducts electricity cold or molten.',
+        'Compare the stiffness graph, the 3D hammer result, and whether each sample conducts electricity cold or molten.',
         'Use the hammer, heater, and conductivity test together: no single test separates all four kinds.'
       ],
       check: fileCheck(S4, recordSay, t => S4.map(s => t.pieces[s.id]).find(p => !p.props.melt && !p.props.strike && !p.props.cur)),
@@ -459,7 +547,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const tester = solidTestFixture('tester', { x: 39, y: 23.5 }, { tests: ['melt'], view: 'trace', w: 74, title: 'Melt & Trace Viewer' });
+    const tester = solidTestFixture('tester', { x: 39, y: 23.5 }, { tests: ['melt'], view: 'trace', w: 74, title: 'Melt Tester' });
     const cardPos5 = [{ x: 88, y: 14 }, { x: 111, y: 14 }, { x: 134, y: 14 }, { x: 88, y: 36 }, { x: 111, y: 36 }];
     const cards5 = S5.map((s, i) => solidCard(s.id, s.solid, s.label ?? s.id, cardPos5[i], {
       props: {
@@ -471,6 +559,10 @@ export const STAGES = [
     return {
       id: 's5-sealed',
       title: 'Five Sealed Solids',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'These five unknowns already show hammer and conductivity results on their cards. One is soda-lime window glass (which holds sodium and calcium ions, so it conducts when molten); heat look-alikes in the tester to compare their stiffness graphs.'
+      },
       prompt: 'What kind of solid is each of X1 to X5?',
       widget,
       table: matterTable({
@@ -481,15 +573,15 @@ export const STAGES = [
         zones: { slots: [tester.slot], trays: trayRow([['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular'], ['amorphous', 'Amorphous (glass)']], 146, 64) }
       }),
       hints: [
-        'Read the hammer and conductivity records on each card, then heat the look-alike samples in the viewer.',
-        'Two solids (X1 and X5) agree on the card records, so compare their melting traces.',
-        'A trace that drops at one sharp temperature is crystalline; one that softens over a range is amorphous.'
+        'Read the hammer and conductivity records on each card, then heat the look-alike samples in the tester.',
+        'Two solids (X1 and X5) agree on the card records, so compare their stiffness graphs.',
+        'A graph that drops at one sharp temperature is crystalline; one that softens over a range is amorphous.'
       ],
       check: fileCheck(S5, recordSay, t => ['x1', 'x5'].map(id => t.pieces[id]).find(p => !p.props.melt)),
       reward: {
         log: 'X1 (soda-lime glass) matched the ionic solid in every test except its melt trace.',
         title: 'The Whole Record',
-        body: 'X1 (soda-lime glass) and X5 (ionic) both shattered and conducted only when molten. Their melting traces told them apart: X1 softened over a range, proving it is amorphous.'
+        body: 'X1 (soda-lime glass) and X5 (ionic) both shattered and conducted only when molten. Their stiffness graphs told them apart: X1 softened over a range, proving it is amorphous.'
       }
     };
   })(),
@@ -500,11 +592,22 @@ export const STAGES = [
     const polySay = (card, tray) => `${cap(card.label)} melted at ${meltText(card.props.melt)} and ${card.props.strike} under the hammer, which does not match "${tray}".`;
     return {
       id: 's6-polymers',
-      title: 'Separate vs Cross-Linked Chains',
+      title: 'Separate vs. Cross-Linked Chains',
       briefing: {
         speaker: SPEAKER,
         see: 'cross-linked',
-        body: 'A polymer is a very long molecule made of many repeating units linked into a chain. In some polymers the chains are separate; in others, bonds called cross-links tie neighbouring chains into one network.'
+        body: 'A polymer is a very long molecule made of repeating units linked into a chain. Some polymers have separate chains; others have bonds called cross-links tying neighboring chains into one network.',
+        parts: [
+          {
+            title: 'From Small Molecules to Chains',
+            body: 'So far you have compared separate small molecules with giant bonded networks. Polymers sit between those two extremes: very long molecules made of repeating units linked into a chain.'
+          },
+          {
+            title: 'Separate vs. Cross-Linked Chains',
+            see: 'cross-linked',
+            body: 'In some polymers, separate chains are held together only by intermolecular attractions. In others, covalent bonds called cross-links tie neighboring chains into one rigid network.'
+          }
+        ]
       },
       prompt: 'Which samples are separate chains or separate molecules, and which are cross-linked chains?',
       widget,
@@ -533,7 +636,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Molecular solids melt at low temperatures because only weak attractions between molecules give way. Crystalline solids have repeating patterns and melt at one sharp temperature, whereas amorphous solids like glass have no repeating pattern and soften over a range.'
+      body: 'Crystal ice melts at one sharp temperature, whereas amorphous glass softens over a range. Particle structure also explains conductivity, bending or shattering, and how polymer chains behave: metals carry free electrons, ionic solids free ions when molten, network solids share 3D bonds, and molecular solids hold whole molecules.'
     }
   ]
 };

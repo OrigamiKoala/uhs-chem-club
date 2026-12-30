@@ -59,7 +59,7 @@ export const STAGES = [
     id: 's1-calcium',
     title: 'Calcium\'s Costs',
     briefing: { speaker: SPEAKER, body: 'Whether a metal can form +2 and +3 depends on ionization energy, the energy needed to remove each electron in turn. Each bar on the strip is the cost of one more removal.' },
-    prompt: 'How many electrons does calcium lose before its ionization energy jumps?',
+    prompt: 'Mark the jump in calcium\'s ionization energy.',
     widget,
     table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 61, y: 36 }, { el: 'Ca', n: 4, scale: 7500, w: 112, h: 64 })] }, { w: 122, h: 72 }),
     hints: [
@@ -80,7 +80,7 @@ export const STAGES = [
   {
     id: 's2-manganese',
     title: 'Manganese\'s Costs',
-    prompt: 'How many electrons does manganese lose before its ionization energy jumps?',
+    prompt: 'Mark the jump in manganese\'s ionization energy.',
     widget,
     table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 61, y: 36 }, { el: 'Mn', w: 112, h: 64 })] }, { w: 122, h: 72 }),
     hints: [
@@ -224,29 +224,30 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const L = dshellFixture('ladder', { x: 98, y: 28 }, { mode: 'show', load: true, title: 'Atom', w: 60, h: 48, slotAt: { x: 82, y: 63 } });
+    const L = dshellFixture('ladder', { x: 98, y: 28 }, { mode: 'show', load: true, title: 'Atom', w: 60, h: 48, slotAt: { x: 98, y: 63 } });
+    L.slot.label = 'Sealed metal';
     return {
       id: 's6-sealed',
       title: 'The Sealed Strip',
       prompt: 'Which metal matches the ionization energy pattern on the sealed strip?',
       widget,
       table: lodeTable({
-        pieces: ['Sc', 'Ti', 'V', 'Cr'].map((el, i) => elemCard(`el-${el}`, el, { x: 11 + i * 15, y: 63 })),
+        pieces: ['Sc', 'Ti', 'V', 'Cr'].map((el, i) => elemCard(`el-${el}`, el, { x: 11 + i * 16, y: 63 })),
         fixtures: [L.fixture, iestripFixture('strip', { x: 34, y: 28 }, { el: 'Ti', sealed: true, n: 6, mark: false, w: 60, h: 48 })],
-        zones: { slots: [L.slot, { id: 'answer', label: 'Sealed metal', at: { x: 112, y: 63 }, size: { w: 24, h: 13 } }] }
+        zones: { slots: [L.slot] }
       }, { w: 132, h: 78 }),
       hints: [
-        'Find where the cost jumps on the sealed strip, then place each metal on the square under the ladder.',
+        'Find where the cost jumps on the sealed strip, then test each metal in the slot under the ladder.',
         'Compare how many electrons leave before the jump with each atom\'s total 4s and 3d electrons.',
-        'The sharp jump happens right after all 4s and 3d electrons are gone.'
+        'Leave the matching metal card in the slot.'
       ],
       check(state) {
-        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
+        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ladder.card');
         if (!card) return { ok: false, notYet: true, msg: 'Place a metal card in the slot.' };
         if (card.props.el === 'Ti') return { ok: true };
         const e = ELEMENTS[card.props.el];
         const r = iestripRead(state.table, 'strip');
-        if (r.removed <= 4) return { ok: false, msg: 'Remove more electrons from the sealed strip until the energy jumps, then place each metal on the square under the ladder.' };
+        if (r.removed <= 4) return { ok: false, msg: 'Remove more electrons from the sealed strip until the energy jumps, then compare with the metal in the slot.' };
         return { ok: false, msg: `${cap(e.name)} has ${e.s + e.d} outer electrons (4s and 3d). Check where the sealed strip jumps.` };
       },
       reward: {
@@ -274,7 +275,7 @@ export const SOLUTIONS = [
   [put('g-fe', 'slot:guess')],
   [{ run: 'mn' }, { run: 'fe' }, dial('pick', 'value', 1)],
   [put('el-Ca', 'tray:no'), put('el-Ti', 'tray:yes'), put('el-Cu', 'tray:yes'), put('el-Zn', 'tray:no')],
-  [...removes('strip', 6), put('el-Ti', 'slot:ladder.card'), put('el-Ti', 'slot:answer')]
+  [...removes('strip', 6), put('el-Ti', 'slot:ladder.card')]
 ];
 
 export const MISSES = [
@@ -283,7 +284,7 @@ export const MISSES = [
   [],
   [{ run: 'mn' }, { run: 'fe' }, dial('pick', 'value', 2)],
   [put('el-Ca', 'tray:no'), put('el-Ti', 'tray:yes'), put('el-Cu', 'tray:no'), put('el-Zn', 'tray:yes')],
-  [...removes('strip', 6), put('el-V', 'slot:answer')]
+  [...removes('strip', 6), put('el-V', 'slot:ladder.card')]
 ];
 
 function blankState() { return {}; }

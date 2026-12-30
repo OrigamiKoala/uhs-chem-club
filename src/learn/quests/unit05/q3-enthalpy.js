@@ -87,9 +87,23 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'exo-endo',
-        body: 'The enthalpy change of a reaction, $\\Delta H$, is the heat it releases or absorbs for each mole ($6.02 \\times 10^{23}$ particles) that reacts. $\\Delta H$ is negative when the reaction releases heat to the bath and positive when it absorbs heat.'
+        body: 'The enthalpy change, $\\Delta H$, is the heat a reaction releases or absorbs per mole ($6.02 \\times 10^{23}$ particles) at constant pressure. It is negative when heat leaves the reactants into the bath and positive when heat enters.',
+        parts: [
+          { title: SPEAKER, see: 'mole-batch', body: 'In the last bench, a calorimeter measured the heat of a chemical reaction. To compare reactions fairly, we divide by the amount in moles (mol): one mole is $6.02 \\times 10^{23}$ atoms or molecules.' },
+          { title: SPEAKER, see: 'exo-endo', body: 'Starting chemicals (left level on the diagram) are reactants, and chemicals made (right level) are products. Enthalpy change ($\\Delta H$) is the heat released or absorbed per mole.' },
+          { title: SPEAKER, body: 'When heat leaves the reactants and warms the bath, the products sit lower in energy, so $\\Delta H$ is negative. Read the worked example, then set the diagram for this powder.' }
+        ],
+        worked: {
+          find: 'the enthalpy change $\\Delta H$ when 0.10 mol of powder adds 5,000 J to a bath',
+          key: [['q', 'heat absorbed by the bath, in kJ'], ['n', 'moles reacted'], ['\\Delta H', 'enthalpy change, in kJ/mol']],
+          steps: [
+            { tex: '5{,}000\\text{ J} = \\hl{5.0\\text{ kJ}}', say: 'Convert joules to kilojoules by dividing by 1,000.' },
+            { tex: '\\frac{\\hl{5.0\\text{ kJ}}}{\\hl{0.10\\text{ mol}}} = \\hl{50\\text{ kJ/mol}}', say: 'Divide the heat by the moles that reacted to find the heat for one full mole.' },
+            { tex: '\\Delta H = \\hl{-50\\text{ kJ/mol}}', say: 'Heat left the powder to warm the bath, so $\\Delta H$ is negative.' }
+          ]
+        }
       },
-      prompt: 'What is the enthalpy change ($\\Delta H$) for one mole of this hot-pack powder?',
+      prompt: 'What is the enthalpy change ($\\Delta H$, in kJ/mol) of this hot-pack powder?',
       widget,
       table: heatTable({
         bounds: { w: 112, h: 60 },
@@ -112,7 +126,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const r = shelvesRead(t, 'chart');
-        if (r.dH === 0) return { ok: false, notYet: true, msg: 'Both levels are equal: turn the "ΔH" dial.' };
+        if (r.dH === 0) return { ok: false, notYet: true, msg: 'Both levels are equal, so turn the "ΔH" dial.' };
         if (r.dH === POWDER.dH) return { ok: true };
         const rise = t.pieces.powder.props.rise;
         if (rise == null) return { ok: false, msg: 'Test the powder in the calorimeter first.' };
@@ -123,7 +137,16 @@ export const STAGES = [
       reward: {
         log: 'The energy level dropped 160 kJ per mole.',
         title: 'Enthalpy Change',
-        body: 'The bath absorbed 8,000 J from 0.05 mol of powder, which equals 160 kJ per mole. Because heat flowed out to the bath, $\\Delta H = -160\\text{ kJ/mol}$.'
+        body: 'The bath absorbed 8,000 J from 0.05 mol of powder, which equals 160 kJ per mole. Because heat flowed out to the bath, $\\Delta H = -160\\text{ kJ/mol}$.',
+        math: {
+          find: 'the enthalpy change $\\Delta H$ of the hot-pack powder',
+          key: [['q', 'heat absorbed by the bath, in kJ'], ['n', 'moles reacted'], ['\\Delta H', 'enthalpy change, in kJ/mol']],
+          steps: [
+            { tex: '8{,}000\\text{ J} = \\hl{8.0\\text{ kJ}}', say: 'Divide by 1,000 to convert the bath\'s heat to kilojoules.' },
+            { tex: '\\frac{\\hl{8.0\\text{ kJ}}}{\\hl{0.05\\text{ mol}}} = \\hl{160\\text{ kJ/mol}}', say: 'Divide by 0.05 mol to find the heat released by one full mole.' },
+            { tex: '\\Delta H = \\hl{-160\\text{ kJ/mol}}', say: 'The bath warmed, so heat left the powder and $\\Delta H$ is negative.' }
+          ]
+        }
       }
     };
   })(),
@@ -134,8 +157,24 @@ export const STAGES = [
     return {
       id: 's2-scale',
       title: 'More Powder, More Heat',
-      briefing: { speaker: SPEAKER, body: 'The total heat a reaction releases scales directly with the moles that react: $q = n \\Delta H$.' },
-      prompt: 'How much heat does 0.30 mol of the powder release?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Because each mole releases the same amount of heat, total heat scales directly with moles reacted: $q = n \\Delta H$.',
+        parts: [
+          { title: SPEAKER, body: 'Now reverse the step from Stage 1. Twice as many moles means twice as many particles reacting, so the heat released doubles: $q = n \\Delta H$.' },
+          { title: SPEAKER, body: 'Check the dial settings on the calorimeter, then read this worked example for a different amount before entering your answer.' }
+        ],
+        worked: {
+          find: 'the heat released by 0.40 mol of a reaction with $\\Delta H = -100\\text{ kJ/mol}$',
+          key: [['q', 'heat released, in kJ'], ['n', 'moles reacted'], ['|\\Delta H|', 'size of $\\Delta H$ without its sign (kJ/mol)']],
+          steps: [
+            { tex: 'q = n \\times |\\Delta H|', say: 'Multiply the moles reacted by the heat released per mole (no minus sign for "released").' },
+            { tex: 'q = (\\hl{0.40\\text{ mol}})(\\hl{100\\text{ kJ/mol}})', say: 'Put in the moles and the size of $\\Delta H$. Moles divide out, leaving kJ.' },
+            { tex: 'q = \\hl{40\\text{ kJ}}', say: 'So 0.40 mol releases 40 kJ of heat.' }
+          ]
+        }
+      },
+      prompt: 'How much heat (in kJ) does 0.30 mol of the powder release?',
       entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
       widget,
       table: heatTable({
@@ -163,7 +202,15 @@ export const STAGES = [
       reward: {
         log: '0.30 mol of the powder released 48 kJ.',
         title: 'Heat Scales With Moles',
-        body: 'Doubling the moles doubles the heat, so $0.30\\text{ mol} \\times 160\\text{ kJ/mol} = 48\\text{ kJ}$. Total heat scales with moles while $\\Delta H$ stays $-160\\text{ kJ/mol}$.'
+        body: 'Doubling the moles doubles the heat, so $0.30\\text{ mol} \\times 160\\text{ kJ/mol} = 48\\text{ kJ}$. Total heat scales with moles while $\\Delta H$ stays $-160\\text{ kJ/mol}$.',
+        math: {
+          find: 'the heat released by 0.30 mol of the hot-pack powder',
+          key: [['q', 'heat released, in kJ'], ['n', 'moles reacted'], ['\\Delta H', 'enthalpy change, in kJ/mol']],
+          steps: [
+            { tex: 'q = n \\times |\\Delta H|', say: 'Multiply moles by the heat released for each mole.' },
+            { tex: 'q = (\\hl{0.30\\text{ mol}})(\\hl{160\\text{ kJ/mol}}) = \\hl{48\\text{ kJ}}', say: 'Moles cancel, leaving 48 kJ released.' }
+          ]
+        }
       }
     };
   })(),
@@ -174,7 +221,24 @@ export const STAGES = [
     return {
       id: 's6-final',
       title: 'Predicting a Temperature',
-      briefing: { speaker: SPEAKER, body: 'Combine $q = n \\Delta H$ with $q = m c \\Delta T$ to predict the final temperature of a larger bath.' },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Combine $q = n \\Delta H$ with $q = m c \\Delta T$ to predict the final temperature of a larger bath. First find the heat in joules, then convert that heat into a temperature rise.',
+        parts: [
+          { title: SPEAKER, body: 'Now combine Stage 2 ($q = n \\Delta H$) with the heat equation from Bench 2 ($q = m c \\Delta T$) to predict how warm a larger bath gets.' },
+          { title: SPEAKER, body: 'Find the heat released in kilojoules, convert it to joules (× 1,000), and divide by $m c$ to get the temperature rise. Check this worked example first.' }
+        ],
+        worked: {
+          find: 'the final temperature of 250 g of water at 20.0 °C when 0.10 mol reacts ($\\Delta H = -100\\text{ kJ/mol}$)',
+          key: [['q', 'heat transferred'], ['m', 'mass of water, in g'], ['c', '4.184 $\\text{J/(g}\\cdot{}^\\circ\\text{C)}$'], ['\\Delta T', 'temperature rise, in °C']],
+          steps: [
+            { tex: 'q = (0.10\\text{ mol})(100\\text{ kJ/mol}) = 10\\text{ kJ}', say: 'Find the total heat released in kilojoules (without the minus sign).' },
+            { tex: 'q = \\hl{10{,}000\\text{ J}}', say: 'Multiply by 1,000 so the heat is in joules to match water\'s $c$.' },
+            { tex: '\\Delta T = \\frac{\\hl{10{,}000\\text{ J}}}{(\\hl{250\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})} \\approx \\hl{9.6\\,{}^\\circ\\text{C}}', say: 'Divide the heat by $m c$ to find the temperature rise.' },
+            { tex: 'T_{\\text{final}} = \\hl{20.0} + \\hl{9.6} = \\hl{29.6\\,{}^\\circ\\text{C}}', say: 'Add the rise to the starting temperature.' }
+          ]
+        }
+      },
       prompt: 'Starting at 20.0 °C, what final temperature does the 400 g bath reach with 0.25 mol?',
       entry: { id: 't', label: 'Final temperature', unit: '°C' },
       widget,
@@ -184,10 +248,9 @@ export const STAGES = [
         fixtures: [
           c.fixture,
           plaqueFixture('ref', 'Reference', { x: 82, y: 21 }, [
-            '$q = n \\Delta H$',
-            '$q = m c \\Delta T$',
-            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
-          ], { w: 54, h: 24 })
+            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$',
+            '1 kJ = 1,000 J'
+          ], { w: 54, h: 20 })
         ],
         zones: { slots: [c.slot] }
       }),
@@ -207,7 +270,17 @@ export const STAGES = [
       reward: {
         log: '0.25 mol of powder warmed the 400 g bath to 43.9 °C.',
         title: 'Heat Into a Rise',
-        body: 'Five times the moles produces five times the heat and five times the temperature rise, warming the bath by 23.9 °C from 20.0 °C to 43.9 °C.'
+        body: 'Five times the moles produces five times the heat and five times the temperature rise, warming the bath by 23.9 °C from 20.0 °C to 43.9 °C.',
+        math: {
+          find: 'the final temperature of the 400 g bath with 0.25 mol',
+          key: [['q', 'heat, in J'], ['\\Delta T', 'temperature rise, in °C']],
+          steps: [
+            { tex: 'q = (0.25\\text{ mol})(160\\text{ kJ/mol}) = 40\\text{ kJ}', say: 'Find the total heat released by 0.25 mol.' },
+            { tex: 'q = \\hl{40{,}000\\text{ J}}', say: 'Convert kilojoules to joules.' },
+            { tex: '\\Delta T = \\frac{\\hl{40{,}000\\text{ J}}}{(\\hl{400\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})} \\approx \\hl{23.9\\,{}^\\circ\\text{C}}', say: 'Divide the heat by $m c$ to get the temperature rise.' },
+            { tex: 'T_{\\text{final}} = \\hl{20.0} + \\hl{23.9} = \\hl{43.9\\,{}^\\circ\\text{C}}', say: 'Add the rise to the starting 20.0 °C.' }
+          ]
+        }
       }
     };
   })(),
@@ -219,9 +292,22 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: [
-        'In a chemical equation, (g) marks a gas and (l) a liquid. Coefficients tell how many moles react.',
-        'The $\\Delta H$ beside an equation matches those exact coefficients: twice the moles releases twice the heat.'
-      ]
+        'In a chemical equation, (g) marks a gas and (l) a liquid, and coefficients tell how many moles react.',
+        'The $\\Delta H$ beside an equation matches those exact coefficients. Divide mass in grams by molar mass (g/mol) to find moles first.'
+      ],
+      parts: [
+        { title: SPEAKER, see: 'moles-scoops', body: 'So far you scaled one powder by moles. In a chemical equation, (s) marks a solid, (l) a liquid, and (g) a gas; the numbers in front (coefficients; blank means 1) tell how many moles react.' },
+        { title: SPEAKER, body: 'The $\\Delta H$ beside an equation is written in kJ for those exact moles. Divide grams by molar mass (mass of 1 mol, g/mol) to find moles, as in this example.' }
+      ],
+      worked: {
+        find: 'heat released by 36.0 g of carbon ($12.0\\text{ g/mol}$) in $\\ce{2 C(s) + O2(g) -> 2 CO(g)}$ ($-221\\text{ kJ}$)',
+        key: [['n', 'moles of sample']],
+        steps: [
+          { tex: 'n = \\frac{36.0\\text{ g}}{12.0\\text{ g/mol}} = 3.0\\text{ mol}', say: 'Divide grams by molar mass to find how many moles react.' },
+          { tex: '\\frac{\\hl{3.0\\text{ mol}}}{\\hl{2\\text{ mol}}} = \\hl{1.5}', say: 'Compare with the equation\'s coefficient of 2: this sample runs the equation 1.5 times.' },
+          { tex: 'q = \\hl{1.5} \\times \\hl{221\\text{ kJ}} = \\hl{331.5\\text{ kJ}}', say: 'Multiply the equation\'s heat by 1.5.' }
+        ]
+      }
     },
     prompt: 'How much heat is released when 6.0 g of hydrogen burns?',
     entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
@@ -254,7 +340,16 @@ export const STAGES = [
     reward: {
       log: '6.0 g of hydrogen released 858 kJ.',
       title: '$\\Delta H$ Matches the Equation',
-      body: '6.0 g of $\\ce{H2}$ is 3.0 mol, which is 1.5 times the 2 mol in the equation, so it releases $1.5 \\times 572 = 858\\text{ kJ}$.'
+      body: '6.0 g of $\\ce{H2}$ is 3.0 mol, which is 1.5 times the 2 mol in the equation, so it releases $1.5 \\times 572 = 858\\text{ kJ}$.',
+      math: {
+        find: 'the heat released when 6.0 g of $\\ce{H2}$ burns',
+        key: [['n', 'moles of $\\ce{H2}$'], ['q', 'heat released, in kJ']],
+        steps: [
+          { tex: 'n = \\frac{6.0\\text{ g}}{2.0\\text{ g/mol}} = 3.0\\text{ mol}', say: 'Divide the sample mass by $\\ce{H2}$\'s molar mass.' },
+          { tex: '\\frac{\\hl{3.0\\text{ mol}}}{\\hl{2\\text{ mol}}} = \\hl{1.5}', say: 'The equation uses 2 mol of $\\ce{H2}$, so 3.0 mol is 1.5 times as much.' },
+          { tex: 'q = \\hl{1.5} \\times \\hl{572\\text{ kJ}} = \\hl{858\\text{ kJ}}', say: 'Multiply the equation\'s heat release by 1.5.' }
+        ]
+      }
     }
   },
 
@@ -265,6 +360,14 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['hydrogen', 'methane', 'methanol', 'carbon'] },
     // A PREDICT STAGE: the tank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Per mole, methane releases the most heat and hydrogen releases the least. Because the rescue craft is limited by mass in grams, predict which fuel releases the most heat per gram.',
+      parts: [
+        { title: SPEAKER, body: 'Now apply moles and molar mass to a real choice for the rescue craft. Per mole, methane releases 890 kJ, methanol 726 kJ, carbon 394 kJ, and hydrogen 286 kJ.' },
+        { title: SPEAKER, body: 'Because the craft is limited by mass in grams, not moles, think about both heat per mole and how heavy each molecule is. Predict which fuel releases the most heat per gram.' }
+      ]
+    },
     prompt: 'Predict: Which fuel releases the most heat per gram burned?',
     widget,
     table: heatTable({
@@ -313,6 +416,10 @@ export const STAGES = [
     return {
       id: 's4-rank',
       title: 'Ten Grams Each',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Test 10 g of each fuel in the 10,000 g water tank to check your prediction. Each dot on a sample represents 0.25 mol; drag the four fuels onto the rail from least heat to most heat.'
+      },
       prompt: 'Rank the four fuels from least heat to most heat when 10 g of each burns.',
       widget,
       table: heatTable({

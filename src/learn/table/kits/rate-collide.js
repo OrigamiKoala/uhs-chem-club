@@ -323,47 +323,62 @@ function paintCollview(ctx0, f, state, b) {
     }
   } else if (p.mode === 'surface') {
     const ySurf = by + bh * 0.44;
-    ctx.fillStyle = CAT_SURF;
-    ctx.fillRect(F.x(bx), F.y(ySurf), F.len(bw), F.len(bh - (ySurf - by)));
-
+    // Highlight only the currently selected tap zone softly — no separating borders between solid layers.
     if (p.tapZones) {
       const chosen = Math.round(f.dials.zone?.value ?? 0);
       p.tapZones.forEach((z, idx) => {
         const zy0 = by + z.y0 * bh;
         const zy1 = by + z.y1 * bh;
         const isChosen = chosen === idx + 1;
-        ctx.fillStyle = isChosen ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.03)';
-        ctx.fillRect(F.x(bx), F.y(zy0), F.len(bw), F.len(zy1 - zy0));
-        ctx.strokeStyle = isChosen ? AMBER : '#7e8c9e';
-        ctx.lineWidth = isChosen ? 2 : 1;
-        ctx.strokeRect(F.x(bx), F.y(zy0), F.len(bw), F.len(zy1 - zy0));
-        ctx.lineWidth = 1;
-        say(ctx, z.label, F.x(bx + 2.5), F.y(zy0 + 3.2), F.size(1.95, 5.0), { color: isChosen ? AMBER : TEXT, weight: 700 });
+        if (isChosen) {
+          ctx.fillStyle = 'rgba(229,155,36,0.22)';
+          ctx.fillRect(F.x(bx), F.y(zy0), F.len(bw), F.len(zy1 - zy0));
+          ctx.strokeStyle = AMBER;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(F.x(bx), F.y(zy0), F.len(bw), F.len(zy1 - zy0));
+          ctx.lineWidth = 1;
+        }
       });
     }
 
-    // 3-row metal atom lattice. Each row sits inside one tap zone (the top row in the zone named for it, the two below it in
-    // the next), never on a zone's edge, and the atoms keep to the right of the zone names so no name is drawn under an atom.
-    const zoneMid = (k, fallback) => { const z = p.tapZones?.[k]; return z ? by + ((z.y0 + z.y1) / 2) * bh : fallback; };
-    const deep = p.tapZones?.[2];
-    const rowYs = deep
-      ? [zoneMid(1, ySurf + 2.4), by + (deep.y0 + (deep.y1 - deep.y0) * 0.3) * bh, by + (deep.y0 + (deep.y1 - deep.y0) * 0.75) * bh]
-      : [ySurf + 2.4, ySurf + (bh - (ySurf - by)) * 0.48, ySurf + (bh - (ySurf - by)) * 0.80];
-    const latX0 = p.tapZones ? bx + bw * 0.36 : bx + 6;
-    const latX1 = bx + bw - 6;
-    rowYs.forEach((ry, rIdx) => {
-      for (let i = 0; i < 7; i++) {
-        const ax = latX0 + (rIdx % 2 ? (latX1 - latX0) / 12 : 0) + i * ((latX1 - latX0) / 7);
-        ctx.fillStyle = rIdx === 0 ? '#c4ceda' : '#8c96a4';
-        ctx.beginPath(); ctx.arc(F.x(ax), F.y(ry), Math.max(2.6, F.len(1.15)), 0, Math.PI * 2); ctx.fill();
+    // Tightly packed hexagonal close-packed solid catalyst block filling the bottom of the chamber.
+    const atomR = 1.65;
+    const stepX = atomR * 2.0;
+    const stepY = atomR * Math.sqrt(3);
+    const latX0 = bx + atomR + 0.2;
+    const latX1 = bx + bw - atomR - 0.2;
+    const topRowY = ySurf + atomR + 0.4;
+    const bottomLimit = by + bh - atomR - 0.1;
+    let rIdx = 0;
+    for (let ry = topRowY; ry <= bottomLimit + 0.2; ry += stepY) {
+      const stagger = rIdx % 2 ? atomR : 0;
+      const col = rIdx === 0 ? '#cfd8e2' : '#85909e';
+      for (let ax = latX0 + stagger; ax <= latX1 + 0.1; ax += stepX) {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(F.x(ax), F.y(ry), Math.max(3.2, F.len(atomR)), 0, Math.PI * 2); ctx.fill();
       }
-    });
+      rIdx++;
+    }
 
-    // Gas molecule landing on surface, stretching its bond, splitting into product atoms leaving
+    // Crisp tap-zone labels on the left with dark backing chips when over the packed metal.
+    if (p.tapZones) {
+      const chosen = Math.round(f.dials.zone?.value ?? 0);
+      p.tapZones.forEach((z, idx) => {
+        const zy0 = by + z.y0 * bh;
+        const isChosen = chosen === idx + 1;
+        const ly = zy0 + 3.2;
+        if (idx >= 1) {
+          ctx.fillStyle = 'rgba(17,22,30,0.82)';
+          ctx.fillRect(F.x(bx + 1.4), F.y(ly - 2.0), F.len(26), F.len(4.0));
+        }
+        say(ctx, z.label, F.x(bx + 2.5), F.y(ly), F.size(1.9, 5.0), { color: isChosen ? AMBER : TEXT, weight: 700 });
+      });
+    }
+
+    // Gas molecule landing right on top of the packed surface, stretching its bond, splitting into products leaving upward.
     const t = p.ran ? prog : 0;
     const mx = bx + bw * 0.58;
-    // It lands on the top row of metal atoms.
-    const landY = rowYs[0] - 2.9;
+    const landY = topRowY - atomR - 1.7;
     const startY = by + 4.2;
     let my = startY;
     let stretch = 1.6;

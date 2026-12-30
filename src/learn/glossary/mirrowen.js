@@ -20,7 +20,7 @@ export const TERMS = [
   { id: 'density', term: 'density', gloss: 'the mass in a given volume', quest: 'q1-states', stage: 6, re: /\bdensity\b|\bdense\b/i },
   { id: 'mole', term: 'mole (mol)', gloss: 'a fixed number of particles, $6.02 \\times 10^{23}$ of them', quest: 'q2-grip', stage: 1, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
   { id: 'kilojoule', term: 'kilojoule (kJ)', gloss: 'a unit of energy: 1000 joules', quest: 'q2-grip', stage: 1, re: /\bkJ\b|\bkilojoules?\b/ },
-  { id: 'dispersion', term: 'London dispersion force', gloss: 'the attraction between brief, shifting uneven charges in neighbouring electron clouds', quest: 'q2-grip', stage: 1, re: /\bdispersion\b/i },
+  { id: 'dispersion', term: 'London dispersion force', gloss: 'the attraction between brief, shifting uneven charges in neighboring electron clouds', quest: 'q2-grip', stage: 1, re: /\bdispersion\b/i },
   { id: 'polar', term: 'polar', gloss: 'having a positive end and a negative end', quest: 'q2-grip', stage: 2, recap: 'Ligar', re: /\bpolar\b|\bpolarizable\b|\bdipole\b/i },
   { id: 'hydrogen-bond', term: 'hydrogen bond', gloss: 'the strongest attraction between neutral molecules: a hydrogen on N, O or F drawn to a lone pair on the next molecule', quest: 'q2-grip', stage: 4, re: /\bhydrogen bonds?\b|\bhydrogen bonded\b/i },
   { id: 'ion-dipole', term: 'ion–dipole force', gloss: 'the attraction between an ion and the partial charges of water', quest: 'q2-grip', stage: 5, re: /\bion.dipole\b/i },
@@ -32,17 +32,20 @@ export const TERMS = [
   { id: 'amorphous', term: 'amorphous', gloss: 'having particles with no repeating pattern', quest: 'q4-solids', stage: 3, re: /\bamorphous\b/i },
   { id: 'heating-curve', term: 'heating curve', gloss: 'a graph of temperature against the heat added', quest: 'q5-crossing', stage: 1, re: /\bheating curve\b/i },
   { id: 'heat-of-fusion', term: 'heat of fusion', gloss: 'the heat needed to melt one mole of a solid at its melting point', quest: 'q5-crossing', stage: 4, recap: 'Ember Reach', re: /\bheat of fusion\b/i },
-  { id: 'heat-of-vaporization', term: 'heat of vaporization', gloss: 'the heat needed to boil one mole of a liquid at its boiling point', quest: 'q5-crossing', stage: 5, recap: 'Ember Reach', re: /\bheat of vaporization\b/i },
+  { id: 'specific-heat', term: 'specific heat capacity', gloss: 'the heat needed to raise the temperature of one gram of a substance by one degree Celsius', quest: 'q5-crossing', stage: 5, recap: 'Ember Reach', re: /\bspecific heat capacity\b/i },
+  { id: 'heat-of-vaporization', term: 'heat of vaporization', gloss: 'the heat needed to boil one mole of a liquid at its boiling point', quest: 'q5-crossing', stage: 6, recap: 'Ember Reach', re: /\bheat of vaporization\b/i },
+  { id: 'phase-diagram', term: 'phase diagram', gloss: 'a map showing which state of matter is stable at each pressure and temperature', quest: 'q5-crossing', stage: 8, re: /\bphase diagrams?\b/i },
   { id: 'solution', term: 'solution', gloss: 'a mixture that is the same all the way through', quest: 'q6-solution', stage: 1, re: /\bsolutions?\b/i },
   { id: 'solute', term: 'solute', gloss: 'the part of a solution that dissolves', quest: 'q6-solution', stage: 1, re: /\bsolutes?\b/i },
   { id: 'solvent', term: 'solvent', gloss: 'the liquid a solute dissolves in', quest: 'q6-solution', stage: 1, re: /\bsolvents?\b/i },
-  { id: 'molarity', term: 'molarity ($M$)', gloss: 'the moles of solute in each litre of solution', quest: 'q6-solution', stage: 2, re: /\bmolarity\b/i },
-  { id: 'dilution', term: 'dilution', gloss: 'adding solvent so the same moles share more litres', quest: 'q6-solution', stage: 3, re: /\bdilution\b/i },
+  { id: 'molarity', term: 'molarity ($M$)', gloss: 'the moles of solute in each liter of solution', quest: 'q6-solution', stage: 2, re: /\bmolarity\b/i },
+  { id: 'dilution', term: 'dilution', gloss: 'adding solvent so the same moles share more liters', quest: 'q6-solution', stage: 3, re: /\bdilution\b/i },
   { id: 'ion', term: 'ion', gloss: 'an atom or group of atoms with an electric charge', quest: 'q2-grip', stage: 5, recap: 'Tallow', re: /\bions?\b/i },
   { id: 'filtrate', term: 'filtrate', gloss: 'the liquid that passes through filter paper', quest: 'q7-separate', stage: 2, re: /\bfiltrate\b/i },
   { id: 'chromatography', term: 'chromatography', gloss: 'separating a mixture as a liquid climbs paper that holds each part differently', quest: 'q7-separate', stage: 3, re: /\bchromatography\b/i },
-  { id: 'rf', term: 'retention factor ($R_f$)', gloss: 'how far a dye travelled divided by how far the liquid travelled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
-  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 6, re: /\bdistillation\b/i }
+  { id: 'rf', term: 'retention factor ($R_f$)', gloss: 'how far a dye traveled divided by how far the liquid traveled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
+  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 6, re: /\bdistillation\b/i },
+  { id: 'colligative', term: 'colligative property', gloss: 'a solution property that depends on the total number of dissolved particles rather than their identity', quest: 'q7-separate', stage: 7, re: /\bcolligative\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Mirrowen's play text (the Undertow and the story keep their fiction). */
@@ -68,10 +71,17 @@ export const STORY_ALLOW = ['grip', 'push', 'room', 'reader'];
 
 /** What each stage assumes the student can do, and the primer (`engine/primers.js`) offered by the Primer key on that stage. */
 export const NEEDS = {
+  'q1-states:7': ['ratio'],
+  'q2-grip:1': ['mole'],
+  'q2-grip:2': ['mole'],
+  'q2-grip:5': ['ions'],
   'q2-grip:7': ['ratio'],
-  'q5-crossing:4': ['amount'],
-  'q5-crossing:5': ['amount'],
-  'q6-solution:2': ['amount'],
-  'q6-solution:3': ['ratio'],
-  'q6-solution:5': ['amount']
+  'q5-crossing:4': ['mole'],
+  'q5-crossing:5': ['ratio'],
+  'q5-crossing:6': ['mole'],
+  'q6-solution:2': ['mole', 'amount'],
+  'q6-solution:3': ['amount', 'ratio'],
+  'q6-solution:5': ['ratio'],
+  'q7-separate:3': ['ratio'],
+  'q7-separate:7': ['ratio']
 };

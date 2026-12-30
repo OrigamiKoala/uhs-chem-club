@@ -490,6 +490,19 @@ const HANDLERS = {
     return { value: d.value };
   },
 
+  moveDial(s, kit, arg) {
+    const fx = s.fixtures[arg?.fixture];
+    const from = fx?.dials?.[arg?.from];
+    const to = fx?.dials?.[arg?.to];
+    if (!from || !to) return fail('no such dial');
+    const step = from.step || 1;
+    if (from.value - step < from.min - 1e-9) return fail('nothing to move');
+    if (to.value + step > to.max + 1e-9) return fail('destination is full');
+    from.value = snapDial(from, from.value - step);
+    to.value = snapDial(to, to.value + step);
+    return { from: from.value, to: to.value };
+  },
+
   type(s, kit, arg) {
     if (!arg || typeof arg.entry !== 'string') return fail('no such field');
     s.entries = { ...(s.entries || {}), [arg.entry]: String(arg.value ?? '').slice(0, 12) };

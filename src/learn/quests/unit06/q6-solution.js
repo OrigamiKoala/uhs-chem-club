@@ -127,7 +127,20 @@ export const STAGES = [
     return {
       id: 's1-powders',
       title: 'Four White Powders',
-      briefing: 'A solution is a uniform mixture where the solute spreads evenly throughout the solvent.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'A solution is a uniform mixture where one substance spreads evenly through another. The liquid is the solvent, and the part that dissolves in it is the solute.',
+        parts: [
+          {
+            title: 'From Pure Samples to Mixtures',
+            body: 'Benches 1 to 5 studied pure substances changing state. Now we mix substances with water to see whether their particles spread apart evenly.'
+          },
+          {
+            title: 'Solution, Solute, and Solvent',
+            body: 'A solution is a mixture that looks the same throughout. The liquid doing the dissolving is the solvent, and the substance that dissolves in it is the solute.'
+          }
+        ]
+      },
       prompt: 'Which powders dissolve in water?',
       widget,
       table: matterTable({
@@ -139,8 +152,8 @@ export const STAGES = [
       }),
       hints: [
         'Drag each sample into the flask, watch the particle view, then sort the sample into a tray.',
-        'Notice whether the particles disperse through the water or remain as undissolved solid.',
-        'Sort samples whose particles disperse into "Dissolves" and undissolved solids into "Does not dissolve".'
+        'Notice whether the particles spread evenly through the water or remain as undissolved solid.',
+        'Sort samples whose particles spread evenly into "Dissolves" and undissolved solids into "Does not dissolve".'
       ],
       check(state) {
         const t = state.table;
@@ -152,10 +165,10 @@ export const STAGES = [
         const wrong = POWDERS.find(s => whereIs(t, s.id) !== s.tray);
         if (!wrong) return { ok: true };
         const p = t.pieces[wrong.id];
-        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the particle view its particles ${p.props.saw_water === 'spreads' ? 'dispersed through the water' : 'remained as undissolved solid'}.` };
+        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the particle view its particles ${p.props.saw_water === 'spreads' ? 'spread evenly through the water' : 'remained as undissolved solid'}.` };
       },
       reward: {
-        log: 'Salt and sugar dissolved in water; chalk and sand remained as insoluble solids.',
+        log: 'Salt and sugar dissolved in water; chalk and sand did not dissolve.',
         title: 'Solutions',
         body: 'A solution is a uniform mixture where the solute spreads as separate particles throughout the solvent. Dissolved salt does not vanish; its particles are still in the water.'
       }
@@ -170,9 +183,20 @@ export const STAGES = [
       id: 's2-molarity',
       title: 'Salt in a Flask',
       briefing: {
-        body: 'Molarity ($M$) is the moles of solute per liter of solution.',
+        speaker: SPEAKER,
+        body: 'Molarity ($M$) is the moles of solute per liter of solution, written $M = \\frac{n}{V}$. Remember that $1000\\text{ mL} = 1\\text{ L}$, and divide grams by molar mass to get moles.',
+        parts: [
+          {
+            title: 'Measuring Concentration',
+            body: 'Stage 1 showed which solids dissolve in water, but not how concentrated the solution is. Molarity ($M$) counts how many moles of solute sit in each liter of solution: $M = \\frac{n}{V}$.'
+          },
+          {
+            title: 'Units Check',
+            body: 'Weigh the salt first, then convert grams to moles using its molar mass on the plate. Convert milliliters to liters by dividing by $1000$ ($1000\\text{ mL} = 1\\text{ L}$).'
+          }
+        ],
         worked: {
-          find: 'the molarity of 14.91 g of $\\ce{KCl}$ dissolved to make 0.500 L',
+          find: 'the molarity of 14.91 g potassium chloride ($\\ce{KCl}$, $74.55\\text{ g/mol}$) in 0.500 L',
           key: MOLARITY_KEY,
           steps: [
             { tex: 'M = \\frac{n}{V}', say: 'Molarity counts the moles in each liter, so divide the moles by the liters.' },
@@ -194,18 +218,19 @@ export const STAGES = [
         zones: { slots: [fl.mouth, fl.pan] }
       }),
       hints: [
-        'Measure the salt on the balance, drag it into the flask, and check the molar mass on the plate.',
-        'Convert the measured mass in grams into moles using the molar mass on the plate.',
+        'Measure the salt on the balance, drag it into the flask, and check the molar mass on the data plate.',
+        'Convert the measured mass in grams into moles using the molar mass on the data plate.',
         'Find how many moles of salt are in each liter when the total volume is 400 mL (0.400 L).'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'm');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the molarity in mol/L.' };
         if (Math.abs(v - M_ASKED) <= 0.01) return { ok: true };
         if (t.pieces.salt.props.weighed == null) return { ok: false, msg: 'Measure the salt on the balance first.' };
         const moles = SALT_G / SOLUTES.NaCl.M;
         if (Math.abs(v - moles) <= 0.003) return { ok: false, msg: `${fixed(v, 3)} mol is the amount of salt in the flask, not the molarity for ${ASKED_ML} mL.` };
+        if (Math.abs(v - M_ASKED / 1000) <= 0.0001) return { ok: false, msg: `${v} divides by ${ASKED_ML} mL instead of converting to liters first.` };
         return { ok: false, msg: `${v} M does not match ${fixed(SALT_G, 2)} g of salt dissolved in ${ASKED_ML} mL of solution.` };
       },
       reward: {
@@ -239,6 +264,33 @@ export const STAGES = [
     return {
       id: 's3-dilute',
       title: 'Diluting a Solution',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Adding water lowers molarity without changing the moles of solute, so $M_1 V_1 = M_2 V_2$. Here $V_2$ is the final total volume, so subtract the starting volume to find the water added.',
+        parts: [
+          {
+            title: 'Why $M_1 V_1 = M_2 V_2$',
+            body: 'From Stage 2, moles equal molarity times volume ($n = M \\cdot V$). Adding pure water adds no extra solute, so the moles before and after stay equal: $M_1 V_1 = M_2 V_2$.'
+          },
+          {
+            title: 'Total Volume vs. Water Added',
+            body: 'The final volume $V_2$ includes the liquid already in the flask. Subtract the starting volume $V_1$ from $V_2$ to find how much water to add.'
+          }
+        ],
+        worked: {
+          find: 'how many mL of water to add to $30\\text{ mL}$ of $1.60\\text{ M}$ solution to make $0.400\\text{ M}$',
+          key: [
+            ['M_1, V_1', 'starting molarity and volume'],
+            ['M_2, V_2', 'final molarity and total volume']
+          ],
+          steps: [
+            { tex: 'M_1 V_1 = M_2 V_2', say: 'Adding water keeps solute moles equal; milliliters work on both sides because units match and cancel.' },
+            { tex: '(\\hl{1.60\\text{ M}})(\\hl{30\\text{ mL}}) = (\\hl{0.400\\text{ M}})(V_2)', say: 'Substitute the starting molarity, starting volume, and target molarity.' },
+            { tex: 'V_2 = \\frac{\\hl{1.60} \\times \\hl{30}}{\\hl{0.400}} = \\hl{120\\text{ mL}}', say: 'Solve for the final total volume in the flask.' },
+            { tex: 'V_{\\text{added}} = \\hl{120\\text{ mL}} - \\hl{30\\text{ mL}} = \\hl{90\\text{ mL}}', say: 'Subtract the $30\\text{ mL}$ already in the flask to get the water added.' }
+          ]
+        }
+      },
       prompt: 'How many mL of water must be added to 25 mL of 2.00 M solution to dilute it to 0.500 M?',
       entry: { id: 'ml', label: 'Water to add', unit: 'mL' },
       widget,
@@ -258,7 +310,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'ml');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the water to add in mL.' };
         if (Math.abs(v - V_ASKED) <= 1.0) return { ok: true };
         if (Math.abs(v - FLASK_ML) <= 1.0) return { ok: false, msg: `${v} mL is the final total volume, not the amount of water added to the ${START_VOL} mL already in the flask.` };
         const lo = [...WATER_STEPS].reverse().find(s => s <= v) ?? WATER_STEPS[0];
@@ -270,7 +322,20 @@ export const STAGES = [
       reward: {
         log: 'Adding 75 mL of water to 25 mL of 2.00 M solution makes 100 mL of 0.500 M.',
         title: 'Dilution',
-        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). By $M_1 V_1 = M_2 V_2$, 25 mL of 2.00 M reaches 0.500 M at 100 mL total, which requires adding 75 mL of water.'
+        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). Reaching 100 mL total from 25 mL requires adding 75 mL of water.',
+        math: {
+          find: 'how many mL of water to add to $25\\text{ mL}$ of $2.00\\text{ M}$ solution to make $0.500\\text{ M}$',
+          key: [
+            ['M_1, V_1', 'starting molarity and volume'],
+            ['M_2, V_2', 'final molarity and total volume']
+          ],
+          steps: [
+            { tex: 'M_1 V_1 = M_2 V_2', say: 'Adding water leaves solute moles unchanged.' },
+            { tex: '(\\hl{2.00\\text{ M}})(\\hl{25\\text{ mL}}) = (\\hl{0.500\\text{ M}})(V_2)', say: 'Put in the starting solution and target molarity.' },
+            { tex: 'V_2 = \\frac{\\hl{2.00} \\times \\hl{25}}{\\hl{0.500}} = \\hl{100\\text{ mL}}', say: 'Solve for the final total volume.' },
+            { tex: 'V_{\\text{added}} = \\hl{100\\text{ mL}} - \\hl{25\\text{ mL}} = \\hl{75\\text{ mL}}', say: 'Subtract the $25\\text{ mL}$ already present to find the water added.' }
+          ]
+        }
       }
     };
   })(),
@@ -282,6 +347,20 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['same', 'salt', 'cacl2', 'sugar'] },
     // A PREDICT STAGE: the flask is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Bench 4 showed that salts like $\\ce{NaCl}$ and $\\ce{CaCl2}$ are built from ions, while sugar is built from whole molecules. Predict which puts the most separate particles in water.',
+      parts: [
+        {
+          title: 'Ionic Solids vs. Molecular Solids',
+          body: 'Now move from changing volume (Stage 3) to counting what floats in the water. Table salt ($\\ce{NaCl}$) and calcium chloride ($\\ce{CaCl2}$) are ionic solids made of charged ions, while sugar ($\\ce{C12H22O11}$) is made of neutral whole molecules.'
+        },
+        {
+          title: 'Make a Prediction',
+          body: 'If you dissolve $0.100\\text{ mol}$ of each in water, predict whether all three release the same number of separate particles, or whether one releases more.'
+        }
+      ]
+    },
     prompt: 'Predict: If you dissolve 0.100 mol each of salt, calcium chloride, and sugar, which puts the most particles in water?',
     widget,
     table: matterTable({
@@ -324,6 +403,31 @@ export const STAGES = [
     return {
       id: 's5-ions',
       title: 'Particles in the Water',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Test each sample in the flask to count how many separate particles each dissolved unit splits into. Then multiply the moles dissolved by that particle count.',
+        parts: [
+          {
+            title: 'Counting Separate Particles',
+            body: 'In the particle view, watch whether each dissolved unit stays together as one whole molecule or splits apart into separate ions.'
+          },
+          {
+            title: 'Scaling to Moles',
+            body: 'If one unit splits into $i$ separate particles, then $1\\text{ mol}$ of that compound puts $i\\text{ mol}$ of particles into water.'
+          }
+        ],
+        worked: {
+          find: 'how many moles of separate particles does $0.250\\text{ mol}$ of $\\ce{KBr}$ put in water',
+          key: [
+            ['n_{\\text{solute}}', 'moles of dissolved compound'],
+            ['i', 'separate particles formed from one unit']
+          ],
+          steps: [
+            { tex: '\\ce{KBr -> K+ + Br-}', say: 'Each unit of $\\ce{KBr}$ splits into $2$ separate ions in water, so $i = 2$.' },
+            { tex: 'n_{\\text{particles}} = (\\hl{0.250\\text{ mol}})(\\hl{2}) = \\hl{0.500\\text{ mol}}', say: 'Multiply the moles of $\\ce{KBr}$ by $i = 2$ particles per unit.' }
+          ]
+        }
+      },
       prompt: 'How many moles of separate particles does 0.100 mol of calcium chloride ($\\ce{CaCl2}$) put in water?',
       entry: { id: 'n', label: 'Moles of particles', unit: 'mol' },
       widget,
@@ -336,13 +440,13 @@ export const STAGES = [
       }),
       hints: [
         'Drag each sample into the flask and inspect the particle view.',
-        'Count how many separate particles each formula unit breaks into in the particle view.',
+        'Count how many separate particles each unit of the substance breaks into in the particle view.',
         'Scale 0.100 mol by the number of separate ions each unit of $\\ce{CaCl2}$ produces.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'n');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the moles of particles in mol.' };
         if (Math.abs(v - N_ASKED) <= 0.01) return { ok: true };
         if (Math.abs(v - MOLES) <= 0.01) return { ok: false, msg: `${v} mol assumes one particle per $\\ce{CaCl2}$ unit, but the particle view shows each unit splitting into more than one particle.` };
         return { ok: false, msg: `${v} mol does not match 0.100 mol of $\\ce{CaCl2}$ based on the particles shown in the particle view.` };
@@ -354,7 +458,14 @@ export const STAGES = [
         return {
           log: '0.100 mol of $\\ce{CaCl2}$ put 0.300 mol of particles in water.',
           title: 'Dissolving Into Ions',
-          body: `${verdict}Ionic salts split into separate ions when they dissolve: 1 mol of $\\ce{CaCl2}$ gives 3 mol of ions, $\\ce{NaCl}$ gives 2 mol, and sugar stays 1 mol of whole molecules.`
+          body: `${verdict}Ionic salts split into separate ions when they dissolve: 1 mol of $\\ce{CaCl2}$ gives 3 mol of ions, $\\ce{NaCl}$ gives 2 mol, and sugar stays 1 mol of whole molecules.`,
+          math: {
+            find: 'how many moles of separate particles does $0.100\\text{ mol}$ of $\\ce{CaCl2}$ put in water',
+            steps: [
+              { tex: '\\ce{CaCl2 -> Ca^{2+} + 2 Cl-}', say: 'Each unit of $\\ce{CaCl2}$ separates into $1$ calcium ion and $2$ chloride ions: $3$ ions total.' },
+              { tex: 'n_{\\text{particles}} = (\\hl{0.100\\text{ mol}})(\\hl{3}) = \\hl{0.300\\text{ mol}}', say: 'Multiply moles of $\\ce{CaCl2}$ by $3$ ions per unit.' }
+            ]
+          }
         };
       }
     };
@@ -366,6 +477,20 @@ export const STAGES = [
     return {
       id: 's6-like',
       title: 'Water and Oil',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Water is polar with hydrogen bonds, while oil (hexane) is nonpolar with dispersion forces only. A solute dissolves when the solvent\'s attractions can replace the solute\'s own attractions.',
+        parts: [
+          {
+            title: 'Two Very Different Solvents',
+            body: 'Return to Bench 2. Water is polar and forms hydrogen bonds, while oil (hexane) is nonpolar and has only London dispersion forces.'
+          },
+          {
+            title: 'Why Attractions Must Match',
+            body: 'A solid or liquid dissolves when the solvent attracts its particles strongly enough to separate them. Test all four samples in both water and oil.'
+          }
+        ]
+      },
       prompt: 'Which samples dissolve in water, which in oil, and which in both?',
       widget,
       table: matterTable({
@@ -383,7 +508,7 @@ export const STAGES = [
       }),
       hints: [
         'Drag each sample into the flask, switch the "Liquid" dial between water and oil, then sort the sample into a tray.',
-        'Watch the particle view in both water and oil to see whether each sample disperses or remains as undissolved solid.',
+        'Watch the particle view in both water and oil to see whether each sample spreads out or remains as undissolved solid.',
         'Sort each sample into the tray matching the liquid or liquids in which its particles spread out.'
       ],
       check(state) {
@@ -396,14 +521,14 @@ export const STAGES = [
         const wrong = LIKE.find(s => whereIs(t, s.id) !== s.tray);
         if (!wrong) return { ok: true };
         const p = t.pieces[wrong.id];
-        const wDesc = p.props.saw_water === 'spreads' ? 'disperses in water' : 'remains undissolved in water';
-        const oDesc = p.props.saw_hexane === 'spreads' ? 'disperses in oil' : 'remains undissolved in oil';
+        const wDesc = p.props.saw_water === 'spreads' ? 'spreads out in water' : 'remains undissolved in water';
+        const oDesc = p.props.saw_hexane === 'spreads' ? 'spreads out in oil' : 'remains undissolved in oil';
         return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the particle view it ${wDesc} and ${oDesc}.` };
       },
       reward: {
         log: 'Salt and sugar dissolved in water, wax in oil, and acetone in both.',
         title: 'Like Dissolves Like',
-        body: 'Like dissolves like: solubility depends on matching intermolecular attractions. Polar salt and sugar are soluble in water, nonpolar wax in oil, and acetone is miscible with both.'
+        body: 'Like dissolves like: solubility depends on matching intermolecular attractions. Ionic salt and polar sugar dissolve in water, nonpolar wax in oil, and acetone is miscible (mixes completely) with both.'
       }
     };
   })(),
@@ -417,6 +542,20 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'Three Sealed Flasks',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Combine Stage 2 (molarity) and Stage 5 (ion splitting). Every drop shown holds exactly 12 dissolved particles, so work backward to find which flask started with the fewest moles of solute.',
+        parts: [
+          {
+            title: 'Same Particle Count in Every Drop',
+            body: 'Each sealed flask holds $250\\text{ mL}$ of solution, and every close-up drop shows the exact same count of $12$ dissolved particles.'
+          },
+          {
+            title: 'Work Backward from the Drop',
+            body: 'Inspect each flask\'s drop to see how many particles each original unit split into. Divide $12$ by that count to rank which flask needed the fewest moles of original solute.'
+          }
+        ]
+      },
       prompt: 'With 12 dissolved particles in every drop, order the flasks from fewest moles of original solute dissolved to most.',
       widget,
       table: matterTable({
@@ -451,7 +590,15 @@ export const STAGES = [
         return {
           log: `Every drop held ${same} particles, from 0.200 M $\\ce{CaCl2}$, 0.300 M $\\ce{NaCl}$, and 0.600 M sugar.`,
           title: 'Same Particle Count, Fewer Solute Units',
-          body: `All three drops have the same total particle concentration (${same} particles), because fewer units of $\\ce{CaCl2}$ (3 ions each) or $\\ce{NaCl}$ (2 ions each) are needed than whole sugar molecules to put the same number of particles in water.`
+          body: `All three drops have the same total particle concentration (${same} particles), because fewer units of $\\ce{CaCl2}$ (3 ions each) or $\\ce{NaCl}$ (2 ions each) are needed than whole sugar molecules to put the same number of particles in water.`,
+          math: {
+            find: 'original solute units needed in each drop for $12$ dissolved particles',
+            steps: [
+              { tex: '\\ce{CaCl2}: \\frac{\\hl{12}}{\\hl{3}} = \\hl{4\\text{ units}}\\;(0.200\\text{ M} \\times 3 = 0.600\\text{ M particles})', say: 'Each $\\ce{CaCl2}$ splits into $3$ ions, so it needs the fewest original units.' },
+              { tex: '\\ce{NaCl}: \\frac{\\hl{12}}{\\hl{2}} = \\hl{6\\text{ units}}\\;(0.300\\text{ M} \\times 2 = 0.600\\text{ M particles})', say: 'Each $\\ce{NaCl}$ splits into $2$ ions, so it needs $6$ units.' },
+              { tex: '\\text{sugar}: \\frac{\\hl{12}}{\\hl{1}} = \\hl{12\\text{ units}}\\;(0.600\\text{ M} \\times 1 = 0.600\\text{ M particles})', say: 'Sugar stays as whole molecules, so it needs the most original units.' }
+            ]
+          }
         };
       }
     };

@@ -1974,12 +1974,21 @@ function paintOrbit(ctx, t, state, v) {
 
 function paintLink(ctx, link, o) {
   if (link?.tool) return true;   // a lens lying on a dish is not a rod
-  if (!link || (link.type !== 'share' && link.type !== 'transfer')) return false;
   const dx = o.bx - o.ax;
   const dy = o.by - o.ay;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len;
   const ny = dx / len;
+  if (!link || (link.type !== 'share' && link.type !== 'transfer')) {
+    // Plain atom-to-atom bond rod: thick and clearly clickable so it can be broken where it sits.
+    ctx.strokeStyle = '#c89b4a';
+    ctx.lineWidth = Math.max(3.2, 0.9 * (o.sc || 3));
+    ctx.beginPath();
+    ctx.moveTo(o.ax, o.ay);
+    ctx.lineTo(o.bx, o.by);
+    ctx.stroke();
+    return true;
+  }
   if (link.type === 'share') {
     const n = Math.max(1, link.pairs);
     ctx.lineWidth = Math.max(1.6, 2.4 - n * 0.3);
@@ -2158,7 +2167,7 @@ const ATOMS_KIT_KINDS_R = { nucleus: 8 };
 
 export const ATOMS_KIT = {
   id: ATOMS_KIT_ID,
-  joinGap: 0.96,
+  joinGap: 1.42,
   kinds: {
     atom: { r: R, split: true },
     proton: { r: R, nojoin: true },

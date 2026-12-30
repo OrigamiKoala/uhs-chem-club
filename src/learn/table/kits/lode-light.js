@@ -21,7 +21,7 @@ import { registerFixture, registerPiece } from './lode-registry.js';
 import { lensBox, lensScene, paintLens, lensDress } from './lode-lens.js';
 import { liveDress } from './lode-3d.js';
 import * as THREE from 'three';
-import { C, frameOf, say, title, orbital, glide, since, paintPick, pairPush } from './lode-draw.js';
+import { C, frameOf, say, title, orbital, glide, since, paintPick, pairPush, getArrowDrag, paintDraggedArrow } from './lode-draw.js';
 import { COMPLEXES, BANDS, COMPLEMENT, photonKJ, splitLevels, GAPS, PAIR_KJ, fillSplit, testEnergy, unpaired, total, fillLevel, ceOf } from '../../engine/lodedata.js';
 
 /** How brightly a colour-coded model part glows in its own colour, so the canyon's warm light cannot turn its hue (blue to olive). */
@@ -544,11 +544,17 @@ function paintDsplit(ctx, f, state, b) {
   const fill = p.mode === 'fill' && r.filled?.occ ? fillShown(f, r, b) : null;
   const occ = fill ? fill.occ : r.occ;
   const boxAt = i => (i < 3 ? { x: G.lowerX + i * (G.bw + G.gapX), y: yLow } : { x: G.upperX + (i - 3) * (G.bw + G.gapX), y: yUp });
+  const drag = p.mode === 'build' ? getArrowDrag() : null;
+  const dragOn = drag && drag.fixture === f.id ? drag : null;
   for (let i = 0; i < 5; i++) {
     const at = boxAt(i);
-    const lit = Boolean(test && test.moves.some(m => m.from === i || m.to === i)) || Boolean(fill && fill.box === i && fill.t < 1);
-    orbital(ctx, F, at.x, at.y, G.bw, G.bh, occ[i], { colour: C.d3, lit, spread: pairPush(occ[i], G.bw, b.clock, i) });
+    const dialName = `b${i}`;
+    const isDrop = dragOn && dragOn.overDial === dialName && occ[i] < 2;
+    const shownN = dragOn && dragOn.fromDial === dialName ? Math.max(0, occ[i] - 1) : occ[i];
+    const lit = Boolean(isDrop || (test && test.moves.some(m => m.from === i || m.to === i)) || (fill && fill.box === i && fill.t < 1));
+    orbital(ctx, F, at.x, at.y, G.bw, G.bh, shownN, { colour: C.d3, lit, spread: pairPush(shownN, G.bw, b.clock, i) });
   }
+  if (dragOn) paintDraggedArrow(ctx, F, f.id);
   // The electron going in: it drops into its box, and the two places it could go are priced beside the ladder.
   if (fill && fill.t < 1 && fill.box >= 0) {
     const at = boxAt(fill.box);
@@ -639,11 +645,11 @@ function dsplitTaps(f, state) {
   if (p.gapDial) return gapButtons(f).map(k => ({ x0: k.x0, x1: k.x1, y0: k.y0, y1: k.y1, dial: 'gap', value: k.value }));
   if (p.mode === 'build') {
     const out = [];
-    for (let i = 0; i < 3; i++) out.push({ x0: G.lowerX + i * (G.bw + G.gapX) - 0.4, x1: G.lowerX + i * (G.bw + G.gapX) + G.bw + 0.4, y0: G.bottom - G.bh - 1, y1: G.bottom + 0.6, dial: `b${i}`, step: 1, wrap: true });
+    for (let i = 0; i < 3; i++) out.push({ x0: G.lowerX + i * (G.bw + G.gapX) - 0.4, x1: G.lowerX + i * (G.bw + G.gapX) + G.bw + 0.4, y0: G.bottom - G.bh - 1, y1: G.bottom + 0.6, dial: `b${i}`, step: 1, wrap: true, transfer: true });
     const r = dsplitRead(state, f.id);
     const span = G.bottom - G.top - G.bh * 2 - 2; const k = Math.min(0.09, span / 320);
     const yUp = G.bottom - G.bh - r.gap * k - G.bh;
-    for (let i = 0; i < 2; i++) out.push({ x0: G.upperX + i * (G.bw + G.gapX) - 0.6, x1: G.upperX + i * (G.bw + G.gapX) + G.bw + 0.6, y0: yUp - 2.5, y1: yUp + G.bh + 2.5, dial: `b${3 + i}`, step: 1, wrap: true });
+    for (let i = 0; i < 2; i++) out.push({ x0: G.upperX + i * (G.bw + G.gapX) - 0.6, x1: G.upperX + i * (G.bw + G.gapX) + G.bw + 0.6, y0: yUp - 2.5, y1: yUp + G.bh + 2.5, dial: `b${3 + i}`, step: 1, wrap: true, transfer: true });
     return out;
   }
   if (p.mode === 'ruler') {

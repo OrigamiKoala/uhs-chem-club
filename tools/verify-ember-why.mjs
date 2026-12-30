@@ -126,7 +126,7 @@ const dotsOf = (table, fid, clock) => recordDots(MOTION.paintMotion, table.fixtu
   check(prop, `q3 stage 2: the charge's units follow its moles (${(f.props.molesList || []).join(', ')} mol → ${units.join(', ')} units)`, `q3 stage 2: units ${units.join(', ')} are not in step with the moles`);
   // A block in the cup stays above the water's room: its rings are higher than every water molecule.
   const q2 = await quest('q2-calorimetry');
-  const s5 = tableOf(q2, 4, q2.SOLUTIONS[4]);
+  const s5 = tableOf(q2, 5, q2.SOLUTIONS[5]);
   const cupId = Object.keys(s5.fixtures).find(k => s5.fixtures[k].kind === 'cup');
   const r = cupRead(s5, cupId);
   if (r.item && r.item.kind === 'block') {

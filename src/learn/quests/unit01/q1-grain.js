@@ -88,7 +88,7 @@ const CLUSTER_A = { kinds: ['k08', 'k01', 'k01'] };
 /** Two heavy atoms in a chain with one light atom on each end — not a star. */
 const CLUSTER_B = {
   kinds: ['k08', 'k08', 'k01', 'k01'],
-  geom: [[-0.65, 0], [0.65, 0], [-1.22, -0.88], [1.22, 0.88]],
+  geom: [[-0.72, 0], [0.72, 0], [-1.32, -0.95], [1.32, 0.95]],
   bonds: [[0, 1], [0, 2], [1, 3]]
 };
 
@@ -451,8 +451,8 @@ export const STAGES = [
     table: atomTable({
       ...fit(92, 50),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 10 }], 0.85), 12, 12),
-        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 10 }], 0.85), 31, 12),
+        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 6 }], 1.05), 12, 12),
+        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 5 }], 1.0), 31, 12),
         ...heap(38, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['o3', 'O'], ['h4', 'H']], 13, 11),
         toolAt('lens', 'Microscope', 50, 12)
       ],

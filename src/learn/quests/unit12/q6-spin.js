@@ -46,6 +46,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
     const M = magnetFixture('mag', { x: 74, y: 26 }, { w: 100, h: 46 });
+    M.slot.label = 'Pulled';
     return {
       id: 's1-iron',
       title: 'Two Iron(II) Complexes',
@@ -54,22 +55,22 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-fe2-aq', 'fe2-aq', { x: 26, y: 61 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{H2O}$' }),
-          vial('v-fe2-cn', 'fe2-cn', { x: 54, y: 61 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{CN-}$' })
+          vial('v-fe2-aq', 'fe2-aq', { x: 40, y: 57 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{H2O}$' }),
+          vial('v-fe2-cn', 'fe2-cn', { x: 84, y: 57 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{CN-}$' })
         ],
         fixtures: [M.fixture],
-        zones: { slots: [M.slot, { id: 'answer', label: 'Pulled', at: { x: 98, y: 61 }, size: { w: 28, h: 16 } }] }
-      }, { w: 128, h: 74 }),
+        zones: { slots: [M.slot] }
+      }, { w: 128, h: 68 }),
       hints: [
-        'Watch whether each iron(II) vial moves toward the poles on the magnet balance.',
+        'Test each iron(II) vial in the slot on the magnet balance.',
         'Compare the pull bar for the water complex and the cyanide complex.',
-        'Only complexes with unpaired electrons are pulled by a magnet.'
+        'Leave the pulled complex in the slot.'
       ],
       check(state) {
-        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the answer slot.' };
+        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:mag.holder');
+        if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the slot on the magnet balance.' };
         if (card.id === 'v-fe2-aq') return { ok: true };
-        if (card.props.pull == null) return { ok: false, msg: 'Test that vial on the magnet balance first.' };
+        if (card.props.pull == null) return { ok: false, msg: 'Press "Switch On" to test that vial on the magnet balance first.' };
         return { ok: false, msg: 'The cyanide vial showed no magnetic pull.' };
       },
       reward: {
@@ -255,6 +256,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const S = specFixture('spec', { x: 74, y: 26 }, { w: 102, h: 46 });
+    S.slot.label = 'Pulled';
     return {
       id: 's6-cobalt',
       title: 'Cobalt Again',
@@ -263,20 +265,20 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-co-nh3', 'co-nh3', { x: 14, y: 62 }, { name: '$\\ce{[Co(NH3)6]^{3+}}$' }),
-          vial('v-co-f', 'co-f', { x: 30, y: 62 }, { name: '$\\ce{[CoF6]^{3-}}$' })
+          vial('v-co-nh3', 'co-nh3', { x: 18, y: 62 }, { name: '$\\ce{[Co(NH3)6]^{3+}}$' }),
+          vial('v-co-f', 'co-f', { x: 40, y: 62 }, { name: '$\\ce{[CoF6]^{3-}}$' })
         ],
-        fixtures: [S.fixture, plaqueFixture('e', 'Photon energy', { x: 68, y: 62 }, ['violet: the most · blue, green, yellow', 'orange, red: the least'], { w: 54 })],
-        zones: { slots: [S.slot, { id: 'answer', label: 'Pulled', at: { x: 112, y: 62 }, size: { w: 24, h: 16 } }] }
+        fixtures: [S.fixture, plaqueFixture('e', 'Photon energy', { x: 92, y: 62 }, ['violet: the most · blue, green, yellow', 'orange, red: the least'], { w: 62 })],
+        zones: { slots: [S.slot] }
       }, { w: 128, h: 76 }),
       hints: [
-        'Put each vial in the sample slot and find its dark band.',
+        'Test each vial in the sample slot and find its dark band.',
         'Which one absorbs the higher-energy color, so has the wider gap?',
-        'A wide gap pairs all six electrons, so nothing is left to pull.'
+        'A wide gap pairs all six electrons; leave the pulled one in the slot.'
       ],
       check(state) {
-        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the slot.' };
+        const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:spec.holder');
+        if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the sample slot.' };
         if (card.id === 'v-co-f') return { ok: true };
         return { ok: false, msg: 'Compare the two dark bands: which complex has the wider gap, and what does a wide gap do to six $d$ electrons?' };
       },
@@ -352,22 +354,22 @@ const put = (piece, to) => ({ place: { piece, to } });
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 
 export const SOLUTIONS = [
-  [put('v-fe2-aq', 'slot:mag.holder'), { run: 'mag' }, put('v-fe2-aq', 'slot:answer')],
+  [put('v-fe2-aq', 'slot:mag.holder'), { run: 'mag' }],
   [put('g-pair', 'slot:guess')],
   [dial('ds', 'b0', 2), dial('ds', 'b1', 2), dial('ds', 'b2', 2), { run: 'ds' }],
   [put('c-d3', 'tray:same'), put('c-d5', 'tray:changes'), put('c-d8', 'tray:same')],
   [put('v-ni-aq', 'rail:0'), put('v-cr-aq', 'rail:1'), put('v-mn-aq', 'rail:2'), put('v-ni-aq', 'slot:mag.holder'), { run: 'mag' }, put('v-ni-aq', 'rail:0')],
-  [put('v-co-nh3', 'slot:spec.holder'), put('v-co-f', 'slot:spec.holder'), put('v-co-f', 'slot:answer')],
+  [put('v-co-nh3', 'slot:spec.holder'), put('v-co-f', 'slot:spec.holder')],
   [put('v-sealed', 'slot:mag.holder'), { run: 'mag' }, put('c-fe3-w', 'slot:answer')]
 ];
 
 export const MISSES = [
-  [put('v-fe2-cn', 'slot:answer')],
+  [put('v-fe2-cn', 'slot:mag.holder')],
   [],
   [dial('ds', 'b0', 2), dial('ds', 'b1', 1), dial('ds', 'b2', 1), dial('ds', 'b3', 1), dial('ds', 'b4', 1)],
   [put('c-d3', 'tray:same'), put('c-d5', 'tray:changes'), put('c-d8', 'tray:changes')],
   [put('v-cr-aq', 'rail:0'), put('v-ni-aq', 'rail:1'), put('v-mn-aq', 'rail:2')],
-  [put('v-co-nh3', 'slot:answer')],
+  [put('v-co-nh3', 'slot:spec.holder')],
   [put('c-fe3-n', 'slot:answer')]
 ];
 

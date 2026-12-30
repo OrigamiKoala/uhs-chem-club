@@ -16,15 +16,16 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  heatTable, note, leadFixture, rxnFixture, gCard, plotFixture, gibbsBarsFixture, plaqueFixture, waysFixture,
-  whereIs, plotRead, plotAt, gibbsFreeEnergy, crossingTemperature, fixed, FORMATION_TABLE
+  heatTable, eqn, note, leadFixture, rxnFixture, gCard, plotFixture, gibbsBarsFixture, plaqueFixture, waysFixture, stackFixture,
+  whereIs, plotRead, plotAt, stackRead, gibbsFreeEnergy, crossingTemperature, fixed, FORMATION_TABLE
 } from '../../table/kits/heat.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bspontaneous\b/i, introducedAt: 2 },
-  { term: /\bfree energy\b/i, introducedAt: 2 }
+  { term: /\bfree energy\b/i, introducedAt: 2 },
+  { term: /\bcoupled\b/i, introducedAt: 8 }
 ];
 
 /** Heat, state functions, and entropy are earned in the benches before this one. */
@@ -55,6 +56,11 @@ const DGF = id => FORMATION_TABLE[id].dGf;
 const G_KEY = [['\\Delta G', 'free energy change, in kJ'], ['\\Delta H', 'enthalpy change, in kJ'], ['T', 'temperature, in K'], ['\\Delta S', 'entropy change, in J/K']];
 const GF_KEY = [['\\Delta G^\\circ_f', 'free energy to form one mole from its elements, in kJ/mol']];
 const GF_DG = DGF('CO2(g)') + 2 * DGF('H2O(l)') - (DGF('CH4(g)') + 2 * DGF('O2(g)'));
+// Stage 8: coupled reactions (CED 9.6) using Fe2O3(s), CO(g), CO2(g), C(graphite).
+const FE2O3_SPLIT_DG = -DGF('Fe2O3(s)'); // +742.2 kJ
+const CO_PAIR_DG = 3 * (DGF('CO2(g)') - DGF('CO(g)')); // -771.6 kJ
+const C_PAIR_DG = 1.5 * DGF('CO2(g)'); // -591.6 kJ
+const COUPLE_DG = FE2O3_SPLIT_DG + CO_PAIR_DG; // -29.4 kJ
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -63,6 +69,14 @@ export const STAGES = [
     title: 'A Pack That Chills',
     choice: { slot: 'guess', options: ['on', 'off', 'warm'] },
     predict: true,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Releasing heat ($\\Delta H < 0$) and gaining entropy ($\\Delta S > 0$) both favor a change. A cold-pack salt gains entropy when its ions spread out, yet absorbs heat as it dissolves.',
+      parts: [
+        { title: SPEAKER, body: 'Earlier benches gave two separate clues: releasing heat ($\\Delta H < 0$) lowers energy, and gaining entropy ($\\Delta S > 0$) spreads particles out.' },
+        { title: SPEAKER, body: 'When this salt dissolves, those two drives disagree: heat is absorbed, yet the salt\'s charged particles (ions) spread out in the water. Predict what happens at room temperature.' }
+      ]
+    },
     prompt: 'Predict: Like a cold pack, this salt absorbs heat as it dissolves, so will it dissolve on its own at room temperature?',
     widget,
     table: heatTable({
@@ -104,7 +118,12 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'spontaneous-bars',
-      body: 'A spontaneous change happens on its own, without being driven from outside, and two things favour it: releasing heat ($\\Delta H < 0$) and gaining entropy ($\\Delta S > 0$). Gibbs free energy combines both as $\\Delta G = \\Delta H - T\\Delta S$, where $T\\Delta S$ is the entropy gain in energy units.'
+      body: 'A spontaneous change happens on its own when total entropy (system plus surroundings) rises. Gibbs free energy combines heat and entropy as $\\Delta G = \\Delta H - T\\Delta S$, with $T$ in kelvin.',
+      parts: [
+        { title: SPEAKER, see: 'spontaneous-bars', body: 'A spontaneous change happens on its own without continuous outside input. That happens when total entropy (the system plus its surroundings) increases.' },
+        { title: SPEAKER, body: 'When heat enters a cold bath, the bath loses more entropy than a warm bath would. So temperature ($T$ in kelvin) scales how strongly $\\Delta S$ counts.' },
+        { title: SPEAKER, body: 'Gibbs free energy combines both sides into one number: $\\Delta G = \\Delta H - T\\Delta S$, where $T\\Delta S$ is the entropy gain in energy units.' }
+      ]
     },
     prompt: 'When $\\Delta G = \\Delta H - T\\Delta S$ is calculated for a process, which sign of $\\Delta G$ means the process is spontaneous?',
     widget,
@@ -125,14 +144,14 @@ export const STAGES = [
     }),
     hints: [
       'Read $\\Delta G = \\Delta H - T\\Delta S$ on the plaque on the left.',
-      'Releasing heat makes $\\Delta H$ negative, and gaining entropy makes $-T\\Delta S$ negative.',
-      'Work out what sign each favourable effect gives $\\Delta H$ and $-T\\Delta S$, then what that does to their sum.'
+      'Releasing heat gives $\\Delta H < 0$, and gaining entropy gives $\\Delta S > 0$ (with $T$ always positive in kelvin).',
+      'Test what sign those two favorable effects produce when substituted into $\\Delta H - T\\Delta S$.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'neg') return { ok: true };
-      return { ok: false, msg: 'Both releasing heat ($\\Delta H < 0$) and gaining entropy ($\\Delta S > 0$) make $\\Delta G = \\Delta H - T\\Delta S$ negative.' };
+      return { ok: false, msg: 'Substitute a negative $\\Delta H$ and a positive $\\Delta S$ into $\\Delta G = \\Delta H - T\\Delta S$ (with positive $T$ in kelvin) and check the sign.' };
     },
     reward: {
       log: 'Processes with $\\Delta G < 0$ are spontaneous.',
@@ -147,7 +166,11 @@ export const STAGES = [
     title: 'Heat Against Entropy',
     briefing: {
       speaker: SPEAKER,
-      body: '$T\\Delta S$ grows with temperature, so the hotter it is, the more the entropy gain matters. The two bars show the heat to absorb ($\\Delta H$) and the entropy drive ($T\\Delta S$) at the dial\'s temperature.'
+      body: 'Now test the cold-pack salt from Stage 1. Because $T\\Delta S$ grows with temperature, raising $T$ lets the entropy gain compete with the heat absorbed ($\\Delta H$).',
+      parts: [
+        { title: SPEAKER, body: 'Now test the cold-pack salt from Stage 1. Because $T\\Delta S$ grows with temperature, the hotter it is, the more the entropy gain matters.' },
+        { title: SPEAKER, body: 'Slide the Temperature dial and compare the HEAT ($\\Delta H$) bar with the ENTROPY DRIVE ($T\\Delta S$) bar to find where the salt switches over.' }
+      ]
     },
     prompt: 'At what temperature does the salt switch from staying solid to dissolving on its own?',
     widget,
@@ -178,7 +201,7 @@ export const STAGES = [
     reward: {
       log: '$\\Delta G$ reached zero at 238 K.',
       title: 'When Entropy Wins',
-      body: 'Below 238 K, $\\Delta{H}$ outweighs $T\\Delta{S}$, so $\\Delta{G}$ is positive and the salt stays solid. Above 238 K: including room temperature (298 K): $T\\Delta{S}$ outweighs $\\Delta{H}$, making $\\Delta{G}$ negative so dissolving is spontaneous.'
+      body: 'Below 238 K, $\\Delta{H}$ outweighs $T\\Delta{S}$, so $\\Delta{G}$ is positive and the salt stays solid. Above 238 K (including room temperature, 298 K), $T\\Delta{S}$ outweighs $\\Delta{H}$, so dissolving is spontaneous.'
     }
   },
 
@@ -188,7 +211,11 @@ export const STAGES = [
     title: 'The Four Cases',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each card plots $\\Delta G$ against temperature, with the shaded region showing where $\\Delta G < 0$ (spontaneous). Sort the four combinations of heat and entropy by when they are spontaneous.'
+      body: 'Each card plots $\\Delta G$ against temperature, with the shaded region showing where $\\Delta G < 0$ (spontaneous). Sort the four combinations of $\\Delta H$ and $\\Delta S$ by when they are spontaneous.',
+      parts: [
+        { title: SPEAKER, body: 'The cold-pack salt was one case where $\\Delta H$ and $\\Delta S$ opposed each other. Now sort all four possible sign combinations of $\\Delta H$ and $\\Delta S$.' },
+        { title: SPEAKER, body: 'Each card plots $\\Delta G$ against temperature, with the shaded green region showing where $\\Delta G < 0$ (spontaneous).' }
+      ]
     },
     prompt: 'At which temperatures is each kind of change spontaneous?',
     widget,
@@ -210,9 +237,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Look at the shaded green region under zero on each card: that shows the temperatures where $\\Delta G < 0$.',
+      'Look at the shaded green region under zero on each card to see where $\\Delta G < 0$.',
       'When heat is released ($\\Delta H < 0$) and entropy increases ($\\Delta S > 0$), $\\Delta G$ stays below zero at every temperature.',
-      'When $\\Delta H$ and $\\Delta S$ have the same sign, the line crosses zero: $T\\Delta S$ dominates at high temperatures, while $\\Delta H$ dominates at low temperatures.'
+      'When $\\Delta H$ and $\\Delta S$ have the same sign, the line crosses zero, with $T\\Delta S$ winning when hot and $\\Delta H$ winning when cold.'
     ],
     check(state) {
       const t = state.table;
@@ -236,7 +263,12 @@ export const STAGES = [
     title: 'Free Energy at 298 K',
     briefing: {
       speaker: SPEAKER,
-      body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, make sure both terms are in the same units: $\\Delta H$ is in kJ while $\\Delta S$ is in $\\text{J/(mol}\\cdot\\text{K)}$, so express $T\\Delta S$ in kJ. Here is an example; your bench has a different reaction.',
+      body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, convert $T\\Delta S$ from joules to kilojoules so both units match. Also remember that $\\Delta G < 0$ means a reaction can occur on its own, not how fast it happens.',
+      parts: [
+        { title: SPEAKER, body: 'Now calculate $\\Delta G$ for making ammonia ($\\ce{N2 + 3 H2 -> 2 NH3}$), where $\\Delta H$ is negative and $\\Delta S$ is negative.' },
+        { title: SPEAKER, body: 'Check the units first: $\\Delta H$ is in kJ while $\\Delta S$ is in J/K for the equation as written, so divide $T\\Delta S$ by 1,000 to convert to kJ before subtracting.' },
+        { title: SPEAKER, body: 'One limit to know: $\\Delta G < 0$ says a reaction can happen on its own, not how fast. Without heat or a catalyst (something that speeds a reaction up), ammonia forms too slowly to see at room temperature.' }
+      ],
       worked: {
         find: '$\\Delta G$ at 400 K for a reaction with $\\Delta H = +50\\text{ kJ}$ and $\\Delta S = +100\\text{ J/K}$',
         key: G_KEY,
@@ -298,6 +330,23 @@ export const STAGES = [
   {
     id: 's5-ice',
     title: 'Where Ice Starts to Melt',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'At the crossover temperature where a change starts on its own, $\\Delta G = 0$, so $\\Delta H = T\\Delta S$ and $T = \\frac{\\Delta H}{\\Delta S}$. Keep both energy terms in the same units (joules or kilojoules).',
+      parts: [
+        { title: SPEAKER, body: 'In Stage 5, you found $\\Delta G$ at one temperature. Now find the crossover temperature where $\\Delta G$ switches sign and ice begins to melt.' },
+        { title: SPEAKER, body: 'Setting $\\Delta G = 0$ in $\\Delta G = \\Delta H - T\\Delta S$ gives $\\Delta H = T\\Delta S$, so $T = \\frac{\\Delta H}{\\Delta S}$. Convert $\\Delta H$ to joules first so it matches $\\Delta S$, as in this wax example.' }
+      ],
+      worked: {
+        find: 'the melting point of a wax with $\\Delta H = +10.0\\text{ kJ}$ and $\\Delta S = +30.0\\text{ J/K}$',
+        key: [['\\Delta H', 'enthalpy change, in J'], ['\\Delta S', 'entropy change, in J/K'], ['T', 'crossover temperature, in K']],
+        steps: [
+          { tex: '\\Delta H = +10.0\\text{ kJ} = 10{,}000\\text{ J}', say: 'Multiply by 1,000 so $\\Delta H$ is in joules like $\\Delta S$.' },
+          { tex: '\\Delta H - T\\Delta S = 0 \\implies \\hl{T = \\frac{\\Delta H}{\\Delta S}}', say: 'At the crossover point $\\Delta G = 0$, so rearrange to solve for $T$.' },
+          { tex: 'T = \\frac{\\hl{10{,}000\\text{ J}}}{\\hl{30.0\\text{ J/K}}} \\approx \\hl{333\\text{ K}}', say: 'Divide. Joules cancel, leaving kelvin.' }
+        ]
+      }
+    },
     prompt: 'Using its $\\Delta H$ and $\\Delta S$, at what temperature in kelvin does ice start to melt?',
     entry: { id: 'T', label: 'Ice starts to melt at', unit: 'K' },
     widget,
@@ -305,7 +354,7 @@ export const STAGES = [
       bounds: { w: 130, h: 70 },
       fixtures: [
         plotFixture('plot', { x: 36, y: 35 }, { dH: ICE.dH, dS: ICE.dS, Ts: ICE.Ts, tempStart: 1, hideCrossing: true, title: 'Melting ice', w: 64, h: 60 }),
-        plaqueFixture('facts', 'Reference', { x: 99, y: 16 }, ['$\\Delta H = +6.01\\text{ kJ}$', '$\\Delta S = +22.0\\text{ J/(mol}\\cdot\\text{K)}$', 'At $\\Delta G = 0$: $T = \\frac{\\Delta H}{\\Delta S}$'], { w: 56, h: 22 }),
+        plaqueFixture('facts', 'Reference', { x: 99, y: 16 }, ['$\\Delta H = +6.01\\text{ kJ}$', '$\\Delta S = +22.0\\text{ J/(mol}\\cdot\\text{K)}$', '1 kJ = 1,000 J'], { w: 56, h: 22 }),
         waysFixture('ways', { x: 99, y: 47 }, { dH: ICE.dH, dS: ICE.dS, system: 'ice', follows: 'plot', Ts: ICE.Ts, w: 56, h: 36 })
       ]
     }),
@@ -325,7 +374,16 @@ export const STAGES = [
     reward: {
       log: '$\\Delta G$ crossed zero at 273 K, the melting point of ice.',
       title: 'The Melting Point',
-      body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{6{,}010}{22.0} = 273\\text{ K}$ (0 °C). Below 273 K ice stays solid; above 273 K melting is spontaneous.'
+      body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{6{,}010}{22.0} = 273\\text{ K}$ (0 °C). Below 273 K ice stays solid; above 273 K melting is spontaneous.',
+      math: {
+        find: 'the melting point of ice in kelvin',
+        key: [['\\Delta H', 'heat of melting, in J'], ['\\Delta S', 'entropy change, in J/K']],
+        steps: [
+          { tex: '\\Delta H = +6.01\\text{ kJ} = 6{,}010\\text{ J}', say: 'Convert $\\Delta H$ to joules to match $\\Delta S$.' },
+          { tex: 'T = \\frac{\\Delta H}{\\Delta S} = \\frac{\\hl{6{,}010\\text{ J}}}{\\hl{22.0\\text{ J/K}}}', say: 'Set $\\Delta G = 0$ and divide $\\Delta H$ by $\\Delta S$.' },
+          { tex: 'T \\approx \\hl{273\\text{ K}}', say: 'That equals 0 °C, the melting point of ice.' }
+        ]
+      }
     }
   },
 
@@ -335,12 +393,16 @@ export const STAGES = [
     title: 'Free Energy From Formation',
     briefing: {
       speaker: SPEAKER,
-      body: 'Because Gibbs free energy ($G$) is a state function: just like enthalpy ($H$): $\\Delta G^\\circ$ depends only on reactants and products, never the path between them. So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states.',
+      body: 'Because Gibbs free energy ($G$) is a state function like enthalpy ($H$), $\\Delta G^\\circ$ depends only on reactants and products. Use $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with standard-state elements equal to 0.',
+      parts: [
+        { title: SPEAKER, body: 'You can find $\\Delta G$ from $\\Delta H$ and $\\Delta S$, or skip straight to tabulated $\\Delta G^\\circ_f$ values at 298 K. Just like enthalpy in Bench 5, $G$ is a state function, so only the start and finish matter.' },
+        { title: SPEAKER, body: 'So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states. Check the worked example first.' }
+      ],
       worked: (() => {
         const p = 2 * DGF('CO2(g)'); const r = 2 * DGF('CO(g)') + DGF('O2(g)');
         return {
           find: '$\\Delta G^\\circ$ for $\\ce{2 CO(g) + O2(g) -> 2 CO2(g)}$ at 298 K',
-          key: GF_KEY,
+          key: [['\\Delta G^\\circ_f', '$\\ce{CO}$: $-137.2$, $\\ce{CO2}$: $-394.4$, $\\ce{O2}$: $0$ kJ/mol']],
           steps: [
             { tex: '\\Delta G^\\circ = \\Delta G^\\circ_{f,\\,\\text{products}} - \\Delta G^\\circ_{f,\\,\\text{reactants}}', say: 'After minus before, counting each substance as many times as the equation says.' },
             { tex: `\\text{products} = \\hl{2} \\times (\\hl{${DGF('CO2(g)').toFixed(1)}}) = \\hl{${p.toFixed(1)}\\text{ kJ}}`, say: 'Two moles of $\\ce{CO2}$.' },
@@ -361,9 +423,8 @@ export const STAGES = [
           `$\\ce{CH4(g)}$: ${DGF('CH4(g)')} kJ/mol`,
           `$\\ce{O2(g)}$: ${DGF('O2(g)')} kJ/mol (standard state)`,
           `$\\ce{CO2(g)}$: ${DGF('CO2(g)')} kJ/mol`,
-          `$\\ce{H2O(l)}$: ${DGF('H2O(l)')} kJ/mol`,
-          '$\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$'
-        ], { w: 72, h: 52 }),
+          `$\\ce{H2O(l)}$: ${DGF('H2O(l)')} kJ/mol`
+        ], { w: 72, h: 48 }),
         rxnFixture('atoms', { x: 104, y: 35 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -890, w: 48, h: 52 })
       ]
     }),
@@ -399,6 +460,74 @@ export const STAGES = [
         };
       })()
     }
+  },
+
+  /* ---------------------------------------------------------------- 8 */
+  {
+    id: 's7-couple',
+    title: 'Coupling Reactions',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Because $G$ is a state function, two coupled reactions that share an intermediate add their $\\Delta G^\\circ$ values. Pairing a non-spontaneous step ($\\Delta G^\\circ > 0$) with a spontaneous one can make the combined $\\Delta G^\\circ$ negative.',
+      parts: [
+        { title: SPEAKER, body: 'What if a reaction you need is non-spontaneous ($\\Delta G^\\circ > 0$), like splitting iron oxide ($\\ce{Fe2O3}$) into iron and oxygen gas ($\\ce{O2}$, $+742.2\\text{ kJ}$)? Alone, it will not run at room temperature.' },
+        { title: SPEAKER, body: 'Because $G$ is a state function (just like Hess\'s law in Bench 5), coupled reactions that share an intermediate add their $\\Delta G^\\circ$ values. Stack the splitting step with a partner that cancels $\\ce{O2(g)}$ and makes the total $\\Delta G^\\circ$ negative.' }
+      ]
+    },
+    prompt: 'Which partner step, coupled with splitting $\\ce{Fe2O3(s)}$, cancels $\\ce{O2(g)}$ and makes the combined $\\Delta G^\\circ$ negative?',
+    widget,
+    table: heatTable({
+      bounds: { w: 150, h: 80 },
+      pieces: [
+        eqn('g1', { x: 26, y: 16 }, [[1, 'Fe₂O₃(s)']], [[2, 'Fe(s)'], [1.5, 'O₂(g)']], FE2O3_SPLIT_DG, { symbol: 'ΔG' }),
+        eqn('g2', { x: 26, y: 38 }, [[3, 'CO(g)'], [1.5, 'O₂(g)']], [[3, 'CO₂(g)']], CO_PAIR_DG, { symbol: 'ΔG' }),
+        eqn('g3', { x: 26, y: 60 }, [[1.5, 'C(s)'], [1.5, 'O₂(g)']], [[1.5, 'CO₂(g)']], C_PAIR_DG, { symbol: 'ΔG' })
+      ],
+      fixtures: [
+        stackFixture('coupled', { x: 127, y: 40 }, {
+          tray: 'stack',
+          target: { lhs: [[1, 'Fe₂O₃(s)'], [3, 'CO(g)']], rhs: [[2, 'Fe(s)'], [3, 'CO₂(g)']] },
+          hideTarget: true,
+          hideSum: false,
+          symbol: 'ΔG',
+          title: '',
+          w: 44,
+          h: 68,
+          ladder: { lo: -850, hi: 850 }
+        })
+      ],
+      zones: {
+        trays: [{ id: 'stack', label: '', at: { x: 78, y: 40 }, size: { w: 50, h: 68 }, cell: 48, cellH: 13 }]
+      }
+    }),
+    hints: [
+      'Place the $\\ce{Fe2O3(s)}$ splitting card in the stack, then try each of the other two cards beside it.',
+      'Watch both the canceled $\\ce{O2(g)}$ and the combined $\\Delta G$ readout at the bottom of the stack.',
+      'The pair works only when $\\ce{O2(g)}$ cancels out and the combined $\\Delta G$ falls below zero.'
+    ],
+    check(state) {
+      const r = stackRead(state.table, 'coupled');
+      if (r.empty) return { ok: false, notYet: true, msg: 'Add cards to the stack first.' };
+      if (r.cards.length < 2) return { ok: false, notYet: true, msg: 'Add a partner step to couple with splitting $\\ce{Fe2O3(s)}$.' };
+      if (r.matches) return { ok: true };
+      const o2Left = Math.abs(r.net['O₂(g)'] || 0);
+      if (o2Left < 1e-6 && r.dH > 0) return { ok: false, msg: `Those steps cancel $\\ce{O2(g)}$, but their combined $\\Delta G^\\circ$ is $+${fixed(r.dH, 1)}\\text{ kJ}$, still positive.` };
+      return { ok: false, msg: 'Make sure your stack splits $\\ce{Fe2O3(s)}$, cancels $\\ce{O2(g)}$, and gives a negative combined $\\Delta G^\\circ$.' };
+    },
+    reward: {
+      log: 'Coupling the two steps made the net $\\Delta G^\\circ$ negative.',
+      title: 'Coupled Reactions',
+      body: 'Adding the $\\ce{CO}$ step drops the combined $\\Delta G^\\circ$ to $-29.4\\text{ kJ}$. Coupled reactions drive non-spontaneous changes in furnaces and living cells alike.',
+      math: {
+        find: 'the combined $\\Delta G^\\circ$ of the coupled iron-ore reaction',
+        key: [['\\Delta G^\\circ', 'standard free energy change, in kJ']],
+        steps: [
+          { tex: '\\text{split } \\ce{Fe2O3}: +742.2\\text{ kJ}', say: 'Splitting iron oxide alone has a positive $\\Delta G^\\circ$ and will not run.' },
+          { tex: '\\text{partner step}: \\hl{-771.6\\text{ kJ}}', say: 'Reacting $\\ce{3 CO}$ with the $\\ce{1.5 O2}$ releases far more free energy.' },
+          { tex: '\\Delta G^\\circ_{\\text{net}} = \\hl{+742.2 + (-771.6) = -29.4\\text{ kJ}}', say: 'The shared $\\ce{O2(g)}$ cancels and the combined $\\Delta G^\\circ$ is negative.' }
+        ]
+      }
+    }
   }
 ];
 
@@ -431,7 +560,8 @@ export const SOLUTIONS = [
   [...sort({ 'both-help': 'always', 'both-oppose': 'never', 'high-t': 'high', 'low-t': 'low' })],
   [{ type: { entry: 'dg', value: '-32.7' } }],
   [dial('plot', 'temp', 3), { type: { entry: 'T', value: '273' } }],
-  [{ type: { entry: 'dgf', value: '-818.1' } }]
+  [{ type: { entry: 'dgf', value: '-818.1' } }],
+  [put('g1', 'tray:stack'), put('g2', 'tray:stack')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -442,7 +572,8 @@ export const MISSES = [
   [...sort({ 'both-help': 'always', 'both-oppose': 'never', 'high-t': 'low', 'low-t': 'high' })],
   [{ type: { entry: 'dg', value: '59210' } }],
   [dial('plot', 'temp', 5), { type: { entry: 'T', value: '303' } }],
-  [{ type: { entry: 'dgf', value: '818.1' } }]
+  [{ type: { entry: 'dgf', value: '818.1' } }],
+  [put('g1', 'tray:stack'), put('g3', 'tray:stack')]
 ];
 
 function blankState() { return {}; }
@@ -471,5 +602,5 @@ export function mount(container, ctx) {
 }
 
 /* Exported for `verify:learn`, which holds every graded figure to the real tables. */
-export const CHECKS = { SALT, T_SALT, ICE, T_ICE, HABER, HABER_DG, GF_DG };
-export { plotRead, plotAt };
+export const CHECKS = { SALT, T_SALT, ICE, T_ICE, HABER, HABER_DG, GF_DG, FE2O3_SPLIT_DG, CO_PAIR_DG, C_PAIR_DG, COUPLE_DG };
+export { plotRead, plotAt, stackRead };

@@ -4,7 +4,7 @@
     {
       "id": "q2-grip#0",
       "quest": "q2-grip",
-      "question": "Hydrogen fluoride ($\\ce{HF}$) boils at $19.5^\\circ\\text{C}$ and hydrogen chloride ($\\ce{HCl}$) at −$85^\\circ\\text{C}$, although $\\ce{HCl}$ is the heavier molecule. What is the main reason?",
+      "question": "Hydrogen fluoride ($\\ce{HF}$) boils at $19.5^\\circ\\text{C}$ and hydrogen chloride ($\\ce{HCl}$) at $-85\\,^\\circ\\text{C}$, although $\\ce{HCl}$ is the heavier molecule. What is the main reason?",
       "options": [
         {
           "id": "a",
@@ -24,7 +24,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Hydrogen on a highly electronegative atom like fluorine is drawn to a lone pair on the next molecule, a hydrogen bond, which beats the extra dispersion force of the heavier $\\ce{HCl}$."
+      "explanation": "Hydrogen on fluorine (which pulls electrons very strongly) is drawn to a lone pair on the next molecule, a hydrogen bond, which beats the extra dispersion force of the heavier $\\ce{HCl}$."
     },
     {
       "id": "q2-grip#1",
@@ -149,7 +149,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Molecules at the surface are pulled inward by their neighbours. The stronger that pull, the higher the surface tension."
+      "explanation": "Molecules at the surface are pulled inward by their neighbors. The stronger that pull, the higher the surface tension."
     },
     {
       "id": "q5-crossing#0",
@@ -174,12 +174,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "90.0 g is 5.00 mol, and $5.00\\,\\text{mol} \\times 40.65\\,\\text{kJ/\\text{mol}}$ = 203 kJ, with no change of temperature."
+      "explanation": "90.0 g is 5.00 mol, and $5.00\\,\\text{mol} \\times 40.65\\,\\text{kJ/mol} = 203\\,\\text{kJ}$, with no change of temperature."
     },
     {
       "id": "q5-crossing#1",
       "quest": "q5-crossing",
-      "question": "What is the enthalpy change for 1 mol of steam condensing to water at $100^\\circ\\text{C}$?",
+      "question": "What is the heat change for 1 mol of steam condensing to water at $100^\\circ\\text{C}$?",
       "options": [
         {
           "id": "a",
@@ -199,7 +199,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Condensation is the reverse of vaporization, so it has the same size of enthalpy change with the opposite sign."
+      "explanation": "Condensation is the reverse of vaporization, so it has the same size of heat change with the opposite sign."
     },
     {
       "id": "q5-crossing#2",
@@ -208,7 +208,7 @@
       "options": [
         {
           "id": "a",
-          "label": "It turns straight to vapour without becoming liquid"
+          "label": "It turns straight to vapor without becoming liquid"
         },
         {
           "id": "b",
@@ -224,7 +224,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Below the triple point pressure there is no liquid region on water's phase diagram, so the solid becomes vapour directly."
+      "explanation": "Below the triple point pressure there is no liquid region on water's phase diagram, so the solid becomes vapor directly."
     },
     {
       "id": "q6-solution#0",
@@ -299,7 +299,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "$0.200\\,\\text{mol/L} \\times 0.5000\\,\\text{L}$ = 0.100 mol, and $0.100\\,\\text{mol} \\times 58.44\\,\\text{g/\\text{mol}}$ = 5.84 g."
+      "explanation": "$0.200\\,\\text{mol/L} \\times 0.5000\\,\\text{L} = 0.100\\,\\text{mol}$, and $0.100\\,\\text{mol} \\times 58.44\\,\\text{g/mol} = 5.84\\,\\text{g}$."
     },
     {
       "id": "q1-states#0",
@@ -399,7 +399,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The liquid with weaker forces between its molecules and the lower boiling point forms more of the vapour, so the first vial is richer in acetone."
+      "explanation": "The liquid with weaker forces between its molecules and the lower boiling point forms more of the vapor, so the first vial is richer in acetone."
     },
     {
       "id": "q7-separate#2",
@@ -424,7 +424,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "The rise is i x $K_{\\text{b}}$ x m, and $\\ce{CaCl2}$ makes three particles per formula unit against two for $\\ce{NaCl}$ and one for sugar."
+      "explanation": "The boiling-point rise is $\\Delta T_b = i K_b m$, where $i$ is the particles per unit, $K_b$ is water's constant, and $m$ is moles of solute per kg of water. $\\ce{CaCl2}$ makes 3 particles per unit against 2 for $\\ce{NaCl}$ and 1 for sugar."
     },
     {
       "id": "q6-solution#3",
@@ -560,7 +560,7 @@
         "id": "q1-states#w",
         "quest": "q1-states",
         "title": "Space Per Molecule in Liquid Water vs Steam",
-        "setup": "Compare 18.0 g (1.00 mol) of liquid water at $100^\\circ\\text{C}$ (density 0.958 g/mL) with 18.0 g (1.00 mol) of steam at $100^\\circ\\text{C}$ (373 K) and 101.3 kPa. (R = 8.314 $\\text{kPa}\\cdot\\text{L}/(\\text{mol}\\cdot\\text{K})$)",
+        "setup": "Compare 18.0 g (1.00 mol) of liquid water at $100^\\circ\\text{C}$ (density 0.958 g/mL) with 18.0 g (1.00 mol) of steam at $100^\\circ\\text{C}$ ($373\\,\\text{K}$, where $\\text{K} = {}^\\circ\\text{C} + 273$) and 101.3 kPa, using the ideal gas law $PV = nRT$ ($R = 8.314\\,\\text{kPa}\\cdot\\text{L}/(\\text{mol}\\cdot\\text{K})$).",
         "steps": [
           {
             "say": "What volume does 18.0 g of liquid water occupy, in mL?",
@@ -568,11 +568,11 @@
             "answer": 18.79,
             "calc": "18.0 / 0.958",
             "unit": "mL",
-            "hint": "Volume = mass / density.",
+            "hint": "Use $V = \\frac{m}{d}$ (mass divided by density).",
             "explain": "$\\frac{18.0\\,\\text{g}}{0.958}$ g/mL = 18.79 mL (0.01879 L)."
           },
           {
-            "say": "Using PV = nRT, what volume does 1.00 mol of steam occupy at 373 K and 101.3 kPa, in litres?",
+            "say": "Using $PV = nRT$, what volume does 1.00 mol of steam occupy at 373 K and 101.3 kPa, in liters?",
             "kind": "number",
             "answer": 30.61,
             "calc": "1.00 * 8.314 * 373 / 101.3",
@@ -611,7 +611,7 @@
             ],
             "answer": "a",
             "hint": "Boiling separates intact molecules from each other without enlarging the molecules themselves.",
-            "explain": "In a liquid, molecules touch their neighbours; in a gas at 1 atm, they are far apart with mostly empty space between them."
+            "explain": "In a liquid, molecules touch their neighbors; in a gas at 1 atm, they are far apart with mostly empty space between them."
           }
         ],
         "finish": "Solid and liquid molar volumes are similar because particles touch, while a gas fills over a thousand times more space at 1 atm."
@@ -667,7 +667,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Bigger electron clouds are easier to distort, so heavier nonpolar molecules attract their neighbours more strongly."
+          "explanation": "Bigger electron clouds are easier to distort, so heavier nonpolar molecules attract their neighbors more strongly."
         }
       ]
     },
@@ -833,7 +833,7 @@
             "unit": "%",
             "tol": 0.01,
             "hint": "Divide the vapor's pressure by the total pressure and multiply by 100.",
-            "explain": "$\\frac{7.4}{98.0}$ x 100 = 7.6 %."
+            "explain": "$\\frac{7.4}{98.0} \\times 100 = 7.6\\%$."
           },
           {
             "say": "The water is warmed to $60^\\circ\\text{C}$, where its vapor pressure is 19.9 kPa, and the total stays at 98.0 kPa. What happens to the gas alone?",
@@ -917,7 +917,7 @@
         "id": "q5-crossing#w",
         "quest": "q5-crossing",
         "title": "Ice to Warm Water",
-        "setup": "How much heat takes 36.0 g of ice at $0^\\circ\\text{C}$ to water at $25.0^\\circ\\text{C}$? The heat of fusion of ice is 6.01 kJ/mol, the specific heat capacity of water is 4.184 $\\text{J}/(\\text{g}\\cdot\\text{K})$ and the molar mass of water is 18.0 g/mol.",
+        "setup": "How much heat takes 36.0 g of ice at $0^\\circ\\text{C}$ to water at $25.0^\\circ\\text{C}$? The heat of fusion of ice is 6.01 kJ/mol, the specific heat capacity of water is $4.184\\,\\text{J/(g}\\cdot{}^\\circ\\text{C)}$ and the molar mass of water is 18.0 g/mol.",
         "steps": [
           {
             "say": "How many moles of water are in 36.0 g?",
@@ -927,7 +927,7 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Divide the mass by the molar mass.",
-            "explain": "$\\frac{36.0\\,\\text{g}}{18.0\\,\\text{g/\\text{mol}}}$ = 2.00 mol."
+            "explain": "$\\frac{36.0\\,\\text{g}}{18.0\\,\\text{g/mol}} = 2.00\\,\\text{mol}$."
           },
           {
             "say": "How much heat melts the ice at $0^\\circ\\text{C}$?",
@@ -937,7 +937,7 @@
             "unit": "kJ",
             "tol": 0.01,
             "hint": "Heat for a change of state is moles times the heat per mole.",
-            "explain": "$2.00\\,\\text{mol} \\times 6.01\\,\\text{kJ/\\text{mol}}$ = 12.02 kJ. The temperature stays at $0^\\circ\\text{C}$."
+            "explain": "$2.00\\,\\text{mol} \\times 6.01\\,\\text{kJ/mol} = 12.02\\,\\text{kJ}$. The temperature stays at $0^\\circ\\text{C}$."
           },
           {
             "say": "How much heat then warms the 36.0 g of water from $0^\\circ\\text{C}$ to $25.0^\\circ\\text{C}$?",
@@ -946,7 +946,7 @@
             "calc": "36.0*4.184*25/1000",
             "unit": "kJ",
             "tol": 0.01,
-            "hint": "q = m × c × $\\Delta T$, then change joules to kilojoules.",
+            "hint": "Use $q = m c \\Delta T$, then change joules to kilojoules.",
             "explain": "$36.0 \\times 4.184 \\times 25.0$ = 3766 J = 3.77 kJ."
           },
           {
@@ -1051,7 +1051,7 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Divide the grams by the molar mass.",
-            "explain": "$\\frac{14.9\\,\\text{g}}{74.55\\,\\text{g/\\text{mol}}}$ = 0.200 mol."
+            "explain": "$\\frac{14.9\\,\\text{g}}{74.55\\,\\text{g/mol}} = 0.200\\,\\text{mol}$."
           },
           {
             "say": "What is the molarity of the 500 mL solution?",
@@ -1060,7 +1060,7 @@
             "calc": "0.2/0.5",
             "unit": "mol/L",
             "tol": 0.01,
-            "hint": "Molarity is moles per litre of solution, so change 500 mL to litres.",
+            "hint": "Molarity is moles per liter of solution, so change 500 mL to liters.",
             "explain": "$\\frac{0.200\\,\\text{mol}}{0.500\\,\\text{L}}$ = 0.400 M."
           },
           {
@@ -1070,7 +1070,7 @@
             "calc": "0.4*0.02",
             "unit": "mol",
             "tol": 0.01,
-            "hint": "Moles = molarity × litres.",
+            "hint": "Moles = molarity × liters.",
             "explain": "$0.400\\,\\text{mol/L} \\times 0.0200\\,\\text{L}$ = 0.00800 mol."
           },
           {
@@ -1080,8 +1080,8 @@
             "calc": "0.008/0.1",
             "unit": "mol/L",
             "tol": 0.01,
-            "hint": "The moles are the same; the litres are now 0.100.",
-            "explain": "$\\frac{0.00800\\,\\text{mol}}{0.100\\,\\text{L}}$ = 0.0800 M, which is $\\ce{M1V1}$ = $\\ce{M2V2}$ ($0.400 \\times 20.0$ = $0.0800 \\times 100$)."
+            "hint": "The moles are the same; the liters are now 0.100.",
+            "explain": "$\\frac{0.00800\\,\\text{mol}}{0.100\\,\\text{L}} = 0.0800\\,\\text{M}$, which matches $M_1 V_1 = M_2 V_2$ ($0.400 \\times 20.0 = 0.0800 \\times 100$)."
           },
           {
             "say": "How many moles of ions ($\\ce{K+}$ and $\\ce{Cl-}$ together) are in the 100 mL?",
@@ -1094,7 +1094,7 @@
             "explain": "0.00800 mol of $\\ce{KCl}$ × 2 ions each = 0.0160 mol of ions."
           }
         ],
-        "finish": "Molarity counts the dissolved formula units in each litre. Adding water keeps the moles and lowers the molarity, and a salt that dissolves into ions puts more particles in the water than its moles of formula units."
+        "finish": "Molarity counts the dissolved solute units in each liter. Adding water keeps the moles and lowers the molarity, and a salt that dissolves into ions puts more particles in the water than its moles of solute units."
       }
     },
     "q7-separate": {
@@ -1154,7 +1154,7 @@
         "id": "q7-separate#w",
         "quest": "q7-separate",
         "title": "Reading a Chromatogram",
-        "setup": "A paper strip runs until the solvent front is 12.5 cm above the start line. The centre of a dye's spot is 8.0 cm above the start line. A second dye in the same run has an Rf of 0.24.",
+        "setup": "A paper strip runs until the solvent front is 12.5 cm above the start line. The center of a dye's spot is 8.0 cm above the start line. A second dye in the same run has an $R_f$ of 0.24.",
         "steps": [
           {
             "say": "What is the Rf of the first dye?",
@@ -1195,7 +1195,7 @@
             "unit": "cm",
             "tol": 0.01,
             "hint": "Distance = Rf times the front's distance.",
-            "explain": "0.24 x 12.5 = 3.0 cm."
+            "explain": "$0.24 \\times 12.5 = 3.0\\,\\text{cm}$."
           },
           {
             "say": "The strip is run again on a longer sheet until the front is 15.0 cm. How far from the start line is the first dye's spot, in cm?",
@@ -1205,7 +1205,7 @@
             "unit": "cm",
             "tol": 0.01,
             "hint": "The Rf of a dye in one solvent does not change with the length of the run.",
-            "explain": "0.64 x 15.0 = 9.6 cm."
+            "explain": "$0.64 \\times 15.0 = 9.6\\,\\text{cm}$."
           }
         ],
         "finish": "Rf is a ratio of two distances, so it stays the same however far the front runs, and it can be used to predict a spot's height on a longer strip."
@@ -1276,7 +1276,7 @@
             "answer": 0.02,
             "calc": "0.800 * 0.0250",
             "unit": "mol",
-            "hint": "Convert 25.0 mL to litres (0.0250 L) and multiply by molarity.",
+            "hint": "Convert 25.0 mL to liters (0.0250 L) and multiply by molarity.",
             "explain": "$0.800\\,\\text{mol/L} \\times 0.0250\\,\\text{L}$ = 0.0200 mol $\\ce{NaCl}$."
           },
           {
