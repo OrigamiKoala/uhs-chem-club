@@ -16,7 +16,7 @@ import { renderVoyageHud } from './screens/voyage.js';
 import { renderStarMap as renderStarMapNow } from './screens/starmap.js';
 import { trackPageView } from './analytics.js';
 import { beginLoading, afterPaint, runWithLoading, isLoading } from './ui/loading-screen.js';
-import { syncLandingReel } from './ui/landing-reel.js';
+import { syncLandingSky, landingIsUp } from './ui/landing-sky.js';
 import { tierManager } from './three/tier.js';
 
 /**
@@ -64,7 +64,6 @@ function openWorldStoryModal(...args) {
 }
 
 const DEFER_STAGE_ROUTES = new Set(['/', '/landing', '/login', '/register', '/info']);
-const REEL_ROUTES = new Set(['/', '/landing', '/login', '/register']);
 
 const ROUTE_ROOM = {
   '/': 'cockpit',
@@ -90,10 +89,10 @@ const ROUTE_ROOM = {
 };
 
 const ROUTE_BACKDROPS = {
-  '/': '/art/landing-reel.jpg',
-  '/landing': '/art/landing-reel.jpg',
-  '/login': '/art/landing-reel.jpg',
-  '/register': '/art/landing-reel.jpg',
+  '/': '/art/landing-bg.jpg',
+  '/landing': '/art/landing-bg.jpg',
+  '/login': '/art/landing-bg.jpg',
+  '/register': '/art/landing-bg.jpg',
   '/onboarding': '/art/landing-bg.jpg',
   '/bridge': '/art/bridge.jpg',
   '/starmap': '/art/starmap.jpg',
@@ -526,7 +525,7 @@ export class Router {
     if (needs) {
       // Fetched under the loading plate (already up for a 3D route or the first route); drawn if still wanted.
       const token = this.routeToken;
-      const end = beginLoading();
+      const end = landingIsUp(raw) ? () => {} : beginLoading();
       needs.then(
         () => setTimeout(() => {
           try { if (token === this.routeToken) this._drawRoute(raw, routeDef, params); }
@@ -556,12 +555,10 @@ export class Router {
       backdropEl.style.backgroundImage = `url("${bg}")`;
     }
 
-    // Persistent showcase reel shared across landing, login, and create account
-    syncLandingReel(REEL_ROUTES.has(raw));
-
-    // Render screen
-    this.appContainer.innerHTML = '';
-    (routeDef.screen ? routeDef.screen.fn : routeDef.render)(this.appContainer, params);
+    // Render screen. On a first visit the landing page is already up (index.html) and is kept as it is, wherever it has been scrolled to.
+    const kept = landingIsUp(raw) && this.appContainer.querySelector('.m-landing');
+    if (!kept) this.appContainer.innerHTML = '';
+    if (!kept) (routeDef.screen ? routeDef.screen.fn : routeDef.render)(this.appContainer, params);
 
     // Engage pointer lock in walkable 3D worlds (ship bridge, Learn worlds); release it on DOM screens & benches.
     const walkable3D = tierManager.is3D() && (
@@ -597,7 +594,9 @@ export class Router {
       else inboxHudBtn.removeAttribute('aria-current');
     }
 
-    window.scrollTo(0, 0);
+    if (!kept) window.scrollTo(0, 0);
+    // The one sky behind the landing, sign-in and create-account pages.
+    syncLandingSky(raw);
 
     this.currentHash = window.location.hash || '#/';
 

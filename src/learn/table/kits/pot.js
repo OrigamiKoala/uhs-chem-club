@@ -26,6 +26,8 @@ import './pot-titrate.js';
 import './pot-grains.js';
 import './pot-gaslens.js';
 import './pot-kinds.js';
+import './pot-predict.js';
+import './pot-weigh.js';
 import './pot-hsab.js';
 
 export const POT_KIT_ID = 'pot';

@@ -70,13 +70,13 @@ export default async function check(q2, { D, near, same, holds, rig }) {
   // 7. the typed kinetic energy is the photon's energy less sodium's work function, and the worked case is another lamp on another metal
   {
     const photon = q2.H * q2.ASKED.hz14 * 1e14 / 1e-19;
-    near(photon, D.photonJoules(q2.ASKED.nm) / 1e-19, 0.1, 'unit02/q2-photon stage 7 (the photon\'s energy)');
-    near(q2.ASKED.work, D.METALS.Na.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 7 (sodium\'s work function)');
-    near(q2.WORKED.work, D.METALS.Cs.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 7 (cesium\'s work function)');
-    near(Number(q2.SOLUTIONS[6][0].type.value), photon - q2.ASKED.work, 0.1, 'unit02/q2-photon stage 7 (the typed energy)');
-    const r = OPT.cellRead(start(6), 'cell');
-    holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED.nm, 'unit02/q2-photon stage 7: the photocell is not drawing the case the plate describes');
-    const worked = mathText(q2.STAGES[6].briefing.worked);
-    holds(!worked.includes('7.5') && !worked.includes('3.7') && !worked.includes('1.3'), 'unit02/q2-photon stage 7: the worked case carries this bench\'s own numbers');
+    near(photon, D.photonJoules(q2.ASKED.nm) / 1e-19, 0.1, 'unit02/q2-photon stage 8 (the photon\'s energy)');
+    near(q2.ASKED.work, D.METALS.Na.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 8 (sodium\'s work function)');
+    near(q2.WORKED.work, D.METALS.Cs.work * D.EV / 1e-19, 0.05, 'unit02/q2-photon stage 8 (cesium\'s work function)');
+    near(Number(q2.SOLUTIONS[7][0].type.value), photon - q2.ASKED.work, 0.1, 'unit02/q2-photon stage 8 (the typed energy)');
+    const r = OPT.cellRead(start(7), 'cell');
+    holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED.nm, 'unit02/q2-photon stage 8: the photocell is not drawing the case the plate describes');
+    const worked = mathText(q2.STAGES[7].briefing.worked);
+    holds(!worked.includes('7.5') && !worked.includes('3.7') && !worked.includes('1.3'), 'unit02/q2-photon stage 8: the worked case carries this bench\'s own numbers');
   }
 }

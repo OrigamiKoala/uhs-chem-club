@@ -5,7 +5,7 @@
  * Every measuring script skips the flight, so nothing noticed when a change to the loading made it stop: the plate waited for the world
  * ahead, the voyage's clock waited for the plate, and the world's pictures waited for the ship to leave the other world. Then the jump was
  * made to last until the world was built, and the ship hung in its tunnel. And because the world was built for the ground's way of drawing
- * only, the ship came down over a white one that filled in piece by piece.
+ * only, the ship came down over a white one that filled in piece by piece. (The voyage now draws in the ground's way: PostEffects.through.)
  *
  * This flies the real voyage (src/three/voyage.js) through the real stage (stage.js, loading-screen.js, arrivals.js, gpu/renderer.js
  * warmCompile) on a clock of its own, to small stand-in worlds, with a renderer that notes what is built and what is drawn. It fails if:
@@ -53,7 +53,7 @@ const { ShipInterior } = await import('../src/three/ship.js');
 
 /* ---- a renderer that notes what it builds and what it draws */
 const built = { pass: new WeakSet(), screen: new WeakSet() }, unbuilt = new Map(), firstDrawn = new Map();
-let look = 'screen', drawing = true, builds = 0;
+let look = 'screen', into = 'screen', drawing = true, builds = 0;
 const shown = (scene, fn) => { const walk = o => { if (!o.visible) return; if (o.isMesh) fn(o); for (const c of o.children) walk(c); }; walk(scene); };
 const renderer = {
   _initialized: true, autoClear: true, toneMappingExposure: 1, shadowMap: {}, info: { render: {}, memory: {} }, domElement: { width: 100, height: 100, style: {} },
@@ -61,13 +61,13 @@ const renderer = {
   getRenderTarget: () => null, getMRT: () => null, setRenderTarget() {}, setMRT() {}, clear() {}, clearDepth() {}, getPixelRatio: () => 1, setPixelRatio() {}, getSize: v => v.set(100, 100), getDrawingBufferSize: v => v.set(100, 100),
   // Forty milliseconds a slice: about what it is on a laptop.
   compileAsync(scene) { if (stage.voyage?.state === 'flight' && !L.isLoading()) builds++; const now = [], as = look; shown(scene, o => now.push(o)); return new Promise(done => setTimeout(() => { for (const o of now) built[as].add(o); done(); }, 40)); },
-  render(scene) { if (drawing && !L.isLoading()) see(scene, 'screen'); }
+  render(scene) { if (drawing && !L.isLoading()) see(scene, into); }
 };
 const nameOf = o => { const l = []; for (let a = o; a && l.length < 4; a = a.parent) if (a.name || a === o) l.push(a.name || `${a.type} ${a.geometry?.type || ''} ${a.material?.name || a.material?.type || ''}`.trim()); return l.join(' in '); };
 function see(scene, as) {
   const w = scene.userData.standIn;
   if (w && !firstDrawn.has(w)) { firstDrawn.set(w, clock); check(w.whole && w.photographed, `${w.name} was seen before it was whole and had taken its photographs.`); }
-  shown(scene, o => { if (!built[as].has(o)) unbuilt.set(`${scene.userData.standIn?.name || (scene === stage.shipScene ? 'the ship' : 'space')}, drawn ${as === 'pass' ? 'on the ground' : 'by the voyage'}: ${nameOf(o)}`, clock); });
+  shown(scene, o => { if (!built[as].has(o)) unbuilt.set(`${scene.userData.standIn?.name || (scene === stage.shipScene ? 'the ship' : 'space')}, drawn ${as === 'pass' ? 'through the pass' : 'plainly to the screen'}: ${nameOf(o)}`, clock); });
 }
 
 /* ---- two small worlds */
@@ -90,7 +90,7 @@ class StandIn {
 
 /* ---- the real stage and voyage round them */
 stage.renderer = renderer;
-stage.post = { enabled: true, failed: false, forget() {}, render(scene) { if (drawing && !L.isLoading()) see(scene, 'pass'); return true; } };
+stage.post = { enabled: true, failed: false, forget() {}, render(scene) { if (drawing && !L.isLoading()) see(scene, 'pass'); return true; }, through(draw) { into = 'pass'; try { draw(); } finally { into = 'screen'; } return true; } };
 stage.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
 stage.shipScene = new THREE.Scene();
 stage.shipInterior = new ShipInterior(stage.shipScene);

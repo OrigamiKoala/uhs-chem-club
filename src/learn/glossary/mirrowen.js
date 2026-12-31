@@ -5,7 +5,7 @@
  * in for one (`verify:teaching:mirrowen`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q7-separate', 'boss-undertow'];
+export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'boss-undertow'];
 
 export const TERMS = [
   { id: 'molecule', term: 'molecule', gloss: 'a group of atoms joined by bonds, moving as one', quest: 'q1-states', stage: 2, recap: 'Tallow', re: /\bmolecules?\b/i },
@@ -23,7 +23,7 @@ export const TERMS = [
   { id: 'dispersion', term: 'London dispersion force', gloss: 'the attraction between brief, shifting uneven charges in neighboring electron clouds', quest: 'q2-grip', stage: 1, re: /\bdispersion\b/i },
   { id: 'polar', term: 'polar', gloss: 'having a positive end and a negative end', quest: 'q2-grip', stage: 2, recap: 'Ligar', re: /\bpolar\b|\bpolarizable\b|\bdipole\b/i },
   { id: 'hydrogen-bond', term: 'hydrogen bond', gloss: 'the strongest attraction between neutral molecules: a hydrogen on N, O or F drawn to a lone pair on the next molecule', quest: 'q2-grip', stage: 4, re: /\bhydrogen bonds?\b|\bhydrogen bonded\b/i },
-  { id: 'ion-dipole', term: 'ion–dipole force', gloss: 'the attraction between an ion and the partial charges of water', quest: 'q2-grip', stage: 5, re: /\bion.dipole\b/i },
+  { id: 'ion-dipole', term: 'ion–dipole force', gloss: 'the attraction between an ion and the partial charges of water', quest: 'q2-grip', stage: 6, re: /\bion.dipole\b/i },
   { id: 'vapor-pressure', term: 'vapor pressure', gloss: 'the pressure of a liquid\'s own vapor above it in a sealed flask', quest: 'q3-boil', stage: 1, re: /\bvapou?r pressure\b/i },
   { id: 'boiling-point', term: 'boiling point', gloss: 'the temperature at which a liquid\'s vapor pressure equals the pressure outside it', quest: 'q3-boil', stage: 5, re: /\bboiling points?\b/i },
   { id: 'surface-tension', term: 'surface tension', gloss: 'how much a liquid\'s surface resists being stretched or broken', quest: 'q3-boil', stage: 8, re: /\bsurface tension\b/i },
@@ -40,12 +40,17 @@ export const TERMS = [
   { id: 'solvent', term: 'solvent', gloss: 'the liquid a solute dissolves in', quest: 'q6-solution', stage: 1, re: /\bsolvents?\b/i },
   { id: 'molarity', term: 'molarity ($M$)', gloss: 'the moles of solute in each liter of solution', quest: 'q6-solution', stage: 2, re: /\bmolarity\b/i },
   { id: 'dilution', term: 'dilution', gloss: 'adding solvent so the same moles share more liters', quest: 'q6-solution', stage: 3, re: /\bdilution\b/i },
-  { id: 'ion', term: 'ion', gloss: 'an atom or group of atoms with an electric charge', quest: 'q2-grip', stage: 5, recap: 'Tallow', re: /\bions?\b/i },
+  { id: 'ion', term: 'ion', gloss: 'an atom or group of atoms with an electric charge', quest: 'q2-grip', stage: 6, recap: 'Tallow', re: /\bions?\b/i },
+  { id: 'meniscus', term: 'meniscus', gloss: 'the curved top surface of a liquid in a narrow tube', quest: 'q11-measure', stage: 1, re: /\bmeniscus\b/i },
+  { id: 'buret', term: 'buret', gloss: 'a marked glass tube with a tap that lets out a measured volume', quest: 'q11-measure', stage: 1, re: /\bburets?\b/i },
+  { id: 'volumetric-flask', term: 'volumetric flask', gloss: 'a flask with one mark on its neck that holds one exact volume', quest: 'q11-measure', stage: 2, re: /\bvolumetric flasks?\b/i },
+  { id: 'pipet', term: 'pipet', gloss: 'a glass tube that delivers one exact volume', quest: 'q11-measure', stage: 2, re: /\bpipets?\b/i },
+  { id: 'significant-figures', term: 'significant figures', gloss: 'the digits in a number that were really measured', quest: 'q11-measure', stage: 6, re: /\bsignificant figures?\b/i },
   { id: 'filtrate', term: 'filtrate', gloss: 'the liquid that passes through filter paper', quest: 'q7-separate', stage: 2, re: /\bfiltrate\b/i },
   { id: 'chromatography', term: 'chromatography', gloss: 'separating a mixture as a liquid climbs paper that holds each part differently', quest: 'q7-separate', stage: 3, re: /\bchromatography\b/i },
   { id: 'rf', term: 'retention factor ($R_f$)', gloss: 'how far a dye traveled divided by how far the liquid traveled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
-  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 6, re: /\bdistillation\b/i },
-  { id: 'colligative', term: 'colligative property', gloss: 'a solution property that depends on the total number of dissolved particles rather than their identity', quest: 'q7-separate', stage: 7, re: /\bcolligative\b/i }
+  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 7, re: /\bdistillation\b/i },
+  { id: 'colligative', term: 'colligative property', gloss: 'a solution property that depends on the total number of dissolved particles rather than their identity', quest: 'q7-separate', stage: 8, re: /\bcolligative\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Mirrowen's play text (the Undertow and the story keep their fiction). */
@@ -74,8 +79,8 @@ export const NEEDS = {
   'q1-states:7': ['ratio'],
   'q2-grip:1': ['mole'],
   'q2-grip:2': ['mole'],
-  'q2-grip:5': ['ions'],
-  'q2-grip:7': ['ratio'],
+  'q2-grip:6': ['ions'],
+  'q2-grip:9': ['ratio'],
   'q5-crossing:4': ['mole'],
   'q5-crossing:5': ['ratio'],
   'q5-crossing:6': ['mole'],
@@ -83,5 +88,5 @@ export const NEEDS = {
   'q6-solution:3': ['amount', 'ratio'],
   'q6-solution:5': ['ratio'],
   'q7-separate:3': ['ratio'],
-  'q7-separate:7': ['ratio']
+  'q7-separate:8': ['ratio']
 };

@@ -340,7 +340,7 @@ export class Works extends Rig {
  * pixel from there on) from within `THIN_FAR`.
  */
 export const FINE = 0.23, FINE_FAR = 46, THIN = 0.062, THIN_FAR = 92;
-/** The share of that distance, either side of it, over which it comes in (dissolve.js). */
+/** How much sooner than that it stands, as a share of the distance: its edge (ring.js) lies there, where the change is smaller. */
 export const TIER_BAND = 0.2;
 
 /**

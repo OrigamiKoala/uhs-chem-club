@@ -175,6 +175,81 @@
       ],
       "answer": "b",
       "explanation": "The charge is $0.500\\text{ A} \\times 965\\text{ s} = 482.5\\text{ C}$, which is $0.00500\\text{ mol}$ of electrons. One electron plates each $\\ce{Ag+}$ ion, so $0.00500\\text{ mol} \\times 107.9\\text{ g/mol} = 0.540\\text{ g}$."
+    },
+    {
+      "id": "q1-halves#ap1",
+      "quest": "q1-halves",
+      "question": "What are the oxidation numbers of $\\ce{O}$ in $\\ce{BaO2}$ and of $\\ce{H}$ in $\\ce{CaH2}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-2$ and $-1$"
+        },
+        {
+          "id": "b",
+          "label": "$-2$ and $+1$"
+        },
+        {
+          "id": "c",
+          "label": "$-1$ and $+1$"
+        },
+        {
+          "id": "d",
+          "label": "$-1$ and $-1$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Barium and calcium are both $+2$, so two oxygens share $-2$ and two hydrogens share $-2$. Oxygen is $-1$ in a peroxide, and hydrogen is $-1$ with a metal."
+    },
+    {
+      "id": "q3-galvanic#ap1",
+      "quest": "q3-galvanic",
+      "question": "In a cell, $\\ce{Ag+ + e- -> Ag(s)}$ happens on a silver electrode ($107.9\\text{ g/mol}$). How does its mass change when $0.20\\text{ mol}$ of electrons passes?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It loses $22\\text{ g}$"
+        },
+        {
+          "id": "b",
+          "label": "It gains $22\\text{ g}$"
+        },
+        {
+          "id": "c",
+          "label": "It does not change"
+        },
+        {
+          "id": "d",
+          "label": "It gains $11\\text{ g}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Each electron turns one $\\ce{Ag+}$ ion into an atom on the electrode. So $0.20\\text{ mol}$ of silver is added: $0.20 \\times 107.9 = 22\\text{ g}$."
+    },
+    {
+      "id": "q5-load#ap1",
+      "quest": "q5-load",
+      "question": "In a copper–silver cell, silver is the cathode. $\\ce{NaCl}$ is added to the silver beaker, and solid $\\ce{AgCl}$ forms. What happens to the voltage?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It rises, because there is less $\\ce{Ag+}$"
+        },
+        {
+          "id": "b",
+          "label": "It falls, because there is less $\\ce{Ag+}$"
+        },
+        {
+          "id": "c",
+          "label": "It rises, because there is more $\\ce{Cl-}$"
+        },
+        {
+          "id": "d",
+          "label": "It does not change"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The cell reaction is $\\ce{Cu + 2 Ag+ -> Cu^2+ + 2 Ag}$. Taking out a reactant ion makes $Q$ larger, so the voltage falls."
     }
   ],
   "bench": {

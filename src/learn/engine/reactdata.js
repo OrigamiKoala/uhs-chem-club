@@ -18,7 +18,7 @@
 
 export const ATOMIC = Object.freeze({
   H: 1.0, Li: 6.9, C: 12.0, N: 14.0, O: 16.0, F: 19.0, Na: 23.0, Mg: 24.3, Al: 27.0, P: 31.0, S: 32.1, Cl: 35.5, K: 39.1,
-  Ca: 40.1, Mn: 54.9, Fe: 55.8, Cu: 63.5, Zn: 65.4, Br: 79.9, Ag: 107.9, I: 126.9, Ba: 137.3, Pb: 207.2
+  Ca: 40.1, Mn: 54.9, Fe: 55.8, Cu: 63.5, Zn: 65.4, Br: 79.9, Ag: 107.9, I: 126.9, Ba: 137.3, Pt: 195.1, Pb: 207.2
 });
 
 export const ELEMENT_NAME = Object.freeze({
@@ -84,6 +84,13 @@ export function parseFormula(text) {
 export function molarMass(formula) {
   return round(Object.entries(parseFormula(formula)).reduce((m, [el, n]) => m + n * ATOMIC[el], 0), 4);
 }
+
+/** Atomic masses to two decimal places, for the benches where a formula is worked out from masses measured to a milligram. */
+export const ATOMIC_FINE = Object.freeze({
+  ...ATOMIC, H: 1.008, C: 12.01, N: 14.01, Na: 22.99, Mg: 24.31, Al: 26.98, P: 30.97, S: 32.06, Cl: 35.45, K: 39.1, Ca: 40.08, Fe: 55.85,
+  Cu: 63.55, Zn: 65.38, Sr: 87.62, Ag: 107.87, Ba: 137.33
+});
+export const fineMass = formula => round(Object.entries(parseFormula(formula)).reduce((m, [el, n]) => m + n * ATOMIC_FINE[el], 0), 4);
 
 export const molesOf = (formula, grams) => grams / molarMass(formula);
 export const gramsOf = (formula, moles) => moles * molarMass(formula);

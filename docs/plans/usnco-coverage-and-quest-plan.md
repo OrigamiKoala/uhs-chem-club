@@ -1,6 +1,16 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. This is a plan. Nothing in it is built, and no code changed with it.
+Written 2026-12-23, reworked 2026-12-30. Phase 1 is built; phases 2 to 7 are not started.
+
+**Phase 1 progress, 2026-12-31.**
+- Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions. The game now has 104 benches and 1,230 stages.
+- Built: a site for each new bench. Kettle has a filter house and a laboratory, and reuses its pickling room; Mirrowen has a water laboratory on the main quay. Opening scenes are placed and the pixel maps of both worlds are re-baked.
+- Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules wait for phase 7, and the Thornmere site sizes for its new sections.
+- Checked: every AP question that section 4.1 names can now be answered from a stage.
+- Rebuilt on 2026-12-31, because the first versions looked like toys: Kettle's pickling bench, filter house and laboratory, Mirrowen's water laboratory, the cased instrument on every bench of those two worlds, and the 3D On instruments of the new benches. They are made from a shared library of laboratory things (`src/three/labware.js`, held by `verify:labware`).
+- Films: `unit06` and `unit07` are remade. The campaign's `intro` still shows Kettle, Tallow and Bellows as they were; the owner chose not to refilm it, so `verify:films` warns about it.
+- Fixed on the way: opening scenes in Bellows asked for a surface it does not have, so their props were drawn with a broken picture. A surface with no listed size is now an error, and `verify:intros` catches it.
+- Left: the owner's look at the rooms and instruments in the game's own light. Nothing here was seen in a browser.
 
 **What the rework changed.** Two of the three new worlds are gone: the equilibria benches go into Teeter, Verdigris and Brinewire, and the structure benches into Lanternfall, Ligar and Lodestone. Descriptive chemistry moves to Kettle, which also gets the reaction prediction it lacks. The one new world is now 16 real labs, guided at first and written by the student at the end. Thornmere is now counted as built: all seven sites and the finale are live. What organic chemistry still lacks goes into those sites as new sections, not into an eighth site.
 

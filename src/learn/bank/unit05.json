@@ -1011,6 +1011,181 @@
       ],
       "answer": "a",
       "explanation": "Pulling the lattice apart costs more energy than the ion-water attractions return, so heat is absorbed. The gain in entropy makes $\\Delta G$ negative anyway."
+    },
+    {
+      "id": "q2-calorimetry#ap1",
+      "quest": "q2-calorimetry",
+      "question": "A hot metal block cools in the air on its way to the water in a calorimeter. How does its calculated specific heat compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too small"
+        },
+        {
+          "id": "b",
+          "label": "It is too large"
+        },
+        {
+          "id": "c",
+          "label": "It is not affected"
+        },
+        {
+          "id": "d",
+          "label": "It is too large only for a heavy block"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The water gains less heat than it should, while the block's temperature change is recorded as larger than it was. A small $q$ over a large $\\Delta T$ gives a small $c$."
+    },
+    {
+      "id": "q2-calorimetry#ap2",
+      "quest": "q2-calorimetry",
+      "question": "A thermometer always reads $0.5\\,^\\circ\\text{C}$ too high. How is the heat calculated from a calorimeter run affected?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too small"
+        },
+        {
+          "id": "b",
+          "label": "It is too large"
+        },
+        {
+          "id": "c",
+          "label": "It is too large only if the water cools"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Both readings are $0.5\\,^\\circ\\text{C}$ too high, so their difference is still right. Only $\\Delta T$ goes into $q = mc\\Delta T$."
+    },
+    {
+      "id": "q2-calorimetry#ap3",
+      "quest": "q2-calorimetry",
+      "question": "A cup holds $105\\text{ g}$ of water, but a student records $100\\text{ g}$. How does the calculated heat of the reaction compare with the true heat?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too large"
+        },
+        {
+          "id": "b",
+          "label": "It is too small"
+        },
+        {
+          "id": "c",
+          "label": "It is not affected"
+        },
+        {
+          "id": "d",
+          "label": "It is too large only if the water cools"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The temperature change is the real one for $105\\text{ g}$. Multiplying it by a smaller mass gives a smaller $q$ than the reaction gave out."
+    },
+    {
+      "id": "q2-calorimetry#ap4",
+      "quest": "q2-calorimetry",
+      "question": "A reaction starts in water at $20.0\\,^\\circ\\text{C}$. The water reads $24.5\\,^\\circ\\text{C}$ at $60\\text{ s}$, $26.0\\,^\\circ\\text{C}$ at $90\\text{ s}$ and $25.8\\,^\\circ\\text{C}$ at $180\\text{ s}$. Which $\\Delta T$ best gives the heat of the reaction?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$5.8\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "b",
+          "label": "$4.5\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "c",
+          "label": "$1.5\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "d",
+          "label": "$6.0\\,^\\circ\\text{C}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The temperature is highest when the reaction has just finished. Before that some reactant is left, and after it the cup only loses heat to the air around it."
+    },
+    {
+      "id": "q3-enthalpy#ap1",
+      "quest": "q3-enthalpy",
+      "question": "For $\\ce{2 CO + O2 -> 2 CO2}$, $\\Delta H = -566\\text{ kJ}$. How much heat is released when $56.0\\text{ g}$ of $\\ce{CO}$ reacts with $16.0\\text{ g}$ of $\\ce{O2}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$283\\text{ kJ}$"
+        },
+        {
+          "id": "b",
+          "label": "$142\\text{ kJ}$"
+        },
+        {
+          "id": "c",
+          "label": "$1132\\text{ kJ}$"
+        },
+        {
+          "id": "d",
+          "label": "$566\\text{ kJ}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "There are $2.00\\text{ mol}$ of $\\ce{CO}$ but only $0.500\\text{ mol}$ of $\\ce{O2}$, so oxygen runs out first. The equation runs half a time, which releases half of $566\\text{ kJ}$."
+    },
+    {
+      "id": "q4-bonds#ap1",
+      "quest": "q4-bonds",
+      "question": "For $\\ce{H + Cl2 -> HCl + Cl}$, $\\Delta H = -189\\text{ kJ/mol}$. The $\\ce{Cl-Cl}$ bond energy is $243\\text{ kJ/mol}$. What is the $\\ce{H-Cl}$ bond energy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$432\\text{ kJ/mol}$"
+        },
+        {
+          "id": "b",
+          "label": "$54\\text{ kJ/mol}$"
+        },
+        {
+          "id": "c",
+          "label": "$243\\text{ kJ/mol}$"
+        },
+        {
+          "id": "d",
+          "label": "$189\\text{ kJ/mol}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\Delta H$ is the energy of the bond broken minus the energy of the bond formed. So $-189 = 243 - E$, and $E = 432\\text{ kJ/mol}$."
+    },
+    {
+      "id": "q5-hess#ap1",
+      "quest": "q5-hess",
+      "question": "Burning one mole of propane, $\\ce{C3H8 + 5 O2 -> 3 CO2 + 4 H2O(l)}$, has $\\Delta H^\\circ = -2220\\text{ kJ}$. $\\Delta H^\\circ_f$ is $-393.5\\text{ kJ/mol}$ for $\\ce{CO2}$ and $-285.8\\text{ kJ/mol}$ for $\\ce{H2O(l)}$. What is $\\Delta H^\\circ_f$ of propane?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$+104\\text{ kJ/mol}$"
+        },
+        {
+          "id": "b",
+          "label": "$-1541\\text{ kJ/mol}$"
+        },
+        {
+          "id": "c",
+          "label": "$-104\\text{ kJ/mol}$"
+        },
+        {
+          "id": "d",
+          "label": "$-4544\\text{ kJ/mol}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The products add up to $3(-393.5) + 4(-285.8) = -2323.7\\text{ kJ}$. Then $-2220 = -2323.7 - \\Delta H^\\circ_f$, so $\\Delta H^\\circ_f = -104\\text{ kJ/mol}$."
     }
   ],
   "bench": {

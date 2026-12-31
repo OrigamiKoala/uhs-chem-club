@@ -3,12 +3,15 @@
  *
  * The separator and its two routes for steam, on the heat kit (`table/kits/heat.js`). The step stack. Reactions that cannot be run in a
  * cup are built from ones that can: each card is a measured step with its own energy change, a card can be turned round or doubled, and
- * the cards that cancel leave the reaction wanted. Four stages and ONE click: the belief that a longer route costs, or gives out, more.
+ * the cards that cancel leave the reaction wanted. Seven stages and ONE click: the belief that a longer route costs, or gives out, more.
  *
  *   1  PREDICT: carbon to carbon dioxide in one step or through carbon monoxide in two: which route gives out more heat?
  *   2  TEST: build the reaction on two stacks by two routes                -> Hess's law
  *   3  methane from three burning cards (turned round and doubled)        -> (cancelling steps)
- *   4  limestone from the elements, up and down                            -> standard enthalpy of formation
+ *   4  sort elements in their standard states from compounds              -> standard enthalpy of formation
+ *   5  limestone to lime, down to the elements and back                    -> a route through the elements
+ *   6  ΔH° of burning methane, by number, from formation values
+ *   7  work backward: a missing formation value from a known ΔH°
  *
  * THE WRONG MODEL IS ON THE TABLE. "The two-step route gives out more" is a card, and two stacks print their totals side by side: the
  * same figure. The handle is a ledger that does not care about the road: only where you started and where you finished.
@@ -21,8 +24,10 @@ import { remember, recall } from '../../engine/predict.js';
 import {
   heatTable, eqn, note, tag, plaqueFixture, stackFixture, leadFixture, rxnFixture, stackRead, whereIs, FORMATION_TABLE
 } from '../../table/kits/heat.js';
+import { matterTable } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\bstate function\b/i, introducedAt: 2 },
@@ -62,6 +67,9 @@ function stackAnswer(state) {
   if (r.matches) return { ok: true };
   return { ok: false, msg: 'Your stack adds up to a different reaction than the target; compare both reactions substance by substance.' };
 }
+
+/** Stage 7: burning 2 mol of methanol gives -1451.8 kJ; per mole of methanol the products are -393.5 + 2(-285.8) = -965.1 kJ, so its own value is -965.1 + 725.9 = -239.2. */
+export const METHANOL = { products: -965.1, burn: -725.9, dHf: -239.2 };
 
 /* ------------------------------------------------------------------
    THE FOUR STAGES
@@ -252,7 +260,8 @@ export const STAGES = [
       if (Object.keys(want).some(k => !['elem', 'comp'].includes(whereIs(t, k)))) return { ok: false, notYet: true, msg: 'Sort all six cards into the two trays.' };
       const wrong = Object.entries(want).find(([k, v]) => whereIs(t, k) !== v);
       if (!wrong) return { ok: true };
-      const pc = t.pieces[wrong[0]];
+      const pc = t.pieces[wrong[0]
+];
       return { ok: false, msg: `Count how many different elements appear in ${pc.label} and check its tray.` };
     },
     reward: {
@@ -376,6 +385,67 @@ export const STAGES = [
         ]
       }
     }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
+    id: 's7-backward',
+    title: 'Working Backward',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The formation enthalpy of methanol is missing from the table. But the heat of burning it was measured, and that is enough to find the missing value.',
+      parts: [
+        { title: 'One Value Is Missing', body: 'Methanol cannot easily be made straight from its elements, so its $\\Delta H^\\circ_f$ is hard to measure. Burning it is easy to measure, and the products are already in the table.' },
+        { title: 'Same Rule, Other Unknown', body: 'Products minus reactants still equals $\\Delta H^\\circ$. This time you know the total, and one of the reactants is what you are looking for.' }
+      ]
+    },
+    prompt: 'What is $\\Delta H^\\circ_f$ of liquid methanol, $\\ce{CH3OH}$?',
+    entry: { id: 'dhf', label: '$\\Delta H^\\circ_f$ of methanol', unit: 'kJ/mol' },
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 66 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [
+        traceFixture('lev', { x: 43, y: 33 }, {
+          title: 'Energy levels', runLabel: 'Burn Methanol', w: 82, h: 62,
+          x: { min: 0, max: 3, step: 3, label: '', bare: true }, y: { min: -1100, max: 100, step: 1200, label: 'Energy', bare: true },
+          lines: [{ y: 0, tag: 'Elements: 0' }, { y: METHANOL.products, tag: 'CO₂ + 2 H₂O' }],
+          runs: [{ name: 'Burning', tag: '−725.9 kJ', at: [1.1, -600], dots: true, pts: [[1, METHANOL.dHf], [1.001, METHANOL.products]] }],
+          always: []
+        }),
+        plaqueFixture('tbl', 'Measured values', { x: 117, y: 33 }, [
+          '$\\ce{2CH3OH(l) + 3O2(g) ->}$', '$\\ce{2CO2(g) + 4H2O(l)}$', '$\\Delta H^\\circ = -1451.8\\text{ kJ}$', '$\\Delta H^\\circ_f$ of $\\ce{CO2(g)}$: $-393.5$', '$\\Delta H^\\circ_f$ of $\\ce{H2O(l)}$: $-285.8$'
+        ], { w: 60, h: 40 })
+      ],
+      zones: {}
+    }),
+    hints: [
+      'Add up the formation enthalpies of the products, counting every mole in the equation.',
+      'Products minus reactants equals the measured value, so the reactants equal products minus that value.',
+      'The equation burns 2 mol of methanol, and the oxygen counts as zero.'
+    ],
+    check(state) {
+      const v = entryNumber(state.table, 'dhf');
+      if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the formation enthalpy, with its sign.' };
+      if (Math.abs(v - METHANOL.dHf) <= 1) return { ok: true };
+      if (Math.abs(v + METHANOL.dHf) <= 1) return { ok: false, msg: 'The number is right, but the sign puts methanol above its elements.' };
+      if (Math.abs(v - 2 * METHANOL.dHf) <= 2) return { ok: false, msg: `${v} kJ is for the 2 mol of methanol in the equation.` };
+      return { ok: false, msg: `With ${v} kJ/mol for methanol, this equation would give ${(2 * METHANOL.products - 2 * v).toFixed(1)} kJ. The measured value is −1451.8 kJ.` };
+    },
+    reward: {
+      log: 'Methanol\'s $\\Delta H^\\circ_f$ is $-239.2$ kJ/mol, found from burning it.',
+      title: 'A Value Nobody Measured Directly',
+      body: 'The products total $-1930.2\\text{ kJ}$, and burning released $1451.8\\text{ kJ}$ of that. The remaining $-478.4\\text{ kJ}$ belongs to $2\\text{ mol}$ of methanol, or $-239.2\\text{ kJ/mol}$.',
+      math: {
+        find: '$\\Delta H^\\circ_f$ of $\\ce{CH3OH(l)}$',
+        key: [['x', '$\\Delta H^\\circ_f$ of methanol, in kJ/mol']],
+        steps: [
+          { tex: '\\text{products} = 2(-393.5) + 4(-285.8) = \\hl{-1930.2\\text{ kJ}}', say: 'Add the formation enthalpies of everything after the arrow.' },
+          { tex: '\\hl{-1451.8} = \\hl{-1930.2} - 2x', say: 'Products minus reactants equals the measured value. Oxygen is an element, so it adds zero.' },
+          { tex: '2x = -1930.2 + 1451.8 = \\hl{-478.4\\text{ kJ}}', say: 'Move the unknown to one side.' },
+          { tex: 'x = \\frac{\\hl{-478.4}}{\\hl{2}} = \\hl{-239.2\\text{ kJ/mol}}', say: 'The equation holds 2 mol of methanol, so divide by 2.' }
+        ]
+      }
+    }
   }
 ];
 
@@ -406,7 +476,8 @@ export const SOLUTIONS = [
   [...stack('c1', 'c2', 'c3'), { duplicate: 'c2' }, { flip: 'c3' }],
   [put('o2', 'tray:elem'), put('c', 'tray:elem'), put('ca', 'tray:elem'), put('co2', 'tray:comp'), put('h2o', 'tray:comp'), put('caco3', 'tray:comp')],
   [...stack('f1', 'f2', 'f3'), { flip: 'f1' }],
-  [{ type: { entry: 'dh', value: '-890.3' } }]
+  [{ type: { entry: 'dh', value: '-890.3' } }],
+  [{ run: 'lev' }, { type: { entry: 'dhf', value: '-239.2' } }]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -416,7 +487,8 @@ export const MISSES = [
   [...stack('c1', 'c2', 'c3'), { flip: 'c3' }],
   [put('o2', 'tray:comp'), put('c', 'tray:elem'), put('ca', 'tray:elem'), put('co2', 'tray:comp'), put('h2o', 'tray:comp'), put('caco3', 'tray:comp')],
   [...stack('f1', 'f2', 'f3')],
-  [{ type: { entry: 'dh', value: '-604.5' } }]
+  [{ type: { entry: 'dh', value: '-604.5' } }],
+  [{ run: 'lev' }, { type: { entry: 'dhf', value: '-478.4' } }]
 ];
 
 function blankState() { return {}; }

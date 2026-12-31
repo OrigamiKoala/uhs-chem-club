@@ -250,6 +250,206 @@
       ],
       "answer": "a",
       "explanation": "10.0 mmol $\\ce{CH3COOH}$ reacts with 5.0 mmol $\\ce{OH-}$ to form 5.0 mmol $\\ce{CH3COO-}$ with 5.0 mmol $\\ce{CH3COOH}$ left over. Equal moles of weak acid and conjugate base form a buffer at pH = $\\text{p}K_a$ = 4.74."
+    },
+    {
+      "id": "q6-titrate#ap1",
+      "quest": "q6-titrate",
+      "question": "An air bubble in the tip of a buret of $\\ce{NaOH}$ comes out during a titration. How does the calculated concentration of the acid compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is not affected"
+        },
+        {
+          "id": "b",
+          "label": "It is too high"
+        },
+        {
+          "id": "c",
+          "label": "It is too high only for a weak acid"
+        },
+        {
+          "id": "d",
+          "label": "It is too low"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The bubble's space fills with base that never reaches the flask. The buret readings count it, so the acid seems to need more base than it did."
+    },
+    {
+      "id": "q6-titrate#ap2",
+      "quest": "q6-titrate",
+      "question": "A buret is rinsed only with water before it is filled with $\\ce{NaOH}$. How does the calculated concentration of the acid compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is not affected"
+        },
+        {
+          "id": "b",
+          "label": "It is too high"
+        },
+        {
+          "id": "c",
+          "label": "It is too low"
+        },
+        {
+          "id": "d",
+          "label": "It is too low only for a strong acid"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The water dilutes the base, so more of it is needed to react with the same acid. The calculation still uses the label, so it counts too many moles of base."
+    },
+    {
+      "id": "q6-titrate#ap3",
+      "quest": "q6-titrate",
+      "question": "A flask is still wet with distilled water when $25.00\\text{ mL}$ of acid is pipetted into it for a titration. How is the calculated concentration of the acid affected?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too low only for a weak acid"
+        },
+        {
+          "id": "b",
+          "label": "It is too low"
+        },
+        {
+          "id": "c",
+          "label": "It is too high"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The pipet decides how many moles of acid go in. Extra water in the flask changes the volume there, but not the moles that the base must react with."
+    },
+    {
+      "id": "q6-titrate#ap4",
+      "quest": "q6-titrate",
+      "question": "A student keeps adding $\\ce{NaOH}$ after the indicator has changed color. How does the calculated concentration of the acid compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too high"
+        },
+        {
+          "id": "b",
+          "label": "It is too low"
+        },
+        {
+          "id": "c",
+          "label": "It is too low only if the base is dilute"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The extra base reacted with no acid, but the calculation counts it as if it had. That gives too many moles of acid."
+    },
+    {
+      "id": "q5-salts#ap1",
+      "quest": "q5-salts",
+      "question": "$K_a$ is $4.5 \\times 10^{-4}$ for $\\ce{HNO2}$ and $6.2 \\times 10^{-10}$ for $\\ce{HCN}$. What is $K$ for $\\ce{HNO2 + CN- <=> NO2- + HCN}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$4.5 \\times 10^{4}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.8 \\times 10^{-13}$"
+        },
+        {
+          "id": "c",
+          "label": "$1.4 \\times 10^{-6}$"
+        },
+        {
+          "id": "d",
+          "label": "$7.3 \\times 10^{5}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$\\ce{HNO2}$ gives up an $\\ce{H+}$ and $\\ce{CN-}$ takes it, so $K = \\dfrac{4.5 \\times 10^{-4}}{6.2 \\times 10^{-10}}$. It is large because the stronger acid is on the left."
+    },
+    {
+      "id": "q6-titrate#ap5",
+      "quest": "q6-titrate",
+      "question": "A weak acid $\\ce{HA}$ needs $40.0\\text{ mL}$ of $\\ce{NaOH}$ to reach the equivalence point. A picture of the flask shows 6 $\\ce{HA}$ and 2 $\\ce{A-}$. How much $\\ce{NaOH}$ had been added?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$30.0\\text{ mL}$"
+        },
+        {
+          "id": "b",
+          "label": "$20.0\\text{ mL}$"
+        },
+        {
+          "id": "c",
+          "label": "$10.0\\text{ mL}$"
+        },
+        {
+          "id": "d",
+          "label": "$13.3\\text{ mL}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Each $\\ce{OH-}$ turned one $\\ce{HA}$ into $\\ce{A-}$. Two of the original eight have changed, one quarter, so one quarter of $40.0\\text{ mL}$ was added."
+    },
+    {
+      "id": "q6-titrate#ap6",
+      "quest": "q6-titrate",
+      "question": "A titration of $25.0\\text{ mL}$ of a weak acid is repeated with $25.0\\text{ mL}$ of the same acid at twice the concentration. The base is the same. What changes?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The volume of base at the equivalence point doubles"
+        },
+        {
+          "id": "b",
+          "label": "The volume of base at the equivalence point halves"
+        },
+        {
+          "id": "c",
+          "label": "The equivalence point stays at the same volume"
+        },
+        {
+          "id": "d",
+          "label": "The pH halfway to the equivalence point doubles"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Twice the moles of acid need twice the moles of base. Halfway there the pH equals $\\text{p}K_a$, which does not depend on concentration."
+    },
+    {
+      "id": "q8-capacity#ap1",
+      "quest": "q8-capacity",
+      "question": "Carbonic acid, $\\ce{H2CO3}$, has $\\text{p}K_{a1} = 6.4$ and $\\text{p}K_{a2} = 10.3$. Which form is most common at pH 8.0?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H2CO3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{HCO3-}$ and $\\ce{CO3^2-}$ equally"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{HCO3-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{CO3^2-}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "pH 8.0 is above $6.4$, so most $\\ce{H2CO3}$ has lost one $\\ce{H+}$. It is below $10.3$, so most $\\ce{HCO3-}$ has kept the other."
     }
   ],
   "bench": {

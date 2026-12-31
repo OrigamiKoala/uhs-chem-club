@@ -60,6 +60,9 @@ export const ROOMS = [
   { id: 'charge-ramp', kind: 'ramp', rect: rect(6, 12, 2, 22), floor: ramp('z', 22, 2, 3.2), top: 13, skin: 'hall', sky: 0.28 },
   { id: 'charge', kind: 'bay', rect: rect(6, 32, -28, 2), floor: { y0: 3.2 }, top: 13, skin: 'hall', sky: 0.28 },
   { id: 'pickling', kind: 'bay', rect: rect(12, 34, 6, 26), floor: { y0: 0 }, top: 6.5, skin: 'brick', sky: 0.26 },
+  // Between the nave, the cabin and the sump, entered from the cast house: what the washings leave is filtered and dried here. Beyond the pickling hall: the works' laboratory.
+  { id: 'filter', kind: 'bay', rect: rect(-20, -6, -36, -22), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.26 },
+  { id: 'laboratory', kind: 'bay', rect: rect(34, 46, 2, 14), floor: { y0: 0 }, top: 5.6, skin: 'brick', sky: 0.28 },
   { id: 'pit-ramp', kind: 'ramp', rect: rect(12, 26, -42, -38), floor: ramp('x', 12, 26, -2.2), top: 6, skin: 'concrete', sky: 0.26 },
   { id: 'pit-landing', kind: 'aisle', rect: rect(26, 30, -44, -38), floor: { y0: -2.2 }, top: 6, skin: 'concrete', sky: 0.26 },
   { id: 'pit', kind: 'bay', rect: rect(12, 30, -62, -44), floor: { y0: -2.2 }, top: 4.8, skin: 'firebrick', sky: 0.26 },
@@ -85,6 +88,8 @@ export const DOORS = [
   { a: 'foot', side: 'minZ', lo: 6, hi: 12, b: 'charge-ramp' },
   { a: 'charge-ramp', side: 'minZ', lo: 6, hi: 12, b: 'charge' },
   { a: 'foot', side: 'maxX', lo: 22, hi: 26, b: 'pickling', h: 3.8 },
+  { a: 'pickling', side: 'maxX', lo: 8, hi: 12, b: 'laboratory', h: 3.4 },
+  { a: 'cast', side: 'maxZ', lo: -12, hi: -8, b: 'filter', h: 3.8 },
   { a: 'cast', side: 'maxX', lo: -42, hi: -38, b: 'pit-ramp', h: 4 },
   { a: 'pit-ramp', side: 'maxX', lo: -42, hi: -38, b: 'pit-landing' },
   { a: 'pit-landing', side: 'minZ', lo: 26, hi: 30, b: 'pit' },

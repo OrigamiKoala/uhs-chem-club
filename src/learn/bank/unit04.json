@@ -850,6 +850,31 @@
       ],
       "answer": "a",
       "explanation": "12.25 g is 0.100 mol $\\ce{KClO3}$, which gives 0.150 mol $\\ce{O2}$. $V = \\frac{nRT}{P}$ = $0.150 \\times 0.0821$ × $\\frac{298}{1.00}$ = 3.67 L."
+    },
+    {
+      "id": "q1-knocks#ap1",
+      "quest": "q1-knocks",
+      "question": "Neon ($20\\text{ g/mol}$) and xenon ($131\\text{ g/mol}$) are at the same temperature. How does the graph of molecular speeds for neon compare with the one for xenon?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Its peak is lower and farther left"
+        },
+        {
+          "id": "b",
+          "label": "The two graphs are the same"
+        },
+        {
+          "id": "c",
+          "label": "Its peak is higher and farther right"
+        },
+        {
+          "id": "d",
+          "label": "Its peak is lower and farther right"
+        }
+      ],
+      "answer": "d",
+      "explanation": "At one temperature the average kinetic energy is the same, so lighter atoms move faster and are spread over more speeds. The area under both curves is equal, so the wider one is lower."
     }
   ],
   "bench": {

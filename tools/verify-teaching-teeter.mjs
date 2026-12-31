@@ -219,7 +219,7 @@ for (const kind of ['pan', 'vessel', 'beaker', 'vsl', 'qk', 'icebars', 'kbars', 
 }
 
 /* ---------------------------------------------------------------- 9, 8, 10 ratchets */
-const liveOf = st => (st.table?.fixtures || []).some(f => REG.fixtureHandler(f.kind)?.live);
+const liveOf = st => (st.table?.fixtures || []).some(f => f.props?.live || REG.fixtureHandler(f.kind)?.live);
 let total = 0; let dynamic = 0; const staticList = [];
 for (const q of quests) q.stages.forEach((st, i) => { total++; if (liveOf(st)) dynamic++; else staticList.push(`${q.id}:${i + 1}`); });
 measured.static = total - dynamic;

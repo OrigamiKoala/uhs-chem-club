@@ -165,9 +165,28 @@
     },
     {
       "id": "site-7",
-      "questId": "q7-separate",
+      "questId": "q11-measure",
       "stage": 7,
       "roomId": "room-7",
+      "pos": [
+        -74.4,
+        0,
+        31
+      ],
+      "approachPos": [
+        -69.8,
+        1.6,
+        31
+      ],
+      "label": "Bench 7 - Measuring and Making",
+      "structure": "water-laboratory",
+      "built": true
+    },
+    {
+      "id": "site-8",
+      "questId": "q7-separate",
+      "stage": 8,
+      "roomId": "room-8",
       "pos": [
         -22.4,
         -2.4,
@@ -178,7 +197,7 @@
         -0.8,
         7
       ],
-      "label": "Bench 7 - Separating Mixtures",
+      "label": "Bench 8 - Separating Mixtures",
       "structure": "evaporator-flat",
       "built": true
     }
@@ -902,6 +921,17 @@
     {
       "a": [
         -44,
+        31
+      ],
+      "b": [
+        -63,
+        31
+      ],
+      "w": 1.8
+    },
+    {
+      "a": [
+        -44,
         -33
       ],
       "b": [
@@ -998,6 +1028,18 @@
       },
       "site-7": {
         "pos": [
+          -69.8,
+          1.6,
+          31
+        ],
+        "lookAt": [
+          -74.4,
+          1.2,
+          31
+        ]
+      },
+      "site-8": {
+        "pos": [
           -17.8,
           -0.8,
           7
@@ -1018,7 +1060,8 @@
       "site-4",
       "site-5",
       "site-6",
-      "site-7"
+      "site-7",
+      "site-8"
     ]
   },
   "tracks": []

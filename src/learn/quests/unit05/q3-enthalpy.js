@@ -9,7 +9,7 @@
  *   2  the same powder at 0.05, 0.10 and 0.20 mol, then 0.30 mol past the dial   -> heat is proportional to the moles (q = n × ΔH)
  *   3  PREDICT: which of four fuels gives the most heat per gram of tank?
  *   4  TEST: ten grams of each in a 5 kg tank, ranked by how far each warms it   -> energy per gram
- *   5  a ΔH printed beside an equation, and 6.0 g of hydrogen              -> ΔH is for the amounts the equation writes
+ *   6  a ΔH printed beside an equation, and 6.0 g of hydrogen              -> ΔH is for the amounts the equation writes
  *
  * THE WRONG MODEL IS ON THE TABLE. The prediction's cards print each fuel's heat per MOLE, and methane's is the biggest. The tank ranks the
  * tins by heat per GRAM, and the lightest molecule wins. A tin that has been in the tank keeps how far it warmed it, so four readings can
@@ -21,8 +21,10 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { heatTable, charge, note, cupFixture, shelvesFixture, plaqueFixture, markerFixture, leadFixture, rxnFixture, markerRead, cupRead, shelvesRead, fixed, FUELS, SPECIFIC_HEAT_WATER } from '../../table/kits/heat.js';
+import { potTable } from '../../table/kits/pot.js';
+import { mixpotFixture } from '../../table/kits/pot-predict.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\benthalpy\b/i, introducedAt: 1 }
@@ -61,7 +63,7 @@ const FINAL_BATH = 400;
 const FINAL_T0 = 20;
 const FINAL_ASKED = 0.25;
 const T_FINAL = FINAL_T0 + (FINAL_ASKED * -POWDER.dH * 1000) / (FINAL_BATH * SPECIFIC_HEAT_WATER);
-// Stage 6: ten grams of each fuel into a 10 kg tank (keeps the bath well below boiling).
+// Stage 7: ten grams of each fuel into a 10 kg tank (keeps the bath well below boiling).
 const GRAMS = 10;
 const TANK = 10000;
 const FUEL_IDS = ['hydrogen', 'methane', 'methanol', 'carbon'];
@@ -73,6 +75,10 @@ const BY_GRAM = [...FUEL_IDS].sort((a, b) => riseOf(a) - riseOf(b));
 /** A fuel's card in the prediction: name and formula only, so the bench settles the ranking. */
 const FUEL_FORMULA = { hydrogen: '$\\ce{H2}$', methane: '$\\ce{CH4}$', methanol: '$\\ce{CH3OH}$', carbon: '$\\ce{C}$' };
 const perMole = id => `${FUELS[id].name[0].toUpperCase()}${FUELS[id].name.slice(1)} (${FUEL_FORMULA[id]})`;
+
+/** Stage 5: 3 mol of N2 and 6 mol of H2; each molecule drawn stands for 1 mol, and hydrogen runs out after two runs of the equation. */
+export const AMMONIA = { name: 'Ammonia', before: [['N2', 3, 'g'], ['H2', 6, 'g']], after: [['NH3', 4, 'g'], ['N2', 1, 'g']] };
+export const Q_AMMONIA = 2 * 92;
 
 /* ------------------------------------------------------------------
    THE SIX STAGES (limiting reactant and activation energy left this bench on 2026-11-11: `archive/2026-11-11/ember/`)
@@ -355,6 +361,64 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   {
+    id: 's5-runs-out',
+    title: 'Which Runs Out First?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Two reactants are given this time, and one runs out before the other. The reaction stops there, so only that reactant decides how much heat is released.',
+      parts: [
+        { title: 'Two Amounts', body: 'Hydrogen burned in all the oxygen it needed. Now both reactants are measured out, and one of them runs out before the other.' },
+        { title: 'Runs of the Equation', body: 'Divide the moles of each reactant by its coefficient. The smaller answer is how many times the equation can run, and each run releases the $\\Delta H$ beside it.' }
+      ],
+      worked: {
+        find: 'the heat from $4.0\\text{ mol}$ $\\ce{H2}$ and $1.0\\text{ mol}$ $\\ce{O2}$ in $\\ce{2H2 + O2 -> 2H2O}$ ($-572\\text{ kJ}$)',
+        steps: [
+          { tex: '\\ce{H2}: \\frac{\\hl{4.0}}{\\hl{2}} = \\hl{2.0\\text{ runs}}', say: 'The hydrogen would last for two runs of the equation.' },
+          { tex: '\\ce{O2}: \\frac{\\hl{1.0}}{\\hl{1}} = \\hl{1.0\\text{ run}}', say: 'The oxygen lasts for only one, so it runs out first.' },
+          { tex: 'q = \\hl{1.0} \\times \\hl{572\\text{ kJ}} = \\hl{572\\text{ kJ}}', say: 'One run releases the heat written beside the equation.' }
+        ]
+      }
+    },
+    prompt: 'How much heat is released when 84.0 g of $\\ce{N2}$ reacts with 12.0 g of $\\ce{H2}$?',
+    entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
+    widget,
+    table: potTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 56 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [
+        mixpotFixture('mix', { x: 48, y: 28 }, { cases: [AMMONIA], w: 90, runLabel: 'React', title: 'Reaction vessel' }),
+        plaqueFixture('eq', 'Making ammonia', { x: 122, y: 28 }, ['$\\ce{N2 + 3H2 -> 2NH3}$', '$\\Delta H = -92\\text{ kJ}$', '$\\ce{N2}$: 28.0 g/mol, $\\ce{H2}$: 2.0 g/mol', '1 molecule drawn = 1 mol'], { w: 52, h: 40 })
+      ],
+      zones: {}
+    }, { w: 150 }),
+    hints: [
+      'Turn both masses into moles, then press "React" and see what is left.',
+      'Compare how many times each reactant could run the equation.',
+      'Each run of the equation as written releases 92 kJ.'
+    ],
+    check(state) {
+      const v = entryNumber(state.table, 'kj');
+      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the heat in kilojoules.' };
+      if (Math.abs(v - Q_AMMONIA) <= 1) return { ok: true };
+      if (Math.abs(v - 276) <= 2) return { ok: false, msg: '276 kJ would use up all 3.0 mol of nitrogen, but the vessel still shows nitrogen afterward.' };
+      return { ok: false, msg: `By this equation, ${v} kJ is ${fixed(v / 92, 1)} runs, which makes ${fixed(v / 46, 1)} mol of $\\ce{NH3}$. Count what the vessel shows.` };
+    },
+    reward: {
+      log: 'Hydrogen ran out after 2 runs of the equation: 184 kJ.',
+      title: 'The First to Run Out Decides',
+      body: 'The hydrogen was enough for only two runs of the equation, so $2 \\times 92 = 184\\text{ kJ}$ was released. The leftover nitrogen released nothing, because it had nothing to react with.',
+      math: {
+        find: 'the heat released by 84.0 g of $\\ce{N2}$ and 12.0 g of $\\ce{H2}$',
+        steps: [
+          { tex: 'n_{\\ce{N2}} = \\frac{\\hl{84.0}}{\\hl{28.0}} = \\hl{3.0\\text{ mol}}, \\quad n_{\\ce{H2}} = \\frac{\\hl{12.0}}{\\hl{2.0}} = \\hl{6.0\\text{ mol}}', say: 'Turn both masses into moles.' },
+          { tex: '\\ce{N2}: \\frac{\\hl{3.0}}{1} = 3.0\\text{ runs}, \\quad \\ce{H2}: \\frac{\\hl{6.0}}{3} = \\hl{2.0\\text{ runs}}', say: 'Divide by each coefficient. Hydrogen runs out first.' },
+          { tex: 'q = \\hl{2.0} \\times \\hl{92\\text{ kJ}} = \\hl{184\\text{ kJ}}', say: 'Multiply the heat of one run by the number of runs.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 6 */
+  {
     id: 's3-predict',
     title: 'Which Fuel?',
     choice: { slot: 'guess', options: ['hydrogen', 'methane', 'methanol', 'carbon'] },
@@ -402,7 +466,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const c = cupFixture('cup', { x: 27, y: 25 }, {
       title: 'Water tank · 10,000 g',
@@ -487,6 +551,7 @@ export const SOLUTIONS = [
   [put('powder', MOUTH), dial('cup', 'moles', 3), { type: { entry: 'kj', value: '48' } }],
   [put('powder', MOUTH), { type: { entry: 't', value: '43.9' } }],
   [{ type: { entry: 'kj', value: '858' } }],
+  [{ run: 'mix' }, { type: { entry: 'kj', value: '184' } }],
   [put('hydrogen', 'slot:guess')],
   [...tryAll(), ...rail(BY_GRAM)]
 ];
@@ -497,6 +562,7 @@ export const MISSES = [
   [put('powder', MOUTH), dial('cup', 'moles', 3), { type: { entry: 'kj', value: '32' } }],
   [put('powder', MOUTH), { type: { entry: 't', value: '40' } }],
   [{ type: { entry: 'kj', value: '570' } }],
+  [{ run: 'mix' }, { type: { entry: 'kj', value: '276' } }],
   [],
   [...tryAll(), ...rail(['methane', 'hydrogen', 'methanol', 'carbon'])]
 ];
@@ -516,7 +582,7 @@ export function mount(container, ctx) {
   const runner = createRunner(container, ctx, {
     STAGES, DEBRIEF, blankState, toolNoteFor,
     onLoad(r) {
-      if (r.index === 5) {
+      if (r.index === 6) {
         const g = recall(QUEST_KEY);
         if (g && GUESS_LABEL[g]) r.frame.note(`You predicted: ${GUESS_LABEL[g]}. Test all four fuels on the bench.`);
       }

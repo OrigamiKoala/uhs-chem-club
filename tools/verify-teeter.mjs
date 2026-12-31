@@ -60,7 +60,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/teeter.json'), 'utf8'));
 
 /** Colour pass of the dearest view, frustum-culled, at full quality. */
-// While a square is in its band both its copies are drawn, and count here (dissolve.js).
+// While the ring's edge crosses a square both its copies are drawn, and count here (ring.js).
 const VIEW_BUDGET = { draws: 460, tris: 1050000 };
 
 let failures = 0;

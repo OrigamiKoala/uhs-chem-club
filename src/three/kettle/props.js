@@ -40,7 +40,7 @@ export const CLUTTER = [
   ['box', 5.25, 44.2, H], ['box', 5.24, 44.2, -H, { y: 0.465, on: true }], ['cask', 5.05, 42.7, 0.6], ['hammer', 5.35, 41.2, 0.4, { low: true }],
   ['press', 5.25, -31.0, -H], ['toolbox', 5.2, -29.4, -H, { low: true }],
   // The cast house, in its corners.
-  ['drum', -11.1, -37.1, 0.3, { tint: RUST }], ['drum', -10.35, -37.0, 2.4, { tint: RED }], ['bucket', -9.6, -36.9, 0, { low: true }], ['cask', -11.1, -38.1, 1.0],
+  ['drum', -11.2, -41.3, 0.3, { tint: RUST }], ['drum', -11.2, -42.1, 2.4, { tint: RED }], ['bucket', -11.25, -42.9, 0, { low: true }], ['cask', -11.15, -40.4, 1.0],
   ['rocka', -10.6, -62.9, 0.1, { scale: 0.5, tint: [0.4, 0.36, 0.33] }], ['hammer', -8.4, -63.4, 1.2, { low: true }], ['stool', 11.0, -36.9, 2.0], ['toolbox', 10.2, -36.7, 0.2, { low: true }],
   // The lobby.
   ['desk', -22.6, 17.15, Math.PI], ['stool', -22.5, 16.2, 0.4], ['oilcan', -22.0, 17.2, 0.6, { y: 0.788, on: true }], ['jug', -23.1, 17.25, 1.6, { y: 0.788, on: true }],

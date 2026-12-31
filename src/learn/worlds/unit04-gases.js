@@ -30,7 +30,7 @@ export const UNIT_04 = {
       title: 'Pressure and Temperature',
       line: 'Learn what a pressure meter measures and what temperature does.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit04/q1-knocks.js')
     },

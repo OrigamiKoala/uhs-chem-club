@@ -8,10 +8,10 @@
  *   1  PREDICT: what does a vessel of a reaction with ΔG° = +8 kJ/mol hold once it reaches equilibrium?
  *   2  TEST: three vessels, three ΔG° cards                   -> sign of ΔG° against K above or below 1, and the order
  *   3  TYPED: K for ΔG° = −10 kJ/mol at 298 K                 -> K = exp(−ΔG° / RT)
- *   4  three salts, ΔH and TΔS of each                        -> dissolving is a ΔG question
- *   5  a cold pack in a beaker                                -> a change can cool its water and still run (entropy wins)
- *   6  cards on a stack: ATP with glucose + Pi                -> coupled reactions (ΔG° values add, since K values multiply)
- *   7  three reactions, sealed                                -> the lowest ΔG reaches equilibrium with the most product
+ *   5  three salts, ΔH and TΔS of each                        -> dissolving is a ΔG question
+ *   6  a cold pack in a beaker                                -> a change can cool its water and still run (entropy wins)
+ *   7  cards on a stack: ATP with glucose + Pi                -> coupled reactions (ΔG° values add, since K values multiply)
+ *   8  three reactions, sealed                                -> the lowest ΔG reaches equilibrium with the most product
  *
  * SIMPLIFICATIONS, stated on the bench or in a reward: ΔH° and ΔS° are held constant; K is dimensionless
  * (amounts in mol/L or bar over their standard values); the ATP values are for the biochemical standard state at pH 7; spontaneous
@@ -31,10 +31,12 @@ import { kFromDeltaG } from '../../engine/eqdata.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
-export const meta = { stageCount: 7 };
+import { matterTable } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
-  { term: /\bcoupled reaction\b/i, introducedAt: 6 }
+  { term: /\bcoupled reaction\b/i, introducedAt: 7 }
 ];
 
 export const BUILDS_ON = ['unit05/q7-gibbs', 'unit08/q2-k'];
@@ -71,7 +73,7 @@ const GUESS = {
   most: 'Mostly product forms'
 };
 
-// Stage 4 and 5: salts dissolving, 1 mol to aqueous ions at 298 K.
+// Stage 5 and 5: salts dissolving, 1 mol to aqueous ions at 298 K.
 const SALT_ORDER = ['agcl', 'nacl', 'baso4'];
 const SALT_RANGE = [-40, 70];
 const SALT_ANSWER = SALT_ORDER.indexOf('nacl') + 1;
@@ -79,9 +81,13 @@ const PACK = { waterG: 500, T0: 25, mol: 1 };
 const PACK_READ = coldPack(DISSOLVE.nh4cl, PACK);
 const NH4 = pulls({ ...DISSOLVE.nh4cl, T: T_BENCH });
 
-// Stage 7: three reactions at 298 K, ΔH in kJ/mol and ΔS in J/(mol·K).
+// Stage 8: three reactions at 298 K, ΔH in kJ/mol and ΔS in J/(mol·K).
 const REACTIONS8 = [{ dH: -35, dS: -90 }, { dH: 40, dS: 200 }, { dH: -30, dS: -120 }];
 const ANSWER8 = 2;
+
+/** Stage 4: reactant ⇌ product with K = 5.0 at 298 K, so ΔG° = -RT ln 5 = -4.0 kJ/mol; ΔG of the mixture = RT ln(Q/K), with the product share moving to 5/6. */
+export const SETTLE = { K: 5, dG0: -(8.314e-3) * 298 * Math.log(5) };
+export const settleG = x0 => t => { const xe = SETTLE.K / (1 + SETTLE.K); const x = xe + (x0 - xe) * Math.exp(-0.9 * t); return 8.314e-3 * 298 * Math.log(x / (1 - x) / SETTLE.K); };
 
 /* ------------------------------------------------------------------
    THE SEVEN STAGES
@@ -274,6 +280,52 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
+    id: 's4-settle',
+    title: 'As the Reaction Settles',
+    briefing: {
+      speaker: 'Vess',
+      body: '$\\Delta G^\\circ$ belongs to the reaction and has one value at each temperature. $\\Delta G$, without the circle, belongs to the mixture in the vessel right now.',
+      parts: [
+        { title: 'Two Symbols', body: '$\\Delta G^\\circ$ compares pure reactant with pure product, so it is one fixed number at each temperature. $\\Delta G$ describes the mixture in the vessel at this moment, so it can change as the reaction runs.' },
+        { title: 'Two Starts', body: 'One vessel starts with almost all reactant and the other with almost all product. Predict both values at equilibrium first, then run both vessels.' }
+      ]
+    },
+    prompt: 'At equilibrium, what are $\\Delta G$ and $\\Delta G^\\circ$ for this reaction?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 90 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: [['neg', '−4.0 kJ/mol'], ['zero', '0 kJ/mol'], ['pos', '+4.0 kJ/mol']].map(([id, w], i) => tag(id, w, { x: 20 + i * 30, y: 81 })),
+      fixtures: [traceFixture('g', { x: 53, y: 35 }, {
+        title: 'Free energy as the vessel settles', dialLabel: 'Start with', runLabel: 'Run', w: 102, h: 66,
+        x: { min: 0, max: 8, step: 2, label: 'Time (min)' }, y: { min: -16, max: 16, step: 8, label: 'ΔG of the mixture (kJ/mol)' },
+        lines: [{ y: SETTLE.dG0, tag: 'ΔG° of the reaction', below: true }],
+        runs: [{ name: 'Reactant', tag: 'From reactant', at: [0.5, -12], pts: sample(settleG(0.02), 0, 8, 80) }, { name: 'Product', tag: 'From product', at: [0.5, 11], pts: sample(settleG(0.998), 0, 8, 80) }],
+        gate: { slots: ['now', 'std'] }, gateMsg: 'Predict both values first, then run the vessels.'
+      })],
+      zones: { slots: [{ id: 'now', label: 'ΔG at equilibrium', at: { x: 126, y: 14 }, size: { w: 30, h: 13 } }, { id: 'std', label: 'ΔG° at equilibrium', at: { x: 126, y: 40 }, size: { w: 30, h: 13 } }] }
+    }),
+    hints: [
+      'Run both vessels and follow each curve to where it levels off.',
+      'Compare the curves with the dashed line: which of the two moves?',
+      'At equilibrium the mixture has no net change left to make in either direction.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (!at('now') || !at('std')) return { ok: false, notYet: true, msg: 'Fill in both values.' };
+      if (!traceRead(t, 'g').all) return { ok: false, notYet: true, msg: 'Run both vessels to test your prediction.' };
+      if (at('now') !== 'zero') return { ok: false, msg: 'Both curves level off, and neither one levels off at the $\\Delta G$ you chose.' };
+      if (at('std') !== 'neg') return { ok: false, msg: 'The dashed line stayed where it was the whole time, and it is not at the $\\Delta G^\\circ$ you chose.' };
+      return { ok: true };
+    },
+    reward: {
+      log: '$\\Delta G$ reached zero from both sides, while $\\Delta G^\\circ$ stayed at $-4.0$ kJ/mol.',
+      title: 'Zero at Equilibrium',
+      body: 'From either start, $\\Delta G$ moved to zero, and there the reaction had no net change left to make. $\\Delta G^\\circ$ never moved, because it depends only on the reaction and the temperature.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
     id: 's4-salts',
     title: 'Salts in Water',
     briefing: {
@@ -321,14 +373,14 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's5-cold',
     title: 'A Cold Pack',
     choice: { slot: 'why', options: ['cw2', 'cw1', 'cw3'] },
     briefing: {
       speaker: 'Vess',
-      body: 'Stage 4 showed a salt can dissolve even when it absorbs heat ($\\Delta H > 0$). Press "Run" to dissolve ammonium chloride (used in instant cold packs) and watch both the thermometer and the energy bars.'
+      body: 'Stage 5 showed a salt can dissolve even when it absorbs heat ($\\Delta H > 0$). Press "Run" to dissolve ammonium chloride (used in instant cold packs) and watch both the thermometer and the energy bars.'
     },
     prompt: 'Why does this salt dissolve even though it cools the water?',
     widget,
@@ -365,7 +417,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's6-couple',
     title: 'Two Reactions Together',
@@ -419,7 +471,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's7-sealed',
     title: 'Three Reactions',
@@ -481,10 +533,13 @@ const typed = (entry, value) => ({ type: { entry, value } });
 const stack = (...ids) => ids.map(id => put(id, 'tray:stack'));
 const runAll = (...ids) => ids.map(run);
 
+const bothRuns = [1, 2].flatMap(v => [{ setDial: { fixture: 'g', dial: 'pick', value: v } }, { run: 'g' }]);
+
 export const SOLUTIONS = [
   [put('little', 'slot:guess')],
   [...runAll('p1', 'p2', 'p3'), put('tm3', 'slot:s1'), put('t8', 'slot:s2'), put('t2', 'slot:s3')],
   [...runAll('a', 'b'), typed('k', '56.6')],
+  [{ place: { piece: 'zero', to: 'slot:now' } }, { place: { piece: 'neg', to: 'slot:std' } }, ...bothRuns],
   [dial('pick', 'value', SALT_ANSWER)],
   [run('cup'), put('cw1', 'slot:why')],
   [...stack('atp', 'g6p')],
@@ -495,6 +550,7 @@ export const MISSES = [
   [],
   [...runAll('p1', 'p2', 'p3'), put('t8', 'slot:s1'), put('tm3', 'slot:s2'), put('t2', 'slot:s3')],
   [...runAll('a', 'b'), typed('k', '1')],
+  [{ place: { piece: 'neg', to: 'slot:now' } }, { place: { piece: 'zero', to: 'slot:std' } }, ...bothRuns],
   [dial('pick', 'value', 1)],
   [run('cup'), put('cw2', 'slot:why')],
   [...stack('pcr', 'g6p')],

@@ -58,7 +58,7 @@ export async function checkBrinewireQ3({ ok, fail }) {
     }
   });
   holds(run(0, []).notYet && run(4, []).notYet && run(5, []).notYet && run(6, []).notYet, 'stages wait for input');
-  holds(run(7, ['k0', 'k5', 'k2', 'k3', 'k4', 'k1', 'k6'].map((id, i) => put(id, `rail:${i}`))).ok, 'stage 8 treats both single bars identically');
+  holds(run(8, ['k0', 'k5', 'k2', 'k3', 'k4', 'k1', 'k6'].map((id, i) => put(id, `rail:${i}`))).ok, 'stage 9 treats both single bars identically');
   ok('q3-galvanic grading: all 8 stages pass solutions and refuse misses cleanly');
 
   /* ---- story ---- */

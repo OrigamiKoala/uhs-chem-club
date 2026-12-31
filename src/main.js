@@ -16,7 +16,7 @@ import { initPwa } from './pwa-install.js';
 import { sync } from './sync.js';
 import { initAnalytics } from './analytics.js';
 import { beginLoading, afterPaint } from './ui/loading-screen.js';
-import { reelMoving } from './ui/landing-reel.js';
+import { skyDrawn, landingIsUp } from './ui/landing-sky.js';
 import { unreadInboxCount, inboxMetaForQuest } from './npc/inbox-index.js';
 
 /** Guild liveries, keyed by team id. Legacy ids are aliased in session.js. */
@@ -33,13 +33,14 @@ const TEAM_LIVERY = {
 
 async function bootstrapApp() {
   const appContainer = document.getElementById('app');
-  // index.html carries the landing page's words for search engines; the router draws the real screen.
-  appContainer.replaceChildren();
+  // index.html carries the landing page whole, and it is already up on a first visit there: keep it, and load behind it with no plate.
+  const landed = landingIsUp((window.location.hash || '#/').slice(1).split('?')[0] || '/');
+  if (!landed) appContainer.replaceChildren();
 
   // The loading plate is up from the first paint (index.html). Hold it through
   // building the ship and the first route, and make sure it has been drawn
   // before that work blocks the page.
-  const endBootLoading = beginLoading();
+  const endBootLoading = landed ? () => {} : beginLoading();
   await afterPaint();
 
   // Initialize Vercel Analytics
@@ -54,8 +55,8 @@ async function bootstrapApp() {
 
   // Canvas text (bench cards, plaques, the mat's words) is painted once into a texture and kept: a face that is not loaded
   // yet is painted in the browser's fallback and stays that way. A canvas never asks for a font, so ask for them here. The landing
-  // and sign-in pages have no canvas text: there, the video behind them comes first.
-  reelMoving().then(() => {
+  // and sign-in pages have no canvas text: there, the sky behind them comes first.
+  skyDrawn().then(() => {
     for (const f of ['400 16px "Quantico"', '700 16px "Quantico"', '400 16px "JetBrains Mono"', '500 16px "JetBrains Mono"', '700 16px "JetBrains Mono"']) document.fonts?.load(f);
   }).catch(() => { /* no FontFaceSet: the fallback face */ });
 
@@ -147,6 +148,7 @@ async function bootstrapApp() {
       new Promise(resolve => setTimeout(resolve, 4000))
     ]);
   }
+  document.documentElement.classList.add('app-in');
   endBootLoading();
 
   // 4. Fetch Initial Bootstrap Config & User State asynchronously

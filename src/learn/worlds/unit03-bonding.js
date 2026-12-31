@@ -49,7 +49,7 @@ export const UNIT_03 = {
       title: 'Bond Energy',
       line: 'Examine potential energy curves and bond energies.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit03/q3-distance.js')
     },
@@ -76,7 +76,7 @@ export const UNIT_03 = {
       title: 'Molecular Shape',
       line: 'Predict three-dimensional geometries using VSEPR theory.',
       arena: 'bench',
-      stageCount: 11,
+      stageCount: 12,
       status: 'live',
       module: () => import('../quests/unit03/q6-shape.js')
     },

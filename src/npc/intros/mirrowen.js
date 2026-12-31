@@ -53,6 +53,14 @@ export const INTROS = {
       'High tide pushes that toward the low wells. Everybody in Mirrowen fills a kettle from those.'
     ]
   },
+  'q11-measure': {
+    who: 'mirrowen-chemist',
+    event: { kind: 'vat', from: 0x3f8fc0, to: 0x3f8fc0, level: [0.85, 0.08] },
+    tell: [
+      'That was the last of my test solution. I check every canal sample against it, and now I’ve got nothing to check against.',
+      'I can mix up more, but if it’s off by even a little, every well I test tonight comes out wrong.'
+    ]
+  },
   'q7-separate': {
     who: 'mirrowen-chemist',
     event: { kind: 'vat', from: 0x7fb0bd, to: 0x7fb0bd, solid: 0xe8edf0, clear: 0.6 },

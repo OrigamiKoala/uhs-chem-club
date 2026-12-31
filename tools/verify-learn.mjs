@@ -1877,22 +1877,22 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(order.map(p => p.r0).join(), order.map(p => p.r0).slice().sort((a, b) => a - b).join(), 'unit03/q3-distance stage 4 (shortest single bond first)');
       holds(order.every(p => p.order === 1), 'unit03/q3-distance stage 4: all three pairs are single bonds (bond order 1)');
     }
-    // 5. salts, lowest melting point first: the real melting points, the hotplate reaches them, and charge over distance agrees
-    {
-      const t = endOf(4);
-      const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
-      same(graded.join(), graded.slice().sort((a, b) => LATTICES[a].melts - LATTICES[b].melts).join(), 'unit03/q3-distance stage 5 (salts, lowest melting point first)');
-      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 5: charge over distance orders the salts as the real melting points do');
-      const heat = t.fixtures.hp.dials.heat;
-      const melts = graded.map(l => LATTICES[l].melts).sort((x, y) => x - y);
-      if (!(heat.max >= melts[2] + heat.step)) fail('unit03/q3-distance stage 5: the hotplate cannot reach the highest melting point');
-      for (let k = 1; k < 3; k++) if (!(melts[k] - melts[k - 1] > heat.step)) fail('unit03/q3-distance stage 5: two salts melt within one step of the dial');
-    }
-    // 6. four salts never heated: the rail's order is the order of charge over distance
+    // 6. salts, lowest melting point first: the real melting points, the hotplate reaches them, and charge over distance agrees
     {
       const t = endOf(5);
       const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
-      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 6 (weakest attraction first, by charge over distance)');
+      same(graded.join(), graded.slice().sort((a, b) => LATTICES[a].melts - LATTICES[b].melts).join(), 'unit03/q3-distance stage 6 (salts, lowest melting point first)');
+      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 6: charge over distance orders the salts as the real melting points do');
+      const heat = t.fixtures.hp.dials.heat;
+      const melts = graded.map(l => LATTICES[l].melts).sort((x, y) => x - y);
+      if (!(heat.max >= melts[2] + heat.step)) fail('unit03/q3-distance stage 6: the hotplate cannot reach the highest melting point');
+      for (let k = 1; k < 3; k++) if (!(melts[k] - melts[k - 1] > heat.step)) fail('unit03/q3-distance stage 6: two salts melt within one step of the dial');
+    }
+    // 7. four salts never heated: the rail's order is the order of charge over distance
+    {
+      const t = endOf(6);
+      const graded = t.zones.rail.order.map(id => t.pieces[id].props.lattice);
+      same(graded.slice().sort((a, b) => BONDDATA.coulombIndex(a) - BONDDATA.coulombIndex(b)).join(), graded.join(), 'unit03/q3-distance stage 7 (weakest attraction first, by charge over distance)');
     }
   }
 
@@ -2486,53 +2486,53 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       holds(sp[sp.length - 1] > sp[0] * 3, `${q} stage 3: the 3D crowd is not a spread of speeds`);
       near(sp.reduce((a, b) => a + b, 0) / sp.length, G.speeds('N2', 300).mean, G.speeds('N2', 300).mean * 0.06, `${q} stage 3: the 3D crowd does not average the gas's mean speed`);
     }
-    // Stage 4: box pressure against °C extrapolates to absolute zero (−273.15 °C).
-    {
-      const t = done(b1, 3);
-      const v = marker(t, 'zero');
-      near(v, -273.15, 10, `${q} stage 4: the absolute zero marker is off`);
-    }
-    // Stage 5: one temperature, one energy, two speeds.
+    // Stage 5: box pressure against °C extrapolates to absolute zero (−273.15 °C).
     {
       const t = done(b1, 4);
-      const a = GK.cylRead(t, 'ra', 0); const b = GK.cylRead(t, 'rb', 0);
-      near(a.energy, b.energy, 1e-9, `${q} stage 5: the two gases do not share an average kinetic energy`);
-      holds(a.mean > b.mean * 2, `${q} stage 5: helium is not much faster than carbon dioxide`);
-      near(a.T, b.T, 1e-9, `${q} stage 5: the solution leaves the two cylinders at different temperatures`);
+      const v = marker(t, 'zero');
+      near(v, -273.15, 10, `${q} stage 5: the absolute zero marker is off`);
     }
-    // Stage 6: while the piston moves, nothing but the collisions follows the pressure, and half the volume is twice the pressure.
+    // Stage 6: one temperature, one energy, two speeds.
     {
-      const t = start(b1, 5);
+      const t = done(b1, 5);
+      const a = GK.cylRead(t, 'ra', 0); const b = GK.cylRead(t, 'rb', 0);
+      near(a.energy, b.energy, 1e-9, `${q} stage 6: the two gases do not share an average kinetic energy`);
+      holds(a.mean > b.mean * 2, `${q} stage 6: helium is not much faster than carbon dioxide`);
+      near(a.T, b.T, 1e-9, `${q} stage 6: the solution leaves the two cylinders at different temperatures`);
+    }
+    // Stage 7: while the piston moves, nothing but the collisions follows the pressure, and half the volume is twice the pressure.
+    {
+      const t = start(b1, 6);
       const n = props(t, 'rig').volumes.length;
       const r = k => rd(t, 'rig', { volume: k });
       for (let k = 2; k <= n; k++) {
-        near(r(k).P * r(k).V, r(1).P * r(1).V, 1e-6, `${q} stage 6: pressure times volume is not constant`);
-        near(r(k).knocks / r(1).knocks, r(k).P / r(1).P, 1e-9, `${q} stage 6: the collisions counter does not follow the pressure`);
-        near(r(k).mean, r(1).mean, 1e-9, `${q} stage 6: the particles change speed while the piston moves`);
-        near(r(k).T, r(1).T, 1e-9, `${q} stage 6: the temperature changes while the piston moves`);
+        near(r(k).P * r(k).V, r(1).P * r(1).V, 1e-6, `${q} stage 7: pressure times volume is not constant`);
+        near(r(k).knocks / r(1).knocks, r(k).P / r(1).P, 1e-9, `${q} stage 7: the collisions counter does not follow the pressure`);
+        near(r(k).mean, r(1).mean, 1e-9, `${q} stage 7: the particles change speed while the piston moves`);
+        near(r(k).T, r(1).T, 1e-9, `${q} stage 7: the temperature changes while the piston moves`);
       }
-      near(r(2).P / r(1).P, 2, 1e-9, `${q} stage 6: half the volume is not twice the pressure`);
-      holds(props(t, 'rig').volumes[1] * 2 === props(t, 'rig').volumes[0], `${q} stage 6: the second piston setting is not half the first`);
-      same(slotCard(done(b1, 5), 'answer'), 'twice', `${q} stage 6 (the verdict laid)`);
+      near(r(2).P / r(1).P, 2, 1e-9, `${q} stage 7: half the volume is not twice the pressure`);
+      holds(props(t, 'rig').volumes[1] * 2 === props(t, 'rig').volumes[0], `${q} stage 7: the second piston setting is not half the first`);
+      same(slotCard(done(b1, 6), 'answer'), 'twice', `${q} stage 7 (the verdict laid)`);
     }
-    // Stage 7 goes beyond the dial's last setting: the figure comes from pressure x volume.
+    // Stage 8 goes beyond the dial's last setting: the figure comes from pressure x volume.
     {
-      const t7 = start(b1, 6);
+      const t7 = start(b1, 7);
       const a = rd(t7, 'rig', { volume: 1 });
       const real = (a.P * a.V) / 1.5;
-      near(real, 1660, 15, `${q} stage 7: expected pressure at 1.5 L`);
-      holds(Math.min(...props(t7, 'rig').volumes) > 1.5, `${q} stage 7: the dial reaches 1.5 L, so the figure can be read off`);
+      near(real, 1660, 15, `${q} stage 8: expected pressure at 1.5 L`);
+      holds(Math.min(...props(t7, 'rig').volumes) > 1.5, `${q} stage 8: the dial reaches 1.5 L, so the figure can be read off`);
     }
-    // Stage 8 expands nitrogen beyond the dial's last setting (12 L -> 16 L): P2 = 60 kPa.
+    // Stage 9 expands nitrogen beyond the dial's last setting (12 L -> 16 L): P2 = 60 kPa.
     {
-      const t8 = start(b1, 7);
+      const t8 = start(b1, 8);
       const a = rd(t8, 'rig', { volume: 1 });
-      near(a.P, 240, 0.5, `${q} stage 8: starting pressure at 4.0 L`);
+      near(a.P, 240, 0.5, `${q} stage 9: starting pressure at 4.0 L`);
       const real = (a.P * a.V) / b1.EXPAND_BEYOND;
-      near(real, 60, 0.2, `${q} stage 8: expected pressure at 16.0 L`);
-      holds(Math.max(...props(t8, 'rig').volumes) < b1.EXPAND_BEYOND, `${q} stage 8: the dial reaches 16.0 L, so the figure can be read off`);
-      same(b1.STAGES[7].check(b1.stateFor(7, b1.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
-      same(b1.STAGES[7].check(b1.stateFor(7, b1.MISSES[7])).ok, false, `${q} stage 8 (the miss)`);
+      near(real, 60, 0.2, `${q} stage 9: expected pressure at 16.0 L`);
+      holds(Math.max(...props(t8, 'rig').volumes) < b1.EXPAND_BEYOND, `${q} stage 9: the dial reaches 16.0 L, so the figure can be read off`);
+      same(b1.STAGES[8].check(b1.stateFor(8, b1.SOLUTIONS[8])).ok, true, `${q} stage 9 (the solution)`);
+      same(b1.STAGES[8].check(b1.stateFor(8, b1.MISSES[8])).ok, false, `${q} stage 9 (the miss)`);
     }
   }
 
@@ -2981,6 +2981,8 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
   await checkBrinewireQ4({ ok, fail });
   const { checkBrinewireQ6 } = await import('./lib/brinewire-q6-checks.mjs');
   await checkBrinewireQ6({ ok, fail });
+  const { checkApPatch } = await import('./lib/ap-patch-checks.mjs');
+  await checkApPatch(ok, fail);
   const { checkBrinewireQ1 } = await import('./lib/brinewire-q1-checks.mjs');
   await checkBrinewireQ1({ ok, fail });
   const { checkBrinewireQ2 } = await import('./lib/brinewire-q2-checks.mjs');

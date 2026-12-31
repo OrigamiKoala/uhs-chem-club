@@ -133,7 +133,7 @@ console.log('Brinewire teaching standard\n');
       if (/NaN|undefined|Infinity/.test(printed)) { n++; fail(`primer ${id} prints a bad number`); }
     }
   }
-  const stagesWithMath = ['q4-potential:7', 'q5-load:5', 'q5-load:8', 'q6-electrolysis:4'];
+  const stagesWithMath = ['q4-potential:7', 'q5-load:5', 'q5-load:9', 'q6-electrolysis:4'];
   for (const k of stagesWithMath) if (!G.NEEDS[k]) { n++; fail(`${k} uses maths but declares no need`); }
   if (!n) ok(`prerequisite map: ${Object.keys(G.NEEDS).length} stages declare needs and every primer runs`);
 }
@@ -175,7 +175,7 @@ const dynamicKinds = new Set(['cellscene']);
 await import(pathToFileURL(join(root, 'src/learn/table/kits/cell-scene.js')));
 const liveOf = st => {
   const fx = st.table?.fixtures || [];
-  return fx.some(f => dynamicKinds.has(f.kind) || KITS.fixtureHandler(f.kind)?.live);
+  return fx.some(f => dynamicKinds.has(f.kind) || f.props?.live || KITS.fixtureHandler(f.kind)?.live);
 };
 let total = 0; let dynamic = 0; const staticList = [];
 for (const q of quests) q.stages.forEach((st, i) => { total++; if (liveOf(st)) dynamic++; else staticList.push(`${q.id}:${i + 1}`); });
@@ -203,7 +203,7 @@ measured.static = total - dynamic;
     if ((t.pieces || []).some(p => p.kind === 'tag' && (t.zones?.rail || (t.zones?.trays || []).length || (t.zones?.slots || []).length))) return true;
     return false;
   };
-  const converted = ['q1-halves:1', 'q1-halves:3', 'q1-halves:4', 'q1-halves:5', 'q1-halves:6', 'q1-halves:7', 'q2-activity:1', 'q2-activity:2', 'q2-activity:3', 'q2-activity:4', 'q2-activity:5', 'q2-activity:6', 'q2-activity:7', 'q2-activity:8', 'q2-activity:9', 'q3-galvanic:1', 'q3-galvanic:2', 'q3-galvanic:4', 'q3-galvanic:5', 'q3-galvanic:6', 'q3-galvanic:7', 'q4-potential:1', 'q4-potential:3', 'q4-potential:5', 'q5-load:2', 'q5-load:4', 'q5-load:6', 'q5-load:7', 'q6-electrolysis:2', 'q6-electrolysis:6', 'boss-clamp:1', 'boss-clamp:2', 'boss-clamp:4'];
+  const converted = ['q1-halves:1', 'q1-halves:3', 'q1-halves:5', 'q1-halves:6', 'q1-halves:7', 'q1-halves:8', 'q2-activity:1', 'q2-activity:2', 'q2-activity:3', 'q2-activity:4', 'q2-activity:5', 'q2-activity:6', 'q2-activity:7', 'q2-activity:8', 'q2-activity:9', 'q3-galvanic:1', 'q3-galvanic:2', 'q3-galvanic:4', 'q3-galvanic:5', 'q3-galvanic:6', 'q3-galvanic:7', 'q4-potential:1', 'q4-potential:3', 'q4-potential:5', 'q5-load:2', 'q5-load:4', 'q5-load:7', 'q5-load:8', 'q6-electrolysis:2', 'q6-electrolysis:6', 'boss-clamp:1', 'boss-clamp:2', 'boss-clamp:4'];
   let n = 0; let left = 0; const leftList = [];
   for (const q of quests) q.stages.forEach((st, i) => {
     const key = `${q.id}:${i + 1}`;

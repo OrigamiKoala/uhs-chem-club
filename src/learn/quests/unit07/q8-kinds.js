@@ -5,11 +5,13 @@
  *   1  place each 3D vessel on the test plate, run, and sort into synthesis / decomposition / neither -> synthesis, decomposition
  *   2  burn methane inside a 3D glass combustion vessel (CH4 + O2 -> flame -> CO2 + H2O)              -> combustion
  *   3  place each 3D vessel on the test plate, watch the amber H+ move, sort acid-base / not          -> acid-base reaction
- *   4  zinc in copper sulfate: watch the electrons fly from Zn to Cu2+, sort oxidized / reduced       -> oxidation, reduction, redox
- *   5  step-by-step CO2 oxidation-number walkthrough (Steps 1-4), then find S in SO3                  -> oxidation number (neutral)
- *   6  step-by-step NO3- oxidation-number walkthrough (Steps 1-4), then find Mn in MnO4-              -> oxidation number (ion)
- *   7  five reaction cards + clickable Reaction Types panel: label each reaction with all its types   -> multi-classification
- *   8  three unlabelled gas jars, dial-free gas tester (runs all 4 tests at once) + guide             -> gas tests (at the end)
+ *   4  four pairs of solutions: which make a solid                                                    -> precipitation
+ *   5  zinc in copper sulfate: watch the electrons fly from Zn to Cu2+, sort oxidized / reduced       -> oxidation, reduction, redox
+ *   6  step-by-step CO2 oxidation-number walkthrough (Steps 1-4), then find S in SO3                  -> oxidation number (neutral)
+ *   7  step-by-step NO3- oxidation-number walkthrough (Steps 1-4), then find Mn in MnO4-              -> oxidation number (ion)
+ *   8  six reactions in four boxes: single or double replacement, redox or not                         -> replacement
+ *   9  six reaction cards + clickable Reaction Types panel: label each reaction with all its types   -> multi-classification
+ *  10  three unlabelled gas jars, dial-free gas tester (runs all 4 tests at once) + guide             -> gas tests (at the end)
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -20,24 +22,28 @@ import {
   kvessel, windowFixture, oxwalkFixture, burnerFixture, burnerRead, gasrigFixture, rigRead, gjar, rxn, kboardFixture, lookFixture,
   filedKinds, kindsOfCard, equationOf, KINDS, KIND_LABEL
 } from '../../table/kits/pot-kinds.js';
+import { ionPotFixture, mixesRun } from '../../table/kits/pot-ionic.js';
 import { chargeText, pretty } from '../../engine/reactdata.js';
-import { kindsFull, shapeOf, protonTransfer, oxNumbers, gasTest, GAS_TESTS, GAS_TEST_ORDER } from '../../engine/reactdata-kinds.js';
+import { mixOutcome } from '../../engine/reactdata-ionic.js';
+import { kindsFull, shapeOf, protonTransfer, replacementOf, isRedox, oxNumbers, gasTest, GAS_TESTS, GAS_TEST_ORDER } from '../../engine/reactdata-kinds.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bsynthesis\b/i, introducedAt: 1 },
   { term: /\bdecomposition\b/i, introducedAt: 1 },
   { term: /\bcombustion\b/i, introducedAt: 2 },
   { term: /\bacid-base\b/i, introducedAt: 3 },
-  { term: /\boxidi[sz](?:ation|ed|e)\b/i, introducedAt: 4 },
-  { term: /\breduction\b|\breduced\b/i, introducedAt: 4 },
-  { term: /\bredox\b/i, introducedAt: 4 },
-  { term: /\boxidation numbers?\b/i, introducedAt: 5 }
+  { term: /\bprecipitation\b/i, introducedAt: 4 },
+  { term: /\boxidi[sz](?:ation|ed|e)\b/i, introducedAt: 5 },
+  { term: /\breduction\b|\breduced\b/i, introducedAt: 5 },
+  { term: /\bredox\b/i, introducedAt: 5 },
+  { term: /\boxidation numbers?\b/i, introducedAt: 6 },
+  { term: /\b(?:single|double) replacement\b/i, introducedAt: 8 }
 ];
 
-/** The moles of an equation are the stoichiometry bench's. */
-export const BUILDS_ON = ['unit07/q6-stoich'];
+/** The moles of an equation are the stoichiometry bench's; what a precipitate is, the net ionic bench's. */
+export const BUILDS_ON = ['unit07/q6-stoich', 'unit07/q5-ionic'];
 
 export const ROOM = 'foundry';
 
@@ -90,7 +96,20 @@ const S3_TRAYS = [
   { id: 'none', label: 'Not acid-base' }
 ];
 
-// Stage 4: zinc in copper sulfate.
+// Stage 4: four pairs of solutions. Two make a solid; one makes water and stays clear; one does nothing.
+const MIXES = [
+  [{ cat: 'Ba', an: 'Cl' }, { cat: 'Na', an: 'SO4' }],
+  [{ cat: 'H', an: 'Cl' }, { cat: 'K', an: 'OH' }],
+  [{ cat: 'Fe3', an: 'NO3' }, { cat: 'Na', an: 'OH' }],
+  [{ cat: 'Na', an: 'NO3' }, { cat: 'K', an: 'Cl' }]
+];
+const MIX_CARDS = MIXES.map(([a, b], i) => ({ id: `m${i + 1}`, label: `Mixture ${'ABCD'[i]}`, solid: Boolean(mixOutcome(a, b).solid), water: mixOutcome(a, b).water }));
+const MIX_TRAYS = [
+  { id: 'solid', label: 'Precipitation' },
+  { id: 'clear', label: 'Not precipitation' }
+];
+
+// Stage 5: zinc in copper sulfate.
 const S4_EQ = 'Zn + CuSO4 -> ZnSO4 + Cu';
 const S4_PARTS = [
   { id: 'zn', label: '$\\ce{Zn}$', el: 'Zn' },
@@ -98,22 +117,40 @@ const S4_PARTS = [
   { id: 'so4', label: '$\\ce{SO4^{2-}}$', el: 'SO4' }
 ];
 
-// Stages 5 & 6: oxidation numbers (neutral molecule SO3, then charged ion MnO4-).
+// Stages 6 & 7: oxidation numbers (neutral molecule SO3, then charged ion MnO4-).
 const S5_ASKED = { species: 'SO3', charge: 0, element: 'S' };
 const S_NUMBER = oxNumbers(S5_ASKED.species, S5_ASKED.charge)[S5_ASKED.element];
 const S6_ASKED = { species: 'MnO4', charge: -1, element: 'Mn' };
 const MN_NUMBER = oxNumbers(S6_ASKED.species, S6_ASKED.charge)[S6_ASKED.element];
 
-// Stage 7: five reaction cards on the furnace log.
+// Stage 8: six reactions, each a single or a double replacement, each redox or not.
+const SWAPS = [
+  { id: 'wa', name: 'Vessel A', eq: 'Mg + 2 HCl -> MgCl2 + H2' },
+  { id: 'wb', name: 'Vessel B', eq: 'BaCl2 + Na2SO4 -> BaSO4 + 2 NaCl' },
+  { id: 'wc', name: 'Vessel C', eq: 'Fe + CuCl2 -> FeCl2 + Cu' },
+  { id: 'wd', name: 'Vessel D', eq: 'HCl + NaOH -> NaCl + H2O' },
+  { id: 'we', name: 'Vessel E', eq: 'Cl2 + 2 NaBr -> 2 NaCl + Br2' },
+  { id: 'wf', name: 'Vessel F', eq: 'CuCl2 + Na2CO3 -> CuCO3 + 2 NaCl' }
+];
+const SWAP_TRAYS = [
+  { id: 'single-redox', label: 'Single, redox' },
+  { id: 'single-not', label: 'Single, not redox' },
+  { id: 'double-redox', label: 'Double, redox' },
+  { id: 'double-not', label: 'Double, not redox' }
+];
+const swapTray = p => `${replacementOf(eqOf(p.eq))}-${isRedox(eqOf(p.eq)) ? 'redox' : 'not'}`;
+
+// Stage 9: six reaction cards on the furnace log.
 const S7_CARDS = [
   { id: 'zn', eq: 'Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)' },
   { id: 'mg', eq: '2 Mg(s) + O2(g) -> 2 MgO(s)' },
   { id: 'acid', eq: 'HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)' },
   { id: 'lime', eq: 'CaCO3(s) -> CaO(s) + CO2(g)' },
+  { id: 'agbr', eq: 'AgNO3(aq) + KBr(aq) -> AgBr(s) + KNO3(aq)' },
   { id: 'ch4', eq: 'CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(g)' }
 ];
 
-// Stage 8: three unlabelled gases, and a name that matches none.
+// Stage 10: three unlabelled gases, and a name that matches none.
 const S8_SAMPLES = [
   { id: 'ga', name: 'Sample A', gas: 'CO2' },
   { id: 'gb', name: 'Sample B', gas: 'H2' },
@@ -155,7 +192,7 @@ const trayLabel = (trays, id) => trays.find(x => x.id === id)?.label || id;
 const trayZone = (trays, at0, step, size) => trays.map((tr, i) => ({ id: tr.id, label: tr.label, at: { x: at0.x, y: at0.y + i * step }, size, cell: size.cell, cellH: size.cellH }));
 
 /* ------------------------------------------------------------------
-   THE EIGHT STAGES
+   THE TEN STAGES
    ------------------------------------------------------------------ */
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -335,6 +372,65 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
+    const p = ionPotFixture('pot', { x: 45, y: 26 }, { window: true, mixes: MIXES, letters: true });
+    return {
+      id: 's3b-solid',
+      title: 'A Solid Forms',
+      briefing: {
+        speaker: SPEAKER,
+        see: 'precipitate',
+        title: 'Precipitation Reactions',
+        body: 'In a precipitation reaction, two solutions mix and some of their ions lock together into a solid. The solid is called a precipitate.',
+        parts: [
+          {
+            title: 'Another Kind of Change',
+            body: 'In Stage 3, a proton moved from an acid to a base. When two solutions mix, something else can happen instead: ions can leave the water.'
+          },
+          {
+            title: 'Precipitation Reactions',
+            see: 'precipitate',
+            body: 'If a positive ion from one solution and a negative ion from the other lock together into a solid, the reaction is a precipitation reaction. The solid is the precipitate you filtered in Bench 4.'
+          }
+        ]
+      },
+      prompt: 'Which of the four mixtures are precipitation reactions?',
+      widget,
+      table: tbl({
+        pieces: MIX_CARDS.map((m, i) => tag(m.id, m.label, { x: 15 + i * 28, y: 65 })),
+        fixtures: [p.fixture],
+        zones: { slots: p.slots, trays: trayZone(MIX_TRAYS, { x: 107, y: 17.5 }, 29, { w: 34, h: 23, cell: 32, cellH: 11.4 }) }
+      }, 126, 74),
+      hints: [
+        'Use the Mixture dial to choose a pair of solutions, then press Mix.',
+        'Compare the ions still moving in the After flask with any ions packed at the bottom.',
+        'A mixture can react and still stay clear, so look for a solid rather than for any change at all.'
+      ],
+      check(state) {
+        const t = state.table;
+        const where = MIX_CARDS.map(m => ({ m, tray: trayOf(t, m.id) }));
+        if (where.every(w => !w.tray)) return { ok: false, notYet: true, msg: 'Put each mixture in a tray.' };
+        const done = mixesRun(t, 'pot');
+        const unmixed = done.findIndex(x => !x);
+        if (unmixed >= 0) return { ok: false, notYet: true, msg: `${MIX_CARDS[unmixed].label} has not been mixed yet.` };
+        const wrong = where.find(w => w.tray && (w.tray === 'solid') !== w.m.solid);
+        if (wrong) {
+          const saw = wrong.m.solid ? 'ions packed into a solid at the bottom of the flask' : wrong.m.water ? 'new water molecules, and nothing at the bottom of the flask' : 'all of its ions still dissolved';
+          return { ok: false, msg: `${wrong.m.label} ended with ${saw}.` };
+        }
+        const loose = where.find(w => !w.tray);
+        if (loose) return { ok: false, notYet: true, msg: `${loose.m.label} is not in a tray yet.` };
+        return { ok: true };
+      },
+      reward: {
+        log: 'Two of the four mixtures made a solid.',
+        title: 'Precipitation Reaction',
+        body: 'Mixtures A and C made a solid from two clear solutions, so they are precipitation reactions. Mixture B reacted to make water but stayed clear, and nothing in Mixture D reacted.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
     const w = windowFixture('win', { x: 41, y: 24 }, { mode: 'electrons', w: 78, cases: [{ name: 'Zinc strip', eq: S4_EQ }], title: 'Particle view' });
     return {
       id: 's4-electrons',
@@ -393,7 +489,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   (() => {
     const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: $\\ce{CO2}$', w: 98, h: 42 });
     return {
@@ -406,7 +502,7 @@ export const STAGES = [
         parts: [
           {
             title: 'Tracking Shared Electrons',
-            body: 'In Stage 4, electrons moved completely between $\\ce{Zn}$ and $\\ce{Cu^{2+}}$. When atoms share electrons in molecules, oxidation numbers act as a bookkeeping count of those electrons.'
+            body: 'In Stage 5, electrons moved completely between $\\ce{Zn}$ and $\\ce{Cu^{2+}}$. When atoms share electrons in molecules, oxidation numbers act as a bookkeeping count of those electrons.'
           },
           {
             title: 'The Oxygen Rule',
@@ -452,7 +548,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: $\\ce{NO3-}$', w: 98, h: 42 });
     return {
@@ -465,7 +561,7 @@ export const STAGES = [
         parts: [
           {
             title: 'When the Whole Group Carries a Charge',
-            body: 'In Stage 5, the oxidation numbers in neutral $\\ce{SO3}$ summed to $0$. For a charged multi-atom (polyatomic) ion, the oxidation numbers add up to the ion\'s overall charge instead.'
+            body: 'In Stage 6, the oxidation numbers in neutral $\\ce{SO3}$ summed to $0$. For a charged multi-atom (polyatomic) ion, the oxidation numbers add up to the ion\'s overall charge instead.'
           },
           {
             title: 'Walk Through Nitrate First',
@@ -511,26 +607,90 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
-    const rows = S7_CARDS.map((c, i) => ({ card: c.id, x: 32, y: 11 + i * 13.5 }));
-    const board = kboardFixture('board', { x: 32, y: 39 }, { rows, w: 60, h: 72 });
-    const look = lookFixture('look', { x: 88, y: 39 }, { w: 46, h: 72 });
+    const w = windowFixture('win', { x: 41, y: 28 }, { mode: 'pieces', slot: true, w: 78, picture: 35, cases: SWAPS, title: 'Particle view' });
+    return {
+      id: 's6b-swap',
+      title: 'Trading Places',
+      briefing: {
+        speaker: SPEAKER,
+        title: 'Single and Double Replacement',
+        body: 'In a single replacement, one element takes the place of another in a compound. In a double replacement, two compounds swap ions.',
+        parts: [
+          {
+            title: 'Back to the "Neither" Tray',
+            body: 'In Stage 1, zinc and copper sulfate went in the "Neither" tray, because two substances made two others. Many reactions have that shape, and they come in two kinds.'
+          },
+          {
+            title: 'Single Replacement',
+            body: 'In a single replacement, an element on its own takes the place of another element in a compound. Zinc takes the place of copper in $\\ce{Zn + CuSO4 -> ZnSO4 + Cu}$.'
+          },
+          {
+            title: 'Double Replacement',
+            body: 'In a double replacement, two compounds swap ions: $\\ce{AgNO3 + KBr -> AgBr + KNO3}$. Use oxidation numbers to decide whether each reaction is redox.'
+          }
+        ]
+      },
+      prompt: 'Is each reaction a single or a double replacement, and is it also redox?',
+      widget,
+      table: tbl({
+        pieces: SWAPS.map((p, i) => kvessel(p.id, p.name, { x: 13 + i * 22, y: 80 }, { eq: p.eq })),
+        fixtures: [
+          w.fixture,
+          plaqueFixture('rules', 'Oxidation number rules', { x: 41, y: 63 }, ['An element on its own: 0', 'An ion made of one atom: the charge of the ion'], { w: 78 })
+        ],
+        zones: {
+          slots: [w.slot],
+          trays: trayZone(SWAP_TRAYS, { x: 109, y: 12 }, 18.6, { w: 52, h: 12.5, cell: 17, cellH: 12 })
+        }
+      }, 137, 88, { x: 134, y: 84.5 }),
+      hints: [
+        'Place each vessel on the test plate and press Run to see what each side of the reaction holds.',
+        'Look for an element standing on its own, then compare its oxidation number before and after.',
+        'If any element has a different oxidation number after the reaction, electrons moved and the reaction is redox.'
+      ],
+      check(state) {
+        const res = sortCheck(state, SWAPS, SWAP_TRAYS, swapTray, (p, tray, t) => {
+          if (!ranVessel(t, 'win', p.id)) return `${p.name} has not been tested on the plate yet.`;
+          const single = replacementOf(eqOf(p.eq)) === 'single';
+          if (tray.startsWith('single') !== single) return single ? `${p.name} started with an element on its own and ended with a different one on its own.` : `${p.name} started with two compounds and ended with two compounds.`;
+          return `${p.name} is in "${trayLabel(SWAP_TRAYS, tray)}", but that does not match the oxidation numbers before and after.`;
+        });
+        if (res.ok) {
+          const unrun = SWAPS.find(p => !ranVessel(state.table, 'win', p.id));
+          if (unrun) return { ok: false, notYet: true, msg: `Test ${unrun.name} on the plate before submitting.` };
+        }
+        return res;
+      },
+      reward: {
+        log: 'All three single replacements were redox; none of the double replacements were.',
+        title: 'Single and Double Replacement',
+        body: 'In every single replacement, a lone element at 0 became an ion, so electrons moved. In every double replacement, the ions only changed partners and kept their charges, so none of them was redox.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 9 */
+  (() => {
+    const rows = S7_CARDS.map((c, i) => ({ card: c.id, x: 32, y: 8.6 + i * 13.05 }));
+    const board = kboardFixture('board', { x: 32, y: 43 }, { rows, w: 60, h: 82 });
+    const look = lookFixture('look', { x: 88, y: 43 }, { w: 46, h: 82, btnH: 10.6 });
     return {
       id: 's7-sort',
       title: 'The Furnace Log',
       briefing: {
         speaker: SPEAKER,
         title: 'More Than One Type',
-        body: 'You now know five reaction types. Because these types describe different features, a single reaction can belong to more than one type at once.',
+        body: 'You now know six reaction types. Because these types describe different features, a single reaction can belong to more than one type at once.',
         parts: [
           {
-            title: 'Putting All Five Together',
-            body: 'You have seen synthesis, decomposition, combustion, acid-base, and redox reactions. A lone pure element (like $\\ce{O2}$, $\\ce{Mg}$, or $\\ce{Zn}$) has oxidation number $0$, hydrogen is usually $+1$, and any change in oxidation numbers marks a redox reaction.'
+            title: 'Putting All Six Together',
+            body: 'You have seen synthesis, decomposition, combustion, acid-base, precipitation, and redox reactions. A lone pure element (like $\\ce{O2}$, $\\ce{Mg}$, or $\\ce{Zn}$) has oxidation number $0$, hydrogen is usually $+1$, and any change in oxidation numbers marks a redox reaction.'
           },
           {
             title: 'Overlapping Labels',
-            body: 'Because the types test different features (joining, splitting, burning in $\\ce{O2}$, $\\ce{H+}$ transfer, or electron transfer), one reaction can fit several types at once.'
+            body: 'Because the types test different features (joining, splitting, burning in $\\ce{O2}$, $\\ce{H+}$ transfer, a solid forming, or electron transfer), one reaction can fit several types at once.'
           }
         ]
       },
@@ -540,10 +700,10 @@ export const STAGES = [
         pieces: S7_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
         fixtures: [board, look],
         zones: { slots: [] }
-      }, 116, 78, { x: 113, y: 2.5 }),
+      }, 116, 86, { x: 113, y: 2.5 }),
       hints: [
         'Click a reaction type on the right panel, then click every reaction card that fits it.',
-        'Check each equation under all five reaction types: synthesis, decomposition, combustion, acid-base, and redox.',
+        'Check each equation under all six reaction types: synthesis, decomposition, combustion, acid-base, precipitation, and redox.',
         'Test every feature separately, because one equation can satisfy more than one type at the same time.'
       ],
       check(state) {
@@ -555,7 +715,7 @@ export const STAGES = [
           const want = kindsOfCard(c);
           for (const k of KINDS) {
             const has = filed[c.id].has(k);
-            if (want.has(k) && !has) return { ok: false, msg: `${c.label} is missing at least one reaction type. Check it under all five types on the panel.` };
+            if (want.has(k) && !has) return { ok: false, msg: `${c.label} is missing at least one reaction type. Check it under all six types on the panel.` };
             if (!want.has(k) && has) return { ok: false, msg: `${c.label} is labeled ${KIND_LABEL[k]}, which does not match its equation.` };
           }
         }
@@ -569,7 +729,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
     const g = gasrigFixture('rig', { x: 33, y: 17.5 }, { w: 62 });
     return {
@@ -655,7 +815,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Reactions are classified by what changes: synthesis joins substances, decomposition splits them, combustion burns a carbon compound in oxygen, acid-base transfers a proton, and redox transfers electrons. One reaction can belong to several types at once.'
+      body: 'Reactions are classified by what changes: synthesis joins substances, decomposition splits them, combustion burns a carbon compound in oxygen, acid-base transfers a proton, precipitation makes a solid from solutions, and redox transfers electrons. One reaction can belong to several types at once.'
     }
   ]
 };
@@ -672,6 +832,8 @@ const tap = id => ({ flip: id });
 
 const fileVessels = (pots, trayOfPot) => pots.flatMap(p => [put(p.id, 'slot:win.seat'), run('win'), put(p.id, `tray:${trayOfPot(p)}`)]);
 
+const mixAll = MIXES.flatMap((_, i) => [dial('pot', 'mix', i + 1), run('pot')]);
+
 const S8_SOLVE = [
   ...S8_SAMPLES.flatMap(s => [put(s.id, 'slot:rig.seat'), run('rig')]),
   ...S8_SAMPLES.map(s => put(S8_NAMES.find(n => n.gas === s.gas).id, `slot:n${s.id}`))
@@ -683,9 +845,11 @@ export const SOLUTIONS = [
   fileVessels(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]),
   [put('fuel', 'slot:burn.fuel'), run('burn'), put('co2', 'tray:made'), put('water', 'tray:made')],
   fileVessels(S3_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')),
+  [...mixAll, ...MIX_CARDS.map(m => put(m.id, `tray:${m.solid ? 'solid' : 'clear'}`))],
   [run('win'), put('zn', 'slot:gave'), put('cu', 'slot:took')],
   [run('walk'), run('walk'), run('walk'), typed('on', '6')],
   [run('walk'), run('walk'), run('walk'), typed('on', '7')],
+  fileVessels(SWAPS, swapTray),
   lightKinds((c, k) => kindsFull(eqOf(c.eq)).has(k)),
   S8_SOLVE
 ];
@@ -695,10 +859,12 @@ export const MISSES = [
   [...fileVessels(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]).slice(0, 15), put('pf', 'slot:win.seat'), run('win'), put('pf', 'tray:join')],
   [put('fuel', 'slot:burn.fuel'), run('burn'), put('carbon', 'tray:made'), put('water', 'tray:made')],
   [...fileVessels(S3_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')).slice(0, 12), put('pe', 'slot:win.seat'), run('win'), put('pe', 'tray:ring')],
+  [...mixAll, put('m1', 'tray:solid'), put('m2', 'tray:solid'), put('m3', 'tray:solid'), put('m4', 'tray:clear')],
   [run('win'), put('cu', 'slot:gave'), put('zn', 'slot:took')],
   [typed('on', '4')],
   [typed('on', '8')],
-  [dial('look', 'look', 1), tap('mg'), dial('look', 'look', 5), tap('zn')],
+  fileVessels(SWAPS, p => (p.id === 'wd' ? 'double-redox' : swapTray(p))),
+  [dial('look', 'look', 1), tap('mg'), dial('look', 'look', 6), tap('zn')],
   [put(S8_SAMPLES[0].id, 'slot:rig.seat'), run('rig'), put('nH2', 'slot:nga')]
 ];
 
@@ -724,6 +890,6 @@ export function mount(container, ctx) {
 
 /** Values worked from the planner for the verifier's hand-worked checks. */
 export const CHECKS = {
-  S1_POTS, S3_POTS, S4_EQ, S7_CARDS, S8_SAMPLES,
+  S1_POTS, S3_POTS, S4_EQ, S7_CARDS, S8_SAMPLES, MIXES, MIX_CARDS, SWAPS,
   answers: { s: S_NUMBER, mn: MN_NUMBER }
 };

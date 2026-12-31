@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { session } from '../../session.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { introWorld, spotsFor, bossOf } from '../../npc/intros.js';
-import { eyeAt } from '../dissolve.js';
+import { eyeAt } from '../ring.js';
 import { makeKit, buildProp } from './props.js';
 import { coatsOf } from './coats.js';
 import { makeEffect } from './effects.js';

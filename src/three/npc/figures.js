@@ -17,14 +17,26 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { NPC_MODEL_DIR, NPC_STRIDE, npcModel } from '../../npc/models.js';
 import { ClipPlayer } from '../../npc/gait.js';
 import { unpacked } from '../../shared/packed-file.js';
+import { rememberPicture } from '../materials/image-texture.js';
 
 const loader = new GLTFLoader();
 const files = new Map();      // url -> Promise<gltf>
 let manifest = null;
 
 function load(url) {
-  if (!files.has(url)) files.set(url, fetch(url).then(r => (r.ok ? unpacked(r) : Promise.reject(new Error(`${url}: ${r.status}`)))).then(b => loader.parseAsync(b, `${NPC_MODEL_DIR}/`)));
+  if (!files.has(url)) files.set(url, fetch(url).then(r => (r.ok ? unpacked(r) : Promise.reject(new Error(`${url}: ${r.status}`)))).then(b => loader.parseAsync(b, `${NPC_MODEL_DIR}/`)).then(g => { rememberSkins(g, url); return g; }));
   return files.get(url);
+}
+
+/** Where each skin lies in the body's file, so its decoded copy (16 MB of a 2048 picture) is not kept once it is on the graphics card (gpu/shared-textures.js). */
+function rememberSkins({ parser }, url) {
+  if (typeof ImageBitmap !== 'function' || !parser?.associations) return;
+  for (const [t, at] of parser.associations) {
+    if (!t.isTexture || !(t.image instanceof ImageBitmap)) continue;
+    const def = parser.json.textures?.[at.textures], i = def?.source ?? Object.values(def?.extensions || {}).find(e => e?.source !== undefined)?.source, img = parser.json.images?.[i];
+    if (img?.bufferView === undefined) continue;
+    rememberPicture(t.image, `crew/${url.split('/').pop()}/${i}`, () => parser.getDependency('bufferView', img.bufferView).then(bytes => new Blob([bytes], { type: img.mimeType })));
+  }
 }
 
 /** Let go of the bodies fetched so far but those of `keep` (model ids): a world has been taken down. A crew that needs one again fetches it from the browser's own store. */

@@ -67,6 +67,7 @@ export const STAGE_STORY = {
   'q4-solids': { 1: 'Melt samples to tell crystal ice apart from glass.' },
   'q5-crossing': { 1: 'Track where added heat goes while solid ice melts at a steady temperature.' },
   'q6-solution': { 1: 'Measure how much chemical dissolved into each liter of canal water.' },
+  'q11-measure': { 1: 'Read the glassware that every test of the canal water depends on.' },
   'q7-separate': { 1: 'Separate the dissolved chemical back out of the canal water.' },
 
   /* ---- Unit 07 — Kettle (Stoichiometry) ---- */
@@ -76,6 +77,9 @@ export const STAGE_STORY = {
   'q5-ionic': { 1: 'Find which dissolved ions reacted to turn the clear water cloudy yellow.' },
   'q6-stoich': { 1: 'Calculate the most iron that 40 tons of ore can possibly make.' },
   'q8-kinds': { 1: 'Sort the furnace reaction records by what kind of change happened.' },
+  'q12-predict': { 1: 'Work out what each pair of takeover chemicals makes before anyone mixes them.' },
+  'q11-leftover': { 1: 'Find out what is still in the treated rinse water before it reaches the town stream.' },
+  'q10-formula': { 1: 'Work out what the black dust on the ore carts is made of.' },
   'q9-hsab': { 1: 'Separate the mixed dissolved metals out of the water tank.' },
 
   /* ---- Unit 08 — Teeter (Equilibrium) ---- */

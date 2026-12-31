@@ -108,14 +108,14 @@ export function pages() {
   const readme = renderMarkdown(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8')).html;
   return [
     {
-      url: '/topics', title: 'Chemistry Topics: Definitions and Practice Problems', image: '/art/landing-reel.jpg',
+      url: '/topics', title: 'Chemistry Topics: Definitions and Practice Problems', image: '/art/landing-card.jpg',
       description: 'High school and AP Chemistry by topic, from atomic structure and gas laws to equilibrium and organic chemistry, with definitions and practice problems.',
       body: `<h1>Chemistry topics</h1>\n<p>Each page has the definitions for one topic and practice problems with explained answers.</p>\n<ul class="pg-topics">${all.map(t => `<li><h2><a href="${t.url}">${esc(t.name)}</a></h2><p>${math(t.line)}</p></li>`).join('\n')}</ul>`,
       data: [crumbs([['Avalon', '/'], ['Chemistry topics', '/topics']])]
     },
     ...all.map((t, i) => topicPage(t, all[i - 1], all[i + 1])),
     {
-      url: '/about', title: 'Advice for AP Chemistry and Chemistry Olympiads', image: '/art/landing-reel.jpg',
+      url: '/about', title: 'Advice for AP Chemistry and Chemistry Olympiads', image: '/art/landing-card.jpg',
       description: 'About Avalon, with advice and resources for AP Chemistry, chemistry olympiads (USNCO) and Science Bowl: books, past exams, practice and videos.',
       body: `<article class="pg-about">${readme}</article>`,
       data: [crumbs([['Avalon', '/'], ['About', '/about']])]

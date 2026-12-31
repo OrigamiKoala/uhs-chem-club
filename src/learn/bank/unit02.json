@@ -1267,6 +1267,131 @@
       ],
       "answer": "a",
       "explanation": "Added shells put the valence electrons farther away and shield them, so the nucleus pulls on shared electrons less."
+    },
+    {
+      "id": "q9-absorb#ap1",
+      "quest": "q9-absorb",
+      "question": "The cuvette holding an unknown has fingerprints on it, but the standards were measured in clean ones. How does the calculated concentration compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too low only for a dark solution"
+        },
+        {
+          "id": "b",
+          "label": "It is too low"
+        },
+        {
+          "id": "c",
+          "label": "It is not affected"
+        },
+        {
+          "id": "d",
+          "label": "It is too high"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Fingerprints block some light, and the meter counts that as light absorbed by the solution. A higher absorbance reads as a higher concentration."
+    },
+    {
+      "id": "q9-absorb#ap2",
+      "quest": "q9-absorb",
+      "question": "A cuvette is rinsed with water and left wet before an unknown solution is poured in. How does the calculated concentration compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too low"
+        },
+        {
+          "id": "b",
+          "label": "It is not affected"
+        },
+        {
+          "id": "c",
+          "label": "It is too high"
+        },
+        {
+          "id": "d",
+          "label": "It is too high only for a dark solution"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The water left inside dilutes the unknown. Fewer colored particles are in the light's path, so less light is absorbed."
+    },
+    {
+      "id": "q9-absorb#ap3",
+      "quest": "q9-absorb",
+      "question": "Every standard and the unknown are measured at the same wavelength, but one where the solution absorbs weakly. What is the effect?",
+      "options": [
+        {
+          "id": "a",
+          "label": "No concentration can be found"
+        },
+        {
+          "id": "b",
+          "label": "The concentration comes out too high"
+        },
+        {
+          "id": "c",
+          "label": "The concentration can still be found, but less precisely"
+        },
+        {
+          "id": "d",
+          "label": "The concentration comes out too low"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The standards and the unknown are affected alike, so the line still works. It is less steep, so a small error in absorbance becomes a larger error in concentration."
+    },
+    {
+      "id": "q2-photon#ap1",
+      "quest": "q2-photon",
+      "question": "It takes $738\\text{ kJ}$ to remove one electron from each atom in a mole of magnesium gas. What is the longest wavelength of light that can ionize one atom?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$324\\text{ nm}$"
+        },
+        {
+          "id": "b",
+          "label": "$616\\text{ nm}$"
+        },
+        {
+          "id": "c",
+          "label": "$81\\text{ nm}$"
+        },
+        {
+          "id": "d",
+          "label": "$162\\text{ nm}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "One atom needs $\\dfrac{738\\,000}{6.022 \\times 10^{23}} = 1.23 \\times 10^{-18}\\text{ J}$. Then $\\lambda = \\dfrac{hc}{E} = 1.62 \\times 10^{-7}\\text{ m}$, and longer waves carry less energy."
+    },
+    {
+      "id": "q9-absorb#ap4",
+      "quest": "q9-absorb",
+      "question": "A mixture holds dyes X and Y. At $450\\text{ nm}$, X has absorbance $0.60$ and Y $0.50$. At $620\\text{ nm}$, X has $0.40$ and Y $0.00$. Which wavelength should be used to measure X in the mixture?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$450\\text{ nm}$, because both dyes absorb there"
+        },
+        {
+          "id": "b",
+          "label": "$620\\text{ nm}$, because Y absorbs nothing there"
+        },
+        {
+          "id": "c",
+          "label": "Either one gives the same result"
+        },
+        {
+          "id": "d",
+          "label": "$450\\text{ nm}$, because X absorbs most there"
+        }
+      ],
+      "answer": "b",
+      "explanation": "At $450\\text{ nm}$ the meter cannot separate the light absorbed by X from the light absorbed by Y. At $620\\text{ nm}$ all of the absorbance comes from X."
     }
   ],
   "bench": {

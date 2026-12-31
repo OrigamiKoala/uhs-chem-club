@@ -200,7 +200,7 @@ console.log('Verdigris teaching standard\n');
 }
 
 const liveKinds = new Set(['phflask', 'phpour', 'phtransfer']);
-const isLive = st => (st.table?.fixtures || []).some(f => liveKinds.has(f.kind) || REG.fixtureHandler(f.kind)?.live);
+const isLive = st => (st.table?.fixtures || []).some(f => liveKinds.has(f.kind) || f.props?.live || REG.fixtureHandler(f.kind)?.live);
 { // 9
   let total = 0; let dyn = 0;
   for (const q of quests) q.stages.forEach(st => { total++; if (isLive(st)) dyn++; });

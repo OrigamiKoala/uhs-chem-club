@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { solidsOf, TIER_BAND } from './kit.js';
-import { comesAt, standAt } from '../../dissolve.js';
+import { comesAt, standAt } from '../../ring.js';
 import * as POWER from './power.js';
 import * as FRONT from './front.js';
 import * as RAIL from './railway.js';

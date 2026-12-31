@@ -16,9 +16,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NO_FOOT } from './grime.js';
-import { comesAt, standAt, hasRing, plainCopies } from '../dissolve.js';
+import { comesAt, standAt, hasRing, plainCopies } from '../ring.js';
 
-/** Metres from the eye at which the full copy and the plain one are half and half, and how far either side of that they change over (dissolve.js). */
+/** Metres from the eye at which the full copy and the plain one are half and half, and how far either side of that they change over (ring.js). */
 export const NEAR = 28, BAND = 7;
 const SIZE = 40;
 const gap = (r, p) => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));

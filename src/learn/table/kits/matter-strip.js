@@ -19,7 +19,7 @@ import { registerFixture, registerPiece } from './matter-registry.js';
 import { glide, gasAt, slideAt, h01 } from './matter-motion.js';
 import { addTourText } from '../tour.js';
 import {
-  FRONT_CM, SOLVENT_ORDER, SOLVENT_LABEL, SOLVENT_SHORT, DYE_COLOUR, DYE_NAME, INKS, spotCm,
+  FRONT_CM, frontOf, SOLVENT_ORDER, SOLVENT_LABEL, SOLVENT_SHORT, DYE_COLOUR, DYE_NAME, INKS, spotCm,
   MIXTURES, pourThrough, STILL_LIQUIDS, STILL_NAME, STILL_INK, STILL_CUTS, COLUMN_STAGES, stillCuts,
   KB_WATER, WATER_BP, BOIL_AMOUNTS, BOIL_SOLUTES, boilingRise, PLAN_PARTS, PLAN_INK, planSeparation
 } from '../../engine/matterdata-strip.js';
@@ -52,14 +52,14 @@ const dialAt = (state, fid, name) => Math.round(state.fixtures[fid].dials[name].
 const STRIP_K = 2.6; // table units to a centimetre of paper
 
 /** The strip: a slot for the ink, a ruler, one lane of paper per solvent. With more than one solvent, a Solvent dial picks the lane the Run key fills. */
-export function stripFixture(id, at, { solvents = ['water'], title = 'Paper strip', polarNote = false } = {}) {
+export function stripFixture(id, at, { solvents = ['water'], title = 'Paper strip', polarNote = false, dialLabel = 'Solvent' } = {}) {
   const multi = solvents.length > 1;
   const top = contentTop(multi ? 1 : 0);
   const h = r1(top + 5 + 11 * STRIP_K + 8.5);
   const w = 38 + solvents.length * 12 + 8;
   const slotId = `${id}.ink`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
-  const dials = multi ? { solvent: { min: 1, max: solvents.length, step: 1, value: 1, label: 'Solvent', labels: solvents.map(s => SOLVENT_LABEL[s]) } } : {};
+  const dials = multi ? { solvent: { min: 1, max: solvents.length, step: 1, value: 1, label: dialLabel, labels: solvents.map(s => SOLVENT_LABEL[s]) } } : {};
   return {
     fixture: { id, kind: 'strip', label: title, at: { ...at }, size: { w, h }, dials, runLabel: 'Run Strip', props: { backdrop: true, slot: slotId, solvents: [...solvents], ctop: top, noTickLabels: true, polarNote } },
     slot: { id: slotId, label: ' ', at: { x: x0 + 15, y: y0 + top + 12.5 }, size: { w: 24, h: 20 } },
@@ -79,7 +79,7 @@ export function stripRead(state, fid) {
 function runStrip(state, fid) {
   const r = stripRead(state, fid);
   if (!r.item) return { noop: 'Put an ink in the strip first.' };
-  return { stamp: { [r.item.id]: { ran: { ...r.ran, [r.selected]: FRONT_CM } } } };
+  return { stamp: { [r.item.id]: { ran: { ...r.ran, [r.selected]: frontOf(r.selected) } } } };
 }
 
 function paintStrip(ctx, f, state, b) {

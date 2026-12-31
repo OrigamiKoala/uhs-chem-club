@@ -126,7 +126,42 @@ const redoxTransfer = {
   }
 };
 
+/** Six acid molecules in water; `apart` of them let go of their hydrogen ion. The water itself is not drawn. */
+const acidInWater = (apart, kind, alt) => ({
+  dur: 6, alt,
+  paint(ctx, p, clock) {
+    ground(ctx, clock);
+    ctx.strokeStyle = C.steel; ctx.lineWidth = 2; ctx.strokeRect(120, 40, 400, 240);
+    ctx.fillStyle = 'rgba(60,72,80,0.35)'; ctx.fillRect(121, 62, 398, 217);
+    const k = ph(p, 0.2, 0.7);
+    [[180, 110], [310, 100], [440, 115], [190, 220], [320, 225], [445, 215]].forEach(([x, y], i) => {
+      const [jx, jy] = jig(i, clock, 3); const q = i < apart ? k : 0;
+      disc(ctx, x + jx, y + jy, 24, kind === 'Cl' ? '#c9b66a' : '#8f9a5a');
+      text(ctx, kind + (q > 0.9 ? '⁻' : ''), x + jx, y + jy, { size: 17, color: '#14120f', weight: 700 });
+      const hx = lerp(x + 27, x + 58, q) + jx; const hy = lerp(y - 12, y - 36, q) + jy;
+      disc(ctx, hx, hy, 13, '#d8d2c4'); text(ctx, q > 0.9 ? 'H⁺' : 'H', hx, hy, { size: 13, color: '#14120f', weight: 700 });
+    });
+  }
+});
+
+const activitySeries = {
+  dur: 6,
+  alt: 'Metals in order of how readily they lose electrons: magnesium, zinc, iron, copper, silver. Electrons pass from zinc to copper ions further down the list.',
+  paint(ctx, p, clock) {
+    ground(ctx, clock);
+    const M = [['Mg', '#a7a294'], ['Zn', '#8a9aa6'], ['Fe', '#7d766b'], ['Cu', '#b0703a'], ['Ag', '#b0b6bc']]; const X = i => 90 + i * 115;
+    M.forEach(([m, ink], i) => { disc(ctx, X(i), 190, 34, ink); text(ctx, m, X(i), 190, { size: 21, color: '#14120f', weight: 700 }); });
+    const k = ph(p, 0.2, 0.8);
+    text(ctx, '2+', k > 0.95 ? X(1) + 38 : X(3) + 38, 152, { size: 18, color: C.amber, weight: 700 });
+    [0, 1].forEach(i => { const t = Math.max(0, Math.min(1, k * 1.2 - i * 0.2)); electron(ctx, lerp(X(1), X(3), t), 150 - Math.sin(t * Math.PI) * 80 + i * 13, 8); });
+    label(ctx, 'loses electrons most readily', 175, 268, { size: 16 }); label(ctx, 'least readily', X(4) - 10, 268, { size: 16 });
+  }
+};
+
 export const SCENES_REACT = {
+  'strong-acid': acidInWater(6, 'Cl', 'Six hydrogen chloride molecules in water. Every one comes apart into a hydrogen ion and a chloride ion: a strong acid.'),
+  'weak-acid': acidInWater(1, 'F', 'Six hydrogen fluoride molecules in water. One comes apart into ions and five stay whole: a weak acid.'),
+  'activity-series': activitySeries,
   precipitate,
   'limiting-reactant': limitingReactant,
   'hard-soft': hardSoft,

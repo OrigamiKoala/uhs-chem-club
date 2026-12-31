@@ -1,15 +1,16 @@
 /**
  * unit06-states-of-matter.js — Learn world 6: States of Matter.
  *
- * Mirrowen. Seven benches on the matter kit (`table/kits/matter.js`, which extends the heat kit) and The Undertow, a boss encounter:
+ * Mirrowen. Eight benches on the matter kit (`table/kits/matter.js`, which extends the heat kit) and The Undertow, a boss encounter:
  *   1. q1-states    — Three States (CED 3.3)
  *   2. q2-grip      — The Grip Between (CED 3.1)
  *   3. q3-boil      — Liquids and Vapour (CED 3.1, 3.2)
  *   4. q4-solids    — Kinds of Solid (CED 3.2, 3.3)
  *   5. q5-crossing  — The Crossing (CED 6.5)
  *   6. q6-solution  — Taken Into Solution (CED 3.7, 3.8, 3.10, 6.1, 6.4)
- *   7. q7-separate  — Pulling Apart (CED 3.9)
- *   8. boss-undertow — The Undertow (CED 3.1, 3.3, 3.10, 6.5)
+ *   7. q11-measure  — Measuring and Making (CED 3.7, 3.13 and the laboratory practices)
+ *   8. q7-separate  — Pulling Apart (CED 3.9)
+ *   9. boss-undertow — The Undertow (CED 3.1, 3.3, 3.10, 6.5)
  *
  * The spec and the build record are `docs/plans/mirrowen-world.md`.
  */
@@ -40,7 +41,7 @@ export const UNIT_06 = {
       title: 'Intermolecular Forces',
       line: 'What one molecule does to the molecule beside it.',
       arena: 'bench',
-      stageCount: 9,
+      stageCount: 11,
       status: 'live',
       module: () => import('../quests/unit06/q2-grip.js')
     },
@@ -81,11 +82,20 @@ export const UNIT_06 = {
       module: () => import('../quests/unit06/q6-solution.js')
     },
     {
+      id: 'q11-measure',
+      title: 'Measuring and Making',
+      line: 'Read the glass, make the solution, and find what one mistake does.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      module: () => import('../quests/unit06/q11-measure.js')
+    },
+    {
       id: 'q7-separate',
       title: 'Separating Mixtures',
       line: 'Get one thing out of another without changing either.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit06/q7-separate.js')
     },

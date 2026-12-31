@@ -3,7 +3,7 @@
  *
  *   ONE COAT   A yellow boom and a grey stanchion are the same photographed paint under two tints, so they are one material here and the vertices carry the tint.
  *   SQUARES    The plant is cut into squares. Near, a square is drawn as it was built, its rails and flanges from `AT.mid` and its bolts and rungs from `AT.fine`; round
- *              `AT.near` it gives way to a plain copy, pixel by pixel (dissolve.js): few-sided rods, square-edged boxes, nothing thinner than a hand.
+ *              `AT.near` it gives way to a plain copy, pixel by pixel (ring.js): few-sided rods, square-edged boxes, nothing thinner than a hand.
  *   STONE      Columns likewise: jointed and round-edged within `STONE_AT`, one square-edged drum each beyond it.
  *   BENCHES    A bench, the case on it and the lamps over it are some fifteen things; they come in round `AFAR`.
  *   PLATES     So is what is left over and small: name plates, a lamp's housing, a gauge's face.
@@ -14,12 +14,12 @@
  * near copies, whichever is showing (`bake/runtime.js`), so the plain ones cast nothing.
  */
 
-import { comesAt, standAt, hasRing, ringSquare, standSquare } from '../dissolve.js';
+import { comesAt, standAt, hasRing, ringSquare, standSquare } from '../ring.js';
 import * as THREE from 'three';
 import { Pile } from '../scan/pile.js';
 import { ROCKS } from './basalt.js';
 
-// Metres from the eye at which a copy is half there, and how far either side of that it comes in (dissolve.js).
+// Metres from the eye by which a full copy is wanted, and how much sooner it stands: the edge between it and the plain one is at the two together (ring.js).
 const AT = { near: 26, far: 26, mid: 24, fine: 17 }, BAND = { near: 7, far: 7, mid: 6, fine: 5 };
 const STONE_AT = { near: 23, far: 23 }, STONE_BAND = { near: 7, far: 7 }, reachOf = world => (world.t4 ? 1 : 0.6);
 const CELL = 32, SMALL = 20, ROCK = 32, AFAR = 48, GRASS = 62, AFAR_BAND = 10;
@@ -223,7 +223,7 @@ export function sortOutside(world) {
   for (const g of [...world.rooms.values()].flat()) if (g.userData.afar || !g.userData.baked || g.userData.fitted) { const shown = g.visible; g.visible = true; comesAt(g, { at: AFAR, band: AFAR_BAND, side: g.userData.afar ? -1 : 1 }); g.visible = shown; }
 }
 
-/** What is drawn from `p`: by distance over a band (dissolve.js), and what is put away behind rock at once. */
+/** What is drawn from `p`: by distance over a band (ring.js), and what is put away behind rock at once. */
 export function showSquares(world, p) {
   const at = world.mine.volumeAt(p.x, p.z), v = at && at.kind !== 'cutting' ? at : null, sees = v ? world.sees.get(v.id) : null, out = !v || sees.has('out');
   // The sun map round the player is not redrawn from where no sun comes and the quarry is put away.

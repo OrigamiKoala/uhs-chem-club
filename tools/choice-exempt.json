@@ -34,5 +34,17 @@
   {
     "stage": "unit07/q5-ionic#7",
     "why": "the card completes the equation built on the bench"
+  },
+  {
+    "stage": "unit04/q1-knocks#4",
+    "why": "the options are graphs of speeds, not words"
+  },
+  {
+    "stage": "unit09/q8-capacity#3",
+    "why": "one of three answers placed together, so the choice bar cannot hold it"
+  },
+  {
+    "stage": "unit11/q1-watch#7",
+    "why": "the run and the mistake are answered together, so the choice bar cannot hold either"
   }
 ]

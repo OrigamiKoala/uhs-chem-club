@@ -42,8 +42,10 @@ export function wardrobe({ key, picture, metres: metresOf, mean: meanOf }) {
   function wearSkin(mat, name, { box = true, uvMetres = 1, scale = 1, bump = 1, rough = [1, 0], mixing = 0.5, drift = 0.12, streaks = 0, glow = false, shift = null, panels = 0, pitch = 16, soft = 0, upright = false } = {}) {
     if (!mat || mat.userData.skin) return mat;
     const metres = metresOf[name] * scale;
+    if (!(metres > 0)) throw new Error(`${key}: no skin called "${name}" (its size is not listed), so its picture would be stretched to nothing`);
     mat.userData.skin = name;
     mat.userData.skinMean = meanOf[name];
+    mat.userData.skinLay = { box, per: box ? 1 / metres : uvMetres / metres };   // read by tools/blender-stills.mjs
     const { U, share } = sharedUniforms(key, [name, picture(`${name}_c`), picture(`${name}_n`), metres, bump, ...rough, mixing, drift, streaks, uvMetres, ...(shift || []), panels, pitch, ...(soft ? [soft] : [])], () => ({
       c: texture(picture(`${name}_c`)), n: texture(picture(`${name}_n`)),
       per: uniform(box ? 1 / metres : uvMetres / metres), bump: uniform(bump), rk: uniform(rough[0]), rp: uniform(rough[1]),

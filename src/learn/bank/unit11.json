@@ -150,6 +150,56 @@
       ],
       "answer": "a",
       "explanation": "A catalyst lowers Ea by opening a different mechanism while leaving reactant energies, product energies, and $\\Delta H$ unchanged."
+    },
+    {
+      "id": "q1-watch#ap1",
+      "quest": "q1-watch",
+      "question": "Four runs start with $0.10$, $0.20$, $0.30$ and $0.40\\text{ M}$ of a reactant, and their rates are $2.0$, $4.0$, $9.5$ and $8.0$ in the same units. Which run looks wrong, and what could explain it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The $0.30\\text{ M}$ run: its solution was warmer"
+        },
+        {
+          "id": "b",
+          "label": "The $0.30\\text{ M}$ run: its solution was colder"
+        },
+        {
+          "id": "c",
+          "label": "The $0.40\\text{ M}$ run: its solution was warmer"
+        },
+        {
+          "id": "d",
+          "label": "The $0.20\\text{ M}$ run: a catalyst was missing"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The other three rates are in step with concentration, so $0.30\\text{ M}$ should give $6.0$. It ran too fast, and a higher temperature makes a reaction faster."
+    },
+    {
+      "id": "q3-time#ap1",
+      "quest": "q3-time",
+      "question": "A first-order reaction is run again with twice the starting concentration. How does the new line of $\\ln[\\ce{A}]$ against time compare with the first?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It starts higher and is twice as steep"
+        },
+        {
+          "id": "b",
+          "label": "It starts higher and is half as steep"
+        },
+        {
+          "id": "c",
+          "label": "It starts at the same point and is twice as steep"
+        },
+        {
+          "id": "d",
+          "label": "It starts higher and has the same slope"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The slope is $-k$, which does not depend on how much A there is. Doubling $[\\ce{A}]_0$ only raises the start by $\\ln 2$."
     }
   ],
   "bench": {

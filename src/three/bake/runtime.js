@@ -43,7 +43,7 @@ import {
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
-import { comesNear } from '../dissolve.js';
+import { comesNear } from '../ring.js';
 import { expect } from '../arrivals.js';
 import { noteHitchCause } from '../hitch-log.js';
 import { staticMeshes, fixedCasters, isGround, BAKE_SQUARE } from './static-set.js';
@@ -518,7 +518,8 @@ const _eye = new THREE.Vector3();
  * where the device has them, so a shadow edge is a ramp rather than a texel staircase; nearest otherwise.
  */
 function depthTarget(renderer, size) {
-  const rt = new RenderTarget(size, size, { depthBuffer: true });
+  // A target must have a colour, and nothing reads this one: a byte a texel, not four.
+  const rt = new RenderTarget(size, size, { depthBuffer: true, format: THREE.RedFormat });
   rt.depthTexture = new THREE.DepthTexture(size, size);
   rt.depthTexture.compareFunction = THREE.LessEqualCompare;
   let pcf = true;
@@ -536,7 +537,7 @@ const depthMaterials = new WeakMap();
 function depthMaterial(renderer) {
   let m = depthMaterials.get(renderer);
   if (!m) {
-    m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, colorWrite: false });
+    m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, colorWrite: false, blending: THREE.NoBlending });
     m.name = 'bake-sun-depth';
     depthMaterials.set(renderer, m);
   }
@@ -551,7 +552,7 @@ function drawDepth(renderer, scene, casters, rt, cam) {
   const hidden = [];
   // A square put away for its plain copy still stands between the sun and the ground.
   const woken = new Set(); for (const o of keep) if (o.userData.baked && o.parent && !o.parent.visible) woken.add(o.parent);
-  // What is drawn by distance (dissolve.js) casts whether it is drawn or not: its shadow is there before the player is near enough to see it come.
+  // What is drawn by distance (ring.js) casts whether it is drawn or not: its shadow is there before the player is near enough to see it come.
   for (const o of keep) for (let n = o; n; n = n.parent) if (!n.visible && comesNear(n)) woken.add(n);
   for (const g of woken) g.visible = true;
   scene.traverse(o => {

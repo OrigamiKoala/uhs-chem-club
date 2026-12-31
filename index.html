@@ -14,7 +14,7 @@
   <meta property="og:title" content="Avalon: A Video Game to Teach Chemistry">
   <meta property="og:description" content="Learn high school and AP Chemistry by playing a 3D game in your browser, from atoms and gas laws to electrochemistry and organic chemistry.">
   <meta property="og:url" content="https://chem.trscienceclub.org/">
-  <meta property="og:image" content="https://chem.trscienceclub.org/art/landing-reel.jpg">
+  <meta property="og:image" content="https://chem.trscienceclub.org/art/landing-card.jpg">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="720">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,7 +27,7 @@
           "@type": ["VideoGame", "WebApplication"],
           "name": "Avalon",
           "url": "https://chem.trscienceclub.org/",
-          "image": "https://chem.trscienceclub.org/art/landing-reel.jpg",
+          "image": "https://chem.trscienceclub.org/art/landing-card.jpg",
           "description": "A 3D video game that teaches high school and AP Chemistry in the browser.",
           "applicationCategory": "EducationalApplication",
           "operatingSystem": "Any",
@@ -62,22 +62,14 @@
     });
   </script>
   <script>
-    // What stands behind the landing and sign-in pages, asked for before anything else: the opening of the video, which
-    // plays while the rest of it is still arriving, and its first frame, which is up until then. src/ui/landing-reel.js puts them on the page.
+    // The landing page is in this file whole (src/landing/, written in by build/landing-inline.mjs) and is up at once, with no loading
+    // plate: `sky-first`. `sky-on` is any page with the sky behind it. Signed in, these go straight aboard the ship instead.
     (() => {
-      const kept = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+      let token = null; try { token = localStorage.getItem('avalon_session_token'); } catch (e) { /* storage is off */ }
       const [, page] = /^#?\/?(landing|login|register)?(?:\?|$)/.exec(window.location.hash) || [null, null];
-      // Signed in, every one of these but the landing page itself goes straight aboard the ship.
-      if (page === null || (page !== 'landing' && kept('avalon_session_token'))) return;
-      const l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'image'; l.href = '/art/landing-reel.jpg'; l.fetchPriority = 'high';
-      document.head.appendChild(l);
-      if (kept('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
-      const v = document.createElement('video');
-      v.muted = v.defaultMuted = v.loop = v.playsInline = true;
-      v.preload = 'metadata'; // its opening only, so it takes little from the app's own files; the rest once it is on the page
-      v.src = '/art/landing-reel.mp4';
-      window.__landingVideo = v;
+      if (page === null || token) return;
+      document.documentElement.classList.add('sky-on');
+      if (!page || page === 'landing') document.documentElement.classList.add('sky-first');
     })();
   </script>
   <meta name="mobile-web-app-capable" content="yes">
@@ -113,6 +105,7 @@
     }
   </style>
   <noscript><style>.loading-screen,.hud{display:none!important}</style></noscript>
+  <!--LANDING_HEAD-->
   <!--CRYSTAL_WORKER_INLINE-->
   <script>
     // Start the crystal worker in <head> from an in-memory classic Blob (zero HTTP fetch, zero module-loader delay).
@@ -210,6 +203,7 @@
     // Connects the canvas to the in-memory classic Blob worker started in <head> (zero HTTP fetch, zero module delay).
     (() => {
       const box = document.getElementById('loading-screen');
+      if (document.documentElement.classList.contains('sky-first')) box.classList.remove('is-active');
       const canvas = box.querySelector('.loading-crystal');
       const boot = box.querySelector('.loading-crystal-boot');
       const worker = window.__crystalWorker;
@@ -535,7 +529,7 @@
   </aside>
 
   <!-- Main View Container -->
-  <!-- What the landing page says (src/screens/landing.js), for a reader that runs no scripts. main.js clears it before the first screen. -->
+  <!-- The landing page (src/screens/landing.js draws the same). It is used as it stands on a first visit; main.js clears it for any other page. -->
   <main id="app" class="app-viewport">
     <div class="screen-container m-screen m-landing">
       <div class="landing-stage">
@@ -543,10 +537,17 @@
           <h1 class="landing-wordmark">AVALON</h1>
           <p class="landing-tagline">A video game to teach chemistry</p>
         </div>
+        <div class="landing-actions">
+          <a href="#/demo" class="landing-btn landing-btn-secondary">Try Demo</a>
+          <a href="#/register" class="landing-btn landing-btn-primary" id="sign-on-cta">Play</a>
+        </div>
+        <p class="landing-said">Explore the mysteries. Learn chemistry. Dismantle the guardians. Practice what you learn.</p>
+        <span class="landing-cue" aria-hidden="true"></span>
         <noscript><p>Avalon needs JavaScript. Turn it on in your browser's settings to play.</p></noscript>
       </div>
     </div>
   </main>
+  <!--LANDING_BOOT-->
 
   <!-- Notification Toasts -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>

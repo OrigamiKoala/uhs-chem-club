@@ -57,7 +57,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/quicklight.json'), 'utf8'));
 
 /** Colour pass, frustum-culled, at full quality; and what the sun's shadow map redraws when it is not resting. */
-// While a square is in its band both its copies are drawn, and count here (dissolve.js).
+// While the ring's edge crosses a square both its copies are drawn, and count here (ring.js).
 const VIEW_BUDGET = { draws: 425, tris: 2300000, casters: 480 };
 
 let failures = 0;
@@ -235,7 +235,6 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
   delete globalThis.document;
   delete globalThis.window;
   installDomShim({ tier: 'T4' });
-const { undissolved } = await import('../src/three/dissolve.js');
   const THREE = await import('three');
   const { findOverlaps, collectBoxes, findBayIntrusions } = await import('./lib/overlap.mjs');
   const SHAPE = await import('./lib/world-shape-checks.mjs');
@@ -308,7 +307,6 @@ const { undissolved } = await import('../src/three/dissolve.js');
       const lit = new Set();
       const opaqueNoDepth = new Set();
       const basic = new Set();
-      undissolved(); // what stands half there wears a twin of its material (dissolve.js)
       built.scene.traverse(o => {
         if (!o.isMesh) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {

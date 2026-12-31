@@ -90,12 +90,13 @@ export async function playTourDemo(canvas, demo) {
  * A demo made from a real stage: its table, and its scripted solution played as a student would play it (pieces dragged to where they go,
  * keys pressed, an answer tapped). `max` keeps the first few actions and the last, so a long run is shown by its start.
  */
-export async function stageDemo(load, index, { max = 4, gap = 1.6 } = {}) {
+/** `keep` leaves out actions that are answers, not the use of the tool. */
+export async function stageDemo(load, index, { max = 4, gap = 1.6, keep = null } = {}) {
   const [MODEL, LAYOUT, mod, KITS] = await Promise.all([import('./model.js'), import('./layout.js'), load(), import('./kits/index.js')]);
   const stage = mod.STAGES[index];
   const table = MODEL.createTable(stage.table, stage.title);
   const kit = KITS.getKit(table.kit);
-  let actions = (mod.SOLUTIONS?.[index] || []).slice();
+  let actions = (mod.SOLUTIONS?.[index] || []).filter(a => !keep || keep(a));
   if (actions.length > max) actions = [...actions.slice(0, max - 1), actions[actions.length - 1]];
   const where = to => {
     const [kind, id] = String(to).split(':');

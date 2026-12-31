@@ -73,6 +73,15 @@ export default async function check(q9, { D, TABLE, near, same, holds, rig }) {
     const worked = mathText(q9.STAGES[5].briefing.worked);
     holds(!worked.includes('5.0') && !worked.includes('0.125'), 'unit02/q9-absorb stage 6: the worked case carries the sealed sample\'s own numbers');
   }
+  // Stages 7 and 8, by hand: at 700 nm copper is 0.2 exp(-0.5 (70/90)^2) = 0.148 and permanganate 0.4 exp(-0.5 (175/45)^2) = 0.0002; 6.0 mmol/L in 125 mL, not 100 mL, is 4.8 mmol/L, 0.120.
+  {
+    const { PAIR, STANDARD_FAULTS } = q9.CHECKS;
+    const cu = PAIR.nm.map(n => D.planAbsorb('cuso4', n, 1, PAIR.cu)); const mn = PAIR.nm.map(n => D.planAbsorb('kmno4', n, 1, PAIR.mn));
+    near(cu[4], 0.148, 0.001, 'unit02/q9-absorb stage 7 (copper at 700 nm)');
+    same(PAIR.nm.filter((_, i) => mn[i] < 0.001 && cu[i] > 0.05), [700], 'unit02/q9-absorb stage 7 (the one wavelength only copper absorbs)');
+    same(STANDARD_FAULTS.map(f => (f.A < 0.15 ? 'low' : 'high')), ['high', 'low', 'high'], 'unit02/q9-absorb stage 8 (which way each mistake moves the point)');
+    near(STANDARD_FAULTS[1].A, 0.12, 1e-6, 'unit02/q9-absorb stage 8 (4.8 mmol/L)');
+  }
   // Permanganate takes in near 525 nm, as measured.
   {
     const pm = [450, 500, 525, 550, 600].map(n => D.planAbsorb('kmno4', n, 1, 0.001));

@@ -18,7 +18,7 @@ import { noise127 } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { THORNMERE_SUN } from './atmosphere.js';
 import { listed, close } from './cull.js';
-import { dissolveAt, inBand } from '../dissolve.js';
+import { cutList, copiesAt } from '../ring.js';
 import { growSnag, SNAGS } from './burnt.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -196,21 +196,18 @@ export function loadLeaves() {
 }
 
 /**
- * How wide (a share of `full`) the ring is in which a tree's lighter copy and its full one are both drawn, mixed (dissolve.js), so that no tree
- * is seen to change; and how far a crown reaches to each side, a share of its height.
+ * The full copy is drawn to this share beyond `full`, the lighter one from there (ring.js); and how far a crown reaches to each side, a share of its height.
  */
-const RING = 0.1, CROWN = 0.3;
+const RING = 0.1, CROWN = 0.3, ALONE = [[0], [1]];
 /** Metres: within `CASTS` a tree is drawn wherever the player looks (its shadow may fall into the view); beyond `FULL` its lighter copy stands for it. */
 const CASTS = 85, FULL = 105;
 
 export class Forest {
   /** `mats`: { wood } (the bark, vertex coloured), `burnt` the wood of the struck ones; `own` keeps what is made for disposal; `cast` whether near ones throw shadows. */
   constructor({ wood, woodFar = wood, burnt = wood, own = x => x, cast = false, aniso = 4, onTexture = null, full = FULL }) {
-    this.full = full;
+    this.full = full; this.edge = full * (1 + RING);
     this.own = own; this.cast = cast; this.grown = new Map(); this.trees = new Map(); this.stands = []; this.lists = null;
     this.mats = { wood, woodFar, burnt, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
-    const ring = side => m => own(dissolveAt(m, { at: full, band: full * RING, side }));
-    if (full > 0) this.mixed = [1, -1].map(side => Object.fromEntries(Object.entries(this.mats).map(([k, m]) => [k, ring(side)(m)])));
     this.waiting = { leaf: [], limbs: [], beard: [] };
     if (typeof document === 'undefined') return;
     const hang = () => {
@@ -260,18 +257,17 @@ export class Forest {
     for (const [kind, trees] of this.trees) {
       // A stand's group may itself be placed somewhere (an outline stands at its region): its trees are put into the world's frame once.
       for (const t of trees) { t.g.updateWorldMatrix(true, false); const M = new THREE.Matrix4().multiplyMatrices(t.g.matrixWorld, new THREE.Matrix4().fromArray(t.m)), c = V(t.x, t.y, t.z).applyMatrix4(t.g.matrixWorld); t.m = M.toArray(); t.x = c.x; t.y = c.y; t.z = c.z; }
-      // The near and the far copy, each alone; then the two as they are drawn in the ring where they are mixed.
-      const lods = [[false], [true], [false, 0], [true, 1]].map(([far, mix]) => {
+      // The near and the far copy: a tree on the edge between them is on both lists, and each is cut there (ring.js).
+      const lods = [false, true].map(far => {
         if (far && this.trees.has(FAR_AS[kind])) return [];
         if (far ? kind === 'giant' : this.full <= 0 && kind !== 'giant') return [];
-        if (mix !== undefined && (kind === 'giant' || !this.mixed)) return [];
-        const mats = mix === undefined ? this.mats : this.mixed[mix];
-        const t = this.tree(kind, far), parts = [];
+        const { mats } = this, t = this.tree(kind, far), parts = [];
         for (const [geo, mat, part] of [[t.wood, KINDS[kind].burnt ? mats.burnt : far ? mats.woodFar : mats.wood, null], [t.leaf, t.alive ? mats.leaf : mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, mats.beard, 'beard']]) {
           if (!geo) continue;
           const mesh = listed(new THREE.InstancedMesh(geo, mat, far ? trees.length + Object.keys(FAR_AS).filter(k => FAR_AS[k] === kind).reduce((n, k) => n + (this.trees.get(k)?.length || 0), 0) : trees.length));
-          mesh.name = `${kind}-${part || 'wood'}${far ? '-far' : ''}${mix === undefined ? '' : '-mix'}`; mesh.castShadow = this.cast && !far; mesh.receiveShadow = false;
-          Object.assign(mesh.userData, { phys: 'ambient', onMap: !part, noMerge: true, noWeather: true, noBake: true, part, mixedFar: mix === 1 });
+          mesh.name = `${kind}-${part || 'wood'}${far ? '-far' : ''}`; mesh.castShadow = this.cast && !far; mesh.receiveShadow = false;
+          Object.assign(mesh.userData, { phys: 'ambient', onMap: !part, noMerge: true, noWeather: true, noBake: true, part });
+          if (kind !== 'giant' && this.full > 0) cutList(mesh, far ? this.edge : 0, far ? Infinity : this.edge);
           // Leaves last: a picture with holes in it hides nothing until it has been worked out, so what is solid goes first.
           mesh.renderOrder = part ? 3 : 1;
           parts.push(mesh); all.add(mesh);
@@ -299,22 +295,22 @@ export class Forest {
     const guest = new Map();
     // Those with guests last: by then it is known which of the guests stand far off.
     for (const L of [...this.lists].sort((a, b) => Boolean(a.guests) - Boolean(b.guests))) {
-      const { trees, lods, kind } = L, n = [0, 0, 0, 0], away = [[], []];
+      const { trees, lods, kind } = L, n = [0, 0], away = [];
       // Nearest first: what a near crown covers of a far one then costs nothing.
       for (const t of trees) t.d = Math.hypot(t.x - x, t.z - z);
       trees.sort((a, b) => a.d - b.d);
       for (const t of trees) {
         if (!up.get(t.g)) continue;
-        const d = t.d, is = kind === 'giant' ? 0 : this.full <= 0 ? 1 : inBand(d, t.w || 0, this.full, this.full * RING);
+        const d = t.d, on = kind === 'giant' ? ALONE[0] : this.full <= 0 ? ALONE[1] : copiesAt(d, t.w || 0, this.edge);
         if (d > (this.cast ? CASTS : 0) && !sight.sees(t.x, t.y, t.z, t.r)) continue;
-        for (const l of is === 2 ? [2, 3] : [is]) {
-          if (l % 2 && t.far) { away[l >> 1].push(t.far); continue; }
+        for (const l of on) {
+          if (l && t.far) { away.push(t.far); continue; }
           for (const mesh of lods[l]) mesh.instanceMatrix.array.set(t.m, n[l] * 16);
           n[l]++;
         }
       }
       guest.set(L, away);
-      for (const G of L.guests || []) for (const l of [1, 3]) for (const m of guest.get(G)[l >> 1]) { for (const mesh of lods[l]) mesh.instanceMatrix.array.set(m, n[l] * 16); n[l]++; }
+      for (const G of L.guests || []) for (const m of guest.get(G)) { for (const mesh of lods[1]) mesh.instanceMatrix.array.set(m, n[1] * 16); n[1]++; }
       lods.forEach((parts, l) => { for (const mesh of parts) close(mesh, mesh.userData.part && !this.mats[mesh.userData.part].map ? 0 : n[l]); });
     }
   }

@@ -266,7 +266,7 @@ async function world(key) {
     if (jump > 0.05) fail(`${key}/${q}: put right in one jump ${label}`);
     session.learn = {};
   };
-  const { eyeAt: eye } = await import('../src/three/dissolve.js');
+  const { eyeAt: eye } = await import('../src/three/ring.js');
   solve(w.mystery, 'at 3D On');
 
   const { placeForWorld } = await import('../src/pixel/places.js');

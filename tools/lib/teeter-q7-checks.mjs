@@ -122,25 +122,25 @@ export async function checkTeeterQ7(ok, bad) {
   rejects(4, [{ setDial: { fixture: 'pick', dial: 'value', value: 1 } }], 'AgCl (the ranking by Ksp)');
   rejects(4, [{ setDial: { fixture: 'pick', dial: 'value', value: 3 } }], 'the same');
 
-  // Stage 6: BaSO4 with a sulfate-added dial and three cards.
-  const t6 = run(5, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }]).table;
+  // Stage 7: BaSO4 with a sulfate-added dial and three cards.
+  const t6 = run(6, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }]).table;
   const w2 = K.beakerRead(t6, 'b');
-  near(w2.dissolved, 1.1e-9, 1e-3, 'stage 6 beaker with 0.10 mol/L sulfate');
-  near(w2.an, 0.10, 1e-3, 'stage 6 beaker sulfate meter');
-  rejects(5, [{ place: { piece: 'solid', to: 'slot:ans' } }], 'without turning the sulfate dial');
-  accepts(5, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }, { place: { piece: 'solid', to: 'slot:ans' } }], 'some BaSO₄ comes out as solid');
-  rejects(5, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }, { place: { piece: 'more', to: 'slot:ans' } }], 'more BaSO₄ dissolves');
+  near(w2.dissolved, 1.1e-9, 1e-3, 'stage 7 beaker with 0.10 mol/L sulfate');
+  near(w2.an, 0.10, 1e-3, 'stage 7 beaker sulfate meter');
+  rejects(6, [{ place: { piece: 'solid', to: 'slot:ans' } }], 'without turning the sulfate dial');
+  accepts(6, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }, { place: { piece: 'solid', to: 'slot:ans' } }], 'some BaSO₄ comes out as solid');
+  rejects(6, [{ setDial: { fixture: 'b', dial: 'c', value: 3 } }, { place: { piece: 'more', to: 'slot:ans' } }], 'more BaSO₄ dissolves');
 
-  // Stage 7: three mixtures.
-  const t7 = run(6, []).table;
+  // Stage 8: three mixtures.
+  const t7 = run(7, []).table;
   const q7 = [1, 2, 3].map(i => K.beakerRead(t7, `m${i}`));
-  near(q7[0].Q, 5.0e-9, 1e-6, 'stage 7 Mix 1 Q');
-  near(q7[1].Q, 3.2e-8, 1e-6, 'stage 7 Mix 2 Q');
-  near(q7[2].Q, 9.0e-9, 1e-6, 'stage 7 Mix 3 Q');
-  is(q7.every(r => r.solid === 0), 'stage 7: no mixture starts with solid');
-  accepts(6, [{ setDial: { fixture: 'pick', dial: 'value', value: 2 } }], 'Mix 2');
-  rejects(6, [{ setDial: { fixture: 'pick', dial: 'value', value: 1 } }], 'Mix 1 (the biggest [Pb²⁺])');
-  rejects(6, [{ setDial: { fixture: 'pick', dial: 'value', value: 3 } }], 'Mix 3 (just under Ksp)');
+  near(q7[0].Q, 5.0e-9, 1e-6, 'stage 8 Mix 1 Q');
+  near(q7[1].Q, 3.2e-8, 1e-6, 'stage 8 Mix 2 Q');
+  near(q7[2].Q, 9.0e-9, 1e-6, 'stage 8 Mix 3 Q');
+  is(q7.every(r => r.solid === 0), 'stage 8: no mixture starts with solid');
+  accepts(7, [{ setDial: { fixture: 'pick', dial: 'value', value: 2 } }], 'Mix 2');
+  rejects(7, [{ setDial: { fixture: 'pick', dial: 'value', value: 1 } }], 'Mix 1 (the biggest [Pb²⁺])');
+  rejects(7, [{ setDial: { fixture: 'pick', dial: 'value', value: 3 } }], 'Mix 3 (just under Ksp)');
 
   // Every scripted solution passes its own check and every scripted miss is refused, with a reason.
   Q7.STAGES.forEach((st, i) => {

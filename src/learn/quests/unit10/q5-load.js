@@ -10,9 +10,9 @@
  *   3  the balance point: Sn²⁺/Pb²⁺ ratio matches K = 2.5                                            -> reaction quotient, Q
  *   4  more zinc ions in the zinc beaker: the voltage falls                                          (9.10.A.1)
  *   5  typed: the voltage of a zinc–copper cell with 1.0 M and 0.0010 M ions                         -> Nernst equation
- *   6  rank three prepared zinc–copper cells by voltage
- *   7  a copper cell with a 1.0 M and a 0.010 M beaker: which electrode do electrons leave           -> concentration cell
- *   8  typed: the voltage of a silver concentration cell (0.010 M vs 1.0 M Ag⁺)
+ *   7  rank three prepared zinc–copper cells by voltage
+ *   8  a copper cell with a 1.0 M and a 0.010 M beaker: which electrode do electrons leave           -> concentration cell
+ *   9  typed: the voltage of a silver concentration cell (0.010 M vs 1.0 M Ag⁺)
  *
  * THE WRONG MODEL IS ON THE TABLE. The tin and lead cell stops while its tin window holds 72 dots and its lead window 28: the reaction
  * ran down to a balance and both ions are still there. A dead cell is not an empty cell.
@@ -31,14 +31,16 @@ import { LOAD, CONC_STEPS, loadAt, balanceOf, readAt, concCellRead, concLabel, m
 import { attachScenes } from '../../table/kits/cell-attach.js';
 import { attachCloseUps } from '../../table/kits/cell-close.js';
 import { pairFixture } from '../../table/kits/cell-pair.js';
+import { matterTable, tag } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\breaction quotient\b/i, introducedAt: 3 },
   { term: /\bQ\b/, introducedAt: 3 },
   { term: /\bNernst\b/, introducedAt: 5 },
-  { term: /\bconcentration cells?\b/i, introducedAt: 7 }
+  { term: /\bconcentration cells?\b/i, introducedAt: 8 }
 ];
 
 /** Built quests whose words this bench uses (E° and K are theirs). */
@@ -64,13 +66,13 @@ const TL = { anode: 'sn', cathode: 'pb' };
 const END = () => loadAt(TL.cathode, TL.anode, START, LOAD.maxTick);
 /** Stage 5: the zinc–copper cell with 1.0 M zinc ions and 0.0010 M copper ions. */
 const S5_CELL = { aC: 1, cC: 0.001 };
-/** Stage 6: the copper concentration cell. */
+/** Stage 7: the copper concentration cell. */
 const S6_CC = { metal: 'cu', cLeft: 1, cRight: 0.01 };
-/** Stage 7: three prepared zinc–copper cells: [fixture, card, name, zinc concentration, copper concentration]. */
+/** Stage 8: three prepared zinc–copper cells: [fixture, card, name, zinc concentration, copper concentration]. */
 const S7_CELLS = [['fa', 'ta', 'Cell A', 1, 1], ['fb', 'tb', 'Cell B', 1, 0.01], ['fc', 'tc', 'Cell C', 0.01, 1]];
 const S7_V = c => readAt('cu', 'zn', c[3], c[4]);
 const S7_WANT = [...S7_CELLS].sort((p, q) => S7_V(p) - S7_V(q));
-/** Stage 8: the silver concentration cell. */
+/** Stage 9: the silver concentration cell. */
 const S8_CC = { metal: 'ag', cLeft: 0.01, cRight: 1.0 };
 const TOL_V = 0.012 + 1e-9;
 const TOL_CC = 0.008 + 1e-9;
@@ -84,6 +86,9 @@ const times = (n, f) => Array.from({ length: n }, f);
 const PRESSES = LOAD.maxTick / LOAD.perPress;
 
 const readsOf = t => readRead({ fixtures: t.fixtures }, 'rig');
+
+/** Stage 6: sulfide leaves 1.0e-6 M of one ion: E = 1.10 ∓ (0.0592 / 2)(6) = 0.92 V or 1.28 V. */
+export const SULFIDE = [{ name: 'Copper beaker', M: 'Cu', E: 1.1 - 0.0296 * 6 }, { name: 'Zinc beaker', M: 'Zn', E: 1.1 + 0.0296 * 6 }];
 
 /* ---------------------------------------------------------------- stages */
 
@@ -99,7 +104,7 @@ export const STAGES = [
       parts: [
         {
           title: 'A Cell with a Small K',
-          body: 'In Bench 4 Stage 7, zinc–silver had $E^\\circ = 1.56\\text{ V}$ and a huge $K \\approx 10^{53}$. A tin–lead cell has only $E^\\circ = 0.012\\text{ V}$, giving a small $K = 2.5$.'
+          body: 'In Bench 4 Stage 8, zinc–silver had $E^\\circ = 1.56\\text{ V}$ and a huge $K \\approx 10^{53}$. A tin–lead cell has only $E^\\circ = 0.012\\text{ V}$, giving a small $K = 2.5$.'
         },
         {
           title: 'Predict the Stopping Point',
@@ -394,6 +399,50 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   {
+    id: 's6-solid', title: 'A Solid Forms in One Beaker',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Sulfide ions, $\\ce{S^2-}$, form a solid with both $\\ce{Cu^2+}$ and $\\ce{Zn^2+}$. Added to one beaker, they take almost all of its metal ions out of solution.',
+      parts: [
+        { title: 'Ions Taken Out', body: 'You saw that the voltage depends on the ion concentrations. Now sodium sulfide is added to one beaker. $\\ce{S^2-}$ joins the metal ions there into a solid, so few of them stay dissolved.' },
+        { title: 'Same Cell, Two Tests', body: 'The zinc electrode loses electrons and the copper electrode gives them to $\\ce{Cu^2+}$. Predict what happens to the voltage when the solid forms in each beaker, then test it.' }
+      ]
+    },
+    prompt: 'How does the voltage change when the solid forms in each beaker?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 90 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: [['up', 'Rises'], ['same', 'No change'], ['down', 'Falls']].map(([id, w], i) => tag(id, w, { x: 24 + i * 30, y: 82 })),
+      fixtures: [traceFixture('cell', { x: 53, y: 36 }, {
+        title: 'Zinc and copper cell, 1.0 M ions', dialLabel: 'Add sulfide to the', runLabel: 'Add Sulfide', w: 100, h: 68, view: 34,
+        x: { min: 0, max: 10, step: 5, label: 'Time (min)' }, y: { min: 0.8, max: 1.4, step: 0.2, label: 'Voltage (V)' },
+        runs: SULFIDE.map(s => ({ name: s.name, tag: '', alone: true, pts: [[0, 1.1], [3, 1.1], ...sample(v => s.E + (1.1 - s.E) * Math.exp(-1.2 * (v - 3)), 3, 10, 40)], before: [[`${s.M}^2+`, 5, 'aq'], ['S^2-', 4, 'aq']], after: [[`${s.M}^2+`, 1, 'aq'], [`${s.M}S`, 4, 's']] })),
+        gate: { slots: ['cu', 'zn'] }, gateMsg: 'Predict both changes first, then add the sulfide.'
+      })],
+      zones: { slots: [['cu', 'Solid in copper beaker', 16], ['zn', 'Solid in zinc beaker', 42]].map(([id, label, y]) => ({ id, label, at: { x: 125, y }, size: { w: 32, h: 13 } })) }
+    }),
+    hints: [
+      'For each beaker, ask whether its metal ions are used up or made as the cell runs.',
+      'Write $Q$ for the cell reaction and see whether losing that ion makes $Q$ larger or smaller.',
+      'Fewer ions of a reactant hold the reaction back, and fewer ions of a product help it along.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (!at('cu') || !at('zn')) return { ok: false, notYet: true, msg: 'Predict the change for both beakers.' };
+      if (!traceRead(t, 'cell').all) return { ok: false, notYet: true, msg: 'Add sulfide to each beaker to test your prediction.' };
+      if (at('cu') !== 'down') return { ok: false, msg: `With the solid in the copper beaker, the voltage went from 1.10 V to ${SULFIDE[0].E.toFixed(2)} V.` };
+      if (at('zn') !== 'up') return { ok: false, msg: `With the solid in the zinc beaker, the voltage went from 1.10 V to ${SULFIDE[1].E.toFixed(2)} V.` };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Taking out $\\ce{Cu^2+}$ lowered the voltage; taking out $\\ce{Zn^2+}$ raised it.',
+      title: 'Reactant or Product?',
+      body: '$\\ce{Cu^2+}$ is a reactant in this cell, so losing it made $Q$ larger and the voltage fell. $\\ce{Zn^2+}$ is a product, so losing it made $Q$ smaller and the voltage rose.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
     id: 's7-rank',
     title: 'Three Prepared Cells',
     briefing: {
@@ -446,7 +495,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's5-copper',
     title: 'Two Copper Beakers',
@@ -500,7 +549,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   {
     id: 's8-conc-calc',
     title: 'Calculating a Concentration Cell',
@@ -518,11 +567,11 @@ export const STAGES = [
       ],
       body: 'Use the Nernst equation with $E^\\circ = 0\\text{ V}$ and the dilute concentration on top for $Q$. Check the silver half-reaction to find $n$.',
       worked: {
-        find: 'the voltage of Stage 7\'s copper concentration cell (0.010 M vs 1.0 M $\\ce{Cu^{2+}}$)',
+        find: 'the voltage of Stage 8\'s copper concentration cell (0.010 M vs 1.0 M $\\ce{Cu^{2+}}$)',
         key: [['E^\\circ', '0 V for the same metal on both sides'], ['n', 'electrons in the metal\'s half-reaction'], ['Q', 'dilute concentration over concentrated concentration']],
         steps: [
           { tex: 'Q = \\frac{\\hl{0.010}}{\\hl{1.0}} = 0.010 \\;\\Rightarrow\\; \\log Q = \\hl{-2}', say: 'Put the dilute beaker on top, then take the base-ten log.' },
-          { tex: 'E = 0 - \\frac{0.0592}{\\hl{2}}(\\hl{-2}) = \\hl{0.059\\text{ V}}', say: 'Copper takes $n = 2$ electrons, giving 0.059 V (matching Stage 7).' }
+          { tex: 'E = 0 - \\frac{0.0592}{\\hl{2}}(\\hl{-2}) = \\hl{0.059\\text{ V}}', say: 'Copper takes $n = 2$ electrons, giving 0.059 V (matching Stage 8).' }
         ]
       }
     },
@@ -572,11 +621,11 @@ export const STAGES = [
 ];
 
 attachScenes(STAGES, {
-  skip: [1, 2, 3, 5, 6], demos: { 0: 'sn-pb-running' },
+  skip: [1, 2, 3, 5, 6, 7], demos: { 0: 'sn-pb-running' },
   own: {
     0: { rect: { x: 80, y: 72, w: 154, h: 60 } },
     4: { rect: { x: 81, y: 84, w: 156, h: 34 } },
-    7: { rect: { x: 81, y: 84, w: 156, h: 34 } }
+    8: { rect: { x: 81, y: 84, w: 156, h: 34 } }
   }
 });
 
@@ -585,12 +634,15 @@ export const DEBRIEF = {
   body: 'A cell does not run out of ions; it runs down to equilibrium. Voltage hits zero when $Q$ reaches $K$ with both ions still present, and stays higher the farther $Q$ is from $K$.'
 };
 
+const addBoth = [1, 2].flatMap(v => [{ setDial: { fixture: 'cell', dial: 'pick', value: v } }, { run: 'cell' }]);
+
 export const SOLUTIONS = [
   [put('both', 'slot:guess')],
   [...times(PRESSES, () => run('load')), put('both', 'slot:ans')],
   [put('eq', 'slot:reason')],
   [run('rig'), dial('rig', 'a', 2), run('rig'), put('falls', 'slot:ans')],
   [typed('v', fmt(readAt('cu', 'zn', S5_CELL.aC, S5_CELL.cC), 2))],
+  [...[['down', 'cu'], ['up', 'zn']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), ...addBoth],
   [...S7_WANT.map((c, i) => put(c[1], `rail:${i}`)), ...S7_CELLS.map(c => run(c[0]))],
   [run('cc'), put('dilute', 'slot:ans')],
   [typed('v', fmt(concCellRead(S8_CC.metal, S8_CC.cLeft, S8_CC.cRight).E, 2))]
@@ -602,6 +654,7 @@ export const MISSES = [
   [put('equal', 'slot:reason')],
   [run('rig'), dial('rig', 'a', 2), run('rig'), put('rises', 'slot:ans')],
   [typed('v', '1.19')],
+  [...[['up', 'cu'], ['down', 'zn']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), ...addBoth],
   [...['fa', 'fb', 'fc'].map((f, i) => put(`t${f[1]}`, `rail:${i}`)), ...S7_CELLS.map(c => run(c[0]))],
   [run('cc'), put('conc', 'slot:ans')],
   [typed('v', '0.059')]
@@ -628,6 +681,6 @@ attachCloseUps(STAGES, {
   1: () => pairFixture('close', { x: 88, y: 96 }, { of: 'load', w: 168, h: 36 }),
   2: () => pairFixture('close', { x: 150, y: 97 }, { of: 'load', w: 98, h: 36 }),
   3: () => pairFixture('close', { x: 125, y: 48 }, { of: 'rig', w: 84, h: 72 }),
-  5: () => pairFixture('close', { x: 138, y: 86 }, { of: ['fa', 'fb', 'fc'], w: 70, h: 46 }),
-  6: () => pairFixture('close', { x: 92, y: 88 }, { of: 'cc', w: 178, h: 36 })
+  6: () => pairFixture('close', { x: 138, y: 86 }, { of: ['fa', 'fb', 'fc'], w: 70, h: 46 }),
+  7: () => pairFixture('close', { x: 92, y: 88 }, { of: 'cc', w: 178, h: 36 })
 });

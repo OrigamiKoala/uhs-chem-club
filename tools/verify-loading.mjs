@@ -88,7 +88,7 @@ if (!/onLaunch:[\s\S]{0,300}runWithLoading/.test(router)) fail('src/router.js: l
 
 const stage = read('src/three/stage.js');
 if (!/skipRefresh\(now(?:,\s*[^)]+)?\)\) return;[\s\S]{0,80}noteStageFrame\(drawsSettled\(this\.renderer\)\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
-if (!/if \(!flown\) \{\s*holdLoading\(world\.madeWhole\);/.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until a world walked onto is whole.');
+if (!/if \(!flown\) holdLoading\(world\.madeWhole\);/.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until a world walked onto is whole.');
 if (/this\.camera\.add\(\s*this\.cameraLight\s*\)/.test(stage)) fail('src/three/stage.js: cameraLight must live on shipScene, never on this.camera, or disembarking carries a PointLight into world.scene and recompiles every shader.');
 
 const learnQuest = read('src/screens/learn-quest.js');

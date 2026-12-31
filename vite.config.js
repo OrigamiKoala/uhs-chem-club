@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import { leaveOut, packShapes, woff2Only } from './build/slim.mjs';
+import { landingInline } from './build/landing-inline.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const BLOCKED_DIRS = ['docs', 'archive', 'scratch', 'tools', 'apps-script', 'assets-src', '.agents', '.claude', '.impeccable'];
@@ -172,6 +173,7 @@ export default defineConfig({
     leaveOut(),
     packShapes(),
     searchPages(),
+    landingInline(ROOT),
     {
       name: 'inline-crystal-worker',
       transformIndexHtml(html, ctx) {

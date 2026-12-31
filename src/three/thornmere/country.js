@@ -11,7 +11,7 @@
  * WHAT STOPS A BODY out here is asked, not listed: `blocks(x, z, r)` is true over the tar, in a stream, at a shut gate, against anything
  * beside a track, and against what a built region holds. The swamp's own colliders are untouched.
  *
- * FAR THINGS ARE NOT DRAWN, and all of it comes and goes over a band of distance (`dissolve.js`). A room of the swamp gives way to its stand-in beyond `FAR_ROOM`, what stands along a track is left out beyond
+ * FAR THINGS ARE NOT DRAWN, and all of it comes and goes at an edge that moves with the player (`ring.js`). A room of the swamp gives way to its stand-in beyond `FAR_ROOM`, what stands along a track is left out beyond
  * `FAR_PROP`, and a region beyond `FAR_HAZE`. The tar works round the rooms stands whole while the player is anywhere in the swamp, its small
  * parts only near them; from beyond `FAR_SWAMP` it is one low shape (`outlines.js`).
  */
@@ -33,7 +33,7 @@ import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
 import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
-import { comesAt, standAt, standWhole, hasRing, makeDial, turnDial, forgetRings, SHUT, SLACK } from '../dissolve.js';
+import { comesAt, standAt, standWhole, hasRing, makeDial, turnDial, SHUT, SLACK, LAP } from '../ring.js';
 
 export const NEAR = 140;
 /**
@@ -42,12 +42,11 @@ export const NEAR = 140;
  */
 const EARLY = 200;
 /**
- * ... it takes its outline's place while the player comes from the first to the second of these distances from its edge: the change runs over it from
- * the near side to the far one, `BAND` metres either side of its front (dissolve.js), and back again as they leave. A region that is only finished when
- * they are already nearer catches up at `CATCH_UP` metres a second.
+ * ... and stands in full within this many metres of the player, its outline beyond (ring.js). A region is 74 m from its middle to its edge, so `EARLY` leaves
+ * a walk of `EARLY` - 74 - `WHOLE` metres to make it ready in. One that is only finished when they are already nearer catches up: its edge runs out from the
+ * player at `CATCH_UP` metres a second.
  */
-const SHOW = [58, 20];
-const BAND = 24;
+const WHOLE = 84;
 const CATCH_UP = 45;
 export const DROP = 215;
 /** Milliseconds a frame a region may take while it is being laid. */
@@ -59,8 +58,10 @@ const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
 const NEAR_CASE = 38, NEAR_LAMP = 50, CASE_BAND = 9;
-/** The swamp gives way to its outline between these distances from its middle. */
-const FAR_SWAMP = [98, 122];
+/** The swamp's ground is drawn in full within this many metres of the player. */
+const FAR_SWAMP = 110;
+/** Its works stand whole while the player is this near the swamp's middle (m), and are the one low shape from beyond the second: the edge runs out of them between. */
+const FAR_WORKS = [98, 122];
 /** The longest a finished region waits for its baked light (ms). */
 const LIGHT_WAIT = 6000;
 /** A room of the swamp, and a whole region in the haze. */
@@ -138,8 +139,8 @@ export class Country {
       world.scene.add(far);
       // A region's own trees belong to the forest, which draws near and far ones itself: they stand always.
       if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: t.y ?? Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
-      const dial = makeDial(BAND);
-      for (const o of [ground, body]) comesAt(o, { band: BAND, side: -1, dial });
+      const dial = makeDial();
+      for (const o of [ground, body]) comesAt(o, { side: -1, dial });
       this.regions.set(region.id, { region, far, farGround: ground, farBody: body, dial, box: null, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
     }
     if (world.vista) for (const o of [...world.vista.children]) if (o.isMesh && !o.userData.noMerge) always.add(o);
@@ -154,8 +155,8 @@ export class Country {
     world.scene.add(this.worksFar);
     this.swampFar = this.groundMesh(world.own(buildGround('swamp', { step: 3 })), 'far-ground-swamp');
     world.scene.add(this.swampFar);
-    this.swampDial = makeDial(BAND, 1e4);
-    for (const o of [this.worksFar, this.swampFar]) { comesAt(o, { band: BAND, side: -1, dial: this.swampDial }); o.visible = false; }
+    this.worksDial = makeDial(1e4);
+    comesAt(this.worksFar, { side: -1, dial: this.worksDial }); comesAt(this.swampFar, { at: FAR_SWAMP, side: -1 }); this.worksFar.visible = this.swampFar.visible = false;
     this.blocks = this.blocks.bind(this);
   }
 
@@ -285,7 +286,7 @@ export class Country {
     const shown = near.visible; near.visible = true; near.userData.walkThrough = false;
     s.grid = buildWalkGrid(near, groundHeight, box, { terrain: s.ground, budgetMs: 3 });
     near.visible = shown; near.userData.walkThrough = true;
-    if (!raw) { comesAt(near, { band: BAND, dial: s.dial }); s.box = new THREE.Box3().setFromObject(near).expandByObject(s.far); for (const d of s.details) comesAt(d.o, { at: d.far, band: d.far * 0.22 }); for (const o of near.userData.lotted || []) drawLots(o, AT.set(region.x, 0, region.z), false); near.traverse(o => { if (o.userData.lots) o.visible = true; }); }
+    if (!raw) { comesAt(near, { dial: s.dial }); s.box = new THREE.Box3().setFromObject(near).expandByObject(s.far); for (const d of s.details) comesAt(d.o, { at: d.far, band: d.far * 0.22 }); for (const o of near.userData.lotted || []) drawLots(o, AT.set(region.x, 0, region.z), false); near.traverse(o => { if (o.userData.lots) o.visible = true; }); }
     // Its shaders are built, its textures sent and its baked light fetched before any of it is drawn (`reveal` waits), so it never stands half made.
     if (w.warmPart && !raw) {
       s.warming = true;
@@ -376,7 +377,6 @@ export class Country {
     if (this.lit === s) this.lightUp(null);
     s.near.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
     s.near.removeFromParent();
-    forgetRings(s.near);
     s.shop.dispose();
     turnDial(s.dial, SHUT); standWhole(s.farGround); standWhole(s.farBody); if (w.forest) w.forest.stale = true;
     w.cover.set(w.swampCover);
@@ -404,7 +404,7 @@ export class Country {
 
   /**
    * A finished region and its outline take turns. What is new to the graphics card is drawn once far under the map first, a few meshes a frame, so no
-   * one frame has the whole region to take in; then the change runs over it by how near the player is (`SHOW`). `now`: whole at once, for the checks.
+   * one frame has the whole region to take in; then it stands in full round the player (`WHOLE`). `now`: whole at once, for the checks.
    */
   reveal(s, now = false, dt = 0) {
     const { near, dial, box } = s, forest = this.world.forest;
@@ -421,9 +421,12 @@ export class Country {
       s.all = s.waiting = s.sent = null; s.shown = true;
     }
     const x = this.eyeX, z = this.eyeZ, was = near.visible, eye = AT.set(x, 0, z);
-    const gap = Math.hypot(Math.max(box.min.x - x, 0, x - box.max.x), Math.max(box.min.z - z, 0, z - box.max.z)), reach = Math.hypot(Math.max(x - box.min.x, box.max.x - x), Math.max(z - box.min.z, box.max.z - z));
-    const from = gap - BAND - 2, k = Math.max(0, Math.min(1, (SHOW[0] - gap) / (SHOW[0] - SHOW[1]))), to = from + (reach + BAND + 2 - from) * k, at = Math.max(dial.at, from);
-    turnDial(dial, this.instant ? to : at + Math.max(-CATCH_UP * dt, Math.min(CATCH_UP * dt, to - at)));
+    if (this.instant) turnDial(dial, WHOLE);
+    else if (dial.at < WHOLE) {
+      // It starts where the region does: over the ground between there is nothing to change.
+      const gap = Math.hypot(Math.max(box.min.x - x, 0, x - box.max.x), Math.max(box.min.z - z, 0, z - box.max.z));
+      turnDial(dial, Math.min(WHOLE, Math.max(dial.at, gap) + CATCH_UP * dt));
+    }
     standAt(near, eye); standAt(s.farGround, eye); standAt(s.farBody, eye);
     if (near.visible === was && !this.instant) return;
     // Its shadows are in the sun's near map from the moment it begins to show (bake/runtime.js).
@@ -431,16 +434,23 @@ export class Country {
     if (forest) forest.stale = true;
   }
   /** Does a region stand whole as far off as `d` metres? What has a reach of its own in it waits for that. */
-  wholeTo(s, d) { return s.shown && s.dial.at - BAND >= d; }
+  wholeTo(s, d) { return s.shown && s.dial.at >= d; }
 
-  /** The swamp and its outline, the same way. */
+  ringSwamp() {
+    comesAt(this.world.terrainMesh, { at: FAR_SWAMP });
+    for (const o of this.world.worksDrawn?.hulls || []) comesAt(o, { dial: this.worksDial });
+  }
+  /** The swamp and its outline. Its ground has an edge like any other; its works are 270 thousand triangles, so the edge is run out of them on the way to a region. */
   turnSwamp(eye) {
-    const w = this.world, d = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)), hulls = w.worksDrawn?.hulls || [];
-    if (!this.swampBox) { this.swampBox = new THREE.Box3().setFromObject(w.terrainMesh); for (const o of [this.worksFar, ...hulls]) this.swampBox.expandByObject(o); }
-    const b = this.swampBox, gap = Math.hypot(Math.max(b.min.x - eye.x, 0, eye.x - b.max.x), Math.max(b.min.z - eye.z, 0, eye.z - b.max.z)), reach = Math.hypot(Math.max(eye.x - b.min.x, b.max.x - eye.x), Math.max(eye.z - b.min.z, b.max.z - eye.z));
-    const from = gap - BAND - 2, k = Math.max(0, Math.min(1, (FAR_SWAMP[1] - d) / (FAR_SWAMP[1] - FAR_SWAMP[0])));
-    turnDial(this.swampDial, from + (reach + BAND + 2 - from) * k);
-    for (const o of [w.terrainMesh, this.swampFar, ...(w.worksDrawn ? [this.worksFar, ...hulls] : [])]) { if (!hasRing(o)) comesAt(o, { band: BAND, dial: this.swampDial }); standAt(o, eye); }
+    const w = this.world, hulls = w.worksDrawn?.hulls;
+    if (!hasRing(w.terrainMesh)) this.ringSwamp();
+    standAt(w.terrainMesh, eye); standAt(this.swampFar, eye);
+    if (!hulls) return;
+    if (!this.worksBox) { this.worksBox = new THREE.Box3(); for (const o of [this.worksFar, ...hulls]) this.worksBox.expandByObject(o); }
+    const b = this.worksBox, gap = Math.hypot(Math.max(b.min.x - eye.x, 0, eye.x - b.max.x), Math.max(b.min.z - eye.z, 0, eye.z - b.max.z)), reach = Math.hypot(Math.max(eye.x - b.min.x, b.max.x - eye.x), Math.max(eye.z - b.min.z, b.max.z - eye.z));
+    const d = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)), k = Math.max(0, Math.min(1, (FAR_WORKS[1] - d) / (FAR_WORKS[1] - FAR_WORKS[0]))), from = gap - SLACK - 1, to = reach + LAP + SLACK + 1;
+    turnDial(this.worksDial, from + (to - from) * k);
+    standAt(this.worksFar, eye); for (const o of hulls) standAt(o, eye);
   }
 
   /* ---------------------------------------------------------------- each frame */
@@ -489,7 +499,7 @@ export class Country {
     do { if (next.steps.next().done) { next.steps = null; break; } } while (performance.now() < end);
   }
 
-  /** Which of the swamp's things and the tracks' are drawn from here. Asked again every metre (dissolve.js `SLACK`). */
+  /** Which of the swamp's things and the tracks' are drawn from here. Asked again every metre (ring.js `SLACK`). */
   thin(eye) {
     // The walk and the crew read the drawn scene once, in slices; nothing is left out until they have.
     const w = this.world;
@@ -520,13 +530,13 @@ export class Country {
     return small;
   }
 
-  /** What changes by distance, known once the world is built, so that both its looks have their shaders before it is shown. */
+  /** What changes by distance, known once the world is built, so that its shaders are ready before it is shown. */
   readyRooms() {
     const w = this.world;
     for (const p of this.listProps()) comesAt(p.o, { at: p.far, band: p.band });
     for (const m of w.worksDrawn?.movers || []) comesAt(m.o, { at: ENGINE_FAR, band: 8 });
     for (const q of w.worksDrawn?.details || []) comesAt(q.o, { at: DETAIL_FAR, band: 9 });
-    for (const o of [w.terrainMesh, ...(w.worksDrawn?.hulls || [])]) comesAt(o, { band: BAND, dial: this.swampDial });
+    this.ringSwamp();
     for (const id of w.siteMarkers.keys()) this.ringBench(id);
   }
 

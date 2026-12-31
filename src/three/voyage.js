@@ -549,25 +549,17 @@ export class Voyage {
   }
 
   /**
-   * The voyage draws space, the ship's interior and the world outside plainly to the screen, but with the post
-   * effects on, the ship is otherwise drawn through their pass, a different build. Unbuilt, the interior's every
-   * material was built on the first frames of the first flight. Built here, before the destination world (whose own
-   * plain build `stage.warmWorld` asks for), queued on the renderer one at a time (gpu/renderer.js warmCompile). Resolves when they can be
-   * drawn. Hidden things too: the planet ahead is hidden until the ship drops out in front of it, and a door's leaf until it opens. The
-   * home sky must be out in space already (`_adoptHomeSky`): it is drawn there from the first frame.
+   * Space, the clouds and the whole ship, ready to be drawn (gpu/renderer.js warmCompile; what has been built already costs nothing). Resolves when they can
+   * be. Hidden things too: the planet ahead is hidden until the ship drops out in front of it, and a door's leaf until it opens. The
+   * home sky must be out in space already (`_adoptHomeSky`): it is drawn there from the first frame. `from`: a world the ship is on, for what the voyage
+   * has put in it since it was made whole (the far ground).
    */
-  warmPlainDraws() {
+  warmDraws(from = null) {
     const st = this.stage;
     const r = st.renderer;
     if (!r?.compileAsync) return Promise.resolve();
     this._ensureSpace();
-    const now = { screen: true, hidden: true, priority: true };
-    const built = [this.space.scene, this.veil.scene].map(scene => warmCompile(r, scene, st.camera, scene, now));
-    if (!this._shipPlainWarm && st.shipScene && st.post?.enabled) {
-      this._shipPlainWarm = true;
-      built.push(warmCompile(r, st.shipScene, st.camera, st.shipScene, now));
-    }
-    return Promise.all(built).catch(() => {});
+    return Promise.all([this.space.scene, this.veil.scene, st.shipScene, from?.scene].filter(Boolean).map(scene => warmCompile(r, scene, st.camera, scene, { hidden: true, priority: true, fresh: true }))).catch(() => {});
   }
 
   _planetFor(key) {
@@ -649,9 +641,9 @@ export class Voyage {
   _readyAll() {
     const from = this.leaving?.world, to = this.dest?.world, r = this.stage.renderer;
     if (from) { this._planetFor(this.leaving.key); this._addFarGround(from); }
-    const waits = [this.warmPlainDraws(), from ? this.stage.readyToFly(from) : null];
+    const waits = [this.warmDraws(from), from?.madeWhole];
     if (to) {
-      waits.push(to.flightReady || to.madeWhole);
+      waits.push(to.madeWhole);
       // The outside of the ship, as the player will see it from the foot of the ramp.
       const shell = this._exteriorModel()?.group;
       if (shell && r?.compileAsync && this._shellBuiltFor !== to) waits.push(warmCompile(r, to.scene, this.stage.camera, shell, { hidden: true, borrow: true }));
@@ -1630,9 +1622,13 @@ export class Voyage {
     }
   }
 
-  /** Draw the outside, the cloud over it, then the ship over both. */
+  /** Draw the outside, the cloud over it, then the ship over both: into the post effects' pass, so that everything keeps the shaders it has on foot. */
   render(renderer) {
     if (!this.aboard) return;
+    if (!this.stage.post?.through(() => this.drawAll(renderer))) this.drawAll(renderer);
+  }
+
+  drawAll(renderer) {
     const st = this.stage;
     const cam = st.camera;
     cam.updateMatrixWorld(true);
@@ -1656,14 +1652,14 @@ export class Voyage {
     }
 
     const scene = this.exterior === 'world' && this.extWorld ? this.extWorld.scene : this.space?.scene;
-    setSunNoise(false, 0); // drawn plainly: no TRAA to average the sun maps' turned taps
+    setSunNoise(false, 0); // no TRAA to average the sun maps' turned taps: the scenes lie over one another
     const baseExposure = renderer.toneMappingExposure;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;
     renderer.clear();
     if (scene) {
       renderer.toneMappingExposure = this.exterior === 'world' ? this.extExposure : 1.2;
-      this.stage.tellEye(ext.position); // what changes with distance is told from where it is seen (dissolve.js)
+      this.stage.tellEye(ext.position); // what changes with distance is told from where it is seen (ring.js)
       scene.userData.beforeDraw?.(renderer, ext);
       renderer.render(scene, ext);
     }

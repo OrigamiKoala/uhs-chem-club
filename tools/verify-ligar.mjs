@@ -956,7 +956,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
  * walks into, and the dearest view a player can stand in stays inside the budget: every eighth metre of the walk, eight ways round.
  */
 
-// While a square is in its band both its copies are drawn, and count here (dissolve.js).
+// While the ring's edge crosses a square both its copies are drawn, and count here (ring.js).
 const VIEW_BUDGET = { draws: 460, tris: 1000000, casters: 130 };
 console.log('\nThe world as it is drawn\n');
 {

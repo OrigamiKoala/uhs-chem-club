@@ -6,8 +6,9 @@
 import { findOverlaps } from '../overlap.mjs';
 
 /** What the world may cost to draw from any one place in a region. The owner raised the triangles for the photoreal forest (2026-12-22; 501k measured). */
-// Small parts have meshes of their own beside the large ones, and what is in its band is drawn as itself and as its plain copy (dissolve.js).
-export const BUDGET = Object.freeze({ draws: 250, tris: 580000 });
+// Small parts have meshes of their own beside the large ones, and what the ring's edge crosses is drawn as itself and as its plain copy (ring.js).
+// 580k until 2026-12-30: the swamp's own ground (39k) keeps its full shape for 110 m from a region too, where it used to turn plain 20 m from the player.
+export const BUDGET = Object.freeze({ draws: 250, tris: 615000 });
 /** ... and from within the swamp, where the tar works of site 1 stands round the rooms (raised for the forest too: 806k measured). */
 export const SWAMP_BUDGET = Object.freeze({ draws: 290, tris: 850000 });
 const STEP_MS = 8;

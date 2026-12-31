@@ -126,13 +126,19 @@ export function installSharedTextures(renderer) {
       }
       return bytes;
     },
-    /** Free the places of the pictures whose address `which(url)` picks. A texture still in use asks for its picture again. */
-    free(which) {
+    /** Free the places of the pictures whose address `which(url)` picks, but for the sources in `keep`; how many. A texture still in use asks for its picture again. */
+    free(which, keep = null) {
+      let n = 0;
       for (const ref of [...(renderer._textures?._tracked || [])]) {
-        const t = ref.deref?.(), origin = t?.isTexture && (t.source?.data?.origin || originOf(t.source?.data));
-        if (origin && which(origin.url)) t.dispose();
+        const t = ref.deref?.(), origin = t?.isTexture && !keep?.has(t.source) && (t.source?.data?.origin || originOf(t.source?.data));
+        if (origin && which(origin.url)) { t.dispose(); n++; }
       }
+      return n;
     },
+    /** Bring back every picture let go of whose address `which(url)` picks. */
+    bringBack(which) { return Promise.all([...gone].filter(s => s.data?.closed && which(s.data.origin.url)).map(bringBack)); },
+    /** Bring back the pictures of `sources` that were let go. */
+    wake(sources) { return Promise.all(sources.filter(s => s?.data?.closed).map(bringBack)); },
     /** Bring back what a world cannot be built without, before it is built again. */
     recall(which) { return Promise.all([...gone].filter(s => s.data?.closed && s.data.origin.early && which(s.data.origin.url)).map(bringBack)); },
     /** For the check and the measuring tool. */

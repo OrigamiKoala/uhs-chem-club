@@ -6,7 +6,7 @@
  * re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q8-kinds', 'q9-hsab', 'boss-golem'];
+export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q8-kinds', 'q12-predict', 'q11-leftover', 'q10-formula', 'q9-hsab', 'boss-golem'];
 
 export const TERMS = [
   { id: 'ionic-compound', term: 'ionic compound', gloss: 'a compound made of positive and negative ions held together, with no net charge', quest: 'q2-names', stage: 1, re: /\bionic compounds?\b/i },
@@ -48,10 +48,22 @@ export const TERMS = [
   { id: 'combustion', term: 'combustion', gloss: 'burning a fuel in oxygen to make carbon dioxide and water', quest: 'q8-kinds', stage: 2, re: /\bcombustion\b/i },
   { id: 'acid', term: 'acid', gloss: 'a substance that passes a proton ($\\ce{H+}$) to another molecule', quest: 'q8-kinds', stage: 3, re: /\bacids?\b/i },
   { id: 'base', term: 'base', gloss: 'a substance that takes a proton ($\\ce{H+}$) from an acid', quest: 'q8-kinds', stage: 3, re: /\bbases?\b/i },
-  { id: 'oxidation', term: 'oxidation', gloss: 'losing electrons (a rise in oxidation number)', quest: 'q8-kinds', stage: 4, re: /\boxidation\b(?! number)/i },
-  { id: 'reduction', term: 'reduction', gloss: 'gaining electrons (a fall in oxidation number)', quest: 'q8-kinds', stage: 4, re: /\breduction\b/i },
-  { id: 'redox-reaction', term: 'redox reaction', gloss: 'a reaction in which electrons move from one species to another', quest: 'q8-kinds', stage: 4, re: /\bredox\b/i },
-  { id: 'oxidation-number', term: 'oxidation number', gloss: 'the charge an atom would have if every shared electron went to the atom that attracts electrons more', quest: 'q8-kinds', stage: 5, re: /\boxidation numbers?\b/i },
+  { id: 'precipitation-reaction', term: 'precipitation reaction', gloss: 'a reaction in which ions from two solutions lock together into a solid', quest: 'q8-kinds', stage: 4, re: /\bprecipitation\b/i },
+  { id: 'oxidation', term: 'oxidation', gloss: 'losing electrons (a rise in oxidation number)', quest: 'q8-kinds', stage: 5, re: /\boxidation\b(?! number)/i },
+  { id: 'reduction', term: 'reduction', gloss: 'gaining electrons (a fall in oxidation number)', quest: 'q8-kinds', stage: 5, re: /\breduction\b/i },
+  { id: 'redox-reaction', term: 'redox reaction', gloss: 'a reaction in which electrons move from one species to another', quest: 'q8-kinds', stage: 5, re: /\bredox\b/i },
+  { id: 'oxidation-number', term: 'oxidation number', gloss: 'the charge an atom would have if every shared electron went to the atom that attracts electrons more', quest: 'q8-kinds', stage: 6, re: /\boxidation numbers?\b/i },
+  { id: 'single-replacement', term: 'single replacement', gloss: 'a reaction in which one element takes the place of another in a compound', quest: 'q8-kinds', stage: 8, re: /\bsingle replacements?\b/i },
+  { id: 'double-replacement', term: 'double replacement', gloss: 'a reaction in which two compounds swap ions', quest: 'q8-kinds', stage: 8, re: /\bdouble replacements?\b/i },
+
+  { id: 'strong-acid', term: 'strong acid', gloss: 'an acid whose molecules all come apart into ions in water', quest: 'q12-predict', stage: 3, re: /\bstrong acids?\b/i },
+  { id: 'weak-acid', term: 'weak acid', gloss: 'an acid whose molecules mostly stay whole in water', quest: 'q12-predict', stage: 3, re: /\bweak acids?\b/i },
+  { id: 'activity-series', term: 'activity series', gloss: 'metals listed from most to least ready to lose electrons', quest: 'q12-predict', stage: 6, re: /\bactivity series\b/i },
+
+  { id: 'gravimetric-analysis', term: 'gravimetric analysis', gloss: 'finding how much of an ion was dissolved by turning all of it into a solid and measuring the solid\'s mass', quest: 'q11-leftover', stage: 4, re: /\bgravimetric analysis\b/i },
+
+  { id: 'combustion-analysis', term: 'combustion analysis', gloss: 'burning a compound and finding its formula from the masses of $\\ce{CO2}$ and $\\ce{H2O}$ it makes', quest: 'q10-formula', stage: 1, re: /\bcombustion analysis\b/i },
+  { id: 'hydrate', term: 'hydrate', gloss: 'a solid with a fixed number of water molecules built into its crystal', quest: 'q10-formula', stage: 4, re: /\bhydrates?\b/i },
 
   { id: 'electron-cloud', term: 'electron cloud', gloss: 'the region around a nucleus where an ion\'s electrons sit', quest: 'q9-hsab', stage: 1, re: /\belectron clouds?\b/i },
   { id: 'hard-ion', term: 'hard ion', gloss: 'a small, often highly charged ion whose electron cloud keeps its shape near another charge', quest: 'q9-hsab', stage: 1, re: /\bhard ions?\b/i },
@@ -91,6 +103,20 @@ export const NEEDS = {
   'q6-stoich:11': ['ratio'],
   'q6-stoich:12': ['mole', 'ratio'],
   'q6-stoich:13': ['mole', 'ratio'],
+  'q11-leftover:1': ['mole'],
+  'q11-leftover:3': ['mole', 'ratio'],
+  'q11-leftover:4': ['mole'],
+  'q11-leftover:6': ['mole'],
+  'q11-leftover:8': ['mole', 'ratio'],
+  'q11-leftover:9': ['mole'],
+  'q10-formula:1': ['mole', 'ratio'],
+  'q10-formula:2': ['mole', 'ratio'],
+  'q10-formula:3': ['mole'],
+  'q10-formula:4': ['mole', 'ratio'],
+  'q10-formula:5': ['mole', 'ratio'],
+  'q10-formula:6': ['mole', 'ratio'],
+  'q10-formula:7': ['mole'],
+  'q10-formula:8': ['mole', 'ratio'],
   'boss-golem:4': ['mole', 'ratio'],
   'boss-golem:5': ['ratio']
 };

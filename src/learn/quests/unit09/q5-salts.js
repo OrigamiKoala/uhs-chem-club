@@ -10,9 +10,9 @@
  *   3  TEST: pour in the base until the acid is gone                                        -> salt hydrolysis
  *   4  ammonia + hydrochloric acid used up
  *   5  sort four salt flasks by the meter
- *   6  typed: pH after 30.0 mL of 0.10 M acid meets 20.0 mL of 0.10 M base (no meter)
- *   7  typed: pH of 0.10 M sodium acetate (no meter; Ka on a plate)
- *   8  sealed: three unlabelled salt flasks, which parent is weak
+ *   7  typed: pH after 30.0 mL of 0.10 M acid meets 20.0 mL of 0.10 M base (no meter)
+ *   8  typed: pH of 0.10 M sodium acetate (no meter; Ka on a plate)
+ *   9  sealed: three unlabelled salt flasks, which parent is weak
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -23,8 +23,10 @@ import {
   phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText
 } from '../../table/kits/ph.js';
 import { ACIDS, fmt, sciTex, titrationPH } from '../../engine/phdata.js';
+import { matterTable } from '../../table/kits/matter.js';
+import { traceFixture, sample } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bsalt hydrolysis\b/i, introducedAt: 3 }
@@ -128,6 +130,9 @@ function mixVerdictStage({ id, title, spec, prompt, hints, briefing, want, rewar
   };
 }
 
+/** Stage 6: HF + acetate, K = 6.8e-4 / 1.8e-5 = 37.8; from 1.0 M of each, x = √K / (1 + √K) = 0.86. */
+export const TWO_ACIDS = (() => { const K = ACIDS.hf.Ka / ACIDS.acetic.Ka; return { K, x: Math.sqrt(K) / (1 + Math.sqrt(K)) }; })();
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   pourStage({
@@ -182,7 +187,7 @@ export const STAGES = [
         },
         {
           title: 'Weak Acid Leftover',
-          body: 'On Bench 4 Stage 6 you saw that $\\ce{Cl-}$ (from strong $\\ce{HCl}$) took 0 of 100 protons from acetic acid, while conjugate bases of weaker acids took far more. Predict the pH once $\\ce{NaOH}$ uses up all the acetic acid.'
+          body: 'On Bench 4 Stage 7 you saw that $\\ce{Cl-}$ (from strong $\\ce{HCl}$) took 0 of 100 protons from acetic acid, while conjugate bases of weaker acids took far more. Predict the pH once $\\ce{NaOH}$ uses up all the acetic acid.'
         }
       ],
       body: 'On Bench 4 you saw that acetate is a weak base while chloride is not. Predict the pH when $\\ce{NaOH}$ uses up all the acetic acid.'
@@ -348,6 +353,68 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 6 */
+  {
+    id: 's6-two-acids', title: 'An Acid Meets Another Acid\'s Base',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Hydrofluoric acid is mixed with acetate, the base left when acetic acid loses its $\\ce{H+}$. Both sides of this reaction hold an acid, so $K$ depends on which acid is stronger.',
+      parts: [
+        { title: 'Two Bases, One $\\ce{H+}$', body: 'When $\\ce{HF}$ meets acetate, $\\ce{H+}$ can end up on fluoride or on acetate. The reaction runs until the two directions balance, so it has a $K$.' },
+        { title: '$K$ From Two $K_a$ Values', body: 'Split the reaction into two steps: one acid gives up $\\ce{H+}$, and the other base takes it. The first step has $K = K_a$ of its acid. The second is another acid\'s reaction run backward, so its $K$ is $1/K_a$ of that acid.' }
+      ],
+      worked: {
+        find: '$K$ for $\\ce{HF + OH- <=> F- + H2O}$, from $K_a$ and $K_w$',
+        steps: [
+          { tex: '\\ce{HF <=> H+ + F-} \\quad K_a = \\hl{6.8 \\times 10^{-4}}', say: 'The acid gives up its $\\ce{H+}$.' },
+          { tex: '\\ce{H+ + OH- <=> H2O} \\quad K = \\frac{1}{\\hl{K_w}}', say: 'Hydroxide takes it. This is water splitting, run backward.' },
+          { tex: 'K = \\frac{\\hl{6.8 \\times 10^{-4}}}{\\hl{1.0 \\times 10^{-14}}} = \\hl{6.8 \\times 10^{10}}', say: 'When reactions are added, their constants multiply.' }
+        ]
+      }
+    },
+    prompt: 'What is $K$ for $\\ce{HF + CH3COO- <=> F- + CH3COOH}$?',
+    widget,
+    entry: { id: 'k', label: '$K$', unit: '' },
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 70 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [
+        traceFixture('mix', { x: 50, y: 35 }, {
+          title: '1.0 M of each mixed', runLabel: 'Mix', w: 96, h: 64, view: 36,
+          x: { min: 0, max: 10, step: 5, label: 'Time', bare: true }, y: { min: 0, max: 1, step: 0.5, label: 'Concentration (mol/L)' },
+          runs: [{ name: 'Mix', tag: 'Products', at: [4.4, 0.86], pts: sample(t => TWO_ACIDS.x * (1 - Math.exp(-0.9 * t)), 0, 10, 60), also: [{ pts: sample(t => 1 - TWO_ACIDS.x * (1 - Math.exp(-0.9 * t)), 0, 10, 60), tag: 'Reactants', at: [4.4, 0.14] }], before: [['HF', 5, 'aq'], ['CH3COO^-', 5, 'aq']], after: [['F^-', 4, 'aq'], ['CH3COOH', 4, 'aq'], ['HF', 1, 'aq'], ['CH3COO^-', 1, 'aq']] }]
+        }),
+        plaqueFixture('ka', 'The two acids', { x: 122, y: 35 }, ['$\\ce{HF}$: $K_a = 6.8 \\times 10^{-4}$', '$\\ce{CH3COOH}$: $K_a = 1.8 \\times 10^{-5}$'], { w: 44, h: 22 })
+      ],
+      zones: {}
+    }),
+    hints: [
+      'Press "Mix" and see which side holds more once the curves level off.',
+      'Decide which $K_a$ is used forward and which one is run backward.',
+      'If the stronger acid is on the left, $K$ comes out greater than 1.'
+    ],
+    check(state) {
+      const v = entryNumber(state.table, 'k');
+      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type a value for $K$.' };
+      if (Math.abs(v - TWO_ACIDS.K) <= 1) return { ok: true };
+      if (Math.abs(v - 1 / TWO_ACIDS.K) <= 0.002) return { ok: false, msg: `${v} is below 1, which would leave mostly $\\ce{HF}$ and acetate in the flask.` };
+      const x = Math.sqrt(v) / (1 + Math.sqrt(v));
+      return { ok: false, msg: `With $K = ${v}$, about ${Math.round(100 * x)}% would have changed over. The graph settles at 86%.` };
+    },
+    reward: {
+      log: 'The stronger acid gave up its $\\ce{H+}$: $K = 38$.',
+      title: 'The Weaker Acid Is Favored',
+      body: '$\\ce{HF}$ is the stronger acid, so most of its $\\ce{H+}$ ended up on acetate. The balance favors the side with the weaker acid, and $K$ is the ratio of the two $K_a$ values.',
+      math: {
+        find: '$K$ for $\\ce{HF + CH3COO- <=> F- + CH3COOH}$',
+        steps: [
+          { tex: '\\ce{HF <=> H+ + F-} \\quad K_a = \\hl{6.8 \\times 10^{-4}}', say: 'Hydrofluoric acid gives up its $\\ce{H+}$.' },
+          { tex: '\\ce{H+ + CH3COO- <=> CH3COOH} \\quad K = \\frac{1}{\\hl{1.8 \\times 10^{-5}}}', say: 'Acetate takes it, which is the reaction of acetic acid run backward.' },
+          { tex: 'K = \\frac{\\hl{6.8 \\times 10^{-4}}}{\\hl{1.8 \\times 10^{-5}}} = \\hl{38}', say: 'Multiply the two constants.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     return {
       id: 's6-excess',
@@ -414,7 +481,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const f2 = flaskFixture('f1', { x: 37, y: 2 + 60.5 / 2 }, { solute: ACETATE, label: 'Sodium acetate', w: 68, window: 45, ions: ['Na+', 'CH3COO-'], meter: false });
     return {
@@ -499,6 +566,7 @@ export const SOLUTIONS = [
   [...pours(EQUAL_K), put('basic', 'slot:ans')],
   [...pours(EQUAL_K), put('acidic', 'slot:ans')],
   [put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:basic'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
+  [{ run: 'mix' }, { type: { entry: 'k', value: '38' } }],
   [{ type: { entry: 'ph', value: '1.70' } }],
   [{ type: { entry: 'ph', value: '8.87' } }]
 ];
@@ -509,6 +577,7 @@ export const MISSES = [
   [...pours(EQUAL_K), put('neutral', 'slot:ans')],
   [...pours(EQUAL_K), put('neutral', 'slot:ans')],
   [put('meter', 'slot:f2.seat'), put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:neutral'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
+  [{ run: 'mix' }, { type: { entry: 'k', value: '0.026' } }],
   [{ type: { entry: 'ph', value: '7' } }],
   [{ type: { entry: 'ph', value: '5.13' } }]
 ];

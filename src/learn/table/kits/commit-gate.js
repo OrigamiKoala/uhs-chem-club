@@ -41,6 +41,8 @@ export function isRevealed(state, fixtureId = null) {
  *  - { slot: id } : a piece is placed in slot `id`
  *  - { slots: [ids] } : every named slot has a piece
  *  - { anySlot: [ids] } : at least one named slot has a piece
+ *  - { placed: [ids] } : every named piece has been put somewhere
+ *  - { tray: id, min?: n } : tray `id` holds at least `n` pieces (default 1)
  *  - { entry: id } : `state.entries[id]` is non-empty
  *  - { dial: name, start?: val } : dial `name` on `f` has moved from `start` (default 1)
  *  - function(state, f) -> boolean
@@ -65,6 +67,8 @@ export function isCommitted(state, gate, f = null) {
     if (Array.isArray(gate.anySlot)) {
       return gate.anySlot.some(id => Object.values(state?.pieces || {}).some(p => p.zone === `slot:${id}`));
     }
+    if (Array.isArray(gate.placed)) return gate.placed.every(id => state?.pieces?.[id]?.zone);
+    if (gate.tray) return Object.values(state?.pieces || {}).filter(p => p.zone === `tray:${gate.tray}`).length >= (gate.min ?? 1);
     if (gate.entry) {
       return String(state?.entries?.[gate.entry] ?? '').trim().length > 0;
     }

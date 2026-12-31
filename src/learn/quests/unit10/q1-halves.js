@@ -7,10 +7,10 @@
  *   1  electron transfer close-up (Zn + Cu²⁺) + OIL RIG                        -> oxidation, reduction, redox
  *   2  oxidation number vs. ionic charge: neutral molecules (SO₃ worked, CO₂)  -> oxidation number
  *   3  oxidation numbers in polyatomic ions (SO₄²⁻ worked, Mn in MnO₄⁻)
- *   4  tracking oxidation numbers in Zn + CuSO₄ -> ZnSO₄ + Cu (spectators)
- *   5  oxidizing & reducing agents (Cu + Ag⁺)                                  -> reducing agent, oxidizing agent
- *   6  identifying the oxidizing agent in a new reaction (Mg + Fe²⁺)
- *   7  sealed: classify four reactions (A–D) as redox or not
+ *   5  tracking oxidation numbers in Zn + CuSO₄ -> ZnSO₄ + Cu (spectators)
+ *   6  oxidizing & reducing agents (Cu + Ag⁺)                                  -> reducing agent, oxidizing agent
+ *   7  identifying the oxidizing agent in a new reaction (Mg + Fe²⁺)
+ *   8  sealed: classify four reactions (A–D) as redox or not
  *
  * Every figure is computed by `engine/celldata.js` and `engine/celldata-q1.js`.
  * This quest pays no XP, writes no Submission, and never reaches Standings.
@@ -24,16 +24,19 @@ import {
   CARDS, SORT, cardReading, cardChanged, reactionStates, isRedox, movers, oxText
 } from '../../engine/celldata-q1.js';
 import { oxNumber } from '../../engine/celldata.js';
+import { matterTable, numCard } from '../../table/kits/matter.js';
+import { ownersFixture, ownedBy } from '../../table/kits/matter-angle.js';
+import { traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\boxidation\b(?! numbers?)/i, introducedAt: 1 },
   { term: /\breduction\b/i, introducedAt: 1 },
   { term: /\bredox\b/i, introducedAt: 1 },
   { term: /\boxidation numbers?\b/i, introducedAt: 2 },
-  { term: /\breducing agents?\b/i, introducedAt: 5 },
-  { term: /\boxidi[sz]ing agents?\b/i, introducedAt: 5 }
+  { term: /\breducing agents?\b/i, introducedAt: 6 },
+  { term: /\boxidi[sz]ing agents?\b/i, introducedAt: 6 }
 ];
 
 /** Built quests whose words this bench uses: none. */
@@ -83,6 +86,13 @@ const S7_ITEMS = [
   { label: 'B', sub: 'AgNO₃ + NaCl → AgCl + NaNO₃' },
   { label: 'C', sub: 'Mg + 2 HCl → MgCl₂ + H₂' },
   { label: 'D', sub: 'NaOH + HCl → NaCl + H₂O' }
+];
+
+/** Stage 4: water, hydrogen peroxide and sodium hydride, each with every outer electron; a pair goes to the atom that attracts it more (O over H, H over Na). */
+export const OWNED = [
+  { name: 'Water', atoms: [['H', -10, 6], ['O', 0, -2], ['H', 10, 6]], shared: [[0, 1, 1], [1, 2, 1]], lone: [[1, -2.2], [1, -0.94]] },
+  { name: 'Hydrogen peroxide', atoms: [['H', -17, 7], ['O', -6.5, 0], ['O', 6.5, 0], ['H', 17, -7]], shared: [[0, 1, 1], [1, 2, -1], [2, 3, 2]], lone: [[1, -1.9], [1, 1.35], [2, 1.24], [2, -1.79]] },
+  { name: 'Sodium hydride', atoms: [['Na', -6.5, 0], ['H', 6.5, 0]], shared: [[0, 1, 1]], lone: [] }
 ];
 
 /* ---------------------------------------------------------------- stages */
@@ -311,6 +321,45 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
+    id: 's4-exceptions', title: 'When the Usual Number Fails',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Oxygen is usually $-2$ and hydrogen is usually $+1$. Those numbers come from counting electrons, and in these two compounds the count comes out differently.',
+      parts: [
+        { title: 'Where the Usual Numbers Come From', body: 'To find an oxidation number, give both electrons of each shared pair to the atom that attracts them more. If the two atoms are the same element, split the pair evenly. Then compare with the atom on its own.' },
+        { title: 'Compare With Water First', body: 'On its own, oxygen has 6 outer electrons, and hydrogen and sodium have 1 each. In water, oxygen is counted as having 8, two more than on its own, so it is $-2$. Now count for the other two.' }
+      ]
+    },
+    prompt: 'What are the oxidation numbers of $\\ce{O}$ in $\\ce{H2O2}$ and $\\ce{H}$ in $\\ce{NaH}$?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 82 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: ['−2', '−2', '−1', '−1', '+1', '+1'].map((n, i) => numCard(`n${i}`, n, { x: 20 + i * 19, y: 74 }, 0)),
+      fixtures: [ownersFixture('own', { x: 49, y: 32 }, { cases: OWNED })],
+      zones: { slots: [['o', 'O in hydrogen peroxide, H₂O₂', 14], ['h', 'H in sodium hydride, NaH', 40]].map(([id, label, y]) => ({ id, label, at: { x: 121, y }, size: { w: 24, h: 12 } })) }
+    }),
+    hints: [
+      'Assign the electrons in all three compounds and count the dots left around each atom.',
+      'Compare each count with the number of outer electrons that atom has on its own.',
+      'One extra electron makes an atom one step more negative.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id; const val = z => at(z) && t.pieces[at(z)].label;
+      if (!val('o') || !val('h')) return { ok: false, notYet: true, msg: 'Place a number for both atoms.' };
+      const r = traceRead(t, 'own'); if (!r.did(1) || !r.did(2)) return { ok: false, notYet: true, msg: 'Assign the electrons in both compounds to test your answer.' };
+      if (val('o') !== '−1') return { ok: false, msg: `Each oxygen in $\\ce{H2O2}$ ends up with ${ownedBy(OWNED[1], 1)} outer electrons, and an oxygen on its own has 6. That does not give ${val('o')}.` };
+      if (val('h') !== '−1') return { ok: false, msg: `The hydrogen in $\\ce{NaH}$ ends up with ${ownedBy(OWNED[2], 1)} outer electrons, and a hydrogen on its own has 1. That does not give ${val('h')}.` };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Oxygen is $-1$ in a peroxide, and hydrogen is $-1$ when bonded to a metal.',
+      title: 'Count, Then Compare',
+      body: 'In $\\ce{H2O2}$ the two oxygen atoms split the pair between them, so each gains only one electron. In $\\ce{NaH}$ hydrogen attracts electrons more than sodium does, so hydrogen gains one.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
     id: 's4-track',
     title: 'Spotting What Changes',
     briefing: {
@@ -380,7 +429,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's6-agents',
     title: 'Oxidizing and Reducing Agents',
@@ -440,7 +489,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-agent-new',
     title: 'A New Pair of Agents',
@@ -450,10 +499,10 @@ export const STAGES = [
       parts: [
         {
           title: 'A New Pair',
-          body: 'Apply the same idea from Stage 5 to magnesium ($\\ce{Mg}$) and iron(II) (the $+2$ ion, $\\ce{Fe^{2+}}$). Watch which particle gives electrons and which takes them.'
+          body: 'Apply the same idea from Stage 6 to magnesium ($\\ce{Mg}$) and iron(II) (the $+2$ ion, $\\ce{Fe^{2+}}$). Watch which particle gives electrons and which takes them.'
         }
       ],
-      body: 'Apply the same idea from Stage 5 to a new pair, $\\ce{Mg}$ and $\\ce{Fe^{2+}}$. Watch which particle gives electrons and which takes them.'
+      body: 'Apply the same idea from Stage 6 to a new pair, $\\ce{Mg}$ and $\\ce{Fe^{2+}}$. Watch which particle gives electrons and which takes them.'
     },
     prompt: 'In $\\ce{Mg + Fe^{2+} -> Mg^{2+} + Fe}$, which particle is the oxidizing agent?',
     widget,
@@ -496,7 +545,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-sealed',
     title: 'Redox or Not?',
@@ -566,10 +615,13 @@ export const DEBRIEF = {
   body: 'OIL RIG means oxidation loses electrons and reduction gains them. Oxidation numbers track assigned electrons in atoms, molecules, and ions, showing which reactant is the reducing agent and which is the oxidizing agent.'
 };
 
+const ownAll = [1, 2, 3].flatMap(v => [{ setDial: { fixture: 'own', dial: 'pick', value: v } }, { run: 'own' }]);
+
 export const SOLUTIONS = [
   [put('znOx', 'slot:ans')],
   [typed('ox', String(oxNumber('CO2', 'C')))],
   [typed('ox', String(oxNumber('MnO4', 'Mn')))],
+  [...ownAll, ...[['n2', 'o'], ['n3', 'h']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } }))],
   S4_CARDS.map((c, i) => (cardChanged(c) ? dial('pick', `c${i}`, 1) : null)).filter(Boolean),
   [put('cuRed', 'slot:ans')],
   [put('fe2', 'slot:ans')],
@@ -580,6 +632,7 @@ export const MISSES = [
   [put('cuOx', 'slot:ans')],
   [typed('ox', '-4')],
   [typed('ox', '8')],
+  [...ownAll, ...[['n0', 'o'], ['n4', 'h']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } }))],
   S4_CARDS.map((c, i) => (c === 'sulfur' || cardChanged(c) ? dial('pick', `c${i}`, 1) : null)).filter(Boolean),
   [put('agRed', 'slot:ans')],
   [put('mg', 'slot:ans')],

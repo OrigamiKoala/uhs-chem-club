@@ -8,11 +8,11 @@ export const QUESTS = ['q1-knocks', 'q2-laws', 'q3-ideal', 'q4-mixtures', 'q5-sp
 export const TERMS = [
   { id: 'pressure', term: 'pressure', gloss: 'how hard colliding gas particles press on each area of wall, measured in kilopascals (kPa)', quest: 'q1-knocks', stage: 1, re: /\bpressures?\b/i },
   { id: 'collision', term: 'collision', gloss: 'one particle striking a wall or another particle', quest: 'q1-knocks', stage: 2, re: /\bcollisions?\b/i },
-  { id: 'absolute-zero', term: 'absolute zero', gloss: '$-273\\,^\\circ\\text{C}$, the temperature where an ideal gas\'s pressure heads to zero', quest: 'q1-knocks', stage: 4, re: /\babsolute zero\b/i },
-  { id: 'kelvin', term: 'kelvin (K)', gloss: 'the temperature scale starting at absolute zero: $\\text{K} = {}^\\circ\\text{C} + 273$', quest: 'q1-knocks', stage: 4, re: /\bkelvin\b|\d\s?K\b/ },
-  { id: 'kinetic-energy', term: 'kinetic energy', gloss: 'energy of motion; temperature measures the average kinetic energy of particles', quest: 'q1-knocks', stage: 5, re: /\bkinetic energy\b/i },
-  { id: 'kinetic-molecular-theory', term: 'kinetic molecular theory', gloss: 'the model describing gases as fast-moving particles whose collisions cause pressure and whose average kinetic energy sets temperature', quest: 'q1-knocks', stage: 5, re: /\bkinetic molecular theory\b/i },
-  { id: 'boyle', term: 'Boyle\'s law', gloss: 'at one temperature, $\\text{pressure} \\times \\text{volume}$ stays constant', quest: 'q1-knocks', stage: 6, re: /\bboyle.?s law\b/i },
+  { id: 'absolute-zero', term: 'absolute zero', gloss: '$-273\\,^\\circ\\text{C}$, the temperature where an ideal gas\'s pressure heads to zero', quest: 'q1-knocks', stage: 5, re: /\babsolute zero\b/i },
+  { id: 'kelvin', term: 'kelvin (K)', gloss: 'the temperature scale starting at absolute zero: $\\text{K} = {}^\\circ\\text{C} + 273$', quest: 'q1-knocks', stage: 5, re: /\bkelvin\b|\d\s?K\b/ },
+  { id: 'kinetic-energy', term: 'kinetic energy', gloss: 'energy of motion; temperature measures the average kinetic energy of particles', quest: 'q1-knocks', stage: 6, re: /\bkinetic energy\b/i },
+  { id: 'kinetic-molecular-theory', term: 'kinetic molecular theory', gloss: 'the model describing gases as fast-moving particles whose collisions cause pressure and whose average kinetic energy sets temperature', quest: 'q1-knocks', stage: 6, re: /\bkinetic molecular theory\b/i },
+  { id: 'boyle', term: 'Boyle\'s law', gloss: 'at one temperature, $\\text{pressure} \\times \\text{volume}$ stays constant', quest: 'q1-knocks', stage: 7, re: /\bboyle.?s law\b/i },
   { id: 'charles', term: 'Charles\'s law', gloss: 'at constant pressure, gas volume scales directly with kelvin temperature', quest: 'q2-laws', stage: 2, re: /\bcharles.?s law\b/i },
   { id: 'gay-lussac', term: 'Gay-Lussac\'s law', gloss: 'at constant volume, gas pressure scales directly with kelvin temperature', quest: 'q2-laws', stage: 5, re: /\bgay.lussac.?s law\b/i },
   { id: 'combined-gas-law', term: 'combined gas law', gloss: '$\\frac{P_1 V_1}{T_1} = \\frac{P_2 V_2}{T_2}$, combining Boyle\'s, Charles\'s, and Gay-Lussac\'s laws for a fixed amount of gas', quest: 'q2-laws', stage: 7, re: /\bcombined gas law\b/i },
@@ -50,8 +50,8 @@ export const BANNED = [
 export const STORY_ALLOW = ['room', 'push', 'holder'];
 
 export const NEEDS = {
-  'q1-knocks:5': ['tens'],
-  'q1-knocks:7': ['ratio'],
+  'q1-knocks:6': ['tens'],
+  'q1-knocks:8': ['ratio'],
   'q3-ideal:1': ['mole'],
   'q3-ideal:5': ['mole'],
   'q4-mixtures:4': ['ratio'],

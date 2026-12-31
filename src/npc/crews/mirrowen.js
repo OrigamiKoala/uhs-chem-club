@@ -255,7 +255,7 @@ export const CREW = Object.freeze([
   {
     id: 'mirrowen-chemist', name: 'Elif Sander', role: 'Water chemist', model: 'lab-f152',
     bio: 'Tests every canal water sample while worrying tainted water will reach town taps.',
-    helpsWith: ['q6-solution', 'q7-separate'],
+    helpsWith: ['q6-solution', 'q11-measure', 'q7-separate'],
     schedule: [
       { post: 'separate-6', act: 'idle', for: [20, 30] },
       { post: 'bollard-1', act: 'idleShift', for: [15, 25] },
@@ -270,6 +270,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q6-solution': [
           ['Checking how much dissolved in each liter gave me my first clear map of the spill.']
+        ],
+        'q11-measure': [
+          ['I finally have a bottle on my shelf whose strength I’d swear to. Every test I run starts with it.']
         ],
         'q7-separate': [
           ['Once I could pull that mystery stuff back out, I sent clean test reports to the town council.']

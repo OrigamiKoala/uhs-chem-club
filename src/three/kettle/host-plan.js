@@ -1,11 +1,12 @@
 /**
- * kettle/host-plan.js — What each of Kettle's eight hosts is, which room of the works it stands in, and where its plate is.
+ * kettle/host-plan.js — What each of Kettle's ten hosts is, which room of the works it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:kettle` all stand on this one table.
  *
  * A host is the working machinery of ONE BAY of the works (`works-plan.js` names the rooms), and its bench: the stores'
  * racks, the scale bay's weighbridge, the control cabin's recipe board, the sump cellar's settling basin, the charge
- * bank's bunkers and weigh hopper, the pickling bay's tanks, the tapping pit's runner and ladle, the refining bay's vats.
+ * bank's bunkers and weigh hopper, the tapping pit's runner and ladle, the pickling hall's acid stand, the filter house's settler and press, the laboratory's
+ * tube furnace and balance, the refining bay's vats. The order here is the order the benches are played in.
  * The room (floor, walls, roof) is the building's (`works.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z); `face` is the way the plate looks, toward the player. THE HOST FRAME has
@@ -51,8 +52,20 @@ export const HOST_PLAN = {
     questId: 'q8-kinds', label: 'Bench 6 - Reaction Types', title: 'Reaction Types', structure: 'tapping-floor', kind: 'tests', skin: 'deck', plate: 'KET-06',
     room: 'pit', pos: [21, -57.4], face: [0, 1]
   },
+  'site-7': {
+    questId: 'q12-predict', label: 'Bench 7 - Predicting Products', title: 'Predicting Products', structure: 'pickling-line', kind: 'reagents', skin: 'desk', plate: 'KET-07',
+    room: 'pickling', pos: [26.5, 14.6], face: [0, 1]
+  },
+  'site-11': {
+    questId: 'q11-leftover', label: 'Bench 8 - After the Reaction', title: 'After the Reaction', structure: 'filter-house', kind: 'filter', skin: 'deck', plate: 'KET-08',
+    room: 'filter', pos: [-12, -26.6], face: [0, -1]
+  },
+  'site-10': {
+    questId: 'q10-formula', label: 'Bench 9 - Finding a Formula', title: 'Finding a Formula', structure: 'works-laboratory', kind: 'samples', skin: 'desk', plate: 'KET-09',
+    room: 'laboratory', pos: [40, 5.4], face: [0, 1]
+  },
   'site-9': {
-    questId: 'q9-hsab', label: 'Bench 7 - Hard–Soft Ions', title: 'Hard–Soft Ions', structure: 'refining-vat', kind: 'ionic', skin: 'deck', plate: 'KET-07',
+    questId: 'q9-hsab', label: 'Bench 10 - Hard–Soft Ions', title: 'Hard–Soft Ions', structure: 'refining-vat', kind: 'ionic', skin: 'deck', plate: 'KET-10',
     room: 'refining', pos: [-25, -46], face: [0, -1]
   }
 };

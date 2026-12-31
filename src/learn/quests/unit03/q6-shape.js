@@ -12,14 +12,15 @@
  * each other apart on the hub and reads the angle: they leave the flat and settle further apart than the flat cross would have them.
  *
  *   1  set the marker to the angle two arms settle at               -> arm, linear (a region of electrons round the hub is an electron domain)
- *   2  PREDICT: how far apart do four arms settle?                  (no instrument; the flat idea is a card)
- *   3  set the marker to the angle four arms settle at             -> tetrahedral, VSEPR
- *   4  build ammonia's hub as a pyramid of atoms                   -> trigonal pyramidal (a lone pair is an arm you cannot see in the shape)
- *   5  set the marker to the angle in water                        -> bent
- *
- * Cut (2026-10-23): "double arms" (a multiple bond is one arm: bench eight counts it again), the five and six arm frames (trigonal
- * bipyramidal, seesaw, octahedral, square planar: beyond a first course; the Warden still builds XeF4), and the sort by electron and
- * molecular geometry.
+ *   2  the angle between any two of three arms                     -> trigonal planar
+ *   3  PREDICT: how do four arms arrange themselves?               (no instrument; the flat idea is a card)
+ *   4  set the marker to the angle four arms settle at             -> tetrahedral, VSEPR
+ *   5  build ammonia's hub as a pyramid of atoms                   -> trigonal pyramidal (a lone pair is an arm you cannot see in the shape)
+ *   6  set the marker to the angle in water                        -> bent
+ *   7  why the angle differs in each of three pairs                -> not every region of electrons repels equally
+ *   8  six arms, 9 four bonds with two lone pairs                  -> octahedral, square planar
+ *  10  five arms, 11 two bonds with three lone pairs               -> trigonal bipyramidal, linear
+ *  12  count the domains in SF4 from its valence electrons
  *
  * EVERY SETTLING COMES FROM THE PLANNERS. An arm settles where `planDomains` puts it (ammonia's 107 degrees and water's 104.5 are the
  * real measured angles; every other shape is the ideal one), and the protractor reads `angleBetween`. `verify:learn` holds the two to
@@ -34,13 +35,16 @@ import {
   domainTable, hubSet, armPiece, balloonPiece, hubRead, molRead, molCard, piecesIn
 } from '../../table/kits/domain.js';
 import { predictStage, testPrompt, verdictLine } from './_ligar.js';
+import { matterTable, note } from '../../table/kits/matter.js';
+import { anglesFixture } from '../../table/kits/matter-angle.js';
+import { traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 11 };
+export const meta = { stageCount: 12 };
 
 export const VOCABULARY = [
-  { term: /\btrigonal bipyramidal\b/i, introducedAt: 9 },
-  { term: /\bsquare planar\b/i, introducedAt: 8 },
-  { term: /\boctahedral\b/i, introducedAt: 7 },
+  { term: /\btrigonal bipyramidal\b/i, introducedAt: 10 },
+  { term: /\bsquare planar\b/i, introducedAt: 9 },
+  { term: /\boctahedral\b/i, introducedAt: 8 },
   { term: /\bbent\b/i, introducedAt: 6 },
   { term: /\btrigonal pyramidal\b/i, introducedAt: 5 },
   { term: /\btetrahedral\b/i, introducedAt: 4 },
@@ -115,6 +119,14 @@ const bonds = n => Array.from({ length: n }, (_, i) => X(i + 1));
 const NOT_ALL = 'Not everything from the tray is attached to the central atom yet.';
 const unread = 'Type your angle measurement in the field below.';
 const off = (v) => `The model's angle is not ${v}°: click an outer atom, the central atom, and a second outer atom to measure the angle.`;
+
+/** Stage 7: pairs that differ in one thing, with their measured bond angles in degrees. */
+export const ANGLE_CAUSES = [{ id: 'big', words: 'The outer atoms are larger' }, { id: 'lone', words: 'One lone electron, not a pair' }, { id: 'pull', words: 'The shared pairs sit further out' }];
+export const ANGLE_PAIRS = [
+  { name: 'A', cause: 'pull', from: { f: 'NH3', core: 'N', outer: 'H', angle: 107, lone: 2, r: 2, share: 0.3 }, to: { f: 'NF3', core: 'N', outer: 'F', angle: 102, lone: 2, r: 2.4, share: 0.9 } },
+  { name: 'B', cause: 'big', from: { f: 'PF3', core: 'P', outer: 'F', angle: 98, lone: 2, r: 2.4, share: 0.8 }, to: { f: 'PI3', core: 'P', outer: 'I', angle: 102, lone: 2, r: 4.4, share: 0.8 } },
+  { name: 'C', cause: 'lone', from: { f: 'NO2-', core: 'N', outer: 'O', angle: 115, lone: 2, r: 2.6, share: 0.55 }, to: { f: 'NO2', core: 'N', outer: 'O', angle: 134, lone: 1, r: 2.6, share: 0.55 } }
+];
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -329,6 +341,47 @@ export const STAGES = [
   },
 
   /* ---------------------------------------------------------------- 7 */
+  (() => ({
+    title: 'Why Angles Differ',
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        { title: 'Same Domains, Different Angles', body: 'You saw that a lone pair pushes bonds together. But two molecules with the same domains can still have different angles, because domains do not all repel equally.' },
+        { title: 'Three Pairs to Explain', body: 'Each pair changes only one thing. Choose a pair, press "Change", and watch the atoms, the electrons and the angle together.' }
+      ],
+      body: 'Two molecules with the same domains can still have different angles, because domains do not all repel equally. Each pair on the bench changes only one thing.'
+    },
+    prompt: 'What makes the angle change in each pair?',
+    widget: { type: 'table', label: 'The bench' },
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 91 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: ANGLE_CAUSES.map((c, i) => note(c.id, c.words, { x: 25 + (i % 3) * 48, y: 80 })),
+      fixtures: [anglesFixture('ang', { x: 45, y: 31 }, { cases: ANGLE_PAIRS, w: 84, h: 58 })],
+      zones: { slots: ANGLE_PAIRS.map((q, i) => ({ id: `s${q.name}`, label: `Pair ${q.name}`, at: { x: 116, y: 11 + i * 21.5 }, size: { w: 46, h: 14.4 } })) }
+    }),
+    hints: [
+      'Play each pair and look for the one thing that is different afterward.',
+      'Compare where the shared electrons sit, how large the outer atoms are, and how many electrons are in the space above.',
+      'Electrons close to the central atom repel each other strongly, and large outer atoms need more room.'
+    ],
+    check(state) {
+      const t = state.table; const r = traceRead(t, 'ang');
+      const k = ANGLE_PAIRS.findIndex((_, i) => !r.did(i)); if (k >= 0) return { ok: false, notYet: true, msg: `Play pair ${ANGLE_PAIRS[k].name} first.` };
+      for (const q of ANGLE_PAIRS) {
+        const p = Object.values(t.pieces).find(x => x.zone === `slot:s${q.name}`);
+        if (!p) return { ok: false, notYet: true, msg: `Place a cause for pair ${q.name}.` };
+        if (p.id !== q.cause) return { ok: false, msg: `Pair ${q.name} does not show that. Play it again and watch what changes.` };
+      }
+      return { ok: true };
+    },
+    reward: {
+      log: 'Shared pairs pulled outward, larger outer atoms, or one lone electron: each changes the angle.',
+      title: 'Not All Repulsion Is Equal',
+      body: 'Fluorine pulls the shared pairs away from nitrogen, so they repel less and the angle closes. Larger iodine atoms, or a lone pair with one electron missing, let the angle open.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 8 */
   {
     title: 'Six Domains',
     briefing: {
@@ -362,7 +415,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   {
     title: 'Four Bonds, Two Lone Pairs',
     briefing: {
@@ -396,7 +449,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   {
     title: 'Five Domains',
     briefing: {
@@ -432,7 +485,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 10 */
+  /* ---------------------------------------------------------------- 11 */
   {
     title: 'Two Bonds, Three Lone Pairs',
     briefing: {
@@ -467,7 +520,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 11 */
+  /* ---------------------------------------------------------------- 12 */
   {
     title: 'Count the Domains',
     briefing: {
@@ -573,6 +626,8 @@ const typeDom = value => ({ type: { entry: 'domains', value: String(value) } });
 const guess = id => ({ place: { piece: id, to: 'slot:guess' } });
 
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
+const playAll = [1, 2, 3].flatMap(v => [{ setDial: { fixture: 'ang', dial: 'pick', value: v } }, { run: 'ang' }]);
+
 export const SOLUTIONS = [
   [...on('a1', 'a2'), typeAng(180)],
   [...on('a1', 'a2', 'a3'), typeAng(120)],
@@ -580,6 +635,7 @@ export const SOLUTIONS = [
   [...on('h1', 'h2', 'h3', 'h4'), typeAng(109.5)],
   [...on('h1', 'h2', 'h3', 'l1')],
   [...on('h1', 'h2', 'l1', 'l2'), typeAng(104.5)],
+  [...playAll, ...ANGLE_PAIRS.map(q => ({ place: { piece: q.cause, to: `slot:s${q.name}` } }))],
   [...on('a1', 'a2', 'a3', 'a4', 'a5', 'a6'), typeAng(90)],
   [...on('a1', 'a2', 'a3', 'a4', 'l1', 'l2'), typeAng(90)],
   [...on('a1', 'a2', 'a3', 'a4', 'a5'), typeAng(120)],
@@ -595,6 +651,7 @@ export const MISSES = [
   [...on('h1', 'h2', 'h3', 'h4'), typeAng(90)],
   [...on('h1', 'h2', 'h3')],
   [...on('h1', 'h2', 'l1', 'l2'), typeAng(109.5)],
+  [...playAll, { place: { piece: 'big', to: 'slot:sA' } }, { place: { piece: 'pull', to: 'slot:sB' } }, { place: { piece: 'lone', to: 'slot:sC' } }],
   [...on('a1', 'a2', 'a3', 'a4', 'a5', 'a6'), typeAng(109.5)],
   [...on('a1', 'a2', 'a3', 'a4', 'l1', 'l2'), typeAng(180)],
   [...on('a1', 'a2', 'a3', 'a4', 'a5'), typeAng(90)],

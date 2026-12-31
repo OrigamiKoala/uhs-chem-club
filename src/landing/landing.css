@@ -1,0 +1,202 @@
+/* The landing page. Written into index.html (build/landing-inline.mjs), so it must stand without any other stylesheet: each token carries its own value too. */
+html.sky-first:not(.app-in) body > :not(#app):not(#sky):not(#loading-screen) { display: none !important; }
+
+#sky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+html:has(.m-landing) { scrollbar-width: none; background: #07070c; overscroll-behavior-y: none; }
+html:has(.m-landing)::-webkit-scrollbar { display: none; }
+/* The window itself scrolls here, not the body inside it. */
+html:has(.m-landing) body { height: auto; min-height: 0; overflow: visible; }
+body.has-landing-sky { background: #07070c; }
+
+/* Seven scenes tall: scrolling it runs the journey, and nothing on it moves down. */
+#app .screen-container.m-landing {
+  position: relative;
+  z-index: 1;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none !important;
+  height: 1000vh;
+  min-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  transform: none;
+  animation: none;
+}
+html.no-sky #app .screen-container.m-landing { height: 100vh; height: 100svh; }
+html.no-sky body.has-landing-sky { background: radial-gradient(120% 90% at 70% 20%, #1a1733 0%, #0b0a17 46%, #07070c 100%); }
+
+.landing-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2.25rem, 5vh, 3.25rem);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+.landing-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(2.25rem, 5vh, 3.25rem);
+}
+
+/* The name is drawn in the picture, where it can peel off; this holds its place, and shows itself where there is no picture. */
+#app .landing-wordmark {
+  height: 0.7em;
+  margin: 0;
+  padding: 0 0 0 0.18em;
+  font-family: "Avalon Caps", var(--font-imperial, "Quantico"), sans-serif;
+  font-size: 16vw;
+  font-weight: 700;
+  line-height: 0.7em;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  user-select: none;
+  color: transparent;
+}
+html.no-sky #app .landing-wordmark { color: rgba(251, 249, 245, 0.86); }
+
+#app .landing-tagline {
+  margin: 0;
+  padding-left: 0.22em;
+  font-family: "Avalon Caps", var(--font-main, "Quantico"), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  word-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(251, 249, 245, 0.88);
+}
+
+#app .landing-crew {
+  margin: -1rem auto 0;
+  max-width: 34ch;
+  color: rgba(251, 249, 245, 0.82);
+}
+
+.landing-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+#app .landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  height: 54px;
+  padding: 0;
+  margin: 0;
+  font-family: "Avalon Caps", var(--font-display, "Quantico"), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 0;
+  box-sizing: border-box;
+  box-shadow: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#app .landing-btn-primary {
+  background: var(--accent-amber, #e59b24);
+  color: var(--plate-000, #080708);
+  border: 1px solid var(--accent-amber, #e59b24);
+}
+
+#app .landing-btn-primary:hover,
+#app .landing-btn-primary:focus-visible {
+  background: var(--lamp-amber, #f5b742);
+  border-color: var(--lamp-amber, #f5b742);
+}
+
+#app .landing-btn-secondary {
+  background: rgba(16, 15, 24, 0.82);
+  color: var(--text-bright, #fbf9f5);
+  border: 1px solid rgba(251, 249, 245, 0.42);
+}
+
+#app .landing-btn-secondary:hover,
+#app .landing-btn-secondary:focus-visible {
+  background: rgba(38, 36, 50, 0.94);
+  border-color: var(--accent-amber, #e59b24);
+}
+
+#app .landing-btn:focus-visible { outline: 2px solid var(--text-bright, #fbf9f5); outline-offset: 3px; }
+
+/* The words the picture draws, for a screen reader. */
+.landing-said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* There is more below. */
+.landing-cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(1.75rem, env(safe-area-inset-bottom));
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: solid rgba(251, 249, 245, 0.7);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  animation: landing-cue 2.4s ease-in-out infinite;
+}
+html.no-sky .landing-cue { display: none; }
+@keyframes landing-cue { 0%, 100% { translate: 0 -3px; } 50% { translate: 0 5px; } }
+@media (prefers-reduced-motion: reduce) { .landing-cue { animation: none; } }
+
+/* A phone held upright. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .landing-stage { padding: 1.5rem 1rem 2rem; }
+  .landing-stage, .landing-title-group { gap: 2.25rem; }
+  #app .landing-wordmark { font-size: 16.5vw; letter-spacing: 0.1em; padding-left: 0.1em; }
+  #app .landing-tagline { font-size: 0.75rem; letter-spacing: 0.16em; word-spacing: 0.12em; padding-left: 0.16em; }
+  .landing-actions { flex-direction: column; gap: 0.75rem; max-width: 280px; }
+  #app .landing-btn { width: 100%; height: 48px; }
+}
+
+/* A phone on its side, or any short window. */
+@media (max-height: 520px) {
+  .landing-stage { padding: 0.75rem 1.25rem; }
+  .landing-stage, .landing-title-group { gap: 1.65rem; }
+  #app .landing-wordmark { font-size: min(14vw, 34vh); }
+  #app .landing-tagline { font-size: 0.75rem; letter-spacing: 0.16em; }
+  #app .landing-crew { margin: -0.5rem auto 0; }
+  .landing-actions { gap: 0.75rem; }
+  #app .landing-btn { width: 180px; height: 44px; }
+  .landing-cue { bottom: 0.9rem; width: 10px; height: 10px; }
+}

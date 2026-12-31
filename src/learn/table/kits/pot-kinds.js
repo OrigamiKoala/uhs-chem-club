@@ -25,9 +25,10 @@ import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { buildLabContainer3d } from './pot-props3d.js';
 import { regroupScene, paintRegroup, playClock } from './regroup-flat.js';
+import { sketchOf } from './particle-panel.js';
 import { parseEquation, parseFormula, pretty, chargeText, equationText } from '../../engine/reactdata.js';
 import {
-  KINDS, KIND_LABEL, GAS_TEST_ORDER, GAS_TESTS, oxNumbers, electronFlow, protonTransfer, kindsFull, oxygenOf, gasTest, burnPlan
+  KINDS, KIND_LABEL, GAS_TEST_ORDER, GAS_TESTS, oxNumbers, electronFlow, protonTransfer, kindsFull, oxygenOf, gasTest, burnPlan, precipitates
 } from '../../engine/reactdata-kinds.js';
 
 const AMBER = PLATE_COLORS.amber;
@@ -47,30 +48,6 @@ const sgn = v => (v > 0 ? `+${v}` : String(v).replace('-', '−'));
 const ATOM_INK = { H: '#d8d2c4', C: '#4a4640', O: '#a0522d', N: '#6f8fb0', Cl: '#c9b66a', Na: '#b4ab97', Mg: '#8b8576', Ca: '#cfc8b8', S: '#c9b66a', Zn: '#8a9aa6', Cu: '#b0703a', Fe: '#9aa0a6', Mn: '#8a5f8a', Ag: '#b0b6bc' };
 const ATOM_R = { H: 0.5, O: 0.68, N: 0.68, C: 0.7, Cl: 0.78, Na: 0.8, Mg: 0.8, Ca: 0.85, S: 0.78, Zn: 0.8, Cu: 0.8, Fe: 0.8, Mn: 0.8, Ag: 0.85 };
 const inkOfAtom = el => ATOM_INK[el] || '#b8afa0';
-
-/** Positions (in atom spacings) of the atoms of the small molecules the bench draws; every other species is a packed cluster. */
-const SKETCH = {
-  H2: [['H', -0.5, 0], ['H', 0.5, 0]], O2: [['O', -0.5, 0], ['O', 0.5, 0]], N2: [['N', -0.5, 0], ['N', 0.5, 0]], Cl2: [['Cl', -0.55, 0], ['Cl', 0.55, 0]],
-  HCl: [['H', -0.5, 0], ['Cl', 0.55, 0]], NaCl: [['Na', -0.55, 0], ['Cl', 0.55, 0]], CO: [['C', -0.5, 0], ['O', 0.5, 0]],
-  H2O: [['O', 0, -0.35], ['H', -0.85, 0.45], ['H', 0.85, 0.45]],
-  NH3: [['N', 0, -0.4], ['H', -0.95, 0.4], ['H', 0, 0.75], ['H', 0.95, 0.4]],
-  CH4: [['C', 0, 0], ['H', -0.9, -0.8], ['H', 0.9, -0.8], ['H', -0.9, 0.8], ['H', 0.9, 0.8]],
-  CO2: [['O', -1.1, 0], ['C', 0, 0], ['O', 1.1, 0]],
-  NaOH: [['Na', -1.0, 0], ['O', 0.1, 0], ['H', 0.95, 0]],
-  NH4Cl: [['N', -0.6, 0], ['H', -1.4, -0.85], ['H', -1.4, 0.85], ['H', 0.15, -1.0], ['H', 0.15, 1.0], ['Cl', 1.55, 0]]
-};
-const HEX = [[0, 0], [1, 0], [-1, 0], [0.5, 0.87], [-0.5, 0.87], [0.5, -0.87], [-0.5, -0.87], [1.5, 0.87], [-1.5, 0.87], [1.5, -0.87]];
-
-/** The atoms of a species as `[element, dx, dy]` in spacings; an unlisted species is a packed cluster, atoms of one element side by side. */
-export function sketchOf(formula) {
-  if (SKETCH[formula]) return SKETCH[formula];
-  const atoms = [];
-  for (const [el, n] of Object.entries(parseFormula(formula))) for (let i = 0; i < n; i++) atoms.push(el);
-  const pos = atoms.map((el, i) => [el, ...(HEX[i] || [i * 0.9, 0])]);
-  const cx = pos.reduce((s, a) => s + a[1], 0) / pos.length;
-  const cy = pos.reduce((s, a) => s + a[2], 0) / pos.length;
-  return pos.map(([el, x, y]) => [el, x - cx, y - cy]);
-}
 
 /** Half the width a species takes, in spacings. */
 const halfWidth = formula => Math.max(...sketchOf(formula).map(a => Math.abs(a[1]) + (ATOM_R[a[0]] || 0.5) * 0.62)) + 0.1;
@@ -936,12 +913,12 @@ export const rxn = (id, eqText, at, extra = {}) => ({
   id, kind: 'rxn', label: equationText(equationOf(eqText)), at, props: { eq: eqText, markable: true, marks: {} }, ...extra
 });
 
-const KIND_BADGE = { synthesis: 'S', decomposition: 'D', combustion: 'C', 'acid-base': 'A', redox: 'R' };
 const KIND_RULE = {
   synthesis: '2+ substances join into 1',
   decomposition: '1 substance splits into 2+',
   combustion: 'burns in O₂',
   'acid-base': 'H⁺ transfers to another molecule',
+  precipitation: 'solutions mix, a solid forms',
   redox: 'electrons / oxidation numbers change'
 };
 
@@ -964,12 +941,11 @@ export function kboardFixture(id, at, { rows, title = 'Furnace log', w = 104, h 
 }
 
 /**
- * The clickable Reaction Types panel (no dial!): five buttons for Synthesis, Decomposition, Combustion, Acid-base, and Redox.
+ * The clickable Reaction Types panel (no dial!): one button for each of `KINDS`.
  * Clicking a button selects that reaction type; clicking a reaction card on the Furnace Log toggles that type on/off.
  */
-export function lookFixture(id, at, { w = 42, h = 56, title = 'Reaction types' } = {}) {
+export function lookFixture(id, at, { w = 42, h = 56, title = 'Reaction types', btnH = 8.0 } = {}) {
   const dials = { look: { min: 1, max: KINDS.length, step: 1, value: 1, label: 'Reaction type', labels: KINDS.map(k => KIND_LABEL[k]) } };
-  const btnH = 8.0;
   const gap = 1.4;
   const yStart = 7.4;
   const taps = KINDS.map((k, i) => ({
@@ -998,8 +974,8 @@ registerFixture('klook', {
       ctx.strokeStyle = active ? AMBER : STEEL;
       ctx.lineWidth = active ? 2 : 1;
       ctx.strokeRect(Math.round(F.x(2.5)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w - 5)), Math.round(F.len(btnH)));
-      say(ctx, KIND_LABEL[k], F.x(4.4), F.y(y + 3.1), F.size(2.15, 6.4), { color: active ? AMBER : TEXT, weight: 700, maxW: F.len(w - 8) });
-      say(ctx, KIND_RULE[k], F.x(4.4), F.y(y + 6.3), F.size(1.65, 5.4), { color: active ? DUST : DIM, maxW: F.len(w - 8) });
+      say(ctx, KIND_LABEL[k], F.x(4.4), F.y(y + btnH * 0.39), F.size(2.15, 6.4), { color: active ? AMBER : TEXT, weight: 700, maxW: F.len(w - 8) });
+      say(ctx, KIND_RULE[k], F.x(4.4), F.y(y + btnH * 0.79), F.size(1.65, 5.4), { color: active ? DUST : DIM, maxW: F.len(w - 8) });
     });
     ctx.lineWidth = 1;
   }
@@ -1021,6 +997,7 @@ export function readingFor(kind, eq) {
   if (kind === 'synthesis' || kind === 'decomposition') return `${eq.lhs.length} in, ${eq.rhs.length} out`;
   if (kind === 'combustion') { const o = oxygenOf(eq); return o === 'used' ? 'O₂ goes in' : o === 'made' ? 'O₂ comes out' : 'no O₂'; }
   if (kind === 'acid-base') { const t = protonTransfer(eq); return t ? `H⁺: ${pretty(t.donor)} to ${pretty(t.acceptor)}` : 'no H⁺ moves'; }
+  if (kind === 'precipitation') return precipitates(eq) ? 'a solid from solutions' : 'no solid from solutions';
   const seen = [];
   for (const s of [...eq.lhs, ...eq.rhs]) for (const el of Object.keys(oxNumbers(s.f) || {})) if (!seen.includes(el)) seen.push(el);
   return seen.map(el => {

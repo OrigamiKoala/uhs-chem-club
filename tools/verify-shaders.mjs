@@ -87,7 +87,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'avalon-shaders-'));
 
 function makeRenderer(forceWebGL) {
   // As createRenderer does: each material tone maps and encodes its own output (gpu/renderer.js).
-  installMaterialOutput();
+  installMaterialOutput(); installOneShadow();
   const r = new W.WebGPURenderer({ forceWebGL });
   r.userData = { inlineOutput: { toneMapping: THREE.ACESFilmicToneMapping } };
   r.toneMapping = THREE.NoToneMapping;
@@ -102,6 +102,8 @@ function makeRenderer(forceWebGL) {
   r._bindings = undefined;
   // An instanced mesh's matrices go in a uniform buffer when they fit and in vertex buffers when not (Instance.js),
   // decided by the device's limit: WebGPU's default (and what this Mac reports), WebGL 2's guaranteed minimum.
+  // (A WebGL 2 without clip distances, as many phones are: the ring then changes things whole, and no shader has the cut.)
+  if (forceWebGL) r.backend.extensions ??= { has: () => false, get: () => null };
   r.backend.capabilities ??= {};
   r.backend.capabilities.getUniformBufferLimit = () => (forceWebGL ? 16384 : 65536);
   if (!forceWebGL) {
@@ -139,7 +141,7 @@ function makeRenderer(forceWebGL) {
     return fn;
   };
 }
-const { installMaterialOutput } = await import('../src/three/gpu/renderer.js');
+const { installMaterialOutput, installOneShadow, installCalmShadow } = await import('../src/three/gpu/renderer.js');
 const gpu = makeRenderer(false);
 const gl = args.includes('--wgsl-only') ? null : makeRenderer(true);
 
@@ -1103,6 +1105,26 @@ if (want('ship')) {
     fail(`ship: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);
   }
+}
+
+if (want('shadow')) {
+  // One shader whether a thing takes the live shadow or not (gpu/renderer.js installOneShadow), and none of it on WebGL 2, whose shaders have 16 texture slots.
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight(), m = new THREE.MeshStandardMaterial(), g = new THREE.BoxGeometry(); sun.castShadow = true; scene.add(sun, sun.target);
+  const make = takes => { const o = new THREE.Mesh(g, m); o.receiveShadow = takes; scene.add(o); return o; }, yes = make(true), no = make(false);
+  for (const gl of [false, true]) {
+    const r = makeRenderer(gl); buildOne(r, yes, scene, camera, 'shadow', { withLights: true }); // the first build of all writes its functions in another order
+    const a = buildOne(r, yes, scene, camera, 'shadow', { withLights: true }), b = buildOne(r, no, scene, camera, 'shadow', { withLights: true });
+    const reads = /textureSampleCompare|sampler2DShadow/, same = a.fragmentShader === b.fragmentShader && a.vertexShader === b.vertexShader;
+    if (!reads.test(a.fragmentShader)) fail('shadow: a thing that takes the shadow does not read its map, so this check sees nothing');
+    if (same === gl) fail(gl ? 'shadow: on WebGL 2 a thing that takes no shadow holds the map too' : 'shadow: a thing that takes the live shadow and one that does not are two shaders again (installOneShadow)');
+    if (no.receiveShadow) fail('shadow: building a shader left receiveShadow changed');
+  }
+  // The shadow map is drawn in the plain context, whoever asks for it: in the asker's, a mirror and the pass threw away each other's shaders every frame.
+  // (three asks for the kind of shadow first: by then the context has to be the plain one, and it has to be put back whatever happens.)
+  installCalmShadow(); const seen = [], plain = {}, pass = {}, r = { contextNode: pass, userData: { defaultContextNode: plain }, get shadowMap() { seen.push(this.contextNode); throw new Error('seen'); } };
+  try { W.ShadowNode.prototype.updateShadow.call({ shadow: {} }, { renderer: r }); } catch (e) { /* as meant */ }
+  if (seen[0] !== plain || r.contextNode !== pass) fail('shadow: the live shadow map is drawn in the context of whichever picture asks for it (installCalmShadow)');
+  if (!/^  installCalmShadow\(\);$/m.test(fs.readFileSync(path.join(ROOT, 'src/three/gpu/renderer.js'), 'utf8'))) fail('shadow: installSmoothDraws no longer installs installCalmShadow');
 }
 
 if (want('voyage')) {

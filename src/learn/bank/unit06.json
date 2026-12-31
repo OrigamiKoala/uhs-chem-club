@@ -500,6 +500,531 @@
       ],
       "answer": "a",
       "explanation": "Unlinked polymer chains are held together only by dispersion forces and can slide when warmed; covalent cross-links tie the chains into a rigid network."
+    },
+    {
+      "id": "q11-measure#ap1",
+      "quest": "q11-measure",
+      "question": "A student overfills a volumetric flask past the mark while making a solution. How does the real concentration compare with the label?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is lower"
+        },
+        {
+          "id": "b",
+          "label": "It is the same"
+        },
+        {
+          "id": "c",
+          "label": "It is higher"
+        },
+        {
+          "id": "d",
+          "label": "It is lower only if the solute is a liquid"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The moles of solute are as planned, but they are spread through more solution than the mark allows. More volume for the same moles is a lower concentration."
+    },
+    {
+      "id": "q11-measure#ap2",
+      "quest": "q11-measure",
+      "question": "Solid $\\ce{KOH}$ takes in water from the air before it is weighed to make a solution. How does the real concentration compare with the calculated one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is higher"
+        },
+        {
+          "id": "b",
+          "label": "It is lower"
+        },
+        {
+          "id": "c",
+          "label": "It is higher only when the air is warm"
+        },
+        {
+          "id": "d",
+          "label": "It is the same"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Part of the weighed mass is water, so there are fewer moles of $\\ce{KOH}$ than the calculation assumes."
+    },
+    {
+      "id": "q11-measure#ap3",
+      "quest": "q11-measure",
+      "question": "A pipet is rinsed with water but not with the acid it will deliver. How does the amount of acid delivered compare with the planned amount?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is larger only for a strong acid"
+        },
+        {
+          "id": "b",
+          "label": "It is larger"
+        },
+        {
+          "id": "c",
+          "label": "It is the same"
+        },
+        {
+          "id": "d",
+          "label": "It is smaller"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Water left inside the pipet dilutes the acid. The pipet still delivers its marked volume, but that volume holds fewer moles."
+    },
+    {
+      "id": "q11-measure#ap4",
+      "quest": "q11-measure",
+      "question": "What mass of $\\ce{Na2CO3}$ ($105.99\\text{ g/mol}$) is needed for $250.0\\text{ mL}$ of a $0.100\\text{ M}$ solution?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2.65\\text{ g}$"
+        },
+        {
+          "id": "b",
+          "label": "$26.5\\text{ g}$"
+        },
+        {
+          "id": "c",
+          "label": "$10.6\\text{ g}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.265\\text{ g}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The moles needed are $0.100 \\times 0.2500 = 0.0250\\text{ mol}$, and $0.0250 \\times 105.99 = 2.65\\text{ g}$."
+    },
+    {
+      "id": "q11-measure#ap5",
+      "quest": "q11-measure",
+      "question": "What volume of $6.0\\text{ M}$ $\\ce{HCl}$ is needed to make $500\\text{ mL}$ of $0.30\\text{ M}$ $\\ce{HCl}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$83\\text{ mL}$"
+        },
+        {
+          "id": "b",
+          "label": "$250\\text{ mL}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.5\\text{ mL}$"
+        },
+        {
+          "id": "d",
+          "label": "$25\\text{ mL}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The moles do not change when water is added: $6.0 \\times V = 0.30 \\times 500$, so $V = 25\\text{ mL}$."
+    },
+    {
+      "id": "q11-measure#ap6",
+      "quest": "q11-measure",
+      "question": "Which piece of glassware should deliver exactly one $25.00\\text{ mL}$ portion of a solution?",
+      "options": [
+        {
+          "id": "a",
+          "label": "A $25\\text{ mL}$ volumetric pipet"
+        },
+        {
+          "id": "b",
+          "label": "A $50\\text{ mL}$ graduated cylinder"
+        },
+        {
+          "id": "c",
+          "label": "A $50\\text{ mL}$ beaker with marks"
+        },
+        {
+          "id": "d",
+          "label": "A $25\\text{ mL}$ volumetric flask"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A volumetric pipet is made to deliver one volume very precisely. A volumetric flask is made to hold its volume, and some liquid stays behind when it is poured."
+    },
+    {
+      "id": "q11-measure#ap7",
+      "quest": "q11-measure",
+      "question": "A buret is marked every $0.1\\text{ mL}$. Which could be a correctly recorded reading?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$18.24\\text{ mL}$"
+        },
+        {
+          "id": "b",
+          "label": "$18\\text{ mL}$"
+        },
+        {
+          "id": "c",
+          "label": "$18.240\\text{ mL}$"
+        },
+        {
+          "id": "d",
+          "label": "$18.2\\text{ mL}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Read every digit the marks give, then estimate one more. Marks at tenths allow an estimate in the hundredths place, and no further."
+    },
+    {
+      "id": "q11-measure#ap8",
+      "quest": "q11-measure",
+      "question": "A graduated cylinder is marked every $1\\text{ mL}$. The liquid is halfway between $36$ and $37$. How should its volume be recorded?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$36.5\\text{ mL}$"
+        },
+        {
+          "id": "b",
+          "label": "$37\\text{ mL}$"
+        },
+        {
+          "id": "c",
+          "label": "$36\\text{ mL}$"
+        },
+        {
+          "id": "d",
+          "label": "$36.50\\text{ mL}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The marks give the whole number, and one more digit is estimated between them. A second estimated digit would claim more than the scale can show."
+    },
+    {
+      "id": "q11-measure#ap9",
+      "quest": "q11-measure",
+      "question": "What is the safe way to dilute concentrated sulfuric acid?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Pour the water quickly into the acid"
+        },
+        {
+          "id": "b",
+          "label": "Pour both into the flask at the same moment"
+        },
+        {
+          "id": "c",
+          "label": "Pour the acid slowly into the water while stirring"
+        },
+        {
+          "id": "d",
+          "label": "Pour the water slowly into the acid while stirring"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Mixing gives out a lot of heat. A large amount of water takes in that heat, but a little water on top of acid can boil and spit acid out."
+    },
+    {
+      "id": "q11-measure#ap10",
+      "quest": "q11-measure",
+      "question": "A $10.00\\text{ mL}$ portion of $0.250\\text{ M}$ $\\ce{CuSO4}$ is diluted to $100.0\\text{ mL}$. What is the new concentration?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.225\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.50\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.0250\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.0227\\text{ M}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The final volume is $100.0\\text{ mL}$ in all, ten times the portion. The concentration falls to one tenth."
+    },
+    {
+      "id": "q11-measure#ap11",
+      "quest": "q11-measure",
+      "question": "A $10.00\\text{ mL}$ portion of $0.400\\text{ M}$ solution is diluted to $100.0\\text{ mL}$. Then $5.00\\text{ mL}$ of that is diluted to $50.00\\text{ mL}$. What is the final concentration?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.00800\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.0267\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.00400\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.0400\\text{ M}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Each step divides the concentration by ten: $0.400$ to $0.0400$, then to $0.00400\\text{ M}$."
+    },
+    {
+      "id": "q11-measure#ap12",
+      "quest": "q11-measure",
+      "question": "$100\\text{ mL}$ of $0.20\\text{ M}$ $\\ce{NaCl}$ is mixed with $300\\text{ mL}$ of $0.40\\text{ M}$ $\\ce{NaCl}$. What is the concentration of the mixture?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.35\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.60\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.25\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.30\\text{ M}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The moles add: $0.020 + 0.120 = 0.140\\text{ mol}$ in $0.400\\text{ L}$. The answer is nearer $0.40\\text{ M}$ because there was more of that solution."
+    },
+    {
+      "id": "q11-measure#ap13",
+      "quest": "q11-measure",
+      "question": "What is the concentration of $\\ce{Al^3+}$ in $0.15\\text{ M}$ $\\ce{Al2(SO4)3}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.45\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.15\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.075\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.30\\text{ M}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Each formula unit releases two $\\ce{Al^3+}$ ions, so their concentration is twice that of the salt."
+    },
+    {
+      "id": "q11-measure#ap14",
+      "quest": "q11-measure",
+      "question": "A student reads a graduated cylinder with their eye above the level of the liquid. How does the reading compare with the true volume?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too large"
+        },
+        {
+          "id": "b",
+          "label": "It is too small"
+        },
+        {
+          "id": "c",
+          "label": "It is too small only for a wide cylinder"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Looking down, the line of sight passes a mark above the bottom of the curve. The marks count upward on a cylinder, so the reading is too large."
+    },
+    {
+      "id": "q11-measure#ap15",
+      "quest": "q11-measure",
+      "question": "A student dissolves $4.00\\text{ g}$ of $\\ce{NaOH}$ ($40.00\\text{ g/mol}$) to make $250.0\\text{ mL}$ of solution. How should the concentration be written?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.40\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.400\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.4000\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.4\\text{ M}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The mass has three significant figures and the other two values have four. The answer keeps the smallest number, three."
+    },
+    {
+      "id": "q11-measure#ap16",
+      "quest": "q11-measure",
+      "question": "A bottle of solid has a mass of $25.214\\text{ g}$. After some solid is tipped into a flask, it has a mass of $24.879\\text{ g}$. What mass went into the flask?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.335\\text{ g}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.34\\text{ g}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.3350\\text{ g}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.335\\text{ g}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Subtract the two readings. Both go to the thousandths place, so the difference does too, which leaves three significant figures."
+    },
+    {
+      "id": "q11-measure#ap17",
+      "quest": "q11-measure",
+      "question": "Why is a buret rinsed with the solution it will hold?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Water left inside would dilute the solution"
+        },
+        {
+          "id": "b",
+          "label": "It keeps the marks easy to read"
+        },
+        {
+          "id": "c",
+          "label": "The solution cleans glass better than water"
+        },
+        {
+          "id": "d",
+          "label": "It warms the glass to the solution's temperature"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Drops of water stay on the glass after washing. Rinsing with the solution replaces them, so the concentration in the buret matches the label."
+    },
+    {
+      "id": "q11-measure#ap18",
+      "quest": "q11-measure",
+      "question": "A student uses $0.52\\text{ g}$ of solid, a molar mass of $58.44\\text{ g/mol}$ and $250.0\\text{ mL}$ of solution. Which value limits the significant figures of the concentration?",
+      "options": [
+        {
+          "id": "a",
+          "label": "None: every digit on the calculator counts"
+        },
+        {
+          "id": "b",
+          "label": "The volume"
+        },
+        {
+          "id": "c",
+          "label": "The molar mass"
+        },
+        {
+          "id": "d",
+          "label": "The mass"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The mass has two significant figures and the others have four. In a product or quotient, the least precise value sets the number of figures."
+    },
+    {
+      "id": "q2-grip#ap1",
+      "quest": "q2-grip",
+      "question": "Which liquid has no hydrogen bonds between its own molecules but forms them with water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Dimethyl ether, $\\ce{CH3OCH3}$"
+        },
+        {
+          "id": "b",
+          "label": "Ammonia, $\\ce{NH3}$"
+        },
+        {
+          "id": "c",
+          "label": "Methanol, $\\ce{CH3OH}$"
+        },
+        {
+          "id": "d",
+          "label": "Hexane, $\\ce{C6H14}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The oxygen in dimethyl ether can accept a hydrogen bond, but none of its hydrogens is on N, O or F to give one. Water supplies that hydrogen."
+    },
+    {
+      "id": "q2-grip#ap2",
+      "quest": "q2-grip",
+      "question": "At room temperature $\\ce{I2}$ is a solid and $\\ce{HCl}$ is a gas, although only $\\ce{HCl}$ is polar. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{I2}$ forms hydrogen bonds"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{I2}$ has many more electrons, so its dispersion forces are stronger"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{I2}$ has stronger covalent bonds than $\\ce{HCl}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{HCl}$ has no attractions between its molecules"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$\\ce{I2}$ has 106 electrons and $\\ce{HCl}$ has 18. The larger, more easily shifted electron cloud gives dispersion forces stronger than all of the attractions in $\\ce{HCl}$."
+    },
+    {
+      "id": "q7-separate#ap1",
+      "quest": "q7-separate",
+      "question": "On a paper strip the solvent rises $6.0\\text{ cm}$ and a dye rises $2.4\\text{ cm}$. If the solvent had risen $12.0\\text{ cm}$, how far would the dye have risen?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$8.4\\text{ cm}$"
+        },
+        {
+          "id": "b",
+          "label": "$6.0\\text{ cm}$"
+        },
+        {
+          "id": "c",
+          "label": "$4.8\\text{ cm}$"
+        },
+        {
+          "id": "d",
+          "label": "$2.4\\text{ cm}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The dye keeps the same share of the solvent's distance, $R_f = 0.40$. At $12.0\\text{ cm}$ that is $4.8\\text{ cm}$."
     }
   ],
   "bench": {
@@ -1333,6 +1858,135 @@
           }
         ],
         "finish": "Solute moles stay conserved during both dilution and solvent evaporation, while $\\Delta H_{\\text{vap}}$ scales with moles of solvent boiled."
+      }
+    },
+    "q11-measure": {
+      "problems": [
+        {
+          "id": "q11-measure#b1",
+          "quest": "q11-measure",
+          "question": "A student needs $100.0\\text{ mL}$ of $0.500\\text{ M}$ $\\ce{NaOH}$. Which procedure gives it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dissolve $2.00\\text{ g}$ of $\\ce{NaOH}$ in some water in a $100\\text{ mL}$ volumetric flask, then add water to the mark and mix"
+            },
+            {
+              "id": "b",
+              "label": "Add $2.00\\text{ g}$ of $\\ce{NaOH}$ to $100.0\\text{ mL}$ of water in a beaker"
+            },
+            {
+              "id": "c",
+              "label": "Fill a $100\\text{ mL}$ volumetric flask to the mark, then add $2.00\\text{ g}$ of $\\ce{NaOH}$"
+            },
+            {
+              "id": "d",
+              "label": "Dissolve $20.0\\text{ g}$ of $\\ce{NaOH}$ in some water in a $100\\text{ mL}$ volumetric flask, then add water to the mark and mix"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The moles needed are $0.500 \\times 0.1000 = 0.0500\\text{ mol}$, or $2.00\\text{ g}$ at $40.00\\text{ g/mol}$. The total volume must be $100.0\\text{ mL}$, so the solid is dissolved first and water is added to the mark last."
+        },
+        {
+          "id": "q11-measure#b2",
+          "quest": "q11-measure",
+          "question": "A buret reads $3.40\\text{ mL}$ before a titration and $21.75\\text{ mL}$ after it. Which volume was delivered, and how should it be written?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$18.35\\text{ mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$18.4\\text{ mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$25.15\\text{ mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$18\\text{ mL}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A buret shows the volume already let out, so subtract the first reading from the second: $21.75 - 3.40 = 18.35$. Both readings have two decimal places, so the difference keeps two."
+        }
+      ],
+      "worked": {
+        "id": "q11-measure#w",
+        "quest": "q11-measure",
+        "title": "Iron in a Tablet",
+        "setup": "A $0.400\\text{ g}$ iron tablet is dissolved and made up to $250.0\\text{ mL}$. Then $5.00\\text{ mL}$ of that is made up to $50.0\\text{ mL}$, and this diluted sample has $\\ce{Fe^{2+}}$ at $4.0 \\times 10^{-4}\\text{ M}$. Find the percent iron in the tablet.",
+        "steps": [
+          {
+            "say": "Which solution does the measured molarity describe?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "The diluted $50.0\\text{ mL}$ sample"
+              },
+              {
+                "id": "b",
+                "label": "The original $250.0\\text{ mL}$ solution"
+              },
+              {
+                "id": "c",
+                "label": "The solid tablet"
+              }
+            ],
+            "answer": "a",
+            "hint": "Look at which solution was put in the instrument.",
+            "explain": "Only the diluted sample was measured. The original has to be worked out from it."
+          },
+          {
+            "say": "How many times as concentrated was the original?",
+            "kind": "number",
+            "answer": 10,
+            "calc": "50.0/5.00",
+            "unit": "",
+            "hint": "Compare $50.0\\text{ mL}$ with $5.00\\text{ mL}$.",
+            "explain": "$5.00\\text{ mL}$ was spread through $50.0\\text{ mL}$, so the original was 10 times as concentrated."
+          },
+          {
+            "say": "What was the molarity of the original?",
+            "kind": "number",
+            "answer": 0.004,
+            "calc": "4.0e-4*10",
+            "unit": "M",
+            "hint": "Multiply the diluted molarity by that factor.",
+            "explain": "$4.0 \\times 10^{-4} \\times 10 = 4.0 \\times 10^{-3}\\text{ M}$."
+          },
+          {
+            "say": "How many moles of iron were in the $250.0\\text{ mL}$?",
+            "kind": "number",
+            "answer": 0.001,
+            "calc": "4.0e-3*0.2500",
+            "unit": "mol",
+            "hint": "Molarity times liters gives moles.",
+            "explain": "$4.0 \\times 10^{-3} \\times 0.2500 = 1.0 \\times 10^{-3}\\text{ mol}$."
+          },
+          {
+            "say": "What mass of iron is that? Iron is $55.85\\text{ g/mol}$.",
+            "kind": "number",
+            "answer": 0.05585,
+            "calc": "1.0e-3*55.85",
+            "unit": "g",
+            "hint": "Moles times molar mass gives grams.",
+            "explain": "$1.0 \\times 10^{-3} \\times 55.85 = 0.056\\text{ g}$."
+          },
+          {
+            "say": "What percent of the tablet is iron?",
+            "kind": "number",
+            "answer": 13.96,
+            "calc": "0.05585/0.400*100",
+            "unit": "%",
+            "hint": "Divide by the mass of the whole tablet.",
+            "explain": "$\\frac{0.056}{0.400} \\times 100\\% = 14\\%$."
+          }
+        ],
+        "finish": "Work back one step at a time: diluted sample, original solution, moles, grams, percent. The dilution factor comes in once, right after the reading."
       }
     }
   }

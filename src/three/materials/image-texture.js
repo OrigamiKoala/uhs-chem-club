@@ -27,11 +27,14 @@ import HALVED from './halved.json' with { type: 'json' };
 
 /** Tries at a picture before its stand-in is left in place. */
 const TRIES = 3;
-const origins = new WeakMap();   // ImageBitmap -> { url, flipY, early }
+const origins = new WeakMap();   // ImageBitmap -> { url, flipY, early, load }
 const RETURNABLE = /^\/(textures|lightmaps)\//;
 
 /** Where a decoded picture came from, if it can be fetched again. */
 export const originOf = image => origins.get(image) || null;
+
+/** `bitmap` came out of a larger file (a crew member's skin, in the body's own): `load()` gives its bytes again, as a Blob. `name` stands for its address. */
+export function rememberPicture(bitmap, name, load) { origins.set(bitmap, { url: name, flipY: false, early: false, load }); }
 
 /** The address this device should read `url` from. */
 export function sized(url) {
@@ -53,10 +56,10 @@ async function download(url) {
 }
 
 /** The picture at `url`, decoded off the main thread when its turn comes. */
-export async function decodePicture(url, { flipY = true, early = false } = {}) {
-  const blob = await download(url);
+export async function decodePicture(url, { flipY = true, early = false, load = null } = {}) {
+  const blob = await (load ? load() : download(url));
   const bitmap = await decodeInTurn(() => createImageBitmap(blob, { imageOrientation: flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), early);
-  if (RETURNABLE.test(url)) origins.set(bitmap, { url, flipY, early });
+  if (load || RETURNABLE.test(url)) origins.set(bitmap, { url, flipY, early, load });
   return bitmap;
 }
 

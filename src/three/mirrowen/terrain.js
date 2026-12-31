@@ -461,6 +461,7 @@ const ROOM_MAT = {
   hold: { wall: 'holdSteel', roof: 'hatch', floor: 'timberDark' },
   thawShed: { wall: 'timber', roof: 'roofSheet', floor: 'timber' },
   saltStore: { wall: 'boards', roof: 'roofSheet', floor: 'timber' },
+  waterLab: { wall: 'brick', roof: 'slate', floor: 'timber' },
   evaporator: { wall: 'shipWhite', roof: 'darkSteel', floor: 'grating' }
 };
 
@@ -630,6 +631,38 @@ function room(B, plan, v) {
       for (let x = r.minX + 0.6; x < r.maxX; x += 2.6) {
         for (const z of [r.minZ + 0.36, r.maxZ - 0.36]) B.span('timberDark', x - 0.09, x + 0.09, y0, roofY, z - 0.06, z + 0.06);
       }
+      break;
+    }
+    case 'waterLab': {
+      // A brick laboratory on a granite plinth, dressed stone at its corners, a slate roof with its gables to the quay and to the land.
+      const eaves = roofY + 0.45, rise = 3.4, din = WALL_HALF + 0.03;
+      roofSlab('timber');
+      for (let z = r.minZ + 1.5; z < r.maxZ; z += 2.75) B.span('timberDark', r.minX, r.maxX, roofY - 0.26, roofY, z - 0.09, z + 0.09);
+      B.at(cx, 0, cz, 0, () => B.roof(M.roof, W + 0.6, D, eaves, rise, { over: 0.5, thick: 0.1, snow: 0.26, ice: 0.7 }));
+      for (const [x, d] of [[r.minX, 1], [r.maxX, -1]]) B.at(0, 0, cz, 0, () => B.gable(M.wall, D, rise - 0.15, eaves, x + d * 0.02, 0.5));
+      for (const s of plan.wallSegments(v)) wallBox(B, 'granite', s, y0 - 0.4, y0 + 0.62, WALL_HALF + 0.05, 0);
+      for (const x of [r.minX, r.maxX]) for (const z of [r.minZ, r.maxZ]) for (let i = 0, y = y0 - 0.4; y < eaves - 0.05; i++, y += 0.46) {
+        const long = 0.34 + (i % 2) * 0.24, wide = 0.34 + ((i + 1) % 2) * 0.24, dx = x < cx ? 1 : -1, dz = z < cz ? 1 : -1;
+        // An L of stone in the thickness of the two walls, so nothing of it stands in the room.
+        const span = (a, b, c, d) => B.span('ashlar', Math.min(a, b), Math.max(a, b), y, Math.min(eaves, y + 0.45), Math.min(c, d), Math.max(c, d)), T = WALL_HALF - 0.02;
+        span(x - dx * 0.35, x + dx * (T + long), z - dz * 0.35, z + dz * T); span(x - dx * 0.35, x + dx * T, z + dz * T, z + dz * (T + wide));
+      }
+      // The doorway is lower than the other rooms': brick down to a stone lintel, the two leaves folded back outside.
+      const dr = rm.door, seg = { side: dr.side, ax: r[dr.side], az: dr.lo, bx: r[dr.side], bz: dr.hi };
+      wallBox(B, M.wall, seg, y0 + 3.45, y0 + 4.7, WALL_HALF, 0);
+      B.span('ashlar', r.maxX - 0.34, r.maxX + 0.34, y0 + 3.1, y0 + 3.45, dr.lo - 0.3, dr.hi + 0.3);
+      for (const [a, b] of [[dr.lo - 2.04, dr.lo - 0.04], [dr.hi + 0.04, dr.hi + 2.04]]) {
+        B.span('doorGreen', r.maxX + 0.37, r.maxX + 0.43, y0 + 0.05, y0 + 3.05, a, b);
+        for (const y of [0.4, 1.5, 2.7]) B.span('timberDark', r.maxX + 0.43, r.maxX + 0.46, y0 + y, y0 + y + 0.16, a + 0.05, b - 0.05);
+      }
+      // Plastered inside, over a boarded dado.
+      const lined = (s, a, b, key) => wallBox(B, key, { ...s, ax: s.ax + s.dirX * din, bx: s.bx + s.dirX * din, az: s.az + s.dirZ * din, bz: s.bz + s.dirZ * din }, a, b, 0.03, 0);
+      for (const s of plan.wallSegments(v)) { lined(s, y0, y0 + 1.1, 'siding'); lined(s, y0 + 1.1, roofY, 'plasterWhite'); }
+      const win = v.openings.find(q => q.kind === 'window');
+      if (win) { const s = { side: win.side, ax: r[win.side], az: win.lo, bx: r[win.side], bz: win.hi, dirX: win.side === 'minX' ? 1 : -1, dirZ: 0 }; lined(s, y0, y0 + 1.12, 'siding'); lined(s, y0 + 3.13, roofY, 'plasterWhite'); }
+      lined({ ...seg, dirX: -1, dirZ: 0 }, y0 + 3.45, roofY, 'plasterWhite');
+      // The stack over the drying oven, a pot on it.
+      { const x = r.minX + 2.6, z = r.minZ + 1.0; B.span('brick', x - 0.45, x + 0.45, eaves, eaves + 4.4, z - 0.45, z + 0.45); B.span('ashlar', x - 0.55, x + 0.55, eaves + 4.4, eaves + 4.62, z - 0.55, z + 0.55); B.cyl('pot', 0.17, 0.21, 0.7, 14, x, eaves + 4.97, z); }
       break;
     }
     case 'evaporator': {

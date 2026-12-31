@@ -7,7 +7,7 @@
  */
 
 import * as THREE from 'three';
-import { comesAt, standAt, hasRing, SLACK } from '../dissolve.js';
+import { comesAt, standAt, hasRing, SLACK } from '../ring.js';
 
 /** A region's stand-in for the world in the builders: the world's materials, but its own list of what to free and its own lamps. */
 export class Shop {
@@ -30,7 +30,7 @@ const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if 
  * SMALL PARTS are drawn only near the player. A part under 0.4 m across its middle is a dot from 25 m, one under 0.85 m from 38 m, and there are
  * tens of thousands of triangles of them. Each is put in a LOT (its size, and the 14 m square it lies in) when its thing is merged; the lots of
  * one size end up in one mesh beside the region's few, on the same vertices, and `drawLots` writes into its index only the lots in reach. The mesh
- * comes in over a band of distance (dissolve.js), so no lot is seen to switch on.
+ * comes in over a band of distance (ring.js), so no lot is seen to switch on.
  */
 const SMALL = Object.freeze([[0.4, 25], [0.85, 38]]), SMALL_BAND = 0.2;
 const LOT = 14;

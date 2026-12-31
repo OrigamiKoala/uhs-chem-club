@@ -40,7 +40,7 @@ export const UNIT_05 = {
       title: 'Calorimetry',
       line: 'Measure heat with a water bath: specific heat capacity, reaction heat, melting, and boiling.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit05/q2-calorimetry.js')
     },
@@ -49,7 +49,7 @@ export const UNIT_05 = {
       title: 'Enthalpy of Reaction',
       line: 'Find reaction heat per mole, scale it to any amount, and compare fuels per gram.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit05/q3-enthalpy.js')
     },
@@ -58,7 +58,7 @@ export const UNIT_05 = {
       title: 'Bond Enthalpies',
       line: 'Estimate reaction heat by comparing the bonds broken with the bonds formed.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit05/q4-bonds.js')
     },
@@ -67,7 +67,7 @@ export const UNIT_05 = {
       title: "Hess's Law and Formation",
       line: 'Combine measured steps to find the heat of a multi-step heating process using Hess\'s law and formation enthalpies.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit05/q5-hess.js')
     },

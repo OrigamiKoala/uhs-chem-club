@@ -67,7 +67,7 @@ export const UNIT_09 = {
       title: 'Neutralization and Salts',
       line: 'A neutralized tank was called safe; measure what was left in the water.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit09/q5-salts.js')
     },
@@ -85,7 +85,7 @@ export const UNIT_09 = {
       title: 'Titration Curves',
       line: 'Track pH as base is added to see what a titration curve shows.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit09/q6-titrate.js')
     },
@@ -103,7 +103,7 @@ export const UNIT_09 = {
       title: 'Buffer Capacity',
       line: 'The sluice held, then failed; find how much it could take.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit09/q8-capacity.js')
     },

@@ -73,7 +73,7 @@ export const NEEDS = {
   'q1-wave:5': ['tens'],
   'q1-wave:6': ['tens'],
   'q2-photon:6': ['tens'],
-  'q2-photon:7': ['tens'],
+  'q2-photon:8': ['tens'],
   'q6-filling:7': ['ions'],
   'q6-filling:8': ['ions'],
   'q7-pes:2': ['mole'],

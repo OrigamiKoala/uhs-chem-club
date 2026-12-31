@@ -9,10 +9,10 @@
  *   2  argon, krypton and hydrogen chloride                                  -> dipole–dipole forces
  *   3  PREDICT: water (18 g) or hydrogen sulfide (34 g)?
  *   4  TEST: water, ammonia, hydrogen sulfide and phosphine on the rail      -> hydrogen bonding
- *   5  four ions dropped in water (a second head on the probe)               -> ion–dipole forces
- *   6  butane, n-pentane and neopentane                                       -> shape sets the contact between molecules
- *   7  the crank on an O–H bond against the probe on water, typed            -> a grip is not a bond
- *   8  five sealed samples filed under the strongest force
+ *   6  four ions dropped in water (a second head on the probe)               -> ion–dipole forces
+ *   7  butane, n-pentane and neopentane                                       -> shape sets the contact between molecules
+ *   9  the crank on an O–H bond against the probe on water, typed            -> a grip is not a bond
+ *   10  five sealed samples filed under the strongest force
  *
  * THE WRONG MODEL IS ON THE TABLE. Every card prints its molar mass; the prediction offers "the heavier one"; the readings overturn it.
  * A card that has been in the probe keeps what it read, so four readings can be compared on the rail.
@@ -27,8 +27,10 @@ import {
 } from '../../table/kits/matter.js';
 import { SUBSTANCES, HYDRATION } from '../../engine/matterdata.js';
 import { BOND_ENTHALPIES } from '../../engine/thermodata.js';
+import { matesFixture, formsBond } from '../../table/kits/matter-angle.js';
+import { traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 11 };
 
 
 export const VOCABULARY = [
@@ -36,7 +38,7 @@ export const VOCABULARY = [
   { term: /\bpolarizab/i, introducedAt: 1 },
   { term: /\bdipole[–-]dipole\b/i, introducedAt: 2 },
   { term: /\bhydrogen bond/i, introducedAt: 4 },
-  { term: /\bion[–-]dipole\b/i, introducedAt: 5 }
+  { term: /\bion[–-]dipole\b/i, introducedAt: 6 }
 ];
 
 /** Moles and molar mass are Tallow's; polarity is Ligar's; the bond crank is Ember Reach's. */
@@ -68,7 +70,7 @@ const IONS_BY_OUT = hydOrder(IONS);
 const SHAPES = ['C4H10', 'C5H12', 'neoC5'];
 const SHAPES_BY_GRIP = gripOrder(SHAPES);
 const OH = BOND_ENTHALPIES['O-H'].dH;
-/** Stage 7: breaking both O–H bonds of every molecule in a mole of water, against pulling the molecules apart. */
+/** Stage 9: breaking both O–H bonds of every molecule in a mole of water, against pulling the molecules apart. */
 const BOND_VS_GRIP = (2 * OH) / SUBSTANCES.H2O.grip;
 const SEALED = [
   { id: 'x1', sub: 'ethanol', tray: 'hydrogen' },
@@ -132,6 +134,16 @@ function railCheck(want, minCards = want.length, required = null) {
     return rankMiss(t, order, id => t.pieces[id].label, 'kJ', required);
   };
 }
+
+/** Stage 5: pairs of molecules brought together; `left` faces the other with a hydrogen, `right` with the atom that could accept it. */
+export const MATE_PAIRS = [
+  { id: 'pa', name: 'A', left: 'water', right: 'acetone', words: 'A: water, acetone' }, { id: 'pb', name: 'B', left: 'water', right: 'methane', words: 'B: water, methane' },
+  { id: 'pc', name: 'C', left: 'acetone', right: 'acetone', words: 'C: acetone, acetone' }, { id: 'pd', name: 'D', left: 'methanol', right: 'ether', words: 'D: methanol, dimethyl ether' }
+];
+
+/** Stage 8: pairs of molecules and what decides which attracts more. */
+export const CONTESTS = [{ ids: ['HCl', 'hexane'], why: 'cloud' }, { ids: ['C4H10', 'acetone'], why: 'dip' }, { ids: ['ether', 'ethanol'], why: 'hb' }];
+const REASONS = [{ id: 'dip', words: 'A permanent dipole' }, { id: 'hb', words: 'Hydrogen bonds' }, { id: 'cloud', words: 'A larger electron cloud' }, { id: 'mass', words: 'A stronger bond inside' }];
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -369,6 +381,46 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 5 */
+  (() => ({
+    id: 's5-accept',
+    title: 'One Gives, One Accepts',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A hydrogen bond needs two parts: a hydrogen bonded to N, O, or F, and a lone pair on another N, O, or F. Two different molecules can each bring one part.',
+      parts: [
+        { title: 'Two Parts', body: 'Water bonds to water because each molecule has both parts: a hydrogen bonded to oxygen, and a lone pair on oxygen. Some molecules have only one of the two parts.' },
+        { title: 'Two Different Molecules', body: 'Each pair on the bench brings two molecules together. Pairs of dots mark the lone pairs. Sort all four pairs first, then bring each one together to test your answer.' }
+      ]
+    },
+    prompt: 'Which pairs of molecules can form a hydrogen bond?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 144, h: 102 }, recorder: { at: { x: 141.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+      pieces: MATE_PAIRS.map((q, i) => stmt(q.id, q.words, { x: 120, y: 9 + i * 14.6 }, { r: 7.2 })),
+      fixtures: [matesFixture('two', { x: 45, y: 28 }, { cases: MATE_PAIRS, gate: { placed: MATE_PAIRS.map(q => q.id) }, gateMsg: 'Sort all four pairs first, then test them.' })],
+      zones: { trays: [['yes', 'Forms a hydrogen bond', 37], ['no', 'Does not', 109]].map(([id, label, x]) => ({ id, label, at: { x, y: 80 }, size: { w: 68, h: 28 }, cell: 34, cellH: 12 })) }
+    }),
+    hints: [
+      'In each pair, look at the hydrogen that faces the other molecule.',
+      'Compare which atom that hydrogen is bonded to, and whether the other molecule has lone pairs.',
+      'Both parts are needed, and they can come from different molecules.'
+    ],
+    check(state) {
+      const t = state.table; const at = q => t.pieces[q.id].zone;
+      if (MATE_PAIRS.some(q => !/^tray:/.test(at(q) || ''))) return { ok: false, notYet: true, msg: 'Sort all four pairs.' };
+      if (!traceRead(t, 'two').all) return { ok: false, notYet: true, msg: 'Bring all four pairs together to test your answer.' };
+      const bad = MATE_PAIRS.find(q => at(q) !== `tray:${formsBond(q.left, q.right) ? 'yes' : 'no'}`);
+      if (!bad) return { ok: true };
+      return { ok: false, msg: formsBond(bad.left, bad.right) ? `A dashed line formed between the molecules in pair ${bad.name}.` : `No dashed line formed between the molecules in pair ${bad.name}.` };
+    },
+    reward: {
+      log: 'Acetone formed a hydrogen bond with water, but not with another acetone.',
+      title: 'Both Parts Are Needed',
+      body: 'Acetone and dimethyl ether have lone pairs on oxygen, but their hydrogens are bonded to carbon. They can only accept a hydrogen bond, so the other molecule must supply the hydrogen.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 6 */
   (() => {
     const probe = probeFixture('probe', { x: 60, y: 21 }, { mode: 'ion', title: 'Probe' });
     const cards = IONS.map((id, i) => ionCard(id.toLowerCase().replace('+', 'p'), id, HYDRATION[id].symbol, HYDRATION[id].r, GRID4[i]));
@@ -417,7 +469,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const probe = probeFixture('probe', PROBE_AT);
     const cards = [
@@ -475,7 +527,55 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
+  (() => {
+    const probe = probeFixture('probe', { x: 32, y: 21 });
+    const ids = CONTESTS.flatMap(c => c.ids);
+    return {
+      id: 's8-contest',
+      title: 'What Decides?',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Every molecule has dispersion forces, and some also have a dipole or hydrogen bonds. In each pair, find out which difference decides the energy needed to separate them.',
+        parts: [
+          { title: 'More Than One Attraction', body: 'A polar molecule does not always attract its neighbors more strongly than a nonpolar one. Dispersion forces grow with the electron cloud, and they can add up to more than a dipole does.' },
+          { title: 'Three Comparisons', body: 'Measure both molecules in each pair. Then find what the stronger one has that the other does not, or has much less of.' }
+        ]
+      },
+      prompt: 'In each pair, what makes one molecule need more energy to separate?',
+      widget,
+      table: matterTable({
+        layout: 'as-drawn', bounds: { w: 142, h: 108 }, recorder: { at: { x: 139.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        pieces: [
+          ...CONTESTS.flatMap((c, i) => c.ids.map((id, k) => molCard(id.toLowerCase(), id, SUBSTANCES[id].formula, { x: 13 + k * 23, y: 52 + i * 21.5 }, { dipoles: true, shown: mass(id) }))),
+          ...REASONS.map((r, i) => stmt(r.id, r.words, { x: 84 + (i % 2) * 38, y: 11 + Math.floor(i / 2) * 15.4 }, { r: 7.5 }))
+        ],
+        fixtures: [probe.fixture],
+        zones: { slots: [probe.slot, ...CONTESTS.map((c, i) => ({ id: `why${i + 1}`, label: `Pair ${i + 1}`, at: { x: 72, y: 50 + i * 21.5 }, size: { w: 37, h: 11.6 } }))] }
+      }),
+      hints: [
+        'Put both molecules of a pair in the probe, then compare their readings and their molar masses.',
+        'Compare the size of the electron clouds, the slight charges, and whether dashed attraction lines appear.',
+        'If the two have nearly the same mass, their electron clouds are close in size, so something else decides.'
+      ],
+      check(state) {
+        const t = state.table; const miss = ids.find(id => t.pieces[id.toLowerCase()].props.grip == null);
+        const got = CONTESTS.map((_, i) => Object.values(t.pieces).find(p => p.zone === `slot:why${i + 1}`));
+        if (got.some(p => !p)) return { ok: false, notYet: true, msg: 'Place a reason beside every pair.' };
+        if (miss) return { ok: false, msg: `Separate ${SUBSTANCES[miss].formula} in the probe first.` };
+        const k = CONTESTS.findIndex((c, i) => got[i].id !== c.why); if (k < 0) return { ok: true };
+        const [a, z] = CONTESTS[k].ids.map(id => SUBSTANCES[id]);
+        return { ok: false, msg: `In pair ${k + 1}, ${a.formula} (${a.M.toFixed(0)} g/mol) read ${kj(a.grip)} kJ and ${z.formula} (${z.M.toFixed(0)} g/mol) read ${kj(z.grip)} kJ. That reason does not fit both numbers.` };
+      },
+      reward: {
+        log: 'A large nonpolar molecule attracted its neighbors more strongly than a small polar one.',
+        title: 'Compare Everything That Differs',
+        body: 'Hexane is nonpolar, but its electron cloud is so large that dispersion forces outweigh the dipole of $\\ce{HCl}$. When two molecules have similar mass, a dipole or hydrogen bonding decides.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const probe = probeFixture('probe', { x: 88, y: 21 });
     const crank = wellFixture('crank', { x: 29, y: 21 }, { bond: 'O-H', atoms: ['O', 'H'], bondLabel: 'O–H bond', title: 'Bond pull dial', pullLabel: 'Pull' });
@@ -544,7 +644,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
     const probe = probeFixture('probe', { x: 31, y: 24 });
     const at = row(5, 68, 28, 22);
@@ -555,7 +655,7 @@ export const STAGES = [
       title: 'Five Sealed Samples',
       briefing: {
         speaker: SPEAKER,
-        body: 'Stage 5 covered ions in water. Now combine Stages 1 to 4 to sort five unknown neutral molecules by their strongest intermolecular force.'
+        body: 'Stage 6 covered ions in water. Now combine Stages 1 to 4 to sort five unknown neutral molecules by their strongest intermolecular force.'
       },
       prompt: 'What is the strongest intermolecular force in each sample?',
       widget,
@@ -588,7 +688,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 11 */
   (() => {
     const DOMAINS = [
       { id: 'dna', label: 'DNA base pairs ($\\ce{N-H}$ facing $\\ce{O}$ or $\\ce{N}$)', tray: 'hbond' },
@@ -679,13 +779,17 @@ const rail = order => order.map((id, i) => put(id, `rail:${i}`));
 const low = ids => ids.map(s => s.toLowerCase());
 const ionId = id => id.toLowerCase().replace('+', 'p');
 
+const playPairs = [1, 2, 3, 4].flatMap(v => [dial('two', 'pick', v), { run: 'two' }]);
+
 export const SOLUTIONS = [
   [...pullAll(low(NOBLE)), ...rail(low(NOBLE_BY_GRIP))],
   [...pullAll(['hcl', 'kr']), put('polar', 'slot:why')],
   [put('lighter', 'slot:guess')],
   [...pullAll(low(HYDRIDES)), put('h2o', 'tray:hbond'), put('nh3', 'tray:hbond'), put('h2s', 'tray:none'), put('ph3', 'tray:none')],
+  [...MATE_PAIRS.map(q => put(q.id, `tray:${formsBond(q.left, q.right) ? 'yes' : 'no'}`)), ...playPairs],
   [...pullAll(IONS.map(ionId)), ...rail(IONS_BY_OUT.map(ionId))],
   [...pullAll(['c5h12', 'neoc5']), put('c5h12', 'slot:ans')],
+  [...pullAll(CONTESTS.flatMap(c => low(c.ids))), ...CONTESTS.map((c, i) => put(c.why, `slot:why${i + 1}`))],
   [put('h2o', WELL), { run: 'probe' }, dial('crank', 'pull', 7), put('twenty', 'slot:cmp')],
   [...SEALED.flatMap(s => [put(s.id, WELL), { run: 'probe' }, put(s.id, `tray:${s.tray}`)])],
   [put('dna', 'tray:hbond'), put('shell', 'tray:hbond'), put('core', 'tray:hydrophobic')]
@@ -697,8 +801,10 @@ export const MISSES = [
   [...pullAll(['hcl', 'kr']), put('heavier', 'slot:why')],
   [],
   [...pullAll(low(HYDRIDES)), put('h2o', 'tray:hbond'), put('nh3', 'tray:none'), put('h2s', 'tray:none'), put('ph3', 'tray:none')],
+  [...MATE_PAIRS.map(q => put(q.id, `tray:${q.id === 'pc' ? 'yes' : formsBond(q.left, q.right) ? 'yes' : 'no'}`)), ...playPairs],
   [...pullAll(IONS.map(ionId)), ...rail(['lip', 'nap', 'kp', 'mg2p'])],
   [...pullAll(['c5h12', 'neoc5']), put('neoc5', 'slot:ans')],
+  [...pullAll(CONTESTS.flatMap(c => low(c.ids))), put('dip', 'slot:why1'), put('cloud', 'slot:why2'), put('hb', 'slot:why3')],
   [put('h2o', WELL), { run: 'probe' }, put('twice', 'slot:cmp')],
   [...SEALED.flatMap(s => [put(s.id, WELL), { run: 'probe' }, put(s.id, s.id === 'x4' ? 'tray:dipole' : `tray:${s.tray}`)])],
   [put('dna', 'tray:hbond'), put('shell', 'tray:hydrophobic'), put('core', 'tray:hydrophobic')]

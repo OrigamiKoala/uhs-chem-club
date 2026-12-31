@@ -18,7 +18,7 @@ export const UNIT_07 = {
   place: 'Foundry works',
   title: 'Stoichiometry and Reactions',
   line: 'Chemical equations, reaction types, and stoichiometry.',
-  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across seven benches and a furnace boss.',
+  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across eight benches and a furnace boss.',
 
   quests: [
     {
@@ -71,9 +71,36 @@ export const UNIT_07 = {
       title: 'Reaction Types',
       line: "Identify what each reaction on the furnace log is doing.",
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit07/q8-kinds.js')
+    },
+    {
+      id: 'q12-predict',
+      title: 'Predicting Products',
+      line: 'Work out what forms before two substances are mixed.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      module: () => import('../quests/unit07/q12-predict.js')
+    },
+    {
+      id: 'q11-leftover',
+      title: 'After the Reaction',
+      line: 'Work out what is left in the vessel, and what was there to begin with.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      module: () => import('../quests/unit07/q11-leftover.js')
+    },
+    {
+      id: 'q10-formula',
+      title: 'Finding a Formula',
+      line: 'Work out what an unknown solid is made of from masses alone.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      module: () => import('../quests/unit07/q10-formula.js')
     },
     {
       id: 'q9-hsab',

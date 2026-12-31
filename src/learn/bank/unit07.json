@@ -84,6 +84,681 @@
       ],
       "answer": "a",
       "explanation": "Because the impurities contain no calcium, purity equals $\\left(\\frac{32.0\\%}{40.0\\%}\\right)$ × 100% = 80.0%."
+    },
+    {
+      "id": "q12-predict#ap1",
+      "quest": "q12-predict",
+      "question": "Solutions of $\\ce{K3PO4}$ and $\\ce{Ca(NO3)2}$ are mixed. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ca^2+ + 2 NO3- -> Ca(NO3)2(s)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{K+ + NO3- -> KNO3(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{3 Ca^2+ + 2 PO4^3- -> Ca3(PO4)2(s)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Ca^2+ + PO4^3- -> CaPO4(s)}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Calcium phosphate does not dissolve. Three $2+$ ions balance two $3-$ ions, while $\\ce{K+}$ and $\\ce{NO3-}$ stay dissolved and are left out."
+    },
+    {
+      "id": "q12-predict#ap2",
+      "quest": "q12-predict",
+      "question": "Solutions of $\\ce{Ba(OH)2}$ and $\\ce{MgSO4}$ are mixed. Which solids form?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Only $\\ce{BaSO4}$"
+        },
+        {
+          "id": "b",
+          "label": "Only $\\ce{Mg(OH)2}$"
+        },
+        {
+          "id": "c",
+          "label": "Neither: every ion stays dissolved"
+        },
+        {
+          "id": "d",
+          "label": "Both $\\ce{BaSO4}$ and $\\ce{Mg(OH)2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Swap the partners: $\\ce{Ba^2+}$ meets $\\ce{SO4^2-}$ and $\\ce{Mg^2+}$ meets $\\ce{OH-}$. Both new pairs are insoluble, so no ion is left out of the net equation."
+    },
+    {
+      "id": "q12-predict#ap3",
+      "quest": "q12-predict",
+      "question": "Hydrochloric acid is poured on solid $\\ce{CaCO3}$. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{CO3^2- + 2 H+ -> H2O + CO2(g)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{CaCO3(s) + 2 H+ -> Ca^2+ + H2O + CO2(g)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Ca^2+ + 2 Cl- -> CaCl2(s)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{CaCO3(s) + 2 HCl -> CaCl2(s) + H2CO3}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The calcium carbonate is a solid, so it is written whole. $\\ce{HCl}$ is a strong acid, so it is written as $\\ce{H+}$, and $\\ce{Cl-}$ only watches."
+    },
+    {
+      "id": "q12-predict#ap4",
+      "quest": "q12-predict",
+      "question": "Solutions of $\\ce{NH4Cl}$ and $\\ce{NaOH}$ are mixed and warmed, and a sharp smell appears. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{NH4Cl + OH- -> NH3(g) + HCl}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{NH4+ + Cl- -> NH4Cl(g)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{NH4+ + OH- -> NH3(g) + H2O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Na+ + Cl- -> NaCl(s)}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$\\ce{NH4+}$ gives an $\\ce{H+}$ to $\\ce{OH-}$. That makes water and ammonia, the gas with the sharp smell."
+    },
+    {
+      "id": "q12-predict#ap5",
+      "quest": "q12-predict",
+      "question": "A strip of zinc is placed in $\\ce{AgNO3}$ solution. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Zn(s) + 2 NO3- -> Zn(NO3)2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Zn(s) + 2 Ag+ -> Zn^2+ + 2 Ag(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Zn(s) + Ag+ -> Zn^2+ + Ag(s)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Zn^2+ + 2 Ag(s) -> Zn(s) + 2 Ag+}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Zinc is more active than silver, so it gives up two electrons. Each $\\ce{Ag+}$ takes only one, so two are needed for the charges to match."
+    },
+    {
+      "id": "q12-predict#ap6",
+      "quest": "q12-predict",
+      "question": "A piece of copper is placed in dilute hydrochloric acid. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Cu(s) + 2 Cl- -> CuCl2(s)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Cu(s) + H2O -> CuO(s) + H2(g)}$"
+        },
+        {
+          "id": "c",
+          "label": "Nothing: copper does not replace hydrogen"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Cu(s) + 2 H+ -> Cu^2+ + H2(g)}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Copper is below hydrogen in the activity series. $\\ce{H+}$ cannot take electrons from it, and $\\ce{Cl-}$ has no tendency to gain any."
+    },
+    {
+      "id": "q8-kinds#ap1",
+      "quest": "q8-kinds",
+      "question": "Aluminum is heated strongly in oxygen. What is the balanced equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Al + O2 -> AlO2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{4 Al + O2 -> 2 Al2O}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{2 Al + O2 -> 2 AlO}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Aluminum forms $\\ce{Al^3+}$ and oxygen forms $\\ce{O^2-}$, so the oxide is $\\ce{Al2O3}$. Balancing six oxygen atoms on each side gives 4, 3 and 2."
+    },
+    {
+      "id": "q8-kinds#ap2",
+      "quest": "q8-kinds",
+      "question": "Propanol, $\\ce{C3H8O}$, burns completely. How many moles of $\\ce{O2}$ does one mole need?",
+      "options": [
+        {
+          "id": "a",
+          "label": "3"
+        },
+        {
+          "id": "b",
+          "label": "4.5"
+        },
+        {
+          "id": "c",
+          "label": "9"
+        },
+        {
+          "id": "d",
+          "label": "5"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The products are $\\ce{3 CO2}$ and $\\ce{4 H2O}$, which hold 10 oxygen atoms. The propanol brings one, so 9 come from $\\ce{O2}$: 4.5 molecules."
+    },
+    {
+      "id": "q12-predict#ap7",
+      "quest": "q12-predict",
+      "question": "Solutions of $\\ce{KNO3}$ and $\\ce{NaCl}$ are mixed. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{K+ + Cl- -> KCl(s)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Na+ + NO3- -> NaNO3(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "There is none: all four ions stay dissolved"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{KNO3 + NaCl -> KCl + NaNO3}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Every pairing of $\\ce{K+}$, $\\ce{Na+}$, $\\ce{NO3-}$ and $\\ce{Cl-}$ is soluble. No solid, gas or molecule forms, so nothing reacts."
+    },
+    {
+      "id": "q12-predict#ap8",
+      "quest": "q12-predict",
+      "question": "Hydrofluoric acid, a weak acid, is mixed with $\\ce{NaOH}$ solution. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H+ + OH- -> H2O}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{F- + Na+ -> NaF(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{HF + NaOH -> NaF(s) + H2O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{HF + OH- -> F- + H2O}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A weak acid is mostly whole molecules in water, so $\\ce{HF}$ is written whole. $\\ce{NaF}$ is soluble, so $\\ce{Na+}$ is left out."
+    },
+    {
+      "id": "q12-predict#ap9",
+      "quest": "q12-predict",
+      "question": "Ammonia solution is mixed with hydrochloric acid. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H+ + OH- -> H2O}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{NH3 + H+ -> NH4+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{NH4+ + OH- + H+ -> NH4+ + H2O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{NH3 + HCl -> NH4Cl(s)}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Ammonia is a weak base, so it is written as a whole molecule. $\\ce{HCl}$ is split into ions, and $\\ce{Cl-}$ is not changed."
+    },
+    {
+      "id": "q12-predict#ap10",
+      "quest": "q12-predict",
+      "question": "A small piece of sodium is dropped into water. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{2 Na(s) + 2 H+ -> 2 Na+ + H2(g)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{2 Na(s) + H2O -> Na2O(s) + H2(g)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Na(s) + H2O -> NaH(s) + OH-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{2 Na(s) + 2 H2O -> 2 Na+ + 2 OH- + H2(g)}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Sodium gives electrons to water, which makes hydrogen gas and leaves $\\ce{OH-}$. Water is written whole because very little of it is split into ions."
+    },
+    {
+      "id": "q8-kinds#ap3",
+      "quest": "q8-kinds",
+      "question": "Solid $\\ce{KClO3}$ is heated and gives off oxygen, leaving solid $\\ce{KCl}$. How many moles of $\\ce{O2}$ come from 2.0 mol of $\\ce{KClO3}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "6.0"
+        },
+        {
+          "id": "b",
+          "label": "1.5"
+        },
+        {
+          "id": "c",
+          "label": "3.0"
+        },
+        {
+          "id": "d",
+          "label": "2.0"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The balanced equation is $\\ce{2 KClO3 -> 2 KCl + 3 O2}$. Two moles of $\\ce{KClO3}$ hold six moles of oxygen atoms, which make three moles of $\\ce{O2}$."
+    },
+    {
+      "id": "q12-predict#ap11",
+      "quest": "q12-predict",
+      "question": "Solutions of $\\ce{Fe(NO3)3}$ and $\\ce{NaOH}$ are mixed, and a rust-colored solid forms. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Fe^2+ + 2 OH- -> Fe(OH)2(s)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Na+ + NO3- -> NaNO3(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Fe^3+ + 3 OH- -> Fe(OH)3(s)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Fe^3+ + OH- -> FeOH(s)}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Three $\\ce{NO3-}$ ions show that iron is $\\ce{Fe^3+}$, so it needs three $\\ce{OH-}$. Sodium salts and nitrates stay dissolved."
+    },
+    {
+      "id": "q12-predict#ap12",
+      "quest": "q12-predict",
+      "question": "Chlorine gas is bubbled through $\\ce{NaBr}$ solution, which turns orange. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Cl2 + Br- -> Cl- + Br2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Br2 + 2 Cl- -> 2 Br- + Cl2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Cl2 + 2 NaBr -> 2 NaCl(s) + Br2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Cl2 + 2 Br- -> 2 Cl- + Br2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Chlorine takes electrons more readily than bromine. Two $\\ce{Br-}$ ions give up one electron each, which makes orange $\\ce{Br2}$ and two $\\ce{Cl-}$."
+    },
+    {
+      "id": "q5-ionic#ap1",
+      "quest": "q5-ionic",
+      "question": "Solutions of $\\ce{Pb(NO3)2}$ and $\\ce{KI}$ are mixed and yellow $\\ce{PbI2}$ forms. Which ions are spectators?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{K+}$ and $\\ce{NO3-}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Pb^2+}$ and $\\ce{I-}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{K+}$ and $\\ce{I-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Pb^2+}$ and $\\ce{NO3-}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{Pb^2+}$ and $\\ce{I-}$ leave the solution as the solid. $\\ce{K+}$ and $\\ce{NO3-}$ are dissolved before and after."
+    },
+    {
+      "id": "q12-predict#ap13",
+      "quest": "q12-predict",
+      "question": "Solid $\\ce{Mg(OH)2}$ dissolves in acetic acid, a weak acid. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Mg(OH)2(s) + 2 CH3COOH -> Mg^2+ + 2 CH3COO- + 2 H2O}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Mg^2+ + 2 CH3COO- -> Mg(CH3COO)2(s)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{H+ + OH- -> H2O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Mg(OH)2(s) + 2 H+ -> Mg^2+ + 2 H2O}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The solid and the weak acid are both written whole. Magnesium acetate is soluble, so its ions are written apart."
+    },
+    {
+      "id": "q8-kinds#ap4",
+      "quest": "q8-kinds",
+      "question": "Which of these is a redox reaction?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{CaO + CO2 -> CaCO3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{AgNO3 + KBr -> AgBr + KNO3}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{HNO3 + KOH -> KNO3 + H2O}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Iron goes from $+3$ to $0$ and carbon from $+2$ to $+4$. In the other three, no oxidation number changes."
+    },
+    {
+      "id": "q12-predict#ap14",
+      "quest": "q12-predict",
+      "question": "A solution forms a white solid with $\\ce{Na2SO4}$ but stays clear with $\\ce{NaCl}$. Which ion could it hold?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{NH4+}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Ba^2+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Mg^2+}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Ag+}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$\\ce{BaSO4}$ is insoluble and $\\ce{BaCl2}$ is soluble. $\\ce{Ag+}$ would have formed $\\ce{AgCl}$, and the other two ions form no solid in either test."
+    },
+    {
+      "id": "q12-predict#ap15",
+      "quest": "q12-predict",
+      "question": "Solid $\\ce{MgO}$ is added to hydrochloric acid. What is the net ionic equation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{MgO(s) + 2 HCl -> MgCl2(s) + H2O}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{O^2- + 2 H+ -> H2O}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{MgO(s) + 2 H+ -> Mg^2+ + H2(g) + O2(g)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{MgO(s) + 2 H+ -> Mg^2+ + H2O}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$\\ce{MgO}$ is a solid, so it is written whole. Its oxide ion takes two $\\ce{H+}$ and becomes water, and $\\ce{MgCl2}$ stays dissolved."
+    },
+    {
+      "id": "q11-leftover#ap1",
+      "quest": "q11-leftover",
+      "question": "A student finds the chloride in a sample by collecting $\\ce{AgCl}$, but forgets to rinse the solid before drying it. How does the chloride result compare with the true one?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too low"
+        },
+        {
+          "id": "b",
+          "label": "It is too low only for a small sample"
+        },
+        {
+          "id": "c",
+          "label": "It is too high"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Dissolved salts dry onto the solid and add to its mass. All of that mass is counted as $\\ce{AgCl}$."
+    },
+    {
+      "id": "q11-leftover#ap2",
+      "quest": "q11-leftover",
+      "question": "Some fine $\\ce{BaSO4}$ passes through the filter paper and is lost. How does the calculated sulfate in the sample compare with the true amount?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too high"
+        },
+        {
+          "id": "b",
+          "label": "It is not affected"
+        },
+        {
+          "id": "c",
+          "label": "It is too low"
+        },
+        {
+          "id": "d",
+          "label": "It is too high only if the paper is wet"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The lost solid is never weighed. Less solid means fewer moles of $\\ce{SO4^2-}$ in the calculation."
+    },
+    {
+      "id": "q10-formula#ap1",
+      "quest": "q10-formula",
+      "question": "A hydrate is heated so strongly that, after its water leaves, the salt itself breaks down and gives off a gas. How does the calculated $x$ in $\\ce{MSO4.xH2O}$ compare with the true value?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It is too small"
+        },
+        {
+          "id": "b",
+          "label": "It is too small only for a small sample"
+        },
+        {
+          "id": "c",
+          "label": "It is too large"
+        },
+        {
+          "id": "d",
+          "label": "It is not affected"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The mass of the lost gas is counted as water. It also leaves less solid, so the ratio of water to salt comes out too large."
+    },
+    {
+      "id": "q10-formula#ap2",
+      "quest": "q10-formula",
+      "question": "A $0.300\\text{ g}$ sample of a compound of C, H and O burns to give $0.440\\text{ g}$ of $\\ce{CO2}$ and $0.180\\text{ g}$ of $\\ce{H2O}$. What is its empirical formula?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{CH2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{CH2O}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{C2H4O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{CHO}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The products hold $0.0100\\text{ mol}$ of C ($0.120\\text{ g}$) and $0.0200\\text{ mol}$ of H ($0.020\\text{ g}$). The other $0.160\\text{ g}$ is $0.0100\\text{ mol}$ of O, a ratio of $1:2:1$."
+    },
+    {
+      "id": "q10-formula#ap3",
+      "quest": "q10-formula",
+      "question": "A $2.50\\text{ g}$ sample of $\\ce{CuSO4.xH2O}$ is heated until its mass stays at $1.60\\text{ g}$. $\\ce{CuSO4}$ is $159.6\\text{ g/mol}$. What is $x$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "3"
+        },
+        {
+          "id": "c",
+          "label": "5"
+        },
+        {
+          "id": "d",
+          "label": "9"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The salt is $\\dfrac{1.60}{159.6} = 0.0100\\text{ mol}$. The water lost is $\\dfrac{0.90}{18.0} = 0.050\\text{ mol}$, five times as many moles."
+    },
+    {
+      "id": "q11-leftover#ap3",
+      "quest": "q11-leftover",
+      "question": "$100\\text{ mL}$ of $0.10\\text{ M}$ $\\ce{NaCl}$ is mixed with $100\\text{ mL}$ of $0.20\\text{ M}$ $\\ce{MgCl2}$. What is $[\\ce{Cl-}]$ in the mixture?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.30\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.15\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.25\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.50\\text{ M}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The $\\ce{NaCl}$ brings $0.010\\text{ mol}$ of $\\ce{Cl-}$ and the $\\ce{MgCl2}$ brings $0.040\\text{ mol}$. That is $0.050\\text{ mol}$ in $0.200\\text{ L}$."
+    },
+    {
+      "id": "q11-leftover#ap4",
+      "quest": "q11-leftover",
+      "question": "$\\ce{Na2SO4}$ solution is added to a $\\ce{BaCl2}$ solution. The mass of solid rises steadily until $20\\text{ mL}$ has been added, then stays level. What is in the solution after $30\\text{ mL}$, besides $\\ce{Na+}$ and $\\ce{Cl-}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Equal amounts of $\\ce{Ba^2+}$ and $\\ce{SO4^2-}$"
+        },
+        {
+          "id": "b",
+          "label": "Extra $\\ce{SO4^2-}$"
+        },
+        {
+          "id": "c",
+          "label": "Extra $\\ce{Ba^2+}$"
+        },
+        {
+          "id": "d",
+          "label": "No other ions"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The graph levels off when the $\\ce{Ba^2+}$ runs out. The last $10\\text{ mL}$ finds nothing to react with, so its $\\ce{SO4^2-}$ stays dissolved."
     }
   ],
   "bench": {
@@ -1062,6 +1737,345 @@
           "explanation": "Sulfide ($\\ce{S^{2-}}$) is a soft negative ion that pairs with soft metal ions like $\\ce{Cd^{2+}}$ to form a solid precipitate, while hard calcium sulfide stays dissolved in water."
         }
       ]
+    },
+    "q12-predict": {
+      "problems": [
+        {
+          "id": "q12-predict#b1",
+          "quest": "q12-predict",
+          "question": "Solutions of $\\ce{Na2CO3}$ and $\\ce{CaCl2}$ are mixed. What forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Solid $\\ce{CaCO3}$, with $\\ce{Na+}$ and $\\ce{Cl-}$ still dissolved"
+            },
+            {
+              "id": "b",
+              "label": "Solid $\\ce{NaCl}$, with $\\ce{Ca^{2+}}$ and $\\ce{CO3^{2-}}$ still dissolved"
+            },
+            {
+              "id": "c",
+              "label": "Both $\\ce{CaCO3}$ and $\\ce{NaCl}$ as solids"
+            },
+            {
+              "id": "d",
+              "label": "Nothing: all four ions stay dissolved"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two new pairs are $\\ce{Ca^{2+}}$ with $\\ce{CO3^{2-}}$ and $\\ce{Na+}$ with $\\ce{Cl-}$. Calcium carbonate does not dissolve, so it forms a solid. Every sodium compound here dissolves, so $\\ce{Na+}$ and $\\ce{Cl-}$ stay in the water."
+        },
+        {
+          "id": "q12-predict#b2",
+          "quest": "q12-predict",
+          "question": "What is the net ionic equation when acetic acid, a weak acid, is mixed with potassium hydroxide solution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{H+ + OH- -> H2O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH3COOH + OH- -> CH3COO- + H2O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{CH3COOH + KOH -> CH3COOK + H2O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{K+ + CH3COO- -> CH3COOK}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A weak acid is mostly whole molecules in water, so it is written whole. Potassium hydroxide is fully separated into ions, and $\\ce{K+}$ does not change, so it is left out."
+        }
+      ],
+      "worked": {
+        "id": "q12-predict#w",
+        "quest": "q12-predict",
+        "title": "Burning Ethanol",
+        "setup": "Ethanol, $\\ce{C2H5OH}$, burns completely in oxygen. Find the products and the moles of $\\ce{O2}$ that burn $2.0\\text{ mol}$ of ethanol.",
+        "steps": [
+          {
+            "say": "What forms when a compound of C, H and O burns completely?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$\\ce{CO2}$ and $\\ce{H2O}$"
+              },
+              {
+                "id": "b",
+                "label": "$\\ce{CO}$ and $\\ce{H2}$"
+              },
+              {
+                "id": "c",
+                "label": "$\\ce{C}$ and $\\ce{H2O}$"
+              }
+            ],
+            "answer": "a",
+            "hint": "Every carbon and every hydrogen ends up joined to oxygen.",
+            "explain": "All the carbon goes into $\\ce{CO2}$ and all the hydrogen into $\\ce{H2O}$."
+          },
+          {
+            "say": "How many $\\ce{CO2}$ molecules come from one ethanol molecule?",
+            "kind": "number",
+            "answer": 2,
+            "calc": "2",
+            "unit": "",
+            "hint": "Count the carbon atoms in $\\ce{C2H5OH}$.",
+            "explain": "Two carbon atoms make two $\\ce{CO2}$."
+          },
+          {
+            "say": "How many $\\ce{H2O}$ molecules come from one ethanol molecule?",
+            "kind": "number",
+            "answer": 3,
+            "calc": "(5+1)/2",
+            "unit": "",
+            "hint": "There are 6 hydrogen atoms, and each water takes 2.",
+            "explain": "Six hydrogen atoms make three pairs, so three $\\ce{H2O}$ form."
+          },
+          {
+            "say": "How many oxygen atoms do those products hold?",
+            "kind": "number",
+            "answer": 7,
+            "calc": "2*2+3",
+            "unit": "",
+            "hint": "Each $\\ce{CO2}$ holds two and each $\\ce{H2O}$ holds one.",
+            "explain": "$2 \\times 2 + 3 = 7$ oxygen atoms."
+          },
+          {
+            "say": "Ethanol brings one oxygen atom of its own. How many $\\ce{O2}$ molecules supply the rest?",
+            "kind": "number",
+            "answer": 3,
+            "calc": "(7-1)/2",
+            "unit": "",
+            "hint": "Take away the fuel's own oxygen atom, then pair up what is left.",
+            "explain": "$7 - 1 = 6$ atoms, which is $3$ molecules of $\\ce{O2}$."
+          },
+          {
+            "say": "How many moles of $\\ce{O2}$ burn $2.0\\text{ mol}$ of ethanol?",
+            "kind": "number",
+            "answer": 6,
+            "calc": "2.0*3",
+            "unit": "mol",
+            "hint": "Each mole of ethanol needs 3 mol of $\\ce{O2}$.",
+            "explain": "$2.0 \\times 3 = 6.0\\text{ mol}$."
+          }
+        ],
+        "finish": "Carbon and hydrogen fix the products, and the products fix the oxygen. Take away the oxygen the fuel already holds before counting $\\ce{O2}$."
+      }
+    },
+    "q11-leftover": {
+      "problems": [
+        {
+          "id": "q11-leftover#b1",
+          "quest": "q11-leftover",
+          "question": "$50.0\\text{ mL}$ of $0.20\\text{ M}$ $\\ce{AgNO3}$ is mixed with $50.0\\text{ mL}$ of $0.12\\text{ M}$ $\\ce{NaCl}$. What is the concentration of $\\ce{Ag+}$ after the reaction?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.040\\text{ M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.080\\text{ M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.10\\text{ M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0\\text{ M}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "There are $0.0100\\text{ mol}$ of $\\ce{Ag+}$ and $0.0060\\text{ mol}$ of $\\ce{Cl-}$. The chloride runs out, leaving $0.0040\\text{ mol}$ of $\\ce{Ag+}$ in $100.0\\text{ mL}$, which is $0.040\\text{ M}$."
+        },
+        {
+          "id": "q11-leftover#b2",
+          "quest": "q11-leftover",
+          "question": "A student finds the sulfate in a sample by collecting $\\ce{BaSO4}$, but does not dry the solid completely. How does the sulfate concentration come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too high, because the water is counted as $\\ce{BaSO4}$"
+            },
+            {
+              "id": "b",
+              "label": "Too low, because the water dissolves some $\\ce{BaSO4}$"
+            },
+            {
+              "id": "c",
+              "label": "Too low, because the solid takes up more space"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, because water holds no sulfate"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The balance reads the water along with the solid. The extra mass is taken for $\\ce{BaSO4}$, so the moles of sulfate, and the concentration, come out too high."
+        }
+      ],
+      "worked": {
+        "id": "q11-leftover#w",
+        "quest": "q11-leftover",
+        "title": "Lead in Old Pipe Water",
+        "setup": "A $200.0\\text{ mL}$ sample of water held $\\ce{Pb^{2+}}$. Excess $\\ce{Na2SO4}$ gave $0.6066\\text{ g}$ of dry $\\ce{PbSO4}$ ($303.3\\text{ g/mol}$). Find the concentration of $\\ce{Pb^{2+}}$.",
+        "steps": [
+          {
+            "say": "Why is the sodium sulfate added in excess?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "So that all the $\\ce{Pb^{2+}}$ ends up in the solid"
+              },
+              {
+                "id": "b",
+                "label": "So that the solid has more mass"
+              },
+              {
+                "id": "c",
+                "label": "So that the solution stays clear"
+              }
+            ],
+            "answer": "a",
+            "hint": "Think about what would be left in the water if the sulfate ran out.",
+            "explain": "With sulfate left over, no lead ions stay behind."
+          },
+          {
+            "say": "How many moles of $\\ce{PbSO4}$ were collected?",
+            "kind": "number",
+            "answer": 0.002,
+            "calc": "0.6066/303.3",
+            "unit": "mol",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{0.6066}{303.3} = 0.00200\\text{ mol}$."
+          },
+          {
+            "say": "How many moles of $\\ce{Pb^{2+}}$ were in the sample?",
+            "kind": "number",
+            "answer": 0.002,
+            "calc": "0.6066/303.3",
+            "unit": "mol",
+            "hint": "Look at how many lead ions are in one unit of $\\ce{PbSO4}$.",
+            "explain": "Each unit holds one $\\ce{Pb^{2+}}$, so the moles are the same."
+          },
+          {
+            "say": "What was the concentration of $\\ce{Pb^{2+}}$ in the sample?",
+            "kind": "number",
+            "answer": 0.01,
+            "calc": "0.002/0.2",
+            "unit": "M",
+            "hint": "Use the volume of the sample, in liters.",
+            "explain": "$\\frac{0.00200}{0.2000} = 0.0100\\text{ M}$."
+          }
+        ],
+        "finish": "The mass of the solid gave its moles, and the formula tied those moles to the ion. The volume is that of the sample, because that is where the ions were."
+      }
+    },
+    "q10-formula": {
+      "problems": [
+        {
+          "id": "q10-formula#b1",
+          "quest": "q10-formula",
+          "question": "A compound of carbon and hydrogen burns to give $0.0400\\text{ mol}$ of $\\ce{CO2}$ and $0.0400\\text{ mol}$ of $\\ce{H2O}$. What is its simplest formula?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{CH}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH2}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{CH4}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{C2H}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Each $\\ce{CO2}$ holds one carbon atom and each $\\ce{H2O}$ holds two hydrogen atoms. That is $0.0400\\text{ mol}$ of C and $0.0800\\text{ mol}$ of H, a ratio of 1 to 2."
+        },
+        {
+          "id": "q10-formula#b2",
+          "quest": "q10-formula",
+          "question": "A student heats a hydrate but stops before all the water has left. How does the value of $x$ in the formula come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too high, because the dry solid seems to have less mass"
+            },
+            {
+              "id": "b",
+              "label": "Too low, because some water is counted as dry solid"
+            },
+            {
+              "id": "c",
+              "label": "Unchanged, because the water left behind has no mass"
+            },
+            {
+              "id": "d",
+              "label": "Too low, because some of the salt escaped with the water"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The mass lost is too small, so too few moles of water are found. The water that stayed is also counted as dry solid. Both make $x$ too low."
+        }
+      ],
+      "worked": {
+        "id": "q10-formula#w",
+        "quest": "q10-formula",
+        "title": "A Cobalt Hydrate",
+        "setup": "Heating $2.379\\text{ g}$ of $\\ce{CoCl2.}x\\ce{H2O}$ until its mass stops changing leaves $1.298\\text{ g}$ of $\\ce{CoCl2}$ ($129.8\\text{ g/mol}$). Find $x$.",
+        "steps": [
+          {
+            "say": "What mass of water left the crystals?",
+            "kind": "number",
+            "answer": 1.081,
+            "calc": "2.379-1.298",
+            "unit": "g",
+            "hint": "Subtract the mass after heating from the mass before.",
+            "explain": "$2.379 - 1.298 = 1.081\\text{ g}$."
+          },
+          {
+            "say": "How many moles of water is that? Water is $18.02\\text{ g/mol}$.",
+            "kind": "number",
+            "answer": 0.06,
+            "calc": "1.081/18.02",
+            "unit": "mol",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{1.081}{18.02} = 0.0600\\text{ mol}$."
+          },
+          {
+            "say": "How many moles of $\\ce{CoCl2}$ are left?",
+            "kind": "number",
+            "answer": 0.01,
+            "calc": "1.298/129.8",
+            "unit": "mol",
+            "hint": "Divide the dry mass by its molar mass.",
+            "explain": "$\\frac{1.298}{129.8} = 0.0100\\text{ mol}$."
+          },
+          {
+            "say": "What is $x$?",
+            "kind": "number",
+            "answer": 6,
+            "calc": "0.06/0.01",
+            "unit": "",
+            "hint": "Compare the moles of water with the moles of dry solid.",
+            "explain": "$\\frac{0.0600}{0.0100} = 6$, so the crystals are $\\ce{CoCl2.6H2O}$."
+          }
+        ],
+        "finish": "The mass lost was all water. Moles of water for each mole of dry solid gives the number in the formula."
+      }
     }
   }
 }

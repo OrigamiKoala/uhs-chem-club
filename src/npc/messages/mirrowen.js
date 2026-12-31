@@ -99,6 +99,22 @@ export const MESSAGES = [
     signoff: 'Elif'
   },
   {
+    id: 'unit06/q11-measure',
+    questKey: 'unit06/q11-measure',
+    worldId: 'unit06',
+    worldName: 'Mirrowen',
+    questTitle: 'Measuring and Making',
+    fromId: 'mirrowen-chemist',
+    fromName: 'Elif Sander',
+    fromRole: 'Water chemist',
+    subject: 'A bottle I can trust',
+    body: [
+      'I checked your solution three ways and got the same number every time. I threw out last week’s results and ran every canal sample again next to it.',
+      'Two wells I’d marked unsafe turned out to be fine. Those families can stop hauling buckets.'
+    ],
+    signoff: 'Elif'
+  },
+  {
     id: 'unit06/q7-separate',
     questKey: 'unit06/q7-separate',
     worldId: 'unit06',

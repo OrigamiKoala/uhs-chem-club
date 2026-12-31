@@ -40,7 +40,7 @@ export const UNIT_08 = {
       title: 'Equilibrium Constant',
       line: 'Vessels that start differently settle at different amounts. Find what they share.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 11,
       status: 'live',
       module: () => import('../quests/unit08/q2-k.js')
     },
@@ -76,7 +76,7 @@ export const UNIT_08 = {
       title: 'Le Chatelier\u2019s Principle',
       line: 'Disturb a settled vessel and see how equilibrium responds.',
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 9,
       status: 'live',
       module: () => import('../quests/unit08/q6-lean.js')
     },
@@ -85,7 +85,7 @@ export const UNIT_08 = {
       title: 'Solubility Equilibria',
       line: 'Solid dissolves and comes back out. Find how much a beaker can hold.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit08/q7-dissolve.js')
     },
@@ -94,7 +94,7 @@ export const UNIT_08 = {
       title: 'Free Energy and $K$',
       line: 'More negative free energy ($\\Delta G^\\circ$) means more product at equilibrium.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit08/q8-free.js')
     },

@@ -19,8 +19,8 @@ export const TERMS = [
   { id: 'heat-capacity', term: 'heat capacity ($C$)', gloss: 'the heat needed to raise an entire object by 1 °C', quest: 'q2-calorimetry', stage: 2, re: /\bheat capacity\b/i },
   { id: 'specific-heat-capacity', term: 'specific heat capacity ($c$)', gloss: 'the heat needed to raise 1 g of a substance by 1 °C', quest: 'q2-calorimetry', stage: 3, re: /\bspecific heat capacity\b/i },
   { id: 'calorimeter', term: 'calorimeter', gloss: 'an insulated vessel of water with a thermometer used to measure heat', quest: 'q2-calorimetry', stage: 5, re: /\bcalorimeters?\b/i },
-  { id: 'heat-of-fusion', term: 'heat of fusion', gloss: 'the heat needed to melt 1 g of a solid at its melting point', quest: 'q2-calorimetry', stage: 7, re: /\bheat of fusion\b/i },
-  { id: 'heat-of-vaporization', term: 'heat of vaporization', gloss: 'the heat needed to boil 1 g of a liquid at its boiling point', quest: 'q2-calorimetry', stage: 8, re: /\bheat of vaporization\b/i },
+  { id: 'heat-of-fusion', term: 'heat of fusion', gloss: 'the heat needed to melt 1 g of a solid at its melting point', quest: 'q2-calorimetry', stage: 9, re: /\bheat of fusion\b/i },
+  { id: 'heat-of-vaporization', term: 'heat of vaporization', gloss: 'the heat needed to boil 1 g of a liquid at its boiling point', quest: 'q2-calorimetry', stage: 10, re: /\bheat of vaporization\b/i },
   { id: 'mole', term: 'mole (mol)', gloss: 'a fixed count of $6.02 \\times 10^{23}$ particles', quest: 'q3-enthalpy', stage: 1, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass of one mole of a substance, in g/mol', quest: 'q3-enthalpy', stage: 4, recap: 'Tallow', re: /\bmolar mass\b/i },
   { id: 'enthalpy', term: 'enthalpy change ($\\Delta H$)', gloss: 'the heat a reaction releases or absorbs per mole at constant pressure', quest: 'q3-enthalpy', stage: 1, re: /\benthalpy\b|ΔH/i },
@@ -62,13 +62,13 @@ export const STORY_ALLOW = ['marker', 'ledger', 'room', 'push'];
 export const NEEDS = {
   'q2-calorimetry:3': ['ratio'],
   'q2-calorimetry:4': ['ratio'],
-  'q2-calorimetry:6': ['ratio'],
+  'q2-calorimetry:8': ['ratio'],
   'q3-enthalpy:1': ['mole', 'ratio'],
   'q3-enthalpy:2': ['mole', 'ratio'],
   'q3-enthalpy:3': ['mole', 'ratio'],
   'q3-enthalpy:4': ['mole', 'ratio'],
-  'q3-enthalpy:5': ['mole'],
   'q3-enthalpy:6': ['mole'],
+  'q3-enthalpy:7': ['mole'],
   'q5-hess:3': ['ratio'],
   'q6-entropy:3': ['tens']
 };

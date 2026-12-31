@@ -60,7 +60,7 @@ import { kit, isLite } from './lib/lite.js';
 import { buildShaft, showShaft } from './lib/shafts.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { comesAt, standAt } from './dissolve.js';
+import { comesAt, standAt } from './ring.js';
 
 /** What the world must have in hand before it is built: its sky, its cloud, the shapes of its props (`stage.loadWorld`). */
 export { prepare };
@@ -471,7 +471,7 @@ export class BellowsWorld {
 
   /**
    * WHAT IS TOO FAR OFF TO SEE. A room's machinery is behind its own walls from anywhere but its door, and a drum across the works is a few
-   * pixels: a host comes in round `HOST_SEEN` metres, a cell of clutter round `CLUTTER_SEEN`, a cell of bolts round its own distance (dissolve.js).
+   * pixels: a host comes in round `HOST_SEEN` metres, a cell of clutter round `CLUTTER_SEEN`, a cell of bolts round its own distance (ring.js).
    */
   cullFar(p) {
     for (const o of this.byDistance) standAt(o, p);

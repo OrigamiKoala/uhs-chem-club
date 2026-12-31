@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import {
-  newResWindow, paceStep, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr, paceFloor,
+  newResWindow, paceStep, newDeskPace, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr, paceFloor,
   FRAME_MS_60, FRAME_MS_30, FRAME_MS_15, IDLE_SOFT_MS, IDLE_DEEP_MS
 } from '../src/three/res-pace.js';
 import { castersMoved } from '../src/three/shadow-pace.js';
@@ -269,9 +269,22 @@ console.log('\nphone: nothing stalls the walk');
   check(keptTouchDpr('kettle', 1.5, store) === paceFloor(1.5), 'a kept ratio is never below the pacer\'s floor');
   keepTouchDpr('kettle', 3, store);
   check(keptTouchDpr('kettle', 1.5, store) === 1.5, 'a kept ratio is never above the screen\'s base');
-  check(keptTouchDpr(null, 1.5, store) === null, 'nothing is kept on a desktop (no world key is passed there)');
+  check(keptTouchDpr(null, 1.5, store) === null, 'nothing is kept without a world');
   const stageSrc = fs.readFileSync(path.join(ROOT, 'src/three/stage.js'), 'utf8');
-  check(/const world = this\.isTouch \?/.test(stageSrc) && /keptTouchDpr\(world, base\)/.test(stageSrc) && /keepTouchDpr\(world, next\)/.test(stageSrc),
+  // A desktop's picture never goes soft in sight: a step is put on behind a plate only, and never below one pixel to one on a dense screen.
+  {
+    const desk = newDeskPace(), at = (hidden, cur, world = 'thornmere') => desk.ratio({ hidden, world, cur, base: 1.35 });
+    check(paceFloor(1.35) === 1 && paceFloor(1) === 0.8, 'a dense screen is never drawn below one pixel to a CSS pixel');
+    check(at(true, 1.35) === null && at(false, 1.35) === null, 'a first visit is at full resolution');
+    desk.note('thornmere', 1.1);
+    check(at(false, 1.35) === null, 'a desktop\'s resolution never changes in the middle of a walk');
+    check(at(true, 1.35) === null, 'nor behind the plate of a bench opened on that walk');
+    check(at(true, 1.35, null) === null && at(true, 1.35) === 1.1 && at(true, 1.1) === null, 'the step is put on behind the loading plate of the next visit, once');
+    check(at(true, 1.1, 'ligar') === 1.35, 'elsewhere the picture is at its full resolution again');
+    const pace = stageSrc.slice(stageSrc.indexOf('  paceUnseen(delta'), stageSrc.indexOf('  setWorldDpr(v)'));
+    check(/if \(!this\.isTouch\) \{ this\.paceUnseen\(delta, onPlanet\); return; \}/.test(stageSrc) && /hidden: isLoading\(\)/.test(pace) && (pace.match(/setWorldDpr\(/g) || []).length === 1, 'stage.js changes a desktop\'s resolution only through paceUnseen, behind the plate');
+  }
+  check(/if \(!this\.isTouch\) \{ this\.paceUnseen/.test(stageSrc) && /keptTouchDpr\(world, base\)/.test(stageSrc) && /keepTouchDpr\(world, next\)/.test(stageSrc),
     'stage.js paceResolution keeps and re-applies the step on touch devices only');
 
   // 2. On a phone's WebGL 2 a new program is linked without the main thread waiting for it (renderer.js
@@ -379,7 +392,7 @@ console.log('\nphone: nothing stalls the walk');
       check(built.has(shown) && !built.has(item) && !built.has(inGroup), 'off a phone hidden objects stay unbuilt, as before');
     }
   }
-  check(/const build = \(root, opts = \{\}\) => warmCompile\(r, world\.scene, this\.camera, root, \{ hidden: true, fading: false, \.\.\.opts \}\)/.test(stageSrc) && /const all = \(opts = \{\}\) => Promise\.all\(\[build\(world\.scene, opts\)/.test(stageSrc),
+  check(/const build = \(root, opts = \{\}\) => warmCompile\(r, world\.scene, this\.camera, root, \{ hidden: true, \.\.\.opts \}\)/.test(stageSrc) && /const all = \(opts = \{\}\) => Promise\.all\(\[build\(world\.scene, opts\)/.test(stageSrc),
     'stage.js warmWorld builds hidden objects, on every device');
 
   // 4. Nothing on the page is laid out again on every frame or every finger move while walking on a phone.

@@ -7,11 +7,11 @@
  *
  *   1  PREDICT: which form of acetic acid there is more of at pH 3 and at pH 6
  *   2  TEST: read the strip at both pH
- *   3  typed: the pH at which an indicator's two forms are equal                                      -> its pKa
- *   4  two buffers of one ratio and different amounts; the same acid added                            -> buffer capacity
- *   5  typed: how much acid uses up the acetate in the fort's 2.0 L tank, from one small flask of it
- *   6  three acids on one strip: which makes the best buffer at pH 4.5
- *   7  acid on magnesium hydroxide and on silver chloride: which dissolves                             -> pH and solubility
+ *   4  typed: the pH at which an indicator's two forms are equal                                      -> its pKa
+ *   5  two buffers of one ratio and different amounts; the same acid added                            -> buffer capacity
+ *   6  typed: how much acid uses up the acetate in the fort's 2.0 L tank, from one small flask of it
+ *   7  three acids on one strip: which makes the best buffer at pH 4.5
+ *   8  acid on magnesium hydroxide and on silver chloride: which dissolves                             -> pH and solubility
  *
  * Every figure is `engine/phdata.js` (fractions, bufferState). Pays no XP.
  */
@@ -20,11 +20,13 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { phTable, pieceIn, note, tag, mixFixture, stripFixture, solidFixture, solidRead } from '../../table/kits/ph.js';
 import { ACIDS, INDICATORS, bufferState, fractions, fmt, pOf } from '../../engine/phdata.js';
+import { matterTable, plaqueFixture } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
-  { term: /\bbuffer capacity\b/i, introducedAt: 4 }
+  { term: /\bbuffer capacity\b/i, introducedAt: 5 }
 ];
 
 /** The words of earlier benches this bench uses: pKa (q3-weak), indicator (q9-titrate), buffer, acetate and conjugate base (q7-buffer). */
@@ -50,7 +52,7 @@ const PKA = pOf(Ka);
 const ACETIC = { name: 'Acetic acid', pKa: PKA, texHA: '\\ce{CH3COOH}', texA: '\\ce{CH3COO-}', species: ['CH3COOH', 'CH3COO-'] };
 const RED = INDICATORS.methylRed;
 const METHYL_RED = { name: 'Methyl red', pKa: RED.pKa, HA: 'With $\\ce{H+}$', A: 'Without $\\ce{H+}$', dye: { on: 'N', held: '#c0503a', bare: '#d4b13c' } };
-/** Stage 7: three acids from the tables, named only by letter: hydrofluoric acid, acetic acid and hydrocyanic acid. */
+/** Stage 8: three acids from the tables, named only by letter: hydrofluoric acid, acetic acid and hydrocyanic acid. */
 const SEALED = [
   { name: 'Acid X', letter: 'X', pKa: pOf(ACIDS.hf.Ka), texHA: '\\ce{HX}', texA: '\\ce{X-}' },
   { name: 'Acid Y', letter: 'Y', pKa: PKA, texHA: '\\ce{HY}', texA: '\\ce{Y-}' },
@@ -59,7 +61,7 @@ const SEALED = [
 const WANTED_PH = 4.5;
 const DILUTE = { ha: 1, a: 1 };
 const STRONG = { ha: 3, a: 3 };
-/** Stage 5: a flask of the fort's buffer, what it holds in a litre, and the tank it came from. */
+/** Stage 6: a flask of the fort's buffer, what it holds in a litre, and the tank it came from. */
 const FLASK = { ha: 3, a: 3 };
 const TANK_L = 2.0;
 const TANK_MOL = (FLASK.a * U / 0.1) * TANK_L;
@@ -87,6 +89,12 @@ const stripTable = (o, extra = {}) => {
   const s = flaskAt('st', 2 + o.w / 2, 2, o, stripFixture);
   return phTable({ ...extra, fixtures: [s.fixture] }, { w: o.w + 4, h: s.size.h + 4 });
 };
+
+/** Stage 3: phosphoric acid (pKa 2.1, 7.2, 12.3) and the share of each of its four forms at a pH. */
+const PK3 = [2.1, 7.2, 12.3];
+export const share3 = pH => { const r = [1]; PK3.forEach((pk, i) => r.push(r[i] * 10 ** (pH - pk))); const s = r.reduce((a, b) => a + b, 0); return r.map(v => v / s); };
+const PHOS = [{ id: 'h3', words: 'H₃PO₄' }, { id: 'h2', words: 'H₂PO₄⁻' }, { id: 'h1', words: 'HPO₄²⁻' }, { id: 'h0', words: 'PO₄³⁻' }];
+const WHY_HARDER = [{ id: 'fewer', words: 'Fewer H⁺ are left to give up' }, { id: 'minus', words: 'It must leave a negative ion' }, { id: 'other', words: 'It is bonded to a different element' }];
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -179,6 +187,60 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   {
+    id: 's3-three', title: 'Three to Give Up',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Phosphoric acid can give up three $\\ce{H+}$, one after another. Each step has its own $\\text{p}K_a$, and each is higher than the one before.',
+      parts: [
+        { title: 'Three Steps', body: 'Phosphoric acid, $\\ce{H3PO4}$, has three $\\ce{H+}$ to give up. A solution can hold four different forms, and pH decides which one is most common.' },
+        { title: 'One Rule, Used Three Times', body: 'You saw that a form and the next one are equal when pH equals $\\text{p}K_a$. Use that rule at each step. Then look at the charge of the particle that each $\\ce{H+}$ has to leave.' }
+      ]
+    },
+    prompt: 'Which form is most common at pH 5 and at pH 10, and why is the second $\\ce{H+}$ harder to remove?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 131 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: [
+        ...PHOS.map((f, i) => ({ ...tag(f.id, f.words, { x: 17 + i * 29, y: 123.4 }), r: 6.7 })),
+        ...WHY_HARDER.map((r, i) => note(r.id, r.words, { x: 25 + i * 47, y: 107.8 }))
+      ],
+      fixtures: [
+        traceFixture('forms', { x: 49, y: 36 }, {
+          title: 'Forms of phosphoric acid', runLabel: 'Measure', w: 92, h: 68,
+          x: { min: 0, max: 14, step: 2, label: 'pH' }, y: { min: 0, max: 100, step: 25, label: 'Share of all forms (%)' },
+          lines: [{ x: 5, tag: '5' }, { x: 10, tag: '10' }],
+          runs: [{ name: 'Forms', tag: 'H₂PO₄⁻', at: [3.6, 76], pts: sample(p => 100 * share3(p)[1], 0, 14, 90), also: [0, 2, 3].map(k => ({ pts: sample(p => 100 * share3(p)[k], 0, 14, 90), tag: PHOS[k].words, at: [[0.15, 46], null, [8.9, 76], [13.9, 40]][k] })) }],
+          gate: { slots: ['f5', 'f10', 'why'] }, gateMsg: 'Fill in all three answers first, then measure.'
+        }),
+        plaqueFixture('pk', 'pKa of each step', { x: 122, y: 18.5 }, ['$\\ce{H3PO4 <=> H+ + H2PO4-}$: 2.1', '$\\ce{H2PO4- <=> H+ + HPO4^2-}$: 7.2', '$\\ce{HPO4^2- <=> H+ + PO4^3-}$: 12.3'], { w: 48, h: 26 })
+      ],
+      zones: { slots: [
+        { id: 'f5', label: 'At pH 5', accepts: ['tag'], at: { x: 111, y: 41 }, size: { w: 28, h: 12 } }, { id: 'f10', label: 'At pH 10', accepts: ['tag'], at: { x: 111, y: 62 }, size: { w: 28, h: 12 } },
+        { id: 'why', label: 'Why it is harder', accepts: ['note'], at: { x: 49, y: 80 }, size: { w: 46, h: 17 } }
+      ] }
+    }),
+    hints: [
+      'Find where pH 5 and pH 10 fall between the three $\\text{p}K_a$ values.',
+      'Compare the charge of $\\ce{H3PO4}$ with the charge of $\\ce{H2PO4-}$.',
+      'Opposite charges attract, so think about what holds $\\ce{H+}$ to each of the two particles.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (!at('f5') || !at('f10') || !at('why')) return { ok: false, notYet: true, msg: 'Fill in all three answers.' };
+      if (!traceRead(t, 'forms').ran) return { ok: false, notYet: true, msg: 'Press "Measure" to test your answer.' };
+      for (const [z, p, k] of [['f5', 5, 1], ['f10', 10, 2]]) { const g = PHOS.findIndex(f => f.id === at(z)); if (g !== k) return { ok: false, msg: `At pH ${p}, ${PHOS[g].words} is only ${Math.round(100 * share3(p)[g])}% of the forms.` }; }
+      if (at('why') !== 'minus') return { ok: false, msg: at('why') === 'fewer' ? 'Having fewer left does not explain it: the third is harder again, though only one is left to take.' : 'Both particles are phosphate with $\\ce{H+}$ attached, and the bond is between the same two elements.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'The second $\\ce{H+}$ must leave a particle that is already negative.',
+      title: 'Each Step Is Harder',
+      body: 'The second $\\ce{H+}$ has to leave $\\ce{H2PO4-}$, which is already negative and attracts it more strongly. So it only leaves at a higher pH, and the form in solution changes at each $\\text{p}K_a$.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 4 */
+  {
     id: 's3-indicator',
     title: 'The Same Rule in an Indicator',
     briefing: {
@@ -229,7 +291,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 4 */
+  /* ---------------------------------------------------------------- 5 */
   {
     id: 's4-amount',
     title: 'The Same Ratio, Less of It',
@@ -278,7 +340,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's5-limit',
     title: 'The Fort’s Tank',
@@ -340,7 +402,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-choose',
     title: 'Choosing an Acid',
@@ -381,7 +443,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-solubility',
     title: 'Acid on the Walls',
@@ -441,6 +503,7 @@ export const DEBRIEF = {
 export const SOLUTIONS = [
   [put('right', 'slot:guess')],
   [dial('st', 'ph', 3), dial('st', 'ph', 6), put('p-right', 'slot:pick')],
+  [put('h2', 'slot:f5'), put('h1', 'slot:f10'), put('minus', 'slot:why'), { run: 'forms' }],
   [dial('st', 'ph', 6), { type: { entry: 'pka', value: '5.1' } }],
   [pour('fd'), pour('fc'), pour('fd'), pour('fc'), put('p-strong', 'slot:pick')],
   [pour('f1'), pour('f1'), pour('f1'), { type: { entry: 'n', value: '0.60' } }],
@@ -451,6 +514,7 @@ export const SOLUTIONS = [
 export const MISSES = [
   [],
   [dial('st', 'ph', 3), dial('st', 'ph', 6), put('p-acid', 'slot:pick')],
+  [put('h3', 'slot:f5'), put('h1', 'slot:f10'), put('minus', 'slot:why'), { run: 'forms' }],
   [dial('st', 'ph', 5.5), { type: { entry: 'pka', value: '5.5' } }],
   [pour('fd'), pour('fc'), put('p-dilute', 'slot:pick')],
   [pour('f1'), pour('f1'), pour('f1'), { type: { entry: 'n', value: '0.03' } }],

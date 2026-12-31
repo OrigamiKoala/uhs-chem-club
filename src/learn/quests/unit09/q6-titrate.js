@@ -9,10 +9,10 @@
  *   2  PREDICT: the pH at the equivalence point of acetic acid
  *   3  hydrochloric and acetic acid poured together: acidic, neutral or basic at equivalence
  *   4  acetic and formic acid: the pH half way to equivalence is each acid's pKa                     -> half-equivalence point
- *   5  four indicators in a rack over a flask of acetic acid: which one changes with the steep rise
- *   6  sulfurous acid: how many protons does one molecule give up                                    -> polyprotic acid
- *   7  ammonia titrated with hydrochloric acid: the same curve upside down, ending below 7 (the Leach asks for this)
- *   8  typed: Ka of an acid of unknown strength (find the equivalence volume, then read half way)
+ *   7  four indicators in a rack over a flask of acetic acid: which one changes with the steep rise
+ *   8  sulfurous acid: how many protons does one molecule give up                                    -> polyprotic acid
+ *   9  ammonia titrated with hydrochloric acid: the same curve upside down, ending below 7 (the Leach asks for this)
+ *   10  typed: Ka of an acid of unknown strength (find the equivalence volume, then read half way)
  *
  * Every pH is `engine/phdata.js` (`titrationML`, charge balance with water, no approximation); every volume a dye turns at is the planner's
  * too. This quest pays no XP.
@@ -22,15 +22,17 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { phTable, note, tag, pieceIn, concText, buretteFixture, curveFixture, titrFixture } from '../../table/kits/ph.js';
 import {
-  ACIDS, BASES, INDICATORS, TITRATION_UNKNOWNS, fmt, sciTex, pOf, titrationML, equivalenceML, indicatorWindowML, indicatorEndsAtEquivalence
+  ACIDS, BASES, INDICATORS, TITRATION_UNKNOWNS, fmt, sciTex, pOf, titrationML, equivalenceML, indicatorWindowML, indicatorEndsAtEquivalence, titrationPH
 } from '../../engine/phdata.js';
+import { matterTable } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, boxesFixture, sample as curveOf } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\btitration curve\b/i, introducedAt: 1 },
   { term: /\bhalf-equivalence point\b/i, introducedAt: 4 },
-  { term: /\bpolyprotic\b/i, introducedAt: 6 }
+  { term: /\bpolyprotic\b/i, introducedAt: 8 }
 ];
 
 /** Words used from `q3-weak` (Ka, pKa, weak acid) and `q9-titrate` (burette, equivalence point, indicator). */
@@ -93,6 +95,16 @@ const answers = (list, slot, at) => ({
   pieces: list.map(([id, label], i) => tag(id, label, { x: 30 + i * 30, y: 20 })),
   zones: { slots: [{ id: slot, label: 'Answer', at, size: { w: 22, h: 12 } }] }
 });
+
+/** Stage 5: 25.0 mL of 0.10 M acetic acid with 0.10 M NaOH; the four points and what 8 particles of acid have become there. */
+const pointPH = v => titrationPH({ analyte: { type: 'weakAcid', Ka: 1.8e-5 }, c0: 0.1, V0: 0.025, ct: 0.1, vt: v / 1000 }).pH;
+const ACETIC_LINE = curveOf(pointPH, 0, 40, 160);
+export const MIXES = [{ id: 'm1', name: 'A', HA: 4, A: 4 }, { id: 'm2', name: 'B', HA: 2, A: 6 }, { id: 'm3', name: 'C', HA: 6, A: 2 }, { id: 'm4', name: 'D', HA: 0, A: 8 }];
+export const POINTS = [{ name: '1', v: 6.25, mix: 'm3' }, { name: '2', v: 12.5, mix: 'm1' }, { name: '3', v: 18.75, mix: 'm2' }, { name: '4', v: 25, mix: 'm4' }];
+
+/** Stage 6: A, a weaker acid (Ka 1.0e-8); B, a stronger one (Ka 1.0e-3); C, acetic acid with 0.20 M NaOH. */
+const lineOf = (Ka, ct) => curveOf(v => titrationPH({ analyte: { type: 'weakAcid', Ka }, c0: 0.1, V0: 0.025, ct, vt: v / 1000 }).pH, 0, 40, 160);
+export const REDRAW = [{ id: 'ca', name: 'A', at: [4, 8], line: lineOf(1e-8, 0.1) }, { id: 'cb', name: 'B', at: [15, 2.4], line: lineOf(1e-3, 0.1) }, { id: 'cc', name: 'C', at: [15.5, 12], line: lineOf(1.8e-5, 0.2) }];
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -301,6 +313,99 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   {
+    id: 's5-pictures', title: 'What Is in the Flask?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Four points are marked on the curve for acetic acid. Each picture shows the acetic acid and acetate in the flask at one of those points.',
+      parts: [
+        { title: 'Two Particles to Count', body: 'As $\\ce{NaOH}$ goes in, each $\\ce{OH-}$ turns one acetic acid molecule, $\\ce{CH3COOH}$, into one acetate ion, $\\ce{CH3COO-}$. The total stays the same.' },
+        { title: 'Match Them Up', body: 'In the pictures, $\\ce{HA}$ is acetic acid and $\\ce{A-}$ is acetate. Water and $\\ce{Na+}$ are left out. Match every picture to a point first, then add the base to check.' }
+      ]
+    },
+    prompt: 'Which picture shows the flask at each marked point?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 131 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: MIXES.map((m, i) => ({ ...tag(m.id, `Picture ${m.name}`, { x: 17 + i * 29, y: 123 }), r: 6.8 })),
+      fixtures: [
+        boxesFixture('look', { x: 75, y: 18 }, MIXES.map(m => ({ name: `Picture ${m.name}`, parts: [['HA', m.HA, 'aq'], ['A^-', m.A, 'aq']].filter(q => q[1]) })), { w: 142, h: 32, title: '' }),
+        traceFixture('flask', { x: 50, y: 72 }, {
+          title: 'Acetic acid and NaOH', dialLabel: 'Point', runLabel: 'Look in the Flask', w: 92, h: 70, view: 34,
+          x: { min: 0, max: 40, step: 10, label: 'NaOH added (mL)' }, y: { min: 0, max: 14, step: 2, label: 'pH' },
+          always: [{ pts: ACETIC_LINE, tag: '' }, ...POINTS.map(q => ({ pts: [[q.v, pointPH(q.v)], [q.v, pointPH(q.v)]], dots: 'only', tag: q.name, at: [q.v, pointPH(q.v)] }))],
+          runs: POINTS.map(q => { const m = MIXES.find(o => o.id === q.mix); return { name: q.name, tag: '', dots: 'only', pts: [[q.v, pointPH(q.v)], [q.v, pointPH(q.v)]], before: [['HA', 8, 'aq'], ['OH^-', m.A, 'aq']], after: [['HA', m.HA, 'aq'], ['A^-', m.A, 'aq'], ['H2O', m.A, 'l']].filter(o => o[1]) }; }),
+          gate: { slots: POINTS.map(q => `p${q.name}`) }, gateMsg: 'Match all four pictures first, then look in the flask.'
+        })
+      ],
+      zones: { slots: POINTS.map((q, i) => ({ id: `p${q.name}`, label: `Point ${q.name}`, at: { x: 116, y: 44 + i * 20 }, size: { w: 30, h: 12 } })) }
+    }),
+    hints: [
+      'Find where the equivalence point and the halfway point are on the curve.',
+      'Compare the count of acetic acid with the count of acetate in each picture.',
+      'Halfway to the equivalence point, half of the acid has become acetate.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (POINTS.some(q => !at(`p${q.name}`))) return { ok: false, notYet: true, msg: 'Match all four pictures.' };
+      if (!traceRead(t, 'flask').all) return { ok: false, notYet: true, msg: 'Look in the flask at all four points to check.' };
+      const bad = POINTS.find(q => at(`p${q.name}`) !== q.mix); if (!bad) return { ok: true };
+      const m = MIXES.find(o => o.id === bad.mix); const g = MIXES.find(o => o.id === at(`p${bad.name}`));
+      return { ok: false, msg: `At point ${bad.name} the flask held ${m.HA} acetic acid and ${m.A} acetate. Picture ${g.name} shows ${g.HA} and ${g.A}.` };
+    },
+    reward: {
+      log: 'Acetic acid turned into acetate, one for each hydroxide ion added.',
+      title: 'The Curve Counts Particles',
+      body: 'Before halfway, acetic acid outnumbers acetate; at halfway they are equal, and after it acetate leads. At the equivalence point only acetate is left, which makes the flask basic.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 6 */
+  {
+    id: 's6-redraw', title: 'Two Changes, Two Curves',
+    briefing: {
+      speaker: 'Vess',
+      body: 'The solid curve is $25\\text{ mL}$ of $0.10\\text{ M}$ acetic acid with $0.10\\text{ M}$ $\\ce{NaOH}$. Each change below is made on its own, and each one gives a new curve.',
+      parts: [
+        { title: 'One Curve You Know', body: 'The solid curve is acetic acid with $0.10\\text{ M}$ $\\ce{NaOH}$. The dashed curves A, B and C are three other titrations of the same amount of acid.' },
+        { title: 'One Change at a Time', body: 'In the first change, the $\\ce{NaOH}$ is twice as concentrated. In the second, the acid is a weaker one with a smaller $K_a$. Everything else stays the same.' }
+      ]
+    },
+    prompt: 'Which curve does each change give?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 90 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: REDRAW.map((c, i) => tag(c.id, `Curve ${c.name}`, { x: 26 + i * 32, y: 82 })),
+      fixtures: [traceFixture('curve', { x: 53, y: 36 }, {
+        title: 'pH as NaOH is added', dialLabel: 'Change', runLabel: 'Titrate', w: 100, h: 68,
+        x: { min: 0, max: 40, step: 10, label: 'NaOH added (mL)' }, y: { min: 0, max: 14, step: 2, label: 'pH' },
+        always: [{ pts: ACETIC_LINE, tag: '' }, ...REDRAW.map(c => ({ pts: c.line, dash: true, tag: c.name, at: c.at }))],
+        runs: [{ name: 'Stronger NaOH', tag: '', alone: true, pts: REDRAW[2].line }, { name: 'Weaker acid', tag: '', alone: true, pts: REDRAW[0].line }],
+        gate: { slots: ['conc', 'weak'] }, gateMsg: 'Choose a curve for both changes first, then titrate.'
+      })],
+      zones: { slots: [['conc', 'NaOH twice as strong', 16], ['weak', 'A weaker acid', 42]].map(([id, label, y]) => ({ id, label, at: { x: 125, y }, size: { w: 32, h: 13 } })) }
+    }),
+    hints: [
+      'Look at two places on each curve: where it begins, and the volume where it rises steeply.',
+      'Work out how much $\\ce{NaOH}$ each change needs to use up the same amount of acid.',
+      'How weak the acid is changes the pH before the steep rise, but not the volume where the rise happens.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (!at('conc') || !at('weak')) return { ok: false, notYet: true, msg: 'Choose a curve for both changes.' };
+      if (!traceRead(t, 'curve').all) return { ok: false, notYet: true, msg: 'Titrate with both changes to test your answer.' };
+      if (at('conc') !== 'cc') return { ok: false, msg: `With the stronger $\\ce{NaOH}$, the steep rise came at 12.5 mL. Curve ${REDRAW.find(c => c.id === at('conc')).name} does not rise there.` };
+      if (at('weak') !== 'ca') return { ok: false, msg: `The weaker acid started at pH ${REDRAW[0].line[0][1].toFixed(1)}. Curve ${REDRAW.find(c => c.id === at('weak')).name} does not start there.` };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Stronger base moved the rise to half the volume; a weaker acid raised the start and shortened the rise.',
+      title: 'Volume and Height',
+      body: 'Base twice as strong uses up the acid in half the volume, so the rise moves left. A weaker acid needs the same volume, but its curve starts higher and its rise is shorter.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
     id: 's5-dye',
     title: 'The Right Indicator',
     choice: { slot: 'dye', options: DYES.map(id => `c-${id}`) },
@@ -348,7 +453,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's6-two',
     title: 'More Than One Proton',
@@ -395,7 +500,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 9 */
   {
     id: 's7-base',
     title: 'Titrating a Base',
@@ -443,7 +548,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 10 */
   {
     id: 's8-unknown',
     title: 'Finding an Unknown $K_a$',
@@ -520,11 +625,15 @@ const pour = mL => Array.from({ length: mL * 2 }, () => ({ run: 'bur' }));
 const read = v => ({ setDial: { fixture: 'curve', dial: 'mark', value: v } });
 const type = (entry, value) => ({ type: { entry, value } });
 
+const lookAll = [1, 2, 3, 4].flatMap(v => [{ setDial: { fixture: 'flask', dial: 'pick', value: v } }, { run: 'flask' }]);
+
 export const SOLUTIONS = [
   [...pour(32), read(25), type('v', '25.0')],
   [place('above', 'slot:guess')],
   [...pour(32), read(25), place('p-above', 'slot:pick')],
   [...pour(32), read(12.5), place('p-pka', 'slot:pick')],
+  [...POINTS.map(q => place(q.mix, `slot:p${q.name}`)), ...lookAll],
+  [place('cc', 'slot:conc'), place('ca', 'slot:weak'), ...[1, 2].flatMap(v => [{ setDial: { fixture: 'curve', dial: 'pick', value: v } }, { run: 'curve' }])],
   [...pour(32), read(30), place('c-phenolphthalein', 'slot:dye')],
   [...pour(26), read(20), place('p-two', 'slot:pick')],
   [...pour(32), read(25), place('p-below', 'slot:pick')],
@@ -536,6 +645,8 @@ export const MISSES = [
   [],
   [...pour(28), place('p-seven', 'slot:pick')],
   [...pour(12), place('p-seven', 'slot:pick')],
+  [...[['m2', 'p1'], ['m1', 'p2'], ['m3', 'p3'], ['m4', 'p4']].map(([a, z]) => place(a, `slot:${z}`)), ...lookAll],
+  [place('ca', 'slot:conc'), place('cc', 'slot:weak'), ...[1, 2].flatMap(v => [{ setDial: { fixture: 'curve', dial: 'pick', value: v } }, { run: 'curve' }])],
   [...pour(29), place('c-bromothymol', 'slot:dye')],
   [...pour(12), place('p-one', 'slot:pick')],
   [...pour(12), place('p-above', 'slot:pick')],

@@ -22,6 +22,7 @@ import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { seededRng } from './heat-read.js';
 import { vesselDress } from './vessel-dress.js';
+import { gateRun } from './commit-gate.js';
 import { buildLabContainer3d } from './pot-props3d.js';
 import { pourable, pourBusy } from './pour-show.js';
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
@@ -160,7 +161,7 @@ export function ionPotRead(state, fid) {
   let A = null; let B = null;
   let jars = [];
   if (p.mixes) {
-    const pair = p.mixes[dialAt(state, fid, 'mix') - 1];
+    const pair = p.mixes[f.dials.mix ? dialAt(state, fid, 'mix') - 1 : 0];
     A = pair[0]; B = pair[1];
   } else {
     jars = (p.ins || []).map(s => seatedIn(state, s));
@@ -192,10 +193,10 @@ const LAMP_W = 22;
  * slots and its size.
  */
 export function ionPotFixture(id, at, o = {}) {
-  const { mixes = null, window = false, lamp = false, title = 'Reaction vessel', runLabel = 'Mix' } = o;
+  const { mixes = null, window = false, lamp = false, title = 'Reaction vessel', runLabel = 'Mix', letters = false, gate = null, gateMsg = '' } = o;
   const dials = {};
-  if (mixes) dials.mix = { min: 1, max: mixes.length, step: 1, value: 1, label: 'Mixture', labels: mixes.map((_, i) => String(i + 1)) };
-  const top = mixes ? 16.0 : contentTop(0);
+  if (mixes?.length > 1) dials.mix = { min: 1, max: mixes.length, step: 1, value: 1, label: 'Mixture', labels: mixes.map((_, i) => (letters ? String.fromCharCode(65 + i) : String(i + 1))) };
+  const top = dials.mix ? 16.0 : contentTop(0);
   const winW = PANEL.w * 2 + 3 + 2;
   const w = Math.round((LW + 2 + (window ? winW : 22) + (lamp ? LAMP_W + 2 : 0) + 2) * 10) / 10;
   const h = Math.round((top + (mixes ? 26.5 : 28) + 7.5) * 10) / 10;
@@ -205,11 +206,11 @@ export function ionPotFixture(id, at, o = {}) {
     for (let i = 0; i < 2; i++) {
       const sid = `${id}.in${i + 1}`;
       ins.push(sid);
-      slots.push({ id: sid, label: ' ', at: { x: x0 + 12, y: y0 + top + 7.5 + i * 15 }, size: { ...SEAT } });
+      slots.push({ id: sid, label: ' ', accepts: ['sol'], at: { x: x0 + 12, y: y0 + top + 7.5 + i * 15 }, size: { ...SEAT } });
     }
   }
   return {
-    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, live: window, ins, mixes, window, lamp, ctop: top, ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
+    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, live: window, ins, mixes, window, lamp, ctop: top, ...(gate ? { gate, gateMsg } : {}), ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
     slots, ins, size: { w, h }
   };
 }
@@ -519,7 +520,7 @@ function paintIonPot(ctx, f, state, b) {
 function runIonPot(state, fid) {
   const r = ionPotRead(state, fid);
   if (!r.ready) return { noop: 'Put a jar in each seat first.' };
-  return { x: r.out.lamp.before, y: r.out.lamp.after, label: r.sig };
+  return gateRun(state, r.f) || { x: r.out.lamp.before, y: r.out.lamp.after, label: r.sig };
 }
 
 /** An ion id as the 3D kit names it: `Cu2` → `Cu 2+`; a hydrogen ion in water is drawn as hydronium, H3O+. */

@@ -25,10 +25,10 @@ export async function check() {
   same('H in NaOH', P.oxNumbers('NaOH').H, 1);
   same('N in NH4Cl', P.oxNumbers('NH4Cl').N, -3);
 
-  // The kinds of each of the five reactions of the log, read from the equations.
+  // The kinds of each of the six reactions of the log, read from the equations.
   const log = {
     zn: ['redox'], mg: ['combustion', 'redox', 'synthesis'], acid: ['acid-base'], lime: ['decomposition'],
-    ch4: ['combustion', 'redox']
+    ch4: ['combustion', 'redox'], agbr: ['precipitation']
   };
   for (const c of q.CHECKS.S7_CARDS) same(`kinds of ${c.id}`, kinds(c.eq), log[c.id]);
   same('Mg is three kinds', kinds('2 Mg + O2 -> 2 MgO').length, 3);
@@ -39,6 +39,13 @@ export async function check() {
   // The protons of stage 3: A and C only (Mg with HCl is electrons, not a proton).
   same('protons of stage 3', q.CHECKS.S3_POTS.map(p => Boolean(P.protonTransfer(eq(p.eq)))), [true, false, true, false, false]);
   same('proton A', P.protonTransfer(eq('HCl + NaOH -> NaCl + H2O')).donor + '>' + P.protonTransfer(eq('HCl + NaOH -> NaCl + H2O')).acceptor, 'HCl>NaOH');
+  // Stage 4: BaSO4 and Fe(OH)3 are solids; HCl with KOH makes water; sodium and potassium salts of nitrate and chloride all stay dissolved.
+  same('solids of stage 4', q.CHECKS.MIX_CARDS.map(m => m.solid), [true, false, true, false]);
+  same('water of stage 4', q.CHECKS.MIX_CARDS.map(m => m.water > 0), [false, true, false, false]);
+  // Stage 8: a lone element swaps in A, C and E, and each of those changes oxidation numbers (Mg 0 to +2, Fe 0 to +2, Cl 0 to -1); B, D and F swap ions.
+  same('replacements of stage 8', q.CHECKS.SWAPS.map(p => P.replacementOf(eq(p.eq))), ['single', 'double', 'single', 'double', 'single', 'double']);
+  same('redox of stage 8', q.CHECKS.SWAPS.map(p => P.isRedox(eq(p.eq))), [true, false, true, false, true, false]);
+  for (const p of q.CHECKS.SWAPS) if (!R.isBalanced(eq(p.eq))) bad.push(`stage 8: ${p.name} is not balanced`);
   // Electrons: zinc loses 2 as copper(II) gains 2; the ore: 2 Fe gain 3 each, 3 C lose 2 each.
   same('electrons, zinc', P.electronFlow(eq(q.CHECKS.S4_EQ)).total, 2);
   same('electrons, ore', P.electronFlow(eq('Fe2O3 + 3 CO -> 2 Fe + 3 CO2')).total, 6);
@@ -51,39 +58,39 @@ export async function check() {
   same('N2 answers nothing', ['glowing', 'lit', 'limewater', 'glass'].map(t => P.gasTest('N2', t).result), ['goes out', 'goes out', 'clear', 'dry']);
   same('burn methane', P.burnPlan('CH4').gases, ['CO2', 'H2O']);
 
-  // Stages 5 & 6: walkthrough species are not the asked species, and no plate prints the answer.
+  // Stages 6 & 7: walkthrough species are not the asked species, and no plate prints the answer.
   same('S answer', q.CHECKS.answers.s, 6);
   same('Mn answer', q.CHECKS.answers.mn, 7);
-  const s5 = q.STAGES[4];
+  const s5 = q.STAGES[5];
   const walk5 = Object.values(s5.table.fixtures).find(f => f.kind === 'oxwalk');
-  if (!walk5 || walk5.props.species === 'SO3') bad.push('stage 5: walkthrough missing or is the asked species');
-  const s6 = q.STAGES[5];
+  if (!walk5 || walk5.props.species === 'SO3') bad.push('stage 6: walkthrough missing or is the asked species');
+  const s6 = q.STAGES[6];
   const walk6 = Object.values(s6.table.fixtures).find(f => f.kind === 'oxwalk');
-  if (!walk6 || walk6.props.species === 'MnO4') bad.push('stage 6: walkthrough missing or is the asked species');
-  for (const f of Object.values(s6.table.fixtures)) if (f.kind === 'plaque' && f.props.lines.some(l => /7/.test(l))) bad.push('stage 6: a plate prints the answer');
+  if (!walk6 || walk6.props.species === 'MnO4') bad.push('stage 7: walkthrough missing or is the asked species');
+  for (const f of Object.values(s6.table.fixtures)) if (f.kind === 'plaque' && f.props.lines.some(l => /7/.test(l))) bad.push('stage 7: a plate prints the answer');
 
-  // Stage 7: cards print equations only; panel has no visible dial and uses clickable taps; no predict stage.
-  const s7 = q.STAGES[6];
-  for (const c of s7.table.pieces) if (/synthesis|decomposition|combustion|acid|redox/i.test(c.label)) bad.push(`stage 7: card ${c.id} names a kind`);
+  // Stage 9: cards print equations only; panel has no visible dial and uses clickable taps; no predict stage.
+  const s7 = q.STAGES[8];
+  for (const c of s7.table.pieces) if (/synthesis|decomposition|combustion|acid|redox/i.test(c.label)) bad.push(`stage 9: card ${c.id} names a kind`);
   const look7 = Object.values(s7.table.fixtures).find(f => f.kind === 'klook');
-  if (!look7?.props?.hidden?.includes('look') || (look7?.props?.taps?.length || 0) !== 5) bad.push('stage 7: reaction types panel should have 5 clickable buttons and no visible dial');
+  if (!look7?.props?.hidden?.includes('look') || (look7?.props?.taps?.length || 0) !== 6) bad.push('stage 9: reaction types panel should have 6 clickable buttons and no visible dial');
 
   // Blank benches never pass.
   q.STAGES.forEach((st, i) => { const r = st.check(q.stateFor(i, {})); if (r.ok) bad.push(`stage ${i + 1}: a blank bench passes`); });
   const lit = (i, script) => q.stateFor(i, script);
-  const oneKind = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 1 } }, { flip: 'mg' }]);
-  if (q.STAGES[6].check(oneKind).ok) bad.push('stage 7: lighting Mg under synthesis only passes');
+  const oneKind = lit(8, [{ setDial: { fixture: 'look', dial: 'look', value: 1 } }, { flip: 'mg' }]);
+  if (q.STAGES[8].check(oneKind).ok) bad.push('stage 9: lighting Mg under synthesis only passes');
   // Labels are kept per kind across clicks on the panel.
-  const keep = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }]);
+  const keep = lit(8, [{ setDial: { fixture: 'look', dial: 'look', value: 6 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }]);
   same('Mg dark under synthesis', Boolean(keep.table.pieces.mg.props.flipped), false);
-  const back = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }, { setDial: { fixture: 'look', dial: 'look', value: 5 } }]);
+  const back = lit(8, [{ setDial: { fixture: 'look', dial: 'look', value: 6 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }, { setDial: { fixture: 'look', dial: 'look', value: 6 } }]);
   same('Mg lit again under redox', Boolean(back.table.pieces.mg.props.flipped), true);
   same('filed kinds of Mg', [...K.filedKinds(back.table).mg], ['redox']);
 
-  // Stage 8 (Gas tests): dial-free rig runs all 4 tests at once.
-  const rig0 = K.rigRead(lit(7, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }]).table, 'rig');
+  // Stage 10 (Gas tests): dial-free rig runs all 4 tests at once.
+  const rig0 = K.rigRead(lit(9, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }]).table, 'rig');
   same('untested jar shows nothing', Object.values(rig0.shown).filter(Boolean).length, 0);
-  const rig1 = K.rigRead(lit(7, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }, { run: 'rig' }]).table, 'rig');
+  const rig1 = K.rigRead(lit(9, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }, { run: 'rig' }]).table, 'rig');
   same('all four tests run at once on sample A', Object.values(rig1.shown).filter(Boolean).length, 4);
   same('limewater on sample A', rig1.shown.limewater.result, 'cloudy');
 

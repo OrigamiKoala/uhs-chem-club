@@ -11,7 +11,7 @@
 
 import * as THREE from 'three';
 import { listed, close } from './cull.js';
-import { dissolveAt, inBand } from '../dissolve.js';
+import { cutList, copiesAt } from '../ring.js';
 import { rng, noise3 } from '../ember/kit.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { expect } from '../arrivals.js';
@@ -52,8 +52,8 @@ const KINDS = [
     at: p => (p.wear < 0.02 && p.above > 0.3 ? 1 : 0) }
 ];
 const LEAFY = { fern: 1, grass: 1 };
-/** Round a kind's `near`, the share of it in which its two copies are both drawn, mixed (dissolve.js). */
-const RING = 0.3;
+/** The finer copy is drawn to this share beyond a kind's `near`, the coarser from there (ring.js). */
+const RING = 0.3, ALONE = [0];
 
 export class Undergrowth {
   constructor(world, { own, aniso = 8, onTexture = null }) {
@@ -89,14 +89,14 @@ export class Undergrowth {
     };
     for (const k of KINDS) k.pieces.forEach((name, i) => {
       const p = man[name], mat = skin(p.skin);
-      const geos = p.lods.map(l => geo(p, l)), two = k.near && geos.length > 1, mixed = side => this.own(dissolveAt(mat, { at: k.near, band: k.near * RING, side }));
-      // The finer copy, the coarser, and each as it is where they are mixed.
-      const lods = [[geos[0], mat], ...(two ? [[geos[1], mat], [geos[0], mixed(1)], [geos[1], mixed(-1)]] : [])].map(([g, skin], j) => {
-        const m = listed(new THREE.InstancedMesh(g, skin, k.cap));
+      const geos = p.lods.map(l => geo(p, l)), two = k.near && geos.length > 1, edge = k.near * (1 + RING);
+      // The finer copy, and the coarser beyond the edge.
+      const lods = (two ? [geos[0], geos[1]] : [geos[0]]).map((g, j) => {
+        const m = listed(new THREE.InstancedMesh(g, mat, k.cap));
         m.castShadow = Boolean(k.cast) && this.world.t4; m.receiveShadow = true;
         Object.assign(m.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true });
         m.name = `${k.id}-${name}-${j}`; m.renderOrder = LEAFY[p.skin] ? 3 : 1;
-        m.userData.mixedFar = j === 3;
+        if (two) cutList(m, j ? edge : 0, j ? Infinity : edge);
         this.group.add(m);
         return m;
       });
@@ -192,8 +192,8 @@ export class Undergrowth {
         const placed = list.placed ||= this.place(set, list);
         for (let o = 0, w = 0; o < list.length; o += 7, w += 16) {
           const d = Math.hypot(list[o] - eye.x, list[o + 2] - eye.z), fade = 1 - smooth(k.reach * 0.75, k.reach, d); if (fade < 0.05) continue;
-          const is = set.lods.length > 1 ? inBand(d, set.wide * list[o + 3], k.near, k.near * RING) : 0;
-          for (let lod = is; lod < (is === 2 ? 4 : is + 1); lod++) {
+          const on = set.lods.length > 1 ? copiesAt(d, set.wide * list[o + 3], k.near * (1 + RING)) : ALONE;
+          for (const lod of on) {
             if (set.n[lod] >= k.cap) continue;
             const to = set.lods[lod].instanceMatrix.array, at = set.n[lod]++ * 16;
             for (let c = 0; c < 16; c++) to[at + c] = placed[w + c];

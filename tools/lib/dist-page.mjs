@@ -12,10 +12,10 @@ import { fileURLToPath } from 'node:url';
 try { setPriority(10); } catch { /* not permitted */ }
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DIST = path.join(os.tmpdir(), 'avalon-perf-dist');
+const DIST = process.env.AVALON_DIST || path.join(os.tmpdir(), 'avalon-perf-dist'); // (another build, to compare with)
 
-/** `build` makes the build afresh (it is kept between runs); `net` Mbit/s, 0 for none; `phone`, `webgl` as the tools' flags. */
-export async function openGame({ build = false, net = 0, phone = false, webgl = false } = {}) {
+/** `build` makes the build afresh (it is kept between runs); `net` Mbit/s, 0 for none; `dpr` the screen's pixels to a CSS pixel; `phone`, `webgl` as the tools' flags. */
+export async function openGame({ build = false, net = 0, phone = false, webgl = false, dpr = 1 } = {}) {
 if (build || !fs.existsSync(path.join(DIST, 'index.html'))) execSync(`npx vite build --sourcemap --outDir ${DIST} --emptyOutDir`, { cwd: root, stdio: 'ignore' });
 const has = k => k === 'webgl' && webgl, NET = net;
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4' };
@@ -34,7 +34,7 @@ const quit = async code => { await browser.close().catch(() => {}); server.close
 process.on('SIGINT', () => quit(1)); process.on('SIGTERM', () => quit(1));
 
 async function open() {
-  const ctx = await browser.newContext(phone ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext(phone ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: dpr });
   const page = await ctx.newPage();
   page.on('pageerror', e => console.log('  pageerror', String(e.stack || e).slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error' && !/503|Failed to load resource/.test(m.text())) console.log('  console', m.text().slice(0, 240)); });
@@ -49,7 +49,7 @@ async function open() {
     document.addEventListener('DOMContentLoaded', () => {
       const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       const el = document.getElementById('loading-screen');
-      new MutationObserver(() => { window.__arr.off = el.classList.contains('is-active') ? null : window.__arr.off ?? performance.now(); }).observe(el, { attributes: true, attributeFilter: ['class'] });
+      if (el) new MutationObserver(() => { window.__arr.off = el.classList.contains('is-active') ? null : window.__arr.off ?? performance.now(); }).observe(el, { attributes: true, attributeFilter: ['class'] });
       let last = 0; const f = t => { const I = window.__avalonStage?.renderer?.info; if (I && !I.__told) { I.__told = window.__tex = new Map(); const mk = I.createTexture, rm = I.destroyTexture; I.createTexture = function (x) { const b = this.memory.texturesSize; mk.call(this, x); window.__tex.set(x, this.memory.texturesSize - b); }; I.destroyTexture = function (x) { window.__tex.delete(x); rm.call(this, x); }; } const q = window.__avalonStage?.renderer?.userData?.smooth; if (window.__arr.off !== null) { window.__arr.held += q?.lastDeferred || 0; if (last) window.__arr.frames.push([t, t - last]); } last = t; requestAnimationFrame(f); }; requestAnimationFrame(f);
     });
   });

@@ -39,7 +39,7 @@ export async function checkBrinewireQ1({ ok, fail }) {
     ['Mg', 'Mg', 0], ['Mg2+', 'Mg', 2], ['Fe2+', 'Fe', 2], ['Fe3+', 'Fe', 3]
   ];
   for (const [sp, el, n] of ox) same(D.oxNumber(sp, el), n, `oxidation number of ${el} in ${sp}`);
-  same(['a', 'b', 'c', 'd'].map(id => X.isRedox(id)), [true, false, true, false], 'stage 8 redox flags');
+  same(['a', 'b', 'c', 'd'].map(id => X.isRedox(id)), [true, false, true, false], 'stage 9 redox flags');
   ok('q1-halves oxidation numbers: every species used agrees with values worked by hand');
 
   /* ---- painters: micro viewer and pick grid render cleanly with zero NaN ---- */
@@ -49,7 +49,7 @@ export async function checkBrinewireQ1({ ok, fail }) {
     h.paint(ctx, f, state, { X: v => v, Y: v => v, sc: 1, lay: { box: { x0: 0, y0: 0 } } });
     return ctx.stats;
   };
-  for (const idx of [0, 1, 2, 3, 4, 5, 6]) {
+  for (const idx of [0, 1, 2, 3, 4, 5, 6, 7]) {
     const st = Q.stateFor(idx, []).table;
     for (const f of Object.values(st.fixtures)) {
       const h = R.fixtureHandler(f.kind);
@@ -58,10 +58,10 @@ export async function checkBrinewireQ1({ ok, fail }) {
       holds(res.nan === 0, `stage ${idx + 1} fixture ${f.id} painted NaN`);
     }
   }
-  const agentsSt = Q.stateFor(4, []).table;
+  const agentsSt = Q.stateFor(5, []).table;
   const agPaint = paint(agentsSt.fixtures.micro, agentsSt);
   for (const lbl of ['Reducing agent', 'Oxidizing agent']) {
-    holds(!agPaint.text.includes(lbl), `stage 5 agents diagram leaks "${lbl}" on the bench`);
+    holds(!agPaint.text.includes(lbl), `stage 6 agents diagram leaks "${lbl}" on the bench`);
   }
   ok('q1-halves painters: microscopic viewer, agents transfer view, and selector grids paint cleanly without leaking agent labels');
 
@@ -75,8 +75,8 @@ export async function checkBrinewireQ1({ ok, fail }) {
   });
   holds(run(1, [typed('ox', '+4')]).ok && !run(1, [typed('ox', '-4')]).ok, 'stage 2 CO₂ grading');
   holds(run(2, [typed('ox', '+7')]).ok && !run(2, [typed('ox', '8')]).ok, 'stage 3 MnO₄⁻ grading');
-  holds(run(3, []).notYet && run(6, []).notYet, 'stages 4 and 7 wait for a selection');
-  holds(!run(6, [dial('pick', 'c1', 1)]).ok && /Reaction A/.test(run(6, [dial('pick', 'c1', 1)]).msg), 'stage 7 partial miss names missing reaction');
+  holds(run(4, []).notYet && run(7, []).notYet, 'stages 5 and 8 wait for a selection');
+  holds(!run(7, [dial('pick', 'c1', 1)]).ok && /Reaction A/.test(run(7, [dial('pick', 'c1', 1)]).msg), 'stage 8 partial miss names missing reaction');
   ok('q1-halves grading: every stage passes its solution and refuses slips with specific readings');
 
   /* ---- Vess debrief carries OIL RIG and the agents diagram ---- */

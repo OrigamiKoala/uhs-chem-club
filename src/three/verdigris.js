@@ -63,7 +63,7 @@ import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 import { buildWorks, fitRoom, workMaterials, REACH, FINE_ORDER } from './verdigris/works/index.js';
-import { comesAt, standAt, standWhole } from './dissolve.js';
+import { comesAt, standAt, standWhole } from './ring.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -116,7 +116,7 @@ export class VerdigrisWorld {
     this.initHosts();
     this.initLampPool();
     this.bakeStatics();
-    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    // What is shown by distance (ring.js), known now so that its shaders are built with the world's.
     for (const h of this.hosts) comesAt(h.group, { at: h.reach + 18, band: 10 });
     this.buildColliders();
     this.initCover();
@@ -542,7 +542,7 @@ export class VerdigrisWorld {
     // A chamber's things stay its own, to be left out with it.
     for (const h of this.hosts) h.group.userData.noMerge = true;
     this.staticMerge = this.renderer ? consolidateStatic(this.scene, STATIC_MERGE) : null;
-    // What is told by distance comes in over a band (dissolve.js).
+    // What is told by distance comes in over a band (ring.js).
     this.fineWorks = []; this.scene.traverse(o => {
       if (o.isMesh ? o.renderOrder === FINE_ORDER : o.userData.reach && o.userData.mover) this.fineWorks.push(o);
     });

@@ -2,7 +2,7 @@
  * Unit 5 · Bench 4 — Bond Enthalpies (q4-bonds)
  *
  * The sampling coil over a fumarole, on the heat kit (`table/kits/heat.js`). A crank pulls one bond apart, two atoms in space with the
- * rod between them thinning, and prints what that costs; a ledger sums the bond chips lying in its two trays, Broken and Formed. Five
+ * rod between them thinning, and prints what that costs; a ledger sums the bond chips lying in its two trays, Broken and Formed. Seven
  * stages and ONE click: the belief that breaking a bond gives energy out.
  *
  *   1  PREDICT: pulling two bonded hydrogen atoms apart takes energy in, or gives it out?
@@ -10,6 +10,8 @@
  *   3  which bonds burning methane breaks, which it forms                   -> broken and formed; ΔH is broken less formed
  *   4  PREDICT (a new case): nitrogen and oxygen joining to make nitric oxide, warm the bath or cool it?
  *   5  TEST: the ledger for that reaction, read                               -> a reaction that climbs
+ *   6  ΔH of a new reaction, by number, from the bond energies on the bench
+ *   7  rank three bonds by strength from the ΔH of three matching reactions  -> more heat out, stronger new bond
  *
  * THE WRONG MODEL IS ON THE TABLE. "Takes energy in", "gives energy out" and "needs none" are three cards, and the crank's meter reads
  * ENERGY IN. The methane ledger then pays back more than it cost, and the second prediction (the air's reaction) is the one where
@@ -25,10 +27,12 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import {
   heatTable, bondChip, note, tag, wellFixture, ledgerFixture, rxnFixture, markerFixture, selectorFixture, leadFixture, markerRead, dialAt, ledgerRead, wellRead,
-  whereIs, bondEnthalpySum, BOND_ENTHALPIES, signedKJ
+  whereIs, bondEnthalpySum, BOND_ENTHALPIES, signedKJ, plaqueFixture
 } from '../../table/kits/heat.js';
+import { matterTable } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
   { term: /\bbond enthalpy\b/i, introducedAt: 2 }
@@ -73,6 +77,9 @@ const CH4_CHIPS = [
   ['ch', 'C-H', 4, 'methane', 'broken'], ['oo', 'O=O', 2, 'oxygen', 'broken'],
   ['co', 'C=O', 2, 'carbon dioxide', 'formed'], ['oh', 'O-H', 4, 'water', 'formed']
 ];
+
+/** Stage 7: H2 + X -> HX + H for three atoms X. The H-H bond (436 kJ) breaks each time; dH is 436 less the new bond's 565, 431 or 366 kJ. */
+export const FORMED = [{ id: 'hbr', X: 'Br', bond: 'H–Br', dH: 70, tagY: 170 }, { id: 'hf', X: 'F', bond: 'H–F', dH: -129, tagY: -190 }, { id: 'hcl', X: 'Cl', bond: 'H–Cl', dH: 5, tagY: 0 }];
 
 /* ------------------------------------------------------------------
    THE SIX STAGES
@@ -403,6 +410,54 @@ export const STAGES = [
         ]
       }
     }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
+    id: 's7-rank',
+    title: 'Bond Strength From Heat',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Three reactions each break the same $\\ce{H-H}$ bond and form one new bond. So any difference in their $\\Delta H$ comes only from the bond that forms.',
+      parts: [
+        { title: 'The Same Bond Breaks', body: 'You found $\\Delta H$ from bond enthalpies. Now go the other way. All three reactions break one $\\ce{H-H}$ bond, which absorbs $436\\text{ kJ}$ every time.' },
+        { title: 'A Different Bond Forms', body: 'Each reaction forms one bond between hydrogen and another atom. Use the three measured values of $\\Delta H$ to compare how much energy each new bond released.' }
+      ]
+    },
+    prompt: 'How do the three new bonds rank from strongest to weakest?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 146, h: 102 }, recorder: { at: { x: 143, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: FORMED.map((q, i) => tag(q.id, q.bond, { x: 25 + i * 30, y: 95 })),
+      fixtures: [
+        traceFixture('path', { x: 48, y: 32 }, {
+          title: 'Energy along the reaction', dialLabel: 'Reaction', runLabel: 'Play', w: 92, h: 60,
+          x: { min: 0, max: 3, step: 1, label: 'Before, bond broken, new bond formed', bare: true }, y: { min: -200, max: 600, step: 200, label: 'Energy (kJ)' },
+          runs: FORMED.map(q => ({ name: q.bond, tag: q.bond, at: [2.15, q.tagY], dots: true, pts: [[0, 0], [1, 436], [2, q.dH]] })),
+          gate: { slots: ['r1', 'r2', 'r3'] }, gateMsg: 'Place all three bonds first, then play the reactions.'
+        }),
+        plaqueFixture('data', 'Measured', { x: 120, y: 32 }, FORMED.map(q => `$\\ce{H2 + ${q.X} -> H${q.X} + H}$: $${q.dH > 0 ? '+' : ''}${q.dH}\\text{ kJ}$`), { w: 46, h: 34 })
+      ],
+      zones: { slots: ['Strongest', 'Middle', 'Weakest'].map((label, i) => ({ id: `r${i + 1}`, label, at: { x: 25 + i * 34, y: 74 }, size: { w: 28, h: 12 } })) }
+    }),
+    hints: [
+      'Each reaction pays the same 436 kJ to break the first bond.',
+      'Compare how far below 436 kJ each reaction ends.',
+      'A stronger bond releases more energy when it forms, which makes the reaction\'s total more negative.'
+    ],
+    check(state) {
+      const t = state.table; const order = [1, 2, 3].map(k => Object.values(t.pieces).find(p => p.zone === `slot:r${k}`));
+      if (order.some(p => !p)) return { ok: false, notYet: true, msg: 'Place all three bonds.' };
+      const r = traceRead(t, 'path'); if (!r.all) return { ok: false, notYet: true, msg: 'Play all three reactions to test your order.' };
+      const of = p => FORMED.find(q => q.id === p.id); const k = [0, 1].find(i => of(order[i]).dH > of(order[i + 1]).dH);
+      if (k == null) return { ok: true };
+      return { ok: false, msg: `Forming ${of(order[k]).bond} released ${436 - of(order[k]).dH} kJ, and forming ${of(order[k + 1]).bond} released ${436 - of(order[k + 1]).dH} kJ.` };
+    },
+    reward: {
+      log: 'The most negative $\\Delta H$ came from the strongest new bond.',
+      title: 'Heat Shows Bond Strength',
+      body: 'Every reaction absorbed the same $436\\text{ kJ}$ first. The one that ended lowest, with $\\ce{H-F}$, released the most energy as its bond formed, so that bond is the strongest.'
+    }
   }
 ];
 
@@ -430,13 +485,16 @@ const sort = spec => Object.entries(spec).map(([id, tray]) => put(id, `tray:${tr
 
 const dup = (piece, times) => Array.from({ length: times - 1 }, () => ({ duplicate: piece }));
 
+const playPaths = [1, 2, 3].flatMap(v => [{ setDial: { fixture: 'path', dial: 'pick', value: v } }, { run: 'path' }]);
+
 export const SOLUTIONS = [
   [put('in', 'slot:guess')],
   [dial('crank', 'pull', 7), dial('after', 'value', FORM_RIGHT)],
   [...sort({ ch: 'broken', oo: 'broken', co: 'formed', oh: 'formed' }), ...CH4_CHIPS.flatMap(([id, , n]) => dup(id, n))],
   [put('cool', 'slot:guess')],
   [put('cool', 'slot:answer')],
-  [...sort({ hh: 'broken', cc: 'broken', hc: 'formed' }), ...dup('hc', 2), { type: { entry: 'dH', value: '-184' } }]
+  [...sort({ hh: 'broken', cc: 'broken', hc: 'formed' }), ...dup('hc', 2), { type: { entry: 'dH', value: '-184' } }],
+  [...['hf', 'hcl', 'hbr'].map((id, i) => ({ place: { piece: id, to: `slot:r${i + 1}` } })), ...playPaths]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -446,7 +504,8 @@ export const MISSES = [
   [...sort({ ch: 'broken', oo: 'formed', co: 'formed', oh: 'formed' })],
   [],
   [put('warm', 'slot:answer')],
-  [...sort({ hh: 'broken', cc: 'broken', hc: 'formed' }), { scale: { piece: 'hc', factor: 2 } }, { type: { entry: 'dH', value: '184' } }]
+  [...sort({ hh: 'broken', cc: 'broken', hc: 'formed' }), { scale: { piece: 'hc', factor: 2 } }, { type: { entry: 'dH', value: '184' } }],
+  [...['hbr', 'hcl', 'hf'].map((id, i) => ({ place: { piece: id, to: `slot:r${i + 1}` } })), ...playPaths]
 ];
 
 function blankState() { return {}; }

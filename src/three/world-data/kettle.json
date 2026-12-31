@@ -250,6 +250,13 @@
             "hi": 6
           },
           {
+            "side": "maxZ",
+            "to": "filter",
+            "lo": -12,
+            "hi": -8,
+            "h": 3.8
+          },
+          {
             "side": "maxX",
             "to": "pit-ramp",
             "lo": -42,
@@ -662,6 +669,65 @@
             "lo": 22,
             "hi": 26,
             "h": 3.8
+          },
+          {
+            "side": "maxX",
+            "to": "laboratory",
+            "lo": 8,
+            "hi": 12,
+            "h": 3.4
+          }
+        ]
+      },
+      {
+        "id": "filter",
+        "kind": "bay",
+        "rect": {
+          "minX": -20,
+          "maxX": -6,
+          "minZ": -36,
+          "maxZ": -22
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 6,
+        "skin": "brick",
+        "sky": 0.26,
+        "roof": 6,
+        "openings": [
+          {
+            "side": "minZ",
+            "to": "cast",
+            "lo": -12,
+            "hi": -8,
+            "h": 3.8
+          }
+        ]
+      },
+      {
+        "id": "laboratory",
+        "kind": "bay",
+        "rect": {
+          "minX": 34,
+          "maxX": 46,
+          "minZ": 2,
+          "maxZ": 14
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 5.6,
+        "skin": "brick",
+        "sky": 0.28,
+        "roof": 5.6,
+        "openings": [
+          {
+            "side": "minX",
+            "to": "pickling",
+            "lo": 8,
+            "hi": 12,
+            "h": 3.4
           }
         ]
       },
@@ -1002,9 +1068,66 @@
       "room": "pit"
     },
     {
+      "id": "site-7",
+      "questId": "q12-predict",
+      "stage": 7,
+      "pos": [
+        26.5,
+        0,
+        14.6
+      ],
+      "approachPos": [
+        26.5,
+        1.6,
+        19.2
+      ],
+      "label": "Bench 7 - Predicting Products",
+      "structure": "pickling-line",
+      "built": true,
+      "room": "pickling"
+    },
+    {
+      "id": "site-11",
+      "questId": "q11-leftover",
+      "stage": 8,
+      "pos": [
+        -12,
+        0,
+        -26.6
+      ],
+      "approachPos": [
+        -12,
+        1.6,
+        -31.2
+      ],
+      "label": "Bench 8 - After the Reaction",
+      "structure": "filter-house",
+      "built": true,
+      "room": "filter"
+    },
+    {
+      "id": "site-10",
+      "questId": "q10-formula",
+      "stage": 9,
+      "pos": [
+        40,
+        0,
+        5.4
+      ],
+      "approachPos": [
+        40,
+        1.6,
+        10
+      ],
+      "label": "Bench 9 - Finding a Formula",
+      "structure": "works-laboratory",
+      "built": true,
+      "room": "laboratory"
+    },
+    {
       "id": "site-9",
       "questId": "q9-hsab",
-      "stage": 7,
+      "stage": 10,
       "pos": [
         -25,
         0,
@@ -1015,7 +1138,7 @@
         1.6,
         -50.6
       ],
-      "label": "Bench 7 - Hard–Soft Ions",
+      "label": "Bench 10 - Hard–Soft Ions",
       "structure": "refining-vat",
       "built": true,
       "room": "refining"
@@ -1107,6 +1230,42 @@
           -57.4
         ]
       },
+      "site-7": {
+        "pos": [
+          26.5,
+          1.6,
+          19.2
+        ],
+        "lookAt": [
+          26.5,
+          1.2,
+          14.6
+        ]
+      },
+      "site-11": {
+        "pos": [
+          -12,
+          1.6,
+          -31.2
+        ],
+        "lookAt": [
+          -12,
+          1.2,
+          -26.6
+        ]
+      },
+      "site-10": {
+        "pos": [
+          40,
+          1.6,
+          10
+        ],
+        "lookAt": [
+          40,
+          1.2,
+          5.4
+        ]
+      },
       "site-9": {
         "pos": [
           -25,
@@ -1129,6 +1288,9 @@
       "site-5",
       "site-6",
       "site-8",
+      "site-7",
+      "site-11",
+      "site-10",
       "site-9"
     ]
   },

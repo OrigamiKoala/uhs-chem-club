@@ -2,7 +2,7 @@
  * Unit 11 · Bench 3 — Concentration Over Time (q3-time)
  *
  * Decay tank catwalk, on the rate kit (`table/kits/rate.js`).
- * Five stages and ONE click: students expect the second halving to take longer as
+ * Ten stages and ONE click: students expect the second halving to take longer as
  * the reaction slows down; for first-order decay, every half-life is identical.
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
@@ -13,8 +13,10 @@ import { planKineticsRun } from '../../engine/ratedata.js';
 import {
   rateTable, kvesselFixture, plotterFixture, plaqueFixture, stmt
 } from '../../table/kits/rate.js';
+import { matterTable, numCard } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bhalf-li(fe|ves)\b/i, introducedAt: 1 }
@@ -39,15 +41,18 @@ const N2O5_POINTS = [
   { t: 60, A: 0.10 }
 ];
 
-// Stage 4: Three reactions shuffled (R1 = second order, R2 = zero order, R3 = first order)
+// Stage 5: Three reactions shuffled (R1 = second order, R2 = zero order, R3 = first order)
 const R1_PTS = planKineticsRun({ order: 2, k: 0.12, a0: 0.80, tMax: 40, nSteps: 4 }).points;
 const R2_PTS = planKineticsRun({ order: 0, k: 0.015, a0: 0.80, tMax: 40, nSteps: 4 }).points;
 const R3_PTS = planKineticsRun({ order: 1, k: 0.045, a0: 0.80, tMax: 40, nSteps: 4 }).points;
 
-// Stage 5: t1/2 = 15 s => k = 0.693 / 15 = 0.0462 s^-1
+// Stage 6: t1/2 = 15 s => k = 0.693 / 15 = 0.0462 s^-1
 const T_HALF_5 = 15;
 const K_5 = 0.693 / T_HALF_5;
 const A_40 = 0.8 * Math.exp(-K_5 * 40);
+
+/** Stage 4: the run of stages 1 to 3 starts at ln 0.80 = -0.22 with k = ln 2 / 20; the second starts at ln 0.40 = -0.92 with the same slope (line B). */
+export const HALF_START = { first: Math.log(0.8), a: Math.log(0.4), k: K_20, lines: [{ id: 'la', name: 'A', a: Math.log(0.8), k: K_20 / 2, at: [35, -0.72] }, { id: 'lb', name: 'B', a: Math.log(0.4), k: K_20, at: [26, -1.78] }, { id: 'lc', name: 'C', a: Math.log(0.4), k: K_20 / 2, at: [35, -1.46] }] };
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -232,6 +237,51 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   {
+    id: 's4-half-start', title: 'Starting With Half as Much',
+    choice: { slot: 'line', options: HALF_START.lines.map(l => l.id) },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The solid line is the first-order run you just plotted, starting at $0.80\\text{ mol/L}$. A second run of the same reaction starts at $0.40\\text{ mol/L}$, at the same temperature.',
+      parts: [
+        { title: 'What the Line Shows', body: 'On a plot of $\\ln[\\ce{A}]$ against time, the line starts at $\\ln$ of the starting concentration. Its slope is $-k$.' },
+        { title: 'A Second Run', body: 'The same reaction runs again at the same temperature, but starts with half as much $\\ce{A}$. Decide what that changes: the start of the line, its slope, or both.' }
+      ]
+    },
+    prompt: 'Which line is the second run?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 128, h: 100 }, recorder: { at: { x: 125, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: HALF_START.lines.map((l, i) => numCard(l.id, l.name, { x: 34 + i * 20, y: 93 }, 0)),
+      fixtures: [traceFixture('ln', { x: 62, y: 35 }, {
+        title: 'ln[A] against time', runLabel: 'Run It Again', w: 118, h: 66,
+        x: { min: 0, max: 40, step: 10, label: 'Time (s)' }, y: { min: -2.5, max: 0, step: 0.5, label: 'ln[A]' },
+        always: [{ pts: [[0, HALF_START.first], [40, HALF_START.first - HALF_START.k * 40]], tag: 'First run', at: [24, -0.98] }, ...HALF_START.lines.map(l => ({ pts: [[0, l.a], [40, l.a - l.k * 40]], dash: true, tag: l.name, at: l.at }))],
+        runs: [{ name: 'Second run', tag: '', dots: true, pts: [0, 10, 20, 30, 40].map(s => [s, HALF_START.a - HALF_START.k * s]) }],
+        gate: { slots: ['line'] }, gateMsg: 'Choose a line first, then run it again.'
+      })],
+      zones: { slots: [{ id: 'line', label: 'Second run', at: { x: 62, y: 76 }, size: { w: 22, h: 11 } }] }
+    }),
+    hints: [
+      'Work out where the line has to start, using $\\ln 0.40$.',
+      'Ask whether $k$ depends on how much reactant you begin with.',
+      'Two runs with the same $k$ have lines with the same slope.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id; const l = HALF_START.lines.find(q => q.id === at('line'));
+      if (!l) return { ok: false, notYet: true, msg: 'Choose a line.' };
+      if (!traceRead(t, 'ln').ran) return { ok: false, notYet: true, msg: 'Press "Run It Again" to test your answer.' };
+      if (l.id === 'lb') return { ok: true };
+      return { ok: false, msg: `Line ${l.name} starts at ${l.a.toFixed(2)} and ends at ${(l.a - l.k * 40).toFixed(2)}. The second run went from −0.92 to −2.30.`.replace(/ -/g, ' −') };
+    },
+    reward: {
+      log: 'The second line started lower and ran parallel to the first.',
+      title: 'Lower Start, Same Slope',
+      body: 'Starting with half as much moved the start of the line down to $\\ln 0.40 = -0.92$. The slope stayed the same, because $k$ depends on temperature and not on the starting concentration.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 5 */
+  {
     id: 's4-zero-plot',
     title: 'Zero-Order Plot',
     choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
@@ -286,7 +336,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's5-second-plot',
     title: 'Second-Order Plot',
@@ -342,7 +392,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's6-three-reactions',
     title: 'Three Reactions',
@@ -400,7 +450,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's7-k-halflife',
     title: '$k$ From the Half-Life',
@@ -473,7 +523,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   {
     id: 's8-integrated',
     title: 'How Much Is Left',
@@ -548,7 +598,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   {
     id: 's9-second-order-halves',
     title: 'A Second-Order Reaction',
@@ -625,6 +675,7 @@ export const SOLUTIONS = [
   [runFx('v1'), put('same', 'slot:ans')],
   [{ type: { entry: 'frac', value: '0.125' } }],
   [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
+  [{ place: { piece: 'lb', to: 'slot:line' } }, { run: 'ln' }],
   [dial('plot', 'plot', 1), put('A', 'slot:ans')],
   [dial('plot', 'plot', 3), put('invA', 'slot:ans')],
   [put('R1', 'tray:second'), put('R2', 'tray:zero'), put('R3', 'tray:first')],
@@ -637,6 +688,7 @@ export const MISSES = [
   [runFx('v1'), put('longer', 'slot:ans')],
   [{ type: { entry: 'frac', value: '0.25' } }],
   [put('A', 'slot:ans')],
+  [{ place: { piece: 'lc', to: 'slot:line' } }, { run: 'ln' }],
   [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
   [dial('plot', 'plot', 2), put('lnA', 'slot:ans')],
   [put('R1', 'tray:first'), put('R2', 'tray:first'), put('R3', 'tray:second')],

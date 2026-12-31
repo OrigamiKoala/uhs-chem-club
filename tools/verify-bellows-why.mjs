@@ -56,7 +56,7 @@ console.log('Bellows why pass\n');
   check((await fx('q6-real', 2, 'rig')).props.trueSize, 'q6 stage 2: helium is drawn to size');
   for (const i of [3, 4, 5]) check((await fx('q6-real', i, 'rig')).props.attractions, `q6 stage ${i}: the cylinders draw the pull at the wall`);
   const kit = REG.getKit('gas');
-  for (const [q, i] of [['q1-knocks', 2], ['q1-knocks', 6], ['q4-mixtures', 2], ['q5-speed', 2]]) {
+  for (const [q, i] of [['q1-knocks', 2], ['q1-knocks', 7], ['q4-mixtures', 2], ['q5-speed', 2]]) {
     const t = opening(await quest(q), i);
     check(kit.live(t) && !kit.live(t, { solid: true }), `${q} stage ${i}: the gas moves at 3D Off (the 3D field moves it at 3D On)`);
   }
@@ -181,7 +181,7 @@ const runFor = (c, secs = 60) => { c.reset(); const wall = { L: 0, R: 0, T: 0, B
 
 /* ------------------------------------------------ the gauge face is never pinned */
 {
-  for (const [q, i] of [['q6-real', 2], ['q6-real', 3], ['q6-real', 4], ['q6-real', 5], ['q1-knocks', 6], ['q2-laws', 7]]) {
+  for (const [q, i] of [['q6-real', 2], ['q6-real', 3], ['q6-real', 4], ['q6-real', 5], ['q1-knocks', 7], ['q2-laws', 7]]) {
     const t = opening(await quest(q), i);
     for (const f of Object.values(t.fixtures).filter(x => x.kind === 'rig')) {
       const top = READ.gaugeMax(t, f);

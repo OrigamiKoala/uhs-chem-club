@@ -27,16 +27,21 @@ import { retention, vaporPressure, PHASE_WATER } from './matterdata.js';
 /** The solvent front on every run, cm from the start line. */
 export const FRONT_CM = 10.0;
 export const SOLVENT_ORDER = Object.freeze(['water', 'mix', 'hexane']);
-export const SOLVENT_LABEL = Object.freeze({ water: 'Water', mix: 'Ethanol and water', hexane: 'Hexane and acetone' });
-export const SOLVENT_SHORT = Object.freeze({ water: 'WATER', mix: 'ETHANOL', hexane: 'HEX+ACET' });
+/** A strip taken out of the water before the front reached the top: the same liquid, and the cm its front had climbed. */
+export const STOPPED = Object.freeze({ early: { solvent: 'water', front: 5.0 }, full: { solvent: 'water', front: 10.0 } });
+const liquidOf = s => STOPPED[s]?.solvent || s;
+/** How far the front climbs on a strip, cm. */
+export const frontOf = s => STOPPED[s]?.front ?? FRONT_CM;
+export const SOLVENT_LABEL = Object.freeze({ early: 'Taken out early', full: 'Full run', water: 'Water', mix: 'Ethanol and water', hexane: 'Hexane and acetone' });
+export const SOLVENT_SHORT = Object.freeze({ early: 'EARLY', full: 'FULL', water: 'WATER', mix: 'ETHANOL', hexane: 'HEX+ACET' });
 export const DYE_COLOUR = Object.freeze({ yellow: '#d9b23a', red: '#b8382c', blue: '#5b86b8' });
 export const DYE_NAME = Object.freeze({ yellow: 'Yellow', red: 'Red', blue: 'Blue' });
 export const INKS = Object.freeze({ black: { id: 'black', name: 'Black ink', dyes: ['yellow', 'red', 'blue'] } });
 
 /** The retention factor of a dye in a solvent, to 0.01. */
-export const rfOf = (dye, solvent) => Math.round(retention(dye, solvent) * 100) / 100;
+export const rfOf = (dye, solvent) => Math.round(retention(dye, liquidOf(solvent)) * 100) / 100;
 /** Where a dye's spot stands, cm from the start line, when the front has reached `front`. */
-export const spotCm = (dye, solvent, front = FRONT_CM) => retention(dye, solvent) * front;
+export const spotCm = (dye, solvent, front = frontOf(solvent)) => retention(dye, liquidOf(solvent)) * front;
 /** The dyes ordered by how far each travelled in a solvent, shortest first. */
 export const dyesByTravel = (solvent, dyes = INKS.black.dyes) => [...dyes].sort((a, b) => retention(a, solvent) - retention(b, solvent));
 

@@ -11,6 +11,8 @@
  *   6. Pictures come through `materials/image-texture.js`, which counts them for the loading plate and decodes them off the main thread.
  *   7. What a world lays on materials that come late (a bench's, the crew's) is laid before their shaders are built (`dressLate`), and a bench's next
  *      table is made ready before the one on show is put away.
+ *   8. Only what can be seen is kept: the ship's pictures go while the player is on foot and are back before the ship is seen, but not those its hull wears; a
+ *      crew member's skin goes when they are far, comes back well before they are drawn, and they are not drawn without it.
  *
  * What only a picture can show is measured by `tools/pop-meter.mjs` (what changes at once as a player walks; `--flush`, surfaces in one plane),
  * `tools/perf-arrive.mjs` (arrival; `--stages`, benches) and `tools/perf-frame.mjs` (a frame's cost).
@@ -109,6 +111,44 @@ for (const folder of JSON.parse(read('src/three/materials/halved.json'))) {
   }
 }
 
+/* ---------------------------------------------------------------- 8. only what can be seen */
+globalThis.requestAnimationFrame ??= f => setTimeout(f, 1);
+{
+  const data = new Map(), tracked = new Set(), sent = [];
+  const backend = { isWebGPUBackend: true, get: t => { if (!data.has(t)) data.set(t, {}); return data.get(t); }, delete: t => data.delete(t), createTexture() {}, updateTexture(t) { sent.push(t); }, generateMipmaps() {}, destroyTexture(t) { data.delete(t); } };
+  const renderer = { backend, userData: {}, info: {}, _textures: { _tracked: tracked } }, pics = installSharedTextures(renderer), o = { width: 8, height: 8, levels: 4 };
+  const show = t => { if (!t.watched) { t.watched = true; tracked.add({ deref: () => t }); t.addEventListener('dispose', () => { if (data.has(t)) backend.destroyTexture(t); }); } backend.createTexture(t, o); backend.updateTexture(t, o); };
+  renderer.initTexture = show;
+  const tex = async url => { const t = new THREE.Texture(await decodePicture(url)); show(t); return t; }, there = t => data.has(t);
+  const room = await tex('/textures/ship/real/a.jpg'), hull = await tex('/textures/ship/real/b.jpg'), rock = await tex('/textures/tallow/c.jpg'); pics.letGo();
+
+  // The stage's own steps, on a stage that has only what they ask for.
+  const { stage } = await import('../src/three/stage.js'), S = Object.create(Object.getPrototypeOf(stage)), wear = t => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: t }));
+  const outside = new THREE.Group(); outside.add(wear(hull)); Object.assign(S, { renderer, shipScene: new THREE.Scene(), mode: 'ship', activeWorld: null, voyage: { aboard: true, exteriorModel: { group: outside } } }); S.shipScene.add(wear(room));
+  S.stowShip(); ok(there(room), 'the ship\'s pictures are freed while the player is aboard');
+  S.mode = 'world'; S.activeWorld = {}; S.stowShip(); ok(there(room), 'the ship\'s pictures are freed while its door is still open behind the player');
+  S.voyage.aboard = false; S.stowShip(); ok(!there(room) && there(rock), 'the ship\'s pictures are kept while the player is on foot (or the world\'s went with them)');
+  ok(there(hull), 'a picture the ship\'s hull wears is freed while the hull stands in view');
+  S.unstowShip(); await new Promise(r => setTimeout(r, 60)); ok(!room.source.data.closed, 'the ship\'s pictures are not brought back as the player boards');
+  const src = bare(read('src/three/stage.js')), board = src.slice(src.indexOf('  enterShipScene('), src.indexOf('  benchDeployment(')), back = src.slice(src.indexOf('  unstowShip()'), src.indexOf('  freeWorld('));
+  ok(/this\.unstowShip\(\)/.test(board) && /beginLoading\(\)/.test(back) && /letGo\(\); this\.stowShip\(\);/.test(src), 'stage.js must free the ship\'s pictures on foot and bring them back behind the plate (enterShipScene)');
+
+  // A crew of two who wear a body each, and one who shares the first one's.
+  const { Crew } = await import('../src/three/npc/crew.js');
+  const skin = async n => { const t = new THREE.Texture(await decodePicture(`crew/${n}`, { flipY: false, load: async () => ({}) })); return t; }, one = await skin('one'), two = await skin('two');
+  const body = t => ({ textures: [t], dressed: true, compiled: true, ready: false }), C = Object.create(Crew.prototype);
+  Object.assign(C, { renderer, uploads: [one, two], disposed: false, bodies: new Map([['a', body(one)], ['b', body(two)], ['c', body(one)]]), sim: { members: [{ id: 'a', x: 0, z: 0 }, { id: 'b', x: 300, z: 0 }, { id: 'c', x: 300, z: 0 }] } });
+  const settle = async () => { for (let i = 0; i < 6; i++) { C.warm(); await new Promise(r => setTimeout(r, 5)); } };
+  await settle(); pics.letGo(); ok([...C.bodies.values()].every(b => b.ready), 'a crew does not become ready once its skins are sent');
+  await C.dressNear({ x: 0, z: 0 }); ok(there(one) && !there(two), 'a far crew member\'s skin is kept, or one that somebody near shares is freed'); ok(!C.bodies.get('b').ready, 'a crew member without a skin is drawn');
+  ok(two.source.data.closed, 'a crew skin\'s decoded copy is kept');
+  await C.dressNear({ x: 300 - 111, z: 0 }); ok(!there(two), 'a skin is fetched for someone out of reach');
+  await C.dressNear({ x: 300 - 105, z: 0 }); await settle(); ok(there(two) && C.bodies.get('b').ready, 'a skin is not back as the player comes near');
+  const far = Number(read('src/three/npc/crew.js').match(/const DRAW_FAR = (\d+)/)[1]); ok(far + 30 <= 105, 'a skin is asked for too late: it must come well before its body is drawn (SKIN_COMES)');
+  ok(/rememberPicture\(/.test(read('src/three/npc/figures.js')), 'figures.js no longer says where a skin came from, so its decoded copy stays');
+  ok(/format: THREE\.RedFormat/.test(read('src/three/bake/runtime.js')), 'the sun maps\' colour targets, which nothing reads, take four bytes a texel again');
+}
+
 if (fails.length) { console.error(`verify:residency FAILED (${fails.length})`); for (const f of [...new Set(fails)]) console.error('  - ' + f); process.exit(1); }
-console.log(`verify:residency OK: one place a picture, lists sent when they change, ${halves} half-size copies, 14 worlds' borrowed pictures known`);
+console.log(`verify:residency OK: one place a picture, only what can be seen kept, lists sent when they change, ${halves} half-size copies, 14 worlds' borrowed pictures known`);
 process.exit(0);

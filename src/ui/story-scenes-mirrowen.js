@@ -16,6 +16,7 @@ import { Q4_SCENES } from './story-scenes-mirrowen-q4.js';
 import { Q5_SCENES } from './story-scenes-mirrowen-q5.js';
 import { Q6_SCENES } from './story-scenes-mirrowen-q6.js';
 import { Q7_SCENES } from './story-scenes-mirrowen-q7.js';
+import { Q11_SCENES } from './story-scenes-mirrowen-q11.js';
 
 const C = { ...KIT, cold: '#6f8fb0', warm: '#c0652b' };
 
@@ -171,5 +172,5 @@ export const MIRROWEN_SCENES = {
   ...Q4_SCENES,
   ...Q5_SCENES,
   ...Q6_SCENES,
-  ...Q7_SCENES,
+  ...Q7_SCENES, ...Q11_SCENES,
 };

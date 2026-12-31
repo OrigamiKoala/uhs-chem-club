@@ -67,7 +67,7 @@ import { openMesh } from './lib/open-mesh.js';
 import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { comesAt, standAt, standWhole } from './dissolve.js';
+import { comesAt, standAt, standWhole } from './ring.js';
 
 export { prepare } from './quicklight/pictures.js';
 
@@ -124,7 +124,7 @@ export class QuicklightWorld {
     this.dressMovers();
     this.initLampPool();
     this.bakeStatics();
-    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    // What is shown by distance (ring.js), known now so that its shaders are built with the world's.
     for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: 48, band: 10 });
     kit.lite = false;
     this.buildColliders();

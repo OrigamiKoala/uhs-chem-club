@@ -83,7 +83,7 @@ export const HULLS = [
 ];
 
 /**
- * THE SEVEN ROOMS, one per bench, in bench order.
+ * THE EIGHT ROOMS, one per bench, in bench order.
  *   rect     interior floor rectangle (all 14 x 14 m)
  *   floor    floor height (m)
  *   top      clear height to the underside of the roof
@@ -139,8 +139,16 @@ export const ROOMS = [
     shell: 'saltStore', sky: 0.24
   },
   {
-    id: 'room-7', site: 'site-7', questId: 'q7-separate', title: 'Pulling Apart',
-    structure: 'evaporator-flat', kind: 'strip', skin: 'desk', plate: 'MW-07',
+    id: 'room-7', site: 'site-7', questId: 'q11-measure', title: 'Measuring and Making',
+    structure: 'water-laboratory', kind: 'volumetric', skin: 'desk', plate: 'MW-07',
+    rect: { minX: -78, maxX: -64, minZ: 24, maxZ: 38 }, floor: QUAY, top: 5.2,
+    facing: 'east', door: { side: 'maxX', lo: 29, hi: 33, to: 'quay-main' },
+    windows: { side: 'minX', lo: 25.5, hi: 36.5 },
+    shell: 'waterLab', sky: 0.36
+  },
+  {
+    id: 'room-8', site: 'site-8', questId: 'q7-separate', title: 'Pulling Apart',
+    structure: 'evaporator-flat', kind: 'strip', skin: 'desk', plate: 'MW-08',
     rect: { minX: -26, maxX: -12, minZ: 0, maxZ: 14 }, floor: -2.4, top: 5.2,
     facing: 'east', door: { side: 'maxX', lo: 8, hi: 14, to: 'ib-comp' },
     shell: 'evaporator', hull: 'icebreaker', sky: 0.18
@@ -178,7 +186,7 @@ const bar = (side, lo, hi, kind) => ({ side, lo, hi, to: null, pass: false, kind
 
 function buildVolumes() {
   const vols = [
-    /* THE TOWN AND THE MAIN QUAY */
+    /* THE TOWN AND THE MAIN QUAY (Bench 7) */
     {
       id: 'terrace', kind: 'yard', rect: { minX: 8, maxX: 92, minZ: 44, maxZ: 94 }, floor: { y0: TERRACE },
       openings: [o('minX', 44, 52, 'hill'), bar('minZ', 8, 92, 'rail')]
@@ -193,6 +201,7 @@ function buildVolumes() {
       id: 'quay-main', kind: 'quay', rect: { minX: -64, maxX: 52, minZ: 22, maxZ: 44 }, floor: { y0: QUAY },
       openings: [
         o('maxZ', -22, -18, 'hill'),
+        o('minX', 29, 33, 'room-7'),
         o('minZ', -64, -40, 'shore'),
         bar('minZ', -40, 16, 'kerb'),
         o('minZ', 16, 20, 'ib-gang'),
@@ -202,7 +211,7 @@ function buildVolumes() {
       ]
     },
 
-    /* THE ICE-BREAKER (Benches 1 and 7) */
+    /* THE ICE-BREAKER (Benches 1 and 8) */
     {
       id: 'ib-gang', kind: 'gangway', rect: { minX: 16, maxX: 20, minZ: 18, maxZ: 22 },
       floor: { axis: 'z', from: 22, to: 18, y0: QUAY, y1: 1.2 },
@@ -222,7 +231,7 @@ function buildVolumes() {
     {
       id: 'ib-comp', kind: 'passage', rect: { minX: -12, maxX: 2, minZ: 8, maxZ: 14 },
       floor: { axis: 'x', from: 2, to: -10, y0: 1.2, y1: -2.4 }, roof: 3.4, sky: 0.2,
-      openings: [o('maxX', 8, 14, 'ib-well'), o('minX', 8, 14, 'room-7')]
+      openings: [o('maxX', 8, 14, 'ib-well'), o('minX', 8, 14, 'room-8')]
     },
 
     /* THE MOLE, THE TANKER (Bench 2) AND THE MOLE HEAD (the Undertow) */

@@ -34,7 +34,6 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { installDomShim } = await import('./lib/dom-shim.mjs');
 installDomShim({ tier: 'T4' });
-const { undissolved } = await import('../src/three/dissolve.js');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/bellows.json'), 'utf8'));
 
 let failures = 0;
@@ -317,7 +316,6 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
     {
       const lit = new Set();
       const noDepth = new Set();
-      undissolved(); // what stands half there wears a twin of its material (dissolve.js)
       built.scene.traverse(o => {
         if (!o.isMesh || o === built.sky) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {

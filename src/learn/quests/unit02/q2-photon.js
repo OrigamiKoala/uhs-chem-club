@@ -21,6 +21,8 @@
  *   4  record two brightness settings, then say what a brighter lamp changes            -> more photons, not more energy in each
  *   5  briefing defines work function; three plates ordered by it
  *   6  worked case in the briefing (cesium), then the kinetic energy of the electron the photocell beside the plate is drawing
+ *   7  a mole of sodium against one photon: which lamp ionizes one atom                 -> energy for one atom
+ *   8  the kinetic energy of the electron is worked from the photon's energy
  *
  * The photocell's picture moves (`optics-draw.js` `paintCellFixture`): photons cross to the plate, as many each second as the
  * brightness, and an electron leaves for each one that carries enough energy, at a drawn speed that follows the speed meter.
@@ -37,8 +39,10 @@ import { planPhotocell, photonJoules, thresholdNm } from '../../engine/lightdata
 import {
   opticsTable, plaque, photocell, metalPlate, lamp, cellRead, firstFreeing, seated, surfaceView
 } from '../../table/kits/optics.js';
+import { matterTable, tag, plaqueFixture } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 /** The stage whose card confirms each term. "Photon" is defined in stage 4's briefing and "work function" in stage 5's. */
 export const VOCABULARY = [
@@ -138,6 +142,10 @@ const tall = (w, h) => ({ bounds: { w, h }, layout: 'as-drawn' });
 
 const card = (id, label, at) => ({ id, kind: 'card', label, at, r: 7.4, props: {} });
 const inSlot = (t, slot) => Object.values(t.pieces).find(p => p.zone === `slot:${slot}`) || null;
+
+/** Stage 7: three lamps and one photon of each, in units of 10^-19 J; sodium's 496 kJ/mol is 8.24 of them for one atom. */
+export const SODIUM_ATOM = 496e3 / 6.022e23 / 1e-19;
+export const IONIZE = [400, 254, 200].map((nm, i) => ({ id: `l${i + 1}`, name: 'ABC'[i], nm, e19: 6.626e-34 * 2.998e8 / (nm * 1e-9) / 1e-19 }));
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -445,6 +453,62 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 7 */
+  (() => ({
+    title: 'One Photon, One Atom',
+    choice: { slot: 'lamp', options: ['l1', 'l2', 'l3', 'none'] },
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        { title: 'Ionizing a Single Atom', body: 'Ionization energy is the energy that removes the outermost electron from an atom in a gas. For sodium it is $496\\text{ kJ}$ for one mole of atoms.' },
+        { title: 'Compare One With One', body: 'A photon meets one atom, not a mole of them. Divide by $6.02 \\times 10^{23}$ atoms per mole to find the energy one atom needs, in joules.' }
+      ],
+      body: 'Ionization energy removes the outermost electron from an atom in a gas: $496\\text{ kJ}$ for one mole of sodium atoms. A photon meets only one atom, so find the energy for one.'
+    },
+    prompt: 'Which lamp\'s photons can each ionize one sodium atom?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 130, h: 104 }, recorder: { at: { x: 127, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: [...IONIZE.map((q, i) => tag(q.id, `${q.name}`, { x: 20 + i * 30, y: 97 })), tag('none', 'None of them', { x: 110, y: 97 })],
+      fixtures: [
+        traceFixture('hit', { x: 62, y: 32 }, {
+          title: 'One photon meets one sodium atom', dialLabel: 'Lamp', runLabel: 'Send a Photon', view: 34, w: 120, h: 60,
+          x: { min: 0, max: 4, step: 1, label: 'Lamp A, B, C', bare: true }, y: { min: 0, max: 12, step: 2, label: 'Energy of one photon (10⁻¹⁹ J)' },
+          runs: IONIZE.map((q, i) => ({ name: q.name, words: `Lamp ${q.name}: ${q.nm} nm light`, tag: q.name, at: [i + 1, q.e19], dots: true, pts: [[i + 1, 0], [i + 1, q.e19]], before: [['Na', 1, 'g']], after: q.e19 > SODIUM_ATOM ? [['Na+', 1, 'g'], ['e-', 1, 'g']] : [['Na', 1, 'g']] })),
+          gate: { slots: ['lamp'] }, gateMsg: 'Choose a lamp first, then send its photon.'
+        }),
+        plaqueFixture('data', 'Energies', { x: 92, y: 76 }, ['Sodium: 496 kJ/mol to ionize', `Photon A: $${IONIZE[0].e19.toFixed(1)} \\times 10^{-19}$ J`, `Photon B: $${IONIZE[1].e19.toFixed(1)} \\times 10^{-19}$ J`, `Photon C: $${IONIZE[2].e19.toFixed(1)} \\times 10^{-19}$ J`], { w: 56, h: 23 })
+      ],
+      zones: { slots: [{ id: 'lamp', label: 'The lamp', at: { x: 34, y: 73 }, size: { w: 28, h: 12 } }] }
+    }),
+    hints: [
+      'The two kinds of numbers are in different units: one is for a mole of atoms, the others for one photon.',
+      'Turn 496 kJ into joules, then divide by the number of atoms in a mole.',
+      'A photon ionizes the atom only if it carries at least that much energy on its own.'
+    ],
+    check(state) {
+      const t = state.table; const p = inSlot(t, 'lamp');
+      if (!p) return { ok: false, notYet: true, msg: 'Choose a lamp.' };
+      const r = traceRead(t, 'hit'); const i = IONIZE.findIndex(q => q.id === p.id);
+      if (i < 0) { return r.all ? { ok: false, msg: 'One of the lamps did remove an electron from the atom.' } : { ok: false, notYet: true, msg: 'Send a photon from each lamp to test your answer.' }; }
+      if (!r.did(i)) return { ok: false, notYet: true, msg: `Send a photon from lamp ${IONIZE[i].name} to test your answer.` };
+      return IONIZE[i].e19 > SODIUM_ATOM ? { ok: true } : { ok: false, msg: `The photon from lamp ${IONIZE[i].name} carries $${IONIZE[i].e19.toFixed(1)} \\times 10^{-19}$ J, and the atom kept its electron.` };
+    },
+    reward: {
+      log: 'One sodium atom needs $8.2 \\times 10^{-19}$ J, and only lamp C\'s photon carries that.',
+      title: 'Energy for One Atom',
+      body: 'Dividing $496\\text{ kJ}$ by a mole of atoms leaves $8.2 \\times 10^{-19}\\text{ J}$ for each one. Only the $200\\text{ nm}$ photon carries more than that by itself.',
+      math: {
+        find: 'the energy that ionizes one sodium atom',
+        steps: [
+          { tex: '496\\text{ kJ} = \\hl{4.96 \\times 10^{5}\\text{ J}}', say: 'Photon energies are in joules, so change kilojoules to joules.' },
+          { tex: '\\frac{\\hl{4.96 \\times 10^{5}\\text{ J}}}{\\hl{6.02 \\times 10^{23}}} = \\hl{8.24 \\times 10^{-19}\\text{ J}}', say: 'Divide by the number of atoms in a mole to get the energy for one atom.' },
+          { tex: '\\hl{9.9 \\times 10^{-19}} > \\hl{8.24 \\times 10^{-19}} > 7.8 \\times 10^{-19}', say: 'Only a photon with more energy than that can ionize the atom.' }
+        ]
+      }
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const cell = photocell('cell', 'Photocell', { x: 44, y: 24 }, { lamp: true, brightness: 3, size: { w: 84, h: 44 } });
     const photon = H * ASKED.hz14 * 1e14 / 1e-19;
@@ -547,6 +611,7 @@ export const SOLUTIONS = [
     put('zn', 'slot:cell.holder'), colour(wakes('Zn')), { run: 'cell' }, put('zn', 'rail:2')
   ],
   [{ type: { entry: 'ans', value: '4.0' } }],
+  [put('l3', 'slot:lamp'), { setDial: { fixture: 'hit', dial: 'pick', value: 3 } }, { run: 'hit' }],
   [{ type: { entry: 'ans', value: '1.3' } }]
 ];
 
@@ -558,6 +623,7 @@ export const MISSES = [
   [{ run: 'cell' }, bright(4), { run: 'cell' }, put('both', 'slot:answer')],
   [put('cs', 'rail:2')],
   [{ type: { entry: 'ans', value: '3.0' } }],
+  [put('l2', 'slot:lamp'), { setDial: { fixture: 'hit', dial: 'pick', value: 2 } }, { run: 'hit' }],
   [{ type: { entry: 'ans', value: '5' } }]
 ];
 

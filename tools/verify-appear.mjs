@@ -2,9 +2,10 @@
 /**
  * verify-appear.mjs — nothing in a world switches on, off or over to a sharper copy in view.
  *
- *   1. What is shown by distance goes through `comesAt`/`standAt` (`src/three/dissolve.js`): no line under `src/three/` sets `visible` from a distance.
- *   2. A ring's object is switched only where none of it shows, wears its fading material while part of it lies in the band and its own outside it,
- *      and its plain copy covers exactly what it does not.
+ *   1. What is shown by distance goes through `comesAt`/`standAt` (`src/three/ring.js`): no line under `src/three/` sets `visible` from a distance.
+ *   2. A thing has one shader however it is shown: a circle round the player cuts the sharp copy off outside it and the plain one inside, in the graphics
+ *      card, with a small overlap and no gap. Nothing is mixed dot by dot, nothing wears a second material, and the voyage draws through the same pass as
+ *      the walk: each of these was a second build of every shader, and a first visit waited for them all (`tools/perf-shaders.mjs` counts them).
  *   3. Each world names its rings as it is built, so their shaders are built behind the loading plate: walked from its landing pad to every bench, it makes
  *      no more (but for a region of Thornmere, which is built as the player nears it and warmed before it shows).
  *   4. The sharp sun map fades by the distance from the player, inside what it always covers; the live shadow map fades out before its edge.
@@ -34,43 +35,55 @@ const MAY = [
 ];
 const DISTANCE = /hypot\(|distanceTo(Squared|Point)?\(|\b(gap|away|far|dist|distance|d)\(/, SETS = /\.visible\s*=[^=]|\b(fadeTo|putAt)\(/;
 for (const f of files('src/three')) {
-  if (/dissolve\.js$|\/voyage|\/ship|\/npc\/|erebus/.test(f)) continue;
+  if (/ring\.js$|\/voyage|\/ship|\/npc\/|erebus/.test(f)) continue;
   const lines = bare(read(f)).split('\n');
   lines.forEach((line, i) => {
     if (!SETS.test(line)) return;
     // The distance may be worked out on the line before.
     const text = `${(lines[i - 1] || '').slice(-220)} ${line}`, at = text.length - line.length + line.search(SETS), before = text.slice(Math.max(0, at - 220), at + 160), measured = DISTANCE.test(before) && /[^=]>|<[^/]/.test(before);
-    if (measured && !MAY.some(([g, word]) => g === f && line.includes(word))) fails.push(`${f}:${i + 1} shows something by its distance in one step; use comesAt/standAt (dissolve.js)`);
+    if (measured && !MAY.some(([g, word]) => g === f && line.includes(word))) fails.push(`${f}:${i + 1} shows something by its distance in one step; use comesAt/standAt (ring.js)`);
   });
 }
 for (const [f, word] of MAY) ok(read(f).includes(word), `${f} no longer has "${word}": take it off the list in verify-appear.mjs`);
 
 /* ---------------------------------------------------------------- 2. a ring */
-const THREE = await import('three'), D = await import('../src/three/dissolve.js'), { MeshStandardNodeMaterial } = await import('three/webgpu');
+const THREE = await import('three'), D = await import('../src/three/ring.js'), { MeshStandardNodeMaterial } = await import('three/webgpu');
 {
   const box = (x, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 4), m); o.position.set(x, 0, 0); return o; };
-  const m = new MeshStandardNodeMaterial(), near = box(0, m), far = box(0, m), eye = d => new THREE.Vector3(d + 2, 0, 0);
+  const m = new MeshStandardNodeMaterial(), near = box(0, m), far = box(0, m), eye = d => new THREE.Vector3(d + 2, 0, 0), at = (o, r) => { const b = D.boundsOf(o, new THREE.Vector2()); return o.visible && r >= b.x && r <= b.y; };
   D.comesAt(near, { at: 40, band: 10 }); D.comesAt(far, { at: 40, band: 10, side: -1 });
   for (let d = 90; d > 0; d -= 0.5) {
     D.standAt(near, eye(d)); D.standAt(far, eye(d));
-    const reach = d + Math.hypot(4, 2) + 0.2;
-    if (d < 50) ok(near.visible, `at ${d} m part of a thing that comes in from 50 m shows, and it is put away`);
-    if (reach > 30 && d < 50) ok(near.material !== m && far.visible && far.material !== m, `at ${d} m a thing in its band does not wear its fading material, or its plain copy is gone`);
-    if (d + 6 < 29) ok(near.material === m && !far.visible, `at ${d} m a thing that is all there still pays for the fade, or its plain copy is still drawn`);
-    if (d > 52) ok(!near.visible && far.visible && far.material === m, `at ${d} m a thing that has not begun to come is drawn`);
+    // Every part of it, from its nearest side to its farthest corner, is drawn by one copy or by both within the lap; never by none.
+    for (let r = d; r <= d + Math.hypot(4, 2); r += 0.1) {
+      const n = at(near, r), p = at(far, r);
+      ok(n || p, `at ${d} m the part of a thing ${r.toFixed(1)} m off is drawn by neither copy: a gap at the edge`);
+      ok(!(n && p) || Math.abs(r - 50) <= D.LAP + 1e-6, `at ${d} m the part of a thing ${r.toFixed(1)} m off is drawn sharp and plain at once, ${Math.abs(r - 50).toFixed(1)} m from the edge`);
+    }
+    ok(near.material === m && far.material === m, 'a thing wears another material at its edge: that is a second shader for each');
     if (fails.length > 20) break;
   }
-  D.standAt(near, eye(40)); D.standWhole(near); ok(near.visible && near.material === m, 'standWhole leaves a thing half there');
-  D.standAt(near, eye(40)); const back = D.undissolved(); ok(near.material === m, 'a mirror draws a thing in its fading material, which it has no shader for'); back(); ok(near.material !== m, 'a thing does not go back to its fading material after a mirror');
-  const dial = D.makeDial(10), late = box(0, m), plain = box(0, m); D.comesAt(late, { band: 10, dial }); D.comesAt(plain, { band: 10, side: -1, dial });
-  D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(!late.visible && plain.visible && plain.material === m, 'a thing whose dial is shut is drawn');
-  D.turnDial(dial, 80); D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(late.visible && late.material === m && !plain.visible, 'a thing whose dial has gone past it is not whole');
-  // three copies a material's userData through JSON, which packs every picture in it as a PNG: up to 0.6 s in one frame.
-  const pictured = new MeshStandardNodeMaterial(); let packed = 0; pictured.userData.surfaceMaps = [{ toJSON() { packed++; return {}; } }];
-  const dressed = box(0, pictured); D.comesAt(dressed, { at: 40, band: 10 }); D.standAt(dressed, eye(40)); ok(dressed.material !== pictured && !packed, 'the fading copy of a material packs its pictures as it is made: use cloneBare (gpu/patch.js)');
-  const inner = box(0, m), outer = new THREE.Group(); outer.add(inner, box(6, m)); D.comesAt(inner, { at: 12, band: 3 }); D.comesAt(outer, { at: 40, band: 10 });
-  D.standAt(outer, eye(38)); ok(inner.material === m && outer.children[1].material !== m, 'a thing with a ring of its own is dressed for the ring round it');
-  D.standAt(outer, eye(38), false); ok(!outer.visible && outer.children[1].material === m, 'a thing hidden by a wall keeps its fading material');
+  ok(D.LAP <= 2, `the two copies overlap for ${D.LAP} m: wide enough to be seen`);
+  D.standAt(near, eye(40)); D.standWhole(near); ok(near.visible && at(near, 500), 'standWhole leaves a thing cut');
+  const dial = D.makeDial(D.SHUT), late = box(0, m), plain = box(0, m); D.comesAt(late, { band: 10, dial }); D.comesAt(plain, { band: 10, side: -1, dial });
+  D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(!late.visible && at(plain, 5), 'a thing whose dial is shut is drawn, or its plain copy is not');
+  D.turnDial(dial, 80); D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(at(late, 5) && !plain.visible, 'a thing whose dial has gone past it is not whole');
+  const inner = box(0, m), outer = new THREE.Group(), other = box(6, m); outer.add(inner, other); D.comesAt(inner, { at: 12, band: 3 }); D.comesAt(outer, { at: 40, band: 10 });
+  D.standAt(outer, eye(38)); ok(D.boundsOf(inner, new THREE.Vector2()).y === 15 && D.boundsOf(other, new THREE.Vector2()).y === 50, 'a thing with a ring of its own is cut by the ring round it');
+  D.standAt(outer, eye(38), false); ok(!outer.visible, 'a thing hidden by a wall is drawn');
+  // Lists of trees and plants: the copies a plant is on cover it, wherever it stands.
+  const full = new THREE.InstancedMesh(new THREE.BoxGeometry(), m, 1), light = new THREE.InstancedMesh(new THREE.BoxGeometry(), m, 1); D.cutList(full, 0, 30); D.cutList(light, 30);
+  for (let d = 5; d < 60; d += 0.25) { const on = D.copiesAt(d, 3, 30); for (let r = Math.max(0, d - 3); r <= d + 3; r += 0.25) ok((on.includes(0) && at(full, r)) || (on.includes(1) && at(light, r)), `a plant ${d} m off has a gap ${r} m off`); }
+  // Where a card cannot cut, a thing changes whole: one copy, always.
+  D.setCutting(false); for (let d = 90; d > 0; d -= 0.5) { D.standAt(near, eye(d)); D.standAt(far, eye(d)); ok(near.visible !== far.visible && D.copiesAt(d, 3, 50).length === 1, `without the cut, at ${d} m a thing is drawn twice or not at all`); }
+  D.setCutting(true);
+
+  // One shader each: what brought the second and the third build of every one back must stay out.
+  for (const f of files('src/three')) { const src = bare(read(f)); if (/ditherOpacity|interleavedGradientNoise\([^)]*\)\s*\.\s*(lessThan|greaterThan)[\s\S]{0,80}discard|undissolved|\btwin\(/i.test(src)) fails.push(`${f} mixes two copies dot by dot: use the edge (ring.js)`); }
+  const voyage = bare(read('src/three/voyage.js')), post = bare(read('src/three/gpu/post.js')), stage = bare(read('src/three/stage.js'));
+  ok(/post\w*\??\.through\(/.test(voyage) && /enterScenePass\(r, c\.scenePass/.test(post), 'the voyage must draw through the post effects\' pass (PostEffects.through): drawn to the screen, every shader of the world is built a second time before the first flight');
+  ok(!/screen: true|fading:/.test(stage + voyage), 'a world is built once more than it is drawn (warmCompile has no `screen` or `fading`)');
+  ok(/installCut\(renderer\)/.test(bare(read('src/three/gpu/renderer.js'))), 'gpu/renderer.js must call installCut, or every ring changes whole');
 }
 
 /* What a doorway shows from inside, against every line of sight through it. */

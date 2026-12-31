@@ -15,7 +15,7 @@
  *   2  PREDICT: do more shared pairs sit further apart or closer?          (no instrument; the wrong idea is a card)
  *   3  drag three carbon pairs and rail them from the shortest bond        -> bond order (and lower, so stronger)
  *   4  melt three salts and rail them by melting point                     -> lattice energy
- *   5  rail four salts, never heated, by charges and centre distance       -> Coulomb's law
+ *   6  rail four salts, never heated, by charges and centre distance       -> Coulomb's law
  *   -- debrief: what sets a bond's length and its strength.
  *
  * Teaching pass 2026-11-12: the hydrogen pair left at the lowest point of its curve moved to `q1-joins` stage 2 (why atoms bond);
@@ -23,7 +23,7 @@
  *
  * Cut as repeats (2026-10-23): "squeezed" (the trace of stage 1 already climbs on the squeezed side, and the card says so), "two sizes"
  * (a prediction on bond length by atom size: a second prediction on the same plot), "deeper too" (the wells of stage 4 are the evidence
- * and its card says it), and the two-salt melt (stage 5 melts three).
+ * and its card says it), and the two-salt melt (stage 6 melts three).
  *
  * THE TABLE (`table/`, `kits/bonds.js`). A pair's separation is the position of the hand on a track (a dial), and `bonddata.js`
  * `planCurve` / `morse` say what the energy is there: the bottom of a well is where the pair was left, graded where it is left, and the
@@ -38,8 +38,10 @@ import { applyNotes } from '../../table/notes.js';
 import { PAIRS, LATTICES, planCurve, byLatticeEnergy, coulombIndex, IONS } from '../../engine/bonddata.js';
 import { bondsTable, hotplate, pairTag, saltPiece, wellRead, piecesIn } from '../../table/kits/bonds.js';
 import { predictStage, testPrompt, verdictLine, wells, wellRow } from './_ligar.js';
+import { matterTable, numCard, plaqueFixture } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const BUILDS_ON = ['unit03/q1-joins', 'unit03/q2-lattice', 'unit02/q8-trends'];
 
@@ -74,6 +76,10 @@ const GUESSES = [
   ['same', 'the two carbons sit the same distance apart', ['The same distance', 'Both are carbon', 'atoms']],
   ['closer', 'the two carbons sit closer together', ['Closer together', 'More pairs', 'attract more']]
 ];
+
+/** Stage 5: a Morse curve `de` kJ/mol deep at `r0` pm, and the four points offered for the lowest point of Br-Br (228 pm, 193 kJ/mol). */
+export const well = (r, r0, de) => de * ((1 - Math.exp(-0.02 * (r - r0))) ** 2 - 1);
+export const BROMINE = { r: 228, de: 193, points: [{ id: 'a', name: 'A', r: 228, E: -270 }, { id: 'b', name: 'B', r: 228, E: -193 }, { id: 'c', name: 'C', r: 170, E: -193 }, { id: 'd', name: 'D', r: 170, E: -270 }] };
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -250,6 +256,55 @@ export const STAGES = [
   },
 
   /* ---------------------------------------------------------------- 5 */
+  (() => ({
+    title: 'Placing the Lowest Point',
+    choice: { slot: 'low', options: BROMINE.points.map(q => q.id) },
+    briefing: {
+      speaker: SPEAKER,
+      parts: [
+        { title: 'One Curve Is Drawn', body: 'The graph shows the energy curve for $\\ce{Cl-Cl}$. Its lowest point sits at the bond length, $199\\text{ pm}$, and $243\\text{ kJ/mol}$ below zero.' },
+        { title: 'A Second Bond', body: 'Bromine atoms have one more electron shell than chlorine. You are given the length and the energy of the $\\ce{Br-Br}$ bond, and those two numbers fix where its lowest point goes.' }
+      ],
+      body: 'The graph shows the curve for $\\ce{Cl-Cl}$. A bond\'s length and energy together fix where the lowest point of its curve goes.'
+    },
+    prompt: 'Which point is the lowest point of the $\\ce{Br-Br}$ curve?',
+    widget: { type: 'table', label: 'The bench' },
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 130, h: 106 }, recorder: { at: { x: 127, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: BROMINE.points.map((q, i) => numCard(q.id, q.name, { x: 34 + i * 19, y: 99 }, 0)),
+      fixtures: [
+        traceFixture('g', { x: 62, y: 34 }, {
+          title: 'Energy against distance', runLabel: 'Draw the Curve', w: 120, h: 64,
+          x: { min: 100, max: 400, step: 50, label: 'Distance between the two nuclei (pm)' }, y: { min: -300, max: 100, step: 100, label: 'Potential energy (kJ/mol)' },
+          always: [{ pts: sample(r => well(r, 199, 243), 171, 400, 90), tag: 'Cl–Cl', at: [300, -20] }, ...BROMINE.points.map(q => ({ pts: [[q.r, q.E], [q.r, q.E]], dots: 'only', tag: q.name, at: [q.r, q.E] }))],
+          runs: [{ name: 'Br–Br', tag: 'Br–Br', at: [203, -70], pts: sample(r => well(r, BROMINE.r, BROMINE.de), 198, 400, 90) }],
+          gate: { slots: ['low'] }, gateMsg: 'Choose a point first, then draw the curve.'
+        }),
+        plaqueFixture('data', 'Br–Br bond', { x: 98, y: 79 }, ['Bond length: 228 pm', 'Bond energy: 193 kJ/mol'], { w: 50 })
+      ],
+      zones: { slots: [{ id: 'low', label: 'Lowest point', at: { x: 38, y: 76 }, size: { w: 22, h: 11 } }] }
+    }),
+    hints: [
+      'Find the bond length on the axis along the bottom.',
+      'Compare the two bond energies: which curve should reach further below zero?',
+      'A bond that takes less energy to break has a lowest point closer to zero.'
+    ],
+    check(state) {
+      const t = state.table; const p = Object.values(t.pieces).find(x => x.zone === 'slot:low');
+      if (!p) return { ok: false, notYet: true, msg: 'Choose a point.' };
+      if (!traceRead(t, 'g').ran) return { ok: false, notYet: true, msg: 'Press "Draw the Curve" to test your answer.' };
+      const q = BROMINE.points.find(x => x.id === p.id);
+      if (q.r === BROMINE.r && q.E === -BROMINE.de) return { ok: true };
+      return { ok: false, msg: q.r !== BROMINE.r ? `Point ${q.name} is at ${q.r} pm, and the curve's lowest point is not there.` : `Point ${q.name} is at the right distance, but it is ${-q.E} kJ/mol below zero.` };
+    },
+    reward: {
+      log: 'Longer and weaker: the lowest point moves right and up.',
+      title: 'Two Numbers, One Point',
+      body: 'The bond length sets how far across the lowest point is, and the bond energy sets how far below zero. $\\ce{Br-Br}$ is longer and weaker than $\\ce{Cl-Cl}$, so its point is further right and higher.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 6 */
   {
     title: 'Ionic Lattice Energy',
     briefing: {
@@ -305,7 +360,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     title: 'A Salt Not Yet Heated',
     briefing: {
@@ -397,11 +452,14 @@ const onPlate = (id, i) => ({ place: { piece: id, to: `free:${[24, 57, 90][i]},5
 const guess = id => ({ place: { piece: id, to: 'slot:guess' } });
 
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
+const to3 = id => ({ place: { piece: id, to: 'slot:low' } });
+
 export const SOLUTIONS = [
   [hand('a', 200), hand('a', 127), hand('a', 300), hand('depth', 430)],
   [guess('closer')],
   [hand('a', 120), hand('b', 154), hand('c', 134), to('a', 0), to('c', 1), to('b', 2)],
   [hand('a', 74), hand('b', 128), hand('c', 200), to('a', 0), to('b', 1), to('c', 2)],
+  [to3('b'), { run: 'g' }],
   [onPlate('a', 0), onPlate('b', 1), onPlate('c', 2), heat(775), heat(825), heat(2875), to('b', 0), to('a', 1), to('c', 2)],
   [to('b', 0), to('a', 1), to('d', 2), to('c', 3)]
 ];
@@ -412,6 +470,7 @@ export const MISSES = [
   [],
   [to('b', 0), to('c', 1), to('a', 2)],
   [to('c', 0), to('b', 1), to('a', 2)],
+  [to3('a'), { run: 'g' }],
   [to('a', 0), to('b', 1), to('c', 2)],
   [to('b', 0), to('a', 1), to('c', 2), to('d', 3)]
 ];

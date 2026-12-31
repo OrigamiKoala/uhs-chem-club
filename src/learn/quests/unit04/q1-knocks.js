@@ -4,11 +4,11 @@
  * 1  PREDICT: which of a box's three pressure meters reads highest       (no instrument)
  * 2  TEST: meters on the roof, side wall, and floor                      -> Pressure (kPa), collisions
  * 3  heat the gas and rank four speed snapshots                          -> Speeds in a gas (Maxwell–Boltzmann)
- * 4  cool the box and follow the pressure line to zero                   -> Absolute zero (−273 °C), kelvin (K)
- * 5  a light and a heavy gas at one temperature                          -> Kinetic energy, kinetic molecular theory
- * 6  halve the volume at constant temperature                            -> Boyle's law
- * 7  pressure factor when compressing to 1.5 L (worked case first)       -> Using Boyle's law (P₁V₁ = P₂V₂)
- * 8  new pressure when nitrogen expands to 16.0 L (worked case first)    -> Expanding a gas (P₂ = P₁V₁ / V₂)
+ * 5  cool the box and follow the pressure line to zero                   -> Absolute zero (−273 °C), kelvin (K)
+ * 6  a light and a heavy gas at one temperature                          -> Kinetic energy, kinetic molecular theory
+ * 7  halve the volume at constant temperature                            -> Boyle's law
+ * 8  pressure factor when compressing to 1.5 L (worked case first)       -> Using Boyle's law (P₁V₁ = P₂V₂)
+ * 9  new pressure when nitrogen expands to 16.0 L (worked case first)    -> Expanding a gas (P₂ = P₁V₁ / V₂)
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -19,17 +19,17 @@ import {
 } from '../../table/kits/gas.js';
 import { widget, put, dial, cardIn, choiceColumn, predictStage, typed } from './_shared.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\bpressure\b/i, introducedAt: 1 },
   { term: /\b(?:kpa|kilopascals?)\b/i, introducedAt: 2 },
   { term: /\bcollisions?\b/i, introducedAt: 2 },
-  { term: /\babsolute zero\b/i, introducedAt: 4 },
-  { term: /\bkelvin\b/i, introducedAt: 4 },
-  { term: /\bkinetic energy\b/i, introducedAt: 5 },
-  { term: /\bkinetic molecular theory\b/i, introducedAt: 5 },
-  { term: /\bboyle.?s law\b/i, introducedAt: 6 }
+  { term: /\babsolute zero\b/i, introducedAt: 5 },
+  { term: /\bkelvin\b/i, introducedAt: 5 },
+  { term: /\bkinetic energy\b/i, introducedAt: 6 },
+  { term: /\bkinetic molecular theory\b/i, introducedAt: 6 },
+  { term: /\bboyle.?s law\b/i, introducedAt: 7 }
 ];
 
 /** Mole, particle and the other words Tallow earned are plain here. */
@@ -62,21 +62,21 @@ const BOX_TEMPS = [20, 60, 100, 150, 200];
 /** Stage 3's heater, in degrees C, and the shared scale of its screen and snapshots. */
 const SPREAD = [-73, 27, 227, 527];
 const REF_SPEEDS = Math.max(...speedBins('N2', toKelvin(SPREAD[0], 'C'), 24, 2400));
-/** Stage 4's heater, in degrees C, used to plot pressure against °C down to zero. */
+/** Stage 5's heater, in degrees C, used to plot pressure against °C down to zero. */
 const ZERO_TEMPS = [-73, -23, 27, 77, 127];
 const ZERO_TOL = 10;
 /** The piston's settings in stages 6 and 7, in liters: 24 and its halvings, plus 8 and 4. */
 const SQUEEZE = [24, 12, 8, 6, 4, 3];
-/** Stage 6's cards for what happens to collisions when volume is halved. */
+/** Stage 7's cards for what happens to collisions when volume is halved. */
 export const COLLISION_CARDS = [
   ['half', 'Half as many'],
   ['same', 'The same'],
   ['twice', 'Twice as many'],
   ['four', 'Four times as many']
 ];
-/** Stage 7's volume beyond the dial (liters). */
+/** Stage 8's volume beyond the dial (liters). */
 const BEYOND = 1.5;
-/** Stage 8: expanding nitrogen from 4.0 L at 240 kPa past the 12 L dial to 16.0 L. */
+/** Stage 9: expanding nitrogen from 4.0 L at 240 kPa past the 12 L dial to 16.0 L. */
 export const EXPAND_VOLS = [4, 6, 8, 12];
 export const EXPAND_BEYOND = 16;
 /** Moles of N₂ giving 240.0 kPa at 4.0 L and 300 K (n = PV / RT). */
@@ -90,6 +90,9 @@ export function wallMost(q) {
   if (hi - lo <= hi * 0.005) return 'same';
   return q.walls.find(w => w.P === hi).id;
 }
+
+/** Stage 4: three gases on the dial, and three snapshots at the same 300 K on the same scale. */
+export const HEAVIER = { gases: ['He', 'N2', 'Xe'], cards: [['a', 'He'], ['b', 'CO2'], ['c', 'Xe']], ref: Math.max(...speedBins('Xe', 300, 24, 2400)) };
 
 /* ------------------------------------------------------------------
    THE EIGHT STAGES
@@ -225,6 +228,49 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
+    const r = rig(RIG, { x: 59, y: 21 }, {
+      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'V', V: 20, T: T0 }], gases: HEAVIER.gases, gasStart: 1, gasWithMass: true, vmax: 20,
+      speedScreen: true, screenRef: HEAVIER.ref, show: { gauge: false, volume: false, amount: false, temperature: false, kelvin: false }, w: 108, h: 36, title: 'Cylinder at 27 °C', label: 'Cylinder'
+    });
+    return {
+      title: 'Same Temperature, Heavier Gas',
+      briefing: {
+        speaker: 'Vess',
+        body: 'Heating changed the speeds of one gas. Now the temperature stays at $27\\,^\\circ\\text{C}$ and the gas changes, from helium at $4\\text{ g/mol}$ to xenon at $131\\text{ g/mol}$.',
+        parts: [
+          { title: 'Vess', body: 'Heating changed the speeds of one gas. Now the temperature stays at $27\\,^\\circ\\text{C}$ and the gas in the cylinder changes instead.' },
+          { title: 'Vess', body: 'The Gas dial gives the mass of one mole of each gas. Carbon dioxide is not on the dial: its mass, $44\\text{ g/mol}$, lies between nitrogen and xenon.' }
+        ]
+      },
+      prompt: 'Which snapshot shows carbon dioxide ($44\\text{ g/mol}$) at the same temperature as the cylinder?',
+      widget,
+      table: gasTable({
+        pieces: HEAVIER.cards.map(([id, gas], i) => histCard(id, `SNAPSHOT ${id.toUpperCase()}`, { x: 30 + i * 29, y: 85 }, gas, T0, HEAVIER.ref)),
+        fixtures: [r],
+        zones: { slots: [{ id: 'co2', label: 'Carbon dioxide', at: { x: 59, y: 56 }, size: { w: 30, h: 20 } }] }
+      }, { w: 118, h: 98 }),
+      hints: [
+        'Turn the Gas dial and watch what a heavier gas does to the bars.',
+        'Compare the nitrogen bars with the xenon bars.',
+        'Carbon dioxide is heavier than nitrogen and lighter than xenon, so its bars must fall between those two.'
+      ],
+      check(state) {
+        const p = cardIn(state.table, 'co2');
+        if (!p) return { ok: false, notYet: true, msg: 'Place a snapshot in the slot.' };
+        const { gas } = p.props;
+        if (gas === 'CO2') return { ok: true };
+        return { ok: false, msg: gas === 'O2' ? 'That snapshot is almost the same as nitrogen, a gas of 28 g/mol.' : gas === 'He' ? 'That snapshot reaches higher speeds than nitrogen does.' : 'That snapshot is as tall and narrow as xenon, a gas of 131 g/mol.' };
+      },
+      reward: {
+        log: 'At one temperature, a heavier gas is slower.',
+        title: 'Mass and Speed',
+        body: 'At one temperature, heavier particles move slower on average. Their bars sit further left and stand taller, because more particles share a narrower range of speeds.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
     const b = box(BOX, { x: 30, y: 32 }, {
       gas: 'N2', n: 1, V: 10, T: 300, temps: ZERO_TEMPS, tempList: 'C', tempStart: 3, units: 'kpa', gaugeMax: 600,
       plot: { x: 'TC', y: 'P' }, w: 56, side: 19, label: 'Sealed box'
@@ -265,7 +311,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   (() => {
     const rg = (id, at, label, gas, n, extra) => rig(id, at, {
       cyls: [{ id: 'a', label, gas, n, hold: 'V', V: 20, T: T0, ...(extra.T ? { T: extra.T } : {}) }],
@@ -319,7 +365,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const r = rig(RIG, { x: 40, y: 34 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24, w: 76, h: 56,
@@ -369,7 +415,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const r = rig(RIG, { x: 45, y: 26 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24, w: 84, h: 48,
@@ -381,7 +427,7 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'At a fixed temperature, $\\text{pressure} \\times \\text{volume}$ stays constant: $P_1 V_1 = P_2 V_2$. When a quantity doubles, it is multiplied by a factor of 2.',
         parts: [
-          { title: 'Vess', body: 'In Stage 6, halving the volume doubled the pressure because $\\text{pressure} \\times \\text{volume}$ stays constant at a fixed temperature.' },
+          { title: 'Vess', body: 'In Stage 7, halving the volume doubled the pressure because $\\text{pressure} \\times \\text{volume}$ stays constant at a fixed temperature.' },
           { title: 'Vess', body: 'We write this as $P_1 V_1 = P_2 V_2$, where the small number $1$ marks the starting pressure ($P$) and volume ($V$), and $2$ marks the new values. Step through another compression example below.' }
         ],
         worked: {
@@ -433,7 +479,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const r = rig(RIG, { x: 45, y: 26 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'N2', n: EXPAND_N, hold: 'dial', V: EXPAND_VOLS[0], T: 300 }],
@@ -446,7 +492,7 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'Boyle\'s law ($P_1 V_1 = P_2 V_2$) also finds the new pressure when a gas expands into a larger volume. Expanding spreads the particles out so pressure drops.',
         parts: [
-          { title: 'Vess', body: 'Stage 7 found a pressure factor when compressing a gas. Boyle\'s law ($P_1 V_1 = P_2 V_2$) also finds the exact new pressure when a gas expands into a larger volume.' },
+          { title: 'Vess', body: 'Stage 8 found a pressure factor when compressing a gas. Boyle\'s law ($P_1 V_1 = P_2 V_2$) also finds the exact new pressure when a gas expands into a larger volume.' },
           { title: 'Vess', body: 'Expanding spreads the same particles across more volume, so they hit the walls less often and the pressure drops. See how $P_2$ is solved on another cylinder below.' }
         ],
         worked: {
@@ -524,6 +570,7 @@ export const SOLUTIONS = [
   [put('floor', 'slot:predict')],
   [dial(BOX, 'temp', 3), dial(BOX, 'temp', 5), put('same', 'slot:show')],
   [dial(RIG, 'temp', 1), dial(RIG, 'temp', 4), put('d', 'rail:0'), put('b', 'rail:1'), put('c', 'rail:2'), put('a', 'rail:3')],
+  [dial(RIG, 'gas', 2), dial(RIG, 'gas', 3), put('b', 'slot:co2')],
   [dial(BOX, 'temp', 1), { run: BOX }, dial(BOX, 'temp', 3), { run: BOX }, dial(BOX, 'temp', 5), { run: BOX }, { lay: { kind: 'straightedge', through: [0, 2] } }, dial('zero', 'value', -270)],
   [dial('rb', 'temp', 3)],
   [dial(RIG, 'volume', 2), put('twice', 'slot:answer')],
@@ -536,6 +583,7 @@ export const MISSES = [
   [],
   [dial(BOX, 'temp', 3), put('floor', 'slot:show')],
   [put('a', 'rail:0'), put('b', 'rail:1'), put('c', 'rail:2'), put('d', 'rail:3')],
+  [dial(RIG, 'gas', 2), put('c', 'slot:co2')],
   [dial(BOX, 'temp', 1), { run: BOX }, dial(BOX, 'temp', 5), { run: BOX }, { lay: { kind: 'straightedge', through: [0, 1] } }, dial('zero', 'value', -100)],
   [dial('rb', 'temp', 4)],
   [dial(RIG, 'volume', 2), put('four', 'slot:answer')],

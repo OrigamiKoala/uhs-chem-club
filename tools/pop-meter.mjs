@@ -110,7 +110,8 @@ const measure = async ({ step, top, shots, from, to, flush }) => {
     }
     follow(q); for (let k = 0; k < 30; k++) told(eye.position); before();
     const sb = state(), what = names(sa, sb); n++;
-    if (!what.length || Math.hypot(q[0] - p[0], q[1] - p[1]) > step * 1.5) { quiet++; continue; }
+    // (Every step is looked at: the ring's edge (ring.js) moves across a thing without anything being shown or hidden.)
+    if (Math.hypot(q[0] - p[0], q[1] - p[1]) > step * 1.5) { quiet++; continue; }
     const b = await draw(), [share, by] = tiles(a, b);
     events.push({ at: p.map(Math.round), share, by, what, a, b });
     events.sort((x, y) => y.share - x.share); for (const e of events.slice(top)) e.a = e.b = null;

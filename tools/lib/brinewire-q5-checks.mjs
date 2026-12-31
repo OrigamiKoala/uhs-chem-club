@@ -8,7 +8,7 @@
  *     the meter first reads 0.000 at tick 26, so after the fourth press (tick 32)
  *   Zn|Cu, E° 1.10 V, n = 2: Zn²⁺ 1.0 M with Cu²⁺ 0.0010 M gives Q = 1000 and E = 1.10 − 0.02963 × 3 = 1.0113 V; Q inverted 1.1887; log left
  *     out 1.10 − 0.0296 × 1000 = −28.5; one electron 1.10 − 0.0592 × 3 = 0.9224; natural log 1.10 − 0.0296 × 6.908 = 0.8955
- *   the stage 7 cells: Zn²⁺ 0.010 M, Cu²⁺ 1.0 M: 1.10 + 0.02963 × 2 = 1.1592 V; 1.0 M each: 1.10 V; Zn²⁺ 1.0 M, Cu²⁺ 0.010 M: 1.0408 V
+ *   the stage 8 cells: Zn²⁺ 0.010 M, Cu²⁺ 1.0 M: 1.10 + 0.02963 × 2 = 1.1592 V; 1.0 M each: 1.10 V; Zn²⁺ 1.0 M, Cu²⁺ 0.010 M: 1.0408 V
  *   concentration cells: copper 1.0 M against 0.010 M: (0.025693 ÷ 2) × ln 100 = 0.05916 V; silver 0.010 M against 1.0 M: 0.025693 × ln 100 = 0.11832 V
  */
 
@@ -84,7 +84,7 @@ export async function checkBrinewireQ5({ ok, fail }) {
 
   /* ---- stage 2 to 8: right answers pass, every slip is refused with a reading ---- */
   const put = (piece, to) => ({ place: { piece, to } });
-  for (const [i, k] of [[1, 'both ions'], [2, 'Q = K'], [3, 'falls'], [4, 'Nernst'], [5, 'rank'], [6, 'right bar'], [7, 'conc calc']]) {
+  for (const [i, k] of [[1, 'both ions'], [2, 'Q = K'], [3, 'falls'], [4, 'Nernst'], [6, 'rank'], [7, 'right bar'], [8, 'conc calc']]) {
     holds(Q.STAGES[i].check(Q.stateFor(i, Q.SOLUTIONS[i])).ok, `stage ${i + 1} refuses its own solution (${k})`);
   }
   holds(run(2, [put('eq', 'slot:reason')]).ok && !run(2, [put('out', 'slot:reason')]).ok && !run(2, [put('equal', 'slot:reason')]).ok, 'stage 3 accepts eq, refuses out and equal');
@@ -97,19 +97,19 @@ export async function checkBrinewireQ5({ ok, fail }) {
     const r = run(4, [typed('v', bad)]);
     holds(!r.ok && r.msg && r.msg.includes(w), `stage 5 slip ${bad} is not refused naming "${w}" (${r.msg})`);
   }
-  holds(run(7, [typed('v', '0.12')]).ok && !run(7, [typed('v', '0.059')]).ok, 'stage 8 grading');
+  holds(run(8, [typed('v', '0.12')]).ok && !run(8, [typed('v', '0.059')]).ok, 'stage 9 grading');
   for (const [bad, w] of [['0', 'ignores the concentration'], ['0.059', 'n = 2'], ['-0.12', 'negative reading'], ['0.27', 'natural log']]) {
-    const r = run(7, [typed('v', bad)]);
-    holds(!r.ok && r.msg && r.msg.includes(w), `stage 8 slip ${bad} is not refused naming "${w}" (${r.msg})`);
+    const r = run(8, [typed('v', bad)]);
+    holds(!r.ok && r.msg && r.msg.includes(w), `stage 9 slip ${bad} is not refused naming "${w}" (${r.msg})`);
   }
   holds(run(1, [{ run: 'load' }, put('tinOnly', 'slot:ans')]).msg.includes('tin beaker view holds'), 'stage 2 miss names the beaker views');
   holds(run(3, [{ run: 'rig' }, { setDial: { fixture: 'rig', dial: 'a', value: 2 } }, { run: 'rig' }, put('same', 'slot:ans')]).msg.includes('1.16 V'), 'stage 4 miss names both readings');
-  holds(/not been run/.test(run(6, [put('conc', 'slot:ans')]).msg), 'stage 7 unrun miss says cell not run');
+  holds(/not been run/.test(run(7, [put('conc', 'slot:ans')]).msg), 'stage 8 unrun miss says cell not run');
   ok('q5-load stages: every right answer passes and every slip or miss is refused with a reading from the table');
 
   /* ---- a correct answer is accepted at once, with no run needed ---- */
   holds(run(1, [put('both', 'slot:ans')]).ok, 'stage 2: the right answer must be accepted without a run');
-  holds(run(5, ['tb', 'ta', 'tc'].map((c, i) => ({ place: { piece: c, to: `rail:${i}` } }))).ok, 'stage 6: a right rank must be accepted without every cell read');
+  holds(run(6, ['tb', 'ta', 'tc'].map((c, i) => ({ place: { piece: c, to: `rail:${i}` } }))).ok, 'stage 7: a right rank must be accepted without every cell read');
 
   /* ---- no Le Châtelier language, no Q before stage 3, no arrows in keys, and no refusal that carries the rule ---- */
   const all = [];

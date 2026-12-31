@@ -99,6 +99,54 @@ export const MESSAGES = [
     signoff: 'Toma Grieg'
   },
   {
+    id: 'unit07/q12-predict',
+    questKey: 'unit07/q12-predict',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Predicting Products',
+    fromId: 'kettle-boss',
+    fromName: 'Magda Rusk',
+    fromRole: 'Furnace boss',
+    subject: 'Every drum is empty',
+    body: [
+      'Your list went up on the wall and we emptied the drums by it. The two that would have fizzed over never went near each other, and the hauler left with everything before dark.',
+      'I sent my whole crew home with all their fingers. That’s a good day.'
+    ],
+    signoff: 'Magda Rusk'
+  },
+  {
+    id: 'unit07/q11-leftover',
+    questKey: 'unit07/q11-leftover',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'After the Reaction',
+    fromId: 'kettle-furnace',
+    fromName: 'Toma Grieg',
+    fromRole: 'Furnace hand',
+    subject: 'The rinse water is safe to let go',
+    body: [
+      'I was ready to open that drain because the water looked clear. Your numbers showed there was still copper in it, so we treated the tank again and tested it before letting any go.',
+      'My daughter fishes in that stream with her friends. Thank you for making me check.'
+    ],
+    signoff: 'Toma Grieg'
+  },
+  {
+    id: 'unit07/q10-formula',
+    questKey: 'unit07/q10-formula',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Finding a Formula',
+    fromId: 'kettle-loader',
+    fromName: 'Nils Corran',
+    fromRole: 'Ore loader',
+    subject: 'We know what the black dust is',
+    body: [
+      'Magda sent your result to the port office. That black dust is not from our mine, so they are checking whose ore was hauled in our carts during the takeover.',
+      'My cousin has a letter that says the dust came from someone else’s load. We framed it.'
+    ],
+    signoff: 'Nils Corran'
+  },
+  {
     id: 'unit07/q9-hsab',
     questKey: 'unit07/q9-hsab',
     worldId: 'unit07',

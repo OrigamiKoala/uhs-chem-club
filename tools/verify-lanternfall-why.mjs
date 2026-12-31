@@ -36,7 +36,7 @@ console.log('Lanternfall why pass\n');
 
 /* ------------------------------------------------ every named stage carries its close-up */
 const WANT = {
-  'q2-photon': { surface: [1, 3, 4, 5, 6, 7] },
+  'q2-photon': { surface: [1, 3, 4, 5, 6, 8] },
   'q3-lines': { inside: [2, 3, 6] },
   'q6-filling': { well: [1, 2, 5, 6], reach: [5] },
   'q7-pes': { ionize: [2, 4] },

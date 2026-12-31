@@ -10,7 +10,7 @@
  *   5  galvanic cell: wire alone dies quickly; test connectors to keep current flowing            -> salt bridge, ampere
  *   6  anode & cathode: identify which strip loses atoms (oxidation) and which gains (reduction) -> anode, cathode, galvanic cell
  *   7  salt bridge ion flow: which way negative ions move when anode & cathode swap sides
- *   8  cell notation: write Zn | Zn²⁺ || Cu²⁺ | Cu on the fixed rail                             -> cell notation
+ *   9  cell notation: write Zn | Zn²⁺ || Cu²⁺ | Cu on the fixed rail                             -> cell notation
  *
  * Every figure is computed by `engine/celldata.js`, `engine/celldata-q2-activity.js`, and `engine/celldata-galvanic.js`.
  * This quest pays no XP, writes no Submission, and never reaches Standings.
@@ -34,8 +34,10 @@ import { attachCloseUps } from '../../table/kits/cell-close.js';
 import { faceFixture } from '../../table/kits/cell-face.js';
 import { pairFixture } from '../../table/kits/cell-pair.js';
 import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { matterTable, tag } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\bdisplacement\b/i, introducedAt: 1 },
@@ -45,7 +47,7 @@ export const VOCABULARY = [
   { term: /\banodes?\b/i, introducedAt: 6 },
   { term: /\bcathodes?\b/i, introducedAt: 6 },
   { term: /\bgalvanic cells?\b/i, introducedAt: 6 },
-  { term: /\bcell notation\b/i, introducedAt: 8 }
+  { term: /\bcell notation\b/i, introducedAt: 9 }
 ];
 
 /** Built quests whose words this bench uses: oxidation and reduction from Bench 1. */
@@ -108,6 +110,15 @@ function dipLine(t, metals, stripId, ionId) {
   if (!res) return `The ${nm(stripId)} strip has not been dipped in the ${solutionOf(ionId)} yet.`;
   return res.coats.length ? `The ${nm(stripId)} strip got a ${dipWords(res)} coating in the ${solutionOf(ionId)}.` : `No coating formed on the ${nm(stripId)} strip in the ${solutionOf(ionId)}.`;
 }
+
+/** Stage 8: 0.10 mol of electrons moves 0.050 mol of a 2+ metal: 3.27 g of zinc, 3.175 g of copper. */
+const MASS_CARDS = [['a2', '−6.5 g'], ['a1', '−3.3 g'], ['z1', '0 g'], ['z2', '0 g'], ['c1', '+3.2 g'], ['c2', '+6.4 g']];
+export const MASSED = [
+  { id: 'zn', name: 'Zinc', long: 'Zinc electrode', g: -3.27, card: -3.3, before: [['Zn', 8, 's']], after: [['Zn^2+', 3, 'aq'], ['Zn', 5, 's']] },
+  { id: 'cu', name: 'Copper', long: 'Copper electrode', g: 3.175, card: 3.2, before: [['Cu^2+', 3, 'aq'], ['Cu', 5, 's']], after: [['Cu', 8, 's']] },
+  { id: 'pt', name: 'Platinum', long: 'Platinum electrode', g: 0, card: 0, before: [['Fe^3+', 3, 'aq'], ['Pt', 6, 's']], after: [['Fe^2+', 3, 'aq'], ['Pt', 6, 's']] },
+  { id: 'bat', name: 'Battery', long: 'Sealed battery', g: 0, card: 0, before: [['Zn', 5, 's'], ['Cu^2+', 3, 'aq']], after: [['Zn', 2, 's'], ['Cu', 3, 's'], ['Zn^2+', 3, 'aq']] }
+];
 
 /* ---------------------------------------------------------------- stages */
 
@@ -487,6 +498,52 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   {
+    id: 's8-mass', title: 'Gaining and Losing Mass',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'While a cell runs, metal atoms can leave one electrode as ions, and ions can settle on the other as metal. Work out the change in mass from the electrons that pass.',
+      parts: [
+        { title: 'Atoms Leave, Atoms Arrive', body: 'Zinc atoms leave the anode as $\\ce{Zn^{2+}}$, and $\\ce{Cu^{2+}}$ ions become atoms on the cathode. Each atom takes two electrons with it or needs two to arrive.' },
+        { title: 'Two More Cases', body: 'A platinum electrode only carries electrons to ions that stay dissolved, such as $\\ce{Fe^{3+}}$ becoming $\\ce{Fe^{2+}}$. A sealed battery keeps every atom inside its case.' }
+      ]
+    },
+    prompt: 'How does each mass change when 0.10 mol of electrons passes?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 114 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: MASS_CARDS.map(([id, w], i) => tag(id, w, { x: 18 + (i % 4) * 29, y: 93 + Math.floor(i / 4) * 14 })),
+      fixtures: [
+        traceFixture('scale', { x: 52, y: 36 }, {
+          title: 'Mass as electrons pass', dialLabel: 'Object', runLabel: 'Run the Cell', w: 98, h: 68, view: 34,
+          x: { min: 0, max: 0.1, step: 0.05, label: 'Electrons passed (mol)' }, y: { min: -8, max: 8, step: 4, label: 'Change in mass (g)' },
+          runs: MASSED.map(m => ({ name: m.name, tag: '', dots: true, pts: [[0, 0], [0.05, m.g / 2], [0.1, m.g]], before: m.before, after: m.after })),
+          gate: { slots: MASSED.map(m => m.id) }, gateMsg: 'Predict all four changes first, then run the cell.'
+        }),
+        plaqueFixture('data', 'Half-reactions', { x: 35, y: 78.5 }, ['$\\ce{Zn -> Zn^{2+} + 2e-}$, Zn: 65.4 g/mol', '$\\ce{Cu^{2+} + 2e- -> Cu}$, Cu: 63.5 g/mol'], { w: 62, h: 15 })
+      ],
+      zones: { slots: MASSED.map((m, i) => ({ id: m.id, label: m.long, at: { x: 126, y: 10 + i * 21 }, size: { w: 30, h: 12.6 } })) }
+    }),
+    hints: [
+      'For each metal, find how many moles of atoms go with 0.10 mol of electrons.',
+      'Ask whether atoms leave the object, settle on it, or do neither.',
+      'Two electrons go with each atom, so half as many moles of metal as moles of electrons change place.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (MASSED.some(m => !at(m.id))) return { ok: false, notYet: true, msg: 'Fill in all four changes.' };
+      if (!traceRead(t, 'scale').all) return { ok: false, notYet: true, msg: 'Run the cell for all four objects to test your answers.' };
+      const bad = MASSED.find(m => Number(t.pieces[at(m.id)].label.replace('−', '-').replace(' g', '')) !== m.card); if (!bad) return { ok: true };
+      return { ok: false, msg: `The graph for ${bad.name.toLowerCase()} ends at ${bad.g > 0 ? '+' : ''}${bad.g.toFixed(1)} g, not at ${t.pieces[at(bad.id)].label}.`.replace(' -', ' −').replace('+0.0', '0') };
+    },
+    reward: {
+      log: 'Zinc lost 3.3 g, copper gained 3.2 g, and platinum and the sealed battery stayed the same.',
+      title: 'Mass Follows the Atoms',
+      body: 'With $0.10\\text{ mol}$ of electrons, $0.050\\text{ mol}$ of zinc left and $0.050\\text{ mol}$ of copper arrived. Platinum only carried electrons, and no atoms could leave the sealed battery.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 9 */
+  {
     id: 's8-notation',
     title: 'Cell Notation',
     briefing: {
@@ -541,11 +598,11 @@ export const STAGES = [
 ];
 
 attachScenes(STAGES, {
-  skip: [0, 1, 3, 4, 5, 6],
-  demos: { 2: 'zn-in-cu', 7: 'running' },
+  skip: [0, 1, 3, 4, 5, 6, 7],
+  demos: { 2: 'zn-in-cu', 8: 'running' },
   own: {
     2: { rect: { x: 80, y: 72, w: 154, h: 60 } },
-    7: { rect: { x: 75, y: 60, w: 144, h: 30 } }
+    8: { rect: { x: 75, y: 60, w: 144, h: 30 } }
   }
 });
 
@@ -558,6 +615,8 @@ const dip = (metals, strip, ionId) => put(`s-${strip}`, seatOf(metals, ionId));
 const NOTE = notationChips('zn', 'cu');
 const railIds = want => want.map((_, i) => `k${i}`);
 
+const weighAll = [1, 2, 3, 4].flatMap(v => [{ setDial: { fixture: 'scale', dial: 'pick', value: v } }, { run: 'scale' }]);
+
 export const SOLUTIONS = [
   [dip(S1_METALS, 'zn', 'ag'), dip(S1_METALS, 'cu', 'ag'), dip(S1_METALS, 'ag', 'cu'), dial('dip', 'pick', S1_METALS.indexOf(S1_ANSWER) + 1)],
   [
@@ -569,6 +628,7 @@ export const SOLUTIONS = [
   [put('tube', 'slot:rig.link'), run('rig')],
   [run('rig'), put('znAnode', 'slot:ans')],
   [run('rig'), put('anode', 'slot:ans')],
+  [...[['a1', 'zn'], ['c1', 'cu'], ['z1', 'pt'], ['z2', 'bat']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), ...weighAll],
   railIds(NOTE).map((id, i) => put(id, `rail:${i}`))
 ];
 
@@ -580,6 +640,7 @@ export const MISSES = [
   [run('rig')],
   [run('rig'), put('cuAnode', 'slot:ans')],
   [run('rig'), put('cathode', 'slot:ans')],
+  [...[['a2', 'zn'], ['c2', 'cu'], ['z1', 'pt'], ['z2', 'bat']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), ...weighAll],
   [6, 1, 4, 3, 2, 5, 0].map((k, i) => put(`k${k}`, `rail:${i}`))
 ];
 

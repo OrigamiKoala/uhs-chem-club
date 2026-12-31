@@ -9,8 +9,8 @@
  *   3  TYPED: moles of AgCl that dissolve per liter      -> molar solubility (worked case in briefing + reward.math)
  *   4  PREDICT: AgCl or Ag2CrO4 holds more dissolved     -> the wrong model is on the table: "smaller Ksp, less soluble"
  *   5  TEST: read a beaker of each                       -> Ksp ranks solubility only between salts with the same ion ratio
- *   6  BaSO4 with a "Sulfate added" dial                 -> common-ion effect, precipitate
- *   7  three mixtures with Ksp on a plate (no Q gauge)   -> a precipitate forms only when Q is past Ksp
+ *   7  BaSO4 with a "Sulfate added" dial                 -> common-ion effect, precipitate
+ *   8  three mixtures with Ksp on a plate (no Q gauge)   -> a precipitate forms only when Q is past Ksp
  *
  * Every figure comes from `engine/eqdata.js` (`KSP`, `molarSolubility`, `dissolveState`, `settleMixture`). Ksp values are at 25 °C. Ideal
  * solution: concentrations stand for activities, no ion pairs, the volume does not change. pH and solubility (CED 8.11) is Verdigris's.
@@ -18,7 +18,7 @@
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
 
-import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
+import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { KSP, molarSolubility, dissolveState, solubilityWithCommon } from '../../engine/eqdata.js';
 import { pansTable, plaqueFixture, note, pieceIn, dialValue } from '../../table/kits/pans.js';
@@ -27,14 +27,16 @@ import { surfaceFixture } from '../../table/kits/pans-surface.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
-export const meta = { stageCount: 7 };
+import { matterTable } from '../../table/kits/matter.js';
+import { boxesFixture } from '../../table/kits/matter-trial.js';
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bsaturated\b/i, introducedAt: 1 },
   { term: /\bKsp\b|\bsolubility product\b/i, introducedAt: 2 },
   { term: /\bmolar solubility\b/i, introducedAt: 3 },
-  { term: /\bcommon.ion\b/i, introducedAt: 6 },
-  { term: /\bprecipitate\b/i, introducedAt: 6 }
+  { term: /\bcommon.ion\b/i, introducedAt: 7 },
+  { term: /\bprecipitate\b/i, introducedAt: 7 }
 ];
 
 export const BUILDS_ON = ['unit08/q1-both'];
@@ -64,11 +66,11 @@ const S3_ASK = 'AgCl';
 const S3_TOL = 0.05;
 // Stage 5: both beakers hold the same 1.5e-4 mol/L of salt, and the dots in both are drawn against the larger solubility.
 const S5_TOTAL = 1.5e-4;
-// Stage 6: BaSO4 with a dial adding 0, 0.05, or 0.10 mol/L sulfate.
+// Stage 7: BaSO4 with a dial adding 0, 0.05, or 0.10 mol/L sulfate.
 const S6_TOTAL = 3 * s0('BaSO4');
 const S6_LIST = [0, 0.05, 0.10];
 const S6_LABELS = ['none', '0.05 mol/L', '0.10 mol/L'];
-// Stage 7: three mixtures of Pb²⁺ and I⁻ after mixing, mol/L.
+// Stage 8: three mixtures of Pb²⁺ and I⁻ after mixing, mol/L.
 const S7_MIX = [
   { cat: 5.0e-3, an: 1.0e-3 },
   { cat: 2.0e-3, an: 4.0e-3 },
@@ -83,6 +85,9 @@ function typed(table, id) {
   const raw = String(table.entries?.[id] ?? '').trim().replace(/−/g, '-').replace(',', '.');
   return { raw, v: raw === '' ? NaN : Number(raw) };
 }
+
+/** Stage 6: 4s³ = 9.8 × 10⁻⁹, so s = 1.35 × 10⁻³ mol/L. */
+export const PBI2_S = Math.cbrt(KSP.PbI2.ksp / 4);
 
 /* ------------------------------------------------------------------ the stages */
 
@@ -356,6 +361,65 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   {
+    id: 's6-number',
+    title: 'One Ion and Two',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Lead(II) iodide gives one $\\ce{Pb^2+}$ ion and two $\\ce{I-}$ ions for every formula unit that dissolves. That changes how its solubility comes out of $K_{sp}$.',
+      parts: [
+        { title: 'Counting the Ions', body: 'If $s$ moles of $\\ce{PbI2}$ dissolve in a liter, the water gains $s$ moles of $\\ce{Pb^2+}$ but $2s$ moles of $\\ce{I-}$. The picture shows this for three formula units.' },
+        { title: 'Into the Expression', body: 'Put both concentrations into $K_{sp} = [\\ce{Pb^2+}][\\ce{I-}]^2$. The whole of $2s$ is squared, not only the $s$.' }
+      ],
+      worked: {
+        find: 'the molar solubility of $\\ce{CaF2}$, with $K_{sp} = 3.9 \\times 10^{-11}$',
+        key: [['s', 'molar solubility, in mol/L']],
+        steps: [
+          { tex: 'K_{sp} = [\\ce{Ca^2+}][\\ce{F-}]^2 = (\\hl{s})(\\hl{2s})^2 = \\hl{4s^3}', say: 'One calcium ion and two fluoride ions form for each unit that dissolves.' },
+          { tex: 's^3 = \\frac{\\hl{3.9 \\times 10^{-11}}}{\\hl{4}} = \\hl{9.75 \\times 10^{-12}}', say: 'Divide by 4.' },
+          { tex: 's = \\sqrt[3]{\\hl{9.75 \\times 10^{-12}}} = \\hl{2.1 \\times 10^{-4}\\text{ mol/L}}', say: 'Take the cube root.' }
+        ]
+      }
+    },
+    prompt: 'What is the molar solubility of $\\ce{PbI2}$, in mol/L?',
+    widget,
+    entry: { id: 's', label: 'Molar solubility', unit: 'mol/L' },
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 132, h: 66 }, recorder: { at: { x: 129, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [
+        boxesFixture('look', { x: 66, y: 22 }, [{ name: 'Three units, solid', parts: [['PbI2', 3, 's']] }, { name: 'The same three, dissolved', parts: [['Pb^2+', 3, 'aq'], ['I^-', 6, 'aq']] }], { w: 126, h: 40, title: '' }),
+        plaqueFixture('eq', 'Lead(II) iodide', { x: 66, y: 54 }, ['$\\ce{PbI2(s) <=> Pb^2+(aq) + 2 I-(aq)}$', '$K_{sp} = 9.8 \\times 10^{-9}$'], { w: 80, h: 18 })
+      ],
+      zones: {}
+    }),
+    hints: [
+      'Count how many of each ion form when one unit dissolves.',
+      'Write both ion concentrations using $s$, then put them into $K_{sp}$.',
+      'Once $K_{sp}$ is written with $s$ alone, solve for $s$.'
+    ],
+    check(state) {
+      const v = entryNumber(state.table, 's');
+      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the solubility in mol/L.' };
+      if (Math.abs(v - PBI2_S) <= 0.00006) return { ok: true };
+      return { ok: false, msg: `If ${sci(v)} mol/L dissolved, $\\ce{Pb^2+}$ would be ${sci(v)} mol/L and $\\ce{I-}$ would be ${sci(2 * v)} mol/L, so $[\\ce{Pb^2+}][\\ce{I-}]^2$ would be ${sci(4 * v ** 3)}.` };
+    },
+    reward: {
+      log: '$1.3 \\times 10^{-3}$ mol of $\\ce{PbI2}$ dissolves in each liter.',
+      title: 'Two Ions, Squared',
+      body: 'Each unit gave one $\\ce{Pb^2+}$ and two $\\ce{I-}$, so $K_{sp} = 4s^3$. That makes $s$ about $1.3 \\times 10^{-3}\\text{ mol/L}$.',
+      math: {
+        find: 'the molar solubility $s$ of $\\ce{PbI2}$',
+        key: [['s', 'molar solubility, in mol/L']],
+        steps: [
+          { tex: 'K_{sp} = (\\hl{s})(\\hl{2s})^2 = \\hl{4s^3}', say: 'One lead ion and two iodide ions form for each unit.' },
+          { tex: 's^3 = \\frac{\\hl{9.8 \\times 10^{-9}}}{\\hl{4}} = \\hl{2.45 \\times 10^{-9}}', say: 'Divide $K_{sp}$ by 4.' },
+          { tex: 's = \\sqrt[3]{\\hl{2.45 \\times 10^{-9}}} = \\hl{1.3 \\times 10^{-3}\\text{ mol/L}}', say: 'Take the cube root.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
     id: 's6-common',
     title: 'A Common Ion',
     choice: { slot: 'ans', options: ['more', 'solid', 'same'] },
@@ -412,7 +476,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const jar = (i, x) => beakerFixture(`m${i + 1}`, { x, y: 19 }, {
       salt: 'PbI2', total: 0, cat0: S7_MIX[i].cat, an0: S7_MIX[i].an, gauge: false, tallies: false, compact: true, w: 44, title: `Mix ${i + 1}`
@@ -423,12 +487,12 @@ export const STAGES = [
       title: 'Mixing Two Solutions',
       briefing: {
         speaker: 'Vess',
-        body: 'In Stage 6, extra sulfate raised $Q$ above $K_{sp}$ and formed a precipitate. Use the same $Q$-against-$K_{sp}$ test with the calculator to find which $\\ce{PbI2}$ mixture forms a precipitate.',
+        body: 'In Stage 7, extra sulfate raised $Q$ above $K_{sp}$ and formed a precipitate. Use the same $Q$-against-$K_{sp}$ test with the calculator to find which $\\ce{PbI2}$ mixture forms a precipitate.',
         parts: [
           {
             title: 'From Common Ion to $Q$',
             see: 'common-ion-shift',
-            body: 'In Stage 6, adding sulfate pushed the ion product $Q$ above $K_{sp}$, so solid precipitated until $Q$ returned to $K_{sp}$. Whenever $Q > K_{sp}$, a precipitate forms.'
+            body: 'In Stage 7, adding sulfate pushed the ion product $Q$ above $K_{sp}$, so solid precipitated until $Q$ returned to $K_{sp}$. Whenever $Q > K_{sp}$, a precipitate forms.'
           },
           {
             title: 'Checking Three Mixtures',
@@ -499,6 +563,7 @@ export const SOLUTIONS = [
   [{ type: { entry: 's', value: '1.3e-5' } }],
   [put('ag2', 'slot:guess')],
   [dial('pick', 'value', 2)],
+  [{ type: { entry: 's', value: '0.00135' } }],
   [dial('b', 'c', 3), put('solid', 'slot:ans')],
   [dial('pick', 'value', 2)]
 ];
@@ -509,6 +574,7 @@ export const MISSES = [
   [{ type: { entry: 's', value: '1.8e-10' } }],
   [],
   [dial('pick', 'value', 1)],
+  [{ type: { entry: 's', value: '0.0021' } }],
   [dial('b', 'c', 3), put('more', 'slot:ans')],
   [dial('pick', 'value', 1)]
 ];

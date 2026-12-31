@@ -70,15 +70,15 @@ export async function checkVerdigrisQ6({ ok, fail }) {
   const without = (i, last) => [...Q.SOLUTIONS[i].slice(0, -1), last];
   const pick = id => ({ place: { piece: id, to: 'slot:pick' } });
   const typed = (entry, value) => ({ type: { entry, value } });
-  const LEAKS = { 2: /weak base|conjugate|acetate/i, 3: /equals|the same as/i, 4: /steep|loosely|tightly/i, 5: /polyprotic|gives up two/i, 6: /ammonium|NH4/i, 7: /half|equivalence/i };
+  const LEAKS = { 2: /weak base|conjugate|acetate/i, 3: /equals|the same as/i, 6: /steep|loosely|tightly/i, 7: /polyprotic|gives up two/i, 8: /ammonium|NH4/i, 9: /half|equivalence/i };
   const slips = {
     0: ['12', '20', '30'].map(x => without(0, typed('v', x))),
     2: ['p-below', 'p-seven'].map(x => without(2, pick(x))),
     3: ['p-eq', 'p-seven'].map(x => without(3, pick(x))),
-    4: ['methylOrange', 'methylRed', 'bromothymol'].map(x => without(4, { place: { piece: `c-${x}`, to: 'slot:dye' } })),
-    5: ['p-one', 'p-three'].map(x => without(5, pick(x))),
-    6: ['p-above', 'p-seven'].map(x => without(6, pick(x))),
-    7: ['5.16', '3.13', '7.4e-4', '1e-9', '7e-5'].map(x => without(7, typed('ka', x)))
+    6: ['methylOrange', 'methylRed', 'bromothymol'].map(x => without(6, { place: { piece: `c-${x}`, to: 'slot:dye' } })),
+    7: ['p-one', 'p-three'].map(x => without(7, pick(x))),
+    8: ['p-above', 'p-seven'].map(x => without(8, pick(x))),
+    9: ['5.16', '3.13', '7.4e-4', '1e-9', '7e-5'].map(x => without(9, typed('ka', x)))
   };
   for (const [i, scripts] of Object.entries(slips)) for (const s of scripts) {
     const r = run(Number(i), s); const what = JSON.stringify(s.at(-1));
@@ -86,15 +86,15 @@ export async function checkVerdigrisQ6({ ok, fail }) {
     else if (!r.msg || r.msg.length < 20) no(`stage ${Number(i) + 1} refuses ${what} without a reason`);
     else if (LEAKS[i]?.test(r.msg)) no(`stage ${Number(i) + 1}: a refusal carries the rule: "${r.msg}"`);
   }
-  for (const x of ['7.0e-6', '6.9e-6', '6.3e-6', '7.5e-6']) holds(run(7, without(7, typed('ka', x))).ok, `stage 8 refused ${x}`);
-  near(Math.pow(10, -pH(C.UNKNOWN_WEAK, 10)), 6.99e-6, 0.05e-6, 'stage 8 half way reading gives Ka');
+  for (const x of ['7.0e-6', '6.9e-6', '6.3e-6', '7.5e-6']) holds(run(9, without(9, typed('ka', x))).ok, `stage 10 refused ${x}`);
+  near(Math.pow(10, -pH(C.UNKNOWN_WEAK, 10)), 6.99e-6, 0.05e-6, 'stage 10 half way reading gives Ka');
   ok('q6-titrate stages: every solution passes, every slip is refused for a reason that leaves the rule to the player');
 
   /* ---- rewards and story print what was worked out ---- */
   const body = i => Q.STAGES[i].reward.body;
   holds(/25\.0 mL/.test(body(0)) && /25\.0 mL/.test(body(2)) && /8\.72/.test(body(2)), 'stage 1 or 3 reward misses 25.0 mL or 8.72');
-  holds(/4\.75/.test(body(3)) && /3\.75/.test(body(3)) && /30\.0 mL/.test(body(4)), 'stage 4 or 5 reward misses 4.75, 3.75 or 30.0');
-  holds(/10\.0 mL/.test(body(5)) && /20\.0 mL/.test(body(5)) && /5\.28/.test(body(6)), 'stage 6 or 7 reward misses 10.0, 20.0 or 5.28');
+  holds(/4\.75/.test(body(3)) && /3\.75/.test(body(3)) && /30\.0 mL/.test(body(6)), 'stage 4 or 7 reward misses 4.75, 3.75 or 30.0');
+  holds(/10\.0 mL/.test(body(7)) && /20\.0 mL/.test(body(7)) && /5\.28/.test(body(8)), 'stage 8 or 9 reward misses 10.0, 20.0 or 5.28');
   const story = QUEST_STORY['unit09/q6-titrate'];
   holds(/8\.72/.test(story.beats[1].say), 'Vess does not give the 8.72 the bench read');
   const { stub } = await import('./ui-stub.mjs');

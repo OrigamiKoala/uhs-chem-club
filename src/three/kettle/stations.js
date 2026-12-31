@@ -1,8 +1,8 @@
 /**
- * kettle/stations.js — The eight hosts: the working machinery of each bay of the works, and the bench built into it.
+ * kettle/stations.js — The ten hosts: the working machinery of each bay of the works, and the bench built into it.
  *
  * A bench on Kettle is not a bench on a plain. It stands in one room of the ironworks (`works-plan.js`): the stores, the
- * scale bay, the control cabin, the sump cellar, the charge bank, the pickling bay, the tapping pit, the refining bay.
+ * scale bay, the control cabin, the sump cellar, the charge bank, the tapping pit, the pickling hall, the filter house, the laboratory, the refining bay.
  * The ROOM (its floor, walls and roof) is the building's (`works.js`). The HOST is what the works put in that room, and
  * its bench, as ONE object: so the overlap rule (which exempts a body's own parts) lets the bench be bolted to the thing
  * it belongs to, and the bay contract (`bench-bay.js`) keeps the volume the plate, the instrument, the screens and the
@@ -28,170 +28,11 @@
  */
 
 import * as THREE from 'three';
-import { buildBayBench } from '../bench-bay.js';
-import { HOST_PLAN, hostExtent } from './host-plan.js';
-import { ROOMS } from './works-plan.js';
-import { kitFor } from './kit.js';
-import { gearFor, TINT } from './gear.js';
+import { TINT } from './gear.js';
+import { start, finish, tank, drum, vessel, rack, bottle, carboy } from './bay-parts.js';
+import { buildAcidStand, buildFilterHouse, buildLaboratory } from './chemists.js';
 
-/* ----------------------------------------------------------------- the bench */
-
-/** The bench: the shared bay bench in the host's skin, dressed in the works' cast iron, its cased instrument for `kind`. */
-export function buildKtBench(ctx, { kind = 'heap', plate = 'KET-01', skin = 'shelf' } = {}) {
-  const M = ctx.M;
-  const mesh = (geo, mat, x, y, z, rot = null) => {
-    const m = new THREE.Mesh(ctx.own(geo), mat);
-    m.position.set(x, y, z);
-    if (rot) m.rotation.set(...rot);
-    return m;
-  };
-  return buildBayBench(ctx, {
-    skin, plate,
-    // The same dress the foundry room gave the table: cast-iron plate, blackened rims, firebrick trays.
-    mats: { top: M.castIron, dark: M.darkIron, tray: M.firebrick },
-    tagStyle: { fg: '#1e1a14', bg: '#d8c9a2' },
-    dormant(dormant, { height }) {
-      const y0 = height + 0.045;
-      const add = (...a) => dormant.add(mesh(...a));
-      const housing = mesh(new THREE.BoxGeometry(1.2, 0.62, 0.46), M.case, -0.35, height + 0.355, -0.2);
-      housing.castShadow = housing.receiveShadow = ctx.t4;
-      dormant.add(housing);
-      add(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 22), M.brass, -0.62, height + 0.42, 0.05, [Math.PI / 2, 0, 0]);
-      add(new THREE.CircleGeometry(0.13, 22), M.glassDark, -0.62, height + 0.42, 0.072);
-      if (kind === 'heap') {                  // three little heaps of ore on a tray
-        add(new THREE.BoxGeometry(1.1, 0.04, 0.36), M.firebrick, 0.62, y0 + 0.02, 0.12);
-        [M.ore, M.oreB, M.paint2].forEach((m, i) => add(new THREE.ConeGeometry(0.11, 0.16, 12), m, 0.34 + i * 0.28, y0 + 0.12, 0.12));
-      } else if (kind === 'cards') {          // a stack of ion discs
-        for (let k = 0; k < 4; k++) add(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 18), k % 2 ? M.paint2 : M.paintYellow, 0.5 + (k % 2) * 0.3, y0 + 0.02 + (k >> 1) * 0.035, 0.12);
-      } else if (kind === 'pot') {            // a lidded pot on a small balance
-        add(new THREE.BoxGeometry(0.6, 0.06, 0.4), M.caseDark, 0.55, y0 + 0.03, 0.12);
-        add(new THREE.CylinderGeometry(0.17, 0.17, 0.3, 20), M.darkIron, 0.55, y0 + 0.21, 0.12);
-        add(new THREE.CylinderGeometry(0.18, 0.18, 0.04, 20), M.brass, 0.55, y0 + 0.38, 0.12);
-      } else if (kind === 'board') {          // a card board on a stand
-        add(new THREE.BoxGeometry(0.7, 0.4, 0.04), M.caseDark, 0.6, y0 + 0.24, 0.04, [-0.3, 0, 0]);
-        for (let k = 0; k < 3; k++) add(new THREE.BoxGeometry(0.16, 0.08, 0.02), k % 2 ? M.paint2 : M.paintYellow, 0.4 + k * 0.2, y0 + 0.28, 0.07, [-0.3, 0, 0]);
-      } else if (kind === 'ionic') {          // a beaker between two electrodes
-        add(new THREE.CylinderGeometry(0.16, 0.14, 0.3, 20), M.glass, 0.55, y0 + 0.15, 0.12);
-        for (const x of [0.46, 0.64]) add(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), M.copper, x, y0 + 0.24, 0.12);
-      } else if (kind === 'burette') {        // a burette on a stand over a flask
-        add(new THREE.CylinderGeometry(0.014, 0.014, 0.62, 8), M.caseDark, 0.78, y0 + 0.31, 0.04);
-        add(new THREE.CylinderGeometry(0.02, 0.02, 0.4, 10), M.glass, 0.55, y0 + 0.46, 0.04);
-        add(new THREE.CylinderGeometry(0.1, 0.16, 0.2, 18), M.glass, 0.55, y0 + 0.1, 0.04);
-      } else {                                // gas tests: a splint holder and a tube rack
-        add(new THREE.BoxGeometry(0.5, 0.04, 0.2), M.caseDark, 0.6, y0 + 0.02, 0.12);
-        for (let k = 0; k < 3; k++) add(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 10), M.glass, 0.44 + k * 0.16, y0 + 0.15, 0.12);
-      }
-    }
-  });
-}
-
-/* --------------------------------------------------------------- start and finish */
-
-/** A host's lamps: bright enough to read the room and crew clearly at zero extra light cost. */
-const BAY_LAMP = { intensity: 28, distance: 22 };
-
-function start(w, siteId, name) {
-  const k = kitFor(w);
-  const G = gearFor(w, k);
-  const plan = HOST_PLAN[siteId];
-  const g = new THREE.Group();
-  g.name = name;
-  const bench = buildKtBench(w.ctx, { kind: plan.kind, plate: plan.plate, skin: plan.skin });
-  g.add(bench.group);
-  const [x0, x1, z0, z1] = hostExtent(plan);
-  const spec = ROOMS.find(r => r.id === plan.room);
-  const room = { x0, x1, z0, z1, top: spec.top - spec.floor.y0 };
-  const colliders = [{ lx: 0, lz: 0, hw: 2.4, hd: 0.65 }];
-  /** Hang a lamp from the room's roof at (x, z), `y` over the floor. */
-  const hang = (x, z, y = Math.min(3.6, room.top - 0.9), opts = BAY_LAMP) => k.pendant(g, x, y, z, room.top, opts);
-  /** A body's footprint for the walk: a box by its centre and half sizes. */
-  const solid = (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd });
-  const round = (lx, lz, r) => colliders.push({ lx, lz, r });
-  return { k, G, M: w.M, g, bench, colliders, room, hang, solid, round };
-}
-
-/** The lamp over the plate, and the host handed back. */
-const finish = (h) => {
-  h.hang(0, -0.3, Math.min(3.5, h.room.top - 0.8));
-  return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders };
-};
-
-/* ------------------------------------------------------------------------ shared pieces */
-
-/** An open tank standing on the floor: four walls under a rolled rim, stiffened down their length, and the liquid lying level in it. */
-function tank(h, x0, x1, z0, z1, { rim = 1.05, wall = 0.25, mat, liquid, level = 0.8 } = {}) {
-  const { k, G, g, M } = h;
-  const L = x1 - x0, xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, lined = mat === M.concrete;
-  k.box(g, [L, rim, wall], mat, [xc, rim / 2, z0 + wall / 2]);
-  k.box(g, [L, rim, wall], mat, [xc, rim / 2, z1 - wall / 2]);
-  for (const x of [x0 + wall / 2, x1 - wall / 2]) k.box(g, [wall, rim, z1 - z0 - wall * 2], mat, [x, rim / 2, zc]);
-  k.box(g, [L - wall * 2, 0.06, z1 - z0 - wall * 2], liquid, [xc, level, zc], null, false);
-  // The rim: a steel angle on a concrete tank, a rolled channel on a steel one; the front face braced every metre and a quarter.
-  for (const z of [z0 + wall / 2, z1 - wall / 2]) k.box(g, [L + 0.04, 0.07, wall + 0.05], M.darkSteel, [xc, rim + 0.02, z]);
-  for (const x of [x0 + wall / 2, x1 - wall / 2]) k.box(g, [wall + 0.05, 0.07, z1 - z0], M.darkSteel, [x, rim + 0.02, zc]);
-  const n = Math.max(2, Math.round(L / 1.25));
-  for (let i = 0; i <= n; i++) k.box(g, [lined ? 0.18 : 0.08, rim - 0.06, 0.07], lined ? M.concrete : M.darkSteel, [x0 + 0.1 + (L - 0.2) * (i / n), rim / 2 - 0.02, z1 + 0.035]);
-  if (!lined) for (const y of [0.3, 0.68]) k.box(g, [L, 0.06, 0.05], M.darkSteel, [xc, y, z1 + 0.025], null, false);
-  // The drain cock at its foot, and what it has let go down the front.
-  G.run(g, [[x1 - 0.7, 0.22, z1], [x1 - 0.7, 0.22, z1 + 0.26]], 0.05, M.rusted);
-  G.wheel(g, x1 - 0.7, 0.42, z1 + 0.16, 0.09, 'y');
-  h.solid(xc, zc, L / 2, (z1 - z0) / 2);
-}
-
-/** A drum standing on its end. */
-const drum = (h, x, z, tint = TINT.bare, y = 0) => h.G.piece(h.g, 'drum', x, y, z, { tint, ry: x * 5 + z * 3 });
-
-/** A riveted vessel on four legs: a shell between its flanged ends, a dished top with a manhole, a cone to its outlet, a gauge glass up its side. */
-function vessel(h, x, z, { r = 1.2, y0 = 1.0, body = 2.0, mat, legs = true, cone = 0.8 } = {}) {
-  const { k, G, g, M } = h;
-  const y1 = y0 + body, shell = mat === M.rusted ? M.rusted : M.shell;
-  G.lathe(g, [[0.14, y0 - cone], [r, y0], [r, y1], [r * 0.96, y1 + 0.1], [r * 0.8, y1 + 0.22], [r * 0.5, y1 + 0.31], [r * 0.24, y1 + 0.34], [0.001, y1 + 0.35]], shell, x, 0, z);
-  for (const y of [y0, y1]) { k.cyl(g, [r + 0.07, r + 0.07, 0.05, 28], M.darkSteel, [x, y, z], null, false); G.bolts(g, x, y + 0.02, z, r + 0.04, 20); }
-  k.cyl(g, [r + 0.02, r + 0.02, 0.09, 28], M.darkSteel, [x, (y0 + y1) / 2, z], null, false);
-  k.cyl(g, [0.26, 0.26, 0.14, 18], M.darkSteel, [x + r * 0.42, y1 + 0.33, z]);
-  G.bolts(g, x + r * 0.42, y1 + 0.4, z, 0.2, 8);
-  G.run(g, [[x - r * 0.35, y1 + 0.2, z], [x - r * 0.35, y1 + 0.75, z], [x - r - 0.25, y1 + 0.75, z], [x - r - 0.25, y1 + 0.2, z]], 0.055, M.rusted);
-  k.strut(g, [x, y0 - cone + 0.02, z], [x, y0 - cone - 0.16, z], 0.13, M.rusted, 12);
-  G.wheel(g, x, y0 - cone - 0.02, z + 0.36, 0.13, 'z');
-  // The gauge glass on the side the player sees.
-  const gx = x - r * 0.38, gz = z + Math.sqrt(1 - 0.38 ** 2) * r;
-  k.cyl(g, [0.02, 0.02, body * 0.62, 8], M.glass, [gx, (y0 + y1) / 2, gz + 0.09], null, false);
-  for (const s of [-1, 1]) k.box(g, [0.07, 0.07, 0.12], M.brass, [gx, (y0 + y1) / 2 + s * body * 0.32, gz + 0.05], null, false);
-  G.gauge(g, x + r * 0.3, y0 + body * 0.72, z + Math.sqrt(1 - 0.09) * r + 0.03, [0.3, 1]);
-  if (legs) for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-    k.post(g, x + dx * r * 0.72, z + dz * r * 0.72, y0 + 0.2, 0.12);
-    k.bar(g, [x + dx * r * 0.72, 0.35, z + dz * r * 0.72], [x + dx * r * 0.72 * 0.1, y0 * 0.72, z + dz * r * 0.72], 0.05, M.darkSteel);
-  }
-  h.round(x, z, r + 0.05);
-}
-
-/** A steel rack against a wall: uprights cross-braced at the back, lipped shelves, and whatever `load(x, y, z, i, j)` puts on each shelf bay. */
-function rack(h, x0, x1, z, { depth = 0.7, top = 4.0, shelves = [0.5, 1.5, 2.5, 3.4], bay = 1.8, load = null } = {}) {
-  const { k, g, M } = h;
-  const n = Math.max(1, Math.round((x1 - x0) / bay));
-  const step = (x1 - x0) / n;
-  for (let i = 0; i <= n; i++) for (const dz of [-depth / 2 + 0.04, depth / 2 - 0.04]) {
-    k.box(g, [0.06, top, 0.008], M.steel, [x0 + i * step, top / 2, z + dz]);
-    k.box(g, [0.008, top, 0.06], M.steel, [x0 + i * step - 0.026, top / 2, z + dz * 0.92]);
-    k.box(g, [0.13, 0.012, 0.13], M.steel, [x0 + i * step, 0.006, z + dz], null, false);
-  }
-  for (let i = 0; i < n; i += 3) for (const s of [0, 1]) k.bar(g, [x0 + (i + s) * step, 0.2, z - depth / 2 + 0.02], [x0 + (i + 1 - s) * step, top - 0.2, z - depth / 2 + 0.02], 0.025, M.steel);
-  shelves.forEach((y, j) => {
-    k.box(g, [x1 - x0, 0.02, depth], M.steel, [(x0 + x1) / 2, y, z]);
-    k.box(g, [x1 - x0, 0.07, 0.012], M.rusted, [(x0 + x1) / 2, y - 0.012, z + depth / 2]);
-    if (load) for (let i = 0; i < n; i++) load(x0 + (i + 0.5) * step, y + 0.012, z, i, j);
-  });
-  h.solid((x0 + x1) / 2, z, (x1 - x0) / 2, depth / 2);
-}
-
-/** A carboy of dark glass in its slatted basket. */
-function carboy(h, x, y, z, s = 1) {
-  const { k, G, g, M } = h;
-  G.lathe(g, [[0.17 * s, 0.03], [0.24 * s, 0.06], [0.26 * s, 0.2 * s], [0.25 * s, 0.34 * s], [0.18 * s, 0.46 * s], [0.07 * s, 0.53 * s], [0.055 * s, 0.6 * s], [0.07 * s, 0.61 * s], [0.07 * s, 0.64 * s], [0.03 * s, 0.645 * s]], M.glassDark, x, y, z, 18);
-  k.cyl(g, [0.045 * s, 0.04 * s, 0.06 * s, 10], M.timber, [x, y + 0.66 * s, z], null, false);
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.box(g, [0.075 * s, 0.4 * s, 0.014], M.timber, [x + Math.sin(a) * 0.285 * s, y + 0.2 * s, z + Math.cos(a) * 0.285 * s], [0, a, 0], false); }
-  for (const dy of [0.08, 0.32]) { const m = G.mesh(g, new THREE.TorusGeometry(0.296 * s, 0.009, 5, 20), M.rusted, x, y + dy * s, z, false); m.rotation.x = Math.PI / 2; }
-}
+export { buildKtBench } from './bay-parts.js';
 
 /* ------------------------------------------------------------------------ 1 */
 
@@ -491,67 +332,6 @@ export function buildChargeBank(w) {
   return finish(h);
 }
 
-/* ------------------------------------------------------------------------ 6 */
-
-/**
- * THE PICKLING BAY. Scale is taken off the iron in acid here: the long acid tank and the rinse tank against the wall
- * behind the plate, a gantry over them carrying the burettes that dose the bath, the hoist and its basket, the fume
- * risers, the carboys the acid comes in and the rack the pickled plates dry on.
- */
-export function buildPicklingBay(w) {
-  const h = start(w, 'site-7', 'pickling-bay');
-  const { k, G, M, g, room } = h;
-  const z0 = room.z0 + 0.1, z1 = -2.75;
-  tank(h, -8.0, 2.6, z0, z1, { mat: M.paintYellow, liquid: M.acid, rim: 1.1, level: 0.86 });
-  tank(h, 3.6, 10.0, z0, z1, { mat: M.concrete, liquid: M.pool, rim: 1.1, level: 0.86 });
-  const zc = (z0 + z1) / 2;
-  // The gantry: four posts, two runway beams, a cross beam the burettes hang from.
-  for (const x of [-8.3, 10.3]) for (const z of [z0 + 0.25, -2.35]) { k.post(g, x, z, 4.5, 0.2); h.round(x, z, 0.22); }
-  for (const z of [z0 + 0.25, -2.35]) k.beam(g, [-8.4, 4.6, z], [10.4, 4.6, z], { d: 0.3, f: 0.2 });
-  k.box(g, [0.2, 0.2, z1 - z0], M.steel, [-2.6, 4.5, zc]);
-  for (const x of [-4.6, -2.6, -0.6]) {                                               // three burettes over the acid
-    k.cyl(g, [0.045, 0.045, 2.3, 12], M.glass, [x, 3.15, zc], null, false);
-    k.box(g, [0.14, 0.14, 0.14], M.brass, [x, 1.95, zc]);
-    k.box(g, [0.18, 0.4, 0.18], M.caseDark, [x, 4.25, zc]);
-    k.box(g, [0.06, 0.06, 0.3], M.steel, [x, 4.45, zc], null, false);
-  }
-  k.box(g, [0.8, 0.5, 0.6], M.rusted, [6.8, 4.25, zc]);                               // the hoist's crab, its chain and basket
-  k.strut(g, [6.8, 4.0, zc], [6.8, 2.3, zc], 0.025, M.darkSteel, 5);
-  k.box(g, [1.2, 0.5, 0.9], M.mesh, [6.8, 2.05, zc], null, false);
-  for (const dx of [-0.6, 0.6]) for (const dz of [-0.45, 0.45]) k.box(g, [0.04, 0.5, 0.04], M.darkSteel, [6.8 + dx, 2.05, zc + dz], null, false);
-  // The fume risers either side of the plate, up through the roof.
-  for (const x of [-6.9, 7.0]) {
-    k.box(g, [1.0, room.top - 0.1, 0.7], M.clad, [x, (room.top - 0.1) / 2 + 0.05, -2.3]);
-    k.box(g, [1.1, 0.5, 0.8], M.darkSteel, [x, 1.3, -2.3], null, false);
-    h.solid(x, -2.3, 0.55, 0.4);
-  }
-  // The carboys the acid comes in, in their baskets, on a rack along the left wall.
-  const lx = room.x0 + 0.5;
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) {
-    const z = 1.2 + i * 1.0;
-    if ((i + j) % 5 === 4) continue;
-    k.cyl(g, [0.3, 0.26, 0.5, 14], M.timber, [lx, 0.35 + j * 1.0, z]);
-    k.cyl(g, [0.2, 0.25, 0.4, 12], M.glassDark, [lx, 0.72 + j * 1.0, z]);
-  }
-  for (const z of [0.6, 3.7, 6.8]) for (const dx of [-0.35, 0.35]) k.box(g, [0.06, 2.0, 0.06], M.darkSteel, [lx + dx, 1.0, z]);
-  k.box(g, [0.8, 0.05, 6.4], M.steel, [lx, 1.05, 3.7]);
-  k.box(g, [0.8, 0.05, 6.4], M.steel, [lx, 0.06, 3.7]);
-  h.solid(lx, 3.7, 0.45, 3.3);
-  // The drying rack, plates on edge; and the soda bin for spills.
-  k.box(g, [2.6, 0.1, 1.0], M.darkSteel, [5.2, 0.3, 10.6]);
-  for (const dx of [-1.25, 1.25]) k.box(g, [0.08, 2.0, 0.9], M.darkSteel, [5.2 + dx, 1.0, 10.6]);
-  k.box(g, [2.6, 0.08, 0.08], M.darkSteel, [5.2, 2.0, 10.6]);
-  for (let i = 0; i < 9; i++) k.box(g, [0.04, 1.4 + (i % 3) * 0.12, 0.8], i % 4 ? M.ingot : M.steel, [4.2 + i * 0.25, 1.05 + (i % 3) * 0.06, 10.6], [0, 0, 0.06]);
-  h.solid(5.2, 10.6, 1.35, 0.55);
-  k.box(g, [2.0, 1.8, 1.4], M.timber, [-6.2, 0.9, 10.8]);
-  k.box(g, [2.1, 0.08, 1.5], M.darkSteel, [-6.2, 1.84, 10.8], [0.12, 0, 0]);
-  G.heap(g, 0.6, 0.3, M.sand, -4.7, 0, 10.9, { lumps: 0 });
-  h.solid(-6.2, 10.8, 1.05, 0.75);
-  h.hang(-4, 1.6, 4.4);
-  h.hang(6.5, 4.8, 4.4);
-  return finish(h);
-}
-
 /* ------------------------------------------------------------------------ 7 */
 
 /**
@@ -688,5 +468,8 @@ export const HOST_BUILDERS = {
   'site-5': buildSumpCellar,
   'site-6': buildChargeBank,
   'site-8': buildTappingPit,
+  'site-7': buildAcidStand,
+  'site-11': buildFilterHouse,
+  'site-10': buildLaboratory,
   'site-9': buildRefiningBay
 };

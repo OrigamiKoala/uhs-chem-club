@@ -31,7 +31,6 @@ import {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { installDomShim } = await import('./lib/dom-shim.mjs');
 installDomShim({ tier: 'T4' });
-const { undissolved } = await import('../src/three/dissolve.js');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/mirrowen.json'), 'utf8'));
 
 let failures = 0;
@@ -89,7 +88,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit06-states-of-matter.
 const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([^"']+)["']/g)].map(m => ({ id: m[1], title: m[2] }));
 {
   const questIds = chartQuests.map(q => q.id);
-  check(questIds.length === 7, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not seven`);
+  check(questIds.length === 8, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not eight`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = questIds.filter(q => !siteQuests.includes(q));
   check(missing.length === 0, 'every unit06 bench has a site on the ground', `quests with no site: ${missing.join(', ')}`);
@@ -109,8 +108,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([
     if (!words.some(w => title.has(w))) off.push(`${s.id} reads "${s.label}", which shares no word with "${q?.title}"`);
   }
   check(off.length === 0, 'every site label names its bench by what it teaches', off.join('\n         '));
-  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'evaporator-flat'];
-  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the seven hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store and evaporator flat', 'a site names the wrong host');
+  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'water-laboratory', 'evaporator-flat'];
+  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the eight hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store, water laboratory and evaporator flat', 'a site names the wrong host');
   const stages = world.sites.map(s => s.stage);
   check(new Set(stages).size === stages.length, 'site stage numbers are unique', 'two sites claim the same stage number');
   const bad = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
@@ -324,7 +323,6 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([
     {
       const lit = new Set();
       const noDepth = new Set();
-      undissolved(); // what stands half there wears a twin of its material (dissolve.js)
       built.scene.traverse(o => {
         if (!o.isMesh || o === built.sky) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {

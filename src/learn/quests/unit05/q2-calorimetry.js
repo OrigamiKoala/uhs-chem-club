@@ -3,12 +3,16 @@
  *
  * The sampling shelf at the hot spring's edge, on the heat kit (`table/kits/heat.js`). The lidded cup with a weighed bath. The player gives
  * a bath a known amount of energy and watches how far the thermometer climbs, then runs the sum backwards: from a thermometer rise to a
- * metal's name, to the joules a reaction gave out. Four stages and ONE click: the belief that the same heat warms everything alike.
+ * metal's name, to the joules a reaction gave out. Ten stages and ONE click: the belief that the same heat warms everything alike.
  *
  *   1  PREDICT: the same heat in 100 g of jacket water and 100 g of iron pipe: which warms more?
  *   2  TEST: set the iron's heater so the iron rises as far as the water       -> specific heat capacity, q = m c ΔT
- *   3  a hot fitting dropped in a bath: which metal is it?                    -> (the bath's gain is the metal's loss)
- *   4  a reaction in a weighed bath: the joules it gave out                   -> calorimeter
+ *   3  scale one bath's heat to another, and 4 the same as a formula          -> q = m c ΔT
+ *   5  a reaction in a weighed bath: the joules it gave out                   -> calorimeter
+ *   6  a reading every 30 s: when had the reaction finished?                  -> ΔT needs the final temperature
+ *   7  PREDICT AND TEST five mistakes: heat per mole too large or too small?  -> which way the mistake moves ΔT
+ *   8  a hot fitting dropped in a bath: which metal is it?                    -> (the bath's gain is the metal's loss)
+ *   9  melting ice, and 10 ice to steam, on the heating curve                 -> heats of fusion and vaporization
  *
  * THE WRONG MODEL IS ON THE TABLE. The prediction's cards put "they warm the same" beside the two materials; the two thermometers settle
  * it, and the iron needs about a tenth of the water's energy for the same rise.
@@ -26,16 +30,18 @@ import {
   heatTable, block, charge, note, tag, cupFixture, plaqueFixture, markerFixture, leadFixture, curveFixture, cupRead, markerRead, fixed,
   SPECIFIC_HEAT_WATER, heatTransfer, blockSpecificHeat
 } from '../../table/kits/heat.js';
+import { matterTable, numCard } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
 import { curvePath, curveAt } from '../../table/kits/heat-motion.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bheat capacity\b/i, introducedAt: 2 },
   { term: /\bspecific heat capacity\b/i, introducedAt: 3 },
   { term: /\bcalorimeter\b/i, introducedAt: 5 },
-  { term: /\bheat of fusion\b/i, introducedAt: 7 },
-  { term: /\bheat of vaporization\b/i, introducedAt: 8 }
+  { term: /\bheat of fusion\b/i, introducedAt: 9 },
+  { term: /\bheat of vaporization\b/i, introducedAt: 10 }
 ];
 
 /** The bench reads a thermometer as particle motion, and counts in moles. */
@@ -61,13 +67,33 @@ const BUILD_HEAT = { w100: 418, list200: [418, 837, 1674], answer: 2510 };
 // Stage 4: a 150 g bath that took 5021 J and rose 8.0 degrees. The worked case in its briefing is a different bath (50 g, 4 degrees).
 const BATH_3 = 150;
 const Q_BATH = 5021;
-// Stage 6: 100 g of water at 20 and a 50.0 g fitting of copper (c = 0.385) at 65.4 degrees.
+// Stage 8: 100 g of water at 20 and a 50.0 g fitting of copper (c = 0.385) at 65.4 degrees.
 const FITTING = { m: 50, c: 0.385, T: 65.4 };
-// Stage 7: 10.0 g of ice starting at -20 °C heated to water at 40 °C so the player sees solid warming, melting at 0 °C, and liquid warming.
+// Stage 9: 10.0 g of ice starting at -20 °C heated to water at 40 °C so the player sees solid warming, melting at 0 °C, and liquid warming.
 // Warming ice (-20 -> 0): 418 J; melting at 0 °C: 3,340 J (cumulative 3,758 J); warming water (0 -> 40): 1,674 J (total 5,432 J).
 const MELT = { m: 10, from: -20, to: 40, steps: 49 };
 const L_ICE = 334;
-/** Where a given heat (J) leaves the 10.0 g of stage 7, in words: read from the curve's own path. */
+// Stages 6 and 7: 5.55 g of CaCl2 (0.0500 mol) dissolving in 100 g of water gives out 81.3 kJ per mole: 4065 J into 105.6 g of solution, a rise of 9.2 °C.
+const SOAK = { grams: 5.55, mol: 0.05, water: 100, kjMol: 81.3, T0: 20 };
+const SOAK_READS = [[0, 20], [30, 23.9], [60, 26.4], [90, 28.0], [120, 28.9], [150, 29.2], [180, 29.2], [210, 29.2]];
+const SOAK_DONE = 5;
+/** The temperature through a run, and the heat per gram of solid a student would work out from it with the masses they wrote down. */
+function soak({ grams = SOAK.grams, water = SOAK.water, tau = 38, leak = 0, stopAt = 240 } = {}) {
+  const rise = (grams / SOAK.grams) * SOAK.mol * SOAK.kjMol * 1000 / ((water + grams) * SPECIFIC_HEAT_WATER) * (1 - leak);
+  const pts = sample(x => SOAK.T0 + rise * (1 - Math.exp(-x / tau)) * (leak ? 1 - 0.0006 * x : 1), 0, stopAt, 48);
+  const dT = Math.round((Math.max(...pts.map(q => q[1])) - SOAK.T0) * 10) / 10;
+  const perG = Math.round((SOAK.water + SOAK.grams) * SPECIFIC_HEAT_WATER * dT / SOAK.grams);
+  return { pts, dT, perG, reads: [['Rise', `${dT.toFixed(1)} °C`], ['Worked out', `${perG} J per gram`]] };
+}
+const SOAK_CARE = soak();
+const SOAK_FAULTS = [
+  { name: 'A', words: 'The lid was left off', way: 'small', ...soak({ leak: 0.1 }) },
+  { name: 'B', words: '0.80 g of the solid stayed on the paper', way: 'small', ...soak({ grams: 4.75 }) },
+  { name: 'C', words: 'The cup really held 85 g of water', way: 'big', ...soak({ water: 85 }) },
+  { name: 'D', words: 'The last reading was taken after 40 s', way: 'small', ...soak({ stopAt: 40 }) },
+  { name: 'E', words: 'The cup was stirred faster', way: 'same', ...soak({ tau: 24 }) }
+];
+/** Where a given heat (J) leaves the 10.0 g of stage 9, in words: read from the curve's own path. */
 function meltReached(q) {
   const path = curvePath({ m: MELT.m, from: MELT.from, to: MELT.to });
   const qWarmIce = MELT.m * 2.09 * 20;
@@ -76,7 +102,7 @@ function meltReached(q) {
   const at = curveAt(path, totalQ / path.total);
   return at.kind === 'melt' ? `at 0 °C with ${fixed(MELT.m * (1 - at.mix), 1)} g of ice still solid` : `as water at ${fixed(at.T, 0)} °C`;
 }
-// Stage 8: 10.0 g of ice at 0 degrees to steam at 100 degrees: 3.34 + 4.18 + 22.6 kJ.
+// Stage 10: 10.0 g of ice at 0 degrees to steam at 100 degrees: 3.34 + 4.18 + 22.6 kJ.
 const Q_CURVE = (10 * 334 + 10 * SPECIFIC_HEAT_WATER * 100 + 10 * 2260) / 1000;
 /** Where a given heat (J) leaves those 10.0 g, in words. */
 function reached(q) {
@@ -371,6 +397,95 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 6 */
+  (() => ({
+    id: 's5b-finished',
+    title: 'When Is It Finished?',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A reaction in a calorimeter takes time. Take a reading every 30 s and keep going until the temperature stops changing.',
+      parts: [
+        { title: 'Reactions Take Time', body: 'You found the heat of a reaction from one temperature rise. But the solid needs time to dissolve and react, so the water warms little by little.' },
+        { title: 'Watch the Readings', body: 'While some solid is left, it keeps giving out heat and the temperature keeps rising. Take readings and watch what they do once the solid has all gone.' }
+      ]
+    },
+    prompt: 'After how many seconds had the reaction finished?',
+    entry: { id: 'sec', label: 'Finished at', unit: 's' },
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 132, h: 72 }, recorder: { at: { x: 129, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [traceFixture('temp', { x: 63, y: 36 }, {
+        title: 'Calcium chloride in 100 g of water', runLabel: 'Next Reading', stepwise: true, reads: 32, w: 122, h: 66,
+        x: { min: 0, max: 210, step: 30, label: 'Time (s)', unit: 's' }, y: { min: 18, max: 30, step: 2, label: 'Temperature (°C)', unit: '°C' },
+        runs: [{ name: 'Readings', pts: SOAK_READS }]
+      })],
+      zones: {}
+    }),
+    hints: [
+      'Press "Next Reading" and watch how much each new temperature differs from the one before.',
+      'Compare readings until two in a row are the same.',
+      'The reaction gives out heat for as long as it runs, so look for the first reading at the final temperature.'
+    ],
+    check(state) {
+      const t = state.table; const v = entryNumber(t, 'sec'); const n = traceRead(t, 'temp').taken;
+      if (n < SOAK_DONE + 2) return { ok: false, notYet: true, msg: n ? `The last reading was ${SOAK_READS[n - 1][1].toFixed(1)} °C. Take more readings.` : 'Take some readings first.' };
+      if (v == null || !(v >= 0)) return { ok: false, notYet: true, msg: 'Enter a time in seconds.' };
+      const end = SOAK_READS[SOAK_DONE][0];
+      if (v === end) return { ok: true };
+      return { ok: false, msg: v < end ? `The temperature was still rising after ${v} s.` : `The temperature had already stopped rising before ${v} s.` };
+    },
+    reward: {
+      log: 'The temperature stopped rising at 150 s, at 29.2 °C.',
+      title: 'No More Heat, No More Reaction',
+      body: 'Once the readings stopped changing, all the solid had reacted. Use that final temperature for $\\Delta T$, because an earlier reading misses the heat still to come.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 7 */
+  (() => ({
+    id: 's5c-mistake',
+    title: 'A Mistake in the Cup',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The heat released per gram of solid is worked out as if all the heat reached the water and all the solid went in. Decide what each mistake does to that answer.',
+      parts: [
+        { title: 'What the Sum Assumes', body: 'You multiply the mass of the solution, its specific heat capacity and $\\Delta T$, then divide by the grams of solid you weighed out. Each of those is written down as if nothing went wrong.' },
+        { title: 'Follow the Mistake to $\\Delta T$', body: 'Ask how the mistake changes the temperature rise. A smaller rise gives a smaller answer, even though the reaction itself has not changed.' }
+      ]
+    },
+    prompt: 'Does each mistake make the heat per gram come out too large, too small, or unchanged?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 152, h: 90 }, recorder: { at: { x: 149, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: SOAK_FAULTS.map((q, i) => numCard(`m${q.name}`, q.name, { x: 12 + i * 18, y: 83 }, 0)),
+      fixtures: [traceFixture('temp', { x: 48, y: 38 }, {
+        title: 'Heat from calcium chloride', dialLabel: 'Mistake', runLabel: 'Run It', reads: 25, w: 92, h: 72,
+        x: { min: 0, max: 240, step: 60, label: 'Time (s)' }, y: { min: 18, max: 32, step: 2, label: 'Temperature (°C)' },
+        always: [{ pts: SOAK_CARE.pts, tag: 'With care', at: [200, 30.2], dash: true }], runs: SOAK_FAULTS.map(q => ({ ...q, tag: '' })),
+        gate: { placed: SOAK_FAULTS.map(q => `m${q.name}`) }, gateMsg: 'Sort all five mistakes first, then run them to test your answers.'
+      })],
+      zones: { trays: [['big', 'Too large'], ['small', 'Too small'], ['same', 'Unchanged']].map(([id, label], i) => ({ id, label, at: { x: 124, y: 17 + i * 27.5 }, size: { w: 53, h: 20.8 }, cell: 17.6, cellH: 10.4 })) }
+    }),
+    hints: [
+      'Turn the Mistake dial and read what went wrong each time.',
+      'Decide whether the water would warm more, less or the same as with care.',
+      'Then remember that the grams in the sum are always the grams that were weighed out.'
+    ],
+    check(state) {
+      const t = state.table; const tray = id => ((t.pieces[id]?.zone || '').startsWith('tray:') ? t.pieces[id].zone.slice(5) : null);
+      const open = SOAK_FAULTS.find(q => !tray(`m${q.name}`));
+      if (open) return { ok: false, notYet: true, msg: `Mistake ${open.name} is not in a tray yet.` };
+      if (!traceRead(t, 'temp').all) return { ok: false, notYet: true, msg: 'Run all five mistakes before you submit.' };
+      const wrong = SOAK_FAULTS.find(q => tray(`m${q.name}`) !== q.way);
+      return wrong ? { ok: false, msg: `With mistake ${wrong.name} the answer came out at ${wrong.perG} J per gram. With care it is ${SOAK_CARE.perG}.` } : { ok: true };
+    },
+    reward: {
+      log: 'Lost heat, lost solid and an early reading: too small. Too little water: too large. Faster stirring: unchanged.',
+      title: 'Errors Have a Direction',
+      body: 'Heat lost to the air, solid left behind or an early reading all make $\\Delta T$ too small, so the answer is too small. With less water than recorded, $\\Delta T$ is too big.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 6 */
   (() => {
     const a = cupFixture('cup', { x: 27, y: 27 }, { title: 'Bath · 100 g', water: 100, T0: 20 });
     const names = [['al', 'Aluminum'], ['fe', 'Iron'], ['cu', 'Copper'], ['ag', 'Silver']];
@@ -593,12 +708,16 @@ export const DEBRIEF = {
 const put = (piece, to) => ({ place: { piece, to } });
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 
+const sortFaults = way => SOAK_FAULTS.map(q => put(`m${q.name}`, `tray:${way(q)}`));
+
 export const SOLUTIONS = [
   [put('iron', 'slot:guess')],
   [dial('iron', 'heat', 2)],
   [dial('w200', 'heat', 3), put('q2510', 'slot:answer')],
   [{ type: { entry: 'joules', value: '5020' } }],
   [put('mix', MOUTH), { type: { entry: 'joules', value: '3350' } }],
+  [...Array.from({ length: 7 }, () => ({ run: 'temp' })), { type: { entry: 'sec', value: '150' } }],
+  [...sortFaults(q => q.way), ...SOAK_FAULTS.flatMap((_, i) => [dial('temp', 'pick', i + 1), { run: 'temp' }])],
   [put('fitting', MOUTH), put('cu', 'slot:answer')],
   [dial('heating', 'heat', 28), { type: { entry: 'jg', value: '334' } }],
   [{ type: { entry: 'kj', value: '30.1' } }]
@@ -611,6 +730,8 @@ export const MISSES = [
   [dial('w200', 'heat', 3), put('q1255', 'slot:answer')],
   [{ type: { entry: 'joules', value: '3300' } }],
   [put('mix', MOUTH), { type: { entry: 'joules', value: '2800' } }],
+  [...Array.from({ length: 7 }, () => ({ run: 'temp' })), { type: { entry: 'sec', value: '120' } }],
+  [...sortFaults(q => (q.name === 'C' ? 'small' : q.way)), ...SOAK_FAULTS.flatMap((_, i) => [dial('temp', 'pick', i + 1), { run: 'temp' }])],
   [put('fitting', MOUTH), put('fe', 'slot:answer')],
   [dial('heating', 'heat', 30), { type: { entry: 'jg', value: '376' } }],
   [{ type: { entry: 'kj', value: '7.5' } }]
@@ -642,5 +763,5 @@ export function mount(container, ctx) {
 }
 
 /* Exported for `verify:learn`, which holds every graded figure to the real tables. */
-export const CHECKS = { Q_WATER, BUILD_HEAT, Q_BATH, BATH_3, L_ICE, MELT, Q_CURVE, Q_STAGE4, FITTING, MIX, BATH_4, IRON_C };
+export const CHECKS = { Q_WATER, BUILD_HEAT, Q_BATH, BATH_3, L_ICE, MELT, Q_CURVE, Q_STAGE4, FITTING, MIX, BATH_4, IRON_C, SOAK_READS, SOAK_DONE, SOAK_CARE, SOAK_FAULTS };
 export { cupRead, blockSpecificHeat };

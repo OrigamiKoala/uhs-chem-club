@@ -45,7 +45,7 @@ import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { fadeTo, willFade, comesAt, standAt, standWhole } from './dissolve.js';
+import { comesAt, standAt, standWhole } from './ring.js';
 
 /** What the world must have in hand before it is built (`stage.loadWorld` waits for it). */
 export { prepare };
@@ -100,8 +100,8 @@ export class LanternfallWorld {
     this.initLampPool();
     this.initCover();
     this.bakeStatics();
-    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
-    for (const q of this.interiors) { for (const o of q.inside) willFade(o); for (const o of q.gear) comesAt(o, { at: GEAR_SEEN, band: 12 }); }
+    // What is shown by distance (ring.js), known now so that its shaders are built with the world's.
+    for (const q of this.interiors) for (const o of q.gear) comesAt(o, { at: GEAR_SEEN, band: 12 });
     this.buildColliders();
     this.enableAmbientOcclusion();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/lanternfall.js`).
@@ -637,7 +637,7 @@ export class LanternfallWorld {
       for (const o of q.gear) { if (on > 1) standWhole(o); else standAt(o, p, on > 0); }
       if (on === q.on) continue;
       q.on = on;
-      for (const o of q.inside) fadeTo(o, on > 0);
+      for (const o of q.inside) o.visible = on > 0;
     }
   }
 

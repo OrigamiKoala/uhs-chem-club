@@ -65,6 +65,7 @@
     "verify:leads": "node tools/verify-leads.mjs",
     "verify:solids": "node tools/verify-solids.mjs",
     "verify:vessels": "node tools/verify-vessels.mjs",
+    "verify:labware": "node tools/verify-labware.mjs",
     "verify:loading": "node tools/verify-loading.mjs",
     "verify:voyage-load": "node tools/verify-voyage-load.mjs",
     "verify:residency": "node tools/verify-residency.mjs",
@@ -94,6 +95,7 @@
   },
   "devDependencies": {
     "@google/clasp": "^2.4.2",
+    "esbuild": "^0.25.0",
     "playwright": "^1.64.1",
     "three-mesh-bvh": "0.10.1",
     "vite": "^6.2.0"

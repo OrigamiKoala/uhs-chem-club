@@ -17,11 +17,11 @@ export function coatsOf(world) {
     const m = names.map(n => M[n]).find(x => x?.isMeshStandardMaterial && !x.transparent);
     if (m) out[key] = m;
   }
-  if (!out.wood && typeof world.skinned === 'function') Object.assign(out, tallow(world));
+  if (!world.M && typeof world.skinned === 'function') Object.assign(out, tallow(world));
   return { ...out, ...own };
 }
 
-/** Tallow dresses its materials as it needs them and keeps no list. */
+/** Tallow dresses its materials as it needs them and keeps no list. These names are its own skins': no other world has them all. */
 const tallow = w => ({
   steel: w.skinned('steel', { metalness: 0.15, color: 0xb9bcbc }), darkSteel: w.skinned('steel', { metalness: 0.1 }), wood: w.skinned('timber', { drift: 0.2, streaks: 0.2 }),
   concrete: w.skinned('concrete', { drift: 0.24, streaks: 0.2 }), rust: w.skinned('wall', { color: 0x9a7f6a, drift: 0.3, streaks: 0.3 }), rubber: w.skinned('rubber')

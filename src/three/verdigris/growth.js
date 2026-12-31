@@ -19,7 +19,7 @@ import * as THREE from 'three';
 import { attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, dot, length, log2, max, normalize, positionWorld, select, sin, uv, vec3, vec4 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { listed, close } from '../thornmere/cull.js';
-import { dissolveAt, comesAt, standAt } from '../dissolve.js';
+import { cutList, comesAt, standAt, LAP } from '../ring.js';
 import { picture } from './pictures.js';
 import { vdSkyUniforms, VERDIGRIS_SUN } from './atmosphere.js';
 import { WATER, CURTAIN_TOP, FORT, reediness, fortDistance, fbm } from './fort-plan.js';
@@ -198,8 +198,8 @@ export function reedPlaces(plan) {
 }
 
 const CELL = 8;
-/** The share of a distance, to each side of it, over which two makes are mixed; and which of `SETS` a clump is in, from the player outwards. */
-const REED_RING = 0.25, IN = [[0], [3, 4], [1], [5, 6], [2]];
+/** A make is drawn to this share beyond its distance, the next from there (ring.js); and the makes a clump is on the lists of, from the player outwards. */
+const REED_RING = 0.25, IN = [[0], [0, 1], [1], [1, 2], [2]];
 /** The reeds as drawn: per clump kind and make, one instanced list, filled with what the player could see. */
 export class Reeds {
   constructor(w) {
@@ -221,12 +221,10 @@ export class Reeds {
     // How far (m) each make is drawn to; and where the last thins away.
     this.reach = w.t4 ? [15, 42, 190] : [7, 24, 90];
     const cap = make => Math.min(places.length, [700, 2600, places.length][make]);
-    // Round each of the first two distances a clump is drawn in both makes, mixed (dissolve.js): `SETS` 3 and 4 round the first, 5 and 6 round the second.
     const clump = [0, 1, 2].map(k => [0, 1, 2].map(make => w.own(reedClump(77 + k * 13, make))));
-    const mix = (at, side) => w.own(dissolveAt(mat, { at, band: at * REED_RING, side })), [near, mid] = this.reach;
-    const SETS = [[0, mat], [1, mat], [2, mat], [0, mix(near, 1)], [1, mix(near, -1)], [1, mix(mid, 1)], [2, mix(mid, -1)]];
-    this.sets = [0, 1, 2].map(k => SETS.map(([make, skin]) => {
-      const mesh = listed(new THREE.InstancedMesh(clump[k][make], skin, cap(make)));
+    const [near, mid] = this.edges = this.reach.slice(0, 2).map(r => r * (1 + REED_RING)), from = [0, near, mid], to = [near, mid, Infinity];
+    this.sets = [0, 1, 2].map(k => from.map((_, make) => {
+      const mesh = cutList(listed(new THREE.InstancedMesh(clump[k][make], mat, cap(make))), from[make], to[make]);
       Object.assign(mesh.userData, AMBIENT);
       mesh.name = `reeds-${k}-${make}`;
       mesh.castShadow = w.t4 && make === 0; mesh.receiveShadow = w.t4;
@@ -236,13 +234,13 @@ export class Reeds {
   }
   /** Fill the lists from where `sight` stands (thornmere/cull.js). The nearest are drawn all round, so their shadows do not come and go. */
   fill(sight) {
-    const n = this.sets.map(s => s.map(() => 0)), W = 1.1, { x: ex, z: ez } = sight.at, [near, mid, far] = this.reach;
+    const n = this.sets.map(s => s.map(() => 0)), W = 1.1, { x: ex, z: ez } = sight.at, [near, mid] = this.edges, far = this.reach[2];
     for (const c of this.cells) {
       const off = Math.hypot(c.x - ex, c.z - ez);
       if (off - CELL > far || (off > near + CELL && !sight.sees(c.x, WATER + 1.2, c.z, CELL * 0.75 + 1.4))) continue;
       for (let i = 0; i < c.k.length; i++) {
-        const d = Math.hypot(c.at[i * 2] - ex, c.at[i * 2 + 1] - ez), lo = near * REED_RING + W, hi = mid * REED_RING + W;
-        const sets = d < near - lo ? IN[0] : d < near + lo ? IN[1] : d < mid - hi ? IN[2] : d < mid + hi ? IN[3] : IN[4];
+        const d = Math.hypot(c.at[i * 2] - ex, c.at[i * 2 + 1] - ez);
+        const sets = d < near - LAP - W ? IN[0] : d < near + W ? IN[1] : d < mid - LAP - W ? IN[2] : d < mid + W ? IN[3] : IN[4];
         // Far off, fewer of them and those broader.
         if (d > far || (d > 80 && (i * 7) % 10 >= 6)) continue;
         // (The six in ten that stay past 80 m are broader there, and the rest sink away before it.)

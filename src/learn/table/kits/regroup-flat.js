@@ -77,6 +77,12 @@ export function regroupScene(before, after, t, { appear = false } = {}) {
     if (!row) return;
     A.atoms.forEach((to, j) => {
       const l = row[j];
+      if (!l && to.el === 'e' && before[0]) {
+        // An electron that has left: it comes out of the atom it was in, which was drawn whole.
+        const [x0, y0] = centreOf(before[0]);
+        atoms.push({ el: 'e', x: lerp(x0, to.x, kFly), y: lerp(y0, to.y, kFly) + away(A).dy, r: to.r * 0.6, alpha: Math.min(1, kFly * 4) * away(A).alpha });
+        return;
+      }
       if (!l) {
         // `appear`: a place no atom on the picture fills gets its atom from off the picture, fading in as the others arrive.
         if (appear) atoms.push({ el: to.el, x: to.x, y: to.y + away(A).dy, r: to.r, alpha: kFly * away(A).alpha });

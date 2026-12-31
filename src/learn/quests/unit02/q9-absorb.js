@@ -21,14 +21,18 @@
  *   2  TEST: put the colour the strip shows missing in the slot                              -> complementary colour
  *   3  tune the wavelength to peak absorbance (where the solution absorbs light most strongly)-> absorbance
  *   4  fill Cuvette B so that it takes in twice as much light as Cuvette A                   -> a straight line through zero
- *   5  fill standards, lay the straightedge, read the sealed sample's strength               -> the calibration curve
+ *   5  widen the cell and read again                                                         -> the Beer-Lambert law
+ *   6  fill standards, lay the straightedge, read the sealed sample's strength               -> the calibration curve
+ *   7  two colored substances in one cuvette: a wavelength only copper absorbs               -> which wavelength to measure at
+ *   8  PREDICT AND TEST: one standard reads low, which mistake did it?                       -> which way a mistake moves a point
+ *   9  what microwave, infrared and ultraviolet light do to a molecule, and 10 their wavelengths
  *
  * Cut on 2026-10-23 (problems doc T6, T7, U3): what microwave, infrared and ultraviolet light do to a molecule and the three readings
  * (a lecture, in two stages, that the bench does not use again), doubling the path (stage 4 again with a different dial), the rule
  * A = epsilon b c as a prediction (AP depth), and the lake-water blank, a field fetch that carried a copy of an empty cuvette.
  *
  * Every number on the bench is A = epsilon x b x c, asked of `planAbsorb` in `lightdata.js`: copper(II) sulfate absorbs near 630 nm and
- * permanganate near 525 nm, as measured. Stage 5's line is drawn from the standards the player fills and the sealed sample's reading is one
+ * permanganate near 525 nm, as measured. Stage 6's line is drawn from the standards the player fills and the sealed sample's reading is one
  * more point on the same relation, so nothing on the bench is authored twice.
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
@@ -41,20 +45,31 @@ import {
   spectroRead, regionRead, absorbOf, concOf, missingColour, colourOfNm, chipIn, lightOf, fmtWave, markerRead, planAbsorb, planRegion, regionOf,
   COLOURS, COPPER_SWEEP, PATHS, REGIONS, DROP, MAX_DROPS, SOLUTES, gotThrough
 } from '../../table/kits/cuvette.js';
+import { matterTable, stmt } from '../../table/kits/matter.js';
+import { traceFixture, traceRead, sample } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bcomplementary colou?rs?\b/i, introducedAt: 2 },
   { term: /\babsorbance\b/i, introducedAt: 3 },
   { term: /\bbeer.lambert\b/i, introducedAt: 5 },
   { term: /\bcalibration (?:curves?|lines?)\b/i, introducedAt: 6 },
-  { term: /\bmolecular spectroscopy\b/i, introducedAt: 7 }
+  { term: /\bmolecular spectroscopy\b/i, introducedAt: 9 }
 ];
 
 export const BUILDS_ON = ['unit02/q1-wave', 'unit02/q3-lines'];
 
 const SPEAKER = 'Vess';
+
+// Stage 7: 8.0 mmol/L copper and 16 mmol/L permanganate in one cuvette, read at five wavelengths.
+const PAIR = { cu: 0.008, mn: 0.016, nm: [450, 525, 580, 630, 700] };
+// Stage 8: the line is 0.025 per mmol/L. A 6.0 mmol/L standard made up to 125 mL and not 100 mL holds 4.8 mmol/L and reads 0.120.
+const STANDARD_FAULTS = [
+  { id: 'smudge', name: 'A', words: 'The cuvette had a smudge on it', A: 0.19 },
+  { id: 'water', name: 'B', words: 'Its flask was filled past the mark', A: planAbsorb('cuso4', 630, 1, 0.006 * 100 / 125) },
+  { id: 'wide', name: 'C', words: 'It was read in a wider cuvette', A: planAbsorb('cuso4', 630, 1.5, 0.006) }
+];
 
 const QUEST_KEY = 'unit02/q9-absorb';
 const GUESS_LABEL = { blue: 'Blue', orange: 'Orange', violet: 'Violet' };
@@ -411,6 +426,98 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 7 */
+  (() => ({
+    title: 'Two Substances at Once',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The spectrometer adds up everything that absorbs. To measure one substance in a mixture, pick a wavelength that the other one lets straight through.',
+      parts: [
+        { title: 'The Reading Is a Total', body: 'So far each cuvette held one colored substance. This one holds copper and permanganate, and the spectrometer cannot tell which of them took the light.' },
+        { title: 'Two Curves', body: 'The graph shows how much each substance absorbs at every wavelength. Try each wavelength and compare the two readings.' }
+      ]
+    },
+    prompt: 'Which wavelength measures the copper alone?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 130, h: 72 }, recorder: { at: { x: 127, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      fixtures: [traceFixture('both', { x: 62, y: 36 }, {
+        title: 'Copper and permanganate in one cuvette', dialLabel: 'Wavelength', runLabel: 'Read', reads: 30, w: 120, h: 68,
+        x: { min: 400, max: 800, step: 100, label: 'Wavelength (nm)' }, y: { min: 0, max: 0.5, step: 0.1, label: 'Absorbance' },
+        always: [
+          { pts: sample(nm => planAbsorb('cuso4', nm, 1, PAIR.cu), 400, 800, 80), tag: 'Copper', at: [645, 0.2] },
+          { pts: sample(nm => planAbsorb('kmno4', nm, 1, PAIR.mn), 400, 800, 80), tag: 'Permanganate', at: [540, 0.4], dash: true }
+        ],
+        runs: PAIR.nm.map(nm => ({ name: `${nm} nm`, tag: '', pts: [[nm, 0], [nm, 0.5]], reads: [['Copper', planAbsorb('cuso4', nm, 1, PAIR.cu).toFixed(3)], ['Permanganate', planAbsorb('kmno4', nm, 1, PAIR.mn).toFixed(3)]] }))
+      })],
+      zones: {}
+    }),
+    hints: [
+      'Set each wavelength with the dial and press "Read".',
+      'Look at both readings each time, not only the copper one.',
+      'The best wavelength here is one where the other substance absorbs nothing, even if copper absorbs a little less there.'
+    ],
+    check(state) {
+      const r = traceRead(state.table, 'both'); const nm = PAIR.nm[r.i];
+      if (!r.ran) return { ok: false, notYet: true, msg: `Press "Read" at ${nm} nm first.` };
+      const cu = planAbsorb('cuso4', nm, 1, PAIR.cu); const mn = planAbsorb('kmno4', nm, 1, PAIR.mn);
+      if (mn < 0.001 && cu > 0.05) return { ok: true };
+      return { ok: false, msg: `At ${nm} nm the permanganate absorbs too: ${mn.toFixed(3)} of the total ${(cu + mn).toFixed(3)}.` };
+    },
+    reward: {
+      log: 'At 700 nm copper reads 0.148 and permanganate reads 0.000.',
+      title: 'One Substance at a Time',
+      body: 'Copper absorbs most at $630\\text{ nm}$, but permanganate absorbs a little there too. At $700\\text{ nm}$ only copper absorbs, so the whole absorbance belongs to it.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 8 */
+  (() => ({
+    title: 'A Standard That Reads Low',
+    choice: { slot: 'cause', options: STANDARD_FAULTS.map(q => q.id) },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Every standard should fall on the calibration line. When one does not, ask what could have changed its concentration or the light passing through it.',
+      parts: [
+        { title: 'One Point Is Off', body: 'You drew a calibration line through standards that all agreed. Here the $6.0\\text{ mmol/L}$ standard reads lower than the line says it should.' },
+        { title: 'Predict, Then Test', body: 'Choose the mistake you think caused it. Then make the standard again with each mistake and see where its point lands.' }
+      ]
+    },
+    prompt: 'Which mistake put the 6.0 mmol/L standard below the line?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 130, h: 101 }, recorder: { at: { x: 127, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: STANDARD_FAULTS.map((q, i) => stmt(q.id, q.words, { x: 24 + i * 40, y: 94 })),
+      fixtures: [traceFixture('line', { x: 62, y: 36 }, {
+        title: 'Standards', dialLabel: 'Mistake', runLabel: 'Make It Again', reads: 30, w: 120, h: 68,
+        x: { min: 0, max: 10, step: 2, label: 'Concentration on the label (mmol/L)' }, y: { min: 0, max: 0.3, step: 0.1, label: 'Absorbance' },
+        always: [
+          { pts: [[0, 0], [10, 0.25]] }, { pts: [[2, 0.05], [4, 0.1], [8, 0.2]], dots: 'only' }, { pts: [[6, 0.12], [6, 0.12]], dots: 'only', tag: 'Reads low', at: [6.2, 0.105] }
+        ],
+        runs: STANDARD_FAULTS.map(q => ({ name: q.name, words: q.words, tag: '', dots: 'only', pts: [[6, q.A], [6, q.A]], reads: [['On the line', '0.150'], ['This standard', '0.120'], ['With the mistake', q.A.toFixed(3)]] })),
+        gate: { slots: ['cause'] }, gateMsg: 'Choose a mistake first, then test it.'
+      })],
+      zones: { slots: [{ id: 'cause', label: 'The mistake', at: { x: 62, y: 76.6 }, size: { w: 36, h: 11.4 } }] }
+    }),
+    hints: [
+      'Compare the point that reads low with where the line passes above it.',
+      'A lower absorbance means fewer copper ions in the path of the light.',
+      'Test each mistake and see which one lands on the point that is already there.'
+    ],
+    check(state) {
+      const t = state.table; const p = Object.values(t.pieces).find(x => x.zone === 'slot:cause'); const r = traceRead(t, 'line');
+      if (!p) return { ok: false, notYet: true, msg: 'Choose a mistake.' };
+      const i = STANDARD_FAULTS.findIndex(q => q.id === p.id); const q = STANDARD_FAULTS[i];
+      if (!r.did(i)) return { ok: false, notYet: true, msg: `Set the dial to ${q.name} and make the standard again.` };
+      return Math.abs(q.A - 0.12) < 1e-6 ? { ok: true } : { ok: false, msg: `With mistake ${q.name} the standard reads ${q.A.toFixed(3)}, above the line. The point on the graph is below it.` };
+    },
+    reward: {
+      log: 'Water past the mark made the standard weaker than its label, so it read 0.120, not 0.150.',
+      title: 'Which Way a Point Moves',
+      body: 'Extra water spreads the copper out, so less of it stands in the light. Water left in a cuvette does the same. A smudge or a wider cuvette would stop more light and put the point above the line.'
+    }
+  }))(),
+
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const sp = spectro(SP, { x: 40, y: 24 }, { region: true, label: 'Light and a molecule' });
     const slot = (id, label, y) => ({ id, label, at: { x: 104, y }, size: { w: 28, h: 11 } });
@@ -548,6 +655,8 @@ export const SOLUTIONS = [
     ...drops('s1', 1), ...drops('s2', 2), ...drops('s3', 3), ...read('s1'), ...read('s2'), ...read('s3'),
     { lay: { kind: 'straightedge', through: [0, 2] } }, ...read('sealed'), dial('conc', 'value', 5)
   ],
+  [dial('both', 'pick', 4), { run: 'both' }, dial('both', 'pick', 5), { run: 'both' }],
+  [put('water', 'slot:cause'), dial('line', 'pick', 1), { run: 'line' }, dial('line', 'pick', 2), { run: 'line' }],
   [dial(SP, 'region', 2), put('spins', 'slot:microwave'), put('stretches', 'slot:infrared'), put('jumps', 'slot:uv')],
   [put('r1', 'tray:microwave'), put('r2', 'tray:infrared'), put('r3', 'tray:ultraviolet')]
 ];
@@ -560,6 +669,8 @@ export const MISSES = [
   [...read('a'), ...drops('b', 2), ...read('b')],
   [{ run: SP }, dial(SP, 'path', 2), { run: SP }, put('same', 'slot:answer')],
   [...drops('s1', 1), ...drops('s2', 2), ...drops('s3', 3), ...read('s1'), ...read('s2'), ...read('s3'), { lay: { kind: 'straightedge', through: [0, 2] } }, ...read('sealed'), dial('conc', 'value', 4)],
+  [dial('both', 'pick', 4), { run: 'both' }],
+  [put('smudge', 'slot:cause'), dial('line', 'pick', 1), { run: 'line' }],
   [put('stretches', 'slot:microwave'), put('spins', 'slot:infrared'), put('jumps', 'slot:uv')],
   [put('r1', 'tray:ultraviolet'), put('r2', 'tray:infrared'), put('r3', 'tray:microwave')]
 ];
@@ -586,3 +697,4 @@ export function mount(container, ctx) {
 
 /* Exported for `verify:learn`, which holds every graded figure to the planners. */
 export { spectroRead, regionRead, absorbOf, concOf, missingColour, colourOfNm, chipIn, lightOf, fmtWave, markerRead, planAbsorb, planRegion, regionOf, COLOURS, COPPER_SWEEP, PATHS, REGIONS, DROP, MAX_DROPS, SOLUTES, gotThrough, QUEST_KEY };
+export const CHECKS = { PAIR, STANDARD_FAULTS };

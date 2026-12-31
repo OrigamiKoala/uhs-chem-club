@@ -2,7 +2,7 @@
  * Unit 11 · Bench 1 — How Fast (q1-watch)
  *
  * The storm-belt cracking manifold, on the rate kit (`table/kits/rate.js`).
- * Six stages and ONE click: students think a faster reaction ends with more product;
+ * Eight stages and ONE click: students think a faster reaction ends with more product;
  * both vessels end at 0.40 mol/L, and the faster one climbs more steeply.
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
@@ -13,8 +13,10 @@ import { remember, recall } from '../../engine/predict.js';
 import {
   rateTable, kvesselFixture, rateLeadFixture, pickable, stmt
 } from '../../table/kits/rate.js';
+import { matterTable, note, tag } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\breaction rates?\b/i, introducedAt: 2 }
@@ -51,6 +53,9 @@ const CHANGE_PRESETS = [
   { k: 0.22, a0: 0.40, powder: true },
   { k: 0.035, a0: 0.25, bigger: true }
 ];
+
+/** Stage 7: rate = 2.0 mL/s for each mol/L, except run 3, which was cold: 1.6 where 3.0 is due. */
+export const ODD = { runs: [[0.5, 1], [1, 2], [1.5, 1.6], [2, 4]], causes: [{ id: 'fine', words: 'The solid was ground to powder' }, { id: 'cold', words: 'The solution was still cold' }, { id: 'cat', words: 'A catalyst was left in the flask' }] };
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -419,6 +424,51 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   {
+    id: 's7-odd-run', title: 'One Run Does Not Fit',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Four runs used the same reaction, with more reactant each time. Three of the rates follow a pattern, and one does not, because something went wrong in that run.',
+      parts: [
+        { title: 'Four Runs', body: 'Each run was meant to be the same except for the concentration of reactant. The graph shows the rate measured in each one.' },
+        { title: 'Finding the Mistake', body: 'Find the run that breaks the pattern. Then choose a mistake that would move its rate in the direction you see. Afterward, repeat that run properly.' }
+      ]
+    },
+    prompt: 'Which run does not fit, and which mistake could explain it?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 150, h: 118 }, recorder: { at: { x: 147, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: [...ODD.runs.map((r, i) => tag(`r${i + 1}`, `Run ${i + 1}`, { x: 18 + i * 29, y: 110 })), ...ODD.causes.map((c, i) => note(c.id, c.words, { x: 25 + i * 47, y: 91 }))],
+      fixtures: [traceFixture('rates', { x: 49, y: 36 }, {
+        title: 'Rate in each run', runLabel: 'Repeat That Run', w: 92, h: 68,
+        x: { min: 0, max: 2.5, step: 0.5, label: 'Concentration of reactant (mol/L)' }, y: { min: 0, max: 5, step: 1, label: 'Rate (mL of gas per second)' },
+        always: ODD.runs.map(([c, v], i) => ({ pts: [[c, v], [c, v]], dots: 'only', tag: `Run ${i + 1}`, at: [c, v] })),
+        runs: [{ name: 'Again', tag: 'Repeated', at: [1.05, 3.05], dots: 'only', pts: [[1.5, 3], [1.5, 3]] }],
+        gate: { slots: ['run', 'why'] }, gateMsg: 'Choose the run and the mistake first, then repeat it.'
+      })],
+      zones: { slots: [{ id: 'run', label: 'Run that does not fit', accepts: ['tag'], at: { x: 122, y: 14 }, size: { w: 30, h: 13 } }, { id: 'why', label: 'What went wrong', accepts: ['note'], at: { x: 122, y: 42 }, size: { w: 46, h: 17.6 } }] }
+    }),
+    hints: [
+      'Compare how the rate changes from one run to the next.',
+      'Decide whether the odd rate is too high or too low for its concentration.',
+      'Think about how each mistake changes how often particles collide and how hard.'
+    ],
+    check(state) {
+      const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`)?.id;
+      if (!at('run') || !at('why')) return { ok: false, notYet: true, msg: 'Choose a run and a mistake.' };
+      if (!traceRead(t, 'rates').ran) return { ok: false, notYet: true, msg: 'Press "Repeat That Run" to test your answer.' };
+      if (at('run') !== 'r3') return { ok: false, msg: `Run ${at('run').slice(1)} gave ${ODD.runs[Number(at('run').slice(1)) - 1][1].toFixed(1)} mL per second at ${ODD.runs[Number(at('run').slice(1)) - 1][0].toFixed(1)} mol/L, in line with the others.` };
+      if (at('why') !== 'cold') return { ok: false, msg: 'That mistake would have made the rate higher, but this run was slower than it should be.' };
+      return { ok: true };
+    },
+    reward: {
+      log: 'Run 3 was too slow because its solution was cold.',
+      title: 'A Slow Run Has a Cause',
+      body: 'The other runs doubled in rate when the concentration doubled. In a cold solution, particles move slowly and fewer collisions have enough energy to react, so run 3 fell below the line.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 8 */
+  {
     id: 's7-stoich-rate',
     title: 'Rate of Each Substance',
     briefing: {
@@ -504,6 +554,7 @@ export const SOLUTIONS = [
   [runFx('v1'), dial('v1', 'zone', 1)],
   [runFx('v1'), put('twice', 'slot:ans')],
   [runFx('v1'), put('moreA', 'tray:faster'), put('hotter', 'tray:faster'), put('powder', 'tray:faster'), put('bigger', 'tray:slower')],
+  [...[['r3', 'run'], ['cold', 'why']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), { run: 'rates' }],
   [runFx('v1'), { type: { entry: 'rate_b', value: '0.04' } }]
 ];
 
@@ -514,6 +565,7 @@ export const MISSES = [
   [runFx('v1'), dial('v1', 'zone', 3)],
   [runFx('v1'), put('same', 'slot:ans')],
   [runFx('v1'), put('moreA', 'tray:faster'), put('hotter', 'tray:faster'), put('powder', 'tray:faster'), put('bigger', 'tray:faster')],
+  [...[['r3', 'run'], ['fine', 'why']].map(([a, z]) => ({ place: { piece: a, to: `slot:${z}` } })), { run: 'rates' }],
   [runFx('v1'), { type: { entry: 'rate_b', value: '0.06' } }]
 ];
 

@@ -5,7 +5,7 @@
  */
 
 import * as THREE from "three";
-import { noteStageFrame, holdLoading, runWithLoading, isLoading, loadingHeld, afterLoading } from "../ui/loading-screen.js";
+import { noteStageFrame, holdLoading, beginLoading, runWithLoading, isLoading, loadingHeld, afterLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
@@ -14,12 +14,12 @@ import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoot
 import { installSharedTextures } from "./gpu/shared-textures.js";
 import { allArrived, expected, holdDecodes, setDecodes, whilePreparing } from "./arrivals.js";
 import { freeScene, loosenSpares } from "./free-scene.js";
-import { dots, eyeAt, dissolving, stepDissolves, forgetRings } from "./dissolve.js";
+import { eyeAt } from "./ring.js";
 import { forgetFigures } from "./npc/figures.js";
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
-import { newResWindow, paceStep, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr } from "./res-pace.js";
+import { newResWindow, paceStep, newDeskPace, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr } from "./res-pace.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -724,6 +724,10 @@ class Stage {
    * quarter (never below 1 on a high-density screen, 0.8 on a 1x one) when the
    * machine keeps missing frames.
    *
+   * ON A DESKTOP NEVER IN SIGHT. The step is noted, and put on behind the loading
+   * plate of the next visit to that world (res-pace.js newDeskPace): in the
+   * middle of a walk it is the whole picture going soft at once.
+   *
    * IT ONLY STEPS DOWN, AND ONLY FOR A STEADY SHORTFALL. Changing the ratio
    * reallocates the canvas and, at 3D On, every post-effect buffer (about
    * 70 MB): that is itself a freeze. It used to judge the mean frame time of
@@ -745,12 +749,13 @@ class Stage {
   paceResolution(delta, onPlanet) {
     if (!this.renderer || !this.baseDpr) return;
     const base = this.baseDpr;
+    if (!this.isTouch) { this.paceUnseen(delta, onPlanet); return; }
     if (!onPlanet) {
       if (this.worldDpr !== base) this.setWorldDpr(base);
       this.resWindow = null;
       return;
     }
-    const world = this.isTouch ? this.activeWorld?.scene?.name || null : null;
+    const world = this.activeWorld?.scene?.name || null;
     if (!this.resWindow) {
       this.resWindow = newResWindow();
       const kept = keptTouchDpr(world, base);
@@ -761,6 +766,17 @@ class Stage {
       this.setWorldDpr(next);
       if (world) keepTouchDpr(world, next);
     }
+  }
+
+  /** The desktop's pacing: judged on the walk, changed only behind a loading plate. */
+  paceUnseen(delta, onPlanet) {
+    const v = this.voyage, base = this.baseDpr, desk = this.deskPace || (this.deskPace = newDeskPace());
+    const world = this.activeWorld?._worldKey || (v?.aboard ? v.dest?.key || v.parked?.key : null) || null;
+    const to = desk.ratio({ hidden: isLoading(), world, cur: this.worldDpr, base });
+    if (to !== null) this.setWorldDpr(to);
+    if (!onPlanet || isLoading()) { this.resWindow = null; return; }
+    const next = paceStep(this.resWindow || (this.resWindow = newResWindow()), delta, this.worldDpr, base);
+    if (next !== null) desk.note(world, next);
   }
 
   setWorldDpr(v) {
@@ -922,7 +938,7 @@ class Stage {
   /**
    * The built world a voyage can fly to, by key — built on first use, the
    * same instance the walk uses, so the ground the ship lands on is the
-   * ground the player then stands on. `flown`: the voyage is about to show it, which draws it another way (`warmWorld`).
+   * ground the player then stands on. `flown`: the voyage is about to show it, and does its own waiting for it (`_readyAll`).
    */
   worldFor(key, { flown = false } = {}) {
     const prop = WORLD_PROPS[key];
@@ -937,7 +953,7 @@ class Stage {
       // The world's air and roof shade go on whatever arrives later before its shader is built (`warmCompileNow`).
       if (world.dressLate) world.scene.userData.dressLate = root => world.dressLate(root);
       this[prop] = this.warmWorld(world, key, flown);
-    } else if (flown) this.readyToFly(this[prop]);
+    }
     return this[prop];
   }
 
@@ -962,6 +978,31 @@ class Stage {
     if ((!others || (this.activeWorld && this.activeWorld === this.builtWorld(this._newestWorld))) && this._decodeHold) { this._decodeHold(); this._decodeHold = null; }
   }
 
+  /**
+   * THE SHIP'S PICTURES ARE NOT KEPT WHILE THE PLAYER IS ON THE GROUND. Its rooms are a sixth of all the graphics memory in use, and from outside
+   * only its hull is seen, which wears pictures of its own. They are freed once the player is on foot (`render`), and brought back from the
+   * browser's own store behind the plate as they board (`enterShipScene`): nobody sees the ship without them.
+   */
+  stowShip() {
+    const pictures = this.renderer?.userData.pictures;
+    if (!pictures || !this.shipScene || this.mode === "ship" || !this.activeWorld || this.voyage?.aboard || isLoading()) return;
+    const hull = this.voyage?.exteriorModel?.group || null;
+    if (!this._hullWears || this._hullWears.hull !== hull) {
+      const worn = new Set();
+      hull?.traverse(o => { for (const m of [].concat(o.material || [])) for (const k in m) if (m[k]?.isTexture) worn.add(m[k].source); });
+      this._hullWears = { hull, worn };
+    }
+    if (pictures.free(url => url.includes("/ship/"), this._hullWears.worn)) this._shipStowed = true;
+  }
+
+  /** The ship's pictures again, behind the loading plate (put up if it is not). */
+  unstowShip() {
+    if (!this._shipStowed) return;
+    this._shipStowed = false;
+    const end = beginLoading(), r = this.renderer;
+    r.userData.pictures.bringBack(url => url.includes("/ship/")).then(() => uploadTextures(r, this.shipScene)).then(end, end);
+  }
+
   /** Take down the world for `key` and free what it holds. It is built again if the player goes back (`loadWorld`). */
   freeWorld(key) {
     const w = this.builtWorld(key);
@@ -976,13 +1017,12 @@ class Stage {
     const pictures = this.renderer?.userData.pictures;
     pictures?.letGo();
     const others = Object.values(WORLD_PROPS).map(p => this[p]?.scene);
-    forgetRings(w.scene);
     w.scene.userData.takenDown = true; // a warm-up still under way stops at its next slice
     freeScene(w.scene, [this.shipScene, this.voyage?.space?.scene, this.voyage?.exteriorModel?.group, ...others], () => { try { w.dispose?.(); } catch (e) { console.warn(`${key} was not taken down cleanly:`, e?.message || e); } });
     w._disposed = true;
     // The ship's own pictures stay; so do those of every world still standing, and what it borrows.
     const standing = Object.keys(WORLD_PROPS).filter(k => this[WORLD_PROPS[k]]);
-    pictures?.free(url => !url.includes("/ship/") && !wornIn(standing, url));
+    pictures?.free(url => !url.includes("/ship/") && !url.startsWith("crew/") && !wornIn(standing, url));
     forgetFigures(this.builtWorld(this._newestWorld)?.crew?.models);
     this.post?.forget(w.scene);
   }
@@ -1018,22 +1058,15 @@ class Stage {
     if (!world?.scene || !r?.compileAsync) { if (world) world.whole = true; return world; }
 
     /*
-     * THREE WAYS OF DRAWING IT, THREE BUILDS. The post effects draw a world once the player is on the ground; the voyage draws it plainly to
-     * the screen, all the way down and from inside the parked ship; water shows it in a target of its own. A shader built for one is no use to
-     * the others. The plain build was once asked for only if the player was already aboard, which on a first flight they are not yet: the
-     * ship came down over a white world that filled in piece by piece. So whoever asks for the world says whether it is flown to.
+     * TWO WAYS OF DRAWING IT, TWO BUILDS. A world is drawn into the post effects' pass, on foot and from the ship alike (voyage.js `render`), and water
+     * shows it in a picture of its own. (The voyage once drew it plainly to the screen, which was a third build: a third of the wait for a first flight.)
      */
-    world.plain = flown;
-    const { voyage, camera } = this;
     const mirrors = [world.mirror, ...Object.values(world.mirrors || {})].filter(m => m?.warm);
-    const build = (root, opts = {}) => warmCompile(r, world.scene, this.camera, root, { hidden: true, fading: false, ...opts }).catch(() => {});
-    const plainly = (root, opts = {}) => (world.plain && this.post?.enabled && !this.post.failed ? build(root, { ...opts, screen: true }) : null);
-    world.buildPlain = opts => plainly(world.scene, opts);
+    const build = (root, opts = {}) => warmCompile(r, world.scene, this.camera, root, { hidden: true, ...opts }).catch(() => {});
     // Part of a world built while the player walks it (Thornmere's regions) asks for its shaders and textures here before it is drawn;
     // `arriving` when the player is about to stand in it, and then the loading plate waits for them; `early` when they are far off yet.
     world.warmPart = (root, arriving, early = false) => {
-      const how = { slice: 8, priority: arriving, fading: true, background: early };
-      const done = Promise.all([build(root, how), this.voyage?.aboard ? plainly(root, how) : null]).then(() => uploadTextures(r, root)).catch(() => {});
+      const done = build(root, { slice: 8, priority: arriving, background: early }).then(() => uploadTextures(r, root)).catch(() => {});
       if (arriving) holdLoading(done);
       return done;
     };
@@ -1045,7 +1078,7 @@ class Stage {
      * the first step, or as the plate lifted, trees had no trunks until their shader came. A slice at a time (gpu/renderer.js warmCompile).
      * Then once more, for what came in the meantime (a crew body, the undergrowth): what is already built costs next to nothing.
      */
-    const all = (opts = {}) => Promise.all([build(world.scene, opts), ...mirrors.map(m => m.warm(r, world.scene, this.camera, opts)), world.warmPictures?.(r, this.camera, opts), plainly(world.scene, opts)]);
+    const all = (opts = {}) => Promise.all([build(world.scene, opts), ...mirrors.map(m => m.warm(r, world.scene, this.camera, opts)), world.warmPictures?.(r, this.camera, opts)]);
     // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
     // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
     const sent = () => (r.initTexture && !world._disposed ? uploadTextures(r, world.scene) : null);
@@ -1054,38 +1087,11 @@ class Stage {
     // Its photographs come while its shaders are built, and go up then too: sent afterwards they were another second and a half of waiting.
     const sentAsTheyCome = () => Promise.resolve(sent()).then(() => allArrived()).then(sent);
     world.madeWhole = Promise.all([all(), sentAsTheyCome()]).then(() => allArrived()).then(() => (world._disposed ? null : Promise.all([all({ fresh: true }), sent()])))
-      .then(() => allArrived()).then(() => this.takePictures(world)).then(() => { if (!world.asked) world.whole = true; });
-    // What a thing wears for the half second it dissolves into its lighter copy, for the picture and for the water: a sixth of Thornmere's
-    // shaders, and nothing is missing without them (dissolve.js changes at once until they are there), so they come while the player walks:
-    // never during a flight, which has nothing to wait for and nothing beside it.
-    world.madeWhole.then(function later() {
-      if (world._disposed) return;
-      if (voyage?.state === "flight") { setTimeout(later, 500); return; }
-      const fades = { fading: 'only', background: true };
-      build(world.scene, fades);
-      for (const m of mirrors) m.warm(r, world.scene, camera, fades);
-    });
+      .then(() => allArrived()).then(() => this.takePictures(world)).then(() => { world.whole = true; });
     // The plate waits for it here on foot, and in voyage.js `_readyAll` before a flight. The trip used to set out first and the jump to last until
     // the world was there: the two shared one machine, so the world took longer and the ship hung in its tunnel, and it looked broken.
-    if (!flown) {
-      holdLoading(world.madeWhole);
-      // The player may board the ship here later, and look out at the world from it: built bit by bit while they walk.
-      world.madeWhole.then(() => { if (!world._disposed && !world.plain) { world.plain = true; world.buildPlain({ background: true, fresh: true }); } });
-    }
+    if (!flown) holdLoading(world.madeWhole);
     return world;
-  }
-
-  /**
-   * The plain build for a world that was walked onto, not flown to, now that the ship is to be flown to it or from it. Resolves when it can
-   * be drawn; quick if it has been built already.
-   */
-  readyToFly(world) {
-    if (!world?.buildPlain) return Promise.resolve();
-    world.plain = true;
-    const was = world.whole, asked = {};
-    world.asked = asked; world.whole = false;
-    world.flightReady = Promise.all([world.madeWhole, world.buildPlain({ priority: was })]).then(() => { if (world.asked === asked) world.whole = true; });
-    return world.flightReady;
   }
 
   /**
@@ -1570,7 +1576,9 @@ class Stage {
     const wanted = focusSiteId ? world.data.sites.find(s => s.id === focusSiteId) : null;
     // `arrival` is where a world would rather have a player who came for no bench than at its data's spawn.
     const start = world.arrival || world.data.spawn;
-    world.settle?.(playerPos?.[0] ?? wanted?.pos[0] ?? start?.pos?.[0] ?? 0, playerPos?.[2] ?? wanted?.pos[2] ?? start?.pos?.[2] ?? 0);
+    const at = { x: playerPos?.[0] ?? wanted?.pos[0] ?? start?.pos?.[0] ?? 0, z: playerPos?.[2] ?? wanted?.pos[2] ?? start?.pos?.[2] ?? 0 };
+    world.settle?.(at.x, at.z);
+    holdLoading(world.crew?.dressNear?.(at));
 
     if (this._arrivalHold === world && !focusSiteId && !playerPos) {
       // Walked here down the Avalon's ramp: they are already standing on it.
@@ -1755,10 +1763,11 @@ class Stage {
     this.activeWorld = null;
     this._arrivalHold = null;
     this.arrivedByVoyage = false;
+    this.unstowShip();
     if (this.voyage) {
       if (boarding) {
         this.voyage.board(leftWorld);
-        holdLoading(Promise.all([this.voyage.warmPlainDraws(), this.readyToFly(leftWorld)]));
+        holdLoading(Promise.all([this.voyage.warmDraws(leftWorld), leftWorld.madeWhole]));
       }
       else {
         if (this.voyage.state === "ground") this.voyage.reset();
@@ -2030,7 +2039,7 @@ class Stage {
     return false;
   }
 
-  /** Where the player stands, for what changes with distance (dissolve.js). */
+  /** Where the player stands, for what changes with distance (ring.js). */
   tellEye(p) { eyeAt.value.set(p.x, p.z); }
 
   /** One scene to the screen: through the post effects when they are on, else plainly. */
@@ -2048,7 +2057,6 @@ class Stage {
     const post = Boolean(this.post?.enabled && !this.post.failed);
     setSunNoise(post, this._drawFrame);
     // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
-    dots.value = post ? 1 + this._drawFrame % 32 : 0;
     this.tellEye(camera.position);
     scene.userData.beforeDraw?.(this.renderer, camera, post ? 1 + this._drawFrame % 32 : 0);
     // An eye that opens under a roof (Tallow's halls): the world's exposure times its own `eye`, for this draw only.
@@ -2073,7 +2081,7 @@ class Stage {
     const shot = this._photograph;
     if (shot && (shot.world._disposed || shot.world.takePictures(this.renderer, this.camera))) { this._photograph = null; shot.world.picturesWait = false; shot.done(); }
     // Every few seconds, once nothing more is coming: the decoded copies of pictures that are on the graphics card.
-    if (this._drawFrame % 120 === 0 && expected() === 0) this.renderer.userData.pictures?.letGo();
+    if (this._drawFrame % 120 === 0 && expected() === 0) { this.renderer.userData.pictures?.letGo(); this.stowShip(); }
 
     tierManager.recordFrame(now);
     this.clock.update(now);
@@ -2087,9 +2095,6 @@ class Stage {
       this.activeWorld && (this.mode === "world" ||
         (this.mode === "quest" && this.activeQuestViewer?.inWorld))
     ));
-    // What changes with distance changes over a moment while the player walks (dissolve.js); put somewhere else, they find it done.
-    dissolving(Boolean(this.activeWorld && !isLoading() && !this.voyage?.holdsCamera() && this.camera && this._lastCamPos.distanceTo(this.camera.position) < 4));
-    stepDissolves(delta);
     if (this.camera) {
       this._lastCamPos.copy(this.camera.position);
       this._lastCamQuat.copy(this.camera.quaternion);

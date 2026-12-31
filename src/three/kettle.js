@@ -5,7 +5,7 @@
  * wall, the furnace top and its stoves over the roof at the far end, a slag tip to the west. Inside, a crane aisle (the
  * nave) runs the length of the works to the cast house in front of the furnace, and the bays open off it on five
  * levels: the stores, the scale bay, the control cabin on its plinth, the sump cellar down a ramp, the charge bank up a
- * ramp, the pickling bay, the tapping pit and the refining bay. Each bay is the host of one bench. The Recipe Golem is
+ * ramp, the tapping pit, the pickling hall with the laboratory beyond it, the filter house and the refining bay. Each bay is the host of one bench. The Recipe Golem is
  * fought on the cast house floor (`docs/plans/kettle-world.md` section 11).
  *
  * It is built behind the SAME contract as every walkable Learn world, so the stage, the voyage, the walk HUD and the
@@ -19,7 +19,8 @@
  *   kettle/works-plan.js   the rooms, the doors between them and the heaps outside: pure data, on `lib/workings.js`
  *   kettle/terrain.js      the one height field: a room's floor inside, the soda flat and the heaps outside
  *   kettle/works.js        the building built from the plan: floors, walls, roofs, the halls' steel, the crane
- *   kettle/stations.js     the eight hosts, each the machinery of one bay (host-plan.js says which, and where)
+ *   kettle/stations.js     the ten hosts, each the machinery of one bay (host-plan.js says which, and where)
+ *   kettle/chemists.js     three of them: the acid stand, the filter house, the laboratory; `bay-parts.js` is what every bay is put together from
  *   kettle/plant.js        the furnace, its runner and stoves, the yard, the smoke
  *   kettle/grand/          the great works: the engine house, the works line, the ore bridge, the yards, the walls' fittings, the horizon
  *                          (index.js sets them down, kit.js is what they are made of; `docs/plans/kettle-grand-works.md`)
@@ -58,6 +59,7 @@ import { KETTLE_LAMP } from './kettle/plant.js';
 import { makeCover } from './lib/cover.js';
 import { yawPoint } from './ember/kit.js';
 import { HOST_BUILDERS } from './kettle/stations.js';
+import { labMaterials } from './labware.js';
 import { buildContactMap, addContact, wallMaterial, wornFloor, scummed, windowGlass } from './kettle/grime.js';
 import { molten, setMoltenTime } from './kettle/molten.js';
 import { wearSkin } from './kettle/skin.js';
@@ -139,7 +141,7 @@ export class KettleWorld {
 
   /** What the builders are handed: materials, `own`, the lamp list and the tier. */
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan };
+    return { M: this.M, lab: this.lab, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan };
   }
 
   /** `aoMap` samples the SECOND uv set, which a primitive geometry does not have: reuse the first. */
@@ -218,9 +220,23 @@ export class KettleWorld {
     M.castIron = metal('#5a544b', '#4a453e', '#6a4a30', 105, 0.55, 3);
     M.darkIron = metal('#2e2a26', '#3a3530', '#5a4030', 107, 0.5, 4);
     M.firebrick = std({ color: 0x7d5644, roughness: 1.0, metalness: 0 });
+    // THE CHEMISTS' ROOMS: joinery cut from single planks of the scanned timber, a stone bench top, glazed tiles (their tones in vertex colour), washed cloths.
+    M.joinery = skin('timber', { color: 0xb08a62, box: false, mixing: 0, drift: 0.12 });
+    M.stone = skin('floor', { color: 0x67645f, mixing: 0.5, drift: 0.2, rough: [0.8, 0] });
+    M.fireclay = skin('concrete', { color: 0xc08a66, drift: 0.35 });
+    M.tile = std({ color: 0xaea690, roughness: 0.2, metalness: 0, vertexColors: true });
+    M.cloth = std({ color: 0x6d7d84, roughness: 0.96, metalness: 0, side: THREE.DoubleSide });
+    M.steelBright = std({ color: 0x8b8a86, roughness: 0.34, metalness: 0.9 });
+    M.spillBlue = std({ color: 0x35607a, roughness: 0.85, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    M.spillDark = std({ color: 0x17150f, roughness: 0.22, metalness: 0, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     // Liquids are dark, opaque and still, with a scum on them.
     M.pool = scummed(std({ color: 0x3a3d34, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }), 0x7a7462);
     M.acid = scummed(std({ color: 0x3f4a2e, roughness: 0.07, metalness: 0, envMapIntensity: 1.2 }), 0x7d7a50);
+    // The filter house's: a blue metal hydroxide wet from the press and dried in its trays, the liquid that came through, and a glass of it.
+    M.cake = skin('concrete', { bump: 0.5, rough: [0, 0.7], drift: 0.15 }); M.cake.color.setRGB(0.95, 2.7, 4.5);
+    M.cakeDry = skin('concrete', { drift: 0.2 }); M.cakeDry.color.setRGB(2.1, 3.5, 4.6);
+    M.rinse = std({ color: 0x5d7a80, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 });
+    M.liquor = std({ color: 0xb4d2d8, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.4, depthWrite: false });
     M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
     M.glassDark = std({ color: 0x0b100e, roughness: 0.12, metalness: 0.1 });
     // A window from the yard: a century of soot on old glass, the sky in what is left of its shine.
@@ -236,7 +252,8 @@ export class KettleWorld {
     // THE ONE FIRE: iron running from the furnace's tap hole, skinning over as it goes (`kettle/molten.js`). It does not bloom.
     M.iron = molten(std({ color: 0x1a1210, emissive: 0xffffff, emissiveIntensity: 1, roughness: 0.75 }));
 
-    for (const m of new Set(Object.values(M))) {
+    this.lab = labMaterials();
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
@@ -449,7 +466,12 @@ export class KettleWorld {
     const keep = this.builtKit ? ['color'] : [];
     const bake = (group) => {
       group.traverse(o => { if (o !== group && (o.userData.phys || o.userData.openShell)) o.userData.noMerge = true; });
-      mergeStatic(group, { keep }); 
+      // A room's small things are merged apart from its great ones, to be put away sooner (`sight.js`).
+      const near = []; group.traverse(o => { if (o.isMesh && o.userData.near && !o.material.transparent) near.push(o); });
+      const small = new THREE.Group();
+      if (near.length) { group.add(small); group.updateMatrixWorld(true); for (const o of near) small.attach(o); mergeStatic(small, { keep }); small.traverse(o => { if (o.isMesh) o.userData.near = true; }); small.userData.noMerge = true; }
+      mergeStatic(group, { keep });
+      if (near.length) { small.userData.noMerge = false; group.userData.partBoxes = [...(group.userData.partBoxes || []), ...(small.userData.partBoxes || [])]; delete small.userData.partBoxes; }
     };
     for (const anchor of this.benchAnchors.values()) {
       const dormant = anchor.dormant;

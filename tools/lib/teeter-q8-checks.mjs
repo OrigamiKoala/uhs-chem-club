@@ -73,7 +73,7 @@ export async function checkTeeterQ8(ok, bad) {
   near(pulls({ ...DISSOLVE.baso4, T: T_BENCH }).K, KSP.BaSO4.ksp, 0.1, 'K of dissolving BaSO4 is Ksp');
   // All three salts take in heat, and only NaCl has TΔS above ΔH (the stage-5 answer is not "the exothermic one").
   const p5 = ['agcl', 'nacl', 'baso4'].map(id => pulls({ ...DISSOLVE[id], T: T_BENCH }));
-  if (p5.every(p => p.dH > 0) && p5.map(p => p.dG < 0).join() === 'false,true,false') ok('q8-free stage 5: every salt takes in heat and only the second dissolves'); else bad('q8-free stage 5 shape');
+  if (p5.every(p => p.dH > 0) && p5.map(p => p.dG < 0).join() === 'false,true,false') ok('q8-free stage 6: every salt takes in heat and only the second dissolves'); else bad('q8-free stage 6 shape');
   // The cold pack.
   const cp = coldPack(DISSOLVE.nh4cl, { waterG: 500, T0: 25, mol: 1 });
   near(cp.dT, -7.075, 2e-3, 'cold pack temperature change');
@@ -127,12 +127,12 @@ export async function checkTeeterQ8(ok, bad) {
   }
   if (accepted === 1 && refusedWithoutReason === 0) ok('q8-free stage 2: one of six placements is accepted, the rest refused with a reason'); else bad(`q8-free stage 2: ${accepted} accepted, ${refusedWithoutReason} refused without a reason`);
 
-  // Stage 6: every pair of the three cards; only atp + g6p reaches the wanted reaction.
+  // Stage 7: every pair of the three cards; only atp + g6p reaches the wanted reaction.
   const cards = ['g6p', 'pcr', 'atp'];
   let good = 0;
   for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
-    const st = q.stateFor(5, [cards[i], cards[j]].map(c => ({ place: { piece: c, to: 'tray:stack' } })));
-    if (q.STAGES[5].check(st).ok) good++;
+    const st = q.stateFor(6, [cards[i], cards[j]].map(c => ({ place: { piece: c, to: 'tray:stack' } })));
+    if (q.STAGES[6].check(st).ok) good++;
   }
-  if (good === 1) ok('q8-free stage 6: only the ATP and glucose pair reaches the reaction wanted'); else bad(`q8-free stage 6: ${good} pairs pass`);
+  if (good === 1) ok('q8-free stage 7: only the ATP and glucose pair reaches the reaction wanted'); else bad(`q8-free stage 7: ${good} pairs pass`);
 }

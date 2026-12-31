@@ -41,7 +41,7 @@ export async function checkVerdigrisQ5({ ok, fail }) {
 
   const run = (i, script) => Q.STAGES[i].check(Q.stateFor(i, script));
   const LEAK = /weak|strong|hydroly|react|\bKb\b|\bKa\b|conjugate|rule|because/i;
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 8; i++) {
     holds(run(i, Q.SOLUTIONS[i]).ok, `stage ${i + 1}: the scripted solution is refused`);
     const m = run(i, Q.MISSES[i]);
     holds(!m.ok && m.msg, `stage ${i + 1}: the scripted miss is accepted or has no reason`);
@@ -70,16 +70,16 @@ export async function checkVerdigrisQ5({ ok, fail }) {
   holds(seven.table.fixtures.mix.dials.poured.value === 6, 'a seventh pour changes the flask');
   // Typed stages.
   const typed = (i, v) => run(i, [{ type: { entry: 'ph', value: v } }]);
-  for (const v of ['1.70', '1.7', '1.69']) holds(typed(5, v).ok, `stage 6 refused ${v}`);
-  for (const v of ['7', '1.00', '1.30', '1.48', '2.0']) holds(!typed(5, v).ok && typed(5, v).msg, `stage 6 accepted or gave no reason for ${v}`);
-  for (const v of ['8.87', '8.88', '8.86']) holds(typed(6, v).ok, `stage 7 refused ${v}`);
-  for (const v of ['5.13', '7', '11.13', '9.5']) holds(!typed(6, v).ok && typed(6, v).msg, `stage 7 accepted or gave no reason for ${v}`);
-  holds(/pOH/.test(typed(6, '5.13').msg) && /8\.72/.test(typed(6, '7').msg), 'stage 7: the slips have no reason of their own');
-  holds(typed(5, '').notYet && typed(6, '').notYet, 'a typed stage does not wait for a figure');
-  near(-Math.log10(0.02), 1.699, 0.001, 'stage 6 answer'); near(-Math.log10(0.05), 1.301, 0.001, 'stage 6 slip 1.30');
+  for (const v of ['1.70', '1.7', '1.69']) holds(typed(6, v).ok, `stage 7 refused ${v}`);
+  for (const v of ['7', '1.00', '1.30', '1.48', '2.0']) holds(!typed(6, v).ok && typed(6, v).msg, `stage 7 accepted or gave no reason for ${v}`);
+  for (const v of ['8.87', '8.88', '8.86']) holds(typed(7, v).ok, `stage 8 refused ${v}`);
+  for (const v of ['5.13', '7', '11.13', '9.5']) holds(!typed(7, v).ok && typed(7, v).msg, `stage 8 accepted or gave no reason for ${v}`);
+  holds(/pOH/.test(typed(7, '5.13').msg) && /8\.72/.test(typed(7, '7').msg), 'stage 8: the slips have no reason of their own');
+  holds(typed(6, '').notYet && typed(7, '').notYet, 'a typed stage does not wait for a figure');
+  near(-Math.log10(0.02), 1.699, 0.001, 'stage 7 answer'); near(-Math.log10(0.05), 1.301, 0.001, 'stage 7 slip 1.30');
   // No meter on the flasks whose pH is asked for.
-  holds(!Object.values(Q.stateFor(5, []).table.pieces).some(p => p.kind === 'phmeter') && !Q.stateFor(5, []).table.fixtures.mix.props.showPH, 'stage 6 puts a meter on the flask whose pH is asked for');
-  holds(!Q.stateFor(6, []).table.fixtures.f1.props.seat, 'stage 7 puts a meter on the flask whose pH is asked for');
+  holds(!Object.values(Q.stateFor(6, []).table.pieces).some(p => p.kind === 'phmeter') && !Q.stateFor(6, []).table.fixtures.mix.props.showPH, 'stage 7 puts a meter on the flask whose pH is asked for');
+  holds(!Q.stateFor(7, []).table.fixtures.f1.props.seat, 'stage 8 puts a meter on the flask whose pH is asked for');
   // The sort: every wrong tray is refused with a reading.
   const sorts = { 'c-nacl': 'neutral', 'c-naf': 'basic', 'c-nh4cl': 'acidic', 'c-kno3': 'neutral' };
   for (const [card, right] of Object.entries(sorts)) for (const tray of ['acidic', 'neutral', 'basic'].filter(x => x !== right)) {
@@ -106,13 +106,13 @@ export async function checkVerdigrisQ5({ ok, fail }) {
   // Acetic acid has 4 H; ammonia 3, and each H3O+ poured brings 3.
   holds(drawn(2, 5).H === 25 && drawn(3, 5).H === 30, 'stage 3 or 4 loses or gains a hydrogen in the reaction');
   holds(/8\.72/.test(drawn(2, 5).texts) && /5\.28/.test(drawn(3, 5).texts) && /7\.00/.test(drawn(0, 5).texts), 'the mixing flask does not print its pH');
-  const six = drawn(5, 1);
-  holds(six.c.left === 1 && six.c.units === 3 && !/pH/.test(six.texts), 'stage 6 does not leave 1 of 3 H3O+, or prints the pH it asks for');
+  const six = drawn(6, 1);
+  holds(six.c.left === 1 && six.c.units === 3 && !/pH/.test(six.texts), 'stage 7 does not leave 1 of 3 H3O+, or prints the pH it asks for');
   ok('q5-salts stages: solutions pass, every slip and wrong verdict is refused with a reading, no meter where a pH is asked for');
 
   const body = i => Q.STAGES[i].reward.body;
   holds(/7\.00/.test(body(0)) && /8\.72/.test(Q.STAGES[2].reward.log + 'x8.72') && /5\.28/.test(body(3)), 'a reward misses its reading');
-  holds(/8\.09/.test(body(4)) && /5\.13/.test(body(4)) && /1\.70/.test(body(5)) && /8\.87/.test(body(6)), 'a reward misses its figure');
+  holds(/8\.09/.test(body(4)) && /5\.13/.test(body(4)) && /1\.70/.test(body(6)) && /8\.87/.test(body(7)), 'a reward misses its figure');
 
   const story = QUEST_STORY['unit09/q5-salts'];
   const grab = tt => {

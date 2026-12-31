@@ -35,7 +35,7 @@ import { makeFigure, preloadCrew } from './figures.js';
 import { Gait, isWalkClip } from '../../npc/gait.js';
 import { warmCompile } from '../gpu/renderer.js';
 import { expect } from '../arrivals.js';
-import { fadeTo, willFade, putAt, comesAt, standAt, standWhole, ringAt } from '../dissolve.js';
+import { comesAt, standAt, standWhole, ringAt, makeDial } from '../ring.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
 const DRAW_FAR = 70;
@@ -43,8 +43,15 @@ const ANIM_NEAR = 30;
 /** From here in a body casts a real shadow; the soft disc under it, which stands in for one, is gone by `BLOB_GONE`. */
 const SHADOW_NEAR = 40;
 const BLOB_GONE = 28;
-/** A body comes in over this many metres either side of `DRAW_FAR` (dissolve.js). */
+/** A body comes in this many metres before `DRAW_FAR` (ring.js). */
 const DRAW_BAND = 9;
+/**
+ * A person's skin (two 2048 pictures and what goes with them: up to 60 MB) is on the graphics card only while they are near: it is fetched again from this
+ * far off, well before they are drawn, and freed once they are farther than `SKIN_GOES`.
+ */
+const SKIN_COMES = DRAW_FAR + 40;
+const SKIN_GOES = DRAW_FAR + 70;
+const SKIN_EVERY = 0.5;
 const TALK_REACH = 2.6;
 const TALK_LEAVE = 4;
 const HANDSET_MAX = 4;
@@ -158,6 +165,7 @@ export class Crew {
     this.grid = new WalkGrid(world, bayRects(world, bayBoxes), { ...walk, defer: true });
     this.sim = null;
     this.simArgs = { crew, posts };
+    this.edge = makeDial(DRAW_FAR);
     this.bodies = new Map();       // member id -> { fig, meshes, blob, shadowOn, animAcc, gait }
     this.discs = crew.map(() => ({ x: 1e6, z: 1e6, radius: CREW_RADIUS }));
     this.turns = new Map();
@@ -200,11 +208,11 @@ export class Crew {
         fig.root.add(shade);
         fig.root.visible = false;
         this.group.add(fig.root);
-        // On a handset the nearest few are drawn, so one comes and goes at a moment; elsewhere by distance.
-        if (this.lite) willFade(fig.root); else comesAt(fig.root, { at: DRAW_FAR, band: DRAW_BAND });
+        // On a handset the nearest few are drawn: the edge then lies where the next one stands (`update`).
+        comesAt(fig.root, this.lite ? { dial: this.edge } : { at: DRAW_FAR, band: DRAW_BAND });
         this.world.cover?.applyTo?.(fig.root);
         fig.play('idle', 0);
-        const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], compiled: !this.renderer, gait: new Gait('idle') };
+        const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], dressed: true, compiled: !this.renderer, gait: new Gait('idle') };
         this.queueTextures(body);
         if (this.renderer?.compileAsync && this.world.whole === false && this.world.madeWhole) {
           // The world is still being built, and builds whoever has come as it finishes (stage.js), all together: one after another, each
@@ -258,6 +266,7 @@ export class Crew {
       if (uploaded.has(t)) continue;
       const img = t.image;
       if (!img || !(img.width > 0)) continue;   // not decoded: it uploads when first drawn
+      if (img.closed) { this.fetchAgain(t); continue; }
       this.renderer.initTexture(t);
       uploaded.add(t);
       px += img.width * img.height;
@@ -266,6 +275,41 @@ export class Crew {
       if (body.ready || !body.compiled) continue;
       body.ready = body.textures.every(t => uploaded.has(t) || !(t.image?.width > 0));
     }
+  }
+
+  /** A skin whose decoded copy was let go: to the queue again when it is back; asked for again if it did not come. */
+  fetchAgain(t) {
+    const again = () => { if (!this.disposed && !uploaded.has(t) && !this.uploads.includes(t)) this.uploads.push(t); };
+    this.renderer.userData.pictures.wake([t.source]).then(() => (t.source.data?.closed ? setTimeout(again, 4000) : again()));
+  }
+
+  /**
+   * Skins for whoever is near `player`, none for whoever is far. Someone whose skin is on its way is not drawn until it is there (`warm`), and they
+   * stand `SKIN_COMES` off then, out of sight. Resolves when what was asked for has come.
+   */
+  dressNear(player) {
+    const pictures = this.renderer?.userData?.pictures;
+    if (!pictures?.wake || !this.sim) return Promise.resolve();
+    const worn = new Set(), come = [], far = [];
+    for (const m of this.sim.members) {
+      const body = this.bodies.get(m.id);
+      if (!body) continue;
+      const near = m.scripted || Math.hypot(m.x - player.x, m.z - player.z) < (body.dressed ? SKIN_GOES : SKIN_COMES);
+      if (near) for (const t of body.textures) worn.add(t);
+      if (near && !body.dressed) come.push(body);
+      if (!near) far.push(body);
+      body.dressed = near;
+    }
+    for (const body of far) {
+      // Only a picture that can be had again: its decoded copy has been let go, and where it came from is known.
+      const go = body.textures.filter(t => !worn.has(t) && uploaded.has(t) && t.source?.data?.closed);
+      if (!go.length) continue;
+      body.ready = false;
+      for (const t of go) { uploaded.delete(t); t.dispose(); }
+    }
+    const back = [...new Set(come.flatMap(body => body.textures))].filter(t => !uploaded.has(t));
+    for (const t of back) if (!this.uploads.includes(t)) this.uploads.push(t);
+    return pictures.wake(back.map(t => t.source));
   }
 
   /** A lead's flag value. A lead grown from an old side task picks up that task's progress the first time it is read. */
@@ -338,11 +382,15 @@ export class Crew {
     const player = { x: cameraPos.x, z: cameraPos.z };
     this.sim.update(dt, this.active ? player : null);
 
+    this.skinAcc = (this.skinAcc || 0) + dt;
+    if (this.skinAcc > SKIN_EVERY && this.world.whole !== false) { this.skinAcc = 0; this.dressNear(player); }
+
     // Who is drawn: within reach, and on a handset only the nearest few.
     const order = this.sim.members
       .map((m, i) => ({ m, i, d: Math.hypot(m.x - player.x, m.z - player.z) }))
       .sort((a, b) => a.d - b.d);
-    order.forEach(({ m, i, d }, rank) => {
+    this.edge.at = Math.min(DRAW_FAR, (order[HANDSET_MAX]?.d ?? DRAW_FAR) - 0.6);
+    order.forEach(({ m, i, d }) => {
       const disc = this.discs[i];
       disc.x = m.x;
       disc.z = m.z;
@@ -354,8 +402,7 @@ export class Crew {
       body.animAcc = Math.min(1, body.animAcc + dt);
       let show = body.ready;
       // An actor in an opening scene (`scripted`) is there at any distance.
-      if (show && m.scripted) { if (this.lite) putAt(fig.root, true); else standWhole(fig.root); }
-      else if (this.lite) { show = show && d < DRAW_FAR && rank < HANDSET_MAX; fadeTo(fig.root, show); }
+      if (show && m.scripted) standWhole(fig.root);
       else { ringAt(fig.root, m.x, m.z, 1.2); show = standAt(fig.root, player, show); }
       if (!show) return;
       fig.root.position.set(m.x, this.world.getTerrainHeight(m.x, m.z), m.z);

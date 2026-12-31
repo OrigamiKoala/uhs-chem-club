@@ -12,7 +12,7 @@
  *   5  heat two vessels                                       -> only temperature changes K (endo rises, exo falls)
  *   6  iron powder in a vessel mixed from N2 and H2           -> the same end, sooner (a catalyst changes the rate, not K)
  *   7  take NH3 out of the vessel at equilibrium              -> it makes some back but reaches equilibrium with less than before
- *   8  sort four new changes by which way the vessel shifts   -> a vessel at equilibrium shifts until Q is back on K (Le Chatelier)
+ *   9  sort four new changes by which way the vessel shifts   -> a vessel at equilibrium shifts until Q is back on K (Le Chatelier)
  *
  * Simulation: ideal gases, K(T) from the van 't Hoff relation with a constant dH, every amount moving at one rate (`engine/eqdata.js`).
  *
@@ -27,11 +27,13 @@ import { leanStress, leanTotalP } from '../../engine/eqdata.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
-export const meta = { stageCount: 8 };
+import { matterTable, plaqueFixture, stmt } from '../../table/kits/matter.js';
+import { traceFixture, traceRead } from '../../table/kits/matter-trial.js';
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\bcatalysts?\b/i, introducedAt: 6 },
-  { term: /\bLe Chatelier\b/i, introducedAt: 8 }
+  { term: /\bLe Chatelier\b/i, introducedAt: 9 }
 ];
 
 export const BUILDS_ON = ['unit08/q3-q'];
@@ -57,7 +59,7 @@ const UP = ['Rises', 'Falls', 'No change', ' '];
 const SAME3 = ['Same', 'Less', 'More', ' '];
 const COUNT = ['More than before', 'Fewer than before', 'The same as before', ' '];
 
-/** The four unseen changes of stage 8. */
+/** The four unseen changes of stage 9. */
 const PICKS = [
   { id: 'c-addN2', label: 'Add N₂', st: { add: { N2: 1 } }, want: 'more' },
   { id: 'c-addNH3', label: 'Add NH₃', st: { add: { NH3: 0.5 } }, want: 'less' },
@@ -86,6 +88,15 @@ export function bestMade(f) {
   for (const V of grid(S8.vol.min, S8.vol.max, S8.vol.step)) for (const T of grid(S8.temp.min, S8.temp.max, S8.temp.step)) for (let c = 0; c <= S8.cycles.max; c++) best = Math.max(best, vesselYield(f, V, T, c).made);
   return best;
 }
+
+/** Stage 8: [N2, H2, NH3] before 10 min (`a`), just after (`b`) and at the new equilibrium (`c`). Every shift keeps 1 : 3 : 2, and in A and B the ratio NH3²/(N2·H2³) comes back to 4.5. */
+export const VESSELS = [
+  { name: 'A', why: 'add', a: [0.5, 1, 1.5], b: [0.5, 1.8, 1.5], c: [0.335, 1.305, 1.83], saw: 'one curve jumps upward and the other two do not.' },
+  { name: 'B', why: 'halve', a: [0.5, 1, 1.5], b: [1, 2, 3], c: [0.818, 1.454, 3.364], saw: 'all three curves double at the same moment.' },
+  { name: 'C', why: 'heat', a: [0.5, 1, 1.5], b: [0.5, 1, 1.5], c: [0.75, 1.75, 1], saw: 'no curve jumps, and $\\ce{NH3}$ slowly falls.' }
+];
+const EVENTS = [{ id: 'halve', words: 'Volume was halved' }, { id: 'heat', words: 'Vessel was heated' }, { id: 'argon', words: 'Argon was added' }, { id: 'add', words: 'H₂ was added' }];
+const line = (v, k) => [[0, v.a[k]], [10, v.a[k]], ...Array.from({ length: 41 }, (_, i) => { const t = i / 2; return [10.001 + t, v.c[k] + (v.b[k] - v.c[k]) * Math.exp(-0.35 * t)]; })].filter(q => q[0] <= 30.01);
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -419,6 +430,52 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   {
+    id: 's8-read',
+    title: 'What Was Done to It?',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Each graph follows the same reaction. Something was done to the vessel at 10 minutes, and the curves show what happened next.',
+      parts: [
+        { title: 'Reading Backward', body: 'So far you made a change and watched the vessel. Now you see only the graph, and you work out what the change was.' },
+        { title: 'Jumps and Bends', body: 'Look at the moment of the change first. A concentration that jumps was changed directly. One that only starts to bend is changing because the reaction is shifting.' }
+      ]
+    },
+    prompt: 'What was done to each vessel at 10 minutes?',
+    widget,
+    table: matterTable({
+      layout: 'as-drawn', bounds: { w: 142, h: 103 }, recorder: { at: { x: 139, y: 2.4 }, size: { w: 5, h: 3.4 } },
+      pieces: EVENTS.map((e, i) => stmt(e.id, e.words, { x: 24 + (i % 2) * 38, y: 80 + Math.floor(i / 2) * 15 })),
+      fixtures: [
+        traceFixture('graph', { x: 49, y: 35 }, {
+          title: 'Concentration against time', dialLabel: 'Vessel', runLabel: 'Play', w: 94, h: 66,
+          x: { min: 0, max: 30, step: 10, label: 'Time (min)' }, y: { min: 0, max: 4, step: 1, label: 'Concentration (mol/L)' },
+          runs: VESSELS.map(v => ({ name: v.name, alone: true, tag: 'NH₃', at: [1, v.a[2]], pts: line(v, 2), also: [{ pts: line(v, 1), tag: 'H₂', at: [1, v.a[1]] }, { pts: line(v, 0), tag: 'N₂', at: [1, v.a[0]] }] }))
+        }),
+        plaqueFixture('eq', 'In every vessel', { x: 119, y: 83 }, ['$\\ce{N2 + 3 H2 <=> 2 NH3}$', '$\\Delta H = -92\\text{ kJ}$'], { w: 42, h: 22 })
+      ],
+      zones: { slots: VESSELS.map((v, i) => ({ id: `v${v.name}`, label: `Vessel ${v.name}`, at: { x: 119, y: 14 + i * 19 }, size: { w: 38, h: 12 } })) }
+    }),
+    hints: [
+      'Play each graph and look only at the moment the curves break.',
+      'Compare how many curves jump at once: one, all three, or none.',
+      'If nothing jumps, no gas was added or removed, so something else set the reaction moving.'
+    ],
+    check(state) {
+      const t = state.table; const got = VESSELS.map(v => Object.values(t.pieces).find(p => p.zone === `slot:v${v.name}`));
+      if (got.some(p => !p)) return { ok: false, notYet: true, msg: 'Place a change beside every vessel.' };
+      if (!traceRead(t, 'graph').all) return { ok: false, notYet: true, msg: 'Play all three graphs first.' };
+      const k = VESSELS.findIndex((v, i) => got[i].id !== v.why); if (k < 0) return { ok: true };
+      return { ok: false, msg: `In vessel ${VESSELS[k].name}, ${VESSELS[k].saw}` };
+    },
+    reward: {
+      log: 'One curve jumped, all three jumped, or none did: each pattern names its change.',
+      title: 'The Break Tells You',
+      body: 'Adding a gas made one curve jump, and halving the volume doubled all three at once. Heating made no curve jump, and the reaction shifted toward $\\ce{N2}$ and $\\ce{H2}$ because forming $\\ce{NH3}$ releases heat.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 9 */
+  {
     id: 's8-shift',
     title: 'Which Way Will It Shift?',
     briefing: {
@@ -490,6 +547,8 @@ const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value 
 const runs = (fid, n) => Array.from({ length: n }, () => ({ run: fid }));
 const sortAll = (override = {}) => PICKS.map(p => put(p.id, `tray:${override[p.id] || p.want}`));
 
+const playAll = [1, 2, 3].flatMap(v => [dial('graph', 'pick', v), { run: 'graph' }]);
+
 export const SOLUTIONS = [
   [dial('ans', 'value', 2), dial('v', 'add', 1), ...runs('v', 3)],
   [dial('ans', 'value', 2), dial('v', 'vol', 0.5), ...runs('v', 6)],
@@ -498,6 +557,7 @@ export const SOLUTIONS = [
   [dial('v1', 'temp', 773), dial('v2', 'temp', 398), ...runs('v1', 2), ...runs('v2', 2), dial('ans', 'value', 2)],
   [...runs('v1', 6), ...runs('v2', 6), dial('ans', 'value', 2)],
   [dial('v', 'take', 0.5), ...runs('v', 6), dial('ans', 'value', 2)],
+  [...playAll, ...VESSELS.map(v => put(v.why, `slot:v${v.name}`))],
   [...sortAll()]
 ];
 
@@ -509,6 +569,7 @@ export const MISSES = [
   [dial('v1', 'temp', 773), dial('v2', 'temp', 398), ...runs('v1', 2), ...runs('v2', 2), dial('ans', 'value', 4)],
   [...runs('v1', 6), ...runs('v2', 6), dial('ans', 'value', 3)],
   [dial('v', 'take', 0.5), ...runs('v', 6), dial('ans', 'value', 1)],
+  [...playAll, put('halve', 'slot:vA'), put('add', 'slot:vB'), put('heat', 'slot:vC')],
   [...sortAll({ 'c-helium': 'more', 'c-addN2': 'same' })]
 ];
 

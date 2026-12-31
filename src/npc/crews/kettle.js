@@ -35,7 +35,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-boss', name: 'Magda Rusk', role: 'Furnace boss', model: 'crew-f101',
     bio: 'Locked out of her own foundry for a week while strangers ruined her bricks.',
-    helpsWith: ['boss-golem'],
+    helpsWith: ['q12-predict', 'boss-golem'],
     schedule: [
       { post: 'names-6', act: 'look', for: [20, 30] },
       { post: 'change-18', act: 'idle', for: [15, 25] },
@@ -47,6 +47,11 @@ export const CREW = Object.freeze([
         ['The firebricks cracked inside, and the regional bosses pulled our license until we explain the fake shipping count.'],
         ['Aurelio and Felix barely slept all week. I won’t let my crew take the fall for someone else’s forged log.']
       ],
+      afterBench: {
+        'q12-predict': [
+          ['We emptied every drum in the order you gave us, and nobody got hurt.']
+        ]
+      },
       afterClue: {
         clue_kettle_ledger: [
           ['Forty tons of ore can’t make fifty tons of iron. Your report got our license back and cleared everyone on my floor.']
@@ -143,7 +148,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-furnace', name: 'Toma Grieg', role: 'Furnace hand', model: 'fire-m134',
     bio: 'Patches scorched firebricks and checks cloudy waste water from the takeover.',
-    helpsWith: ['q5-ionic', 'q8-kinds'],
+    helpsWith: ['q5-ionic', 'q8-kinds', 'q11-leftover'],
     schedule: [
       { post: 'ionic-12', act: 'idleShift', for: [20, 30] },
       { post: 'change-3', act: 'look', for: [15, 25] },
@@ -161,6 +166,9 @@ export const CREW = Object.freeze([
         ],
         'q8-kinds': [
           ['Sorting those old logs showed Magda which runs cracked our inside walls.']
+        ],
+        'q11-leftover': [
+          ['You showed me the rinse water still had copper in it. We treated it again, and now it’s fit for the stream.']
         ]
       }
     },
@@ -200,7 +208,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-loader', name: 'Nils Corran', role: 'Ore loader', model: 'crew-m103',
     bio: 'Shovels ore carts and caught black dust on deliveries that never came from here.',
-    helpsWith: ['q3-change'],
+    helpsWith: ['q3-change', 'q10-formula'],
     schedule: [
       { post: 'titrate-4', act: 'look', for: [20, 30] },
       { post: 'stoich-16', act: 'idle', for: [15, 25] },
@@ -215,6 +223,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q3-change': [
           ['Proving mass doesn’t come out of nowhere got my loading ramp cleared with the yard boss.']
+        ],
+        'q10-formula': [
+          ['So the black dust is a different iron oxide from our red ore. Somebody else’s ore was riding in our carts.']
         ]
       }
     },

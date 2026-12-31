@@ -72,9 +72,12 @@ export function paintGlyph(ctx, id, cx, cy, unit, { alpha = 1, cloud = false, ma
   }
   // The partial charges of a polar molecule: a small + or − beside each atom that carries one.
   if (marks && SUBSTANCES[id]?.polar) {
-    for (const a of g.atoms) {
+    const tall = Math.max(...g.atoms.map(q => q[2])) - Math.min(...g.atoms.map(q => q[2])) > 1;
+    for (const [i, a] of g.atoms.entries()) {
       const m = markOf(a);
-      if (m) say(ctx, m, cx + a[1] * unit, cy - a[2] * unit - unit * 0.62, Math.max(7, unit * 0.72), { align: 'center', weight: 700, color: m === '+' ? AMBER : PLATE_COLORS.text });
+      // Above its atom; in a tall molecule, beside an atom with a bond straight up or down from it.
+      const upright = tall && g.bonds.some(([p, q]) => (p === i || q === i) && Math.abs(g.atoms[p][1] - g.atoms[q][1]) < 0.2);
+      if (m) say(ctx, m, cx + (a[1] + (upright ? 0.66 : 0)) * unit, cy - a[2] * unit - unit * (upright ? 0 : 0.62), Math.max(7, unit * 0.72), { align: 'center', weight: 700, color: m === '+' ? AMBER : PLATE_COLORS.text });
     }
   }
   ctx.lineWidth = 1;
@@ -91,7 +94,10 @@ function paintMol(ctx, p, state, o) {
     ctx.fillStyle = '#2f3d4a'; ctx.beginPath(); ctx.arc(o.x, box.y0 + 4.8 * sc, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = DUST; ctx.stroke();
   } else {
-    paintGlyph(ctx, id, o.x, box.y0 + 4.8 * sc, 3.4 * sc, { cloud: Boolean(p.props.cloud), marks: Boolean(p.props.dipoles) });
+    // A tall molecule is drawn smaller and centred, so its top atom stays on the card.
+    const ys = glyphOf(id).atoms.map(a => a[2]), top = Math.max(...ys), low = Math.min(...ys), unit = Math.min(3.4, 7.4 / (top - low + 0.7));
+    const mid = top - low > 1 ? (top + low) / 2 : 0;
+    paintGlyph(ctx, id, o.x, box.y0 + (4.8 + mid * unit) * sc, unit * sc, { cloud: Boolean(p.props.cloud), marks: Boolean(p.props.dipoles) });
   }
   // Up to three lines: its name, a second line (the mass), and what the probe read, each on a row of its own.
   const hasSecond = Boolean(p.props.shown);

@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 /**
- * blender-stills.mjs — look at Tallow without opening the game: the world is built in Node, as the checks build it, and Blender renders it with
- * the same scans on it. No browser, no dev server.
+ * blender-stills.mjs — look at a photographed world without opening the game: it is built in Node, as the checks build it, and Blender renders it
+ * with the same scans on it. No browser, no dev server.
  *
  *   node tools/blender-stills.mjs <outdir> [view ...] [--size=960x540] [--samples=40] [--only=name,name] [--clay]
+ *        [--world=tallow] [--near=0] [--exposure=-0.35] [--lamps=1] [--set=file.mjs]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` the eye's height over the ground, `@y` absolute; `ty` absolute)
+ *   --world  any world of `BAKE_WORLDS` built with scans (kettle, mirrowen, ...)
+ *   --near   leave out what stands further than this many metres from every view (a room of a large world renders in seconds)
+ *   --exposure, --lamps   the camera's stops, and times the lamps' own light: an indoor view wants more of both, as the game's eye opens indoors
+ *   --set    look at a set of your own in the world's surfaces: a module whose default export takes `{ THREE, world }` and returns a scene
  *   --only   draw only the scene's objects whose names start with these (and the ground): one prop on its own, quickly
  *
  * WHAT IT IS NOT. Blender's light is path traced and the game's is not, and the ground's own shader (ridges, ruts, mirror flats) and the salt's are
@@ -34,17 +39,33 @@ fs.mkdirSync(out, { recursive: true });
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'avalon-stills-'));
 
 // The scanned props' shapes come by `fetch` in the game; here they are read off the disk.
-const real = path.join(root, 'public/textures/tallow/real');
-const { preparePieces } = await import('../src/three/tallow/props.js');
+const key = String(flag('world', 'tallow'));
+const { BAKE_WORLDS } = await import('./lib/bake-scene.mjs');
+if (!BAKE_WORLDS[key]) { console.error(`unknown world "${key}"`); process.exit(1); }
+const real = path.join(root, `public/textures/${key}/real`);
+const { realPicture } = await import('../src/three/scan/shared-pictures.js');
+const { preparePieces } = await import(`../src/three/${key}/props.js`).catch(() => ({}));
 const netFetch = globalThis.fetch;
-globalThis.fetch = async () => { const b = fs.readFileSync(path.join(real, 'props.bin')); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
-await preparePieces('props.bin');
+globalThis.fetch = async () => { const b = fs.readFileSync(path.join(real, 'props.bin')); return { ok: true, headers: new Headers(), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+if (preparePieces) await preparePieces('props.bin');
 globalThis.fetch = netFetch;
 
-const { TallowWorld } = await import('../src/three/tallow.js');
-const world = new TallowWorld(null);
+const [file, cls] = BAKE_WORLDS[key];
+const world = new (await import(new URL(file, new URL('./lib/', import.meta.url))))[cls](null);
+const near = Number(flag('near', 0));
+if (flag('set')) {
+  const made = await (await import(path.resolve(String(flag('set'))))).default({ THREE, world });
+  Object.assign(world, { sunLight: world.sunLight || world.keyLight, scene: made.scene || made, lamps: made.lamps || [], getTerrainHeight: () => 0, sky: null, terrainMesh: { material: null } });
+}
 world.scene.updateMatrixWorld(true);
 
+const views = (names.length ? names : ['spawn', 'west', 'north', 'over']).map(s => {
+  if (!s.includes(':')) return [s, VIEWS[s]];
+  const [n, r] = s.split(':'); return [n, r.split(',').map(q => (q.startsWith('@') ? q : Number(q)))];
+}).filter(([n, a]) => a || console.log('no such view', n)).map(([name, [x, z, h, tx, tz, ty]]) => {
+  const y = String(h).startsWith('@') ? Number(String(h).slice(1)) : world.getTerrainHeight(x, z) + h;
+  return { name, eye: [x, -z, y], at: [tx, -tz, Number(ty)] };
+});
 const only = flag('only') ? String(flag('only')).split(',') : null;
 const topName = o => { let n = o; while (n.parent && n.parent !== world.scene) n = n.parent; return n.name || ''; };
 const buckets = new Map();
@@ -78,9 +99,14 @@ world.scene.traverse(o => {
   if (o.material?.isNodeMaterial && o !== world.terrainMesh) return;
   if (o === world.sky || (world.celestials && (() => { let q = o; while (q) { if (q === world.celestials || q === world.effects?.group) return true; q = q.parent; } return false; })())) return;
   if ((world.hallAir || []).includes(o)) return;
+  if (near && o !== world.terrainMesh && !o.isInstancedMesh) {
+    o.geometry.boundingSphere || o.geometry.computeBoundingSphere();
+    const s = o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);
+    if (!views.some(q => Math.hypot(s.center.x - q.eye[0], s.center.y - q.eye[2], s.center.z + q.eye[1]) - s.radius < near)) return;
+  }
   const mats = Array.isArray(o.material) ? o.material : [o.material];
   if (only && o !== world.terrainMesh && !only.some(s => topName(o).startsWith(s))) return;
-  if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); take(o, full.multiplyMatrices(o.matrixWorld, im), mats[0]); } } else take(o, o.matrixWorld, mats[0]);
+  if (o.isInstancedMesh) { for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, im); full.multiplyMatrices(o.matrixWorld, im); if (near && !views.some(q => Math.hypot(full.elements[12] - q.eye[0], full.elements[14] + q.eye[1]) < near)) continue; take(o, full.multiplyMatrices(o.matrixWorld, im), mats[0]); } } else take(o, o.matrixWorld, mats[0]);
 });
 
 const fd = fs.openSync(path.join(work, 'geo.bin'), 'w');
@@ -89,28 +115,24 @@ const put = list => { const from = at; for (const a of list) { fs.writeSync(fd, 
 const mats = [];
 for (const [m, b] of buckets) {
   const col = m.color ? m.color.toArray() : [0.5, 0.5, 0.5];
+  if (m.map && !m.userData.skin && !m.transparent) for (let i = 0; i < 3; i++) col[i] *= 0.09;   // a painted plate (the benches' iron): its picture is drawn in the browser only
   const ground = m === world.terrainMesh.material;
   const skin = m.userData.skin || null;
   const lay = m.userData.skinLay;
   const colored = b.col.every(Boolean);
   mats.push({
     count: b.count, pos: put(b.pos), nor: put(b.nor), uv: put(b.uv), col: colored ? put(b.col) : -1, color: col,
-    rough: m.roughness ?? 1, metal: m.metalness ?? 0, skin, per: lay ? lay.per : 0, laid: Boolean(lay && !lay.box),
-    ground, salt: !(m.userData.noSalt || ground), opacity: m.transparent ? (m.map ? 0 : m.opacity) : 1, glow: m.emissive && m.emissiveIntensity > 0 ? m.emissive.clone().multiplyScalar(m.emissiveIntensity).toArray() : null
+    edges: m.userData.glassEdges || null, rough: m.roughness ?? 1, metal: m.metalness ?? 0, skin, per: lay ? lay.per : 0, laid: Boolean(lay && !lay.box),
+    ground, salt: key === 'tallow' && !(m.userData.noSalt || ground), opacity: m.transparent ? (m.map ? 0 : m.opacity) : 1, glow: m.emissive && m.emissiveIntensity > 0 ? m.emissive.clone().multiplyScalar(m.emissiveIntensity).toArray() : null
   });
 }
 fs.closeSync(fd);
-const views = (names.length ? names : ['spawn', 'west', 'north', 'over']).map(s => {
-  if (!s.includes(':')) return [s, VIEWS[s]];
-  const [n, r] = s.split(':'); return [n, r.split(',').map(q => (q.startsWith('@') ? q : Number(q)))];
-}).filter(([n, a]) => a || console.log('no such view', n)).map(([name, [x, z, h, tx, tz, ty]]) => {
-  const y = String(h).startsWith('@') ? Number(String(h).slice(1)) : world.getTerrainHeight(x, z) + h;
-  return { name, eye: [x, -z, y], at: [tx, -tz, Number(ty)] };
-});
-const sun = world.sunLight.position.clone().normalize();
+const sunLight = world.sunLight || (() => { let l = null; world.scene.traverse(o => { if (o.isDirectionalLight && !l) l = o; }); return l; })();
+const sun = sunLight.position.clone().sub(sunLight.target?.position ?? new THREE.Vector3()).normalize();
 fs.writeFileSync(path.join(work, 'job.json'), JSON.stringify({
-  mats, views, real, out: path.resolve(out), size: String(flag('size', '960x540')).split('x').map(Number), samples: Number(flag('samples', 40)), clay: Boolean(flag('clay')),
-  sun: [sun.x, -sun.z, sun.y], lamps: world.lampPool ? world.lamps.map(l => { const p = l.getWorldPosition(new THREE.Vector3()); return [p.x, -p.z, p.y]; }) : []
+  mats, views, exposure: Number(flag('exposure', -0.35)), ground: { kettle: 'crust', mirrowen: 'setts' }[key] || 'crust',
+  pictures: Object.fromEntries([...new Set(mats.map(m => m.skin).filter(Boolean)), 'sky', 'crust', 'setts'].flatMap(n => (n === 'sky' ? ['sky'] : [`${n}_c`, `${n}_n`])).map(n => [n, path.join(root, 'public', realPicture(key, n))]).filter(([, f]) => fs.existsSync(f))), out: path.resolve(out), size: String(flag('size', '960x540')).split('x').map(Number), samples: Number(flag('samples', 40)), clay: Boolean(flag('clay')),
+  sun: [sun.x, -sun.z, sun.y], lamps: world.lampPool ? world.lamps.map(l => { const p = l.getWorldPosition(new THREE.Vector3()); return [p.x, -p.z, p.y, (l.userData.lamp?.intensity ?? 28) * 5.7 * Number(flag('lamps', 1)), ...new THREE.Color(l.userData.lamp?.color ?? 0xffd9a8).toArray()]; }) : []
 }));
 console.log(`${Math.round(tris / 1000)}k triangles, ${mats.length} materials`);
 const run = spawnSync(blender, ['-b', '--factory-startup', '-P', path.join(root, 'tools/lib/blender-stills.py'), '--', work], { encoding: 'utf8', maxBuffer: 1 << 28 });

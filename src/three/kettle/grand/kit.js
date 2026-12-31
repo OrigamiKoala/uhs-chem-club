@@ -17,7 +17,7 @@ import { kit as build } from '../../lib/lite.js';
 export { sheet };
 export const TAU = Math.PI * 2;
 export const FINE = 0.3, FINE_FAR = 27, THIN = 0.075, THIN_FAR = 66;
-/** The share of that distance, either side of it, over which it comes in (dissolve.js). */
+/** How much sooner than that it stands, as a share of the distance: its edge (ring.js) lies there, where the change is smaller. */
 export const TIER_BAND = 0.2;
 export const mix = (a, b, t) => a + (b - a) * t;
 export const mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];

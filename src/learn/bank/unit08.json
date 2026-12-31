@@ -1,6 +1,257 @@
 {
   "world": "unit08",
-  "end": [],
+  "end": [
+    {
+      "id": "q1-both#ap1",
+      "quest": "q1-both",
+      "question": "A sealed flask holds $\\ce{N2O4}$ and $\\ce{NO2}$ at equilibrium, and its color no longer changes. What are the molecules doing?",
+      "options": [
+        {
+          "id": "a",
+          "label": "There are equal numbers of $\\ce{N2O4}$ and $\\ce{NO2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{N2O4}$ splits exactly as fast as $\\ce{NO2}$ joins"
+        },
+        {
+          "id": "c",
+          "label": "Both reactions have stopped"
+        },
+        {
+          "id": "d",
+          "label": "Only $\\ce{N2O4}$ is still splitting"
+        }
+      ],
+      "answer": "b",
+      "explanation": "At equilibrium the two rates are equal, not zero. The amounts stay constant, but they do not have to be equal."
+    },
+    {
+      "id": "q2-k#ap1",
+      "quest": "q2-k",
+      "question": "For $\\ce{A(g) <=> 2 B(g)}$, a flask at equilibrium holds 2 A and 4 B molecules. Which flask of the same size and temperature is also at equilibrium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1 A and 2 B"
+        },
+        {
+          "id": "b",
+          "label": "4 A and 8 B"
+        },
+        {
+          "id": "c",
+          "label": "2 A and 2 B"
+        },
+        {
+          "id": "d",
+          "label": "8 A and 8 B"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The first flask gives $\\dfrac{4^2}{2} = 8$. Only $\\dfrac{8^2}{8} = 8$ matches. Doubling both counts does not, because the count of B is squared."
+    },
+    {
+      "id": "q2-k#ap2",
+      "quest": "q2-k",
+      "question": "The vapor pressure of $\\ce{Br2(l)}$ at $25\\,^\\circ\\text{C}$ is $0.28\\text{ atm}$. What is $K_p$ for $\\ce{Br2(l) <=> Br2(g)}$, and what happens to it if more liquid is added?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.28$, and it falls"
+        },
+        {
+          "id": "b",
+          "label": "$0.28$, and it does not change"
+        },
+        {
+          "id": "c",
+          "label": "$3.6$, and it does not change"
+        },
+        {
+          "id": "d",
+          "label": "$0.28$, and it rises"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A pure liquid does not appear in $K_p$, so $K_p$ is just the pressure of the vapor. More liquid does not change that pressure while the temperature stays the same."
+    },
+    {
+      "id": "q2-k#ap3",
+      "quest": "q2-k",
+      "question": "For $\\ce{A <=> B}$, with one step each way, $k_f = 0.50\\text{ s}^{-1}$ and $K = 25$. What is $k_r$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$12.5\\text{ s}^{-1}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.020\\text{ s}^{-1}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.50\\text{ s}^{-1}$"
+        },
+        {
+          "id": "d",
+          "label": "$50\\text{ s}^{-1}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "At equilibrium $k_f[\\ce{A}] = k_r[\\ce{B}]$, so $K = \\dfrac{[\\ce{B}]}{[\\ce{A}]} = \\dfrac{k_f}{k_r}$. Then $k_r = \\dfrac{0.50}{25}$."
+    },
+    {
+      "id": "q3-q#ap1",
+      "quest": "q3-q",
+      "question": "For $\\ce{H2 + I2 <=> 2 HI}$, $K_c = 50$. A flask holds $0.10\\text{ M}$ $\\ce{H2}$, $0.10\\text{ M}$ $\\ce{I2}$ and $1.0\\text{ M}$ $\\ce{HI}$. What happens next?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$Q = 100$, so $\\ce{HI}$ breaks apart"
+        },
+        {
+          "id": "b",
+          "label": "$Q = 100$, so more $\\ce{HI}$ forms"
+        },
+        {
+          "id": "c",
+          "label": "$Q = 50$, so nothing changes"
+        },
+        {
+          "id": "d",
+          "label": "$Q = 10$, so more $\\ce{HI}$ forms"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$Q = \\dfrac{1.0^2}{0.10 \\times 0.10} = 100$, which is above $K$. There is too much product, so the reverse reaction leads until $Q$ falls to 50."
+    },
+    {
+      "id": "q4-properties#ap1",
+      "quest": "q4-properties",
+      "question": "For $\\ce{2 SO2 + O2 <=> 2 SO3}$, $K = 100$. What is $K$ for $\\ce{SO3 <=> SO2 + 1/2 O2}$ at the same temperature?",
+      "options": [
+        {
+          "id": "a",
+          "label": "10"
+        },
+        {
+          "id": "b",
+          "label": "0.10"
+        },
+        {
+          "id": "c",
+          "label": "50"
+        },
+        {
+          "id": "d",
+          "label": "0.010"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Reversing the equation turns $K$ into $\\dfrac{1}{100}$. Halving the coefficients takes the square root: $\\sqrt{0.010} = 0.10$."
+    },
+    {
+      "id": "q5-ice#ap1",
+      "quest": "q5-ice",
+      "question": "For $\\ce{A <=> B}$, $K = 4.0$. A flask starts with $1.0\\text{ M}$ A and no B. What is $[\\ce{B}]$ at equilibrium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.20\\text{ M}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.80\\text{ M}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.75\\text{ M}$"
+        },
+        {
+          "id": "d",
+          "label": "$4.0\\text{ M}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "If $x$ of A changes, $\\dfrac{x}{1.0 - x} = 4.0$. That gives $x = 0.80\\text{ M}$, leaving $0.20\\text{ M}$ of A."
+    },
+    {
+      "id": "q6-lean#ap1",
+      "quest": "q6-lean",
+      "question": "On a graph for $\\ce{2 SO2 + O2 <=> 2 SO3}$, all three concentrations drop to half at one instant. What was done, and which way does the reaction shift?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Some $\\ce{SO3}$ was removed, and it shifts toward the product"
+        },
+        {
+          "id": "b",
+          "label": "The flask was cooled, and it shifts toward the reactants"
+        },
+        {
+          "id": "c",
+          "label": "The volume was doubled, and it shifts toward the reactants"
+        },
+        {
+          "id": "d",
+          "label": "The volume was halved, and it shifts toward the product"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Only a change in volume moves all three at once. In the larger volume the shift is toward the side with more gas molecules, 3 instead of 2."
+    },
+    {
+      "id": "q7-dissolve#ap1",
+      "quest": "q7-dissolve",
+      "question": "$K_{sp}$ of $\\ce{CaF2}$ is $3.2 \\times 10^{-11}$. What is its molar solubility in water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3.2 \\times 10^{-4}\\text{ mol/L}$"
+        },
+        {
+          "id": "b",
+          "label": "$1.1 \\times 10^{-11}\\text{ mol/L}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.0 \\times 10^{-4}\\text{ mol/L}$"
+        },
+        {
+          "id": "d",
+          "label": "$5.7 \\times 10^{-6}\\text{ mol/L}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Each unit gives one $\\ce{Ca^2+}$ and two $\\ce{F-}$, so $K_{sp} = s(2s)^2 = 4s^3$. Then $s^3 = 8.0 \\times 10^{-12}$ and $s = 2.0 \\times 10^{-4}$."
+    },
+    {
+      "id": "q8-free#ap1",
+      "quest": "q8-free",
+      "question": "A reaction has $K = 4$ and has reached equilibrium. What are the signs of $\\Delta G$ and $\\Delta G^\\circ$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Both are zero"
+        },
+        {
+          "id": "b",
+          "label": "$\\Delta G$ is zero and $\\Delta G^\\circ$ is negative"
+        },
+        {
+          "id": "c",
+          "label": "$\\Delta G$ is zero and $\\Delta G^\\circ$ is positive"
+        },
+        {
+          "id": "d",
+          "label": "$\\Delta G$ is negative and $\\Delta G^\\circ$ is zero"
+        }
+      ],
+      "answer": "b",
+      "explanation": "At equilibrium neither direction is favored, so $\\Delta G = 0$. $\\Delta G^\\circ = -RT\\ln K$ depends only on $K$, and $\\ln 4$ is positive."
+    }
+  ],
   "bench": {
     "q1-both": {
       "problems": [
@@ -168,7 +419,7 @@
           {
             "say": "Put these in $K_{sp} = s(2s)^2 = 4s^3$. What is $s^3$?",
             "kind": "number",
-            "answer": 2.45e-9,
+            "answer": 2.45e-09,
             "calc": "9.8e-9/4",
             "unit": "$\\text{mol}^3/\\text{L}^3$",
             "tol": 0.01,
@@ -188,7 +439,7 @@
           {
             "say": "In 0.10 mol/L $\\ce{NaI}$, $[\\ce{I-}]$ is about 0.10, so $K_{sp} = s \\times (0.10)^2$. What is $s$?",
             "kind": "number",
-            "answer": 9.8e-7,
+            "answer": 9.8e-07,
             "calc": "9.8e-9/(0.10*0.10)",
             "unit": "mol/L",
             "tol": 0.01,

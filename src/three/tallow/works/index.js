@@ -15,7 +15,7 @@ import { buildHarvester, buildWindrows, buildWindPump, buildSubstation, buildPol
 import { buildLoader, buildFlatbed, buildTanker, buildCrane } from './vehicles.js';
 import { buildElevator, buildScaffold, buildSmall } from './yard.js';
 import { buildHallDress } from './dress.js';
-import { comesAt, standAt } from '../../dissolve.js';
+import { comesAt, standAt } from '../../ring.js';
 import { HALLS } from '../hall-plan.js';
 
 /** The object in the scene a hall's walls stand in: its site's host. */

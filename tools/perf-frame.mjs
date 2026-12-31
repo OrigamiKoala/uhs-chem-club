@@ -3,7 +3,7 @@
  * perf-frame.mjs — what one frame of each world costs, from where a player lands and from its benches: the whole frame (the graphics card kept busy, so
  * the time is what the frame costs and not what the screen allows), the script's part in it, and what the script's part is spent on.
  *
- *   node tools/perf-frame.mjs unit13 [unit01 ...] [--build] [--phone] [--webgl] [--spots=3] [--passes]
+ *   node tools/perf-frame.mjs unit13 [unit01 ...] [--build] [--phone] [--webgl] [--spots=3] [--passes] [--dpr=2]
  *     --try=file.js  runs that code on (S, r), the stage and the renderer, first: to compare a change before it is made
  *     --ab="r.drawingPipeline.nearFirst = on"   runs that with `on` true and false by turns, eight times each, and gives both times: the machine's own speed
  *               drifts by a third from one run to the next, so only what is measured by turns can be compared
@@ -17,7 +17,7 @@ import { openGame } from './lib/dist-page.mjs';
 const args = process.argv.slice(2), has = k => args.includes(`--${k}`), arg = (k, d) => args.find(a => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
 const units = args.filter(a => !a.startsWith('--'));
 if (!units.length) { console.error('usage: node tools/perf-frame.mjs <unitNN> ...'); process.exit(1); }
-const { BASE, open, quit } = await openGame({ build: has('build'), net: 0, phone: has('phone'), webgl: has('webgl') });
+const { BASE, open, quit } = await openGame({ build: has('build'), net: 0, phone: has('phone'), webgl: has('webgl'), dpr: Number(arg('dpr', 1)) });
 const { page } = await open();
 
 const measure = async ({ spots, passes, ab }) => {

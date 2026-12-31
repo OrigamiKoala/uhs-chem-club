@@ -11,8 +11,8 @@
  *   3  the black ink on the strip, the red spot's fraction of the wet edge, typed        -> chromatography, solvent front, Rf
  *   4  the same ink in a nonpolar liquid: the dyes in order of travel                    -> polarity read from a chromatogram
  *   5  three liquids in a still, ranked by when each comes over                           -> distillation
- *   6  a salted pot's boiling point, typed                                                -> boiling point elevation, colligative property
- *   7  sand, salt and water: lay steps on the plan board until each part is alone
+ *   7  a salted pot's boiling point, typed                                                -> boiling point elevation, colligative property
+ *   8  sand, salt and water: lay steps on the plan board until each part is alone
  *
  * THE STRIP IS A SIMULATION and the bench says so. The still treats the liquids as an ideal mixture and says so. This quest pays no XP,
  * writes no Submission and never reaches Standings.
@@ -30,7 +30,7 @@ import {
   STILL_CUTS, comesOverOrder, richestCut, boilingRise, BOIL_AMOUNTS, KB_WATER
 } from '../../engine/matterdata-strip.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 9 };
 
 
 export const VOCABULARY = [
@@ -38,9 +38,9 @@ export const VOCABULARY = [
   { term: /\bchromatograph/i, introducedAt: 3 },
   { term: /\bsolvent front\b/i, introducedAt: 3 },
   { term: /\bretention factor\b|\bRf\b/, introducedAt: 3 },
-  { term: /\bdistill/i, introducedAt: 6 },
-  { term: /\bboiling point elevation\b/i, introducedAt: 7 },
-  { term: /\bcolligative\b/i, introducedAt: 7 }
+  { term: /\bdistill/i, introducedAt: 7 },
+  { term: /\bboiling point elevation\b/i, introducedAt: 8 },
+  { term: /\bcolligative\b/i, introducedAt: 8 }
 ];
 
 /** Polarity is Ligar's; the grips behind boiling points are this world's second bench. */
@@ -379,6 +379,51 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
+    const strip = stripFixture('strip', { x: 37.5, y: 30 }, { solvents: ['early', 'full'], dialLabel: 'Strip' });
+    const words = [['up', 'Larger'], ['same', 'The same'], ['down', 'Smaller']];
+    return {
+      id: 's6-early',
+      title: 'Taken Out Too Soon',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'One strip was taken out when the water had climbed only 5 cm instead of 10 cm. Predict what this mistake changes, then run both strips and compare.',
+        parts: [
+          { title: 'A Common Mistake', body: 'A strip has to stay in the liquid until the solvent front is near the top. One of these strips was taken out when its front had climbed only $5.0\\text{ cm}$.' },
+          { title: 'Predict, Then Run Both', body: 'Predict how the early strip compares with the full one. Look at two things: the distance between the red and blue bands, and the $R_f$ of the red dye.' }
+        ]
+      },
+      prompt: 'On the strip taken out early, how do the red-to-blue gap and the $R_f$ of red compare?',
+      widget,
+      table: matterTable({
+        layout: 'as-drawn', bounds: { w: 140, h: 86 }, recorder: { at: { x: 137.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        pieces: [inkCard('ink', { x: 84, y: 60 }), ...words.map(([id, w], k) => tag(id, w, { x: 22 + k * 30, y: 78 }))],
+        fixtures: [strip.fixture],
+        zones: { slots: [strip.slot, { id: 'gap', label: 'Gap between red and blue', at: { x: 108, y: 14 }, size: { w: 32, h: 13 } }, { id: 'rf', label: 'Red dye, Rf', at: { x: 108, y: 38 }, size: { w: 32, h: 13 } }] }
+      }),
+      hints: [
+        'Put the ink on the strip, then run it at both settings.',
+        'Read the red and blue bands on each strip, and divide the red distance by the front of that same strip.',
+        'Halving the climb halves every distance on the strip, including the front.'
+      ],
+      check(state) {
+        const t = state.table; const at = z => Object.values(t.pieces).find(p => p.zone === `slot:${z}`);
+        const g = at('gap'); const f = at('rf'); if (!g || !f) return { ok: false, notYet: true, msg: 'Fill in both comparisons.' };
+        const r = stripRead(t, 'strip'); if (!r.item || r.ran.early == null || r.ran.full == null) return { ok: false, notYet: true, msg: 'Run both strips to test your prediction.' };
+        const cm = (d, s) => spotCm(d, s).toFixed(1);
+        if (!/^down/.test(g.id)) return { ok: false, msg: `Red and blue are at ${cm('red', 'early')} and ${cm('blue', 'early')} cm on the early strip, and at ${cm('red', 'full')} and ${cm('blue', 'full')} cm on the full one.` };
+        if (!/^same/.test(f.id)) return { ok: false, msg: `The red band is at ${cm('red', 'early')} cm with the front at 5.0 cm, and at ${cm('red', 'full')} cm with the front at 10.0 cm.` };
+        return { ok: true };
+      },
+      reward: {
+        log: 'Taking the paper out early left the bands closer together, with the same $R_f$.',
+        title: 'Closer Bands, Same Ratio',
+        body: 'Every dye keeps the same fraction of the front\'s distance, so $R_f$ did not change. But the bands had less distance to spread apart, and close bands are harder to tell apart.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 7 */
+  (() => {
     const still = stillFixture('still', { x: 63, y: 28 });
     const spos = [{ x: 26, y: 73 }, { x: 63, y: 73 }, { x: 100, y: 73 }];
     const cards = [['acetone', 'acetone'], ['ethanol', 'ethanol'], ['h2o', 'H2O']].map(([id, sub], i) => molCard(id, sub, STILL_NAME[sub], spos[i]));
@@ -436,7 +481,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const boil = boilerFixture('boil', { x: 43, y: 30 });
     const cards = [soluteCard('sugar', 'sugar', { x: 97, y: 11 }), soluteCard('nacl', 'NaCl', { x: 97, y: 30 }), soluteCard('cacl2', 'CaCl2', { x: 97, y: 49 })];
@@ -449,7 +494,7 @@ export const STAGES = [
         parts: [
           {
             title: 'When the Solute Stays Behind',
-            body: 'Stage 6 separated liquids that all boil off. When a dissolved solute does not boil off, its particles mix evenly through the liquid and lower water\'s vapor pressure at every temperature, so water must be heated above $100\\,^\\circ\\text{C}$ to match outside air pressure ($101\\text{ kPa}$) and boil.'
+            body: 'Stage 7 separated liquids that all boil off. When a dissolved solute does not boil off, its particles mix evenly through the liquid and lower water\'s vapor pressure at every temperature, so water must be heated above $100\\,^\\circ\\text{C}$ to match outside air pressure ($101\\text{ kPa}$) and boil.'
           },
           {
             title: 'Boiling Point Elevation',
@@ -510,7 +555,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const card = (id, step, x) => tag(id, STEP_LABEL[step], { x, y: 42 }, { props: { step } });
     const cards = [card('s-strip', 'strip', 22), card('s-boil', 'boil', 48), card('s-filter', 'filter', 74)];
@@ -589,6 +634,7 @@ export const SOLUTIONS = [
   [put('ink', 'slot:strip.ink'), { run: 'strip' }, typed('rf', RF_RED)],
   [dial('strip', 'solvent', 2), { run: 'strip' }, ...rail(HEXANE_ORDER)],
   [...rail(WATER_ORDER)],
+  [put('ink', 'slot:strip.ink'), { run: 'strip' }, dial('strip', 'solvent', 2), { run: 'strip' }, put('down', 'slot:gap'), put('same', 'slot:rf')],
   [...Array.from({ length: STILL_CUTS }, () => ({ run: 'still' })), ...rail(STILL_ORDER.map(id => (id === 'H2O' ? 'h2o' : id)))],
   [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 1), { run: 'boil' }, dial('boil', 'amount', 2), { run: 'boil' }, typed('rise', RISE_ANSWER.toFixed(2))],
   [put('s-filter', 'rail:0'), put('s-boil', 'rail:1')]
@@ -601,6 +647,7 @@ export const MISSES = [
   [put('ink', 'slot:strip.ink'), { run: 'strip' }, typed('rf', (spotCm('red', 'water')).toFixed(1))],
   [dial('strip', 'solvent', 2), { run: 'strip' }, ...rail(WATER_ORDER)],
   [...rail(HEXANE_ORDER)],
+  [put('ink', 'slot:strip.ink'), { run: 'strip' }, dial('strip', 'solvent', 2), { run: 'strip' }, put('same', 'slot:gap'), put('down', 'slot:rf')],
   [...Array.from({ length: STILL_CUTS }, () => ({ run: 'still' })), ...rail(['h2o', 'ethanol', 'acetone'])],
   [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 2), { run: 'boil' }, typed('rise', boilingRise('NaCl', 2, 1).toFixed(2))],
   [put('s-boil', 'rail:0'), put('s-filter', 'rail:1')]

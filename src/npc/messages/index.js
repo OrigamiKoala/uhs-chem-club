@@ -1,5 +1,5 @@
 /**
- * messages/index.js — Full post-completion message bodies for all 114 quests.
+ * messages/index.js — Full post-completion message bodies for all 118 quests.
  * Loaded on demand by `src/screens/inbox.js` so it never inflates the first-load bundle.
  */
 import { MESSAGES as tallow } from './tallow.js';

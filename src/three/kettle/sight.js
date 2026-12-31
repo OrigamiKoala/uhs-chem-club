@@ -1,7 +1,7 @@
 /**
  * kettle/sight.js — what can be seen from where the player stands, worked out through the doorways.
  *
- * The works is seventeen rooms and a yard, and brick stands between them. From the gate nobody sees the pickling line; from the pickling line nobody
+ * The works is nineteen rooms and a yard, and brick stands between them. From the gate nobody sees the pickling line; from the pickling line nobody
  * sees the ore bridge. So what is fixed in a room is kept as that room's own meshes (`zone`), and once the player has moved the rooms are gone through
  * from the one they stand in: out of each doorway goes the wedge of view that fits through it, and whatever stands in no wedge is not drawn.
  *
@@ -11,8 +11,11 @@
 
 import * as THREE from 'three';
 import { consolidateStatic } from '../materials/pbr-kit.js';
+import { comesAt, standAt } from '../ring.js';
 
 const YARD = 'yard', EASE = 0.35, DEEP = 6, HIGH = 9;
+/** A room's small things (`userData.near`: its bottles, bolts and cocks) come in at the edge of a circle this many metres round the player: past it a bottle is under ten pixels tall and stands in a doorway across the yard. */
+const NEAR = { at: 24, band: 4 };
 
 /** Every hole one can see through: the two places it joins and its rectangle, `axis` the way it faces. */
 export function holesOf(plan, clerestory) {
@@ -75,14 +78,14 @@ export class Sight {
     scene.traverse(o => {
       if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.userData.ownGeometry || o.userData.ownGeometry !== o.geometry || o.children.length || Array.isArray(o.material) || o.material.transparent || o.frustumCulled === false) return;
       for (let n = o; n && n !== scene; n = n.parent) if (!n.visible || n.userData.noMerge || n.userData.mover || n.userData.bench || n.userData.fixed || n.userData.phys === 'ground' || (n !== o && n.matrixAutoUpdate === false)) return;
-      const z = this.zoneOf(o); if (!zones.has(z)) zones.set(z, []); zones.get(z).push(o);
+      const at = this.zoneOf(o), z = o.userData.near && at !== YARD ? `${at}~near` : at; if (!zones.has(z)) zones.set(z, []); zones.get(z).push(o);
     });
     let before = 0, after = 0;
     for (const [z, list] of zones) {
       const root = new THREE.Group(); root.name = `sight:${z}`; Object.assign(root.userData, { baked: true }); scene.add(root);
       for (const o of list) root.attach(o);
       const n = consolidateStatic(root, opts); before += n.before; after += n.after;
-      if (z !== YARD) { this.watch(root, z); continue; }
+      if (z !== YARD) { const [at, near] = z.split('~'); const u = this.watch(root, at); if (near) { comesAt(root, NEAR); u.near = true; } continue; }
       // In the yard each patch goes by itself.
       for (const m of [...root.children]) { const g = new THREE.Group(); g.name = 'sight:patch'; g.userData.baked = true; g.add(m); scene.add(g); this.watch(g, YARD); }
       scene.remove(root);
@@ -99,7 +102,8 @@ export class Sight {
       const box = new THREE.Box3().setFromObject(g); if (box.isEmpty()) continue;
       const c = box.getCenter(new THREE.Vector3()), room = this.roomAt(c.x, c.y, c.z), a = this.roomAt(box.min.x + 0.3, box.min.y, box.min.z + 0.3), b = this.roomAt(box.max.x - 0.3, box.min.y, box.max.z - 0.3);
       if (room !== a || room !== b) continue;
-      // The meshes only: a light keeps shining wherever it is, and a bench shows and hides its own.
+      // The meshes only: a light keeps shining wherever it is. A bench goes as one: what it shows and hides of itself is inside it.
+      g.traverse(o => { if (o.userData.bench) this.watch(o, room, box); });
       g.traverse(o => { if (!o.isMesh || o.userData.ownGeometry || !o.visible) return; for (let n = o; n !== g; n = n.parent) if (n.userData.bench || n.userData.mover || !n.visible) return; this.loose.push(o); });
       for (const o of this.loose.splice(0)) { let lit = false; o.traverse(q => { if (q.isLight) lit = true; }); if (!lit) this.watch(o, room, box); }
     }
@@ -135,7 +139,7 @@ export class Sight {
     const high = eye.y > HIGH && !this.plan.volumeAt(eye.x, eye.z);
     if (this.high === high && this.at.distanceToSquared(eye) < 0.02) return false;
     this.at.copy(eye); this.high = high; if (!high) this.look(eye);
-    for (const u of this.units) { const on = high || this.sees(u.rooms, u.box); if (on !== u.on) { u.on = on; u.node.visible = on; } }
+    for (const u of this.units) { const on = high || this.sees(u.rooms, u.box); if (u.near) u.on = standAt(u.node, eye, on); else if (on !== u.on) { u.on = on; u.node.visible = on; } }
     return true;
   }
 }

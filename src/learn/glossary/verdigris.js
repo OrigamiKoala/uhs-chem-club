@@ -40,12 +40,12 @@ export const TERMS = [
   { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q9-titrate', stage: 7, re: /\bendpoint\b/i },
   { id: 'pka', term: '$\\text{p}K_a$', gloss: 'the negative logarithm of $K_a$; the pH where half the acid is ionized', quest: 'q6-titrate', stage: 4, re: /\bpKa\b|p\}K_a/ },
   { id: 'half-equivalence', term: 'half-equivalence point', gloss: 'the point where half the acid has been neutralized, so $\\text{pH} = \\text{p}K_a$', quest: 'q6-titrate', stage: 4, re: /\bhalf-equivalence/i },
-  { id: 'polyprotic', term: 'polyprotic', gloss: 'an acid with more than one proton ($\\ce{H+}$) to donate, one step at a time', quest: 'q6-titrate', stage: 6, re: /\bpolyprotic\b/i },
+  { id: 'polyprotic', term: 'polyprotic', gloss: 'an acid with more than one proton ($\\ce{H+}$) to donate, one step at a time', quest: 'q6-titrate', stage: 8, re: /\bpolyprotic\b/i },
   { id: 'buffer', term: 'buffer', gloss: 'a mixture of a weak acid and its conjugate base that keeps the pH almost steady', quest: 'q7-buffer', stage: 1, re: /\bbuffers?\b/i },
   { id: 'le-chatelier', term: 'Le Chatelier’s principle', gloss: 'disturbing an equilibrium shifts it in the direction that uses up the change', quest: 'q7-buffer', stage: 2, recap: 'Teeter', re: /\bLe Chatelier/i },
   { id: 'henderson-hasselbalch', term: 'Henderson–Hasselbalch', gloss: 'the buffer equation $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$', quest: 'q7-buffer', stage: 5, re: /\bHenderson.Hasselbalch\b/i },
   { id: 'protonated', term: 'protonated', gloss: 'holding its proton ($\\ce{HA}$); losing the proton gives the deprotonated form ($\\ce{A-}$)', quest: 'q8-capacity', stage: 2, re: /\b(de)?protonated\b/i },
-  { id: 'buffer-capacity', term: 'buffer capacity', gloss: 'how much added acid or base a buffer can absorb before its pH shifts sharply', quest: 'q8-capacity', stage: 4, re: /\bbuffer capacity\b/i }
+  { id: 'buffer-capacity', term: 'buffer capacity', gloss: 'how much added acid or base a buffer can absorb before its pH shifts sharply', quest: 'q8-capacity', stage: 5, re: /\bbuffer capacity\b/i }
 ];
 
 /** Words that must not stand in for a glossary term inside Verdigris's play text (`verify:teaching`). Story and bosses are exempt. */
@@ -75,14 +75,14 @@ export const NEEDS = {
   'q3-weak:5': ['log', 'ratio'],
   'q3-weak:7': ['ratio'],
   'q3-weak:8': ['tens'],
-  'q5-salts:6': ['amount', 'log'],
-  'q5-salts:7': ['log', 'ratio'],
+  'q5-salts:7': ['amount', 'log'],
+  'q5-salts:8': ['log', 'ratio'],
   'q9-titrate:1': ['amount'],
   'q9-titrate:4': ['amount', 'ratio'],
   'q9-titrate:5': ['amount', 'ratio'],
   'q6-titrate:4': ['log'],
-  'q6-titrate:8': ['log'],
+  'q6-titrate:10': ['log'],
   'q7-buffer:5': ['log', 'ratio'],
   'q7-buffer:6': ['log', 'ratio'],
-  'q8-capacity:5': ['amount']
+  'q8-capacity:6': ['amount']
 };

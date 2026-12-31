@@ -1,5 +1,5 @@
 /**
- * mirrowen/stations.js — The seven hosts: the rooms of the harbour a Learn bench is built into.
+ * mirrowen/stations.js — The eight hosts: the rooms of the harbour a Learn bench is built into.
  *
  * Each builder returns the machinery AND its bench as ONE object in the host frame, so the overlap rule
  * (which exempts a body's own parts) lets the bench stand against the machine it belongs to, and the bay
@@ -25,9 +25,11 @@
  */
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BENCH_BAY, buildBayBench, ctxMats } from '../bench-bay.js';
 import { HOST_PLAN } from './host-plan.js';
 import { crystalGeometry, rng } from './kit.js';
+import { dressBench, waterLab } from './water-lab.js';
 
 const LAMP = 0xd99423;
 const Y = new THREE.Vector3(0, 1, 0);
@@ -52,60 +54,8 @@ export function buildMwBench(ctx, { kind = 'window', plate = 'MW-01', skin = 'de
     mats: { ...ctxMats(ctx), top: M.benchTop || M.steel },
     tagStyle: { fg: '#1b2124', bg: '#c9d2d4' },
     dormant(dormant, { height }) {
-      // THE ONE CLEAN THING. The harbour is weathered; the cased instrument is the thing somebody uses, so it
-      // keeps its own bright paint.
-      const housing = mesh(new THREE.BoxGeometry(1.2, 0.62, 0.46), M.case, -0.35, height + 0.355, -0.2);
-      housing.castShadow = housing.receiveShadow = ctx.t4;
-      dormant.add(housing);
-      dormant.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 22), M.brass, -0.62, height + 0.42, 0.05, [Math.PI / 2, 0, 0]));
-      dormant.add(mesh(new THREE.CircleGeometry(0.13, 22), M.glassDark, -0.62, height + 0.42, 0.072));
-      const y0 = height + 0.045;
-      const add = (geo, mat, x, y, z, rot) => dormant.add(mesh(geo, mat, x, y0 + y, z, rot));
-      if (kind === 'window') {
-        // A window onto a sealed jar: a steel frame round a pane, three jars standing beside it.
-        add(new THREE.BoxGeometry(0.5, 0.4, 0.05), M.caseDark, 0.5, 0.2, 0.0);
-        add(new THREE.BoxGeometry(0.38, 0.28, 0.06), M.glassDark, 0.5, 0.2, 0.01);
-        for (const x of [0.86, 1.0, 1.14]) add(new THREE.CylinderGeometry(0.05, 0.05, 0.17, 14), M.glass, x, 0.085, 0.12);
-      } else if (kind === 'probe') {
-        // A pull-apart probe: a post with a head, a slot for a sample card, a key.
-        add(new THREE.CylinderGeometry(0.03, 0.03, 0.52, 10), M.caseDark, 0.55, 0.26, 0.1);
-        add(new THREE.BoxGeometry(0.34, 0.16, 0.2), M.caseDark, 0.55, 0.54, 0.1);
-        add(new THREE.BoxGeometry(0.2, 0.012, 0.14), M.paint2, 0.55, 0.01, 0.2);
-        add(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), M.brass, 0.82, 0.015, 0.2);
-      } else if (kind === 'flask') {
-        // A sealed flask with its gauge: a round glass body on a heater, a dial on a stand beside it.
-        add(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 22), M.caseDark, 0.5, 0.02, 0.12);
-        add(new THREE.SphereGeometry(0.15, 20, 14), M.glass, 0.5, 0.22, 0.12);
-        add(new THREE.CylinderGeometry(0.035, 0.035, 0.18, 10), M.glass, 0.5, 0.42, 0.12);
-        add(new THREE.CylinderGeometry(0.014, 0.014, 0.4, 8), M.darkSteel, 0.86, 0.2, 0.1);
-        add(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 20), M.brass, 0.86, 0.42, 0.1, [Math.PI / 2, 0, 0]);
-      } else if (kind === 'tester') {
-        // A bench tester: an anvil block with a striker hung over it and a heating lamp.
-        add(new THREE.BoxGeometry(0.4, 0.14, 0.3), M.caseDark, 0.55, 0.07, 0.1);
-        add(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), M.darkSteel, 0.7, 0.39, 0.1);
-        add(new THREE.BoxGeometry(0.14, 0.1, 0.1), M.steel, 0.7, 0.66, 0.1);
-        add(new THREE.BoxGeometry(0.22, 0.04, 0.12), M.paint2, 0.5, 0.16, 0.1);
-      } else if (kind === 'curve') {
-        // A heater and a lagged cup with its thermometer, and a recorder with a roll of paper.
-        add(new THREE.CylinderGeometry(0.19, 0.19, 0.05, 22), M.caseDark, 0.5, 0.025, 0.12);
-        add(new THREE.CylinderGeometry(0.15, 0.15, 0.3, 22), M.insul, 0.5, 0.2, 0.12);
-        add(new THREE.CylinderGeometry(0.012, 0.012, 0.42, 8), M.glass, 0.46, 0.52, 0.1);
-        add(new THREE.BoxGeometry(0.34, 0.16, 0.22), M.caseDark, 0.92, 0.08, 0.1);
-        add(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 12), M.paint2, 0.92, 0.24, 0.1, [0, 0, Math.PI / 2]);
-      } else if (kind === 'volumetric') {
-        // A volumetric flask: a round body and a long neck with its ring, a balance pan beside it.
-        add(new THREE.SphereGeometry(0.13, 18, 12), M.glass, 0.5, 0.15, 0.12);
-        add(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 10), M.glass, 0.5, 0.42, 0.12);
-        add(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 10), M.paintRed, 0.5, 0.5, 0.12);
-        add(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 22), M.brass, 0.92, 0.07, 0.12);
-        add(new THREE.BoxGeometry(0.32, 0.06, 0.26), M.caseDark, 0.92, 0.03, 0.12);
-      } else {
-        // A paper strip: a tall jar with a strip hung from a bar across its mouth, a flask beside it.
-        add(new THREE.CylinderGeometry(0.1, 0.1, 0.42, 20), M.glass, 0.5, 0.21, 0.12);
-        add(new THREE.BoxGeometry(0.2, 0.012, 0.014), M.darkSteel, 0.5, 0.43, 0.12);
-        add(new THREE.BoxGeometry(0.05, 0.34, 0.004), M.paint2, 0.5, 0.25, 0.12);
-        add(new THREE.SphereGeometry(0.1, 16, 12), M.glass, 0.86, 0.1, 0.12);
-      }
+      // The harbour is weathered; the cased instrument is the thing somebody uses, so it keeps its own bright paint.
+      dressBench(M, ctx.lab, kind, height, (geo, mat, cast) => { const m = mesh(geo, mat); m.castShadow = m.receiveShadow = ctx.t4 && cast; dormant.add(m); });
     }
   });
 }
@@ -220,10 +170,10 @@ function kitFor(w) {
   };
 
   /** The work lamp over a bench: a pooled lamp mark and its amber fixture. */
-  const lamp = (g, x, y, z, { intensity = 8, distance = 12 } = {}) => {
+  const lamp = (g, x, y, z, { intensity = 8, distance = 12, color = LAMP } = {}) => {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
-    mark.userData.lamp = { color: LAMP, intensity, distance, decay: 1.7 };
+    mark.userData.lamp = { color, intensity, distance, decay: 1.7 };
     g.add(mark);
     w.lamps.push(mark);
     box(g, [0.4, 0.1, 0.2], M.lantern, [x, y + 0.12, z]);
@@ -630,14 +580,28 @@ function buildSaltStore(w) {
 }
 
 /* ======================================================================
-   7. THE ICE-BREAKER'S EVAPORATOR FLAT (site-7, q7-separate, Pulling Apart)
+   7. THE WATER LABORATORY (site-7, q11-measure, Measuring and Making): `water-lab.js`
+   ====================================================================== */
+
+function buildWaterLab(w) {
+  const h = start(w, 'site-7', 'water-laboratory');
+  const TOP = 5.2;
+  waterLab({ ...h, Mesh: THREE.Mesh }, w.lab, { top: TOP, hang: (x, y, z, o) => pendant(h.k, h.M, h.g, x, y, z, TOP, o) });
+  // Everything seen through is drawn as one body a kind.
+  const kinds = new Map(); for (const o of h.g.children) if (o.isMesh && o.material.transparent) { if (!kinds.has(o.material)) kinds.set(o.material, []); kinds.get(o.material).push(o); }
+  for (const [mat, list] of kinds) { h.g.remove(...list); h.g.add(new THREE.Mesh(h.k.own(mergeGeometries(list.map(o => o.geometry), false)), mat)); }
+  return done(h);
+}
+
+/* ======================================================================
+   8. THE ICE-BREAKER'S EVAPORATOR FLAT (site-8, q7-separate, Pulling Apart)
    Under the forecastle, at the foot of the companionway: where the ship makes its fresh water. Sea water
    boils in the evaporator shell to the left, its vapour crosses over the plate's back to the condenser on
    the right, the brine pump and the distilled-water tank with its gauge glass stand behind the plate.
    ====================================================================== */
 
 function buildEvaporator(w) {
-  const h = start(w, 'site-7', 'evaporator-flat');
+  const h = start(w, 'site-8', 'evaporator-flat');
   const { k, M, g, colliders } = h;
   const TOP = 5.2;
   // The evaporator: a lagged vertical shell on a stand, a sight glass, the sea-water feed in at its foot.
@@ -684,5 +648,6 @@ export const HOST_BUILDERS = {
   'site-4': buildHold,
   'site-5': buildThawShed,
   'site-6': buildSaltStore,
-  'site-7': buildEvaporator
+  'site-7': buildWaterLab,
+  'site-8': buildEvaporator
 };

@@ -152,8 +152,8 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
   const e2 = mods['q2-calorimetry'];
   if (e2) {
     const q = 'unit05/q2-calorimetry';
-    // Eight stages after teaching pass: proportional scaling stage 3 builds q = m c ΔT before the first typed stage.
-    holds(e2.STAGES.length === 8, `${q} should have eight stages`);
+    // Ten stages: proportional scaling stage 3 builds q = m c ΔT before the first typed stage.
+    holds(e2.STAGES.length === 10, `${q} should have ten stages`);
     {
       const t = done(e2, 1);
       near(HK.cupRead(t, 'iron').dT, HK.cupRead(t, 'water').dT, 0.1, `${q} stage 2 (equal rises)`);
@@ -190,15 +190,15 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
     }
     {
       // The fitting is copper: the c the bath's rise gives is the listed copper value, and no other metal on the plate is as near.
-      const t = run(start(e2, 5), [{ place: { piece: 'fitting', to: 'slot:cup.mouth' } }]);
+      const t = run(start(e2, 7), [{ place: { piece: 'fitting', to: 'slot:cup.mouth' } }]);
       const r = HK.cupRead(t, 'cup'); const b = t.pieces.fitting.props;
       const c = TD.blockSpecificHeat(b.m, b.T, r.mWater, r.T0, r.Tf);
       const list = { al: TD.SPECIFIC_HEATS.aluminum.c, fe: TD.SPECIFIC_HEATS.iron.c, cu: TD.SPECIFIC_HEATS.copper.c, ag: TD.SPECIFIC_HEATS.silver.c };
       const nearest = Object.keys(list).sort((x, y) => Math.abs(list[x] - c) - Math.abs(list[y] - c))[0];
-      same(nearest, 'cu', `${q} stage 6 (the metal the measured c names)`);
-      holds(Math.abs(list.fe - c) > 0.04, `${q} stage 6: iron is too near copper to tell apart`);
-      holds(Boolean(t.pieces.fitting.props.trial), `${q} stage 6: a block that has been in the bath does not keep its trial`);
-      same(e2.STAGES[5].check(e2.stateFor(5, e2.SOLUTIONS[5])).ok, true, `${q} stage 6 (the solution)`);
+      same(nearest, 'cu', `${q} stage 8 (the metal the measured c names)`);
+      holds(Math.abs(list.fe - c) > 0.04, `${q} stage 8: iron is too near copper to tell apart`);
+      holds(Boolean(t.pieces.fitting.props.trial), `${q} stage 8: a block that has been in the bath does not keep its trial`);
+      same(e2.STAGES[7].check(e2.stateFor(7, e2.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
     }
     {
       // The heat of fusion is measured on the curve (starting at -20 °C): the flat melting plateau absorbs 334 J/g.
@@ -206,21 +206,32 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       const { MELT, L_ICE } = e2.CHECKS;
       const path = M.curvePath({ m: MELT.m, from: MELT.from, to: MELT.to });
       const meltSeg = path.list.find(x => x.kind === 'melt');
-      near(meltSeg.heat / MELT.m, L_ICE, 1, `${q} stage 7 (the heat read across the melting plateau, for each gram)`);
+      near(meltSeg.heat / MELT.m, L_ICE, 1, `${q} stage 9 (the heat read across the melting plateau, for each gram)`);
       const k = 1 + Math.round(meltSeg.u1 * (MELT.steps - 1));
-      holds(M.curveAt(path, (k - 1) / (MELT.steps - 1)).T <= 1 && M.curveAt(path, Math.min(1, (k + 1) / (MELT.steps - 1))).T > 2, `${q} stage 7: the temperature does not start to rise after melting`);
-      const f = start(e2, 6).fixtures.heating;
-      holds(f.props.readout === 'both' && f.dials.heat.max === MELT.steps, `${q} stage 7: the curve does not print the heat added`);
-      same(e2.STAGES[6].check(e2.stateFor(6, e2.SOLUTIONS[6])).ok, true, `${q} stage 7 (the solution)`);
-      same(e2.STAGES[6].check(e2.stateFor(6, e2.MISSES[6])).ok, false, `${q} stage 7 (the miss)`);
+      holds(M.curveAt(path, (k - 1) / (MELT.steps - 1)).T <= 1 && M.curveAt(path, Math.min(1, (k + 1) / (MELT.steps - 1))).T > 2, `${q} stage 9: the temperature does not start to rise after melting`);
+      const f = start(e2, 8).fixtures.heating;
+      holds(f.props.readout === 'both' && f.dials.heat.max === MELT.steps, `${q} stage 9: the curve does not print the heat added`);
+      same(e2.STAGES[8].check(e2.stateFor(8, e2.SOLUTIONS[8])).ok, true, `${q} stage 9 (the solution)`);
+      same(e2.STAGES[8].check(e2.stateFor(8, e2.MISSES[8])).ok, false, `${q} stage 9 (the miss)`);
     }
     {
       // Ice at 0 degrees to steam at 100: melt, warm, boil. The curve prints the temperature only, never the heat.
-      near(e2.CHECKS.Q_CURVE, (10 * 334 + 10 * 4.184 * 100 + 10 * 2260) / 1000, 1e-9, `${q} stage 8 (the heat for the whole path)`);
-      holds(start(e2, 7).fixtures.heating.props.readout === 'temp', `${q} stage 8: the curve prints the heat it asks for`);
-      same(e2.STAGES[7].check(e2.stateFor(7, e2.SOLUTIONS[7])).ok, true, `${q} stage 8 (the solution)`);
-      same(e2.STAGES[7].check(e2.stateFor(7, e2.MISSES[7])).ok, false, `${q} stage 8 (the miss)`);
-      same(e2.STAGES[7].check(e2.stateFor(7, {})).notYet, true, `${q} stage 8 (an empty field)`);
+      near(e2.CHECKS.Q_CURVE, (10 * 334 + 10 * 4.184 * 100 + 10 * 2260) / 1000, 1e-9, `${q} stage 10 (the heat for the whole path)`);
+      holds(start(e2, 9).fixtures.heating.props.readout === 'temp', `${q} stage 10: the curve prints the heat it asks for`);
+      same(e2.STAGES[9].check(e2.stateFor(9, e2.SOLUTIONS[9])).ok, true, `${q} stage 10 (the solution)`);
+      same(e2.STAGES[9].check(e2.stateFor(9, e2.MISSES[9])).ok, false, `${q} stage 10 (the miss)`);
+      same(e2.STAGES[9].check(e2.stateFor(9, {})).notYet, true, `${q} stage 10 (an empty field)`);
+    }
+    {
+      // Stages 6 and 7: 0.0500 mol of CaCl2 at 81.3 kJ/mol is 4065 J; 4065 / (105.55 x 4.184) = 9.2 °C, and 105.55 x 4.184 x 9.2 / 5.55 = 732 J/g.
+      const C = e2.CHECKS;
+      same(C.SOAK_READS.map(r => r[1]).join(), '20,23.9,26.4,28,28.9,29.2,29.2,29.2', `${q} stage 6 (the readings)`);
+      same(C.SOAK_READS[C.SOAK_DONE][0], 150, `${q} stage 6 (the first reading at the final temperature)`);
+      near(C.SOAK_CARE.dT, 9.2, 0.051, `${q} stage 7 (the careful rise)`); near(C.SOAK_CARE.perG, 732, 1, `${q} stage 7 (the careful answer)`);
+      // By hand: 10 % of the heat lost; 4.75 of 5.55 g; 85 g of water; read at 40 s; stirred faster.
+      same(C.SOAK_FAULTS.map(x => x.way).join(), 'small,small,big,small,same', `${q} stage 7 (the trays)`);
+      for (const x of C.SOAK_FAULTS) same(x.perG > C.SOAK_CARE.perG + 3 ? 'big' : x.perG < C.SOAK_CARE.perG - 3 ? 'small' : 'same', x.way, `${q} stage 7 (mistake ${x.name} moves the answer the way its tray says)`);
+      near(C.SOAK_FAULTS[2].dT, 4065 / (90.55 * 4.184), 0.06, `${q} stage 7 (85 g of water)`);
     }
   }
 
@@ -230,7 +241,7 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
     const q = 'unit05/q3-enthalpy';
     // Six stages since 2026-11-11, in the order diagram, more powder, final temperature, per equation, predict fuel, ten grams. Limiting
     // reactant (Kettle's) and activation energy (a unit not built) are retired (archive/2026-11-11/ember).
-    holds(e3.STAGES.length === 6, `${q} should have six stages`);
+    holds(e3.STAGES.length === 7, `${q} should have seven stages`);
     {
       // The cup caught 8 kJ from 0.05 mol: 160 kJ for every mole, and the chart that is right drops by exactly that.
       const t = run(start(e3, 0), [{ place: { piece: 'powder', to: 'slot:cup.mouth' } }]);
@@ -245,23 +256,23 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       const perGram = id => -TD.FUELS[id].dHc / TD.FUELS[id].molarMass;
       const ids = e3.CHECKS.FUEL_IDS;
       const top = f => [...ids].sort((x, y) => f(y) - f(x))[0];
-      same(top(perMole), 'methane', `${q} stage 6 (the biggest figure per mole)`);
-      same(top(perGram), 'hydrogen', `${q} stage 6 (the biggest figure per gram)`);
-      holds(e3.CHECKS.BY_GRAM.join() === [...ids].sort((x, y) => perGram(x) - perGram(y)).join(), `${q} stage 6 (the order by the gram)`);
-      holds(e3.CHECKS.BY_GRAM.join() !== [...ids].sort((x, y) => perMole(x) - perMole(y)).join(), `${q} stage 6: the order by the gram is the order by the mole`);
-      holds(Boolean(e3.STAGES[4].predict) && !Object.values(start(e3, 4).fixtures).filter(f => f.kind !== 'lead').length, `${q} stage 5: the predict stage shows an instrument`);
+      same(top(perMole), 'methane', `${q} stage 7 (the biggest figure per mole)`);
+      same(top(perGram), 'hydrogen', `${q} stage 7 (the biggest figure per gram)`);
+      holds(e3.CHECKS.BY_GRAM.join() === [...ids].sort((x, y) => perGram(x) - perGram(y)).join(), `${q} stage 7 (the order by the gram)`);
+      holds(e3.CHECKS.BY_GRAM.join() !== [...ids].sort((x, y) => perMole(x) - perMole(y)).join(), `${q} stage 7: the order by the gram is the order by the mole`);
+      holds(Boolean(e3.STAGES[5].predict) && !Object.values(start(e3, 5).fixtures).filter(f => f.kind !== 'lead').length, `${q} stage 6: the predict stage shows an instrument`);
       // Each tin's reading in the tank is the planner's, and the tank stays on the thermometer's scale.
-      let t = start(e3, 5);
+      let t = start(e3, 6);
       for (const id of ids) {
         t = run(t, [{ place: { piece: id, to: 'slot:cup.mouth' } }]);
         const r = HK.cupRead(t, 'cup');
-        near(t.pieces[id].props.rise, r.dT, 0.06, `${q} stage 6 (${id}'s reading kept on its tin)`);
-        near(r.dT, e3.CHECKS.riseOf(id), 0.01, `${q} stage 6 (${id}'s rise)`);
-        holds(r.Tf < 100, `${q} stage 6: ${id} takes the thermometer off its scale`);
+        near(t.pieces[id].props.rise, r.dT, 0.06, `${q} stage 7 (${id}'s reading kept on its tin)`);
+        near(r.dT, e3.CHECKS.riseOf(id), 0.01, `${q} stage 7 (${id}'s rise)`);
+        holds(r.Tf < 100, `${q} stage 7: ${id} takes the thermometer off its scale`);
       }
-      const hi = HK.cupRead(run(start(e3, 5), [{ place: { piece: 'hydrogen', to: 'slot:cup.mouth' } }]), 'cup').dT;
-      holds(hi > 2 * e3.CHECKS.riseOf('methanol'), `${q} stage 6: the readings are too close to rank by eye`);
-      same(done(e3, 5).zones.rail.order.join(), e3.CHECKS.BY_GRAM.join(), `${q} stage 6 (the rail)`);
+      const hi = HK.cupRead(run(start(e3, 6), [{ place: { piece: 'hydrogen', to: 'slot:cup.mouth' } }]), 'cup').dT;
+      holds(hi > 2 * e3.CHECKS.riseOf('methanol'), `${q} stage 7: the readings are too close to rank by eye`);
+      same(done(e3, 6).zones.rail.order.join(), e3.CHECKS.BY_GRAM.join(), `${q} stage 7 (the rail)`);
     }
     {
       // Heat scales with the moles: three settings of the dial, and the marker's answer is the same ΔH times 0.30 mol.
@@ -294,7 +305,7 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
   const e4 = mods['q4-bonds'];
   if (e4) {
     const q = 'unit05/q4-bonds';
-    holds(e4.STAGES.length === 6, `${q} should have six stages`);
+    holds(e4.STAGES.length === 7, `${q} should have seven stages`);
     {
       const t = run(start(e4, 1), [{ setDial: { fixture: 'crank', dial: 'pull', value: 7 } }]);
       near(HK.wellRead(t, 'crank').E, TD.BOND_ENTHALPIES['H-H'].dH, 1e-9, `${q} stage 2 (the cost of H–H)`);

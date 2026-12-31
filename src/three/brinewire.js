@@ -60,7 +60,7 @@ import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { comesAt, standAt, hasRing } from './dissolve.js';
+import { comesAt, standAt, hasRing } from './ring.js';
 
 const _eye = new THREE.Vector3();
 
@@ -141,7 +141,7 @@ export class BrinewireWorld {
     this.initHosts();
     this.initLampPool();
     this.bakeStatics();
-    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    // What is shown by distance (ring.js), known now so that its shaders are built with the world's.
     for (const { id, parts } of this.rooms || []) { const at = this.roomSeen(id); if (at) for (const o of parts) comesAt(o, { at, band: at * 0.16 }); }
     this.buildColliders();
     this.initCover();
@@ -570,7 +570,7 @@ export class BrinewireWorld {
     const away = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
     for (const { id, parts } of this.rooms) {
       const room = plan.roomById.get(id);
-      // By sight inside the wall, by distance outside it (dissolve.js).
+      // By sight inside the wall, by distance outside it (ring.js).
       const seen = id === 'gallery' || room?.onto === 'gallery' ? under : true;
       for (const o of parts) { if (hasRing(o)) standAt(o, p, seen); else if (o.visible !== seen) o.visible = seen; }
     }

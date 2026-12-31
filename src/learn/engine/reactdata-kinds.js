@@ -6,19 +6,20 @@
  * `reactdata.js` `kindsOf` stays as it was; the bench asks `kindsFull` here, which also knows a metal burning, an acid giving a proton
  * to ammonia, and a hydroxide (`NaOH`, whose hydrogen is +1 beside its oxygen, not −1).
  *
- * THE FIVE KINDS the bench files reactions under: synthesis, decomposition, combustion, acid-base, redox.
+ * THE SIX KINDS the bench files reactions under: synthesis, decomposition, combustion, acid-base, precipitation, redox.
  *   synthesis      two or more reactants make one product.
  *   decomposition  one reactant makes two or more products.
  *   combustion     a substance burns in oxygen: O2 is a reactant and the reaction is redox (the oxygen is reduced). A metal burning
  *                  (2 Mg + O2 -> 2 MgO) counts, as it does wherever "burning" is the definition.
  *   acid-base      a proton (H+) passes from an acid to a base (`protonTransfer`).
+ *   precipitation  dissolved reactants make a solid (`precipitates`; the equation must carry its states).
  *   redox          an element's oxidation number changes between the left and the right (`electronFlow`).
  */
 
 import { parseEquation, parseFormula, oxidationNumbers, balance, withCoefficients, molarMass } from './reactdata.js';
 
-export const KINDS = Object.freeze(['synthesis', 'decomposition', 'combustion', 'acid-base', 'redox']);
-export const KIND_LABEL = Object.freeze({ synthesis: 'Synthesis', decomposition: 'Decomposition', combustion: 'Combustion', 'acid-base': 'Acid-base', redox: 'Redox' });
+export const KINDS = Object.freeze(['synthesis', 'decomposition', 'combustion', 'acid-base', 'precipitation', 'redox']);
+export const KIND_LABEL = Object.freeze({ synthesis: 'Synthesis', decomposition: 'Decomposition', combustion: 'Combustion', 'acid-base': 'Acid-base', precipitation: 'Precipitation', redox: 'Redox' });
 
 const round = (x, d = 3) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -130,7 +131,24 @@ export function kindsFull(eq) {
   if (redox) kinds.add('redox');
   if (eq.lhs.some(s => s.f === 'O2') && redox && !eq.rhs.some(s => s.f === 'O2')) kinds.add('combustion');
   if (protonTransfer(eq)) kinds.add('acid-base');
+  if (precipitates(eq)) kinds.add('precipitation');
   return kinds;
+}
+
+/** Does a solid form from reactants that are all dissolved? Read from the state symbols, so an equation with none never does. */
+export const precipitates = eq => eq.lhs.every(s => s.state === 'aq') && eq.rhs.some(s => s.state === 's');
+
+/**
+ * Replacement: `single` when a lone element takes the place of another element in a compound (`Zn + 2 HCl -> ZnCl2 + H2`), `double` when
+ * two compounds swap partners (`BaCl2 + Na2SO4 -> BaSO4 + 2 NaCl`), or null for anything else.
+ */
+export function replacementOf(eq) {
+  if (eq.lhs.length !== 2 || eq.rhs.length !== 2) return null;
+  const lone = side => side.filter(s => Object.keys(parseFormula(s.f)).length === 1).length;
+  const l = lone(eq.lhs);
+  const r = lone(eq.rhs);
+  if (l === 1 && r === 1) return 'single';
+  return l === 0 && r === 0 ? 'double' : null;
 }
 
 /** The shape of a reaction as the pieces window shows it: `many-to-one`, `one-to-many` or `neither`. */

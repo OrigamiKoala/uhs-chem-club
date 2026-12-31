@@ -861,23 +861,14 @@ video.waits-for-frame { opacity: 0 !important; }
 .video-still { pointer-events: none; }
 .panel-banner .video-still + video { position: absolute; inset: 0; }
 
-/* Landing page cinematic photo backdrop and title copy */
-html:has(.m-landing),
-body:has(.m-landing),
-body.has-landing-reel {
-  background-color: var(--plate-000);
-  overscroll-behavior-y: none;
-}
-
-body:has(.m-landing) #webgl-canvas,
-body:has(.m-landing) #fallback-backdrop,
-body.has-landing-reel #webgl-canvas,
-body.has-landing-reel #fallback-backdrop {
+/* The landing page's own rules are in src/landing/landing.css, which index.html carries. Here is only what the app puts round it. */
+body.has-landing-sky #webgl-canvas,
+body.has-landing-sky #fallback-backdrop {
   visibility: hidden;
   opacity: 0;
 }
 
-/* Auth screens (Create Account & Sign In) sit vertically centered over the shared video reel */
+/* Auth screens (Create Account & Sign In) sit vertically centered over the shared night sky */
 .screen-container.m-register,
 .screen-container.m-login {
   min-height: calc(100vh - var(--hud-h) - 12px);
@@ -944,184 +935,6 @@ body:has(.m-landing) #sound-toggle {
 
 body:has(.m-landing) .app-viewport {
   padding-top: 0 !important;
-}
-
-.landing-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  min-height: 100vh;
-  min-height: 100lvh;
-  z-index: 0;
-  overflow: hidden;
-  background-color: var(--plate-000);
-  pointer-events: none;
-}
-
-/* Full-bleed showcase reel as the sole landing background */
-.landing-backdrop .landing-reel {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.68) contrast(1.04) saturate(0.92);
-  pointer-events: none;
-}
-
-/* The video lies over its own first frame, and comes in once it is drawing (src/ui/landing-reel.js). */
-.landing-backdrop .landing-reel-video {
-  opacity: 0;
-  transition: opacity 600ms linear;
-}
-
-.landing-backdrop .landing-reel-video.is-playing {
-  opacity: 1;
-}
-
-.landing-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(8, 7, 9, 0.56) 0%, rgba(8, 7, 9, 0.28) 42%, rgba(8, 7, 9, 0.52) 74%, rgba(8, 7, 9, 0.84) 100%),
-    radial-gradient(ellipse at 50% 50%, rgba(8, 7, 9, 0.14) 0%, rgba(8, 7, 9, 0.58) 100%);
-  pointer-events: none;
-}
-
-.screen-container.m-landing {
-  position: relative;
-  z-index: 1;
-  max-width: none;
-  margin-top: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 1.5rem;
-}
-
-.landing-stage {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(2.25rem, 5vh, 3.25rem);
-  text-align: center;
-}
-
-.landing-title-group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(2.25rem, 5vh, 3.25rem);
-}
-
-/* Huge atmospheric title spanning cleanly across the open frame */
-.landing-wordmark {
-  margin: 0;
-  padding-left: 0.18em;
-  font-family: var(--font-imperial);
-  font-size: 16vw;
-  font-weight: 700;
-  line-height: 0.8;
-  text-box: trim-both cap alphabetic;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  user-select: none;
-  color: rgba(251, 249, 245, 0.86);
-  text-shadow: 0 6px 36px rgba(0, 0, 0, 0.65);
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 68%, rgba(0, 0, 0, 0.48) 100%);
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.85) 68%, rgba(0, 0, 0, 0.48) 100%);
-}
-
-.landing-tagline {
-  margin: 0;
-  padding-left: 0.22em;
-  font-family: var(--font-main);
-  font-size: var(--fs-body-sm);
-  line-height: 1.2;
-  text-box: trim-both cap alphabetic;
-  letter-spacing: 0.22em;
-  word-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(251, 249, 245, 0.82);
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92);
-}
-
-.landing-crew {
-  margin: -1rem auto 0;
-  max-width: 34ch;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.92);
-}
-
-.landing-actions {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.landing-actions a {
-  text-decoration: none;
-}
-
-.landing-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 210px;
-  height: 54px;
-  padding: 0 1.5rem 0 calc(1.5rem + 0.14em);
-  font-family: var(--font-display);
-  font-size: var(--fs-body-sm);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-  cursor: pointer;
-  border-radius: 0;
-  box-sizing: border-box;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.landing-btn-primary {
-  background: var(--accent-amber);
-  color: var(--plate-000);
-  border: 1px solid var(--accent-amber);
-  box-shadow: none;
-}
-
-.landing-btn-primary:hover:not(:disabled),
-.landing-btn-primary:focus-visible {
-  background: var(--lamp-amber);
-  color: var(--plate-000);
-  border-color: var(--lamp-amber);
-  box-shadow: none;
-  outline: none;
-}
-
-.landing-btn-secondary {
-  background: rgba(24, 22, 27, 0.92);
-  color: var(--text-bright);
-  border: 1px solid rgba(251, 249, 245, 0.42);
-  box-shadow: none;
-}
-
-.landing-btn-secondary:hover:not(:disabled),
-.landing-btn-secondary:focus-visible {
-  background: rgba(38, 36, 44, 0.96);
-  color: var(--text-bright);
-  border-color: var(--accent-amber);
-  outline: none;
 }
 
 @media (min-width: 761px) and (min-height: 521px) {

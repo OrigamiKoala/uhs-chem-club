@@ -16,7 +16,6 @@ import * as THREE from 'three';
 import { texture, uniform, positionWorld, cameraPosition, vec2, vec4 } from 'three/tsl';
 import { WebGPUCoordinateSystem } from 'three';
 import { CubeRenderTarget, PMREMGenerator } from 'three/webgpu';
-import { undissolved } from '../dissolve.js';
 import { markPacedTarget, drawsSettled, warmCompile } from './renderer.js';
 
 const _size = new THREE.Vector2(), _q = new THREE.Vector4(), _clip = new THREE.Vector4(), _plane = new THREE.Plane(), _up = new THREE.Vector3(0, 1, 0);
@@ -93,7 +92,7 @@ export class LevelMirror {
    * Build what this mirror shows before it is looked at. Its picture is a build of its own (another target, no post effects), and was only made
    * when water first came into view: the reflection then filled in over a couple of seconds, a ship and a roof at a time.
    */
-  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, fading: false, ...opts, into: this }); }
+  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, ...opts, into: this }); }
 
   draw(renderer, scene, camera) {
     if (!renderer || this.drawing) return;
@@ -131,7 +130,7 @@ export class LevelMirror {
     v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
 
     // A bench's table is left out: seen from under the water, the bench's own top is in front of it.
-    const back = undissolved(), hidden = [...this.hide(), scene.userData.offMirror?.table, ...(this.least ? this.specks(scene) : [])].filter(o => o && o.visible);
+    const hidden = [...this.hide(), scene.userData.offMirror?.table, ...(this.least ? this.specks(scene) : [])].filter(o => o && o.visible);
     for (const o of hidden) o.visible = false;
     const clear = renderer.autoClear, leave = this.enter(renderer);
     this.drawing = true;
@@ -143,7 +142,6 @@ export class LevelMirror {
       leave();
       renderer.autoClear = clear;
       for (const o of hidden) o.visible = true;
-      back();
       this.drawing = false;
     }
   }
@@ -174,7 +172,7 @@ export class StillMirror {
   }
 
   /** Build everything it is about to show: left to the drawing, a few shaders a frame, it went round for seconds. */
-  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, fading: false, ...opts, into: this }); }
+  warm(renderer, scene, camera, opts = {}) { return warmCompile(renderer, scene, camera, scene, { hidden: true, ...opts, into: this }); }
 
   /** The finished picture, ready to be an `envMap`. */
   get texture() { return this.blurred?.texture; }
@@ -184,7 +182,7 @@ export class StillMirror {
     const c = this.camera;
     if (c.coordinateSystem !== renderer.coordinateSystem) { c.coordinateSystem = renderer.coordinateSystem; c.updateCoordinateSystem(); }
     c.updateMatrixWorld(true);
-    const back = undissolved(), hidden = this.hide().filter(o => o && o.visible); for (const o of hidden) o.visible = false;
+    const hidden = this.hide().filter(o => o && o.visible); for (const o of hidden) o.visible = false;
     const clear = renderer.autoClear, leave = this.enter(renderer);
     try {
       renderer.autoClear = true;
@@ -196,7 +194,6 @@ export class StillMirror {
     } finally {
       leave(); renderer.autoClear = clear;
       for (const o of hidden) o.visible = true;
-      back();
     }
     if (this.done) { this.target.dispose(); return true; }
     if (++this.face < 6) return false;

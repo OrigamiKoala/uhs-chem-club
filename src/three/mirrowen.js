@@ -17,7 +17,8 @@
  * WHERE EVERYTHING LIVES
  *   mirrowen/harbour-plan.js   the plan: levels, volumes, rooms, hulls, the one height field (no THREE)
  *   mirrowen/terrain.js        the ground, the water, the quay walls, the dock, the hulls, the rooms, the far country
- *   mirrowen/stations.js       the seven hosts in their rooms (host-plan.js is their footprints)
+ *   mirrowen/stations.js       the eight hosts in their rooms (host-plan.js is their footprints)
+ *   mirrowen/water-lab.js      one of them, the water laboratory, and what stands beside every bench's cased instrument
  *   mirrowen/plant.js          the landmarks: lamp posts, bollards, warehouses, the crane, the pad, the Fifth's ice
  *   mirrowen/ships.js          the hulls and all that stands on them, the tug in the dock, the windjammer
  *   mirrowen/works.js          the cranes, the railway, the transit shed, the square, the pump house, the bergs
@@ -42,6 +43,7 @@ import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidate
 import { setBehind } from './materials/flush.js';
 import { fetchSkins } from './mirrowen/pictures.js';
 import { setShelter } from './mirrowen/skin.js';
+import { labMaterials } from './labware.js';
 import { mirrowenMaterials, movingCopy } from './mirrowen/wardrobe.js';
 import { harbourWater, pavingMaterial, landMaterial, dockMaterial, siteMap } from './mirrowen/water.js';
 import { iceBreaker, tanker, freighter } from './mirrowen/ships.js';
@@ -64,7 +66,7 @@ import { makeCover } from './lib/cover.js';
 import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { comesAt, standAt, standWhole } from './dissolve.js';
+import { comesAt, standAt, standWhole } from './ring.js';
 
 export { prepare } from './mirrowen/pictures.js';
 
@@ -116,7 +118,7 @@ export class MirrowenWorld {
     this.initLampPool();
     this.initCover();
     this.bakeStatics();
-    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    // What is shown by distance (ring.js), known now so that its shaders are built with the world's.
     for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: i.reach, band: i.reach * 0.2 });
     this.buildColliders();
     this.collectMovers();
@@ -133,7 +135,7 @@ export class MirrowenWorld {
   }
 
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.plan, plan: this.plan };
+    return { M: this.M, lab: this.lab, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.plan, plan: this.plan };
   }
 
   enableAmbientOcclusion() {
@@ -155,6 +157,7 @@ export class MirrowenWorld {
 
   initMaterials() {
     const M = mirrowenMaterials();
+    this.lab = labMaterials();
     setBehind(M.shipWhite); setBehind(M.concrete); // a deckhouse's walls end in the plane of its roof, the quay's concrete in that of its granite
     // The bench's plate keeps the procedural plated steel it has always had: no photograph under a student's work.
     M.benchTop = buildMaterial(platedMetal({ paint: '#8d979a', metal: '#737d80', rust: '#7d5f45', panels: 2, seed: 83, weather: 0.45, size: texSize(256) }), { repeat: 2, roughness: 1.0 });
@@ -173,7 +176,7 @@ export class MirrowenWorld {
     this.mirror = this.t4 && this.renderer && !this.lite ? new LevelMirror({ y: WATER, scale: 0.5, every: 2, least: 0.012, hide: () => this.unmirrored }) : null;
     M.water = harbourWater({ mirror: this.mirror, site: this.site });
 
-    for (const m of Object.values(M)) {
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }

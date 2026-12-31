@@ -41,6 +41,7 @@ export function makeSkins({ id, picture, metres: metresOf, mean: meanOf }) {
   function wearSkin(mat, name, { box = true, uvMetres = 1, scale = 1, bump = 1, rough = [1, 0], mixing = 0.5, drift = 0.12, streaks = 0, glow = false, upright = false } = {}) {
     if (!mat || mat.userData.skin) return mat;
     const metres = metresOf[name] * scale;
+    if (!(metres > 0)) throw new Error(`${id}: no skin called "${name}" (its size is not listed), so its picture would be stretched to nothing`);
     mat.userData.skin = name;
     mat.userData.skinMean = meanOf[name];
     const { U, share } = sharedUniforms(`${id}-skin`, [name, picture(`${name}_c`), picture(`${name}_n`), metres, bump, ...rough, mixing, drift, streaks, uvMetres], () => ({

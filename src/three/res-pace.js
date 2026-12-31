@@ -71,16 +71,37 @@ export function paceStep(w, delta, cur, base) {
   return Math.max(floor, cur - STEP);
 }
 
-/** The lowest ratio paceStep steps down to from `base`. */
+/** The lowest ratio paceStep steps down to from `base`: a dense screen never goes below one pixel to a CSS pixel. (A laptop held to 1.35 by the budget above once went to 0.8.) */
 export function paceFloor(base) {
-  return base >= 1.5 ? 1 : Math.min(base, 0.8);
+  return base > 1 ? 1 : Math.min(base, 0.8);
+}
+
+/**
+ * A DESKTOP NEVER CHANGES IT WHILE ANYONE IS LOOKING. A step down in the middle of a walk is the whole picture going soft at once, with a freeze.
+ * What the pacer asks for is noted for that world, and put on behind a loading plate: the next time the player goes there, for the whole of that visit.
+ * Kept until the page is closed and no longer: a machine that was busy today is not tomorrow.
+ */
+export function newDeskPace() {
+  const wanted = new Map();
+  let here;   // where the ratio in use was chosen for: a bench opened there raises the plate too, and changes nothing
+  return {
+    note(world, ratio) { if (world && ratio > 0) wanted.set(world, ratio); },
+    /** The ratio to put on now, or null to leave it: `hidden` is a loading plate over the picture, `world` where the player is or is being flown to. */
+    ratio({ hidden, world, cur, base }) {
+      if (world === here && cur <= base) return null;
+      if (!hidden) { if (world) here = world; return null; }
+      here = world;
+      const to = Math.min(base, Math.max(paceFloor(base), wanted.get(world) ?? base));
+      return to !== cur ? to : null;
+    }
+  };
 }
 
 /**
  * A PHONE STEPS DOWN ONCE PER WORLD, NOT ONCE PER VISIT. Each step is a canvas resize, which on a phone is a freeze of
  * its own, and it came a few seconds into every walk on the same world (the window refilled on each landing). On a
  * touch device the ratio a world settled at is kept (`TOUCH_DPR_KEY`, per world) and put on the canvas as the player
- * arrives, so later visits start there and the walk is not interrupted. Desktop is not paced this way.
+ * arrives, so later visits start there and the walk is not interrupted. A desktop does it unseen (`newDeskPace`).
  */
 export const TOUCH_DPR_KEY = 'avalon_touch_dpr';
 

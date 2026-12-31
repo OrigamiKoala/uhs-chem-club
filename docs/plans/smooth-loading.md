@@ -101,3 +101,46 @@ Measured with `tools/pop-meter.mjs` (the picture is held still while the world i
 Before was taken at 3 m steps and after at 1 or 2 m, and the meter now goes into rooms it could not reach before, so the columns are a guide and not a strict comparison. It draws without the anti-aliasing that smooths a fade's grain in the game. Not measured: a phone, and the frame rate.
 
 `npm run verify:appear` holds it. What is in its band is drawn twice, as itself and as its plain copy, so the limits in six world checks were raised: draws by 4 to 18 %, triangles by up to 21 %, and Quicklight's shadow casters from 340 to 480.
+
+## Fourth pass, 2026-12-30: first visits under 30 seconds, no see-through copies, no sudden blur
+
+The complaint: Thornmere took 42 s the first time, sharp and plain copies showed through each other, things blurred suddenly, and the computer felt slow.
+
+What the first load waits for is the number of different shaders: the browser compiles about 13 a second on this Mac, whatever else is done. So every change is one shader fewer, or none thrown away.
+
+1. The point-by-point fade of the third pass needed a second shader for every material it touched. A thing now changes over at a hard edge, a circle round the player that the graphics card cuts (`ring.js`). Nothing is mixed, and the near and far copies overlap by 1.5 m only.
+2. The voyage drew worlds straight to the screen, which was one more build of everything. It draws through the scene pass of the post effects now (`PostEffects.through`).
+3. A material worn by a thing that takes the live shadow and by one that does not was two shaders, and two more in a world with a mirror: 189 materials in the 14 worlds. It is a number of the thing's own now (`installOneShadow`).
+4. The live shadow map was drawn in the context of whichever picture asked first. When a mirror and the pass took turns, every caster's shader was built anew each time, 12 ms a frame (`installCalmShadow`). Teeter had this on foot; the second change brought it to the descent.
+5. The sudden blur was the resolution being lowered in the middle of a walk to keep the frame rate. On a computer it now changes only behind the plate of the next visit, and never below one pixel a point where the screen has more.
+6. The ship's pictures (245 MB) and the skins of crew too far to be drawn stayed in graphics memory on foot. They go, and come back behind the plate or well before they are seen.
+
+First visits in headless Chrome on this Mac (M2, 1440 x 900), every shader new, nothing else running:
+
+| World | Behind the plate | Shaders |
+| --- | --- | --- |
+| Thornmere, before | 48.2 s | 353 |
+| Thornmere | 19.0 s (its address opened on foot: 20.8 s, 37.8 s before) | 129 |
+| Tallow | 15.0 s | 91 |
+| Lanternfall | 17.9 s | 149 |
+| Ligar | 20.9 s | 112 |
+| Bellows | 16.9 s | 95 |
+| Ember Reach | 14.8 s | 90 |
+| Mirrowen | 18.3 s | 146 |
+| Kettle | 17.0 s | 82 |
+| Teeter | 21.4 s | 160 |
+| Verdigris | 20.0 s | 151 |
+| Brinewire | 23.3 s | 140 |
+| Quicklight | 20.9 s | 145 |
+| Lodestone | 13.9 s | 66 |
+| Cinder Halo | 19.8 s | 129 |
+
+The compiler shares the processor: with a full test run beside it the same flights took up to twice as long.
+
+Pictures in graphics memory on foot in Thornmere: 1361 MB before, about 1060 to 1130 MB now. Boarding from there: 9.6 to 16.6 s behind the plate before, 0.5 to 1.6 s now. Script a frame on a walk in Teeter: 12.2 ms before, 7.4 ms now; in Thornmere 9.3 and 9.0. The graphics card's own work for a frame on foot is unchanged.
+
+Thornmere's tar works is 270 thousand triangles. Its edge is run out of it between 98 and 122 m from the swamp's middle, so from a region it is one low shape, as before. The swamp's own ground keeps its full shape for 110 m from there too, which is why a region's limit in `verify:thornmere` went from 580 to 615 thousand triangles.
+
+The descent, old and new: 769 and 770 frames, both 16.7 ms.
+
+Held by `verify:appear`, `verify:residency`, `verify:pacing`, `verify:voyage-load` and the `shadow` part of `verify:shaders`. `node tools/perf-shaders.mjs <world>` times a first flight. Looked at in a phone's WebGL 2 in headless Chrome. Not measured: a real phone, a Chromebook, and heat over a long session.

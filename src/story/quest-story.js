@@ -940,6 +940,42 @@ export const QUEST_STORY = {
     ],
     pin: 'Reactions are classified by joining, splitting, burning in O₂, proton transfer, or electron transfer.'
   },
+  'unit07/q12-predict': {
+    scene: 'drum-row',
+    role: 'Station Fix',
+    mystery: 'A row of takeover drums has to be emptied. How can we know what a mixture makes before we pour it?',
+    beats: [
+      { to: 0.24, say: 'Start with the ions. Calcium and carbonate ions lock into a solid, while sodium and chloride ions stay dissolved.' },
+      { to: 0.49, say: 'If every new pair of ions stays dissolved, nothing reacts. The same four ions are there before and after.' },
+      { to: 0.74, say: 'An acid on a carbonate makes water, a dissolved salt and carbon dioxide gas.' },
+      { to: 0.96, say: 'A metal gives electrons to the ions of a less active metal. Zinc dissolves and copper metal is left behind.' }
+    ],
+    pin: 'Look up the ions and the metals first: they show whether anything will form.'
+  },
+  'unit07/q11-leftover': {
+    scene: 'rinse-tank',
+    role: 'Station Fix',
+    mystery: 'We treated the rinse water and a blue solid sank. Is the water above it clean enough for the town stream?',
+    beats: [
+      { to: 0.24, say: 'Hydroxide takes copper out as a solid. When the hydroxide runs out, some copper ions stay in the water.' },
+      { to: 0.49, say: 'Add more hydroxide than the copper needs, and every copper ion ends up in the solid.' },
+      { to: 0.74, say: 'Dry that solid and measure it. Its mass counts the copper ions that were in the water.' },
+      { to: 0.96, say: 'Gas leaves traces too. Carbon dioxide goes into the solution, and the gas that does not react passes through.' }
+    ],
+    pin: 'Find what was used up first. Whatever is left shares the whole volume.'
+  },
+  'unit07/q10-formula': {
+    scene: 'black-dust',
+    role: 'Station Fix',
+    mystery: 'Black dust came in on the ore carts, and it is not our red ore. How can we find its formula?',
+    beats: [
+      { to: 0.24, say: 'Burn a solid of carbon and hydrogen. All its carbon leaves in carbon dioxide and all its hydrogen leaves in water.' },
+      { to: 0.49, say: 'Heat a hydrate gently and its water leaves. The mass that is lost counts the water molecules.' },
+      { to: 0.74, say: 'Hot hydrogen takes the oxygen out of an oxide as water, and only the metal is left.' },
+      { to: 0.96, say: 'Do the same to the black dust. Three iron atoms stay for every four oxygen atoms that leave.' }
+    ],
+    pin: 'Find the mass of each element, turn it into moles, and compare.'
+  },
   'unit07/q9-hsab': {
     scene: 'hsab-vat',
     role: 'Station Fix',
@@ -1232,6 +1268,18 @@ export const QUEST_STORY = {
       { to: 0.94, say: 'Adding water leaves the moles unchanged and spreads them over more liters: adding 75 mL of water to 25 mL of 2.00 M solution dilutes it to 100 mL of 0.500 M.' }
     ],
     pin: 'It dissolved into ions, and we measured its molarity (0.250 M) in moles per liter.'
+  },
+  'unit06/q11-measure': {
+    scene: 'clean-flask',
+    role: 'Station Fix',
+    mystery: 'Elif compares every canal sample with a solution of known strength, and the last bottle is empty. How do we make one to trust?',
+    beats: [
+      { to: 0.25, say: 'The mass of the solid sets the moles, so none of it may be left behind on the paper.' },
+      { to: 0.52, say: 'Part of the water goes in first, and the crystal comes apart into ions.' },
+      { to: 0.75, say: 'Water then brings the level up to the mark, so the volume of the whole solution is exact.' },
+      { to: 0.97, say: 'Turning the flask over spreads the ions evenly, so every drop has the same molarity.' }
+    ],
+    pin: 'An exact mass and an exact total volume give a solution of known strength.'
   },
   'unit06/q7-separate': {
     scene: 'pull-apart',

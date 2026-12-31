@@ -35,7 +35,7 @@
  */
 
 import * as THREE from 'three';
-import { RenderPipeline, BlendMode } from 'three/webgpu';
+import { RenderPipeline, BlendMode, NodeMaterial, QuadMesh } from 'three/webgpu';
 import {
   pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, vec4, mix, texture, Fn, // mapped normal
   uniform, screenUV, builtinAOContext, rtt, textureSize
@@ -313,6 +313,26 @@ export class PostEffects {
   }
 
   /**
+   * Whatever `draw` draws, into the scene pass's own targets and from there to the screen as it is: no occlusion, no TRAA. For several scenes over one another
+   * (the voyage: the world, the cloud, the ship), whose materials so need no second build for the screen. The screen has no MSAA when the effects are on
+   * (createRenderer), so nothing is lost by it. False when the effects are off, and nothing was drawn.
+   */
+  through(draw) {
+    if (!this.enabled) return false;
+    const c = this.getChain(), r = this.renderer;
+    if (!c) return false;
+    if (!c.copy) {
+      const m = new NodeMaterial(); m.fragmentNode = texture(c.scenePass.renderTarget.texture); m.depthTest = m.depthWrite = false; m.toneMapped = false; m.userData.rawOutput = true;
+      c.copy = new QuadMesh(m);
+    }
+    c.aoOn.value = 0;
+    const leave = enterScenePass(r, c.scenePass, r.getDrawingBufferSize(_size));
+    try { draw(); } finally { leave(); }
+    c.copy.render(r);
+    return true;
+  }
+
+  /**
    * TRAA blends each frame with the frames before it. Coming back to the chain after a frame it was not drawn (the
    * voyage drew the world plainly), on a new scene (the ship after a world), or after the camera jumped further than
    * a walk or a turn carries it in a frame (landing, a spawn, a door), the history is a different view, and blending
@@ -360,6 +380,7 @@ export class PostEffects {
     if (!c) return;
     this.chain = null;
     c.pipeline.dispose();
+    c.copy?.material.dispose();
     c.aa.dispose();
     c.aoBlurV.dispose();
     c.aoBlurH.dispose();

@@ -14,7 +14,7 @@ images = {}
 
 def image(name, colour):
     if name not in images:
-        im = bpy.data.images.load(os.path.join(job['real'], name + '.jpg'))
+        im = bpy.data.images.load(job['pictures'][name])
         im.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
         images[name] = im
     return images[name]
@@ -33,11 +33,17 @@ def material(i, m):
     bs.inputs['Roughness'].default_value = m['rough']
     if m['opacity'] < 1:
         bs.inputs['Alpha'].default_value = m['opacity']
+        if m.get('edges'):
+            # As `glassEdges` draws it: clear head on, bright where the eye runs along the wall.
+            lw = N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = 0.5
+            pw = N.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.6; L.new(lw.outputs['Facing'], pw.inputs[0])
+            ma = N.new('ShaderNodeMath'); ma.operation = 'MULTIPLY_ADD'; ma.inputs[1].default_value = m['edges'][1] - m['edges'][0]; ma.inputs[2].default_value = m['edges'][0]
+            L.new(pw.outputs[0], ma.inputs[0]); L.new(ma.outputs[0], bs.inputs['Alpha'])
     bs.inputs['Base Color'].default_value = (*m['color'], 1)
     if job['clay']:
         bs.inputs['Base Color'].default_value = (0.55, 0.53, 0.5, 1)
         return mat
-    skin = 'crust' if m['ground'] else m['skin']
+    skin = job['ground'] if m['ground'] else m['skin']
     col = None
     if skin:
         per = 1 / 9 if m['ground'] else m['per']
@@ -143,7 +149,7 @@ L.new(g.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].defaul
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.2; sun.angle = 0.02; sun.color = (1, 0.93, 0.84)
 so = bpy.data.objects.new('sun', sun); so.rotation_euler = Vector(job['sun']).to_track_quat('Z', 'Y').to_euler(); scene.collection.objects.link(so)
 for p in job['lamps']:
-    d = bpy.data.lights.new('lamp', 'POINT'); d.energy = 160; d.color = (1, 0.8, 0.55); d.shadow_soft_size = 0.2
+    d = bpy.data.lights.new('lamp', 'POINT'); d.energy = p[3]; d.color = p[4:7]; d.shadow_soft_size = 0.2
     o = bpy.data.objects.new('lamp', d); o.location = (p[0], p[1], p[2] - 0.35); scene.collection.objects.link(o)
 
 scene.render.engine = 'CYCLES'
@@ -155,10 +161,10 @@ try:
     cy.device = 'GPU'
 except Exception as e:
     print('Error: no Metal', e)
-cy.samples = job['samples']; cy.use_denoising = True; cy.max_bounces = 4; cy.transparent_max_bounces = 4
+cy.samples = job['samples']; cy.use_denoising = True; cy.max_bounces = 4; cy.transparent_max_bounces = 16
 scene.render.use_persistent_data = True
 scene.render.resolution_x, scene.render.resolution_y = job['size']
-scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'; scene.view_settings.exposure = -0.35
+scene.view_settings.view_transform = 'AgX'; scene.view_settings.look = 'AgX - Medium High Contrast'; scene.view_settings.exposure = job['exposure']
 scene.render.image_settings.file_format = 'JPEG'; scene.render.image_settings.quality = 90
 cam = bpy.data.cameras.new('c'); cam.angle_y = math.radians(60); cam.sensor_fit = 'VERTICAL'; cam.clip_end = 3000; cam.clip_start = 0.05
 co = bpy.data.objects.new('c', cam); scene.collection.objects.link(co); scene.camera = co

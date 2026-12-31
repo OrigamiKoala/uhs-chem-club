@@ -7,7 +7,7 @@ import { addTourDemo, stageDemo } from '../tour-demo.js';
 
 const Q4 = () => import('../../quests/unit03/q4-dots.js');
 
-/** Stage 4 builds water; stage 10 places a single electron on nitric oxide. */
+/** Stage 4 builds water; stage 11 places a single electron on nitric oxide. */
 addTourDemo('atoms:fx_slateloose', () => stageDemo(Q4, 3, { max: 4 }));
 addTourDemo('atoms:pc_pairsloose', () => stageDemo(Q4, 3, { max: 4 }));
-addTourDemo('atoms:pc_singleloose', () => stageDemo(Q4, 9, { max: 5 }));
+addTourDemo('atoms:pc_singleloose', () => stageDemo(Q4, 10, { max: 6 }));

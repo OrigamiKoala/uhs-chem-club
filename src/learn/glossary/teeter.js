@@ -18,14 +18,14 @@ export const TERMS = [
   { id: 'k', term: 'equilibrium constant, $K$', gloss: 'a ratio of product amounts to reactant amounts that is the same for every vessel of one reaction at one temperature', quest: 'q2-k', stage: 2, re: /\bK\b|\bequilibrium constant\b/ },
   { id: 'q', term: 'reaction quotient, $Q$', gloss: 'the same ratio as $K$, worked out with the amounts present right now', quest: 'q3-q', stage: 1, re: /\bQ\b|\breaction quotient\b/ },
   { id: 'ice', term: 'ICE table', gloss: 'a table of Initial amounts, Change and Equilibrium amounts for each substance', quest: 'q5-ice', stage: 2, re: /\bICE table\b|\bICE board\b/i },
-  { id: 'le-chatelier', term: 'Le Chatelier\'s principle', gloss: 'a vessel at equilibrium that is disturbed shifts to restore $Q = K$', quest: 'q6-lean', stage: 8, re: /\bLe Chatelier/i },
+  { id: 'le-chatelier', term: 'Le Chatelier\'s principle', gloss: 'a vessel at equilibrium that is disturbed shifts to restore $Q = K$', quest: 'q6-lean', stage: 9, re: /\bLe Chatelier/i },
   { id: 'catalyst', term: 'catalyst', gloss: 'a substance that speeds a reaction up and is not used up', quest: 'q6-lean', stage: 6, re: /\bcatalysts?\b/i },
   { id: 'ksp', term: 'solubility product, $K_{sp}$', gloss: '$K$ for a solid dissolving: the product of the dissolved ion concentrations at equilibrium', quest: 'q7-dissolve', stage: 2, re: /\bKsp\b|\bsolubility product\b/ },
   { id: 'solubility', term: 'molar solubility', gloss: 'moles of a solid that dissolve in one liter of water', quest: 'q7-dissolve', stage: 3, re: /\bmolar solubility\b|\bsolubility\b/i },
-  { id: 'precipitate', term: 'precipitate', gloss: 'a solid that forms out of a solution', quest: 'q7-dissolve', stage: 6, re: /\bprecipitate\b/i },
-  { id: 'common-ion', term: 'common-ion effect', gloss: 'a salt dissolves less in water that already holds one of its ions', quest: 'q7-dissolve', stage: 6, re: /\bcommon.ion\b/i },
+  { id: 'precipitate', term: 'precipitate', gloss: 'a solid that forms out of a solution', quest: 'q7-dissolve', stage: 7, re: /\bprecipitate\b/i },
+  { id: 'common-ion', term: 'common-ion effect', gloss: 'a salt dissolves less in water that already holds one of its ions', quest: 'q7-dissolve', stage: 7, re: /\bcommon.ion\b/i },
   { id: 'delta-g', term: '$\\Delta G^\\circ$', gloss: 'the standard free energy change: negative means the reaction runs forward by itself', quest: 'q8-free', stage: 1, re: /ΔG/ },
-  { id: 'coupled', term: 'coupled reaction', gloss: 'two reactions added together so that one drives the other', quest: 'q8-free', stage: 7, re: /\bcoupled reaction\b/i }
+  { id: 'coupled', term: 'coupled reaction', gloss: 'two reactions added together so that one drives the other', quest: 'q8-free', stage: 8, re: /\bcoupled reaction\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Teeter's play text (the boss keeps its fiction). */
@@ -47,12 +47,12 @@ export const STORY_ALLOW = ['pan', 'rig', 'squeeze'];
 export const NEEDS = {
   'q2-k:2': ['mole', 'ratio'],
   'q2-k:6': ['ratio'],
-  'q2-k:8': ['tens'],
+  'q2-k:11': ['tens'],
   'q3-q:1': ['ratio'],
   'q3-q:6': ['ratio'],
   'q5-ice:3': ['amount'],
   'q7-dissolve:1': ['ions'],
   'q7-dissolve:3': ['amount', 'tens'],
-  'q7-dissolve:7': ['tens'],
+  'q7-dissolve:8': ['tens'],
   'q8-free:3': ['log']
 };

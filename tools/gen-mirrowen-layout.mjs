@@ -3,8 +3,7 @@
  * gen-mirrowen-layout.mjs — Lays out Mirrowen's harbour and writes `src/three/world-data/mirrowen.json`.
  *
  * Deterministic, derived from `src/three/mirrowen/harbour-plan.js` and `src/three/mirrowen/host-plan.js`.
- * Site ids (`site-1..7`), `questId`, `label`, `stage` and `built` are unchanged from the world before
- * the rebuild; only where each site stands has moved.
+ * Site ids are `site-1..8`, in bench order.
  *
  * Run: node tools/gen-mirrowen-layout.mjs
  */
@@ -29,7 +28,8 @@ const LABELS = {
   'site-4': 'Bench 4 - Types of Solids',
   'site-5': 'Bench 5 - Phase Changes',
   'site-6': 'Bench 6 - Solutions and Solubility',
-  'site-7': 'Bench 7 - Separating Mixtures'
+  'site-7': 'Bench 7 - Measuring and Making',
+  'site-8': 'Bench 8 - Separating Mixtures'
 };
 
 const sites = ROOMS.map((rm, i) => {
@@ -109,7 +109,7 @@ const paths = [
   { a: [-20, 46], b: [-20, 30], w: 2.2 }, { a: [-20, 30], b: [46, 30], w: 2.6 }, { a: [18, 30], b: [18, 22], w: 1.8 },
   { a: [46, 30], b: [46, -64], w: 2.4 }, { a: [46, -64], b: [62, -72], w: 2.2 }, { a: [46, -64], b: [0, -64], w: 2.2 },
   { a: [0, -64], b: [-44, -64], w: 2.4 }, { a: [-60, -64], b: [-44, -64], w: 1.8 }, { a: [-44, -34], b: [-44, 30], w: 2.4 },
-  { a: [-44, -33], b: [-40, -33], w: 1.6 }, { a: [-44, -13], b: [-40, -13], w: 1.6 }
+  { a: [-44, 31], b: [-63, 31], w: 1.8 }, { a: [-44, -33], b: [-40, -33], w: 1.6 }, { a: [-44, -13], b: [-40, -13], w: 1.6 }
 ];
 
 /* ---------------------------------------------------------------- t2 & t1 */

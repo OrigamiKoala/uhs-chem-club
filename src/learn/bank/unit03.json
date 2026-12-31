@@ -1225,6 +1225,56 @@
       ],
       "answer": "a",
       "explanation": "A π bond holds the two carbons in one plane, so the groups on each end stay on the same side or opposite sides. A single bond turns freely, so the forms interconvert."
+    },
+    {
+      "id": "q3-distance#ap1",
+      "quest": "q3-distance",
+      "question": "The bond in $\\ce{I2}$ is longer and weaker than the bond in $\\ce{Cl2}$. On a graph of potential energy against distance, where is the lowest point for $\\ce{I2}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Farther left and higher than for $\\ce{Cl2}$"
+        },
+        {
+          "id": "b",
+          "label": "Farther left and lower than for $\\ce{Cl2}$"
+        },
+        {
+          "id": "c",
+          "label": "Farther right and lower than for $\\ce{Cl2}$"
+        },
+        {
+          "id": "d",
+          "label": "Farther right and higher than for $\\ce{Cl2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The distance at the lowest point is the bond length, so a longer bond moves it right. The depth is the bond energy, so a weaker bond has a shallower, higher low point."
+    },
+    {
+      "id": "q6-shape#ap1",
+      "quest": "q6-shape",
+      "question": "The bond angle is $104.5^\\circ$ in $\\ce{H2O}$ but $92^\\circ$ in $\\ce{H2S}$. Which reason fits?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sulfur has no lone pairs, so nothing pushes the bonds together"
+        },
+        {
+          "id": "b",
+          "label": "Sulfur has more lone pairs than oxygen"
+        },
+        {
+          "id": "c",
+          "label": "Hydrogen atoms are larger when they are bonded to sulfur"
+        },
+        {
+          "id": "d",
+          "label": "The shared pairs lie farther from sulfur, so they repel each other less"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Both center atoms have two lone pairs. Sulfur is larger and attracts shared electrons less than oxygen, so its shared pairs sit farther out and take less room near the center."
     }
   ],
   "bench": {

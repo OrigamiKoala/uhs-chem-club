@@ -545,6 +545,17 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "First clear map of the spill"
   },
   {
+    "id": "unit06/q11-measure",
+    "questKey": "unit06/q11-measure",
+    "worldId": "unit06",
+    "worldName": "Mirrowen",
+    "questTitle": "Measuring and Making",
+    "fromId": "mirrowen-chemist",
+    "fromName": "Elif Sander",
+    "fromRole": "Water chemist",
+    "subject": "A bottle I can trust"
+  },
+  {
     "id": "unit06/q7-separate",
     "questKey": "unit06/q7-separate",
     "worldId": "unit06",
@@ -631,6 +642,39 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Toma Grieg",
     "fromRole": "Furnace hand",
     "subject": "Found which batches cracked the walls"
+  },
+  {
+    "id": "unit07/q12-predict",
+    "questKey": "unit07/q12-predict",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Predicting Products",
+    "fromId": "kettle-boss",
+    "fromName": "Magda Rusk",
+    "fromRole": "Furnace boss",
+    "subject": "Every drum is empty"
+  },
+  {
+    "id": "unit07/q11-leftover",
+    "questKey": "unit07/q11-leftover",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "After the Reaction",
+    "fromId": "kettle-furnace",
+    "fromName": "Toma Grieg",
+    "fromRole": "Furnace hand",
+    "subject": "The rinse water is safe to let go"
+  },
+  {
+    "id": "unit07/q10-formula",
+    "questKey": "unit07/q10-formula",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Finding a Formula",
+    "fromId": "kettle-loader",
+    "fromName": "Nils Corran",
+    "fromRole": "Ore loader",
+    "subject": "We know what the black dust is"
   },
   {
     "id": "unit07/q9-hsab",

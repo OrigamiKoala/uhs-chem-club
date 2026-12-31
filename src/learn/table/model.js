@@ -157,7 +157,8 @@ export function createTable(spec, seedKey = '') {
     if (!p.id || s.pieces[p.id]) throw new Error(`table: piece id "${p.id}" is missing or repeated`);
     s.pieces[p.id] = {
       id: p.id, kind: p.kind, label: p.label ?? p.id,
-      at: { ...p.at }, home: { ...p.at }, rot: p.rot || 0,
+      // A piece that starts in a slot may name the place it goes back to (`home`).
+      at: { ...p.at }, home: { ...(p.home || p.at) }, rot: p.rot || 0,
       props: { ...(p.props || {}) },
       joinedTo: [], zone: p.zone || null,
       ...(p.r ? { r: p.r } : {}),

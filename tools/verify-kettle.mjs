@@ -42,7 +42,7 @@ import { HOST_PLAN, LANE, hostExtent, toWorld } from '../src/three/kettle/host-p
 import { makeWorksPlan, ROOMS, WALK } from '../src/three/kettle/works-plan.js';
 
 /** Colour pass of the dearest view, frustum-culled, at full quality. */
-// What is in its band is drawn a little further out than it was (dissolve.js).
+// What the ring's edge crosses is drawn as both its copies (ring.js).
 const VIEW_BUDGET = { draws: 500, tris: 1300000 };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/kettle.json'), 'utf8'));
@@ -126,7 +126,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit07-stoichiometry.js'
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
 {
   const benches = chartQuests.filter(q => !q.id.startsWith('boss'));
-  check(benches.length === 7, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not seven`);
+  check(benches.length === 10, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not ten`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = benches.filter(q => !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
@@ -163,7 +163,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   const strings = [world.name, world.place, world.oneLine, ...world.sites.map(s => s.label)];
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a player-facing string');
   // NO SIGN STANDS IN THE WORKS: nothing in the world's own modules letters a placard.
-  const lettered = ['kettle.js', 'kettle/works.js', 'kettle/stations.js', 'kettle/plant.js', 'kettle/kit.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
+  const lettered = ['kettle.js', 'kettle/works.js', 'kettle/stations.js', 'kettle/chemists.js', 'kettle/bay-parts.js', 'kettle/plant.js', 'kettle/kit.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
   check(lettered.length === 0, 'no sign stands in the works (no module letters a placard)', `placards in: ${lettered.join(', ')}`);
 
   const inProp = world.landmarks.find(l => l.asset !== 'landing-pad' && dist(world.spawn.pos, l.pos) < l.radius + 0.5);
@@ -356,10 +356,17 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
         });
         const [x0, x1, z0, z1] = hostExtent(p);
         const v = plan.byId.get(p.room);
+        // A great work that stands wholly in the bench's room furnishes it too (the pickling hall's line of vats).
+        const both = total.clone();
+        for (const work of built.grand.works) {
+          const b = new THREE.Box3().setFromObject(work), r = v.rect;
+          if (b.min.x > r.minX - 0.1 && b.max.x < r.maxX + 0.1 && b.min.z > r.minZ - 0.1 && b.max.z < r.maxZ + 0.1) both.union(b.applyMatrix4(inv));
+        }
+        const reach = { left: both.min.x, right: both.max.x, back: both.min.z, front: both.max.z };
         let touched = 0;
         for (const [name, got, want, dir] of [['left', total.min.x, x0, -1], ['right', total.max.x, x1, 1], ['back', total.min.z, z0, -1], ['front', total.max.z, z1, 1]]) {
           if (dir * (got - want) > 0.1) off.push(`${site.id} (${p.room}) stands ${(dir * (got - want)).toFixed(2)} m through its ${name} wall`);
-          if (dir * (want - got) < 2.5) touched++;
+          if (dir * (want - reach[name]) < 2.5) touched++;
         }
         if (touched < 3) off.push(`${site.id} (${p.room}) reaches only ${touched} of its room's walls: the room is not furnished, the bench is standing in it`);
         if (total.max.y > v.top - v.floor.y0 + 0.05) off.push(`${site.id} (${p.room}) stands ${(total.max.y - (v.top - v.floor.y0)).toFixed(2)} m through its roof`);

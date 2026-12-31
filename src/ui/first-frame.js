@@ -6,8 +6,8 @@
  * before there is a frame to put in its place. So every video here lies over an ordinary picture of its own first frame (`stillHtml`), clear
  * until it has really drawn (`showWhenDrawn`), and the pictures are fetched and decoded ahead (`readyStills`).
  *
- * Used by the briefing films (`cutscene-player.js`), the page loops and Vess's portrait (`loop-video.js`). The landing backdrop does the
- * same with a slow fade of its own (`landing-reel.js`). `verify:media` fails on a video that can be seen before it has drawn.
+ * Used by the briefing films (`cutscene-player.js`), the page loops and Vess's portrait (`loop-video.js`).
+ * `verify:media` fails on a video that can be seen before it has drawn.
  */
 
 /** Pictures already asked for: kept, so the browser holds them decoded and the next element that wears one paints it at once. */

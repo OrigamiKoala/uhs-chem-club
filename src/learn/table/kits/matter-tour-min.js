@@ -30,6 +30,18 @@ addTourText({
   'matter:strip': T('Paper strip', 'Put an ink in the slot and press "Run Strip".'),
   'matter:still': T('Still', 'Press "Boil & Collect" to heat the flask and fill the next vial.'),
   'matter:boiler': T('Boiling flask', 'Put a card in the slot, set the "Dissolved" dial and press "Boil".'),
+  'matter:gauges': T('Scales', 'A close view of three instruments. Read each one at the level of its liquid.'),
+  'matter:fillings': T('Fill it five times', 'Pick a piece of glassware and press "Fill". Each dot is one filling.'),
+  'matter:makeup': T('Volumetric flask', 'Press the button to make the solution. The readings describe what is in the flask.'),
+  'matter:faulty': T('Two flasks', 'Pick a mistake and press "Make Both" to compare it with the solution made with care.'),
+  'matter:acidpour': T('Acid and water', 'Pick what is already in the beaker, then press "Pour" to add the other liquid.'),
+  'matter:lastdigit': T('Last digit', '"Shift Both" works the result again with both last digits one lower, then one higher.'),
+  'matter:trace': T('Graph', 'The key draws a run on the graph. Runs already made stay on it.'),
+  'matter:mates': T('Two molecules', 'Pick a pair, then press "Bring Together" to see how they meet.'),
+  'matter:owners': T('Electron counter', 'Pick a compound, then press "Assign the Electrons" to give each shared pair to an atom.'),
+  'matter:angles': T('Bond angle', 'Pick a pair, then press "Change" to turn the first molecule into the second.'),
+  'matter:boxes': T('Particle views', 'Each view shows the particles in one sample.'),
+  'matter:cuvette': T('Absorbance', 'Pick a sample and press "Read". The graph shows solutions of known concentration.'),
   'matter:plaque': T('Plate', 'Facts for the stage. It does not change.'),
   'matter:lead': T('Watch first', 'Watch how the particles move before you choose your prediction.'),
   'matter:mlead': T('Watch first', 'Watch the short preview clip before you choose your prediction.'),
@@ -70,7 +82,7 @@ demo('pc_matter_stmt', 'q1-states', 4, { max: 3 });
 demo('fx_jarscale', 'q1-states', 5, { max: 3 });
 demo('fx_probe', 'q2-grip', 0, { max: 3 });
 demo('pc_matter_mol', 'q2-grip', 0, { max: 3 });
-demo('fx_well', 'q2-grip', 6, { max: 3 });
+demo('fx_well', 'q2-grip', 8, { max: 3 });
 demo('fx_vapour', 'q3-boil', 1, { max: 3 });
 demo('pc_matter_liquid', 'q3-boil', 1, { max: 3 });
 demo('fx_surface', 'q3-boil', 7, { max: 3 });
@@ -89,8 +101,8 @@ demo('pc_matter_sample', 'q6-solution', 0, { max: 3 });
 demo('fx_filter', 'q7-separate', 1, { max: 3 });
 demo('pc_matter_smp', 'q7-separate', 1, { max: 3 });
 demo('fx_strip', 'q7-separate', 2, { max: 3 });
-demo('fx_still', 'q7-separate', 5, { max: 3 });
-demo('fx_boiler', 'q7-separate', 6, { max: 3 });
+demo('fx_still', 'q7-separate', 6, { max: 3 });
+demo('fx_boiler', 'q7-separate', 7, { max: 3 });
 
 /** A hand moving a fixture's dials in turn: for a tool whose film is its dials. */
 async function dialsDemo(file, index, fid, moves, { gap = 2.2 } = {}) {
@@ -104,4 +116,17 @@ async function dialsDemo(file, index, fid, moves, { gap = 2.2 } = {}) {
 }
 addTourDemo('matter:fx_bubble', () => dialsDemo('q3-boil', 5, 'inside', [['temp', 3], ['temp', 5], ['air', 2], ['temp', 3]]));
 addTourDemo('matter:fx_soften', () => dialsDemo('q4-solids', 3, 'warm', [['heat', 3], ['heat', 5], ['heat', 6]]));
+addTourDemo('matter:fx_trace', () => stageDemo(() => import('../../quests/unit05/q2-calorimetry.js'), 5, { max: 4, keep: a => a.run === 'temp' }));
+addTourDemo('matter:fx_boxes', () => stageDemo(() => import('../../quests/unit08/q7-dissolve.js'), 5, { keep: () => false }));
+addTourDemo('matter:fx_angles', () => stageDemo(() => import('../../quests/unit03/q6-shape.js'), 6, { max: 4, keep: a => a.run === 'ang' || a.setDial }));
+addTourDemo('matter:fx_owners', () => stageDemo(() => import('../../quests/unit10/q1-halves.js'), 3, { max: 4, keep: a => a.run === 'own' || a.setDial }));
+addTourDemo('matter:fx_mates', () => stageDemo(() => import('../../quests/unit06/q2-grip.js'), 4, { max: 4, keep: a => a.run === 'two' || a.setDial }));
+/** Only the dial and the button of one tool: never the cards a stage asks for. */
+const using = id => a => a.setDial?.fixture === id || a.run === id;
+demo('fx_fillings', 'q11-measure', 1, { max: 4, keep: using('fill') });
+demo('fx_makeup', 'q11-measure', 3, { max: 4, keep: using('make') });
+demo('fx_acidpour', 'q11-measure', 4, { max: 4, keep: using('pour') });
+demo('fx_lastdigit', 'q11-measure', 5, { max: 4, keep: using('last') });
+demo('fx_faulty', 'q11-measure', 6, { max: 4, keep: a => a.setDial?.fixture === 'two' });
+demo('fx_cuvette', 'q11-measure', 7, { max: 4, keep: using('light') });
 demo('pc_matter_reason', 'q4-solids', 5, { max: 3 });

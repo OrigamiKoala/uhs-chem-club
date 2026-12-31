@@ -34,7 +34,12 @@ claimSolids('matter', {
     cooler: { live: true, minR: 0.15, maxR: 2.5, build: false },
     flask: { live: true, minR: 0.28, maxR: 2.5, bonds: 'lines' },
     mlead: { live: true, minR: 0.15, maxR: 3.0 },
-    cell: { live: true, minR: 0.15, maxR: 2.5 }
+    cell: { live: true, minR: 0.15, maxR: 2.5 },
+    trace: { live: true, minR: 0.2, bonds: 'touch' },
+    boxes: { live: true, minR: 0.2, bonds: 'touch' },
+    angles: { live: true, minR: 1, bonds: 'none' },
+    mates: { live: true, minR: 1, bonds: 'none' },
+    owners: { live: true, minR: 1, bonds: 'none' }
   },
   pieces: {
     mol: { minR: 0.15, maxR: 3.8 },
@@ -54,6 +59,9 @@ claimSolids('pot', {
     eqwindow: { minR: 0.2, bonds: 'touch', live: true },
     kwindow: { minR: 0.15, bonds: 'touch', live: true },
     ionpot: { bonds: 'none', build: false },
+    mixpot: { bonds: 'none', build: false },
+    station: { minR: 0.2, bonds: 'touch', live: true },
+    train: { minR: 0.2, bonds: 'touch', live: true },
     changepot: MOVING,
     reactor: { bonds: 'none', build: false },
     titrator: MOVING

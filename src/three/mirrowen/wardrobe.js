@@ -54,8 +54,15 @@ export function mirrowenMaterials() {
   M.ice = crystalMaterial({ deep: 0.25, snow: 0.9 }); M.iceDeep = crystalMaterial({ deep: 0.9, snow: 0.9 }); M.berg = crystalMaterial({ deep: 0.05, snow: 1 }); M.icicle = std({ color: 0xa9c6cf, roughness: 0.12, metalness: 0 }); M.icicle.envMapIntensity = 1.5;
   // Glass. Transparent materials are decals to the overlap check and are left out of a bake.
   M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
+  // What stands in the water laboratory's glass: water, and one blue copper solution let down further each time.
+  for (const [k, hex, opacity] of [['testClear', 0xbfd0d4, 0.3], ['testFaint', 0xb9d6e0, 0.5], ['testPale', 0x9cc4d6, 0.6], ['testMid', 0x4f97bd, 0.78], ['testFull', 0x3479a8, 0.85], ['testDeep', 0x1f5f94, 0.9]]) M[k] = std({ color: hex, roughness: 0.1, metalness: 0, transparent: true, opacity, depthWrite: false });
   M.glassDark = std({ color: 0x0f1416, roughness: 0.16, metalness: 0.2 }); M.pane = std({ color: 0x12181b, roughness: 0.07, metalness: 0 }); M.pane.envMapIntensity = 1.4;
   M.case = std({ color: 0xe9ebe6, roughness: 0.5, metalness: 0.25 }); M.caseDark = std({ color: 0x2f353a, roughness: 0.55, metalness: 0.4 });
+  // The laboratory's own: painted cupboards, a dark stone top, glazed tile, cloth, what has been spilt.
+  M.joinery = dress(std({ color: tint(0x8f9c94, 'grey'), roughness: 1, metalness: 0 }), 'grey', { box: false, mixing: 0, soft: 0.86, bump: 0.6 }); M.oiled = dress(std({ color: tint(0x6b4a30, 'grey'), roughness: 1, metalness: 0 }), 'grey', { box: false, mixing: 0 });
+  M.stone = dress(std({ color: tint(0x3a3d40, 'conc'), roughness: 1, metalness: 0 }), 'conc', { rough: [0.75, 0] });
+  M.tile = std({ color: 0xb9bab2, roughness: 0.2, metalness: 0, vertexColors: true }); M.cloth = std({ color: 0x8d8878, roughness: 0.96, metalness: 0, side: THREE.DoubleSide }); M.steelBright = std({ color: 0xa9adae, roughness: 0.34, metalness: 0.9 });
+  for (const [k, hex, rough, opacity] of [['spillBlue', 0x35607a, 0.85, 0.5], ['spillDark', 0x17150f, 0.22, 0.45]]) M[k] = std({ color: hex, roughness: rough, metalness: 0, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   // The one warm thing: an amber filament behind glass.
   M.lantern = std({ color: 0x5a4a38, emissive: 0xd99423, emissiveIntensity: 1.4, roughness: 0.6 });
   for (const [k, m] of Object.entries(M)) m.name = `mw:${k}`;

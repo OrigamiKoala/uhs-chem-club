@@ -1618,6 +1618,49 @@ console.log('\nLayout ratchet — tools/layout-legacy.json\n');
   if (failures === before) ok(`layout audit: ${built.size - LAYOUT_LEGACY.size} quests held to it, ${LAYOUT_LEGACY.size} still on the ratchet`);
 }
 
+console.log('\nStray cards — any loose piece the table lets into a slot is judged, never a crash\n');
+{
+  const before = failures; let tried = 0;
+  for (const q of live) {
+    const mod = mods.get(q.key);
+    (mod.STAGES || []).forEach((st, i) => {
+      if (!st.table || !mod.stateFor) return;
+      let end; try { end = mod.stateFor(i, mod.SOLUTIONS[i]); } catch { return; }
+      const T = end.table;
+      for (const z of Object.keys(T.zones.slots || {})) for (const p of Object.values(T.pieces)) {
+        const held = Object.values(T.pieces).find(x => x.zone === `slot:${z}`); if (held?.id === p.id) continue;
+        const bare = held ? MODEL.apply(T, { place: { piece: held.id, to: 'mat' } }) : T;
+        const next = MODEL.apply(bare, { place: { piece: p.id, to: `slot:${z}` } }); if (next.pieces?.[p.id]?.zone !== `slot:${z}`) continue;
+        tried++;
+        try {
+          const r = st.check({ ...end, table: next });
+          if (/undefined|NaN|\[object/.test(r.msg || '')) fail(`${q.key} stage ${i + 1}: "${p.id}" in "${z}" is answered with "${r.msg}"`);
+        } catch (e) { fail(`${q.key} stage ${i + 1}: "${p.id}" in "${z}" crashes the check (${e.message})`); }
+      }
+    });
+  }
+  if (failures === before) ok(`${tried} stray cards each get an answer`);
+}
+
+console.log('\nTour demonstrations — each plays on a table that holds the tool it shows\n');
+{
+  const { tourSteps } = await import('../src/learn/table/tour.js');
+  const steps = new Map(); const none = new Map(); const before = failures;
+  const keyOf = (flag, table) => flag.replace(`tour_${table.kit}_`, '');
+  for (const q of live) for (const st of mods.get(q.key).STAGES || []) {
+    if (!st.table) continue;
+    const t0 = MODEL.createTable(st.table, st.title);
+    for (const s of tourSteps(t0)) (s.demo ? steps : none).set(s.flag, { s, key: `${q.key} stage ${mods.get(q.key).STAGES.indexOf(st) + 1}`, tool: keyOf(s.flag, t0) });
+  }
+  for (const [flag, { s, key, tool }] of steps) {
+    const d = await s.demo.build();
+    if (process.env.TOUR) console.log(flag);
+    if (!tourSteps(d.table).some(x => keyOf(x.flag, d.table) === tool)) fail(`the demonstration for "${s.name}" (${flag}, first met in ${key}) plays on a table without that tool: its stage number has moved`);
+  }
+  if (process.env.TOUR) for (const [flag, v] of none) if (!flag.startsWith('tour_bench')) console.log('none', flag, v.key);
+  if (failures === before) ok(`${steps.size} demonstrations each show their own tool`);
+}
+
 console.log('\nPrinted how-to lines — table/notes.js\n');
 {
   const { lostNotes } = await import('../src/learn/table/notes.js');

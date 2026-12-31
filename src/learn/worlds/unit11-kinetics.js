@@ -19,7 +19,7 @@ export const UNIT_11 = {
       title: 'Reaction Rates',
       line: 'Two feed lines make the same fuel, yet one tower is already overheating.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit11/q1-watch.js')
     },
@@ -37,7 +37,7 @@ export const UNIT_11 = {
       title: 'Integrated Rate Laws',
       line: 'Half the fuel broke down in twenty seconds. How long until half of what is left is gone?',
       arena: 'bench',
-      stageCount: 9,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit11/q3-time.js')
     },

@@ -53,6 +53,30 @@ export const INTROS = {
       'There are dozens of runs in the logbook, all jumbled together. We can’t light it again until we know which kind did this.'
     ]
   },
+  'q12-predict': {
+    who: 'kettle-boss', when: 'Last week',
+    event: { kind: 'stack', what: 'drums', color: 0x4d5b4a },
+    tell: [
+      'They stacked their leftover chemicals against my wall and walked away. The hauler wants every drum emptied into one tank.',
+      'Some of those will do nothing together and some won’t. I’m not sending my crew to pour until I know what each pair makes.'
+    ]
+  },
+  'q11-leftover': {
+    who: 'kettle-furnace', when: 'This morning',
+    event: { kind: 'vat', from: 0x6fa3b8, to: 0xa9c4cc, grit: 0x4d8fae, level: [0.75, 0.75] },
+    tell: [
+      'We treated the rinse water and a blue solid sank to the bottom. The water above it looks nearly clear now.',
+      'I’m supposed to open the drain to the town stream. Nobody has checked what’s still dissolved in there.'
+    ]
+  },
+  'q10-formula': {
+    who: 'kettle-loader', when: 'Yesterday',
+    event: { kind: 'dust', color: 0x1c1a18 },
+    tell: [
+      'I brushed this black powder off the carts that came back from the takeover. The ore we send out is red.',
+      'They still say my cousin’s truck hauled it. If I knew what it was made of, I could say whose it is.'
+    ]
+  },
   'q9-hsab': {
     who: 'kettle-assayer',
     event: { kind: 'vat', pour: { color: 0x6aa07c}, from: 0x9fc3cf, to: 0x6f9a7a, level: [0.5,0.85] },

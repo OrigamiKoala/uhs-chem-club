@@ -15,10 +15,10 @@
 
 import * as THREE from 'three';
 import { Pile, spender } from '../scan/pile.js';
-import { ringSquare, standSquare, plainCopies } from '../dissolve.js';
+import { ringSquare, standSquare, plainCopies } from '../ring.js';
 import { CELL, HOST_PLAN, walkDistance } from './site-plan.js';
 
-/** Metres from the eye at which a copy is half there, and how far either side of that it comes in (dissolve.js). */
+/** Metres from the eye by which a full copy is wanted, and how much sooner it stands: the edge between it and the plain one is at the two together (ring.js). */
 export const NEAR = 30, MID = 25, FINE = 15;
 const AT = { near: NEAR, far: NEAR, mid: MID, fine: FINE }, BAND = { near: 7, far: 7, mid: 6, fine: 5 };
 const reachOf = world => (world.lite ? 0.4 : world.t4 ? 1 : 0.7);

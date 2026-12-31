@@ -27,12 +27,12 @@
  */
 
 import * as THREE from 'three';
-import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
-import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
+import { WebGPURenderer, NodeMaterial, AnalyticLightNode, ShadowNode } from 'three/webgpu';
+import { Fn, vec3, vec4, uniform, toneMapping, toneMappingExposure, output } from 'three/tsl';
 import { isTouchPrimary } from '../tier.js';
 import { noteHitchCause } from '../hitch-log.js';
 import { shadowMissed } from '../shadow-pace.js';
-import { warmDressed, warmRinged, inRing } from '../dissolve.js';
+import { dressRinged, installCut } from '../ring.js';
 import { stillAtIt } from '../arrivals.js';
 
 /**
@@ -82,6 +82,50 @@ export function installMaterialOutput() {
       return this.mrtNode !== null ? r.getMRT().merge(this.mrtNode) : r.getMRT();
     }
     return out;
+  };
+}
+
+let oneShadow = false;
+
+/**
+ * ONE SHADER WHETHER A THING TAKES THE LIVE SHADOW OR NOT. three writes `receiveShadow` into the shader, so a material worn by a wall that takes the shadow and
+ * a lamp indoors that does not was two, each compiled for the pass and again for a mirror: 37 materials of Kettle's 89. Here it is a number of the drawn
+ * thing's own: one that takes none has its place put beyond the shadow map's far side, where three's own test answers "lit" without reading the map, so
+ * the picture and its cost are what they were. It may hold the map in one more texture slot: only where a shader may have more than 16.
+ */
+export function installOneShadow() {
+  if (oneShadow) return;
+  oneShadow = true;
+  const setup = AnalyticLightNode.prototype.setup, coord = ShadowNode.prototype.setupShadowCoord;
+  AnalyticLightNode.prototype.setup = function (builder) {
+    const o = builder.object;
+    if (!o || o.receiveShadow || !this.light.castShadow || !builder.renderer.shadowMap.enabled || !builder.renderer.backend?.isWebGPUBackend) return setup.call(this, builder);
+    o.receiveShadow = true;
+    try { return setup.call(this, builder); } finally { o.receiveShadow = false; }
+  };
+  ShadowNode.prototype.setupShadowCoord = function (builder, at) {
+    const c = coord.call(this, builder, at);
+    if (!builder.renderer.backend?.isWebGPUBackend) return c;
+    const beyond = uniform(0).onObjectUpdate(({ object }) => (object.receiveShadow ? 0 : 4));
+    return vec3(c.x, c.y, c.z.add(beyond));
+  };
+}
+
+let calmShadow = false;
+
+/**
+ * THE SHADOW MAP IS DRAWN THE SAME WAY WHOEVER ASKS FOR IT. three draws it inside whichever picture needs it first (a mirror, the scene pass) and leaves that
+ * picture's context (the pass's occlusion) on, and a shader is built for its context: asked for by the mirror and by the pass by turns, every caster's
+ * shader was built anew twice a frame, 12 ms of script. It reads no occlusion, so it is always drawn in the plain context.
+ */
+export function installCalmShadow() {
+  if (calmShadow) return;
+  calmShadow = true;
+  const draw = ShadowNode.prototype.updateShadow;
+  ShadowNode.prototype.updateShadow = function (frame) {
+    const r = frame.renderer, was = r.contextNode, plain = r.userData?.defaultContextNode;
+    if (plain) r.contextNode = plain;
+    try { return draw.call(this, frame); } finally { r.contextNode = was; }
   };
 }
 
@@ -542,6 +586,9 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
   installNearFirst(renderer);
   installSendOnChange(renderer);
   installSteadyUniforms(renderer);
+  installCut(renderer);
+  installCalmShadow();
+  if (backend.isWebGPUBackend && sampledTextures > 16) installOneShadow();
   const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
   renderer.userData.smooth = st;
 
@@ -737,20 +784,16 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  * as before, unless `{ hidden: true }` (a phone, where one shader build in the frame is a visible stall: stage.js
  * warmWorld). Resolves when every build and pipeline is ready.
  *
- * WHICH BUILD. With the post effects on, a scene is drawn into their pass, and a build for the pass is not a build
- * for the screen (other targets, the occlusion context). Built for the pass by default; `{ screen: true }` builds
- * what a plain draw to the screen uses (the voyage draws the world and the ship that way on the way down).
+ * WHICH BUILD. With the post effects on, a scene is drawn into their pass, on foot and from the ship alike (gpu/post.js `through`), and its shaders are
+ * built for the pass; without them, for the screen.
  *
  * `{ background: true }` is for what may be wanted later: a few objects at a time with a rest between, and anything else asked for goes first.
- *
- * `{ fading: false }` leaves out the second material a thing wears while it dissolves into another copy (dissolve.js), `{ fading: 'only' }` builds
- * just those: a world is whole without them, and until they are there the change is made at once.
  *
  * `{ fresh: true }` leaves out what has been built for the same picture before and has not changed since.
  *
  * `{ borrow: true }`: `root` stands in another scene, and is lent to this one for the moment each build needs.
  *
- * `{ into: mirror }` builds for a mirror's picture (gpu/mirror.js), which is a third build.
+ * `{ into: mirror }` builds for a mirror's picture (gpu/mirror.js), which is a second build.
  *
  * ONE SLICE AT A TIME, ONE WARM-UP AT A TIME. Each `compileAsync` keeps up to 16 GPU pipelines compiling at once.
  * Started side by side (every slice of a world at once, plus the ship's shell and each crew body), a world had 18
@@ -844,7 +887,7 @@ function lightOf(scene) {
   return s;
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { background = false, slice = background ? 4 : SLICE, screen = false, hidden = false, priority = false, into = null, fading = true, fresh = false, borrow = false } = {}) {
+async function warmCompileNow(renderer, scene, camera, root, { background = false, slice = background ? 4 : SLICE, hidden = false, priority = false, into = null, fresh = false, borrow = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -876,90 +919,84 @@ async function warmCompileNow(renderer, scene, camera, root, { background = fals
   if (borrowed) giveBack();
   root.visible = rootWasVisible;
 
+  // What the ring cuts gets its cut before its shader (ring.js).
+  dressRinged(targets);
+
   // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
-  // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
+  // builds differ from the screen's: build those (gpu/post.js enterScenePass).
   renderer.getDrawingBufferSize?.(_warmSize);
-  const usePost = !screen && !into && Boolean(renderer.userData?.enterPostPass);
+  const usePost = !into && Boolean(renderer.userData?.enterPostPass);
   const picture = into?.target || (usePost ? 'pass' : 'screen'), light = lightOf(scene);
   let built = builtFor.get(renderer); if (!built) builtFor.set(renderer, built = new Map());
   if (!built.has(picture)) built.set(picture, new WeakMap());
   const was = built.get(picture);
   if (fresh) for (let i = targets.length - 1; i >= 0; i--) if (was.get(targets[i]) === wears(targets[i], light)) targets.splice(i, 1);
-  // What dissolves into another copy (dissolve.js) wears a second material for that moment: built after the rest.
-  // What comes in by its distance wears one too, all the time some of it is in the band: that is waited for like any other.
-  // (Water shows it whole: `undissolved`.)
-  const ringed = fading === 'only' || into ? [] : targets.filter(inRing), fades = fading ? targets.filter(o => o.userData.willFade) : [];
-  const groups = [fading === 'only' ? [] : targets, fades, ringed];
   // Read by tools/perf-load.mjs: what the wait for a world is spent on (`ms` is null while it is still being built).
   const t0 = _now(), log = ((renderer.userData ||= {}).warmLog ||= []);
-  const entry = { of: scene.name || root.name || 'scene', part: root === scene ? 'all' : root.name || 'part', build: into ? 'mirror' : usePost ? 'pass' : 'screen', objects: groups[0].length, fading: groups[1].length, done: 0, at: Math.round(t0), ms: null };
+  const entry = { of: scene.name || root.name || 'scene', part: root === scene ? 'all' : root.name || 'part', build: into ? 'mirror' : usePost ? 'pass' : 'screen', objects: targets.length, done: 0, at: Math.round(t0), ms: null };
   log.push(entry);
   if (log.length > 60) log.shift();
 
-  for (const group of groups) {
-    for (let i = 0; i < group.length; i += slice) {
-      if (scene.userData.takenDown) return;
-      let batch = group.slice(i, i + slice);
-      // A long background build may have been overtaken by one that was waited for.
-      if (fresh && group === groups[0]) { batch = batch.filter(o => was.get(o) !== wears(o, light)); if (!batch.length) continue; }
-      if (group === groups[0]) for (const o of batch) was.set(o, wears(o, light));
-      const keep = new Set();
-      for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
-      if (borrowed) lend();
-      const hiddenNow = [];
-      const culled = [];
-      const shownNow = [];
-      root.visible = true;
-      scene.traverse((o) => {
-        if (keep.has(o) || !isDrawn(o) || !o.visible) return;
-        o.visible = false;
-        hiddenNow.push(o);
-      });
-      // `hidden`: what is hidden now (a lead's item, a symptom, a part that shows later) is built as well, shown just
-      // for the projection, so it does not build in the frame it first appears.
-      if (hidden) for (const o of keep) if (!o.visible) { o.visible = true; shownNow.push(o); }
-      // A thing drawn from a list (trees, grass) may have nobody on its list yet: built as if it had one.
-      const empty = batch.filter(o => o.isInstancedMesh && o.count === 0);
-      for (const o of empty) o.count = 1;
-      for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
-      const undress = group === groups[0] ? null : group === ringed ? warmRinged(batch) : warmDressed(batch);
-      // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
-      const leavePass = (into ? into.enter(renderer) : usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
-      let done;
-      try {
-        renderer.userData.compileOpening = true;
-        done = renderer.compileAsync(scene, camera).catch(() => {});
-      } finally {
-        renderer.userData.compileOpening = false;
-        // Item 0 suspends inside getForRenderAsync while _precompilationState is still open; update its saved
-        // restore target after leavePass() so _finishPreCompile restores the screen instead of the pass.
-        const open = renderer._precompilationState;
-        leavePass();
-        if (open?._prev) {
-          open._prev = {
-            contextNode: renderer.contextNode,
-            mrt: renderer.getMRT(),
-            rt: renderer.getRenderTarget(),
-            face: renderer.getActiveCubeFace?.() ?? 0,
-            mip: renderer.getActiveMipmapLevel?.() ?? 0
-          };
-        }
-        for (const o of hiddenNow) o.visible = true;
-        for (const o of shownNow) o.visible = false;
-        for (const o of culled) o.frustumCulled = true;
-        for (const o of empty) o.count = 0;
-        undress?.();
-        root.visible = rootWasVisible;
-        if (borrowed) giveBack();
+  for (let i = 0; i < targets.length; i += slice) {
+    if (scene.userData.takenDown) return;
+    let batch = targets.slice(i, i + slice);
+    // A long background build may have been overtaken by one that was waited for.
+    if (fresh) { batch = batch.filter(o => was.get(o) !== wears(o, light)); if (!batch.length) continue; }
+    // (What was put away since the list was made is not built now, and is not to be taken for built.)
+    if (!hidden) { batch = batch.filter(o => { for (let a = o; a && a !== root; a = a.parent) if (!a.visible) return false; return true; }); if (!batch.length) continue; }
+    for (const o of batch) was.set(o, wears(o, light));
+    const keep = new Set();
+    for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
+    if (borrowed) lend();
+    const hiddenNow = [];
+    const culled = [];
+    const shownNow = [];
+    root.visible = true;
+    scene.traverse((o) => {
+      if (keep.has(o) || !isDrawn(o) || !o.visible) return;
+      o.visible = false;
+      hiddenNow.push(o);
+    });
+    // `hidden`: what is hidden now (a lead's item, a symptom, a part that shows later) is built as well, shown just
+    // for the projection, so it does not build in the frame it first appears.
+    if (hidden) for (const o of keep) if (!o.visible) { o.visible = true; shownNow.push(o); }
+    // A thing drawn from a list (trees, grass) may have nobody on its list yet: built as if it had one.
+    const empty = batch.filter(o => o.isInstancedMesh && o.count === 0);
+    for (const o of empty) o.count = 1;
+    for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
+    // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
+    const leavePass = (into ? into.enter(renderer) : usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
+    let done;
+    try {
+      renderer.userData.compileOpening = true;
+      done = renderer.compileAsync(scene, camera).catch(() => {});
+    } finally {
+      renderer.userData.compileOpening = false;
+      // Item 0 suspends inside getForRenderAsync while _precompilationState is still open; update its saved
+      // restore target after leavePass() so _finishPreCompile restores the screen instead of the pass.
+      const open = renderer._precompilationState;
+      leavePass();
+      if (open?._prev) {
+        open._prev = {
+          contextNode: renderer.contextNode,
+          mrt: renderer.getMRT(),
+          rt: renderer.getRenderTarget(),
+          face: renderer.getActiveCubeFace?.() ?? 0,
+          mip: renderer.getActiveMipmapLevel?.() ?? 0
+        };
       }
-      await done;
-      entry.done += batch.length;
-      // `screen` and `into` are the flight's picture and the water's: the walk's own is the pass, or the screen where there is no pass (WebGL 2, phones).
-      if (undress && group === fades && !screen && !into) for (const o of batch) o.userData.fadeBuilt = true;
-      stillAtIt();
-      if (!priority) await letPriorityPass(renderer, background);
-      if (i + slice < group.length) await new Promise(r => setTimeout(r, background ? BACKGROUND_REST_MS : 0));
+      for (const o of hiddenNow) o.visible = true;
+      for (const o of shownNow) o.visible = false;
+      for (const o of culled) o.frustumCulled = true;
+      for (const o of empty) o.count = 0;
+      root.visible = rootWasVisible;
+      if (borrowed) giveBack();
     }
+    await done;
+    entry.done += batch.length;
+    stillAtIt();
+    if (!priority) await letPriorityPass(renderer, background);
+    if (i + slice < targets.length) await new Promise(r => setTimeout(r, background ? BACKGROUND_REST_MS : 0));
   }
   entry.ms = Math.round(_now() - t0);
 }
