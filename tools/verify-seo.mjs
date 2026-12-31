@@ -8,7 +8,7 @@
  *      readers that run no scripts are the ones src/screens/landing.js draws;
  *   2. every playable unit has a page, and every page has one h1, its own title and description of a length a search result
  *      shows, and links and anchors that lead somewhere;
- *   3. every formula on them was drawn, and no question speaks of the game's places or of what "you saw";
+ *   3. every formula on them was drawn, no sentence ends in two full stops, and no question speaks of the game's places or of what "you saw";
  *   4. robots.txt lets crawlers in and names the sitemap, the sitemap lists every page, and one address is used throughout;
  *   5. the last build, if there is one, holds every page the sitemap lists, and the frame has not pulled the shared
  *      stylesheets out of the game's own (they would load after it and change how formulas look in the game).
@@ -51,7 +51,7 @@ function head(name, html, url) {
 /* ---- 1. the home page */
 const home = read('index.html'), app = one(home, /<main id="app"[^>]*>([\s\S]*?)<\/main>/), landing = read('src/screens/landing.js');
 head('index.html', home, '/');
-for (const [what, re] of [['h1', /<h1[^>]*>([^<]*)<\/h1>/], ['tagline', /landing-tagline">([^<]*)</], ['links', /<nav class="landing-links"[^>]*>([\s\S]*?)<\/nav>/]]) {
+for (const [what, re] of [['h1', /<h1[^>]*>([^<]*)<\/h1>/], ['tagline', /landing-tagline">([^<]*)</]]) {
   const a = one(app, re).replace(/\s+/g, ' '), b = one(landing, re).replace(/\s+/g, ' ');
   check(a && a === b, `the ${what} in index.html's #app ("${a}") is not what src/screens/landing.js draws ("${b}").`);
 }
@@ -74,6 +74,10 @@ for (const p of list) {
   for (const [, src] of p.body.matchAll(/<img [^>]*src="([^"]+)"/g)) check(existsSync(join(root, 'public', src)), `${p.url} shows ${src}, which is not in public/.`);
   for (const img of p.body.match(/<img [^>]*>/g) || []) check(/alt="[^"]+"/.test(img) && /width=/.test(img) && /height=/.test(img), `${p.url} has a picture with no alt text or size.`);
   check(!/katex-error|undefined|\[object|NaN/.test(p.body), `${p.url} has a formula or a value that did not come out.`);
+  // Checked line by line: the end of one paragraph and the start of the next are not one sentence.
+  const lines = unescaped(p.body.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<\/(?:p|li|dd|dt|h\d|summary|figcaption)>/g, '\n').replace(/<[^>]+>/g, ''));
+  const doubled = lines.match(/[^\n]{0,40}(?:(?<!\.)\.\.(?!\.)|[?!:;,]\.|\.[,;:]|,,|;;)/g) || [];
+  check(!doubled.length, `${p.url} doubles its punctuation in ${doubled.length} place(s), such as "${doubled[0]}".`);
   check(!/\\(?:ce|frac|text|times|smiles)\b|\$/.test(text), `${p.url} shows raw LaTeX: "${/.{0,40}(?:\\(?:ce|frac|text|times|smiles)\b|\$).{0,40}/.exec(text)?.[0]}".`);
 }
 const GAME = /\b(you (?:saw|copied|built|found|measured|made|just|did|worked|learned|watched)|bench|foundry|harbou?r|pylon|beacon|the Fifth|marsh|sluice|manifold|rig|definition used here|choice [a-h]|option [a-h])\b/i;

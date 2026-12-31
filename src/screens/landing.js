@@ -6,8 +6,7 @@
  * "Signal's weak out here. If you can read this, the Avalon's still hiring."
  * Two switches: Sign On (#/register) and Try a Pylon (#/demo).
  *
- * The links under them lead to the plain pages (build/pages.mjs). index.html holds the same title, tagline and links
- * for readers that run no scripts: change both together (`verify:seo`).
+ * index.html holds the same title and tagline for readers that run no scripts: change both together (`verify:seo`).
  */
 
 import { session } from '../session.js';
@@ -55,11 +54,6 @@ export function renderLanding(container) {
             </a>
           </div>
         `}
-
-        <nav class="landing-links" aria-label="More">
-          <a href="/topics">Chemistry Topics</a>
-          <a href="/about">About</a>
-        </nav>
 
       </div>
     </div>

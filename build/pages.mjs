@@ -35,6 +35,8 @@ function math(text) {
   if (i !== names.length) throw new Error(`pages.mjs: ${names.length} formulas but ${i} drawn in "${text}"`);
   return html;
 }
+/** Some glossaries write a definition as a sentence, others as a phrase with no full stop. */
+const sentence = s => (/[.!?]$/.test(s.trim()) ? cap(s.trim()) : `${cap(s.trim())}.`);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The options in a fixed order of their own: in the bank the right one is often first, and the game shuffles them. */
@@ -85,7 +87,7 @@ function topicPage(t, prev, next) {
 <figure class="pg-picture"><img src="${t.image}" width="1280" height="720" loading="lazy" alt="${esc(`${t.world.world}, the place in Avalon where ${t.name.toLowerCase()} is taught`)}"><figcaption>${esc(t.world.world)}, where you learn this in <a href="/">Avalon</a>, a video game to teach chemistry.</figcaption></figure>
 ${t.sections.map(s => `<section id="${s.id}">
 <h2>${math(s.title)}</h2>
-${s.terms.length ? `<dl class="pg-terms">${s.terms.map(x => `<dt>${math(cap(x.term))}</dt><dd>${math(cap(x.gloss))}.</dd>`).join('\n')}</dl>` : ''}
+${s.terms.length ? `<dl class="pg-terms">${s.terms.map(x => `<dt>${math(cap(x.term))}</dt><dd>${math(sentence(x.gloss))}</dd>`).join('\n')}</dl>` : ''}
 ${s.questions.length ? `<h3>Practice</h3>\n<ul class="pg-questions">${s.questions.map(questionHtml).join('\n')}</ul>` : ''}
 </section>`).join('\n')}
 <nav class="pg-next" aria-label="Other topics">${prev ? `<a href="${prev.url}">Previous: ${esc(prev.name)}</a>` : ''}${next ? `<a href="${next.url}">Next: ${esc(next.name)}</a>` : ''}</nav>`;
