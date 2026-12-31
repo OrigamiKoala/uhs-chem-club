@@ -61,6 +61,7 @@ import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
+import { labMaterials } from './labware.js';
 import { attachCrew } from './npc/attach.js';
 import { buildWorks, fitRoom, workMaterials, REACH, FINE_ORDER } from './verdigris/works/index.js';
 import { comesAt, standAt, standWhole } from './ring.js';
@@ -222,6 +223,10 @@ export class VerdigrisWorld {
     M.cork = wear('sacking', { scale: 0.4 }, { color: like(0x8f6d48, 'sacking') });
     M.steelBright = std({ color: 0xb4b6b4, roughness: 0.35, metalness: 0.9 });
     M.glassDark = std({ color: 0x0f1214, roughness: 0.08, metalness: 0.2 });
+    // Coloured water: each vessel's own colour is in its vertices. Seen through in glass; in a tank only its surface shows.
+    M.dye = std({ color: 0xffffff, roughness: 0.05, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false });
+    M.dyeTank = std({ color: 0xffffff, roughness: 0.05, vertexColors: true });
+    M.leadSheet = metal('iron', like(0x4d5156, 'iron'), { scale: 0.9, rough: [0.8, 0.2] }, 0.5);
     // THE ONE CLEAN THING in a weathered fort: the cased instrument keeps its own bright paint and bare metal.
     M.case = metal('paint', like(0xcdcdbd, 'paint'), { scale: 1.6, bump: 0.5, rough: [0.7, 0], mixing: 0 }, 0.05);
     M.caseDark = std({ color: 0x23282a, roughness: 0.5, metalness: 0.4 });
@@ -241,7 +246,9 @@ export class VerdigrisWorld {
     setBehind(M.stoneG); setBehind(M.brick, 2); // dressed corners and lintels are flush with the walls
     for (const m of [M.stoneG, M.saltedG, M.copingG, M.capG, M.earth, M.timberG, M.plank]) m.shadowSide = THREE.FrontSide;
 
-    for (const m of new Set(Object.values(M))) this.own(m);
+    // The laboratory glass, china and metal of the two benches' work tables (`labware.js`).
+    this.lab = labMaterials();
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) this.own(m);
     this.M = M;
     this.lanternMat = M.lantern;
   }

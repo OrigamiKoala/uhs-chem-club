@@ -25,3 +25,9 @@ reg('fx_cellsupply', Q6, 0); reg('pc_cellsupplypack', Q6, 4); reg('pc_cellsupply
 // Close-ups beside the benches (kits/cell-close.js)
 reg('fx_cellface', Q2, 1); reg('fx_cellmno4', Q2, 5); reg('fx_cellcharge', Q3, 4);
 reg('fx_cellpair', Q3, 5); reg('fx_cellladder', Q4, 4);
+// The two olympiad benches: the table as it stands, and only the dials that read something. No answer is typed, placed or set here.
+const Q9 = () => import('../../quests/unit10/q9-ladder.js');
+const Q10 = () => import('../../quests/unit10/q10-meter.js');
+const LOOK = { keep: () => false }, READ = { keep: a => Boolean(a.setDial) };
+reg('fx_ldladder', Q9, 0, LOOK); reg('fx_ldthree', Q9, 2, LOOK); reg('fx_ldstates', Q9, 4, LOOK); reg('fx_ldwater', Q9, 5, LOOK); reg('fx_ldmap', Q9, 6, READ); reg('fx_ldpile', Q9, 7, LOOK);
+reg('fx_mtcell', Q10, 0, LOOK); reg('fx_mtgold', Q10, 3, LOOK); reg('fx_mtcerium', Q10, 4, READ); reg('fx_mtheat', Q10, 5, READ); reg('fx_lineplot', Q10, 6, READ);

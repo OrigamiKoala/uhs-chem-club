@@ -19,7 +19,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { ROOMS, DECK, WATER, WW, EDGE, DOOR, FORT, CURTAIN_T, CURTAIN_TOP, VAULT_T, fbm, reediness, fortDistance } from './fort-plan.js';
+import { ROOMS, DECK, WATER, WW, EDGE, DOOR, FORT, CURTAIN_T, CURTAIN_TOP, VAULT_T, CLOISTER_SPRING, JACK, fbm, reediness, fortDistance } from './fort-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { makeRng, hashStr } from '../materials/pbr-kit.js';
 import { PIECES } from './pictures.js';
@@ -1008,7 +1008,7 @@ function buildCistern(plan, put, s, r) {
   put('stone', span(v.minX - (s.twin ? 0 : t), v.maxX + t, L - 0.6, L - 0.2, v.minZ - t, v.maxZ + t));
   roomRoof(put, r);
   // The vault's back filled to the bank: a slab over the room under the earth.
-  const crown = L + r.top + (r.shell === 'pillars' || r.shell === 'coffered' ? 0.35 : r.shell === 'arches' ? 0.5 : 0.1);
+  const crown = L + r.top + ({ pillars: 0.35, coffered: 0.35, arches: 0.5, cloister: 0.3, jack: 0.35 }[r.shell] ?? 0.1);
   put('stone', span(v.minX - 0.01, v.maxX + 0.01, crown + VAULT_T * 0.5, top - 0.5, v.minZ - 0.01, v.maxZ + 0.01));
   // The stair: its two side walls and the far wall, the vaulted roof stepping down with it, its floor in steps.
   const st = plan.byId.get(s.stair), q = st.rect, f = st.floor;
@@ -1169,6 +1169,29 @@ function buildGatehouse(plan, put, s, r, BASE) {
  * A room's roof, by its `shell` (see `fort-plan.js`): the voussoirs, beams, corbels or arches that make its ceiling.
  * Walls are drawn by the room's structure; this is what spans between them.
  */
+/** How high a cloister vault stands over its springing at `t` of the way out from its middle to its walls: an ellipse's quarter. */
+export const cloisterArc = (t, rise) => rise * Math.sqrt(Math.max(0, 1 - Math.min(1, t) ** 2));
+
+/** One face of a cloister vault: from the wall on the (ux, uz) side to the crown, `n` courses, its width narrowing to nothing. */
+function cloisterFace(mx, mz, w, d, ux, uz, y, n) {
+  const pos = [], idx = [], m = 10;
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+    // The courses are set closer near the wall, where the curve is steepest.
+    const t = Math.cos(i / n * Math.PI / 2), s = (j / m * 2 - 1) * t;
+    pos.push(mx + (ux ? ux * t : s) * w, y(t), mz + (uz ? uz * t : s) * d);
+  }
+  const at = (i, j) => i * (m + 1) + j, flip = ux - uz > 0;
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+    const [a, b, c, e] = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)];
+    if (flip) idx.push(a, b, c, a, c, e); else idx.push(a, c, b, a, e, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 function roomRoof(put, r) {
   const v = r.vol.rect, L = r.level, top = L + r.top;
   const mx = (v.minX + v.maxX) / 2, mz = (v.minZ + v.maxZ) / 2;
@@ -1267,6 +1290,42 @@ function roomRoof(put, r) {
       }), th));
     }
     put('stone', span(v.minX, v.maxX, top + 0.4, top + 0.8, v.minZ, v.maxZ));
+    return;
+  }
+  if (r.shell === 'cloister') {
+    // A cloister vault: each wall's face of brick curves up and in to the crown; stone ribs lie on the four hips where two faces meet.
+    const w = (v.maxX - v.minX) / 2, d = (v.maxZ - v.minZ) / 2, rise = r.top - CLOISTER_SPRING, n = 12;
+    const y = t => L + CLOISTER_SPRING + cloisterArc(t, rise);
+    for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put('brick', cloisterFace(mx, mz, w, d, ux, uz, y, n));
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let i = 0; i < n; i++) {
+      // A rib stone from one ring of the vault to the next, along the hip.
+      const t0 = 1 - i / n, t1 = 1 - (i + 1) / n, a = [sx * w * t0, y(t0), sz * d * t0], b = [sx * w * t1, y(t1), sz * d * t1];
+      const run = Math.hypot(b[0] - a[0], b[2] - a[2]), len = Math.hypot(run, b[1] - a[1]);
+      const geo = block(0.26, 0.24, len + 0.03, 0, 0, 0, 1.2);
+      geo.rotateX(-Math.atan2(b[1] - a[1], run));
+      geo.rotateY(Math.atan2(b[0] - a[0], b[2] - a[2]));
+      geo.translate(mx + (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.02, mz + (a[2] + b[2]) / 2);
+      put('coping', geo);
+    }
+    // The boss at the crown, and the string course the vault springs from.
+    put('coping', new THREE.CylinderGeometry(0.42, 0.3, 0.3, 24).translate(mx, top + 0.04, mz));
+    put('coping', new THREE.CylinderGeometry(0.2, 0.09, 0.14, 24).translate(mx, top - 0.17, mz));
+    const sy = L + CLOISTER_SPRING;
+    for (const [x0, x1, z0, z1] of [[v.minX, v.maxX, v.minZ, v.minZ + 0.12], [v.minX, v.maxX, v.maxZ - 0.12, v.maxZ], [v.minX, v.minX + 0.12, v.minZ + 0.12, v.maxZ - 0.12], [v.maxX - 0.12, v.maxX, v.minZ + 0.12, v.maxZ - 0.12]]) put('coping', span(x0, x1, sy - 0.16, sy, z0, z1, 1.2));
+    return;
+  }
+  if (r.shell === 'jack') {
+    // Jack arches: iron joists across the room, a flat brick arch sprung between each pair from their lower flanges, two girders under all.
+    const [a0, a1, c0, c1] = depthX ? [v.minX, v.maxX, v.minZ, v.maxZ] : [v.minZ, v.maxZ, v.minX, v.maxX], n = Math.round((a1 - a0) / JACK.pitch), step = (a1 - a0) / n, cm = (c0 + c1) / 2;
+    const bar = (p0, p1, y0, y1, q0, q1) => put('iron', depthX ? span(p0, p1, y0, y1, q0, q1, 1) : span(q0, q1, y0, y1, p0, p1, 1));   // (along the room, up, across it)
+    const y = top - JACK.rise, y1 = y - 0.03, y0 = y1 - JACK.deep;
+    for (let i = 0; i < n; i++) barrel(put, 'brick', !depthX, c0, c1, a0 + step * i, a0 + step * (i + 1), y, top, 0.23, 10);
+    for (let i = 1; i < n; i++) { const a = a0 + step * i; bar(a - 0.09, a + 0.09, y - 0.03, y + 0.005, c0, c1); bar(a - 0.012, a + 0.012, y, y + 0.24, c0, c1); }
+    for (const s of [-1, 1]) {
+      const c = cm + s * JACK.girder;
+      bar(a0, a1, y1 - 0.035, y1, c - 0.11, c + 0.11); bar(a0, a1, y0, y0 + 0.035, c - 0.11, c + 0.11); bar(a0, a1, y0, y1, c - 0.015, c + 0.015);
+      for (let i = 0; i <= n * 2; i++) { const a = Math.min(a1 - 0.02, Math.max(a0 + 0.02, a0 + step * i / 2)); bar(a - 0.012, a + 0.012, y0 + 0.03, y1 - 0.03, c - 0.1, c + 0.1); }
+    }
     return;
   }
   if (r.shell === 'arches') {

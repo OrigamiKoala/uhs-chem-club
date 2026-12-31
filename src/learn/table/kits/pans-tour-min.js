@@ -145,6 +145,10 @@ demo('fx_gvessel', 'q9-slope', 1, { max: 1 });
 demo('fx_bulbs', 'q9-slope', 3, { max: 1 });
 demo('fx_lineplot', 'q9-slope', 5, { max: 1 });
 demo('fx_kiln', 'q9-slope', 7, { max: 1 });
+// The two olympiad benches: the table as it stands, and only the dials that read something. No answer is typed or placed here.
+const look = (key, file, index) => demo(key, file, index, { keep: () => false }), read = (key, file, index) => demo(key, file, index, { keep: a => Boolean(a.setDial) });
+look('fx_kpflask', 'q10-pressure', 1); read('fx_kpwalls', 'q10-pressure', 3); read('fx_kpsolid', 'q10-pressure', 6); look('fx_kpsum', 'q10-pressure', 7);
+look('fx_slsalt', 'q11-select', 0); read('fx_sldrip', 'q11-select', 2); look('fx_slswap', 'q11-select', 3); look('fx_slligand', 'q11-select', 4); look('fx_slleast', 'q11-select', 7);
 demo('fx_meet', 'q2-k', 2, { max: 1 });
 demo('fx_swap', 'q5-ice', 0, { max: 1 });
 demo('fx_hill', 'q6-lean', 4, { max: 2 });

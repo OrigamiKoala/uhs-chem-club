@@ -55,7 +55,7 @@ export const TERRACE_Z = 128;
 export const SHELF = { minX: 62, maxX: 95, minZ: -24, maxZ: 44 };
 export const FLOOR4 = { minX: -65, maxX: -44, minZ: -36.8, maxZ: 40 };
 /** Where the dikes of terraces 1 to 3 end at the north (they all end at z 40 at the south, past the stair). */
-const DIKE_N = { 1: -10, 2: -22, 3: -10 };
+const DIKE_N = { 1: -27, 2: -22, 3: -27 };
 
 export const SPAWN = [70, LEVEL[0] + 1.6, 30];
 export const SPAWN_LOOK = [58, LEVEL[0] + 1.2, 36.2];
@@ -76,8 +76,11 @@ export const PLATE_FROM_BACK = 3.0;
  *   steel    a flat roof on rolled steel beams               joists   timber joists on two timber girders
  *   jack     brick jack arches between steel beams           shaft    a slab roof with a square shaft open to the sky
  *   groin    two barrel vaults crossed, stone ribs where they meet
+ *   sail     one shallow brick dome over the whole room, cut off square by the walls
+ *   ribs     stone flags laid flat over four cross arches
  *   gable    a weir house: walls up through the pans, a gabled timber roof
  *   mono     a weir house: walls up through the pans, a monopitch roof rising to the back
+ * (Rooms 10 and 11 share their z, and each its depth with a neighbour: every new line costs the ground a row of vertices.)
  * `top` is the clear height over the floor at the plate (the crown of a vault, the underside of a flat roof, the eaves
  * of a house); `ridge` the highest a house's roof reaches; `sky` how much of the sky's fill the cover mask leaves.
  */
@@ -90,8 +93,15 @@ export const ROOMS = [
   { id: 'room-6', site: 'site-6', wall: 3, z: [-6, 9], depth: 13.6, shell: 'shaft', top: 4.6, sky: 0.3, shaft: { back: 1.0, size: 2.4, side: 4.6 } },
   { id: 'room-7', site: 'site-7', wall: 4, z: [5, 18.6], depth: 12.2, shell: 'vaultZ', top: 4.7, sky: 0.3 },
   { id: 'room-8', site: 'site-8', wall: 4, z: [-20, -7.2], depth: 11.8, shell: 'jack', top: 4.5, sky: 0.3 },
-  { id: 'room-9', site: 'site-9', wall: 4, z: [-40, -27.4], depth: 11.2, shell: 'groin', top: 4.7, sky: 0.3 }
+  { id: 'room-9', site: 'site-9', wall: 4, z: [-40, -27.4], depth: 11.2, shell: 'groin', top: 4.7, sky: 0.3 },
+  { id: 'room-10', site: 'site-10', wall: 1, z: [-25.0, -13.4], depth: 11.4, shell: 'sail', top: 4.72, sky: 0.3 },
+  { id: 'room-11', site: 'site-11', wall: 3, z: [-25.0, -13.4], depth: 13.6, shell: 'ribs', top: 4.7, sky: 0.3 }
 ];
+
+/** The cross arches of a `ribs` room: where each stands (world x), and the circle its underside is cut to (heights over the floor). */
+export const RIB_SPRING = 3.3;
+export const ribsOf = r => [1, 2, 3, 4].map(i => FACE[r.wall] + WALL_T + r.depth * (i - 0.5) / 4);
+export function ribArch(r) { const half = (r.z[1] - r.z[0]) / 2, rise = r.top - 0.34 - RIB_SPRING, R = (half * half + rise * rise) / (2 * rise); return { R, cy: RIB_SPRING + rise - R, a0: Math.asin(half / R) }; }
 
 /** The roof's thickness over a room under the pans: its top is the pans' floor. */
 export const ROOF_T = 0.4;
@@ -197,7 +207,7 @@ export const pumpPier = p => ({ minX: p.x - 2.0, maxX: p.x + 5.6, minZ: p.z - 1.
  * They keep clear of the rooms' roofs, the aqueduct (z -50) and the incline (z 48 to 56).
  */
 export const MILLS = [
-  { terrace: 0, x: 54.2, z: -20.5, s: 1.12 },
+  { terrace: 0, x: 54.2, z: -36, s: 1.12 },
   { terrace: 1, x: 24, z: -34, s: 1.0 },
   { terrace: 3, x: -27.4, z: -35, s: 0.95 },
   { terrace: 1, x: 24.5, z: 75, s: 1.1 },
@@ -365,8 +375,11 @@ export function makeTerracePlan() {
    */
   function coverSpec() {
     const boxes = [];
+    // (the four rooms added last each take their passage into their own box: the mask holds twenty)
+    const joined = new Set([8, 9, 10, 11].flatMap(n => [`room-${n}`, `door-${n}`]));
     for (const v of roofed) {
-      const r = v.rect;
+      if (v.kind === 'passage' && joined.has(v.id)) continue;
+      const r = joined.has(v.id) ? { ...v.rect, minX: FACE[v.room.wall] + 0.1 } : v.rect;
       const sky = v.kind === 'room' ? v.room.sky : DOOR_SKY;
       const lo = v.floor.y0;
       // A weir house stands out among the pans: a box up to its RIDGE reached out through both slopes and drew the outside

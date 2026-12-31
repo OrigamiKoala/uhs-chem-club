@@ -85,7 +85,7 @@ export const TOPICS = {
     questions: [
       'q1-both#b2', 'q1-both#b1', 'q2-k#b1', 'q2-k#b2', 'q3-q#b1', 'q3-q#b2',
       'q4-properties#b2', 'q4-properties#b1', 'q5-ice#b2', 'q5-ice#b1', 'q6-lean#b1', 'q7-dissolve#b1', 'q7-dissolve#b2',
-      'q8-free#b1', 'q8-free#b2', 'q9-slope#b1'
+      'q8-free#b1', 'q8-free#b2', 'q9-slope#b1', 'q10-pressure#b1', 'q11-select#b1'
     ]
   },
   unit09: {
@@ -95,7 +95,7 @@ export const TOPICS = {
     questions: [
       'q1-handover#b1', 'q1-handover#b2', 'q2-scale#b2', 'q3-weak#e1', 'q3-weak#b1', 'q4-structure#e1',
       'q4-structure#b1', 'q5-salts#b2', 'q5-salts#e1', 'q9-titrate#b2', 'q9-titrate#b1', 'q6-titrate#b1',
-      'q6-titrate#e1', 'q7-buffer#e2', 'q7-buffer#b1', 'q8-capacity#b2', 'q8-capacity#e1'
+      'q6-titrate#e1', 'q7-buffer#e2', 'q7-buffer#b1', 'q8-capacity#b2', 'q8-capacity#e1', 'q10-polyprotic#b1', 'q11-solids#b1'
     ]
   },
   unit10: {
@@ -104,7 +104,7 @@ export const TOPICS = {
     description: "Oxidation and reduction, galvanic cells, cell potential, the Nernst equation and electrolysis: definitions and practice problems with explained answers.",
     questions: [
       'q1-halves#b1', 'q1-halves#e1', 'q2-activity#b2', 'q2-activity#e1', 'q3-galvanic#b2', 'q3-galvanic#b1',
-      'q4-potential#e2', 'q4-potential#e1', 'q5-load#e1', 'q5-load#b1', 'q6-electrolysis#e1', 'q6-electrolysis#b2'
+      'q4-potential#e2', 'q4-potential#e1', 'q5-load#e1', 'q5-load#b1', 'q6-electrolysis#e1', 'q6-electrolysis#b2', 'q9-ladder#b1', 'q10-meter#b1'
     ]
   },
   unit11: {

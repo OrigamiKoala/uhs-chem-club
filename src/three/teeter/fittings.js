@@ -213,6 +213,108 @@ export const FITTINGS = {
     h.solid(bx + 0.05, z0 + 1.3, 1.25, 1.36);
     barrel(A, X - 0.35, 0, 1.0); barrel(A, X - 1.05, 0, 0.9); barrel(A, X - 0.55, 0, 1.75); h.solid(X - 0.65, 1.3, 0.75, 0.85);
     for (const [x, z] of [[X - 0.35, 1.0], [X - 1.05, 0.9]]) saltHeap(A, x, 0.76, z, 0.23, Math.round(x * 97), { h: 0.13, seg: 14, key: 'lime' });
+  },
+  /* 10. The receiver that gained pressure overnight, and its gas in two glass cylinders: one with a fixed lid, one with a weighted piston. */
+  'site-10'(h, A) {
+    const { x0: L, x1: X, z0 } = h.room;
+    // THE RECEIVER, left: three rolled plates riveted into a drum with dished ends, lying on two masonry saddles, its valve chained shut.
+    const rx = L + 1.18, ry = 1.42, R = 0.92, za = -1.55, zb = 3.55, turned = (g, x, y, z) => { g.rotateX(Math.PI / 2); g.translate(x, y, z); return g; };
+    const drum = seg => { const g = new THREE.LatheGeometry([[0.02, -0.36], [0.4, -0.31], [0.72, -0.17], [0.88, 0.0], [R, 0.12], [R, zb - za - 0.12], [0.88, zb - za], [0.72, zb - za + 0.17], [0.4, zb - za + 0.31], [0.02, zb - za + 0.36]].map(p => new THREE.Vector2(...p)), seg); return turned(g, rx, ry, za); };
+    A.geo('redLead', drum(64), null, { plain: () => drum(24) });
+    for (const z of [za + 0.14, za + 1.72, za + 3.38, zb - 0.14]) {
+      A.cyl('redLead', R + 0.012, R + 0.012, 0.16, 64, [rx, ry, z], { rot: [Math.PI / 2, 0, 0], bevel: 0.006, solid: false });
+      for (const dz of [-0.045, 0.045]) for (let k = 0; k < 44; k++) { const a = (k + (dz > 0 ? 0.5 : 0)) / 44 * TAU, g = new THREE.SphereGeometry(0.019, 7, 4, 0, TAU, 0, Math.PI / 2); g.rotateZ(a - Math.PI / 2); g.translate(rx + Math.cos(a) * (R + 0.017), ry + Math.sin(a) * (R + 0.017), z + dz); A.geo('redLead', g, null, { solid: false, plain: null }); }
+    }
+    for (const z of [za + 0.9, zb - 0.9]) { A.span('masonry', rx - 0.98, rx + 0.98, 0, 0.62, z - 0.24, z + 0.24, { c: 0.025 }); for (const s of [-1, 1]) A.slab('masonry', [[0.98, 0.62], [0.98, 1.16], [0.88, 1.16], [0.76, 0.9], [0.55, 0.69], [0.2, 0.62]].map(([a, b]) => [s * a, b]), 0.48, [rx, 0, z]); A.cyl('castIron', R + 0.02, R + 0.02, 0.09, 48, [rx, ry, z], { rot: [Math.PI / 2, 0, 0], solid: false }); }
+    // Its manhole in the near end, bolted; the safety valve and its weighted lever on top.
+    A.cyl('castIron', 0.3, 0.3, 0.08, 36, [rx, ry, zb + 0.33], { rot: [Math.PI / 2, 0, 0], bevel: 0.014 }); A.cyl('redLead', 0.23, 0.25, 0.06, 36, [rx, ry, zb + 0.39], { rot: [Math.PI / 2, 0, 0], bevel: 0.016 });
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; A.cyl('steel', 0.018, 0.018, 0.035, 6, [rx + Math.cos(a) * 0.265, ry + Math.sin(a) * 0.265, zb + 0.385], { rot: [Math.PI / 2, 0, 0], solid: false }); }
+    A.lathe('castIron', [[0.02, 0], [0.13, 0], [0.13, 0.05], [0.07, 0.07], [0.07, 0.2], [0.11, 0.22], [0.11, 0.27], [0.03, 0.3], [0.03, 0.36]], 24, [rx, ry + R - 0.01, 0.4]); A.beam('steel', [rx, ry + R + 0.33, 0.28], [rx, ry + R + 0.37, 1.32], [0.035, 0.05], { c: 0.006 }); A.lathe('castIron', [[0.02, -0.1], [0.1, -0.09], [0.12, -0.04], [0.12, 0.05], [0.09, 0.09], [0.02, 0.1]], 22, [rx, ry + R + 0.24, 1.2]); A.rod('steel', [rx, ry + R + 0.3, 1.2], [rx, ry + R + 0.4, 1.2], 0.012, 8);
+    // The outlet: a flanged pipe off the crown, a globe valve with its wheel chained, the line along the wall to the cylinders.
+    A.lathe('castIron', [[0.02, 0], [0.12, 0], [0.12, 0.04], [0.055, 0.06], [0.055, 0.2], [0.095, 0.24], [0.115, 0.31], [0.095, 0.38], [0.05, 0.42], [0.05, 0.5]], 26, [rx, ry + R - 0.01, -0.85]);
+    A.rod('steel', [rx + 0.08, ry + R + 0.3, -0.85], [rx + 0.34, ry + R + 0.3, -0.85], 0.014, 8); { const g = new THREE.TorusGeometry(0.12, 0.014, 8, 28); g.rotateY(Math.PI / 2); g.translate(rx + 0.33, ry + R + 0.3, -0.85); A.geo('paintRed', g); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; A.rod('paintRed', [rx + 0.33, ry + R + 0.3, -0.85], [rx + 0.33, ry + R + 0.3 + Math.sin(a) * 0.115, -0.85 + Math.cos(a) * 0.115], 0.009, 6, { solid: false }); } }
+    for (let k = 0; k < 11; k++) { const g = new THREE.TorusGeometry(0.02, 0.0045, 5, 12); g.scale(0.7, 1, 1); if (k % 2) g.rotateY(Math.PI / 2); g.translate(rx + 0.335, ry + R + 0.19 - k * 0.029, -0.85); A.geo('steel', g, null, { solid: false }); } A.box('brass', [0.05, 0.055, 0.022], [rx + 0.335, ry + R - 0.15, -0.85], { c: 0.006 }); { const g = new THREE.TorusGeometry(0.016, 0.005, 6, 14, Math.PI); g.translate(rx + 0.335, ry + R - 0.122, -0.85); A.geo('steel', g); }
+    const py = ry + R + 0.49, pz = z0 + 0.12, line = [[rx, py - 0.02, -0.85], [rx, py + 0.14, -0.85], [rx, py + 0.2, -0.95], [rx, py + 0.2, pz], [rx + 0.12, py + 0.2, pz], [-2.72, py + 0.2, pz], [-2.72, 2.62, pz], [0.92, 2.62, pz]];
+    for (let i = 0; i < line.length - 1; i++) { A.rod('copper', line[i], line[i + 1], 0.024, 12); const g = new THREE.SphereGeometry(0.0245, 10, 8); g.translate(...line[i + 1]); A.geo('copper', g, null, { solid: false }); }
+    // Its gauge, on a siphon off the near end: a dial a hand and a half across whose needle has crept past where it was chalked.
+    A.rod('brass', [rx + 0.52, ry + 0.62, zb + 0.16], [rx + 0.52, ry + 1.0, zb + 0.2], 0.014, 10); A.at(rx + 0.52, ry + 1.16, zb + 0.14, 0, () => dial(A, 0, 0, 0, 0.2));
+    const needle = mover(h, 'receiver-needle', B => { B.box('castIron', [0.014, 0.17, 0.008], [0, 0.055, 0]); B.cyl('brass', 0.02, 0.02, 0.014, 14, [0, 0, 0.004], { rot: [Math.PI / 2, 0, 0] }); }, [rx + 0.52, ry + 1.16, zb + 0.14 + 0.128]);
+    h.movers.push({ update(t) { needle.rotation.z = 0.35 - 0.9 * (0.5 - 0.5 * Math.cos(Math.min(t, 90) / 90 * Math.PI)) + 0.006 * Math.sin(t * 3.1); } });
+    h.solid(rx, (za + zb) / 2, 1.06, (zb - za) / 2 + 0.42);
+    // THE TWO CYLINDERS on the back wall, over the plate: the same gas under a bolted lid and under a piston with two iron weights on it.
+    A.span('timberDark', -2.5, 2.5, 2.42, 2.52, z0 + 0.02, z0 + 0.66, { c: 0.012 }); for (const x of [-2.2, 0, 2.2]) { A.beam('castIron', [x, 1.94, z0 + 0.05], [x, 2.41, z0 + 0.4], [0.05, 0.07], { c: 0.008 }); A.span('castIron', x - 0.03, x + 0.03, 1.84, 2.42, z0 + 0.02, z0 + 0.07, { c: 0.006 }); }
+    A.span('timberDark', -2.4, 2.4, 2.52, 3.86, z0 + 0.02, z0 + 0.06, { c: 0.008 });
+    for (const [x, piston] of [[-1.25, false], [1.25, true]]) {
+      const z = z0 + 0.38, y = 2.52, r = 0.23, H = 1.14, lid = piston ? 0.8 : 0.6;
+      A.lathe('castIron', [[0.02, 0], [0.31, 0], [0.31, 0.035], [0.27, 0.05], [0.27, 0.075], [0.02, 0.08]], 44, [x, y, z]); A.lathe('brass', [[0.232, 0.08], [0.25, 0.08], [0.25, 0.115], [0.232, 0.115]], 44, [x, y, z], { solid: false });
+      A.lathe('glass', [[r, 0.08], [r + 0.009, 0.08], [r + 0.009, H], [r + 0.013, H + 0.004], [r + 0.009, H + 0.012], [r, H + 0.008]], 48, [x, y, z], { solid: false });
+      for (let k = 0; k <= 10; k++) A.box('paint2', [k % 4 ? 0.035 : 0.065, 0.004, 0.003], [x + 0.03, y + 0.16 + k * 0.085, z + r + 0.011], { solid: false });
+      if (!piston) { A.lathe('castIron', [[0.02, 0], [0.224, 0], [0.224, 0.04], [0.02, 0.045]], 44, [x, y + lid, z]); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.52, p = [x + Math.cos(a) * 0.29, z + Math.sin(a) * 0.29]; A.rod('steel', [p[0], y + 0.03, p[1]], [p[0], y + H + 0.1, p[1]], 0.011, 10); A.cyl('steel', 0.022, 0.022, 0.022, 6, [p[0], y + H + 0.075, p[1]], { solid: false }); } A.lathe('castIron', [[0.02, 0], [0.32, 0], [0.32, 0.03], [0.02, 0.05]], 44, [x, y + H + 0.012, z]); A.rod('steel', [x, y + lid + 0.04, z], [x, y + H + 0.02, z], 0.05, 18); }
+      A.rod('copper', [x - 0.33, 2.62, pz], [x - 0.33, 2.62, z - 0.08], 0.013, 10); A.rod('copper', [x - 0.33, 2.62, z - 0.08], [x - 0.2, 2.62, z - 0.05], 0.013, 10); A.cyl('brass', 0.032, 0.032, 0.05, 6, [x - 0.33, 2.62, pz + 0.12], { rot: [Math.PI / 2, 0, 0] }); A.box('brass', [0.09, 0.012, 0.018], [x - 0.33, 2.66, pz + 0.12], { c: 0.004 });
+      A.at(x + 0.62, 3.2, z0 + 0.06, 0, () => dial(A, 0, 0, 0, 0.17, piston ? -0.7 : 0.55)); A.rod('copper', [x + 0.62, 3.04, z0 + 0.1], [x + 0.62, 2.6, z0 + 0.1], 0.01, 8); A.rod('copper', [x + 0.62, 2.6, z0 + 0.1], [x + 0.2, 2.6, z - 0.06], 0.01, 8);
+    }
+    const lift = mover(h, 'gas-piston', B => {
+      B.lathe('castIron', [[0.02, 0], [0.226, 0], [0.226, 0.014], [0.219, 0.017], [0.219, 0.029], [0.226, 0.032], [0.226, 0.05], [0.02, 0.055]], 44, [0, 0, 0]); B.lathe('rubber', [[0.219, 0.017], [0.2275, 0.019], [0.2275, 0.027], [0.219, 0.029]], 44, [0, 0, 0]); B.rod('steel', [0, 0.05, 0], [0, 0.42, 0], 0.017, 16);
+      for (const [y, r] of [[0.24, 0.17], [0.325, 0.15]]) B.lathe('castIron', [[0.02, 0], [r, 0], [r + 0.006, 0.01], [r + 0.006, 0.07], [r, 0.08], [0.02, 0.08]], 34, [0, y, 0]); B.cyl('brass', 0.03, 0.03, 0.04, 16, [0, 0.42, 0], { bevel: 0.01 });
+    }, [1.25, 2.52 + 0.8, z0 + 0.38]);
+    h.movers.push({ update(t) { lift.position.y = 3.31 + 0.012 * Math.sin(t * 0.7) + 0.006 * Math.sin(t * 1.9); } });
+    // BOTTLES OF GAS, right: seven steel bottles in a rack, a chain across them, the last two with their valves on show.
+    A.span('timberDark', X - 0.06, X + 0.12, 0.62, 0.78, -1.9, 1.5, { c: 0.01 }); A.span('timberDark', X - 0.06, X + 0.12, 1.16, 1.32, -1.9, 1.5, { c: 0.01 });
+    for (let i = 0; i < 7; i++) {
+      const x = X - 0.24 - (i % 2) * 0.05, z = -1.68 + i * 0.47, key = ['paintGrey', 'paintYellow', 'paintGrey', 'paintBlue'][i % 4];
+      A.lathe(key, [[0.02, 0], [0.13, 0.004], [0.142, 0.02], [0.142, 1.3], [0.132, 1.38], [0.1, 1.45], [0.056, 1.49], [0.05, 1.52], [0.05, 1.57], [0.02, 1.57]], 30, [x, 0, z]); A.lathe('castIron', [[0.05, 1.5], [0.058, 1.5], [0.058, 1.56], [0.05, 1.56]], 22, [x, 0, z], { solid: false });
+      if (i > 4) { A.cyl('brass', 0.024, 0.028, 0.09, 14, [x, 1.61, z], { bevel: 0.004 }); A.rod('brass', [x, 1.61, z], [x - 0.075, 1.61, z], 0.014, 10); A.cyl('castIron', 0.036, 0.036, 0.018, 16, [x, 1.67, z], { bevel: 0.005 }); } else A.lathe('castIron', [[0.05, 1.56], [0.058, 1.57], [0.058, 1.68], [0.046, 1.73], [0.02, 1.745]], 20, [x, 0, z]);
+    }
+    const links = Array.from({ length: 74 }, (_, k) => { const t = k / 73, z = -1.92 + t * 3.44; return [X - 0.4 - 0.05 * Math.sin(t * 7 * Math.PI) ** 2, 1.07 - 0.05 * Math.sin(t * Math.PI), z]; }); links.forEach((p, k) => { const g = new THREE.TorusGeometry(0.024, 0.0055, 5, 12); g.scale(1, 0.68, 1); g.rotateY(Math.PI / 2); if (k % 2) g.rotateZ(Math.PI / 2); g.translate(...p); A.geo('steel', g, null, { solid: false, plain: null }); });
+    h.solid(X - 0.2, -0.2, 0.36, 1.75);
+    // A tall receiver standing on three feet beyond them, for the piston line.
+    const tx = X - 0.72, tz = 3.0; A.lathe('paintGrey', [[0.02, 0.32], [0.3, 0.36], [0.45, 0.46], [0.5, 0.6], [0.5, 2.3], [0.45, 2.44], [0.3, 2.54], [0.02, 2.58]], 48, [tx, 0, tz]); for (const y of [0.62, 1.45, 2.28]) A.cyl('paintGrey', 0.512, 0.512, 0.1, 48, [tx, y, tz], { bevel: 0.005, solid: false });
+    for (const y of [0.62, 1.45, 2.28]) for (let k = 0; k < 28; k++) { const a = k / 28 * TAU, g = new THREE.SphereGeometry(0.015, 6, 4, 0, TAU, 0, Math.PI / 2); g.rotateZ(-Math.PI / 2); g.rotateY(-a); g.translate(tx + Math.cos(a) * 0.514, y, tz + Math.sin(a) * 0.514); A.geo('paintGrey', g, null, { solid: false, plain: null }); }
+    for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.4; A.beam('castIron', [tx + Math.cos(a) * 0.42, 0, tz + Math.sin(a) * 0.42], [tx + Math.cos(a) * 0.4, 0.52, tz + Math.sin(a) * 0.4], [0.07, 0.07], { c: 0.008 }); A.box('castIron', [0.16, 0.025, 0.16], [tx + Math.cos(a) * 0.42, 0.0125, tz + Math.sin(a) * 0.42], { c: 0.004 }); }
+    A.at(tx - 0.52, 1.9, tz + 0.12, 0, () => dial(A, 0, 0, 0, 0.13, 0.2)); A.rod('brass', [tx - 0.52, 1.9, tz + 0.12], [tx - 0.42, 1.86, tz], 0.012, 8); h.round(tx, tz, 0.62);
+  },
+  /* 11. Seven jars, each given more of the same salt than the last: a white solid that thickens, and a red one that starts only when the white is all down. */
+  'site-11'(h, A) {
+    const { x0: L, x1: X, z0 } = h.room, RED = [0.6, 0.2, 0.13];
+    // THE JARS, on an iron-bracketed shelf over the plate, a slate behind them ruled for their levels.
+    A.at(0, 0.18, 0, 0, () => {
+    A.span('coping', -2.62, 2.62, 2.26, 2.34, z0 + 0.02, z0 + 0.58, { c: 0.014 }); for (const x of [-2.35, -0.8, 0.8, 2.35]) { A.beam('castIron', [x, 1.8, z0 + 0.05], [x, 2.24, z0 + 0.5], [0.045, 0.06], { c: 0.006 }); A.span('castIron', x - 0.028, x + 0.028, 1.7, 2.26, z0 + 0.02, z0 + 0.06, { c: 0.005 }); }
+    A.span('board', -2.55, 2.55, 2.42, 3.66, z0 + 0.02, z0 + 0.05, { c: 0.004 }); for (const y of [2.4, 3.68]) A.span('timberDark', -2.62, 2.62, y - 0.035, y + 0.035, z0 + 0.02, z0 + 0.08, { c: 0.008 }); for (const x of [-2.585, 2.585]) A.span('timberDark', x - 0.035, x + 0.035, 2.42, 3.66, z0 + 0.02, z0 + 0.08, { c: 0.008 }); for (let k = 0; k < 9; k++) A.box('paint2', [5.0, 0.003, 0.002], [0, 2.52 + k * 0.125, z0 + 0.052], { solid: false });
+    for (let i = 0; i < 7; i++) {
+      const x = -2.16 + i * 0.72, y = 2.34, z = z0 + 0.32, r = 0.16, H = 0.92, white = [0, 0.07, 0.14, 0.21, 0.27, 0.285, 0.29][i], red = [0, 0, 0, 0, 0.012, 0.1, 0.2][i], fade = 1 - 0.55 * red / 0.2;
+      const bed = (k, y0, y1, key, tint) => { const g = new THREE.LatheGeometry([[0.001, y0], [r - 0.011, y0], [r - 0.011, y1 - 0.008], [r - 0.03, y1 + 0.004], [r * 0.5, y1 + 0.012], [0.001, y1 + 0.016]].map(p => new THREE.Vector2(...p)), 40), P = g.attributes.position; for (let q = 0; q < P.count; q++) if (P.getY(q) > (y0 + y1) / 2) P.setY(q, P.getY(q) + 0.007 * Math.sin(Math.atan2(P.getZ(q), P.getX(q)) * 3 + i * 1.7 + k)); g.computeVertexNormals(); A.geo(key, g, new THREE.Matrix4().makeTranslation(x, y, z), { tint, solid: false }); };
+      A.lathe('glass', [[0.02, 0], [r - 0.012, 0], [r, 0.014], [r, H], [r + 0.012, H + 0.012], [r + 0.012, H + 0.026], [r - 0.006, H + 0.022], [r - 0.008, H]], 44, [x, y, z], { solid: false });
+      if (white) bed(0, 0.012, 0.012 + white, 'flowstone', [1.05, 1.07, 1.1]); if (red) bed(1, 0.012 + white, 0.012 + white + red, 'flowstone', RED);
+      A.lathe('jarBrine', [[0.001, 0.014 + white + red], [r - 0.0105, 0.012 + white + red], [r - 0.0105, 0.76], [0.001, 0.76]], 40, [x, y, z], { solid: false, tint: [0.95, 0.72 + 0.2 * (1 - fade), 0.3 + 0.5 * (1 - fade)] });
+      A.box('paper', [0.1, 0.065, 0.002], [x, y + 0.84, z + r + 0.002], { solid: false }); for (const q of [0, 1, 2]) A.box('castIron', [0.07 - q * 0.018, 0.004, 0.001], [x - q * 0.008, y + 0.855 - q * 0.015, z + r + 0.0035], { solid: false });
+      // Its burette over it, let down lower at every jar.
+      const run = 0.1 + i * 0.07; A.lathe('glass', [[0.014, 0.12], [0.017, 0.13], [0.017, 0.62], [0.02, 0.63], [0.014, 0.63]], 18, [x, 3.32, z], { solid: false }); A.cyl('liquor', 0.0135, 0.0135, 0.49 - run, 14, [x, 3.45 + (0.49 - run) / 2, z], { tint: [0.86, 0.9, 0.94], solid: false }); A.cyl('brass', 0.016, 0.016, 0.03, 12, [x, 3.43, z], { solid: false }); A.box('brass', [0.055, 0.009, 0.011], [x, 3.43, z + 0.018], { c: 0.002, solid: false }); A.rod('glass', [x, 3.415, z], [x, 3.35, z], 0.005, 10, { r2: 0.0022, solid: false });
+      A.rod('castIron', [x, 3.74, z0 + 0.06], [x, 3.74, z - 0.022], 0.008, 8); { const g = new THREE.TorusGeometry(0.021, 0.005, 6, 18); g.rotateX(Math.PI / 2); g.translate(x, 3.74, z); A.geo('brass', g); }
+    }
+    A.span('timberDark', -2.6, 2.6, 3.7, 3.78, z0 + 0.02, z0 + 0.07, { c: 0.008 });
+    });
+    // THE PRESS, left: two iron bars between two heads, two dozen plates hung on them with cloths between, screwed tight; the trough under it, a cake of white in it.
+    const px = L + 0.98, a = -1.7, b = 3.9;
+    for (const s of [-1, 1]) { A.rod('steel', [px + s * 0.52, 1.16, a], [px + s * 0.52, 1.16, b], 0.042, 18); }
+    for (const [z, key] of [[a, 'redLead'], [b, 'redLead']]) { A.slab(key, [[-0.68, 0], [-0.6, 0], [-0.46, 0.5], [0.46, 0.5], [0.6, 0], [0.68, 0], [0.68, 0.06], [0.62, 0.7], [0.62, 1.32], [0.5, 1.5], [-0.5, 1.5], [-0.62, 1.32], [-0.62, 0.7], [-0.68, 0.06]], 0.16, [px, 0, z]); for (const s of [-1, 1]) { A.cyl('castIron', 0.075, 0.075, 0.05, 6, [px + s * 0.52, 1.16, z + (z === a ? -0.1 : 0.1)], { rot: [Math.PI / 2, 0, 0], bevel: 0.008 }); A.box('castIron', [0.2, 0.04, 0.3], [px + s * 0.62, 0.02, z], { c: 0.008 }); } }
+    A.slab('redLead', [[-0.46, 0.42], [0.46, 0.42], [0.46, 1.4], [0.36, 1.48], [-0.36, 1.48], [-0.46, 1.4]], 0.1, [px, 0, a + 0.16]);
+    for (let i = 0; i < 24; i++) { const z = a + 0.255 + i * 0.112; A.box(i % 2 ? 'castIron' : 'timber', [0.84, 0.86, 0.074], [px, 0.93, z], { c: 0.008 }); for (const s of [-1, 1]) A.box('castIron', [0.17, 0.06, 0.05], [px + s * 0.47, 1.235, z], { c: 0.006, solid: false }); A.box('sack', [0.87, 0.9, 0.024], [px, 0.925, z + 0.05], { solid: false }); if (i % 2) { A.rod('brass', [px + 0.42, 0.56, z], [px + 0.5, 0.55, z], 0.013, 10); A.rod('brass', [px + 0.5, 0.55, z], [px + 0.5, 0.5, z], 0.011, 10); A.box('brass', [0.012, 0.05, 0.014], [px + 0.455, 0.6, z], { solid: false }); } }
+    { const z = a + 0.255 + 24 * 0.112 + 0.04; A.slab('redLead', [[-0.46, 0.42], [0.46, 0.42], [0.46, 1.4], [0.36, 1.48], [-0.36, 1.48], [-0.46, 1.4]], 0.12, [px, 0, z]); A.rod('steel', [px, 0.96, z + 0.06], [px, 0.96, b + 0.46], 0.05, 18); for (let k = 0; k < 38; k++) { const g = new THREE.TorusGeometry(0.05, 0.007, 5, 20); g.translate(px, 0.96, z + 0.12 + k * 0.024); A.geo('steel', g, null, { solid: false, plain: null }); } A.cyl('castIron', 0.13, 0.13, 0.12, 6, [px, 0.96, b + 0.11], { rot: [Math.PI / 2, 0, 0], bevel: 0.014 });
+      const g = new THREE.TorusGeometry(0.34, 0.022, 10, 40); g.translate(px, 0.96, b + 0.42); A.geo('castIron', g); for (let k = 0; k < 6; k++) { const q = k / 6 * TAU; A.rod('castIron', [px, 0.96, b + 0.42], [px + Math.cos(q) * 0.33, 0.96 + Math.sin(q) * 0.33, b + 0.42], 0.016, 8); } A.cyl('castIron', 0.075, 0.075, 0.12, 20, [px, 0.96, b + 0.42], { rot: [Math.PI / 2, 0, 0], bevel: 0.012 }); }
+    A.span('timber', px + 0.36, px + 0.64, 0.2, 0.24, a + 0.14, b - 0.2, { c: 0.006 }); for (const x of [px + 0.35, px + 0.65]) A.span('timber', x - 0.015, x + 0.015, 0.2, 0.36, a + 0.14, b - 0.2, { c: 0.005 }); A.span('brine', px + 0.367, px + 0.633, 0.24, 0.3, a + 0.16, b - 0.22, { solid: false }); for (const z of [a + 0.5, 1.2, b - 0.6]) A.span('timberDark', px + 0.34, px + 0.66, 0, 0.2, z - 0.05, z + 0.05, { c: 0.008 });
+    h.solid(px, (a + b) / 2 + 0.18, 0.74, (b - a) / 2 + 0.42);
+    // THE VATS, right: staves and iron hoops, brine in one and a bed of white under it in the other, a tap at the foot of each and a paddle across.
+    const vats = [[X - 0.98, -1.35, 0.94, 1.42], [X - 0.94, 1.0, 0.9, 1.3], [X - 0.86, 3.2, 0.8, 1.16]];
+    vats.forEach(([x, z, r, H], i) => {
+      const n = 26; for (let k = 0; k < n; k++) { const q = k / n * TAU, w = 2 * (r + 0.02) * Math.sin(Math.PI / n) * 0.985; A.box(k % 5 === 2 ? 'timberDark' : 'timber', [w, H, 0.055], [x + Math.sin(q) * r, 0.14 + H / 2, z + Math.cos(q) * r], { rot: [0, q, 0], c: 0.006, solid: false }); }
+      for (const y of [0.26, 0.14 + H * 0.48, H - 0.02]) { A.lathe('rusted', [[r + 0.024, 0], [r + 0.037, 0], [r + 0.037, 0.06], [r + 0.024, 0.06]], 60, [x, y, z], { solid: false }); A.box('castIron', [0.09, 0.08, 0.05], [x - Math.sin(0.7) * (r + 0.05), y + 0.03, z + Math.cos(0.7) * (r + 0.05)], { rot: [0, -0.7, 0], c: 0.008, solid: false }); }
+      for (const s of [-0.5, 0.5]) A.span('timberDark', x - r * 0.9, x + r * 0.9, 0, 0.14, z + s * r - 0.07, z + s * r + 0.07, { c: 0.01 }); A.cyl('timber', r, r, 0.04, 40, [x, 0.18, z], { solid: false });
+      if (i === 2) { saltHeap(A, x, 0.14 + H * 0.5, z, r * 0.92, 1107, { h: 0.2, seg: 28, key: 'saltPile' }); A.cyl('saltPile', r - 0.03, r - 0.03, 0.08, 44, [x, 0.12 + H * 0.5, z], { solid: false }); } else A.cyl('brine', r - 0.028, r - 0.028, 0.03, 44, [x, 0.1 + H * 0.84, z], { solid: false });
+      saltTeeth(A, x - r * 0.6, 0.12 + H * 0.84, z + r * 0.74, 2, 0.2, 0.05);
+      A.rod('brass', [x - Math.sin(0.95) * r, 0.34, z + Math.cos(0.95) * r], [x - Math.sin(0.95) * (r + 0.17), 0.34, z + Math.cos(0.95) * (r + 0.17)], 0.02, 12); A.rod('brass', [x - Math.sin(0.95) * (r + 0.16), 0.36, z + Math.cos(0.95) * (r + 0.16)], [x - Math.sin(0.95) * (r + 0.16), 0.27, z + Math.cos(0.95) * (r + 0.16)], 0.014, 10); A.box('brass', [0.012, 0.07, 0.04], [x - Math.sin(0.95) * (r + 0.1), 0.4, z + Math.cos(0.95) * (r + 0.1)], { rot: [0, -0.95, 0], c: 0.003 });
+      h.round(x, z, r + 0.08);
+    });
+    A.rod('timber', [X - 0.7, 1.66, -1.9], [X - 1.35, 0.6, -0.95], 0.022, 10); A.rod('timber', [X - 0.7, 1.66, -1.9], [X - 0.52, 1.96, -2.16], 0.022, 10);
   }
 };
 

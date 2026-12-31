@@ -94,7 +94,7 @@ export const CREW = Object.freeze([
   {
     id: 'teeter-raker', name: 'Jonah Wick', role: 'Salt raker', model: 'hand-m110',
     bio: 'Scrapes stubborn salt crust while watching clogged pipes threaten his wage.',
-    helpsWith: ['q7-dissolve'],
+    helpsWith: ['q7-dissolve', 'q11-select'],
     schedule: [
       { post: 'free-1', act: 'idle', for: [20, 30] },
       { post: 'dissolve-11', act: 'idleShift', for: [15, 25] },
@@ -109,6 +109,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q7-dissolve': [
           ['Pulling those minerals out early kept my pipes clear through two full tides.']
+        ],
+        'q11-select': [
+          ['We got the good solid out clean this time. My back still hurts, but my pay came through.']
         ]
       }
     },
@@ -205,7 +208,7 @@ export const CREW = Object.freeze([
   {
     id: 'teeter-pumps', name: 'Cass Okafor', role: 'Pump mechanic', model: 'town-f017',
     bio: 'Keeps terrace motors alive after strangers bolted illegal drains onto her pipes.',
-    helpsWith: ['q6-lean'],
+    helpsWith: ['q6-lean', 'q10-pressure'],
     schedule: [
       { post: 'k-6', act: 'look', for: [20, 30] },
       { post: 'k-13', act: 'idle', for: [15, 25] },
@@ -220,6 +223,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q6-lean': [
           ['Now I see why draining the pond made it keep running all night instead of stopping.']
+        ],
+        'q10-pressure': [
+          ['That tank is doing what it should. I stopped getting up at two to look at the needle.']
         ]
       }
     },

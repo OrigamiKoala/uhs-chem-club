@@ -12,6 +12,7 @@ import { fmt, ACIDS, BASES } from '../learn/engine/phdata.js';
 import {
   flaskSol, windowOf, speciesOf, ionizedCells, cellGrid, seedOf
 } from '../learn/table/kits/ph-read.js';
+import { VERDIGRIS_PAST_AP_SCENES } from './story-scenes-past-ap.js';
 import { C, text, ground, win, ease, disc, line } from './story-kit.js';
 
 const HCL = { id: 'hcl', c: 0.10 };
@@ -111,4 +112,4 @@ function weakWindows(ctx, w, h, t) {
   });
 }
 
-export const VERDIGRIS_SCENES = { 'weak-windows': weakWindows };
+export const VERDIGRIS_SCENES = { 'weak-windows': weakWindows, ...VERDIGRIS_PAST_AP_SCENES };

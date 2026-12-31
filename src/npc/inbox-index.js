@@ -809,6 +809,28 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "The corner stones are set"
   },
   {
+    "id": "unit08/q10-pressure",
+    "questKey": "unit08/q10-pressure",
+    "worldId": "unit08",
+    "worldName": "Teeter",
+    "questTitle": "Pressure Constants",
+    "fromId": "teeter-pumps",
+    "fromName": "Cass Okafor",
+    "fromRole": "Pump mechanic",
+    "subject": "The tank is where it should be"
+  },
+  {
+    "id": "unit08/q11-select",
+    "questKey": "unit08/q11-select",
+    "worldId": "unit08",
+    "worldName": "Teeter",
+    "questTitle": "Selective Precipitation",
+    "fromId": "teeter-raker",
+    "fromName": "Jonah Wick",
+    "fromRole": "Salt raker",
+    "subject": "A clean bucket at last"
+  },
+  {
     "id": "unit08/boss-tipper",
     "questKey": "unit08/boss-tipper",
     "worldId": "unit08",
@@ -919,6 +941,28 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Storm safety margin is set"
   },
   {
+    "id": "unit09/q10-polyprotic",
+    "questKey": "unit09/q10-polyprotic",
+    "worldId": "unit09",
+    "worldName": "Verdigris",
+    "questTitle": "Polyprotic Acids",
+    "fromId": "verdigris-medic",
+    "fromName": "Rhea Lund",
+    "fromRole": "Fort medic",
+    "subject": "He can see again"
+  },
+  {
+    "id": "unit09/q11-solids",
+    "questKey": "unit09/q11-solids",
+    "worldId": "unit09",
+    "worldName": "Verdigris",
+    "questTitle": "Solubility and pH",
+    "fromId": "verdigris-intake",
+    "fromName": "Kofi Mensah",
+    "fromRole": "Intake engineer",
+    "subject": "Water on my street"
+  },
+  {
     "id": "unit09/boss-leach",
     "questKey": "unit09/boss-leach",
     "worldId": "unit09",
@@ -994,6 +1038,28 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Ilse Varga",
     "fromRole": "Grid supervisor",
     "subject": "Clinics have steady power again"
+  },
+  {
+    "id": "unit10/q9-ladder",
+    "questKey": "unit10/q9-ladder",
+    "worldId": "unit10",
+    "worldName": "Brinewire",
+    "questTitle": "Reduction Ladders",
+    "fromId": "brinewire-lineman",
+    "fromName": "Dorian Platt",
+    "fromRole": "Lineman",
+    "subject": "The south side is wired"
+  },
+  {
+    "id": "unit10/q10-meter",
+    "questKey": "unit10/q10-meter",
+    "worldId": "unit10",
+    "worldName": "Brinewire",
+    "questTitle": "Cells as Instruments",
+    "fromId": "brinewire-meter",
+    "fromName": "Noor Haddad",
+    "fromRole": "Meter reader",
+    "subject": "The clinic has its answer"
   },
   {
     "id": "unit10/boss-clamp",

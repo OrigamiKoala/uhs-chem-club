@@ -61,5 +61,21 @@ export const INTROS = {
       'That cable comes straight off my power line. Look what’s growing on the end of it.',
       'The clinic fridges have gone out twice this month. Families saved up for that medicine, and we had to throw it away.'
     ]
+  },
+  'q9-ladder': {
+    who: 'brinewire-lineman', when: 'Last month',
+    event: { kind: 'corrode', what: 'plate', n: 2 },
+    tell: [
+      'Those two went into the sea on the same day, off the same truck. One had a wire on it and one didn’t.',
+      'I walk out on piles like that with a coil on my shoulder. I’d like to know which ones are only holding up the paint.'
+    ]
+  },
+  'q10-meter': {
+    who: 'brinewire-meter', when: 'Two nights ago',
+    event: { kind: 'smash', what: 'gauges' },
+    tell: [
+      'That was every gauge we had in the test lab. All they left me is the voltmeter I carry in my coat.',
+      'The clinic wants to know if there’s silver in their water. I’ve got a baby niece on that ward, so I want to know too.'
+    ]
   }
 };

@@ -1,0 +1,113 @@
+{
+  "problems": [
+    {
+      "id": "q10-meter#b1",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{Fe^2+}$ is titrated with $\\ce{Cr2O7^2-}$ in acid, followed by a platinum strip. What does the strip read when exactly half of the $\\ce{Fe^2+}$ has reacted? $E^\\circ(\\ce{Fe^3+}/\\ce{Fe^2+}) = 0.77$ V.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.77$ V"
+        },
+        {
+          "id": "b",
+          "label": "$0.39$ V"
+        },
+        {
+          "id": "c",
+          "label": "$1.05$ V"
+        },
+        {
+          "id": "d",
+          "label": "$0.00$ V"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At that point $[\\ce{Fe^3+}] = [\\ce{Fe^2+}]$, so the logarithm is zero and $E = E^\\circ$ of the iron couple."
+    },
+    {
+      "id": "q10-meter#b2",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Two silver strips stand in $1.0$ M $\\ce{Ag+}$ and in $0.010$ M $\\ce{Ag+}$. Then solid $\\ce{NaCl}$ is stirred into the $1.0$ M side until chloride is in excess. What happens to the voltage?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It falls through zero and changes sign"
+        },
+        {
+          "id": "b",
+          "label": "It rises steadily"
+        },
+        {
+          "id": "c",
+          "label": "It falls and stops at zero"
+        },
+        {
+          "id": "d",
+          "label": "It does not change, because both strips are silver"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{AgCl}$ takes silver out of the strong side until it holds far less than $0.010$ M. The side that was stronger is now the weaker one, so the voltage changes sign."
+    }
+  ],
+  "worked": {
+    "id": "q10-meter#w",
+    "quest": "q10-meter",
+    "beyondAp": true,
+    "title": "A constant from a lead cell",
+    "setup": "One lead strip stands in $1.00$ M $\\ce{Pb^2+}$. Another stands in $0.0500$ M $\\ce{SO4^2-}$ over solid $\\ce{PbSO4}$. The meter reads $0.191$ V at $298$ K.",
+    "steps": [
+      {
+        "say": "How many electrons are moved for each lead ion?",
+        "kind": "number",
+        "answer": 2,
+        "unit": "",
+        "calc": "2",
+        "hint": "Write $\\ce{Pb^2+}$ turning into $\\ce{Pb}$.",
+        "explain": "$\\ce{Pb^2+ + 2 e- -> Pb}$."
+      },
+      {
+        "say": "What is $\\log[\\ce{Pb^2+}]$ over the solid?",
+        "kind": "number",
+        "answer": -6.45,
+        "unit": "",
+        "calc": "-2*0.191/0.0592",
+        "hint": "$E = -\\frac{0.0592}{2}\\log[\\ce{Pb^2+}]$.",
+        "explain": "$-\\frac{2 \\times 0.191}{0.0592} = -6.45$."
+      },
+      {
+        "say": "What is $[\\ce{Pb^2+}]$ over the solid?",
+        "kind": "number",
+        "answer": 3.53e-07,
+        "unit": "M",
+        "calc": "10**(-2*0.191/0.0592)",
+        "hint": "Raise 10 to that number.",
+        "explain": "$10^{-6.45} = 3.5 \\times 10^{-7}$ M."
+      },
+      {
+        "say": "What is $K_{sp}$ of $\\ce{PbSO4}$?",
+        "kind": "number",
+        "answer": 1.76e-08,
+        "unit": "",
+        "calc": "10**(-2*0.191/0.0592)*0.0500",
+        "hint": "Multiply by the sulfate.",
+        "explain": "$3.5 \\times 10^{-7} \\times 0.0500 = 1.8 \\times 10^{-8}$."
+      },
+      {
+        "say": "What would the meter read with $0.500$ M sulfate?",
+        "kind": "number",
+        "answer": 0.221,
+        "unit": "V",
+        "calc": "0.191+0.0592/2",
+        "hint": "Ten times the sulfate means a tenth of the lead.",
+        "explain": "One more factor of ten adds $\\frac{0.0592}{2} = 0.030$ V: $0.221$ V."
+      }
+    ],
+    "finish": "A reading, a known ion and one logarithm give the constant of a solid that hardly dissolves."
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * verdigris/works/fittings.js — The one large thing each of the nine rooms is remembered by, beside its host's own furniture.
+ * verdigris/works/fittings.js — The one large thing each of the eleven rooms is remembered by, beside its host's own furniture.
  *
  * Built in the HOST'S FRAME (origin on the floor under the middle of the plate, +z toward the door) and added to the host's group, so it is
  * drawn and hidden with its room. Everything keeps off the plate and its lane (`host-plan.js` `LANE`) or stands over 2.4 m; what stands on the
@@ -157,7 +157,123 @@ function standards(A, { z0 }) {
   return [{ lx: 0, lz: z + 0.02, hw: 2.15, hd: 0.27 }];
 }
 
-const FIT = { 'site-1': gateWheel, 'site-2': tideEngine, 'site-3': beamPump, 'site-4': hoist, 'site-5': saltPan, 'site-6': columns, 'site-7': floatGauge, 'site-8': stirrers, 'site-9': standards };
+/** What a wide-range indicator shows from pH 0 to 14 (sRGB), and a colour as the linear tint a vertex carries. */
+const WIDE = [0x9c1420, 0xb0281c, 0xc2461c, 0xcc6a1e, 0xd08c22, 0xc9a62a, 0xa8a630, 0x5f8f3a, 0x2f7f55, 0x1f7072, 0x1d5b86, 0x223f86, 0x2c2c7c, 0x3b2270, 0x451c5e];
+const dye = (hex, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
+
+/* 10: three lead-lined tanks, each standing lower than the last, a launder from each into the next; the standard colours in a row of tall tubes behind the plate. */
+function steppedTanks(A, { x0, z0 }) {
+  const X = x0 + 0.86, W = 1.5, D = 1.62, HT = 0.86;
+  const at = [[-1.35, 0.98, 0xb56a24], [0.95, 0.56, 0xb99a34], [3.25, 0.14, 0x2f6f86]];
+  at.forEach(([z, y, hex], i) => {
+    // The stand: posts and rails of oak, braced; the last tank lies on bearers on the floor.
+    for (const a of [-1, 1]) for (const b of [-1, 1]) if (y > 0.3) A.box('timberDark', [0.16, y - 0.1, 0.16], [X + a * (W / 2 - 0.1), (y - 0.1) / 2, z + b * (D / 2 - 0.12)], { c: 0.012 });
+    for (const a of [-1, 0, 1]) A.box('timberDark', [0.14, 0.12, D + 0.12], [X + a * (W / 2 - 0.1), y - 0.05, z], { c: 0.012 });
+    if (y > 0.3) for (const a of [-1, 1]) A.beam('timberDark', [X + a * (W / 2 - 0.1), 0.12, z - D / 2 + 0.2], [X + a * (W / 2 - 0.1), y - 0.16, z + D / 2 - 0.2], [0.07, 0.12], { c: 0.008, solid: false });
+    // The box: four boards a side, their ends housed, long bolts through the corner posts; sheet lead turned over the lip.
+    const n = 4, bh = HT / n;
+    for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
+      A.box('timber', [W, bh - 0.004, 0.06], [X, y + 0.01 + bh * (k + 0.5), z + s * (D / 2 - 0.03)], { c: 0.007, solid: k === 0 });
+      A.box('timber', [0.06, bh - 0.004, D - 0.12], [X + s * (W / 2 - 0.03), y + 0.01 + bh * (k + 0.5), z], { c: 0.007, solid: k === 0 });
+    }
+    A.box('timber', [W - 0.12, 0.05, D - 0.12], [X, y + 0.035, z], { c: 0.004, solid: false });
+    for (const a of [-1, 1]) for (const b of [-1, 0, 1]) A.box('timberDark', [0.05, HT - 0.02, 0.1], [X + a * (W / 2 + 0.026), y + HT / 2, z + b * (D / 2 - 0.12)], { c: 0.008, solid: false });
+    for (const h of [0.2, 0.66]) for (const b of [-1, 1]) { const q = z + b * (D / 2 + 0.028); A.bar('darkSteel', [X - W / 2 - 0.1, y + h, q], [X + W / 2 + 0.1, y + h, q], 0.011, 8); for (const a of [-1, 1]) A.cyl('darkSteel', 0.026, 0.026, 0.03, 6, [X + a * (W / 2 + 0.07), y + h, q], { rot: [0, 0, Q], solid: false }); }
+    const L = 0.012, top = y + HT + 0.012, iw = W - 0.12, id = D - 0.12;
+    for (const s of [-1, 1]) {
+      A.box('leadSheet', [iw, HT - 0.06, L], [X, y + 0.07 + (HT - 0.06) / 2, z + s * (id / 2 - L / 2)], { c: 0.002, solid: false }); A.box('leadSheet', [L, HT - 0.06, id], [X + s * (iw / 2 - L / 2), y + 0.07 + (HT - 0.06) / 2, z], { c: 0.002, solid: false });
+      A.box('leadSheet', [W + 0.02, L, 0.085], [X, top, z + s * (D / 2 - 0.035)], { c: 0.004, solid: false }); A.box('leadSheet', [0.085, L, D + 0.02], [X + s * (W / 2 - 0.035), top + 0.002, z], { c: 0.004, solid: false });
+    }
+    A.box('dyeTank', [iw - 0.02, 0.02, id - 0.02], [X, y + HT - 0.16, z], { c: 0.001, solid: false, tint: dye(hex, 0.62) });
+    // A paddle on a shaft down into it from a bearer across the lip.
+    A.box('timberDark', [W + 0.06, 0.09, 0.13], [X, top + 0.05, z], { c: 0.01, solid: false }); A.cyl('steelBright', 0.017, 0.017, 0.98, 12, [X + 0.1, top - 0.02, z], { solid: false }); A.cyl('castIron', 0.075, 0.09, 0.06, 20, [X + 0.1, top + 0.125, z], { solid: false }); A.bar('steelBright', [X + 0.1, top + 0.45, z], [X + 0.32, top + 0.45, z], 0.012, 8); A.cyl('timber', 0.02, 0.024, 0.13, 12, [X + 0.32, top + 0.51, z], { solid: false }); A.box('timber', [0.4, 0.14, 0.022], [X + 0.1, y + HT - 0.2, z], { rot: [0.2, 0.7, 0], solid: false });
+    // The launder over its lip into the next, a thin sheet of water running along it and off its end.
+    if (i < 2) {
+      const [zn, yn] = at[i + 1], za = z + D / 2 - 0.1, zb = zn - D / 2 + 0.2, ya = y + HT - 0.13, yb = ya - 0.05, lx = X - 0.32;
+      for (const [dx, w, dy, h] of [[0, 0.26, 0, 0.025], [-0.13, 0.025, 0.055, 0.13], [0.13, 0.025, 0.055, 0.13]]) A.beam('timber', [lx + dx, ya + dy, za], [lx + dx, yb + dy, zb], [w, h], { c: 0.004, solid: false });
+      A.beam('dye', [lx, ya + 0.022, za - 0.08], [lx, yb + 0.022, zb], [0.23, 0.014], { solid: false, tint: dye(hex, 0.8) });
+      const fall = yb + 0.02 - (yn + HT - 0.16); A.box('dye', [0.2, fall, 0.012], [lx, yb + 0.02 - fall / 2, zb + 0.012], { c: 0.002, solid: false, tint: dye(hex, 0.8) });
+    }
+    // Alkali from the main on the wall: a tee, a cock with its lever, a bent spout over the lip.
+    const px = x0 - 0.1, py = 2.62; A.pipe('copper', [[px, py, z - 0.35], [px, top + 0.36, z - 0.35], [px + 0.36, top + 0.36, z - 0.35], [px + 0.36, top + 0.14, z - 0.35]], 0.028, { every: 9, flange: 'brass', seg: 12 }); A.cyl('brass', 0.05, 0.05, 0.12, 16, [px, top + 0.72, z - 0.35], { solid: false }); A.box('brass', [0.16, 0.022, 0.03], [px + 0.1, top + 0.72, z - 0.35], { rot: [0, 0, [0.5, 0, 0][i]], solid: false });
+  });
+  A.pipe('copper', [[x0 - 0.1, 2.62, -2.55], [x0 - 0.1, 2.62, 4.4]], 0.05, { every: 1.7, flange: 'brass', seg: 16 });
+
+  // THE STANDARD COLOURS: fifteen tubes of the same water, each one unit of pH from the next, on an oak board behind the plate.
+  const z = z0 - 0.02, y0 = 1.5, y1 = 3.05;
+  A.box('timberDark', [4.7, 2.1, 0.05], [0, 2.2, z - 0.2], { c: 0.01, solid: false }); for (const y of [1.14, 3.26]) A.box('timber', [4.86, 0.1, 0.09], [0, y, z - 0.17], { c: 0.018, solid: false }); for (const x of [-2.38, 2.38]) A.box('timber', [0.1, 2.02, 0.09], [x, 2.2, z - 0.17], { c: 0.018, solid: false });
+  A.box('timber', [4.6, 0.045, 0.2], [0, 1.43, z - 0.09], { c: 0.008, solid: false }); A.box('timber', [4.6, 0.03, 0.17], [0, 2.86, z - 0.1], { c: 0.006, solid: false }); for (const x of [-1.9, 0, 1.9]) A.box('castIron', [0.03, 0.16, 0.16], [x, 1.33, z - 0.1], { c: 0.006, solid: false });
+  WIDE.forEach((hex, i) => {
+    const x = -2.1 + i * 0.3, r = 0.058;
+    A.lathe('glass', [[0, 0], [r * 0.6, 0.012], [r, 0.05], [r, y1 - y0 - 0.012], [r * 1.16, y1 - y0]], 26, [x, y0 - 0.04, z - 0.09], { solid: false });
+    A.lathe('dye', [[0, 0.006], [r * 0.56, 0.016], [r * 0.93, 0.054], [r * 0.93, 1.2 + ((i * 7) % 5) * 0.012], [0, 1.2 + ((i * 7) % 5) * 0.012]], 22, [x, y0 - 0.04, z - 0.09], { solid: false, tint: dye(hex, 0.62) });
+    A.lathe('cork', [[r * 0.8, 0], [r * 0.98, 0.05], [r * 0.95, 0.06], [0, 0.06]], 16, [x, y1 - 0.075, z - 0.09], { solid: false });
+    A.within([x, 2.86, z - 0.09], () => A.ring('brass', 0, 0, 0, r * 1.12, 0.007, { n: 22 })); A.box('paint2', [0.09, 0.05, 0.004], [x, 1.43, z + 0.012], { solid: false });
+    // Its number, told in studs: one to seven up from neutral or down from it.
+    for (let k = 0; k < Math.abs(i - 7); k++) A.cyl(i < 7 ? 'copper' : 'brass', 0.0045, 0.0045, 0.005, 8, [x - 0.03 + k * 0.01, 1.43, z + 0.016], { rot: [Q, 0, 0], solid: false });
+  });
+  const mid = (at[0][0] + at[2][0]) / 2;
+  return [{ lx: X, lz: mid, hw: W / 2 + 0.12, hd: (at[2][0] - at[0][0] + D) / 2 + 0.08 }, { lx: 0, lz: z - 0.1, hw: 2.45, hd: 0.16 }];
+}
+
+/** A ring of crust inside a pipe of bore `R` round the axis z, `thick(a)` of it at each angle, `L` long: its face, and its wall. */
+function crust(A, key, R, L, thick, seg = 40) {
+  const p = [], add = (...v) => p.push(...v), at = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
+  for (let i = 0; i < seg; i++) {
+    const a = i / seg * TAU, b = (i + 1) / seg * TAU, ra = R - thick(a), rb = R - thick(b), za = (ra * 37 % 0.01) * 0.6, zb = (rb * 37 % 0.01) * 0.6;
+    const oa = at(a, R, L / 2), ob = at(b, R, L / 2), ia = at(a, ra, L / 2 + za), ib = at(b, rb, L / 2 + zb), ja = at(a, ra, -L / 2), jb = at(b, rb, -L / 2);
+    add(...oa, ...ob, ...ib, ...oa, ...ib, ...ia, ...ia, ...ib, ...jb, ...ia, ...jb, ...ja);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals();
+  const uv = new Float32Array(p.length / 3 * 2); for (let i = 0; i < uv.length / 2; i++) { uv[i * 2] = p[i * 3] + p[i * 3 + 2]; uv[i * 2 + 1] = p[i * 3 + 1]; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  A.geo(key, g, new THREE.Matrix4(), { solid: false });
+}
+const furred = (t, s) => a => Math.max(0, t * (1 + 0.28 * Math.sin(a * 3 + s) + 0.16 * Math.sin(a * 7 + s * 2.3) + 0.1 * Math.sin(a * 13 + s)) + t * 0.25 * -Math.sin(a));
+
+/* 11: the scaled main on its trestles, three lengths unbolted end to end, the last one cleaned; the acid set that cleans it; its cut sections on the wall. */
+function scaledMain(A, { x1, z0 }) {
+  const X = x1 - 0.42, y = 1.02, R = 0.33, runs = [[-2.0, 0.55, 0.13], [0.85, 3.4, 0.065], [3.7, 5.6, 0.008]];
+  for (const [i, [a, b, t]] of runs.entries()) {
+    const L = b - a, m = (a + b) / 2;
+    A.within([X, y, m], () => {
+      A.cyl('rusted', R, R, L, 44, [0, 0, 0], { rot: [Q, 0, 0], open: true });
+    });
+    for (const s of [-1, 1]) A.within([X, y, m + s * (L / 2 - 0.022)], () => {
+      A.lathe('castIron', [[R - 0.035, -0.022], [R + 0.1, -0.022], [R + 0.105, 0], [R + 0.1, 0.022], [R - 0.035, 0.022], [R - 0.035, -0.022]], 44, [0, 0, 0], { solid: false });
+      for (let k = 0; k < 10; k++) { const q = k / 10 * TAU; A.cyl((k * 3 + i) % 7 ? 'darkSteel' : 'steelBright', 0.017, 0.017, 0.075, 6, [Math.cos(q) * (R + 0.065), 0, Math.sin(q) * (R + 0.065)], { solid: false }); }
+    }, [Q, 0, 0]);
+    // The scale in it, seen at the open end; the bare iron under where it has gone.
+    for (const s of [-1, 1]) A.within([X, y, m], () => crust(A, t > 0.05 ? 'salt' : 'castIron', R - 0.03, L - 0.03, furred(t, i * 2 + 1)), [0, s < 0 ? Math.PI : 0, 0]);
+    // Two trestles, wedged.
+    for (const z of [a + 0.4, b - 0.4]) { A.box('timberDark', [0.86, 0.14, 0.16], [X, y - R - 0.07, z], { c: 0.012 }); for (const s of [-1, 1]) { A.beam('timberDark', [X + s * 0.3, y - R - 0.12, z], [X + s * 0.36, 0.02, z - 0.2], [0.08, 0.1], { c: 0.008 }); A.beam('timberDark', [X + s * 0.3, y - R - 0.12, z], [X + s * 0.36, 0.02, z + 0.2], [0.08, 0.1], { c: 0.008 }); A.box('timber', [0.13, 0.09, 0.12], [X + s * 0.25, y - R + 0.03, z], { rot: [0, 0, s * 0.6], c: 0.01, solid: false }); } A.beam('timberDark', [X - 0.33, 0.24, z], [X + 0.33, 0.24, z], [0.05, 0.08], { solid: false }); }
+  }
+  // Scale knocked out of it, lying under the joints.
+  for (const [z, n] of [[0.7, 26], [3.55, 18]]) for (let k = 0; k < n; k++) { const q = k * 2.4, r = 0.05 + 0.4 * Math.sqrt(k / n), s = 0.03 + (k * 7 % 5) * 0.012; A.box('salt', [s * 1.5, s * 0.6, s], [X + Math.cos(q) * r * 0.9, s * 0.3, z + Math.sin(q) * r], { rot: [0.2 * (k % 3), q, 0.15], c: s * 0.2, solid: false }); }
+
+  // THE ACID SET by the door end: a lead-lined drum on a cast bed, a hand pump, its hose up into the main's open end.
+  const pz = 7.35, px = x1 - 0.55;
+  A.box('timberDark', [0.98, 0.12, 1.1], [px, 0.06, pz], { c: 0.012 }); A.lathe('leadSheet', [[0, 0.12], [0.36, 0.12], [0.375, 0.14], [0.375, 0.86], [0.36, 0.9], [0.1, 0.94], [0.09, 0.98], [0, 0.98]], 40, [px + 0.02, 0, pz + 0.12]); for (const h of [0.3, 0.7]) A.lathe('darkSteel', [[0.376, h - 0.025], [0.384, h - 0.02], [0.384, h + 0.02], [0.376, h + 0.025]], 40, [px + 0.02, 0, pz + 0.12], { solid: false });
+  A.cyl('castIron', 0.06, 0.075, 0.34, 20, [px - 0.3, 0.29, pz - 0.38], {}); A.cyl('brass', 0.045, 0.045, 0.3, 20, [px - 0.3, 0.6, pz - 0.38], { solid: false }); A.cyl('steelBright', 0.012, 0.012, 0.3, 10, [px - 0.3, 0.88, pz - 0.38], { solid: false }); A.beam('castIron', [px - 0.3, 1.02, pz - 0.3], [px - 0.3, 1.1, pz - 0.95], [0.03, 0.045], { solid: false }); A.cyl('timber', 0.022, 0.022, 0.2, 12, [px - 0.3, 1.105, pz - 1.0], { rot: [Q, 0, 0], solid: false });
+  A.pipe('copper', [[px, 0.96, pz + 0.05], [px, 1.12, pz + 0.05], [px, 1.12, pz - 0.38], [px - 0.24, 1.12, pz - 0.38], [px - 0.24, 0.5, pz - 0.38]], 0.02, { every: 9, flange: 'brass', seg: 10 });
+  A.tube('rubber', [[px - 0.24, 0.42, pz - 0.44], [px - 0.42, 0.1, pz - 0.75], [px - 0.3, 0.04, pz - 1.3], [X - 0.1, 0.3, 6.0], [X, 0.9, 5.85], [X, 0.98, 5.4]], 0.03, 12, 50);
+
+  // THE CUT SECTIONS on the wall behind the plate: six rings of the main, thick with scale at one end of the row and clean at the other.
+  const z = z0 - 0.03, w = 2.1; A.box('timberDark', [4.7, 1.56, 0.05], [0, w + 0.24, z - 0.2], { c: 0.01, solid: false }); for (const q of [-0.6, 1.08]) A.box('timber', [4.84, 0.09, 0.09], [0, w + q, z - 0.17], { c: 0.016, solid: false });
+  for (let i = 0; i < 6; i++) {
+    const x = -1.95 + i * 0.78, r = 0.31, t = [0.19, 0.15, 0.105, 0.062, 0.026, 0][i];
+    A.within([x, w + 0.24, z - 0.06], () => {
+      A.lathe('castIron', [[r - 0.028, -0.1], [r, -0.1], [r, 0.1], [r - 0.028, 0.1], [r - 0.028, -0.1]], 48, [0, 0, 0], { solid: false });
+    }, [Q, 0, 0]);
+    if (t) A.within([x, w + 0.24, z - 0.06], () => crust(A, 'salt', r - 0.027, 0.17, furred(t, i * 1.7), 64));
+    for (const a of [0.9, 2.24]) A.within([x + Math.cos(-a) * (r + 0.012), w + 0.24 + Math.sin(-a) * (r + 0.012), z - 0.06], () => { A.cyl('darkSteel', 0.014, 0.014, 0.26, 8, [0, 0, -0.03], { rot: [Q, 0, 0], solid: false }); });
+  }
+  // A ledge under them with what each held, dried: heaps of lime from a full dish to none.
+  A.box('timber', [4.6, 0.045, 0.24], [0, 1.44, z - 0.08], { c: 0.008, solid: false }); for (const x of [-1.9, 0, 1.9]) A.box('castIron', [0.03, 0.16, 0.18], [x, 1.34, z - 0.1], { c: 0.006, solid: false });
+  for (let i = 0; i < 6; i++) { const x = -1.95 + i * 0.78, f = [1, 0.8, 0.58, 0.36, 0.16, 0][i]; A.lathe('case', [[0, 0.006], [0.06, 0], [0.066, 0.008], [0.13, 0.05], [0.135, 0.056], [0.13, 0.058], [0.062, 0.018], [0, 0.016]], 30, [x, 1.463, z - 0.07], { solid: false }); if (f) A.lathe('salt', [[0.075 + 0.05 * f, 0.03 + 0.022 * f], [0.06 * f + 0.02, 0.05 + 0.05 * f], [0, 0.056 + 0.075 * f]], 24, [x, 1.463, z - 0.07], { solid: false }); }
+  return [{ lx: X, lz: 1.8, hw: 0.5, hd: 3.95 }, { lx: px, lz: pz - 0.15, hw: 0.55, hd: 0.95 }, { lx: 0, lz: z - 0.1, hw: 2.45, hd: 0.16 }];
+}
+
+const FIT = { 'site-1': gateWheel, 'site-2': tideEngine, 'site-3': beamPump, 'site-4': hoist, 'site-5': saltPan, 'site-6': columns, 'site-7': floatGauge, 'site-8': stirrers, 'site-9': standards, 'site-10': steppedTanks, 'site-11': scaledMain };
 
 /** What stands in `siteId`'s room besides its host's furniture: `{ group, colliders }`, in the host's frame. `ext`: `{ x0, x1, z0, z1, topAt }`. */
 export function fitRoom(w, siteId, ext) {

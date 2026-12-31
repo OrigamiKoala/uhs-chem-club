@@ -1449,3 +1449,21 @@ skip them. Plan: `docs/plans/usnco-coverage-and-quest-plan.md`.
   A new room changes the baked ground light too: run `node tools/bake-lightmaps.mjs <world>` (needs `cwebp` and `dwebp`; about 4 minutes a world).
   `teeter/economy.js` `into()` measured distance along one axis only and kept far rooms standing. Teeter is within five draws of its budget
   (455 of 460), so the next thing built there must first save some.
+
+### The equilibria benches (phase 4, 2026-12-31)
+
+Six more, 8 stages each, two after the last bench of each of three worlds.
+
+- **Benches and numbers.** Teeter `q10-pressure` ($K_P$, percent split, solids and gases: `kits/pans-pressure.js`, `engine/eqdata-pressure.js`) and `q11-select`
+  (which solid forms first, ligands: `kits/pans-select.js`, `engine/eqdata-select.js`); Verdigris `q10-polyprotic` (`kits/ph-forms.js`, `engine/phdata-forms.js`)
+  and `q11-solids` (solids that answer to pH: `kits/ph-solids.js`, `engine/phdata-solids.js`); Brinewire `q9-ladder` (Latimer, Frost and Pourbaix diagrams:
+  `kits/cell-states.js`, `engine/celldata-ladder.js`) and `q10-meter` (a voltmeter as an analyst: `kits/cell-meter.js`, `engine/celldata-meter.js`).
+- **One way to build a bench** (`kits/instrument.js`, `kits/instrument-rigs.js`). `defineInstrument` takes a fixture's tap cells (`rows`), its glasses (`glass`: contents,
+  liquid, piston) and its flat drawing (`draw`), and makes both games from them: molecules in real glass at 3D On, the same window flat at 3D Off. `rig` adds solid parts
+  (burettes, electrodes, probes, metal strips, a meter) from `labware.js`. A glass stands at `standAt(g)`, so its front edge never covers the words under its window.
+- **Tap cells need the kit's `tapZones`.** A kit that does not pass a fixture's `tapZones` on draws the cells and ignores every tap; `verify:table` catches it.
+- **Rooms.** Teeter's rooms 10 and 11 (shells `sail` and `ribs`); Verdigris's two cisterns by the landing stage (room 10 under a groined brick vault, shell `cloister`; room 11 under brick
+  jack arches on iron girders, shell `jack`); Brinewire's two gate houses on the crest (room 7 under a round copper roof on tied ribs, shell `bow`; room 8 under a
+  hipped roof with a glazed lantern, shell `lantern`). `src/three/lib/lab-table.js` gathers a table of labware into one body for each material.
+- **Budgets.** Verdigris is allowed 970 draws and 2.1M triangles, Brinewire 800 and 1.47M, both within a few draws of what they cost now.
+- **Cover.** The mask holds twenty boxes: in Verdigris and Brinewire a room and its door share one.

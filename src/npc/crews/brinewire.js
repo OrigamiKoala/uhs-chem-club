@@ -94,7 +94,7 @@ export const CREW = Object.freeze([
   {
     id: 'brinewire-lineman', name: 'Dorian Platt', role: 'Lineman', model: 'crew-m101',
     bio: 'Almost took a lethal shock unbolting rusted power pole metals in salt fog.',
-    helpsWith: ['q1-halves'],
+    helpsWith: ['q1-halves', 'q9-ladder'],
     schedule: [
       { post: 'galvanic-1', act: 'idle', for: [20, 30] },
       { post: 'galvanic-17', act: 'idleShift', for: [15, 25] },
@@ -109,6 +109,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q1-halves': [
           ['Now that we know which metal wears down between those joints, we won’t put the same bad brackets back up.']
+        ],
+        'q9-ladder': [
+          ['We ran a wire to every pile on the south side. I checked them all, and I stood on them too.']
         ]
       }
     },
@@ -256,7 +259,7 @@ export const CREW = Object.freeze([
   {
     id: 'brinewire-meter', name: 'Noor Haddad', role: 'Meter reader', model: 'town-f004',
     bio: 'Walks twelve miles of wet boardwalk logging plunged meter needles.',
-    helpsWith: ['q4-potential'],
+    helpsWith: ['q4-potential', 'q10-meter'],
     schedule: [
       { post: 'electrolysis-12', act: 'idle', for: [20, 30] },
       { post: 'halves-2', act: 'idleShift', for: [15, 25] },
@@ -271,6 +274,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q4-potential': [
           ['Testing which metal pairs put out the strongest voltage caught the exact bypassed line draining us.']
+        ],
+        'q10-meter': [
+          ['I tested the clinic’s water with my old voltmeter, and the doctors believed the number.']
         ]
       }
     },

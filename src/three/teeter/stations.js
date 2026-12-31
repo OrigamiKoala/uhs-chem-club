@@ -34,7 +34,7 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent, toHost } from './host-plan.js';
-import { ROOMS, FACE, WALL_T, LEVEL, shaftOf } from './terrace-plan.js';
+import { ROOMS, FACE, WALL_T, LEVEL, shaftOf, ribsOf, ribArch } from './terrace-plan.js';
 import { kitFor } from '../kettle/kit.js';
 import { PUMP_GLAND } from './plant.js';
 import { Assembly } from './assembly.js';
@@ -115,6 +115,8 @@ function roofUnder(room, plan, lx, lz) {
     return r.top - (R - Math.sqrt(Math.max(0, R * R - off * off)));
   }
   if (r.shell === 'groin') { const h = 0.62, R = (1 + h * h) / (2 * h), t = Math.min(Math.abs(x - midX) / (r.depth / 2), Math.abs(z - midZ) / ((r.z[1] - r.z[0]) / 2), 1); return 3.5 + (r.top - 3.5) * (Math.sqrt(R * R - t * t) - (R - h)) / h; }
+  if (r.shell === 'sail') return 3.5 + (r.top - 3.5) * (1 - (((x - midX) / (r.depth / 2)) ** 2 + ((z - midZ) / ((r.z[1] - r.z[0]) / 2)) ** 2) / 2);
+  if (r.shell === 'ribs') { if (!ribsOf(r).some(q => Math.abs(q - x) < 0.3)) return r.top; const a = ribArch(r); return a.cy + Math.sqrt(Math.max(0, a.R * a.R - (z - midZ) ** 2)); }
   if (r.shell === 'joists') return Math.abs(z - (midZ - 3.5)) < 0.3 || Math.abs(z - (midZ + 3.5)) < 0.3 ? r.top - 0.42 : r.top;
   if (r.shell === 'gable') {
     const halfW = (r.z[1] - r.z[0]) / 2 + 1.0;
@@ -484,6 +486,28 @@ function kilnRoom(w) {
   return finish(h);
 }
 
+/**
+ * 10 THE GAS STORE. A riveted receiver lies along the left wall with its valve shut and its gauge climbing: its gas is splitting. On the back wall the same gas stands
+ * in two great glass cylinders, one under a bolted lid and one under a weighted piston. Bottles of gas are chained at the right (`fittings.js`).
+ */
+function gasStore(w) {
+  const h = start(w, 'site-10', 'host-gas-store');
+  h.hang(-h.room.x1 + 2.6, 3.1, 3.2);
+  h.hang(h.room.x1 - 2.2, 2.8, 3.2);
+  return finish(h);
+}
+
+/**
+ * 11 THE JAR ROOM. What salts are brought down out of the brine is tried here in jars before it is done in vats: seven jars on the back wall, each given a little more
+ * of the same salt, the white solid down first and the red only on top of it; the vats at the right, and the press the solid is squeezed dry in at the left (`fittings.js`).
+ */
+function jarRoom(w) {
+  const h = start(w, 'site-11', 'host-jar-room');
+  h.hang(-h.room.x1 + 1.9, 2.6, 3.2);
+  h.hang(h.room.x1 - 1.9, 2.6, 3.2);
+  return finish(h);
+}
+
 /** The pump barrel's gland over the floor (plant.js hangs the rod a hand over it). */
 const GLAND = PUMP_GLAND;
 
@@ -496,5 +520,7 @@ export const HOST_BUILDERS = {
   'site-6': pumpChamber,
   'site-7': settlingCistern,
   'site-8': plottingRoom,
-  'site-9': kilnRoom
+  'site-9': kilnRoom,
+  'site-10': gasStore,
+  'site-11': jarRoom
 };

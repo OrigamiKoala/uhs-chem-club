@@ -250,6 +250,438 @@
       ],
       "answer": "b",
       "explanation": "The cell reaction is $\\ce{Cu + 2 Ag+ -> Cu^2+ + 2 Ag}$. Taking out a reactant ion makes $Q$ larger, so the voltage falls."
+    },
+    {
+      "id": "q9-ladder#e1",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$E^\\circ$ is $0.77$ V for $\\ce{Fe^3+ + e- -> Fe^2+}$ and $-0.44$ V for $\\ce{Fe^2+ + 2 e- -> Fe}$. What is $E^\\circ$ for $\\ce{Fe^3+ + 3 e- -> Fe}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-0.04$ V"
+        },
+        {
+          "id": "b",
+          "label": "$0.33$ V"
+        },
+        {
+          "id": "c",
+          "label": "$0.17$ V"
+        },
+        {
+          "id": "d",
+          "label": "$-0.11$ V"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Energies add: $3E^\\circ = 1(0.77) + 2(-0.44) = -0.11$, so $E^\\circ = -0.04$ V."
+    },
+    {
+      "id": "q9-ladder#e2",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In acid, $E^\\circ$ is $1.20$ V for $\\ce{ClO4-}$ to $\\ce{ClO3-}$ and $1.18$ V for $\\ce{ClO3-}$ to $\\ce{HClO2}$. What is it for $\\ce{ClO4-}$ to $\\ce{HClO2}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.19$ V"
+        },
+        {
+          "id": "b",
+          "label": "$2.38$ V"
+        },
+        {
+          "id": "c",
+          "label": "$0.02$ V"
+        },
+        {
+          "id": "d",
+          "label": "$1.42$ V"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Both steps move two electrons, so $4E^\\circ = 2(1.20) + 2(1.18)$ and $E^\\circ = 1.19$ V."
+    },
+    {
+      "id": "q9-ladder#e3",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A ladder for element $\\ce{M}$ reads $\\ce{M^3+}$, $0.20$ V, $\\ce{M^2+}$, $0.90$ V, $\\ce{M+}$. What does $\\ce{M^2+}$ do in water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It turns into $\\ce{M^3+}$ and $\\ce{M+}$"
+        },
+        {
+          "id": "b",
+          "label": "It stays as it is"
+        },
+        {
+          "id": "c",
+          "label": "It reduces water to hydrogen"
+        },
+        {
+          "id": "d",
+          "label": "It oxidizes $\\ce{M+}$ to $\\ce{M}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The step out of $\\ce{M^2+}$ is higher than the step into it. $E^\\circ = 0.90 - 0.20 = 0.70$ V for $\\ce{2 M^2+ -> M^3+ + M+}$, so it runs."
+    },
+    {
+      "id": "q9-ladder#e4",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "On a graph of $nE^\\circ$ against oxidation state, a point lies above the straight line between its two neighbors. What does that say about the state?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It disproportionates into those neighbors"
+        },
+        {
+          "id": "b",
+          "label": "It is the most stable state"
+        },
+        {
+          "id": "c",
+          "label": "It is the strongest oxidizing agent"
+        },
+        {
+          "id": "d",
+          "label": "Its neighbors combine to form it"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Falling to both neighbors together brings the average $nE^\\circ$ down to the line between them, which means a negative $\\Delta G^\\circ$. A point below the line would be formed from its neighbors."
+    },
+    {
+      "id": "q9-ladder#e5",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How does $E$ for $\\ce{MnO4- + 8 H3O+ + 5 e- -> Mn^2+ + 12 H2O}$ change when the pH rises from $0$ to $2.0$, with the manganese ions kept equal?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It falls by $0.19$ V"
+        },
+        {
+          "id": "b",
+          "label": "It falls by $0.12$ V"
+        },
+        {
+          "id": "c",
+          "label": "It rises by $0.19$ V"
+        },
+        {
+          "id": "d",
+          "label": "It does not change"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$E = E^\\circ - \\frac{0.0592}{5} \\times 8 \\times \\text{pH}$. At pH 2.0 that is a fall of $0.0947 \\times 2.0 = 0.19$ V."
+    },
+    {
+      "id": "q9-ladder#e6",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "On a graph of $E$ against pH, the border between $\\ce{Cu^2+}$ and $\\ce{Cu}$ is a flat line. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H3O+}$ takes no part in $\\ce{Cu^2+ + 2 e- -> Cu}$"
+        },
+        {
+          "id": "b",
+          "label": "No electrons are moved"
+        },
+        {
+          "id": "c",
+          "label": "Copper does not react with acid"
+        },
+        {
+          "id": "d",
+          "label": "Both forms are dissolved"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Only electrons and copper are in the reaction, so $E$ cannot depend on pH. A border would be upright if the reaction had $\\ce{H3O+}$ but no electrons."
+    },
+    {
+      "id": "q9-ladder#e7",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is the slope of the border for $\\ce{Fe3O4 + 8 H3O+ + 2 e- -> 3 Fe^2+ + 12 H2O}$ on a graph of $E$ against pH?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-0.24$ V for each pH unit"
+        },
+        {
+          "id": "b",
+          "label": "$-0.0592$ V for each pH unit"
+        },
+        {
+          "id": "c",
+          "label": "$-0.015$ V for each pH unit"
+        },
+        {
+          "id": "d",
+          "label": "$-0.47$ V for each pH unit"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The slope is $-0.0592 \\times \\frac{8}{2} = -0.24$ V: the number of $\\ce{H3O+}$ over the number of electrons."
+    },
+    {
+      "id": "q9-ladder#e8",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "At what voltage must zinc be held to keep $[\\ce{Zn^2+}]$ at $1.0 \\times 10^{-6}$ M? $E^\\circ = -0.76$ V.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-0.94$ V"
+        },
+        {
+          "id": "b",
+          "label": "$-0.58$ V"
+        },
+        {
+          "id": "c",
+          "label": "$-1.12$ V"
+        },
+        {
+          "id": "d",
+          "label": "$-0.76$ V"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$E = -0.76 - \\frac{0.0592}{2} \\times 6 = -0.94$ V. Lower ion concentrations need a lower voltage."
+    },
+    {
+      "id": "q10-meter#e1",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A copper strip in a sample and a copper strip in $1.0$ M $\\ce{Cu^2+}$ give $0.207$ V. What is $[\\ce{Cu^2+}]$ in the sample?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.0 \\times 10^{-7}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$3.2 \\times 10^{-4}$ M"
+        },
+        {
+          "id": "c",
+          "label": "$1.0 \\times 10^{-14}$ M"
+        },
+        {
+          "id": "d",
+          "label": "$1.0 \\times 10^{7}$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\log[\\ce{Cu^2+}] = -\\frac{2 \\times 0.207}{0.0592} = -7.0$. Two electrons are moved for each ion."
+    },
+    {
+      "id": "q10-meter#e2",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$E^\\circ$ is $0.80$ V for $\\ce{Ag+ + e- -> Ag}$ and $0.22$ V for $\\ce{AgCl(s) + e- -> Ag + Cl-}$. What is $K_{sp}$ of $\\ce{AgCl}$ from these values?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2 \\times 10^{-10}$"
+        },
+        {
+          "id": "b",
+          "label": "$6 \\times 10^{9}$"
+        },
+        {
+          "id": "c",
+          "label": "$4 \\times 10^{-14}$"
+        },
+        {
+          "id": "d",
+          "label": "$1 \\times 10^{-5}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Subtracting gives $\\ce{AgCl(s) -> Ag+ + Cl-}$ with $E^\\circ = 0.22 - 0.80 = -0.58$ V. $\\log K = \\frac{-0.58}{0.0592} = -9.8$, so $K = 2 \\times 10^{-10}$."
+    },
+    {
+      "id": "q10-meter#e3",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Ammonia is added to the $\\ce{Cu^2+}$ beaker of a $\\ce{Zn}$ and $\\ce{Cu}$ cell. What happens to the voltage?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It falls, because free $\\ce{Cu^2+}$ is tied up"
+        },
+        {
+          "id": "b",
+          "label": "It rises, because $\\ce{Cu(NH3)4^2+}$ is more stable"
+        },
+        {
+          "id": "c",
+          "label": "It stays the same, because the copper is still dissolved"
+        },
+        {
+          "id": "d",
+          "label": "It falls, because ammonia reacts with the copper strip"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The strip answers only to free $\\ce{Cu^2+}$. With less of a reactant, $Q$ grows and the voltage falls."
+    },
+    {
+      "id": "q10-meter#e4",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$E^\\circ$ is $1.50$ V for $\\ce{Au^3+ + 3 e- -> Au}$ and $1.00$ V for $\\ce{Au(Cl)4- + 3 e- -> Au + 4 Cl-}$. What is $K_f$ of $\\ce{Au(Cl)4-}$, roughly?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2 \\times 10^{25}$"
+        },
+        {
+          "id": "b",
+          "label": "$3 \\times 10^{8}$"
+        },
+        {
+          "id": "c",
+          "label": "$5 \\times 10^{-26}$"
+        },
+        {
+          "id": "d",
+          "label": "$7 \\times 10^{16}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\log K_f = \\frac{3(1.50 - 1.00)}{0.0592} = 25.3$. Chloride holds gold(III) very tightly."
+    },
+    {
+      "id": "q10-meter#e5",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{Sn^2+}$ ($0.15$ V, two electrons) is titrated with $\\ce{Ce^4+}$ ($1.61$ V, one electron). What is the voltage at the equivalence point?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.64$ V"
+        },
+        {
+          "id": "b",
+          "label": "$0.88$ V"
+        },
+        {
+          "id": "c",
+          "label": "$1.12$ V"
+        },
+        {
+          "id": "d",
+          "label": "$1.46$ V"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each couple counts by its electrons: $E = \\frac{2(0.15) + 1(1.61)}{3} = 0.64$ V."
+    },
+    {
+      "id": "q10-meter#e6",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The voltage of a standard cell rises as it is warmed. What must be true of the cell reaction?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\Delta S^\\circ > 0$"
+        },
+        {
+          "id": "b",
+          "label": "$\\Delta S^\\circ < 0$"
+        },
+        {
+          "id": "c",
+          "label": "$\\Delta H^\\circ > 0$"
+        },
+        {
+          "id": "d",
+          "label": "$\\Delta G^\\circ > 0$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\frac{dE^\\circ}{dT} = \\frac{\\Delta S^\\circ}{nF}$. A rising voltage means a positive slope and a positive $\\Delta S^\\circ$."
+    },
+    {
+      "id": "q10-meter#e7",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A cell with $n = 2$ has $E^\\circ = 1.100$ V at $298$ K and $1.092$ V at $318$ K. What is $\\Delta S^\\circ$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-77\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "b",
+          "label": "$-39\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "c",
+          "label": "$+77\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "d",
+          "label": "$-1540\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Slope: $\\frac{-0.008\\text{ V}}{20\\text{ K}} = -4.0 \\times 10^{-4}\\,\\frac{\\text{V}}{\\text{K}}$. Multiply by $nF = 2 \\times 96485$ to get $-77\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$."
+    },
+    {
+      "id": "q10-meter#e8",
+      "quest": "q10-meter",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A cell has $E^\\circ = 1.10$ V at every temperature from $280$ K to $360$ K, but it is built with $Q = 10^{3}$. How does its voltage change on warming?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It starts below $1.10$ V and falls further"
+        },
+        {
+          "id": "b",
+          "label": "It stays at $1.10$ V"
+        },
+        {
+          "id": "c",
+          "label": "It starts below $1.10$ V and rises toward it"
+        },
+        {
+          "id": "d",
+          "label": "It starts above $1.10$ V and rises further"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$E = E^\\circ - \\frac{RT}{nF}\\ln Q$. With $Q$ above 1 the last term is taken away, and it grows with $T$."
     }
   ],
   "bench": {

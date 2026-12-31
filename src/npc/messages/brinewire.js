@@ -99,6 +99,38 @@ export const MESSAGES = [
     signoff: 'Ilse Varga'
   },
   {
+    id: 'unit10/q9-ladder',
+    questKey: 'unit10/q9-ladder',
+    worldId: 'unit10',
+    worldName: 'Brinewire',
+    questTitle: 'Reduction Ladders',
+    fromId: 'brinewire-lineman',
+    fromName: 'Dorian Platt',
+    fromRole: 'Lineman',
+    subject: 'The south side is wired',
+    body: [
+      'We hold every pile at the voltage you worked out, and the new test plates came up as bright as they went in.',
+      'I took my dogs out along the whole south walk on Sunday. First time in a year I wasn’t looking at my feet.'
+    ],
+    signoff: 'Dorian Platt'
+  },
+  {
+    id: 'unit10/q10-meter',
+    questKey: 'unit10/q10-meter',
+    worldId: 'unit10',
+    worldName: 'Brinewire',
+    questTitle: 'Cells as Instruments',
+    fromId: 'brinewire-meter',
+    fromName: 'Noor Haddad',
+    fromRole: 'Meter reader',
+    subject: 'The clinic has its answer',
+    body: [
+      'Two silver strips and my voltmeter, and we had the number in ten minutes. There’s so little silver in there that no scale would have found it.',
+      'My niece went home on Friday. I held her the whole way in the truck.'
+    ],
+    signoff: 'Noor Haddad'
+  },
+  {
     id: 'unit10/boss-clamp',
     questKey: 'unit10/boss-clamp',
     worldId: 'unit10',

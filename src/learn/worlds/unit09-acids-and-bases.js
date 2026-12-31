@@ -108,6 +108,28 @@ export const UNIT_09 = {
       module: () => import('../quests/unit09/q8-capacity.js')
     },
     {
+      id: 'q10-polyprotic',
+      title: 'Polyprotic Acids',
+      line: 'Three drums of phosphate lost their labels; find which form is in each solution.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit09/q10-polyprotic.js')
+    },
+    {
+      id: 'q11-solids',
+      title: 'Solubility and pH',
+      line: 'Acid cleared the crust from one pipe and not the next; find which solids dissolve.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit09/q11-solids.js')
+    },
+    {
       id: 'boss-leach',
       title: 'The Leach',
       line: 'The sump pump at the pump house calls every vessel safe; test five vessels against it.',

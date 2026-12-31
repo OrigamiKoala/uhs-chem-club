@@ -147,6 +147,38 @@ export const MESSAGES = [
     signoff: 'Matthias Kern'
   },
   {
+    id: 'unit09/q10-polyprotic',
+    questKey: 'unit09/q10-polyprotic',
+    worldId: 'unit09',
+    worldName: 'Verdigris',
+    questTitle: 'Polyprotic Acids',
+    fromId: 'verdigris-medic',
+    fromName: 'Rhea Lund',
+    fromRole: 'Fort medic',
+    subject: 'He can see again',
+    body: [
+      'I mixed the two you picked out, and it came to the right pH on the first try. He opened his eyes and asked who’d won at cards.',
+      'I’ve painted the names right onto the drums. Let them try to scrape that off.'
+    ],
+    signoff: 'Rhea Lund'
+  },
+  {
+    id: 'unit09/q11-solids',
+    questKey: 'unit09/q11-solids',
+    worldId: 'unit09',
+    worldName: 'Verdigris',
+    questTitle: 'Solubility and pH',
+    fromId: 'verdigris-intake',
+    fromName: 'Kofi Mensah',
+    fromRole: 'Intake engineer',
+    subject: 'Water on my street',
+    body: [
+      'You were right, that crust came from a strong acid’s salt, so more acid was never going to shift it. We found something that holds the metal, and it washed out overnight.',
+      'My two filled the bath and wouldn’t get out of it. Nobody minded.'
+    ],
+    signoff: 'Kofi Mensah'
+  },
+  {
     id: 'unit09/boss-leach',
     questKey: 'unit09/boss-leach',
     worldId: 'unit09',

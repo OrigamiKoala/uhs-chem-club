@@ -33,6 +33,8 @@ import './cell-dip.js';
 import './cell-supply.js';
 import './cell-load.js';
 import './cell-cans.js';
+import './cell-states.js';
+import './cell-meter.js';
 import './cell-tour-min.js';
 import './cell-tour-demos.js';
 // Glass beakers at 3D On for the instruments above (the 3D reaction kit): imported after them, since it dresses what they register.
@@ -94,6 +96,7 @@ export const CELL_KIT = {
   paintFixture,
   hotspots: cellHotspots,
   onMiss: (table, msg) => { revealTable(table); noteMiss(msg); },
+  tapZones: (f, state) => fixtureHandler(f.kind)?.tapZones?.(f, state) || HEAT_KIT.tapZones?.(f, state) || [],
   live: state => Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)),
   faceKey,
   piece3d,

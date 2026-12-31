@@ -86,5 +86,21 @@ export const INTROS = {
       'Kofi’s mix keeps the acid off the steel, for a while. There’s a storm coming, and I have to go back up.',
       'Nobody can tell me how long a while is.'
     ]
+  },
+  'q10-polyprotic': {
+    who: 'verdigris-medic', when: 'Last night', deed: 'stand',
+    event: { kind: 'scrape', what: 'drums', n: 3 },
+    tell: [
+      'Those three made my eye rinse. Two of them go together, and the wrong pair would burn worse than the acid did.',
+      'I’ve got a guard in there with both eyes shut. I told him it would be an hour.'
+    ]
+  },
+  'q11-solids': {
+    who: 'verdigris-intake',
+    event: { kind: 'crust' },
+    tell: [
+      'A splash of weak acid took the crust out of the first pipe, so I tried it on this one too.',
+      'Nothing. My street’s been carrying buckets since Monday, and my kids think it’s a game.'
+    ]
   }
 };

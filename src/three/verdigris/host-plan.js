@@ -1,12 +1,13 @@
 /**
- * verdigris/host-plan.js — What each of Verdigris's eight hosts is, which room of the drowned fort it stands in, and where
+ * verdigris/host-plan.js — What each of Verdigris's eleven hosts is, which room of the drowned fort it stands in, and where
  * its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:verdigris` all stand on this one table.
  *
  * A host is the working of ONE ROOM (`fort-plan.js` declares them) and its bench: the gatehouse's sluice winch, the
  * tide tower's stilling well, the twin cistern's arcade, the acid store's racks, the salt cistern's settling cells, the
- * keep's dosing tank, the water gate's two sluices, the great cistern's reserve vats. The room's shell (floor, walls,
+ * keep's dosing tank, the water gate's two sluices, the great cistern's reserve vats, the three-tank cistern's stepped
+ * neutralising tanks, the solids cistern's scaled main. The room's shell (floor, walls,
  * roof) is the fort's (`terrain.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z): `PLATE_FROM_BACK` out from the room's back wall, across its middle; `face`
@@ -41,7 +42,9 @@ const PLAN = {
   'site-9': { questId: 'q9-titrate', label: 'Bench 6 - Titration', title: 'Titration', structure: 'titration-cistern', kind: 'burette', skin: 'desk', plate: 'VDG-06' },
   'site-6': { questId: 'q6-titrate', label: 'Bench 7 - Titration Curves', title: 'Titration Curves', structure: 'dosing-hall', kind: 'burette', skin: 'deck', plate: 'VDG-07' },
   'site-7': { questId: 'q7-buffer', label: 'Bench 8 - Buffers', title: 'Buffers', structure: 'water-gate', kind: 'flask', skin: 'deck', plate: 'VDG-08' },
-  'site-8': { questId: 'q8-capacity', label: 'Bench 9 - Buffer Capacity', title: 'Buffer Capacity', structure: 'great-cistern', kind: 'plot', skin: 'desk', plate: 'VDG-09' }
+  'site-8': { questId: 'q8-capacity', label: 'Bench 9 - Buffer Capacity', title: 'Buffer Capacity', structure: 'great-cistern', kind: 'plot', skin: 'desk', plate: 'VDG-09' },
+  'site-10': { questId: 'q10-polyprotic', label: 'Bench 10 - Polyprotic Acids', title: 'Polyprotic Acids', structure: 'three-tank-cistern', kind: 'burette', skin: 'deck', plate: 'VDG-10' },
+  'site-11': { questId: 'q11-solids', label: 'Bench 11 - Solubility and pH', title: 'Solubility and pH', structure: 'solids-cistern', kind: 'dish', skin: 'shelf', plate: 'VDG-11' }
 };
 
 /** The way a plate looks, as a unit vector, for each `face`. */

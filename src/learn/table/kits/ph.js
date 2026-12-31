@@ -40,6 +40,8 @@ import './ph-transfer.js';
 import './ph-pairs.js';
 import './ph-meet.js';
 import './ph-titr.js';
+import './ph-forms.js';
+import './ph-solids.js';
 
 export const PH_KIT_ID = 'ph';
 export const PH_BOUNDS = HEAT_BOUNDS;
@@ -154,6 +156,7 @@ export const PH_KIT = {
   // A short demonstration of an instrument being used, for the Tour: the fixture t seconds into it.
   demoOf: (f, t) => demoView(f, t),
   // A mechanism view (a window of moving particles) keeps the table's loop running and gives its painters a clock.
+  tapZones: (f, state) => fixtureHandler(f.kind)?.tapZones?.(f, state) || HEAT_KIT.tapZones?.(f, state) || [],
   live: state => Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)),
   paintPiece,
   paintFixture,
