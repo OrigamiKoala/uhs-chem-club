@@ -59,6 +59,7 @@ import { kit, isLite } from './lib/lite.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
+import { labMaterials } from './labware.js';
 import { attachCrew } from './npc/attach.js';
 import { comesAt, standAt, hasRing } from './ring.js';
 
@@ -276,13 +277,17 @@ export class BrinewireWorld {
     M.glass = std({ color: 0xd5dfe2, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.24, depthWrite: false });
     M.glazing = std({ color: 0x8fa39c, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
     M.glassDark = std({ color: 0x0f1214, roughness: 0.08, metalness: 0.2 });
+    // Coloured solutions behind glass: each vessel's own colour is in its vertices.
+    M.dye = std({ color: 0xffffff, roughness: 0.05, metalness: 0, vertexColors: true, transparent: true, opacity: 0.84, depthWrite: false });
     // THE ONE CLEAN THING in a weathered works: the cased instrument keeps its own bright paint and bare metal.
     M.case = std({ color: 0xd2d3c6, roughness: 0.42, metalness: 0.05 });
     M.caseDark = std({ color: 0x23282a, roughness: 0.5, metalness: 0.4 });
     // The one warm thing: a filament behind glass.
     M.lantern = std({ color: 0x5a4a38, emissive: 0xffb060, emissiveIntensity: 9, roughness: 0.6 });
 
-    for (const m of new Set(Object.values(M))) this.own(m);
+    // The laboratory glass, china and metal of the two work tables on the crest (`labware.js`).
+    this.lab = labMaterials();
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) this.own(m);
     this.M = M;
     this.lampColor = 0xffe0bc;
     this.lanternMat = M.lantern;
@@ -340,7 +345,7 @@ export class BrinewireWorld {
     const lists = buildBarrage(this.plan);
     const mat = {
       concrete: this.M.concrete, face: this.M.face, coping: this.M.coping, deck: this.M.deck, block: this.M.block, vault: this.M.vault,
-      brick: this.M.brick, floor: this.M.floor, steel: this.M.darkSteel, roof: this.M.copperRoof, sheet: this.M.roofSheet, gable: this.M.block, tiles: this.M.tiles, glazed: this.M.glazed, rail: this.M.rail, timber: this.M.timber, mesh: this.M.mesh
+      brick: this.M.brick, floor: this.M.floor, steel: this.M.darkSteel, roof: this.M.copperRoof, sheet: this.M.roofSheet, gable: this.M.block, tiles: this.M.tiles, glazed: this.M.glazed, rail: this.M.rail, timber: this.M.timber, mesh: this.M.mesh, glazing: this.M.glazing
     };
     const barrage = new THREE.Group();
     barrage.name = 'barrage';

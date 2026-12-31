@@ -108,6 +108,17 @@ const BUILD = {
   'room-6'(B, r, L, d, cols, things) {
     things.push(['bellows:drum', r.maxX - 0.55, L, r.minZ + 0.6, 0.3], ['bellows:drum', r.maxX - 0.55, L, r.minZ + 1.3, 1.7], ['bellows:compressor', r.maxX - 0.6, L, r.maxZ - 1.3, 0], ['bellows:cabinet', r.maxX - 0.4, L, d.minZ - 0.9, -Math.PI / 2], ['bellows:extinguisher', r.maxX - 0.35, L, d.maxZ + 0.5, -Math.PI / 2]);
     void B; void cols;
+  },
+  /** The states house: lockers, a pile of new discs in crates, the brine main under the eaves. */
+  'room-7'(B, r, L, d, cols, things) {
+    const x = r.maxX; things.push(['bellows:locker', x - 0.26, L, r.maxZ - 0.5, -Math.PI / 2], ['bellows:locker', x - 0.26, L, r.maxZ - 1.02, -Math.PI / 2], ['bellows:crate', x - 0.5, L, r.minZ + 0.8, 0.08], ['bellows:crate', x - 0.52, L + 0.464, r.minZ + 0.78, -0.1], ['bellows:extinguisher', x - 0.22, L + 0.8, d.minZ - 0.45, -Math.PI / 2, { low: true }]);
+    main(B, 'copper', [r.minX + 0.2, L + 4.1, r.minZ + 0.45], [x - 0.1, L + 4.1, r.minZ + 0.45], 0.075, L + 4.75, 0.4); tray(B, [x - 0.9, L + 3.9, r.minZ + 0.4], [x - 0.9, L + 3.9, r.maxZ - 0.3], L + 4.72, 6);
+  },
+  /** The standards house: the relay cubicles by the door, the clerk's desk and its chair. */
+  'room-8'(B, r, L, d, cols, things) {
+    cubicles(B, r.maxX - 0.03, L, d.minZ - 3.1, 3, 0.8, 2.1); cols.push({ minX: r.maxX - 0.7, maxX: r.maxX, minZ: d.minZ - 3.15, maxZ: d.minZ - 0.6 });
+    things.push(['ember:desk', r.maxX - 0.75, L, r.maxZ - 1.5, -Math.PI / 2], ['chair', r.maxX - 1.55, L, r.maxZ - 1.35, 1.7], ['bellows:extinguisher', r.maxX - 0.22, L + 0.8, d.maxZ + 0.45, -Math.PI / 2, { low: true }]);
+    B.box('paper', 0.32, 0.03, 0.24, r.maxX - 0.95, L + 0.81, r.maxZ - 1.2, 0, 0.2, 0); main(B, 'steel', [r.minX + 0.2, L + 4.0, r.minZ + 0.5], [r.maxX - 0.1, L + 4.0, r.minZ + 0.5], 0.09, L + 4.62, 0.6);
   }
 };
 

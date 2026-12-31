@@ -1,0 +1,113 @@
+{
+  "problems": [
+    {
+      "id": "q9-ladder#b1",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "On such a graph, states $+2$, $+4$ and $+7$ have $nE^\\circ$ of $-2.4$, $0.1$ and $5.2$ V. Which state is the strongest oxidizing agent?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$+7$"
+        },
+        {
+          "id": "b",
+          "label": "$+2$"
+        },
+        {
+          "id": "c",
+          "label": "$+4$"
+        },
+        {
+          "id": "d",
+          "label": "The element, at $0$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The slope between two states is the $E^\\circ$ of the step. It is steepest on the way down from $+7$, about $1.7$ V, so that state takes electrons most readily."
+    },
+    {
+      "id": "q9-ladder#b2",
+      "quest": "q9-ladder",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In acid, $\\ce{Hg2^2+}$ has $E^\\circ = 0.80$ V to $\\ce{Hg}$, and $\\ce{Hg^2+}$ has $0.91$ V to $\\ce{Hg2^2+}$. Does $\\ce{Hg2^2+}$ disproportionate?",
+      "options": [
+        {
+          "id": "a",
+          "label": "No, because $E^\\circ$ would be $-0.11$ V"
+        },
+        {
+          "id": "b",
+          "label": "Yes, because $E^\\circ$ would be $+0.11$ V"
+        },
+        {
+          "id": "c",
+          "label": "Yes, because it is in a middle state"
+        },
+        {
+          "id": "d",
+          "label": "No, because both values are positive"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The step out of $\\ce{Hg2^2+}$, $0.80$ V, is lower than the step into it, $0.91$ V. $E^\\circ = 0.80 - 0.91 = -0.11$ V."
+    }
+  ],
+  "worked": {
+    "id": "q9-ladder#w",
+    "quest": "q9-ladder",
+    "beyondAp": true,
+    "title": "The vanadium ladder",
+    "setup": "In acid, $\\ce{VO2+}$ is reduced to $\\ce{VO^2+}$ at $1.00$ V, $\\ce{VO^2+}$ to $\\ce{V^3+}$ at $0.34$ V, $\\ce{V^3+}$ to $\\ce{V^2+}$ at $-0.26$ V, and $\\ce{V^2+}$ to $\\ce{V}$ at $-1.13$ V.",
+    "steps": [
+      {
+        "say": "What is $nE^\\circ$ of $\\ce{V^2+}$ on a graph where the metal is at zero?",
+        "kind": "number",
+        "answer": -2.26,
+        "unit": "V",
+        "calc": "2*(-1.13)",
+        "hint": "Two electrons separate it from the metal.",
+        "explain": "$2 \\times (-1.13) = -2.26$ V."
+      },
+      {
+        "say": "What is $nE^\\circ$ of $\\ce{VO2+}$, where vanadium is $+5$?",
+        "kind": "number",
+        "answer": -1.18,
+        "unit": "V",
+        "calc": "2*(-1.13)-0.26+0.34+1.00",
+        "hint": "Add each one-electron step to the height below it.",
+        "explain": "$-2.26 - 0.26 + 0.34 + 1.00 = -1.18$ V."
+      },
+      {
+        "say": "What is $E^\\circ$ for $\\ce{VO2+}$ going all the way to $\\ce{V}$?",
+        "kind": "number",
+        "answer": -0.236,
+        "unit": "V",
+        "calc": "(2*(-1.13)-0.26+0.34+1.00)/5",
+        "hint": "Divide by the electrons of the whole drop.",
+        "explain": "$\\frac{-1.18}{5} = -0.24$ V."
+      },
+      {
+        "say": "What is $E^\\circ$ for $\\ce{2 V^3+ + 2 H2O -> VO^2+ + V^2+ + 2 H+}$?",
+        "kind": "number",
+        "answer": -0.6,
+        "unit": "V",
+        "calc": "-0.26-0.34",
+        "hint": "One $\\ce{V^3+}$ is reduced and the other is oxidized.",
+        "explain": "$-0.26 - 0.34 = -0.60$ V, so $\\ce{V^3+}$ does not disproportionate."
+      },
+      {
+        "say": "What is $E$ for $\\ce{VO^2+ + 2 H+ + e- -> V^3+ + H2O}$ at pH $2.00$, with the two ions equal?",
+        "kind": "number",
+        "answer": 0.103,
+        "unit": "V",
+        "calc": "0.34-0.0592*2*2.00",
+        "hint": "Two $\\ce{H+}$ are used for one electron.",
+        "explain": "$0.34 - 0.0592 \\times 2 \\times 2.00 = 0.10$ V."
+      }
+    ],
+    "finish": "One column of steps gives every jump, every state that lasts, and how each voltage moves with pH."
+  }
+}

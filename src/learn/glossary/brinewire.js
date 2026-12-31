@@ -5,7 +5,7 @@
  * `recap: true` marks a term from an earlier world, re-glossed here because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis', 'boss-clamp'];
+export const QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis', 'q9-ladder', 'q10-meter', 'boss-clamp'];
 
 export const TERMS = [
   { id: 'electron', term: 'electron', gloss: 'a tiny particle with a negative charge, found in every atom', quest: 'q1-halves', stage: 1, recap: 'Tallow', re: /\belectrons?\b/i },
@@ -41,7 +41,11 @@ export const TERMS = [
   { id: 'electrolysis', term: 'electrolysis', gloss: 'using an outside source of electricity to force a reaction that would not run by itself', quest: 'q6-electrolysis', stage: 1, re: /\belectroly(sis|tic)\b/i },
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass in grams of one mole of a substance (g/mol)', quest: 'q6-electrolysis', stage: 4, recap: 'Tallow', re: /\bmolar mass(?:es)?\b/i },
   { id: 'faraday-law', term: 'Faraday\'s law', gloss: 'the mass deposited is proportional to the charge passed', quest: 'q6-electrolysis', stage: 4, re: /\bFaraday's law\b/i },
-  { id: 'overpotential', term: 'overpotential', gloss: 'extra voltage a reaction needs beyond the textbook value', quest: 'q6-electrolysis', stage: 6, re: /\boverpotential\b/i }
+  { id: 'overpotential', term: 'overpotential', gloss: 'extra voltage a reaction needs beyond the textbook value', quest: 'q6-electrolysis', stage: 6, re: /\boverpotential\b/i },
+  { id: 'disproportionation', term: 'disproportionation', gloss: 'one substance being oxidized and reduced at once, into the states on either side of it', quest: 'q9-ladder', stage: 3, re: /\bdisproportionat\w*/i },
+  { id: 'cathodic-protection', term: 'cathodic protection', gloss: 'keeping a metal from corroding by holding it at a voltage where its ions turn back into metal', quest: 'q9-ladder', stage: 8, re: /\bcathodic protection\b/i },
+  { id: 'ligand', term: 'ligand', gloss: 'a molecule or ion that gives a lone pair to a metal ion and holds on to it', quest: 'q10-meter', stage: 3, recap: 'Teeter', re: /\bligands?\b/i },
+  { id: 'equivalence-point', term: 'equivalence point', gloss: 'the moment in a titration when just enough has been added to react with everything', quest: 'q10-meter', stage: 5, recap: 'Verdigris', re: /\bequivalence points?\b/i }
 ];
 
 /**

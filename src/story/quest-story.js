@@ -356,6 +356,28 @@ export const QUEST_STORY = {
     pin: 'Magnesium paired with silver gives the highest voltage (3.17 V) for Brinewire\'s grid.'
   },
   /* ---- Brinewire: the Clamp's five cells, read the way every cell on the road was ---- */
+  'unit10/q9-ladder': {
+    scene: 'ladder-to-map',
+    role: 'Station Fix',
+    mystery: "Two iron piles stand in the same sea. Why does one of them crumble while the other stays whole?",
+    beats: [
+      { to: 0.32, say: "Along a ladder it is energy that adds up, not voltage. Plot it for each state, and the slope between two states is the voltage of that step." },
+      { to: 0.62, say: "The voltage of oxygen falls 0.059 V for each unit of pH. In the sea it is 0.82 V, still far above iron." },
+      { to: 0.95, say: "Put pH on one axis and voltage on the other, and iron gets a map. Hold a pile below the lowest line and it stays metal." }
+    ],
+    pin: "A wire held one pile at a voltage where iron stays metal."
+  },
+  'unit10/q10-meter': {
+    scene: 'volts-tell',
+    role: 'Station Fix',
+    mystery: "The test lab lost every gauge it had, and one voltmeter still works. What can a voltage tell about the water?",
+    beats: [
+      { to: 0.32, say: "Each time the silver gets ten times thinner, the reading grows by 0.059 V. A few ions too few to weigh still give a clear number." },
+      { to: 0.64, say: "Run cerium into iron and the voltage jumps where the last iron is used up. The jump marks the end point without any color." },
+      { to: 0.95, say: "Warm a cell and watch its voltage move. The slope of that line gives the entropy change, and with one reading, the heat as well." }
+    ],
+    pin: "Two strips and a voltmeter found the silver that no scale could weigh."
+  },
   'unit10/boss-clamp': {
     scene: 'clamp-open',
     role: 'Boss Payoff',
@@ -466,6 +488,28 @@ export const QUEST_STORY = {
     pin: 'Not always: it is neutral only if both were strong and neither was left over.'
   },
   /* ---- Verdigris: the Fifth called the marsh water acid and measured nothing ---- */
+  'unit09/q10-polyprotic': {
+    scene: 'proton-by-proton',
+    role: 'Station Fix',
+    mystery: "Three drums of phosphate lost their labels, and an eye rinse needs the right two. Which form of it is which?",
+    beats: [
+      { to: 0.32, say: "Phosphoric acid gives up its protons one at a time. As the pH passes each pKa, one form gives way to the next." },
+      { to: 0.64, say: "With two acids in one flask, the base takes the strong acid first. The curve jumps once for each of them." },
+      { to: 0.95, say: "Thin an acid far enough and its pH settles just under 7. Water brings ions of its own, so an acid never turns basic." }
+    ],
+    pin: "The pH shows which form of phosphate is in a drum: each pKa is a border."
+  },
+  'unit09/q11-solids': {
+    scene: 'acid-lets-go',
+    role: 'Station Fix',
+    mystery: "Acid cleared the crust from one pipe and did nothing in the next. What decides whether a solid dissolves?",
+    beats: [
+      { to: 0.32, say: "Fluoride comes from a weak acid, so acid takes it away and more of the solid dissolves. Iodide comes from a strong acid and stays as it is." },
+      { to: 0.64, say: "The pH controls how much sulfide a metal can find. Between two pH values, zinc leaves as a solid and iron stays behind." },
+      { to: 0.95, say: "Zinc hydroxide dissolves in acid and again in strong base, where hydroxide holds the zinc. In between, most of it is a white solid." }
+    ],
+    pin: "Acid dissolves a crust only if the crust holds the ion of a weak acid."
+  },
   'unit09/boss-leach': {
     scene: 'leach-open',
     role: 'Boss Payoff',
@@ -490,6 +534,28 @@ export const QUEST_STORY = {
       { to: 0.95, say: "For limestone, ΔG° falls as it gets hotter and reaches zero at 1111 K. There K is 1, and the gas can leave the stone." }
     ],
     pin: "Above 1111 K the limestone lets go of its gas, so the wall gets its lime."
+  },
+  'unit08/q10-pressure': {
+    scene: 'split-gas',
+    role: 'Station Fix',
+    mystery: "A sealed gas tank gained pressure overnight with its valve shut. Where did the extra gas come from?",
+    beats: [
+      { to: 0.3, say: "One gas molecule can split into two. In a sealed tank that raises the pressure, and the rise tells how much has split." },
+      { to: 0.62, say: "Add argon to a tank with fixed walls and nothing shifts. Add it under a piston and the gases spread out, so more of the first one splits." },
+      { to: 0.95, say: "While some solid is left, the gas over it keeps one pressure at any volume. Once the solid is gone, the pressure falls." }
+    ],
+    pin: "Some of the gas split in two, and that raised the pressure behind a shut valve."
+  },
+  'unit08/q11-select': {
+    scene: 'first-to-fall',
+    role: 'Station Fix',
+    mystery: "One bag of salt went in and two solids came down together. How can just one of them be made to fall?",
+    beats: [
+      { to: 0.3, say: "Two ions share one partner. The solid that needs less of it falls first, and almost all of it is out before the second one starts." },
+      { to: 0.6, say: "Ammonia holds silver ions so well that hardly any stay free. That lets some silver solids dissolve and leaves others alone." },
+      { to: 0.95, say: "Chloride brings silver down, and a lot of chloride lifts it back up. In between there is a point where the least silver stays dissolved." }
+    ],
+    pin: "Add the salt slowly and the first solid is nearly pure before the second begins."
   },
   'unit08/boss-tipper': {
     scene: 'tipper-open',

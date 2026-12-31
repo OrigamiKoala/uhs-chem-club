@@ -84,7 +84,7 @@
         "rect": {
           "minX": 34,
           "maxX": 40,
-          "minZ": -10,
+          "minZ": -27,
           "maxZ": 40
         }
       },
@@ -104,7 +104,7 @@
         "rect": {
           "minX": -22,
           "maxX": -16,
-          "minZ": -10,
+          "minZ": -27,
           "maxZ": 40
         }
       },
@@ -297,6 +297,46 @@
           "minZ": -40,
           "maxZ": -27.4
         }
+      },
+      {
+        "id": "door-10",
+        "kind": "passage",
+        "rect": {
+          "minX": 40,
+          "maxX": 41,
+          "minZ": -21,
+          "maxZ": -17.4
+        }
+      },
+      {
+        "id": "room-10",
+        "kind": "room",
+        "rect": {
+          "minX": 41,
+          "maxX": 52.4,
+          "minZ": -25,
+          "maxZ": -13.4
+        }
+      },
+      {
+        "id": "door-11",
+        "kind": "passage",
+        "rect": {
+          "minX": -16,
+          "maxX": -15,
+          "minZ": -21,
+          "maxZ": -17.4
+        }
+      },
+      {
+        "id": "room-11",
+        "kind": "room",
+        "rect": {
+          "minX": -15,
+          "maxX": -1.4000000000000004,
+          "minZ": -25,
+          "maxZ": -13.4
+        }
       }
     ],
     "rooms": [
@@ -425,6 +465,34 @@
         },
         "floor": 0,
         "top": 4.7
+      },
+      {
+        "id": "room-10",
+        "site": "site-10",
+        "wall": 1,
+        "shell": "sail",
+        "rect": {
+          "minX": 41,
+          "maxX": 52.4,
+          "minZ": -25,
+          "maxZ": -13.4
+        },
+        "floor": 16.5,
+        "top": 4.72
+      },
+      {
+        "id": "room-11",
+        "site": "site-11",
+        "wall": 3,
+        "shell": "ribs",
+        "rect": {
+          "minX": -15,
+          "maxX": -1.4000000000000004,
+          "minZ": -25,
+          "maxZ": -13.4
+        },
+        "floor": 5.5,
+        "top": 4.7
       }
     ]
   },
@@ -511,6 +579,17 @@
     {
       "asset": "lamp-post",
       "pos": [
+        34.9,
+        16.5,
+        -14
+      ],
+      "rotY": 0,
+      "radius": 0.6,
+      "minTier": "T3"
+    },
+    {
+      "asset": "lamp-post",
+      "pos": [
         6.9,
         11,
         31
@@ -580,6 +659,17 @@
         -21.1,
         5.5,
         1
+      ],
+      "rotY": 0,
+      "radius": 0.6,
+      "minTier": "T3"
+    },
+    {
+      "asset": "lamp-post",
+      "pos": [
+        -21.1,
+        5.5,
+        -14
       ],
       "rotY": 0,
       "radius": 0.6,
@@ -801,6 +891,44 @@
       "structure": "kiln-room",
       "built": true,
       "room": "room-9"
+    },
+    {
+      "id": "site-10",
+      "questId": "q10-pressure",
+      "stage": 10,
+      "pos": [
+        49.4,
+        16.5,
+        -19.2
+      ],
+      "approachPos": [
+        44.8,
+        18.1,
+        -19.2
+      ],
+      "label": "Bench 10 - Pressure Constants",
+      "structure": "gas-store",
+      "built": true,
+      "room": "room-10"
+    },
+    {
+      "id": "site-11",
+      "questId": "q11-select",
+      "stage": 11,
+      "pos": [
+        -4.4,
+        5.5,
+        -19.2
+      ],
+      "approachPos": [
+        -9,
+        7.1,
+        -19.2
+      ],
+      "label": "Bench 11 - Selective Precipitation",
+      "structure": "jar-room",
+      "built": true,
+      "room": "room-11"
     }
   ],
   "spawn": {
@@ -924,6 +1052,30 @@
           1.2,
           -33.7
         ]
+      },
+      "site-10": {
+        "pos": [
+          44.8,
+          18.1,
+          -19.2
+        ],
+        "lookAt": [
+          49.4,
+          17.7,
+          -19.2
+        ]
+      },
+      "site-11": {
+        "pos": [
+          -9,
+          7.1,
+          -19.2
+        ],
+        "lookAt": [
+          -4.4,
+          6.7,
+          -19.2
+        ]
       }
     }
   },
@@ -937,7 +1089,9 @@
       "site-6",
       "site-7",
       "site-8",
-      "site-9"
+      "site-9",
+      "site-10",
+      "site-11"
     ]
   }
 }

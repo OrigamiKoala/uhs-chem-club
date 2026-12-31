@@ -69,6 +69,8 @@ export const ARENA = { boss: [32, 0, -50], player: [32, 1.6, -34] };
  *   hall     the keep's hall: tall walls, a timber roof on trusses, the dosing tank high on a steel frame at the back
  *   pointed  the water-gate tower's chamber: a pointed tunnel vault, the water channel beside it behind a grille
  *   arches   the great cistern: heavy transverse arches every few metres carrying a flat roof, a breach high in one wall
+ *   cloister a cistern: four curved faces of brick, one rising from each wall, meeting on stone hips under a boss
+ *   jack     a cistern re-roofed: shallow brick arches between iron joists, on two girders and cast columns
  * `wall` is the room's own wall thickness; `sky` how much of the sky's fill the cover mask leaves.
  */
 export const ROOMS = [
@@ -80,8 +82,14 @@ export const ROOMS = [
   { id: 'room-9', site: 'site-9', rect: [28.0, 41.2, -11.2, 0.8], level: -2.4, top: 4.4, face: '-x', shell: 'coffered', wall: 0.8, sky: 0.28 },
   { id: 'room-6', site: 'site-6', rect: [6, 19.6, -34, -22], level: 4.4, top: 6.6, face: '-x', shell: 'hall', wall: 1.6, sky: 0.34 },
   { id: 'room-7', site: 'site-7', rect: [-14, -0.8, -69.6, -56.6], level: 1.2, top: 5.0, face: '+z', shell: 'pointed', wall: 1.4, sky: 0.3 },
-  { id: 'room-8', site: 'site-8', rect: [-56.2, -42.2, -62, -50], level: -3.6, top: 4.6, face: '+x', shell: 'arches', wall: 0.8, sky: 0.28 }
+  { id: 'room-8', site: 'site-8', rect: [-56.2, -42.2, -62, -50], level: -3.6, top: 4.6, face: '+x', shell: 'arches', wall: 0.8, sky: 0.28 },
+  { id: 'room-10', site: 'site-10', rect: [62.2, 75, 14.2, 26], level: -2.4, top: 4.6, face: '+z', shell: 'cloister', wall: 0.8, sky: 0.28 },
+  { id: 'room-11', site: 'site-11', rect: [63.6, 76, 84, 96], level: -2.4, top: 4.4, face: '-z', shell: 'jack', wall: 0.8, sky: 0.28 }
 ];
+
+/** Where the cloister vault springs, over its floor; the jack arches' rise; the pitch of the joists they span between. */
+export const CLOISTER_SPRING = 3.3;
+export const JACK = { rise: 0.2, pitch: 1.5, girder: 3.9, deep: 0.4 };
 
 /** The roof's thickness over a cistern, and the earth bank over it. */
 export const VAULT_T = 0.5;
@@ -190,6 +198,13 @@ function declare() {
   flat('w18', 'deck', [15.2, 20.0, -6.8, -3.6], DECK);
   graded('stair-9', 'stair', [20.0, 28.0, -6.8, -3.6], 'x', DECK, -2.4, { roof: 3.0 });
   link('j5', 'w18', 'stair-9', 'room-9');
+
+  /* ---- the two outer cisterns, dug outside the walls either side of the landing stage: the three-tank cistern north of it (bench 10), the
+     solids cistern south of it (bench 11). */
+  graded('stair-10', 'stair', [67, 70.2, 26, 34], 'z', -2.4, DECK, { roof: 3.0 });
+  link('stage', 'stair-10', 'room-10');
+  graded('stair-11', 'stair', [68.2, 71.4, 76, 84], 'z', DECK, -2.4, { roof: 3.0 });
+  link('stage', 'stair-11', 'room-11');
 
   /* ---- the rooms. */
   for (const r of ROOMS) V.push({ id: r.id, kind: 'room', rect: R(...r.rect), floor: { y0: r.level }, roof: r.top, room: r });
@@ -362,7 +377,7 @@ export function makeFortPlan() {
       out.push({ id: 'keep-plinth', kind: 'plinth', rect: [2, 22, -37, -19], top: r.level });
     }
     // The cistern heads: the room (and the twin cell, for room 3) and the stair, in one block of masonry.
-    for (const [id, stair, extra] of [['room-3', 'stair-3', [-24.6, -11.2, 8.4, 20.4]], ['room-5', 'stair-5', null], ['room-9', 'stair-9', null], ['room-8', 'stair-8', null]]) {
+    for (const [id, stair, extra] of [['room-3', 'stair-3', [-24.6, -11.2, 8.4, 20.4]], ['room-5', 'stair-5', null], ['room-9', 'stair-9', null], ['room-8', 'stair-8', null], ['room-10', 'stair-10', null], ['room-11', 'stair-11', null]]) {
       const r = room(id), s = v(stair);
       const body = grow(r.rect, r.wall);
       // The stair's walls stand on its sides and its far end; its head opens onto the deck and is not walled.
@@ -404,8 +419,13 @@ export function makeFortPlan() {
    */
   function coverSpec(sun = [-0.8, 0.3, 0.5]) {
     const boxes = [];
+    // A tower's room and the passage into it are one box: the mask holds twenty (`lib/cover.js`).
+    const joined = new Map(['2', '4', '6', '7'].map(n => [`room-${n}`, byId.get(`door-${n}`)]));
+    const within = new Set([...joined.values()]);
     for (const v of roofed) {
-      const r = v.rect;
+      if (within.has(v)) continue;
+      const q = joined.get(v.id)?.rect ?? v.rect;
+      const r = { minX: Math.min(v.rect.minX, q.minX), maxX: Math.max(v.rect.maxX, q.maxX), minZ: Math.min(v.rect.minZ, q.minZ), maxZ: Math.max(v.rect.maxZ, q.maxZ) };
       const [lo, hi] = v.floor.y1 === undefined ? [v.floor.y0, v.floor.y0] : [Math.min(v.floor.y0, v.floor.y1), Math.max(v.floor.y0, v.floor.y1)];
       const top = v.kind === 'room' ? v.room.top + (v.room.shell === 'hall' ? 2.4 : 0.2) : (v.roof ?? 3);
       const sky = v.kind === 'room' ? v.room.sky : v.kind === 'gate' ? 0.4 : 0.36;

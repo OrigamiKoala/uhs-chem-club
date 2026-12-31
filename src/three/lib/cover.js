@@ -39,7 +39,7 @@ import {
 
 /** How many boxes and openings one mask holds. Fixed: they size the shader's arrays. */
 export const COVER_BOXES = 20;
-export const COVER_OPENINGS = 9;
+export const COVER_OPENINGS = 11;
 
 const AXIS = { x: 0, y: 1, z: 2 };
 

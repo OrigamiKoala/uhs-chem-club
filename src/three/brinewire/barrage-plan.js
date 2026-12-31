@@ -12,7 +12,7 @@
  * THE WALK is a set of `lib/workings.js` volumes, closed on every side that is not a doorway:
  *   yard-n    the north abutment, where the Avalon sets down          road     the crest road
  *   door-N    a passage through a wall (a parapet, the gallery's wall, the cage's mesh)
- *   room-N    the room of bench N: two gate houses standing off the road over the lagoon on piers, three cell chambers
+ *   room-N    the room of bench N: four gate houses standing off the road over the lagoon on piers, three cell chambers
  *             off the gallery, the switchyard's cage at the foot
  *   yard-s    the south abutment                                       ramp-1, ramp-2   the ramp down the east face
  *   landing   half way down the ramp, at the gallery's level           adit     from the landing into the wall
@@ -94,6 +94,8 @@ export const PLATE_FROM_BACK = 3.0;
  * and opens onto `onto`; `doorT` is the thickness of the wall it goes through. `shell` is how `terrain.js` builds it:
  *   gable    a gate house over the lagoon: block walls, a gabled steel-truss roof
  *   mono     a gate house over the lagoon: a monopitch roof rising to the lagoon side
+ *   bow      a gate house over the lagoon: a round copper roof on curved steel ribs, tied across
+ *   lantern  a gate house over the lagoon: a hipped roof rising from all four walls to a glazed lantern
  *   vault    a cell chamber under a barrel vault running east and west
  *   beams    a cell chamber under a slab on rolled steel beams
  *   hall     the battery hall: a tall slab with a crane runway under it
@@ -108,8 +110,13 @@ export const ROOMS = [
   { id: 'room-3', site: 'site-3', rect: { minX: -21.4, maxX: -8.8, minZ: 14, maxZ: 27.4 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'vault', top: 5.4, sky: 0.12 },
   { id: 'room-4', site: 'site-4', rect: { minX: -20.4, maxX: -8.8, minZ: -8.6, maxZ: 3.0 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'beams', top: 4.6, sky: 0.12 },
   { id: 'room-5', site: 'site-5', rect: { minX: -21.4, maxX: -8.8, minZ: -32, maxZ: -19 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'hall', top: 6.0, sky: 0.12 },
-  { id: 'room-6', site: 'site-6', rect: { minX: 4.6, maxX: 17.6, minZ: -80, maxZ: -67 }, floor: FOOT, onto: 'apron', doorT: 0.6, shell: 'cage', top: 5.2, ridge: 6.4, sky: 0.5 }
+  { id: 'room-6', site: 'site-6', rect: { minX: 4.6, maxX: 17.6, minZ: -80, maxZ: -67 }, floor: FOOT, onto: 'apron', doorT: 0.6, shell: 'cage', top: 5.2, ridge: 6.4, sky: 0.5 },
+  { id: 'room-7', site: 'site-7', rect: { minX: -46.8, maxX: -34.6, minZ: -62, maxZ: -50 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'bow', top: 4.7, ridge: 7.0, sky: 0.3, window: { x: [-43.4, -36.4], y: [1.4, 4.0] } },
+  { id: 'room-8', site: 'site-8', rect: { minX: -47.8, maxX: -34.6, minZ: 37.8, maxZ: 50.4 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'lantern', top: 4.6, ridge: 7.2, sky: 0.34, window: { x: [-44.2, -37.0], y: [1.5, 3.9] } }
 ];
+
+/** The glazed lantern of the `lantern` roof: half its length along the room and across it, and its glass's height under the ridge. */
+export const LANTERN = { hx: 2.4, hz: 1.5, tall: 0.9 };
 
 /** The roof slab's least thickness over a chamber in the wall, and the deck's own slab over it all. */
 export const ROOF_T = 0.2;
@@ -332,14 +339,17 @@ export function makeBarragePlan() {
     const H = HALL, W = TOWER, box = (id, r, lo, hi, sky) => boxes.push({ id, min: [r.minX - 0.05, lo, r.minZ - 0.05], max: [r.maxX + 0.05, hi, r.maxZ + 0.05], sky });
     box('hall', H, H.floor - 0.3, H.crown + 0.2, 0.3);
     box('tower', W, CREST - 0.3, CREST + W.roof + 0.2, 0.3);
+    // A gate house and the door through its front wall are one box: the mask holds twenty (`lib/cover.js`).
+    const crest = new Map(rooms.filter(r => r.level === CREST).map(r => [r.vol, r.door])), within = new Set(crest.values());
     for (const v of roofed) {
+      if (within.has(v)) continue;
       if (v.id === 'hall-door' || v.id === 'tower-door') { box(v.id, v.rect, CREST - 0.3, CREST + v.roof + 0.2, DOOR_SKY); continue; }
       if (v.kind === 'hall' || v.kind === 'tower') continue;
       const r = v.rect;
       const top = v.kind === 'room' ? (v.room.ridge ?? v.room.top) : (v.roof ?? 4.4);
       const sky = v.kind === 'room' ? v.room.sky : v.kind === 'gallery' || v.kind === 'adit' ? GALLERY_SKY : DOOR_SKY;
       const lo = v.floor.y0;
-      boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [r.maxX + 0.05, lo + top + 0.3, r.maxZ + 0.05], sky });
+      boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [(crest.get(v)?.rect.maxX ?? r.maxX) + 0.05, lo + top + 0.3, r.maxZ + 0.05], sky });
     }
     const openings = [];
     for (const r of rooms) {

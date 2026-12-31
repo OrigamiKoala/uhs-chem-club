@@ -89,7 +89,7 @@ export const CREW = Object.freeze([
   {
     id: 'verdigris-intake', name: 'Kofi Mensah', role: 'Intake engineer', model: 'crew-m108',
     bio: 'Guards the drinking water tank supplying the fort and his two young kids.',
-    helpsWith: ['q2-scale', 'q7-buffer'],
+    helpsWith: ['q2-scale', 'q7-buffer', 'q11-solids'],
     schedule: [
       { post: 'capacity-1', act: 'idle', for: [20, 30] },
       { post: 'salts-16', act: 'idleShift', for: [15, 25] },
@@ -107,6 +107,9 @@ export const CREW = Object.freeze([
         ],
         'q7-buffer': [
           ['That steady mix held up through last night’s surge. My kids brushed their teeth from the tap safely.']
+        ],
+        'q11-solids': [
+          ['Now I know what’s growing in a pipe before I put anything on it. It saves a lot of pipe.']
         ]
       }
     },
@@ -146,7 +149,7 @@ export const CREW = Object.freeze([
   {
     id: 'verdigris-medic', name: 'Rhea Lund', role: 'Fort medic', model: 'medic-f154',
     bio: 'Treats acid-burned guards while running low on clean rinse water.',
-    helpsWith: ['q5-salts', 'q9-titrate'],
+    helpsWith: ['q5-salts', 'q9-titrate', 'q10-polyprotic'],
     schedule: [
       { post: 'structure-4', act: 'idleShift', for: [20, 30] },
       { post: 'structure-14', act: 'look', for: [15, 25] },
@@ -164,6 +167,9 @@ export const CREW = Object.freeze([
         ],
         'q9-titrate': [
           ['Testing that unknown acid let me label every barrel accurately for the cleanup crew.']
+        ],
+        'q10-polyprotic': [
+          ['Every drum has a label again, in my own writing. The eye rinse is back to the right pH.']
         ]
       }
     },

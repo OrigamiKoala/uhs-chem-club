@@ -147,6 +147,38 @@ export const MESSAGES = [
     signoff: 'Hugo Lantz'
   },
   {
+    id: 'unit08/q10-pressure',
+    questKey: 'unit08/q10-pressure',
+    worldId: 'unit08',
+    worldName: 'Teeter',
+    questTitle: 'Pressure Constants',
+    fromId: 'teeter-pumps',
+    fromName: 'Cass Okafor',
+    fromRole: 'Pump mechanic',
+    subject: 'The tank is where it should be',
+    body: [
+      'The pressure settled where you said it would and hasn’t moved in two days. One kind of gas had turned into two, that’s all.',
+      'I moved my bed back beside the window. I sleep better when I can hear the pumps.'
+    ],
+    signoff: 'Cass Okafor'
+  },
+  {
+    id: 'unit08/q11-select',
+    questKey: 'unit08/q11-select',
+    worldId: 'unit08',
+    worldName: 'Teeter',
+    questTitle: 'Selective Precipitation',
+    fromId: 'teeter-raker',
+    fromName: 'Jonah Wick',
+    fromRole: 'Salt raker',
+    subject: 'A clean bucket at last',
+    body: [
+      'I added it slowly and stopped when you said. The white came down by itself, and I had it out before any red showed.',
+      'They paid me for the full week. I bought my mother a new kettle.'
+    ],
+    signoff: 'Jonah Wick'
+  },
+  {
     id: 'unit08/boss-tipper',
     questKey: 'unit08/boss-tipper',
     worldId: 'unit08',

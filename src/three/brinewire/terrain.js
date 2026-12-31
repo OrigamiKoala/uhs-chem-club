@@ -18,7 +18,7 @@ import { floorOf } from '../lib/workings.js';
 import { chamferBoxGeometry } from '../kettle/kit.js';
 import {
   CREST, GALLERY, FOOT, DECK, DECK_SLAB, LAGOON, BASIN, WALL, PARAPET, WALL_T, EDGE, YARD_N, YARD_S, RAMP, APRON, ADIT,
-  DOOR, land, fbm, HALL, TOWER
+  DOOR, LANTERN, land, fbm, HALL, TOWER
 } from './barrage-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -243,7 +243,7 @@ function pieces(a, b, gaps, len = 24) {
 }
 
 /** The material keys the barrage is built in. */
-export const BARRAGE_KEYS = ['concrete', 'face', 'coping', 'deck', 'block', 'vault', 'brick', 'floor', 'steel', 'roof', 'sheet', 'gable', 'tiles', 'glazed', 'rail', 'timber', 'mesh'];
+export const BARRAGE_KEYS = ['concrete', 'face', 'coping', 'deck', 'block', 'vault', 'brick', 'floor', 'steel', 'roof', 'sheet', 'gable', 'tiles', 'glazed', 'rail', 'timber', 'mesh', 'glazing'];
 
 /**
  * Every built body of the barrage, as lists of geometries by material key. The world merges each list into meshes
@@ -477,6 +477,25 @@ function buildShell(plan, v, put) {
   for (const x of [r.minX + (r.maxX - r.minX) / 3, r.minX + 2 * (r.maxX - r.minX) / 3]) put('vault', span(x - 0.25, x + 0.25, top - 0.5, top, r.minZ, r.maxZ, 2.4));
 }
 
+/** A flat four-sided plate `th` thick under its upper face `[a, b, c, d]` (the eave a to b, then up the fall): its uvs in metres, v up the fall. */
+function plate(P, th) {
+  const v = P.map(p => new THREE.Vector3(...p)), u = v[1].clone().sub(v[0]).normalize();
+  const n = u.clone().cross(v[2].clone().add(v[3]).sub(v[0]).sub(v[1])).normalize(); if (n.y < 0) n.negate();
+  const up = n.clone().cross(u).normalize(); if (up.y < 0) up.negate();
+  const lo = v.map(p => p.clone().addScaledVector(n, -th)), pos = [], uv = [], idx = [];
+  const quad = (q, out) => {
+    const at = pos.length / 3, e = q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0]));
+    for (const p of q) { pos.push(p.x, p.y, p.z); uv.push(p.dot(u), p.dot(up)); }
+    if (e.dot(out) > 0) idx.push(at, at + 1, at + 2, at, at + 2, at + 3); else idx.push(at, at + 2, at + 1, at, at + 3, at + 2);
+  };
+  quad(v, n); quad(lo, n.clone().negate());
+  const mid = v.reduce((s, p) => s.add(p), new THREE.Vector3()).multiplyScalar(0.25);
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad([v[i], v[j], lo[j], lo[i]], v[i].clone().add(v[j]).multiplyScalar(0.5).sub(mid)); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 /** A flat outline ([u, y], anticlockwise) stood up as a wall from a to b along `axis`: a gable, a rake. */
 function prism(axis, a, b, pts) {
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), { depth: b - a, bevelEnabled: false }).translate(0, 0, a);
@@ -491,7 +510,7 @@ function prism(axis, a, b, pts) {
 
 /**
  * A GATE HOUSE on the crest: it stands off the road's west side on a pier in the lagoon. Concrete block walls; its front wall is
- * on the road's parapet line, its door through it. Room 1 is gabled (ridge east and west); room 2 is a lean-to rising to the
+ * on the road's parapet line, its door through it. Rooms 7 and 8 stand beyond them, one under a round roof, one under a lantern. Room 1 is gabled (ridge east and west); room 2 is a lean-to rising to the
  * lagoon. Each has a window in its south wall, toward the back, that the low west-south-west sun comes in by.
  */
 function buildGateHouse(plan, room, put) {
@@ -550,6 +569,64 @@ function buildGateHouse(plan, room, put) {
       put('steel', span(x - 0.05, x + 0.05, eave, ridge - 0.2, midZ - 0.05, midZ + 0.05, 1));
     }
     put('steel', span(r.minX, r.maxX, ridge - 0.34, ridge - 0.14, midZ - 0.08, midZ + 0.08, 1));
+  } else if (room.shell === 'bow') {
+    // A round roof, its axis east and west: copper in long strips on boards, on curved ribs each tied across at the eaves.
+    const half = (Z1 - Z0) / 2, rise = ridge - eave, R = (half * half + rise * rise) / (2 * rise), cy = ridge - R, t0 = Math.asin(half / R), n = 16;
+    const strip = (key, x0, x1, off, th, zMax = half) => {
+      const tm = Math.asin(Math.min(1, zMax / R)), chord = 2 * (R + off + th / 2) * Math.tan(tm / n);
+      for (let i = 0; i < n; i++) {
+        const t = -tm + 2 * tm * (i + 0.5) / n, geo = block(x1 - x0, th, chord + 0.004, 0, 0, 0, 1.8);
+        geo.rotateX(t);
+        geo.translate((x0 + x1) / 2, cy + Math.cos(t) * (R + off), midZ + Math.sin(t) * (R + off));
+        put(key, geo);
+      }
+    };
+    strip('roof', X0, X1, 0.12, 0.09); strip('timber', X0 + 0.25, X1 - 0.25, 0.045, 0.04, half - 0.1);
+    // The end walls carried up under it.
+    const at = z => cy + Math.sqrt(R * R - z * z), hw = (r.maxZ - r.minZ) / 2 + T, arc = Array.from({ length: 21 }, (_, i) => { const z = hw * (1 - i / 10); return [midZ + z, Math.max(eave + 0.01, at(z))]; });
+    for (const [gx0, gx1] of [[r.minX - T, r.minX], [r.maxX, r.maxX + T]]) put('gable', prism('x', gx0, gx1, [[r.minZ - T, eave], [r.maxZ + T, eave], ...arc]));
+    // Ribs every 2.4 m: two flanges and a web following the roof, a tie rod under each with three hangers, a cast shoe at each end.
+    const m = Math.round((r.maxX - r.minX) / 2.4), in0 = (r.maxZ - r.minZ) / 2, ta = Math.asin((in0 + 0.42) / R);
+    // The side walls packed up to the boards behind the ribs' feet.
+    for (const s of [-1, 1]) put('gable', span(r.minX, r.maxX, eave, at(in0 + T) + 0.01, s < 0 ? r.minZ - T : r.maxZ + 0.2, s < 0 ? r.minZ - 0.2 : r.maxZ + T, 1));
+    for (let k = 1; k < m; k++) {
+      const x = r.minX + (r.maxX - r.minX) * k / m;
+      for (const [w, th, off] of [[0.14, 0.025, 0.012], [0.02, 0.17, -0.085], [0.14, 0.025, -0.18]]) for (let i = 0; i < n; i++) {
+        const t = -ta + 2 * ta * (i + 0.5) / n, geo = block(w, th, 2 * (R + off) * Math.tan(ta / n) + 0.004, 0, 0, 0, 1);
+        geo.rotateX(t); geo.translate(x, cy + Math.cos(t) * (R + off), midZ + Math.sin(t) * (R + off));
+        put('steel', geo);
+      }
+      const ty = eave - 0.02;
+      put('steel', bar([x, ty, r.minZ], [x, ty, r.maxZ], 0.035));
+      for (const z of [-in0 * 0.5, 0, in0 * 0.5]) put('steel', bar([x, ty, midZ + z], [x, at(z) - 0.18, midZ + z], 0.02));
+      for (const s of [-1, 1]) put('steel', span(x - 0.11, x + 0.11, ty - 0.22, at(in0) - 0.17, s < 0 ? r.minZ : r.maxZ - 0.09, s < 0 ? r.minZ + 0.09 : r.maxZ, 1));
+    }
+    for (const f of [-0.7, -0.35, 0, 0.35, 0.7]) { const z = in0 * f; put('steel', span(r.minX, r.maxX, at(z) - 0.1, at(z) - 0.005, midZ + z - 0.035, midZ + z + 0.035, 1)); }
+  } else if (room.shell === 'lantern') {
+    // A hipped roof: four copper pitches from the eaves up to the curb of a glazed lantern, with a little hipped roof of its own.
+    const mx = (r.minX + r.maxX) / 2, { hx, hz, tall } = LANTERN, curb = ridge - tall;
+    const ring4 = (x0, x1, z0, z1, y) => [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]];
+    const pitch = (lo, hi, key, th) => { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; put(key, plate([lo[i], lo[j], hi[j], hi[i]], th)); } };
+    pitch(ring4(X0, X1, Z0, Z1, eave + 0.06), ring4(mx - hx, mx + hx, midZ - hz, midZ + hz, curb + 0.08), 'roof', 0.09);
+    pitch(ring4(X0 + 0.25, X1 - 0.25, Z0 + 0.25, Z1 - 0.25, eave + 0.04), ring4(mx - hx, mx + hx, midZ - hz, midZ + hz, curb - 0.02), 'timber', 0.04);
+    // The hip and jack rafters, and the two ties across under the lantern's ends, with their hangers.
+    const inr = ring4(r.minX, r.maxX, r.minZ, r.maxZ, eave + 0.05), top4 = ring4(mx - hx, mx + hx, midZ - hz, midZ + hz, curb - 0.1);
+    for (let i = 0; i < 4; i++) put('steel', bar(inr[i], top4[i], 0.13));
+    for (const f of [0, 0.5, 1]) { const x = mx - hx + 2 * hx * f; for (const s of [-1, 1]) put('steel', bar([x, eave + 0.02, s < 0 ? r.minZ : r.maxZ], [x, curb - 0.12, midZ + s * hz], 0.09)); }
+    for (const s of [-1, 1]) put('steel', bar([s < 0 ? r.minX : r.maxX, eave + 0.02, midZ], [mx + s * hx, curb - 0.12, midZ], 0.09));
+    for (const x of [mx - hx, mx + hx]) { put('steel', bar([x, eave - 0.03, r.minZ], [x, eave - 0.03, r.maxZ], 0.04)); for (const s of [-1, 1]) put('steel', bar([x, eave - 0.03, midZ + s * hz], [x, curb - 0.1, midZ + s * hz], 0.025)); }
+    // The curb, the lantern's posts and glazing bars, its glass, its head and its roof.
+    for (const s of [-1, 1]) {
+      put('steel', span(mx - hx - 0.08, mx + hx + 0.08, curb - 0.16, curb + 0.14, midZ + s * hz - 0.08, midZ + s * hz + 0.08, 1)); put('steel', span(mx + s * hx - 0.08, mx + s * hx + 0.08, curb - 0.16, curb + 0.14, midZ - hz + 0.08, midZ + hz - 0.08, 1));
+      put('steel', span(mx - hx - 0.06, mx + hx + 0.06, ridge - 0.1, ridge, midZ + s * hz - 0.06, midZ + s * hz + 0.06, 1)); put('steel', span(mx + s * hx - 0.06, mx + s * hx + 0.06, ridge - 0.1, ridge, midZ - hz + 0.06, midZ + hz - 0.06, 1));
+      for (let i = 0; i <= 6; i++) { const x = mx - hx + 2 * hx * i / 6, w = i % 6 ? 0.018 : 0.045; put('steel', span(x - w, x + w, curb + 0.14, ridge - 0.1, midZ + s * hz - 0.03, midZ + s * hz + 0.03, 1)); }
+      for (let i = 1; i < 4; i++) { const z = midZ - hz + 2 * hz * i / 4; put('steel', span(mx + s * hx - 0.03, mx + s * hx + 0.03, curb + 0.14, ridge - 0.1, z - 0.018, z + 0.018, 1)); }
+      put('glazing', span(mx - hx, mx + hx, curb + 0.14, ridge - 0.1, midZ + s * hz - 0.005, midZ + s * hz + 0.005, 1)); put('glazing', span(mx + s * hx - 0.005, mx + s * hx + 0.005, curb + 0.14, ridge - 0.1, midZ - hz, midZ + hz, 1));
+    }
+    const o = 0.32, cap = ridge + 0.55;
+    pitch(ring4(mx - hx - o, mx + hx + o, midZ - hz - o, midZ + hz + o, ridge + 0.05), ring4(mx - hx + 1.3, mx + hx - 1.3, midZ - 0.02, midZ + 0.02, cap), 'roof', 0.07);
+    put('timber', span(mx - hx, mx + hx, ridge, ridge + 0.03, midZ - hz, midZ + hz, 1));
+    put('roof', span(mx - hx + 1.25, mx + hx - 1.25, cap - 0.03, cap + 0.06, midZ - 0.08, midZ + 0.08, 1));
   } else {
     // A lean-to rising west to the lagoon: the sheet on purlins on two steel rafters; the side walls rise with it in courses.
     const run = X1 - X0, rise = ridge - eave, ang = Math.atan2(rise, run), len = Math.hypot(run, rise);

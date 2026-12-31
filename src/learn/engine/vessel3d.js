@@ -204,13 +204,15 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const clear = Math.max(0.008, h * 0.16);
   const mouthY = kind => top + (kind === 'gas' ? 0.002 : clear);
   // A piston: a steel plate across the inside that a gas is held under (a share of the inside height).
-  const piston = new THREE.Mesh(own(box ? new THREE.BoxGeometry(2 * hw * 0.99, Math.max(0.003, h * 0.025), 2 * hd * 0.99) : new THREE.CylinderGeometry(prof.neck * 0.97, prof.neck * 0.97, Math.max(0.003, h * 0.025), 28)), lidMat);
+  const piston = new THREE.Mesh(own(box ? new THREE.BoxGeometry(2 * hw * 0.99, Math.max(0.003, h * 0.025), 2 * hd * 0.99) : new THREE.CylinderGeometry(prof.neck * 0.97, prof.neck * 0.97, Math.max(0.003, h * 0.025), real ? 48 : 28)), real ? glassMaterial(THREE, own) : lidMat);
+  // A real one is a clear plate, so the gas under it is seen, with a rubber ring round its edge.
+  if (real && !box) { const seal = new THREE.Mesh(own(new THREE.TorusGeometry(prof.neck * 0.955, Math.max(0.0012, h * 0.011), 10, 56).rotateX(Math.PI / 2)), stopMat); piston.add(seal); piston.renderOrder = 3; }
   const rod = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, innerMin * 0.03), Math.max(0.002, innerMin * 0.03), 1, 10)), lidMat);
   piston.visible = false; rod.visible = false;
   group.add(piston, rod);
-  const setPiston = k => {
+  const setPiston = (k, held = false) => {
     const on = k != null && k < 0.999;
-    piston.visible = on; rod.visible = on;
+    piston.visible = on; rod.visible = on && !held;
     if (!on) return;
     const y = floor + clamp(k, 0.05, 1) * (top - floor);
     piston.position.y = y;
@@ -564,6 +566,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const roomOf = p => {
     if (p.phase === 'l' || p.phase === 'aq') return [floor, st.level];
     // Heavy glass with a stopper in keeps its gas in the body: a molecule as wide as the neck would only jam there.
+    if (p.phase === 'g' && st.piston != null) return [Math.max(floor, st.gasFloor), floor + clamp(st.piston, 0.05, 1) * (top - floor) - h * 0.02];
     if (p.phase === 'g') return [Math.max(floor, st.gasFloor), real && st.sealed && !box ? Math.min(top, bodyTop) : top];
     return [floor, top];
   };
@@ -1041,6 +1044,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    *   sig       a label for this set-up; a new label is a new set-up (scatter afresh), the same label keeps every particle where it is
    *   liquid    { tint, level (0..1 of the inside height), cloudy, deep }  or null; a pure liquid with no `level` fills to fit its molecules
    *   sealed    true puts on the lid or stopper
+   *   piston    a share of the inside height: a plate at that height the gas is held under, in place of a lid
+   *   rod       false: that plate is fixed where it stands, with no rod to move it
    *   solvent   false: no water molecules drawn in a solution
  *   tempC     the contents' temperature: warmer particles move faster (20 °C is the base pace)
    *   pours     [{ kind: 'powder'|'liquid'|'gas', tint, proxy?, liquidShare? }] what is poured in, in order (`pour-timeline.js`);
@@ -1051,6 +1056,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   function set(spec, still = false) {
     st.sealed = Boolean(spec.sealed);
     lid.visible = st.sealed;
+    st.piston = spec.piston ?? null; setPiston(st.piston, spec.rod === false);
     st.showLabels = Boolean(spec.labels);
     st.atomLabels = Boolean(spec.atomLabels);
     st.style = spec.style || 'molecules';
@@ -1476,7 +1482,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (look.showLabels != null) st.showLabels = Boolean(look.showLabels);
     st.pending = null;
     st.sealed = Boolean(look.sealed); lid.visible = st.sealed;
-    setPiston(look.piston);
+    setPiston(look.piston, look.rod === false);
     if (look.unit) st.u = look.unit;
     const lv = look.liquid?.level != null ? floor + clamp(look.liquid.level, 0, 0.95) * (top - floor) : floor;
     st.level = lv;

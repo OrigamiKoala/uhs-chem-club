@@ -5,7 +5,7 @@
  * (`verify:teaching:teeter`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'boss-tipper'];
+export const QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'q10-pressure', 'q11-select', 'boss-tipper'];
 
 export const TERMS = [
   { id: 'reaction', term: 'reaction', gloss: 'particles of one kind turning into particles of another kind', quest: 'q1-both', stage: 1, re: /\breactions?\b/i },
@@ -26,7 +26,10 @@ export const TERMS = [
   { id: 'common-ion', term: 'common-ion effect', gloss: 'a salt dissolves less in water that already holds one of its ions', quest: 'q7-dissolve', stage: 7, re: /\bcommon.ion\b/i },
   { id: 'delta-g', term: '$\\Delta G^\\circ$', gloss: 'the standard free energy change: negative means the reaction runs forward by itself', quest: 'q8-free', stage: 1, re: /ΔG/ },
   { id: 'coupled', term: 'coupled reaction', gloss: 'two reactions added together so that one drives the other', quest: 'q8-free', stage: 8, re: /\bcoupled reaction\b/i },
-  { id: 'vant-hoff-equation', term: 'van \'t Hoff equation', gloss: '$\\ln K$ changes in a straight line with $\\frac{1}{T}$: slope $-\\frac{\\Delta H^\\circ}{R}$, intercept $\\frac{\\Delta S^\\circ}{R}$', quest: 'q9-slope', stage: 6, re: /\bvan ['’]t Hoff equation\b/i }
+  { id: 'vant-hoff-equation', term: 'van \'t Hoff equation', gloss: '$\\ln K$ changes in a straight line with $\\frac{1}{T}$: slope $-\\frac{\\Delta H^\\circ}{R}$, intercept $\\frac{\\Delta S^\\circ}{R}$', quest: 'q9-slope', stage: 6, re: /\bvan ['’]t Hoff equation\b/i },
+  { id: 'fractional-precipitation', term: 'fractional precipitation', gloss: 'bringing one ion out of a solution as a solid while another stays dissolved', quest: 'q11-select', stage: 2, re: /\bfractional precipitation\b/i },
+  { id: 'ligand', term: 'ligand', gloss: 'a molecule or ion that gives a lone pair to a metal ion and holds on to it', quest: 'q11-select', stage: 5, re: /\bligands?\b/i },
+  { id: 'formation-constant', term: 'formation constant, $K_f$', gloss: '$K$ for a metal ion and its ligands coming together: the larger it is, the less free metal is left', quest: 'q11-select', stage: 5, re: /\bformation constants?\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Teeter's play text (the boss keeps its fiction). */

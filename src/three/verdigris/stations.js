@@ -1,5 +1,5 @@
 /**
- * verdigris/stations.js — The eight hosts: what the fort keeps in each of its rooms, and the bench built into it.
+ * verdigris/stations.js — The eleven hosts: what the fort keeps in each of its rooms, and the bench built into it.
  *
  * A bench on Verdigris stands in a ROOM of the drowned fort (`fort-plan.js`): the gatehouse's winch chamber, a tower's
  * chamber up a ramp from the boardwalk, the keep's hall, or a cistern down a stair below the water. The room's shell
@@ -15,6 +15,9 @@
  *   6 dosing hall     the dosing tank high on a steel frame, its metering run down to a receiving vat, a ladder
  *   7 water gate      the culvert trough with its two sluices (one held, one rusted through), the buffer vats
  *   8 great cistern   reserve vats of rising size with level staffs, the breach's spill of rubble in the corner
+ *   9 titration cistern   great burettes on the wall over their flasks, reagents on a timber stand
+ *  10 three-tank cistern  lead-lined tanks each lower than the last, a table of burettes (`lab-tables.js`)
+ *  11 solids cistern      a main furred with scale, cast columns under iron girders, a table of precipitates
  *
  * THE HOST FRAME. Origin on the room's floor under the middle of the plate; +z toward the door (and the player), +x to the
  * player's right. Every builder is given its room in that frame (`h.room`: `x0, x1, z0, z1` with the walls' colliders
@@ -32,8 +35,9 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
-import { ROOMS } from './fort-plan.js';
-import { pointedArc } from './terrain.js';
+import { ROOMS, CLOISTER_SPRING, JACK } from './fort-plan.js';
+import { pointedArc, cloisterArc } from './terrain.js';
+import { titrationTable, precipitateTable } from './lab-tables.js';
 import { chamferBoxGeometry } from '../kettle/kit.js';
 import { piece, vdKit } from './props.js';
 
@@ -128,6 +132,8 @@ export function roofUnder(r, x, z) {
     case 'hall': return r.top + 0.25;
     case 'pointed': return 3.0 + pointedArc(across, half, r.top - 3.0);
     case 'arches': return 3.0 + seg(r.top - 3.0, across, half);
+    case 'cloister': return CLOISTER_SPRING + cloisterArc(Math.max(Math.abs(x - mx) / ((maxX - minX) / 2), Math.abs(z - mz) / ((maxZ - minZ) / 2)), r.top - CLOISTER_SPRING);
+    case 'jack': return Math.abs(Math.abs(across) - JACK.girder) < 0.2 ? r.top - JACK.rise - JACK.deep : r.top - JACK.rise;
     default: return r.top;
   }
 }
@@ -688,6 +694,49 @@ function titrationCistern(w) {
   return finish(h, 3.4);
 }
 
+/**
+ * 10 THE THREE-TANK CISTERN, where an acid with several protons is neutralised in steps: three lead-lined tanks stand each lower than the one
+ * before (`works/fittings.js`), the row of standard colours on the wall behind the plate, the bench where each tank is titrated on the right.
+ */
+function threeTankCistern(w) {
+  const h = start(w, 'site-10', 'host-three-tank-cistern');
+  const { k, g, M, room } = h;
+  titrationTable(h, w.lab);
+  // Alkali in its wicker carboys, and the bucket and barrel the tanks are limed from.
+  for (const [x, z, s] of [[room.x0 + 0.45, room.z1 - 0.6, 1], [room.x0 + 1.08, room.z1 - 0.5, 0.92], [room.x0 + 0.55, room.z1 - 1.25, 0.96]]) {
+    turned(h, BASKET, M.wicker, [x, 0, z], { s, seg: 26 });
+    turned(h, DEMIJOHN, M.glassCarboy, [x, 0.02, z], { s, seg: 28 });
+    k.cyl(g, [0.038 * s, 0.032 * s, 0.05, 12], M.cork, [x, 0.755 * s, z], null, false);
+    h.round(x, z, 0.3 * s);
+  }
+  put(h, 'stool', room.x1 - 1.35, 0, 0.7, 0.5);
+  h.round(room.x1 - 1.35, 0.7, 0.26);
+  return finish(h, 3.55);
+}
+
+/**
+ * 11 THE SOLIDS CISTERN, where what will not dissolve is made to: a flanged main furred with scale and half cleaned, the acid that cleans it in a
+ * dosing set, a row of its cut sections on the wall (`works/fittings.js`); the bench on the left with its precipitates standing in cylinders.
+ */
+function solidsCistern(w) {
+  const h = start(w, 'site-11', 'host-solids-cistern');
+  const { k, g, M, room } = h;
+  precipitateTable(h, w.lab);
+  // The cast columns under the two girders, clear of the lane and of the way in from the door.
+  const under = 4.4 - JACK.rise - 0.03 - JACK.deep;
+  for (const [x, z] of [[-JACK.girder, 3.55], [JACK.girder, 0.1], [JACK.girder, 6.3]]) {
+    k.box(g, [0.5, 0.07, 0.5], M.castIron, [x, 0.035, z]);
+    turned(h, [[0.2, 0.07], [0.2, 0.11], [0.15, 0.16], [0.125, 0.24], [0.115, 0.5], [0.095, under - 0.45], [0.1, under - 0.42], [0.125, under - 0.4], [0.125, under - 0.35], [0.1, under - 0.32], [0.12, under - 0.22], [0.19, under - 0.09], [0.21, under - 0.06], [0.21, under - 0.04]], M.castIron, [x, 0, z], { seg: 28 });
+    k.box(g, [0.5, 0.04, 0.46], M.castIron, [x, under - 0.02, z]);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) k.cyl(g, [0.022, 0.022, 0.03, 6], M.darkSteel, [x + a * 0.19, 0.085, z + b * 0.19], null, false);
+    h.solid(x, z, 0.27, 0.27);
+  }
+  put(h, 'bucket', room.x1 - 2.0, 0, 7.5, 1.1);
+  h.round(room.x1 - 2.0, 7.5, 0.22);
+  heap(h, room.x1 - 2.05, 3.3, 0.36, 0.13, M.salt, 5);
+  return finish(h, 3.35);
+}
+
 export const HOST_BUILDERS = {
   'site-1': winchChamber,
   'site-2': tideTower,
@@ -697,5 +746,7 @@ export const HOST_BUILDERS = {
   'site-9': titrationCistern,
   'site-6': dosingHall,
   'site-7': waterGate,
-  'site-8': greatCistern
+  'site-8': greatCistern,
+  'site-10': threeTankCistern,
+  'site-11': solidsCistern
 };

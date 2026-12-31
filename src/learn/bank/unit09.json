@@ -450,6 +450,438 @@
       ],
       "answer": "c",
       "explanation": "pH 8.0 is above $6.4$, so most $\\ce{H2CO3}$ has lost one $\\ce{H+}$. It is below $10.3$, so most $\\ce{HCO3-}$ has kept the other."
+    },
+    {
+      "id": "q10-polyprotic#e1",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is $[\\ce{S^2-}]$ in a $0.10$ M solution of a diprotic acid $\\ce{H2S}$, if $K_{a1} = 1.0 \\times 10^{-7}$ and $K_{a2} = 1.0 \\times 10^{-14}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.0 \\times 10^{-14}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$1.0 \\times 10^{-4}$ M"
+        },
+        {
+          "id": "c",
+          "label": "$3.2 \\times 10^{-8}$ M"
+        },
+        {
+          "id": "d",
+          "label": "$1.0 \\times 10^{-21}$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The first step makes equal amounts of $\\ce{H3O+}$ and $\\ce{HS-}$, which cancel in $K_{a2}$. So $[\\ce{S^2-}] = K_{a2}$."
+    },
+    {
+      "id": "q10-polyprotic#e2",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A diprotic acid $\\ce{H2A}$ has $\\text{p}K_a$ values of $4.0$ and $8.0$. What is the pH of $0.10$ M $\\ce{NaHA}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$6.0$"
+        },
+        {
+          "id": "b",
+          "label": "$4.5$"
+        },
+        {
+          "id": "c",
+          "label": "$8.0$"
+        },
+        {
+          "id": "d",
+          "label": "$4.0$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The ion in the middle can give or take a proton. Its pH is the average of the two $\\text{p}K_a$ values, $\\frac{4.0 + 8.0}{2} = 6.0$."
+    },
+    {
+      "id": "q10-polyprotic#e3",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Phosphoric acid has $\\text{p}K_a$ values of $2.12$, $7.21$ and $12.32$. Which two forms are most plentiful at pH $7.4$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H2PO4-}$ and $\\ce{HPO4^2-}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{H3PO4}$ and $\\ce{H2PO4-}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{HPO4^2-}$ and $\\ce{PO4^3-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{H3PO4}$ and $\\ce{PO4^3-}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The pH is close to the second $\\text{p}K_a$, where the second proton is half gone. The two forms on either side of that step are the common ones."
+    },
+    {
+      "id": "q10-polyprotic#e4",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$50.0$ mL of $0.100$ M $\\ce{H3PO4}$ is mixed with $75.0$ mL of $0.100$ M $\\ce{NaOH}$. What is the pH? $\\text{p}K_a$: $2.12$, $7.21$, $12.32$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$7.21$"
+        },
+        {
+          "id": "b",
+          "label": "$4.67$"
+        },
+        {
+          "id": "c",
+          "label": "$2.12$"
+        },
+        {
+          "id": "d",
+          "label": "$9.77$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$5.00$ mmol of acid meets $7.50$ mmol of base. The first proton uses $5.00$ mmol, and the other $2.50$ mmol turns half of the $\\ce{H2PO4-}$ into $\\ce{HPO4^2-}$. The two are equal, so the pH is $\\text{p}K_{a2}$."
+    },
+    {
+      "id": "q10-polyprotic#e5",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K_a$ of $\\ce{HCOOH}$ is $1.8 \\times 10^{-4}$ and $K_b$ of $\\ce{NH3}$ is $1.8 \\times 10^{-5}$. What is the pH of $\\ce{NH4HCOO}$ solution?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$6.5$"
+        },
+        {
+          "id": "b",
+          "label": "$7.0$"
+        },
+        {
+          "id": "c",
+          "label": "$7.5$"
+        },
+        {
+          "id": "d",
+          "label": "$5.2$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$[\\ce{H3O+}] = \\sqrt{\\frac{K_wK_a}{K_b}} = \\sqrt{10^{-14} \\times 10} = 3.2 \\times 10^{-7}$ M, so the pH is 6.5. The acid is the stronger parent, so the salt is slightly acidic."
+    },
+    {
+      "id": "q10-polyprotic#e6",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which charge balance is right for a solution of $\\ce{Na2HPO4}$ in water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$[\\ce{Na+}] + [\\ce{H3O+}] = [\\ce{OH-}] + [\\ce{H2PO4-}] + 2[\\ce{HPO4^2-}] + 3[\\ce{PO4^3-}]$"
+        },
+        {
+          "id": "b",
+          "label": "$[\\ce{Na+}] + [\\ce{H3O+}] = [\\ce{OH-}] + [\\ce{H2PO4-}] + [\\ce{HPO4^2-}] + [\\ce{PO4^3-}]$"
+        },
+        {
+          "id": "c",
+          "label": "$[\\ce{Na+}] = 2[\\ce{HPO4^2-}]$"
+        },
+        {
+          "id": "d",
+          "label": "$2[\\ce{Na+}] + [\\ce{H3O+}] = [\\ce{OH-}] + [\\ce{H2PO4-}] + [\\ce{HPO4^2-}] + [\\ce{PO4^3-}]$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each concentration is multiplied by the charge of its ion, and every ion in the solution is counted. $\\ce{H3PO4}$ has no charge, so it is not there."
+    },
+    {
+      "id": "q10-polyprotic#e7",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is the pH of $1.0 \\times 10^{-7}$ M $\\ce{HNO3}$ at $25\\,^\\circ\\text{C}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$6.79$"
+        },
+        {
+          "id": "b",
+          "label": "$7.00$"
+        },
+        {
+          "id": "c",
+          "label": "$6.70$"
+        },
+        {
+          "id": "d",
+          "label": "$7.21$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Charge balance: $h = 1.0 \\times 10^{-7} + \\frac{10^{-14}}{h}$, so $h = 1.62 \\times 10^{-7}$ M and the pH is 6.79. Adding $10^{-7}$ to $10^{-7}$ would ignore that acid lowers the ionization of water."
+    },
+    {
+      "id": "q10-polyprotic#e8",
+      "quest": "q10-polyprotic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which acid is the strongest?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{HClO3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{HClO2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{HBrO2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{HClO}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each extra oxygen draws electron density away from the $\\ce{O-H}$ bond and spreads the charge of the anion. $\\ce{HClO3}$ has the most oxygen atoms without a hydrogen."
+    },
+    {
+      "id": "q11-solids#e1",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which solid becomes much more soluble when the pH is lowered from $7$ to $2$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{BaCO3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{AgCl}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{PbI2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{AgBr}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Carbonate is the ion of a weak acid, so $\\ce{H3O+}$ takes it away and more solid dissolves. Chloride, bromide and iodide come from strong acids and hold no protons."
+    },
+    {
+      "id": "q11-solids#e2",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{SrF2}$ has $K_{sp} = 4.3 \\times 10^{-9}$, and $K_a$ of $\\ce{HF}$ is $6.8 \\times 10^{-4}$. What is its solubility at pH $3.00$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.9 \\times 10^{-3}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$1.0 \\times 10^{-3}$ M"
+        },
+        {
+          "id": "c",
+          "label": "$3.0 \\times 10^{-3}$ M"
+        },
+        {
+          "id": "d",
+          "label": "$1.4 \\times 10^{-3}$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The free share of fluoride is $\\frac{6.8 \\times 10^{-4}}{6.8 \\times 10^{-4} + 1.0 \\times 10^{-3}} = 0.405$. $K_{sp} = s(0.405 \\times 2s)^2$ gives $s = 1.9 \\times 10^{-3}$ M."
+    },
+    {
+      "id": "q11-solids#e3",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{MS(s) + 2 H3O+ <=> M^2+ + H2S + 2 H2O}$ has $K = 5.0 \\times 10^{-2}$. With $[\\ce{H2S}]$ kept at $0.10$ M, what is $[\\ce{M^2+}]$ over the solid at pH $2.00$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$5.0 \\times 10^{-5}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$5.0 \\times 10^{-3}$ M"
+        },
+        {
+          "id": "c",
+          "label": "$5.0 \\times 10^{-7}$ M"
+        },
+        {
+          "id": "d",
+          "label": "$2.0 \\times 10^{4}$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$[\\ce{M^2+}] = \\frac{K[\\ce{H3O+}]^2}{[\\ce{H2S}]} = \\frac{0.050 \\times (0.010)^2}{0.10} = 5.0 \\times 10^{-5}$ M."
+    },
+    {
+      "id": "q11-solids#e4",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$0.10$ M $\\ce{Fe^3+}$ ($K_{sp}$ of $\\ce{Fe(OH)3}$ $2.8 \\times 10^{-39}$) and $0.10$ M $\\ce{Mg^2+}$ ($K_{sp}$ of $\\ce{Mg(OH)2}$ $5.6 \\times 10^{-12}$) are in one solution. Which pH takes out the iron and leaves the magnesium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$5$"
+        },
+        {
+          "id": "b",
+          "label": "$1$"
+        },
+        {
+          "id": "c",
+          "label": "$10$"
+        },
+        {
+          "id": "d",
+          "label": "$12$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{Mg(OH)2}$ starts at $[\\ce{OH-}] = 7.5 \\times 10^{-6}$ M, pH 8.9. $\\ce{Fe(OH)3}$ starts at pH 1.5. At pH 5 only $3 \\times 10^{-12}$ M $\\ce{Fe^3+}$ can stay dissolved."
+    },
+    {
+      "id": "q11-solids#e5",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{Al(OH)3}$ dissolves in $1$ M $\\ce{HCl}$ and in $1$ M $\\ce{NaOH}$, but not in water. What forms in the base?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Al(OH)4-}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Al^3+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Al2O3}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{AlH3}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Hydroxide acts as a ligand and holds aluminum in solution as $\\ce{Al(OH)4-}$. In acid the hydroxide of the solid is taken away instead, leaving $\\ce{Al^3+}$."
+    },
+    {
+      "id": "q11-solids#e6",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For a hydroxide $\\ce{M(OH)2}$, $\\log s$ against pH is a line of slope $-2$ at low pH and a line of slope $+2$ at high pH. What does the right side show?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{M(OH)2(s) + 2 OH- <=> M(OH)4^2-}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{M(OH)2(s) + OH- <=> M(OH)3-}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{M(OH)2(s) <=> M^2+ + 2 OH-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{M(OH)2(s) + 2 H3O+ <=> M^2+ + 4 H2O}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "There $s = K[\\ce{OH-}]^2$, so $\\log s$ rises by 2 for each unit of pH. That needs two $\\ce{OH-}$ on the left for every ion formed."
+    },
+    {
+      "id": "q11-solids#e7",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In the reaction $\\ce{Zn(OH)2(s) + 4 NH3 <=> Zn(NH3)4^2+ + 2 OH-}$, what is $K$? $K_{sp} = 3.0 \\times 10^{-17}$ and $K_f = 2.9 \\times 10^{9}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$8.7 \\times 10^{-8}$"
+        },
+        {
+          "id": "b",
+          "label": "$1.0 \\times 10^{-26}$"
+        },
+        {
+          "id": "c",
+          "label": "$9.7 \\times 10^{25}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.1 \\times 10^{7}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Add the dissolving of the solid and the forming of the ion: $K = K_{sp}K_f = 3.0 \\times 10^{-17} \\times 2.9 \\times 10^{9} = 8.7 \\times 10^{-8}$."
+    },
+    {
+      "id": "q11-solids#e8",
+      "quest": "q11-solids",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Adding solid $\\ce{NH4Cl}$ to ammonia over $\\ce{Zn(OH)2}$ helps more zinc dissolve as $\\ce{Zn(NH3)4^2+}$. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{NH4+}$ lowers $[\\ce{OH-}]$, a product of the dissolving"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{NH4+}$ is a better ligand than $\\ce{NH3}$"
+        },
+        {
+          "id": "c",
+          "label": "Chloride makes $\\ce{ZnCl2(s)}$"
+        },
+        {
+          "id": "d",
+          "label": "It raises $[\\ce{OH-}]$, which holds zinc"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Ammonium ions make a buffer with ammonia and use up hydroxide. With less $\\ce{OH-}$ in $Q$, more of the solid dissolves before $K$ is reached."
     }
   ],
   "bench": {
@@ -1573,6 +2005,214 @@
           }
         ],
         "finish": "The sulfuric acid takes 30.0 mL of the base, which is more base than the 20.0 mL of acid because each acid particle gives two $\\ce{H+}$."
+      }
+    },
+    "q10-polyprotic": {
+      "problems": [
+        {
+          "id": "q10-polyprotic#b1",
+          "quest": "q10-polyprotic",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$20.0$ mL of a mixture of $\\ce{HCl}$ and a weak acid $\\ce{HA}$ is titrated with $0.0500$ M $\\ce{NaOH}$. Sharp rises come at $12.0$ mL and $30.0$ mL. What is $[\\ce{HA}]$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0450$ M"
+            },
+            {
+              "id": "b",
+              "label": "$0.0750$ M"
+            },
+            {
+              "id": "c",
+              "label": "$0.0300$ M"
+            },
+            {
+              "id": "d",
+              "label": "$0.0180$ M"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The strong acid takes the first $12.0$ mL and the weak acid the next $18.0$ mL. $\\frac{18.0 \\times 0.0500}{20.0} = 0.0450$ M."
+        },
+        {
+          "id": "q10-polyprotic#b2",
+          "quest": "q10-polyprotic",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{HCl}$, $\\ce{HNO3}$ and $\\ce{HClO4}$ give the same pH at $0.10$ M in water. Why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Each turns completely into $\\ce{H3O+}$, the strongest acid that can last in water"
+            },
+            {
+              "id": "b",
+              "label": "They have the same $K_a$"
+            },
+            {
+              "id": "c",
+              "label": "Their bonds to hydrogen are equally strong"
+            },
+            {
+              "id": "d",
+              "label": "Water is not acidic enough to tell weak acids apart"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Water takes the proton from every acid stronger than $\\ce{H3O+}$, so all three become the same $0.10$ M $\\ce{H3O+}$. In a solvent that is a weaker base, they can be told apart."
+        }
+      ],
+      "worked": {
+        "id": "q10-polyprotic#w",
+        "quest": "q10-polyprotic",
+        "beyondAp": true,
+        "title": "A phosphate buffer from acid and base",
+        "setup": "$0.0500$ mol of $\\ce{H3PO4}$ is dissolved in water, and $\\ce{NaOH}$ is added to reach pH $7.40$ in $1.00$ L. $\\text{p}K_a$: $2.12$, $7.21$, $12.32$.",
+        "steps": [
+          {
+            "say": "What is $\\frac{[\\ce{HPO4^2-}]}{[\\ce{H2PO4-}]}$ at this pH?",
+            "kind": "number",
+            "answer": 1.55,
+            "unit": "",
+            "calc": "10**(7.40-7.21)",
+            "hint": "Use the $\\text{p}K_a$ that links these two forms.",
+            "explain": "$10^{7.40 - 7.21} = 1.55$."
+          },
+          {
+            "say": "How many moles of $\\ce{HPO4^2-}$ are there?",
+            "kind": "number",
+            "answer": 0.0304,
+            "unit": "mol",
+            "calc": "0.0500*(10**0.19)/(1+10**0.19)",
+            "hint": "The two forms add up to all of the phosphate.",
+            "explain": "$0.0500 \\times \\frac{1.55}{2.55} = 0.0304$ mol. The other two forms are below 0.01%."
+          },
+          {
+            "say": "How many moles of $\\ce{NaOH}$ were added?",
+            "kind": "number",
+            "answer": 0.0804,
+            "unit": "mol",
+            "calc": "0.0500+0.0500*(10**0.19)/(1+10**0.19)",
+            "hint": "Count one for every proton taken: one from each phosphate, and a second from those now $\\ce{HPO4^2-}$.",
+            "explain": "$0.0500 + 0.0304 = 0.0804$ mol."
+          },
+          {
+            "say": "$0.0100$ mol of $\\ce{HCl}$ is added next. What is the pH?",
+            "kind": "number",
+            "answer": 7.05,
+            "unit": "",
+            "calc": "7.21+Math.log10((0.0500*(10**0.19)/(1+10**0.19)-0.01)/(0.0500-0.0500*(10**0.19)/(1+10**0.19)+0.01))",
+            "hint": "Each $\\ce{H3O+}$ turns one $\\ce{HPO4^2-}$ into $\\ce{H2PO4-}$.",
+            "explain": "$7.21 + \\log\\frac{0.0204}{0.0296} = 7.05$."
+          }
+        ],
+        "finish": "However many protons an acid has, near one $\\text{p}K_a$ only two of its forms matter."
+      }
+    },
+    "q11-solids": {
+      "problems": [
+        {
+          "id": "q11-solids#b1",
+          "quest": "q11-solids",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Nitric acid is added to a clear solution of $\\ce{Cu(NH3)4^2+}$, a little more than enough to react with all of the ammonia. What is seen?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The deep blue fades to pale blue"
+            },
+            {
+              "id": "b",
+              "label": "The blue gets deeper"
+            },
+            {
+              "id": "c",
+              "label": "Copper metal forms"
+            },
+            {
+              "id": "d",
+              "label": "A white solid forms"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Acid turns ammonia into $\\ce{NH4+}$, which has no lone pair to give. Copper is left as $\\ce{Cu^2+}$ in water, which is pale blue."
+        },
+        {
+          "id": "q11-solids#b2",
+          "quest": "q11-solids",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{CaC2O4}$ is stirred in water at pH $4.27$, which equals $\\text{p}K_{a2}$ of oxalic acid. $K_{sp} = 2.3 \\times 10^{-9}$. What is its solubility, leaving out $\\ce{H2C2O4}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$6.8 \\times 10^{-5}$ M"
+            },
+            {
+              "id": "b",
+              "label": "$4.8 \\times 10^{-5}$ M"
+            },
+            {
+              "id": "c",
+              "label": "$9.6 \\times 10^{-5}$ M"
+            },
+            {
+              "id": "d",
+              "label": "$3.4 \\times 10^{-5}$ M"
+            }
+          ],
+          "answer": "a",
+          "explanation": "At $\\text{pH} = \\text{p}K_{a2}$ half of the oxalate is $\\ce{HC2O4-}$. So $K_{sp} = s \\times \\frac{s}{2}$ and $s = \\sqrt{2 \\times 2.3 \\times 10^{-9}} = 6.8 \\times 10^{-5}$ M."
+        }
+      ],
+      "worked": {
+        "id": "q11-solids#w",
+        "quest": "q11-solids",
+        "beyondAp": true,
+        "title": "Magnesium hydroxide in a buffer",
+        "setup": "Solid $\\ce{Mg(OH)2}$ ($K_{sp} = 5.6 \\times 10^{-12}$) is stirred with a buffer of $0.200$ M $\\ce{NH3}$ and $0.400$ M $\\ce{NH4+}$. $K_b$ of $\\ce{NH3}$ is $1.8 \\times 10^{-5}$.",
+        "steps": [
+          {
+            "say": "What is $[\\ce{OH-}]$ in the buffer?",
+            "kind": "number",
+            "answer": 9e-06,
+            "unit": "M",
+            "calc": "1.8e-5*0.200/0.400",
+            "hint": "$K_b = \\frac{[\\ce{NH4+}][\\ce{OH-}]}{[\\ce{NH3}]}$.",
+            "explain": "$1.8 \\times 10^{-5} \\times \\frac{0.200}{0.400} = 9.0 \\times 10^{-6}$ M."
+          },
+          {
+            "say": "What is the most $\\ce{Mg^2+}$ this buffer can hold?",
+            "kind": "number",
+            "answer": 0.0691,
+            "unit": "M",
+            "calc": "5.6e-12/(9.0e-6)**2",
+            "hint": "Hydroxide is squared in $K_{sp}$.",
+            "explain": "$\\frac{5.6 \\times 10^{-12}}{(9.0 \\times 10^{-6})^2} = 0.0691$ M."
+          },
+          {
+            "say": "What is the solubility of $\\ce{Mg(OH)2}$ in pure water?",
+            "kind": "number",
+            "answer": 0.000112,
+            "unit": "M",
+            "calc": "(5.6e-12/4)**(1/3)",
+            "hint": "$K_{sp} = 4s^3$.",
+            "explain": "$\\sqrt[3]{\\frac{5.6 \\times 10^{-12}}{4}} = 1.12 \\times 10^{-4}$ M."
+          },
+          {
+            "say": "How many times more dissolves in the buffer, if the buffer holds its pH?",
+            "kind": "number",
+            "answer": 618,
+            "unit": "",
+            "calc": "(5.6e-12/(9.0e-6)**2)/(5.6e-12/4)**(1/3)",
+            "hint": "Divide one by the other.",
+            "explain": "$\\frac{0.0691}{1.12 \\times 10^{-4}} = 618$. Ammonium ions keep the hydroxide low."
+          }
+        ],
+        "finish": "Whatever sets the pH sets the solubility of a hydroxide."
       }
     }
   }

@@ -35,7 +35,9 @@ const PLAN = {
   'site-3': { questId: 'q3-galvanic', label: 'Bench 3 - Activity & Galvanic', title: 'Activity & Galvanic Cells', structure: 'bridge-chamber', kind: 'rig', skin: 'shelf', plate: 'BRW-03' },
   'site-4': { questId: 'q4-potential', label: 'Bench 4 - Cell Potential', title: 'Cell Potential', structure: 'meter-room', kind: 'meter', skin: 'desk', plate: 'BRW-04' },
   'site-5': { questId: 'q5-load', label: 'Bench 5 - Nernst Equation', title: 'Nernst Equation', structure: 'battery-hall', kind: 'load', skin: 'shelf', plate: 'BRW-05' },
-  'site-6': { questId: 'q6-electrolysis', label: 'Bench 6 - Electrolysis', title: 'Electrolysis', structure: 'rectifier-cage', kind: 'supply', skin: 'deck', plate: 'BRW-06' }
+  'site-6': { questId: 'q6-electrolysis', label: 'Bench 6 - Electrolysis', title: 'Electrolysis', structure: 'rectifier-cage', kind: 'supply', skin: 'deck', plate: 'BRW-06' },
+  'site-7': { questId: 'q9-ladder', label: 'Bench 7 - Reduction Ladders', title: 'Reduction Ladders', structure: 'states-house', kind: 'rack', skin: 'shelf', plate: 'BRW-07' },
+  'site-8': { questId: 'q10-meter', label: 'Bench 8 - Cells as Instruments', title: 'Cells as Instruments', structure: 'standards-house', kind: 'meter', skin: 'desk', plate: 'BRW-08' }
 };
 
 export const HOST_PLAN = Object.fromEntries(Object.entries(PLAN).map(([id, p]) => {

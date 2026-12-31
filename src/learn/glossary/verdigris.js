@@ -5,7 +5,7 @@
  * `verify:teaching` (Verdigris section) holds it.
  */
 
-export const QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q9-titrate', 'q6-titrate', 'q7-buffer', 'q8-capacity', 'boss-leach'];
+export const QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q9-titrate', 'q6-titrate', 'q7-buffer', 'q8-capacity', 'q10-polyprotic', 'q11-solids', 'boss-leach'];
 
 export const TERMS = [
   { id: 'proton', term: 'proton', gloss: 'a hydrogen ion, $\\ce{H+}$: a hydrogen atom that has lost its electron', quest: 'q1-handover', stage: 1, recap: 'Tallow', re: /\bprotons?\b/i },
@@ -45,7 +45,8 @@ export const TERMS = [
   { id: 'le-chatelier', term: 'Le Chatelier’s principle', gloss: 'disturbing an equilibrium shifts it in the direction that uses up the change', quest: 'q7-buffer', stage: 2, recap: 'Teeter', re: /\bLe Chatelier/i },
   { id: 'henderson-hasselbalch', term: 'Henderson–Hasselbalch', gloss: 'the buffer equation $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\ce{A-}]}{[\\ce{HA}]}$', quest: 'q7-buffer', stage: 5, re: /\bHenderson.Hasselbalch\b/i },
   { id: 'protonated', term: 'protonated', gloss: 'holding its proton ($\\ce{HA}$); losing the proton gives the deprotonated form ($\\ce{A-}$)', quest: 'q8-capacity', stage: 2, re: /\b(de)?protonated\b/i },
-  { id: 'buffer-capacity', term: 'buffer capacity', gloss: 'how much added acid or base a buffer can absorb before its pH shifts sharply', quest: 'q8-capacity', stage: 5, re: /\bbuffer capacity\b/i }
+  { id: 'buffer-capacity', term: 'buffer capacity', gloss: 'how much added acid or base a buffer can absorb before its pH shifts sharply', quest: 'q8-capacity', stage: 5, re: /\bbuffer capacity\b/i },
+  { id: 'ligand', term: 'ligand', gloss: 'a molecule or ion that gives a lone pair to a metal ion and holds on to it', quest: 'q11-solids', stage: 5, recap: 'Teeter', re: /\bligands?\b/i }
 ];
 
 /** Words that must not stand in for a glossary term inside Verdigris's play text (`verify:teaching`). Story and bosses are exempt. */

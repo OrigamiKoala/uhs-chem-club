@@ -93,6 +93,8 @@ export const STAGE_STORY = {
   'q7-dissolve': { 1: 'Find how to precipitate dissolved minerals before they clog the pipes.' },
   'q8-free': { 1: 'Compare reactions that stop early with ones that make mostly product.' },
   'q9-slope': { 1: 'Find how hot the kiln must be to turn stone into lime.' },
+  'q10-pressure': { 1: 'Find how a sealed gas tank gained pressure with its valve shut.' },
+  'q11-select': { 1: 'Find how to bring one metal out of the brine and leave the other.' },
 
   /* ---- Unit 09 — Verdigris (Acids and Bases) ---- */
   'q1-handover': { 1: 'Test what the green runoff is actually doing to the water.' },
@@ -104,6 +106,8 @@ export const STAGE_STORY = {
   'q6-titrate': { 1: 'Track the full pH curve as base neutralizes each acid.' },
   'q7-buffer': { 1: 'Build a water mix that holds steady when acid splashes in.' },
   'q8-capacity': { 1: 'Measure how much acid the protected water tank can absorb before failing.' },
+  'q10-polyprotic': { 1: 'Work out which form of phosphate is in the unlabeled drums.' },
+  'q11-solids': { 1: 'Find why acid clears the crust from one pipe and not another.' },
 
   /* ---- Unit 10 — Brinewire (Electrochemistry) ---- */
   'q1-halves': { 1: 'Find what is moving between the two bolted metal plates.' },
@@ -112,6 +116,8 @@ export const STAGE_STORY = {
   'q4-potential': { 1: 'Test which pair of metals produces the highest voltage.' },
   'q5-load': { 1: 'Track why the backup batteries lose voltage as they run.' },
   'q6-electrolysis': { 1: 'See what electric current pulls out of the salty water pool.' },
+  'q9-ladder': { 1: 'Find why one iron pile crumbles while the pile beside it holds.' },
+  'q10-meter': { 1: 'Find how much silver is in the water with only a voltmeter.' },
 
   /* ---- Unit 11 — Quicklight (Kinetics) ---- */
   'q1-watch': { 1: 'Time two identical fuel burns to see why one finished faster.' },

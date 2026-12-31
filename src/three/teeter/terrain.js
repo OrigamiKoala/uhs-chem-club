@@ -30,7 +30,7 @@ import { heapGeometry } from './salt.js';
 import { sheet, worldUV } from './assembly.js';
 import {
   LEVEL, FACE, WALLS, WALL_T, DIKE_W, KERB_T, PAN, EDGE, STAIR, RAMP_L, TERRACE_Z, SHELF, FLOOR4, DOOR, ROOF_T,
-  bandAt, dikeStart, shaftOf, shaftPier
+  bandAt, dikeStart, shaftOf, shaftPier, ribsOf, ribArch, RIB_SPRING
 } from './terrace-plan.js';
 
 export { relief };
@@ -376,6 +376,9 @@ export function buildMasonry(plan) {
   return G;
 }
 
+/** A small number that is always the same for the same two. */
+const hashOf = (i, j) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
+
 /** Every room's floor, walls and roof, by its `shell`. Walls stand outside the room's rectangle; the front is the terrace wall. */
 function buildRoomShell(r, put) {
   const v = r.vol.rect, d = r.door.rect, L = r.level, T = 0.6;
@@ -442,6 +445,34 @@ function buildRoomShell(r, put) {
     put('coping', span(midX - 0.3, midX + 0.3, top - 0.16, top + 0.06, midZ - 0.3, midZ + 0.3, { c: 0.05 }));
     for (const x of [v.minX + 0.2, v.maxX - 0.2]) for (const z of [v.minZ + 0.2, v.maxZ - 0.2]) put('coping', span(x - 0.22, x + 0.22, L + spring - 0.3, L + spring + 0.02, z - 0.22, z + 0.22, { c: 0.04 }));
     slab(top + 0.05);
+    return;
+  }
+  if (r.shell === 'sail') {
+    // One shallow dome of brick over the room, cut square by its walls, so each wall ends in an arch: dressed stones along the four wall arches, a stone ring at the crown.
+    const hx = (v.maxX - v.minX) / 2, hz = (v.maxZ - v.minZ) / 2, spring = 3.5, rise = r.top - spring;
+    const at = (u, w) => [midX + u * hx, L + spring + rise * (1 - (u * u + w * w) / 2), midZ + w * hz];
+    put('brick', worldUV(sheet(Array.from({ length: 25 }, (_, j) => Array.from({ length: 25 }, (_, i) => at(j / 12 - 1, i / 12 - 1))), { flip: true })));
+    const stone = (p, q, w, t) => { const len = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const g = block(w, t, len + 0.006, 0, 0, 0, { c: 0.02 }); g.rotateX(-Math.atan2(q[1] - p[1], Math.hypot(q[0] - p[0], q[2] - p[2]))); g.rotateY(Math.atan2(q[0] - p[0], q[2] - p[2])); g.translate((p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + 0.05, (p[2] + q[2]) / 2); put('coping', g); };
+    for (const s of [-1, 1]) for (let i = 0; i < 15; i++) { const a = i / 7.5 - 1, b = (i + 1) / 7.5 - 1, e = s * 0.975; stone(at(e, a), at(e, b), 0.3, 0.3); stone(at(a, e), at(b, e), 0.3, 0.3); }
+    for (let i = 0; i < 16; i++) { const p = k => { const a = k / 16 * Math.PI * 2; return at(Math.cos(a) * 0.72 / hx, Math.sin(a) * 0.72 / hz); }; stone(p(i), p(i + 1), 0.34, 0.2); }
+    for (const x of [v.minX + 0.22, v.maxX - 0.22]) for (const z of [v.minZ + 0.22, v.maxZ - 0.22]) { put('coping', span(x - 0.24, x + 0.24, L + spring - 0.26, L + spring + 0.06, z - 0.24, z + 0.24, { c: 0.04 })); put('coping', span(x - 0.16, x + 0.16, L + spring - 0.5, L + spring - 0.26, z - 0.16, z + 0.16, { c: 0.04 })); }
+    slab(top + 0.05);
+    return;
+  }
+  if (r.shell === 'ribs') {
+    // Four cross arches of cut stone, each a ring of wedges with its wall built up level over it, and long flags laid flat from one to the next.
+    slab(top + 0.16);
+    for (const x of ribsOf(r)) {
+      const { R, cy, a0 } = ribArch(r), n = 19, th = 0.3;
+      for (let i = 0; i < n; i++) { const a = -a0 + 2 * a0 * (i + 0.5) / n, g = block(0.44, th, 2 * (R + th) * Math.sin(a0 / n) - 0.004, 0, 0, 0, { c: 0.018 }); g.rotateX(a); g.translate(x, L + cy + Math.cos(a) * (R + th / 2), midZ + Math.sin(a) * (R + th / 2)); put('coping', g); }
+      for (const s of [-1, 1]) {
+        const row = up => Array.from({ length: 21 }, (_, i) => { const a = -a0 + a0 * i / 10; return [x + s * 0.19, up ? top + 0.02 : L + cy + Math.cos(a) * (R + 0.2), midZ + Math.sin(a) * (R + 0.2)]; });
+        put('vault', worldUV(sheet([row(false), row(true)], { flip: s < 0 })));
+      }
+      for (const z of [v.minZ, v.maxZ]) { const q = z === v.minZ ? 1 : -1; put('coping', span(x - 0.3, x + 0.3, L + RIB_SPRING - 0.24, L + RIB_SPRING + 0.04, Math.min(z, z + q * 0.36), Math.max(z, z + q * 0.36), { c: 0.04 })); put('coping', span(x - 0.22, x + 0.22, L + RIB_SPRING - 0.52, L + RIB_SPRING - 0.24, Math.min(z, z + q * 0.22), Math.max(z, z + q * 0.22), { c: 0.04 })); }
+    }
+    const xs = [v.minX, ...ribsOf(r), v.maxX], m = 11;
+    for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < m; j++) { const w = (v.maxZ - v.minZ) / m; put('kerb', span(xs[i] + 0.004, xs[i + 1] - 0.004, top + (hashOf(i, j) * 0.014), top + 0.17, v.minZ + j * w + 0.006, v.minZ + (j + 1) * w - 0.006, { c: 0.012 })); }
     return;
   }
   if (r.shell === 'steel' || r.shell === 'shaft') {

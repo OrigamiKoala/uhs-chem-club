@@ -466,6 +466,438 @@
       ],
       "answer": "a",
       "explanation": "$Q = \\frac{0.50^2}{0.50} = 0.50$, and $\\Delta G = RT\\ln\\frac{Q}{K} = 2.478 \\times \\ln 3.57 = +3.2$. The reverse reaction is favored, so $\\ce{N2O4}$ forms."
+    },
+    {
+      "id": "q10-pressure#e1",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For $\\ce{2 SO3(g) <=> 2 SO2(g) + O2(g)}$, how is $K_p$ related to $K_c$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$K_p = K_c(RT)$"
+        },
+        {
+          "id": "b",
+          "label": "$K_p = K_c$"
+        },
+        {
+          "id": "c",
+          "label": "$K_p = \\frac{K_c}{RT}$"
+        },
+        {
+          "id": "d",
+          "label": "$K_p = K_c(RT)^3$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K_p = K_c(RT)^{\\Delta n}$. Three moles of gas form from two, so $\\Delta n = 3 - 2 = 1$."
+    },
+    {
+      "id": "q10-pressure#e2",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{N2(g) + 3 H2(g) <=> 2 NH3(g)}$ has $K_p = 4.5 \\times 10^{-5}$ at $723$ K, in atm. What is $K_c$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.16$"
+        },
+        {
+          "id": "b",
+          "label": "$1.3 \\times 10^{-8}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.7 \\times 10^{-3}$"
+        },
+        {
+          "id": "d",
+          "label": "$4.5 \\times 10^{-5}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\Delta n = 2 - 4 = -2$, so $K_c = K_p(RT)^{2} = 4.5 \\times 10^{-5} \\times (0.08206 \\times 723)^2 = 0.16$."
+    },
+    {
+      "id": "q10-pressure#e3",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{N2O4}$ at $1.00$ atm splits into $\\ce{2 NO2}$ in a rigid flask. At equilibrium the total pressure is $1.30$ atm. What is $K_p$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.51$"
+        },
+        {
+          "id": "b",
+          "label": "$0.13$"
+        },
+        {
+          "id": "c",
+          "label": "$0.86$"
+        },
+        {
+          "id": "d",
+          "label": "$0.36$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The rise of $0.30$ atm is the $\\ce{N2O4}$ lost, so $P(\\ce{N2O4}) = 0.70$ atm and $P(\\ce{NO2}) = 0.60$ atm. $K_p = \\frac{0.60^2}{0.70} = 0.51$."
+    },
+    {
+      "id": "q10-pressure#e4",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{PCl5(g) <=> PCl3(g) + Cl2(g)}$ is at equilibrium in a rigid tank. Argon is pumped in. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nothing: each partial pressure stays the same"
+        },
+        {
+          "id": "b",
+          "label": "More $\\ce{PCl5}$ splits, because the total pressure rose"
+        },
+        {
+          "id": "c",
+          "label": "More $\\ce{PCl5}$ forms, because the total pressure rose"
+        },
+        {
+          "id": "d",
+          "label": "$K_p$ falls, because argon takes up space"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The volume is fixed, so argon changes none of the partial pressures in $Q$. The total pressure rises, but $Q$ still equals $K$."
+    },
+    {
+      "id": "q10-pressure#e5",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{NH4HS(s) <=> NH3(g) + H2S(g)}$ has $K_p = 0.11$. The solid is put in a flask that already holds $0.25$ atm $\\ce{NH3}$. What is $P(\\ce{H2S})$ at equilibrium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.23$ atm"
+        },
+        {
+          "id": "b",
+          "label": "$0.33$ atm"
+        },
+        {
+          "id": "c",
+          "label": "$0.44$ atm"
+        },
+        {
+          "id": "d",
+          "label": "$0.11$ atm"
+        }
+      ],
+      "answer": "a",
+      "explanation": "With $x$ of each gas formed, $(0.25 + x)x = 0.11$. The positive root is $x = 0.23$ atm."
+    },
+    {
+      "id": "q10-pressure#e6",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{CaCO3(s) <=> CaO(s) + CO2(g)}$ is at equilibrium under a piston held at a fixed temperature. The volume is slowly doubled, and some $\\ce{CaCO3}$ is left. How does $P(\\ce{CO2})$ change?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It stays the same"
+        },
+        {
+          "id": "b",
+          "label": "It halves"
+        },
+        {
+          "id": "c",
+          "label": "It doubles"
+        },
+        {
+          "id": "d",
+          "label": "It falls to one quarter"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K_p = P(\\ce{CO2})$, and both solids are still there. More $\\ce{CaCO3}$ breaks down until the pressure is back at $K_p$. Only once the solid runs out does the pressure fall."
+    },
+    {
+      "id": "q10-pressure#e7",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{A <=> B}$ has $K = 4.0$ and $\\ce{C <=> B}$ has $K = 0.20$. What is $K$ for $\\ce{A <=> C}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$20$"
+        },
+        {
+          "id": "b",
+          "label": "$0.80$"
+        },
+        {
+          "id": "c",
+          "label": "$0.050$"
+        },
+        {
+          "id": "d",
+          "label": "$3.8$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Turn the second reaction round, $\\ce{B <=> C}$ with $K = \\frac{1}{0.20} = 5.0$, then add. Constants multiply: $4.0 \\times 5.0 = 20$."
+    },
+    {
+      "id": "q10-pressure#e8",
+      "quest": "q10-pressure",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K_p$ for $\\ce{H2(g) + I2(g) <=> 2 HI(g)}$ is $50.$ at a certain temperature. What is $K_p$ for $\\ce{HI(g) <=> 1/2 H2(g) + 1/2 I2(g)}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.14$"
+        },
+        {
+          "id": "b",
+          "label": "$0.020$"
+        },
+        {
+          "id": "c",
+          "label": "$7.1$"
+        },
+        {
+          "id": "d",
+          "label": "$25$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The reaction is turned round and halved, so $K' = \\sqrt{\\frac{1}{50.}} = 0.14$."
+    },
+    {
+      "id": "q11-select#e1",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is the solubility of $\\ce{Bi2S3}$ in terms of its $K_{sp}$, leaving out any reaction of the ions with water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$s = \\sqrt[5]{\\frac{K_{sp}}{108}}$"
+        },
+        {
+          "id": "b",
+          "label": "$s = \\sqrt[5]{\\frac{K_{sp}}{6}}$"
+        },
+        {
+          "id": "c",
+          "label": "$s = \\sqrt{\\frac{K_{sp}}{6}}$"
+        },
+        {
+          "id": "d",
+          "label": "$s = \\sqrt[5]{\\frac{K_{sp}}{36}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K_{sp} = [\\ce{Bi^3+}]^2[\\ce{S^2-}]^3 = (2s)^2(3s)^3 = 108s^5$."
+    },
+    {
+      "id": "q11-select#e2",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{AgNO3}$ is added slowly to a solution that is $0.010$ M in $\\ce{Cl-}$ and $0.010$ M in $\\ce{Br-}$. $K_{sp}$: $\\ce{AgCl}$ $1.8 \\times 10^{-10}$, $\\ce{AgBr}$ $5.4 \\times 10^{-13}$. What is $[\\ce{Br-}]$ when $\\ce{AgCl}$ starts to form?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3.0 \\times 10^{-5}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$5.4 \\times 10^{-11}$ M"
+        },
+        {
+          "id": "c",
+          "label": "$1.8 \\times 10^{-8}$ M"
+        },
+        {
+          "id": "d",
+          "label": "$7.3 \\times 10^{-7}$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{AgCl}$ starts at $[\\ce{Ag+}] = \\frac{1.8 \\times 10^{-10}}{0.010} = 1.8 \\times 10^{-8}$ M. Then $[\\ce{Br-}] = \\frac{5.4 \\times 10^{-13}}{1.8 \\times 10^{-8}} = 3.0 \\times 10^{-5}$ M."
+    },
+    {
+      "id": "q11-select#e3",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K_{sp}$ is $3.3 \\times 10^{-9}$ for $\\ce{BaCO3}$ and $1.1 \\times 10^{-10}$ for $\\ce{BaSO4}$. What is $K$ for $\\ce{BaSO4(s) + CO3^2- <=> BaCO3(s) + SO4^2-}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.033$"
+        },
+        {
+          "id": "b",
+          "label": "$30.$"
+        },
+        {
+          "id": "c",
+          "label": "$3.6 \\times 10^{-19}$"
+        },
+        {
+          "id": "d",
+          "label": "$3.4 \\times 10^{-9}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Barium cancels: $K = \\frac{[\\ce{SO4^2-}]}{[\\ce{CO3^2-}]} = \\frac{1.1 \\times 10^{-10}}{3.3 \\times 10^{-9}} = 0.033$. It takes at least 30 times as much carbonate as sulfate."
+    },
+    {
+      "id": "q11-select#e4",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K_f$ of $\\ce{Ag(CN)2-}$ is $1 \\times 10^{21}$ and $K_{sp}$ of $\\ce{AgI}$ is $8.5 \\times 10^{-17}$. What is $K$ for $\\ce{AgI(s) + 2 CN- <=> Ag(CN)2- + I-}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$8.5 \\times 10^{4}$"
+        },
+        {
+          "id": "b",
+          "label": "$1.2 \\times 10^{37}$"
+        },
+        {
+          "id": "c",
+          "label": "$8.5 \\times 10^{-38}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.2 \\times 10^{-5}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Add the dissolving and the forming of the ion, and multiply: $8.5 \\times 10^{-17} \\times 1 \\times 10^{21} = 8.5 \\times 10^{4}$. Cyanide dissolves the solid easily."
+    },
+    {
+      "id": "q11-select#e5",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K$ is $3.1 \\times 10^{-3}$ for $\\ce{AgCl(s) + 2 NH3 <=> Ag(NH3)2+ + Cl-}$. What is the solubility of $\\ce{AgCl}$ in ammonia kept at $2.0$ M?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.11$ M"
+        },
+        {
+          "id": "b",
+          "label": "$0.012$ M"
+        },
+        {
+          "id": "c",
+          "label": "$0.079$ M"
+        },
+        {
+          "id": "d",
+          "label": "$0.056$ M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K = \\frac{s^2}{[\\ce{NH3}]^2}$, so $s = 2.0 \\times \\sqrt{3.1 \\times 10^{-3}} = 0.11$ M."
+    },
+    {
+      "id": "q11-select#e6",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{AgCl}$ is stirred in $\\ce{NaCl}$ solutions of rising concentration. Its solubility first falls, then rises. Why does it rise?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ag(Cl)2-}$ forms and holds silver in solution"
+        },
+        {
+          "id": "b",
+          "label": "Sodium ions pull chloride off the solid"
+        },
+        {
+          "id": "c",
+          "label": "$K_{sp}$ grows as the solution gets saltier"
+        },
+        {
+          "id": "d",
+          "label": "The common ion effect turns round above 1 M"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Chloride is a common ion and a ligand at once. When there is little of it, the common ion effect wins. When there is much, the formation of $\\ce{Ag(Cl)2-}$ does."
+    },
+    {
+      "id": "q11-select#e7",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which reagent, in excess, dissolves solid $\\ce{AgBr}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Sodium thiosulfate, whose ion binds silver strongly"
+        },
+        {
+          "id": "b",
+          "label": "Dilute nitric acid"
+        },
+        {
+          "id": "c",
+          "label": "Sodium bromide at $0.01$ M"
+        },
+        {
+          "id": "d",
+          "label": "Sodium sulfate"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Two thiosulfate ions hold each silver ion so strongly that $K_{sp} \\times K_f$ is above 1. Bromide is the ion of a strong acid, so nitric acid does nothing to $\\ce{AgBr}$."
+    },
+    {
+      "id": "q11-select#e8",
+      "quest": "q11-select",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K_{sp}$ is $1.8 \\times 10^{-10}$ for $\\ce{AgCl}$ and $1.1 \\times 10^{-12}$ for $\\ce{Ag2CrO4}$. Which has the higher solubility in pure water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ag2CrO4}$, at $6.5 \\times 10^{-5}$ M"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{AgCl}$, because its $K_{sp}$ is larger"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{AgCl}$, at $1.3 \\times 10^{-5}$ M"
+        },
+        {
+          "id": "d",
+          "label": "They are the same, since both give $\\ce{Ag+}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{AgCl}$: $\\sqrt{1.8 \\times 10^{-10}} = 1.3 \\times 10^{-5}$ M. $\\ce{Ag2CrO4}$: $\\sqrt[3]{\\frac{1.1 \\times 10^{-12}}{4}} = 6.5 \\times 10^{-5}$ M. A $K_{sp}$ can only be compared directly between salts with the same ratio of ions."
     }
   ],
   "bench": {
@@ -1640,6 +2072,223 @@
           }
         ],
         "finish": "Two values of $K$ fix the whole line, and the line fixes $\\Delta H^\\circ$, $\\Delta S^\\circ$ and the crossing point."
+      }
+    },
+    "q10-pressure": {
+      "problems": [
+        {
+          "id": "q10-pressure#b1",
+          "quest": "q10-pressure",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{PCl5(g) <=> PCl3(g) + Cl2(g)}$ is at equilibrium under a piston that keeps the total pressure constant. Argon is let in. What happens?",
+          "options": [
+            {
+              "id": "a",
+              "label": "More $\\ce{PCl5}$ splits"
+            },
+            {
+              "id": "b",
+              "label": "More $\\ce{PCl5}$ forms"
+            },
+            {
+              "id": "c",
+              "label": "Nothing: argon takes no part"
+            },
+            {
+              "id": "d",
+              "label": "All of the $\\ce{PCl5}$ splits"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The piston rises, so every reacting gas is spread out. $Q$ has two pressures on top and one below, so it falls under $K$ and more $\\ce{PCl5}$ splits."
+        },
+        {
+          "id": "q10-pressure#b2",
+          "quest": "q10-pressure",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A flask holds $\\ce{CO2}$ at $1.20$ atm over excess carbon at high temperature, and $\\ce{C(s) + CO2(g) <=> 2 CO(g)}$ comes to equilibrium at a total of $1.80$ atm. What is $K_p$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$2.4$"
+            },
+            {
+              "id": "b",
+              "label": "$0.60$"
+            },
+            {
+              "id": "c",
+              "label": "$2.0$"
+            },
+            {
+              "id": "d",
+              "label": "$1.2$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Each $\\ce{CO2}$ used makes two $\\ce{CO}$, so the rise of $0.60$ atm equals the $\\ce{CO2}$ used. $P(\\ce{CO2}) = 0.60$ atm, $P(\\ce{CO}) = 1.20$ atm, and $K_p = \\frac{1.20^2}{0.60} = 2.4$."
+        }
+      ],
+      "worked": {
+        "id": "q10-pressure#w",
+        "quest": "q10-pressure",
+        "beyondAp": true,
+        "title": "A gas that splits, by total pressure",
+        "setup": "$\\ce{SO2Cl2(g) <=> SO2(g) + Cl2(g)}$. A rigid flask is filled with $\\ce{SO2Cl2}$ at $0.800$ atm and kept at $400$ K. The total pressure settles at $1.250$ atm.",
+        "steps": [
+          {
+            "say": "By how much has the pressure of $\\ce{SO2Cl2}$ fallen?",
+            "kind": "number",
+            "answer": 0.45,
+            "unit": "atm",
+            "calc": "1.250-0.800",
+            "hint": "Each molecule that splits leaves two, so the total rises by one for each.",
+            "explain": "The rise in the total is $1.250 - 0.800 = 0.450$ atm, and one $\\ce{SO2Cl2}$ is lost for each unit of rise."
+          },
+          {
+            "say": "What fraction of the $\\ce{SO2Cl2}$ has split?",
+            "kind": "number",
+            "answer": 0.563,
+            "unit": "",
+            "calc": "0.450/0.800",
+            "hint": "Divide what was lost by what was put in.",
+            "explain": "$\\frac{0.450}{0.800} = 0.563$, or about 56%."
+          },
+          {
+            "say": "What is $K_p$?",
+            "kind": "number",
+            "answer": 0.579,
+            "unit": "",
+            "calc": "0.450**2/0.350",
+            "hint": "$K_p = \\frac{P(\\ce{SO2})P(\\ce{Cl2})}{P(\\ce{SO2Cl2})}$.",
+            "explain": "$\\frac{0.450 \\times 0.450}{0.350} = 0.579$."
+          },
+          {
+            "say": "What is $K_c$? Use $R = 0.08206\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$.",
+            "kind": "number",
+            "answer": 0.0176,
+            "unit": "",
+            "calc": "0.450**2/0.350/(0.08206*400)",
+            "hint": "$K_p = K_c(RT)^{\\Delta n}$ with $\\Delta n = 1$.",
+            "explain": "$\\frac{0.579}{0.08206 \\times 400} = 0.0176$."
+          },
+          {
+            "say": "The flask is replaced by a piston that keeps the total at $1.250$ atm while argon at $0.500$ atm is part of that total. The three reacting gases now share how much pressure?",
+            "kind": "number",
+            "answer": 0.75,
+            "unit": "atm",
+            "calc": "1.250-0.500",
+            "hint": "The partial pressures add up to the total.",
+            "explain": "$1.250 - 0.500 = 0.750$ atm. With less pressure to share, more of the gas splits."
+          }
+        ],
+        "finish": "A total pressure is enough to find how far a gas has split, and from there both constants."
+      }
+    },
+    "q11-select": {
+      "problems": [
+        {
+          "id": "q11-select#b1",
+          "quest": "q11-select",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A solution holds $0.010$ M $\\ce{Ag(NH3)2+}$ and $0.50$ M free $\\ce{NH3}$. $K_f = 1.7 \\times 10^{7}$. What is $[\\ce{Ag+}]$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$2.4 \\times 10^{-9}$ M"
+            },
+            {
+              "id": "b",
+              "label": "$1.2 \\times 10^{-9}$ M"
+            },
+            {
+              "id": "c",
+              "label": "$5.9 \\times 10^{-10}$ M"
+            },
+            {
+              "id": "d",
+              "label": "$4.3 \\times 10^{4}$ M"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$[\\ce{Ag+}] = \\frac{0.010}{1.7 \\times 10^{7} \\times 0.50^2} = 2.4 \\times 10^{-9}$ M. The ammonia is squared."
+        },
+        {
+          "id": "q11-select#b2",
+          "quest": "q11-select",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "To dissolve $0.0100$ mol of $\\ce{AgCl}$ in $1.00$ L of ammonia, how much $\\ce{NH3}$ is needed in all? $K = 3.1 \\times 10^{-3}$ for $\\ce{AgCl(s) + 2 NH3 <=> Ag(NH3)2+ + Cl-}$.",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.20$ mol"
+            },
+            {
+              "id": "b",
+              "label": "$0.18$ mol"
+            },
+            {
+              "id": "c",
+              "label": "$0.020$ mol"
+            },
+            {
+              "id": "d",
+              "label": "$3.2$ mol"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Free ammonia: $\\sqrt{\\frac{0.0100^2}{3.1 \\times 10^{-3}}} = 0.18$ M. Another $0.020$ mol is held by the silver, so $0.20$ mol in all."
+        }
+      ],
+      "worked": {
+        "id": "q11-select#w",
+        "quest": "q11-select",
+        "beyondAp": true,
+        "title": "Two metals, one precipitant",
+        "setup": "A solution holds $0.0500$ M $\\ce{Pb^2+}$ and $0.0500$ M $\\ce{Ag+}$. Solid $\\ce{NaI}$ is added slowly. $K_{sp}$: $\\ce{AgI}$ $8.5 \\times 10^{-17}$, $\\ce{PbI2}$ $9.8 \\times 10^{-9}$.",
+        "steps": [
+          {
+            "say": "What $[\\ce{I-}]$ makes $\\ce{AgI}$ start to form?",
+            "kind": "number",
+            "answer": 1.7e-15,
+            "unit": "M",
+            "calc": "8.5e-17/0.0500",
+            "hint": "$K_{sp} = [\\ce{Ag+}][\\ce{I-}]$.",
+            "explain": "$\\frac{8.5 \\times 10^{-17}}{0.0500} = 1.7 \\times 10^{-15}$ M."
+          },
+          {
+            "say": "What $[\\ce{I-}]$ makes $\\ce{PbI2}$ start to form?",
+            "kind": "number",
+            "answer": 0.000443,
+            "unit": "M",
+            "calc": "Math.sqrt(9.8e-9/0.0500)",
+            "hint": "Iodide is squared in $K_{sp}$ of $\\ce{PbI2}$.",
+            "explain": "$\\sqrt{\\frac{9.8 \\times 10^{-9}}{0.0500}} = 4.43 \\times 10^{-4}$ M. Silver leaves first."
+          },
+          {
+            "say": "What is $[\\ce{Ag+}]$ when $\\ce{PbI2}$ starts to form?",
+            "kind": "number",
+            "answer": 1.92e-13,
+            "unit": "M",
+            "calc": "8.5e-17/Math.sqrt(9.8e-9/0.0500)",
+            "hint": "Put that $[\\ce{I-}]$ into $K_{sp}$ of $\\ce{AgI}$.",
+            "explain": "$\\frac{8.5 \\times 10^{-17}}{4.43 \\times 10^{-4}} = 1.92 \\times 10^{-13}$ M: essentially all of the silver is gone."
+          },
+          {
+            "say": "Solid $\\ce{PbI2}$ is stirred with $\\ce{Ag+}$ instead. What is $K$ for $\\ce{PbI2(s) + 2 Ag+ <=> 2 AgI(s) + Pb^2+}$?",
+            "kind": "number",
+            "answer": 1.36e+24,
+            "unit": "",
+            "calc": "9.8e-9/(8.5e-17)**2",
+            "hint": "Two $\\ce{AgI}$ form, so its $K_{sp}$ is squared.",
+            "explain": "$\\frac{9.8 \\times 10^{-9}}{(8.5 \\times 10^{-17})^2} = 1.36 \\times 10^{24}$. The yellow solid turns into the paler one completely."
+          }
+        ],
+        "finish": "The solid that needs less of the shared ion forms first, and the same two constants say how pure it is."
       }
     }
   }

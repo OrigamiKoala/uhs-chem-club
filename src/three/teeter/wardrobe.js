@@ -65,7 +65,7 @@ export function teeterMaterials({ mirror = null } = {}) {
   // Brine in a trough, a tank or a culvert: dark, opaque, level.
   M.brine = std({ color: 0x4c5a50, roughness: 0.07, metalness: 0 }); M.brine.envMapIntensity = 1.1;
   for (const [k, hex, rough, dust] of [['rubber', 0x24211f, 0.9, 0.3], ['paper', 0xcfc6b0, 0.95, 0.05], ['board', 0x2a2e2c, 0.85, 0.12]]) M[k] = applyWear(std({ color: hex, roughness: rough, metalness: 0 }), { drift: 0.08, dust });
-  M.glass = std({ color: 0xd5dfe2, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false }); M.mercury = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.12, metalness: 1 }); M.glassDark = std({ color: 0x11140f, roughness: 0.14, metalness: 0.1 });
+  M.glass = std({ color: 0xd5dfe2, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false }); M.jarBrine = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }); M.mercury = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.12, metalness: 1 }); M.glassDark = std({ color: 0x11140f, roughness: 0.14, metalness: 0.1 });
   // The one clean thing in a weathered works: the cased instrument keeps its own bright paint and bare metal.
   M.case = std({ color: 0xe9e4d6, roughness: 0.5, metalness: 0.25 }); M.caseDark = std({ color: 0x2f333a, roughness: 0.55, metalness: 0.4 });
   // The one warm thing: an amber filament behind glass.

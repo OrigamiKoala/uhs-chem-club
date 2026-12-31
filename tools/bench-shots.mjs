@@ -13,7 +13,7 @@
  *
  * VIEW=upright | sideways | small-upright | small shoots a phone (touch, no hover) instead of the 1440x900 laptop.
  * TOUR=1 leaves a bench's opening tour up (its first stage only), and opens a Thornmere stage on its lesson cards.
- * Env: MODE=off shoots the 3D Off (2D) table; WAIT=ms per stage (default 3500); BASE=url; SHARDS=n splits --all/--world into
+ * Env: TIER=T2 draws at a lower setting (much quicker in software); AVALON_CHROME=path draws in software with a Chromium already here; MODE=off shoots the 3D Off (2D) table; WAIT=ms per stage (default 3500); BASE=url; SHARDS=n splits --all/--world into
  * n parallel browsers (default 1; 3 is fine on a desktop GPU).
  * Then `python3 tools/bench-sheet.py sheet.png <outdir>/unit09-*.png` lays shots out as one contact sheet to read at a glance.
  * Shots are for looking only: they are not a check, and a jump with __lqStage skips whatever earlier stages set up.
@@ -62,13 +62,16 @@ if (args[0] === '--all' || args[0] === '--world') {
 }
 
 fs.mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] });
+// AVALON_CHROME: a Chromium already on the machine, drawn in software (a cloud container has no graphics card).
+const CHROME = process.env.AVALON_CHROME;
+const browser = await chromium.launch({ headless: true, ...(CHROME ? { executablePath: CHROME } : {}), args: CHROME ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] });
 const page = await (await browser.newContext(phone ? { viewport: phone, deviceScaleFactor: 1, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })).newPage();
 page.on('pageerror', e => console.log('  pageerror', String(e).slice(0, 200)));
+page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource/.test(m.text())) console.log('  console', m.text().slice(0, 300)); });
 
 await page.goto(BASE);
 await page.waitForTimeout(1500);
-await page.evaluate(async mode => {
+await page.evaluate(async ([mode, tier]) => {
   const { session } = await import('/src/session.js');
   const { WORLDS } = await import('/src/learn/curriculum.js');
   session.startGuest();
@@ -78,10 +81,10 @@ await page.evaluate(async mode => {
   for (const w of WORLDS) for (const q of w.quests || []) session.learn[`${w.id}/${q.id}`] = { stages: [0], completedAt: Date.now() };
   session.saveLearn?.();
   session.saveSession?.();
-  session.setGfxTier?.(mode === 'off' ? 'T1' : 'T4', true);
+  session.setGfxTier?.(mode === 'off' ? 'T1' : tier, true);
   if (mode === 'off') (await import('/src/three/tier.js')).tierManager.choose3D(false);
   window.__skipVoyage = true;
-}, MODE);
+}, [MODE, process.env.TIER || 'T4']);
 
 /** Close the briefing card and any tour bubble. */
 async function dismiss(pause) {

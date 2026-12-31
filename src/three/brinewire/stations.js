@@ -1,5 +1,5 @@
 /**
- * brinewire/stations.js — The six hosts: what the barrage keeps in each of its rooms, and the bench built into it.
+ * brinewire/stations.js — The eight hosts: what the barrage keeps in each of its rooms, and the bench built into it.
  *
  * A bench on Brinewire stands in a ROOM of the barrage (`barrage-plan.js`): a gate house on the crest, a cell chamber off the
  * gallery inside the wall, or the switchyard's cage at the foot. The room's shell (floor, walls, roof) is the barrage's
@@ -19,6 +19,8 @@
  *                     grid against the back wall
  *   6 rectifier cage  the rectifier cabinet against the wall; the plating tank with its anode bars; the busbars coming in
  *                     from the transformers outside
+ *   7 states house    voltaic piles under the window; one metal's salts on a flight of steps; a table (`lab-rooms.js`)
+ *   8 standards house the slide wire and its galvanometer; a row of tall cells, each weaker than the last; a table of half cells
  *
  * THE HOST FRAME. Origin on the room's floor under the middle of the plate; +z toward the door (and the player), +x to the
  * player's right. Every builder is given its room in that frame (`h.room`: `x0, x1, z0, z1` with the walls' colliders taken
@@ -36,7 +38,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent } from './host-plan.js';
-import { ROOMS, WALL_T } from './barrage-plan.js';
+import { ROOMS, WALL_T, LANTERN } from './barrage-plan.js';
+import { statesHouse, standardsHouse } from './lab-rooms.js';
 import { kitFor } from '../kettle/kit.js';
 import { chamferBox } from '../bellows/parts.js';
 import { bucketer, flush, dial, insulator, wire } from './build.js';
@@ -114,6 +117,16 @@ function roofUnder(room, plan, lx, lz) {
   if (room.shell === 'mono') {
     const X0 = r.minX - T - 0.35, X1 = r.maxX + T + 0.35;
     return room.top + (room.ridge - room.top) * ((X1 - x) / (X1 - X0)) + 0.07;
+  }
+  if (room.shell === 'bow') {
+    // To the under side of the ribs.
+    const half = (r.maxZ - r.minZ) / 2 + T + 0.4, rise = room.ridge - room.top, R = (half * half + rise * rise) / (2 * rise), off = z - (r.minZ + r.maxZ) / 2;
+    return room.ridge - R + Math.sqrt(R * R - off * off) - 0.02;
+  }
+  if (room.shell === 'lantern') {
+    const dx = Math.abs(x - (r.minX + r.maxX) / 2) - LANTERN.hx, dz = Math.abs(z - (r.minZ + r.maxZ) / 2) - LANTERN.hz, X = (r.maxX - r.minX) / 2 + T + 0.35 - LANTERN.hx, Z = (r.maxZ - r.minZ) / 2 + T + 0.4 - LANTERN.hz;
+    const t = Math.max(0, dx / X, dz / Z), curb = room.ridge - LANTERN.tall;
+    return t > 0 ? curb + (room.top - curb) * t - 0.03 : room.ridge;
   }
   if (room.shell === 'vault') {
     const half = (r.maxZ - r.minZ) / 2, rise = room.top - 3.8, R = (half * half + rise * rise) / (2 * rise);
@@ -517,5 +530,7 @@ export const HOST_BUILDERS = {
   'site-3': bridgeChamber,
   'site-4': meterRoom,
   'site-5': batteryHall,
-  'site-6': rectifierCage
+  'site-6': rectifierCage,
+  'site-7': w => { const h = start(w, 'site-7', 'host-states-house'); statesHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); },
+  'site-8': w => { const h = start(w, 'site-8', 'host-standards-house'); standardsHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); }
 };

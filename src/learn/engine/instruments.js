@@ -36,7 +36,7 @@ const BUILT_BENCHES = new Set([
   // Unit 7 — Kettle
   'boss-golem',
   // Unit 8 — Teeter
-  'q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'boss-tipper',
+  'q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'q10-pressure', 'q11-select', 'boss-tipper',
 ]);
 
 /**

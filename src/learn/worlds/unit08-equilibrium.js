@@ -110,6 +110,28 @@ export const UNIT_08 = {
       module: () => import('../quests/unit08/q9-slope.js')
     },
     {
+      id: 'q10-pressure',
+      title: 'Pressure Constants',
+      line: 'A sealed gas tank gained pressure overnight with its valve shut; find where the extra gas came from.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit08/q10-pressure.js')
+    },
+    {
+      id: 'q11-select',
+      title: 'Selective Precipitation',
+      line: 'One bag of salt brought down two solids; find how to make only one of them fall.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit08/q11-select.js')
+    },
+    {
       id: 'boss-tipper',
       title: 'The Tipper',
       line: 'The beam pump calls every pond finished. Test five vessels to prove it wrong.',

@@ -85,5 +85,21 @@ export const INTROS = {
       'There goes the fire again. I need that kiln hot to make lime, and I need lime to set those corner stones.',
       'My granddad just knew when it was ready. I’ve got two loads left, and the bus still comes under that wall every morning.'
     ]
+  },
+  'q10-pressure': {
+    who: 'teeter-pumps', when: 'Last night',
+    event: { kind: 'gauge', jump: true, from: 0.35, to: 0.7 },
+    tell: [
+      'I shut that valve myself, and nobody put a thing in after me. Then the needle went up on its own.',
+      'I’ve got a ladder and a bed ten steps from that tank. I want to know if I should be sleeping in it.'
+    ]
+  },
+  'q11-select': {
+    who: 'teeter-raker',
+    event: { kind: 'vat', from: 0xb8c6bf, to: 0xb9785a, solid: 0xe6e1d6, pour: { color: 0xd7dcd6 }, level: [0.6, 0.8] },
+    tell: [
+      'One bag, the way they told me, and look at it. I wanted the white stuff, and the red came down with it.',
+      'They pay me by the clean bucket. That’s a week of raking, and I can’t sell a spoonful of it.'
+    ]
   }
 };
