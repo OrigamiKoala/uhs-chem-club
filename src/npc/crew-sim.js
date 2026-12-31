@@ -135,6 +135,12 @@ export class WalkGrid {
   /** True when a body of radius `r` cannot stand at (x, z). */
   /** `stepTol` loosens the step test (the checks allow a little, as they do for walls). */
   blockedAt(x, z, r = CREW_RADIUS, stepTol = 0, beside = null) {
+    // The ground last: its height is the dear part, and what stands on it rules out much of a world first.
+    return this.standsIn(x, z, r) || this.badGround(x, z, stepTol, beside);
+  }
+
+  /** Is something in the way of a body of radius `r` at (x, z)? */
+  standsIn(x, z, r) {
     const R = this.rect;
     if (x < R.minX + 1 || x > R.maxX - 1 || z < R.minZ + 1 || z > R.maxZ - 1) return true;
     for (const k of this.keepOff) if (Math.hypot(x - k.x, z - k.z) < k.radius + r) return true;
@@ -144,7 +150,11 @@ export class WalkGrid {
       else if (inRect(c, x, z, r)) return true;
     }
     for (const b of this.bays) if (inRect(b, x, z, r)) return true;
-    // The ground last: its height is the dear part, and what stands on it rules out much of a world first.
+    return false;
+  }
+
+  /** Is the ground at (x, z) too low, too high or too steep to stand on? */
+  badGround(x, z, stepTol = 0, beside = null) {
     const h = this.world.getTerrainHeight, y = h.call(this.world, x, z);
     if (!(y >= this.floor[0] && y <= this.floor[1])) return true;
     if (this.maxStep !== null) {
@@ -161,9 +171,11 @@ export class WalkGrid {
   /** True when a body walks straight from a to b with every 0.2 m of it standing clear. */
   clearLine(a, b, r = CLEAR, stepTol = 0) {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const n = Math.max(1, Math.ceil(d / 0.2));
-    for (let k = 0; k <= n; k++) {
-      if (this.blockedAt(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, r, stepTol)) return false;
+    const n = Math.max(1, Math.ceil(d / 0.2)), x = k => a[0] + (b[0] - a[0]) * k / n, z = k => a[1] + (b[1] - a[1]) * k / n;
+    // Every eighth step first, and the ground after what stands on it: whatever is in the way is found in a few looks, not a hundred.
+    for (const all of [false, true]) {
+      for (let k = 0; k <= n; k++) if ((k % 8 > 0) === all && this.standsIn(x(k), z(k), r)) return false;
+      for (let k = 0; k <= n; k++) if ((k % 8 > 0) === all && this.badGround(x(k), z(k), stepTol)) return false;
     }
     return true;
   }

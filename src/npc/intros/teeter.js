@@ -1,7 +1,6 @@
-/** Teeter: ponds marked dead at dusk, yet hooded workers keep checking and pumping them while local crew watch. */
-import { cloaked, overheard } from './scenes.js';
+/** Teeter's opening scenes. Shut salt terraces that never stopped: small night-time damage, and the few people still living beside it. Fields: `scene-plan.js`. */
 
-export const STYLE = 'Dead ponds at dusk that someone is still tending: a hooded figure slips away as local crew point out each bubbling pond or moving pump.';
+export const STYLE = 'Shut salt terraces that never stopped: small night-time damage, and the few people still living beside it.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -13,45 +12,70 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-both': {
-    prop: { kind: 'pond', opts: { r: 1.8, liquid: 0x8a8670 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xc8c4a8 }] },
-    steps: cloaked('teeter-sampler', 'Someone knelt at the edge collecting a sample vial.', null)
+    who: 'teeter-warden', when: 'Last night', deed: 'carry',
+    event: { kind: 'pond', from: 0x5f8f8c, to: 0xb9bfae, dead: false, still: true },
+    tell: [
+      'That pond’s been dead since they shut us down. I’ve sat beside it a lot of nights, and it never moves.',
+      'But fresh salt goes missing, and the office says I took it. They want us out of the cottage we raised two kids in.'
+    ]
   },
   'q2-k': {
-    prop: { kind: 'reactTray', opts: { liquidA: 0x7d8a68, liquidB: 0x5c7c88, sediment: true }, effects: [{ kind: 'colorShift', part: 'liqA', from: 0x7d8a68, to: 0x628786, speed: 0.7 }, { kind: 'bubbles', at: 'centre', color: 0xd0d8b0 }] },
-    steps: overheard('teeter-sampler', 'teeter-warden',
-      'Nobody touched those sealed flasks since last week.',
-      null)
+    who: 'teeter-sampler', when: 'Last week',
+    event: { kind: 'vat', n: 3, lids: true, colors: [[0x7fa09a,0x9aa87c],[0x9fb7b0,0x9aa87c],[0x6f8f78,0x9aa87c]] },
+    tell: [
+      'I filled those three and sealed them. I put a different amount in each one, and nobody’s been near them since.',
+      'The inspectors say my notes must be wrong, because no two tanks match. They’re ready to shut the lab over it.'
+    ]
   },
   'q3-q': {
-    prop: { kind: 'boilVat', opts: { liquid: 0x8c8a5c, level: 0.62 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xe6e2a0 }, { kind: 'plume', at: 'top', color: 0xe8e8d0, opacity: 0.16, rise: 0.4, spread: 0.3 }] },
-    steps: cloaked('teeter-pumps', 'Someone dumped fresh salt water into the open basin.', null, { start: true })
+    who: 'teeter-surveyor',
+    event: { kind: 'vat', from: 0x8fb0a8, to: 0x7d9c96, pour: { color: 0xc7d6d2 }, level: [0.45,0.88] },
+    tell: [
+      'That was settled until somebody opened a hose on it. Now it’s going to shift, and I don’t know which way.',
+      'If the salt builds up on this side, that wall takes the weight. The school bus comes down the road right under it.'
+    ]
   },
   'q4-properties': {
-    prop: { kind: 'boilVat', opts: { liquid: 0x6a8a88, liquidB: 0x9c8256, twin: true, level: 0.55, levelB: 0.55 }, effects: [{ kind: 'plume', at: 'top', color: 0xd8e6e4, opacity: 0.16, rise: 0.35, spread: 0.3 }] },
-    steps: overheard('teeter-surveyor', 'teeter-sampler',
-      'Both logbooks list the same run written backward.',
-      null)
+    who: 'teeter-surveyor', when: 'Last night',
+    event: { kind: 'rockfall', of: 'brick', color: 0x8c8a84 },
+    tell: [
+      'Three corner stones, right above the road. My granddad set those with a mule cart.',
+      'I’m working out the load from two old maps. One has every pond written backward, and the other one doubled everything.',
+      'If I read them wrong, I’ll brace the wrong wall.'
+    ]
   },
   'q5-ice': {
-    prop: { kind: 'tank', opts: { liquid: 0x889a78, level: 0.68 }, effects: [{ kind: 'drip', at: 'spout', color: 0x9aae88 }] },
-    steps: overheard('teeter-pumps', 'teeter-surveyor',
-      'We kept the intake bolted shut all week.',
-      null)
+    who: 'teeter-sampler', when: 'Last night',
+    event: { kind: 'spill', from: 'tank', color: 0x9fc0b6, tint: 0xe9e4da, crust: true, r: 2.6 },
+    tell: [
+      'One of the sealed tanks let go and got me across the hands. Those were my only thick gloves.',
+      'I know exactly what I put in that tank. I don’t know how much salt it made.',
+      'Jonah’s out there scraping blind until I can say which pond it came from.'
+    ]
   },
   'q6-lean': {
-    prop: { kind: 'pump', effects: [{ kind: 'rock' }] },
-    steps: cloaked('teeter-oldhand', 'Someone restarted the drain pump and ran off.', null, { start: true })
+    who: 'teeter-pumps',
+    event: { kind: 'pump' },
+    tell: [
+      'There it goes again. Somebody bolted a drain onto my pump, and it runs all night until the motor smokes.',
+      'That’s the same power that lights Ezra’s porch. I’ve been under there every midnight with a flashlight in my mouth.'
+    ]
   },
   'q7-dissolve': {
-    prop: { kind: 'pipe', opts: { crust: true, len: 3.0, valve: false }, effects: [{ kind: 'plume', at: 'joint', color: 0xf0ece0, opacity: 0.18, rise: 0.3, spread: 0.35 }] },
-    steps: overheard('teeter-oldhand', 'teeter-raker',
-      'We chipped that lining clean only two shifts ago.',
-      null)
+    who: 'teeter-raker',
+    event: { kind: 'crust' },
+    tell: [
+      'I cleared that two shifts ago. By tonight it’ll be in the pipes again.',
+      'My wrists swell up so bad at night I can’t hold a cup. I’ve got my mom to look after when I get home.'
+    ]
   },
   'q8-free': {
-    prop: { kind: 'boilVat', opts: { liquid: 0x6088a0, liquidB: 0xa06a50, twin: true, level: 0.85, levelB: 0.25 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xc8d8e8 }] },
-    steps: overheard('teeter-warden', 'teeter-pumps',
-      'Both ponds ran under the same sky all season.',
-      null)
+    who: 'teeter-oldhand',
+    event: { kind: 'vat', n: 2, colors: [[0x8fb0a8,0x8aaaa2],[0x8fb0a8,0xd9b45e]] },
+    tell: [
+      'There’s a wrench mark inside that collar, two lines leaning over. I only ever knew one person who did that.',
+      'That’s my twin, Rin. I’ve left the porch lamp on for twelve years.',
+      'Both of those started the same. One hardly changed, and the other went nearly all the way.'
+    ]
   }
 };

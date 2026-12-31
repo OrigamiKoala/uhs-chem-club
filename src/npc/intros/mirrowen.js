@@ -1,53 +1,64 @@
-/** Mirrowen: a frozen harbor where a hooded figure slips away while dock crew wait beside steaming vats and crystals. */
-import { cloaked, overheard } from './scenes.js';
+/** Mirrowen's opening scenes. A harbour frozen solid overnight, seen happening: the boats, blades and walkways of the people stuck in it. Fields: `scene-plan.js`. */
 
-export const STYLE = 'A frozen harbour with someone on the ice: a hooded figure slips away while dock crew stand beside what was left behind.';
+export const STYLE = 'A harbour frozen solid overnight, seen happening: the boats, blades and walkways of the people stuck in it.';
 
-export const SYMPTOM = {
-  lamps: null,
-  props: [
-    { kind: 'iceboat', effects: [{ kind: 'plume', at: 'top', color: 0xe6f0f6, opacity: 0.14, rise: 0.35, spread: 0.7 }] },
-    { kind: 'iceboat', effects: [{ kind: 'plume', at: 'top', color: 0xe6f0f6, opacity: 0.12, rise: 0.3, spread: 0.6 }] }
-  ]
-};
+export const SYMPTOM = { lamps: null, props: [] };
 
 export const INTROS = {
   'q1-states': {
-    prop: { kind: 'iceboat', effects: [{ kind: 'plume', at: 'top', color: 0xeef6ff, opacity: 0.2, rise: 0.4, spread: 0.65 }] },
-    steps: cloaked('mirrowen-dockwatch', 'Someone crouched beside the boat emptying a dark flask into the water.', null)
+    who: 'mirrowen-barge', when: 'Last night', at: [31, -8], level: -2.55, deed: 'stand',
+    event: { kind: 'freeze', boat: true, r: 10 },
+    tell: [
+      'I was asleep down below when it went hard. What woke me was the planks groaning.',
+      'My dad’s pension bought that boat, and I live on her. If that stuff eats wood, I’ve got no work and nowhere to sleep.'
+    ]
   },
   'q2-grip': {
-    prop: { kind: 'crystal', opts: { color: 0xb6d8ee, cracked: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xeef6ff, opacity: 0.18, rise: 0.28, spread: 0.3 }] },
-    steps: overheard('mirrowen-barge', 'mirrowen-crane',
-      'Normal frost shatters in one swing of my hammer.',
-      null)
+    who: 'mirrowen-cutter',
+    event: { kind: 'saw' },
+    tell: [
+      'That’s another blade gone. I’ve been cutting ice since before I could drive, and it never fought me like this.',
+      'I’ve got one good blade left, and Pim’s still stuck out there. I keep thinking I’m doing it wrong.'
+    ]
   },
   'q3-boil': {
-    prop: { kind: 'boilVat', opts: { liquid: 0x6ea6c8, level: 0.52 }, effects: [{ kind: 'plume', at: 'top', color: 0xeef6ff, opacity: 0.24, rise: 0.6, spread: 0.35 }] },
-    steps: overheard('mirrowen-dockwatch', 'mirrowen-harbour',
-      'Mist is drifting right off the water in this cold wind.',
-      null)
+    who: 'mirrowen-crane',
+    event: { kind: 'dry' },
+    tell: [
+      'That puddle was there when I climbed up. It’s freezing out, and the thing’s going up in mist.',
+      'The loaders think it’s fumes, so they won’t work under my crane. That’s twelve families with no paycheck.'
+    ]
   },
   'q4-solids': {
-    prop: { kind: 'icewall', effects: [{ kind: 'plume', at: 'top', color: 0xe8f4ff, opacity: 0.16, rise: 0.3, spread: 0.55 }] },
-    steps: overheard('mirrowen-cutter', 'mirrowen-chemist',
-      'My saw bites cleanly through ordinary harbor ice.',
-      null)
+    who: 'mirrowen-dockwatch', when: 'Last night',
+    event: { kind: 'smash', what: 'wall' },
+    tell: [
+      'That clear wall came down in the night. Some of what’s lying there is ice and some of it’s glass.',
+      'People walk home along here. I already let them down once, and I don’t want somebody’s kid finding the wrong piece.'
+    ]
   },
   'q5-crossing': {
-    prop: { kind: 'boilVat', opts: { liquid: 0xc2e2f2, level: 0.72 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xffffff }, { kind: 'plume', at: 'top', color: 0xe8f4ff, opacity: 0.26, rise: 0.65, spread: 0.35 }] },
-    steps: overheard('mirrowen-harbour', 'mirrowen-cutter',
-      'We kept the burner on for ten straight minutes.',
-      null)
+    who: 'mirrowen-cutter',
+    event: { kind: 'torch' },
+    tell: [
+      'I’ve had the burner on that for ten minutes. The thermometer went up a little and then it just stopped.',
+      'We’ve got half a tank of fuel to open a path with. The clinic’s insulin is in those crates out there.'
+    ]
   },
   'q6-solution': {
-    prop: { kind: 'reactTray', opts: { liquidA: 0x5d8db0, liquidB: 0xd0d8de, sediment: true }, effects: [{ kind: 'colorShift', part: 'liqA', from: 0xd0d8de, to: 0x42877f, speed: 0.8 }, { kind: 'precipitate', at: 'topA', color: 0xe8e4d8, drop: 0.45 }] },
-    steps: cloaked('mirrowen-harbour', 'That person in a hood tipped the last drum into the slip.', null)
+    who: 'mirrowen-chemist', when: 'Last night', deed: 'stand',
+    event: { kind: 'spill', from: 'drum', n: 3, color: 0xc9d6da, r: 2.8 },
+    tell: [
+      'They tipped them out right by the edge. When I got here the drums were empty and the water looked the same as always.',
+      'High tide pushes that toward the low wells. Everybody in Mirrowen fills a kettle from those.'
+    ]
   },
   'q7-separate': {
-    prop: { kind: 'boilVat', opts: { liquid: 0x5c96a8, level: 0.6, sediment: true }, effects: [{ kind: 'plume', at: 'top', color: 0xf0f6fa, opacity: 0.22, rise: 0.65, spread: 0.3 }] },
-    steps: overheard('mirrowen-chemist', 'mirrowen-barge',
-      'Running this sample through filter paper caught nothing.',
-      null)
+    who: 'mirrowen-chemist',
+    event: { kind: 'vat', from: 0x7fb0bd, to: 0x7fb0bd, solid: 0xe8edf0, clear: 0.6 },
+    tell: [
+      'See, it just goes. I ran it through filter paper all night, and the paper came out clean.',
+      'It’s still in there. My neighbors keep asking if they can make tea, and I keep telling them not yet.'
+    ]
   }
 };

@@ -17,7 +17,7 @@
  * ship is still flying down, so the walk grid and the bodies are ready before the ramp opens.
  *
  * COST. Bodies further than 70 m are not drawn; past 30 m their animation steps at 10 Hz. A body casts a
- * real shadow only within 25 m (and only where the renderer draws shadows at all); otherwise a soft blob
+ * real shadow only within 40 m (and only where the renderer draws shadows at all); otherwise a soft blob
  * under the feet stands in. A handset draws at most the four nearest.
  */
 import * as THREE from 'three';
@@ -35,12 +35,16 @@ import { makeFigure, preloadCrew } from './figures.js';
 import { Gait, isWalkClip } from '../../npc/gait.js';
 import { warmCompile } from '../gpu/renderer.js';
 import { expect } from '../arrivals.js';
-import { fadeTo, willFade } from '../dissolve.js';
+import { fadeTo, willFade, putAt, comesAt, standAt, standWhole, ringAt } from '../dissolve.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
 const DRAW_FAR = 70;
 const ANIM_NEAR = 30;
-const SHADOW_NEAR = 25;
+/** From here in a body casts a real shadow; the soft disc under it, which stands in for one, is gone by `BLOB_GONE`. */
+const SHADOW_NEAR = 40;
+const BLOB_GONE = 28;
+/** A body comes in over this many metres either side of `DRAW_FAR` (dissolve.js). */
+const DRAW_BAND = 9;
 const TALK_REACH = 2.6;
 const TALK_LEAVE = 4;
 const HANDSET_MAX = 4;
@@ -190,13 +194,14 @@ export class Crew {
         if (this.disposed) { fig.dispose(); return; }
         const meshes = [];
         fig.root.traverse(o => { if (o.isMesh) meshes.push(o); });
-        const shade = new THREE.Mesh(this._blobGeo, this._blobMat);
+        const shade = new THREE.Mesh(this._blobGeo, this._blobMat.clone());
         shade.position.y = 0.02;
         shade.renderOrder = 1;
         fig.root.add(shade);
         fig.root.visible = false;
-        willFade(fig.root);
         this.group.add(fig.root);
+        // On a handset the nearest few are drawn, so one comes and goes at a moment; elsewhere by distance.
+        if (this.lite) willFade(fig.root); else comesAt(fig.root, { at: DRAW_FAR, band: DRAW_BAND });
         this.world.cover?.applyTo?.(fig.root);
         fig.play('idle', 0);
         const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], compiled: !this.renderer, gait: new Gait('idle') };
@@ -347,8 +352,11 @@ export class Crew {
       // The clip is chosen every frame, drawn or not, so a body that comes into view is already in step.
       this.pose(body, m, dt);
       body.animAcc = Math.min(1, body.animAcc + dt);
-      const show = body.ready && d < DRAW_FAR && (!this.lite || rank < HANDSET_MAX);
-      fadeTo(fig.root, show);
+      let show = body.ready;
+      // An actor in an opening scene (`scripted`) is there at any distance.
+      if (show && m.scripted) { if (this.lite) putAt(fig.root, true); else standWhole(fig.root); }
+      else if (this.lite) { show = show && d < DRAW_FAR && rank < HANDSET_MAX; fadeTo(fig.root, show); }
+      else { ringAt(fig.root, m.x, m.z, 1.2); show = standAt(fig.root, player, show); }
       if (!show) return;
       fig.root.position.set(m.x, this.world.getTerrainHeight(m.x, m.z), m.z);
       fig.root.rotation.y = m.yaw;
@@ -357,7 +365,9 @@ export class Crew {
         for (const mesh of body.meshes) mesh.castShadow = cast;
         body.shadowOn = cast;
       }
-      body.blob.visible = !cast;
+      const soft = this.shadows ? Math.min(1, Math.max(0, (d - BLOB_GONE) / (SHADOW_NEAR - BLOB_GONE))) : 1;
+      body.blob.visible = soft > 0;
+      body.blob.material.opacity = soft;
       const step = d < ANIM_NEAR ? 0 : 0.1;
       if (body.animAcc >= step) {
         fig.tick(body.animAcc);
@@ -494,7 +504,7 @@ export class Crew {
     uploaded = new WeakSet();
     if (this.talking) closeLineCard();
     setCrewCarry(null);
-    for (const b of this.bodies.values()) b.fig.dispose();
+    for (const b of this.bodies.values()) { b.blob.material.dispose(); b.fig.dispose(); }
     this.bodies.clear();
     for (const { mesh } of this.items.values()) { mesh.geometry.dispose(); mesh.material.dispose(); }
     this.leadProps?.dispose();

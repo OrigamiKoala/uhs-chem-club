@@ -63,3 +63,41 @@ The first pass made the plate wait for every shader and picture, which made load
 One headless Mac, one or two runs each, and the Mac was in use for some, so take a few seconds either way. Nearly all of a first visit is the graphics card compiling shaders, about 13 a second however many are asked for at once: only fewer or shorter shaders would cut it further.
 
 Flights, in headless Chrome: Ligar 5.9 s behind the plate, Quicklight 6.5 s, 20 to 25 s on a first visit; Quicklight to Thornmere 0.7 s, then 17.9 s once in space. All at 60 frames a second, the ship never standing still, no frame longer than 85 ms.
+
+## Third pass, 2026-12-30: things still appearing and sharpening on a walk
+
+The complaint: benches, shadows on landing and new areas still changed in view. The first pass counted a swap of under 0.4 % of the picture as fine; that is what was being seen.
+
+Eleven causes, all of one kind (something changed in one frame at a distance where it can be seen):
+
+1. Benches, room fittings, bolts, rails and rocks were switched at a set distance. They now come in point by point over a band of distance (`comesAt`, `dissolve.js`).
+2. The half-second fades had no shaders for the first 10 to 30 seconds after landing, and never on a phone, so they were switches. Theirs are now built behind the loading plate.
+3. The sharp shadow map moved 28 m at a time, and shadows ahead sharpened with it. It fades by the distance from the player now, and is redrawn every 20 m.
+4. The live shadow map ended in a hard line 60 m off, where a bench's shadow began. It eases out.
+5. A shadow whose shader was late waited up to half a second for the next redraw. It is redrawn on the next frame.
+6. Ambient occlusion came on in one frame on landing. It comes up over 1.8 s.
+7. A crew member's soft disc became a real shadow in one frame at 25 m. It changes over between 40 and 28 m.
+8. A region of Thornmere replaced its outline in one frame at about 46 m from its edge. The change now runs over it as the player comes nearer.
+9. A world's baked light, and a region's, could arrive after the player. The plate, or the region, waits for it.
+10. A region of Thornmere was begun 140 m from its middle and took 10 to 20 seconds to make ready, so at a run or on the ATV the player reached it first. On a computer they are now made ready one after another from anywhere in the swamp (`EARLY` and `build`, `thornmere/country.js`); on a phone it is still 140 m.
+11. In Quicklight, Mirrowen and Verdigris everything in the other rooms was hidden while the player stood in one, and came back at once in the open doorway as they left (up to 0.94 % of the picture). From inside, what the doorway shows is drawn now (`lib/doorway.js`).
+
+Two stalls found on the way. Making a fading copy of a material (`twin`, `gpu/patch.js`) packed every picture it lists as a PNG, up to 0.6 s in one frame, in 10 worlds: `cloneBare` leaves them out. And a crew member's route tested the height of the ground every 20 cm of every line it tried: `clearLine` (`src/npc/crew-sim.js`) looks for walls first and finds the same routes three to six times sooner. Standing 38 s in Thornmere while its regions are made ready gave 45 frames over 50 ms before these, 4 after the first.
+
+Measured with `tools/pop-meter.mjs` (the picture is held still while the world is told the player took one more step), the largest change in view on a walk to every bench:
+
+| World | Before | After |
+| --- | --- | --- |
+| unit01 | 0.21 % | 0.28 % (a 2 m step across a fade; 0.09 % at 1 m) |
+| unit02 | 1.16 % | 0.71 % (the aurora moving, not a swap) |
+| unit03 | 0.94 % | 0.14 % |
+| unit04, 07, 09 to 12 | up to 0.14 % (04 and 07; the rest not measured) | 0 to 0.25 % |
+| unit05, 06 | 0.11 % | 0.16 %, 0.05 % |
+| unit08 | not measured | 0.36 % at 2 m steps, 0.05 % at half a metre |
+| unit11 | 0.94 % (part way through this pass) | under 0.05 % |
+| unit13 | not measured | 0.07 % |
+| unit14 | not measured | 0.34 % (grain of the fade) |
+
+Before was taken at 3 m steps and after at 1 or 2 m, and the meter now goes into rooms it could not reach before, so the columns are a guide and not a strict comparison. It draws without the anti-aliasing that smooths a fade's grain in the game. Not measured: a phone, and the frame rate.
+
+`npm run verify:appear` holds it. What is in its band is drawn twice, as itself and as its plain copy, so the limits in six world checks were raised: draws by 4 to 18 %, triangles by up to 21 %, and Quicklight's shadow casters from 340 to 480.

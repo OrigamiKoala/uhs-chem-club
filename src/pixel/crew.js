@@ -36,8 +36,9 @@ export class PixelCrew {
    * @param {object} place  the decoded place
    * @param {string} key    crew world key ('tallow')
    * @param {object} data   the world's JSON (sites, arena)
+   * @param {{x:number,z:number,radius:number}[]} [around]  more they walk round: what the quests' events left lying
    */
-  constructor(place, key, data) {
+  constructor(place, key, data, around = []) {
     this.place = place;
     const w = crewWorld(key);
     this.worldId = w?.worldId || null;
@@ -59,6 +60,13 @@ export class PixelCrew {
         const x = place.bounds.minX + (i + 0.5) * place.cell, z = place.bounds.minZ + (j + 0.5) * place.cell;
         if (Math.hypot(x - d.x, z - d.z) < d.radius) shut[j * place.w + i] = 1;
       }
+    }
+    const open = shut.slice();
+    this.closedAt = open;
+    for (const d of around) for (let j = 0; j < place.h; j++) {
+      const z = place.bounds.minZ + (j + 0.5) * place.cell;
+      if (Math.abs(z - d.z) >= d.radius) continue;
+      for (let i = 0; i < place.w; i++) if (Math.hypot(place.bounds.minX + (i + 0.5) * place.cell - d.x, z - d.z) < d.radius) shut[j * place.w + i] = 1;
     }
     this.closed = k => shut[k] === 1;
 
@@ -87,7 +95,7 @@ export class PixelCrew {
     const key = `${fromPost}>${toPost}`;
     if (!this.paths.has(key)) {
       const a = this.posts[fromPost], b = this.posts[toPost];
-      this.paths.set(key, findPath(this.place, a.x, a.z, b.x, b.z, { closed: this.closed }) || null);
+      this.paths.set(key, findPath(this.place, a.x, a.z, b.x, b.z, { closed: this.closed }) || findPath(this.place, a.x, a.z, b.x, b.z, { closed: k => this.closedAt[k] === 1 }) || null);
     }
     const p = this.paths.get(key);
     return p ? p.map(q => q.slice()) : null;
@@ -95,6 +103,7 @@ export class PixelCrew {
 
   update(dt, player) {
     for (const m of this.members) {
+      if (m.scripted) continue;   // in a scene, which moves them (`intro-scene.js`)
       if (m.talking) {
         m.face = faceOf(player.x - m.x, player.z - m.z, m.face);
         continue;
@@ -220,6 +229,7 @@ export class PixelCrew {
   sprites() {
     const out = [];
     for (const m of this.members) {
+      if (m.away) continue;
       const moving = m.state === 'walk' && !m.talking && m.held === 0;
       const frame = moving ? 1 + (Math.floor(m.step / 0.45) % 2) : 0;
       out.push({ x: m.x, z: m.z, img: personFrame(m.id, crewLook(m.def.model || m.id), m.face, frame), person: true });

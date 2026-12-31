@@ -481,7 +481,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   colliders off the triangles) and one file per part of the works, set down by `index.js`. `kettle/sight.js` bakes the fixed scenery per room (in place of a plain
   `consolidateStatic` of the scene) and draws only what the doorways and louvred bands let one see from the eye; the groups it hides carry `userData.baked`, so the
   static sun map and the light bake still count them. `new KettleWorld(null, { drawn: true })` gives a check that drawn world without a renderer.
-  `verify:kettle` holds the dearest view to 480 draws and 1.3M triangles.
+  `verify:kettle` holds the dearest view to 500 draws and 1.3M triangles.
 - **Kettle photographed (2026-12-23, `docs/plans/kettle-photoreal.md`).** Every surface, the sky and the loose things are scans; it replaces the pass below
   except for the kit, the grime's vertex colours and the contact map. `kettle/skin.js` + `pictures.js` are instances of the shared `materials/skin.js`,
   `materials/pictures.js` and `materials/pieces.js` (as Tallow's). A material that wears a skin keeps `vertexColors` for the pixel map and the light bake and divides
@@ -609,8 +609,8 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
 - **Thornmere's larger map (2026-12-22, `docs/plans/thornmere-map.md`).** The one world that is not 200 m square: `world.bounds` is ±262 m, and
   `world.offLimits(x, z, r)` says where a body may not be. `thornmere/map-plan.js` (pure data) declares regions, tracks, gates and ways;
   the ground, walk, ATV, guide, pixel map and checks all read it. `thornmere/country.js` lays a finished region in steps of a few
-  milliseconds once the player is within 150 m, has its shaders built (`world.warmPart`, set by `stage.warmWorld`), then swaps it for
-  its outline at 122 m, and frees it past 205 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
+  milliseconds once the player is near enough, has its shaders built (`world.warmPart`, set by `stage.warmWorld`), then lets it
+  take its outline's place as the player comes from 58 to 20 m of its edge (`dissolve.js`), and frees it past 215 m. On a computer regions are begun from 200 m, nearest first and one at a time (`build`), so that they are ready long before they are reached; on a phone from 140 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
   own ground and the world's grid would take that ground for a wall; a region's lamps go into slots the pool holds from the start, since
   the light count may not change. `thornmere/atv.js` is the ATV: `fps-controls.js` hands it the keys, sticks and camera while it is ridden.
   The bars set its rate of turn (`turnRate`), nearly the same at any speed; 24 m/s on a track, 15 off it (`RIDE`). It waits straight ahead of
@@ -637,7 +637,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the
   bodies and the small parts into a north and a south half; `country.js` draws the small parts within 34 m, the beam engine within 45 m, and the whole as one
-  outline from beyond 122 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
+  outline from 122 m of its middle, changing over from 98 m. The limit is 290 draws and 850k triangles for the swamp and 250 and 580k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
   a ring or a ball needs its uvs scaled (`inMetres`) and horizontal timber its grain turned (`grain.js`); a hall needs its cover box turned with it
   (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
   `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in
@@ -969,26 +969,34 @@ the plate with ball-and-stick molecules inside that move by phase. Plan and stat
 Plan and status: `/Volumes/hard-drive/Builds/avalon-archive/docs/archive/2026-12-09/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its
 debrief's Case Pin answers it; the debrief (`ui/story-anim.js`) and the Case Board show the question above the pin.
 
-- **Asking.** 3D On, on foot, with an opening scene for that quest (`src/npc/intros/<world>.js` `INTROS`) and its crew loaded: `[E]` at the
-  bench plays the scene (`stage.playIntro` → `three/mystery/director.js`), then the bench opens and skips its question card
-  (`story/intro-shown.js`). Otherwise the bench opens on the question card (`ui/case-open.js`). Stage 1's lead line is the question
-  (`frame.js`), else its `stage-story.js` line.
-- **Scenes** are step lists (`place`, `look`, `go`, `follow`, `say`, `start`, `wait`, `vanish`) over named points from
-  `intros/spots.js` (`view`, `stand`, `stand2`, `meet`, `exit`, `trail`) and actors (`npc:<crew id>`, `cloak`; speakers also
-  `voice:<id>` and `vess`). Controls are off while one plays (the stage's learn-world branch hands the camera to `director.update`);
-  E/Space/Enter read the line card, Esc or SKIP ends it. A scripted crew member is skipped by `CrewSim.step` (`m.scripted`) and put
-  back on its schedule at the end; a walk-up comes from where the person is when within 30 m. Walks speed up so none runs over ~14 s;
-  the figure only runs 9 m before it is parked under the ground (never hidden, so nothing compiles when it appears).
-- **Problems in the world** (`three/mystery/site.js`, `world.mystery`): built by `attachCrew` (3D On with a renderer only) before the
-  crew's walk grid, so each prop's disc is a collider for crew and player; props are baked with `mergeStatic` (effect parts `noMerge`),
-  take the world's cover mask, and never add a light. A quest's symptom is on until its bench is cleared (a scene holds it `off` until
-  its `start` step, then `on`); the world's (`SYMPTOM`) until its boss is beaten, read from the session once a second. `lamps: 'sputter'`
-  drives every `LampPool` source out of step and the shared `M.lantern` glass with them; `'dim'` sags them together; both restore the
-  world's own intensities.
-- **Placing.** `node tools/npc/pick-spots.mjs [world ...]` places every prop 9–24 m of walking from its bench (crowded sites: 6–34 m,
-  tighter), clear of colliders, bays, posts, task items and other props; then rebuilds the grid with every prop as a wall and re-places
-  any scene whose walk got long. `verify:intros` re-checks the spots against the world as built, the data (real quests, the world's own
-  crew, lines ≤ 25 words), that no two worlds share a set of scene shapes, and plays every scene headless to its end.
+- **Asking.** On foot, 3D On or Off, `[E]` at a bench plays its quest's opening scene (`stage.playIntro`; `pixel/world-walk.js` `open`), then the
+  bench opens and skips its question card (`story/intro-shown.js`). Reached any other way, the bench opens on the question card
+  (`ui/case-open.js`). Stage 1's lead line is the question (`frame.js`), else its `stage-story.js` line.
+- **A scene** (rebuilt 2026-12-30; the step-list scenes before it are in `archive/2026-12-30/intro-scenes/`) shows what happened, what it left and the person it
+  happened to. Data: `src/npc/intros/<world>.js` `INTROS`: `event` (a kind and its options), `when` (a flashback's caption; none means it happens
+  live in front of the player), `who`, `tell` (their two or three lines: what they saw, then what it costs them), `deed` (the Fifth's figure is there).
+  `who` is the person who writes the email after the quest. `intros/scene-plan.js` turns that into the same four shots everywhere (`event`, `after`
+  for a flashback, `tell`, `ask`, where Vess puts the question) and holds every length (`EVENTS`).
+- **No travelling.** Shots are cut together through black; each camera is already where it can see and only drifts up to 0.35 m. People are put on
+  their marks in the black, walk at their own pace in view, and stay until the next cut. Crew on their round nearby are sent to another post in the
+  black, and anyone who comes near while it plays waits.
+- **One player, two games.** `ui/scene-player.js` has the order, cuts, caption, line card, keys and SKIP. `three/mystery/director.js` stages a shot in 3D and
+  `pixel/intro-scene.js` in pixels, where `game.js` `opts.view` moves the picture in close.
+- **Events.** A kind is drawn twice: `three/mystery/events.js` (from `event-kit.js`: sheets, debris, jets, plumes) and `pixel/intro-events.js` (about 8 pixels a
+  metre). Both are functions of `p` (0 before, 1 done) and a clock, so an event can be shown at any moment. A new kind needs a length in `EVENTS` and
+  both drawings.
+- **What it leaves** stands in the world until the quest is solved, then goes over 3 seconds (`mystery/site.js`, `PixelDamage`). In 3D it is built by
+  `attachCrew` before the crew's walk grid, so its solid part (`foot`) is a wall to crew and player. Nothing is hidden and brought back: a part that is
+  not there yet is a point too small to see. A scene has one light from the world's `LampPool` (`site.light`), on only while it plays. The world's own trouble (`SYMPTOM`) stays until its
+  boss is beaten: `lamps: 'sputter'` drives every `LampPool` source out of step, `'dim'` sags them together, and both restore the world's intensities.
+- **Placing.** `node tools/npc/pick-spots.mjs [world ...] [--quest id]` stands each event near its bench and finds cameras that can see it
+  (`tools/lib/scene-sight.mjs`), into `intros/spots.js`. Run it for a quest whose event changed size, or a world whose layout moved near one.
+  An event can say it belongs under the sky (`outdoors`) and where nobody would stand (`wet`); no post, rail or tree may cross a camera's view of it.
+- **Materials** come from the world the scene stands in (`mystery/coats.js`: its `propCoats()`, else its own timber, steel, brick... by name).
+  What moves casts no shadow; `Build.shade()` lays a soft dark patch under whatever has come to rest, by itself. `rest` in an event's `done()` is what the
+  question's camera looks at: change it and pick the spot again (the check says so if you forget).
+- **Checking.** `verify:intros` holds all of the above and plays every scene in both games, failing if anyone is seen to jump, appear or vanish.
+  To look: `node tools/intro-shots.mjs <outdir> <world>[/quest] [--flat] [--phone]` photographs each scene's moments.
 
 ## Crews (NPCs) — every Learn world (2026-11-19)
 
@@ -1040,8 +1048,8 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `npc/models.js`) and fades it out exactly there (`stopPlan`), and a walk starts on such a frame; the figure's actions only sample
   the player's times and weights. The crew sim eases walkers off over 0.4 s and into their posts over the last third of a metre,
   and opening scenes (`mystery/director.js`) ease the same way and hold the crew under 1.6 m/s, the fastest the walk shows without
-  sliding. `verify:npc` runs `Gait` and `ClipPlayer` on its ten simulated minutes per world and measures the feet where every stop ends. Bodies past 70 m are not drawn; past 30 m animation steps at 10 Hz; real shadows only
-  within 25 m (a blob decal otherwise, and always on a handset); a handset draws at most four. The crew group is part of the world
+  sliding. `verify:npc` runs `Gait` and `ClipPlayer` on its ten simulated minutes per world and measures the feet where every stop ends. Bodies come in round 70 m, over 9 m either side; past 30 m animation steps at 10 Hz; real shadows only
+  within 40 m (a blob decal further off, fading out by 28 m, and always on a handset); a handset draws at most four. The crew group is part of the world
   (`markWorldOwn`) so walking crews do not hold an open bench's shadow live. The cover mask is applied to each body as it arrives.
 - **Stage wiring** (`stage.js`): `aimedInteraction` adds `crew.aimTargets()` to the Learn world's targets (`[E] TALK TO <NAME>`, `[E] TAKE <ITEM>`);
   `onInteract` advances the open talk card first; `worldColliders` appends the crew's moving discs (updated in place, so the player cannot walk
@@ -1326,9 +1334,16 @@ them. Record and numbers: `docs/plans/smooth-loading.md`. The rules that came of
   share a place; its decoded copy is let go once sent and fetched again if wanted.
 - **A phone takes half-size pictures** (`small/` beside each, folders in `materials/halved.json`, made by `tools/scans/half_pictures.py`).
 - **A world left behind is freed** (`free-scene.js`, `freeWorld` in `stage.js`). Pictures it lends stay while the borrower stands: `BORROWS` says who wears whose.
-- **What changes with distance dissolves** (`dissolve.js`): `fadeTo(o, show)` over half a second, `putAt(o, show)` at once for what a wall hides. A mesh that will
-  fade is marked `willFade`, so its dissolving shader is built under the plate. A room seen through a door is on while the door can be seen, not
-  only from near it.
+- **What is shown by distance comes in over a band** (`dissolve.js`, 2026-12-30). `comesAt(o, { at, band })` when the world is built, `standAt(o, eye)` as the player moves:
+  each point of `o` shows by its own distance, over `band` metres either side of `at`, and `o` is switched only where none of it shows. `side: -1` is the plain copy that
+  gives way. Never `o.visible = distance < N`: `verify:appear` fails on it. Name every ring before the world is warmed, or its shader comes late.
+  A thing hidden by a wall passes `seen = false`. While something is in its band it wears a twin of its material: a check that compares materials calls `undissolved()` first.
+- **What changes at a moment** (a room whose door comes into view) takes half a second: `fadeTo(o, show)`, marked `willFade` when it is made; `putAt(o, show)` is at once.
+- **What is ready late has a dial** (`makeDial`, `turnDial`). A region of Thornmere stands behind its outline until its shapes, shaders and baked light are there; then the change
+  runs over it from the near side to the far one as the player comes from 58 to 20 m of its edge (`SHOW` in `thornmere/country.js`).
+- **Shadows.** The sharp sun map fades by the distance from the player and not from where it was drawn, so redrawing it changes nothing in view. The live shadow map eases out
+  over the outer 12 % of its box. A caster whose shader was not ready has the map drawn again on the next frame. What is hidden by its distance still casts into the sharp map.
+  On landing the ambient occlusion comes up over 1.8 s, because the voyage's picture has none.
 - **Late materials are dressed before they are built.** A world that lays cover, air or wet on materials arriving after it (a bench's, the crew's) does it in
   `dressLate(root)`; `warmCompile` runs it first.
 - **A bench's next table is made behind the one on show** (`learn/engine/table3d.js` `setAside`, `stage.warmBench`) and changed over in one frame. Its shaders go
@@ -1340,7 +1355,7 @@ them. Record and numbers: `docs/plans/smooth-loading.md`. The rules that came of
 - **Sent when changed** (`installSendOnChange`). three re-sends an attribute marked `DynamicDrawUsage` at every draw. One that has been marked `needsUpdate` goes only when
   its version moves, so always mark it. A `uniformArray` the whole world shares takes `.setGroup(renderGroup)`, or it is sent for every object.
 
-`npm run verify:residency` holds what can be held without a picture. The rest is measured, in a headless browser on a build of its own (`--build` after a change):
+`npm run verify:residency` and `npm run verify:appear` hold what can be held without a picture. The rest is measured, in a headless browser on a build of its own (`--build` after a change):
 
 | Tool | What it says |
 |---|---|

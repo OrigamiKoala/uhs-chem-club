@@ -56,8 +56,9 @@ function pointsSetupVertex(builder) {
   } else {
     off = q.mul(size).mul(vec2(2.0).div(screenSize)).mul(mvp.w);
   }
-  mvp.addAssign(vec4(off, 0.0, 0.0));
-  return mvp;
+  // A new position, not `mvp.addAssign`: the stage hands on the node it was given, so what is added to it afterwards is lost and
+  // every sprite is drawn with no size at all.
+  return vec4(mvp.xy.add(off), mvp.zw);
 }
 
 /** Make a material draw on point sprites. Done once per material; shared materials are fine. */

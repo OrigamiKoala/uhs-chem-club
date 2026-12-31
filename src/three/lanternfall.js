@@ -45,7 +45,7 @@ import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
-import { fadeTo, willFade } from './dissolve.js';
+import { fadeTo, willFade, comesAt, standAt, standWhole } from './dissolve.js';
 
 /** What the world must have in hand before it is built (`stage.loadWorld` waits for it). */
 export { prepare };
@@ -60,6 +60,7 @@ export const LF_SUN = new THREE.Vector3(-40, 120, -90).normalize();
 const behindIce = p => p.z < -38 && p.x > -48 && p.x < 36 && p.y < 17.5;
 /** How far (m) the player walks before the key light's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
+const GEAR_SEEN = 56;
 
 /** The rooms cut in ice: a lamp goes further in them, and the eye opens less. */
 const WHITE_ROOMS = new Set(['room-1', 'room-3', 'room-6', 'room-9']);
@@ -99,6 +100,8 @@ export class LanternfallWorld {
     this.initLampPool();
     this.initCover();
     this.bakeStatics();
+    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    for (const q of this.interiors) { for (const o of q.inside) willFade(o); for (const o of q.gear) comesAt(o, { at: GEAR_SEEN, band: 12 }); }
     this.buildColliders();
     this.enableAmbientOcclusion();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/lanternfall.js`).
@@ -622,19 +625,19 @@ export class LanternfallWorld {
       const { rect: r, room: rm } = q.room, d = rm.door, k = d.side, out = k.startsWith('min') ? -1 : 1, alongX = k.endsWith('Z');
       if (p.x > r.minX - 1.2 && p.x < r.maxX + 1.2 && p.z > r.minZ - 1.2 && p.z < r.maxZ + 1.2) return 2;
       const front = ((alongX ? p.z : p.x) - r[k]) * out, aside = Math.max(d.lo - (alongX ? p.x : p.z), 0, (alongX ? p.x : p.z) - d.hi);
-      // 2 and 1: with what stands in it, or (too far off to make that out in the dark) only its walls.
-      return front > 0 && aside < 1 + front * 5 ? (front + aside < 45 ? 2 : 1) : 0;
+      // (Only where the opening is a sliver may it go: at five to one a dark doorway two metres wide still came on in view.)
+      return front > 0 && aside < 4 + front * 18 ? 1 : 0;
     };
     const by = new Map(this.interiors.map(q => [q.room.id, seen(q)]));
     const both = this.plan.volumeAt(p.x, p.z)?.room;
     if ((both?.id || both) === 'room-6') by.set('room-5', 2); else by.set('room-6', by.get('room-5'));
     for (const q of this.interiors) {
-      if (!q.marked) { q.marked = true; for (const o of [...q.inside, ...q.gear]) willFade(o); }
       const on = by.get(q.room.id);
+      // What stands in it is too far off to make out in the dark from `GEAR_SEEN`.
+      for (const o of q.gear) { if (on > 1) standWhole(o); else standAt(o, p, on > 0); }
       if (on === q.on) continue;
       q.on = on;
       for (const o of q.inside) fadeTo(o, on > 0);
-      for (const o of q.gear) fadeTo(o, on > 1);
     }
   }
 

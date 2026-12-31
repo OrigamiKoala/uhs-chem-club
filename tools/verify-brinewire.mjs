@@ -216,6 +216,7 @@ const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 
   delete globalThis.document;
   delete globalThis.window;
   installDomShim({ tier: 'T4' });
+const { undissolved } = await import('../src/three/dissolve.js');
   const THREE = await import('three');
   const { findOverlaps, collectBoxes, findBayIntrusions } = await import('./lib/overlap.mjs');
   const SHAPE = await import('./lib/world-shape-checks.mjs');
@@ -288,6 +289,7 @@ const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 
     {
       const lit = new Set();
       const opaqueNoDepth = new Set();
+      undissolved(); // what stands half there wears a twin of its material (dissolve.js)
       built.scene.traverse(o => {
         if (!o.isMesh) return;
         for (const m of Array.isArray(o.material) ? o.material : [o.material]) {

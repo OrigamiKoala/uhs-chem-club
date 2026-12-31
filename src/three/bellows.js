@@ -57,9 +57,10 @@ import { createBellowsEffects } from './bellows/effects.js';
 import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
 import { kit, isLite } from './lib/lite.js';
-import { buildShaft } from './lib/shafts.js';
+import { buildShaft, showShaft } from './lib/shafts.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { comesAt, standAt } from './dissolve.js';
 
 /** What the world must have in hand before it is built: its sky, its cloud, the shapes of its props (`stage.loadWorld`). */
 export { prepare };
@@ -68,7 +69,7 @@ export { prepare };
 const FILAMENT = 0xffb45e, INDICATOR = 0xd99423;
 
 /** How far off a room's machinery, and a cell of clutter, are still drawn (m). */
-const HOST_SEEN = 55, CLUTTER_SEEN = 60;
+const HOST_SEEN = 74, CLUTTER_SEEN = 66, SEEN_BAND = 14;
 
 /** How far the eye opens in a room (times the world's exposure). */
 const ROOM_EYE = 1.65;
@@ -470,12 +471,10 @@ export class BellowsWorld {
 
   /**
    * WHAT IS TOO FAR OFF TO SEE. A room's machinery is behind its own walls from anywhere but its door, and a drum across the works is a few
-   * pixels: a host is drawn within `HOST_SEEN` metres of its bench, a cell of clutter within `CLUTTER_SEEN` of its middle.
+   * pixels: a host comes in round `HOST_SEEN` metres, a cell of clutter round `CLUTTER_SEEN`, a cell of bolts round its own distance (dissolve.js).
    */
   cullFar(p) {
-    for (const m of this.fine) m.visible = m.userData.seenFrom.distanceTo(p) < m.userData.seen;
-    for (const { site, group } of this.siteMarkers.values()) group.visible = Math.hypot(p.x - site.pos[0], p.z - site.pos[2]) < HOST_SEEN;
-    for (const m of this.clutter.children) { const c = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = c.center.distanceTo(p) - c.radius < CLUTTER_SEEN; }
+    for (const o of this.byDistance) standAt(o, p);
   }
 
   /**
@@ -520,11 +519,11 @@ export class BellowsWorld {
   collectMovers() {
     this.scene.traverse(o => { if (o.userData.mover) this.movers.push(o); });
     // Bolts and small fittings, a cell at a time: drawn only from near by (`frames.js` `stand`).
-    this.fine = [];
-    this.scene.traverse(o => {
-      if (!o.userData.fineSeen) return;
-      for (const m of o.children) { m.geometry.computeBoundingSphere(); const b = m.geometry.boundingSphere; m.userData.seenFrom = b.center.clone(); m.userData.seen = o.userData.fineSeen + b.radius; this.fine.push(m); }
-    });
+    this.byDistance = [];
+    const ring = (o, at, band) => this.byDistance.push(comesAt(o, { at, band }));
+    this.scene.traverse(o => { if (o.userData.fineSeen) for (const m of o.children) ring(m, o.userData.fineSeen, o.userData.fineSeen * 0.25); });
+    for (const { group } of this.siteMarkers.values()) ring(group, HOST_SEEN, SEEN_BAND);
+    for (const m of this.clutter.children) ring(m, CLUTTER_SEEN, SEEN_BAND);
   }
 
   /* ======================================================================
@@ -555,10 +554,7 @@ export class BellowsWorld {
       this.adaptEye(delta, cameraPos);
       this.cullFar(cameraPos);
       // Through a doorway across the works the dust in a room is nothing.
-      for (const m of this.roomAir) {
-        const b = m.geometry.parameters, d = (v, c, h) => Math.max(0, Math.abs(v - c) - h / 2);
-        m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 8;
-      }
+      for (const m of this.roomAir) showShaft(m, cameraPos, 24, 14);
       this.effects?.update(delta, this.elapsed, cameraPos);
       this.lampPool?.update(cameraPos);
     }

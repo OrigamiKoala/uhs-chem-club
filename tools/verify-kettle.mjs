@@ -42,7 +42,8 @@ import { HOST_PLAN, LANE, hostExtent, toWorld } from '../src/three/kettle/host-p
 import { makeWorksPlan, ROOMS, WALK } from '../src/three/kettle/works-plan.js';
 
 /** Colour pass of the dearest view, frustum-culled, at full quality. */
-const VIEW_BUDGET = { draws: 480, tris: 1300000 };
+// What is in its band is drawn a little further out than it was (dissolve.js).
+const VIEW_BUDGET = { draws: 500, tris: 1300000 };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/kettle.json'), 'utf8'));
 

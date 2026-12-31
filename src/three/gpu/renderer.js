@@ -31,7 +31,8 @@ import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
 import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
 import { isTouchPrimary } from '../tier.js';
 import { noteHitchCause } from '../hitch-log.js';
-import { warmDressed } from '../dissolve.js';
+import { shadowMissed } from '../shadow-pace.js';
+import { warmDressed, warmRinged, inRing } from '../dissolve.js';
 import { stillAtIt } from '../arrivals.js';
 
 /**
@@ -577,6 +578,7 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
     return set;
   };
   let drawingShown = false;
+  const putOff = (object, material) => { st.deferred++; if (liveShadow()) shadowMissed(); st.onHeld?.(object, material); };
   const draw = backend.draw.bind(backend);
   backend.draw = (renderObject, info) => {
     if (held()) shownSet().add(renderObject.object);
@@ -667,9 +669,9 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
         if (pipelines.get(ro).pipeline === undefined) {
           const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
           if (!built) {
-            if (st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) { st.deferred++; st.onHeld?.(object, material); return; }
+            if (st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) { putOff(object, material); return; }
           } else if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT && !hasCachedPipeline(ro)) {
-            st.deferred++; st.onHeld?.(object, material);
+            putOff(object, material);
             return;
           }
         }
@@ -884,7 +886,10 @@ async function warmCompileNow(renderer, scene, camera, root, { background = fals
   const was = built.get(picture);
   if (fresh) for (let i = targets.length - 1; i >= 0; i--) if (was.get(targets[i]) === wears(targets[i], light)) targets.splice(i, 1);
   // What dissolves into another copy (dissolve.js) wears a second material for that moment: built after the rest.
-  const groups = [fading === 'only' ? [] : targets, fading ? targets.filter(o => o.userData.willFade) : []];
+  // What comes in by its distance wears one too, all the time some of it is in the band: that is waited for like any other.
+  // (Water shows it whole: `undissolved`.)
+  const ringed = fading === 'only' || into ? [] : targets.filter(inRing), fades = fading ? targets.filter(o => o.userData.willFade) : [];
+  const groups = [fading === 'only' ? [] : targets, fades, ringed];
   // Read by tools/perf-load.mjs: what the wait for a world is spent on (`ms` is null while it is still being built).
   const t0 = _now(), log = ((renderer.userData ||= {}).warmLog ||= []);
   const entry = { of: scene.name || root.name || 'scene', part: root === scene ? 'all' : root.name || 'part', build: into ? 'mirror' : usePost ? 'pass' : 'screen', objects: groups[0].length, fading: groups[1].length, done: 0, at: Math.round(t0), ms: null };
@@ -917,7 +922,7 @@ async function warmCompileNow(renderer, scene, camera, root, { background = fals
       const empty = batch.filter(o => o.isInstancedMesh && o.count === 0);
       for (const o of empty) o.count = 1;
       for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
-      const undress = group === groups[0] ? null : warmDressed(batch);
+      const undress = group === groups[0] ? null : group === ringed ? warmRinged(batch) : warmDressed(batch);
       // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
       const leavePass = (into ? into.enter(renderer) : usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
       let done;
@@ -949,7 +954,8 @@ async function warmCompileNow(renderer, scene, camera, root, { background = fals
       }
       await done;
       entry.done += batch.length;
-      if (undress && usePost) for (const o of batch) o.userData.fadeBuilt = true;
+      // `screen` and `into` are the flight's picture and the water's: the walk's own is the pass, or the screen where there is no pass (WebGL 2, phones).
+      if (undress && group === fades && !screen && !into) for (const o of batch) o.userData.fadeBuilt = true;
       stillAtIt();
       if (!priority) await letPriorityPass(renderer, background);
       if (i + slice < group.length) await new Promise(r => setTimeout(r, background ? BACKGROUND_REST_MS : 0));

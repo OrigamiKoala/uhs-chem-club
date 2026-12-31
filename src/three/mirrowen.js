@@ -49,6 +49,7 @@ import { buildQuayside } from './mirrowen/works.js';
 import { buildProps } from './mirrowen/props.js';
 import { structure } from './mirrowen/forge.js';
 import { LevelMirror, wayInView } from './gpu/mirror.js';
+import { doorOf, seenThrough } from './lib/doorway.js';
 import {
   createMwSkyDome, createMwLights, followMwShadow, createMwEnvironment, mwSkyUniforms, followCamera, MWSKY, MIRROWEN_SUN, applyMwAir
 } from './mirrowen/atmosphere.js';
@@ -63,6 +64,7 @@ import { makeCover } from './lib/cover.js';
 import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { comesAt, standAt, standWhole } from './dissolve.js';
 
 export { prepare } from './mirrowen/pictures.js';
 
@@ -114,6 +116,8 @@ export class MirrowenWorld {
     this.initLampPool();
     this.initCover();
     this.bakeStatics();
+    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: i.reach, band: i.reach * 0.2 });
     this.buildColliders();
     this.collectMovers();
     this.enableAmbientOcclusion();
@@ -273,7 +277,7 @@ export class MirrowenWorld {
     // A room's things, with how it is entered: drawn only where they can be seen from.
     this.interiors = this.data.sites.map(site => {
       const v = this.plan.volumeAt(site.pos[0], site.pos[2]), sunk = v.room.floor < -1.5;
-      return { rect: v.rect, id: v.id, reach: sunk ? 21 : 60, groups: [this.siteMarkers.get(site.questId)?.group, ...p.groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
+      return { rect: v.rect, id: v.id, reach: sunk ? 30 : 66, groups: [this.siteMarkers.get(site.questId)?.group, ...p.groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
     });
   }
 
@@ -519,7 +523,8 @@ export class MirrowenWorld {
   /** The machinery and fittings of a room nobody could see into are not drawn. */
   showRooms(p) {
     const far = (r, q) => Math.hypot(Math.max(r.minX - q.x, 0, q.x - r.maxX), Math.max(r.minZ - q.z, 0, q.z - r.maxZ));
-    for (const i of this.interiors) { const on = far(i.rect, p) < i.reach && (!this.under || far(i.rect, p) < 0.5); for (const g of i.groups) g.visible = on; }
+    const v = this.under && this.plan.volumeAt(p.x, p.z), d = v?.room?.door, way = d && doorOf(v.rect, d.side, d.lo, d.hi);
+    for (const i of this.interiors) { const mine = far(i.rect, p) < 0.5; for (const g of i.groups) { if (mine) standWhole(g); else standAt(g, p, !way || seenThrough(p, way, i.rect)); } }
   }
 
   /**

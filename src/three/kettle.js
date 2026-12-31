@@ -49,6 +49,7 @@ import { makeKettleField, mapGround, buildKettleTerrainGeometry, createKettleGro
 import { makeWorksPlan, CLERESTORY } from './kettle/works-plan.js';
 import { Sight } from './kettle/sight.js';
 import { buildWorks, buildShafts } from './kettle/works.js';
+import { showShaft } from './lib/shafts.js';
 import { buildClutter } from './kettle/props.js';
 import { buildGrand, grandMaterials } from './kettle/grand/index.js';
 import { kit as build, isLite } from './lib/lite.js';
@@ -564,10 +565,7 @@ export class KettleWorld {
     if (cameraPos) this.adaptEye(delta, cameraPos);
     this.smoke?.userData.advance(this.elapsed, cameraPos);
     // The dust in a hall is not drawn from across the yard, where it is a pixel or two of the gate. (At 14 m it was seen to switch on in the gate.)
-    if (cameraPos) for (const m of this.shafts.children) {
-      const b = m.geometry.parameters, d = (c, at, size) => Math.max(0, Math.abs(c - at) - size / 2);
-      m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 48;
-    }
+    if (cameraPos) for (const m of this.shafts.children) showShaft(m, cameraPos, 46, 14);
     this.sight.update(cameraPos);
     this.grand.update(this.elapsed, cameraPos);
     // The iron runs down its channel under a skin that forms and tears.

@@ -2,10 +2,10 @@
  * ligar/economy.js — How the quarry is drawn at a fraction of what it is built from.
  *
  *   ONE COAT   A yellow boom and a grey stanchion are the same photographed paint under two tints, so they are one material here and the vertices carry the tint.
- *   SQUARES    The plant is cut into squares. Near, a square is drawn as it was built, its rails and flanges from `MID` and its bolts and rungs from `FINE`; past
- *              `NEAR` it changes to a plain copy: few-sided rods, square-edged boxes, nothing thinner than a hand.
- *   STONE      Columns likewise: jointed and round-edged within `STONE`, one square-edged drum each beyond it.
- *   BENCHES    A bench, the case on it and the lamps over it are some fifteen things; from across the quarry they are not drawn.
+ *   SQUARES    The plant is cut into squares. Near, a square is drawn as it was built, its rails and flanges from `AT.mid` and its bolts and rungs from `AT.fine`; round
+ *              `AT.near` it gives way to a plain copy, pixel by pixel (dissolve.js): few-sided rods, square-edged boxes, nothing thinner than a hand.
+ *   STONE      Columns likewise: jointed and round-edged within `STONE_AT`, one square-edged drum each beyond it.
+ *   BENCHES    A bench, the case on it and the lamps over it are some fifteen things; they come in round `AFAR`.
  *   PLATES     So is what is left over and small: name plates, a lamp's housing, a gauge's face.
  *   SIGHT      The mine is drawn when it can be seen into, and the quarry when it can be seen out of. Which working sees which is worked out once, by lines of
  *              sight through its openings.
@@ -14,16 +14,17 @@
  * near copies, whichever is showing (`bake/runtime.js`), so the plain ones cast nothing.
  */
 
-import { fadeTo, putAt, willFade } from '../dissolve.js';
+import { comesAt, standAt, hasRing, ringSquare, standSquare } from '../dissolve.js';
 import * as THREE from 'three';
 import { Pile } from '../scan/pile.js';
 import { ROCKS } from './basalt.js';
 
-const NEAR = 27, MID = 24, FINE = 16, STONE = 22;
-const CELL = 32, SMALL = 20, ROCK = 32, AFAR = 42, GRASS = 62;
+// Metres from the eye at which a copy is half there, and how far either side of that it comes in (dissolve.js).
+const AT = { near: 26, far: 26, mid: 24, fine: 17 }, BAND = { near: 7, far: 7, mid: 6, fine: 5 };
+const STONE_AT = { near: 23, far: 23 }, STONE_BAND = { near: 7, far: 7 }, reachOf = world => (world.t4 ? 1 : 0.6);
+const CELL = 32, SMALL = 20, ROCK = 32, AFAR = 48, GRASS = 62, AFAR_BAND = 10;
 
 const V = new THREE.Vector3(), N = new THREE.Vector3();
-const gap = (r, p) => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
 
 /** Everything a drawn square of the plant must not be made of: what moves, what is worked, what is put away as one thing, and the far country. */
 function staysWhole(o, scene, own) {
@@ -71,7 +72,7 @@ function layer(world, name, meshes, { plain = false } = {}) {
     if (plain) m.userData.phys = 'ambient'; else m.userData.baked = true;
     g.add(m);
   }
-  world.scene.add(willFade(g)); return g;
+  world.scene.add(g); return g;
 }
 
 /* ------------------------------------------------------------ the plant */
@@ -127,7 +128,7 @@ function cutPlant(world, coats, roomOf, own) {
   });
   for (const o of gone) o.parent.remove(o);
   const meshes = (map, name) => [...map.values()].map(({ mat, cast, air, pile }) => { const m = pile.mesh(mat, `${name}:${mat.name}`, g => world.own(g)); m.userData.noWeather = false; m.userData.cast = cast; if (air) m.userData.walkThrough = true; return m; });
-  const lay = (map) => [...map].map(([k, q]) => { const e = { rect: q.rect }; for (const set of Object.keys(q.sets)) e[set] = layer(world, `works-${set}@${k}`, meshes(q.sets[set], `${set}@${k}`), { plain: set === 'far' }); if (e.far) e.far.visible = false; return e; });
+  const lay = (map) => [...map].map(([k, q]) => { const e = { rect: q.rect }; for (const set of Object.keys(q.sets)) e[set] = layer(world, `works-${set}@${k}`, meshes(q.sets[set], `${set}@${k}`), { plain: set === 'far' }); if (e.far) e.far.visible = false; ringSquare(e, AT, BAND, reachOf(world)); return e; });
   world.squares = lay(squares); world.smallSquares = lay(small);
   for (const [id, map] of rooms) { const g = layer(world, `works-room@${id}`, meshes(map, id)); g.userData.fitted = true; world.rooms.get(id).push(g); }
   for (const [id, map] of roomsFar) { const g = layer(world, `works-room-far@${id}`, meshes(map, `far:${id}`), { plain: true }); g.userData.afar = true; g.visible = false; world.rooms.get(id).push(g); }
@@ -165,7 +166,7 @@ function cutStone(world, roomOf, own) {
     gone.push(o);
   });
   for (const o of gone) { o.parent.remove(o); ROCKS.delete(o); }
-  world.stoneSquares = [...squares].map(([k, q]) => { const e = { rect: q.rect, near: layer(world, `stone-near@${k}`, [mesh(q.near, world.rockMats, `stone@${k}`)]), far: layer(world, `stone-far@${k}`, [mesh(q.far, world.rockMats, `stone-far@${k}`)], { plain: true }) }; e.far.visible = false; return e; });
+  world.stoneSquares = [...squares].map(([k, q]) => { const e = { rect: q.rect, near: layer(world, `stone-near@${k}`, [mesh(q.near, world.rockMats, `stone@${k}`)]), far: layer(world, `stone-far@${k}`, [mesh(q.far, world.rockMats, `stone-far@${k}`)], { plain: true }) }; e.far.visible = false; ringSquare(e, STONE_AT, STONE_BAND, reachOf(world)); return e; });
   for (const [id, s] of rooms) world.rooms.get(id).push(layer(world, `stone-room@${id}`, [mesh(s, world.innerRock, `stone@${id}`)]));
 }
 
@@ -209,6 +210,8 @@ export function sortOutside(world) {
       const c = s.center.clone().applyMatrix4(o.matrixWorld); world.plates.push({ o, p: c });
     });
   }
+  for (const b of [...world.benchesAfar, ...world.plates]) comesAt(b.o, { at: AFAR, band: AFAR_BAND });
+  for (const { mesh } of world.grass || []) comesAt(mesh, { at: GRASS, band: AFAR_BAND });
   for (const o of world.scene.children) {
     if (laid.has(o) || o.name === 'plateau-scrub' || keep.has(o.name) || o.isLight || o.isCamera || !o.visible) continue;
     let drawn = false, light = false; o.traverse(n => { if (n.isMesh || n.isPoints || n.isLine || n.isSprite) drawn = true; if (n.isLight) light = true; }); if (!drawn || light) continue;
@@ -216,24 +219,23 @@ export function sortOutside(world) {
     const v = world.mine.volumeAt(V.x, V.z), size = mineOf.getSize(N);
     if (v && v.kind !== 'cutting' && size.x < 30 && size.z < 30) world.rooms.get(v.id).push(o); else world.outside.push(o);
   }
+  // A working seen down its portal: its furniture near by, a plain copy of it from across the quarry, the rock always.
+  for (const g of [...world.rooms.values()].flat()) if (g.userData.afar || !g.userData.baked || g.userData.fitted) { const shown = g.visible; g.visible = true; comesAt(g, { at: AFAR, band: AFAR_BAND, side: g.userData.afar ? -1 : 1 }); g.visible = shown; }
 }
 
-/** What is drawn from `p`. A square already near stays so for another three metres, so standing on the line does not flicker. */
+/** What is drawn from `p`: by distance over a band (dissolve.js), and what is put away behind rock at once. */
 export function showSquares(world, p) {
-  const at = world.mine.volumeAt(p.x, p.z), v = at && at.kind !== 'cutting' ? at : null, sees = v ? world.sees.get(v.id) : null, out = !v || sees.has('out'), reach = world.t4 ? 1 : 0.6;
+  const at = world.mine.volumeAt(p.x, p.z), v = at && at.kind !== 'cutting' ? at : null, sees = v ? world.sees.get(v.id) : null, out = !v || sees.has('out');
   // The sun map round the player is not redrawn from where no sun comes and the quarry is put away.
   world.shutIn = !out;
   const by = v ? null : world.portals.filter(q => q.looks(p));
-  for (const [id, groups] of world.rooms) { const on = v ? sees.has(id) : by.some(q => world.sees.get(id).has(q.id)), close = on && (v || gap(world.mine.byId.get(id).rect, p) < AFAR);
-    // Down a portal from across the quarry: the rock, and a plain copy of what is in it.
-    for (const g of groups) { const show = g.userData.afar ? on && !close : g.userData.baked && !g.userData.fitted ? on : close; if (g.visible !== show) g.visible = show; } }
+  for (const [id, groups] of world.rooms) {
+    const on = v ? sees.has(id) : by.some(q => world.sees.get(id).has(q.id));
+    for (const g of groups) { if (hasRing(g)) standAt(g, p, on); else if (g.visible !== on) g.visible = on; }
+  }
   if (world.showing.out !== out) { world.showing.out = out; for (const o of world.outside) o.visible = out; }
-  // What the player can see changes over a moment (dissolve.js); what is put away behind rock goes at once.
-  const turn = (o, show) => { if (!o) return; if (out) fadeTo(o, show); else { putAt(o, false); } };
-  const two = (list, range) => { for (const q of list) { const on = gap(q.rect, p) < range * reach + (q.on ? 3 : 0); q.on = on; turn(q.near, on || !q.far); turn(q.far, !on); } };
-  for (const { rect, mesh } of world.grass || []) mesh.visible = out && gap(rect, p) < GRASS;
-  for (const b of world.benchesAfar) b.o.visible = out && Math.hypot(b.p.x - p.x, b.p.z - p.z) < AFAR + (b.o.visible ? 3 : 0);
-  for (const b of world.plates) b.o.visible = Math.hypot(b.p.x - p.x, b.p.z - p.z) < AFAR + (b.o.visible ? 3 : 0);
-  two(world.squares, NEAR); two(world.stoneSquares, STONE);
-  for (const q of world.smallSquares) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) turn(q[set], q[`${set}On`] = gap(q.rect, p) < r * reach + (q[`${set}On`] ? 2 : 0));
+  for (const { mesh } of world.grass || []) standAt(mesh, p, out);
+  for (const b of world.benchesAfar) standAt(b.o, p, out);
+  for (const b of world.plates) standAt(b.o, p);
+  for (const list of [world.squares, world.stoneSquares, world.smallSquares]) for (const q of list) standSquare(q, p, out);
 }

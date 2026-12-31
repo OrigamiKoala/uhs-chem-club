@@ -13,6 +13,7 @@
  * effect never keeps the sun's shadow map redrawing (`shadow-pace.js`).
  */
 import * as THREE from 'three';
+import { grime } from './coats.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 /**
@@ -26,28 +27,32 @@ export function makeKit(own = o => o, coats = {}) {
     return cache.get(key);
   };
   const std = (color, rough = 0.7, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...extra });
+  // Nothing that has been in use is one flat colour.
+  let marks = null;
+  const worn = (color, rough, metal, extra) => std(color, rough, metal, { map: marks || (marks = own(grime())), ...extra });
   return {
     own,
     mat,
     boulder: r => coats.boulder?.(r) || new THREE.IcosahedronGeometry(r, 0),
-    steel: () => mat('steel', () => std(0x5d6168, 0.45, 0.8)),
-    darkSteel: () => mat('darkSteel', () => std(0x2c2e33, 0.55, 0.75)),
+    steel: () => mat('steel', () => worn(0x6d7178, 0.45, 0.8)),
+    darkSteel: () => mat('darkSteel', () => worn(0x34363b, 0.55, 0.75)),
     rust: () => mat('rust', () => std(0x6e3b22, 0.9, 0.25)),
     copper: () => mat('copper', () => std(0xb06a3e, 0.4, 0.9)),
     zinc: () => mat('zinc', () => std(0x9aa1a6, 0.5, 0.7)),
     verdigris: () => mat('verdigris', () => std(0x4f8f78, 0.85, 0.2)),
-    wood: () => mat('wood', () => std(0x6b4f33, 0.85, 0)),
-    canvas: () => mat('canvas', () => std(0x8a7c5e, 0.95, 0)),
+    wood: () => mat('wood', () => worn(0x7a5c3f, 0.85, 0)),
+    canvas: () => mat('canvas', () => worn(0x9a8b6b, 0.95, 0)),
     rubber: () => mat('rubber', () => std(0x1d1c1b, 0.9, 0)),
-    concrete: () => mat('concrete', () => std(0x77736b, 0.95, 0)),
-    rock: () => mat('rock', () => std(0x4a4541, 0.95, 0)),
+    concrete: () => mat('concrete', () => worn(0x87837a, 0.95, 0)),
+    brick: () => mat('brick', () => worn(0x7d4c3a, 0.95, 0)),
+    rock: () => mat('rock', () => worn(0x5a5550, 0.95, 0)),
     basaltCut: () => mat('basaltCut', () => std(0x16171a, 0.06, 0.15)),
     ice: () => mat('ice', () => std(0xbfd8e6, 0.15, 0, { transparent: true, opacity: 0.82 })),
     frost: () => mat('frost', () => std(0xe4eef2, 0.8, 0)),
     salt: () => mat('salt', () => std(0xe9e4da, 0.85, 0)),
     plastic: () => mat('plastic', () => std(0x2f4a3a, 0.25, 0, { transparent: true, opacity: 0.9 })),
     glass: () => mat('glass', () => std(0xcfe3ea, 0.05, 0, { transparent: true, opacity: 0.3 })),
-    paint: color => mat(`paint:${color}`, () => std(color, 0.6, 0.3)),
+    paint: color => mat(`paint:${color}`, () => worn(new THREE.Color(color).multiplyScalar(1.15), 0.62, 0.15)),
     liquid: color => mat(`liquid:${color}`, () => std(color, 0.15, 0, { transparent: true, opacity: 0.88 })),
     // Lit parts: each its own material, so an effect can drive one prop's lamp without touching another's.
     lit: color => own(std(0x111111, 0.4, 0, { emissive: new THREE.Color(color), emissiveIntensity: 1.6 })),
@@ -805,31 +810,8 @@ B.magSorter = (kit) => {
   return { group: g, parts: { coil, pole }, focus: [0, 0.78, 0.1], radius: 0.95 };
 };
 
-/**
- * Marks on the ground along a path: boot prints, a spill of salt, a drag of tar. `points` are [x, z] in the
- * world; `ground(x, z)` is the terrain height. Returned as one group in world space.
- */
-export function buildTrail(kit, points, ground, { kind = 'prints' } = {}) {
-  const g = new THREE.Group();
-  g.name = 'mystery-trail';
-  const material = kind === 'tar' ? kit.liquid(0x141210) : kind === 'salt' ? kit.salt() : kit.paint(0x2a2622);
-  for (let i = 0; i < points.length; i++) {
-    const [x, z] = points[i];
-    const [nx, nz] = points[Math.min(points.length - 1, i + 1)];
-    const yaw = Math.atan2(nx - x, nz - z);
-    const side = kind === 'prints' ? (i % 2 ? 0.13 : -0.13) : 0;
-    const px = x + Math.cos(yaw) * side, pz = z - Math.sin(yaw) * side;
-    const geo = kind === 'prints' ? new THREE.CircleGeometry(0.09, 8) : new THREE.CircleGeometry(kind === 'tar' ? 0.32 : 0.22, 10);
-    const m = new THREE.Mesh(kit.own(geo), material);
-    m.rotation.set(-Math.PI / 2, 0, yaw);
-    if (kind === 'prints') m.scale.set(1, 2.4, 1);
-    else m.scale.set(1, 1.6 + (i % 3) * 0.3, 1);
-    m.position.set(px, ground(px, pz) + 0.015, pz);
-    m.receiveShadow = true;
-    g.add(m);
-  }
-  return g;
-}
+/** For the events (`events.js`), which are built from the same drums and the same materials. */
+export { add as addMesh, part as movingPart, drum as addDrum };
 
 export const PROP_KINDS = Object.freeze(Object.keys(B));
 

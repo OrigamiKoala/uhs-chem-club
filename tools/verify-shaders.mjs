@@ -689,8 +689,12 @@ const { PostEffects, enterScenePass, JITTER_SETTLE_FRAMES } = await import('../s
     lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
   c.camera.updateMatrixWorld(true);
+  // The occlusion comes up over a moment after a plain picture: this clock is well past it from the second frame on.
+  const clock = performance.now; let ms = 1e6; performance.now = () => ms;
   post.keepHistoryHonest(c, 1); // first frame: cut
   if (c.aoOn.value !== 0 || resets !== 1 || c.stillFrames !== 0) fail('keepHistoryHonest did not treat first frame as a cut');
+  ms += 400; post.keepHistoryHonest(c, 2); const risen = c.aoOn.value; if (!(risen > 0 && risen < 0.5)) fail(`on landing the occlusion must come up over a moment (after 0.4 s it is ${risen})`);
+  c.lastFrame = 1; c.stillFrames = 0; ms += 1e5;
   fakeR.info.frame = 3; // 120 Hz skipRefresh jumped info.frame by 2, but drawFrame advanced by 1
   c.camera.position.set(0.1, 0, 0); c.camera.updateMatrixWorld(true);
   post.keepHistoryHonest(c, 2);
@@ -707,6 +711,7 @@ const { PostEffects, enterScenePass, JITTER_SETTLE_FRAMES } = await import('../s
   if (c.stillFrames !== 0) fail('keepHistoryHonest did not reset stillFrames when camera moved');
   post.keepHistoryHonest(c, 7 + JITTER_SETTLE_FRAMES); // skipped drawFrame (voyage plain draw)
   if (c.aoOn.value !== 0 || resets !== 2 || c.stillFrames !== 0) fail('keepHistoryHonest did not cut after a plain-draw interruption');
+  performance.now = clock;
   // Verify the real chain's setViewOffset jitters within +-0.25 px when moving and stops jittering once settled.
   const chain = post.chainFor(new THREE.Scene());
   if (chain) {

@@ -339,7 +339,9 @@ export class Works extends Rig {
  * A part under `FINE` metres on its longest side is drawn from within `FINE_FAR`; one no thicker than `THIN` (a rail, a lacing bar, a cable: less than half a
  * pixel from there on) from within `THIN_FAR`.
  */
-export const FINE = 0.23, FINE_FAR = 46, THIN = 0.062, THIN_FAR = 88;
+export const FINE = 0.23, FINE_FAR = 46, THIN = 0.062, THIN_FAR = 92;
+/** The share of that distance, either side of it, over which it comes in (dissolve.js). */
+export const TIER_BAND = 0.2;
 
 /**
  * What a walker meets of a work: cells of `CELL` metres it fills between the shin and the head, gathered into rectangles. Read off the parts as built (each

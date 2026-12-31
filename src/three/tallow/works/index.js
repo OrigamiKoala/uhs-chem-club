@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { WORKS } from './works-plan.js';
-import { settle, solidsOf, poolTiers } from './kit.js';
+import { settle, solidsOf, poolTiers, TIER_BAND } from './kit.js';
 import { buildDome, buildDomeGallery } from './dome.js';
 import { buildStacker, buildRidge } from './stacker.js';
 import { buildCrystalHouse } from './crystal-house.js';
@@ -15,6 +15,7 @@ import { buildHarvester, buildWindrows, buildWindPump, buildSubstation, buildPol
 import { buildLoader, buildFlatbed, buildTanker, buildCrane } from './vehicles.js';
 import { buildElevator, buildScaffold, buildSmall } from './yard.js';
 import { buildHallDress } from './dress.js';
+import { comesAt, standAt } from '../../dissolve.js';
 import { HALLS } from '../hall-plan.js';
 
 /** The object in the scene a hall's walls stand in: its site's host. */
@@ -88,7 +89,7 @@ export function buildWorks(world) {
   W.small.forEach(([kind, x, z, turn], i) => put(buildSmall(ctx, kind, i), [x, z], { turn }));
 
   /** How far a tier can be seen from is counted from the edge of what is in it. */
-  const measure = list => { for (const t of list) { t.group.updateMatrixWorld(true); t.box = new THREE.Box3().setFromObject(t.group); } return list; };
+  const measure = list => { for (const t of list) { t.group.updateMatrixWorld(true); comesAt(t.group, { at: t.far, band: t.far * TIER_BAND }); } return list; };
   let near = measure(tiers);
   return {
     colliders, movers,
@@ -101,7 +102,7 @@ export function buildWorks(world) {
     join() { for (const [g, into] of joins) into.attach(g); },
     update(delta, eye) {
       for (const m of movers) m.node.rotation[m.axis] += m.rate * delta;
-      if (eye) for (const t of near) { const on = t.box.distanceToPoint(eye) < t.far; if (t.group.visible !== on) t.group.visible = on; }
+      if (eye) for (const t of near) { standAt(t.group, eye); }
     }
   };
 }

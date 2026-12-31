@@ -43,11 +43,12 @@ import { tierAtLeast } from './tier.js';
 import { mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import { setBehind } from './materials/flush.js';
 import { LevelMirror, wayInView } from './gpu/mirror.js';
+import { seenThrough } from './lib/doorway.js';
 import { Sight } from './thornmere/cull.js';
 import { fetchSkins } from './verdigris/pictures.js';
 import { wearSkin, SKIN_MEAN, skinDetail } from './verdigris/skin.js';
 import { swampWater, fallingWater } from './verdigris/water.js';
-import { leafMaterial, Reeds, buildGrowth, buildTrees, thinGrowth } from './verdigris/growth.js';
+import { leafMaterial, Reeds, buildGrowth, buildTrees, thinGrowth, ringGrowth } from './verdigris/growth.js';
 import { grainTimber } from './verdigris/props.js';
 import {
   createVdSkyDome, createVdLights, followVdShadow, createVdEnvironment, vdFogNode, vdSkyUniforms, followCamera, VDSKY, VERDIGRIS_SUN
@@ -62,6 +63,7 @@ import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 import { buildWorks, fitRoom, workMaterials, REACH, FINE_ORDER } from './verdigris/works/index.js';
+import { comesAt, standAt, standWhole } from './dissolve.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -114,6 +116,8 @@ export class VerdigrisWorld {
     this.initHosts();
     this.initLampPool();
     this.bakeStatics();
+    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    for (const h of this.hosts) comesAt(h.group, { at: h.reach + 18, band: 10 });
     this.buildColliders();
     this.initCover();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/verdigris.js`).
@@ -343,7 +347,7 @@ export class VerdigrisWorld {
     // What grows: the reeds are listed afresh as the player turns; the water shows them too, so a thing counts as seen with its image.
     this.reeds = new Reeds(this);
     this.sight = new Sight(WATER);
-    this.growth = buildGrowth(this);
+    this.growth = ringGrowth(buildGrowth(this));
     this.scene.add(this.reeds.group, this.growth, buildTrees(this));
     this.scene.userData.beforeDraw = (renderer, camera) => {
       if (this.sight.look(camera)) { this.reeds.fill(this.sight); thinGrowth(this.growth, this.sight.at); this.thinWorks(this.sight.at); }
@@ -362,12 +366,7 @@ export class VerdigrisWorld {
 
   /** The works' bolts, links and crockets are drawn from near by only, and what turns inside a building from where it can be made out. */
   thinWorks(eye) {
-    if (!this._fine) { this._fine = []; this.scene.traverse(o => { if (o.isMesh ? o.renderOrder === FINE_ORDER : o.userData.reach && o.userData.mover) this._fine.push(o); }); }
-    for (const o of this._fine) {
-      if (o.isGroup) { o.visible = Math.hypot(o.position.x - eye.x, o.position.z - eye.z) < o.userData.reach; continue; }
-      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-      const s = o.geometry.boundingSphere; o.visible = Math.hypot(s.center.x - eye.x, s.center.z - eye.z) - s.radius < REACH;
-    }
+    for (const o of this.fineWorks || []) standAt(o, eye);
   }
 
   /** The landing stage's pad. */
@@ -452,9 +451,11 @@ export class VerdigrisWorld {
     const here = this.plan.volumeAt(p.x, p.z);
     this.under = here?.kind === 'room' || here?.kind === 'stair';
     if (this.under) this.waysOut = this.hosts.filter(h => h.mouth && h.ways.has(here.id)).map(({ mouth: m }) => ({ minX: m.x - 2.5, maxX: m.x + 2.5, minY: WATER - 1, maxY: WATER + 7, minZ: m.z - 2.5, maxZ: m.z + 2.5 }));
+    // From inside a chamber another is seen only through both their mouths.
+    const out = this.under ? this.hosts.filter(h => h.mouth && h.ways.has(here.id)).map(h => ({ ...h.mouth, half: 2.5 })) : null;
     for (const h of this.hosts) {
       const mine = here && h.ways.has(here.id);
-      h.group.visible = Boolean(mine || (!this.under && h.mouth && (p.x - h.mouth.x) ** 2 + (p.z - h.mouth.z) ** 2 < h.reach ** 2 && (p.x - h.mouth.x) * h.mouth.nx + (p.z - h.mouth.z) * h.mouth.nz > -0.5));
+      if (mine) standWhole(h.group); else standAt(h.group, p, Boolean(h.mouth && (!out || out.some(m => seenThrough(p, m, { minX: h.mouth.x - 2.5, maxX: h.mouth.x + 2.5, minZ: h.mouth.z - 2.5, maxZ: h.mouth.z + 2.5 }))) && (p.x - h.mouth.x) * h.mouth.nx + (p.z - h.mouth.z) * h.mouth.nz > -0.5));
     }
   }
 
@@ -541,6 +542,11 @@ export class VerdigrisWorld {
     // A chamber's things stay its own, to be left out with it.
     for (const h of this.hosts) h.group.userData.noMerge = true;
     this.staticMerge = this.renderer ? consolidateStatic(this.scene, STATIC_MERGE) : null;
+    // What is told by distance comes in over a band (dissolve.js).
+    this.fineWorks = []; this.scene.traverse(o => {
+      if (o.isMesh ? o.renderOrder === FINE_ORDER : o.userData.reach && o.userData.mover) this.fineWorks.push(o);
+    });
+    for (const o of this.fineWorks) comesAt(o, o.isGroup ? { at: o.userData.reach, band: 12 } : { at: REACH, band: 10 });
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;

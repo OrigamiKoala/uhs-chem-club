@@ -19,7 +19,7 @@ import * as THREE from 'three';
 import { attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, dot, length, log2, max, normalize, positionWorld, select, sin, uv, vec3, vec4 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { listed, close } from '../thornmere/cull.js';
-import { dissolveAt } from '../dissolve.js';
+import { dissolveAt, comesAt, standAt } from '../dissolve.js';
 import { picture } from './pictures.js';
 import { vdSkyUniforms, VERDIGRIS_SUN } from './atmosphere.js';
 import { WATER, CURTAIN_TOP, FORT, reediness, fortDistance, fbm } from './fort-plan.js';
@@ -380,13 +380,12 @@ export function buildGrowth(w) {
   return g;
 }
 
-const _c = new THREE.Vector3();
-/** What grows is drawn as far as it can be made out (`reach`, metres from the eye to its square's nearest edge). */
+/** What grows thins out round where it can no longer be made out (`reach`, metres from the eye). */
+export function ringGrowth(group) { for (const o of group.children) if (o.userData.reach) comesAt(o, { at: o.userData.reach, band: o.userData.reach * 0.2 }); return group; }
 export function thinGrowth(group, eye) {
   for (const o of group.children) {
     if (!o.userData.reach) continue;
-    const s = o.boundingSphere || o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere);
-    o.visible = _c.copy(s.center).distanceTo(eye) - s.radius < o.userData.reach;
+    standAt(o, eye);
   }
 }
 

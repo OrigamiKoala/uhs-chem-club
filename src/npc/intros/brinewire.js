@@ -1,7 +1,6 @@
-/** Brinewire: the grid browning out at night, live electrolytic cells, sparks at clamped poles, and crew standing by. */
-import { cloaked, witness } from './scenes.js';
+/** Brinewire's opening scenes. A coast losing its power a little at a time: poles, pools and batteries failing on the people who look after them. Fields: `scene-plan.js`. */
 
-export const STYLE = 'A grid browning out at night: a crew member stands beside each sparking rack, dying cell, or bubbling plating bath as trouble hits.';
+export const STYLE = 'A coast losing its power a little at a time: poles, pools and batteries failing on the people who look after them.';
 
 export const SYMPTOM = {
   lamps: 'dim',
@@ -13,27 +12,54 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-halves': {
-    prop: { kind: 'pylon', effects: [{ kind: 'sparks', at: 'joint', color: 0xf5b742 }] },
-    steps: cloaked('brinewire-lineman', 'Someone was loosening the bolts on those two metal plates.', null)
+    who: 'brinewire-lineman', when: 'Last Tuesday',
+    event: { kind: 'cable', what: 'pole' },
+    tell: [
+      'That strap let go while I was on it. My safety line caught me three feet above the water.',
+      'I got home and sat on the floor with my two dogs for about an hour.',
+      'It only ever rots where those two metals touch.'
+    ]
   },
   'q2-activity': {
-    prop: { kind: 'metalRack', opts: { plated: false }, effects: [{ kind: 'sparks', at: 'jaw', color: 0xf5b742 }, { kind: 'flicker', part: 'lamp' }] },
-    steps: witness('brinewire-meter', 'Only one side of the rack is rusting.', { walk: true })
+    who: 'brinewire-pools', when: 'Overnight',
+    event: { kind: 'vat', coat: 0xb5673a, from: 0x2aa39a, to: 0xb9cdc6 },
+    tell: [
+      'I left my tools hanging in there. They came out copper, and my grandma’s blue pool went pale.',
+      'People are saying the mud’s cursed. The inspectors just think I can’t read a chart.',
+      'Something in there is trading places, and I need to show them what.'
+    ]
   },
   'q3-galvanic': {
-    prop: { kind: 'cells', opts: { n: 4 }, effects: [{ kind: 'dark', part: 'lamp' }] },
-    steps: witness('brinewire-cells', 'I watched the glass tube snap a minute ago.', { snap: true })
+    who: 'brinewire-cells', when: 'The night of the raid', deed: 'stand',
+    event: { kind: 'cells', cut: true },
+    tell: [
+      'Ten minutes with a pair of wire snips, and that’s all my work gone.',
+      'My sister’s on nights at the shore clinic. She called me from a dark hallway to ask where the backup was.'
+    ]
   },
   'q4-potential': {
-    prop: { kind: 'metalRack', opts: { plated: true }, effects: [{ kind: 'glow', part: 'lamp', max: 0.9 }, { kind: 'sparks', at: 'jaw', color: 0xe59b24 }] },
-    steps: witness('brinewire-lineman', 'The lights dim every time a heavy pump kicks on.', { walk: true })
+    who: 'brinewire-meter',
+    event: { kind: 'blackout', what: 'windows' },
+    tell: [
+      'That’s the third time tonight, and they’ll still get billed for it. The office split the missing power across every house.',
+      'I had a retired fisherman crying on the phone. I know everybody on this jetty by name.',
+      'Arun’s building us a new power bank out of whatever metal we’ve got.'
+    ]
   },
   'q5-load': {
-    prop: { kind: 'cells', opts: { n: 3 }, effects: [{ kind: 'flicker', part: 'lamp' }] },
-    steps: witness('brinewire-patrol', 'I left this battery running full tilt since dusk.', { walk: true })
+    who: 'brinewire-patrol',
+    event: { kind: 'cells', cut: false },
+    tell: [
+      'That was full at dusk, and it’s been running my radio ever since.',
+      'It quit on me halfway through calling Ilse. I’d just been knocked down on those planks, and nobody knew where I was.'
+    ]
   },
   'q6-electrolysis': {
-    prop: { kind: 'electroCell', opts: { liquid: 0x42877f }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xd8e8e6 }, { kind: 'colorShift', part: 'cathode', from: 0x9aa1a6, to: 0xb06a3e, speed: 0.8 }, { kind: 'sparks', at: 'lead', color: 0xf5b742 }, { kind: 'glow', part: 'lamp', max: 1.0 }] },
-    steps: cloaked('brinewire-patrol', 'Someone clamped live cables right down into the bath.', null, { start: true })
+    who: 'brinewire-super',
+    event: { kind: 'vat', clamps: 0xb5673a, from: 0x2aa39a, to: 0x9cc4bb },
+    tell: [
+      'That cable comes straight off my power line. Look what’s growing on the end of it.',
+      'The clinic fridges have gone out twice this month. Families saved up for that medicine, and we had to throw it away.'
+    ]
   }
 };

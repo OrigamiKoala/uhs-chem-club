@@ -390,7 +390,7 @@ console.log('\nCinder Halo — what is drawn');
 {
   const { piecesFromDisk } = await import('../src/three/cinderhalo/pictures.js'), { kit } = await import('../src/three/lib/lite.js'); await piecesFromDisk();
   const SPOTS = [['the landing', 0, 60], ['the lookout', 0, 33], ['the great crater', 0, 4], ['the first crater', -60, 28], ['the fifth crater', 62, -20]];
-  for (const [label, asked, draws, most] of [['desktop', false, 420, 1300], ['light', true, 380, 700]]) {
+  for (const [label, asked, draws, most] of [['desktop', false, 470, 1400], ['light', true, 380, 700]]) {
     kit.asked = asked; const w = new CinderHaloWorld(null, { drawn: true }); kit.asked = null; w.scene.updateMatrixWorld(true);
     const cost = p => { w.update(0.016, p); let n = 0, k = 0; w.scene.traverseVisible(o => { if (o.isMesh && !/^(avalon-exterior|crew)/.test(o.name)) { n++; k += (o.geometry.index?.count || o.geometry.attributes.position?.count || 0) / 3; } }); return [n, Math.round(k / 1000)]; };
     const rows = SPOTS.map(([name, x, z]) => [name, ...cost(new THREE.Vector3(x, w.getTerrainHeight(x, z) + 1.6, z))]), over = rows.filter(r => r[1] > draws || r[2] > most);

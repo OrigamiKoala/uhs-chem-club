@@ -162,6 +162,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
 {
   const { installDomShim } = await import('./lib/dom-shim.mjs');
   installDomShim({ tier: 'T4' });
+const { undissolved } = await import('../src/three/dissolve.js');
   const THREE = await import('three');
   const { LanternfallWorld } = await import('../src/three/lanternfall.js');
   const { findOverlaps } = await import('./lib/overlap.mjs');
@@ -260,6 +261,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
     /* ONLY LAMPS ARE LIT, AND THE ROOMS ARE COVERED */
     {
       const lit = new Set();
+      undissolved(); // what stands half there wears a twin of its material (dissolve.js)
       built.scene.traverse(o => {
         if (!o.isMesh) return;
         const mats = Array.isArray(o.material) ? o.material : [o.material];

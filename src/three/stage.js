@@ -14,7 +14,7 @@ import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoot
 import { installSharedTextures } from "./gpu/shared-textures.js";
 import { allArrived, expected, holdDecodes, setDecodes, whilePreparing } from "./arrivals.js";
 import { freeScene, loosenSpares } from "./free-scene.js";
-import { dots, eyeAt, dissolving, stepDissolves } from "./dissolve.js";
+import { dots, eyeAt, dissolving, stepDissolves, forgetRings } from "./dissolve.js";
 import { forgetFigures } from "./npc/figures.js";
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
@@ -976,6 +976,7 @@ class Stage {
     const pictures = this.renderer?.userData.pictures;
     pictures?.letGo();
     const others = Object.values(WORLD_PROPS).map(p => this[p]?.scene);
+    forgetRings(w.scene);
     w.scene.userData.takenDown = true; // a warm-up still under way stops at its next slice
     freeScene(w.scene, [this.shipScene, this.voyage?.space?.scene, this.voyage?.exteriorModel?.group, ...others], () => { try { w.dispose?.(); } catch (e) { console.warn(`${key} was not taken down cleanly:`, e?.message || e); } });
     w._disposed = true;
@@ -1029,9 +1030,9 @@ class Stage {
     const plainly = (root, opts = {}) => (world.plain && this.post?.enabled && !this.post.failed ? build(root, { ...opts, screen: true }) : null);
     world.buildPlain = opts => plainly(world.scene, opts);
     // Part of a world built while the player walks it (Thornmere's regions) asks for its shaders and textures here before it is drawn;
-    // `arriving` when the player is about to stand in it, and then the loading plate waits for them.
-    world.warmPart = (root, arriving) => {
-      const how = { slice: 8, priority: arriving, fading: true };
+    // `arriving` when the player is about to stand in it, and then the loading plate waits for them; `early` when they are far off yet.
+    world.warmPart = (root, arriving, early = false) => {
+      const how = { slice: 8, priority: arriving, fading: true, background: early };
       const done = Promise.all([build(root, how), this.voyage?.aboard ? plainly(root, how) : null]).then(() => uploadTextures(r, root)).catch(() => {});
       if (arriving) holdLoading(done);
       return done;

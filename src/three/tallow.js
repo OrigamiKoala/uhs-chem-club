@@ -95,7 +95,7 @@ import {
 import { picture, prepare, fetchSkins } from './tallow/pictures.js';
 import { buildClutter, pieceGeometry } from './tallow/props.js';
 import { floodWithBrine } from './tallow/brine.js';
-import { buildShaft } from './lib/shafts.js';
+import { buildShaft, showShaft } from './lib/shafts.js';
 import { wearSkin } from './tallow/skin.js';
 import { createTallowEffects } from './tallow/effects.js';
 import {
@@ -2192,10 +2192,7 @@ export class TallowWorld {
     if (cameraPos) {
       this.adaptEye(delta, cameraPos);
       // Through a doorway across the yard the dust in a room is nothing.
-      for (const m of this.hallAir || []) {
-        const b = m.geometry.parameters, d = (v, c, h) => Math.max(0, Math.abs(v - c) - h / 2);
-        m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 8;
-      }
+      for (const m of this.hallAir || []) showShaft(m, cameraPos, 24, 14);
       // A deployed instrument moves (jaws close, pieces fall), so its
       // shadow is drawn every frame; otherwise only when the box moves.
       const moved = followTallowShadow(this.sunLight, cameraPos, SHADOW_FOLLOW_STEP);

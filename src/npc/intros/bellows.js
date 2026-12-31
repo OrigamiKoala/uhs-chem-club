@@ -1,7 +1,6 @@
-/** Bellows: alarms on the deck. Flexing gas rigs, pinhole jets, and frost/heat tanks erupt while the crew run right up. */
-import { alarm } from './scenes.js';
+/** Bellows's opening scenes. A fuel platform in the wind with its dials broken: people standing next to tanks they can no longer read. Fields: `scene-plan.js`. */
 
-export const STYLE = 'Alarms on the deck: a gas chamber flexes, jets hiss, or a tank bursts, and one of the deck crew runs up beside it to talk.';
+export const STYLE = 'A fuel platform in the wind with its dials broken: people standing next to tanks they can no longer read.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -13,27 +12,55 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-knocks': {
-    prop: { kind: 'gasRig', opts: { hot: false }, effects: [{ kind: 'flex', part: 'chamber', amp: 0.13, speed: 3.6 }, { kind: 'needle', from: 1.1, to: -1.25 }, { kind: 'jet', at: 'jetA', dir: [0, 0.1, 0.9], speed: 1.2, opacity: 0.35 }] },
-    steps: alarm('bellows-gauges', 'Nobody touched the supply valve all morning.')
+    who: 'bellows-gauges',
+    event: { kind: 'gauge', from: 0.3, to: 0.97, shatter: true },
+    tell: [
+      'It’s been climbing since sunrise. Nobody opened a valve and nobody added anything.',
+      'That was one of my last good dials. The safety people already want to shut my desk down, and now I can’t show them anything.'
+    ]
   },
   'q2-laws': {
-    prop: { kind: 'gasRig', opts: { frost: true, hot: true }, effects: [{ kind: 'flex', part: 'chamber', amp: 0.08, speed: 2.2 }, { kind: 'glow', part: 'skin', max: 0.65 }, { kind: 'plume', at: 'top', color: 0xeef4f8, opacity: 0.18, rise: 0.55, spread: 0.45 }, { kind: 'needle', from: 0.8, to: -0.9 }] },
-    steps: alarm('bellows-firewatch', 'Frost locked every other line on this deck.')
+    who: 'bellows-valves', when: 'Last night',
+    event: { kind: 'frost', what: 'tank' },
+    tell: [
+      'That tank sat out in the wind all night. It’s iced from top to bottom, and the needle hasn’t moved.',
+      'I took the skin off both hands freeing the last one. I’m not opening the next one on a guess.'
+    ]
   },
   'q3-ideal': {
-    prop: { kind: 'burstTank', opts: { color: 0x3f4e5c }, effects: [{ kind: 'plume', at: 'breach', color: 0xd8e4ee, opacity: 0.28, rise: 0.9, spread: 0.35 }, { kind: 'needle', from: 1.0, to: -1.3 }] },
-    steps: alarm('bellows-rigger', 'The last crew that tried cracking a joint lost the whole line.')
+    who: 'bellows-master', when: 'The night they came', deed: 'stand',
+    event: { kind: 'smash', what: 'gauges' },
+    tell: [
+      'They went down the row and broke every dial. Then they hammered wedges into the valves.',
+      'My mom called up yesterday to ask if she should burn the furniture. I told her we’d get fuel down there.',
+      'I can’t put a tank on a plane without knowing how much is in it.'
+    ]
   },
   'q4-mixtures': {
-    prop: { kind: 'burstTank', opts: { color: 0x5c5042 }, effects: [{ kind: 'plume', at: 'breach', color: 0xf0e2c8, opacity: 0.25, rise: 0.75, spread: 0.4 }, { kind: 'sparks', at: 'breach', color: 0xe59b24 }, { kind: 'needle', from: 0.8, to: -1.1 }] },
-    steps: alarm('bellows-master', 'The log only shows the total pressure.')
+    who: 'bellows-rigger',
+    event: { kind: 'gauge', ladder: true, leak: true, from: 0.35, to: 0.8 },
+    tell: [
+      'It jumped. Something got in there that wasn’t there this morning.',
+      'My crew has to go up that ladder and get the ice off the cables before the wind picks up. It’s open sky underneath.',
+      'The dial just gives me one number for the lot.'
+    ]
   },
   'q5-speed': {
-    prop: { kind: 'gasRig', opts: { frost: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.05, 1.0], speed: 2.2, opacity: 0.55, color: 0xeef2f6 }, { kind: 'jet', at: 'jetB', dir: [0, 0.05, 0.8], speed: 0.95, opacity: 0.42, color: 0xcca56e }, { kind: 'needle', from: 0.9, to: -0.6 }] },
-    steps: alarm('bellows-valves', 'Both tiny leaks opened at the same time.')
+    who: 'bellows-firewatch',
+    event: { kind: 'frost', what: 'pipe', leak: true },
+    tell: [
+      'You can hear it if you stand still. I’ve been here two shifts with an extinguisher.',
+      'My mentor dropped a wrench next to a quiet little leak like that. It only took one spark.',
+      'I can’t see it and I can’t smell it, so I don’t know what I’m guarding.'
+    ]
   },
   'q6-real': {
-    prop: { kind: 'burstTank', opts: { frost: true, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.9 }, { kind: 'plume', at: 'breach', color: 0xe8f2ff, opacity: 0.32, rise: 1.0, spread: 0.4 }, { kind: 'sparks', at: 'breach', color: 0xe59b24 }, { kind: 'needle', from: 1.2, to: -1.35 }] },
-    steps: alarm('bellows-courier', 'They packed that tank past half its normal size.')
+    who: 'bellows-courier', when: 'Yesterday',
+    event: { kind: 'burst', what: 'tank', wet: false },
+    tell: [
+      'That one was going on my plane. The math said it would hold.',
+      'If it had waited ten minutes, I’d have been up in the clouds with it.',
+      'There are more tanks packed the same way, and a whole valley sitting at home in their coats.'
+    ]
   }
 };

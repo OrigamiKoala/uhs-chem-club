@@ -1,9 +1,6 @@
-/** Quicklight: fuel vents flaring hot without warning. The view whips round, and crew run up to show you. */
-import { walkUp } from './scenes.js';
+/** Quicklight's opening scenes. A fuel tower that nearly blew in a storm: the fire itself, and the shift that got blamed for it. Fields: `scene-plan.js`. */
 
-const flare = steps => [{ do: 'wait', s: 0.4 }, { do: 'start' }, { do: 'look', at: 'spot', dur: 1.0, rate: 8 }, ...steps];
-
-export const STYLE = 'Towers flaring without warning: a vent flares at your back, the view whips round, and the tower crew come running.';
+export const STYLE = 'A fuel tower that nearly blew in a storm: the fire itself, and the shift that got blamed for it.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -15,27 +12,54 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-watch': {
-    prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 1.6 }, { kind: 'plume', at: 'mouth', color: 0xffffff, opacity: 0.18, rise: 1.4, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-sweeper', 'That east stack lit up before the shift alarm sounded.', { speed: 1.5 }))
+    who: 'quicklight-control', when: 'The night of the storm',
+    event: { kind: 'flare', what: 'vent', twin: true },
+    tell: [
+      'Same fuel in both. The first one was finished before the other got going, and every needle I had went red.',
+      'They put a warning in my file and took me off nights. I still wake up at three hearing that alarm.'
+    ]
   },
   'q2-law': {
-    prop: { kind: 'boilVat', opts: { liquid: 0xd98a3c, liquidB: 0x6c8ca0, twin: true, level: 0.65, levelB: 0.65 }, effects: [{ kind: 'bubbles', at: 'centre', color: 0xf5b742 }, { kind: 'plume', at: 'top', color: 0xf4dec0, opacity: 0.22, rise: 0.7, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-tanker', 'We can turn each valve down one at a time.', { speed: 1.5 }))
+    who: 'quicklight-tanker', when: 'The night of the storm',
+    event: { kind: 'flare', what: 'vent', feeds: 3 },
+    tell: [
+      'Three lines feed that. I drove up through the steam with the last of the water and couldn’t see past my own windshield.',
+      'The office wants me hauling all three again on Monday. My kids drew my truck, and it’s up on the fridge.'
+    ]
   },
   'q3-time': {
-    prop: { kind: 'tank', opts: { liquid: 0xc99640, level: 0.45 }, effects: [{ kind: 'drip', at: 'spout', color: 0xc99640 }, { kind: 'plume', at: 'spout', color: 0xe8d0a0, opacity: 0.18, rise: 0.4, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-radio', 'We wrote down the tank reading every hour.', { speed: 1.5 }))
+    who: 'quicklight-weather',
+    event: { kind: 'vat', from: 0xc98f3a, to: 0xc98f3a, level: [0.95,0.3] },
+    tell: [
+      'Nobody’s touched that tank since morning. The fuel just breaks down on its own.',
+      'It has to run the pumps when the next storm hits. I missed the people on that tower, and I’m not going to miss this.',
+      'Ottavio’s going to ask me how long we’ve got.'
+    ]
   },
   'q4-collide': {
-    prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 1.5 }, { kind: 'sparks', at: 'mouth', color: 0xf5b742 }, { kind: 'plume', at: 'mouth', color: 0xf0d8b0, opacity: 0.2, rise: 1.2, spread: 0.3 }] },
-    steps: flare(walkUp('quicklight-weather', 'It stayed silent until the afternoon sun hit the steel.', { speed: 1.5 }))
+    who: 'quicklight-radio', when: 'Yesterday',
+    event: { kind: 'flare', what: 'drum' },
+    tell: [
+      'It’s the same fuel we keep in the cold shed. This one sat in the sun all afternoon.',
+      'The night of the storm I heard my cousin’s voice on the radio for four seconds. It’s been eight years.',
+      'If she’s out there living next to this stuff, I need to know what sets it off.'
+    ]
   },
   'q5-steps': {
-    prop: { kind: 'pipe', opts: { len: 3.0, hot: true, burst: true }, effects: [{ kind: 'glow', part: 'skin', max: 1.0 }, { kind: 'plume', at: 'joint', color: 0xf0e0c0, opacity: 0.24, rise: 0.85, spread: 0.35 }] },
-    steps: flare(walkUp('quicklight-chief', 'The pressure built behind the middle bend right before it popped.', { speed: 1.5 }))
+    who: 'quicklight-sweeper', when: 'Yesterday',
+    event: { kind: 'burst', what: 'pipe', soot: true, steam: 0.35 },
+    tell: [
+      'I’d just crawled out of that bend. My mask had slipped, and I was coughing up yellow all weekend.',
+      'The fuel burns in steps, one pipe after another. They’ll have me scrape all of them unless I can say which one’s holding it up.',
+      'I need my lungs. I’m putting my little brother through trade school.'
+    ]
   },
   'q6-shortcut': {
-    prop: { kind: 'vent', effects: [{ kind: 'plume', at: 'mouth', color: 0xcca56e, opacity: 0.35, rise: 0.85, spread: 0.5 }] },
-    steps: flare(walkUp('quicklight-control', 'None of the dust burned up, but the exhaust flared wild.', { speed: 1.5 }))
+    who: 'quicklight-chief', when: 'The night of the storm',
+    event: { kind: 'flare', what: 'heap', color: 0xffb02e },
+    tell: [
+      'That yellow dust got into the vent and the whole tower took off. We were two degrees from losing it.',
+      'I’ve got a crew who rode that out beside me, and the bosses want to pin it on one of them.'
+    ]
   }
 };

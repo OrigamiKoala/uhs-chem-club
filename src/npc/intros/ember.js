@@ -1,7 +1,6 @@
-/** Ember Reach: a cold colony over hot rock. The crew argue over frosted pipes and show you where the heat went. */
-import { overheard, walkUp } from './scenes.js';
+/** Ember Reach's opening scenes. A town that lost its heat overnight: pipes, stoves and troughs going cold while one hall holds everybody. Fields: `scene-plan.js`. */
 
-export const STYLE = 'A colony going cold on top of a volcano: you walk in on the shelter crew arguing over the frost, and the pipe fitter fetches you to what he found.';
+export const STYLE = 'A town that lost its heat overnight: pipes, stoves and troughs going cold while one hall holds everybody.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -13,37 +12,60 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-flow': {
-    prop: { kind: 'pipe', opts: { frost: true }, effects: [{ kind: 'plume', at: 'joint', color: 0xeef4f6, opacity: 0.22, rise: 0.25, spread: 0.5 }] },
-    steps: overheard('ember-cook', 'ember-warden',
-      'My stove stayed lit all night and the soup still froze.',
-      null)
+    who: 'ember-fitter', when: 'Last night',
+    event: { kind: 'frost', what: 'pipe' },
+    tell: [
+      'There’s hot volcano rock right under that pipe, and it iced over from one end to the other.',
+      'I ran half a mile in the dark looking for a leak. Forty families are sleeping in one hall because of my pipe.'
+    ]
   },
   'q2-calorimetry': {
-    prop: { kind: 'pipe', opts: { len: 2.6, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.85 }, { kind: 'plume', at: 'joint', color: 0xf4e4d0, opacity: 0.18, rise: 0.45, spread: 0.3 }] },
-    steps: walkUp('ember-fitter', 'Every stamp and paint band was scraped off this part.')
+    who: 'ember-geologist', when: 'Last night',
+    event: { kind: 'burst', what: 'pipe', frost: true },
+    tell: [
+      'That piece landed right by the shelter, and it isn’t off any pipe of ours. There’s no stamp on it.',
+      'People came to my door asking how I missed a dying volcano. If I lose my grant, the warning alarms go with it.'
+    ]
   },
   'q3-enthalpy': {
-    prop: { kind: 'twinVent', effects: [{ kind: 'glow', part: 'skin', max: 1.15 }, { kind: 'plume', at: 'mouth', color: 0xf0dcd0, opacity: 0.24, rise: 0.9, spread: 0.35 }] },
-    steps: walkUp('ember-heatcrew', 'We need to compare both burners before the plane leaves.', { speed: 1.5 })
+    who: 'ember-cook',
+    event: { kind: 'stove' },
+    tell: [
+      'That’s the last burner. I had milk warming on it for the little ones.',
+      'There’s one plane coming, and it can only carry so much. Whatever fuel we ask for has to get us through the cold snap.'
+    ]
   },
   'q4-bonds': {
-    prop: { kind: 'reactTray', opts: { liquidA: 0xab5722, liquidB: 0x628786, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.95 }, { kind: 'bubbles', at: 'centre', color: 0xf5b742 }, { kind: 'plume', at: 'topA', color: 0xeef4f8, opacity: 0.22, rise: 0.55, spread: 0.25 }] },
-    steps: overheard('ember-geologist', 'ember-cook',
-      'We mixed two vials from the same crate a minute ago.',
-      null)
+    who: 'ember-heatcrew', when: 'Yesterday',
+    event: { kind: 'burst', what: 'tank', steam: 0.7 },
+    tell: [
+      'That came back up the pipe at us. Nobody got through that shift without a burn.',
+      'We have to go back in with that stuff still there. Some of it heats up when you mix it, and some goes ice cold.',
+      'I’ve got a new kid on the crew. I want to know which is which.'
+    ]
   },
   'q5-hess': {
-    prop: { kind: 'pipe', opts: { len: 3.0, burst: true, hot: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.9 }, { kind: 'plume', at: 'joint', color: 0xe8e4dc, opacity: 0.24, rise: 0.65, spread: 0.35 }] },
-    steps: walkUp('ember-pumps', 'Only the two side bypasses are still open.', { speed: 1.5 })
+    who: 'ember-fitter', when: 'Before dawn', deed: 'stand',
+    event: { kind: 'frost', what: 'pipe', clamp: true },
+    tell: [
+      'Somebody bolted that side pipe on and sealed it. I have to cut it off, and I don’t know how much heat’s behind it.',
+      'If I get it wrong, it goes off in my face. The two small pipes are the only places I can take a reading.'
+    ]
   },
   'q6-entropy': {
-    prop: { kind: 'gasRig', opts: { hot: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.2, 1], speed: 1.8, opacity: 0.5 }, { kind: 'flex', part: 'chamber', amp: 0.1 }, { kind: 'needle', from: 0.9, to: -0.9 }] },
-    steps: overheard('ember-pumps', 'ember-fitter',
-      'The seal broke while I was standing right next to the deck.',
-      null)
+    who: 'ember-pumps',
+    event: { kind: 'gauge', from: 0.8, to: 0.15, leak: true },
+    tell: [
+      'There goes the seal. It’s all over the pump house now, and I kept thinking some of it would drift back.',
+      'I’ve been wedged behind that pump two nights holding pressure by hand. If the wheel cracks, a new one takes a month to get here.'
+    ]
   },
   'q7-gibbs': {
-    prop: { kind: 'boilVat', opts: { liquid: 0xaad4ec, level: 0.58 }, effects: [{ kind: 'plume', at: 'top', color: 0xe8f4ff, opacity: 0.18, rise: 0.4, spread: 0.3 }] },
-    steps: walkUp('ember-warden', 'Compare the water trough inside with the one outside.', { speed: 1.5 })
+    who: 'ember-warden', when: 'Last night',
+    event: { kind: 'freeze', trough: true },
+    tell: [
+      'I filled that at supper. The one inside by the stove is melting right now, and this one’s solid.',
+      'My granddaughter Tessa sleeps in three sweaters. I keep telling everybody it’ll be all right, and I don’t know that.'
+    ]
   }
 };

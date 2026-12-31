@@ -64,9 +64,19 @@ const measure = async ({ step, top, shots, from, to, flush }) => {
   const route = [start]; while (stops.length) { const at = route[route.length - 1]; stops.sort((a, b) => Math.hypot(a[0] - at[0], a[1] - at[1]) - Math.hypot(b[0] - at[0], b[1] - at[1])); route.push(stops.shift()); }
   // The way a person goes: the crew's own map of where one can walk, so the picture is never taken from inside a wall.
   for (let k = 0; k < 2000 && !W.crew?.sim; k++) { W.update(0, cam.position); if (k % 20 === 0) await sleep(5); }
+  const standing = p => { const [I, J] = grid.cellOf(...p), l = []; for (let i = I - 12; i <= I + 12; i++) for (let j = J - 12; j <= J + 12; j++) if (grid.open(i, j)) l.push(grid.center(i, j)); const by = q => Math.hypot(q[0] - p[0], q[1] - p[1]); l.sort((q, r) => by(q) - by(r)); return l.filter((_, k) => k % 25 === 0).slice(0, 12); };
   const grid = W.crew?.sim?.grid, pts = []; let unwalked = 0, at = route[0];
   for (const b of route.slice(1)) {
-    const way = grid?.path(at, b); if (!way?.length) { unwalked++; continue; }
+    let way = grid?.path(at, b);
+    // A bench's middle is no place to stand: the nearest spots that are, until one can be walked to by the crew, or the guide's way in by the doors; failing that, the walk starts again from beside it.
+    if (grid && !way?.length) {
+      const spots = standing(b); way = W.plan?.routeTo ? W.plan.routeTo(at[0], at[1], b[0], b[1]) : spots.map(q => grid.path(at, q)).find(w => w?.length);
+      if (!way?.length) { unwalked++; if (spots[0]) at = spots[0]; continue; }
+    }
+    if (!way?.length) { unwalked++; continue; }
+    way = way.map(q => [q[0] ?? q.x, q[1] ?? q.z]);
+    // (To within reach of the bench, not into it.)
+    { const e = way[way.length - 1], f = way[way.length - 2] || at, L = Math.hypot(e[0] - f[0], e[1] - f[1]); if (Math.hypot(e[0] - b[0], e[1] - b[1]) < 1 && L > 2) way[way.length - 1] = [e[0] + (f[0] - e[0]) * 1.8 / L, e[1] + (f[1] - e[1]) * 1.8 / L]; }
     let left = 0, all = [at, ...way]; const line = [];
     for (let i = 1; i < all.length; i++) { const [p, q] = [all[i - 1], all[i]], L = Math.hypot(q[0] - p[0], q[1] - p[1]); let d = left; for (; d < L; d += step) line.push([p[0] + (q[0] - p[0]) * d / L, p[1] + (q[1] - p[1]) * d / L]); left = d - L; }
     line.forEach((p, i) => { const f = line[Math.min(line.length - 1, i + Math.ceil(10 / step))]; if (Math.hypot(f[0] - p[0], f[1] - p[1]) > 1) pts.push([p, f]); });

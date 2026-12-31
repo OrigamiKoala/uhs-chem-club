@@ -52,8 +52,7 @@ export async function leadWorld(key) {
   const sp2 = spotsFor(key) || {};
   const mystery = [];
   for (const [q, spot] of Object.entries(sp2.quests || {})) {
-    const def = iw?.intros?.[q]?.prop;
-    if (def && spot?.pos) mystery.push({ id: `intro:${q}`, x: spot.pos[0], z: spot.pos[1], r: buildProp(kit, def.kind, def.opts || {}).radius });
+    if (iw?.intros?.[q]?.event && spot.foot > 0) mystery.push({ id: `intro:${q}`, x: spot.pos[0], z: spot.pos[1], r: spot.foot });
   }
   (iw?.symptom?.props || []).forEach((def, i) => {
     const spot = sp2.world?.[i];

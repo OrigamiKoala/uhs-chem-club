@@ -10,7 +10,8 @@
  */
 
 import * as THREE from 'three';
-import { solidsOf } from './kit.js';
+import { solidsOf, TIER_BAND } from './kit.js';
+import { comesAt, standAt } from '../../dissolve.js';
 import * as POWER from './power.js';
 import * as FRONT from './front.js';
 import * as RAIL from './railway.js';
@@ -78,7 +79,7 @@ export function buildGrand(w) {
   put(buildWalls(w));
   for (const build of FAR_WORKS) put(build(w), { solid: false });
 
-  const measure = list => { for (const t of list) { t.group.updateMatrixWorld(true); t.box = new THREE.Box3().setFromObject(t.group); } return list; };
+  const measure = list => { for (const t of list) { t.group.updateMatrixWorld(true); t.box = new THREE.Box3().setFromObject(t.group); comesAt(t.group, { at: t.far, band: t.far * TIER_BAND }); } return list; };
   let near = tiers, eyes = null;
   const seen = (q, eye) => !eyes || !eye || eyes.high || eyes.sees(q.rooms, q.box);
   return {
@@ -89,16 +90,18 @@ export function buildGrand(w) {
       near = measure(poolTiers(w, near, sight));
       if (!sight) return;
       eyes = sight; for (const q of near) q.rooms = q.zone === 'yard' ? null : q.zone.split('+');
-      for (const m of moves) { const v = sight.roomAt(m.at.x, m.at.y, m.at.z); m.rooms = v === 'yard' ? null : [v]; m.box = new THREE.Box3().setFromCenterAndSize(m.at, new THREE.Vector3(1, 1, 1).multiplyScalar(m.r * 2)); }
+      for (const m of moves) { if (Number.isFinite(m.far)) { m.ringed = true; for (const n of m.nodes) comesAt(n, { at: m.r + m.far, band: 10 }); }
+        const v = sight.roomAt(m.at.x, m.at.y, m.at.z); m.rooms = v === 'yard' ? null : [v]; m.box = new THREE.Box3().setFromCenterAndSize(m.at, new THREE.Vector3(1, 1, 1).multiplyScalar(m.r * 2)); }
     },
     /** `t`: the world's clock. Far or hidden things keep still: nothing is seen of them. */
     update(t, eye) {
       for (const m of moves) {
-        const on = !eye || (m.at.distanceTo(eye) < m.r + m.far && seen(m, eye));
-        if (m.on !== on) { m.on = on; for (const n of m.nodes) n.visible = on; }
+        const there = !eye || seen(m, eye);
+        let on = there; if (eye && m.ringed) { on = false; for (const n of m.nodes) if (standAt(n, eye, there)) on = true; } else if (m.on !== on) for (const n of m.nodes) n.visible = on;
+        m.on = on;
         if (on) m.advance(t);
       }
-      if (eye) for (const q of near) { if (!q.box) continue; const on = q.box.distanceToPoint(eye) < q.far && seen(q, eye); if (q.group.visible !== on) q.group.visible = on; }
+      if (eye) for (const q of near) { if (q.box) standAt(q.group, eye, seen(q, eye)); }
     }
   };
 }

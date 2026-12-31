@@ -10,6 +10,7 @@
 import { mountPixelGame } from './game.js';
 import { placeForWorld } from './places.js';
 import { PixelCrew } from './crew.js';
+import { PixelDamage, PixelIntro } from './intro-scene.js';
 import { marker, shipSprite } from './sprites.js';
 import { placeLabels } from './font.js';
 import { world3dFor, thornmereGates } from '../learn/worlds3d.js';
@@ -86,8 +87,11 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     const country = key === 'thornmere' ? thornmereMap(place, thornmereGates()) : null;
     if (country) spawn = country.arrival;
     if (back) { spawn = back.at; face = 'up'; }
-    const crew = new PixelCrew(place, key, data);
+    const damage = new PixelDamage(key, place, [xz(data.spawn?.pos || data.spawn || place.spawn), ...benches.map(b => b.at), ...(pad ? [pad] : [])]);
+    const crew = new PixelCrew(place, key, data, [...damage.items.values()].filter(e => e.solid).map(e => ({ x: e.x, z: e.z, radius: e.r })));
     crew.syncCarry();
+    let game = null;
+    const intro = new PixelIntro(place, crew, damage, world.id, () => game);
 
     const shutLine = b => {
       const station = sealedLine(world, b.key);
@@ -104,8 +108,11 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
         return;
       }
       if (b.site) { try { sessionStorage.setItem(LAST_SITE, b.site.id); } catch (e) { /* private mode */ } }
-      openBench(b.key);
+      // What happened here comes first, then the bench.
+      if (intro.canPlay(b.key)) intro.play(b.key).then(() => { if (!gone) openBench(b.key); });
+      else if (!intro.active) openBench(b.key);
     };
+    let gone = false;
 
     const benchTargets = benches.map(b => ({
       x: b.at[0], z: b.at[1], hitX: b.plate[0], hitZ: b.plate[1], reach: 2.6,
@@ -120,16 +127,17 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
       ...(country ? country.names : [])
     ], 4);
 
-    const game = mountPixelGame(host, {
+    game = mountPixelGame(host, {
       place, cellPx: 2, spawn, face, speed: 6.75, runSpeed: 11.25,
       ariaLabel: `${world.world}. Arrow keys or WASD walk, E works at the bench in front of you.`,
       ride: country?.ride,
       targets: () => [...benchTargets, ...padTarget, ...crew.targets(), ...(country ? country.targets() : [])],
       sprites: t => {
-        const out = crew.sprites();
+        const out = [...damage.sprites(), ...crew.sprites(), ...intro.sprites()];
         if (country) out.push(...country.sprites());
         // Parked on the pad: 36 × 42 pixels is about 9 × 10 m at 4 pixels a metre, inside a 10 m pad.
         if (pad) out.push({ x: pad[0], z: pad[1] + 5, img: shipSprite(2) });
+        if (intro.view()) return out;
         const next = nextBench(world);
         for (const b of benches) {
           const st = benchStatus(world, b.key);
@@ -151,9 +159,13 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
         if (b?.site && country) return country.toward(b.site.id, country.ride.player);
         return b ? { x: b.plate[0], z: b.plate[1] } : null;
       },
-      update: (dt, player) => crew.update(dt, player),
-      onDispose: () => crew.dispose()
+      blocked: (x, z) => damage.blocks(x, z),
+      view: () => intro.view(),
+      update: (dt, player) => { damage.update(dt); crew.update(dt, player); intro.update(dt); },
+      onDispose: () => { gone = true; intro.dispose(); crew.dispose(); }
     });
+    // For `tools/intro-shots.mjs --flat`.
+    if (import.meta.env?.DEV) { window.__pixelIntro = intro; window.__pixelPlayIntro = q => intro.play(q); }
 
     /** Stand the player at a bench (for the Quests list) and open it. */
     game.openFromList = questId => {

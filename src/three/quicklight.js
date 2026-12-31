@@ -48,11 +48,12 @@ import { economise, showSquares, plainSquares } from './quicklight/economy.js';
 import { setShelter, roomU } from './quicklight/skin.js';
 import { lavaMaterial, yardMaterial, pavingMaterial } from './quicklight/ground.js';
 import { LevelMirror, wayInView } from './gpu/mirror.js';
+import { doorOf, seenThrough } from './lib/doorway.js';
 import {
   createQlSkyDome, createQlLights, followQlShadow, createQlEnvironment, qlSkyUniforms, followCamera, QLSKY, QUICKLIGHT_SUN,
   buildLightning, applyQlAir
 } from './quicklight/atmosphere.js';
-import { makeRefineryPlan, GRADE, PLOT, STACK } from './quicklight/refinery-plan.js';
+import { makeRefineryPlan, doorSpan, GRADE, PLOT, STACK } from './quicklight/refinery-plan.js';
 import { makeQuicklightField, buildGroundGeometry, buildPaving, buildRefinery, mergeList } from './quicklight/terrain.js';
 import * as PLANT from './quicklight/plant.js';
 import { HOST_BUILDERS } from './quicklight/stations.js';
@@ -66,6 +67,7 @@ import { openMesh } from './lib/open-mesh.js';
 import { kit, isLite } from './lib/lite.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { comesAt, standAt, standWhole } from './dissolve.js';
 
 export { prepare } from './quicklight/pictures.js';
 
@@ -122,6 +124,8 @@ export class QuicklightWorld {
     this.dressMovers();
     this.initLampPool();
     this.bakeStatics();
+    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: 48, band: 10 });
     kit.lite = false;
     this.buildColliders();
     this.enableAmbientOcclusion();
@@ -341,10 +345,10 @@ export class QuicklightWorld {
     this.scene.add(this.effects.group);
   }
 
-  /** The machinery and fittings of a room nobody could see into are not drawn. */
+  /** The machinery and fittings of a room nobody could see into are not drawn: from inside another, only what its doorway shows. */
   showRooms(p) {
     const far = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
-    for (const i of this.interiors) { const d = far(i.rect), on = d < 48 && (!this.under || d < 0.5); for (const g of i.groups) g.visible = on; }
+    for (const i of this.interiors) { const mine = far(i.rect) < 0.5; for (const g of i.groups) { if (mine) standWhole(g); else standAt(g, p, this.seesOut(p, i.rect)); } }
   }
 
   showSquares(p) { showSquares(this, p); }
@@ -532,6 +536,13 @@ export class QuicklightWorld {
     (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
     this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
     roomU.value = jump ? room : roomU.value + (room - roomU.value) * (1 - Math.exp(-delta / 0.35));
+  }
+
+  /** Can `rect` be seen from `p`: anywhere from out of doors, through the doorway from inside a room. */
+  seesOut(p, rect) {
+    const v = this.under && this.plan.volumeAt(p.x, p.z); if (v?.kind !== 'room') return true;
+    const ways = this._ways ||= new Map(), r = v.room; if (!ways.has(r)) ways.set(r, doorOf(r.rect, r.door, ...doorSpan(r)));
+    return seenThrough(p, ways.get(r), rect);
   }
 
   /** The wall of a room that its door is in. */

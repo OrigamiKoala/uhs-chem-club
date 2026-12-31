@@ -53,6 +53,8 @@ const AO_SAMPLES = 6;
 export const STILL_AO_EVERY = 4;
 /** More camera movement in one frame than this is a cut, not a walk or a turn: TRAA's history is dropped. */
 const MAX_STEP_M = 1.5;
+/** How long the occlusion takes to come up when the post effects take over from a plain picture. */
+const AO_IN_MS = 1800;
 const MAX_TURN_RAD = 0.6;
 /**
  * Less camera movement in one frame than this is standing still: 0.1 mm, and 10 µrad (about a hundredth of a pixel).
@@ -333,7 +335,11 @@ export class PostEffects {
       posMoveSq > MAX_STEP_M * MAX_STEP_M ||
       turnRad > MAX_TURN_RAD;
     if (cut && c.lastFrame !== drawFrame) c.aa._historyRenderTarget?.setSize(1, 1);
-    c.aoOn.value = cut || resized ? 0 : 1;
+    // On landing the voyage's plain picture gives way to this one: the occlusion comes up over a moment, or every corner darkens in one frame.
+    const now = performance.now();
+    if (cut && c.lastFrame !== drawFrame && c.lastFrame !== drawFrame - 1) c.aoFrom = now;
+    const k = Math.min(1, (now - (c.aoFrom ?? -Infinity)) / AO_IN_MS);
+    c.aoOn.value = cut || resized ? 0 : k * k * (3 - 2 * k);
     c.stillFrames = cut || resized || moved ? 0 : Math.min((c.stillFrames || 0) + 1, JITTER_SETTLE_FRAMES);
     if (cut || resized || moved || c.stillFrames < JITTER_SETTLE_FRAMES) {
       c.aoTick = 0;

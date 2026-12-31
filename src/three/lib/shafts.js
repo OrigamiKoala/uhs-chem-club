@@ -58,7 +58,14 @@ export function buildShaft(openings, sun, color, strength) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(...lo.map((v, i) => (v + hi[i]) / 2));
   mesh.name = 'hall-air';
+  mesh.userData.lit = k => { K.value = strength * k; mesh.visible = k > 0; };
   mesh.renderOrder = 5;
   Object.assign(mesh.userData, { phys: 'ambient', noMerge: true, noSalt: true, noBake: true });
   return mesh;
+}
+
+/** The light in a room's dust as it is seen from `p`: nothing `at + band` metres from the room and further, whole from `at - band`. */
+export function showShaft(mesh, p, at, band) {
+  const b = mesh.geometry.parameters, d = (v, c, h) => Math.max(0, Math.abs(v - c) - h / 2);
+  mesh.userData.lit(Math.min(1, Math.max(0, (at + band - Math.hypot(d(p.x, mesh.position.x, b.width), d(p.z, mesh.position.z, b.depth))) / (2 * band))));
 }

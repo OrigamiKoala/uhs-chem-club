@@ -60,6 +60,7 @@ import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { comesAt, standAt, hasRing } from './dissolve.js';
 
 const _eye = new THREE.Vector3();
 
@@ -140,6 +141,8 @@ export class BrinewireWorld {
     this.initHosts();
     this.initLampPool();
     this.bakeStatics();
+    // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
+    for (const { id, parts } of this.rooms || []) { const at = this.roomSeen(id); if (at) for (const o of parts) comesAt(o, { at, band: at * 0.16 }); }
     this.buildColliders();
     this.initCover();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/brinewire.js`).
@@ -567,10 +570,14 @@ export class BrinewireWorld {
     const away = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
     for (const { id, parts } of this.rooms) {
       const room = plan.roomById.get(id);
-      const on = id === 'gallery' ? under : id === 'hall' ? away(HALL) < 75 : room.onto === 'gallery' ? under && away(room.vol.rect) < 40 : away(room.vol.rect) < (room.shell === 'cage' ? 60 : 55);
-      for (const o of parts) o.visible = on;
+      // By sight inside the wall, by distance outside it (dissolve.js).
+      const seen = id === 'gallery' || room?.onto === 'gallery' ? under : true;
+      for (const o of parts) { if (hasRing(o)) standAt(o, p, seen); else if (o.visible !== seen) o.visible = seen; }
     }
   }
+
+  /** How far off a room is seen (m), or null for one that is only ever in sight or not. */
+  roomSeen(id) { return id === 'gallery' ? null : id === 'hall' ? 84 : this.plan.roomById.get(id)?.onto === 'gallery' ? 44 : 66; }
 
   /** The walk's walls (every closed side of every volume), the plant, the posts and every host's machinery. */
   buildColliders() {

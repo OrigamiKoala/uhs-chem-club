@@ -15,10 +15,13 @@
 
 import * as THREE from 'three';
 import { Pile, spender } from '../scan/pile.js';
-import { fadeTo, putAt, willFade } from '../dissolve.js';
+import { ringSquare, standSquare, plainCopies } from '../dissolve.js';
 import { CELL, HOST_PLAN, walkDistance } from './site-plan.js';
 
-export const NEAR = 32, MID = 26, FINE = 15;
+/** Metres from the eye at which a copy is half there, and how far either side of that it comes in (dissolve.js). */
+export const NEAR = 30, MID = 25, FINE = 15;
+const AT = { near: NEAR, far: NEAR, mid: MID, fine: FINE }, BAND = { near: 7, far: 7, mid: 6, fine: 5 };
+const reachOf = world => (world.lite ? 0.4 : world.t4 ? 1 : 0.7);
 const SIZE = 40, SMALL = 20, STEP = 2;
 const V = new THREE.Vector3();
 const gap = (r, p) => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
@@ -74,15 +77,15 @@ export function economise(world) {
     }
   }
   function to(map, k) { return pileIn(map, k.mat, false, 'ambient'); }
-  for (const q of small.values()) for (const [set, reach] of [['mid', MID], ['fine', FINE]]) if (walkDistance((q.rect.minX + q.rect.maxX) / 2, (q.rect.minZ + q.rect.maxZ) / 2).d > reach + SMALL * 0.71 + 3) q.sets[set].clear();
+  for (const q of small.values()) for (const [set, reach] of [['mid', MID], ['fine', FINE]]) if (walkDistance((q.rect.minX + q.rect.maxX) / 2, (q.rect.minZ + q.rect.maxZ) / 2).d > reach + BAND[set] + SMALL * 0.71 + 3) q.sets[set].clear();
   for (const o of gone) o.parent.remove(o);
 
   const layer = (name, map, set, walkThrough) => {
     if (!map.size) return null; const g = new THREE.Group(); g.name = name; g.userData.noMerge = true; const plain = set === 'far'; if (plain) g.userData.phys = 'ambient'; else if (set !== 'fine') g.userData.baked = true; if (walkThrough) g.userData.walkThrough = true;
     for (const { mat, cast, phys, pile } of map.values()) { const m = pile.mesh(mat, `${name}:${mat.name}`, own); m.receiveShadow = Boolean(world.t4); m.castShadow = Boolean(world.t4 && cast && !plain); m.userData.cast = m.castShadow; if (plain) m.userData.phys = 'ambient'; else { if (set !== 'fine') m.userData.baked = true; if (phys) m.userData.phys = phys; if (phys === 'ground') m.userData.probed = true; } g.add(m); }
-    scene.add(willFade(g)); return g;
+    scene.add(g); return g;
   };
-  const lay = (map, tag) => [...map].map(([k, q]) => { const e = { rect: q.rect, tops: [...q.tops.values()], seen: true }; for (const set of ['near', 'far', 'mid', 'fine']) e[set] = layer(`works-${set}@${k}`, q.sets[set], set, tag); return e; });
+  const lay = (map, tag) => [...map].map(([k, q]) => { const e = { rect: q.rect, tops: [...q.tops.values()], seen: true }; for (const set of ['near', 'far', 'mid', 'fine']) e[set] = layer(`works-${set}@${k}`, q.sets[set], set, tag); ringSquare(e, AT, BAND, reachOf(world)); return e; });
   world.squares = lay(squares, false); world.smallSquares = lay(small, true); world.afar = layer('works-afar', afar.sets.far, 'far', false);
   tileGround(world); world.sight = new Sight(world.field, world.squares);
 }
@@ -117,26 +120,22 @@ export function shutIn(world, p) {
 }
 
 const show = (o, on) => { if (o && o.visible !== on) o.visible = on; };
-/** What is drawn from `p`. A square already near stays so for another three metres, so standing on the line does not flicker. */
+/** What is drawn from `p`. What a line of sight opens on to was behind something the moment before, and is simply there. */
 export function showSquares(world, p) {
   if (!world.squares) return;
-  const reach = world.lite ? 0.4 : world.t4 ? 1 : 0.7, room = shutIn(world, p), shut = room >= 0, high = p.y > walkDistance(p.x, p.z).floor + 4.5 || walkDistance(p.x, p.z).d > 3, bits = shut || high ? null : world.sight.from(p);
+  const room = shutIn(world, p), shut = room >= 0, high = p.y > walkDistance(p.x, p.z).floor + 4.5 || walkDistance(p.x, p.z).d > 3, bits = shut || high ? null : world.sight.from(p);
   world.shutIn = shut;
   // Shut in a cell, what its own walls stand in is drawn, however long the cell: by nearness alone the far wall of the longest was put away while the player stood in it.
   const own = shut ? [world.coverBoxes[room * 2], world.coverBoxes[room * 2 + 1]] : [], mine = r => own.some(b => r.minX < b.max[0] + 1.5 && r.maxX > b.min[0] - 1.5 && r.minZ < b.max[2] + 1.5 && r.maxZ > b.min[2] - 1.5);
-  world.squares.forEach((q, i) => { const d = gap(q.rect, p), seen = shut ? d < 10 || mine(q.rect) : !bits || bits[i], on = d < NEAR * reach + (q.on ? 3 : 0);
-    // Near for plain is seen, and dissolves; what a line of sight opens on to was behind something the moment before, and is simply there.
-    const turn = seen && q.seen ? fadeTo : putAt; q.on = on; q.seen = seen;
-    if (q.near) turn(q.near, seen && (on || !q.far)); if (q.far) turn(q.far, seen && !on);
-  });
-  for (const q of world.smallSquares) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) { const on = q[`${set}On`] = gap(q.rect, p) < (shut && !mine(q.rect) ? Math.min(9, r) : r * reach + (q[`${set}On`] ? 2 : 0)); (shut ? putAt : fadeTo)(q[set], on); }
+  world.squares.forEach((q, i) => standSquare(q, p, shut ? gap(q.rect, p) < 10 || mine(q.rect) : !bits || Boolean(bits[i])));
+  for (const q of world.smallSquares) standSquare(q, p, !shut || mine(q.rect) || gap(q.rect, p) < 9);
   show(world.afar, !shut);
   for (const o of world.outdoors || []) show(o, !shut);
 }
 
 /** Every square at its plain copy and the ground put away, for the glass's picture; returns what puts them back. */
 export function plainSquares(world) {
-  const near = (world.squares || []).filter(q => q.near?.visible && q.far).map(q => [q, q.far.visible]), little = (world.smallSquares || []).flatMap(q => [q.mid, q.fine]).filter(g => g?.visible);
-  for (const [q] of near) { q.near.visible = false; q.far.visible = true; } for (const g of little) g.visible = false;
-  return () => { for (const [q, both] of near) { q.near.visible = true; q.far.visible = both; } for (const g of little) g.visible = true; };
+  const back = plainCopies(world.squares || []), little = (world.smallSquares || []).flatMap(q => [q.mid, q.fine]).filter(g => g?.visible);
+  for (const g of little) g.visible = false;
+  return () => { back(); for (const g of little) g.visible = true; };
 }

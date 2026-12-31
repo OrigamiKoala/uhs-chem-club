@@ -6,10 +6,12 @@
  * Now the two are mixed pixel by pixel: a pattern of dots says which of the two a pixel shows, and the share of dots goes over from one to the
  * other. With TRAA the pattern turns each frame and is averaged away; without it, it is a fine grain for the moment the change lasts.
  *
- * Two ways, by what is changed:
- *   `fadeTo(object, show)`  in place of `object.visible = show`: over half a second. For what is one object: a square of the works, a room.
- *   `dissolveAt(material, …)`  for lists of instances (trees, plants), where each thing stands at its own distance: a band of metres in which both
- *                           copies are listed, and the share follows the distance itself.
+ * Three ways, by what is changed:
+ *   `comesAt(object, { at, band, side })` and `standAt(object, eye)`  for whatever is shown or put away BY DISTANCE (a square of the works, its bolts, a
+ *                           bench): the share follows the distance of each point, over `band` metres either side of `at`. The change moves with the player and
+ *                           takes as long as the walk through the band, and the object itself is only switched where none of it shows. Never `visible = d < 40`.
+ *   `dissolveAt(material, …)`  the same for lists of instances (trees, plants), which list both copies in the band themselves.
+ *   `fadeTo(object, show)`  over half a second, for what changes at a moment and not at a distance: a room whose door comes into view.
  *
  * A pixel thrown away costs the graphics card its early depth test, so neither is on a material all the time: both make a twin of it
  * (gpu/patch.js `twin`), worn only by what is changing. The twins are built with the world (`warmDressed`), so no change waits for a shader.
@@ -77,6 +79,114 @@ export function stepDissolves(dt) {
 }
 /** A thing that will be faded: say so when it is made, and its twins' shaders are built with the world's. Returns it. */
 export function willFade(o) { o.traverse(m => { if (m.isMesh) m.userData.willFade = true; }); return o; }
+/* ------------------------------------------------------------------ over a walk */
+
+const RINGS = new WeakMap(); // object -> its ring
+const mixed = new Map(); // what stands in its band now -> its ring
+const ringOf = m => { for (let n = m; n; n = n.parent) { const r = RINGS.get(n); if (r) return r; } return null; };
+const ringable = m => m.isMesh && ![].concat(m.material).some(q => !q || q.isShaderMaterial);
+const ringTwins = new WeakMap(); // material -> which band -> its twin
+function ringDress(m, r) {
+  if (Array.isArray(m)) return m.map(q => ringDress(q, r));
+  if (!ringTwins.has(m)) ringTwins.set(m, new Map());
+  const mine = ringTwins.get(m), k = r.dial ? `${r.dial.id}|${r.side}` : `${r.at}|${r.band}|${r.side}`;
+  if (!mine.has(k)) { const t = dissolveAt(m, r); r.dial?.twins.add(t); m.addEventListener('dispose', () => { t.dispose(); r.dial?.twins.delete(t); mine.delete(k); }); mine.set(k, t); }
+  return mine.get(k);
+}
+/**
+ * `o` is there by its distance from the player: `side` 1 comes in as they near (all of it within `at - band`), -1 is the plainer copy that goes. Say so
+ * when the world is built, once `o` stands where it will: its shaders are built with the world's. Returns `o`.
+ */
+export function comesAt(o, { at, band, side = 1, dial = null }) {
+  o.updateWorldMatrix(true, true);
+  RINGS.set(o, { get at() { return dial ? dial.at : at; }, band, side, dial, box: new THREE.Box3().setFromObject(o), worn: null });
+  return o;
+}
+/**
+ * A distance that is turned while the player looks on, for what is only ready after they could have seen it (a region of Thornmere still being built): the
+ * plain copy stands whole at `SHUT`, and the change then runs out from the player to its place. Both copies are given the same dial.
+ */
+export const SHUT = -1e4;
+let dials = 0;
+export const makeDial = (band, at = SHUT) => ({ id: `dial-${++dials}`, at, band, twins: new Set() });
+export function turnDial(dial, at) { if (dial.at === at) return; dial.at = at; for (const t of dial.twins) ownNumbers(t, 'dissolve-at', { from: at - dial.band, wide: 2 * dial.band }); }
+/** Has `o` been given a ring (for checks and callers that have two kinds)? */
+export const hasRing = o => RINGS.get(o) || null;
+/** Is `o` put away for its distance alone, and will it stand there when the player is near? (Not a region that is still being laid.) */
+export const comesNear = o => { const r = RINGS.get(o); return Boolean(r && r.side > 0 && r.at > 0); };
+function wearRing(r, o, on) {
+  if (Boolean(r.worn) === on) return;
+  if (on) {
+    r.worn = []; mixed.set(o, r);
+    o.traverse(m => { if (!ringable(m) || ringOf(m) !== r || going.has(m) || m.userData.dissolve !== undefined) return; const real = m.material, t = ringDress(real, r); r.worn.push([m, real, t]); m.material = t; });
+  } else { undressRing(r); r.worn = null; mixed.delete(o); }
+}
+/** (What was given another material meanwhile keeps it.) */
+function undressRing(r) { for (const [m, real, t] of r.worn) if (m.material === t) m.material = real; }
+/** A caller may look again only once the player has gone this far (m). */
+export const SLACK = 1;
+/** Each frame, or whenever the player has moved `SLACK`: how much of `o` is there for an eye at `p`. `seen` false: a wall hides it, and it is put away whole. */
+export function standAt(o, p, seen = true) {
+  const r = RINGS.get(o), b = r.box, near = Math.hypot(Math.max(b.min.x - p.x, 0, p.x - b.max.x), Math.max(b.min.z - p.z, 0, p.z - b.max.z)),
+    far = Math.hypot(Math.max(p.x - b.min.x, b.max.x - p.x), Math.max(p.z - b.min.z, b.max.z - p.z));
+  const inside = far <= r.at - r.band - SLACK, outside = near >= r.at + r.band + SLACK, show = seen && !(r.side > 0 ? outside : inside);
+  wearRing(r, o, show && !inside && !outside);
+  if (o.visible !== show) o.visible = show;
+  return show;
+}
+/** For what walks about: where it stands now, `r` metres round (x, z). Before `standAt`. */
+export function ringAt(o, x, z, r) { const b = RINGS.get(o).box; b.min.set(x - r, b.min.y, z - r); b.max.set(x + r, b.max.y, z + r); }
+/** `o` there whole, whatever its distance. */
+export function standWhole(o) { const r = RINGS.get(o); if (r) wearRing(r, o, false); if (!o.visible) o.visible = true; }
+/** `o` whole, for a picture that shows its plain copies only (a world's `plainSquares`); returns what puts it back. */
+export function whole(o) {
+  const r = RINGS.get(o), worn = r?.worn;
+  if (!worn) return () => {};
+  undressRing(r); r.worn = null; mixed.delete(o);
+  return () => { r.worn = worn; mixed.set(o, r); for (const [m, real, t] of worn) if (m.material === real) m.material = t; };
+}
+/**
+ * For a mirror's picture, small and rippled: what is in its band is shown whole and its plainer copy not at all, so the water needs no shaders of its
+ * own for it. Returns what puts all back.
+ */
+export function undissolved() {
+  const back = [];
+  for (const [o, r] of [...mixed]) { back.push(whole(o)); if (r.side < 0 && o.visible) { o.visible = false; back.push(() => { o.visible = true; }); } }
+  return () => { for (const f of back.reverse()) f(); };
+}
+/**
+ * A square of a world's plant (`economy.js`): its full copy and its plain one take turns at `at.near`, its small parts come in at `at.mid` and `at.fine`.
+ * `reach` shortens it all on a lesser machine. A square with one copy only is always there.
+ */
+export function ringSquare(q, at, band, reach = 1) {
+  for (const set of ['near', 'far', 'mid', 'fine']) {
+    if (!q[set] || (set === 'near' && !q.far) || (set === 'far' && !q.near)) continue;
+    const shown = q[set].visible; q[set].visible = true;
+    comesAt(q[set], { at: at[set] * reach, band: band[set] * reach, side: set === 'far' ? -1 : 1 }); q[set].visible = shown;
+  }
+}
+/** Both copies of a square, and what is hidden is hidden whole. */
+export function standSquare(q, p, seen = true) {
+  for (const set of ['near', 'far', 'mid', 'fine']) { const o = q[set]; if (!o) continue; if (RINGS.has(o)) standAt(o, p, seen); else if (o.visible !== seen) o.visible = seen; }
+}
+/** Every square of `list` at its plain copy, whole, for a mirror's picture; returns what puts them back. */
+export function plainCopies(list) {
+  const back = [];
+  for (const { near, far } of list) { if (!near?.visible || !far) continue; const was = far.visible, dress = whole(far); near.visible = false; far.visible = true; back.push(() => { near.visible = true; far.visible = was; dress(); }); }
+  return () => { for (const f of back) f(); };
+}
+/** For the warm-up: dress those of `meshes` that stand in a ring, whatever they wear now; returns what undresses them, or null. */
+export function warmRinged(meshes) {
+  const mine = meshes.filter(m => ringable(m) && ringOf(m) && !ringOf(m).worn && !going.has(m));
+  if (!mine.length) return null;
+  const was = mine.map(m => m.material);
+  for (const m of mine) m.material = ringDress(m.material, ringOf(m));
+  return () => mine.forEach((m, i) => { m.material = was[i]; });
+}
+export const inRing = m => Boolean(ringOf(m));
+/** A world is being taken down: nothing of it is held here. */
+export function forgetRings(scene) { for (const [o, r] of [...mixed]) { let n = o; while (n.parent) n = n.parent; if (n === scene || n === o) wearRing(r, o, false); } }
+
 /** For the warm-up (gpu/renderer.js): dress those of `meshes` that will be faded; returns what undresses them, or null when none will. */
 export function warmDressed(meshes) {
   const mine = meshes.filter(m => m.userData.willFade && m.isMesh && !going.has(m) && m.userData.dissolve === undefined && ![].concat(m.material).some(q => !q || q.transparent));

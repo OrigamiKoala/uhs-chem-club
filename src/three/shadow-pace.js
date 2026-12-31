@@ -7,6 +7,10 @@
  * is most of the time spent at a pylon or a bench.
  */
 
+/** A caster whose shader was not ready was left out of the last map (gpu/renderer.js): the map is drawn again until none is. */
+let missed = false;
+export function shadowMissed() { missed = true; }
+
 /**
  * THE SUN DOES NOT MOVE, SO ITS SHADOWS ONLY CHANGE WHEN SOMETHING DOES.
  * Called once a frame by the world: the map is re-drawn when the shadow box
@@ -20,7 +24,8 @@
 export function paceShadow(sun, moved, { live = false, every = 3 } = {}) {
   if (!sun.castShadow) return;
   sun.userData.shadowTick = ((sun.userData.shadowTick || 0) + 1) % every;
-  sun.shadow.autoUpdate = moved || live || !sun.shadow.map || sun.userData.shadowTick === 0 || castersMoved(sun);
+  const again = missed; missed = false;
+  sun.shadow.autoUpdate = again || moved || live || !sun.shadow.map || sun.userData.shadowTick === 0 || castersMoved(sun);
 }
 
 /*

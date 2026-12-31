@@ -1,49 +1,95 @@
-/** Lanternfall: optical troubles happen live across the dark ice while a crew member stands beside each instrument. */
-import { witness } from './scenes.js';
+/** Lanternfall's opening scenes. A glacier with its lights out: what each person was doing when it went dark, and what the dark has cost them. Fields: `scene-plan.js`. */
 
-export const STYLE = 'Things fail in front of you in the dark: a crew member stands beside each flashing lamp, glowing tube, or sparking plate as it acts up.';
+export const STYLE = 'A glacier with its lights out: what each person was doing when it went dark, and what the dark has cost them.';
 
 export const SYMPTOM = { lamps: 'sputter', props: [] };
 
 export const INTROS = {
   'q1-wave': {
-    prop: { kind: 'beacons', effects: [{ kind: 'blink', part: 'heads' }] },
-    steps: witness('lanternfall-watch', null)
+    who: 'lanternfall-fitter', when: 'Last night',
+    event: { kind: 'blackout', what: 'lamps', then: [0xd8352a,0x7a4cf0] },
+    tell: [
+      'All the tower lamps went out together. Then two warning lamps started up on their own, one red and one violet.',
+      'I’m the one who climbs up there to fix it. I can’t feel two of my fingers from the last time.',
+      'I’d like to know what those lights are doing before I go up again.'
+    ]
   },
   'q2-photon': {
-    prop: { kind: 'plate', opts: { lamp: 0xd8352a }, effects: [{ kind: 'glow', part: 'lamp', max: 2.2 }, { kind: 'dark', part: 'cells' }] },
-    steps: witness('lanternfall-fitter', null, { walk: true })
+    who: 'lanternfall-keeper', when: 'Three nights ago',
+    event: { kind: 'blackout', what: 'panel', left: 0xff2a1c },
+    tell: [
+      'Everything on my board went dark except those red lamps. Three nights I’ve sat here wondering what I broke.',
+      'The supply plane couldn’t see the tower, so it turned around. It had my daughter’s inhalers on it.',
+      'There’s a solar plate right under that red light, and the light’s plenty bright.'
+    ]
   },
   'q3-lines': {
-    prop: { kind: 'tube', opts: { color: 0xf0e08a }, effects: [{ kind: 'flicker', part: 'gas' }] },
-    steps: witness('lanternfall-keeper', 'Nobody plugged that tube in before it started.', { walk: true })
+    who: 'lanternfall-lenses', when: 'Last night', deed: 'stand',
+    event: { kind: 'smash', what: 'lens', glow: 0xc8b6ff },
+    tell: [
+      'That lens took me three months. They smashed it and left this little glass tube in the snow.',
+      'I’ve got enough good glass for one more. If I seal it around the wrong tube, that one’s ruined too.'
+    ]
   },
   'q4-cloud': {
-    prop: { kind: 'prism', opts: { colorA: 0x628786, colorB: 0xcca56e, screen: true }, effects: [{ kind: 'glow', part: 'screen', max: 1.5 }, { kind: 'flicker', part: 'beams' }] },
-    steps: witness('lanternfall-lenses', 'Marks keep building up all over the target screen.', { walk: true })
+    who: 'lanternfall-pilot', when: 'Two nights ago',
+    event: { kind: 'screen', show: 'dots' },
+    tell: [
+      'I was coming in blind when the landing screen did this. I needed one mark to aim for and got dots all over.',
+      'I dropped twenty feet into the snow. My brother’s camp has no road, so if I stop flying, they stop eating.',
+      'Selwyn says that’s one electron making all those dots.'
+    ]
   },
   'q5-numbers': {
-    prop: { kind: 'prism', opts: { colorA: 0xe59b24, colorB: 0x7d8b96, screen: true }, effects: [{ kind: 'glow', part: 'beams', max: 1.6 }, { kind: 'glow', part: 'screen', max: 1.2 }] },
-    steps: witness('lanternfall-lenses', 'Each narrow beam hits its own spot on the glass.', { walk: true })
+    who: 'lanternfall-watch', when: 'During the blackout', deed: 'stand',
+    event: { kind: 'pages' },
+    tell: [
+      'Somebody went through my room, pulled out every drawer and tore up the watch sheets.',
+      'The office suspended me until they’re sorted. My family lives on that job.',
+      'They’re filed by electron, dozens to an atom, and I can’t tell one from the next.'
+    ]
   },
   'q6-filling': {
-    prop: { kind: 'colorDrums', opts: { colors: [0x628786, 0xcca56e, 0xe59b24] }, effects: [{ kind: 'glow', part: 'glows', max: 1.4 }] },
-    steps: witness('lanternfall-watch', 'The cells light up from the bottom row upward.', { walk: true })
+    who: 'lanternfall-hand', when: 'Last night',
+    event: { kind: 'blackout', what: 'rack' },
+    tell: [
+      'The heaters quit when that battery rack went flat. It got so cold the soup froze.',
+      'Two of the younger ones nearly left before dawn. I’ve been hauling coal up that hill ever since, and my back’s about done.',
+      'Bram can build new cells. First we have to know where the extra electrons go.'
+    ]
   },
   'q7-pes': {
-    prop: { kind: 'heap', opts: { color: 0x7a7a78, r: 0.6, h: 0.45 }, effects: [{ kind: 'plume', color: 0x8a8a88, rise: 0.4, spread: 0.6, opacity: 0.3, drift: 1.2 }] },
-    steps: witness('lanternfall-hand', 'That pile showed up inside the doorway after midnight.', { walk: true })
+    who: 'lanternfall-watch', when: 'Last night',
+    event: { kind: 'dust', from: 'door', color: 0x8f9296 },
+    tell: [
+      'I was outside watching the northern lights. When I came back, this was all over the floor and my watch book was wiped.',
+      'The office thinks I made it up. I can’t prove anybody was here unless I know what that stuff is.'
+    ]
   },
   'q8-trends': {
-    prop: { kind: 'plate', effects: [{ kind: 'sparks', at: 'edge' }, { kind: 'dark', part: 'cells' }] },
-    steps: witness('lanternfall-fitter', null, { snap: true })
+    who: 'lanternfall-fitter', when: 'This morning',
+    event: { kind: 'smash', what: 'solar' },
+    tell: [
+      'I was on the ladder when it cracked. I’ve still got bits of it in my coat.',
+      'The inspector thinks I was careless. One more slip and I’m off this glacier for good.',
+      'The new metal has to let its electrons go easily, or the plate’s no use up here.'
+    ]
   },
   'q9-absorb': {
-    prop: { kind: 'reactTray', opts: { liquidA: 0xd0dce2, liquidB: 0x2f6fae }, effects: [{ kind: 'colorShift', part: 'liqA', from: 0xd0dce2, to: 0x2a66b0, speed: 1.0 }, { kind: 'bubbles', at: 'centre', color: 0x9ec4e8 }] },
-    steps: witness('lanternfall-keeper', 'I just opened the coolant valve a minute ago.', { walk: true })
+    who: 'lanternfall-lenses',
+    event: { kind: 'spill', from: 'pipe', color: 0x2f7fd0, r: 2.6 },
+    tell: [
+      'That’s running straight into my polishing tank. My grandfather’s tools are sitting in there.',
+      'Bram says it’s copper that makes it blue. If there’s enough of it in there, it’ll spoil the last good glass I have.'
+    ]
   },
   'q10-wavefunctions': {
-    prop: { kind: 'prism', opts: { colorA: 0x877178, colorB: 0x628786, screen: true }, effects: [{ kind: 'flicker', part: 'screen' }, { kind: 'glow', part: 'beams', max: 1.5 }] },
-    steps: witness('lanternfall-pilot', 'Bright bands keep showing up with dark gaps between them.', { walk: true })
+    who: 'lanternfall-pilot',
+    event: { kind: 'screen', show: 'bands', colors: [0x5a78d8,0x5a78d8,0x5a78d8,0x5a78d8] },
+    tell: [
+      'I hear the tower fine, then nothing, then fine again. It does that all the way around the bend.',
+      'That’s the run to my brother. If I lose the radio out there in the snow, nobody knows where to look.',
+      'Selwyn says there are blank spots like that inside an atom too.'
+    ]
   }
 };

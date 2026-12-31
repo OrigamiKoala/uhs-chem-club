@@ -1,7 +1,6 @@
-/** Ligar: a quarry rescue in progress. The crew run to fetch you to fractured rock, melted walls, and leaking cracks. */
-import { walkUp } from './scenes.js';
+/** Ligar's opening scenes. A mine rescue: people are still behind the rock, and everyone who speaks is waiting for one of them. Fields: `scene-plan.js`. */
 
-export const STYLE = 'A rescue in progress: the crew run to fetch you and walk you straight to what the blast did.';
+export const STYLE = 'A mine rescue: people are still behind the rock, and everyone who speaks is waiting for one of them.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -13,39 +12,79 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-joins': {
-    prop: { kind: 'crystal', opts: { color: 0xaab4bc, cracked: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xd0ccc0, opacity: 0.18, rise: 0.35, spread: 0.3 }] },
-    steps: walkUp('ligar-chief', 'The blast cracked two different rock seams side by side.', { speed: 1.5 })
+    who: 'ligar-chief', when: 'Two days ago',
+    event: { kind: 'rockfall', brace: true },
+    tell: [
+      'My oldest friend is on the other side of that. So is Gus’s youngest boy.',
+      'We have to brace it before anybody digs. Half this rock comes apart in my glove, and the other half broke my pick.'
+    ]
   },
   'q2-lattice': {
-    prop: { kind: 'crystal', opts: { color: 0xd9a060, hot: true, cracked: true }, effects: [{ kind: 'glow', part: 'skin', max: 1.1 }, { kind: 'plume', at: 'crack', color: 0xf0d8c0, opacity: 0.18, rise: 0.45, spread: 0.25 }] },
-    steps: walkUp('ligar-carter', 'The far wall needs a new brace before the crew goes back in.', { speed: 1.5 })
+    who: 'ligar-surveyor', when: 'Two days ago',
+    event: { kind: 'rockfall', hot: true },
+    tell: [
+      'It was still glowing when I got here. I’d spent six months mapping that wall, and it ran like candle wax.',
+      'People have to climb past it on ropes, right next to the lift cable. Whatever we cover it with can’t melt and can’t shock them.'
+    ]
   },
   'q3-distance': {
-    prop: { kind: 'rubble', opts: { cut: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xd8c8b8, opacity: 0.22, rise: 0.4, spread: 0.25 }] },
-    steps: walkUp('ligar-surveyor', 'Come see the face behind the blast debris.', { speed: 1.5 })
+    who: 'ligar-miner', when: 'Just after the blast',
+    event: { kind: 'rockfall', of: 'cut', n: 12 },
+    tell: [
+      'I’d gone back for a washer. Maren waved me off, and ten seconds later I was the only one outside.',
+      'Look how smooth they cut it. We have to get in without shaking the roof down on everybody.',
+      'I want to know what it takes to break rock like that.'
+    ]
   },
   'q4-dots': {
-    prop: { kind: 'rubble', effects: [{ kind: 'plume', at: 'crack', color: 0xc8c4b8, rise: 0.5, opacity: 0.24, spread: 0.3 }] },
-    steps: walkUp('ligar-miner', 'Gas snuffed my lamp right beside that seam.', { speed: 1.6 })
+    who: 'ligar-medic',
+    event: { kind: 'rockfall', gas: true },
+    tell: [
+      'It’s opened up again. Two of the diggers went down coughing right there, and I’m running low on oxygen.',
+      'That’s carbon dioxide coming through. I have to pick a filter that stops it, so I need to know how it’s put together.'
+    ]
   },
   'q5-resonance': {
-    prop: { kind: 'crystal', opts: { color: 0x8fb8d0, cracked: true }, effects: [{ kind: 'sparks', at: 'crack', color: 0xe59b24 }] },
-    steps: walkUp('ligar-surveyor', 'The lab test on that dust didn’t match my sketch.', { speed: 1.5 })
+    who: 'ligar-miner',
+    event: { kind: 'gauge', jump: true, from: 0.35, to: 0.7 },
+    tell: [
+      'I read the air every hour for the people in there. Look at it, it won’t settle.',
+      'Everyone up here sees that number jump and thinks the worst. My partner’s on the other end of that pipe.',
+      'It’s picking up ozone, and even the drawing of ozone doesn’t match what we measure.'
+    ]
   },
   'q6-shape': {
-    prop: { kind: 'gasRig', opts: { frost: false }, effects: [{ kind: 'jet', at: 'jetA', dir: [0, 0.15, 1], speed: 1.4, opacity: 0.42 }, { kind: 'needle', from: 0.7, to: -0.7 }] },
-    steps: walkUp('ligar-carter', 'Both valves feed off the same cracked pipe.', { speed: 1.5 })
+    who: 'ligar-carter',
+    event: { kind: 'gauge', jets: 2, leak: true },
+    tell: [
+      'Same cracked pipe, two gases. One goes straight up and the other hangs around down here.',
+      'My boy’s breathing whatever comes through that. He’d saved up for mechanic school, and I talked him into this instead.'
+    ]
   },
   'q7-polarity': {
-    prop: { kind: 'crystal', opts: { color: 0x7098c8, cracked: false }, effects: [{ kind: 'sparks', at: 'crack', color: 0xcca56e }] },
-    steps: walkUp('ligar-guard', 'Something weird happened when we carried iron bars past the vent.', { speed: 1.5 })
+    who: 'ligar-guard', when: 'Last night',
+    event: { kind: 'short' },
+    tell: [
+      'It sparked with two baskets hanging off it. That’s right where the gas comes out.',
+      'They got past me once already. I’m not sending anybody under that cable until I know it’s safe.',
+      'Some of the gas hangs around the metal, and some of it doesn’t.'
+    ]
   },
   'q8-hybrid': {
-    prop: { kind: 'crystal', opts: { color: 0xb8a0c8, hot: true, cracked: true }, effects: [{ kind: 'glow', part: 'skin', max: 0.85 }] },
-    steps: walkUp('ligar-guard', 'We tested two rock joints along the north drift.', { speed: 1.5 })
+    who: 'ligar-surveyor', when: 'This morning',
+    event: { kind: 'stack', what: 'crates', color: 0x77736b },
+    tell: [
+      'I had samples from the west wall boxed up. The bottom crates gave out, and that was the rock I’d marked strong.',
+      'Hollis is putting people under that wall tonight because I said it was fine.',
+      'Some of it gives when you twist it. Some of it just snaps.'
+    ]
   },
   'q9-orbitals': {
-    prop: { kind: 'pipe', opts: { len: 2.0 }, effects: [{ kind: 'plume', at: 'joint', color: 0xd0d8e0, opacity: 0.18, rise: 0.4, spread: 0.25 }] },
-    steps: walkUp('ligar-medic', 'We can’t open that valve till we know what’s inside.', { speed: 1.5 })
+    who: 'ligar-medic',
+    event: { kind: 'knock' },
+    tell: [
+      'That’s them. Petra knocks on the hour, and they knock back.',
+      'It’s getting weaker. I’m pushing air down that pipe, and I can’t swear to you there’s oxygen in it.'
+    ]
   }
 };

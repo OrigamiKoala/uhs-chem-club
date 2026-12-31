@@ -16,10 +16,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NO_FOOT } from './grime.js';
-import { fadeTo, putAt, willFade } from '../dissolve.js';
+import { comesAt, standAt, hasRing, plainCopies } from '../dissolve.js';
 
-export const NEAR = 30;
-const SIZE = 40, HOLD = 3;
+/** Metres from the eye at which the full copy and the plain one are half and half, and how far either side of that they change over (dissolve.js). */
+export const NEAR = 28, BAND = 7;
+const SIZE = 40;
 const gap = (r, p) => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
 const apart = (a, b) => Math.hypot(Math.max(a.minX - b.maxX, 0, b.minX - a.maxX), Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ));
 const empty = () => ({ minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity });
@@ -82,18 +83,18 @@ export function economise(world) {
 
   // Squares nobody can come near are always plain, so they go in fours.
   for (const [k, q] of [...squares]) {
-    q.reached = walk.some(r => apart(r, q.rect) < NEAR + HOLD + 1); if (q.reached) continue; squares.delete(k);
+    q.reached = walk.some(r => apart(r, q.rect) < NEAR + BAND + 2); if (q.reached) continue; squares.delete(k);
     const wide = `far:${k.split(',').map(n => Math.floor(n / 2))}`, to = squares.get(wide); if (!to) { squares.set(wide, q); continue; }
     to.rect = { minX: Math.min(to.rect.minX, q.rect.minX), maxX: Math.max(to.rect.maxX, q.rect.maxX), minZ: Math.min(to.rect.minZ, q.rect.minZ), maxZ: Math.max(to.rect.maxZ, q.rect.maxZ) };
     for (const [kind, s] of q.kinds) { const have = to.kinds.get(kind); if (have) for (const p of s.parts) have.parts.push(p); else to.kinds.set(kind, s); }
   }
   world.squares = [...squares].map(([k, q]) => {
-    const reached = q.reached, far = new Lots(world.farCoats), e = { rect: q.rect, near: [], far: [], close: false };
+    const reached = q.reached, far = new Lots(world.farCoats), e = { rect: q.rect, near: [], far: [] };
     // What is only ever drawn plain casts its own shadow, and stands in the baked sun map.
     const lay = (lots, set, phys, walkThrough) => {
       const sub = new THREE.Group(), plain = set === 'far' && reached; sub.name = `works-${set}@${k}:${phys || 'works'}`; Object.assign(sub.userData, { noMerge: true, ...(phys ? { phys } : {}), ...(walkThrough ? { walkThrough } : {}), ...(plain ? {} : { baked: true }) });
       for (const m of lots.meshes(sub.name, world, plain, true)) { if (set === 'near' && phys === 'ambient') m.userData.phys = 'ambient'; sub.add(m); }
-      scene.add(sub); e[set].push(reached ? willFade(sub) : sub); // what has only one copy never changes
+      scene.add(sub); e[set].push(sub);
     };
     for (const s of q.kinds.values()) {
       const near = new Lots(coats);
@@ -107,9 +108,12 @@ export function economise(world) {
     if (far.map.size) lay(far, 'far', 'ambient', false);
     return e;
   });
+  world.squares.push(...world.brineSquares.map(b => ({ rect: rectOf(b.near[0]), ...b })));
+  // What has only one copy never changes.
+  const reach = world.lite ? 0.4 : world.t4 ? 1 : 0.7;
+  for (const q of world.squares) if (q.near.length && q.far.length) for (const [set, side] of [['near', 1], ['far', -1]]) for (const o of q[set]) comesAt(o, { at: NEAR * reach, band: BAND * reach, side });
   world.tiles = [...tile(world, world.terrainMesh), ...tile(world, world.hillMesh)];
   world.doors = world.plan.coverSpec().openings.map((o, i) => { const r = world.plan.rooms[i]; return { rect: r.vol.rect, floor: r.level, top: r.level + r.top + 3, at: o.at, inner: r.vol.rect.minX, lo: o.lo[1], hi: o.hi[1] }; });
-  world.squares.push(...world.brineSquares.map(b => ({ rect: rectOf(b.near[0]), close: false, ...b })));
 }
 
 /** What moves out of doors, the lamps, the far country: each shown as one or not at all. Asked when all else has been merged. */
@@ -150,14 +154,12 @@ function into(d, p) {
 }
 const show = (o, on) => { if (o.visible !== on) o.visible = on; }, all = (list, on) => { for (const o of list) show(o, on); };
 
-/** What is drawn from `p`. A square already near stays so for another three metres, so standing on the line does not flicker. */
+/** What is drawn from `p`. What a doorway opens on to is simply there. */
 export function showSquares(world, p) {
   if (!world.squares) return;
-  const reach = world.lite ? 0.4 : world.t4 ? 1 : 0.7, room = roomOf(world, p), d = room >= 0 ? world.doors[room] : null, seen = r => !d || gap(r, p) < 1 || through(d, r, p);
+  const room = roomOf(world, p), d = room >= 0 ? world.doors[room] : null, seen = r => !d || gap(r, p) < 1 || through(d, r, p);
   world.shutIn = Boolean(d);
-  for (const q of world.squares) { const s = seen(q.rect), on = !q.far.length || (q.near.length > 0 && gap(q.rect, p) < NEAR * reach + (q.close ? HOLD : 0)); 
-    // Near for plain is seen, and dissolves; what a doorway opens on to is simply there.
-    const turn = s && q.shown !== false ? fadeTo : putAt; q.close = on; q.shown = s; for (const o of q.near) turn(o, s && on); for (const o of q.far) turn(o, s && !on); }
+  for (const q of world.squares) { const s = seen(q.rect); for (const set of ['near', 'far']) for (const o of q[set]) { if (hasRing(o)) standAt(o, p, s); else show(o, s); } }
   // (the first tile carries the others)
   for (const t of world.tiles) if (!t.first) show(t.m, seen(t.rect));
   for (const e of world.outdoors) show(e.o, seen(e.rect));
@@ -166,7 +168,10 @@ export function showSquares(world, p) {
 
 /** Every square at its plain copy, for the picture lying in the pans; returns what puts them back. */
 export function plainSquares(world) {
-  const near = (world.squares || []).filter(q => q.far.length && q.near.some(o => o.visible)).map(q => [q, q.far.map(o => o.visible)]);
-  for (const [q] of near) { all(q.near, false); all(q.far, true); }
-  return () => { for (const [q, was] of near) { all(q.near, true); q.far.forEach((o, i) => { o.visible = was[i]; }); } };
+  const back = [];
+  for (const q of (world.squares || []).filter(q => q.far.length && q.near.some(o => o.visible))) {
+    back.push(plainCopies(q.far.map(far => ({ near: q.near.find(o => o.visible), far }))));
+    const near = q.near.filter(o => o.visible); all(near, false); back.push(() => all(near, true));
+  }
+  return () => { for (const f of back.reverse()) f(); };
 }

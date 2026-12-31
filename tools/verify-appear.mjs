@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+/**
+ * verify-appear.mjs — nothing in a world switches on, off or over to a sharper copy in view.
+ *
+ *   1. What is shown by distance goes through `comesAt`/`standAt` (`src/three/dissolve.js`): no line under `src/three/` sets `visible` from a distance.
+ *   2. A ring's object is switched only where none of it shows, wears its fading material while part of it lies in the band and its own outside it,
+ *      and its plain copy covers exactly what it does not.
+ *   3. Each world names its rings as it is built, so their shaders are built behind the loading plate: walked from its landing pad to every bench, it makes
+ *      no more (but for a region of Thornmere, which is built as the player nears it and warmed before it shows).
+ *   4. The sharp sun map fades by the distance from the player, inside what it always covers; the live shadow map fades out before its edge.
+ *   5. The live shadow map is drawn again when a caster was left out of it, and the baked light is waited for by the loading plate.
+ *
+ * What it looks like is measured by `tools/pop-meter.mjs`.
+ *
+ *   node tools/verify-appear.mjs [world ...]   (all of them: three at a time)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { installDomShim } from './lib/dom-shim.mjs';
+installDomShim({ tier: 'T4' });
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), fails = [];
+const ok = (is, what) => { if (!is) fails.push(what); };
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const files = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.js') ? [`${dir}/${e.name}`] : []));
+const bare = s => s.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/^[ \t]*\/\/.*$/gm, '');
+
+/* ---------------------------------------------------------------- 1. the source */
+// Each with the reason it may: a line that does not match any more is dropped from the list.
+const MAY = [
+  ['src/three/thornmere/country.js', 'FAR_HAZE', 'a whole region, where the haze has it']
+];
+const DISTANCE = /hypot\(|distanceTo(Squared|Point)?\(|\b(gap|away|far|dist|distance|d)\(/, SETS = /\.visible\s*=[^=]|\b(fadeTo|putAt)\(/;
+for (const f of files('src/three')) {
+  if (/dissolve\.js$|\/voyage|\/ship|\/npc\/|erebus/.test(f)) continue;
+  const lines = bare(read(f)).split('\n');
+  lines.forEach((line, i) => {
+    if (!SETS.test(line)) return;
+    // The distance may be worked out on the line before.
+    const text = `${(lines[i - 1] || '').slice(-220)} ${line}`, at = text.length - line.length + line.search(SETS), before = text.slice(Math.max(0, at - 220), at + 160), measured = DISTANCE.test(before) && /[^=]>|<[^/]/.test(before);
+    if (measured && !MAY.some(([g, word]) => g === f && line.includes(word))) fails.push(`${f}:${i + 1} shows something by its distance in one step; use comesAt/standAt (dissolve.js)`);
+  });
+}
+for (const [f, word] of MAY) ok(read(f).includes(word), `${f} no longer has "${word}": take it off the list in verify-appear.mjs`);
+
+/* ---------------------------------------------------------------- 2. a ring */
+const THREE = await import('three'), D = await import('../src/three/dissolve.js'), { MeshStandardNodeMaterial } = await import('three/webgpu');
+{
+  const box = (x, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(4, 4, 4), m); o.position.set(x, 0, 0); return o; };
+  const m = new MeshStandardNodeMaterial(), near = box(0, m), far = box(0, m), eye = d => new THREE.Vector3(d + 2, 0, 0);
+  D.comesAt(near, { at: 40, band: 10 }); D.comesAt(far, { at: 40, band: 10, side: -1 });
+  for (let d = 90; d > 0; d -= 0.5) {
+    D.standAt(near, eye(d)); D.standAt(far, eye(d));
+    const reach = d + Math.hypot(4, 2) + 0.2;
+    if (d < 50) ok(near.visible, `at ${d} m part of a thing that comes in from 50 m shows, and it is put away`);
+    if (reach > 30 && d < 50) ok(near.material !== m && far.visible && far.material !== m, `at ${d} m a thing in its band does not wear its fading material, or its plain copy is gone`);
+    if (d + 6 < 29) ok(near.material === m && !far.visible, `at ${d} m a thing that is all there still pays for the fade, or its plain copy is still drawn`);
+    if (d > 52) ok(!near.visible && far.visible && far.material === m, `at ${d} m a thing that has not begun to come is drawn`);
+    if (fails.length > 20) break;
+  }
+  D.standAt(near, eye(40)); D.standWhole(near); ok(near.visible && near.material === m, 'standWhole leaves a thing half there');
+  D.standAt(near, eye(40)); const back = D.undissolved(); ok(near.material === m, 'a mirror draws a thing in its fading material, which it has no shader for'); back(); ok(near.material !== m, 'a thing does not go back to its fading material after a mirror');
+  const dial = D.makeDial(10), late = box(0, m), plain = box(0, m); D.comesAt(late, { band: 10, dial }); D.comesAt(plain, { band: 10, side: -1, dial });
+  D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(!late.visible && plain.visible && plain.material === m, 'a thing whose dial is shut is drawn');
+  D.turnDial(dial, 80); D.standAt(late, eye(5)); D.standAt(plain, eye(5)); ok(late.visible && late.material === m && !plain.visible, 'a thing whose dial has gone past it is not whole');
+  // three copies a material's userData through JSON, which packs every picture in it as a PNG: up to 0.6 s in one frame.
+  const pictured = new MeshStandardNodeMaterial(); let packed = 0; pictured.userData.surfaceMaps = [{ toJSON() { packed++; return {}; } }];
+  const dressed = box(0, pictured); D.comesAt(dressed, { at: 40, band: 10 }); D.standAt(dressed, eye(40)); ok(dressed.material !== pictured && !packed, 'the fading copy of a material packs its pictures as it is made: use cloneBare (gpu/patch.js)');
+  const inner = box(0, m), outer = new THREE.Group(); outer.add(inner, box(6, m)); D.comesAt(inner, { at: 12, band: 3 }); D.comesAt(outer, { at: 40, band: 10 });
+  D.standAt(outer, eye(38)); ok(inner.material === m && outer.children[1].material !== m, 'a thing with a ring of its own is dressed for the ring round it');
+  D.standAt(outer, eye(38), false); ok(!outer.visible && outer.children[1].material === m, 'a thing hidden by a wall keeps its fading material');
+}
+
+/* What a doorway shows from inside, against every line of sight through it. */
+{
+  const { doorOf, seenThrough } = await import('../src/three/lib/doorway.js'); let seed = 5; const rnd = (a, b) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647); let hidden = 0, wrong = 0;
+  for (let i = 0; i < 4000; i++) {
+    const room = { minX: -5, maxX: 5, minZ: -4, maxZ: 4 }, side = ['minX', 'maxX', 'minZ', 'maxZ'][i % 4], lo = rnd(-3, 1), hi = lo + rnd(1, 2), d = doorOf(room, side, lo, hi), p = { x: rnd(-4.9, 4.9), z: rnd(-3.9, 3.9) };
+    const x = rnd(-40, 40), z = rnd(-40, 40), r = { minX: x, maxX: x + rnd(1, 9), minZ: z, maxZ: z + rnd(1, 9) }; let sees = false;
+    for (let a = 0; a <= 12 && !sees; a++) for (let b = 0; b <= 12; b++) { // a line to a point of `r`: does it leave by the door?
+      const q = [r.minX + (r.maxX - r.minX) * a / 12, r.minZ + (r.maxZ - r.minZ) * b / 12], v = [q[0] - p.x, q[1] - p.z], k = d.nx ? (d.x - p.x) / v[0] : (d.z - p.z) / v[1], at = d.nx ? p.z + v[1] * k : p.x + v[0] * k;
+      if (k > 0 && k < 1 && at > lo && at < hi) { sees = true; break; }
+    }
+    const says = seenThrough(p, d, r); if (sees && !says) wrong++; if (!says) hidden++;
+  }
+  ok(!wrong && hidden > 2000, `doorway.js hides ${wrong} things of 4,000 that can be seen through the door (and ${hidden} in all: over 2,000 should be)`);
+  for (const f of files('src/three')) if (/standAt\([^;]*,\s*!(this|world)\.under\)/.test(bare(read(f)))) fails.push(`${f}: things outside are all hidden while the player is under a roof, so they come back in the open doorway: ask seenThrough (lib/doorway.js)`);
+}
+
+/* ---------------------------------------------------------------- 3. the worlds */
+const WORLDS = {
+  tallow: 'TallowWorld', lanternfall: 'LanternfallWorld', ligar: 'LigarWorld', bellows: 'BellowsWorld', ember: 'EmberReachWorld', mirrowen: 'MirrowenWorld', kettle: 'KettleWorld', teeter: 'TeeterWorld',
+  verdigris: 'VerdigrisWorld', brinewire: 'BrinewireWorld', quicklight: 'QuicklightWorld', lodestone: 'LodestoneWorld', thornmere: 'ThornmereWorld', cinderhalo: 'CinderHaloWorld'
+};
+const pick = process.argv.slice(2).filter(a => !a.startsWith('-')), EYE = 1.7, said = [], all = Object.keys(WORLDS), JOBS = 3;
+if (!pick.length) await Promise.all(Array.from({ length: JOBS }, (_, j) => new Promise(done => {
+  const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...all.filter((_, i) => i % JOBS === j)], { stdio: ['ignore', 'pipe', 'pipe'] }); let out = '';
+  for (const s of [child.stdout, child.stderr]) s.on('data', d => { out += d; });
+  child.on('close', code => { if (code) fails.push(out.trim()); else said.push(out.trim().split('by distance: ')[1].replace(/\.$/, '')); done(); });
+})));
+for (const [key, cls] of Object.entries(WORLDS)) {
+  if (!pick.includes(key)) continue;
+  const mod = await import(`../src/three/${key}.js`), world = new mod[cls](null, { drawn: true }), scene = world.scene, spawn = world.data.spawn.pos;
+  if (world.country) world.country.readyRooms();
+  const ringed = () => { const s = new Set(); scene.traverse(o => { let n = o, r = false; while (n) { if (D.hasRing(n)) r = true; if (n.userData.region) return; n = n.parent; } if (r && o.isMesh) s.add(o); }); return s; };
+  const named = ringed(), crew = o => { for (let n = o; n; n = n.parent) if (n === world.crew?.group || n.name === 'crew') return true; return false; }, late = new Set();
+  let steps = 0;
+  const from = new THREE.Vector3(spawn[0], 0, spawn[2]), at = new THREE.Vector3(), stops = [...world.benchAnchors.values()].map(a => a.position);
+  for (const s of stops) {
+    const to = new THREE.Vector3(s.x ?? s[0], 0, s.z ?? s[2]), n = Math.max(1, Math.ceil(from.distanceTo(to) / 4));
+    for (let i = 1; i <= n; i++) {
+      at.lerpVectors(from, to, i / n); at.y = (world.getTerrainHeight?.(at.x, at.z) || 0) + EYE; world.update(1 / 60, at); steps++;
+      if (world.thinWorks) world.thinWorks(at);
+      if (i === n || i % 8 === 0) for (const o of ringed()) if (!named.has(o) && !crew(o)) late.add(o.name || o.parent?.name || o.type);
+    }
+    from.copy(to);
+  }
+  ok(!late.size, `${key}: ${late.size} things are only said to come by distance once the player walks, so their shaders come late: ${[...late].slice(0, 5).join(', ')}`);
+  said.push(`${key} ${named.size}`);
+  world.crew?.dispose?.();
+}
+
+/* Thornmere's areas are made ready long before they are reached, one after another, whichever is nearer as the player turns about. */
+if (!process.argv[2]) {
+  const { Country, NEAR } = await import('../src/three/thornmere/country.js'), spin = ms => { const t = performance.now(); while (performance.now() - t < ms); };
+  const make = (key, x) => ({ region: { key, built: true, x, z: 0 }, near: null, steps: null, warming: false, ready: false });
+  const run = (go, frames) => {
+    const me = { world: { t4: true, whole: true }, regions: new Map(['west', 'east'].map((k, i) => [k, make(k, i ? NEAR + 30 : -NEAR - 30)])), away: s => Math.hypot(me.x - s.region.x), x: 0, most: 0,
+      * lay(s) { for (let i = 0; i < 12; i++) { spin(1); s.near = {}; yield; } s.ready = true; s.warming = true; s.warm = 6; } };
+    for (let f = 0; f < frames; f++) {
+      me.x = go(f); Country.prototype.build.call(me);
+      const all = [...me.regions.values()]; me.most = Math.max(me.most, all.filter(s => s.steps || s.warming).length);
+      for (const s of all) if (s.warming && !--s.warm) s.warming = false;
+    }
+    return me;
+  };
+  const about = run(f => (f < 2 ? 5 : -5), 80);
+  ok([...about.regions.values()].every(s => s.ready), `Thornmere: an area begun is never finished once another is nearer: ${[...about.regions.values()].filter(s => !s.ready).map(s => s.region.key)}`);
+  ok(about.most === 1, 'Thornmere: two far areas are made ready at once');
+  const dash = run(f => (f < 2 ? 5 : -NEAR), 20);
+  ok(dash.regions.get('west').ready, 'Thornmere: the area the player is walking into waits for a far one');
+}
+
+/* ---------------------------------------------------------------- 4, 5. the shadows, and the light that is fetched */
+{
+  const R = bare(read('src/three/bake/runtime.js')), num = n => Number(R.match(new RegExp(`const ${n} = ([\\d.]+);`))?.[1]);
+  ok(/sub\(NR\.eye\)/.test(R) && !/NR\.centre/.test(R) && /NR\.radius\.sub\(NEAR_STEP\)/.test(R), 'the sharp sun map must fade by the distance from the player, NEAR_STEP inside its edge: by its own middle, every redraw sharpens shadows in one frame');
+  const follow = R.slice(R.indexOf('bake.follow = (pos')); ok(follow.indexOf('NR.eye.value.set') > 0 && follow.indexOf('NR.eye.value.set') < follow.indexOf('return;'), 'the sharp sun map must be told where the player is on every frame, not only when it is redrawn');
+  ok(90 - num('NEAR_STEP') - num('NEAR_FADE') >= 40, `the sharp sun map is whole to only ${90 - num('NEAR_STEP') - num('NEAR_FADE')} m from the player`);
+  ok(/shadow\.filterNode = softEdged/.test(R), 'the live shadow map must fade out before the edge of its box');
+  ok((R.match(/expect\(/g) || []).length >= 4, 'the loading plate must wait for the baked light (arrivals.js `expect`)');
+  const P = await import('../src/three/shadow-pace.js'), sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.map = {}; const scene = new THREE.Scene(); scene.add(sun);
+  const again = () => { P.paceShadow(sun, false, { every: 1000 }); return sun.shadow.autoUpdate; }; again(); again(); ok(!again(), 'a shadow map with nothing new in it is drawn again');
+  P.shadowMissed(); ok(again() && !again(), 'a shadow map a caster was left out of is not drawn again on the next frame, once');
+  ok(/shadowMissed\(\)/.test(bare(read('src/three/gpu/renderer.js'))), 'gpu/renderer.js must say when it left a caster out of a shadow map');
+}
+
+if (fails.length) { console.error(`verify-appear: ${fails.length} problem(s)\n  ${fails.join('\n  ')}`); process.exit(1); }
+console.log(`Nothing switches on in view: no distance switches in the source; things that come in by distance: ${said.join(', ')}.`);
+process.exit(0);

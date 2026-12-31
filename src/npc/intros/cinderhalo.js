@@ -1,7 +1,6 @@
-/** Cinder Halo: the old station where the Fifth Guild works. Warm lead-lined casks sit in freezing dust while crew lead you with counters. */
-import { cloaked, walkUp } from './scenes.js';
+/** Cinder Halo's opening scenes. An old reactor somebody kept alive to stay warm: heat with no fire, and the traces of the people who needed it. Fields: `scene-plan.js`. */
 
-export const STYLE = 'Inside the Fifth\'s base: hooded figures slip past warm casks while monitors lead you up with clicking radiation counters.';
+export const STYLE = 'An old reactor somebody kept alive to stay warm: heat with no fire, and the traces of the people who needed it.';
 
 export const SYMPTOM = {
   lamps: null,
@@ -13,27 +12,53 @@ export const SYMPTOM = {
 
 export const INTROS = {
   'q1-still-warm': {
-    prop: { kind: 'drums', opts: { n: 4, color: 0x4d5b4a, band: 0xc9a23a, warm: true }, effects: [{ kind: 'glow', part: 'skins', max: 0.45 }, { kind: 'plume', at: 'top', color: 0xffffff, opacity: 0.12, rise: 0.55, spread: 0.6 }] },
-    steps: cloaked('cinderhalo-monitor', 'A worker just stepped back from that warm rack.', null)
+    who: 'cinderhalo-ranger', when: 'Before dawn',
+    event: { kind: 'glow', n: 3, melt: true, steam: 0.35 },
+    tell: [
+      'There were boot prints in the melted part. Little ones, about as long as my hand.',
+      'There’s no fire there. Some kid slept up against those because they were warm.',
+      'I have to move those families back, and they’ll ask me why.'
+    ]
   },
   'q2-what-comes-off': {
-    prop: { kind: 'monitor', effects: [{ kind: 'needle', from: 0.8, to: -0.6 }, { kind: 'flicker', part: 'lamp' }] },
-    steps: walkUp('cinderhalo-monitor', 'Come check my counter beside the sealed rack.')
+    who: 'cinderhalo-monitor',
+    event: { kind: 'gauge', counter: 0xe59b24, from: 0.1, to: 0.85 },
+    tell: [
+      'Nothing’s open. That’s coming straight through the side of a sealed drum.',
+      'Two badges came off coats from the old camp, and they both read bad. My uncle got sick that way, and nobody told him why.'
+    ]
   },
   'q3-equations': {
-    prop: { kind: 'heap', opts: { color: 0x3a3634, specks: 0x9a9aa0, r: 1.0, h: 0.7 }, effects: [{ kind: 'plume', color: 0xb0a8a0, opacity: 0.16, rise: 0.35, spread: 0.4 }] },
-    steps: cloaked('cinderhalo-ranger', 'Someone was sifting through the dust behind the casks.', null)
+    who: 'cinderhalo-veteran', when: 'This morning',
+    event: { kind: 'dust', from: 'cask', color: 0x8d9088 },
+    tell: [
+      'I ran this place for years, and I know what went into those casks. There’s metal in that dust we never put in.',
+      'Somebody’s been working it out on paper next to it. I trained a lot of kids in here, and I think I know the handwriting.'
+    ]
   },
   'q4-stability': {
-    prop: { kind: 'shieldCask', effects: [{ kind: 'glow', part: 'skin', max: 0.8 }, { kind: 'plume', at: 'top', color: 0xf0ece0, opacity: 0.14, rise: 0.5, spread: 0.4 }] },
-    steps: walkUp('cinderhalo-veteran', 'Some samples in this vault cooled long ago while others stay hot.')
+    who: 'cinderhalo-fire',
+    event: { kind: 'glow', n: 3, mixed: true, steam: 0.5 },
+    tell: [
+      'Same shelf, same winter. One’s stone cold, and that one’s boiling the water off my hose.',
+      'I’ve been at this two days. My girls wrote to say don’t stand too close, and I haven’t had a hand free to answer.'
+    ]
   },
   'q5-half-gone': {
-    prop: { kind: 'jars', opts: { colors: [0x8c8a72, 0x5d8db0, 0xb8b29a] }, effects: [{ kind: 'plume', at: 'top', color: 0xd8e0d8, opacity: 0.14, rise: 0.3, spread: 0.3 }] },
-    steps: walkUp('cinderhalo-ranger', 'We brought these sample vials back from the closed camp.')
+    who: 'cinderhalo-envoy', when: 'Some winters ago',
+    event: { kind: 'camp' },
+    tell: [
+      'They left in the middle of a meal. I found a cup with a name scratched in it.',
+      'The Guilds told me nobody was ever out here. If I report this it could end my job, so I need proof.',
+      'There isn’t a date on anything.'
+    ]
   },
   'q6-shortfall': {
-    prop: { kind: 'shieldCask', effects: [{ kind: 'glow', part: 'skin', max: 1.15 }, { kind: 'plume', at: 'top', color: 0xffffff, opacity: 0.2, rise: 0.8, spread: 0.45 }] },
-    steps: cloaked('cinderhalo-veteran', 'Someone hurried away from the main vault door.', null)
+    who: 'cinderhalo-engineer',
+    event: { kind: 'glow', core: true, steam: 0.6, color: 0x7fb4ff },
+    tell: [
+      'No pipe going in, no coal, nothing. It’s been heating that lake for years.',
+      'If I get one rod wrong, this ridge goes under poison fog. My mom ran places like this, and she’d tell me to quit guessing.'
+    ]
   }
 };

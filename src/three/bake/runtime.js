@@ -39,10 +39,12 @@ import { loadImageTexture } from '../materials/image-texture.js';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, uniform, renderGroup, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
-  screenCoordinate, fract, cos, sin
+  screenCoordinate, fract, cos, sin, PCFShadowFilter
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { comesNear } from '../dissolve.js';
+import { expect } from '../arrivals.js';
 import { noteHitchCause } from '../hitch-log.js';
 import { staticMeshes, fixedCasters, isGround, BAKE_SQUARE } from './static-set.js';
 import {
@@ -120,7 +122,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     matrix: uniform(new THREE.Matrix4()).setGroup(renderGroup),
     on: uniform(0).setGroup(renderGroup),
     texel: uniform(0.1).setGroup(renderGroup),
-    centre: uniform(new THREE.Vector2()).setGroup(renderGroup),
+    eye: uniform(new THREE.Vector2()).setGroup(renderGroup),
     radius: uniform(0).setGroup(renderGroup)
   };
   const nearRt = depthTarget(renderer, mapSize);
@@ -159,6 +161,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     return clamp(b.sub(max(inset(P.origin, P.size), 0.0)).div(8.0).add(0.5), 0.0, 1.0).mul(select(b.greaterThan(0.0), float(1.0), float(0.0))).mul(B.on);
   };
 
+  if (sun.shadow) sun.shadow.filterNode = softEdged;
   // Shadow maps run only where the renderer has them on (desktop T4); elsewhere only the ground lightmap applies.
   const casters = sun.castShadow && renderer.shadowMap?.enabled ? [...statics.filter(o => o.castShadow), ...fixedCasters(scene)] : [];
   let drawn = check;
@@ -181,7 +184,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // hardware PCF where the device has compare filtering, so an edge is a ramp, not a staircase of texels), lifted
   // off its surface by two texels so a face never shadows itself (the taps and the filter reach 2 texels out).
   // Near the player the near map is read (texels of 4-8 cm); further out, the whole-square map (15-20 cm); the two
-  // blend over the near disc's outer 10 m so there is no seam.
+  // blend over the NEAR_FADE metres before the shortest reach the near disc ever has round the player.
   //
   // SOFT, AND STILL UNDER TRAA. The four outer taps sit on a circle (`spread` texels) turned by a different angle
   // at every pixel and every frame (interleaved gradient noise). With TRAA on, the frames average to a smooth
@@ -215,8 +218,9 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     const far = mapVisibility(depthNode, U.matrix, U.texel, 1.0, 1);
     const near = mapVisibility(nearDepthNode, NR.matrix, NR.texel, 1.25, 4);
     const farV = select(U.on.greaterThan(0.5).and(far.inside), far.v, float(1.0));
-    const dist = positionWorld.xz.sub(NR.centre).length();
-    const w = clamp(NR.radius.sub(dist).div(NEAR_FADE), 0.0, 1.0).mul(NR.on).mul(select(near.inside, float(1.0), float(0.0)));
+    // By the distance from the player and not from where the map was drawn: a redraw, which moves it on by NEAR_STEP, then changes nothing in view.
+    const dist = positionWorld.xz.sub(NR.eye).length();
+    const w = clamp(NR.radius.sub(NEAR_STEP).sub(dist).div(NEAR_FADE), 0.0, 1.0).mul(NR.on).mul(select(near.inside, float(1.0), float(0.0)));
     return mix(farV, near.v, w);
   })();
 
@@ -359,7 +363,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   if (drawn && nearRt && frame0) {
     const shadowCam = sun.shadow?.camera;
     const liveHalf = shadowCam ? Math.max(shadowCam.right - shadowCam.left, shadowCam.top - shadowCam.bottom) / 2 : 50;
-    const near = nearFrame(frame0, Math.min(90, Math.max(48, liveHalf + NEAR_STEP)), mapSize);
+    const near = nearFrame(frame0, Math.min(90, Math.max(48, liveHalf + NEAR_STEP + 10)), mapSize);
     const casterSet = new Set(casters);
     NR.radius.value = near.radius;
     NR.texel.value = near.texel;
@@ -372,13 +376,13 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       warmRaf = null;
     };
     bake.follow = (pos, { quiet = false } = {}) => {
+      if (pos) NR.eye.value.set(pos.x, pos.z);
       if (!pos || (at && Math.hypot(pos.x - at.x, pos.z - at.z) < NEAR_STEP)) return;
       cancelWarm();
       try {
         if (!quiet) noteHitchCause('near sun map redraw');
         drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR, paged);
         at = { x: pos.x, z: pos.z };
-        NR.centre.value.set(pos.x, pos.z);
         NR.on.value = 1;
         bake.nearDraws++;
       } catch (e) {
@@ -419,39 +423,43 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     }, reject, { flipY: false });
   });
   if (B) {
+    const PAGE_FADE = 1.5; // seconds
     const pages = new Map(); let shown = null, wanted = null;
     const fetchPage = k => {
       const dir = `${import.meta.env?.BASE_URL || '/'}lightmaps/${k}/`;
       const page = { ready: null };
       pages.set(k, page);
-      fetch(dir + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${k}`)))).then(async man => {
+      page.came = expect(fetch(dir + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${k}`)))).then(async man => {
         if (hasProbes && (man.probes?.version !== PROBE_VERSION || man.probes.n !== PROBE_N || man.probes.layers !== PROBE_LAYERS)) throw new Error('no probe grid of this layout');
         const [ground, probes] = await Promise.all([loadData('ground.webp', dir), hasProbes ? loadData(man.probes.file, dir) : null]);
         page.ready = { man, ground, probes };
-      }).catch(e => console.warn(`baked light for ${k} not loaded; that part keeps live lighting:`, e?.message || e));
+      }).catch(e => console.warn(`baked light for ${k} not loaded; that part keeps live lighting:`, e?.message || e)), `baked light of ${k}`);
       return page;
     };
-    /** Each frame: the part whose page should be read (null: none). One page goes out before the next comes in. */
+    /** Ask for a part's page before the part is shown; resolves when it is here (or is not coming). */
+    bake.fetchPage = k => (pages.get(k) || fetchPage(k)).came;
+    /** Each frame: the part whose page should be read (null: none). One page goes out before the next comes in. False while it is on its way. */
     bake.page = (k, dt) => {
       wanted = k;
       if (k && !pages.has(k)) fetchPage(k);
       if (shown !== wanted) {
-        B.on.value = Math.max(0, B.on.value - dt / 0.5);
+        B.on.value = Math.max(0, B.on.value - dt / PAGE_FADE);
         const next = wanted ? pages.get(wanted).ready : null;
-        if (B.on.value > 0 || (wanted && !next)) return;
+        if (B.on.value > 0 || (wanted && !next)) return false;
         shown = wanted;
-        if (!next) return;
+        if (!next) return true;
         const q = next.man.square, pm = next.man.probes;
         B.P.origin.value.set(q.minX, q.minZ); B.P.size.value.set(q.maxX - q.minX, q.maxZ - q.minZ);
         B.lmTexture.value = next.ground;
         if (next.probes) { B.P.hMin.value = pm.hMin; B.P.hRange.value = pm.hMax - pm.hMin; B.P.tiltCap.value = pm.tiltCap ?? -1; B.probeTexture.value = next.probes; B.P.on.value = 1; }
-      } else if (shown && B.on.value < 1) B.on.value = Math.min(1, B.on.value + dt / 0.5);
+      } else if (shown && B.on.value < 1) B.on.value = Math.min(1, B.on.value + dt / PAGE_FADE);
+      return shown === wanted && (!shown || B.on.value === 1);
     };
   }
   if (groundMeshes.length || hasProbes) {
-    const manifest = fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))));
+    const manifest = expect(fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`)))), `baked light of ${key}`);
     if (groundMeshes.length) {
-      manifest
+      expect(manifest
         .then(man => loadData('ground.webp').then(t => ({ t, man })))
         .then(({ t, man }) => {
           const sqm = man.square || S;
@@ -461,10 +469,10 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
           bake.lightmap = t;
           bake.manifest = man;
         })
-        .catch(e => console.warn(`ground lightmap for ${key} not loaded; the ground keeps live lighting:`, e?.message || e));
+        .catch(e => console.warn(`ground lightmap for ${key} not loaded; the ground keeps live lighting:`, e?.message || e)), `ground light of ${key}`);
     }
     if (hasProbes) {
-      manifest
+      expect(manifest
         .then(man => {
           const pm = man.probes;
           if (!pm || pm.version !== PROBE_VERSION || pm.n !== PROBE_N || pm.layers !== PROBE_LAYERS) throw new Error('no probe grid of this layout');
@@ -481,7 +489,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
           P.on.value = 1;
           bake.probes = t;
         })
-        .catch(e => console.warn(`probe grid for ${key} not loaded; the scenery keeps live lighting:`, e?.message || e));
+        .catch(e => console.warn(`probe grid for ${key} not loaded; the scenery keeps live lighting:`, e?.message || e)), `probes of ${key}`);
     }
   }
   world.bake = bake;
@@ -490,9 +498,19 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   return bake;
 }
 
+/**
+ * The live map's box follows the player, and a shadow used to begin where the box did: a bench's came on whole as the player walked up. It now eases
+ * in over the box's outer `EDGE` (a share of its width: 14 m of 120).
+ */
+const EDGE = 0.12;
+const softEdged = inputs => {
+  const c = inputs.shadowCoord, edge = min(min(c.x, c.x.oneMinus()), min(c.y, c.y.oneMinus()));
+  return mix(float(1.0), PCFShadowFilter(inputs), clamp(edge.div(EDGE), 0.0, 1.0));
+};
+
 /** How far the player walks before the near map is redrawn, and how wide its edge blends into the far map (m). */
-const NEAR_STEP = 28;
-const NEAR_FADE = 10;
+const NEAR_STEP = 20;
+const NEAR_FADE = 24;
 const _eye = new THREE.Vector3();
 
 /**
@@ -533,6 +551,8 @@ function drawDepth(renderer, scene, casters, rt, cam) {
   const hidden = [];
   // A square put away for its plain copy still stands between the sun and the ground.
   const woken = new Set(); for (const o of keep) if (o.userData.baked && o.parent && !o.parent.visible) woken.add(o.parent);
+  // What is drawn by distance (dissolve.js) casts whether it is drawn or not: its shadow is there before the player is near enough to see it come.
+  for (const o of keep) for (let n = o; n; n = n.parent) if (!n.visible && comesNear(n)) woken.add(n);
   for (const g of woken) g.visible = true;
   scene.traverse(o => {
     if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }

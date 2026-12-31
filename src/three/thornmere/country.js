@@ -3,15 +3,15 @@
  * regions, which come and go with the player. What there is and where it stands is `map-plan.js`; this is when it is there.
  *
  * COMING AND GOING. A region is far more than a frame can build. While the player is far it is an outline over a coarse foot of ground.
- * Inside `NEAR` metres of its middle (less than the way to the next region's) it is built by a generator, `BUDGET` ms a frame, each part shown as
- * it is finished; where two stand at once the nearer has the lamps and the masks that keep the sun out of rooms (`lightUp`). Beyond `DROP` metres
+ * Inside `NEAR` metres of its middle (on a computer `EARLY`) it is built by a generator, `BUDGET` ms a frame, and stands
+ * behind its outline until it is whole (`reveal`); where two stand at once the nearer has the lamps and the masks that keep the sun out of rooms (`lightUp`). Beyond `DROP` metres
  * it is taken down and everything it made is freed. Someone set down inside a region (a bench opened from the list) has it built at once
  * (`settle`).
  *
  * WHAT STOPS A BODY out here is asked, not listed: `blocks(x, z, r)` is true over the tar, in a stream, at a shut gate, against anything
  * beside a track, and against what a built region holds. The swamp's own colliders are untouched.
  *
- * FAR THINGS ARE NOT DRAWN. A room of the swamp is swapped for its stand-in beyond `FAR_ROOM`, what stands along a track is left out beyond
+ * FAR THINGS ARE NOT DRAWN, and all of it comes and goes over a band of distance (`dissolve.js`). A room of the swamp gives way to its stand-in beyond `FAR_ROOM`, what stands along a track is left out beyond
  * `FAR_PROP`, and a region beyond `FAR_HAZE`. The tar works round the rooms stands whole while the player is anywhere in the swamp, its small
  * parts only near them; from beyond `FAR_SWAMP` it is one low shape (`outlines.js`).
  */
@@ -25,7 +25,7 @@ import { groundSteps, buildGround, finishNow } from './terrain.js';
 import { buildTrackside, signMaterial } from './trackside.js';
 import { LAMPS_UP } from './atmosphere.js';
 import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.js';
-import { Shop, drawLots, mergeSteps } from './region-kit.js';
+import { Shop, drawLots, lotsFrom, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
 import { buildGrove } from './regions/grove.js';
 import { buildPools } from './regions/pools.js';
@@ -33,24 +33,38 @@ import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
 import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
-import { fadeTo, willFade } from '../dissolve.js';
+import { comesAt, standAt, standWhole, hasRing, makeDial, turnDial, forgetRings, SHUT, SLACK } from '../dissolve.js';
 
 export const NEAR = 140;
-/** ... it takes its outline's place from here in: early enough that it has long been built, far enough that the change is a shade in the haze. */
-const SHOW = 122;
-export const DROP = 205;
+/**
+ * On a computer it is begun from here: from anywhere in the swamp, nearest first and one at a time, so it has long been ready when the player reaches it.
+ * Its shaders alone take several seconds, and an ATV covers the way from `NEAR` in three.
+ */
+const EARLY = 200;
+/**
+ * ... it takes its outline's place while the player comes from the first to the second of these distances from its edge: the change runs over it from
+ * the near side to the far one, `BAND` metres either side of its front (dissolve.js), and back again as they leave. A region that is only finished when
+ * they are already nearer catches up at `CATCH_UP` metres a second.
+ */
+const SHOW = [58, 20];
+const BAND = 24;
+const CATCH_UP = 45;
+export const DROP = 215;
 /** Milliseconds a frame a region may take while it is being laid. */
 const BUDGET = 3.5;
-const FAR_PROP = 118;
+const FAR_PROP = 110, PROP_BAND = 12;
 /** A pole over a track, or the vehicle: gone from sight well before that. */
 const FAR_SMALL = 80;
 const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
-const NEAR_CASE = 34;
-const FAR_SWAMP = 122;
+const NEAR_CASE = 38, NEAR_LAMP = 50, CASE_BAND = 9;
+/** The swamp gives way to its outline between these distances from its middle. */
+const FAR_SWAMP = [98, 122];
+/** The longest a finished region waits for its baked light (ms). */
+const LIGHT_WAIT = 6000;
 /** A room of the swamp, and a whole region in the haze. */
-const FAR_ROOM = 80;
+const FAR_ROOM = 76, ROOM_BAND = 9;
 const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
@@ -124,7 +138,9 @@ export class Country {
       world.scene.add(far);
       // A region's own trees belong to the forest, which draws near and far ones itself: they stand always.
       if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: t.y ?? Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
-      this.regions.set(region.id, { region, far, farGround: ground, farBody: body, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
+      const dial = makeDial(BAND);
+      for (const o of [ground, body]) comesAt(o, { band: BAND, side: -1, dial });
+      this.regions.set(region.id, { region, far, farGround: ground, farBody: body, dial, box: null, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
     }
     if (world.vista) for (const o of [...world.vista.children]) if (o.isMesh && !o.userData.noMerge) always.add(o);
     always.userData.noMerge = false;
@@ -133,14 +149,13 @@ export class Country {
     world.scene.add(always);
     // Each room of the swamp has a stand-in for when it is far off, and the swamp's ground a coarser one for when all of it is.
     this.roomFar = buildSwampOutlines(world.ctx);
-    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; r.o.visible = false; world.scene.add(willFade(r.o)); }
+    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; world.scene.add(r.o); comesAt(r.o, { at: FAR_ROOM, band: ROOM_BAND, side: -1 }); r.o.visible = false; }
     this.worksFar = buildWorksOutline(world.ctx);
-    this.worksFar.visible = false;
     world.scene.add(this.worksFar);
     this.swampFar = this.groundMesh(world.own(buildGround('swamp', { step: 3 })), 'far-ground-swamp');
-    this.swampFar.visible = false;
     world.scene.add(this.swampFar);
-    this.swampIsFar = false;
+    this.swampDial = makeDial(BAND, 1e4);
+    for (const o of [this.worksFar, this.swampFar]) { comesAt(o, { band: BAND, side: -1, dial: this.swampDial }); o.visible = false; }
     this.blocks = this.blocks.bind(this);
   }
 
@@ -255,6 +270,7 @@ export class Country {
       const at = host.group.getWorldPosition(new THREE.Vector3());
       w.registerBenchAnchor(site, { position: at, rotation: host.group.rotation }, host.bench, host.benchLocal);
       if (w.siteDone?.get(site.questId)) w.setSiteComplete(site.questId, true);
+      if (!raw) this.ringBench(site.questId);
     }
     w._aimTargets = null;
     if (!this.lit || this.away(s) < this.away(this.lit)) this.lightUp(s);
@@ -269,8 +285,13 @@ export class Country {
     const shown = near.visible; near.visible = true; near.userData.walkThrough = false;
     s.grid = buildWalkGrid(near, groundHeight, box, { terrain: s.ground, budgetMs: 3 });
     near.visible = shown; near.userData.walkThrough = true;
-    // Its shaders are built and its textures sent before any of it is drawn (`reveal` waits), so it never stands half made.
-    if (w.warmPart && !raw) { s.warming = true; w.warmPart(near, Boolean(this.instant)).finally(() => { if (s.near === near) s.warming = false; }); }
+    if (!raw) { comesAt(near, { band: BAND, dial: s.dial }); s.box = new THREE.Box3().setFromObject(near).expandByObject(s.far); for (const d of s.details) comesAt(d.o, { at: d.far, band: d.far * 0.22 }); for (const o of near.userData.lotted || []) drawLots(o, AT.set(region.x, 0, region.z), false); near.traverse(o => { if (o.userData.lots) o.visible = true; }); }
+    // Its shaders are built, its textures sent and its baked light fetched before any of it is drawn (`reveal` waits), so it never stands half made.
+    if (w.warmPart && !raw) {
+      s.warming = true;
+      const light = Promise.race([w.bake?.fetchPage?.(`thornmere-${region.key}`), new Promise(go => setTimeout(go, LIGHT_WAIT))]);
+      Promise.all([w.warmPart(near, Boolean(this.instant), this.away(s) > NEAR), light]).finally(() => { if (s.near === near) s.warming = false; });
+    }
   }
 
   /** The bench's own parts, merged as the swamp's are (`bakeStatics`): the cased instrument apart, because it hides. */
@@ -355,10 +376,11 @@ export class Country {
     if (this.lit === s) this.lightUp(null);
     s.near.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
     s.near.removeFromParent();
+    forgetRings(s.near);
     s.shop.dispose();
-    s.farGround.visible = s.farBody.visible = true; if (w.forest) w.forest.stale = true;
+    turnDial(s.dial, SHUT); standWhole(s.farGround); standWhole(s.farBody); if (w.forest) w.forest.stale = true;
     w.cover.set(w.swampCover);
-    Object.assign(s, { near: null, shop: null, grid: null, solids: null, hosts: [], animate: null, ground: null, ready: false, warming: false, waiting: null, shown: false });
+    Object.assign(s, { near: null, shop: null, grid: null, solids: null, hosts: [], animate: null, ground: null, ready: false, warming: false, waiting: null, sent: null, shown: false, box: null });
   }
 
   /** Build whatever region (x, z) lies in or near, now, to the end. */
@@ -376,24 +398,49 @@ export class Country {
     const here = [...this.regions.values()].filter(s => s.ready).sort((a, b) => this.away(a) - this.away(b))[0];
     if (here && here !== this.lit) this.lightUp(here);
     this.instant = false;
+    // Its baked light is there with it, not faded in after.
+    this.lightNow = true;
   }
 
   /**
-   * A finished region and its outline take turns. What is new to the graphics card comes on a few meshes a frame, behind the outline, and
-   * only then does the outline go, so no one frame has the whole region to take in.
+   * A finished region and its outline take turns. What is new to the graphics card is drawn once far under the map first, a few meshes a frame, so no
+   * one frame has the whole region to take in; then the change runs over it by how near the player is (`SHOW`). `now`: whole at once, for the checks.
    */
-  reveal(s, now = false) {
-    if (!now && !(s.ready && (this.instant || s.grid?.ready && !s.warming))) return;
-    const d = now ? 0 : Math.hypot(this.eyeX - s.region.x, this.eyeZ - s.region.z), show = now || d < (s.near.visible ? SHOW + 6 : SHOW);
-    if (show && !s.shown) {
-      if (!s.waiting) { s.waiting = []; s.near.traverse(o => { if (o.isMesh && o.visible) s.waiting.push(o); }); for (const o of s.waiting) o.visible = false; s.near.visible = true; }
-      for (const o of s.waiting.splice(0, now || this.instant ? Infinity : 4)) o.visible = true;
-      if (s.waiting.length) return;
-      s.shown = true;
-    } else if (show === s.near.visible) return;
-    s.near.visible = show;
-    if (show && this.instant) this.world.bake?.redraw?.();
-    s.farGround.visible = s.farBody.visible = !show; if (this.world.forest) this.world.forest.stale = true;
+  reveal(s, now = false, dt = 0) {
+    const { near, dial, box } = s, forest = this.world.forest;
+    if (now) { near.visible = s.shown = true; s.farGround.visible = s.farBody.visible = false; if (forest) forest.stale = true; return; }
+    if (!(s.ready && (this.instant || s.grid?.ready && !s.warming))) return;
+    if (!s.shown) {
+      if (!s.waiting) { s.waiting = []; near.traverse(o => { if (o.isMesh && o.visible) s.waiting.push(o); }); s.all = [...s.waiting]; if (!this.instant) { for (const o of s.all) o.visible = false; near.position.y = -900; near.visible = true; } }
+      for (const o of s.sent || []) { o.visible = false; o.frustumCulled = true; }
+      s.sent = this.instant ? [] : s.waiting.splice(0, 4);
+      for (const o of s.sent) { o.visible = true; o.frustumCulled = false; }
+      if (s.sent.length) return;
+      for (const o of s.all) o.visible = true;
+      near.position.y = 0; near.updateMatrixWorld(true);
+      s.all = s.waiting = s.sent = null; s.shown = true;
+    }
+    const x = this.eyeX, z = this.eyeZ, was = near.visible, eye = AT.set(x, 0, z);
+    const gap = Math.hypot(Math.max(box.min.x - x, 0, x - box.max.x), Math.max(box.min.z - z, 0, z - box.max.z)), reach = Math.hypot(Math.max(x - box.min.x, box.max.x - x), Math.max(z - box.min.z, box.max.z - z));
+    const from = gap - BAND - 2, k = Math.max(0, Math.min(1, (SHOW[0] - gap) / (SHOW[0] - SHOW[1]))), to = from + (reach + BAND + 2 - from) * k, at = Math.max(dial.at, from);
+    turnDial(dial, this.instant ? to : at + Math.max(-CATCH_UP * dt, Math.min(CATCH_UP * dt, to - at)));
+    standAt(near, eye); standAt(s.farGround, eye); standAt(s.farBody, eye);
+    if (near.visible === was && !this.instant) return;
+    // Its shadows are in the sun's near map from the moment it begins to show (bake/runtime.js).
+    if (near.visible) this.world.bake?.redraw?.();
+    if (forest) forest.stale = true;
+  }
+  /** Does a region stand whole as far off as `d` metres? What has a reach of its own in it waits for that. */
+  wholeTo(s, d) { return s.shown && s.dial.at - BAND >= d; }
+
+  /** The swamp and its outline, the same way. */
+  turnSwamp(eye) {
+    const w = this.world, d = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)), hulls = w.worksDrawn?.hulls || [];
+    if (!this.swampBox) { this.swampBox = new THREE.Box3().setFromObject(w.terrainMesh); for (const o of [this.worksFar, ...hulls]) this.swampBox.expandByObject(o); }
+    const b = this.swampBox, gap = Math.hypot(Math.max(b.min.x - eye.x, 0, eye.x - b.max.x), Math.max(b.min.z - eye.z, 0, eye.z - b.max.z)), reach = Math.hypot(Math.max(eye.x - b.min.x, b.max.x - eye.x), Math.max(eye.z - b.min.z, b.max.z - eye.z));
+    const from = gap - BAND - 2, k = Math.max(0, Math.min(1, (FAR_SWAMP[1] - d) / (FAR_SWAMP[1] - FAR_SWAMP[0])));
+    turnDial(this.swampDial, from + (reach + BAND + 2 - from) * k);
+    for (const o of [w.terrainMesh, this.swampFar, ...(w.worksDrawn ? [this.worksFar, ...hulls] : [])]) { if (!hasRing(o)) comesAt(o, { band: BAND, dial: this.swampDial }); standAt(o, eye); }
   }
 
   /* ---------------------------------------------------------------- each frame */
@@ -413,74 +460,74 @@ export class Country {
     this.eyeX = eye.x; this.eyeZ = eye.z;
     for (const s of this.regions.values()) {
       if (!s.region.built) continue;
-      this.reveal(s);
-      const d = Math.hypot(eye.x - s.region.x, eye.z - s.region.z);
-      if (!s.near && !s.steps && d < NEAR) s.steps = this.lay(s);
-      else if ((s.near || s.steps) && d > DROP) this.drop(s);
-      if (s.steps) {
-        const end = performance.now() + BUDGET;
-        do { if (s.steps.next().done) { s.steps = null; break; } } while (performance.now() < end);
-      }
+      if (s.near) this.reveal(s, false, dt);
+      if ((s.near || s.steps) && this.away(s) > DROP) this.drop(s);
       if (s.near?.visible) s.animate?.(dt);
     }
+    this.build();
     // The baked light of the region that is nearest, while it stands.
-    const lit = [...this.regions.values()].filter(s => s.near?.visible).sort((a, b) => this.away(a) - this.away(b))[0];
+    const lit = [...this.regions.values()].filter(s => s.shown && s.near?.visible).sort((a, b) => this.away(a) - this.away(b))[0];
     if (lit && lit.ready && lit !== this.lit) this.lightUp(lit);
-    this.world.bake?.page?.(lit ? `thornmere-${lit.region.key}` : null, dt);
+    if (this.world.bake?.page?.(lit ? `thornmere-${lit.region.key}` : null, this.lightNow ? 1e6 : dt) !== false) this.lightNow = false;
+    if (this.thinAt) this.turnSwamp(eye);
     this.thin(eye);
   }
 
-  /** Which of the swamp's things and the tracks' are drawn from here. Asked again every few metres. */
+  /**
+   * Go on with the nearest region that is not finished. A far one waits for its turn: until whatever has been begun is ready, and until the
+   * world itself is. (What has been begun must go on meanwhile, or the two would wait for each other.)
+   */
+  build() {
+    const w = this.world, reach = w.t4 && w.whole !== false ? EARLY : NEAR;
+    const nearest = list => list.sort((a, b) => this.away(a) - this.away(b))[0], all = [...this.regions.values()];
+    const wanted = nearest(all.filter(s => s.region.built && !s.near && !s.steps && this.away(s) < reach));
+    const going = nearest(all.filter(s => s.steps)), busy = going || all.some(s => s.warming);
+    if (wanted && (!busy || (this.away(wanted) < NEAR && !(going && this.away(going) <= this.away(wanted))))) wanted.steps = this.lay(wanted);
+    const next = nearest(all.filter(s => s.steps));
+    if (!next) return;
+    const end = performance.now() + BUDGET;
+    do { if (next.steps.next().done) { next.steps = null; break; } } while (performance.now() < end);
+  }
+
+  /** Which of the swamp's things and the tracks' are drawn from here. Asked again every metre (dissolve.js `SLACK`). */
   thin(eye) {
     // The walk and the crew read the drawn scene once, in slices; nothing is left out until they have.
     const w = this.world;
     if (w.renderer && !(w._bodyGrid?.ready && (!w.crew || w.crew.sim))) return;
-    if (this.thinAt && Math.hypot(eye.x - this.thinAt.x, eye.z - this.thinAt.z) < 4) return;
+    if (this.thinAt && Math.hypot(eye.x - this.thinAt.x, eye.z - this.thinAt.z) < SLACK) return;
     this.thinAt = { x: eye.x, z: eye.z };
     if (!this.props) this.props = this.listProps();
-    // The swamp is not as deep to the north as it is wide: from the west gate its nearest yard is as far off as from the others.
-    const far = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP);
-    if (far !== this.swampIsFar) { this.swampIsFar = far; this.swampFar.visible = far; w.terrainMesh.visible = !far; }
-    const works = w.worksDrawn;
-    if (works) {
-      this.worksFar.visible = far;
-      for (const o of works.hulls) if (o.visible === far) o.visible = !far;
-      for (const m of works.movers) { const show = Math.hypot(eye.x - m.x, eye.z - m.z) < ENGINE_FAR + (m.o.visible ? 5 : 0); if (m.o.visible !== show) m.o.visible = show; }
-      for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
-    }
-    for (const q of this.regions.values()) if (q.near) for (const d of q.details || []) { const show = Math.hypot(eye.x - d.x, eye.z - d.z) < d.far + (d.o.visible ? 4 : 0); if (d.o.visible !== show) d.o.visible = show; }
-    for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.away = d > (r.away ? FAR_ROOM - 5 : FAR_ROOM); fadeTo(r.o, r.away); }
+    this.turnSwamp(eye);
+    for (const m of w.worksDrawn?.movers || []) this.far(m.o, ENGINE_FAR, 8, eye);
+    for (const q of w.worksDrawn?.details || []) this.far(q.o, DETAIL_FAR, 9, eye);
+    for (const s of this.regions.values()) if (s.near && s.box) for (const d of s.details || []) standAt(d.o, eye, this.wholeTo(s, d.far * 1.22));
+    for (const r of this.roomFar) standAt(r.o, eye);
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.
-    for (const s of this.regions.values()) if (s.grid?.ready) for (const o of s.near.userData.lotted || []) drawLots(o, eye.x, eye.z);
-    for (const p of this.props) {
-      // A room and its outline take turns (dissolve.js).
-      if (p.room) { fadeTo(p.o, !p.room.away); continue; }
-      const show = Math.hypot(eye.x - p.x, eye.z - p.z) - p.r < p.far + (p.o.visible ? 6 : 0);
-      if (p.o.visible !== show) p.o.visible = show;
-    }
-    // The cased instrument on a bench is a handful of small things indoors.
-    for (const a of w.benchAnchors.values()) if (a.dormant) {
-      const show = Math.hypot(eye.x - a.position[0], eye.z - a.position[2]) < NEAR_CASE;
-      for (const o of a.dormant.children) if (o.visible !== show) o.visible = show;
-    }
-    // So are the lamp that says a bench is done and the plate number beside it.
-    for (const { group, indicator } of w.siteMarkers.values()) if (indicator) {
-      const show = Math.hypot(eye.x - group.getWorldPosition(AT).x, eye.z - AT.z) < NEAR_CASE + 12;
-      if (indicator.visible === show) continue;
-      for (const o of indicator.parent.children) if (o === indicator || (o.isMesh && o.material.transparent)) o.visible = show;
-    }
+    for (const s of this.regions.values()) if (s.shown) for (const o of s.near.userData.lotted || []) drawLots(o, eye, this.wholeTo(s, lotsFrom(o)));
+    for (const p of this.props) this.far(p.o, p.far, p.band, eye);
+    // The cased instrument on a bench is a handful of small things indoors; so are the lamp that says a bench is done and the plate number beside it.
+    for (const id of w.siteMarkers.keys()) for (const o of this.ringBench(id)) standAt(o, eye);
+  }
+  /** `o` by its distance. */
+  far(o, at, band, eye) { if (!hasRing(o)) comesAt(o, { at, band }); standAt(o, eye); }
+
+  /** What is small on a bench, each with its ring. */
+  ringBench(id) {
+    const { group, indicator } = this.world.siteMarkers.get(id), dormant = this.world.benchAnchors.get(id)?.dormant;
+    const small = group.userData.small ||= [...(dormant?.children || []).map(o => [o, NEAR_CASE]), ...(indicator ? indicator.parent.children.filter(o => o === indicator || (o.isMesh && o.material.transparent)).map(o => [o, NEAR_LAMP]) : [])]
+      .map(([o, at]) => comesAt(o, { at, band: CASE_BAND }));
+    return small;
   }
 
-  /** The rooms that give way to an outline: known once the world is built, so that both looks have their shaders before it is shown. */
+  /** What changes by distance, known once the world is built, so that both its looks have their shaders before it is shown. */
   readyRooms() {
-    const b = new THREE.Box3(), c = new THREE.Vector3();
-    this.world.scene.updateMatrixWorld(true);
-    for (const o of this.world.scene.children) {
-      if (!o.visible || o.isLight || o.userData.phys === 'ambient' || o.userData.region || b.setFromObject(o).isEmpty()) continue;
-      b.getCenter(c);
-      if (Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) < 52 && this.roomFar.some(s => Math.hypot(s.x - c.x, s.z - c.z) < 14)) willFade(o);
-    }
+    const w = this.world;
+    for (const p of this.listProps()) comesAt(p.o, { at: p.far, band: p.band });
+    for (const m of w.worksDrawn?.movers || []) comesAt(m.o, { at: ENGINE_FAR, band: 8 });
+    for (const q of w.worksDrawn?.details || []) comesAt(q.o, { at: DETAIL_FAR, band: 9 });
+    for (const o of [w.terrainMesh, ...(w.worksDrawn?.hulls || [])]) comesAt(o, { band: BAND, dial: this.swampDial });
+    for (const id of w.siteMarkers.keys()) this.ringBench(id);
   }
 
   listProps() {
@@ -496,7 +543,8 @@ export class Country {
       // The gate of the fortress is a landmark: it goes only when it is a shade in the haze.
       const landmark = Math.hypot(c.x - 44, c.z + 83) < 22 && b.max.y > 9;
       const room = r < 26 ? this.roomFar.find(s => Math.hypot(s.x - c.x, s.z - c.z) < 14) : null;
-      out.push({ o, x: c.x, z: c.z, r, room, far: landmark ? 200 : r < 8 && !room ? FAR_SMALL : FAR_PROP });
+      const far = room ? FAR_ROOM : landmark ? 200 : r < 8 ? FAR_SMALL : FAR_PROP;
+      out.push({ o, far, band: room ? ROOM_BAND : PROP_BAND });
     };
     for (const o of w.scene.children) take(o);
     return out;

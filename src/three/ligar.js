@@ -1564,7 +1564,8 @@ export class LigarWorld {
     const M = this.M, names = ['rocka', 'rockb', 'rockd', 'rocke'];
     let n = 0;
     return {
-      steel: M.steel, darkSteel: M.darkSteel, rust: M.rusted, copper: M.copper, zinc: M.galv, wood: M.timber, canvas: M.tarp, rubber: M.rubber, concrete: M.concrete, rock: M.basalt,
+      steel: M.steel, darkSteel: M.darkSteel, rust: M.rusted, copper: M.copper, zinc: M.galv, wood: M.timber, canvas: M.tarp, rubber: M.rubber, concrete: M.concrete, rock: M.basaltIn,   // broken off today: no moss on it
+     
       boulder: r => { const name = names[n++ % names.length], [a, b, c] = pieceSize(name), g = pieceGeometry(name), k = r * 2.1 / Math.cbrt(a * b * c); return g.translate(0, -b / 2, 0).scale(k, k, k); }
     };
   }

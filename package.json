@@ -68,6 +68,7 @@
     "verify:loading": "node tools/verify-loading.mjs",
     "verify:voyage-load": "node tools/verify-voyage-load.mjs",
     "verify:residency": "node tools/verify-residency.mjs",
+    "verify:appear": "node tools/verify-appear.mjs",
     "verify:landing": "node tools/verify-landing.mjs",
     "verify:crystal": "node tools/verify-crystal.mjs",
     "verify:design": "node tools/verify-design.mjs",

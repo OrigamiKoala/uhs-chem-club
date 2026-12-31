@@ -14,14 +14,19 @@
 
 import * as THREE from 'three';
 import { Pile, spender } from '../scan/pile.js';
-import { fadeTo, putAt, willFade } from '../dissolve.js';
+import { ringSquare, standSquare, plainCopies } from '../dissolve.js';
 
-export const NEAR = 40, MID = 31, FINE = 21;
+/** Metres from the eye at which a copy is half there, and how far either side of that it comes in (dissolve.js). */
+export const NEAR = 37, MID = 30, FINE = 21;
+const BAND = { near: 7, far: 7, mid: 6, fine: 5 };
+export const reachOf = world => (world.lite ? 0.35 : world.t4 ? 1 : 0.7);
 const SMALL = 20;
 
 const V = new THREE.Vector3();
 
 const apart = (a, b) => Math.hypot(Math.max(a.minX - b.maxX, 0, b.minX - a.maxX), Math.max(a.minZ - b.maxZ, 0, b.minZ - a.maxZ));
+
+const AT = { near: NEAR, far: NEAR, mid: MID, fine: FINE };
 
 /** Join the coats and cut the plant into squares. Leaves `world.squares` for `showSquares`. */
 export function economise(world) {
@@ -76,28 +81,21 @@ export function economise(world) {
     spend(g); gone.push(o);
   }
   // What is too small to see past its range is never drawn where nobody comes that close.
-  for (const [k, q] of small) for (const [set, reach] of [['mid', MID], ['fine', FINE]]) if (!world.plan.openVols.some(v => apart(v.rect, q.rect) < reach + 2)) q.sets[set].clear();
+  for (const [k, q] of small) for (const [set, reach] of [['mid', MID], ['fine', FINE]]) if (!world.plan.openVols.some(v => apart(v.rect, q.rect) < reach + BAND[set] + 2)) q.sets[set].clear();
   for (const o of gone) o.parent.remove(o);
 
-  const lay = (map, out, small = false) => { for (const [k, q] of map) { const e = { rect: q.rect }; for (const set of ['near', 'far', 'mid', 'fine']) { if (!q.sets[set].size) continue; const g = new THREE.Group(); g.name = `works-${set}@${k}`; g.userData.noMerge = true; if (set === 'far') g.userData.phys = 'ambient'; else if (set !== 'fine') g.userData.baked = true; if (small) g.userData.walkThrough = true; for (const { mat, cast, pile: p } of q.sets[set].values()) { const m = p.mesh(mat, `${set}@${k}:${mat.name}`, own); m.castShadow = m.userData.cast = Boolean(t4 && cast); m.receiveShadow = Boolean(t4); if (set === 'far') m.userData.phys = 'ambient'; else if (set !== 'fine') m.userData.baked = true; g.add(m); } g.visible = set !== 'far'; scene.add(willFade(g)); e[set] = g; } out.push(e); } return out; };
+  const lay = (map, out, small = false) => { for (const [k, q] of map) { const e = { rect: q.rect }; for (const set of ['near', 'far', 'mid', 'fine']) { if (!q.sets[set].size) continue; const g = new THREE.Group(); g.name = `works-${set}@${k}`; g.userData.noMerge = true; if (set === 'far') g.userData.phys = 'ambient'; else if (set !== 'fine') g.userData.baked = true; if (small) g.userData.walkThrough = true; for (const { mat, cast, pile: p } of q.sets[set].values()) { const m = p.mesh(mat, `${set}@${k}:${mat.name}`, own); m.castShadow = m.userData.cast = Boolean(t4 && cast); m.receiveShadow = Boolean(t4); if (set === 'far') m.userData.phys = 'ambient'; else if (set !== 'fine') m.userData.baked = true; g.add(m); } g.visible = set !== 'far'; scene.add(g); e[set] = g; } ringSquare(e, AT, BAND, reachOf(world)); out.push(e); } return out; };
   world.squares = lay(squares, []); world.smallSquares = lay(small, [], true);
 }
 
-const gap = (r, p) => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
 
-/** Which copy of each square is drawn from `p`. A square already near stays so for another three metres, so standing on the line does not flicker. */
+/** Which copy of each square is drawn from `p`: both, mixed by distance, where the change lies across it. */
 export function showSquares(world, p) {
-  const reach = world.lite ? 0.35 : world.t4 ? 1 : 0.7;
   // Once the still scenery's shadow is in the baked sun map, the plain copies must not cast it a second time.
   if (world.bake && !world.squaresQuiet && world.squares?.some(q => q.near?.children.some(m => m.userData.cast && !m.castShadow))) { world.squaresQuiet = true; for (const q of world.squares) for (const m of q.far?.children || []) m.castShadow = false; }
-  for (const q of world.squares || []) { const on = gap(q.rect, p) < NEAR * reach + (q.on ? 3 : 0); q.on = on; if (q.near) fadeTo(q.near, on || !q.far); if (q.far) fadeTo(q.far, !on); }
-  for (const q of world.smallSquares || []) for (const [set, r] of [['mid', MID], ['fine', FINE]]) if (q[set]) { const on = q[`${set}On`] = gap(q.rect, p) < r * reach + (q[`${set}On`] ? 2 : 0); if (world.under) putAt(q[set], false); else fadeTo(q[set], on); }
+  for (const q of world.squares || []) standSquare(q, p);
+  for (const q of world.smallSquares || []) standSquare(q, p, !world.under || world.seesOut(p, q.rect));
 }
 
 /** Every square at its plain copy, for the puddles' picture; returns what puts them back. */
-export function plainSquares(world) {
-  const swapped = (world.squares || []).filter(q => q.near?.visible && q.far);
-  const was = swapped.map(q => q.far.visible);
-  for (const q of swapped) { q.near.visible = false; q.far.visible = true; }
-  return () => swapped.forEach((q, i) => { q.near.visible = true; q.far.visible = was[i]; });
-}
+export const plainSquares = world => plainCopies(world.squares || []);

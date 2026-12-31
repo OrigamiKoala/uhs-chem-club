@@ -1,48 +1,64 @@
-/** Tallow: morning after strange reports. Crew stand beside what broke open, and boot prints lead to waiting witnesses. */
-import { overheard, followTrail } from './scenes.js';
+/** Tallow's opening scenes. A salt works after a raid: what was taken, tipped in and scraped off, told by the people being blamed for it. Fields: `scene-plan.js`. */
 
-export const STYLE = 'Morning after the raid: the crew argue at what was broken into, and boot prints in the salt lead to waiting witnesses beside what was left.';
+export const STYLE = 'A salt works after a raid: what was taken, tipped in and scraped off, told by the people being blamed for it.';
 
 export const SYMPTOM = {
   lamps: null,
   props: [
-    { kind: 'bin', opts: { specks: 0x3a3a40 }, effects: [{ kind: 'plume', at: 'centre', color: 0xe6e2d8, opacity: 0.14, rise: 0.25, spread: 0.45 }], near: 'salt-heap' },
     { kind: 'heap', opts: { color: 0xe9e4da, specks: 0x3a3a40, r: 1.1, h: 0.8 }, effects: [{ kind: 'plume', color: 0xe0dbd0, opacity: 0.12, rise: 0.3, spread: 0.5 }], near: 'salt-heap' }
   ]
 };
 
 export const INTROS = {
   'q1-grain': {
-    prop: { kind: 'bin', opts: { specks: 0x3a3a40 }, effects: [{ kind: 'plume', at: 'centre', color: 0xe2ddd2, opacity: 0.18, rise: 0.28, spread: 0.5 }] },
-    steps: overheard('tallow-watch', 'tallow-foreman',
-      'I locked that bin at dusk. By morning both doors were hanging off.',
-      null)
+    who: 'tallow-clerk', when: 'Last night', deed: 'carry',
+    event: { kind: 'bin', grain: 0xf1ece2 },
+    tell: [
+      'They pulled the doors off a bin I’d already tested and tipped that in on top of clean salt. My tag was still on it.',
+      'The office has my stamp now. No stamp, no pension, and I haven’t told my wife how bad it is.'
+    ]
   },
   'q2-core': {
-    prop: { kind: 'heap', opts: { color: 0xd9a83c, specks: 0xf0ede6, r: 0.55, h: 0.42 }, effects: [{ kind: 'plume', color: 0xd8c890, opacity: 0.18, rise: 0.35, spread: 0.45 }] },
-    steps: overheard('tallow-yard-a', 'tallow-clerk',
-      'The dust from last night still sits right here on the tray.',
-      null)
+    who: 'tallow-yard-a', when: 'Before dawn',
+    event: { kind: 'stack', what: 'sacks', color: 0xd2b12e },
+    tell: [
+      'I stacked those sacks myself. This morning they were all over the yard with yellow grit running out of them.',
+      'By lunch people were saying the Fifth Guild makes gold out of salt. Our coast buyer got spooked and canceled.',
+      'My brother says sell the house. I only just finished the porch.'
+    ]
   },
   'q3-catalogue': {
-    prop: { kind: 'colorDrums', opts: { colors: [0xc48b2f, 0x5c7a88, 0x9aa1a6] }, effects: [{ kind: 'glow', part: 'glows', max: 0.7 }] },
-    steps: followTrail('tallow-clerk', 'The boot prints stop beside these scraped drums.')
+    who: 'tallow-belt', when: 'Last night', deed: 'stand',
+    event: { kind: 'scrape', what: 'drums', n: 4 },
+    tell: [
+      'Every drum in here had a label when I locked up. I came back to bare metal and paper all over the floor.',
+      'The inspectors won’t let us run until they’re sorted. My sister Mina’s school fees are due, and I’m not earning.',
+      'All I’ve got is the list of what came in. It’s dozens of elements.'
+    ]
   },
   'q4-ledger': {
-    prop: { kind: 'tank', opts: { liquid: 0xd8d6cf, level: 0.6 }, effects: [{ kind: 'drip', at: 'spout', color: 0xc8c6bf }, { kind: 'plume', at: 'spout', color: 0xe4e0d8, opacity: 0.14, rise: 0.25, spread: 0.25 }] },
-    trail: 'prints',
-    steps: followTrail('tallow-fitter', 'The prints end right here by the drain valve.')
+    who: 'tallow-fitter', when: 'Two nights ago', deed: 'stand',
+    event: { kind: 'scrape', what: 'tank' },
+    tell: [
+      'They cut the lock on my gate and left this thing up against my steam pipe. Then they scraped the label off.',
+      'I can’t light the boiler until it’s drained. If I guess wrong about what’s in there, somebody gets scalded.'
+    ]
   },
   'q5-assay': {
-    prop: { kind: 'reactTray', opts: { liquidA: 0xc8d2a0, liquidB: 0x8ea06c, sediment: true }, effects: [{ kind: 'precipitate', at: 'topA', color: 0xe4e0c8, drop: 0.52 }, { kind: 'bubbles', at: 'centre', color: 0xd8e0b8 }] },
-    steps: overheard('tallow-clerk', 'tallow-watch',
-      'These flasks hold salt pulled straight off the belt this morning.',
-      null)
+    who: 'tallow-watch', when: 'The night of the raid',
+    event: { kind: 'raid', what: 'sacks' },
+    tell: [
+      'I saw them. I was over by the west fence with my lamp, and I told myself it was just shadows.',
+      'I got written up for it. One more and I lose the job, and my room goes with it.',
+      'Now people won’t touch the salt that’s left. They think something in it got swapped.'
+    ]
   },
   'q6-weigh': {
-    prop: { kind: 'drums', opts: { n: 4, color: 0x6b6f63, band: 0xc9a23a, tipped: true }, effects: [{ kind: 'plume', at: 'top', color: 0xe6e2d8, opacity: 0.16, rise: 0.35, spread: 0.5 }] },
-    steps: overheard('tallow-belt', 'tallow-fitter',
-      'Those seals have not been touched since Tuesday morning.',
-      null)
+    who: 'tallow-foreman',
+    event: { kind: 'scale', from: 0, to: 0.45 },
+    tell: [
+      'That drum was full when we sealed it. Look where the needle stops.',
+      'The office figures my night shift helped themselves, so nobody’s getting paid. That’s twenty families, and I know every one of them.'
+    ]
   }
 };

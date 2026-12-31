@@ -19,7 +19,11 @@
  *   targets()            [{ x, z, reach, label, act }]: what [E] can use, read every frame; one with no `act`
  *                        only says its label
  *   ride                 a vehicle (`thornmere.js`): while `on`, it sets the speed, where there is room, and what is drawn
- *   sprites()            [{ x, z, img, lift?, layer? }]: what stands on the map besides the player
+ *   sprites()            [{ x, z, img, lift?, layer? }]: what stands on the map besides the player; one with `paint(ctx, sx, sy)`
+ *                        and its reach `w, h` in place of `img` draws itself (the quests' damage, `intro-scene.js`)
+ *   blocked(x, z)        true where something that comes and goes stands in the way
+ *   view()               while a scene plays, { x, z, up, wide, tall, sink }: what the picture is of, how much of the map it must
+ *                        hold in pixels, and how far down the picture (0 to 1) that point sits; null while the player walks
  *   labels(t)            [{ x, z, text, color?, lift? }]: names drawn on the map in the pixel font, centred
  *                        `lift` pixels above the point
  *   guide()              { x, z } to point an edge chevron at when it is off screen, or null
@@ -115,7 +119,8 @@ export function mountPixelGame(root, opts) {
   function resize() {
     const r = wrap.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    scale = pixelScale(Math.min(r.height / minH, r.width / MIN_W));
+    const v = opts.view?.();
+    scale = pixelScale(v ? Math.min(r.height / v.tall, r.width / v.wide) : Math.min(r.height / minH, r.width / MIN_W));
     W = Math.ceil(r.width / scale);
     H = Math.ceil(r.height / scale);
     canvas.width = W;
@@ -133,6 +138,15 @@ export function mountPixelGame(root, opts) {
   const toMapPx = (x, z) => [(x - place.bounds.minX) * pxPerM, (z - place.bounds.minZ) * pxPerM];
   let camX = 0, camY = 0;
   function placeCamera() {
+    const v = opts.view?.();
+    if (v) {
+      const [vx, vy] = toMapPx(v.x, v.z), sink = Math.round(H * (v.sink - 0.5)), y = vy - v.up;
+      [camX, camY] = cameraFor(vx, y - sink, W, H, mapCanvas.width, mapCanvas.height);
+      // At the map's edge the view stops short; not so far that what it is of leaves the middle of the picture.
+      if (Math.abs(vx - camX - W / 2) > W * 0.12) camX = Math.round(vx - W / 2);
+      if (Math.abs(y - camY - H * v.sink) > H * 0.08) camY = Math.round(y - H * v.sink);
+      return;
+    }
     const [px, py] = toMapPx(player.x, player.z);
     [camX, camY] = cameraFor(px, py, W, H, mapCanvas.width, mapCanvas.height);
   }
@@ -141,7 +155,9 @@ export function mountPixelGame(root, opts) {
 
   /* ---------------------------------------------------------------- moving */
 
-  const room = (x, z) => (ride?.on ? ride.fits(x, z) : place.walkable(x, z));
+  const shutAt = (x, z) => Boolean(opts.blocked?.(x, z)) && !opts.blocked(player.x, player.z);   // someone already inside may walk out
+  const room = (x, z) => !shutAt(x, z) && (ride?.on ? ride.fits(x, z) : place.walkable(x, z));
+  const cellShut = opts.blocked && !ride ? k => shutAt(place.bounds.minX + (k % place.w + 0.5) * place.cell, place.bounds.minZ + (Math.floor(k / place.w) + 0.5) * place.cell) : null;
   /** In steps of a quarter metre at most, so something fast goes right up to a wall instead of stopping a stride short of it. */
   function tryMove(dx, dz) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.25)), sx = dx / n, sz = dz / n;
@@ -201,7 +217,7 @@ export function mountPixelGame(root, opts) {
   function walkTo(x, z, then = null) {
     const at = ride?.on ? ride.nearest(x, z) : place.nearestWalkable(x, z, 6);
     if (!at) return false;
-    const p = findPath(place, player.x, player.z, at[0], at[1], ride?.on ? { closed: ride.closed } : {});
+    const p = findPath(place, player.x, player.z, at[0], at[1], ride?.on ? { closed: ride.closed } : { closed: cellShut });
     if (!p) return false;
     path = p;
     pendingAct = then;
@@ -221,6 +237,7 @@ export function mountPixelGame(root, opts) {
   }
 
   function syncPrompt() {
+    if (opts.view?.()) return;
     near = nearest();
     const text = near ? (touch || !near.act ? near.label : `[E] ${near.label}`) : '';
     if (text === shown) return;
@@ -249,6 +266,7 @@ export function mountPixelGame(root, opts) {
     if (typingInField(e) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (document.getElementById('site-tour-overlay')) return;
     if (dialogOpen()) return;
+    if (opts.view?.()) return;   // a scene has the keys
     if (e.code === 'Escape' && isLineCardOpen()) { closeLineCard(); return; }
     if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {
       if (e.code !== 'KeyE' && document.activeElement && document.activeElement !== canvas && document.activeElement !== document.body) return;
@@ -275,6 +293,7 @@ export function mountPixelGame(root, opts) {
 
   canvas.addEventListener('pointerdown', e => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (opts.view?.()) return;
     canvas.focus({ preventScroll: true });
     const r = canvas.getBoundingClientRect();
     const sx = (e.clientX - r.left) / scale, sy = (e.clientY - r.top) / scale;
@@ -359,17 +378,21 @@ export function mountPixelGame(root, opts) {
     if (sw > 0 && sh > 0) mapCanvas.draw(ctx, sx0, sy0, sw, sh, Math.max(0, -camX), Math.max(0, -camY));
 
     const list = (opts.sprites?.(t) || []).slice();
+    const scene = Boolean(opts.view?.());
     const frame = player.moving ? 1 + (Math.floor(player.walkMs / (player.running ? STRIDE_MS.run : STRIDE_MS.walk)) % 2) : 0;
-    if (ride?.on) list.push(...ride.riding(player));
+    if (scene) { /* the player is not in the picture */ }
+    else if (ride?.on) list.push(...ride.riding(player));
     else list.push({ x: player.x, z: player.z, img: personFrame('player', PLAYER_LOOK, player.face, frame), person: true });
     list.sort((a, b) => (a.layer || 0) - (b.layer || 0) || a.z - b.z);
     for (const s of list) {
       const [x, y] = toScreen(s.x, s.z);
       const img = s.img;
+      if (s.paint) { if (x > -s.w && y > -s.h && x < W + s.w && y < H + s.h) s.paint(ctx, x, y); continue; }
       if (x < -img.width || y < -img.height - 16 || x > W + img.width || y > H + img.height + 16) continue;
       if (s.person) ctx.drawImage(shadow, x - 4, y - 1);
       ctx.drawImage(img, x - Math.floor(img.width / 2), y - img.height + 1 - (s.lift || 0));
     }
+    if (scene) return;
     for (const l of opts.labels?.(t) || []) {
       const [x, y] = toScreen(l.x, l.z);
       const tw = textWidth(l.text);
@@ -391,7 +414,8 @@ export function mountPixelGame(root, opts) {
     last = now;
     acc += dt * 1000;
     const busy = dialogOpen();
-    if (!busy) steer(dt);
+    if (opts.view?.()) { keys.clear(); path = null; pendingAct = null; player.moving = false; }
+    else if (!busy) steer(dt);
     player.running = keys.has('run');
     player.walkMs = player.moving ? player.walkMs + dt * 1000 : 0;
     ride?.update(dt, player);
@@ -427,6 +451,8 @@ export function mountPixelGame(root, opts) {
 
   return {
     player, canvas, root: wrap, dispose, walkTo, toScreen,
+    /** The view has changed (`opts.view`): fit the picture to it. */
+    refit: resize,
     /** Put the player at (x, z) (snapped to standable ground), facing `face`. */
     teleport(x, z, face = player.face) {
       const at = place.nearestWalkable(x, z);

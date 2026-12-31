@@ -72,8 +72,9 @@ const ENTRIES = [
   { unit: 'unit06', quest: 'q4-solids', stage: 6, piece: 'metal' },
   { unit: 'unit06', quest: 'q4-solids', stage: 7, piece: 'ionic' },
   { unit: 'unit06', quest: 'q3-boil', stage: 6, fixture: 'inside', turn: [{ setDial: { fixture: 'inside', dial: 'air', value: 2 } }] },
-  { unit: 'unit05', quest: 'q6-entropy', stage: 3, fixture: 'spread', turn: [{ setDial: { fixture: 'spread', dial: 'n', value: 4 } }] },
-  { unit: 'unit05', quest: 'q6-entropy', stage: 7, fixture: 'crystal', turn: [{ setDial: { fixture: 'crystal', dial: 'temp', value: 5 } }] },
+  // From the table as it opens (`script: []`): solved, the dial already stands where it is turned to, and a crystal at 0 K is still.
+  { unit: 'unit05', quest: 'q6-entropy', stage: 3, fixture: 'spread', script: [], turn: [{ setDial: { fixture: 'spread', dial: 'n', value: 4 } }] },
+  { unit: 'unit05', quest: 'q6-entropy', stage: 7, fixture: 'crystal', script: [], turn: [{ setDial: { fixture: 'crystal', dial: 'temp', value: 5 } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs', turn: [{ place: { piece: 'down', to: 'piece:rack.3d.0' } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 10, fixture: 'pairs' },
   { unit: 'unit04', quest: 'q4-mixtures', stage: 5, fixture: 'hits' },

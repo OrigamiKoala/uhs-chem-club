@@ -44,6 +44,10 @@ function head(name, html, url) {
   check(one(html, /<meta property="og:url" content="([^"]*)"/) === SITE + url, `${name}: og:url must be ${SITE + url}.`);
   const picture = one(html, /<meta property="og:image" content="([^"]*)"/);
   check(picture.startsWith(`${SITE}/`) && existsSync(join(root, 'public', picture.slice(SITE.length))), `${name}: its preview picture is not in public/ (${picture}).`);
+  // Search engines draw a plain globe beside a result when they find no icon they can use.
+  for (const icon of ['/favicon.ico', '/favicon.svg', '/icon-192.png']) {
+    check(new RegExp(`<link rel="icon"[^>]*href="${icon}"`).test(html) && existsSync(join(root, 'public', icon)), `${name}: must link the icon ${icon}, and public/ must hold it.`);
+  }
   check(!/<meta name="robots"[^>]*noindex/.test(html), `${name} tells search engines to leave it out.`);
   try { check(JSON.parse(one(html, /<script type="application\/ld\+json">([\s\S]*?)<\/script>/))['@context'] === 'https://schema.org', `${name}: its structured data has no context.`); } catch (e) { fails.push(`${name}: its structured data does not parse (${e.message}).`); }
 }

@@ -1,16 +1,17 @@
 /**
- * intros.js — how each world opens its benches. Pure data, no THREE: the runtime (`three/mystery/site.js`,
- * `three/mystery/director.js`), the spot picker (`tools/npc/pick-spots.mjs`) and the checks (`verify:intros`)
- * read it.
+ * intros.js — how each quest opens. Pure data, no THREE: both players (`three/mystery/director.js` at 3D On,
+ * `pixel/intro-scene.js` at 3D Off), the world's lasting damage (`three/mystery/site.js`), the spot picker
+ * (`tools/npc/pick-spots.mjs`) and the checks (`verify:intros`) read it.
  *
  * Each world file (`intros/<key>.js`) exports
- *   STYLE    one line on how this world opens its benches (what makes it different from the others)
+ *   STYLE    one line on what this world's scenes are about
  *   SYMPTOM  the world's own trouble until its boss is beaten: `lamps` ('sputter' | 'dim' | null) and `props`
  *            ([{ kind, opts, effects, near? }], placed by the picker)
- *   INTROS   questId -> { prop: { kind, opts, effects }, near?, far?, steps: [...] } — the quest's problem
- *            prop and its opening scene (step kinds in `director.js`). A quest left out opens on its question
- *            card instead (`ui/case-open.js`): a question with nothing to see needs no scene.
- * Where each prop stands is `intros/spots.js`, written by the picker.
+ *   INTROS   questId -> its opening scene: who tells it, what happens, and what they say (`intros/scene-plan.js` has the
+ *            fields and turns one into shots). The teller is the person who writes the player an email once the quest is
+ *            solved (`messages/<key>.js`), and what they say it costs them is what that email settles.
+ *            A quest left out opens on its question card instead (`ui/case-open.js`).
+ * Where each scene stands and its cameras are `intros/spots.js`, written by the picker.
  */
 import { QUEST_STORY } from '../story/quest-story.js';
 import { SPOTS } from './intros/spots.js';
@@ -45,7 +46,7 @@ export const introWorld = id => INTRO_WORLDS.find(w => w.key === id || w.worldId
 /** One quest's opening, or null when it opens on its question card. */
 export const introFor = (worldId, questId) => introWorld(worldId)?.intros?.[questId] || null;
 
-/** Where a world's props stand (`intros/spots.js`). */
+/** Where a world's scenes and props stand (`intros/spots.js`). */
 export const spotsFor = id => SPOTS[introWorld(id)?.key] || null;
 
 /** A world's boss quest id. */
