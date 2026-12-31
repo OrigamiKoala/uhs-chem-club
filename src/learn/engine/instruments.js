@@ -32,11 +32,11 @@ const BUILT_BENCHES = new Set([
   // Unit 5 — Ember Reach
   'q1-flow', 'q2-calorimetry', 'q3-enthalpy', 'q4-bonds', 'q5-hess', 'q6-entropy', 'q7-gibbs', 'boss-crucible',
   // Unit 6 — Mirrowen
-  'q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q7-separate', 'boss-undertow',
+  'q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q7-separate', 'q10-closed', 'boss-undertow',
   // Unit 7 — Kettle
   'boss-golem',
   // Unit 8 — Teeter
-  'q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'boss-tipper',
+  'q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'boss-tipper',
 ]);
 
 /**

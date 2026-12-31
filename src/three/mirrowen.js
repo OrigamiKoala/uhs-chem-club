@@ -17,7 +17,7 @@
  * WHERE EVERYTHING LIVES
  *   mirrowen/harbour-plan.js   the plan: levels, volumes, rooms, hulls, the one height field (no THREE)
  *   mirrowen/terrain.js        the ground, the water, the quay walls, the dock, the hulls, the rooms, the far country
- *   mirrowen/stations.js       the seven hosts in their rooms (host-plan.js is their footprints)
+ *   mirrowen/stations.js       the eight hosts in their rooms (host-plan.js is their footprints)
  *   mirrowen/plant.js          the landmarks: lamp posts, bollards, warehouses, the crane, the pad, the Fifth's ice
  *   mirrowen/ships.js          the hulls and all that stands on them, the tug in the dock, the windjammer
  *   mirrowen/works.js          the cranes, the railway, the transit shed, the square, the pump house, the bergs

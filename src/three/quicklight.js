@@ -6,7 +6,7 @@
  * alleys under pipe racks, the analyser bunker sunk under a heap of earth, the control block, and the tank bund sunk four
  * metres with the pump cellar in its wall. ONE RAMP goes up through the flow's front in a cutting to the REACTOR PLOT: the
  * cracking reactor on its skirt, the reactor train on its table, the catalyst bunker under its heap, and the fenced flare yard
- * where the Flare is fought. The benches are in those six rooms. `docs/plans/quicklight-world.md` section 7 is the spec.
+ * where the Flare is fought. The benches are in the refinery's eight rooms. `docs/plans/quicklight-world.md` section 7 is the spec.
  *
  * It is built behind the SAME contract as every walkable Learn world, so the stage, the voyage, the walk HUD and the bench
  * dispatcher treat it as just another place:
@@ -19,7 +19,7 @@
  *   quicklight/refinery-plan.js  the alleys, the ramps, the rooms, the land, the cover, the way: pure data
  *   quicklight/terrain.js        the lava and the hardstanding, the paving, the kerbs and walls, every room's shell and the
  *                                structures over them (the cracking reactor, the reactor train, the control block)
- *   quicklight/stations.js       the six hosts (host-plan.js says which room each furnishes)
+ *   quicklight/stations.js       the eight hosts (host-plan.js says which room each furnishes)
  *   quicklight/plant.js          the pipe racks and their lamps, the plots packed between the alleys, the rod pylons, the flare, the far country
  *   quicklight/units.js          the nine kinds of process unit the packer stands on those plots; quicklight/parts.js what they are made of
  *   quicklight/works.js          the named structures: reactor, fractionator, reactor train, cooling tower, power house, spheres, tanks, siding, crane...
@@ -48,12 +48,12 @@ import { economise, showSquares, plainSquares } from './quicklight/economy.js';
 import { setShelter, roomU } from './quicklight/skin.js';
 import { lavaMaterial, yardMaterial, pavingMaterial } from './quicklight/ground.js';
 import { LevelMirror, wayInView } from './gpu/mirror.js';
-import { doorOf, seenThrough } from './lib/doorway.js';
+import { doorOf, facedDoor, seenThrough } from './lib/doorway.js';
 import {
   createQlSkyDome, createQlLights, followQlShadow, createQlEnvironment, qlSkyUniforms, followCamera, QLSKY, QUICKLIGHT_SUN,
   buildLightning, applyQlAir
 } from './quicklight/atmosphere.js';
-import { makeRefineryPlan, doorSpan, GRADE, PLOT, STACK } from './quicklight/refinery-plan.js';
+import { makeRefineryPlan, doorSpan, GRADE, PLOT, STACK, OPEN_KINDS } from './quicklight/refinery-plan.js';
 import { makeQuicklightField, buildGroundGeometry, buildPaving, buildRefinery, mergeList } from './quicklight/terrain.js';
 import * as PLANT from './quicklight/plant.js';
 import { HOST_BUILDERS } from './quicklight/stations.js';
@@ -125,7 +125,7 @@ export class QuicklightWorld {
     this.initLampPool();
     this.bakeStatics();
     // What is shown by distance (dissolve.js), known now so that its shaders are built with the world's.
-    for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: 48, band: 10 });
+    for (const i of this.interiors) for (const g of i.groups) comesAt(g, { at: i.room.seen ?? 48, band: i.room.seen ? 5 : 10 });
     kit.lite = false;
     this.buildColliders();
     this.enableAmbientOcclusion();
@@ -265,6 +265,8 @@ export class QuicklightWorld {
 
     // THE REFINERY'S BUILT BODIES, merged by material over 40 m squares.
     const lists = buildRefinery(this.plan);
+    // What only one or two rooms are built of is a few boxes: one mesh each, whichever squares it crosses. So is the little concrete east of the first flow's end.
+    const ONE_PLACE = new Set(['brick', 'shed', 'corrugated', 'block', 'skirt', 'floor']);
     const built = new THREE.Group();
     built.name = 'refinery';
     built.userData.phys = 'ground';
@@ -274,7 +276,7 @@ export class QuicklightWorld {
       for (const g of list) {
         g.computeBoundingBox();
         const c = g.boundingBox.getCenter(new THREE.Vector3());
-        const sk = `${Math.floor(c.x / SQUARE)},${Math.floor(c.z / SQUARE)}`;
+        const sk = ONE_PLACE.has(key) ? 'all' : key === 'concrete' && c.x > 0 ? 'east' : `${Math.floor(c.x / SQUARE)},${Math.floor(c.z / SQUARE)}`;
         if (!squares.has(sk)) squares.set(sk, []);
         squares.get(sk).push(g);
       }
@@ -330,7 +332,7 @@ export class QuicklightWorld {
     // A room's things, with how it is entered: drawn only where they can be seen from.
     this.interiors = this.data.sites.map(site => {
       const v = this.plan.volumeAt(site.pos[0], site.pos[2]);
-      return { rect: v.rect, id: v.id, groups: [this.siteMarkers.get(site.questId)?.group, ...groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
+      return { rect: v.rect, id: v.id, room: v.room, groups: [this.siteMarkers.get(site.questId)?.group, ...groups.filter(g => g.name === `props-${site.id}` || g.name === `props-${site.id}-walls`)].filter(Boolean) };
     });
   }
 
@@ -348,7 +350,7 @@ export class QuicklightWorld {
   /** The machinery and fittings of a room nobody could see into are not drawn: from inside another, only what its doorway shows. */
   showRooms(p) {
     const far = r => Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
-    for (const i of this.interiors) { const mine = far(i.rect) < 0.5; for (const g of i.groups) { if (mine) standWhole(g); else standAt(g, p, this.seesOut(p, i.rect)); } }
+    for (const i of this.interiors) { const mine = far(i.rect) < 0.5, sees = !mine && this.seesOut(p, i.rect) && this.seesIn(p, i.room); for (const g of i.groups) { if (mine) standWhole(g); else standAt(g, p, sees); } }
   }
 
   showSquares(p) { showSquares(this, p); }
@@ -543,6 +545,13 @@ export class QuicklightWorld {
     const v = this.under && this.plan.volumeAt(p.x, p.z); if (v?.kind !== 'room') return true;
     const ways = this._ways ||= new Map(), r = v.room; if (!ways.has(r)) ways.set(r, doorOf(r.rect, r.door, ...doorSpan(r)));
     return seenThrough(p, ways.get(r), rect);
+  }
+
+  /** Can anything in room `r` be seen from `p`, out on the walk: only through its doorway, and only from in front of the wall that is in. */
+  seesIn(p, r) {
+    if (!OPEN_KINDS.includes(this.plan.volumeAt(p.x, p.z)?.kind)) return true;
+    const doors = this._doors ||= new Map(); if (!doors.has(r)) doors.set(r, facedDoor(doorOf(r.rect, r.door, ...doorSpan(r)), r.doorT));
+    const d = doors.get(r); return (d.x - p.x) * d.nx + (d.z - p.z) * d.nz > 0 && seenThrough(p, d, r.rect);
   }
 
   /** The wall of a room that its door is in. */

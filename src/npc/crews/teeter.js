@@ -259,7 +259,7 @@ export const CREW = Object.freeze([
   {
     id: 'teeter-surveyor', name: 'Hugo Lantz', role: 'Terrace surveyor', model: 'crew-m101',
     bio: 'Watches aging stone walls and worries one leak could flood the lower road.',
-    helpsWith: ['q3-q', 'q4-properties'],
+    helpsWith: ['q3-q', 'q4-properties', 'q9-slope'],
     schedule: [
       { post: 'both-5', act: 'idle', for: [20, 30] },
       { post: 'q-17', act: 'idleShift', for: [15, 25] },
@@ -277,6 +277,9 @@ export const CREW = Object.freeze([
         ],
         'q4-properties': [
           ['Your balance numbers helped me double-check every basin link on my wall map.']
+        ],
+        'q9-slope': [
+          ['We burned a full load of good white lime. Those corner stones aren’t going anywhere.']
         ]
       }
     },

@@ -9,6 +9,7 @@
  *     x, y,                the glass's centre, table units from the fixture's top-left corner
  *     w, d, h,             its width, depth and height in table units (d defaults to w)
  *     shape,               'beaker' | 'flask' | 'round' | 'tube' | 'jar' | 'tank'
+ *     real,                true: heavy polished laboratory glass (`vessel3d.js`), the optional olympiad benches' look
  *     contents, before, play, sig, liquid, sealed, solvent   as `vessel3d.js` `set` reads them
  *     pours, solventVia    what is poured in and from what (`pour-show.js`): the jar on a seat, or a container set down for it
  *   }]
@@ -54,7 +55,7 @@ export function vesselDress(vessels) {
         let rec = live.get(sp.key);
         if (!rec || rec.geom !== geom) {
           if (rec) { pours.clear(rec); group.remove(rec.v.group); }
-          rec = { geom, bound: [], proxies: [], pourSig: '', v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit: sp.unit ?? unit }) };
+          rec = { geom, bound: [], proxies: [], pourSig: '', v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit: sp.unit ?? unit, real: Boolean(sp.real) }) };
           live.set(sp.key, rec);
           group.add(rec.v.group);
         }
@@ -78,7 +79,7 @@ export function vesselDress(vessels) {
     // What is drawn, for checks: every ball (atom) in every glass that is shown.
     Object.defineProperty(group.userData, 'counts', {
       enumerable: true,
-      get: () => { let atoms = 0; for (const rec of live.values()) if (rec.v.group.visible) atoms += rec.v.drawn.balls; return { atoms }; }
+      get: () => { let atoms = 0; for (const rec of live.values()) if (rec.v.group.visible) atoms += rec.v.drawn.balls; return { atoms, dots: atoms, rings: 0, columns: 0 }; }
     });
     return group;
   };

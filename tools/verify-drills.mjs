@@ -178,6 +178,27 @@ const all = await D.loadPool('all');
   allStepsPlayable ? ok('every AP Synthesis and Olympiad worked-problem step passes checkStep and formats via answerText') : fail('a deep worked-problem step failed checkStep/answerText');
 }
 
+/* ---- the olympiad benches (docs/plans/usnco-coverage-and-quest-plan.md; add each here as it is built): 8 to 10 questions each, both tags on every one, and none of them in an AP student's pool until the bench is done ---- */
+{
+  const { allQuests } = await import('../src/learn/curriculum.js');
+  const OLYMPIAD = ['q10-closed', 'q9-slope', 'q7-orders', 'q9-paths'];
+  const past = allQuests().filter(q => OLYMPIAD.includes(q.id));
+  for (const q of past) if (!q.optional || !q.beyondAp) fail(`${q.id}: an olympiad bench must be optional and beyondAp in its chart entry`);
+  let n = 0; let wrong = 0;
+  for (const q of past) {
+    const w = worlds.find(x => x.quests.some(k => k.id === q.id));
+    const bank = JSON.parse(fs.readFileSync(path.join(root, `src/learn/bank/${w.id}.json`), 'utf8'));
+    const found = [];
+    (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (v.question && v.quest === q.id) found.push(v); else Object.values(v).forEach(walk); } })(bank);
+    n += found.length;
+    if (found.length < 8 || found.length > 10) { wrong++; fail(`${q.id}: ${found.length} questions in the bank (8 to 10)`); }
+    if (!found.every(x => x.beyondAp === true && x.tier === 'olympiad')) { wrong++; fail(`${q.id}: a question is missing its olympiad or beyondAp tag`); }
+    if (all.some(x => found.some(y => y.id === x.id))) { wrong++; fail(`${q.id}: its questions are asked before the bench is finished`); }
+  }
+  if (past.length !== OLYMPIAD.length) fail(`${past.length} of ${OLYMPIAD.length} olympiad benches are charted`);
+  else if (!wrong) ok(`${past.length} olympiad benches hold ${n} questions, held back until each bench is finished`);
+}
+
 /* ---- no XP rails ---- */
 for (const f of ['src/learn/drills.js', 'src/screens/drills.js']) {
   const src = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');

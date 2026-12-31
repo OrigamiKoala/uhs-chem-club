@@ -150,6 +150,438 @@
       ],
       "answer": "a",
       "explanation": "A catalyst lowers Ea by opening a different mechanism while leaving reactant energies, product energies, and $\\Delta H$ unchanged."
+    },
+    {
+      "id": "q7-orders#e1",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which quantity falls in a straight line with time for a zero-order reaction?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$[\\ce{A}]$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ln[\\ce{A}]$"
+        },
+        {
+          "id": "c",
+          "label": "$\\frac{1}{[\\ce{A}]}$"
+        },
+        {
+          "id": "d",
+          "label": "$[\\ce{A}]^2$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The rate of a zero-order reaction does not depend on $[\\ce{A}]$, so the same amount is used up each second and $[\\ce{A}] = [\\ce{A}]_0 - kt$ is a straight line."
+    },
+    {
+      "id": "q7-orders#e2",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A zero-order reaction has $k = 0.0040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ and starts at $0.60\\,\\frac{\\text{mol}}{\\text{L}}$. When does the reactant run out?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$150$ s"
+        },
+        {
+          "id": "b",
+          "label": "$75$ s"
+        },
+        {
+          "id": "c",
+          "label": "$173$ s"
+        },
+        {
+          "id": "d",
+          "label": "It never runs out completely"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The line reaches zero when $kt = [\\ce{A}]_0$: $t = \\frac{0.60}{0.0040} = 150$ s. Only a zero-order reaction reaches zero at a definite time; 75 s is its half-life."
+    },
+    {
+      "id": "q7-orders#e3",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For $\\text{rate} = k[\\ce{A}][\\ce{B}]$ with $[\\ce{A}]_0 = [\\ce{B}]_0$ and both used up one to one, which plot is straight?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\frac{1}{[\\ce{A}]}$ against time"
+        },
+        {
+          "id": "b",
+          "label": "$\\ln[\\ce{A}]$ against time"
+        },
+        {
+          "id": "c",
+          "label": "$[\\ce{A}]$ against time"
+        },
+        {
+          "id": "d",
+          "label": "$\\ln\\frac{[\\ce{A}]}{[\\ce{B}]}$ against time, with a slope that gives $k$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "With equal amounts, $[\\ce{B}]$ always equals $[\\ce{A}]$, so the rate is $k[\\ce{A}]^2$ and $\\frac{1}{[\\ce{A}]}$ is straight. The logarithm of the ratio stays at zero and tells nothing."
+    },
+    {
+      "id": "q7-orders#e4",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In a clock reaction, $\\ce{I2}$ is removed by $0.0010\\,\\frac{\\text{mol}}{\\text{L}}$ of $\\ce{S2O3^2-}$ ($\\ce{I2 + 2 S2O3^2- -> 2 I- + S4O6^2-}$). Blue appears at $25$ s. What is the average rate at which $\\ce{I2}$ forms?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2.0 \\times 10^{-5}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "b",
+          "label": "$4.0 \\times 10^{-5}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "c",
+          "label": "$8.0 \\times 10^{-5}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "d",
+          "label": "$5.0 \\times 10^{-4}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Two $\\ce{S2O3^2-}$ use up one $\\ce{I2}$, so $0.00050\\,\\frac{\\text{mol}}{\\text{L}}$ of $\\ce{I2}$ formed in 25 s: $\\frac{0.00050}{25} = 2.0 \\times 10^{-5}$."
+    },
+    {
+      "id": "q7-orders#e5",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Doubling $[\\ce{I-}]$ in a clock reaction changes the time from $36$ s to $18$ s. Doubling $[\\ce{H+}]$ leaves it at $36$ s. What are the orders in $\\ce{I-}$ and $\\ce{H+}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1 and 0"
+        },
+        {
+          "id": "b",
+          "label": "2 and 0"
+        },
+        {
+          "id": "c",
+          "label": "0 and 1"
+        },
+        {
+          "id": "d",
+          "label": "$\\frac{1}{2}$ and 1"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The same amount reacts before every color change, so rate goes as $\\frac{1}{t}$. Half the time is twice the rate for twice the $\\ce{I-}$: first order. The time did not move with $\\ce{H+}$: order zero."
+    },
+    {
+      "id": "q7-orders#e6",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A plot of $\\log k_{\\text{obs}}$ against pH is a straight line with slope $-1$. What does this say about the rate law?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The rate is first order in $\\ce{H+}$"
+        },
+        {
+          "id": "b",
+          "label": "The rate is first order in $\\ce{OH-}$"
+        },
+        {
+          "id": "c",
+          "label": "The rate does not depend on pH"
+        },
+        {
+          "id": "d",
+          "label": "The rate is second order in $\\ce{H+}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each step up in pH divides $[\\ce{H+}]$ by ten. If $\\log k_{\\text{obs}}$ falls by 1 with it, the rate also falls tenfold, so it is proportional to $[\\ce{H+}]$."
+    },
+    {
+      "id": "q7-orders#e7",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For one reaction, $\\log k_{\\text{obs}}$ falls with slope $-1$ below pH 4 and is level above pH 6. Which rate expression fits?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$(k_0 + k_1[\\ce{H+}])[\\ce{A}]$"
+        },
+        {
+          "id": "b",
+          "label": "$k_1[\\ce{H+}][\\ce{A}]$"
+        },
+        {
+          "id": "c",
+          "label": "$k_0[\\ce{A}]$"
+        },
+        {
+          "id": "d",
+          "label": "$\\frac{k_1[\\ce{A}]}{[\\ce{H+}]}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Two paths run side by side. In acid, the path that uses $\\ce{H+}$ is the faster one. When $[\\ce{H+}]$ is tiny that path is negligible, and only the constant $k_0$ path is left."
+    },
+    {
+      "id": "q7-orders#e8",
+      "quest": "q7-orders",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In excess $\\ce{B}$, the observed first-order constant is $0.012\\,\\frac{1}{\\text{s}}$ at $[\\ce{B}] = 0.10\\,\\frac{\\text{mol}}{\\text{L}}$ and $0.048\\,\\frac{1}{\\text{s}}$ at $0.20\\,\\frac{\\text{mol}}{\\text{L}}$. What is the order in $\\ce{B}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "4"
+        },
+        {
+          "id": "d",
+          "label": "0"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Doubling $[\\ce{B}]$ multiplies the observed constant by $\\frac{0.048}{0.012} = 4 = 2^2$, so the order in $\\ce{B}$ is 2."
+    },
+    {
+      "id": "q9-paths#e1",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A reaction has $k = 0.0010\\,\\frac{1}{\\text{s}}$ at $300$ K and $0.0080\\,\\frac{1}{\\text{s}}$ at $330$ K. What is its activation energy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$57\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$25\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$6.9\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$114\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ln 8 = \\frac{E_a}{8.314}\\left(\\frac{1}{300} - \\frac{1}{330}\\right)$, so $E_a = \\frac{2.079 \\times 8.314}{3.03 \\times 10^{-4}} = 57\\,000\\,\\frac{\\text{J}}{\\text{mol}}$. Using $\\log$ in place of $\\ln$ gives 25."
+    },
+    {
+      "id": "q9-paths#e2",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Product $\\ce{X}$ forms faster, but product $\\ce{Y}$ is more stable. Both can turn back at high temperature. Which conditions give mostly $\\ce{Y}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "High temperature and a long time"
+        },
+        {
+          "id": "b",
+          "label": "Low temperature and a short time"
+        },
+        {
+          "id": "c",
+          "label": "High temperature and a very short time"
+        },
+        {
+          "id": "d",
+          "label": "Low temperature and an excess of reactant"
+        }
+      ],
+      "answer": "a",
+      "explanation": "To reach the most stable product, molecules of $\\ce{X}$ must be able to go back and try again. That takes heat and time, and it is called thermodynamic control."
+    },
+    {
+      "id": "q9-paths#e3",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In $\\ce{A -> B -> C}$ (both first order), what is true at the moment $[\\ce{B}]$ is highest?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$k_1[\\ce{A}] = k_2[\\ce{B}]$"
+        },
+        {
+          "id": "b",
+          "label": "$[\\ce{A}] = [\\ce{B}]$"
+        },
+        {
+          "id": "c",
+          "label": "$k_1 = k_2$"
+        },
+        {
+          "id": "d",
+          "label": "$[\\ce{C}] = 0$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At the top of its curve $[\\ce{B}]$ is not changing, so it forms as fast as it is used. The rates are equal there, not the concentrations or the constants."
+    },
+    {
+      "id": "q9-paths#e4",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Nuclide X (half-life $2.0$ days) decays to Y (half-life $50$ days). When the amount of Y is at its peak, how many atoms of Y are there for each atom of X?",
+      "options": [
+        {
+          "id": "a",
+          "label": "25"
+        },
+        {
+          "id": "b",
+          "label": "0.040"
+        },
+        {
+          "id": "c",
+          "label": "1.0"
+        },
+        {
+          "id": "d",
+          "label": "100"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At the peak the two decay rates match: $k_X N_X = k_Y N_Y$. Each $k$ is $\\frac{\\ln 2}{t_{1/2}}$, so $\\frac{N_Y}{N_X} = \\frac{50}{2.0} = 25$."
+    },
+    {
+      "id": "q9-paths#e5",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which reaction should have the largest frequency factor $A$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{K + Br2 -> KBr + Br}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{NO + O3 -> NO2 + O2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{H2 + C2H4 -> C2H6}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{2 NOCl -> 2 NO + Cl2}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A single atom has no wrong side, so nearly every direction of approach to $\\ce{Br2}$ can react. The others need two molecules turned a particular way, and $\\ce{H2 + C2H4}$ is the most demanding."
+    },
+    {
+      "id": "q9-paths#e6",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Replacing $\\ce{H}$ with $\\ce{D}$ in one $\\ce{C-H}$ bond makes a reaction $6.5$ times slower. What does this show?",
+      "options": [
+        {
+          "id": "a",
+          "label": "That $\\ce{C-H}$ bond breaks in the slow step"
+        },
+        {
+          "id": "b",
+          "label": "That $\\ce{C-H}$ bond breaks in a fast step before the slow one"
+        },
+        {
+          "id": "c",
+          "label": "The reaction gives out less heat with $\\ce{D}$"
+        },
+        {
+          "id": "d",
+          "label": "The heavier molecule collides far less often"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A $\\ce{C-D}$ bond starts from a lower level in the same well, so breaking it takes a higher climb. The rate feels that only if the bond breaks in the slow step. Slower collisions alone would change it by a few percent."
+    },
+    {
+      "id": "q9-paths#e7",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A new solvent lowers one barrier by $12\\,\\frac{\\text{kJ}}{\\text{mol}}$ at $298$ K and changes nothing else. By what factor does that path speed up?",
+      "options": [
+        {
+          "id": "a",
+          "label": "About 130"
+        },
+        {
+          "id": "b",
+          "label": "About 12"
+        },
+        {
+          "id": "c",
+          "label": "About 5"
+        },
+        {
+          "id": "d",
+          "label": "About 1.0"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$e^{\\Delta E_a/RT} = e^{12000/(8.314 \\times 298)} = e^{4.84} = 127$. A barrier sits in an exponent, so a modest change in it is a large change in rate."
+    },
+    {
+      "id": "q9-paths#e8",
+      "quest": "q9-paths",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Two paths with equal frequency factors have barriers of $62$ and $68\\,\\frac{\\text{kJ}}{\\text{mol}}$. The products cannot go back. What is their ratio at $350$ K, lower barrier first?",
+      "options": [
+        {
+          "id": "a",
+          "label": "7.9 to 1"
+        },
+        {
+          "id": "b",
+          "label": "1.1 to 1"
+        },
+        {
+          "id": "c",
+          "label": "11 to 1"
+        },
+        {
+          "id": "d",
+          "label": "0.13 to 1"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\frac{k_1}{k_2} = e^{6000/(8.314 \\times 350)} = e^{2.06} = 7.9$. At 298 K the same gap would give 11 to 1, so heat evens the products out."
     }
   ],
   "bench": {
@@ -757,6 +1189,223 @@
           }
         ],
         "finish": "A catalyst lowers the barrier for both forward and reverse paths by the same amount while leaving $\\Delta H$ unchanged."
+      }
+    },
+    "q7-orders": {
+      "problems": [
+        {
+          "id": "q7-orders#b1",
+          "quest": "q7-orders",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A reaction is second order in one reactant: $k = 0.050\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$ and $[\\ce{A}]_0 = 0.80\\,\\frac{\\text{mol}}{\\text{L}}$. What is $[\\ce{A}]$ after $75$ s?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.20\\,\\frac{\\text{mol}}{\\text{L}}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.019\\,\\frac{\\text{mol}}{\\text{L}}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.27\\,\\frac{\\text{mol}}{\\text{L}}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.40\\,\\frac{\\text{mol}}{\\text{L}}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Second order: $\\frac{1}{[\\ce{A}]} = \\frac{1}{0.80} + 0.050 \\times 75 = 1.25 + 3.75 = 5.00$, so $[\\ce{A}] = 0.20$. Using $\\ln$ would treat it as first order and give 0.019."
+        },
+        {
+          "id": "q7-orders#b2",
+          "quest": "q7-orders",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A dye reacts with a large excess of $\\ce{OH-}$ at $0.20\\,\\frac{\\text{mol}}{\\text{L}}$. The plot of $\\ln[\\text{dye}]$ falls with slope $-0.030\\,\\frac{1}{\\text{s}}$, and the rate law is $k[\\text{dye}][\\ce{OH-}]$. What is $k$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.15\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0060\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.030\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$"
+            },
+            {
+              "id": "d",
+              "label": "$6.7\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The flooded reactant hides inside the slope: $0.030 = k \\times 0.20$, so $k = 0.15$. The slope itself is only the observed constant for this one amount of $\\ce{OH-}$."
+        }
+      ],
+      "worked": {
+        "id": "q7-orders#w",
+        "quest": "q7-orders",
+        "beyondAp": true,
+        "title": "A flooded reaction, from slope to prediction",
+        "setup": "Crystal violet (CV) fades in base with $\\text{rate} = k[\\ce{CV}][\\ce{OH-}]$. With $[\\ce{OH-}] = 0.050\\,\\frac{\\text{mol}}{\\text{L}}$ in large excess, $\\ln[\\ce{CV}]$ falls from $-11.00$ to $-11.90$ in $90$ s. Find the true rate constant, then the half-life at a different concentration of base.",
+        "steps": [
+          {
+            "say": "What is the observed first-order constant $k_{\\text{obs}}$?",
+            "kind": "number",
+            "answer": 0.01,
+            "unit": "1/s",
+            "calc": "(11.90 - 11.00)/90",
+            "hint": "The slope of $\\ln[\\ce{CV}]$ against time is $-k_{\\text{obs}}$.",
+            "explain": "$k_{\\text{obs}} = \\frac{11.90 - 11.00}{90} = 0.010\\,\\frac{1}{\\text{s}}$."
+          },
+          {
+            "say": "What is the true constant $k$?",
+            "kind": "number",
+            "answer": 0.2,
+            "unit": "L/(mol s)",
+            "calc": "0.010/0.050",
+            "hint": "$\\ce{OH-}$ barely changes, so it hides inside $k_{\\text{obs}} = k[\\ce{OH-}]$.",
+            "explain": "$k = \\frac{0.010}{0.050} = 0.20\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$."
+          },
+          {
+            "say": "What is $k_{\\text{obs}}$ if $[\\ce{OH-}]$ is raised to $0.080\\,\\frac{\\text{mol}}{\\text{L}}$?",
+            "kind": "number",
+            "answer": 0.016,
+            "unit": "1/s",
+            "calc": "0.20*0.080",
+            "hint": "The true $k$ stays the same.",
+            "explain": "$k_{\\text{obs}} = 0.20 \\times 0.080 = 0.016\\,\\frac{1}{\\text{s}}$."
+          },
+          {
+            "say": "What is the half-life of the dye in that solution?",
+            "kind": "number",
+            "answer": 43.3,
+            "unit": "s",
+            "calc": "Math.log(2)/0.016",
+            "hint": "A first-order half-life is $\\frac{\\ln 2}{k_{\\text{obs}}}$.",
+            "explain": "$t_{1/2} = \\frac{0.693}{0.016} = 43$ s."
+          }
+        ],
+        "finish": "The slope gives a constant for one amount of base only. Dividing out the flooded reactant gives a $k$ that predicts any other mixture."
+      }
+    },
+    "q9-paths": {
+      "problems": [
+        {
+          "id": "q9-paths#b1",
+          "quest": "q9-paths",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{A}$ turns into $\\ce{B}$ with $k_1 = 0.060\\,\\frac{1}{\\text{s}}$ and into $\\ce{C}$ with $k_2 = 0.020\\,\\frac{1}{\\text{s}}$, both first order and one way only. What fraction of the product is $\\ce{B}$ after 10 s?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$75\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$45\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$67\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$33\\%$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The products form in the ratio $\\frac{k_1}{k_2} = 3$ at every moment, so $\\ce{B}$ is $\\frac{3}{4}$ of the product after 10 s, or after any other time."
+        },
+        {
+          "id": "q9-paths#b2",
+          "quest": "q9-paths",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Two side reactions of the same reactant have activation energies of $50$ and $80\\,\\frac{\\text{kJ}}{\\text{mol}}$. What does warming the mixture do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Speeds up both, and raises the share of the product with the $80\\,\\frac{\\text{kJ}}{\\text{mol}}$ barrier"
+            },
+            {
+              "id": "b",
+              "label": "Speeds up both, and raises the share of the product with the $50\\,\\frac{\\text{kJ}}{\\text{mol}}$ barrier"
+            },
+            {
+              "id": "c",
+              "label": "Speeds up both and leaves the shares alone"
+            },
+            {
+              "id": "d",
+              "label": "Speeds up one and slows down the other"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Every reaction runs faster when warmer, but a larger $E_a$ makes a rate constant more sensitive to temperature, so the path with the taller barrier gains more."
+        }
+      ],
+      "worked": {
+        "id": "q9-paths#w",
+        "quest": "q9-paths",
+        "beyondAp": true,
+        "title": "Two products at two temperatures",
+        "setup": "A reactant forms products X and Y side by side. At $400$ K the run ends with $0.90$ mol of X and $0.10$ mol of Y; at $450$ K it ends with $0.80$ mol of X and $0.20$ mol of Y. The frequency factors do not depend on temperature. Find how much taller the barrier to Y is.",
+        "steps": [
+          {
+            "say": "What is the ratio $\\frac{k_Y}{k_X}$ at $400$ K?",
+            "kind": "number",
+            "answer": 0.111,
+            "unit": "",
+            "calc": "0.10/0.90",
+            "hint": "Products of side reactions form in the ratio of the rate constants.",
+            "explain": "$\\frac{0.10}{0.90} = 0.111$."
+          },
+          {
+            "say": "What is the ratio $\\frac{k_Y}{k_X}$ at $450$ K?",
+            "kind": "number",
+            "answer": 0.25,
+            "unit": "",
+            "calc": "0.20/0.80",
+            "hint": "Use the second run in the same way.",
+            "explain": "$\\frac{0.20}{0.80} = 0.25$."
+          },
+          {
+            "say": "What is $\\ln$ of the hot ratio over the cold ratio?",
+            "kind": "number",
+            "answer": 0.811,
+            "unit": "",
+            "calc": "Math.log(0.25/(0.10/0.90))",
+            "hint": "Divide the ratio at $450$ K by the ratio at $400$ K first.",
+            "explain": "$\\ln\\frac{0.25}{0.111} = \\ln 2.25 = 0.811$."
+          },
+          {
+            "say": "What is $\\frac{1}{400} - \\frac{1}{450}$, in units of $10^{-4}\\,\\frac{1}{\\text{K}}$?",
+            "kind": "number",
+            "answer": 2.78,
+            "unit": "10^-4 1/K",
+            "calc": "(1/400 - 1/450)*10000",
+            "hint": "Keep at least three digits.",
+            "explain": "$0.0025000 - 0.0022222 = 2.78 \\times 10^{-4}$."
+          },
+          {
+            "say": "How much taller is the barrier to Y?",
+            "kind": "number",
+            "answer": 24.3,
+            "unit": "kJ/mol",
+            "calc": "8.314*Math.log(2.25)/(1/400 - 1/450)/1000",
+            "hint": "Multiply $\\ln$ of the ratio by $R$ and divide by the difference you just found.",
+            "explain": "$\\Delta E_a = \\frac{0.811 \\times 8.314}{2.78 \\times 10^{-4}} = 24\\,300\\,\\frac{\\text{J}}{\\text{mol}} = 24.3\\,\\frac{\\text{kJ}}{\\text{mol}}$."
+          }
+        ],
+        "finish": "Two product ratios are enough to compare two barriers, without ever timing the reaction."
       }
     },
     "boss-flare": {

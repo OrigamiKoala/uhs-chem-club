@@ -83,7 +83,7 @@ export const HULLS = [
 ];
 
 /**
- * THE SEVEN ROOMS, one per bench, in bench order.
+ * THE EIGHT ROOMS, one per bench, in bench order. The eighth, past AP, stands on the mole head beside the boss's ground.
  *   rect     interior floor rectangle (all 14 x 14 m)
  *   floor    floor height (m)
  *   top      clear height to the underside of the roof
@@ -144,8 +144,19 @@ export const ROOMS = [
     rect: { minX: -26, maxX: -12, minZ: 0, maxZ: 14 }, floor: -2.4, top: 5.2,
     facing: 'east', door: { side: 'maxX', lo: 8, hi: 14, to: 'ib-comp' },
     shell: 'evaporator', hull: 'icebreaker', sky: 0.18
+  },
+  {
+    id: 'room-8', site: 'site-8', questId: 'q10-closed', title: 'Closed Containers',
+    structure: 'gas-house', kind: 'flask', skin: 'desk', plate: 'MW-08',
+    rect: { minX: 82, maxX: 96, minZ: -92, maxZ: -78 }, floor: QUAY, top: 5.2,
+    facing: 'west', door: { side: 'minX', lo: -88, hi: -82, to: 'mole-head' },
+    windows: { side: 'minZ', lo: 86.4, hi: 91.2 },
+    shell: 'gasHouse', sky: 0.26
   }
 ];
+
+/** The buoy gas house on the mole head: solid masonry from the sea bed to its floor. */
+const GAS_HOUSE = ROOMS.find(r => r.shell === 'gasHouse');
 
 const FACE = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 
@@ -257,7 +268,7 @@ function buildVolumes() {
       id: 'mole-head', kind: 'quay', rect: { minX: 44, maxX: 82, minZ: -96, maxZ: -62 }, floor: { y0: QUAY },
       openings: [
         o('maxZ', 44, 52, 'mole'), bar('maxZ', 52, 82, 'kerb'),
-        bar('maxX', -96, -62, 'kerb'), bar('minZ', 44, 82, 'kerb'),
+        bar('maxX', -96, -88, 'kerb'), o('maxX', -88, -82, 'room-8'), bar('maxX', -82, -62, 'kerb'), bar('minZ', 44, 82, 'kerb'),
         o('minX', -78, -62, 'pump-yard')
       ]
     },
@@ -519,6 +530,8 @@ export function makeHarbourPlan() {
     if (inRect(DOCK_PIT, x, z)) return false;
     // A bow and a stern run on over the water, past the rect of the hull's straight body.
     if (HULLS.some(h => inRect(h.rect, x, z))) return false;
+    // The gas house stands on the mole's own masonry.
+    if (inRect(GAS_HOUSE.rect, x, z)) return false;
     return true;
   }
 
@@ -553,6 +566,9 @@ export function makeHarbourPlan() {
         sky: v.sky ?? 0.25
       };
     });
+    // The gas house is open to its rafters: two boxes step up under the slates, so its gable walls stand in the room's own light.
+    const g = GAS_HOUSE, r = g.rect, cz = (r.minZ + r.maxZ) / 2, eave = g.floor + g.top;
+    for (const [y, half] of [[1.0, 4.9], [2.1, 2.4]]) boxes.push({ id: `${g.id}-loft-${half}`, min: [r.minX, eave, cz - half], max: [r.maxX, eave + y, cz + half], sky: g.sky });
     return { boxes, openings: [] };
   }
 

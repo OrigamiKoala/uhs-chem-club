@@ -54,6 +54,7 @@ export function mirrowenMaterials() {
   M.ice = crystalMaterial({ deep: 0.25, snow: 0.9 }); M.iceDeep = crystalMaterial({ deep: 0.9, snow: 0.9 }); M.berg = crystalMaterial({ deep: 0.05, snow: 1 }); M.icicle = std({ color: 0xa9c6cf, roughness: 0.12, metalness: 0 }); M.icicle.envMapIntensity = 1.5;
   // Glass. Transparent materials are decals to the overlap check and are left out of a bake.
   M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
+  M.gaugeLiquid = std({ color: 0x9c5a1c, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.88, depthWrite: false }); M.leather = std({ color: 0x4a3423, roughness: 0.62, metalness: 0 });
   M.glassDark = std({ color: 0x0f1416, roughness: 0.16, metalness: 0.2 }); M.pane = std({ color: 0x12181b, roughness: 0.07, metalness: 0 }); M.pane.envMapIntensity = 1.4;
   M.case = std({ color: 0xe9ebe6, roughness: 0.5, metalness: 0.25 }); M.caseDark = std({ color: 0x2f353a, roughness: 0.55, metalness: 0.4 });
   // The one warm thing: an amber filament behind glass.

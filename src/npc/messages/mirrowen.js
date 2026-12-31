@@ -115,6 +115,22 @@ export const MESSAGES = [
     signoff: 'Elif Sander'
   },
   {
+    id: 'unit06/q10-closed',
+    questKey: 'unit06/q10-closed',
+    worldId: 'unit06',
+    worldName: 'Mirrowen',
+    questTitle: 'Closed Containers',
+    fromId: 'mirrowen-crane',
+    fromName: 'Joss Kell',
+    fromRole: 'Crane driver',
+    subject: 'Nothing else has gone off',
+    body: [
+      'We found nine more cans with water shut up inside and let the pressure out of each one. Then we moved the rest away from the heater.',
+      'The loaders are back under my crane, joking about it. I owe you a hot dinner.'
+    ],
+    signoff: 'Joss'
+  },
+  {
     id: 'unit06/boss-undertow',
     questKey: 'unit06/boss-undertow',
     worldId: 'unit06',

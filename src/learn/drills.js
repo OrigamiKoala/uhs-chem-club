@@ -23,7 +23,8 @@
  */
 
 import { WORLDS } from './curriculum.js';
-import { worldProblems } from './bank.js';
+import { worldProblems as everyProblem } from './bank.js';
+import { isQuestComplete } from './progress.js';
 
 export const RUN_LENGTH = 10;
 export const DAILY_LENGTH = 5;
@@ -66,6 +67,15 @@ export function drillWorlds() {
   return WORLDS.filter(w => w.status === 'live');
 }
 
+/**
+ * A world's questions, without the past-AP ones whose optional bench has not been finished: an AP student who leaves those benches alone is
+ * neither asked them nor held back from mastery by them.
+ */
+function worldProblems(world) {
+  const open = new Set(world.quests.filter(q => isQuestComplete(q)).map(q => q.id));
+  return everyProblem(world).filter(p => !p.beyondAp || open.has(p.quest));
+}
+
 /** Ids of every question a world holds (bench pairs and the end set). */
 export function worldQuestionIds(world) {
   return worldProblems(world).map(p => p.id);
@@ -74,8 +84,10 @@ export function worldQuestionIds(world) {
 /** Every problem in a world, bench pairs in road order, then the end set. Never padded. */
 export async function loadWorldPractice(world) {
   if (!world) return [];
-  if (poolCache.has(world.id)) return poolCache.get(world.id);
   const out = worldProblems(world);
+  // Finishing an optional bench adds its questions, so the kept pool is good only while the count is.
+  const kept = poolCache.get(world.id);
+  if (kept && kept.length === out.length) return kept;
   poolCache.set(world.id, out);
   return out;
 }

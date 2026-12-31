@@ -34,6 +34,9 @@ const RUNNER = await imp('src/learn/engine/stagerunner.js');
 const PRIMER = await imp('src/learn/engine/primers.js');
 const REG = await imp('src/learn/table/kits/pans-registry.js');
 const ratchetFile = join(root, 'tools/teaching-ratchet-teeter.json');
+/** Stages that are meant to stand still, each with its reason (as for Mirrowen). */
+const exceptionsFile = join(root, 'tools/teaching-exceptions-teeter.json');
+const exceptions = existsSync(exceptionsFile) ? JSON.parse(readFileSync(exceptionsFile, 'utf8')) : {};
 const ratchet = existsSync(ratchetFile) ? JSON.parse(readFileSync(ratchetFile, 'utf8')) : {};
 const measured = {};
 
@@ -222,13 +225,14 @@ for (const kind of ['pan', 'vessel', 'beaker', 'vsl', 'qk', 'icebars', 'kbars', 
 const liveOf = st => (st.table?.fixtures || []).some(f => REG.fixtureHandler(f.kind)?.live);
 let total = 0; let dynamic = 0; const staticList = [];
 for (const q of quests) q.stages.forEach((st, i) => { total++; if (liveOf(st)) dynamic++; else staticList.push(`${q.id}:${i + 1}`); });
-measured.static = total - dynamic;
+const excused = staticList.filter(k => exceptions[k]).length;
+measured.static = total - dynamic - excused;
 {
   const allowed = Math.floor(total / 6);
-  console.log(`\n  static ratio: ${dynamic} of ${total} stages carry a mechanism view; ${total - dynamic} static (target at most ${allowed})`);
+  console.log(`\n  static ratio: ${dynamic} of ${total} stages carry a mechanism view; ${total - dynamic} static (${excused} with a written exception; target at most ${allowed})`);
   console.log(`  static: ${staticList.join(', ')}`);
   const prior = ratchet.static ?? total;
-  if (total - dynamic > prior) fail(`more static stages than the ratchet allows (${total - dynamic} > ${prior})`);
+  if (total - dynamic - excused > prior) fail(`more static stages than the ratchet allows (${total - dynamic - excused} > ${prior})`);
   else if (total - dynamic > allowed) (strict ? fail : warn)(`static ratio above the target by ${total - dynamic - allowed} stages`);
   else ok('static ratio within target');
 }

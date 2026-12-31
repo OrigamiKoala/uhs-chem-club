@@ -1,6 +1,6 @@
 /**
  * quicklight/terrain.js — The refinery as drawn: the lava under it, its alleys' paving, the kerbs, rails, fences and retaining
- * walls that close them, the tank bund, and the shells of the six rooms with the structures that stand over them.
+ * walls that close them, the tank bund, and the shells of the eight rooms with the structures that stand over them.
  *
  * Everything here stands on `refinery-plan.js`. The GROUND MESH is the land that is not walked: both flows' hardstanding inside
  * the plant, the flow front between them in section, the bund's floor, the earth banked over the two bunkers, the lava field to
@@ -366,7 +366,7 @@ function pieces(a, b, gaps, len = 24) {
 const GRIMED_KEYS = new Set(['concrete', 'face', 'coping', 'block', 'skirt']);
 
 /** The material keys the refinery is built in. */
-export const BUILT_KEYS = ['concrete', 'face', 'coping', 'floor', 'block', 'steel', 'rail', 'fence', 'corrugated', 'cladding', 'skirt', 'roof', 'grating'];
+export const BUILT_KEYS = ['concrete', 'face', 'coping', 'floor', 'block', 'steel', 'rail', 'fence', 'corrugated', 'cladding', 'skirt', 'roof', 'grating', 'brick', 'shed'];
 
 /** Is a wall's far side, a metre out, the lava outside the plant or a yard's edge (a fence), or a unit inside it (a rail)? */
 const fenced = (v, px, pz) => v.kind === 'yard' || !inPlant(px, pz);
@@ -376,7 +376,7 @@ const fenced = (v, px, pz) => v.kind === 'yard' || !inPlant(px, pz);
  * (`phys: 'ground'`). Keys: concrete (walls, slabs, columns), face (retaining walls, cast against the rock), coping (kerbs,
  * copings, lintels), floor (rooms' floor slabs), block (blockwork infill), steel (beams, frames), rail (handrails), fence (the
  * yards' chain-link), corrugated (the analyser bunker's arch), cladding (insulated vessels' aluminium jacket), skirt (fireproofed
- * concrete round a vessel's skirt), roof (sheeting), grating (open steel floor over a room, never walked).
+ * concrete round a vessel's skirt), roof (sheeting), grating (open steel floor over a room, never walked), brick (the laboratory's walls), shed (the pilot plant's profiled sheet).
  */
 export function buildRefinery(plan) {
   const G = Object.fromEntries(BUILT_KEYS.map(k => [k, []]));
@@ -666,6 +666,31 @@ function buildShell(plan, v, put) {
       const x = r.minX + (r.maxX - r.minX) * i / 3;
       put('concrete', span(x - 0.3, x + 0.3, top - 0.7, top, r.minZ, r.maxZ, 2.4));
     }
+    return;
+  }
+  if (room.shell === 'lab') {
+    // The works laboratory: brick walls on a concrete plinth, a concrete band round their top, a slab on rolled beams, a flat roof behind a coping.
+    const top = L + room.top, W = [r.minX - T, r.maxX + T, r.minZ - T, r.maxZ + T], ring = (key, y0, y1, o, t) => { put(key, span(W[0] - o, W[1] + o, y0, y1, W[2] - o, W[2] + t, t)); put(key, span(W[0] - o, W[1] + o, y0, y1, W[3] - t, W[3] + o, t)); for (const [x0, x1] of [[W[0] - o, W[0] + t], [W[1] - t, W[1] + o]]) put(key, span(x0, x1, y0, y1, W[2] + t, W[3] - t, t)); };
+    sideWalls(v, put, { key: 'brick', top: top + 0.02, base: L - 0.3, thick: T });
+    ring('concrete', top + 0.02, top + 0.62, 0.03, T); put('concrete', span(r.minX, r.maxX, top + 0.34, top + 0.62, r.minZ, r.maxZ, 2.4)); ring('brick', top + 0.62, top + 1.15, 0, 0.35); ring('coping', top + 1.15, top + 1.27, 0.05, 0.42);
+    for (let i = 1; i < 6; i++) { const z = r.minZ + (r.maxZ - r.minZ) * i / 6; for (const [y0, y1, w] of [[0, 0.03, 0.12], [0.03, 0.31, 0.011], [0.31, 0.34, 0.12]]) put('steel', span(r.minX, r.maxX, top + y0, top + y1, z - w, z + w, 1)); }
+    return;
+  }
+  if (room.shell === 'shed') {
+    // The pilot plant: a concrete dwarf wall with profiled sheet standing on it, steel frames up the walls and over the room, purlins and the roof's sheet.
+    const top = L + room.top, eave = top + 0.75, D = v.openings[0], mid = (D.lo + D.hi) / 2;
+    sideWalls(v, put, { key: 'concrete', top: L + 1.2, base: L - 0.3, thick: T });
+    const wall = (alongZ, a, b, p0, p1, y0) => { const g = alongZ ? span(p0, p1, y0, eave, a, b, 1) : span(a, b, y0, eave, p0, p1, 1); put('shed', g); };
+    wall(true, r.minZ - 0.28, r.maxZ + 0.28, r.minX - 0.3, r.minX - 0.22, L + 1.2); wall(true, r.minZ - 0.28, r.maxZ + 0.28, r.maxX + 0.22, r.maxX + 0.3, L + 1.2); wall(false, r.minX - 0.3, r.maxX + 0.3, r.minZ - 0.3, r.minZ - 0.22, L + 1.2);
+    for (const [a, b, y] of [[r.minX - 0.3, D.lo, L + 1.2], [D.hi, r.maxX + 0.3, L + 1.2], [D.lo, D.hi, L + DOOR.top + 0.3]]) wall(false, a, b, r.maxZ + 0.22, r.maxZ + 0.3, y);
+    for (const y of [2.1, 3.3, 4.5]) { for (const x of [r.minX - 0.21, r.maxX + 0.13]) put('steel', span(x, x + 0.08, L + y, L + y + 0.16, r.minZ, r.maxZ, 1)); put('steel', span(r.minX, r.maxX, L + y, L + y + 0.16, r.minZ - 0.21, r.minZ - 0.13, 1)); for (const [a, b] of [[r.minX, D.lo], [D.hi, r.maxX]]) put('steel', span(a, b, L + y, L + y + 0.16, r.maxZ + 0.13, r.maxZ + 0.21, 1)); }
+    for (let i = 0; i < 4; i++) {
+      const z = r.minZ + 0.3 + (r.maxZ - r.minZ - 0.6) * i / 3;
+      for (const s of [r.minX - 0.12, r.maxX + 0.12]) { put('steel', span(s - 0.012, s + 0.012, L + 1.2, top, z - 0.1, z + 0.1, 1)); for (const q of [-0.1, 0.1]) put('steel', span(s - 0.1, s + 0.1, L + 1.2, top, z + q - 0.01, z + q + 0.01, 1)); }
+      put('steel', span(r.minX - 0.22, r.maxX + 0.22, top, top + 0.025, z - 0.12, z + 0.12, 1)); put('steel', span(r.minX - 0.22, r.maxX + 0.22, top + 0.025, top + 0.42, z - 0.01, z + 0.01, 1)); put('steel', span(r.minX - 0.22, r.maxX + 0.22, top + 0.42, top + 0.445, z - 0.12, z + 0.12, 1));
+    }
+    for (let x = r.minX + 0.6; x < r.maxX - 0.3; x += 1.575) put('steel', span(x - 0.035, x + 0.035, top + 0.445, top + 0.62, r.minZ - 0.2, r.maxZ + 0.2, 1));
+    put('shed', span(r.minX - 0.5, r.maxX + 0.5, top + 0.62, top + 0.7, r.minZ - 0.5, r.maxZ + 0.5, 1)); void mid;
     return;
   }
   // The catalyst bunker: concrete walls a metre thick, a half-metre roof slab under the heap, the headwall up to its top.

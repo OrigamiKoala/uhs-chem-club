@@ -61,5 +61,21 @@ export const INTROS = {
       'That yellow dust got into the vent and the whole tower took off. We were two degrees from losing it.',
       'I’ve got a crew who rode that out beside me, and the bosses want to pin it on one of them.'
     ]
+  },
+  'q7-orders': {
+    who: 'quicklight-weather', when: 'Last night',
+    event: { kind: 'gauge', from: 0.8, to: 0.3, shatter: true },
+    tell: [
+      'That was the only gauge on the spare tank. I’d read it for a minute when the glass went.',
+      'The pumps run off that tank if the power drops. Ottavio wants to know when it’s empty, and I’ve got half a page of numbers.'
+    ]
+  },
+  'q9-paths': {
+    who: 'quicklight-tanker', when: 'Yesterday',
+    event: { kind: 'vat', n: 2, lids: true, colors: [[0xc98f3a,0x7f9a5a],[0xc98f3a,0xa8452e]] },
+    tell: [
+      'Same truck, same load, and I filled both of those myself. One sat in the shade and one sat by the boiler.',
+      'Now they don’t match, and the office says I mixed up my deliveries. I’ve driven this road for eleven years.'
+    ]
   }
 };

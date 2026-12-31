@@ -144,7 +144,7 @@ export const CREW = Object.freeze([
   {
     id: 'mirrowen-crane', name: 'Joss Kell', role: 'Crane driver', model: 'crew-m108',
     bio: 'Keeps the dock crane oiled every day waiting for boats to move again.',
-    helpsWith: ['q3-boil'],
+    helpsWith: ['q3-boil', 'q10-closed'],
     schedule: [
       { post: 'boil-1', act: 'idleShift', for: [20, 30] },
       { post: 'boil-8', act: 'look', for: [15, 25] },
@@ -159,6 +159,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q3-boil': [
           ['Now we know why mist kept rising off cold water, so nobody’s panicking about weird fumes near my cab.']
+        ],
+        'q10-closed': [
+          ['We loosened every lid in that shed before we lifted a single can. I slept fine.']
         ]
       }
     },

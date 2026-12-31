@@ -27,6 +27,7 @@ import { ripeness } from './brine.js';
 import { kit, landLines } from '../lib/lite.js';
 import { panBowl, panBrine, heapsOf } from './pans.js';
 import { heapGeometry } from './salt.js';
+import { sheet, worldUV } from './assembly.js';
 import {
   LEVEL, FACE, WALLS, WALL_T, DIKE_W, KERB_T, PAN, EDGE, STAIR, RAMP_L, TERRACE_Z, SHELF, FLOOR4, DOOR, ROOF_T,
   bandAt, dikeStart, shaftOf, shaftPier
@@ -421,6 +422,25 @@ function buildRoomShell(r, put) {
       geo.translate(alongX ? midX : midX + off, y, alongX ? midZ + off : midZ);
       put('brick', geo);
     }
+    slab(top + 0.05);
+    return;
+  }
+  if (r.shell === 'groin') {
+    // Two segmental barrels crossed at one height, so each wall ends in an arch; dressed ribs along the two creases, a boss where they meet.
+    const hx = (v.maxX - v.minX) / 2, hz = (v.maxZ - v.minZ) / 2, spring = 3.5, rise = r.top - spring;
+    const arc = t => { const h = 0.62, R = (1 + h * h) / (2 * h); return (Math.sqrt(R * R - t * t) - (R - h)) / h; };
+    const at = (u, w) => [midX + u * hx, L + spring + rise * arc(Math.min(Math.abs(u), Math.abs(w))), midZ + w * hz];
+    for (let q = 0; q < 4; q++) {
+      const rows = [];
+      for (let j = 0; j <= 14; j++) rows.push(Array.from({ length: 25 }, (_, i) => { const s = Math.max(0.0005, j / 14), t = s * (i / 12 - 1); return q === 0 ? at(s, t) : q === 1 ? at(-s, t) : q === 2 ? at(t, s) : at(t, -s); }));
+      put('brick', worldUV(sheet(rows, { flip: q === 0 || q === 3 })));
+    }
+    for (const s of [-1, 1]) for (let i = 0; i < 26; i++) {
+      const [x0, y0, z0] = at(i / 13 - 1, s * (i / 13 - 1)), [x1, y1, z1] = at((i + 1) / 13 - 1, s * ((i + 1) / 13 - 1)), len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+      const g = block(0.26, 0.24, len + 0.012, 0, 0, 0, { c: 0.02 }); g.rotateX(-Math.atan2(y1 - y0, Math.hypot(x1 - x0, z1 - z0))); g.rotateY(Math.atan2(x1 - x0, z1 - z0)); g.translate((x0 + x1) / 2, (y0 + y1) / 2 + 0.03, (z0 + z1) / 2); put('coping', g);
+    }
+    put('coping', span(midX - 0.3, midX + 0.3, top - 0.16, top + 0.06, midZ - 0.3, midZ + 0.3, { c: 0.05 }));
+    for (const x of [v.minX + 0.2, v.maxX - 0.2]) for (const z of [v.minZ + 0.2, v.maxZ - 0.2]) put('coping', span(x - 0.22, x + 0.22, L + spring - 0.3, L + spring + 0.02, z - 0.22, z + 0.22, { c: 0.04 }));
     slab(top + 0.05);
     return;
   }

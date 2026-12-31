@@ -5,7 +5,7 @@
  * (`verify:teaching:teeter`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'boss-tipper'];
+export const QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope', 'boss-tipper'];
 
 export const TERMS = [
   { id: 'reaction', term: 'reaction', gloss: 'particles of one kind turning into particles of another kind', quest: 'q1-both', stage: 1, re: /\breactions?\b/i },
@@ -25,7 +25,8 @@ export const TERMS = [
   { id: 'precipitate', term: 'precipitate', gloss: 'a solid that forms out of a solution', quest: 'q7-dissolve', stage: 6, re: /\bprecipitate\b/i },
   { id: 'common-ion', term: 'common-ion effect', gloss: 'a salt dissolves less in water that already holds one of its ions', quest: 'q7-dissolve', stage: 6, re: /\bcommon.ion\b/i },
   { id: 'delta-g', term: '$\\Delta G^\\circ$', gloss: 'the standard free energy change: negative means the reaction runs forward by itself', quest: 'q8-free', stage: 1, re: /ΔG/ },
-  { id: 'coupled', term: 'coupled reaction', gloss: 'two reactions added together so that one drives the other', quest: 'q8-free', stage: 7, re: /\bcoupled reaction\b/i }
+  { id: 'coupled', term: 'coupled reaction', gloss: 'two reactions added together so that one drives the other', quest: 'q8-free', stage: 7, re: /\bcoupled reaction\b/i },
+  { id: 'vant-hoff-equation', term: 'van \'t Hoff equation', gloss: '$\\ln K$ changes in a straight line with $\\frac{1}{T}$: slope $-\\frac{\\Delta H^\\circ}{R}$, intercept $\\frac{\\Delta S^\\circ}{R}$', quest: 'q9-slope', stage: 6, re: /\bvan ['’]t Hoff equation\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Teeter's play text (the boss keeps its fiction). */

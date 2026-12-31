@@ -697,7 +697,9 @@ const MIRROWEN = [
   ['q6-solution', 6, 2, 'Molarity', 'Moles in Each Liter', 'The moles of solute in one liter of solution, $M = \\frac{n}{V}$.'],
   ['q6-solution', 6, 3, 'Dilution', 'Same Moles, More Water', 'Adding solvent lowers the concentration but not the moles of solute, so $M_1 V_1 = M_2 V_2$.'],
   ['q7-separate', 7, 3, 'Chromatography', 'Parts Traveling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],
-  ['q7-separate', 7, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.']
+  ['q7-separate', 7, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.'],
+  ['q10-closed', 8, 5, 'Clausius-Clapeyron Equation', 'A Heat Read From Pressures', 'A plot of $\\ln P$ against $\\frac{1}{T}$ is a straight line for a liquid in equilibrium with its vapor. Its slope is $-\\frac{\\Delta H_{vap}}{R}$.'],
+  ['q10-closed', 8, 7, 'Entropy of Vaporization', 'Spreading Out on Boiling', 'The entropy gained when one mole of a liquid becomes vapor. At the boiling point it equals $\\frac{\\Delta H_{vap}}{T}$.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of MIRROWEN) {

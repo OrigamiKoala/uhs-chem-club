@@ -17,6 +17,7 @@ import { TEETER_Q2_SCENES } from './story-scenes-teeter-q2.js';
 import { TEETER_Q3_SCENES } from './story-scenes-teeter-q3.js';
 import { TEETER_Q4_SCENES } from './story-scenes-teeter-q4.js';
 import { TEETER_Q5_SCENES } from './story-scenes-teeter-q5.js';
+import { TEETER_PAST_AP_SCENES } from './story-scenes-past-ap.js';
 import { TEETER_BOSS_SCENES } from './story-scenes-teeter-boss.js';
 
 const N = 48;
@@ -132,5 +133,6 @@ export const TEETER_SCENES = {
   ...TEETER_Q8_SCENES,
   ...TEETER_Q6_SCENES,
   ...TEETER_BOSS_SCENES,
+  ...TEETER_PAST_AP_SCENES,
   'pan-both-ways': panBothWays
 };

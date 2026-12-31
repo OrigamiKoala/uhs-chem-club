@@ -70,8 +70,10 @@ export const STACK = { x: 80, z: 82, h: 46 };
  *   skirt     inside the cracking reactor's skirt: a round concrete skirt, the reactor's bottom head overhead
  *   table     under the reactor train's concrete table: columns, beams, block infill walls
  *   magazine  the catalyst bunker: a concrete box under earth, a loading hopper through its roof (bench 6)
+ *   lab       the works laboratory, off c2: brick walls with a concrete band round their top, a slab on rolled beams (bench 7)
+ *   shed      the pilot plant, off the flare yard: steel frames on a concrete dwarf wall, profiled sheet on their rails (bench 8)
  * `top` is the clear height over the floor at the plate; `sky` how much of the sky's fill the cover mask leaves; `mound` the
- * earth's top over a bunker (world height).
+ * earth's top over a bunker (world height). `back` stands the plate further out from the back wall than `PLATE_FROM_BACK`; `seen` is how far off its contents are drawn from (48 m where it is not given).
  */
 export const ROOMS = [
   { id: 'room-1', site: 'site-1', rect: { minX: -43.4, maxX: -31, minZ: -46.2, maxZ: -34.2 }, floor: CELLAR, door: 'maxX', onto: 'court-1', doorT: 1.0, shell: 'arch', top: 4.8, sky: 0.12, mound: 3.0 },
@@ -79,7 +81,9 @@ export const ROOMS = [
   { id: 'room-3', site: 'site-3', rect: { minX: -62.8, maxX: -50.8, minZ: -12.4, maxZ: -0.4 }, floor: PIT, door: 'maxX', onto: 'court-3', doorT: 0.8, shell: 'cellar', top: 4.7, sky: 0.15 },
   { id: 'room-4', site: 'site-4', rect: { minX: -31.2, maxX: -18.8, minZ: 21.2, maxZ: 34 }, floor: PLOT, door: 'maxZ', onto: 'c1', doorT: 4.0, shell: 'skirt', top: 6.2, sky: 0.12 },
   { id: 'room-5', site: 'site-5', rect: { minX: 18, maxX: 36, minZ: 25, maxZ: 37.2 }, floor: PLOT, door: 'maxZ', onto: 'c1', doorT: 0.8, shell: 'table', top: 5.0, sky: 0.2 },
-  { id: 'room-6', site: 'site-6', rect: { minX: -37, maxX: -25, minZ: 50, maxZ: 62 }, floor: CAT, door: 'maxX', onto: 'court-6', doorT: 1.0, shell: 'magazine', top: 4.6, sky: 0.12, mound: 9.8 }
+  { id: 'room-6', site: 'site-6', rect: { minX: -37, maxX: -25, minZ: 50, maxZ: 62 }, floor: CAT, door: 'maxX', onto: 'court-6', doorT: 1.0, shell: 'magazine', top: 4.6, sky: 0.12, mound: 9.8 },
+  { id: 'room-7', site: 'site-7', rect: { minX: 21, maxX: 33.4, minZ: 66.4, maxZ: 79.2 }, floor: PLOT, door: 'maxZ', onto: 'c2', doorT: 0.8, shell: 'lab', seen: 20, top: 4.5, sky: 0.15 },
+  { id: 'room-8', site: 'site-8', rect: { minX: 65.2, maxX: 79, minZ: 39, maxZ: 51.2 }, floor: PLOT, door: 'maxZ', onto: 'flare', doorT: 0.8, shell: 'shed', back: 3.9, seen: 11, top: 5.2, sky: 0.15 }
 ];
 
 /** The cracking reactor's skirt round room 4: its centre and its inside radius (it takes in the room's corners). */
@@ -318,6 +322,8 @@ export function makeRefineryPlan() {
     for (const r of rooms) if (r.mound) { const x = r.rect.maxX + r.doorT; both(xs, x); }
     for (const v of volumes) {
       const r = v.rect;
+      // A room or a doorway level with the plant round it makes no step: its own edges will do.
+      if (!OPEN_KINDS.includes(v.kind) && !underEarth(v) && land(r.minX - 1, r.minZ - 1) === v.floor.y0 && land(r.maxX + 1, r.maxZ + 1) === v.floor.y0) { for (const x of [r.minX, r.maxX]) xs.add(x); for (const z of [r.minZ, r.maxZ]) zs.add(z); continue; }
       for (const x of [r.minX, r.maxX]) { xs.add(x); xs.add(r2(x - EDGE)); xs.add(r2(x + EDGE)); xs.add(r2(x - EDGE - 0.06)); xs.add(r2(x + EDGE + 0.06)); }
       for (const z of [r.minZ, r.maxZ]) { zs.add(z); zs.add(r2(z - EDGE)); zs.add(r2(z + EDGE)); zs.add(r2(z - EDGE - 0.06)); zs.add(r2(z + EDGE + 0.06)); }
     }

@@ -1,6 +1,6 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. This is a plan. Nothing in it is built, and no code changed with it.
+Written 2026-12-23, reworked 2026-12-30. This is a plan. **Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). It was built ahead of phase 1 by request; phase 1 and everything else here is still to do.
 
 **What the rework changed.** Two of the three new worlds are gone: the equilibria benches go into Teeter, Verdigris and Brinewire, and the structure benches into Lanternfall, Ligar and Lodestone. Descriptive chemistry moves to Kettle, which also gets the reaction prediction it lacks. The one new world is now 16 real labs, guided at first and written by the student at the end. Thornmere is now counted as built: all seven sites and the finale are live. What organic chemistry still lacks goes into those sites as new sections, not into an eighth site.
 
@@ -617,7 +617,7 @@ That is about 460 stages of new design, about two fifths of the size of the game
   4. The other single stages, world by world in road order. They need no new ground, so one session can do a world.
   5. The AP practice questions.
 - **Phase 1 is done when** every question in 4.1 can be answered by someone who has only played the game's required path. Check it against the seven exams.
-- **Phase 2** builds only on benches that exist. MIR-3, QUI-1 and QUI-3 close 25 past questions. TEE-1 is there because finding $\Delta H^\circ$ and $\Delta S^\circ$ from a temperature graph has come up in some form in all four years.
+- **Phase 2 (built 2026-12-31)** builds only on benches that exist. MIR-3, QUI-1 and QUI-3 close 25 past questions. TEE-1 is there because finding $\Delta H^\circ$ and $\Delta S^\circ$ from a temperature graph has come up in some form in all four years.
 - **The laboratory can start any time after phase 1.** L1 to L7, L9, L12 and L14 need only benches that exist today. Begin with a trial: slim the engine, then build L3 (guided) and L14 (own procedure) from start to finish, at 3D On, 3D Off and on a phone. If a student-written lab does not work there, change the design before making fourteen more.
 - **The laboratory can open before its ground is built.** A world without terrain may run its benches in their own room at 3D On, as Kettle did (`PRODUCT.md`). Where the lab stands in the story is to be settled before its ground is modeled.
 - **Thornmere's sections** depend on nothing else in this plan, and nothing else depends on them except L15, whose extraction is easier after S5's new section.

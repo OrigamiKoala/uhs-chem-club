@@ -500,6 +500,222 @@
       ],
       "answer": "a",
       "explanation": "Unlinked polymer chains are held together only by dispersion forces and can slide when warmed; covalent cross-links tie the chains into a rigid network."
+    },
+    {
+      "id": "q10-closed#e1",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A sealed rigid flask of liquid and vapor is heated slowly. Its pressure climbs steeply, then the graph bends and climbs gently in a straight line. What is true after the bend?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Only vapor is left, and it follows the gas law"
+        },
+        {
+          "id": "b",
+          "label": "The liquid is boiling at constant pressure"
+        },
+        {
+          "id": "c",
+          "label": "Liquid and vapor are both present"
+        },
+        {
+          "id": "d",
+          "label": "The vapor is condensing"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Before the bend, heating also adds vapor. After it there is no liquid left to evaporate, so the pressure rises only as $P \\propto T$."
+    },
+    {
+      "id": "q10-closed#e2",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A vapor at $5.0$ kPa fills $12$ L. It is compressed at a temperature where the vapor pressure of its liquid is $20$ kPa. At what volume does liquid first appear?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3.0$ L"
+        },
+        {
+          "id": "b",
+          "label": "$4.0$ L"
+        },
+        {
+          "id": "c",
+          "label": "$48$ L"
+        },
+        {
+          "id": "d",
+          "label": "$6.0$ L"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Until liquid appears, $PV$ is constant: $V = \\frac{5.0 \\times 12}{20} = 3.0$ L. Below that volume the pressure stays at 20 kPa while vapor condenses."
+    },
+    {
+      "id": "q10-closed#e3",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A plot of $\\ln P$ against $\\frac{1}{T}$ for a liquid has a slope of $-4500$ K. What is its heat of vaporization?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$37.4\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$-37.4\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$4.5\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$0.54\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The slope is $-\\frac{\\Delta H_{\\text{vap}}}{R}$, so $\\Delta H_{\\text{vap}} = 4500 \\times 8.314 = 37\\,400\\,\\frac{\\text{J}}{\\text{mol}}$. Vaporizing always takes in energy."
+    },
+    {
+      "id": "q10-closed#e4",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A liquid boils at $350$ K under $101$ kPa and has $\\Delta H_{\\text{vap}} = 35.0\\,\\frac{\\text{kJ}}{\\text{mol}}$. What is its vapor pressure at $320$ K?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$33$ kPa"
+        },
+        {
+          "id": "b",
+          "label": "$92$ kPa"
+        },
+        {
+          "id": "c",
+          "label": "$62$ kPa"
+        },
+        {
+          "id": "d",
+          "label": "$310$ kPa"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ln\\frac{P}{101} = \\frac{35000}{8.314}\\left(\\frac{1}{350} - \\frac{1}{320}\\right) = -1.13$, so $P = 101 \\times 0.324 = 33$ kPa."
+    },
+    {
+      "id": "q10-closed#e5",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Benzene boils at $353$ K with $\\Delta H_{\\text{vap}} = 30.7\\,\\frac{\\text{kJ}}{\\text{mol}}$. What is its entropy of vaporization there?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$87\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "b",
+          "label": "$0.087\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "c",
+          "label": "$384\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "d",
+          "label": "$0\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At the boiling point $\\Delta G = 0$, so $\\Delta S = \\frac{\\Delta H}{T} = \\frac{30\\,700}{353} = 87$. It is the free energy change that is zero there, not the entropy change."
+    },
+    {
+      "id": "q10-closed#e6",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "On a phase diagram, the solid-liquid line of a substance leans to the left as pressure rises. What follows?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The solid floats in its liquid"
+        },
+        {
+          "id": "b",
+          "label": "The solid sinks in its liquid"
+        },
+        {
+          "id": "c",
+          "label": "The substance cannot be melted by pressure"
+        },
+        {
+          "id": "d",
+          "label": "The liquid is less dense than the solid"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Leaning left means that raising the pressure at one temperature can melt the solid. Pressure favors the denser phase, so here the liquid is denser, as it is for water."
+    },
+    {
+      "id": "q10-closed#e7",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A substance has its triple point at $217$ K and $5.2$ bar. A solid sample is warmed slowly at $1$ bar. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It turns straight into vapor"
+        },
+        {
+          "id": "b",
+          "label": "It melts at $217$ K, then boils"
+        },
+        {
+          "id": "c",
+          "label": "It melts at a temperature above $217$ K"
+        },
+        {
+          "id": "d",
+          "label": "It stays solid at any temperature"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Below the triple-point pressure there is no liquid region on the diagram, so the solid goes straight to vapor. This is what dry ice does in open air."
+    },
+    {
+      "id": "q10-closed#e8",
+      "quest": "q10-closed",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "At one temperature, raising the pressure turns solid form I of a substance into solid form II. Which statement must be true?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Form II is denser than form I"
+        },
+        {
+          "id": "b",
+          "label": "Form I is denser than form II"
+        },
+        {
+          "id": "c",
+          "label": "Form II melts at a lower pressure"
+        },
+        {
+          "id": "d",
+          "label": "Form II has weaker attractions between its molecules"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Pressure always favors the phase with the smaller volume. The rule is the same for two solids as for a solid and a liquid."
     }
   ],
   "bench": {
@@ -1209,6 +1425,110 @@
           }
         ],
         "finish": "Rf is a ratio of two distances, so it stays the same however far the front runs, and it can be used to predict a spot's height on a longer strip."
+      }
+    },
+    "q10-closed": {
+      "problems": [
+        {
+          "id": "q10-closed#b1",
+          "quest": "q10-closed",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A rigid $2.0$ L flask at $25\\,^\\circ\\text{C}$ holds liquid water and its vapor at $3.2$ kPa. The same amount of water is moved to an empty $4.0$ L flask at $25\\,^\\circ\\text{C}$, and some liquid is still left. What is the pressure of the vapor?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$3.2$ kPa"
+            },
+            {
+              "id": "b",
+              "label": "$1.6$ kPa"
+            },
+            {
+              "id": "c",
+              "label": "$6.4$ kPa"
+            },
+            {
+              "id": "d",
+              "label": "$0$ kPa"
+            }
+          ],
+          "answer": "a",
+          "explanation": "While liquid is left, the vapor pressure depends only on temperature. More water evaporates to fill the larger flask to the same 3.2 kPa."
+        },
+        {
+          "id": "q10-closed#b2",
+          "quest": "q10-closed",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "At $50\\,^\\circ\\text{C}$ the vapor pressure of water is $12.3$ kPa. What mass of vapor ($18.0\\,\\frac{\\text{g}}{\\text{mol}}$) is in a $20.0$ L flask that also holds liquid water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.65$ g"
+            },
+            {
+              "id": "b",
+              "label": "$10.7$ g"
+            },
+            {
+              "id": "c",
+              "label": "$0.0916$ g"
+            },
+            {
+              "id": "d",
+              "label": "$3.30$ g"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$n = \\frac{PV}{RT} = \\frac{12.3 \\times 20.0}{8.314 \\times 323} = 0.0916$ mol, and $0.0916 \\times 18.0 = 1.65$ g. The mass of liquid beside it does not matter."
+        }
+      ],
+      "worked": {
+        "id": "q10-closed#w",
+        "quest": "q10-closed",
+        "beyondAp": true,
+        "title": "Is there still liquid in the flask?",
+        "setup": "$2.00$ g of water ($18.0\\,\\frac{\\text{g}}{\\text{mol}}$) is sealed in an empty rigid $25.0$ L flask at $50\\,^\\circ\\text{C}$, where the vapor pressure of water is $12.3$ kPa. Decide whether liquid is left, then find what happens at $80\\,^\\circ\\text{C}$, where the vapor pressure is $47.4$ kPa.",
+        "steps": [
+          {
+            "say": "How many moles of vapor would fill the flask at $12.3$ kPa and $323$ K?",
+            "kind": "number",
+            "answer": 0.1145,
+            "unit": "mol",
+            "calc": "12.3*25.0/(8.314*323)",
+            "hint": "Use $n = \\frac{PV}{RT}$ with kPa and L.",
+            "explain": "$n = \\frac{12.3 \\times 25.0}{8.314 \\times 323} = 0.115$ mol."
+          },
+          {
+            "say": "How many moles of water are in the flask?",
+            "kind": "number",
+            "answer": 0.111,
+            "unit": "mol",
+            "calc": "2.00/18.0",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{2.00}{18.0} = 0.111$ mol. This is less than 0.115 mol, so all of it evaporates."
+          },
+          {
+            "say": "What is the pressure at $50\\,^\\circ\\text{C}$?",
+            "kind": "number",
+            "answer": 11.9,
+            "unit": "kPa",
+            "calc": "2.00/18.0*8.314*323/25.0",
+            "hint": "With no liquid left, the gas law sets the pressure.",
+            "explain": "$P = \\frac{0.111 \\times 8.314 \\times 323}{25.0} = 11.9$ kPa, just under the vapor pressure."
+          },
+          {
+            "say": "What is the pressure at $80\\,^\\circ\\text{C}$ ($353$ K)?",
+            "kind": "number",
+            "answer": 13.0,
+            "unit": "kPa",
+            "calc": "2.00/18.0*8.314*353/25.0",
+            "hint": "The same gas is only warmed, so $P$ goes as $T$.",
+            "explain": "$P = 11.9 \\times \\frac{353}{323} = 13.0$ kPa, far below $47.4$ kPa because there is no liquid to supply more vapor."
+          }
+        ],
+        "finish": "Always compare the moles you have with the moles the vapor could hold. The smaller number decides which rule sets the pressure."
       }
     },
     "boss-undertow": {

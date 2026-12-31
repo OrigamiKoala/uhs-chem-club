@@ -1,5 +1,5 @@
 /**
- * mirrowen/stations.js — The seven hosts: the rooms of the harbour a Learn bench is built into.
+ * mirrowen/stations.js — The eight hosts: the rooms of the harbour a Learn bench is built into.
  *
  * Each builder returns the machinery AND its bench as ONE object in the host frame, so the overlap rule
  * (which exempts a body's own parts) lets the bench stand against the machine it belongs to, and the bay
@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { BENCH_BAY, buildBayBench, ctxMats } from '../bench-bay.js';
 import { HOST_PLAN } from './host-plan.js';
 import { crystalGeometry, rng } from './kit.js';
+import { gasHouse } from './gas-house.js';
 
 const LAMP = 0xd99423;
 const Y = new THREE.Vector3(0, 1, 0);
@@ -677,6 +678,27 @@ function buildEvaporator(w) {
   return done(h);
 }
 
+/* ======================================================================
+   8. THE BUOY GAS HOUSE (site-8, q10-closed, Closed Containers)
+   On the mole head: where the harbour's lamp buoys are charged with gas. The receiver lies behind the plate with a gauge
+   glass at each end, the storage cylinders stand to the left, the belt-driven compressor to the right (`gas-house.js`).
+   ====================================================================== */
+
+function buildGasHouse(w) {
+  const h = start(w, 'site-8', 'gas-house');
+  const { k, M, g, colliders } = h;
+  const TOP = 5.6;
+  g.add(gasHouse(w));
+  pendant(k, M, g, 0, 3.8, -0.3, TOP, { intensity: 8, distance: 13 });
+  pendant(k, M, g, -4.0, 3.9, 0.9, TOP, { intensity: 6, distance: 10 });
+  pendant(k, M, g, 4.0, 3.9, 0.9, TOP, { intensity: 6, distance: 10 });
+  colliders.push(
+    { lx: 0, lz: -2.72, hw: 2.45, hd: 0.58 },
+    { lx: -5.0, lz: -1.1, hw: 1.5, hd: 2.15 }, { lx: 4.75, lz: -1.15, hw: 1.6, hd: 2.1 }
+  );
+  return done(h);
+}
+
 export const HOST_BUILDERS = {
   'site-1': buildDeckhouse,
   'site-2': buildPumpRoom,
@@ -684,5 +706,6 @@ export const HOST_BUILDERS = {
   'site-4': buildHold,
   'site-5': buildThawShed,
   'site-6': buildSaltStore,
-  'site-7': buildEvaporator
+  'site-7': buildEvaporator,
+  'site-8': buildGasHouse
 };

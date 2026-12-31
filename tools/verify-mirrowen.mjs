@@ -9,7 +9,7 @@
  *  - THE PLAN: volumes do not overlap, every doorway is declared from both sides on one plane with one floor,
  *    every room is at least 11.2 x 11 m with 5.2 m of headroom, the ground volumes' floors span 7 m and more
  *  - NO TWO THINGS OCCUPY THE SAME SPACE (`overlap.mjs`, 0.06 m), NO BODY IS BURIED, no round landmark turned
- *  - WORLD SHAPE: bench ground spans >= 3 m (spec 8.2), >= 6 of 7 benches housed, no cloned coordinates, not
+ *  - WORLD SHAPE: bench ground spans >= 3 m (spec 8.2), >= 6 of 8 benches housed, no cloned coordinates, not
  *    one circle, not two columns, <= 2 plates in view from the spawn (spec none), a single floor
  *  - THE WALK: flood fill from the spawn reaches every approach, the pad and the Undertow's ground with no
  *    ledge; every reachable cell is inside a declared walk volume (nobody reaches the water, the ice, a roof,
@@ -89,7 +89,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit06-states-of-matter.
 const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([^"']+)["']/g)].map(m => ({ id: m[1], title: m[2] }));
 {
   const questIds = chartQuests.map(q => q.id);
-  check(questIds.length === 7, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not seven`);
+  check(questIds.length === 8, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not eight`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = questIds.filter(q => !siteQuests.includes(q));
   check(missing.length === 0, 'every unit06 bench has a site on the ground', `quests with no site: ${missing.join(', ')}`);
@@ -109,8 +109,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([
     if (!words.some(w => title.has(w))) off.push(`${s.id} reads "${s.label}", which shares no word with "${q?.title}"`);
   }
   check(off.length === 0, 'every site label names its bench by what it teaches', off.join('\n         '));
-  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'evaporator-flat'];
-  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the seven hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store and evaporator flat', 'a site names the wrong host');
+  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'evaporator-flat', 'gas-house'];
+  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the eight hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store, evaporator flat and gas house', 'a site names the wrong host');
   const stages = world.sites.map(s => s.stage);
   check(new Set(stages).size === stages.length, 'site stage numbers are unique', 'two sites claim the same stage number');
   const bad = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });

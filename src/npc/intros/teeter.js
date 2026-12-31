@@ -77,5 +77,13 @@ export const INTROS = {
       'That’s my twin, Rin. I’ve left the porch lamp on for twelve years.',
       'Both of those started the same. One hardly changed, and the other went nearly all the way.'
     ]
+  },
+  'q9-slope': {
+    who: 'teeter-surveyor',
+    event: { kind: 'stove' },
+    tell: [
+      'There goes the fire again. I need that kiln hot to make lime, and I need lime to set those corner stones.',
+      'My granddad just knew when it was ready. I’ve got two loads left, and the bus still comes under that wall every morning.'
+    ]
   }
 };

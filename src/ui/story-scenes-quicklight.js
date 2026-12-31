@@ -6,6 +6,7 @@
 import { planKineticsRun, planMB } from '../learn/engine/ratedata.js';
 import { C, text, ground, win, ease } from './story-kit.js';
 import { paintQuicklightAnim } from './quicklight-anims.js';
+import { QUICKLIGHT_PAST_AP_SCENES } from './story-scenes-past-ap.js';
 
 /**
  * A debrief that replays the quest's animations, one per beat: `tos` are the beats' `to` values in `quest-story.js`.
@@ -170,6 +171,7 @@ function rateCollide(ctx, w, h, t) {
 }
 
 export const QUICKLIGHT_SCENES = {
+  ...QUICKLIGHT_PAST_AP_SCENES,
   'rate-watch': beatScene(['steeper', 'thinning', 'two-for-one', 'lump-powder'], [0.24, 0.48, 0.72, 0.96]),
   'rate-law': beatScene(['order-one', 'order-two', 'order-zero'], [0.32, 0.64, 0.96]),
   'rate-time': beatScene(['halving', 'ln-straight', 'halving-second'], [0.32, 0.64, 0.96]),

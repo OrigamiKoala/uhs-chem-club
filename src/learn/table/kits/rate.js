@@ -16,6 +16,9 @@ import './rate-collide.js';
 import './rate-mb.js';
 import './rate-profile.js';
 import './rate-steps.js';
+// The two optional olympiad benches (q7-orders, q9-paths).
+import './rate-orders.js';
+import './rate-paths.js';
 // Glass for the vessel and the lead clip (the 3D reaction kit): after the fixtures above, before `installRateDresses`.
 import './rate-vessels.js';
 import { replayVessels, paintPickFrame, paintPickHint } from './rate-vessel.js';
@@ -85,7 +88,7 @@ export const RATE_KIT = {
 installRateDresses(allFixtureEntries());
 registerKit(RATE_KIT);
 
-const OWN_TITLE = new Set(['kvessel', 'lead', 'collview', 'kprofile', 'rateslog', 'rateboard', 'choice', 'mbhist', 'plotter', 'arrplot', 'arrprobe', 'arrlinear']);
+const OWN_TITLE = new Set(['kvessel', 'lead', 'collview', 'kprofile', 'rateslog', 'rateboard', 'choice', 'mbhist', 'plotter', 'arrplot', 'arrprobe', 'arrlinear', 'kinplot', 'clockrun', 'phbench', 'race', 'twohills', 'chainrun', 'meeting', 'bondwell']);
 
 export function rateTable(spec, { w = RATE_BOUNDS.w, h = RATE_BOUNDS.h, recorder = null } = {}) {
   // A knob at the low end of a dial stands over the first letter of its own name: Quicklight's dial names start clear of it.
@@ -103,3 +106,5 @@ export { collviewFixture } from './rate-collide.js';
 export { mbhistFixture } from './rate-mb.js';
 export { kprofileFixture } from './rate-profile.js';
 export { stepsFixture, stepScene } from './rate-steps.js';
+export { kinplotFixture, clockFixture, phbenchFixture } from './rate-orders.js';
+export { raceFixture, twohillsFixture, chainFixture, meetingFixture, bondwellFixture } from './rate-paths.js';

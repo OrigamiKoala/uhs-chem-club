@@ -4,7 +4,7 @@
  * banned synonym of them.
  */
 
-export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'boss-flare'];
+export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'q7-orders', 'q9-paths', 'boss-flare'];
 
 export const TERMS = [
   { id: 'concentration', term: 'concentration', gloss: 'how many moles of a substance are dissolved in each liter, written $[\\ce{A}]$ in $\\text{mol}/\\text{L}$', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
@@ -30,7 +30,14 @@ export const TERMS = [
   { id: 'adsorb', term: 'adsorb', gloss: 'to stick onto the outside surface of a solid catalyst instead of soaking inside', quest: 'q6-shortcut', stage: 5, re: /\badsorbs?(ed|ing)?\b/i },
   { id: 'heterogeneous-catalyst', term: 'heterogeneous catalyst', gloss: 'a catalyst in a different phase from the reactants, like a solid metal with a gas', quest: 'q6-shortcut', stage: 5, re: /\bheterogeneous catalysts?\b/i },
   { id: 'enzyme', term: 'enzyme', gloss: 'a biological catalyst, usually a protein, that binds reactants at an active site', quest: 'q6-shortcut', stage: 5, re: /\benzymes?\b/i },
-  { id: 'active-site', term: 'active site', gloss: 'the binding site on an enzyme where the reacting molecule attaches and reacts', quest: 'q6-shortcut', stage: 5, re: /\bactive sites?\b/i }
+  { id: 'active-site', term: 'active site', gloss: 'the binding site on an enzyme where the reacting molecule attaches and reacts', quest: 'q6-shortcut', stage: 5, re: /\bactive sites?\b/i },
+  { id: 'pseudo-first-order', term: 'pseudo-first-order', gloss: 'behaving as first order because every other reactant is in such excess that its concentration stays constant', quest: 'q7-orders', stage: 4, re: /\bpseudo-first-order\b/i },
+  { id: 'clock-reaction', term: 'clock reaction', gloss: 'a reaction whose color appears suddenly, once a fixed small amount of a second reactant is used up', quest: 'q7-orders', stage: 5, re: /\bclock reactions?\b/i },
+  { id: 'kinetic-control', term: 'kinetic control', gloss: 'conditions where the products cannot turn back, so the one that forms fastest is the main product', quest: 'q9-paths', stage: 4, re: /\bkinetic control\b/i },
+  { id: 'thermodynamic-control', term: 'thermodynamic control', gloss: 'conditions where products can turn back into reactants, so the most stable one is the main product', quest: 'q9-paths', stage: 4, re: /\bthermodynamic control\b/i },
+  { id: 'frequency-factor', term: 'frequency factor', gloss: 'the number $A$ in the Arrhenius equation: how often particles collide while facing the right way', quest: 'q9-paths', stage: 7, re: /\bfrequency factors?\b/i },
+  { id: 'deuterium', term: 'deuterium', gloss: 'hydrogen with one neutron, $\\ce{^{2}H}$, about twice the mass of ordinary hydrogen', quest: 'q9-paths', stage: 8, re: /\bdeuterium\b/i },
+  { id: 'isotope-effect', term: 'isotope effect', gloss: 'a change in rate when an atom is swapped for a heavier isotope of the same element', quest: 'q9-paths', stage: 8, re: /\bisotope effects?\b/i }
 ];
 
 export const BANNED = [

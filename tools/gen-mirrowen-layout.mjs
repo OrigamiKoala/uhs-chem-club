@@ -29,7 +29,8 @@ const LABELS = {
   'site-4': 'Bench 4 - Types of Solids',
   'site-5': 'Bench 5 - Phase Changes',
   'site-6': 'Bench 6 - Solutions and Solubility',
-  'site-7': 'Bench 7 - Separating Mixtures'
+  'site-7': 'Bench 7 - Separating Mixtures',
+  'site-8': 'Bench 8 - Closed Containers'
 };
 
 const sites = ROOMS.map((rm, i) => {

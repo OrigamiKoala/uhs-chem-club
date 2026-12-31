@@ -64,7 +64,7 @@ export const TOPICS = {
     questions: [
       'q1-states#b2', 'q1-states#0', 'q2-grip#e1', 'q2-grip#0', 'q3-boil#0', 'q3-boil#b1',
       'q4-solids#b1', 'q4-solids#e1', 'q5-crossing#b2', 'q5-crossing#b1', 'q6-solution#b2', 'q6-solution#0',
-      'q7-separate#2', 'q7-separate#b1'
+      'q7-separate#2', 'q7-separate#b1', 'q10-closed#b1'
     ]
   },
   unit07: {
@@ -84,7 +84,7 @@ export const TOPICS = {
     questions: [
       'q1-both#b2', 'q1-both#b1', 'q2-k#b1', 'q2-k#b2', 'q3-q#b1', 'q3-q#b2',
       'q4-properties#b2', 'q4-properties#b1', 'q5-ice#b2', 'q5-ice#b1', 'q6-lean#b1', 'q7-dissolve#b1', 'q7-dissolve#b2',
-      'q8-free#b1', 'q8-free#b2'
+      'q8-free#b1', 'q8-free#b2', 'q9-slope#b1'
     ]
   },
   unit09: {
@@ -112,7 +112,7 @@ export const TOPICS = {
     description: "Reaction rates, rate laws, half-life, activation energy, mechanisms and catalysts: definitions and practice problems with explained answers.",
     questions: [
       'q1-watch#e1', 'q1-watch#b1', 'q2-law#e1', 'q2-law#b2', 'q3-time#b1', 'q3-time#b2',
-      'q4-collide#b2', 'q4-collide#e1', 'q5-steps#b2', 'q5-steps#e1', 'q6-shortcut#b2', 'q6-shortcut#b1'
+      'q4-collide#b2', 'q4-collide#e1', 'q5-steps#b2', 'q5-steps#e1', 'q6-shortcut#b2', 'q6-shortcut#b1', 'q7-orders#b1', 'q9-paths#b1'
     ]
   },
   unit12: {

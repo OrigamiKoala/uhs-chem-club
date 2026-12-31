@@ -181,6 +181,25 @@
       "label": "Bench 7 - Separating Mixtures",
       "structure": "evaporator-flat",
       "built": true
+    },
+    {
+      "id": "site-8",
+      "questId": "q10-closed",
+      "stage": 8,
+      "roomId": "room-8",
+      "pos": [
+        92.4,
+        0,
+        -85
+      ],
+      "approachPos": [
+        87.8,
+        1.6,
+        -85
+      ],
+      "label": "Bench 8 - Closed Containers",
+      "structure": "gas-house",
+      "built": true
     }
   ],
   "landmarks": [
@@ -1007,6 +1026,18 @@
           -1.2,
           7
         ]
+      },
+      "site-8": {
+        "pos": [
+          87.8,
+          1.6,
+          -85
+        ],
+        "lookAt": [
+          92.4,
+          1.2,
+          -85
+        ]
       }
     }
   },
@@ -1018,7 +1049,8 @@
       "site-4",
       "site-5",
       "site-6",
-      "site-7"
+      "site-7",
+      "site-8"
     ]
   },
   "tracks": []

@@ -9,7 +9,8 @@
  *   5. q5-crossing  — The Crossing (CED 6.5)
  *   6. q6-solution  — Taken Into Solution (CED 3.7, 3.8, 3.10, 6.1, 6.4)
  *   7. q7-separate  — Pulling Apart (CED 3.9)
- *   8. boss-undertow — The Undertow (CED 3.1, 3.3, 3.10, 6.5)
+ *   8. q10-closed   — Closed Containers (optional, past AP: `docs/plans/usnco-coverage-and-quest-plan.md`)
+ *   9. boss-undertow — The Undertow (CED 3.1, 3.3, 3.10, 6.5)
  *
  * The spec and the build record are `docs/plans/mirrowen-world.md`.
  */
@@ -23,7 +24,7 @@ export const UNIT_06 = {
   place: 'Tidal shelf',
   title: 'States of Matter',
   line: 'Intermolecular forces, phase changes, and solutions.',
-  brief: 'Investigate intermolecular forces, vapor pressure, phase transitions, heating curves, and solutions across seven benches.',
+  brief: 'Investigate intermolecular forces, vapor pressure, phase transitions, heating curves, and solutions across eight benches.',
 
   quests: [
     {
@@ -88,6 +89,17 @@ export const UNIT_06 = {
       stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit06/q7-separate.js')
+    },
+    {
+      id: 'q10-closed',
+      title: 'Closed Containers',
+      line: 'Liquid sealed in a flask, vapor under a piston, and a solid that sinks.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit06/q10-closed.js')
     },
     {
       id: 'boss-undertow',

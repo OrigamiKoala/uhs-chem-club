@@ -149,7 +149,7 @@ function into(d, p) {
   // From a terrace below, the dike's edge hides all but the ceiling.
   if (Math.abs(p.y - 1.6 - d.floor) > 2.2) return false;
   if (p.x > d.at) return p.x < d.inner + 0.5 && p.z > d.lo - 1 && p.z < d.hi + 1;
-  const D = d.at - p.x, k = D / (D + d.inner - d.at), at = z => p.z + (z - p.z) * k; if (D > 45) return false;
+  const D = d.at - p.x, k = D / (D + d.inner - d.at), at = z => p.z + (z - p.z) * k; if (Math.hypot(D, p.z - (d.lo + d.hi) / 2) > 45) return false;
   return Math.max(at(d.lo), d.lo) < Math.min(at(d.hi), d.hi) + 0.2;
 }
 const show = (o, on) => { if (o.visible !== on) o.visible = on; }, all = (list, on) => { for (const o of list) show(o, on); };
