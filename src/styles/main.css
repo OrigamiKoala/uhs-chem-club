@@ -1073,6 +1073,27 @@ body:has(.m-landing) .app-viewport {
   text-decoration: none;
 }
 
+.landing-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.landing-links a {
+  padding: 0.75rem 0.25rem;
+  font-size: var(--fs-body-sm);
+  color: rgba(251, 249, 245, 0.82);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92);
+}
+
+.landing-links a:hover,
+.landing-links a:focus-visible {
+  color: var(--text-bright);
+}
+
 .landing-btn {
   display: inline-flex;
   align-items: center;

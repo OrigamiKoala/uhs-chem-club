@@ -5,8 +5,42 @@
   <meta charset="UTF-8">
   <meta name="viewport"
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Avalon</title>
-  <meta name="description" content="Avalon — interactive chemistry learning game.">
+  <title>Avalon: A Video Game to Teach Chemistry</title>
+  <meta name="description" content="Learn high school and AP Chemistry by playing a 3D game in your browser, from atoms and gas laws to electrochemistry and organic chemistry.">
+  <!-- The same build also answers on *.vercel.app: this is the address search engines should list (build/pages.mjs, SITE). -->
+  <link rel="canonical" href="https://chem.trscienceclub.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Avalon">
+  <meta property="og:title" content="Avalon: A Video Game to Teach Chemistry">
+  <meta property="og:description" content="Learn high school and AP Chemistry by playing a 3D game in your browser, from atoms and gas laws to electrochemistry and organic chemistry.">
+  <meta property="og:url" content="https://chem.trscienceclub.org/">
+  <meta property="og:image" content="https://chem.trscienceclub.org/art/landing-reel.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", "@id": "https://chem.trscienceclub.org/#website", "name": "Avalon", "url": "https://chem.trscienceclub.org/", "inLanguage": "en" },
+        {
+          "@type": ["VideoGame", "WebApplication"],
+          "name": "Avalon",
+          "url": "https://chem.trscienceclub.org/",
+          "image": "https://chem.trscienceclub.org/art/landing-reel.jpg",
+          "description": "A 3D video game that teaches high school and AP Chemistry in the browser.",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Any",
+          "gamePlatform": "Web browser",
+          "genre": "Educational",
+          "inLanguage": "en",
+          "isAccessibleForFree": true,
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "audience": { "@type": "EducationalAudience", "educationalRole": "student" }
+        }
+      ]
+    }
+  </script>
   <meta name="theme-color" content="#0a0908">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/icon-180.png">
@@ -76,6 +110,7 @@
       .loading-screen.is-first .loading-plate{width:min(280px,78vw);gap:1.5rem;}
     }
   </style>
+  <noscript><style>.loading-screen,.hud{display:none!important}</style></noscript>
   <!--CRYSTAL_WORKER_INLINE-->
   <script>
     // Start the crystal worker in <head> from an in-memory classic Blob (zero HTTP fetch, zero module-loader delay).
@@ -498,7 +533,22 @@
   </aside>
 
   <!-- Main View Container -->
-  <main id="app" class="app-viewport"></main>
+  <!-- What the landing page says (src/screens/landing.js), for a reader that runs no scripts. main.js clears it before the first screen. -->
+  <main id="app" class="app-viewport">
+    <div class="screen-container m-screen m-landing">
+      <div class="landing-stage">
+        <div class="landing-title-group">
+          <h1 class="landing-wordmark">AVALON</h1>
+          <p class="landing-tagline">A video game to teach chemistry</p>
+        </div>
+        <noscript><p>Avalon needs JavaScript. Turn it on in your browser's settings to play.</p></noscript>
+        <nav class="landing-links" aria-label="More">
+          <a href="/topics">Chemistry Topics</a>
+          <a href="/about">About</a>
+        </nav>
+      </div>
+    </div>
+  </main>
 
   <!-- Notification Toasts -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>

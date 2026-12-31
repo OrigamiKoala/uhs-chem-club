@@ -1,0 +1,135 @@
+/* ===================================================================
+   pages.css — The plain pages search engines and readers open without
+   the game: /topics, /topics/<slug> and /about (build/pages.mjs).
+   One reading column on the SCOURED PLATE ground.
+
+   The shared files are imported here, not linked in page.html: linked,
+   Vite splits them out of the game's own stylesheet and loads them after
+   it, which changes how formulas look in the game (`verify:seo`).
+   =================================================================== */
+
+@import "./tokens.css";
+@import "./math.css";
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--plate-000);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--accent-gold); text-underline-offset: 0.2em; }
+a:hover { color: var(--text-bright); }
+a:focus-visible, summary:focus-visible { outline: 1px solid var(--accent-amber); outline-offset: 3px; }
+
+.pg-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0 max(1.25rem, env(safe-area-inset-right)) 0 max(1.25rem, env(safe-area-inset-left));
+  background: var(--plate-100);
+  border-bottom: 1px solid var(--border-durasteel);
+}
+
+.pg-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--text-bright);
+  font-size: var(--fs-lead);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+.pg-brand svg { color: var(--accent-amber); }
+
+.pg-nav { display: flex; align-items: center; gap: 1.25rem; }
+.pg-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text-primary);
+  font-size: var(--fs-body-sm);
+  text-decoration: none;
+}
+.pg-nav a:hover { color: var(--text-bright); }
+.pg-nav .pg-play {
+  min-height: 34px;
+  padding: 0 1rem;
+  background: var(--accent-amber);
+  color: var(--plate-000);
+  font-weight: 700;
+}
+.pg-nav .pg-play:hover { background: var(--lamp-amber); color: var(--plate-000); }
+
+.pg-main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3 { color: var(--text-bright); line-height: 1.25; text-wrap: balance; }
+h1 { margin: 0 0 0.75rem; font-size: var(--fs-hero); }
+h2 { margin: 3rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border-durasteel); font-size: var(--fs-display); }
+h3 { margin: 1.75rem 0 0.75rem; font-size: var(--fs-lead); }
+p { margin: 0 0 1rem; }
+
+.pg-crumbs { margin: 0 0 1rem; color: var(--text-secondary); font-size: var(--fs-detail); }
+.pg-crumbs a { display: inline-block; padding: 0.35rem 0; }
+
+.pg-picture { margin: 1.5rem 0 0; }
+.pg-picture img { display: block; width: 100%; height: auto; }
+.pg-picture figcaption { margin-top: 0.5rem; color: var(--text-secondary); font-size: var(--fs-detail); }
+
+.pg-contents ul, .pg-topics { margin: 0; padding: 0; list-style: none; }
+.pg-contents { margin-top: 2rem; }
+.pg-contents h2 { margin: 0 0 0.5rem; padding: 0; border: 0; font-size: var(--fs-lead); }
+.pg-contents a { display: inline-block; padding: 0.3rem 0; }
+
+.pg-topics li { padding: 1.25rem 0; border-top: 1px solid var(--border-durasteel); }
+.pg-topics h2 { margin: 0 0 0.35rem; padding: 0; border: 0; font-size: var(--fs-heading); }
+.pg-topics p { margin: 0; }
+
+.pg-terms { margin: 0; }
+.pg-terms dt { color: var(--text-bright); font-weight: 700; }
+.pg-terms dd { margin: 0.1rem 0 1rem; }
+
+.pg-questions { margin: 0; padding: 0; list-style: none; }
+.pg-questions > li { margin: 0 0 1rem; padding: 1.1rem 1.25rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); }
+.pg-questions ol { margin: 0 0 0.75rem; padding-left: 1.75rem; list-style: upper-alpha; }
+.pg-questions ol li { padding: 0.2rem 0 0.2rem 0.35rem; }
+.pg-questions summary { width: fit-content; padding: 0.6rem 0; color: var(--accent-gold); cursor: pointer; }
+.pg-questions details p { margin: 0.25rem 0 0; }
+
+.pg-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border-durasteel); }
+.pg-next a { padding: 0.6rem 0; }
+
+/* A formula wider than a phone's column scrolls by itself, never the page. */
+.katex-display { overflow-x: auto; overflow-y: hidden; }
+.pg-questions svg { max-width: 100%; }
+
+/* /about: README.md through src/ui/markdown.js. */
+.pg-about ul { padding-left: 1.25rem; }
+.pg-about li { padding: 0.2rem 0; }
+.pg-about .md-linkrows { padding: 0; list-style: none; }
+.pg-about .md-linkrow-desc { margin-left: 0.6rem; color: var(--text-secondary); }
+
+@media (max-width: 480px) {
+  .pg-header { gap: 0.5rem; }
+  .pg-nav { gap: 0.9rem; }
+  h1 { font-size: var(--fs-display-lg); }
+  .pg-questions > li { padding: 1rem; }
+}

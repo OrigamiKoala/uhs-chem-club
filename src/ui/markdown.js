@@ -7,7 +7,7 @@
  * link is rendered as a link list (link, then the text after it).
  */
 
-import { esc } from './layout.js';
+import { esc } from './escape.js';
 
 const ESCAPABLE = /\\([\\`*_{}\[\]()#+\-.!:|>~])/g;
 

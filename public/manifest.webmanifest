@@ -1,7 +1,7 @@
 {
   "name": "Avalon",
   "short_name": "Avalon",
-  "description": "Avalon — interactive chemistry learning game.",
+  "description": "A video game to teach chemistry.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

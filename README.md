@@ -4,7 +4,7 @@ Welcome to **Avalon**, a 3D video game built by Carl (@origamikoala) to help stu
 
 Feedback is always appreciated. The feedback form is at [bit.ly/avalon-feedback](https://bit.ly/avalon-feedback)
 
-## Labratory Practice
+## Laboratory Practice
 
 This game teaches mostly theory, with little lab practice. However, labs are necessary for most chemistry exams and competitions. For practice, check out [this other website I built](https://lab.trscienceclub.org), where you have access to a powerful virtual lab bench with thousands of chemicals.
 
@@ -12,7 +12,7 @@ This game teaches mostly theory, with little lab practice. However, labs are nec
 
 Unfortunately, playing video games probably won't be enough to do well on the AP exam; you're going to have to practice *a lot*. I provided a bunch of practice problems, but that may not be enough. I recommend checking out Khan Academy, or textbooks (like Zumdahl's *Chemistry*) for practice problems.
 
-However, you should always try to understand the concepts in the AP curriculum. Don't memorize or grind until you can solve every problem you've seen before - because there wil be problems you've never seen before. The most important thing is to learn how to think like a chemist - figure out what's going on, and then draw conclusions. Understanding chemistry is fun, but grinding is not.
+However, you should always try to understand the concepts in the AP curriculum. Don't memorize or grind until you can solve every problem you've seen before - because there will be problems you've never seen before. The most important thing is to learn how to think like a chemist - figure out what's going on, and then draw conclusions. Understanding chemistry is fun, but grinding is not.
 
 If there are concepts you still struggle to understand, check out the Organic Chemistry Tutor on YouTube - he's really good at explaining stuff.
 

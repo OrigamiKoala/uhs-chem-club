@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
 import { leaveOut, packShapes, woff2Only } from './build/slim.mjs';
 
@@ -87,6 +87,44 @@ function pruneBuildOutput() {
   };
 }
 
+/**
+ * The pages search engines read (/topics, /topics/<slug>, /about) and sitemap.xml: `build/pages.mjs`. It is imported by
+ * address, so Vite does not bundle it (and every bench behind it) into this config.
+ */
+const PAGES = pathToFileURL(path.join(ROOT, 'build/pages.mjs')).href;
+function searchPages() {
+  let outDir;
+  return {
+    name: 'search-pages',
+    configResolved(c) {
+      outDir = path.resolve(c.root, c.build.outDir);
+    },
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const url = (req.url || '').split('?')[0].replace(/(.)\/$/, '$1');
+        if (url !== '/about' && url !== '/sitemap.xml' && !/^\/topics(\/|$)/.test(url)) return next();
+        try {
+          const { pages, fill, sitemap, FRAME } = await import(PAGES);
+          if (url === '/sitemap.xml') { res.setHeader('Content-Type', 'application/xml'); return res.end(sitemap()); }
+          const page = pages().find(p => p.url === url);
+          if (!page) return next();
+          const html = await server.transformIndexHtml(`/${FRAME}`, fill(fs.readFileSync(path.join(ROOT, FRAME), 'utf8'), page));
+          res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          res.end(html);
+        } catch (err) { next(err); }
+      });
+    },
+    closeBundle: {
+      sequential: true,
+      async handler() {
+        if (this.meta?.watchMode || !fs.existsSync(path.join(outDir, 'page.html'))) return;
+        const { writePages } = await import(PAGES);
+        console.log(`wrote ${writePages(outDir)} search pages and sitemap.xml`);
+      }
+    }
+  };
+}
+
 async function handleApiRequest(req, res) {
   try {
     const { default: handler } = await import('./api/[...route].js');
@@ -121,7 +159,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(ROOT, 'index.html'),
-        notFound: path.resolve(ROOT, '404.html')
+        notFound: path.resolve(ROOT, '404.html'),
+        page: path.resolve(ROOT, 'page.html')
       }
     }
   },
@@ -132,6 +171,7 @@ export default defineConfig({
     woff2Only(),
     leaveOut(),
     packShapes(),
+    searchPages(),
     {
       name: 'inline-crystal-worker',
       transformIndexHtml(html, ctx) {

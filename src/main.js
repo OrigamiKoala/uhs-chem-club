@@ -33,6 +33,8 @@ const TEAM_LIVERY = {
 
 async function bootstrapApp() {
   const appContainer = document.getElementById('app');
+  // index.html carries the landing page's words for search engines; the router draws the real screen.
+  appContainer.replaceChildren();
 
   // The loading plate is up from the first paint (index.html). Hold it through
   // building the ship and the first route, and make sure it has been drawn

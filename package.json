@@ -54,6 +54,7 @@
     "verify:normals": "node tools/verify-normals.mjs",
     "verify:sync": "node tools/verify-sync.mjs",
     "verify:ratelimit": "node tools/verify-ratelimit.mjs",
+    "verify:seo": "node tools/verify-seo.mjs",
     "verify:deploy": "node tools/verify-deploy.mjs",
     "verify:calculator": "node tools/test-calculator.mjs",
     "verify:pictures": "node tools/verify-pictures.mjs",

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://chem.trscienceclub.org/sitemap.xml
