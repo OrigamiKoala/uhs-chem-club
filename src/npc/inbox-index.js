@@ -567,6 +567,17 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Drinking water passed clean"
   },
   {
+    "id": "unit06/q10-closed",
+    "questKey": "unit06/q10-closed",
+    "worldId": "unit06",
+    "worldName": "Mirrowen",
+    "questTitle": "Closed Containers",
+    "fromId": "mirrowen-crane",
+    "fromName": "Joss Kell",
+    "fromRole": "Crane driver",
+    "subject": "Nothing else has gone off"
+  },
+  {
     "id": "unit06/boss-undertow",
     "questKey": "unit06/boss-undertow",
     "worldId": "unit06",
@@ -785,6 +796,17 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Ezra Pine",
     "fromRole": "Retired raker",
     "subject": "Still leaving the porch lamp lit"
+  },
+  {
+    "id": "unit08/q9-slope",
+    "questKey": "unit08/q9-slope",
+    "worldId": "unit08",
+    "worldName": "Teeter",
+    "questTitle": "$\\Delta G$ at Any Moment",
+    "fromId": "teeter-surveyor",
+    "fromName": "Hugo Lantz",
+    "fromRole": "Terrace surveyor",
+    "subject": "The corner stones are set"
   },
   {
     "id": "unit08/boss-tipper",
@@ -1049,6 +1071,28 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Ottavio Brask",
     "fromRole": "Tower chief",
     "subject": "My crew is cleared"
+  },
+  {
+    "id": "unit11/q7-orders",
+    "questKey": "unit11/q7-orders",
+    "worldId": "unit11",
+    "worldName": "Quicklight",
+    "questTitle": "Rate Laws in the Lab",
+    "fromId": "quicklight-weather",
+    "fromName": "June Arkwright",
+    "fromRole": "Weather watch",
+    "subject": "The spare tank has a time now"
+  },
+  {
+    "id": "unit11/q9-paths",
+    "questKey": "unit11/q9-paths",
+    "worldId": "unit11",
+    "worldName": "Quicklight",
+    "questTitle": "Competing Reactions",
+    "fromId": "quicklight-tanker",
+    "fromName": "Bastian Rowe",
+    "fromRole": "Tanker driver",
+    "subject": "It was never my delivery"
   },
   {
     "id": "unit11/boss-flare",

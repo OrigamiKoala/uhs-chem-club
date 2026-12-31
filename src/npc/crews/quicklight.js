@@ -202,7 +202,7 @@ export const CREW = Object.freeze([
   {
     id: 'quicklight-weather', name: 'June Arkwright', role: 'Weather watch', model: 'pilot-f168',
     bio: 'Tracks lightning squalls and blames herself for missing intruders in the storm.',
-    helpsWith: ['q3-time'],
+    helpsWith: ['q3-time', 'q7-orders'],
     schedule: [
       { post: 'shortcut-12', act: 'look', for: [20, 30] },
       { post: 'collide-10', act: 'idle', for: [15, 25] },
@@ -217,6 +217,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q3-time': [
           ['Checking how steadily the fuel drops gave me solid backup margins for the next storm front.']
+        ],
+        'q7-orders': [
+          ['You read an empty time off half a page of numbers. I taped that graph up next to my window.']
         ]
       }
     },
@@ -256,7 +259,7 @@ export const CREW = Object.freeze([
   {
     id: 'quicklight-tanker', name: 'Bastian Rowe', role: 'Tanker driver', model: 'hand-m112',
     bio: 'Hauled cooling water through rising floods until his engine nearly stalled.',
-    helpsWith: ['q2-law'],
+    helpsWith: ['q2-law', 'q9-paths'],
     schedule: [
       { post: 'shortcut-3', act: 'idle', for: [20, 30] },
       { post: 'time-14', act: 'idleShift', for: [15, 25] },
@@ -271,6 +274,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q2-law': [
           ['Figuring out which liquid drove the burn speed kept us from loading risky batches back onto my truck.']
+        ],
+        'q9-paths': [
+          ['So it was the heat and not me. I park every load in the shade now.']
         ]
       }
     },

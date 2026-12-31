@@ -56,6 +56,7 @@ export function mirrowenMaterials() {
   M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
   // What stands in the water laboratory's glass: water, and one blue copper solution let down further each time.
   for (const [k, hex, opacity] of [['testClear', 0xbfd0d4, 0.3], ['testFaint', 0xb9d6e0, 0.5], ['testPale', 0x9cc4d6, 0.6], ['testMid', 0x4f97bd, 0.78], ['testFull', 0x3479a8, 0.85], ['testDeep', 0x1f5f94, 0.9]]) M[k] = std({ color: hex, roughness: 0.1, metalness: 0, transparent: true, opacity, depthWrite: false });
+  M.gaugeLiquid = std({ color: 0x9c5a1c, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.88, depthWrite: false }); M.leather = std({ color: 0x4a3423, roughness: 0.62, metalness: 0 });
   M.glassDark = std({ color: 0x0f1416, roughness: 0.16, metalness: 0.2 }); M.pane = std({ color: 0x12181b, roughness: 0.07, metalness: 0 }); M.pane.envMapIntensity = 1.4;
   M.case = std({ color: 0xe9ebe6, roughness: 0.5, metalness: 0.25 }); M.caseDark = std({ color: 0x2f353a, roughness: 0.55, metalness: 0.4 });
   // The laboratory's own: painted cupboards, a dark stone top, glazed tile, cloth, what has been spilt.

@@ -69,6 +69,7 @@ export const STAGE_STORY = {
   'q6-solution': { 1: 'Measure how much chemical dissolved into each liter of canal water.' },
   'q11-measure': { 1: 'Read the glassware that every test of the canal water depends on.' },
   'q7-separate': { 1: 'Separate the dissolved chemical back out of the canal water.' },
+  'q10-closed': { 1: 'Find what built up the pressure inside the sealed can.' },
 
   /* ---- Unit 07 — Kettle (Stoichiometry) ---- */
   'q2-names': { 1: 'Match the chemical formulas labeled on the samples to their names.' },
@@ -91,6 +92,7 @@ export const STAGE_STORY = {
   'q6-lean': { 1: 'Find why pumping product away keeps the salt pond running nonstop.' },
   'q7-dissolve': { 1: 'Find how to precipitate dissolved minerals before they clog the pipes.' },
   'q8-free': { 1: 'Compare reactions that stop early with ones that make mostly product.' },
+  'q9-slope': { 1: 'Find how hot the kiln must be to turn stone into lime.' },
 
   /* ---- Unit 09 — Verdigris (Acids and Bases) ---- */
   'q1-handover': { 1: 'Test what the green runoff is actually doing to the water.' },
@@ -118,6 +120,8 @@ export const STAGE_STORY = {
   'q4-collide': { 1: 'Compare particle collisions in cold fuel versus hot fuel.' },
   'q5-steps': { 1: 'Find which step in a multi-step burn controls the overall speed.' },
   'q6-shortcut': { 1: 'Test what the yellow dust does to speed up the fuel burn.' },
+  'q7-orders': { 1: 'Work out when the spare tank runs dry without its gauge.' },
+  'q9-paths': { 1: 'Find why one load made two different fuels.' },
 
   /* ---- Unit 12 — Lodestone (Transition Metals) ---- */
   'q1-dblock': { 1: 'Check iron\'s electrons to identify the unknown +3 metal sample.' },

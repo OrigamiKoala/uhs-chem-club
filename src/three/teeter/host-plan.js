@@ -1,11 +1,11 @@
 /**
- * teeter/host-plan.js — What each of Teeter's eight hosts is, which room in the terrace walls it stands in, and where its plate is.
+ * teeter/host-plan.js — What each of Teeter's nine hosts is, which room in the terrace walls it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:teeter` all stand on this one table.
  *
  * A host is the working of ONE ROOM (`terrace-plan.js` declares them) and its bench: the sluice chamber's culvert and
  * gates, the weigh house's scale, the gauge chamber's tilting trough, the tally room's pigeonholes, the ledger house's
- * desk, the pump chamber's pump barrel, the settling cistern's tanks, the plotting room's board. The room's shell (floor,
+ * desk, the pump chamber's pump barrel, the settling cistern's tanks, the plotting room's board, the kiln room's kiln. The room's shell (floor,
  * walls, roof) is the terraces' (`terrain.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z): `PLATE_FROM_BACK` out from the room's back wall, across its middle; `face`
@@ -38,7 +38,8 @@ const PLAN = {
   'site-5': { questId: 'q5-ice', label: 'Bench 5 - Equilibrium Concentrations', title: 'Equilibrium Concentrations', structure: 'ledger-house', kind: 'ledger', skin: 'shelf', plate: 'TTR-05' },
   'site-6': { questId: 'q6-lean', label: 'Bench 6 - Le Chatelier', title: "Le Chatelier's Principle", structure: 'pump-chamber', kind: 'beam', skin: 'deck', plate: 'TTR-06' },
   'site-7': { questId: 'q7-dissolve', label: 'Bench 7 - Solubility Equilibria', title: 'Solubility Equilibria', structure: 'settling-cistern', kind: 'dish', skin: 'deck', plate: 'TTR-07' },
-  'site-8': { questId: 'q8-free', label: 'Bench 8 - Free Energy', title: 'Free Energy and K', structure: 'plotting-room', kind: 'plot', skin: 'desk', plate: 'TTR-08' }
+  'site-8': { questId: 'q8-free', label: 'Bench 8 - Free Energy', title: 'Free Energy and K', structure: 'plotting-room', kind: 'plot', skin: 'desk', plate: 'TTR-08' },
+  'site-9': { questId: 'q9-slope', label: 'Bench 9 - At Any Moment', title: 'At Any Moment', structure: 'kiln-room', kind: 'gauge', skin: 'shelf', plate: 'TTR-09' }
 };
 
 /** A room's rectangle in the world. */

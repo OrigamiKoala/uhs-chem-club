@@ -330,6 +330,46 @@
           "minZ": 50,
           "maxZ": 62
         }
+      },
+      {
+        "id": "door-7",
+        "kind": "passage",
+        "rect": {
+          "minX": 25.4,
+          "maxX": 29,
+          "minZ": 79.2,
+          "maxZ": 80
+        }
+      },
+      {
+        "id": "room-7",
+        "kind": "room",
+        "rect": {
+          "minX": 21,
+          "maxX": 33.4,
+          "minZ": 66.4,
+          "maxZ": 79.2
+        }
+      },
+      {
+        "id": "door-8",
+        "kind": "passage",
+        "rect": {
+          "minX": 70.3,
+          "maxX": 73.9,
+          "minZ": 51.2,
+          "maxZ": 52
+        }
+      },
+      {
+        "id": "room-8",
+        "kind": "room",
+        "rect": {
+          "minX": 65.2,
+          "maxX": 79,
+          "minZ": 39,
+          "maxZ": 51.2
+        }
       }
     ],
     "rooms": [
@@ -410,6 +450,32 @@
         },
         "floor": 2,
         "top": 4.6
+      },
+      {
+        "id": "room-7",
+        "site": "site-7",
+        "shell": "lab",
+        "rect": {
+          "minX": 21,
+          "maxX": 33.4,
+          "minZ": 66.4,
+          "maxZ": 79.2
+        },
+        "floor": 5,
+        "top": 4.5
+      },
+      {
+        "id": "room-8",
+        "site": "site-8",
+        "shell": "shed",
+        "rect": {
+          "minX": 65.2,
+          "maxX": 79,
+          "minZ": 39,
+          "maxZ": 51.2
+        },
+        "floor": 5,
+        "top": 5.2
       }
     ]
   },
@@ -551,7 +617,7 @@
     {
       "asset": "lamp-post",
       "pos": [
-        72,
+        66,
         5,
         53.4
       ],
@@ -696,6 +762,44 @@
       "structure": "catalyst-bunker",
       "built": true,
       "room": "room-6"
+    },
+    {
+      "id": "site-7",
+      "questId": "q7-orders",
+      "stage": 7,
+      "pos": [
+        27.2,
+        5,
+        69.4
+      ],
+      "approachPos": [
+        27.2,
+        6.6,
+        74
+      ],
+      "label": "Bench 7 - Rate Laws in the Lab",
+      "structure": "works-laboratory",
+      "built": true,
+      "room": "room-7"
+    },
+    {
+      "id": "site-8",
+      "questId": "q9-paths",
+      "stage": 8,
+      "pos": [
+        72.1,
+        5,
+        42.9
+      ],
+      "approachPos": [
+        72.1,
+        6.6,
+        47.5
+      ],
+      "label": "Bench 8 - Competing Reactions",
+      "structure": "pilot-plant",
+      "built": true,
+      "room": "room-8"
     }
   ],
   "spawn": {
@@ -783,6 +887,30 @@
           3.2,
           56
         ]
+      },
+      "site-7": {
+        "pos": [
+          27.2,
+          6.6,
+          74
+        ],
+        "lookAt": [
+          27.2,
+          6.2,
+          69.4
+        ]
+      },
+      "site-8": {
+        "pos": [
+          72.1,
+          6.6,
+          47.5
+        ],
+        "lookAt": [
+          72.1,
+          6.2,
+          42.9
+        ]
       }
     }
   },
@@ -793,7 +921,9 @@
       "site-3",
       "site-4",
       "site-5",
-      "site-6"
+      "site-6",
+      "site-7",
+      "site-8"
     ]
   }
 }

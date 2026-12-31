@@ -53,7 +53,7 @@ export const RAMP_L = 22;
 export const TERRACE_Z = 128;
 /** The shelf, and the drying floor. */
 export const SHELF = { minX: 62, maxX: 95, minZ: -24, maxZ: 44 };
-export const FLOOR4 = { minX: -65, maxX: -44, minZ: -34, maxZ: 40 };
+export const FLOOR4 = { minX: -65, maxX: -44, minZ: -36.8, maxZ: 40 };
 /** Where the dikes of terraces 1 to 3 end at the north (they all end at z 40 at the south, past the stair). */
 const DIKE_N = { 1: -10, 2: -22, 3: -10 };
 
@@ -75,6 +75,7 @@ export const PLATE_FROM_BACK = 3.0;
  *   vaultX   a barrel vault running east and west          vaultZ   a barrel vault running north and south
  *   steel    a flat roof on rolled steel beams               joists   timber joists on two timber girders
  *   jack     brick jack arches between steel beams           shaft    a slab roof with a square shaft open to the sky
+ *   groin    two barrel vaults crossed, stone ribs where they meet
  *   gable    a weir house: walls up through the pans, a gabled timber roof
  *   mono     a weir house: walls up through the pans, a monopitch roof rising to the back
  * `top` is the clear height over the floor at the plate (the crown of a vault, the underside of a flat roof, the eaves
@@ -88,7 +89,8 @@ export const ROOMS = [
   { id: 'room-5', site: 'site-5', wall: 3, z: [18, 30.4], depth: 11.4, shell: 'mono', top: 6.0, ridge: 7.4, sky: 0.34 },
   { id: 'room-6', site: 'site-6', wall: 3, z: [-6, 9], depth: 13.6, shell: 'shaft', top: 4.6, sky: 0.3, shaft: { back: 1.0, size: 2.4, side: 4.6 } },
   { id: 'room-7', site: 'site-7', wall: 4, z: [5, 18.6], depth: 12.2, shell: 'vaultZ', top: 4.7, sky: 0.3 },
-  { id: 'room-8', site: 'site-8', wall: 4, z: [-20, -7.2], depth: 11.8, shell: 'jack', top: 4.5, sky: 0.3 }
+  { id: 'room-8', site: 'site-8', wall: 4, z: [-20, -7.2], depth: 11.8, shell: 'jack', top: 4.5, sky: 0.3 },
+  { id: 'room-9', site: 'site-9', wall: 4, z: [-40, -27.4], depth: 11.2, shell: 'groin', top: 4.7, sky: 0.3 }
 ];
 
 /** The roof's thickness over a room under the pans: its top is the pans' floor. */
@@ -197,7 +199,7 @@ export const pumpPier = p => ({ minX: p.x - 2.0, maxX: p.x + 5.6, minZ: p.z - 1.
 export const MILLS = [
   { terrace: 0, x: 54.2, z: -20.5, s: 1.12 },
   { terrace: 1, x: 24, z: -34, s: 1.0 },
-  { terrace: 3, x: -31, z: -35, s: 1.0 },
+  { terrace: 3, x: -27.4, z: -35, s: 0.95 },
   { terrace: 1, x: 24.5, z: 75, s: 1.1 },
   { terrace: 2, x: -4.5, z: 69, s: 0.95 },
   { terrace: 3, x: -32, z: 84, s: 1.0 }

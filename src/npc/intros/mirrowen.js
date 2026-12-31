@@ -68,5 +68,13 @@ export const INTROS = {
       'See, it just goes. I ran it through filter paper all night, and the paper came out clean.',
       'It’s still in there. My neighbors keep asking if they can make tea, and I keep telling them not yet.'
     ]
+  },
+  'q10-closed': {
+    who: 'mirrowen-crane', when: 'Last night',
+    event: { kind: 'burst', what: 'tank', steam: 0.9 },
+    tell: [
+      'There was a splash of water in that, and the lid was screwed down. Somebody left it by the heater so it wouldn’t freeze.',
+      'I sleep ten feet from there. We’ve got forty more just like it in the shed, and I have to lift every one.'
+    ]
   }
 };

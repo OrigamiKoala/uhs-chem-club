@@ -250,6 +250,222 @@
       ],
       "answer": "b",
       "explanation": "At equilibrium neither direction is favored, so $\\Delta G = 0$. $\\Delta G^\\circ = -RT\\ln K$ depends only on $K$, and $\\ln 4$ is positive."
+    },
+    {
+      "id": "q9-slope#e1",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A mixture has $Q > K$. Which statement is correct?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\Delta G > 0$, and the reverse reaction is favored"
+        },
+        {
+          "id": "b",
+          "label": "$\\Delta G < 0$, and the forward reaction is favored"
+        },
+        {
+          "id": "c",
+          "label": "$\\Delta G = 0$, because $K$ is fixed"
+        },
+        {
+          "id": "d",
+          "label": "$\\Delta G^\\circ > 0$, whatever $K$ is"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\Delta G = RT\\ln\\frac{Q}{K}$. With $Q$ above $K$ the logarithm is positive, so the reaction as written is not favored and the reverse is. $\\Delta G^\\circ$ depends on $K$ alone."
+    },
+    {
+      "id": "q9-slope#e2",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which quantity is zero when a reaction mixture is at equilibrium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\Delta G$"
+        },
+        {
+          "id": "b",
+          "label": "$\\Delta G^\\circ$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ln K$"
+        },
+        {
+          "id": "d",
+          "label": "$\\Delta H^\\circ$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "At equilibrium neither direction is favored, so $\\Delta G = 0$. $\\Delta G^\\circ = -RT\\ln K$ is zero only for the special case $K = 1$."
+    },
+    {
+      "id": "q9-slope#e3",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A reaction has $\\Delta G^\\circ = +2.0\\,\\frac{\\text{kJ}}{\\text{mol}}$ at $298$ K. It starts from pure reactants. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Some product forms, and it stops with $K = 0.45$"
+        },
+        {
+          "id": "b",
+          "label": "No product forms, because $\\Delta G^\\circ$ is positive"
+        },
+        {
+          "id": "c",
+          "label": "It runs to completion, only slowly"
+        },
+        {
+          "id": "d",
+          "label": "It needs a catalyst before any product can form"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K = e^{-2000/(8.314 \\times 298)} = 0.45$. Starting with no product, $Q = 0$ is below $K$, so $\\Delta G$ is negative and product forms until $Q$ reaches 0.45."
+    },
+    {
+      "id": "q9-slope#e4",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$K = 0.20$ at $300$ K and $3.0$ at $350$ K. What is $\\Delta H^\\circ$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$+47\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$-47\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$+21\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$+5.7\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ln\\frac{3.0}{0.20} = 2.71 = \\frac{\\Delta H^\\circ}{8.314}\\left(\\frac{1}{300} - \\frac{1}{350}\\right)$, which gives $47\\,\\frac{\\text{kJ}}{\\text{mol}}$. $K$ grows with heat, so the reaction takes heat in."
+    },
+    {
+      "id": "q9-slope#e5",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A plot of $\\ln K$ against $\\frac{1}{T}$ meets the axis $\\frac{1}{T} = 0$ at $-12.0$. What is $\\Delta S^\\circ$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-100\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "b",
+          "label": "$+100\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "c",
+          "label": "$-12.0\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        },
+        {
+          "id": "d",
+          "label": "$-1.44\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The intercept is $\\frac{\\Delta S^\\circ}{R}$, so $\\Delta S^\\circ = -12.0 \\times 8.314 = -99.8$. A negative value fits a reaction that ends with fewer gas molecules."
+    },
+    {
+      "id": "q9-slope#e6",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A reaction has $\\Delta H^\\circ = -92\\,\\frac{\\text{kJ}}{\\text{mol}}$ and $\\Delta S^\\circ = -199\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$. Above which temperature is $K$ less than 1?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$462$ K"
+        },
+        {
+          "id": "b",
+          "label": "$189$ K"
+        },
+        {
+          "id": "c",
+          "label": "$2160$ K"
+        },
+        {
+          "id": "d",
+          "label": "$K$ is greater than 1 at every temperature"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$K = 1$ where $\\Delta G^\\circ = 0$: $T = \\frac{92\\,000}{199} = 462$ K. The reaction gives out heat, so $K$ falls below 1 on heating past that. In degrees Celsius it is 189."
+    },
+    {
+      "id": "q9-slope#e7",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The lines of $\\ln K$ against $\\frac{1}{T}$ for reactions 1 and 2 are parallel, and line 1 lies higher. What can be concluded?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Same $\\Delta H^\\circ$, and reaction 1 has the larger $\\Delta S^\\circ$"
+        },
+        {
+          "id": "b",
+          "label": "Same $\\Delta S^\\circ$, and reaction 1 has the larger $\\Delta H^\\circ$"
+        },
+        {
+          "id": "c",
+          "label": "Same $\\Delta G^\\circ$ at every temperature"
+        },
+        {
+          "id": "d",
+          "label": "Same $\\Delta H^\\circ$, and reaction 2 has the larger $\\Delta S^\\circ$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The slope holds $\\Delta H^\\circ$ and the intercept holds $\\Delta S^\\circ$. Parallel lines share a slope, and the higher line has the higher intercept."
+    },
+    {
+      "id": "q9-slope#e8",
+      "quest": "q9-slope",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "At $298$ K, $K = 0.14$ for $\\ce{N2O4 <=> 2 NO2}$. A vessel holds $0.50$ atm of each gas. What is $\\Delta G$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$+3.2\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$-3.2\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$+4.9\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$0\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$Q = \\frac{0.50^2}{0.50} = 0.50$, and $\\Delta G = RT\\ln\\frac{Q}{K} = 2.478 \\times \\ln 3.57 = +3.2$. The reverse reaction is favored, so $\\ce{N2O4}$ forms."
     }
   ],
   "bench": {
@@ -1311,6 +1527,119 @@
           }
         ],
         "finish": "Calculate Q using the same expression as K, then compare Q to K: Q < K shifts forward, Q > K shifts backward."
+      }
+    },
+    "q9-slope": {
+      "problems": [
+        {
+          "id": "q9-slope#b1",
+          "quest": "q9-slope",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "At $298$ K a reaction has $\\Delta G^\\circ = +5.0\\,\\frac{\\text{kJ}}{\\text{mol}}$. What is $\\Delta G$ when $Q = 0.0010$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$-12.1\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "b",
+              "label": "$+22.1\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "c",
+              "label": "$-2.4\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "d",
+              "label": "$+5.0\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$RT\\ln Q = 8.314 \\times 298 \\times (-6.91) = -17\\,100\\,\\frac{\\text{J}}{\\text{mol}}$, so $\\Delta G = 5.0 - 17.1 = -12.1$. With so little product, the reaction still runs forward."
+        },
+        {
+          "id": "q9-slope#b2",
+          "quest": "q9-slope",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ln K$ for a reaction rises by $2.40$ when $\\frac{1}{T}$ rises by $0.400 \\times 10^{-3}\\,\\frac{1}{\\text{K}}$. What is $\\Delta H^\\circ$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$-49.9\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "b",
+              "label": "$+49.9\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "c",
+              "label": "$-6.0\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "d",
+              "label": "$-8.0\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The slope is $\\frac{2.40}{0.400 \\times 10^{-3}} = 6000$ K $= -\\frac{\\Delta H^\\circ}{R}$, so $\\Delta H^\\circ = -6000 \\times 8.314 = -49.9\\,\\frac{\\text{kJ}}{\\text{mol}}$. The reaction gives out heat."
+        }
+      ],
+      "worked": {
+        "id": "q9-slope#w",
+        "quest": "q9-slope",
+        "beyondAp": true,
+        "title": "Enthalpy and entropy from two values of $K$",
+        "setup": "For a reaction, $K = 0.0500$ at $400$ K and $K = 2.00$ at $500$ K. Take $\\Delta H^\\circ$ and $\\Delta S^\\circ$ as constant. Find both, and the temperature at which $K = 1$.",
+        "steps": [
+          {
+            "say": "What is $\\ln\\frac{K_2}{K_1}$?",
+            "kind": "number",
+            "answer": 3.689,
+            "unit": "",
+            "calc": "Math.log(2.00/0.0500)",
+            "hint": "Put the hotter $K$ on top.",
+            "explain": "$\\ln\\frac{2.00}{0.0500} = \\ln 40 = 3.69$."
+          },
+          {
+            "say": "What is $\\Delta H^\\circ$?",
+            "kind": "number",
+            "answer": 61.3,
+            "unit": "kJ/mol",
+            "calc": "8.314*Math.log(40)/(1/400 - 1/500)/1000",
+            "hint": "$\\ln\\frac{K_2}{K_1} = \\frac{\\Delta H^\\circ}{R}\\left(\\frac{1}{T_1} - \\frac{1}{T_2}\\right)$.",
+            "explain": "$\\frac{3.689 \\times 8.314}{5.00 \\times 10^{-4}} = 61\\,300\\,\\frac{\\text{J}}{\\text{mol}}$."
+          },
+          {
+            "say": "What is $\\Delta G^\\circ$ at $500$ K?",
+            "kind": "number",
+            "answer": -2.88,
+            "unit": "kJ/mol",
+            "calc": "-8.314*500*Math.log(2.00)/1000",
+            "hint": "Use $\\Delta G^\\circ = -RT\\ln K$.",
+            "explain": "$-8.314 \\times 500 \\times \\ln 2.00 = -2880\\,\\frac{\\text{J}}{\\text{mol}}$."
+          },
+          {
+            "say": "What is $\\Delta S^\\circ$?",
+            "kind": "number",
+            "answer": 128,
+            "unit": "J/(mol K)",
+            "calc": "(8.314*Math.log(40)/(1/400 - 1/500) + 8.314*500*Math.log(2.00))/500",
+            "hint": "Solve $\\Delta G^\\circ = \\Delta H^\\circ - T\\Delta S^\\circ$ at $500$ K.",
+            "explain": "$\\Delta S^\\circ = \\frac{61\\,300 + 2880}{500} = 128\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$."
+          },
+          {
+            "say": "At what temperature is $K = 1$?",
+            "kind": "number",
+            "answer": 478,
+            "unit": "K",
+            "calc": "500*61342/(61342+2881.4)",
+            "hint": "$K = 1$ where $\\Delta G^\\circ = 0$.",
+            "explain": "$T = \\frac{61\\,300}{128} = 478$ K, between the two temperatures, as it must be."
+          }
+        ],
+        "finish": "Two values of $K$ fix the whole line, and the line fixes $\\Delta H^\\circ$, $\\Delta S^\\circ$ and the crossing point."
       }
     }
   }

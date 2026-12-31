@@ -62,7 +62,7 @@ Fourteen worlds in road order (`unit01`…`unit14`): Tallow (atoms, table, mole)
 orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kettle, Teeter, Verdigris,
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
-(7 + `boss-crucible`), Mirrowen (8 + `boss-undertow`), Kettle (10 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
+(7 + `boss-crucible`), Mirrowen (9 + `boss-undertow`), Kettle (10 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.
@@ -389,7 +389,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `three/lib/cover.js`: `coverLightChunks` is Ligar's sun-and-sky removal, lifted (Ligar's shader text is unchanged); `makeCover({ sun, boxes, openings })` is the same mask for stock
   materials and `THREE.Fog`, with a per-box `sky` residual, a normal `push` so the outside face of a wall on a box's own plane stays lit, and `openings` (roof slots, windows, doorways)
   through which the sun still reaches a covered fragment: a light shaft with no shadow map. Call `cover.applyTo(scene)` after the build and again for late materials (a deployed
-  instrument). The mask holds 20 boxes and 8 openings; the counts size shader arrays, so they are fixed (about 80 uniform vectors: a handset's fragment shader has few to spare). Since the WebGPU port (2026-12-11) the mask is a TSL patch (`gpu/patch.js`), built for both backends by `npm run verify:shaders` (the old GLSL checker is archived under `archive/2026-12-11/tools/`).
+  instrument). The mask holds 20 boxes and 9 openings (8 until Teeter's ninth room needed its door, 2026-12-31); the counts size shader arrays, so they are fixed (about 80 uniform vectors: a handset's fragment shader has few to spare). Since the WebGPU port (2026-12-11) the mask is a TSL patch (`gpu/patch.js`), built for both backends by `npm run verify:shaders` (the old GLSL checker is archived under `archive/2026-12-11/tools/`).
   `tools/lib/world-shape-checks.mjs`: bench ground span, housing, shared layouts, one circle, two columns, plates in view, the flood fill, and low bodies over walkable cells
   (single floor). `tools/world-shape.mjs` prints through it; a rebuilt world's `verify-<world>.mjs` calls it as checks. Traps: the cover test at a wall's own plane reads covered
   without `push`; a shaft needs a real hole in the roof or wall as well, or a desktop's shadow map closes it.
@@ -917,6 +917,8 @@ the plate with ball-and-stick molecules inside that move by phase. Plan and stat
   formula into its ions (`Fe2O3` → 2 Fe³⁺ + 3 O²⁻); a salt is never drawn as a molecule. `roomPhase` is a species' phase when a bench's
   equation gives none.
 - **Glass** (`src/learn/engine/vessel3d.js`): `beaker`, `flask`, `round`, `tube`, `jar`, `tank`; liquid to a level, lid or stopper.
+  `real: true` on a vessel (`vessel-dress.js`, `vessel-drive.js`) makes it heavy laboratory glass from `engine/lab-glass.js` (a wall with two faces, a
+  rolled lip, ground joints, metal and rubber fittings); the optional olympiad benches use it, the older benches keep the plain glass.
   Solids pack into a lattice on the floor and shake (a 1:1 salt alternates its ions); liquids drift slowly under the surface and push
   apart; dissolved particles spread through the water with water molecules among them; gases fly and bounce, and a gas marked `escape`
   leaves an open glass. `tempC` speeds everything up when warmer. A reaction is played from `before` to `contents`: particles in both
@@ -1427,3 +1429,23 @@ At 3D Off (tier `T1`) the ship, the star map and every Learn world are a top-dow
 - **Modules** (`src/pixel/`, none import three.js): `places.js` (what is baked), `map-data.js` (decode, walk test, paint), `map-load.js` (one lazy chunk per map via `import.meta.glob`; imported dynamically so Node checks can load the rest), `path.js` (8-way A* plus string-pull), `sprites.js` (character-grid sprites with an auto outline), `font.js` (3×5 bitmap font for the chart), `game.js` (the walk loop: keys, touch stick, tap-to-walk, the use prompt, the edge arrow toward the next goal), `crew.js` (the same crews, schedules, talk and leads as `three/npc/crew.js`), `world-walk.js` (Learn worlds and the Erebus ring), `ship-deck.js` (the Avalon's deck and its stations), `star-map.js` (the chart and ship flight).
 - **Wiring:** `screens/learn-world.js`, `bridge.js`, `starmap.js` and `quest.js` mount the pixel screen when `tierManager.is3D()` is false; `main.js` redraws those routes (never a bench) when the tier changes.
 - `npm run verify:pixel` (`tools/verify-pixel.mjs`): maps fresh; spawn on the walk; every bench, boss arena, pylon, lander, landing pad, crew post and lead spot reachable; every crew leg has a path that keeps off the benches; ship stations match the 3D terminals and can be walked to with room to spare; on every map the floor is clearly lighter than what blocks it; every name is in the font and no two overlap (nor a console); walking speeds and the 60 fps draw hold; the star chart's layout is stable and planets and names fit at 320, 360 and 480 px; every world name is in the bitmap font; nothing the pixel code reads imports three.js; sprite grids are rectangular; the screens are wired.
+
+## The olympiad benches (phase 2 of the coverage plan, 2026-12-31)
+
+Four benches after their worlds' last required ones, each `optional: true` and `beyondAp: true` in its chart entry, so `questUnlocked` and the boss
+skip them. Plan: `docs/plans/usnco-coverage-and-quest-plan.md`.
+
+- **Benches and numbers.** Mirrowen `q10-closed` (vapor pressure, Clausius-Clapeyron, phase diagrams: `kits/matter-closed.js`, `engine/matterdata-closed.js`);
+  Teeter `q9-slope` ($\Delta G$ on the way, van 't Hoff: `kits/pans-slope.js`, `engine/eqdata-slope.js`); Quicklight `q7-orders` (pseudo-order, rate against
+  pH: `kits/rate-orders.js`, `engine/ratedata-orders.js`) and `q9-paths` (competing paths, consecutive steps, isotope effect: `kits/rate-paths.js`,
+  `engine/ratedata-paths.js`). Every number on a bench, in its story scene (`ui/story-scenes-past-ap.js`) and in its checks comes from those data files.
+- **Shared tools.** `kits/graph-draw.js` draws every graph; `kits/line-tool.js` is the straight-line graph read by tapping two points, registered as
+  `lineplot` in both the matter and pans kits; `quests/bench-shapes.js` lays out a typed or a chosen answer.
+- **Rooms.** Mirrowen's gas house (room 9, `mirrowen/gas-house.js`: a brick house on the quay with a riveted receiver, a compressor and cylinders),
+  Teeter's lime-burner's kiln room (room 9, shell `groin`: a brick groin vault, a banded kiln, five iron pots on mercury gauges) and Quicklight's
+  laboratory and pilot plant (rooms 7 and 8). All wear the worlds' photographed coats (`wardrobe.js`).
+- **Traps met.** A room's cover box stops at its eaves, so a gabled room needs narrower boxes in its loft or the gable is lit as if outdoors.
+  Mirrowen's frost keeps its own list of roofs (`skin.js` `setShelter`): a room open to its rafters gives a `pitch`, or rime lies on its gable in steps.
+  A new room changes the baked ground light too: run `node tools/bake-lightmaps.mjs <world>` (needs `cwebp` and `dwebp`; about 4 minutes a world).
+  `teeter/economy.js` `into()` measured distance along one axis only and kept far rooms standing. Teeter is within five draws of its budget
+  (455 of 460), so the next thing built there must first save some.

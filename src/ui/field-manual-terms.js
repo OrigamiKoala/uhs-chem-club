@@ -700,7 +700,9 @@ const MIRROWEN = [
   ['q11-measure', 7, 3, 'Making a Solution', 'Dissolve, Fill, Mix', 'Dissolve the solid in part of the water, add water to the mark of a volumetric flask, then turn the flask over to mix.'],
   ['q11-measure', 7, 6, 'Significant Figures', 'Digits That Were Measured', 'When multiplying or dividing, keep the fewest significant figures. When adding or subtracting, keep the fewest decimal places.'],
   ['q7-separate', 8, 3, 'Chromatography', 'Parts Traveling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],
-  ['q7-separate', 8, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.']
+  ['q7-separate', 8, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.'],
+  ['q10-closed', 9, 5, 'Clausius-Clapeyron Equation', 'A Heat Read From Pressures', 'A plot of $\\ln P$ against $\\frac{1}{T}$ is a straight line for a liquid in equilibrium with its vapor. Its slope is $-\\frac{\\Delta H_{vap}}{R}$.'],
+  ['q10-closed', 9, 7, 'Entropy of Vaporization', 'Spreading Out on Boiling', 'The entropy gained when one mole of a liquid becomes vapor. At the boiling point it equals $\\frac{\\Delta H_{vap}}{T}$.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of MIRROWEN) {

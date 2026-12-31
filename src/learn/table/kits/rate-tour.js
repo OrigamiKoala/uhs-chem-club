@@ -31,6 +31,15 @@ const FIXTURES = {
     }
   },
   'rate:choice': null,
+  // The optional olympiad benches (q7-orders, q9-paths).
+  'rate:kinplot': { title: 'Reaction and graph', dials: false, text: 'Tap a time to look inside the vessel then. The row above the graph changes what is plotted, and the dashed line joins the first point to the last.' },
+  'rate:clockrun': { title: 'Clock reaction', dials: false, text: f => ((f.props?.mixes || []).length > 1 ? 'Tap a mix, then press "Mix". The table fills in the time each one takes to turn blue.' : 'Press "Mix" and wait for the color to change. The time is printed under the beaker.') },
+  'rate:phbench': { title: 'Rate and pH', dials: false, text: f => (f.props?.known ? 'The measured points of one reaction. Read how the line behaves at each end.' : 'Tap a pH and press "Measure". Each one adds a point to the graph.') },
+  'rate:race': { title: 'Two products', dials: false, text: f => (f.props?.byT ? 'Tap a bed temperature. The graph and the numbers under it show that run.' : 'Tap a time to look inside the bed then. The numbers under the graph are the concentrations.') },
+  'rate:twohills': { title: 'Two barriers', dials: false, text: f => (f.props?.mode === 'solvent' ? 'Tap a solvent. The curve shows the energy on the way from A to each product.' : 'Tap a flask to see what it holds after six hours. The curve shows the energy on the way from A to each product.') },
+  'rate:chainrun': { title: 'Reactions in a row', dials: false, text: 'Tap a time to look at the sample then. The amber line marks that time on the three curves.' },
+  'rate:meeting': { title: 'Six ways to meet', dials: false, text: 'Tap a reaction and press "Try all six". The two molecules come together six different ways, and the log counts how many reacted.' },
+  'rate:bondwell': { title: 'Energy of a bond', dials: false, text: 'Tap a bond. The graph shows its lowest energy level and the climb to the top of the barrier, and the rate is printed beside it.' },
   'rate:lead': {
     title: 'Preview',
     dials: false,

@@ -18,7 +18,7 @@ export const UNIT_07 = {
   place: 'Foundry works',
   title: 'Stoichiometry and Reactions',
   line: 'Chemical equations, reaction types, and stoichiometry.',
-  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across eight benches and a furnace boss.',
+  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across ten benches and a furnace boss.',
 
   quests: [
     {

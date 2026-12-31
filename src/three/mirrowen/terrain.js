@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import {
-  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, PUMP_HOUSE, CANAL, DECK_KINDS
+  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, PUMP_HOUSE, CANAL, DECK_KINDS, GAS_RISE
 } from './harbour-plan.js';
 import { floorOf } from '../lib/workings.js';
 import { buildRibbon, buildDisc } from '../ember/terrain.js';
@@ -462,7 +462,8 @@ const ROOM_MAT = {
   thawShed: { wall: 'timber', roof: 'roofSheet', floor: 'timber' },
   saltStore: { wall: 'boards', roof: 'roofSheet', floor: 'timber' },
   waterLab: { wall: 'brick', roof: 'slate', floor: 'timber' },
-  evaporator: { wall: 'shipWhite', roof: 'darkSteel', floor: 'grating' }
+  evaporator: { wall: 'shipWhite', roof: 'darkSteel', floor: 'grating' },
+  gasHouse: { wall: 'brickYellow', roof: 'slate', floor: 'concrete' }
 };
 
 /** How high a room's walls stand: to its roof, or up to the ground round it when it is sunk below that. */
@@ -547,6 +548,15 @@ function room(B, plan, v) {
       continue;
     }
     wallBox(B, M.wall, seg, y0 + 4.7, top, WALL_HALF, 0);
+  }
+
+  if (rm.shell === 'gasHouse') {
+    // The mole carried out under it: battered masonry from the sea bed, a dressed course at the floor.
+    for (const s of ['minZ', 'maxZ', 'maxX']) {
+      const seg = s === 'maxX' ? { side: s, ax: r.maxX, az: r.minZ, bx: r.maxX, bz: r.maxZ } : { side: s, ax: r.minX, az: r[s], bx: r.maxX, bz: r[s] };
+      wallBox(B, 'granite', seg, SEABED - 0.3, y0 - 0.42, WALL_HALF + 0.22);
+      stoneCourse(B, 'granite', seg, y0 - 0.42, y0 + 0.34, WALL_HALF + 0.12, WALL_HALF + 0.12, { stone: 1.0 });
+    }
   }
 
   // The roof and what makes each room its own.
@@ -663,6 +673,42 @@ function room(B, plan, v) {
       lined({ ...seg, dirX: -1, dirZ: 0 }, y0 + 3.45, roofY, 'plasterWhite');
       // The stack over the drying oven, a pot on it.
       { const x = r.minX + 2.6, z = r.minZ + 1.0; B.span('brick', x - 0.45, x + 0.45, eaves, eaves + 4.4, z - 0.45, z + 0.45); B.span('ashlar', x - 0.55, x + 0.55, eaves + 4.4, eaves + 4.62, z - 0.55, z + 0.55); B.cyl('pot', 0.17, 0.21, 0.7, 14, x, eaves + 4.97, z); }
+      break;
+    }
+    case 'gasHouse': {
+      // Long-and-short granite quoins, a corbelled eaves course, and a slate roof carried on wrought-iron trusses that show from inside.
+      const o = WALL_HALF + 0.06;
+      for (const x of [r.minX - o + 0.2, r.maxX + o - 0.2]) for (const z of [r.minZ - o + 0.2, r.maxZ + o - 0.2]) for (let y = y0 + 0.34, i = 0; y < top - 0.3; y += 0.42, i++) B.chunk('granite', i % 2 ? 0.62 : 0.4, 0.4, i % 2 ? 0.4 : 0.62, x + (i % 2 ? (x < cx ? 0.11 : -0.11) : 0), y + 0.2, z + (i % 2 ? 0 : z < cz ? 0.11 : -0.11), 0, { round: 0.1, wear: 0.006, chip: 0.02 });
+      for (const z of [r.minZ, r.maxZ]) B.span('brickDark', r.minX - 0.42, r.maxX + 0.42, top - 0.22, top, z - 0.42, z + 0.42);
+      const rise = GAS_RISE;
+      B.at(cx, 0, cz, 0, () => B.roof(M.roof, W + 0.6, D + 0.6, top, rise, { over: 0.45, thick: 0.12, snow: 0.22, ice: 0.6 }));
+      for (const x of [r.minX, r.maxX]) B.at(0, 0, cz, 0, () => B.gable(M.wall, D + 0.6, rise - 0.12, top, x, 0.5));
+      // The trusses: two rafters of tee iron, a tie with its turnbuckle, struts and rods, and the match-boarding the slates are nailed to.
+      for (let x = r.minX + 1.75; x < r.maxX; x += 3.5) {
+        const foot = top - 0.05, head = top + rise - 0.24, half = D / 2 - 0.3;
+        for (const s of [-1, 1]) {
+          B.beam('ironGreen', [x, foot, cz + s * half], [x, head, cz], 0.12, 0.14);
+          B.tube('ironGreen', [x, foot, cz + s * half], [x, foot + 0.35, cz], 0.022, 8);
+          B.beam('ironGreen', [x, foot + 0.18, cz + s * half * 0.5], [x, (foot + head) / 2 - 0.04, cz + s * half * 0.5], 0.06, 0.06);
+          B.tube('ironGreen', [x, foot + 0.18, cz + s * half * 0.5], [x, head - 0.1, cz], 0.016, 8);
+          B.box('ironGreen', 0.3, 0.34, 0.3, x, foot - 0.16, cz + s * (half - 0.02));
+        }
+        B.tube('ironGreen', [x, foot + 0.35, cz], [x, head, cz], 0.02, 8); B.cyl('ironGreen', 0.05, 0.05, 0.2, 12, x, foot + 0.35, cz);
+      }
+      // The wall rafters: a deep board against each gable, close under the boarding.
+      for (const x of [r.minX + 0.31, r.maxX - 0.31]) for (const s of [-1, 1]) {
+        const out = D / 2 - 0.32, low = rise * (1 - out / (D / 2 + 0.3));
+        B.beam('timberDark', [x, top + low - 0.4, cz + s * out], [x, top + rise - 0.4, cz], 0.1, 0.42);
+      }
+      for (const s of [-1, 1]) for (const t of [0.22, 0.5, 0.78]) B.beam('timberDark', [r.minX, top + rise * (1 - t) - 0.2, cz + s * D / 2 * t], [r.maxX, top + rise * (1 - t) - 0.2, cz + s * D / 2 * t], 0.09, 0.16);
+      for (const s of [-1, 1]) { const run = Math.hypot(D / 2, rise), a = Math.atan2(rise, D / 2); B.turned(cx, top + rise - 0.17, cz, s * a, 0, 0, () => B.box('boards', W - 0.6, 0.03, run - 0.25, 0, 0, s * run / 2)); }
+      // The door: a granite lintel over the opening and two ledged leaves folded back flat on the wall inside.
+      B.chunk('granite', 0.74, 0.42, rm.door.hi - rm.door.lo + 0.9, r.minX, y0 + 4.9, (rm.door.lo + rm.door.hi) / 2, 0, { round: 0.1 });
+      for (const [a, b] of [[rm.door.lo - 2.9, rm.door.lo - 0.06], [rm.door.hi + 0.06, rm.door.hi + 2.9]]) {
+        const x = r.minX + 0.36;
+        for (let z = a; z < b - 0.02; z += 0.237) B.span('doorGreen', x - 0.03, x + 0.03, y0 + 0.06, y0 + 4.3, z + 0.004, z + 0.233);
+        for (const y of [0.5, 2.2, 3.9]) { B.span('doorGreen', x + 0.03, x + 0.065, y0 + y, y0 + y + 0.2, a, b); B.span('darkSteel', x + 0.065, x + 0.078, y0 + y + 0.07, y0 + y + 0.13, a + 0.05, b - 0.05); }
+      }
       break;
     }
     case 'evaporator': {

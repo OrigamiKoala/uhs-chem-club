@@ -83,7 +83,7 @@ export const HULLS = [
 ];
 
 /**
- * THE EIGHT ROOMS, one per bench, in bench order.
+ * THE NINE ROOMS, one per bench, in bench order. The ninth, past AP, stands on the mole head beside the boss's ground.
  *   rect     interior floor rectangle (all 14 x 14 m)
  *   floor    floor height (m)
  *   top      clear height to the underside of the roof
@@ -152,8 +152,21 @@ export const ROOMS = [
     rect: { minX: -26, maxX: -12, minZ: 0, maxZ: 14 }, floor: -2.4, top: 5.2,
     facing: 'east', door: { side: 'maxX', lo: 8, hi: 14, to: 'ib-comp' },
     shell: 'evaporator', hull: 'icebreaker', sky: 0.18
+  },
+  {
+    id: 'room-9', site: 'site-9', questId: 'q10-closed', title: 'Closed Containers',
+    structure: 'gas-house', kind: 'flask', skin: 'desk', plate: 'MW-09',
+    rect: { minX: 82, maxX: 96, minZ: -92, maxZ: -78 }, floor: QUAY, top: 5.2,
+    facing: 'west', door: { side: 'minX', lo: -88, hi: -82, to: 'mole-head' },
+    windows: { side: 'minZ', lo: 86.4, hi: 91.2 },
+    shell: 'gasHouse', sky: 0.26
   }
 ];
+
+/** The buoy gas house on the mole head: solid masonry from the sea bed to its floor. */
+const GAS_HOUSE = ROOMS.find(r => r.shell === 'gasHouse');
+/** How high the gas house's ridge stands above its eaves. */
+export const GAS_RISE = 3.1;
 
 const FACE = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 
@@ -266,7 +279,7 @@ function buildVolumes() {
       id: 'mole-head', kind: 'quay', rect: { minX: 44, maxX: 82, minZ: -96, maxZ: -62 }, floor: { y0: QUAY },
       openings: [
         o('maxZ', 44, 52, 'mole'), bar('maxZ', 52, 82, 'kerb'),
-        bar('maxX', -96, -62, 'kerb'), bar('minZ', 44, 82, 'kerb'),
+        bar('maxX', -96, -88, 'kerb'), o('maxX', -88, -82, 'room-9'), bar('maxX', -82, -62, 'kerb'), bar('minZ', 44, 82, 'kerb'),
         o('minX', -78, -62, 'pump-yard')
       ]
     },
@@ -528,6 +541,8 @@ export function makeHarbourPlan() {
     if (inRect(DOCK_PIT, x, z)) return false;
     // A bow and a stern run on over the water, past the rect of the hull's straight body.
     if (HULLS.some(h => inRect(h.rect, x, z))) return false;
+    // The gas house stands on the mole's own masonry.
+    if (inRect(GAS_HOUSE.rect, x, z)) return false;
     return true;
   }
 
@@ -549,6 +564,12 @@ export function makeHarbourPlan() {
     return out;
   }
 
+  /** The air under the gas house's slates, for the snow (`skin.js` `setShelter`): its lid slopes with them, 5 cm under. */
+  const gasLoft = (() => {
+    const g = GAS_HOUSE, r = g.rect, out = (r.maxZ - r.minZ) / 2 + 0.3;
+    return { min: [r.minX, g.floor, r.minZ], max: [r.maxX, g.floor + g.top + GAS_RISE - 0.05, r.maxZ], pitch: GAS_RISE / out };
+  })();
+
   /** Cover-mask boxes (`lib/cover.js`) for every roofed volume. */
   function coverSpec() {
     const boxes = roofedVols.map(v => {
@@ -562,6 +583,14 @@ export function makeHarbourPlan() {
         sky: v.sky ?? 0.25
       };
     });
+    // The gas house is open to its rafters: seven boxes step up under the slates, each corner just through them, so its gables and rafters stand in
+    // the room's own light, and the slates outside (the mask is read 0.6 m in front of a surface) stay in the sun.
+    const g = GAS_HOUSE, r = g.rect, cz = (r.minZ + r.maxZ) / 2, eave = g.floor + g.top;
+    const span = (r.maxZ - r.minZ) / 2 + 0.3, through = 0.28, steps = 7;
+    for (let k = 1; k <= steps; k++) {
+      const y = 0.3 + ((GAS_RISE - 0.2) * k) / steps, half = Math.max(0.35, span * (1 - (y - through) / GAS_RISE));
+      boxes.push({ id: `${g.id}-loft-${k}`, loft: true, min: [r.minX, eave, cz - half], max: [r.maxX, eave + y, cz + half], sky: g.sky });
+    }
     return { boxes, openings: [] };
   }
 
@@ -581,7 +610,7 @@ export function makeHarbourPlan() {
   return {
     ...work,
     groundVols, deckVols, roofedVols, rooms: ROOMS, hulls: HULLS, outlines,
-    height, landHeight, surfaceHeight, isOpenWater, mapGround, hullAt, seaIce, holes, coverSpec, railSegments, extraColliders,
+    height, landHeight, surfaceHeight, isOpenWater, mapGround, hullAt, seaIce, holes, coverSpec, gasLoft, railSegments, extraColliders,
     PAD_TOP, PAD_R, LEVEL: WATER
   };
 }

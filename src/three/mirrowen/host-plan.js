@@ -1,5 +1,5 @@
 /**
- * mirrowen/host-plan.js — What each of Mirrowen's eight hosts is, and how much room it takes.
+ * mirrowen/host-plan.js — What each of Mirrowen's nine hosts is, and how much room it takes.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:mirrowen` all stand on this table and
  * on `harbour-plan.js` (`ROOMS`). `extent` is the host's footprint in ITS OWN frame, `[x0, x1, z0, z1]`:

@@ -5,7 +5,7 @@
  * in for one (`verify:teaching:mirrowen`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'boss-undertow'];
+export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'q10-closed', 'boss-undertow'];
 
 export const TERMS = [
   { id: 'molecule', term: 'molecule', gloss: 'a group of atoms joined by bonds, moving as one', quest: 'q1-states', stage: 2, recap: 'Tallow', re: /\bmolecules?\b/i },
@@ -50,7 +50,11 @@ export const TERMS = [
   { id: 'chromatography', term: 'chromatography', gloss: 'separating a mixture as a liquid climbs paper that holds each part differently', quest: 'q7-separate', stage: 3, re: /\bchromatography\b/i },
   { id: 'rf', term: 'retention factor ($R_f$)', gloss: 'how far a dye traveled divided by how far the liquid traveled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
   { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 7, re: /\bdistillation\b/i },
-  { id: 'colligative', term: 'colligative property', gloss: 'a solution property that depends on the total number of dissolved particles rather than their identity', quest: 'q7-separate', stage: 8, re: /\bcolligative\b/i }
+  { id: 'colligative', term: 'colligative property', gloss: 'a solution property that depends on the total number of dissolved particles rather than their identity', quest: 'q7-separate', stage: 8, re: /\bcolligative\b/i },
+  { id: 'clausius-clapeyron', term: 'Clausius-Clapeyron equation', gloss: '$\\ln P$ falls in a straight line as $\\frac{1}{T}$ grows, with slope $-\\frac{\\Delta H_{vap}}{R}$', quest: 'q10-closed', stage: 5, re: /\bClausius.Clapeyron equation\b/i },
+  { id: 'entropy-of-vaporization', term: 'entropy of vaporization', gloss: 'the entropy gained when one mole of a liquid becomes vapor: $\\frac{\\Delta H_{vap}}{T}$ at the boiling point', quest: 'q10-closed', stage: 7, re: /\bentropy of vaporization\b/i },
+  { id: 'rhombic', term: 'rhombic sulfur', gloss: 'the crystal form of sulfur that is stable at room temperature', quest: 'q10-closed', stage: 9, re: /\brhombic\b/i },
+  { id: 'monoclinic', term: 'monoclinic sulfur', gloss: 'the less dense crystal form of sulfur, stable just below its melting point', quest: 'q10-closed', stage: 9, re: /\bmonoclinic\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Mirrowen's play text (the Undertow and the story keep their fiction). */

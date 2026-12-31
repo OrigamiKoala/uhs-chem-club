@@ -1,11 +1,12 @@
 /**
- * quicklight/host-plan.js — What each of Quicklight's six hosts is, which room of the refinery it stands in, and where its plate is.
+ * quicklight/host-plan.js — What each of Quicklight's eight hosts is, which room of the refinery it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:quicklight` all stand on this one table.
  *
  * A host is the working of ONE ROOM (`refinery-plan.js` declares them) and its bench: the analyser bunker's sample panels, the
  * control block's feed desk, the pump cellar's manifold, the cracking reactor's feed nozzles under its skirt, the reactor train's
- * three outlets under its table, the catalyst bunker's drums and hopper. The room's shell (floor, walls, roof) is the refinery's
+ * three outlets under its table, the catalyst bunker's drums and hopper, the works laboratory's fume cupboards, the pilot plant's
+ * two kettles. The room's shell (floor, walls, roof) is the refinery's
  * (`terrain.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z): `PLATE_FROM_BACK` out from the wall opposite the door, across the room's middle;
@@ -36,7 +37,9 @@ const PLAN = {
   'site-3': { questId: 'q3-time', label: 'Bench 3 - Integrated Rate Laws', title: 'Integrated Rate Laws', structure: 'pump-cellar', kind: 'plotter', skin: 'shelf', plate: 'QKL-03' },
   'site-4': { questId: 'q4-collide', label: 'Bench 4 - Activation Energy', title: 'Activation Energy', structure: 'reactor-skirt', kind: 'profile', skin: 'desk', plate: 'QKL-04' },
   'site-5': { questId: 'q5-steps', label: 'Bench 5 - Reaction Mechanisms', title: 'Reaction Mechanisms', structure: 'reactor-table', kind: 'stack', skin: 'shelf', plate: 'QKL-05' },
-  'site-6': { questId: 'q6-shortcut', label: 'Bench 6 - Catalysts', title: 'Catalysts', structure: 'catalyst-bunker', kind: 'catalyst', skin: 'deck', plate: 'QKL-06' }
+  'site-6': { questId: 'q6-shortcut', label: 'Bench 6 - Catalysts', title: 'Catalysts', structure: 'catalyst-bunker', kind: 'catalyst', skin: 'deck', plate: 'QKL-06' },
+  'site-7': { questId: 'q7-orders', label: 'Bench 7 - Rate Laws in the Lab', title: 'Rate Laws in the Lab', structure: 'works-laboratory', kind: 'vessel', skin: 'desk', plate: 'QKL-07' },
+  'site-8': { questId: 'q9-paths', label: 'Bench 8 - Competing Reactions', title: 'Competing Reactions', structure: 'pilot-plant', kind: 'stack', skin: 'deck', plate: 'QKL-08' }
 };
 
 /** The unit vector from a room's back wall toward its door. */
@@ -44,11 +47,11 @@ const FACE = { maxX: [1, 0], minX: [-1, 0], maxZ: [0, 1], minZ: [0, -1] };
 
 export const HOST_PLAN = Object.fromEntries(Object.entries(PLAN).map(([id, p]) => {
   const room = ROOMS.find(r => r.site === id);
-  const rr = room.rect;
+  const rr = room.rect, back = room.back ?? PLATE_FROM_BACK;
   const face = FACE[room.door];
   const cx = (rr.minX + rr.maxX) / 2, cz = (rr.minZ + rr.maxZ) / 2;
-  const x = face[0] > 0 ? rr.minX + PLATE_FROM_BACK : face[0] < 0 ? rr.maxX - PLATE_FROM_BACK : cx;
-  const z = face[1] > 0 ? rr.minZ + PLATE_FROM_BACK : face[1] < 0 ? rr.maxZ - PLATE_FROM_BACK : cz;
+  const x = face[0] > 0 ? rr.minX + back : face[0] < 0 ? rr.maxX - back : cx;
+  const z = face[1] > 0 ? rr.minZ + back : face[1] < 0 ? rr.maxZ - back : cz;
   return [id, { ...p, room: room.id, floor: room.floor, pos: [Math.round(x * 100) / 100, Math.round(z * 100) / 100], face }];
 }));
 

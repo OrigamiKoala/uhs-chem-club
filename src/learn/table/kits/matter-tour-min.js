@@ -45,6 +45,11 @@ addTourText({
   'matter:plaque': T('Plate', 'Facts for the stage. It does not change.'),
   'matter:lead': T('Watch first', 'Watch how the particles move before you choose your prediction.'),
   'matter:mlead': T('Watch first', 'Watch the short preview clip before you choose your prediction.'),
+  'matter:closedflask': T('Sealed flask', f => (f.props?.mode === 'heat' ? 'Tap a temperature to add a point to the graph. The mass of liquid left is printed.' : 'Tap an amount of water. Its vapor pressure is printed beside the sealed flask.')),
+  'matter:vpiston': T('Vapor under a piston', 'Tap a volume to move the piston. Each one adds a point to the graph.'),
+  'matter:boilpot': T('Boiling chamber', 'Tap an outside pressure. The chamber boils ethanol under it.'),
+  'matter:presscell': T('Press cell', f => (f.props?.sys === 'sulfur' ? 'Tap a pressure and a temperature. The amber point moves, and the cell shows the phase.' : 'Tap a pressure. The amber point moves, and the cell shows the phase.')),
+  'matter:lineplot': T('Straight-line graph', 'Tap two points, one in each row. The triangle shows the rise and the run.'),
   'matter:marker': T('Number dial', 'Drag the knob or click along the track to set your number.'),
   'matter:selector': T('Answer dial', 'Drag the knob or click along the track to pick your answer.')
 }, {
@@ -103,6 +108,12 @@ demo('pc_matter_smp', 'q7-separate', 1, { max: 3 });
 demo('fx_strip', 'q7-separate', 2, { max: 3 });
 demo('fx_still', 'q7-separate', 6, { max: 3 });
 demo('fx_boiler', 'q7-separate', 7, { max: 3 });
+demo('predict_slot', 'q10-closed', 0, { max: 1 });
+demo('fx_closedflask', 'q10-closed', 2, { max: 4 });
+demo('fx_vpiston', 'q10-closed', 3, { max: 4 });
+demo('fx_lineplot', 'q10-closed', 4, { max: 1 });
+demo('fx_boilpot', 'q10-closed', 5, { max: 1 });
+demo('fx_presscell', 'q10-closed', 7, { max: 1 });
 
 /** A hand moving a fixture's dials in turn: for a tool whose film is its dials. */
 async function dialsDemo(file, index, fid, moves, { gap = 2.2 } = {}) {

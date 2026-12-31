@@ -114,6 +114,7 @@ function roofUnder(room, plan, lx, lz) {
     const off = r.shell === 'vaultX' ? z - midZ : x - midX;
     return r.top - (R - Math.sqrt(Math.max(0, R * R - off * off)));
   }
+  if (r.shell === 'groin') { const h = 0.62, R = (1 + h * h) / (2 * h), t = Math.min(Math.abs(x - midX) / (r.depth / 2), Math.abs(z - midZ) / ((r.z[1] - r.z[0]) / 2), 1); return 3.5 + (r.top - 3.5) * (Math.sqrt(R * R - t * t) - (R - h)) / h; }
   if (r.shell === 'joists') return Math.abs(z - (midZ - 3.5)) < 0.3 || Math.abs(z - (midZ + 3.5)) < 0.3 ? r.top - 0.42 : r.top;
   if (r.shell === 'gable') {
     const halfW = (r.z[1] - r.z[0]) / 2 + 1.0;
@@ -472,6 +473,17 @@ function plottingRoom(w) {
   return finish(h);
 }
 
+/**
+ * 9 THE KILN ROOM. Limestone gives up its gas in a closed vessel, and how much stands over it is set by how hot it is: on the back wall five sealed iron pots,
+ * each on its own fire and each with its own column of mercury. The lime kiln itself stands in the left corner, its draw arch open (`fittings.js`).
+ */
+function kilnRoom(w) {
+  const h = start(w, 'site-9', 'host-kiln-room');
+  h.hang(-h.room.x1 + 1.9, 2.6, 3.3);
+  h.hang(h.room.x1 - 1.9, 2.6, 3.3);
+  return finish(h);
+}
+
 /** The pump barrel's gland over the floor (plant.js hangs the rod a hand over it). */
 const GLAND = PUMP_GLAND;
 
@@ -483,5 +495,6 @@ export const HOST_BUILDERS = {
   'site-5': ledgerHouse,
   'site-6': pumpChamber,
   'site-7': settlingCistern,
-  'site-8': plottingRoom
+  'site-8': plottingRoom,
+  'site-9': kilnRoom
 };

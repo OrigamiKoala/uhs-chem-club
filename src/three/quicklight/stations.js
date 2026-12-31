@@ -1,5 +1,5 @@
 /**
- * quicklight/stations.js — The six hosts: what the refinery keeps in each of its rooms, and the bench built into it.
+ * quicklight/stations.js — The eight hosts: what the refinery keeps in each of its rooms, and the bench built into it.
  *
  * A bench on Quicklight stands in a ROOM of the refinery (`refinery-plan.js`). The room's shell (floor, walls, roof) and the
  * structure over it are the refinery's (`terrain.js`). The HOST is what stands in it and its bench, as ONE object: so the overlap
@@ -19,6 +19,10 @@
  *                       plate, each with its valve and sample point; the chain hoist on its runway; the dosing skid
  *   6 catalyst bunker   the loading hopper coming down through the roof in the back corner, a drum under its slide gate; new
  *                       catalyst in drums on pallets on the right; spent catalyst in open drums on the left; the sieve
+ *   7 works laboratory  fume cupboards across the back wall, runs of the same mixture in flasks along the worktops; a timed row of
+ *                       beakers in a warm water bath on the left; the pH meters and the colour meter on the right
+ *   8 pilot plant       one glass-lined kettle over two receivers behind the plate, one filled higher than the other; the same feed
+ *                       run cold on the left and hot on the right
  *
  * THE HOST FRAME. Origin on the room's floor under the middle of the plate; +z toward the door (and the player), +x to the
  * player's right. Every builder is given its room in that frame (`h.room`: `x0, x1, z0, z1` with the walls' colliders taken
@@ -38,6 +42,7 @@ import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
 import { ROOMS, SKIRT } from './refinery-plan.js';
 import { Forge } from '../mirrowen/forge.js';
+import { glassMaterial, liquidMaterial } from '../../learn/engine/lab-glass.js';
 import { out, shell, vessel, band, pipe, flange, valve, gauge, hsec, motor, pumpSet, tray } from './parts.js';
 
 const PI = Math.PI, TAU = PI * 2;
@@ -120,8 +125,16 @@ function roofUnder(room, plan, lx, lz) {
     return 6.8 + 1.2 * d * d - 0.1;
   }
   if (room.shell === 'table') return room.top + 0.45;
+  if (room.shell === 'lab') return room.top + 0.34;
+  if (room.shell === 'shed') return room.top + 0.62;
   return room.top + 0.2;
 }
+
+/** What stands in the laboratory's glass: starch and iodine before and after it turns, an iodine water, an indicator, plain water. */
+const LIQUIDS = { liqClear: { tint: 0xcfdcdc, opacity: 0.3 }, liqBlue: { tint: 0x1c2450, opacity: 0.9 }, liqPale: { tint: 0x5c6c96, opacity: 0.55 }, liqAmber: { tint: 0x9a5a1c, opacity: 0.72 }, liqRose: { tint: 0xa04a62, opacity: 0.6 } };
+
+/** Bench glass stands in no world's shade; in a room it takes the roof's like everything else there. */
+const indoors = m => { m.userData.noWorldCover = false; return m; };
 
 function start(w, siteId, name) {
   const plan = HOST_PLAN[siteId], room = ROOMS.find(r => r.id === plan.room), g = new THREE.Group(), M = w.M;
@@ -130,13 +143,15 @@ function start(w, siteId, name) {
   g.add(bench.group);
   const [x0, x1, z0, z1] = hostExtent(plan), topAt = (lx, lz) => roofUnder(room, plan, lx, lz), F = new Forge(w.ctx, 211 + plan.plate.charCodeAt(5));
   F.lod = 0;
-  const colliders = [{ lx: 0, lz: 0, hw: 2.4, hd: 0.65 }], glass = [];
+  const colliders = [{ lx: 0, lz: 0, hw: 2.4, hd: 0.65 }], glass = [], liquids = new Map();
   return {
-    F, M, g, bench, colliders, movers: [], w, plan, glass, room: { x0, x1, z0, z1, top: room.top, topAt, room },
+    F, M, g, liquids, clear: false, bench, colliders, movers: [], w, plan, glass, room: { x0, x1, z0, z1, top: room.top, topAt, room },
     hang: (x, z, y = 3.5, opts = ROOM_LAMP) => pendant(F, g, w, x, y, z, topAt(x, z) - 0.02, opts),
     solid: (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd }), round: (lx, lz, r) => colliders.push({ lx, lz, r }),
     /** Glass is drawn sorted, one draw per mesh: a host's glass is gathered and drawn as ONE mesh (`finish`). */
-    pane: (geo, x, y, z) => { geo.translate(x, y, z); glass.push(geo); }
+    pane: (geo, x, y, z) => { geo.translate(x, y, z); glass.push(geo); },
+    /** Seen-through liquid, drawn the same way: one mesh a colour. */
+    pour: (key, geo, x, y, z) => { geo.translate(x, y, z); if (!liquids.has(key)) liquids.set(key, []); liquids.get(key).push(geo); }
   };
 }
 
@@ -154,8 +169,15 @@ const finish = (h, { plateZ = -0.3, doorZ = null, y = 3.5, more = [] } = {}) => 
   if (h.glass.length) {
     const geo = mergeGeometries(h.glass.map(gg => (gg.index ? gg.toNonIndexed() : gg)));
     for (const gg of h.glass) gg.dispose();
-    const m = new THREE.Mesh(h.w.own(geo), h.M.glass);
+    const m = new THREE.Mesh(h.w.own(geo), h.clear ? (h.M.labGlass ??= indoors(glassMaterial(THREE))) : h.M.glass);
     m.name = `${h.g.name}:glass`;
+    h.g.add(m);
+  }
+  for (const [key, list] of h.liquids) {
+    const geo = mergeGeometries(list.map(gg => (gg.index ? gg.toNonIndexed() : gg)));
+    for (const gg of list) gg.dispose();
+    const m = new THREE.Mesh(h.w.own(geo), h.M[key] ??= indoors(liquidMaterial(THREE, undefined, LIQUIDS[key])));
+    m.name = `${h.g.name}:${key}`; m.renderOrder = -1;
     h.g.add(m);
   }
   h.hang(0, plateZ, y);
@@ -380,11 +402,162 @@ function catalystBunker(w) {
 }
 
 /** Builder per site id. */
+/* ------------------------------------------------------------------------ glassware */
+
+const lathe = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg);
+/** A beaker of radius `r`, `h` high, with `fill` of its height poured in it. */
+function beaker(h, x, y, z, r, H, liquid, fill = 0.6) {
+  h.pane(lathe([[0.001, 0], [r - 0.006, 0], [r, 0.007], [r, H - 0.012], [r + 0.007, H], [r + 0.003, H + 0.003], [r - 0.004, H - 0.012], [r - 0.004, 0.012], [r - 0.012, 0.006], [0.001, 0.006]]), x, y, z);
+  if (liquid) h.pour(liquid, lathe([[0.001, 0.008], [r - 0.006, 0.012], [r - 0.006, H * fill + 0.003], [r - 0.012, H * fill], [0.001, H * fill]]), x, y, z);
+}
+/** A conical flask, its neck and rim. */
+function conical(h, x, y, z, r, H, liquid, fill = 0.4) {
+  const n = r * 0.36, at = q => r + (n - r) * Math.min(1, q / 0.72);
+  h.pane(lathe([[0.001, 0], [r - 0.012, 0], [r, 0.014], [n, H * 0.72], [n, H - 0.008], [n + 0.009, H], [n - 0.004, H], [n - 0.004, H * 0.72], [r - 0.007, 0.018], [r - 0.016, 0.007], [0.001, 0.007]]), x, y, z);
+  if (liquid) h.pour(liquid, lathe([[0.001, 0.009], [r - 0.014, 0.012], [r - 0.009, 0.02], [at(fill) - 0.008, H * fill], [0.001, H * fill]]), x, y, z);
+}
+/** A round flask on its cork ring. */
+function roundFlask(h, x, y, z, r, liquid) {
+  const c = r * 1.02 + 0.018, out = [], inn = [], liq = [[0.001, c - r + 0.008]], a1 = PI - Math.asin(0.3);
+  for (let i = 0; i <= 14; i++) { const a = 0.02 + (a1 - 0.02) * i / 14; out.push([Math.sin(a) * r, c - Math.cos(a) * r]); inn.unshift([Math.sin(a) * (r - 0.005), c - Math.cos(a) * (r - 0.005)]); if (Math.cos(a) > 0.02) liq.push([Math.sin(a) * (r - 0.008), c - Math.cos(a) * (r - 0.008)]); }
+  h.pane(lathe([...out, [r * 0.3, c + r * 1.9], [r * 0.3 + 0.01, c + r * 1.94], [r * 0.3 - 0.005, c + r * 1.94], ...inn]), x, y, z);
+  if (liquid) h.pour(liquid, lathe([...liq, [0.001, c]]), x, y, z);
+  h.F.ring('timber', r * 0.52, 0.018, x, y + 0.018, z, PI / 2, 0, 24, 8);
+}
+/** A retort stand holding a burette over (x, z), a flask under its tip. */
+function burette(h, x, y, z, liquid, { level = 0.6 } = {}) {
+  const F = h.F, X = x - 0.13;
+  F.box('darkSteel', 0.2, 0.022, 0.28, X + 0.03, y + 0.011, z, 0, 0, 0, 0.006); F.tube('stainless', [X, y + 0.02, z - 0.08], [X, y + 1.02, z - 0.08], 0.007, 10);
+  for (const q of [0.52, 0.84]) { F.tube('steel', [X, y + q, z - 0.08], [x - 0.015, y + q, z], 0.006, 7); F.box('caseDark', 0.026, 0.03, 0.03, X, y + q, z - 0.08); F.tube('rubber', [x - 0.018, y + q, z - 0.014], [x - 0.018, y + q, z + 0.014], 0.007, 7); }
+  h.pane(lathe([[0.003, 0], [0.004, 0.06], [0.013, 0.09], [0.013, 0.66], [0.016, 0.665], [0.0105, 0.665], [0.0105, 0.092], [0.002, 0.062]], 16), x, y + 0.33, z);
+  h.pour(liquid, lathe([[0.001, 0.09], [0.0095, 0.094], [0.0095, 0.1 + 0.55 * level], [0.001, 0.098 + 0.55 * level]], 14), x, y + 0.33, z); F.tube('paint', [x - 0.028, y + 0.405, z], [x + 0.028, y + 0.405, z], 0.0075, 10); F.box('paint', 0.006, 0.03, 0.014, x + 0.03, y + 0.405, z);
+}
+/** A reagent bottle with its stopper and a blank paper label. */
+function reagent(h, x, y, z, r, H, liquid) {
+  h.pane(lathe([[0.001, 0], [r, 0.004], [r, H * 0.64], [r * 0.42, H * 0.82], [r * 0.42, H * 0.93], [r * 0.56, H * 0.95], [r * 0.38, H * 0.96], [r * 0.36, H * 0.82], [r - 0.006, H * 0.63], [r - 0.006, 0.01], [0.001, 0.008]], 22), x, y, z);
+  if (liquid) h.pour(liquid, lathe([[0.001, 0.01], [r - 0.008, 0.012], [r - 0.008, H * 0.5], [0.001, H * 0.5]], 20), x, y, z);
+  h.F.lathe('paint', [[0.001, 0], [r * 0.34, 0], [r * 0.38, H * 0.03], [r * 0.6, H * 0.035], [r * 0.6, H * 0.09], [0.001, H * 0.1]], x, y + H * 0.925, z, 18);
+  const lab = new THREE.CylinderGeometry(r + 0.0015, r + 0.0015, H * 0.28, 12, 1, true, -0.75, 1.5); lab.translate(x, y + H * 0.32, z); h.F.geo('paper', lab);
+}
+/** Laboratory benching along x from `x0` to `x1`, its back at `z`, `d` deep: cupboards and drawers on a plinth, a dark worktop with a lip. */
+function benching(F, x0, x1, z, d, { key = 'pipeGrey', H = 0.92 } = {}) {
+  const L = x1 - x0, n = Math.max(1, Math.round(L / 0.62)), w = L / n, f = z + d;
+  F.box('caseDark', L - 0.02, 0.1, d - 0.08, (x0 + x1) / 2, 0.05, z + d / 2 - 0.03); F.box(key, L, H - 0.15, d - 0.03, (x0 + x1) / 2, 0.1 + (H - 0.15) / 2, z + d / 2 - 0.015);
+  F.box('caseDark', L + 0.03, 0.045, d + 0.03, (x0 + x1) / 2, H - 0.022, z + d / 2 + 0.01, 0, 0, 0, 0.008); F.box('caseDark', L, 0.12, 0.02, (x0 + x1) / 2, H + 0.06, z + 0.012);
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (i + 0.5) * w, draws = i % 3 === 1;
+    if (draws) for (let k = 0; k < 4; k++) { F.box(key, w - 0.02, 0.17, 0.02, x, 0.2 + k * 0.185, f - 0.022, 0, 0, 0, 0.004); F.tube('stainless', [x - 0.07, 0.22 + k * 0.185, f + 0.008], [x + 0.07, 0.22 + k * 0.185, f + 0.008], 0.006, 8); }
+    else { F.box(key, w - 0.02, 0.73, 0.02, x, 0.48, f - 0.022, 0, 0, 0, 0.004); F.tube('stainless', [x + w * 0.36, 0.66, f + 0.008], [x + w * 0.36, 0.79, f + 0.008], 0.006, 8); }
+  }
+}
+/** A gooseneck water tap. */
+function tap(F, x, y, z) { F.cyl('stainless', 0.028, 0.032, 0.03, 16, x, y + 0.015, z); pipe(F, 'stainless', [[x, y, z], [x, y + 0.34, z], [x, y + 0.34, z + 0.2], [x, y + 0.24, z + 0.2]], 0.011, { seg: 10, bend: 0.09 }); F.tube('stainless', [x, y + 0.1, z], [x + 0.07, y + 0.1, z], 0.008, 8); F.box('pipeBlue', 0.012, 0.014, 0.075, x + 0.075, y + 0.1, z, 0, 0, 0, 0.004); }
+
+/**
+ * 7 THE WORKS LABORATORY. A rate law is found here by mixing: the same reaction set up again and again with one amount changed. Three fume cupboards stand
+ * across the back wall with the runs in them; on the left a warm water bath keeps a row of beakers at one temperature, the first ones already blue; on the
+ * right are the pH meters, the colour meter and the balance; bottles stand on the shelves over all of it.
+ */
+function worksLaboratory(w) {
+  const h = start(w, 'site-7', 'host-works-laboratory'), { F, room } = h, zb = room.z0; h.clear = true;
+  // The fume cupboards: cupboards under, a dark worktop, glazed cheeks and a sash half up in its frame, a hood to the duct.
+  for (const [i, x] of [-3.9, 0, 3.9].entries()) {
+    const W = 2.6, D = 0.66, H = 0.92; benching(F, x - W / 2, x + W / 2, zb, D);
+    F.box('paint', W - 0.06, 1.42, 0.02, x, H + 0.72, zb + 0.014); for (let k = 0; k < 4; k++) F.box('caseDark', W * 0.7, 0.016, 0.01, x, H + 0.3 + k * 0.05, zb + 0.028, 0, 0, 0, 0);
+    for (const s of [-1, 1]) { F.box('cupboard', 0.055, 1.5, 0.07, x + s * (W / 2 - 0.028), H + 0.75, zb + D - 0.05); F.box('cupboard', 0.055, 1.5, 0.06, x + s * (W / 2 - 0.028), H + 0.75, zb + 0.04); h.pane(new THREE.BoxGeometry(0.008, 1.42, D - 0.18), x + s * (W / 2 - 0.028), H + 0.72, zb + D / 2 - 0.02); }
+    h.pane(new THREE.BoxGeometry(W - 0.13, 0.78, 0.007), x, H + 1.05, zb + D - 0.05); for (const y of [0.655, 1.445]) F.box('stainless', W - 0.11, 0.035, 0.026, x, H + y, zb + D - 0.05, 0, 0, 0, 0.005); F.tube('stainless', [x - 0.3, H + 0.64, zb + D - 0.015], [x + 0.3, H + 0.64, zb + D - 0.015], 0.009, 8);
+    F.box('cupboard', W, 0.4, D - 0.02, x, H + 1.7, zb + D / 2, 0, 0, 0, 0.012); for (const q of [-0.9, -0.76, 0.76, 0.9]) { F.tube(q < 0 ? 'caseDark' : 'pipeOchre', [x + q, H + 1.68, zb + D - 0.015], [x + q, H + 1.68, zb + D + 0.03], 0.022, 14); } F.box('caseDark', 0.42, 0.14, 0.012, x, H + 1.69, zb + D, 0, 0, 0, 0.004); F.box('pane', 0.36, 0.09, 0.006, x, H + 1.69, zb + D + 0.008, 0, 0, 0, 0);
+    F.cyl('galv', 0.19, 0.19, room.top + 0.32 - (H + 1.88), 28, x, (H + 1.88 + room.top + 0.32) / 2, zb + 0.34); for (const y of [3.05, 3.75]) band(F, 'steel', x, y, zb + 0.34, 0.188, 0.04, 0.016, 28);
+    // The runs: the same mixture with one amount changed from flask to flask.
+    if (i === 1) for (let k = 0; k < 5; k++) conical(h, x - 0.92 + k * 0.46, H, zb + 0.3, 0.085, 0.24, k < 2 ? 'liqBlue' : k < 4 ? 'liqPale' : 'liqClear', 0.18 + k * 0.07);
+    else { for (let k = 0; k < 3; k++) { const q = x - 0.72 + k * 0.72; burette(h, q, H, zb + 0.28, i ? 'liqAmber' : 'liqClear', { level: 0.35 + k * 0.25 }); conical(h, q, H, zb + 0.28, 0.075, 0.2, i ? 'liqRose' : 'liqAmber', 0.25 + k * 0.08); } roundFlask(h, x + 1.0, H, zb + 0.3, 0.1, i ? 'liqClear' : 'liqRose'); }
+    h.solid(x, zb + D / 2, W / 2 + 0.02, D / 2 + 0.02);
+  }
+  // Between the cupboards: a column of shelves with stock bottles.
+  for (const x of [-1.95, 1.95]) { benching(F, x - 0.62, x + 0.62, zb, 0.6); for (const y of [1.5, 1.95, 2.4]) { F.box('timber', 1.2, 0.028, 0.26, x, y, zb + 0.15); for (const s of [-0.5, 0.5]) F.beam('steel', [x + s, y - 0.015, zb + 0.25], [x + s, y - 0.17, zb + 0.015], 0.02, 0.02); for (let k = 0; k < 6; k++) reagent(h, x - 0.47 + k * 0.187, y + 0.014, zb + 0.15, 0.052 + (k * 7 % 3) * 0.009, 0.24 + (k * 5 % 4) * 0.025, ['liqClear', 'liqAmber', 'liqClear', 'liqRose', 'liqBlue'][(k + Math.round(y * 9)) % 5]); } beaker(h, x - 0.3, 0.92, zb + 0.3, 0.06, 0.14, 'liqClear', 0.5); beaker(h, x + 0.05, 0.92, zb + 0.24, 0.075, 0.17, null); for (let k = 0; k < 4; k++) beaker(h, x + 0.26 + (k % 2) * 0.13, 0.92, zb + 0.2 + (k >> 1) * 0.14, 0.032, 0.09, k % 2 ? 'liqPale' : 'liqBlue', 0.6); h.solid(x, zb + 0.3, 0.64, 0.33); }
+  // Left: benching along the wall with the warm bath sunk in it, eight beakers in a row, the clock over them.
+  const L = room.x0; F.at(L, 0, 0, PI / 2, () => {
+    // In this frame x runs toward the back wall (host -z) and z out from the wall.
+    benching(F, -3.5, 0.9, 0, 0.66);
+    F.box('stainless', 2.7, 0.2, 0.42, -1.5, 1.02, 0.33, 0, 0, 0, 0.02); F.box('void', 2.56, 0.004, 0.3, -1.5, 1.121, 0.33, 0, 0, 0, 0); F.box('caseDark', 0.3, 0.34, 0.24, 0.02, 1.2, 0.33, 0, 0, 0, 0.02); F.box('pane', 0.18, 0.08, 0.006, 0.02, 1.27, 0.453, 0, 0, 0, 0); F.tube('stainless', [0.08, 1.16, 0.45], [0.08, 1.16, 0.475], 0.02, 14); F.tube('stainless', [-0.08, 1.05, 0.33], [-0.08, 1.12, 0.33], 0.012, 8); tap(F, -3.05, 0.92, 0.16); F.box('stainless', 0.5, 0.012, 0.36, -3.05, 0.924, 0.36, 0, 0, 0, 0); F.box('void', 0.42, 0.004, 0.28, -3.05, 0.932, 0.36, 0, 0, 0, 0);
+  });
+  const inL = (x, y, z) => [L + z, y, -x];
+  for (let k = 0; k < 8; k++) { const [X, Y, Z] = inL(-0.42 - k * 0.31, 1.07, 0.33); beaker(h, X, Y, Z, 0.078, 0.2, k < 3 ? 'liqBlue' : k < 4 ? 'liqPale' : 'liqClear', 0.62); F.tube('stainless', [X + 0.02, Y + 0.03, Z], [X + 0.06, Y + 0.31, Z + 0.02], 0.004, 6); }
+  { const g = new THREE.BoxGeometry(0.29, 0.004, 2.54); h.pour('liqClear', g, L + 0.33, 1.126, 1.5); }
+  F.turned(L + 0.05, 2.35, 1.5, 0, 0, -PI / 2, () => { shell(F, 'caseDark', [[0, -0.04], [0.26, -0.04], [0.28, 0.03], [0.26, 0.05], [0.24, 0.03]], 0, 0, 0, 36); F.cyl('paint', 0.245, 0.245, 0.01, 36, 0, 0.022, 0); for (let i = 0; i < 12; i++) F.turned(Math.cos(i / 12 * TAU) * 0.2, 0.029, Math.sin(i / 12 * TAU) * 0.2, 0, -i / 12 * TAU, 0, () => F.box('caseDark', i % 3 ? 0.03 : 0.05, 0.004, 0.01, 0, 0, 0, 0, 0, 0, 0)); F.box('caseDark', 0.13, 0.005, 0.014, -0.05, 0.032, 0.03, 0, 0.5, 0, 0); F.box('paintRed', 0.006, 0.005, 0.19, 0, 0.036, -0.07, 0, 0.2, 0, 0); });
+  h.solid(L + 0.34, 1.3, 0.36, 2.24);
+  // Right: benching with the pH meters, the colour meter with its row of cells, the balance in its glass case.
+  const R = room.x1; F.at(R, 0, 0, -PI / 2, () => {
+    benching(F, -0.9, 3.9, 0, 0.66);
+    for (const x of [-0.35, 0.45]) { F.box('tankGrey', 0.3, 0.1, 0.22, x, 0.97, 0.22, 0, 0, 0, 0.015); F.turned(x, 1.05, 0.2, -0.5, 0, 0, () => { F.box('caseDark', 0.27, 0.16, 0.03, 0, 0, 0, 0, 0, 0, 0.01); F.box('pane', 0.2, 0.08, 0.004, 0, 0.02, 0.018, 0, 0, 0, 0); for (let k = 0; k < 4; k++) F.box('paint', 0.03, 0.02, 0.006, -0.075 + k * 0.05, -0.05, 0.018, 0, 0, 0, 0.002); }); F.tube('stainless', [x + 0.21, 0.92, 0.2], [x + 0.21, 1.34, 0.2], 0.006, 8); F.tube('stainless', [x + 0.21, 1.3, 0.2], [x + 0.21, 1.3, 0.36], 0.005, 8); F.tube('caseDark', [x + 0.21, 1.31, 0.36], [x + 0.21, 1.19, 0.36], 0.009, 10); F.tube('paint', [x + 0.21, 1.19, 0.36], [x + 0.21, 0.99, 0.36], 0.0055, 10); }
+    F.box('paint', 0.74, 0.2, 0.44, 1.55, 1.03, 0.28, 0, 0, 0, 0.03); F.box('caseDark', 0.24, 0.05, 0.2, 1.36, 1.15, 0.24, 0, 0, 0, 0.012); F.turned(1.75, 1.15, 0.34, -1.0, 0, 0, () => { F.box('caseDark', 0.26, 0.18, 0.02, 0, 0, 0, 0, 0, 0, 0.008); F.box('pane', 0.21, 0.12, 0.004, 0, 0.01, 0.012, 0, 0, 0, 0); }); F.box('timber', 0.5, 0.035, 0.1, 2.3, 0.94, 0.42);
+    F.box('paint', 0.3, 0.08, 0.38, 3.1, 0.965, 0.3, 0, 0, 0, 0.02); F.cyl('stainless', 0.06, 0.06, 0.008, 24, 3.1, 1.02, 0.28); F.box('pane', 0.14, 0.035, 0.004, 3.1, 0.968, 0.492, 0, 0, 0, 0); for (const s of [-1, 1]) for (const q of [0.13, 0.43]) F.box('stainless', 0.012, 0.3, 0.012, 3.1 + s * 0.14, 1.15, q); for (const s of [-1, 1]) F.box('stainless', 0.012, 0.012, 0.3, 3.1 + s * 0.14, 1.3, 0.28); for (const q of [0.13, 0.43]) F.box('stainless', 0.28, 0.012, 0.012, 3.1, 1.3, q);
+    for (const y of [1.62, 2.06]) { F.box('timber', 4.6, 0.03, 0.27, 1.5, y, 0.15); for (let x = -0.6; x < 3.8; x += 1.05) F.beam('steel', [x, y - 0.015, 0.26], [x, y - 0.18, 0.012], 0.02, 0.02); }
+  });
+  const inR = (x, y, z) => [R - z, y, x];
+  for (const x of [-0.35, 0.45]) { const [X, Y, Z] = inR(x + 0.21, 0.92, 0.36); beaker(h, X, Y, Z, 0.055, 0.12, x < 0 ? 'liqRose' : 'liqClear', 0.6); }
+  for (let k = 0; k < 6; k++) { const [X, Y, Z] = inR(2.11 + k * 0.075, 0.95, 0.42); h.pane(new THREE.BoxGeometry(0.014, 0.07, 0.014), X, Y + 0.035, Z); h.pour(k < 2 ? 'liqBlue' : k < 4 ? 'liqPale' : 'liqClear', new THREE.BoxGeometry(0.01, 0.045, 0.01), X, Y + 0.027, Z); }
+  for (const [a, b, X, Y, Z] of [[0.004, 0.28, 2.96, 1.15, 0.28], [0.004, 0.28, 3.24, 1.15, 0.28]]) { const p = inR(X, Y, Z); h.pane(new THREE.BoxGeometry(0.3, b, a), ...p); } { const p = inR(3.1, 1.15, 0.43); h.pane(new THREE.BoxGeometry(0.004, 0.28, 0.27), ...p); }
+  for (const y of [1.635, 2.075]) for (let k = 0; k < 20; k++) { const [X, Y, Z] = inR(-0.66 + k * 0.226, y, 0.14); reagent(h, X, Y, Z, 0.05 + (k * 7 % 4) * 0.008, 0.21 + (k * 5 % 5) * 0.022, ['liqClear', 'liqAmber', 'liqClear', 'liqClear', 'liqRose', 'liqClear', 'liqBlue'][(k * 3 + Math.round(y * 5)) % 7]); }
+  h.solid(R - 0.34, 1.5, 0.36, 2.44);
+  return finish(h, { more: [[-3.9, 1.0], [3.9, 1.0], [-3.8, 6.4], [3.8, 6.4]] });
+}
+
+/** A process kettle standing on `legs` with its middle at (x, z): a jacketed pot, its head bolted on, a stirrer's drive on top, a glass bend off the head. */
+function kettle(h, x, y, z, r, H, { key = 'pipeBlue', lagged = false } = {}) {
+  const F = h.F; vessel(F, key, x, y, z, r, H, { seg: 40, top: 0.42, bot: 0.45 }); if (lagged) { shell(F, 'cladding', [[r + 0.002, 0.06], [r + 0.05, 0.07], [r + 0.05, H - 0.16], [r + 0.002, H - 0.15]], x, y, z, 40); for (const q of [0.3, 0.62]) band(F, 'galv', x, y + H * q, z, r + 0.05, 0.03, 0.006, 40); }
+  band(F, 'steel', x, y + H - 0.1, z, r, 0.05, 0.075, 40); band(F, 'steel', x, y + H - 0.045, z, r, 0.05, 0.075, 40); for (let i = 0; i < 18; i++) { const [a, b] = out(i / 18 * TAU, r + 0.05); F.tube('stainless', [x + a, y + H - 0.13, z + b], [x + a, y + H + 0.035, z + b], 0.009, 6); }
+  const top = y + H + r * 0.42; F.cyl('steel', 0.1, 0.12, 0.12, 22, x, top + 0.02, z); F.cyl('stainless', 0.035, 0.035, 0.16, 14, x, top + 0.14, z); for (const s of [-1, 1]) F.box('steel', 0.02, 0.2, 0.09, x + s * 0.085, top + 0.15, z); F.cyl('motorGreen', 0.11, 0.11, 0.36, 24, x, top + 0.44, z); for (let i = 0; i < 16; i++) { const [a, b] = out(i / 16 * TAU, 0.116); F.box('motorGreen', 0.008, 0.28, 0.018, x + a, top + 0.44, z + b, 0, i / 16 * TAU, 0, 0); } F.cyl('darkSteel', 0.1, 0.115, 0.05, 24, x, top + 0.64, z);
+  for (let i = 0; i < 3; i++) { const [a, b] = out(i / 3 * TAU + 0.5, r + 0.05); F.box('frame', 0.09, y + H * 0.42, 0.09, x + a, (y + H * 0.42) / 2, z + b); F.box('steel', 0.18, 0.02, 0.18, x + a, 0.01, z + b, 0, 0, 0, 0); }
+  return top;
+}
+/** An upright glass receiver between two flanged plates, tie rods round it, filled to `fill` of its height. */
+function receiver(h, x, y, z, r, H, liquid, fill) {
+  const F = h.F; h.pane(lathe([[r, 0], [r, H], [r - 0.012, H], [r - 0.012, 0]], 40), x, y, z); h.pour(liquid, lathe([[0.001, 0.004], [r - 0.015, 0.004], [r - 0.015, H * fill + 0.006], [r - 0.024, H * fill], [0.001, H * fill]], 36), x, y, z);
+  for (const q of [-0.045, H]) { F.cyl('stainless', r + 0.07, r + 0.07, 0.045, 40, x, y + q + 0.0225, z); F.cyl('rubber', r + 0.012, r + 0.012, 0.012, 32, x, y + q + (q < 0 ? 0.047 : -0.004), z); } for (let i = 0; i < 8; i++) { const [a, b] = out(i / 8 * TAU + 0.2, r + 0.045); F.tube('stainless', [x + a, y - 0.07, z + b], [x + a, y + H + 0.075, z + b], 0.007, 7); for (const q of [-0.055, H + 0.055]) F.cyl('steel', 0.014, 0.014, 0.018, 6, x + a, y + q, z + b); }
+  for (let i = 1; i < 10; i++) F.box('paint', i % 5 ? 0.05 : 0.09, 0.004, 0.002, x, y + H * i / 10, z + r + 0.001, 0, 0, 0, 0);
+}
+
+/**
+ * 8 THE PILOT PLANT. A reaction that can go two ways is tried here before it is run at full size. Behind the plate one glass-lined kettle drains to two
+ * receivers, and the two products stand in them at different heights; on the left the same feed is kept cold, its refrigeration beside it; on the right it is
+ * kept hot, under lagging, on the hot-oil set.
+ */
+function pilotPlant(w) {
+  const h = start(w, 'site-8', 'host-pilot-plant'), { F, room } = h, zb = room.z0 + 0.66; h.clear = true;
+  // The frame behind the plate: two bays of steelwork, a grating deck at 1.9 m that carries the kettle, the receivers under it to either side.
+  for (const x of [-4.6, -1.55, 1.55, 4.6]) for (const z of [zb - 0.52, zb + 0.5]) { hsec(F, 'frame', [x, 0.02, z], [x, 3.9, z], 0.14, 0.14); F.box('steel', 0.26, 0.02, 0.26, x, 0.012, z, 0, 0, 0, 0); for (const a of [-0.09, 0.09]) F.cyl('steel', 0.012, 0.012, 0.03, 6, x + a, 0.03, z + 0.09); }
+  for (const y of [1.98, 3.84]) for (const z of [zb - 0.52, zb + 0.5]) hsec(F, 'frame', [-4.6, y, z], [4.6, y, z], 0.16, 0.12); for (const y of [1.98, 3.84]) for (const x of [-4.6, -1.55, 1.55, 4.6]) hsec(F, 'frame', [x, y, zb - 0.52], [x, y, zb + 0.5], 0.14, 0.1); for (const [a, b] of [[-4.6, -1.55], [1.55, 4.6]]) { F.box('grating', b - a - 0.12, 0.03, 0.9, (a + b) / 2, 2.08, zb); F.beam('steel', [a, 2.1, zb - 0.55], [b, 3.8, zb - 0.55], 0.05, 0.01); F.beam('steel', [b, 2.1, zb - 0.57], [a, 3.8, zb - 0.57], 0.05, 0.01); }
+  // The kettle, its head at eye height over the plate; its drain, the tee, a valve on each branch.
+  const top = 1.24 + 1.05 + 0.46 * 0.42; vessel(F, 'pipeGreen', 0, 1.24, zb, 0.46, 1.05, { seg: 44, top: 0.42, bot: 0.45 }); band(F, 'steel', 0, 2.19, zb, 0.46, 0.05, 0.08, 44); band(F, 'steel', 0, 2.25, zb, 0.46, 0.05, 0.08, 44); for (let i = 0; i < 20; i++) { const [a, b] = out(i / 20 * TAU, 0.51); F.tube('stainless', [a, 2.16, zb + b], [a, 2.335, zb + b], 0.009, 6); } for (const s of [-1, 1]) F.beam('frame', [s * 0.46, 1.96, zb], [s * 1.5, 1.96, zb], 0.12, 0.12);
+  F.cyl('steel', 0.11, 0.13, 0.12, 24, 0, top + 0.02, zb); F.cyl('stainless', 0.035, 0.035, 0.18, 14, 0, top + 0.15, zb); for (const s of [-1, 1]) F.box('steel', 0.02, 0.22, 0.09, s * 0.09, top + 0.15, zb); F.cyl('motorGreen', 0.12, 0.12, 0.4, 28, 0, top + 0.46, zb); for (let i = 0; i < 18; i++) { const [a, b] = out(i / 18 * TAU, 0.126); F.box('motorGreen', 0.008, 0.32, 0.018, a, top + 0.46, zb + b, 0, i / 18 * TAU, 0, 0); } F.cyl('darkSteel', 0.1, 0.125, 0.05, 24, 0, top + 0.68, zb);
+  F.tube('steel', [0.26, 2.42, zb + 0.18], [0.26, 2.58, zb + 0.18], 0.06, 18); gauge(F, [-0.27, 2.42, zb + 0.18], [0, 0, 1], 0.2); F.tube('stainless', [0, 1.02, zb], [0, 0.78, zb], 0.045, 16); flange(F, [0, 0.98, zb], UP, 0.045, { pair: true });
+  for (const s of [-1, 1]) { pipe(F, 'stainless', [[0, 0.78, zb], [s * 1.0, 0.78, zb], [s * 1.0, 1.78, zb], [s * 3.05, 1.78, zb], [s * 3.05, 1.52, zb]], 0.038, { seg: 14, bend: 0.12 }); valve(F, [s * 0.55, 0.78, zb], [1, 0, 0], 0.04, { up: [0, 0, 1], wheel: s < 0 ? 'pipeBlue' : 'paintRed' }); flange(F, [s * 1.8, 1.78, zb], [1, 0, 0], 0.038, { pair: true }); }
+  receiver(h, -3.05, 0.56, zb, 0.27, 0.86, 'liqAmber', 0.76); receiver(h, 3.05, 0.56, zb, 0.27, 0.86, 'liqRose', 0.24); for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) { const [a, b] = out(i / 3 * TAU, 0.26); F.tube('steel', [s * 3.05 + a, 0, zb + b], [s * 3.05 + a, 0.5, zb + b], 0.022, 8); } pipe(F, 'stainless', [[s * 3.05, 0.52, zb], [s * 3.05, 0.3, zb], [s * 3.05, 0.3, zb + 0.3]], 0.02, { seg: 10, bend: 0.06 }); valve(F, [s * 3.05, 0.3, zb + 0.2], [0, 0, 1], 0.02); }
+  // On the deck: two feed pots with their sight glasses, the lines down to the kettle.
+  for (const s of [-1, 1]) { vessel(F, 'stainless', s * 3.05, 2.42, zb, 0.32, 0.86, { seg: 34, top: 0.4, bot: 0.4 }); for (let i = 0; i < 3; i++) { const [a, b] = out(i / 3 * TAU + 0.6, 0.29); F.tube('steel', [s * 3.05 + a, 2.09, zb + b], [s * 3.05 + a, 2.62, zb + b], 0.02, 7); } for (const q of [2.55, 3.14]) F.tube('brass', [s * 3.05, q, zb + 0.3], [s * 3.05, q, zb + 0.42], 0.016, 8); h.pane(new THREE.CylinderGeometry(0.014, 0.014, 0.58, 14), s * 3.05, 2.845, zb + 0.4); pipe(F, 'stainless', [[s * 3.05, 2.32, zb], [s * 3.05, 2.2, zb], [s * 2.4, 2.2, zb], [s * 2.4, 2.72, zb], [s * 0.2, 2.72, zb - 0.16], [s * 0.2, 2.44, zb - 0.16]], 0.022, { seg: 10, bend: 0.07 }); valve(F, [s * 1.3, 2.72, zb - 0.08], [1, 0, 0], 0.022); }
+  h.solid(0, zb, 4.75, 0.66);
+  // Left: the cold kettle, its brine lines white with frost, the refrigeration set.
+  const L = room.x0 + 0.85, R = room.x1 - 0.85;
+  kettle(h, L, 0.72, 0.5, 0.42, 0.95, { key: 'pipeBlue' }); h.round(L, 0.5, 0.58); for (const [y, q] of [[0.95, 0], [1.45, 0.16]]) { pipe(F, 'paint', [[L, y, 0.5 + 0.4], [L, y, 1.35 + q], [L - 0.15, y, 1.35 + q], [L - 0.15, 0.62 + q, 1.35 + q], [L - 0.15, 0.62 + q, 1.95]], 0.045, { seg: 14, bend: 0.14 }); }
+  F.box('darkSteel', 1.0, 0.1, 1.7, L - 0.05, 0.05, 2.8); hvesselZ(F, 'pipeBlue', L - 0.25, 0.42, 2.8, 0.2, 1.4); motorAt(F, L + 0.12, 0.36, 3.1); F.box('frame', 0.9, 0.03, 1.6, L - 0.05, 0.86, 2.8); F.box('galv', 0.62, 0.72, 1.3, L - 0.05, 1.24, 2.8, 0, 0, 0, 0.012); for (let i = 0; i < 26; i++) F.box('fins', 0.012, 0.6, 0.02, L + 0.268, 1.24, 2.24 + i * 0.045, 0, 0, 0, 0); for (const z of [-0.32, 0.32]) { F.turned(L - 0.05, 1.61, 2.8 + z, 0, 0, 0, () => { shell(F, 'darkSteel', [[0.27, 0], [0.28, 0.06], [0.265, 0.06], [0.255, 0]], 0, 0, 0, 30); for (let i = 0; i < 5; i++) F.turned(0, 0.03, 0, 0, i * TAU / 5, 0, () => F.box('darkSteel', 0.24, 0.006, 0.09, 0.125, 0, 0, 0.4, 0, 0, 0)); for (let i = 1; i < 5; i++) F.ring('steel', 0.055 * i, 0.003, 0, 0.062, 0, PI / 2, 0, 28, 4); }); } gauge(F, [L + 0.32, 1.3, 3.55], [1, 0, 0], 0.1); h.solid(L - 0.05, 2.8, 0.54, 0.9);
+  // Right: the hot kettle under its lagging, the hot-oil set with its heater and pump.
+  kettle(h, R, 0.72, 0.5, 0.42, 0.95, { key: 'pipeRed', lagged: true }); h.round(R, 0.5, 0.62); for (const [y, q] of [[0.95, 0], [1.4, 0.18]]) pipe(F, 'insul', [[R, y, 0.95], [R, y, 1.35 + q], [R + 0.2, y, 1.35 + q], [R + 0.2, 0.62 + q, 1.35 + q], [R + 0.2, 0.62 + q, 2.05]], 0.065, { seg: 16, bend: 0.17 });
+  F.box('darkSteel', 1.0, 0.1, 1.9, R + 0.05, 0.05, 2.95); vessel(F, 'cladding', R + 0.15, 0.32, 2.45, 0.3, 1.25, { seg: 34, top: 0.4, bot: 0.3 }); for (let i = 0; i < 3; i++) { const [a, b] = out(i / 3 * TAU, 0.26); F.box('frame', 0.05, 0.34, 0.05, R + 0.15 + a, 0.25, 2.45 + b); } F.box('caseDark', 0.22, 0.3, 0.3, R - 0.24, 0.98, 2.45, 0, 0, 0, 0.015); motorAt(F, R, 0.34, 3.35); cabinet(F, R + 0.42, 4.35, -PI / 2, 0.8, 1.7, 0.4, 'pipeGrey', { glass: true, lights: 3 }); gauge(F, [R + 0.15, 1.66, 2.7], [-1, 0, 0], 0.12); pipe(F, 'insul', [[R + 0.15, 1.7, 2.45], [R + 0.15, 2.5, 2.45], [R + 0.5, 2.5, 2.45], [R + 0.5, 3.6, 2.45]], 0.05, { seg: 14, bend: 0.13 }); h.solid(R + 0.05, 2.95, 0.54, 1.0); h.solid(R + 0.42, 4.35, 0.26, 0.44);
+  return finish(h, { more: [[-4.4, 1.8], [4.4, 1.8], [-4.2, 6.4], [4.2, 6.4]] });
+}
+/** A lying vessel with its axis along z. */
+function hvesselZ(F, key, x, y, z, r, l) { F.turned(x, y, z, PI / 2, 0, 0, () => vessel(F, key, 0, -l / 2, 0, r, l, { seg: 28, top: 0.4, bot: 0.4 })); for (const q of [-0.35, 0.35]) F.box('frame', r * 1.5, y - 0.08, 0.06, x, (y - 0.08) / 2 + 0.06, z + q * l); }
+/** A small motor along z on its feet. */
+function motorAt(F, x, y, z) { F.at(x, 0, z, PI / 2, () => motor(F, 0, y, 0, 0.14, 0.46)); F.box('darkSteel', 0.26, y - 0.18, 0.3, x, 0.1 + (y - 0.18) / 2, z); }
+
 export const HOST_BUILDERS = {
   'site-1': analyserBunker,
   'site-2': controlRoom,
   'site-3': pumpCellar,
   'site-4': reactorSkirt,
   'site-5': reactorTable,
-  'site-6': catalystBunker
+  'site-6': catalystBunker,
+  'site-7': worksLaboratory,
+  'site-8': pilotPlant
 };

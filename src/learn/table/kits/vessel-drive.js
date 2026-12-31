@@ -19,9 +19,12 @@
  *       floorDots(dot)         top view only: true stands the dot on the floor (a solid), else it floats at its own height
  *       extra({ room, unit, clock })  more particles the picture draws as something other than dots (a heap of squares), in glass
  *                              coordinates: [{ key?, colour?, r?, pos, spin }]
+ *                              `scale` is handed in too (metres to a table unit); `unitScale` sets the molecules' size in table units an ångström,
+ *                              for a scene drawn to its own scale; an entry's `quat` holds it at one turn
  *       tint                   true: a molecule keeps the dot's colour over its own (a temperature ink)
  *       ink(colour)            the colour a plain ball takes in 3D for a dot of this colour (an ink that shifts under the warm lamps)
  *       rings                  true: a ring drawn with no dot in it is a particle too (a plain ball)
+ *       real                   true: heavy polished laboratory glass (`vessel3d.js`), the optional olympiad benches' look
  *       heightM                the glass's height in metres (for a container the bench builds to a size of its own)
  *       glass                  false: no glass (the bench stands its own container there)
  *       spread                 top view only: true pushes overlapping molecules apart
@@ -178,7 +181,7 @@ export function drivenDress({ windows, read = null, rest = null }) {
         let rec = live.get(w.key);
         if (!rec || rec.geom !== geom) {
           if (rec) group.remove(rec.v.group);
-          rec = { geom, v: createVessel(THREE, { own, mats, shape: w.shape || 'tank', w: gw, d: gd, h: gh, glass: w.glass !== false }) };
+          rec = { geom, v: createVessel(THREE, { own, mats, shape: w.shape || 'tank', w: gw, d: gd, h: gh, glass: w.glass !== false, real: Boolean(w.real) }) };
           live.set(w.key, rec);
           group.add(rec.v.group);
         }
@@ -268,7 +271,7 @@ export function drivenDress({ windows, read = null, rest = null }) {
           return { id: hid, key, colour: hexOf(w.ink ? w.ink(d.color) : d.color, d.alpha), r: baseR, pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
         });
         if (w.spread) spreadApart(list, rec.unit, room);
-        if (w.extra) list.push(...w.extra({ room, unit: rec.unit, clock: st.clock }));
+        if (w.extra) { if (w.unitScale) rec.unit = w.unitScale * s; list.push(...w.extra({ room, unit: rec.unit, clock: st.clock, scale: s })); }
         v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels), showLabels: Boolean(w.showLabels) });
       }
     };

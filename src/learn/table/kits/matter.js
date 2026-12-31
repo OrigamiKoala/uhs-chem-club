@@ -36,6 +36,7 @@ import './matter-reasons.js';
 import './matter-glass.js';
 import './matter-trial.js';
 import './matter-angle.js';
+import './matter-closed.js';
 import './matter-tour-min.js';
 // Glassware at 3D On for the instruments above: imported after them, since it dresses what they register.
 import './matter-vessels.js';
@@ -67,7 +68,7 @@ const piece3d = (p, state, c) => {
 };
 
 /** The kinds of fixture whose particles move (`matter-motion.js`): the molecules in their windows, boxes, cylinders and flasks. */
-export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heatcurve', 'flask', 'solidtest', 'surface', 'cell', 'jar', 'mlead', 'jarscale', 'strip', 'filter', 'still', 'boiler', 'plan', 'cooler', 'phasemap', 'fillings', 'makeup', 'faulty', 'acidpour', 'cuvette', 'trace', 'boxes']);
+export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heatcurve', 'flask', 'solidtest', 'surface', 'cell', 'jar', 'mlead', 'jarscale', 'strip', 'filter', 'still', 'boiler', 'plan', 'cooler', 'phasemap', 'closedflask', 'vpiston', 'boilpot', 'presscell', 'fillings', 'makeup', 'faulty', 'acidpour', 'cuvette', 'trace', 'boxes']);
 const MOVING_PIECES = new Set(['pbox', 'reason']);
 export const isMoving = f => (MOVING_KINDS.has(f.kind) && !f.props?.still) || heatLive(f);
 
@@ -90,7 +91,7 @@ const dress3d = (f, state, c) => {
 };
 
 /** A table moves when it holds a fixture or a card whose particles move. */
-const live = state => state.kit === MATTER_KIT_ID && (Object.values(state.zones?.trays || {}).some(t => t.view) || Object.values(state.fixtures || {}).some(isMoving) || Object.values(state.pieces || {}).some(p => !p.hidden && (MOVING_PIECES.has(p.kind) || HEAT_KIT.live?.({ ...state, kit: 'heat', fixtures: {}, pieces: { [p.id]: p } }))));
+const live = state => state.kit === MATTER_KIT_ID && (Object.values(state.zones?.trays || {}).some(t => t.view) || Object.values(state.fixtures || {}).some(f => isMoving(f) || fixtureHandler(f.kind)?.live?.(f, state)) || Object.values(state.pieces || {}).some(p => !p.hidden && (MOVING_PIECES.has(p.kind) || HEAT_KIT.live?.({ ...state, kit: 'heat', fixtures: {}, pieces: { [p.id]: p } }))));
 
 /**
  * Places on an instrument that are the particles themselves, dragged: the piston of the press (push it down to compress the gas).
@@ -98,7 +99,7 @@ const live = state => state.kit === MATTER_KIT_ID && (Object.values(state.zones?
  */
 function tapZones(f) {
   if (f.kind === 'press' && f.dials.squeeze) return [{ x0: 31, x1: 45, y0: 12.6, y1: 34.6, dial: 'squeeze', drag: { y0: 14, y1: 33, scale: f.dials.squeeze.max, invert: true } }];
-  return HEAT_KIT.tapZones?.(f) || [];
+  return fixtureHandler(f.kind)?.tapZones?.(f) || HEAT_KIT.tapZones?.(f) || [];
 }
 
 /** The heat kit's own settling, then every registered fixture's. */
@@ -172,3 +173,4 @@ export { seatedIn };
 export * from './heat.js';
 export { mleadFixture } from './matter-lead.js';
 export * from './matter-read.js';
+export { closedFlaskFixture, vpistonFixture, boilpotFixture, pressCellFixture, lineplotFixture } from './matter-closed.js';

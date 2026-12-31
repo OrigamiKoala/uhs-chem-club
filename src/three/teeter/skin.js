@@ -32,7 +32,7 @@ export const laid = laidOn(picture);
 
 /* ---------------------------------------------------------------- under a roof */
 
-const ROOMS = 8, room = Array.from({ length: ROOMS * 2 }, (_, i) => (i < ROOMS ? new THREE.Vector4(1e6, 1e6, 1e6, 0) : new THREE.Vector4(-1e6, -1e6, -1e6, 0))), roomsU = uniformArray(room, 'vec4').setGroup(renderGroup);
+const ROOMS = 9, room = Array.from({ length: ROOMS * 2 }, (_, i) => (i < ROOMS ? new THREE.Vector4(1e6, 1e6, 1e6, 0) : new THREE.Vector4(-1e6, -1e6, -1e6, 0))), roomsU = uniformArray(room, 'vec4').setGroup(renderGroup);
 /** The air in every room, as boxes `{ min, max }`. */
 export function setRooms(boxes) { boxes.slice(0, ROOMS).forEach((b, i) => { room[i].set(...b.min, 0); room[ROOMS + i].set(...b.max, 0); }); }
 /** How far the eye has come in under a roof, 0 to 1 (`TeeterWorld.adaptEye`). */

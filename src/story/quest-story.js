@@ -245,6 +245,28 @@ export const QUEST_STORY = {
     ],
     pin: 'The yellow dust is a catalyst: it lowers the energy hill and comes back unchanged.'
   },
+  'unit11/q7-orders': {
+    scene: 'orders-by-number',
+    role: 'Station Fix',
+    mystery: "The storm took the gauge out before the tank was empty. How much fuel is left when nobody can read it?",
+    beats: [
+      { to: 0.3, say: "Plot the readings three ways and only one comes out straight. That line shows the order, its slope gives k, and it runs on past the last reading." },
+      { to: 0.6, say: "Flood one reactant and its concentration hardly moves, so the run seems to follow the other one alone." },
+      { to: 0.95, say: "A graph of log k against pH that slopes and then levels off shows two paths: one needs acid and one does not." }
+    ],
+    pin: "The straight plot runs on past the last reading, so the empty tank had a time."
+  },
+  'unit11/q9-paths': {
+    scene: 'two-ways-on',
+    role: 'Station Fix',
+    mystery: "The same load went into two tanks, one cold and one hot. Why did two different fuels come out?",
+    beats: [
+      { to: 0.26, say: "Two reactions share one reactant. Warming speeds up both, and the one with the higher activation energy gains more." },
+      { to: 0.52, say: "Cold, the product that forms fastest collects. Hot, that product can go back, and the more stable one collects instead." },
+      { to: 0.95, say: "When one reaction supplies the next, the middle product rises to a peak, where it is made as fast as it is used, and then falls." }
+    ],
+    pin: "Same load, different tank: the temperature picked which product collected."
+  },
   'unit11/boss-flare': {
     scene: 'rate-flare',
     role: 'Boss Payoff',
@@ -458,6 +480,17 @@ export const QUEST_STORY = {
     pin: 'Only one tank held just acid; the others held water, salts, a base and a buffer.'
   },
   /* ---- Teeter: is a pan the Fifth calls finished really finished? ---- */
+  'unit08/q9-slope': {
+    scene: 'heat-from-a-line',
+    role: 'Station Fix',
+    mystery: "The wall needs fresh lime, and the kiln has gone cold. How hot must it be before the stone turns to lime?",
+    beats: [
+      { to: 0.3, say: "ΔG changes as a reaction runs. It is negative while Q is below K, zero at equilibrium, and positive past it." },
+      { to: 0.62, say: "Measure K at a few temperatures and plot ln K against 1/T. The slope gives ΔH° and the intercept gives ΔS°." },
+      { to: 0.95, say: "For limestone, ΔG° falls as it gets hotter and reaches zero at 1111 K. There K is 1, and the gas can leave the stone." }
+    ],
+    pin: "Above 1111 K the limestone lets go of its gas, so the wall gets its lime."
+  },
   'unit08/boss-tipper': {
     scene: 'tipper-open',
     role: 'Boss Payoff',
@@ -1291,6 +1324,17 @@ export const QUEST_STORY = {
       { to: 0.9, say: 'In distillation, the liquid with the lowest boiling point boils off first: acetone, then ethanol, then water. Boiling the water away leaves the dissolved chemical behind.' }
     ],
     pin: 'Filtering fails, but boiling the water off leaves the dissolved chemical behind in the flask.'
+  },
+  'unit06/q10-closed': {
+    scene: 'closed-water',
+    role: 'Station Fix',
+    mystery: "A sealed can left by the stove swelled until its seam split. Where did all that pressure come from?",
+    beats: [
+      { to: 0.3, say: "While liquid is left, heating a closed container turns more of it to vapor, so pressure climbs steeply. After the last drop is gone, it climbs slowly." },
+      { to: 0.6, say: "Press a vapor and its pressure rises only as far as the vapor pressure. From there, vapor turns to liquid and the pressure stays level." },
+      { to: 0.95, say: "Vapor pressures at a few temperatures make a straight line when ln P is plotted against 1/T, and its slope gives the heat of vaporization." }
+    ],
+    pin: "Liquid in a closed can keeps making vapor as it warms: that split the seam."
   },
   'unit06/boss-undertow': {
     scene: 'undertow-finale',

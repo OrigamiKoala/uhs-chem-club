@@ -131,6 +131,22 @@ export const MESSAGES = [
     signoff: 'Ezra Pine'
   },
   {
+    id: 'unit08/q9-slope',
+    questKey: 'unit08/q9-slope',
+    worldId: 'unit08',
+    worldName: 'Teeter',
+    questTitle: '$\\Delta G$ at Any Moment',
+    fromId: 'teeter-surveyor',
+    fromName: 'Hugo Lantz',
+    fromRole: 'Terrace surveyor',
+    subject: 'The corner stones are set',
+    body: [
+      'Knowing how hot to go saved my last two loads of stone. We got white lime right through, and the mortar was hard by the weekend.',
+      'The school bus went by underneath this morning and I didn’t hold my breath. My granddad would’ve liked you.'
+    ],
+    signoff: 'Hugo Lantz'
+  },
+  {
     id: 'unit08/boss-tipper',
     questKey: 'unit08/boss-tipper',
     worldId: 'unit08',

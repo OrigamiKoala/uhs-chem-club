@@ -38,10 +38,12 @@ const ROOM_THINGS = {
   'site-3': [['drumb', 5.2, 6.4, 0.4], ['drumb', 5.2, 7.0, 2.0], ['drum', -5.2, 7.2, 0.8], ['canb', -5.3, 6.5, 0.6], ['hose', -5.35, 8.2, PI / 2], ['extinguisher', 5.45, 8.4, -PI / 2], ['wrench', 5.1, 6.4, 0.7, { y: 0.9, tilt: FLAT }]],
   'site-4': [['trolley', -4.9, 7.9, PI / 2 + 0.1], ['weld', 5.2, 7.7, -PI / 2 - 0.2], ['gas', 5.5, 8.7, 0.2], ['chest', -5.5, 9.1, PI / 2], ['sack', 4.55, 6.75, 0.2], ['sack', 4.6, 6.8, 0.1, { y: 0.18 }]],
   'site-5': [['compressor', -7.9, 6.0, 0.15], ['rack', -8.35, 7.6, PI / 2], ['desk', 7.9, 7.4, -PI / 2], ['vice', 7.8, 6.8, -PI / 2, { y: 0.79 }], ['chest', 8.2, 8.7, -PI / 2], ['truck', -6.9, 8.4, 2.3], ['drumb', -8.3, 8.5, 0.6], ['ladder', 8.6, 5.9, -PI / 2]],
-  'site-6': [['sack', -5.1, 5.2, 0.1], ['sack', -5.1, 5.75, 0.05], ['sack', -4.6, 5.3, 0.2], ['sack', -4.65, 5.8, 0.0], ['sack', -4.9, 5.5, 0.15, { y: 0.18 }], ['sack', -5.0, 5.6, 1.6, { y: 0.36 }], ['truck', -4.9, 7.2, 1.1], ['drumb', 5.2, 7.6, 0.3], ['extinguisher', 5.45, 8.5, -PI / 2], ['tote', 4.6, 7.4, 0.5]]
+  'site-6': [['sack', -5.1, 5.2, 0.1], ['sack', -5.1, 5.75, 0.05], ['sack', -4.6, 5.3, 0.2], ['sack', -4.65, 5.8, 0.0], ['sack', -4.9, 5.5, 0.15, { y: 0.18 }], ['sack', -5.0, 5.6, 1.6, { y: 0.36 }], ['truck', -4.9, 7.2, 1.1], ['drumb', 5.2, 7.6, 0.3], ['extinguisher', 5.45, 8.5, -PI / 2], ['tote', 4.6, 7.4, 0.5]],
+  'site-7': [['desk', -5.3, 7.9, PI / 2], ['scope', -5.35, 7.6, PI / 2 + 0.3, { y: 0.79 }], ['monitor', -5.45, 8.3, PI / 2, { y: 0.79 }], ['stool', -4.3, 7.9, 0.4], ['stool', 4.0, 1.9, 1.2], ['meter', 5.35, 3.3, -1.4, { y: 0.93 }], ['gas', 5.55, 5.6, 0.4], ['bin', 5.45, 6.4, 1.1], ['extinguisher', 5.6, 8.9, -PI / 2]],
+  'site-8': [['drumb', -6.0, 7.1, 0.3], ['drum', -6.0, 7.75, 1.7], ['trolley', 5.6, 7.5, -PI / 2 + 0.1], ['chest', 6.2, 8.5, -PI / 2], ['wrench', -5.7, 7.1, 0.8, { y: 0.9, tilt: FLAT }], ['extinguisher', -6.3, 8.6, PI / 2], ['canb', -5.3, 7.5, 0.5]]
 };
 /** Each room's coat: the paint to shoulder height, the line over it. A blockwork room has its own courses showing through. */
-const COAT = { 'site-1': ['dadoGreen', 1.35], 'site-2': ['dadoGrey', 1.0], 'site-3': ['dadoGreen', 1.45], 'site-4': ['dadoOchre', 1.2], 'site-5': ['dadoBlue', 1.4], 'site-6': ['dadoOchre', 1.3] };
+const COAT = { 'site-1': ['dadoGreen', 1.35], 'site-2': ['dadoGrey', 1.0], 'site-3': ['dadoGreen', 1.45], 'site-4': ['dadoOchre', 1.2], 'site-5': ['dadoBlue', 1.4], 'site-6': ['dadoOchre', 1.3], 'site-7': ['dadoGrey', 1.45], 'site-8': ['dadoBlue', 1.15] };
 /** What is fixed along the side walls: [thing, side, from, to, height, options]; `side` 1 is the player's right as they face the plate. */
 const WALLS = {
   'site-1': [['conduit', -1, -2.6, 9.2, 1.86], ['conduit', 1, -2.6, 9.2, 1.86], ['lockers', 1, 7.9, 8.5, 0], ['lamp', -1, 5.0, 5.4, 1.75], ['board', -1, 6.9, 8.5, 1.25]],
@@ -49,7 +51,9 @@ const WALLS = {
   'site-3': [['pipe', -1, -2.6, 8.8, 3.6, { key: 'pipeGreen', r: 0.13 }], ['pipe', 1, -2.6, 8.8, 3.4, { key: 'pipeOchre', r: 0.09 }], ['pipe', 1, -2.6, 8.8, 3.75, { key: 'pipeRed', r: 0.06 }], ['wheels', 1, 5.2, 7.4, 1.6], ['conduit', -1, -2.6, 8.8, 2.9], ['lamp', -1, 6.4, 6.8, 2.2]],
   'site-4': [['conduit', 1, 2.2, 9.4, 2.55], ['conduit', -1, 6.4, 9.4, 2.55], ['switches', 1, 7.0, 8.6, 1.45], ['coils', -1, 6.9, 8.9, 1.9]],
   'site-5': [['pipe', -1, -2.4, 8.9, 3.7, { key: 'insul', r: 0.15 }], ['pipe', 1, -2.4, 8.9, 3.7, { key: 'pipeBlue', r: 0.11 }], ['tools', 1, 6.3, 8.4, 1.35], ['tray', 1, -2.4, 8.9, 4.15], ['tray', -1, -2.4, 8.9, 4.2], ['switches', -1, 4.6, 5.6, 1.5], ['lamp', -1, 5.9, 6.3, 2.3]],
-  'site-6': [['conduit', -1, 0.2, 8.8, 2.9], ['conduit', 1, -2.6, 8.8, 2.9], ['shelf', -1, 6.2, 8.4, 1.45], ['duct', 1, -2.6, 8.8, 3.6], ['switches', 1, 7.0, 8.4, 1.5]]
+  'site-6': [['conduit', -1, 0.2, 8.8, 2.9], ['conduit', 1, -2.6, 8.8, 2.9], ['shelf', -1, 6.2, 8.4, 1.45], ['duct', 1, -2.6, 8.8, 3.6], ['switches', 1, 7.0, 8.4, 1.5]],
+  'site-7': [['conduit', -1, 4.4, 9.4, 2.7], ['conduit', 1, 4.4, 9.4, 2.7], ['shelf', -1, 4.6, 6.6, 1.5], ['lockers', 1, 7.0, 8.5, 0], ['board', -1, 7.1, 8.8, 1.55], ['pipe', 1, -2.4, 9.4, 3.8, { key: 'pipeBlue', r: 0.05 }]],
+  'site-8': [['tray', 1, -2.4, 9, 4.25], ['tray', -1, -2.4, 9, 4.25], ['switches', 1, 5.2, 6.8, 1.75], ['tools', -1, 5.0, 6.4, 1.6], ['pipe', 1, -2.4, 9, 3.7, { key: 'insul', r: 0.1 }], ['pipe', -1, -2.4, 9, 3.7, { key: 'pipeBlue', r: 0.08 }]]
 };
 /** Either side of the door, on its own wall: [thing, side, from the middle, width, height]. */
 const BY_DOOR = [['hosereel', 1, 2.7, 0.7, 1.3], ['switches', -1, 2.3, 0.9, 1.45], ['aid', 1, 3.8, 0.5, 1.55], ['lamp', -1, 3.8, 0.4, 2.35]];
@@ -174,7 +178,7 @@ export function buildPost(ctx, index = 0) {
 }
 
 /** What waits in the landing yard: a cart to load, crates of parts, barriers; outside the pad's circle and off the way in. */
-const YARD = [['trolley', -93.7, -84.4, PI / 2], ['chest', -91.0, -94.0, 0.2], ['chest', -90.0, -94.1, -0.1], ['barrier', -67.9, -93.5, 0.15], ['barrier', -65.6, -93.7, -0.1], ['barrierb', -63.4, -93.9, 0.05], ['gen', -93.9, -88.2, PI / 2], ['drum', -94.1, -63.6, 0.5], ['drum', -94.1, -62.9, 2.2], ['drumb', -93.4, -63.2, 1.1], ['cart', -94.0, -76.4, PI / 2], ['truck', -94.1, -79.0, 1.7], ['cabinet', -88.6, -54.8, PI], ['cabinet', -88.0, -54.8, PI], ['compressor', -61.6, -92.2, 0], ['barrierb', 41.4, 80.6, PI / 2], ['drum', 84.9, 54.0, 0.4], ['drum', 84.2, 53.7, 1.9], ['drumb', 84.9, 54.8, 2.8], ['gen', 69.4, 53.2, 0.1], ['cart', 41.2, 66.2, PI / 2], ['chest', 71.0, 53.1, 0.2]];
+const YARD = [['trolley', -93.7, -84.4, PI / 2], ['chest', -91.0, -94.0, 0.2], ['chest', -90.0, -94.1, -0.1], ['barrier', -67.9, -93.5, 0.15], ['barrier', -65.6, -93.7, -0.1], ['barrierb', -63.4, -93.9, 0.05], ['gen', -93.9, -88.2, PI / 2], ['drum', -94.1, -63.6, 0.5], ['drum', -94.1, -62.9, 2.2], ['drumb', -93.4, -63.2, 1.1], ['cart', -94.0, -76.4, PI / 2], ['truck', -94.1, -79.0, 1.7], ['cabinet', -88.6, -54.8, PI], ['cabinet', -88.0, -54.8, PI], ['compressor', -61.6, -92.2, 0], ['barrierb', 41.4, 80.6, PI / 2], ['drum', 84.9, 54.0, 0.4], ['drum', 84.2, 53.7, 1.9], ['drumb', 84.9, 54.8, 2.8], ['gen', 76.4, 53.2, 0.1], ['cart', 41.2, 66.2, PI / 2], ['chest', 78.0, 53.1, 0.2]];
 
 /** @returns {{ groups: THREE.Group[], solids: object[] }} */
 export function buildProps(w) {

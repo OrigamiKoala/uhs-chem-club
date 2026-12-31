@@ -99,6 +99,17 @@ export const UNIT_08 = {
       module: () => import('../quests/unit08/q8-free.js')
     },
     {
+      id: 'q9-slope',
+      title: '$\\Delta G$ at Any Moment',
+      line: 'A reaction with a positive $\\Delta G^\\circ$ is making product anyway.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit08/q9-slope.js')
+    },
+    {
       id: 'boss-tipper',
       title: 'The Tipper',
       line: 'The beam pump calls every pond finished. Test five vessels to prove it wrong.',

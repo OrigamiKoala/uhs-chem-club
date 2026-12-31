@@ -66,7 +66,7 @@ post(-74, -55.4);
 post(-93.6, -55.4);
 post(-93.6, -93.6);
 // The flare yard: inside its fence, round the Flare's ground.
-for (const [x, z] of [[41.4, 60], [41.4, 74], [41.4, 88.6], [56, 88.6], [56, 53.4], [72, 53.4], [84.6, 60], [55, 67]]) post(x, z);
+for (const [x, z] of [[41.4, 60], [41.4, 74], [41.4, 88.6], [56, 88.6], [56, 53.4], [66, 53.4], [84.6, 60], [55, 67]]) post(x, z);
 for (const l of landmarks) {
   if (l.asset === 'landing-pad') continue;
   const v = plan.volumeAt(l.pos[0], l.pos[2]);

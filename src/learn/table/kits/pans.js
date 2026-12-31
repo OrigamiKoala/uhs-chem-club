@@ -30,6 +30,7 @@ import './pans-choice.js';
 import './pans-hill.js';
 import './pans-meet.js';
 import './pans-surface.js';
+import './pans-slope.js';
 import { paintPickFrame, paintPickHint } from './pans-choice.js';
 import { replayPans } from './pans-pan.js';
 import { replayGlide } from './pans-ratio.js';

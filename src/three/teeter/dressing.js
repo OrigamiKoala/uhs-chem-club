@@ -274,7 +274,7 @@ export function buildDressing(w) {
   weirRoofs(A);
   for (const k of [1, 2, 3]) {
     const x = FACE[k] - DIKE_W - KERB_T / 2, y = LEVEL[k];
-    for (const z of [23.5, 8.5, -7.0, -36, 62, 90]) sluice(A, x, y, z);
+    for (const z of [23.5, 8.5, -7.0, k === 3 ? -29.4 : -36, 62, 90]) sluice(A, x, y, z);
     const north = k === 2 ? -12 : -6.5;
     rakes(A, FACE[k], y, k === 1 ? 9.6 : k === 2 ? 1.2 : 11.2, 4);
     cols.push({ minX: FACE[k] - 0.75, maxX: FACE[k], minZ: (k === 1 ? 9.6 : k === 2 ? 1.2 : 11.2) - 0.35, maxZ: (k === 1 ? 9.6 : k === 2 ? 1.2 : 11.2) + 1.35 });

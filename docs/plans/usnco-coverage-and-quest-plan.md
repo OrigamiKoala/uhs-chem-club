@@ -1,14 +1,16 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phase 1 is built; phases 2 to 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 and 2 are built; phases 3 to 7 are not started.
+
+**Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). With phase 1 the game has 108 benches and 1,264 stages.
 
 **Phase 1 progress, 2026-12-31.**
-- Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions. The game now has 104 benches and 1,230 stages.
+- Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.
 - Built: a site for each new bench. Kettle has a filter house and a laboratory, and reuses its pickling room; Mirrowen has a water laboratory on the main quay. Opening scenes are placed and the pixel maps of both worlds are re-baked.
 - Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules wait for phase 7, and the Thornmere site sizes for its new sections.
 - Checked: every AP question that section 4.1 names can now be answered from a stage.
 - Rebuilt on 2026-12-31, because the first versions looked like toys: Kettle's pickling bench, filter house and laboratory, Mirrowen's water laboratory, the cased instrument on every bench of those two worlds, and the 3D On instruments of the new benches. They are made from a shared library of laboratory things (`src/three/labware.js`, held by `verify:labware`).
-- Films: `unit06` and `unit07` are remade. The campaign's `intro` still shows Kettle, Tallow and Bellows as they were; the owner chose not to refilm it, so `verify:films` warns about it.
+- Films: `unit06` and `unit07` are remade. The campaign's `intro` still shows Kettle, Tallow and Bellows as they were; the owner chose not to refilm it, so `verify:films` warns about it. The phase 2 rooms came after the films, so `unit06`, `unit08` and `unit11` are also marked as out of date.
 - Fixed on the way: opening scenes in Bellows asked for a surface it does not have, so their props were drawn with a broken picture. A surface with no listed size is now an error, and `verify:intros` catches it.
 - Left: the owner's look at the rooms and instruments in the game's own light. Nothing here was seen in a browser.
 
@@ -627,7 +629,7 @@ That is about 460 stages of new design, about two fifths of the size of the game
   4. The other single stages, world by world in road order. They need no new ground, so one session can do a world.
   5. The AP practice questions.
 - **Phase 1 is done when** every question in 4.1 can be answered by someone who has only played the game's required path. Check it against the seven exams.
-- **Phase 2** builds only on benches that exist. MIR-3, QUI-1 and QUI-3 close 25 past questions. TEE-1 is there because finding $\Delta H^\circ$ and $\Delta S^\circ$ from a temperature graph has come up in some form in all four years.
+- **Phase 2 (built 2026-12-31)** builds only on benches that exist. MIR-3, QUI-1 and QUI-3 close 25 past questions. TEE-1 is there because finding $\Delta H^\circ$ and $\Delta S^\circ$ from a temperature graph has come up in some form in all four years.
 - **The laboratory can start any time after phase 1.** L1 to L7, L9, L12 and L14 need only benches that exist today. Begin with a trial: slim the engine, then build L3 (guided) and L14 (own procedure) from start to finish, at 3D On, 3D Off and on a phone. If a student-written lab does not work there, change the design before making fourteen more.
 - **The laboratory can open before its ground is built.** A world without terrain may run its benches in their own room at 3D On, as Kettle did (`PRODUCT.md`). Where the lab stands in the story is to be settled before its ground is modeled.
 - **Thornmere's sections** depend on nothing else in this plan, and nothing else depends on them except L15, whose extraction is easier after S5's new section.

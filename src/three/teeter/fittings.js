@@ -168,6 +168,51 @@ export const FITTINGS = {
     h.solid(cx, cz, W / 2 + 0.1, D / 2 + 0.1);
     for (let i = 0; i < 5; i++) A.rod(i % 2 ? 'paper' : 'paint2', [3.4 + i * 0.14, 0.02, -2.5 + (i % 2) * 0.1], [3.3 + i * 0.16, 1.1 + (i % 3) * 0.15, -2.58], 0.045, 9);
     A.lathe('timberDark', [[0.3, 0], [0.34, 0.5], [0.31, 0.5], [0.28, 0.04]], 16, [3.68, 0, -2.3]); h.round(3.68, -2.3, 0.36);
+  },
+  /* 9. Five sealed pots of limestone, each hotter than the last, each holding up its own height of mercury; the kiln in the corner, lime and stone beside it. */
+  'site-9'(h, A) {
+    const { x0: L, x1: X, z0 } = h.room;
+    // THE POTS, on a brick hearth along the back wall over the plate: iron, lidded and bolted, a bed of coals under each deeper than the last.
+    A.span('brick', -2.62, 2.62, 0, 0.62, z0 + 0.02, z0 + 0.6, { c: 0.02 }); A.span('coping', -2.68, 2.68, 0.62, 0.72, z0 + 0.02, z0 + 0.64, { c: 0.02 });
+    for (let i = 0; i < 5; i++) {
+      const x = -2.08 + i * 1.04, z = z0 + 0.34;
+      for (const s of [-1, 1]) A.span('brick', x + s * 0.3 - 0.06, x + s * 0.3 + 0.06, 0.72, 0.94, z - 0.24, z + 0.24, { c: 0.01 });
+      for (let k = -2; k < 3; k++) A.rod('castIron', [x - 0.36, 0.95, z + k * 0.09], [x + 0.36, 0.95, z + k * 0.09], 0.014, 6);
+      for (let k = 0; k < 9 + i * 3; k++) A.box('castIron', [0.05 + A.rnd() * 0.03, 0.035 + A.rnd() * 0.02, 0.05], [x + (A.rnd() - 0.5) * 0.4, 0.745 + A.rnd() * 0.02 * (1 + i), z + (A.rnd() - 0.5) * 0.36], { rot: [A.rnd(), A.rnd() * 3, A.rnd()], c: 0.01, solid: false });
+      A.lathe('castIron', [[0.02, 0], [0.13, 0.012], [0.19, 0.06], [0.215, 0.16], [0.21, 0.32], [0.2, 0.36], [0.25, 0.37], [0.25, 0.4], [0.02, 0.4]], 36, [x, 0.965, z]);
+      A.lathe('rusted', [[0.02, 0], [0.25, 0], [0.25, 0.028], [0.19, 0.04], [0.12, 0.085], [0.05, 0.1], [0.02, 0.1]], 36, [x, 1.368, z]);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.2; A.cyl('steel', 0.016, 0.016, 0.03, 6, [x + Math.cos(a) * 0.225, 1.41, z + Math.sin(a) * 0.225], { solid: false }); }
+      A.rod('copper', [x, 1.46, z], [x, 1.62, z], 0.014, 10); A.cyl('brass', 0.03, 0.03, 0.05, 6, [x, 1.5, z]);
+      // Its thermometer, let into the lid, and the lead over to the gauge.
+      A.rod('brass', [x + 0.13, 1.42, z + 0.05], [x + 0.13, 1.52, z + 0.05], 0.013, 10); A.cyl('glass', 0.008, 0.008, 0.34, 10, [x + 0.13, 1.69, z + 0.05], { solid: false }); A.cyl('redLead', 0.0032, 0.0032, 0.08 + i * 0.05, 8, [x + 0.13, 1.56 + i * 0.025, z + 0.05], { solid: false }); A.box('paint2', [0.026, 0.3, 0.004], [x + 0.13, 1.7, z + 0.037], { solid: false }); for (let k = 0; k < 9; k++) A.box('castIron', [k % 4 ? 0.01 : 0.017, 0.002, 0.002], [x + 0.137, 1.57 + k * 0.032, z + 0.04], { solid: false });
+      A.rod('copper', [x, 1.62, z], [x - 0.17, 1.72, z0 + 0.14], 0.012, 10); A.rod('copper', [x - 0.17, 1.72, z0 + 0.14], [x - 0.17, 3.86, z0 + 0.14], 0.012, 10); A.rod('copper', [x - 0.17, 3.86, z0 + 0.14], [x - 0.08, 3.92, z0 + 0.14], 0.012, 10);
+    }
+    // THE MERCURY: five U-tubes on a boarded scale over them, the difference between the two limbs growing faster than the heat does.
+    A.span('timberDark', -2.62, 2.62, 2.06, 4.06, z0 + 0.02, z0 + 0.07, { c: 0.012 }); for (const y of [2.06, 4.06]) A.span('timber', -2.68, 2.68, y - 0.045, y + 0.045, z0 + 0.02, z0 + 0.1, { c: 0.01 }); for (const x of [-2.65, 2.65]) A.span('timber', x - 0.045, x + 0.045, 2.1, 4.02, z0 + 0.02, z0 + 0.1, { c: 0.01 });
+    for (let i = 0; i < 5; i++) {
+      const x = -2.08 + i * 1.04, z = z0 + 0.125, d = [0.05, 0.13, 0.3, 0.63, 1.22][i], mid = 2.98, lo = 2.24, up = 3.92;
+      A.box('paint2', [0.42, 1.78, 0.012], [x + 0.03, 3.07, z0 + 0.078], { solid: false }); for (let k = 0; k <= 34; k++) A.box('castIron', [k % 5 ? 0.03 : 0.06, 0.0035, 0.002], [x + 0.205 - (k % 5 ? 0.015 : 0.03), 2.22 + k * 0.05, z0 + 0.085], { solid: false });
+      const bend = r => { const c = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, k) => { const a = Math.PI + k / 12 * Math.PI; return new THREE.Vector3(x + Math.cos(a) * 0.08, lo + Math.sin(a) * 0.08, z); })); return new THREE.TubeGeometry(c, 16, r, 14, false); };
+      A.geo('mercury', bend(0.0105), null, { solid: false, plain: () => bend(0.0105) }); A.geo('glass', bend(0.0165), null, { solid: false, plain: () => bend(0.0165) });
+      for (const s of [-1, 1]) { const y1 = mid + s * d / 2; A.cyl('mercury', 0.0105, 0.0105, y1 - lo, 14, [x + s * 0.08, (y1 + lo) / 2, z], { solid: false }); A.geo('mercury', new THREE.SphereGeometry(0.0105, 12, 8), new THREE.Matrix4().makeTranslation(x + s * 0.08, y1, z), { solid: false }); A.cyl('glass', 0.0165, 0.0165, up - lo, 16, [x + s * 0.08, (up + lo) / 2, z], { solid: false }); for (const y of [2.5, 3.7]) A.box('brass', [0.06, 0.028, 0.05], [x + s * 0.08, y, z0 + 0.105], { c: 0.004 }); }
+    }
+    h.solid(0, z0 + 0.34, 2.72, 0.36);
+    // THE KILN, left: a brick tower banded with iron, its draw arch toward the door, burnt lime raked out of it onto the plate.
+    const kx = L + 1.62, kz = z0 + 1.72, R = 1.42;
+    A.lathe('brick', [[R + 0.1, 0], [R + 0.1, 0.34], [R, 0.42], [R - 0.05, 1.6], [R - 0.12, 2.9], [R - 0.16, 3.52], [R - 0.06, 3.58], [R - 0.06, 3.72], [R - 0.3, 3.76], [0.02, 3.78]], 56, [kx, 0, kz]);
+    for (const [y, q] of [[0.8, 0.016], [1.62, 0.048], [2.44, 0.1], [3.2, 0.14]]) { A.cyl('rusted', R - q + 0.03, R - q + 0.034, 0.09, 56, [kx, y, kz], { solid: false }); for (const s of [-1, 1]) A.box('castIron', [0.05, 0.12, 0.07], [kx + 0.9 + s * 0.05, y, kz + Math.sqrt(Math.max(0, (R - q + 0.05) ** 2 - 0.81))], { rot: [0, 0.68, 0], c: 0.008 }); A.rod('steel', [kx + 0.78, y, kz + 1.12], [kx + 1.02, y, kz + 0.94], 0.013, 8); }
+    A.at(kx, 0, kz + R - 0.06, 0, () => { dressedArch(A, 0.92, 0.72, 0.06, { out: 0.2, bars: false, sill: false, c: 0.02 }); for (let k = 0; k < 5; k++) A.rod('castIron', [-0.4 + k * 0.2, 0.42, 0.02], [-0.4 + k * 0.2, 0.42, 0.42], 0.018, 8); });
+    A.span('flags', kx - 0.95, kx + 0.95, 0, 0.05, kz + R + 0.05, kz + R + 1.25, { c: 0.012 }); saltHeap(A, kx + 0.05, 0.03, kz + R + 0.36, 0.46, 907, { h: 0.42, seg: 22, key: 'lime' });
+    for (let i = 0; i < 26; i++) { const a = A.rnd() * TAU, q = 0.18 + A.rnd() * 0.5, s = 0.05 + A.rnd() * 0.09; A.box('lime', [s * 1.3, s, s * 1.1], [kx + 0.05 + Math.cos(a) * q, 0.05 + s * 0.42 + Math.max(0, 0.42 - q) * 0.8, kz + R + 0.45 + Math.sin(a) * q * 0.8], { rot: [A.rnd() * 0.6, A.rnd() * 3, A.rnd() * 0.6], c: s * 0.22, solid: false }); }
+    h.solid(kx, kz + 0.1, R + 0.12, R + 0.1); h.round(kx, kz + R + 0.55, 0.72);
+    // Its spy hole and the pipe that takes the gas off its crown.
+    A.cyl('castIron', 0.13, 0.15, 0.1, 28, [kx + 0.62, 1.95, kz + 1.12], { rot: [Math.PI / 2, 0, -0.5], bevel: 0.012 }); A.rod('castIron', [kx, 3.74, kz], [kx, h.room.topAt(kx, kz) - 0.03, kz], 0.2, 24); A.cyl('castIron', 0.27, 0.27, 0.05, 28, [kx, 3.8, kz], { bevel: 0.01 });
+    // THE STONE, right: a bay of broken limestone behind boards, casks of burnt lime, and the hand balance it is weighed on.
+    const bx = X - 1.15; A.span('timber', bx - 1.12, bx - 1.06, 0, 0.92, z0 + 0.05, z0 + 2.5, { c: 0.008 }); A.span('timber', bx - 1.12, X + 0.1, 0, 0.72, z0 + 2.5, z0 + 2.56, { c: 0.008 }); for (const [x, z] of [[bx - 1.09, z0 + 2.53], [bx - 1.09, z0 + 1.3], [bx + 0.2, z0 + 2.6]]) A.span('timberDark', x - 0.05, x + 0.05, 0, 1.02, z - 0.05, z + 0.05, { c: 0.008 });
+    saltHeap(A, bx + 0.15, 0, z0 + 1.15, 1.15, 911, { h: 0.7, seg: 24, key: 'masonry' }); for (let i = 0; i < 85; i++) { const a = A.rnd() * TAU, q = Math.sqrt(A.rnd()) * 1.02, s = 0.09 + A.rnd() * 0.15; A.box('masonry', [s * 1.25, s * 0.8, s], [bx + 0.1 + Math.cos(a) * q, Math.max(s * 0.4, 0.72 * (1 - q * 0.82) + s * 0.12), z0 + 1.2 + Math.sin(a) * q], { rot: [A.rnd() * 1.2, A.rnd() * 3, A.rnd() * 1.2], c: s * 0.24, solid: false }); }
+    h.solid(bx + 0.05, z0 + 1.3, 1.25, 1.36);
+    barrel(A, X - 0.35, 0, 1.0); barrel(A, X - 1.05, 0, 0.9); barrel(A, X - 0.55, 0, 1.75); h.solid(X - 0.65, 1.3, 0.75, 0.85);
+    for (const [x, z] of [[X - 0.35, 1.0], [X - 1.05, 0.9]]) saltHeap(A, x, 0.76, z, 0.23, Math.round(x * 97), { h: 0.13, seg: 14, key: 'lime' });
   }
 };
 

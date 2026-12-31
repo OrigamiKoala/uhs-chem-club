@@ -17,6 +17,7 @@
 
 import { session } from '../session.js';
 import { WORLDS, getWorld } from './curriculum.js';
+import { readBenchDone } from './drills.js';
 
 export function questKey(worldId, questId) {
   return `${worldId}/${questId}`;
@@ -40,6 +41,7 @@ export function isQuestComplete(quest) {
   if (!quest) return false;
   return Boolean(questRecord(quest.worldId, quest.id).completedAt);
 }
+readBenchDone(isQuestComplete);
 
 /** {cleared, total, pct, complete} for one quest. */
 export function questProgress(quest) {

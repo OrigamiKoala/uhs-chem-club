@@ -38,15 +38,22 @@ export const wearSkin = wardrobe({ key: 'mw-skin', picture, metres: SKIN_METRES,
 const SHELTERS = 24;
 const shelter = Array.from({ length: SHELTERS * 2 }, (_, i) => (i < SHELTERS ? new THREE.Vector4(1e6, 1e6, 1e6, 0) : new THREE.Vector4(-1e6, -1e6, -1e6, 0)));
 const shelterU = uniformArray(shelter, 'vec4').setGroup(renderGroup);
-/** The air under every roof, as boxes `{ min, max }`: no snow falls in them. */
+/**
+ * The air under every roof, as boxes `{ min, max, pitch? }`: no snow falls in them. A room open to its rafters gives its roof's `pitch` (metres down for
+ * each metre out from the ridge, which runs along x over the box's middle), and its lid slopes with the slates.
+ */
 export function setShelter(boxes) {
   if (boxes.length > SHELTERS) throw new Error(`${boxes.length} shelters; the snow knows ${SHELTERS}`);
-  boxes.forEach((b, i) => { shelter[i].set(...b.min, 0); shelter[SHELTERS + i].set(...b.max, 0); });
+  boxes.forEach((b, i) => { shelter[i].set(...b.min, 0); shelter[SHELTERS + i].set(...b.max, b.pitch ?? 0); });
 }
 /** 1 in the open, 0 under a roof. */
 const openSky = Fn(([p]) => {
   const k = float(1.0).toVar();
-  Loop(SHELTERS, ({ i }) => { If(all(greaterThanEqual(p, shelterU.element(i).xyz)).and(all(lessThanEqual(p, shelterU.element(i.add(SHELTERS)).xyz))), () => { k.assign(0.0); }); });
+  Loop(SHELTERS, ({ i }) => {
+    const lo = shelterU.element(i), hi = shelterU.element(i.add(SHELTERS));
+    const lid = hi.y.sub(abs(p.z.sub(lo.z.add(hi.z).mul(0.5))).mul(hi.w));
+    If(all(greaterThanEqual(p, lo.xyz)).and(all(lessThanEqual(p, hi.xyz))).and(p.y.lessThanEqual(lid)), () => { k.assign(0.0); });
+  });
   return k;
 });
 

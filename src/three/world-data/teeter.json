@@ -114,7 +114,7 @@
         "rect": {
           "minX": -65,
           "maxX": -44,
-          "minZ": -34,
+          "minZ": -36.8,
           "maxZ": 40
         }
       },
@@ -277,6 +277,26 @@
           "minZ": -20,
           "maxZ": -7.2
         }
+      },
+      {
+        "id": "door-9",
+        "kind": "passage",
+        "rect": {
+          "minX": -44,
+          "maxX": -43,
+          "minZ": -35.5,
+          "maxZ": -31.9
+        }
+      },
+      {
+        "id": "room-9",
+        "kind": "room",
+        "rect": {
+          "minX": -43,
+          "maxX": -31.8,
+          "minZ": -40,
+          "maxZ": -27.4
+        }
       }
     ],
     "rooms": [
@@ -391,6 +411,20 @@
         },
         "floor": 0,
         "top": 4.5
+      },
+      {
+        "id": "room-9",
+        "site": "site-9",
+        "wall": 4,
+        "shell": "groin",
+        "rect": {
+          "minX": -43,
+          "maxX": -31.8,
+          "minZ": -40,
+          "maxZ": -27.4
+        },
+        "floor": 0,
+        "top": 4.7
       }
     ]
   },
@@ -583,6 +617,17 @@
       "rotY": 0,
       "radius": 0.6,
       "minTier": "T3"
+    },
+    {
+      "asset": "lamp-post",
+      "pos": [
+        -51,
+        0,
+        -34
+      ],
+      "rotY": 0,
+      "radius": 0.6,
+      "minTier": "T3"
     }
   ],
   "sites": [
@@ -737,6 +782,25 @@
       "structure": "plotting-room",
       "built": true,
       "room": "room-8"
+    },
+    {
+      "id": "site-9",
+      "questId": "q9-slope",
+      "stage": 9,
+      "pos": [
+        -34.8,
+        0,
+        -33.7
+      ],
+      "approachPos": [
+        -39.4,
+        1.6,
+        -33.7
+      ],
+      "label": "Bench 9 - At Any Moment",
+      "structure": "kiln-room",
+      "built": true,
+      "room": "room-9"
     }
   ],
   "spawn": {
@@ -848,6 +912,18 @@
           1.2,
           -13.6
         ]
+      },
+      "site-9": {
+        "pos": [
+          -39.4,
+          1.6,
+          -33.7
+        ],
+        "lookAt": [
+          -34.8,
+          1.2,
+          -33.7
+        ]
       }
     }
   },
@@ -860,7 +936,8 @@
       "site-5",
       "site-6",
       "site-7",
-      "site-8"
+      "site-8",
+      "site-9"
     ]
   }
 }

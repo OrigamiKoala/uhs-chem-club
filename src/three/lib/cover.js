@@ -39,7 +39,7 @@ import {
 
 /** How many boxes and openings one mask holds. Fixed: they size the shader's arrays. */
 export const COVER_BOXES = 20;
-export const COVER_OPENINGS = 8;
+export const COVER_OPENINGS = 9;
 
 const AXIS = { x: 0, y: 1, z: 2 };
 
@@ -56,7 +56,7 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
   // Pack all 6 cover arrays into one vec4 uniformArray (1 WebGPU uniform buffer instead of 6, keeping
   // fragment shaders well within WebGPU's 12 maxUniformBuffersPerShaderStage limit).
   // Layout: [0..COVER_BOXES) lo, [COVER_BOXES..2*COVER_BOXES) hi,
-  //         [OPEN_BASE..+8) openA, [+8..+16) openR, [+16..+24) openLo, [+24..+32) openHi.
+  //         then COVER_OPENINGS each of openA, openR, openLo and openHi.
   const HI_OFF = COVER_BOXES;
   const OPEN_A_OFF = COVER_BOXES * 2;
   const OPEN_R_OFF = OPEN_A_OFF + COVER_OPENINGS;

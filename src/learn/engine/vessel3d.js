@@ -25,12 +25,14 @@
  *
  * Usage: `const v = createVessel(THREE, { own, shape, w, d, h, unit })`; `v.set(spec)` whenever the table changes; `v.tick(dt, still)` each
  * frame (`still` for reduced motion: the glass shows the end state, nothing moves). Sizes are metres; `unit` is metres per ångström.
+ * `real: true` stands heavy laboratory glass there: a wall with a polished rim, edges that catch the light, a meniscus (`lab-glass.js`).
  */
 
 import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
 import { pourTimeline } from './pour-timeline.js';
 import { regroupLinks } from './regroup.js';
 import { TEXT_ANISO, sharpCanvas } from './text-res.js';
+import { glassMaterial, liquidMaterial, wallProfile, tankGeometry, volumeMarks } from './lab-glass.js';
 
 export { regroupLinks };
 
@@ -105,8 +107,8 @@ function profileOf(shape, w, d, h) {
     for (let k = 0; k <= 14; k++) {
       const a = -Math.PI / 2 + (k / 14) * (Math.PI / 2 + Math.asin(Math.min(0.98, Math.sqrt(1 - (neck / Rb) ** 2))));
       const x = Rb * Math.cos(a); const y = Rb + Rb * Math.sin(a);
-      pts.push([Math.max(neck, x) * (k === 0 ? 0 : 1), y]);
-      if (x <= neck) break;
+      pts.push([a > 0 ? Math.max(neck, x) : Math.max(0, x), y]);
+      if (a > 0 && x <= neck) break; // the ball has closed in to the neck (at its foot it starts from nothing)
     }
     pts.push([neck, h]);
     return { pts, R: Rb, neck, top: h };
@@ -133,7 +135,7 @@ function radiusAt(pts, y) {
 
 /* ------------------------------------------------------------------ the vessel */
 
-export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker', w, d, h, unit = null, wall = 0.0025, glass: showGlass = true } = {}) {
+export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker', w, d, h, unit = null, wall = 0.0025, glass: showGlass = true, real = false } = {}) {
   const group = new THREE.Group();
   group.name = `vessel-${shape}`;
   const box = shape === 'tank';
@@ -141,6 +143,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const hw = w / 2 - wall; const hd = d / 2 - wall;
   const floor = wall * 1.2;
   const top = h;
+  const bodyTop = shape === 'round' ? prof.R * 1.9 : shape === 'flask' ? h * 0.6 : Infinity;
   /** The room inside at height y: radius (round glass) or half extents (a tank). */
   const inner = y => (box ? null : Math.max(0, radiusAt(prof.pts, y) - wall));
   const innerMin = box ? Math.min(2 * hw, 2 * hd, h) : Math.min(2 * prof.R, h);
@@ -155,7 +158,12 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const glassMat = own(new THREE.MeshStandardMaterial({ color: GLASS, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
   const rimMat = own(new THREE.MeshStandardMaterial({ color: 0xe4e8ea, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }));
   // `glass: false`: the bench already stands its own container here (Ember Reach's lagged cup); only the particles are this vessel's.
-  if (!showGlass) { /* no glass */ } else if (box) {
+  if (!showGlass) { /* no glass */ } else if (real) {
+    const mat = glassMaterial(THREE, own);
+    const geos = box ? tankGeometry(THREE, w, d, h, wall) : [new THREE.LatheGeometry(wallProfile(prof.pts, wall, floor).map(([r, y]) => new THREE.Vector2(r, y)), 64)];
+    for (const g of geos) { const m = new THREE.Mesh(own(g), mat); m.renderOrder = 3; group.add(m); }
+    if (shape === 'beaker' || shape === 'flask') group.add(...volumeMarks(THREE, own, y => radiusAt(prof.pts, y), shape === 'flask' ? h * 0.62 : h, wall));
+  } else if (box) {
     const glass = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), glassMat);
     glass.position.y = h / 2; glass.renderOrder = 3;
     const edges = new THREE.LineSegments(own(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d))), own(new THREE.LineBasicMaterial({ color: 0xb8c0c4, transparent: true, opacity: 0.55 })));
@@ -178,15 +186,15 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const stopMat = mats.rubber || own(new THREE.MeshStandardMaterial({ color: 0x3a302a, roughness: 0.85, metalness: 0 }));
   let lid;
   if (box) {
-    lid = new THREE.Mesh(own(new THREE.BoxGeometry(w * 1.02, Math.max(0.003, h * 0.03), d * 1.02)), glassMat);
+    lid = new THREE.Mesh(own(new THREE.BoxGeometry(w * 1.02, Math.max(0.003, h * 0.03), d * 1.02)), real ? glassMaterial(THREE, own) : glassMat);
     lid.position.y = h + Math.max(0.003, h * 0.03) / 2;
   } else if (shape === 'beaker' || shape === 'jar') {
     const th = Math.max(0.004, h * 0.05);
-    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.06, prof.neck * 1.06, th, 32)), lidMat);
+    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.06, prof.neck * 1.06, th, real ? 56 : 32)), real ? glassMaterial(THREE, own) : lidMat);
     lid.position.y = h + th / 2;
   } else {
     const th = Math.max(0.008, h * 0.1);
-    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.12, prof.neck * 0.88, th, 20)), stopMat);
+    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.12, prof.neck * 0.88, th, real ? 40 : 20)), real ? glassMaterial(THREE, own) : stopMat);
     lid.position.y = h + th * 0.25;
   }
   lid.visible = false;
@@ -211,10 +219,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   };
 
   /* --- liquid --- */
-  const liquidMat = own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+  const liquidMat = real ? liquidMaterial(THREE, own, { tint: WATER_TINT, opacity: 0.26 }) : own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
   const liquid = new THREE.Mesh(new THREE.BufferGeometry(), liquidMat);
   liquid.renderOrder = 2; liquid.visible = false;
-  const surfaceMat = own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }));
+  const surfaceMat = real ? liquidMaterial(THREE, own, { tint: WATER_TINT, opacity: 0.34 }) : own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }));
   const surface = new THREE.Mesh(new THREE.BufferGeometry(), surfaceMat);
   surface.renderOrder = 2; surface.visible = false;
   group.add(liquid, surface);
@@ -249,8 +257,14 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       for (const [r, y] of prof.pts) { if (y >= levelY) break; lp.push(new THREE.Vector2(Math.max(0.0001, r - wall), Math.max(floor, y))); }
       lp.push(new THREE.Vector2(Math.max(0.0001, inner(levelY)), levelY));
       liquid.geometry = new THREE.LatheGeometry(lp, 40);
-      surface.geometry = new THREE.CircleGeometry(Math.max(0.0001, inner(levelY)), 40);
-      surface.geometry.rotateX(-Math.PI / 2); surface.geometry.translate(0, levelY, 0);
+      if (real) {
+        // The surface climbs the glass in the last few millimetres.
+        const R = Math.max(0.0001, inner(levelY)); const up = Math.min(wall * 1.1, R * 0.08); const run = Math.min(R * 0.22, up * 3);
+        surface.geometry = new THREE.LatheGeometry([[0.0001, 0], [R - run, 0], [R - run * 0.6, up * 0.12], [R - run * 0.3, up * 0.38], [R - run * 0.1, up * 0.75], [R, up]].map(([r, y]) => new THREE.Vector2(r, levelY + y)), 48);
+      } else {
+        surface.geometry = new THREE.CircleGeometry(Math.max(0.0001, inner(levelY)), 40);
+        surface.geometry.rotateX(-Math.PI / 2); surface.geometry.translate(0, levelY, 0);
+      }
     }
   };
 
@@ -549,7 +563,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /** The room each phase has: [bottom, top]. */
   const roomOf = p => {
     if (p.phase === 'l' || p.phase === 'aq') return [floor, st.level];
-    if (p.phase === 'g') return [Math.max(floor, st.gasFloor), top];
+    // Heavy glass with a stopper in keeps its gas in the body: a molecule as wide as the neck would only jam there.
+    if (p.phase === 'g') return [Math.max(floor, st.gasFloor), real && st.sealed && !box ? Math.min(top, bodyTop) : top];
     return [floor, top];
   };
 
@@ -1452,7 +1467,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /**
    * Show particles a bench painter has placed this frame, instead of the vessel's own motion (the counts and every move stay the
    * painter's). `list`: [{ key?, colour?, r?, pos: [x, y, z], spin?, solvent? }] — `key` a species drawn as its molecule, else a plain ball
-   * of `colour` and radius `r` metres. `spin` is how fast it turns (radians a second; a solid's is 0). `look` sets liquid and lid.
+   * of `colour` and radius `r` metres. `spin` is how fast it turns (radians a second; a solid's is 0); `quat` [x, y, z, w] holds it at
+   * one turn instead. `look` sets liquid and lid.
    */
   function drive(list, clock = 0, look = {}) {
     st.driven = true;
@@ -1475,6 +1491,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       p.key = p.mol.key; p.label = e.label || ''; p.solvent = Boolean(e.solvent); p.phase = e.phase || 'l'; p.mark = Boolean(e.mark); p.tint = e.key && e.tint ? e.tint : null;
       p.pos = fit([...e.pos], p.mol.radius * st.u * 0.7);
       const a = ((e.id != null ? e.id : i) * 2.399963) % TAU; const w = e.spin ?? 0.6;
+      // `quat`: a molecule the painter has turned to face a particular way (two molecules lined up to react) keeps that turn.
+      if (e.quat) { p.quat.set(e.quat[0], e.quat[1], e.quat[2], e.quat[3]); return; }
       euler.set(a + clock * w * 0.7, a * 1.7 + clock * w, a * 0.6 + clock * w * 0.4);
       p.quat.setFromEuler(euler);
     });

@@ -11,6 +11,9 @@ export function doorOf(rect, side, lo, hi) {
   return side.endsWith('X') ? { x: rect[side], z: mid, nx: out, nz: 0, half } : { x: mid, z: rect[side], nx: 0, nz: out, half };
 }
 
+/** The same doorway from the walk in front of it: its outer face, `deep` metres out from the wall's inner one, looking in. */
+export const facedDoor = (door, deep = 0) => ({ x: door.x + door.nx * deep, z: door.z + door.nz * deep, nx: -door.nx, nz: -door.nz, half: door.half });
+
 /** Can an eye at `p`, on the inner side of `door`, see anything of `r` (minX ... maxZ) through it? `spare`: metres added to each jamb. */
 export function seenThrough(p, door, r, spare = 0.5) {
   const deep = (door.x - p.x) * door.nx + (door.z - p.z) * door.nz;

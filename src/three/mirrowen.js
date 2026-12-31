@@ -17,7 +17,7 @@
  * WHERE EVERYTHING LIVES
  *   mirrowen/harbour-plan.js   the plan: levels, volumes, rooms, hulls, the one height field (no THREE)
  *   mirrowen/terrain.js        the ground, the water, the quay walls, the dock, the hulls, the rooms, the far country
- *   mirrowen/stations.js       the eight hosts in their rooms (host-plan.js is their footprints)
+ *   mirrowen/stations.js       the nine hosts in their rooms (host-plan.js is their footprints)
  *   mirrowen/water-lab.js      one of them, the water laboratory, and what stands beside every bench's cased instrument
  *   mirrowen/plant.js          the landmarks: lamp posts, bollards, warehouses, the crane, the pad, the Fifth's ice
  *   mirrowen/ships.js          the hulls and all that stands on them, the tug in the dock, the windjammer
@@ -183,7 +183,7 @@ export class MirrowenWorld {
     this.M = M;
     this.lanternMat = M.lantern;
     // No snow has fallen where there is a roof: the rooms, the ways down, the shed on the north quay.
-    setShelter([...this.plan.coverSpec().boxes.map(b => ({ min: b.min, max: b.max })), { min: [-38.6, 0.02, -92.2], max: [-7.4, 8.4, -79.8] }]);
+    setShelter([...this.plan.coverSpec().boxes.filter(b => !b.loft).map(b => ({ min: b.min, max: b.max })), this.plan.gasLoft, { min: [-38.6, 0.02, -92.2], max: [-7.4, 8.4, -79.8] }]);
   }
 
   /** What moves wears its skin by its own uvs: one laid from the world would swim over it. */
@@ -338,7 +338,7 @@ export class MirrowenWorld {
   }
 
   /* ======================================================================
-     THE SEVEN HOSTS
+     THE NINE HOSTS
      ====================================================================== */
 
   siteFacing(site) {

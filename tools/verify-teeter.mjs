@@ -10,7 +10,7 @@
  *
  *  - NO TWO THINGS OCCUPY THE SAME SPACE: the real `TeeterWorld` is built in Node and every pair of bodies measured
  *    (tolerance 0.06 m); nothing is buried under the floor it stands on; the landmarks' footprints are disjoint.
- *  - All eight benches have a host, every site names a quest the chart declares, says truly whether it is built, and its
+ *  - All nine benches have a host, every site names a quest the chart declares, says truly whether it is built, and its
  *    label is a signpost (`Bench N - <what it teaches>`, six words at most).
  *  - Every site FACES ITS APPROACH, stands on a level floor with its lane, and its bench deploys onto a real plate under a
  *    lamp; every room has at least two lamps of its own.
@@ -29,7 +29,7 @@
  * inside a 100 m disc, the largest pan by the plaza, a lamp lane down one road). These hold the numbers the site spec
  * declares, through `tools/lib/world-shape-checks.mjs`:
  *
- *  - bench ground spans at least 10 m on four levels, in bench order down the stair; all eight benches are housed, each
+ *  - bench ground spans at least 10 m on four levels, in bench order down the stair; all nine benches are housed, each
  *    R5 or better; every room is at least 11.2 x 11 m inside with 4.4 m over the plate, no two alike;
  *  - no bench stands on another world's bench coordinates; the benches are not on one circle and not in two columns;
  *  - NO PLATE CAN BE SEEN FROM THE SPAWN, and from each bench's mark no other plate;
@@ -136,10 +136,10 @@ const plan = makeTerracePlan();
 
 const chart = readFileSync(join(root, 'src/learn/worlds/unit08-equilibrium.js'), 'utf8');
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
-const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free'];
+const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-lean', 'q7-dissolve', 'q8-free', 'q9-slope'];
 {
   const siteQuests = world.sites.map(s => s.questId);
-  check(world.sites.length === 8 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'eight sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
+  check(world.sites.length === 9 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'nine sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
   const missing = chartQuests.filter(q => !q.id.startsWith('boss') && !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
   const invented = siteQuests.filter(q => !PLAN_QUESTS.includes(q));
@@ -163,7 +163,7 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
   }
   check(off.length === 0, 'every site label names its bench by what it teaches, in six words or fewer', off.join('\n         '));
   const stages = world.sites.map(s => s.stage);
-  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 8', 'site stage numbers are out of order');
+  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 9', 'site stage numbers are out of order');
   const badA = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
   check(badA.length === 0, 'every site has a usable approach mark', `approach marks out of range: ${badA.map(s => s.id).join(', ')}`);
   // Bench order is the walk's order: down the stair terrace by terrace, and along each dike away from the stair.

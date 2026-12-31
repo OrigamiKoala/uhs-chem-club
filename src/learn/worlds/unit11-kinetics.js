@@ -11,7 +11,7 @@ export const UNIT_11 = {
   place: 'Storm belt',
   title: 'Kinetics',
   line: 'Reaction rates, rate laws, mechanisms, activation energy, and catalysis.',
-  brief: 'Measure reaction rates, find rate laws, test collisions, trace reaction steps, and see how catalysts work across six refinery benches.',
+  brief: 'Measure reaction rates, find rate laws, test collisions, trace reaction steps, and see how catalysts work across eight refinery benches.',
 
   quests: [
     {
@@ -67,6 +67,28 @@ export const UNIT_11 = {
       stageCount: 5,
       status: 'live',
       module: () => import('../quests/unit11/q6-shortcut.js')
+    },
+    {
+      id: 'q7-orders',
+      title: 'Rate Laws in the Lab',
+      line: 'A dye fades, a clear flask turns blue, and the rate falls tenfold with every step in pH.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit11/q7-orders.js')
+    },
+    {
+      id: 'q9-paths',
+      title: 'Competing Reactions',
+      line: 'The hot bed makes two products from one feed. Which one wins, and can it be changed?',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit11/q9-paths.js')
     },
     {
       id: 'boss-flare',

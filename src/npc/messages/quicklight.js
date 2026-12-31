@@ -99,6 +99,38 @@ export const MESSAGES = [
     signoff: 'Ottavio Brask'
   },
   {
+    id: 'unit11/q7-orders',
+    questKey: 'unit11/q7-orders',
+    worldId: 'unit11',
+    worldName: 'Quicklight',
+    questTitle: 'Rate Laws in the Lab',
+    fromId: 'quicklight-weather',
+    fromName: 'June Arkwright',
+    fromRole: 'Weather watch',
+    subject: 'The spare tank has a time now',
+    body: [
+      'Your line gave us the hour the spare tank runs dry, even with the gauge in pieces. Ottavio wrote it on the wall in red paint and moved the refill up a day.',
+      'I went home before dark for once and slept straight through the rain. Thank you.'
+    ],
+    signoff: 'June'
+  },
+  {
+    id: 'unit11/q9-paths',
+    questKey: 'unit11/q9-paths',
+    worldId: 'unit11',
+    worldName: 'Quicklight',
+    questTitle: 'Competing Reactions',
+    fromId: 'quicklight-tanker',
+    fromName: 'Bastian Rowe',
+    fromRole: 'Tanker driver',
+    subject: 'It was never my delivery',
+    body: [
+      'The office took the note out of my file. Same load, two tanks, and the hot one just went a different way.',
+      'My kids asked what I did wrong, and I got to tell them nothing. That meant a lot.'
+    ],
+    signoff: 'Bastian'
+  },
+  {
     id: 'unit11/boss-flare',
     questKey: 'unit11/boss-flare',
     worldId: 'unit11',

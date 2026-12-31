@@ -330,7 +330,7 @@ export function renderDrills(container, params = {}) {
           <div class="drill-run-top">
             <div>
               <div class="eyebrow lit">${esc(MODE_LABEL[run.mode])}</div>
-              <div class="drill-source">${esc(q.worldName)} · ${renderMath(q.questTitle)}</div>
+              <div class="drill-source">${esc(q.worldName)} · ${renderMath(q.questTitle)}${q.beyondAp ? ' · Beyond AP' : ''}</div>
             </div>
             <div class="drill-run-keys">
               <button type="button" class="btn-secondary quest-btn-sm m-tap" id="drill-calc-btn" title="Open scientific calculator" aria-label="Open scientific calculator">Calculator</button>
