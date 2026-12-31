@@ -180,7 +180,7 @@ export class MirrowenWorld {
     this.M = M;
     this.lanternMat = M.lantern;
     // No snow has fallen where there is a roof: the rooms, the ways down, the shed on the north quay.
-    setShelter([...this.plan.coverSpec().boxes.map(b => ({ min: b.min, max: b.max })), { min: [-38.6, 0.02, -92.2], max: [-7.4, 8.4, -79.8] }]);
+    setShelter([...this.plan.coverSpec().boxes.filter(b => !b.loft).map(b => ({ min: b.min, max: b.max })), this.plan.gasLoft, { min: [-38.6, 0.02, -92.2], max: [-7.4, 8.4, -79.8] }]);
   }
 
   /** What moves wears its skin by its own uvs: one laid from the world would swim over it. */

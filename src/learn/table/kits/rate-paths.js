@@ -53,7 +53,7 @@ function paintRace(ctx, f, state, b) {
   paintCells(ctx, F, f, raceRows(f));
   paintWindow(ctx, F, WIN);
   if (!b.bodies) paintCrowd(ctx, F, WIN, raceCounts(f).flatMap(([s, n]) => Array.from({ length: n }, () => ({ color: RACE_INK[s], r: s === 'H2' || s === 'H2O' ? 0.85 : 1.4, v: 8 }))), b.clock);
-  paintKey(ctx, F, [{ color: RACE_INK.C2H4, label: '$\\ce{C2H4}$' }, { color: RACE_INK.CH3CHO, label: '$\\ce{CH3CHO}$' }], 5, 52, 36);
+  paintKey(ctx, F, [{ color: RACE_INK.C2H4, f: 'C2H4', label: '$\\ce{C2H4}$' }, { color: RACE_INK.CH3CHO, f: 'CH3CHO', label: '$\\ce{CH3CHO}$' }], 5, 52, 36, b);
   const curve = key => sample(t => bedAt(r.T, t)[key], 0, 300, 80);
   const tint = [A_INK, C_INK, '#b5694a'];
   const cols = ['a', 'ethene', 'ethanal'];
@@ -260,7 +260,7 @@ function paintWell(ctx, f, state, b) {
   paintCells(ctx, F, f, wellRows(f));
   paintWindow(ctx, F, win, b.bodies ? null : { color: '#a9bcc9', alpha: 0.35, level: 0.85 });
   if (!b.bodies) paintCrowd(ctx, F, win, [...Array(6).fill(A_INK), ...Array(4).fill('#5c3a78')].map((color, i) => ({ color, r: i < 6 ? 1.7 : 1.4, v: 4, y0: 0.16 })), b.clock);
-  paintKey(ctx, F, [{ color: A_INK, label: 'acetone' }, { color: '#5c3a78', label: '$\\ce{I2}$' }], 6, 44.6, 32);
+  paintKey(ctx, F, [{ color: A_INK, f: 'C3H6O', label: 'acetone' }, { color: '#5c3a78', f: 'I2', label: '$\\ce{I2}$' }], 6, 44.6, 32, b);
   say(ctx, `Rate with $\\ce{${r.D ? 'C-D' : 'C-H'}}$: ${r.rate}`, F.x(22), F.y(50.4), F.size(2.5, 5.8), { align: 'center', color: INKS.amber, weight: 700, maxW: F.len(42) });
   say(ctx, 'More $\\ce{I2}$: same rate', F.x(22), F.y(56), F.size(2.2, 5.4), { align: 'center', color: INKS.text, weight: 700, maxW: F.len(42) });
   const g = { x: 62, y: 15, w: W - 66, h: H - 23, xr: [0.55, 3.6], yr: [-6, 100] };

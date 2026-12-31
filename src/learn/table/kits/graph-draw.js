@@ -6,6 +6,7 @@
  * standing graph reads as wrong), and a window's particles are left out at 3D On, where the kit stands real glass over the window.
  */
 
+import { colourOf, countsOf } from '../../engine/molecules3d.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { say } from './matter-draw.js';
 
@@ -122,8 +123,18 @@ export function paintCrowd(ctx, F, win, list, clock) {
   });
 }
 
+/**
+ * The key's entries at 3D On, where the glass holds molecules built of atoms: an entry that names its molecule (`f`) gives way to the
+ * elements in it, in the colors the atoms wear. An entry without one (a dye's color) stays.
+ */
+function atomItems(list) {
+  const els = [...new Set(list.flatMap(it => (it.f ? Object.keys(countsOf(it.f)) : [])))];
+  return [...list.filter(it => !it.f), ...els.map(el => ({ color: colourOf(el), label: el }))];
+}
+
 /** What each ink in a window is: [{ color, label }], left to right under it. */
-export function paintKey(ctx, F, items, x, y, w) {
+export function paintKey(ctx, F, list, x, y, w, b = null) {
+  const items = b?.bodies ? atomItems(list) : list;
   const each = w / items.length;
   items.forEach((it, i) => {
     ctx.fillStyle = it.color; ctx.beginPath(); ctx.arc(F.x(x + i * each + 1), F.y(y), Math.max(2, F.len(0.8)), 0, Math.PI * 2); ctx.fill();

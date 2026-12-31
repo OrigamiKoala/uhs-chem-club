@@ -1433,5 +1433,7 @@ skip them. Plan: `docs/plans/usnco-coverage-and-quest-plan.md`.
   Teeter's lime-burner's kiln room (room 9, shell `groin`: a brick groin vault, a banded kiln, five iron pots on mercury gauges) and Quicklight's
   laboratory and pilot plant (rooms 7 and 8). All wear the worlds' photographed coats (`wardrobe.js`).
 - **Traps met.** A room's cover box stops at its eaves, so a gabled room needs narrower boxes in its loft or the gable is lit as if outdoors.
+  Mirrowen's frost keeps its own list of roofs (`skin.js` `setShelter`): a room open to its rafters gives a `pitch`, or rime lies on its gable in steps.
+  A new room changes the baked ground light too: run `node tools/bake-lightmaps.mjs <world>` (needs `cwebp` and `dwebp`; about 4 minutes a world).
   `teeter/economy.js` `into()` measured distance along one axis only and kept far rooms standing. Teeter is within five draws of its budget
   (455 of 460), so the next thing built there must first save some.

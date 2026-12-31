@@ -311,18 +311,18 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('no2', '$\\ce{NO2 + NO2}$', { x: 22, y: 67 }),
-        stmt('ethene', '$\\ce{H2 + C2H4}$', { x: 22, y: 79 }),
-        stmt('k', '$\\ce{K + Br2}$', { x: 59, y: 67 })
+        stmt('no2', '$\\ce{NO2 + NO2}$', { x: 22, y: 63 }),
+        stmt('ethene', '$\\ce{H2 + C2H4}$', { x: 22, y: 77.4 }),
+        stmt('k', '$\\ce{K + Br2}$', { x: 59, y: 63 })
       ],
-      fixtures: [meetingFixture('meet', { x: 74, y: 31 })],
+      fixtures: [meetingFixture('meet', { x: 74, y: 28.5 })],
       zones: {
         slots: [
-          { id: 'most', label: 'Largest $A$', at: { x: 100, y: 70 }, size: { w: 34, h: 9 } },
-          { id: 'least', label: 'Smallest $A$', at: { x: 100, y: 85 }, size: { w: 34, h: 9 } }
+          { id: 'most', label: 'Largest $A$', at: { x: 100, y: 63 }, size: { w: 34, h: 9 } },
+          { id: 'least', label: 'Smallest $A$', at: { x: 100, y: 78 }, size: { w: 34, h: 9 } }
         ]
       }
-    }, { w: 148, h: 94, recorder: { at: { x: 4, y: 91.5 }, size: { w: 5, h: 3.4 } } }),
+    }, { w: 148, h: 86, recorder: { at: { x: 140, y: 70 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Pick each reaction and press "Try all six", then read the log on the right.',
       'Compare how many of the six approaches react for each pair.',

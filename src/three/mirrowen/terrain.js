@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import {
-  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, PUMP_HOUSE, CANAL, DECK_KINDS
+  fbm2, smooth, WATER, ICE, DOCK, SEABED, QUAY, TERRACE, EDGE, WALL_HALF, DOCK_PIT, PUMP_HOUSE, CANAL, DECK_KINDS, GAS_RISE
 } from './harbour-plan.js';
 import { floorOf } from '../lib/workings.js';
 import { buildRibbon, buildDisc } from '../ember/terrain.js';
@@ -647,7 +647,7 @@ function room(B, plan, v) {
       const o = WALL_HALF + 0.06;
       for (const x of [r.minX - o + 0.2, r.maxX + o - 0.2]) for (const z of [r.minZ - o + 0.2, r.maxZ + o - 0.2]) for (let y = y0 + 0.34, i = 0; y < top - 0.3; y += 0.42, i++) B.chunk('granite', i % 2 ? 0.62 : 0.4, 0.4, i % 2 ? 0.4 : 0.62, x + (i % 2 ? (x < cx ? 0.11 : -0.11) : 0), y + 0.2, z + (i % 2 ? 0 : z < cz ? 0.11 : -0.11), 0, { round: 0.1, wear: 0.006, chip: 0.02 });
       for (const z of [r.minZ, r.maxZ]) B.span('brickDark', r.minX - 0.42, r.maxX + 0.42, top - 0.22, top, z - 0.42, z + 0.42);
-      const rise = 3.1;
+      const rise = GAS_RISE;
       B.at(cx, 0, cz, 0, () => B.roof(M.roof, W + 0.6, D + 0.6, top, rise, { over: 0.45, thick: 0.12, snow: 0.22, ice: 0.6 }));
       for (const x of [r.minX, r.maxX]) B.at(0, 0, cz, 0, () => B.gable(M.wall, D + 0.6, rise - 0.12, top, x, 0.5));
       // The trusses: two rafters of tee iron, a tie with its turnbuckle, struts and rods, and the match-boarding the slates are nailed to.
@@ -661,6 +661,11 @@ function room(B, plan, v) {
           B.box('ironGreen', 0.3, 0.34, 0.3, x, foot - 0.16, cz + s * (half - 0.02));
         }
         B.tube('ironGreen', [x, foot + 0.35, cz], [x, head, cz], 0.02, 8); B.cyl('ironGreen', 0.05, 0.05, 0.2, 12, x, foot + 0.35, cz);
+      }
+      // The wall rafters: a deep board against each gable, close under the boarding.
+      for (const x of [r.minX + 0.31, r.maxX - 0.31]) for (const s of [-1, 1]) {
+        const out = D / 2 - 0.32, low = rise * (1 - out / (D / 2 + 0.3));
+        B.beam('timberDark', [x, top + low - 0.4, cz + s * out], [x, top + rise - 0.4, cz], 0.1, 0.42);
       }
       for (const s of [-1, 1]) for (const t of [0.22, 0.5, 0.78]) B.beam('timberDark', [r.minX, top + rise * (1 - t) - 0.2, cz + s * D / 2 * t], [r.maxX, top + rise * (1 - t) - 0.2, cz + s * D / 2 * t], 0.09, 0.16);
       for (const s of [-1, 1]) { const run = Math.hypot(D / 2, rise), a = Math.atan2(rise, D / 2); B.turned(cx, top + rise - 0.17, cz, s * a, 0, 0, () => B.box('boards', W - 0.6, 0.03, run - 0.25, 0, 0, s * run / 2)); }

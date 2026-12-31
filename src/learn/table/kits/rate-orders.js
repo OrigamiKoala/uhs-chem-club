@@ -67,13 +67,13 @@ function paintKin(ctx, f, state, b) {
   if (g.kind === 'dye') {
     if (!b.bodies) { paintWindow(ctx, F, KIN_WIN, { color: mix(WATER, VIOLET, r.left), alpha: 0.35 + 0.6 * r.left, level: 0.8 }); paintCrowd(ctx, F, KIN_WIN, Array.from({ length: 12 }, () => ({ color: INK['OH-'], r: 0.9, y0: 0.22, v: 3 })), b.clock); }
     else paintWindow(ctx, F, KIN_WIN);
-    paintKey(ctx, F, [{ color: VIOLET, label: 'dye' }, { color: INK['OH-'], label: '$\\ce{OH-}$' }], 5, 52.6, 34);
+    paintKey(ctx, F, [{ color: VIOLET, label: 'dye' }, { color: INK['OH-'], f: 'OH-', label: '$\\ce{OH-}$' }], 5, 52.6, 34, b);
   } else {
     paintWindow(ctx, F, KIN_WIN);
     const counts = gasCounts(f);
     if (!b.bodies) paintCrowd(ctx, F, KIN_WIN, counts.flatMap(([s, n]) => Array.from({ length: n }, () => ({ color: INK[s], r: 1.25, v: 9 }))), b.clock);
     const all = [...g.a, ...g.out.map(o => o[0])];
-    paintKey(ctx, F, all.map(s => ({ color: INK[s], label: `$\\ce{${s}}$` })), 3, 52.6, 40);
+    paintKey(ctx, F, all.map(s => ({ color: INK[s], f: s, label: `$\\ce{${s}}$` })), 3, 52.6, 40, b);
   }
   const conc = v => (p.sci ? `${(v / 10 ** p.sci).toFixed(2)} \\times 10^{${p.sci}}` : v.toFixed(v < 0.1 ? 3 : 2));
   say(ctx, `$[\\ce{${p.species}}] = ${conc(r.a)}\\,\\frac{\\text{mol}}{\\text{L}}$`, F.x(22), F.y(58), F.size(2.3, 5.8), { align: 'center', color: INKS.amber, weight: 700, maxW: F.len(40) });
@@ -112,8 +112,8 @@ registerFixture('kinplot', { paint: paintKin, live: () => true, tapZones: f => z
 export function clockFixture(id, at, { title = 'Clock reaction', mixes = [0], table = true, w = 120, h = 52 } = {}) {
   return {
     id, kind: 'clockrun', label: title, at: { ...at }, size: { w, h }, runLabel: 'Mix',
-    dials: { mix: cellDial('Mixture', mixes.map((_, i) => `Mix ${i + 1}`)) },
-    props: { title, mixes: mixes.slice(), table, done: {}, runs: 0, hidden: ['mix'], hideLabel: true, runRect: { x0: 18.5, x1: 29.5, y0: h - 6.4, y1: h - 1.6 } }
+    dials: mixes.length < 2 ? {} : { mix: cellDial('Mixture', mixes.map((_, i) => `Mix ${i + 1}`)) },
+    props: { title, mixes: mixes.slice(), table, done: {}, runs: 0, hidden: mixes.length < 2 ? [] : ['mix'], hideLabel: true, runRect: { x0: 18.5, x1: 29.5, y0: h - 6.4, y1: h - 1.6 } }
   };
 }
 
@@ -178,7 +178,7 @@ function paintPh(ctx, f, state, b) {
   if (!p.known) {
     if (b.bodies) paintWindow(ctx, F, PH_WIN);
     else { paintWindow(ctx, F, PH_WIN, { color: WATER, alpha: 0.4, level: 0.8 }); paintCrowd(ctx, F, PH_WIN, Array.from({ length: Math.max(1, 13 - 2 * r.pH) }, () => ({ color: INK['H3O+'], r: 1.1, y0: 0.22, v: 4 })), b.clock); }
-    paintKey(ctx, F, [{ color: INK['H3O+'], label: '$\\ce{H3O+}$' }], 17, 48.6, 18);
+    paintKey(ctx, F, [{ color: INK['H3O+'], f: 'H3O+', label: '$\\ce{H3O+}$' }], 17, 48.6, 18, b);
     say(ctx, r.done ? `$k_{\\text{obs}} = ${sciK(r.k)}\\text{ s}^{-1}$` : 'Not measured yet', F.x(24), F.y(H - 10), F.size(2.3, 5.8), { align: 'center', color: r.done ? INKS.amber : INKS.text, weight: 700, maxW: F.len(44) });
   }
   const pts = p.phs.map((v, i) => ({ i, x: v, y: Math.log10(kSeen(p.rates, v)) })).filter(q => p.seen.includes(q.i));

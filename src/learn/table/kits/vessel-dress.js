@@ -10,6 +10,7 @@
  *     w, d, h,             its width, depth and height in table units (d defaults to w)
  *     shape,               'beaker' | 'flask' | 'round' | 'tube' | 'jar' | 'tank'
  *     real,                true: heavy polished laboratory glass (`vessel3d.js`), the optional olympiad benches' look
+ *     fit,                 a share of the usual molecule size (0.5: half), for a glass that must hold a bed of solid with room above it
  *     contents, before, play, sig, liquid, sealed, solvent   as `vessel3d.js` `set` reads them
  *     pours, solventVia    what is poured in and from what (`pour-show.js`): the jar on a seat, or a container set down for it
  *   }]
@@ -31,7 +32,7 @@ function sharedUnit(list, s) {
     const inner = Math.min(sp.w, sp.d ?? sp.w, sp.h) * s;
     let maxR = 1;
     for (const e of [...(sp.contents || []), ...(sp.before || [])]) for (const p of particlesOf({ ...e, n: 1 })) maxR = Math.max(maxR, molecule(p.key).radius);
-    u = Math.min(u, inner * 0.11, (0.46 * inner) / (2 * maxR));
+    u = Math.min(u, (sp.fit ?? 1) * Math.min(inner * 0.11, (0.46 * inner) / (2 * maxR)));
   }
   return Number.isFinite(u) ? u : null;
 }

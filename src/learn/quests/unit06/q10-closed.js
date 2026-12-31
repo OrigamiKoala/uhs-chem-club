@@ -390,11 +390,11 @@ export const STAGES = [
     widget,
     table: {
       ...matterTable({
-        pieces: [stmt('rhombic', 'Rhombic solid', { x: 22, y: 71 }), stmt('monoclinic', 'Monoclinic solid', { x: 59, y: 71 }), stmt('liquid', 'Liquid', { x: 22, y: 83 })],
-        fixtures: [pressCellFixture('cell', { x: 74, y: 34 }, { sys: 'sulfur' })],
-        zones: { slots: [{ id: 'most', label: 'Densest', at: { x: 104, y: 73 }, size: { w: 34, h: 9 } }, { id: 'least', label: 'Least dense', at: { x: 104, y: 88 }, size: { w: 34, h: 9 } }] }
+        pieces: [stmt('rhombic', 'Rhombic solid', { x: 19, y: 69.5 }), stmt('monoclinic', 'Monoclinic solid', { x: 54, y: 69.5 }), stmt('liquid', 'Liquid', { x: 89, y: 69.5 })],
+        fixtures: [pressCellFixture('cell', { x: 74, y: 32 }, { sys: 'sulfur' })],
+        zones: { slots: [{ id: 'most', label: 'Densest', at: { x: 126, y: 68.2 }, size: { w: 34, h: 7 } }, { id: 'least', label: 'Least dense', at: { x: 126, y: 80.4 }, size: { w: 34, h: 7 } }] }
       }),
-      bounds: { w: 148, h: 97 }, recorder: { at: { x: 4, y: 94.5 }, size: { w: 5, h: 3.4 } }
+      bounds: { w: 148, h: 87.5 }, recorder: { at: { x: 19, y: 80 }, size: { w: 5, h: 3.4 } }
     },
     hints: [
       'Hold one temperature and step up through all four pressures.',

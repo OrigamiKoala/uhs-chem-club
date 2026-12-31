@@ -157,6 +157,8 @@ export const ROOMS = [
 
 /** The buoy gas house on the mole head: solid masonry from the sea bed to its floor. */
 const GAS_HOUSE = ROOMS.find(r => r.shell === 'gasHouse');
+/** How high the gas house's ridge stands above its eaves. */
+export const GAS_RISE = 3.1;
 
 const FACE = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
 
@@ -553,6 +555,12 @@ export function makeHarbourPlan() {
     return out;
   }
 
+  /** The air under the gas house's slates, for the snow (`skin.js` `setShelter`): its lid slopes with them, 5 cm under. */
+  const gasLoft = (() => {
+    const g = GAS_HOUSE, r = g.rect, out = (r.maxZ - r.minZ) / 2 + 0.3;
+    return { min: [r.minX, g.floor, r.minZ], max: [r.maxX, g.floor + g.top + GAS_RISE - 0.05, r.maxZ], pitch: GAS_RISE / out };
+  })();
+
   /** Cover-mask boxes (`lib/cover.js`) for every roofed volume. */
   function coverSpec() {
     const boxes = roofedVols.map(v => {
@@ -566,9 +574,14 @@ export function makeHarbourPlan() {
         sky: v.sky ?? 0.25
       };
     });
-    // The gas house is open to its rafters: two boxes step up under the slates, so its gable walls stand in the room's own light.
+    // The gas house is open to its rafters: seven boxes step up under the slates, each corner just through them, so its gables and rafters stand in
+    // the room's own light, and the slates outside (the mask is read 0.6 m in front of a surface) stay in the sun.
     const g = GAS_HOUSE, r = g.rect, cz = (r.minZ + r.maxZ) / 2, eave = g.floor + g.top;
-    for (const [y, half] of [[1.0, 4.9], [2.1, 2.4]]) boxes.push({ id: `${g.id}-loft-${half}`, min: [r.minX, eave, cz - half], max: [r.maxX, eave + y, cz + half], sky: g.sky });
+    const span = (r.maxZ - r.minZ) / 2 + 0.3, through = 0.28, steps = 7;
+    for (let k = 1; k <= steps; k++) {
+      const y = 0.3 + ((GAS_RISE - 0.2) * k) / steps, half = Math.max(0.35, span * (1 - (y - through) / GAS_RISE));
+      boxes.push({ id: `${g.id}-loft-${k}`, loft: true, min: [r.minX, eave, cz - half], max: [r.maxX, eave + y, cz + half], sky: g.sky });
+    }
     return { boxes, openings: [] };
   }
 
@@ -588,7 +601,7 @@ export function makeHarbourPlan() {
   return {
     ...work,
     groundVols, deckVols, roofedVols, rooms: ROOMS, hulls: HULLS, outlines,
-    height, landHeight, surfaceHeight, isOpenWater, mapGround, hullAt, seaIce, holes, coverSpec, railSegments, extraColliders,
+    height, landHeight, surfaceHeight, isOpenWater, mapGround, hullAt, seaIce, holes, coverSpec, gasLoft, railSegments, extraColliders,
     PAD_TOP, PAD_R, LEVEL: WATER
   };
 }

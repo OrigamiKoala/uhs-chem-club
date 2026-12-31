@@ -24,7 +24,6 @@
 
 import { WORLDS } from './curriculum.js';
 import { worldProblems as everyProblem } from './bank.js';
-import { isQuestComplete } from './progress.js';
 
 export const RUN_LENGTH = 10;
 export const DAILY_LENGTH = 5;
@@ -67,12 +66,16 @@ export function drillWorlds() {
   return WORLDS.filter(w => w.status === 'live');
 }
 
+/** Whether a bench is finished. `progress.js` hands its own answer in, so that this file stays free of the session (checks read it in Node). */
+let benchDone = () => false;
+export const readBenchDone = fn => { benchDone = fn; };
+
 /**
  * A world's questions, without the past-AP ones whose optional bench has not been finished: an AP student who leaves those benches alone is
  * neither asked them nor held back from mastery by them.
  */
 function worldProblems(world) {
-  const open = new Set(world.quests.filter(q => isQuestComplete(q)).map(q => q.id));
+  const open = new Set(world.quests.filter(q => benchDone(q)).map(q => q.id));
   return everyProblem(world).filter(p => !p.beyondAp || open.has(p.quest));
 }
 

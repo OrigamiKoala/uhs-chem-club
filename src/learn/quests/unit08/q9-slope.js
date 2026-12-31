@@ -18,7 +18,6 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { stmt } from '../../table/kits/heat.js';
 import { pansTable } from '../../table/kits/pans.js';
-import { clipFixture } from '../../table/kits/pans-clips.js';
 import { gvesselFixture, bulbsFixture, kilnFixture, lineplotFixture } from '../../table/kits/pans-slope.js';
 import { NOX, DG0, DG_ASK, K_ASK, LNK_PTS, T_LIME } from '../../engine/eqdata-slope.js';
 import { choiceShape, picked, near, CHOICE_BOUNDS, CHOICE_AT, TYPED_BOUNDS, TYPED_AT } from '../bench-shapes.js';
@@ -75,8 +74,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: guess.pieces, zones: guess.zones,
-      fixtures: [clipFixture('vessel', { x: 74, y: 36 }, 'react', { title: 'Another reaction starting', kf: 0.06, kr: 0.05, seed: 12, span: 40, w: 92, h: 38 })]
+      fixtures: [gvesselFixture('vessel', CHOICE_AT, { title: 'Sealed vessel', start: true })]
     }, CHOICE_BOUNDS),
+    // The vessel before any of it reacts: watching it run here would answer the prediction.
+    leadIn: true,
     hints: [
       'Look at how the vessel starts and at how it ends.',
       'Compare how far the mixture is from equilibrium at the start with how far it is later.',
@@ -93,7 +94,7 @@ export const STAGES = [
     title: 'Which Way From Here',
     briefing: {
       speaker: SPEAKER,
-      body: 'The gauge reads $\\Delta G$ for five mixtures at 298 K, from the least $\\ce{NO2}$ to the most. The three vessels below are at the same temperature.'
+      body: 'The gauge reads $\\Delta G$ for five mixtures at 298 K, from the least $\\ce{NO2}$ to the most. The three vessels to sort are at the same temperature.'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -102,16 +103,16 @@ export const STAGES = [
     },
     widget,
     table: pansTable({
-      pieces: [stmt('hi', '$Q = 3.0$', { x: 22, y: 71 }), stmt('lo', '$Q = 0.020$', { x: 59, y: 71 }), stmt('eq', '$Q = 0.144$', { x: 96, y: 71 })],
-      fixtures: [gvesselFixture('gauge', { x: 74, y: 34 })],
+      pieces: [stmt('hi', '$Q = 3.0$', { x: 22, y: 69 }), stmt('lo', '$Q = 0.020$', { x: 59, y: 69 }), stmt('eq', '$Q = 0.144$', { x: 96, y: 69 })],
+      fixtures: [gvesselFixture('gauge', { x: 74, y: 32 })],
       zones: {
         slots: [
-          { id: 'fwd', label: 'Makes more $\\ce{NO2}$', at: { x: 26, y: 85 }, size: { w: 40, h: 9 } },
-          { id: 'rest', label: 'No change overall', at: { x: 74, y: 85 }, size: { w: 40, h: 9 } },
-          { id: 'rev', label: 'Makes more $\\ce{N2O4}$', at: { x: 122, y: 85 }, size: { w: 40, h: 9 } }
+          { id: 'fwd', label: 'Makes more $\\ce{NO2}$', at: { x: 26, y: 80 }, size: { w: 40, h: 9 } },
+          { id: 'rest', label: 'No change overall', at: { x: 74, y: 80 }, size: { w: 40, h: 9 } },
+          { id: 'rev', label: 'Makes more $\\ce{N2O4}$', at: { x: 122, y: 80 }, size: { w: 40, h: 9 } }
         ]
       }
-    }, { w: 148, h: 96, recorder: { at: { x: 4, y: 93.6 }, size: { w: 5, h: 3.4 } } }),
+    }, { w: 148, h: 88.4, recorder: { at: { x: 140, y: 69.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Step through the five mixtures and write down $Q$ and $\\Delta G$ for each.',
       'Compare the mixtures with a negative $\\Delta G$, the one at zero and those with a positive $\\Delta G$.',

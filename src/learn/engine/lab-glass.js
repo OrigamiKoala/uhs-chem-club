@@ -11,7 +11,7 @@
  * The liquid takes the same reflections and climbs the wall in a meniscus. Volume marks are fired white enamel, with no lettering.
  */
 
-import { float, vec3, vec4, positionViewDirection, normalView, dot, clamp, mix, reflect, smoothstep, cameraViewMatrix, normalize, faceDirection } from 'three/tsl';
+import { float, vec3, vec4, positionViewDirection, normalViewGeometry, dot, clamp, mix, reflect, smoothstep, cameraViewMatrix, normalize, faceDirection } from 'three/tsl';
 import { addPatch } from '../../three/gpu/patch.js';
 
 /** What the glass mirrors: a tall lamp panel high on the left, a wide dim one behind the player, and a dark room. World-space direction in. */
@@ -23,7 +23,7 @@ function panels(r) {
 }
 
 const lookOf = () => {
-  const V = positionViewDirection; const n = normalView.mul(faceDirection).toVar('lgN');
+  const V = positionViewDirection; const n = normalViewGeometry.mul(faceDirection).toVar('lgN');
   const facing = clamp(dot(V, n).abs(), 0, 1).toVar('lgF');
   const F = float(0.04).add(float(0.96).mul(facing.oneMinus().pow(5))).toVar('lgR');
   const toWorld = d => normalize(vec3(dot(cameraViewMatrix[0].xyz, d), dot(cameraViewMatrix[1].xyz, d), dot(cameraViewMatrix[2].xyz, d)));

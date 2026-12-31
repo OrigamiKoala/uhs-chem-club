@@ -25,15 +25,17 @@ const WIN = { x: 5, y: 15, w: 36, h: 34 };
 const signed = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(1)}`;
 const gasDress = (key, tempC, counts) => ({ key, shape: 'round', real: true, x: WIN.x + WIN.w / 2, y: WIN.y + WIN.h / 2 + 5, w: 32, d: 32, h: 33, sealed: true, sig: key, tempC, contents: counts.filter(([, n]) => n > 0).map(([f, n]) => ({ f, phase: 'g', n })), solvent: false });
 const crowdOf = (a, b) => [...Array(a).fill({ color: N2O4, r: 1.6, v: 7 }), ...Array(b).fill({ color: NO2, r: 1.2, v: 9 })];
-const gasKey = (ctx, F) => paintKey(ctx, F, [{ color: N2O4, label: '$\\ce{N2O4}$' }, { color: NO2, label: '$\\ce{NO2}$' }], 8, 53.6, 34);
+const gasKey = (ctx, F, b) => paintKey(ctx, F, [{ color: N2O4, f: 'N2O4', label: '$\\ce{N2O4}$' }, { color: NO2, f: 'NO2', label: '$\\ce{NO2}$' }], 8, 53.6, 34, b);
 
 /* ------------------------------------------------------------------ gvessel */
 
-export function gvesselFixture(id, at, { title = 'Free energy gauge', ask = false, w = 120, h = 64 } = {}) {
-  return { id, kind: 'gvessel', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: ask ? {} : { mix: cellDial('Mixture', MIXES.map((_, i) => `Mix ${i + 1}`)) }, props: { title, ask, hidden: ask ? [] : ['mix'], hideLabel: true } };
+/** `start`: the vessel as it is filled, before anything has reacted, with no gauge (a prediction stage's look at what it asks about). */
+export function gvesselFixture(id, at, { title = 'Free energy gauge', ask = false, start = false, w = 120, h = 64 } = {}) {
+  return { id, kind: 'gvessel', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: ask || start ? {} : { mix: cellDial('Mixture', MIXES.map((_, i) => `Mix ${i + 1}`)) }, props: { title, ask, start, hidden: ask || start ? [] : ['mix'], hideLabel: true } };
 }
-const mixRows = f => (f.props.ask ? [] : [{ dial: 'mix', labels: MIXES.map((_, i) => `Mix ${i + 1}`), x0: 46, x1: 117, y: 2, h: 6.6, gap: 1 }]);
-export const mixNow = f => (f.props.ask ? ASK_MIX : MIXES[dialAt(f, 'mix') - 1]);
+const mixRows = f => (f.props.ask || f.props.start ? [] : [{ dial: 'mix', labels: MIXES.map((_, i) => `Mix ${i + 1}`), x0: 46, x1: 117, y: 2, h: 6.6, gap: 1 }]);
+const START_MIX = Object.freeze({ a: 1, b: 0, Q: 0 });
+export const mixNow = f => (f.props.start ? START_MIX : f.props.ask ? ASK_MIX : MIXES[dialAt(f, 'mix') - 1]);
 /** Twelve molecules to an atmosphere, so both crowds are to one scale. */
 const mixCounts = m => [Math.round(m.a * 12), Math.max(m.b > 0.02 ? 1 : 0, Math.round(m.b * 12))];
 const qText = Q => (Q < 0.1 ? Q.toPrecision(2) : Q.toPrecision(2));
@@ -42,8 +44,15 @@ function paintG(ctx, f, state, b) {
   const F = frameOf(b); const m = mixNow(f); const W = f.size.w; const g = dGat(m.Q); const ask = f.props.ask;
   paintCells(ctx, F, f, mixRows(f));
   if (!b.bodies) { paintWindow(ctx, F, WIN); paintCrowd(ctx, F, WIN, crowdOf(...mixCounts(m)), b.clock); }
-  gasKey(ctx, F);
+  gasKey(ctx, F, b);
   say(ctx, '$298$ K', F.x(23), F.y(59.4), F.size(2.2, 5.4), { align: 'center', color: INKS.text, weight: 700 });
+  if (f.props.start) {
+    const line = (t, y, color, u) => say(ctx, t, F.x(82), F.y(y), F.size(u, 6), { align: 'center', color, weight: 700, maxW: F.len(70) });
+    line('$\\ce{N2O4(g) <=> 2 NO2(g)}$', 17, INKS.text, 3);
+    line('Start: 1.00 atm of $\\ce{N2O4}$ only', 33, INKS.amber, 2.8);
+    line('It runs until nothing more changes', 47, INKS.dust, 2.5);
+    return;
+  }
   const y0 = ask ? 10 : 16;
   const col = (name, v, x, color = INKS.text) => { say(ctx, name, F.x(x), F.y(y0), F.size(2.2, 5.4), { align: 'center', color: INKS.dust, weight: 700 }); say(ctx, v, F.x(x), F.y(y0 + 6), F.size(2.9, 6.6), { align: 'center', color, weight: 700 }); };
   col('$P_{\\ce{N2O4}}$, atm', m.a.toFixed(2), 58); col('$P_{\\ce{NO2}}$, atm', m.b < 0.05 ? m.b.toFixed(3) : m.b.toFixed(2), 82);
@@ -76,7 +85,7 @@ function paintBulbs(ctx, f, state, b) {
   paintCells(ctx, F, f, bulbRows());
   // Warmer gas is browner: more of it is NO2.
   if (!b.bodies) { paintWindow(ctx, F, WIN, { color: '#7a3414', alpha: 0.08 + 0.55 * HALF(r) }); paintCrowd(ctx, F, WIN, crowdOf(...bulbCounts(r)), b.clock); }
-  gasKey(ctx, F);
+  gasKey(ctx, F, b);
   say(ctx, `Settled at ${r.T} K`, F.x(23), F.y(59.4), F.size(2.2, 5.4), { align: 'center', color: INKS.text, weight: 700 });
   const cols = [52, 72, 90, 109]; const head = ['$T$, K', '$P_{\\ce{N2O4}}$', '$P_{\\ce{NO2}}$', '$K$'];
   head.forEach((t, i) => say(ctx, t, F.x(cols[i]), F.y(16), F.size(2.2, 5.4), { align: 'center', color: INKS.dust, weight: 700 }));
@@ -108,11 +117,11 @@ function paintKiln(ctx, f, state, b) {
   line(`$\\Delta H^\\circ = +${(LIME.dH / 1000).toFixed(1)}\\,\\frac{\\text{kJ}}{\\text{mol}}$`, 31, INKS.amber);
   line(`$\\Delta S^\\circ = +${LIME.dS.toFixed(1)}\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$`, 45, INKS.amber);
 }
-registerFixture('kiln', { paint: paintKiln, live: () => true, dress3d: vesselDress(() => [{ key: 'tube', shape: 'jar', real: true, x: KWIN.x + KWIN.w / 2, y: KWIN.y + KWIN.h / 2 + 5, w: 25, d: 25, h: 24, sealed: true, sig: 'kiln', tempC: 850, contents: [{ f: 'CaCO3', phase: 's', n: 4 }, { f: 'CaO', phase: 's', n: 2 }, { f: 'CO2', phase: 'g', n: 5 }], solvent: false }]) });
+registerFixture('kiln', { paint: paintKiln, live: () => true, dress3d: vesselDress(() => [{ key: 'tube', shape: 'jar', real: true, x: KWIN.x + KWIN.w / 2, y: KWIN.y + KWIN.h / 2 + 5, w: 25, d: 25, h: 24, sealed: true, fit: 0.5, sig: 'kiln', tempC: 850, contents: [{ f: 'CaCO3', phase: 's', n: 10 }, { f: 'CaO', phase: 's', n: 6 }, { f: 'CO2', phase: 'g', n: 6 }], solvent: false }]) });
 
 const T = (title, text) => ({ title, text, dials: false });
 addTourText({
-  'pans:gvessel': T('Free energy gauge', f => (f.props?.ask ? 'Two gases and their pressures. The gauge is left for you to work out.' : 'Tap a mixture to read its pressures and $Q$. The bar shows its $\\Delta G$.')),
+  'pans:gvessel': T('Free energy gauge', f => (f.props?.start ? 'A sealed vessel as it is filled, before any of the gas has reacted.' : f.props?.ask ? 'Two gases and their pressures. The gauge is left for you to work out.' : 'Tap a mixture to read its pressures and $Q$. The bar shows its $\\Delta G$.')),
   'pans:bulbs': T('Four sealed bulbs', 'Tap a temperature to look inside that bulb. The table lists its settled pressures.'),
   'pans:kiln': T('Lime kiln', 'A closed tube of calcium carbonate, with its standard enthalpy and entropy changes.'),
   'pans:lineplot': T('Straight-line graph', f => (f.props?.mode === 'slope' ? 'Tap two points, one in each row. The triangle shows the rise and the run.' : f.props?.mode === 'intercept' ? 'Tap the second view to carry the line back to where $\\frac{1}{T}$ is zero.' : 'Each line is one reaction. Compare how they lean.'))
