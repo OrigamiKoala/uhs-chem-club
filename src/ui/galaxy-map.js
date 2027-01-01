@@ -178,13 +178,14 @@ export function layoutSystems(list, seed = null) {
   const rng = seed == null ? Math.random : mulberry32(hashString(String(seed)));
   let bestOut = null;
   let bestScore = -Infinity;
-  // Re-roll the random layout until the worlds are apart AND every label fits without overlap.
+  // Re-roll the random layout until the worlds are apart AND every label fits beside its planet. A roll that
+  // never gets there is still safe: `placeLabels` finds each label its own space when the chart is drawn.
   for (let attempt = 0; attempt < 600; attempt++) {
     const starSystems = buildStarSystems(SYSTEM_COUNTS.length, rng);
     // Spread worlds across the 6 star systems at random angles around each host star.
     const slots = [];
     SYSTEM_COUNTS.forEach((cnt, sysIdx) => {
-      const radii = cnt === 2 ? [40, 70] : [34, 60, 86];
+      const radii = cnt === 2 ? [44, 70] : [44, 66, 86];
       const baseAng = rng() * Math.PI * 2;
       for (let slot = 0; slot < cnt; slot++) {
         slots.push({
@@ -223,7 +224,7 @@ export function layoutSystems(list, seed = null) {
         minD = Math.min(minD, Math.hypot(out[i].x - out[j].x, out[i].y - out[j].y));
       }
     }
-    if (minD < 62) {
+    if (minD < 62 || out.some(underFurniture) || starSystems.some(y => underFurniture({ x: y.baseX, y: y.baseY }))) {
       if (bestOut === null || minD - 1000 > bestScore) { bestScore = minD - 1000; bestOut = out; }
       continue;
     }
@@ -248,10 +249,29 @@ const LABEL_REF_K = 0.45;
 const LABEL_REF_PLANET = 8;   // planetPx at about that scale
 const LABEL_PAD = 2;
 
-function labelWidthPx(node, showName = true) {
+const LABEL_PLACE_CHAR = 6.3; // 9px Quantico, per character
+/** What the chart's own furniture covers, in screen px from its corner: zoom keys (top left), compass (top right). */
+const KEYS_PX = { w: 130, h: 64 };
+const COMPASS_PX = { w: 70, h: 80 };
+
+function labelWidthPx(node, showName = true, showPlace = false) {
   const nameW = showName && node.name ? node.name.length * LABEL_NAME_CHAR : 0;
   const codeW = node.code ? String(node.code).length * LABEL_CODE_CHAR : 0;
-  return Math.max(nameW, codeW, 20);
+  const placeW = showPlace && node.place ? node.place.length * LABEL_PLACE_CHAR : 0;
+  return Math.max(nameW, codeW, placeW, 20);
+}
+
+/** True when a planet or star at this chart position would sit under the zoom keys or the compass. */
+function underFurniture({ x, y }) {
+  const k = LABEL_REF_K;
+  const r = LABEL_REF_PLANET + 3;
+  return (x < (100 + r) / k && y < (48 + r) / k) ||
+    (x > GALAXY_W - (58 + r) / k && y < (62 + r) / k);
+}
+
+/** Each host star's system, once. */
+function hostStars(nodes) {
+  return [...new Map(nodes.filter(n => n.system).map(n => [n.system.id, n.system])).values()];
 }
 
 /** Vertical offset of the label's text block for a side (1 right, -1 left, 0 below, 2 above). */
@@ -283,14 +303,10 @@ export function solveLabelSides(nodes, k = LABEL_REF_K) {
   const pad = LABEL_PAD / k;
   // Places the chart's own furniture sits: zoom keys (top left), compass (top right).
   const furniture = [
-    { x0: 0, y0: 0, x1: 130 / k, y1: 64 / k },
-    { x0: GALAXY_W - 70 / k, y0: 0, x1: GALAXY_W, y1: 80 / k }
+    { x0: 0, y0: 0, x1: KEYS_PX.w / k, y1: KEYS_PX.h / k },
+    { x0: GALAXY_W - COMPASS_PX.w / k, y0: 0, x1: GALAXY_W, y1: COMPASS_PX.h / k }
   ];
-  const stars = [];
-  const seen = new Set();
-  for (const n of nodes) {
-    if (n.system && !seen.has(n.system.id)) { seen.add(n.system.id); stars.push(starPos(n.system)); }
-  }
+  const stars = hostStars(nodes).map(sys => starPos(sys));
   const rectCircle = (b, cx, cy, cr) => {
     const qx = Math.max(b.x0, Math.min(cx, b.x1));
     const qy = Math.max(b.y0, Math.min(cy, b.y1));
@@ -461,34 +477,227 @@ export function planetPx(view, w, h) {
   return Math.max(5, Math.min(90, 7.5 * Math.pow(rel, 0.85) + 1.5));
 }
 
+/** How far a planet reaches from its centre: two of them wear a ring wider than the disc. */
+function planetReach(node, r) {
+  return r * (node.id === 'unit14' ? 1.7 : node.id === 'erebus' ? 1.9 : 1);
+}
+
+/** Whether names are printed on every world at this zoom, or only on the picked one. */
+function namesShown(view, w, h) {
+  return w >= 480 || view.k / fitScale(w, h) >= 1.5;
+}
+
+const starRadius = planetR => Math.max(4.5, planetR * 0.58);
+
+const rectsMeet = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+
+function rectMeetsCircle(b, c) {
+  const qx = Math.max(b.x0, Math.min(c.x, b.x1));
+  const qy = Math.max(b.y0, Math.min(c.y, b.y1));
+  return Math.hypot(qx - c.x, qy - c.y) < c.r;
+}
+
+function segMeetsCircle(s, c) {
+  const dx = s.x1 - s.x0;
+  const dy = s.y1 - s.y0;
+  const f = Math.max(0, Math.min(1, ((c.x - s.x0) * dx + (c.y - s.y0) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(s.x0 + dx * f - c.x, s.y0 + dy * f - c.y) < c.r;
+}
+
+/** Does the segment cross the rectangle? (Clip it against each pair of edges in turn.) */
+function segMeetsRect(s, b) {
+  let t0 = 0;
+  let t1 = 1;
+  for (const [from, d, lo, hi] of [[s.x0, s.x1 - s.x0, b.x0, b.x1], [s.y0, s.y1 - s.y0, b.y0, b.y1]]) {
+    if (Math.abs(d) < 1e-9) { if (from < lo || from > hi) return false; continue; }
+    const a = (lo - from) / d;
+    const c = (hi - from) / d;
+    t0 = Math.max(t0, Math.min(a, c));
+    t1 = Math.min(t1, Math.max(a, c));
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
+/** Two placed labels are in each other's way: text on text, or one's leader line through the other's text. */
+function labelsMeet(a, b) {
+  return rectsMeet(a, b) ||
+    Boolean(a.leader && segMeetsRect(a.leader, b)) ||
+    Boolean(b.leader && segMeetsRect(b.leader, a));
+}
+
+/** Every spot one label could go, px from its planet's centre: against the planet first, then out on a leader line. */
+function labelSpots(r, reach, lw, lh) {
+  const spots = [
+    { key: 1, align: 'left', x: reach + LABEL_GAP, y: -lh / 2, cost: 3 },
+    { key: -1, align: 'right', x: -reach - LABEL_GAP - lw, y: -lh / 2, cost: 3 },
+    { key: 0, align: 'center', x: -lw / 2, y: r + 5, cost: 3 },
+    { key: 2, align: 'center', x: -lw / 2, y: -r - 5 - lh, cost: 3 }
+  ];
+  const c = (reach + 6) * 0.72;
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    spots.push({
+      key: `c${sx}${sy}`, align: sx > 0 ? 'left' : 'right', cost: 5,
+      x: sx > 0 ? c : -c - lw, y: sy > 0 ? c : -c - lh
+    });
+  }
+  for (const out of [22, 40, 62, 88, 118, 152, 190]) {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const ux = Math.cos(a);
+      const uy = Math.sin(a);
+      const ex = ux * (reach + out);
+      const ey = uy * (reach + out);
+      const align = ux > 0.3 ? 'left' : ux < -0.3 ? 'right' : 'center';
+      spots.push({
+        key: `o${out}-${i}`, align, cost: 10 + out * 0.15,
+        x: align === 'left' ? ex + 4 : align === 'right' ? ex - 4 - lw : ex - lw / 2,
+        y: align !== 'center' ? ey - lh / 2 : uy > 0 ? ey + 3 : ey - 3 - lh,
+        leader: { x0: ux * (reach + 3), y0: uy * (reach + 3), x1: ex, y1: ey }
+      });
+    }
+  }
+  return spots;
+}
+
+/**
+ * Where every label goes at this zoom, so that nothing printed on the chart covers anything else: no label on
+ * another label, a planet, a star, the zoom keys or the compass, and none off the chart. Worked out for the
+ * size the chart is really drawn at, on every zoom, so it holds whatever the random layout came out as. A label
+ * with no free space against its planet stands further off, joined to it by a leader line; spots that a lane
+ * runs through are avoided where there is another.
+ *
+ * Boxes are in px from the chart's origin (world x × view.k), so panning never moves a label.
+ *
+ * @param {{selectedId?:string|null, hoverId?:string|null}} [picked]
+ * @returns {Map<string, {x0:number,y0:number,x1:number,y1:number, align:string, named:boolean, placed:boolean, leader?:object}>}
+ */
+export function placeLabels(nodes, view, w, h, { selectedId = null, hoverId = null } = {}) {
+  const cacheKey = [view.k, w, h, selectedId, hoverId].join('|');
+  const last = labelCache.get(nodes);
+  if (last?.cacheKey === cacheKey) return last.labels;
+
+  const k = view.k;
+  const fit = fitScale(w, h);
+  const r = planetPx(view, w, h);
+  const allNamed = namesShown(view, w, h);
+  const isPicked = n => n.id === selectedId || n.id === hoverId;
+
+  // The glass shows more than the chart on its long side: that margin is free for labels too.
+  const halfW = Math.max(GALAXY_W / 2, w / (2 * Math.min(k, fit))) * k;
+  const halfH = Math.max(GALAXY_H / 2, h / (2 * Math.min(k, fit))) * k;
+  const edge = {
+    x0: (GALAXY_W / 2) * k - halfW, x1: (GALAXY_W / 2) * k + halfW,
+    y0: (GALAXY_H / 2) * k - halfH, y1: (GALAXY_H / 2) * k + halfH
+  };
+  const furniture = [
+    { x0: edge.x0, y0: edge.y0, x1: edge.x0 + KEYS_PX.w, y1: edge.y0 + KEYS_PX.h },
+    { x0: edge.x1 - COMPASS_PX.w, y0: edge.y0, x1: edge.x1, y1: edge.y0 + COMPASS_PX.h }
+  ];
+  const planets = nodes.map(n => {
+    const p = planetPos(n);
+    return { id: n.id, x: p.x * k, y: p.y * k, r: planetReach(n, r) + 3 };
+  });
+  const stars = hostStars(nodes).map(sys => {
+    const p = starPos(sys);
+    return { x: p.x * k, y: p.y * k, r: starRadius(r) * (sys.starScale || 1) + 3 };
+  });
+  const lanePts = [];
+  for (const l of layoutLanes(nodes)) {
+    for (let i = 1; i < 32; i++) {
+      const f = i / 32;
+      const a = (1 - f) * (1 - f);
+      const b = 2 * (1 - f) * f;
+      lanePts.push({ lane: l.index, x: (a * l.ax + b * l.cx + f * f * l.bx) * k, y: (a * l.ay + b * l.cy + f * f * l.by) * k });
+    }
+  }
+
+  const items = [];
+  nodes.forEach((n, i) => {
+    if (!n.name && !n.code) return;
+    const named = Boolean(n.name) && (allNamed || isPicked(n));
+    const placed = named && Boolean(n.place) && r >= 11;
+    const lw = labelWidthPx(n, named, placed);
+    const lh = placed ? 38 : named ? 26 : 13;
+    const at = planets[i];
+    const before = last?.labels.get(n.id)?.key;
+    const spots = [];
+    for (const s of labelSpots(r, planetReach(n, r), lw, lh)) {
+      const box = {
+        key: s.key, align: s.align, named, placed, cost: s.cost,
+        x0: at.x + s.x - LABEL_PAD, y0: at.y + s.y - LABEL_PAD,
+        x1: at.x + s.x + lw + LABEL_PAD, y1: at.y + s.y + lh + LABEL_PAD
+      };
+      if (box.x0 < edge.x0 + 4 || box.y0 < edge.y0 + 4 || box.x1 > edge.x1 - 4 || box.y1 > edge.y1 - 4) continue;
+      if (furniture.some(f => rectsMeet(box, f))) continue;
+      if (planets.some(o => o !== at && rectMeetsCircle(box, o)) || stars.some(o => rectMeetsCircle(box, o))) continue;
+      if (s.leader) {
+        const g = s.leader;
+        box.leader = { x0: at.x + g.x0, y0: at.y + g.y0, x1: at.x + g.x1, y1: at.y + g.y1 };
+        if (planets.some(o => o !== at && segMeetsCircle(box.leader, o)) || stars.some(o => segMeetsCircle(box.leader, o))) continue;
+      }
+      // The layout's own choice, and where the label already stands, so zooming does not make labels jump about.
+      if (s.key === n.labelSide) box.cost -= 2;
+      if (s.key === before) box.cost -= 4;
+      const crossed = new Set();
+      for (const q of lanePts) if (q.x > box.x0 && q.x < box.x1 && q.y > box.y0 && q.y < box.y1) crossed.add(q.lane);
+      box.cost += crossed.size * 6;
+      spots.push(box);
+    }
+    if (!spots.length) return;
+    spots.sort((a, b) => a.cost - b.cost);
+    items.push({ n, spots, at: spots[0] });
+  });
+
+  // Each label in turn takes its cheapest spot given where the others stand, until none wants to move.
+  for (let sweep = 0; sweep < 16; sweep++) {
+    let moved = false;
+    for (const it of items) {
+      let best = null;
+      let bestCost = Infinity;
+      for (const s of it.spots) {
+        if (s.cost >= bestCost) break; // sorted: nothing after this can be cheaper
+        let cost = s.cost;
+        for (const o of items) if (o !== it && labelsMeet(s, o.at)) cost += 1000;
+        if (cost < bestCost) { best = s; bestCost = cost; }
+      }
+      if (best !== it.at) { it.at = best; moved = true; }
+    }
+    if (!moved) break;
+  }
+
+  // A chart with no space left for a label leaves it off rather than print it over another; the picked world keeps its own.
+  const labels = new Map();
+  const rank = it => (it.n.id === selectedId ? 0 : it.n.id === hoverId ? 1 : 2);
+  for (const it of items.sort((a, b) => rank(a) - rank(b))) {
+    if (![...labels.values()].some(o => labelsMeet(it.at, o))) labels.set(it.n.id, it.at);
+  }
+  labelCache.set(nodes, { cacheKey, labels });
+  return labels;
+}
+const labelCache = new WeakMap();
+
 /** The system under a screen point (planet circle or its label), else null. */
-export function hitSystem(systems, view, w, h, sx, sy, slop = 24, time = 0) {
+export function hitSystem(systems, view, w, h, sx, sy, slop = 24, time = 0, picked = {}) {
   let best = null;
   let bestD = Infinity;
   let bestLabel = null;
   let bestLabelD = Infinity;
   const pr = planetPx(view, w, h);
   const reach = Math.max(slop, pr * 1.8);
-  const showName = w >= 480 || view.k / fitScale(w, h) >= 1.5;
+  const labels = placeLabels(systems, view, w, h, picked);
+  const o = worldToScreen(view, w, h, 0, 0);
   for (const s of systems) {
     const pos = planetPos(s, time);
     const p = worldToScreen(view, w, h, pos.x, pos.y);
     const d = Math.hypot(p.x - sx, p.y - sy);
     if (d <= reach && d < bestD) { best = s; bestD = d; }
-    if (s.name || s.code) {
-      const side = s.labelSide === undefined ? 1 : s.labelSide;
-      const lw = Math.max(44, labelWidthPx(s, showName));
-      const box = labelBoxPx(side, pr, lw);
-      const pad = 6;
-      const x0 = p.x + box.x0 - pad;
-      const x1 = p.x + box.x1 + pad;
-      const lift = side === 2 && pr >= 11 && showName ? 12 : 0;
-      const y0 = p.y + box.y0 - lift - pad;
-      const y1 = p.y + box.y1 - lift + (pr >= 11 && showName ? 12 : 0) + pad;
-      if (sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1 && d < bestLabelD) {
-        bestLabel = s;
-        bestLabelD = d;
-      }
+    const box = labels.get(s.id);
+    const pad = 4;
+    if (box && sx >= o.x + box.x0 - pad && sx <= o.x + box.x1 + pad &&
+        sy >= o.y + box.y0 - pad && sy <= o.y + box.y1 + pad && d < bestLabelD) {
+      bestLabel = s;
+      bestLabelD = d;
     }
   }
   return best || bestLabel;
@@ -951,45 +1160,59 @@ function stateInk(state) {
 }
 
 /**
- * Draw one world (rotating planet + label) at its current orbital position.
+ * Draw one world's planet at its orbital position.
  * No orbit rings, pulsing rings, squares, or brackets around the planet.
  */
-function drawSystem(ctx, view, w, h, node, opts) {
-  const { time, animate, selected, hovered, showName, planetR } = opts;
+function drawSystem(ctx, view, w, h, node, { time, animate, planetR }) {
   const worldP = planetPos(node, animate ? time : 0);
   const p = worldToScreen(view, w, h, worldP.x, worldP.y);
-  if (p.x < -80 || p.y < -80 || p.x > w + 80 || p.y > h + 80) return;
-  const sealed = node.state === 'locked' || node.state === 'charted';
-
+  const out = planetR * 2 + 10;
+  if (p.x < -out || p.y < -out || p.x > w + out || p.y > h + out) return;
   ctx.save();
-  ctx.globalAlpha = sealed ? 0.62 : 1;
-  const spin = node.index * 0.9;
-  drawPlanet(ctx, p.x, p.y, planetR, node.id, spin);
+  ctx.globalAlpha = node.state === 'locked' || node.state === 'charted' ? 0.62 : 1;
+  drawPlanet(ctx, p.x, p.y, planetR, node.id, node.index * 0.9);
   ctx.restore();
+}
 
-  // Label: code always, name when there is room (or when picked).
-  const side = node.labelSide === undefined ? 1 : node.labelSide;
-  const beside = side === 1 || side === -1;
-  const lx = beside ? p.x + side * (planetR + LABEL_GAP) : p.x;
-  const showPlace = (showName || selected || hovered) && planetR >= 11;
-  // Above the planet, a third line would run into it: lift the whole block by a line.
-  const dy = labelDy(side, planetR) - (side === 2 && showPlace ? 12 : 0);
+/** One line of a label, with the chart's own dark cut round the letters so a lane never strikes through them. */
+function labelLine(ctx, text, x, y, font, color) {
+  ctx.font = font;
+  ctx.strokeStyle = COLORS.void;
+  ctx.lineWidth = 4;
+  ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+/** Draw one world's label in the box `placeLabels` gave it: code always, name when there is room (or when picked). */
+function drawLabel(ctx, view, w, h, node, box, { selected, hovered }) {
+  const o = worldToScreen(view, w, h, 0, 0);
+  const x0 = o.x + box.x0;
+  const x1 = o.x + box.x1;
+  const y0 = o.y + box.y0 + LABEL_PAD;
+  const g = box.leader;
+  const gone = (ax, ay, bx, by) => bx < 0 || by < 0 || ax > w || ay > h;
+  if (gone(x0, y0, x1, o.y + box.y1) &&
+      (!g || gone(o.x + Math.min(g.x0, g.x1), o.y + Math.min(g.y0, g.y1), o.x + Math.max(g.x0, g.x1), o.y + Math.max(g.y0, g.y1)))) return;
+  const sealed = node.state === 'locked' || node.state === 'charted';
   ctx.save();
-  ctx.globalAlpha = 1;
-  ctx.textAlign = beside ? (side > 0 ? 'left' : 'right') : 'center';
-  ctx.font = fontFor(10, '');
-  ctx.fillStyle = selected ? COLORS.amber : stateInk(node.state);
-  ctx.fillText(node.code, lx, p.y - 3 + dy);
-  if (showName || selected || hovered) {
-    ctx.font = fontFor(12, 'bold');
-    ctx.fillStyle = selected || hovered ? COLORS.amber : sealed ? COLORS.textDim : COLORS.text;
-    ctx.fillText(node.name.toUpperCase(), lx, p.y + 10 + dy);
-    if (showPlace) {
-      ctx.font = fontFor(9, '');
-      ctx.fillStyle = COLORS.textMuted;
-      ctx.fillText(node.place, lx, p.y + 22 + dy);
-    }
+  if (g) {
+    ctx.strokeStyle = selected || hovered ? COLORS.amber : COLORS.textMuted;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(o.x + g.x0, o.y + g.y0);
+    ctx.lineTo(o.x + g.x1, o.y + g.y1);
+    ctx.stroke();
   }
+  ctx.textAlign = box.align;
+  const x = box.align === 'left' ? x0 + LABEL_PAD : box.align === 'right' ? x1 - LABEL_PAD : (x0 + x1) / 2;
+  if (node.code) labelLine(ctx, node.code, x, y0 + 10, fontFor(10, ''), selected ? COLORS.amber : stateInk(node.state));
+  if (box.named) {
+    labelLine(ctx, node.name.toUpperCase(), x, y0 + 23, fontFor(12, 'bold'),
+      selected || hovered ? COLORS.amber : sealed ? COLORS.textDim : COLORS.text);
+  }
+  if (box.placed) labelLine(ctx, node.place, x, y0 + 35, fontFor(9, ''), COLORS.textMuted);
   ctx.restore();
 }
 
@@ -1065,7 +1288,6 @@ export function drawGalaxy(ctx, state) {
   drawBackdrop(ctx, view, w, h, time, animate);
 
   const planetR = planetPx(view, w, h);
-  const showName = w >= 480 || view.k / fitScale(w, h) >= 1.5;
 
   // Ordered road connecting worlds 01 -> 14, drawn behind stars, planets, and labels.
   if (lanes.length) {
@@ -1074,48 +1296,22 @@ export function drawGalaxy(ctx, state) {
   }
 
   // Draw each unique host star at its static position.
-  const seenStars = new Set();
-  const starR = Math.max(4.5, planetR * 0.58);
-  for (const n of nodes) {
-    if (!n.system || seenStars.has(n.system.id)) continue;
-    seenStars.add(n.system.id);
-    const sp = starPos(n.system, 0);
+  const starR = starRadius(planetR);
+  for (const sys of hostStars(nodes)) {
+    const sp = starPos(sys, 0);
     const scr = worldToScreen(view, w, h, sp.x, sp.y);
     if (scr.x < -120 || scr.y < -120 || scr.x > w + 120 || scr.y > h + 120) continue;
-    drawStar(ctx, scr.x, scr.y, starR * (n.system.starScale || 1), n.system.starKind);
-  }
-
-  // Always print world names at desktop/terminal widths (never drop a previously clicked world's name).
-  const crowded = new Set();
-  if (showName && view.k < LABEL_REF_K * 0.85) {
-    const taken = [];
-    ctx.font = fontFor(12, 'bold');
-    for (const { system } of nodes) {
-      if (!system) continue;
-      const at = starPos(system, 0);
-      const p = worldToScreen(view, w, h, at.x, at.y);
-      taken.push({ x0: p.x - 6, x1: p.x + 6, y0: p.y - 6, y1: p.y + 6 });
-    }
-    const rank = n => (n.id === selectedId ? 0 : n.id === hoverId ? 1 : 2);
-    for (const n of nodes.slice().sort((a, b) => rank(a) - rank(b))) {
-      if (!n.name) continue;
-      const at = planetPos(n, time);
-      const p = worldToScreen(view, w, h, at.x, at.y);
-      const box = labelBoxPx(n.labelSide === undefined ? 1 : n.labelSide, planetR, ctx.measureText(n.name.toUpperCase()).width);
-      const b = { x0: p.x + box.x0 - LABEL_PAD, x1: p.x + box.x1 + LABEL_PAD, y0: p.y + box.y0, y1: p.y + box.y1 };
-      if (taken.some(t => b.x0 < t.x1 && t.x0 < b.x1 && b.y0 < t.y1 && t.y0 < b.y1)) crowded.add(n.id); else taken.push(b);
-    }
+    drawStar(ctx, scr.x, scr.y, starR * (sys.starScale || 1), sys.starKind);
   }
 
   // Far systems first so a zoomed-in planet is never painted over by a neighbour.
   const order = nodes.slice().sort((a, b) => b.x + b.y * 0.1 - (a.x + a.y * 0.1));
-  for (const n of order) {
-    drawSystem(ctx, view, w, h, n, {
-      time, animate, planetR,
-      selected: n.id === selectedId,
-      hovered: n.id === hoverId && n.id !== selectedId,
-      showName: showName && !crowded.has(n.id)
-    });
+  for (const n of order) drawSystem(ctx, view, w, h, n, { time, animate, planetR });
+  // Labels last, each in a space of its own.
+  const labels = placeLabels(nodes, view, w, h, { selectedId, hoverId });
+  for (const n of nodes) {
+    const box = labels.get(n.id);
+    if (box) drawLabel(ctx, view, w, h, n, box, { selected: n.id === selectedId, hovered: n.id === hoverId && n.id !== selectedId });
   }
   drawCompass(ctx, w, h);
 
@@ -1380,7 +1576,7 @@ export function mountGalaxyMap(root, opts) {
         dirty = true;
       }
     } else if (e.pointerType === 'mouse') {
-      const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0);
+      const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0, { selectedId, hoverId });
       const id = hit ? hit.id : null;
       if (id !== hoverId) { hoverId = id; canvas.style.cursor = id ? 'pointer' : 'grab'; dirty = true; }
     }
@@ -1392,7 +1588,7 @@ export function mountGalaxyMap(root, opts) {
     if (pointers.size < 2) pinch = null;
     if (drag && pointers.size === 0) {
       if (!drag.moved) {
-        const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0);
+        const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0, { selectedId, hoverId });
         if (hit) select(hit.id);
       }
       drag = null;
@@ -1403,7 +1599,7 @@ export function mountGalaxyMap(root, opts) {
   canvas.addEventListener('pointerleave', () => { if (hoverId) { hoverId = null; dirty = true; } });
   canvas.addEventListener('dblclick', e => {
     const p = local(e);
-    const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0);
+    const hit = hitSystem(nodes, view, w, h, p.x, p.y, 24, 0, { selectedId, hoverId });
     if (hit) select(hit.id, { focus: true });
     else zoomAt(p.x, p.y, 1.8);
   });

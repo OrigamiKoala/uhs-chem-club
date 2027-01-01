@@ -191,18 +191,48 @@ export function mountPixelStarMap(root, { nodes: raw, currentId = null, onAction
     draw(performance.now());
   }
 
-  function label(n, color) {
-    const text = n.name;
-    const w = textWidth(text);
-    const x = Math.min(W - w - 2, Math.max(2, sx(n.x) - Math.floor(w / 2)));
-    let y = sy(n.y) + radius() + 4;
-    if (y + 6 > H) y = sy(n.y) - radius() - 9;
-    drawText(ctx, text, x, y, color);
+  /** The boxes the parked ship, the planets and the stars take up, which a name may not cover. */
+  function solids() {
+    const R = radius() + 1;
+    const boxes = nodes.map(n => ({ x0: sx(n.x) - R, x1: sx(n.x) + R + 1, y0: sy(n.y) - R, y1: sy(n.y) + R + 1 }));
+    for (const sys of new Set(nodes.map(n => n.system).filter(Boolean))) {
+      const x = sx(sys.baseX), y = sy(sys.baseY);
+      boxes.push({ x0: x - 3, x1: x + 4, y0: y - 3, y1: y + 4 });
+    }
+    if (!flight) {
+      const n = byId[shipId], img = shipHeading(0, -1);
+      const x = sx(n.x) + radius() + 5, y = sy(n.y) - radius() - 4;
+      boxes.push({ x0: x - img.width / 2, x1: x + img.width / 2, y0: y - img.height / 2, y1: y + img.height / 2 });
+    }
+    return boxes;
+  }
+
+  /** Print a world's name in the nearest space round its planet that covers nothing in `taken`, and take that space. */
+  function label(n, color, taken) {
+    const w = textWidth(n.name), R = radius(), cx = sx(n.x), cy = sy(n.y);
+    let best = null;
+    for (let out = 4; out <= 40; out += 4) {
+      const mid = cx - Math.floor(w / 2), low = cy + R + out, high = cy - R - out - 5;
+      const right = cx + R + out, left = cx - R - out - w;
+      for (const [x0, y] of [[mid, low], [mid, high], [right, cy - 2], [left, cy - 2], [right, low], [left, low], [right, high], [left, high]]) {
+        const x = Math.min(W - w - 2, Math.max(2, x0));
+        if (y < 1 || y + 7 > H) continue;
+        const box = { x0: x - 1, x1: x + w + 1, y0: y - 1, y1: y + 7 };
+        const hits = taken.filter(t => box.x0 < t.x1 && t.x0 < box.x1 && box.y0 < t.y1 && t.y0 < box.y1).length;
+        if (!best || hits < best.hits) best = { x, y, box, hits };
+        if (!hits) break;
+      }
+      if (best && !best.hits) break;
+    }
+    if (!best) return;
+    taken.push(best.box);
+    drawText(ctx, n.name, best.x, best.y, color);
   }
 
   function draw(now) {
     if (disposed || !back) return;
     ctx.drawImage(back, 0, 0);
+    const taken = solids();
     const sel = byId[selectedId];
     if (sel) {
       const x = sx(sel.x), y = sy(sel.y), R = radius() + 3;
@@ -211,10 +241,10 @@ export function mountPixelStarMap(root, { nodes: raw, currentId = null, onAction
         ctx.fillRect(x + dx * R - (dx > 0 ? 2 : 0), y + dy * R, 3, 1);
         ctx.fillRect(x + dx * R, y + dy * R - (dy > 0 ? 2 : 0), 1, 3);
       }
-      label(sel, '#e59b24');
+      label(sel, '#e59b24', taken);
     }
     const hov = byId[hoverId];
-    if (hov && hov !== sel) label(hov, '#dcd6cc');
+    if (hov && hov !== sel) label(hov, '#dcd6cc', taken);
     // The ship: parked off its world's upper right, or on its way.
     let px, py, img;
     if (flight) {

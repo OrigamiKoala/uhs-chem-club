@@ -146,6 +146,36 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
   }
 }
 
+/* ---- nothing printed on the chart covers anything else, whatever the random layout, size or zoom ---- */
+{
+  const named = WORLDS.map(w => ({ id: w.id, act: EPISODES[w.id]?.act || 'act1', name: w.world, code: w.code, place: w.place }));
+  const meet = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  const covers = (b, x, y, r) => Math.hypot(Math.max(b.x0, Math.min(x, b.x1)) - x, Math.max(b.y0, Math.min(y, b.y1)) - y) < r;
+  const bad = new Set();
+  const LAYOUTS = 40;
+  for (let seed = 0; seed < LAYOUTS; seed++) {
+    const nodes = G.layoutSystems(named, `labels-${seed}`);
+    for (const [w, h] of [[538, 330], [538, 355], [960, 560], [1072, 544], [340, 280]]) {
+      for (const zoom of [1, 1.7, 3, 6]) {
+        const view = { k: G.fitScale(w, h) * zoom, cx: G.GALAXY_W / 2, cy: G.GALAXY_H / 2 };
+        const where = `layout ${seed}, ${w}x${h}, zoom ${zoom}`;
+        const r = G.planetPx(view, w, h);
+        const labels = G.placeLabels(nodes, view, w, h, { selectedId: nodes[seed % nodes.length].id });
+        const all = [...labels.entries()];
+        if (all.length !== nodes.length) bad.add(`${where}: ${nodes.length - all.length} label(s) left off`);
+        all.forEach(([id, a], i) => {
+          for (const [other, b] of all.slice(i + 1)) if (meet(a, b)) bad.add(`${where}: ${id} over ${other}`);
+          for (const n of nodes) if (covers(a, n.x * view.k, n.y * view.k, r)) bad.add(`${where}: ${id}'s label on planet ${n.id}`);
+          for (const n of nodes) if (covers(a, n.system.baseX * view.k, n.system.baseY * view.k, 4)) bad.add(`${where}: ${id}'s label on a star`);
+        });
+      }
+    }
+  }
+  bad.size
+    ? fail(`star map labels overlap or are missing (${bad.size}): ${[...bad].slice(0, 6).join(' | ')}`)
+    : ok(`${LAYOUTS} random layouts at 5 sizes and 4 zooms: every label printed, none over another, a planet or a star`);
+}
+
 /* ---- sizing & CSS aspect-ratio guard ---- */
 {
   // 2D desktop (screen-container): chart must stay tall enough for overlap-free labels (fitScale >= 0.6).
