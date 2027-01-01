@@ -110,7 +110,9 @@ const MAKERS = {
   'developing-jar': () => beaker('developing-jar', 300, 3.6, 11.5, 300, 300, 150)
 };
 const made = new Map();
-export function ware(id) { if (!made.has(id)) { const m = MAKERS[id]; if (!m) throw new Error(`no ware ${id}`); made.set(id, m()); } return made.get(id); }
+/** The same shape g times as large in every direction, asked for as 'bottle@1.5'. */
+function larger(w, g) { const at = list => list.map(([r, y]) => [r * g, y * g]); return { ...w, outer: at(w.outer), inner: at(w.inner), h: w.h * g, R: w.R * g, rim: w.rim * g, floor: w.floor * g, cap: w.cap * g ** 3, grow: g, radiusAt: y => w.radiusAt(y / g) * g, volumeTo: y => w.volumeTo(y / g) * g ** 3, levelOf: ml => w.levelOf(ml / g ** 3) * g }; }
+export function ware(id) { if (!made.has(id) && id.includes('@')) { const [of, g] = id.split('@'); made.set(id, larger(ware(of), Number(g))); } if (!made.has(id)) { const m = MAKERS[id]; if (!m) throw new Error(`no ware ${id}`); made.set(id, m()); } return made.get(id); }
 export const WARES = Object.keys(MAKERS);
 
 /** The height above the vessel's foot, in the world, that a tipped vessel's liquid stands at. Mouth tipped by `tilt`. */

@@ -9,7 +9,7 @@ import { tippedLevel } from './ware.js';
 import { FACE } from './gesture.js';
 import { DYES_ON_PAPER, STRIP } from './plates.js';
 import { drawMathText } from '../../ui/math-canvas.js';
-import { stripMath } from '../../ui/math-strip.js';
+import { sticker } from './sticker.js';
 
 const INK = '#d9d2c4'; const DIM = '#8d867a'; const AMBER = '#e0a13a'; const PLATE = '#1c1b1d'; export const LEAN = 0.34;
 export const css = (rgb, a = 1) => `rgba(${rgb.map(v => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(',')},${a})`;
@@ -30,7 +30,7 @@ export class View2D {
     const { g, s, L } = this; g.setTransform(this.r, 0, 0, this.r, 0, 0); g.fillStyle = '#0f0e10'; g.fillRect(0, 0, this.W, this.H); const k = this.eye.scale;
     const box = (x0, y0, x1, y1, z, fill, stroke = '#3a3733') => { const a = this.project(x0, y1, z); const b = this.project(x1, y0, z); g.fillStyle = fill; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]); g.strokeStyle = stroke; g.lineWidth = 1; g.strokeRect(a[0] + 0.5, a[1] + 0.5, b[0] - a[0], b[1] - a[1]); };
     const far = this.project(0, 0, -28)[1]; const near = this.project(0, 0, 22)[1]; const low = this.project(0, -3, 22)[1]; g.fillStyle = '#2a2826'; g.fillRect(0, far, this.W, near - far); g.fillStyle = '#383530'; g.fillRect(0, near, this.W, low - near); g.fillStyle = '#171618'; g.fillRect(0, low, this.W, this.H); g.fillStyle = '#4a463f'; g.fillRect(0, far, this.W, 1); g.fillRect(0, near, this.W, 1);
-    const s0 = L.shelf.x - L.shelf.w / 2 - 5; const s1 = L.shelf.x + L.shelf.w / 2 + 5; const lip = this.lip = Math.max(2.2, 38 / k); if (L.tiers) for (const x of [s0 + 1.4, s1 - 1.4]) box(x - 0.7, 0, x + 0.7, SHELF.y[L.tiers - 1], SHELF.z, '#232124'); for (let t = 0; t < L.tiers; t++) box(s0, SHELF.y[t] - lip, s1, SHELF.y[t], SHELF.z, '#34302a');
+    const s0 = L.shelf.x - L.shelf.w / 2 - 5; const s1 = L.shelf.x + L.shelf.w / 2 + 5; const lip = 1.8; if (L.tiers) for (const x of [s0 + 1.4, s1 - 1.4]) box(x - 0.7, 0, x + 0.7, SHELF.y[L.tiers - 1], SHELF.z, '#232124'); for (let t = 0; t < L.tiers; t++) box(s0, SHELF.y[t] - lip, s1, SHELF.y[t], SHELF.z, '#34302a');
     const things = [...Object.values(s.tools).map(t => ({ t, p: L.ids[t.id] })), ...Object.values(s.items).map(i => ({ i, p: standing(s, L, i.id, this.hand) }))].sort((a, b) => a.p.z + (a.i ? (a.p.held ? 90 : a.p.inside ? -0.5 : a.i.on ? 8.1 : 0) : 0) - b.p.z - (b.i ? (b.p.held ? 90 : b.p.inside ? -0.5 : b.i.on ? 8.1 : 0) : 0));
     for (const h of L.holders) { const [x, y] = this.project(h.x, 0, h.z); g.strokeStyle = '#6a655c'; g.fillStyle = '#3c3935'; g.lineWidth = Math.max(1, 0.3 * k); if (h.kind === 'rack') { for (const q of [0, 3.6, 7.8]) g.fillRect(x - h.w / 2 * k, y - (q + 0.5) * k, h.w * k, 0.5 * k); for (const q of [-1, 1]) g.fillRect(x + q * h.w / 2 * k - (q > 0 ? 0.5 * k : 0), y - 8.3 * k, 0.5 * k, 8.3 * k); } else { g.fillRect(x - 3.2 * k, y - 0.8 * k, 6.4 * k, 0.8 * k); g.beginPath(); g.moveTo(x - 1.6 * k, y - 0.8 * k); g.lineTo(x - 1.6 * k, y - 25 * k); for (const q of [8, 23.4]) { g.moveTo(x - 1.6 * k, y - q * k); g.lineTo(x + 0.6 * k, y - q * k); } g.stroke(); } }
     for (const q of things) { if (q.t) this.tool(q.t, q.p, k); else this.item(q.i, q.p, k); }
@@ -38,8 +38,6 @@ export class View2D {
   }
   /** A ring of corners round what is in the hand, or what the next act is for. */
   mark(x, y, w, h, color) { const g = this.g; g.strokeStyle = color; g.lineWidth = 2; const n = Math.min(10, w / 3, h / 3); g.beginPath(); for (const [cx, cy, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.moveTo(cx + sx * n, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * n); } g.stroke(); }
-  /** A name under a thing, on two lines when it will not fit over its own place on the bench. */
-  tag(text, x, y, on, wide = 9) { const g = this.g; const size = Math.max(9, Math.min(13, this.eye.scale * 1.5)); const room = wide * this.eye.scale; let lines = [text]; if (stripMath(text).length * size * 0.58 > room) { lines = text.includes(', ') ? text.split(/,\s+/) : !text.includes('$') && text.includes(' ') ? [text.slice(0, text.lastIndexOf(' ')), text.slice(text.lastIndexOf(' ') + 1)] : [text]; } lines.forEach((q, n) => drawMathText(g, q, x, y + (n - (lines.length - 1) / 2) * (size + 3), { size: Math.max(8, Math.min(size, room / (stripMath(q).length * 0.58))), color: on ? AMBER : INK, align: 'center' })); }
   state(id) { return id === this.hand.held || id === this.hand.over ? AMBER : this.hand.point?.includes(id) ? '#8fa67a' : null; }
 
   item(i, p, k) {
@@ -50,7 +48,6 @@ export class View2D {
     if (p.tilt) { g.rotate(-p.tilt); }
     this.glass(i, w, k, p); g.restore();
     const top = w.stand ? w.lift + w.h : w.h; if (c && !p.held) { const wide = Math.max(R, 6) + 6; if (p.held) this.mark(x - wide * 1.6, y - w.h * k, wide * 3.2, w.h * k + 6, c); else this.mark(x - wide, y - top * k - 5, wide * 2, top * k + 9, c); }
-    if (i.bottle && !p.held && !i.on && k > 3.2 && !this.worded(i, w, k) && y + this.lip * k / 2 > this.eye.box.t + 10) this.tag(i.short || i.label, x, y + this.lip * k / 2, c === AMBER, p.half ? p.half * 2 + 1 : 9);
   }
 
   glass(i, w, k, p) {
@@ -73,14 +70,16 @@ export class View2D {
     if (w.marks.length && k > 3) { g.strokeStyle = 'rgba(225,222,212,0.75)'; g.lineWidth = 0.8; g.beginPath(); const least = 2.2 / k; let last = -9; for (const m of w.marks) { if (!m.big && (k < 9 || Math.abs(m.y - last) < least)) continue; last = m.y; const r = w.radiusAt(m.y) * k; g.moveTo(-r, -m.y * k); g.lineTo(-r + (m.big ? 0.9 : 0.5) * r, -m.y * k); } g.stroke(); }
     if (w.ring) { g.strokeStyle = AMBER; g.lineWidth = 1; g.beginPath(); const r = (w.radiusAt(w.ring) + w.wall) * k + 1; g.moveTo(-r, -w.ring * k); g.lineTo(r, -w.ring * k); g.stroke(); }
     if (w.kind === 'buret' || w.kind === 'sep') { g.fillStyle = '#8c8579'; const y = -(w.kind === 'sep' ? 3.6 : 7) * k; g.fillRect(-1.1 * k, y - 0.35 * k, 2.2 * k, 0.7 * k); g.save(); g.translate(1.4 * k, y); g.rotate(-(this.hand.taps?.[i.id] || 0) * Math.PI / 2); g.fillStyle = '#e9e5da'; g.fillRect(-0.3 * k, -1.3 * k, 0.6 * k, 2.6 * k); g.restore(); }
+    if (i.mark) this.pencil(i, w, k);
     if (i.condenser) { g.strokeStyle = '#b4c0c4'; g.strokeRect(-1.4 * k, -(w.h + 17) * k, 2.8 * k, 17 * k); }
   }
-  /** The label pasted on a bottle, with its words on it as soon as they are large enough to read. */
-  worded(i, w, k) { const words = i.short || i.label; const lines = words.includes(', ') ? words.split(/,\s+/) : !words.includes('$') && words.includes(' ') ? words.split(/\s+(?=\S+$)/) : [words]; const size = Math.min(15, w.h * 0.27 * k / (lines.length * 1.35 + 0.3), (w.R * 1.64 * k - 6) / (Math.max(...lines.map(q => stripMath(q).length)) * 0.56)); return k > 14 && size > 8.5 ? { lines, size } : null; }
+  /** The sticker pasted on a bottle, as wide as the glass is, with what the bottle holds. */
   paperLabel(i, w, k) {
-    const { g } = this; const W = w.R * 1.64 * k; const H = w.h * 0.27 * k; const q = this.worded(i, w, k);
-    g.fillStyle = '#d8d0bd'; g.fillRect(-W / 2, -w.h * 0.46 * k, W, H); if (!q) return; const { lines, size } = q; lines.forEach((q, n) => drawMathText(g, q, 0, -w.h * 0.46 * k + H / 2 + (n - (lines.length - 1) / 2) * size * 1.35, { size, color: '#2a211a', align: 'center', maxW: W - 6 }));
+    const { g } = this; const W = w.R * 1.9 * k; const H = w.h * (i.kind === 'dropper' ? 0.46 : 0.42) * k; const foot = -w.h * 0.1 * k; g.fillStyle = '#e2dac6'; g.fillRect(-W / 2, foot - H, W, H); g.strokeStyle = '#8a7a5e'; g.lineWidth = 1; g.strokeRect(-W / 2 + 0.5, foot - H + 0.5, W - 1, H - 1);
+    const { lines, size, lead } = sticker(g, i.short || i.label, W - 9, H - 6, 20); if (size < 5) return; lines.forEach((q, n) => drawMathText(g, q, 0, foot - H / 2 + (n - (lines.length - 1) / 2) * size * lead, { size, color: '#241a12', align: 'center', maxW: W - 3 }));
   }
+  /** A number the student has put on the glass with a wax pencil, where two vessels would pass for each other. */
+  pencil(i, w, k) { const y = w.kind === 'volumetric' ? w.h * 0.2 : w.h * 0.45; drawMathText(this.g, i.mark, 0, -y * k, { size: Math.max(13, 2.6 * k), color: '#efe9dc', align: 'center' }); }
   /** What is in a tipped vessel stays level: the shape already drawn is the glass it is cut off by. */
   slosh(w, ml, tilt, k, color) { const { g } = this; g.save(); g.clip(); g.rotate(tilt); g.fillStyle = color; const y = tippedLevel(w, ml, tilt); g.fillRect(-60 * k, -y * k, 120 * k, 120 * k); g.restore(); }
   /** What has settled, or lies dry. */

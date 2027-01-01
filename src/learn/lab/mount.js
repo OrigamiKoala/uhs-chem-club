@@ -21,7 +21,9 @@ import { session } from '../../session.js';
 import { glossaryFor, needsFor } from '../glossary/index.js';
 import { PRIMERS } from '../engine/primers.js';
 import { loadEngine } from './engine.js';
-import { createBench, act, keysFor, keysOn, displays, show as shown, levelRead, wareOf, under, holds, kindOf } from './bench.js';
+import { createBench, act, keysFor, keysOn, displays, show as shown, levelRead, wareOf, under, kindOf } from './bench.js';
+import { Show, unseen, nameOfKind, INTROS } from './introduce.js';
+import { grown } from './sticker.js';
 import { places, standing, boxes, poised } from './layout.js';
 import { Grip, Tap, Shake, modeFor, plainKeys, reach, leverAt, CONTROLS, FACE, LEVER_PX, flowWord, tapFlow } from './gesture.js';
 import { Eye, around } from './eye.js';
@@ -63,34 +65,45 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
         <div class="lab-title" data-title></div><p class="lab-prompt" data-text aria-live="polite"></p><div data-body></div><div data-say aria-live="polite"></div><div data-hints></div><div data-math></div></div>
         <div class="lab-tools"><div data-tools></div><button type="button" class="btn-primary quest-btn-sm" data-do="go">Submit</button></div></section>
       <div class="lab-hand" data-hand><canvas class="lab-loupe hidden" data-loupe aria-hidden="true"></canvas><div class="lab-said" data-note aria-live="polite"></div></div>
-      <div class="lab-tags" data-tags aria-hidden="true"></div><div class="lab-keys hidden" data-keys role="group"></div><div class="lab-shelf" data-shelf role="group" aria-label="Everything on the bench"></div>
+      <div class="lab-tags" data-tags aria-hidden="true"></div><div class="lab-finger hidden" data-finger aria-hidden="true"></div><section class="lab-intro" data-intro aria-live="polite"></section><div class="lab-keys hidden" data-keys role="group"></div><div class="lab-shelf" data-shelf role="group" aria-label="Everything on the bench"></div>
       <section class="lab-data" data-data aria-label="Data table"></section>
     </div>`;
   const root = container.querySelector('.lab-root'); const el = n => root.querySelector(`[data-${n}]`); const key = n => root.querySelector(`[data-do="${n}"]`);
 
   /* ---------------------------------------------------------------- the bench */
 
-  function setOut(fault = false) { sample = LAB.sample(seed()); bench = createBench(LAB.bench(sample, { fault }), seed()); drop(); L = places(bench, window.innerWidth < 761); eye.limit = L.width / 2; eye.slide = 0; redraw(); wide(true); }
+  /** The bench as the student finds it. Bottles are the large ones, so what is printed on them can be read. */
+  function fresh(fault = false) { const b = createBench(LAB.bench(sample, { fault }), seed()); const narrow = window.innerWidth < 761; for (const i of Object.values(b.items)) if (i.bottle) i.ware += `@${grown(i.ware, narrow)}`; return b; }
+  function setOut(fault = false) { sample = LAB.sample(seed()); bench = fresh(fault); drop(); L = places(bench, window.innerWidth < 761); eye.limit = L.width / 2; eye.slide = 0; redraw(); wide(true); }
   function drop() { hand.held = null; hand.over = null; hand.tilt = 0; hand.at = null; grip = null; carrying = null; shutTap(); }
   function shutTap() { if (tap) { tap = null; hand.taps = {}; } }
-  function redraw() { view?.set(bench, { ...hand, point: pointed() }, L); }
-  /** Names under the glass and the instruments not handled before, and on a vessel what is in it. A name goes once its sort of thing has been used. */
-  const tags = new Map();
-  function tag() {
-    if (!view || !L || !eye.now) return; const box = el('tags'); if (box.parentNode !== surface) surface.append(box); const now = new Map(); const met = known(); const k = eye.scale; const open = ['do', 'fault', 'predict', 'calc', 'report', 'answer'].includes(S().kind);
-    if (open) for (const q of [...Object.values(bench.tools), ...Object.values(bench.items)]) {
-      if (q.bottle || hand.held === q.id && (hand.at || hand.over)) continue; const inside = q.ware ? holds(bench, q) : ''; const text = inside || (!met.has(kindOf(q)) && !(q.ware && q.on) ? q.label : ''); if (!text || k < 2.6) continue; const p = q.ware ? standing(bench, L, q.id, hand) : L.ids[q.id]; if (!p) continue; const w = q.ware && wareOf(q); const lifted = q.ware && bench.tools[q.on]; if (lifted && hand.over === q.id) continue;
-      if (w?.stand && inside) { now.set(q.id, { text, inside: true, side: true, x: p.x + (w.kind === 'sep' ? w.R : 1.2), y: w.lift + w.h * (w.kind === 'sep' ? 0.5 : 0.3), z: p.z, wide: 12 }); continue; }
-      now.set(q.id, { text, inside: Boolean(inside), x: p.x, y: lifted ? p.y + (w?.h || 1) + 1 : q.on ? 0 : p.y, z: lifted ? p.z : q.on ? p.z + 1.5 : p.z + (q.ware ? Math.min(3, w?.R || 2) : 4), up: Boolean(lifted), wide: lifted ? 16 : Math.max(8, (L.ids[q.id]?.half || 4) * 2 + 1.6) });
-    }
-    for (const [id, n] of tags) if (!now.has(id)) { n.remove(); tags.delete(id); }
-    const put = []; for (const [id, q] of [...now].sort((a, b) => a[1].text.length - b[1].text.length)) {
-      let n = tags.get(id); if (!n) { n = document.createElement('span'); box.append(n); tags.set(id, n); } if (n.words !== q.text) { n.words = q.text; n.w = 0; n.innerHTML = renderMath(q.text); n.classList.toggle('is-inside', q.inside); }
-      const wide = `${Math.max(q.inside ? 150 : 76, q.wide * k).toFixed(0)}px`; if (n.style.maxWidth !== wide) { n.style.maxWidth = wide; n.w = 0; } if (!n.w) { n.w = n.offsetWidth; n.h = n.offsetHeight; }
-      let [x, y] = view.project(q.x, q.y, q.z); if (!q.up && !q.side) { for (let t = 0; t < 4; t++) { const b = put.find(o => Math.abs(o.x - x) < (o.w + n.w) / 2 + 4 && y < o.y + o.h + 2 && o.y < y + n.h + 2); if (!b) break; y = b.y + b.h + 3; } put.push({ x, y, w: n.w, h: n.h }); }
-      const at = q.side ? `translate(${(x + 8).toFixed(0)}px, ${y.toFixed(0)}px)` : `translate(-50%, ${q.up ? '-100%' : '0'}) translate(${x.toFixed(0)}px, ${(y + (q.up ? -6 : 7)).toFixed(0)}px)`; if (n.style.transform !== at) n.style.transform = at;
-    }
+  function redraw() { if (show) { view?.set(show.s, show.hand, show.L); return; } view?.set(bench, { ...hand, point: pointed() }, L); }
+
+  /* ---------------------------------------------------------------- an instrument met for the first time */
+
+  /** Shown one at a time (`introduce.js`): in a guided lab when its step comes, in the others before the work begins. Nothing on the bench carries its name after that. */
+  let show = null; let queue = []; const robot = Boolean(globalThis.navigator?.webdriver); const asked = (() => { try { return localStorage.getItem('avalon_lab_intros') === 'show'; } catch (e) { return false; } })();
+  function due() {
+    if (robot && !asked) return []; const q = [...Object.values(bench.tools), ...Object.values(bench.items).filter(i => !i.bottle)]; const here = LAB.guide === 'guided' ? LAB.steps[stepNow()]?.point || [] : null; const later = new Set(here ? LAB.steps.flatMap(k => k.point || []) : []);
+    const kinds = unseen(q.filter(i => !here || here.includes(i.id) || !later.has(i.id)).map(kindOf), known()); return kinds.filter(k => !kinds.some(o => INTROS[o].covers?.includes(k)));
   }
+  /** A step that comes due in the middle of a pour waits until the hands are empty. */
+  let soon = 0; const busy = () => Boolean(drag || grip || carrying || tap || hand.at);
+  function introduce() { soon = 0; if (show || !working()) return; if (busy()) { soon = 0.5; return; } const list = due(); if (list.length) present(list); }
+  function present(list) { drop(); stopHold(); queue = list; let n = 0; const next = () => { if (n >= queue.length) { finishShow(); return; } show = new Show(queue[n], { narrow: phoneNow(), calm: calm() }); show.at = n; root.classList.add('is-intro'); card(); fit(); eye.slide = 0; eye.look(show.frame(), true); redraw(); }; present.next = () => { meet(queue[n]); for (const k of INTROS[queue[n]].covers || []) meet(k); n++; next(); }; next(); }
+  function hush() { show = null; queue = []; root.classList.remove('is-intro'); el('tags').innerHTML = ''; el('finger').classList.add('hidden'); }
+  function finishShow() { hush(); eye.slide = 0; fit(); wide(true); redraw(); hands(); steps(); shelf(); el('view').focus?.(); }
+  function card() {
+    const d = show.def; const last = show.at === queue.length - 1; el('intro').innerHTML = `<div class="lab-intro-words"><h2 class="lab-intro-name">${renderMath(d.name)}</h2><p>${rich(d.use)}</p></div><div class="lab-intro-keys">${queue.length > 1 ? `<span class="lab-step-count">${show.at + 1} of ${queue.length}</span>` : ''}<button type="button" class="btn-secondary quest-btn-sm" data-do="replay">Show again</button><button type="button" class="btn-primary quest-btn-sm" data-do="met">${queue.again ? 'Done' : last ? 'Start' : 'Next'}</button></div>`; root.querySelector('[data-do="met"]').focus({ preventScroll: true });
+  }
+  /** The name beside the instrument until the hands start, and the finger that works it. */
+  function caption() {
+    const box = el('tags'); if (box.parentNode !== surface) surface.append(box); const q = show.L.ids[show.subject]; if (show.naming) { if (!box.firstChild) { box.innerHTML = `<span>${renderMath(show.def.name)}</span>`; } const [x, y] = view.project(q.x, q.y, q.z + 3); box.firstChild.style.transform = `translate(-50%, 0) translate(${x.toFixed(0)}px, ${(y + 12).toFixed(0)}px)`; } else if (box.firstChild) box.innerHTML = '';
+    const f = show.finger; const dot = el('finger'); dot.classList.toggle('hidden', !f); if (!f) return; if (dot.parentNode !== surface) surface.append(dot); let x; let y; if (f.on) { [x, y] = spotOf(show.s.tools[f.on] || show.s.items[f.on], f.control, show.L); y -= (f.up || 0) * eye.scale; } else [x, y] = view.project(f.x, f.y, f.z); dot.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; dot.classList.toggle('is-down', Boolean(f.down));
+  }
+  /** Where on the glass a key, a knob or a tap's lever is. */
+  function spotOf(q, c, at = L) { const p = at.ids[q.id]; if (c === 'lever') { const k = leverAt(q); return view.project(p.x + k.x, p.y + k.y, p.z + k.z); } const k = CONTROLS[q.kind][c]; if (flat) { const f = FACE[q.kind][c].at; return view.project(p.x + f[0] + f[2] / 2, p.y + f[1] + f[3] / 2, p.z); } return view.project(p.x + k.x, p.y + k.y, p.z + k.z); }
+  function playShow(dt) { show.step(dt); if (show.flow) { view.flow(show.flow); show.flow = null; } view.set(show.s, show.hand, show.L); view.dirty = true; caption(); }
   const pointed = () => (LAB.guide === 'guided' && S().kind === 'do' && phase === 'work' ? LAB.steps[stepNow()]?.point || [] : []);
   const stepNow = () => { const k = LAB.steps.findIndex((q, n) => !reached(n)); return k < 0 ? LAB.steps.length : k; };
   let high = 0; const reached = n => n < high;
@@ -98,7 +111,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   function climb() { for (const r of LAB.rows) if (r.auto) { const v = r.auto(bench); if (v !== null && v !== book.rows[r.id]) { book.rows = { ...book.rows, [r.id]: v }; keep(); data(); } } const was = high; while (high < LAB.steps.length && LAB.steps[high].done(bench, book.rows, sample)) high++; if (high !== was) soundscape.playCrtTick?.(); return high !== was; }
 
   function wide(jump = false) {
-    if (!L) return; const all = boxes(bench, L, hand); const w = phoneNow() ? Math.min(L.width + 6, eye.box.w / 4.3) : L.width + 8; const low = all.filter(b => !(bench.items[b.id] && wareOf(bench.items[b.id]).stand)); const top = Math.max(38, ...low.map(b => b.y + b.h - (L.ids[b.id]?.z < -10 ? L.ids[b.id].z * LEAN : 0))) + 3; const foot = phoneNow() ? 13 : 10;
+    if (!L || show) return; const all = boxes(bench, L, hand); const w = phoneNow() ? Math.min(L.width + 6, eye.box.w / 4.3) : L.width + 8; const low = all.filter(b => !(bench.items[b.id] && wareOf(bench.items[b.id]).stand)); const top = Math.max(38, ...low.map(b => b.y + b.h - (L.ids[b.id]?.z < -10 ? L.ids[b.id].z * LEAN : 0))) + 3; const foot = phoneNow() ? 13 : 10;
     // Height to spare goes mostly over the shelf, so the worktop sits low on the glass the way a bench does.
     const spare = Math.max(0, w * eye.box.h / eye.box.w - top - foot); eye.look({ x: 0, y: (top - foot) / 2 + spare * 0.2, w, h: top + foot }, jump);
   }
@@ -110,10 +123,10 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
 
   /** One act, and everything that follows from it on the screen. */
   function doit(action, quiet = false) {
-    let next; try { next = act(bench, action); } catch (e) { console.error(e); return false; } bench = next; note = bench.note || ''; for (const id of [action.a, action.b]) { const q = id && (bench.items[id] || bench.tools[id]); if (q && !q.bottle) meet(kindOf(q)); } if (bench.stop) { soundscape.playMissBuzzer?.(); stopHold(); }
+    let next; try { next = act(bench, action); } catch (e) { console.error(e); return false; } bench = next; note = bench.note || ''; if (bench.stop) { soundscape.playMissBuzzer?.(); stopHold(); }
     const m = bench.moved; if (m) view?.flow(m);
     const up = climb(); if (action.do === 'put' || action.do === 'home' || action.do === 'stand' || action.do === 'unstand') { hand.over = null; hand.tilt = 0; grip = null; } void quiet;
-    redraw(); hands(); dataLive(); if (up) { steps(); } return !bench.stop;
+    redraw(); hands(); dataLive(); if (up) { steps(); introduce(); } return !bench.stop;
   }
   function choose(id) { // one tap
     if (!working()) return; shutTap(); if (id === hand.held && !hand.over) { drop(); } else if (hand.held && hand.held !== id) { const a = hand.held; const k = modeFor(bench, a, id) ? [a, id] : modeFor(bench, id, a) ? [id, a] : null; if (k) bring(...k); else { drop(); hand.held = id; } } else { const was = hand.over; drop(); hand.held = was === id ? was : id; }
@@ -121,13 +134,12 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   }
   function bring(a, b) { const keys = keysFor(bench, a, b); const mode = modeFor(bench, a, b); drop(); hand.held = a; if (mode?.kind === 'place' && keys.length === 1 && ['put', 'stand', 'vial', 'dip'].includes(keys[0].id)) { doit({ do: keys[0].id, a, b }); drop(); hand.held = b; } else { hand.over = b; grip = mode && mode.kind !== 'place' ? new Grip(bench, a, b, mode) : null; } }
   function after() { near(); redraw(); hands(); shelf(); }
-  const working = () => S().kind === 'do' && phase === 'work' && !replay;
+  const working = () => S().kind === 'do' && phase === 'work' && !replay && !show;
 
   /* ---------------------------------------------------------------- the hands panel */
 
   function keysNow() { if (!hand.held) return []; return plainKeys(hand.over ? keysFor(bench, hand.held, hand.over) : keysOn(bench, hand.held)); }
   const isTap = id => { const i = bench?.items[id]; return Boolean(i && wareOf(i).stand); };
-  const nameOf = id => { const q = bench.items[id] || bench.tools[id]; return q ? q.label : ''; };
   const loupeOf = () => { if (grip?.mode.kind === 'pipet' && hasLoupe(bench, hand.held)) return hand.held; const t = bench.tools[hand.over] || null; if (hand.over) return t ? hand.over : hasLoupe(bench, hand.over) ? hand.over : hasLoupe(bench, hand.held) ? hand.held : null; if (!hand.held) return null; if (hasLoupe(bench, hand.held)) return hand.held; const on = bench.items[hand.held]?.on; return on && hasLoupe(bench, on) ? on : null; };
   /** A close-up is for a scale that has to be read finer than the eye can on the bench. A beaker's marks are on the beaker, and a balance has its own window, except on a phone's small glass. */
   const worth = id => { if (!id) return null; const i = bench.items[id]; return i ? (['buret', 'cylinder', 'pipet', 'volumetric', 'plate'].includes(i.ware === 'plate' ? 'plate' : wareOf(i).kind) ? id : null) : phoneNow() ? id : null; };
@@ -144,8 +156,10 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   function beside() { if (!hand.held || !view) return; const b = box(hand.over || hand.held); const k = el('keys'); if (!b) return; const q = bench.items[hand.over || hand.held]; if (q && wareOf(q).stand) b.w = 6.5 * b.k; const e = eye.box; const w = k.offsetWidth || 150; const h = k.offsetHeight || 80; const right = b.x + b.w + 12 + w < e.l + e.w; const x = right ? b.x + b.w + 12 : b.x - b.w - 12 - w; const y = Math.max(e.t + 4, Math.min(e.t + e.h - h - 4, (Math.max(b.top, e.t) + Math.min(b.base, e.t + e.h)) / 2 - h / 2)); const r = surface.getBoundingClientRect(); k.style.left = `${Math.round(Math.max(e.l + 4, Math.min(e.l + e.w - w - 4, x)) + r.left)}px`; k.style.top = `${Math.round(y + r.top)}px`; }
   function shelf() {
     const on = id => `${id === hand.held ? ' is-held' : ''}${id === hand.over ? ' is-over' : ''}${pointed().includes(id) ? ' is-pointed' : ''}`;
-    el('shelf').innerHTML = [...Object.values(bench.items).filter(i => !i.bottle), ...Object.values(bench.tools), ...Object.values(bench.items).filter(i => i.bottle)].map(q => `<button type="button" class="lab-chip${on(q.id)}" data-thing="${esc(q.id)}" aria-pressed="${q.id === hand.held}">${renderMath(q.label)}</button>`).join('');
+    el('shelf').innerHTML = [...Object.values(bench.items).filter(i => !i.bottle), ...Object.values(bench.tools), ...Object.values(bench.items).filter(i => i.bottle)].map(q => `<button type="button" class="lab-chip${on(q.id)}" data-thing="${esc(q.id)}" aria-pressed="${q.id === hand.held}">${renderMath(twin(q))}</button>`).join('');
   }
+  /** For a keyboard and a screen reader: things with one name are counted. */
+  const twin = q => { const same = Object.values(bench.items).filter(i => i.label === q.label); return same.length > 1 ? `${q.label} ${same.indexOf(q) + 1}` : q.label; };
   const press = k => { const q = JSON.parse(k.dataset.key); return { action: { ...q, a: hand.held, b: q.b || hand.over || undefined } }; };
   function startHold(k) { doit(press(k).action); }
   function stopHold() { if (holding) { clearInterval(holding.timer); holding = null; } }
@@ -182,14 +196,14 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   /* ---------------------------------------------------------------- stages */
 
   function load(n) {
-    if (n < 0 || n >= STAGES.length) return; at = n; phase = 'work'; note = ''; pickChoice = null; ran = false; given = {}; ctx.onStageChange?.(n); replay = null; stopHold(); const kind = S().kind;
+    if (n < 0 || n >= STAGES.length) return; at = n; phase = 'work'; note = ''; pickChoice = null; ran = false; given = {}; ctx.onStageChange?.(n); replay = null; if (show) hush(); stopHold(); const kind = S().kind;
     if (kind === 'do' && !S().keep) { book.rows = kind === 'do' && done.has(n) ? book.rows : {}; if (!done.has(n)) { book.notes = []; } high = 0; setOut(); climb(); }
     else if (!bench || kind === 'fault' || kind === 'predict' || kind === 'write') { setOut(); }
     if (['calc', 'fault', 'report', 'answer'].includes(kind) && LAB.guide !== 'own' && LAB.rows.some(r => book.rows[r.id] === undefined)) careful();
-    drop(); wide(true); setTab('steps'); fill(); S().load?.({ book, bench });
+    drop(); wide(true); setTab('steps'); fill(); S().load?.({ book, bench }); introduce();
   }
   /** A stage opened without the bench having been worked (a second visit, another device) goes on with a careful run's readings. */
-  function careful() { const h = new Hands(createBench(LAB.bench(sample, {}), seed()), LAB); for (const _ of LAB.run(h, { sample })) void _; book.rows = h.rows; bench = h.s; keep(); }
+  function careful() { const h = new Hands(fresh(), LAB); for (const _ of LAB.run(h, { sample })) void _; book.rows = h.rows; bench = h.s; keep(); }
 
   function fill() {
     const s = S(); math?.dispose?.(); math = null; el('math').innerHTML = ''; say(); el('title').textContent = stripMath(s.title); el('text').innerHTML = rich(s.prompt); el('count').innerHTML = `<strong>${at + 1}</strong>/${STAGES.length}`;
@@ -213,7 +227,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   const shelfList = () => `<div class="lab-list"><h3>On the bench</h3><ul>${[...Object.values(bench.items), ...Object.values(bench.tools)].map(q => `<li>${renderMath(q.label)}${q.about ? `: ${rich(q.about)}` : ''}</li>`).join('')}</ul></div>`;
   /** What the lab says about the work: one step at a time, the whole list, a printed procedure, or only what the student wrote. */
   function steps() {
-    if (S().kind !== 'do') return; const B = el('body'); const open = S().open && phase === 'work' ? `<div class="lab-open"><p>${rich(S().open.ask)}</p></div>` : ''; const again = phase === 'work' ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="restart">Start over</button>' : ''; const now = stepNow();
+    if (S().kind !== 'do') return; const B = el('body'); const open = S().open && phase === 'work' ? `<div class="lab-open"><p>${rich(S().open.ask)}</p></div>` : ''; const again = phase === 'work' ? `<div class="lab-row"><button type="button" class="btn-secondary quest-btn-sm" data-do="restart">Start over</button>${LAB.lesson ? '' : '<button type="button" class="btn-secondary quest-btn-sm" data-do="kit">Tools</button>'}</div>` : ''; const now = stepNow();
     if (LAB.guide === 'guided') { const q = LAB.steps[now]; B.innerHTML = `<div class="lab-step-count">${now < LAB.steps.length ? `Step ${now + 1} of ${LAB.steps.length}` : 'Every step is done.'}</div>${q ? `<p class="lab-step">${rich(q.say)}</p><p class="lab-why">${rich(q.why)}</p>` : ''}${again}`; }
     else if (LAB.guide === 'list') B.innerHTML = `${open}<ol class="lab-steps">${LAB.steps.map((q, k) => `<li class="${reached(k) ? 'is-in' : ''}">${rich(q.say)}</li>`).join('')}</ol>${again}`;
     else if (LAB.guide === 'procedure') B.innerHTML = `${open}<ol class="lab-steps">${LAB.steps.map(q => `<li>${rich(q.say)}</li>`).join('')}</ol>${again}`;
@@ -285,6 +299,8 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   const DO = {
     leave: () => (ctx.leave || ctx.exit)?.(), prev: () => load(at - 1), next: () => load(at + 1), go, hint() { rungs.set(at, Math.min((rungs.get(at) || 0) + 1, S().hints.length)); hints(); tools(); }, terms, primer: primers, moves, skip: () => ctx.skip?.(), fault: runFault,
     restart() { book.rows = {}; book.notes = []; high = 0; keep(); setOut(); climb(); fill(); },
+    met() { present.next?.(); }, replay() { show?.again(); },
+    kit() { const kinds = [...new Set([...Object.values(bench.tools), ...Object.values(bench.items).filter(i => !i.bottle)].map(kindOf))].filter(k => INTROS[k]); modal('lab-kit', 'Tools on this bench', `<p>Choose one to see it used.</p><div class="lab-kit">${kinds.map(k => `<button type="button" class="btn-secondary quest-btn-sm" data-kit="${k}">${renderMath(nameOfKind(k))}</button>`).join('')}</div>`); document.querySelectorAll('[data-kit]').forEach(q => q.addEventListener('click', () => { const k = q.dataset.kit; closeModal(); present(Object.assign([k], { again: true })); })); },
     log() { const list = displays(bench).filter(d => d.value !== null && d.id !== 'paper' || d.id === 'paper'); const have = list.filter(d => d.of || d.id === 'watch' || d.id === 'syringe').filter(d => d.value !== null); if (!have.length) { dnote('There is nothing on a dial to record yet.'); return; } for (const d of have) { const of = bench.items[d.of]; book.notes.push({ label: of ? `${d.label}, ${of.label}` : d.label, text: `${d.text || shown(d)}${d.unit ? ` ${d.unit}` : ''}` }); } book.notes = book.notes.slice(-60); keep(); data(); },
     jot() { const q = root.querySelector('[data-free]'); const t = q?.value.trim(); if (!t) return; book.notes.push({ label: 'Note', text: t }); keep(); data(); }
   };
@@ -358,10 +374,11 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   function fit() {
     const r = surface.getBoundingClientRect(); const W = Math.round(r.width) || window.innerWidth; const H = Math.round(r.height) || window.innerHeight; const at2 = s => { const q = root.querySelector(s); const b = q?.getBoundingClientRect(); return b && b.width > 1 && b.height > 1 ? b : null; };
     const phone = phoneNow(); const q0 = !el('loupe').classList.contains('hidden'); let l = 0; let t = 0; let R = W; let b = H; if (!phone) { const c = at2('.lab-card'); const d = at2('.lab-data'); const top = at2('.lab-top'); if (c) l = c.right - r.left + 24; if (d) { R = d.left - r.left - 24; root.style.setProperty('--lab-under', `${Math.round(d.bottom - r.top + 12)}px`); } b = H - 20; if (top) t = top.bottom - r.top + 12; } else { const top = at2('.lab-top'); if (top) t = Math.max(0, top.bottom - r.top + 4); if (q0) R = W - 112; }
-    const was = eye.W; if (eye.setGlass(W, H, { l, t, w: Math.max(80, R - l), h: Math.max(80, b - t) })) { view?.resize(W, H); if (view) view.dirty = true; if (!hand.held) wide(was <= 1); }
+    if (show && !phone) { const c = at2('.lab-intro'); if (c) b = c.top - r.top - 14; }
+    const was = eye.W; if (eye.setGlass(W, H, { l, t, w: Math.max(80, R - l), h: Math.max(80, b - t) })) { view?.resize(W, H); if (view) view.dirty = true; if (show) eye.look(show.frame(), true); else if (!hand.held) wide(was <= 1); }
   }
   function tick(dt) {
-    if (dead || !view) return; if (eye.step(dt)) { view.dirty = true; if (keyText) beside(); } work(dt); tag();
+    if (dead || !view) return; if (eye.step(dt)) { view.dirty = true; if (keyText) beside(); } if (show) { playShow(dt); return; } if (soon && !busy() && (soon -= dt) <= 0) introduce(); work(dt);
     if (replay) { replay.left -= dt; if (replay.left <= 0) { replay.left = 0.045; replay.step(); } }
   }
   /** The hand between two pictures: what it holds moves, tips and pours. */
@@ -382,7 +399,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
     if (dead) return null; view = flat ? new View2D(surface, eye) : new m.View3D(eye, { world: ctx.stage.activeWorld, stage: ctx.stage }); const from = Math.max(0, Math.min(STAGES.length - 1, ctx.initialStage || 0)); load(from); fit(); wide(true); raf = requestAnimationFrame(loop); if (!flat) { ctx.stage.setQuestScene(view); return view.ready; } return null;
   });
   // Development only: open a stage for a still, and reach the bench to work it.
-  if (typeof window !== 'undefined' && (import.meta.env?.DEV || globalThis.navigator?.webdriver)) { window.__lqStage = n => { if (!dead) load(n - 1); }; window.__lab = { lesson: Boolean(LAB.lesson), step: () => high, grip: () => (grip ? { on: [grip.a, grip.b], kind: grip.mode.kind, signal: grip.signal, tilt: grip.tilt, rate: grip.rate } : null), note: () => note, spot(id, c = null) { const i = bench.items[id]; if (c === 'lever') { const q = leverAt(i); const p = L.ids[id]; return view.project(p.x + q.x, p.y + q.y, p.z + q.z); } if (typeof c === 'number') { const q = CONTROLS[bench.tools[id].kind][c]; const p = L.ids[id]; if (flat) { const f = FACE[bench.tools[id].kind][c].at; return view.project(p.x + f[0] + f[2] / 2, p.y + f[1] + f[3] / 2, p.z); } return view.project(p.x + q.x, p.y + q.y, p.z + q.z); } const b = box(id); return [b.x, b.top, b.base, b.k]; }, bench: () => bench, hand, eye, view: () => view, choose, doit: a => doit(a), book, stage: () => S(), win: () => win(), /* the lab's own script, worked to its nth act */ play(n, fault = false) { let last = null; setOut(fault); const h = new Hands(bench, LAB, (s, a) => { last = a; }); let k = 0; for (const _ of LAB.run(h, { fault, sample })) { void _; if (++k >= n) break; } bench = h.s; book.rows = h.rows; climb(); drop(); if (last) { hand.held = last.a; hand.over = last.b || null; hand.tilt = last.b && /^(pour|scoop|tip|filter|wash)$/.test(last.do) ? 1.3 : 0; } near(); redraw(); hands(); shelf(); steps(); data(); return [k, last]; }, set(b, h = {}) { bench = b; Object.assign(hand, h); after(); } }; }
+  if (typeof window !== 'undefined' && (import.meta.env?.DEV || globalThis.navigator?.webdriver)) { window.__lqStage = n => { if (!dead) load(n - 1); }; window.__lab = { lesson: Boolean(LAB.lesson), step: () => high, grip: () => (grip ? { on: [grip.a, grip.b], kind: grip.mode.kind, signal: grip.signal, tilt: grip.tilt, rate: grip.rate } : null), note: () => note, show: () => show, close: () => finishShow(), introduce: list => { present(list); }, spot(id, c = null) { if (c !== null) return spotOf(bench.items[id] || bench.tools[id], c); const b = box(id); return [b.x, b.top, b.base, b.k]; }, bench: () => bench, hand, eye, view: () => view, choose, doit: a => doit(a), book, stage: () => S(), win: () => win(), /* the lab's own script, worked to its nth act */ play(n, fault = false) { let last = null; setOut(fault); const h = new Hands(bench, LAB, (s, a) => { last = a; }); let k = 0; for (const _ of LAB.run(h, { fault, sample })) { void _; if (++k >= n) break; } bench = h.s; book.rows = h.rows; climb(); drop(); if (last) { hand.held = last.a; hand.over = last.b || null; hand.tilt = last.b && /^(pour|scoop|tip|filter|wash)$/.test(last.do) ? 1.3 : 0; } near(); redraw(); hands(); shelf(); steps(); data(); return [k, last]; }, set(b, h = {}) { bench = b; Object.assign(hand, h); after(); } }; }
 
   return { ready, dispose() { dead = true; stopHold(); cancelAnimationFrame(raf); off.forEach(f => f()); math?.dispose?.(); if (flat) view?.dispose(); container.innerHTML = ''; } };
 }

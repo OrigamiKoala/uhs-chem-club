@@ -15,7 +15,7 @@ export const LAB = {
   sample: seed => ({ goal: new Draw(seed).between(2.4, 2.6, 2) }),
   bench: () => ({
     tools: ['balance'], shelf: [{ id: 'cuso4', scoop: 0.6 }, 'water', 'h2so4-conc'],
-    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'flask', ware: 'volumetric-100', label: 'Flask 1' }, { id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'thin', ware: 'volumetric-100', label: 'Flask 2' }]
+    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'flask', ware: 'volumetric-100', label: 'Flask 1', mark: '1' }, { id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'thin', ware: 'volumetric-100', label: 'Flask 2', mark: '2' }]
   }),
   rows: [
     { id: 'empty', label: 'Flask 1, empty and dry', unit: '\\mathrm{g}', dp: 3, from: 'balance', check: s => (s.items.flask.on !== 'balance' ? 'Stand Flask 1 on the balance first, with the pan zeroed before it goes on.' : s.items.flask.c.ml > 0.01 ? 'Flask 1 already has something in it.' : s.tools.balance.tare !== 0 ? 'Take the flask off, zero the empty pan, then weigh it.' : null) },

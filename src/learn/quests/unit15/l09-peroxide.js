@@ -11,7 +11,7 @@ export const LAB = {
   id: 'l09-peroxide', guide: 'procedure', sample: seed => ({ c: new Draw(seed).between(0.76, 0.93, 3) }),
   bench: p => ({
     tools: [], shelf: ['water', { id: 'peroxide', label: '$\\ce{H2O2}$, drugstore', kind: 'bottle-amber', ware: 'bottle-amber', perMl: perMl({ H2O2: p.c }) }, 'h2so4-3', { id: 'kmno4', label: '$\\ce{KMnO4}$, $0.0200\\ \\mathrm{M}$', kind: 'bottle', color: [0.35, 0.02, 0.32], perMl: perMl({ 'K+': 0.02, 'MnO4-': 0.02 }) }],
-    glass: [{ id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'flask', ware: 'volumetric-100', label: '$100.0\\ \\mathrm{mL}$ flask' }, { id: 'erlen', ware: 'flask-250', label: 'Conical flask' }, { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }]
+    glass: [{ id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'flask', ware: 'volumetric-100', label: '$100.0\\ \\mathrm{mL}$ flask' }, { id: 'erlen', ware: 'flask-250', label: 'Flask' }, { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }]
   }),
   rows: [['a', 1], ['b', 2]].flatMap(([k, n]) => [{ id: `${k}0`, label: `Run ${n}: buret at the start`, unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }, { id: `${k}1`, label: `Run ${n}: buret at the end`, unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }]),
   steps: [
