@@ -28,7 +28,7 @@ const lanes = G.layoutLanes(systems);
 
 /* ---- layout ---- */
 {
-  systems.length === 14 ? ok('14 systems, one a Learn world') : fail(`expected 14 systems, got ${systems.length}`);
+  systems.length === 15 ? ok('15 systems, one a Learn world') : fail(`expected 15 systems, got ${systems.length}`);
   lanes.length === systems.length - 1 ? ok('one jump lane between each pair on the road') : fail('lane count wrong');
 
   let min = Infinity;
@@ -142,7 +142,7 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
       const miss = nodes.filter(n => !ctx.stats.text.includes(n.name.toUpperCase())).map(n => n.name);
       if (miss.length) missing.push(`${sel}: ${miss.join(', ')}`);
     }
-    missing.length === 0 ? ok('3D terminal (538x330) prints all 14 world names regardless of selection') : fail(`names dropped at 538x330: ${missing.join(' | ')}`);
+    missing.length === 0 ? ok('3D terminal (538x330) prints all 15 world names regardless of selection') : fail(`names dropped at 538x330: ${missing.join(' | ')}`);
   }
 }
 

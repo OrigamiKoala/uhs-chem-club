@@ -65,7 +65,7 @@ export const STAGES = [
     reward: { text: 'One mole of the solid holds one mole of sulfate, so the balance counted ions you could not see.', math: r => ({ find: 'the sulfate in one liter of the water', steps: [
       { tex: `m = ${r.dry2.toFixed(3)} - ${r.paper.toFixed(3)} = ${solid(r).toFixed(3)}\\ \\mathrm{g}`, say: 'Take the paper off to leave the solid.' },
       { tex: `n = \\frac{${solid(r).toFixed(3)}\\ \\mathrm{g}}{233.39\\ \\mathrm{g/mol}} = \\hl{${(solid(r) / BASO4 * 1000).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}}`, say: 'Turn it into moles, because the formula pairs ions one to one.' },
-      { tex: `m_{\\ce{SO4^2-}} = ${(solid(r) / BASO4 * 1000).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}\\times96.06\\ \\mathrm{g/mol} = ${(solid(r) / BASO4 * SO4).toFixed(4)}\\ \\mathrm{g}`, say: 'The same moles of sulfate, as grams.' },
+      { tex: `m_{\\ce{SO4^2-}} = ${(solid(r) / BASO4 * 1000).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}\\times96.06\\ \\mathrm{g/mol} = \\hl{${(solid(r) / BASO4 * SO4).toFixed(4)}\\ \\mathrm{g}}`, say: 'The same moles of sulfate, as grams.' },
       { tex: `\\frac{${(solid(r) / BASO4 * SO4).toFixed(4)}\\ \\mathrm{g}}{0.1000\\ \\mathrm{L}} = \\hl{${result(r).toFixed(2)}\\ \\mathrm{g/L}}`, say: 'Divide by the liters of water it came from.' }] }) }
   },
   {

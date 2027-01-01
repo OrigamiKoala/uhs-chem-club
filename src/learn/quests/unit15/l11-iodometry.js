@@ -52,7 +52,7 @@ export const STAGES = [
     reward: { text: 'Iodine carried the count from a salt you could weigh exactly to one you could not.', math: r => ({ find: 'the percent of copper in the salt', steps: [
       { tex: '\\ce{IO3-} \\to 3\\,\\ce{I2} \\to 6\\,\\ce{S2O3^2-}', say: 'One iodate ends up using six thiosulfates.' },
       { tex: `c = \\frac{6\\times0.1000\\times10^{-3}\\ \\mathrm{mol}}{${((r.k1 - r.k0) / 1000).toFixed(5)}\\ \\mathrm{L}} = \\hl{${thio(r).toFixed(4)}\\ \\mathrm{M}}`, say: 'The known iodate gives the strength of the thiosulfate.' },
-      { tex: `n_{\\ce{Cu}} = ${thio(r).toFixed(4)}\\ \\mathrm{M}\\times${((r.c1 - r.c0) / 1000).toFixed(5)}\\ \\mathrm{L} = ${(thio(r) * (r.c1 - r.c0)).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}`, say: 'Two copper, one iodine, two thiosulfate: copper and thiosulfate are equal in moles.' },
+      { tex: `n_{\\ce{Cu}} = ${thio(r).toFixed(4)}\\ \\mathrm{M}\\times${((r.c1 - r.c0) / 1000).toFixed(5)}\\ \\mathrm{L} = \\hl{${(thio(r) * (r.c1 - r.c0)).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}}`, say: 'Two copper, one iodine, two thiosulfate: copper and thiosulfate are equal in moles.' },
       { tex: `\\frac{${(thio(r) * (r.c1 - r.c0)).toFixed(3)}\\times10^{-3}\\times63.55\\ \\mathrm{g}}{${r.mass.toFixed(3)}\\ \\mathrm{g}}\\times100 = \\hl{${copper(r).toFixed(1)}\\%}`, say: 'In grams, as a share of the salt you weighed.' }] }) }
   },
   {

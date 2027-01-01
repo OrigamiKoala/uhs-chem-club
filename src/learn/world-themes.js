@@ -61,7 +61,7 @@ export const WORLD_THEMES = {
   unit12: { hue: 10, sat: 30, accent: '#d87866', sky: ['#2a1d1a', '#c08158'], ground: '#3a2a24', scene: 'canyon', dimBy: 0.35 },
   unit13: { hue: 78, sat: 14, accent: '#bdb98f', sky: ['#4b4f4e', '#b4b3a6'], ground: '#2a2b28', scene: 'swamp', dimBy: 0.55 },
   unit14: { hue: 24, sat: 8, accent: '#ddb08c', sky: ['#687888', '#d8cfc2'], ground: '#5a524a', scene: 'reactor', glow: '#e4783e', dimBy: 0.6 },
-  unit15: { hue: 48, sat: 7, accent: '#d2c9a6', sky: ['#5f6f80', '#c4cbd0'], ground: '#4c4b3c', scene: 'assay', dimBy: 0.55 }
+  unit15: { hue: 48, sat: 7, accent: '#cdc77e', sky: ['#5f6f80', '#c4cbd0'], ground: '#4c4b3c', scene: 'assay', dimBy: 0.55 }
 };
 
 /** The SCOURED PLATE scale at the same lightness, in the world's hue. */

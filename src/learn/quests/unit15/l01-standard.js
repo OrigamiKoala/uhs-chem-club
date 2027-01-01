@@ -69,7 +69,7 @@ export const STAGES = [
       { tex: `n = \\frac{${r.salt.toFixed(3)}\\ \\mathrm{g}}{249.69\\ \\mathrm{g/mol}} = ${(r.salt / M).toFixed(6)}\\ \\mathrm{mol}`, say: 'Turn the mass of crystals into moles, since every concentration counts moles.' },
       { tex: `c_1 = \\frac{${(r.salt / M).toFixed(6)}\\ \\mathrm{mol}}{0.1000\\ \\mathrm{L}} = \\hl{${stock(r).toFixed(4)}\\ \\mathrm{M}}`, say: 'Divide by the liters of solution, which the ring fixes.' },
       { tex: `c_2 = ${stock(r).toFixed(4)}\\ \\mathrm{M}\\times\\frac{10.00\\ \\mathrm{mL}}{100.0\\ \\mathrm{mL}} = \\hl{${thin(r).toFixed(5)}\\ \\mathrm{M}}`, say: 'The pipet carried the same moles into ten times the volume.' },
-      { tex: `m_{\\text{water}} = ${r.full.toFixed(3)} - ${r.empty.toFixed(3)} - ${r.salt.toFixed(3)} = ${(r.full - r.empty - r.salt).toFixed(3)}\\ \\mathrm{g}`, say: 'Molality needs the water alone, so take off the flask and the crystals.' },
+      { tex: `m_{\\text{water}} = ${r.full.toFixed(3)} - ${r.empty.toFixed(3)} - ${r.salt.toFixed(3)} = \\hl{${(r.full - r.empty - r.salt).toFixed(3)}\\ \\mathrm{g}}`, say: 'Molality needs the water alone, so take off the flask and the crystals.' },
       { tex: `b_1 = \\frac{${(r.salt / M).toFixed(6)}\\ \\mathrm{mol}}{${((r.full - r.empty - r.salt) / 1000).toFixed(6)}\\ \\mathrm{kg}} = \\hl{${molal(r).toFixed(4)}\\ \\mathrm{mol/kg}}`, say: 'Divide the same moles by kilograms of water.' }] }) }
   },
   {

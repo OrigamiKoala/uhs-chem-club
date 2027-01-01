@@ -65,9 +65,9 @@ export const STAGES = [
     hints: ['Start with the slope: absorbance divided by concentration.', 'Compare the brass\'s absorbance with the slope to get what was in the cell.', 'Multiply by five for the dilution, turn that into moles in $100.0\\ \\mathrm{mL}$, then into grams.'],
     reward: { text: 'The line turned a color into a concentration, and the dilution and the mass turned that into a percent.', math: r => { const c = inCell(r); return { find: 'the percent of copper in the brass', steps: [
       { tex: `\\text{slope} = \\hl{${slope(r).toFixed(1)}\\ \\mathrm{M^{-1}}}`, say: 'The best line through zero and the three standards rises by this much for each mole per liter.' },
-      { tex: `c_{\\text{cell}} = \\frac{${r.brass.toFixed(3)}}{${slope(r).toFixed(1)}\\ \\mathrm{M^{-1}}} = ${c.toFixed(5)}\\ \\mathrm{M}`, say: 'Divide the absorbance of the brass by the slope to read the line backward.' },
-      { tex: `c_{\\text{flask}} = ${c.toFixed(5)}\\ \\mathrm{M}\\times\\frac{50.00}{10.00} = ${(c * 5).toFixed(5)}\\ \\mathrm{M}`, say: 'Undo the dilution, because the copper came from the solution before it was thinned.' },
-      { tex: `m = ${(c * 5).toFixed(5)}\\ \\mathrm{M}\\times0.1000\\ \\mathrm{L}\\times63.55\\ \\mathrm{g/mol} = ${(c * 5 * 6.3546).toFixed(4)}\\ \\mathrm{g}`, say: 'Moles in the whole flask, times the molar mass, give grams of copper.' },
+      { tex: `c_{\\text{cell}} = \\frac{${r.brass.toFixed(3)}}{${slope(r).toFixed(1)}\\ \\mathrm{M^{-1}}} = \\hl{${c.toFixed(5)}\\ \\mathrm{M}}`, say: 'Divide the absorbance of the brass by the slope to read the line backward.' },
+      { tex: `c_{\\text{flask}} = ${c.toFixed(5)}\\ \\mathrm{M}\\times\\frac{50.00}{10.00} = \\hl{${(c * 5).toFixed(5)}\\ \\mathrm{M}}`, say: 'Undo the dilution, because the copper came from the solution before it was thinned.' },
+      { tex: `m = ${(c * 5).toFixed(5)}\\ \\mathrm{M}\\times0.1000\\ \\mathrm{L}\\times63.55\\ \\mathrm{g/mol} = \\hl{${(c * 5 * 6.3546).toFixed(4)}\\ \\mathrm{g}}`, say: 'Moles in the whole flask, times the molar mass, give grams of copper.' },
       { tex: `\\frac{${(c * 5 * 6.3546).toFixed(4)}\\ \\mathrm{g}}{0.500\\ \\mathrm{g}}\\times100 = \\hl{${percent(r).toFixed(1)}\\%}`, say: 'Compare that with the brass that was dissolved.' }] }; } }
   },
   {

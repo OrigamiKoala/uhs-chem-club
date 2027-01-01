@@ -58,7 +58,7 @@ export const STAGES = [
     reward: { text: 'Each dye settled at its own share of the distance. The drink made two spots, so two dyes are in it.' }
   },
   {
-    kind: 'calc', title: 'Calculate', prompt: 'What are the $R_f$ values of the drink\'s spots, and which dyes are they?', facts: '$R_f = \\dfrac{\\text{distance of the spot}}{\\text{distance of the front}}$, both measured from the pencil line.',
+    kind: 'calc', title: 'Calculate', prompt: 'What are the $R_f$ values of the drink\'s spots, and which dyes are they?', facts: '$R_f = \\dfrac{\\text{spot}}{\\text{front}}$, with both distances measured from the pencil line.',
     hints: ['Look at the two distances each ratio needs, both from the line.', 'Compare each of the drink\'s ratios with the ratios of the known dyes on the same strip.', 'If a spot and a known dye have the same ratio and the same color, they are very likely the same dye.'],
     reward: { text: 'The ratios match two of the known dyes. Because $R_f$ is a ratio, it does not matter how long you let the strip run.', math: r => ({ find: 'the $R_f$ of each spot from the drink', steps: [
       { tex: `R_f = \\frac{${r.d1.toFixed(1)}\\ \\mathrm{cm}}{${r.front.toFixed(1)}\\ \\mathrm{cm}} = \\hl{${rf(r, 'd1').toFixed(2)}}`, say: 'The lower spot went this share of the way the solvent went.' },

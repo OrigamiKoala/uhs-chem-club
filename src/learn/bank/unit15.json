@@ -3900,7 +3900,7 @@
           "quest": "l15-mixture",
           "tier": "olympiad",
           "beyondAp": true,
-          "question": "Ether holds aniline, $\\smiles{Nc1ccccc1}$, and naphthalene, which is neither an acid nor a base. Which wash moves the aniline into the water?",
+          "question": "Ether holds aniline, $\\ce{C6H5NH2}$, and naphthalene, which is neither an acid nor a base. Which wash moves the aniline into the water?",
           "options": [
             {
               "id": "a",
@@ -4282,11 +4282,11 @@
           "options": [
             {
               "id": "a",
-              "label": "About $9\\%$ too low"
+              "label": "$8.5\\%$ too low"
             },
             {
               "id": "b",
-              "label": "About $9\\%$ too high"
+              "label": "$8.5\\%$ too high"
             },
             {
               "id": "c",
@@ -4298,7 +4298,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "At 25 °C a mole fills $24.5\\ \\mathrm{L}$. Dividing by $22.4$ gives $9\\%$ too many moles, and the molar mass is the mass over the moles. It comes out at $\\frac{22.4}{24.5} = 91\\%$ of the true value."
+          "explanation": "At 25 °C a mole fills $24.5\\ \\mathrm{L}$. Dividing by $22.4$ counts too many moles, and the molar mass is the mass over the moles. It comes out at $\\frac{22.4}{24.5} = 91.5\\%$ of the true value."
         },
         {
           "id": "l16-two-ways#b8",

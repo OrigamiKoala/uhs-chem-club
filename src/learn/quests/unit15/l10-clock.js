@@ -58,8 +58,8 @@ export const STAGES = [
     hints: ['Look at runs A and B for iodide, and at A and C for persulfate.', 'Compare the ratio of the rates with the ratio of the concentrations.', 'The concentrations in A and D are the same, so the ratio of their rates is the ratio of their constants.'],
     reward: { text: 'Halving either reactant halved the rate, so the slow step is first order in each. Warming by about fifteen degrees more than doubled it.', math: r => ({ find: 'the activation energy from runs A and D', steps: [
       { tex: `\\frac{\\text{rate}_A}{\\text{rate}_B} = \\frac{t_B}{t_A} = \\frac{${r.tb.toFixed(0)}}{${r.ta.toFixed(0)}} = ${(r.tb / r.ta).toFixed(2)} \\approx 2^1`, say: 'Halving iodide halved the rate, so the order is one, and persulfate behaves the same.' },
-      { tex: `\\ln\\frac{k_D}{k_A} = \\ln\\frac{${r.ta.toFixed(0)}}{${r.td.toFixed(0)}} = ${Math.log(r.ta / r.td).toFixed(3)}`, say: 'The rates differ only through the constants, and the rate is one over the time.' },
-      { tex: `\\frac{1}{${(r.Ta + 273.15).toFixed(1)}} - \\frac{1}{${(r.Td + 273.15).toFixed(1)}} = ${((1 / (r.Ta + 273.15) - 1 / (r.Td + 273.15)) * 1e4).toFixed(3)}\\times10^{-4}\\ \\mathrm{K^{-1}}`, say: 'Both temperatures go in as kelvins.' },
+      { tex: `\\ln\\frac{k_D}{k_A} = \\ln\\frac{${r.ta.toFixed(0)}}{${r.td.toFixed(0)}} = \\hl{${Math.log(r.ta / r.td).toFixed(3)}}`, say: 'The rates differ only through the constants, and the rate is one over the time.' },
+      { tex: `\\frac{1}{${(r.Ta + 273.15).toFixed(1)}} - \\frac{1}{${(r.Td + 273.15).toFixed(1)}} = \\hl{${((1 / (r.Ta + 273.15) - 1 / (r.Td + 273.15)) * 1e4).toFixed(3)}\\times10^{-4}\\ \\mathrm{K^{-1}}}`, say: 'Both temperatures go in as kelvins.' },
       { tex: `E_a = \\frac{8.314\\times${Math.log(r.ta / r.td).toFixed(3)}}{${((1 / (r.Ta + 273.15) - 1 / (r.Td + 273.15)) * 1e4).toFixed(3)}\\times10^{-4}} = \\hl{${ea(r).toFixed(1)}\\ \\mathrm{kJ/mol}}`, say: 'Rearranged for the energy, and turned from joules to kilojoules.' }] }) }
   },
   {

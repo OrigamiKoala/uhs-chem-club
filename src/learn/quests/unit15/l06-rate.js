@@ -65,8 +65,8 @@ export const STAGES = [
     hints: ['Look at the three plots of run 1 for the one with no bend.', 'Compare the slopes of the two runs with their $[\\ce{OH-}]$.', 'If twice the base gives twice the slope, divide each slope by its own $[\\ce{OH-}]$ and average.'],
     reward: { text: 'The plot of $\\ln A$ is straight, so the order in dye is one. Doubling $[\\ce{OH-}]$ doubled the slope, so the order in base is one as well.', math: r => ({ find: 'the rate constant of the fading', steps: [
       { tex: `\\ln A = \\ln A_0 - k'\\,t, \\qquad k'_1 = ${rate(r.a).toFixed(5)}\\ \\mathrm{s^{-1}}`, say: 'The straight plot falls by this much each second in run 1.' },
-      { tex: `\\frac{k'_2}{k'_1} = \\frac{${rate(r.b).toFixed(5)}}{${rate(r.a).toFixed(5)}} = ${(rate(r.b) / rate(r.a)).toFixed(2)} \\approx \\frac{${r.strong.toFixed(4)}}{0.0200}`, say: 'The slope grew as much as the base did, so the order in base is one.' },
-      { tex: `k = \\frac{k'}{[\\ce{OH-}]}:\\quad ${(rate(r.a) / 0.02).toFixed(3)}\\ \\text{and}\\ ${(rate(r.b) / r.strong).toFixed(3)}`, say: 'Dividing out the base leaves the constant, once from each run.' },
+      { tex: `\\frac{k'_2}{k'_1} = \\frac{${rate(r.b).toFixed(5)}}{${rate(r.a).toFixed(5)}} = \\hl{${(rate(r.b) / rate(r.a)).toFixed(2)}} \\approx \\frac{${r.strong.toFixed(4)}}{0.0200}`, say: 'The slope grew as much as the base did, so the order in base is one.' },
+      { tex: `k = \\frac{k'}{[\\ce{OH-}]}:\\quad \\hl{${(rate(r.a) / 0.02).toFixed(3)}\\ \\text{and}\\ ${(rate(r.b) / r.strong).toFixed(3)}}`, say: 'Dividing out the base leaves the constant, once from each run.' },
       { tex: `k = \\hl{${kOf(r).toFixed(3)}\\ \\mathrm{M^{-1}\\,s^{-1}}}`, say: 'The two agree, and their average is the best value.' }] }) }
   },
   {

@@ -48,7 +48,7 @@ export const STAGES = [
       { tex: `n_{\\ce{MnO4-}} = 0.0200\\ \\mathrm{M}\\times${(avg(r) / 1000).toFixed(5)}\\ \\mathrm{L} = ${(avg(r) * 0.02).toFixed(4)}\\times10^{-3}\\ \\mathrm{mol}`, say: 'The average volume gives the moles of permanganate.' },
       { tex: `n_{\\ce{H2O2}} = ${(avg(r) * 0.02).toFixed(4)}\\times10^{-3}\\times\\frac{5}{2} = \\hl{${(avg(r) * 0.05).toFixed(4)}\\times10^{-3}\\ \\mathrm{mol}}`, say: 'Five peroxides react with every two permanganates.' },
       { tex: `c = \\frac{${(avg(r) * 0.05).toFixed(4)}\\times10^{-3}\\ \\mathrm{mol}}{0.01000\\ \\mathrm{L}}\\times\\frac{100.0}{10.00} = \\hl{${conc(r).toFixed(3)}\\ \\mathrm{M}}`, say: 'Divide by the volume titrated, then undo the tenfold dilution.' },
-      { tex: `${conc(r).toFixed(3)}\\ \\mathrm{M}\\times${M}\\ \\mathrm{g/mol} = ${(conc(r) * M).toFixed(1)}\\ \\mathrm{g/L} \\approx ${(conc(r) * M / 10).toFixed(2)}\\%`, say: 'In grams for each hundred milliliters, it can be set beside the label.' }] }) }
+      { tex: `${conc(r).toFixed(3)}\\ \\mathrm{M}\\times${M}\\ \\mathrm{g/mol} = ${(conc(r) * M).toFixed(1)}\\ \\mathrm{g/L} \\approx \\hl{${(conc(r) * M / 10).toFixed(2)}\\%}`, say: 'In grams for each hundred milliliters, it can be set beside the label.' }] }) }
   },
   {
     kind: 'fault', title: 'One mistake', answer: 'low', prompt: 'If each final reading is taken with the eye above the curve, how does the concentration of peroxide come out?', miss: 'The run says otherwise. From above, the line of sight crosses the scale higher up, where the numbers are smaller.',

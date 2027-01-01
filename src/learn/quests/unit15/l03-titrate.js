@@ -89,7 +89,7 @@ export const STAGES = [
       math: r => { const v = used(r, 'k0', 'k1'); const a = (used(r, 'a0', 'a1') + used(r, 'b0', 'b1')) / 2; const c = base(r); return { find: 'the concentration of acetic acid in the vinegar', key: [['V_{\\text{KHP}}', 'base used on the KHP'], ['V_{\\text{acid}}', 'average base used on the vinegar']], steps: [
         { tex: `n_{\\text{KHP}} = \\frac{${r.mass.toFixed(3)}\\ \\mathrm{g}}{204.22\\ \\mathrm{g/mol}} = ${(r.mass / KHP * 1000).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}`, say: 'Turn the mass of KHP into moles, because acid and base react mole for mole.' },
         { tex: `c_{\\ce{NaOH}} = \\frac{${(r.mass / KHP * 1000).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}}{${(v / 1000).toFixed(5)}\\ \\mathrm{L}} = \\hl{${c.toFixed(4)}\\ \\mathrm{M}}`, say: 'The same number of moles of base came out of the buret, so divide by its volume in liters.' },
-        { tex: `n_{\\text{acid}} = ${c.toFixed(4)}\\ \\mathrm{M} \\times ${(a / 1000).toFixed(5)}\\ \\mathrm{L} = ${(c * a).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}`, say: 'Now the base is known, its average volume gives the moles of acid in the vinegar.' },
+        { tex: `n_{\\text{acid}} = ${c.toFixed(4)}\\ \\mathrm{M} \\times ${(a / 1000).toFixed(5)}\\ \\mathrm{L} = \\hl{${(c * a).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}}`, say: 'Now the base is known, its average volume gives the moles of acid in the vinegar.' },
         { tex: `c_{\\text{acid}} = \\frac{${(c * a).toFixed(3)}\\times10^{-3}\\ \\mathrm{mol}}{0.00500\\ \\mathrm{L}} = \\hl{${vinegar(r).toFixed(3)}\\ \\mathrm{M}}`, say: 'Those moles came from the pipet, so divide by the volume it holds.' }] }; }
     }
   },
