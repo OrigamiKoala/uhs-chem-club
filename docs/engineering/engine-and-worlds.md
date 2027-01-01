@@ -58,9 +58,9 @@ Submissions, Inventory`; the rest are code constants. `Db.getAll` memoizes per e
 
 ## Learn track
 
-Fourteen worlds in road order (`unit01`…`unit14`): Tallow (atoms, table, mole), Lanternfall (light,
+Fifteen worlds in road order (`unit01`…`unit15`): Tallow (atoms, table, mole), Lanternfall (light,
 orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kettle, Teeter, Verdigris,
-Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
+Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo, Touchstone (laboratories, no boss). Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (12 + `boss-eater`), Ligar (14 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
 (9 + `boss-crucible`), Mirrowen (11 + `boss-undertow`), Kettle (14 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
@@ -1525,3 +1525,25 @@ Eight more, 65 stages, after the last bench of three worlds: Lanternfall `q11-hy
   Rooms of the assay level share their walls: `columnWall`'s `hollow` cuts each wall's rock at the shared plane, so no column stands in the next room, and lays a slab behind the
   outer walls, so no joint shows the sky. `verify:walk` holds the way in. Its lamps reach 10 to 11.5 m, since 16 may overlap. `keepOut` in `npc/intros/ligar.js` keeps opening scenes out of the drift.
 - **Budgets.** Ligar is allowed 1.1M triangles and Lodestone 700 draws (its three rooms past AP left out: each has 62 draws and 130k triangles of its own).
+
+## The laboratory bench (Touchstone, 2027-01-01)
+
+A lab is a quest with `play: 'lab'` and `arena: 'lab'`. Its module exports `LAB` (the experiment), `STAGES` and `BUILDS_ON`, and `mount` hands them to `lab/mount.js`. It has
+no tabletop, no `SOLUTIONS` and no lead line, and the checks that expect those skip it: `verify:labs` is the one that holds labs.
+
+- **One state, one way to change it.** `lab/bench.js`: `createBench(spec, seed)` and `act(state, { do, a, b, n })`, pure. A finger, two taps, an introduction, a replay and the
+  check's hands all go through `act`. `keysFor(s, a, b)` and `keysOn(s, id)` say what is offered; `verify:labs` fails when a lab's careful script does something they do not offer.
+- **The chemistry is worked out, not scripted.** `lab/engine.js` keeps what is in a vessel and asks the engine (`public/lab/engine.wasm`, 1.1 MB compressed, fetched when a lab
+  opens; `tools/lab-engine/`). `reagents.js` registers what it lacks, each constant with its source. Organic layers and crystals are `organics.js`.
+- **Hands.** `gesture.js`: drag to carry; over something it can pour into, a vessel locks on and dragging up tips it farther. A buret's tap is a lever, a balance's ZERO is a
+  key on its front, a flask is shaken to swirl it. Two taps and a held key do the same. `lesson.js` is the practice bench before the first lab.
+- **Introductions.** `introduce.js` has one entry for each kind of instrument: a name, a use, and a pair of hands that use it on a bench of its own. Shown one at a time, once (kept in
+  `store.js`): in a guided lab when its step comes, in the others before the work begins.
+- **Labels.** `sticker.js` prints what is in a bottle or a jar on its glass. Working glass has no label. `mark: '1'` puts a wax-pencil mark on a flask, only where a lab has to
+  tell two alike ones apart.
+- **What a lab must have.** `sample(seed)`, `bench(sample)`, `rows` (what is recorded, with `check` for a reading taken in the wrong state), `steps` with `done`, `calc` from the
+  student's own rows, `result` and `truth`, and `run(h, { fault })`: a careful pair of hands and one that makes the stage's mistake. `tools/lib/lab-notebooks.mjs` needs a
+  notebook for it, worked by hand.
+- **Traps.** A boat of an organic solid is not empty (`isEmpty` counts `org`). The pH of a buffer shifts with ionic strength, so `l12` aims by the meter and not by the
+  tabled p$K_a$ alone. `l13`'s careless run names the bottles right for some samples: judge a fault over several.
+- **Looking.** `node tools/lab-shots.mjs` for stills; `MODE=off node tools/lab-hands.mjs` makes every movement with real pointer events and goes through the introductions.

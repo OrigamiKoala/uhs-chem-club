@@ -1,6 +1,8 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new sections are built; phase 7 is not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new sections are built, and so is phase 7.
+
+**Phase 7 is built (2027-01-01):** the laboratory world is Touchstone (`unit15`, `docs/plans/touchstone-photoreal.md`): sixteen labs, 75 stages, each with a worked problem and 8 practice questions, in a photographed assay house with two benches to a room. It has no boss, by the owner's choice. The labs are worked with the hands (drag to carry, pour, turn and press, and the same by taps), taught at a practice bench first; each instrument is shown once, in use. The game has 151 benches and 1,631 stages. Left: its briefing film, which the owner put off, and the owner's own look and play; nothing was played through by a person.
 
 **Phase 3 is built (2027-01-01):** the other nine of the first fifteen benches, nine stages each (QUI-2 `q8-steady`, MIR-1 `q8-fraction`, MIR-2 `q9-particles`, EMB-1 `q8-work`, EMB-2 `q9-lattice`, BRI-1 `q7-agents`, BRI-2 `q8-compete`, LOD-1 `q7-isomers`, LOD-2 `q8-field`), each with a room of its own, and the seven single stages for Bellows and Cinder Halo. Mirrowen `q7-separate`'s account of boiling-point elevation is corrected. With phases 4 and 6 and Thornmere's new sections the game has 127 benches and 1,491 stages. Brinewire's `q9-ladder` moved to a house by the pier, because `q7-agents` stands where it was. The briefing films were not made again.
 
@@ -18,7 +20,7 @@ Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new secti
 **Phase 1 progress, 2026-12-31.**
 - Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.
 - Built: a site for each new bench. Kettle has a filter house and a laboratory, and reuses its pickling room; Mirrowen has a water laboratory on the main quay. Opening scenes are placed and the pixel maps of both worlds are re-baked.
-- Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules wait for phase 7, and the Thornmere site sizes for its new sections.
+- Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules came with phase 7, and the Thornmere site sizes for its new sections.
 - Checked: every AP question that section 4.1 names can now be answered from a stage.
 - Rebuilt on 2026-12-31, because the first versions looked like toys: Kettle's pickling bench, filter house and laboratory, Mirrowen's water laboratory, the cased instrument on every bench of those two worlds, and the 3D On instruments of the new benches. They are made from a shared library of laboratory things (`src/three/labware.js`, held by `verify:labware`).
 - Films: `unit06` and `unit07` are remade. The campaign's `intro` still shows Kettle, Tallow and Bellows as they were; the owner chose not to refilm it, so `verify:films` warns about it. The phase 2 rooms came after the films, so `unit06`, `unit08` and `unit11` are also marked as out of date.
