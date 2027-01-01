@@ -68,7 +68,8 @@ function parseChem(src) {
   const s = src
     .replace(/<=>|<->/g, ' ⇌ ')
     .replace(/->/g, ' → ')
-    .replace(/<-/g, ' ← ');
+    .replace(/<-/g, ' ← ')
+    .replace(/\s*\*\s*/g, '·');
   const nodes = [];
   let i = 0;
   let prevWasAtomOrClose = false;
@@ -401,6 +402,9 @@ function paintNode(ctx, n, x, y, size, weight, color, xScale = 1) {
   }
   return 0;
 }
+
+/** How wide `drawMathText` would set this, in pixels at this size. */
+export const mathTextWidth = (ctx, text, size = 11, weight = 500) => measureNodes(ctx, parseMixed(String(text)), size, weight).w;
 
 /**
  * Paint a mixed plain+LaTeX string onto a 2D canvas context.

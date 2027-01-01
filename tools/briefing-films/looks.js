@@ -20,7 +20,7 @@ import { patchHooks } from '/src/three/gpu/patch.js';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The folder a skin's pictures lie in when two files share a name. */
 const HOME = { 'tallow-skin': 'tallow', 'lf-skin': 'lanternfall', 'kettle-skin': 'kettle', 'bellows-skin': 'bellows', 'ember-skin': 'ember', 'lg-skin': 'ligar', 'mw-skin': 'mirrowen',
-  'tt-skin': 'teeter', 'vd-skin': 'verdigris', 'bw-skin': 'brinewire', 'ql-skin': 'quicklight', 'ls-skin': 'lodestone', 'ch-skin': 'cinderhalo' };
+  'tt-skin': 'teeter', 'vd-skin': 'verdigris', 'bw-skin': 'brinewire', 'ql-skin': 'quicklight', 'ls-skin': 'lodestone', 'ch-skin': 'cinderhalo', 'ts-skin': 'touchstone' };
 /** Patches that lay weather, light or air over a surface: not a surface themselves. The films light and weather for themselves. */
 const OVER = /^(bake|world-cover|.*-cover$|.*-air|.*-air:|.*-door$|.*weather|.*-wear|.*-snow|.*-snowed$|.*-ash$|.*-salt$|ktcontact|qlfoot|kt-wall-grime|kt-floor|ls-pad|bellows-deck|.*-column-shade|cover\d|onBefore)/;
 /** Painted steel that carries its colour and its shine on its vertices. */

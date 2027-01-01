@@ -1643,6 +1643,182 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Agathe Rennick",
     "fromRole": "Reactor engineer",
     "subject": "The reactor is cool and they are coming home"
+  },
+  {
+    "id": "unit15/l01-standard",
+    "questKey": "unit15/l01-standard",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Two Solutions of Copper",
+    "fromId": "touchstone-head",
+    "fromName": "Beatrix Colm",
+    "fromRole": "Head assayer",
+    "subject": "Your flask has a label now"
+  },
+  {
+    "id": "unit15/l02-color",
+    "questKey": "unit15/l02-color",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Copper in Brass",
+    "fromId": "touchstone-head",
+    "fromName": "Beatrix Colm",
+    "fromRole": "Head assayer",
+    "subject": "The brass fitting"
+  },
+  {
+    "id": "unit15/l03-titrate",
+    "questKey": "unit15/l03-titrate",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Titrating Vinegar",
+    "fromId": "touchstone-glass",
+    "fromName": "Hesper Doyle",
+    "fromRole": "Glass keeper",
+    "subject": "About that vinegar"
+  },
+  {
+    "id": "unit15/l04-heat",
+    "questKey": "unit15/l04-heat",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "A Salt for a Hand Warmer",
+    "fromId": "touchstone-boiler",
+    "fromName": "Garrick Stroud",
+    "fromRole": "Boiler keeper",
+    "subject": "Warm hands"
+  },
+  {
+    "id": "unit15/l05-gravimetric",
+    "questKey": "unit15/l05-gravimetric",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Sulfate by Mass",
+    "fromId": "touchstone-weigher",
+    "fromName": "Tadeo Lunn",
+    "fromRole": "Weigher",
+    "subject": "The mass did not change"
+  },
+  {
+    "id": "unit15/l06-rate",
+    "questKey": "unit15/l06-rate",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "The Fading Violet",
+    "fromId": "touchstone-boiler",
+    "fromName": "Garrick Stroud",
+    "fromRole": "Boiler keeper",
+    "subject": "The violet stain"
+  },
+  {
+    "id": "unit15/l07-spots",
+    "questKey": "unit15/l07-spots",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Dyes in a Drink",
+    "fromId": "touchstone-carrier",
+    "fromName": "Nell Farraday",
+    "fromRole": "Sample carrier",
+    "subject": "Two dyes, not one"
+  },
+  {
+    "id": "unit15/l08-purify",
+    "questKey": "unit15/l08-purify",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Cleaning a Crude Acid",
+    "fromId": "touchstone-weigher",
+    "fromName": "Tadeo Lunn",
+    "fromRole": "Weigher",
+    "subject": "White crystals"
+  },
+  {
+    "id": "unit15/l09-peroxide",
+    "questKey": "unit15/l09-peroxide",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Peroxide from the Drugstore",
+    "fromId": "touchstone-glass",
+    "fromName": "Hesper Doyle",
+    "fromRole": "Glass keeper",
+    "subject": "The old bottle"
+  },
+  {
+    "id": "unit15/l10-clock",
+    "questKey": "unit15/l10-clock",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "The Iodine Clock",
+    "fromId": "touchstone-glass",
+    "fromName": "Hesper Doyle",
+    "fromRole": "Glass keeper",
+    "subject": "It went blue"
+  },
+  {
+    "id": "unit15/l11-iodometry",
+    "questKey": "unit15/l11-iodometry",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Copper by Iodine",
+    "fromId": "touchstone-glass",
+    "fromName": "Hesper Doyle",
+    "fromRole": "Glass keeper",
+    "subject": "The blue that goes away"
+  },
+  {
+    "id": "unit15/l12-buffer",
+    "questKey": "unit15/l12-buffer",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "A Buffer to Order",
+    "fromId": "touchstone-head",
+    "fromName": "Beatrix Colm",
+    "fromRole": "Head assayer",
+    "subject": "It held"
+  },
+  {
+    "id": "unit15/l13-bottles",
+    "questKey": "unit15/l13-bottles",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Six Bottles",
+    "fromId": "touchstone-carrier",
+    "fromName": "Nell Farraday",
+    "fromRole": "Sample carrier",
+    "subject": "Six labels, tied with wire"
+  },
+  {
+    "id": "unit15/l14-shell",
+    "questKey": "unit15/l14-shell",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Calcium Carbonate in Eggshell",
+    "fromId": "touchstone-weigher",
+    "fromName": "Tadeo Lunn",
+    "fromRole": "Weigher",
+    "subject": "The hens are fine"
+  },
+  {
+    "id": "unit15/l15-mixture",
+    "questKey": "unit15/l15-mixture",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "Two Solids, One Jar",
+    "fromId": "touchstone-carrier",
+    "fromName": "Nell Farraday",
+    "fromRole": "Sample carrier",
+    "subject": "Two jars now"
+  },
+  {
+    "id": "unit15/l16-two-ways",
+    "questKey": "unit15/l16-two-ways",
+    "worldId": "unit15",
+    "worldName": "Touchstone",
+    "questTitle": "One Molar Mass, Two Ways",
+    "fromId": "touchstone-head",
+    "fromName": "Beatrix Colm",
+    "fromRole": "Head assayer",
+    "subject": "Signed"
   }
 ].map(m => Object.freeze(m)));
 

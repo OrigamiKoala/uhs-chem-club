@@ -145,5 +145,16 @@ export const TOPICS = {
       'q1-still-warm#b1', 'q1-still-warm#b2', 'q2-what-comes-off#b2', 'q2-what-comes-off#b1', 'q3-equations#b2', 'q3-equations#b1',
       'q4-stability#b2', 'q4-stability#b1', 'q5-half-gone#b2', 'q5-half-gone#b1', 'q6-shortfall#b2', 'q6-shortfall#b1'
     ]
+  },
+  unit15: {
+    slug: 'laboratory-chemistry',
+    name: 'Laboratory Chemistry',
+    line: 'Solutions, titration, spectrophotometry, calorimetry, gravimetric analysis, kinetics, chromatography, recrystallization, and extraction.',
+    description: "Titration, Beer's law, gravimetric analysis, chromatography, recrystallization and extraction: definitions and practice problems with answers.",
+    questions: [
+      'l01-standard#b1', 'l02-color#b1', 'l03-titrate#b1', 'l04-heat#b1', 'l05-gravimetric#b1', 'l06-rate#b1', 'l07-spots#b1',
+      'l08-purify#b3', 'l09-peroxide#b1', 'l10-clock#b1', 'l11-iodometry#b1', 'l12-buffer#b2', 'l13-bottles#b2', 'l14-shell#b1',
+      'l15-mixture#b2', 'l16-two-ways#b1'
+    ]
   }
 };

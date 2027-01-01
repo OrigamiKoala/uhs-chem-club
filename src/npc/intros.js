@@ -30,11 +30,12 @@ import * as quicklight from './intros/quicklight.js';
 import * as lodestone from './intros/lodestone.js';
 import * as thornmere from './intros/thornmere.js';
 import * as cinderhalo from './intros/cinderhalo.js';
+import * as touchstone from './intros/touchstone.js';
 
-const DATA = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo };
+const DATA = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo, touchstone };
 const IDS = {
   tallow: 'unit01', lanternfall: 'unit02', ligar: 'unit03', bellows: 'unit04', ember: 'unit05', mirrowen: 'unit06', kettle: 'unit07',
-  teeter: 'unit08', verdigris: 'unit09', brinewire: 'unit10', quicklight: 'unit11', lodestone: 'unit12', thornmere: 'unit13', cinderhalo: 'unit14'
+  teeter: 'unit08', verdigris: 'unit09', brinewire: 'unit10', quicklight: 'unit11', lodestone: 'unit12', thornmere: 'unit13', cinderhalo: 'unit14', touchstone: 'unit15'
 };
 
 export const INTRO_WORLDS = Object.freeze(Object.entries(DATA).map(([key, d]) => ({

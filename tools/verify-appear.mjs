@@ -105,7 +105,7 @@ const THREE = await import('three'), D = await import('../src/three/ring.js'), {
 /* ---------------------------------------------------------------- 3. the worlds */
 const WORLDS = {
   tallow: 'TallowWorld', lanternfall: 'LanternfallWorld', ligar: 'LigarWorld', bellows: 'BellowsWorld', ember: 'EmberReachWorld', mirrowen: 'MirrowenWorld', kettle: 'KettleWorld', teeter: 'TeeterWorld',
-  verdigris: 'VerdigrisWorld', brinewire: 'BrinewireWorld', quicklight: 'QuicklightWorld', lodestone: 'LodestoneWorld', thornmere: 'ThornmereWorld', cinderhalo: 'CinderHaloWorld'
+  verdigris: 'VerdigrisWorld', brinewire: 'BrinewireWorld', quicklight: 'QuicklightWorld', lodestone: 'LodestoneWorld', thornmere: 'ThornmereWorld', cinderhalo: 'CinderHaloWorld', touchstone: 'TouchstoneWorld'
 };
 const pick = process.argv.slice(2).filter(a => !a.startsWith('-')), EYE = 1.7, said = [], all = Object.keys(WORLDS), JOBS = 3;
 if (!pick.length) await Promise.all(Array.from({ length: JOBS }, (_, j) => new Promise(done => {

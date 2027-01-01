@@ -31,6 +31,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { allQuests } = await import('../src/learn/curriculum.js');
 const { isMathSpec, texFor, mathExplainerHtml } = await import('../src/ui/math-explainer.js');
 const { renderLatexRaw, renderMath } = await import('../src/ui/math.js');
+const { BY_HAND } = await import('./lib/lab-notebooks.mjs');
 
 let failures = 0;
 const fail = msg => { console.log(`  FAIL ${msg}`); failures++; };
@@ -71,7 +72,9 @@ for (const q of allQuests().filter(x => x.status === 'live')) {
     const where = `${q.key} stage ${i + 1}`;
     const worked = get(get(st, 'briefing'), 'worked');
     const reward = get(st, 'reward');
-    const math = get(reward, 'math');
+    let math = get(reward, 'math');
+    // A lab works through the student's own readings, so here it gets a notebook filled in by hand.
+    if (typeof math === 'function') { const [rows, sample] = BY_HAND[Number(q.id.slice(1, 3))] || []; try { math = rows ? math(rows, sample) : undefined; } catch (e) { fail(`${where} reward.math: ${e.message}`); math = undefined; } }
     const hasAnim = Boolean(get(reward, 'model') || get(reward, 'anim'));
     if (worked != null) { briefs++; checkSpec(worked, `${where} briefing.worked`); }
     if (math != null) {

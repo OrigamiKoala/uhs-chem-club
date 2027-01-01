@@ -18,7 +18,7 @@ const self = fileURLToPath(import.meta.url), root = path.join(path.dirname(self)
 const WORLDS = {
   tallow: 'TallowWorld', lanternfall: 'LanternfallWorld', ligar: 'LigarWorld', bellows: 'BellowsWorld', ember: 'EmberReachWorld', mirrowen: 'MirrowenWorld',
   kettle: 'KettleWorld', teeter: 'TeeterWorld', verdigris: 'VerdigrisWorld', brinewire: 'BrinewireWorld', quicklight: 'QuicklightWorld',
-  lodestone: 'LodestoneWorld', cinderhalo: 'CinderHaloWorld'
+  lodestone: 'LodestoneWorld', cinderhalo: 'CinderHaloWorld', touchstone: 'TouchstoneWorld'
 };
 
 if (process.argv[2] === '--ask') {

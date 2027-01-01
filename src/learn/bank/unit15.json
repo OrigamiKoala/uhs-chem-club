@@ -1,0 +1,4410 @@
+{
+  "world": "unit15",
+  "end": [],
+  "bench": {
+    "l01-standard": {
+      "problems": [
+        {
+          "id": "l01-standard#b1",
+          "quest": "l01-standard",
+          "question": "What mass of $\\ce{CuSO4.5H2O}$ ($249.69\\ \\mathrm{g/mol}$) makes $250.0\\ \\mathrm{mL}$ of $0.150\\ \\mathrm{M}$ solution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$9.36\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$5.99\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$37.5\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$2.34\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$0.2500\\ \\mathrm{L} \\times 0.150\\ \\mathrm{M} = 0.0375\\ \\mathrm{mol}$, and the water in the crystal is weighed too, so multiply by $249.69\\ \\mathrm{g/mol}$."
+        },
+        {
+          "id": "l01-standard#b2",
+          "quest": "l01-standard",
+          "question": "You pipet $25.00\\ \\mathrm{mL}$ of $0.400\\ \\mathrm{M}$ solution into a $500.0\\ \\mathrm{mL}$ volumetric flask and fill it to the ring. What is the new concentration?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0190\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.200\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0200\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$8.00\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The moles do not change: $0.400 \\times \\frac{25.00}{500.0} = 0.0200\\ \\mathrm{M}$. The ring marks the total volume, so the $25.00\\ \\mathrm{mL}$ is already inside the $500.0\\ \\mathrm{mL}$."
+        },
+        {
+          "id": "l01-standard#b3",
+          "quest": "l01-standard",
+          "question": "A student puts weighed solid in a volumetric flask and adds exactly $100.0\\ \\mathrm{mL}$ of water, without looking at the ring. How does the real molarity compare with the label worked out for $100.0\\ \\mathrm{mL}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A little higher, because the solid makes the water shrink"
+            },
+            {
+              "id": "b",
+              "label": "A little lower, because the solid takes up some volume too"
+            },
+            {
+              "id": "c",
+              "label": "Exactly the same"
+            },
+            {
+              "id": "d",
+              "label": "It cannot be compared without the molar mass"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Molarity counts the volume of the whole solution. Solid plus 100.0 mL of water takes up slightly more than 100.0 mL, so the same moles are spread thinner."
+        },
+        {
+          "id": "l01-standard#b4",
+          "quest": "l01-standard",
+          "question": "Which piece of glassware should deliver the $10.00\\ \\mathrm{mL}$ in a careful dilution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A graduated cylinder"
+            },
+            {
+              "id": "b",
+              "label": "A volumetric pipet"
+            },
+            {
+              "id": "c",
+              "label": "A beaker with marks on its side"
+            },
+            {
+              "id": "d",
+              "label": "An Erlenmeyer flask"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A volumetric pipet has one ring and is good to about 0.02 mL. The marks on a beaker or flask can be off by several milliliters."
+        },
+        {
+          "id": "l01-standard#b5",
+          "quest": "l01-standard",
+          "question": "A solution is warmed from 20 to 60 °C in a closed bottle. Which of its concentrations stays the same?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Its molarity, because the moles do not change"
+            },
+            {
+              "id": "b",
+              "label": "Both its molarity and its molality"
+            },
+            {
+              "id": "c",
+              "label": "Its molality, because mass does not change with temperature"
+            },
+            {
+              "id": "d",
+              "label": "Neither of them"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The solution expands as it warms, so the moles in each liter fall. The mass of water is fixed, so the moles for each kilogram of water are too."
+        },
+        {
+          "id": "l01-standard#b6",
+          "quest": "l01-standard",
+          "question": "A pipet is still wet inside with water when it draws up the stock solution. How does the diluted solution come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too weak"
+            },
+            {
+              "id": "b",
+              "label": "Too strong"
+            },
+            {
+              "id": "c",
+              "label": "Just right, because water is being added anyway"
+            },
+            {
+              "id": "d",
+              "label": "Too strong at first, then just right at the ring"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The water left on the walls thins the stock inside the pipet, so 10.00 mL of it carries fewer moles. Rinsing the pipet with the stock first prevents this."
+        },
+        {
+          "id": "l01-standard#b7",
+          "quest": "l01-standard",
+          "question": "A $6.00\\ \\mathrm{M}$ solution of $\\ce{NaOH}$ ($40.00\\ \\mathrm{g/mol}$) has a density of $1.22\\ \\mathrm{g/mL}$. What is its molality?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$6.12\\ \\mathrm{m}$"
+            },
+            {
+              "id": "b",
+              "label": "$4.92\\ \\mathrm{m}$"
+            },
+            {
+              "id": "c",
+              "label": "$6.00\\ \\mathrm{m}$"
+            },
+            {
+              "id": "d",
+              "label": "$7.32\\ \\mathrm{m}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "One liter has a mass of $1220\\ \\mathrm{g}$, and $240\\ \\mathrm{g}$ of that is $\\ce{NaOH}$. That leaves $0.980\\ \\mathrm{kg}$ of water for $6.00\\ \\mathrm{mol}$."
+        },
+        {
+          "id": "l01-standard#b8",
+          "quest": "l01-standard",
+          "question": "What volume of $12.0\\ \\mathrm{M}\\ \\ce{HCl}$ makes $2.00\\ \\mathrm{L}$ of $0.150\\ \\mathrm{M}\\ \\ce{HCl}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$12.5\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$25.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$90.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$160\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The moles needed are $2.00 \\times 0.150 = 0.300\\ \\mathrm{mol}$, and $\\frac{0.300}{12.0} = 0.0250\\ \\mathrm{L}$."
+        }
+      ],
+      "worked": {
+        "id": "l01-standard#w",
+        "quest": "l01-standard",
+        "title": "A stock solution and its dilution",
+        "setup": "You dissolve $12.48\\ \\mathrm{g}$ of $\\ce{CuSO4.5H2O}$ ($249.69\\ \\mathrm{g/mol}$) and fill to the ring of a $250.0\\ \\mathrm{mL}$ flask. Then you pipet $20.00\\ \\mathrm{mL}$ of this into a $100.0\\ \\mathrm{mL}$ flask and fill that to its ring.",
+        "steps": [
+          {
+            "say": "How many moles of copper are in the first flask?",
+            "kind": "number",
+            "answer": 0.04998,
+            "unit": "mol",
+            "calc": "12.48/249.69",
+            "hint": "Each formula unit of the crystal holds one copper ion.",
+            "explain": "$\\frac{12.48}{249.69} = 0.04998\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What is the concentration in the first flask?",
+            "kind": "number",
+            "answer": 0.1999,
+            "unit": "M",
+            "calc": "12.48/249.69/0.2500",
+            "hint": "Divide the moles by the volume at the ring, in liters.",
+            "explain": "$\\frac{0.04998}{0.2500} = 0.1999\\ \\mathrm{M}$"
+          },
+          {
+            "say": "How many moles of copper does the pipet carry over?",
+            "kind": "number",
+            "answer": 0.003998,
+            "unit": "mol",
+            "calc": "12.48/249.69/0.2500*0.02000",
+            "hint": "Concentration times the volume of the pipet gives moles.",
+            "explain": "$0.1999 \\times 0.02000 = 0.003998\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What is the concentration in the second flask?",
+            "kind": "number",
+            "answer": 0.03998,
+            "unit": "M",
+            "calc": "12.48/249.69/0.2500*0.02000/0.1000",
+            "hint": "The same moles now fill 100.0 mL.",
+            "explain": "$\\frac{0.003998}{0.1000} = 0.03998\\ \\mathrm{M}$"
+          },
+          {
+            "say": "What mass of copper is in the second flask?",
+            "kind": "number",
+            "answer": 0.2541,
+            "unit": "g",
+            "calc": "12.48/249.69/0.2500*0.02000*63.55",
+            "hint": "Copper is $63.55\\ \\mathrm{g/mol}$.",
+            "explain": "$0.003998 \\times 63.55 = 0.2541\\ \\mathrm{g}$"
+          }
+        ],
+        "finish": "The second flask is exactly one fifth as strong as the first, because 20.00 mL became 100.0 mL."
+      }
+    },
+    "l02-color": {
+      "problems": [
+        {
+          "id": "l02-color#b1",
+          "quest": "l02-color",
+          "question": "A $0.0400\\ \\mathrm{M}$ standard has an absorbance of $0.560$, and the line runs through zero. An unknown reads $0.392$. What is its concentration?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0571\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0220\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0157\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0280\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Absorbance is proportional to concentration: $0.0400 \\times \\frac{0.392}{0.560} = 0.0280\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l02-color#b2",
+          "quest": "l02-color",
+          "question": "Why is absorbance measured at the wavelength where the solution absorbs most?",
+          "options": [
+            {
+              "id": "a",
+              "label": "No light reaches the detector there"
+            },
+            {
+              "id": "b",
+              "label": "The same change in concentration changes the reading most there"
+            },
+            {
+              "id": "c",
+              "label": "The line does not need to go through zero there"
+            },
+            {
+              "id": "d",
+              "label": "Other substances cannot absorb at that wavelength"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A steeper line turns a small difference in concentration into a large difference in absorbance, so reading errors matter less."
+        },
+        {
+          "id": "l02-color#b3",
+          "quest": "l02-color",
+          "question": "A solution in a $1.00\\ \\mathrm{cm}$ cuvette has an absorbance of $0.300$. Its molar absorptivity is $12.0\\ \\mathrm{M^{-1}\\,cm^{-1}}$. What is its concentration?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$3.60\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0250\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$40.0\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0400\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$A = \\varepsilon b c$, so $c = \\frac{0.300}{12.0 \\times 1.00} = 0.0250\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l02-color#b4",
+          "quest": "l02-color",
+          "question": "A $0.500\\ \\mathrm{g}$ piece of brass is dissolved and made up to $250.0\\ \\mathrm{mL}$. The solution is $0.0220\\ \\mathrm{M}$ in $\\ce{Cu^2+}$. What percent of the brass is copper?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$35.0\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$30.1\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$17.5\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$69.9\\%$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$0.0220 \\times 0.2500 = 0.00550\\ \\mathrm{mol}$, which is $0.350\\ \\mathrm{g}$ of copper, and $\\frac{0.350}{0.500} = 69.9\\%$."
+        },
+        {
+          "id": "l02-color#b5",
+          "quest": "l02-color",
+          "question": "The blank itself reads $0.050$ because nobody set it to zero. The standards were run on another day with a proper zero. How does the unknown's concentration come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the line goes through zero"
+            },
+            {
+              "id": "c",
+              "label": "Too high"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, because only the slope matters"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The reading holds 0.050 that the copper did not cause, and the line turns all of it into copper."
+        },
+        {
+          "id": "l02-color#b6",
+          "quest": "l02-color",
+          "question": "What fraction of the light gets through a solution whose absorbance is $1.00$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$50\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$10\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$90\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Absorbance is $-\\log T$, so $T = 10^{-1.00} = 0.10$."
+        },
+        {
+          "id": "l02-color#b7",
+          "quest": "l02-color",
+          "question": "An unknown reads 2.3, far above the strongest standard at 0.80. What is the best thing to do?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Extend the line to 2.3 and read it off"
+            },
+            {
+              "id": "b",
+              "label": "Dilute it by a known factor and measure it again"
+            },
+            {
+              "id": "c",
+              "label": "Divide the reading by three and multiply the answer by three"
+            },
+            {
+              "id": "d",
+              "label": "Move to a wavelength where it reads 2.3 more steadily"
+            }
+          ],
+          "answer": "b",
+          "explanation": "At 2.3 almost no light reaches the detector, and nothing shows the line is still straight there. A diluted sample falls among the standards."
+        },
+        {
+          "id": "l02-color#b8",
+          "quest": "l02-color",
+          "question": "The same solution is moved from a $1.00\\ \\mathrm{cm}$ cuvette to one $0.50\\ \\mathrm{cm}$ across. What happens to the absorbance?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It doubles"
+            },
+            {
+              "id": "b",
+              "label": "It stays the same"
+            },
+            {
+              "id": "c",
+              "label": "It falls to one fourth"
+            },
+            {
+              "id": "d",
+              "label": "It halves"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The light crosses half as much solution, so it meets half as many ions on the way."
+        }
+      ],
+      "worked": {
+        "id": "l02-color#w",
+        "quest": "l02-color",
+        "title": "Nickel in a coin",
+        "setup": "A $5.000\\ \\mathrm{g}$ coin is dissolved and made up to $100.0\\ \\mathrm{mL}$. Then $10.00\\ \\mathrm{mL}$ of that is diluted to $50.00\\ \\mathrm{mL}$, which reads $0.442$. A $0.100\\ \\mathrm{M}$ standard of $\\ce{Ni^2+}$ ($58.69\\ \\mathrm{g/mol}$) reads $0.520$, and copper does not absorb at this wavelength.",
+        "steps": [
+          {
+            "say": "What is the concentration in the cuvette?",
+            "kind": "number",
+            "answer": 0.085,
+            "unit": "M",
+            "calc": "0.100*0.442/0.520",
+            "hint": "Absorbance is proportional to concentration.",
+            "explain": "$0.100 \\times \\frac{0.442}{0.520} = 0.0850\\ \\mathrm{M}$"
+          },
+          {
+            "say": "What was it before the dilution?",
+            "kind": "number",
+            "answer": 0.425,
+            "unit": "M",
+            "calc": "0.100*0.442/0.520*50.00/10.00",
+            "hint": "The dilution made it five times weaker.",
+            "explain": "$0.0850 \\times \\frac{50.00}{10.00} = 0.425\\ \\mathrm{M}$"
+          },
+          {
+            "say": "How many moles of nickel were in the coin?",
+            "kind": "number",
+            "answer": 0.0425,
+            "unit": "mol",
+            "calc": "0.100*0.442/0.520*5*0.1000",
+            "hint": "The whole coin went into 100.0 mL.",
+            "explain": "$0.425 \\times 0.1000 = 0.0425\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What mass of nickel is that?",
+            "kind": "number",
+            "answer": 2.494,
+            "unit": "g",
+            "calc": "0.100*0.442/0.520*5*0.1000*58.69",
+            "hint": "Moles times molar mass.",
+            "explain": "$0.0425 \\times 58.69 = 2.494\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What percent of the coin is nickel?",
+            "kind": "number",
+            "answer": 49.9,
+            "unit": "%",
+            "calc": "0.100*0.442/0.520*5*0.1000*58.69/5.000*100",
+            "hint": "Divide by the mass of the coin.",
+            "explain": "$\\frac{2.494}{5.000} = 49.9\\%$"
+          }
+        ],
+        "finish": "Each step back from the cuvette to the coin undoes one thing that was done at the bench."
+      }
+    },
+    "l03-titrate": {
+      "problems": [
+        {
+          "id": "l03-titrate#b1",
+          "quest": "l03-titrate",
+          "question": "A sample of $0.8168\\ \\mathrm{g}$ of KHP ($204.22\\ \\mathrm{g/mol}$) uses up $20.00\\ \\mathrm{mL}$ of $\\ce{NaOH}$. What is the concentration of the base?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0800\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.4000\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.1000\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.2000\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\frac{0.8168}{204.22} = 0.004000\\ \\mathrm{mol}$ of acid takes the same moles of base, in $0.02000\\ \\mathrm{L}$."
+        },
+        {
+          "id": "l03-titrate#b2",
+          "quest": "l03-titrate",
+          "question": "A $5.00\\ \\mathrm{mL}$ sample of vinegar uses up $21.60\\ \\mathrm{mL}$ of $0.200\\ \\mathrm{M}\\ \\ce{NaOH}$. What is the concentration of acetic acid?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0463\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.432\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$4.32\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.864\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$0.02160 \\times 0.200 = 0.00432\\ \\mathrm{mol}$ of base meets the same moles of acid, and $\\frac{0.00432}{0.00500} = 0.864\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l03-titrate#b3",
+          "quest": "l03-titrate",
+          "question": "A buret is washed with water and filled with base of known concentration without being rinsed with the base. How does the acid's concentration come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because water is neutral"
+            },
+            {
+              "id": "c",
+              "label": "Too high"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, because the volume is read twice"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The water on the walls thins the base, so more of it must run in. The larger volume is multiplied by the concentration on the label, which is too high now."
+        },
+        {
+          "id": "l03-titrate#b4",
+          "quest": "l03-titrate",
+          "question": "The flask is still wet with water when the vinegar is pipetted in. How does the acid's concentration come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Unchanged"
+            },
+            {
+              "id": "b",
+              "label": "Too low"
+            },
+            {
+              "id": "c",
+              "label": "Too high"
+            },
+            {
+              "id": "d",
+              "label": "Too high if the flask is very wet"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The pipet fixed the moles of acid. Water adds none and takes none away, so the same volume of base is needed."
+        },
+        {
+          "id": "l03-titrate#b5",
+          "quest": "l03-titrate",
+          "question": "A student adds base until the flask is deep pink. How does the acid's concentration come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too high"
+            },
+            {
+              "id": "b",
+              "label": "Too low"
+            },
+            {
+              "id": "c",
+              "label": "Unchanged, because the indicator is pink either way"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, if the flask fades again"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Base was added after the acid had run out, and all of it was counted as if it had met acid."
+        },
+        {
+          "id": "l03-titrate#b6",
+          "quest": "l03-titrate",
+          "question": "Why does phenolphthalein suit a titration of acetic acid with sodium hydroxide?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The solution at the equivalence point has a pH of 7"
+            },
+            {
+              "id": "b",
+              "label": "Phenolphthalein is itself a strong acid"
+            },
+            {
+              "id": "c",
+              "label": "Acetic acid is pink in base"
+            },
+            {
+              "id": "d",
+              "label": "The solution at the equivalence point is slightly basic, because acetate is a weak base"
+            }
+          ],
+          "answer": "d",
+          "explanation": "When the acid is used up the flask holds acetate ions, which take some protons from water. The pH there is near 8.7, inside the range where phenolphthalein changes."
+        },
+        {
+          "id": "l03-titrate#b7",
+          "quest": "l03-titrate",
+          "question": "Vinegar is $0.864\\ \\mathrm{M}$ in acetic acid ($60.05\\ \\mathrm{g/mol}$) and its density is $1.005\\ \\mathrm{g/mL}$. What percent of it, by mass, is acetic acid?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.864\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$51.9\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$5.16\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$8.60\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "One liter holds $0.864 \\times 60.05 = 51.9\\ \\mathrm{g}$ of acid and has a mass of $1005\\ \\mathrm{g}$."
+        },
+        {
+          "id": "l03-titrate#b8",
+          "quest": "l03-titrate",
+          "question": "Some of the KHP is an inert white powder that nobody noticed. How does the concentration worked out for the base come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the powder is inert"
+            },
+            {
+              "id": "c",
+              "label": "Unchanged, because the mass was measured exactly"
+            },
+            {
+              "id": "d",
+              "label": "Too high"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The mass was turned into more moles of acid than were there. Too many moles divided by the volume that was used gives a concentration that is too high."
+        }
+      ],
+      "worked": {
+        "id": "l03-titrate#w",
+        "quest": "l03-titrate",
+        "title": "Citric acid in lemon juice",
+        "setup": "First, $0.6127\\ \\mathrm{g}$ of KHP ($204.22\\ \\mathrm{g/mol}$) uses up $24.50\\ \\mathrm{mL}$ of $\\ce{NaOH}$. Then $2.00\\ \\mathrm{mL}$ of lemon juice uses up $18.40\\ \\mathrm{mL}$ of the same base. Each citric acid ($192.12\\ \\mathrm{g/mol}$) gives up three protons.",
+        "steps": [
+          {
+            "say": "How many moles of KHP were weighed?",
+            "kind": "number",
+            "answer": 0.003,
+            "unit": "mol",
+            "calc": "0.6127/204.22",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{0.6127}{204.22} = 0.003000\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What is the concentration of the base?",
+            "kind": "number",
+            "answer": 0.1225,
+            "unit": "M",
+            "calc": "0.6127/204.22/0.02450",
+            "hint": "One KHP takes one hydroxide.",
+            "explain": "$\\frac{0.003000}{0.02450} = 0.1225\\ \\mathrm{M}$"
+          },
+          {
+            "say": "How many moles of base did the lemon juice use up?",
+            "kind": "number",
+            "answer": 0.002253,
+            "unit": "mol",
+            "calc": "0.6127/204.22/0.02450*0.01840",
+            "hint": "Concentration times volume in liters.",
+            "explain": "$0.1225 \\times 0.01840 = 0.002253\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "How many moles of citric acid is that?",
+            "kind": "number",
+            "answer": 0.000751,
+            "unit": "mol",
+            "calc": "0.6127/204.22/0.02450*0.01840/3",
+            "hint": "Each one takes three hydroxides.",
+            "explain": "$\\frac{0.002253}{3} = 7.51 \\times 10^{-4}\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "How many grams of citric acid are in a liter of the juice?",
+            "kind": "number",
+            "answer": 72.1,
+            "unit": "g",
+            "calc": "0.6127/204.22/0.02450*0.01840/3/0.00200*192.12",
+            "hint": "Find the molarity first, then multiply by the molar mass.",
+            "explain": "$\\frac{7.51 \\times 10^{-4}}{0.00200} \\times 192.12 = 72.1\\ \\mathrm{g/L}$"
+          }
+        ],
+        "finish": "The ratio of three to one comes from the acid, and it is the only step that differs from vinegar."
+      }
+    },
+    "l04-heat": {
+      "problems": [
+        {
+          "id": "l04-heat#b1",
+          "quest": "l04-heat",
+          "question": "You dissolve $5.00\\ \\mathrm{g}$ of a salt in $50.0\\ \\mathrm{g}$ of water, and the temperature climbs from $22.0$ to $37.0\\,^\\circ\\mathrm{C}$. How much heat did the solution take in? Use $4.18\\ \\mathrm{J/(g\\cdot{}^\\circ C)}$ for the solution.",
+          "options": [
+            {
+              "id": "a",
+              "label": "$3.14\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "b",
+              "label": "$3.45\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.314\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "d",
+              "label": "$8.51\\ \\mathrm{kJ}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The whole $55.0\\ \\mathrm{g}$ of solution warmed by $15.0\\,^\\circ\\mathrm{C}$: $55.0 \\times 4.18 \\times 15.0 = 3450\\ \\mathrm{J}$."
+        },
+        {
+          "id": "l04-heat#b2",
+          "quest": "l04-heat",
+          "question": "Dissolving $5.00\\ \\mathrm{g}$ of $\\ce{CaCl2}$ ($110.98\\ \\mathrm{g/mol}$) gives the water $3.45\\ \\mathrm{kJ}$. What is the enthalpy of solution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$+76.6\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "b",
+              "label": "$-0.690\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "c",
+              "label": "$-17.3\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "d",
+              "label": "$-76.6\\ \\mathrm{kJ/mol}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\frac{5.00}{110.98} = 0.0451\\ \\mathrm{mol}$ gave out $3.45\\ \\mathrm{kJ}$. The water warmed, so the dissolving is exothermic and the sign is negative."
+        },
+        {
+          "id": "l04-heat#b3",
+          "quest": "l04-heat",
+          "question": "$\\ce{NH4NO3}$ dissolves easily although the water gets colder. Why does it dissolve at all?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The enthalpy of solution is negative"
+            },
+            {
+              "id": "b",
+              "label": "The cold water pulls the ions apart"
+            },
+            {
+              "id": "c",
+              "label": "The entropy rises enough to outweigh the heat it takes in"
+            },
+            {
+              "id": "d",
+              "label": "The ions give out more energy than the crystal needed"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\Delta G = \\Delta H - T\\Delta S$. Here $\\Delta H$ is positive, but ions spread through water have far more arrangements than a crystal, so $\\Delta G$ is negative."
+        },
+        {
+          "id": "l04-heat#b4",
+          "quest": "l04-heat",
+          "question": "Heat leaks out of the cup while an exothermic salt dissolves. How does the size of the enthalpy of solution come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too large"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the salt gives out the same heat"
+            },
+            {
+              "id": "c",
+              "label": "Unchanged, because the starting temperature is the same"
+            },
+            {
+              "id": "d",
+              "label": "Too small"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The thermometer shows only the heat that stayed. A smaller rise in temperature is read as less heat."
+        },
+        {
+          "id": "l04-heat#b5",
+          "quest": "l04-heat",
+          "question": "A cup takes in $25\\ \\mathrm{J}$ for each degree. It holds $52.0\\ \\mathrm{g}$ of solution that warms by $8.0\\,^\\circ\\mathrm{C}$. How much heat did the salt give out? Use $4.18\\ \\mathrm{J/(g\\cdot{}^\\circ C)}$.",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.74\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "b",
+              "label": "$1.54\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.20\\ \\mathrm{kJ}$"
+            },
+            {
+              "id": "d",
+              "label": "$1.94\\ \\mathrm{kJ}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The solution took in $52.0 \\times 4.18 \\times 8.0 = 1739\\ \\mathrm{J}$ and the cup took in $25 \\times 8.0 = 200\\ \\mathrm{J}$. The salt supplied both."
+        },
+        {
+          "id": "l04-heat#b6",
+          "quest": "l04-heat",
+          "question": "A student repeats the run with twice the salt and twice the water. How does the change in temperature compare with the first run?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It is twice as large"
+            },
+            {
+              "id": "b",
+              "label": "It is four times as large"
+            },
+            {
+              "id": "c",
+              "label": "It is half as large"
+            },
+            {
+              "id": "d",
+              "label": "It is the same"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Twice the heat is spread over twice the mass, so each gram warms by as much as before."
+        },
+        {
+          "id": "l04-heat#b7",
+          "quest": "l04-heat",
+          "question": "Which step gives out energy when a salt dissolves in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The ions of the crystal are pulled apart"
+            },
+            {
+              "id": "b",
+              "label": "Water molecules gather round the ions"
+            },
+            {
+              "id": "c",
+              "label": "The water molecules are pushed apart to make room"
+            },
+            {
+              "id": "d",
+              "label": "The ions spread evenly through the water"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Attraction between an ion and the water round it releases energy. Pulling opposite charges apart, in the crystal or between water molecules, costs energy."
+        },
+        {
+          "id": "l04-heat#b8",
+          "quest": "l04-heat",
+          "question": "The salt is added slowly, over five minutes, in a cup with no lid. What is the better way to find the full rise in temperature?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Record the temperature every half minute and extend the cooling part of the graph back to when the salt went in"
+            },
+            {
+              "id": "b",
+              "label": "Take the last reading"
+            },
+            {
+              "id": "c",
+              "label": "Take the average of all the readings"
+            },
+            {
+              "id": "d",
+              "label": "Use less water, so the change is larger"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Heat escapes the whole time. Extending the slow fall back to the moment of mixing shows how high the temperature would have gone with no loss."
+        }
+      ],
+      "worked": {
+        "id": "l04-heat#w",
+        "quest": "l04-heat",
+        "title": "A cold pack",
+        "setup": "You dissolve $8.00\\ \\mathrm{g}$ of $\\ce{NH4NO3}$ ($80.04\\ \\mathrm{g/mol}$) in $50.0\\ \\mathrm{g}$ of water at $23.0\\,^\\circ\\mathrm{C}$. The temperature falls to $13.4\\,^\\circ\\mathrm{C}$. Use $4.18\\ \\mathrm{J/(g\\cdot{}^\\circ C)}$ for the solution.",
+        "steps": [
+          {
+            "say": "What mass of solution changes temperature?",
+            "kind": "number",
+            "answer": 58,
+            "unit": "g",
+            "calc": "50.0+8.00",
+            "hint": "The salt is part of the solution now.",
+            "explain": "$50.0 + 8.00 = 58.0\\ \\mathrm{g}$"
+          },
+          {
+            "say": "By how many degrees does it cool?",
+            "kind": "number",
+            "answer": 9.6,
+            "unit": "°C",
+            "calc": "23.0-13.4",
+            "hint": "Subtract the end from the start.",
+            "explain": "$23.0 - 13.4 = 9.6\\,^\\circ\\mathrm{C}$"
+          },
+          {
+            "say": "How much heat does the solution lose?",
+            "kind": "number",
+            "answer": 2.33,
+            "unit": "kJ",
+            "calc": "58.0*4.18*9.6/1000",
+            "hint": "Mass times specific heat times the change in temperature, in kilojoules.",
+            "explain": "$58.0 \\times 4.18 \\times 9.6 = 2330\\ \\mathrm{J}$"
+          },
+          {
+            "say": "How many moles of salt dissolved?",
+            "kind": "number",
+            "answer": 0.09995,
+            "unit": "mol",
+            "calc": "8.00/80.04",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{8.00}{80.04} = 0.0999\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What is the size of the enthalpy of solution?",
+            "kind": "number",
+            "answer": 23.3,
+            "unit": "kJ/mol",
+            "calc": "58.0*4.18*9.6/1000/(8.00/80.04)",
+            "hint": "Divide the heat by the moles.",
+            "explain": "$\\frac{2.33}{0.0999} = 23.3\\ \\mathrm{kJ/mol}$"
+          },
+          {
+            "say": "What is its sign?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Negative, because the temperature fell"
+              },
+              {
+                "id": "b",
+                "label": "Positive, because the salt took heat from the water"
+              },
+              {
+                "id": "c",
+                "label": "Negative, because the salt dissolved"
+              }
+            ],
+            "answer": "b",
+            "hint": "Ask which way the heat went: into the salt or out of it.",
+            "explain": "The water lost heat and the dissolving salt took it in, so it is endothermic."
+          }
+        ],
+        "finish": "The accepted value is near 26 kJ/mol. Heat that leaks into the cold cup makes the measured one smaller."
+      }
+    },
+    "l05-gravimetric": {
+      "problems": [
+        {
+          "id": "l05-gravimetric#b1",
+          "quest": "l05-gravimetric",
+          "question": "A precipitate of $\\ce{BaSO4}$ ($233.39\\ \\mathrm{g/mol}$) has a dry mass of $0.4668\\ \\mathrm{g}$. What mass of sulfate ($96.06\\ \\mathrm{g/mol}$) is in it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.4668\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.2747\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0960\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.1921\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\frac{0.4668}{233.39} = 0.002000\\ \\mathrm{mol}$, and $0.002000 \\times 96.06 = 0.1921\\ \\mathrm{g}$."
+        },
+        {
+          "id": "l05-gravimetric#b2",
+          "quest": "l05-gravimetric",
+          "question": "A $100.0\\ \\mathrm{mL}$ sample of water gives $0.3501\\ \\mathrm{g}$ of $\\ce{BaSO4}$ ($233.39\\ \\mathrm{g/mol}$). How much sulfate ($96.06\\ \\mathrm{g/mol}$) is in one liter?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.1441\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$1.441\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$3.501\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$14.41\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The solid holds $0.3501 \\times \\frac{96.06}{233.39} = 0.1441\\ \\mathrm{g}$ of sulfate, and a liter is ten such samples."
+        },
+        {
+          "id": "l05-gravimetric#b3",
+          "quest": "l05-gravimetric",
+          "question": "The white solid has settled. How can you check that enough $\\ce{BaCl2}$ was added?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weigh the wet solid"
+            },
+            {
+              "id": "b",
+              "label": "Let a drop of sulfate into the clear liquid and see that no new cloud forms"
+            },
+            {
+              "id": "c",
+              "label": "Let a drop more $\\ce{BaCl2}$ into the clear liquid and see that no new cloud forms"
+            },
+            {
+              "id": "d",
+              "label": "Check that the liquid is neutral"
+            }
+          ],
+          "answer": "c",
+          "explanation": "If sulfate were still dissolved, more barium would bring it down. No cloud means that the sulfate has run out."
+        },
+        {
+          "id": "l05-gravimetric#b4",
+          "quest": "l05-gravimetric",
+          "question": "Too little $\\ce{BaCl2}$ is added, and sulfate is left in the liquid. How does the result come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too high"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the solid is pure"
+            },
+            {
+              "id": "c",
+              "label": "Too low"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, if the solid is dried well"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The sulfate left behind is poured away with the liquid and never reaches the balance."
+        },
+        {
+          "id": "l05-gravimetric#b5",
+          "quest": "l05-gravimetric",
+          "question": "Why is a little $\\ce{HCl}$ added to the water before the $\\ce{BaCl2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It removes carbonate, which would also come down with barium"
+            },
+            {
+              "id": "b",
+              "label": "It makes barium sulfate dissolve"
+            },
+            {
+              "id": "c",
+              "label": "It supplies more chloride for the barium"
+            },
+            {
+              "id": "d",
+              "label": "It makes the water boil at a lower temperature"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{BaCO3}$ is a white solid too and would be weighed as sulfate. Acid turns carbonate into carbon dioxide first."
+        },
+        {
+          "id": "l05-gravimetric#b6",
+          "quest": "l05-gravimetric",
+          "question": "A paper with its solid is dried and weighed three times: 1.2046 g, 1.1871 g and 1.1869 g. What do the masses show?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The solid is dry, because the last two agree"
+            },
+            {
+              "id": "b",
+              "label": "The solid is still wet, because the mass keeps falling"
+            },
+            {
+              "id": "c",
+              "label": "The solid is breaking down in the oven"
+            },
+            {
+              "id": "d",
+              "label": "The first mass is the one to use"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The first stay in the oven drove off 0.0175 g of water and the second only 0.0002 g, which is as small as the balance can show."
+        },
+        {
+          "id": "l05-gravimetric#b7",
+          "quest": "l05-gravimetric",
+          "question": "You wash the solid with $500\\ \\mathrm{mL}$ of pure water. At most, what mass of $\\ce{BaSO4}$ ($233.39\\ \\mathrm{g/mol}$, $K_{sp} = 1.1 \\times 10^{-10}$) can dissolve in it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$12\\ \\mathrm{mg}$"
+            },
+            {
+              "id": "b",
+              "label": "$1.2\\ \\mathrm{mg}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.12\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$2.4\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The solubility is $\\sqrt{1.1 \\times 10^{-10}} = 1.05 \\times 10^{-5}\\ \\mathrm{M}$. Half a liter holds $5.2 \\times 10^{-6}\\ \\mathrm{mol}$, which is $1.2\\ \\mathrm{mg}$."
+        },
+        {
+          "id": "l05-gravimetric#b8",
+          "quest": "l05-gravimetric",
+          "question": "A $0.1500\\ \\mathrm{g}$ sample of a chloride gives $0.2866\\ \\mathrm{g}$ of $\\ce{AgCl}$ ($143.32\\ \\mathrm{g/mol}$). What percent of the sample is chlorine ($35.45\\ \\mathrm{g/mol}$)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$47.3\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$24.7\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$52.3\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$70.9\\%$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\frac{0.2866}{143.32} = 0.002000\\ \\mathrm{mol}$ of chlorine is $0.0709\\ \\mathrm{g}$, and $\\frac{0.0709}{0.1500} = 47.3\\%$."
+        }
+      ],
+      "worked": {
+        "id": "l05-gravimetric#w",
+        "quest": "l05-gravimetric",
+        "title": "Iron in an ore",
+        "setup": "A $1.250\\ \\mathrm{g}$ sample of ore is dissolved, and all of its iron is brought down and heated to $0.6388\\ \\mathrm{g}$ of dry $\\ce{Fe2O3}$ ($159.69\\ \\mathrm{g/mol}$).",
+        "steps": [
+          {
+            "say": "How many moles of the oxide are there?",
+            "kind": "number",
+            "answer": 0.004,
+            "unit": "mol",
+            "calc": "0.6388/159.69",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{0.6388}{159.69} = 0.004000\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "How many moles of iron is that?",
+            "kind": "number",
+            "answer": 0.008,
+            "unit": "mol",
+            "calc": "0.6388/159.69*2",
+            "hint": "Look at the formula of the oxide.",
+            "explain": "Each formula unit holds two iron atoms, so double the moles."
+          },
+          {
+            "say": "What is the mass of the iron?",
+            "kind": "number",
+            "answer": 0.4468,
+            "unit": "g",
+            "calc": "0.6388/159.69*2*55.85",
+            "hint": "Iron is $55.85\\ \\mathrm{g/mol}$.",
+            "explain": "$0.008000 \\times 55.85 = 0.4468\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What percent of the ore is iron?",
+            "kind": "number",
+            "answer": 35.7,
+            "unit": "%",
+            "calc": "0.6388/159.69*2*55.85/1.250*100",
+            "hint": "Divide by the mass of the ore.",
+            "explain": "$\\frac{0.4468}{1.250} = 35.7\\%$"
+          },
+          {
+            "say": "The oxide was weighed before it was fully dry. How does the percent come out?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Too low, because water hides some oxide"
+              },
+              {
+                "id": "b",
+                "label": "Too high, because water was weighed as oxide"
+              },
+              {
+                "id": "c",
+                "label": "Unchanged, because water holds no iron"
+              }
+            ],
+            "answer": "b",
+            "hint": "Ask what the balance counted.",
+            "explain": "The balance cannot tell water from oxide, so the extra mass was turned into iron that is not there."
+          }
+        ],
+        "finish": "The balance weighs the oxide, and the formula turns that mass into iron."
+      }
+    },
+    "l06-rate": {
+      "problems": [
+        {
+          "id": "l06-rate#b1",
+          "quest": "l06-rate",
+          "question": "A dye's absorbance $A$ is recorded as it fades. The plot of $\\ln A$ against time is a straight line. What is the order in the dye?",
+          "options": [
+            {
+              "id": "a",
+              "label": "First"
+            },
+            {
+              "id": "b",
+              "label": "Zero"
+            },
+            {
+              "id": "c",
+              "label": "Second"
+            },
+            {
+              "id": "d",
+              "label": "It cannot be told from one run"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A first-order reaction loses the same fraction in each stretch of time, which makes $\\ln A$ fall in a straight line."
+        },
+        {
+          "id": "l06-rate#b2",
+          "quest": "l06-rate",
+          "question": "The plot of $\\ln A$ against time has a slope of $-0.0231\\ \\mathrm{min^{-1}}$. What is the half-life of the dye?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$30.0\\ \\mathrm{min}$"
+            },
+            {
+              "id": "b",
+              "label": "$43.3\\ \\mathrm{min}$"
+            },
+            {
+              "id": "c",
+              "label": "$21.6\\ \\mathrm{min}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0160\\ \\mathrm{min}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$t_{1/2} = \\frac{\\ln 2}{k} = \\frac{0.693}{0.0231} = 30.0\\ \\mathrm{min}$."
+        },
+        {
+          "id": "l06-rate#b3",
+          "quest": "l06-rate",
+          "question": "Doubling $[\\ce{OH-}]$ makes the line of $\\ln A$ against time four times as steep. What is the order in $\\ce{OH-}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "First"
+            },
+            {
+              "id": "b",
+              "label": "Second"
+            },
+            {
+              "id": "c",
+              "label": "Zero"
+            },
+            {
+              "id": "d",
+              "label": "Fourth"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The slope grows by $2^n$, and $2^2 = 4$."
+        },
+        {
+          "id": "l06-rate#b4",
+          "quest": "l06-rate",
+          "question": "With $[\\ce{OH-}]$ held at $0.020\\ \\mathrm{M}$, the dye fades with $k' = 0.046\\ \\mathrm{min^{-1}}$. The reaction is first order in $\\ce{OH-}$. What is $k$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$9.2 \\times 10^{-4}\\ \\mathrm{M^{-1}\\,min^{-1}}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.046\\ \\mathrm{M^{-1}\\,min^{-1}}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.43\\ \\mathrm{M^{-1}\\,min^{-1}}$"
+            },
+            {
+              "id": "d",
+              "label": "$2.3\\ \\mathrm{M^{-1}\\,min^{-1}}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$k' = k[\\ce{OH-}]$, so $k = \\frac{0.046}{0.020} = 2.3\\ \\mathrm{M^{-1}\\,min^{-1}}$."
+        },
+        {
+          "id": "l06-rate#b5",
+          "quest": "l06-rate",
+          "question": "Why is the base used in a large excess over the dye?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Its concentration barely changes, so the curve shows the order in the dye alone"
+            },
+            {
+              "id": "b",
+              "label": "It keeps the temperature steady"
+            },
+            {
+              "id": "c",
+              "label": "It makes the reaction zero order in the dye"
+            },
+            {
+              "id": "d",
+              "label": "It stops the reaction from running backward"
+            }
+          ],
+          "answer": "a",
+          "explanation": "If both changed at once, one curve would mix two effects. With the base held nearly steady, only the dye is changing."
+        },
+        {
+          "id": "l06-rate#b6",
+          "quest": "l06-rate",
+          "question": "In a first-order fading, the absorbance falls from $0.800$ to $0.200$ in $24.0\\ \\mathrm{min}$. What is the rate constant?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0250\\ \\mathrm{min^{-1}}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0289\\ \\mathrm{min^{-1}}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0333\\ \\mathrm{min^{-1}}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0578\\ \\mathrm{min^{-1}}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$k = \\frac{\\ln(0.800/0.200)}{24.0} = \\frac{1.386}{24.0} = 0.0578\\ \\mathrm{min^{-1}}$. That is two half-lives of $12.0\\ \\mathrm{min}$."
+        },
+        {
+          "id": "l06-rate#b7",
+          "quest": "l06-rate",
+          "question": "A smudge on the cuvette adds $0.050$ to every reading of a first-order run. What happens to the plot of $\\ln A$ against time?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It moves up and keeps its slope, so nothing changes"
+            },
+            {
+              "id": "b",
+              "label": "It gets steeper late in the run, so the rate constant comes out too large"
+            },
+            {
+              "id": "c",
+              "label": "It flattens out late in the run, so the rate constant comes out too small"
+            },
+            {
+              "id": "d",
+              "label": "It turns into a curve that rises"
+            }
+          ],
+          "answer": "c",
+          "explanation": "At first $0.050$ is a small part of the reading. As the dye fades it becomes most of it, and the readings level off at $0.050$ instead of zero."
+        },
+        {
+          "id": "l06-rate#b8",
+          "quest": "l06-rate",
+          "question": "For another reaction, $\\frac{1}{[\\ce{A}]}$ against time in seconds is a straight line. What are the units of its rate constant?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\mathrm{s^{-1}}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\mathrm{M\\,s^{-1}}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\mathrm{M^{-1}\\,s^{-1}}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\mathrm{M^{-2}\\,s^{-1}}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A straight line in $\\frac{1}{[\\ce{A}]}$ means second order. The slope is $\\frac{\\mathrm{M^{-1}}}{\\mathrm{s}}$."
+        }
+      ],
+      "worked": {
+        "id": "l06-rate#w",
+        "quest": "l06-rate",
+        "title": "Two runs, one rate law",
+        "setup": "A dye fades in two runs, each first order in the dye. In run 1, $[\\ce{OH-}] = 0.0100\\ \\mathrm{M}$ and the absorbance falls from $0.900$ to $0.546$ in $10.0\\ \\mathrm{min}$. In run 2, $[\\ce{OH-}] = 0.0200\\ \\mathrm{M}$ and it falls from $0.900$ to $0.331$ in the same time.",
+        "steps": [
+          {
+            "say": "What is $k'$ in run 1?",
+            "kind": "number",
+            "answer": 0.05,
+            "unit": "1/min",
+            "calc": "Math.log(0.900/0.546)/10.0",
+            "hint": "Use $\\ln\\frac{A_0}{A} = k't$.",
+            "explain": "$\\frac{\\ln(0.900/0.546)}{10.0} = 0.0500\\ \\mathrm{min^{-1}}$"
+          },
+          {
+            "say": "What is $k'$ in run 2?",
+            "kind": "number",
+            "answer": 0.1,
+            "unit": "1/min",
+            "calc": "Math.log(0.900/0.331)/10.0",
+            "hint": "The same equation with the new numbers.",
+            "explain": "$\\frac{\\ln(0.900/0.331)}{10.0} = 0.1000\\ \\mathrm{min^{-1}}$"
+          },
+          {
+            "say": "By what factor did doubling $[\\ce{OH-}]$ raise $k'$?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "",
+            "calc": "Math.log(0.900/0.331)/Math.log(0.900/0.546)",
+            "hint": "Divide the second by the first.",
+            "explain": "$\\frac{0.1000}{0.0500} = 2.00$"
+          },
+          {
+            "say": "What is the order in $\\ce{OH-}$?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Zero"
+              },
+              {
+                "id": "b",
+                "label": "First"
+              },
+              {
+                "id": "c",
+                "label": "Second"
+              }
+            ],
+            "answer": "b",
+            "hint": "The factor is $2^n$.",
+            "explain": "$2^1 = 2$, so the order is one."
+          },
+          {
+            "say": "What is the rate constant of the whole rate law?",
+            "kind": "number",
+            "answer": 5,
+            "unit": "1/(M min)",
+            "calc": "Math.log(0.900/0.546)/10.0/0.0100",
+            "hint": "$k' = k[\\ce{OH-}]$.",
+            "explain": "$\\frac{0.0500}{0.0100} = 5.00\\ \\mathrm{M^{-1}\\,min^{-1}}$"
+          }
+        ],
+        "finish": "The rate law is $\\text{rate} = k[\\text{dye}][\\ce{OH-}]$, and either run gives the same $k$."
+      }
+    },
+    "l07-spots": {
+      "problems": [
+        {
+          "id": "l07-spots#b1",
+          "quest": "l07-spots",
+          "question": "A spot travels $4.2\\ \\mathrm{cm}$ while the solvent travels $7.0\\ \\mathrm{cm}$. What is its $R_f$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.67$"
+            },
+            {
+              "id": "b",
+              "label": "$0.60$"
+            },
+            {
+              "id": "c",
+              "label": "$2.8$"
+            },
+            {
+              "id": "d",
+              "label": "$0.40$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$R_f = \\frac{4.2}{7.0} = 0.60$. It can never be larger than one."
+        },
+        {
+          "id": "l07-spots#b2",
+          "quest": "l07-spots",
+          "question": "Why is the starting line drawn in pencil?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pencil soaks up less solvent than ink"
+            },
+            {
+              "id": "b",
+              "label": "Pencil marks where the solvent will stop"
+            },
+            {
+              "id": "c",
+              "label": "Graphite does not dissolve, so it stays where it is"
+            },
+            {
+              "id": "d",
+              "label": "Ink would stop the solvent from climbing"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Ink is a mixture of dyes. The solvent would carry them up the strip among the spots being studied."
+        },
+        {
+          "id": "l07-spots#b3",
+          "quest": "l07-spots",
+          "question": "Paper is polar. In a solvent that is much less polar, which dye travels farthest?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The most polar one"
+            },
+            {
+              "id": "b",
+              "label": "The one with the smallest molar mass"
+            },
+            {
+              "id": "c",
+              "label": "The one with the darkest color"
+            },
+            {
+              "id": "d",
+              "label": "The least polar one"
+            }
+          ],
+          "answer": "d",
+          "explanation": "A polar dye is attracted to the paper and lags behind. A less polar one spends more of its time in the solvent and is carried along."
+        },
+        {
+          "id": "l07-spots#b4",
+          "quest": "l07-spots",
+          "question": "The spots are below the surface of the solvent when the strip goes into the jar. What happens?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The spots travel farther than they should"
+            },
+            {
+              "id": "b",
+              "label": "The dyes wash off into the jar"
+            },
+            {
+              "id": "c",
+              "label": "The spots travel in the wrong order"
+            },
+            {
+              "id": "d",
+              "label": "Nothing, because the ratio is the same"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The dyes dissolve into the pool of solvent before it has climbed past them."
+        },
+        {
+          "id": "l07-spots#b5",
+          "quest": "l07-spots",
+          "question": "One strip is taken out when the solvent has climbed $4\\ \\mathrm{cm}$ and another when it has climbed $8\\ \\mathrm{cm}$. How do the $R_f$ values of one dye compare?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The longer run gives a value twice as large"
+            },
+            {
+              "id": "b",
+              "label": "The longer run gives a value half as large"
+            },
+            {
+              "id": "c",
+              "label": "They are about the same"
+            },
+            {
+              "id": "d",
+              "label": "The shorter run gives zero"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The dye and the solvent both travel about twice as far, so their ratio does not change."
+        },
+        {
+          "id": "l07-spots#b6",
+          "quest": "l07-spots",
+          "question": "An unknown makes a single spot level with a known red dye. What is the fairest conclusion?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It is the red dye and it is pure"
+            },
+            {
+              "id": "b",
+              "label": "It may be the red dye, and a second solvent should be tried"
+            },
+            {
+              "id": "c",
+              "label": "It is a mixture of two dyes"
+            },
+            {
+              "id": "d",
+              "label": "It cannot be the red dye"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Two different dyes can travel alike in one solvent. It is much less likely that they travel alike in two."
+        },
+        {
+          "id": "l07-spots#b7",
+          "quest": "l07-spots",
+          "question": "Two dyes have $R_f$ values of $0.45$ and $0.55$. How far apart are their spots when the solvent has climbed $8.0\\ \\mathrm{cm}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.10\\ \\mathrm{cm}$"
+            },
+            {
+              "id": "b",
+              "label": "$3.6\\ \\mathrm{cm}$"
+            },
+            {
+              "id": "c",
+              "label": "$1.2\\ \\mathrm{cm}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.80\\ \\mathrm{cm}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "They travel $0.55 \\times 8.0 = 4.4\\ \\mathrm{cm}$ and $0.45 \\times 8.0 = 3.6\\ \\mathrm{cm}$."
+        },
+        {
+          "id": "l07-spots#b8",
+          "quest": "l07-spots",
+          "question": "In hexane, which is nonpolar, every spot stays on the starting line. What should be changed?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Use a longer strip"
+            },
+            {
+              "id": "b",
+              "label": "Use a more polar solvent"
+            },
+            {
+              "id": "c",
+              "label": "Let it run for more time"
+            },
+            {
+              "id": "d",
+              "label": "Use larger spots"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The dyes are held by the polar paper and hexane cannot pull them off. A more polar solvent attracts them enough to carry them."
+        }
+      ],
+      "worked": {
+        "id": "l07-spots#w",
+        "quest": "l07-spots",
+        "title": "Three dyes in one ink",
+        "setup": "A drop of ink is run on paper. The solvent climbs $6.5\\ \\mathrm{cm}$ from the starting line, and three spots stop at $1.6$, $3.9$ and $5.2\\ \\mathrm{cm}$. Known dyes run on the same kind of strip have $R_f$ values of $0.25$ (blue), $0.45$ (green), $0.60$ (red) and $0.80$ (yellow).",
+        "steps": [
+          {
+            "say": "What is the $R_f$ of the lowest spot?",
+            "kind": "number",
+            "answer": 0.246,
+            "unit": "",
+            "calc": "1.6/6.5",
+            "hint": "Divide how far the spot went by how far the solvent went.",
+            "explain": "$\\frac{1.6}{6.5} = 0.25$"
+          },
+          {
+            "say": "What is the $R_f$ of the middle spot?",
+            "kind": "number",
+            "answer": 0.6,
+            "unit": "",
+            "calc": "3.9/6.5",
+            "hint": "The distance of the solvent is the same for every spot.",
+            "explain": "$\\frac{3.9}{6.5} = 0.60$"
+          },
+          {
+            "say": "What is the $R_f$ of the highest spot?",
+            "kind": "number",
+            "answer": 0.8,
+            "unit": "",
+            "calc": "5.2/6.5",
+            "hint": "Use the same ratio.",
+            "explain": "$\\frac{5.2}{6.5} = 0.80$"
+          },
+          {
+            "say": "Which dye is missing from the ink?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Green"
+              },
+              {
+                "id": "b",
+                "label": "Blue"
+              },
+              {
+                "id": "c",
+                "label": "Red"
+              }
+            ],
+            "answer": "a",
+            "hint": "Match the three values to the list.",
+            "explain": "Blue, red and yellow each match a spot, and nothing stopped at 0.45."
+          },
+          {
+            "say": "How far would the red dye travel if the solvent climbed $9.0\\ \\mathrm{cm}$?",
+            "kind": "number",
+            "answer": 5.4,
+            "unit": "cm",
+            "calc": "0.600*9.0",
+            "hint": "The $R_f$ does not change.",
+            "explain": "$0.60 \\times 9.0 = 5.4\\ \\mathrm{cm}$"
+          }
+        ],
+        "finish": "The distances depend on when you stopped the run. The ratios do not, and that is why they can name a dye."
+      }
+    },
+    "l08-purify": {
+      "problems": [
+        {
+          "id": "l08-purify#b1",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Benzoic acid dissolves $6.8\\ \\mathrm{g}$ in $100\\ \\mathrm{mL}$ of water at 95 °C. What is the least hot water that dissolves $5.00\\ \\mathrm{g}$ of it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$136\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$34.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$1720\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$73.5\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\frac{5.00}{6.8} \\times 100 = 73.5\\ \\mathrm{mL}$. Any more than this only keeps more acid dissolved when the water is cold."
+        },
+        {
+          "id": "l08-purify#b2",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$5.00\\ \\mathrm{g}$ of benzoic acid is dissolved in $73.5\\ \\mathrm{mL}$ of hot water and cooled to 20 °C, where $0.29\\ \\mathrm{g}$ dissolves in $100\\ \\mathrm{mL}$. What mass of crystals can form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.71\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$4.79\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.21\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$5.00\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The cold water keeps $0.29 \\times 0.735 = 0.21\\ \\mathrm{g}$, and the rest, $5.00 - 0.21 = 4.79\\ \\mathrm{g}$, comes out."
+        },
+        {
+          "id": "l08-purify#b3",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Both the solid and its impurity dissolve in the hot water. Why do the crystals still come out nearly pure?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The impurity boils away while the water is hot"
+            },
+            {
+              "id": "b",
+              "label": "The impurity turns into the main solid as it cools"
+            },
+            {
+              "id": "c",
+              "label": "Impurities never dissolve in hot water"
+            },
+            {
+              "id": "d",
+              "label": "There is so little impurity that the cold water can hold all of it"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The water becomes saturated with the main solid only. The impurity stays far below its own solubility, so it has no reason to leave the water."
+        },
+        {
+          "id": "l08-purify#b4",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Pure benzoic acid melts at 122 °C. A dry sample begins to melt at 114 °C and is all liquid at 119 °C. What does this show?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The sample is pure, and the heating was slow"
+            },
+            {
+              "id": "b",
+              "label": "The sample is pure, because the range ends below 122 °C"
+            },
+            {
+              "id": "c",
+              "label": "The sample is benzoic acid with something mixed in"
+            },
+            {
+              "id": "d",
+              "label": "The sample cannot be benzoic acid at all"
+            }
+          ],
+          "answer": "c",
+          "explanation": "An impurity lowers the temperature at which the solid and its liquid can exist together, and it spreads the melting over several degrees."
+        },
+        {
+          "id": "l08-purify#b5",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "One student lets the hot solution cool slowly on the bench. Another pushes it straight into ice. How do the second student's crystals differ?",
+          "options": [
+            {
+              "id": "a",
+              "label": "They are smaller and hold more impurity"
+            },
+            {
+              "id": "b",
+              "label": "They are larger and purer"
+            },
+            {
+              "id": "c",
+              "label": "They are the same, because the solubility is the same"
+            },
+            {
+              "id": "d",
+              "label": "They weigh much less, because cold stops crystals growing"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Fast cooling starts many crystals at once. They grow quickly and trap the liquid around them, and the impurity in that liquid is trapped too."
+        },
+        {
+          "id": "l08-purify#b6",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "While a hot solution is filtered to take out sand, white crystals fill the stem of the cold glass funnel. What is the best way to prevent this?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cool the solution before it is filtered"
+            },
+            {
+              "id": "b",
+              "label": "Warm the funnel first and add a little extra hot solvent"
+            },
+            {
+              "id": "c",
+              "label": "Use less solvent so that the filtration is quicker"
+            },
+            {
+              "id": "d",
+              "label": "Wash the sand with cold solvent first"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The solution is saturated, so any cooling in the stem brings out solid. A warm funnel and slightly more solvent keep it dissolved until the sand is gone."
+        },
+        {
+          "id": "l08-purify#b7",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Four solvents are tested with a solid. The grams that dissolve in $100\\ \\mathrm{mL}$, cold and then hot, are given. Which solvent is best for recrystallizing it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$8$ cold and $12$ hot"
+            },
+            {
+              "id": "b",
+              "label": "$0.2$ cold and $0.5$ hot"
+            },
+            {
+              "id": "c",
+              "label": "$0.3$ cold and $12$ hot"
+            },
+            {
+              "id": "d",
+              "label": "$10$ cold and $9$ hot"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A good solvent holds a great deal when it is hot and almost nothing when it is cold, so the solid dissolves in a small volume and nearly all of it returns."
+        },
+        {
+          "id": "l08-purify#b8",
+          "quest": "l08-purify",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$5.00\\ \\mathrm{g}$ of benzoic acid is dissolved in $147\\ \\mathrm{mL}$ of hot water, twice what it needs, and cooled to 20 °C. At most what percent comes back, if $0.29\\ \\mathrm{g}$ dissolves in $100\\ \\mathrm{mL}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$95.7\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$50.0\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$91.5\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$99.7\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The cold water keeps $0.29 \\times 1.47 = 0.426\\ \\mathrm{g}$, so $\\frac{5.00 - 0.426}{5.00} = 91.5\\%$ is left. Twice the water loses twice the acid."
+        }
+      ],
+      "worked": {
+        "id": "l08-purify#w",
+        "quest": "l08-purify",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "A second crop of crystals",
+        "setup": "You dissolve $10.0\\ \\mathrm{g}$ of benzoic acid in $185\\ \\mathrm{mL}$ of hot water and cool it to 20 °C, where $0.29\\ \\mathrm{g}$ dissolves in $100\\ \\mathrm{mL}$. You filter, boil the filtrate down to $55.0\\ \\mathrm{mL}$, and cool it to 20 °C again.",
+        "steps": [
+          {
+            "say": "What mass of acid stays in the cold water the first time?",
+            "kind": "number",
+            "answer": 0.537,
+            "unit": "g",
+            "calc": "0.29*185/100",
+            "hint": "Each 100 mL of cold water holds 0.29 g.",
+            "explain": "$0.29 \\times \\frac{185}{100} = 0.537\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What percent of the acid is in the first crop?",
+            "kind": "number",
+            "answer": 94.6,
+            "unit": "%",
+            "calc": "(10.0-0.29*1.85)/10.0*100",
+            "hint": "Take what stayed behind from 10.0 g.",
+            "explain": "$\\frac{10.0 - 0.537}{10.0} = 94.6\\%$"
+          },
+          {
+            "say": "What mass stays dissolved in the 55.0 mL?",
+            "kind": "number",
+            "answer": 0.16,
+            "unit": "g",
+            "calc": "0.29*55.0/100",
+            "hint": "The solubility at 20 °C has not changed, but there is less water.",
+            "explain": "$0.29 \\times \\frac{55.0}{100} = 0.160\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What is the mass of the second crop?",
+            "kind": "number",
+            "answer": 0.377,
+            "unit": "g",
+            "calc": "0.29*(185-55.0)/100",
+            "hint": "Everything the smaller volume cannot hold comes out.",
+            "explain": "$0.537 - 0.160 = 0.377\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What percent of the acid is in the two crops together?",
+            "kind": "number",
+            "answer": 98.4,
+            "unit": "%",
+            "calc": "(10.0-0.29*0.550)/10.0*100",
+            "hint": "Only what is in the last 55.0 mL is lost.",
+            "explain": "$\\frac{10.0 - 0.160}{10.0} = 98.4\\%$"
+          },
+          {
+            "say": "Which crop is less pure?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "The first"
+              },
+              {
+                "id": "b",
+                "label": "They are equally pure"
+              },
+              {
+                "id": "c",
+                "label": "The second"
+              }
+            ],
+            "answer": "c",
+            "hint": "Think about what else was in the water that was boiled down.",
+            "explain": "The impurity was all still in the filtrate. Boiling it down made the impurity several times more concentrated, so more of it ends up in the second crop."
+          }
+        ],
+        "finish": "A second crop raises the yield and lowers the purity, so the two crops are kept apart."
+      }
+    },
+    "l09-peroxide": {
+      "problems": [
+        {
+          "id": "l09-peroxide#b1",
+          "quest": "l09-peroxide",
+          "question": "In acid, $\\ce{2MnO4- + 5H2O2 + 6H+ -> 2Mn^2+ + 5O2 + 8H2O}$. A $10.00\\ \\mathrm{mL}$ sample uses up $18.00\\ \\mathrm{mL}$ of $0.0200\\ \\mathrm{M}\\ \\ce{MnO4-}$. What is the concentration of $\\ce{H2O2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0360\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0144\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0900\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.180\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$0.360\\ \\mathrm{mmol}$ of permanganate meets $0.360 \\times \\frac{5}{2} = 0.900\\ \\mathrm{mmol}$ of peroxide in $10.00\\ \\mathrm{mL}$."
+        },
+        {
+          "id": "l09-peroxide#b2",
+          "quest": "l09-peroxide",
+          "question": "Each $\\ce{MnO4-}$ takes $5$ electrons and each $\\ce{H2O2}$ gives $2$. In what ratio do they react?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$5\\ \\ce{MnO4-}$ to $2\\ \\ce{H2O2}$"
+            },
+            {
+              "id": "b",
+              "label": "$1\\ \\ce{MnO4-}$ to $1\\ \\ce{H2O2}$"
+            },
+            {
+              "id": "c",
+              "label": "$1\\ \\ce{MnO4-}$ to $5\\ \\ce{H2O2}$"
+            },
+            {
+              "id": "d",
+              "label": "$2\\ \\ce{MnO4-}$ to $5\\ \\ce{H2O2}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Electrons given must equal electrons taken: $2 \\times 5 = 5 \\times 2 = 10$."
+        },
+        {
+          "id": "l09-peroxide#b3",
+          "quest": "l09-peroxide",
+          "question": "A bottle holds $0.882\\ \\mathrm{M}\\ \\ce{H2O2}$ ($34.01\\ \\mathrm{g/mol}$) with a density of $1.00\\ \\mathrm{g/mL}$. What is its percent by mass?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$3.00\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$0.882\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$30.0\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$2.59\\%$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "One liter holds $0.882 \\times 34.01 = 30.0\\ \\mathrm{g}$ in $1000\\ \\mathrm{g}$ of solution."
+        },
+        {
+          "id": "l09-peroxide#b4",
+          "quest": "l09-peroxide",
+          "question": "Too little acid is added, and some $\\ce{MnO4-}$ stops at brown $\\ce{MnO2}$, taking $3$ electrons and not $5$. How does the concentration of peroxide come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the peroxide is the same"
+            },
+            {
+              "id": "c",
+              "label": "Too high"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, because the brown solid settles"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Each permanganate uses up less peroxide than expected, so more of it runs in. All of it is counted at five electrons."
+        },
+        {
+          "id": "l09-peroxide#b5",
+          "quest": "l09-peroxide",
+          "question": "Why does this titration need no indicator?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The product is a strong color"
+            },
+            {
+              "id": "b",
+              "label": "The first permanganate left over colors the whole flask pink"
+            },
+            {
+              "id": "c",
+              "label": "Hydrogen peroxide turns purple when it runs out"
+            },
+            {
+              "id": "d",
+              "label": "The bubbles stop at exactly the end point"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$\\ce{Mn^2+}$ is almost colorless, and a tiny trace of $\\ce{MnO4-}$ can be seen."
+        },
+        {
+          "id": "l09-peroxide#b6",
+          "quest": "l09-peroxide",
+          "question": "A $10.00\\ \\mathrm{mL}$ sample from the bottle is diluted to $250.0\\ \\mathrm{mL}$, which turns out to be $0.0353\\ \\mathrm{M}$. What is the concentration in the bottle?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0353\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.00141\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.883\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.353\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The dilution made it $\\frac{250.0}{10.00} = 25$ times weaker, and $0.0353 \\times 25 = 0.883\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l09-peroxide#b7",
+          "quest": "l09-peroxide",
+          "question": "One liter of peroxide falls from $0.882$ to $0.600\\ \\mathrm{M}$ by $\\ce{2H2O2 -> 2H2O + O2}$. What volume of oxygen leaves, at $0\\,^\\circ\\mathrm{C}$ and $1\\ \\mathrm{atm}$ ($22.4\\ \\mathrm{L/mol}$)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$6.32\\ \\mathrm{L}$"
+            },
+            {
+              "id": "b",
+              "label": "$12.6\\ \\mathrm{L}$"
+            },
+            {
+              "id": "c",
+              "label": "$3.16\\ \\mathrm{L}$"
+            },
+            {
+              "id": "d",
+              "label": "$1.58\\ \\mathrm{L}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$0.282\\ \\mathrm{mol}$ of peroxide gives half as many moles of oxygen: $0.141 \\times 22.4 = 3.16\\ \\mathrm{L}$."
+        },
+        {
+          "id": "l09-peroxide#b8",
+          "quest": "l09-peroxide",
+          "question": "Each $\\ce{MnO4-}$ oxidizes five $\\ce{Fe^2+}$. A $25.00\\ \\mathrm{mL}$ sample of $\\ce{Fe^2+}$ uses up $22.50\\ \\mathrm{mL}$ of $0.0150\\ \\mathrm{M}\\ \\ce{MnO4-}$. What is $[\\ce{Fe^2+}]$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0135\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.00270\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0833\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0675\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$22.50 \\times 0.0150 = 0.3375\\ \\mathrm{mmol}$ of permanganate meets $1.688\\ \\mathrm{mmol}$ of iron in $25.00\\ \\mathrm{mL}$."
+        }
+      ],
+      "worked": {
+        "id": "l09-peroxide#w",
+        "quest": "l09-peroxide",
+        "title": "From oxalate to peroxide",
+        "setup": "First, $0.1675\\ \\mathrm{g}$ of $\\ce{Na2C2O4}$ ($134.00\\ \\mathrm{g/mol}$) uses up $24.85\\ \\mathrm{mL}$ of permanganate by $\\ce{2MnO4- + 5C2O4^2- + 16H+ -> 2Mn^2+ + 10CO2 + 8H2O}$. Then $1.00\\ \\mathrm{mL}$ from a bottle of peroxide uses up $17.40\\ \\mathrm{mL}$ of the same permanganate.",
+        "steps": [
+          {
+            "say": "How many millimoles of oxalate were weighed?",
+            "kind": "number",
+            "answer": 1.25,
+            "unit": "mmol",
+            "calc": "0.1675/134.00*1000",
+            "hint": "Divide the mass by the molar mass, then multiply by 1000.",
+            "explain": "$\\frac{0.1675}{134.00} = 1.250 \\times 10^{-3}\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "How many millimoles of permanganate does that take?",
+            "kind": "number",
+            "answer": 0.5,
+            "unit": "mmol",
+            "calc": "0.1675/134.00*1000*2/5",
+            "hint": "Two permanganates meet five oxalates.",
+            "explain": "$1.250 \\times \\frac{2}{5} = 0.500\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "What is the concentration of the permanganate?",
+            "kind": "number",
+            "answer": 0.02012,
+            "unit": "M",
+            "calc": "0.1675/134.00*1000*2/5/24.85",
+            "hint": "Millimoles divided by milliliters is molarity.",
+            "explain": "$\\frac{0.500}{24.85} = 0.02012\\ \\mathrm{M}$"
+          },
+          {
+            "say": "How many millimoles of peroxide were in the sample?",
+            "kind": "number",
+            "answer": 0.875,
+            "unit": "mmol",
+            "calc": "0.1675/134.00*1000*2/5/24.85*17.40*5/2",
+            "hint": "Five peroxides meet two permanganates.",
+            "explain": "$0.02012 \\times 17.40 \\times \\frac{5}{2} = 0.875\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "What is the concentration in the bottle?",
+            "kind": "number",
+            "answer": 0.875,
+            "unit": "M",
+            "calc": "0.1675/134.00*1000*2/5/24.85*17.40*5/2/1.00",
+            "hint": "The sample was 1.00 mL.",
+            "explain": "$\\frac{0.875}{1.00} = 0.875\\ \\mathrm{M}$"
+          }
+        ],
+        "finish": "Permanganate slowly breaks down in the bottle, so it is always measured against something that can be weighed."
+      }
+    },
+    "l10-clock": {
+      "problems": [
+        {
+          "id": "l10-clock#b1",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "In an iodine clock, $\\ce{I2 + 2S2O3^2- -> 2I- + S4O6^2-}$ hides the iodine. The mixture starts with $0.0020\\ \\mathrm{M}\\ \\ce{S2O3^2-}$ and turns blue after $40\\ \\mathrm{s}$. At what rate does $\\ce{I2}$ form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$5.0 \\times 10^{-5}\\ \\mathrm{M/s}$"
+            },
+            {
+              "id": "b",
+              "label": "$2.5 \\times 10^{-5}\\ \\mathrm{M/s}$"
+            },
+            {
+              "id": "c",
+              "label": "$1.0 \\times 10^{-4}\\ \\mathrm{M/s}$"
+            },
+            {
+              "id": "d",
+              "label": "$1.3 \\times 10^{-5}\\ \\mathrm{M/s}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The thiosulfate is gone once $\\frac{0.0020}{2} = 0.0010\\ \\mathrm{M}$ of $\\ce{I2}$ has formed, and $\\frac{0.0010}{40} = 2.5 \\times 10^{-5}\\ \\mathrm{M/s}$."
+        },
+        {
+          "id": "l10-clock#b2",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "The same mixture turns blue in $62\\ \\mathrm{s}$ at $298\\ \\mathrm{K}$ and in $24\\ \\mathrm{s}$ at $313\\ \\mathrm{K}$. What is the activation energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$21\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "b",
+              "label": "$5.9\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "c",
+              "label": "$49\\ \\mathrm{kJ/mol}$"
+            },
+            {
+              "id": "d",
+              "label": "$134\\ \\mathrm{kJ/mol}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The rate goes as one over the time, so $E_a = \\frac{R \\ln(62/24)}{1/298 - 1/313} = \\frac{8.314 \\times 0.949}{1.61 \\times 10^{-4}} = 4.9 \\times 10^4\\ \\mathrm{J/mol}$."
+        },
+        {
+          "id": "l10-clock#b3",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "You double the thiosulfate in a clock mixture and change nothing else. What happens?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The time halves and the rate doubles"
+            },
+            {
+              "id": "b",
+              "label": "The time doubles and the rate stays the same"
+            },
+            {
+              "id": "c",
+              "label": "The time and the rate both stay the same"
+            },
+            {
+              "id": "d",
+              "label": "The time doubles and the rate halves"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Thiosulfate is not in the slow step. It only sets how much iodine must form before the blue can show, so twice as much takes twice as long at the same rate."
+        },
+        {
+          "id": "l10-clock#b4",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Adding $\\ce{KNO3}$, which takes no part, makes $\\ce{S2O8^2-}$ react faster with $\\ce{I-}$. Why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Positive ions gather round the reactants, so they repel each other less"
+            },
+            {
+              "id": "b",
+              "label": "The salt raises the temperature of the water"
+            },
+            {
+              "id": "c",
+              "label": "Nitrate ions lower the energy of the products"
+            },
+            {
+              "id": "d",
+              "label": "The salt makes both reactants more concentrated"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Both reactants are negative, so they repel each other. A cloud of positive ions around each one screens its charge, and they can come together more easily. Ions of opposite charge would be slowed instead."
+        },
+        {
+          "id": "l10-clock#b5",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "The rate law is $\\text{rate} = k[\\ce{S2O8^2-}][\\ce{I-}]$ and the overall reaction is $\\ce{S2O8^2- + 2I- -> 2SO4^2- + I2}$. Which slow first step fits?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{S2O8^2- + 2I- -> 2SO4^2- + I2}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{S2O8^2- -> 2SO4^-}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{2I- -> I2 + 2e-}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{S2O8^2- + I- -> IS2O8^3-}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The rate law of a slow first step is read from its reactants: one persulfate and one iodide. The second iodide must come in later, in a fast step."
+        },
+        {
+          "id": "l10-clock#b6",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A mixture turns blue in $40\\ \\mathrm{s}$. The reaction is first order in both persulfate and iodide. How long does it take when both are halved and the thiosulfate is kept the same?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$80\\ \\mathrm{s}$"
+            },
+            {
+              "id": "b",
+              "label": "$10\\ \\mathrm{s}$"
+            },
+            {
+              "id": "c",
+              "label": "$160\\ \\mathrm{s}$"
+            },
+            {
+              "id": "d",
+              "label": "$40\\ \\mathrm{s}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The rate falls to $\\frac{1}{2} \\times \\frac{1}{2} = \\frac{1}{4}$, so the same amount of iodine takes $4 \\times 40 = 160\\ \\mathrm{s}$."
+        },
+        {
+          "id": "l10-clock#b7",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A trace of $\\ce{Cu^2+}$ lowers the activation energy from $52$ to $42\\ \\mathrm{kJ/mol}$ at $298\\ \\mathrm{K}$. If $A$ does not change, how many times faster is the reaction?",
+          "options": [
+            {
+              "id": "a",
+              "label": "About $4.0$"
+            },
+            {
+              "id": "b",
+              "label": "About $1.2$"
+            },
+            {
+              "id": "c",
+              "label": "About $57$"
+            },
+            {
+              "id": "d",
+              "label": "About $10$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The ratio is $e^{\\Delta E_a / RT} = e^{10000/(8.314 \\times 298)} = e^{4.04} = 57$."
+        },
+        {
+          "id": "l10-clock#b8",
+          "quest": "l10-clock",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A clock mixture starts with $0.050\\ \\mathrm{M}\\ \\ce{S2O8^2-}$ and $0.0020\\ \\mathrm{M}\\ \\ce{S2O3^2-}$. What percent of the persulfate has reacted when the blue appears?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.0\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$0.10\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$50\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$2.0\\%$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each persulfate makes one $\\ce{I2}$, which uses two thiosulfate, so $0.0010\\ \\mathrm{M}$ has reacted: $\\frac{0.0010}{0.050} = 2.0\\%$. So little is used that the time gives the initial rate."
+        }
+      ],
+      "worked": {
+        "id": "l10-clock#w",
+        "quest": "l10-clock",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "From two times to a third",
+        "setup": "Run 1 has $0.050\\ \\mathrm{M}\\ \\ce{S2O8^2-}$, $0.080\\ \\mathrm{M}\\ \\ce{I-}$ and $0.0020\\ \\mathrm{M}\\ \\ce{S2O3^2-}$, and turns blue in $40.0\\ \\mathrm{s}$. Run 2 is the same with $0.040\\ \\mathrm{M}\\ \\ce{I-}$, and takes $80.0\\ \\mathrm{s}$. The reaction is first order in persulfate.",
+        "steps": [
+          {
+            "say": "How much iodine, in M, has formed when the blue appears?",
+            "kind": "number",
+            "answer": 0.001,
+            "unit": "M",
+            "calc": "0.0020/2",
+            "hint": "Each iodine molecule uses up two thiosulfate ions.",
+            "explain": "$\\frac{0.0020}{2} = 0.0010\\ \\mathrm{M}$"
+          },
+          {
+            "say": "What is the rate in run 1?",
+            "kind": "number",
+            "answer": 0.000025,
+            "unit": "M/s",
+            "calc": "0.0020/2/40.0",
+            "hint": "Divide the iodine formed by the time.",
+            "explain": "$\\frac{0.0010}{40.0} = 2.5 \\times 10^{-5}\\ \\mathrm{M/s}$"
+          },
+          {
+            "say": "What is the order in iodide?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Zero"
+              },
+              {
+                "id": "b",
+                "label": "First"
+              },
+              {
+                "id": "c",
+                "label": "Second"
+              }
+            ],
+            "answer": "b",
+            "hint": "Compare the two times, and then the two amounts of iodide.",
+            "explain": "Halving the iodide doubled the time, so it halved the rate. The rate follows the first power of the iodide."
+          },
+          {
+            "say": "What is the rate constant?",
+            "kind": "number",
+            "answer": 0.00625,
+            "unit": "1/(M s)",
+            "calc": "0.0020/2/40.0/(0.050*0.080)",
+            "hint": "Divide the rate by both concentrations.",
+            "explain": "$\\frac{2.5 \\times 10^{-5}}{0.050 \\times 0.080} = 6.25 \\times 10^{-3}\\ \\mathrm{M^{-1}\\,s^{-1}}$"
+          },
+          {
+            "say": "How long would a run with 0.030 M persulfate, 0.060 M iodide and the same thiosulfate take?",
+            "kind": "number",
+            "answer": 88.9,
+            "unit": "s",
+            "calc": "0.0010/(0.00625*0.030*0.060)",
+            "hint": "Find the new rate first, then the time to form the same iodine.",
+            "explain": "$\\frac{0.0010}{0.00625 \\times 0.030 \\times 0.060} = 88.9\\ \\mathrm{s}$"
+          }
+        ],
+        "finish": "The blue always appears after the same amount of iodine, so each time is a measure of a rate."
+      }
+    },
+    "l11-iodometry": {
+      "problems": [
+        {
+          "id": "l11-iodometry#b1",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$0.400\\ \\mathrm{g}$ of a copper salt is treated with extra $\\ce{KI}$. The iodine takes $16.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{Na2S2O3}$. What percent of the salt is copper?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$50.8\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$12.7\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$40.0\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$25.4\\%$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\ce{2Cu^2+ + 4I- -> 2CuI + I2}$ and $\\ce{I2 + 2S2O3^2- -> 2I- + S4O6^2-}$ together give one thiosulfate for each copper: $\\frac{1.600 \\times 10^{-3} \\times 63.55}{0.400} = 25.4\\%$."
+        },
+        {
+          "id": "l11-iodometry#b2",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$25.00\\ \\mathrm{mL}$ of $0.01000\\ \\mathrm{M}\\ \\ce{KIO3}$ is mixed with extra $\\ce{KI}$ and acid. The iodine takes $15.20\\ \\mathrm{mL}$ of thiosulfate. What is the concentration of the thiosulfate?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.0987\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0493\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.0164\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0329\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{IO3- + 5I- + 6H+ -> 3I2 + 3H2O}$, and each $\\ce{I2}$ takes two thiosulfate, so each iodate takes six: $\\frac{6 \\times 0.2500}{15.20} = 0.0987\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l11-iodometry#b3",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Why is starch added only when the iodine has faded to pale yellow?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A great deal of iodine binds tightly to starch and is slow to let go"
+            },
+            {
+              "id": "b",
+              "label": "Starch is used up by the thiosulfate"
+            },
+            {
+              "id": "c",
+              "label": "Starch turns blue only when it is cold"
+            },
+            {
+              "id": "d",
+              "label": "The blue color hides the copper"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Concentrated iodine and starch make a complex that gives the iodine back slowly, so the blue lingers and the end point is passed. With little iodine left, the color change is sharp."
+        },
+        {
+          "id": "l11-iodometry#b4",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "For $\\ce{Cu^2+ + e- -> Cu+}$, $E^\\circ = 0.153\\ \\mathrm{V}$, and $\\ce{CuI}$ has $K_{sp} = 1.1 \\times 10^{-12}$. What is $E^\\circ$ for $\\ce{Cu^2+ + I- + e- -> CuI}$ at 25 °C?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.861\\ \\mathrm{V}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.708\\ \\mathrm{V}$"
+            },
+            {
+              "id": "c",
+              "label": "$-0.555\\ \\mathrm{V}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.325\\ \\mathrm{V}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Taking $\\ce{Cu+}$ away as a solid adds $0.0592 \\log \\frac{1}{K_{sp}} = 0.708\\ \\mathrm{V}$. The total, $0.861\\ \\mathrm{V}$, is above the $0.536\\ \\mathrm{V}$ of $\\ce{I2/I-}$, and that is why copper(II) can oxidize iodide at all."
+        },
+        {
+          "id": "l11-iodometry#b5",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A solution of $\\ce{Na2S2O3}$ is mixed with strong acid and left to stand. What goes wrong?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It gives off oxygen and gets stronger"
+            },
+            {
+              "id": "b",
+              "label": "It turns brown with iodine"
+            },
+            {
+              "id": "c",
+              "label": "Nothing, because sodium salts do not react with acid"
+            },
+            {
+              "id": "d",
+              "label": "It turns cloudy with sulfur, and the thiosulfate is lost"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\ce{S2O3^2- + 2H+ -> S + SO2 + H2O}$. During a titration the thiosulfate meets iodine before it can break down, as long as the flask is swirled."
+        },
+        {
+          "id": "l11-iodometry#b6",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Near the end of a copper titration, a little $\\ce{KSCN}$ is added to the white $\\ce{CuI}$. What is it for?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It frees iodine that is held on the surface of the solid"
+            },
+            {
+              "id": "b",
+              "label": "It turns the last copper(II) into copper metal"
+            },
+            {
+              "id": "c",
+              "label": "It makes the starch a darker blue"
+            },
+            {
+              "id": "d",
+              "label": "It neutralizes the acid that is left"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{CuSCN}$ is less soluble than $\\ce{CuI}$, so the surface of the solid changes over and lets go of the $\\ce{I2}$ stuck to it. Without this, the copper comes out slightly low."
+        },
+        {
+          "id": "l11-iodometry#b7",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$10.00\\ \\mathrm{mL}$ of diluted bleach is added to extra $\\ce{KI}$ and acid. The iodine takes $14.20\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}$ thiosulfate. What is the concentration of $\\ce{OCl-}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.142\\ \\mathrm{M}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.0355\\ \\mathrm{M}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.284\\ \\mathrm{M}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.0710\\ \\mathrm{M}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\ce{OCl- + 2I- + 2H+ -> I2 + Cl- + H2O}$, so one $\\ce{OCl-}$ leads to two thiosulfate: $\\frac{1.420}{2 \\times 10.00} = 0.0710\\ \\mathrm{M}$."
+        },
+        {
+          "id": "l11-iodometry#b8",
+          "quest": "l11-iodometry",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Some of the iodine evaporates from a warm flask before it is titrated. How does the copper come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low, because less thiosulfate is needed"
+            },
+            {
+              "id": "b",
+              "label": "Too high, because more thiosulfate is needed"
+            },
+            {
+              "id": "c",
+              "label": "Unchanged, because the copper is still in the flask"
+            },
+            {
+              "id": "d",
+              "label": "Too high, because the flask weighs less"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The titration counts iodine, not copper. Iodine that has left the flask is never counted. Air has the opposite effect, because it turns more iodide into iodine."
+        }
+      ],
+      "worked": {
+        "id": "l11-iodometry#w",
+        "quest": "l11-iodometry",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "Vitamin C by what is left over",
+        "setup": "A $0.4470\\ \\mathrm{g}$ tablet holds ascorbic acid, $\\ce{C6H8O6}$ ($176.12\\ \\mathrm{g/mol}$), which takes up one $\\ce{I2}$. You dissolve it, add $25.00\\ \\mathrm{mL}$ of $0.02000\\ \\mathrm{M}\\ \\ce{KIO3}$ with extra $\\ce{KI}$ and acid, and titrate the iodine left over with $13.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}$ thiosulfate.",
+        "steps": [
+          {
+            "say": "How many millimoles of iodine does the iodate make?",
+            "kind": "number",
+            "answer": 1.5,
+            "unit": "mmol",
+            "calc": "25.00*0.02000*3",
+            "hint": "Each iodate makes three iodine molecules.",
+            "explain": "$25.00 \\times 0.02000 \\times 3 = 1.500\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles of iodine are left over?",
+            "kind": "number",
+            "answer": 0.65,
+            "unit": "mmol",
+            "calc": "13.00*0.1000/2",
+            "hint": "Each iodine molecule takes two thiosulfate ions.",
+            "explain": "$\\frac{13.00 \\times 0.1000}{2} = 0.6500\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles did the vitamin C take up?",
+            "kind": "number",
+            "answer": 0.85,
+            "unit": "mmol",
+            "calc": "25.00*0.02000*3-13.00*0.1000/2",
+            "hint": "What was made, less what was left.",
+            "explain": "$1.500 - 0.650 = 0.850\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "What mass of vitamin C is in the tablet?",
+            "kind": "number",
+            "answer": 0.1497,
+            "unit": "g",
+            "calc": "0.000850*176.12",
+            "hint": "One mole of vitamin C takes up one mole of iodine.",
+            "explain": "$0.850 \\times 10^{-3} \\times 176.12 = 0.1497\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What percent of the tablet is vitamin C?",
+            "kind": "number",
+            "answer": 33.5,
+            "unit": "%",
+            "calc": "0.000850*176.12/0.4470*100",
+            "hint": "Divide by the mass of the tablet.",
+            "explain": "$\\frac{0.1497}{0.4470} = 33.5\\%$"
+          }
+        ],
+        "finish": "The iodine is made inside the flask from a salt that can be weighed exactly, so none of it is lost on the way."
+      }
+    },
+    "l12-buffer": {
+      "problems": [
+        {
+          "id": "l12-buffer#b1",
+          "quest": "l12-buffer",
+          "question": "Acetic acid has $\\mathrm{p}K_a = 4.74$. What ratio $\\frac{[\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ gives a pH of $5.04$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.50$"
+            },
+            {
+              "id": "b",
+              "label": "$2.0$"
+            },
+            {
+              "id": "c",
+              "label": "$0.30$"
+            },
+            {
+              "id": "d",
+              "label": "$1.1$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$5.04 = 4.74 + \\log(\\text{ratio})$, so the ratio is $10^{0.30} = 2.0$."
+        },
+        {
+          "id": "l12-buffer#b2",
+          "quest": "l12-buffer",
+          "question": "You mix $30.0\\ \\mathrm{mL}$ of $0.200\\ \\mathrm{M}\\ \\ce{CH3COOH}$ with $48.0\\ \\mathrm{mL}$ of $0.200\\ \\mathrm{M}\\ \\ce{CH3COONa}$. The $\\mathrm{p}K_a$ is $4.74$. What is the pH?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.54$"
+            },
+            {
+              "id": "b",
+              "label": "$4.74$"
+            },
+            {
+              "id": "c",
+              "label": "$6.34$"
+            },
+            {
+              "id": "d",
+              "label": "$4.94$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The two are in the same volume, so the ratio of moles will do: $4.74 + \\log \\frac{9.60}{6.00} = 4.94$."
+        },
+        {
+          "id": "l12-buffer#b3",
+          "quest": "l12-buffer",
+          "question": "Which pair is the best choice for a buffer at pH $7.4$? The $\\mathrm{p}K_a$ of each acid is given.",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{H2PO4-}$ and $\\ce{HPO4^2-}$, $7.21$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH3COOH}$ and $\\ce{CH3COO-}$, $4.74$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NH4+}$ and $\\ce{NH3}$, $9.25$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{HCO3-}$ and $\\ce{CO3^2-}$, $10.33$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A buffer works within about one unit of its $\\mathrm{p}K_a$, where there is plenty of both the acid and the base. Only $7.21$ is that close to $7.4$."
+        },
+        {
+          "id": "l12-buffer#b4",
+          "quest": "l12-buffer",
+          "question": "What volume of $0.200\\ \\mathrm{M}\\ \\ce{NaOH}$, added to $50.0\\ \\mathrm{mL}$ of $0.200\\ \\mathrm{M}\\ \\ce{CH3COOH}$, makes a buffer whose pH equals the $\\mathrm{p}K_a$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$50.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$100\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$12.5\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$25.0\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The pH equals the $\\mathrm{p}K_a$ when half the acid has become its base. Half of $10.0\\ \\mathrm{mmol}$ is $5.00\\ \\mathrm{mmol}$, and $\\frac{5.00}{0.200} = 25.0\\ \\mathrm{mL}$."
+        },
+        {
+          "id": "l12-buffer#b5",
+          "quest": "l12-buffer",
+          "question": "The same small amount of $\\ce{HCl}$ is added to $1\\ \\mathrm{L}$ of each mixture of a weak acid and its base. In which does the pH change least?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.050\\ \\mathrm{M}$ acid and $0.050\\ \\mathrm{M}$ base"
+            },
+            {
+              "id": "b",
+              "label": "$0.95\\ \\mathrm{M}$ acid and $0.05\\ \\mathrm{M}$ base"
+            },
+            {
+              "id": "c",
+              "label": "$0.50\\ \\mathrm{M}$ acid and $0.50\\ \\mathrm{M}$ base"
+            },
+            {
+              "id": "d",
+              "label": "$0.50\\ \\mathrm{M}$ acid and no added base"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The pH follows the ratio of base to acid. With plenty of both, the ratio hardly moves when a little base turns into acid."
+        },
+        {
+          "id": "l12-buffer#b6",
+          "quest": "l12-buffer",
+          "question": "A buffer is diluted with an equal volume of water. What happens to its pH and its capacity?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The pH rises by 0.30, and the capacity stays the same"
+            },
+            {
+              "id": "b",
+              "label": "The pH falls by 0.30, and the capacity is halved"
+            },
+            {
+              "id": "c",
+              "label": "The pH hardly changes, and each liter can take up half as much acid or base"
+            },
+            {
+              "id": "d",
+              "label": "Neither of them changes"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Water thins the acid and the base equally, so their ratio, and with it the pH, stays put. There are half as many moles in each liter to react with what is added."
+        },
+        {
+          "id": "l12-buffer#b7",
+          "quest": "l12-buffer",
+          "question": "$1.00\\ \\mathrm{L}$ of buffer holds $0.100\\ \\mathrm{mol}\\ \\ce{CH3COOH}$ and $0.100\\ \\mathrm{mol}\\ \\ce{CH3COO-}$. What is the pH after $0.0180\\ \\mathrm{mol}$ of $\\ce{HCl}$ is added? ($\\mathrm{p}K_a = 4.74$)",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.74$"
+            },
+            {
+              "id": "b",
+              "label": "$4.90$"
+            },
+            {
+              "id": "c",
+              "label": "$1.74$"
+            },
+            {
+              "id": "d",
+              "label": "$4.58$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The acid turns $0.0180\\ \\mathrm{mol}$ of base into weak acid: $4.74 + \\log \\frac{0.082}{0.118} = 4.58$."
+        },
+        {
+          "id": "l12-buffer#b8",
+          "quest": "l12-buffer",
+          "question": "$1.00\\ \\mathrm{L}$ of buffer holds $0.020\\ \\mathrm{mol}$ of a weak acid and $0.020\\ \\mathrm{mol}$ of its base. What is the pH after $0.030\\ \\mathrm{mol}$ of $\\ce{HCl}$ is added?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.74$"
+            },
+            {
+              "id": "b",
+              "label": "$2.00$"
+            },
+            {
+              "id": "c",
+              "label": "$1.52$"
+            },
+            {
+              "id": "d",
+              "label": "$1.70$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "All $0.020\\ \\mathrm{mol}$ of base is used up and $0.010\\ \\mathrm{mol}$ of strong acid is left in the liter, so the pH is $-\\log 0.010 = 2.00$. The buffer has been overrun."
+        }
+      ],
+      "worked": {
+        "id": "l12-buffer#w",
+        "quest": "l12-buffer",
+        "title": "An ammonia buffer at pH 9.00",
+        "setup": "You need a buffer at pH $9.00$, starting from $18.0\\ \\mathrm{mL}$ of $1.00\\ \\mathrm{M}\\ \\ce{NH3}$ and solid $\\ce{NH4Cl}$ ($53.49\\ \\mathrm{g/mol}$). The $\\mathrm{p}K_a$ of $\\ce{NH4+}$ is $9.25$.",
+        "steps": [
+          {
+            "say": "What ratio of ammonia to ammonium gives pH 9.00?",
+            "kind": "number",
+            "answer": 0.562,
+            "unit": "",
+            "calc": "Math.pow(10,9.00-9.25)",
+            "hint": "Put the pH and the pKa into the Henderson–Hasselbalch equation.",
+            "explain": "$10^{9.00 - 9.25} = 0.562$"
+          },
+          {
+            "say": "How many moles of ammonia do you have?",
+            "kind": "number",
+            "answer": 0.018,
+            "unit": "mol",
+            "calc": "0.0180*1.00",
+            "hint": "Volume in liters times concentration.",
+            "explain": "$0.0180 \\times 1.00 = 0.0180\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "How many moles of ammonium do you need?",
+            "kind": "number",
+            "answer": 0.032,
+            "unit": "mol",
+            "calc": "0.0180/Math.pow(10,9.00-9.25)",
+            "hint": "Divide the moles of ammonia by the ratio.",
+            "explain": "$\\frac{0.0180}{0.562} = 0.0320\\ \\mathrm{mol}$"
+          },
+          {
+            "say": "What mass of ammonium chloride is that?",
+            "kind": "number",
+            "answer": 1.71,
+            "unit": "g",
+            "calc": "0.0180/Math.pow(10,9.00-9.25)*53.49",
+            "hint": "Each mole weighs 53.49 g.",
+            "explain": "$0.0320 \\times 53.49 = 1.71\\ \\mathrm{g}$"
+          },
+          {
+            "say": "What is the pH after 0.0040 mol of HCl is added?",
+            "kind": "number",
+            "answer": 8.84,
+            "unit": "",
+            "calc": "9.25+Math.log10((0.0180-0.0040)/(0.0320+0.0040))",
+            "hint": "The added acid turns ammonia into ammonium.",
+            "explain": "$9.25 + \\log \\frac{0.0140}{0.0360} = 8.84$"
+          }
+        ],
+        "finish": "Enough acid to take up more than a fifth of the ammonia moved the pH by only 0.16."
+      }
+    },
+    "l13-bottles": {
+      "problems": [
+        {
+          "id": "l13-bottles#b1",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A colorless solution gives a white solid with a little $\\ce{NaOH}$, and the solid dissolves in more $\\ce{NaOH}$. With $\\ce{NH3}$ it gives a white solid that stays, however much is added. Which ion is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Zn^2+}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Mg^2+}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Ba^2+}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Al^3+}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\ce{Al(OH)3}$ and $\\ce{Zn(OH)2}$ both dissolve in extra $\\ce{OH-}$, but only zinc also forms a soluble complex with $\\ce{NH3}$. $\\ce{Mg(OH)2}$ dissolves in neither."
+        },
+        {
+          "id": "l13-bottles#b2",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "You mix pairs of colorless liquids. Which pair gives bubbles and leaves no solid?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Na2CO3}$ and $\\ce{HCl}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Na2CO3}$ and $\\ce{BaCl2}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Na2SO4}$ and $\\ce{HCl}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{AgNO3}$ and $\\ce{HCl}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{CO3^2- + 2H+ -> CO2 + H2O}$. Carbonate is the only one of these that turns into a gas with acid."
+        },
+        {
+          "id": "l13-bottles#b3",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A white solid could be $\\ce{BaSO4}$ or $\\ce{BaCO3}$. Which single test tells you?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Add water and see whether it dissolves"
+            },
+            {
+              "id": "b",
+              "label": "Add $\\ce{BaCl2}$ and look for more solid"
+            },
+            {
+              "id": "c",
+              "label": "Add dilute $\\ce{HCl}$ and see whether it dissolves with bubbles"
+            },
+            {
+              "id": "d",
+              "label": "Test the dry solid with pH paper"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Acid takes up carbonate as $\\ce{CO2}$, so $\\ce{BaCO3}$ dissolves. Sulfate is a very weak base, so $\\ce{BaSO4}$ is untouched."
+        },
+        {
+          "id": "l13-bottles#b4",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "You have seven unlabeled bottles and mix every pair once. How many mixtures is that?",
+          "options": [
+            {
+              "id": "a",
+              "label": "42"
+            },
+            {
+              "id": "b",
+              "label": "49"
+            },
+            {
+              "id": "c",
+              "label": "14"
+            },
+            {
+              "id": "d",
+              "label": "21"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each of the $7$ bottles meets $6$ others, and each pair has been counted twice: $\\frac{7 \\times 6}{2} = 21$."
+        },
+        {
+          "id": "l13-bottles#b5",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A solution gives a cream-colored solid with $\\ce{AgNO3}$. The solid does not dissolve in dilute $\\ce{NH3}$, but does in concentrated $\\ce{NH3}$. Which ion is in the solution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Cl-}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{I-}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Br-}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{NO3-}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\ce{AgCl}$ dissolves even in dilute $\\ce{NH3}$, and $\\ce{AgI}$ does not dissolve even when it is concentrated. $\\ce{AgBr}$ lies between them, as its $K_{sp}$ does."
+        },
+        {
+          "id": "l13-bottles#b6",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Four colorless $0.1\\ \\mathrm{M}$ solutions are tested with pH paper. Which one reads close to $11.6$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{NaCl}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Na2CO3}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NH4Cl}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{CH3COONa}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$\\ce{CO3^2-}$ is the strongest base here. Acetate is far weaker and gives about $8.9$, $\\ce{NaCl}$ is neutral, and $\\ce{NH4+}$ is a weak acid."
+        },
+        {
+          "id": "l13-bottles#b7",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Two colorless liquids are mixed and a bright yellow solid falls. Which two could they be?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Pb(NO3)2}$ and $\\ce{Na2SO4}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{BaCl2}$ and $\\ce{Na2CO3}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Pb(NO3)2}$ and $\\ce{KI}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{AgNO3}$ and $\\ce{NaCl}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\ce{PbI2}$ is bright yellow. The solids from the other three pairs, $\\ce{PbSO4}$, $\\ce{BaCO3}$ and $\\ce{AgCl}$, are white."
+        },
+        {
+          "id": "l13-bottles#b8",
+          "quest": "l13-bottles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$10.0\\ \\mathrm{mL}$ of $0.010\\ \\mathrm{M}\\ \\ce{BaCl2}$ meets $10.0\\ \\mathrm{mL}$ of $0.010\\ \\mathrm{M}\\ \\ce{Na2SO4}$. What is $Q$ for $\\ce{BaSO4}$ just after they mix?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.0 \\times 10^{-4}$"
+            },
+            {
+              "id": "b",
+              "label": "$1.0 \\times 10^{-2}$"
+            },
+            {
+              "id": "c",
+              "label": "$5.0 \\times 10^{-5}$"
+            },
+            {
+              "id": "d",
+              "label": "$2.5 \\times 10^{-5}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each ion is thinned to $0.0050\\ \\mathrm{M}$, so $Q = (0.0050)^2 = 2.5 \\times 10^{-5}$. That is far above $K_{sp} = 1.1 \\times 10^{-10}$, so a solid must form."
+        }
+      ],
+      "worked": {
+        "id": "l13-bottles#w",
+        "quest": "l13-bottles",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "Four bottles and no labels",
+        "setup": "Bottles A, B, C and D hold $\\ce{AgNO3}$, $\\ce{NaCl}$, $\\ce{Na2CO3}$ and $\\ce{HCl}$, in some order. A gives a pale solid with each of the others. C and D bubble together. B does nothing with C or D. Each solution is $0.10\\ \\mathrm{M}$.",
+        "steps": [
+          {
+            "say": "How many different pairs can be made from four bottles?",
+            "kind": "number",
+            "answer": 6,
+            "unit": "",
+            "calc": "4*3/2",
+            "hint": "Each bottle meets three others, and every pair is counted twice.",
+            "explain": "$\\frac{4 \\times 3}{2} = 6$"
+          },
+          {
+            "say": "What is in bottle A?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$\\ce{AgNO3}$"
+              },
+              {
+                "id": "b",
+                "label": "$\\ce{Na2CO3}$"
+              },
+              {
+                "id": "c",
+                "label": "$\\ce{HCl}$"
+              }
+            ],
+            "answer": "a",
+            "hint": "Look for the one ion that makes a solid with chloride and with carbonate.",
+            "explain": "$\\ce{Ag+}$ makes $\\ce{AgCl}$ with two of the bottles and $\\ce{Ag2CO3}$ with the third. No other ion here makes a solid at all."
+          },
+          {
+            "say": "What is in bottle B?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$\\ce{HCl}$"
+              },
+              {
+                "id": "b",
+                "label": "$\\ce{NaCl}$"
+              },
+              {
+                "id": "c",
+                "label": "$\\ce{Na2CO3}$"
+              }
+            ],
+            "answer": "b",
+            "hint": "B reacts with neither of the two that bubble together.",
+            "explain": "The two that bubble are the acid and the carbonate, which leaves $\\ce{NaCl}$ for B."
+          },
+          {
+            "say": "Which one test tells C from D?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "pH paper in each"
+              },
+              {
+                "id": "b",
+                "label": "More $\\ce{NaCl}$ in each"
+              },
+              {
+                "id": "c",
+                "label": "Mixing the two in a different order"
+              }
+            ],
+            "answer": "a",
+            "hint": "One of them is a strong acid and the other is a base.",
+            "explain": "$\\ce{HCl}$ turns the paper red and $\\ce{Na2CO3}$ turns it blue."
+          },
+          {
+            "say": "What pH should the $\\ce{HCl}$ bottle show?",
+            "kind": "number",
+            "answer": 1,
+            "unit": "",
+            "calc": "-Math.log10(0.10)",
+            "hint": "A strong acid gives up all of its hydrogen ions.",
+            "explain": "$-\\log 0.10 = 1.00$"
+          }
+        ],
+        "finish": "Every bottle has its own pattern across all the mixtures, and it is the whole pattern, not any single mixture, that names it."
+      }
+    },
+    "l14-shell": {
+      "problems": [
+        {
+          "id": "l14-shell#b1",
+          "quest": "l14-shell",
+          "question": "A $0.500\\ \\mathrm{g}$ piece of shell is dissolved in $25.00\\ \\mathrm{mL}$ of $0.5000\\ \\mathrm{M}\\ \\ce{HCl}$. The acid left over takes $28.80\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{NaOH}$. What percent is $\\ce{CaCO3}$ ($100.09\\ \\mathrm{g/mol}$)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$28.8\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$48.1\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$96.3\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$125\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The shell used $12.50 - 2.88 = 9.62\\ \\mathrm{mmol}$ of acid. Each $\\ce{CO3^2-}$ takes two, so there are $4.81\\ \\mathrm{mmol}$, or $0.481\\ \\mathrm{g}$."
+        },
+        {
+          "id": "l14-shell#b2",
+          "quest": "l14-shell",
+          "question": "Why is the shell dissolved in extra acid, and the extra titrated, when it could be titrated with acid directly?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The solid dissolves too slowly near the end for a sharp color change"
+            },
+            {
+              "id": "b",
+              "label": "Acid does not react with a carbonate until base is added"
+            },
+            {
+              "id": "c",
+              "label": "The carbonate would use up the indicator"
+            },
+            {
+              "id": "d",
+              "label": "A direct titration would need two indicators"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Near the end of a direct titration the acid is very dilute, and the last bits of solid would take many minutes to use up each drop. Extra acid finishes the job before the titration starts."
+        },
+        {
+          "id": "l14-shell#b3",
+          "quest": "l14-shell",
+          "question": "Some acid spatters out of the flask while the shell dissolves. How does the percent of carbonate come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the shell stayed in the flask"
+            },
+            {
+              "id": "c",
+              "label": "Too high"
+            },
+            {
+              "id": "d",
+              "label": "Too low at first, and then right"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The lost acid does not meet the base, so less base is needed. The missing acid is then counted as acid that the shell used."
+        },
+        {
+          "id": "l14-shell#b4",
+          "quest": "l14-shell",
+          "question": "The flask is not warmed, so $\\ce{CO2}$ stays dissolved when it is titrated with $\\ce{NaOH}$ to a pink color. How does the percent of carbonate come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too high"
+            },
+            {
+              "id": "b",
+              "label": "Unchanged, because the gas is not an acid"
+            },
+            {
+              "id": "c",
+              "label": "Too low"
+            },
+            {
+              "id": "d",
+              "label": "It depends on the size of the flask"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Dissolved $\\ce{CO2}$ uses up some $\\ce{OH-}$ as it turns into $\\ce{HCO3-}$. More acid seems to be left over than really is, so less seems to have been used by the shell."
+        },
+        {
+          "id": "l14-shell#b5",
+          "quest": "l14-shell",
+          "question": "An antacid tablet of $\\ce{Mg(OH)2}$ ($58.32\\ \\mathrm{g/mol}$) is dissolved in $50.00\\ \\mathrm{mL}$ of $0.2500\\ \\mathrm{M}\\ \\ce{HCl}$. The extra acid takes $29.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{NaOH}$. What mass of $\\ce{Mg(OH)2}$ is there?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.280\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.560\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.140\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.365\\ \\mathrm{g}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The tablet used $12.50 - 2.90 = 9.60\\ \\mathrm{mmol}$ of acid, so it holds $4.80\\ \\mathrm{mmol}$: $4.80 \\times 10^{-3} \\times 58.32 = 0.280\\ \\mathrm{g}$."
+        },
+        {
+          "id": "l14-shell#b6",
+          "quest": "l14-shell",
+          "question": "The thin skin inside the eggshell is left on when the shell is weighed. It does not react with the acid. How does the percent of carbonate come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Higher than for clean shell, because the skin adds mass"
+            },
+            {
+              "id": "b",
+              "label": "The same, because the skin does not react"
+            },
+            {
+              "id": "c",
+              "label": "Lower than for clean shell, because the skin adds mass and uses no acid"
+            },
+            {
+              "id": "d",
+              "label": "Lower than for clean shell, because the skin uses up base"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The percent is the mass of carbonate divided by the mass weighed. The skin makes only the second of those larger."
+        },
+        {
+          "id": "l14-shell#b7",
+          "quest": "l14-shell",
+          "question": "$0.385\\ \\mathrm{g}$ of pure $\\ce{CaCO3}$ reacts with extra acid. What volume of dry $\\ce{CO2}$ forms at $298\\ \\mathrm{K}$ and $1.00\\ \\mathrm{atm}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$188\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$86.2\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$47.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$94.1\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\frac{0.385}{100.09} = 3.85 \\times 10^{-3}\\ \\mathrm{mol}$, and $V = \\frac{nRT}{P} = 3.85 \\times 10^{-3} \\times 0.08206 \\times 298 = 0.0941\\ \\mathrm{L}$."
+        },
+        {
+          "id": "l14-shell#b8",
+          "quest": "l14-shell",
+          "question": "What is the least volume of $0.500\\ \\mathrm{M}\\ \\ce{HCl}$ that can dissolve $0.500\\ \\mathrm{g}$ of pure $\\ce{CaCO3}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$20.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$10.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$40.0\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$5.00\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "There are $5.00\\ \\mathrm{mmol}$ of carbonate, which take $9.99\\ \\mathrm{mmol}$ of $\\ce{H+}$. $\\frac{9.99}{0.500} = 20.0\\ \\mathrm{mL}$, and a back titration needs clearly more than that."
+        }
+      ],
+      "worked": {
+        "id": "l14-shell#w",
+        "quest": "l14-shell",
+        "title": "How pure is this limestone?",
+        "setup": "You dissolve $1.000\\ \\mathrm{g}$ of limestone in $50.00\\ \\mathrm{mL}$ of $0.5000\\ \\mathrm{M}\\ \\ce{HCl}$ and boil off the gas. The acid left over takes $30.40\\ \\mathrm{mL}$ of $0.2500\\ \\mathrm{M}\\ \\ce{NaOH}$. Only the $\\ce{CaCO3}$ ($100.09\\ \\mathrm{g/mol}$) reacts.",
+        "steps": [
+          {
+            "say": "How many millimoles of acid went in?",
+            "kind": "number",
+            "answer": 25,
+            "unit": "mmol",
+            "calc": "50.00*0.5000",
+            "hint": "Milliliters times molarity gives millimoles.",
+            "explain": "$50.00 \\times 0.5000 = 25.00\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles of acid were left over?",
+            "kind": "number",
+            "answer": 7.6,
+            "unit": "mmol",
+            "calc": "30.40*0.2500",
+            "hint": "One hydroxide takes up one hydrogen ion.",
+            "explain": "$30.40 \\times 0.2500 = 7.600\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles did the limestone use?",
+            "kind": "number",
+            "answer": 17.4,
+            "unit": "mmol",
+            "calc": "50.00*0.5000-30.40*0.2500",
+            "hint": "What went in, less what was left.",
+            "explain": "$25.00 - 7.60 = 17.40\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles of calcium carbonate is that?",
+            "kind": "number",
+            "answer": 8.7,
+            "unit": "mmol",
+            "calc": "(50.00*0.5000-30.40*0.2500)/2",
+            "hint": "Each carbonate ion takes up two hydrogen ions.",
+            "explain": "$\\frac{17.40}{2} = 8.70\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "What percent of the limestone is calcium carbonate?",
+            "kind": "number",
+            "answer": 87.1,
+            "unit": "%",
+            "calc": "(50.00*0.5000-30.40*0.2500)/2*0.10009/1.000*100",
+            "hint": "Turn the millimoles into grams, then divide by the mass of the sample.",
+            "explain": "$\\frac{8.70 \\times 10^{-3} \\times 100.09}{1.000} = 87.1\\%$"
+          }
+        ],
+        "finish": "A back titration counts what was not used, so an error in the acid you started with goes straight into the answer."
+      }
+    },
+    "l15-mixture": {
+      "problems": [
+        {
+          "id": "l15-mixture#b1",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A compound is $4.0$ times as concentrated in ether as in the water it touches. $50\\ \\mathrm{mL}$ of its water solution is shaken with $50\\ \\mathrm{mL}$ of ether. What fraction stays in the water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$25\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$80\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$20\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$4.0\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The volumes are equal, so there are four parts in the ether for each one in the water: $\\frac{1}{1 + 4} = 20\\%$."
+        },
+        {
+          "id": "l15-mixture#b2",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A compound is $4.0$ times as concentrated in ether as in water. $50\\ \\mathrm{mL}$ of water solution is shaken with $25\\ \\mathrm{mL}$ of ether, and then with a fresh $25\\ \\mathrm{mL}$. What fraction stays in the water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$20\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$33\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$6.3\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$11\\%$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each portion leaves $\\frac{50}{50 + 4.0 \\times 25} = \\frac{1}{3}$, so two leave $\\frac{1}{9} = 11\\%$. One portion of $50\\ \\mathrm{mL}$ would have left $20\\%$."
+        },
+        {
+          "id": "l15-mixture#b3",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Benzoic acid has $\\mathrm{p}K_a = 4.20$. What fraction of it is ionized in water kept at pH $8.20$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$50.0\\%$"
+            },
+            {
+              "id": "b",
+              "label": "$0.01\\%$"
+            },
+            {
+              "id": "c",
+              "label": "$99.99\\%$"
+            },
+            {
+              "id": "d",
+              "label": "$95.2\\%$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\frac{[\\ce{A-}]}{[\\ce{HA}]} = 10^{8.20 - 4.20} = 10^4$, so only one in ten thousand is still $\\ce{HA}$. The ion stays in the water."
+        },
+        {
+          "id": "l15-mixture#b4",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Ether holds aniline, $\\ce{C6H5NH2}$, and naphthalene, which is neither an acid nor a base. Which wash moves the aniline into the water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dilute $\\ce{HCl}$"
+            },
+            {
+              "id": "b",
+              "label": "Dilute $\\ce{NaOH}$"
+            },
+            {
+              "id": "c",
+              "label": "A solution of $\\ce{NaHCO3}$"
+            },
+            {
+              "id": "d",
+              "label": "Pure water"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Aniline is a weak base. Acid puts a hydrogen ion on its nitrogen, and the charged ion dissolves in water. Bases do nothing to it."
+        },
+        {
+          "id": "l15-mixture#b5",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Ether holds benzoic acid ($\\mathrm{p}K_a = 4.2$) and phenol ($\\mathrm{p}K_a = 10.0$). Which wash takes out the benzoic acid and leaves the phenol?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A solution of $\\ce{NaOH}$"
+            },
+            {
+              "id": "b",
+              "label": "Dilute $\\ce{HCl}$"
+            },
+            {
+              "id": "c",
+              "label": "A solution of $\\ce{NaHCO3}$"
+            },
+            {
+              "id": "d",
+              "label": "A solution of $\\ce{NaCl}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The acid made from $\\ce{HCO3-}$ has a $\\mathrm{p}K_a$ of $6.4$. Bicarbonate can take a hydrogen ion from an acid stronger than that, such as benzoic acid, but not from phenol. $\\ce{NaOH}$ takes it from both."
+        },
+        {
+          "id": "l15-mixture#b6",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Water is shaken with $\\ce{CH2Cl2}$, which has a density of $1.33\\ \\mathrm{g/mL}$, in a separatory funnel. What comes out first when the tap is opened?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The water, because there is more of it"
+            },
+            {
+              "id": "b",
+              "label": "The water, because it is more polar"
+            },
+            {
+              "id": "c",
+              "label": "Both together, because they have been shaken"
+            },
+            {
+              "id": "d",
+              "label": "The $\\ce{CH2Cl2}$, because it is denser"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The two do not mix, and the denser one sinks. With ether, at 0.71 g/mL, it is the water that is at the bottom, so always check the densities first."
+        },
+        {
+          "id": "l15-mixture#b7",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "You bring benzoic acid out of $150\\ \\mathrm{mL}$ of water by adding $\\ce{HCl}$, and filter it at 20 °C, where $0.29\\ \\mathrm{g}$ dissolves in $100\\ \\mathrm{mL}$. What mass is lost to the water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$0.44\\ \\mathrm{g}$"
+            },
+            {
+              "id": "b",
+              "label": "$0.19\\ \\mathrm{g}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.29\\ \\mathrm{g}$"
+            },
+            {
+              "id": "d",
+              "label": "None, because the acid is a solid"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$0.29 \\times \\frac{150}{100} = 0.44\\ \\mathrm{g}$ stays dissolved. Less water, or ice, would bring back more of it."
+        },
+        {
+          "id": "l15-mixture#b8",
+          "quest": "l15-mixture",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Why must the tap be opened often, with the funnel upside down, when an acid in ether is shaken with $\\ce{NaHCO3}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The reaction makes $\\ce{CO2}$, and its pressure could blow out the stopper"
+            },
+            {
+              "id": "b",
+              "label": "Air is needed for the acid to react"
+            },
+            {
+              "id": "c",
+              "label": "The ether has to evaporate for the layers to part"
+            },
+            {
+              "id": "d",
+              "label": "The water layer swells as it takes up the acid"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{RCOOH + HCO3- -> RCOO- + CO2 + H2O}$. The gas and the ether vapor both push on the stopper, so the pressure is let out through the tap."
+        }
+      ],
+      "worked": {
+        "id": "l15-mixture#w",
+        "quest": "l15-mixture",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "How much an extraction takes at a fixed pH",
+        "setup": "Benzoic acid ($\\mathrm{p}K_a = 4.20$) is $50$ times as concentrated in ether as in water when it is $\\ce{HA}$. Its ion does not enter the ether. $100\\ \\mathrm{mL}$ of water at pH $5.20$ is shaken with $50\\ \\mathrm{mL}$ of ether, twice, with fresh ether each time.",
+        "steps": [
+          {
+            "say": "In the water, what fraction of the acid is in the form HA?",
+            "kind": "number",
+            "answer": 0.0909,
+            "unit": "",
+            "calc": "1/(1+Math.pow(10,5.20-4.20))",
+            "hint": "Find the ratio of ion to acid from the pH, then the share that is acid.",
+            "explain": "$\\frac{1}{1 + 10^{5.20 - 4.20}} = 0.0909$"
+          },
+          {
+            "say": "How many times as concentrated is the ether as the water, counting both forms in the water?",
+            "kind": "number",
+            "answer": 4.55,
+            "unit": "",
+            "calc": "50/(1+Math.pow(10,5.20-4.20))",
+            "hint": "Only the HA part of what is in the water can share itself out.",
+            "explain": "$50 \\times 0.0909 = 4.55$"
+          },
+          {
+            "say": "What fraction stays in the water after one shaking?",
+            "kind": "number",
+            "answer": 0.306,
+            "unit": "",
+            "calc": "100/(100+50/11*50)",
+            "hint": "Compare volume times concentration on the two sides.",
+            "explain": "$\\frac{100}{100 + 4.55 \\times 50} = 0.306$"
+          },
+          {
+            "say": "What fraction stays after two?",
+            "kind": "number",
+            "answer": 0.0934,
+            "unit": "",
+            "calc": "Math.pow(100/(100+50/11*50),2)",
+            "hint": "The second portion leaves the same fraction of what the first one left.",
+            "explain": "$0.306^2 = 0.0934$"
+          },
+          {
+            "say": "What percent has been taken out?",
+            "kind": "number",
+            "answer": 90.7,
+            "unit": "%",
+            "calc": "(1-Math.pow(100/(100+50/11*50),2))*100",
+            "hint": "Everything that is not in the water is in the ether.",
+            "explain": "$1 - 0.0934 = 90.7\\%$"
+          },
+          {
+            "say": "How could one shaking take out nearly all of it?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Raise the pH of the water first"
+              },
+              {
+                "id": "b",
+                "label": "Lower the pH of the water first"
+              },
+              {
+                "id": "c",
+                "label": "Use the same ether twice"
+              }
+            ],
+            "answer": "b",
+            "hint": "Only HA can enter the ether.",
+            "explain": "At a pH well below 4.20 almost all of the acid is HA, and then the ether is close to 50 times as concentrated as the water."
+          }
+        ],
+        "finish": "The pH decides which form the acid is in, and so which liquid it prefers."
+      }
+    },
+    "l16-two-ways": {
+      "problems": [
+        {
+          "id": "l16-two-ways#b1",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$0.265\\ \\mathrm{g}$ of a carbonate, $\\ce{M2CO3}$, takes $25.00\\ \\mathrm{mL}$ of $0.2000\\ \\mathrm{M}\\ \\ce{HCl}$ to turn it fully into $\\ce{CO2}$. What is its molar mass?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$53.0\\ \\mathrm{g/mol}$"
+            },
+            {
+              "id": "b",
+              "label": "$106\\ \\mathrm{g/mol}$"
+            },
+            {
+              "id": "c",
+              "label": "$212\\ \\mathrm{g/mol}$"
+            },
+            {
+              "id": "d",
+              "label": "$133\\ \\mathrm{g/mol}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$5.000\\ \\mathrm{mmol}$ of $\\ce{H+}$ means $2.500\\ \\mathrm{mmol}$ of carbonate, and $\\frac{0.265}{2.500 \\times 10^{-3}} = 106\\ \\mathrm{g/mol}$, which is $\\ce{Na2CO3}$."
+        },
+        {
+          "id": "l16-two-ways#b2",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$120.0\\ \\mathrm{mL}$ of $\\ce{CO2}$ is collected over water at 22 °C and a total pressure of $745\\ \\mathrm{torr}$. The vapor pressure of water is $19.8\\ \\mathrm{torr}$. How much $\\ce{CO2}$ is there?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$4.86\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "b",
+              "label": "$4.73\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "c",
+              "label": "$5.36\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "d",
+              "label": "$4.99\\ \\mathrm{mmol}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The gas itself is at $745 - 19.8 = 725\\ \\mathrm{torr}$, so $n = \\frac{(725/760) \\times 0.1200}{0.08206 \\times 295} = 4.73 \\times 10^{-3}\\ \\mathrm{mol}$."
+        },
+        {
+          "id": "l16-two-ways#b3",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Some of the $\\ce{CO2}$ from a weighed carbonate dissolves in the water of the flask and never reaches the syringe. How does the molar mass come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Too low, because too few moles are counted"
+            },
+            {
+              "id": "b",
+              "label": "Too low, because the gas takes up less room"
+            },
+            {
+              "id": "c",
+              "label": "Too high, because too few moles are counted"
+            },
+            {
+              "id": "d",
+              "label": "Unchanged, because the mass was weighed first"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The molar mass is the mass divided by the moles. The mass is right and the moles are too few, so the result is too large."
+        },
+        {
+          "id": "l16-two-ways#b4",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$0.3455\\ \\mathrm{g}$ of a pure carbonate, $\\ce{M2CO3}$, takes $50.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{HCl}$. Which metal is M?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Potassium"
+            },
+            {
+              "id": "b",
+              "label": "Sodium"
+            },
+            {
+              "id": "c",
+              "label": "Lithium"
+            },
+            {
+              "id": "d",
+              "label": "Rubidium"
+            }
+          ],
+          "answer": "a",
+          "explanation": "There are $2.500\\ \\mathrm{mmol}$, so the molar mass is $138.2\\ \\mathrm{g/mol}$. Take away $60.0$ for $\\ce{CO3}$ and halve the rest: $39.1\\ \\mathrm{g/mol}$."
+        },
+        {
+          "id": "l16-two-ways#b5",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A solution of pure $\\ce{Na2CO3}$ with phenolphthalein loses its pink color after $12.50\\ \\mathrm{mL}$ of $\\ce{HCl}$. How much acid in all is needed to turn it fully into $\\ce{CO2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$12.50\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "b",
+              "label": "$18.75\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "c",
+              "label": "$37.50\\ \\mathrm{mL}$"
+            },
+            {
+              "id": "d",
+              "label": "$25.00\\ \\mathrm{mL}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Phenolphthalein changes when $\\ce{CO3^2-}$ has become $\\ce{HCO3-}$. The second hydrogen ion takes the same volume again."
+        },
+        {
+          "id": "l16-two-ways#b6",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$0.7154\\ \\mathrm{g}$ of washing soda, $\\ce{Na2CO3.}x\\ce{H2O}$, takes $50.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{HCl}$. What is $x$? ($\\ce{Na2CO3}$ is $106.0\\ \\mathrm{g/mol}$.)",
+          "options": [
+            {
+              "id": "a",
+              "label": "$10$"
+            },
+            {
+              "id": "b",
+              "label": "$7$"
+            },
+            {
+              "id": "c",
+              "label": "$5$"
+            },
+            {
+              "id": "d",
+              "label": "$1$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "There are $2.500\\ \\mathrm{mmol}$, so the molar mass is $286.2\\ \\mathrm{g/mol}$, and $\\frac{286.2 - 106.0}{18.02} = 10.0$."
+        },
+        {
+          "id": "l16-two-ways#b7",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A student measures $\\ce{CO2}$ at 25 °C and $1.00\\ \\mathrm{atm}$, but divides its volume by $22.4\\ \\mathrm{L/mol}$. How does the molar mass of the carbonate come out?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$8.5\\%$ too low"
+            },
+            {
+              "id": "b",
+              "label": "$8.5\\%$ too high"
+            },
+            {
+              "id": "c",
+              "label": "Exactly right"
+            },
+            {
+              "id": "d",
+              "label": "About twice as large"
+            }
+          ],
+          "answer": "a",
+          "explanation": "At 25 °C a mole fills $24.5\\ \\mathrm{L}$. Dividing by $22.4$ counts too many moles, and the molar mass is the mass over the moles. It comes out at $\\frac{22.4}{24.5} = 91.5\\%$ of the true value."
+        },
+        {
+          "id": "l16-two-ways#b8",
+          "quest": "l16-two-ways",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A mixture of $\\ce{Na2CO3}$ and $\\ce{NaHCO3}$ takes $10.00\\ \\mathrm{mL}$ of $0.1000\\ \\mathrm{M}\\ \\ce{HCl}$ to the phenolphthalein change and $26.00\\ \\mathrm{mL}$ in all to the methyl orange change. How much $\\ce{NaHCO3}$ was there at the start?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.60\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "b",
+              "label": "$2.60\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.600\\ \\mathrm{mmol}$"
+            },
+            {
+              "id": "d",
+              "label": "$1.00\\ \\mathrm{mmol}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The carbonate takes $10.00\\ \\mathrm{mL}$ twice. The other $26.00 - 20.00 = 6.00\\ \\mathrm{mL}$ went to the $\\ce{NaHCO3}$ that was there from the start: $0.600\\ \\mathrm{mmol}$."
+        }
+      ],
+      "worked": {
+        "id": "l16-two-ways#w",
+        "quest": "l16-two-ways",
+        "tier": "olympiad",
+        "beyondAp": true,
+        "title": "Which metal is in this carbonate?",
+        "setup": "You dissolve $0.2530\\ \\mathrm{g}$ of an insoluble carbonate, $\\ce{MCO3}$, in $25.00\\ \\mathrm{mL}$ of $0.5000\\ \\mathrm{M}\\ \\ce{HCl}$ and boil off the gas. The acid left over takes $26.00\\ \\mathrm{mL}$ of $0.2500\\ \\mathrm{M}\\ \\ce{NaOH}$.",
+        "steps": [
+          {
+            "say": "How many millimoles of acid did the solid use?",
+            "kind": "number",
+            "answer": 6,
+            "unit": "mmol",
+            "calc": "25.00*0.5000-26.00*0.2500",
+            "hint": "Take what was left over from what went in.",
+            "explain": "$12.50 - 6.50 = 6.00\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "How many millimoles of carbonate is that?",
+            "kind": "number",
+            "answer": 3,
+            "unit": "mmol",
+            "calc": "(25.00*0.5000-26.00*0.2500)/2",
+            "hint": "Each carbonate ion takes up two hydrogen ions.",
+            "explain": "$\\frac{6.00}{2} = 3.00\\ \\mathrm{mmol}$"
+          },
+          {
+            "say": "What is the molar mass of the solid?",
+            "kind": "number",
+            "answer": 84.3,
+            "unit": "g/mol",
+            "calc": "0.2530/0.00300",
+            "hint": "Mass divided by moles.",
+            "explain": "$\\frac{0.2530}{3.00 \\times 10^{-3}} = 84.3\\ \\mathrm{g/mol}$"
+          },
+          {
+            "say": "What is the molar mass of the metal?",
+            "kind": "number",
+            "answer": 24.3,
+            "unit": "g/mol",
+            "calc": "0.2530/0.00300-60.01",
+            "hint": "The $\\ce{CO3}$ part is $60.01\\ \\mathrm{g/mol}$.",
+            "explain": "$84.3 - 60.0 = 24.3\\ \\mathrm{g/mol}$"
+          },
+          {
+            "say": "Which metal is it?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Calcium"
+              },
+              {
+                "id": "b",
+                "label": "Sodium"
+              },
+              {
+                "id": "c",
+                "label": "Magnesium"
+              }
+            ],
+            "answer": "c",
+            "hint": "Look for this molar mass among the metals that form a 2+ ion.",
+            "explain": "Magnesium is $24.3\\ \\mathrm{g/mol}$. Sodium is close by, but it would form $\\ce{Na2CO3}$."
+          },
+          {
+            "say": "What volume of carbon dioxide, at 298 K and 1.00 atm, should the same sample give?",
+            "kind": "number",
+            "answer": 73.4,
+            "unit": "mL",
+            "calc": "0.00300*0.08206*298*1000",
+            "hint": "One mole of carbonate gives one mole of gas.",
+            "explain": "$3.00 \\times 10^{-3} \\times 0.08206 \\times 298 = 0.0734\\ \\mathrm{L}$"
+          }
+        ],
+        "finish": "The last step is a prediction. Collecting the gas would test it without using any of the first four."
+      }
+    }
+  }
+}

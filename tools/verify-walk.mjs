@@ -36,7 +36,7 @@ const WORLDS = {
   tallow: 'TallowWorld', lanternfall: 'LanternfallWorld', ligar: 'LigarWorld', bellows: 'BellowsWorld',
   ember: 'EmberReachWorld', mirrowen: 'MirrowenWorld', kettle: 'KettleWorld', teeter: 'TeeterWorld',
   verdigris: 'VerdigrisWorld', brinewire: 'BrinewireWorld', quicklight: 'QuicklightWorld', lodestone: 'LodestoneWorld',
-  thornmere: 'ThornmereWorld', cinderhalo: 'CinderHaloWorld',
+  thornmere: 'ThornmereWorld', cinderhalo: 'CinderHaloWorld', touchstone: 'TouchstoneWorld',
   world: 'WorldScene' // Erebus, the Charge Gardens campaign world
 };
 const pick = process.argv.slice(2);

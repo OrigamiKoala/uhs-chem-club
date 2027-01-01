@@ -49,7 +49,7 @@ function build(World, asked) {
   return out;
 }
 
-for (const [name, file, cls] of [['Bellows', 'bellows', 'BellowsWorld'], ['Teeter', 'teeter', 'TeeterWorld'], ['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld'], ['Cinder Halo', 'cinderhalo', 'CinderHaloWorld'], ['Tallow', 'tallow', 'TallowWorld']].filter(([n]) => !only || n.toLowerCase() === only)) {
+for (const [name, file, cls] of [['Bellows', 'bellows', 'BellowsWorld'], ['Teeter', 'teeter', 'TeeterWorld'], ['Mirrowen', 'mirrowen', 'MirrowenWorld'], ['Brinewire', 'brinewire', 'BrinewireWorld'], ['Lodestone', 'lodestone', 'LodestoneWorld'], ['Quicklight', 'quicklight', 'QuicklightWorld'], ['Cinder Halo', 'cinderhalo', 'CinderHaloWorld'], ['Touchstone', 'touchstone', 'TouchstoneWorld'], ['Tallow', 'tallow', 'TallowWorld']].filter(([n]) => !only || n.toLowerCase() === only)) {
   const World = (await import(`../src/three/${file}.js`))[cls];
   const full = build(World, false), light = build(World, true);
   console.log(`\n${name}`);

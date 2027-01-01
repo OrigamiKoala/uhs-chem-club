@@ -40,7 +40,7 @@ import { BAKE_SQUARE } from './static-set.js';
 /** Worlds baked with a probe grid. */
 export const PROBE_WORLDS = Object.freeze([
   'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle',
-  'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo',
+  'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo', 'touchstone',
   'erebus',
   'thornmere-channels', 'thornmere-grove', 'thornmere-pools', 'thornmere-rings', 'thornmere-snags', 'thornmere-mire'
 ]);

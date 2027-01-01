@@ -1,6 +1,8 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new sections are built; phase 7 is not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new sections are built, and so is phase 7.
+
+**Phase 7 is built (2027-01-01):** the laboratory world is Touchstone (`unit15`, `docs/plans/touchstone-photoreal.md`): sixteen labs, 75 stages, each with a worked problem and 8 practice questions, in a photographed assay house with two benches to a room. It has no boss, by the owner's choice. The labs are worked with the hands (drag to carry, pour, turn and press, and the same by taps), taught at a practice bench first; each instrument is shown once, in use. The game has 151 benches and 1,631 stages. Left: its briefing film, which the owner put off, and the owner's own look and play; nothing was played through by a person.
 
 **Phase 3 is built (2027-01-01):** the other nine of the first fifteen benches, nine stages each (QUI-2 `q8-steady`, MIR-1 `q8-fraction`, MIR-2 `q9-particles`, EMB-1 `q8-work`, EMB-2 `q9-lattice`, BRI-1 `q7-agents`, BRI-2 `q8-compete`, LOD-1 `q7-isomers`, LOD-2 `q8-field`), each with a room of its own, and the seven single stages for Bellows and Cinder Halo. Mirrowen `q7-separate`'s account of boiling-point elevation is corrected. With phases 4 and 6 and Thornmere's new sections the game has 127 benches and 1,491 stages. Brinewire's `q9-ladder` moved to a house by the pier, because `q7-agents` stands where it was. The briefing films were not made again.
 
@@ -18,7 +20,7 @@ Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new secti
 **Phase 1 progress, 2026-12-31.**
 - Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.
 - Built: a site for each new bench. Kettle has a filter house and a laboratory, and reuses its pickling room; Mirrowen has a water laboratory on the main quay. Opening scenes are placed and the pixel maps of both worlds are re-baked.
-- Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules wait for phase 7, and the Thornmere site sizes for its new sections.
+- Changed in `PRODUCT.md`: the benches-per-world rule and the stages-over-benches rule. The two lab rules came with phase 7, and the Thornmere site sizes for its new sections.
 - Checked: every AP question that section 4.1 names can now be answered from a stage.
 - Rebuilt on 2026-12-31, because the first versions looked like toys: Kettle's pickling bench, filter house and laboratory, Mirrowen's water laboratory, the cased instrument on every bench of those two worlds, and the 3D On instruments of the new benches. They are made from a shared library of laboratory things (`src/three/labware.js`, held by `verify:labware`).
 - Films: `unit06` and `unit07` are remade. The campaign's `intro` still shows Kettle, Tallow and Bellows as they were; the owner chose not to refilm it, so `verify:films` warns about it. The phase 2 rooms came after the films, so `unit06`, `unit08` and `unit11` are also marked as out of date.
@@ -39,7 +41,7 @@ skill's index of the 2023–2026 National exams (`PAST_SETUPS.md`: 240 Part I qu
   use an idea it teaches part of, and 85 (35%) need something it does not teach. Before Thornmere's sites 2 to 7 the first figure was 79.
 - **Four topics are strong** (atomic structure, thermodynamics, bonding, and now organic). **Three are weak**: stoichiometry and solutions, laboratory and
   descriptive chemistry, and kinetics.
-- **The plan is 35 new benches in ten worlds that exist, 29 single AP stages in benches that exist, one new world of 16 labs and a boss, and seven new sections and four single stages (59 stages) in Thornmere's sites.**
+- **The plan is 35 new benches in ten worlds that exist, 29 single AP stages in benches that exist, one new world of 16 labs, and seven new sections and four single stages (59 stages) in Thornmere's sites.**
 - **Kettle has the largest AP gap in content.** It never asks a student to predict what a reaction makes, and it leaves out precipitation when it lists the types of reaction. Precipitation is an AP requirement, and prediction is needed to write AP equations (section 3, "Kettle and the AP").
 - **Phase 1 is AP only:** four required benches and 31 single stages, 64 stages in all. Phase 2 is four benches that close 28 of the 240 USNCO questions.
 - **Knowledge is not the whole exam.** A student who finishes all of this will have met every syllabus idea. Doing well also takes speed over
@@ -500,7 +502,7 @@ All eight are optional. The AP course description says specific crystal structur
 **The cost this moves around.** Dropping two worlds saves their terrain, crews and films, but each of the 35 benches needs its own place built into a finished, photographed world: a spot in the layout, a host, a pixel re-bake and about ten wiring files. Checks that count sites (such as "nine sites" in
 `tools/verify-verdigris.mjs`) are updated with the bench. Refilm a world's briefing once, after its last new bench.
 
-### 4.6 New world: the laboratory (16 labs and a boss)
+### 4.6 New world: the laboratory (16 labs, no boss)
 
 *Working id `unit15`, last on the road and open from the start like every world.* Each lab asks one question about a real sample, and the student gets the answer by doing the work. Guidance fades in four steps.
 
@@ -547,7 +549,7 @@ The answer is a number for L14 and L15, a name for L13 and L16, and for L12 the 
 **How an answer is graded.** A number passes when it is close to the true value for that student's sample; the report gives the percent error. How close is set lab by lab from what careful work on the bench can reach. In L1 to L11 the arithmetic is checked against the student's own readings.
 Samples differ from student to student and from try to try, and readings carry a small honest scatter, so an answer cannot be passed on. The typed text stays on the student's own device and is not sent to the backend, so it does not follow them to another computer.
 
-**The boss** is a practical in five phases on one new sample: choose a method, prepare a solution, take the data, calculate, find the fault in another crew's result. As everywhere, the chemistry is untimed.
+**No boss.** This is the one world without one (the owner's decision, 2027-01-01): labs 12 to 16 are already a practical with no help, so the world ends on them.
 
 **What it cannot teach:** hands, the feel of glassware, and a plan judged by a person. Part III also scores the written plan, 5 points of 25 in the 2022 key; the game shows a model instead of a score. The README already says labs are needed besides the game; keep that line and update it.
 
@@ -628,7 +630,7 @@ Cumulative coverage counts a question as covered once the quest that closes it i
 | 4 | Equilibria: TEE-2, TEE-3, VER-1, VER-2, BRI-3, BRI-4 | 48 | 23 | 193 (80%) |
 | 5 | Structure: LAN-1, LAN-2, LIG-1 to LIG-5, LOD-3 | 65 | 25 | 218 (91%) |
 | 6 | Descriptive chemistry: KET-4 to KET-7 | 32 | 7, and 11 of the 24 Problem 5 equations | 225 (94%) |
-| 7 | Laboratory: L1 to L16 and the boss | 80 | 7, and the only practice for Part III | 232 (97%) |
+| 7 | Laboratory: L1 to L16 | 75 | 7, and the only practice for Part III | 232 (97%) |
 | Any time after 1 (**built 2027-01-01**) | Thornmere's new sections, *From a Name to a Structure* first | 59 | 8 | 240 |
 
 That is about 460 stages of new design, about two fifths of the size of the game today.

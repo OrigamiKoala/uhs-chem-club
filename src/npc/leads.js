@@ -25,8 +25,9 @@ import * as quicklight from './leads/quicklight.js';
 import * as lodestone from './leads/lodestone.js';
 import * as thornmere from './leads/thornmere.js';
 import * as cinderhalo from './leads/cinderhalo.js';
+import * as touchstone from './leads/touchstone.js';
 
-const FILES = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo };
+const FILES = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo, touchstone };
 
 /** An old side task as a lead: the ask, the find, the return. It files the task's note and no piece. */
 export function leadFromTask(task) {

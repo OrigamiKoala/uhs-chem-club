@@ -52,7 +52,8 @@ const ACT_TINT = {
   act1: [165, 150, 110],
   act2: [120, 150, 170],
   act3: [160, 110, 100],
-  act4: [190, 110, 60]
+  act4: [190, 110, 60],
+  aside: [168, 166, 150]
 };
 
 /**
@@ -75,7 +76,8 @@ export const WORLD_LOOK = {
   unit11:  { kind: 'storm',   base: '#7f8baa', dark: '#2c3347', star: 'cool', vein: '#d7b660' },
   unit12:  { kind: 'canyon',  base: '#84503d', dark: '#2c1810', star: 'warm' },
   unit13:  { kind: 'fen',     base: '#4a6c40', dark: '#16261a', star: 'cool' },
-  unit14:  { kind: 'crater',  base: '#4a2a1e', dark: '#120806', star: 'warm', vein: '#e0701e' }
+  unit14:  { kind: 'crater',  base: '#4a2a1e', dark: '#120806', star: 'warm', vein: '#e0701e' },
+  unit15:  { kind: 'moor',    base: '#6a6c48', dark: '#23241a', star: 'cool' }
 };
 
 const FALLBACK_LOOK = { kind: 'salt', base: '#9a9486', dark: '#3c3a34', star: 'warm' };
@@ -856,6 +858,11 @@ export function drawPlanet(ctx, x, y, r, id, spin = 0) {
         case 'fen':
           patches(ctx, x, y, r, id, 9, '#7a9a55', 0.45, 0.28, spin);
           patches(ctx, x, y, r, id + 'g', 5, '#1f3a2c', 0.42, 0.3, spin);
+          break;
+        case 'moor':
+          patches(ctx, x, y, r, id, 9, '#8d8a5c', 0.42, 0.3, spin);
+          patches(ctx, x, y, r, id + 'h', 6, '#4a3a44', 0.4, 0.24, spin);
+          patches(ctx, x, y, r, id + 'c', 4, '#c3c5bd', 0.3, 0.34, spin * 1.3);
           break;
         case 'crater':
           patches(ctx, x, y, r, id, 7, look.vein, 0.55, 0.18, spin);

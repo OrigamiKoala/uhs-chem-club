@@ -16,6 +16,7 @@ import { MESSAGES as quicklight } from './quicklight.js';
 import { MESSAGES as lodestone } from './lodestone.js';
 import { MESSAGES as thornmere } from './thornmere.js';
 import { MESSAGES as cinderhalo } from './cinderhalo.js';
+import { MESSAGES as touchstone } from './touchstone.js';
 
 export const INBOX_MESSAGE_LIST = Object.freeze([
   ...tallow,
@@ -31,7 +32,8 @@ export const INBOX_MESSAGE_LIST = Object.freeze([
   ...quicklight,
   ...lodestone,
   ...thornmere,
-  ...cinderhalo
+  ...cinderhalo,
+  ...touchstone
 ].map(m => Object.freeze({ ...m, body: Object.freeze([...m.body]) })));
 
 export const INBOX_MESSAGES = Object.freeze(

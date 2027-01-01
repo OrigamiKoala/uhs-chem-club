@@ -43,6 +43,7 @@ const { QuicklightWorld } = await import('../src/three/quicklight.js');
 const { LodestoneWorld } = await import('../src/three/lodestone.js');
 const { ThornmereWorld } = await import('../src/three/thornmere.js');
 const { CinderHaloWorld } = await import('../src/three/cinderhalo.js');
+const { TouchstoneWorld } = await import('../src/three/touchstone.js');
 const { WorldScene } = await import('../src/three/world.js');
 const { MysterySite } = await import('../src/three/mystery/site.js');
 
@@ -85,7 +86,7 @@ const boxMeets = (a, c) => {
   }
   return c.minX !== undefined && a.minX < c.maxX && a.maxX > c.minX && a.minZ < c.maxZ && a.maxZ > c.minZ;
 };
-for (const [name, key, W, bound] of [['Tallow', 'tallow', TallowWorld, 100], ['Lanternfall', 'lanternfall', LanternfallWorld, 100], ['Ligar', 'ligar', LigarWorld, 100], ['Bellows', 'bellows', BellowsWorld, 100], ['Ember Reach', 'ember', EmberReachWorld, 100], ['Mirrowen', 'mirrowen', MirrowenWorld, 100], ['Kettle', 'kettle', KettleWorld, 100], ['Teeter', 'teeter', TeeterWorld, 100], ['Verdigris', 'verdigris', VerdigrisWorld, 100], ['Brinewire', 'brinewire', BrinewireWorld, 100], ['Quicklight', 'quicklight', QuicklightWorld, 100], ['Lodestone', 'lodestone', LodestoneWorld, 100], ['Thornmere', 'thornmere', ThornmereWorld, 100], ['Cinder Halo', 'cinderhalo', CinderHaloWorld, 100], ['Erebus', null, WorldScene, 85]]) {
+for (const [name, key, W, bound] of [['Tallow', 'tallow', TallowWorld, 100], ['Lanternfall', 'lanternfall', LanternfallWorld, 100], ['Ligar', 'ligar', LigarWorld, 100], ['Bellows', 'bellows', BellowsWorld, 100], ['Ember Reach', 'ember', EmberReachWorld, 100], ['Mirrowen', 'mirrowen', MirrowenWorld, 100], ['Kettle', 'kettle', KettleWorld, 100], ['Teeter', 'teeter', TeeterWorld, 100], ['Verdigris', 'verdigris', VerdigrisWorld, 100], ['Brinewire', 'brinewire', BrinewireWorld, 100], ['Quicklight', 'quicklight', QuicklightWorld, 100], ['Lodestone', 'lodestone', LodestoneWorld, 100], ['Thornmere', 'thornmere', ThornmereWorld, 100], ['Cinder Halo', 'cinderhalo', CinderHaloWorld, 100], ['Touchstone', 'touchstone', TouchstoneWorld, 100], ['Erebus', null, WorldScene, 85]]) {
   const world = new W(null);
   if (key) {
     const ms = new MysterySite(world, key);

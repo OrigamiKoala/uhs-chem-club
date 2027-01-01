@@ -193,6 +193,19 @@
     { "dur": 5.6 },
     { "dur": 5, "say": "objective" }
    ]
+  },
+  "unit15": {
+   "toMake": true,
+   "place": "Assay house",
+   "worlds": [
+    "touchstone"
+   ],
+   "shots": [
+    { "dur": 5.4, "say": "arrival" },
+    { "dur": 5.2 },
+    { "dur": 5.4 },
+    { "dur": 5, "say": "objective" }
+   ]
   }
  }
 }

@@ -17,7 +17,7 @@ import { pixelScale } from './game.js';
 
 const SHIP_AT = 'avalon_px_ship_at';
 const STATE_TAG = { open: '', complete: 'Complete', locked: 'Locked', charted: 'Coming soon' };
-const DUST = { prologue: [150, 124, 80], act1: [165, 150, 110], act2: [110, 130, 160], act3: [160, 100, 92], act4: [180, 104, 60] };
+const DUST = { prologue: [150, 124, 80], act1: [165, 150, 110], act2: [110, 130, 160], act3: [160, 100, 92], act4: [180, 104, 60], aside: [160, 158, 144] };
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 function rng(seed) {

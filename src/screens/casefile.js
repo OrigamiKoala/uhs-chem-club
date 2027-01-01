@@ -12,7 +12,7 @@ import { tierManager } from '../three/tier.js';
 import { pageHeader, statRow, esc } from '../ui/layout.js';
 import { ACTS, CLUES, SPINE_BEATS, isBeatUnlocked } from '../story/saga.js';
 import { QUEST_STORY } from '../story/quest-story.js';
-import { loreEntries } from '../story/lore.js';
+import { loreEntries, actTitle } from '../story/lore.js';
 import { openCampaignStoryModal } from '../story/story-modal.js';
 import { WORLDS } from '../learn/curriculum.js';
 import { MANIFEST, THREADS, PIECES, piecesOf, heldPieces } from '../story/threads.js';
@@ -112,6 +112,20 @@ export function renderCaseFile(container) {
     const list = seenNotesByAct.get(entry.act);
     if (list) list.push(entry);
   }
+
+  // Outside the case: what Touchstone's people have said (`aside`).
+  const asideNotes = foundLore.filter(e => e.act === 'aside');
+  const asideMarkup = asideNotes.length ? `
+    <section class="holo-card case-act">
+      <h2 class="case-act-question">${esc(actTitle('aside'))}</h2>
+      ${asideNotes.map(e => `
+        <div class="case-log-entry">
+          <div class="case-log-title">${esc(e.title)} · ${esc(e.source)}</div>
+          <p class="case-log-text">${esc(e.text)}</p>
+        </div>
+      `).join('')}
+    </section>
+  ` : '';
 
   const headerMarkup = isT4 ? `
     <div class="terminal-header case-terminal-head">
@@ -217,6 +231,7 @@ export function renderCaseFile(container) {
       ${manifestMarkup()}
       <div class="case-board">
         ${actsMarkup}
+        ${asideMarkup}
       </div>
       <div class="case-foot">
         <a href="#/bridge" class="btn-secondary quest-btn-sm m-tap">Bridge</a>

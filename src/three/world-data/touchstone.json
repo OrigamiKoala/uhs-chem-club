@@ -1,0 +1,983 @@
+{
+  "id": "touchstone",
+  "name": "Touchstone",
+  "place": "Assay house",
+  "oneLine": "Measure, mix, titrate, weigh, and separate by hand, and say how far your number can be trusted.",
+  "sky": "touchstone-sky",
+  "ambience": {
+    "fogColor": 12174284,
+    "fogNear": 120,
+    "fogFar": 1100
+  },
+  "spawn": {
+    "pos": [
+      0,
+      1.6,
+      31
+    ],
+    "lookAt": [
+      0,
+      2.6,
+      0
+    ]
+  },
+  "pad": {
+    "pos": [
+      0,
+      0,
+      46
+    ],
+    "r": 10
+  },
+  "roads": [],
+  "sites": [
+    {
+      "id": "l01",
+      "questId": "l01-standard",
+      "stage": 1,
+      "pos": [
+        10,
+        0,
+        -4.25
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -4.25
+      ],
+      "label": "Two Solutions of Copper",
+      "structure": "Solutions laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          4.7,
+          -8
+        ],
+        [
+          6.6,
+          -4.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l02",
+      "questId": "l02-color",
+      "stage": 2,
+      "pos": [
+        10,
+        0,
+        -11.75
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -11.75
+      ],
+      "label": "Copper in Brass",
+      "structure": "Solutions laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          4.7,
+          -8
+        ],
+        [
+          6.6,
+          -11.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l03",
+      "questId": "l03-titrate",
+      "stage": 3,
+      "pos": [
+        -10,
+        0,
+        -4.25
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -4.25
+      ],
+      "label": "Titrating Vinegar",
+      "structure": "Titration laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          -4.7,
+          -8
+        ],
+        [
+          -6.6,
+          -4.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l04",
+      "questId": "l04-heat",
+      "stage": 4,
+      "pos": [
+        -10,
+        0,
+        -11.75
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -11.75
+      ],
+      "label": "A Salt for a Hand Warmer",
+      "structure": "Titration laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -8
+        ],
+        [
+          -4.7,
+          -8
+        ],
+        [
+          -6.6,
+          -11.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l05",
+      "questId": "l05-gravimetric",
+      "stage": 5,
+      "pos": [
+        10,
+        0,
+        -19.75
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -19.75
+      ],
+      "label": "Sulfate by Mass",
+      "structure": "Weighing laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -23.5
+        ],
+        [
+          4.7,
+          -23.5
+        ],
+        [
+          6.6,
+          -19.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l06",
+      "questId": "l06-rate",
+      "stage": 6,
+      "pos": [
+        10,
+        0,
+        -27.25
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -27.25
+      ],
+      "label": "The Fading Violet",
+      "structure": "Weighing laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -23.5
+        ],
+        [
+          4.7,
+          -23.5
+        ],
+        [
+          6.6,
+          -27.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l07",
+      "questId": "l07-spots",
+      "stage": 7,
+      "pos": [
+        -10,
+        0,
+        -19.75
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -19.75
+      ],
+      "label": "Dyes in a Drink",
+      "structure": "Separation laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -23.5
+        ],
+        [
+          -4.7,
+          -23.5
+        ],
+        [
+          -6.6,
+          -19.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l08",
+      "questId": "l08-purify",
+      "stage": 8,
+      "pos": [
+        -10,
+        0,
+        -27.25
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -27.25
+      ],
+      "label": "Cleaning a Crude Acid",
+      "structure": "Separation laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -23.5
+        ],
+        [
+          -4.7,
+          -23.5
+        ],
+        [
+          -6.6,
+          -27.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l09",
+      "questId": "l09-peroxide",
+      "stage": 9,
+      "pos": [
+        10,
+        0,
+        -35.25
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -35.25
+      ],
+      "label": "Peroxide from the Drugstore",
+      "structure": "Redox laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -39
+        ],
+        [
+          4.7,
+          -39
+        ],
+        [
+          6.6,
+          -35.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l10",
+      "questId": "l10-clock",
+      "stage": 10,
+      "pos": [
+        10,
+        0,
+        -42.75
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -42.75
+      ],
+      "label": "The Iodine Clock",
+      "structure": "Redox laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -39
+        ],
+        [
+          4.7,
+          -39
+        ],
+        [
+          6.6,
+          -42.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l11",
+      "questId": "l11-iodometry",
+      "stage": 11,
+      "pos": [
+        -10,
+        0,
+        -35.25
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -35.25
+      ],
+      "label": "Copper by Iodine",
+      "structure": "Iodine laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -39
+        ],
+        [
+          -4.7,
+          -39
+        ],
+        [
+          -6.6,
+          -35.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l12",
+      "questId": "l12-buffer",
+      "stage": 12,
+      "pos": [
+        -10,
+        0,
+        -42.75
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -42.75
+      ],
+      "label": "A Buffer to Order",
+      "structure": "Iodine laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -39
+        ],
+        [
+          -4.7,
+          -39
+        ],
+        [
+          -6.6,
+          -42.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l13",
+      "questId": "l13-bottles",
+      "stage": 13,
+      "pos": [
+        10,
+        0,
+        -50.75
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -50.75
+      ],
+      "label": "Six Bottles",
+      "structure": "Unknowns laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -54.5
+        ],
+        [
+          4.7,
+          -54.5
+        ],
+        [
+          6.6,
+          -50.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l14",
+      "questId": "l14-shell",
+      "stage": 14,
+      "pos": [
+        10,
+        0,
+        -58.25
+      ],
+      "approachPos": [
+        6.6,
+        1.6,
+        -58.25
+      ],
+      "label": "Calcium Carbonate in Eggshell",
+      "structure": "Unknowns laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -54.5
+        ],
+        [
+          4.7,
+          -54.5
+        ],
+        [
+          6.6,
+          -58.25
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l15",
+      "questId": "l15-mixture",
+      "stage": 15,
+      "pos": [
+        -10,
+        0,
+        -50.75
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -50.75
+      ],
+      "label": "Two Solids, One Jar",
+      "structure": "Open bench laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -54.5
+        ],
+        [
+          -4.7,
+          -54.5
+        ],
+        [
+          -6.6,
+          -50.75
+        ]
+      ],
+      "floor": 0
+    },
+    {
+      "id": "l16",
+      "questId": "l16-two-ways",
+      "stage": 16,
+      "pos": [
+        -10,
+        0,
+        -58.25
+      ],
+      "approachPos": [
+        -6.6,
+        1.6,
+        -58.25
+      ],
+      "label": "One Molar Mass, Two Ways",
+      "structure": "Open bench laboratory",
+      "built": true,
+      "route": [
+        [
+          0,
+          31
+        ],
+        [
+          0,
+          4.2
+        ],
+        [
+          0,
+          -1.6
+        ],
+        [
+          0,
+          -54.5
+        ],
+        [
+          -4.7,
+          -54.5
+        ],
+        [
+          -6.6,
+          -58.25
+        ]
+      ],
+      "floor": 0
+    }
+  ],
+  "landmarks": [
+    {
+      "asset": "landing-pad",
+      "pos": [
+        0,
+        0,
+        46
+      ],
+      "rotY": 0,
+      "radius": 9
+    }
+  ],
+  "t2": {
+    "stillCamera": {
+      "l01": {
+        "pos": [
+          6.6,
+          1.6,
+          -4.25
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -4.25
+        ]
+      },
+      "l02": {
+        "pos": [
+          6.6,
+          1.6,
+          -11.75
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -11.75
+        ]
+      },
+      "l03": {
+        "pos": [
+          -6.6,
+          1.6,
+          -4.25
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -4.25
+        ]
+      },
+      "l04": {
+        "pos": [
+          -6.6,
+          1.6,
+          -11.75
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -11.75
+        ]
+      },
+      "l05": {
+        "pos": [
+          6.6,
+          1.6,
+          -19.75
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -19.75
+        ]
+      },
+      "l06": {
+        "pos": [
+          6.6,
+          1.6,
+          -27.25
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -27.25
+        ]
+      },
+      "l07": {
+        "pos": [
+          -6.6,
+          1.6,
+          -19.75
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -19.75
+        ]
+      },
+      "l08": {
+        "pos": [
+          -6.6,
+          1.6,
+          -27.25
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -27.25
+        ]
+      },
+      "l09": {
+        "pos": [
+          6.6,
+          1.6,
+          -35.25
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -35.25
+        ]
+      },
+      "l10": {
+        "pos": [
+          6.6,
+          1.6,
+          -42.75
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -42.75
+        ]
+      },
+      "l11": {
+        "pos": [
+          -6.6,
+          1.6,
+          -35.25
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -35.25
+        ]
+      },
+      "l12": {
+        "pos": [
+          -6.6,
+          1.6,
+          -42.75
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -42.75
+        ]
+      },
+      "l13": {
+        "pos": [
+          6.6,
+          1.6,
+          -50.75
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -50.75
+        ]
+      },
+      "l14": {
+        "pos": [
+          6.6,
+          1.6,
+          -58.25
+        ],
+        "lookAt": [
+          10,
+          1.1,
+          -58.25
+        ]
+      },
+      "l15": {
+        "pos": [
+          -6.6,
+          1.6,
+          -50.75
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -50.75
+        ]
+      },
+      "l16": {
+        "pos": [
+          -6.6,
+          1.6,
+          -58.25
+        ],
+        "lookAt": [
+          -10,
+          1.1,
+          -58.25
+        ]
+      }
+    }
+  },
+  "t1": {
+    "siteOrder": [
+      "l01",
+      "l02",
+      "l03",
+      "l04",
+      "l05",
+      "l06",
+      "l07",
+      "l08",
+      "l09",
+      "l10",
+      "l11",
+      "l12",
+      "l13",
+      "l14",
+      "l15",
+      "l16"
+    ]
+  }
+}

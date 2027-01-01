@@ -6,7 +6,7 @@ Feedback is always appreciated. The feedback form is at [bit.ly/avalon-feedback]
 
 ## Laboratory Practice
 
-This game teaches mostly theory, with little lab practice. However, labs are necessary for most chemistry exams and competitions. For practice, check out [this other website I built](https://lab.trscienceclub.org), where you have access to a powerful virtual lab bench with thousands of chemicals.
+The last world, Touchstone, is a laboratory with 16 labs, from making a standard solution to planning your own experiment. That is a start, but it does not replace real lab work, which most chemistry exams and competitions expect. For more practice, check out [this other website I built](https://lab.trscienceclub.org), where you have access to a powerful virtual lab bench with thousands of chemicals.
 
 ## Advice for AP Chem
 

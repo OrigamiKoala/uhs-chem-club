@@ -93,7 +93,7 @@ ok(/warmBench/.test(read('src/main.js')) && /setAside\(/.test(read('src/learn/en
   const stage = read('src/three/stage.js'), BORROWS = new Function(`return ${stage.match(/export const BORROWS = (\{[\s\S]*?\n\});/)[1]}`)();
   const { SHARED } = await import('../src/three/scan/shared-pictures.js');
   const worlds = [...stage.match(/const WORLD_PROPS = \{([\s\S]*?)\n\}/)[1].matchAll(/(\w+): "/g)].map(m => m[1]).filter(k => k !== 'erebus');
-  ok(worlds.length === 14, `expected 14 worlds in WORLD_PROPS, found ${worlds.length}`);
+  ok(worlds.length === 15, `expected 15 worlds in WORLD_PROPS, found ${worlds.length}`);
   for (const w of worlds) {
     const wears = new Set(Object.values(SHARED[w] || {}));
     for (const f of three.filter(f => f === `src/three/${w}.js` || f.startsWith(`src/three/${w}/`))) for (const m of bare(read(f)).matchAll(/\/textures\/([a-z]+)|['"`]([a-z]+):[A-Za-z0-9_]+['"`]/g)) wears.add(m[1] || m[2]);
@@ -150,5 +150,5 @@ globalThis.requestAnimationFrame ??= f => setTimeout(f, 1);
 }
 
 if (fails.length) { console.error(`verify:residency FAILED (${fails.length})`); for (const f of [...new Set(fails)]) console.error('  - ' + f); process.exit(1); }
-console.log(`verify:residency OK: one place a picture, only what can be seen kept, lists sent when they change, ${halves} half-size copies, 14 worlds' borrowed pictures known`);
+console.log(`verify:residency OK: one place a picture, only what can be seen kept, lists sent when they change, ${halves} half-size copies, 15 worlds' borrowed pictures known`);
 process.exit(0);

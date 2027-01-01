@@ -171,6 +171,14 @@ export const DESTINATIONS = {
       atmo: '#8a6f5a', atmoStrength: 0.45, seed: [7.3, 1.9, 4.6]
     }
   },
+  touchstone: {
+    key: 'touchstone', name: 'Touchstone', hash: '#/learn/unit15',
+    descent: 'Descending to the yard',
+    planet: {
+      kind: 'temperate', colors: ['#3c4630', '#6d7350', '#8d8a72', '#b6b3a6'],
+      atmo: '#a9bccb', atmoStrength: 0.6, seed: [2.9, 5.2, 7.4]
+    }
+  },
   thornmere: {
     key: 'thornmere', name: 'Thornmere', hash: '#/learn/unit13',
     descent: 'Descending to the landing mound',

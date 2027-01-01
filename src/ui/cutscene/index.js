@@ -5,6 +5,8 @@
  * by `tools/briefing-films/`; `films.json` is the list both sides read: each film's worlds, its shots' lengths in
  * seconds, and which line is said over which shot.
  *
+ * A film marked `toMake` has its shots listed but has not been filmed yet: its world's briefing is the text card until it is.
+ *
  * A film is `{ id, name, place, video, poster, beats: [{ dur, say? }], duration }`, one beat a shot.
  */
 
@@ -24,7 +26,7 @@ function lineFor(id, say) {
 /** The film for `id`, or null. */
 export function cutsceneFor(id) {
   const film = spec.films[id];
-  if (!film || (id !== 'intro' && !EPISODES[id])) return null;
+  if (!film || film.toMake || (id !== 'intro' && !EPISODES[id])) return null;
   const beats = film.shots.map(s => ({ dur: Math.round(s.dur * FPS) / FPS, say: lineFor(id, s.say) }));
   return {
     id,

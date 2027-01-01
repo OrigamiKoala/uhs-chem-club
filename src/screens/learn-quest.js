@@ -109,6 +109,8 @@ export function renderLearnQuest(container, params = {}) {
   const key = parseKey(params.questId);
   const quest = getQuest(world.id, key.questId);
   const chamber = quest?.arena === 'chamber' || quest?.play === 'chamber';
+  const lab = quest?.play === 'lab'; // a laboratory quest (`learn/lab/`) fills the glass with its own bench, as a chamber does with its molecule
+  const own = chamber || lab;
   if (!quest || !isWorldOpen(world)) {
     window.location.hash = `#/learn/${world.id}`;
     return;
@@ -161,8 +163,8 @@ export function renderLearnQuest(container, params = {}) {
       const site = w3d?.siteForQuest(bench);
       if (site) {
         w3d.enter(stage, site.id);
-        // The chamber fills the glass, so nothing is deployed onto the station's own bench.
-        setBenchSite(chamber ? null : quest.id);
+        // A chamber or a laboratory fills the glass, so nothing is deployed onto the site's own bench.
+        setBenchSite(own ? null : quest.id);
         // Remembered so that stepping back out of the bench returns the player to
         // the site rather than to the pad they landed on.
         try { sessionStorage.setItem('avalon_learn_last_site', site.id); } catch (e) {}
@@ -191,8 +193,8 @@ export function renderLearnQuest(container, params = {}) {
     else document.body.classList.remove('bench-deployed');
   }
 
-  container.innerHTML = chamber && quest.status === 'live'
-    ? `<div class="screen-container m-screen m-learn-quest m-chamber" data-world="${esc(world.id)}"><div id="learn-quest-mount"></div></div>`
+  container.innerHTML = own && quest.status === 'live'
+    ? `<div class="screen-container m-screen m-learn-quest ${lab ? 'm-lab' : 'm-chamber'}" data-world="${esc(world.id)}"><div id="learn-quest-mount"></div></div>`
     : shell({ world, quest, body: '', inWorld: false, overWorld: walkable });
   const mountPoint = container.querySelector('#learn-quest-mount');
 
@@ -234,10 +236,11 @@ export function renderLearnQuest(container, params = {}) {
     }
   };
 
-  if (chamber) {
+  if (own) {
     ctx.stage = tierManager.is3D() && stage.canvas ? stage : null;
     ctx.done = new Set(prog.complete ? Array.from({ length: quest.stageCount }, (_, i) => i) : questRecord(world.id, quest.id).stages);
-    ctx.initialStage = params.initialStage ?? stationStart(quest, parseKey(bench).station ?? 0);
+    if (chamber) ctx.initialStage = params.initialStage ?? stationStart(quest, parseKey(bench).station ?? 0);
+    else ctx.initialStage = params.initialStage ?? Math.max(0, Array.from({ length: quest.stageCount }, (_, i) => i).findIndex(i => !ctx.done.has(i)));
   }
 
   const token = {};
@@ -288,7 +291,7 @@ export function renderLearnQuest(container, params = {}) {
     try {
       active.mounted = mod.mount(mountPoint, ctx) || null;
       const extra = bossArena?.monster?.group ? [bossArena.monster.group] : [];
-      // A chamber fetches its 3D view after it is mounted; the loading plate waits for it.
+      // A chamber or a laboratory fetches its 3D view after it is mounted; the loading plate waits for it.
       return Promise.all([active.mounted?.ready, bossArena?.ready]).then(() => stage.warmActiveQuest?.(extra));
     } catch (err) {
       console.error(`Learn quest "${quest.key}" failed to mount:`, err);

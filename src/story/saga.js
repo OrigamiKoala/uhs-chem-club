@@ -443,6 +443,20 @@ export const EPISODES = {
     incident: 'An old reactor on Cinder Halo produces steady heat and radiation with no fuel line.',
     objective: 'Measure the radiation, trace the splitting atoms, and lower the control rods to cool it down.',
     caseFileNote: 'Nuclear fission explains every strange report. The Fifth Guild are cut-off workers trying to survive.'
+  },
+  // Outside the acts: a neutral house that tests what anyone sends it. No boss, no clue and no ending, and open from the start, so it says
+  // nothing about who the Fifth Guild are.
+  unit15: {
+    worldId: 'unit15',
+    worldName: 'Touchstone',
+    act: 'aside',
+    arrival: 'Touchstone is an old assay house that tests whatever any world sends it. Its chemists never joined a guild, so everyone trusts their numbers.',
+    closing: null,
+    bossId: null,
+    clueId: null,
+    incident: 'Samples arrive every week, and there are more of them than hands to test them.',
+    objective: 'Take a place at the benches and do each experiment yourself. Send back a number, and say how far it can be trusted.',
+    caseFileNote: null
   }
 };
 

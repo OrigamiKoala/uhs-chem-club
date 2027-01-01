@@ -24,6 +24,7 @@ export const BAKE_WORLDS = {
   lodestone: ['../../src/three/lodestone.js', 'LodestoneWorld'],
   thornmere: ['../../src/three/thornmere.js', 'ThornmereWorld'],
   cinderhalo: ['../../src/three/cinderhalo.js', 'CinderHaloWorld'],
+  touchstone: ['../../src/three/touchstone.js', 'TouchstoneWorld'],
   // A region of Thornmere, laid as the game lays it and baked over its own square: one entry for each that is built.
   'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles'],
   'thornmere-grove': ['../../src/three/thornmere.js', 'ThornmereWorld', 's3-groups'],

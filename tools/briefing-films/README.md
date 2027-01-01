@@ -73,6 +73,9 @@ Shot lengths, and which line is said over which shot, are in `src/ui/cutscene/fi
 2. Write `films/<id>.py`. Copy the film of a world with similar light: `unit08` (day), `unit06` (evening), `unit14` (night), `unit09` (storm).
 3. Look at stills, then make the film.
 
+Until it is made, give its entry in `films.json` `"toMake": true`: the game shows the briefing as a text card, and `verify:films` says so on every run.
+**Waiting to be made: `unit15` (Touchstone).** It has no shot file yet (`films/unit15.py`).
+
 ## Page loops
 
 The short silent videos at the top of Learn and Practice, and Vess's portrait in every dialogue, are rendered the same way.

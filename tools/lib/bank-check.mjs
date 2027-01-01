@@ -15,8 +15,8 @@ const SAFE_CALC = /^[0-9eE+\-*/().,\s^a-zA-Z]*$/;
 const MATH_NAMES = new Set(['Math', 'sqrt', 'log', 'ln', 'exp', 'pow', 'abs', 'PI', 'E', 'log10', 'log2', 'e', 'E']);
 
 export const BENCH_PROBLEMS = 2;
-/** Is this many problems right for a quest? A bench has two; a chamber site is six sections long and has 12 to 20. */
-export const rightCount = (q, n) => (q.arena === 'chamber' ? n >= 12 && n <= 20 : n === BENCH_PROBLEMS);
+/** Is this many problems right for a quest? A bench has two; a chamber site is six sections long and has 12 to 20; a lab has 8 to 10. */
+export const rightCount = (q, n) => (q.arena === 'chamber' ? n >= 12 && n <= 20 : q.arena === 'lab' ? n >= 8 && n <= 10 : n === BENCH_PROBLEMS);
 
 function evalCalc(expr) {
   if (!SAFE_CALC.test(expr)) return NaN;
@@ -108,7 +108,7 @@ export function checkBanks(worlds, { fail, ok }) {
     for (const q of live) {
       const entry = bank.bench?.[q.id];
       const set = entry?.problems || [];
-      if (!rightCount(q, set.length)) { fail(`${w.id}/${q.id}: ${set.length} bench problems, expected ${q.arena === 'chamber' ? '12 to 20' : BENCH_PROBLEMS}`); bad++; }
+      if (!rightCount(q, set.length)) { fail(`${w.id}/${q.id}: ${set.length} bench problems, expected ${q.arena === 'chamber' ? '12 to 20' : q.arena === 'lab' ? '8 to 10' : BENCH_PROBLEMS}`); bad++; }
       set.forEach((p, n) => {
         problems++;
         if (p.quest !== q.id) { fail(`${w.id}/${q.id} bench ${n + 1}: quest field is "${p.quest}"`); bad++; }

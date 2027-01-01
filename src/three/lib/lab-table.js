@@ -6,16 +6,21 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { labware } from '../labware.js';
+import { thin } from './lite.js';
 
 /**
  * The labware of a world, gathered by material until `done()` puts it into `group`.
  * @param {{ mats: object, lab: object, wood: THREE.Material, woodLay?: object, detail?: number, own: Function, group: THREE.Object3D, shadow?: boolean, take?: (geo: THREE.BufferGeometry, mat: THREE.Material) => boolean }} o
+ *   `coarse`: for the light version of a world, the metres within which a piece's points are gathered to one.
  *   `take` is offered every piece first: true when the room's own works have put it with theirs of that material, so the two are one body
  */
-export function tableware({ mats, lab, wood, woodLay, detail = 0.55, own, group, shadow = false, take = null }) {
+/** A piece with fewer triangles, its points gathered within `cell` metres; one that would vanish stays as it is. */
+function coarser(g, cell) { const t = thin(g, cell), out = t.index ? t.toNonIndexed() : t; return out.attributes.position.count > 24 && out.attributes.position.count < g.attributes.position.count * 0.8 ? out : g; }
+
+export function tableware({ mats, lab, wood, woodLay, detail = 0.55, own, group, shadow = false, take = null, coarse = 0 }) {
   const bags = new Map();
   const emit = (geo, mat) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
+    const fine = geo.index ? geo.toNonIndexed() : geo, g = coarse && mat !== lab.china ? coarser(fine, coarse) : fine;   // tiles lie nearer together than that
     // A shade in the vertices is only for a material that reads one.
     if (!mat.vertexColors) g.deleteAttribute('color');
     if (take?.(g, mat)) return;

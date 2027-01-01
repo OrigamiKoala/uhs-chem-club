@@ -425,6 +425,7 @@ const WORLDS = {
   lodestone: ['../src/three/lodestone.js', 'LodestoneWorld'],
   thornmere: ['../src/three/thornmere.js', 'ThornmereWorld'],
   cinderhalo: ['../src/three/cinderhalo.js', 'CinderHaloWorld'],
+  touchstone: ['../src/three/touchstone.js', 'TouchstoneWorld'],
   erebus: ['../src/three/world.js', 'WorldScene']
 };
 
