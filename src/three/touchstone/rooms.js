@@ -110,7 +110,7 @@ export function buildRoom(w, room) {
   const { ctx, M, lab } = w, side = room % 2 ? -1 : 1, [z0, z1] = span(room >> 1), g = new THREE.Group(), turn = -side * PI / 2; g.name = `laboratory-${room}`; g.userData.noMerge = g.userData.room = true;
   g.position.set(side * OUTER, 0, (z0 + z1) / 2); g.rotation.y = turn;
   const F = new Mason(ctx, 31 + room), r = rng(room * 97 + 5); roomShell(F, g, room); F.finish(g, `laboratory-${room}-shell`);
-  const mats = { ...M, ...lab, timber: M.oak, joinery: M.oak, case: M.paintGrey, caseDark: M.benchTop, steelBright: M.bright }, ware = (group, detail) => tableware({ mats, lab, wood: M.oak, own: q => ctx.own(q), group, shadow: ctx.t4, detail });
+  const mats = { ...M, ...lab, timber: M.oak, joinery: M.oak, case: M.paintGrey, caseDark: M.benchTop, steelBright: M.bright }, ware = (group, detail) => tableware({ mats, lab, wood: M.oak, own: q => ctx.own(q), group, shadow: ctx.t4, detail, coarse: ctx.lite ? 0.016 : 0 });
   const { L, done } = ware(g, ctx.lite ? 0.4 : 0.6), colliders = [], solid = (x0, x1, a, b) => colliders.push([x0, x1, a, b]);
   // THE WINDOW WALL: the hood between the windows, a counter under each.
   hood(L, lab, { board: M.joinery, stone: M.benchTop, duct: M.lead, iron: M.castIron, red: M.paintRed }, 1.8, UNDER); solid(-0.95, 0.95, 0, 0.85);

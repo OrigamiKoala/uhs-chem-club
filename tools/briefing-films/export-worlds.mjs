@@ -2,7 +2,7 @@
 /**
  * export-worlds.mjs — write the game's own 3D worlds, lander and freighter as .glb files for the briefing films.
  *
- *   node tools/briefing-films/export-worlds.mjs <outdir> [world ...]      (no world named: all fifteen, and the craft)
+ *   node tools/briefing-films/export-worlds.mjs <outdir> [world ...]      (no world named: all sixteen, and the craft)
  *
  * The films (`README.md`) are shot in Blender on the real worlds, so a briefing shows the place the player then walks
  * into. Each world is built in a headless browser (dev server on :3013, the `avalon-nohmr` launch entry; BASE to change)
@@ -21,7 +21,7 @@ import { setPriority } from 'node:os';
 try { setPriority(10); } catch (e) { /* not permitted */ }
 
 const ALL = ['erebus', 'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle', 'teeter', 'verdigris',
-  'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo', 'craft'];
+  'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo', 'touchstone', 'craft'];
 const LOOKS = fs.readFileSync(new URL('./looks.js', import.meta.url), 'utf8');
 /** Where every shot's camera stands: film -> shot -> [world, x, y, z]. */
 const CAMERAS = JSON.parse(fs.readFileSync(new URL('./cameras.json', import.meta.url), 'utf8'));

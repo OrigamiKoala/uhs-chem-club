@@ -74,7 +74,7 @@ Shot lengths, and which line is said over which shot, are in `src/ui/cutscene/fi
 3. Look at stills, then make the film.
 
 Until it is made, give its entry in `films.json` `"toMake": true`: the game shows the briefing as a text card, and `verify:films` says so on every run.
-**Waiting to be made: `unit15` (Touchstone).** It has no shot file yet, and its `ts-skin` has to be added to `HOME` in `looks.js` and the world to `ALL` in `export-worlds.mjs`.
+**Waiting to be made: `unit15` (Touchstone).** It has no shot file yet (`films/unit15.py`).
 
 ## Page loops
 

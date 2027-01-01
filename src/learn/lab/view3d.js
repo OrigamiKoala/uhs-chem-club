@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { MeshStandardNodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu';
-import { Fn, vec3, vec4, float, uniform, texture, positionWorld, positionLocal, normalLocal, normalWorld, normalView, abs, select, mix, max, pow, normalize, cameraPosition, reflect, clamp, dot, step, transformNormalToView, cameraViewMatrix, smoothstep, vec2 } from 'three/tsl';
+import { Fn, vec3, vec4, float, uniform, texture, positionWorld, positionLocal, normalLocal, normalWorld, normalViewGeometry, abs, select, mix, max, pow, normalize, cameraPosition, reflect, clamp, dot, step, transformNormalToView, cameraViewMatrix, smoothstep, vec2 } from 'three/tsl';
 import { places, standing, SHELF } from './layout.js';
 import { wareOf, displays, show } from './bench.js';
 import { css } from './view2d.js';
@@ -25,7 +25,7 @@ const BODY = { amber: V4(0.16, 0.05, 0.008, 0.9), poly: V4(0.66, 0.68, 0.67, 0.8
 /** A surface that is not glass: its color, roughened and dirtied by a photograph laid on by its largest face. */
 function coat(color, { c = null, n = '/textures/ship/real/plastic_n.jpg', cm = 30, rough = 0.5, metal = 0, soil = 0.25, bump = 0.5 } = {}) {
   const m = new MeshStandardNodeMaterial({ metalness: metal }); const at = Fn(() => { const N = abs(normalLocal); return select(N.y.greaterThan(max(N.x, N.z)), positionLocal.xz, select(N.x.greaterThan(N.z), positionLocal.zy, positionLocal.xy)); })().div(cm).toVar(); const nn = texture(picture(n), at); const base = new THREE.Color(color);
-  m.colorNode = c ? texture(picture(c), at).rgb.mul(vec3(base.r, base.g, base.b)) : vec3(base.r, base.g, base.b).mul(mix(float(1), nn.b.mul(0.9).add(0.5), soil)); m.roughnessNode = clamp(nn.b.sub(0.45).mul(0.5).add(rough), 0.05, 1); m.normalNode = normalize(normalView.add(vec3(nn.xy.sub(0.5).mul(bump), 0))); return m;
+  m.colorNode = c ? texture(picture(c), at).rgb.mul(vec3(base.r, base.g, base.b)) : vec3(base.r, base.g, base.b).mul(mix(float(1), nn.b.mul(0.9).add(0.5), soil)); m.roughnessNode = clamp(nn.b.sub(0.45).mul(0.5).add(rough), 0.05, 1); m.normalNode = normalize(normalViewGeometry.add(vec3(nn.xy.sub(0.5).mul(bump), 0))); return m;
 }
 
 export class View3D {

@@ -75,7 +75,7 @@ export class TouchstoneWorld {
 
   initLighting() {
     const { key, hemi } = createTsLights({ shadows: this.t4 }); this.keyLight = key; this.scene.add(key, key.target, hemi); holdShadowUntilAsked(this.scene, key);
-    const a = this.data.ambience; this.scene.fog = new THREE.Fog(a.fogColor, a.fogNear, a.fogFar); this.scene.fogNode = tsFogNode(this.scene); this.scene.background = TSSKY.horizon.clone();
+    const a = this.data.ambience; this.scene.fog = new THREE.Fog(a.fogColor, a.fogNear, a.fogFar); if (this.renderer) this.scene.fogNode = tsFogNode(this.scene); this.scene.background = TSSKY.horizon.clone();
     const env = createTsEnvironment(this.renderer); if (env) { this.envTarget = env; this.scene.environment = env.texture; this.scene.environmentIntensity = 1; }
   }
 
