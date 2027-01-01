@@ -12,7 +12,7 @@ const NAME_PATTERN = /^[a-zA-Z0-9 _-]+$/;
 
 /** Mirror of the backend display-name rules. */
 export function checkDisplayName(name) {
-  if (!name) return { valid: false, message: 'Pick a display name.', vessVoice: 'Name for the manifest?' };
+  if (!name) return { valid: false, message: 'Pick a username.', vessVoice: 'Name for the manifest?' };
   if (name.trim() !== name) return { valid: false, message: 'No spaces at the start or end.', vessVoice: 'Trim the edges.' };
   if (name.length < 3) return { valid: false, message: 'Use 3–20 characters.', vessVoice: 'Too short for the logs.' };
   if (name.length > 20) return { valid: false, message: 'Use 3–20 characters.', vessVoice: 'Too long. Keep it tight.' };
@@ -42,7 +42,7 @@ export function renderRegister(container) {
         <form id="register-form" novalidate>
           <div id="reg-account-fields">
             <div class="form-group">
-              <label class="form-label" for="reg-name">Display Name</label>
+              <label class="form-label" for="reg-name">Username</label>
               <input type="text" id="reg-name" class="form-input"
                      minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off">
               <span class="form-help" id="reg-name-help">3–20 characters (letters, numbers, spaces, - or _).</span>
