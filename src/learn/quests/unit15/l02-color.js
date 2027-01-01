@@ -25,7 +25,7 @@ export const LAB = {
   ],
   steps: [
     { say: 'Fill the cuvette with the ammonia that has no copper, wipe it, and put it in the instrument.', why: 'This is the **blank**: everything in the cell except the copper.', point: ['blank', 'cell', 'spectro'], done: s => (s.items.cell.on === 'spectro' && s.items.cell.last === 'blank') || Boolean(s.tools.spectro.blank) },
-    { say: 'Press Set to zero on the instrument.', why: 'The glass and the ammonia now count as nothing, so what is left is copper.', point: ['spectro'], done: s => Boolean(s.tools.spectro.blank) },
+    { say: 'Press the zero key on the front of the instrument.', why: 'The glass and the ammonia now count as nothing, so what is left is copper.', point: ['spectro'], done: s => Boolean(s.tools.spectro.blank) },
     { say: 'Put the $0.0100\\ \\mathrm{M}$ standard in the cuvette and move the wavelength until the absorbance is largest.', why: 'At the top of the peak a small change in copper makes the largest change in the reading.', point: ['s2', 'cell', 'spectro'], done: (s, r) => r.nm > 0 },
     { say: 'Record the absorbance of all three standards, washing the cuvette between them.', why: 'Wipe the sides each time. A fingerprint stops light as well as copper does.', point: ['s1', 's2', 's3', 'cell'], done: (s, r) => points(r).length === 3 },
     { say: 'Try the brass as it is.', why: 'Almost no light gets through, and the instrument cannot tell one dark sample from another.', point: ['brass', 'cell', 'spectro'], done: (s, r) => s.items.cell.last === 'brass' || copperIn(s.items.flask) > 1e-4 || r.brass > 0 },

@@ -7,7 +7,7 @@
 body.pixel-mode .lab-view { background: #0f0e10; }
 .lab-top { top: var(--lab-top); left: 1.25rem; z-index: 3; }
 .lab-root .stage-counter { white-space: pre; }
-.lab-card, .lab-data, .lab-hand { z-index: 2; pointer-events: auto; background: var(--plate-100); border: 1px solid var(--border-durasteel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.55); }
+.lab-card, .lab-data { z-index: 2; pointer-events: auto; background: var(--plate-100); border: 1px solid var(--border-durasteel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.55); }
 .lab-card { left: 1.25rem; top: calc(var(--lab-top) + 46px); width: min(25vw, 400px); min-width: 290px; max-height: calc(100vh - var(--lab-top) - 46px - 1.25rem); display: flex; flex-direction: column; }
 .lab-card .lab-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 0.9rem 1.1rem 0.4rem; }
 .lab-card.error-state { animation: lab-nudge 160ms linear; }
@@ -69,7 +69,8 @@ body.pixel-mode .lab-view { background: #0f0e10; }
 .lab-plots canvas { width: 100%; height: 150px; display: block; background: var(--plate-100); border: 1px solid var(--border-durasteel); }
 
 /* The hands have no panel: a close-up of the scale being read, a line when the bench has something to say, and a thing's few keys beside it. */
-.lab-hand { right: calc(1.25rem + clamp(270px, 23vw, 350px) + 12px); bottom: 1.25rem; z-index: 2; pointer-events: none; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 12px; max-width: min(46vw, 640px); }
+.lab-hand { right: 1.25rem; top: var(--lab-under, 1.25rem); width: clamp(270px, 23vw, 350px); z-index: 2; pointer-events: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.lab-root.is-tight .lab-hand { right: calc(1.25rem + clamp(270px, 23vw, 350px) + 12px); top: auto; bottom: 1.25rem; }
 .lab-loupe { flex: none; width: 176px; height: 164px; border: 1px solid var(--border-durasteel); background: var(--plate-100); }
 .lab-loupe.hidden, .lab-keys.hidden { display: none; }
 .lab-said:not(:empty) { padding: 0.5rem 0.75rem; line-height: 1.45; color: var(--text-bright); background: var(--plate-100); border: 1px solid var(--border-durasteel); }
@@ -93,7 +94,7 @@ body.pixel-mode .lab-view { background: #0f0e10; }
 .lab-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
 
 /* Narrow desktops: the data table steps under the top bar's right half and the hands take the width left. */
-@media (max-width: 1100px) and (min-width: 761px) and (min-height: 521px) { .lab-card { width: 280px; min-width: 0; } .lab-data { width: 256px; min-width: 0; } .lab-hand { right: calc(1.25rem + 266px); } .lab-loupe { width: 140px; height: 140px; } }
+@media (max-width: 1100px) and (min-width: 761px) and (min-height: 521px) { .lab-card { width: 280px; min-width: 0; } .lab-data { width: 256px; min-width: 0; } .lab-root.is-tight .lab-hand { right: calc(1.25rem + 266px); } .lab-loupe { width: 140px; height: 140px; } }
 
 /* Phone held upright: the bench on top, one panel under it at a time. */
 @media (max-width: 760px) {
@@ -102,7 +103,7 @@ body.pixel-mode .lab-view { background: #0f0e10; }
   .lab-top { left: 8px; right: 8px; } .lab-top .quest-nav-cluster { flex-wrap: nowrap; }
   .lab-tabs { top: calc(var(--lab-split) + 20px); }
   .lab-root .lab-card, .lab-root .lab-data { left: 0; right: 0; width: auto; min-width: 0; max-height: none; top: calc(var(--lab-split) + 64px); bottom: 0; border-width: 1px 0 0; box-shadow: none; }
-  .lab-hand { left: 8px; right: 8px; bottom: auto; top: calc(var(--lab-top) + 50px); flex-direction: row; align-items: flex-start; max-width: none; }
+  .lab-root .lab-hand { left: 8px; right: 8px; width: auto; bottom: auto; top: calc(var(--lab-top) + 50px); flex-direction: row-reverse; align-items: flex-start; max-width: none; }
 }
 /* Phone on its side: the bench left, the panel right. */
 @media (max-height: 520px) {
@@ -110,14 +111,16 @@ body.pixel-mode .lab-view { background: #0f0e10; }
   .lab-view { right: auto; width: var(--lab-split); }
   .lab-top { left: 8px; } .lab-tabs { top: 0; left: var(--lab-split) !important; right: 0; }
   .lab-root .lab-card, .lab-root .lab-data { left: var(--lab-split); right: 0; width: auto; min-width: 0; max-height: none; top: 44px; bottom: 0; border-width: 1px 0 0 1px; box-shadow: none; }
-  .lab-hand { left: 8px; right: calc(100vw - var(--lab-split) + 8px); bottom: 8px; max-width: none; flex-direction: row; }
+  .lab-root .lab-hand { left: 8px; right: calc(100vw - var(--lab-split) + 8px); width: auto; top: 52px; bottom: auto; max-width: none; flex-direction: row-reverse; align-items: flex-start; }
+  :root:has(.lab-root) :is(.mobile-menu-logo, .mobile-menu-title, .hud-install-btn) { display: none !important; }
+  .lab-root .lab-top { left: calc(max(12px, env(safe-area-inset-left)) + 34px); }
 }
 @media (max-width: 760px), (max-height: 520px) {
   .lab-tabs { display: flex; left: 0; right: 0; height: 44px; z-index: 3; pointer-events: auto; }
   .lab-tabs button { flex: 1; font: inherit; font-family: var(--font-display); font-size: var(--fs-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-secondary); background: var(--plate-200); border: 1px solid var(--border-durasteel); cursor: pointer; }
   .lab-tabs button[aria-selected="true"] { color: var(--text-bright); background: var(--bg-surface); border-bottom-color: var(--accent-amber); }
   .lab-root[data-tab="steps"] .lab-data, .lab-root[data-tab="data"] .lab-card { display: none; }
-  .lab-loupe { width: 108px; height: 108px; }
+  .lab-loupe { width: 100px; height: 108px; }
   .lab-card .lab-scroll { flex: 1; min-height: 0; } .lab-data .lab-scroll { flex: 1; }
   .lab-in, .lab-cell .quest-btn-sm { min-height: 38px; }
   .lab-pair { grid-template-columns: 1fr; }

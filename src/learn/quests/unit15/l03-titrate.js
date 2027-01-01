@@ -30,11 +30,11 @@ export const LAB = {
     { id: 'b0', label: 'Vinegar 2: start', unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }, { id: 'b1', label: 'Vinegar 2: end', unit: '\\mathrm{mL}', dp: 2, eye: 'buret', after: 'b0' }
   ],
   steps: [
-    { say: 'Stand the boat on the balance and press Zero.', why: 'Zeroing takes the boat off every reading after it.', point: ['boat', 'balance'], done: s => s.items.boat.on === 'balance' && s.tools.balance.tare > 1 },
-    { say: 'Scoop about $0.8\\ \\mathrm{g}$ of KHP into the boat, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'boat'], done: (s, r) => r.mass > 0 },
+    { say: 'Stand the boat on the balance and press its zero key.', why: 'Zeroing takes the boat off every reading after it.', point: ['boat', 'balance'], done: s => s.items.boat.on === 'balance' && s.tools.balance.tare > 1 },
+    { say: 'Tip about $0.8\\ \\mathrm{g}$ of KHP into the boat, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'boat'], done: (s, r) => r.mass > 0 },
     { say: 'Rinse the KHP into the flask and add about $40\\ \\mathrm{mL}$ of water.', why: 'Only the moles of KHP matter here, so the water need not be measured.', point: ['boat', 'flask', 'water'], done: s => inFlask(s, 'K+') > 1e-3 && s.items.flask.c.ml > 25 },
     { say: 'Let two drops of phenolphthalein fall into the flask.', why: 'It turns pink when the acid has run out.', point: ['phph', 'flask'], done: s => inFlask(s, 'HIn_phph') > 1e-6 },
-    { say: 'Rinse the buret with the $\\ce{NaOH}$.', why: 'It was washed with water, and water left on the walls would dilute the base.', point: ['naoh', 'buret'], done: s => s.items.buret.rinsed === 'naoh' },
+    { say: 'Pour a little $\\ce{NaOH}$ into the top of the buret, then tap the buret and press Rinse with this and empty.', why: 'It was washed with water, and water left on the walls would dilute the base.', point: ['naoh', 'buret'], done: s => s.items.buret.rinsed === 'naoh' },
     { say: 'Fill the buret past the zero, then run a little to waste.', why: 'Running some out pushes the air bubble from the tip.', point: ['naoh', 'buret'], done: s => s.items.buret.c.ml > 30 && !s.items.buret.bubble && Boolean(s.items.buret.tipFull) },
     { say: 'Stand the flask under the tap and record where the buret starts.', why: 'Read the bottom of the curve, with your eye level with it.', point: ['flask', 'buret'], done: (s, r) => s.items.flask.on === 'buret' && r.k0 !== undefined },
     { say: 'Run base in until one drop turns the flask pale pink and it stays.', why: 'Let it stream at first, then slow it to drops as the pink takes longer to fade.', point: ['buret'], done: (s, r) => pinkNow(s) || r.k1 !== undefined },

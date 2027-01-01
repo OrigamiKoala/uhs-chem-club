@@ -42,8 +42,8 @@ export function standing(s, L, id, hand = {}) {
 function rest(s, L, id) {
   const i = s.items[id]; const home = L.ids[id]; if (i.in && L.ids[i.in]) { const p = standing(s, L, i.in); return { x: p.x, y: p.y + 0.4, z: p.z, tilt: 0, inside: true }; }
   if (!i.on) return { x: home.x, y: home.y, z: home.z, half: home.half, tilt: 0 };
-  const at = L.ids[i.on]; const t = s.tools[i.on]; if (t) { const k = TOOL_SIZE[t.kind].seat || [0, 0, 0]; return { x: at.x + k[0], y: at.y + k[1], z: at.z + k[2], tilt: 0, on: t.kind }; }
-  return { x: at.x + 1.2, y: 0.9, z: at.z + 1, tilt: 0 }; // on the foot of the stand, under the tap
+  const at = L.ids[i.on]; const t = s.tools[i.on]; if (t) { const k = TOOL_SIZE[t.kind].seat || [0, 0, 0]; const two = t.kind === 'bath' ? Object.values(s.items).filter(q => q.on === i.on) : []; const side = two.length > 1 ? (two[0].id === id ? -4.6 : 4.6) : 0; return { x: at.x + k[0] + side, y: at.y + k[1], z: at.z + k[2], tilt: 0, on: t.kind }; }
+  return { x: at.x + 0.15, y: 0.9, z: at.z + 0.4, tilt: 0 }; // on the foot of the stand, under the tap
 }
 /** Held over a thing and tipped by `tilt`: the lip stays above the middle of the opening, and the body keeps clear of the rim. */
 export function poised(s, L, a, b, tilt = 0) {

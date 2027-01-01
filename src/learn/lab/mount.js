@@ -110,13 +110,16 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   const isTap = id => { const i = bench?.items[id]; return Boolean(i && wareOf(i).stand); };
   const nameOf = id => { const q = bench.items[id] || bench.tools[id]; return q ? q.label : ''; };
   const loupeOf = () => { if (grip?.mode.kind === 'pipet' && hasLoupe(bench, hand.held)) return hand.held; const t = bench.tools[hand.over] || null; if (hand.over) return t ? hand.over : hasLoupe(bench, hand.over) ? hand.over : hasLoupe(bench, hand.held) ? hand.held : null; if (!hand.held) return null; if (hasLoupe(bench, hand.held)) return hand.held; const on = bench.items[hand.held]?.on; return on && hasLoupe(bench, on) ? on : null; };
+  /** A close-up is for a scale that has to be read finer than the eye can on the bench. A beaker's marks are on the beaker, and a balance has its own window, except on a phone's small glass. */
+  const worth = id => { if (!id) return null; const i = bench.items[id]; return i ? (['buret', 'cylinder', 'pipet', 'volumetric', 'plate'].includes(i.ware === 'plate' ? 'plate' : wareOf(i).kind) ? id : null) : phoneNow() ? id : null; };
+  const phoneNow = () => getComputedStyle(root).getPropertyValue('--lab-phone').trim() === '1';
   /** Somebody working from a keyboard has no finger to drag with, so they get every movement as a key. */
   let keyed = false; let keyText = ''; const BUILT_IN = ['tare', 'heat', 'nm', 'blank', 'start'];
   function hands() {
     const keys = working() && !carrying && !tap && !(grip && grip.tilt > 0.2) ? (keyed && hand.held ? (hand.over ? keysFor(bench, hand.held, hand.over) : keysOn(bench, hand.held)) : keysNow().filter(k => !BUILT_IN.includes(k.id))) : []; const list = keys.map(k => `<button type="button" class="btn-secondary quest-btn-sm" data-key="${esc(JSON.stringify({ do: k.id, n: k.n, v: k.v, b: k.b }))}">${esc(k.label)}</button>`).join('');
     if (list !== keyText) { keyText = list; el('keys').innerHTML = list; el('keys').classList.toggle('hidden', !list); } if (list) beside();
     const say = bench?.stop ? `<div class="lab-stop">${rich(bench.stop)}</div>` : note ? rich(note) : ''; if (el('note').innerHTML !== say) el('note').innerHTML = say;
-    const q = loupeOf(); const c = el('loupe'); c.classList.toggle('hidden', !q); if (q) paintLoupe(c, bench, q);
+    const q = worth(loupeOf()); const c = el('loupe'); if (c.classList.contains('hidden') === Boolean(q)) { c.classList.toggle('hidden', !q); if (phoneNow()) { fit(); near(); } } if (q) paintLoupe(c, bench, q);
   }
   /** Puts the few keys a thing has next to it, on the glass. */
   function beside() { if (!hand.held || !view) return; const b = box(hand.over || hand.held); const k = el('keys'); if (!b) return; const e = eye.box; const w = k.offsetWidth || 150; const h = k.offsetHeight || 80; const right = b.x + b.w + 12 + w < e.l + e.w; const x = right ? b.x + b.w + 12 : b.x - b.w - 12 - w; const y = Math.max(e.t + 4, Math.min(e.t + e.h - h - 4, (Math.max(b.top, e.t) + Math.min(b.base, e.t + e.h)) / 2 - h / 2)); const r = surface.getBoundingClientRect(); k.style.left = `${Math.round(Math.max(e.l + 4, Math.min(e.l + e.w - w - 4, x)) + r.left)}px`; k.style.top = `${Math.round(y + r.top)}px`; }
@@ -335,7 +338,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   /** The part of the glass no panel covers. */
   function fit() {
     const r = surface.getBoundingClientRect(); const W = Math.round(r.width) || window.innerWidth; const H = Math.round(r.height) || window.innerHeight; const at2 = s => { const q = root.querySelector(s); const b = q?.getBoundingClientRect(); return b && b.width > 1 && b.height > 1 ? b : null; };
-    const phone = getComputedStyle(root).getPropertyValue('--lab-phone').trim() === '1'; let l = 0; let t = 0; let R = W; let b = H; if (!phone) { const c = at2('.lab-card'); const d = at2('.lab-data'); const h = null; const top = at2('.lab-top'); if (c) l = c.right - r.left + 10; if (d) R = d.left - r.left - 10; void h; b = H - 24; if (top) t = top.bottom - r.top + 6; }
+    const phone = phoneNow(); const q0 = !el('loupe').classList.contains('hidden'); let l = 0; let t = 0; let R = W; let b = H; if (!phone) { const c = at2('.lab-card'); const d = at2('.lab-data'); const h = null; const top = at2('.lab-top'); if (c) l = c.right - r.left + 10; if (d) { R = d.left - r.left - 10; const room = H - (d.bottom - r.top); root.style.setProperty('--lab-under', room > 190 ? `${Math.round(d.bottom - r.top + 10)}px` : ''); root.classList.toggle('is-tight', room <= 190); } void h; b = H - 24; if (top) t = top.bottom - r.top + 6; } else { const top = at2('.lab-top'); if (top) t = Math.max(0, top.bottom - r.top + 4); if (q0) R = W - 112; }
     const was = eye.W; if (eye.setGlass(W, H, { l, t, w: Math.max(80, R - l), h: Math.max(80, b - t) })) { view?.resize(W, H); if (view) view.dirty = true; if (!hand.held) wide(was <= 1); }
   }
   function tick(dt) {

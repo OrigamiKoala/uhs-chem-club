@@ -25,8 +25,8 @@ export const LAB = {
   ],
   steps: [
     { say: 'Stand the empty Flask 1 on the balance and record its mass.', why: 'The mass of water in the finished solution will come from this, and a flask that is weighed wet would spoil it.', point: ['flask', 'balance'], done: (s, r) => r.empty > 0 },
-    { say: 'Stand the boat on the balance and press Zero.', why: 'Zeroing takes the boat off every reading after it.', point: ['boat', 'balance'], done: (s, r) => (s.items.boat.on === 'balance' && s.tools.balance.tare > 1) || r.salt > 0 },
-    { say: 'Scoop in about $2.50\\ \\mathrm{g}$ of the blue crystals, then record the mass.', why: 'It need not be $2.500$ exactly. What matters is that you know what it is, to the last digit the balance shows.', point: ['cuso4', 'boat'], done: (s, r) => r.salt > 0 },
+    { say: 'Stand the boat on the balance and press its zero key.', why: 'Zeroing takes the boat off every reading after it.', point: ['boat', 'balance'], done: (s, r) => (s.items.boat.on === 'balance' && s.tools.balance.tare > 1) || r.salt > 0 },
+    { say: 'Tip in about $2.50\\ \\mathrm{g}$ of the blue crystals, then record the mass.', why: 'It need not be $2.500$ exactly. What matters is that you know what it is, to the last digit the balance shows.', point: ['cuso4', 'boat'], done: (s, r) => r.salt > 0 },
     { say: 'Rinse the crystals into Flask 1.', why: 'A rinse carries over the grains that cling to the boat.', point: ['boat', 'flask'], done: s => copper(s.items.flask.c) > 1e-3 || (s.items.flask.c.solid['CuSO4.5H2O(s)'] || 0) > 1e-3 },
     { say: 'Fill Flask 1 about two thirds with water and swirl until no crystals are left.', why: 'Crystals that dissolve after the ring is reached would change the volume.', point: ['water', 'flask'], done: s => s.items.flask.c.ml > 40 && !(s.items.flask.c.solid['CuSO4.5H2O(s)'] > 1e-7) },
     { say: 'Add water to the ring, by drops at the end, then stopper and invert.', why: 'The flask holds $100.0\\ \\mathrm{mL}$ when the bottom of the curve touches the ring.', point: ['water', 'flask'], done: s => atRing(s.items.flask) && Boolean(s.items.flask.mixed) },

@@ -72,9 +72,15 @@ export const isEmpty = c => !c || (c.ml < 0.0005 && !Object.values(c.solid || {}
  * @param {{ cap?: number, glass?: number, room?: number, bath?: number|null, step?: number }} [o] capacity in mL, mass of the glass in g (it takes up heat), the room's temperature, a bath round the vessel
  */
 export function react(c, seconds = 1, { cap = 250, glass = 60, room = ROOM, bath = null, step = 60, sealed = false } = {}) {
-  const r = once(c, seconds, { cap, glass, room, bath, step, sealed });
-  // Thiosulfate takes up every bit of iodine on meeting it, the iodine held by starch too; the engine lets starch's share wait its turn.
-  return r.look && bleach(r.contents) ? once(r.contents, 0.001, { cap, glass, room, bath, step, sealed }) : r;
+  // In one long run the engine loses part of the slow persulfate reaction, so that is taken three seconds at a time.
+  if (seconds > 3.001 && c.aq?.['S2O8-2'] > 1e-7 && c.aq['I-'] > 1e-7) { let r = null; let gas = 0; for (let left = seconds; left > 1e-6; left -= 3) { r = react(r ? r.contents : c, Math.min(3, left), { cap, glass, room, bath, step, sealed }); gas = Math.max(gas, r.look?.gas || 0); } if (r.look) r.look.gas = gas; return r; }
+  const o = { cap, glass, room, bath, step, sealed }; const thio = c.aq?.['S2O3-2'] || 0;
+  if (!thio) return once(c, seconds, o);
+  // Iodine is taken up on meeting thiosulfate, the iodine held by starch too. The engine counts that twice while iodine is still being made, so it is worked out here:
+  // the thiosulfate waits as tetrathionate (same charge, and it does nothing), and then takes up whatever iodine there is.
+  const aq = { ...c.aq, 'S4O6-2': (c.aq['S4O6-2'] || 0) + thio }; delete aq['S2O3-2']; const r = once({ ...c, aq }, seconds, o); const left = r.contents.aq; left['S4O6-2'] = Math.max(0, (left['S4O6-2'] || 0) - thio); left['S2O3-2'] = thio; r.contents.aq = tidy(left);
+  if (!r.look || !bleach(r.contents)) return r; const still = r.contents.aq['S2O3-2'] || 0; if (still) { r.contents.aq['S4O6-2'] += still; delete r.contents.aq['S2O3-2']; }
+  const q = once(r.contents, 0.001, o); if (still) { q.contents.aq['S4O6-2'] -= still; q.contents.aq['S2O3-2'] = still; } q.look.gas = r.look.gas; return q;
 }
 const IODINE = { 'I2(aq)': 0, 'I3-': 1, starch_I3: 1 };
 function bleach(c) {

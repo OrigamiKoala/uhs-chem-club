@@ -74,6 +74,7 @@ function look(s, i, seconds) {
   const bath = where?.kind === 'hotplate' ? [null, 333.15, 378.15][where.level] : where?.kind === 'ice' ? ICE : where?.kind === 'bath' ? where.T : null;
   const before = i.c.T; const r = react(i.c, seconds, { cap: W(i).cap, glass: capTemp(i), room: cup ? before : ROOM, bath: bath && seconds > 2 ? bath : null });
   i.c = r.contents; i.look = r.look;
+  if (i.ware === 'cuvette') { i.c.T = before + (ROOM - before) * (1 - Math.exp(-seconds / 90)); if (i.look) i.look.T = i.c.T; } // the instrument's holder keeps a cuvette at room temperature
   if (cup && seconds >= 1) { const k = i.lid ? 0.00018 : 0.0022; i.c.T = ROOM + (i.c.T - ROOM) * Math.exp(-k * seconds); if (i.look) i.look.T = i.c.T; }
   if (where?.kind === 'hotplate' && where.level === 2 && i.c.T > 371) { i.boiled = (i.boiled || 0) + seconds; }
 }
@@ -184,7 +185,8 @@ export const onTool = under;
 
 /* ------------------------------------------------------------------ doing it */
 
-function seat(s, i, to) { const there = Object.values(s.items).find(x => x.on === to && x.id !== i.id); if (there) there.on = null; i.on = to; }
+/** One thing to a place, but a bath is wide enough for two. */
+function seat(s, i, to) { const there = Object.values(s.items).filter(x => x.on === to && x.id !== i.id); if (there.length >= (s.tools[to]?.kind === 'bath' ? 2 : 1)) there[0].on = null; i.on = to; }
 const say = (s, t) => { s.note = t; return s; };
 const halt = (s, t) => { s.stop = t; s.note = t; return s; };
 const FLAMMABLE = ['C2H5OH', 'ether'];
@@ -280,10 +282,13 @@ function organicPour(a, n) { const k = Math.min(1, n / Math.max(0.01, a.c.ml + s
 const hasConc = i => i.look && i.c.ml > 0.2 && (i.c.aq['HSO4-'] || 0) / i.c.ml > 0.012;
 const unsafeHeat = i => (i.cap ? 'A stoppered flask on the heat turns into a bomb: the gas in it has nowhere to go. Take the stopper out first.' : W(i).kind === 'volumetric' ? 'A volumetric flask is never heated: the glass swells and its ring stops meaning its volume.' : FLAMMABLE.some(k => (i.c.aq?.[k] || 0) > 0.05 || (i.c.org?.[k] || 0) > 1) && !i.condenser ? 'This vapor burns, and an open flask on the heat lets it out. Fit the condenser, which turns the vapor back to liquid.' : null);
 
+/** Air slowly turns iodide in acid into iodine: 4 I- + 4 H+ + O2 -> 2 I2 + 2 H2O. About a hundredth of it in ten minutes where the acid is 0.1 M. */
+function air(i, seconds) { const a = i.c.aq; const acid = (a['H+'] || 0) / Math.max(0.1, i.c.ml) * 1000; if (!(a['I-'] > 1e-5) || acid < 0.01 || i.cap) return; const n = Math.min(a['H+'] * 0.9, a['I-'] * (1 - Math.exp(-seconds * 1.6e-4 * Math.min(0.3, acid)))); a['I-'] -= n; a['H+'] -= n; a['I2(aq)'] = (a['I2(aq)'] || 0) + n / 2; }
+
 /** Time goes by for everything on the bench. */
 function pass(s, seconds) {
   s.t += seconds;
-  for (const i of Object.values(s.items)) { if (i.bottle || isEmpty(i.c) || ['buret', 'pipet', 'sheet', 'boat', 'plate'].includes(i.ware.split('-')[0]) || i.ware === 'plate') { if (i.ware === 'plate') PLATE.pass(s, i, seconds); continue; } const warm = Math.abs(i.c.T - ROOM) > 0.05 || i.on || s.quick < 0.5 || i.c.ml > 0.0005; if (warm) { if (i.c.org) sep.heat(s, i, seconds); look(s, i, seconds); } }
+  for (const i of Object.values(s.items)) { if (i.bottle || isEmpty(i.c) || ['buret', 'pipet', 'sheet', 'boat', 'plate'].includes(i.ware.split('-')[0]) || i.ware === 'plate') { if (i.ware === 'plate') PLATE.pass(s, i, seconds); continue; } const warm = Math.abs(i.c.T - ROOM) > 0.05 || i.on || s.quick < 0.5 || i.c.ml > 0.0005; if (warm) { if (i.c.org) sep.heat(s, i, seconds); air(i, seconds); look(s, i, seconds); } }
 }
 
 /* ------------------------------------------------------------------ reading */
