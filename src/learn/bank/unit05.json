@@ -2501,7 +2501,7 @@
             "answer": -0.1981,
             "calc": "-198.1/1000",
             "unit": "kJ/K",
-            "tol": 0.001,
+            "tol": 0.005,
             "hint": "Divide by 1000 so the units match $\\Delta H$.",
             "explain": "-198.1 J/K = -0.1981 kJ/K."
           },

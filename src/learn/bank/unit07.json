@@ -2246,7 +2246,7 @@
             "answer": 31.9,
             "calc": "0.200*159.6",
             "unit": "g",
-            "tol": 0.1,
+            "tol": 0.01,
             "hint": "Multiply moles by molar mass.",
             "explain": "$0.200\\text{ mol} \\times 159.6\\text{ g/mol} = 31.9\\text{ g}$."
           },
@@ -2256,7 +2256,7 @@
             "answer": 9.6,
             "calc": "0.200*159.6-22.3",
             "unit": "g",
-            "tol": 0.1,
+            "tol": 0.01,
             "hint": "The iron oxide holds the iron and the oxygen that joined it.",
             "explain": "31.9 g of oxide minus 22.3 g of iron leaves 9.6 g of oxygen."
           },
@@ -2266,7 +2266,7 @@
             "answer": 31.9,
             "calc": "31.9",
             "unit": "g",
-            "tol": 0.1,
+            "tol": 0.01,
             "hint": "Nothing enters or leaves a sealed vessel.",
             "explain": "The sealed vessel has the same mass afterwards: 31.9 g."
           }

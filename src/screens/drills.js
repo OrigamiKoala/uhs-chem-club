@@ -15,7 +15,7 @@ import { getWorld, getQuest } from '../learn/curriculum.js';
 import { isQuestComplete, isWorldComplete } from '../learn/progress.js';
 import { worldWorked, deepWorked } from '../learn/bank.js';
 import { mountWorked } from '../ui/worked-problem.js';
-import { toggleCalculator, closeCalculator } from '../ui/calculator.js';
+import { toggleCalculator, closeCalculator, CALC_ICON } from '../ui/calculator.js';
 import { soundscape } from '../audio/soundscape.js';
 import {
   RUN_LENGTH, SPRINT_SECONDS, SPRINT_LIVES, TIERS,
@@ -333,7 +333,7 @@ export function renderDrills(container, params = {}) {
               <div class="drill-source">${esc(q.worldName)} · ${renderMath(q.questTitle)}${q.beyondAp ? ' · Beyond AP' : ''}</div>
             </div>
             <div class="drill-run-keys">
-              <button type="button" class="btn-secondary quest-btn-sm m-tap" id="drill-calc-btn" title="Open scientific calculator" aria-label="Open scientific calculator">Calculator</button>
+              <button type="button" class="btn-secondary quest-btn-sm lq-practice-calc m-tap" id="drill-calc-btn" title="Open scientific calculator" aria-label="Open scientific calculator">${CALC_ICON}</button>
               <button type="button" class="btn-secondary quest-btn-sm m-tap" data-quit>${sprint ? 'End Round' : 'Leave'}</button>
             </div>
           </div>
@@ -363,7 +363,7 @@ export function renderDrills(container, params = {}) {
             <div class="drill-options" role="group" aria-label="Answers">
               ${q.options.map((o, n) => `
                 <button type="button" class="choice-option drill-opt" data-opt="${esc(o.id)}">
-                  <span class="drill-opt-key" aria-hidden="true">${n + 1}</span><span class="drill-opt-text">${renderMath(o.label)}</span>
+                  <span class="drill-opt-key" aria-hidden="true">${String.fromCharCode(65 + n)}</span><span class="drill-opt-text">${renderMath(o.label)}</span>
                 </button>`).join('')}
             </div>
 
@@ -389,9 +389,12 @@ export function renderDrills(container, params = {}) {
     keyHandler = e => {
       if (guard()) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
-      const n = Number(e.key);
-      if (n >= 1 && n <= q.options.length && run.picked === null) {
-        answer(q.options[n - 1].id);
+      const letterIdx = e.key.length === 1 ? e.key.toUpperCase().charCodeAt(0) - 65 : -1;
+      const numIdx = Number(e.key) - 1;
+      const idx = letterIdx >= 0 && letterIdx < q.options.length ? letterIdx
+        : Number.isInteger(numIdx) && numIdx >= 0 && numIdx < q.options.length ? numIdx : -1;
+      if (idx >= 0 && run.picked === null) {
+        answer(q.options[idx].id);
       } else if ((e.key === 'Enter' || e.key === ' ') && run.picked !== null) {
         e.preventDefault();
         next();

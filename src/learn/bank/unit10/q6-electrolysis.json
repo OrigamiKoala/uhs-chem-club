@@ -63,7 +63,7 @@
         "answer": 3600,
         "calc": "1.5*40*60",
         "unit": "C",
-        "tol": 1,
+        "tol": 0.01,
         "hint": "Change 40.0 minutes to seconds before you multiply by the current.",
         "explain": "1.50 A × 2400 s = 3600 C."
       },
@@ -73,7 +73,7 @@
         "answer": 0.0373,
         "calc": "3600/96485",
         "unit": "mol",
-        "tol": 0.0005,
+        "tol": 0.015,
         "hint": "Divide the charge by the charge carried by one mole of electrons.",
         "explain": "$\\frac{3600\\text{ C}}{96{,}485\\text{ C/mol}} = 0.0373\\text{ mol}$ of electrons."
       },
@@ -104,7 +104,7 @@
         "answer": 0.01866,
         "calc": "3600/96485/2",
         "unit": "mol",
-        "tol": 0.0005,
+        "tol": 0.015,
         "hint": "Share the moles of electrons between the electrons each atom needs.",
         "explain": "$\\frac{0.0373\\text{ mol of electrons}}{2} = 0.0187\\text{ mol}$ of nickel."
       },

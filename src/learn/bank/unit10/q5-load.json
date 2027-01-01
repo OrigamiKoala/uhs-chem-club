@@ -84,7 +84,7 @@
         "answer": 0.02,
         "calc": "0.010/0.50",
         "unit": "",
-        "tol": 0.001,
+        "tol": 0.01,
         "hint": "Divide 0.010 by 0.50; the metals are left out of Q.",
         "explain": "$Q = \\frac{0.010}{0.50} = 0.020$."
       },

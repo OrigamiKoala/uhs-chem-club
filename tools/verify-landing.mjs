@@ -42,7 +42,7 @@ const flat = s => s.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').replace(/\s+/
 const held = flat(html.match(/<main id="app"[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '');
 const drawn = flat((read('src/screens/landing.js').match(/container\.innerHTML = `([\s\S]*?)`;/)?.[1] ?? '').replace(/\$\{isAuthed \? `[\s\S]*?` : `([\s\S]*?)`\}/, '$1'));
 check(held && held === drawn, 'the landing page in index.html is not the one src/screens/landing.js draws for a visitor who is signed out.');
-for (const href of ['#/demo', '#/register']) check(held.includes(`href="${href}"`), `the first screen has no way to ${href}.`);
+for (const href of ['#/info', '#/register']) check(held.includes(`href="${href}"`), `the first screen has no way to ${href}.`);
 
 /* 3 */
 const first = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('sky-first'))?.[1] ?? '';

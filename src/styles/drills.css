@@ -43,7 +43,8 @@
 }
 
 .drill-notice {
-  margin: 0;
+  margin-top: 0;
+  margin-bottom: 0;
   padding: 0.65rem 0.9rem;
   border-left: 2px solid var(--accent-amber);
   background: var(--plate-100);
