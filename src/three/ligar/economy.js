@@ -55,11 +55,35 @@ export function sightLines(volumes) {
   return sees;
 }
 
+/**
+ * From where outside each working can be seen in through a portal: lines cast inward across its opening, kept as where they cross it against how steeply.
+ * `(id, d, c)`: does a line from `d` metres before the portal, `c` along it, reach the working? Past 80 m only the first two in from the daylight count.
+ */
+function inward(volumes, v, o) {
+  const by = new Map(volumes.map(q => [q.id, q])), onX = o.side === 'minX' || o.side === 'maxX', out = o.side.startsWith('min') ? 1 : -1, plane = v.rect[o.side], seen = new Map(), N = 48, steep = k => 3 * Math.sign(k) * (k / N) ** 2;   // finest straight ahead, where the looker may be far off
+  for (let k = -N; k <= N; k++) for (let j = 0; j <= 32; j++) {
+    const m = steep(k), c0 = o.lo + (o.hi - o.lo) * (0.002 + 0.996 * j / 32), dx = onX ? -out : -m, dz = onX ? -m : -out; let at = by.get(o.to), x = onX ? plane - out * 1e-4 : c0, z = onX ? c0 : plane - out * 1e-4;
+    for (let hop = 0; hop < 12 && at; hop++) {
+      if (!seen.has(at.id)) seen.set(at.id, Object.assign(new Map(), { deep: hop })); const s = seen.get(at.id), was = s.get(k); if (was) { was[0] = Math.min(was[0], c0); was[1] = Math.max(was[1], c0); } else s.set(k, [c0, c0]);
+      const q = at.rect, tx = dx > 0 ? (q.maxX - x) / dx : dx < 0 ? (q.minX - x) / dx : Infinity, tz = dz > 0 ? (q.maxZ - z) / dz : dz < 0 ? (q.minZ - z) / dz : Infinity, hitX = tx < tz, d = Math.min(tx, tz);
+      x += dx * d; z += dz * d; const side = hitX ? (dx > 0 ? 'maxX' : 'minX') : (dz > 0 ? 'maxZ' : 'minZ'), c = hitX ? z : x, next = at.openings.find(p => p.side === side && c >= p.lo && c <= p.hi);
+      at = next?.to ? by.get(next.to) : null;
+    }
+  }
+  return (id, d, c) => { const s = seen.get(id); if (!s || (d > 80 && s.deep > 1)) return false; for (const [k, [a, b]] of s) { const e = c - steep(k) * d, slack = 0.6 + d * 2 * (2 * Math.abs(k) + 1) / (N * N); if (e > a - slack && e < b + slack) return true; } return false; };
+}
+
 /** The portals: where each cutting meets its adit, and how to tell that a point stands where it can look in. A cutting's walls hold the look to `width / length` either side. */
 export function portals(volumes) {
   return volumes.filter(v => v.kind === 'cutting').flatMap(v => v.openings.filter(o => o.to).map(o => {
     const r = v.rect, onX = o.side === 'minX' || o.side === 'maxX', out = o.side.startsWith('min') ? 1 : -1, plane = r[o.side], slope = (o.hi - o.lo) / (onX ? r.maxX - r.minX : r.maxZ - r.minZ) * 1.25;
-    return { id: `by:${v.id}`, looks: p => { const d = ((onX ? p.x : p.z) - plane) * out, c = onX ? p.z : p.x; return d > -1.5 && Math.max(o.lo - c, c - o.hi, 0) < Math.max(d, 0) * slope + 1.5; } };
+    const into = inward(volumes, v, o); return { id: `by:${v.id}`, into: (id, p) => { const d = ((onX ? p.x : p.z) - plane) * out; return d < 1.5 || into(id, d, onX ? p.z : p.x); }, 
+      /** From inside, what of the quarry shows through the opening: of a square of ground `r`, whether any of it does. */
+      frames: (p, r) => {
+        const D = (plane - (onX ? p.x : p.z)) * out; if (D < 2) return true; const c = onX ? p.z : p.x, [a, b] = onX ? [r.minX, r.maxX] : [r.minZ, r.maxZ], [c0, c1] = onX ? [r.minZ, r.maxZ] : [r.minX, r.maxX], e = [(a - plane) * out, (b - plane) * out], d0 = Math.max(0, Math.min(...e)), d1 = Math.max(...e); if (d1 < 0) return false;
+        const at = (edge, d) => c + (edge - c) * (D + d) / D; return Math.min(at(o.lo - 1, d0), at(o.lo - 1, d1)) < c1 && Math.max(at(o.hi + 1, d0), at(o.hi + 1, d1)) > c0;
+      },
+      looks: p => { const d = ((onX ? p.x : p.z) - plane) * out, c = onX ? p.z : p.x; return d > -1.5 && Math.max(o.lo - c, c - o.hi, 0) < Math.max(d, 0) * slope + 1.5; } };
   }));
 }
 
@@ -220,7 +244,8 @@ export function sortOutside(world) {
     if (v && v.kind !== 'cutting' && size.x < 30 && size.z < 30) world.rooms.get(v.id).push(o); else world.outside.push(o);
   }
   // A working seen down its portal: its furniture near by, a plain copy of it from across the quarry, the rock always.
-  for (const g of [...world.rooms.values()].flat()) if (g.userData.afar || !g.userData.baked || g.userData.fitted) { const shown = g.visible; g.visible = true; comesAt(g, { at: AFAR, band: AFAR_BAND, side: g.userData.afar ? -1 : 1 }); g.visible = shown; }
+  // The assay level's laboratories are glass and small things on shelves, five of them down one drift: those come in nearer.
+  for (const [id, groups] of world.rooms) for (const g of groups) if (g.userData.afar || !g.userData.baked || g.userData.fitted) { const shown = g.visible; g.visible = true; comesAt(g, { at: world.mine.byId.get(id).hill === 'hill-c' ? 24 : AFAR, band: AFAR_BAND, side: g.userData.afar ? -1 : 1 }); g.visible = shown; }
 }
 
 /** What is drawn from `p`: by distance over a band (ring.js), and what is put away behind rock at once. */
@@ -230,12 +255,13 @@ export function showSquares(world, p) {
   world.shutIn = !out;
   const by = v ? null : world.portals.filter(q => q.looks(p));
   for (const [id, groups] of world.rooms) {
-    const on = v ? sees.has(id) : by.some(q => world.sees.get(id).has(q.id));
+    const on = v ? sees.has(id) : by.some(q => q.into(id, p));
     for (const g of groups) { if (hasRing(g)) standAt(g, p, on); else if (g.visible !== on) g.visible = on; }
   }
   if (world.showing.out !== out) { world.showing.out = out; for (const o of world.outside) o.visible = out; }
   for (const { mesh } of world.grass || []) standAt(mesh, p, out);
   for (const b of world.benchesAfar) standAt(b.o, p, out);
   for (const b of world.plates) standAt(b.o, p);
-  for (const list of [world.squares, world.stoneSquares, world.smallSquares]) for (const q of list) standSquare(q, p, out);
+  const through = v && out ? world.portals.filter(q => sees.has(q.id)) : null;
+  for (const list of [world.squares, world.stoneSquares, world.smallSquares]) for (const q of list) standSquare(q, p, out && (!through || through.some(w => w.frames(p, q.rect))));
 }

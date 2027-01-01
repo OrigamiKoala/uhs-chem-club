@@ -22,7 +22,7 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "662681:dde609a0:45cbbf9b",
+  "hash": "662681:eda2d4b6:d1315439",
   "groundHash": "23554:4547c126:370f74a9",
   "occluderTriangles": 662681,
   "coverBoxes": 15,
@@ -31,7 +31,7 @@
     "sky": 0.875,
     "bounce": 0.134
   },
-  "bytes": 611098,
+  "bytes": 611016,
   "command": "node tools/bake-lightmaps.mjs thornmere-rings",
   "probes": {
     "version": 7,
@@ -54,7 +54,7 @@
     "hMin": -1.427,
     "hMax": 2.416,
     "rays": 192,
-    "hash": "662681:dde609a0:45cbbf9b",
+    "hash": "662681:eda2d4b6:d1315439",
     "probes": {
       "traced": 179917,
       "solid": 2737,
@@ -66,6 +66,6 @@
     },
     "mean": 0.85,
     "min": 0.2,
-    "bytes": 645822
+    "bytes": 640510
   }
 }

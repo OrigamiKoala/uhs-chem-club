@@ -35,7 +35,7 @@ export const CREW = Object.freeze([
   {
     id: 'ligar-chief', name: 'Hollis Brandt', role: 'Rescue chief', model: 'fire-m138',
     bio: 'Leads the tunnel rescue while keeping crews calm as air runs low.',
-    helpsWith: ['q1-joins', 'boss-warden'],
+    helpsWith: ['q1-joins', 'q12-unlike', 'boss-warden'],
     schedule: [
       { post: 'stake-marker-1', act: 'look', for: [20, 30] },
       { post: 'broken-column-1', act: 'idle', for: [15, 25] },
@@ -50,6 +50,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q1-joins': [
           ['Once we knew which rock crumbles and which holds, my crew braced the north tunnel safely.']
+        ],
+        'q12-unlike': [
+          ['We know what was eating the filters. I sleep a bit better with the alarms on.']
         ]
       },
       afterClue: {
@@ -95,7 +98,7 @@ export const CREW = Object.freeze([
   {
     id: 'ligar-miner', name: 'Petra Vos', role: 'Shift miner', model: 'crew-f101',
     bio: 'Taps the air pipe every hour waiting for her trapped shift partners.',
-    helpsWith: ['q3-distance', 'q5-resonance'],
+    helpsWith: ['q3-distance', 'q5-resonance', 'q13-cells'],
     schedule: [
       { post: 'arch-1', act: 'idle', for: [40, 60] },
       { post: 'stack-1', act: 'idleShift', for: [15, 25] },
@@ -114,6 +117,9 @@ export const CREW = Object.freeze([
         ],
         'q5-resonance': [
           ['Every reading lines up with the air pipe logs now. My partners still tap back every hour.']
+        ],
+        'q13-cells': [
+          ['Every bar’s got a tag again, and I stamped the numbers in this time.']
         ]
       }
     },
@@ -153,7 +159,7 @@ export const CREW = Object.freeze([
   {
     id: 'ligar-surveyor', name: 'Anselm Ruiz', role: 'Surveyor', model: 'crew-m101',
     bio: 'Maps every cracked basalt column so rescue teams stay out from under slides.',
-    helpsWith: ['q2-lattice', 'q8-hybrid'],
+    helpsWith: ['q2-lattice', 'q8-hybrid', 'q14-ionic'],
     schedule: [
       { post: 'substation-1', act: 'idleShift', for: [20, 30] },
       { post: 'crusher-house-1', act: 'look', for: [15, 25] },
@@ -171,6 +177,9 @@ export const CREW = Object.freeze([
         ],
         'q8-hybrid': [
           ['Your rock check kept us from trusting weak stone in the shaft.']
+        ],
+        'q14-ionic': [
+          ['I’ve still got the pieces in a jar. Now I can write what they are on the lid.']
         ]
       }
     },
@@ -267,7 +276,7 @@ export const CREW = Object.freeze([
   {
     id: 'ligar-carter', name: 'Gus Tamm', role: 'Ore carter', model: 'hand-m112',
     bio: 'Hauls rubble nonstop because his youngest son is trapped behind the wall.',
-    helpsWith: ['q6-shape'],
+    helpsWith: ['q6-shape', 'q10-angles'],
     schedule: [
       { post: 'guard-hut-1', act: 'idle', for: [20, 30] },
       { post: 'drum-stack-1', act: 'idleShift', for: [15, 25] },
@@ -282,6 +291,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q6-shape': [
           ['Once we knew how the gas behaves, we aimed our vent fans right into the pocket. The air’s clearing now.']
+        ],
+        'q10-angles': [
+          ['The label on that drum is right now. I checked it before I lifted it.']
         ]
       }
     },
@@ -321,7 +333,7 @@ export const CREW = Object.freeze([
   {
     id: 'ligar-guard', name: 'Ivo Strand', role: 'Gate guard', model: 'watch-m171',
     bio: 'Walks the ridge bracing timbers after saboteurs bypassed his gate.',
-    helpsWith: ['q7-polarity'],
+    helpsWith: ['q7-polarity', 'q11-deficient'],
     schedule: [
       { post: 'ore-cart-1', act: 'idleShift', for: [20, 30] },
       { post: 'conveyor-1', act: 'look', for: [15, 25] },
@@ -336,6 +348,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q7-polarity': [
           ['Now that we know which gas clings to charged metal, we stopped running sparks right beside the lift line.']
+        ],
+        'q11-deficient': [
+          ['No more white stuff by my chair. I look for it every time I sit down.']
         ]
       }
     },

@@ -4,7 +4,7 @@
  * Lodestone is A SLOT CANYON CUT DOWN THROUGH BANDED IRON. The Avalon sets down in a scoured hollow on the tableland at
  * the canyon's head; a cleft opens in the hollow's west wall and the floor drops into it. From there there is one way:
  * down the canyon, run after run, bend after bend, the walls rising from 4 m at the head to over 30 m at the foot, to a
- * round pothole where the Fifth's sorting magnet, the Coil, stands. At the outside of six bends, where the water undercut
+ * round pothole where the Fifth's sorting magnet, the Coil, stands. At the outside of seven bends, where the water undercut
  * the wall beneath a hard bed, the Fifth used the hollow left behind: each ALCOVE is the room of one bench (a core
  * store, a manganese face, a seep, a drum gallery, a chimney, a magnetite pocket). `docs/plans/lodestone-world.md`
  * section 7 is the site's spec.
@@ -21,7 +21,7 @@
  *   lodestone/terrain.js      the one height field, the ground, the carved rock, the scree, the pad
  *   lodestone/skin.js, wardrobe.js, pictures.js   the photographed surfaces, and which of them everything is made of
  *   lodestone/build.js        the forge everything is built with
- *   lodestone/stations.js     the eight hosts (host-plan.js says which alcove each stands in)
+ *   lodestone/stations.js     the nine hosts (host-plan.js says which alcove each stands in)
  *   lodestone/plant.js        the lamps, the Coil's cable, what runs down the walls and hangs over the runs
  *   lodestone/works.js        the railway and its train, the headframe, the mill, the ropeway
  *   lodestone/pothole.js      the ring crane, the separators and the galleries round the Coil
@@ -44,6 +44,7 @@ import {
 import { makeCanyonPlan, POTHOLE } from './lodestone/canyon-plan.js';
 import { makeLodestoneField, buildGroundGeometry, buildRock, buildScree, buildPad } from './lodestone/terrain.js';
 import { rockProbe } from './lodestone/rock-mesh.js';
+import { labMaterials } from './labware.js';
 import { lodestoneMaterials, movingCopy } from './lodestone/wardrobe.js';
 import { fetchSkins } from './lodestone/pictures.js';
 import * as PLANT from './lodestone/plant.js';
@@ -54,7 +55,6 @@ import { kit, isLite } from './lib/lite.js';
 import { buildCamp } from './lodestone/camp.js';
 import { buildFar } from './lodestone/far.js';
 import { buildGrowth } from './lodestone/growth.js';
-import { labMaterials } from './labware.js';
 import { olympiadMaterials } from './olympiad-rooms.js';
 import { HOST_BUILDERS } from './lodestone/stations.js';
 import { FILAMENT } from './kettle/kit.js';
@@ -156,9 +156,12 @@ export class LodestoneWorld {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
-    // The sample house's and the assay alcove's glass, china and salts.
-    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.M = M;
+    // The three laboratories' glass, china and salts (`labware.js`, `olympiad-rooms.js`), and the lamp pocket's silicon: sawn, and polished.
+    this.lab = labMaterials(); this.labMore = olympiadMaterials();
+    this.lab.silicon = new THREE.MeshStandardMaterial({ color: 0x5d6168, roughness: 0.42, metalness: 0.75 });
+    this.lab.wafer = new THREE.MeshStandardMaterial({ color: 0x777d8c, roughness: 0.12, metalness: 0.9 });
+    for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.lanternMat = M.lantern;
   }
 

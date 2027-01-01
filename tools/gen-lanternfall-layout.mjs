@@ -4,7 +4,7 @@
  * `src/three/world-data/lanternfall.json`.
  *
  * Deterministic, derived from `src/three/lanternfall/glacier-plan.js` (the walk, the rooms, the height field) and
- * `src/three/lanternfall/host-plan.js`. Site ids (`site-1..10`), `questId`, `label`, `stage` and `built` are kept
+ * `src/three/lanternfall/host-plan.js`. Site ids (`site-1..12`), `questId`, `label`, `stage` and `built` are kept
  * exactly as they were (read from the file this replaces, so the generator can never rename a bench).
  *
  * Run: node tools/gen-lanternfall-layout.mjs
@@ -27,8 +27,9 @@ const priorSite = id => prior.sites.find(s => s.id === id);
 
 /* ---------------------------------------------------------------- the sites */
 
-const sites = ROOMS.map(rm => {
-  const was = priorSite(rm.site);
+const sites = ROOMS.map((rm, i) => {
+  // A room new to the world has no site yet: its bench is the next one.
+  const was = priorSite(rm.site) || { id: rm.site, questId: rm.questId, stage: i + 1, label: `Bench ${i + 1} - ${rm.title}`, built: true };
   if (!was || was.questId !== rm.questId) throw new Error(`${rm.site}: the plan names ${rm.questId}, the world had ${was?.questId}`);
   const { pos, approachPos } = sitePlacement(rm);
   return {
@@ -86,7 +87,7 @@ add('landing-pad', PAD[0], PAD[1], PAD_R + 0.6, { minTier: 'T3' });
 
 // THE AURORA MASTS on the east moraine: one over the vault (its photocell cable goes down to Bench 2), two up the crest.
 add('aurora-mast', 66.6, 7.6, 1.2, { minTier: 'T3' });
-add('aurora-mast', 61, -22, 1.2, { minTier: 'T3' });
+add('aurora-mast', 61.5, -11, 1.2, { minTier: 'T3' });
 add('aurora-mast', 61.5, -50, 1.2, { minTier: 'T3' });
 // The comms mast on the outwash plain's rise, south of the yard.
 add('comms-mast', -24, 86, 1.6, { minTier: 'T3' });

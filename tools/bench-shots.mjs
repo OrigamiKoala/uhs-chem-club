@@ -70,6 +70,8 @@ page.on('pageerror', e => console.log('  pageerror', String(e).slice(0, 200)));
 page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/Failed to load resource/.test(m.text())) console.log('  console', m.text().slice(0, 300)); });
 
 await page.goto(BASE);
+// A cold dev server takes longer than that to hand over the app's modules.
+await page.waitForFunction(() => window.__goDirect, null, { timeout: 90000 }).catch(() => {});
 await page.waitForTimeout(1500);
 await page.evaluate(async ([mode, tier]) => {
   const { session } = await import('/src/session.js');

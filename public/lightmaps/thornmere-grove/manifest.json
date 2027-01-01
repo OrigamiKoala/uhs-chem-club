@@ -22,7 +22,7 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "755480:fe542612:2a8bcebc",
+  "hash": "755480:e10f128:b5f1635a",
   "groundHash": "23224:183908e1:db969e97",
   "occluderTriangles": 755480,
   "coverBoxes": 16,
@@ -31,7 +31,7 @@
     "sky": 0.948,
     "bounce": 0.054
   },
-  "bytes": 457420,
+  "bytes": 457110,
   "command": "node tools/bake-lightmaps.mjs thornmere-grove",
   "probes": {
     "version": 7,
@@ -54,7 +54,7 @@
     "hMin": -1.261,
     "hMax": 2.769,
     "rays": 192,
-    "hash": "755480:fe542612:2a8bcebc",
+    "hash": "755480:e10f128:b5f1635a",
     "probes": {
       "traced": 182714,
       "solid": 84,
@@ -66,6 +66,6 @@
     },
     "mean": 0.968,
     "min": 0.2,
-    "bytes": 524044
+    "bytes": 518024
   }
 }

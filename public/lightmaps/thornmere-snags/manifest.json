@@ -22,7 +22,7 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "702018:a0e3ca80:4762598a",
+  "hash": "702018:b0a09596:d2c7ee28",
   "groundHash": "28804:83265f0e:fd607409",
   "occluderTriangles": 702018,
   "coverBoxes": 15,
@@ -31,7 +31,7 @@
     "sky": 0.926,
     "bounce": 0.066
   },
-  "bytes": 553840,
+  "bytes": 553878,
   "command": "node tools/bake-lightmaps.mjs thornmere-snags",
   "probes": {
     "version": 7,
@@ -54,7 +54,7 @@
     "hMin": -1.473,
     "hMax": 11.105,
     "rays": 192,
-    "hash": "702018:a0e3ca80:4762598a",
+    "hash": "702018:b0a09596:d2c7ee28",
     "probes": {
       "traced": 183733,
       "solid": 477,
@@ -66,6 +66,6 @@
     },
     "mean": 0.952,
     "min": 0.2,
-    "bytes": 558656
+    "bytes": 552146
   }
 }

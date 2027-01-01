@@ -30,7 +30,7 @@ The walk (`canyon-plan.js`): its floor, its alcoves, its edge, the benches' plac
 | Surfaces | `tools/scans/prep_lodestone_real.py`; `pictures.js`, `skin.js`, `wardrobe.js` | CC0 photographs by true size; the beds, the varnish and the dust laid over them by where they are in the world |
 | Sky, sun, air | `atmosphere.js` | One photographed sky lights everything; dust haze |
 | Kit | `build.js` | The harbour's forge (`mirrowen/forge.js`) without its snow, with riveted girders, trusses, conveyors, stairs, track |
-| Hosts | `stations.js` | The six alcoves' machinery |
+| Hosts | `stations.js` | The seven alcoves' machinery; the last, the lamp room of `q9-bands`, is furnished by `lamp-room.js` |
 | Works | `plant.js`, `works.js`, `pothole.js`, `camp.js`, `far.js`, `growth.js` | The new structures |
 
 ## Structures

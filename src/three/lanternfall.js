@@ -4,10 +4,11 @@
  * A glacier tongue ends in an ice cliff on a frozen lake under a permanent aurora. The expedition works round the lake's
  * shore and over the glacier: a walk climbs the east ablation valley between the moraine and the ice, crosses the
  * glacier above the snout, and comes down the west valley past a nunatak and an erratic to the south shore and the pad.
- * The ten benches of "Light and Electrons" are in rooms off that walk: two caves under the shore's pressure ridges on
+ * The twelve benches of "Light and Electrons" are in rooms off that walk: two caves under the shore's pressure ridges on
  * the lake ice, a vault in the moraine under an aurora mast, a meltwater cave in the glacier's margin, the drilling
  * crawler's hall, the records tent at the bottom of a crevasse and its annexe cut into the ice, a chamber in the
- * nunatak under its tower, a room under the erratic, and the observatory's dome.
+ * nunatak under its tower, a room under the erratic, the observatory's dome, and two laboratories
+ * past AP (`lanternfall/lab-rooms.js`): a vault of spectrum lamps and a store of the elements.
  *
  * Public contract (identical across all walkable Learn worlds):
  *   scene, data, colliders, terrainMesh, hasFarTerrain, lampPool, cover,
@@ -38,6 +39,7 @@ import {
   buildTerrainGeometry, buildLakeGeometry, buildCutFaces, buildShoreRidges, buildSnout, buildCrevasses, buildDrifts, buildStones, buildTower, bakeContactShade
 } from './lanternfall/ground.js';
 import { buildAuroraMast, buildCommsMast, buildLanternPost, buildCamp, buildSled, buildLandingPad } from './lanternfall/props.js';
+import { labMaterials } from './labware.js';
 import { HOST_BUILDERS } from './lanternfall/stations.js';
 import { buildWorks, tintTo, WORK_MATERIALS, MOVING_MATERIALS } from './lanternfall/works/index.js';
 import { createLanternfallEffects } from './lanternfall/effects.js';
@@ -190,6 +192,12 @@ export class LanternfallWorld {
     M.rubber = std({ color: 0xffffff });
     M.props = std({ color: 0xffffff, metalness: 0.1 });
     M.rope = std({ color: 0xb09a72, roughness: 0.95 });
+    // The two laboratories: limewashed boards, a bench top of dressed slate, squared stone, bright copper.
+    M.limed = std({ color: 0xffffff });
+    M.benchStone = std({ color: 0xffffff, roughness: 0.7 });
+    M.cutStone = std({ color: 0xffffff });
+    M.copperIn = std({ color: 0xa8603c, roughness: 0.38, metalness: 0.9 });
+    M.brassIn = std({ color: 0x9d7a3a, roughness: 0.34, metalness: 0.9 });
 
     M.frost = std({ color: 0xd7eaf2, roughness: 0.42, transparent: true, opacity: 0.42, depthWrite: false, side: both });
     M.glass = std({ color: 0xbfe0ea, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false });
@@ -222,6 +230,9 @@ export class LanternfallWorld {
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
     this.M = M;
+    // The laboratories' glass, china and metalware (`labware.js`).
+    this.lab = labMaterials();
+    for (const m of Object.values(this.lab)) this.own(m);
     this.lanternMat = M.lantern;
   }
 
@@ -252,6 +263,9 @@ export class LanternfallWorld {
     each('stack', m => wearSkin(m, 'stack', { bump: 1.5, mixing: 0 }));
     each('stackOut', m => { wearSkin(m, 'stack', { bump: 1.5, mixing: 0 }); wearSnow(m, { snow: 0.9, rime: 0.4 }); });
     each('footing', m => wearSkin(m, 'till', { bump: 0.8 }));
+    each('limed', m => tintTo(wearSkin(m, 'timber', { bump: 0.7, mixing: 0, drift: 0.2 }), 0xa39e8f));
+    each('benchStone', m => tintTo(wearSkin(m, 'bedrock', { bump: 0.25, scale: 0.8 }), 0x2f3538));
+    each('cutStone', m => tintTo(wearSkin(m, 'bedrock', { bump: 1.3, drift: 0.25 }), 0x6f6d68));
     each('steel', m => wearSkin(m, 'plate', { bump: 0.8, mixing: 0 }));
     each('darkSteel', m => wearSkin(m, 'plate', { bump: 0.8, mixing: 0 }));
     each('mastSteel', m => { wearSkin(m, 'pipe', { bump: 0.8 }); wearSnow(m, { snow: 0.7, rime: 0.8 }); });
@@ -412,7 +426,7 @@ export class LanternfallWorld {
   }
 
   /* ======================================================================
-     THE TEN HOSTS
+     THE TWELVE HOSTS
      ====================================================================== */
 
   siteFacing(site) {

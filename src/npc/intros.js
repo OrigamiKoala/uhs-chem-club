@@ -6,7 +6,8 @@
  * Each world file (`intros/<key>.js`) exports
  *   STYLE    one line on what this world's scenes are about
  *   SYMPTOM  the world's own trouble until its boss is beaten: `lamps` ('sputter' | 'dim' | null) and `props`
- *            ([{ kind, opts, effects, near? }], placed by the picker)
+ *            ([{ kind, opts, effects, near? }], placed by the picker); `keepOut`: [[minX, minZ, maxX, maxZ, foot?]],
+ *            narrow places no quest's scene may stand in (none wider than `foot`, where that is given)
  *   INTROS   questId -> its opening scene: who tells it, what happens, and what they say (`intros/scene-plan.js` has the
  *            fields and turns one into shots). The teller is the person who writes the player an email once the quest is
  *            solved (`messages/<key>.js`), and what they say it costs them is what that email settles.

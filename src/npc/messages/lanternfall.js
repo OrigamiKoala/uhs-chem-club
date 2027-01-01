@@ -163,6 +163,38 @@ export const MESSAGES = [
     signoff: 'Tavi Rourke'
   },
   {
+    id: 'unit02/q11-hydrogen',
+    questKey: 'unit02/q11-hydrogen',
+    worldId: 'unit02',
+    worldName: 'Lanternfall',
+    questTitle: 'Hydrogen\'s Levels',
+    fromId: 'lanternfall-fitter',
+    fromName: 'Bram Okoro',
+    fromRole: 'Lamp fitter',
+    subject: 'The box has a label now',
+    body: [
+      'Lithium, with only one electron left on it. I wrote that on the box and Selwyn wrote it in the book.',
+      'My sister asked what I did this week. I told her I read a lamp, and she thinks I’ve been out here too long.'
+    ],
+    signoff: 'Bram Okoro'
+  },
+  {
+    id: 'unit02/q12-exceptions',
+    questKey: 'unit02/q12-exceptions',
+    worldId: 'unit02',
+    worldName: 'Lanternfall',
+    questTitle: 'Trend Exceptions',
+    fromId: 'lanternfall-hand',
+    fromName: 'Edvin Sorell',
+    fromRole: 'Camp hand',
+    subject: 'The bottle lives in the snow now',
+    body: [
+      'Lead would rather keep two of its electrons, so the warm bottle let its chlorine go. I’d never have guessed it from the label.',
+      'Everyone’s breathing fine. I still get up at night and count them, but I did that before.'
+    ],
+    signoff: 'Edvin Sorell'
+  },
+  {
     id: 'unit02/boss-eater',
     questKey: 'unit02/boss-eater',
     worldId: 'unit02',

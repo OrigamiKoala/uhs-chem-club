@@ -4,7 +4,7 @@
  * banned stand-in for them.
  */
 
-export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'q7-isomers', 'q8-field', 'boss-coil'];
+export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'q7-isomers', 'q8-field', 'q9-bands', 'boss-coil'];
 
 export const TERMS = [
   { id: 'subshell', term: '3d subshell', gloss: 'five orbitals of equal energy that fill in the fourth row of the periodic table', quest: 'q1-dblock', stage: 1, re: /\b3d subshell\b/i },
@@ -32,7 +32,14 @@ export const TERMS = [
   { id: 'optical-isomers', term: 'optical isomers', gloss: 'mirror images that cannot be turned to fit each other', quest: 'q7-isomers', stage: 7, re: /\boptical isomers?\b/i },
   { id: 'spectrochemical-series', term: 'spectrochemical series', gloss: 'ligands listed by how far each one splits the d orbitals', quest: 'q8-field', stage: 1, re: /\bspectrochemical series\b/i },
   { id: 'eighteen-electron-rule', term: '18-electron rule', gloss: 'many metals with ligands such as $\\ce{CO}$ stop at 18 outer electrons', quest: 'q8-field', stage: 8, re: /\b18-electron rule\b/i },
-  { id: 'lanthanide-contraction', term: 'lanthanide contraction', gloss: 'the steady shrinking across the lanthanides, which leaves the metals after them small', quest: 'q8-field', stage: 9, re: /\blanthanide contraction\b/i }
+  { id: 'lanthanide-contraction', term: 'lanthanide contraction', gloss: 'the steady shrinking across the lanthanides, which leaves the metals after them small', quest: 'q8-field', stage: 9, re: /\blanthanide contraction\b/i },
+  { id: 'band', term: 'band', gloss: 'the levels of a crystal\'s many atoms, so close together that they act as one wide level', quest: 'q9-bands', stage: 1, re: /\bbands?\b/i },
+  { id: 'band-gap', term: 'band gap', gloss: 'the stretch of energy between a full band and the empty one above it', quest: 'q9-bands', stage: 2, re: /\b(band )?gaps?\b/i },
+  { id: 'semiconductor', term: 'semiconductor', gloss: 'a solid with a band gap narrow enough for heat or light to lift electrons across', quest: 'q9-bands', stage: 2, re: /\bsemiconductors?\b/i },
+  { id: 'insulator', term: 'insulator', gloss: 'a solid whose band gap is too wide for heat to lift electrons across', quest: 'q9-bands', stage: 2, re: /\binsulators?\b/i },
+  { id: 'doping', term: 'doping', gloss: 'replacing a few atoms of a semiconductor to give it spare electrons (n-type) or holes (p-type)', quest: 'q9-bands', stage: 4, re: /\bdop(ed?|ing|ant)\b|\b[np]-type\b/i },
+  { id: 'hole', term: 'hole', gloss: 'a place in a full band where an electron is missing; a neighbor can move in, so a hole carries charge', quest: 'q9-bands', stage: 4, re: /\bholes?\b/i },
+  { id: 'electronvolt', term: 'electronvolt, eV', gloss: 'the energy an electron gains across one volt: $1.602 \\times 10^{-19}$ J', quest: 'q9-bands', stage: 5, re: /\belectronvolts?\b|\beV\b/i }
 ];
 
 export const BANNED = [

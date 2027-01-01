@@ -61,7 +61,7 @@ Submissions, Inventory`; the rest are code constants. `Db.getAll` memoizes per e
 Fourteen worlds in road order (`unit01`…`unit14`): Tallow (atoms, table, mole), Lanternfall (light,
 orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kettle, Teeter, Verdigris,
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
-Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
+Lanternfall (12 + `boss-eater`), Ligar (14 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
 (9 + `boss-crucible`), Mirrowen (11 + `boss-undertow`), Kettle (14 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
@@ -1469,7 +1469,7 @@ Nine benches of nine stages, each with one prediction stage placed just before t
   the beds did not move. The ropeway's towers moved off the sample house.
 - **Traps met.** `mergeStatic` throws away every attribute but position, normal and uv, so a material that reads its own (`coat`) came out pure white in the world though every check passed: such a
   material names them in `userData.keep`. The canyon's arch is carved before the alcoves, or its foot hangs into the sample house. Brinewire's and Lodestone's new
-  rooms are drawn only from near by, so their checks hold each room to its own budget (45 draws in Lodestone, 60 in Brinewire, 130 thousand triangles), not the world's.
+  rooms are drawn only from near by, so their checks hold each room to its own budget (about 60 draws, 130 thousand triangles), not the world's.
 
 ### The equilibria benches (phase 4, 2026-12-31)
 
@@ -1506,3 +1506,22 @@ Four in Kettle, 8 stages each, optional and past AP.
 - **Cover.** 23 rooms in the mask's twenty boxes: `joined()` in `works-plan.js` makes one box of two neighbors with the same floor, roof and share of sky and a whole side between them.
 - **Moved to make room:** the lime kilns, now between the scrap yard and the landing pad (`KILNS_AT`), the firebrick and barrels, and the fans on the east wall.
 - **Budget.** The heaviest view costs 1,295k triangles of 1,300k. The next room in Kettle has to take something out of the yard first.
+
+### The structure benches (phase 5, 2027-01-01)
+
+Eight more, 65 stages, after the last bench of three worlds: Lanternfall `q11-hydrogen` and `q12-exceptions`, Ligar `q10-angles` to `q14-ionic`, Lodestone `q9-bands`.
+
+- **One kit, `form`** (`kits/form.js`), with a file of instruments for each bench (`form-hydrogen.js`, `form-exceptions.js`, `form-angles.js`, `form-deficient.js`, `form-unlike.js`,
+  `form-cells.js`, `form-ionic.js`, `form-bands.js`). `defineForm` (`form-parts.js`) is `defineInstrument` with `models`: a list of solids, each given once and shown twice. At 3D On a
+  model stands on a turned wooden base (`model-stand.js`); at 3D Off the same model is a shaded picture ray-cast on the CPU (`engine/solid-model.js`), with the same turn and the same
+  cut faces, so what is counted is the same in both games. `form-draw.js` holds the flat figures (levels, boxes, Lewis structures, bars) with nothing of three.js in it, so the story
+  pictures (`ui/story-scenes-structure.js`) can use them.
+- **Cells** (`engine/crystal-cells.js`). A cell is a list of elements on sites (corner, edge, face, middle, quarter). Its contents, its neighbor counts and its model all come from that list.
+  Nothing about a cell is typed into a stage.
+- **Numbers.** `engine/structdata-{hydrogen,exceptions,shapes,mo,cells,bands}.js` work out every answer from constants and measured values; `structdata-solids.js` holds directions in space.
+- **Rooms.** Ligar's assay level, five rooms on one drift under hill C (`ligar/lab-rooms.js`); Lanternfall's spectrum vault and element store (`lanternfall/lab-rooms.js`); Lodestone's lamp
+  room, a ninth alcove with a crystal puller and a solar panel under heat lamps (`lodestone/lamp-room.js`). The alcove was carved into the canyon's rock again with
+  `tools/scans/gen_lodestone_rock.py`, which needs Blender's `bpy`.
+  Rooms of the assay level share their walls: `columnWall`'s `hollow` cuts each wall's rock at the shared plane, so no column stands in the next room, and lays a slab behind the
+  outer walls, so no joint shows the sky. `verify:walk` holds the way in. Its lamps reach 10 to 11.5 m, since 16 may overlap. `keepOut` in `npc/intros/ligar.js` keeps opening scenes out of the drift.
+- **Budgets.** Ligar is allowed 1.1M triangles and Lodestone 700 draws (its three rooms past AP left out: each has 62 draws and 130k triangles of its own).

@@ -44,6 +44,11 @@ function texturedBox(w, sx, sy, sz, scale = 2.5) {
   return w.own(g);
 }
 
+/** Whether (within `pad`) a place along a drift stands in the doorway of a room on that side of it. */
+function inDoorway(v, axis, side, at, pad) {
+  return v.openings.some(o => { const s = SIDE[o.side]; return s.along === axis && (axis === 'x' ? s.dir[1] : s.dir[0]) === -side && at > o.lo - pad && at < o.hi + pad; });
+}
+
 /** The floor of a volume: a graded plane in the scoria the quarry's yard is. */
 function floorGeometry(plan, v) {
   const r = v.rect;
@@ -71,7 +76,8 @@ function roofSlab(w, plan, v) {
   const f = v.floor;
   const thick = 0.8;
   const slab = new THREE.Mesh(texturedBox(w, sx, thick, sz, 3.0), w.tubeMat);
-  slab.position.set(cx, plan.floorOf(v, cx, cz) + ROOF + thick / 2, cz);
+  // A drift's roof hangs a finger lower than a room's, so the two never lie in one plane where they meet.
+  slab.position.set(cx, plan.floorOf(v, cx, cz) + ROOF + thick / 2 - (v.kind === 'drift' ? 0.015 : 0), cz);
   if (f.y1 !== undefined && f.y1 !== f.y0) {
     const g = (f.y1 - f.y0) / (f.to - f.from);
     if (f.axis === 'x') slab.rotation.z = Math.atan(g); else slab.rotation.x = -Math.atan(g);
@@ -117,6 +123,8 @@ export function buildMine(w) {
 
     // THE WALLS, in section: one merged mesh of real columns per volume.
     const rb = new RockBuilder();
+    const others = plan.volumes.filter(o => o !== v && o.kind !== 'cutting');
+    const hollow = v.hill === 'hill-c' && tunnel ? (x, z) => others.some(({ rect: r }) => x > r.minX + 0.03 && x < r.maxX - 0.03 && z > r.minZ + 0.03 && z < r.maxZ - 0.03) : null;
     const lipAt = tunnel ? (x, z) => floorAt(x, z) + ROOF : (x, z) => w.surfaceHeight(x, z);
     const baseSeed = hash(v.id);
     let n = 0;
@@ -125,7 +133,7 @@ export function buildMine(w) {
         ax: seg.ax, az: seg.az, bx: seg.bx, bz: seg.bz, dirX: seg.dirX, dirZ: seg.dirZ,
         floorY: plan.floorOf(v, seg.ax, seg.az), floorAt, lipAt,
         seed: (baseSeed + n++ * 0x9e37) >>> 0, pitch: tunnel ? 0.95 : 0.9, t4: w.t4,
-        proud: PROUD, spall: !tunnel
+        proud: PROUD, spall: !tunnel, hollow
       });
     }
     // THE HEADWALL over a portal: the hill, in section, above the opening the adit leaves.
@@ -153,7 +161,7 @@ export function buildMine(w) {
   /* ---------------------------------------------------------- the furniture */
   const steel = w.darkSteelMat, pipe = w.pipeMat, timber = w.timberMat;
   const F = new Forge(forgeContext(w), 611); F.lod = 0;
-  const lampAt = (x, y, z) => sets.add(w.buildLuminaire(x, y, z, UNDERGROUND_LAMP));
+  const lampAt = (x, y, z, v) => sets.add(w.buildLuminaire(x, y, z, v?.hill === 'hill-c' ? { intensity: 16, distance: 10 } : UNDERGROUND_LAMP));
 
   for (const v of plan.volumes) {
     const r = v.rect;
@@ -176,6 +184,8 @@ export function buildMine(w) {
         // A steel set is H-section on a foot plate, haunched at the knee; a timber one is round props, wedged under a squared cap, and lagged.
         const P = (l, h, a = 0) => axis === 'x' ? [x + a, y + h, z + l] : [x + l, y + h, z + a];
         for (const side of [-1, 1]) {
+          // Where a room opens off the drift there is no leg: the doorway's own frame (below) carries the cap.
+          if (inDoorway(v, axis, side, axis === 'x' ? x : z, pitch / 2 - 0.16)) continue;
           const l = side * (half - 0.16);
           if (steelSet) { hsec(F, 'darkSteel', P(l, 0.03), P(l, ROOF - 0.32), 0.2, 0.18); F.box('steel', 0.34, 0.03, 0.34, ...P(l, 0.02)); F.beam('darkSteel', P(l, ROOF - 0.95), P(l - side * 0.5, ROOF - 0.4), 0.09, 0.09); }
           else { F.tube('timber', P(l, 0), P(l, ROOF - 0.42), 0.14, 12, 0.125); F.box('timber', 0.36, 0.06, 0.36, ...P(l, ROOF - 0.39)); for (let k = 0; k < 3; k++) F.beam('timber', P(l + side * 0.1, 0.9 + k * 1.05, -pitch / 2 + 0.16), P(l + side * 0.1, 0.94 + k * 1.05, pitch / 2 - 0.16), 0.045, 0.2); }
@@ -184,6 +194,14 @@ export function buildMine(w) {
         if (!steelSet) for (let k = 0; k < 7; k++) { const l = (k / 6 - 0.5) * (half * 2 - 0.5); F.beam('timber', P(l, ROOF - 0.085, -pitch / 2 + 0.16), P(l, ROOF - 0.085, pitch / 2 - 0.16), 0.2, 0.045); }
         // Rock bolts in the roof between the legs, with their dished plates.
         for (const k of [-0.5, 0.5]) { const [bx, by, bz] = P(k * (half - 0.3), ROOF - 0.012, axis === 'x' ? 1.2 : 1.2); F.box('galv', 0.17, 0.014, 0.17, bx, by, bz, 0, 0.3, 0); F.cyl('bare', 0.026, 0.026, 0.05, 6, bx, by - 0.03, bz); F.cyl('bare', 0.013, 0.013, 0.16, 8, bx, by - 0.09, bz); }
+      }
+
+      // A room off the drift's side: two steel legs inside its jambs and a header under the roof.
+      for (const o of v.openings) {
+        const s = SIDE[o.side]; if (s.along !== axis) continue;
+        const plane = r[o.side], Q = (a, h, back = 0.16) => (axis === 'x' ? [a, y0(0) + h, plane + s.dir[1] * back] : [plane + s.dir[0] * back, y0(0) + h, a]);
+        for (const [a, k] of [[o.lo + 0.14, 1], [o.hi - 0.14, -1]]) { hsec(F, 'darkSteel', Q(a, 0.03), Q(a, ROOF - 0.34), 0.2, 0.18); F.box('steel', 0.34, 0.03, 0.34, ...Q(a, 0.02)); F.beam('darkSteel', Q(a, ROOF - 0.95), Q(a + k * 0.5, ROOF - 0.42), 0.09, 0.09); }
+        hsec(F, 'darkSteel', Q(o.lo + 0.04, ROOF - 0.235), Q(o.hi - 0.04, ROOF - 0.235), 0.18, 0.18);
       }
 
       // The vent duct along one side of the roof, on hangers; the cable on the other.
@@ -216,7 +234,7 @@ export function buildMine(w) {
       for (let i = 0; i < lamps; i++) {
         const s = length * (i + 0.5) / lamps;
         const [x, z] = at(s);
-        lampAt(x, y0(s) + ROOF - 0.42, z);
+        lampAt(x, y0(s) + ROOF - 0.42, z, v);
       }
     }
   }

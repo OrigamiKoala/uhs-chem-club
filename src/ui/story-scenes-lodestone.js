@@ -6,6 +6,7 @@
 import { C, text, ground, win, ease } from './story-kit.js';
 import { fillLevel, shellLevels, IE, removalOrder, BANDS, COMPLEXES, photonKJ } from '../learn/engine/lodedata.js';
 import { LODESTONE_PAST_AP_2 } from './story-scenes-past-ap-2.js';
+import { LODESTONE_STRUCTURE_SCENES } from './story-scenes-structure.js';
 
 const S4 = '#c9a35a'; const D3 = '#6f8fb0';
 
@@ -382,5 +383,6 @@ export const LODESTONE_SCENES = {
   'lode-shapes': shapes,
   'lode-complex': complexScene,
   'lode-charges': charges,
-  'lode-dblock': dblock
+  'lode-dblock': dblock,
+  ...LODESTONE_STRUCTURE_SCENES
 };

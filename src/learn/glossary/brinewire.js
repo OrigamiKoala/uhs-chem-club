@@ -42,7 +42,7 @@ export const TERMS = [
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass in grams of one mole of a substance (g/mol)', quest: 'q6-electrolysis', stage: 4, recap: 'Tallow', re: /\bmolar mass(?:es)?\b/i },
   { id: 'faraday-law', term: 'Faraday\'s law', gloss: 'the mass deposited is proportional to the charge passed', quest: 'q6-electrolysis', stage: 4, re: /\bFaraday's law\b/i },
   { id: 'overpotential', term: 'overpotential', gloss: 'extra voltage a reaction needs beyond the textbook value', quest: 'q6-electrolysis', stage: 6, re: /\boverpotential\b/i },
-  { id: 'disproportionation', term: 'disproportionation', gloss: 'a reaction in which one element is both oxidized and reduced', quest: 'q7-agents', stage: 4, re: /\bdisproportionation\b/i },
+  { id: 'disproportionation', term: 'disproportionation', gloss: 'a reaction in which one element is both oxidized and reduced', quest: 'q7-agents', stage: 4, re: /\bdisproportionat\w*/i },
   { id: 'standardize', term: 'standardize', gloss: 'to measure the exact concentration of a solution against a weighed pure solid', quest: 'q7-agents', stage: 7, re: /\bstandardiz(?:e|ed|ing|ation)\b/i },
   { id: 'back-titration', term: 'back-titration', gloss: 'finding what reacted by adding too much of something and measuring what is left', quest: 'q7-agents', stage: 9, re: /\bback-titrations?\b/i },
   { id: 'current-efficiency', term: 'current efficiency', gloss: 'the share of the electrons passed that made the product you wanted', quest: 'q8-compete', stage: 5, re: /\bcurrent efficienc(?:y|ies)\b/i },

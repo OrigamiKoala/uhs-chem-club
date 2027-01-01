@@ -39,7 +39,7 @@ export function labMaterials() {
   const clear = (color, opacity, extra = {}) => std(color, 0.06, 0, { transparent: true, opacity, depthWrite: false, ...extra });
   return {
     glass: glassEdges(clear(0xe4eeec, 0.2)), amber: glassEdges(clear(0x4a2208, 0.8), { clear: 0.74, edge: 0.95 }), bottleGreen: glassEdges(clear(0x24402c, 0.7), { clear: 0.62, edge: 0.92 }),
-    water: clear(0xb9ccce, 0.32), pale: clear(0x6fb0cf, 0.6), blue: clear(0x176a9e, 0.86), deep: clear(0x0c3f78, 0.94), straw: clear(0xa9822c, 0.7),
+    water: clear(0xb9ccce, 0.32), pale: clear(0x6fb0cf, 0.6), blue: clear(0x176a9e, 0.86), deep: clear(0x0c3f78, 0.94), straw: clear(0xa9822c, 0.7), chlorine: clear(0xa3ad45, 0.34),
     china: std(0xc9c2b2, 0.26), bisque: std(0xb3a896, 0.78), paper: std(0xb9ab89, 0.94), sheet: std(0xc2bca9, 0.93), ink: std(0x2b241d, 0.9),
     cork: std(0x8a6340, 0.95), gum: std(0x6e2f22, 0.72), rubber: std(0x191817, 0.82), nickel: std(0xa6a7a5, 0.26, 0.92), brass: std(0x9d7a3a, 0.36, 0.9), iron: std(0x25231f, 0.62, 0.55),
     white: std(0xe6e2d8, 0.96), rust: std(0x7d3a22, 0.96), black: std(0x191817, 0.95), blueSalt: std(0x3b78ae, 0.7), yellow: std(0xc09a34, 0.95), green: std(0x557f58, 0.92)

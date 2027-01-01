@@ -193,6 +193,28 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Clear radio the whole way"
   },
   {
+    "id": "unit02/q11-hydrogen",
+    "questKey": "unit02/q11-hydrogen",
+    "worldId": "unit02",
+    "worldName": "Lanternfall",
+    "questTitle": "Hydrogen's Levels",
+    "fromId": "lanternfall-fitter",
+    "fromName": "Bram Okoro",
+    "fromRole": "Lamp fitter",
+    "subject": "The box has a label now"
+  },
+  {
+    "id": "unit02/q12-exceptions",
+    "questKey": "unit02/q12-exceptions",
+    "worldId": "unit02",
+    "worldName": "Lanternfall",
+    "questTitle": "Trend Exceptions",
+    "fromId": "lanternfall-hand",
+    "fromName": "Edvin Sorell",
+    "fromRole": "Camp hand",
+    "subject": "The bottle lives in the snow now"
+  },
+  {
     "id": "unit02/boss-eater",
     "questKey": "unit02/boss-eater",
     "worldId": "unit02",
@@ -301,6 +323,61 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Nkem Ade",
     "fromRole": "Field medic",
     "subject": "Fresh air is reaching them"
+  },
+  {
+    "id": "unit03/q10-angles",
+    "questKey": "unit03/q10-angles",
+    "worldId": "unit03",
+    "worldName": "Ligar",
+    "questTitle": "Odd Molecular Shapes",
+    "fromId": "ligar-carter",
+    "fromName": "Gus Tamm",
+    "fromRole": "Ore carter",
+    "subject": "I got the right drum this time"
+  },
+  {
+    "id": "unit03/q11-deficient",
+    "questKey": "unit03/q11-deficient",
+    "worldId": "unit03",
+    "worldName": "Ligar",
+    "questTitle": "Three-Center Bonds",
+    "fromId": "ligar-guard",
+    "fromName": "Ivo Strand",
+    "fromRole": "Gate guard",
+    "subject": "The floor’s clean"
+  },
+  {
+    "id": "unit03/q12-unlike",
+    "questKey": "unit03/q12-unlike",
+    "worldId": "unit03",
+    "worldName": "Ligar",
+    "questTitle": "Unlike-Atom Orbitals",
+    "fromId": "ligar-chief",
+    "fromName": "Hollis Brandt",
+    "fromRole": "Rescue chief",
+    "subject": "New filters on every line"
+  },
+  {
+    "id": "unit03/q13-cells",
+    "questKey": "unit03/q13-cells",
+    "worldId": "unit03",
+    "worldName": "Ligar",
+    "questTitle": "Metal Unit Cells",
+    "fromId": "ligar-miner",
+    "fromName": "Petra Vos",
+    "fromRole": "Shift miner",
+    "subject": "The pins are in"
+  },
+  {
+    "id": "unit03/q14-ionic",
+    "questKey": "unit03/q14-ionic",
+    "worldId": "unit03",
+    "worldName": "Ligar",
+    "questTitle": "Ionic Crystals",
+    "fromId": "ligar-surveyor",
+    "fromName": "Anselm Ruiz",
+    "fromRole": "Surveyor",
+    "subject": "I’m going to make another one"
   },
   {
     "id": "unit03/boss-warden",
@@ -1379,6 +1456,17 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Saskia Imre",
     "fromRole": "Ore tester",
     "subject": "The heavy load"
+  },
+  {
+    "id": "unit12/q9-bands",
+    "questKey": "unit12/q9-bands",
+    "worldId": "unit12",
+    "worldName": "Lodestone",
+    "questTitle": "Bands and Semiconductors",
+    "fromId": "lodestone-hauler",
+    "fromName": "Yara Solis",
+    "fromRole": "Hauler driver",
+    "subject": "I drove all the way up"
   },
   {
     "id": "unit12/boss-coil",

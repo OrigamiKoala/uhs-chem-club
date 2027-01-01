@@ -218,9 +218,9 @@
         "id": "sample-house",
         "site": "site-7",
         "rect": {
-          "minX": -18.4,
-          "maxX": -6.4,
-          "minZ": -45.2,
+          "minX": -18.5,
+          "maxX": -6.5,
+          "minZ": -48,
           "maxZ": -33
         },
         "face": [
@@ -234,10 +234,10 @@
         "id": "assay-alcove",
         "site": "site-8",
         "rect": {
-          "minX": 4.5,
-          "maxX": 16.5,
+          "minX": 3.2,
+          "maxX": 15.2,
           "minZ": -23,
-          "maxZ": -10.8
+          "maxZ": -8
         },
         "face": [
           0,
@@ -245,6 +245,22 @@
         ],
         "floor": -13.9,
         "roof": 5
+      },
+      {
+        "id": "lamp-pocket",
+        "site": "site-9",
+        "rect": {
+          "minX": 19,
+          "maxX": 32.5,
+          "minZ": -35,
+          "maxZ": -23
+        },
+        "face": [
+          -1,
+          0
+        ],
+        "floor": -13.9,
+        "roof": 5.2
       }
     ]
   },
@@ -416,14 +432,14 @@
       "questId": "q7-isomers",
       "stage": 7,
       "pos": [
-        -12.4,
+        -12.5,
         -13.9,
-        -40.7
+        -43.5
       ],
       "approachPos": [
-        -12.4,
+        -12.5,
         -12.3,
-        -36.1
+        -38.9
       ],
       "label": "Bench 7 - Isomers of Complexes",
       "structure": "sample-house",
@@ -435,19 +451,38 @@
       "questId": "q8-field",
       "stage": 8,
       "pos": [
-        10.5,
+        9.2,
         -13.9,
-        -15.3
+        -12.5
       ],
       "approachPos": [
-        10.5,
+        9.2,
         -12.3,
-        -19.9
+        -17.1
       ],
       "label": "Bench 8 - Crystal Field",
       "structure": "assay-alcove",
       "built": true,
       "alcove": "assay-alcove"
+    },
+    {
+      "id": "site-9",
+      "questId": "q9-bands",
+      "stage": 9,
+      "pos": [
+        28,
+        -13.9,
+        -29
+      ],
+      "approachPos": [
+        23.4,
+        -12.3,
+        -29
+      ],
+      "label": "Bench 9 - Bands and Semiconductors",
+      "structure": "lamp-pocket",
+      "built": true,
+      "alcove": "lamp-pocket"
     }
   ],
   "spawn": {
@@ -538,26 +573,38 @@
       },
       "site-7": {
         "pos": [
-          -12.4,
+          -12.5,
           -12.3,
-          -36.1
+          -38.9
         ],
         "lookAt": [
-          -12.4,
+          -12.5,
           -12.7,
-          -40.7
+          -43.5
         ]
       },
       "site-8": {
         "pos": [
-          10.5,
+          9.2,
           -12.3,
-          -19.9
+          -17.1
         ],
         "lookAt": [
-          10.5,
+          9.2,
           -12.7,
-          -15.3
+          -12.5
+        ]
+      },
+      "site-9": {
+        "pos": [
+          23.4,
+          -12.3,
+          -29
+        ],
+        "lookAt": [
+          28,
+          -12.7,
+          -29
         ]
       }
     }
@@ -571,7 +618,8 @@
       "site-5",
       "site-6",
       "site-7",
-      "site-8"
+      "site-8",
+      "site-9"
     ]
   }
 }

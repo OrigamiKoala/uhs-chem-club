@@ -108,6 +108,11 @@ export const UNIT_03 = {
       optional: true,
       module: () => import('../quests/unit03/q9-orbitals.js')
     },
+    { id: 'q10-angles', title: 'Odd Molecular Shapes', line: 'A solid sold as single molecules turned out to hold ions; find the shape of each one.', arena: 'bench', stageCount: 8, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit03/q10-angles.js') },
+    { id: 'q11-deficient', title: 'Three-Center Bonds', line: 'White crust grows where two gas lines leak side by side; find what joins the gases.', arena: 'bench', stageCount: 8, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit03/q11-deficient.js') },
+    { id: 'q12-unlike', title: 'Unlike-Atom Orbitals', line: 'A gas is carrying nickel away from a filter; find which end of it holds the metal.', arena: 'bench', stageCount: 8, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit03/q12-unlike.js') },
+    { id: 'q13-cells', title: 'Metal Unit Cells', line: 'The metal bars lost their labels, and only X-ray figures are left; tell the metals apart.', arena: 'bench', stageCount: 8, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit03/q13-cells.js') },
+    { id: 'q14-ionic', title: 'Ionic Crystals', line: 'A crystal that floats over a magnet arrived without a formula; read it from its cell.', arena: 'bench', stageCount: 10, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit03/q14-ionic.js') },
     {
       id: 'boss-warden',
       title: 'Basalt Warden',

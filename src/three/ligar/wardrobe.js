@@ -51,6 +51,13 @@ function make([hex, skin, metal, { uv = false, weather = {}, ...o } = {}], extra
   return m;
 }
 
+/** Grown crystals: wet-looking faces with the light going some way into them, and the lit plate that films are read on. */
+export function crystalMaterials() {
+  const grown = (color, opacity, name) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.07, metalness: 0, transparent: opacity < 1, opacity }); m.name = `lg-${name}`; m.userData.weather = { ash: 0, damp: 0, weep: 0, wet: 0 }; return m; };
+  const lightPlate = new THREE.MeshStandardMaterial({ color: 0xb9b6a8, emissive: 0xffe2b4, emissiveIntensity: 0.75, roughness: 0.6 }); lightPlate.name = 'lg-lightPlate'; lightPlate.userData.weather = { ash: 0, damp: 0, weep: 0, wet: 0 };
+  return { vitriol: grown(0x0d3f96, 0.94, 'vitriol'), alum: grown(0xd7dedb, 0.55, 'alum'), spar: grown(0xcfcabd, 0.66, 'spar'), garnet: grown(0x2c080c, 1, 'garnet'), fluor: grown(0x2c5244, 0.8, 'fluor'), smoke: grown(0x4c4036, 0.84, 'smoke'), lightPlate };
+}
+
 /** Everything but the columns, by key: the names the `forge` toolkit asks for are among them. */
 export function ligarMaterials() {
   const M = {}, std = o => new THREE.MeshStandardMaterial(o);

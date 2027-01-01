@@ -71,5 +71,13 @@ export const INTROS = {
       'That’s clean zirconium, and I’ve tested it nine times. So why does the scale say it’s heavy?',
       'They’re building a reactor tube out of this load. I won’t put my name on a number I can’t explain.'
     ]
+  },
+  'q9-bands': {
+    who: 'lodestone-hauler', when: 'Last night',
+    event: { kind: 'smash', what: 'solar' },
+    tell: [
+      'That was the panel that charged my truck. The spare’s under heat lamps in the last pocket, and it gives nothing.',
+      'It’s hot under there and the needle doesn’t move. I’ve got water to take up to the rim, and half a battery.'
+    ]
   }
 };

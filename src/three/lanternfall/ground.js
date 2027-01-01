@@ -350,7 +350,7 @@ const KEEP_OPEN = [[-54.25, 7.25, 1.5]];
 export function buildDrifts(ctx, plan) {
   const b = new Buckets(), r = rng(3391), colliders = [];
   const forms = [6, 10].map(n => { const g = pieceGeometry('boulderb'); g.deleteAttribute('uv'); return coarse(g, n); }), rock = s => forms[s > 0.3 ? 1 : 0].clone();
-  const KIND = { 'room-2': 'faceTill', 'room-3': 'snow', 'room-7': 'faceTill', 'room-8': 'snow' };
+  const KIND = { 'room-2': 'faceTill', 'room-3': 'snow', 'room-7': 'faceTill', 'room-8': 'snow', 'room-11': 'faceTill', 'room-12': 'faceTill' };
   for (const rm of plan.rooms) {
     const mat = KIND[rm.id];
     if (!mat) continue;

@@ -188,6 +188,17 @@ export const QUEST_STORY = {
     ],
     pin: "The load held hafnium: the same size as zirconium, at twice the mass."
   },
+  'unit12/q9-bands': {
+    scene: 'band-gap',
+    role: 'Station Fix',
+    mystery: "A solar panel gives nothing under six hot lamps. What does it need that the lamps do not give?",
+    beats: [
+      { to: 0.32, say: "Put more and more atoms together and their levels close up into a band. Sodium fills half of its band, so its electrons are free to move." },
+      { to: 0.64, say: "In silicon a gap lies over the full band. It is narrow, so heat lifts a few electrons across it, and silicon conducts better when it is warm." },
+      { to: 0.95, say: "Light has to cross the gap as well. Past about 1110 nm a photon carries too little energy, and a heat lamp gives mostly longer waves than that." }
+    ],
+    pin: "Most of a heat lamp's light is too long to lift an electron over silicon's gap."
+  },
   'unit12/boss-coil': {
     scene: 'lode-coil',
     role: 'Boss Payoff',
@@ -892,6 +903,61 @@ export const QUEST_STORY = {
     ],
     pin: 'Oxygen is attracted to a magnet and nitrogen is not, because $\\ce{O2}$ has two unpaired electrons.'
   },
+  'unit03/q10-angles': {
+    scene: 'hidden-ions',
+    role: 'Station Fix',
+    mystery: "A drum sold as simple molecules would not melt like them. What are the pieces in the solid?",
+    beats: [
+      { to: 0.3, say: "With nothing left on nitrogen, its two oxygens stand opposite each other. One electron narrows the angle, and a lone pair narrows it more." },
+      { to: 0.6, say: "Fluorine holds the bonding pairs far from nitrogen, where they crowd each other less. So the lone pair closes the angle further than in ammonia." },
+      { to: 0.95, say: "In the solid, one unit gives a chloride ion to the next. Four chlorines stay on one phosphorus, and the other holds six." }
+    ],
+    pin: "The solid is made of ions: one phosphorus with four chlorines, and one with six."
+  },
+  'unit03/q11-deficient': {
+    scene: 'shared-by-three',
+    role: 'Station Fix',
+    mystery: "Two gas lines leak near each other, and a white solid grows between them. What joins the two gases?",
+    beats: [
+      { to: 0.3, say: "Boron trifluoride has an empty orbital, and ammonia has a lone pair to put in it. The two gases join into one white solid." },
+      { to: 0.64, say: "Diborane has too few electrons for a pair in every link. Each bridge spreads one pair over three atoms, so a link there is half a bond." },
+      { to: 0.95, say: "Aluminum chloride is short of electrons too, but its chlorines have pairs to spare. Each bridge in the vapor is two whole bonds." }
+    ],
+    pin: "Ammonia put its lone pair in boron's empty orbital, and the two gases became a solid."
+  },
+  'unit03/q12-unlike': {
+    scene: 'whose-pair',
+    role: 'Station Fix',
+    mystery: "A gas with no color carries nickel out of an air filter. Which end of its molecule takes hold of the metal?",
+    beats: [
+      { to: 0.32, say: "Oxygen holds its electrons lower in energy than carbon does. The bonding level lies near oxygen's, so that pair spends most of its time there." },
+      { to: 0.64, say: "Count the bonding electrons, take away the antibonding ones, and halve it. Carbon monoxide gets 3, and nitric oxide gets stronger when it loses an electron." },
+      { to: 0.95, say: "The highest filled orbital of carbon monoxide is mostly carbon's, and it points outward. So carbon is the end that bonds to nickel." }
+    ],
+    pin: "Carbon monoxide took the nickel, and it held on by its carbon end."
+  },
+  'unit03/q13-cells': {
+    scene: 'cell-count',
+    role: 'Station Fix',
+    mystery: "Three metal bars lost their tags and look alike. How can X-rays tell which metal is which?",
+    beats: [
+      { to: 0.32, say: "A cell owns an eighth of each corner atom and half of each atom on a face. For copper that makes four atoms in all." },
+      { to: 0.64, say: "Copper atoms touch along the diagonal of a face, and that line is four radii long. So the edge of the cell gives the size of the atom." },
+      { to: 0.95, say: "X-rays measure the edge of a cell, and the kind of cell tells how many atoms are in it. Mass over volume is then the density." }
+    ],
+    pin: "The cell gave each bar a density, and the density gave it a name."
+  },
+  'unit03/q14-ionic': {
+    scene: 'holes-filled',
+    role: 'Station Fix',
+    mystery: "A crystal that floated over a magnet has lost its formula. Can the picture of its cell give it back?",
+    beats: [
+      { to: 0.32, say: "A small cation fits between four anions, a larger one between six, and the largest between eight. Its size against the anion's decides." },
+      { to: 0.64, say: "Count the ions in a cell by their shares, as you did the metal atoms. In table salt that gives four of each, so the formula is one to one." },
+      { to: 0.95, say: "A corner counts an eighth, a face a half, and the middle counts one. That gives one magnesium, one carbon and three nickels." }
+    ],
+    pin: "The cell held one magnesium, one carbon and three nickels: a formula with no chemistry done."
+  },
   'unit03/boss-warden': {
     scene: 'warden-cut',
     role: 'Boss Payoff',
@@ -1408,6 +1474,28 @@ export const QUEST_STORY = {
       { to: 0.9, say: 'Radial nodes are empty spheres and angular nodes are empty planes; every orbital in shell $n$ has $n - 1$ nodes in all.' }
     ],
     pin: 'Electron waves cancel to zero at nodes, leaving empty shells and planes inside orbitals.'
+  },
+  'unit02/q11-hydrogen': {
+    scene: 'one-electron',
+    role: 'Station Fix',
+    mystery: "A sealed lamp gives three lines that match no gas on the shelf. What is glowing inside it?",
+    beats: [
+      { to: 0.32, say: "Each level of an atom with one electron has an energy you can work out. The light it gives is the gap between two of them." },
+      { to: 0.64, say: "More protons hold the electron tighter, and the energy goes up as the square of their number. Nine times the energy means three protons." },
+      { to: 0.95, say: "Electrons travel as waves too. At this speed their wavelength is about the gap between atoms, so a crystal spreads them into rings." }
+    ],
+    pin: "The lamp holds lithium ions with one electron left on each."
+  },
+  'unit02/q12-exceptions': {
+    scene: 'trend-breaks',
+    role: 'Station Fix',
+    mystery: "A bottle of yellow liquid got warm, and by morning it held white powder and green gas. What fell apart?",
+    beats: [
+      { to: 0.32, say: "A 2s electron spends a little of its time close to the nucleus, inside the inner shell. So it feels more charge than a 2p electron does." },
+      { to: 0.64, say: "Oxygen's fourth 2p electron has to share a box, and the two repel. That is why oxygen gives one up more easily than nitrogen." },
+      { to: 0.95, say: "Gallium's 3d electrons shield poorly, so its outer electron is held tightly. Lead often keeps its last two electrons and stops at a charge of 2+." }
+    ],
+    pin: "Lead kept its last two electrons, so the chloride with four chlorines fell apart."
   },
   'unit02/boss-eater': {
     scene: 'eater-lens',

@@ -1,5 +1,5 @@
 /**
- * ligar/hosts.js — THE NINE MACHINES THE BENCHES ARE PART OF.
+ * ligar/hosts.js — THE NINE MACHINES THE QUARRY'S BENCHES ARE PART OF. The five laboratories of the assay level are in `lab-rooms.js`.
  *
  * Every bench in Ligar stands at something the quarry uses: a saw, a forge, a crusher, a weighbridge, a transformer, a drill, a sump, a survey mark, a
  * hoist. Each builder makes that thing out of parts (`mirrowen/forge.js`, `quicklight/parts.js`) round the bench, in the bench's own frame: the bench at
@@ -17,9 +17,11 @@ import { piece } from './dressing.js';
 const TAU = Math.PI * 2, PI = Math.PI, FLAT = [PI / 2, 0];
 const FORGE = 0xc1521c;
 const UNDERGROUND_LAMP = { intensity: 22, distance: 13 };
+/** In the assay level, where five rooms lie wall to wall, a lamp reaches across its own room and no farther. */
+export const ROOM_LAMP = { intensity: 38, distance: 11.5 };
 
 /** A bench and the thing it belongs to. `build(F, k)` draws; `k` hangs the world's own lamps and tags on the host. */
-function host(w, name, benchOf, seed, build, colliders, extra = {}) {
+export function host(w, name, benchOf, seed, build, colliders, extra = {}) {
   const g = new THREE.Group(); g.name = name;
   const bench = w.buildBench(benchOf); g.add(bench.group);
   const body = new THREE.Group(), F = new Forge(forgeContext(w), seed); body.name = `${name}-works`; F.lod = 0;
@@ -30,12 +32,12 @@ function host(w, name, benchOf, seed, build, colliders, extra = {}) {
     tag(text, W, H, p, ry = 0) { const t = placard(text, { w: W, h: H }); t.position.set(...p); t.rotation.y = ry; g.add(t); w.own(t.geometry, t.material, t.material.map); },
     add: o => { g.add(o); return o; },
     /** The four lamps of a chamber, and the one over the back of its bench. */
-    chamber() {
+    chamber(lamp = UNDERGROUND_LAMP) {
       // The roof's own support: steel straps on wall brackets, weld mesh pinned up by bolts and their plates.
       for (const z of [-2.2, 2.1, 6.4]) { hsec(F, 'darkSteel', [-5.2, 4.24, z], [5.2, 4.24, z], 0.2, 0.16); for (const s of [-1, 1]) { F.box('steel', 0.05, 0.5, 0.34, s * 5.2, 4.1, z); F.beam('darkSteel', [s * 5.18, 3.6, z], [s * 4.6, 4.14, z], 0.09, 0.09); } }
       for (let x = -5.0; x <= 5.01; x += 0.25) F.beam('galv', [x, 4.366, -2.6], [x, 4.366, 7.3], 0.007, 0.007); for (let z = -2.6; z <= 7.31; z += 0.25) F.beam('galv', [-5.0, 4.36, z], [5.0, 4.36, z], 0.007, 0.007);
       for (let x = -4.5; x <= 4.51; x += 1.5) for (let z = -1.4; z <= 7; z += 1.4) { F.box('galv', 0.18, 0.016, 0.18, x, 4.35, z, 0, 0.2, 0, 0); F.cyl('bare', 0.026, 0.026, 0.04, 6, x, 4.325, z); F.cyl('bare', 0.013, 0.013, 0.14, 8, x, 4.27, z); }
-      for (const [x, z] of [[-3.4, 0.9], [3.4, 0.9], [-3.4, 5.4], [3.4, 5.4]]) { g.add(w.buildLuminaire(x, 3.95, z, UNDERGROUND_LAMP)); } g.add(w.buildLuminaire(0, 3.7, -1.0, UNDERGROUND_LAMP));
+      for (const [x, z] of [[-3.4, 0.9], [3.4, 0.9], [-3.4, 5.4], [3.4, 5.4]]) { g.add(w.buildLuminaire(x, 3.95, z, lamp)); } g.add(w.buildLuminaire(0, 3.7, -1.0, lamp));
     },
     pile(cx, cz, r, s, mound = 0.5, count = 24, y = 0) { const rb = w.buildRubbleField({ count: w.t4 ? count : Math.ceil(count / 2), minX: cx - r, maxX: cx + r, minZ: cz - r, maxZ: cz + r, y: 0, seed: s, scale: 0.55, mound }); rb.position.y = y; rb.userData.noMerge = true; g.add(rb); }
   };
@@ -60,13 +62,13 @@ export function instrumentCase(w, group, height, kind) {
 /* ------------------------------------------------ parts of a room underground */
 
 /** A round dial: bezel, face, graduations, needle, glass rim; facing +z. */
-function dial(F, x, y, z, r, a = -0.75) {
+export function dial(F, x, y, z, r, a = -0.75) {
   F.turned(x, y, z, PI / 2, 0, 0, () => { shell(F, 'darkSteel', [[0, -0.05], [r * 1.06, -0.05], [r * 1.1, 0.0], [r * 1.1, 0.05], [r, 0.055], [r, 0.02]], 0, 0, 0, 40); F.cyl('paper', r, r, 0.012, 40, 0, 0.016, 0); F.cyl('brass', r * 0.08, r * 0.08, 0.03, 14, 0, 0.035, 0); });
   for (let i = 0; i <= 40; i++) { const t = -PI * 0.78 + i / 40 * PI * 1.56, m = i % 5 === 0, q = r * (m ? 0.82 : 0.88), l = r * (m ? 0.16 : 0.08); F.turned(x + Math.sin(t) * q, y + Math.cos(t) * q, z + 0.025, 0, 0, -t, () => F.box('void', r * (m ? 0.022 : 0.012), l, 0.004, 0, 0, 0, 0, 0, 0, 0)); }
   const t = PI * 1.04 * a; F.turned(x, y, z + 0.034, 0, 0, -t, () => { F.box('void', r * 0.03, r * 0.72, 0.006, 0, r * 0.3, 0, 0, 0, 0, 0); F.box('void', r * 0.07, r * 0.16, 0.006, 0, -r * 0.12, 0, 0, 0, 0, 0); });
 }
 /** A sheet-steel cabinet with its door seams, hinges, handle, vents and rating plate; faces +z. */
-function cabinet(F, key, x, y, z, a, h, d, { turn = 0, glass = false, vents = true } = {}) {
+export function cabinet(F, key, x, y, z, a, h, d, { turn = 0, glass = false, vents = true } = {}) {
   F.at(x, y, z, turn, () => {
     F.box('darkSteel', a - 0.04, 0.1, d - 0.06, 0, 0.05, 0); F.box(key, a, h - 0.1, d, 0, h / 2 + 0.05, 0, 0, 0, 0, 0.02); F.box(key, a - 0.07, h - 0.24, 0.025, 0, h / 2 + 0.05, d / 2 + 0.01, 0, 0, 0, 0.008); for (const s of [0.18, 0.82]) F.tube('stainless', [-a / 2 + 0.035, h * s, d / 2 + 0.03], [-a / 2 + 0.035, h * s + 0.09, d / 2 + 0.03], 0.012, 8);
     F.box('darkSteel', 0.035, 0.16, 0.02, a / 2 - 0.09, h * 0.52, d / 2 + 0.03); F.tube('stainless', [a / 2 - 0.09, h * 0.52, d / 2 + 0.05], [a / 2 - 0.09, h * 0.52 - 0.1, d / 2 + 0.05], 0.011, 6);
@@ -80,12 +82,12 @@ function tub(F, k, x, z, d = 1) {
   F.tube('timber', [x + d * 0.22, 0.4, z - 0.05], [x + d * 0.52, 1.16, z - 0.3], 0.021, 8); F.turned(x + d * 0.52, 1.15, z - 0.3, 0, 0.6 * d, 0.2, () => { F.loft('bare', [-0.32, -0.16, 0, 0.16, 0.32].map(u => { const q = 0.03 * (1 - Math.abs(u) * 2.6) + 0.006, y = -u * u * 0.7; return [[u, y - q, -q], [u, y - q, q], [u, y + q, q], [u, y + q, -q]]; }), { close: true, capA: true, capB: true }); });
 }
 /** A bank of cables on hooks and a water main along a wall, x being the wall's side. */
-function services(F, x, z0, z1, y = 3.0) {
+export function services(F, x, z0, z1, y = 3.0) {
   const s = Math.sign(x); for (let i = 0; i < 4; i++) for (let z = z0; z < z1 - 0.1; z += 1.5) F.rope('rubber', [x - s * 0.06, y - i * 0.1, z], [x - s * 0.06, y - i * 0.1, Math.min(z1, z + 1.5)], 0.05 + i * 0.012, 0.018 + (i % 2) * 0.008, 6, 6);
   for (let z = z0; z <= z1 + 0.01; z += 1.5) F.beam('galv', [x, y + 0.12, z], [x, y - 0.44, z], 0.03, 0.05); pipe(F, 'pipe', [[x - s * 0.1, y - 0.62, z0], [x - s * 0.1, y - 0.62, z1]], 0.055, { ends: true, laps: 1.5 });
 }
 /** A flat bench or rack leg set. */
-const legs = (F, key, x, z, a, d, h, t = 0.07) => { for (const p of [-1, 1]) for (const q of [-1, 1]) F.box(key, t, h, t, x + p * (a / 2 - t), h / 2, z + q * (d / 2 - t)); };
+export const legs = (F, key, x, z, a, d, h, t = 0.07) => { for (const p of [-1, 1]) for (const q of [-1, 1]) F.box(key, t, h, t, x + p * (a / 2 - t), h / 2, z + q * (d / 2 - t)); };
 
 /* ================================================================== 1. the slab-dressing yard */
 

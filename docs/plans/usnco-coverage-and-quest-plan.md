@@ -1,6 +1,6 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 to 4 and 6 and Thornmere's new sections are built; phases 5 and 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 to 6 and Thornmere's new sections are built; phase 7 is not started.
 
 **Phase 3 is built (2027-01-01):** the other nine of the first fifteen benches, nine stages each (QUI-2 `q8-steady`, MIR-1 `q8-fraction`, MIR-2 `q9-particles`, EMB-1 `q8-work`, EMB-2 `q9-lattice`, BRI-1 `q7-agents`, BRI-2 `q8-compete`, LOD-1 `q7-isomers`, LOD-2 `q8-field`), each with a room of its own, and the seven single stages for Bellows and Cinder Halo. Mirrowen `q7-separate`'s account of boiling-point elevation is corrected. With phases 4 and 6 and Thornmere's new sections the game has 127 benches and 1,491 stages. Brinewire's `q9-ladder` moved to a house by the pier, because `q7-agents` stands where it was. The briefing films were not made again.
 
@@ -11,6 +11,9 @@ Written 2026-12-23, reworked 2026-12-30. Phases 1 to 4 and 6 and Thornmere's new
 **Phase 6 is built (2027-01-01), before phases 3 and 5:** KET-4 to KET-7 are Kettle's `q13-colors`, `q14-tests`, `q15-metals` and `q16-nonmetals`, 8 stages each, with 40 olympiad practice questions. The game has 118 benches and 1,344 stages. Each bench has a photographed room of its own. Kettle's briefing film was not refilmed, by the owner's choice, so it does not show the new rooms, and it shows the lime kilns where they used to stand.
 
 **Thornmere's new sections are built (2027-01-01):** all of section 4.7, 59 stages. S3 has 78 stages, S4 76, S5 64, S6 61 and S7 68. Open questions 1 and 2 were answered as recommended: one section turns a given name into a structure, and one section moves single electrons. Each new section has its own station, a new room in its part of the swamp (`docs/plans/thornmere-map.md`), and two practice problems. The owner chose not to refilm Thornmere's briefing, so `verify:films` warns that the world has changed since it was filmed. No person has played the new stages yet.
+
+**Phase 5 is built (2027-01-01):** LAN-1 and LAN-2 are Lanternfall's `q11-hydrogen` and `q12-exceptions`, LIG-1 to LIG-5 are Ligar's `q10-angles`, `q11-deficient`, `q12-unlike`, `q13-cells` and `q14-ionic`, and LOD-3 is Lodestone's `q9-bands`: 65 stages. With every other phase built so far the game has 135 benches and 1,556 stages. The eight benches share one kit, `form`. Each has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
+
 
 **Phase 1 progress, 2026-12-31.**
 - Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.

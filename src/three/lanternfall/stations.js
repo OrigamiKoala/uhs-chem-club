@@ -1,5 +1,5 @@
 /**
- * lanternfall/stations.js — The ten hosts: the rooms round the lake and in the glacier where Lanternfall's benches are.
+ * lanternfall/stations.js — The twelve hosts: the rooms round the lake and in the glacier where Lanternfall's benches are.
  *
  * A host is the room AND the working machinery of that place AND the bench, built as ONE object, so the overlap rule
  * (which exempts a body's own parts) lets the bench stand inside its room and against its machinery. The room's walls,
@@ -26,8 +26,9 @@ import * as THREE from 'three';
 import { buildBayBench, ctxMats } from '../bench-bay.js';
 import { HOST_PLAN } from './host-plan.js';
 import { ROOMS, DOME, WALL_T, sitePlacement, doorRect, fbm2, smooth } from './glacier-plan.js';
-import { Buckets, rng, facets, linesOver, wornBox } from './kit.js';
+import { Buckets, rng, facets, linesOver, wornBox, paint } from './kit.js';
 import { pieceGeometry, pieceSize } from './pictures.js';
+import { spectrumVault, elementStore } from './lab-rooms.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** A work lamp's light as an eye that has got used to it sees it: warm, near white. */
@@ -1131,6 +1132,76 @@ function buildDome(w) {
 }
 
 /** site id -> builder(world, plan). */
+/* ======================================================================
+   11. THE SPECTRUM VAULT (site-11, q11-hydrogen — Hydrogen's Levels)
+   A vault in the east moraine: steel sets with limewashed boards between them, a boarded roof. What stands in it is `lab-rooms.js`.
+   ====================================================================== */
+
+function buildSpectrumVault(w, plan) {
+  const h = begin(w, 10, 'spectrum-vault');
+  const { F, g, k, b } = h;
+  floorSlab(b, 'timber', F);
+  for (const side of SIDES) roughWall(b, 'roomTill', F, side, { inset: (x, y, z) => 0.5 + 0.2 * fbm2(x + z, y, 19, 2), col: till });
+  // Boards laid flat from floor to cap, each a little out of true with the next; the steel sets stand before them.
+  for (const side of SIDES) {
+    const { n } = sideLine(F, side), W = F.T / 24;
+    for (let c = 0; c < 24; c++) {
+      const y = (c + 0.5) * W, sp = spans(F, side, c * W + 0.02, 0), off = 0.055 + 0.014 * fbm2(c * 1.7, side.length * 3, 23, 1);
+      lay(sp.list, () => 2.76, (s0, s1) => {
+        const s = (s0 + s1) / 2, size = s1 - s0 - 0.006, x = sp.a[0] + sp.ux * s, z = sp.a[1] + sp.uz * s;
+        b.box('limed', Math.abs(sp.ux) > 0.5 ? [size, W - 0.009, 0.035] : [0.035, W - 0.009, size], [x - n[0] * off, y, z - n[1] * off]);
+      });
+    }
+  }
+  for (let z = F.z0 + 0.1; z <= F.z1; z += 2.76) {
+    for (const s of [-1, 1]) { const x = s > 0 ? F.x1 - 0.03 : F.x0 + 0.03; b.box('darkSteel', [0.16, F.T, 0.03], [x, F.T / 2, z - 0.075]); b.box('darkSteel', [0.16, F.T, 0.03], [x, F.T / 2, z + 0.075]); b.box('darkSteel', [0.03, F.T, 0.14], [x, F.T / 2, z]); b.beam('darkSteel', [x - s * 0.06, F.T - 1.0, z], [x - s * 0.85, F.T - 0.25, z], 0.09, 0.09); }
+    const L = F.x1 - F.x0; for (const y of [F.T - 0.02, F.T - 0.24]) b.box('darkSteel', [L, 0.03, 0.18], [(F.x0 + F.x1) / 2, y, z]); b.box('darkSteel', [L, 0.2, 0.03], [(F.x0 + F.x1) / 2, F.T - 0.13, z]);
+  }
+  for (let x = F.x0 - 0.2; x < F.x1 + 0.2; x += 0.3) b.box('timber', [0.29, 0.05, F.z1 - F.z0 + 0.6], [x + 0.15, F.T + 0.03, (F.z0 + F.z1) / 2]);
+  portal(b, 'faceTill', F, plan, till, 'timber');
+  spectrumVault(w, h);
+  k.pendant(g, 0, 3.3, -0.6, F.T - 0.24);
+  k.pendant(g, -5.0, 3.0, 2.6, F.T - 0.24, { intensity: 11, distance: 12 });
+  k.pendant(g, 0, 3.3, 7.6, F.T - 0.24, { intensity: 10, distance: 13 });
+  return finish(w, h, 'spectrum-vault-shell');
+}
+
+/* ======================================================================
+   12. THE ELEMENT STORE (site-12, q12-exceptions — Trend Exceptions)
+   A cellar of coursed stone dug into the west valley side, flagstones on iron joists for its roof. What stands in it is `lab-rooms.js`.
+   ====================================================================== */
+
+function buildElementStore(w, plan) {
+  const h = begin(w, 11, 'element-store');
+  const { F, g, k, b } = h, r = rng(1207);
+  floorSlab(b, 'footing', F);
+  // Flags, worn level.
+  for (let z = F.z0 - 0.4; z < F.z1 + 0.4; z += 0.9) lay([[F.x0 - 0.4, F.x1 + 0.4]], () => 0.8 + r() * 0.8, (x0, x1) => { const v = 0.8 + r() * 0.35; b.add('cutStone', paint(wornBox(x1 - x0 - 0.01, 0.08, 0.89).translate((x0 + x1) / 2, -0.034, z + 0.45), () => [v, v, v])); }, r() * 0.7);
+  for (const side of SIDES) roughWall(b, 'roomTill', F, side, { inset: () => 0.5, col: till, step: 1.2 });
+  // Coursed stone, each block dressed a little differently; the joints go back to dark.
+  for (const side of SIDES) {
+    const { n } = sideLine(F, side), H0 = F.T / 11;
+    for (let c = 0; c < 11; c++) {
+      const y = (c + 0.5) * H0, sp = spans(F, side, c * H0 + 0.02, 0.2);
+      lay(sp.list, () => 0.62 + r() * 0.62, (s0, s1) => {
+        const s = (s0 + s1) / 2, deep = 0.34, out = 0.01 + r() * 0.035, v = 0.82 + r() * 0.36;
+        const at = [sp.a[0] + sp.ux * s - n[0] * (deep / 2 + out), y, sp.a[1] + sp.uz * s - n[1] * (deep / 2 + out)], size = Math.abs(sp.ux) > 0.5 ? [s1 - s0 - 0.014, H0 - 0.014, deep] : [deep, H0 - 0.014, s1 - s0 - 0.014];
+        b.add('cutStone', paint(wornBox(...size).translate(...at), () => [v, v, v * 0.98]));
+      }, r() * 0.5);
+    }
+  }
+  for (let z = F.z0 + 0.35; z < F.z1; z += 1.36) { const L = F.x1 - F.x0 + 0.5; for (const y of [F.T - 0.02, F.T - 0.22]) b.box('darkSteel', [L, 0.026, 0.13], [0, y, z]); b.box('darkSteel', [L, 0.19, 0.022], [0, F.T - 0.12, z]); }
+  for (let i = 0, x = F.x0 - 0.3; x < F.x1 + 0.2; i++, x += 1.1) for (let z = F.z0 - 0.33; z < F.z1 + 0.3; z += 1.36) { const v = 0.85 + r() * 0.3; b.add('cutStone', paint(wornBox(1.088, 0.1, 1.348).translate(x + 0.55, F.T + 0.05, z + 0.68), () => [v, v, v])); }
+  portal(b, 'faceTill', F, plan, till, 'darkSteel');
+  elementStore(w, h);
+  k.pendant(g, 0, 3.3, -0.6, F.T - 0.24);
+  k.pendant(g, -5.0, 3.0, 1.6, F.T - 0.24, { intensity: 11, distance: 12 });
+  k.pendant(g, 0, 3.3, 7.6, F.T - 0.24, { intensity: 10, distance: 13 });
+  stow(h, 1, 7.2, [['crate', 'lantern'], 'drum']);
+  stow(h, -1, 7.3, ['gas', 'gas', ['box', 'toolbox']]);
+  return finish(w, h, 'element-store-shell');
+}
+
 export const HOST_BUILDERS = {
   'site-1': (w, plan) => buildFlumeCave(w, plan),
   'site-2': (w, plan) => buildMastVault(w, plan),
@@ -1141,5 +1212,7 @@ export const HOST_BUILDERS = {
   'site-7': (w, plan) => buildNunatakChamber(w, plan),
   'site-8': w => buildErratic(w),
   'site-9': (w, plan) => buildHoleCave(w, plan),
-  'site-10': w => buildDome(w)
+  'site-10': w => buildDome(w),
+  'site-11': (w, plan) => buildSpectrumVault(w, plan),
+  'site-12': (w, plan) => buildElementStore(w, plan)
 };

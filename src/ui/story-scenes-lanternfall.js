@@ -12,6 +12,7 @@ import { planTrace, wavelengthRgb, planPhotocell, planAbsorb, planJump, LINES } 
 import { sampleOrbital } from '../learn/engine/orbitals.js';
 import { planPES, rackFor, groundConfig, LADDER, boxesOf, RADIUS as ATOM_RADIUS } from '../learn/engine/electrons.js';
 import { C as KIT, disc, line, legacyText as text, ground } from './story-kit.js';
+import { LANTERNFALL_STRUCTURE_SCENES } from './story-scenes-structure.js';
 const C = KIT;
 
 
@@ -531,4 +532,5 @@ export const LANTERNFALL_SCENES = {
   'rack-fill': rackFill,
   'peak-rows': peakRows,
   'radii-row': radiiRow,
+  ...LANTERNFALL_STRUCTURE_SCENES
 };

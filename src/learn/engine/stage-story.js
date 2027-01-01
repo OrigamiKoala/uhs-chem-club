@@ -128,6 +128,14 @@ export const STAGE_STORY = {
   'q8-compete': { 1: 'Find which of three metals coats the plate first, and why.' },
   'q9-ladder': { 1: 'Find why one iron pile crumbles while the pile beside it holds.' },
   'q10-meter': { 1: 'Find how much silver is in the water with only a voltmeter.' },
+  'q11-hydrogen': { 1: 'Find which ion gives the lamp its unknown lines.' },
+  'q12-exceptions': { 1: 'Find which chloride fell apart in the warm bottle.' },
+  'q10-angles': { 1: 'Find the shape of each ion in a solid sold as molecules.' },
+  'q11-deficient': { 1: 'Find what joins two gases into the white crust.' },
+  'q12-unlike': { 1: 'Find which end of the gas takes the nickel away.' },
+  'q13-cells': { 1: 'Tell the unlabeled metal bars apart from X-ray figures.' },
+  'q14-ionic': { 1: 'Read a formula from a cell that arrived without one.' },
+  'q9-bands': { 1: 'Find which light the solar panel can use.' },
 
   /* ---- Unit 11 — Quicklight (Kinetics) ---- */
   'q1-watch': { 1: 'Time two identical fuel burns to see why one finished faster.' },

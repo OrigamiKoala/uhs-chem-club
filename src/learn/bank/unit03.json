@@ -1275,6 +1275,951 @@
       ],
       "answer": "d",
       "explanation": "Both center atoms have two lone pairs. Sulfur is larger and attracts shared electrons less than oxygen, so its shared pairs sit farther out and take less room near the center."
+    },
+    {
+      "id": "q10-angles#e1",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In $\\ce{SF4}$ sulfur has four bonds and one lone pair. Why does the lone pair lie round the middle and not at an end?",
+      "options": [
+        {
+          "id": "a",
+          "label": "There the molecule has no dipole"
+        },
+        {
+          "id": "b",
+          "label": "Only the places round the middle can hold electrons"
+        },
+        {
+          "id": "c",
+          "label": "There it is farther from the sulfur atom"
+        },
+        {
+          "id": "d",
+          "label": "There it makes right angles with only two bonds and not three"
+        }
+      ],
+      "answer": "d",
+      "explanation": "At an end the pair would be $90^\\circ$ from three bonds. Round the middle it is $90^\\circ$ from two and $120^\\circ$ from the other two."
+    },
+    {
+      "id": "q10-angles#e2",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Bromine in $\\ce{BrF5}$ has five bonds and one lone pair. What shape is the molecule?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Octahedron"
+        },
+        {
+          "id": "b",
+          "label": "Square pyramid"
+        },
+        {
+          "id": "c",
+          "label": "Trigonal bipyramid"
+        },
+        {
+          "id": "d",
+          "label": "Seesaw"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Six pairs point to the corners of an octahedron. One is a lone pair, which leaves four fluorines in a square and one above it."
+    },
+    {
+      "id": "q10-angles#e3",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why are the atoms of $\\ce{N2O}$ in the order N, N, O and not N, O, N?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Nitrogen atoms always bond to each other"
+        },
+        {
+          "id": "b",
+          "label": "With oxygen in the middle it would have a formal charge of $+2$"
+        },
+        {
+          "id": "c",
+          "label": "With oxygen in the middle nitrogen would have ten electrons"
+        },
+        {
+          "id": "d",
+          "label": "Oxygen cannot form double bonds"
+        }
+      ],
+      "answer": "b",
+      "explanation": "In $\\ce{N=O=N}$ the charges are $-1$, $+2$ and $-1$. With nitrogen in the middle none is larger than 1."
+    },
+    {
+      "id": "q10-angles#e4",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Solid $\\ce{N2O5}$ holds two kinds of ion, one of them $\\ce{NO3-}$. What is the O–N–O angle in the other?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$134^\\circ$"
+        },
+        {
+          "id": "b",
+          "label": "$120^\\circ$"
+        },
+        {
+          "id": "c",
+          "label": "$180^\\circ$"
+        },
+        {
+          "id": "d",
+          "label": "$115^\\circ$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Taking $\\ce{NO3-}$ away leaves $\\ce{NO2+}$. Its nitrogen has nothing left on it, so the two oxygens are opposite."
+    },
+    {
+      "id": "q10-angles#e5",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In which molecule do the three bonds of nitrogen lie in one plane?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{N(CH3)3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{NH2OH}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{CH3NH2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{CH3CONH2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Next to the C=O of $\\ce{CH3CONH2}$, nitrogen's pair spreads over N, C and O. That needs the atoms flat. The others have no double bond beside nitrogen."
+    },
+    {
+      "id": "q10-angles#e6",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Solid $\\ce{PBr5}$ holds separate $\\ce{Br-}$ ions. What is the Br–P–Br angle in its cation?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$109.5^\\circ$"
+        },
+        {
+          "id": "b",
+          "label": "$120^\\circ$"
+        },
+        {
+          "id": "c",
+          "label": "$90^\\circ$"
+        },
+        {
+          "id": "d",
+          "label": "$180^\\circ$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Taking $\\ce{Br-}$ away leaves $\\ce{PBr4+}$, with four bonds and no lone pair: a tetrahedron. $\\ce{PCl6-}$ has no bromine twin here because six bromines crowd too much."
+    },
+    {
+      "id": "q10-angles#e7",
+      "quest": "q10-angles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The O–Cl–O angle is $117^\\circ$ in $\\ce{ClO2}$ and $110^\\circ$ in $\\ce{ClO2-}$. What does the added electron change?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The oxygens become larger"
+        },
+        {
+          "id": "b",
+          "label": "The molecule becomes linear"
+        },
+        {
+          "id": "c",
+          "label": "Chlorine gains a third bond"
+        },
+        {
+          "id": "d",
+          "label": "A single electron becomes a lone pair, which repels the bonds more"
+        }
+      ],
+      "answer": "d",
+      "explanation": "One electron on the center repels less than two. $\\ce{NO2}$ and $\\ce{NO2-}$ differ in the same way."
+    },
+    {
+      "id": "q11-deficient#e1",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these is the strongest Lewis acid?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{BF3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{BBr3}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{BCl3}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{BI3}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Iodine's 5p orbital overlaps boron's 2p worst of the four. It fills boron's empty orbital least, so that orbital is most open to a base."
+    },
+    {
+      "id": "q11-deficient#e2",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What happens to the B–F bonds when $\\ce{BF3}$ joins a molecule of pyridine?",
+      "options": [
+        {
+          "id": "a",
+          "label": "They get longer, because fluorine's pairs no longer share boron's orbital"
+        },
+        {
+          "id": "b",
+          "label": "They get shorter, because boron now has eight electrons"
+        },
+        {
+          "id": "c",
+          "label": "They stay the same, because no B–F bond breaks"
+        },
+        {
+          "id": "d",
+          "label": "They get longer, because fluorine gains a lone pair"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Pyridine's pair takes the orbital that fluorine's pairs were partly filling. The B–F bonds lose their double character."
+    },
+    {
+      "id": "q11-deficient#e3",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{B2H6}$ and $\\ce{C2H6}$ both have two atoms bonded to six hydrogens. Why are their shapes different?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{C2H6}$ has double bonds"
+        },
+        {
+          "id": "b",
+          "label": "Hydrogen is negative in both"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{B2H6}$ has two electrons fewer, too few for a pair in every link"
+        },
+        {
+          "id": "d",
+          "label": "Boron atoms are larger than carbon atoms"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Ethane has 14 valence electrons for seven bonds. Diborane has 12, so two of its hydrogens each bridge both borons with one pair."
+    },
+    {
+      "id": "q11-deficient#e4",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How many bromines of $\\ce{Al2Br6}$ are bonded to both aluminums?",
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "6"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "1"
+        }
+      ],
+      "answer": "a",
+      "explanation": "As in $\\ce{Al2Cl6}$, two bromines bridge and four are at the ends. Each aluminum then has four bonds and eight electrons."
+    },
+    {
+      "id": "q11-deficient#e5",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In $\\ce{Al2(CH3)6}$ two $\\ce{CH3}$ groups bridge the aluminums. The bridging Al–C links are $214$ pm long and the others $197$ pm. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The bridging links are double bonds"
+        },
+        {
+          "id": "b",
+          "label": "Aluminum has ten electrons in this molecule"
+        },
+        {
+          "id": "c",
+          "label": "A bridging carbon has an extra lone pair"
+        },
+        {
+          "id": "d",
+          "label": "One pair of electrons is spread over three atoms in each bridge"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Carbon in $\\ce{CH3}$ has no lone pair to give, unlike chlorine. Each bridge has one pair for two links, as in diborane, so each link is half a bond."
+    },
+    {
+      "id": "q11-deficient#e6",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The cage $\\ce{C2B4H6}$ has its six corners in an octahedron. How many isomers does it have?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The second carbon is either next to the first or straight across from it. An octahedron has no third distance."
+    },
+    {
+      "id": "q11-deficient#e7",
+      "quest": "q11-deficient",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In solid $\\ce{BeCl2}$ every beryllium touches four chlorines. Where do the two extra bonds of each beryllium come from?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Bonds between beryllium atoms"
+        },
+        {
+          "id": "b",
+          "label": "Electrons of the 1s shell"
+        },
+        {
+          "id": "c",
+          "label": "Lone pairs of beryllium"
+        },
+        {
+          "id": "d",
+          "label": "Lone pairs of chlorines that are bonded to its neighbors"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$\\ce{BeCl2}$ alone leaves beryllium with four electrons. Each chlorine bridges two berylliums with a pair for each, and the chain goes on."
+    },
+    {
+      "id": "q12-unlike#e1",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which molecule's bond gets weaker when it loses an electron?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{N2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{F2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{NO}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{O2}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The highest electrons of $\\ce{NO}$, $\\ce{O2}$ and $\\ce{F2}$ are in an antibonding level. Those of $\\ce{N2}$ are in $\\sigma_{2p}$, which is bonding."
+    },
+    {
+      "id": "q12-unlike#e2",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How many unpaired electrons has $\\ce{C2}$? It has 8 valence electrons, and $\\pi_{2p}$ lies below $\\sigma_{2p}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "4"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "1"
+        },
+        {
+          "id": "d",
+          "label": "0"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Four fill $\\sigma_{2s}$ and $\\sigma^*_{2s}$, and the other four fill both $\\pi_{2p}$ boxes. All are paired, so a magnet does not attract it."
+    },
+    {
+      "id": "q12-unlike#e3",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Where does the bonding pair of $\\ce{HF}$ mostly lie?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Half way between the two"
+        },
+        {
+          "id": "b",
+          "label": "On hydrogen, whose 1s level is higher in energy"
+        },
+        {
+          "id": "c",
+          "label": "On hydrogen, because fluorine has lone pairs"
+        },
+        {
+          "id": "d",
+          "label": "On fluorine, whose 2p level is lower in energy"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A bonding level lies closer to the lower of the two levels that make it, and its electrons spend most of their time on that atom."
+    },
+    {
+      "id": "q12-unlike#e4",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Cyanide bonds to iron through carbon and not through nitrogen. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Its highest filled orbital is mostly carbon's"
+        },
+        {
+          "id": "b",
+          "label": "The carbon end carries a positive charge"
+        },
+        {
+          "id": "c",
+          "label": "Carbon attracts electrons more than nitrogen"
+        },
+        {
+          "id": "d",
+          "label": "Nitrogen has no lone pair"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\ce{CN-}$ has the same levels as $\\ce{CO}$. The highest filled orbital points outward from carbon, and its pair makes the bond to the metal."
+    },
+    {
+      "id": "q12-unlike#e5",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{CF}$ has 11 valence electrons. What happens to its bond when it becomes $\\ce{CF+}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It stays the same: the electron was a lone pair"
+        },
+        {
+          "id": "b",
+          "label": "It gets shorter: the bond order rises from 2.5 to 3"
+        },
+        {
+          "id": "c",
+          "label": "It gets longer: the bond order falls from 3 to 2.5"
+        },
+        {
+          "id": "d",
+          "label": "It gets longer: the bond order falls from 2.5 to 2"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Eleven electrons put one in $\\pi^*_{2p}$, as in $\\ce{NO}$. That one leaves first."
+    },
+    {
+      "id": "q12-unlike#e6",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "From which level does $\\ce{O2}$ lose its first electron?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\sigma_{2p}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\sigma^*_{2s}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\pi^*_{2p}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\pi_{2p}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The highest filled level loses an electron first. In $\\ce{O2}$ that is $\\pi^*_{2p}$, which holds two."
+    },
+    {
+      "id": "q12-unlike#e7",
+      "quest": "q12-unlike",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\sigma_{2p}$ lies above $\\pi_{2p}$ in $\\ce{N2}$ and below it in $\\ce{O2}$. What is different in oxygen?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Its atoms are too far apart to form a $\\pi$ bond"
+        },
+        {
+          "id": "b",
+          "label": "Its 2p level is higher than nitrogen's"
+        },
+        {
+          "id": "c",
+          "label": "It has no 2s electrons"
+        },
+        {
+          "id": "d",
+          "label": "Its 2s and 2p levels are too far apart to mix"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Mixing of 2s and 2p pushes $\\sigma_{2p}$ up. The gap between them grows across the row, and by oxygen it is too wide."
+    },
+    {
+      "id": "q13-cells#e1",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Silver is face-centered cubic with an edge of $408.5$ pm. What is the radius of a silver atom?",
+      "options": [
+        {
+          "id": "a",
+          "label": "144 pm"
+        },
+        {
+          "id": "b",
+          "label": "177 pm"
+        },
+        {
+          "id": "c",
+          "label": "204 pm"
+        },
+        {
+          "id": "d",
+          "label": "289 pm"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The diagonal of a face is four radii: $r = \\frac{\\sqrt2 \\times 408.5}{4} = 144$ pm."
+    },
+    {
+      "id": "q13-cells#e2",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Sodium is body-centered cubic with an edge of $429$ pm. What is the radius of a sodium atom?",
+      "options": [
+        {
+          "id": "a",
+          "label": "215 pm"
+        },
+        {
+          "id": "b",
+          "label": "152 pm"
+        },
+        {
+          "id": "c",
+          "label": "186 pm"
+        },
+        {
+          "id": "d",
+          "label": "372 pm"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Here the atoms touch along the diagonal through the cube: $4r = \\sqrt3\\,a$, so $r = \\frac{\\sqrt3 \\times 429}{4} = 186$ pm."
+    },
+    {
+      "id": "q13-cells#e3",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Nickel is face-centered cubic with an edge of $352.4$ pm. What is its density? $M = 58.69\\ \\frac{\\text{g}}{\\text{mol}}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$8.91\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.23\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "c",
+          "label": "$4.45\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "d",
+          "label": "$17.8\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Four atoms weigh $3.898 \\times 10^{-22}$ g, and the cell is $4.376 \\times 10^{-23}\\ \\text{cm}^3$."
+    },
+    {
+      "id": "q13-cells#e4",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A metal of density $21.45\\ \\frac{\\text{g}}{\\text{cm}^3}$ is face-centered cubic with an edge of $392.4$ pm. Which metal is it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ag, 107.9"
+        },
+        {
+          "id": "b",
+          "label": "Pt, 195.1"
+        },
+        {
+          "id": "c",
+          "label": "Pd, 106.4"
+        },
+        {
+          "id": "d",
+          "label": "W, 183.8"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A cell weighs $21.45 \\times 6.042 \\times 10^{-23} = 1.296 \\times 10^{-21}$ g. One of its four atoms is $3.240 \\times 10^{-22}$ g, or $195\\ \\frac{\\text{g}}{\\text{mol}}$."
+    },
+    {
+      "id": "q13-cells#e5",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Heated past $912\\ ^\\circ$C, iron changes from body-centered to face-centered cubic. If its atoms keep their radius, what happens to the density?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It doubles, because the cell holds four atoms and not two"
+        },
+        {
+          "id": "b",
+          "label": "It stays the same, because the atoms are the same"
+        },
+        {
+          "id": "c",
+          "label": "It rises, because each atom now touches 12 and not 8"
+        },
+        {
+          "id": "d",
+          "label": "It falls, because the new cell has a longer edge"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Face-centered packing fills 74% of the space and body-centered 68%. The new cell is larger, but it holds twice the atoms."
+    },
+    {
+      "id": "q13-cells#e6",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "One metal stacks its layers A, B, A, B and another A, B, C, A, B, C. What do the two have in common?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Every atom touches 8 others"
+        },
+        {
+          "id": "b",
+          "label": "The third layer lies straight above the first in both"
+        },
+        {
+          "id": "c",
+          "label": "Both repeat as a cube with atoms on its faces"
+        },
+        {
+          "id": "d",
+          "label": "Every atom touches 12 others, and the same share of space is filled"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Both are close-packed: six neighbors in the layer, three above and three below. Only the place of the third layer differs."
+    },
+    {
+      "id": "q13-cells#e7",
+      "quest": "q13-cells",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Polonium is simple cubic and its atoms have a radius of $168$ pm. What is the edge of its cell?",
+      "options": [
+        {
+          "id": "a",
+          "label": "388 pm"
+        },
+        {
+          "id": "b",
+          "label": "475 pm"
+        },
+        {
+          "id": "c",
+          "label": "336 pm"
+        },
+        {
+          "id": "d",
+          "label": "168 pm"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Along the edge, two corner atoms touch. The edge is two radii."
+    },
+    {
+      "id": "q14-ionic#e1",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{MgO}$ has the $\\ce{NaCl}$ structure with an edge of $421$ pm. What is its density? $M = 40.30\\ \\frac{\\text{g}}{\\text{mol}}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3.59\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "b",
+          "label": "$1.79\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "c",
+          "label": "$0.897\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "d",
+          "label": "$7.17\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Four formula units weigh $2.677 \\times 10^{-22}$ g, in $7.462 \\times 10^{-23}\\ \\text{cm}^3$."
+    },
+    {
+      "id": "q14-ionic#e2",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "X-rays of $154$ pm give a first peak at $\\theta = 15.9^\\circ$. How far apart are the planes?",
+      "options": [
+        {
+          "id": "a",
+          "label": "160 pm"
+        },
+        {
+          "id": "b",
+          "label": "141 pm"
+        },
+        {
+          "id": "c",
+          "label": "281 pm"
+        },
+        {
+          "id": "d",
+          "label": "562 pm"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$d = \\frac{\\lambda}{2\\sin\\theta} = \\frac{154}{2 \\times 0.274} = 281$ pm."
+    },
+    {
+      "id": "q14-ionic#e3",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Planes $d$ apart reflect at $\\theta = 10.0^\\circ$ in first order. At what angle do they reflect in second order, $2\\lambda = 2d\\sin\\theta$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$20.3^\\circ$"
+        },
+        {
+          "id": "b",
+          "label": "$20.0^\\circ$"
+        },
+        {
+          "id": "c",
+          "label": "$5.0^\\circ$"
+        },
+        {
+          "id": "d",
+          "label": "$14.2^\\circ$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The sine doubles and not the angle: $2\\sin 10.0^\\circ = 0.347$, which is the sine of $20.3^\\circ$."
+    },
+    {
+      "id": "q14-ionic#e4",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A cell has rhenium at its corners and oxygen at the middle of each edge. What is the formula?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Re2O3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Re8O12}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{ReO2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{ReO3}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Eight eighths make one rhenium, and twelve quarters make three oxygens."
+    },
+    {
+      "id": "q14-ionic#e5",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Oxide ions are face-centered cubic. Mg fills an eighth of the tetrahedral holes, and Al half of the octahedral ones. What is the formula?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{MgAl4O8}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Mg2AlO4}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{MgAl2O4}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{MgAlO2}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Four oxides come with eight tetrahedral holes and four octahedral ones. That is one Mg and two Al, and the charges add to zero."
+    },
+    {
+      "id": "q14-ionic#e6",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{CaF2}$ has an edge of $546.3$ pm with calcium at the corners and faces. What is its density? $M = 78.07\\ \\frac{\\text{g}}{\\text{mol}}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.795\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "b",
+          "label": "$3.18\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "c",
+          "label": "$1.59\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "d",
+          "label": "$6.36\\ \\frac{\\text{g}}{\\text{cm}^3}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Four calciums make four formula units: $5.186 \\times 10^{-22}$ g in $1.630 \\times 10^{-22}\\ \\text{cm}^3$."
+    },
+    {
+      "id": "q14-ionic#e7",
+      "quest": "q14-ionic",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{CaO}$ has the $\\ce{NaCl}$ structure. The radii are $100$ pm for $\\ce{Ca^2+}$ and $140$ pm for $\\ce{O^2-}$. What edge do they give?",
+      "options": [
+        {
+          "id": "a",
+          "label": "480 pm"
+        },
+        {
+          "id": "b",
+          "label": "240 pm"
+        },
+        {
+          "id": "c",
+          "label": "339 pm"
+        },
+        {
+          "id": "d",
+          "label": "554 pm"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Along an edge lie half an oxide, a whole calcium and half an oxide: $2(100 + 140) = 480$ pm."
     }
   ],
   "bench": {
@@ -2111,6 +3056,571 @@
           "explanation": "$\\ce{N2}$ fills every molecular orbital with pairs. $\\ce{O2}$ and $\\ce{B2}$ each have two unpaired electrons, and $\\ce{O2-}$ has one."
         }
       ]
+    },
+    "q10-angles": {
+      "problems": [
+        {
+          "id": "q10-angles#b1",
+          "quest": "q10-angles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "The angle is $104.5^\\circ$ in $\\ce{H2O}$ and $103^\\circ$ in $\\ce{OF2}$. Why is it smaller in $\\ce{OF2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The bonds of $\\ce{OF2}$ are double bonds"
+            },
+            {
+              "id": "b",
+              "label": "Fluorine atoms are smaller than hydrogen atoms"
+            },
+            {
+              "id": "c",
+              "label": "Fluorine holds the bonding pairs farther from oxygen, where they crowd each other less"
+            },
+            {
+              "id": "d",
+              "label": "Oxygen has three lone pairs in $\\ce{OF2}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Oxygen has two lone pairs in both. Where the bonding pairs lie far out, the lone pairs can close the angle further."
+        },
+        {
+          "id": "q10-angles#b2",
+          "quest": "q10-angles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Xenon in $\\ce{XeF2}$ has two bonds and three lone pairs. What shape is the molecule?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Linear"
+            },
+            {
+              "id": "b",
+              "label": "Bent"
+            },
+            {
+              "id": "c",
+              "label": "T-shaped"
+            },
+            {
+              "id": "d",
+              "label": "Trigonal planar"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The three lone pairs take the three places round the middle, $120^\\circ$ apart. The two fluorines are left opposite each other, at $180^\\circ$."
+        }
+      ],
+      "worked": {
+        "id": "q10-angles#w",
+        "quest": "q10-angles",
+        "beyondAp": true,
+        "title": "Which atom of cyanate is in the middle",
+        "setup": "Cyanate, $\\ce{OCN-}$, has three atoms in a row with a double bond on each side of the middle one. Is the middle atom carbon or nitrogen?",
+        "steps": [
+          {
+            "say": "How many valence electrons has the ion?",
+            "kind": "number",
+            "answer": 16,
+            "unit": "",
+            "calc": "6+4+5+1",
+            "hint": "Add one for the negative charge.",
+            "explain": "$6 + 4 + 5 + 1 = 16$."
+          },
+          {
+            "say": "With carbon in the middle, $\\ce{O=C=N}$, what is the formal charge on nitrogen?",
+            "kind": "number",
+            "answer": -1,
+            "unit": "",
+            "calc": "5-4-2",
+            "hint": "Valence electrons, less those held alone, less one for each bond.",
+            "explain": "Nitrogen has two lone pairs and two bonds: $5 - 4 - 2 = -1$."
+          },
+          {
+            "say": "What is the formal charge on carbon there?",
+            "kind": "number",
+            "answer": 0,
+            "unit": "",
+            "calc": "4-0-4",
+            "hint": "Carbon has four bonds and no lone pair.",
+            "explain": "$4 - 0 - 4 = 0$. Oxygen is at $6 - 4 - 2 = 0$ as well."
+          },
+          {
+            "say": "With nitrogen in the middle, $\\ce{O=N=C}$, what is the formal charge on carbon?",
+            "kind": "number",
+            "answer": -2,
+            "unit": "",
+            "calc": "4-4-2",
+            "hint": "Now carbon is at an end, with two lone pairs.",
+            "explain": "$4 - 4 - 2 = -2$."
+          },
+          {
+            "say": "What is the formal charge on nitrogen there?",
+            "kind": "number",
+            "answer": 1,
+            "unit": "",
+            "calc": "5-0-4",
+            "hint": "Four bonds and no lone pair.",
+            "explain": "$5 - 0 - 4 = +1$. Charges of $+1$ and $-2$ are worse than one $-1$ on nitrogen."
+          }
+        ],
+        "finish": "Carbon is in the middle. The same counting puts carbon in the middle of thiocyanate and shows why an ion built the other way round is unstable."
+      }
+    },
+    "q11-deficient": {
+      "problems": [
+        {
+          "id": "q11-deficient#b1",
+          "quest": "q11-deficient",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which of these takes a lone pair from ammonia to form a new bond?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{NCl3}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{AlCl3}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{CCl4}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Cl-}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Aluminum has six electrons round it and an empty orbital. Carbon and nitrogen already have eight, and $\\ce{Cl-}$ gives pairs away."
+        },
+        {
+          "id": "q11-deficient#b2",
+          "quest": "q11-deficient",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "In $\\ce{H3N-BH3}$, where do the two electrons of the N–B bond come from?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Both from boron"
+            },
+            {
+              "id": "b",
+              "label": "Both from the hydrogens"
+            },
+            {
+              "id": "c",
+              "label": "Both from nitrogen"
+            },
+            {
+              "id": "d",
+              "label": "One from each"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Ammonia has a lone pair and $\\ce{BH3}$ has an empty orbital. Ammonia is the Lewis base here and $\\ce{BH3}$ the Lewis acid."
+        }
+      ],
+      "worked": {
+        "id": "q11-deficient#w",
+        "quest": "q11-deficient",
+        "beyondAp": true,
+        "title": "Counting the electrons of tetraborane",
+        "setup": "$\\ce{B4H10}$ has six hydrogens bonded to one boron each, one ordinary B–B bond, and four hydrogens that bridge two borons. What holds the bridges?",
+        "steps": [
+          {
+            "say": "How many valence electrons has $\\ce{B4H10}$?",
+            "kind": "number",
+            "answer": 22,
+            "unit": "",
+            "calc": "4*3+10",
+            "hint": "Three for each boron and one for each hydrogen.",
+            "explain": "$4 \\times 3 + 10 = 22$."
+          },
+          {
+            "say": "How many are in the six ordinary B–H bonds?",
+            "kind": "number",
+            "answer": 12,
+            "unit": "",
+            "calc": "6*2",
+            "hint": "Two for each bond.",
+            "explain": "$6 \\times 2 = 12$."
+          },
+          {
+            "say": "How many are left after the B–B bond as well?",
+            "kind": "number",
+            "answer": 8,
+            "unit": "",
+            "calc": "22-12-2",
+            "hint": "Take away both kinds of ordinary bond.",
+            "explain": "$22 - 12 - 2 = 8$."
+          },
+          {
+            "say": "How many electrons has each bridge?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "",
+            "calc": "8/4",
+            "hint": "Share them among four bridges.",
+            "explain": "$\\frac{8}{4} = 2$: one pair for three atoms."
+          },
+          {
+            "say": "What is the bond order of each B–H link in a bridge?",
+            "kind": "number",
+            "answer": 0.5,
+            "unit": "",
+            "calc": "1/2",
+            "hint": "One pair covers two links.",
+            "explain": "$\\frac{1}{2}$, as in diborane."
+          }
+        ],
+        "finish": "The count comes out with nothing left over, which is how the structure was first believed."
+      }
+    },
+    "q12-unlike": {
+      "problems": [
+        {
+          "id": "q12-unlike#b1",
+          "quest": "q12-unlike",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "What is the bond order of $\\ce{NO-}$? It has 12 valence electrons.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1.5"
+            },
+            {
+              "id": "b",
+              "label": "3"
+            },
+            {
+              "id": "c",
+              "label": "2"
+            },
+            {
+              "id": "d",
+              "label": "2.5"
+            }
+          ],
+          "answer": "c",
+          "explanation": "$\\ce{NO+}$ has 10 electrons and a bond order of 3. Two more go into $\\pi^*_{2p}$ and take away one: 2."
+        },
+        {
+          "id": "q12-unlike#b2",
+          "quest": "q12-unlike",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{CO}$ and $\\ce{N2}$ have the same bond order. Why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neither has any antibonding electrons"
+            },
+            {
+              "id": "b",
+              "label": "They have the same number of valence electrons, in the same levels"
+            },
+            {
+              "id": "c",
+              "label": "Carbon and oxygen attract electrons equally"
+            },
+            {
+              "id": "d",
+              "label": "They have the same mass"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Both have 10 valence electrons: 8 bonding and 2 antibonding. That gives a bond order of 3 in each."
+        }
+      ],
+      "worked": {
+        "id": "q12-unlike#w",
+        "quest": "q12-unlike",
+        "beyondAp": true,
+        "title": "A molecule of boron and oxygen",
+        "setup": "$\\ce{BO}$ is seen in hot flames. Use the order $\\sigma_{2s}$, $\\sigma^*_{2s}$, $\\pi_{2p}$, $\\sigma_{2p}$, $\\pi^*_{2p}$. What is its bond order, and does gaining an electron make the bond stronger?",
+        "steps": [
+          {
+            "say": "How many valence electrons has $\\ce{BO}$?",
+            "kind": "number",
+            "answer": 9,
+            "unit": "",
+            "calc": "3+6",
+            "hint": "Boron has three.",
+            "explain": "$3 + 6 = 9$."
+          },
+          {
+            "say": "How many of them are in bonding levels?",
+            "kind": "number",
+            "answer": 7,
+            "unit": "",
+            "calc": "2+4+1",
+            "hint": "Fill from the bottom: two, two, four, and then what is left.",
+            "explain": "$2$ in $\\sigma_{2s}$, $4$ in $\\pi_{2p}$ and $1$ in $\\sigma_{2p}$."
+          },
+          {
+            "say": "What is the bond order?",
+            "kind": "number",
+            "answer": 2.5,
+            "unit": "",
+            "calc": "(7-2)/2",
+            "hint": "Two electrons are in $\\sigma^*_{2s}$.",
+            "explain": "$\\frac{7 - 2}{2} = 2.5$."
+          },
+          {
+            "say": "How many unpaired electrons has it?",
+            "kind": "number",
+            "answer": 1,
+            "unit": "",
+            "calc": "1",
+            "hint": "Look at the last level you filled.",
+            "explain": "The one electron in $\\sigma_{2p}$, so a magnet attracts it."
+          },
+          {
+            "say": "What is the bond order of $\\ce{BO-}$?",
+            "kind": "number",
+            "answer": 3,
+            "unit": "",
+            "calc": "(8-2)/2",
+            "hint": "The new electron joins the one in $\\sigma_{2p}$.",
+            "explain": "$\\frac{8 - 2}{2} = 3$, as in $\\ce{CO}$ and $\\ce{N2}$."
+          }
+        ],
+        "finish": "The electron that joins is a bonding one, so the ion has the stronger bond. Nitric oxide is the other way round."
+      }
+    },
+    "q13-cells": {
+      "problems": [
+        {
+          "id": "q13-cells#b1",
+          "quest": "q13-cells",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Tungsten is body-centered cubic. How many atoms belong to one cell?",
+          "options": [
+            {
+              "id": "a",
+              "label": "9"
+            },
+            {
+              "id": "b",
+              "label": "2"
+            },
+            {
+              "id": "c",
+              "label": "1"
+            },
+            {
+              "id": "d",
+              "label": "4"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The eight corner pieces make one atom and the middle atom is whole."
+        },
+        {
+          "id": "q13-cells#b2",
+          "quest": "q13-cells",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Simple cubic atoms touch along the edge. What part of the cell do they fill?",
+          "options": [
+            {
+              "id": "a",
+              "label": "100%"
+            },
+            {
+              "id": "b",
+              "label": "74%"
+            },
+            {
+              "id": "c",
+              "label": "68%"
+            },
+            {
+              "id": "d",
+              "label": "52%"
+            }
+          ],
+          "answer": "d",
+          "explanation": "One ball of radius $\\frac{a}{2}$ sits in a cube of edge $a$. $\\frac{\\frac43\\pi\\left(\\frac{a}{2}\\right)^3}{a^3} = \\frac{\\pi}{6} = 0.52$."
+        }
+      ],
+      "worked": {
+        "id": "q13-cells#w",
+        "quest": "q13-cells",
+        "beyondAp": true,
+        "title": "Chromium from its cell",
+        "setup": "Chromium is body-centered cubic with an edge of $288.5$ pm. Its molar mass is $52.00\\ \\frac{\\text{g}}{\\text{mol}}$. What are its density and the radius of its atoms?",
+        "steps": [
+          {
+            "say": "How many atoms belong to the cell?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "",
+            "calc": "8/8+1",
+            "hint": "Corners count an eighth, the middle one counts whole.",
+            "explain": "$8 \\times \\frac18 + 1 = 2$."
+          },
+          {
+            "say": "What is the mass of one cell?",
+            "kind": "number",
+            "answer": 1.73e-22,
+            "unit": "g",
+            "calc": "2*52.00/6.022e23",
+            "hint": "Two atoms, each the molar mass over Avogadro's number.",
+            "explain": "$\\frac{2 \\times 52.00}{6.022 \\times 10^{23}} = 1.73 \\times 10^{-22}$ g."
+          },
+          {
+            "say": "What is the volume of one cell?",
+            "kind": "number",
+            "answer": 2.4e-23,
+            "unit": "cm^3",
+            "calc": "(288.5e-10)**3",
+            "hint": "$1\\ \\text{pm} = 10^{-10}$ cm. Cube the edge.",
+            "explain": "$(2.885 \\times 10^{-8})^3 = 2.40 \\times 10^{-23}\\ \\text{cm}^3$."
+          },
+          {
+            "say": "What is the density?",
+            "kind": "number",
+            "answer": 7.19,
+            "unit": "g/cm^3",
+            "calc": "2*52.00/6.022e23/(288.5e-10)**3",
+            "hint": "Mass over volume.",
+            "explain": "$\\frac{1.73 \\times 10^{-22}}{2.40 \\times 10^{-23}} = 7.19\\ \\frac{\\text{g}}{\\text{cm}^3}$."
+          },
+          {
+            "say": "What is the radius of a chromium atom?",
+            "kind": "number",
+            "answer": 124.9,
+            "unit": "pm",
+            "calc": "Math.sqrt(3)*288.5/4",
+            "hint": "The atoms touch along the diagonal through the cube.",
+            "explain": "$4r = \\sqrt3 \\times 288.5$, so $r = 124.9$ pm."
+          }
+        ],
+        "finish": "The edge and the kind of cell are enough for both answers. The density agrees with what a block of chromium measures on a balance."
+      }
+    },
+    "q14-ionic": {
+      "problems": [
+        {
+          "id": "q14-ionic#b1",
+          "quest": "q14-ionic",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "$\\ce{CsBr}$ crystallizes like $\\ce{CsCl}$. How many bromide ions touch each cesium ion?",
+          "options": [
+            {
+              "id": "a",
+              "label": "6"
+            },
+            {
+              "id": "b",
+              "label": "4"
+            },
+            {
+              "id": "c",
+              "label": "12"
+            },
+            {
+              "id": "d",
+              "label": "8"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Cesium sits in the middle of a cube with a bromide at each corner."
+        },
+        {
+          "id": "q14-ionic#b2",
+          "quest": "q14-ionic",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Anions X are at the corners and faces of a cube, and cations M fill every tetrahedral hole. What is the formula?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{M4X}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{M2X}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{MX2}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{MX}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The cell has four X and eight tetrahedral holes. $\\ce{Li2O}$ is built this way."
+        }
+      ],
+      "worked": {
+        "id": "q14-ionic#w",
+        "quest": "q14-ionic",
+        "beyondAp": true,
+        "title": "Cesium chloride from its edge",
+        "setup": "$\\ce{CsCl}$ has chloride at the corners of a cube and cesium in the middle, with an edge of $412.3$ pm. $M = 168.4\\ \\frac{\\text{g}}{\\text{mol}}$. What is its density, and how far apart are the two ions?",
+        "steps": [
+          {
+            "say": "How many formula units belong to the cell?",
+            "kind": "number",
+            "answer": 1,
+            "unit": "",
+            "calc": "8/8",
+            "hint": "Count the chloride ions by their shares.",
+            "explain": "$8 \\times \\frac18 = 1$ chloride, with one cesium."
+          },
+          {
+            "say": "What is the mass of one cell?",
+            "kind": "number",
+            "answer": 2.8e-22,
+            "unit": "g",
+            "calc": "168.4/6.022e23",
+            "hint": "Molar mass over Avogadro's number.",
+            "explain": "$\\frac{168.4}{6.022 \\times 10^{23}} = 2.80 \\times 10^{-22}$ g."
+          },
+          {
+            "say": "What is the volume of one cell?",
+            "kind": "number",
+            "answer": 7.01e-23,
+            "unit": "cm^3",
+            "calc": "(412.3e-10)**3",
+            "hint": "Turn the edge into centimeters and cube it.",
+            "explain": "$(4.123 \\times 10^{-8})^3 = 7.01 \\times 10^{-23}\\ \\text{cm}^3$."
+          },
+          {
+            "say": "What is the density?",
+            "kind": "number",
+            "answer": 3.99,
+            "unit": "g/cm^3",
+            "calc": "168.4/6.022e23/(412.3e-10)**3",
+            "hint": "Mass over volume.",
+            "explain": "$\\frac{2.80 \\times 10^{-22}}{7.01 \\times 10^{-23}} = 3.99\\ \\frac{\\text{g}}{\\text{cm}^3}$."
+          },
+          {
+            "say": "How far is the middle of a cesium ion from the middle of a chloride?",
+            "kind": "number",
+            "answer": 357,
+            "unit": "pm",
+            "calc": "Math.sqrt(3)*412.3/2",
+            "hint": "It is half the diagonal through the cube.",
+            "explain": "$\\frac{\\sqrt3 \\times 412.3}{2} = 357$ pm."
+          }
+        ],
+        "finish": "One formula unit to a cell, and not four as in table salt. Using four would give a density four times too large."
+      }
     },
     "boss-warden": {
       "problems": [

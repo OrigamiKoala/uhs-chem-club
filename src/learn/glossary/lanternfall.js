@@ -6,7 +6,7 @@
 
 export const QUESTS = [
   'q1-wave', 'q2-photon', 'q3-lines', 'q4-cloud', 'q5-numbers',
-  'q6-filling', 'q7-pes', 'q8-trends', 'q9-absorb', 'q10-wavefunctions', 'boss-eater'
+  'q6-filling', 'q7-pes', 'q8-trends', 'q9-absorb', 'q10-wavefunctions', 'q11-hydrogen', 'q12-exceptions', 'boss-eater'
 ];
 
 export const TERMS = [
@@ -50,7 +50,12 @@ export const TERMS = [
   { id: 'wavefunction', term: 'wavefunction ($\\psi$)', gloss: 'the wave behind an orbital, with $+$ crests and $-$ troughs', quest: 'q10-wavefunctions', stage: 2, re: /\bwavefunctions?\b/i },
   { id: 'probability-density', term: 'probability density', gloss: 'the chance of finding the electron at each point, going as $\\psi \\times \\psi$', quest: 'q10-wavefunctions', stage: 2, re: /\bprobability densit(?:y|ies)\b/i },
   { id: 'radial-node', term: 'radial node', gloss: 'a spherical shell around the nucleus where $\\psi$ crosses zero', quest: 'q10-wavefunctions', stage: 3, re: /\bradial nodes?\b/i },
-  { id: 'angular-node', term: 'angular node', gloss: 'a flat plane through the nucleus where $\\psi$ crosses zero', quest: 'q10-wavefunctions', stage: 4, re: /\bangular nodes?\b/i }
+  { id: 'angular-node', term: 'angular node', gloss: 'a flat plane through the nucleus where $\\psi$ crosses zero', quest: 'q10-wavefunctions', stage: 4, re: /\bangular nodes?\b/i },
+  { id: 'series', term: 'Paschen series', gloss: 'the lines a hydrogen atom gives when its electron falls to $n = 3$; falls to $n = 1$ make the Lyman series and falls to $n = 2$ the Balmer series', quest: 'q11-hydrogen', stage: 3, re: /\b(Lyman|Balmer|Paschen)( series)?\b/i },
+  { id: 'matter-wave', term: 'de Broglie wavelength', gloss: 'the wavelength of a moving particle: Planck\'s constant over its mass times its speed', quest: 'q11-hydrogen', stage: 6, re: /\bde Broglie\b/i },
+  { id: 'uncertainty', term: 'uncertainty principle', gloss: 'the closer a particle\'s place is fixed, the less its speed can be known', quest: 'q11-hydrogen', stage: 7, re: /\buncertainty\b/i },
+  { id: 'effective-charge', term: 'effective nuclear charge, $Z_{\\text{eff}}$', gloss: 'the charge an electron feels: the protons, less what the other electrons shield', quest: 'q12-exceptions', stage: 4, re: /Z_\{\\{1,2}text\{eff\}\}|\beffective nuclear charge\b/i },
+  { id: 'inert-pair', term: 'inert pair', gloss: 'the outer s electrons that a heavy metal such as lead or bismuth often keeps', quest: 'q12-exceptions', stage: 6, re: /\binert pair\b/i }
 ];
 
 /** Stand-in words that must not replace real terms in Lanternfall's play text. */

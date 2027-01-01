@@ -1392,6 +1392,384 @@
       ],
       "answer": "b",
       "explanation": "At $450\\text{ nm}$ the meter cannot separate the light absorbed by X from the light absorbed by Y. At $620\\text{ nm}$ all of the absorbance comes from X."
+    },
+    {
+      "id": "q11-hydrogen#e1",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A line of hydrogen that ends at $n = 2$ has a wavelength of $486$ nm. From which level did the electron fall?",
+      "options": [
+        {
+          "id": "a",
+          "label": "5"
+        },
+        {
+          "id": "b",
+          "label": "3"
+        },
+        {
+          "id": "c",
+          "label": "6"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$E = \\frac{hc}{\\lambda} = 4.09 \\times 10^{-19}$ J, which is $0.1875$ of $2.18 \\times 10^{-18}$ J. $\\frac14 - \\frac{1}{n^2} = 0.1875$ gives $n = 4$."
+    },
+    {
+      "id": "q11-hydrogen#e2",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How much energy removes the electron of a $\\ce{Li^2+}$ ion in its lowest level?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.96 \\times 10^{-17}$ J"
+        },
+        {
+          "id": "b",
+          "label": "$6.54 \\times 10^{-18}$ J"
+        },
+        {
+          "id": "c",
+          "label": "$2.42 \\times 10^{-19}$ J"
+        },
+        {
+          "id": "d",
+          "label": "$2.18 \\times 10^{-18}$ J"
+        }
+      ],
+      "answer": "a",
+      "explanation": "With one electron left, the energy goes as $Z^2$. $3^2 \\times 2.18 \\times 10^{-18} = 1.96 \\times 10^{-17}$ J."
+    },
+    {
+      "id": "q11-hydrogen#e3",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The electron of $\\ce{He+}$ falls from $n = 6$ to $n = 4$. Which fall in hydrogen gives light of the same wavelength?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$6 \\to 4$"
+        },
+        {
+          "id": "b",
+          "label": "$2 \\to 1$"
+        },
+        {
+          "id": "c",
+          "label": "$12 \\to 8$"
+        },
+        {
+          "id": "d",
+          "label": "$3 \\to 2$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Each level of the helium ion matches hydrogen's level of half the number, since $\\frac{Z^2}{n^2}$ is the same. So $6 \\to 4$ matches $3 \\to 2$."
+    },
+    {
+      "id": "q11-hydrogen#e4",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is the wavelength of an electron moving at $2.0 \\times 10^6\\ \\frac{\\text{m}}{\\text{s}}$? Its mass is $9.11 \\times 10^{-31}$ kg.",
+      "options": [
+        {
+          "id": "a",
+          "label": "364 pm"
+        },
+        {
+          "id": "b",
+          "label": "36 nm"
+        },
+        {
+          "id": "c",
+          "label": "2.7 pm"
+        },
+        {
+          "id": "d",
+          "label": "145 pm"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$\\lambda = \\frac{h}{mv} = \\frac{6.626 \\times 10^{-34}}{9.11 \\times 10^{-31} \\times 2.0 \\times 10^6} = 3.64 \\times 10^{-10}$ m."
+    },
+    {
+      "id": "q11-hydrogen#e5",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "An electron and a proton move at the same speed. Which has the longer wavelength?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The electron, because its charge is negative"
+        },
+        {
+          "id": "b",
+          "label": "The electron, because its mass is smaller"
+        },
+        {
+          "id": "c",
+          "label": "Neither, because the speeds are equal"
+        },
+        {
+          "id": "d",
+          "label": "The proton, because its mass is larger"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$\\lambda = \\frac{h}{mv}$. At one speed the wavelength depends only on the mass, and a proton has about 1800 times the electron's."
+    },
+    {
+      "id": "q11-hydrogen#e6",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "An electron's place is known to within $20$ pm. What is the least uncertainty in its speed? $\\Delta x\\,\\Delta v \\geq \\frac{h}{4\\pi m}$.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2.9 \\times 10^3\\ \\frac{\\text{m}}{\\text{s}}$"
+        },
+        {
+          "id": "b",
+          "label": "$3.6 \\times 10^7\\ \\frac{\\text{m}}{\\text{s}}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.9 \\times 10^6\\ \\frac{\\text{m}}{\\text{s}}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.2 \\times 10^6\\ \\frac{\\text{m}}{\\text{s}}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$\\frac{h}{4\\pi m} = 5.79 \\times 10^{-5}\\ \\frac{\\text{m}^2}{\\text{s}}$. Dividing by $2.0 \\times 10^{-11}$ m gives $2.9 \\times 10^6\\ \\frac{\\text{m}}{\\text{s}}$."
+    },
+    {
+      "id": "q11-hydrogen#e7",
+      "quest": "q11-hydrogen",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$E_n = -2.18 \\times 10^{-18}\\frac{Z^2}{n^2}$ J fits $\\ce{H}$, $\\ce{He+}$ and $\\ce{Li^2+}$ but not $\\ce{He}$. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{He}$ has no levels above $n = 1$"
+        },
+        {
+          "id": "b",
+          "label": "The nucleus of $\\ce{He}$ has neutrons"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{He}$ has no charge"
+        },
+        {
+          "id": "d",
+          "label": "The two electrons of $\\ce{He}$ repel each other"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The formula counts only the attraction between one electron and the nucleus. A second electron adds a repulsion that it leaves out."
+    },
+    {
+      "id": "q12-exceptions#e1",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which list runs from the largest ion to the smallest?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Na+}$, $\\ce{F-}$, $\\ce{O^2-}$, $\\ce{N^3-}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{N^3-}$, $\\ce{O^2-}$, $\\ce{F-}$, $\\ce{Na+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{F-}$, $\\ce{O^2-}$, $\\ce{N^3-}$, $\\ce{Na+}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{O^2-}$, $\\ce{N^3-}$, $\\ce{F-}$, $\\ce{Na+}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "All four have ten electrons. Nitrogen has the fewest protons to hold them and sodium the most, so the ions shrink in that order."
+    },
+    {
+      "id": "q12-exceptions#e2",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these atoms releases the least energy when it gains an electron?",
+      "options": [
+        {
+          "id": "a",
+          "label": "O"
+        },
+        {
+          "id": "b",
+          "label": "F"
+        },
+        {
+          "id": "c",
+          "label": "N"
+        },
+        {
+          "id": "d",
+          "label": "C"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Nitrogen has one electron in each 2p box, so a newcomer has to share. Carbon still has an empty box, and oxygen and fluorine have more protons pulling."
+    },
+    {
+      "id": "q12-exceptions#e3",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Hafnium lies under zirconium and has 32 more electrons, yet the two atoms are almost the same size. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Hafnium's 32 added protons are shielded completely"
+        },
+        {
+          "id": "b",
+          "label": "Hafnium's outer electrons are in 4f"
+        },
+        {
+          "id": "c",
+          "label": "Hafnium has one shell fewer than zirconium"
+        },
+        {
+          "id": "d",
+          "label": "Hafnium's 4f electrons shield its outer electrons poorly"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Fourteen of the added electrons are in 4f, which shields poorly. The outer electrons feel more charge and are drawn in, as gallium's are after 3d fills."
+    },
+    {
+      "id": "q12-exceptions#e4",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How many peaks has the curve of distance from the nucleus for a 3s electron?",
+      "options": [
+        {
+          "id": "a",
+          "label": "3"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2"
+        },
+        {
+          "id": "d",
+          "label": "4"
+        }
+      ],
+      "answer": "a",
+      "explanation": "A 3s orbital has two radial nodes, and they separate three peaks. The two inner peaks are why a 3s electron is held more tightly than a 3p."
+    },
+    {
+      "id": "q12-exceptions#e5",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which arrangement is a magnesium atom in an excited state?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$[\\ce{Ne}]\\,3s^2$"
+        },
+        {
+          "id": "b",
+          "label": "$[\\ce{Ne}]\\,3s^1\\,3p^1$"
+        },
+        {
+          "id": "c",
+          "label": "$[\\ce{Ne}]\\,3s^1$"
+        },
+        {
+          "id": "d",
+          "label": "$[\\ce{Ne}]\\,3s^2\\,3p^1$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The atom must keep its 12 electrons, with one of them higher than it need be. The others are the lowest state, $\\ce{Mg+}$ and an aluminum atom."
+    },
+    {
+      "id": "q12-exceptions#e6",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{PbO2}$ takes electrons from other substances easily, and $\\ce{SnO2}$ does not. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lead's 6p electrons are held more tightly than tin's"
+        },
+        {
+          "id": "b",
+          "label": "Tin has no electrons in d orbitals"
+        },
+        {
+          "id": "c",
+          "label": "Lead returns to $\\ce{Pb^2+}$, which has its 6s pair back"
+        },
+        {
+          "id": "d",
+          "label": "Lead has more oxygen atoms round it"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The heavier the element in the group, the more it costs to remove the last two s electrons. Lead at $4+$ gains two and fills 6s again."
+    },
+    {
+      "id": "q12-exceptions#e7",
+      "quest": "q12-exceptions",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Potassium's last electron goes into 4s and not 3d. Why?",
+      "options": [
+        {
+          "id": "a",
+          "label": "A 4s orbital is smaller than a 3d orbital"
+        },
+        {
+          "id": "b",
+          "label": "The 3d subshell is already full"
+        },
+        {
+          "id": "c",
+          "label": "A 3d electron cannot be held by a nucleus"
+        },
+        {
+          "id": "d",
+          "label": "A 4s electron comes closer to the nucleus and feels more charge there"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The 4s curve has small peaks inside the inner shells. A 3d electron stays outside them, so it is shielded better and lies higher in energy in potassium."
     }
   ],
   "bench": {
@@ -2474,6 +2852,232 @@
           "explanation": "Squaring the wavefunction gives the probability density of finding the electron at each point in space."
         }
       ]
+    },
+    "q11-hydrogen": {
+      "problems": [
+        {
+          "id": "q11-hydrogen#b1",
+          "quest": "q11-hydrogen",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "How much energy lifts hydrogen's electron from $n = 2$ to $n = 4$? $E_n = -\\frac{2.18 \\times 10^{-18}}{n^2}$ J.",
+          "options": [
+            {
+              "id": "a",
+              "label": "$1.36 \\times 10^{-19}$ J"
+            },
+            {
+              "id": "b",
+              "label": "$4.09 \\times 10^{-19}$ J"
+            },
+            {
+              "id": "c",
+              "label": "$5.45 \\times 10^{-19}$ J"
+            },
+            {
+              "id": "d",
+              "label": "$6.81 \\times 10^{-19}$ J"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The levels are at $-5.45 \\times 10^{-19}$ J and $-1.36 \\times 10^{-19}$ J. The electron needs the gap between them, not either level alone."
+        },
+        {
+          "id": "q11-hydrogen#b2",
+          "quest": "q11-hydrogen",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which fall of hydrogen's electron gives the shortest wavelength?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$7 \\to 4$"
+            },
+            {
+              "id": "b",
+              "label": "$5 \\to 3$"
+            },
+            {
+              "id": "c",
+              "label": "$2 \\to 1$"
+            },
+            {
+              "id": "d",
+              "label": "$6 \\to 2$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The gap between levels 1 and 2 is three quarters of all the energy needed to free the electron. No fall that ends at $n = 2$ or above reaches one quarter."
+        }
+      ],
+      "worked": {
+        "id": "q11-hydrogen#w",
+        "quest": "q11-hydrogen",
+        "beyondAp": true,
+        "title": "An ion from the end of its lines",
+        "setup": "A lamp holds ions of one element, each with one electron. The shortest wavelength they can give, as a free electron falls to $n = 1$, is $5.70$ nm. Which ion is it?",
+        "steps": [
+          {
+            "say": "What energy does a photon of $5.70$ nm carry?",
+            "kind": "number",
+            "answer": 3.49e-17,
+            "unit": "J",
+            "calc": "6.626e-34*2.998e8/5.70e-9",
+            "hint": "Use $E = \\frac{hc}{\\lambda}$ with the wavelength in meters.",
+            "explain": "$\\frac{6.626 \\times 10^{-34} \\times 2.998 \\times 10^8}{5.70 \\times 10^{-9}} = 3.49 \\times 10^{-17}$ J."
+          },
+          {
+            "say": "How many times hydrogen's $2.18 \\times 10^{-18}$ J is that?",
+            "kind": "number",
+            "answer": 16.0,
+            "unit": "",
+            "calc": "6.626e-34*2.998e8/5.70e-9/2.18e-18",
+            "hint": "Divide the one by the other.",
+            "explain": "$\\frac{3.49 \\times 10^{-17}}{2.18 \\times 10^{-18}} = 16.0$."
+          },
+          {
+            "say": "How many protons are in the nucleus?",
+            "kind": "number",
+            "answer": 4,
+            "unit": "",
+            "calc": "Math.sqrt(16)",
+            "hint": "The energy goes as the square of $Z$.",
+            "explain": "$Z^2 = 16$, so $Z = 4$: the ion is $\\ce{Be^3+}$."
+          },
+          {
+            "say": "What energy does this ion give when its electron falls from $n = 2$ to $n = 1$?",
+            "kind": "number",
+            "answer": 2.62e-17,
+            "unit": "J",
+            "calc": "2.18e-18*16*(1-1/4)",
+            "hint": "The gap is $2.18 \\times 10^{-18}\\,Z^2\\left(\\frac{1}{1^2} - \\frac{1}{2^2}\\right)$.",
+            "explain": "$2.18 \\times 10^{-18} \\times 16 \\times 0.75 = 2.62 \\times 10^{-17}$ J."
+          },
+          {
+            "say": "What is the wavelength of that line?",
+            "kind": "number",
+            "answer": 7.59,
+            "unit": "nm",
+            "calc": "6.626e-34*2.998e8/(2.18e-18*16*0.75)*1e9",
+            "hint": "Use $\\lambda = \\frac{hc}{E}$.",
+            "explain": "$\\frac{6.626 \\times 10^{-34} \\times 2.998 \\times 10^8}{2.62 \\times 10^{-17}} = 7.59 \\times 10^{-9}$ m."
+          }
+        ],
+        "finish": "One wavelength gave the charge of the nucleus, and that gave every other line of the ion."
+      }
+    },
+    "q12-exceptions": {
+      "problems": [
+        {
+          "id": "q12-exceptions#b1",
+          "quest": "q12-exceptions",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Sulfur's first ionization energy is lower than phosphorus's. Why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One of sulfur's 3p electrons shares a box, and the two repel"
+            },
+            {
+              "id": "b",
+              "label": "Sulfur's outer electrons are in a higher shell"
+            },
+            {
+              "id": "c",
+              "label": "Sulfur has fewer protons than phosphorus"
+            },
+            {
+              "id": "d",
+              "label": "Sulfur's 3s electron is removed first"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Phosphorus has one electron in each 3p box. Sulfur's fourth has to share one, and the repulsion makes it easier to remove, as in oxygen."
+        },
+        {
+          "id": "q12-exceptions#b2",
+          "quest": "q12-exceptions",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Bismuth forms $\\ce{Bi2O3}$ far more readily than $\\ce{Bi2O5}$. Which electrons does it keep in $\\ce{Bi2O3}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One 6s and one 6p electron"
+            },
+            {
+              "id": "b",
+              "label": "The 5d electrons"
+            },
+            {
+              "id": "c",
+              "label": "The 6p electrons"
+            },
+            {
+              "id": "d",
+              "label": "The 6s pair"
+            }
+          ],
+          "answer": "d",
+          "explanation": "In $\\ce{Bi^3+}$ the three 6p electrons are gone and the 6s pair stays. Removing that pair as well costs more than the extra bonds give back."
+        }
+      ],
+      "worked": {
+        "id": "q12-exceptions#w",
+        "quest": "q12-exceptions",
+        "beyondAp": true,
+        "title": "Ten protons later",
+        "setup": "Potassium and copper both have one electron in 4s. Their first ionization energies are $419$ and $745\\ \\frac{\\text{kJ}}{\\text{mol}}$, and hydrogen's is $1312$. $Z_{\\text{eff}} = n\\sqrt{\\frac{IE}{1312}}$. How well do copper's 3d electrons shield?",
+        "steps": [
+          {
+            "say": "What charge does potassium's 4s electron feel?",
+            "kind": "number",
+            "answer": 2.26,
+            "unit": "",
+            "calc": "4*Math.sqrt(419/1312)",
+            "hint": "Use $n = 4$.",
+            "explain": "$4\\sqrt{\\frac{419}{1312}} = 2.26$."
+          },
+          {
+            "say": "What charge does copper's 4s electron feel?",
+            "kind": "number",
+            "answer": 3.01,
+            "unit": "",
+            "calc": "4*Math.sqrt(745/1312)",
+            "hint": "$n$ is still 4.",
+            "explain": "$4\\sqrt{\\frac{745}{1312}} = 3.01$."
+          },
+          {
+            "say": "How many more protons has copper than potassium?",
+            "kind": "number",
+            "answer": 10,
+            "unit": "",
+            "calc": "29-19",
+            "hint": "Look up both atomic numbers.",
+            "explain": "$29 - 19 = 10$, and it has ten more electrons, all in 3d."
+          },
+          {
+            "say": "How much of the charge of those ten protons reaches the 4s electron?",
+            "kind": "number",
+            "answer": 0.75,
+            "unit": "",
+            "calc": "4*Math.sqrt(745/1312)-4*Math.sqrt(419/1312)",
+            "hint": "Compare the two charges you found.",
+            "explain": "$3.01 - 2.26 = 0.75$."
+          },
+          {
+            "say": "What percent of the ten protons' charge do the 3d electrons shield?",
+            "kind": "number",
+            "answer": 92.5,
+            "unit": "%",
+            "calc": "100*(1-(4*Math.sqrt(745/1312)-4*Math.sqrt(419/1312))/10)",
+            "hint": "Take the charge that gets through away from ten.",
+            "explain": "$\\frac{10 - 0.75}{10} = 92.5\\%$. Full shielding would be $100\\%$, and the rest pulls copper in."
+          }
+        ],
+        "finish": "Ten electrons that shield a little too little make copper smaller than potassium and its outer electron much harder to remove."
+      }
     },
     "boss-eater": {
       "problems": [

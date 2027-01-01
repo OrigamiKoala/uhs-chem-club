@@ -168,6 +168,8 @@ function stage(x, y, z, face, ev, intro, onWater) {
   return { ...best, score: bw * 3 + best.s };
 }
 
+const shut = iw.symptom?.keepOut || [];
+const keptOut = (x, z, r) => shut.some(([x0, z0, x1, z1, foot = 0]) => r > foot && x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r);
 const result = { quests: { ...(OLD[one]?.quests || {}) }, world: [] };
 for (const q of Object.keys(result.quests)) if (!iw.intros[q] || !onlyQuest) delete result.quests[q];
 if (onlyQuest) for (const [q, s] of Object.entries(OLD[one].quests)) if (q !== onlyQuest && iw.intros[q]) { result.quests[q] = s; taken.push({ x: s.pos[0], z: s.pos[1], r: s.foot, size: s.foot + 1 }); }
@@ -185,7 +187,7 @@ for (const { q, intro, ev } of built) {
     const near = flood(site.a).map(o => o.c).filter(c => Math.hypot(c[0] - x, c[1] - z) < ev.size * 2.6).sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z)).filter((_, i) => i % 3 === 0).slice(0, 60);
     for (let k = 0; k < 24; k++) { const s = stage(x, y, z, k / 24 * Math.PI * 2, ev, intro, { marks: near, over: true }); if (s && s.score > bs) { bs = s.score; best = { ...s, x, z, y, face: k / 24 * Math.PI * 2 }; } }
   } else {
-    const cells = flood(site.a).filter(({ c: [x, z], d }) => d >= 3 && d <= 60 && clear(x, z, ev.foot + 0.3) && offShip(x, z, ev.foot) &&
+    const cells = flood(site.a).filter(({ c: [x, z], d }) => d >= 3 && d <= 60 && clear(x, z, ev.foot + 0.3) && offShip(x, z, ev.foot) && !keptOut(x, z, ev.foot) &&
       posts.every(p => Math.hypot(p[0] - x, p[1] - z) > ev.foot + 0.8) && items.every(p => Math.hypot(p[0] - x, p[1] - z) > ev.foot + 0.8) && leads.every(l => Math.hypot(l.pos[0] - x, l.pos[1] - z) > ev.foot + l.r + 1.05) &&
       taken.every(t => Math.hypot(t.x - x, t.z - z) > Math.max(t.r + ev.foot + 1.2, 4)) && Math.hypot(spawnAt[0] - x, spawnAt[1] - z) > ev.foot + 5 &&
       sites.every(s => Math.hypot(s.a[0] - x, s.a[1] - z) > ev.foot + (s.q === q ? 2.2 : 4)));
@@ -210,7 +212,7 @@ for (const { q, intro, ev } of built) {
         if (!(y <= gy + 0.5 && y >= gy - 1.1)) continue;
         let rough = 0;
         for (let i = 0; i < 8; i++) { const [a, b] = dir(i * Math.PI / 4); rough = Math.max(rough, Math.abs(H(x + a * ev.foot, z + b * ev.foot) - y)); }
-        if (rough > 0.35 || sight.room([x, y + 1.0, z]) < Math.min(0.95, ev.foot * 0.8) || !offShip(x, z, ev.foot)) continue;
+        if (rough > 0.35 || sight.room([x, y + 1.0, z]) < Math.min(0.95, ev.foot * 0.8) || !offShip(x, z, ev.foot) || keptOut(x, z, ev.foot)) continue;
         if ([0, 1, 2, 3, 4, 5, 6, 7].some(i => { const [a, b] = dir(i * Math.PI / 4); return !sight.clear([x, y + 0.7, z], [x + a * ev.foot, y + 0.5, z + b * ev.foot]); })) continue;
         if (posts.some(p => Math.hypot(p[0] - x, p[1] - z) < ev.foot + 0.8) || items.some(p => Math.hypot(p[0] - x, p[1] - z) < ev.foot + 0.8) || leads.some(l => Math.hypot(l.pos[0] - x, l.pos[1] - z) < ev.foot + l.r + 1.05) || taken.some(t => Math.hypot(t.x - x, t.z - z) < Math.max(t.r + ev.foot + 1.2, 4)) || sites.some(s => Math.hypot(s.a[0] - x, s.a[1] - z) < ev.foot + 2)) continue;
         open.push({ c: [x, z], y, d: o.d, cost: Math.abs(o.d - 12) * 0.05 + rough * 3 });

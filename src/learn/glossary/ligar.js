@@ -6,7 +6,7 @@
  * Written by the teaching pass of 2026-11-12 (the world had no glossary).
  */
 
-export const QUESTS = ['q1-joins', 'q2-lattice', 'q3-distance', 'q4-dots', 'q5-resonance', 'q6-shape', 'q7-polarity', 'q8-hybrid', 'q9-orbitals', 'boss-warden'];
+export const QUESTS = ['q1-joins', 'q2-lattice', 'q3-distance', 'q4-dots', 'q5-resonance', 'q6-shape', 'q7-polarity', 'q8-hybrid', 'q9-orbitals', 'q10-angles', 'q11-deficient', 'q12-unlike', 'q13-cells', 'q14-ionic', 'boss-warden'];
 
 export const TERMS = [
   { id: 'chemical-bond', term: 'chemical bond', gloss: 'what holds two atoms together, because each nucleus attracts both electrons and lowers their energy', quest: 'q1-joins', stage: 2, re: /\bchemical bonds?\b|\bbond(s|ed|ing)?\b/i },
@@ -65,7 +65,23 @@ export const TERMS = [
   { id: 'molecular-orbital', term: 'molecular orbital', gloss: 'an orbital that belongs to the whole molecule, made when atoms\' orbitals combine', quest: 'q9-orbitals', stage: 3, re: /\bmolecular orbitals?\b/i },
   { id: 'bonding-orbital', term: 'bonding orbital', gloss: 'a molecular orbital with electron density between the nuclei, lower in energy than the atoms\' own', quest: 'q9-orbitals', stage: 3, re: /\bbonding orbitals?\b/i },
   { id: 'antibonding-orbital', term: 'antibonding orbital', gloss: 'a molecular orbital with a node between the nuclei, higher in energy than the atoms\' own', quest: 'q9-orbitals', stage: 4, re: /\bantibonding\b/i },
-  { id: 'node', term: 'node', gloss: 'a place where an orbital is zero, so the electron is never found there', quest: 'q9-orbitals', stage: 4, re: /\bnodes?\b/i }
+  { id: 'node', term: 'node', gloss: 'a place where an orbital is zero, so the electron is never found there', quest: 'q9-orbitals', stage: 4, re: /\bnodes?\b/i },
+  { id: 't-shaped', term: 'T-shaped', gloss: 'three atoms round a center at three of the corners of a T, with two lone pairs at the other places', quest: 'q10-angles', stage: 3, re: /\bT-shaped\b/i },
+  { id: 'lewis-acid-base', term: 'Lewis acid and Lewis base', gloss: 'a particle that takes a lone pair to form a bond (acid) and one that gives it (base)', quest: 'q11-deficient', stage: 1, re: /\bLewis (acid|base)s?\b/i },
+  { id: 'bridging', term: 'bridging atom', gloss: 'an atom bonded to two others at once, holding them together', quest: 'q11-deficient', stage: 4, re: /\bbridging\b/i },
+  { id: 'three-center', term: 'three-center bond', gloss: 'one pair of electrons holding three atoms together, so each link is half a bond', quest: 'q11-deficient', stage: 6, re: /\bthree-center\b/i },
+  { id: 'isomer', term: 'isomer', gloss: 'one of two or more molecules with the same atoms arranged differently', quest: 'q11-deficient', stage: 8, re: /\bisomers?\b/i },
+  { id: 'orbital-mixing', term: 'mixing', gloss: '2s and 2p orbitals of nearly the same energy acting on each other, which lifts $\\sigma_{2p}$ above $\\pi_{2p}$', quest: 'q12-unlike', stage: 5, re: /\bmix(es|ing)?\b/i },
+  { id: 'highest-filled', term: 'highest filled orbital', gloss: 'the filled orbital of highest energy, whose electrons are the first to bond or leave', quest: 'q12-unlike', stage: 7, re: /\bhighest filled orbital\b/i },
+  { id: 'unit-cell', term: 'unit cell', gloss: 'the smallest box of atoms that builds the whole crystal when it is repeated in every direction', quest: 'q13-cells', stage: 1, re: /\bunit cells?\b/i },
+  { id: 'coordination-number', term: 'coordination number', gloss: 'how many atoms or ions touch each one in a crystal', quest: 'q13-cells', stage: 3, re: /\bcoordination numbers?\b/i },
+  { id: 'simple-cubic', term: 'simple cubic', gloss: 'a cell with an atom at each corner and nowhere else', quest: 'q13-cells', stage: 2, re: /\bsimple cubic\b/i },
+  { id: 'body-centered', term: 'body-centered cubic', gloss: 'a cell with an atom at each corner and one in the middle', quest: 'q13-cells', stage: 3, re: /\bbody-centered\b/i },
+  { id: 'face-centered', term: 'face-centered cubic', gloss: 'a cell with an atom at each corner and one on each face', quest: 'q13-cells', stage: 4, re: /\bface-centered\b/i },
+  { id: 'close-packed', term: 'close-packed', gloss: 'stacked so that every atom touches 12 others, the most that equal balls can', quest: 'q13-cells', stage: 8, re: /\bclose-packed\b/i },
+  { id: 'formula-unit', term: 'formula unit', gloss: 'one set of ions in the ratio of the formula', quest: 'q14-ionic', stage: 2, re: /\bformula units?\b/i },
+  { id: 'holes', term: 'tetrahedral and octahedral holes', gloss: 'the gaps among packed anions: between four of them, or between six', quest: 'q14-ionic', stage: 3, re: /\b(tetrahedral|octahedral)( holes?)?\b/i },
+  { id: 'bragg', term: 'Bragg\'s law', gloss: 'X-rays reflect from planes $d$ apart where $\\lambda = 2d\\sin\\theta$', quest: 'q14-ionic', stage: 8, re: /\bBragg\b/i }
 ];
 
 /** Stand-in words that must not replace a glossary term in Ligar's play text (the Warden and the story keep their fiction). */

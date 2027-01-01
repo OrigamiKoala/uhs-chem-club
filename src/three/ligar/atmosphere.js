@@ -124,7 +124,7 @@ export function ligarFogNode(builder) {
 
 /** Roofed volumes per hill the mask holds, and how many hills. */
 export const COVER_PER_HILL = 8;
-export const COVER_HILLS = 2;
+export const COVER_HILLS = 3;
 const COVER_N = COVER_PER_HILL * COVER_HILLS;
 const far = v => new THREE.Vector4(v, v, v, 0);
 

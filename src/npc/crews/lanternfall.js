@@ -94,7 +94,7 @@ export const CREW = Object.freeze([
   {
     id: 'lanternfall-fitter', name: 'Bram Okoro', role: 'Lamp fitter', model: 'crew-m103',
     bio: 'Repairs frozen lighthouse wiring while worrying over missing safety checks.',
-    helpsWith: ['q1-wave', 'q8-trends'],
+    helpsWith: ['q1-wave', 'q8-trends', 'q11-hydrogen'],
     schedule: [
       { post: 'pes-1', act: 'idle', for: [20, 30] },
       { post: 'cloud-15', act: 'idleShift', for: [15, 25] },
@@ -112,6 +112,9 @@ export const CREW = Object.freeze([
         ],
         'q8-trends': [
           ['Using metal that actually holds up in this cold saved me half a day on the pole.']
+        ],
+        'q11-hydrogen': [
+          ['I won’t hang a lamp again until I know what’s in it. This one I know.']
         ]
       }
     },
@@ -323,7 +326,7 @@ export const CREW = Object.freeze([
   {
     id: 'lanternfall-hand', name: 'Edvin Sorell', role: 'Camp hand', model: 'hand-m110',
     bio: 'Keeps the camp stoves warm and watches crew morale sink in the dark.',
-    helpsWith: ['q6-filling'],
+    helpsWith: ['q6-filling', 'q12-exceptions'],
     schedule: [
       { post: 'absorb-7', act: 'idleShift', for: [20, 30] },
       { post: 'trends-5', act: 'look', for: [15, 25] },
@@ -338,6 +341,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q6-filling': [
           ['Getting the camp power banks wired right cut my coal hauling in half. My back owes you a meal.']
+        ],
+        'q12-exceptions': [
+          ['Anything in a brown bottle stays away from my stove now. I read the label twice.']
         ]
       }
     },

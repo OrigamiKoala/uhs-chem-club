@@ -262,7 +262,7 @@ export const CREW = Object.freeze([
   {
     id: 'lodestone-hauler', name: 'Yara Solis', role: 'Hauler driver', model: 'town-f019',
     bio: 'Drives steep cliff roads and watched dark unmarked trucks cut her route.',
-    helpsWith: ['q3-complex'],
+    helpsWith: ['q3-complex', 'q9-bands'],
     schedule: [
       { post: 'colour-6', act: 'idle', for: [20, 30] },
       { post: 'colour-12', act: 'idleShift', for: [15, 25] },
@@ -277,6 +277,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q3-complex': [
           ['Once drivers understood why those blue drums shifted color, everyone lined back up at my ramp.']
+        ],
+        'q9-bands': [
+          ['I park the panel in the sun now and keep the heat lamps for my hands.']
         ]
       }
     },

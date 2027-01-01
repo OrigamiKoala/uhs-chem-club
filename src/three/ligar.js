@@ -86,7 +86,7 @@ import { buildGoliath, buildHeadframe, buildRopeway, buildRailyard, buildCamp, b
 import { buildDumpTruck, buildPitMachines, buildLoader, buildTrain, buildBucketWheel } from './ligar/machines.js';
 import { buildDressing, buildGrass } from './ligar/dressing.js';
 import { createGroundHeightTexture, applyLigarWeather } from './ligar/surfaces.js';
-import { ligarMaterials, rockMaterials, makeCoats } from './ligar/wardrobe.js';
+import { ligarMaterials, crystalMaterials, rockMaterials, makeCoats } from './ligar/wardrobe.js';
 import { fetchSkins } from './ligar/pictures.js';
 import { buildLigarVista } from './ligar/vista.js';
 import {
@@ -96,6 +96,8 @@ import {
 import { createLigarEffects } from './ligar/effects.js';
 import { pieceGeometry, pieceSize } from './ligar/pictures.js';
 import { HOST_BUILDERS, instrumentCase } from './ligar/hosts.js';
+import { LAB_BUILDERS } from './ligar/lab-rooms.js';
+import { labMaterials } from './labware.js';
 import { registerFieldPoint } from './field-points.js';
 import { makeMinePlan, hillDistance } from './ligar/mine-plan.js';
 import { buildMine } from './ligar/mine.js';
@@ -283,7 +285,10 @@ export class LigarWorld {
     this.rockMats = [this.own(rock[0]), this.own(rock[1])];
     this.innerRock = rock.inner.map(m => this.own(m));
     const M = this.M = ligarMaterials();
-    for (const m of new Set(Object.values(M))) this.own(m);
+    // What the assay level's laboratories hold (`ligar/lab-rooms.js`): glass and china, and crystals grown there.
+    this.lab = labMaterials();
+    Object.assign(M, crystalMaterials());
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) this.own(m);
     // The names the older builders ask for.
     this.basaltMat = this.archMat = M.basalt; this.tubeMat = M.tube; this.scoriaSet = this.scoriaMat = M.scoria; this.beltMat = M.belt;
     this.plateMat = M.plate; this.darkSteelMat = M.darkSteel; this.drumMat = M.drum; this.pipeMat = M.pipe; this.treadMat = M.chequer;
@@ -1522,7 +1527,7 @@ export class LigarWorld {
   initHosts() {
     this.hostColliders = [];
     for (const site of this.data.sites) {
-      const build = HOST_BUILDERS[site.id];
+      const build = HOST_BUILDERS[site.id] || LAB_BUILDERS[site.id];
       if (!build || !site.built) continue;
       const host = build(this, site);
       const g = host.group;
