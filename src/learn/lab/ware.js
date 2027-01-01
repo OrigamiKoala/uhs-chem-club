@@ -112,3 +112,10 @@ const MAKERS = {
 const made = new Map();
 export function ware(id) { if (!made.has(id)) { const m = MAKERS[id]; if (!m) throw new Error(`no ware ${id}`); made.set(id, m()); } return made.get(id); }
 export const WARES = Object.keys(MAKERS);
+
+/** The height above the vessel's foot, in the world, that a tipped vessel's liquid stands at. Mouth tipped by `tilt`. */
+export function tippedLevel(w, ml, tilt) {
+  const s = Math.sin(tilt); const c = Math.cos(tilt); const top = w.h; const n = 40; const vol = h => { let v = 0; for (let i = 0; i < n; i++) { const y = (i + 0.5) / n * top; const r = w.radiusAt(y); if (y < w.inner[0][1]) continue; const u = s < 1e-3 ? (y < h ? r : -r) : Math.max(-r, Math.min(r, (h - y * c) / s)); v += (r * r * (Math.acos(-u / r)) + u * Math.sqrt(Math.max(0, r * r - u * u))) * top / n; } return v; };
+  let lo = -w.R * s - 1; let hi = top * c + w.R * s + 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (vol(m) < ml) lo = m; else hi = m; } return (lo + hi) / 2;
+}
+

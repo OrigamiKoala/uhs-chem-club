@@ -16,7 +16,7 @@ export class Hands {
   /** Writes a row the way the student does: off a dial, or by eye from the glass. */
   record(id, off = 0) {
     const r = this.lab.rows.find(q => q.id === id); if (!r) throw new Error(`no row ${id}`);
-    const v = r.eye ? levelRead(this.s.items[r.eye]) : displays(this.s).find(d => d.id === r.from)?.value; if (v === null || v === undefined || Number.isNaN(v)) throw new Error(`row ${id}: nothing to read`);
+    const v = r.auto ? r.auto(this.s) : r.get ? r.get(this.s) : r.value ? r.value(this.s) : r.eye ? levelRead(this.s.items[r.eye]) : displays(this.s).find(d => d.id === r.from)?.value; if (Array.isArray(v)) { this.rows = { ...this.rows, [id]: structuredClone(v) }; return v; } if (v === null || v === undefined || Number.isNaN(v)) throw new Error(`row ${id}: nothing to read`);
     this.rows = { ...this.rows, [id]: Math.round((v + off) * 1e4) / 1e4 }; return this.rows[id];
   }
   *put(a, b) { this.key('put', a, b); yield; }

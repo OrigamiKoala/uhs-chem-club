@@ -154,7 +154,7 @@ export function keysOn(s, id) {
   if (t) {
     if (t.kind === 'balance') return [{ id: 'tare', label: 'Zero' }];
     if (t.kind === 'hotplate') return [{ id: 'heat', label: 'Off', v: 0 }, { id: 'heat', label: 'Warm', v: 1 }, { id: 'heat', label: 'Hot', v: 2 }].map(k => ({ ...k, on: t.level === k.v }));
-    if (t.kind === 'spectro') return [hold('nm', '- 10 nm', -10), hold('nm', '+ 10 nm', 10), { id: 'blank', label: 'Set to zero' }];
+    if (t.kind === 'spectro') return [hold('nm', '- 10 nm', -10), hold('nm', '+ 10 nm', 10), { id: 'blank', label: 'Set to zero' }, ...(t.log ? [{ id: 'log', label: `Log every ${t.log} s for ${Math.round(t.log * t.points / 60)} min` }] : [])];
     if (t.kind === 'watch') return [{ id: 'start', label: t.from === null ? 'Start the clock' : 'Start again' }, { id: 'wait', label: 'Wait 10 s', n: 10 }, { id: 'wait', label: 'Wait 1 min', n: 60 }, { id: 'wait', label: 'Wait 5 min', n: 300 }, ...(t.watch ? [{ id: 'watch', label: t.watch }] : [])];
     if (t.kind === 'oven') return [{ id: 'dry', label: 'Dry 15 min', n: 15 }];
     if (t.kind === 'syringe') return [{ id: 'tipvial', label: 'Tip the side tube in' }, { id: 'reset', label: 'Push it back to zero' }];
@@ -166,11 +166,12 @@ export function keysOn(s, id) {
   if (i.ware === 'plate') return PLATE.keysOn(s, i);
   if (i.on) out.push({ id: 'home', label: 'Take it back' });
   if (i.ware === 'sheet') return out;
-  if (k === 'buret') { const u = under(s, id); return [hold('tap', 'Stream', 1), hold('tap', 'Slow', 0.2), hold('tap', 'Drop', DROP), ...(u ? [{ id: 'swirl', label: 'Swirl the flask', b: u.id }] : []), { id: 'rinse', label: 'Wash with water' }].map(x => (x.id === 'tap' && !u ? { ...x, label: `${x.label} to waste` } : x)); }
+  if (k === 'buret') { const u = under(s, id); return [hold('tap', 'Stream', 1), hold('tap', 'Slow', 0.2), hold('tap', 'Drop', DROP), ...(u ? [{ id: 'swirl', label: 'Swirl the flask', b: u.id }] : []), ...(i.c.ml > 0.3 ? [{ id: 'coat', label: 'Rinse with this and empty' }] : []), { id: 'rinse', label: 'Wash with water' }].map(x => (x.id === 'tap' && !u ? { ...x, label: `${x.label} to waste` } : x)); }
   if (k === 'sep') return [{ id: 'shake', label: 'Stopper and shake' }, { id: 'vent', label: 'Open the tap to vent' }, hold('tap', 'Run off', 4), hold('tap', 'Slow', 0.5), hold('tap', 'Drop', DROP), { id: 'rinse', label: 'Empty and wash' }];
   if (i.ware === 'cup') out.push({ id: 'lid', label: i.lid ? 'Lift the lid' : 'Put the lid on' });
   if (i.condenser !== undefined) out.push({ id: 'fit', label: i.condenser ? 'Take the condenser off' : 'Fit the condenser' });
   if (k === 'volumetric') out.push({ id: 'invert', label: 'Stopper and invert' });
+  if (k === 'pipet' && i.c.ml > 0.3) out.push({ id: 'coat', label: 'Rinse with this and empty' });
   if (i.ware === 'cuvette') out.push({ id: 'wipe', label: 'Wipe the sides' });
   if (!isEmpty(i.c) && !['pipet', 'volumetric', 'cuvette', 'boat'].includes(k)) out.push({ id: 'swirl', label: 'Swirl' });
   if (!isEmpty(i.c) || i.film) out.push({ id: 'rinse', label: 'Empty and wash' });
@@ -208,7 +209,7 @@ const DO = {
     const was = b.c.ml; add(b, p); if (a.developer) b.solvent = a.developer; if (a.bottle && a.perMl) b.stirred = false;
     if (W(b).kind === 'buret' && was < 0.01 && !b.tipFull) b.bubble = 0.6;
     if (!a.bottle && isEmpty(a.c)) a.film = a.film || WATER_FILM(a);
-    if (b.ware === 'cuvette') { b.smudge = true; b.c.ml = Math.min(b.c.ml, 3.5); }
+    if (!(was > 0.5 && a.kind === 'wash')) b.last = a.bottle ? a.id : a.last || a.id; if (b.ware === 'cuvette') { b.smudge = true; b.c.ml = Math.min(b.c.ml, 3.5); }
     look(s, b, s.quick); s.moved = { a: a.id, b: b.id, ml, verb: 'pour' }; if (b.look?.gas > 1e-7 || b.fizz) b.fizz = (b.look?.gas || 0) > 1e-7; return s;
   },
   scoop(s, a, b, n) {
@@ -223,12 +224,14 @@ const DO = {
     if (c.org) { p.org = {}; for (const [id, m] of Object.entries(c.org)) { p.org[id] = m * k; c.org[id] = m * (1 - k); } }
     add(b, p); if (v === 'rinse') { add(b, portion(REAGENTS.water, 3)); a.c = emptyContents(); } look(s, a, 0.001); look(s, b, s.quick); s.moved = { a: a.id, b: b.id, verb: 'tip' }; return s;
   },
-  draw(s, a, b) { const V = W(a).nominal * (1 + (chance(s) * 2 - 1) * 0.0015); if (!b.perMl && b.c.ml < V) return say(s, 'There is not enough to reach the mark.'); const p = b.perMl ? portion(b, V) : (() => { const keep = b.stirred; b.stirred = false; const q = take(b, V); b.stirred = keep; return q; })(); if (a.film) { const k = a.film.ml / V; for (const id of Object.keys(p.aq)) p.aq[id] *= 1 - k; for (const [id, m] of Object.entries(a.film.perMl)) p.aq[id] = (p.aq[id] || 0) + m * a.film.ml; a.film = null; } a.c = p; look(s, a, 0.001); if (!b.perMl) look(s, b, 0.001); return s; },
-  drain(s, a, b) { if (roomIn(b) < a.c.ml) return say(s, 'It would overflow.'); const f = filmOf(a); const ml = a.c.ml; add(b, a.c); a.c = emptyContents(); a.look = null; a.film = f; if (b.ware === 'cuvette') b.smudge = true; look(s, b, s.quick); s.moved = { a: a.id, b: b.id, ml, verb: 'drain' }; return s; },
+  draw(s, a, b, n) { if (a.c.ml < 0.01) a.reach = W(a).nominal * (1 + (chance(s) * 2 - 1) * 0.0015); const had = a.c.ml > 0.01 ? a.c : null; const V = Math.min(n || 1e3, a.reach - a.c.ml); if (V <= 1e-6) return say(s, 'The curve is on the ring.'); if (!b.perMl && b.c.ml < V) return say(s, 'There is not enough left to draw.'); const p = b.perMl ? portion(b, V) : (() => { const keep = b.stirred; b.stirred = false; const q = take(b, V); b.stirred = keep; return q; })(); if (a.film) { const k = a.film.ml / V; for (const id of Object.keys(p.aq)) p.aq[id] *= 1 - k; for (const [id, m] of Object.entries(a.film.perMl)) p.aq[id] = (p.aq[id] || 0) + m * a.film.ml; a.film = null; } if (had) { a.c = had; add(a, p); } else a.c = p; if (a.c.ml >= a.reach - 1e-6) say(s, 'The curve is on the ring.'); a.drawn = b.bottle ? b.id : b.last || b.id; look(s, a, 0.001); if (!b.perMl) look(s, b, 0.001); return s; },
+  drain(s, a, b, n) { if (a.c.ml < 1e-6) return say(s, 'It is empty.'); if (roomIn(b) < Math.min(n || 1e3, a.c.ml)) return say(s, 'It would overflow.'); if (n && a.c.ml - n > 0.02) { add(b, take(a, n)); look(s, a, 0.001); b.last = a.drawn || b.last; if (b.ware === 'cuvette') b.smudge = true; look(s, b, s.quick); s.moved = { a: a.id, b: b.id, ml: n, verb: 'drain' }; return s; } const f = filmOf(a); const ml = a.c.ml; add(b, a.c); a.c = emptyContents(); a.look = null; a.film = f; b.last = a.drawn || b.last; if (b.ware === 'cuvette') b.smudge = true; look(s, b, s.quick); s.moved = { a: a.id, b: b.id, ml, verb: 'drain' }; return s; },
   'rinse-with'(s, a, b) { // either way round: the glass rinsed, and what it is rinsed with
     const glass = a.bottle || (b && ['buret', 'pipet'].includes(W(b).kind)) ? b : a; const src = glass === a ? b : a; const perMl = src.perMl || (src.c.ml > 1 ? Object.fromEntries(Object.entries(src.c.aq).map(([k, m]) => [k, m / src.c.ml])) : null); if (!perMl) return say(s, 'There is too little to rinse with.');
     glass.c = emptyContents(); glass.look = null; glass.film = { ml: FILM[W(glass).kind] ?? 0.25, perMl }; glass.rinsed = src.id; if (!src.bottle) take(src, 3); return say(s, 'Rinsed and run to waste. Only this solution wets the glass now.');
   },
+  /** Turned on its side with a little of its own liquid in it, then emptied: what wets the glass now is that liquid. */
+  coat(s, a) { const f = filmOf(a); if (!f || a.c.ml < 0.3) return say(s, 'Put a little of the liquid in it first.'); const of = W(a).kind === 'pipet' ? a.drawn : a.last; a.c = emptyContents(); a.look = null; a.film = f; a.rinsed = of; a.bubble = 0; a.tipFull = false; a.reach = 0; return say(s, 'Turned, wetted and run to waste. What you poured in now wets the glass.'); },
   rinse(s, a) { a.c = emptyContents(); a.look = null; a.film = WATER_FILM(a); a.rinsed = null; a.bubble = 0; a.tipFull = false; a.smudge = false; a.stirred = false; a.boiled = 0; a.layers = null; a.damp = 0; a.shaken = false; return s; },
   swirl(s, a, b) { const i = b && W(a).kind === 'buret' ? b : a; i.stirred = true; i.swirled = (i.swirled || 0) + 1; if (i.c.org && !i.shaken) i.swirlT = 1; s.t += s.quick < 0.5 ? 0 : 5; look(s, i, s.quick < 0.5 ? 0.05 : 5); return s; },
   invert(s, a) { a.mixed = true; a.stirred = true; look(s, a, 5); return say(s, a.c.ml > W(a).volumeTo(W(a).ring) + 0.15 ? 'The liquid stands above the ring.' : ''); },
@@ -247,6 +250,8 @@ const DO = {
   heat(s, a, b, n, v) { const i = under(s, a.id); if (v && i && unsafeHeat(i)) return halt(s, unsafeHeat(i)); a.level = v; return s; },
   nm(s, a, b, n) { a.nm = Math.max(380, Math.min(780, a.nm + n)); return s; },
   blank(s, a) { const i = under(s, a.id); if (!i) return say(s, 'Put the blank in first.'); a.blank = Object.fromEntries(Array.from({ length: 41 }, (_, k) => [380 + k * 10, rawA(s, i, 380 + k * 10)])); a.blankOf = i.filled || i.id; return say(s, 'Absorbance set to zero for this liquid.'); },
+  /** Reads the absorbance again and again while the run goes on: [seconds on the clock, absorbance]. */
+  log(s, a) { const i = under(s, a.id); if (!i || !i.look) return say(s, 'Put the cuvette in first.'); if (!a.blank) return say(s, 'Set the zero with a blank first.'); const w = Object.values(s.tools).find(t => t.kind === 'watch'); if (w && w.from === null) return say(s, 'Start the clock first, so each reading has a time.'); a.trace = []; a.traceOf = i.last; for (let k = 0; k <= a.points; k++) { if (k) pass(s, a.log); const v = absorbance(s, a.id); a.trace.push([Math.round(s.t - (w ? w.from : 0)), v === Infinity ? 2 : round(Math.max(0.001, v * wobble(s, 0.004)), 3)]); } return say(s, 'Logged. Record the run in the data table.'); },
   dip(s, a, b) { if (a.kind === 'paper') { const ph = b.perMl ? react({ T: ROOM, ml: 2, aq: portion(b, 2).aq, solid: {} }, 0.01).look.pH : b.look?.pH; if (ph === undefined || ph === null) return say(s, 'The strip needs a liquid.'); a.read = Math.round(Math.max(0, Math.min(14, ph))); a.of = b.id; return say(s, `The strip matches pH ${a.read}.`); } a.in = a.in === b.id ? null : b.id; return s; },
   start(s, a) { a.from = s.t; return s; },
   wait(s, a, b, n) { pass(s, n); return s; },

@@ -33,11 +33,7 @@ export const cavity = w => { const pts = dense(w.inner, 0.7).map(([r, y]) => [r 
 /** A lathe that keeps the vessel's radius at every point, with a hard crease at the rows named. */
 function carry(pts, creases) { const cut = []; pts.forEach((p, i) => { cut.push(p); if (creases.includes(i)) cut.push(p); }); const g = lathe(pts.map(p => [p[0], p[1]])); const rad = new Float32Array(g.attributes.position.count); for (let i = 0; i < rad.length; i++) rad[i] = pts[i % pts.length][2]; g.setAttribute('rad', new THREE.BufferAttribute(rad, 1)); return g; }
 
-/** The height above the vessel's foot, in the world, that a tipped vessel's liquid stands at. Mouth tipped by `tilt`. */
-export function tippedLevel(w, ml, tilt) {
-  const s = Math.sin(tilt); const c = Math.cos(tilt); const top = w.h; const n = 40; const vol = h => { let v = 0; for (let i = 0; i < n; i++) { const y = (i + 0.5) / n * top; const r = w.radiusAt(y); if (y < w.inner[0][1]) continue; const u = s < 1e-3 ? (y < h ? r : -r) : Math.max(-r, Math.min(r, (h - y * c) / s)); v += (r * r * (Math.acos(-u / r)) + u * Math.sqrt(Math.max(0, r * r - u * u))) * top / n; } return v; };
-  let lo = -w.R * s - 1; let hi = top * c + w.R * s + 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (vol(m) < ml) lo = m; else hi = m; } return (lo + hi) / 2;
-}
+export { tippedLevel } from './ware.js';
 
 /** The marks fired into the glass, and the numbers beside them as [text, angle, y, size]. */
 export function marks(w) {

@@ -27,7 +27,7 @@ export const REGISTER = {
 
 /** Gaussian bands the engine has no data for. */
 export const DYES = {
-  'In_phph-': [[478, 11000, 78], [410, 6500, 90]], // phenolphthalein's red form also takes some blue, which is why it is pink and not violet
+  'In_phph-': [[478, 3000, 78], [410, 1800, 90]], // phenolphthalein's red form also takes some blue, which is why it is pink and not violet
   'C25H30N3+': [[590, 87000, 48], [545, 38000, 42]] // crystal violet: Corsaro 1964; the shoulder is the usual vibronic one
 };
 

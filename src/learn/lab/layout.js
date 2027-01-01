@@ -35,8 +35,9 @@ export function places(s, narrow = false) {
 export function standing(s, L, id, hand = {}) {
   const i = s.items[id]; const home = L.ids[id]; if (!home) return { x: 0, y: 0, z: 0, tilt: 0 };
   if (!i) return { ...home, tilt: 0 };
-  if (hand.held === id && hand.over && hand.over !== id && (s.items[hand.over] || s.tools[hand.over]) && hand.lift > 0) return lerp(rest(s, L, id), over(s, L, id, hand.over), hand.lift, hand.pouring);
-  const r = rest(s, L, id); return hand.held === id ? { ...r, y: r.y + 1.6 * (hand.lift ?? 1) } : r;
+  if (hand.held === id && hand.at) return { ...hand.at, held: true };
+  if (hand.held === id && hand.over && hand.over !== id && (s.items[hand.over] || s.tools[hand.over])) return { ...poised(s, L, id, hand.over, hand.tilt || 0), held: true };
+  const r = rest(s, L, id); return hand.held === id && !wareOf(i).stand ? { ...r, y: r.y + 1.2 } : r;
 }
 function rest(s, L, id) {
   const i = s.items[id]; const home = L.ids[id]; if (i.in && L.ids[i.in]) { const p = standing(s, L, i.in); return { x: p.x, y: p.y + 0.4, z: p.z, tilt: 0, inside: true }; }
@@ -44,13 +45,14 @@ function rest(s, L, id) {
   const at = L.ids[i.on]; const t = s.tools[i.on]; if (t) { const k = TOOL_SIZE[t.kind].seat || [0, 0, 0]; return { x: at.x + k[0], y: at.y + k[1], z: at.z + k[2], tilt: 0, on: t.kind }; }
   return { x: at.x + 1.2, y: 0.9, z: at.z + 1, tilt: 0 }; // on the foot of the stand, under the tap
 }
-function over(s, L, a, b) {
-  const A = s.items[a]; const wa = wareOf(A); const B = s.items[b]; const t = s.tools[b]; const p = B ? rest(s, L, b) : L.ids[b]; const top = B ? p.y + (wareOf(B).lift || 0) * (wareOf(B).stand ? 1 : 0) + wareOf(B).h : (L.ids[b]?.y || 0) + (TOOL_SIZE[t.kind]?.h || 8);
-  if (!A) return { ...p, tilt: 0 }; if (wa.kind === 'pipet') return { x: p.x, y: Math.max(2, top - 7), z: p.z + 0.4, tilt: 0 };
-  if (A.kind === 'dropper') return { x: p.x, y: top + 9, z: p.z, tilt: Math.PI };
-  const tilt = A.kind === 'jar' ? 0.5 : 1.15; return { x: p.x + Math.sin(tilt) * wa.h + (wa.rim || 1) * Math.cos(tilt) * 0.4, y: top + 2.2 - Math.cos(tilt) * wa.h + wa.h * 0.55, z: p.z + 0.3, tilt };
+/** Held over a thing and tipped by `tilt`: the lip stays above the middle of the opening, and the body keeps clear of the rim. */
+export function poised(s, L, a, b, tilt = 0) {
+  const A = s.items[a]; const wa = wareOf(A); const B = s.items[b]; const t = s.tools[b]; const p = B ? rest(s, L, b) : L.ids[b]; const wb = B ? wareOf(B) : null; const up = wb?.stand ? wb.lift : 0; const top = B ? p.y + up + wb.h : p.y + (TOOL_SIZE[t.kind]?.h || 8); const z = p.z + 0.4;
+  if (wa.kind === 'pipet') { const full = A.c.ml > wa.nominal * 0.9; const wet = B ? (B.bottle ? wb.h * 0.42 : wb.levelOf ? wb.levelOf(B.c.ml) - 1 : 0.4) : 0; return { x: p.x, y: B ? p.y + up + (full && !B.bottle ? Math.max(wet + 2, wb.h - 2.6) : Math.max((wb.floor || 0.1) + 0.25, wet)) : top, z, tilt: 0 }; }
+  if (A.kind === 'dropper') return { x: p.x, y: top + wa.h + 3.4, z, tilt: Math.PI };
+  const T = wb ? (wb.kind === 'cuvette' ? wb.R : wb.rim || wb.R) : 3.8; const rim = wa.kind === 'dish' || wa.rim === undefined ? wa.R : wa.rim; const h = wa.h; const q = A.kind === 'wash' ? { r: 5, h: h + 1.8 } : { r: rim, h };
+  const sn = Math.sin(tilt); const cs = Math.cos(tilt); const clear = Math.max(0, T + 0.5 - (h * sn - (wa.R - rim) * cs)); return { x: p.x + q.r * cs + q.h * sn + (tilt < 0.9 ? clear * (1 - tilt / 0.9) ** 0.5 : 0) - Math.min(0.4, T * 0.2), y: top + 1.6 + q.r * sn - q.h * cs + Math.max(0, (A.kind === 'wash' ? 0 : 1) * (q.h * cs) * (1 - Math.min(1, tilt / 0.5)) * (clear > T ? 0 : 0.25)), z, tilt };
 }
-function lerp(a, b, k, pouring) { const e = k * k * (3 - 2 * k); const t = b.tilt * (pouring ? 1 : 0.72); return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e + Math.sin(Math.PI * e) * 4, z: a.z + (b.z - a.z) * e, tilt: t * e, held: true }; }
 
 /** A box round every thing on the bench, for a finger: { id, x, y, z, w (half), h }. */
 export function boxes(s, L, hand) {
