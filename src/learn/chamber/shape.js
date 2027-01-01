@@ -23,7 +23,8 @@ export function bondLength(elA, elB, order) {
 export function stericNumber(g, n) {
   const A = g.atoms[n]; const nb = neighbours(g, n);
   const lp = lonePairs(g, n);
-  let sn = nb.length + lp;
+  // A carbon with three groups and a single electron lies flat, as it does when it has lost a pair. Elsewhere the single electron takes up room.
+  let sn = nb.length + lp + (A.one && !(A.el === 'C' && nb.length === 3) ? 1 : 0);
   if ((A.el === 'N' || A.el === 'O') && sn === 4 && lp > 0 && A.q <= 0 && nb.length >= 2) {
     const flat = nb.some(k => g.atoms[k].el === 'C' && g.bonds.some(b => (b.a === k || b.b === k) && b.order === 2 && b.a !== n && b.b !== n));
     if (flat) sn = 3;

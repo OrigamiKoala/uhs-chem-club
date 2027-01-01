@@ -22,15 +22,15 @@ export default {
       slips: [{ payload: { marks: ['m139'] } }, { payload: { marks: ['m186'] } }, { payload: { marks: ['m156'] } }]
     },
     {
-      idea: 'groups', title: 'Where the Oxygen Is', kind: 'choice', panel: 'spectrum',
+      idea: 'clues', title: 'Three Tests Say No', kind: 'choice', panel: 'spectrum',
       spectrum: { of: OF, letters: false, tables: ['ir'], ir: IR },
-      options: [{ id: 'acid', label: M('*C(=O)O') }, { id: 'ether', label: M('*O*') }, { id: 'ester', label: M('*C(=O)O*') }, { id: 'alcohol', label: M('*O') }],
-      prompt: 'Which of these groups does the infrared sheet show?',
+      options: [{ id: 'aldehyde', label: M('*C=O') }, { id: 'acid', label: M('*C(=O)O') }, { id: 'ester', label: M('*C(=O)O*') }, { id: 'ketone', label: M('*C(*)=O') }],
+      prompt: 'Chromic acid stays orange, Tollens\' reagent stays clear, and $\\ce{HCO3-}$ takes no proton. Which group gives both deep dips on this sheet?',
       answer: { choice: 'ester' },
-      misses: [{ when: { choice: 'acid' }, msg: 'That group has an $\\ce{O-H}$ bond, which would give a very broad dip from 2500 to 3300.' }, { when: { choice: 'ether' }, msg: 'That group accounts for 1275, but not for the deep dip at 1720.' }, { when: () => true, msg: 'Nothing broad stands above 3200, so there is no $\\ce{O-H}$ bond.' }],
-      hints: ['Look at the two deepest dips on the sheet and find both in the table.', 'Compare the range above 3200 with what an $\\ce{O-H}$ bond would give there.', 'One group has to account for both deep dips and for the empty range.'],
-      reward: { text: 'The dip at 1720 is $\\ce{C=O}$ and the one at 1275 is $\\ce{C-O}$. With no $\\ce{O-H}$, that is an ester.' },
-      slips: [{ payload: { choice: 'acid' } }, { payload: { choice: 'ether' } }, { payload: { choice: 'alcohol' } }]
+      misses: [{ when: { choice: 'aldehyde' }, msg: 'That group fits the dip at 1720. But it would turn chromic acid green and give a silver mirror.' }, { when: { choice: 'acid' }, msg: 'That group would lose its proton to $\\ce{HCO3-}$, and it would give a very broad dip from 2500 to 3300.' }, { when: () => true, msg: 'That group passes all three tests and fits the dip at 1720. It has no $\\ce{C-O}$ single bond for the dip at 1275.' }],
+      hints: ['Look at the two deepest dips on the sheet and find both in the table.', 'Use the tests to leave out two of the four groups.', 'Of the two that are left, only one has both of the bonds that the sheet shows.'],
+      reward: { text: 'The tests ruled out the aldehyde and the acid. The dip at 1275 is $\\ce{C-O}$, which a ketone does not have, so the group is an ester.' },
+      slips: [{ payload: { choice: 'aldehyde' } }, { payload: { choice: 'acid' } }, { payload: { choice: 'ketone' } }]
     },
     {
       idea: 'areas', title: 'Every Hydrogen Counted', kind: 'number', panel: 'spectrum', unit: 'hydrogens',

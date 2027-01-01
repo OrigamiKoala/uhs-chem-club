@@ -3,6 +3,7 @@
  * letters and charges on the atoms. It is the same at 3D On and 3D Off; at 3D Off, and for skeletal drawings, the molecule is painted here too.
  *
  *   arrows  drag from a pair to where it goes, or tap one then the other. Tap an arrow to take it away.
+ *           With `half` each arrow moves one electron: it has half a head and starts at a single dot or a bond.
  *   pick    tap a place to mark it, tap again to unmark it.
  *   rank    tap places in order; tapping a marked one takes it out.
  *   tap     a tap on a place is handed to `onTap` (a drawing the student builds, `sketch.js`).
@@ -33,7 +34,7 @@ export class Touch {
   }
 
   /** `mode` is 'arrows' | 'pick' | 'rank' | null. `kinds`: which sites answer a touch. `one`: a pick replaces the one before. */
-  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.held = null; this.names = null; this.notes = null; this.clear(true); this.frame = null; this.dirty = true; }
+  set(scene, { mode = null, kinds = null, one = false, half = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.half = half; this.held = null; this.names = null; this.notes = null; this.clear(true); this.frame = null; this.dirty = true; }
   clear(quiet = false) { this.arrows = []; this.sites = []; this.armed = null; this.drag = null; this.dirty = true; if (!quiet) this.changed(); }
   changed() { this.dirty = true; this.onChange(this.payload()); }
   payload() { return this.mode === 'arrows' ? { arrows: this.arrows.map(a => ({ ...a })) } : { sites: [...this.sites] }; }
@@ -53,7 +54,7 @@ export class Touch {
     for (const s of this.scene.sites) {
       if (this.kinds && !this.kinds.includes(s.kind)) continue;
       const q = this.eye.project(s.at); const d = Math.hypot(q.x - pt.x, q.y - pt.y);
-      const own = s.kind === 'atom' ? (this.scene.drawing ? 0.24 : ballOf(this.scene.graph.atoms[s.a].el)[1]) * q.s : s.kind === 'lp' ? 0.22 * q.s : 0.2 * q.s;
+      const own = s.kind === 'atom' ? (this.scene.drawing ? 0.24 : ballOf(this.scene.graph.atoms[s.a].el)[1]) * q.s : s.kind === 'lp' || s.kind === 'e' ? 0.22 * q.s : 0.2 * q.s;
       const reach = Math.max(own, s.kind === 'atom' ? 12 : 11) + wide; if (d > reach) continue;
       const score = d / reach + (q.depth - this.eye.dist) * 0.12; if (!win || score < win.score) win = { score, id: s.id };
     }
@@ -99,7 +100,7 @@ export class Touch {
     }
   }
   cancel(e) { this.fingers.delete(e.pointerId); this.drag = null; this.dirty = true; }
-  addArrow(from, to) { const g = this.scene.graph; const id = x => siteId(g, siteOf(g, x)); if (this.arrows.some(a => id(a.from) === id(from) && id(a.to) === id(to))) return; this.arrows.push({ from, to }); this.changed(); }
+  addArrow(from, to) { const g = this.scene.graph; const id = x => siteId(g, siteOf(g, x)); if (this.arrows.some(a => id(a.from) === id(from) && id(a.to) === id(to))) return; this.arrows.push(this.half ? { from, to, half: true } : { from, to }); this.changed(); }
 
   /* ---------------------------------------------------------------- paint */
 
@@ -136,28 +137,29 @@ export class Touch {
     if (!this.frame && this.names) for (const [id, text] of Object.entries(this.names)) { const q = this.spot(id); if (!q) continue; const [cx, cy] = E.centre; const L = Math.hypot(q.x - cx, q.y - cy) || 1; const r = (S.drawing ? 0.3 : 0.45) * q.s + 10; const side = (q.x - cx) / L; drawMathText(x, text, q.x + (q.x - cx) / L * r + side * 6, q.y + (q.y - cy) / L * (r + 6) + 5, { size: 15, weight: 600, color: BONE, align: side > 0.3 ? 'left' : side < -0.3 ? 'right' : 'center' }); }
     if (!this.frame && this.notes) for (const [id, text] of Object.entries(this.notes)) this.note(x, id, text);
     const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
-    for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
-    if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
+    for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade, a.half);
+    if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75, this.half); }
     this.badges(x); if (!this.frame && S.tags) this.tags(x);
-    if (this.frame) for (const a of this.arrows) { const c = this.curve(a); if (c) this.pairAt(x, c, ease(Math.min(1, this.frame.t / 0.6)), Math.min(1, (1 - this.frame.t) * 4)); }
+    if (this.frame) for (const a of this.arrows) { const c = this.curve(a); if (c) this.pairAt(x, c, ease(Math.min(1, this.frame.t / 0.6)), Math.min(1, (1 - this.frame.t) * 4), a.half); }
   }
 
   /** A letter beside an atom, in the widest gap between its bonds. */
   note(x, id, text) {
     const S = this.scene; const q = this.spot(id); if (!q) return; const E = this.eye; const spot = n => (S.drawing ? E.project(S.place.get(n)) : E.project([0, 1, 2].map(d => S.p[n * 3 + d]))); const used = (S.drawing ? S.bonds : S.graph.bonds).filter(b => b.a === q.a || b.b === q.a).map(b => { const o = spot(b.a === q.a ? b.b : b.a); return Math.atan2(o.y - q.y, o.x - q.x); });
-    if (S.drawing) { const s = letterSide(S.graph, S.place, S.bonds, q.a); if (s) used.push(s > 0 ? 0 : Math.PI); } for (const s of S.sites) if (s.kind === 'lp' && s.a === q.a) { const o = E.project(s.at); used.push(Math.atan2(o.y - q.y, o.x - q.x)); } let best = { d: -1, t: 0 }; for (let k = 0; k < 48; k++) { const t = -Math.PI / 2 + k / 48 * TAU; const d = Math.min(9, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-3) best = { d, t }; }
+    if (S.drawing) { const s = letterSide(S.graph, S.place, S.bonds, q.a); if (s) used.push(s > 0 ? 0 : Math.PI); } for (const s of S.sites) if ((s.kind === 'lp' || s.kind === 'e') && s.a === q.a) { const o = E.project(s.at); used.push(Math.atan2(o.y - q.y, o.x - q.x)); } let best = { d: -1, t: 0 }; for (let k = 0; k < 48; k++) { const t = -Math.PI / 2 + k / 48 * TAU; const d = Math.min(9, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-3) best = { d, t }; }
     const lettered = S.drawing && S.graph.atoms[q.a].el !== 'C'; const ringed = !this.kinds?.includes('molecule') && this.sites.some(k => sameSite(S.graph, k, id)); const r = Math.max((S.drawing ? (lettered ? 0.38 : 0.26) : 0.52) * q.s + 7, ringed ? Math.max(11, 0.3 * q.s) + 11 : 0) + (S.graph.atoms[q.a].q ? 2.6 * Math.max(8, Math.min(13, 0.2 * q.s)) : 0); const wide = (text.length - 1) * 4 * Math.abs(Math.cos(best.t)); const X = q.x + Math.cos(best.t) * (r + wide); const Y = q.y + Math.sin(best.t) * r; const size = Math.max(13, Math.min(19, q.s * 0.36));
     x.font = `italic 700 ${size}px Quantico, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 4; x.strokeStyle = DARK; x.strokeText(text, X, Y); x.fillStyle = AMBER; x.fillText(text, X, Y);
   }
 
-  /** Two electrons on their way along an arrow. */
-  pairAt(x, c, t, alpha) { const p = along(c, t); const q = along(c, Math.min(1, t + 0.02)); const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; const n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L]; x.globalAlpha = alpha; for (const s of [-5, 5]) { x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 4.2, 0, TAU); x.fillStyle = DARK; x.fill(); x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 3, 0, TAU); x.fillStyle = PAIR; x.fill(); } x.globalAlpha = 1; }
-  drawArrow(x, c, alpha = 1) {
+  /** Two electrons on their way along an arrow, or one along a half arrow. */
+  pairAt(x, c, t, alpha, half = false) { const p = along(c, t); const q = along(c, Math.min(1, t + 0.02)); const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; const n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L]; x.globalAlpha = alpha; for (const s of half ? [0] : [-5, 5]) { x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 4.2, 0, TAU); x.fillStyle = DARK; x.fill(); x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 3, 0, TAU); x.fillStyle = PAIR; x.fill(); } x.globalAlpha = 1; }
+  drawArrow(x, c, alpha = 1, half = false) {
     if (!c || alpha <= 0) return; const [a, m, b] = c; const e = [b[0] - m[0], b[1] - m[1]]; const L = Math.hypot(...e) || 1; const u = [e[0] / L, e[1] / L]; const h = 13; const base = [b[0] - u[0] * h * 0.8, b[1] - u[1] * h * 0.8];
+    const k = half && (m[0] - (a[0] + b[0]) / 2) * -u[1] + (m[1] - (a[1] + b[1]) / 2) * u[0] < 0 ? -1 : 1; // the one barb of a half arrow stands on the outside of its bow
     x.globalAlpha = alpha; x.lineCap = 'round'; x.lineJoin = 'round';
     for (const [col, w, g] of [[DARK, 7, 2.5], [AMBER, 3.2, 0]]) {
       x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(...a); x.quadraticCurveTo(...m, ...base); x.stroke();
-      x.beginPath(); x.moveTo(b[0] + u[0] * g, b[1] + u[1] * g); x.lineTo(b[0] - u[0] * h - u[1] * (h * 0.55 + g), b[1] - u[1] * h + u[0] * (h * 0.55 + g)); x.lineTo(b[0] - u[0] * h + u[1] * (h * 0.55 + g), b[1] - u[1] * h - u[0] * (h * 0.55 + g)); x.closePath(); x.fill();
+      x.beginPath(); x.moveTo(b[0] + u[0] * g, b[1] + u[1] * g); x.lineTo(b[0] - u[0] * h - u[1] * k * (h * 0.55 + g), b[1] - u[1] * h + u[0] * k * (h * 0.55 + g)); if (half) x.lineTo(...base); else x.lineTo(b[0] - u[0] * h + u[1] * (h * 0.55 + g), b[1] - u[1] * h - u[0] * (h * 0.55 + g)); x.closePath(); x.fill();
     }
     x.globalAlpha = 1;
   }
@@ -205,7 +207,7 @@ export function paintCharges(x, eye, S, spots = []) {
   const g = S.graph; const spot = n => (S.drawing ? eye.project(S.place.get(n)) : spots[n]);
   g.atoms.forEach((A, n) => {
     if (!A.q || (S.drawing && !S.place.has(n))) return; const s = spot(n); const way = o => Math.atan2(o.y - s.y, o.x - s.x);
-    const used = (S.drawing ? S.bonds : g.bonds).filter(b => b.a === n || b.b === n).map(b => way(spot(b.a === n ? b.b : b.a))); for (const l of S.sites) if (l.kind === 'lp' && l.a === n) { const q = eye.project(l.at); if (Math.hypot(q.x - s.x, q.y - s.y) > 0.3 * s.s * (S.drawing ? 0.5 : 1)) used.push(way(q)); }
+    const used = (S.drawing ? S.bonds : g.bonds).filter(b => b.a === n || b.b === n).map(b => way(spot(b.a === n ? b.b : b.a))); for (const l of S.sites) if ((l.kind === 'lp' || l.kind === 'e') && l.a === n) { const q = eye.project(l.at); if (Math.hypot(q.x - s.x, q.y - s.y) > 0.3 * s.s * (S.drawing ? 0.5 : 1)) used.push(way(q)); }
     if (S.drawing) { const side = letterSide(g, S.place, S.bonds, n); if (side) used.push(side > 0 ? 0 : Math.PI); }
     let best = { d: -1, t: -0.8 }; for (let k = 0; k < 32; k++) { const t = -0.8 + k / 32 * TAU; const d = Math.min(9, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-3) best = { d, t }; }
     const r = Math.max(8, Math.min(13, 0.2 * s.s)); const d = (S.drawing ? 0.28 : ballOf(A.el)[1]) * s.s + r * (S.drawing ? 1.15 : 0.9); const X = s.x + Math.cos(best.t + 0.3) * d; const Y = s.y + Math.sin(best.t + 0.3) * d;

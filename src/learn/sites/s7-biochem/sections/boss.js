@@ -6,7 +6,7 @@
 import { chairOf } from '../../../chamber/ring.js';
 
 const has = ids => p => ids.some(x => p.sites?.includes(x)); const from = (p, re) => p.arrows.some(a => re.test(a.from)); const to = (p, re) => p.arrows.some(a => re.test(a.to));
-const D = 'drawing'; const HIS = 'CC1=CN=CN1';
+const flat = smiles => ({ smiles, fischer: Array.from({ length: smiles.replace(/[^C]/g, '').length }, (_, k) => `C${k + 1}`) }); const D = 'drawing'; const HIS = 'CC1=CN=CN1';
 const THREE = chairOf('OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@@H](O[C@H]3[C@H](O)[C@@H](O)[C@H](O)O[C@@H]3CO)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O', { equatorial: ['C1', 'O14', 'O15', 'O16', 'O4', 'O5', 'C13', 'O7', 'O8', 'O9', 'C15'] });
 
 export default {
@@ -23,17 +23,17 @@ export default {
       slips: [{ payload: { ph: 5.5 } }, { payload: { ph: 7 } }, { payload: { ph: 11 } }]
     },
     {
-      idea: 'folds', title: 'What Breaks a Coil', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 2,
-      mols: { a: 'N[C@@H](CCC(N)=O)C(=O)O', b: 'N[C@@H](CC(C)C)C(=O)O', c: 'N1CCC[C@H]1C(=O)O', d: 'N[C@@H](C)C(=O)O' },
-      prompt: 'Joined into the middle of a chain, one of these leaves a gap in the hydrogen bonds of an alpha helix. Which one?',
-      answer: { sites: ['c.N1'] },
+      idea: 'cross', title: 'Two Ends Made Alike', kind: 'pick', touch: ['molecule'], view: D, stack: 'fit', cloud: false,
+      mols: { a: flat('O=C[C@H](O)[C@H](O)[C@H](O)CO'), b: flat('O=C[C@@H](O)[C@H](O)[C@H](O)CO'), c: flat('O=C[C@H](O)[C@@H](O)[C@H](O)CO'), d: flat('O=C[C@@H](O)[C@@H](O)[C@H](O)CO') },
+      prompt: 'Strong acid and an oxidant turn both ends of a sugar into $\\ce{COOH}$. Mark every sugar whose product matches its own mirror image.',
+      answer: { sites: ['a.O1', 'c.O1'], exact: true },
       misses: [
-        { when: has(['a.N1']), msg: 'Its side chain can form hydrogen bonds of its own, but its nitrogen still has a hydrogen to give inside the helix.' },
-        { when: has(['b.N1', 'd.N1']), msg: 'Its side chain points out of the helix. Once it is in the chain, its nitrogen still has one hydrogen.' }
+        { when: p => p.sites.length === 1 && has(['a.O1', 'c.O1'])(p), msg: 'That one does. Look at the others in the same way, with a mirror through the middle crossing.' },
+        { when: has(['b.O1', 'd.O1']), msg: 'In one you marked, the top and bottom $\\ce{OH}$ groups are on opposite sides, so a mirror across the middle does not carry one on to the other.' }
       ],
-      hints: ['Look at the nitrogen that would become part of the amide.', 'Count the hydrogens on each of those nitrogens, then take one away for the new bond.', 'A helix is held by the hydrogen on every nitrogen of the chain.'],
-      reward: { text: 'Its side chain closes a ring on its own nitrogen. Once that nitrogen is in an amide it has no hydrogen left to give.' },
-      slips: [{ payload: { sites: ['a.N1'] } }, { payload: { sites: ['d.N1'] } }]
+      hints: ['Draw each sugar with the same group at its top and at its bottom.', 'Now lay a mirror across the middle of the chain, and compare the top half with the bottom half.', 'The middle crossing lies in the mirror, so its side does not matter.'],
+      reward: { text: 'With both ends alike, these two have a mirror plane through the middle and do not turn polarized light. Emil Fischer used this to work out which sugar is which.' },
+      slips: [{ payload: { sites: ['a.O1'] } }, { payload: { sites: ['a.O1', 'b.O1'] } }, { payload: { sites: ['a.O1', 'c.O1', 'd.O1'] } }]
     },
     {
       idea: 'link', title: 'One Bend in the Chain', kind: 'pick', touch: ['bond'], one: true, trim: true, cloud: false, hide: ['pairs'],

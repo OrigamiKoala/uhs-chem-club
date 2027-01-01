@@ -37,6 +37,7 @@ const STEP_SECONDS = 2.4;
 const INTEGRITY = 3;
 const TIPS = {
   arrows: 'Drag from an electron pair (two dots, or a bond) to where it goes. Tap an arrow to remove it.',
+  half: 'Drag from a single electron (one dot) or a bond to where one electron goes. Tap an arrow to remove it.',
   pick: 'Tap a place to mark it. Tap again to unmark it.',
   rank: 'Tap the places in order, first to last.',
   molecule: 'Tap anywhere on a molecule to mark it. Tap again to unmark it.',
@@ -52,7 +53,7 @@ const TAG_ROOM = 18;
 const FOE_PATIENCE = 9000;
 
 /** Which tip and which memory of it a stage goes by: marking a molecule is not marking an atom. */
-const wayOf = S => (S.touch?.includes('molecule') ? (S.kind === 'rank' ? 'rank-molecule' : 'molecule') : S.ask === 'place' ? 'place' : S.kind);
+const wayOf = S => (S.touch?.includes('molecule') ? (S.kind === 'rank' ? 'rank-molecule' : 'molecule') : S.ask === 'place' ? 'place' : S.half ? 'half' : S.kind);
 /** Prose with `**word**` for a term met for the first time. */
 const rich = t => renderMath(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const calm = () => { try { return localStorage.getItem('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -254,7 +255,7 @@ export function mountChamber(container, ctx, SITE) {
     arm(id) { touch.armed = id; touch.dirty = true; }
   };
   touch.onSpin = () => glass.redraw();
-  const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || TOUCHED[S.kind], one: S.one, cloud: S.cloud, vibrate: S.vibrate });
+  const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || (S.half ? ['atom', 'e', 'bond'] : TOUCHED[S.kind]), one: S.one, half: S.half, cloud: S.cloud, vibrate: S.vibrate });
   /** Stand back far enough for every scene this stage will show, so nothing drifts off the glass when a molecule leaves. */
   function frameFor(spec, steps = playOf(spec)) { const first = openScene(full(spec.tagsAfter && !spec.tags ? { ...spec, tags: spec.tagsAfter } : spec)); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
   const learned = k => { try { return sessionStorage.getItem(`avalon_chamber_${k}`) === '1'; } catch (e) { return false; } };

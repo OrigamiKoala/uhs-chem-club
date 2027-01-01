@@ -252,9 +252,9 @@ export function letterSide(g, place, bonds, n) {
   const x = place.get(n)[0]; const xs = joined.map(b => place.get(b.a === n ? b.b : b.a)[0]); return xs.some(v => v > x + 0.3) && !xs.some(v => v < x - 0.3) ? -1 : 1;
 }
 
-/** Where an atom's lone pairs point: as far from its bonds and from each other as they can get. */
+/** Where an atom's lone pairs point, and last its single electron: as far from its bonds and from each other as they can get. */
 export function loneDirs(g, p, n) {
-  const count = lonePairs(g, n); if (!count) return [];
+  const count = lonePairs(g, n) + (g.atoms[n].one || 0); if (!count) return [];
   const nb = neighbours(g, n).map(k => unit(sub(at(p, k), at(p, n))));
   const back = nb.length ? unit(nb.reduce((v, u) => add(v, u, -1), [0, 0, 0])) : [0, 1, 0];
   let side = across(back);
@@ -284,7 +284,7 @@ export function furnish(scene, { hide = [], tags = null, lobes = false, loose = 
   const off = new Set(hide); const bare = n => scene.graph.atoms[n].el === 'H' && (off.has('hydrogens') || (trim && onCarbon(scene.graph, n)));
   const lines = links === 'holds' ? holdsOf(scene) : links || []; for (const id of lines.flat()) if (indexOf(scene.graph, id) < 0) throw new Error(`links: no atom "${id}"`);
   const sites = scene.sites.filter(s => !bare(s.a) && !(s.kind === 'bond' && bare(s.b)) && !(s.kind === 'lp' && off.has('pairs')));
-  return { ...scene, sites, lone: off.has('pairs') ? [] : scene.lone, off, tags, trim, links: lines, lobes: lobes && !scene.drawing ? lobesOf(scene.graph, scene.p) : [], loose: loose && !scene.drawing };
+  return { ...scene, sites, lone: off.has('pairs') ? scene.lone.filter(l => l.one) : scene.lone, off, tags, trim, links: lines, lobes: lobes && !scene.drawing ? lobesOf(scene.graph, scene.p) : [], loose: loose && !scene.drawing };
 }
 /** Put moved atoms on a scene that is already on the glass, with everything it was told kept. */
 const moved = (scene, p) => Object.assign(scene, furnish({ ...dress(scene.graph, p, scene.shared), mirror: scene.mirror }, { hide: [...(scene.off || [])], tags: scene.tags, trim: scene.trim, links: scene.links, lobes: Boolean(scene.lobes?.length), loose: scene.loose }));
@@ -332,9 +332,11 @@ export function dress(graph, p, shared = []) {
   const lone = []; const sites = [];
   graph.atoms.forEach((A, n) => {
     sites.push({ id: A.id, kind: 'atom', at: at(p, n), a: n });
-    loneDirs(graph, p, n).forEach(dir => {
-      lone.push({ id: `${A.id}:lp`, a: n, dir });
-      sites.push({ id: `${A.id}:lp`, kind: 'lp', at: add(at(p, n), dir, LONE_OUT), a: n });
+    const pairs = lonePairs(graph, n);
+    loneDirs(graph, p, n).forEach((dir, k) => {
+      const kind = k < pairs ? 'lp' : 'e';
+      lone.push({ id: `${A.id}:${kind}`, a: n, dir, ...(kind === 'e' ? { one: true } : {}) });
+      sites.push({ id: `${A.id}:${kind}`, kind, at: add(at(p, n), dir, LONE_OUT), a: n });
     });
   });
   for (const b of graph.bonds) sites.push({ id: siteId(graph, { kind: 'bond', a: b.a, b: b.b }), kind: 'bond', at: add([0, 0, 0], add(at(p, b.a), at(p, b.b)), 0.5), a: b.a, b: b.b });
@@ -411,7 +413,7 @@ export function buildDrawing({ mols, shared = [], stack = false, tags = null }) 
   const atoms = []; const bonds = []; const pos = []; const wedges = []; let left = 0; const names = Object.keys(mols);
   const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g])));
   const each = names.map(name => {
-    const m = molecule(mols[name]); const F = { ...flat(m.g) }; F.p = mols[name].wind ? pressed(F, m.p) : cornered(m.g, F); const t = (mols[name].tilt || 0) * Math.PI / 180;
+    const m = molecule(mols[name]); const F = mols[name].fischer ? crossed(m.g, mols[name].fischer) : { ...flat(m.g) }; if (!F.cross) F.p = mols[name].ends ? stretched(m.g, F, m.p, mols[name].wind) : mols[name].wind ? pressed(F, m.p) : cornered(m.g, F); const t = (mols[name].tilt || 0) * Math.PI / 180;
     if (t) F.p = F.p.map((v, i) => (i % 3 === 0 ? v * Math.cos(t) - F.p[i + 1] * Math.sin(t) : i % 3 === 1 ? F.p[i - 1] * Math.sin(t) + v * Math.cos(t) : v));
     const xs = F.at.map((_, i) => F.p[i * 3]); const ys = F.at.map((_, i) => F.p[i * 3 + 1]); return { m, F, x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)] };
   });
@@ -420,17 +422,40 @@ export function buildDrawing({ mols, shared = [], stack = false, tags = null }) 
     const off = stack ? spots[i][0] - (x[0] + x[1]) / 2 : left - x[0]; const drop = stack ? spots[i][1] - y[1] : 0;
     F.at.forEach((n, k) => { atoms.push(n + base); pos.push([F.p[k * 3] + off, F.p[k * 3 + 1] + drop]); });
     for (const b of F.graph.bonds) bonds.push({ a: F.at[b.a] + base, b: F.at[b.b] + base, order: b.order });
-    for (const w of wedgesOf(m.g, F)) wedges.push({ a: w.a + base, b: w.b + base, up: w.up });
+    if (!F.cross) for (const w of wedgesOf(m.g, F, mols[names[i]].ends)) wedges.push({ a: w.a + base, b: w.b + base, up: w.up });
     left += x[1] - x[0] + 1.9; base += m.g.atoms.length;
   });
   const mid = [0, 1].map(d => { const v = pos.map(q => q[d]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const place = new Map(atoms.map((n, i) => [n, [pos[i][0] - mid[0], pos[i][1] - mid[1], 0]]));
   return buildDrawing.from(graph, place, bonds, wedges, shared);
 }
+/**
+ * A Fischer projection: `{ smiles, fischer: ['C1', 'C2', ...] }` with the chain from top to bottom. The chain runs up and down and points away, and
+ * the groups left and right point toward you. Which side each group is on is worked out from the SMILES. Hydrogens on stereocenters are drawn.
+ */
+function crossed(g, chain) {
+  const at = []; const p = []; const put = (n, x, y) => { at.push(n); p.push(x, y, 0); }; const line = chain.map(k => indexOf(g, k)); if (line.some(n => n < 0) || line.some((n, k) => k && !bondBetween(g, line[k - 1], n))) throw new Error('fischer: the chain is not one line of atoms');
+  line.forEach((n, k) => {
+    const y = -k; put(n, 0, y); const rest = neighbours(g, n).filter(j => !line.includes(j)); const heavy = rest.filter(j => g.atoms[j].el !== 'H'); const end = k === 0 ? 1 : k === line.length - 1 ? -1 : 0;
+    if (end) { if (heavy.length === 1 && bondBetween(g, n, heavy[0]).order === 1) put(heavy[0], 0, y + end); else heavy.sort((a, b) => bondBetween(g, n, b).order - bondBetween(g, n, a).order).forEach((j, i) => put(j, i ? -0.87 : 0.87, y + end * 0.5)); return; }
+    if (!g.atoms[n].chir) { heavy.forEach((j, i) => put(j, i ? -1 : 1, y)); return; }
+    const [x, h] = [heavy[0], rest.find(j => j !== heavy[0])]; const spot = j => (j === line[k - 1] ? [0, 1, -1] : j === line[k + 1] ? [0, -1, -1] : [j === x ? 1 : -1, 0, 1]); const [a, b, c, d] = g.atoms[n].order.map(spot);
+    const s = (dot(sub(a, d), cross(sub(b, d), sub(c, d))) > 0) === (g.atoms[n].chir === '@') ? 1 : -1; put(x, s, y); put(h, -s, y);
+  });
+  const to = new Map(at.map((n, i) => [n, i])); if (g.atoms.some((A, n) => A.el !== 'H' && !to.has(n))) throw new Error('fischer: a group of more than one atom stands beside the chain');
+  return { cross: true, at, p: Float64Array.from(p), graph: { bonds: g.bonds.filter(b => to.has(b.a) && to.has(b.b)).map(b => ({ ...b, a: to.get(b.a), b: to.get(b.b) })) } };
+}
 /** The places of a wound chain (`chain.js`) as a drawing: its shape laid on the sheet, bonds about one unit long. */
 function pressed(F, p) {
   const v = F.at.map(n => at(p, n)); const mid = [0, 1, 2].map(d => v.reduce((s, q) => s + q[d], 0) / v.length); let [yz, d] = [0, 0]; for (const q of v) { const [y, z] = [q[1] - mid[1], q[2] - mid[2]]; yz += 2 * y * z; d += y * y - z * z; }
   const t = Math.atan2(yz, d) / 2; return Float64Array.from(v.flatMap(q => [(q[0] - mid[0]) / 1.5, ((q[1] - mid[1]) * Math.cos(t) + (q[2] - mid[2]) * Math.sin(t)) / 1.5, 0]));
+}
+/** A wound chain with `ends`: the sheet is the plane of the chain itself, and each group beside it stands one bond length out, its wedge on it. */
+function stretched(g, F, p, turns) {
+  const line = new Set(turns.flatMap(t => t.slice(0, 4)).map(k => indexOf(g, k))); const on = F.at.map(n => line.has(n)); const q = pressed({ at: F.at.filter((_, i) => on[i]) }, p); const out = new Float64Array(F.at.length * 3); let j = 0;
+  F.at.forEach((_, i) => { if (on[i]) { out.set(q.subarray(j * 3, j * 3 + 3), i * 3); j++; } });
+  F.at.forEach((n, i) => { if (on[i]) return; const b = F.graph.bonds.find(k => k.a === i || k.b === i); const k = b.a === i ? b.b : b.a; const sum = [0, 0]; for (const e of F.graph.bonds) { const o = e.a === k ? e.b : e.b === k ? e.a : -1; if (o >= 0 && on[o]) { sum[0] += out[o * 3] - out[k * 3]; sum[1] += out[o * 3 + 1] - out[k * 3 + 1]; } } const L = Math.hypot(...sum) || 1; out.set([out[k * 3] - sum[0] / L, out[k * 3 + 1] - sum[1] / L, 0], i * 3); });
+  return out;
 }
 /**
  * A bridge of one carbon settles exactly between its two neighbors, where a corner cannot be seen and the line reads as one bond. Any atom that
@@ -453,18 +478,19 @@ buildDrawing.from = (graph, place, bonds, wedges, shared) => {
   const sites = [];
   for (const [n, q] of place) {
     sites.push({ id: graph.atoms[n].id, kind: 'atom', at: q, a: n });
-    if (lonePairs(graph, n)) for (const d of flatLone(graph, place, bonds, n)) sites.push({ id: `${graph.atoms[n].id}:lp`, kind: 'lp', at: add(q, d, 0.36), a: n, dir: d });
+    const pairs = Math.min(3, lonePairs(graph, n)); const one = graph.atoms[n].one || 0;
+    if (pairs || one) flatLone(graph, place, bonds, n).forEach((d, k) => { const kind = k < pairs ? 'lp' : 'e'; sites.push({ id: `${graph.atoms[n].id}:${kind}`, kind, at: add(q, d, 0.36), a: n, dir: d, ...(kind === 'e' ? { one: true } : {}) }); });
   }
   for (const b of bonds) sites.push({ id: siteId(graph, { kind: 'bond', a: b.a, b: b.b }), kind: 'bond', at: add([0, 0, 0], add(place.get(b.a), place.get(b.b)), 0.5), a: b.a, b: b.b });
-  return { graph, drawing: true, place, bonds, wedges, sites, shared, charges: partialCharges(graph, shared), lone: sites.filter(s => s.kind === 'lp') };
+  return { graph, drawing: true, place, bonds, wedges, sites, shared, charges: partialCharges(graph, shared), lone: sites.filter(s => s.kind === 'lp' || s.kind === 'e') };
 };
 
-/** Lone-pair spots round a drawn atom: the widest gaps between its bonds. */
+/** Lone-pair spots round a drawn atom, and last that of its single electron: the widest gaps between its bonds. */
 function flatLone(g, place, bonds, n) {
   const q = place.get(n);
   const used = bonds.filter(b => b.a === n || b.b === n).map(b => { const o = place.get(b.a === n ? b.b : b.a); return Math.atan2(o[1] - q[1], o[0] - q[0]); });
   const out = []; const side = letterSide(g, place, bonds, n); if (side) used.push(side > 0 ? 0 : Math.PI);
-  for (let k = 0; k < Math.min(3, lonePairs(g, n)); k++) {
+  for (let k = 0; k < Math.min(3, lonePairs(g, n)) + (g.atoms[n].one || 0); k++) {
     let best = { d: -1, t: 0 };
     for (let j = 0; j < 24; j++) { const t = (j / 24) * 2 * Math.PI; const d = Math.min(7, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-6) best = { d, t }; }
     used.push(best.t); out.push([Math.cos(best.t), Math.sin(best.t), 0]);
@@ -472,14 +498,14 @@ function flatLone(g, place, bonds, n) {
   return out;
 }
 
-/** The solid and dashed wedge at each stereocenter, chosen so the flat drawing shows the mirror form the SMILES names. */
-function wedgesOf(g, F) {
+/** The solid and dashed wedge at each stereocenter, chosen so the flat drawing shows the mirror form the SMILES names. `ends` keeps them off a chain. */
+function wedgesOf(g, F, ends = false) {
   const out = []; const to = new Map(F.at.map((n, i) => [n, i])); const taken = new Set();
   g.atoms.forEach((A, n) => {
     if (!A.chir || A.order.length !== 4 || !to.has(n)) return;
     const drawn = A.order.filter(k => to.has(k));
     const inRing = k => { const b = bondBetween(g, n, k); if (!b) return false; const seen = new Set([n]); const stack = neighbours(g, n).filter(j => j !== k); while (stack.length) { const j = stack.pop(); if (j === k) return true; if (seen.has(j)) continue; seen.add(j); stack.push(...neighbours(g, j).filter(i => !seen.has(i))); } return false; };
-    const score = k => (inRing(k) ? 10 : 0) + (g.atoms[k].chir ? 5 : 0) + neighbours(g, k).length + (taken.has(k) ? 20 : 0);
+    const score = k => (inRing(k) ? 10 : 0) + (g.atoms[k].chir ? 5 : 0) + neighbours(g, k).length + (taken.has(k) ? 20 : 0) + (ends && neighbours(g, k).filter(j => g.atoms[j].el !== 'H').length > 1 ? 1 : 0);
     const pick = [...drawn].sort((x, y) => score(x) - score(y))[0];
     const spot = (k, up) => { if (!to.has(k)) return [0, 0, drawn.length === 3 ? (up ? -1 : 1) : 0]; const i = to.get(k); const c = to.get(n); return [F.p[i * 3] - F.p[c * 3], F.p[i * 3 + 1] - F.p[c * 3 + 1], k === pick ? (up ? 1 : -1) : 0]; };
     const [a, b, c, d] = A.order.map(k => spot(k, true));

@@ -62,18 +62,19 @@ export default {
       slips: [{ payload: { arrows: add('n.N1', 'a.C2', 'a.O2') } }, { payload: { arrows: [{ from: 'n.N1:lp', to: 'a.C6' }, { from: 'a.C6-a.Br1', to: 'a.Br1' }] } }, { step: 1, payload: { arrows: [{ from: 'a.O3:lp', to: 'a.C7-a.O3' }, { from: 'a.C7-n.N1', to: 'n.N1' }] } }]
     },
     {
-      idea: 'protect', title: 'What Needs a Cover?', kind: 'pick', touch: ['atom'], one: true, view: D, cloud: false,
-      mols: { a: 'COC(=O)CCCCC(CO)COCC=C' },
-      prompt: '$\\ce{CH3MgBr}$ should react with the ester of this molecule and nothing else. Which oxygen has to be covered first?',
-      answer: { sites: ['a.O3'] },
+      idea: 'far', title: 'Which Bond Is New?', kind: 'pick', touch: ['bond'], one: true, view: D, cloud: false,
+      mols: { a: 'COC(=O)CC(C1=CC=CC=C1)C(C(C)=O)C(C)=O' },
+      prompt: 'A Michael addition joined two smaller molecules into this one. Tap the bond that formed.',
+      answer: { sites: ['a.C4-a.C11'] },
       misses: [
-        { when: { site: 'a.O4' }, msg: 'That oxygen is joined to two carbons. It has no proton to give and no double bond to open.' },
-        { when: p => ['a.O1', 'a.O2'].includes(p.sites[0]), msg: 'That oxygen is part of the ester, the group that has to react. Covered, it would be left alone.' },
-        { when: p => /^a\.C/.test(p.sites[0]), msg: 'That is a carbon. The question asks for an oxygen.' }
+        { when: { site: 'a.C3-a.C4' }, msg: 'That bond was the C=C of one of the two molecules. The new bond starts from one of its ends.' },
+        { when: { site: 'a.C4-a.C5' }, msg: 'That bond holds the flat ring on. No enolate could have its charge on a carbon of that ring.' },
+        { when: p => ['a.C11-a.C12', 'a.C11-a.C14', 'a.C2-a.C3'].includes(p.sites[0]), msg: 'That bond joins a carbonyl to the carbon beside it. Both belonged to the same molecule from the start.' },
+        { when: p => p.sites.length === 1, msg: 'Cut the molecule at that bond: neither piece could be an enolate that adds to a C=C beside a carbonyl.' }
       ],
-      hints: ['Look at every group in the molecule besides the ester.', 'Compare what a Grignard reagent does with each: it adds to carbonyls, and it is a strong base.', 'The group with a proton that is easily taken would use the reagent up.'],
-      reward: { text: 'The $\\ce{OH}$ would transfer its proton to the Grignard reagent and use it up. The ether and the alkene do not react with it, so they need no protecting group.' },
-      slips: [{ payload: { sites: ['a.O4'] } }, { payload: { sites: ['a.O2'] } }, { payload: { sites: ['a.C12'] } }]
+      hints: ['Look for the carbon whose hydrogen is most acidic, the one between two carbonyls.', 'Compare the bonds around that carbon, and ask which one leads to a carbon two places from another carbonyl.', 'Count from the ester: its carbonyl carbon, the next carbon, then the far end where a nucleophile attacks.'],
+      reward: { text: 'The enolate had its charge between two ketones. It attacked the far end of a C=C beside the ester, and a proton finished the job.' },
+      slips: [{ payload: { sites: ['a.C3-a.C4'] } }, { payload: { sites: ['a.C4-a.C5'] } }, { payload: { sites: ['a.C11-a.C12'] } }]
     },
     {
       idea: 'order', title: 'Plan the Whole Route', kind: 'choice', view: D, stack: true, cloud: false,

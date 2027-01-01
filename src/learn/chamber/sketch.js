@@ -5,10 +5,12 @@
  *   kind: 'sketch'
  *   answer  { smiles: 'CCOC(C)=O' }      payload { smiles }      any way of writing or drawing the same molecule is the same answer
  *   given   { formula: true }            the prompt states the formula, so a drawing with another one is told so first
+ *   extra   ['S']                        elements beyond the usual ones that this stage's tools offer (sulfur)
  *   spectrum                             a wrong drawing is told the first thing on the sheets it disagrees with (`spectra.js` `disagree`)
  *
  * A stage of this kind has no `mols`: the glass holds the student's drawing, which starts as one carbon. `after: { mols }` shows the molecule
- * once it is right. Atoms are C, N, O, Cl and Br with their usual number of bonds; hydrogens fill the places left.
+ * once it is right. With no `spectrum` (a molecule drawn from its name, or from `from`: what a reaction starts with), a wrong drawing is
+ * told what it has too many or too few of (`unlike`). Atoms are C, N, O, Cl and Br with their usual number of bonds; hydrogens fill the places left.
  */
 import { addKind } from './grade.js';
 import { addPanel } from './chamber.js';
@@ -17,7 +19,7 @@ import { buildDrawing } from './scene.js';
 import { nominalMass, disagree, alike } from './spectra.js';
 import { renderMath } from '../../ui/math.js';
 
-export const ROOM = { C: 4, N: 3, O: 2, Cl: 1, Br: 1 }; const NAME = { C: 'carbon', N: 'nitrogen', O: 'oxygen', Cl: 'chlorine', Br: 'bromine' };
+export const ROOM = { C: 4, N: 3, O: 2, S: 2, Cl: 1, Br: 1 }; const NAME = { C: 'carbon', N: 'nitrogen', O: 'oxygen', S: 'sulfur', Cl: 'chlorine', Br: 'bromine' };
 const MOST = 16;
 /** A drawing: { atoms: [{ key, el }], bonds: [{ a, b, order }] }, a and b being keys that never change. */
 export const fresh = () => ({ atoms: [{ key: 1, el: 'C' }], bonds: [], next: 2 });
@@ -69,20 +71,31 @@ export function tapsFor(smiles) {
   return { taps, end: s };
 }
 
+/** Where a drawing differs from the molecule asked for by name, in words that do not give the molecule away. */
+export function unlike(g, want, from = 'the name') {
+  const named = from === 'the name';
+  const n = (G, el) => G.atoms.filter(A => A.el === el).length; const say = el => `${n(g, el) || 'no'} ${NAME[el]}${n(g, el) === 1 ? '' : 's'}`;
+  if (n(g, 'C') !== n(want, 'C')) return `Your drawing has ${say('C')}. ${named ? 'Count the carbons in each part of the name, and add them.' : `Count the carbons of ${from} again.`}`;
+  const other = ['O', 'N', 'S', 'Cl', 'Br'].find(el => n(g, el) !== n(want, el)); if (other) return `Your drawing has ${say(other)}. ${named ? 'Check that against the groups in the name.' : `Follow each of them from ${from}.`}`;
+  if (n(g, 'H') !== n(want, 'H')) return `Your drawing is $${formulaTex(g)}$, which has too ${n(g, 'H') > n(want, 'H') ? 'many' : 'few'} hydrogens. Check its double bonds and rings against ${from}.`;
+  return `Every atom is there, but they are joined in another order. ${named ? 'Number the chain from the end the name uses, and check each number.' : `Number the carbons of ${from}, and check which one holds each group.`}`;
+}
+
 addKind('sketch', {
   ask: 'Draw a molecule first.',
   blank: p => !p?.smiles || p.smiles === 'C',
   solution: stage => ({ smiles: stage.answer.smiles }),
   grade(stage, scene, p) {
     const g = parseSmiles(p.smiles); if ([stage.answer.smiles, ...(stage.answer.also || [])].some(s => alike(g, parseSmiles(s)))) return { ok: true };
+    if (!stage.spectrum) return { ok: false, generic: false, msg: unlike(g, parseSmiles(stage.answer.smiles), stage.from) };
     return { ok: false, generic: false, msg: disagree(g, stage.spectrum, stage.given?.formula ? formulaTex : null) };
   }
 });
 
-const TOOLS = [['C', 'C', 'Add a carbon'], ['N', 'N', 'Add a nitrogen'], ['O', 'O', 'Add an oxygen'], ['Cl', 'Cl', 'Add a chlorine'], ['Br', 'Br', 'Add a bromine'], ['ring', 'Ring', 'Add a benzene ring'], ['join', 'Join', 'Join two atoms'], ['erase', 'Erase', 'Erase an atom or a bond']];
+const TOOLS = [['C', 'C', 'Add a carbon'], ['N', 'N', 'Add a nitrogen'], ['O', 'O', 'Add an oxygen'], ['S', 'S', 'Add a sulfur'], ['Cl', 'Cl', 'Add a chlorine'], ['Br', 'Br', 'Add a bromine'], ['ring', 'Ring', 'Add a benzene ring'], ['join', 'Join', 'Join two atoms'], ['erase', 'Erase', 'Erase an atom or a bond']];
 addPanel('sketch', (host, stage, onChange, glass) => {
   let tool = 'C'; let now = fresh(); let past = []; let locked = false; let from = null; let ids = new Map(); let place = null; let smiles = 'C';
-  host.innerHTML = `<div class="ch-sketch"><div class="ch-sketch-tools" role="radiogroup" aria-label="What a tap adds">${TOOLS.map(([id, face, name]) => `<button type="button" role="radio" class="btn-secondary quest-btn-sm" data-tool="${id}" aria-label="${name}">${face}</button>`).join('')}<button type="button" class="btn-secondary quest-btn-sm" data-undo>Undo</button></div><div class="ch-sketch-line"><output></output><span class="ch-sketch-say" aria-live="polite"></span></div></div>`;
+  host.innerHTML = `<div class="ch-sketch"><div class="ch-sketch-tools" role="radiogroup" aria-label="What a tap adds">${TOOLS.filter(([id]) => id !== 'S' || stage.extra?.includes('S')).map(([id, face, name]) => `<button type="button" role="radio" class="btn-secondary quest-btn-sm" data-tool="${id}" aria-label="${name}">${face}</button>`).join('')}<button type="button" class="btn-secondary quest-btn-sm" data-undo>Undo</button></div><div class="ch-sketch-line"><output></output><span class="ch-sketch-say" aria-live="polite"></span></div></div>`;
   const out = host.querySelector('output'); const say = host.querySelector('.ch-sketch-say'); const undo = host.querySelector('[data-undo]');
   const pick = t => { tool = t; from = null; glass.arm(null); for (const b of host.querySelectorAll('[data-tool]')) { const on = b.dataset.tool === t; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', String(on)); } };
   /** Lay the drawing out again, turned to lie as near as it can to where it was. */
