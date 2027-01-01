@@ -1578,7 +1578,9 @@ export function mergeStatic(group, { keep = [] } = {}) {
     if (!buckets.has(key)) buckets.set(key, { geos: [], cast: false, receive: false });
     const bucket = buckets.get(key);
 
-    const g = bakedCopy(o.geometry, _bake.multiplyMatrices(inverse, o.matrixWorld), keep);
+    // A material that reads attributes of its own names them (`userData.keep`), so its paint is not baked away.
+    const own = o.material.userData.keep ? [...keep, ...o.material.userData.keep] : keep;
+    const g = bakedCopy(o.geometry, _bake.multiplyMatrices(inverse, o.matrixWorld), own);
     // Merging needs every input to carry the same attributes; a geometry
     // missing uv or normal would silently poison the whole batch.
     if (!g.attributes.uv) {
@@ -1587,7 +1589,7 @@ export function mergeStatic(group, { keep = [] } = {}) {
     }
     if (!g.attributes.normal) g.computeVertexNormals();
     for (const name of Object.keys(g.attributes)) {
-      if (!['position', 'normal', 'uv', ...keep].includes(name)) g.deleteAttribute(name);
+      if (!['position', 'normal', 'uv', ...own].includes(name)) g.deleteAttribute(name);
     }
     bucket.geos.push(g);
     bucket.cast = bucket.cast || o.castShadow;
@@ -1631,7 +1633,7 @@ export function mergeStatic(group, { keep = [] } = {}) {
       });
     }
     // A kept attribute present on some parts and not others is filled with 1s where it is missing.
-    for (const name of keep) {
+    for (const name of material.userData.keep ? [...keep, ...material.userData.keep] : keep) {
       const src = bucket.geos.find(g => g.attributes[name]);
       if (!src) continue;
       const size = src.attributes[name].itemSize;

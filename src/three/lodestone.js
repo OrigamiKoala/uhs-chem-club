@@ -21,7 +21,7 @@
  *   lodestone/terrain.js      the one height field, the ground, the carved rock, the scree, the pad
  *   lodestone/skin.js, wardrobe.js, pictures.js   the photographed surfaces, and which of them everything is made of
  *   lodestone/build.js        the forge everything is built with
- *   lodestone/stations.js     the six hosts (host-plan.js says which alcove each stands in)
+ *   lodestone/stations.js     the eight hosts (host-plan.js says which alcove each stands in)
  *   lodestone/plant.js        the lamps, the Coil's cable, what runs down the walls and hangs over the runs
  *   lodestone/works.js        the railway and its train, the headframe, the mill, the ropeway
  *   lodestone/pothole.js      the ring crane, the separators and the galleries round the Coil
@@ -54,6 +54,8 @@ import { kit, isLite } from './lib/lite.js';
 import { buildCamp } from './lodestone/camp.js';
 import { buildFar } from './lodestone/far.js';
 import { buildGrowth } from './lodestone/growth.js';
+import { labMaterials } from './labware.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { HOST_BUILDERS } from './lodestone/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
@@ -154,6 +156,8 @@ export class LodestoneWorld {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
+    // The sample house's and the assay alcove's glass, china and salts.
+    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.M = M;
     this.lanternMat = M.lantern;
   }

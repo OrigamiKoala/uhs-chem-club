@@ -4,7 +4,7 @@
  * banned stand-in for them.
  */
 
-export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'boss-coil'];
+export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'q7-isomers', 'q8-field', 'boss-coil'];
 
 export const TERMS = [
   { id: 'subshell', term: '3d subshell', gloss: 'five orbitals of equal energy that fill in the fourth row of the periodic table', quest: 'q1-dblock', stage: 1, re: /\b3d subshell\b/i },
@@ -25,7 +25,14 @@ export const TERMS = [
   { id: 'crystal-field', term: 'crystal field splitting', gloss: 'the energy gap that opens between d orbitals pointing at ligands and those pointing between them', quest: 'q5-colour', stage: 2, re: /\bcrystal field splitting\b/i },
   { id: 'paramagnetic', term: 'paramagnetic', gloss: 'pulled toward a magnet because of unpaired electrons', quest: 'q6-spin', stage: 1, re: /\bparamagnetic\b/i },
   { id: 'pairing-cost', term: 'pairing cost', gloss: 'the extra energy needed to put two repelling electrons into the same orbital', quest: 'q6-spin', stage: 3, re: /\bpairing cost\b/i },
-  { id: 'spin', term: 'high spin and low spin', gloss: 'd electrons spread across both levels (high spin) or paired in the lower level (low spin)', quest: 'q6-spin', stage: 3, re: /\b(high|low) spin\b/i }
+  { id: 'spin', term: 'high spin and low spin', gloss: 'd electrons spread across both levels (high spin) or paired in the lower level (low spin)', quest: 'q6-spin', stage: 3, re: /\b(high|low) spin\b/i },
+  { id: 'linkage-isomers', term: 'linkage isomers', gloss: 'complexes that differ in which atom of a ligand is bonded to the metal', quest: 'q7-isomers', stage: 5, re: /\blinkage isomers?\b/i },
+  { id: 'fac', term: 'fac', gloss: 'three like ligands on one face of the octahedron, all side by side', quest: 'q7-isomers', stage: 6, re: /\bfac(?:ial)?\b/ },
+  { id: 'mer', term: 'mer', gloss: 'three like ligands in a line round the middle, two of them opposite', quest: 'q7-isomers', stage: 6, re: /\bmer(?:idional)?\b/ },
+  { id: 'optical-isomers', term: 'optical isomers', gloss: 'mirror images that cannot be turned to fit each other', quest: 'q7-isomers', stage: 7, re: /\boptical isomers?\b/i },
+  { id: 'spectrochemical-series', term: 'spectrochemical series', gloss: 'ligands listed by how far each one splits the d orbitals', quest: 'q8-field', stage: 1, re: /\bspectrochemical series\b/i },
+  { id: 'eighteen-electron-rule', term: '18-electron rule', gloss: 'many metals with ligands such as $\\ce{CO}$ stop at 18 outer electrons', quest: 'q8-field', stage: 8, re: /\b18-electron rule\b/i },
+  { id: 'lanthanide-contraction', term: 'lanthanide contraction', gloss: 'the steady shrinking across the lanthanides, which leaves the metals after them small', quest: 'q8-field', stage: 9, re: /\blanthanide contraction\b/i }
 ];
 
 export const BANNED = [

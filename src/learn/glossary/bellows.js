@@ -22,6 +22,7 @@ export const TERMS = [
   { id: 'ideal-gas-law', term: 'ideal gas law', gloss: '$PV = nRT$, linking pressure, volume, moles, and kelvin temperature', quest: 'q3-ideal', stage: 3, re: /\bideal gas law\b/i },
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass of one mole of a substance, in $\\text{g/mol}$', quest: 'q3-ideal', stage: 5, recap: 'Tallow', re: /\bmolar mass(?:es)?\b/i },
   { id: 'atmosphere', term: 'atmosphere (atm)', gloss: 'a unit of pressure equal to $101.3\\text{ kPa}$', quest: 'q3-ideal', stage: 6, re: /\batmospheres?\b|\batm\b/ },
+  { id: 'gas-density', term: 'density of a gas', gloss: 'its mass divided by its volume, in $\\frac{\\text{g}}{\\text{L}}$', quest: 'q3-ideal', stage: 8, re: /\bdensity\b/i },
   { id: 'partial-pressure', term: 'partial pressure', gloss: 'the pressure one gas in a mixture would have if it were alone', quest: 'q4-mixtures', stage: 2, re: /\bpartial pressures?\b/i },
   { id: 'dalton', term: 'Dalton\'s law', gloss: 'the total pressure of a gas mixture is the sum of its partial pressures', quest: 'q4-mixtures', stage: 2, re: /\bdalton.?s law\b/i },
   { id: 'mole-fraction', term: 'mole fraction', gloss: 'one gas\'s moles divided by all the moles in the mixture', quest: 'q4-mixtures', stage: 4, re: /\bmole fractions?\b/i },
@@ -30,7 +31,10 @@ export const TERMS = [
   { id: 'diffusion', term: 'diffusion', gloss: 'one gas spreading through another gas by random motion and collisions', quest: 'q5-speed', stage: 5, re: /\bdiffus(e|es|ed|ing|ion)\b/i },
   { id: 'graham', term: 'Graham\'s law', gloss: 'lighter gases effuse faster: half-empty time scales with the square root of molar mass', quest: 'q5-speed', stage: 6, re: /\bgraham.?s law\b/i },
   { id: 'ideal-gas', term: 'ideal gas', gloss: 'a gas that obeys the ideal gas law at every temperature and volume', quest: 'q6-real', stage: 2, re: /\bideal gas(?:es)?\b/i },
-  { id: 'real-gas', term: 'real gas', gloss: 'a gas whose pressure differs from the ideal gas law due to particle size and attractions', quest: 'q6-real', stage: 2, re: /\breal gas(?:es)?\b/i }
+  { id: 'real-gas', term: 'real gas', gloss: 'a gas whose pressure differs from the ideal gas law due to particle size and attractions', quest: 'q6-real', stage: 2, re: /\breal gas(?:es)?\b/i },
+  { id: 'compressibility', term: 'compressibility factor ($Z$)', gloss: '$\\frac{PV}{nRT}$ from measured values: 1 for an ideal gas', quest: 'q6-real', stage: 6, re: /\bcompressibility factor\b/i },
+  { id: 'van-der-waals', term: 'van der Waals equation', gloss: 'the ideal gas law corrected for attractions ($a$) and for the volume of the particles ($b$)', quest: 'q6-real', stage: 7, re: /\bvan der waals equation\b/i },
+  { id: 'critical-temperature', term: 'critical temperature', gloss: 'the temperature above which a gas cannot be pressed into a liquid', quest: 'q6-real', stage: 8, re: /\bcritical temperature\b/i }
 ];
 
 /** Words that must not stand in for real gas terms in Bellows' play text. */

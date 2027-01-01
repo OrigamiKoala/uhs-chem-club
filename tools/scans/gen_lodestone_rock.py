@@ -97,6 +97,9 @@ class Field:
         h = y - F; tall = T - F; low = smooth(3.3, 2.5, h)
         S = self.setback(x, y, z, h, top - y, tall, low)
         f = d - S
+        # What the water left of a bed over the long run: an arch. Before the alcoves, so that its foot is cut off where the sample house was dug.
+        q = z + 28; w = 2.1 + .055 * q * q + (self.noise(x * .5, y * .4, z * .5, 23) - .5) * 1.3; under = -3.1 - .085 * q * q + (self.noise(x * .4, 0 * x, z * .4, 24) - .5) * 1.1; over = 1.0 + (self.noise(x * .35, 0 * x, z * .35, 25) - .5) * 1.1
+        k, cut, _ = self.bed(x, y, z); f = np.where(np.abs(q) < 10, np.maximum(f, np.minimum(w - cut * .55 - np.abs(x + 9.), np.minimum(y - under, over - y))), f)
         # The alcoves, each air of its own under its roof.
         for n, A in enumerate(P['alcoves']):
             r = A['rect']; near = (x > r['minX'] - 5) & (x < r['maxX'] + 5) & (z > r['minZ'] - 5) & (z < r['maxZ'] + 5)
@@ -115,10 +118,8 @@ class Field:
             if A['chimney']:
                 a, b = A['chimney']; mid = (a + b) / 2 + (self.noise(X * .16, Y * .11, Z * .16, 15) - .5) * 1.7 * smooth(3, 12, hh); half = (b - a) / 2 * (.85 + .7 * self.noise(X * .25, Y * .2, Z * .25, 16)); slot = np.maximum(np.abs(back - mid) - half, np.maximum(closed[0], np.maximum(closed[1], closed[2])) - s); q = np.minimum(q, np.maximum(slot, -(hh - .2)))
             f[near] = np.minimum(B, q)
-        # A boulder wedged between the walls of the run to the chimney, and what the water left of a bed over the long run: an arch.
+        # A boulder wedged between the walls of the run to the chimney.
         q = 1 - np.sqrt(((x + 19.5) / 2.5) ** 2 + ((y - (F + 9.3)) / 2.0) ** 2 + ((z + 2.4) / 6.7) ** 2 + 1e-6) + (self.noise(x * .55, y * .55, z * .55, 21) - .5) * .30 + (self.noise(x * 1.5, y * 1.5, z * 1.5, 22) - .5) * .12; f = np.maximum(f, q * 2.1)
-        q = z + 28; w = 2.1 + .055 * q * q + (self.noise(x * .5, y * .4, z * .5, 23) - .5) * 1.3; under = -3.1 - .085 * q * q + (self.noise(x * .4, 0 * x, z * .4, 24) - .5) * 1.1; over = 1.0 + (self.noise(x * .35, 0 * x, z * .35, 25) - .5) * 1.1
-        k, cut, _ = self.bed(x, y, z); f = np.where(np.abs(q) < 10, np.maximum(f, np.minimum(w - cut * .55 - np.abs(x + 9.), np.minimum(y - under, over - y))), f)
         # The top of the rock, and the grit banked against its foot.
         f = np.minimum(f, top - y)
         bank = np.clip((d + .12) * .8, 0, .85) * (.25 + 1.1 * self.noise(x * .4, 0 * x, z * .4, 27)) + (self.noise(x * 2.7, 0 * x, z * 2.7, 28) - .5) * .12 - .06; inside = np.zeros(x.shape, bool)

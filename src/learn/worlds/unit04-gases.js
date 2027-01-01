@@ -48,7 +48,7 @@ export const UNIT_04 = {
       title: 'The Ideal Gas Law',
       line: 'Find how much gas sits inside a sealed tank with one equation.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit04/q3-ideal.js')
     },
@@ -76,7 +76,7 @@ export const UNIT_04 = {
       title: 'Real Gases',
       line: 'Find when real gases stop following the ideal gas law.',
       arena: 'bench',
-      stageCount: 5,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit04/q6-real.js')
     },

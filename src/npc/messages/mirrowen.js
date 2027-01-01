@@ -147,6 +147,38 @@ export const MESSAGES = [
     signoff: 'Joss'
   },
   {
+    id: 'unit06/q8-fraction',
+    questKey: 'unit06/q8-fraction',
+    worldId: 'unit06',
+    worldName: 'Mirrowen',
+    questTitle: 'Mole Fraction and Vapor',
+    fromId: 'mirrowen-barge',
+    fromName: 'Pim Doorn',
+    fromRole: 'Boatman',
+    subject: 'The stove on the boat',
+    body: [
+      'I sniff every can now before it goes near my stove. If it smells sharp, it goes back on the dock, whatever the label says.',
+      'Joss found four more drums with light fuel cut into them. I was sleeping next to one.'
+    ],
+    signoff: 'Pim'
+  },
+  {
+    id: 'unit06/q9-particles',
+    questKey: 'unit06/q9-particles',
+    worldId: 'unit06',
+    worldName: 'Mirrowen',
+    questTitle: 'Counting Particles',
+    fromId: 'mirrowen-dockwatch',
+    fromName: 'Bertil Moss',
+    fromRole: 'Dock watch',
+    subject: 'Dry boots',
+    body: [
+      'I’ve put the road salt out along the whole near dock and nobody has gone over on the ice since.',
+      'One of the loaders asked me why it works. I told him it’s all in how many bits it breaks into. He looked at me like I’d grown a second head.'
+    ],
+    signoff: 'Bertil'
+  },
+  {
     id: 'unit06/boss-undertow',
     questKey: 'unit06/boss-undertow',
     worldId: 'unit06',

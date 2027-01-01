@@ -64,8 +64,17 @@ function fronts(W) {
     const f = F(room(6)); canopy(w, f.d[0], f.d[1], f.y + 4.55, f.z - 0.1, 1.7, 'c6'); for (let x = f.b[0] + 0.5; x < f.b[1]; x += 0.75) w.box('concrete', [0.12, 0.7, 0.62], [x, f.t - 0.42, f.z - 0.32], { c: 0.015, solid: false });
     for (const x of [7.6, 14.2]) { const z = 1.6, y = Math.max(f.t + 0.35, w.land(x, z)); w.lathe('tower', [[1.75, -0.35], [1.75, 0.3], [1.5, 0.3], [1.5, 3.5], [1.62, 3.6], [1.62, 3.9], [1.3, 3.9], [1.3, 2.4]], 30, [x, y, z]); w.lathe('rusted', [[1.34, 3.7], [1.34, 4.7], [1.4, 4.7], [1.4, 3.7]], 28, [x, y, z], { solid: false }); w.cyl('blackP', 1.3, 1.3, 0.03, 24, [x, y + 3.0, z], { solid: false }); for (const h of [1.2, 2.5]) w.cyl('darkSteel', 1.53, 1.53, 0.1, 30, [x, y + h, z], { open: true, solid: false }); w.ladder('galv', x, y - 0.2, y + 3.9, z - 1.55, Math.PI, { off: 0.12 }); vents.push({ x, y: y + 4.6, z, size: 1.2, rise: 20, life: 13, rate: 0.7, alpha: 0.32 }); }
   }
+  { // 8. The engine house: a canopy, the compressor's exhaust up its face.
+    const f = F(room(8)); canopy(w, f.d[0] + 0.1, f.d[1] - 0.1, f.y + 4.55, f.z - 0.1, 1.9, null); w.pipe('lagging', [[7.0, f.y + 2.6, f.z + 0.3], [7.0, f.y + 2.6, f.z - 0.4], [7.0, f.t + 1.4, f.z - 0.4]], 0.14, { every: 1.4, lap: 'galv' }); w.flange([7.0, f.y + 2.6, f.z - 0.04], [0, 0, 1], 0.14); w.gauge([8.2, f.y + 2.1, f.z - 0.12], [0, 0, -1], 0.12);
+    for (const s of [9.9, 16.5]) w.bulkhead(s, f.y + 3.4, f.z, Math.PI); down(w, 19.6, f.y, f.t - 0.2, f.z);
+  }
+  { // 9. The crystal store: iron tie plates in the brick, a canopy, a lamp either side of the door.
+    const f = F(room(9)); canopy(w, f.d[0] + 0.05, f.d[1] - 0.05, f.y + 4.5, f.z - 0.1, 1.7, null, { key: 'timber', top: 'copper' });
+    for (const x of [f.x0 + 1.0, f.x1 - 1.0]) for (const y of [1.7, 3.9]) w.within([x, f.y + y, f.z - 0.05], () => { for (const s of [-1, 1]) w.box('rusted', [0.62, 0.09, 0.04], [0, 0, 0], { rot: [0, 0, s * Math.PI / 4], solid: false }); w.cyl('rusted', 0.06, 0.06, 0.08, 6, [0, 0, -0.03], { rot: [Math.PI / 2, 0, 0], solid: false }); });
+    for (const s of [31.0, 38.4]) w.bulkhead(s, f.y + 3.2, f.z, Math.PI); down(w, 28.0, f.y, f.t - 0.2, f.z);
+  }
   // Along the tops of the retaining walls: pipes and a tray on saddles, a valve here and there.
-  for (const [a, b, z, l, k] of [[2.95, 23.1, 42.34, 1, 0], [38.9, 45.6, 42.34, 1, 1], [-25.4, -3.0, 18.34, 2, 0], [13.9, 43.1, 18.34, 2, 1], [58.9, 75.6, 18.34, 2, 0], [-55.6, -37.0, -5.66, 3, 1], [-20.7, 3.1, -5.66, 3, 0], [18.9, 33.6, -5.66, 3, 1], [47.6, 63.6, -29.66, 4, 0]]) {
+  for (const [a, b, z, l, k] of [[38.9, 45.6, 42.34, 1, 1], [-25.4, -3.0, 18.34, 2, 0], [13.9, 26.9, 18.34, 2, 1], [58.9, 75.6, 18.34, 2, 0], [-55.6, -37.0, -5.66, 3, 1], [-20.7, 3.1, -5.66, 3, 0], [18.9, 33.6, -5.66, 3, 1], [47.6, 63.6, -29.66, 4, 0]]) {
     const y = LEVEL[l] + 1.3, m = Math.max(2, Math.round((b - a) / 3)); w.pipe(k ? 'lagging' : 'greenP', [[a + 0.2, y - 1.2, z + 0.12], [a + 0.2, y + 0.3, z + 0.12], [b - 0.2, y + 0.3, z + 0.12], [b - 0.2, y - 1.2, z + 0.12]], 0.11, { every: 3, lap: k ? 'galv' : null }); w.pipe('copper', [[a + 0.5, y - 0.1, z - 0.13], [a + 0.5, y + 0.2, z - 0.13], [b - 0.5, y + 0.2, z - 0.13], [b - 0.5, y - 0.1, z - 0.13]], 0.035, { bend: 0.1 });
     for (let i = 0; i <= m; i++) { const x = mix(a + 0.6, b - 0.6, i / m); w.box('darkSteel', [0.08, 0.17, 0.4], [x, y + 0.085, z], { solid: false }); w.band('darkSteel', [x, y + 0.3, z + 0.12], [1, 0, 0], 0.11, 0.05); } const v = mix(a, b, 0.62); w.valve([v, y + 0.3, z + 0.12], [1, 0, 0], 0.11, { key: 'redP' }); w.gauge([v - 1.1, y + 0.62, z + 0.0], [0, 0.2, -1], 0.08); w.bar('brass', [v - 1.1, y + 0.38, z + 0.1], [v - 1.1, y + 0.55, z + 0.03], 0.012, 5);
   }

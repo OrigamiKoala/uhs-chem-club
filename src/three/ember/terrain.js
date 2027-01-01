@@ -1,8 +1,8 @@
 /**
  * ember/terrain.js — Ember Reach's built shells and its far plant. The ground itself is `land.js`, the rock faces are `scarps.js`.
  *
- * Roofed rooms and their doorway passages are crisp architectural shells (`phys: 'ground'`, merged per material), seven of them (`ribs`, `sinterArch`,
- * `brickVault`, `overhang`, `gantry`, `baffle`, `turbineHall`), with retaining walls along every step of the slope and open 1.05 m steel railings along
+ * Roofed rooms and their doorway passages are crisp architectural shells (`phys: 'ground'`, merged per material), nine of them (`ribs`, `sinterArch`,
+ * `brickVault`, `overhang`, `gantry`, `baffle`, `turbineHall`, `linerArch`, `coffer`), with retaining walls along every step of the slope and open 1.05 m steel railings along
  * every lake-facing drop. `buildRibbon` and `buildDisc` lay flat strips and rounds on any height field; other worlds use them.
  */
 
@@ -137,7 +137,7 @@ export function buildCalderaShells(ctx, plan) {
   // Galleries the cliff is banked over (`caldera-plan.js` `bankGalleries`): their roof stops flush with the facade.
   const buriedIds = new Set((plan.buriedRooms ? plan.buriedRooms() : []).map(g => g.id));
 
-  /* 1. THE SEVEN ROOMS — each with its own shell architecture */
+  /* 1. THE NINE ROOMS — each with its own shell architecture */
   for (const v of plan.volumes) {
     if (v.kind !== 'room') continue;
     const rm = v.room;
@@ -166,7 +166,8 @@ export function buildCalderaShells(ctx, plan) {
     // Choose wall material per room architecture.
     const wallMat = rm.shell === 'brickVault' ? 'brick'
       : rm.shell === 'turbineHall' ? 'hallWall'
-      : rm.shell === 'gantry' || rm.shell === 'baffle' ? 'concrete'
+      : rm.shell === 'gantry' || rm.shell === 'baffle' || rm.shell === 'linerArch' ? 'concrete'
+      : rm.shell === 'coffer' ? 'brick'
       : rm.shell === 'sinterArch' ? 'sinterWarm'
       : 'rock';
 
@@ -267,6 +268,22 @@ export function buildCalderaShells(ctx, plan) {
         const bm = (rm.bay[0] + rm.bay[1]) / 2;
         addBox(buckets, 'concrete', 0.45, top, 0.55, bm, y0 + top / 2, r.minZ - WALL_T / 2);
       }
+    } else if (rm.shell === 'linerArch') {
+      // Room 8: Poured walls under a low arch of corrugated liner plate, on rolled ribs that come down to the walls.
+      roof('concrete', 1.4, 0.45, y0 + top + 0.225);
+      const n = 11, rise = 0.62, low = y0 + top - 0.62, up = t => low + rise * Math.sin(Math.PI * t);
+      for (let i = 0; i < n; i++) {
+        const a = i / n, b = (i + 1) / n, run = W / n, dy = up(b) - up(a), x = r.minX + W * (a + b) / 2, y = (up(a) + up(b)) / 2, tilt = Math.atan2(dy, run);
+        addBox(buckets, 'roofSheet', Math.hypot(run, dy) + 0.02, 0.05, D, x, y, cz, 0, 0, tilt);
+        for (const z of [r.minZ + 1.6, cz - 1.7, cz + 1.7, r.maxZ - 1.6]) { addBox(buckets, 'darkSteel', Math.hypot(run, dy) + 0.03, 0.14, 0.03, x, y - 0.09, z, 0, 0, tilt); addBox(buckets, 'darkSteel', Math.hypot(run, dy) + 0.03, 0.02, 0.16, x, y - 0.17, z, 0, 0, tilt); }
+      }
+      for (const z of [r.minZ + 1.6, cz - 1.7, cz + 1.7, r.maxZ - 1.6]) for (const x of [r.minX + 0.09, r.maxX - 0.09]) { addBox(buckets, 'darkSteel', 0.14, low - y0, 0.03, x, (y0 + low) / 2, z); addBox(buckets, 'darkSteel', 0.02, low - y0, 0.16, x + (x < cx ? 0.08 : -0.08), (y0 + low) / 2, z); }
+    } else if (rm.shell === 'coffer') {
+      // Room 9: Brick between flat piers, a poured ceiling ribbed both ways.
+      roof('concrete', 1.4, 0.45, y0 + top + 0.225);
+      for (let i = 1; i < 6; i++) { addBox(buckets, 'concrete', 0.2, 0.34, D, r.minX + W * i / 6, y0 + top - 0.17, cz); addBox(buckets, 'concrete', W, 0.32, 0.2, cx, y0 + top - 0.16, r.minZ + D * i / 6); }
+      for (const x of [r.minX + 0.06, r.maxX - 0.06]) for (let i = 0; i < 4; i++) addBox(buckets, 'brick', 0.13, top, 0.5, x, y0 + top / 2, r.minZ + 0.3 + (D - 0.6) * i / 3);
+      for (const x of [d0 - 0.35, d1 + 0.35]) addBox(buckets, 'brick', 0.7, top, 0.8, x, y0 + top / 2, r.minZ - 0.25);
     } else if (rm.shell === 'turbineHall') {
       // Room 7: Full gabled steel-truss industrial hall with ridge roof and clerestory band.
       const ridge = rm.ridge || 9.0;

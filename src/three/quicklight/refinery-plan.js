@@ -71,7 +71,8 @@ export const STACK = { x: 80, z: 82, h: 46 };
  *   table     under the reactor train's concrete table: columns, beams, block infill walls
  *   magazine  the catalyst bunker: a concrete box under earth, a loading hopper through its roof (bench 6)
  *   lab       the works laboratory, off c2: brick walls with a concrete band round their top, a slab on rolled beams (bench 7)
- *   shed      the pilot plant, off the flare yard: steel frames on a concrete dwarf wall, profiled sheet on their rails (bench 8)
+ *   piers     the ozone house, off c2's west end: painted block between concrete piers, a slab ribbed both ways (bench 8)
+ *   shed      the pilot plant, off the flare yard: steel frames on a concrete dwarf wall, profiled sheet on their rails (bench 9)
  * `top` is the clear height over the floor at the plate; `sky` how much of the sky's fill the cover mask leaves; `mound` the
  * earth's top over a bunker (world height). `back` stands the plate further out from the back wall than `PLATE_FROM_BACK`; `seen` is how far off its contents are drawn from (48 m where it is not given).
  */
@@ -83,7 +84,8 @@ export const ROOMS = [
   { id: 'room-5', site: 'site-5', rect: { minX: 18, maxX: 36, minZ: 25, maxZ: 37.2 }, floor: PLOT, door: 'maxZ', onto: 'c1', doorT: 0.8, shell: 'table', top: 5.0, sky: 0.2 },
   { id: 'room-6', site: 'site-6', rect: { minX: -37, maxX: -25, minZ: 50, maxZ: 62 }, floor: CAT, door: 'maxX', onto: 'court-6', doorT: 1.0, shell: 'magazine', top: 4.6, sky: 0.12, mound: 9.8 },
   { id: 'room-7', site: 'site-7', rect: { minX: 21, maxX: 33.4, minZ: 66.4, maxZ: 79.2 }, floor: PLOT, door: 'maxZ', onto: 'c2', doorT: 0.8, shell: 'lab', seen: 20, top: 4.5, sky: 0.15 },
-  { id: 'room-8', site: 'site-8', rect: { minX: 65.2, maxX: 79, minZ: 39, maxZ: 51.2 }, floor: PLOT, door: 'maxZ', onto: 'flare', doorT: 0.8, shell: 'shed', back: 3.9, seen: 11, top: 5.2, sky: 0.15 }
+  { id: 'room-8', site: 'site-8', rect: { minX: -52, maxX: -40.8, minZ: 68.2, maxZ: 79.2 }, floor: PLOT, door: 'maxZ', onto: 'c2', doorT: 0.8, shell: 'piers', back: 3.6, seen: 20, top: 4.6, sky: 0.15 },
+  { id: 'room-9', site: 'site-9', rect: { minX: 65.2, maxX: 79, minZ: 39, maxZ: 51.2 }, floor: PLOT, door: 'maxZ', onto: 'flare', doorT: 0.8, shell: 'shed', back: 3.9, seen: 11, top: 5.2, sky: 0.15 }
 ];
 
 /** The cracking reactor's skirt round room 4: its centre and its inside radius (it takes in the room's corners). */

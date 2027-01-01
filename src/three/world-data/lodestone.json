@@ -90,7 +90,7 @@
         "id": "P7",
         "pos": [
           14,
-          -14.5,
+          -13.9,
           -28
         ]
       },
@@ -213,6 +213,38 @@
         ],
         "floor": -13,
         "roof": 5.2
+      },
+      {
+        "id": "sample-house",
+        "site": "site-7",
+        "rect": {
+          "minX": -18.4,
+          "maxX": -6.4,
+          "minZ": -45.2,
+          "maxZ": -33
+        },
+        "face": [
+          0,
+          1
+        ],
+        "floor": -13.9,
+        "roof": 4.8
+      },
+      {
+        "id": "assay-alcove",
+        "site": "site-8",
+        "rect": {
+          "minX": 4.5,
+          "maxX": 16.5,
+          "minZ": -23,
+          "maxZ": -10.8
+        },
+        "face": [
+          0,
+          -1
+        ],
+        "floor": -13.9,
+        "roof": 5
       }
     ]
   },
@@ -378,6 +410,44 @@
       "structure": "magnetite-pocket",
       "built": true,
       "alcove": "magnetite-pocket"
+    },
+    {
+      "id": "site-7",
+      "questId": "q7-isomers",
+      "stage": 7,
+      "pos": [
+        -12.4,
+        -13.9,
+        -40.7
+      ],
+      "approachPos": [
+        -12.4,
+        -12.3,
+        -36.1
+      ],
+      "label": "Bench 7 - Isomers of Complexes",
+      "structure": "sample-house",
+      "built": true,
+      "alcove": "sample-house"
+    },
+    {
+      "id": "site-8",
+      "questId": "q8-field",
+      "stage": 8,
+      "pos": [
+        10.5,
+        -13.9,
+        -15.3
+      ],
+      "approachPos": [
+        10.5,
+        -12.3,
+        -19.9
+      ],
+      "label": "Bench 8 - Crystal Field",
+      "structure": "assay-alcove",
+      "built": true,
+      "alcove": "assay-alcove"
     }
   ],
   "spawn": {
@@ -465,6 +535,30 @@
           -11.8,
           -40.5
         ]
+      },
+      "site-7": {
+        "pos": [
+          -12.4,
+          -12.3,
+          -36.1
+        ],
+        "lookAt": [
+          -12.4,
+          -12.7,
+          -40.7
+        ]
+      },
+      "site-8": {
+        "pos": [
+          10.5,
+          -12.3,
+          -19.9
+        ],
+        "lookAt": [
+          10.5,
+          -12.7,
+          -15.3
+        ]
       }
     }
   },
@@ -475,7 +569,9 @@
       "site-3",
       "site-4",
       "site-5",
-      "site-6"
+      "site-6",
+      "site-7",
+      "site-8"
     ]
   }
 }

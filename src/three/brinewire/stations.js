@@ -1,5 +1,5 @@
 /**
- * brinewire/stations.js — The eight hosts: what the barrage keeps in each of its rooms, and the bench built into it.
+ * brinewire/stations.js — The ten hosts: what the barrage keeps in each of its rooms, and the bench built into it.
  *
  * A bench on Brinewire stands in a ROOM of the barrage (`barrage-plan.js`): a gate house on the crest, a cell chamber off the
  * gallery inside the wall, or the switchyard's cage at the foot. The room's shell (floor, walls, roof) is the barrage's
@@ -19,8 +19,10 @@
  *                     grid against the back wall
  *   6 rectifier cage  the rectifier cabinet against the wall; the plating tank with its anode bars; the busbars coming in
  *                     from the transformers outside
- *   7 states house    voltaic piles under the window; one metal's salts on a flight of steps; a table (`lab-rooms.js`)
- *   8 standards house the slide wire and its galvanometer; a row of tall cells, each weaker than the last; a table of half cells
+ *   7 test house      a titration bench and the assay shelves (`olympiad-rooms.js`)
+ *   8 battery house   dry, alkaline and lead cells charged and cut open (`olympiad-rooms.js`)
+ *   9 states house    voltaic piles under the window; one metal's salts on a flight of steps; a table (`lab-rooms.js`)
+ *  10 standards house the slide wire and its galvanometer; a row of tall cells, each weaker than the last; a table of half cells
  *
  * THE HOST FRAME. Origin on the room's floor under the middle of the plate; +z toward the door (and the player), +x to the
  * player's right. Every builder is given its room in that frame (`h.room`: `x0, x1, z0, z1` with the walls' colliders taken
@@ -42,6 +44,7 @@ import { ROOMS, WALL_T, LANTERN } from './barrage-plan.js';
 import { statesHouse, standardsHouse } from './lab-rooms.js';
 import { kitFor } from '../kettle/kit.js';
 import { chamferBox } from '../bellows/parts.js';
+import { furnish } from '../olympiad-rooms.js';
 import { bucketer, flush, dial, insulator, wire } from './build.js';
 
 /* ----------------------------------------------------------------- the bench */
@@ -141,6 +144,11 @@ function roofUnder(room, plan, lx, lz) {
     const w = r.maxX - r.minX;
     return Math.abs(x - (r.minX + w / 3)) < 0.25 || Math.abs(x - (r.minX + 2 * w / 3)) < 0.25 ? room.top - 0.5 : room.top + 0.02;
   }
+  if (room.shell === 'barrel') {
+    const half = (r.maxZ - r.minZ) / 2 + T + 0.4, rise = room.ridge - room.top, R = (half * half + rise * rise) / (2 * rise), off = z - (r.minZ + r.maxZ) / 2;
+    return room.top + Math.sqrt(R * R - off * off) - (R - rise) + 0.02;
+  }
+  if (room.shell === 'slab') return room.top + 0.03;
   return room.top;
 }
 
@@ -524,6 +532,21 @@ function rectifierCage(w) {
   return finish(h, { plateZ: -0.3, y: 3.4 });
 }
 
+/**
+ * 7 THE TEST HOUSE and 8 THE BATTERY HOUSE, past AP: a glassware bench where the works' ore and liquor are titrated, and the store its cells are
+ * charged and opened in. `olympiad-rooms.js` says what stands in them.
+ */
+function olympiadRoom(w, siteId, name, kind) {
+  const h = start(w, siteId, name), M = w.M;
+  furnish(kind, {
+    g: h.g, own: o => w.own(o), lab: w.lab, extra: w.labMore, shadows: w.t4, solid: h.solid, round: h.round,
+    room: { x0: h.room.x0, x1: h.room.x1, z0: h.room.z0, z1: h.room.z1, top: h.room.top },
+    S: { wood: M.timber, stone: M.slate, steel: M.steel, dark: M.darkSteel, bright: M.machined, white: M.paint2, red: M.paintRed, yellow: M.paintYellow, green: M.enamel, blue: M.paintBlue, insul: M.canvas, sack: M.canvas, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.brick }
+  });
+  for (const s of [-1, 1]) h.hang(s * 3.6, 0.6, 3.6);
+  return finish(h, { plateZ: -0.3, y: 3.5 });
+}
+
 export const HOST_BUILDERS = {
   'site-1': hoistHouse,
   'site-2': anodeStore,
@@ -531,6 +554,8 @@ export const HOST_BUILDERS = {
   'site-4': meterRoom,
   'site-5': batteryHall,
   'site-6': rectifierCage,
-  'site-7': w => { const h = start(w, 'site-7', 'host-states-house'); statesHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); },
-  'site-8': w => { const h = start(w, 'site-8', 'host-standards-house'); standardsHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); }
+  'site-7': w => olympiadRoom(w, 'site-7', 'host-test-house', 'titrate'),
+  'site-8': w => olympiadRoom(w, 'site-8', 'host-battery-house', 'battery'),
+  'site-9': w => { const h = start(w, 'site-9', 'host-states-house'); statesHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); },
+  'site-10': w => { const h = start(w, 'site-10', 'host-standards-house'); standardsHouse(h); return finish(h, { plateZ: -0.3, y: 3.5 }); }
 };

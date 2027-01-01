@@ -151,7 +151,7 @@ export const CREW = Object.freeze([
   {
     id: 'brinewire-pools', name: 'Wendel Graf', role: 'Pool keeper', model: 'yard-m106',
     bio: 'Tends salt ponds turned pale and empty by secret copper stripping.',
-    helpsWith: ['q2-activity'],
+    helpsWith: ['q2-activity', 'q7-agents'],
     schedule: [
       { post: 'electrolysis-10', act: 'idleShift', for: [20, 30] },
       { post: 'electrolysis-5', act: 'look', for: [15, 25] },
@@ -166,6 +166,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q2-activity': [
           ['Your metal ranking explains why my dropped steel tools got coated in copper so fast.']
+        ],
+        'q7-agents': [
+          ['I raked the brown off and the herons are back on that side. Three sacks was enough, with a bit to spare.']
         ]
       }
     },
@@ -205,7 +208,7 @@ export const CREW = Object.freeze([
   {
     id: 'brinewire-cells', name: 'Arun Sethi', role: 'Cell technician', model: 'lab-m162',
     bio: 'Builds marsh backup batteries that died all at once during the raid.',
-    helpsWith: ['q3-galvanic'],
+    helpsWith: ['q3-galvanic', 'q8-compete'],
     schedule: [
       { post: 'load-9', act: 'look', for: [20, 30] },
       { post: 'potential-15', act: 'idle', for: [15, 25] },
@@ -220,6 +223,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q3-galvanic': [
           ['Getting a working tank back together proved our backups are ready for the next storm.']
+        ],
+        'q8-compete': [
+          ['Alkaline in every flashlight now, and dry cells in the doorbells. Everybody walked home last night.']
         ]
       }
     },

@@ -1,5 +1,5 @@
 /**
- * mirrowen/stations.js — The nine hosts: the rooms of the harbour a Learn bench is built into.
+ * mirrowen/stations.js — The eleven hosts: the rooms of the harbour a Learn bench is built into.
  *
  * Each builder returns the machinery AND its bench as ONE object in the host frame, so the overlap rule
  * (which exempts a body's own parts) lets the bench stand against the machine it belongs to, and the bay
@@ -31,6 +31,7 @@ import { HOST_PLAN } from './host-plan.js';
 import { crystalGeometry, rng } from './kit.js';
 import { dressBench, waterLab } from './water-lab.js';
 import { gasHouse } from './gas-house.js';
+import { furnish } from '../olympiad-rooms.js';
 
 const LAMP = 0xd99423;
 const Y = new THREE.Vector3(0, 1, 0);
@@ -663,6 +664,23 @@ function buildGasHouse(w) {
   return done(h);
 }
 
+/* ======================================================================
+   10, 11. THE STILL HOUSE (site-10, q8-fraction, Fractions and Vapors) AND THE COLD STORE (site-11, q9-particles,
+   Counting Particles), on the west shore: `olympiad-rooms.js` says what stands in them.
+   ====================================================================== */
+
+function olympiadRoom(w, siteId, name, kind, top, lamps) {
+  const h = start(w, siteId, name), { k, M, g, colliders } = h;
+  furnish(kind, {
+    g, own: o => k.own(o), lab: w.lab, extra: w.labMore, shadows: w.t4, room: { x0: -6.7, x1: 6.7, z0: -3.2, z1: 10.2, top }, woodLay: { along: 'v', planks: 5, tile: 1.5, from: 0.5 },
+    solid: (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd }), round: (lx, lz, r) => colliders.push({ lx, lz, r }),
+    S: { wood: M.joinery, stone: M.stone, steel: M.steel, dark: M.darkSteel, bright: M.steelBright, white: M.tankWhite, red: M.paintRed, yellow: M.paintYellow, green: M.tankGreen, blue: M.pumpBlue || M.tankGreen, insul: M.insul, sack: M.sackcloth, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.brick }
+  });
+  for (const [x, z, o] of lamps) pendant(k, M, g, x, 3.9, z, top, o);
+  return done(h);
+}
+const OVER = [[0, -0.3, { intensity: 8, distance: 13 }], [-4.2, 1.0, { intensity: 6, distance: 10 }], [4.2, 1.0, { intensity: 6, distance: 10 }]];
+
 export const HOST_BUILDERS = {
   'site-1': buildDeckhouse,
   'site-2': buildPumpRoom,
@@ -672,5 +690,7 @@ export const HOST_BUILDERS = {
   'site-6': buildSaltStore,
   'site-7': buildWaterLab,
   'site-8': buildEvaporator,
-  'site-9': buildGasHouse
+  'site-9': buildGasHouse,
+  'site-10': w => olympiadRoom(w, 'site-10', 'still-house', 'still', 5.4, OVER),
+  'site-11': w => olympiadRoom(w, 'site-11', 'cold-store', 'frost', 5.2, OVER)
 };

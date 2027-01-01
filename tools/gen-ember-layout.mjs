@@ -4,7 +4,7 @@
  * `src/three/world-data/ember.json`.
  *
  * Deterministic, derived from `src/three/ember/caldera-plan.js` and `src/three/ember/host-plan.js`.
- * Site ids (`site-1..7`), `questId`, `label`, `stage` and `built` flags are preserved unchanged.
+ * Site ids (`site-1..9`), `questId`, `label`, `stage` and `built` flags are preserved unchanged.
  *
  * Run: node tools/gen-ember-layout.mjs
  */

@@ -88,7 +88,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit06-states-of-matter.
 const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([^"']+)["']/g)].map(m => ({ id: m[1], title: m[2] }));
 {
   const questIds = chartQuests.map(q => q.id);
-  check(questIds.length === 9, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not nine`);
+  check(questIds.length === 11, `unit06 charts ${questIds.length} benches`, `the unit06 chart lists ${questIds.length} benches, not eleven`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = questIds.filter(q => !siteQuests.includes(q));
   check(missing.length === 0, 'every unit06 bench has a site on the ground', `quests with no site: ${missing.join(', ')}`);
@@ -108,8 +108,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([
     if (!words.some(w => title.has(w))) off.push(`${s.id} reads "${s.label}", which shares no word with "${q?.title}"`);
   }
   check(off.length === 0, 'every site label names its bench by what it teaches', off.join('\n         '));
-  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'water-laboratory', 'evaporator-flat', 'gas-house'];
-  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the nine hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store, water laboratory, evaporator flat and gas house', 'a site names the wrong host');
+  const hosts = ['deckhouse', 'pump-room', 'pump-well', 'hold', 'thaw-shed', 'salt-store', 'water-laboratory', 'evaporator-flat', 'gas-house', 'still-house', 'cold-store'];
+  check(world.sites.every((s, i) => s.structure === hosts[i]), 'the eleven hosts are the deckhouse, pump room, pump well, hold, thaw shed, salt store, water laboratory, evaporator flat, gas house, still house and cold store', 'a site names the wrong host');
   const stages = world.sites.map(s => s.stage);
   check(new Set(stages).size === stages.length, 'site stage numbers are unique', 'two sites claim the same stage number');
   const bad = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });

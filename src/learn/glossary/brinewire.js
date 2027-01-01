@@ -5,7 +5,7 @@
  * `recap: true` marks a term from an earlier world, re-glossed here because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis', 'q9-ladder', 'q10-meter', 'boss-clamp'];
+export const QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis', 'q7-agents', 'q8-compete', 'q9-ladder', 'q10-meter', 'boss-clamp'];
 
 export const TERMS = [
   { id: 'electron', term: 'electron', gloss: 'a tiny particle with a negative charge, found in every atom', quest: 'q1-halves', stage: 1, recap: 'Tallow', re: /\belectrons?\b/i },
@@ -42,7 +42,13 @@ export const TERMS = [
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass in grams of one mole of a substance (g/mol)', quest: 'q6-electrolysis', stage: 4, recap: 'Tallow', re: /\bmolar mass(?:es)?\b/i },
   { id: 'faraday-law', term: 'Faraday\'s law', gloss: 'the mass deposited is proportional to the charge passed', quest: 'q6-electrolysis', stage: 4, re: /\bFaraday's law\b/i },
   { id: 'overpotential', term: 'overpotential', gloss: 'extra voltage a reaction needs beyond the textbook value', quest: 'q6-electrolysis', stage: 6, re: /\boverpotential\b/i },
-  { id: 'disproportionation', term: 'disproportionation', gloss: 'one substance being oxidized and reduced at once, into the states on either side of it', quest: 'q9-ladder', stage: 3, re: /\bdisproportionat\w*/i },
+  { id: 'disproportionation', term: 'disproportionation', gloss: 'a reaction in which one element is both oxidized and reduced', quest: 'q7-agents', stage: 4, re: /\bdisproportionation\b/i },
+  { id: 'standardize', term: 'standardize', gloss: 'to measure the exact concentration of a solution against a weighed pure solid', quest: 'q7-agents', stage: 7, re: /\bstandardiz(?:e|ed|ing|ation)\b/i },
+  { id: 'back-titration', term: 'back-titration', gloss: 'finding what reacted by adding too much of something and measuring what is left', quest: 'q7-agents', stage: 9, re: /\bback-titrations?\b/i },
+  { id: 'current-efficiency', term: 'current efficiency', gloss: 'the share of the electrons passed that made the product you wanted', quest: 'q8-compete', stage: 5, re: /\bcurrent efficienc(?:y|ies)\b/i },
+  { id: 'fuel-cell', term: 'fuel cell', gloss: 'a cell that is fed fuel and oxygen from outside while it runs', quest: 'q8-compete', stage: 8, re: /\bfuel cells?\b/i },
+  { id: 'photon', term: 'photon', gloss: 'one packet of light; the shorter the wavelength, the more energy it has', quest: 'q8-compete', stage: 9, re: /\bphotons?\b/i },
+  { id: 'band-gap', term: 'band gap', gloss: 'the energy an electron in a solid needs before it can move freely through it', quest: 'q8-compete', stage: 9, re: /\bband gaps?\b/i },
   { id: 'cathodic-protection', term: 'cathodic protection', gloss: 'keeping a metal from corroding by holding it at a voltage where its ions turn back into metal', quest: 'q9-ladder', stage: 8, re: /\bcathodic protection\b/i },
   { id: 'ligand', term: 'ligand', gloss: 'a molecule or ion that gives a lone pair to a metal ion and holds on to it', quest: 'q10-meter', stage: 3, recap: 'Teeter', re: /\bligands?\b/i },
   { id: 'equivalence-point', term: 'equivalence point', gloss: 'the moment in a titration when just enough has been added to react with everything', quest: 'q10-meter', stage: 5, recap: 'Verdigris', re: /\bequivalence points?\b/i }

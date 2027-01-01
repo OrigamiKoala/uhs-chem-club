@@ -48,6 +48,18 @@ addTourText({
   'matter:closedflask': T('Sealed flask', f => (f.props?.mode === 'heat' ? 'Tap a temperature to add a point to the graph. The mass of liquid left is printed.' : 'Tap an amount of water. Its vapor pressure is printed beside the sealed flask.')),
   'matter:vpiston': T('Vapor under a piston', 'Tap a volume to move the piston. Each one adds a point to the graph.'),
   'matter:boilpot': T('Boiling chamber', 'Tap an outside pressure. The chamber boils ethanol under it.'),
+  'matter:xcount': T('Counted mixtures', 'Tap a mixture to see how many of its molecules are of each kind.'),
+  'matter:warmsol': T('Warmed flask', 'Tap a temperature and read what changed.'),
+  'matter:densol': T('Liter flask', 'This shows one liter of the solution and what is in it.'),
+  'matter:mixvol': T('Two beakers', 'Tap "Mixed" to pour them together.'),
+  'matter:loadsol': T('Vapor gauge', 'Tap each solution. Its row fills in and stays.'),
+  'matter:duo': T('Two liquids', f => (f.props?.mode === 'vapor' ? 'The upper window is the vapor and the lower one is the liquid it came from.' : 'Tap a mixture to read the pressure of each vapor above it.')),
+  'matter:devline': T('Pressure graph', 'Tap a flask. The dots were measured, and the dashed line is what Raoult\'s law predicts.'),
+  'matter:coolbath': T('Freezing bath', 'Tap a bottle to see the temperature it freezes at.'),
+  'matter:watchice': T('Ice and solution', 'Tap a temperature to read the vapor pressure over each one.'),
+  'matter:ioncount': T('Solutions', f => (f.props?.mode === 'four' ? 'Tap a solution to see what is floating in it.' : 'This shows what is in the water and the temperature it freezes at.')),
+  'matter:supercool': T('Cooling record', 'Tap to run the slow stretch back to earlier times.'),
+  'matter:utube': T('U-tube', f => (f.props?.mode === 'rise' ? 'Tap a time to see the two levels and the water crossing the membrane.' : 'The solution on the right has stopped climbing. The rows give its height and pressure.')),
   'matter:presscell': T('Press cell', f => (f.props?.sys === 'sulfur' ? 'Tap a pressure and a temperature. The amber point moves, and the cell shows the phase.' : 'Tap a pressure. The amber point moves, and the cell shows the phase.')),
   'matter:lineplot': T('Straight-line graph', 'Tap two points, one in each row. The triangle shows the rise and the run.'),
   'matter:marker': T('Number dial', 'Drag the knob or click along the track to set your number.'),
@@ -114,6 +126,18 @@ demo('fx_vpiston', 'q10-closed', 3, { max: 4 });
 demo('fx_lineplot', 'q10-closed', 4, { max: 1 });
 demo('fx_boilpot', 'q10-closed', 5, { max: 1 });
 demo('fx_presscell', 'q10-closed', 7, { max: 1 });
+demo('fx_xcount', 'q8-fraction', 0, { max: 2 });
+demo('fx_warmsol', 'q8-fraction', 1, { max: 2 });
+demo('fx_mixvol', 'q8-fraction', 3, { max: 2 });
+demo('fx_loadsol', 'q8-fraction', 5, { max: 2 });
+demo('fx_duo', 'q8-fraction', 6, { max: 2 });
+demo('fx_devline', 'q8-fraction', 8, { max: 2 });
+demo('fx_coolbath', 'q9-particles', 0, { max: 2 });
+demo('fx_watchice', 'q9-particles', 2, { max: 2 });
+demo('fx_ioncount', 'q9-particles', 3, { max: 2 });
+demo('fx_supercool', 'q9-particles', 5, { max: 2 });
+demo('fx_utube', 'q9-particles', 6, { max: 2 });
+addTourDemo('matter:fx_densol', () => idleDemo('q8-fraction', 2));
 
 /** A hand moving a fixture's dials in turn: for a tool whose film is its dials. */
 async function dialsDemo(file, index, fid, moves, { gap = 2.2 } = {}) {

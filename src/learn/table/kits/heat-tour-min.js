@@ -35,6 +35,22 @@ addTourText({
   'heat:plot': T('Temperature plot', 'Slide the Temperature dial to compare heat and entropy at each temperature.'),
   'heat:warm': T('Warmed sample', 'Turn the "Heater" dial to speed particles up and reach higher rungs.'),
   'heat:ways': T('Both sides', 'Shows ways the system gains beside ways its surroundings lose.'),
+  'heat:pinned': T('Pinned cylinder', 'This is the gas before the pin is pulled, with a weight on its piston.'),
+  'heat:push': T('Gas cylinder', 'Tap one of the three ways to let the gas out, then read its temperature.'),
+  'heat:runs': T('Heated cylinder', 'Tap a run to see the heat put in and how far the piston moved.'),
+  'heat:paths': T('Pressure and volume', 'Tap a way to see it on the graph. Its row fills in and stays.'),
+  'heat:bomb': T('Bomb calorimeter', 'Tap a fuel to burn it under water and read the rise in temperature.'),
+  'heat:molds': T('Two vessels', 'Tap "After" to run the reaction in both. One piston is locked and one is free.'),
+  'heat:squeeze': T('Two pistons', 'Tap a volume to press both gases to it.'),
+  'heat:freezesum': T('Freezing water', 'This shows a mole of water freezing and what the surroundings receive.'),
+  'heat:detour': T('Two routes', 'The dashed arrow is the hot reaction. The solid arrows go round through 298 K.'),
+  'heat:stair': T('Energy stairs', f => (f.props?.set === 'ions' ? 'Tap a number to take that many steps.' : 'Each arrow is one step, with its energy beside it. An arrow marked ? has not been measured.')),
+  'heat:mgas': T('Magnesium in chlorine', 'This is the metal and the gas before they react.'),
+  'heat:which': T('Three formulas', 'Tap a formula to see what it takes and what it gives back.'),
+  'heat:atoms': T('Molecule and atoms', 'This shows one molecule and the atoms it comes apart into.'),
+  'heat:dissolve': T('Salt in water', 'Tap a salt to read the energy of its crystal and its dissolved ions.'),
+  'heat:order': T('Water round an ion', 'Tap a salt. Pale water molecules are held still and blue ones tumble.'),
+  'heat:oilwater': T('Butane in water', 'This shows one butane molecule and the water around it.'),
   'heat:spread': T('Drifting particles', 'Turn the Particles dial. The trace follows the share on the left.'),
   'heat:freeze': T('Cooling crystal', 'Turn the "Cool to" dial and watch each atom shake about its site.'),
   'heat:marker': T('Number dial', 'Drag the knob to select your number.'),
@@ -82,6 +98,22 @@ async function idleDemo(file, index) {
   return { table: MODEL.createTable(stage.table, stage.title), steps: [], loop: 8 };
 }
 
+demo('fx_pinned', 'q8-work', 0);
+demo('fx_push', 'q8-work', 1, { max: 2 });
+demo('fx_runs', 'q8-work', 2, { max: 2 });
+demo('fx_paths', 'q8-work', 3, { max: 2 });
+demo('fx_bomb', 'q8-work', 4, { max: 2 });
+demo('fx_molds', 'q8-work', 5, { max: 2 });
+demo('fx_squeeze', 'q8-work', 6, { max: 2 });
+demo('fx_stair', 'q9-lattice', 0, { max: 2 });
+demo('fx_mgas', 'q9-lattice', 3);
+demo('fx_which', 'q9-lattice', 4, { max: 2 });
+demo('fx_dissolve', 'q9-lattice', 6, { max: 2 });
+demo('fx_order', 'q9-lattice', 7, { max: 2 });
+addTourDemo('heat:fx_freezesum', () => idleDemo('q8-work', 7));
+addTourDemo('heat:fx_detour', () => idleDemo('q8-work', 8));
+addTourDemo('heat:fx_atoms', () => idleDemo('q9-lattice', 5));
+addTourDemo('heat:fx_oilwater', () => idleDemo('q9-lattice', 8));
 demo('fx_lattice', 'q1-flow', 0, { max: 1 });
 demo('pc_block', 'q1-flow', 0, { max: 1 });
 addTourDemo('heat:fx_lead', () => idleDemo('q1-flow', 1));
@@ -110,4 +142,4 @@ addTourDemo('heat:fx_ways', () => idleDemo('q7-gibbs', 1));
 addTourDemo('heat:fx_warm', () => dialDemo('q6-entropy', 4, 'warmer', 'temp', [0, 0.5, 1]));
 addTourDemo('*:rail', () => stageDemo(unit('q3-enthalpy'), 6, { max: 3 }));
 addTourDemo('heat:predict', () => stageDemo(unit('q4-bonds'), 0, { max: 1 }));
-addTourDemo('heat:predict_slot', () => stageDemo(unit('q4-bonds'), 0, { max: 1 }));
+addTourDemo('heat:predict_slot', () => stageDemo(unit('q8-work'), 0, { max: 1 }));

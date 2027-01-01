@@ -272,7 +272,7 @@ export function drivenDress({ windows, read = null, rest = null }) {
         });
         if (w.spread) spreadApart(list, rec.unit, room);
         if (w.extra) { if (w.unitScale) rec.unit = w.unitScale * s; list.push(...w.extra({ room, unit: rec.unit, clock: st.clock, scale: s })); }
-        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels), showLabels: Boolean(w.showLabels) });
+        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, weights: w.weights, clearPiston: w.clearPiston, atomLabels: Boolean(w.atomLabels), showLabels: Boolean(w.showLabels) });
       }
     };
 

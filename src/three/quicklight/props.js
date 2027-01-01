@@ -40,10 +40,11 @@ const ROOM_THINGS = {
   'site-5': [['compressor', -7.9, 6.0, 0.15], ['rack', -8.35, 7.6, PI / 2], ['desk', 7.9, 7.4, -PI / 2], ['vice', 7.8, 6.8, -PI / 2, { y: 0.79 }], ['chest', 8.2, 8.7, -PI / 2], ['truck', -6.9, 8.4, 2.3], ['drumb', -8.3, 8.5, 0.6], ['ladder', 8.6, 5.9, -PI / 2]],
   'site-6': [['sack', -5.1, 5.2, 0.1], ['sack', -5.1, 5.75, 0.05], ['sack', -4.6, 5.3, 0.2], ['sack', -4.65, 5.8, 0.0], ['sack', -4.9, 5.5, 0.15, { y: 0.18 }], ['sack', -5.0, 5.6, 1.6, { y: 0.36 }], ['truck', -4.9, 7.2, 1.1], ['drumb', 5.2, 7.6, 0.3], ['extinguisher', 5.45, 8.5, -PI / 2], ['tote', 4.6, 7.4, 0.5]],
   'site-7': [['desk', -5.3, 7.9, PI / 2], ['scope', -5.35, 7.6, PI / 2 + 0.3, { y: 0.79 }], ['monitor', -5.45, 8.3, PI / 2, { y: 0.79 }], ['stool', -4.3, 7.9, 0.4], ['stool', 4.0, 1.9, 1.2], ['meter', 5.35, 3.3, -1.4, { y: 0.93 }], ['gas', 5.55, 5.6, 0.4], ['bin', 5.45, 6.4, 1.1], ['extinguisher', 5.6, 8.9, -PI / 2]],
-  'site-8': [['drumb', -6.0, 7.1, 0.3], ['drum', -6.0, 7.75, 1.7], ['trolley', 5.6, 7.5, -PI / 2 + 0.1], ['chest', 6.2, 8.5, -PI / 2], ['wrench', -5.7, 7.1, 0.8, { y: 0.9, tilt: FLAT }], ['extinguisher', -6.3, 8.6, PI / 2], ['canb', -5.3, 7.5, 0.5]]
+  'site-9': [['drumb', -6.0, 7.1, 0.3], ['drum', -6.0, 7.75, 1.7], ['trolley', 5.6, 7.5, -PI / 2 + 0.1], ['chest', 6.2, 8.5, -PI / 2], ['wrench', -5.7, 7.1, 0.8, { y: 0.9, tilt: FLAT }], ['extinguisher', -6.3, 8.6, PI / 2], ['canb', -5.3, 7.5, 0.5]],
+  'site-8': [['desk', -5.3, 7.7, PI / 2], ['monitor', -5.45, 8.0, PI / 2, { y: 0.79 }], ['stool', -4.3, 7.7, 1.4], ['stool', -4.1, 1.6, 0.2], ['gas', 5.55, 5.4, 0.7], ['trolley', 5.2, 6.9, -PI / 2 - 0.1], ['extinguisher', 5.6, 8.9, -PI / 2]]
 };
 /** Each room's coat: the paint to shoulder height, the line over it. A blockwork room has its own courses showing through. */
-const COAT = { 'site-1': ['dadoGreen', 1.35], 'site-2': ['dadoGrey', 1.0], 'site-3': ['dadoGreen', 1.45], 'site-4': ['dadoOchre', 1.2], 'site-5': ['dadoBlue', 1.4], 'site-6': ['dadoOchre', 1.3], 'site-7': ['dadoGrey', 1.45], 'site-8': ['dadoBlue', 1.15] };
+const COAT = { 'site-1': ['dadoGreen', 1.35], 'site-2': ['dadoGrey', 1.0], 'site-3': ['dadoGreen', 1.45], 'site-4': ['dadoOchre', 1.2], 'site-5': ['dadoBlue', 1.4], 'site-6': ['dadoOchre', 1.3], 'site-7': ['dadoGrey', 1.45], 'site-9': ['dadoBlue', 1.15], 'site-8': ['dadoGreen', 1.4] };
 /** What is fixed along the side walls: [thing, side, from, to, height, options]; `side` 1 is the player's right as they face the plate. */
 const WALLS = {
   'site-1': [['conduit', -1, -2.6, 9.2, 1.86], ['conduit', 1, -2.6, 9.2, 1.86], ['lockers', 1, 7.9, 8.5, 0], ['lamp', -1, 5.0, 5.4, 1.75], ['board', -1, 6.9, 8.5, 1.25]],
@@ -53,7 +54,8 @@ const WALLS = {
   'site-5': [['pipe', -1, -2.4, 8.9, 3.7, { key: 'insul', r: 0.15 }], ['pipe', 1, -2.4, 8.9, 3.7, { key: 'pipeBlue', r: 0.11 }], ['tools', 1, 6.3, 8.4, 1.35], ['tray', 1, -2.4, 8.9, 4.15], ['tray', -1, -2.4, 8.9, 4.2], ['switches', -1, 4.6, 5.6, 1.5], ['lamp', -1, 5.9, 6.3, 2.3]],
   'site-6': [['conduit', -1, 0.2, 8.8, 2.9], ['conduit', 1, -2.6, 8.8, 2.9], ['shelf', -1, 6.2, 8.4, 1.45], ['duct', 1, -2.6, 8.8, 3.6], ['switches', 1, 7.0, 8.4, 1.5]],
   'site-7': [['conduit', -1, 4.4, 9.4, 2.7], ['conduit', 1, 4.4, 9.4, 2.7], ['shelf', -1, 4.6, 6.6, 1.5], ['lockers', 1, 7.0, 8.5, 0], ['board', -1, 7.1, 8.8, 1.55], ['pipe', 1, -2.4, 9.4, 3.8, { key: 'pipeBlue', r: 0.05 }]],
-  'site-8': [['tray', 1, -2.4, 9, 4.25], ['tray', -1, -2.4, 9, 4.25], ['switches', 1, 5.2, 6.8, 1.75], ['tools', -1, 5.0, 6.4, 1.6], ['pipe', 1, -2.4, 9, 3.7, { key: 'insul', r: 0.1 }], ['pipe', -1, -2.4, 9, 3.7, { key: 'pipeBlue', r: 0.08 }]]
+  'site-9': [['tray', 1, -2.4, 9, 4.25], ['tray', -1, -2.4, 9, 4.25], ['switches', 1, 5.2, 6.8, 1.75], ['tools', -1, 5.0, 6.4, 1.6], ['pipe', 1, -2.4, 9, 3.7, { key: 'insul', r: 0.1 }], ['pipe', -1, -2.4, 9, 3.7, { key: 'pipeBlue', r: 0.08 }]],
+  'site-8': [['conduit', -1, 4.2, 9.4, 2.7], ['conduit', 1, 4.2, 9.4, 2.7], ['shelf', 1, 5.0, 6.6, 1.5], ['board', -1, 6.8, 8.6, 1.55], ['pipe', 1, -2.4, 9.4, 3.8, { key: 'pipeGreen', r: 0.05 }], ['lamp', -1, 5.4, 5.8, 2.2]]
 };
 /** Either side of the door, on its own wall: [thing, side, from the middle, width, height]. */
 const BY_DOOR = [['hosereel', 1, 2.7, 0.7, 1.3], ['switches', -1, 2.3, 0.9, 1.45], ['aid', 1, 3.8, 0.5, 1.55], ['lamp', -1, 3.8, 0.4, 2.35]];

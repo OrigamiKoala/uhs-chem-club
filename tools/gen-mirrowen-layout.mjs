@@ -30,7 +30,9 @@ const LABELS = {
   'site-6': 'Bench 6 - Solutions and Solubility',
   'site-7': 'Bench 7 - Measuring and Making',
   'site-8': 'Bench 8 - Separating Mixtures',
-  'site-9': 'Bench 9 - Closed Containers'
+  'site-9': 'Bench 9 - Closed Containers',
+  'site-10': 'Bench 10 - Mole Fraction',
+  'site-11': 'Bench 11 - Counting Particles'
 };
 
 const sites = ROOMS.map((rm, i) => {
@@ -80,7 +82,7 @@ add('gantry-crane', 32, 26.5, 6.2, { rotY: 0, minTier: 'T3' });
 
 // Warehouse rows on the land behind the shore's wall and the town's south wall (off the walk).
 // `width` along the front; two of the north ones are narrow, to keep off the canal.
-for (const [z, width, floors] of [[-88.2, 14, 3], [-72.2, 14, 4], [-24, 17, 3], [-5.6, 17, 4], [12.8, 17, 3]]) add('shed', -82, z, 6.0, { rotY: round(Math.PI / 2), width, floors, minTier: 'T3' });
+for (const [z, width, floors] of [[-88.2, 14, 3], [-72.2, 14, 4], [-7, 17, 4]]) add('shed', -82, z, 6.0, { rotY: round(Math.PI / 2), width, floors, minTier: 'T3' });
 for (const [x, floors] of [[21, 3], [42, 4], [63, 3], [84, 4]]) add('shed', x, 104, 6.0, { rotY: round(Math.PI), width: 17, floors, minTier: 'T3' });
 for (const [x, floors] of [[-36, 3], [-55, 4]]) add('shed', x, 51.2, 6.0, { rotY: round(Math.PI), width: 17, floors, minTier: 'T3' });
 

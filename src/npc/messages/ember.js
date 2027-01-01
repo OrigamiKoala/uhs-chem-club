@@ -115,6 +115,38 @@ export const MESSAGES = [
     signoff: 'Agnes Thorne'
   },
   {
+    id: 'unit05/q8-work',
+    questKey: 'unit05/q8-work',
+    worldId: 'unit05',
+    worldName: 'Ember Reach',
+    questTitle: 'Heat and Work',
+    fromId: 'ember-pumps',
+    fromName: 'Silas Grey',
+    fromRole: 'Pump keeper',
+    subject: 'The frost is gone',
+    body: [
+      'I let the gas out slow now, a quarter turn at a time, and the cylinder stays warm enough to touch.',
+      'I had that pump in bits on the floor twice, looking for a cold leak that wasn’t there. My wife says I owe her two dinners.'
+    ],
+    signoff: 'Silas'
+  },
+  {
+    id: 'unit05/q9-lattice',
+    questKey: 'unit05/q9-lattice',
+    worldId: 'unit05',
+    worldName: 'Ember Reach',
+    questTitle: 'Building a Crystal',
+    fromId: 'ember-geologist',
+    fromName: 'Theo Mbeki',
+    fromRole: 'Vent geologist',
+    subject: 'What was in the cask',
+    body: [
+      'It was lithium chloride. Someone had been drying pipe gas with it and never wrote it on the lid.',
+      'I’ve labeled the other six casks myself, in letters you can read from the door. My boots are ruined, but nobody got burned.'
+    ],
+    signoff: 'Theo'
+  },
+  {
     id: 'unit05/boss-crucible',
     questKey: 'unit05/boss-crucible',
     worldId: 'unit05',

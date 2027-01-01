@@ -6,7 +6,7 @@
  * alleys under pipe racks, the analyser bunker sunk under a heap of earth, the control block, and the tank bund sunk four
  * metres with the pump cellar in its wall. ONE RAMP goes up through the flow's front in a cutting to the REACTOR PLOT: the
  * cracking reactor on its skirt, the reactor train on its table, the catalyst bunker under its heap, and the fenced flare yard
- * where the Flare is fought. The benches are in the refinery's eight rooms. `docs/plans/quicklight-world.md` section 7 is the spec.
+ * where the Flare is fought. The benches are in the refinery's nine rooms. `docs/plans/quicklight-world.md` section 7 is the spec.
  *
  * It is built behind the SAME contract as every walkable Learn world, so the stage, the voyage, the walk HUD and the bench
  * dispatcher treat it as just another place:
@@ -19,7 +19,7 @@
  *   quicklight/refinery-plan.js  the alleys, the ramps, the rooms, the land, the cover, the way: pure data
  *   quicklight/terrain.js        the lava and the hardstanding, the paving, the kerbs and walls, every room's shell and the
  *                                structures over them (the cracking reactor, the reactor train, the control block)
- *   quicklight/stations.js       the eight hosts (host-plan.js says which room each furnishes)
+ *   quicklight/stations.js       the nine hosts (host-plan.js says which room each furnishes)
  *   quicklight/plant.js          the pipe racks and their lamps, the plots packed between the alleys, the rod pylons, the flare, the far country
  *   quicklight/units.js          the nine kinds of process unit the packer stands on those plots; quicklight/parts.js what they are made of
  *   quicklight/works.js          the named structures: reactor, fractionator, reactor train, cooling tower, power house, spheres, tanks, siding, crane...
@@ -57,6 +57,8 @@ import { makeRefineryPlan, doorSpan, GRADE, PLOT, STACK, OPEN_KINDS } from './qu
 import { makeQuicklightField, buildGroundGeometry, buildPaving, buildRefinery, mergeList } from './quicklight/terrain.js';
 import * as PLANT from './quicklight/plant.js';
 import { HOST_BUILDERS } from './quicklight/stations.js';
+import { labMaterials } from './labware.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { buildProps, buildPad, buildPost } from './quicklight/props.js';
 import { createQuicklightEffects } from './quicklight/effects.js';
 import { FILAMENT } from './kettle/kit.js';
@@ -194,6 +196,8 @@ export class QuicklightWorld {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
+    // The ozone house's glass, china and salts.
+    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.M = M;
     this.lanternMat = M.lantern;
     setShelter(this.plan.coverSpec().boxes.map(b => ({ min: b.min, max: b.max })));

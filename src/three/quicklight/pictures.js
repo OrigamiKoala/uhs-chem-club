@@ -5,6 +5,7 @@
 
 import { pictureStore, plain } from '../scan/store.js';
 import { pieceStore } from '../scan/pieces.js';
+import { realPicture } from '../scan/shared-pictures.js';
 import { kit, thin } from '../lib/lite.js';
 import PROPS from '../world-data/quicklight-props.json' with { type: 'json' };
 
@@ -30,6 +31,6 @@ export const { picture, fetchSkins, prepare } = pictureStore({
     slab_c: () => plain([[117, 117, 114]], true), slab_n: () => plain([[128, 128, 128]], false),
     tar_c: () => plain([[65, 64, 64]], true), tar_n: () => plain([[128, 128, 128]], false)
   },
-  url: (name, small) => `${REAL}/${small ? 'small/' : ''}${name}.jpg`,
+  url: (name, small) => realPicture('quicklight', name, small),
   pieces: () => [shapes.preparePieces(`${REAL}/props.bin`)]
 });

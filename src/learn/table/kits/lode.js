@@ -14,6 +14,8 @@ import './lode-lead.js';
 import './lode-cplx.js';
 import './lode-light.js';
 import './lode-magnet.js';
+import './lode-isomers.js';
+import './lode-field.js';
 
 export const LODE_KIT_ID = 'lode';
 export const LODE_BOUNDS = HEAT_BOUNDS;
@@ -77,3 +79,5 @@ export { lodeLeadFixture } from './lode-lead.js';
 export { vial, specFixture, specRead, wheelFixture, wheelRead, cfieldFixture, cfieldRead, dsplitFixture, dsplitRead, CF_ORBITALS } from './lode-light.js';
 export { beakerFixture, beakerRead, cplxFixture, cplxRead, matchFixture, matchRead } from './lode-cplx.js';
 export { magnetFixture, magnetRead } from './lode-magnet.js';
+export { cNameFixture, cBuildFixture, builtNow, cSilverFixture, cLinkFixture, cMirrorFixture, cFormFixture, cTestFixture } from './lode-isomers.js';
+export { shadesFixture, burnedFixture, fourCornerFixture, dEightFixture, groupGapFixture, eighteenFixture, shrinkFixture } from './lode-field.js';

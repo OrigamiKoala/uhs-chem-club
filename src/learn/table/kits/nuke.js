@@ -16,6 +16,7 @@ import './nuke-chart.js';
 import './nuke-choice.js';
 import './nuke-families.js';
 import './nuke-why.js';
+import './nuke-more.js';
 
 export const NUKE_KIT_ID = 'nuke';
 export const NUKE_BOUNDS = HEAT_BOUNDS;
@@ -84,3 +85,4 @@ export { nchoiceFixture, chosenIndex, nleadFixture, addNukeLead } from './nuke-c
 export { ndecayFixture, decayRead, clockOf, leftIn, rateAt } from './nuke-decay.js';
 export { nscaleFixture, scaleRead, ncurveFixture, curvePick, nchainFixture, chainRead } from './nuke-scale.js';
 export { nheatFixture, nstopFixture, njoinFixture, nnbrFixture } from './nuke-why.js';
+export { nmassFixture, nactiveFixture, npartwayFixture, ACTIVITY, PART_DAYS, HALF_I, ODD } from './nuke-more.js';

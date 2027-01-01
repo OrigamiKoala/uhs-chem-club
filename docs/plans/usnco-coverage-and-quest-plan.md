@@ -1,10 +1,12 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1, 2, 4 and 6 and Thornmere's new sections are built; phases 3, 5 and 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 to 4 and 6 and Thornmere's new sections are built; phases 5 and 7 are not started.
+
+**Phase 3 is built (2027-01-01):** the other nine of the first fifteen benches, nine stages each (QUI-2 `q8-steady`, MIR-1 `q8-fraction`, MIR-2 `q9-particles`, EMB-1 `q8-work`, EMB-2 `q9-lattice`, BRI-1 `q7-agents`, BRI-2 `q8-compete`, LOD-1 `q7-isomers`, LOD-2 `q8-field`), each with a room of its own, and the seven single stages for Bellows and Cinder Halo. Mirrowen `q7-separate`'s account of boiling-point elevation is corrected. With phases 4 and 6 and Thornmere's new sections the game has 127 benches and 1,491 stages. Brinewire's `q9-ladder` moved to a house by the pier, because `q7-agents` stands where it was. The briefing films were not made again.
 
 **Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). With phase 1 the game had 108 benches and 1,264 stages.
 
-**Phase 4 is built (2026-12-31), before phase 3:** TEE-2 and TEE-3 are Teeter's `q10-pressure` and `q11-select`, VER-1 and VER-2 are Verdigris's `q10-polyprotic` and `q11-solids`, and BRI-3 and BRI-4 are Brinewire's `q9-ladder` and `q10-meter`, 8 stages each. `q7` and `q8` in Brinewire are kept for phase 3. The game then had 114 benches and 1,312 stages. Each bench has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
+**Phase 4 is built (2026-12-31), before phase 3:** TEE-2 and TEE-3 are Teeter's `q10-pressure` and `q11-select`, VER-1 and VER-2 are Verdigris's `q10-polyprotic` and `q11-solids`, and BRI-3 and BRI-4 are Brinewire's `q9-ladder` and `q10-meter`, 8 stages each. `q7` and `q8` in Brinewire are phase 3's. The game then had 114 benches and 1,312 stages. Each bench has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
 
 **Phase 6 is built (2027-01-01), before phases 3 and 5:** KET-4 to KET-7 are Kettle's `q13-colors`, `q14-tests`, `q15-metals` and `q16-nonmetals`, 8 stages each, with 40 olympiad practice questions. The game has 118 benches and 1,344 stages. Each bench has a photographed room of its own. Kettle's briefing film was not refilmed, by the owner's choice, so it does not show the new rooms, and it shows the lime kilns where they used to stand.
 

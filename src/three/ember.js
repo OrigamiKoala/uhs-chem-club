@@ -37,6 +37,8 @@ import { buildSeparator, buildSilencerPair, buildLandingPad, buildSiphonManifold
 import { buildWorks, workMaterials, worksView, lightly, FOOTPRINTS } from './ember/works/index.js';
 import { buildLandmarks, buildMains, UPGRADED } from './ember/works/landmarks.js';
 import { yawPoint, rockGeometry } from './ember/kit.js';
+import { labMaterials } from './labware.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { HOST_BUILDERS } from './ember/stations.js';
 import { createEmberEffects } from './ember/effects.js';
 import { LampPool } from './lamp-pool.js';
@@ -211,6 +213,8 @@ export class EmberReachWorld {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
+    // The engine house's and the crystal store's glass, china and salts.
+    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.M = M;
     this.lanternMat = M.lantern;
   }

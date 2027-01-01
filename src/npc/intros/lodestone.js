@@ -55,5 +55,21 @@ export const INTROS = {
       'It does that by itself now. Some of them jump and some just sit there.',
       'The buyers won’t pay until I can tell them why. That’s fifty families in this canyon.'
     ]
+  },
+  'q7-isomers': {
+    who: 'lodestone-tally', when: 'An hour ago',
+    event: { kind: 'spill', from: 'drum', n: 2, color: 0x7d5f8f, tint: 0xa4463c, r: 2.4 },
+    tell: [
+      'Same formula on both drums, and I copied it myself. One’s violet, the other’s red, and that’s my signature on the pair.',
+      'The buyer says one of them’s fake. I don’t know enough to tell them they’re wrong.'
+    ]
+  },
+  'q8-field': {
+    who: 'lodestone-assay', when: 'An hour ago',
+    event: { kind: 'scale' },
+    tell: [
+      'That’s clean zirconium, and I’ve tested it nine times. So why does the scale say it’s heavy?',
+      'They’re building a reactor tube out of this load. I won’t put my name on a number I can’t explain.'
+    ]
   }
 };

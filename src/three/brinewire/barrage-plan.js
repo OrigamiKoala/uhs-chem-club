@@ -12,7 +12,7 @@
  * THE WALK is a set of `lib/workings.js` volumes, closed on every side that is not a doorway:
  *   yard-n    the north abutment, where the Avalon sets down          road     the crest road
  *   door-N    a passage through a wall (a parapet, the gallery's wall, the cage's mesh)
- *   room-N    the room of bench N: four gate houses standing off the road over the lagoon on piers, three cell chambers
+ *   room-N    the room of bench N: six gate houses standing off the road over the lagoon on piers, three cell chambers
  *             off the gallery, the switchyard's cage at the foot
  *   yard-s    the south abutment                                       ramp-1, ramp-2   the ramp down the east face
  *   landing   half way down the ramp, at the gallery's level           adit     from the landing into the wall
@@ -94,6 +94,8 @@ export const PLATE_FROM_BACK = 3.0;
  * and opens onto `onto`; `doorT` is the thickness of the wall it goes through. `shell` is how `terrain.js` builds it:
  *   gable    a gate house over the lagoon: block walls, a gabled steel-truss roof
  *   mono     a gate house over the lagoon: a monopitch roof rising to the lagoon side
+ *   slab     a gate house over the lagoon: a flat poured slab behind a kerb
+ *   barrel   a gate house over the lagoon, off the north yard: curved sheet on steel ribs
  *   bow      a gate house over the lagoon: a round copper roof on curved steel ribs, tied across
  *   lantern  a gate house over the lagoon: a hipped roof rising from all four walls to a glazed lantern
  *   vault    a cell chamber under a barrel vault running east and west
@@ -111,9 +113,14 @@ export const ROOMS = [
   { id: 'room-4', site: 'site-4', rect: { minX: -20.4, maxX: -8.8, minZ: -8.6, maxZ: 3.0 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'beams', top: 4.6, sky: 0.12 },
   { id: 'room-5', site: 'site-5', rect: { minX: -21.4, maxX: -8.8, minZ: -32, maxZ: -19 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'hall', top: 6.0, sky: 0.12 },
   { id: 'room-6', site: 'site-6', rect: { minX: 4.6, maxX: 17.6, minZ: -80, maxZ: -67 }, floor: FOOT, onto: 'apron', doorT: 0.6, shell: 'cage', top: 5.2, ridge: 6.4, sky: 0.5 },
-  { id: 'room-7', site: 'site-7', rect: { minX: -46.8, maxX: -34.6, minZ: -62, maxZ: -50 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'bow', top: 4.7, ridge: 7.0, sky: 0.3, window: { x: [-43.4, -36.4], y: [1.4, 4.0] } },
-  { id: 'room-8', site: 'site-8', rect: { minX: -47.8, maxX: -34.6, minZ: 37.8, maxZ: 50.4 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'lantern', top: 4.6, ridge: 7.2, sky: 0.34, window: { x: [-44.2, -37.0], y: [1.5, 3.9] } }
+  { id: 'room-7', site: 'site-7', rect: { minX: -47.8, maxX: -34.6, minZ: -62.4, maxZ: -49.8 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'slab', top: 5.2, sky: 0.3, window: { x: [-43.4, -37.0], y: [1.4, 4.2] } },
+  { id: 'room-8', site: 'site-8', rect: { minX: -65.2, maxX: -52.6, minZ: -85.7, maxZ: -73.5 }, floor: CREST, onto: 'yard-n', doorT: 0.6, shell: 'barrel', top: 4.9, ridge: 6.8, sky: 0.3, window: { x: [-61.4, -55.2], y: [1.4, 4.1] } },
+  { id: 'room-9', site: 'site-9', rect: { minX: -46.8, maxX: -34.6, minZ: 6.3, maxZ: 18.3 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'bow', top: 4.7, ridge: 7.0, sky: 0.3, window: { x: [-43.4, -36.4], y: [1.4, 4.0] } },
+  { id: 'room-10', site: 'site-10', rect: { minX: -47.8, maxX: -34.6, minZ: 37.8, maxZ: 50.4 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'lantern', top: 4.6, ridge: 7.2, sky: 0.34, window: { x: [-44.2, -37.0], y: [1.5, 3.9] } }
 ];
+
+/** The roofs of the four gate houses past AP (benches 7 to 10). */
+const PAST_AP_SHELLS = ['slab', 'barrel', 'bow', 'lantern'];
 
 /** The glazed lantern of the `lantern` roof: half its length along the room and across it, and its glass's height under the ridge. */
 export const LANTERN = { hx: 2.4, hz: 1.5, tall: 0.9 };
@@ -258,7 +265,7 @@ function buildVolumes() {
   add({ id: 'pier', kind: 'pier', rect: rect(PIER.minX, WALL.roadW, PIER.minZ, PIER.maxZ), floor: { y0: PIER.head, y1: CREST, axis: 'x', from: PIER.minX, to: WALL.roadW }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'road'), open('minX', PIER.minZ, PIER.maxZ, 'platform')] });
   road.openings.push(open('minX', PIER.minZ, PIER.maxZ, 'pier'));
   add({ id: 'platform', kind: 'pier', rect: rect(Q.minX, Q.maxX, Q.minZ, Q.maxZ), floor: { y0: PIER.head }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'pier')] });
-  const outside = { road, gallery, apron };
+  const outside = { road, gallery, apron, 'yard-n': vols.find(v => v.id === 'yard-n') };
   // The rooms and the passages into them: every door in the room's east side.
   for (const r of ROOMS) {
     const n = r.id.slice(5);
@@ -361,6 +368,7 @@ export function makeBarragePlan() {
         reach: { min: [v.minX, lo - 0.3, v.minZ], max: [v.maxX, lo + (r.ridge ?? r.top) + 0.3, v.maxZ + 0.6] }
       });
       const d = r.door.rect;
+      if (PAST_AP_SHELLS.includes(r.shell)) continue;   // the mask holds eleven openings: these four let the sun in by their windows only
       openings.push({ id: `${r.id}-door`, axis: 'x', at: d.maxX, lo: [lo, d.minZ], hi: [lo + DOOR.top, d.maxZ], reach: { min: [v.minX, lo - 0.3, v.minZ], max: [d.maxX + 0.1, lo + (r.ridge ?? r.top) + 0.3, v.maxZ] } });
     }
     openings.push({ id: 'hall-window', axis: 'x', at: H.maxX, lo: [H.window.y[0], H.bays[0] - H.window.half], hi: [H.window.y[1], H.bays[2] + H.window.half], reach: { min: [H.minX, H.floor - 0.3, H.minZ], max: [H.maxX + 0.1, H.crown + 0.2, H.maxZ] } });

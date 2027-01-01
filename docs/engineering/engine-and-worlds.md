@@ -62,7 +62,7 @@ Fourteen worlds in road order (`unit01`…`unit14`): Tallow (atoms, table, mole)
 orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kettle, Teeter, Verdigris,
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
-(7 + `boss-crucible`), Mirrowen (9 + `boss-undertow`), Kettle (14 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
+(9 + `boss-crucible`), Mirrowen (11 + `boss-undertow`), Kettle (14 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.
@@ -1450,6 +1450,27 @@ skip them. Plan: `docs/plans/usnco-coverage-and-quest-plan.md`.
   `teeter/economy.js` `into()` measured distance along one axis only and kept far rooms standing. Teeter is within five draws of its budget
   (455 of 460), so the next thing built there must first save some.
 
+### The other nine (phase 3, 2027-01-01)
+
+Nine benches of nine stages, each with one prediction stage placed just before the stage that tests it, in five worlds; and seven single stages on benches that existed.
+
+- **Benches and numbers.** Ember Reach `q8-work` (work, heat, state functions, bomb, adiabatic: `kits/heat-work.js`, `engine/thermodata-work.js`) and
+  `q9-lattice` (Born-Haber cycles, hydration, oil in water: `kits/heat-cycle.js`, `engine/thermodata-cycle.js`); Mirrowen `q8-fraction`
+  (`kits/matter-fraction.js`) and `q9-particles` (`kits/matter-osmosis.js`); Brinewire `q7-agents` (`kits/cell-agents.js`) and `q8-compete`
+  (`kits/cell-power.js`); Quicklight `q8-steady` (`kits/rate-steady.js`); Lodestone `q7-isomers` (`kits/lode-isomers.js`) and `q8-field`
+  (`kits/lode-field.js`). The single stages are in `kits/heat-gases.js` (Bellows `q3-ideal` 8, `q6-real` 6 to 8) and `kits/nuke-more.js` (Cinder Halo
+  `q5-half-gone` 8 and 9, `q4-stability` 8).
+- **One panel for all of them.** `kits/panel-draw.js`: `panelFixture` and `panelHandler` take a plain description (`glass`, `rows`, `graph`, `bars`, `lines`, `cells`) and draw
+  it at 3D Off; at 3D On the `glass` entries are stood up as real vessels with the molecules in them (`engine/bomb3d.js`, `engine/utube3d.js` for the two instruments with parts of their own).
+- **Rooms.** `src/three/olympiad-rooms.js` furnishes one room a bench from the labware library: `furnish(kind, ...)` with a kind for each. The worlds build the shells
+  (`quicklight`, `mirrowen`, `ember`, `brinewire`, `lodestone`) and pass their own photographed timber, steel and stone. Everything small is one mesh with its paint, roughness and metalness carried by
+  its corners (`coat`), and everything clear is another (`tint`).
+- **Lodestone was carved again** for its two alcoves, `sample-house` and `assay-alcove`: `tools/scans/gen_lodestone_rock.py` (Python with `bpy`, numpy and scipy: carve, thin, pack), same seed, so
+  the beds did not move. The ropeway's towers moved off the sample house.
+- **Traps met.** `mergeStatic` throws away every attribute but position, normal and uv, so a material that reads its own (`coat`) came out pure white in the world though every check passed: such a
+  material names them in `userData.keep`. The canyon's arch is carved before the alcoves, or its foot hangs into the sample house. Brinewire's and Lodestone's new
+  rooms are drawn only from near by, so their checks hold each room to its own budget (45 draws in Lodestone, 60 in Brinewire, 130 thousand triangles), not the world's.
+
 ### The equilibria benches (phase 4, 2026-12-31)
 
 Six more, 8 stages each, two after the last bench of each of three worlds.
@@ -1463,10 +1484,11 @@ Six more, 8 stages each, two after the last bench of each of three worlds.
   (burettes, electrodes, probes, metal strips, a meter) from `labware.js`. A glass stands at `standAt(g)`, so its front edge never covers the words under its window.
 - **Tap cells need the kit's `tapZones`.** A kit that does not pass a fixture's `tapZones` on draws the cells and ignores every tap; `verify:table` catches it.
 - **Rooms.** Teeter's rooms 10 and 11 (shells `sail` and `ribs`); Verdigris's two cisterns by the landing stage (room 10 under a groined brick vault, shell `cloister`; room 11 under brick
-  jack arches on iron girders, shell `jack`); Brinewire's two gate houses on the crest (room 7 under a round copper roof on tied ribs, shell `bow`; room 8 under a
+  jack arches on iron girders, shell `jack`); two of Brinewire's gate houses on the crest (room 9, by the pier, under a round copper roof on tied ribs, shell `bow`; room 10 under a
   hipped roof with a glazed lantern, shell `lantern`). `src/three/lib/lab-table.js` gathers a table of labware into one body for each material.
-- **Budgets.** Verdigris is allowed 970 draws and 2.1M triangles, Brinewire 800 and 1.47M, both within a few draws of what they cost now.
-- **Cover.** The mask holds twenty boxes: in Verdigris and Brinewire a room and its door share one.
+- **Budgets.** Verdigris is allowed 970 draws and 2.1M triangles, Brinewire 720 and 1.33M with the four houses past AP left out: they come in at 30 m (`roomSeen`) and have 60 draws and 130k triangles each.
+- **Cover.** The mask holds twenty boxes and eleven openings: in Verdigris and Brinewire a room and its door share one box, and Brinewire's rooms 7 to 10 let the sun in by their windows only.
+  Brinewire now uses all twenty and all eleven, so its next room needs a box given up first.
 
 ### The descriptive chemistry benches (phase 6, 2027-01-01)
 

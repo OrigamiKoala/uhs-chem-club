@@ -11,6 +11,7 @@
 import { METALS, cellE0, deltaG0, logK, fmt } from '../learn/engine/celldata.js';
 import { BRINEWIRE_PAST_AP_SCENES } from './story-scenes-past-ap.js';
 import { C, text, ground, win, ease, disc, line } from './story-kit.js';
+import { BRINEWIRE_PAST_AP_2 } from './story-scenes-past-ap-2.js';
 
 const AX = { x0: 110, x1: 850, vMin: -2.6, vMax: 1.0 };
 const PX = (AX.x1 - AX.x0) / (AX.vMax - AX.vMin);
@@ -107,4 +108,4 @@ function cellGap(ctx, w, h, t) {
   }
 }
 
-export const BRINEWIRE_SCENES = { 'cell-gap': cellGap, ...BRINEWIRE_PAST_AP_SCENES };
+export const BRINEWIRE_SCENES = { 'cell-gap': cellGap, ...BRINEWIRE_PAST_AP_2, ...BRINEWIRE_PAST_AP_SCENES };

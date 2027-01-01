@@ -1,6 +1,439 @@
 {
   "world": "unit12",
-  "end": [],
+  "end": [
+    {
+      "id": "q7-isomers#e1",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "1 mol of $\\ce{PtCl4.4NH3}$ gives 2 mol of $\\ce{AgCl}$ at once with excess silver nitrate. What is the complex ion?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{[Pt(NH3)4]^{4+}}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{[Pt(NH3)4Cl4]}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{[Pt(NH3)4Cl]^{3+}}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{[Pt(NH3)4Cl2]^{2+}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Two of the four chloride ions are loose, so the other two are bonded: $4 - 2 = 2+$."
+    },
+    {
+      "id": "q7-isomers#e2",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which pair are ionization isomers?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{[Co(NH3)6]Cl3}$ and $\\ce{[Co(NH3)5Cl]Cl2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{[Co(NH3)5(NO2)]Cl2}$ and $\\ce{[Co(NH3)5(ONO)]Cl2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{[Co(NH3)4Cl2]Br}$ and $\\ce{[Co(NH3)4ClBr]Cl}$"
+        },
+        {
+          "id": "d",
+          "label": "cis and trans $\\ce{[Pt(NH3)2Cl2]}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "They have one formula and have traded an ion inside the bracket for one outside. The second pair do not share a formula."
+    },
+    {
+      "id": "q7-isomers#e3",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which ligand can give linkage isomers?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{NH3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{SCN-}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{F-}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{H2O}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Both the sulfur and the nitrogen of $\\ce{SCN-}$ have a lone pair that can bond to a metal. The others have only one atom that bonds."
+    },
+    {
+      "id": "q7-isomers#e4",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How many isomers does $\\ce{[Co(en)2Cl2]+}$ have, mirror images counted apart?",
+      "options": [
+        {
+          "id": "a",
+          "label": "3"
+        },
+        {
+          "id": "b",
+          "label": "2"
+        },
+        {
+          "id": "c",
+          "label": "4"
+        },
+        {
+          "id": "d",
+          "label": "1"
+        }
+      ],
+      "answer": "a",
+      "explanation": "One trans form, which fits its mirror image, and a cis form with a mirror image that does not fit."
+    },
+    {
+      "id": "q7-isomers#e5",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which ion has a mirror image that cannot be turned to fit it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{[Cr(NH3)6]^{3+}}$"
+        },
+        {
+          "id": "b",
+          "label": "trans $\\ce{[Cr(en)2Cl2]+}$"
+        },
+        {
+          "id": "c",
+          "label": "fac $\\ce{[Cr(NH3)3Cl3]}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{[Cr(C2O4)3]^{3-}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Three ligands that each hold two places are set like the blades of a propeller, turning one way or the other."
+    },
+    {
+      "id": "q7-isomers#e6",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "How many geometric isomers does the flat square ion $\\ce{[Pt(NH3)(H2O)ClBr]}$ have?",
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "3"
+        },
+        {
+          "id": "d",
+          "label": "6"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Any one of the other three ligands can stand opposite $\\ce{NH3}$. A flat square fits its own mirror image, so there are no more."
+    },
+    {
+      "id": "q7-isomers#e7",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "In mer $\\ce{[Rh(H2O)3Cl3]}$, how many pairs of chloride ions stand opposite each other?",
+      "options": [
+        {
+          "id": "a",
+          "label": "0"
+        },
+        {
+          "id": "b",
+          "label": "1"
+        },
+        {
+          "id": "c",
+          "label": "2"
+        },
+        {
+          "id": "d",
+          "label": "3"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The three run in a line round the middle, so the first and the last are opposite. In fac there are none."
+    },
+    {
+      "id": "q7-isomers#e8",
+      "quest": "q7-isomers",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Four salts all have the formula $\\ce{CrCl3.6H2O}$. At the same concentration, which solution carries current best?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{[Cr(H2O)6]Cl3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{[Cr(H2O)5Cl]Cl2.H2O}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{[Cr(H2O)4Cl2]Cl.2H2O}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{[Cr(H2O)3Cl3].3H2O}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "It gives four ions for each formula: one with a charge of 3+ and three chloride. The others give three, two and none."
+    },
+    {
+      "id": "q8-field#e1",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why are nearly all tetrahedral complexes of 3d metals high spin?",
+      "options": [
+        {
+          "id": "a",
+          "label": "They have too few electrons to pair"
+        },
+        {
+          "id": "b",
+          "label": "Their gap is smaller than the cost of pairing two electrons"
+        },
+        {
+          "id": "c",
+          "label": "Their upper level holds only two orbitals"
+        },
+        {
+          "id": "d",
+          "label": "Their ligands are always chloride"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Four ligands, none of them straight in line with a lobe, make a small gap. Crossing it costs less than pairing."
+    },
+    {
+      "id": "q8-field#e2",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{[Ni(CN)4]^{2-}}$ is not pulled by a magnet and $\\ce{[Ni(NH3)6]^{2+}}$ is. How many unpaired electrons does the ammonia complex have?",
+      "options": [
+        {
+          "id": "a",
+          "label": "2"
+        },
+        {
+          "id": "b",
+          "label": "0"
+        },
+        {
+          "id": "c",
+          "label": "4"
+        },
+        {
+          "id": "d",
+          "label": "1"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Six ligands put six electrons in the lower three orbitals and one each in the upper two."
+    },
+    {
+      "id": "q8-field#e3",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which orbital is left empty in a flat square $\\ce{Pt^{2+}}$ complex?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$d_{z^2}$"
+        },
+        {
+          "id": "b",
+          "label": "$d_{xy}$"
+        },
+        {
+          "id": "c",
+          "label": "$d_{xz}$"
+        },
+        {
+          "id": "d",
+          "label": "$d_{x^2-y^2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "It points straight at all four ligands and ends highest. Eight electrons fill the other four."
+    },
+    {
+      "id": "q8-field#e4",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these is most likely to be low spin?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{[Fe(H2O)6]^{2+}}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{[CoF6]^{3-}}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{[Ru(H2O)6]^{2+}}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{[FeCl4]^{2-}}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Ruthenium is a 4d metal. Its gap with water is already wider than the cost of pairing."
+    },
+    {
+      "id": "q8-field#e5",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these fits the 18-electron rule? Each $\\ce{CO}$ brings two electrons.",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Mn(CO)6}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{[Mn(CO)6]+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{[Cr(CO)6]+}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Ni(CO)5}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Manganese has seven, less one for the charge, and six $\\ce{CO}$ bring twelve: $7 - 1 + 12 = 18$. The others come to 19, 17 and 20."
+    },
+    {
+      "id": "q8-field#e6",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{Mn2(CO)10}$ has five $\\ce{CO}$ on each manganese atom. How does each manganese reach 18?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It shares one electron from a bond to the other manganese"
+        },
+        {
+          "id": "b",
+          "label": "Two of the $\\ce{CO}$ bring three electrons"
+        },
+        {
+          "id": "c",
+          "label": "It takes one electron from a $\\ce{CO}$"
+        },
+        {
+          "id": "d",
+          "label": "It does not; each stops at 17"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$7 + 10 = 17$. The metal–metal bond adds one to each."
+    },
+    {
+      "id": "q8-field#e7",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Zirconium has a density of $6.5\\,\\frac{\\text{g}}{\\text{cm}^3}$ and a molar mass of 91.2. Hafnium, 178.5, packs the same way with atoms of the same size. What density do you expect?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$6.5\\,\\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "b",
+          "label": "$3.3\\,\\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "c",
+          "label": "$19.3\\,\\frac{\\text{g}}{\\text{cm}^3}$"
+        },
+        {
+          "id": "d",
+          "label": "$12.7\\,\\frac{\\text{g}}{\\text{cm}^3}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The same number of atoms fills each cubic centimeter, so density goes as mass: $6.5 \\times \\frac{178.5}{91.2} = 12.7$. The measured value is 13.3."
+    },
+    {
+      "id": "q8-field#e8",
+      "quest": "q8-field",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which pair of metals is hardest to separate by chemistry?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{V}$ and $\\ce{Nb}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Ti}$ and $\\ce{Zr}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Nb}$ and $\\ce{Ta}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Cr}$ and $\\ce{Mo}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The 4d and 5d metals of one group have nearly the same radius because of the lanthanide contraction, and the same charge. The 3d metals are clearly smaller."
+    }
+  ],
   "bench": {
     "q1-dblock": {
       "problems": [
@@ -436,6 +869,214 @@
           "explanation": "High-spin $\\ce{Fe^{3+}}$ with water has five unpaired electrons, while low-spin $\\ce{Fe^{3+}}$ with cyanide has only one."
         }
       ]
+    },
+    "q7-isomers": {
+      "problems": [
+        {
+          "id": "q7-isomers#b1",
+          "quest": "q7-isomers",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "What is the name of $\\ce{[Cr(H2O)5Cl]Cl2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "pentaaquachloridochromium(II) chloride"
+            },
+            {
+              "id": "b",
+              "label": "pentaaquachloridochromium(III) chloride"
+            },
+            {
+              "id": "c",
+              "label": "pentaaquatrichloridochromium(III)"
+            },
+            {
+              "id": "d",
+              "label": "chloridopentaaquachromate(III) chloride"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Three chloride ions carry 3−, so chromium is 3+. One chloride is inside the bracket. Aqua comes before chlorido, and the bracket is positive."
+        },
+        {
+          "id": "q7-isomers#b2",
+          "quest": "q7-isomers",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "What is the formula of sodium tetrachloridoaurate(III)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Na[AuCl4]}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Na3[AuCl4]}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{[NaAuCl4]}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Na[AuCl3]}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$3 - 4 = -1$, so one sodium ion balances the bracket."
+        }
+      ],
+      "worked": {
+        "id": "q7-isomers#w",
+        "quest": "q7-isomers",
+        "beyondAp": true,
+        "title": "What is inside the bracket?",
+        "setup": "A salt is $\\ce{CoCl3.4NH3}$, 233.4 g for each mole. 1.167 g dissolved in water gives 0.7165 g of $\\ce{AgCl}$ (143.3 g for each mole) with silver nitrate. There are a green form and a violet form. Work out the complex ion and account for the two colors.",
+        "steps": [
+          {
+            "say": "How many moles of the salt were dissolved?",
+            "kind": "number",
+            "answer": 0.005,
+            "unit": "mol",
+            "calc": "1.167 / 233.4",
+            "hint": "Mass over molar mass.",
+            "explain": "$\\frac{1.167}{233.4} = 0.00500$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{AgCl}$ came down?",
+            "kind": "number",
+            "answer": 0.005,
+            "unit": "mol",
+            "calc": "0.7165 / 143.3",
+            "hint": "Mass over molar mass.",
+            "explain": "$\\frac{0.7165}{143.3} = 0.00500$ mol."
+          },
+          {
+            "say": "How many chloride ions are bonded to each cobalt?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "chloride ions",
+            "calc": "3 - 0.005 / 0.005",
+            "hint": "Silver found the loose ones.",
+            "explain": "One of the three was loose, so two are bonded."
+          },
+          {
+            "say": "How many different arrangements can four $\\ce{NH3}$ and two $\\ce{Cl-}$ take?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "arrangements",
+            "calc": "2",
+            "hint": "The two chloride ions are side by side or opposite.",
+            "explain": "Cis is violet and trans is green."
+          }
+        ],
+        "finish": "The ion is $\\ce{[Co(NH3)4Cl2]+}$. Alfred Werner worked out the octahedron this way: with six places at the corners of an octahedron there are two forms, and two were all anyone found."
+      }
+    },
+    "q8-field": {
+      "problems": [
+        {
+          "id": "q8-field#b1",
+          "quest": "q8-field",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which cobalt(III) complex absorbs light of the longest wavelength?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{[Co(H2O)6]^{3+}}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{[Co(NH3)6]^{3+}}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{[Co(CN)6]^{3-}}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{[CoF6]^{3-}}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Fluoride makes the narrowest gap of the four, and a narrow gap takes a photon of low energy and long wavelength."
+        },
+        {
+          "id": "q8-field#b2",
+          "quest": "q8-field",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "With six ligands the gap for a metal ion is $180\\,\\frac{\\text{kJ}}{\\text{mol}}$. About what is it with four of the same ligand in a tetrahedron?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$120\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "b",
+              "label": "$180\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "c",
+              "label": "$80\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            },
+            {
+              "id": "d",
+              "label": "$405\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The tetrahedral gap is about $\\frac{4}{9}$ of the octahedral one, and $\\frac{4}{9} \\times 180 = 80$."
+        }
+      ],
+      "worked": {
+        "id": "q8-field#w",
+        "quest": "q8-field",
+        "beyondAp": true,
+        "title": "From color to magnet",
+        "setup": "A solution of $\\ce{[Ti(H2O)6]^{3+}}$ absorbs most strongly at 498 nm, and $\\ce{[Ru(NH3)6]^{2+}}$, $d^6$, has a gap of $405\\,\\frac{\\text{kJ}}{\\text{mol}}$. The cost of pairing two electrons is about $210\\,\\frac{\\text{kJ}}{\\text{mol}}$. Compare the two gaps and find how many unpaired electrons the ruthenium complex has. $\\frac{hcN_A}{\\lambda} = \\frac{119\\,627}{\\lambda}$ in kJ for each mole, with $\\lambda$ in nm.",
+        "steps": [
+          {
+            "say": "What is the gap of the titanium complex?",
+            "kind": "number",
+            "answer": 240,
+            "unit": "kJ/mol",
+            "calc": "119627 / 498",
+            "hint": "Use the relation given.",
+            "explain": "$\\frac{119\\,627}{498} = 240$ kJ for each mole."
+          },
+          {
+            "say": "At what wavelength would the ruthenium gap absorb?",
+            "kind": "number",
+            "answer": 295,
+            "unit": "nm",
+            "calc": "119627 / 405",
+            "hint": "Turn the relation round.",
+            "explain": "$\\frac{119\\,627}{405} = 295$ nm, outside visible light."
+          },
+          {
+            "say": "How far does the ruthenium gap exceed the cost of pairing?",
+            "kind": "number",
+            "answer": 195,
+            "unit": "kJ/mol",
+            "calc": "405 - 210",
+            "hint": "Subtract.",
+            "explain": "$405 - 210 = 195$, so pairing is much cheaper than crossing."
+          },
+          {
+            "say": "How many unpaired electrons does the ruthenium complex have?",
+            "kind": "number",
+            "answer": 0,
+            "unit": "electrons",
+            "calc": "6 - 6",
+            "hint": "Put six electrons in the lower three orbitals.",
+            "explain": "Three pairs fill the lower three orbitals."
+          }
+        ],
+        "finish": "The ruthenium complex is nearly colorless and not pulled by a magnet. Both follow from one number, the gap, which a heavier metal makes wider."
+      }
     }
   }
 }

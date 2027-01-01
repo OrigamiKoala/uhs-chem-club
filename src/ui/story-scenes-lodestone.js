@@ -5,6 +5,7 @@
 
 import { C, text, ground, win, ease } from './story-kit.js';
 import { fillLevel, shellLevels, IE, removalOrder, BANDS, COMPLEXES, photonKJ } from '../learn/engine/lodedata.js';
+import { LODESTONE_PAST_AP_2 } from './story-scenes-past-ap-2.js';
 
 const S4 = '#c9a35a'; const D3 = '#6f8fb0';
 
@@ -374,6 +375,7 @@ function coil(ctx, w, h, t) {
 }
 
 export const LODESTONE_SCENES = {
+  ...LODESTONE_PAST_AP_2,
   'lode-coil': coil,
   'lode-spin': spin,
   'lode-colour': colour,

@@ -55,6 +55,8 @@ export function quicklightMaterials() {
     ['copper', 0xa8673f, 0.42, 0.9], ['brass', 0xa88a4f, 0.4, 0.9], ['stainless', 0xb4b8ba, 0.3, 0.95], ['fuel', 0x6e5427, 0.25, 0.05], ['paint', 0xd2d4d6, 0.6, 0.05], ['rubber', 0x1c1b1b, 0.85, 0], ['paper', 0xe2ddd0, 0.9, 0], ['timber', 0x5e5244, 0.95, 0],
     ['void', 0x0b0c0d, 1, 0], ['porcelain', 0x5b3020, 0.16, 0], ['glassDark', 0x0f1216, 0.12, 0.2], ['pane', 0x10161a, 0.07, 0], ['insul', 0xb9b6ab, 0.92, 0], ['sash', 0xb9bab6, 0.6, 0.1], ['sack', 0xb3a98f, 0.98, 0]
   ]) M[k] = std({ color: hex, roughness: rough, metalness: metal });
+  // The ozone house's joinery, cut out of single planks, and its worktops.
+  M.joinery = dress(std({ color: tint(0x7d6a52, 'grey'), roughness: 1, metalness: 0 }), 'grey', { uv: true, wet: 0, mixing: 0, soft: 0.5, bump: 0.6 }); M.stone = dress(std({ color: tint(0x3a3d3e, 'conc'), roughness: 1, metalness: 0 }), 'conc', { wet: 0, rough: [0.75, 0] });
   M.catalyst = std({ color: 0x8c8a80, roughness: 0.95, metalness: 0, flatShading: true });
   M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
   // THE ONE CLEAN THING in a weathered works: the cased instrument keeps its own paint.

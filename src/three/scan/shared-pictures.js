@@ -10,6 +10,7 @@
 
 /** world -> { picture: the world whose `real/` folder holds it } */
 export const SHARED = {
+  quicklight: { grey_c: 'mirrowen', grey_n: 'mirrowen' },
   mirrowen: { conc_n: 'quicklight', floor_n: 'quicklight', rust_c: 'quicklight', rust_n: 'quicklight', sheet_n: 'quicklight' },
   cinderhalo: { forms_n: 'quicklight', plate_c: 'quicklight', plate_n: 'quicklight', profile_n: 'quicklight', sheet_n: 'quicklight' },
   lodestone: { conc_n: 'quicklight', deck_n: 'mirrowen', grey_n: 'mirrowen' }

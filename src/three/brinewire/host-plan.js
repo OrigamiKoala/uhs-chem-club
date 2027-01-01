@@ -1,5 +1,5 @@
 /**
- * brinewire/host-plan.js — What each of Brinewire's six hosts is, which room of the barrage it stands in, and where its plate is.
+ * brinewire/host-plan.js — What each of Brinewire's ten hosts is, which room of the barrage it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:brinewire` all stand on this one table.
  *
@@ -36,8 +36,10 @@ const PLAN = {
   'site-4': { questId: 'q4-potential', label: 'Bench 4 - Cell Potential', title: 'Cell Potential', structure: 'meter-room', kind: 'meter', skin: 'desk', plate: 'BRW-04' },
   'site-5': { questId: 'q5-load', label: 'Bench 5 - Nernst Equation', title: 'Nernst Equation', structure: 'battery-hall', kind: 'load', skin: 'shelf', plate: 'BRW-05' },
   'site-6': { questId: 'q6-electrolysis', label: 'Bench 6 - Electrolysis', title: 'Electrolysis', structure: 'rectifier-cage', kind: 'supply', skin: 'deck', plate: 'BRW-06' },
-  'site-7': { questId: 'q9-ladder', label: 'Bench 7 - Reduction Ladders', title: 'Reduction Ladders', structure: 'states-house', kind: 'rack', skin: 'shelf', plate: 'BRW-07' },
-  'site-8': { questId: 'q10-meter', label: 'Bench 8 - Cells as Instruments', title: 'Cells as Instruments', structure: 'standards-house', kind: 'meter', skin: 'desk', plate: 'BRW-08' }
+  'site-7': { questId: 'q7-agents', label: 'Bench 7 - Redox Titrations', title: 'Redox Titrations', structure: 'test-house', kind: 'beaker', skin: 'desk', plate: 'BRW-07', wallIn: 0.02 },
+  'site-8': { questId: 'q8-compete', label: 'Bench 8 - Ion Competition', title: 'Batteries & Side Reactions', structure: 'battery-house', kind: 'load', skin: 'desk', plate: 'BRW-08', wallIn: 0.02 },
+  'site-9': { questId: 'q9-ladder', label: 'Bench 9 - Reduction Ladders', title: 'Reduction Ladders', structure: 'states-house', kind: 'rack', skin: 'shelf', plate: 'BRW-09' },
+  'site-10': { questId: 'q10-meter', label: 'Bench 10 - Cells as Instruments', title: 'Cells as Instruments', structure: 'standards-house', kind: 'meter', skin: 'desk', plate: 'BRW-10' }
 };
 
 export const HOST_PLAN = Object.fromEntries(Object.entries(PLAN).map(([id, p]) => {
@@ -60,12 +62,13 @@ export function toWorld(plan, lx, lz) {
   return [px + lx * fz + lz * fx, pz - lx * fx + lz * fz];
 }
 
-/** The host's room in its own frame: `[x0, x1, z0, z1]`, the walls' colliders taken off. */
+/** The host's room in its own frame: `[x0, x1, z0, z1]`, the walls' colliders taken off (`wallIn`: a room whose shelves and boards hang on the wall itself). */
 export function hostExtent(plan) {
   const room = ROOMS.find(r => r.id === plan.room);
   const r = room.rect;
   const pts = [[r.minX, r.minZ], [r.maxX, r.minZ], [r.minX, r.maxZ], [r.maxX, r.maxZ]].map(([x, z]) => toHost(plan, x, z));
   const x0 = Math.min(...pts.map(p => p[0])), x1 = Math.max(...pts.map(p => p[0]));
   const z0 = Math.min(...pts.map(p => p[1])), z1 = Math.max(...pts.map(p => p[1]));
-  return [x0 + WALL_IN, x1 - WALL_IN, z0 + WALL_IN, z1 - WALL_IN];
+  const w = plan.wallIn ?? WALL_IN;
+  return [x0 + w, x1 - w, z0 + w, z1 - w];
 }

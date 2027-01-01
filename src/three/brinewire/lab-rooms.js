@@ -1,9 +1,9 @@
 /**
- * brinewire/lab-rooms.js — What stands in the two newest gate houses on the crest: hosts 7 and 8 (`stations.js` begins and finishes them).
+ * brinewire/lab-rooms.js — What stands in two of the gate houses on the crest: hosts 9 and 10 (`stations.js` begins and finishes them).
  *
- *   7 states house      the voltaic piles along the window; one metal's salts in five jars, each jar standing a step lower than the last, joined by
+ *   9 states house      the voltaic piles along the window; one metal's salts in five jars, each jar standing a step lower than the last, joined by
  *                       copper; a table where each is brought down a step at a time
- *   8 standards house   the slide wire along the window, its standard cells and its galvanometer; eight tall cells against the back wall, each
+ *  10 standards house   the slide wire along the window, its standard cells and its galvanometer; eight tall cells against the back wall, each
  *                       holding a weaker salt than the one before; a table of half cells, bridges and flasks
  *
  * THE HOST FRAME is `stations.js`'s: origin under the plate, +z to the door, +x to the player's right. The window is on the left.
@@ -48,7 +48,7 @@ function desk(B, x0, x1, z0, z1, y) {
   for (const x of [x0 + 0.09, x1 - 0.09]) B.span('timberDark', x - 0.025, x + 0.025, 0.14, 0.21, z0 + 0.13, z1 - 0.13);
 }
 
-/** 7. The states house. */
+/** 9. The states house. */
 export function statesHouse(h) {
   const { B, room } = h, lab = h.w.lab, D = dyes(h);
 
@@ -128,7 +128,7 @@ export function statesHouse(h) {
   h.solid(room.x1 - 0.1, (a0 + a1) / 2, 0.36, (a1 - a0) / 2);
 }
 
-/** 8. The standards house. */
+/** 10. The standards house. */
 export function standardsHouse(h) {
   const { B, room } = h, lab = h.w.lab, D = dyes(h);
 

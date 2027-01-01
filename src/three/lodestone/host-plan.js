@@ -1,5 +1,5 @@
 /**
- * lodestone/host-plan.js — What each of Lodestone's six hosts is, which alcove of the canyon it stands in, and where its plate is.
+ * lodestone/host-plan.js — What each of Lodestone's eight hosts is, which alcove of the canyon it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:lodestone` all stand on this one table.
  *
@@ -36,7 +36,9 @@ const PLAN = {
   'site-3': { questId: 'q3-complex', label: 'Bench 3 - Complex Ions', title: 'Complex Ions', structure: 'seep', kind: 'vats', skin: 'shelf', plate: 'LDS-03' },
   'site-4': { questId: 'q4-shapes', label: 'Bench 4 - Shapes and Isomers', title: 'Shapes and Isomers', structure: 'drum-gallery', kind: 'gantry', skin: 'desk', plate: 'LDS-04' },
   'site-5': { questId: 'q5-colour', label: 'Bench 5 - Color and Orbitals', title: 'Color From Split Orbitals', structure: 'chimney', kind: 'booth', skin: 'shelf', plate: 'LDS-05' },
-  'site-6': { questId: 'q6-spin', label: 'Bench 6 - Magnetism', title: 'Magnetism', structure: 'magnetite-pocket', kind: 'coil', skin: 'deck', plate: 'LDS-06' }
+  'site-6': { questId: 'q6-spin', label: 'Bench 6 - Magnetism', title: 'Magnetism', structure: 'magnetite-pocket', kind: 'coil', skin: 'deck', plate: 'LDS-06' },
+  'site-7': { questId: 'q7-isomers', label: 'Bench 7 - Isomers of Complexes', title: 'Isomers of Complexes', structure: 'sample-house', kind: 'vats', skin: 'desk', plate: 'LDS-07' },
+  'site-8': { questId: 'q8-field', label: 'Bench 8 - Crystal Field', title: 'Crystal Field', structure: 'assay-alcove', kind: 'booth', skin: 'desk', plate: 'LDS-08' }
 };
 
 /** Where an alcove's plate stands: `PLATE_FROM_BACK` out from its back wall, across its middle. */

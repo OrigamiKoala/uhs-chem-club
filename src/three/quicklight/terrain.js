@@ -1,6 +1,6 @@
 /**
  * quicklight/terrain.js — The refinery as drawn: the lava under it, its alleys' paving, the kerbs, rails, fences and retaining
- * walls that close them, the tank bund, and the shells of the eight rooms with the structures that stand over them.
+ * walls that close them, the tank bund, and the shells of the nine rooms with the structures that stand over them.
  *
  * Everything here stands on `refinery-plan.js`. The GROUND MESH is the land that is not walked: both flows' hardstanding inside
  * the plant, the flow front between them in section, the bund's floor, the earth banked over the two bunkers, the lava field to
@@ -674,6 +674,16 @@ function buildShell(plan, v, put) {
     sideWalls(v, put, { key: 'brick', top: top + 0.02, base: L - 0.3, thick: T });
     ring('concrete', top + 0.02, top + 0.62, 0.03, T); put('concrete', span(r.minX, r.maxX, top + 0.34, top + 0.62, r.minZ, r.maxZ, 2.4)); ring('brick', top + 0.62, top + 1.15, 0, 0.35); ring('coping', top + 1.15, top + 1.27, 0.05, 0.42);
     for (let i = 1; i < 6; i++) { const z = r.minZ + (r.maxZ - r.minZ) * i / 6; for (const [y0, y1, w] of [[0, 0.03, 0.12], [0.03, 0.31, 0.011], [0.31, 0.34, 0.12]]) put('steel', span(r.minX, r.maxX, top + y0, top + y1, z - w, z + w, 1)); }
+    return;
+  }
+  if (room.shell === 'piers') {
+    // The ozone house: painted block walls between cast piers, a ring beam on them, ribs both ways under the slab, a coping round the roof.
+    const top = L + room.top, X0 = r.minX - T, X1 = r.maxX + T, Z0 = r.minZ - T, Z1 = r.maxZ + T;
+    sideWalls(v, put, { key: 'block', top: top + 0.02, base: L - 0.3, thick: T });
+    for (const s of [-1, 1]) { const x0 = s < 0 ? X0 - 0.03 : r.maxX, x1 = s < 0 ? r.minX : X1 + 0.03, z0 = s < 0 ? Z0 - 0.03 : r.maxZ, z1 = s < 0 ? r.minZ : Z1 + 0.03; put('concrete', span(x0, x1, top + 0.02, top + 0.72, Z0 - 0.03, Z1 + 0.03, 2.4)); put('concrete', span(r.minX, r.maxX, top + 0.02, top + 0.72, z0, z1, 2.4)); put('coping', span(x0 - 0.02, x1 + 0.02, top + 1.02, top + 1.12, Z0 - 0.05, Z1 + 0.05, 1.8)); put('coping', span(r.minX, r.maxX, top + 1.02, top + 1.12, z0 - 0.02, z1 + 0.02, 1.8)); }
+    put('concrete', span(r.minX, r.maxX, top + 0.62, top + 0.9, r.minZ, r.maxZ, 2.4)); for (const s of [-1, 1]) { put('block', span(s < 0 ? X0 : X1 - 0.3, s < 0 ? X0 + 0.3 : X1, top + 0.72, top + 1.02, Z0, Z1, 2.4)); put('block', span(X0 + 0.3, X1 - 0.3, top + 0.72, top + 1.02, s < 0 ? Z0 : Z1 - 0.3, s < 0 ? Z0 + 0.3 : Z1, 2.4)); }
+    for (let i = 1; i < 6; i++) { const x = r.minX + (r.maxX - r.minX) * i / 6, z = r.minZ + (r.maxZ - r.minZ) * i / 6; put('concrete', span(x - 0.11, x + 0.11, top + 0.18, top + 0.63, r.minZ, r.maxZ, 2.4)); put('concrete', span(r.minX, r.maxX, top + 0.2, top + 0.63, z - 0.11, z + 0.11, 2.4)); }
+    for (const x of [r.minX, r.maxX]) for (let i = 0; i < 4; i++) { const z = r.minZ + 0.25 + (r.maxZ - r.minZ - 0.5) * i / 3; put('concrete', span(x - 0.12, x + 0.12, L, top + 0.03, z - 0.2, z + 0.2, 2.4)); }
     return;
   }
   if (room.shell === 'shed') {

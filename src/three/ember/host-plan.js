@@ -1,5 +1,5 @@
 /**
- * ember/host-plan.js — What each of Ember Reach's seven hosts is, and how much room it takes.
+ * ember/host-plan.js — What each of Ember Reach's nine hosts is, and how much room it takes.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:ember` all stand on this one table
  * and on `caldera-plan.js` (`ROOMS`).
@@ -32,6 +32,6 @@ export const HOST_PLAN = Object.fromEntries(ROOMS.map(rm => {
     skin: rm.skin,
     plate: rm.plate,
     shell: rm.shell,
-    extent: [-halfX, halfX, backZ, 0.85]
+    extent: [-halfX, halfX, backZ, rm.front ?? 0.85]
   }];
 }));

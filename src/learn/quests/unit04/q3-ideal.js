@@ -8,15 +8,20 @@
  * 5  weigh a sealed tank and name the gas                                               -> Molar mass from a tank
  * 6  moles in Tank Y with atmospheres and Celsius                                       -> Units in the gas law
  * 7  pressure in Tank Z from moles, volume, and Celsius                                 -> Solving for P
+ * 8  one flask weighed empty and full                                                    -> Molar mass from a gas's density
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { gasTable, rig, tank, numCard, cylRead, scaleFixture, scaleRead, plaqueFixture, GASES, R } from '../../table/kits/gas.js';
+import { heatTable, gWeighFixture } from '../../table/kits/heat.js';
+import { FLASK, FULL, WEIGHED, FLASK_M } from '../../engine/gasdata-real.js';
+import { TYPED_BOUNDS, TYPED_AT } from '../bench-shapes.js';
+import { judgeNumber } from '../bench-checks.js';
 import { widget, put, dial, cardIn, predictStage, choiceColumn, typed } from './_shared.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bavogadro.?s law\b/i, introducedAt: 2 },
@@ -453,11 +458,63 @@ export const STAGES = [
             { tex: 'P = \\frac{\\hl{0.50\\,\\cancel{\\text{mol}} \\times 8.314\\,\\frac{\\cancel{\\text{L}}\\cdot\\text{kPa}}{\\cancel{\\text{mol}}\\cdot\\cancel{\\text{K}}} \\times 300\\,\\cancel{\\text{K}}}}{\\hl{10.0\\,\\cancel{\\text{L}}}}', say: 'Substitute Tank Z\'s readings into $P = \\frac{nRT}{V}$.' },
             { tex: 'P = \\frac{1247}{10.0} = \\hl{125\\,\\text{kPa}}', say: 'Divide by the volume to get the pressure in kPa.' }
           ]
-        },
-        last: true
+        }
       }
     };
-  })()
+  })(),
+
+  /* ---------------------------------------------------------------- 8 */
+  {
+    id: 's8-density',
+    title: 'Weighing a Gas',
+    briefing: {
+      speaker: 'Vess',
+      body: 'A gas\'s density $d$ is its mass divided by its volume. Weigh the flask with and without the gas to find the mass.',
+      worked: {
+        find: 'the molar mass of a gas of density $1.291\\,\\frac{\\text{g}}{\\text{L}}$ at $25\\,^\\circ\\text{C}$ and $100\\text{ kPa}$',
+        key: [['d', '$\\frac{\\text{mass}}{\\text{volume}}$, in $\\frac{\\text{g}}{\\text{L}}$'], ['M', 'molar mass, in $\\frac{\\text{g}}{\\text{mol}}$']],
+        steps: [
+          { tex: 'PV = nRT \\Rightarrow \\frac{n}{V} = \\hl{\\frac{P}{RT}}', say: 'Rearrange the ideal gas law for the moles in each liter.' },
+          { tex: 'M = \\frac{\\hl{d}}{\\frac{n}{V}} = \\hl{\\frac{dRT}{P}}', say: 'Grams in each liter divided by moles in each liter leaves grams per mole.' },
+          { tex: 'M = \\frac{(1.291)(8.314)(298)}{100} = \\hl{32.0\\,\\frac{\\text{g}}{\\text{mol}}}', say: 'Put in the readings, with the temperature in kelvin.' }
+        ]
+      }
+    },
+    prompt: 'What is the molar mass of the gas in the flask?',
+    entry: { id: 'ans', label: 'Molar mass', unit: '$\\frac{\\text{g}}{\\text{mol}}$' },
+    widget,
+    table: heatTable({ fixtures: [gWeighFixture('flask', TYPED_AT)] }, { w: TYPED_BOUNDS.w, h: TYPED_BOUNDS.h }),
+    hints: [
+      'Read the balance with the flask empty, then with it full.',
+      'The difference between the two readings belongs to the gas alone.',
+      'Turn that mass into a density, then use $M = \\frac{dRT}{P}$ with kelvin.'
+    ],
+    check: judgeNumber({
+      entry: 'ans', want: FLASK_M, tol: 0.015, none: 'Type a number first.', other: 'Use the mass of the gas alone, its volume, its pressure and its kelvin temperature.',
+      cases: [
+        [(WEIGHED * R * FLASK.TC) / FLASK.P, 'That figure uses a temperature read from the wrong scale.', 0.03],
+        [(FULL * R * 298.15) / FLASK.P, 'That weighs the glass too. Take away the empty flask.', 0.03],
+        [WEIGHED, 'That is the mass of the gas in the flask, not of one mole of it.', 0.03],
+        [(WEIGHED * 0.0821 * 298.15) / FLASK.P, 'That value of $R$ needs atmospheres. The gauge is in kilopascals.', 0.03]
+      ]
+    }),
+    reward: {
+      log: 'Density gives molar mass: M = dRT/P.',
+      title: 'Molar Mass from Density',
+      body: 'The gas has a molar mass of $44.0\\,\\frac{\\text{g}}{\\text{mol}}$. It weighs more than the same volume of air, so it settles near the floor when it leaks.',
+      math: {
+        find: 'the molar mass of the gas in the flask',
+        key: [['d', 'density of the gas'], ['M', 'molar mass']],
+        steps: [
+          { tex: 'm = 154.089 - 152.314 = \\hl{1.775\\text{ g}}', say: 'Take the empty flask from the full one.' },
+          { tex: 'd = \\frac{1.775\\text{ g}}{1.000\\text{ L}} = \\hl{1.775\\,\\frac{\\text{g}}{\\text{L}}}', say: 'Divide the mass by the volume.' },
+          { tex: 'M = \\frac{dRT}{P} = \\frac{(\\hl{1.775})(8.314)(\\hl{298})}{\\hl{100}}', say: 'Put the density, the kelvin temperature and the pressure in.' },
+          { tex: 'M = \\hl{44.0\\,\\frac{\\text{g}}{\\text{mol}}}', say: 'That is the mass of one mole, the figure for carbon dioxide.' }
+        ]
+      },
+      last: true
+    }
+  }
 ];
 
 
@@ -469,7 +526,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'Summary',
-      body: 'Equal moles of any gas fill equal volumes at the same temperature and pressure (Avogadro\'s law). Combining all gas relations gives the ideal gas law, $PV = nRT$, with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$ or $0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ and temperature always in kelvin.'
+      body: 'Equal moles of any gas fill equal volumes at the same temperature and pressure (Avogadro\'s law). Combining all gas relations gives the ideal gas law, $PV = nRT$, with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$ or $0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ and temperature always in kelvin. A gas\'s density gives its molar mass: $M = \\frac{dRT}{P}$.'
     }
   ]
 };
@@ -485,7 +542,8 @@ export const SOLUTIONS = [
   [typed('ans', '1.60')],
   [put('sealed', 'slot:scale.pan'), put('co2', 'slot:answer')],
   [typed('ans', '0.51')],
-  [typed('ans', '125')]
+  [typed('ans', '125')],
+  [dial('flask', 's', 2), typed('ans', '44.0')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -496,7 +554,8 @@ export const MISSES = [
   [typed('ans', '16')],
   [put('sealed', 'slot:scale.pan'), put('n2', 'slot:answer')],
   [typed('ans', '5.6')],
-  [typed('ans', '11.2')]
+  [typed('ans', '11.2')],
+  [dial('flask', 's', 2), typed('ans', '3.69')]
 ];
 
 function blankState() { return {}; }

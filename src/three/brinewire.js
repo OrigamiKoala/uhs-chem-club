@@ -52,6 +52,8 @@ import { makeBarragePlan, LAGOON, BASIN, WALL, GALLERY, DECK, ADIT, HALL } from 
 import { gather } from './brinewire/build.js';
 import { makeBrinewireField, buildPaving, buildBarrage, mergeList } from './brinewire/terrain.js';
 import * as PLANT from './brinewire/plant.js';
+import { labMaterials } from './labware.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { HOST_BUILDERS } from './brinewire/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
@@ -59,7 +61,6 @@ import { kit, isLite } from './lib/lite.js';
 import { yawPoint } from './ember/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
-import { labMaterials } from './labware.js';
 import { attachCrew } from './npc/attach.js';
 import { comesAt, standAt, hasRing } from './ring.js';
 
@@ -285,10 +286,10 @@ export class BrinewireWorld {
     // The one warm thing: a filament behind glass.
     M.lantern = std({ color: 0x5a4a38, emissive: 0xffb060, emissiveIntensity: 9, roughness: 0.6 });
 
-    // The laboratory glass, china and metal of the two work tables on the crest (`labware.js`).
-    this.lab = labMaterials();
-    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) this.own(m);
+    for (const m of new Set(Object.values(M))) this.own(m);
     this.M = M;
+    // The glass, china, metal and salts of the four laboratories on the crest (`labware.js`, `olympiad-rooms.js`).
+    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.lampColor = 0xffe0bc;
     this.lanternMat = M.lantern;
   }
@@ -582,7 +583,7 @@ export class BrinewireWorld {
   }
 
   /** How far off a room is seen (m), or null for one that is only ever in sight or not. */
-  roomSeen(id) { return id === 'gallery' ? null : id === 'hall' ? 84 : this.plan.roomById.get(id)?.onto === 'gallery' ? 44 : 66; }
+  roomSeen(id) { return id === 'gallery' ? null : id === 'hall' ? 84 : this.plan.roomById.get(id)?.onto === 'gallery' ? 44 : ['slab', 'barrel', 'bow', 'lantern'].includes(this.plan.roomById.get(id)?.shell) ? 30 : 66; }
 
   /** The walk's walls (every closed side of every volume), the plant, the posts and every host's machinery. */
   buildColliders() {

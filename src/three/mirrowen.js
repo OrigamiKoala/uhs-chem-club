@@ -17,7 +17,7 @@
  * WHERE EVERYTHING LIVES
  *   mirrowen/harbour-plan.js   the plan: levels, volumes, rooms, hulls, the one height field (no THREE)
  *   mirrowen/terrain.js        the ground, the water, the quay walls, the dock, the hulls, the rooms, the far country
- *   mirrowen/stations.js       the nine hosts in their rooms (host-plan.js is their footprints)
+ *   mirrowen/stations.js       the eleven hosts in their rooms (host-plan.js is their footprints)
  *   mirrowen/water-lab.js      one of them, the water laboratory, and what stands beside every bench's cased instrument
  *   mirrowen/plant.js          the landmarks: lamp posts, bollards, warehouses, the crane, the pad, the Fifth's ice
  *   mirrowen/ships.js          the hulls and all that stands on them, the tug in the dock, the windjammer
@@ -43,6 +43,7 @@ import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidate
 import { setBehind } from './materials/flush.js';
 import { fetchSkins } from './mirrowen/pictures.js';
 import { setShelter } from './mirrowen/skin.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { labMaterials } from './labware.js';
 import { mirrowenMaterials, movingCopy } from './mirrowen/wardrobe.js';
 import { harbourWater, pavingMaterial, landMaterial, dockMaterial, siteMap } from './mirrowen/water.js';
@@ -157,7 +158,7 @@ export class MirrowenWorld {
 
   initMaterials() {
     const M = mirrowenMaterials();
-    this.lab = labMaterials();
+    this.lab = labMaterials(); this.labMore = olympiadMaterials();
     setBehind(M.shipWhite); setBehind(M.concrete); // a deckhouse's walls end in the plane of its roof, the quay's concrete in that of its granite
     // The bench's plate keeps the procedural plated steel it has always had: no photograph under a student's work.
     M.benchTop = buildMaterial(platedMetal({ paint: '#8d979a', metal: '#737d80', rust: '#7d5f45', panels: 2, seed: 83, weather: 0.45, size: texSize(256) }), { repeat: 2, roughness: 1.0 });
@@ -176,7 +177,7 @@ export class MirrowenWorld {
     this.mirror = this.t4 && this.renderer && !this.lite ? new LevelMirror({ y: WATER, scale: 0.5, every: 2, least: 0.012, hide: () => this.unmirrored }) : null;
     M.water = harbourWater({ mirror: this.mirror, site: this.site });
 
-    for (const m of new Set([...Object.values(M), ...Object.values(this.lab)])) {
+    for (const m of new Set([...Object.values(M), ...Object.values(this.lab), ...Object.values(this.labMore)])) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }

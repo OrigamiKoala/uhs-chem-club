@@ -1,5 +1,5 @@
 /**
- * ember/stations.js — The seven hosts: the geothermal workings hollowed into Ember Reach's caldera wall
+ * ember/stations.js — The nine hosts: the geothermal workings hollowed into Ember Reach's caldera wall
  * and the turbine hall at its foot.
  *
  * Each builder returns the machinery AND its `buildBayBench` as ONE object in the host frame:
@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { BENCH_BAY, buildBayBench, ctxMats } from '../bench-bay.js';
+import { furnish } from '../olympiad-rooms.js';
 import { HOST_PLAN } from './host-plan.js';
 
 export const BENCH_Z = BENCH_BAY.benchZ;
@@ -616,6 +617,26 @@ function buildControlRoom(w) {
   return { group: g, bench, benchLocal: [0, 0, 0], colliders, vents: [] };
 }
 
+/* ======================================================================
+   8, 9. THE ENGINE HOUSE (site-8, q8-work — Heat and Work) AND THE CRYSTAL STORE (site-9, q9-lattice —
+   Building a Crystal): `olympiad-rooms.js` says what stands in them.
+   ====================================================================== */
+
+function olympiadRoom(w, siteId, name, kind, ceil) {
+  const k = kitFor(w), M = w.M, g = new THREE.Group(), bench = benchOf(w, siteId), colliders = [PLATE];
+  g.name = name;
+  g.add(bench.group);
+  furnish(kind, {
+    g, own: o => w.own(o), lab: w.lab, extra: w.labMore, shadows: w.t4, room: { x0: -6.7, x1: 6.7, z0: -3.5, z1: 9.3, top: ceil },
+    solid: (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd }), round: (lx, lz, r) => colliders.push({ lx, lz, r }),
+    S: { wood: M.timber, stone: M.shellFloor, steel: M.steel, dark: M.darkSteel, bright: M.clad, white: M.paint2, red: M.paintRed, yellow: M.paintYellow, green: M.crate, blue: M.drum, insul: M.insul, sack: M.insul, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.brick }
+  });
+  k.pendant(g, 0, 3.85, -0.35, ceil, { intensity: 9, distance: 15 });
+  k.pendant(g, -4.3, 3.9, 0.9, ceil - 0.15, { intensity: 6, distance: 12 });
+  k.pendant(g, 4.3, 3.9, 0.9, ceil - 0.15, { intensity: 6, distance: 12 });
+  return { group: g, bench, benchLocal: [0, 0, 0], colliders, vents: [] };
+}
+
 export const HOST_BUILDERS = {
   'site-1': buildWellheadExchanger,
   'site-2': buildSpringShelf,
@@ -623,5 +644,7 @@ export const HOST_BUILDERS = {
   'site-4': buildFumaroleCoil,
   'site-5': buildSeparatorManifold,
   'site-6': buildSilencerPair,
-  'site-7': buildControlRoom
+  'site-7': buildControlRoom,
+  'site-8': w => olympiadRoom(w, 'site-8', 'engine-house', 'engine', 5.35),
+  'site-9': w => olympiadRoom(w, 'site-9', 'crystal-store', 'crystal', 5.2)
 };

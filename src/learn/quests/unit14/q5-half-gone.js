@@ -20,16 +20,19 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { nukeTable, ndecayFixture, decayRead, nchoiceFixture, chosenIndex, nleadFixture, note, plaqueFixture } from '../../table/kits/nuke.js';
+import { nukeTable, ndecayFixture, decayRead, nchoiceFixture, chosenIndex, nleadFixture, note, plaqueFixture, nactiveFixture, npartwayFixture, ACTIVITY, PART_DAYS, HALF_I } from '../../table/kits/nuke.js';
+import { TYPED_BOUNDS, TYPED_AT } from '../bench-shapes.js';
+import { judgeNumber } from '../bench-checks.js';
 import { commas } from '../../table/kits/nuke-draw.js';
 import { C14_LIVING } from '../../engine/nucdata.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 9 };
 
 export const VOCABULARY = [
   { term: /\bhalf-li(fe|ves)\b/i, introducedAt: 1 },
   { term: /\brate constant\b/i, introducedAt: 5 },
-  { term: /\bradiocarbon dating\b/i, introducedAt: 6 }
+  { term: /\bradiocarbon dating\b/i, introducedAt: 6 },
+  { term: /\bactivity\b/i, introducedAt: 8 }
 ];
 
 /** Radioactive decay and count rate (bench 1); first order, half-life and the rate constant (Quicklight `q3-time`). */
@@ -294,13 +297,113 @@ export const STAGES = [
       return { ok: false, msg: pick === 3 ? 'In 2 hours, the count rate only dropped from 1,600 to about 1,270, not half.' : 'In 6 hours, the count rate already halved to 800, far faster than 8 days.' };
     },
     reward: { log: 'The vial halves every 6 hours: technetium-99m.', title: 'Its Own Signature', model: { type: 'cinderhalo-scene', scene: 'vial-match' }, body: 'Technetium-99m: the count rate halved every 6 hours. Every isotope has its own half-life, which helps identify it.' }
+  },
+
+  /* ---------------------------------------------------------------- 8 */
+  {
+    id: 's8-activity',
+    title: 'Decays Each Second',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'A sample\'s activity is the number of its nuclei that decay each second: $kN$, with $k$ in per second.',
+      worked: {
+        find: 'the activity of $1.00 \\times 10^{9}$ technetium-99m nuclei, half-life $6.01$ hours',
+        key: [['k', 'rate constant'], ['N', 'nuclei not yet decayed']],
+        steps: [
+          { tex: 't_{1/2} = 6.01 \\times 3600 = \\hl{2.16 \\times 10^{4}\\text{ s}}', say: 'Turn the half-life into seconds first.' },
+          { tex: 'k = \\frac{0.693}{2.16 \\times 10^{4}} = \\hl{3.20 \\times 10^{-5}\\text{ per second}}', say: 'The rate constant is $\\ln 2$ divided by the half-life.' },
+          { tex: 'kN = (3.20 \\times 10^{-5})(1.00 \\times 10^{9}) = \\hl{3.20 \\times 10^{4}}', say: 'Multiply by the number of nuclei for the decays each second.' }
+        ]
+      }
+    },
+    prompt: 'How many iodine-131 nuclei decay each second in this vial?',
+    widget,
+    entry: { id: 'act', label: 'Decays each second', unit: '' },
+    table: nukeTable({ pieces: [], fixtures: [nactiveFixture('vial', TYPED_AT)] }, { w: TYPED_BOUNDS.w, h: TYPED_BOUNDS.h }),
+    hints: [
+      'The vial\'s plate gives the number of nuclei and their half-life.',
+      'The half-life is in days, but the question asks about seconds.',
+      'Find $k$ in per second from the half-life, then multiply by the nuclei.'
+    ],
+    check: judgeNumber({
+      entry: 'act', want: ACTIVITY, tol: 0.015, none: 'Type the decays each second.', other: 'Find $k$ from the half-life in seconds, then multiply by the number of nuclei.',
+      cases: [
+        [ACTIVITY * 86400, 'That many decay in the first day. The question asks about one second.', 0.03],
+        [ACTIVITY / Math.LN2, 'The rate constant is $\\ln 2$ divided by the half-life, not 1 divided by it.', 0.02],
+        [ACTIVITY * 24, 'Check the seconds in a day: a day has 24 hours of 3600 seconds.', 0.02]
+      ]
+    }),
+    reward: {
+      log: 'Activity is kN: here 20,000 decays each second.',
+      title: 'Activity',
+      body: 'About 20,000 nuclei decay each second. The nuclei run down as they decay, so the activity halves every 8.02 days too.',
+      math: {
+        find: 'the activity of the iodine-131 vial',
+        key: [['k', 'rate constant'], ['N', 'nuclei not yet decayed']],
+        steps: [
+          { tex: 't_{1/2} = 8.02 \\times 86{,}400 = \\hl{6.93 \\times 10^{5}\\text{ s}}', say: 'Turn the half-life into seconds.' },
+          { tex: 'k = \\frac{0.693}{6.93 \\times 10^{5}} = \\hl{1.00 \\times 10^{-6}\\text{ per second}}', say: 'Divide $\\ln 2$ by the half-life.' },
+          { tex: 'kN = (1.00 \\times 10^{-6})(2.00 \\times 10^{10}) = \\hl{2.00 \\times 10^{4}}', say: 'Multiply by the nuclei in the vial.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 9 */
+  {
+    id: 's9-partway',
+    title: 'Between Two Half-Lives',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Halving in steps only reaches whole half-lives. For any other time, use the same first-order law as on Quicklight, $\\ln\\frac{N}{N_0} = -kt$.',
+      worked: {
+        find: 'the age of wood with $60\\%$ of its carbon-14 left',
+        key: [['N_0', 'nuclei at the start'], ['N', 'nuclei left'], ['k', 'rate constant']],
+        steps: [
+          { tex: 'k = \\frac{0.693}{5730} = \\hl{1.21 \\times 10^{-4}\\text{ per year}}', say: 'Find the rate constant from the half-life.' },
+          { tex: '\\ln(0.60) = \\hl{-0.511}', say: 'Take the natural logarithm of the share that is left.' },
+          { tex: 't = \\frac{0.511}{1.21 \\times 10^{-4}} = \\hl{4220\\text{ years}}', say: 'Divide by the rate constant: less than one half-life, as 60% is more than half.' }
+        ]
+      }
+    },
+    prompt: 'How many days old is the clinic\'s vial?',
+    widget,
+    entry: { id: 'days', label: 'Age', unit: 'days' },
+    table: nukeTable({ pieces: [], fixtures: [npartwayFixture('curve', TYPED_AT)] }, { w: TYPED_BOUNDS.w, h: TYPED_BOUNDS.h }),
+    hints: [
+      'Find where the level line for the vial meets the curve.',
+      'Compare 30% with what is left after one half-life and after two.',
+      'Find $k$ from the half-life, then divide $-\\ln(0.30)$ by it.'
+    ],
+    check: judgeNumber({
+      entry: 'days', want: PART_DAYS, tol: 0.015, none: 'Type the age in days.',
+      other: state => { const v = entryNumber(state.table, 'days'); return v > 0 ? `After ${v} days, ${(100 * 2 ** (-v / HALF_I)).toFixed(0)}% would be left, not 30%.` : 'An age is more than zero days.'; },
+      cases: [
+        [(HALF_I * -Math.log(0.7)) / Math.LN2, 'That is when 30% has decayed. Here 30% is left.', 0.02],
+        [(HALF_I * -Math.log10(0.3)) / Math.LN2, 'That used the base-10 logarithm. The law has the natural one.', 0.02]
+      ]
+    }),
+    reward: {
+      log: '30% left after 13.9 days: t = −ln(0.30)/k.',
+      title: 'Any Time at All',
+      body: 'The vial is 13.9 days old, between one half-life (50% left) and two (25% left), as the curve shows.',
+      math: {
+        find: 'the age of the clinic\'s vial',
+        key: [['N_0', 'nuclei at the start'], ['N', 'nuclei left'], ['k', 'rate constant']],
+        steps: [
+          { tex: 'k = \\frac{0.693}{8.02} = \\hl{0.0864\\text{ per day}}', say: 'Find the rate constant from the half-life.' },
+          { tex: '\\ln(0.30) = \\hl{-1.204}', say: 'Take the natural logarithm of the share that is left.' },
+          { tex: 't = \\frac{1.204}{0.0864} = \\hl{13.9\\text{ days}}', say: 'Divide by the rate constant.' }
+        ]
+      }
+    }
   }
 ];
 
 
 export const DEBRIEF = {
   speaker: SPEAKER,
-  sections: [{ heading: 'What You Found', body: 'Every half-life cuts the remaining radioactive nuclei in half, regardless of sample size. That steady halving lets you date old samples and identify unknown isotopes.' }]
+  sections: [{ heading: 'What You Found', body: 'Every half-life cuts the remaining radioactive nuclei in half, regardless of sample size. That steady halving lets you date old samples and identify unknown isotopes. A sample\'s activity, $kN$, halves in the same time.' }]
 };
 
 /* ---- scripts of the player's own actions ---- */
@@ -316,7 +419,9 @@ export const SOLUTIONS = [
   [...clock(8), choose(3)],
   [...clock(8), typed('k', 0.0866)],
   [...clock(3), typed('age', 17190)],
-  [...clock(6), choose(2)]
+  [...clock(6), choose(2)],
+  [typed('act', 20000)],
+  [typed('days', 13.9)]
 ];
 
 export const MISSES = [
@@ -326,7 +431,9 @@ export const MISSES = [
   [...clock(8), choose(1)],
   [...clock(8), typed('k', 5.55)],
   [...clock(2), typed('age', 11460)],
-  [...clock(6), choose(3)]
+  [...clock(6), choose(3)],
+  [typed('act', 1730000000)],
+  [typed('days', 4.13)]
 ];
 
 function blankState() { return {}; }

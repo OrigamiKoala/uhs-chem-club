@@ -59,6 +59,8 @@ export const STAGE_STORY = {
   'q5-hess': { 1: 'Combine measured heating steps to find the heat of the sealed pipe.' },
   'q6-entropy': { 1: 'Watch why gas spreads across an empty room and never gathers back.' },
   'q7-gibbs': { 1: 'Find what decides when a heat-absorbing change happens on its own.' },
+  'q8-work': { 1: 'Find what cooled the pump cylinder in a hot room.' },
+  'q9-lattice': { 1: 'Find what it costs to turn a metal and a gas into ions.' },
 
   /* ---- Unit 06 — Mirrowen (States of Matter) ---- */
   'q1-states': { 1: 'Check whether the frozen canal ice is still water or something new.' },
@@ -70,6 +72,8 @@ export const STAGE_STORY = {
   'q11-measure': { 1: 'Read the glassware that every test of the canal water depends on.' },
   'q7-separate': { 1: 'Separate the dissolved chemical back out of the canal water.' },
   'q10-closed': { 1: 'Find what built up the pressure inside the sealed can.' },
+  'q8-fraction': { 1: 'Work out what share of a mixed fuel is the light one.' },
+  'q9-particles': { 1: 'Find how strong an unmarked bottle is from the temperature it freezes at.' },
 
   /* ---- Unit 07 — Kettle (Stoichiometry) ---- */
   'q2-names': { 1: 'Match the chemical formulas labeled on the samples to their names.' },
@@ -120,6 +124,8 @@ export const STAGE_STORY = {
   'q4-potential': { 1: 'Test which pair of metals produces the highest voltage.' },
   'q5-load': { 1: 'Track why the backup batteries lose voltage as they run.' },
   'q6-electrolysis': { 1: 'See what electric current pulls out of the salty water pool.' },
+  'q7-agents': { 1: 'Find how many electrons one carbon keeps in a drawing.' },
+  'q8-compete': { 1: 'Find which of three metals coats the plate first, and why.' },
   'q9-ladder': { 1: 'Find why one iron pile crumbles while the pile beside it holds.' },
   'q10-meter': { 1: 'Find how much silver is in the water with only a voltmeter.' },
 
@@ -131,6 +137,7 @@ export const STAGE_STORY = {
   'q5-steps': { 1: 'Find which step in a multi-step burn controls the overall speed.' },
   'q6-shortcut': { 1: 'Test what the yellow dust does to speed up the fuel burn.' },
   'q7-orders': { 1: 'Work out when the spare tank runs dry without its gauge.' },
+  'q8-steady': { 1: 'Find why the ozone alarm stopped at one reading.' },
   'q9-paths': { 1: 'Find why one load made two different fuels.' },
 
   /* ---- Unit 12 — Lodestone (Transition Metals) ---- */
@@ -140,6 +147,8 @@ export const STAGE_STORY = {
   'q4-shapes': { 1: 'Compare two samples with the same formula that behave differently.' },
   'q5-colour': { 1: 'Use the color of each liquid to identify the metal inside.' },
   'q6-spin': { 1: 'Find why the magnet attracts some metal samples and ignores others.' },
+  'q7-isomers': { 1: 'Read a complex from its formula and give it a name.' },
+  'q8-field': { 1: 'Rank four ligands by the light their complexes absorb.' },
 
   /* ---- Unit 14 — Cinder Halo (Nuclear Chemistry) ---- */
   'q1-still-warm': { 1: 'Find why the sealed ore samples stay warm in freezing air.' },
