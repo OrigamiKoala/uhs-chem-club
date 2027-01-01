@@ -4,7 +4,7 @@
  * banned synonym of them.
  */
 
-export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'q7-orders', 'q9-paths', 'boss-flare'];
+export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'q7-orders', 'q8-steady', 'q9-paths', 'boss-flare'];
 
 export const TERMS = [
   { id: 'concentration', term: 'concentration', gloss: 'how many moles of a substance are dissolved in each liter, written $[\\ce{A}]$ in $\\text{mol}/\\text{L}$', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
@@ -37,7 +37,11 @@ export const TERMS = [
   { id: 'thermodynamic-control', term: 'thermodynamic control', gloss: 'conditions where products can turn back into reactants, so the most stable one is the main product', quest: 'q9-paths', stage: 4, re: /\bthermodynamic control\b/i },
   { id: 'frequency-factor', term: 'frequency factor', gloss: 'the number $A$ in the Arrhenius equation: how often particles collide while facing the right way', quest: 'q9-paths', stage: 7, re: /\bfrequency factors?\b/i },
   { id: 'deuterium', term: 'deuterium', gloss: 'hydrogen with one neutron, $\\ce{^{2}H}$, about twice the mass of ordinary hydrogen', quest: 'q9-paths', stage: 8, re: /\bdeuterium\b/i },
-  { id: 'isotope-effect', term: 'isotope effect', gloss: 'a change in rate when an atom is swapped for a heavier isotope of the same element', quest: 'q9-paths', stage: 8, re: /\bisotope effects?\b/i }
+  { id: 'isotope-effect', term: 'isotope effect', gloss: 'a change in rate when an atom is swapped for a heavier isotope of the same element', quest: 'q9-paths', stage: 8, re: /\bisotope effects?\b/i },
+  { id: 'steady-state', term: 'steady state', gloss: 'when an intermediate is made exactly as fast as it is used, so its concentration holds level', quest: 'q8-steady', stage: 2, re: /\bsteady states?\b/i },
+  { id: 'substrate', term: 'substrate', gloss: 'the reactant that an enzyme holds and changes', quest: 'q8-steady', stage: 7, re: /\bsubstrates?\b/i },
+  { id: 'michaelis-constant', term: 'Michaelis constant', gloss: '$K_M$, the concentration of substrate at which an enzyme runs at half its top speed', quest: 'q8-steady', stage: 8, re: /\bMichaelis constants?\b/i },
+  { id: 'competitive-inhibitor', term: 'competitive inhibitor', gloss: 'a molecule that takes up an active site without reacting, so the substrate has to wait', quest: 'q8-steady', stage: 9, re: /\bcompetitive inhibitors?\b/i }
 ];
 
 export const BANNED = [

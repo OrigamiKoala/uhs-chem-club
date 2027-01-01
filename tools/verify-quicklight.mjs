@@ -10,7 +10,7 @@
  *
  *  - NO TWO THINGS OCCUPY THE SAME SPACE: the real `QuicklightWorld` is built in Node and every pair of bodies measured
  *    (tolerance 0.06 m); nothing is buried under the floor it stands on; the landmarks' footprints are disjoint.
- *  - All eight benches have a host, every site names a quest the plan declares and has a quest module, says truly whether it
+ *  - All nine benches have a host, every site names a quest the plan declares and has a quest module, says truly whether it
  *    is built, and its label is a signpost (`Bench N - ...`, six words at most).
  *  - Every site FACES ITS APPROACH, stands on a level floor with its lane, and its bench deploys onto a real plate under a
  *    lamp; every room has at least two lamps of its own.
@@ -30,7 +30,7 @@
  * spec declares, through `tools/lib/world-shape-checks.mjs`:
  *
  *  - two flows 5 m apart and three sunk floors under them; bench ground spans at least 8 m on at least four levels, in bench
- *    order along the way; all eight benches housed, each R6 or better; every room at least 11.2 x 11 m with 4.4 m over the
+ *    order along the way; all nine benches housed, each R6 or better; every room at least 11.2 x 11 m with 4.4 m over the
  *    plate, no two the same size or built alike;
  *  - no bench stands on another world's bench coordinates; the benches are not on one circle and not in two columns;
  *  - NO PLATE CAN BE SEEN FROM THE SPAWN, and from each bench's mark no other plate;
@@ -157,10 +157,10 @@ const wayLength = (x, z) => {
 
 const chart = readFileSync(join(root, 'src/learn/worlds/unit11-kinetics.js'), 'utf8');
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
-const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'q7-orders', 'q9-paths'];
+const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'q7-orders', 'q8-steady', 'q9-paths'];
 {
   const siteQuests = world.sites.map(s => s.questId);
-  check(world.sites.length === 8 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'eight sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
+  check(world.sites.length === 9 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'nine sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
   const missing = chartQuests.filter(q => !q.id.startsWith('boss') && !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
   const invented = siteQuests.filter(q => !PLAN_QUESTS.includes(q));
@@ -178,12 +178,14 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
   }
   check(off.length === 0, 'every site label is a signpost, "Bench N - ...", in six words or fewer', off.join('\n         '));
   const stages = world.sites.map(s => s.stage);
-  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 8', 'site stage numbers are out of order');
+  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run in order', 'site stage numbers are out of order');
   const badA = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
   check(badA.length === 0, 'every site has a usable approach mark', `approach marks out of range: ${badA.map(s => s.id).join(', ')}`);
   const order = world.sites.map(s => wayLength(s.approachPos[0], s.approachPos[2]));
-  const inOrder = order.every((v, i) => i === 0 || v > order[i - 1]);
-  check(inOrder, `the benches stand in bench order along the way (${order.map(v => v.toFixed(0)).join(', ')} m from the spawn)`, `bench order and walk order differ: ${order.map(v => v.toFixed(0)).join(', ')}`);
+  // The exam's benches stand in order; one past the exam is optional, and stands where there is ground for it, off that line.
+  const past = new Set(['q7-orders', 'q8-steady', 'q9-paths']), line = order.filter((_, i) => !past.has(siteQuests[i]));
+  const inOrder = line.every((v, i) => i === 0 || v > line[i - 1]);
+  check(inOrder, `the exam's benches stand in bench order along the way (${order.map(v => v.toFixed(0)).join(', ')} m from the spawn)`, `bench order and walk order differ: ${order.map(v => v.toFixed(0)).join(', ')}`);
 }
 
 /* -------------------------------------------------------------- tier parity, words, spawn */

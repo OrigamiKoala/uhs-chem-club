@@ -1,7 +1,7 @@
 /**
  * unit06-states-of-matter.js — Learn world 6: States of Matter.
  *
- * Mirrowen. Nine benches on the matter kit (`table/kits/matter.js`, which extends the heat kit) and The Undertow, a boss encounter:
+ * Mirrowen. Eleven benches on the matter kit (`table/kits/matter.js`, which extends the heat kit) and The Undertow, a boss encounter:
  *   1. q1-states    — Three States (CED 3.3)
  *   2. q2-grip      — The Grip Between (CED 3.1)
  *   3. q3-boil      — Liquids and Vapour (CED 3.1, 3.2)
@@ -25,7 +25,7 @@ export const UNIT_06 = {
   place: 'Tidal shelf',
   title: 'States of Matter',
   line: 'Intermolecular forces, phase changes, and solutions.',
-  brief: 'Investigate intermolecular forces, vapor pressure, phase transitions, heating curves, and solutions across nine benches.',
+  brief: 'Investigate intermolecular forces, vapor pressure, phase transitions, heating curves, and solutions across eleven benches.',
 
   quests: [
     {
@@ -110,6 +110,28 @@ export const UNIT_06 = {
       optional: true,
       beyondAp: true,
       module: () => import('../quests/unit06/q10-closed.js')
+    },
+    {
+      id: 'q8-fraction',
+      title: 'Mole Fraction and Vapor',
+      line: 'A drum marked heavy fuel caught fire at the lid, the way light fuel does. The vapor over it was not what the label said.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit06/q8-fraction.js')
+    },
+    {
+      id: 'q9-particles',
+      title: 'Counting Particles',
+      line: 'Two barrels stood outside all night with the same amount dissolved in each. One froze solid and one stayed liquid.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit06/q9-particles.js')
     },
     {
       id: 'boss-undertow',

@@ -83,7 +83,8 @@ export const HULLS = [
 ];
 
 /**
- * THE NINE ROOMS, one per bench, in bench order. The ninth, past AP, stands on the mole head beside the boss's ground.
+ * THE ELEVEN ROOMS, one per bench, in bench order. Past AP: the ninth stands on the mole head beside the boss's ground, the last two
+ * along the west shore, among the warehouses.
  *   rect     interior floor rectangle (all 14 x 14 m)
  *   floor    floor height (m)
  *   top      clear height to the underside of the roof
@@ -160,6 +161,20 @@ export const ROOMS = [
     facing: 'west', door: { side: 'minX', lo: -88, hi: -82, to: 'mole-head' },
     windows: { side: 'minZ', lo: 86.4, hi: 91.2 },
     shell: 'gasHouse', sky: 0.26
+  },
+  {
+    id: 'room-10', site: 'site-10', questId: 'q8-fraction', title: 'Mole Fraction and Vapor',
+    structure: 'still-house', kind: 'flask', skin: 'desk', plate: 'MW-10',
+    rect: { minX: -86, maxX: -72, minZ: -31, maxZ: -17 }, floor: QUAY, top: 5.4,
+    facing: 'east', door: { side: 'maxX', lo: -26, hi: -22, to: 'shore' },
+    shell: 'stillHouse', sky: 0.3
+  },
+  {
+    id: 'room-11', site: 'site-11', questId: 'q9-particles', title: 'Counting Particles',
+    structure: 'cold-store', kind: 'curve', skin: 'desk', plate: 'MW-11',
+    rect: { minX: -86, maxX: -72, minZ: 5, maxZ: 19 }, floor: QUAY, top: 5.2,
+    facing: 'east', door: { side: 'maxX', lo: 10, hi: 14, to: 'shore' },
+    shell: 'coldStore', sky: 0.3
   }
 ];
 
@@ -349,6 +364,7 @@ function buildVolumes() {
       id: 'shore', kind: 'quay', rect: { minX: -72, maxX: -40, minZ: -36, maxZ: 22 }, floor: { y0: QUAY },
       openings: [
         o('maxZ', -64, -40, 'quay-main'),
+        o('minX', -26, -22, 'room-10'), o('minX', 10, 14, 'room-11'),
         bar('minZ', -72, -46, 'kerb'), o('minZ', -46, -42, 'lock-gate'), bar('minZ', -42, -40, 'kerb'),
         o('maxX', -36, -30, 'pier-5'), bar('maxX', -30, -16, 'kerb'), o('maxX', -16, -10, 'pier-6'), bar('maxX', -10, 22, 'kerb')
       ]
@@ -583,10 +599,10 @@ export function makeHarbourPlan() {
         sky: v.sky ?? 0.25
       };
     });
-    // The gas house is open to its rafters: seven boxes step up under the slates, each corner just through them, so its gables and rafters stand in
+    // The gas house is open to its rafters: five boxes step up under the slates, each corner just through them, so its gables and rafters stand in
     // the room's own light, and the slates outside (the mask is read 0.6 m in front of a surface) stay in the sun.
     const g = GAS_HOUSE, r = g.rect, cz = (r.minZ + r.maxZ) / 2, eave = g.floor + g.top;
-    const span = (r.maxZ - r.minZ) / 2 + 0.3, through = 0.28, steps = 7;
+    const span = (r.maxZ - r.minZ) / 2 + 0.3, through = 0.28, steps = 5;
     for (let k = 1; k <= steps; k++) {
       const y = 0.3 + ((GAS_RISE - 0.2) * k) / steps, half = Math.max(0.35, span * (1 - (y - through) / GAS_RISE));
       boxes.push({ id: `${g.id}-loft-${k}`, loft: true, min: [r.minX, eave, cz - half], max: [r.maxX, eave + y, cz + half], sky: g.sky });

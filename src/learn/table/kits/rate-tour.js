@@ -31,10 +31,16 @@ const FIXTURES = {
     }
   },
   'rate:choice': null,
-  // The optional olympiad benches (q7-orders, q9-paths).
+  // The optional olympiad benches (q7-orders, q8-steady, q9-paths).
   'rate:kinplot': { title: 'Reaction and graph', dials: false, text: 'Tap a time to look inside the vessel then. The row above the graph changes what is plotted, and the dashed line joins the first point to the last.' },
   'rate:clockrun': { title: 'Clock reaction', dials: false, text: f => ((f.props?.mixes || []).length > 1 ? 'Tap a mix, then press "Mix". The table fills in the time each one takes to turn blue.' : 'Press "Mix" and wait for the color to change. The time is printed under the beaker.') },
   'rate:phbench': { title: 'Rate and pH', dials: false, text: f => (f.props?.known ? 'The measured points of one reaction. Read how the line behaves at each end.' : 'Tap a pH and press "Measure". Each one adds a point to the graph.') },
+  'rate:olevel': { title: 'Hot ozone', dials: false, text: 'Tap a time to look inside the tank then. The numbers under the graph say how fast oxygen atoms are made and used.' },
+  'rate:osteps': { title: 'One step at a time', dials: false, text: 'Tap a step. The two boxes show its particles before and after, with a count of the lone oxygen atoms.' },
+  'rate:otanks': { title: 'Three tanks', dials: false, text: 'Tap a tank to read what it holds. The level of oxygen atoms has been measured in two of them.' },
+  'rate:olimit': { title: 'Oxygen, a little or a lot', dials: false, text: 'Tap an amount of oxygen. The bars show where the lone atoms go, and the list shows how fast ozone is lost.' },
+  'rate:gasback': { title: 'Mixtures at equilibrium', dials: false, text: 'Tap a mixture to look inside it. The table gives its concentrations and the rate it runs at, forward and backward alike.' },
+  'rate:enzyme': { title: 'Enzyme and substrate', dials: false, text: f => (f.props?.mode === 'rival' ? 'Tap an amount of substrate, then tap whether the inhibitor is in. The graph and the rate show that run.' : 'Tap an amount of substrate. The glass shows how many enzymes hold one, and the graph shows the rate.') },
   'rate:race': { title: 'Two products', dials: false, text: f => (f.props?.byT ? 'Tap a bed temperature. The graph and the numbers under it show that run.' : 'Tap a time to look inside the bed then. The numbers under the graph are the concentrations.') },
   'rate:twohills': { title: 'Two barriers', dials: false, text: f => (f.props?.mode === 'solvent' ? 'Tap a solvent. The curve shows the energy on the way from A to each product.' : 'Tap a flask to see what it holds after six hours. The curve shows the energy on the way from A to each product.') },
   'rate:chainrun': { title: 'Reactions in a row', dials: false, text: 'Tap a time to look at the sample then. The amber line marks that time on the three curves.' },

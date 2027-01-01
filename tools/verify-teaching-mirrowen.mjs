@@ -329,7 +329,7 @@ for (const q of quests) {
     for (const h of st.hints || []) if (sentences(h) > 1) { over++; list.push(`${q.id}:${i + 1} hint`); }
   });
   measured.load = over;
-  if (over > (ratchet.load ?? over)) fail(`reading load grew (${over} > ${ratchet.load})`);
+  if (over > (ratchet.load ?? over)) fail(`reading load grew (${over} > ${ratchet.load}): ${list.join(', ')}`);
   else (strict && over ? fail : warn)(`reading load: ${over} prompt/reward/hint item(s) over the limit${list.length ? ` (${list.join(', ')})` : ''}`);
 }
 

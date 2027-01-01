@@ -17,7 +17,7 @@ export const UNIT_10 = {
   place: 'Copper marsh',
   title: 'Electrochemistry',
   line: 'Why metals corrode and how a galvanic cell produces electric current.',
-  brief: 'Explore oxidation-reduction reactions, galvanic cells, standard reduction potentials, and electrolysis across six benches.',
+  brief: 'Explore oxidation-reduction reactions, galvanic cells, standard reduction potentials, and electrolysis across eight benches.',
 
   quests: [
     { id: 'q1-halves', title: 'Oxidation & Redox', line: 'The pylons are corroding; track electrons, oxidation numbers, and redox agents.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit10/q1-halves.js') },
@@ -26,6 +26,8 @@ export const UNIT_10 = {
     { id: 'q4-potential', title: 'Cell Potential', line: 'Each marsh cell reads a different voltage; find what sets the voltage.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q4-potential.js') },
     { id: 'q5-load', title: 'Nernst Equation', line: 'The marsh cells fade over a day; find what a cell does as it runs.', arena: 'bench', stageCount: 9, status: 'live', module: () => import('../quests/unit10/q5-load.js') },
     { id: 'q6-electrolysis', title: 'Electrolysis', line: 'Someone is driving current through the pools; find what it does.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit10/q6-electrolysis.js') },
+    { id: 'q7-agents', title: 'Redox in Depth', line: 'A pool treated with purple permanganate was brown mud by morning. Find out where the purple went.', arena: 'bench', stageCount: 9, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit10/q7-agents.js') },
+    { id: 'q8-compete', title: 'Which Ion Goes First', line: 'Two crates of flashlights went out with the night shift. One crate faded by midnight, and both held the same zinc.', arena: 'bench', stageCount: 9, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit10/q8-compete.js') },
     { id: 'boss-clamp', title: 'The Clamp', line: 'The drain clamp holds five cells; test each of them using what you have learned.', arena: 'boss', stageCount: 5, status: 'live', module: () => import('../quests/unit10/boss-clamp.js') }
   ]
 };

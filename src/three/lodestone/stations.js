@@ -1,5 +1,5 @@
 /**
- * lodestone/stations.js — The six hosts: what the Fifth left in each alcove of the canyon, and the bench built into it.
+ * lodestone/stations.js — The eight hosts: what the Fifth left in each alcove of the canyon, and the bench built into it.
  *
  * A bench on Lodestone stands in an ALCOVE (`canyon-plan.js`): a hollow the water cut under the outside of a bend, roofed by the hard bed that overhangs it, open
  * to the canyon. The alcove is the canyon's (`terrain.js`). The HOST is what stands in it and its bench, as ONE object: so the overlap rule (which exempts a body's
@@ -26,6 +26,7 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
+import { furnish } from '../olympiad-rooms.js';
 import { ALCOVES } from './canyon-plan.js';
 import { Works, moving, PI } from './build.js';
 import { caged } from './plant.js';
@@ -314,11 +315,28 @@ export function buildMagnetitePocket(w) {
   return finish(h, 3.4);
 }
 
+/**
+ * 7 THE SAMPLE HOUSE and 8 THE ASSAY ALCOVE, past AP, on the last long run: the drums of one formula and two colors, opened and weighed; and the
+ * furnace and balance the odd load of zirconium was tested at. `olympiad-rooms.js` says what stands in them; the lamps hang from the rock.
+ */
+function olympiadRoom(w, siteId, name, kind) {
+  const h = start(w, siteId, name), { M, room } = h;
+  furnish(kind, {
+    g: h.g, own: o => w.own(o), lab: w.lab, extra: w.labMore, shadows: w.t4, solid: h.solid, round: h.round, woodLay: true,
+    room: { x0: room.x0, x1: room.x1, z0: Math.max(room.z0, -3.6), z1: room.z1, top: 4.4 },
+    S: { wood: M.timber, stone: M.concrete, steel: M.steel, dark: M.darkSteel, bright: M.bright, white: M.paintWhite, red: M.paintRed, yellow: M.paintYellow, green: M.drumGreen, blue: M.drumBlue, insul: M.insul, sack: M.sackcloth, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.concrete }
+  });
+  h.hang(room.x0 + 1.7, 0.4, 3.4, { intensity: 9, distance: 13 }); h.hang(room.x1 - 1.7, 3.6, 3.4, { intensity: 9, distance: 13 });
+  return finish(h, 3.4);
+}
+
 export const HOST_BUILDERS = {
   'site-1': buildCoreStore,
   'site-2': buildManganeseFace,
   'site-3': buildSeep,
   'site-4': buildDrumGallery,
   'site-5': buildChimney,
-  'site-6': buildMagnetitePocket
+  'site-6': buildMagnetitePocket,
+  'site-7': w => olympiadRoom(w, 'site-7', 'sample-house', 'tally'),
+  'site-8': w => olympiadRoom(w, 'site-8', 'assay-alcove', 'assay')
 };

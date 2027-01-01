@@ -77,5 +77,13 @@ export const INTROS = {
       'Same truck, same load, and I filled both of those myself. One sat in the shade and one sat by the boiler.',
       'Now they don’t match, and the office says I mixed up my deliveries. I’ve driven this road for eleven years.'
     ]
+  },
+  'q8-steady': {
+    who: 'quicklight-control', when: 'Last night',
+    event: { kind: 'gauge', counter: 0xe59b24, from: 0.1, to: 0.55 },
+    tell: [
+      'It jumped and then it just sat there. Eight hours at the same number, and I could still smell the gas.',
+      'I called it in and they said a steady needle means nothing’s wrong. I’ve heard that before in this room.'
+    ]
   }
 };

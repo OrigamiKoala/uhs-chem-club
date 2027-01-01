@@ -614,7 +614,11 @@ const BELLOWS = [
   ['q5-speed', 5, 5, 'Diffusion', 'A Random Walk of Collisions', 'The spreading of one substance through another by the random motion of its particles. It is slow because each collision turns the particle aside.'],
   ['q5-speed', 5, 6, "Graham's Law", 'Rate Against Molar Mass', 'The rate of effusion is inversely proportional to the square root of the molar mass, so half-empty time scales with $\\sqrt{M}$.'],
   ['q6-real', 6, 2, 'Ideal Gas and Real Gas', 'Where the Law Stops', 'An ideal gas has particles with no size and no attractions. Every actual gas is a real gas, which departs from the gas law at high pressure and low temperature.'],
-  ['q6-real', 6, 3, 'van der Waals Equation', 'Two Corrections', 'The gas law corrected for particle volume and attractions between particles: $\\left(P + \\frac{a n^2}{V^2}\\right)(V - nb) = nRT$.']
+  ['q6-real', 6, 3, 'van der Waals Equation', 'Two Corrections', 'The gas law corrected for particle volume and attractions between particles: $\\left(P + \\frac{a n^2}{V^2}\\right)(V - nb) = nRT$.'],
+  ['q3-ideal', 3, 8, 'Density of a Gas', 'Molar Mass From a Density', 'The mass of a gas over its volume. Putting $n = \\frac{m}{M}$ into the ideal gas law gives $d = \\frac{PM}{RT}$.'],
+  ['q6-real', 6, 6, 'Compressibility Factor', 'How Far a Gas Is From Ideal', 'The measured value of $\\frac{PV}{nRT}$. It is 1 for an ideal gas, below 1 where attractions matter most and above 1 where the particles\' own volume does.'],
+  ['q6-real', 6, 7, 'Van der Waals Equation', 'Two Corrections to One Law', 'The ideal gas law with $a$ for the attractions between particles and $b$ for the volume they take up.'],
+  ['q6-real', 6, 8, 'Critical Temperature', 'No Liquid Above It', 'The temperature above which a gas cannot be pressed into a liquid. It is higher where the attractions are stronger.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of BELLOWS) {
@@ -659,7 +663,14 @@ const EMBER_REACH = [
   ['q7-gibbs', 7, 2, 'Total Entropy', 'Why Spontaneous Changes Happen', 'A change is spontaneous when the combined entropy of the system and its surroundings rises.'],
   ['q7-gibbs', 7, 2, 'Free Energy Change ($\\Delta G$)', '$\\Delta H - T\\Delta S$', '$\\Delta G = \\Delta H - T\\Delta S$ combines heat taken in ($\\Delta H$) and temperature times entropy gained ($T\\Delta S$); when $\\Delta G$ is negative, the change is spontaneous.'],
   ['q7-gibbs', 7, 6, 'Crossover Temperature', 'Where $\\Delta H$ and $T\\Delta S$ Balance', 'The temperature $T = \\frac{\\Delta H}{\\Delta S}$ where $\\Delta H$ equals $T\\Delta S$ and $\\Delta G$ switches sign.'],
-  ['q7-gibbs', 7, 8, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change ($\\Delta G > 0$) by pairing it with a spontaneous one so the combined $\\Delta G$ is negative.']
+  ['q7-gibbs', 7, 8, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change ($\\Delta G > 0$) by pairing it with a spontaneous one so the combined $\\Delta G$ is negative.'],
+  ['q8-work', 8, 3, 'Internal Energy', 'Heat and Work, Added', 'All the energy a sample holds. It changes by the heat put in plus the work done on it, $\\Delta U = q + w$.'],
+  ['q8-work', 8, 5, 'Bomb Calorimeter', 'Burning at Fixed Volume', 'A sealed steel vessel under water. With no change in volume there is no work, so the heat it reads is $\\Delta U$.'],
+  ['q8-work', 8, 7, 'Adiabatic', 'No Heat In or Out', 'A change with no heat crossing the walls. A gas warms when it is pressed this way and cools when it pushes out.'],
+  ['q9-lattice', 9, 1, 'Electron Affinity', 'An Electron Added to a Gas Atom', 'The energy change when an atom in the gas gains an electron.'],
+  ['q9-lattice', 9, 2, 'Lattice Energy', 'Ions Into a Crystal', 'The energy change when separate gas ions come together as a solid. Higher charges and smaller ions make it larger.'],
+  ['q9-lattice', 9, 7, 'Heat of Solution', 'Crystal Apart, Water Around', 'The enthalpy change when one mole dissolves: what it takes to part the ions, and what water gives back as it gathers round them.'],
+  ['q9-lattice', 9, 9, 'Hydrophobic Effect', 'Why Oil Stays Out of Water', 'Water around a nonpolar molecule is held in order, which costs entropy. Nonpolar molecules that gather together leave less water held that way.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of EMBER_REACH) {
@@ -702,7 +713,15 @@ const MIRROWEN = [
   ['q7-separate', 8, 3, 'Chromatography', 'Parts Traveling at Different Speeds', 'A way to separate a mixture because its parts are carried along by a moving solvent at different speeds.'],
   ['q7-separate', 8, 3, 'Rf', 'How Far a Spot Traveled', 'The distance a spot moved divided by the distance the solvent front moved, a number between 0 and 1.'],
   ['q10-closed', 9, 5, 'Clausius-Clapeyron Equation', 'A Heat Read From Pressures', 'A plot of $\\ln P$ against $\\frac{1}{T}$ is a straight line for a liquid in equilibrium with its vapor. Its slope is $-\\frac{\\Delta H_{vap}}{R}$.'],
-  ['q10-closed', 9, 7, 'Entropy of Vaporization', 'Spreading Out on Boiling', 'The entropy gained when one mole of a liquid becomes vapor. At the boiling point it equals $\\frac{\\Delta H_{vap}}{T}$.']
+  ['q10-closed', 9, 7, 'Entropy of Vaporization', 'Spreading Out on Boiling', 'The entropy gained when one mole of a liquid becomes vapor. At the boiling point it equals $\\frac{\\Delta H_{vap}}{T}$.'],
+  ['q8-fraction', 10, 1, 'Mole Fraction', 'A Share of the Particles', 'The moles of one substance over all the moles in the mixture, a number from 0 to 1.'],
+  ['q8-fraction', 10, 2, 'Molality', 'Moles for Each Kilogram of Solvent', 'The moles of solute over the kilograms of solvent. It does not change with temperature, because masses do not.'],
+  ['q8-fraction', 10, 6, 'Raoult\'s Law', 'A Share of the Vapor Pressure', 'The vapor pressure of a liquid in a mixture is its mole fraction times its vapor pressure when pure, $P = x P^{\\circ}$.'],
+  ['q8-fraction', 10, 8, 'Fractional Distillation', 'Richer Each Time', 'Vapor is richer than its liquid in whatever evaporates more easily. Condensing and boiling again and again separates the two.'],
+  ['q9-particles', 11, 1, 'Freezing Point Depression', 'Dissolved Particles Lower It', 'The drop in freezing point when something dissolves, $\\Delta T_f = i K_f m$, where $i$ counts the separate particles from each unit.'],
+  ['q9-particles', 11, 6, 'Supercooling', 'Cold, but Still Liquid', 'A liquid cooled below its freezing point before a crystal has formed. Its temperature jumps back up once freezing starts.'],
+  ['q9-particles', 11, 7, 'Osmosis', 'Water Toward the Solute', 'The net movement of water through a membrane toward the side with more dissolved particles.'],
+  ['q9-particles', 11, 8, 'Osmotic Pressure', 'The Push That Stops It', 'The pressure on a solution that just stops osmosis into it. For a dilute one it is $\\Pi = cRT$.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of MIRROWEN) {

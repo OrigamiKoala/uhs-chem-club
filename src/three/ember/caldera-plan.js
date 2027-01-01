@@ -56,7 +56,7 @@ export const CONE = { x: 130, z: -354, radius: 146, height: 104, crater: 27 };
 /** Thickness of gallery front walls (separating each room from its switchback road) and retaining edge. */
 export const WALL_T = 0.6;
 /** How far over `floor + top` each buried gallery's roof tops out (`terrain.js` `buildCalderaShells`). */
-const ROOF_LIFT = { ribs: 0.45, sinterArch: 0.45, overhang: 0.45, brickVault: 1.2, gantry: 0.8, baffle: 0.8 };
+const ROOF_LIFT = { ribs: 0.45, sinterArch: 0.45, overhang: 0.45, brickVault: 1.2, gantry: 0.8, baffle: 0.8, linerArch: 0.45, coffer: 0.45 };
 export const EDGE = 0.35;
 
 /** How far in front of a room's back wall the bench plate stands, and how far in front of the plate the player stands. */
@@ -64,7 +64,7 @@ export const PLATE_FROM_BACK = 3.6;
 export const APPROACH = 4.6;
 
 /**
- * THE SEVEN ROOMS, one per bench, in bench order.
+ * THE NINE ROOMS, one per bench, in bench order. The last two are past AP: each is cut into the face beside an earlier road.
  *   rect      interior floor rectangle (at least 13.6 x 13.0 m, well above 11.2 x 11 m minimum)
  *   floor     terrace elevation (m)
  *   onto      the switchback road volume this room opens onto
@@ -125,6 +125,20 @@ export const ROOMS = [
     rect: { minX: 28, maxX: 44, minZ: -29.4, maxZ: -16.4 }, floor: LEVEL[4], onto: 'road-4',
     facing: 'north', door: [33.6, 38.4], bay: null,
     shell: 'turbineHall', top: 6.8, ridge: 9.0, sky: 0.20
+  },
+  {
+    id: 'room-8', site: 'site-8', questId: 'q8-work', title: 'Heat and Work',
+    structure: 'engine-house', kind: 'cell', skin: 'desk', plate: 'CAL-08',
+    rect: { minX: 6.4, maxX: 20.0, minZ: 42.6, maxZ: 55.6 }, floor: LEVEL[1], onto: 'road-1',
+    facing: 'north', door: [10.8, 15.6], bay: null,
+    shell: 'linerArch', front: 2.0, top: 5.4, sky: 0.30
+  },
+  {
+    id: 'room-9', site: 'site-9', questId: 'q9-lattice', title: 'Building a Crystal',
+    structure: 'crystal-store', kind: 'hess', skin: 'desk', plate: 'CAL-09',
+    rect: { minX: 27.9, maxX: 41.5, minZ: 18.6, maxZ: 31.6 }, floor: LEVEL[2], onto: 'road-2',
+    facing: 'north', door: [32.4, 37.0], bay: null,
+    shell: 'coffer', front: 2.0, top: 5.2, sky: 0.30
   }
 ];
 
@@ -198,6 +212,7 @@ function buildVolumes() {
         { side: 'maxX', lo: 34, hi: 42, to: 'ramp-2' },
         { side: 'minZ', lo: -16, hi: 46, to: null, pass: false, kind: 'rail' },
         { side: 'maxZ', lo: -8.2, hi: -1.8, to: 'door-1' },
+        { side: 'maxZ', lo: 10.8, hi: 15.6, to: 'door-8' },
         { side: 'maxZ', lo: 24.4, hi: 28.4, to: 'door-2' },
         { side: 'maxZ', lo: 29.4, hi: 37.0, to: null, pass: false, kind: 'bay' }
       ]
@@ -234,6 +249,7 @@ function buildVolumes() {
         { side: 'minX', lo: 10, hi: 18, to: 'ramp-3' },
         { side: 'minZ', lo: -26, hi: 76, to: null, pass: false, kind: 'rail' },
         { side: 'maxZ', lo: 48.2, hi: 53.8, to: 'door-3' },
+        { side: 'maxZ', lo: 32.4, hi: 37.0, to: 'door-9' },
         { side: 'maxZ', lo: 1.5, hi: 9.5, to: 'door-4' }
       ]
     },
@@ -600,7 +616,7 @@ export function makeCalderaPlan() {
     }));
   }
 
-  /** Cover mask boxes (`lib/cover.js`) for every roofed room and doorway (14 boxes <= 20 limit). */
+  /** Cover mask boxes (`lib/cover.js`) for every roofed room and doorway (18 boxes <= 20 limit). */
   function coverSpec() {
     const boxes = roofedVols.map(v => ({
       id: v.id,

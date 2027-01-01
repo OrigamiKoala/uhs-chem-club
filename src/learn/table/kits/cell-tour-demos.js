@@ -10,6 +10,8 @@ const Q3 = () => import('../../quests/unit10/q3-galvanic.js');
 const Q4 = () => import('../../quests/unit10/q4-potential.js');
 const Q5 = () => import('../../quests/unit10/q5-load.js');
 const Q6 = () => import('../../quests/unit10/q6-electrolysis.js');
+const Q7 = () => import('../../quests/unit10/q7-agents.js');
+const Q8 = () => import('../../quests/unit10/q8-compete.js');
 
 const reg = (key, load, i, o) => addTourDemo(`cell:${key}`, () => stageDemo(load, i, o));
 
@@ -25,3 +27,5 @@ reg('fx_cellsupply', Q6, 0); reg('pc_cellsupplypack', Q6, 4); reg('pc_cellsupply
 // Close-ups beside the benches (kits/cell-close.js)
 reg('fx_cellface', Q2, 1); reg('fx_cellmno4', Q2, 5); reg('fx_cellcharge', Q3, 4);
 reg('fx_cellpair', Q3, 5); reg('fx_cellladder', Q4, 4);
+reg('fx_oxcount', Q7, 0); reg('fx_oxmean', Q7, 1); reg('fx_oxbase', Q7, 2); reg('fx_oxboth', Q7, 3); reg('fx_oxready', Q7, 4); reg('fx_oxmedium', Q7, 5); reg('fx_oxburet', Q7, 6);
+reg('fx_cathready', Q8, 0); reg('fx_onecath', Q8, 1); reg('fx_leftover', Q8, 2); reg('fx_inwater', Q8, 3); reg('fx_coating', Q8, 4); reg('fx_leadacid', Q8, 5); reg('fx_twocans', Q8, 6); reg('fx_fuels', Q8, 7); reg('fx_lightcell', Q8, 8);

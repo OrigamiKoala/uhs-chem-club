@@ -32,6 +32,7 @@ const warn = m => console.log(`  warn ${m}`);
 const G = await imp('src/learn/glossary/ember.js');
 const HEAT = await imp('src/learn/table/kits/heat.js');
 const MOTION = await imp('src/learn/table/kits/heat-motion.js');
+const HEATREG = await imp('src/learn/table/kits/heat-registry.js');
 const P3D = await imp('src/learn/table/kits/pans-3d.js');
 const RUNNER = await imp('src/learn/engine/stagerunner.js');
 const PRIMER = await imp('src/learn/engine/primers.js');
@@ -277,7 +278,7 @@ for (const kind of MODELS) {
 }
 
 /* ---------------------------------------------------------------- 9, 8, 10 */
-const dynamicStage = st => (st.table?.fixtures || []).some(f => MOTION.isLive(f)) || (st.table?.pieces || []).some(p => ['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind));
+const dynamicStage = st => (st.table?.fixtures || []).some(f => MOTION.isLive(f) || Boolean(HEATREG.fixtureHandler(f.kind)?.live?.(f, {}))) || (st.table?.pieces || []).some(p => ['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind));
 let total = 0; let dynamic = 0; const staticList = [];
 for (const q of quests) {
   let qs = 0;
@@ -295,7 +296,7 @@ for (const q of quests) {
 }
 {
   const preds = []; let withIn = 0;
-  for (const q of quests) q.stages.forEach((st, i) => { if (st.predict) { preds.push(`${q.id}:${i + 1}`); if ((st.table?.fixtures || []).some(f => f.kind === 'lead')) withIn++; } });
+  for (const q of quests) q.stages.forEach((st, i) => { if (st.predict) { preds.push(`${q.id}:${i + 1}`); if (st.leadIn || (st.table?.fixtures || []).some(f => f.kind === 'lead')) withIn++; } });
   measured.noLeadIn = preds.length - withIn;
   preds.length === withIn ? ok(`every predict stage has a lead-in clip (${withIn} of ${preds.length})`) : fail(`predict lead-ins: ${withIn} of ${preds.length}`);
 }

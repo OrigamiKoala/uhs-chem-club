@@ -120,7 +120,7 @@ const LINE = { a: [50, 105], b: [-16, -60] };
 const on = z => LINE.a[0] + (LINE.b[0] - LINE.a[0]) * (LINE.a[1] - z) / (LINE.a[1] - LINE.b[1]);
 const along2 = Math.atan2(LINE.b[0] - LINE.a[0], LINE.b[1] - LINE.a[1]);
 /** The points the ropes pass over: both ends, and the towers between. [z, height over the ground, bays]. */
-export const TOWERS = [[105, 7.5], [54, 13.5], [26, 12.5], [-10, 11.5], [-45, 8.5], [-60, 6.2]];
+export const TOWERS = [[105, 7.5], [54, 13.5], [26, 12.5], [-5, 11.5], [-51.5, 8.0], [-60, 6.2]];
 const GAUGE = 1.7;
 export function ropewayPath(foot) {
   const P = TOWERS.map(([z, h]) => [on(z), foot(on(z), z) + h, z]), px = Math.cos(along2), pz = -Math.sin(along2);

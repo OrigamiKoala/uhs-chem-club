@@ -468,6 +468,28 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Families are back in their own beds"
   },
   {
+    "id": "unit05/q8-work",
+    "questKey": "unit05/q8-work",
+    "worldId": "unit05",
+    "worldName": "Ember Reach",
+    "questTitle": "Heat and Work",
+    "fromId": "ember-pumps",
+    "fromName": "Silas Grey",
+    "fromRole": "Pump keeper",
+    "subject": "The frost is gone"
+  },
+  {
+    "id": "unit05/q9-lattice",
+    "questKey": "unit05/q9-lattice",
+    "worldId": "unit05",
+    "worldName": "Ember Reach",
+    "questTitle": "Building a Crystal",
+    "fromId": "ember-geologist",
+    "fromName": "Theo Mbeki",
+    "fromRole": "Vent geologist",
+    "subject": "What was in the cask"
+  },
+  {
     "id": "unit05/boss-crucible",
     "questKey": "unit05/boss-crucible",
     "worldId": "unit05",
@@ -576,6 +598,28 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Joss Kell",
     "fromRole": "Crane driver",
     "subject": "Nothing else has gone off"
+  },
+  {
+    "id": "unit06/q8-fraction",
+    "questKey": "unit06/q8-fraction",
+    "worldId": "unit06",
+    "worldName": "Mirrowen",
+    "questTitle": "Mole Fraction and Vapor",
+    "fromId": "mirrowen-barge",
+    "fromName": "Pim Doorn",
+    "fromRole": "Boatman",
+    "subject": "The stove on the boat"
+  },
+  {
+    "id": "unit06/q9-particles",
+    "questKey": "unit06/q9-particles",
+    "worldId": "unit06",
+    "worldName": "Mirrowen",
+    "questTitle": "Counting Particles",
+    "fromId": "mirrowen-dockwatch",
+    "fromName": "Bertil Moss",
+    "fromRole": "Dock watch",
+    "subject": "Dry boots"
   },
   {
     "id": "unit06/boss-undertow",
@@ -996,6 +1040,28 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Clinics have steady power again"
   },
   {
+    "id": "unit10/q7-agents",
+    "questKey": "unit10/q7-agents",
+    "worldId": "unit10",
+    "worldName": "Brinewire",
+    "questTitle": "Redox in Depth",
+    "fromId": "brinewire-pools",
+    "fromName": "Wendel Graf",
+    "fromRole": "Pool keeper",
+    "subject": "The brown pool"
+  },
+  {
+    "id": "unit10/q8-compete",
+    "questKey": "unit10/q8-compete",
+    "worldId": "unit10",
+    "worldName": "Brinewire",
+    "questTitle": "Which Ion Goes First",
+    "fromId": "brinewire-cells",
+    "fromName": "Arun Sethi",
+    "fromRole": "Cell technician",
+    "subject": "The two crates"
+  },
+  {
     "id": "unit10/boss-clamp",
     "questKey": "unit10/boss-clamp",
     "worldId": "unit10",
@@ -1095,6 +1161,17 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "It was never my delivery"
   },
   {
+    "id": "unit11/q8-steady",
+    "questKey": "unit11/q8-steady",
+    "worldId": "unit11",
+    "worldName": "Quicklight",
+    "questTitle": "A Steady Middle",
+    "fromId": "quicklight-control",
+    "fromName": "Mirela Pask",
+    "fromRole": "Control operator",
+    "subject": "I can read that alarm now"
+  },
+  {
     "id": "unit11/boss-flare",
     "questKey": "unit11/boss-flare",
     "worldId": "unit11",
@@ -1170,6 +1247,28 @@ export const INBOX_INDEX = Object.freeze([
     "fromName": "Teodor Valk",
     "fromRole": "Canyon foreman",
     "subject": "Our contract is safe"
+  },
+  {
+    "id": "unit12/q7-isomers",
+    "questKey": "unit12/q7-isomers",
+    "worldId": "unit12",
+    "worldName": "Lodestone",
+    "questTitle": "Isomers of Complexes",
+    "fromId": "lodestone-tally",
+    "fromName": "Remy Osei",
+    "fromRole": "Shipping clerk",
+    "subject": "The two drums"
+  },
+  {
+    "id": "unit12/q8-field",
+    "questKey": "unit12/q8-field",
+    "worldId": "unit12",
+    "worldName": "Lodestone",
+    "questTitle": "Reading the Field",
+    "fromId": "lodestone-assay",
+    "fromName": "Saskia Imre",
+    "fromRole": "Ore tester",
+    "subject": "The heavy load"
   },
   {
     "id": "unit12/boss-coil",

@@ -1,12 +1,12 @@
 /**
- * quicklight/host-plan.js — What each of Quicklight's eight hosts is, which room of the refinery it stands in, and where its plate is.
+ * quicklight/host-plan.js — What each of Quicklight's nine hosts is, which room of the refinery it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:quicklight` all stand on this one table.
  *
  * A host is the working of ONE ROOM (`refinery-plan.js` declares them) and its bench: the analyser bunker's sample panels, the
  * control block's feed desk, the pump cellar's manifold, the cracking reactor's feed nozzles under its skirt, the reactor train's
  * three outlets under its table, the catalyst bunker's drums and hopper, the works laboratory's fume cupboards, the pilot plant's
- * two kettles. The room's shell (floor, walls, roof) is the refinery's
+ * two kettles, the ozone house's analyser and warm bath. The room's shell (floor, walls, roof) is the refinery's
  * (`terrain.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z): `PLATE_FROM_BACK` out from the wall opposite the door, across the room's middle;
@@ -39,7 +39,8 @@ const PLAN = {
   'site-5': { questId: 'q5-steps', label: 'Bench 5 - Reaction Mechanisms', title: 'Reaction Mechanisms', structure: 'reactor-table', kind: 'stack', skin: 'shelf', plate: 'QKL-05' },
   'site-6': { questId: 'q6-shortcut', label: 'Bench 6 - Catalysts', title: 'Catalysts', structure: 'catalyst-bunker', kind: 'catalyst', skin: 'deck', plate: 'QKL-06' },
   'site-7': { questId: 'q7-orders', label: 'Bench 7 - Rate Laws in the Lab', title: 'Rate Laws in the Lab', structure: 'works-laboratory', kind: 'vessel', skin: 'desk', plate: 'QKL-07' },
-  'site-8': { questId: 'q9-paths', label: 'Bench 8 - Competing Reactions', title: 'Competing Reactions', structure: 'pilot-plant', kind: 'stack', skin: 'deck', plate: 'QKL-08' }
+  'site-8': { questId: 'q8-steady', label: 'Bench 8 - A Steady Middle', title: 'A Steady Middle', structure: 'ozone-house', kind: 'vessel', skin: 'desk', plate: 'QKL-08' },
+  'site-9': { questId: 'q9-paths', label: 'Bench 9 - Competing Reactions', title: 'Competing Reactions', structure: 'pilot-plant', kind: 'stack', skin: 'deck', plate: 'QKL-09' }
 };
 
 /** The unit vector from a room's back wall toward its door. */

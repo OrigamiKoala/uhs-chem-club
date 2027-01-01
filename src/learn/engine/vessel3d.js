@@ -217,6 +217,19 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const len = Math.max(0.002, top + h * 0.15 - y);
     rod.scale.set(1, len, 1); rod.position.y = y + len / 2;
   };
+  // A ground-glass plunger (a gas syringe's) in place of the steel one, so the gas under it is seen from above.
+  const steelPlate = piston.material; let clearPlate = null;
+  const setPlunger = on => { if (on && !clearPlate) clearPlate = glassMaterial(THREE, own); piston.material = on ? clearPlate : steelPlate; piston.castShadow = !on; piston.renderOrder = on ? 3 : 0; };
+  // Slotted brass weights laid on the piston round its rod: they ride on it.
+  const weights = new THREE.Group(); let weighed = 0; piston.add(weights);
+  const setWeights = n => {
+    if (n === weighed) return; weighed = n; weights.clear(); if (!n) return;
+    const R = prof.neck * 0.46, slot = Math.max(0.003, innerMin * 0.045), tall = h * 0.055, lip = tall * 0.12, a = Math.asin(slot / R);
+    const face = new THREE.Shape(); face.absarc(0, 0, R, a, Math.PI * 2 - a, false); face.lineTo(0, -slot); face.absarc(0, 0, slot, -Math.PI / 2, Math.PI / 2, true); face.lineTo(R * Math.cos(a), slot);
+    const geo = own(new THREE.ExtrudeGeometry(face, { depth: tall - 2 * lip, bevelEnabled: true, bevelThickness: lip, bevelSize: lip, bevelOffset: -lip, bevelSegments: 3, curveSegments: 40 }));
+    const brass = own(new THREE.MeshStandardMaterial({ color: 0xb08a48, roughness: 0.36, metalness: 0.85 }));
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(geo, brass); m.rotation.set(-Math.PI / 2, 0, i * 2.3 + 0.5); m.position.y = Math.max(0.003, h * 0.025) / 2 + lip + i * tall; m.castShadow = m.receiveShadow = true; weights.add(m); }
+  };
 
   /* --- liquid --- */
   const liquidMat = real ? liquidMaterial(THREE, own, { tint: WATER_TINT, opacity: 0.26 }) : own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
@@ -1476,7 +1489,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (look.showLabels != null) st.showLabels = Boolean(look.showLabels);
     st.pending = null;
     st.sealed = Boolean(look.sealed); lid.visible = st.sealed;
-    setPiston(look.piston);
+    setPiston(look.piston); setWeights(look.weights || 0); if (look.piston != null) setPlunger(Boolean(look.clearPiston));
     if (look.unit) st.u = look.unit;
     const lv = look.liquid?.level != null ? floor + clamp(look.liquid.level, 0, 0.95) * (top - floor) : floor;
     st.level = lv;

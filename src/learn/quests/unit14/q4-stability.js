@@ -20,10 +20,12 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { nukeTable, nchartFixture, nnucFixture, nchoiceFixture, chosenIndex, chartMove, pickValue, chartPick, note } from '../../table/kits/nuke.js';
+import { nukeTable, nchartFixture, nnucFixture, nchoiceFixture, chosenIndex, chartMove, pickValue, chartPick, note, nmassFixture, stmt } from '../../table/kits/nuke.js';
+import { choiceShape, CHOICE_BOUNDS, CHOICE_AT } from '../bench-shapes.js';
+import { judgeCard } from '../bench-checks.js';
 import { nameOf, stable, stepOf, DECAY } from '../../engine/nucdata.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bband of stability\b/i, introducedAt: 1 },
@@ -40,6 +42,8 @@ const GUESS = { 'g-same': 'the same number', 'g-more': 'more', 'g-fewer': 'fewer
 const widget = { type: 'table', label: 'The bench' };
 
 export function toolNoteFor() { return null; }
+
+const ways = choiceShape(stmt, [['beta', 'Beta decay'], ['positron', 'Positron emission'], ['alpha', 'Alpha decay'], ['stable', 'It is stable']]);
 
 const inSlot = (state, slot) => Object.values(state.table.pieces).find(p => p.zone === `slot:${slot}`) || null;
 
@@ -261,6 +265,47 @@ export const STAGES = [
           { tex: '\\frac{N}{Z} \\approx \\hl{1.49}', say: 'Divide: 1.49 neutrons for every proton.' }
         ]
       } }
+  },
+
+  /* ---------------------------------------------------------------- 8 */
+  {
+    id: 's8-offchart',
+    title: 'Not on the Chart',
+    choice: ways.choice,
+    briefing: {
+      speaker: SPEAKER,
+      body: 'An element\'s average atomic mass sits near the mass numbers of its stable nuclei, so it marks where the band is.'
+    },
+    prompt: 'How will antimony-133 decay?',
+    widget,
+    table: nukeTable({ pieces: ways.pieces, zones: ways.zones, fixtures: [nmassFixture('odd', CHOICE_AT)] }, { w: CHOICE_BOUNDS.w, h: CHOICE_BOUNDS.h, recorder: CHOICE_BOUNDS.recorder }),
+    hints: [
+      'Read the mass number and the average atomic mass of each nucleus.',
+      'Compare cobalt-55 with strontium-90: which is heavier than its element\'s average, and how does it decay?',
+      'A nucleus far heavier than its element\'s average has too many neutrons for its protons.'
+    ],
+    check: judgeCard({
+      right: 'beta', none: 'Choose a kind of decay.',
+      wrong: {
+        positron: 'Positron emission turns a proton into a neutron. This nucleus already has more neutrons than stable antimony.',
+        alpha: 'Alpha decay is for nuclei past 83 protons. Antimony has 51.',
+        stable: 'Its mass number is 11 above the average for antimony, so it lies well off the band.'
+      }
+    }),
+    reward: {
+      log: 'Mass number above the average: beta decay.',
+      title: 'Reading a Strange Nucleus',
+      body: 'Its mass number, 133, is far above antimony\'s average of 121.76, so it has too many neutrons and undergoes beta decay. A mass number below the average points to positron emission.',
+      math: {
+        find: 'how antimony-133 decays',
+        steps: [
+          { tex: '133 - 51 = \\hl{82}\\text{ neutrons}', say: 'Mass number minus protons.' },
+          { tex: '\\frac{82}{51} = \\hl{1.61}', say: 'Neutrons for each proton in this nucleus.' },
+          { tex: '\\frac{121.76 - 51}{51} = \\hl{1.39}', say: 'The same ratio at the average mass of antimony, where the stable nuclei are.' },
+          { tex: '\\ce{^{133}_{51}Sb -> }\\hl{\\ce{^{133}_{52}Te}}\\ce{ + ^{0}_{-1}e}', say: 'Beta decay turns a neutron into a proton, which lowers the ratio.' }
+        ]
+      }
+    }
   }
 ];
 
@@ -288,7 +333,8 @@ export const SOLUTIONS = [
   [move('positron'), move('beta')],
   [move('positron')],
   [move('alpha')],
-  [tap(6, 79, 118), typed('ratio', 1.49)]
+  [tap(6, 79, 118), typed('ratio', 1.49)],
+  [{ setDial: { fixture: 'odd', dial: 'n', value: 3 } }, put('beta', 'slot:ans')]
 ];
 
 export const MISSES = [
@@ -298,7 +344,8 @@ export const MISSES = [
   [move('positron')],
   [move('beta')],
   [move('beta')],
-  [tap(6, 79, 118), typed('ratio', 2.49)]
+  [tap(6, 79, 118), typed('ratio', 2.49)],
+  [{ setDial: { fixture: 'odd', dial: 'n', value: 3 } }, put('positron', 'slot:ans')]
 ];
 
 function blankState() { return {}; }

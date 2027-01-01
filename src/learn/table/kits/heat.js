@@ -31,6 +31,10 @@ import { liquidShare } from './heat-links.js';
 import { paintWays } from './heat-ways.js';
 import { dressSpread, dressFreeze } from '../../engine/heat-entropy-3d.js';
 import { revealTable, gateRun, isCommitted, isRevealed } from './commit-gate.js';
+import { fixtureHandler, allFixtureHandlers } from './heat-registry.js';
+import './heat-work.js';
+import './heat-cycle.js';
+import './heat-gases.js';
 import './heat-tour.js';
 import './heat-tour-min.js';
 
@@ -48,6 +52,7 @@ function run(state, fid) {
   if (!f || f.noRun) return null;
   const gate = gateRun(state, f);
   if (gate) return gate;
+  if (fixtureHandler(f.kind)?.run) return fixtureHandler(f.kind).run(state, fid);
   if (f.kind === 'cup') {
     const r = cupRead(state, fid);
     if (!r.item && !r.joules) return { noop: 'Place a sample in the calorimeter, or turn the heater up, first.' };
@@ -122,6 +127,8 @@ const clamp01 = v => Math.max(0, Math.min(1, v));
  *   cells: a low wall round each cell and the gate across the row; a chamber: its walls and the beads of the last shake.
  */
 function dress3d(f, state, c) {
+  const own = fixtureHandler(f.kind);
+  if (own) return own.dress3d?.(f, state, c) || null;
   const solid = solidDress3d(f, state, c);
   // The moving model of a fixture (`heat-motion.js`) stands up over the plate as a crowd of spheres, read from the same painter as the flat bench.
   if (state.kit !== HEAT_KIT_ID || !isLive(f) || !MOTION_DRESS.has(f.kind)) return solid;
@@ -285,6 +292,7 @@ function solidDress3d(f, state, c) {
  * again and laid on a rail or in a tray. The reading is the cup's own (`cupRead`), taken whenever a tin stands in a cup's mouth.
  */
 function settle(state) {
+  for (const h of allFixtureHandlers()) h.settle?.(state);
   for (const f of Object.values(state.fixtures)) {
     if (f.kind !== 'cup') continue;
     const item = seatedIn(state, f.props.slot);
@@ -298,6 +306,8 @@ function settle(state) {
 
 /** The drawn fixture: the plate's own picture, then the moving model over it (the built table stands the moving model up as solids). */
 function paintFixtureLive(ctx, f, state, b) {
+  const own = fixtureHandler(f.kind);
+  if (own) { own.paint(ctx, f, state, b); return; }
   if (f.kind === 'spread') { paintSpread(ctx, f, state, b); return; }
   if (f.kind === 'freeze') { paintFreeze(ctx, f, state, b); return; }
   if (f.kind === 'ways') { paintWays(ctx, f, state, b); return; }
@@ -306,7 +316,7 @@ function paintFixtureLive(ctx, f, state, b) {
 }
 
 /** A table moves when it holds a moving model, or a block, a phase or a change card (their particles shake on the flat bench). */
-const live = state => state.kit === HEAT_KIT_ID && (Object.values(state.fixtures || {}).some(isLive) || Object.values(state.pieces || {}).some(p => !p.hidden && (['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind) || (p.kind === 'charge' && p.props.batch))));
+const live = state => state.kit === HEAT_KIT_ID && (Object.values(state.fixtures || {}).some(f => isLive(f) || fixtureHandler(f.kind)?.live?.(f, state)) || Object.values(state.pieces || {}).some(p => !p.hidden && (['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind) || (p.kind === 'charge' && p.props.batch))));
 
 /**
  * Places on an instrument that are the particles themselves, dragged or touched: the atoms of a bond (pull them apart), the shelf of the
@@ -314,6 +324,8 @@ const live = state => state.kit === HEAT_KIT_ID && (Object.values(state.fixtures
  * the dial that is graded, so a scripted solution and the two-tap twin (the dial's own track) still work.
  */
 function tapZones(f) {
+  const own = fixtureHandler(f.kind);
+  if (own) return own.tapZones?.(f) || [];
   const top = contentTopOf(f);
   if (f.kind === 'well' && f.dials.pull) return [{ x0: 2, x1: f.size.w - 2, y0: top, y1: top + 12, dial: 'pull', drag: { axis: 'x', x0: 8, x1: f.size.w - 8 } }];
   if (f.kind === 'shelves' && f.dials.after) return [{ x0: f.size.w * 0.45, x1: f.size.w, y0: top, y1: f.size.h - 6, dial: 'after', drag: { y0: top + 2, y1: f.size.h - 10, scale: f.dials.after.max } }];
@@ -662,3 +674,6 @@ export function selectorFixture(id, label, at, { options, start = 1, w = 46, lis
 export { spreadFixture, freezeFixture } from './heat-entropy.js';
 export * from './heat-read.js';
 export * from './heat-parts.js';
+export { pushFixture, pinnedFixture, runsFixture, pathsFixture, bombFixture, moldsFixture, squeezeFixture, freezeSumFixture, detourFixture } from './heat-work.js';
+export { stairFixture, mgGasFixture, whichFixture, atomsFixture, dissolveFixture, orderFixture, oilFixture } from './heat-cycle.js';
+export { gWeighFixture, gFactorFixture, gCorrectFixture, gPressFixture } from './heat-gases.js';

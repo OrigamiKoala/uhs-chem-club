@@ -77,11 +77,12 @@ claimSolids('pans', { fixtures: Object.fromEntries(['pan', 'clip', 'beaker', 've
 // Brinewire: ions and atoms in the half-cells, the galvanic cell and the load run.
 // `celldip` and `cellscene` build their own 3D glassware and particles directly; `cell-vessels.js` dresses the rest.
 const BEAKERS = new Set(CELL_GLASS_KINDS);
+claimSolids('cell', { fixtures: { oxcount: { minR: 2 }, oxmean: { minR: 2 } } });
 claimSolids('cell', { fixtures: Object.fromEntries(['cellgalv', 'cellloadrun', 'cellredox', 'cellboard'].map(k => [k, BEAKERS.has(k) ? { ...MOVING, keepAt: outsideWindows } : MOVING])) });
 
 // Lodestone: the complex in its beaker, the complex builder, the ligands closing in on the field, the lead clips.
 claimSolids('lode', {
-  fixtures: { beaker: { live: true }, cplx: { live: true }, lodelead: { live: true } }
+  fixtures: { beaker: { live: true }, cplx: { live: true }, lodelead: { live: true }, ...Object.fromEntries(['cname', 'cbuild', 'clink', 'cmirror', 'cform', 'eighteen'].map(k => [k, {}])) }
 });
 
 // Cinder Halo: the decaying sample's atoms, the chain's nuclei and neutrons, a nucleus's nucleons, the balance's loads, the broken molecules.

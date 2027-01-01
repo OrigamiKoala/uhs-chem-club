@@ -37,6 +37,8 @@ import './matter-glass.js';
 import './matter-trial.js';
 import './matter-angle.js';
 import './matter-closed.js';
+import './matter-fraction.js';
+import './matter-osmosis.js';
 import './matter-tour-min.js';
 // Glassware at 3D On for the instruments above: imported after them, since it dresses what they register.
 import './matter-vessels.js';
@@ -68,7 +70,7 @@ const piece3d = (p, state, c) => {
 };
 
 /** The kinds of fixture whose particles move (`matter-motion.js`): the molecules in their windows, boxes, cylinders and flasks. */
-export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heatcurve', 'flask', 'solidtest', 'surface', 'cell', 'jar', 'mlead', 'jarscale', 'strip', 'filter', 'still', 'boiler', 'plan', 'cooler', 'phasemap', 'closedflask', 'vpiston', 'boilpot', 'presscell', 'fillings', 'makeup', 'faulty', 'acidpour', 'cuvette', 'trace', 'boxes']);
+export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heatcurve', 'flask', 'solidtest', 'surface', 'cell', 'jar', 'mlead', 'jarscale', 'strip', 'filter', 'still', 'boiler', 'plan', 'cooler', 'phasemap', 'closedflask', 'vpiston', 'boilpot', 'presscell', 'xcount', 'warmsol', 'densol', 'mixvol', 'loadsol', 'duo', 'devline', 'coolbath', 'watchice', 'ioncount', 'supercool', 'utube', 'fillings', 'makeup', 'faulty', 'acidpour', 'cuvette', 'trace', 'boxes']);
 const MOVING_PIECES = new Set(['pbox', 'reason']);
 export const isMoving = f => (MOVING_KINDS.has(f.kind) && !f.props?.still) || heatLive(f);
 
@@ -174,3 +176,5 @@ export * from './heat.js';
 export { mleadFixture } from './matter-lead.js';
 export * from './matter-read.js';
 export { closedFlaskFixture, vpistonFixture, boilpotFixture, pressCellFixture, lineplotFixture } from './matter-closed.js';
+export { countFixture, warmFixture, densityFixture, mixVolumeFixture, loadFixture, duoFixture, devFixture } from './matter-fraction.js';
+export { coolbathFixture, watchiceFixture, ioncountFixture, supercoolFixture, utubeFixture } from './matter-osmosis.js';

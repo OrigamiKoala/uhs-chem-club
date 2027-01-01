@@ -69,7 +69,7 @@ console.log('\nCinder Halo — benches\n');
     const key = `unit14/${q.id}`;
     const boss = q.arena === 'boss';
     if (mod.STAGES.length !== q.stageCount || mod.meta.stageCount !== q.stageCount) fail(`${key}: ${mod.STAGES.length} stages, the chart says ${q.stageCount}`);
-    if (!boss && (mod.STAGES.length < 6 || mod.STAGES.length > 8)) fail(`${key}: a bench has 6 to 8 stages`);
+    if (!boss && (mod.STAGES.length < 6 || mod.STAGES.length > 9)) fail(`${key}: a bench has 6 to 9 stages`);
     if (boss && mod.STAGES.length !== 5) fail(`${key}: a boss has five phases`);
     if (!GLOSS.QUESTS.includes(q.id)) fail(`${key}: not in the glossary's quest list`);
     if (!boss && (!bank.bench[q.id] || bank.bench[q.id].problems.length !== 2)) fail(`${key}: the bank needs exactly two problems for it`);

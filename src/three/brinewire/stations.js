@@ -39,6 +39,7 @@ import { HOST_PLAN, hostExtent } from './host-plan.js';
 import { ROOMS, WALL_T } from './barrage-plan.js';
 import { kitFor } from '../kettle/kit.js';
 import { chamferBox } from '../bellows/parts.js';
+import { furnish } from '../olympiad-rooms.js';
 import { bucketer, flush, dial, insulator, wire } from './build.js';
 
 /* ----------------------------------------------------------------- the bench */
@@ -128,6 +129,11 @@ function roofUnder(room, plan, lx, lz) {
     const w = r.maxX - r.minX;
     return Math.abs(x - (r.minX + w / 3)) < 0.25 || Math.abs(x - (r.minX + 2 * w / 3)) < 0.25 ? room.top - 0.5 : room.top + 0.02;
   }
+  if (room.shell === 'barrel') {
+    const half = (r.maxZ - r.minZ) / 2 + T + 0.4, rise = room.ridge - room.top, R = (half * half + rise * rise) / (2 * rise), off = z - (r.minZ + r.maxZ) / 2;
+    return room.top + Math.sqrt(R * R - off * off) - (R - rise) + 0.02;
+  }
+  if (room.shell === 'slab') return room.top + 0.03;
   return room.top;
 }
 
@@ -511,11 +517,28 @@ function rectifierCage(w) {
   return finish(h, { plateZ: -0.3, y: 3.4 });
 }
 
+/**
+ * 7 THE TEST HOUSE and 8 THE BATTERY HOUSE, past AP: a glassware bench where the works' ore and liquor are titrated, and the store its cells are
+ * charged and opened in. `olympiad-rooms.js` says what stands in them.
+ */
+function olympiadRoom(w, siteId, name, kind) {
+  const h = start(w, siteId, name), M = w.M;
+  furnish(kind, {
+    g: h.g, own: o => w.own(o), lab: w.lab, extra: w.labMore, shadows: w.t4, solid: h.solid, round: h.round,
+    room: { x0: h.room.x0, x1: h.room.x1, z0: h.room.z0, z1: h.room.z1, top: h.room.top },
+    S: { wood: M.timber, stone: M.slate, steel: M.steel, dark: M.darkSteel, bright: M.machined, white: M.paint2, red: M.paintRed, yellow: M.paintYellow, green: M.enamel, blue: M.paintBlue, insul: M.canvas, sack: M.canvas, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.brick }
+  });
+  for (const s of [-1, 1]) h.hang(s * 3.6, 0.6, 3.6);
+  return finish(h, { plateZ: -0.3, y: 3.5 });
+}
+
 export const HOST_BUILDERS = {
   'site-1': hoistHouse,
   'site-2': anodeStore,
   'site-3': bridgeChamber,
   'site-4': meterRoom,
   'site-5': batteryHall,
-  'site-6': rectifierCage
+  'site-6': rectifierCage,
+  'site-7': w => olympiadRoom(w, 'site-7', 'host-test-house', 'titrate'),
+  'site-8': w => olympiadRoom(w, 'site-8', 'host-battery-house', 'battery')
 };

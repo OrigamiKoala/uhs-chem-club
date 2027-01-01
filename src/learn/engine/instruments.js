@@ -30,9 +30,9 @@ const BUILT_BENCHES = new Set([
   // Unit 4 — Bellows
   'q1-knocks', 'q2-laws', 'q3-ideal', 'q4-mixtures', 'q5-speed', 'q6-real', 'boss-compressor',
   // Unit 5 — Ember Reach
-  'q1-flow', 'q2-calorimetry', 'q3-enthalpy', 'q4-bonds', 'q5-hess', 'q6-entropy', 'q7-gibbs', 'boss-crucible',
+  'q1-flow', 'q2-calorimetry', 'q3-enthalpy', 'q4-bonds', 'q5-hess', 'q6-entropy', 'q7-gibbs', 'q8-work', 'q9-lattice', 'boss-crucible',
   // Unit 6 — Mirrowen
-  'q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'q10-closed', 'boss-undertow',
+  'q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'q10-closed', 'q8-fraction', 'q9-particles', 'boss-undertow',
   // Unit 7 — Kettle
   'boss-golem',
   // Unit 8 — Teeter

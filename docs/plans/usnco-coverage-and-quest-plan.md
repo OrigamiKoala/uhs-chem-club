@@ -1,6 +1,8 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 and 2 are built; phases 3 to 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1 to 3 are built; phases 4 to 7 are not started.
+
+**Phase 3 is built (2027-01-01):** the other nine of the first fifteen benches, nine stages each (QUI-2 `q8-steady`, MIR-1 `q8-fraction`, MIR-2 `q9-particles`, EMB-1 `q8-work`, EMB-2 `q9-lattice`, BRI-1 `q7-agents`, BRI-2 `q8-compete`, LOD-1 `q7-isomers`, LOD-2 `q8-field`), each with a room of its own, and the seven single stages for Bellows and Cinder Halo. Mirrowen `q7-separate`'s account of boiling-point elevation is corrected. The game has 117 benches and 1,352 stages. The briefing films were not made again.
 
 **Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). With phase 1 the game has 108 benches and 1,264 stages.
 

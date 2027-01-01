@@ -1241,6 +1241,438 @@
       ],
       "answer": "c",
       "explanation": "The dye keeps the same share of the solvent's distance, $R_f = 0.40$. At $12.0\\text{ cm}$ that is $4.8\\text{ cm}$."
+    },
+    {
+      "id": "q8-fraction#e1",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Concentrated hydrochloric acid is 37.0% $\\ce{HCl}$ by mass (36.5 g/mol) and has a density of 1.19 g/mL. What is its molarity?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$12.1\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "b",
+          "label": "$10.1\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "c",
+          "label": "$8.52\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "d",
+          "label": "$16.1\\,\\frac{\\text{mol}}{\\text{L}}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "One liter weighs 1190 g and holds $0.370 \\times 1190 = 440$ g of $\\ce{HCl}$, which is $\\frac{440}{36.5} = 12.1$ mol."
+    },
+    {
+      "id": "q8-fraction#e2",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "One glucose solution is $1.00\\,\\frac{\\text{mol}}{\\text{L}}$ and another is $1.00\\,\\frac{\\text{mol}}{\\text{kg}}$, both in water at 25 °C. Which has more glucose for each kilogram of water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The $1.00\\,\\frac{\\text{mol}}{\\text{kg}}$ solution, because a kilogram is more than a liter"
+        },
+        {
+          "id": "b",
+          "label": "They match, because a liter of water weighs a kilogram"
+        },
+        {
+          "id": "c",
+          "label": "It cannot be told without the vapor pressure"
+        },
+        {
+          "id": "d",
+          "label": "The $1.00\\,\\frac{\\text{mol}}{\\text{L}}$ solution, because a liter of it holds less than a kilogram of water"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Glucose takes up some of the liter, so less than 1 kg of water goes with that mole. The molality of the first solution is above 1.00."
+    },
+    {
+      "id": "q8-fraction#e3",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "At 25 °C pure water has a vapor pressure of 23.8 mmHg. What is it over a solution of 0.500 mol of a solid that does not evaporate or split, in 9.50 mol of water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1.19 mmHg"
+        },
+        {
+          "id": "b",
+          "label": "25.0 mmHg"
+        },
+        {
+          "id": "c",
+          "label": "22.6 mmHg"
+        },
+        {
+          "id": "d",
+          "label": "23.8 mmHg"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Water is $\\frac{9.50}{10.00} = 0.950$ of the particles, and $0.950 \\times 23.8 = 22.6$ mmHg."
+    },
+    {
+      "id": "q8-fraction#e4",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Benzene (12.7 kPa when pure) and toluene (3.8 kPa) mix ideally. A liquid holds equal moles of the two. What is the mole fraction of benzene in the vapor?",
+      "options": [
+        {
+          "id": "a",
+          "label": "0.50"
+        },
+        {
+          "id": "b",
+          "label": "0.77"
+        },
+        {
+          "id": "c",
+          "label": "0.23"
+        },
+        {
+          "id": "d",
+          "label": "0.93"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The two vapors press with 6.35 and 1.90 kPa, 8.25 kPa together. Benzene is $\\frac{6.35}{8.25} = 0.77$ of the vapor."
+    },
+    {
+      "id": "q8-fraction#e5",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Liquids A and B mix ideally. Pure A has a vapor pressure of 60 kPa and pure B 20 kPa. Over one mixture the total is 30 kPa. What is the mole fraction of A in the liquid?",
+      "options": [
+        {
+          "id": "a",
+          "label": "0.25"
+        },
+        {
+          "id": "b",
+          "label": "0.33"
+        },
+        {
+          "id": "c",
+          "label": "0.50"
+        },
+        {
+          "id": "d",
+          "label": "0.75"
+        }
+      ],
+      "answer": "a",
+      "explanation": "$60x + 20(1 - x) = 30$ gives $40x = 10$, so $x = 0.25$."
+    },
+    {
+      "id": "q8-fraction#e6",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Two liquids get warmer when they are mixed. How does the vapor pressure of the mixture compare with Raoult's law?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Higher, because unlike molecules attract each other more weakly than like ones do"
+        },
+        {
+          "id": "b",
+          "label": "The same, because Raoult's law holds for every mixture"
+        },
+        {
+          "id": "c",
+          "label": "Higher, because the extra heat stays in the vapor"
+        },
+        {
+          "id": "d",
+          "label": "Lower, because unlike molecules attract each other more strongly than like ones do"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Heat given out on mixing means that the new attractions are stronger than the old ones. Molecules held more tightly leave the liquid less often."
+    },
+    {
+      "id": "q8-fraction#e7",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The liquid in a flask is 0.30 A and the vapor above it is 0.60 A, the rest being B in each. The mixture is ideal. What is the vapor pressure of pure A divided by that of pure B?",
+      "options": [
+        {
+          "id": "a",
+          "label": "2.0"
+        },
+        {
+          "id": "b",
+          "label": "1.5"
+        },
+        {
+          "id": "c",
+          "label": "3.5"
+        },
+        {
+          "id": "d",
+          "label": "0.57"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$\\frac{0.30P_A}{0.70P_B} = \\frac{0.60}{0.40}$, so $\\frac{P_A}{P_B} = 1.5 \\times \\frac{0.70}{0.30} = 3.5$."
+    },
+    {
+      "id": "q8-fraction#e8",
+      "quest": "q8-fraction",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "The mole fraction of a solute in water is 0.0500. What is its molality?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.0526\\,\\frac{\\text{mol}}{\\text{kg}}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.92\\,\\frac{\\text{mol}}{\\text{kg}}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.78\\,\\frac{\\text{mol}}{\\text{kg}}$"
+        },
+        {
+          "id": "d",
+          "label": "$52.6\\,\\frac{\\text{mol}}{\\text{kg}}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "For 0.0500 mol of solute there is 0.950 mol of water, $0.950 \\times 18.0 = 17.1$ g. $\\frac{0.0500}{0.0171} = 2.92\\,\\frac{\\text{mol}}{\\text{kg}}$."
+    },
+    {
+      "id": "q9-particles#e1",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A $0.100\\,\\frac{\\text{mol}}{\\text{kg}}$ solution of a weak acid $\\ce{HA}$ freezes at $-0.205\\,^\\circ\\text{C}$. About what is $K_a$? ($K_f = 1.86$)",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.0 \\times 10^{-2}$"
+        },
+        {
+          "id": "b",
+          "label": "$1.2 \\times 10^{-3}$"
+        },
+        {
+          "id": "c",
+          "label": "$1.1 \\times 10^{-1}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.2 \\times 10^{-5}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$i = \\frac{0.205}{0.186} = 1.10$, so about 10% has ionized: $[\\ce{H3O+}] = [\\ce{A-}] = 0.0102$ and $[\\ce{HA}] = 0.0898$. $K_a = \\frac{0.0102^2}{0.0898} = 1.2 \\times 10^{-3}$."
+    },
+    {
+      "id": "q9-particles#e2",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Benzoic acid dissolved in benzene lowers its freezing point by only half of what the molality predicts. What does this show?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The molecules are joined in pairs in benzene"
+        },
+        {
+          "id": "b",
+          "label": "The molecules have split into two ions each"
+        },
+        {
+          "id": "c",
+          "label": "Half of the acid has not dissolved because benzene is polar"
+        },
+        {
+          "id": "d",
+          "label": "Benzene has frozen into the acid's crystal"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The fall counts separate particles. Half the expected count means that two molecules move as one, held together by hydrogen bonds."
+    },
+    {
+      "id": "q9-particles#e3",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "What is the osmotic pressure of $0.10\\,\\frac{\\text{mol}}{\\text{L}}$ $\\ce{NaCl}$ at 298 K, if the ions are fully apart? ($R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$)",
+      "options": [
+        {
+          "id": "a",
+          "label": "2.4 atm"
+        },
+        {
+          "id": "b",
+          "label": "0.41 atm"
+        },
+        {
+          "id": "c",
+          "label": "9.8 atm"
+        },
+        {
+          "id": "d",
+          "label": "4.9 atm"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The ions add up to $0.20\\,\\frac{\\text{mol}}{\\text{L}}$, and $0.20 \\times 0.0821 \\times 298 = 4.9$ atm."
+    },
+    {
+      "id": "q9-particles#e4",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A solution of $2.50\\,\\frac{\\text{g}}{\\text{L}}$ of a polymer has an osmotic pressure of 0.250 kPa at 300 K. What is its molar mass? ($R = 8.314$)",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.0 \\times 10^{-4}\\,\\frac{\\text{g}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.5 \\times 10^{3}\\,\\frac{\\text{g}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.5 \\times 10^{4}\\,\\frac{\\text{g}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$6.2 \\times 10^{3}\\,\\frac{\\text{g}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$c = \\frac{0.250}{8.314 \\times 300} = 1.00 \\times 10^{-4}\\,\\frac{\\text{mol}}{\\text{L}}$, and $\\frac{2.50}{1.00 \\times 10^{-4}} = 2.5 \\times 10^{4}\\,\\frac{\\text{g}}{\\text{mol}}$."
+    },
+    {
+      "id": "q9-particles#e5",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A red blood cell is put into pure water. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Water moves out of it, and it shrinks"
+        },
+        {
+          "id": "b",
+          "label": "Water moves into it, and it swells"
+        },
+        {
+          "id": "c",
+          "label": "Salt moves out until both sides match, and its size holds"
+        },
+        {
+          "id": "d",
+          "label": "Nothing, because its membrane stops water"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The cell holds more dissolved particles than the pure water does, so the net movement of water is into the cell."
+    },
+    {
+      "id": "q9-particles#e6",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Seawater is pressed against a membrane harder than its osmotic pressure. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Water crosses from the seawater to the fresh side"
+        },
+        {
+          "id": "b",
+          "label": "Water crosses from the fresh side to the seawater"
+        },
+        {
+          "id": "c",
+          "label": "Salt crosses to the fresh side and water stays"
+        },
+        {
+          "id": "d",
+          "label": "Water stops crossing in both directions"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Osmotic pressure is just enough to stop the net flow into the seawater. Any more turns the flow round, which is how fresh water is made from the sea."
+    },
+    {
+      "id": "q9-particles#e7",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why is osmotic pressure used to find the molar mass of a protein, when a freezing point could be measured too?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Proteins freeze before water does"
+        },
+        {
+          "id": "b",
+          "label": "Proteins have no freezing point constant"
+        },
+        {
+          "id": "c",
+          "label": "A membrane removes the ions that a protein splits into"
+        },
+        {
+          "id": "d",
+          "label": "So few moles dissolve that the freezing point hardly moves, while the pressure is easy to read"
+        }
+      ],
+      "answer": "d",
+      "explanation": "At $10^{-3}\\,\\frac{\\text{mol}}{\\text{L}}$ water freezes about $0.002\\,^\\circ\\text{C}$ lower, but the osmotic pressure is about 2.5 kPa, a column of water 25 cm tall."
+    },
+    {
+      "id": "q9-particles#e8",
+      "quest": "q9-particles",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A solution boils at $100.256\\,^\\circ\\text{C}$. At what temperature does it freeze? ($K_b = 0.512$ and $K_f = 1.86$)",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-0.256\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "b",
+          "label": "$-1.86\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "c",
+          "label": "$-0.930\\,^\\circ\\text{C}$"
+        },
+        {
+          "id": "d",
+          "label": "$-0.0705\\,^\\circ\\text{C}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The particles come to $\\frac{0.256}{0.512} = 0.500\\,\\frac{\\text{mol}}{\\text{kg}}$, whatever they are. The fall is $1.86 \\times 0.500 = 0.930\\,^\\circ\\text{C}$."
     }
   ],
   "bench": {
@@ -2307,6 +2739,214 @@
           }
         ],
         "finish": "Always compare the moles you have with the moles the vapor could hold. The smaller number decides which rule sets the pressure."
+      }
+    },
+    "q8-fraction": {
+      "problems": [
+        {
+          "id": "q8-fraction#b1",
+          "quest": "q8-fraction",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A mixture holds 46.0 g of $\\ce{C2H5OH}$ (46.0 g/mol) and 54.0 g of $\\ce{H2O}$ (18.0 g/mol). What is the mole fraction of ethanol?",
+          "options": [
+            {
+              "id": "a",
+              "label": "0.460"
+            },
+            {
+              "id": "b",
+              "label": "0.333"
+            },
+            {
+              "id": "c",
+              "label": "0.250"
+            },
+            {
+              "id": "d",
+              "label": "0.750"
+            }
+          ],
+          "answer": "c",
+          "explanation": "There is 1.00 mol of ethanol and 3.00 mol of water, so ethanol is $\\frac{1.00}{4.00} = 0.250$ of the molecules."
+        },
+        {
+          "id": "q8-fraction#b2",
+          "quest": "q8-fraction",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "What is the molality of a solution that is 10.0% $\\ce{NaOH}$ by mass (40.0 g/mol)?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$2.50\\,\\frac{\\text{mol}}{\\text{kg}}$"
+            },
+            {
+              "id": "b",
+              "label": "$2.78\\,\\frac{\\text{mol}}{\\text{kg}}$"
+            },
+            {
+              "id": "c",
+              "label": "$0.250\\,\\frac{\\text{mol}}{\\text{kg}}$"
+            },
+            {
+              "id": "d",
+              "label": "$0.278\\,\\frac{\\text{mol}}{\\text{kg}}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "In 100 g of solution there are 10.0 g, or 0.250 mol, of $\\ce{NaOH}$ and 90.0 g of water. $\\frac{0.250}{0.0900} = 2.78\\,\\frac{\\text{mol}}{\\text{kg}}$."
+        }
+      ],
+      "worked": {
+        "id": "q8-fraction#w",
+        "quest": "q8-fraction",
+        "beyondAp": true,
+        "title": "One bottle, three labels",
+        "setup": "A coolant is 30.0% $\\ce{C2H6O2}$ (62.07 g/mol) by mass in water, with a density of $1.04\\,\\frac{\\text{g}}{\\text{mL}}$. Find its molality, its molarity and the mole fraction of $\\ce{C2H6O2}$. Start from 1000 g of coolant.",
+        "steps": [
+          {
+            "say": "How many moles of $\\ce{C2H6O2}$ are in 1000 g of coolant?",
+            "kind": "number",
+            "answer": 4.83,
+            "unit": "mol",
+            "calc": "300/62.07",
+            "hint": "Thirty percent of the mass is the solute.",
+            "explain": "$\\frac{300}{62.07} = 4.83$ mol."
+          },
+          {
+            "say": "What is the molality?",
+            "kind": "number",
+            "answer": 6.9,
+            "unit": "mol/kg",
+            "calc": "300/62.07/0.700",
+            "hint": "The other 700 g is water.",
+            "explain": "$\\frac{4.83}{0.700} = 6.90\\,\\frac{\\text{mol}}{\\text{kg}}$."
+          },
+          {
+            "say": "What is the molarity?",
+            "kind": "number",
+            "answer": 5.03,
+            "unit": "mol/L",
+            "calc": "300/62.07/(1000/1.04/1000)",
+            "hint": "Turn 1000 g of coolant into a volume with its density.",
+            "explain": "1000 g takes up $\\frac{1000}{1.04} = 962$ mL, so $\\frac{4.83}{0.962} = 5.03\\,\\frac{\\text{mol}}{\\text{L}}$."
+          },
+          {
+            "say": "What is the mole fraction of $\\ce{C2H6O2}$?",
+            "kind": "number",
+            "answer": 0.111,
+            "unit": "",
+            "calc": "(300/62.07)/(300/62.07 + 700/18.02)",
+            "hint": "Find the moles of water in the 700 g too.",
+            "explain": "There are $\\frac{700}{18.02} = 38.8$ mol of water, so $\\frac{4.83}{4.83 + 38.8} = 0.111$."
+          }
+        ],
+        "finish": "The three numbers differ because each divides the same 4.83 mol by a different whole: the water, the solution's volume, or all the particles."
+      }
+    },
+    "q9-particles": {
+      "problems": [
+        {
+          "id": "q9-particles#b1",
+          "quest": "q9-particles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Four water solutions are each $0.10\\,\\frac{\\text{mol}}{\\text{kg}}$. Which has the lowest freezing point?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{NaCl}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{MgSO4}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{C12H22O11}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Na2SO4}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$\\ce{Na2SO4}$ gives three ions from each unit, the two other salts give two, and sugar stays whole."
+        },
+        {
+          "id": "q9-particles#b2",
+          "quest": "q9-particles",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "4.00 g of a compound that stays whole in water lowers the freezing point of 50.0 g of water by $0.93\\,^\\circ\\text{C}$. What is its molar mass? ($K_f = 1.86$)",
+          "options": [
+            {
+              "id": "a",
+              "label": "$80\\,\\frac{\\text{g}}{\\text{mol}}$"
+            },
+            {
+              "id": "b",
+              "label": "$8.0\\,\\frac{\\text{g}}{\\text{mol}}$"
+            },
+            {
+              "id": "c",
+              "label": "$160\\,\\frac{\\text{g}}{\\text{mol}}$"
+            },
+            {
+              "id": "d",
+              "label": "$320\\,\\frac{\\text{g}}{\\text{mol}}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The molality is $\\frac{0.93}{1.86} = 0.50$, so there is $0.50 \\times 0.0500 = 0.025$ mol. $\\frac{4.00}{0.025} = 160\\,\\frac{\\text{g}}{\\text{mol}}$."
+        }
+      ],
+      "worked": {
+        "id": "q9-particles#w",
+        "quest": "q9-particles",
+        "beyondAp": true,
+        "title": "A formula from a freezing point",
+        "setup": "1.28 g of a compound of carbon and hydrogen is dissolved in 25.0 g of benzene, which then freezes $2.05\\,^\\circ\\text{C}$ lower than pure benzene. For benzene $K_f = 5.12$. The compound's empirical formula is $\\ce{C5H4}$ (64.1 g/mol). Find its molecular formula.",
+        "steps": [
+          {
+            "say": "What is the molality of the solution?",
+            "kind": "number",
+            "answer": 0.4,
+            "unit": "mol/kg",
+            "calc": "2.05/5.12",
+            "hint": "Divide the fall by the constant for benzene.",
+            "explain": "$\\frac{2.05}{5.12} = 0.400\\,\\frac{\\text{mol}}{\\text{kg}}$."
+          },
+          {
+            "say": "How many moles of the compound are there?",
+            "kind": "number",
+            "answer": 0.01,
+            "unit": "mol",
+            "calc": "2.05/5.12*0.0250",
+            "hint": "Molality is for each kilogram of benzene.",
+            "explain": "$0.400 \\times 0.0250 = 0.0100$ mol."
+          },
+          {
+            "say": "What is its molar mass?",
+            "kind": "number",
+            "answer": 128,
+            "unit": "g/mol",
+            "calc": "1.28/(2.05/5.12*0.0250)",
+            "hint": "Divide the mass by the moles.",
+            "explain": "$\\frac{1.28}{0.0100} = 128\\,\\frac{\\text{g}}{\\text{mol}}$."
+          },
+          {
+            "say": "How many $\\ce{C5H4}$ units are in one molecule?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "",
+            "calc": "128/64.1",
+            "hint": "Compare the molar mass with that of the empirical formula.",
+            "explain": "$\\frac{128}{64.1} = 2$, so the molecule is $\\ce{C10H8}$."
+          }
+        ],
+        "finish": "The compound is $\\ce{C10H8}$. The freezing point counted its molecules, and that is the one thing an empirical formula leaves out."
       }
     }
   }

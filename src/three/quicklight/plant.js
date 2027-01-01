@@ -245,7 +245,9 @@ function buildWalkLamps(w) {
  * the walk, a room, a heap, a structure or another unit is skipped. What stands in one 40 m square is one structure, so what is out of view is not drawn.
  */
 function buildUnits(w) {
-  const plan = w.plan, ctx = w.ctx, R = rng(0x9a11), keep = [...keepOuts(plan), ...w.rackPlots], placed = [], squares = new Map(), counts = {};
+  const plan = w.plan, ctx = w.ctx, keep = [...keepOuts(plan), ...w.rackPlots], placed = [], squares = new Map(), counts = {};
+  // Each plot draws its own lots, so a room set down in one block leaves the others as they stood.
+  const lots = (x, z, n) => rng((1 ^ Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663) ^ n) >>> 0); let R;
   const fits = r => !hit(keep, r, 0) && !hit(placed, r, 0.6) && inPlant(r.minX, r.minZ) && inPlant(r.maxX, r.maxZ) && inPlant(r.minX, r.maxZ) && inPlant(r.maxX, r.minZ);
   const flatUnder = r => { const ys = [[r.minX, r.minZ], [r.maxX, r.minZ], [r.minX, r.maxZ], [r.maxX, r.maxZ], [(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2]].map(([x, z]) => land(x, z)); return Math.max(...ys) - Math.min(...ys) < 0.05 ? ys[4] : null; };
   /** Try to stand a unit with its middle at (x, z); true when it stood. It looks toward the walk, so its valves and gauges are on that side. */
@@ -277,6 +279,7 @@ function buildUnits(w) {
   cells.sort((a, b) => a[2] - b[2] || a[0] - b[0] || a[1] - b[1]);
   for (const [x, z] of cells) {
     const order = [0, 1, 2, 3, 4, 5].sort((a, b) => ((a * 7 + Math.floor(x * 13 + z * 7)) % 6) - ((b * 7 + Math.floor(x * 13 + z * 7)) % 6));
+    R = lots(x, z, 1);
     for (const i of order) {
       const s = R(), ax = R() > 0.5;
       // Nudge a little off the lattice so the rows do not line up like a parade.
@@ -294,7 +297,7 @@ function buildUnits(w) {
         const [a0, a1] = alongX ? [q.minX, q.maxX] : [q.minZ, q.maxZ];
         const s = alongX ? (side < 0 ? q.minZ - back : q.maxZ + back) : (side < 0 ? q.minX - back : q.maxX + back);
         for (let a = a0 + 1.5; a < a1 - 1.5; a += 1.5) {
-          const [x, z] = alongX ? [a, s] : [s, a];
+          const [x, z] = alongX ? [a, s] : [s, a]; R = lots(x, z, 2);
           for (const i of [6, 7, 3, 4, 5, 8]) if (tryUnit(x, z, UNITS[i], R(), i === 7 ? false : alongX)) break;
         }
       }
@@ -302,6 +305,7 @@ function buildUnits(w) {
   }
   // And whatever room is left between units anywhere in the plant: the small units on a 3 m lattice.
   for (let x = B.minX + 2; x < B.maxX - 2; x += 3) for (let z = B.minZ + 2; z < B.maxZ - 2; z += 3) {
+    R = lots(x, z, 3);
     for (const i of [6, 7, 8]) if (tryUnit(x, z, UNITS[i], R(), R() > 0.5)) break;
   }
   const groups = [];

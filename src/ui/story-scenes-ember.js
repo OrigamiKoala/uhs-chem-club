@@ -13,6 +13,7 @@ import { SPECIFIC_HEAT_WATER, hessStackEnthalpy, crossingTemperature, gibbsFreeE
 import { mulberry32 } from '../learn/engine/plates.js';
 import { EMBER_MECHANISMS } from './story-scenes-ember-mech.js';
 import { C as KIT, disc, line, legacyText as text, ground } from './story-kit.js';
+import { EMBER_PAST_AP_2 } from './story-scenes-past-ap-2.js';
 const C = { ...KIT, cold: '#6f8fb0', warm: '#c0652b' };
 
 
@@ -160,6 +161,7 @@ function sealCrossing(ctx, w, h, t) {
 }
 
 export const EMBER_SCENES = {
+  ...EMBER_PAST_AP_2,
   'frost-manifold': frostManifold,
   'two-routes': twoRoutes,
   'seal-crossing': sealCrossing,

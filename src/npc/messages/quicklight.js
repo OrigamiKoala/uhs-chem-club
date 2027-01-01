@@ -131,6 +131,22 @@ export const MESSAGES = [
     signoff: 'Bastian'
   },
   {
+    id: 'unit11/q8-steady',
+    questKey: 'unit11/q8-steady',
+    worldId: 'unit11',
+    worldName: 'Quicklight',
+    questTitle: 'A Steady Middle',
+    fromId: 'quicklight-control',
+    fromName: 'Mirela Pask',
+    fromRole: 'Control operator',
+    subject: 'I can read that alarm now',
+    body: [
+      'I used to stare at that needle all night waiting for it to move. Now I know a steady reading means something is still going on in there, and I sent Lio to find the leak.',
+      'He found it in an hour. They’ve put me back on nights, and I asked for them.'
+    ],
+    signoff: 'Mirela'
+  },
+  {
     id: 'unit11/boss-flare',
     questKey: 'unit11/boss-flare',
     worldId: 'unit11',

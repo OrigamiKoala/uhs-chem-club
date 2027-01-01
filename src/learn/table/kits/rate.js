@@ -16,8 +16,9 @@ import './rate-collide.js';
 import './rate-mb.js';
 import './rate-profile.js';
 import './rate-steps.js';
-// The two optional olympiad benches (q7-orders, q9-paths).
+// The three optional olympiad benches (q7-orders, q8-steady, q9-paths).
 import './rate-orders.js';
+import './rate-steady.js';
 import './rate-paths.js';
 // Glass for the vessel and the lead clip (the 3D reaction kit): after the fixtures above, before `installRateDresses`.
 import './rate-vessels.js';
@@ -108,3 +109,4 @@ export { kprofileFixture } from './rate-profile.js';
 export { stepsFixture, stepScene } from './rate-steps.js';
 export { kinplotFixture, clockFixture, phbenchFixture } from './rate-orders.js';
 export { raceFixture, twohillsFixture, chainFixture, meetingFixture, bondwellFixture } from './rate-paths.js';
+export { levelFixture, stepsRunFixture, tanksFixture, limitFixture, balanceFixture, enzymeFixture } from './rate-steady.js';

@@ -148,7 +148,7 @@ export const CREW = Object.freeze([
   {
     id: 'quicklight-control', name: 'Mirela Pask', role: 'Control operator', model: 'lab-f153',
     bio: 'Stayed locked in the control room watching every needle slam red at once.',
-    helpsWith: ['q1-watch'],
+    helpsWith: ['q1-watch', 'q8-steady'],
     schedule: [
       { post: 'law-4', act: 'idleShift', for: [20, 30] },
       { post: 'law-18', act: 'look', for: [15, 25] },
@@ -163,6 +163,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q1-watch': [
           ['Timing those two burns matched my logs minute for minute. The main office dropped my review right away.']
+        ],
+        'q8-steady': [
+          ['A steady needle isn’t a quiet one. I’ve got that written over the desk.']
         ]
       }
     },

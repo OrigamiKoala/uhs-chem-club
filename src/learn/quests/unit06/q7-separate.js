@@ -490,11 +490,11 @@ export const STAGES = [
       title: 'A Salted Flask',
       briefing: {
         speaker: SPEAKER,
-        body: 'Dissolved particles take up space among water molecules and lower water\'s vapor pressure at every temperature, so the solution must be heated above $100\\,^\\circ\\text{C}$ to boil. That rise depends only on total dissolved particles.',
+        body: 'With particles dissolved in it, water is a smaller fraction of the liquid, so its vapor pressure is lower at every temperature and the solution must be heated above $100\\,^\\circ\\text{C}$ to boil. That rise depends only on total dissolved particles.',
         parts: [
           {
             title: 'When the Solute Stays Behind',
-            body: 'Stage 7 separated liquids that all boil off. When a dissolved solute does not boil off, its particles mix evenly through the liquid and lower water\'s vapor pressure at every temperature, so water must be heated above $100\\,^\\circ\\text{C}$ to match outside air pressure ($101\\text{ kPa}$) and boil.'
+            body: 'Stage 7 separated liquids that all boil off. When a dissolved solute does not boil off, water becomes a smaller fraction of the particles in the liquid. Fewer water molecules leave the surface each second, which lowers water\'s vapor pressure at every temperature, so water must be heated above $100\\,^\\circ\\text{C}$ to match outside air pressure ($101\\text{ kPa}$) and boil.'
           },
           {
             title: 'Boiling Point Elevation',

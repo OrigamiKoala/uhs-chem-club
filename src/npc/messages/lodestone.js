@@ -99,6 +99,38 @@ export const MESSAGES = [
     signoff: 'Teodor Valk'
   },
   {
+    id: 'unit12/q7-isomers',
+    questKey: 'unit12/q7-isomers',
+    worldId: 'unit12',
+    worldName: 'Lodestone',
+    questTitle: 'Isomers of Complexes',
+    fromId: 'lodestone-tally',
+    fromName: 'Remy Osei',
+    fromRole: 'Shipping clerk',
+    subject: 'The two drums',
+    body: [
+      'I’ve made new labels for both, with the brackets on. Nobody ever told me the brackets meant anything.',
+      'I signed for those drums as a matching pair, and the buyer was ready to send them back. They’re keeping them now, and I’m keeping my job.'
+    ],
+    signoff: 'Remy'
+  },
+  {
+    id: 'unit12/q8-field',
+    questKey: 'unit12/q8-field',
+    worldId: 'unit12',
+    worldName: 'Lodestone',
+    questTitle: 'Reading the Field',
+    fromId: 'lodestone-assay',
+    fromName: 'Saskia Imre',
+    fromRole: 'Ore tester',
+    subject: 'The heavy load',
+    body: [
+      'It’s hafnium, about a tenth of the load by count. I’ve sent it to a yard that can pull the two apart. It takes them hundreds of passes.',
+      'I ran that test nine times because I thought it was me. I’m glad I weighed it.'
+    ],
+    signoff: 'Saskia'
+  },
+  {
     id: 'unit12/boss-coil',
     questKey: 'unit12/boss-coil',
     worldId: 'unit12',

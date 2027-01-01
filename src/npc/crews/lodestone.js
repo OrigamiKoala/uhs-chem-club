@@ -94,7 +94,7 @@ export const CREW = Object.freeze([
   {
     id: 'lodestone-tally', name: 'Remy Osei', role: 'Shipping clerk', model: 'town-m007',
     bio: 'Faces ruin over dozens of missing drums stamped with his signature.',
-    helpsWith: ['q2-charges'],
+    helpsWith: ['q2-charges', 'q7-isomers'],
     schedule: [
       { post: 'spin-1', act: 'idle', for: [20, 30] },
       { post: 'spin-16', act: 'idleShift', for: [15, 25] },
@@ -109,6 +109,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q2-charges': [
           ['Your test proved one metal can turn up with different charges, matching my tags and taking that debt off my back.']
+        ],
+        'q7-isomers': [
+          ['I put the brackets on every label now. Two buyers have asked me what they mean, and I could tell them.']
         ]
       }
     },
@@ -148,7 +151,7 @@ export const CREW = Object.freeze([
   {
     id: 'lodestone-assay', name: 'Saskia Imre', role: 'Ore tester', model: 'lab-f152',
     bio: 'Rinses flasks three times against red dust while sorting burned-off labels.',
-    helpsWith: ['q1-dblock'],
+    helpsWith: ['q1-dblock', 'q8-field'],
     schedule: [
       { post: 'dblock-3', act: 'idleShift', for: [20, 30] },
       { post: 'dblock-18', act: 'look', for: [15, 25] },
@@ -163,6 +166,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q1-dblock': [
           ['Your tests sorted out the burned drums and got our yard shipping again.']
+        ],
+        'q8-field': [
+          ['The reactor yard took the cleaned metal and sent the hafnium back in a coffee tin. It’s on my shelf, and it weighs a ton.']
         ]
       }
     },

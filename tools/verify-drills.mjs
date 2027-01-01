@@ -181,7 +181,7 @@ const all = await D.loadPool('all');
 /* ---- the olympiad benches (docs/plans/usnco-coverage-and-quest-plan.md; add each here as it is built): 8 to 10 questions each, both tags on every one, and none of them in an AP student's pool until the bench is done ---- */
 {
   const { allQuests } = await import('../src/learn/curriculum.js');
-  const OLYMPIAD = ['q10-closed', 'q9-slope', 'q7-orders', 'q9-paths'];
+  const OLYMPIAD = ['q8-field', 'q7-isomers', 'q8-compete', 'q7-agents', 'q9-lattice', 'q8-work', 'q9-particles', 'q8-fraction', 'q8-steady', 'q10-closed', 'q9-slope', 'q7-orders', 'q9-paths'];
   const past = allQuests().filter(q => OLYMPIAD.includes(q.id));
   for (const q of past) if (!q.optional || !q.beyondAp) fail(`${q.id}: an olympiad bench must be optional and beyondAp in its chart entry`);
   let n = 0; let wrong = 0;

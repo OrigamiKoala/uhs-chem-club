@@ -67,5 +67,21 @@ export const INTROS = {
       'I filled that at supper. The one inside by the stove is melting right now, and this one’s solid.',
       'My granddaughter Tessa sleeps in three sweaters. I keep telling everybody it’ll be all right, and I don’t know that.'
     ]
+  },
+  'q8-work': {
+    who: 'ember-pumps', when: 'This morning',
+    event: { kind: 'frost', what: 'tank' },
+    tell: [
+      'It’s forty degrees in here. The relief valve went, the piston shot out, and my hand stuck to ice on the cylinder.',
+      'That’s the only pump on the east well. If the ice cracks it, half the town has no water by tonight.'
+    ]
+  },
+  'q9-lattice': {
+    who: 'ember-geologist', when: 'An hour ago',
+    event: { kind: 'dust', from: 'cask', color: 0xe8edf0 },
+    tell: [
+      'It looks like table salt. Then it hit the wet part of the floor, and the water started steaming around my boots.',
+      'There are six more casks of it under the water pipe. I need to know what it’ll do before that pipe drips.'
+    ]
   }
 };

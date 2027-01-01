@@ -166,6 +166,28 @@ export const QUEST_STORY = {
     ],
     pin: 'The magnet pulls only drums whose metal ion has unpaired d electrons.'
   },
+  'unit12/q7-isomers': {
+    scene: 'two-drums-one-label',
+    role: 'Station Fix',
+    mystery: "Two drums carry the same formula, atom for atom. Why is one salt violet and the other red?",
+    beats: [
+      { to: 0.3, say: "A complex has a metal with ligands bonded to it, and other ions outside that only balance the charge." },
+      { to: 0.62, say: "In the violet salt bromide is bonded to cobalt and sulfate is loose. In the red salt they have traded places." },
+      { to: 0.95, say: "The atoms are the same and the bonds are not, so the light they absorb is different. The label should say what is inside the bracket." }
+    ],
+    pin: "Bromide and sulfate traded places around the cobalt: same formula, new color."
+  },
+  'unit12/q8-field': {
+    scene: 'the-heavy-twin',
+    role: 'Station Fix',
+    mystery: "A load of zirconium passed every chemical test, yet it weighed far more than it should. What was hiding in it?",
+    beats: [
+      { to: 0.3, say: "Hafnium sits right below zirconium. It has the same charge and nearly the same size, so it goes wherever zirconium goes." },
+      { to: 0.62, say: "It should be larger, with one more shell. But fourteen elements come just before it, and each one adds a proton that its electrons shield poorly." },
+      { to: 0.95, say: "Those fourteen small steps shrink hafnium to zirconium's size. An atom weighs twice as much, and only the scale could tell." }
+    ],
+    pin: "The load held hafnium: the same size as zirconium, at twice the mass."
+  },
   'unit12/boss-coil': {
     scene: 'lode-coil',
     role: 'Boss Payoff',
@@ -267,6 +289,17 @@ export const QUEST_STORY = {
     ],
     pin: "Same load, different tank: the temperature picked which product collected."
   },
+  'unit11/q8-steady': {
+    scene: 'level-in-the-middle',
+    role: 'Station Fix',
+    mystery: "The ozone alarm jumped, then sat at one reading all night with the leak still running. Why did it stop climbing?",
+    beats: [
+      { to: 0.32, say: "An intermediate climbs only until it is used as fast as it is made. After that its level holds still." },
+      { to: 0.64, say: "Set the rate of making equal to the rate of using, and the level comes out. The rate law of the whole reaction follows from it." },
+      { to: 0.95, say: "An enzyme has a top speed for the same kind of reason. Once every active site is full, more substrate just waits." }
+    ],
+    pin: "The reading held because the gas was being used up as fast as it leaked in."
+  },
   'unit11/boss-flare': {
     scene: 'rate-flare',
     role: 'Boss Payoff',
@@ -356,6 +389,28 @@ export const QUEST_STORY = {
     pin: 'Magnesium paired with silver gives the highest voltage (3.17 V) for Brinewire\'s grid.'
   },
   /* ---- Brinewire: the Clamp's five cells, read the way every cell on the road was ---- */
+  'unit10/q7-agents': {
+    scene: 'purple-to-mud',
+    role: 'Station Fix',
+    mystery: "Purple permanganate went into a pool of plating waste, and by morning the pool was brown mud. Where did the purple go?",
+    beats: [
+      { to: 0.3, say: "Permanganate takes electrons from the waste and destroys it. What it turns into depends on the water it is in." },
+      { to: 0.62, say: "In acid it would have taken five electrons and ended nearly colorless. This pool was neutral, so it stopped at three and left a brown solid." },
+      { to: 0.95, say: "The brown mud is manganese dioxide. The purple did its work, and each ion did three fifths of what it could have done in acid." }
+    ],
+    pin: "In neutral water permanganate stops at manganese dioxide, which is the brown mud."
+  },
+  'unit10/q8-compete': {
+    scene: 'two-crates-of-light',
+    role: 'Station Fix',
+    mystery: "Two crates of flashlights went out, both running on zinc. Why had one crate faded by midnight?",
+    beats: [
+      { to: 0.3, say: "Each battery has zinc on one side and manganese dioxide on the other. They start at the same voltage." },
+      { to: 0.62, say: "In the dry cells, zinc ions and ammonia built up in the paste as they ran. That raised $Q$, and the voltage slid down." },
+      { to: 0.95, say: "In the alkaline cells nothing dissolved is left over. $Q$ stays the same, so the light stays bright until the zinc is gone." }
+    ],
+    pin: "Dissolved products pulled the dry cells' voltage down. The alkaline cells make only solids."
+  },
   'unit10/boss-clamp': {
     scene: 'clamp-open',
     role: 'Boss Payoff',
@@ -1098,6 +1153,28 @@ export const QUEST_STORY = {
     ],
     pin: 'Limestone decomposes above 1,113 K, where $T\\Delta S$ overtakes $\\Delta H$.'
   },
+  'unit05/q8-work': {
+    scene: 'frost-on-the-cylinder',
+    role: 'Station Fix',
+    mystery: "A pump cylinder grew frost in a hot room, and nothing cold had touched it. What cooled it?",
+    beats: [
+      { to: 0.3, say: "High-pressure gas got into the cylinder and drove the piston out. It happened too fast for heat to get in through the wall." },
+      { to: 0.62, say: "The gas had to pay for that push with its own energy. Its particles left the moving piston slower than they met it." },
+      { to: 0.95, say: "Slower particles mean a colder gas, cold enough to freeze the damp air on the metal." }
+    ],
+    pin: "The gas pushed the piston with its own energy, and froze the cylinder."
+  },
+  'unit05/q9-lattice': {
+    scene: 'steam-off-the-floor',
+    role: 'Station Fix',
+    mystery: "A cask of white salt split on a wet floor and the puddle steamed. Why does table salt not do that?",
+    beats: [
+      { to: 0.3, say: "Dissolving takes two steps. The crystal is pulled apart into ions, which costs energy, and water gathers round the ions, which gives energy out." },
+      { to: 0.62, say: "For table salt the two are nearly equal, so the water hardly changes. This salt had smaller ions, and water gave out much more round them." },
+      { to: 0.95, say: "The difference went into the puddle as heat, enough to make it steam." }
+    ],
+    pin: "Water gave out more energy round the ions than the crystal took to come apart."
+  },
   'unit05/boss-crucible': {
     scene: 'crucible-open',
     role: 'Boss Payoff',
@@ -1335,6 +1412,28 @@ export const QUEST_STORY = {
       { to: 0.95, say: "Vapor pressures at a few temperatures make a straight line when ln P is plotted against 1/T, and its slope gives the heat of vaporization." }
     ],
     pin: "Liquid in a closed can keeps making vapor as it warms: that split the seam."
+  },
+  'unit06/q8-fraction': {
+    scene: 'light-over-heavy',
+    role: 'Station Fix',
+    mystery: "A drum marked as heavy stove fuel caught fire at the lid, as light fuel does. What was burning?",
+    beats: [
+      { to: 0.3, say: "The drum was mostly heavy fuel, with a little light fuel poured in. Each of them gives off vapor in proportion to its mole fraction in the liquid." },
+      { to: 0.62, say: "The light one evaporates more easily, so the vapor under the lid held far more of it than the liquid did." },
+      { to: 0.95, say: "That is how the two can be parted again. Boil the mixture, condense the vapor, and boil it again: each time it comes off richer in the light fuel." }
+    ],
+    pin: "The drum held mostly heavy fuel, but the vapor above it was mostly light."
+  },
+  'unit06/q9-particles': {
+    scene: 'two-cold-barrels',
+    role: 'Station Fix',
+    mystery: "Two barrels stood outside all night with equal moles dissolved in each. Why did only one of them freeze?",
+    beats: [
+      { to: 0.3, say: "Dissolved particles lower the freezing point of water, and it makes no difference what the particles are. Only their number counts." },
+      { to: 0.62, say: "The sugar in one barrel stayed in whole molecules. The road salt in the other came apart into three ions from each unit." },
+      { to: 0.95, say: "So the salt barrel held three times as many particles, and it needed a much colder night to freeze." }
+    ],
+    pin: "The salt barrel held three particles for every one in the sugar barrel."
   },
   'unit06/boss-undertow': {
     scene: 'undertow-finale',

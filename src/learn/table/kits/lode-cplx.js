@@ -520,4 +520,4 @@ function runMatch(state, fid) {
 
 registerFixture('match', { paint: paintMatch, run: runMatch, live: () => true });
 
-export { project as projectDir };
+export { project as projectDir, shadedBall, drawMetal, bondLine, TET_DIRS };

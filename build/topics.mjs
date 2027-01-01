@@ -54,7 +54,7 @@ export const TOPICS = {
     questions: [
       'q1-flow#4', 'q1-flow#b1', 'q2-calorimetry#2', 'q2-calorimetry#0', 'q3-enthalpy#2', 'q3-enthalpy#1',
       'q4-bonds#1', 'q4-bonds#2', 'q5-hess#2', 'q5-hess#3', 'q6-entropy#b2', 'q6-entropy#2',
-      'q7-gibbs#8', 'q7-gibbs#4'
+      'q7-gibbs#8', 'q7-gibbs#4', 'q8-work#b1', 'q9-lattice#b1'
     ]
   },
   unit06: {
@@ -65,7 +65,7 @@ export const TOPICS = {
       'q1-states#b2', 'q1-states#0', 'q2-grip#e1', 'q2-grip#0', 'q3-boil#0', 'q3-boil#b1',
       'q4-solids#b1', 'q4-solids#e1', 'q5-crossing#b2', 'q5-crossing#b1', 'q6-solution#b2', 'q6-solution#0',
       'q11-measure#b1', 'q11-measure#b2',
-      'q7-separate#2', 'q7-separate#b1', 'q10-closed#b1'
+      'q7-separate#2', 'q7-separate#b1', 'q10-closed#b1', 'q8-fraction#b1', 'q9-particles#b1'
     ]
   },
   unit07: {
@@ -104,7 +104,7 @@ export const TOPICS = {
     description: "Oxidation and reduction, galvanic cells, cell potential, the Nernst equation and electrolysis: definitions and practice problems with explained answers.",
     questions: [
       'q1-halves#b1', 'q1-halves#e1', 'q2-activity#b2', 'q2-activity#e1', 'q3-galvanic#b2', 'q3-galvanic#b1',
-      'q4-potential#e2', 'q4-potential#e1', 'q5-load#e1', 'q5-load#b1', 'q6-electrolysis#e1', 'q6-electrolysis#b2'
+      'q4-potential#e2', 'q4-potential#e1', 'q5-load#e1', 'q5-load#b1', 'q6-electrolysis#e1', 'q6-electrolysis#b2', 'q7-agents#b1', 'q8-compete#b1'
     ]
   },
   unit11: {
@@ -113,7 +113,7 @@ export const TOPICS = {
     description: "Reaction rates, rate laws, half-life, activation energy, mechanisms and catalysts: definitions and practice problems with explained answers.",
     questions: [
       'q1-watch#e1', 'q1-watch#b1', 'q2-law#e1', 'q2-law#b2', 'q3-time#b1', 'q3-time#b2',
-      'q4-collide#b2', 'q4-collide#e1', 'q5-steps#b2', 'q5-steps#e1', 'q6-shortcut#b2', 'q6-shortcut#b1', 'q7-orders#b1', 'q9-paths#b1'
+      'q4-collide#b2', 'q4-collide#e1', 'q5-steps#b2', 'q5-steps#e1', 'q6-shortcut#b2', 'q6-shortcut#b1', 'q7-orders#b1', 'q8-steady#b1', 'q9-paths#b1'
     ]
   },
   unit12: {
@@ -122,7 +122,7 @@ export const TOPICS = {
     description: "The d-block, oxidation states, complex ions, isomers, color and magnetism: definitions and practice problems with explained answers.",
     questions: [
       'q1-dblock#b1', 'q1-dblock#b2', 'q2-charges#b1', 'q3-complex#b1', 'q4-shapes#b2', 'q4-shapes#b1',
-      'q5-colour#b1', 'q5-colour#b2', 'q6-spin#b1', 'q6-spin#b2'
+      'q5-colour#b1', 'q5-colour#b2', 'q6-spin#b1', 'q6-spin#b2', 'q7-isomers#b1', 'q8-field#b1'
     ]
   },
   unit13: {

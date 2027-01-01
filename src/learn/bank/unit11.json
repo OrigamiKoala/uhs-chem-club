@@ -632,6 +632,222 @@
       ],
       "answer": "d",
       "explanation": "The slope is $-k$, which does not depend on how much A there is. Doubling $[\\ce{A}]_0$ only raises the start by $\\ln 2$."
+    },
+    {
+      "id": "q8-steady#e1",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A steady-state law is $\\text{rate} = \\frac{k_1k_2[\\ce{A}][\\ce{B}]}{k_{-1} + k_2[\\ce{B}]}$. What does it become when $[\\ce{B}]$ is very large?",
+      "options": [
+        {
+          "id": "a",
+          "label": "First order in both $\\ce{A}$ and $\\ce{B}$"
+        },
+        {
+          "id": "b",
+          "label": "Zero order in $\\ce{A}$ and first order in $\\ce{B}$"
+        },
+        {
+          "id": "c",
+          "label": "First order in $\\ce{A}$ and zero order in $\\ce{B}$"
+        },
+        {
+          "id": "d",
+          "label": "First order in $\\ce{A}$ and order $-1$ in $\\ce{B}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "With $k_2[\\ce{B}]$ much larger than $k_{-1}$, the bottom is $k_2[\\ce{B}]$, which cancels with the top and leaves $k_1[\\ce{A}]$."
+    },
+    {
+      "id": "q8-steady#e2",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For which mechanism is it safe to treat the first step as an equilibrium?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{A <=> I}$, then $\\ce{I -> P}$, with $k_2$ much larger than $k_{-1}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{A <=> I}$, then $\\ce{I -> P}$, with $k_{-1}$ much larger than $k_2$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{A <=> I}$, then $\\ce{I -> P}$, with $k_1$ equal to $k_2$"
+        },
+        {
+          "id": "d",
+          "label": "Any mechanism with an intermediate"
+        }
+      ],
+      "answer": "b",
+      "explanation": "If $\\ce{I}$ goes back far more often than it goes on, the small leak to $\\ce{P}$ hardly disturbs the balance of the first step."
+    },
+    {
+      "id": "q8-steady#e3",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{2NO2 + O3 <=> N2O5 + O2}$ runs forward at $k_f[\\ce{NO2}][\\ce{O3}]$. What is the rate law backward?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$k_r\\frac{[\\ce{N2O5}][\\ce{O2}]}{[\\ce{NO2}]}$"
+        },
+        {
+          "id": "b",
+          "label": "$k_r[\\ce{N2O5}][\\ce{O2}]$"
+        },
+        {
+          "id": "c",
+          "label": "$k_r[\\ce{N2O5}]$"
+        },
+        {
+          "id": "d",
+          "label": "$k_r\\frac{[\\ce{N2O5}][\\ce{O2}]}{[\\ce{NO2}]^2}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The forward law over the backward law must give $K = \\frac{[\\ce{N2O5}][\\ce{O2}]}{[\\ce{NO2}]^2[\\ce{O3}]}$ at equilibrium. That needs $[\\ce{N2O5}][\\ce{O2}]$ on top and one $[\\ce{NO2}]$ below."
+    },
+    {
+      "id": "q8-steady#e4",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A one-step reversible reaction has $K = 40$ and $k_f = 0.20\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$, with one product particle for two of reactant. What is $k_r$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$8.0\\,\\frac{1}{\\text{s}}$"
+        },
+        {
+          "id": "b",
+          "label": "$200\\,\\frac{1}{\\text{s}}$"
+        },
+        {
+          "id": "c",
+          "label": "$2.0 \\times 10^{-1}\\,\\frac{1}{\\text{s}}$"
+        },
+        {
+          "id": "d",
+          "label": "$5.0 \\times 10^{-3}\\,\\frac{1}{\\text{s}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$K = \\frac{k_f}{k_r}$, so $k_r = \\frac{0.20}{40} = 5.0 \\times 10^{-3}\\,\\frac{1}{\\text{s}}$."
+    },
+    {
+      "id": "q8-steady#e5",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "An enzyme has $K_M = 4.0\\,\\frac{\\text{mmol}}{\\text{L}}$ and a top speed of $30\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$. What is its rate at $[\\ce{S}] = 12\\,\\frac{\\text{mmol}}{\\text{L}}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$30\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "b",
+          "label": "$7.5\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "c",
+          "label": "$22.5\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        },
+        {
+          "id": "d",
+          "label": "$10\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$v = \\frac{30 \\times 12}{4.0 + 12} = 22.5\\,\\frac{\\mu\\text{mol}}{\\text{L}\\cdot\\text{s}}$, three quarters of the top speed."
+    },
+    {
+      "id": "q8-steady#e6",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "When $[\\ce{S}]$ is far below $K_M$, what is the order of an enzyme reaction in substrate?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Zero"
+        },
+        {
+          "id": "b",
+          "label": "First"
+        },
+        {
+          "id": "c",
+          "label": "Second"
+        },
+        {
+          "id": "d",
+          "label": "One half"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The bottom of $\\frac{V_{\\text{max}}[\\ce{S}]}{K_M + [\\ce{S}]}$ is then nearly $K_M$, so the rate is a constant times $[\\ce{S}]$."
+    },
+    {
+      "id": "q8-steady#e7",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A graph of $\\frac{1}{v}$ against $\\frac{1}{[\\ce{S}]}$ for an enzyme is a straight line. Adding an inhibitor makes it steeper and leaves where it meets the vertical axis alone. What does the inhibitor do?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Takes up active sites, and enough substrate crowds it out"
+        },
+        {
+          "id": "b",
+          "label": "Destroys a share of the enzyme"
+        },
+        {
+          "id": "c",
+          "label": "Lowers the top speed and leaves $K_M$ alone"
+        },
+        {
+          "id": "d",
+          "label": "Reacts with the substrate"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The line meets the vertical axis at $\\frac{1}{V_{\\text{max}}}$. The top speed has not changed, so a flood of substrate can still fill every active site."
+    },
+    {
+      "id": "q8-steady#e8",
+      "quest": "q8-steady",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "An intermediate is made at $4.0 \\times 10^{-5}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ and used by a single first-order step with $k = 800\\,\\frac{1}{\\text{s}}$. What is its steady concentration?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3.2 \\times 10^{-2}\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.0 \\times 10^{7}\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "c",
+          "label": "$5.0 \\times 10^{-6}\\,\\frac{\\text{mol}}{\\text{L}}$"
+        },
+        {
+          "id": "d",
+          "label": "$5.0 \\times 10^{-8}\\,\\frac{\\text{mol}}{\\text{L}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Using equals making: $800[\\ce{I}] = 4.0 \\times 10^{-5}$, so $[\\ce{I}] = 5.0 \\times 10^{-8}\\,\\frac{\\text{mol}}{\\text{L}}$."
     }
   ],
   "bench": {
@@ -1554,6 +1770,110 @@
           }
         ],
         "finish": "Two product ratios are enough to compare two barriers, without ever timing the reaction."
+      }
+    },
+    "q8-steady": {
+      "problems": [
+        {
+          "id": "q8-steady#b1",
+          "quest": "q8-steady",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "For $\\ce{NO2Cl -> NO2 + Cl}$ (rate constant $k_1$) and $\\ce{Cl + NO2Cl -> NO2 + Cl2}$ ($k_2$), $\\ce{Cl}$ is in a steady state. What is $[\\ce{Cl}]$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\frac{k_1}{k_2}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\frac{k_1}{k_2}[\\ce{NO2Cl}]$"
+            },
+            {
+              "id": "c",
+              "label": "$\\frac{k_2}{k_1}$"
+            },
+            {
+              "id": "d",
+              "label": "$k_1k_2[\\ce{NO2Cl}]^2$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Making equals using: $k_1[\\ce{NO2Cl}] = k_2[\\ce{Cl}][\\ce{NO2Cl}]$. The $[\\ce{NO2Cl}]$ cancels, leaving $[\\ce{Cl}] = \\frac{k_1}{k_2}$."
+        },
+        {
+          "id": "q8-steady#b2",
+          "quest": "q8-steady",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "For $\\ce{A <=> I}$ ($k_1$ forward, $k_{-1}$ back) and $\\ce{I + B -> P}$ ($k_2$), what does the steady-state approximation give for the rate of forming $\\ce{P}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\frac{k_1k_2[\\ce{A}][\\ce{B}]}{k_{-1} + k_2}$"
+            },
+            {
+              "id": "b",
+              "label": "$k_1k_2[\\ce{A}][\\ce{B}]$"
+            },
+            {
+              "id": "c",
+              "label": "$\\frac{k_1[\\ce{A}]}{k_{-1}[\\ce{B}]}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\frac{k_1k_2[\\ce{A}][\\ce{B}]}{k_{-1} + k_2[\\ce{B}]}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "$k_1[\\ce{A}] = [\\ce{I}](k_{-1} + k_2[\\ce{B}])$, so $[\\ce{I}] = \\frac{k_1[\\ce{A}]}{k_{-1} + k_2[\\ce{B}]}$. Multiply by $k_2[\\ce{B}]$ for the rate."
+        }
+      ],
+      "worked": {
+        "id": "q8-steady#w",
+        "quest": "q8-steady",
+        "beyondAp": true,
+        "title": "From a steady state to a rate",
+        "setup": "In $\\ce{A <=> I}$ and $\\ce{I + B -> P}$, $k_1 = 0.050\\,\\frac{1}{\\text{s}}$, $k_{-1} = 20\\,\\frac{1}{\\text{s}}$ and $k_2 = 300\\,\\frac{\\text{L}}{\\text{mol}\\cdot\\text{s}}$. The mixture holds $0.20\\,\\frac{\\text{mol}}{\\text{L}}$ of $\\ce{A}$ and $0.10\\,\\frac{\\text{mol}}{\\text{L}}$ of $\\ce{B}$, and $\\ce{I}$ is in a steady state. Find how fast $\\ce{P}$ forms.",
+        "steps": [
+          {
+            "say": "How fast is $\\ce{I}$ made?",
+            "kind": "number",
+            "answer": 0.01,
+            "unit": "mol/(L s)",
+            "calc": "0.050*0.20",
+            "hint": "Only the first step going forward makes it.",
+            "explain": "$k_1[\\ce{A}] = 0.050 \\times 0.20 = 0.010\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$."
+          },
+          {
+            "say": "What multiplies $[\\ce{I}]$ on the side that uses it?",
+            "kind": "number",
+            "answer": 50,
+            "unit": "1/s",
+            "calc": "20 + 300*0.10",
+            "hint": "Add the constant for going back to $k_2[\\ce{B}]$.",
+            "explain": "$k_{-1} + k_2[\\ce{B}] = 20 + 30 = 50\\,\\frac{1}{\\text{s}}$."
+          },
+          {
+            "say": "What is $[\\ce{I}]$, in units of $10^{-4}\\,\\frac{\\text{mol}}{\\text{L}}$?",
+            "kind": "number",
+            "answer": 2.0,
+            "unit": "10^-4 mol/L",
+            "calc": "0.010/50*10000",
+            "hint": "Divide the rate of making by the number you just found.",
+            "explain": "$[\\ce{I}] = \\frac{0.010}{50} = 2.0 \\times 10^{-4}\\,\\frac{\\text{mol}}{\\text{L}}$."
+          },
+          {
+            "say": "How fast does $\\ce{P}$ form, in units of $10^{-3}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$?",
+            "kind": "number",
+            "answer": 6.0,
+            "unit": "10^-3 mol/(L s)",
+            "calc": "300*0.0002*0.10*1000",
+            "hint": "Use the rate of the second step.",
+            "explain": "$k_2[\\ce{I}][\\ce{B}] = 300 \\times 2.0 \\times 10^{-4} \\times 0.10 = 6.0 \\times 10^{-3}\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$."
+          }
+        ],
+        "finish": "Three of every five particles of $\\ce{I}$ go on to $\\ce{P}$, so the rate is three fifths of the rate of the first step."
       }
     }
   }

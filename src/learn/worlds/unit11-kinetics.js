@@ -11,7 +11,7 @@ export const UNIT_11 = {
   place: 'Storm belt',
   title: 'Kinetics',
   line: 'Reaction rates, rate laws, mechanisms, activation energy, and catalysis.',
-  brief: 'Measure reaction rates, find rate laws, test collisions, trace reaction steps, and see how catalysts work across eight refinery benches.',
+  brief: 'Measure reaction rates, find rate laws, test collisions, trace reaction steps, and see how catalysts work across nine refinery benches.',
 
   quests: [
     {
@@ -78,6 +78,17 @@ export const UNIT_11 = {
       optional: true,
       beyondAp: true,
       module: () => import('../quests/unit11/q7-orders.js')
+    },
+    {
+      id: 'q8-steady',
+      title: 'A Steady Middle',
+      line: 'The ozone alarm climbs for a moment, then sits at one reading all night. Something is using the gas up.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit11/q8-steady.js')
     },
     {
       id: 'q9-paths',

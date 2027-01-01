@@ -5,7 +5,7 @@
  * (`verify:teaching:ember`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-flow', 'q2-calorimetry', 'q3-enthalpy', 'q4-bonds', 'q5-hess', 'q6-entropy', 'q7-gibbs', 'boss-crucible'];
+export const QUESTS = ['q1-flow', 'q2-calorimetry', 'q3-enthalpy', 'q4-bonds', 'q5-hess', 'q6-entropy', 'q7-gibbs', 'q8-work', 'q9-lattice', 'boss-crucible'];
 
 export const TERMS = [
   { id: 'temperature', term: 'temperature', gloss: 'how hot something is, measured by the average motion of its particles', quest: 'q1-flow', stage: 1, re: /\btemperatures?\b/i },
@@ -36,7 +36,16 @@ export const TERMS = [
   { id: 'free-energy', term: 'free energy change ($\\Delta G$)', gloss: '$\\Delta H - T\\Delta S$; a negative value means the change is spontaneous', quest: 'q7-gibbs', stage: 2, re: /\bfree energy\b|ΔG/i },
   { id: 'coupled-reactions', term: 'coupled reactions', gloss: 'two reactions sharing an intermediate whose $\\Delta G$ values add together', quest: 'q7-gibbs', stage: 8, re: /\bcoupled\b/i },
   { id: 'reactant', term: 'reactant', gloss: 'a starting substance on the left side of a chemical equation', quest: 'q3-enthalpy', stage: 1, re: /\breactants?\b/i },
-  { id: 'product', term: 'product', gloss: 'a substance formed on the right side of a chemical equation', quest: 'q3-enthalpy', stage: 1, re: /\bproducts?\b/i }
+  { id: 'product', term: 'product', gloss: 'a substance formed on the right side of a chemical equation', quest: 'q3-enthalpy', stage: 1, re: /\bproducts?\b/i },
+  { id: 'internal-energy', term: 'internal energy', gloss: '$U$, all the energy a sample holds in the motion and attractions of its particles', quest: 'q8-work', stage: 3, re: /\binternal energy\b/i },
+  { id: 'work-energy', term: 'work', gloss: 'energy that crosses by a push through a distance: $w = -P\\Delta V$ for a gas against a steady pressure', quest: 'q8-work', stage: 3, re: /\b(?:does|did|do|no|the|does no|counts the) work\b|\bwork done\b/i },
+  { id: 'bomb-calorimeter', term: 'bomb calorimeter', gloss: 'a sealed steel vessel under water, used to measure the energy a fuel gives out at fixed volume', quest: 'q8-work', stage: 5, re: /\bbomb(?: calorimeters?)?\b/i },
+  { id: 'adiabatic', term: 'adiabatic', gloss: 'with no heat going in or out', quest: 'q8-work', stage: 7, re: /\badiabatic\b/i },
+  { id: 'electron-affinity', term: 'electron affinity', gloss: 'the energy change when a gas atom gains an electron', quest: 'q9-lattice', stage: 1, re: /\belectron affinit(?:y|ies)\b/i },
+  { id: 'lattice-energy', term: 'lattice energy', gloss: 'the energy change when separate gas ions come together as a solid crystal', quest: 'q9-lattice', stage: 2, re: /\blattice energ(?:y|ies)\b/i },
+  { id: 'heat-of-solution', term: 'heat of solution', gloss: 'the enthalpy change when one mole of a substance dissolves', quest: 'q9-lattice', stage: 7, re: /\bheat of solution\b/i },
+  { id: 'hydration', term: 'hydration', gloss: 'water molecules gathering round a dissolved ion or molecule', quest: 'q9-lattice', stage: 7, re: /\bhydration\b/i },
+  { id: 'hydrophobic-effect', term: 'hydrophobic effect', gloss: 'nonpolar molecules gathering together in water because the water around them loses less entropy that way', quest: 'q9-lattice', stage: 9, re: /\bhydrophobic effect\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Ember Reach's play text (the Crucible and the story keep their fiction). */

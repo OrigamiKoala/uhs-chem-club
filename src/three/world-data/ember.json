@@ -273,6 +273,44 @@
       "label": "Bench 7 - Free Energy",
       "structure": "control-room",
       "built": true
+    },
+    {
+      "id": "site-8",
+      "questId": "q8-work",
+      "stage": 8,
+      "roomId": "room-8",
+      "pos": [
+        13.2,
+        18,
+        52
+      ],
+      "approachPos": [
+        13.2,
+        19.6,
+        47.4
+      ],
+      "label": "Bench 8 - Heat and Work",
+      "structure": "engine-house",
+      "built": true
+    },
+    {
+      "id": "site-9",
+      "questId": "q9-lattice",
+      "stage": 9,
+      "roomId": "room-9",
+      "pos": [
+        34.7,
+        12,
+        28
+      ],
+      "approachPos": [
+        34.7,
+        13.6,
+        23.4
+      ],
+      "label": "Bench 9 - Building a Crystal",
+      "structure": "crystal-store",
+      "built": true
     }
   ],
   "landmarks": [
@@ -1150,6 +1188,30 @@
           1.2,
           -20
         ]
+      },
+      "site-8": {
+        "pos": [
+          13.2,
+          19.6,
+          47.4
+        ],
+        "lookAt": [
+          13.2,
+          19.2,
+          52
+        ]
+      },
+      "site-9": {
+        "pos": [
+          34.7,
+          13.6,
+          23.4
+        ],
+        "lookAt": [
+          34.7,
+          13.2,
+          28
+        ]
       }
     }
   },
@@ -1161,7 +1223,9 @@
       "site-4",
       "site-5",
       "site-6",
-      "site-7"
+      "site-7",
+      "site-8",
+      "site-9"
     ]
   },
   "tracks": []

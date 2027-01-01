@@ -347,6 +347,46 @@
           "minZ": -80,
           "maxZ": -67
         }
+      },
+      {
+        "id": "door-7",
+        "kind": "passage",
+        "rect": {
+          "minX": -34.6,
+          "maxX": -34,
+          "minZ": -57.9,
+          "maxZ": -54.3
+        }
+      },
+      {
+        "id": "room-7",
+        "kind": "room",
+        "rect": {
+          "minX": -47.8,
+          "maxX": -34.6,
+          "minZ": -62.4,
+          "maxZ": -49.8
+        }
+      },
+      {
+        "id": "door-8",
+        "kind": "passage",
+        "rect": {
+          "minX": -52.6,
+          "maxX": -52,
+          "minZ": -81.4,
+          "maxZ": -77.8
+        }
+      },
+      {
+        "id": "room-8",
+        "kind": "room",
+        "rect": {
+          "minX": -65.2,
+          "maxX": -52.6,
+          "minZ": -85.7,
+          "maxZ": -73.5
+        }
       }
     ],
     "rooms": [
@@ -427,6 +467,32 @@
         },
         "floor": 0,
         "top": 5.2
+      },
+      {
+        "id": "room-7",
+        "site": "site-7",
+        "shell": "slab",
+        "rect": {
+          "minX": -47.8,
+          "maxX": -34.6,
+          "minZ": -62.4,
+          "maxZ": -49.8
+        },
+        "floor": 12,
+        "top": 5.2
+      },
+      {
+        "id": "room-8",
+        "site": "site-8",
+        "shell": "barrel",
+        "rect": {
+          "minX": -65.2,
+          "maxX": -52.6,
+          "minZ": -85.7,
+          "maxZ": -73.5
+        },
+        "floor": 12,
+        "top": 4.9
       }
     ]
   },
@@ -779,6 +845,44 @@
       "structure": "rectifier-cage",
       "built": true,
       "room": "room-6"
+    },
+    {
+      "id": "site-7",
+      "questId": "q7-agents",
+      "stage": 7,
+      "pos": [
+        -44.8,
+        12,
+        -56.1
+      ],
+      "approachPos": [
+        -40.2,
+        13.6,
+        -56.1
+      ],
+      "label": "Bench 7 - Redox Titrations",
+      "structure": "test-house",
+      "built": true,
+      "room": "room-7"
+    },
+    {
+      "id": "site-8",
+      "questId": "q8-compete",
+      "stage": 8,
+      "pos": [
+        -62.2,
+        12,
+        -79.6
+      ],
+      "approachPos": [
+        -57.6,
+        13.6,
+        -79.6
+      ],
+      "label": "Bench 8 - Ion Competition",
+      "structure": "battery-house",
+      "built": true,
+      "room": "room-8"
     }
   ],
   "spawn": {
@@ -866,6 +970,30 @@
           1.2,
           -73.5
         ]
+      },
+      "site-7": {
+        "pos": [
+          -40.2,
+          13.6,
+          -56.1
+        ],
+        "lookAt": [
+          -44.8,
+          13.2,
+          -56.1
+        ]
+      },
+      "site-8": {
+        "pos": [
+          -57.6,
+          13.6,
+          -79.6
+        ],
+        "lookAt": [
+          -62.2,
+          13.2,
+          -79.6
+        ]
       }
     }
   },
@@ -876,7 +1004,9 @@
       "site-3",
       "site-4",
       "site-5",
-      "site-6"
+      "site-6",
+      "site-7",
+      "site-8"
     ]
   }
 }

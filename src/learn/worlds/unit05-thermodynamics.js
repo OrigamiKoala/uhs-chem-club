@@ -1,7 +1,7 @@
 /**
  * unit05-thermodynamics.js — Learn world 5: Thermodynamics.
  *
- * Ember Reach. Seven benches on the calorimeter and thermodynamic bench
+ * Ember Reach. Nine benches on the calorimeter and thermodynamic bench
  * (`engine/calorimeter.js`), and The Crucible, a boss encounter at the caldera rim:
  *   1. q1-flow        — Heat and Temperature (CED 6.1–6.3)
  *   2. q2-calorimetry — Calorimetry (CED 6.4)
@@ -88,6 +88,28 @@ export const UNIT_05 = {
       stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit05/q7-gibbs.js')
+    },
+    {
+      id: 'q8-work',
+      title: 'Heat and Work',
+      line: 'The pump cylinder grew frost in a hot room, and nothing cold had touched it. The only thing that moved was the piston.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit05/q8-work.js')
+    },
+    {
+      id: 'q9-lattice',
+      title: 'Building a Crystal',
+      line: 'A cask of white salt split on the wet floor and the puddle started to steam. Table salt does nothing of the kind.',
+      arena: 'bench',
+      stageCount: 9,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit05/q9-lattice.js')
     },
     {
       id: 'boss-crucible',

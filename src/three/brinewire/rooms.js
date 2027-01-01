@@ -105,6 +105,15 @@ const BUILD = {
     tray(B, [r.maxX - 0.7, L + 3.4, r.maxZ - 1.0], [r.minX + 0.4, L + 3.4, r.maxZ - 1.0], L + 5.98, 6); things.push(['bellows:bottle', r.maxX - 0.4, L, d.minZ - 0.6, 0.3], ['bellows:bottle', r.maxX - 0.42, L, d.minZ - 1.0, 1.3], ['bellows:can', r.maxX - 0.4, L, d.maxZ + 0.6, 0.6]);
   },
   /** The cage: oil-break cubicles by the door, drums of oil, a compressor. */
+  /** The test house and the battery house: a main and a cable tray under the roof, a locker and an extinguisher by the door. */
+  'room-7'(B, r, L, d, cols, things) {
+    main(B, 'steel', [r.minX + 0.2, L + 4.0, r.minZ + 0.6], [r.maxX - 0.1, L + 4.0, r.minZ + 0.6], 0.09, L + 5.2, 0.35); tray(B, [r.maxX - 0.7, L + 4.1, r.minZ + 1.2], [r.maxX - 0.7, L + 4.1, r.maxZ - 0.5], L + 5.2, 4, 0.35);
+    things.push(['bellows:locker', r.maxX - 0.26, L, r.maxZ - 0.5, -Math.PI / 2], ['bellows:extinguisher', r.maxX - 0.18, L, d.maxZ + 0.7, -Math.PI / 2]);
+  },
+  'room-8'(B, r, L, d, cols, things) {
+    tray(B, [r.maxX - 0.7, L + 4.0, r.minZ + 0.5], [r.maxX - 0.7, L + 4.0, r.maxZ - 0.5], L + 4.9, 8, 0.45); main(B, 'copper', [r.minX + 0.2, L + 4.1, r.minZ + 0.5], [r.maxX - 0.1, L + 4.1, r.minZ + 0.5], 0.06, L + 4.9, 0.6);
+    things.push(['bellows:locker', r.maxX - 0.26, L, r.minZ + 0.5, -Math.PI / 2], ['bellows:extinguisher', r.maxX - 0.18, L, d.minZ - 0.7, -Math.PI / 2]);
+  },
   'room-6'(B, r, L, d, cols, things) {
     things.push(['bellows:drum', r.maxX - 0.55, L, r.minZ + 0.6, 0.3], ['bellows:drum', r.maxX - 0.55, L, r.minZ + 1.3, 1.7], ['bellows:compressor', r.maxX - 0.6, L, r.maxZ - 1.3, 0], ['bellows:cabinet', r.maxX - 0.4, L, d.minZ - 0.9, -Math.PI / 2], ['bellows:extinguisher', r.maxX - 0.35, L, d.maxZ + 0.5, -Math.PI / 2]);
     void B; void cols;

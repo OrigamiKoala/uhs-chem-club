@@ -75,6 +75,20 @@ const FIXTURES = {
       return 'Inspect the split d orbitals.';
     }
   },
+  'lode:cname': { title: 'Formulas and names', dials: false, text: 'Tap a formula to see its complex, its charge and its name.' },
+  'lode:cbuild': { title: 'Complex builder', dials: false, text: 'Tap a number in each row to put that many ligands or ions on. The model changes with it.' },
+  'lode:cagcl': { title: 'Silver test', dials: false, text: 'Tap a salt to read how much silver chloride it gave.' },
+  'lode:clink': { title: 'Two solids', dials: false, text: 'Tap a color to see that solid\'s complex.' },
+  'lode:cmirror': { title: 'Mirror image', dials: false, text: 'Choose a complex, then tap "Turned to fit" to turn its mirror image as close to it as it will go.' },
+  'lode:cform': { title: 'Three pairs', dials: false, text: 'For each pair, tap whether its two ligands stand opposite or side by side.' },
+  'lode:ctest': { title: 'Two salts', dials: false, text: 'Tap a solution to add it to both beakers.' },
+  'lode:shades': { title: 'Chromium solutions', dials: false, text: 'Tap a ligand to see the solution and the light it takes out.' },
+  'lode:burned': { title: 'Three samples', dials: false, text: 'Read the light each sample absorbs.' },
+  'lode:fourcorner': { title: 'One d orbital', dials: false, text: 'Tap an orbital to see where its lobes point among the ligands.' },
+  'lode:deight': { title: 'Energy levels', dials: false, text: 'Tap a complex to see the levels of its d orbitals.' },
+  'lode:groupgap': { title: 'Down a group', dials: false, text: 'The bars show the gap for three metals of one group. The table shows three chlorides.' },
+  'lode:eighteen': { title: 'Metals and CO', dials: false, text: 'Tap a metal to see how many electrons it brings and how many CO it holds.' },
+  'lode:shrink': { title: 'The row before hafnium', dials: false, text: 'Tap an element to move along the curve.' },
   'lode:lodelead': null,
   'lode:magnet': {
     title: 'Magnet balance', dials: false,

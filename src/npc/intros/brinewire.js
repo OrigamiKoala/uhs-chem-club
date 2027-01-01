@@ -61,5 +61,21 @@ export const INTROS = {
       'That cable comes straight off my power line. Look what’s growing on the end of it.',
       'The clinic fridges have gone out twice this month. Families saved up for that medicine, and we had to throw it away.'
     ]
+  },
+  'q7-agents': {
+    who: 'brinewire-pools', when: 'An hour ago',
+    event: { kind: 'vat', from: 0x5b2a62, to: 0x5e4128, grit: 0x3a2616 },
+    tell: [
+      'I tipped three sacks of purple in there last night to kill the plating waste. This morning I came back to that.',
+      'I don’t know if it worked or if I’ve wrecked the pool. It all drains to where the herons are.'
+    ]
+  },
+  'q8-compete': {
+    who: 'brinewire-cells', when: 'An hour ago',
+    event: { kind: 'blackout', what: 'lamps' },
+    tell: [
+      'Same zinc in both crates, and I weighed it myself. One lot’s been going out one by one since midnight.',
+      'I packed those. If somebody steps off the boards in the dark tonight, that’s mine.'
+    ]
   }
 };

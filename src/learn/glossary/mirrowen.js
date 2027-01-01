@@ -5,7 +5,7 @@
  * in for one (`verify:teaching:mirrowen`). `recap` marks a term from an earlier world, re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'q10-closed', 'boss-undertow'];
+export const QUESTS = ['q1-states', 'q2-grip', 'q3-boil', 'q4-solids', 'q5-crossing', 'q6-solution', 'q11-measure', 'q7-separate', 'q10-closed', 'q8-fraction', 'q9-particles', 'boss-undertow'];
 
 export const TERMS = [
   { id: 'molecule', term: 'molecule', gloss: 'a group of atoms joined by bonds, moving as one', quest: 'q1-states', stage: 2, recap: 'Tallow', re: /\bmolecules?\b/i },
@@ -54,7 +54,17 @@ export const TERMS = [
   { id: 'clausius-clapeyron', term: 'Clausius-Clapeyron equation', gloss: '$\\ln P$ falls in a straight line as $\\frac{1}{T}$ grows, with slope $-\\frac{\\Delta H_{vap}}{R}$', quest: 'q10-closed', stage: 5, re: /\bClausius.Clapeyron equation\b/i },
   { id: 'entropy-of-vaporization', term: 'entropy of vaporization', gloss: 'the entropy gained when one mole of a liquid becomes vapor: $\\frac{\\Delta H_{vap}}{T}$ at the boiling point', quest: 'q10-closed', stage: 7, re: /\bentropy of vaporization\b/i },
   { id: 'rhombic', term: 'rhombic sulfur', gloss: 'the crystal form of sulfur that is stable at room temperature', quest: 'q10-closed', stage: 9, re: /\brhombic\b/i },
-  { id: 'monoclinic', term: 'monoclinic sulfur', gloss: 'the less dense crystal form of sulfur, stable just below its melting point', quest: 'q10-closed', stage: 9, re: /\bmonoclinic\b/i }
+  { id: 'monoclinic', term: 'monoclinic sulfur', gloss: 'the less dense crystal form of sulfur, stable just below its melting point', quest: 'q10-closed', stage: 9, re: /\bmonoclinic\b/i },
+  { id: 'mole-fraction-solution', term: 'mole fraction', gloss: 'the particles of one substance divided by all the particles in the mixture', quest: 'q8-fraction', stage: 1, re: /\bmole fractions?\b/i },
+  { id: 'molality', term: 'molality', gloss: 'the moles of solute for each kilogram of solvent', quest: 'q8-fraction', stage: 2, re: /\bmolality\b/i },
+  { id: 'percent-by-volume', term: 'percent by volume', gloss: 'the volume of a solute over the volume of the finished solution, times 100', quest: 'q8-fraction', stage: 4, re: /\bpercent by volume\b/i },
+  { id: 'raoults-law', term: 'Raoult\'s law', gloss: 'the vapor pressure of a liquid in a mixture is its mole fraction times its vapor pressure when pure', quest: 'q8-fraction', stage: 6, re: /\bRaoult['’]s law\b/i },
+  { id: 'fractional-distillation', term: 'fractional distillation', gloss: 'boiling a mixture and condensing its vapor again and again, which makes each vapor richer in the liquid that evaporates more easily', quest: 'q8-fraction', stage: 8, re: /\bfractional distillation\b/i },
+  { id: 'freezing-point-depression', term: 'freezing point depression', gloss: 'the drop in a liquid\'s freezing point when particles are dissolved in it', quest: 'q9-particles', stage: 1, re: /\bfreezing[- ]point depression\b/i },
+  { id: 'supercooling', term: 'supercooling', gloss: 'a liquid cooling below its freezing point before any crystal has formed', quest: 'q9-particles', stage: 6, re: /\bsupercool(?:ing|ed)\b/i },
+  { id: 'membrane', term: 'membrane', gloss: 'a thin sheet that lets water through and holds larger or charged particles back', quest: 'q9-particles', stage: 7, re: /\bmembranes?\b/i },
+  { id: 'osmosis', term: 'osmosis', gloss: 'the net movement of water through a membrane toward the side with more dissolved particles', quest: 'q9-particles', stage: 7, re: /\bosmosis\b/i },
+  { id: 'osmotic-pressure', term: 'osmotic pressure', gloss: 'the pressure on a solution that just stops osmosis into it: $\\Pi = cRT$ for a dilute one', quest: 'q9-particles', stage: 8, re: /\bosmotic pressures?\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Mirrowen's play text (the Undertow and the story keep their fiction). */

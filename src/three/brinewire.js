@@ -52,6 +52,8 @@ import { makeBarragePlan, LAGOON, BASIN, WALL, GALLERY, DECK, ADIT, HALL } from 
 import { gather } from './brinewire/build.js';
 import { makeBrinewireField, buildPaving, buildBarrage, mergeList } from './brinewire/terrain.js';
 import * as PLANT from './brinewire/plant.js';
+import { labMaterials } from './labware.js';
+import { olympiadMaterials } from './olympiad-rooms.js';
 import { HOST_BUILDERS } from './brinewire/stations.js';
 import { FILAMENT } from './kettle/kit.js';
 import { makeCover } from './lib/cover.js';
@@ -284,6 +286,8 @@ export class BrinewireWorld {
 
     for (const m of new Set(Object.values(M))) this.own(m);
     this.M = M;
+    // The test house's and the battery house's glass, china and salts.
+    this.lab = labMaterials(); this.labMore = olympiadMaterials(); for (const m of [...Object.values(this.lab), ...Object.values(this.labMore)]) this.own(m);
     this.lampColor = 0xffe0bc;
     this.lanternMat = M.lantern;
   }
@@ -577,7 +581,7 @@ export class BrinewireWorld {
   }
 
   /** How far off a room is seen (m), or null for one that is only ever in sight or not. */
-  roomSeen(id) { return id === 'gallery' ? null : id === 'hall' ? 84 : this.plan.roomById.get(id)?.onto === 'gallery' ? 44 : 66; }
+  roomSeen(id) { return id === 'gallery' ? null : id === 'hall' ? 84 : this.plan.roomById.get(id)?.onto === 'gallery' ? 44 : ['slab', 'barrel'].includes(this.plan.roomById.get(id)?.shell) ? 30 : 66; }
 
   /** The walk's walls (every closed side of every volume), the plant, the posts and every host's machinery. */
   buildColliders() {

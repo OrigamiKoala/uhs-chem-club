@@ -1,5 +1,5 @@
 /**
- * quicklight/stations.js — The eight hosts: what the refinery keeps in each of its rooms, and the bench built into it.
+ * quicklight/stations.js — The nine hosts: what the refinery keeps in each of its rooms, and the bench built into it.
  *
  * A bench on Quicklight stands in a ROOM of the refinery (`refinery-plan.js`). The room's shell (floor, walls, roof) and the
  * structure over it are the refinery's (`terrain.js`). The HOST is what stands in it and its bench, as ONE object: so the overlap
@@ -39,6 +39,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildBayBench } from '../bench-bay.js';
+import { furnish } from '../olympiad-rooms.js';
 import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
 import { ROOMS, SKIRT } from './refinery-plan.js';
 import { Forge } from '../mirrowen/forge.js';
@@ -126,6 +127,7 @@ function roofUnder(room, plan, lx, lz) {
   }
   if (room.shell === 'table') return room.top + 0.45;
   if (room.shell === 'lab') return room.top + 0.34;
+  if (room.shell === 'piers') return room.top + 0.62;
   if (room.shell === 'shed') return room.top + 0.62;
   return room.top + 0.2;
 }
@@ -524,7 +526,7 @@ function receiver(h, x, y, z, r, H, liquid, fill) {
  * kept hot, under lagging, on the hot-oil set.
  */
 function pilotPlant(w) {
-  const h = start(w, 'site-8', 'host-pilot-plant'), { F, room } = h, zb = room.z0 + 0.66; h.clear = true;
+  const h = start(w, 'site-9', 'host-pilot-plant'), { F, room } = h, zb = room.z0 + 0.66; h.clear = true;
   // The frame behind the plate: two bays of steelwork, a grating deck at 1.9 m that carries the kettle, the receivers under it to either side.
   for (const x of [-4.6, -1.55, 1.55, 4.6]) for (const z of [zb - 0.52, zb + 0.5]) { hsec(F, 'frame', [x, 0.02, z], [x, 3.9, z], 0.14, 0.14); F.box('steel', 0.26, 0.02, 0.26, x, 0.012, z, 0, 0, 0, 0); for (const a of [-0.09, 0.09]) F.cyl('steel', 0.012, 0.012, 0.03, 6, x + a, 0.03, z + 0.09); }
   for (const y of [1.98, 3.84]) for (const z of [zb - 0.52, zb + 0.5]) hsec(F, 'frame', [-4.6, y, z], [4.6, y, z], 0.16, 0.12); for (const y of [1.98, 3.84]) for (const x of [-4.6, -1.55, 1.55, 4.6]) hsec(F, 'frame', [x, y, zb - 0.52], [x, y, zb + 0.5], 0.14, 0.1); for (const [a, b] of [[-4.6, -1.55], [1.55, 4.6]]) { F.box('grating', b - a - 0.12, 0.03, 0.9, (a + b) / 2, 2.08, zb); F.beam('steel', [a, 2.1, zb - 0.55], [b, 3.8, zb - 0.55], 0.05, 0.01); F.beam('steel', [b, 2.1, zb - 0.57], [a, 3.8, zb - 0.57], 0.05, 0.01); }
@@ -551,6 +553,16 @@ function hvesselZ(F, key, x, y, z, r, l) { F.turned(x, y, z, PI / 2, 0, 0, () =>
 /** A small motor along z on its feet. */
 function motorAt(F, x, y, z) { F.at(x, 0, z, PI / 2, () => motor(F, 0, y, 0, 0.14, 0.46)); F.box('darkSteel', 0.26, y - 0.18, 0.3, x, 0.1 + (y - 0.18) / 2, z); }
 
+/* ------------------------------------------------------------------------ 9 */
+
+/** THE OZONE HOUSE: a tank fed and draining at once, the analyser's long tube, the warm bath, the chained oxygen (`olympiad-rooms.js`). */
+function ozoneHouse(w) {
+  const h = start(w, 'site-8', 'host-ozone-house'), M = w.M;
+  furnish('ozone', { g: h.g, own: o => w.own(o), lab: w.lab, extra: w.labMore, room: h.room, solid: h.solid, round: h.round, shadows: w.t4, woodLay: { along: 'v', planks: 5, tile: 1.5, from: 0.5 },
+    S: { wood: M.joinery, stone: M.stone, steel: M.steel, dark: M.darkSteel, bright: M.stainless, white: M.tankWhite, red: M.paintRed, yellow: M.craneYellow, green: M.pipeGreen, blue: M.pumpBlue, insul: M.insul, sack: M.sack, rubber: M.rubber, case: M.case, caseDark: M.caseDark, copper: M.copper, masonry: M.block } });
+  return finish(h, { more: [[-3.8, 1.0], [3.8, 1.0]] });
+}
+
 export const HOST_BUILDERS = {
   'site-1': analyserBunker,
   'site-2': controlRoom,
@@ -559,5 +571,6 @@ export const HOST_BUILDERS = {
   'site-5': reactorTable,
   'site-6': catalystBunker,
   'site-7': worksLaboratory,
-  'site-8': pilotPlant
+  'site-8': ozoneHouse,
+  'site-9': pilotPlant
 };

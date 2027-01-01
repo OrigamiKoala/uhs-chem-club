@@ -31,6 +31,7 @@ export const TERMS = [
   { id: 'half-life', term: 'half-life', gloss: 'the time it takes for half of a radioactive sample\'s nuclei to decay', quest: 'q5-half-gone', stage: 1, re: /\bhalf-li(fe|ves)\b/i },
   { id: 'rate-constant', term: 'rate constant', gloss: '$k$, a value measuring how fast an isotope decays (larger $k$ means a shorter half-life)', quest: 'q5-half-gone', stage: 5, re: /\brate constant\b/i },
   { id: 'radiocarbon', term: 'radiocarbon dating', gloss: 'finding the age of once-living material from its remaining carbon-14', quest: 'q5-half-gone', stage: 6, re: /\bradiocarbon dating\b/i },
+  { id: 'activity', term: 'activity', gloss: 'the number of nuclei in a sample that decay each second, $kN$', quest: 'q5-half-gone', stage: 8, re: /\bactivity\b/i },
   // q6-shortfall
   { id: 'mass-defect', term: 'mass defect', gloss: 'how much less mass a nucleus has than its separate protons and neutrons', quest: 'q6-shortfall', stage: 2, re: /\bmass defect\b/i },
   { id: 'mev', term: 'MeV', gloss: 'one million electron volts, an energy unit sized for single nuclei ($1.6 \\times 10^{-13}\\text{ J}$)', quest: 'q6-shortfall', stage: 3, re: /\bMeV\b/i },

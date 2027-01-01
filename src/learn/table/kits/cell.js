@@ -39,6 +39,8 @@ import './cell-tour-demos.js';
 import './cell-vessels.js';
 // Brinewire's close-ups (the why-pass) and their glass: after the instruments they read.
 import './cell-close.js';
+import './cell-agents.js';
+import './cell-power.js';
 
 export const CELL_KIT_ID = 'cell';
 export const CELL_BOUNDS = HEAT_BOUNDS;
@@ -93,6 +95,7 @@ export const CELL_KIT = {
   paintPiece,
   paintFixture,
   hotspots: cellHotspots,
+  tapZones: (f, ...a) => (fixtureHandler(f.kind)?.tapZones || HEAT_KIT.tapZones)(f, ...a),
   onMiss: (table, msg) => { revealTable(table); noteMiss(msg); },
   live: state => Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)),
   faceKey,
@@ -120,3 +123,5 @@ export { canPiece } from './cell-cans.js';
 export { boardFixture, electrodePiece, boardRead } from './cell-board.js';
 export { sceneFixture, withScene } from './cell-scene.js';
 export { rigFixture, rigRead, RIG_UNIT } from './cell-rig.js';
+export { oxCountFixture, oxMeanFixture, oxBaseFixture, oxBothFixture, oxReadyFixture, oxMediumFixture, oxBuretFixture } from './cell-agents.js';
+export { cathodeReadyFixture, oneCathodeFixture, leftoverFixture, inWaterFixture, coatingFixture, leadFixture, twoCansFixture, fuelsFixture, lightCellFixture } from './cell-power.js';

@@ -120,7 +120,7 @@ const worldLoads = {};
 /** Whose photographs a world wears besides its own (`verify:residency` reads the worlds' code and holds this list to it): kept while it stands. */
 export const BORROWS = {
   lanternfall: ["tallow"], ember: ["tallow"], brinewire: ["bellows", "ember", "tallow", "verdigris"], cinderhalo: ["quicklight"], ligar: ["kettle", "quicklight"],
-  lodestone: ["verdigris", "quicklight", "mirrowen"], mirrowen: ["quicklight"], teeter: ["cinderhalo"], thornmere: ["lanternfall", "verdigris", "brinewire", "kettle"]
+  lodestone: ["verdigris", "quicklight", "mirrowen"], mirrowen: ["quicklight"], quicklight: ["mirrowen"], teeter: ["cinderhalo"], thornmere: ["lanternfall", "verdigris", "brinewire", "kettle"]
 };
 /** Whether the picture at `url` belongs to, or is lent to, one of the worlds `keys`. */
 const wornIn = (keys, url) => keys.some(k => [k, ...(BORROWS[k] || [])].some(f => url.includes(`/${f}/`)));

@@ -1186,6 +1186,438 @@
       ],
       "answer": "c",
       "explanation": "The products add up to $3(-393.5) + 4(-285.8) = -2323.7\\text{ kJ}$. Then $-2220 = -2323.7 - \\Delta H^\\circ_f$, so $\\Delta H^\\circ_f = -104\\text{ kJ/mol}$."
+    },
+    {
+      "id": "q8-work#e1",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "An ideal gas in a lagged vessel is let into an empty flask. Which of these is not zero?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\Delta S$"
+        },
+        {
+          "id": "b",
+          "label": "$q$"
+        },
+        {
+          "id": "c",
+          "label": "$w$"
+        },
+        {
+          "id": "d",
+          "label": "$\\Delta U$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The vessel is lagged and there is no outside pressure to work against, so $q$, $w$ and $\\Delta U$ are all zero. The gas spreads through a larger volume, so its entropy rises."
+    },
+    {
+      "id": "q8-work#e2",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "0.500 g of $\\ce{C10H8}$ (128.2 g/mol) burns in a bomb calorimeter whose heat capacity is $5.86\\,\\frac{\\text{kJ}}{\\text{K}}$, and the temperature rises 3.42 K. What is $\\Delta U$ for one mole?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-20.0\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$-40.1\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$-2.57 \\times 10^{3}\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$-5.14 \\times 10^{3}\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$5.86 \\times 3.42 = 20.0$ kJ from $\\frac{0.500}{128.2} = 3.90 \\times 10^{-3}$ mol gives $5.14 \\times 10^{3}$ kJ for each mole."
+    },
+    {
+      "id": "q8-work#e3",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For $\\ce{C3H8(g) + 5O2(g) -> 3CO2(g) + 4H2O(l)}$ at 298 K, what is $\\Delta H - \\Delta U$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "+7.4 kJ"
+        },
+        {
+          "id": "b",
+          "label": "−2.5 kJ"
+        },
+        {
+          "id": "c",
+          "label": "−7.4 kJ"
+        },
+        {
+          "id": "d",
+          "label": "+2.5 kJ"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Six moles of gas become three, so $\\Delta n_{\\text{gas}}RT = (-3)(2.48) = -7.4$ kJ. Liquid water does not count."
+    },
+    {
+      "id": "q8-work#e4",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For which reaction are $\\Delta H$ and $\\Delta U$ equal?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{2H2(g) + O2(g) -> 2H2O(g)}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{H2(g) + Cl2(g) -> 2HCl(g)}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{N2O4(g) -> 2NO2(g)}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "They differ by $\\Delta n_{\\text{gas}}RT$. Only here are there as many moles of gas after as before."
+    },
+    {
+      "id": "q8-work#e5",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Two samples of a gas start in the same state and expand to the same volume by pushing slowly on a piston. One is held at a steady temperature and the other is lagged. Which is true?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The lagged gas ends at a lower pressure and does less work"
+        },
+        {
+          "id": "b",
+          "label": "The lagged gas ends at a higher pressure and does more work"
+        },
+        {
+          "id": "c",
+          "label": "Both end at the same pressure and do the same work"
+        },
+        {
+          "id": "d",
+          "label": "The lagged gas ends at a lower pressure and does more work"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The lagged gas pays with its own energy, so it cools and its pressure falls faster. Pushing with less pressure all the way, it does less work."
+    },
+    {
+      "id": "q8-work#e6",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A reaction gives out 120 kJ of heat to surroundings at 300 K. What is the entropy change of the surroundings?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$-400\\,\\frac{\\text{J}}{\\text{K}}$"
+        },
+        {
+          "id": "b",
+          "label": "$+0.40\\,\\frac{\\text{J}}{\\text{K}}$"
+        },
+        {
+          "id": "c",
+          "label": "$+36\\,\\frac{\\text{J}}{\\text{K}}$"
+        },
+        {
+          "id": "d",
+          "label": "$+400\\,\\frac{\\text{J}}{\\text{K}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$\\frac{120\\,000\\text{ J}}{300\\text{ K}} = +400\\,\\frac{\\text{J}}{\\text{K}}$. The surroundings took the heat in, so the sign is positive."
+    },
+    {
+      "id": "q8-work#e7",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{CO + \\frac{1}{2}O2 -> CO2}$ has $\\Delta H = -283.0$ kJ at 298 K. The heat capacities are 29.1, 29.4 and 37.1 J/(mol·K) for $\\ce{CO}$, $\\ce{O2}$ and $\\ce{CO2}$. What is $\\Delta H$ at 598 K?",
+      "options": [
+        {
+          "id": "a",
+          "label": "−281.0 kJ"
+        },
+        {
+          "id": "b",
+          "label": "−289.4 kJ"
+        },
+        {
+          "id": "c",
+          "label": "−285.0 kJ"
+        },
+        {
+          "id": "d",
+          "label": "−283.0 kJ"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The products take $37.1 - 29.1 - 14.7 = -6.7$ J more for each kelvin. Over 300 K that is $-2.0$ kJ, so $\\Delta H = -285.0$ kJ."
+    },
+    {
+      "id": "q8-work#e8",
+      "quest": "q8-work",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Ice melts in surroundings at exactly 0 °C. What is the total entropy change?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Positive, because a liquid is more disordered than a solid"
+        },
+        {
+          "id": "b",
+          "label": "Zero, because ice and water are in balance there"
+        },
+        {
+          "id": "c",
+          "label": "Negative, because the surroundings lose heat"
+        },
+        {
+          "id": "d",
+          "label": "It cannot be told without the mass of ice"
+        }
+      ],
+      "answer": "b",
+      "explanation": "At the melting point the water gains $\\frac{q}{T}$ and the surroundings lose the same $\\frac{q}{T}$. The total is zero, which is what being in balance means."
+    },
+    {
+      "id": "q9-lattice#e1",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "For $\\ce{MgO}$: $\\ce{Mg(s) -> Mg(g)}$ +148 kJ, both ionizations +2189, $\\ce{\\frac{1}{2}O2 -> O}$ +249, first electron affinity of $\\ce{O}$ −141, lattice energy −3791, $\\Delta H_f$ −602. What is the second electron affinity of oxygen?",
+      "options": [
+        {
+          "id": "a",
+          "label": "−744 kJ"
+        },
+        {
+          "id": "b",
+          "label": "−1346 kJ"
+        },
+        {
+          "id": "c",
+          "label": "+1948 kJ"
+        },
+        {
+          "id": "d",
+          "label": "+744 kJ"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The known steps add to $148 + 2189 + 249 - 141 - 3791 = -1346$ kJ, and $-602 + 1346 = +744$ kJ. Pushing an electron onto an ion that is already negative costs energy."
+    },
+    {
+      "id": "q9-lattice#e2",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why is $\\ce{NaCl2}$ not made from sodium and chlorine?",
+      "options": [
+        {
+          "id": "a",
+          "label": "A crystal of 2+ ions gives back less than a crystal of 1+ ions"
+        },
+        {
+          "id": "b",
+          "label": "Chlorine cannot accept two electrons from one atom"
+        },
+        {
+          "id": "c",
+          "label": "The second electron of $\\ce{Na}$ comes from an inner shell, and no crystal gives back that much"
+        },
+        {
+          "id": "d",
+          "label": "Sodium has only one electron"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Sodium's second ionization costs 4562 kJ. The extra lattice energy is only about 1700 kJ, so the total comes out far above zero."
+    },
+    {
+      "id": "q9-lattice#e3",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\Delta H_f$ of $\\ce{H2O(g)}$ is −242 kJ. Making $\\ce{O(g)}$ takes 249 kJ and $\\ce{H(g)}$ 218 kJ from the elements. What is the average $\\ce{O-H}$ bond energy?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$927\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "b",
+          "label": "$464\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "c",
+          "label": "$222\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        },
+        {
+          "id": "d",
+          "label": "$343\\,\\frac{\\text{kJ}}{\\text{mol}}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$249 + 2(218) - (-242) = 927$ kJ breaks both bonds, so each takes 464 kJ."
+    },
+    {
+      "id": "q9-lattice#e4",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{KCl}$ has a lattice energy of −701 kJ, and its ions give out 684 kJ when water gathers round them. What happens as it dissolves?",
+      "options": [
+        {
+          "id": "a",
+          "label": "The water cools, because 17 kJ is taken in"
+        },
+        {
+          "id": "b",
+          "label": "The water warms, because 17 kJ is given out"
+        },
+        {
+          "id": "c",
+          "label": "The water warms, because 1385 kJ is given out"
+        },
+        {
+          "id": "d",
+          "label": "The temperature holds, because a crystal and its ions have the same energy"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Pulling the crystal apart takes 701 kJ and the water gives back 684, so 17 kJ comes out of the water's own warmth."
+    },
+    {
+      "id": "q9-lattice#e5",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which ion gives out the most heat when water gathers round it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Mg^{2+}}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Na+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{K+}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Al^{3+}}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "The highest charge on the smallest ion attracts water most strongly. $\\ce{Al^{3+}}$ has both."
+    },
+    {
+      "id": "q9-lattice#e6",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{NH4NO3}$ takes in heat as it dissolves, yet it dissolves very well at 25 °C. What must be true?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Its lattice energy is close to zero"
+        },
+        {
+          "id": "b",
+          "label": "Its entropy of solution is large and negative"
+        },
+        {
+          "id": "c",
+          "label": "Its entropy of solution is large and positive"
+        },
+        {
+          "id": "d",
+          "label": "Its heat of solution turns negative in water"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$\\Delta G = \\Delta H - T\\Delta S$ must be below zero. With $\\Delta H$ above zero, $T\\Delta S$ has to be larger still."
+    },
+    {
+      "id": "q9-lattice#e7",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Oil shaken into water soon gathers into one layer. What drives it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Oil molecules attract each other more strongly than water molecules do"
+        },
+        {
+          "id": "b",
+          "label": "Water around the oil was held in order, and that order is lost when the drops join"
+        },
+        {
+          "id": "c",
+          "label": "Oil and water molecules repel each other"
+        },
+        {
+          "id": "d",
+          "label": "Heat is given out when oil drops join"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Fewer water molecules touch oil once the drops have joined, so fewer are held in order and the entropy of the water rises."
+    },
+    {
+      "id": "q9-lattice#e8",
+      "quest": "q9-lattice",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{Br2(l) -> Br2(g)}$ takes 31 kJ and the $\\ce{Br-Br}$ bond energy is 193 kJ. Which figure belongs in a cycle for one mole of $\\ce{KBr}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "+112 kJ"
+        },
+        {
+          "id": "b",
+          "label": "+193 kJ"
+        },
+        {
+          "id": "c",
+          "label": "+224 kJ"
+        },
+        {
+          "id": "d",
+          "label": "+97 kJ"
+        }
+      ],
+      "answer": "a",
+      "explanation": "One mole of $\\ce{KBr}$ needs one mole of $\\ce{Br}$ atoms, from half a mole of $\\ce{Br2(l)}$: $\\frac{31 + 193}{2} = 112$ kJ."
     }
   ],
   "bench": {
@@ -2298,6 +2730,214 @@
           }
         ],
         "finish": "Calorimetry gave the temperature drop, and $\\Delta H$ and $\\Delta S$ together gave the spontaneity and the crossover temperature."
+      }
+    },
+    "q8-work": {
+      "problems": [
+        {
+          "id": "q8-work#b1",
+          "quest": "q8-work",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A gas takes in 350 J of heat while a piston does 120 J of work on it. What is $\\Delta U$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "+230 J"
+            },
+            {
+              "id": "b",
+              "label": "−230 J"
+            },
+            {
+              "id": "c",
+              "label": "+470 J"
+            },
+            {
+              "id": "d",
+              "label": "−470 J"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Both put energy into the gas, so both are positive: $350 + 120 = 470$ J."
+        },
+        {
+          "id": "q8-work#b2",
+          "quest": "q8-work",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A gas expands from 2.0 L to 5.0 L against a steady 1.50 atm. How much work is done on the gas? ($1\\,\\text{L}\\cdot\\text{atm} = 101.3$ J)",
+          "options": [
+            {
+              "id": "a",
+              "label": "+456 J"
+            },
+            {
+              "id": "b",
+              "label": "−456 J"
+            },
+            {
+              "id": "c",
+              "label": "−4.5 J"
+            },
+            {
+              "id": "d",
+              "label": "−760 J"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$w = -P\\Delta V = -(1.50)(3.0) = -4.5\\,\\text{L}\\cdot\\text{atm}$, which is $-456$ J."
+        }
+      ],
+      "worked": {
+        "id": "q8-work#w",
+        "quest": "q8-work",
+        "beyondAp": true,
+        "title": "From a bomb to a data table",
+        "setup": "1.60 g of $\\ce{CH3OH}$ (32.0 g/mol) burns in a bomb calorimeter with a heat capacity of $9.06\\,\\frac{\\text{kJ}}{\\text{K}}$, and the temperature rises 4.00 K. The reaction is $\\ce{CH3OH(l) + \\frac{3}{2}O2(g) -> CO2(g) + 2H2O(l)}$. Find $\\Delta H$ for one mole at 298 K, where $RT = 2.48\\,\\frac{\\text{kJ}}{\\text{mol}}$.",
+        "steps": [
+          {
+            "say": "How many moles of $\\ce{CH3OH}$ burned?",
+            "kind": "number",
+            "answer": 0.05,
+            "unit": "mol",
+            "calc": "1.60/32.0",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{1.60}{32.0} = 0.0500$ mol."
+          },
+          {
+            "say": "How much heat did the bomb and its water take in?",
+            "kind": "number",
+            "answer": 36.24,
+            "unit": "kJ",
+            "calc": "9.06*4.00",
+            "hint": "The heat capacity is for each kelvin.",
+            "explain": "$9.06 \\times 4.00 = 36.2$ kJ."
+          },
+          {
+            "say": "What is $\\Delta U$ for one mole?",
+            "kind": "number",
+            "answer": -724.8,
+            "unit": "kJ/mol",
+            "calc": "-(9.06*4.00)/0.0500",
+            "hint": "The volume was fixed, so all the heat is $\\Delta U$. Mind the sign.",
+            "explain": "$\\frac{-36.24}{0.0500} = -724.8\\,\\frac{\\text{kJ}}{\\text{mol}}$."
+          },
+          {
+            "say": "What is $\\Delta H$ for one mole?",
+            "kind": "number",
+            "answer": -726.0,
+            "unit": "kJ/mol",
+            "calc": "-(9.06*4.00)/0.0500 + (1 - 1.5)*2.48",
+            "hint": "Count only the gases: one and a half moles become one.",
+            "explain": "$-724.8 + (-0.5)(2.48) = -726.0\\,\\frac{\\text{kJ}}{\\text{mol}}$."
+          }
+        ],
+        "finish": "The correction is small because only half a mole of gas is lost. For a reaction that makes or loses several moles of gas it matters more."
+      }
+    },
+    "q9-lattice": {
+      "problems": [
+        {
+          "id": "q9-lattice#b1",
+          "quest": "q9-lattice",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which crystal has the most negative lattice energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{NaF}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{MgO}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NaCl}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{KBr}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The ions in $\\ce{MgO}$ carry charges of 2+ and 2−. The attraction goes as the product of the charges, four times that of the other three, and these ions are small too."
+        },
+        {
+          "id": "q9-lattice#b2",
+          "quest": "q9-lattice",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "For $\\ce{LiF}$: $\\ce{Li(s) -> Li(g)}$ is +159 kJ, $\\ce{\\frac{1}{2}F2 -> F}$ is +79, ionizing $\\ce{Li}$ is +520, the electron affinity of $\\ce{F}$ is −328, and $\\Delta H_f$ is −616. What is the lattice energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "−1046 kJ"
+            },
+            {
+              "id": "b",
+              "label": "−186 kJ"
+            },
+            {
+              "id": "c",
+              "label": "−1702 kJ"
+            },
+            {
+              "id": "d",
+              "label": "+1046 kJ"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The gas ions stand at $159 + 79 + 520 - 328 = +430$ kJ. $-616 - 430 = -1046$ kJ."
+        }
+      ],
+      "worked": {
+        "id": "q9-lattice#w",
+        "quest": "q9-lattice",
+        "beyondAp": true,
+        "title": "The lattice energy of quicklime",
+        "setup": "Find the lattice energy of $\\ce{CaO}$. $\\ce{Ca(s) -> Ca(g)}$ takes 178 kJ, the two ionizations of $\\ce{Ca}$ take 590 and 1145 kJ, $\\ce{\\frac{1}{2}O2(g) -> O(g)}$ takes 249 kJ, and adding two electrons to $\\ce{O(g)}$ takes 603 kJ overall. $\\Delta H_f$ of $\\ce{CaO}$ is −635 kJ.",
+        "steps": [
+          {
+            "say": "How much energy turns $\\ce{Ca(s)}$ into $\\ce{Ca^{2+}(g)}$?",
+            "kind": "number",
+            "answer": 1913,
+            "unit": "kJ",
+            "calc": "178 + 590 + 1145",
+            "hint": "One step makes the gas and two take electrons off.",
+            "explain": "$178 + 590 + 1145 = 1913$ kJ."
+          },
+          {
+            "say": "How much turns oxygen gas into $\\ce{O^{2-}(g)}$?",
+            "kind": "number",
+            "answer": 852,
+            "unit": "kJ",
+            "calc": "249 + 603",
+            "hint": "Make the atom, then add the electrons.",
+            "explain": "$249 + 603 = 852$ kJ."
+          },
+          {
+            "say": "How far above the elements do the gas ions stand?",
+            "kind": "number",
+            "answer": 2765,
+            "unit": "kJ",
+            "calc": "1913 + 852",
+            "hint": "Add the two parts.",
+            "explain": "$1913 + 852 = 2765$ kJ."
+          },
+          {
+            "say": "What is the lattice energy?",
+            "kind": "number",
+            "answer": -3400,
+            "unit": "kJ",
+            "calc": "-635 - 2765",
+            "hint": "The solid lies 635 kJ below the elements.",
+            "explain": "$-635 - 2765 = -3400$ kJ."
+          }
+        ],
+        "finish": "The lattice energy is over four times that of $\\ce{NaCl}$, because the attraction goes as the product of the charges and each ion here carries two."
       }
     }
   }

@@ -151,7 +151,7 @@ export const CREW = Object.freeze([
   {
     id: 'ember-geologist', name: 'Theo Mbeki', role: 'Vent geologist', model: 'lab-m162',
     bio: 'Tracks volcano heat readings and was questioned when the vents suddenly dropped.',
-    helpsWith: ['q2-calorimetry'],
+    helpsWith: ['q2-calorimetry', 'q9-lattice'],
     schedule: [
       { post: 'hess-8', act: 'idleShift', for: [20, 30] },
       { post: 'transformer-1', act: 'look', for: [15, 25] },
@@ -166,6 +166,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q2-calorimetry': [
           ['Your water test identified that mystery metal and cleared my vent logs.']
+        ],
+        'q9-lattice': [
+          ['Six casks, all labeled, all moved out from under the water pipe. I sleep better.']
         ]
       }
     },
@@ -313,7 +316,7 @@ export const CREW = Object.freeze([
   {
     id: 'ember-pumps', name: 'Silas Grey', role: 'Pump keeper', model: 'yard-m106',
     bio: 'Tends the east steam well and nearly lost his pump when the tap cut in.',
-    helpsWith: ['q6-entropy'],
+    helpsWith: ['q6-entropy', 'q8-work'],
     schedule: [
       { post: 'bonds-7', act: 'idleShift', for: [40, 60] },
       { post: 'entropy-12', act: 'look', for: [15, 25] },
@@ -329,6 +332,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q6-entropy': [
           ['Seeing why steam spreads out on its own explained why my pump wouldn’t refill without more pressure.']
+        ],
+        'q8-work': [
+          ['Slow on the valve, and no more ice. I’d have rebuilt that pump a third time.']
         ]
       }
     },

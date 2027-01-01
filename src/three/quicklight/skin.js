@@ -14,12 +14,12 @@ import { picture } from './pictures.js';
 
 /** Metres one tile of each skin covers (LICENSE.md). */
 export const SKIN_METRES = {
-  conc: 2.7, forms: 2, floor: 3, blocks: 2.4, paint: 2.2, worn: 2.2, rust: 2.2, plate: 2, chequer: 1, jacket: 3.6, sheet: 2.7, profile: 2.4, rock: 2.7, brick: 2, clink: 2.5, props: 1
+  conc: 2.7, forms: 2, floor: 3, blocks: 2.4, paint: 2.2, worn: 2.2, rust: 2.2, plate: 2, chequer: 1, jacket: 3.6, sheet: 2.7, profile: 2.4, rock: 2.7, brick: 2, clink: 2.5, grey: 1.5, props: 1
 };
 /** The mean colour of each (sRGB hex), for the light bake's bounce and the 3D Off map. */
 export const SKIN_MEAN = {
   conc: 0x8d8b89, forms: 0x787775, floor: 0x767673, blocks: 0x7f7d79, paint: 0xc3c2c1, worn: 0x988c88, rust: 0x5f473a, plate: 0x767778, chequer: 0x616262, jacket: 0xb7b8b8,
-  sheet: 0x838384, profile: 0x949494, rock: 0x444344, brick: 0x5f4a3e, clink: 0x3e3a38, props: 0x5a524a
+  sheet: 0x838384, profile: 0x949494, rock: 0x444344, brick: 0x5f4a3e, clink: 0x3e3a38, grey: 0x706c68, props: 0x5a524a
 };
 
 export const wearSkin = wardrobe({ key: 'ql-skin', picture, metres: SKIN_METRES, mean: SKIN_MEAN });

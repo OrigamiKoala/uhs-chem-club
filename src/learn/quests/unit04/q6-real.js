@@ -6,19 +6,29 @@
  *   3  warm carbon dioxide from 250 K and explain why cold CO₂ reads low      -> Cold gas and attractions
  *   4  rank cold gases by how far each strays from the ideal gas law         -> Comparing cold gases
  *   5  find the volume and temperature where ammonia acts closest to ideal   -> Ideal conditions (low P, high T)
+ *   6  TYPED: Z for carbon dioxide from its gauge                           -> The compressibility factor
+ *   7  put the two van der Waals corrections in one at a time               -> what a and b each correct
+ *   8  press carbon dioxide at three temperatures                           -> Liquefying a gas; the critical temperature
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { gasTable, rig, tank, chip, stmt, cylRead, rigAt, GASES } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, choiceColumn, predictStage, youPredicted } from './_shared.js';
+import { heatTable, gFactorFixture, gCorrectFixture, gPressFixture, stmt as card } from '../../table/kits/heat.js';
+import { CO2, Z } from '../../engine/gasdata-real.js';
+import { choiceShape, CHOICE_BOUNDS, CHOICE_AT, TYPED_BOUNDS, TYPED_AT } from '../bench-shapes.js';
+import { judgeCard, judgeNumber } from '../bench-checks.js';
+import { widget, put, dial, cardIn, choiceColumn, predictStage, youPredicted, typed } from './_shared.js';
 
-export const meta = { stageCount: 5 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bideal gas(?:es)?\b/i, introducedAt: 2 },
-  { term: /\breal gas(?:es)?\b/i, introducedAt: 2 }
+  { term: /\breal gas(?:es)?\b/i, introducedAt: 2 },
+  { term: /\bcompressibility factor\b/i, introducedAt: 6 },
+  { term: /\bvan der waals\b/i, introducedAt: 7 },
+  { term: /\bcritical temperature\b/i, introducedAt: 8 }
 ];
 
 /** The gas laws, pressure and the speed screen are plain words here. */
@@ -28,6 +38,10 @@ export const QUEST_KEY = 'unit04/q6-real';
 
 /** Every key on this bench says what it does on its cap, so none carries a legend. */
 export function toolNoteFor() { return null; }
+
+const choiceTable = (shape, fixture) => heatTable({ pieces: shape.pieces, zones: shape.zones, fixtures: [fixture] }, { w: CHOICE_BOUNDS.w, h: CHOICE_BOUNDS.h, recorder: CHOICE_BOUNDS.recorder });
+const corrections = choiceShape(card, [['a', '$a$, for the attractions'], ['b', '$b$, for the particles\' own volume'], ['both', 'Both push it up equally']]);
+const pressing = choiceShape(card, [['t280', '280 K'], ['t300', '300 K'], ['t310', '310 K'], ['none', 'None of them']]);
 
 /* ------------------------------------------------------------------
    THE TABLES
@@ -286,11 +300,115 @@ export const STAGES = [
       reward: {
         log: 'Low pressure and high temperature act most ideal.',
         title: 'Ideal Conditions',
-        body: 'At large volume (low pressure) and high temperature, particles stay far apart and move too fast for attractions to matter. That is when real gases act most ideal.',
-        last: true
+        body: 'At large volume (low pressure) and high temperature, particles stay far apart and move too fast for attractions to matter. That is when real gases act most ideal.'
       }
     };
-  })()
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  {
+    id: 's6-factor',
+    title: 'One Number for the Difference',
+    briefing: {
+      speaker: 'Vess',
+      body: 'The compressibility factor, $Z = \\frac{PV}{nRT}$, is worked out from measured values. An ideal gas gives exactly 1.',
+      worked: {
+        find: '$Z$ for $2.00\\text{ mol}$ of a gas in $1.00\\text{ L}$ at $300\\text{ K}$, with the gauge at $5490\\text{ kPa}$',
+        steps: [
+          { tex: 'PV = (5490)(1.00) = \\hl{5490\\text{ kPa}\\cdot\\text{L}}', say: 'Multiply the measured pressure by the volume.' },
+          { tex: 'nRT = (2.00)(8.314)(300) = \\hl{4988\\text{ kPa}\\cdot\\text{L}}', say: 'Work out what the gas law gives for the same amount and temperature.' },
+          { tex: 'Z = \\frac{5490}{4988} = \\hl{1.10}', say: 'Divide: this gas pushes harder than an ideal one.' }
+        ]
+      }
+    },
+    prompt: 'What is $Z$ for this carbon dioxide?',
+    entry: { id: 'z', label: '$Z$', unit: '' },
+    widget,
+    table: heatTable({ fixtures: [gFactorFixture('cyl', TYPED_AT)] }, { w: TYPED_BOUNDS.w, h: TYPED_BOUNDS.h }),
+    hints: [
+      'Every value in $\\frac{PV}{nRT}$ is on the plate.',
+      'Compare the measured $PV$ with what $nRT$ gives.',
+      'Put the measured product on top and the gas law\'s product underneath.'
+    ],
+    check: judgeNumber({
+      entry: 'z', want: Z, tol: 0.012, none: 'Type the value of $Z$.', other: 'Divide the measured $PV$ by $nRT$.',
+      cases: [
+        [1 / Z, 'That is upside down. The measured $PV$ goes on top.', 0.012],
+        [Z / CO2.V, 'The volume is missing from the top of the fraction.', 0.02],
+        [1, 'An ideal gas gives 1. The gauge here does not read what the law gives.', 0.01]
+      ]
+    }),
+    reward: {
+      log: 'Z below 1: attractions win. Z above 1: particle volume wins.',
+      title: 'The Compressibility Factor',
+      body: '$Z = 0.819$: the gas pushes 18% less than the ideal gas law gives. A $Z$ under 1 means the attractions between particles matter more than the room they take up.',
+      math: {
+        find: '$Z$ for the carbon dioxide',
+        steps: [
+          { tex: 'PV = (4357)(0.500) = \\hl{2179\\text{ kPa}\\cdot\\text{L}}', say: 'Use the pressure the gauge reads.' },
+          { tex: 'nRT = (1.000)(8.314)(320) = \\hl{2660\\text{ kPa}\\cdot\\text{L}}', say: 'Work out the gas law\'s value for one mole at 320 K.' },
+          { tex: 'Z = \\frac{2179}{2660} = \\hl{0.819}', say: 'Divide the measured value by the law\'s.' }
+        ]
+      }
+    }
+  },
+
+  /* ---------------------------------------------------------------- 7 */
+  {
+    id: 's7-corrections',
+    title: 'Two Corrections',
+    choice: corrections.choice,
+    briefing: {
+      speaker: 'Vess',
+      body: 'The van der Waals equation adds two corrections to the gas law. The one with $a$ is for attractions between particles, and the one with $b$ is for the volume the particles fill.'
+    },
+    prompt: 'Which correction makes $Z$ rise above 1 when the gas is packed tight?',
+    widget,
+    table: choiceTable(corrections, gCorrectFixture('fit', CHOICE_AT)),
+    hints: [
+      'Switch on one correction at a time and watch the solid curve.',
+      'Compare each curve with the level line at $Z = 1$.',
+      'Ask which correction pushes the pressure up and which pulls it down.'
+    ],
+    check: judgeCard({
+      right: 'b', none: 'Choose one of the corrections.',
+      wrong: { a: 'With $a$ only, the curve falls below 1 and keeps falling.', both: 'Switch them on one at a time. They bend the curve in opposite directions.' }
+    }),
+    reward: {
+      log: 'b raises the pressure, a lowers it.',
+      title: 'Van der Waals',
+      body: 'The $b$ correction takes the particles\' own volume off the space they can move in, so they hit the walls more often. The $a$ correction pulls the curve down, and together they follow the measured dip and climb.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 8 */
+  {
+    id: 's8-liquefy',
+    title: 'Pressed into a Liquid',
+    choice: pressing.choice,
+    briefing: {
+      speaker: 'Vess',
+      body: 'Attractions can hold a pressed gas together as a liquid. Above its critical temperature, a gas cannot be pressed into a liquid at all.'
+    },
+    prompt: 'Which of these temperatures is above carbon dioxide\'s critical temperature?',
+    widget,
+    table: choiceTable(pressing, gPressFixture('press', CHOICE_AT)),
+    hints: [
+      'At each temperature, press the piston as far down as it goes.',
+      'Compare how much liquid each temperature leaves at the smallest volume.',
+      'Look for the temperature where the pressure keeps climbing and no liquid comes.'
+    ],
+    check: judgeCard({
+      right: 't310', none: 'Choose a temperature.',
+      wrong: { t280: 'At 280 K liquid appears by 0.30 L. Look at the liquid reading.', t300: 'Press the 300 K gas to 0.10 L and read the liquid.', none: 'Press the gas to 0.10 L at every temperature before you decide.' }
+    }),
+    reward: {
+      log: 'Above its critical temperature a gas will not turn to liquid.',
+      title: 'Critical Temperature',
+      body: 'At 280 K and 300 K the pressure stops climbing while the gas turns to liquid. At 310 K the particles move too fast for their attractions to hold them, however hard you press.',
+      last: true
+    }
+  }
 ];
 
 
@@ -302,7 +420,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'Summary',
-      body: 'Real gases stray from the ideal gas law at high pressure (because particle volume takes up space) and at low temperature (because attractions lower pressure). They behave most ideally at low pressure and high temperature.'
+      body: 'Real gases stray from the ideal gas law at high pressure (because particle volume takes up space) and at low temperature (because attractions lower pressure). They behave most ideally at low pressure and high temperature. The van der Waals equation corrects the law for both effects, and below its critical temperature a gas can be pressed into a liquid.'
     }
   ]
 };
@@ -316,7 +434,10 @@ export const SOLUTIONS = [
   [dial(RIG, 'volume', 6), put('more', 'slot:show')],
   [dial(RIG, 'temp', 4), put('attractions', 'slot:answer')],
   [{ fetch: 'drawoff' }, dial(RIG, 'temp', 1), dial(RIG, 'temp', 3), put('c', 'rail:0'), put('a', 'rail:1'), put('b', 'rail:2')],
-  [dial(RIG, 'volume', 3), dial(RIG, 'temp', 3)]
+  [dial(RIG, 'volume', 3), dial(RIG, 'temp', 3)],
+  [typed('z', '0.819')],
+  [dial('fit', 'm', 2), dial('fit', 'm', 3), put('b', 'slot:ans')],
+  [dial('press', 'T', 3), dial('press', 'V', 4), put('t310', 'slot:ans')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -325,7 +446,10 @@ export const MISSES = [
   [dial(RIG, 'volume', 6), put('exact', 'slot:show')],
   [dial(RIG, 'temp', 2), put('volume', 'slot:answer')],
   [put('b', 'rail:0'), put('a', 'rail:1'), put('c', 'rail:2')],
-  [dial(RIG, 'volume', 1), dial(RIG, 'temp', 3)]
+  [dial(RIG, 'volume', 1), dial(RIG, 'temp', 3)],
+  [typed('z', '1.22')],
+  [dial('fit', 'm', 2), put('a', 'slot:ans')],
+  [dial('press', 'T', 2), dial('press', 'V', 3), put('t300', 'slot:ans')]
 ];
 
 function blankState() { return {}; }

@@ -108,7 +108,9 @@ export const ROOMS = [
   { id: 'room-3', site: 'site-3', rect: { minX: -21.4, maxX: -8.8, minZ: 14, maxZ: 27.4 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'vault', top: 5.4, sky: 0.12 },
   { id: 'room-4', site: 'site-4', rect: { minX: -20.4, maxX: -8.8, minZ: -8.6, maxZ: 3.0 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'beams', top: 4.6, sky: 0.12 },
   { id: 'room-5', site: 'site-5', rect: { minX: -21.4, maxX: -8.8, minZ: -32, maxZ: -19 }, floor: GALLERY, onto: 'gallery', doorT: 0.8, shell: 'hall', top: 6.0, sky: 0.12 },
-  { id: 'room-6', site: 'site-6', rect: { minX: 4.6, maxX: 17.6, minZ: -80, maxZ: -67 }, floor: FOOT, onto: 'apron', doorT: 0.6, shell: 'cage', top: 5.2, ridge: 6.4, sky: 0.5 }
+  { id: 'room-6', site: 'site-6', rect: { minX: 4.6, maxX: 17.6, minZ: -80, maxZ: -67 }, floor: FOOT, onto: 'apron', doorT: 0.6, shell: 'cage', top: 5.2, ridge: 6.4, sky: 0.5 },
+  { id: 'room-7', site: 'site-7', rect: { minX: -47.8, maxX: -34.6, minZ: -62.4, maxZ: -49.8 }, floor: CREST, onto: 'road', doorT: 0.6, shell: 'slab', top: 5.2, sky: 0.3, window: { x: [-43.4, -37.0], y: [1.4, 4.2] } },
+  { id: 'room-8', site: 'site-8', rect: { minX: -65.2, maxX: -52.6, minZ: -85.7, maxZ: -73.5 }, floor: CREST, onto: 'yard-n', doorT: 0.6, shell: 'barrel', top: 4.9, ridge: 6.8, sky: 0.3, window: { x: [-61.4, -55.2], y: [1.4, 4.1] } }
 ];
 
 /** The roof slab's least thickness over a chamber in the wall, and the deck's own slab over it all. */
@@ -251,7 +253,7 @@ function buildVolumes() {
   add({ id: 'pier', kind: 'pier', rect: rect(PIER.minX, WALL.roadW, PIER.minZ, PIER.maxZ), floor: { y0: PIER.head, y1: CREST, axis: 'x', from: PIER.minX, to: WALL.roadW }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'road'), open('minX', PIER.minZ, PIER.maxZ, 'platform')] });
   road.openings.push(open('minX', PIER.minZ, PIER.maxZ, 'pier'));
   add({ id: 'platform', kind: 'pier', rect: rect(Q.minX, Q.maxX, Q.minZ, Q.maxZ), floor: { y0: PIER.head }, openings: [open('maxX', PIER.minZ, PIER.maxZ, 'pier')] });
-  const outside = { road, gallery, apron };
+  const outside = { road, gallery, apron, 'yard-n': vols.find(v => v.id === 'yard-n') };
   // The rooms and the passages into them: every door in the room's east side.
   for (const r of ROOMS) {
     const n = r.id.slice(5);
@@ -339,6 +341,9 @@ export function makeBarragePlan() {
       const top = v.kind === 'room' ? (v.room.ridge ?? v.room.top) : (v.roof ?? 4.4);
       const sky = v.kind === 'room' ? v.room.sky : v.kind === 'gallery' || v.kind === 'adit' ? GALLERY_SKY : DOOR_SKY;
       const lo = v.floor.y0;
+      // The two far gate houses take their doorway in with the room: the mask holds twenty boxes.
+      if (v.kind === 'passage' && ['door-7', 'door-8'].includes(v.id)) continue;
+      if (['slab', 'barrel'].includes(v.room?.shell)) { boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [r.maxX + v.room.doorT + 0.05, lo + top + 0.3, r.maxZ + 0.05], sky }); continue; }
       boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [r.maxX + 0.05, lo + top + 0.3, r.maxZ + 0.05], sky });
     }
     const openings = [];
@@ -351,6 +356,7 @@ export function makeBarragePlan() {
         reach: { min: [v.minX, lo - 0.3, v.minZ], max: [v.maxX, lo + (r.ridge ?? r.top) + 0.3, v.maxZ + 0.6] }
       });
       const d = r.door.rect;
+      if (r.shell === 'slab' || r.shell === 'barrel') continue;   // the mask holds nine openings
       openings.push({ id: `${r.id}-door`, axis: 'x', at: d.maxX, lo: [lo, d.minZ], hi: [lo + DOOR.top, d.maxZ], reach: { min: [v.minX, lo - 0.3, v.minZ], max: [d.maxX + 0.1, lo + (r.ridge ?? r.top) + 0.3, v.maxZ] } });
     }
     openings.push({ id: 'hall-window', axis: 'x', at: H.maxX, lo: [H.window.y[0], H.bays[0] - H.window.half], hi: [H.window.y[1], H.bays[2] + H.window.half], reach: { min: [H.minX, H.floor - 0.3, H.minZ], max: [H.maxX + 0.1, H.crown + 0.2, H.maxZ] } });

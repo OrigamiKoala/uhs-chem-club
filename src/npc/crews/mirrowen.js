@@ -90,7 +90,7 @@ export const CREW = Object.freeze([
   {
     id: 'mirrowen-barge', name: 'Pim Doorn', role: 'Boatman', model: 'hand-m112',
     bio: 'Lives aboard his frozen cargo boat and worries the planks will split.',
-    helpsWith: ['q1-states'],
+    helpsWith: ['q1-states', 'q8-fraction'],
     schedule: [
       { post: 'shed-1', act: 'idle', for: [20, 30] },
       { post: 'shed-2', act: 'idleShift', for: [15, 25] },
@@ -105,6 +105,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q1-states': [
           ['Hearing it’s still plain water calmed my nerves. At least the wood isn’t rotting in acid.']
+        ],
+        'q8-fraction': [
+          ['I had two more of those drums aboard. They’re out on the ice now, a long way from my stove.']
         ]
       }
     },
@@ -318,7 +321,7 @@ export const CREW = Object.freeze([
   {
     id: 'mirrowen-dockwatch', name: 'Bertil Moss', role: 'Dock watch', model: 'watch-m171',
     bio: 'Guards the night piers and blames himself for missing the barrel dumpers.',
-    helpsWith: ['q4-solids'],
+    helpsWith: ['q4-solids', 'q9-particles'],
     schedule: [
       { post: 'grip-4', act: 'idleShift', for: [40, 60] },
       { post: 'ice-wall-2', act: 'look', for: [15, 25] },
@@ -334,6 +337,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q4-solids': [
           ['Sorting the ice from the glass scraps kept me from shoveling sharp pieces onto the public walkway.']
+        ],
+        'q9-particles': [
+          ['Road salt on the walkway, sugar in my tea. I won’t mix those up again.']
         ]
       }
     },

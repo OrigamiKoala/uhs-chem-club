@@ -76,5 +76,21 @@ export const INTROS = {
       'There was a splash of water in that, and the lid was screwed down. Somebody left it by the heater so it wouldn’t freeze.',
       'I sleep ten feet from there. We’ve got forty more just like it in the shed, and I have to lift every one.'
     ]
+  },
+  'q8-fraction': {
+    who: 'mirrowen-barge', when: 'Before dawn',
+    event: { kind: 'flare', what: 'drum' },
+    tell: [
+      'That’s heavy fuel. I’ve burned it in my cabin for twelve years and you can hold a match over it.',
+      'I only cracked the lid to fill my stove. I’ve got no eyebrows left, and I’ve got two more of those on the boat.'
+    ]
+  },
+  'q9-particles': {
+    who: 'mirrowen-dockwatch', when: 'Last night',
+    event: { kind: 'freeze', trough: true },
+    tell: [
+      'That was liquid when I walked past it. The one beside it had the same amount stirred in, and that one never froze.',
+      'I’m supposed to be keeping this walkway clear. If I spread the wrong stuff, someone goes into the canal on my watch.'
+    ]
   }
 };

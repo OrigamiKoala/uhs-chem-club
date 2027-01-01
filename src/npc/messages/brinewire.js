@@ -99,6 +99,38 @@ export const MESSAGES = [
     signoff: 'Ilse Varga'
   },
   {
+    id: 'unit10/q7-agents',
+    questKey: 'unit10/q7-agents',
+    worldId: 'unit10',
+    worldName: 'Brinewire',
+    questTitle: 'Redox in Depth',
+    fromId: 'brinewire-pools',
+    fromName: 'Wendel Graf',
+    fromRole: 'Pool keeper',
+    subject: 'The brown pool',
+    body: [
+      'The mud is manganese dioxide, and the lab says the waste is gone. I raked four barrows of it off the bottom this morning.',
+      'I’d written that pool off. I’ll be able to fill it with clean brine again by the weekend.'
+    ],
+    signoff: 'Wendel'
+  },
+  {
+    id: 'unit10/q8-compete',
+    questKey: 'unit10/q8-compete',
+    worldId: 'unit10',
+    worldName: 'Brinewire',
+    questTitle: 'Which Ion Goes First',
+    fromId: 'brinewire-cells',
+    fromName: 'Arun Sethi',
+    fromRole: 'Cell technician',
+    subject: 'The two crates',
+    body: [
+      'I’ve pulled every dry cell off the night shift. They’ll do for doorbells, where nobody leans on them for hours.',
+      'The alkaline ones cost more, and I’ve already had words with the office about that. The office doesn’t walk the jetty at two in the morning.'
+    ],
+    signoff: 'Arun'
+  },
+  {
     id: 'unit10/boss-clamp',
     questKey: 'unit10/boss-clamp',
     worldId: 'unit10',

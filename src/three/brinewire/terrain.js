@@ -492,7 +492,7 @@ function prism(axis, a, b, pts) {
 /**
  * A GATE HOUSE on the crest: it stands off the road's west side on a pier in the lagoon. Concrete block walls; its front wall is
  * on the road's parapet line, its door through it. Room 1 is gabled (ridge east and west); room 2 is a lean-to rising to the
- * lagoon. Each has a window in its south wall, toward the back, that the low west-south-west sun comes in by.
+ * lagoon; room 7 has a flat slab; room 8, off the north yard, a curved roof. Each has a window in its south wall, toward the back, that the low west-south-west sun comes in by.
  */
 function buildGateHouse(plan, room, put) {
   const r = room.vol.rect, L = room.level, T = WALL_T;
@@ -550,6 +550,28 @@ function buildGateHouse(plan, room, put) {
       put('steel', span(x - 0.05, x + 0.05, eave, ridge - 0.2, midZ - 0.05, midZ + 0.05, 1));
     }
     put('steel', span(r.minX, r.maxX, ridge - 0.34, ridge - 0.14, midZ - 0.08, midZ + 0.08, 1));
+  } else if (room.shell === 'slab') {
+    // Room 7: a poured slab on rolled joists, a kerb of copings round it, a raised light over the back.
+    put('concrete', span(X0, X1, eave + 0.02, eave + 0.34, Z0, Z1, 2.4));
+    put('coping', copingUnits(X0 - 0.06, X1 + 0.06, eave + 0.34, eave + 0.5, Z0 - 0.06, Z0 + 0.34, 1.2)); put('coping', copingUnits(X0 - 0.06, X1 + 0.06, eave + 0.34, eave + 0.5, Z1 - 0.34, Z1 + 0.06, 1.2));
+    put('coping', span(X0 - 0.06, X0 + 0.34, eave + 0.34, eave + 0.5, Z0 + 0.34, Z1 - 0.34, 1.2)); put('coping', span(X1 - 0.34, X1 + 0.06, eave + 0.34, eave + 0.5, Z0 + 0.34, Z1 - 0.34, 1.2));
+    for (let i = 0; i < 6; i++) {
+      const x = r.minX + (r.maxX - r.minX) * (i + 0.5) / 6;
+      put('steel', span(x - 0.09, x + 0.09, eave - 0.03, eave + 0.02, r.minZ, r.maxZ, 1)); put('steel', span(x - 0.012, x + 0.012, eave - 0.3, eave - 0.03, r.minZ, r.maxZ, 1)); put('steel', span(x - 0.09, x + 0.09, eave - 0.33, eave - 0.3, r.minZ, r.maxZ, 1));
+      for (const [za, zb] of [[r.minZ, r.minZ + 0.24], [r.maxZ - 0.24, r.maxZ]]) put('coping', span(x - 0.2, x + 0.2, eave - 0.55, eave - 0.33, za, zb, 1));
+    }
+  } else if (room.shell === 'barrel') {
+    // Room 8: curved sheet on rolled steel ribs, its crown east and west; the end walls rise into it in courses.
+    const half = (Z1 - Z0) / 2, rise = ridge - eave, R = (half * half + rise * rise) / (2 * rise), arc = z => eave + Math.sqrt(R * R - (z - midZ) ** 2) - (R - rise), n = 14;
+    for (let i = 0; i < n; i++) {
+      const za = Z0 + (Z1 - Z0) * i / n, zb = Z0 + (Z1 - Z0) * (i + 1) / n, ya = arc(za), yb = arc(zb), l = Math.hypot(zb - za, yb - ya), tilt = -Math.atan2(yb - ya, zb - za), zm = (za + zb) / 2, ym = (ya + yb) / 2;
+      const lay = (key, x0, x1, t, up, d = 0.03) => { const q = block(x1 - x0, t, l + d, 0, 0, 0, 1.8); q.rotateX(tilt); q.translate((x0 + x1) / 2, ym + up, zm); put(key, q); };
+      lay('roof', X0, X1, 0.07, 0.12); lay('timber', X0 + 0.25, X1 - 0.25, 0.04, 0.05);
+      if (i > 0 && i < n - 1) for (let k = 1; k < 5; k++) { const x = r.minX + (r.maxX - r.minX) * k / 5; lay('steel', x - 0.08, x + 0.08, 0.025, 0.015); lay('steel', x - 0.012, x + 0.012, 0.15, -0.07); lay('steel', x - 0.08, x + 0.08, 0.025, -0.155); }
+    }
+    for (let k = 1; k < 5; k++) { const x = r.minX + (r.maxX - r.minX) * k / 5; put('steel', span(x - 0.02, x + 0.02, eave - 0.02, eave + 0.02, r.minZ, r.maxZ, 1)); for (const [za, zb] of [[r.minZ, r.minZ + 0.26], [r.maxZ - 0.26, r.maxZ]]) put('coping', span(x - 0.18, x + 0.18, eave - 0.3, eave, za, zb, 1)); }
+    const edge = []; for (let i = 0; i <= 20; i++) { const z = r.maxZ + T - (r.maxZ - r.minZ + 2 * T) * i / 20; edge.push([z, Math.max(eave + 0.01, arc(z))]); }
+    for (const [gx0, gx1] of [[r.minX - T, r.minX], [r.maxX, r.maxX + T]]) put('gable', prism('x', gx0, gx1, [[r.minZ - T, eave], [r.maxZ + T, eave], ...edge]));
   } else {
     // A lean-to rising west to the lagoon: the sheet on purlins on two steel rafters; the side walls rise with it in courses.
     const run = X1 - X0, rise = ridge - eave, ang = Math.atan2(rise, run), len = Math.hypot(run, rise);

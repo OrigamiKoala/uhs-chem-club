@@ -10,7 +10,7 @@
  *
  *  - NO TWO THINGS OCCUPY THE SAME SPACE: the real `BrinewireWorld` is built in Node and every pair of bodies measured
  *    (tolerance 0.06 m); nothing is buried under the floor it stands on; the landmarks' footprints are disjoint.
- *  - All six benches have a host, every site names a quest the plan declares, says truly whether it is built, and its label
+ *  - All eight benches have a host, every site names a quest the plan declares, says truly whether it is built, and its label
  *    is a signpost (`Bench N - <what it teaches>`, six words at most).
  *  - Every site FACES ITS APPROACH, stands on a level floor with its lane, and its bench deploys onto a real plate under a
  *    lamp; every room has at least two lamps of its own.
@@ -29,7 +29,7 @@
  * hold the numbers the site spec declares, through `tools/lib/world-shape-checks.mjs`:
  *
  *  - three walk levels 6 m apart (crest, gallery, foot); bench ground spans 12 m on three levels, in bench order along the
- *    crest and down the ramp; all six benches housed, each R5 or better; every room at least 11.2 x 11 m inside with 4.4 m
+ *    crest and down the ramp; all eight benches housed, each R5 or better; every room at least 11.2 x 11 m inside with 4.4 m
  *    over the plate, no two the same size or roofed alike;
  *  - no bench stands on another world's bench coordinates; the benches are not on one circle and not in two columns;
  *  - NO PLATE CAN BE SEEN FROM THE SPAWN, and from each bench's mark no other plate;
@@ -130,10 +130,12 @@ const wayLength = (x, z) => {
 
 const chart = readFileSync(join(root, 'src/learn/worlds/unit10-electrochemistry.js'), 'utf8');
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
-const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis'];
+const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 'q5-load', 'q6-electrolysis', 'q7-agents', 'q8-compete'];
+// Past AP: these stand by the road at the head of the walk, passed on the way to the first bench and come back to after the last.
+const PAST_AP = ['q7-agents', 'q8-compete'];
 {
   const siteQuests = world.sites.map(s => s.questId);
-  check(world.sites.length === 6 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'six sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
+  check(world.sites.length === 8 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'eight sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
   const missing = chartQuests.filter(q => !q.id.startsWith('boss') && !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
   const invented = siteQuests.filter(q => !PLAN_QUESTS.includes(q));
@@ -157,13 +159,14 @@ const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 
   }
   check(off.length === 0, 'every site label names its bench by what it teaches, in six words or fewer', off.join('\n         '));
   const stages = world.sites.map(s => s.stage);
-  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 6', 'site stage numbers are out of order');
+  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run in order', 'site stage numbers are out of order');
   const badA = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
   check(badA.length === 0, 'every site has a usable approach mark', `approach marks out of range: ${badA.map(s => s.id).join(', ')}`);
   // Bench order is the walk's order: along the crest from the north yard, down the ramp, into the gallery, on to the foot.
-  const order = world.sites.map(s => wayLength(s.approachPos[0], s.approachPos[2]));
+  const exam = world.sites.filter(s => !PAST_AP.includes(s.questId));
+  const order = exam.map(s => wayLength(s.approachPos[0], s.approachPos[2]));
   const gallery = world.sites.filter(s => Math.abs(s.pos[1] - GALLERY) < 1e-6).map(s => s.id);
-  const inOrder = order.every((v, i) => i === 0 || v > order[i - 1] || (gallery.includes(world.sites[i].id) && gallery.includes(world.sites[i - 1].id)));
+  const inOrder = order.every((v, i) => i === 0 || v > order[i - 1] || (gallery.includes(exam[i].id) && gallery.includes(exam[i - 1].id)));
   check(inOrder, `the benches stand in bench order along the way (${order.map(v => v.toFixed(0)).join(', ')} m from the spawn; the gallery's three off one corridor)`, `bench order and walk order differ: ${order.map(v => v.toFixed(0)).join(', ')}`);
 }
 
@@ -605,14 +608,18 @@ const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 
     {
       const again = new BrinewireWorld(null);
       again.mergeWorks();
+      // The two houses past AP come in at 30 m (`roomSeen`), and have a budget of their own.
+      const past = new Map([['host-test-house', [0, 0]], ['host-battery-house', [0, 0]]]);
       let draws = 0, tris = 0;
       again.scene.traverse(o => {
         if (!(o.isMesh || o.isLine || o.isPoints)) return;
         for (let n = o; n; n = n.parent) if (!n.visible) return;
-        draws += Array.isArray(o.material) && o.geometry?.groups?.length ? o.geometry.groups.length : 1;
-        const g = o.geometry;
-        if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+        const g = o.geometry, d = Array.isArray(o.material) && g?.groups?.length ? g.groups.length : 1; let t = 0, top = o;
+        while (top.parent && !past.has(top.name)) top = top.parent;
+        if (g) t = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
+        if (past.has(top.name)) { past.get(top.name)[0] += d; past.get(top.name)[1] += t; } else { draws += d; tris += t; }
       });
+      for (const [name, [d, t]] of past) check(d > 0 && d <= 45 && t <= 130000, `${name} costs ${d} draws and ${Math.round(t / 1000)}k triangles while it stands (its budget is 45 and 130k)`, `${name} is over its budget: ${d} draws, ${Math.round(t / 1000)}k triangles`);
       check(draws <= 700 && tris <= 1300000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 700 and 1300k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
       again.dispose();
     }
