@@ -15,7 +15,7 @@ const sites = Object.entries(HOST_PLAN).map(([id, p]) => {
   return { id, questId: p.questId, stage: p.stage, pos: [r2(p.pos[0]), 0, r2(p.pos[1])], approachPos: [ax, 1.6, az], label: p.label, structure: p.structure, built: existsSync(join(root, 'src/learn/quests/unit15', `${p.questId}.js`)), route: routeTo(id), floor: 0 };
 });
 const out = {
-  id: 'touchstone', name: 'Touchstone', place: 'Assay house', oneLine: 'Measure, mix, titrate, weigh, and separate by hand, and say how far your number can be trusted.', sky: 'touchstone-sky',
+  id: 'touchstone', name: 'Touchstone', place: 'Old laboratory', oneLine: 'Measure, mix, titrate, weigh, and separate by hand, and say how far your number can be trusted.', sky: 'touchstone-sky',
   ambience: { fogColor: 0xb9c3cc, fogNear: 120, fogFar: 1100 }, spawn: { pos: [...SPAWN], lookAt: [0, 2.6, 0] }, pad: { pos: [PAD[0], 0, PAD[1]], r: 10 },
   roads: [], sites, landmarks: [{ asset: 'landing-pad', pos: [PAD[0], 0, PAD[1]], rotY: 0, radius: 9 }],
   t2: { stillCamera: Object.fromEntries(Object.entries(HOST_PLAN).map(([id, p]) => { const e = hostToWorld(p, 0, APPROACH), a = hostToWorld(p, 0, 0); return [id, { pos: [e[0], 1.6, e[1]], lookAt: [a[0], 1.1, a[1]] }]; })) },

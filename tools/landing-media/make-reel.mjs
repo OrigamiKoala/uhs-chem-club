@@ -1,32 +1,35 @@
 #!/usr/bin/env node
 /**
- * make-reel.mjs — Builds the landing page showcase video (public/art/landing-reel.mp4)
- * and its poster frame (public/art/landing-reel.jpg) from the game's code-rendered 3D world films.
+ * make-reel.mjs — Builds the showcase film under the README's title, on /about and on the Info page (public/art/landing-reel.mp4),
+ * its poster frame (public/art/landing-reel.jpg) and the small moving picture GitHub shows in its place (docs/media/landing-reel.webp),
+ * from the game's code-rendered 3D world films.
  *
  * Every source clip in public/briefings/*.mp4 was rendered by Blender from Avalon's own 3D worlds
  * (tools/briefing-films/). This script takes one long, scenic moment from every world's film, plus the
  * Avalon seen from outside, and joins them with slow crossfades into a looping H.264 video.
- * The page plays it only once all of it has arrived, so its size is how long a visitor waits: keep it small.
+ * Keep it small: a visitor waits for it.
  *
- * Run (needs ffmpeg, and Python with numpy for the flash check):
+ * Run (needs ffmpeg, img2webp (`brew install webp`), and Python with numpy for the flash check):
  *   node tools/landing-media/make-reel.mjs
  * SCORES=1 prints how alike each scene's least alike neighbouring frames are.
  */
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const BRIEFINGS = path.join(ROOT, 'public', 'briefings');
 const OUT_MP4 = path.join(ROOT, 'public', 'art', 'landing-reel.mp4');
+const OUT_README = path.join(ROOT, 'docs', 'media', 'landing-reel.webp');
 const OUT_POSTER = path.join(ROOT, 'public', 'art', 'landing-reel.jpg');
 
 const WIDTH = 1280;
 const HEIGHT = 720;
 const FADE = 0.8;
-// Seconds from one scene's arrival to the next one's: long enough to take a place in behind the sign-in card.
+// Seconds from one scene's arrival to the next one's: long enough to take a place in.
 const HOLD = 3.95;
 // How alike two neighbouring frames' patterns must be (1 is the same) for them to be one shot. Every cut in the films scores 0.67 or less.
 // Brightness is left out of it, so a bolt of lightning over the same view is not taken for a cut.
@@ -53,6 +56,7 @@ const CLIPS = [
   { film: 'unit10', shot: 4, from: 0.2, label: 'Brinewire arcing pylons' },
   { film: 'unit12', shot: 1, from: 0.4, label: 'Lodestone magnet lifting barrels' },
   { film: 'unit14', shot: 2, from: 0.6, label: 'Cinderhalo reactor arch, flying over' },
+  { film: 'unit15', shot: 2, from: 0.3, label: 'Touchstone, down the laboratory hall' },
 ];
 const left = Object.keys(FILMS).filter(f => f.startsWith('unit') && !CLIPS.some(c => c.film === f));
 if (left.length) { console.error(`No scene from ${left.join(', ')}: every world needs one in CLIPS`); process.exit(1); }
@@ -128,9 +132,18 @@ execFileSync('ffmpeg', [
   OUT_POSTER,
 ], { stdio: 'inherit' });
 
+// GitHub plays no video from a repository. This is the same film as a small moving picture, about two seconds of each scene.
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'reel-'));
+  execFileSync('ffmpeg', ['-v', 'error', '-i', OUT_MP4, '-vf', `select='between(mod(t,${frames(HOLD) / FPS}),0.3,2.5)*not(mod(n,2))',scale=720:-2:flags=lanczos`, '-fps_mode', 'passthrough', path.join(dir, '%04d.png')], { stdio: 'inherit' });
+  fs.mkdirSync(path.dirname(OUT_README), { recursive: true });
+  execFileSync('img2webp', ['-loop', '0', '-lossy', '-q', '50', '-m', '4', '-d', String(Math.round(2000 / FPS)), ...fs.readdirSync(dir).sort().map(n => path.join(dir, n)), '-o', OUT_README], { stdio: ['ignore', 'ignore', 'inherit'] });
+  fs.rmSync(dir, { recursive: true });
+}
+
 // Lightning and arcing pylons are in it, and everybody who opens the site sees it: it must not flash too often to be safe.
 const look = spawnSync('python3', [path.join(ROOT, 'tools', 'briefing-films', 'check-film.py'), OUT_MP4], { stdio: 'inherit' });
 if (look.status !== 0) { console.error('The reel failed the flash check, or it could not run (python3 with numpy).'); process.exit(1); }
 
 const stat = fs.statSync(OUT_MP4);
-console.log(`Built ${path.relative(ROOT, OUT_MP4)} (${(stat.size / 1024 / 1024).toFixed(2)} MB) and ${path.relative(ROOT, OUT_POSTER)}`);
+console.log(`Built ${path.relative(ROOT, OUT_MP4)} (${(stat.size / 1024 / 1024).toFixed(2)} MB) ${path.relative(ROOT, OUT_POSTER)} and ${path.relative(ROOT, OUT_README)} (${(fs.statSync(OUT_README).size / 1024 / 1024).toFixed(2)} MB)`);

@@ -177,6 +177,46 @@ class Kit:
                         take = todo & ~np.roll(todo, d, ax); px[take] = np.roll(px, d, ax)[take]; todo &= ~take
                 i.pixels.foreach_set(px.ravel()); i.update()
 
+    def wear(self, name, picture, tone=1.0, glow=0.0, cut=0.4):
+        """Give a cut-out plant back the photograph the game has already let go of. `picture` is a path under public/. Returns the material."""
+        hit = [m for o in self.world_objs if o.type == 'MESH' and name in o.name for m in o.data.materials if m]
+        if not hit: raise KeyError(f'wear: nothing called {name}')
+        m = self._leaf(name, picture, tone, glow, cut, flip=True)      # (a .glb counts its pictures from the top)
+        for o in self.world_objs:
+            if o.type == 'MESH' and name in o.name: o.data.materials[0] = m
+        return m
+
+    def _leaf(self, name, picture, tone=1.0, glow=0.0, cut=0.4, shade=None, flip=False):
+        """A leaf cut out of its photograph: no gloss, and the sun comes some way through it (`glow`, 0..1)."""
+        m = bpy.data.materials.new('leaf:' + name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.remove(self._bsdf(m))
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(ROOT, 'public', picture), check_existing=True); uv = N.new('ShaderNodeUVMap').outputs[0]
+        if flip: q = N.new('ShaderNodeVectorMath'); q.operation = 'MULTIPLY_ADD'; L.new(uv, q.inputs[0]); q.inputs[1].default_value = (1, -1, 1); q.inputs[2].default_value = (0, 1, 0); uv = q.outputs[0]
+        L.new(uv, t.inputs[0])
+        g = N.new('ShaderNodeVectorMath'); g.operation = 'MULTIPLY'; L.new(t.outputs[0], g.inputs[0]); g.inputs[1].default_value = tone if hasattr(tone, '__len__') else (tone,) * 3; col = g.outputs[0]
+        if shade:
+            a = N.new('ShaderNodeVertexColor'); a.layer_name = shade; q = N.new('ShaderNodeVectorMath'); q.operation = 'MULTIPLY'; L.new(col, q.inputs[0]); L.new(a.outputs[0], q.inputs[1]); col = q.outputs[0]
+        d = N.new('ShaderNodeBsdfDiffuse'); tl = N.new('ShaderNodeBsdfTranslucent'); mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = glow; L.new(d.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2])
+        for n in (d, tl): L.new(col, n.inputs['Color'])
+        c = N.new('ShaderNodeMath'); c.operation = 'GREATER_THAN'; c.inputs[1].default_value = cut; L.new(t.outputs[1], c.inputs[0])
+        tr = N.new('ShaderNodeBsdfTransparent'); o = N.new('ShaderNodeMixShader'); L.new(c.outputs[0], o.inputs[0]); L.new(tr.outputs[0], o.inputs[1]); L.new(mx.outputs[0], o.inputs[2]); L.new(o.outputs[0], N['Material Output'].inputs[0])
+        return m
+
+    def cards(self, eye, sun, picture, tone=1.0, glow=0.45, clear=0.0, skip=None):
+        """The world's trees that are pictures turned to the eye (`cards` in its .json), turned to this shot's camera at `eye`. Each has a second sheet square
+        to the sun (`sun`: its compass heading), which only the light sees: the shadow. `clear`: none nearer the camera than this. `skip(x, z)`: leave it out."""
+        a = math.radians(sun); T = [c for c in self.meta['cards']['list'] if math.hypot(c[0] - eye[0], c[2] - eye[2]) > clear and not (skip and skip(c[0], c[2]))]
+        for kind in ('tree-seen', 'tree-shade'):
+            V, UV, NR, K = [], [], [], []
+            for x, y, z, w, h, u0, v0, u1, v1, k in T:
+                ox, oz = (eye[0] - x, eye[2] - z) if kind == 'tree-seen' else (math.sin(a), math.cos(a)); d = math.hypot(ox, oz) or 1; ox /= d; oz /= d; rx, rz = oz, -ox
+                for cx, cy, u, v in ((-1, 0, u0, v0), (1, 0, u1, v0), (1, 1, u1, v1), (-1, 1, u0, v1)):
+                    V.append((x + rx * w * cx, y + h * cy, z + rz * w * cx)); UV.append((u, v)); K.append((k, k * .98, k * .86, 1)); n = np.array((rx * cx * .8 + ox * .6, .5 + .7 * cy, rz * cx * .8 + oz * .6)); NR.append(n / np.linalg.norm(n))
+            o = self.mesh(kind, V, [(i, i + 1, i + 2, i + 3) for i in range(0, len(V), 4)], tile_uv=False); me = o.data
+            me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array(UV, np.float32).ravel()); me.color_attributes.new('tone', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', np.array(K, np.float32).ravel())
+            me.normals_split_custom_set_from_vertices([(n[0], -n[2], n[1]) for n in NR]); me.materials.append(self._leaf(kind, picture, tone, glow, 0.35, 'tone'))
+            if kind == 'tree-seen': o.visible_shadow = False
+            else: o.visible_camera = o.visible_glossy = o.visible_diffuse = o.visible_transmission = False
+
     def even_haze(self, amount=0.6):
         """Light the haze by a second sun that casts no shadow. In a wide fog the sun's own shadow can come and go from
         frame to frame, and the whole sky jumps in brightness with it."""
@@ -718,6 +758,25 @@ class Kit:
             o = bpy.data.objects.new('sun', l); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); self.s.collection.objects.link(o)
             self.sun = o
         return W
+
+    def photo_sky(self, picture, sun_u, bearing, strength=1.0, low=None):
+        """The world's own sky, a photograph under public/ that holds the square root of a sixth of its light, turned so that its sun (at `sun_u` of the
+        way round the picture) lies at compass heading `bearing`. Call it after `sky`, which sets the sun lamp. `low`: a colour under the horizon."""
+        T = self.s.world.node_tree; N, L = T.nodes, T.links; bg = N['Background']
+        def M(op, *v):
+            n = N.new('ShaderNodeMath'); n.operation = op
+            for i, x in enumerate(v):
+                if isinstance(x, (int, float)): n.inputs[i].default_value = x
+                else: L.new(x, n.inputs[i])
+            return n.outputs[0]
+        s = N.new('ShaderNodeSeparateXYZ'); L.new(N.new('ShaderNodeTexCoord').outputs['Generated'], s.inputs[0]); x, y, z = s.outputs; a = math.radians(bearing)
+        u = M('ADD', M('DIVIDE', M('ARCTAN2', M('MULTIPLY', y, -1.0), x), 2 * math.pi), sun_u - math.atan2(math.cos(a), math.sin(a)) / (2 * math.pi) + 1)
+        v = M('ADD', M('MULTIPLY', M('DIVIDE', M('ARCSINE', M('MINIMUM', M('MAXIMUM', z, 0.0), 1.0)), math.pi / 2), 0.996), 0.002)
+        c = N.new('ShaderNodeCombineXYZ'); L.new(u, c.inputs[0]); L.new(v, c.inputs[1]); t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(ROOT, 'public', picture), check_existing=True); L.new(c.outputs[0], t.inputs[0])
+        t.image.colorspace_settings.name = 'Non-Color'; q = N.new('ShaderNodeVectorMath'); q.operation = 'MULTIPLY'; L.new(t.outputs[0], q.inputs[0]); L.new(t.outputs[0], q.inputs[1]); col = q.outputs[0]
+        if low:
+            m = N.new('ShaderNodeMix'); m.data_type = 'RGBA'; L.new(M('GREATER_THAN', z, -0.002), m.inputs[0]); m.inputs[6].default_value = (*[v / 6 for v in rgb(low)], 1); L.new(col, m.inputs[7]); col = m.outputs[2]
+        L.new(col, bg.inputs['Color']); bg.inputs['Strength'].default_value = 6 * strength
 
     def fog(self, density=0.006, color='#c8ccd2', center=(0, 0, 0), size=(400, 40, 400), aniso=0.35, patchy=0.0, fall=0.0, drift=0.15, emit=0.0):
         """Air you can see: haze, mist lying low (`fall`: metres over which it thins upward), drifting patches."""

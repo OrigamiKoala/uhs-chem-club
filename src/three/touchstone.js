@@ -1,5 +1,5 @@
 /**
- * touchstone.js — Touchstone, Learn world 15 (laboratory work), as a place you walk (T4): the assay house on the moor.
+ * touchstone.js — Touchstone, Learn world 15 (laboratory work), as a place you walk (T4): the old laboratory on the moor.
  *
  * A long stone house of eight laboratories off one glass-roofed hall, in a walled yard. Every guild sends its samples here, because the house belongs to none
  * of them. Each laboratory has two benches under tall windows; each bench is one lab. There is no arena: nobody fights here.
@@ -9,6 +9,7 @@
  *   setSiteComplete(questId, complete), routeTo(siteId, from, to), update(delta, cameraPos), dispose()
  *
  *   touchstone/site-plan.js   the house, the yard, the benches, the cover, the way, the height field: pure data
+ *   touchstone/sight.js       which laboratories show from where one stands, by the doors and windows
  *   touchstone/house.js       the shell: walls, windows, roof, hall, the laboratories' linings
  *   touchstone/rooms.js       what stands in the laboratories, and the benches
  *   touchstone/yard.js        the ground, the landing field, the out-buildings, what grows
@@ -29,6 +30,7 @@ import { buildGround, buildYard, buildGrowth } from './touchstone/yard.js';
 import { buildHouse } from './touchstone/house.js';
 import { buildRoom } from './touchstone/rooms.js';
 import { coverBoxes, openings, wallColliders, height, span, HOUSE, INNER, FACE, BACK } from './touchstone/site-plan.js';
+import { roomsSeen } from './touchstone/sight.js';
 import { labMaterials } from './labware.js';
 import { makeCover } from './lib/cover.js';
 import { kit, isLite } from './lib/lite.js';
@@ -58,7 +60,9 @@ export class TouchstoneWorld {
     this.initLampPool(); this.bakeStatics();
     for (const c of [...wallColliders(), ...yard.hits]) this.colliders.push(c);
     this.enableAmbientOcclusion();
-    this.cover = makeCover({ sun: TOUCHSTONE_SUN, boxes: coverBoxes(), openings: openings() }); this.cover.applyTo(this.scene);
+    // Where there is a shadow map the walls themselves cut the window's patch of sun, glazing bars and all: the mask's own soft edge is moved out of its way.
+    const room = this.t4 ? 0.7 : 0, holes = openings().map(o => ({ ...o, lo: o.lo.map(v => v - room), hi: o.hi.map(v => v + room) }));
+    this.cover = makeCover({ sun: TOUCHSTONE_SUN, boxes: coverBoxes(), openings: holes }); this.cover.applyTo(this.scene);
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/touchstone.js`).
     this.crew = attachCrew(this, 'touchstone');
     this.skinsReady = fetchSkins(this.renderer);
@@ -118,10 +122,11 @@ export class TouchstoneWorld {
   /** Which laboratory (0 to 7) holds (x, z), or -1; 8 is the hall. */
   roomAt(x, z) { if (z > -HOUSE.wall || z < BACK || Math.abs(x) > FACE) return -1; if (Math.abs(x) < INNER) return 8; const n = [0, 1, 2, 3].find(k => z >= span(k)[0] - 0.3 && z <= span(k)[1] + 0.3); return n === undefined ? 8 : n * 2 + (x > 0 ? 0 : 1); }
 
-  /** WHAT CANNOT BE SEEN IS PUT AWAY. From one laboratory, only it and the one across the hall; from the hall, those whose doors stand near enough to see in at; from the yard, those on the side one is on. */
+  /** WHAT CANNOT BE SEEN IS PUT AWAY, and only that: a laboratory is drawn when a straight line from the eye gets into it by the doors and windows there are (`touchstone/sight.js`). */
   showRooms(p) {
-    const here = this.roomAt(p.x, p.z);
-    this.rooms.forEach((g, i) => { const s = i % 2 ? -1 : 1, [z0, z1] = span(i >> 1), off = Math.max(z0 - p.z, 0, p.z - z1); const on = here === i || (here === 8 ? off < 16 : here >= 0 ? (here >> 1) === (i >> 1) : (Math.sign(p.x) === s ? Math.abs(p.x) > FACE - 1 : false) && off < 20 || (p.z > 0 && i < 2 && p.z < 45)); if (g.visible !== on) g.visible = on; });
+    if (this._sawFrom && Math.hypot(p.x - this._sawFrom.x, p.z - this._sawFrom.z) < 0.05) return;
+    (this._sawFrom = this._sawFrom || new THREE.Vector3()).copy(p); roomsSeen(p.x, p.z, this._seen = this._seen || []);
+    this.rooms.forEach((g, i) => { if (g.visible !== this._seen[i]) g.visible = this._seen[i]; });
   }
 
   /** Where the lamps are counted from: indoors the middle of the room one is in, so its own are lit and not the ones behind its walls. */

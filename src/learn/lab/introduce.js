@@ -17,33 +17,33 @@ const fill = (h, id, ml, from = 'i-blue') => h.do({ do: 'pour', a: from, b: id, 
 
 export const INTROS = {
   balance: {
-    name: 'Balance', use: 'Weighs to $0.001\\ \\mathrm{g}$. Press ZERO with the empty vessel on the pan, and only what you add after that is counted.',
+    name: 'Balance', use: 'Shows the mass of whatever stands on it, to $0.001\\ \\mathrm{g}$. Press ZERO with the empty vessel on the pan, and only what you add after that is counted.',
     bench: () => ({ tools: ['balance'], shelf: [SALT], glass: [glass('beaker', 'beaker-100')] }),
     *run(h) { yield* h.put('i-beaker', 'balance'); yield* h.press('balance', 0, { do: 'tare' }); yield* h.pour('i-salt', 'i-beaker', 2.4, 2.2, 'scoop'); }
   },
   boat: {
-    name: 'Weighing boat', use: 'Holds a solid while you weigh it. Then you tip it over a flask, and everything slides in.',
+    name: 'Weighing boat', use: 'A small dish that holds a solid while you weigh it. Then you tip it over a flask, and everything slides in.',
     bench: () => ({ tools: ['balance'], shelf: [SALT], glass: [glass('boat', 'boat'), glass('flask', 'flask-250')] }),
     *run(h) { yield* h.put('i-boat', 'balance'); yield* h.press('balance', 0, { do: 'tare' }); yield* h.pour('i-salt', 'i-boat', 2, 1.8, 'scoop'); yield* h.tip('i-boat', 'i-flask'); }
   },
   pipet: {
-    name: 'Pipet', use: 'Delivers one exact volume. Drag up to draw liquid to the ring, then carry it over and drag down to let it out.',
+    name: 'Pipet', use: 'A glass tube that takes up one exact volume. Dip its tip in a liquid and drag up to fill it to the ring, then carry it over and drag down to let it out.',
     bench: () => ({ shelf: [BLUE], glass: [glass('beaker', 'beaker-100'), glass('pipet', 'pipet-10'), glass('flask', 'flask-250')] }),
     set(h) { fill(h, 'i-beaker', 60); h.lose('i-blue'); },
     *run(h) { yield* h.draw('i-pipet', 'i-beaker', 2); yield* h.rest(0.4); yield* h.drain('i-pipet', 'i-flask', 1.8); yield* h.back('i-pipet'); }
   },
   volumetric: {
-    name: 'Volumetric flask', use: 'Holds one exact volume when the bottom of the curve sits on the ring. Fill it to there, stopper it and turn it over to mix.',
+    name: 'Volumetric flask', use: 'A flask with one ring on its neck. It holds one exact volume when the lowest point of the liquid\'s curved surface is at the ring. Fill it to there, stopper it and turn it over to mix.',
     bench: () => ({ shelf: [WATER, BLUE], glass: [glass('flask', 'volumetric-100')] }), set(h) { fill(h, 'i-flask', 30); h.lose('i-blue'); },
     *run(h) { const w = wareOf(h.s.items['i-flask']); yield* h.pour('i-water', 'i-flask', w.volumeTo(w.ring) - 30, 2.6); yield* h.turnOver('i-flask'); }
   },
   cylinder: {
-    name: 'Graduated cylinder', use: 'Measures a volume to about half a milliliter. Read the scale at the bottom of the curve.',
+    name: 'Graduated cylinder', use: 'Measures a volume to about half a milliliter. Read the scale at the lowest point of the liquid\'s curved surface.',
     bench: () => ({ shelf: [BLUE], glass: [glass('cyl', 'cylinder-50'), glass('beaker', 'beaker-100')] }),
     *run(h) { yield* h.pour('i-blue', 'i-cyl', 30, 2.2); yield* h.rest(0.9); yield* h.pour('i-cyl', 'i-beaker', 30, 1.6); }
   },
   buret: {
-    name: 'Buret', use: 'Lets out any volume you like, read to $0.01\\ \\mathrm{mL}$. Drag the tap up for a stream, and click it for a single drop.',
+    name: 'Buret', use: 'A tall glass tube with a scale down its side and a tap at the bottom. It lets liquid out and shows how much has gone. Drag the tap up for a stream, or click it for one drop.',
     bench: () => ({ shelf: [BLUE], glass: [glass('buret', 'buret-50'), glass('flask', 'flask-250')] }), set(h) { fill(h, 'i-buret', 48); h.lose('i-blue'); }, room: 2,
     *run(h) { yield* h.put('i-flask', 'i-buret'); yield* h.tap('i-buret', 12, 2.6, 0.75); yield* h.rest(0.5); for (let k = 0; k < 3; k++) yield* h.press('i-buret', 'lever', { do: 'tap', n: 0.05 }); }
   },
@@ -63,7 +63,7 @@ export const INTROS = {
     *run(h) { yield* h.pour('i-water', 'i-cup', 90, 1.8); yield* h.does('lid', 'i-cup'); }
   },
   cuvette: {
-    name: 'Cuvette', use: 'A small square cell that light passes straight through. Fill it, then wipe it, because a fingerprint blocks light too.',
+    name: 'Cuvette', use: 'A small square tube that light passes straight through. Fill it, then wipe it, because a fingerprint blocks light too.',
     bench: () => ({ shelf: [BLUE], glass: [glass('cell', 'cuvette')] }), room: 20,
     *run(h) { yield* h.pour('i-blue', 'i-cell', 3.5, 1.4); yield* h.rest(0.5); yield* h.does('wipe', 'i-cell'); }
   },

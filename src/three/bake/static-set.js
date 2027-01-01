@@ -21,6 +21,12 @@ export const BAKE_SQUARE = Object.freeze({ minX: -110, maxX: 110, minZ: -110, ma
 export const PART_HALF = 80;
 export const partSquare = ({ x, z }) => ({ minX: x - PART_HALF, maxX: x + PART_HALF, minZ: z - PART_HALF, maxZ: z + PART_HALF });
 
+/**
+ * What throws a shadow and is never seen (a tree drawn on a card that turns to the player has a sheet of its own outline, square to the sun) stands on
+ * this layer: no camera draws it but the sun's (`bake/runtime.js`). It is static scenery otherwise.
+ */
+export const SHADE_LAYER = 7;
+
 /** True when `o` or any ancestor (up to `root`, when only a part of the world is asked about) keeps it live. */
 export function isLive(o, root = null) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isPointSprites || o.isSprite) return true;

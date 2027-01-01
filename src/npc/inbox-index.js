@@ -1652,7 +1652,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Two Solutions of Copper",
     "fromId": "touchstone-head",
     "fromName": "Beatrix Colm",
-    "fromRole": "Head assayer",
+    "fromRole": "Head chemist",
     "subject": "Your flask has a label now"
   },
   {
@@ -1663,7 +1663,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "Copper in Brass",
     "fromId": "touchstone-head",
     "fromName": "Beatrix Colm",
-    "fromRole": "Head assayer",
+    "fromRole": "Head chemist",
     "subject": "The brass fitting"
   },
   {
@@ -1773,7 +1773,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "A Buffer to Order",
     "fromId": "touchstone-head",
     "fromName": "Beatrix Colm",
-    "fromRole": "Head assayer",
+    "fromRole": "Head chemist",
     "subject": "It held"
   },
   {
@@ -1817,7 +1817,7 @@ export const INBOX_INDEX = Object.freeze([
     "questTitle": "One Molar Mass, Two Ways",
     "fromId": "touchstone-head",
     "fromName": "Beatrix Colm",
-    "fromRole": "Head assayer",
+    "fromRole": "Head chemist",
     "subject": "Signed"
   }
 ].map(m => Object.freeze(m)));

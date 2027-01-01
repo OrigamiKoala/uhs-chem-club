@@ -14,7 +14,7 @@ export const UNIT_15 = {
   code: '15',
   unit: 'Unit 15',
   world: 'Touchstone',
-  place: 'Assay house',
+  place: 'Old laboratory',
   title: 'Laboratory Chemistry',
   line: 'Weigh, titrate, filter, separate and time real experiments, then find the mistake.',
   brief: 'Do sixteen experiments by hand: make solutions, titrate, measure color, heat and rate, weigh precipitates, separate mixtures and name unknowns from your own readings.',

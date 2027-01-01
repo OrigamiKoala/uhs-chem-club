@@ -19,7 +19,7 @@ import { forgetFigures } from "./npc/figures.js";
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
-import { newResWindow, paceStep, newDeskPace, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr } from "./res-pace.js";
+import { newResWindow, paceStep, newDeskPace, computeBaseDpr, crispDpr, targetFrameMs, keptTouchDpr, keepTouchDpr } from "./res-pace.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -715,6 +715,7 @@ class Stage {
     this.worldDpr = maxDpr;
     this.resWindow = null;
     this.renderer.setPixelRatio(maxDpr);
+    if (this._sharp) { this._sharp = null; this.sharpen(Boolean(this.activeQuestScene?.userData.crisp)); }
     // TRAA + GTAO are what the WebGPU port is for: on at 3D On on a desktop WebGPU machine (this.post exists only
     // there). A phone's GPU cannot hold 60fps through the extra full-screen passes. Their cost is kept down in
     // gpu/post.js, not by switching them off.
@@ -773,8 +774,18 @@ class Stage {
     }
   }
 
+  /** A bench read for its scales is drawn at the screen's own sharpness (res-pace.js crispDpr): on as it opens, off as it is left, each with the whole picture changing. */
+  sharpen(on) {
+    if (!this.renderer || !this.post || this.isTouch || on === Boolean(this._sharp)) return;
+    if (on) this._sharp = { was: this.worldDpr };
+    const to = on ? crispDpr(window.devicePixelRatio, window.innerWidth, window.innerHeight) : this._sharp.was;
+    if (!on) { this._sharp = null; this.post.dropCrisp(); }
+    this.setWorldDpr(Math.max(1, to));
+  }
+
   /** The desktop's pacing: judged on the walk, changed only behind a loading plate. */
   paceUnseen(delta, onPlanet) {
+    if (this._sharp) { this.resWindow = null; return; }
     const v = this.voyage, base = this.baseDpr, desk = this.deskPace || (this.deskPace = newDeskPace());
     const world = this.activeWorld?._worldKey || (v?.aboard ? v.dest?.key || v.parked?.key : null) || null;
     const to = desk.ratio({ hidden: isLoading(), world, cur: this.worldDpr, base });
@@ -805,7 +816,12 @@ class Stage {
       allowHighDpr: tierAtLeast("T3", tierManager.currentTier),
       isWebGPU: Boolean(this.isWebGPUTier)
     });
-    if (nextBase !== this.baseDpr) {
+    if (this._sharp) {
+      // The window was resized over a bench: its own ratio again, and the world's for when it is left.
+      this._sharp.was = Math.min(this._sharp.was || nextBase, nextBase);
+      this.baseDpr = nextBase;
+      this.setWorldDpr(crispDpr(window.devicePixelRatio, width, height));
+    } else if (nextBase !== this.baseDpr) {
       this.baseDpr = nextBase;
       this.worldDpr = this.worldDpr ? Math.min(this.worldDpr, nextBase) : nextBase;
       this.renderer.setPixelRatio(this.worldDpr);
@@ -1417,7 +1433,7 @@ class Stage {
     this.enterLearnWorld(this.cinderhaloWorld, CINDERHALO_EXPOSURE, focusSiteId, playerPos, lookAtPos);
   }
 
-  /** Walk out onto Touchstone, the assay house (Learn world 15). */
+  /** Walk out onto Touchstone, the old laboratory (Learn world 15). */
   enterTouchstoneScene(focusSiteId = null, playerPos = null, lookAtPos = null) {
     if (this.isTouch) gameMode.enterWorld();   // before the build, as above
     this.worldFor("touchstone");
@@ -1923,6 +1939,7 @@ class Stage {
       this.activeQuestViewer.dispose();
     }
     this.activeQuestViewer = questViewer;
+    this.sharpen(Boolean(questViewer?.scene?.userData.crisp));
     if (questViewer?.inWorld) questViewer.scene.userData.offMirror = questViewer; // its `table` (gpu/mirror.js)
     // Standalone chambers (Charge Gardens, demo) build their scene before setQuestScene; warm them now under the
     // loading plate. Deployed Learn benches (Table3D) call setQuestScene from their constructor before setState()
@@ -1994,6 +2011,7 @@ class Stage {
       this.activeQuestViewer.dispose();
       this.activeQuestViewer = null;
     }
+    this.sharpen(false);
     this.releaseBenchDeployment();
     this.activeQuestScene = null;
     this.mode = "world";
@@ -2038,6 +2056,8 @@ class Stage {
     const active = Boolean(
       camMoved ||
       this.fight ||
+      // A bench where something is moving by itself: a tap left open, an instrument showing what it does, a flask on its way back.
+      (this.mode === "quest" && this.activeQuestViewer?.lively) ||
       this.voyage?.aboard ||
       this.director?.active ||
       this.cameraRig?.isTransitioning ||
@@ -2072,7 +2092,8 @@ class Stage {
     // The static sun map near the player is redrawn when they have walked far enough (bake/runtime.js).
     scene.userData.bakeFollow?.(camera);
     // The sun maps' taps turn each frame only when TRAA is there to average them (bake/runtime.js).
-    const post = Boolean(this.post?.enabled && !this.post.failed);
+    const crisp = Boolean(this.post?.crispFor(scene));
+    const post = Boolean(!crisp && this.post?.enabled && !this.post.failed);
     setSunNoise(post, this._drawFrame);
     // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
     this.tellEye(camera.position);
@@ -2081,7 +2102,8 @@ class Stage {
     const exposure = this.renderer.toneMappingExposure;
     const eye = this.activeWorld?.scene === scene ? this.activeWorld.eye ?? 1 : 1;
     this.renderer.toneMappingExposure = exposure * eye;
-    if (!post || !this.post.render(scene, camera, this._drawFrame)) {
+    if (crisp) this.post.crisp(scene, camera);
+    else if (!post || !this.post.render(scene, camera, this._drawFrame)) {
       setSunNoise(false, 0);
       this.renderer.render(scene, camera);
     }

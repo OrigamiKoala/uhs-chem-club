@@ -116,6 +116,8 @@ export function collectBoxes(root, {
     if (!obj.isMesh || !obj.geometry) return;
     // Joined from several props' parts, whose boxes are still on the props they came from (`quicklight/economy.js`).
     if (obj.userData.redrawn) return;
+    // Drawn for the sun's shadow map only, never for the eye: nobody can see it or walk into it (Touchstone's tree shadows).
+    if (obj.userData.unseen) return;
     if (isBaked(obj)) return;
     if (EXEMPT.has(physTag(obj, root))) return;
     if (skip && under(obj, skip)) return;

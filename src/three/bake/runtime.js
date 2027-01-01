@@ -46,7 +46,7 @@ import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import { comesNear } from '../ring.js';
 import { expect } from '../arrivals.js';
 import { noteHitchCause } from '../hitch-log.js';
-import { staticMeshes, fixedCasters, isGround, BAKE_SQUARE } from './static-set.js';
+import { staticMeshes, fixedCasters, isGround, BAKE_SQUARE, SHADE_LAYER } from './static-set.js';
 import {
   PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_BIAS, PROBE_EDGE_FADE, PROBE_TOP, PROBE_TOP_FADE, PROBE_VERSION, LUM
 } from './probes.js';
@@ -559,6 +559,7 @@ function drawDepth(renderer, scene, casters, rt, cam) {
     if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }
   });
   const override = depthMaterial(renderer);
+  cam.layers.enable(SHADE_LAYER);
   const prevOverride = scene.overrideMaterial, prevBg = scene.background, prevTarget = renderer.getRenderTarget();
   const prevMrt = renderer.getMRT?.() ?? null, prevCtx = renderer.contextNode;
   const prevAuto = renderer.autoClear, prevShadows = renderer.shadowMap.enabled;

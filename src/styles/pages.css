@@ -122,6 +122,8 @@ p { margin: 0 0 1rem; }
 .pg-questions svg { max-width: 100%; }
 
 /* /about: README.md through src/ui/markdown.js. */
+/* The film under the title: as wide as the column. */
+.pg-about .md-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 1.5rem 0 1.75rem; background: #000 center / cover; }
 .pg-about ul { padding-left: 1.25rem; }
 .pg-about li { padding: 0.2rem 0; }
 .pg-about .md-linkrows { padding: 0; list-style: none; }

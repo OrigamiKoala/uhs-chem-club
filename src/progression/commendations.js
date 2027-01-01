@@ -174,8 +174,8 @@ export const COMMENDATIONS = [
   },
   {
     id: 'learn_q5_assay',
-    name: 'Master Assayer',
-    line: 'Completed the assay works on Tallow.',
+    name: 'Mass Reader',
+    line: 'Completed Sorted by Mass on Tallow.',
     tier: 'brass',
     road: 'learn',
     hidden: false,

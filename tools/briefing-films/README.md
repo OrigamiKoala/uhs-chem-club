@@ -74,7 +74,7 @@ Shot lengths, and which line is said over which shot, are in `src/ui/cutscene/fi
 3. Look at stills, then make the film.
 
 Until it is made, give its entry in `films.json` `"toMake": true`: the game shows the briefing as a text card, and `verify:films` says so on every run.
-**Waiting to be made: `unit15` (Touchstone).** It has no shot file yet (`films/unit15.py`).
+None is waiting.
 
 ## Page loops
 
@@ -150,6 +150,11 @@ The game plays them with `src/ui/cutscene-player.js`, which holds on the last fr
 - The game's surfaces are mixed in shaders, which a `.glb` cannot hold. `looks.js` rebuilds the common kind (two photographs at a known size) and has
   the game paint the rest into pictures. The export prints `painted:` for those. A new kind of shader patch that it does not know comes out white: teach
   it to `looks.js`. Thornmere still has its own in `films/unit13.py` (`swamp_ground`, `photo_sky`). What a shader makes glow comes out white too; give it its colour in the shot, as `pour` in `films/unit07.py` does.
+- Trees that are pictures turned to the eye (Touchstone's) come out as a list in the world's `.json`. `k.cards(eye, sun, picture)` stands them up again, turned to
+  the shot's camera, each with an unseen sheet that gives it a shadow. `k.wear(name, picture)` puts a cut-out plant's photograph back on.
+- `k.photo_sky(...)` puts the world's own photographed sky over a shot.
+- See-through things cast no shadow: give a flask an unseen solid twin (`visible_camera = False`), as `films/unit15.py` does.
+- `SAY=1` before the export names each thing it paints as it starts, which finds a slow one.
 - Trees and plants that the game draws only where the player looks are asked for round the spots in `SPOTS`, in `export-worlds.mjs`.
 - Limb bends add up down the limb: a thigh at -88 needs its calf at +88 to hang straight.
 - A light placed inside a lamp's own mesh is blocked by it. Set the mesh's `visible_shadow = False`.

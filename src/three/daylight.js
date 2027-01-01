@@ -39,7 +39,6 @@ export const RATIO = Object.freeze({
   teeter: 4.0,
   brinewire: 4.0,
   cinderhalo: 4.0,
-  touchstone: 4.0,
   // Haze, dust or a veil over the sun: softer shade.
   erebus: 3.5,       // dust-reddened low sun
   ligar: 1.5,        // the sun is 11 degrees up, dimmed by its long way through the dust, under a sky still bright
@@ -49,6 +48,7 @@ export const RATIO = Object.freeze({
   tallow: 4.2,       // the veil softens the sun
   verdigris: 3.0,    // damp sky
   lodestone: 3.0,    // late afternoon sun through dust
+  touchstone: 2.7,   // mid-morning, a sky full of bright fair-weather cloud, pale gravel and stone throwing light back
   // Overcast: most of the light is the cloud itself.
   thornmere: 1.9
   // lanternfall: no sun, an aurora sky; left as built.

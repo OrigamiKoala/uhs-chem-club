@@ -1,18 +1,17 @@
 /**
- * touchstone/house.js — The assay house itself: its stone walls and slates outside, its hall under a glass roof, the shells of its eight laboratories.
+ * touchstone/house.js — The old laboratory itself: its stone walls and slates outside, its hall under a glass roof, the shells of its eight laboratories.
  * What is in the laboratories is `rooms.js`.
  */
 
 import { PI, WARM, structure } from './build.js';
 import { placard } from '../materials/pbr-kit.js';
 import { HOUSE, INNER, OUTER, FACE, BACK, DOOR, PORCH, WINDOW, BENCH_OFF, ROOM_NAMES, span } from './site-plan.js';
+import { FRONT, FRONT_HALF } from './sight.js';
 
 const { wall: W, hall: H, ceiling: C, eaves: E, hallTop: T, ridge: R } = HOUSE;
 const mid = n => { const [a, b] = span(n); return (a + b) / 2; };
 /** Windows along one long side, by z. */
 const LIGHTS = Array.from({ length: HOUSE.rooms }, (_, n) => [1, -1].map(s => mid(n) + s * BENCH_OFF)).flat();
-/** The tall windows either side of the front door, by x. */
-const FRONT = [6.1, 9.9], FRONT_HALF = 0.95;
 
 /** The line of the roof over the front wall, from the left eaves to the right. */
 const gable = (x, lift = 0) => { const a = Math.abs(x); return (a > H + 0.6 ? E + (T - E) * (FACE - a) / (FACE - H - 0.6) : T + 0.25 + (R - T) * (1 - a / (H + 0.6))) + lift; };

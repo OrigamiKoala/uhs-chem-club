@@ -36,8 +36,8 @@ export function liquidMaterial() {
 export function glassMaterial(side = THREE.FrontSide) {
   const body = held(THREE.Vector4, 'body'); const m = new MeshBasicNodeMaterial({ transparent: true, side, depthWrite: false }); const back = side === THREE.BackSide; const P = positionWorld.mul(100);
   const both = Fn(() => {
-    const V = normalize(positionWorld.sub(cameraPosition)).toVar(); const wave = mx_noise_float(P.mul(0.55)).mul(0.012); const N = normalize(normalWorld.mul(faceDirection).add(vec3(wave, wave.mul(0.6), wave))).toVar(); const ndv = clamp(dot(N, V).negate(), 0.001, 1); const edge = pow(float(1).sub(ndv), 3.4);
-    const see = room(P, reflect(V, N)).toVar(); const F = fresnel(ndv).mul(back ? 0.5 : 1); const light = see.mul(F); const dark = edge.mul(back ? 0.42 : 0.8); const ink = vec3(0.07, 0.085, 0.082); const shade = float(0.72).add(N.x.negate().mul(0.32)).add(N.y.mul(0.24)).add(pow(max(N.x.negate(), 0), 2).mul(0.2));
+    const V = normalize(positionWorld.sub(cameraPosition)).toVar(); const wave = mx_noise_float(P.mul(0.55)).mul(0.012); const N = normalize(normalWorld.mul(faceDirection).add(vec3(wave, wave.mul(0.6), wave))).toVar(); const ndv = clamp(dot(N, V).negate(), 0.001, 1); const edge = pow(float(1).sub(ndv), 2.5);
+    const see = room(P, reflect(V, N)).toVar(); const F = fresnel(ndv).mul(back ? 0.5 : 1); const light = see.mul(F); const dark = edge.mul(back ? 0.45 : 0.86); const ink = vec3(0.07, 0.085, 0.082); const shade = float(0.72).add(N.x.negate().mul(0.32)).add(N.y.mul(0.24)).add(pow(max(N.x.negate(), 0), 2).mul(0.2));
     const own = body.rgb.mul(shade); const hide = body.w; const a = clamp(float(1).sub(float(1).sub(hide).mul(float(1).sub(dark))).add(dot(light, vec3(0.3, 0.45, 0.25)).mul(0.85)).add(0.012), 0, 1).toVar();
     return vec4(own.mul(hide).add(ink.mul(dark).mul(float(1).sub(hide))).add(light).div(max(a, 0.02)), a);
   })();

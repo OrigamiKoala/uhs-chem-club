@@ -98,7 +98,7 @@ export const leverAt = i => { const w = wareOf(i); return w.stand ? { x: 1.4, y:
 export class Shake {
   constructor() { this.clear(); }
   clear() { this.x = null; this.way = 0; this.turns = []; }
-  move(x, t) { if (this.x === null) { this.x = x; return false; } const d = x - this.x; if (Math.abs(d) < 12) return false; const way = Math.sign(d); this.x = x; if (way !== this.way) { if (this.way) this.turns.push(t); this.way = way; } this.turns = this.turns.filter(q => t - q < 900); if (this.turns.length < 3) return false; this.turns = this.turns.slice(-1); return true; }
+  move(x, t) { if (this.x === null) { this.x = x; return false; } const d = x - this.x; if (Math.abs(d) < 12) return false; const way = Math.sign(d); this.x = x; if (way !== this.way) { if (this.way) this.turns.push(t); this.way = way; } this.turns = this.turns.filter(q => t - q < 1400); if (this.turns.length < 3) return false; this.turns = this.turns.slice(-1); return true; }
 }
 
 /** The thing a finger carrying `a` has reached: { id, mode } for the nearest one that takes it. `at(id)` gives its box in pixels { x, w, top, base, k }. */

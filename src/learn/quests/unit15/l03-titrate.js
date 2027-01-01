@@ -31,17 +31,17 @@ export const LAB = {
   ],
   steps: [
     { say: 'Stand the dry flask on the balance and press its zero key.', why: 'Zeroing takes the flask off every reading after it.', point: ['flask', 'balance'], done: (s, r) => r.mass > 0 || s.items.flask.on === 'balance' && s.tools.balance.tare > 1 },
-    { say: 'Tip about $0.8\\ \\mathrm{g}$ of KHP into the flask, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'flask'], done: (s, r) => r.mass > 0 },
+    { say: 'Tip about $0.8\\ \\mathrm{g}$ of KHP into the flask, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'flask'], rows: ['mass'], done: (s, r) => r.mass > 0 },
     { say: 'Take the flask off the balance and add about $40\\ \\mathrm{mL}$ of water.', why: 'Only the moles of KHP matter here, so the water need not be measured.', point: ['water', 'flask'], done: s => inFlask(s, 'K+') > 1e-3 && s.items.flask.c.ml > 25 },
     { say: 'Let two drops of phenolphthalein fall into the flask.', why: 'It turns pink when the acid has run out.', point: ['phph', 'flask'], done: s => inFlask(s, 'HIn_phph') > 1e-6 },
     { say: 'Pour a little $\\ce{NaOH}$ into the top of the buret, then tap the buret and press Rinse with this and empty.', why: 'It was washed with water, and water left on the walls would dilute the base.', point: ['naoh', 'buret'], done: s => s.items.buret.rinsed === 'naoh' },
     { say: 'Fill the buret past the zero, then run a little to waste.', why: 'Running some out pushes the air bubble from the tip.', point: ['naoh', 'buret'], done: s => s.items.buret.c.ml > 30 && !s.items.buret.bubble && Boolean(s.items.buret.tipFull) },
-    { say: 'Stand the flask under the tap and record where the buret starts.', why: 'Read the bottom of the curve, with your eye level with it.', point: ['flask', 'buret'], done: (s, r) => s.items.flask.on === 'buret' && r.k0 !== undefined },
+    { say: 'Stand the flask under the tap. Read the buret and type the number in the data table.', why: 'This is where the buret starts. Read it at the lowest point of the liquid\'s curved surface, in the close-up.', point: ['flask', 'buret'], rows: ['k0'], done: (s, r) => s.items.flask.on === 'buret' && r.k0 !== undefined },
     { say: 'Run base in until one drop turns the flask pale pink and it stays.', why: 'Let it stream at first, then slow it to drops as the pink takes longer to fade.', point: ['buret'], done: (s, r) => pinkNow(s) || r.k1 !== undefined },
-    { say: 'Record where the buret ends.', why: 'The difference is the volume that used up the KHP.', point: ['buret'], done: (s, r) => r.k1 !== undefined },
+    { say: 'Read the buret again and type where it ends.', why: 'The difference is the volume that used up the KHP.', point: ['buret'], rows: ['k1'], done: (s, r) => r.k1 !== undefined },
     { say: 'Empty and wash the flask, then pipet in $5.00\\ \\mathrm{mL}$ of vinegar.', why: 'Drops of water in the flask change nothing, because they hold no acid.', point: ['flask', 'pipet', 'vinegar'], done: (s, r) => inFlask(s, 'CH3COOH') + inFlask(s, 'CH3COO-') > 1e-3 || r.a1 !== undefined },
-    { say: 'Add water and two drops of indicator, then titrate to the same pale pink.', why: 'Record the buret before and after.', point: ['water', 'phph', 'buret'], done: (s, r) => r.a0 !== undefined && r.a1 !== undefined },
-    { say: 'Do the vinegar once more, filling the buret first if it is low.', why: 'Two runs that agree show that neither was an accident.', point: ['flask', 'vinegar', 'buret'], done: (s, r) => r.b0 !== undefined && r.b1 !== undefined }
+    { say: 'Add water and two drops of indicator, then titrate to the same pale pink.', why: 'Record the buret before and after.', point: ['water', 'phph', 'buret'], rows: ['a0', 'a1'], done: (s, r) => r.a0 !== undefined && r.a1 !== undefined },
+    { say: 'Do the vinegar once more, filling the buret first if it is low.', why: 'Two runs that agree show that neither was an accident.', point: ['flask', 'vinegar', 'buret'], rows: ['b0', 'b1'], done: (s, r) => r.b0 !== undefined && r.b1 !== undefined }
   ],
   quality(r) { const [x, y] = [used(r, 'a0', 'a1'), used(r, 'b0', 'b1')]; return Math.abs(x - y) > 0.25 ? 'The two vinegar runs are more than $0.25\\ \\mathrm{mL}$ apart. Clear the second one and run it again.' : null; },
   calc: [

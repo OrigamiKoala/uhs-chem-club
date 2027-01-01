@@ -5,6 +5,8 @@
  * **bold**, *italic*, [links](url), `code` and ```code```, backslash escapes
  * and two-space hard line breaks. A paragraph whose every line opens with a
  * link is rendered as a link list (link, then the text after it).
+ * A picture that links to an .mp4, alone on its line, is that video with its own controls: GitHub plays no video from a repository, so there
+ * the README shows a short moving picture. The site's own address is left off it, and its first frame is the .jpg of the same name.
  */
 
 import { esc } from './escape.js';
@@ -76,7 +78,12 @@ export function renderMarkdown(md) {
   const flushPara = () => {
     if (!para.length) return;
     const solo = para.length === 1 && para[0].trim().match(/^```([^`]+)```$/);
-    if (solo) {
+    const film = para.length === 1 && para[0].trim().match(/^\[!\[([^\]]*)\]\([^)\s]+\)\]\(([^)\s]+\.mp4)\)$/);
+    if (film) {
+      const src = film[2].replace(/^https?:\/\/chem\.trscienceclub\.org(?=\/)/, ''), still = src.replace(/mp4$/, 'jpg');
+      // The still is the poster and lies behind it too: a browser takes the poster down a moment before it has a frame to show.
+      out.push(`<video class="md-video" src="${esc(src)}" poster="${esc(still)}" style="background-image: url('${esc(still)}')" width="1280" height="720" aria-label="${esc(film[1])}" controls muted loop playsinline preload="none"></video>`);
+    } else if (solo) {
       out.push(`<pre class="md-code"><code>${esc(solo[1])}</code></pre>`);
     } else if (para.every(l => /^\s*\[[^\]]+\]\([^)\s]+\)/.test(l))) {
       out.push(`<ul class="md-linkrows">${para.map(linkRow).join('')}</ul>`);

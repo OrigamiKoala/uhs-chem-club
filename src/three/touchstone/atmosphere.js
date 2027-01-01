@@ -1,5 +1,5 @@
 /**
- * touchstone/atmosphere.js — The sky over the assay house, and the light and the air it throws.
+ * touchstone/atmosphere.js — The sky over the old laboratory, and the light and the air it throws.
  *
  * Mid-morning, fair-weather cloud, the sun thirty-six degrees up in the east-south-east: it comes in at the east windows of the laboratories and through the
  * hall's glass roof. ONE PHOTOGRAPH LIGHTS EVERYTHING (Brinewire's, read from its folder): it is what the player sees, what every surface is lit by, and,

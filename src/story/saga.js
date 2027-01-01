@@ -450,7 +450,7 @@ export const EPISODES = {
     worldId: 'unit15',
     worldName: 'Touchstone',
     act: 'aside',
-    arrival: 'Touchstone is an old assay house that tests whatever any world sends it. Its chemists never joined a guild, so everyone trusts their numbers.',
+    arrival: 'Touchstone is an old laboratory. Any world can send it something to test, and its chemists have never joined a guild, so everyone trusts their results.',
     closing: null,
     bossId: null,
     clueId: null,

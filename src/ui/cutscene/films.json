@@ -195,8 +195,7 @@
    ]
   },
   "unit15": {
-   "toMake": true,
-   "place": "Assay house",
+   "place": "Old laboratory",
    "worlds": [
     "touchstone"
    ],

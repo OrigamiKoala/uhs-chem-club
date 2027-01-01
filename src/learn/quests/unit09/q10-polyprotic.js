@@ -281,7 +281,7 @@ export const STAGES = [
     reward: {
       log: '$\\ce{NH4F}$ pH 6.2, $\\ce{NH4CH3COO}$ 7.0, $\\ce{NH4CN}$ 9.3.',
       title: 'The Stronger Parent Decides',
-      body: 'Hydrofluoric acid is a stronger acid than ammonia is a base, so its salt is acidic. Hydrocyanic acid is far weaker, and its salt is basic. Acetic acid matches ammonia exactly.',
+      body: 'Hydrofluoric acid is a stronger acid than ammonia is a base, so its salt is acidic. Hydrocyanic acid is far weaker, so its salt is basic, and acetic acid matches ammonia exactly.',
       math: {
         find: 'the pH of an ammonium cyanide solution',
         steps: [

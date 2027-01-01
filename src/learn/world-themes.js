@@ -301,7 +301,7 @@ const SCENES = {
       + `<ellipse cx="740" cy="${HORIZON - 40}" rx="220" ry="90" fill="url(#rg)"/>`;
     return { far, near, sky, mid };
   },
-  // Touchstone: the long assay house with its glazed hall, its chimneys and the boiler stack, under the moor.
+  // Touchstone: the long laboratory with its glazed hall, its chimneys and the boiler stack, under the moor.
   assay(r) {
     const far = `M0 ${H} L0 ${HORIZON - 70} Q260 ${HORIZON - 190} 560 ${HORIZON - 110} T1100 ${HORIZON - 150} T1600 ${HORIZON - 80} L1600 ${H} Z`;
     let near = rect(0, HORIZON + 20, W, H);

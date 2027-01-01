@@ -53,8 +53,9 @@ async function post(route, payload) {
   }
 
   if (!result.ok) {
-    // A tokenless call (a guest's public read) says nothing about any session.
-    if (result.error?.code === 'UNAUTHORIZED' && payload.token) {
+    // A tokenless call (a guest's public read) says nothing about any session, and a late answer about a player who has
+    // since signed out says nothing about whoever is playing now.
+    if (result.error?.code === 'UNAUTHORIZED' && payload.token && payload.token === session.token) {
       unauthorizedStrikes++;
       if (unauthorizedStrikes >= UNAUTHORIZED_STRIKES_TO_SIGN_OUT) {
         unauthorizedStrikes = 0;

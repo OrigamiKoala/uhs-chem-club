@@ -8,6 +8,8 @@ import { wareOf, under, isVessel } from './bench.js';
 
 export const SHELF = { y: [27, 50], z: -21, depth: 9 };
 const BACK = -6; const FRONT = 10;
+/** The part of an instrument that is carried to a vessel, from the middle of its foot: where it rests, and how far up it the hand takes it. */
+export const WAND = { probe: [3.9, 0.2, 0, 13], ph: [7.6, 0.4, 0, 10], paper: [0, 3, 1.4, 3] };
 /** Footprint and seat of each instrument: half width, height, where a vessel's base stands on it. */
 export const TOOL_SIZE = {
   balance: { w: 10, h: 8, d: 12, seat: [0, 6.2, 1] }, hotplate: { w: 9, h: 10, d: 9, seat: [0, 10.2, 0] }, ice: { w: 9, h: 9, d: 9, seat: [0, 2.5, 0] }, bath: { w: 10, h: 10, d: 9, seat: [0, 2.5, 0] },
@@ -41,13 +43,14 @@ export function places(s, narrow = false, low = false) {
   const wide = Math.max(...rows.map(r => r.end), 44); const width = left + wide;
   for (const r of rows) for (const q of r.list) out[q.id].x += left + (wide - r.end) / 2 - width / 2; for (const q of stands) out[q.id].x -= width / 2;
   // Round-bottomed tubes and pipets do not stand by themselves: a rack for the tubes, a stand for each pipet.
-  const tubes = Object.values(s.items).filter(i => i.ware === 'tube').map(i => out[i.id]); for (const q of tubes) q.y = 0.6; const holders = Object.values(s.items).filter(i => wareOf(i).kind === 'pipet').map(i => ({ kind: 'pipet', x: out[i.id].x, z: out[i.id].z }));
+  const tubes = Object.values(s.items).filter(i => i.ware === 'tube').map(i => out[i.id]); for (const q of tubes) q.y = 0.6; const holders = Object.values(s.items).filter(i => wareOf(i).kind === 'pipet').map(i => ({ kind: 'pipet', id: i.id, x: out[i.id].x, z: out[i.id].z }));
   if (tubes.length) { const xs = tubes.map(q => q.x); holders.push({ kind: 'rack', x: (Math.min(...xs) + Math.max(...xs)) / 2, z: tubes[0].z, w: Math.max(...xs) - Math.min(...xs) + 4.4, at: xs }); }
   return { ids: out, width, holders, shelf: { x: left / 2, w: wide }, tiers: bottles.length > most ? 2 : bottles.length ? 1 : 0 };
 }
 
 /** Where an item stands now: { x, y, z, tilt (radians, mouth toward -x) }, given what is held over what. */
 export function standing(s, L, id, hand = {}) {
+  if (hand.moving?.[id]) return hand.moving[id]; // on its way (carry.js)
   const i = s.items[id]; const home = L.ids[id]; if (!home) return { x: 0, y: 0, z: 0, tilt: 0 };
   if (!i) return { ...home, tilt: 0 };
   if (hand.held === id && hand.at) return { ...hand.at, held: true };

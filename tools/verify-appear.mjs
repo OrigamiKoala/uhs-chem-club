@@ -102,6 +102,28 @@ const THREE = await import('three'), D = await import('../src/three/ring.js'), {
   for (const f of files('src/three')) if (/standAt\([^;]*,\s*!(this|world)\.under\)/.test(bare(read(f)))) fails.push(`${f}: things outside are all hidden while the player is under a roof, so they come back in the open doorway: ask seenThrough (lib/doorway.js)`);
 }
 
+/* Touchstone's laboratories are put away by sight (touchstone/sight.js): no straight line may get into one it says is out of sight. */
+{
+  const { roomsSeen, FRONT, FRONT_HALF, CELLS } = await import('../src/three/touchstone/sight.js'), P = await import('../src/three/touchstone/site-plan.js');
+  let seed = 7; const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }, walls = P.wallBoxes();
+  // The walls are the walk's own, which know doors only; the windows are the ones the sun comes in by, on both sides, and the front's.
+  const panes = [...P.openings().filter(o => o.axis === 'x').flatMap(o => [1, -1].map(s => ({ x0: s * P.FACE, z0: o.lo[1], z1: o.hi[1] }))), ...FRONT.flatMap(x => [x, -x]).map(x => ({ front: x }))];
+  // Which window a point of a wall's thickness lies in, or -1: a line goes through one, not in by one and out by its neighbour.
+  const pane = (x, z) => (z < P.BACK + 0.51 && Math.abs(x) < 2.1 ? panes.length : panes.findIndex(w => (w.front !== undefined ? z > -0.51 && z < 0.01 && Math.abs(x - w.front) < FRONT_HALF : Math.abs(Math.abs(x) - (P.OUTER + P.FACE) / 2) < 0.26 && Math.sign(x) === Math.sign(w.x0) && z > w.z0 && z < w.z1)));
+  const clear = (ax, az, bx, bz) => walls.every(b => {
+    let t0 = 0, t1 = 1; for (const [a, d, lo, hi] of [[ax, bx - ax, b.minX, b.maxX], [az, bz - az, b.minZ, b.maxZ]]) { if (Math.abs(d) < 1e-9) { if (a <= lo || a >= hi) return true; continue; } const p = (lo - a) / d, q = (hi - a) / d; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); }
+    if (t1 - t0 < 1e-6) return true; const at = t => pane(ax + (bx - ax) * t, az + (bz - az) * t), by = at(t0 + 1e-4); return by >= 0 && by === at(t1 - 1e-4);
+  });
+  let wrong = 0, lines = 0, away = 0, asked = 0, first = '';
+  for (let i = 0; i < 6000; i++) {
+    const [x, z] = i % 3 ? [-38 + r() * 76, -80 + r() * 140] : (([x0, x1, z0, z1]) => [x0 + r() * (x1 - x0), z0 + r() * (z1 - z0)])(CELLS[i % 9]), says = roomsSeen(x, z);
+    if (!P.walkable(x, z)) continue;
+    for (let n = 0; n < 8; n++) { const [x0, x1, z0, z1] = CELLS[n]; asked++; if (!says[n]) away++; if (says[n]) continue; for (let k = 0; k < 12; k++) { lines++; if (clear(x, z, x0 + r() * (x1 - x0), z0 + r() * (z1 - z0))) { wrong++; first ||= `laboratory ${n} from ${x.toFixed(1)}, ${z.toFixed(1)}`; } } }
+  }
+  ok(!wrong, `touchstone/sight.js puts away rooms that can be seen: ${wrong} of ${lines} lines get in (${first})`);
+  ok(away > asked * 0.4, `touchstone/sight.js puts away only ${away} of ${asked}: it should spare the drawing of over four in ten`);
+}
+
 /* ---------------------------------------------------------------- 3. the worlds */
 const WORLDS = {
   tallow: 'TallowWorld', lanternfall: 'LanternfallWorld', ligar: 'LigarWorld', bellows: 'BellowsWorld', ember: 'EmberReachWorld', mirrowen: 'MirrowenWorld', kettle: 'KettleWorld', teeter: 'TeeterWorld',

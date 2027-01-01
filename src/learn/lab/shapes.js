@@ -6,7 +6,12 @@ import { chamferBoxGeometry } from '../../three/kettle/kit.js';
 const V2 = (r, y) => new THREE.Vector2(Math.max(1e-3, r), y); const SEG = 56;
 /** Points no further apart than `gap`, so a smooth curve is lit smoothly. */
 function dense(pts, gap = 0.9) { const out = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]]; const n = Math.min(12, Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / gap))); for (let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); } return out; }
-export const lathe = (pts, seg = SEG) => new THREE.LatheGeometry(pts.map(p => V2(...p)), seg);
+/** Twice the area a profile closes with its axis: above nought when it runs up the outside, which is the way a lathe has to be told it. */
+export const windsUp = pts => { let a = 0; for (let i = 0; i < pts.length; i++) { const [r, y] = pts[i]; const [r2, y2] = pts[(i + 1) % pts.length]; a += r * y2 - r2 * y; } return a >= 0; };
+/** A profile turned round its axis. One listed from the top down is turned about: left so, its skin faced inward, and a cap showed the inside of its own far side. */
+export const lathe = (pts, seg = SEG) => new THREE.LatheGeometry((windsUp(pts) ? pts : [...pts].reverse()).map(p => V2(...p)), seg);
+/** The same profile as a smooth curve through its points, for things blown or molded round. */
+export const rounded = (pts, n = 40) => new THREE.SplineCurve(pts.map(p => new THREE.Vector2(...p))).getPoints(n).map(p => [Math.max(0.01, p.x), p.y]);
 
 /** The glass of a vessel: outside, over the lip, and down the inside. */
 export function shell(w) {

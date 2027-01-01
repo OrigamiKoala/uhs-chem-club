@@ -1,7 +1,7 @@
 {
   "id": "touchstone",
   "name": "Touchstone",
-  "place": "Assay house",
+  "place": "Old laboratory",
   "oneLine": "Measure, mix, titrate, weigh, and separate by hand, and say how far your number can be trusted.",
   "sky": "touchstone-sky",
   "ambience": {

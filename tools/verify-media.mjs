@@ -8,7 +8,7 @@
  * 3. Every pixel scene renders cleanly (no throws, no NaN coordinates, draws pixels) across sample timestamps.
  * 4. No .mp4/.webm files are under public/ or assets-src/, and no <video or /video/ markup is in src/, but for the briefing films (named in
  *    src/ui/cutscene/films.json, played by src/ui/cutscene-player.js) and the page loops (named in src/ui/loops.json, played by
- *    src/ui/loop-video.js). `verify:films` checks the films and loops.
+ *    src/ui/loop-video.js), and the README's film (`tools/landing-media/make-reel.mjs`, written by src/ui/markdown.js). `verify:films` checks the films and loops.
  * 5. A page top and Vess's portrait are a rendered video at 3D On and a pixel scene at 3D Off, never a still or pixels at 3D On, and a
  *    page that shows its 3D Off form is redrawn when 3D is switched on.
  */
@@ -25,9 +25,10 @@ const ROOT = path.resolve(__dirname, '..');
 const LOOPS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/loops.json'), 'utf8')).loops;
 const VIDEOS = new Set([
   ...Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/ui/cutscene/films.json'), 'utf8')).films).map(id => path.join('public', 'briefings', `${id}.mp4`)),
-  ...Object.keys(LOOPS).map(id => path.join('public', 'loops', `${id}.mp4`))
+  ...Object.keys(LOOPS).map(id => path.join('public', 'loops', `${id}.mp4`)),
+  path.join('public', 'art', 'landing-reel.mp4')
 ]);
-const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/ui/loop-video.js']);
+const ALLOWED_VIDEO_FILES = new Set(['src/ui/cutscene-player.js', 'src/ui/loop-video.js', 'src/ui/markdown.js']);
 
 let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };
@@ -187,8 +188,13 @@ for (const id of ['vess-talk', 'vess-idle']) if (!vess.includes(`loopHtml('${id}
 
 // 6. No video is seen before it has a picture (src/ui/first-frame.js): each lies clear over a still of its own first frame, and none
 // leans on `poster`, which the browser takes down before there is a frame to show.
+// The README's film waits for a click, on a page that may run no script: its still is its poster and its background.
 for (const f of ALLOWED_VIDEO_FILES) {
   const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+  if (f === 'src/ui/markdown.js') {
+    if (!/<video\b[^>]*poster="\$\{esc\(still\)\}" style="background-image: url\('\$\{esc\(still\)\}'\)"/.test(text)) fail(`${f}: its video needs its still as its poster and behind it, or it is black when it starts`);
+    continue;
+  }
   for (const [tag] of text.matchAll(/<video\b[^>]*>/g)) {
     if (!/class="[^"]*\bwaits-for-frame\b/.test(tag)) fail(`${f}: its video is not \`waits-for-frame\`, so it is black until its first frame is decoded`);
     if (/\bposter=/.test(tag)) fail(`${f}: \`poster\` is taken down before the first frame is drawn; lay the video over stillHtml()`);

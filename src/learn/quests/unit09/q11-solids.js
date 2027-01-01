@@ -224,7 +224,7 @@ export const STAGES = [
     reward: {
       log: 'Acid turns $\\ce{NH3}$ into $\\ce{NH4+}$, and $\\ce{AgCl}$ comes back.',
       title: 'The Lone Pair Is Taken',
-      body: 'A proton sits on the lone pair that ammonia was holding silver with. The silver is let go, meets the chloride, and white solid falls. Any ligand that is a weak base can be removed this way.',
+      body: 'A proton sits on the lone pair that ammonia was holding silver with. The silver is let go, meets the chloride and falls as white solid, and any ligand that is a weak base can be removed this way.',
       math: {
         find: '$K$ for $\\ce{Ag(NH3)2+ + Cl- + 2 H3O+ <=> AgCl(s) + 2 NH4+ + 2 H2O}$',
         steps: [

@@ -1349,7 +1349,7 @@ them. Record and numbers: `docs/plans/smooth-loading.md`. The rules that came of
   round the player at `at + band` metres that goes where they go: inside it the full copy is drawn, outside it the plain one (`side: -1`), and a thing the edge runs across is part one and
   part the other. The graphics card cuts it, by one clip distance a corner, so nothing is mixed, nothing is drawn twice but a 1.5 m overlap, and a material has one shader. (Before, the two
   were mixed dot by dot over up to 48 m and seen through each other.) Where a card cannot cut, a thing changes whole. Never `o.visible = distance < N`: `verify:appear` fails on it. Name
-  every ring before the world is warmed, or its shader is built again. A thing hidden by a wall passes `seen = false`. Lists of trees and plants use `cutList` and `copiesAt`.
+  every ring before the world is warmed, or its shader is built again. Rooms with doors and windows go by sight, not distance (`touchstone/sight.js`: which rooms a straight line reaches). A thing hidden by a wall passes `seen = false`. Lists of trees and plants use `cutList` and `copiesAt`.
 - **What is ready late has a dial** (`makeDial`, `turnDial`). A region of Thornmere stands behind its outline until its shapes, shaders and baked light are there; if the player is near
   by then, the edge runs out from them to its place at 45 m a second.
 - **Only what can be seen is kept.** On foot the ship's rooms are out of sight, so their pictures (about 245 MB) are freed (`stowShip`) and brought back behind the plate on boarding (`unstowShip`). A crew
@@ -1374,6 +1374,7 @@ them. Record and numbers: `docs/plans/smooth-loading.md`. The rules that came of
 | Tool | What it says |
 |---|---|
 | `node tools/pop-meter.mjs unit13 [--phone] [--max=0.3]` | how much of the picture changes at once on a walk to every bench; `--flush` finds surfaces in one plane |
+| `node tools/walk-in.mjs unit15 [x,z ...] [--open=questId]` | walks a world in real time and lists every room, prop or shader that arrives after the plate has lifted |
 | `node tools/perf-arrive.mjs unit13 [--phone]` | how long the plate is up, what is fetched, memory; `--stages=n` opens benches and counts frames with parts missing |
 | `node tools/perf-frame.mjs unit13 [--passes]` | what a frame costs; `--ab="..."` compares two ways by turns, since the machine's own speed drifts |
 
@@ -1536,7 +1537,18 @@ no tabletop, no `SOLUTIONS` and no lead line, and the checks that expect those s
 - **The chemistry is worked out, not scripted.** `lab/engine.js` keeps what is in a vessel and asks the engine (`public/lab/engine.wasm`, 1.1 MB compressed, fetched when a lab
   opens; `tools/lab-engine/`). `reagents.js` registers what it lacks, each constant with its source. Organic layers and crystals are `organics.js`.
 - **Hands.** `gesture.js`: drag to carry; over something it can pour into, a vessel locks on and dragging up tips it farther. A buret's tap is a lever, a balance's ZERO is a
-  key on its front, a flask is shaken to swirl it. Two taps and a held key do the same. `lesson.js` is the practice bench before the first lab.
+  key on its front, a flask is shaken to swirl it. Two taps and a held key do the same. `lesson.js` is the practice bench before the first lab: a thing
+  stands on it from the step that first needs it (`point`).
+- **Carrying.** `carry.js`: what is held is put under the finger in every picture, from where on it the finger took hold, and the view keeps still meanwhile. Whatever else changes
+  place (let go, moved by taps, taken home) goes there in an arc (`Glides`, asked first by `standing()` through `hand.moving`). A thermometer, a pH probe and a strip of pH paper are
+  carried by the part that is dipped (`WAND` in `layout.js`).
+- **Corners.** `marks()` in `mount.js` puts green corners round what a step needs and amber round what the hand is on, over the built bench and the drawn one alike.
+- **Told once, and again when asked.** `tour.js`: a tour of the screen over the student's first lab, then the practice bench, then the lab. Help, on every card, opens the tour, any
+  instrument's introduction, the practice, the movements and the words. In a guided lab a step's `rows` come out with the step, and Submit appears when every step is done.
+  A script sees the tour only with `avalon_lab_tour` set to `show`.
+- **Drawn sharp.** The lab bench is the one scene drawn with four samples a pixel and no TRAA or GTAO (`scene.userData.crisp`; `enterCrisp` in `gpu/post.js`, `crispDpr` in `res-pace.js`, `sharpen` in `stage.js`):
+  TRAA cannot follow clear glass, and the owner chose this for the lab benches alone. Its pictures carry `userData.keep`: two of them share an address with the ship's, whose
+  housekeeping threw them away every two seconds, and the bench flickered.
 - **Introductions.** `introduce.js` has one entry for each kind of instrument: a name, a use, and a pair of hands that use it on a bench of its own. Shown one at a time, once (kept in
   `store.js`): in a guided lab when its step comes, in the others before the work begins.
 - **Labels.** `sticker.js` prints what is in a bottle or a jar on its glass. Working glass has no label. `mark: '1'` puts a wax-pencil mark on a flask, only where a lab has to
@@ -1546,4 +1558,5 @@ no tabletop, no `SOLUTIONS` and no lead line, and the checks that expect those s
   notebook for it, worked by hand.
 - **Traps.** A boat of an organic solid is not empty (`isEmpty` counts `org`). The pH of a buffer shifts with ionic strength, so `l12` aims by the meter and not by the
   tabled p$K_a$ alone. `l13`'s careless run names the bottles right for some samples: judge a fault over several.
-- **Looking.** `node tools/lab-shots.mjs` for stills; `MODE=off node tools/lab-hands.mjs` makes every movement with real pointer events and goes through the introductions.
+- **Looking.** `node tools/lab-shots.mjs` for stills; `MODE=off node tools/lab-hands.mjs` makes every movement with real pointer events and goes through the tour and the introductions
+  (`LAST=5` and `FROM=6` are its two halves, for running side by side). `node tools/lab-still.mjs` leaves a bench alone and fails if the picture changes or a picture in use is thrown away.

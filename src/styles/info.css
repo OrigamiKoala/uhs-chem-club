@@ -57,6 +57,16 @@
   margin: 2.25rem 0 0.75rem;
 }
 
+/* The film under the title: as wide as the column. */
+.info-doc .md-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 0 0 1.75rem;
+  background: #000 center / cover;
+}
+
 .info-doc p { margin: 0 0 1.15rem; }
 
 .info-doc strong { color: var(--text-bright); font-weight: 700; }

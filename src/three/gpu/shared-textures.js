@@ -66,7 +66,7 @@ export function installSharedTextures(renderer) {
     // A photograph never changes; a canvas or a list of numbers is sent again when it was drawn again.
     const stamp = image?.closed ? image : originOf(image) ? image : texture.source.version;
     if (place.sent !== null && (place.sent === stamp || image?.closed)) return undefined;
-    if (image?.closed) { bringBack(texture.source).then(() => { texture.needsUpdate = true; renderer.initTexture?.(texture); }); return undefined; }
+    if (image?.closed) { if (freed.has(texture.source)) asked.add(texture.source); bringBack(texture.source).then(() => { texture.needsUpdate = true; renderer.initTexture?.(texture); }); return undefined; }
     update(texture, options);
     place.sent = stamp;
     place.mipped = false;
@@ -99,6 +99,8 @@ export function installSharedTextures(renderer) {
 
   const coming = new Map();   // source -> promise
   const gone = new Set();     // sources whose decoded picture was let go
+  const freed = new WeakSet(); // sources freed by address (`free`)
+  const asked = new WeakSet(); // of those, the ones something on screen asked for again: in use here, whoever's folder they lie in
 
   function bringBack(source) {
     if (!source.data?.closed) return Promise.resolve();
@@ -126,12 +128,15 @@ export function installSharedTextures(renderer) {
       }
       return bytes;
     },
-    /** Free the places of the pictures whose address `which(url)` picks, but for the sources in `keep`; how many. A texture still in use asks for its picture again. */
+    /**
+     * Free the places of the pictures whose address `which(url)` picks, but for the sources in `keep`; how many. Not one marked as somebody else's (`userData.keep`), nor one
+     * that was freed before and asked for again. The laboratory bench wears two of the ship's photographs: they were freed and fetched again every 120 frames, and it flickered.
+     */
     free(which, keep = null) {
       let n = 0;
       for (const ref of [...(renderer._textures?._tracked || [])]) {
         const t = ref.deref?.(), origin = t?.isTexture && !keep?.has(t.source) && (t.source?.data?.origin || originOf(t.source?.data));
-        if (origin && which(origin.url)) { t.dispose(); n++; }
+        if (origin && which(origin.url) && !t.userData?.keep && !asked.has(t.source)) { freed.add(t.source); t.dispose(); n++; }
       }
       return n;
     },

@@ -90,7 +90,7 @@ class StandIn {
 
 /* ---- the real stage and voyage round them */
 stage.renderer = renderer;
-stage.post = { enabled: true, failed: false, forget() {}, render(scene) { if (drawing && !L.isLoading()) see(scene, 'pass'); return true; }, through(draw) { into = 'pass'; try { draw(); } finally { into = 'screen'; } return true; } };
+stage.post = { enabled: true, failed: false, forget() {}, crispFor: () => false, render(scene) { if (drawing && !L.isLoading()) see(scene, 'pass'); return true; }, through(draw) { into = 'pass'; try { draw(); } finally { into = 'screen'; } return true; } };
 stage.camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
 stage.shipScene = new THREE.Scene();
 stage.shipInterior = new ShipInterior(stage.shipScene);

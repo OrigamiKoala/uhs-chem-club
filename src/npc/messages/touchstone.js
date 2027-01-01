@@ -10,7 +10,7 @@ export const MESSAGES = [
     questTitle: 'Two Solutions of Copper',
     fromId: 'touchstone-head',
     fromName: 'Beatrix Colm',
-    fromRole: 'Head assayer',
+    fromRole: 'Head chemist',
     subject: 'Your flask has a label now',
     body: [
       'I put the date and your initials on the second flask and set it on the shelf with ours. Two people have drawn from it already.',
@@ -26,7 +26,7 @@ export const MESSAGES = [
     questTitle: 'Copper in Brass',
     fromId: 'touchstone-head',
     fromName: 'Beatrix Colm',
-    fromRole: 'Head assayer',
+    fromRole: 'Head chemist',
     subject: 'The brass fitting',
     body: [
       'The plumber who sent that fitting was told it was good brass. Now they know how much copper is in it, and so does the shop that sold it.',
@@ -186,7 +186,7 @@ export const MESSAGES = [
     questTitle: 'A Buffer to Order',
     fromId: 'touchstone-head',
     fromName: 'Beatrix Colm',
-    fromRole: 'Head assayer',
+    fromRole: 'Head chemist',
     subject: 'It held',
     body: [
       'I put acid in your beaker and then base, and the meter hardly stirred. The clinic that asked for it had it by evening.',
@@ -250,7 +250,7 @@ export const MESSAGES = [
     questTitle: 'One Molar Mass, Two Ways',
     fromId: 'touchstone-head',
     fromName: 'Beatrix Colm',
-    fromRole: 'Head assayer',
+    fromRole: 'Head chemist',
     subject: 'Signed',
     body: [
       'You measured it twice, in ways that had nothing in common, and came to the same place. I put my name under yours.',

@@ -12,6 +12,7 @@
  *   - a session round-trips: build -> merge with a second device -> apply, and the
  *     result is the union with nothing dropped and nothing left to push;
  *   - signing out wipes the per-player state a shared computer must not keep;
+ *   - an answer about whoever was there before never signs out whoever is playing now;
  *   - nothing in the sync path can carry XP.
  *
  * Run with `npm run verify:sync`.
@@ -281,6 +282,22 @@ function randomDoc() {
     ? ok('continuing as guest again restores the parked save') : fail(`guest save not restored (xp ${session.xp})`);
   session.clear();
   globalThis.fetch = realFetch;
+}
+
+/* ---- a late answer signs nobody out ---- */
+{
+  // main.js asks who is signed in as the visitor leaves the landing page. "Continue as Guest" can be pressed before the answer comes, and "nobody"
+  // is then about the visitor before: taken for the guest, it sent them back to the login screen. Run as it is written, on a session of straw.
+  const src = fs.readFileSync(path.join(root, 'src/main.js'), 'utf8'), from = src.indexOf('const runBootstrap = async () => {'), to = src.indexOf('\n  };', from);
+  const play = async (before, during) => {
+    const s = { token: before, cleared: 0, clear() { this.cleared++; this.token = null; }, setConfigAndTeams() {}, setUserData() {}, setLearnState() {} }, win = { location: { hash: '#/deck' } };
+    const api = { bootstrap: async () => { if (during !== undefined) s.token = during; return { player: null, config: {}, teams: [] }; } };
+    await new Function('session', 'api', 'window', `let bootstrapStarted = false; ${src.slice(from, to)}\n  }; return runBootstrap();`)(s, api, win);
+    return { s, hash: win.location.hash };
+  };
+  const guest = from > 0 && await play(null, 'guest-token'), dead = from > 0 && await play('dead-token');
+  guest && guest.s.token === 'guest-token' && !guest.s.cleared && guest.hash === '#/deck' ? ok('continuing as guest before the first answer arrives keeps the guest playing') : fail('a late "nobody is signed in" signs the new guest out');
+  dead && dead.s.cleared === 1 && dead.hash === '#/login' ? ok('a player the backend does not know is still sent to sign in') : fail('a dead token is no longer cleared');
 }
 
 /* ---- no XP in the sync path ---- */

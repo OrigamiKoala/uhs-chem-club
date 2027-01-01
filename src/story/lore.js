@@ -32,12 +32,12 @@ export const LORE_KINDS = {
   fieldnote: 'Field note'
 };
 
-/** Story order: the prologue, the acts, then what stands outside the case (`aside`: Touchstone, the assay house). */
+/** Story order: the prologue, the acts, then what stands outside the case (`aside`: Touchstone, the old laboratory). */
 const ACT_ORDER = ['prologue', ...ACTS.map(a => a.id), 'aside'];
 
 export function actTitle(actId) {
   if (actId === 'prologue') return 'Prologue: The Rim';
-  if (actId === 'aside') return 'Touchstone: The Assay House';
+  if (actId === 'aside') return 'Touchstone: The Old Laboratory';
   return ACTS.find(a => a.id === actId)?.title || actId;
 }
 

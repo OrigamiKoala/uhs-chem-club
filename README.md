@@ -1,5 +1,7 @@
 # Avalon
 
+[![A tour of Avalon's worlds](docs/media/landing-reel.webp)](https://chem.trscienceclub.org/art/landing-reel.mp4)
+
 Welcome to **Avalon**, a 3D video game built by Carl (@origamikoala) to help students explore AP Chemistry. Hope you enjoy!
 
 Feedback is always appreciated. The feedback form is at [bit.ly/avalon-feedback](https://bit.ly/avalon-feedback)

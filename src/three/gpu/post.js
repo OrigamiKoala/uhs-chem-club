@@ -44,6 +44,7 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { markDisplayTarget } from './renderer.js';
+import { isTouchPrimary } from '../tier.js';
 
 /** How far (metres) GTAO looks for something blocking the sky around a point. */
 const AO_RADIUS = 0.45;
@@ -246,6 +247,7 @@ export class PostEffects {
     // targets and context are the same for every scene, so the build does not depend on which scene it is drawing.
     renderer.userData.postPass = () => (this.enabled ? this.getChain()?.scenePass ?? null : null);
     renderer.userData.enterPostPass = (scene, size, opts) => {
+      if (this.crispFor(scene)) return this.enterCrisp(size);
       const p = renderer.userData.postPass(scene);
       return p ? enterScenePass(renderer, p, size, opts) : null;
     };
@@ -299,6 +301,43 @@ export class PostEffects {
       console.warn('Post effects warm-up failed:', e?.message || e);
     }
   }
+
+  /**
+   * ONE KIND OF SCENE IS DRAWN SHARP INSTEAD (`scene.userData.crisp`: the laboratory benches, and nothing else; the owner's decision, 2027-01-01).
+   * All that moves there is see-through, and glass writes no motion, so TRAA blended a carried flask with the wall it had been in front of; and at rest, its jitter
+   * locked, it gave back stepped edges. GTAO's reach is as wide as the bench, which greyed all of it. So such a scene is drawn once, with four samples a pixel, into a
+   * picture of its own that is copied to the screen: cheaper than the passes it stands in for.
+   */
+  crispFor(scene) { return Boolean(scene?.userData?.crisp) && !isTouchPrimary(); }
+
+  enterCrisp(size) {
+    const r = this.renderer, was = [r.getRenderTarget(), r.getMRT(), r.contextNode];
+    if (!this.sharp) {
+      const target = new THREE.RenderTarget(16, 16, { samples: 4, type: r.getOutputBufferType?.() ?? THREE.UnsignedByteType, generateMipmaps: false });
+      target.texture.name = 'crisp';
+      markDisplayTarget(target);
+      const m = new NodeMaterial(); m.fragmentNode = texture(target.texture); m.depthTest = m.depthWrite = false; m.toneMapped = false; m.userData.rawOutput = true;
+      this.sharp = { target, copy: new QuadMesh(m) };
+    }
+    const { target } = this.sharp;
+    if (size && (target.width !== size.width || target.height !== size.height)) target.setSize(size.width, size.height);
+    r.setMRT(null);
+    if (r.userData.defaultContextNode) r.contextNode = r.userData.defaultContextNode;
+    r.setRenderTarget(target);
+    return () => { r.setRenderTarget(was[0]); r.setMRT(was[1]); r.contextNode = was[2]; };
+  }
+
+  /** Draws a `crisp` scene; false when it is not one. */
+  crisp(scene, camera) {
+    if (!this.crispFor(scene)) return false;
+    const r = this.renderer, leave = this.enterCrisp(r.getDrawingBufferSize(_size));
+    try { r.render(scene, camera); } finally { leave(); }
+    this.sharp.copy.render(r);
+    return true;
+  }
+
+  /** The sharp picture is as large as the glass four times over: not kept once its scene has gone. */
+  dropCrisp() { this.sharp?.target.dispose(); this.sharp?.copy.material.dispose(); this.sharp = null; }
 
   /** Draws the scene through TRAA and GTAO; false when they are off (the caller draws it plainly). */
   render(scene, camera, drawFrame) {
@@ -376,6 +415,7 @@ export class PostEffects {
   }
 
   dispose() {
+    this.dropCrisp();
     const c = this.chain;
     if (!c) return;
     this.chain = null;

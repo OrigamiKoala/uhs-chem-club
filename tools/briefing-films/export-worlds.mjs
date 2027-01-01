@@ -53,6 +53,8 @@ for (const key of named.length ? named : ALL) {
     });
     // Painted pictures come out one by one, and the world last.
     await page.exposeBinding('keepFile', (_, name, b64) => fs.writeFileSync(path.join(out, name), Buffer.from(b64, 'base64')));
+    // With SAY=1, each thing painted is named as it starts, with the time: the way to find a slow one.
+    await page.exposeBinding('sayFilm', (_, line) => { if (process.env.SAY) console.log(`  ${((Date.now() - t0) / 1000).toFixed(0)} s ${line}`); });
     for (const f of fs.readdirSync(out)) if (f.startsWith(`${key}.`)) fs.unlinkSync(path.join(out, f));
     const wait = page.waitForEvent('download', { timeout: 240000 });
     const info = page.evaluate(async ([key, spots, eyes, looksText]) => {
@@ -104,6 +106,8 @@ for (const key of named.length ? named : ALL) {
             for (let i = 0; i < mesh.count; i++) { const m = mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16); const k = `${m[12].toFixed(2)},${m[14].toFixed(2)}`; if (!planted.get(mesh).has(k)) planted.get(mesh).set(k, m); }
           }
         }
+        // Rooms the walk hides while nobody can see into them.
+        for (const g of world.rooms || []) if (g?.isObject3D) g.visible = true;
         scene.updateMatrixWorld(true);
         let sun = null;
         scene.traverse(o => { if (o.isDirectionalLight && (!sun || o.intensity > sun.intensity)) sun = o; });
@@ -122,6 +126,7 @@ for (const key of named.length ? named : ALL) {
       const skipped = {};
       const looks = {}, files = fetched(), painted = new Map();
       const mats = new Map();
+      const drawable = i => i.data || [HTMLImageElement, HTMLCanvasElement, ImageBitmap, OffscreenCanvas].some(T => i instanceof T);
       const plain = m => {
         if (mats.has(m)) return mats.get(m);
         const c = new THREE.MeshStandardMaterial();
@@ -130,7 +135,7 @@ for (const key of named.length ? named : ALL) {
         c.name = look ? `${m.name || 'm'}~${mats.size}` : m.name || `m${mats.size}`;
         if (look && !look.paint) looks[c.name] = { ...look, ...(m.vertexColors || look.carried || look.skin?.carried ? { tinted: true } : {}) };
         if (m.color) c.color.copy(m.color);
-        for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]?.image) c[k] = m[k];
+        for (const k of ['map', 'normalMap', 'emissiveMap']) if (m[k]?.image) { if (drawable(m[k].image)) c[k] = m[k]; else window.sayFilm(`no picture for ${m.name || m.type} ${k}: ${m[k].image.constructor?.name} ${JSON.stringify(Object.keys(m[k].image)).slice(0, 80)} ${m[k].name}`); }
         if (m.roughnessMap?.image && m.roughnessMap.image === m.metalnessMap?.image) { c.roughnessMap = m.roughnessMap; c.metalnessMap = m.metalnessMap; }
         c.roughness = m.roughness ?? 0.9;
         c.metalness = m.metalness ?? 0;
@@ -168,7 +173,17 @@ for (const key of named.length ? named : ALL) {
         root.add(mesh);
       };
       let n = 0;
+      // Tufts by the thousand go out as one mesh, as the planted ones do.
+      scene.traverse(o => { if (o.isInstancedMesh && o.count > 1000 && !planted.has(o) && seen(o)) planted.set(o, new Map(Array.from({ length: o.count }, (_, i) => [i, o.instanceMatrix.array.slice(i * 16, i * 16 + 16)]))); });
       scene.traverse(o => {
+        if (o.userData.unseen) return;
+        // Cards that turn to the eye (Touchstone's trees): where each stands, how big it is and which part of the picture it wears. `Kit.cards` turns them to a shot's camera.
+        if (o.isMesh && o.geometry?.attributes?.corner && seen(o)) {
+          const { position: P, corner: C, uv: U, color: K } = o.geometry.attributes, list = [];
+          for (let i = 0; i < P.count; i += 4) list.push([P.getX(i), P.getY(i), P.getZ(i), C.getX(i + 1), C.getY(i + 2), U.getX(i), U.getY(i), U.getX(i + 3), U.getY(i + 3), K.getX(i)].map(v => +v.toFixed(4)));
+          const src = o.material.map?.image?.src || o.material.map?.source?.data?.src || '';
+          meta.cards = { picture: src ? new URL(src).pathname : null, list }; return;
+        }
         if (!o.isMesh || !o.geometry?.attributes?.position || !(seen(o) || planted.has(o))) return;
         const m = Array.isArray(o.material) ? o.material[0] : o.material;
         const why = !m ? 'no material' : /NodeMaterial|ShaderMaterial/.test(m.type) && !/Standard|Physical|Basic/.test(m.type) ? m.type : m.blending === THREE.AdditiveBlending ? 'additive' : m.colorWrite === false || /shadow-caster/.test(o.name) ? 'shadow only' : m.isMeshBasicMaterial && m.transparent && !m.map ? 'smoke card' : null;
@@ -187,7 +202,7 @@ for (const key of named.length ? named : ALL) {
         if (planted.has(o)) {
           // Thousands of small plants: one mesh a kind, or Blender would spend minutes on them.
           const M = [...planted.get(o).values()]; if (!M.length) return;
-          const g = clean(o.geometry), v = g.attributes.position.count, ix = g.index?.array, P = new Float32Array(v * 3 * M.length), N = new Float32Array(v * 3 * M.length), U = new Float32Array(v * 2 * M.length), I = new Uint32Array(ix.length * M.length);
+          const g = clean(o.geometry), v = g.attributes.position.count, ix = g.index?.array || Uint32Array.from({ length: v }, (_, i) => i), P = new Float32Array(v * 3 * M.length), N = new Float32Array(v * 3 * M.length), U = new Float32Array(v * 2 * M.length), I = new Uint32Array(ix.length * M.length);
           const im = new THREE.Matrix4(), nm = new THREE.Matrix3(), a = new THREE.Vector3();
           M.forEach((m, q) => {
             im.fromArray(m); nm.getNormalMatrix(im);
@@ -214,7 +229,7 @@ for (const key of named.length ? named : ALL) {
         }
         for (const set of [take, ...copies.map(o => [{ mesh: o, matrix: o.matrixWorld }])]) {
           if (!set.length) continue;
-          const ground = set.some(t => /ground|terrain|yard|land/.test(t.mesh.name)), made = await paint(stage.renderer, m, set, eyes.length ? eyes : [[0, 2, 0]], ground ? 8192 : 4096);
+          window.sayFilm(`${list[0].name} ${m.name} ${lookOf(m, key, files).paint} x${set.length} ${Math.round(set.reduce((n, t) => n + count(t.mesh), 0))} tris`); const ground = set.some(t => /ground|terrain|yard|land/.test(t.mesh.name)), made = await paint(stage.renderer, m, set, eyes.length ? eyes : [[0, 2, 0]], ground ? 8192 : 4096);
           const id = `${key}.paint${q++}`, c = new THREE.MeshStandardMaterial({ side: m.side }); c.name = `${m.name || list[0].name.replace(/#.*/, '')}~painted${q}`;
           for (const k of ['col', 'orm', 'nor']) await window.keepFile(`${id}_${k}.jpg`, await b64(made[k]));
           looks[c.name] = { painted: id, ...(m.transparent || m.alphaTest ? { clear: true } : {}) };
@@ -225,6 +240,7 @@ for (const key of named.length ? named : ALL) {
         }
       }
       await window.keepFile(`${key}.looks.json`, btoa(unescape(encodeURIComponent(JSON.stringify(looks, null, 1)))));
+      window.sayFilm(`writing ${Math.round(tris)} triangles`);
       const buf = await new Promise((res, rej) => new GLTFExporter().parse(root, res, rej, { binary: true, maxTextureSize: 1024, onlyVisible: false }));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([buf]));

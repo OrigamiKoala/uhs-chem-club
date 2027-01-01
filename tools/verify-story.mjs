@@ -9,6 +9,7 @@
  *   - Boss debrief clue wiring
  *   - every beat's bosses, clues and contracts can be earned in the live game
  *   - Max 2 sentences per transmission rule across story spine
+ *   - No "assay" in anything a student reads in the story, the worlds' names, the crews' lines or the letters: say what the place is ("laboratory", "test")
  *   - Quest story animations (Vess's debrief over a scene): beats, filed line, vocabulary, every scene paints
  *
  * Run with `npm run verify:story`.
@@ -364,6 +365,24 @@ ok('spine beat prerequisite unlock logic validated');
     }
   }
   ok(`${ids.length} briefing films (opening + every world's arrival): every line from the story, none left out`);
+}
+
+// Plain words: "assay" means nothing to somebody who has never taken chemistry.
+{
+  const { FILMS } = await import('../src/ui/cutscene/index.js'), { INBOX_INDEX } = await import('../src/npc/inbox-index.js');
+  const { CATALOGUE } = await import('../src/progression/commendations.js').then(m => ({ CATALOGUE: Object.values(m).filter(v => typeof v === 'object') })), { loreActs } = await import('../src/story/lore.js');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const at = new URL('../src/', import.meta.url), data = [...readdirSync(new URL('three/world-data/', at)).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(new URL(`three/world-data/${f}`, at), 'utf8')))].map(d => [d.name, d.place, d.oneLine, (d.sites || []).map(s => s.label)]);
+  const letters = []; for (const d of ['messages', 'crews', 'intros', 'leads']) for (const f of readdirSync(new URL(`npc/${d}/`, at)).filter(f => f.endsWith('.js'))) letters.push(Object.values(await import(new URL(`npc/${d}/${f}`, at))));
+  const seen = new Set(), hits = []; let read = 0;
+  const look = v => {
+    if (typeof v === 'string') { read++; if (/\bassay(s|er|ers|ed|ing)?\b/i.test(v) && !/^[\w/:#.-]*-[\w/:#.-]*$/.test(v) && !/^assay$/.test(v)) hits.push(v.slice(0, 80)); return; }
+    if (!v || typeof v !== 'object' || seen.has(v)) return; seen.add(v);
+    for (const x of v instanceof Map ? v.values() : Object.values(v)) look(x);
+  };
+  [ACTS, CLUES, SPINE_BEATS, EPISODES, FILMS, WORLDS, INBOX_INDEX, CATALOGUE, loreActs(), data, letters].forEach(look);
+  if (read < 5000) fail(`the plain-words check read only ${read} lines: it has lost what it reads`);
+  if (hits.length) fail(`"assay" is jargon; say laboratory or test: ${hits.join(' | ')}`); else ok(`no "assay" in ${read} lines of story, names, crew talk and letters`);
 }
 
 if (failures > 0) {

@@ -1,5 +1,5 @@
 /**
- * touchstone/build.js — The verbs the assay house is built with: the harbour's forge (`mirrowen/forge.js`), and masonry over it: walls with their openings
+ * touchstone/build.js — The verbs the old laboratory is built with: the harbour's forge (`mirrowen/forge.js`), and masonry over it: walls with their openings
  * left in them, sash windows, courses of slate, scanned things put down.
  */
 

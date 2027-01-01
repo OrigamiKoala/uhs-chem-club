@@ -38,6 +38,16 @@ export function computeBaseDpr(dpr, cssWidth, cssHeight, { allowHighDpr = true, 
   return cap;
 }
 
+/**
+ * The ratio for a scene drawn without the post effects (gpu/post.js `crisp`: a laboratory bench, whose labels and scales are read): a dense screen's own, up to 2,
+ * held to a budget of its own. It is put on and taken off where the picture changes altogether, never while it is looked at.
+ */
+export const MAX_CRISP_PIXELS = 4_600_000;
+export function crispDpr(dpr, cssWidth, cssHeight) {
+  const budget = cssWidth > 0 && cssHeight > 0 ? Math.sqrt(MAX_CRISP_PIXELS / (cssWidth * cssHeight)) : 2;
+  return Math.max(1, Math.min(dpr || 1, 2, Math.floor(budget * 20) / 20));
+}
+
 /** Target frame interval in ms: 60 fps while active, 30 fps while stationary/reading, 15 fps when deep-idle or occluded by a modal. */
 export function targetFrameMs({ active = true, modalOpen = false, unfocused = false, idleMs = 0 } = {}) {
   if (modalOpen) return FRAME_MS_15;

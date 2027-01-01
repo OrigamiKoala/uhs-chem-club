@@ -1,16 +1,19 @@
 /**
- * touchstone/yard.js — Everything out of doors at the assay house: the ground to the horizon, the gravel, the landing field, the yard's wall, the lamps, the
+ * touchstone/yard.js — Everything out of doors at the old laboratory: the ground to the horizon, the gravel, the landing field, the yard's wall, the lamps, the
  * boiler house and its stack, the stores, and what grows.
  */
 
 import * as THREE from 'three';
-import { attribute, cameraPosition, cameraViewMatrix, dFdx, dFdy, length, log2, max, normalize, positionWorld, uv, vec3, vec4 } from 'three/tsl';
+import { attribute, cameraPosition, cameraViewMatrix, clamp, dFdx, dFdy, dot, length, log2, max, normalize, positionWorld, uv, vec3, vec4 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { quadGround } from '../lib/quad-ground.js';
 import { kit } from '../lib/lite.js';
 import { tableware } from '../lib/lab-table.js';
 import { rng } from '../mirrowen/kit.js';
 import { picture } from './pictures.js';
+import { TOUCHSTONE_SUN, TSSKY } from './atmosphere.js';
+import { SHADE_LAYER } from '../bake/static-set.js';
+import SHADE from '../world-data/tree-shade.json' with { type: 'json' };
 import { Mason, PI, WARM, structure } from './build.js';
 import { land, height, outside, noise, FACE, BACK, PORCH, YARD, PATHS, PAD, PAD_R, PAD_RISE, DRIVE, BOILER, STACK, STORE, TANK } from './site-plan.js';
 
@@ -28,7 +31,7 @@ export function buildGround(ctx) {
     P.set([x, y, z], i * 3); U.set([x / 2, z / 2], i * 2);
     // Mown in the yard, rank and heathery outside it; trodden at the paths' edges; shaded at the foot of the walls.
     const shut = 1 - 0.4 * (1 - smooth(0, 2.2, h)), heath = smooth(4, 60, d) * smooth(0.42, 0.66, noise(x * 0.021 + 4, z * 0.021)), dry = 0.5 * (1 - smooth(0, 1.6, worn)) + 0.25 * noise(x * 0.23, z * 0.23);
-    C.set([shut * (0.86 + 0.34 * dry + 0.02 * heath), shut * (1.0 - 0.06 * dry - 0.30 * heath), shut * (0.66 + 0.16 * dry + 0.14 * heath)], i * 3);
+    C.set([shut * (1.16 + 0.5 * dry + 0.1 * heath), shut * (1.46 - 0.1 * dry - 0.42 * heath), shut * (0.84 + 0.24 * dry + 0.2 * heath)], i * 3);
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setAttribute('uv1', g.attributes.uv); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(index, 1)); g.computeVertexNormals(); g.computeBoundingBox(); g.computeBoundingSphere();
   return ctx.own(g);
@@ -106,30 +109,47 @@ export function buildYard(w) {
 
 /* ------------------------------------------------------------------ what grows */
 const keepThin = c => { const q = uv().mul(2048), lod = max(log2(max(length(dFdx(q)), length(dFdy(q)))), 0.0); return vec4(c.rgb, c.a.mul(lod.mul(0.45).add(1.0))); };
+/**
+ * LEAVES LET THE SUN THROUGH. Looked at with the sun behind them they are lit, yellower than from in front, and not black. `bare` is the leaf's own colour where the
+ * material is built; `k` the share that gets through.
+ */
+const SUN_THROUGH = new THREE.Color().copy(TSSKY.sun).multiplyScalar(5 / PI).multiply(new THREE.Color(1.05, 1.0, 0.42));
+const throughLeaf = (bare, k) => { const d = normalize(positionWorld.sub(cameraPosition)), L = vec3(...TOUCHSTONE_SUN.toArray()); return bare.rgb.mul(vec3(SUN_THROUGH.r, SUN_THROUGH.g, SUN_THROUGH.b)).mul(clamp(dot(d, L).mul(0.62).add(0.38), 0.0, 1.0)).mul(k); };
+/** A leaf or a blade: cut out of its photograph, without the gloss of a flat sheet. */
+const leafy = o => new THREE.MeshPhysicalMaterial({ side: THREE.DoubleSide, specularIntensity: 0.12, ...o });
+
 /** Trees on cards that turn to the eye, shaded as rounded things, and tufts of grass at the walls' feet: cut from Verdigris' two sheets of photographs. */
 export function buildGrowth(w) {
-  const r = rng(77), P = [], C = [], T = [], K = [], I = [];
+  const r = rng(77), P = [], C = [], T = [], K = [], I = [], shade = [];
+  const spare = (x, z) => outside([YARD.x0 - 3, YARD.x1 + 3, YARD.z0 - 3, YARD.z1 + 3], x, z) > 0 && !(Math.abs(x) < 7 && z > YARD.z1);
   const tree = (x, y, z, h, cell, k) => {
     const row = cell >> 2, u = (cell & 3) / 4, tall = row ? 3.41 : 4.56, wide = row ? 4.29 : 4.65, s = h / tall, hw = wide * s / 2, b = P.length / 3, flip = r() < 0.5, tone = k * (0.8 + r() * 0.4);
     for (const [cx, cy] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { P.push(x, y - 0.03 * h, z); C.push(cx * hw, cy * hw * 2, cx, cy); T.push(u + 0.002 + ((flip ? -cx : cx) * 0.5 + 0.5) * 0.246, (row ? 0 : 0.5) + 0.002 + cy * 0.496); K.push(tone, tone * 0.98, tone * 0.86); }
     I.push(b, b + 1, b + 2, b + 2, b + 1, b + 3);
+    // Its shadow: the same outline on a sheet square to the sun, which only the sun sees.
+    if (Math.abs(x) < 100 && Math.abs(z) < 100) for (const [x0, y0, x1, y1] of SHADE[cell][spare(x, z) ? 'plain' : 'fine']) { const f = (flip ? -hw : hw) / 100, g = hw * 2 / 100; shade.push([x, y - 0.03 * h, z, x0 * f, y0 * g, x1 * f, y1 * g]); }
   };
   const live = () => (r() < 0.6 ? 4 : 0) + Math.floor(r() * 3);
-  for (const [x, z, h] of [[-30, 22, 8.5], [-25, 34, 7.2], [29, 20, 8], [26, 36, 9], [-32, -6, 7.6], [31, -8, 8.2], [-31, -30, 9], [32, -26, 7.4], [-30, 48, 7.8], [31, 50, 8.4], [-10, -76, 7], [8, -77, 7.8]]) tree(x, land(x, z), z, h, live(), 0.95);
-  const spare = (x, z) => outside([YARD.x0 - 3, YARD.x1 + 3, YARD.z0 - 3, YARD.z1 + 3], x, z) > 0 && !(Math.abs(x) < 7 && z > YARD.z1);
+  const standing = [[-30, 22, 8.5], [-25, 34, 7.2], [29, 20, 8], [26, 36, 9], [-32, -6, 7.6], [31, -8, 8.2], [-31, -30, 9], [32, -26, 7.4], [-30, 48, 7.8], [31, 50, 8.4], [-10, -76, 7], [8, -77, 7.8]];
+  for (const [x, z, h] of standing) tree(x, land(x, z), z, h, live(), 0.95);
   for (let i = 0; i < (kit.lite ? 1400 : 3600); i++) { const a = r() * 6.283, d = 55 + r() ** 1.5 * 560, x = Math.cos(a) * d, z = -10 + Math.sin(a) * d * 1.1, near = d < 110; if (!spare(x, z) || r() > smooth(near ? 0.3 : 0.5, near ? 0.6 : 0.72, noise(x * 0.014 + 7, z * 0.014 - 3)) + (near ? 0.1 : 0.01)) continue; tree(x, land(x, z), z, 6 + r() * 7, live(), near ? 0.85 : 0.66); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I);
-  const m = new THREE.MeshStandardMaterial({ map: picture('verdigris:trees_c'), alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.95, vertexColors: true }), right = foot => { const d = cameraPosition.sub(foot); return normalize(vec3(d.z, 0, d.x.negate())); };
-  addPatch(m, { key: 'ts-tree', share: 'trees', color: keepThin, position: p => { const c = attribute('corner', 'vec4'); return p.add(right(p).mul(c.x)).add(vec3(0, c.y, 0)); }, normal: () => { const c = attribute('corner', 'vec4'), out = normalize(cameraPosition.sub(positionWorld).mul(vec3(1, 0, 1))), q = vec3(out.z, 0, out.x.negate()); return normalize(cameraViewMatrix.mul(vec4(normalize(q.mul(c.z.mul(1.5)).add(vec3(0, 0.35, 0).add(vec3(0, 1, 0).mul(c.w.mul(0.7)))).add(out.mul(0.55))), 0)).xyz); } });
+  const m = leafy({ map: picture('verdigris:trees_c'), alphaTest: 0.35, roughness: 0.95, vertexColors: true }), right = foot => { const d = cameraPosition.sub(foot); return normalize(vec3(d.z, 0, d.x.negate())); };
+  let bare = null; m.userData.noBake = true;   // (Not shaded by its own sheet, which would part it down the middle.)
+  addPatch(m, { key: 'ts-tree', share: 'trees', color: c => (bare = keepThin(c)), emissive: e => e.add(throughLeaf(bare, 0.34)), position: p => { const c = attribute('corner', 'vec4'); return p.add(right(p).mul(c.x)).add(vec3(0, c.y, 0)); }, normal: () => { const c = attribute('corner', 'vec4'), out = normalize(cameraPosition.sub(positionWorld).mul(vec3(1, 0, 1))), q = vec3(out.z, 0, out.x.negate()); return normalize(cameraViewMatrix.mul(vec4(normalize(q.mul(c.z.mul(0.8)).add(vec3(0, 0.5, 0).add(vec3(0, 1, 0).mul(c.w.mul(0.7)))).add(out.mul(0.6))), 0)).xyz); } });
   const trees = new THREE.Mesh(w.own(g), w.own(m)); trees.name = 'trees'; trees.frustumCulled = false;
+  const sun = TOUCHSTONE_SUN, rx = sun.z / Math.hypot(sun.x, sun.z), rz = -sun.x / Math.hypot(sun.x, sun.z), sp = [], si = [];
+  for (const [x, y, z, u0, v0, u1, v1] of shade) { const b = sp.length / 3; for (const [u, v] of [[u0, v0], [u1, v0], [u0, v1], [u1, v1]]) sp.push(x + rx * u, y + v, z + rz * u); si.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
+  const shades = new THREE.Mesh(w.own(sg), w.own(new THREE.MeshBasicMaterial({ color: 0x4a5032, side: THREE.DoubleSide }))); shades.name = 'tree-shade'; shades.castShadow = ctxShadow(w); shades.layers.set(SHADE_LAYER); Object.assign(shades.userData, { noMerge: true, baked: true, noWeather: true, unseen: true });
   // Tufts: two crossed blades' breadths each, thickest along the walls and round the trees.
-  const spots = []; const n = kit.lite ? 700 : 3400; for (let i = 0; i < n * 30 && spots.length < n; i++) { const x = YARD.x0 + r() * (YARD.x1 - YARD.x0), z = YARD.z0 + r() * (YARD.z1 - YARD.z0), h = outside(HOUSE_RECT, x, z), off = Math.min(outside([-PORCH.half - 0.4, PORCH.half + 0.4, 0, PORCH.deep + 0.4], x, z), ...PATHS.map(p => outside(p, x, z)), Math.hypot(x - PAD[0], z - PAD[1]) - PAD_R, outside([BOILER.x0, BOILER.x1, BOILER.z0, BOILER.z1], x, z), outside([STORE.x0, STORE.x1, STORE.z0, STORE.z1], x, z), h); if (off < 0.16) continue; const edge = Math.min(off, x - YARD.x0, YARD.x1 - x, z - YARD.z0, YARD.z1 - z); if (r() < 0.02 + Math.exp(-edge * 2.2)) spots.push([x, z, edge < 0.8 ? 0.95 : 0.55]); }
+  const spots = []; const n = kit.lite ? 700 : 3400; for (let i = 0; i < n * 30 && spots.length < n; i++) { const x = YARD.x0 + r() * (YARD.x1 - YARD.x0), z = YARD.z0 + r() * (YARD.z1 - YARD.z0), h = outside(HOUSE_RECT, x, z), off = Math.min(outside([-PORCH.half - 0.4, PORCH.half + 0.4, 0, PORCH.deep + 0.4], x, z), ...PATHS.map(p => outside(p, x, z)), Math.hypot(x - PAD[0], z - PAD[1]) - PAD_R, outside([BOILER.x0, BOILER.x1, BOILER.z0, BOILER.z1], x, z), outside([STORE.x0, STORE.x1, STORE.z0, STORE.z1], x, z), h); if (off < 0.16) continue; const edge = Math.min(off, x - YARD.x0, YARD.x1 - x, z - YARD.z0, YARD.z1 - z, ...standing.map(t => Math.max(0, Math.hypot(x - t[0], z - t[1]) - 0.7))); if (r() < 0.02 + Math.exp(-edge * 2.2)) spots.push([x, z, edge < 0.8 ? 0.95 : 0.55]); }
   const gg = new THREE.BufferGeometry(), p = [], t = [], nn = []; for (let k = 0; k < 2; k++) { const a = k * PI / 2, c = Math.cos(a), s = Math.sin(a), q = [[-1, 0], [1, 0], [1, 1], [-1, -0], [1, 1], [-1, 1]]; for (const [u, v] of q) { p.push(u * 0.17 * c, Math.max(0, v) * 0.2, u * 0.17 * s); t.push((u * 0.5 + 0.5) * 0.242 + 0.004, 0.003 + Math.max(0, v) * 0.244); nn.push(0, 1, 0); } }
   gg.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); gg.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2));
-  const gm = new THREE.MeshStandardMaterial({ map: picture('verdigris:plants_c'), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.8 }); addPatch(gm, { key: 'ts-tuft', share: 'plants', color: keepThin, normal: () => cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz });
+  const gm = leafy({ map: picture('verdigris:plants_c'), alphaTest: 0.42, roughness: 0.8, color: 0xd4d6a4 }); let blade = null; addPatch(gm, { key: 'ts-tuft', share: 'plants', color: c => (blade = keepThin(c)), emissive: e => e.add(throughLeaf(blade, 0.22)), normal: () => cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz });
   const grass = new THREE.InstancedMesh(w.own(gg), w.own(gm), spots.length), M4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0); spots.forEach(([x, z, k], i) => { const s = k * (0.6 + r() * 0.9); M4.compose(new THREE.Vector3(x, land(x, z) - 0.01, z), q.setFromAxisAngle(Y, r() * 6.3), new THREE.Vector3(s * 1.2, s, s * 1.2)); grass.setMatrixAt(i, M4); grass.setColorAt(i, new THREE.Color().setScalar(0.7 + r() * 0.5)); }); grass.name = 'tufts'; grass.receiveShadow = ctxShadow(w); grass.computeBoundingSphere();
   for (const o of [trees, grass]) { o.userData.phys = 'ambient'; o.userData.noWeather = true; o.userData.noMerge = true; }
-  return [trees, grass];
+  return [trees, grass, shades];
 }
 const ctxShadow = w => Boolean(w.ctx.t4);
 export { Mason };

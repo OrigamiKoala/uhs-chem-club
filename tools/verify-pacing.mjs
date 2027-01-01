@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import {
-  newResWindow, paceStep, newDeskPace, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr, paceFloor,
+  newResWindow, paceStep, newDeskPace, computeBaseDpr, crispDpr, targetFrameMs, keptTouchDpr, keepTouchDpr, paceFloor,
   FRAME_MS_60, FRAME_MS_30, FRAME_MS_15, IDLE_SOFT_MS, IDLE_DEEP_MS
 } from '../src/three/res-pace.js';
 import { castersMoved } from '../src/three/shadow-pace.js';
@@ -283,6 +283,9 @@ console.log('\nphone: nothing stalls the walk');
     check(at(true, 1.1, 'ligar') === 1.35, 'elsewhere the picture is at its full resolution again');
     const pace = stageSrc.slice(stageSrc.indexOf('  paceUnseen(delta'), stageSrc.indexOf('  setWorldDpr(v)'));
     check(/if \(!this\.isTouch\) \{ this\.paceUnseen\(delta, onPlanet\); return; \}/.test(stageSrc) && /hidden: isLoading\(\)/.test(pace) && (pace.match(/setWorldDpr\(/g) || []).length === 1, 'stage.js changes a desktop\'s resolution only through paceUnseen, behind the plate');
+    // A bench drawn sharp has a ratio of its own, put on as it opens and taken off as it is left: nowhere else.
+    check(crispDpr(2, 1380, 720) === 2 && crispDpr(1, 1380, 720) === 1 && crispDpr(2, 3000, 1600) < 1.2 && crispDpr(3, 300, 300) === 2, 'a sharp bench is drawn at the screen\'s own ratio, up to 2, within its budget');
+    check((stageSrc.match(/this\.sharpen\(/g) || []).length === 3 && /if \(this\._sharp\) \{ this\.resWindow = null; return; \}/.test(pace), 'the sharp ratio is put on and off only as a bench opens, closes or the 3D setting changes');
   }
   check(/if \(!this\.isTouch\) \{ this\.paceUnseen/.test(stageSrc) && /keptTouchDpr\(world, base\)/.test(stageSrc) && /keepTouchDpr\(world, next\)/.test(stageSrc),
     'stage.js paceResolution keeps and re-applies the step on touch devices only');

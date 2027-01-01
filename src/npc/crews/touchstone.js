@@ -1,12 +1,12 @@
 /**
- * touchstone.js — the staff of the assay house (Touchstone, unit15). Pure data, no THREE.
+ * touchstone.js — the staff of the old laboratory (Touchstone, unit15). Pure data, no THREE.
  *
  * Read by the world (`three/npc/attach.js` builds a `three/npc/crew.js` from it), the talk card
  * (`src/npc/talk.js`) and the checks (`tools/verify-npc.mjs`). Shapes as in `src/npc/tallow-crew.js`.
  * Posts are world [x, z], held by `verify:npc`: clear ground, reachable from the spawn, outside every
  * laboratory bench's bay. Most stand in the hall or between a laboratory's two benches, where the work is.
  *
- * WHAT THEY SAY. The house tests whatever anyone sends it and takes nobody's side: its chemists never joined
+ * WHAT THEY SAY. The laboratory tests whatever anyone sends it and takes nobody's side: its chemists never joined
  * a guild. Players may come at any point of the story, so nobody here knows how it ends. Lines never answer a
  * lab; a line that follows one (`afterBench`) speaks only once that lab is done, and only about what it meant.
  */
@@ -31,8 +31,8 @@ export const POSTS = Object.freeze({
 
 export const CREW = Object.freeze([
   {
-    id: 'touchstone-head', name: 'Beatrix Colm', role: 'Head assayer', model: 'lab-f152',
-    bio: 'Signs every result the house sends out, and answers for the ones that turn out wrong.',
+    id: 'touchstone-head', name: 'Beatrix Colm', role: 'Head chemist', model: 'lab-f152',
+    bio: 'Signs every result the laboratory sends out, and answers for the ones that turn out wrong.',
     helpsWith: ['l01-standard', 'l02-color', 'l12-buffer', 'l16-two-ways'],
     schedule: [
       { post: 'hall-front', act: 'look', for: [20, 30] },
@@ -42,7 +42,7 @@ export const CREW = Object.freeze([
     talk: {
       default: [
         ['People send us a jar and a question. We send back a number, and how far to trust it.'],
-        ['This house is older than the guilds. It never joined any of them, and that is why all of them write to us.'],
+        ['This laboratory is older than the guilds. It never joined any of them, and that is why all of them write to us.'],
         ['I would rather send a result late than send one I have to take back.']
       ],
       afterBench: {
@@ -54,7 +54,7 @@ export const CREW = Object.freeze([
     topics: [
       {
         id: 'story',
-        ask: 'How did you come to run this house?',
+        ask: 'How did you come to run this laboratory?',
         say: ['I washed glass here at sixteen. The head back then made me repeat one weighing until three in a row agreed.',
           'I hated it that day. I have made every new pair of hands do the same since.']
       },
@@ -178,7 +178,7 @@ export const CREW = Object.freeze([
   },
   {
     id: 'touchstone-boiler', name: 'Garrick Stroud', role: 'Boiler keeper', model: 'yard-m106',
-    bio: 'Keeps the boiler, the gas, and the water running behind the house.',
+    bio: 'Keeps the boiler, the gas, and the water running behind the laboratory.',
     helpsWith: ['l04-heat', 'l06-rate'],
     schedule: [
       { post: 'boiler-path', act: 'idle', for: [20, 30] },
@@ -202,7 +202,7 @@ export const CREW = Object.freeze([
         id: 'story',
         ask: 'Is it cold out here at night?',
         say: ['The wind comes straight off the moor. My partner knits, so I am better off than most.',
-          'I have been here long enough to see three heads of the house come and go.']
+          'I have been here long enough to see three heads of the laboratory come and go.']
       },
       {
         id: 'impact',
@@ -283,7 +283,7 @@ export const TASKS = Object.freeze({
     giver: 'touchstone-carrier',
     item: { label: 'Parcel Tag', kind: 'paper', pos: [-15, -44] },
     ask: [
-      'A parcel came in with its tag torn off, and the wind took the tag round the left side of the house.',
+      'A parcel came in with its tag torn off, and the wind took the tag round the left side of the building.',
       'Could you find it? Without it we cannot tell who the answer belongs to.'
     ],
     remind: [
@@ -291,12 +291,12 @@ export const TASKS = Object.freeze({
     ],
     thanks: [
       'That is the one. There is no name on it, only the place to leave the answer.',
-      'We get a few of those. The house tests them like any others, and I leave the letter where they ask.'
+      'We get a few of those. We test them like any others, and I leave the letter where they ask.'
     ],
     note: {
       title: 'Touchstone · A Tag With No Name',
       speaker: 'Nell Farraday',
-      text: 'A parcel tag with a place to leave the answer and no sender. The house asks what is in the jar, never who sent it.'
+      text: 'A parcel tag with a place to leave the answer and no sender. The laboratory asks what is in the jar, never who sent it.'
     }
   }
 });

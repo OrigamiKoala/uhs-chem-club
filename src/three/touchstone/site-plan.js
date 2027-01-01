@@ -1,5 +1,5 @@
 /**
- * touchstone/site-plan.js — Where everything stands at the assay house: pure data and arithmetic, no three.
+ * touchstone/site-plan.js — Where everything stands at the old laboratory: pure data and arithmetic, no three.
  *
  * THE HOUSE is one floor round one hall. The hall runs north from the front door (z = 0) under a glazed roof; four laboratories open off each side of it,
  * each with two benches that face its door and tall windows behind them. THE GROUNDS are a walled yard: the landing field and the drive in front, lawns at

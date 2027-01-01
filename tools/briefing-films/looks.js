@@ -21,8 +21,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The folder a skin's pictures lie in when two files share a name. */
 const HOME = { 'tallow-skin': 'tallow', 'lf-skin': 'lanternfall', 'kettle-skin': 'kettle', 'bellows-skin': 'bellows', 'ember-skin': 'ember', 'lg-skin': 'ligar', 'mw-skin': 'mirrowen',
   'tt-skin': 'teeter', 'vd-skin': 'verdigris', 'bw-skin': 'brinewire', 'ql-skin': 'quicklight', 'ls-skin': 'lodestone', 'ch-skin': 'cinderhalo', 'ts-skin': 'touchstone' };
-/** Patches that lay weather, light or air over a surface: not a surface themselves. The films light and weather for themselves. */
-const OVER = /^(bake|world-cover|.*-cover$|.*-air|.*-air:|.*-door$|.*weather|.*-wear|.*-snow|.*-snowed$|.*-ash$|.*-salt$|ktcontact|qlfoot|kt-wall-grime|kt-floor|ls-pad|bellows-deck|.*-column-shade|cover\d|onBefore)/;
+/** Patches that lay weather, light or air over a surface, or clear glass's brighter edge: not a surface themselves. The films light and weather for themselves. */
+const OVER = /^(bake|lab-glass|world-cover|.*-cover$|.*-air|.*-air:|.*-door$|.*weather|.*-wear|.*-snow|.*-snowed$|.*-ash$|.*-salt$|ktcontact|qlfoot|kt-wall-grime|kt-floor|ls-pad|bellows-deck|.*-column-shade|cover\d|onBefore)/;
 /** Painted steel that carries its colour and its shine on its vertices. */
 const CARRIED = /-(shine|plain|coat(:\d)?)$/;
 /** Worlds whose films dress the ground and rock themselves (`films/erebus.py`, `films/unit13.py`), from maps the .glb does hold. */

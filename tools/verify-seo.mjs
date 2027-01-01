@@ -76,6 +76,10 @@ for (const p of list) {
     if (at) check(anchors.get(to || p.url)?.includes(at), `${p.url} links to #${at}, which is not on the page.`);
   }
   for (const [, src] of p.body.matchAll(/<img [^>]*src="([^"]+)"/g)) check(existsSync(join(root, 'public', src)), `${p.url} shows ${src}, which is not in public/.`);
+  for (const [tag, src, poster] of p.body.matchAll(/<video [^>]*src="([^"]+)" poster="([^"]+)"[^>]*>/g)) {
+    for (const f of [src, poster]) check(f.startsWith('/') && existsSync(join(root, 'public', f)), `${p.url} plays ${f}, which is not in public/.`);
+    check(/aria-label="[^"]+"/.test(tag) && / controls /.test(tag) && / width="\d+" height="\d+"/.test(tag), `${p.url} has a video with no name, controls or size.`);
+  }
   for (const img of p.body.match(/<img [^>]*>/g) || []) check(/alt="[^"]+"/.test(img) && /width=/.test(img) && /height=/.test(img), `${p.url} has a picture with no alt text or size.`);
   check(!/katex-error|undefined|\[object|NaN(?!O)/.test(p.body), `${p.url} has a formula or a value that did not come out.`);
   // Checked line by line: the end of one paragraph and the start of the next are not one sentence.
@@ -84,6 +88,9 @@ for (const p of list) {
   check(!doubled.length, `${p.url} doubles its punctuation in ${doubled.length} place(s), such as "${doubled[0]}".`);
   check(!/\\(?:ce|frac|text|times|smiles)\b|\$/.test(text), `${p.url} shows raw LaTeX: "${/.{0,40}(?:\\(?:ce|frac|text|times|smiles)\b|\$).{0,40}/.exec(text)?.[0]}".`);
 }
+// The README's film comes straight under its title, here as a video and on GitHub as a moving picture.
+check(/<\/h1>\s*<video /.test(list.find(p => p.url === '/about')?.body || ''), '/about must show the film under its title (README.md, src/ui/markdown.js).');
+check(existsSync(join(root, /\[!\[[^\]]*\]\(([^)\s]+)\)\]/.exec(read('README.md'))?.[1] || 'none')), "the moving picture under the README's title is not in the repository (node tools/landing-media/make-reel.mjs).");
 const GAME = /\b(you (?:saw|copied|built|found|measured|made|just|did|worked|learned|watched)|bench|foundry|harbou?r|pylon|beacon|the Fifth|marsh|sluice|manifold|rig|definition used here|choice [a-h]|option [a-h])\b/i;
 for (const t of units) {
   check(t.sections.length >= 5, `${t.url} has only ${t.sections.length} sections.`);

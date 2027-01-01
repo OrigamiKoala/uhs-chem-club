@@ -25,12 +25,12 @@ export const LAB = {
   rows: [...one('ca', 'highest'), ...one('mg', 'highest'), ...one('am', 'lowest')],
   steps: [
     { say: 'Measure $50.0\\ \\mathrm{mL}$ of water in the cylinder and pour it into the foam cup.', why: 'The water is what the heat goes into, so its mass has to be known. Foam lets very little heat out.', point: ['water', 'cylinder', 'cup'], done: s => Math.abs(s.items.cup.c.ml - WATER) < 1.5 || s.items.cup.c.ml > 30 },
-    { say: 'Put the thermometer in the cup and record the temperature for $\\ce{CaCl2}$.', why: 'Only the change matters, so the start has to be written down.', point: ['probe', 'cup'], done: (s, r) => r.ca0 !== undefined },
-    { say: 'Zero the boat on the balance, tip in about $5\\ \\mathrm{g}$ of $\\ce{CaCl2}$, and record the mass.', why: 'Near $5\\ \\mathrm{g}$ is close enough, as long as you know what it is.', point: ['cacl2', 'boat', 'balance'], done: (s, r) => r.cam > 0 },
+    { say: 'Put the thermometer in the cup and record the temperature for $\\ce{CaCl2}$.', why: 'Only the change matters, so the start has to be written down.', point: ['probe', 'cup'], rows: ['ca0'], done: (s, r) => r.ca0 !== undefined },
+    { say: 'Zero the boat on the balance, tip in about $5\\ \\mathrm{g}$ of $\\ce{CaCl2}$, and record the mass.', why: 'Near $5\\ \\mathrm{g}$ is close enough, as long as you know what it is.', point: ['cacl2', 'boat', 'balance'], rows: ['cam'], done: (s, r) => r.cam > 0 },
     { say: 'Tip the salt into the cup and put the lid on.', why: 'Most of the heat that gets away leaves through the top.', point: ['boat', 'cup'], done: (s, r) => (inCup(s, 'ca') > 1e-3 && Boolean(s.items.cup.lid)) || r.ca1 !== undefined },
-    { say: 'Swirl until the salt is gone, then record the highest temperature.', why: 'After that the cup only cools.', point: ['cup', 'probe'], done: (s, r) => r.ca1 !== undefined },
-    { say: 'Empty and wash the cup, then do the same with $\\ce{MgSO4}$.', why: 'The same water, the same mass and the same lid make it a fair comparison.', point: ['cup', 'cylinder', 'mgso4'], done: (s, r) => r.mg1 !== undefined },
-    { say: 'Empty and wash the cup, then do the same with $\\ce{NH4NO3}$.', why: 'Watch which way the temperature goes.', point: ['cup', 'cylinder', 'nh4no3'], done: (s, r) => r.am1 !== undefined }
+    { say: 'Swirl until the salt is gone, then record the highest temperature.', why: 'After that the cup only cools.', point: ['cup', 'probe'], rows: ['ca1'], done: (s, r) => r.ca1 !== undefined },
+    { say: 'Empty and wash the cup, then do the same with $\\ce{MgSO4}$.', why: 'The same water, the same mass and the same lid make it a fair comparison.', point: ['cup', 'cylinder', 'mgso4'], rows: ['mg0', 'mgm', 'mg1'], done: (s, r) => r.mg1 !== undefined },
+    { say: 'Empty and wash the cup, then do the same with $\\ce{NH4NO3}$.', why: 'Watch which way the temperature goes.', point: ['cup', 'cylinder', 'nh4no3'], rows: ['am0', 'amm', 'am1'], done: (s, r) => r.am1 !== undefined }
   ],
   derived: [{ label: 'Change, $\\ce{CaCl2}$', show: r => (r.ca1 === undefined ? '' : `${(r.ca1 - r.ca0).toFixed(1)} °C`) }, { label: 'Change, $\\ce{MgSO4}$', show: r => (r.mg1 === undefined ? '' : `${(r.mg1 - r.mg0).toFixed(1)} °C`) }, { label: 'Change, $\\ce{NH4NO3}$', show: r => (r.am1 === undefined ? '' : `${(r.am1 - r.am0).toFixed(1)} °C`) }],
   quality: r => (r.ca1 - r.ca0 < 8 || r.mg1 - r.mg0 < 8 ? 'One of the warm runs warmed very little. Was the lid on, and was all the salt tipped in? Run it again.' : null),

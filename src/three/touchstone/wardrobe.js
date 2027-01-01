@@ -1,5 +1,5 @@
 /**
- * touchstone/wardrobe.js — what everything at the assay house is made of: each material a photographed skin (`scan/skin.js`) under a tint. Nothing here is
+ * touchstone/wardrobe.js — what everything at the old laboratory is made of: each material a photographed skin (`scan/skin.js`) under a tint. Nothing here is
  * painted by a program. The laboratory glass and metal are `labware.js`'s own (`labMaterials`).
  */
 
@@ -20,10 +20,11 @@ export const wearSkin = wardrobe({ key: 'ts-skin', picture, metres, mean });
 /** Every material by its key. */
 export function touchstoneMaterials() {
   const M = {};
-  const put = (key, skin, color, o = {}, metalness = 0) => { const m = new THREE.MeshStandardMaterial({ color, roughness: 1, metalness }); m.name = key; M[key] = wearSkin(m, skin, o); return m; };
+  // `shine` under 1: a stuff of blades or crumbs, which has no face to shine. As one smooth sheet it goes white toward the sun, as if it were varnished.
+  const put = (key, skin, color, { shine = 1, ...o } = {}, metalness = 0) => { const m = shine < 1 ? new THREE.MeshPhysicalMaterial({ color, roughness: 1, metalness, specularIntensity: shine }) : new THREE.MeshStandardMaterial({ color, roughness: 1, metalness }); m.name = key; M[key] = wearSkin(m, skin, o); return m; };
   // Outside.
-  put('turf', 'turf', 0xdfe8b4, { mixing: 0.7, drift: 0.34, bump: 1.1 }); put('gravel', 'gravel', 0xf4ead8, { mixing: 0.6, drift: 0.2 }); put('setts', 'mirrowen:setts', 0xe6dfd2, { shift: [0.5, 0], mixing: 0.4 });
-  put('moor', 'turf', 0xc9cfa2, { scale: 4, mixing: 0.8, drift: 0.5 });
+  put('turf', 'turf', 0xf6f4cf, { mixing: 0.7, drift: 0.3, bump: 0.9, soft: 0.55, shine: 0.16 }); put('gravel', 'gravel', 0xe6dac4, { mixing: 0.6, drift: 0.2, shine: 0.3 }); put('setts', 'mirrowen:setts', 0xe6dfd2, { shift: [0.5, 0], mixing: 0.4 });
+  put('moor', 'turf', 0xc9cfa2, { scale: 4, mixing: 0.8, drift: 0.5, shine: 0.08 });
   put('ashlar', 'brinewire:ashlar', 0xfff4e2, { shift: [0.5, 0.5], mixing: 0.35, drift: 0.14, streaks: 0.16 }); put('dressed', 'teeter:dressed', 0xfff6ea, { mixing: 0.3, streaks: 0.12 });
   put('slate', 'mirrowen:slate', 0xe8ecf2, { shift: [0.5, 0], mixing: 0.4, drift: 0.16, box: false }); put('brick', 'mirrowen:brick', 0xffe9dc, { shift: [0.5, 0], mixing: 0.4, streaks: 0.14 });
   put('lead', 'mirrowen:grey', 0xa9b0b8, { mixing: 0.5 }, 0.25); put('copper', 'verdigris:copper', 0xffffff, { streaks: 0.1 }, 0.2); put('rock', 'brinewire:rock', 0xe9e4d8, {});

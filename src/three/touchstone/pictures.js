@@ -1,5 +1,5 @@
 /**
- * touchstone/pictures.js — the photographs and scanned shapes the assay house is built with. All but the gravel and the plaster are other worlds' files, read where they lie
+ * touchstone/pictures.js — the photographs and scanned shapes the old laboratory is built with. All but the gravel and the plaster are other worlds' files, read where they lie
  * (`brinewire:ashlar` is `public/textures/brinewire/real/ashlar_*.jpg`): a laboratory's tile, stone, oak and slate are the same stuff anywhere.
  * How they come, and what stands in for them, is `scan/store.js`.
  */

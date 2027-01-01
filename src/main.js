@@ -156,8 +156,12 @@ async function bootstrapApp() {
   const runBootstrap = async () => {
     if (bootstrapStarted) return;
     bootstrapStarted = true;
+    // Who the answer is about. Leaving the landing page asks while nobody is signed in, and the visitor can sign in or
+    // carry on as a guest before it comes back: what it says about the player is then about somebody else.
+    const askedAs = session.token;
     try {
       const raw = await api.bootstrap();
+      const samePlayer = session.token === askedAs;
       const boot = (raw && typeof raw === 'object') ? raw : {};
 
       if (boot.config || boot.teams) {
@@ -165,6 +169,8 @@ async function bootstrapApp() {
       }
       if (boot.events) session.events = boot.events;
       if (boot.activeQuest) session.activeQuest = boot.activeQuest;
+
+      if (!samePlayer) return;
 
       if (boot.player) {
         session.setUserData(boot.player);
