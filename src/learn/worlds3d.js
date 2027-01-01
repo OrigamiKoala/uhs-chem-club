@@ -28,6 +28,7 @@ import quicklightData from '../three/world-data/quicklight.json' with { type: 'j
 import lodestoneData from '../three/world-data/lodestone.json' with { type: 'json' };
 import thornmereData from '../three/world-data/thornmere.json' with { type: 'json' };
 import cinderhaloData from '../three/world-data/cinderhalo.json' with { type: 'json' };
+import touchstoneData from '../three/world-data/touchstone.json' with { type: 'json' };
 
 /**
  * A walkable Learn world.
@@ -255,6 +256,24 @@ const WORLDS_3D = {
       for (const site of lodestoneData.sites) {
         if (!site.built) continue;
         stage.setLodestoneSiteComplete(site.questId, Boolean(isComplete(site.questId)));
+      }
+    }
+  },
+  unit15: {
+    id: 'unit15',
+    key: 'touchstone',
+    worldName: 'Touchstone',
+    data: touchstoneData,
+    enter(stage, siteId = null, playerPos = null, lookAtPos = null) {
+      stage.enterTouchstoneScene(siteId, playerPos, lookAtPos);
+    },
+    siteForQuest(questId) {
+      return touchstoneData.sites.find(s => s.questId === questId) || null;
+    },
+    syncProgress(stage, isComplete) {
+      for (const site of touchstoneData.sites) {
+        if (!site.built) continue;
+        stage.setTouchstoneSiteComplete(site.questId, Boolean(isComplete(site.questId)));
       }
     }
   },

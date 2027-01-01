@@ -7,7 +7,7 @@
  * (TRAA, occlusion, clustered lamps) is what is saved. That takes seconds a frame; the frame times it gives mean nothing, the draw and
  * triangle counts do.
  *
- *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo|teeter] [--size=1280x720] [--soft] [--webgl] [--full] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
+ *   node tools/photo-stills.mjs <outdir> [view ...] [--world=tallow|lanternfall|bellows|ember|kettle|verdigris|mirrowen|brinewire|quicklight|lodestone|cinderhalo|teeter|touchstone] [--size=1280x720] [--soft] [--webgl] [--full] [--phone] [--eval=expr] [--pick=0.5,0.6;...] [--port=3031]
  *   a view is a name in VIEWS or name:x,z,h,tx,tz,ty   (`h` eye height over the ground, `@y` absolute; `ty` absolute)
  */
 import { createRequire } from 'node:module';
@@ -131,6 +131,16 @@ const CINDERHALO = {
     CINDERHALO[`out${i + 1}`] = [...hostToWorld(plan, 9.5 * m, 20), `@${y + 1.6}`, ...hostToWorld(plan, 0, 4), y + 3];
   }
 }
+// Touchstone (unit15): the yard, the hall, then every laboratory from inside its door (r0..r7) and every bench (in1..in16).
+const TOUCHSTONE = {
+  spawn: [0, 31, 1.6, 0, 0, 4], pad: [-16, 56, 1.6, 2, 42, 1], front: [-9, 14, 1.6, 3, 0, 4.5], side: [32, 6, 1.6, 12, -30, 4], back: [-24, -76, 1.6, 0, -58, 5], yard: [18, -36, 1.6, 27, -56, 5], store: [-17, -42, 1.6, -29, -50, 1.4],
+  porch: [0, 5, 1.6, 0, -6, 2.4], hall: [0, -3.5, 1.6, 0, -40, 3], hallb: [1.6, -48, 1.6, -0.6, 0, 3.4], up: [0, -14, 1.6, 0, -30, 9], horizon: [0, 58, 1.6, -200, 200, 12], east: [30, 30, 1.6, 200, -20, 10], ground: [4, 22, 1.6, 5.4, 19, 0], over: [60, 70, '@42', 0, -25, 0]
+};
+{
+  const { HOST_PLAN, hostToWorld } = await import('../src/three/touchstone/site-plan.js');
+  for (const [i, p] of Object.values(HOST_PLAN).entries()) TOUCHSTONE[`in${i + 1}`] = [...hostToWorld(p, 1.6, 4.0), 1.6, ...hostToWorld(p, -0.6, -2), 1.35];
+  for (let r = 0; r < 8; r++) { const p = Object.values(HOST_PLAN)[r * 2], q = Object.values(HOST_PLAN)[r * 2 + 1], c = [(p.pos[0] + q.pos[0]) / 2, (p.pos[1] + q.pos[1]) / 2], m = { ...p, pos: c }; TOUCHSTONE[`r${r}`] = [...hostToWorld(m, 0, 5.6), 1.6, ...hostToWorld(m, 0, -2), 1.9]; TOUCHSTONE[`q${r}`] = [...hostToWorld(m, 6, 5.6), 1.6, ...hostToWorld(m, -6, 0), 1.6]; }
+}
 // Ligar (unit03): the quarry floor by the walk, the pit, the east deck, the arches, the two hills, then every bench from the approach (in1..in9) and across it (side1..side9).
 const LIGAR = {
   spawn: [0, 48, 1.6, 0, 0, 5], pad: [-10, 62, 1.6, 3, 68, 1.5], yard: [8, 16, 1.6, 30, -4, 5], pit: [9, 4, 1.6, -14, -24, -2], pitlow: [4.9, -12, 1.6, -14, -28, -1], pitwest: [-10, -18, 1.6, 10, -26, -2],
@@ -152,6 +162,7 @@ const LIGAR = {
 export const WORLDS = {
   ligar: { unit: 'unit03', views: LIGAR },
   cinderhalo: { unit: 'unit14', views: CINDERHALO },
+  touchstone: { unit: 'unit15', views: TOUCHSTONE },
   lodestone: { unit: 'unit12', views: LODESTONE },
   quicklight: { unit: 'unit11', views: QUICKLIGHT },
   brinewire: { unit: 'unit10', views: BRINEWIRE },

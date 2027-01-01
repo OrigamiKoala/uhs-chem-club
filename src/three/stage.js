@@ -80,6 +80,8 @@ const LODESTONE_EXPOSURE = 1.2;
 const THORNMERE_EXPOSURE = 0.72;
 // Cinder Halo is black cinder under an ash dusk: dim ground and a low sun, so it sits near Lodestone.
 const CINDERHALO_EXPOSURE = 1.12;
+// Touchstone is pale stone on a bright morning, and the same sky as Brinewire's.
+const TOUCHSTONE_EXPOSURE = 0.82;
 // Erebus is a bright desert under a low sun: its sky and sand are lit to real
 // daylight levels in erebus/atmosphere.js, so it takes less than the ship.
 const EREBUS_EXPOSURE = 0.82;
@@ -112,6 +114,7 @@ const WORLD_MODULES = {
   lodestone: () => import("./lodestone.js").then(m => m.prepare().then(() => m.LodestoneWorld)),
   thornmere: () => import("./thornmere.js").then(m => m.prepare().then(() => m.ThornmereWorld)),
   cinderhalo: () => import("./cinderhalo.js").then(m => m.prepare().then(() => m.CinderHaloWorld)),
+  touchstone: () => import("./touchstone.js").then(m => m.prepare().then(() => m.TouchstoneWorld)),
 };
 /** Behind the loading plate, while shaders are being built: one frame this often (`draw`). */
 const HELD_FRAME_MS = 250;
@@ -120,7 +123,8 @@ const worldLoads = {};
 /** Whose photographs a world wears besides its own (`verify:residency` reads the worlds' code and holds this list to it): kept while it stands. */
 export const BORROWS = {
   lanternfall: ["tallow"], ember: ["tallow"], brinewire: ["bellows", "ember", "tallow", "verdigris"], cinderhalo: ["quicklight"], ligar: ["kettle", "quicklight"],
-  lodestone: ["verdigris", "quicklight", "mirrowen"], mirrowen: ["quicklight"], quicklight: ["mirrowen"], teeter: ["cinderhalo"], thornmere: ["lanternfall", "verdigris", "brinewire", "kettle"]
+  lodestone: ["verdigris", "quicklight", "mirrowen"], mirrowen: ["quicklight"], quicklight: ["mirrowen"], teeter: ["cinderhalo"], thornmere: ["lanternfall", "verdigris", "brinewire", "kettle"],
+  touchstone: ["brinewire", "mirrowen", "quicklight", "tallow", "teeter", "verdigris"]
 };
 /** Whether the picture at `url` belongs to, or is lent to, one of the worlds `keys`. */
 const wornIn = (keys, url) => keys.some(k => [k, ...(BORROWS[k] || [])].some(f => url.includes(`/${f}/`)));
@@ -129,7 +133,7 @@ const WORLD_PROPS = {
   erebus: "worldScene", tallow: "tallowWorld", ligar: "ligarWorld", lanternfall: "lanternfallWorld",
   bellows: "bellowsWorld", ember: "emberWorld", mirrowen: "mirrowenWorld", kettle: "kettleWorld",
   teeter: "teeterWorld", verdigris: "verdigrisWorld", brinewire: "brinewireWorld", quicklight: "quicklightWorld",
-  lodestone: "lodestoneWorld", thornmere: "thornmereWorld", cinderhalo: "cinderhaloWorld"
+  lodestone: "lodestoneWorld", thornmere: "thornmereWorld", cinderhalo: "cinderhaloWorld", touchstone: "touchstoneWorld"
 };
 
 /**
@@ -169,6 +173,7 @@ class Stage {
     this.lodestoneWorld = null;
     this.thornmereWorld = null;
     this.cinderhaloWorld = null;
+    this.touchstoneWorld = null;
     // Whichever world the player is standing on. `mode === "world"` renders this
     // one; there is never more than one live at a time.
     this.activeWorld = null;
@@ -1120,6 +1125,7 @@ class Stage {
     if (key === "lodestone") return LODESTONE_EXPOSURE;
     if (key === "thornmere") return THORNMERE_EXPOSURE;
     if (key === "cinderhalo") return CINDERHALO_EXPOSURE;
+    if (key === "touchstone") return TOUCHSTONE_EXPOSURE;
     if (key === "erebus") return EREBUS_EXPOSURE;
     return SHIP_EXPOSURE;
   }
@@ -1411,10 +1417,17 @@ class Stage {
     this.enterLearnWorld(this.cinderhaloWorld, CINDERHALO_EXPOSURE, focusSiteId, playerPos, lookAtPos);
   }
 
+  /** Walk out onto Touchstone, the assay house (Learn world 15). */
+  enterTouchstoneScene(focusSiteId = null, playerPos = null, lookAtPos = null) {
+    if (this.isTouch) gameMode.enterWorld();   // before the build, as above
+    this.worldFor("touchstone");
+    this.enterLearnWorld(this.touchstoneWorld, TOUCHSTONE_EXPOSURE, focusSiteId, playerPos, lookAtPos);
+  }
+
   /** True when `w` is a Learn world built as a place — Tallow, Lanternfall, Ligar, Bellows, Ember Reach, Mirrowen, Kettle, Teeter, Verdigris, Brinewire or Quicklight. */
   isLearnWorld(w) {
     return Boolean(w) && (w === this.tallowWorld || w === this.ligarWorld || w === this.lanternfallWorld ||
-      w === this.bellowsWorld || w === this.emberWorld || w === this.mirrowenWorld || w === this.kettleWorld || w === this.teeterWorld || w === this.verdigrisWorld || w === this.brinewireWorld || w === this.quicklightWorld || w === this.lodestoneWorld || w === this.thornmereWorld || w === this.cinderhaloWorld);
+      w === this.bellowsWorld || w === this.emberWorld || w === this.mirrowenWorld || w === this.kettleWorld || w === this.teeterWorld || w === this.verdigrisWorld || w === this.brinewireWorld || w === this.quicklightWorld || w === this.lodestoneWorld || w === this.thornmereWorld || w === this.cinderhaloWorld || w === this.touchstoneWorld);
   }
 
   /**
@@ -1741,6 +1754,11 @@ class Stage {
   /** Light a Cinder Halo site's indicator when its quest is finished. */
   setCinderHaloSiteComplete(questId, complete) {
     if (this.cinderhaloWorld) this.cinderhaloWorld.setSiteComplete(questId, complete);
+  }
+
+  /** Light a Touchstone bench's indicator when its lab is finished. */
+  setTouchstoneSiteComplete(questId, complete) {
+    if (this.touchstoneWorld) this.touchstoneWorld.setSiteComplete(questId, complete);
   }
 
   /** Light a Verdigris site's indicator when its quest is finished. */
