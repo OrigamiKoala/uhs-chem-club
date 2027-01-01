@@ -187,7 +187,7 @@ function boxOf(piece) {
  * Build one piece of the ground, `rows` rows of squares at a time: yields between slices and returns the geometry. `step` is the
  * square's side (1 near, 4 for a region seen from afar).
  */
-export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
+export function* groundSteps(piece, { step = 1, rows = 5 } = {}) {
   const [x0, x1, z0, z1] = boxOf(piece);
   const ni = Math.round((x1 - x0) / step), nj = Math.round((z1 - z0) / step);
   const W = ni + 3;

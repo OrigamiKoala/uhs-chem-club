@@ -131,7 +131,8 @@ Sites 3 to 7 gained seven sections, and each section has its own station. `regio
 - **Trees.** The stand of the Tapped Grove was not grown again: the trees in the way of the two rooms were taken out and the rest stand where they did. Two leaning pairs in the Still Pools, one tree in the Root Rings, one snag and one fallen log in the High Snags, and one tree and one pool in the Green Mire were moved or taken out.
 - **Station numbers.** A new station stands between two old ones, so the later ones in its region moved up: the wire loft is now `s6-7`, for example. Builders find a room by its `structure`, never by its number.
 - **Cost.** The limits did not change. To stay under them, the fortress's gate has a plain copy for when it is more than 85 m away (28k triangles had been drawn for it from the far side of the map), and a bench's small lamp and plate are drawn from 38 m, not 50.
-- The cover mask holds 16 boxes, not 14.
+- The cover mask holds 16 boxes, not 14, and the pool keeps 34 lamps ready for a region, not 30. Ground is worked out five rows a step, not six.
+- **Floors.** A square room's corners reach further than a round room's floor did: the shore of the Tapped Grove and the west pool of the Still Pools stand back from them, and no rain lies under their roofs (`CORNERED` in `terrain.js`).
 
 ## The ATV, second pass (2026-12-27)
 

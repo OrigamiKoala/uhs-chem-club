@@ -148,14 +148,17 @@ export function baseHeight(u, v) {
   return beach(h, (R - d) / 6.8);
 }
 
+/** The west pool's shore stands back from the saw shed's corner. */
+const SHED = STATIONS.find(s => s.structure === 'saw-shed');
 /** The pools cut into ground of height `y`. */
 export function carve(u, v, y) {
+  const keep = smooth(11, 14.5, Math.hypot(u - SHED.at[0], v - SHED.at[1])), whole = y;
   for (const p of POOLS) {
     if (Math.abs(u - p.u) > p.r + 7 || Math.abs(v - p.v) > p.r + 7) continue;
     const e = fromPool(p, u, v);
     if (e < BANK) y = Math.min(y, beach(y, (e + 0.6) / (BANK + 0.6)));
   }
-  return y;
+  return lerp(whole, y, keep);
 }
 
 /** Inside the house on piles, `pad` metres in from its deck's edge. */

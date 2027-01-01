@@ -33,7 +33,7 @@ import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
 import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
-import { comesAt, standAt, standWhole, hasRing, makeDial, turnDial, SHUT, SLACK, LAP } from '../ring.js';
+import { comesAt, standAt, cutList, standWhole, hasRing, makeDial, turnDial, SHUT, SLACK, LAP } from '../ring.js';
 
 export const NEAR = 140;
 /**
@@ -67,8 +67,10 @@ const LIGHT_WAIT = 6000;
 /** A room of the swamp, and a whole region in the haze. */
 const FAR_ROOM = 76, ROOM_BAND = 9;
 const FAR_HAZE = 330;
+/** The fortress gate from its middle to its furthest corner, and a step over. */
+const GATE_WIDE = 20;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
-const LAMP_SLOTS = 30;
+const LAMP_SLOTS = 34;
 
 const BUILDERS = { channels: buildChannels, grove: buildGrove, pools: buildPools, rings: buildRings, snags: buildSnags, mire: buildMire };
 
@@ -150,7 +152,7 @@ export class Country {
     world.scene.add(always);
     // Each room of the swamp has a stand-in for when it is far off, and the swamp's ground a coarser one for when all of it is.
     this.roomFar = buildSwampOutlines(world.ctx);
-    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; world.scene.add(r.o); comesAt(r.o, { at: FAR_ROOM, band: ROOM_BAND, side: -1 }); r.o.visible = false; }
+    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; world.scene.add(r.o); comesAt(r.o, { at: FAR_ROOM, band: ROOM_BAND, side: -1 }); r.o.visible = false; if (r.to) r.o.traverse(m => { if (m.isMesh) cutList(m, FAR_ROOM + ROOM_BAND, r.to); }); }
     this.worksFar = buildWorksOutline(world.ctx);
     world.scene.add(this.worksFar);
     this.swampFar = this.groundMesh(world.own(buildGround('swamp', { step: 3 })), 'far-ground-swamp');
@@ -511,7 +513,8 @@ export class Country {
     for (const m of w.worksDrawn?.movers || []) this.far(m.o, ENGINE_FAR, 8, eye);
     for (const q of w.worksDrawn?.details || []) this.far(q.o, DETAIL_FAR, 9, eye);
     for (const s of this.regions.values()) if (s.near && s.box) for (const d of s.details || []) standAt(d.o, eye, this.wholeTo(s, d.far * 1.22));
-    for (const r of this.roomFar) if (standAt(r.o, eye) && r.to && Math.hypot(eye.x - r.x, eye.z - r.z) > r.to) r.o.visible = false;
+    // (The gate's is cut away at `to`, so once all of it lies beyond that it need not be drawn.)
+    for (const r of this.roomFar) standAt(r.o, eye, !r.to || Math.hypot(eye.x - r.x, eye.z - r.z) < r.to + GATE_WIDE);
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.
     for (const s of this.regions.values()) if (s.shown) for (const o of s.near.userData.lotted || []) drawLots(o, eye, this.wholeTo(s, lotsFrom(o)));

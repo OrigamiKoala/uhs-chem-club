@@ -38,6 +38,8 @@ export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure,
 })));
 export const ROOM_FLAT = 10.2;
 const ROOM_FADE = 13.5;
+/** From the middle of a room out by the shore to the corner of its walls. */
+const FLOOR = 10.6;
 /** The station built so, by its builder's name. */
 export const roomOf = structure => STATIONS.find(s => s.structure === structure);
 /** A point of a room's own plan (x to the right of someone going in, z toward the door, from the room's middle) in the region's. */
@@ -123,7 +125,9 @@ for (const t of TREES) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j+
 /** A low, level island, a little uneven, that rises round each tree's foot where its roots have lifted it. */
 export function baseHeight(u, v) {
   const d = Math.hypot(u, v), R = rimAt(u, v);
-  if (d > R) return BED;
+  // The shore never cuts into the floor of the two rooms that stand out by it.
+  let keep = 1; for (const s of LATE) keep = Math.min(keep, smooth(FLOOR, FLOOR + 3, Math.hypot(u - s.at[0], v - s.at[1])));
+  if (d > R && keep === 1) return BED;
   let h = 1.85 + (vnoise(u * 0.07 + 17, v * 0.07 + 5) - 0.5) * 0.8 + (vnoise(u * 0.27 + 3, v * 0.27 + 9) - 0.5) * 0.2, up = 0;
   for (const t of cells.get(cellOf(u, v)) || []) { const q = Math.hypot(u - t.u, v - t.v) / t.rb; if (q < 5) up = Math.max(up, 0.34 * Math.min(1.5, t.rb) * (1 - smooth(1.3, 5, q))); }
   h += up;
@@ -131,7 +135,7 @@ export function baseHeight(u, v) {
     const q = Math.hypot(u - s.at[0], v - s.at[1]);
     if (q < ROOM_FADE) h = lerp(s.top, h, smooth(ROOM_FLAT, ROOM_FADE, q));
   }
-  return lerp(h, BED, smooth(R - 6, R, d));
+  return lerp(h, BED, smooth(R - 6, R, d) * keep);
 }
 /** The height a tree's own zero stands at. */
 export const rootOf = t => baseHeight(t.u, t.v) - sunk(t);
