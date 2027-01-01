@@ -10,16 +10,16 @@ export const LAB = {
   id: 'l14-shell', guide: 'own',
   sample: seed => { const d = new Draw(seed); return { part: d.between(0.9, 0.965, 3), base: 0.2 }; },
   bench: p => ({
-    tools: ['balance', 'hotplate', 'watch'],
-    shelf: ['water', { id: 'shell', label: 'Ground eggshell', kind: 'jar', solid: 'CaCO3(s)', scoop: 0.12, mix: { 'CaCO3(s)': p.part, 'shell(s)': 1 - p.part } }, 'hcl-1', { id: 'naoh', label: '$\\ce{NaOH}$, $0.2000\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': p.base, 'OH-': p.base }) }, 'phph', 'methyl-orange'],
+    tools: ['balance', 'hotplate'],
+    shelf: [{ id: 'shell', label: 'Ground eggshell', kind: 'jar', solid: 'CaCO3(s)', scoop: 0.12, mix: { 'CaCO3(s)': p.part, 'shell(s)': 1 - p.part } }, 'hcl-1', { id: 'naoh', label: '$\\ce{NaOH}$, $0.2000\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': p.base, 'OH-': p.base }) }, 'phph'],
     glass: [
-      { id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'flask', ware: 'flask-250', label: 'Flask' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' },
+      { id: 'flask', ware: 'flask-250', label: 'Flask' },
       { id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }
     ]
   }),
   ready: (s, book) => book.notes.length >= 3, notReady: 'Your notebook needs the numbers your answer will come from. Record them first.',
   model: [
-    'Weigh about $0.25\\ \\mathrm{g}$ of ground shell and record the mass.', 'Pipet $10.00\\ \\mathrm{mL}$ of the $\\ce{HCl}$ onto it. This is more acid than the shell can use, so all of the $\\ce{CaCO3}$ dissolves.',
+    'Weigh about $0.25\\ \\mathrm{g}$ of ground shell into the flask and record the mass.', 'Pipet $10.00\\ \\mathrm{mL}$ of the $\\ce{HCl}$ onto it. This is more acid than the shell can use, so all of the $\\ce{CaCO3}$ dissolves.',
     'Heat the flask gently until the bubbling stops, so the $\\ce{CO2}$ leaves, then let it cool.', 'Add phenolphthalein and titrate the acid that is left with the $\\ce{NaOH}$.',
     'Acid used by the shell $=$ acid added $-$ acid left. Two moles of acid dissolve one mole of $\\ce{CaCO3}$, which is $100.09\\ \\mathrm{g/mol}$.'
   ],
@@ -29,7 +29,7 @@ export const LAB = {
   result: (r, p) => (10 * 1 - (r.k1 - r.k0) * p.base) / 2 * 100.09 / 1000 / r.mass * 100, truth: p => p.part * 100, dp: 1,
   /** `fault`: the shell titrated straight away, while the shell is still fizzing. */
   *run(h, { fault = false } = {}) {
-    yield* h.weigh('shell', 'boat', 0.25, 0.01); h.record('mass'); h.key('tip', 'boat', 'flask', { v: 'rinse' }); yield; yield* h.pour('water', 'flask', 20);
+    yield* h.weigh('shell', 'flask', 0.25, 0.01); h.record('mass'); yield* h.home('flask');
     h.key('rinse-with', 'pipet', 'hcl-1'); h.key('draw', 'pipet', 'hcl-1'); yield; h.key('drain', 'pipet', 'flask'); yield;
     if (!fault) yield* h.wait(300);
     if (!fault) { yield* h.put('flask', 'hotplate'); h.key('heat', 'hotplate', null, { v: 2 }); yield; yield* h.wait(600); yield* h.home('flask'); h.key('heat', 'hotplate', null, { v: 0 }); yield* h.wait(600); }

@@ -11,12 +11,12 @@ export const LAB = {
   id: 'l09-peroxide', guide: 'procedure', sample: seed => ({ c: new Draw(seed).between(0.76, 0.93, 3) }),
   bench: p => ({
     tools: [], shelf: ['water', { id: 'peroxide', label: '$\\ce{H2O2}$, drugstore', kind: 'bottle-amber', ware: 'bottle-amber', perMl: perMl({ H2O2: p.c }) }, 'h2so4-3', { id: 'kmno4', label: '$\\ce{KMnO4}$, $0.0200\\ \\mathrm{M}$', kind: 'bottle', color: [0.35, 0.02, 0.32], perMl: perMl({ 'K+': 0.02, 'MnO4-': 0.02 }) }],
-    glass: [{ id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'flask', ware: 'volumetric-100', label: '$100.0\\ \\mathrm{mL}$ flask' }, { id: 'cylinder', ware: 'cylinder-10', label: 'Graduated cylinder' }, { id: 'erlen', ware: 'flask-250', label: 'Conical flask' }, { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }]
+    glass: [{ id: 'pipet', ware: 'pipet-10', label: '$10.00\\ \\mathrm{mL}$ pipet' }, { id: 'flask', ware: 'volumetric-100', label: '$100.0\\ \\mathrm{mL}$ flask' }, { id: 'erlen', ware: 'flask-250', label: 'Conical flask' }, { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }]
   }),
   rows: [['a', 1], ['b', 2]].flatMap(([k, n]) => [{ id: `${k}0`, label: `Run ${n}: buret at the start`, unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }, { id: `${k}1`, label: `Run ${n}: buret at the end`, unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }]),
   steps: [
     { say: 'Rinse the pipet with the peroxide, then transfer $10.00\\ \\mathrm{mL}$ to the volumetric flask. Fill to the ring with water, stopper and invert.', done: () => true }, { say: 'Rinse the buret with the $\\ce{KMnO4}$ and fill it. Clear the tip. Record the start.', done: () => true },
-    { say: 'Wash the pipet, rinse it with the diluted peroxide, and transfer $10.00\\ \\mathrm{mL}$ to the conical flask. Add about $10\\ \\mathrm{mL}$ of $3\\ \\mathrm{M}$ $\\ce{H2SO4}$ and $30\\ \\mathrm{mL}$ of water.', done: () => true },
+    { say: 'Wash the pipet, rinse it with the diluted peroxide, and transfer $10.00\\ \\mathrm{mL}$ to the conical flask. Add $3\\ \\mathrm{M}$ $\\ce{H2SO4}$ to about the $25\\ \\mathrm{mL}$ mark, then water to the $50\\ \\mathrm{mL}$ mark.', done: () => true },
     { say: 'Titrate until one drop leaves a pale pink that lasts. Record the end.', done: () => true }, { say: 'Wash the conical flask and repeat with a second $10.00\\ \\mathrm{mL}$.', done: () => true }
   ],
   quality: r => (Math.abs((r.a1 - r.a0) - (r.b1 - r.b0)) > 0.3 ? 'The two runs are more than $0.30\\ \\mathrm{mL}$ apart. Clear one and run it again.' : avg(r) < 8 ? 'Far less permanganate was used than this much peroxide needs. Was the acid in the flask, and did the pipet carry the diluted peroxide?' : avg(r) > 30 ? 'That is far too much permanganate for diluted peroxide. Did it go into the flask without being diluted?' : null),
@@ -28,7 +28,7 @@ export const LAB = {
   /** `fault`: the last reading of each run taken from above, where the curve seems to stand higher on the scale. */
   *run(h, { fault = false } = {}) {
     h.key('rinse-with', 'pipet', 'peroxide'); h.key('draw', 'pipet', 'peroxide'); yield; h.key('drain', 'pipet', 'flask'); yield; yield* h.toRing('water', 'flask'); h.key('invert', 'flask'); yield; yield* h.fillBuret('kmno4', 'buret');
-    for (const k of ['a', 'b']) { h.key('rinse', 'erlen'); h.key('rinse-with', 'pipet', 'flask'); h.key('draw', 'pipet', 'flask'); yield; h.key('drain', 'pipet', 'erlen'); yield; yield* h.fillTo('h2so4-3', 'cylinder', 10); h.key('pour', 'cylinder', 'erlen', { n: 1e3 }); yield; yield* h.pour('water', 'erlen', 30); yield* h.put('erlen', 'buret'); h.record(`${k}0`); yield* h.titrate('buret', pink); h.record(`${k}1`, fault ? -0.6 : 0); yield* h.home('erlen'); }
+    for (const k of ['a', 'b']) { h.key('rinse', 'erlen'); h.key('rinse-with', 'pipet', 'flask'); h.key('draw', 'pipet', 'flask'); yield; h.key('drain', 'pipet', 'erlen'); yield; yield* h.pour('h2so4-3', 'erlen', 15); yield* h.pour('water', 'erlen', 25); yield* h.put('erlen', 'buret'); h.record(`${k}0`); yield* h.titrate('buret', pink); h.record(`${k}1`, fault ? -0.6 : 0); yield* h.home('erlen'); }
   }
 };
 export const STAGES = [

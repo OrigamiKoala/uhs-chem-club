@@ -9,19 +9,19 @@ const pan = s => (s.items.paper.on !== 'balance' ? 'Put the paper on the balance
 export const LAB = {
   id: 'l08-purify', guide: 'list', sample: seed => ({ part: new Draw(seed).between(0.9, 0.95, 3) }),
   bench: p => ({
-    tools: ['balance', 'hotplate', 'ice', 'filter', 'oven', 'melt', 'watch'],
-    shelf: ['water', { id: 'crude', label: 'Crude benzoic acid', kind: 'jar', scoop: 0.5, organic: 'benzoic', rgb: [0.84, 0.72, 0.52], mix: { benzoic: p.part, tar: 1 - p.part } }, { id: 'ethanol', label: 'Ethanol, flammable', kind: 'bottle', organic: 'ethanol' }],
-    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'cylinder', ware: 'cylinder-100', label: 'Graduated cylinder' }, { id: 'flask', ware: 'flask-250', label: 'Flask', condenser: false }, { id: 'paper', ware: 'sheet', label: 'Filter paper' }]
+    tools: ['balance', 'hotplate', 'ice', 'filter', 'oven', 'melt'],
+    shelf: ['water', { id: 'crude', label: 'Crude benzoic acid', kind: 'jar', scoop: 0.5, organic: 'benzoic', rgb: [0.84, 0.72, 0.52], mix: { benzoic: p.part, tar: 1 - p.part } }],
+    glass: [{ id: 'cylinder', ware: 'cylinder-100', label: 'Graduated cylinder' }, { id: 'flask', ware: 'flask-250', label: 'Flask' }, { id: 'paper', ware: 'sheet', label: 'Filter paper' }]
   }),
   rows: [
-    { id: 'crude', label: 'Crude solid', unit: '\\mathrm{g}', dp: 3, from: 'balance', range: [1.5, 2.6], off: 'Aim for about $2\\ \\mathrm{g}$, with the boat zeroed out.' },
+    { id: 'crude', label: 'Crude solid', unit: '\\mathrm{g}', dp: 3, from: 'balance', range: [1.5, 2.6], off: 'Aim for about $2\\ \\mathrm{g}$, with the flask zeroed out.' },
     { id: 'vol', label: 'Water used', unit: '\\mathrm{mL}', dp: 0, auto: s => { const c = s.items.flask.c; if (c.org?.benzoic > 0.5 && !s.items.flask.on && c.ml > 5 && s.did.heat === undefined) s.used = Math.round(c.ml); return s.used || null; } },
     { id: 'paper', label: 'Empty filter paper', unit: '\\mathrm{g}', dp: 3, from: 'balance', check: s => pan(s) || (held(s) > 1e-3 ? 'This has to be weighed before anything is on it.' : null) },
     { id: 'dry', label: 'Paper and crystals, dried', unit: '\\mathrm{g}', dp: 3, from: 'balance', check: s => pan(s) || (held(s) < 0.05 ? 'There are no crystals on the paper yet.' : (s.items.paper.damp || 0) > 0.01 ? 'The crystals are still wet. Dry them in the oven for longer.' : null) },
     { id: 'lo', label: 'First melts at', unit: '^\\circ\\mathrm{C}', dp: 0, get: s => s.tools.melt.read?.[0] ?? null }, { id: 'hi', label: 'All melted at', unit: '^\\circ\\mathrm{C}', dp: 0, get: s => s.tools.melt.read?.[1] ?? null }
   ],
   steps: [
-    { say: 'Weigh about $2\\ \\mathrm{g}$ of the crude solid, and weigh a clean filter paper.', done: (s, r) => r.crude > 0 && r.paper > 0 }, { say: 'Tip the solid into the flask and add your volume of water.', done: s => s.items.flask.c.ml > 5 || held(s) > 0.05 },
+    { say: 'Zero the flask on the balance and weigh about $2\\ \\mathrm{g}$ of the crude solid into it. Zero the empty pan, and weigh a clean filter paper.', done: (s, r) => r.crude > 0 && r.paper > 0 }, { say: 'Add your volume of water to the flask.', done: s => s.items.flask.c.ml > 5 || held(s) > 0.05 },
     { say: 'Heat the flask on **Hot** until it boils and the solid is gone.', done: s => s.items.flask.c.T > 365 || held(s) > 0.05 }, { say: 'Take it off the heat and let it cool by itself for half an hour. Then cool it in ice for ten minutes.', done: s => (s.items.flask.c.T < 283 && s.t > 1800) || held(s) > 0.05 },
     { say: 'Pour it through the paper in the vacuum filter, and wash once with a little water.', done: s => held(s) > 0.05 }, { say: 'Dry the crystals in the oven and weigh them.', done: (s, r) => r.dry > 0 }, { say: 'Pack a capillary with the dry crystals and heat the melting block slowly.', done: (s, r) => r.hi > 0 }
   ],
@@ -34,7 +34,7 @@ export const LAB = {
   result: back, truth: p => p.part * 100, truthLabel: 'Benzoic acid in the crude solid', resultLabel: 'Crystals recovered from the crude solid', resultUnit: '\\%', dp: 1,
   /** `fault`: the crystals weighed wet, straight off the filter. */
   *run(h, { fault = false, water = 50 } = {}) {
-    yield* h.weigh('crude', 'boat', 2, 0.05); h.record('crude'); yield* h.home('boat'); yield* h.put('paper', 'balance'); h.key('tare', 'balance'); yield* h.home('paper'); h.key('tare', 'balance'); yield* h.put('paper', 'balance'); h.record('paper'); h.key('tip', 'boat', 'flask', { v: 'rinse' }); yield; yield* h.fillTo('water', 'cylinder', water); h.key('pour', 'cylinder', 'flask', { n: 1e3 }); yield; h.record('vol');
+    yield* h.weigh('crude', 'flask', 2, 0.05); h.record('crude'); yield* h.home('flask'); yield* h.put('paper', 'balance'); h.key('tare', 'balance'); yield* h.home('paper'); h.key('tare', 'balance'); yield* h.put('paper', 'balance'); h.record('paper'); yield* h.fillTo('water', 'cylinder', water); h.key('pour', 'cylinder', 'flask', { n: 1e3 }); yield; h.record('vol');
     yield* h.put('flask', 'hotplate'); h.key('heat', 'hotplate', null, { v: 2 }); yield; yield* h.wait(600); yield* h.home('flask'); yield* h.wait(1800); yield* h.put('flask', 'ice'); yield* h.wait(600); yield* h.home('flask'); yield* h.put('paper', 'filter'); h.key('swirl', 'flask'); h.key('filter', 'flask', 'filter', { n: 1e3 }); yield; h.key('wash', 'water', 'filter', { n: 8 }); yield; h.key('wash', 'water', 'filter', { n: 8 }); yield;
     if (!fault) { yield* h.put('paper', 'oven'); for (let k = 0; k < 4; k++) { h.key('dry', 'oven', null, { n: 15 }); yield; } } yield* h.put('paper', 'balance'); h.record('dry'); h.key('load', 'paper', 'melt'); yield; h.key('melt', 'melt'); yield; h.record('lo'); h.record('hi');
   }
@@ -48,7 +48,7 @@ export const STAGES = [
   {
     kind: 'do', title: 'Recrystallize', prompt: 'What mass of crystals comes back, and at what temperature do they melt?', open: { ask: '**Your choice:** $20$, $50$ or $150\\ \\mathrm{mL}$ of water for the $2\\ \\mathrm{g}$.' },
     hints: ['Look at how much benzoic acid water holds at $100\\ ^\\circ\\mathrm{C}$ and at $0\\ ^\\circ\\mathrm{C}$.', 'Compare the least water that dissolves $2\\ \\mathrm{g}$ hot with the amounts you can choose.', 'Every extra milliliter keeps some acid dissolved in the cold, so a little more than the least is best.'],
-    reward: { text: 'White crystals grew as the water cooled and the brown stayed behind. This is **recrystallization**. Ethanol would have needed a condenser, because its vapor burns.' }
+    reward: { text: 'White crystals grew as the water cooled and the brown stayed behind. This is **recrystallization**.' }
   },
   {
     kind: 'calc', title: 'Calculate', prompt: 'What percent came back, how much stayed in the water, and how pure are the crystals?', facts: 'Pure benzoic acid melts at $122\\ ^\\circ\\mathrm{C}$, within a degree or two.',

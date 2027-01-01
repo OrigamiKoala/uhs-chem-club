@@ -9,7 +9,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export const LAB = {
   id: 'l13-bottles', guide: 'own', sample: seed => ({ order: new Draw(seed).shuffle(Object.keys(SIX)) }),
-  bench: p => ({ tools: ['paper'], shelf: [...p.order.map((id, n) => ({ id: LETTERS[n], label: `Bottle ${LETTERS[n]}`, short: LETTERS[n], kind: 'dropper-bottle', ware: 'bottle', perMl: perMl(SIX[id].ions) })), 'water'], glass: [1, 2, 3, 4, 5, 6].map(n => ({ id: `t${n}`, ware: 'tube', label: `Test tube ${n}`, short: `${n}` })) }),
+  bench: p => ({ tools: ['paper'], shelf: [...p.order.map((id, n) => ({ id: LETTERS[n], label: `Bottle ${LETTERS[n]}`, short: LETTERS[n], kind: 'dropper-bottle', ware: 'bottle', perMl: perMl(SIX[id].ions) }))], glass: [1, 2, 3].map(n => ({ id: `t${n}`, ware: 'tube', label: `Test tube ${n}`, short: `${n}` })) }),
   ready: (s, book) => book.notes.length >= 3, notReady: 'Write down what you saw first: three notes at least.',
   model: ['Touch a drop of each bottle to the pH paper. One is strongly acidic, two are basic, and three are near $7$.', 'Add the acid to each of the two basic ones. The one that fizzes is $\\ce{Na2CO3}$, and the other is $\\ce{NH3}$.', 'Add the acid to each of the three that are near $7$. Only $\\ce{AgNO3}$ goes cloudy, with $\\ce{AgCl}$.', 'Two are left. Add $\\ce{Na2CO3}$ to each. The one that goes cloudy is $\\ce{BaCl2}$, with $\\ce{BaCO3}$, and the last is $\\ce{Na2SO4}$.'],
   rows: [], steps: [],
@@ -21,7 +21,7 @@ export const LAB = {
   /** Names worked out from what is seen, never from the sample. `fault`: the carbonate is tried on the three neutral ones and the acid is not, so silver and barium both go cloudy and are named in the order they came. */
   *run(h, { fault = false } = {}) {
     const paper = {}; for (const l of LETTERS) { h.key('dip', 'paper', l); yield; paper[l] = h.s.tools.paper.read; } const acid = LETTERS.find(l => paper[l] <= 2); const basic = LETTERS.filter(l => paper[l] >= 9); const rest = LETTERS.filter(l => l !== acid && !basic.includes(l)); let n = 0;
-    const mix = function* (a, b) { const t = `t${(n++ % 6) + 1}`; if (h.item(t).c.ml) { h.key('rinse', t); h.item(t).film = null; } h.key('pour', a, t, { n: 2 }); yield; h.key('pour', b, t, { n: 2 }); yield; const k = h.item(t); return { fizz: Boolean(k.fizz || k.look.gas > 1e-7 || (k.c.aq['CO2(aq)'] || 0) / k.c.ml > 2e-5), solid: (k.look.solids || []).reduce((a, q) => a + q.g, 0) > 0.002 }; };
+    const mix = function* (a, b) { const t = `t${(n++ % 3) + 1}`; if (h.item(t).c.ml) { h.key('rinse', t); h.item(t).film = null; } h.key('pour', a, t, { n: 2 }); yield; h.key('pour', b, t, { n: 2 }); yield; const k = h.item(t); return { fizz: Boolean(k.fizz || k.look.gas > 1e-7 || (k.c.aq['CO2(aq)'] || 0) / k.c.ml > 2e-5), solid: (k.look.solids || []).reduce((a, q) => a + q.g, 0) > 0.002 }; };
     const named = { [acid]: 'hcl' }; let soda = basic[0]; for (const l of basic) { const seen = yield* mix(l, acid); if (seen.fizz) soda = l; } for (const l of basic) named[l] = l === soda ? 'na2co3' : 'nh3';
     if (fault) { const cloudy = ['agno3', 'bacl2']; for (const l of rest) { const seen = yield* mix(l, soda); named[l] = seen.solid ? cloudy.shift() : 'na2so4'; } h.rows = { ...h.rows, ...named }; return; }
     const left = []; for (const l of rest) { const seen = yield* mix(l, acid); if (seen.solid) named[l] = 'agno3'; else left.push(l); } for (const l of left) { const seen = yield* mix(l, soda); named[l] = seen.solid ? 'bacl2' : 'na2so4'; } h.rows = { ...h.rows, ...named };

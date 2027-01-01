@@ -19,7 +19,7 @@ export const LAB = {
     tools: ['balance'],
     shelf: ['water', { id: 'khp', scoop: 0.24 }, { id: 'naoh', label: '$\\ce{NaOH}$, about $0.2\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': p.base, 'OH-': p.base }) }, { id: 'vinegar', label: 'Vinegar', kind: 'bottle', perMl: perMl({ CH3COOH: p.acid }) }, 'phph'],
     glass: [
-      { id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'flask', ware: 'flask-250', label: 'Flask' }, { id: 'pipet', ware: 'pipet-5', label: '$5.00\\ \\mathrm{mL}$ pipet' },
+      { id: 'flask', ware: 'flask-250', label: 'Flask' }, { id: 'pipet', ware: 'pipet-5', label: '$5.00\\ \\mathrm{mL}$ pipet' },
       { id: 'buret', ware: 'buret-50', label: 'Buret', film: { ml: 0.9, perMl: perMl({}) } }
     ]
   }),
@@ -30,9 +30,9 @@ export const LAB = {
     { id: 'b0', label: 'Vinegar 2: start', unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }, { id: 'b1', label: 'Vinegar 2: end', unit: '\\mathrm{mL}', dp: 2, eye: 'buret', after: 'b0' }
   ],
   steps: [
-    { say: 'Stand the boat on the balance and press its zero key.', why: 'Zeroing takes the boat off every reading after it.', point: ['boat', 'balance'], done: s => s.items.boat.on === 'balance' && s.tools.balance.tare > 1 },
-    { say: 'Tip about $0.8\\ \\mathrm{g}$ of KHP into the boat, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'boat'], done: (s, r) => r.mass > 0 },
-    { say: 'Rinse the KHP into the flask and add about $40\\ \\mathrm{mL}$ of water.', why: 'Only the moles of KHP matter here, so the water need not be measured.', point: ['boat', 'flask', 'water'], done: s => inFlask(s, 'K+') > 1e-3 && s.items.flask.c.ml > 25 },
+    { say: 'Stand the dry flask on the balance and press its zero key.', why: 'Zeroing takes the flask off every reading after it.', point: ['flask', 'balance'], done: (s, r) => r.mass > 0 || s.items.flask.on === 'balance' && s.tools.balance.tare > 1 },
+    { say: 'Tip about $0.8\\ \\mathrm{g}$ of KHP into the flask, then record its mass.', why: 'KHP is a **primary standard**: pure, dry and weighed exactly, so its moles are known.', point: ['khp', 'flask'], done: (s, r) => r.mass > 0 },
+    { say: 'Take the flask off the balance and add about $40\\ \\mathrm{mL}$ of water.', why: 'Only the moles of KHP matter here, so the water need not be measured.', point: ['water', 'flask'], done: s => inFlask(s, 'K+') > 1e-3 && s.items.flask.c.ml > 25 },
     { say: 'Let two drops of phenolphthalein fall into the flask.', why: 'It turns pink when the acid has run out.', point: ['phph', 'flask'], done: s => inFlask(s, 'HIn_phph') > 1e-6 },
     { say: 'Pour a little $\\ce{NaOH}$ into the top of the buret, then tap the buret and press Rinse with this and empty.', why: 'It was washed with water, and water left on the walls would dilute the base.', point: ['naoh', 'buret'], done: s => s.items.buret.rinsed === 'naoh' },
     { say: 'Fill the buret past the zero, then run a little to waste.', why: 'Running some out pushes the air bubble from the tip.', point: ['naoh', 'buret'], done: s => s.items.buret.c.ml > 30 && !s.items.buret.bubble && Boolean(s.items.buret.tipFull) },
@@ -50,7 +50,7 @@ export const LAB = {
   ],
   result: r => vinegar(r), truth: p => p.acid, resultLabel: 'Acetic acid in the vinegar', resultUnit: '\\mathrm{M}', dp: 3,
   *run(h, { fault = false } = {}) {
-    yield* h.weigh('khp', 'boat', 0.8); h.record('mass'); h.key('tip', 'boat', 'flask', { v: 'rinse' }); yield; yield* h.pour('water', 'flask', 40); h.key('pour', 'phph', 'flask', { n: 0.05 }); h.key('pour', 'phph', 'flask', { n: 0.05 }); yield;
+    yield* h.weigh('khp', 'flask', 0.8); h.record('mass'); yield* h.home('flask'); yield* h.pour('water', 'flask', 40); h.key('pour', 'phph', 'flask', { n: 0.05 }); h.key('pour', 'phph', 'flask', { n: 0.05 }); yield;
     yield* h.fillBuret('naoh', 'buret'); yield* h.put('flask', 'buret'); h.record('k0'); yield* h.titrate('buret', pink); h.record('k1');
     for (const k of ['a', 'b']) {
       h.key('rinse', 'flask'); yield; if (fault && k === 'a') { h.key('rinse', 'buret'); yield* h.fillBuret('naoh', 'buret', { clear: false }); } else if (levelOf(h) > 25) yield* h.fillBuret('naoh', 'buret', { rinse: false });

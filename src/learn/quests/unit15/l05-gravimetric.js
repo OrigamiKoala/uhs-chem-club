@@ -11,9 +11,9 @@ export const LAB = {
   id: 'l05-gravimetric', guide: 'list',
   sample: seed => ({ so4: new Draw(seed).between(0.0165, 0.0225, 5) }),
   bench: p => ({
-    tools: ['balance', 'hotplate', 'filter', 'oven', 'watch'],
+    tools: ['balance', 'hotplate', 'filter', 'oven'],
     shelf: ['water', { id: 'sample', label: 'Water sample', kind: 'bottle', perMl: perMl({ 'SO4-2': p.so4, 'Na+': p.so4 * 2 + 0.01, 'Cl-': 0.01 }) }, { id: 'bacl2', label: '$\\ce{BaCl2}$, $0.100\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Ba+2': 0.1, 'Cl-': 0.2 }) }, { id: 'hcl', label: '$\\ce{HCl}$, $1\\ \\mathrm{M}$', kind: 'acid', perMl: perMl({ 'H+': 1, 'Cl-': 1 }) }, 'agno3-dropper'],
-    glass: [{ id: 'cylinder', ware: 'cylinder-100', label: 'Large cylinder' }, { id: 'small', ware: 'cylinder-50', label: 'Small cylinder' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'paper', ware: 'sheet', label: 'Filter paper' }]
+    glass: [{ id: 'cylinder', ware: 'cylinder-100', label: 'Graduated cylinder' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'paper', ware: 'sheet', label: 'Filter paper' }]
   }),
   rows: [
     { id: 'paper', label: 'Empty filter paper', unit: '\\mathrm{g}', dp: 3, from: 'balance', check: s => onPan(s) || zeroed(s) || (caught(s) > 1e-6 ? 'This has to be weighed before anything is on it. Start over with a clean paper.' : null) },
@@ -24,7 +24,7 @@ export const LAB = {
   steps: [
     { say: 'Weigh a clean filter paper.', done: (s, r) => r.paper > 0 },
     { say: 'Measure $100.0\\ \\mathrm{mL}$ of the sample into the beaker and add about $5\\ \\mathrm{mL}$ of $\\ce{HCl}$.', done: s => s.items.beaker.c.ml > 95 },
-    { say: 'Warm the beaker on the hot plate, then add your volume of $\\ce{BaCl2}$.', done: s => (s.items.beaker.c.solid['BaSO4(s)'] || 0) + caught(s) > 1e-4 },
+    { say: 'Warm the beaker on the hot plate. Wash the cylinder, and use it to add your volume of $\\ce{BaCl2}$.', done: s => (s.items.beaker.c.solid['BaSO4(s)'] || 0) + caught(s) > 1e-4 },
     { say: 'Keep it warm for ten minutes, so the grains grow.', done: s => s.t > 560 },
     { say: 'Lay the paper in the filter and pour the beaker through it.', done: s => caught(s) > 1e-4 },
     { say: 'Wash the solid with water until a drop of $\\ce{AgNO3}$ stays clear in what drips through.', done: s => s.tools.filter.tested === 'clear' },
@@ -41,7 +41,7 @@ export const LAB = {
   /** `fault`: weighed straight off the filter, not dried. */
   *run(h, { fault = false, volume = 30 } = {}) {
     yield* h.put('paper', 'balance'); h.record('paper'); yield* h.fillTo('sample', 'cylinder', 100); h.key('pour', 'cylinder', 'beaker', { n: 1e3 }); yield; yield* h.pour('hcl', 'beaker', 5); yield* h.put('beaker', 'hotplate'); h.key('heat', 'hotplate', null, { v: 1 }); yield; yield* h.wait(300);
-    yield* h.fillTo('bacl2', 'small', volume); h.key('pour', 'small', 'beaker', { n: 1e3 }); yield; h.key('swirl', 'beaker'); yield* h.wait(600); h.record('vol'); yield* h.home('beaker'); yield* h.put('paper', 'filter'); for (let k = 0; k < 40 && h.item('beaker').c.ml > 0.5; k++) { h.key('filter', 'beaker', 'filter', { n: 15 }); yield; } if (h.item('beaker').c.ml > 0.01) h.key('filter', 'beaker', 'filter', { n: 1e3 });
+    h.key('rinse', 'cylinder'); h.item('cylinder').film = null; yield* h.fillTo('bacl2', 'cylinder', volume); h.key('pour', 'cylinder', 'beaker', { n: 1e3 }); yield; h.key('swirl', 'beaker'); yield* h.wait(600); h.record('vol'); yield* h.home('beaker'); yield* h.put('paper', 'filter'); for (let k = 0; k < 40 && h.item('beaker').c.ml > 0.5; k++) { h.key('filter', 'beaker', 'filter', { n: 15 }); yield; } if (h.item('beaker').c.ml > 0.01) h.key('filter', 'beaker', 'filter', { n: 1e3 });
     for (let k = 0; k < 12; k++) { h.key('wash', 'water', 'filter', { n: 8 }); yield; if (k % 3 === 2) { h.key('chloride', 'agno3-dropper', 'filter'); yield; if (h.s.tools.filter.tested === 'clear') break; } }
     if (fault) { yield* h.put('paper', 'balance'); h.record('dry1'); h.record('dry2'); return; }
     yield* h.put('paper', 'oven'); for (let k = 0; k < 4; k++) { h.key('dry', 'oven', null, { n: 15 }); yield; } yield* h.put('paper', 'balance'); h.record('dry1'); yield* h.put('paper', 'oven'); for (let k = 0; k < 2; k++) { h.key('dry', 'oven', null, { n: 15 }); yield; } yield* h.put('paper', 'balance'); h.record('dry2');

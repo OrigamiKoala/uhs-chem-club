@@ -14,19 +14,19 @@ export function tested(c) { const half = { ...c, ml: c.ml / 2, aq: Object.fromEn
 export const LAB = {
   id: 'l12-buffer', guide: 'own', sample: seed => { const d = new Draw(seed); const pair = d.from(['acetic', 'phosphate', 'ammonia']); return { pair, want: Math.round((PAIRS[pair].acts + d.from([-0.3, -0.2, 0.2, 0.3])) * 10) / 10 }; },
   bench: () => ({
-    quick: 0.5, tools: ['ph', 'balance', 'watch'],
-    shelf: ['water', { id: 'hoac', label: '$\\ce{CH3COOH}$, $0.500\\ \\mathrm{M}$', kind: 'acid', perMl: perMl({ CH3COOH: 0.5 }) }, { id: 'oac', label: '$\\ce{CH3COONa}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 0.5, 'CH3COO-': 0.5 }) }, { id: 'h2po4', label: '$\\ce{NaH2PO4}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 0.5, 'H2PO4-': 0.5 }) }, { id: 'hpo4', label: '$\\ce{Na2HPO4}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 1, 'HPO4-2': 0.5 }) },
-      { id: 'nh4', label: '$\\ce{NH4Cl}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'NH4+': 0.5, 'Cl-': 0.5 }) }, { id: 'nh3', label: '$\\ce{NH3}$, $0.500\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ NH3: 0.5 }) }, 'hcl-1', 'naoh-1'],
-    glass: [{ id: 'beaker', ware: 'beaker-250', label: 'Hand-in beaker', mark: 'Hand in' }, { id: 'trial', ware: 'beaker-100', label: 'Trial beaker', mark: 'Trial' }, { id: 'cylinder', ware: 'cylinder-100', label: 'Large cylinder' }, { id: 'small', ware: 'cylinder-10', label: 'Small cylinder' }]
+    quick: 0.5, tools: ['ph'],
+    shelf: [{ id: 'hoac', label: '$\\ce{CH3COOH}$, $0.500\\ \\mathrm{M}$', kind: 'acid', perMl: perMl({ CH3COOH: 0.5 }) }, { id: 'oac', label: '$\\ce{CH3COONa}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 0.5, 'CH3COO-': 0.5 }) }, { id: 'h2po4', label: '$\\ce{NaH2PO4}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 0.5, 'H2PO4-': 0.5 }) }, { id: 'hpo4', label: '$\\ce{Na2HPO4}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'Na+': 1, 'HPO4-2': 0.5 }) },
+      { id: 'nh4', label: '$\\ce{NH4Cl}$, $0.500\\ \\mathrm{M}$', kind: 'bottle', perMl: perMl({ 'NH4+': 0.5, 'Cl-': 0.5 }) }, { id: 'nh3', label: '$\\ce{NH3}$, $0.500\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ NH3: 0.5 }) }],
+    glass: [{ id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'cylinder', ware: 'cylinder-100', label: 'Graduated cylinder' }]
   }),
-  ready: s => s.items.beaker.c.ml >= 5, notReady: 'The hand-in beaker is empty. Your buffer has to be in it.',
+  ready: s => s.items.beaker.c.ml >= 5, notReady: 'The beaker is empty. Your buffer has to be in it.',
   model: p => { const q = PAIRS[p.pair]; const ratio = 10 ** (p.want - q.p); const base = 100 * ratio / (1 + ratio); const name = { hoac: '\\ce{CH3COOH}', oac: '\\ce{CH3COONa}', h2po4: '\\ce{NaH2PO4}', hpo4: '\\ce{Na2HPO4}', nh4: '\\ce{NH4Cl}', nh3: '\\ce{NH3}' }; return [
     `Choose the pair whose $\\mathrm{p}K_a$ is nearest to $${p.want.toFixed(1)}$. That is $${name[q.acid]}$ with $${name[q.base]}$, near $${q.p.toFixed(2)}$.`,
     `Find the ratio: $\\dfrac{[\\text{base}]}{[\\text{acid}]} = 10^{\\,\\mathrm{pH} - \\mathrm{p}K_a} = 10^{\\,${(p.want - q.p).toFixed(2)}} = ${ratio.toFixed(2)}$.`,
-    `Measure about $${(100 - base).toFixed(0)}\\ \\mathrm{mL}$ of the acid and $${base.toFixed(0)}\\ \\mathrm{mL}$ of the base into the hand-in beaker. Do not add water: the more there is of both, the better it holds.`, q.p - q.acts > 0.2 ? 'Read the meter. It is lower than the equation says, because in a solution this strong the ions hold each other back, and $\\ce{HPO4^2-}$ most of all. Bring the pH in with more of the base.' : 'Read the meter and bring the pH in with small additions of one or the other.',
-    'Pour some into the trial beaker, add $1\\ \\mathrm{mL}$ of $\\ce{HCl}$, and read the meter. Do the same with $\\ce{NaOH}$.'
+    `Measure about $${(100 - base).toFixed(0)}\\ \\mathrm{mL}$ of the acid and $${base.toFixed(0)}\\ \\mathrm{mL}$ of the base into the beaker. Do not add water: the more there is of both, the better it holds.`, q.p - q.acts > 0.2 ? 'Read the meter. It is lower than the equation says, because in a solution this strong the ions hold each other back, and $\\ce{HPO4^2-}$ most of all. Bring the pH in with more of the base.' : 'Read the meter and bring the pH in with small additions of one or the other.',
+    'Hand it in. With plenty of both in the beaker, the base takes up added acid and the acid takes up added base.'
   ]; },
-  rows: [{ id: 'ph0', label: 'pH of the buffer', unit: '', dp: 2, from: 'ph', check: s => (s.tools.ph.in !== 'beaker' ? 'Dip the meter in the hand-in beaker.' : null) }, { id: 'pha', label: 'Trial, with acid added', unit: '', dp: 2, from: 'ph' }, { id: 'phb', label: 'Trial, with base added', unit: '', dp: 2, from: 'ph' }],
+  rows: [{ id: 'ph0', label: 'pH of the buffer', unit: '', dp: 2, from: 'ph', check: s => (s.tools.ph.in !== 'beaker' ? 'Dip the meter in the beaker.' : null) }],
   steps: [],
   answer: {
     vessel: b => b.items.beaker,
@@ -42,8 +42,8 @@ export const LAB = {
   *run(h, { sample: p, fault = false } = {}) {
     const q = fault ? (p.pair === 'phosphate' ? PAIRS.acetic : PAIRS.phosphate) : PAIRS[p.pair]; h.key('dip', 'ph', 'beaker');
     const ratio = 10 ** (p.want - q.acts); const base = Math.round(100 * Math.min(0.99, Math.max(0.01, ratio / (1 + ratio)))); yield* h.fillTo(q.acid, 'cylinder', 100 - base); h.key('pour', 'cylinder', 'beaker', { n: 1e3 }); yield; h.item('cylinder').film = null; yield* h.fillTo(q.base, 'cylinder', base); h.key('pour', 'cylinder', 'beaker', { n: 1e3 }); yield;
-    const now = () => h.item('beaker').look.pH; for (let k = 0; k < 60 && Math.abs(now() - p.want) > 0.03; k++) { h.key('pour', now() < p.want ? q.base : q.acid, 'beaker', { n: Math.abs(now() - p.want) > 0.08 ? 1 : 0.2 }); yield; } if (fault && Math.abs(now() - p.want) > 0.05) for (let k = 0; k < 80 && Math.abs(now() - p.want) > 0.05; k++) { h.key('pour', now() < p.want ? 'naoh-1' : 'hcl-1', 'beaker', { n: 0.05 }); yield; }
-    h.record('ph0'); for (const [row, more] of [['pha', 'hcl-1'], ['phb', 'naoh-1']]) { h.key('rinse', 'trial'); h.item('trial').film = null; h.key('pour', 'beaker', 'trial', { n: 8 }); yield; if (h.s.tools.ph.in !== 'trial') h.key('dip', 'ph', 'trial'); h.key('pour', more, 'trial', { n: 0.15 }); yield; h.record(row); } h.key('dip', 'ph', 'beaker');
+    const now = () => h.item('beaker').look.pH; for (let k = 0; k < 60 && Math.abs(now() - p.want) > 0.03; k++) { h.key('pour', now() < p.want ? q.base : q.acid, 'beaker', { n: Math.abs(now() - p.want) > 0.08 ? 1 : 0.2 }); yield; }
+    h.record('ph0');
   }
 };
 const facts = p => `Your pH is $${p.want.toFixed(1)}$. Hand in about $100\\ \\mathrm{mL}$ that reads within $0.1$ of it. It will be split in two, $1.0\\ \\mathrm{mL}$ of $1\\ \\mathrm{M}$ strong acid will go in one half and $1.0\\ \\mathrm{mL}$ of $1\\ \\mathrm{M}$ strong base in the other, and neither may move the pH by more than $0.2$. The $\\mathrm{p}K_a$ values: $\\ce{CH3COOH}$ $4.76$, $\\ce{H2PO4-}$ $7.20$, $\\ce{NH4+}$ $9.25$.`;
@@ -53,8 +53,8 @@ export const STAGES = [
     hints: ['Look at the three $\\mathrm{p}K_a$ values and at your pH.', 'Compare the ratio of base to acid that each pair would need to reach it.', 'If the ratio is near one, there is plenty of both, and that is what lets a buffer hold.'], reward: { text: 'Your procedure stays beside you at the bench. You can change your mind there.' }
   },
   {
-    kind: 'do', title: 'Do the lab', prompt: 'Does your buffer read the right pH, and does it stay there?', facts,
-    hints: ['Look at the meter after each addition.', 'Compare what $1\\ \\mathrm{mL}$ of acid does to your buffer with what it does to water.', 'If the pH moves too far, there is too little acid or base in the beaker to take up what you added.'], reward: { text: 'The beaker is ready to be handed in.' }
+    kind: 'do', title: 'Do the lab', prompt: 'Does your buffer read the pH you were given?', facts,
+    hints: ['Look at the meter after each addition.', 'Compare how far the reading is from your pH with how far it moved last time.', 'If it reads too high, add more of the acid of the pair, and if too low, more of the base.'], reward: { text: 'The beaker is ready to be handed in.' }
   },
   {
     kind: 'answer', title: 'Hand it in', prompt: 'Does the beaker read the pH you were given, and hold it?', facts,

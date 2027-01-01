@@ -8,9 +8,9 @@ const pan = s => (s.items.sheet.on !== 'balance' ? 'Put the paper on the balance
 export const LAB = {
   id: 'l15-mixture', guide: 'own', sample: seed => ({ part: new Draw(seed).between(0.38, 0.64, 3) }),
   bench: p => ({
-    tools: ['balance', 'ice', 'filter', 'oven', 'melt', 'paper', 'watch'],
+    tools: ['balance', 'ice', 'filter', 'oven', 'paper'],
     shelf: ['water', { id: 'mix', label: 'The mixture', kind: 'jar', scoop: 0.5, organic: 'benzoic', rgb: [0.95, 0.95, 0.94], mix: { benzoic: p.part, naphthalene: 1 - p.part } }, { id: 'ether', label: 'Ether, flammable', kind: 'bottle', organic: 'ether' }, 'naoh-1', 'hcl-3'],
-    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'sep', ware: 'sep-125', label: 'Separatory funnel' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'flask', ware: 'flask-125', label: 'Flask' }, { id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' }, { id: 'sheet', ware: 'sheet', label: 'Filter paper' }]
+    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'sep', ware: 'sep-125', label: 'Separatory funnel' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' }, { id: 'sheet', ware: 'sheet', label: 'Filter paper' }]
   }),
   ready: (s, book) => book.notes.length >= 3, notReady: 'Your notebook needs the masses your answer will come from. Record them first.',
   model: ['Weigh about $2\\ \\mathrm{g}$ of the mixture. Dissolve it in $30\\ \\mathrm{mL}$ of ether in the separatory funnel.', 'Add $20\\ \\mathrm{mL}$ of $1\\ \\mathrm{M}$ $\\ce{NaOH}$, stopper, shake, and vent. Only the acid becomes an ion, and the ion goes to the water.', 'Run the lower layer, the water, into a beaker. Do it once more with $10\\ \\mathrm{mL}$ of $\\ce{NaOH}$.', 'Add $3\\ \\mathrm{M}$ $\\ce{HCl}$ to the beaker until the pH paper reads $2$ or below. The acid is neutral again and comes out as white crystals.', 'Cool it in ice, filter it onto a weighed paper, dry it, and weigh it.'],

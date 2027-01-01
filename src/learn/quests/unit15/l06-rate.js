@@ -14,8 +14,8 @@ export const LAB = {
   id: 'l06-rate', guide: 'list', sample: seed => ({ seed: new Draw(seed).between(0, 1) }),
   bench: () => ({
     quick: 0.5, tools: [{ kind: 'spectro', nm: 590, log: 30, points: 12 }, 'watch'],
-    shelf: ['water', { id: 'dye', label: 'Crystal violet, $1.5\\times10^{-5}\\ \\mathrm{M}$', kind: 'bottle', color: [0.42, 0.2, 0.72], perMl: perMl({ 'C25H30N3+': DYE, 'Cl-': DYE }) }, { id: 'base1', label: '$\\ce{NaOH}$, $0.0400\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': 0.04, 'OH-': 0.04 }) }, { id: 'base2', label: '$\\ce{NaOH}$, $0.0800\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': 0.08, 'OH-': 0.08 }) }, { id: 'base3', label: '$\\ce{NaOH}$, $3.00\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': 3, 'OH-': 3 }) }],
-    glass: [{ id: 'cyl1', ware: 'cylinder-10', label: 'Cylinder for dye' }, { id: 'cyl2', ware: 'cylinder-10', label: 'Cylinder for base' }, { id: 'beaker', ware: 'beaker-50', label: 'Beaker' }, { id: 'cell', ware: 'cuvette', label: 'Cuvette' }]
+    shelf: ['water', { id: 'dye', label: 'Crystal violet, $1.5\\times10^{-5}\\ \\mathrm{M}$', kind: 'bottle', color: [0.42, 0.2, 0.72], perMl: perMl({ 'C25H30N3+': DYE, 'Cl-': DYE }) }, { id: 'base1', label: '$\\ce{NaOH}$, $0.0400\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': 0.04, 'OH-': 0.04 }) }, { id: 'base2', label: '$\\ce{NaOH}$, $0.0800\\ \\mathrm{M}$', kind: 'base', perMl: perMl({ 'Na+': 0.08, 'OH-': 0.08 }) }],
+    glass: [{ id: 'cyl', ware: 'cylinder-10', label: 'Graduated cylinder' }, { id: 'beaker', ware: 'beaker-50', label: 'Beaker' }, { id: 'cell', ware: 'cuvette', label: 'Cuvette' }]
   }),
   rows: [
     { id: 'a', label: 'Run 1: absorbance over time', dp: 0, get: s => s.tools.spectro.trace, check: s => ready(s, true) },
@@ -24,12 +24,12 @@ export const LAB = {
   ],
   steps: [
     { say: 'Fill the cuvette with water, wipe it, put it in the instrument at $590\\ \\mathrm{nm}$ and press its zero key.', done: s => Boolean(s.tools.spectro.blank) },
-    { say: 'Measure $10.0\\ \\mathrm{mL}$ of the dye and $10.0\\ \\mathrm{mL}$ of the $0.0400\\ \\mathrm{M}$ base in the two cylinders.', done: (s, r) => s.items.cyl1.c.ml > 9.5 || Boolean(r.a) },
-    { say: 'Pour both into the beaker, start the clock at once, and swirl.', done: (s, r) => s.tools.watch.from !== null || Boolean(r.a) },
+    { say: 'Measure $10.0\\ \\mathrm{mL}$ of the dye into the beaker. Wash the cylinder, and measure $10.0\\ \\mathrm{mL}$ of the $0.0400\\ \\mathrm{M}$ base in it.', done: (s, r) => (s.items.beaker.c.ml > 9 && s.items.cyl.c.ml > 9.5) || s.items.beaker.c.ml > 18 || Boolean(r.a) },
+    { say: 'Pour the base into the dye, start the clock at once, and swirl.', done: (s, r) => s.tools.watch.from !== null || Boolean(r.a) },
     { say: 'Fill the washed cuvette from the beaker, wipe it, put it in, and log the run. Record it.', done: (s, r) => Boolean(r.a) },
     { say: 'Wash everything and do it again with the base you choose. Record the run and its $[\\ce{OH-}]$.', done: (s, r) => Boolean(r.b) && r.strong > 0 }
   ],
-  quality: r => (r.strong > 1 ? 'At that strength the color is gone before the cuvette is in the instrument, so there is no curve to read. Choose a weaker base for run 2.' : Math.abs(r.strong / 0.02 - 1) < 0.2 ? 'Both runs used the same $[\\ce{OH-}]$, so they cannot show what $\\ce{OH-}$ does. Choose another base for run 2.' : null),
+  quality: r => (Math.abs(r.strong / 0.02 - 1) < 0.2 ? 'Both runs used the same $[\\ce{OH-}]$, so they cannot show what $\\ce{OH-}$ does. Choose another base for run 2.' : null),
   plots: (host, r, here) => plots(host, here.kind === 'do' ? [{ name: 'Absorbance over time', x: '$t$ in $\\mathrm{s}$', y: '$A$', sets: [{ points: r.a || [] }, { points: r.b || [], color: '#8fb8d8' }] }] : [
     { name: 'Absorbance over time', x: '$t$ in $\\mathrm{s}$', y: '$A$', sets: [{ points: good(r.a), fit: true }] }, { name: 'Log of absorbance over time', x: '$t$ in $\\mathrm{s}$', y: '$\\ln A$', sets: [{ points: good(r.a).map(([t, a]) => [t, Math.log(a)]), fit: true }, { points: good(r.b).map(([t, a]) => [t, Math.log(a)]), fit: true, color: '#8fb8d8' }] }, { name: 'One over absorbance over time', x: '$t$ in $\\mathrm{s}$', y: '$1/A$', sets: [{ points: good(r.a).map(([t, a]) => [t, 1 / a]), fit: true }] }]),
   calc: [
@@ -42,7 +42,7 @@ export const LAB = {
   *run(h, { fault = false, base = 'base2' } = {}) {
     h.key('pour', 'water', 'cell', { n: 3.5 }); h.key('wipe', 'cell'); yield* h.put('cell', 'spectro'); h.key('blank', 'spectro'); yield;
     for (const [row, b] of [['a', 'base1'], ['b', base]]) {
-      for (const id of ['cyl1', 'cyl2', 'beaker']) h.item(id).c.ml > 0.01 && h.key('rinse', id); for (const id of ['cyl1', 'cyl2', 'beaker']) h.item(id).film = null; yield* h.fillTo('dye', 'cyl1', 10); yield* h.fillTo(b, 'cyl2', 10); h.key('pour', 'cyl1', 'beaker', { n: 1e3 }); h.key('pour', 'cyl2', 'beaker', { n: 1e3 }); yield; if (fault) yield* h.wait(60); h.key('start', 'watch'); h.key('swirl', 'beaker'); yield;
+      for (const id of ['cyl', 'beaker']) { if (h.item(id).c.ml > 0.01) h.key('rinse', id); h.item(id).film = null; } yield* h.fillTo('dye', 'cyl', 10); h.key('pour', 'cyl', 'beaker', { n: 1e3 }); yield; h.key('rinse', 'cyl'); h.item('cyl').film = null; yield* h.fillTo(b, 'cyl', 10); h.key('pour', 'cyl', 'beaker', { n: 1e3 }); yield; if (fault) yield* h.wait(60); h.key('start', 'watch'); h.key('swirl', 'beaker'); yield;
       yield* h.home('cell'); h.key('rinse', 'cell'); h.item('cell').film = null; h.key('pour', 'beaker', 'cell', { n: 3.4 }); h.key('wipe', 'cell'); yield* h.put('cell', 'spectro'); h.key('log', 'spectro'); yield; h.record(row); if (row === 'b') h.record('strong'); yield* h.home('cell');
     }
   }
@@ -56,7 +56,7 @@ export const STAGES = [
     reward: { text: 'Your guess is kept. The first plot will show the shape.' }
   },
   {
-    kind: 'do', title: 'Two runs', prompt: 'How does the absorbance fall with time at two strengths of base?', open: { ask: '**Your choice:** which base to use in run 2: $0.0400$, $0.0800$ or $3.00\\ \\mathrm{M}$. Keep the dye the same.' },
+    kind: 'do', title: 'Two runs', prompt: 'How does the absorbance fall with time at two strengths of base?', open: { ask: '**Your choice:** which base to use in run 2: $0.0400$ or $0.0800\\ \\mathrm{M}$. Keep the dye the same.' },
     hints: ['Look at what has to differ between the runs, and what must not.', 'Compare how fast the color goes with how long it takes you to fill a cuvette.', 'If only $[\\ce{OH-}]$ changes, any change in the speed is its doing.'],
     reward: { text: 'The same dye faded faster in stronger base. Keeping $\\ce{OH-}$ in such excess holds its concentration steady, so each curve shows the dye alone.' }
   },

@@ -86,6 +86,11 @@ export const CONTROLS = {
   spectro: [{ x: -10.5, y: 4.5, z: 10.3, r: 1.5, act: { do: 'blank' }, hint: 'Set this liquid to zero' }, { x: -7.6, y: 4.5, z: 10.3, r: 1.5, act: { do: 'nm', n: -10 }, again: true, hint: '10 nm down' }, { x: -4.7, y: 4.5, z: 10.3, r: 1.5, act: { do: 'nm', n: 10 }, again: true, hint: '10 nm up' }],
   watch: [{ x: 0, y: 8, z: 0, r: 2.8, act: { do: 'start' }, hint: 'Start the clock' }]
 };
+/** The same keys on a drawn instrument's face: [x, y, width, height] in centimeters, from the middle of its foot. */
+export const FACE = {
+  balance: [{ at: [3.9, 1, 4.3, 2.4], name: 'ZERO' }], hotplate: [{ at: [-6.6, 1, 6, 6], knob: true }], watch: [{ at: [-3.3, 0.9, 6.6, 2.5], name: 'START' }],
+  spectro: [{ at: [8.6, 0.9, 4.4, 2.3], name: 'ZERO' }, { at: [-2.8, 0.9, 2.3, 2.3], name: '-' }, { at: [5.4, 0.9, 2.3, 2.3], name: '+' }]
+};
 /** A tap's lever, from the foot of its stand. */
 export const leverAt = i => { const w = wareOf(i); return w.stand ? { x: 1.4, y: w.lift + (w.kind === 'sep' ? 3.6 : 7), z: 0, r: 2.2 } : null; };
 

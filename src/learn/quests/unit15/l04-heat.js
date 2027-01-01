@@ -19,7 +19,7 @@ export const LAB = {
   id: 'l04-heat', guide: 'guided',
   sample: seed => { const d = new Draw(seed); const near = d.next() < 0.5; return { ca: d.between(near ? 1.1 : 2.4, near ? 1.5 : 3, 1), mg: d.between(near ? 2.3 : 1, near ? 3 : 1.4, 1), am: d.between(0.8, 1.2, 1) }; },
   bench: () => ({
-    tools: ['balance', 'probe', 'watch'], shelf: ['water', { id: 'cacl2', scoop: 1.4 }, { id: 'mgso4', scoop: 1.4 }, { id: 'nh4no3', scoop: 1.4 }],
+    tools: ['balance', 'probe'], shelf: ['water', { id: 'cacl2', scoop: 1.4 }, { id: 'mgso4', scoop: 1.4 }, { id: 'nh4no3', scoop: 1.4 }],
     glass: [{ id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' }, { id: 'cup', ware: 'cup', label: 'Foam cup' }, { id: 'boat', ware: 'boat', label: 'Weighing boat' }]
   }),
   rows: [...one('ca', 'highest'), ...one('mg', 'highest'), ...one('am', 'lowest')],

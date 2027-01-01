@@ -21,7 +21,7 @@ export class Hands {
   }
   *put(a, b) { this.key('put', a, b); yield; }
   *home(a) { this.key('home', a); yield; }
-  /** Zero the pan with the boat on it, then bring the jar over it by scoops and taps. */
+  /** Zero the pan with the vessel on it, then bring the jar over it by scoops and taps. */
   *weigh(jar, boat, grams, close = 0.04) {
     yield* this.put(boat, 'balance'); this.key('tare', 'balance'); yield; const J = this.item(jar); const big = J.scoop || 0.5; const pan = () => massOf(this.item(boat)) - this.s.tools.balance.tare;
     for (let k = 0; k < 400 && pan() < grams - close; k++) { const left = grams - pan(); this.key('scoop', jar, boat, { n: left > big * 1.2 ? big : Math.min(big / 12, left) }); yield; }
@@ -40,7 +40,7 @@ export class Hands {
     for (const n of step) for (let k = 0; k < 120; k++) { const next = this.try({ do: 'tap', a: buret, n }); const i = under(next, buret); if (next.note && /run out|full/.test(next.note)) throw new Error(`titrate: ${next.note}`); const hit = seen(i.look, i); if (hit && n !== step[step.length - 1]) break; this.do({ do: 'tap', a: buret, n }); yield; if (swirl && n === DROP) { this.key('swirl', buret, under(this.s, buret).id); yield; } if (hit) return; }
     throw new Error('titrate: no end point');
   }
-  *wait(n) { let left = n; while (left > 0) { const k = Math.min(300, left); this.key('wait', 'watch', null, { n: k }); left -= k; yield; } }
+  *wait(n) { let left = n; while (left > 0) { const k = Math.min(300, left); this.key('wait', null, null, { n: k }); left -= k; yield; } }
 }
 /** Runs a script to its end at once. */
 export function runAll(lab, bench, sample, opts = {}) { const h = new Hands(bench, lab, opts.seen); for (const _ of lab.run(h, { sample, ...opts })) void _; return h; }

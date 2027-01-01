@@ -137,9 +137,9 @@ export function keysFor(s, aId, bId) {
     return b.perMl || isVessel(b) ? [{ id: 'draw', label: 'Draw to the mark' }, { id: 'rinse-with', label: 'Rinse the pipet' }] : [];
   }
   if (kb === 'pipet') return [];
-  if (b.bottle) return a.ware === 'boat' && a.solidFrom === bId ? [hold('back', 'Take some back', 0.05)] : [];
+  if (b.bottle) return a.solidFrom === bId && a.c.ml < 0.01 ? [hold('back', 'Take some back', 0.05)] : [];
   if (b.ware === 'sheet') return a.bottle && a.kind === 'jar' ? [hold('scoop', 'Scoop', a.scoop || 0.5), hold('scoop', 'Tap', (a.scoop || 0.5) / 12)] : [];
-  if (a.kind === 'jar') return [hold('scoop', 'Scoop', a.scoop || 0.5), hold('scoop', 'Tap', (a.scoop || 0.5) / 12), ...(b.ware === 'boat' ? [hold('back', 'Take some back', 0.05)] : [])];
+  if (a.kind === 'jar') return [hold('scoop', 'Scoop', a.scoop || 0.5), hold('scoop', 'Tap', (a.scoop || 0.5) / 12), ...(b.solidFrom === aId && b.c.ml < 0.01 ? [hold('back', 'Take some back', 0.05)] : [])];
   if (a.kind === 'dropper') return [hold('pour', 'Drop', DROP)];
   if (a.ware === 'boat' || a.ware === 'sheet') return sumSolid(a.c) > 1e-5 || a.c.org ? [{ id: 'tip', label: 'Tip it in' }, { id: 'tip', label: 'Rinse it in', v: 'rinse' }] : [];
   if (a.bottle) return [...pourKeys(b), ...(['buret', 'volumetric'].includes(kb) ? [{ id: 'rinse-with', label: 'Rinse it with this' }] : [])];
@@ -147,6 +147,8 @@ export function keysFor(s, aId, bId) {
   return [...pourKeys(b), { id: 'pour', label: 'Pour it all', n: 1e3 }];
 }
 
+/** On a bench with no clock, whatever is warming, cooling, fizzing or soaking up solvent can be given five minutes. */
+const REST = s => (Object.values(s.tools).some(t => t.kind === 'watch') ? [] : [{ id: 'wait', label: 'Wait 5 min', n: 300 }]);
 const sumCrystals = i => (i.c ? sumSolid(i.c) + (i.c.org ? Object.entries(i.c.org).reduce((t, [k, v]) => t + (ORGANIC[k]?.solid ? v : 0), 0) : 0) : 0);
 
 /** The keys for one thing by itself. */
@@ -154,7 +156,8 @@ export function keysOn(s, id) {
   const t = s.tools[id]; const i = s.items[id]; const out = [];
   if (t) {
     if (t.kind === 'balance') return [{ id: 'tare', label: 'Zero' }];
-    if (t.kind === 'hotplate') return [{ id: 'heat', label: 'Off', v: 0 }, { id: 'heat', label: 'Warm', v: 1 }, { id: 'heat', label: 'Hot', v: 2 }].map(k => ({ ...k, on: t.level === k.v }));
+    if (t.kind === 'hotplate') return [{ id: 'heat', label: 'Off', v: 0 }, { id: 'heat', label: 'Warm', v: 1 }, { id: 'heat', label: 'Hot', v: 2 }].map(k => ({ ...k, on: t.level === k.v })).concat(onTool(s, id) ? REST(s) : []);
+    if (t.kind === 'ice') return onTool(s, id) ? REST(s) : [];
     if (t.kind === 'spectro') return [hold('nm', '- 10 nm', -10), hold('nm', '+ 10 nm', 10), { id: 'blank', label: 'Set to zero' }, ...(t.log ? [{ id: 'log', label: `Log every ${t.log} s for ${Math.round(t.log * t.points / 60)} min` }] : [])];
     if (t.kind === 'watch') return [{ id: 'start', label: t.from === null ? 'Start the clock' : 'Start again' }, { id: 'wait', label: 'Wait 10 s', n: 10 }, { id: 'wait', label: 'Wait 1 min', n: 60 }, { id: 'wait', label: 'Wait 5 min', n: 300 }, ...(t.watch ? [{ id: 'watch', label: t.watch }] : [])];
     if (t.kind === 'oven') return [{ id: 'dry', label: 'Dry 15 min', n: 15 }];
@@ -164,7 +167,7 @@ export function keysOn(s, id) {
   }
   if (!i || i.bottle) return [];
   const k = W(i).kind;
-  if (i.ware === 'plate') return PLATE.keysOn(s, i);
+  if (i.ware === 'plate') return [...(i.in ? REST(s) : []), ...PLATE.keysOn(s, i)];
   if (i.on) out.push({ id: 'home', label: 'Take it back' });
   if (i.ware === 'sheet') return out;
   if (k === 'buret') { const u = under(s, id); return [hold('tap', 'Stream', 1), hold('tap', 'Slow', 0.2), hold('tap', 'Drop', DROP), ...(u ? [{ id: 'swirl', label: 'Swirl the flask', b: u.id }] : []), ...(i.c.ml > 0.3 ? [{ id: 'coat', label: 'Rinse with this and empty' }] : []), { id: 'rinse', label: 'Wash with water' }].map(x => (x.id === 'tap' && !u ? { ...x, label: `${x.label} to waste` } : x)); }
@@ -175,6 +178,7 @@ export function keysOn(s, id) {
   if (k === 'pipet' && i.c.ml > 0.3) out.push({ id: 'coat', label: 'Rinse with this and empty' });
   if (i.ware === 'cuvette') out.push({ id: 'wipe', label: 'Wipe the sides' });
   if (!isEmpty(i.c) && !['pipet', 'volumetric', 'cuvette', 'boat'].includes(k)) out.push({ id: 'swirl', label: 'Swirl' });
+  if (!isEmpty(i.c) && !['pipet', 'cuvette', 'boat'].includes(k) && i.ware !== 'cup' && (Math.abs(i.c.T - ROOM) > 1.5 || i.fizz || ['ice', 'hotplate'].includes(s.tools[i.on]?.kind))) out.push(...REST(s));
   if (!isEmpty(i.c) || i.film) out.push({ id: 'rinse', label: 'Empty and wash' });
   return out;
 }
@@ -233,7 +237,7 @@ const DO = {
     else for (const [id, share] of Object.entries(a.mix || { [a.solid]: 1 })) b.c.solid[id] = (b.c.solid[id] || 0) + g * share / (MASS[id] || SALTS[id]?.M || 100);
     look(s, b, isEmpty(b.c) || b.c.ml < 0.01 ? 0.001 : s.quick); s.moved = { a: a.id, b: b.id, g, verb: 'scoop' }; return s;
   },
-  back(s, a, b, n) { const from = a.ware === 'boat' ? a : b; const have = sumCrystals(from); const k = Math.min(1, n * wobble(s, 0.2) / Math.max(1e-9, have)); for (const pool of [from.c.solid, from.c.org || {}]) for (const id of Object.keys(pool)) pool[id] *= 1 - k; look(s, from, 0.001); return s; },
+  back(s, a, b, n) { const from = a.bottle ? b : a; const have = sumCrystals(from); const k = Math.min(1, n * wobble(s, 0.2) / Math.max(1e-9, have)); for (const pool of [from.c.solid, from.c.org || {}]) for (const id of Object.keys(pool)) pool[id] *= 1 - k; look(s, from, 0.001); return s; },
   tip(s, a, b, n, v) {
     const c = a.c; const k = v === 'rinse' ? 1 : 0.985; const p = { T: b.c.T, ml: 0, aq: {}, solid: {} }; for (const [id, m] of Object.entries(c.solid)) { p.solid[id] = m * k; c.solid[id] = m * (1 - k); }
     if (c.org) { p.org = {}; for (const [id, m] of Object.entries(c.org)) { p.org[id] = m * k; c.org[id] = m * (1 - k); } }
@@ -269,7 +273,7 @@ const DO = {
   log(s, a) { const i = under(s, a.id); if (!i || !i.look) return say(s, 'Put the cuvette in first.'); if (!a.blank) return say(s, 'Set the zero with a blank first.'); const w = Object.values(s.tools).find(t => t.kind === 'watch'); if (w && w.from === null) return say(s, 'Start the clock first, so each reading has a time.'); a.trace = []; a.traceOf = i.last; for (let k = 0; k <= a.points; k++) { if (k) pass(s, a.log); const v = absorbance(s, a.id); a.trace.push([Math.round(s.t - (w ? w.from : 0)), v === Infinity ? 2 : round(Math.max(0.001, v * wobble(s, 0.004)), 3)]); } return say(s, 'Logged. Record the run in the data table.'); },
   dip(s, a, b) { if (a.kind === 'paper') { const ph = b.perMl ? react({ T: ROOM, ml: 2, aq: portion(b, 2).aq, solid: {} }, 0.01).look.pH : b.look?.pH; if (ph === undefined || ph === null) return say(s, 'The strip needs a liquid.'); a.read = Math.round(Math.max(0, Math.min(14, ph))); a.of = b.id; return say(s, `The strip matches pH ${a.read}.`); } a.in = a.in === b.id ? null : b.id; return s; },
   start(s, a) { a.from = s.t; return s; },
-  wait(s, a, b, n) { pass(s, n); return s; },
+  wait(s, a, b, n) { pass(s, n); return say(s, n >= 60 ? n === 60 ? "A minute went by." : `${n / 60} minutes went by.` : ''); },
   /** Waits by the second until the lab's own sign shows in `a.of`, for at most ten minutes. */
   watch(s, a) { const i = s.items[a.of] || under(s, a.of); if (!i) return say(s, 'There is nothing to watch.'); const seen = () => i.look && i.look.rgb[1] < (a.dark ?? 0.35); if (seen()) return say(s, 'It has already changed.'); for (let k = 0; k < 90 && !seen(); k++) { const was = structuredClone(i); look(s, i, 6); if (seen()) { s.items[i.id] = Object.assign(i, was); for (let j = 0; j < 6 && !seen(); j++) { look(s, i, 1); s.t += 1; } } else s.t += 6; } return say(s, seen() ? 'It changed all at once. Read the clock.' : 'Nothing has changed yet.'); },
   dry(s, a, b, n) { const i = under(s, a.id); if (!i) return say(s, 'The oven is empty.'); i.damp = (i.damp || 0) * Math.exp(-n / 9); if (i.damp < 0.0006) i.damp = 0; i.dried = (i.dried || 0) + n; if (i.c.ml > 0 && i.c.ml < 5) { i.c.ml = 0; i.c.aq = {}; } s.t += n * 60; return s; },

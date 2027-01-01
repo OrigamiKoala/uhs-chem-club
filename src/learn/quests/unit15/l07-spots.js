@@ -16,9 +16,9 @@ const named = r => { const s = [close(r, 'd1'), close(r, 'd2')]; return s.includ
 export const LAB = {
   id: 'l07-spots', guide: 'list', sample: seed => ({ pair: new Draw(seed).from(['ry', 'rb', 'yb']) }),
   bench: p => { const mix = PAIRS[p.pair]; const hue = mix.map(d => COLOR[d]); return {
-    tools: ['watch'],
+    tools: [],
     shelf: [...dyes.map(d => ({ id: d, label: DYES_ON_PAPER[d].name, short: DYES_ON_PAPER[d].name, kind: 'bottle', color: COLOR[d], dyes: { [d]: 0.8 }, perMl: perMl({}) })), { id: 'drink', label: 'The drink', short: 'Drink', kind: 'bottle', color: hue[0].map((v, n) => Math.sqrt(v * hue[1][n])), dyes: Object.fromEntries(mix.map(d => [d, 0.7])), perMl: perMl({}) },
-      { id: 'salt', label: 'Salt water, $0.1\\%$', kind: 'bottle', developer: 'salt', perMl: perMl({ 'Na+': 0.017, 'Cl-': 0.017 }) }, { id: 'pure', label: 'Pure water', kind: 'bottle', developer: 'water', perMl: perMl({}) }, { id: 'propanol', label: '2-Propanol', kind: 'bottle', developer: 'propanol', perMl: perMl({}) }],
+      { id: 'salt', label: 'Salt water, $0.1\\%$', kind: 'bottle', developer: 'salt', perMl: perMl({ 'Na+': 0.017, 'Cl-': 0.017 }) }, { id: 'pure', label: 'Pure water', kind: 'bottle', developer: 'water', perMl: perMl({}) }],
     glass: [{ id: 'strip', ware: 'plate', label: 'Paper strip', lanes: [], line: null, front: 0 }, { id: 'jar', ware: 'developing-jar', label: 'Developing jar' }]
   }; },
   rows: [
@@ -34,7 +34,7 @@ export const LAB = {
     { say: 'Take the strip out. Measure from the pencil line to the front and to each spot.', done: (s, r) => r.front > 0 && r.d2 !== undefined }
   ],
   derived: [['red', 'Red 40'], ['yellow', 'Yellow 5'], ['blue', 'Blue 1']].map(([k, n]) => ({ label: `$R_f$ of ${n}`, show: r => (r.front && r[k] !== undefined ? rf(r, k).toFixed(2) : '') })),
-  quality: r => { const a = [rf(r, 'red'), rf(r, 'yellow'), rf(r, 'blue')].sort((x, y) => x - y); return r.dark < 60 ? 'The solvent stood above the line and washed color off into the jar. Take a new strip, and keep the solvent below the line.' : a[2] < 0.35 ? 'The dyes have hardly left the line in this solvent, so nothing has come apart. Take a new strip and another solvent.' : a[1] - a[0] < 0.1 ? 'All of the dyes ran with the front in this solvent, so two of them cannot be told apart. Take a new strip and another solvent.' : null; },
+  quality: r => { const a = [rf(r, 'red'), rf(r, 'yellow'), rf(r, 'blue')].sort((x, y) => x - y); return r.dark < 60 ? 'The solvent stood above the line and washed color off into the jar. Take a new strip, and keep the solvent below the line.' : a[1] - a[0] < 0.1 ? 'All of the dyes ran with the front in this solvent, so two of them cannot be told apart. Take a new strip and another solvent.' : null; },
   calc: [
     { id: 'rf1', label: '$R_f$ of the drink\'s lower spot', answer: r => rf(r, 'd1'), tol: 0.03, abs: 0.012, slips: (v, want) => (Math.abs(v * want - 1) < 0.05 ? 'That is the front divided by the spot. A spot cannot pass the front, so $R_f$ is never above 1.' : null) },
     { id: 'rf2', label: '$R_f$ of the drink\'s upper spot', answer: r => rf(r, 'd2'), tol: 0.03, abs: 0.012 },
@@ -53,7 +53,7 @@ export const STAGES = [
     hints: ['Look at what moves and what stays still.', 'Compare how much of its time each dye spends in the moving solvent.', 'If a dye spends more time dissolved, it is carried for more of the way.'], reward: { text: 'Your guess is kept. The strip will show how far each one goes.' }
   },
   {
-    kind: 'do', title: 'Run the strip', prompt: 'How far does each dye travel, and how far do the drink\'s two spots travel?', open: { ask: '**Your choice:** which solvent to use: salt water, pure water, or 2-propanol. The one you want moves the dyes, and moves them by different amounts.' },
+    kind: 'do', title: 'Run the strip', prompt: 'How far does each dye travel, and how far do the drink\'s two spots travel?', open: { ask: '**Your choice:** which solvent to use: salt water or pure water. The one you want moves the dyes, and moves them by different amounts.' },
     hints: ['Look at where the three known dyes end up in the solvent you chose.', 'Compare the spots with the line and with the front: a good solvent leaves them in between, and apart.', 'If every spot sits at the top or at the line, the solvent holds all of the dyes too well or too badly.'],
     reward: { text: 'Each dye settled at its own share of the distance. The drink made two spots, so two dyes are in it.' }
   },

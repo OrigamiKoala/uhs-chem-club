@@ -11,7 +11,7 @@ const LAB = {
   rows: [{ id: 'read', label: 'Buret', unit: '\\mathrm{mL}', dp: 2, eye: 'buret' }],
   steps: [
     { say: '**Carry.** Drag the beaker onto the balance and let go.', why: 'Or tap the beaker, then tap the balance. Every movement here has a way to do it with taps alone.', point: ['beaker', 'balance'], done: s => s.items.beaker.on === 'balance' },
-    { say: 'Press the left key on the front of the balance to set it to zero.', why: 'The keys and knobs on an instrument work where they are.', point: ['balance'], done: s => s.tools.balance.tare > 10 },
+    { say: 'Press the key on the front of the balance to set it to zero.', why: 'The keys and knobs on an instrument work where they are.', point: ['balance'], done: s => s.tools.balance.tare > 10 },
     { say: '**Pour.** Drag the blue water over the beaker until it leans in. Keep hold and drag **up**.', why: 'It tips farther the higher you drag, and pours faster. Let go to stop. Put in about $60\\ \\mathrm{mL}$.', point: ['blue', 'beaker'], done: s => full(s.items.beaker, 45) },
     { say: 'Carry the beaker to the flask and pour in about a third of it.', why: 'Drag up only a little and it trickles. By taps: tap the beaker, tap the flask, then press and hold.', point: ['beaker', 'flask'], done: s => full(s.items.flask, 12) },
     { say: '**Swirl.** Pick up the flask and shake it from side to side.', why: 'Or tap it once and press Swirl beside it.', point: ['flask'], done: s => (s.items.flask.swirled || 0) > 0 },
