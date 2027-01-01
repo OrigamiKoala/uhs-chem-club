@@ -232,6 +232,11 @@ export function makeWorkings(volumeList, opts = {}) {
       const b = byId.get(chain[i + 1]);
       const p = door.get(`${a?.id ?? 'out'}>${b.id}`);
       if (!p) continue;
+      // Along a drift to a room off its side: down the middle to the doorway and then across, not over the corner.
+      if (a?.kind === 'drift' && i > 0) {
+        const was = pts[pts.length - 1], r = a.rect, onX = r.maxX - r.minX > r.maxZ - r.minZ, mid = onX ? (r.minZ + r.maxZ) / 2 : (r.minX + r.maxX) / 2, side = onX ? p[1] <= r.minZ + 0.01 || p[1] >= r.maxZ - 0.01 : p[0] <= r.minX + 0.01 || p[0] >= r.maxX - 0.01;
+        if (side && Math.abs(onX ? was[0] - p[0] : was[1] - p[1]) > 1) pts.push(onX ? [p[0], mid] : [mid, p[1]]);
+      }
       // Coming in from the open ground: line up with the cutting's axis a few metres out, so the way in is
       // straight along it rather than across its corner. (Only when the player is further out than that.)
       if (!a) {

@@ -14,7 +14,7 @@
  * THE WALK is a loop of `lib/workings.js` volumes round the lake: the south yard, up the east ablation valley,
  * over the glacier on a graded crossing, down the west valley and back. Four spurs leave it: two cut down through
  * the shore bank to caves on the lake ice, one cut down into the glacier to a crevasse, one up the crawler's
- * tailgate. Every side of every volume that is not a doorway is a wall collider. Ten rooms hang off the loop,
+ * tailgate. Every side of every volume that is not a doorway is a wall collider. Twelve rooms hang off the loop,
  * each entered through a door volume.
  *
  * THE HEIGHT FIELD is ONE function: inside a volume its floor (plus the pad's bevel); within `EDGE` of an open
@@ -66,7 +66,7 @@ export const FACE_T = 0.55;
 export const APPROACH = 4.6;
 
 /**
- * THE TEN ROOMS, in bench order.
+ * THE TWELVE ROOMS, in bench order.
  *   rect     interior floor rectangle (each at least 12 x 12 m)
  *   floor    floor height (m)
  *   door     { side, lo, hi } on the room's own rect; the door volume is WALL_T deep outside it
@@ -139,6 +139,18 @@ export const ROOMS = [
     rect: { minX: -59.5, maxX: -46.5, minZ: 45.4, maxZ: 58.4 }, floor: 2, onto: 'sw-turn',
     door: { side: 'minZ', lo: -55.5, hi: -50.5 }, facing: 'north', back: 3.6, along: 0,
     top: 7.6, buried: false, ground: YARD, shell: 'dome', sky: 0.18, porch: 3.4
+  },
+  {
+    id: 'room-11', site: 'site-11', questId: 'q11-hydrogen', title: "Hydrogen's Levels",
+    rect: { minX: 50.8, maxX: 64.8, minZ: -36, maxZ: -22 }, floor: 9, onto: 'east-4',
+    door: { side: 'minX', lo: -31, hi: -27 }, facing: 'west', back: 3.8, along: 0,
+    top: 5.2, buried: true, shell: 'spectrumVault', sky: 0.1
+  },
+  {
+    id: 'room-12', site: 'site-12', questId: 'q12-exceptions', title: 'Trend Exceptions',
+    rect: { minX: -76.8, maxX: -62.8, minZ: -4, maxZ: 10 }, floor: 6, onto: 'west-4',
+    door: { side: 'maxX', lo: 1, hi: 5 }, facing: 'east', back: 3.8, along: 0,
+    top: 5.2, buried: true, shell: 'elementStore', sky: 0.1
   }
 ];
 
@@ -221,7 +233,7 @@ function buildVolumes() {
       id: 'east-4', kind: 'path', rect: { minX: 40, maxX: 50, minZ: -36, maxZ: -22 }, floor: { y0: 9 },
       openings: [
         { side: 'maxZ', lo: 40, hi: 50, to: 'east-3' }, { side: 'minZ', lo: 40, hi: 50, to: 'east-5' },
-        { side: 'minX', lo: -31, hi: -27, to: 'door-3' }
+        { side: 'minX', lo: -31, hi: -27, to: 'door-3' }, { side: 'maxX', lo: -31, hi: -27, to: 'door-11' }
       ]
     },
     {
@@ -264,7 +276,7 @@ function buildVolumes() {
       id: 'west-4', kind: 'path', rect: { minX: -62, maxX: -52, minZ: -4, maxZ: 10 }, floor: { y0: 6 },
       openings: [
         { side: 'minZ', lo: -62, hi: -52, to: 'west-3' }, { side: 'maxZ', lo: -62, hi: -52, to: 'west-5' },
-        { side: 'maxX', lo: 1, hi: 5, to: 'door-8' }
+        { side: 'maxX', lo: 1, hi: 5, to: 'door-8' }, { side: 'minX', lo: 1, hi: 5, to: 'door-12' }
       ]
     },
     {

@@ -25,7 +25,7 @@ const SKINS = {
   paintWhite: [0xc4bcae, 'paint', 0.05, 0.5, { streaks: 0.3 }], tank: [0xaaa192, 'paint', 0.08, 0.6, { streaks: 0.4 }], drumBlue: [0x46657d, 'paint', 0.12, 0.5, { scale: 0.7, streaks: 0.2 }], drumGreen: [0x5c7355, 'paint', 0.12, 0.5, { scale: 0.7, streaks: 0.2 }], drumRed: [0x8a4433, 'paint', 0.12, 0.5, { scale: 0.7, streaks: 0.2 }],
   ironBox: [0x4c5550, 'paint', 0.2, 0.5, { scale: 0.6, streaks: 0.2 }], truck: [0xa98544, 'paint', 0.1, 0.6, { streaks: 0.3 }], cabin: [0x8f9a94, 'paint', 0.08, 0.55, { streaks: 0.35 }],
   copper: [0xb0683c, 'worn', 0.85, 0.15, { scale: 0.5, bump: 0.35, soft: 0.8, rough: [0.55, 0] }], brass: [0xae8a45, 'worn', 0.85, 0.2, { scale: 0.5, bump: 0.35, soft: 0.7, rough: [0.6, 0] }], magnetite: [0x2c2b2d, 'iron', 0.45, 0.2, { scale: 0.3, soft: 0.5, rough: [0.8, -0.05] }],
-  coreJasper: [0x8a4030, 'iron', 0.02, 0, { scale: 0.12, soft: 0.4, rough: [0.7, 0] }], coreIron: [0x55565b, 'iron', 0.45, 0, { scale: 0.12, soft: 0.4, rough: [0.6, 0] }], sackcloth: [0x9a8464, 'conc', 0, 0.4, { scale: 0.3, bump: 1.3 }]
+  coreJasper: [0x8a4030, 'iron', 0.02, 0, { scale: 0.12, soft: 0.4, rough: [0.7, 0] }], coreIron: [0x55565b, 'iron', 0.45, 0, { scale: 0.12, soft: 0.4, rough: [0.6, 0] }], cell: [0x1a2233, 'iron', 0.55, 0.12, { scale: 0.35, soft: 0.75, bump: 0.2, rough: [0.3, 0] }], sackcloth: [0x9a8464, 'conc', 0, 0.4, { scale: 0.3, bump: 1.3 }]
 };
 /** Loose ore: [colour, roughness, metalness, size]. */
 const ORES = { ore: [0x6b3a2a, 0.88, 0.05, 1.1], oreFine: [0x74402d, 0.95, 0, 0.6], orePink: [0xb07c74, 0.88, 0, 0.7], oreBrown: [0x5a3b26, 0.88, 0.05, 0.7], oreBlack: [0x232122, 0.7, 0.3, 0.7], tailings: [0x9a7a62, 0.95, 0, 0.8] };
@@ -55,6 +55,8 @@ export function lodestoneMaterials() {
   // The one warm thing: an amber filament behind glass.
   M.lantern = std({ color: 0x5c4a34, emissive: 0xffc57a, emissiveIntensity: 1.4, roughness: 0.6 });
   for (const [k, m] of Object.entries(M)) m.name = `ls:${k}`;
+  // A heat lamp's bulb is ruby glass: nearly all it gives is infrared.
+  M.heatLamp = std({ color: 0x4a0f09, roughness: 0.14, metalness: 0 }); M.heatLamp.envMapIntensity = 1.5; M.heatLamp.name = 'ls:heatLamp';
   return M;
 }
 /** The same surface laid by the mesh's own uvs, for a part that moves (one laid from the world would swim on it). */

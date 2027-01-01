@@ -42,7 +42,7 @@ const TREES = [[42.5, 47.2, 3.6], [71, 46.5, 4.2], [98.5, 63, 3.8], [97.5, 86, 3
 const SQUARE = 80;
 let nth = 0;
 export function buildGrowth(w) {
-  const { ctx, field, plan, probe } = w, r = rng(171), drawn = makeDrawnHeight(field, plan), cells = new Map(), mat = w.own(grassMaterial()), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+  const { ctx, field, plan, probe } = w, r = rng(174), drawn = makeDrawnHeight(field, plan), cells = new Map(), mat = w.own(grassMaterial()), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   const put = (x, y, z, s) => { const k = `${Math.floor((x + 400) / SQUARE)},${Math.floor((z + 400) / SQUARE)}`, kind = r() * 4 | 0; if (!cells.has(k)) cells.set(k, []); const q = M4.compose(new THREE.Vector3(x, y, z), Q.setFromEuler(E.set((r() - 0.5) * 0.3, r() * 6.3, (r() - 0.5) * 0.3)), new THREE.Vector3(s, s * (0.8 + r() * 0.5), s)).clone(); if (!kit.lite || nth++ % 2) cells.get(k).push([kind, q]); };
   // The feet of the walls.
   for (const loop of plan.edgeLoops()) for (let i = 0; i < loop.length; i++) {

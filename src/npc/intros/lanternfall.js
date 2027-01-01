@@ -91,5 +91,21 @@ export const INTROS = {
       'That’s the run to my brother. If I lose the radio out there in the snow, nobody knows where to look.',
       'Selwyn says there are blank spots like that inside an atom too.'
     ]
+  },
+  'q11-hydrogen': {
+    who: 'lanternfall-fitter', when: 'Yesterday',
+    event: { kind: 'screen', show: 'bands', colors: [0x6a5acd,0x6a5acd,0x6a5acd] },
+    tell: [
+      'That lamp came in a box with no name on it. Three lines, and not one of them is in Selwyn’s book of gases.',
+      'Last winter one I didn’t understand blew out over the landing strip. I want to know what’s in this one first.'
+    ]
+  },
+  'q12-exceptions': {
+    who: 'lanternfall-hand', when: 'Last night',
+    event: { kind: 'vat', from: 0xc98f3a, to: 0xd9ddb0, bubbles: 0.8, solid: 0xf2f0ea },
+    tell: [
+      'There was a yellow liquid in there when I went to bed. I only moved it in by the stove so it wouldn’t freeze.',
+      'The smell got me out of my blankets, and I carried two people outside. If I did that, I need to know how.'
+    ]
   }
 };

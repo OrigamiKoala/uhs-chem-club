@@ -55,5 +55,13 @@ export const INTROS = {
       'It does that by itself now. Some of them jump and some just sit there.',
       'The buyers won’t pay until I can tell them why. That’s fifty families in this canyon.'
     ]
+  },
+  'q9-bands': {
+    who: 'lodestone-hauler', when: 'Last night',
+    event: { kind: 'smash', what: 'solar' },
+    tell: [
+      'That was the panel that charged my truck. The spare’s under heat lamps in the last pocket, and it gives nothing.',
+      'It’s hot under there and the needle doesn’t move. I’ve got water to take up to the rim, and half a battery.'
+    ]
   }
 };

@@ -33,4 +33,5 @@ import './cell.js';
 import './rate.js';
 import './lode.js';
 import './nuke.js';
+import './form.js';
 import './solid-claims.js';

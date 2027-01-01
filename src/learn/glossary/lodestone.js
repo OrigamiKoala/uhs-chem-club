@@ -4,7 +4,7 @@
  * banned stand-in for them.
  */
 
-export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'boss-coil'];
+export const QUESTS = ['q1-dblock', 'q2-charges', 'q3-complex', 'q4-shapes', 'q5-colour', 'q6-spin', 'q9-bands', 'boss-coil'];
 
 export const TERMS = [
   { id: 'subshell', term: '3d subshell', gloss: 'five orbitals of equal energy that fill in the fourth row of the periodic table', quest: 'q1-dblock', stage: 1, re: /\b3d subshell\b/i },
@@ -25,7 +25,14 @@ export const TERMS = [
   { id: 'crystal-field', term: 'crystal field splitting', gloss: 'the energy gap that opens between d orbitals pointing at ligands and those pointing between them', quest: 'q5-colour', stage: 2, re: /\bcrystal field splitting\b/i },
   { id: 'paramagnetic', term: 'paramagnetic', gloss: 'pulled toward a magnet because of unpaired electrons', quest: 'q6-spin', stage: 1, re: /\bparamagnetic\b/i },
   { id: 'pairing-cost', term: 'pairing cost', gloss: 'the extra energy needed to put two repelling electrons into the same orbital', quest: 'q6-spin', stage: 3, re: /\bpairing cost\b/i },
-  { id: 'spin', term: 'high spin and low spin', gloss: 'd electrons spread across both levels (high spin) or paired in the lower level (low spin)', quest: 'q6-spin', stage: 3, re: /\b(high|low) spin\b/i }
+  { id: 'spin', term: 'high spin and low spin', gloss: 'd electrons spread across both levels (high spin) or paired in the lower level (low spin)', quest: 'q6-spin', stage: 3, re: /\b(high|low) spin\b/i },
+  { id: 'band', term: 'band', gloss: 'the levels of a crystal\'s many atoms, so close together that they act as one wide level', quest: 'q9-bands', stage: 1, re: /\bbands?\b/i },
+  { id: 'band-gap', term: 'band gap', gloss: 'the stretch of energy between a full band and the empty one above it', quest: 'q9-bands', stage: 2, re: /\b(band )?gaps?\b/i },
+  { id: 'semiconductor', term: 'semiconductor', gloss: 'a solid with a band gap narrow enough for heat or light to lift electrons across', quest: 'q9-bands', stage: 2, re: /\bsemiconductors?\b/i },
+  { id: 'insulator', term: 'insulator', gloss: 'a solid whose band gap is too wide for heat to lift electrons across', quest: 'q9-bands', stage: 2, re: /\binsulators?\b/i },
+  { id: 'doping', term: 'doping', gloss: 'replacing a few atoms of a semiconductor to give it spare electrons (n-type) or holes (p-type)', quest: 'q9-bands', stage: 4, re: /\bdop(ed?|ing|ant)\b|\b[np]-type\b/i },
+  { id: 'hole', term: 'hole', gloss: 'a place in a full band where an electron is missing; a neighbor can move in, so a hole carries charge', quest: 'q9-bands', stage: 4, re: /\bholes?\b/i },
+  { id: 'electronvolt', term: 'electronvolt, eV', gloss: 'the energy an electron gains across one volt: $1.602 \\times 10^{-19}$ J', quest: 'q9-bands', stage: 5, re: /\belectronvolts?\b|\beV\b/i }
 ];
 
 export const BANNED = [

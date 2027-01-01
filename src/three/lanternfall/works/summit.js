@@ -88,7 +88,7 @@ function hood(A, at, yaw, seed) {
 
 /** Where each cave's door stands in the open: the middle of its sill and the way it looks. */
 function doors(w) {
-  return ROOMS.filter(r => ['room-1', 'room-2', 'room-3', 'room-5', 'room-7', 'room-9'].includes(r.id)).map((r, i) => {
+  return ROOMS.filter(r => ['room-1', 'room-2', 'room-3', 'room-5', 'room-7', 'room-9', 'room-11', 'room-12'].includes(r.id)).map((r, i) => {
     const F = frameOf(r), d = F.door, c = (d.lo + d.hi) / 2, [lx, lz, ly] = d.side === 'front' ? [c, F.z1 + d.depth, 0] : d.side === 'left' ? [F.x0 - d.depth, c, -Math.PI / 2] : [F.x1 + d.depth, c, Math.PI / 2], [x, z] = F.toWorld(lx, lz);
     // The headwall leans and is rough: the hood hangs from where its face really is over the door.
     const yaw = F.rot + ly, u = [Math.sin(yaw), Math.cos(yaw)], shell = w.siteMarkers.get(r.questId).shell, face = [];

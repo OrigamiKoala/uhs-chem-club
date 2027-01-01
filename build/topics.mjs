@@ -25,7 +25,7 @@ export const TOPICS = {
       'q1-wave#0', 'q1-wave#4', 'q2-photon#0', 'q2-photon#1', 'q3-lines#0', 'q3-lines#3',
       'q4-cloud#4', 'q4-cloud#3', 'q5-numbers#0', 'q6-filling#5', 'q6-filling#1', 'q7-pes#0',
       'q7-pes#b2', 'q8-trends#b1', 'q8-trends#5', 'q9-absorb#4', 'q9-absorb#2', 'q10-wavefunctions#b2',
-      'q10-wavefunctions#b1'
+      'q10-wavefunctions#b1', 'q11-hydrogen#b1', 'q12-exceptions#b1'
     ]
   },
   unit03: {
@@ -35,7 +35,7 @@ export const TOPICS = {
     questions: [
       'q1-joins#b1', 'q1-joins#3', 'q2-lattice#3', 'q2-lattice#2', 'q3-distance#0', 'q3-distance#b1',
       'q4-dots#b2', 'q4-dots#3', 'q5-resonance#0', 'q5-resonance#1', 'q6-shape#b2', 'q6-shape#b1',
-      'q7-polarity#b2', 'q7-polarity#0', 'q8-hybrid#5', 'q8-hybrid#4', 'q9-orbitals#b2', 'q9-orbitals#1'
+      'q7-polarity#b2', 'q7-polarity#0', 'q8-hybrid#5', 'q8-hybrid#4', 'q9-orbitals#b2', 'q9-orbitals#1', 'q10-angles#b1', 'q11-deficient#b2', 'q12-unlike#b2', 'q13-cells#b1', 'q14-ionic#b2'
     ]
   },
   unit04: {
@@ -122,7 +122,7 @@ export const TOPICS = {
     description: "The d-block, oxidation states, complex ions, isomers, color and magnetism: definitions and practice problems with explained answers.",
     questions: [
       'q1-dblock#b1', 'q1-dblock#b2', 'q2-charges#b1', 'q3-complex#b1', 'q4-shapes#b2', 'q4-shapes#b1',
-      'q5-colour#b1', 'q5-colour#b2', 'q6-spin#b1', 'q6-spin#b2'
+      'q5-colour#b1', 'q5-colour#b2', 'q6-spin#b1', 'q6-spin#b2', 'q9-bands#b1'
     ]
   },
   unit13: {

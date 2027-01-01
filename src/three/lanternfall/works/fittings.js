@@ -15,7 +15,7 @@ class Fitting extends Works {
   pour(b) { for (const { key, list } of this.buckets.values()) for (const g of list) b.add(key, g); return this; }
 }
 /** Fit out a host `h` with what `fn(A)` builds. */
-function fit(w, h, fn) { const A = new Fitting(w, `fit-${h.rm.id}`); fn(A); A.pour(h.b); }
+export function fit(w, h, fn) { const A = new Fitting(w, `fit-${h.rm.id}`); fn(A); A.pour(h.b); }
 const block = (h, lx, lz, hw, hd) => h.colliders.push(hd === undefined ? { lx, lz, r: hw } : { lx, lz, hw, hd });
 /** Icicles from a cave's roof, clear of the bench and the ways to it. */
 function drips(A, F, n, seed, key = 'carved') {
@@ -252,7 +252,7 @@ export const FIT = {
   }
 };
 /** Where each room's piece has its own lamp: x, height, z, and what it hangs from. */
-const LAMPS = { 'room-2': [4.2, 3.2, 6.6], 'room-3': [-1.6, 3.3, 8.0], 'room-5': [3.0, 2.9, 7.2], 'room-6': [-3.0, 3.2, 6.4], 'room-7': [3.0, 3.5, 6.9], 'room-8': [-3.6, 3.2, 7.4], 'room-9': [0.6, 3.6, 6.9] };
+const LAMPS = { 'room-2': [4.2, 3.2, 6.6], 'room-3': [-1.6, 3.3, 8.0], 'room-5': [3.0, 2.9, 7.2], 'room-6': [-3.0, 3.2, 6.4], 'room-7': [3.0, 3.5, 6.9], 'room-8': [-3.6, 3.2, 7.4], 'room-9': [0.6, 3.6, 6.9], 'room-11': [5.0, 3.0, 2.6], 'room-12': [5.0, 3.0, 2.6] };
 export function fitRoom(w, h) {
   const f = FIT[h.rm.id]; if (f) fit(w, h, A => f(A, h));
   const l = LAMPS[h.rm.id]; if (l) h.k.pendant(h.g, l[0], l[1], l[2], h.F.T, { intensity: 11, distance: 12 });

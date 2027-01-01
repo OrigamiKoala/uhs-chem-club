@@ -502,7 +502,7 @@ export function columnRaft(rb, {
  *   lipAt(x, z)  the pavement height at a point (world)
  *   floorY       the quarry floor
  */
-export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = null, lipAt, seed = 1, pitch = 0.9, t4 = true, depth = 1.6, proud = null, spall = true }) {
+export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = null, lipAt, seed = 1, pitch = 0.9, t4 = true, depth = 1.6, proud = null, spall = true, hollow = null }) {
   const rand = rng(seed);
   const run = Math.hypot(bx - ax, bz - az);
   const ux = (bx - ax) / run, uz = (bz - az) / run;
@@ -513,7 +513,7 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
   const faceAt = u => -(proud?.base ?? 0.25) - (proud?.spread ?? 0.45) * (0.5 + noise2(u * 0.35 + seed * 0.1, 3.3));
   const cells = columnCells({
     minX: -0.6, maxX: run + 0.6, minZ: -1.2, maxZ: depth, pitch, seed: seed ^ 0x3c3c,
-    keep: (u, v) => v > faceAt(u)
+    keep: (u, v) => v > faceAt(u) - (hollow ? pitch : 0)
   });
   // `keep` tests a column's CENTRE, and a column is a metre across: a face that stands "0.3 m proud" was
   // standing 0.8 m proud at the cell's corners. With `proud` given, each cell is cut off at the face, so
@@ -528,8 +528,18 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
     let cell = cell0;
     if (flat) {
       const poly = clipHalf(cell0.poly, 0, -1, -faceAt(cell0.cx));
-      if (poly.length < 3 || polyCentroid(poly).area < pitch * pitch * 0.12) continue;
+      // A sliver, or a column whose middle is out in the room, is left out where there is rock behind it; where another working is, that would be a hole.
+      if (poly.length < 3 || ((polyCentroid(poly).area < pitch * pitch * 0.12 || cell0.cz <= faceAt(cell0.cx)) && !(hollow && cell0.poly.some(([a, b]) => hollow(...toWorld(a, b + 0.3)))))) continue;
       cell = { ...cell0, poly };
+    }
+    // `hollow(x, z)`: another working lies there. Rock backed by one stops at the wall's own plane, and at its ends, or it would stand in that room.
+    const opens = poly => poly.some(([a, b]) => hollow(...toWorld(a, b)));
+    if (hollow && (opens(cell.poly) || hollow(...toWorld(cell.cx, cell.cz)))) {
+      let poly = clipHalf(cell.poly, 0, 1, 0);
+      if (poly.length > 2 && opens(poly)) poly = clipHalf(poly, 1, 0, run);
+      if (poly.length > 2 && opens(poly)) poly = clipHalf(poly, -1, 0, 0);
+      if (poly.length < 3 || polyCentroid(poly).area < 1e-4) continue;
+      cell = { ...cell, poly };
     }
     const [wx, wz] = toWorld(cell.cx, cell.cz);
     const lip = lipAt(wx, wz);
@@ -568,8 +578,23 @@ export function columnWall(rb, { ax, az, bx, bz, dirX, dirZ, floorY, floorAt = n
     });
     count++;
   }
+  // Behind the columns of a wall with `hollow`, a flat slab of the same rock: a joint seen end-on shows that, never the sky, since the hill over the
+  // level is drawn from outside only. It stops where another working is.
+  if (hollow) {
+    const b0 = depth - 0.35, b1 = depth - 0.2, free = u => [0, b0 / 2, b1].every(v => !hollow(...toWorld(u, v)));
+    for (let u = -b1, from = null; u <= run + b1 + 0.11; u += 0.1) {
+      const on = u <= run + b1 && free(u);
+      if (on && from === null) from = u;
+      if (on || from === null) continue;
+      const poly = [[from, b0], [u - 0.1, b0], [u - 0.1, b1], [from, b1]], [x, z] = toWorld((from + u) / 2, b0), fy = floorAt ? floorAt(x, z) : floorY;
+      prism(rb, signed(poly) * signed(cells[0].poly) < 0 ? poly.reverse() : poly, fy - 0.4, lipAt(x, z) + 0.32, map, { gap: 0, chamfer: 0, joints: [], crown: 0, tone: 0.8, uvScale: 0.5 }); from = null;
+    }
+  }
   return count;
 }
+
+/** Twice a polygon's area, its sign the way round it goes. */
+const signed = poly => poly.reduce((s, p, i) => { const q = poly[(i + 1) % poly.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
 
 /**
  * A slab of column tops sawn level: a terrace or a plinth quarried out of the

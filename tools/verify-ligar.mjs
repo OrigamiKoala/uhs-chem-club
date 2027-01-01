@@ -957,7 +957,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
  */
 
 // While the ring's edge crosses a square both its copies are drawn, and count here (ring.js).
-const VIEW_BUDGET = { draws: 460, tris: 1000000, casters: 130 };
+// The third hill and its columns are some 60k triangles of every long view across the quarry.
+const VIEW_BUDGET = { draws: 460, tris: 1100000, casters: 130 };
 console.log('\nThe world as it is drawn\n');
 {
   const THREE = await import('three');

@@ -213,6 +213,22 @@
         ],
         "floor": -13,
         "roof": 5.2
+      },
+      {
+        "id": "lamp-pocket",
+        "site": "site-7",
+        "rect": {
+          "minX": 19,
+          "maxX": 32.5,
+          "minZ": -35,
+          "maxZ": -23
+        },
+        "face": [
+          -1,
+          0
+        ],
+        "floor": -14.5,
+        "roof": 5.2
       }
     ]
   },
@@ -378,6 +394,25 @@
       "structure": "magnetite-pocket",
       "built": true,
       "alcove": "magnetite-pocket"
+    },
+    {
+      "id": "site-7",
+      "questId": "q9-bands",
+      "stage": 7,
+      "pos": [
+        28,
+        -14.5,
+        -29
+      ],
+      "approachPos": [
+        23.4,
+        -12.9,
+        -29
+      ],
+      "label": "Bench 7 - Bands and Semiconductors",
+      "structure": "lamp-pocket",
+      "built": true,
+      "alcove": "lamp-pocket"
     }
   ],
   "spawn": {
@@ -465,6 +500,18 @@
           -11.8,
           -40.5
         ]
+      },
+      "site-7": {
+        "pos": [
+          23.4,
+          -12.9,
+          -29
+        ],
+        "lookAt": [
+          28,
+          -13.3,
+          -29
+        ]
       }
     }
   },
@@ -475,7 +522,8 @@
       "site-3",
       "site-4",
       "site-5",
-      "site-6"
+      "site-6",
+      "site-7"
     ]
   }
 }

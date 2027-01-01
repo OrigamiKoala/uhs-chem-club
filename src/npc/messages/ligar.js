@@ -147,6 +147,86 @@ export const MESSAGES = [
     signoff: 'Nkem'
   },
   {
+    id: 'unit03/q10-angles',
+    questKey: 'unit03/q10-angles',
+    worldId: 'unit03',
+    worldName: 'Ligar',
+    questTitle: 'Odd Molecular Shapes',
+    fromId: 'ligar-carter',
+    fromName: 'Gus Tamm',
+    fromRole: 'Ore carter',
+    subject: 'I got the right drum this time',
+    body: [
+      'So it’s ions, and that’s why it wouldn’t melt like the label said. They’ve put it in the right shed now.',
+      'My hands are fine. I got a shift with my name on it, and I didn’t spill a thing.'
+    ],
+    signoff: 'Gus Tamm'
+  },
+  {
+    id: 'unit03/q11-deficient',
+    questKey: 'unit03/q11-deficient',
+    worldId: 'unit03',
+    worldName: 'Ligar',
+    questTitle: 'Three-Center Bonds',
+    fromId: 'ligar-guard',
+    fromName: 'Ivo Strand',
+    fromRole: 'Gate guard',
+    subject: 'The floor’s clean',
+    body: [
+      'They fixed both lines, and there was nothing to sweep up this morning. You said the two gases were making it out of each other.',
+      'I moved my chair anyway. Petra says I’m getting old, and I said that’s the idea.'
+    ],
+    signoff: 'Ivo Strand'
+  },
+  {
+    id: 'unit03/q12-unlike',
+    questKey: 'unit03/q12-unlike',
+    worldId: 'unit03',
+    worldName: 'Ligar',
+    questTitle: 'Unlike-Atom Orbitals',
+    fromId: 'ligar-chief',
+    fromName: 'Hollis Brandt',
+    fromRole: 'Rescue chief',
+    subject: 'New filters on every line',
+    body: [
+      'It was carbon monoxide. We’ve put a different filter on, and there’s an alarm on every line now.',
+      'I told the families myself that the air’s good. I don’t say that unless I’ve checked it.'
+    ],
+    signoff: 'Hollis Brandt'
+  },
+  {
+    id: 'unit03/q13-cells',
+    questKey: 'unit03/q13-cells',
+    worldId: 'unit03',
+    worldName: 'Ligar',
+    questTitle: 'Metal Unit Cells',
+    fromId: 'ligar-miner',
+    fromName: 'Petra Vos',
+    fromRole: 'Shift miner',
+    subject: 'The pins are in',
+    body: [
+      'We cut them from the right bar, and the roof hasn’t moved since. I knocked on every pin with a hammer.',
+      'My crew asked how you could tell, when they all look the same. I said you counted the atoms.'
+    ],
+    signoff: 'Petra Vos'
+  },
+  {
+    id: 'unit03/q14-ionic',
+    questKey: 'unit03/q14-ionic',
+    worldId: 'unit03',
+    worldName: 'Ligar',
+    questTitle: 'Ionic Crystals',
+    fromId: 'ligar-surveyor',
+    fromName: 'Anselm Ruiz',
+    fromRole: 'Surveyor',
+    subject: 'I’m going to make another one',
+    body: [
+      'One magnesium, one carbon and three nickels. I wrote it in the back of my field book, next to my daughter’s phone number.',
+      'If I can get it cold enough, I’ll make it float again. I’ve put the magnet where nobody can trip on it.'
+    ],
+    signoff: 'Anselm Ruiz'
+  },
+  {
     id: 'unit03/boss-warden',
     questKey: 'unit03/boss-warden',
     worldId: 'unit03',

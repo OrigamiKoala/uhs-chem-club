@@ -4,6 +4,8 @@ export const STYLE = 'A mine rescue: people are still behind the rock, and every
 
 export const SYMPTOM = {
   lamps: null,
+  // The assay level: nothing in its drift or before its portal, where it would shut off the rooms, and nothing large in the rooms themselves.
+  keepOut: [[-55, 76.5, -3, 83.5], [-63, 62, -12, 98, 1.7]],
   props: [
     { kind: 'rubble', opts: { cut: true }, effects: [{ kind: 'plume', at: 'crack', color: 0xc8c4b8, rise: 0.4, opacity: 0.2, spread: 0.3 }] },
     { kind: 'rubble', effects: [{ kind: 'plume', at: 'crack', color: 0xb8b4aa, rise: 0.4, opacity: 0.16, spread: 0.3 }] }
@@ -85,6 +87,46 @@ export const INTROS = {
     tell: [
       'That’s them. Petra knocks on the hour, and they knock back.',
       'It’s getting weaker. I’m pushing air down that pipe, and I can’t swear to you there’s oxygen in it.'
+    ]
+  },
+  'q10-angles': {
+    who: 'ligar-carter', when: 'This morning',
+    event: { kind: 'spill', from: 'drum', n: 2, color: 0xd9d2a0, tint: 0xe6e1c4, r: 2.6 },
+    tell: [
+      'They told me that powder melts easy. It sat by the boiler and never melted, and then it ate through the lid.',
+      'I haul whatever they hand me. My boy’s down there, and I can’t be off sick because somebody wrote the wrong thing on a drum.'
+    ]
+  },
+  'q11-deficient': {
+    who: 'ligar-guard', when: 'Two nights ago',
+    event: { kind: 'crust', color: 0xeeece4 },
+    tell: [
+      'There’s a leaky gas line on each side of my post. Every morning that white stuff’s on the floor between them.',
+      'I can’t see anything in the air. I sit there eight hours, so I’d like to know what I’m breathing.'
+    ]
+  },
+  'q12-unlike': {
+    who: 'ligar-chief', when: 'Last night',
+    event: { kind: 'scale', from: 0.7, to: 0.3 },
+    tell: [
+      'That’s our air filter. It’s got nickel in it, and it came out lighter than it went in.',
+      'Something in that air’s carrying metal off, and I’ve got people breathing what comes out the other end.'
+    ]
+  },
+  'q13-cells': {
+    who: 'ligar-miner', when: 'Just before the shift',
+    event: { kind: 'stack', what: 'ingots', color: 0x8b8378 },
+    tell: [
+      'Every one of those had a tag on it. Now they’re all just gray bars on the floor.',
+      'We cut roof pins from two of them, and the third one bends. I’m not hanging a roof over my crew on a guess.'
+    ]
+  },
+  'q14-ionic': {
+    who: 'ligar-surveyor', when: 'An hour ago',
+    event: { kind: 'smash', what: 'lens', glow: 0x9fb4c4 },
+    tell: [
+      'It hung in the air over a magnet, as long as we kept it cold. Then the cold ran out.',
+      'There’s a page that came with it, and the formula’s torn off. I can map a mountain, but I can’t read that.'
     ]
   }
 };

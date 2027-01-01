@@ -11,6 +11,7 @@
 
 import { LIGAR_MECHANISMS } from './story-scenes-ligar-mech.js';
 import { C as KIT, disc, line, legacyText as text, ground } from './story-kit.js';
+import { LIGAR_STRUCTURE_SCENES } from './story-scenes-structure.js';
 const C = KIT;
 
 
@@ -192,5 +193,7 @@ function linerHeat(ctx, w, h, t, clock = 0) {
 export const LIGAR_SCENES = {
   'liner-heat': linerHeat,
   // The mechanism pictures (electrons moving, atoms on the well, shapes turning) are in their own file.
-  ...LIGAR_MECHANISMS
+  ...LIGAR_MECHANISMS,
+  // The optional benches past AP.
+  ...LIGAR_STRUCTURE_SCENES
 };

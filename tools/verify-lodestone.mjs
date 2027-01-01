@@ -8,7 +8,7 @@
  *
  *  - NO TWO THINGS OCCUPY THE SAME SPACE: the real `LodestoneWorld` is built in Node and every pair of bodies measured
  *    (tolerance 0.06 m); nothing is buried under the floor it stands on; the landmarks' footprints are disjoint.
- *  - All six benches have a host, every site names a quest the chart declares, says truly whether it is built, and its
+ *  - All seven benches have a host, every site names a quest the chart declares, says truly whether it is built, and its
  *    label is a signpost (`Bench N - <what it teaches>`, six words at most).
  *  - Every site FACES ITS APPROACH, stands on a level floor with its lane, and its bench deploys onto a real plate under
  *    a lamp.
@@ -24,7 +24,7 @@
  * props inside the canyon's straight walls, a lamp lane down one road). These hold the numbers the site spec declares,
  * through `tools/lib/world-shape-checks.mjs`:
  *
- *  - bench ground spans at least 10 m on at least five levels; all six benches are housed, each R5 or better; each
+ *  - bench ground spans at least 10 m on at least five levels; all seven benches are housed, each R5 or better; each
  *    alcove is at least 11.2 x 11 m with 4.4 m over its floor, no two alike;
  *  - no bench stands on another world's bench coordinates; the benches are not on one circle and not in two columns;
  *  - NO PLATE CAN BE SEEN FROM THE SPAWN; the walls are shallow at the head and over 25 m deep at the pothole;
@@ -107,7 +107,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit12-transition-metals
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
 {
   const benches = chartQuests.filter(q => !q.id.startsWith('boss'));
-  check(benches.length === 6, `unit12 charts ${benches.length} benches`, `the unit12 chart lists ${benches.length} benches, not six`);
+  check(benches.length === 7, `unit12 charts ${benches.length} benches`, `the unit12 chart lists ${benches.length} benches, not seven`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = benches.filter(q => !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host in the canyon', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
@@ -129,7 +129,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   }
   check(off.length === 0, 'every site label names its bench by what it teaches, in six words or fewer', off.join('\n         '));
   const stages = world.sites.map(s => s.stage);
-  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 6 down the canyon', 'site stage numbers are out of order');
+  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 7 down the canyon', 'site stage numbers are out of order');
   const badA = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
   check(badA.length === 0, 'every site has a usable approach mark', `approach marks out of range: ${badA.map(s => s.id).join(', ')}`);
   // Bench order is canyon order: each bench is further down the canyon than the last.
@@ -474,7 +474,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
       check(bad.length === 0, 'the guide\'s way to every bench stays on the walk, goes in by the alcove\'s mouth, and no metre of it is more than 12 m from a lamp', bad.join('\n         '));
     }
 
-    /* THE COST, as `tools/perf-worlds.mjs` counts it. */
+    /* THE COST, as `tools/perf-worlds.mjs` counts it: everything in the world at once. 700 draws held six alcoves; the seventh has forty more. */
     {
       // With the scanned pieces off the disk: the checks above stand a box in for each, and once a million triangles of quiver tree went uncounted.
       await (await import('../src/three/lodestone/pictures.js')).piecesFromDisk();
@@ -488,7 +488,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
         const g = o.geometry;
         if (g) tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
       });
-      check(draws <= 700 && tris <= 1650000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 700 and 1650k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
+      check(draws <= 740 && tris <= 1650000, `the world costs ${draws} draws and ${Math.round(tris / 1000)}k triangles (the budget is 740 and 1650k)`, `over budget: ${draws} draws, ${Math.round(tris / 1000)}k triangles`);
       again.dispose();
     }
     built.dispose();

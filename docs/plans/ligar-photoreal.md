@@ -9,7 +9,7 @@ ledges, black gravel and standing water underfoot, mist in the low ground, and a
 sawn into blocks, a plant that crushes what is left, a mine in each hill. What no other world has: rock that grew in columns, seen at every size from a
 paving stone to an arch you walk under.
 
-Held as they were: the walk, the nine benches, the three arches' places, the two hills, the pit, the deck, the arena, the landing pad.
+Held as they were: the walk, the nine benches (five more came later, in the assay level under hill C: `ligar/lab-rooms.js`), the three arches' places, the two hills, the pit, the deck, the arena, the landing pad.
 
 ## Progress
 

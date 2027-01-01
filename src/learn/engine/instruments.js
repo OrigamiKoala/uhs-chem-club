@@ -24,9 +24,9 @@ const BUILT_BENCHES = new Set([
   // Unit 1 — Tallow
   'q1-grain', 'q2-core', 'q3-catalogue', 'q4-ledger', 'q5-assay', 'q6-weigh', 'boss-hopper',
   // Unit 2 — Lanternfall
-  'q1-wave', 'q2-photon', 'q3-lines', 'q4-cloud', 'q5-numbers', 'q6-filling', 'q7-pes', 'q8-trends', 'q9-absorb', 'boss-eater',
+  'q1-wave', 'q2-photon', 'q3-lines', 'q4-cloud', 'q5-numbers', 'q6-filling', 'q7-pes', 'q8-trends', 'q9-absorb', 'q11-hydrogen', 'q12-exceptions', 'boss-eater',
   // Unit 3 — Ligar
-  'q1-joins', 'q2-lattice', 'q3-distance', 'q4-dots', 'q5-resonance', 'q6-shape', 'q7-polarity', 'q8-hybrid', 'q9-orbitals', 'boss-warden',
+  'q1-joins', 'q2-lattice', 'q3-distance', 'q4-dots', 'q5-resonance', 'q6-shape', 'q7-polarity', 'q8-hybrid', 'q9-orbitals', 'q10-angles', 'q11-deficient', 'q12-unlike', 'q13-cells', 'q14-ionic', 'boss-warden',
   // Unit 4 — Bellows
   'q1-knocks', 'q2-laws', 'q3-ideal', 'q4-mixtures', 'q5-speed', 'q6-real', 'boss-compressor',
   // Unit 5 — Ember Reach

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * verify-lanternfall.mjs — Integrity and world-shape check of Lanternfall, Learn world 02: the glacier, the lake loop
- * and the ten rooms.
+ * and the twelve rooms.
  *
  * Holds the rebuilt site (`docs/plans/lanternfall-world.md`, "Site rebuild (2026-11-18)") to every safety rule the
  * old script held (archived in `archive/2026-11-18/site-lanternfall/tools/`) and to `docs/plans/world-distinction-plan.md`
@@ -75,7 +75,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
   const questIds = chartQuests.map(q => q.id);
   const live = new Set([...chart.matchAll(/id:\s*'(q\d+-[a-z]+)'[\s\S]*?status:\s*'(\w+)'/g)]
     .map(m => [m[1], m[2]]).filter(([, st]) => st === 'live').map(([id]) => id));
-  check(questIds.length === 10, `unit02 charts ${questIds.length} quests`, `the unit02 chart lists ${questIds.length} quests, not ten`);
+  check(questIds.length === 12, `unit02 charts ${questIds.length} quests`, `the unit02 chart lists ${questIds.length} quests, not twelve`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = questIds.filter(q => live.has(q) && !siteQuests.includes(q));
   check(missing.length === 0, 'every built unit02 quest has a site on the ground', `quests with no site: ${missing.join(', ')}`);

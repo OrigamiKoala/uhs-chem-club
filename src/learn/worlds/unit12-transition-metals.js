@@ -21,6 +21,7 @@ export const UNIT_12 = {
     { id: 'q4-shapes', title: 'Shapes and Isomers', line: 'Two compounds share one formula but behave differently.', arena: 'bench', stageCount: 6, status: 'live', module: () => import('../quests/unit12/q4-shapes.js') },
     { id: 'q5-colour', title: 'Color From Split Orbitals', line: 'Color is the only label left on the samples.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit12/q5-colour.js') },
     { id: 'q6-spin', title: 'Magnetism', line: 'The Coil attracts some samples and ignores others.', arena: 'bench', stageCount: 7, status: 'live', module: () => import('../quests/unit12/q6-spin.js') },
+    { id: 'q9-bands', title: 'Bands and Semiconductors', line: 'A solar panel gives nothing under the heat lamps; find which light it can use.', arena: 'bench', stageCount: 7, status: 'live', optional: true, beyondAp: true, module: () => import('../quests/unit12/q9-bands.js') },
     { id: 'boss-coil', title: 'The Coil', line: 'Shut down the Fifth\'s sorting magnet.', arena: 'boss', stageCount: 5, status: 'live', module: () => import('../quests/unit12/boss-coil.js') }
   ]
 };

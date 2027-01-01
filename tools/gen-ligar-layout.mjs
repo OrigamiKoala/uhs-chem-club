@@ -95,7 +95,9 @@ const HILLS = [
   // Hill A: the main workings, east of the yard. Two portals look west at the plant.
   { id: 'hill-a', rect: { minX: 60.5, maxX: 105, minZ: -31, maxZ: 12 }, H: 16, corner: 7 },
   // Hill B: the decline, south-west of the yard, one portal looking east.
-  { id: 'hill-b', rect: { minX: -92, maxX: -60.5, minZ: 12, maxZ: 59 }, H: 15, corner: 7 }
+  { id: 'hill-b', rect: { minX: -92, maxX: -60.5, minZ: 12, maxZ: 59 }, H: 15, corner: 7 },
+  // Hill C: the assay level, south-west of the landing pad. One portal looks east at the pad; five laboratories off one drift.
+  { id: 'hill-c', rect: { minX: -63.4, maxX: -18.5, minZ: 62.9, maxZ: 97.1 }, H: 16, corner: 7 }
 ];
 
 /* ------------------------------------------------------------------- the sites */
@@ -107,6 +109,10 @@ const B_R7 = round(FLOOR_B - FALL * 12);               // the decline falls 1.2 
 const B_R9 = round(B_R7 - FALL * 12);                  // and another 1.2 m to the hoist chamber
 
 const ground = (x, z) => round(plain(x, z));
+
+/** Hill C's drift runs west from its portal along `z`; two laboratories open off each side and one closes its end. */
+const LEVEL_C = { z: 80, portal: -20, foot: -13.5, near: -28.6, far: -42.4, end: -50.4, floor: 0 };
+LEVEL_C.floor = ground(LEVEL_C.foot, LEVEL_C.z);
 
 const SITE_DEFS = [
   { id: 'site-1', questId: 'q1-joins', stage: 1, label: 'Bench 1 - Chemical Bonds', structure: 'slab-yard',
@@ -126,10 +132,21 @@ const SITE_DEFS = [
   { id: 'site-8', questId: 'q8-hybrid', stage: 8, label: 'Bench 8 - Hybridization', structure: 'survey-station',
     pos: [75.4, FLOOR_A, -21.5], f: [0, 1] },
   { id: 'site-9', questId: 'q9-orbitals', stage: 9, label: 'Bench 9 - Molecular Orbitals', structure: 'hoist-chamber',
-    pos: [-76.8, B_R9, 49.5], f: [0, -1] }
+    pos: [-76.8, B_R9, 49.5], f: [0, -1] },
+  // The assay level: the nearest pair face each other across the drift, then the next, then the one at its end.
+  { id: 'site-10', questId: 'q10-angles', stage: 10, label: 'Bench 10 - Odd Molecular Shapes', structure: 'dry-store',
+    pos: [LEVEL_C.near, LEVEL_C.floor, LEVEL_C.z - 10], f: [0, 1] },
+  { id: 'site-11', questId: 'q11-deficient', stage: 11, label: 'Bench 11 - Three-Center Bonds', structure: 'gas-bay',
+    pos: [LEVEL_C.near, LEVEL_C.floor, LEVEL_C.z + 10], f: [0, -1] },
+  { id: 'site-12', questId: 'q12-unlike', stage: 12, label: 'Bench 12 - Unlike-Atom Orbitals', structure: 'filter-room',
+    pos: [LEVEL_C.far, LEVEL_C.floor, LEVEL_C.z - 10], f: [0, 1] },
+  { id: 'site-13', questId: 'q13-cells', stage: 13, label: 'Bench 13 - Metal Unit Cells', structure: 'assay-room',
+    pos: [LEVEL_C.far, LEVEL_C.floor, LEVEL_C.z + 10], f: [0, -1] },
+  { id: 'site-14', questId: 'q14-ionic', stage: 14, label: 'Bench 14 - Ionic Crystals', structure: 'crystal-room',
+    pos: [LEVEL_C.end - 7.9, LEVEL_C.floor, LEVEL_C.z], f: [1, 0] }
 ];
 const def = id => SITE_DEFS.find(d => d.id === id);
-const underground = d => ['site-2', 'site-6', 'site-7', 'site-8', 'site-9'].includes(d.id);
+const underground = d => !['site-1', 'site-3', 'site-4', 'site-5'].includes(d.id);
 
 const sites = SITE_DEFS.map(d => {
   const [px, py, pz] = d.pos;
@@ -213,6 +230,22 @@ const PORTAL_B = -62.0, FOOT_B = -55.5;
   door('dr-b1', 'minX', zc - DRIFT_HALF, zc + DRIFT_HALF, 'ch-r7');
   door('ch-r7', 'maxZ', xc - DRIFT_HALF, xc + DRIFT_HALF, 'dr-b2');
   door('dr-b2', 'maxZ', xc - DRIFT_HALF, xc + DRIFT_HALF, 'ch-r9');
+}
+
+// ---- Hill C. Level at the ground's own height by the landing pad.
+{
+  const C = 'hill-c', { z: zc, portal, foot, end, floor } = LEVEL_C;
+  vol('cut-c1', C, 'cutting', { minX: portal, maxX: foot, minZ: zc - DRIFT_HALF, maxZ: zc + DRIFT_HALF }, flat(floor));
+  vol('dr-c1', C, 'drift', { minX: end, maxX: portal, minZ: zc - DRIFT_HALF, maxZ: zc + DRIFT_HALF }, flat(floor));
+  door('cut-c1', 'maxX', zc - DRIFT_HALF, zc + DRIFT_HALF, null);
+  door('cut-c1', 'minX', zc - DRIFT_HALF, zc + DRIFT_HALF, 'dr-c1');
+  for (const [n, side] of [[10, 'minZ'], [11, 'maxZ'], [12, 'minZ'], [13, 'maxZ']]) {
+    const d = def(`site-${n}`);
+    vol(`ch-r${n}`, C, 'chamber', roomRect(d), flat(floor));
+    door('dr-c1', side, d.pos[0] - DRIFT_HALF, d.pos[0] + DRIFT_HALF, `ch-r${n}`);
+  }
+  vol('ch-r14', C, 'chamber', roomRect(def('site-14')), flat(floor));
+  door('dr-c1', 'minX', zc - DRIFT_HALF, zc + DRIFT_HALF, 'ch-r14');
 }
 for (const v of volumes) {
   v.rect = Object.fromEntries(Object.entries(v.rect).map(([k, n]) => [k, round(n)]));
@@ -464,6 +497,8 @@ for (let i = 0; i < KEEP.length; i++) for (let j = i + 1; j < KEEP.length; j++) 
   // The yard's belts reach out over the pit's lip and run into it: they cross it by design.
   if ((a.name === 'conveyor' && /^(pit|ramp)$/.test(b.name)) || (b.name === 'conveyor' && /^(pit|ramp)$/.test(a.name))) continue;
   if (a.name === 'conveyor' && b.name === 'conveyor') continue;
+  // Two hills stand corner to corner: their rounded edges are measured below.
+  if (/^hill-/.test(a.name) && /^hill-/.test(b.name)) continue;
   if (a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ) bad(`${a.name} and ${b.name} extents overlap`);
 }
 // The deck holds both of its sites' hosts.
@@ -518,6 +553,12 @@ for (const v of volumes) {
     const g = Math.abs(f.y1 - f.y0) / Math.abs(f.to - f.from);
     if (g > 0.105) bad(`${v.id} is graded ${g.toFixed(3)} (more than 6 degrees)`);
   }
+}
+// Two hills' slopes do not run into each other.
+for (const a of HILLS) for (const b of HILLS) {
+  if (a === b) continue;
+  const r = a.rect;
+  for (let x = r.minX; x <= r.maxX; x += 0.5) for (const z of [r.minZ, r.maxZ]) if (MP.hillDistance(a, x, z) < MP.HILL_REACH && MP.hillDistance(b, x, z) < MP.HILL_REACH) bad(`${a.id} runs into ${b.id} at (${x}, ${z})`);
 }
 // The cuttings meet the ground at their foot.
 for (const c of volumes.filter(v => v.kind === 'cutting')) {

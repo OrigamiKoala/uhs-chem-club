@@ -1,5 +1,5 @@
 /**
- * host-plan.js — What each of Lanternfall's ten hosts is.
+ * host-plan.js — What each of Lanternfall's twelve hosts is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:lanternfall` all stand on this table. A host is a
  * room in the ice or the land round the lake (`glacier-plan.js` ROOMS gives its walls, floor and door) together with the
@@ -23,5 +23,7 @@ export const HOST_PLAN = {
   'site-7': { structure: 'nunatak-chamber', kind: 'electron', skin: 'deck', plate: 'BN-07' },
   'site-8': { structure: 'erratic-store', kind: 'electron', skin: 'shelf', plate: 'BN-08' },
   'site-9': { structure: 'hole-cave', kind: 'light', skin: 'shelf', plate: 'BN-09' },
-  'site-10': { structure: 'dome', kind: 'cloud', skin: 'desk', plate: 'BN-10' }
+  'site-10': { structure: 'dome', kind: 'cloud', skin: 'desk', plate: 'BN-10' },
+  'site-11': { structure: 'spectrum-vault', kind: 'light', skin: 'desk', plate: 'BN-11' },
+  'site-12': { structure: 'element-store', kind: 'rack', skin: 'shelf', plate: 'BN-12' }
 };

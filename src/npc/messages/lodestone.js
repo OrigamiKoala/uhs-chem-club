@@ -99,6 +99,22 @@ export const MESSAGES = [
     signoff: 'Teodor Valk'
   },
   {
+    id: 'unit12/q9-bands',
+    questKey: 'unit12/q9-bands',
+    worldId: 'unit12',
+    worldName: 'Lodestone',
+    questTitle: 'Bands and Semiconductors',
+    fromId: 'lodestone-hauler',
+    fromName: 'Yara Solis',
+    fromRole: 'Hauler driver',
+    subject: 'I drove all the way up',
+    body: [
+      'You were right about the lamps. We put the panel outside, and the needle went over before I’d let go of it.',
+      'I got the water up to the rim by noon. Somebody’d baked bread, and they gave me the end piece.'
+    ],
+    signoff: 'Yara Solis'
+  },
+  {
     id: 'unit12/boss-coil',
     questKey: 'unit12/boss-coil',
     worldId: 'unit12',

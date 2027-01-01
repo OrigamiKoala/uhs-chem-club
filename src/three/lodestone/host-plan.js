@@ -1,11 +1,12 @@
 /**
- * lodestone/host-plan.js — What each of Lodestone's six hosts is, which alcove of the canyon it stands in, and where its plate is.
+ * lodestone/host-plan.js — What each of Lodestone's seven hosts is, which alcove of the canyon it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:lodestone` all stand on this one table.
  *
  * A host is the working of ONE ALCOVE (`canyon-plan.js` declares them) and its bench: the core store's racks, the
  * manganese face's drill and ore bins, the seep's basin and leach tank, the drum gallery's drums and props, the chimney's
- * colour samples, the magnetite pocket's switchgear and test magnet. The alcove (floor, rock, roof) is the canyon's
+ * colour samples, the magnetite pocket's switchgear and test magnet,
+ * the lamp pocket's crystal puller and its panel under lamps. The alcove (floor, rock, roof) is the canyon's
  * (`terrain.js`); the host furnishes it and hangs its lamps.
  *
  * `pos` is where the plate stands (world x, z): `PLATE_FROM_BACK` out from the alcove's back wall, across its middle;
@@ -36,7 +37,8 @@ const PLAN = {
   'site-3': { questId: 'q3-complex', label: 'Bench 3 - Complex Ions', title: 'Complex Ions', structure: 'seep', kind: 'vats', skin: 'shelf', plate: 'LDS-03' },
   'site-4': { questId: 'q4-shapes', label: 'Bench 4 - Shapes and Isomers', title: 'Shapes and Isomers', structure: 'drum-gallery', kind: 'gantry', skin: 'desk', plate: 'LDS-04' },
   'site-5': { questId: 'q5-colour', label: 'Bench 5 - Color and Orbitals', title: 'Color From Split Orbitals', structure: 'chimney', kind: 'booth', skin: 'shelf', plate: 'LDS-05' },
-  'site-6': { questId: 'q6-spin', label: 'Bench 6 - Magnetism', title: 'Magnetism', structure: 'magnetite-pocket', kind: 'coil', skin: 'deck', plate: 'LDS-06' }
+  'site-6': { questId: 'q6-spin', label: 'Bench 6 - Magnetism', title: 'Magnetism', structure: 'magnetite-pocket', kind: 'coil', skin: 'deck', plate: 'LDS-06' },
+  'site-7': { questId: 'q9-bands', label: 'Bench 7 - Bands and Semiconductors', title: 'Bands and Semiconductors', structure: 'lamp-pocket', kind: 'booth', skin: 'desk', plate: 'LDS-07' }
 };
 
 /** Where an alcove's plate stands: `PLATE_FROM_BACK` out from its back wall, across its middle. */

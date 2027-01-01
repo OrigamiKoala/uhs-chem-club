@@ -1,6 +1,196 @@
 {
   "world": "unit12",
-  "end": [],
+  "end": [
+    {
+      "id": "q9-bands#e1",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A crystal holds $5.0 \\times 10^{19}$ lithium atoms. How many more electrons could its 2s band hold?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1.0 \\times 10^{20}$"
+        },
+        {
+          "id": "b",
+          "label": "None"
+        },
+        {
+          "id": "c",
+          "label": "$5.0 \\times 10^{19}$"
+        },
+        {
+          "id": "d",
+          "label": "$2.5 \\times 10^{19}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Each atom gives one level, which holds two electrons, and one electron. So the band is half full."
+    },
+    {
+      "id": "q9-bands#e2",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Gallium arsenide has a gap of $1.42$ eV. Which light can drive a solar cell made of it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "800 nm"
+        },
+        {
+          "id": "b",
+          "label": "1000 nm"
+        },
+        {
+          "id": "c",
+          "label": "1200 nm"
+        },
+        {
+          "id": "d",
+          "label": "900 nm"
+        }
+      ],
+      "answer": "a",
+      "explanation": "The longest useful wavelength is $\\frac{1240}{1.42} = 873$ nm. Photons of longer waves carry less than the gap."
+    },
+    {
+      "id": "q9-bands#e3",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A solid conducts a little less well each time it is warmed. What kind of solid is it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "A doped semiconductor, which loses its dopant"
+        },
+        {
+          "id": "b",
+          "label": "A semiconductor, whose holes fill up"
+        },
+        {
+          "id": "c",
+          "label": "An insulator, whose gap widens"
+        },
+        {
+          "id": "d",
+          "label": "A metal, whose moving atoms scatter its electrons more"
+        }
+      ],
+      "answer": "d",
+      "explanation": "A metal has all its free electrons already, so heat only adds scattering. Heat lifts new electrons in a semiconductor, and it conducts far better."
+    },
+    {
+      "id": "q9-bands#e4",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A blue LED gives light of $450$ nm as electrons fall across its gap. How wide is the gap?",
+      "options": [
+        {
+          "id": "a",
+          "label": "1.12 eV"
+        },
+        {
+          "id": "b",
+          "label": "2.76 eV"
+        },
+        {
+          "id": "c",
+          "label": "0.36 eV"
+        },
+        {
+          "id": "d",
+          "label": "5.58 eV"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$\\frac{1240}{450} = 2.76$ eV. The photon carries away just what the electron loses."
+    },
+    {
+      "id": "q9-bands#e5",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Diamond is clear and silicon is dark. Visible photons carry $1.8$ to $3.1$ eV. Which reason fits?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Diamond has no electrons in its lower band"
+        },
+        {
+          "id": "b",
+          "label": "Diamond's gap is narrower than silicon's"
+        },
+        {
+          "id": "c",
+          "label": "Diamond's gap of 5.5 eV is wider than any visible photon can cross"
+        },
+        {
+          "id": "d",
+          "label": "Diamond has free electrons that reflect light"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Visible light passes through diamond because none of it can lift an electron. Silicon's gap is 1.12 eV, so it absorbs all of it."
+    },
+    {
+      "id": "q9-bands#e6",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these metals melts at the highest temperature?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Cr"
+        },
+        {
+          "id": "b",
+          "label": "Zn"
+        },
+        {
+          "id": "c",
+          "label": "K"
+        },
+        {
+          "id": "d",
+          "label": "Ca"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Chromium has six outer electrons, which fill the bonding half of its bands. Potassium and calcium have fewer, and zinc fills the antibonding half as well."
+    },
+    {
+      "id": "q9-bands#e7",
+      "quest": "q9-bands",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Magnesium's 3s band holds two electrons an atom, which fills it. Why does magnesium still conduct?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Its atoms move through the crystal"
+        },
+        {
+          "id": "b",
+          "label": "The empty 3p band overlaps it, so there is no gap"
+        },
+        {
+          "id": "c",
+          "label": "Its 3s band is only half full"
+        },
+        {
+          "id": "d",
+          "label": "Its gap is narrow, as in silicon"
+        }
+      ],
+      "answer": "b",
+      "explanation": "A full band conducts if an empty one begins before it ends. The top electrons then have empty levels right above them."
+    }
+  ],
   "bench": {
     "q1-dblock": {
       "problems": [
@@ -382,6 +572,110 @@
           "explanation": "Magnetic pull grows stronger with more unpaired electrons, so five unpaired electrons produce a stronger pull than two."
         }
       ]
+    },
+    "q9-bands": {
+      "problems": [
+        {
+          "id": "q9-bands#b1",
+          "quest": "q9-bands",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A few germanium atoms in a crystal are replaced by arsenic. What carries the added current?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Holes: arsenic has one fewer than the four bonds need"
+            },
+            {
+              "id": "b",
+              "label": "Nothing: arsenic closes the gap"
+            },
+            {
+              "id": "c",
+              "label": "Arsenic ions moving through the crystal"
+            },
+            {
+              "id": "d",
+              "label": "Electrons: arsenic has one more than the four bonds need"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Arsenic is in group 15. Four of its electrons bond and the one left over is easily freed, which makes the crystal n-type."
+        },
+        {
+          "id": "q9-bands#b2",
+          "quest": "q9-bands",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Cadmium sulfide has a band gap of $2.42$ eV. What is the longest wavelength it absorbs? $\\lambda = \\frac{1240\\ \\text{nm eV}}{E}$.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1110 nm"
+            },
+            {
+              "id": "b",
+              "label": "512 nm"
+            },
+            {
+              "id": "c",
+              "label": "242 nm"
+            },
+            {
+              "id": "d",
+              "label": "3000 nm"
+            }
+          ],
+          "answer": "b",
+          "explanation": "$\\frac{1240}{2.42} = 512$ nm. Longer waves, which are green to red, are not absorbed."
+        }
+      ],
+      "worked": {
+        "id": "q9-bands#w",
+        "quest": "q9-bands",
+        "beyondAp": true,
+        "title": "A green light from a crystal",
+        "setup": "Gallium phosphide has a band gap of $2.26$ eV. What light does an LED of it give, and does the crystal absorb red light of $700$ nm?",
+        "steps": [
+          {
+            "say": "How many joules is the gap?",
+            "kind": "number",
+            "answer": 3.62e-19,
+            "unit": "J",
+            "calc": "2.26*1.602e-19",
+            "hint": "$1\\ \\text{eV} = 1.602 \\times 10^{-19}$ J.",
+            "explain": "$2.26 \\times 1.602 \\times 10^{-19} = 3.62 \\times 10^{-19}$ J."
+          },
+          {
+            "say": "What wavelength does the LED give?",
+            "kind": "number",
+            "answer": 549,
+            "unit": "nm",
+            "calc": "6.626e-34*2.998e8/(2.26*1.602e-19)*1e9",
+            "hint": "Use $\\lambda = \\frac{hc}{E}$.",
+            "explain": "$\\frac{6.626 \\times 10^{-34} \\times 2.998 \\times 10^8}{3.62 \\times 10^{-19}} = 5.49 \\times 10^{-7}$ m, which is green."
+          },
+          {
+            "say": "How many electronvolts has a photon of $700$ nm?",
+            "kind": "number",
+            "answer": 1.77,
+            "unit": "eV",
+            "calc": "6.626e-34*2.998e8/700e-9/1.602e-19",
+            "hint": "Find the energy in joules, then divide by $1.602 \\times 10^{-19}$.",
+            "explain": "$\\frac{2.84 \\times 10^{-19}}{1.602 \\times 10^{-19}} = 1.77$ eV."
+          },
+          {
+            "say": "By how much does that fall short of the gap?",
+            "kind": "number",
+            "answer": 0.49,
+            "unit": "eV",
+            "calc": "2.26-6.626e-34*2.998e8/700e-9/1.602e-19",
+            "hint": "Compare it with the gap.",
+            "explain": "$2.26 - 1.77 = 0.49$ eV, so red light passes through."
+          }
+        ],
+        "finish": "Light with less energy than the gap passes through the crystal, and light with more is absorbed. Gallium phosphide looks orange for that reason."
+      }
     },
     "boss-coil": {
       "problems": [

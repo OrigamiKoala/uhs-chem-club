@@ -22,16 +22,16 @@
     "softDeg": 0.85,
     "sunToSky": 5.44
   },
-  "hash": "1195478:365bb7f:9cf6929c",
-  "groundHash": "50212:3618a997:e69da4f8",
-  "occluderTriangles": 1195478,
-  "coverBoxes": 16,
+  "hash": "1282386:c1095c05:7af1eb93",
+  "groundHash": "50768:8350b0bd:88f23ea8",
+  "occluderTriangles": 1282386,
+  "coverBoxes": 17,
   "mean": {
-    "sun": 0.792,
-    "sky": 0.79,
+    "sun": 0.789,
+    "sky": 0.787,
     "bounce": 0.01
   },
-  "bytes": 761929,
+  "bytes": 444594,
   "command": "node tools/bake-lightmaps.mjs lodestone",
   "probes": {
     "version": 7,
@@ -54,18 +54,18 @@
     "hMin": -15.542,
     "hMax": 21.452,
     "rays": 192,
-    "hash": "1195478:365bb7f:9cf6929c",
+    "hash": "1282386:c1095c05:7af1eb93",
     "probes": {
-      "traced": 151998,
-      "solid": 3243,
-      "cover": 24590,
-      "shutIn": 14650,
-      "shutInRind": 6159,
+      "traced": 150366,
+      "solid": 3351,
+      "cover": 25190,
+      "shutIn": 15574,
+      "shutInRind": 6080,
       "neutral": 0,
-      "facesBeyondSheets": 11019
+      "facesBeyondSheets": 11123
     },
-    "mean": 0.815,
+    "mean": 0.813,
     "min": 0.2,
-    "bytes": 454816
+    "bytes": 464260
   }
 }

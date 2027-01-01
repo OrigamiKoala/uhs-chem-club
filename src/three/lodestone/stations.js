@@ -1,5 +1,5 @@
 /**
- * lodestone/stations.js — The six hosts: what the Fifth left in each alcove of the canyon, and the bench built into it.
+ * lodestone/stations.js — The seven hosts: what the Fifth left in each alcove of the canyon, and the bench built into it.
  *
  * A bench on Lodestone stands in an ALCOVE (`canyon-plan.js`): a hollow the water cut under the outside of a bend, roofed by the hard bed that overhangs it, open
  * to the canyon. The alcove is the canyon's (`terrain.js`). The HOST is what stands in it and its bench, as ONE object: so the overlap rule (which exempts a body's
@@ -29,6 +29,7 @@ import { HOST_PLAN, hostExtent, toWorld } from './host-plan.js';
 import { ALCOVES } from './canyon-plan.js';
 import { Works, moving, PI } from './build.js';
 import { caged } from './plant.js';
+import { furnishLampRoom } from './lamp-room.js';
 
 /* ----------------------------------------------------------------- the bench */
 
@@ -314,11 +315,22 @@ export function buildMagnetitePocket(w) {
   return finish(h, 3.4);
 }
 
+/* ------------------------------------------------------------------------ 7 */
+
+/** The lamp pocket: the crystal puller, the slicing table, the panel under its heat lamps (`lamp-room.js`). */
+export function buildLampPocket(w) {
+  const h = start(w, 'site-7', 'lamp-pocket');
+  furnishLampRoom(w, h);
+  h.hang(h.room.x0 + 2.1, 3.9, 3.4); h.hang(h.room.x1 - 2.0, 2.6, 3.4);
+  return finish(h, 3.5);
+}
+
 export const HOST_BUILDERS = {
   'site-1': buildCoreStore,
   'site-2': buildManganeseFace,
   'site-3': buildSeep,
   'site-4': buildDrumGallery,
   'site-5': buildChimney,
-  'site-6': buildMagnetitePocket
+  'site-6': buildMagnetitePocket,
+  'site-7': buildLampPocket
 };

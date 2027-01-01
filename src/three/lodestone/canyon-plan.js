@@ -7,7 +7,7 @@
  *
  * THE PLACE (`docs/plans/lodestone-world.md` section 7). A slot canyon cut down through a tableland of banded iron. It
  * leaves a scoured hollow at its head (the pad's ground), runs as straight joint-controlled runs between sharp bends, and
- * ends in a round pothole. At the outside of six bends the water undercut the wall under a hard band: those ALCOVES are
+ * ends in a round pothole. At the outside of seven bends the water undercut the wall under a hard band: those ALCOVES are
  * the benches' rooms, open on the canyon side, roofed by the overhanging band.
  *
  * THE WALK is a union of shapes, each with a floor:
@@ -55,7 +55,7 @@ export const LINE = [
   { id: 'Q2', x: -8, z: -2, y: -10.5, a: 5.5, b: 5.5, hw: 5 },
   { id: 'P5', x: -34, z: -2, y: -11.5, a: 6, b: 8.6, hw: 5 },
   { id: 'P6', x: -34, z: -28, y: -13.0, a: 6, b: 9, hw: 5 },
-  { id: 'P7', x: 14, z: -28, y: -14.5, a: 6, b: 6, hw: 5 },
+  { id: 'P7', x: 14, z: -28, y: -14.5, a: 6, b: 8.5, hw: 5 },
   { id: 'P8', x: 14, z: -50, y: -15.5, a: 4, b: 40, hw: 5 }
 ];
 
@@ -74,7 +74,8 @@ export const ALCOVES = [
   { id: 'seep', site: 'site-3', rect: rect(41, 54, 32.6, 45), face: [-1, 0], roof: 5.5, sky: 0.12, skin: 'seep' },
   { id: 'drum-gallery', site: 'site-4', rect: rect(23, 41, -4.6, 7), face: [0, 1], roof: 4.6, sky: 0.1, skin: 'gallery' },
   { id: 'chimney', site: 'site-5', rect: rect(-51, -39, -9, 3), face: [1, 0], roof: 8.5, chimney: [1.2, 3.0], sky: 0.24, skin: 'stain' },
-  { id: 'magnetite-pocket', site: 'site-6', rect: rect(-39, -26, -45, -33), face: [0, 1], roof: 5.2, sky: 0.12, skin: 'magnetite' }
+  { id: 'magnetite-pocket', site: 'site-6', rect: rect(-39, -26, -45, -33), face: [0, 1], roof: 5.2, sky: 0.12, skin: 'magnetite' },
+  { id: 'lamp-pocket', site: 'site-7', rect: rect(19, 32.5, -35, -23), face: [-1, 0], roof: 5.2, sky: 0.12, skin: 'plain' }
 ];
 
 /** How far in from an alcove's back wall its plate stands. */

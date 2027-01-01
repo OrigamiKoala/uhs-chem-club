@@ -70,6 +70,17 @@
       },
       "H": 15,
       "corner": 7
+    },
+    {
+      "id": "hill-c",
+      "rect": {
+        "minX": -63.4,
+        "maxX": -18.5,
+        "minZ": 62.9,
+        "maxZ": 97.1
+      },
+      "H": 16,
+      "corner": 7
     }
   ],
   "mine": {
@@ -472,6 +483,196 @@
             "to": "dr-b2"
           }
         ]
+      },
+      {
+        "id": "cut-c1",
+        "hill": "hill-c",
+        "kind": "cutting",
+        "rect": {
+          "minX": -20,
+          "maxX": -13.5,
+          "minZ": 77.9,
+          "maxZ": 82.1
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "maxX",
+            "lo": 77.9,
+            "hi": 82.1,
+            "to": null
+          },
+          {
+            "side": "minX",
+            "lo": 77.9,
+            "hi": 82.1,
+            "to": "dr-c1"
+          }
+        ]
+      },
+      {
+        "id": "dr-c1",
+        "hill": "hill-c",
+        "kind": "drift",
+        "rect": {
+          "minX": -50.4,
+          "maxX": -20,
+          "minZ": 77.9,
+          "maxZ": 82.1
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "maxX",
+            "lo": 77.9,
+            "hi": 82.1,
+            "to": "cut-c1"
+          },
+          {
+            "side": "minZ",
+            "lo": -30.7,
+            "hi": -26.5,
+            "to": "ch-r10"
+          },
+          {
+            "side": "maxZ",
+            "lo": -30.7,
+            "hi": -26.5,
+            "to": "ch-r11"
+          },
+          {
+            "side": "minZ",
+            "lo": -44.5,
+            "hi": -40.3,
+            "to": "ch-r12"
+          },
+          {
+            "side": "maxZ",
+            "lo": -44.5,
+            "hi": -40.3,
+            "to": "ch-r13"
+          },
+          {
+            "side": "minX",
+            "lo": 77.9,
+            "hi": 82.1,
+            "to": "ch-r14"
+          }
+        ]
+      },
+      {
+        "id": "ch-r10",
+        "hill": "hill-c",
+        "kind": "chamber",
+        "rect": {
+          "minX": -34.2,
+          "maxX": -23,
+          "minZ": 66.9,
+          "maxZ": 77.9
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "maxZ",
+            "lo": -30.7,
+            "hi": -26.5,
+            "to": "dr-c1"
+          }
+        ]
+      },
+      {
+        "id": "ch-r11",
+        "hill": "hill-c",
+        "kind": "chamber",
+        "rect": {
+          "minX": -34.2,
+          "maxX": -23,
+          "minZ": 82.1,
+          "maxZ": 93.1
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "minZ",
+            "lo": -30.7,
+            "hi": -26.5,
+            "to": "dr-c1"
+          }
+        ]
+      },
+      {
+        "id": "ch-r12",
+        "hill": "hill-c",
+        "kind": "chamber",
+        "rect": {
+          "minX": -48,
+          "maxX": -36.8,
+          "minZ": 66.9,
+          "maxZ": 77.9
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "maxZ",
+            "lo": -44.5,
+            "hi": -40.3,
+            "to": "dr-c1"
+          }
+        ]
+      },
+      {
+        "id": "ch-r13",
+        "hill": "hill-c",
+        "kind": "chamber",
+        "rect": {
+          "minX": -48,
+          "maxX": -36.8,
+          "minZ": 82.1,
+          "maxZ": 93.1
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "minZ",
+            "lo": -44.5,
+            "hi": -40.3,
+            "to": "dr-c1"
+          }
+        ]
+      },
+      {
+        "id": "ch-r14",
+        "hill": "hill-c",
+        "kind": "chamber",
+        "rect": {
+          "minX": -61.4,
+          "maxX": -50.4,
+          "minZ": 74.4,
+          "maxZ": 85.6
+        },
+        "floor": {
+          "y0": 1.7
+        },
+        "openings": [
+          {
+            "side": "maxX",
+            "lo": 77.9,
+            "hi": 82.1,
+            "to": "dr-c1"
+          }
+        ]
       }
     ]
   },
@@ -697,7 +898,7 @@
       "pos": [
         -16,
         0,
-        54
+        52.88
       ],
       "rotY": 0.25,
       "scale": 0.96,
@@ -1184,12 +1385,12 @@
       "stage": 1,
       "pos": [
         -36,
-        0.02,
+        0,
         1
       ],
       "approachPos": [
         -36,
-        1.62,
+        1.6,
         6
       ],
       "label": "Bench 1 - Chemical Bonds",
@@ -1339,6 +1540,96 @@
       "label": "Bench 9 - Molecular Orbitals",
       "structure": "hoist-chamber",
       "built": true
+    },
+    {
+      "id": "site-10",
+      "questId": "q10-angles",
+      "stage": 10,
+      "pos": [
+        -28.6,
+        1.7,
+        70
+      ],
+      "approachPos": [
+        -28.6,
+        3.3,
+        75
+      ],
+      "label": "Bench 10 - Odd Molecular Shapes",
+      "structure": "dry-store",
+      "built": true
+    },
+    {
+      "id": "site-11",
+      "questId": "q11-deficient",
+      "stage": 11,
+      "pos": [
+        -28.6,
+        1.7,
+        90
+      ],
+      "approachPos": [
+        -28.6,
+        3.3,
+        85
+      ],
+      "label": "Bench 11 - Three-Center Bonds",
+      "structure": "gas-bay",
+      "built": true
+    },
+    {
+      "id": "site-12",
+      "questId": "q12-unlike",
+      "stage": 12,
+      "pos": [
+        -42.4,
+        1.7,
+        70
+      ],
+      "approachPos": [
+        -42.4,
+        3.3,
+        75
+      ],
+      "label": "Bench 12 - Unlike-Atom Orbitals",
+      "structure": "filter-room",
+      "built": true
+    },
+    {
+      "id": "site-13",
+      "questId": "q13-cells",
+      "stage": 13,
+      "pos": [
+        -42.4,
+        1.7,
+        90
+      ],
+      "approachPos": [
+        -42.4,
+        3.3,
+        85
+      ],
+      "label": "Bench 13 - Metal Unit Cells",
+      "structure": "assay-room",
+      "built": true
+    },
+    {
+      "id": "site-14",
+      "questId": "q14-ionic",
+      "stage": 14,
+      "pos": [
+        -58.3,
+        1.7,
+        80
+      ],
+      "approachPos": [
+        -53.3,
+        3.3,
+        80
+      ],
+      "label": "Bench 14 - Ionic Crystals",
+      "structure": "crystal-room",
+      "built": true
     }
   ],
   "spawn": {
@@ -1358,12 +1649,12 @@
       "site-1": {
         "pos": [
           -36,
-          1.62,
+          1.6,
           6
         ],
         "lookAt": [
           -36,
-          1.22,
+          1.2,
           1
         ]
       },
@@ -1462,6 +1753,66 @@
           -1.4,
           49.5
         ]
+      },
+      "site-10": {
+        "pos": [
+          -28.6,
+          3.3,
+          75
+        ],
+        "lookAt": [
+          -28.6,
+          2.9,
+          70
+        ]
+      },
+      "site-11": {
+        "pos": [
+          -28.6,
+          3.3,
+          85
+        ],
+        "lookAt": [
+          -28.6,
+          2.9,
+          90
+        ]
+      },
+      "site-12": {
+        "pos": [
+          -42.4,
+          3.3,
+          75
+        ],
+        "lookAt": [
+          -42.4,
+          2.9,
+          70
+        ]
+      },
+      "site-13": {
+        "pos": [
+          -42.4,
+          3.3,
+          85
+        ],
+        "lookAt": [
+          -42.4,
+          2.9,
+          90
+        ]
+      },
+      "site-14": {
+        "pos": [
+          -53.3,
+          3.3,
+          80
+        ],
+        "lookAt": [
+          -58.3,
+          2.9,
+          80
+        ]
       }
     }
   },
@@ -1475,7 +1826,12 @@
       "site-6",
       "site-7",
       "site-8",
-      "site-9"
+      "site-9",
+      "site-10",
+      "site-11",
+      "site-12",
+      "site-13",
+      "site-14"
     ]
   }
 }
