@@ -124,9 +124,11 @@ export function groundCover(x, z, y, wear = wearAt(x, z)) {
   const litter = smooth(0.42, 0.62, b * 0.55 + c * 0.45) * (1 - wear * 0.75) * smooth(0.25, 0.8, above) * (1 - 2 * lush);
   return [moss, litter];
 }
+/** Rooms with corners: their roofs reach further out than a round room's. */
+const CORNERED = new Set(['tally-house', 'pane-house', 'saw-shed', 'iron-vault']);
 /** 1 where a roof keeps the rain off the floor (a room, a hall): no puddles there. */
 export function roofedAt(x, z) {
-  for (const p of SHADED) if (Math.hypot(x - p.centre[0], z - p.centre[1]) < ROOM.r + 0.8) return 1;
+  for (const p of SHADED) if (Math.hypot(x - p.centre[0], z - p.centre[1]) < ROOM.r + (CORNERED.has(p.structure) ? 2.9 : 0.8)) return 1;
   for (const q of YARDS) { const h = HALLS[q.id]; if (!h) continue; const [lx, lz] = inYard(q, x, z); if (lx > h[0] && lx < h[1] && lz > h[2] && lz < h[3]) return 1; }
   return 0;
 }

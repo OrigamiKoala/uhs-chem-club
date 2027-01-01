@@ -114,7 +114,7 @@ export class ThornmereWorld {
     this.t4 = tierAtLeast('T4');
 
     this.field = makeThornmereField();
-    this.cover = createCover(14);
+    this.cover = createCover(16);
     this.coverBoxes = coverBoxes();
     // The realism pass: the round rooms' masks are round (cover.js `round`), a little inside their walls, so the outside of a stump
     // or a ring of piles is lit by the day and only the room within is dark. The fallen trunk and the plate works keep their boxes.

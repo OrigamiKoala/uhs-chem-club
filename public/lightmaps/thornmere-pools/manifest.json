@@ -22,16 +22,16 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "669349:7a9b75b7:abe92d10",
-  "groundHash": "22096:f577c8d6:be60e7e5",
-  "occluderTriangles": 669349,
-  "coverBoxes": 14,
+  "hash": "731951:73460d60:5c775563",
+  "groundHash": "24930:20571bc0:2d775584",
+  "occluderTriangles": 731951,
+  "coverBoxes": 16,
   "mean": {
-    "sun": 0.926,
-    "sky": 0.945,
-    "bounce": 0.064
+    "sun": 0.904,
+    "sky": 0.933,
+    "bounce": 0.073
   },
-  "bytes": 667735,
+  "bytes": 500428,
   "command": "node tools/bake-lightmaps.mjs thornmere-pools",
   "probes": {
     "version": 7,
@@ -51,21 +51,21 @@
       10.48,
       12.88
     ],
-    "hMin": -1.324,
+    "hMin": -1.539,
     "hMax": 4.8,
     "rays": 192,
-    "hash": "669349:7a9b75b7:abe92d10",
+    "hash": "731951:73460d60:5c775563",
     "probes": {
-      "traced": 184830,
-      "solid": 607,
-      "cover": 8742,
-      "shutIn": 302,
-      "shutInRind": 211,
+      "traced": 181824,
+      "solid": 595,
+      "cover": 11718,
+      "shutIn": 344,
+      "shutInRind": 253,
       "neutral": 0,
-      "facesBeyondSheets": 5085
+      "facesBeyondSheets": 5995
     },
-    "mean": 0.965,
+    "mean": 0.95,
     "min": 0.2,
-    "bytes": 539558
+    "bytes": 568652
   }
 }

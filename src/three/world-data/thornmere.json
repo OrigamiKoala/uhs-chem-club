@@ -576,6 +576,40 @@
       "questId": "s3-groups@2",
       "stage": 2,
       "pos": [
+        -137.77,
+        0,
+        -16.47
+      ],
+      "approachPos": [
+        -138.84,
+        1.6,
+        -12
+      ],
+      "exitPos": [
+        -138.84,
+        1.6,
+        -12
+      ],
+      "exitLookAt": [
+        -141.66,
+        1.6,
+        -0.34
+      ],
+      "label": "Station 2 - From a Name to a Structure",
+      "structure": "tally-house",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -138,
+        "z": -15.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-3",
+      "questId": "s3-groups@3",
+      "stage": 3,
+      "pos": [
         -156.79,
         0,
         -24.98
@@ -595,7 +629,7 @@
         1.6,
         -8.76
       ],
-      "label": "Station 2 - Carbonyls",
+      "label": "Station 3 - Carbonyls",
       "structure": "four-trunks",
       "region": "s3-groups",
       "built": true,
@@ -606,9 +640,9 @@
       }
     },
     {
-      "id": "s3-3",
-      "questId": "s3-groups@3",
-      "stage": 3,
+      "id": "s3-4",
+      "questId": "s3-groups@4",
+      "stage": 4,
       "pos": [
         -201.78,
         0,
@@ -629,7 +663,7 @@
         1.6,
         -26.33
       ],
-      "label": "Station 3 - Acyl Groups",
+      "label": "Station 4 - Acyl Groups",
       "structure": "press-house",
       "region": "s3-groups",
       "built": true,
@@ -640,9 +674,9 @@
       }
     },
     {
-      "id": "s3-4",
-      "questId": "s3-groups@4",
-      "stage": 4,
+      "id": "s3-5",
+      "questId": "s3-groups@5",
+      "stage": 5,
       "pos": [
         -228.99,
         0,
@@ -663,7 +697,7 @@
         1.6,
         -11.33
       ],
-      "label": "Station 4 - Oxidation",
+      "label": "Station 5 - Oxidation",
       "structure": "turf-house",
       "region": "s3-groups",
       "built": true,
@@ -674,9 +708,9 @@
       }
     },
     {
-      "id": "s3-5",
-      "questId": "s3-groups@5",
-      "stage": 5,
+      "id": "s3-6",
+      "questId": "s3-groups@6",
+      "stage": 6,
       "pos": [
         -226.97,
         0,
@@ -697,7 +731,7 @@
         1.6,
         13.22
       ],
-      "label": "Station 5 - Enolates",
+      "label": "Station 6 - Enolates",
       "structure": "canvas-house",
       "region": "s3-groups",
       "built": true,
@@ -708,9 +742,43 @@
       }
     },
     {
-      "id": "s3-6",
-      "questId": "s3-groups@6",
-      "stage": 6,
+      "id": "s3-7",
+      "questId": "s3-groups@7",
+      "stage": 7,
+      "pos": [
+        -136.76,
+        0,
+        17.97
+      ],
+      "approachPos": [
+        -137.87,
+        1.6,
+        13.51
+      ],
+      "exitPos": [
+        -137.87,
+        1.6,
+        13.51
+      ],
+      "exitLookAt": [
+        -140.78,
+        1.6,
+        1.87
+      ],
+      "label": "Station 7 - More From the Next Carbon",
+      "structure": "leaning-roof",
+      "region": "s3-groups",
+      "built": true,
+      "flat": {
+        "x": -137,
+        "z": 17,
+        "r": 10
+      }
+    },
+    {
+      "id": "s3-8",
+      "questId": "s3-groups@8",
+      "stage": 8,
       "pos": [
         -199.71,
         0,
@@ -731,7 +799,7 @@
         1.6,
         26.97
       ],
-      "label": "Station 6 - Selectivity",
+      "label": "Station 8 - Selectivity",
       "structure": "bark-house",
       "region": "s3-groups",
       "built": true,
@@ -882,6 +950,40 @@
       "questId": "s4-stereo@5",
       "stage": 5,
       "pos": [
+        -88.36,
+        0,
+        -171.49
+      ],
+      "approachPos": [
+        -89.01,
+        1.6,
+        -166.94
+      ],
+      "exitPos": [
+        -89.01,
+        1.6,
+        -166.94
+      ],
+      "exitLookAt": [
+        -90.71,
+        1.6,
+        -155.06
+      ],
+      "label": "Station 5 - One Electron at a Time",
+      "structure": "pane-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -88.5,
+        "z": -170.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-6",
+      "questId": "s4-stereo@6",
+      "stage": 6,
+      "pos": [
         -149.53,
         0,
         -177.35
@@ -901,7 +1003,7 @@
         1.6,
         -163.25
       ],
-      "label": "Station 5 - Two Products",
+      "label": "Station 6 - Two Products",
       "structure": "bottle-kiln",
       "region": "s4-stereo",
       "built": true,
@@ -912,9 +1014,9 @@
       }
     },
     {
-      "id": "s4-6",
-      "questId": "s4-stereo@6",
-      "stage": 6,
+      "id": "s4-7",
+      "questId": "s4-stereo@7",
+      "stage": 7,
       "pos": [
         -179.97,
         0,
@@ -935,13 +1037,47 @@
         1.6,
         -142.4
       ],
-      "label": "Station 6 - Which Face",
+      "label": "Station 7 - Which Face",
       "structure": "pile-house",
       "region": "s4-stereo",
       "built": true,
       "flat": {
         "x": -179,
         "z": -146,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-8",
+      "questId": "s4-stereo@8",
+      "stage": 8,
+      "pos": [
+        -175.69,
+        0,
+        -172.72
+      ],
+      "approachPos": [
+        -172.52,
+        1.6,
+        -169.4
+      ],
+      "exitPos": [
+        -172.52,
+        1.6,
+        -169.4
+      ],
+      "exitLookAt": [
+        -164.23,
+        1.6,
+        -160.71
+      ],
+      "label": "Station 8 - Alkynes and Cutting Double Bonds",
+      "structure": "saw-shed",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -175,
+        "z": -172,
         "r": 10
       }
     },
@@ -1018,6 +1154,40 @@
       "questId": "s5-rings@3",
       "stage": 3,
       "pos": [
+        45.96,
+        0,
+        -188.28
+      ],
+      "approachPos": [
+        41.55,
+        1.6,
+        -186.99
+      ],
+      "exitPos": [
+        41.55,
+        1.6,
+        -186.99
+      ],
+      "exitLookAt": [
+        30.03,
+        1.6,
+        -183.61
+      ],
+      "label": "Station 3 - Nitrogen Bases and Extraction",
+      "structure": "settling-tower",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 45,
+        "z": -188,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-4",
+      "questId": "s5-rings@4",
+      "stage": 4,
+      "pos": [
         40.78,
         0,
         -209.02
@@ -1037,7 +1207,7 @@
         1.6,
         -202
       ],
-      "label": "Station 3 - Substitution",
+      "label": "Station 4 - Substitution",
       "structure": "root-hall",
       "region": "s5-rings",
       "built": true,
@@ -1048,9 +1218,9 @@
       }
     },
     {
-      "id": "s5-4",
-      "questId": "s5-rings@4",
-      "stage": 4,
+      "id": "s5-5",
+      "questId": "s5-rings@5",
+      "stage": 5,
       "pos": [
         0,
         0,
@@ -1071,7 +1241,7 @@
         1.6,
         -218.4
       ],
-      "label": "Station 4 - Directing Groups",
+      "label": "Station 5 - Directing Groups",
       "structure": "wheel-house",
       "region": "s5-rings",
       "built": true,
@@ -1082,9 +1252,9 @@
       }
     },
     {
-      "id": "s5-5",
-      "questId": "s5-rings@5",
-      "stage": 5,
+      "id": "s5-6",
+      "questId": "s5-rings@6",
+      "stage": 6,
       "pos": [
         -40.78,
         0,
@@ -1105,7 +1275,7 @@
         1.6,
         -202
       ],
-      "label": "Station 5 - Closing a Ring",
+      "label": "Station 6 - Closing a Ring",
       "structure": "great-cask",
       "region": "s5-rings",
       "built": true,
@@ -1116,9 +1286,9 @@
       }
     },
     {
-      "id": "s5-6",
-      "questId": "s5-rings@6",
-      "stage": 6,
+      "id": "s5-7",
+      "questId": "s5-rings@7",
+      "stage": 7,
       "pos": [
         0,
         0,
@@ -1139,7 +1309,7 @@
         1.6,
         -174.4
       ],
-      "label": "Station 6 - Diels–Alder",
+      "label": "Station 7 - Diels–Alder",
       "structure": "heart",
       "region": "s5-rings",
       "built": true,
@@ -1324,6 +1494,40 @@
       "questId": "s6-spectra@6",
       "stage": 6,
       "pos": [
+        176,
+        0,
+        -107.07
+      ],
+      "approachPos": [
+        171.41,
+        1.6,
+        -106.76
+      ],
+      "exitPos": [
+        171.41,
+        1.6,
+        -106.76
+      ],
+      "exitLookAt": [
+        159.43,
+        1.6,
+        -105.96
+      ],
+      "label": "Station 6 - Chemical Tests",
+      "structure": "iron-vault",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 175,
+        "z": -107,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-7",
+      "questId": "s6-spectra@7",
+      "stage": 7,
+      "pos": [
         144.65,
         0,
         -148.76
@@ -1343,7 +1547,7 @@
         1.6,
         -136.16
       ],
-      "label": "Station 6 - Combining Spectra",
+      "label": "Station 7 - Combining Spectra",
       "structure": "wire-loft",
       "region": "s6-spectra",
       "built": true,
@@ -1554,6 +1758,40 @@
       "flat": {
         "x": 198,
         "z": 2,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-7",
+      "questId": "s7-biochem@7",
+      "stage": 7,
+      "pos": [
+        245.14,
+        0,
+        20.35
+      ],
+      "approachPos": [
+        240.83,
+        1.6,
+        18.74
+      ],
+      "exitPos": [
+        240.83,
+        1.6,
+        18.74
+      ],
+      "exitLookAt": [
+        229.58,
+        1.6,
+        14.56
+      ],
+      "label": "Station 7 - Polymers",
+      "structure": "pleated-house",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 244.2,
+        "z": 20,
         "r": 10
       }
     }

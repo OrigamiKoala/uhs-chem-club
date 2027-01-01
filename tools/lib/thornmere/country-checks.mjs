@@ -211,7 +211,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
     }
     const foot = flood(solid, spawn, 0.25);
     const missed = stations.filter(q => !foot.has(q.approachPos[0], q.approachPos[2])).map(q => q.id);
-    check(stations.length === 6 && missed.length === 0, 'all six of its stations are reached on foot from the pad', `not reached on foot: ${missed.join(', ')}`);
+    check(stations.length === region.plan.STATIONS.length && missed.length === 0, `all ${stations.length} of its stations are reached on foot from the pad`, `not reached on foot: ${missed.join(', ')}`);
     let wet = 0, first = null; foot.cells((x, z) => { if (w.getTerrainHeight(x, z) < PLAN.TAR_LEVEL + 0.05 || region.plan.wet(x - region.x, z - region.z, 0) && !region.plan.BRIDGES.some(b => { const [a, k] = region.plan.onBridge(b, x - region.x, z - region.z); return Math.abs(a) < b.hl + 0.6 && Math.abs(k) < b.hw + 0.1; })) { wet++; first ||= [x, z]; } });
     check(wet === 0, 'nobody can stand in a stream', `${wet} reachable cells are in the tar, first at ${first}`);
     const wheels = flood(solid, [ATV_PARK.x, ATV_PARK.z - 2.4], 0.85);

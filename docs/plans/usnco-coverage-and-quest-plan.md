@@ -1,10 +1,12 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 and 2 are built; phases 3 to 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1, 2 and 4 and Thornmere's new sections are built.
 
 **Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). With phase 1 the game had 108 benches and 1,264 stages.
 
 **Phase 4 is built (2026-12-31), before phase 3:** TEE-2 and TEE-3 are Teeter's `q10-pressure` and `q11-select`, VER-1 and VER-2 are Verdigris's `q10-polyprotic` and `q11-solids`, and BRI-3 and BRI-4 are Brinewire's `q9-ladder` and `q10-meter`, 8 stages each. `q7` and `q8` in Brinewire are kept for phase 3. The game has 114 benches and 1,312 stages. Each bench has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
+
+**Thornmere's new sections are built (2027-01-01):** all of section 4.7, 59 stages. S3 has 78 stages, S4 76, S5 64, S6 61 and S7 68. Open questions 1 and 2 were answered as recommended: one section turns a given name into a structure, and one section moves single electrons. Each new section has its own station, a new room in its part of the swamp (`docs/plans/thornmere-map.md`), and two practice problems. The owner chose not to refilm Thornmere's briefing, so `verify:films` warns that the world has changed since it was filmed. No person has played the new stages yet.
 
 **Phase 1 progress, 2026-12-31.**
 - Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.
@@ -620,7 +622,7 @@ Cumulative coverage counts a question as covered once the quest that closes it i
 | 5 | Structure: LAN-1, LAN-2, LIG-1 to LIG-5, LOD-3 | 65 | 25 | 218 (91%) |
 | 6 | Descriptive chemistry: KET-4 to KET-7 | 32 | 7, and 11 of the 24 Problem 5 equations | 225 (94%) |
 | 7 | Laboratory: L1 to L16 and the boss | 80 | 7, and the only practice for Part III | 232 (97%) |
-| Any time after 1 | Thornmere's new sections, *From a Name to a Structure* first | 59 | 8 | 240 |
+| Any time after 1 (**built 2027-01-01**) | Thornmere's new sections, *From a Name to a Structure* first | 59 | 8 | 240 |
 
 That is about 460 stages of new design, about two fifths of the size of the game today.
 

@@ -21,7 +21,7 @@ All seven sites (1 to 7) and the Carapace are live.
 | --- | --- |
 | XP | None. Thornmere stays a Learn world. Levels and the server's XP code stay in place, unused, until there is a new side quest. |
 | Depth | Beginner to Olympiad. A site starts from nothing and explains every term; its last stages reach USNCO and IChO level. |
-| Size | 54 to 60 stages a site, 405 in all. "Organic is all about practice." |
+| Size | 57 to 78 stages a site, 464 in all. "Organic is all about practice." It was 54 to 60 and 405 until 2027-01-01, when the sections USNCO asks for were added (`usnco-coverage-and-quest-plan.md`, 4.7). |
 | Practice | Lots of it, "so the user can actually remember the content; not every stage has to introduce new content (but no stage can be a duplicate; use different molecules but still same principle)". |
 | Names | "The app must never overuse organic names, because that can quickly overwhelm the user. Names should be introduced slowly and used sparingly; diagrams are better." But: "it is still important to teach names for big things like enolates but don't go too much." |
 | Must cover | Kinetic against thermodynamic control: a section of its own in site 4, used again in sites 5 and 7 and in the finale. |
@@ -39,11 +39,11 @@ six more parts of the same swamp round it. Each part has its own shape of ground
 | --- | --- | --- | --- | --- |
 | 1 The Basics | **The Mounds** (built), middle | Open tar, with rooms on mounds of hardened pitch | 59 | The Bogwalker |
 | 2 Nucleophilic Attacks | **The Channels** (built), south-west | The tar moves here: slow, narrow streams between high pitch banks, crossed by log bridges and held by timber sluices | 58 | The Flanker |
-| 3 Functional Groups | **The Tapped Grove**, west | The only place the giant trees are still whole, standing close together. Each trunk is collared and tapped, with spouts, buckets and sorted barrels at its foot | 60 | The Sorter |
-| 4 Stereochemistry | **The Still Pools** (built), north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
-| 5 Rings | **The Root Rings** (built), north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
-| 6 Spectroscopy | **The High Snags** (built), north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 54 | The Static |
-| 7 Biochemistry | **The Green Mire** (built), east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
+| 3 Functional Groups | **The Tapped Grove**, west | The only place the giant trees are still whole, standing close together. Each trunk is collared and tapped, with spouts, buckets and sorted barrels at its foot | 78 | The Sorter |
+| 4 Stereochemistry | **The Still Pools** (built), north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 76 | The Twin |
+| 5 Rings | **The Root Rings** (built), north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 64 | The Knot |
+| 6 Spectroscopy | **The High Snags** (built), north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 61 | The Static |
+| 7 Biochemistry | **The Green Mire** (built), east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 68 | The Weaver |
 
 **What every part shares**, so it is plainly one world:
 
@@ -60,7 +60,7 @@ about 40 m, with no line where one stops.
 harbors (Lanternfall, Mirrowen), pipe racks and tanks (Quicklight, Kettle), reeds, boardwalks and masonry (Verdigris), concrete and pylons
 (Brinewire), canyons (Lodestone), craters (Cinder Halo).
 
-Each region has six stations. The boss is met at the sixth. The Carapace's gate stays where it is, on the last of the Mounds, so the
+Each region has one station a section: six in sites 1 and 2, eight in 3 and 4, seven in 5, 6 and 7. The boss is met at the last, with the section before it. The Carapace's gate stays where it is, on the last of the Mounds, so the
 player's road ends in the middle of the map. The pad and the ATV are at the south edge.
 
 A region is shut until its site opens. The gate across its track says which site comes first.
@@ -84,7 +84,7 @@ A region is shut until its site opens. The gate across its track says which site
 - **Drawings in the text.** `$\\smiles{CC(=O)C}$` in any text of a site or its practice problems shows a small drawing in the line; the student never
   sees the SMILES. `*` marks where a piece joins the rest: `$\\smiles{*C(=O)O*}$` is the ester group. Use it for a molecule that is not on the glass, or
   for a group the text points at, as many and as large as the explanation needs.
-- **Answers and names.** Molecules to choose between are drawings (`options: [{ id, mols }]`). A section teaches at most three big names or other new terms, and one molecule name. A molecule's name is taught on a lead card next to its
+- **Answers and names.** Molecules to choose between are drawings (`options: [{ id, mols }]`). A section teaches at most three big names or other new terms (four if it has more than ten stages), and one molecule name. A molecule's name is taught on a lead card next to its
   drawing, and only if at least three stages will use it. No stage asks the student to name a molecule.
 - **What must be known first** comes as lead cards before the stage, one at a time, each over a molecule that shows it.
 - **3D Off** draws the same scene through the same camera, so the two modes always show and grade the same thing.
@@ -98,22 +98,22 @@ Mg, Al, Si, P, S, Cl, K, Cr, Mn, Br and I (`ELEMENTS` in `chem.js`); add one the
 ## 4. The stages
 
 Under each section are its ideas in *italics*, how many stages work on each, and what changes from one stage to the next. "Again" marks an idea
-from an earlier section. **Bold** marks Olympiad level. The 405 stages teach 110 ideas, so most of them are practice.
+from an earlier section. **Bold** marks Olympiad level. The 464 stages teach 125 ideas, so most of them are practice.
 
 The wording of these lists is for the builder, not for the screen.
 
-**The big names** (93), in the order they are taught. `BIG_NAMES` in `src/learn/glossary/thornmere.js` holds the same list by section, and
+**The big names** (111), in the order they are taught. `BIG_NAMES` in `src/learn/glossary/thornmere.js` holds the same list by section, and
 `verify:chamber` fails a live site that leaves one out.
 
 | Site | Names |
 | --- | --- |
 | 1 | lone pair, formal charge, isomer, alcohol, sigma bond, pi bond, hybridization, electronegativity, carbonyl, curved arrow, resonance, conjugate base, carboxylic acid, amine |
 | 2 | nucleophile, electrophile, $S_N2$, inversion, leaving group, protic, aprotic, $S_N1$, carbocation, alkene, E2, E1 |
-| 3 | aldehyde, ketone, ether, Grignard reagent, acetal, imine, ester, amide, acid chloride, oxidation, reduction, hydride, enolate, aldol reaction, Claisen condensation, chemoselectivity, protecting group |
-| 4 | chiral, stereocenter, enantiomer, diastereomer, meso compound, conformation, E and Z, regioselectivity, Markovnikov's rule, hydroboration, kinetic product, thermodynamic product, syn, anti, epoxide |
-| 5 | axial, equatorial, aromatic, benzene, electrophilic aromatic substitution, Friedel–Crafts reaction, ortho, meta, para, diene, dienophile, Diels–Alder reaction |
-| 6 | molecular ion, fragment, wavenumber, NMR, chemical shift, integration, splitting, coupling constant |
-| 7 | amino acid, side chain, isoelectric point, peptide bond, alpha helix, beta sheet, anomer, glycosidic bond, triglyceride, phospholipid, bilayer, active site, inhibitor, nucleotide, base pair |
+| 3 | aldehyde, ketone, ether, nitrile, anhydride, thiol, Grignard reagent, acetal, imine, ester, amide, acid chloride, oxidation, reduction, hydride, enolate, aldol reaction, Claisen condensation, enol, Michael addition, Wittig reaction, chemoselectivity, protecting group |
+| 4 | chiral, stereocenter, enantiomer, diastereomer, meso compound, cis and trans, conformation, E and Z, regioselectivity, Markovnikov's rule, hydroboration, radical, homolysis, kinetic product, thermodynamic product, syn, anti, epoxide, alkyne, ozonolysis |
+| 5 | axial, equatorial, aromatic, benzene, phenol, extraction, electrophilic aromatic substitution, Friedel–Crafts reaction, ortho, meta, para, diene, dienophile, Diels–Alder reaction |
+| 6 | molecular ion, fragment, wavenumber, NMR, chemical shift, integration, splitting, coupling constant, Tollens' reagent |
+| 7 | amino acid, side chain, isoelectric point, peptide bond, alpha helix, beta sheet, Fischer projection, anomer, glycosidic bond, triglyceride, phospholipid, bilayer, active site, inhibitor, nucleotide, base pair, monomer, polymer, cross-link |
 
 A builder may improve a stage or swap two, but keeps the section's count (or changes it here, in `src/learn/worlds/unit13-organic.js` and in the
 site together) and never trades practice for another new idea.
@@ -196,23 +196,28 @@ site together) and never trades practice for another new idea.
   - Again: *A base takes the hydrogen opposite the leaving group* (1): on a ring with two groups.
   - Again: *Carbon, base, solvent and heat decide the path together* (1): **a molecule with two leaving groups**.
 
-### Site 3, Functional Groups (60)
+### Site 3, Functional Groups (78)
 
-17 ideas, 60 stages.
+21 ideas, 78 stages.
 
 - **Recognizing the Groups (8)**
   - *What is joined to the carbonyl decides the group* (3): hydrogen; two carbons; OH.
   - *A group acts the same in a large molecule as in a small one* (3): two groups in a small molecule; three in a scent molecule; **all the groups in a medicine**.
   - *Neighbors make a carbonyl carbon richer or poorer* (2): two groups to compare; a halogen nearby.
+- **From a Name to a Structure (7)**, added 2027-01-01. The name is given; the student draws it or finds it.
+  - *A name lists the main chain, its most important group and its branches* (3): a ketone; one branch; **five parts in one name**.
+  - *Nitrogen and sulfur stand in for oxygen in groups of their own* (3): a nitrile; an anhydride; a thiol on a ring.
+  - Again: *What is joined to the carbonyl decides the group* (1): which carbon a number stands for in an acid that is also a ketone.
 - **Adding to a Carbonyl (10)**
   - *A nucleophile adds to the carbon and oxygen takes the pair* (4): hydride; carbon held by magnesium; cyanide; **choose the two pieces that make a given alcohol**.
   - *Acid makes a carbonyl easier to attack* (3): water adds; an alcohol adds once; an alcohol adds twice and water leaves.
   - *Nitrogen adds and water leaves* (2): on a ketone; **a nitrogen that has no hydrogen left to lose**.
   - Again: *Neighbors make a carbonyl carbon richer or poorer* (1): which of three is attacked first.
-- **Acids, Esters, and Amides (8)**
+- **Acids, Esters, and Amides (9)**
   - *Add, then push the group out* (4): chloride leaves; hydroxide takes an ester apart; an alcohol and an acid, with acid to help; carbon adds twice to an ester.
   - *The better the group leaves, the more reactive the carbonyl* (3): rank four; which can be made from which; **why an amide needs harsh conditions**.
   - Again: *Acid makes a carbonyl easier to attack* (1): a ring that holds two oxygens on one carbon comes apart.
+  - Again: *Neighbors make a carbonyl carbon richer or poorer* (1): two esters, and the conditions that take only one apart.
 - **Oxidation and Reduction (9)**
   - *Count the bonds to oxygen to see oxidation* (3): up one step; down one step; neither.
   - *The hydrogens on the carbon limit how far it oxidizes* (3): two hydrogens; one; none.
@@ -223,6 +228,10 @@ site together) and never trades practice for another new idea.
   - *The enolate carbon attacks another carbonyl* (4): two of the same molecule; the product loses water; two different molecules; **choose partners that give only one product**.
   - *An enolate can also push a group out of an ester* (2): two of the same ester; an ester with a longer chain.
   - Again: *The better the group leaves, the more reactive the carbonyl* (1): which of two carbonyls the enolate attacks.
+- **More From the Next Carbon (10)**, added 2027-01-01
+  - *A ketone and its enol change into each other, and the enol reacts at the next carbon* (3): acid makes the enol; bromine meets it; **an acid that first needs help**.
+  - *A nucleophile can add to the far end of a double bond beside a carbonyl* (3): an enolate; an uncharged nucleophile with nitrogen; **the addition that goes on to close a second ring**.
+  - Again: *Add, then push the group out* (1), *The hydrogen beside a carbonyl can be taken* (1), *A nucleophile adds to the carbon* (2): three iodines leave with the carbon; one chain is added; phosphorus takes the oxygen; **which treatment gives one alkene only**.
 - **Reacting Only One Group (10)**
   - *The faster group reacts first* (3): two carbonyls; two halides; an OH and an NH.
   - *A protecting group hides one group until the end* (3): hide a ketone; hide an OH; take the cover off.
@@ -232,12 +241,12 @@ site together) and never trades practice for another new idea.
   - Again: *An enolate can also push a group out of an ester* (1): inside a larger molecule.
   - Again: *A strong hydride reduces what a mild one leaves* (1): three carbonyls, one reagent.
   - Again: *The faster group reacts first* (1): three groups, one nucleophile.
-  - Again: *A protecting group hides one group until the end* (1): which group to hide.
+  - Again: *A nucleophile can add to the far end of a double bond beside a carbonyl* (1): which bond of a product is new.
   - Again: *The order of steps matters* (1): **plan a short synthesis**.
 
-### Site 4, Stereochemistry and Regioselectivity (59)
+### Site 4, Stereochemistry and Regioselectivity (76)
 
-17 ideas, 59 stages. As built it differs in places from the list below: the third turn about a single bond is ethane-1,2-diol, where a hydrogen bond beats
+21 ideas, 76 stages. As built it differs in places from the list below: the third turn about a single bond is ethane-1,2-diol, where a hydrogen bond beats
 crowding, in place of the chain with two chlorines. The stage list as built is in `thornmere-s4-stereo.md`.
 
 **Kinetic and Thermodynamic Control** needs one new panel, `energy`: a flat graph with one start, two barriers and two products. A
@@ -250,8 +259,8 @@ stops the way back. Site 5 uses the panel again.
   - *Some molecules do not match their mirror image* (3): turn one to try to match the other; one that does match; **one with no stereocenter that still does not**.
   - *A stereocenter holds four different groups* (3): in a chain; in a ring; every one in a larger molecule.
   - *R and S name the two forms* (3): four different atoms; a tie broken further along; a double bond that counts twice.
-- **Several Stereocenters (7)**
-  - *Forms that are not mirror images have different properties* (3): two centers in a chain; two in a ring; how a mirror pair is separated.
+- **Several Stereocenters (8)**
+  - *Forms that are not mirror images have different properties* (4): two centers in a chain; two in a ring; how a mirror pair is separated; a ring picked from a name with trans in it.
   - *A mirror plane inside a molecule makes it match its image* (3): a chain with matching halves; a ring; **count the forms of a ring with three groups**.
   - Again: *R and S name the two forms* (1): both centers of one molecule.
 - **Rotation and Double Bonds (9)**
@@ -264,6 +273,10 @@ stops the way back. Site 5 uses the panel again.
   - *Bromine makes a bridge that is opened at the more branched end* (3): draw the bridge; water opens it; an alcohol opens it.
   - *Boron puts the OH on the other end* (2): a chain; a branched chain.
   - Again: *A double bond does not turn, so E and Z differ* (1): the product of an elimination.
+- **One Electron at a Time (7)**, added 2027-01-01. Half arrows, each moving one electron.
+  - *A bond can split evenly, and each radical makes the next* (3): a weak bond splits; bromine takes a hydrogen; a bromine atom adds to an alkene.
+  - *More carbon groups, or a pi bond beside it, make a radical lower in energy* (3): rank them; which hydrogen bromine takes; **what becomes of one enantiomer**.
+  - Again: *The proton goes where the better carbocation is left* (1): one alkene and HBr, without peroxide and with it.
 - **Kinetic and Thermodynamic Control (10)**
   - *The fastest product and the most stable product can differ* (3): one ion that can be attacked at two places; read both barriers and both products off the energy graph; a ring where the two routes give the same product, so nothing is left to choose.
   - *If the steps can run back, stability decides; if not, speed does* (3): a branched diene kept cold, then warmed; cyanide on a carbonyl with a double bond beside it, cold and warm; an alkene left in warm acid.
@@ -274,16 +287,20 @@ stops the way back. Site 5 uses the panel again.
   - *Base and acid open a three-membered ring at different ends* (3): a strong nucleophile; acid; **the same ring both ways, with its stereocenters**.
   - *The open face is attacked* (2): a ring with one large group; a bridged ring.
   - Again: *Boron puts the OH on the other end* (1): and on the same face as the hydrogen.
+- **Alkynes and Cutting Double Bonds (9)**, added 2027-01-01
+  - *A triple bond can react once or twice, and a hydrogen on its end can be taken* (4): stop at one alkene; water adds; make the chain longer; **which side was joined last**.
+  - *Ozone cuts a double bond, and each half ends in a carbonyl* (3): a ring opens; put the pieces back; a cut between two OH groups.
+  - Again: *A reaction adds to one side or to both sides* (1), *More carbon groups make an alkene more stable* (1): an epoxide from E or Z; four isomers ranked by heat of combustion.
 - **The Twin (5)**
   - Again: *Forms that are not mirror images have different properties* (1): four drawings, two of them one molecule.
-  - Again: *The proton goes where the better carbocation is left* (1): two double bonds, one proton.
+  - Again: *A triple bond can react once or twice* (1): a plan that gives one form of a longer alkene.
   - Again: *If the steps can run back, stability decides; if not, speed does* (1): a new diene and a thermometer.
   - Again: *A reaction adds to one side or to both sides* (1): E and Z give different products.
   - Again: *The open face is attacked* (1): **end, face and form in one reaction**.
 
-### Site 5, Rings (57)
+### Site 5, Rings (64)
 
-15 ideas, 57 stages.
+17 ideas, 64 stages.
 
 - **Ring Strain and Chairs (9)**
   - *Small rings are strained* (3): three carbons; four; rank four rings by strain.
@@ -293,6 +310,10 @@ stops the way back. Site 5 uses the panel again.
   - *A flat ring with $4n+2$ pi electrons is unusually stable* (4): six carbons; a ring of eight that is not; a ring of five with a charge; a ring of seven with a charge.
   - *A lone pair counts only if it joins the ring* (3): nitrogen in a ring of six; oxygen in a ring of five; **a ring with two nitrogens, one of each kind**.
   - Again: *A six-membered ring folds into a chair with two kinds of place* (1): a flat ring and a folded one side by side.
+- **Nitrogen Bases and Extraction (7)**, added 2027-01-01
+  - *The freer a nitrogen's lone pair, the stronger the base* (3): rank three; two nitrogens in one ring; **one nitrogen that helps another**.
+  - *A molecule with a charge goes into the water* (3): acid takes out a base; a weak base takes only the strong acids; **three medicines pulled apart**.
+  - Again: *A lone pair counts only if it joins the ring* (1): nitrogens in and beside rings, ranked.
 - **Substitution on Benzene (8)**
   - *The ring attacks, then loses a proton* (4): bromine; a nitro group; a carbonyl group; a sulfonic acid group, which can come off again.
   - *Adding a plain chain goes too far and rearranges* (3): the second chain goes on faster; the chain changes shape; **add a carbonyl first and reduce it**.
@@ -313,14 +334,14 @@ stops the way back. Site 5 uses the panel again.
   - Again: *A lone pair counts only if it joins the ring* (1): why one five-membered ring gives up its pi electrons more easily than another.
 - **The Knot (5)**
   - Again: *With two groups, the better chair is the one with less crowding* (1): three groups on one ring.
-  - Again: *A flat ring with $4n+2$ pi electrons is unusually stable* (1): five rings, some of them ions.
+  - Again: *The freer a nitrogen's lone pair, the stronger the base* (1): four nitrogens, one proton.
   - Again: *With two groups, the order of steps decides the product* (1): choose the first step.
   - Again: *Find the two ends that meet* (1): a chain with three places to attack.
   - Again: *Cold gives the product that forms fastest, heat the most stable* (1): **one pair of pieces, two temperatures**.
 
-### Site 6, Spectroscopy (54)
+### Site 6, Spectroscopy (61)
 
-13 ideas, 54 stages.
+15 ideas, 61 stages.
 
 Spectra are flat graphs beside the molecule. This site builds one panel (`spectrum`), registered with `addKind` and `addPanel`. Peak
 positions come from published tables, and the source is written beside the data. Here practice means many unknowns: a new molecule each time.
@@ -345,20 +366,24 @@ positions come from published tables, and the source is written beside the data.
   - *Neighbors split a signal into one more line than their number* (4): one neighbor; two; three; a chain read from end to end.
   - *The spacing between lines tells the arrangement* (3): which two signals are partners; groups across a ring; **the two forms of a double bond**.
   - Again: *A signal's place tells what is nearby* (1): two isomers with the same splitting.
+- **Chemical Tests (7)**, added 2027-01-01
+  - *A color or a solid shows that one group is there* (4): bromine; chromic acid; Tollens' reagent; iodine in base.
+  - *A test that stays as it was is evidence too* (2): one reagent for two flasks; **three tests and a formula**.
+  - Again: *Each group has its own place in the spectrum* (1): a sheet beside two tests.
 - **Combining Spectra (8)**
   - *Each spectrum gives one piece of the answer* (3): formula and infrared; carbon and formula; proton and mass.
   - *The pieces fit together in only one way* (4): an unknown with one group; one with a ring; one with two groups; **one from all four spectra**.
   - Again: *The pieces lost show how it was joined* (1): choose between two structures that are left.
 - **The Static (5)**
   - Again: *The heaviest main peak gives the mass* (1): a new unknown.
-  - Again: *Each group has its own place in the spectrum* (1): its groups.
+  - Again: *A test that stays as it was is evidence too* (1): three tests that say no, beside its infrared sheet.
   - Again: *Count the kinds of hydrogen and read their areas* (1): its hydrogens.
   - Again: *Neighbors split a signal into one more line than their number* (1): its chain.
   - Again: *The pieces fit together in only one way* (1): **its structure**.
 
-### Site 7, Biochemistry (58)
+### Site 7, Biochemistry and Polymers (68)
 
-15 ideas, 58 stages.
+18 ideas, 68 stages.
 
 - **Amino Acids (7)**
   - *Every amino acid has the same core and its own side chain* (3): find the core; sort side chains by what they do; the mirror form living things use.
@@ -368,7 +393,8 @@ positions come from published tables, and the source is written beside the data.
   - *Hydrogen bonds hold the folds* (3): along a coil; between strands; between side chains.
   - *The order of amino acids can be worked out from pieces* (3): two pieces; three pieces that overlap; **a chain with a sulfur bridge**.
   - Again: *Charge depends on the pH* (1): **a chain of three at a given pH**.
-- **Sugars (9)**
+- **Sugars (11)**
+  - *A Fischer projection draws every sugar the same way* (2): from wedges to the flat drawing; the other hand of glucose. Used once more by the boss.
   - *A sugar closes on itself into a ring* (4): draw the arrows; the two forms that result; the chair and its places; a sugar that makes a ring of five.
   - *The link between sugars sets the shape of the chain* (3): a bent link; a straight one; **a link that leaves neither ring free to open**.
   - *Favored is not the same as fast* (1): a sugar in acid with an alcohol: the ring that forms first and the ring that is left in the end.
@@ -388,9 +414,13 @@ positions come from published tables, and the source is written beside the data.
   - *Bases pair by hydrogen bonds that match* (3): two bonds; three bonds; **a damaged base that pairs wrongly**.
   - Again: *Favored is not the same as fast* (1): the cell's fuel, which gives out energy in water and yet lasts until an enzyme acts.
   - Again: *A sugar closes on itself into a ring* (1): the ring in RNA.
+- **Polymers (8)**, added 2027-01-01
+  - *Chains form when a double bond opens or when water leaves* (4): a chain grows; a molecule with two ends; count the water; tie the chains together.
+  - *The piece that repeats shows what the chain was made from* (3): one monomer; two monomers in a thread; **a double bond left over**.
+  - Again: *A bent chain packs badly* (1): which form of one polymer stays soft.
 - **The Weaver (5)**
   - Again: *Charge depends on the pH* (1): a new chain.
-  - Again: *Hydrogen bonds hold the folds* (1): one change that breaks a fold.
+  - Again: *A Fischer projection draws every sugar the same way* (1): sugars whose two ends are made alike.
   - Again: *The link between sugars sets the shape of the chain* (1): three sugars.
   - Again: *Sugar and phosphate make the chain* (1): draw the step that breaks it.
   - Again: *Known moves explain enzymes never seen before* (1): **an enzyme new to the player**.
@@ -422,7 +452,7 @@ XP, levels and Erebus progress that players already have are safe.
 | Risk | How it is handled |
 | --- | --- |
 | A flaw in the first site is copied six times | The owner plays site 1 before site 2 starts. What is learned goes into the pitfall list in `PRODUCT.md` ("Thornmere") |
-| 405 stages feel the same | Practice changes the molecule and what makes it hard, the kind of answer varies, and each section ends on a harder case. `verify:chamber` refuses a copy, an idea worked fewer than three times, and a section that brings nothing back |
+| 464 stages feel the same | Practice changes the molecule and what makes it hard, the kind of answer varies, and each section ends on a harder case. `verify:chamber` refuses a copy, an idea worked fewer than three times, and a section that brings nothing back |
 | Names pile up, or the important ones are never taught | `verify:chamber` holds each site to its list of big names, three a section at the most, and refuses a molecule name that was not taught on a card, and more than one new name a section |
 | The larger map is slow | A region is built when the player nears it and dropped when far; `docs/prompts/thornmere-map-atv.md` sets the budgets |
 | A spectrum or a $\mathrm{p}K_\mathrm{a}$ is wrong | Every measured number is written with its source |

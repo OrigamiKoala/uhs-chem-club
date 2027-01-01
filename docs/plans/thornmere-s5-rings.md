@@ -84,9 +84,17 @@ a number of copies. The chamber now copies the shape into a plain mesh, and `ver
 - Furan with a maleimide, folded in when cool and pointing out when warm: *Molecules* 2020, 25, 243; *Green Chem.* 2021, 23, 5503.
 - The energy graphs' heights are fitted so that the temperatures come out near those reports. They are not measured, so the graphs carry no numbers.
 
+## Added 2027-01-01: one section
+
+From `usnco-coverage-and-quest-plan.md` section 4.7. The site has eight sections and 64 stages.
+
+- **Nitrogen Bases and Extraction** (station 3, the settling tower) follows *Aromatic Rings*, because whether the lone pair belongs to the ring decides how strong the base is.
+- **The boss** now asks *Four Nitrogens, One Proton* in place of *Charged Rings* (`archive/2027-01-01/thornmere-boss-stages/s5-rings.js`).
+- Two practice problems are in the bank.
+
 ## Stages
 
-This table is written from the site's own files. Choice and number together: 7 of 57.
+This table is written from the site's own files. Choice and number together: 6 of 64 (5 choice, 1 number).
 
 ### 1. Ring Strain and Chairs (9)
 
@@ -115,67 +123,79 @@ This table is written from the site's own files. Choice and number together: 7 o
 | 16 | Three Rings with Oxygen | lonering | pick | `C1=COC=CC=C1`, `C1C=COC=C1`, `C1=COC=C1` |
 | 17 | Two Nitrogens, One Proton | lonering | arrows | `CC1=CNC=N1`, `[OH3+]` |
 
-### 3. Substitution on Benzene (8)
+### 3. Nitrogen Bases and Extraction (7). Words: phenol, extraction
+
+| # | Title | Idea | Question | Form |
+| --- | --- | --- | --- | --- |
+| 18 | Three Nitrogens, Three Bases | basic | Rank these three from the strongest base to the weakest. | rank |
+| 19 | Nitrogen as Part of a Ring | lonering | Rank these four from the strongest base to the weakest. | rank |
+| 20 | Two Nitrogens in One Ring | basic | Acid gives this molecule one proton. Draw the arrows at the nitrogen that is the stronger base. | arrows |
+| 21 | One Nitrogen Helps Another | basic | This base is ten thousand times stronger than the same ring alone. Which atom takes the proton? | pick |
+| 22 | Two Layers in a Funnel | layers | These four are dissolved in ether and shaken with cold, dilute $\ce{HCl}$ in water. Which one goes into the water? | pick |
+| 23 | A Weak Base Is Choosy | layers | $\ce{H2CO3}$ has a $\mathrm{p}K_a$ of 6.4. Mark every molecule that $\ce{HCO3-}$ in water takes out of the ether. | pick |
+| 24 | Three Medicines and a Solvent | layers | The ether is shaken with $\ce{HCl}$, then $\ce{HCO3-}$, then $\ce{OH-}$. Tap the molecules in the order they leave. One stays, so tap it last. | rank |
+
+### 4. Substitution on Benzene (8)
 
 | # | Title | Idea | Kind | Molecules |
 | --- | --- | --- | --- | --- |
-| 18 | Bromine on Benzene | eas | arrows | `C1=CC=CC=C1`, `Br[Br+][Al-](Br)(Br)Br` |
-| 19 | A Nitrogen Electrophile | eas | arrows | `CC1=CC=C(C)C=C1`, `O=[N+]=O`, `O` |
-| 20 | What the Ion Becomes | huckel | choice | `[CH+]1C=CC=CC1Cl` |
-| 21 | A New Bond to Carbon | eas | arrows | `CC1=CC(C)=CC(C)=C1`, `CC(=O)[Cl+][Al-](Cl)(Cl)Cl` |
-| 22 | The Way Back | eas | arrows | `CC1=CC=C(C=C1)S(=O)(=O)[O-]`, `[OH3+]` |
-| 23 | Once or Many Times | friedel | rank | `CC(=O)C1=CC=CC=C1`, `C1=CC=CC=C1`, `CC(C)C1=CC=CC=C1` |
-| 24 | The Chain Changes First | friedel | arrows | `C1=CC=CC=C1`, `CC(C)C[Cl+][Al-](Cl)(Cl)Cl` |
-| 25 | Keep the Chain Straight | friedel | choice | `CCCCC1=CC=CC=C1` |
+| 25 | Bromine on Benzene | eas | arrows | `C1=CC=CC=C1`, `Br[Br+][Al-](Br)(Br)Br` |
+| 26 | A Nitrogen Electrophile | eas | arrows | `CC1=CC=C(C)C=C1`, `O=[N+]=O`, `O` |
+| 27 | What the Ion Becomes | huckel | choice | `[CH+]1C=CC=CC1Cl` |
+| 28 | A New Bond to Carbon | eas | arrows | `CC1=CC(C)=CC(C)=C1`, `CC(=O)[Cl+][Al-](Cl)(Cl)Cl` |
+| 29 | The Way Back | eas | arrows | `CC1=CC=C(C=C1)S(=O)(=O)[O-]`, `[OH3+]` |
+| 30 | Once or Many Times | friedel | rank | `CC(=O)C1=CC=CC=C1`, `C1=CC=CC=C1`, `CC(C)C1=CC=CC=C1` |
+| 31 | The Chain Changes First | friedel | arrows | `C1=CC=CC=C1`, `CC(C)C[Cl+][Al-](Cl)(Cl)Cl` |
+| 32 | Keep the Chain Straight | friedel | choice | `CCCCC1=CC=CC=C1` |
 
-### 4. Directing Groups (10)
-
-| # | Title | Idea | Kind | Molecules |
-| --- | --- | --- | --- | --- |
-| 26 | Where Is It Fastest? | donors | pick | `COC1=CC=CC=C1` |
-| 27 | Out of Reach | donors | pick | `CC1=CC=C[CH+]C1Br`, `CC1=CC(Br)[CH+]C=C1`, `CC1=C[CH+]C(Br)C=C1` |
-| 28 | Three Rates | donors | rank | `ClC1=CC=CC=C1`, `C1=CC=CC=C1`, `CC1=CC=CC=C1` |
-| 29 | The Least Slowed | pullers | pick | `O=[N+]([O-])C1=CC=CC=C1` |
-| 30 | Follow the Charge | pullers | arrows | `CC(=O)C1=CC=C[CH+]C1Br` |
-| 31 | One Group, Two Rings | pullers | pick | `O=C(OC1=CC=CC=C1)C2=CC=CC=C2` |
-| 32 | Two Groups That Agree | order | pick | `CC1=CC=C(C=C1)[N+](=O)[O-]` |
-| 33 | Two Groups That Disagree | order | pick | `COC1=CC=C(C)C=C1` |
-| 34 | A Route of Three | friedel | rank | `CCCC1=CC(N)=CC=C1`, `CCCC1=CC=CC=C1`, `CCC(=O)C1=CC=CC=C1`, `CCC(=O)C1=CC(=CC=C1)[N+](=O)[O-]` |
-| 35 | Keep a Place Free | order | rank | `CC1=CC=CC=C1Br`, `CC1=CC=C(Br)C=C1`, `CC1=CC=C(C=C1Br)S(=O)(=O)O`, `CC1=CC=C(C=C1)S(=O)(=O)O` |
-
-### 5. Closing a Ring (7)
+### 5. Directing Groups (10)
 
 | # | Title | Idea | Kind | Molecules |
 | --- | --- | --- | --- | --- |
-| 36 | Which Closes Fastest? | closing | pick | `BrCCC(=O)[O-]`, `BrCCCC(=O)[O-]`, `BrCCCCCCC(=O)[O-]` |
-| 37 | Two OH Groups Compete | closing | arrows | `OCCC(O)CCC(O)=[OH+]` |
-| 38 | Two Ways to Close | closing | arrows | `NCC(CBr)CCBr` |
-| 39 | The One That Stays Open | strain | pick | `NCCCCC(=O)O`, `NCCC(=O)O`, `NCCCC(=O)O` |
-| 40 | An Enolate Closes a Ring | ends | arrows | `C=C([O-])CCC(C)=O` |
-| 41 | Find the Two Ends | ends | pick | `CC(=O)CCCC=O` |
-| 42 | Open Chain to Ring | ends | rank | `CC(=O)C1CCCC1O`, `CC(=O)CCCCC=O`, `CC(=O)CCCCC(=O)O`, `CC(O)CCCCCO` |
+| 33 | Where Is It Fastest? | donors | pick | `COC1=CC=CC=C1` |
+| 34 | Out of Reach | donors | pick | `CC1=CC=C[CH+]C1Br`, `CC1=CC(Br)[CH+]C=C1`, `CC1=C[CH+]C(Br)C=C1` |
+| 35 | Three Rates | donors | rank | `ClC1=CC=CC=C1`, `C1=CC=CC=C1`, `CC1=CC=CC=C1` |
+| 36 | The Least Slowed | pullers | pick | `O=[N+]([O-])C1=CC=CC=C1` |
+| 37 | Follow the Charge | pullers | arrows | `CC(=O)C1=CC=C[CH+]C1Br` |
+| 38 | One Group, Two Rings | pullers | pick | `O=C(OC1=CC=CC=C1)C2=CC=CC=C2` |
+| 39 | Two Groups That Agree | order | pick | `CC1=CC=C(C=C1)[N+](=O)[O-]` |
+| 40 | Two Groups That Disagree | order | pick | `COC1=CC=C(C)C=C1` |
+| 41 | A Route of Three | friedel | rank | `CCCC1=CC(N)=CC=C1`, `CCCC1=CC=CC=C1`, `CCC(=O)C1=CC=CC=C1`, `CCC(=O)C1=CC(=CC=C1)[N+](=O)[O-]` |
+| 42 | Keep a Place Free | order | rank | `CC1=CC=CC=C1Br`, `CC1=CC=C(Br)C=C1`, `CC1=CC=C(C=C1Br)S(=O)(=O)O`, `CC1=CC=C(C=C1)S(=O)(=O)O` |
 
-### 6. The Diels–Alder Reaction (10)
-
-| # | Title | Idea | Kind | Molecules |
-| --- | --- | --- | --- | --- |
-| 43 | Six Atoms, Three Pairs | da | arrows | `C=C(C)C(C)=C`, `C=CC=O` |
-| 44 | The Diene That Cannot | da | pick | `C=C1CCCCC1=C`, `C=CC(C)=C`, `C=C1CCCC=C1` |
-| 45 | Read It Backward | da | pick | `COC(=O)C1CC2CC1C=C2` |
-| 46 | Same Side or Opposite? | kept | choice | `C=CC=C`, `COC(=O)/C=C\C(=O)OC` |
-| 47 | Groups on the Diene | kept | choice | `C/C=C/C=C/C`, `COC(=O)C#CC(=O)OC` |
-| 48 | Which Diene Was It? | kept | pick | `CC/C=C/C=C/CC`, `CC/C=C/C=C\CC`, `CC/C=C\C=C/CC` |
-| 49 | What a Diene Gives Up | lonering | rank | `C1=CNC=C1`, `C1=CCC=C1`, `C1=COC=C1` |
-| 50 | Folded In or Out | cold | pick | `O=C1OC(=O)[C@H]2[C@@H]1[C@H]1C[C@@H]2C=C1`, `O=C1OC(=O)[C@@H]2[C@H]1[C@H]1C[C@@H]2C=C1` |
-| 51 | Set the Temperature | cold | energy | `CN1C(=O)[C@H]2[C@@H](C1=O)[C@H]1O[C@@H]2C=C1`, `CN1C(=O)[C@@H]2[C@H](C1=O)[C@H]1O[C@@H]2C=C1` |
-| 52 | Hot Enough to Come Off | cold | pick | `C1=CC=C2C=CC=CC2=C1` |
-
-### 7. The Knot (5)
+### 6. Closing a Ring (7)
 
 | # | Title | Idea | Kind | Molecules |
 | --- | --- | --- | --- | --- |
-| 53 | Three Groups, One Chair | crowd | pick | `CC(C)[C@@H]1CC[C@@H](C)C[C@@H]1O` |
-| 54 | Charged Rings | huckel | pick | `C1=C[CH+]1`, `C1=C[CH+]C=C1`, `C1=CC=C[CH+]C=C1`, `C1=CC=C[CH-]C=C1`, `[CH-]1C=CC=C[CH-]C=C1` |
-| 55 | Three Groups on One Ring | order | rank | `CC(=O)C1=CC=C(Br)C=C1`, `CC(=O)C1=CC=C(Br)C(=C1)[N+](=O)[O-]`, `CC(=O)C1=CC=CC=C1`, `BrC1=CC=CC=C1` |
-| 56 | Two Carbonyls in Reach | ends | arrows | `C=C([O-])CCC(=O)CCCC=O` |
-| 57 | Between Cold and Hot | cold | energy | `O=C1NC(=O)[C@H]2[C@@H]1[C@]1(C)O[C@H]2C=C1`, `O=C1NC(=O)[C@@H]2[C@H]1[C@]1(C)O[C@H]2C=C1` |
+| 43 | Which Closes Fastest? | closing | pick | `BrCCC(=O)[O-]`, `BrCCCC(=O)[O-]`, `BrCCCCCCC(=O)[O-]` |
+| 44 | Two OH Groups Compete | closing | arrows | `OCCC(O)CCC(O)=[OH+]` |
+| 45 | Two Ways to Close | closing | arrows | `NCC(CBr)CCBr` |
+| 46 | The One That Stays Open | strain | pick | `NCCCCC(=O)O`, `NCCC(=O)O`, `NCCCC(=O)O` |
+| 47 | An Enolate Closes a Ring | ends | arrows | `C=C([O-])CCC(C)=O` |
+| 48 | Find the Two Ends | ends | pick | `CC(=O)CCCC=O` |
+| 49 | Open Chain to Ring | ends | rank | `CC(=O)C1CCCC1O`, `CC(=O)CCCCC=O`, `CC(=O)CCCCC(=O)O`, `CC(O)CCCCCO` |
+
+### 7. The Diels–Alder Reaction (10)
+
+| # | Title | Idea | Kind | Molecules |
+| --- | --- | --- | --- | --- |
+| 50 | Six Atoms, Three Pairs | da | arrows | `C=C(C)C(C)=C`, `C=CC=O` |
+| 51 | The Diene That Cannot | da | pick | `C=C1CCCCC1=C`, `C=CC(C)=C`, `C=C1CCCC=C1` |
+| 52 | Read It Backward | da | pick | `COC(=O)C1CC2CC1C=C2` |
+| 53 | Same Side or Opposite? | kept | choice | `C=CC=C`, `COC(=O)/C=C\C(=O)OC` |
+| 54 | Groups on the Diene | kept | choice | `C/C=C/C=C/C`, `COC(=O)C#CC(=O)OC` |
+| 55 | Which Diene Was It? | kept | pick | `CC/C=C/C=C/CC`, `CC/C=C/C=C\CC`, `CC/C=C\C=C/CC` |
+| 56 | What a Diene Gives Up | lonering | rank | `C1=CNC=C1`, `C1=CCC=C1`, `C1=COC=C1` |
+| 57 | Folded In or Out | cold | pick | `O=C1OC(=O)[C@H]2[C@@H]1[C@H]1C[C@@H]2C=C1`, `O=C1OC(=O)[C@@H]2[C@H]1[C@H]1C[C@@H]2C=C1` |
+| 58 | Set the Temperature | cold | energy | `CN1C(=O)[C@H]2[C@@H](C1=O)[C@H]1O[C@@H]2C=C1`, `CN1C(=O)[C@@H]2[C@H](C1=O)[C@H]1O[C@@H]2C=C1` |
+| 59 | Hot Enough to Come Off | cold | pick | `C1=CC=C2C=CC=CC2=C1` |
+
+### 8. The Knot (5)
+
+| # | Title | Idea | Kind | Molecules |
+| --- | --- | --- | --- | --- |
+| 60 | Three Groups, One Chair | crowd | pick | `CC(C)[C@@H]1CC[C@@H](C)C[C@@H]1O` |
+| 61 | Four Nitrogens, One Proton | basic | pick |  |
+| 62 | Three Groups on One Ring | order | rank | `CC(=O)C1=CC=C(Br)C=C1`, `CC(=O)C1=CC=C(Br)C(=C1)[N+](=O)[O-]`, `CC(=O)C1=CC=CC=C1`, `BrC1=CC=CC=C1` |
+| 63 | Two Carbonyls in Reach | ends | arrows | `C=C([O-])CCC(=O)CCCC=O` |
+| 64 | Between Cold and Hot | cold | energy | `O=C1NC(=O)[C@H]2[C@@H]1[C@]1(C)O[C@H]2C=C1`, `O=C1NC(=O)[C@@H]2[C@H]1[C@]1(C)O[C@H]2C=C1` |

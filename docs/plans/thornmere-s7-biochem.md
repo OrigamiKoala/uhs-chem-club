@@ -44,6 +44,15 @@ No person has played the site yet.
 - Lysozyme's two groups, pKa 6.2 and 3.7: Bartik, Redfield and Dobson, *Biophys. J.* 1994, 66, 1180.
 - Peptide hydrolysis with and without an enzyme, ATP: Radzicka and Wolfenden, *J. Am. Chem. Soc.* 1996, 118, 6105; Lehninger, Table 13-6.
 
+## Added 2027-01-01: one section and two stages
+
+From `usnco-coverage-and-quest-plan.md` section 4.7. The site has eight sections and 68 stages.
+
+- **Polymers** (station 7, the pleated house) follows *DNA and RNA*. A piece of a chain is drawn with `*` at the ends that go on. The water count is one less than the number of monomers, because one chain is left.
+- **Flatten a Sugar** and **The Other Hand of Glucose** are in *Sugars*: Fischer projections, D and L.
+- **The boss** now asks *Two Ends Made Alike* in place of *What Breaks a Coil* (`archive/2027-01-01/thornmere-boss-stages/s7-biochem.js`).
+- Two practice problems are in the bank.
+
 ## Stages
 
 Made from the section files. Molecules are what the stage shows, in SMILES.
@@ -75,7 +84,7 @@ Made from the section files. Molecules are what the stage shows, in SMILES.
 | 16 | Three Pieces in Order | order | These overlap in one chain of four amino acids. Tap the pieces in order, starting from the chain's free amine. | `N[C@@H](C)C(=O)N[C@@H](CC(=O)O)C(=O)O`, `N[C@@H](CC(=O)O)C(=O)N[C@@H](CCSC)C(=O)O`, `N[C@@H](CC1=CC=CC=C1)C(=O)N[C@@H](C)C(=O)O` | rank |
 | 17 | Cut, but Still in One Piece | order | An enzyme cut this chain once, on the acid side of the amino acid with $\smiles{*CCCCN}$. Mark the carbon and nitrogen it parted. | `N[C@@H](CSSC[C@H](NC(=O)[C@H](C)N)C(=O)O)C(=O)NCC(=O)N[C@@H](CCCCN)C(=O)O` | pick |
 
-### 3. Sugars (9)
+### 3. Sugars (11)
 
 | # | Title | Idea | Prompt | Molecules | Answer |
 | --- | --- | --- | --- | --- | --- |
@@ -83,60 +92,75 @@ Made from the section files. Molecules are what the stage shows, in SMILES.
 | 19 | Two Forms of One Ring | ring | These two are anomers of one sugar. In either of them, mark the carbon that was a carbonyl before the ring closed. | `OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@H]1O`, `OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@H]1O` | pick |
 | 20 | The Less Common Anomer | ring | In water, 36% of glucose is this anomer and 64% is the other. Mark the oxygen whose place explains why. | `OC[C@H]1O[C@H](O)[C@H](O)[C@@H](O)[C@@H]1O` | pick |
 | 21 | A Ring of Five | ring | This sugar has its carbonyl one place in from the end. Draw the arrows that close it into a ring of five. | `OC[C@@H](O)[C@@H](O)[C@H](O)C(=O)CO` | arrows |
-| 22 | One Sugar on Another | link | Two sugars are joined here. Mark the glycosidic bond. | `OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O` | pick |
-| 23 | Straight or Coiled | link | Which of these pairs of sugars would, if the chain went on in the same way, bend into a coil? | `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O`, `OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O`, `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@H]1O` | pick |
-| 24 | The Sugar in a Shell | flatbond | The shells of crabs are chains of this sugar. One bond outside its ring hardly turns. Mark it. | `CC(=O)N[C@@H]1[C@@H](O)[C@H](O)[C@@H](CO)O[C@H]1O` | pick |
-| 25 | First Five, Then Six | fast | A sugar reacts with $\ce{CH3OH}$ in acid. Find a temperature at which 80% becomes the ring of six in 12 hours. |  | energy |
-| 26 | The Sugar That Cannot Open | ring | Table sugar never reacts in the copper test. Which of these molecules is table sugar? | `[C@@H]1(O[C@@H]([C@@H]([C@@H](O)[C@@H]1O)O)OC[C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)CO`, `C(O)[C@@H]1[C@@H](O)[C@H](O)[C@@H](O)[C@H](O1)O[C@@]1(CO)[C@H]([C@@H]([C@@H](CO)O1)O)O`, `[C@H]1(O)[C@H](O[C@@H]2O[C@@H]([C@H]([C@H](O)[C@H]2O)O)CO)[C@@H](CO)O[C@H]([C@@H]1O)O` | pick |
+| 22 | Flatten a Sugar | cross | Which Fischer projection shows the sugar that is drawn with wedges? |  | pick |
+| 23 | The Other Hand of Glucose | cross | The first drawing is D-glucose. Which one is L-glucose? |  | pick |
+| 24 | One Sugar on Another | link | Two sugars are joined here. Mark the glycosidic bond. | `OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O` | pick |
+| 25 | Straight or Coiled | link | Which of these pairs of sugars would, if the chain went on in the same way, bend into a coil? | `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O`, `OC[C@H]1O[C@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O`, `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@H]1O` | pick |
+| 26 | The Sugar in a Shell | flatbond | The shells of crabs are chains of this sugar. One bond outside its ring hardly turns. Mark it. | `CC(=O)N[C@@H]1[C@@H](O)[C@H](O)[C@@H](CO)O[C@H]1O` | pick |
+| 27 | First Five, Then Six | fast | A sugar reacts with $\ce{CH3OH}$ in acid. Find a temperature at which 80% becomes the ring of six in 12 hours. |  | energy |
+| 28 | The Sugar That Cannot Open | ring | Table sugar never reacts in the copper test. Which of these molecules is table sugar? | `[C@@H]1(O[C@@H]([C@@H]([C@@H](O)[C@@H]1O)O)OC[C@@H]1[C@H]([C@@H]([C@H]([C@@H](O1)O)O)O)O)CO`, `C(O)[C@@H]1[C@@H](O)[C@H](O)[C@@H](O)[C@H](O1)O[C@@]1(CO)[C@H]([C@@H]([C@@H](CO)O1)O)O`, `[C@H]1(O)[C@H](O[C@@H]2O[C@@H]([C@H]([C@H](O)[C@H]2O)O)CO)[C@@H](CO)O[C@H]([C@@H]1O)O` | pick |
 
 ### 4. Fats and Membranes (10)
 
 | # | Title | Idea | Prompt | Molecules | Answer |
 | --- | --- | --- | --- | --- | --- |
-| 27 | Taking a Fat Apart | esters | Hydroxide frees all three chains of this triglyceride. Mark every bond that breaks. | `CCCC(=O)OCC(OC(=O)CCC)COC(=O)CCC` | pick |
-| 28 | Making Soap | esters | Hydroxide frees the last chain of a fat. Draw the attack, the loss of the leaving group, and the proton transfer. | `CCCC(=O)OCC(O)CO`, `[OH-]` | arrows |
-| 29 | Two Bonds Go First | esters | Cold, dilute hydroxide breaks two bonds of this phospholipid and leaves the others for later. Mark the two. | `CCCCC(=O)OC[C@H](COP(=O)([O-])OCC[NH3+])OC(=O)CCCC` | pick |
-| 30 | A Sugar on a Fat | link | Green leaves are full of this molecule, with longer chains. Mark its glycosidic bond. | `[C@H](COC(=O)CCC)(OC(CCC)=O)CO[C@H]1[C@H](O)[C@@H](O)[C@@H](O)[C@H](O1)CO` | pick |
-| 31 | Where the Chain Bends | pack | Butter contains a little of this acid. Mark the double bond that keeps its neighbors from lying close. | `CCCCCC/C=C/C=C\CCCCCCCC(=O)O` | pick |
-| 32 | Still Liquid in the Cold | pack | Each of these acids has 20 carbons. Which one is still a liquid at $-20\ ^\circ\mathrm{C}$? | `CCCCCCCC/C=C\CCCCCCCCCC(=O)O`, `CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)O`, `CCCCCCCCCCCCCCCCCCCC(=O)O` | pick |
-| 33 | From Hard Fat to Oil | pack | These four acids all have 18 carbons. Tap them in order, from the highest melting point to the lowest. | `CCCCCCCC/C=C\CCCCCCCC(=O)O`, `CCCCCCCCCCCCCCCCCC(=O)O`, `CCCCC/C=C\C/C=C\CCCCCCCC(=O)O`, `CCCCCCCC/C=C/CCCCCCCC(=O)O` | rank |
-| 34 | Lifting Oil Into Water | water | Which of these can surround a drop of oil and keep it spread out in water? | `CCCCCCCCCCCC`, `CCOS(=O)(=O)[O-]`, `CCCCCCCCCCCCOS(=O)(=O)[O-]`, `OCC(O)CO` | pick |
-| 35 | The Middle of a Membrane | water | This molecule is part of a bilayer. Mark its two carbons that lie closest to the middle of it. | `CCCCCCCC(=O)OC[C@H](COP(=O)([O-])OCC[N+](C)(C)C)OC(=O)CCCCCCC` | pick |
-| 36 | Who Gets Through | water | Tap these molecules in the order in which they would cross the middle of a bilayer, fastest first. | `O[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O`, `C1=CC=C2C(=C1)C=CN2`, `O[C@@H]1O[C@H](COP(=O)([O-])[O-])[C@@H](O)[C@H](O)[C@H]1O`, `OCC(O)CO` | rank |
+| 29 | Taking a Fat Apart | esters | Hydroxide frees all three chains of this triglyceride. Mark every bond that breaks. | `CCCC(=O)OCC(OC(=O)CCC)COC(=O)CCC` | pick |
+| 30 | Making Soap | esters | Hydroxide frees the last chain of a fat. Draw the attack, the loss of the leaving group, and the proton transfer. | `CCCC(=O)OCC(O)CO`, `[OH-]` | arrows |
+| 31 | Two Bonds Go First | esters | Cold, dilute hydroxide breaks two bonds of this phospholipid and leaves the others for later. Mark the two. | `CCCCC(=O)OC[C@H](COP(=O)([O-])OCC[NH3+])OC(=O)CCCC` | pick |
+| 32 | A Sugar on a Fat | link | Green leaves are full of this molecule, with longer chains. Mark its glycosidic bond. | `[C@H](COC(=O)CCC)(OC(CCC)=O)CO[C@H]1[C@H](O)[C@@H](O)[C@@H](O)[C@H](O1)CO` | pick |
+| 33 | Where the Chain Bends | pack | Butter contains a little of this acid. Mark the double bond that keeps its neighbors from lying close. | `CCCCCC/C=C/C=C\CCCCCCCC(=O)O` | pick |
+| 34 | Still Liquid in the Cold | pack | Each of these acids has 20 carbons. Which one is still a liquid at $-20\ ^\circ\mathrm{C}$? | `CCCCCCCC/C=C\CCCCCCCCCC(=O)O`, `CCCCC/C=C\C/C=C\C/C=C\C/C=C\CCCC(=O)O`, `CCCCCCCCCCCCCCCCCCCC(=O)O` | pick |
+| 35 | From Hard Fat to Oil | pack | These four acids all have 18 carbons. Tap them in order, from the highest melting point to the lowest. | `CCCCCCCC/C=C\CCCCCCCC(=O)O`, `CCCCCCCCCCCCCCCCCC(=O)O`, `CCCCC/C=C\C/C=C\CCCCCCCC(=O)O`, `CCCCCCCC/C=C/CCCCCCCC(=O)O` | rank |
+| 36 | Lifting Oil Into Water | water | Which of these can surround a drop of oil and keep it spread out in water? | `CCCCCCCCCCCC`, `CCOS(=O)(=O)[O-]`, `CCCCCCCCCCCCOS(=O)(=O)[O-]`, `OCC(O)CO` | pick |
+| 37 | The Middle of a Membrane | water | This molecule is part of a bilayer. Mark its two carbons that lie closest to the middle of it. | `CCCCCCCC(=O)OC[C@H](COP(=O)([O-])OCC[N+](C)(C)C)OC(=O)CCCCCCC` | pick |
+| 38 | Who Gets Through | water | Tap these molecules in the order in which they would cross the middle of a bilayer, fastest first. | `O[C@@H]1O[C@H](CO)[C@@H](O)[C@H](O)[C@H]1O`, `C1=CC=C2C(=C1)C=CN2`, `O[C@@H]1O[C@H](COP(=O)([O-])[O-])[C@@H](O)[C@H](O)[C@H]1O`, `OCC(O)CO` | rank |
 
 ### 5. Enzyme Mechanisms (9)
 
 | # | Title | Idea | Prompt | Molecules | Answer |
 | --- | --- | --- | --- | --- | --- |
-| 37 | The First Attack | steps | This enzyme cuts proteins. Draw its first step, in which three pairs move and oxygen attacks the amide. | `CC(=O)NC`, `CO`, `CC1=CN=CN1` | arrows |
-| 38 | The First Piece Leaves | steps | The enzyme is attached now. Draw the step in which nitrogen leaves and takes a proton with it. | `CCC([O-])(OC)NCC`, `CC1=C[NH+]=CN1` | arrows |
-| 39 | Water Frees the Enzyme | steps | An ester still holds the second piece on the enzyme. Water takes it off. Draw both steps. | `CC(C)C(=O)OC`, `O`, `CC1=CN=CN1` | arrows |
-| 40 | Put the Steps in Order | steps | Another enzyme cuts $\smiles{CCC(=O)NC}$ with a sulfur of its own. Tap what forms along the way, in order. | `CCC(=O)SC`, `CCC(=O)[O-]`, `CCC([O-])(SC)NC`, `CCC(O)([O-])SC` | rank |
-| 41 | Downhill but Slow | fast | Way A is water alone, and way B is an enzyme. Mark the one place whose height explains the enzyme's speed. |  | energy |
-| 42 | Carbon Dioxide Falls Off | known | This molecule is held in an active site and loses $\ce{CO2}$. Draw the three arrows. | `CC(=[NH+]C)CC(=O)[O-]` | arrows |
-| 43 | The Best pH for an Enzyme | ph | An enzyme in tears works only when one acid holds its proton and the other has lost it. Make 80% of it ready. | `CCC(=O)O`, `CC(=O)O` | ph |
-| 44 | Stuck in the Active Site | steps | This is the core of penicillin. An oxygen of a bacterial enzyme opens its strained amide. Draw both steps. | `CC1(C)S[C@@H]2[C@H](NC(C)=O)C(=O)N2[C@H]1C(=O)[O-]`, `C[O-]` | arrows |
-| 45 | Four Arrows at Once | known | In one step this ketone gets a C=C bond between two carbons that hold oxygen. Draw all the arrows. | `O=C(CO)COP(=O)([O-])[O-]`, `CC(=O)[O-]`, `CC1=CN=CN1` | arrows |
+| 39 | The First Attack | steps | This enzyme cuts proteins. Draw its first step, in which three pairs move and oxygen attacks the amide. | `CC(=O)NC`, `CO`, `CC1=CN=CN1` | arrows |
+| 40 | The First Piece Leaves | steps | The enzyme is attached now. Draw the step in which nitrogen leaves and takes a proton with it. | `CCC([O-])(OC)NCC`, `CC1=C[NH+]=CN1` | arrows |
+| 41 | Water Frees the Enzyme | steps | An ester still holds the second piece on the enzyme. Water takes it off. Draw both steps. | `CC(C)C(=O)OC`, `O`, `CC1=CN=CN1` | arrows |
+| 42 | Put the Steps in Order | steps | Another enzyme cuts $\smiles{CCC(=O)NC}$ with a sulfur of its own. Tap what forms along the way, in order. | `CCC(=O)SC`, `CCC(=O)[O-]`, `CCC([O-])(SC)NC`, `CCC(O)([O-])SC` | rank |
+| 43 | Downhill but Slow | fast | Way A is water alone, and way B is an enzyme. Mark the one place whose height explains the enzyme's speed. |  | energy |
+| 44 | Carbon Dioxide Falls Off | known | This molecule is held in an active site and loses $\ce{CO2}$. Draw the three arrows. | `CC(=[NH+]C)CC(=O)[O-]` | arrows |
+| 45 | The Best pH for an Enzyme | ph | An enzyme in tears works only when one acid holds its proton and the other has lost it. Make 80% of it ready. | `CCC(=O)O`, `CC(=O)O` | ph |
+| 46 | Stuck in the Active Site | steps | This is the core of penicillin. An oxygen of a bacterial enzyme opens its strained amide. Draw both steps. | `CC1(C)S[C@@H]2[C@H](NC(C)=O)C(=O)N2[C@H]1C(=O)[O-]`, `C[O-]` | arrows |
+| 47 | Four Arrows at Once | known | In one step this ketone gets a C=C bond between two carbons that hold oxygen. Draw all the arrows. | `O=C(CO)COP(=O)([O-])[O-]`, `CC(=O)[O-]`, `CC1=CN=CN1` | arrows |
 
 ### 6. DNA and RNA (8)
 
 | # | Title | Idea | Prompt | Molecules | Answer |
 | --- | --- | --- | --- | --- | --- |
-| 46 | The Sugar in the Middle | chain | Mark every carbon that belongs to the sugar of this nucleotide. | `O=P([O-])([O-])OC[C@H]1O[C@H](C[C@@H]1O)N1C=C(C)C(=O)NC1=O` | pick |
-| 47 | One Link Longer | chain | The sugar at the end of a growing DNA chain attacks a nucleotide that carries three phosphates. Draw the arrows. | `CC([O-])C`, `COP(=O)([O-])OP(=O)([O-])OP(=O)([O-])[O-]` | arrows |
-| 48 | Where the Carbonyl Was | ring | Before this sugar closed its ring and took on a base, it was an aldehyde. Mark the carbon of that aldehyde. | `OC[C@H]1O[C@H]([C@H](O)[C@@H]1O)N1C=NC2=C1N=CN=C2N` | pick |
-| 49 | Why RNA Falls Apart | chain | RNA has one more $\ce{OH}$ than DNA, here without its proton. It cuts its own chain. Draw the arrows. | `[O-][C@@H]1COC[C@@H]1OP(=O)([O-])OC` | arrows |
-| 50 | Two Bases Meet | pairs | Mark the hydrogens that hold this base pair together. | `CN1C=NC2=C1N=CN=C2N`, `CN1C=C(C)C(=O)NC1=O` | pick |
-| 51 | Three Bonds to a Pair | pairs | Which of the other three bases can hold the labeled one with three hydrogen bonds? | `CN1C=C(C)C(=O)NC1=O`, `CN1C=CC(N)=NC1=O`, `CN1C=NC2=C1N=CN=C2N`, `CN1C=NC2=C1N=C(N)NC2=O` | pick |
-| 52 | Why the Store Does Not Leak | fast | Cells store energy in a chain of three phosphates. Water can cut it in two places. Why does it still last? |  | choice |
-| 53 | A Letter Changed by Water | pairs | Now and then water turns the $\ce{NH2}$ of $\smiles{CN1C=CC(N)=NC1=O}$ into a C=O. Which base does the changed one pair with? | `CN1C=CC(=O)NC1=O`, `CN1C=NC2=C1N=C(N)NC2=O`, `CN1C=NC2=C1N=CN=C2N`, `CN1C=C(C)C(=O)NC1=O` | pick |
+| 48 | The Sugar in the Middle | chain | Mark every carbon that belongs to the sugar of this nucleotide. | `O=P([O-])([O-])OC[C@H]1O[C@H](C[C@@H]1O)N1C=C(C)C(=O)NC1=O` | pick |
+| 49 | One Link Longer | chain | The sugar at the end of a growing DNA chain attacks a nucleotide that carries three phosphates. Draw the arrows. | `CC([O-])C`, `COP(=O)([O-])OP(=O)([O-])OP(=O)([O-])[O-]` | arrows |
+| 50 | Where the Carbonyl Was | ring | Before this sugar closed its ring and took on a base, it was an aldehyde. Mark the carbon of that aldehyde. | `OC[C@H]1O[C@H]([C@H](O)[C@@H]1O)N1C=NC2=C1N=CN=C2N` | pick |
+| 51 | Why RNA Falls Apart | chain | RNA has one more $\ce{OH}$ than DNA, here without its proton. It cuts its own chain. Draw the arrows. | `[O-][C@@H]1COC[C@@H]1OP(=O)([O-])OC` | arrows |
+| 52 | Two Bases Meet | pairs | Mark the hydrogens that hold this base pair together. | `CN1C=NC2=C1N=CN=C2N`, `CN1C=C(C)C(=O)NC1=O` | pick |
+| 53 | Three Bonds to a Pair | pairs | Which of the other three bases can hold the labeled one with three hydrogen bonds? | `CN1C=C(C)C(=O)NC1=O`, `CN1C=CC(N)=NC1=O`, `CN1C=NC2=C1N=CN=C2N`, `CN1C=NC2=C1N=C(N)NC2=O` | pick |
+| 54 | Why the Store Does Not Leak | fast | Cells store energy in a chain of three phosphates. Water can cut it in two places. Why does it still last? |  | choice |
+| 55 | A Letter Changed by Water | pairs | Now and then water turns the $\ce{NH2}$ of $\smiles{CN1C=CC(N)=NC1=O}$ into a C=O. Which base does the changed one pair with? | `CN1C=CC(=O)NC1=O`, `CN1C=NC2=C1N=C(N)NC2=O`, `CN1C=NC2=C1N=CN=C2N`, `CN1C=C(C)C(=O)NC1=O` | pick |
 
-### 7. The Weaver (5)
+### 7. Polymers (8). Words: monomer, polymer, cross-link
+
+| # | Title | Idea | Question | Form |
+| --- | --- | --- | --- | --- |
+| 56 | A Chain Grows | joins | Two alkene molecules join this carbocation, one after the other. Draw both steps. | arrows |
+| 57 | A Molecule With Two Ends | joins | Warm acid takes out water wherever it can. Which of these makes a long chain with others of its own kind? | pick |
+| 58 | Find What It Was Made From | unit | This is a piece of a clear, hard plastic: $\smiles{*CC(C)(C(=O)OC)CC(C)(C(=O)OC)*}$. Draw its monomer. | sketch |
+| 59 | Count the Water | joins | All 160 molecules join into one long chain. How many water molecules are given off? | number |
+| 60 | Two Monomers, One Thread | unit | This is a piece of a strong thread: $\smiles{*C(=O)CCCCC(=O)NCCCCCCN*}$. Mark the two monomers that lost water to make it. | pick |
+| 61 | Which One Stays Soft? | pack | These are pieces of three kinds of the same polymer. Two form crystals. Which one stays soft because its chains cannot lie close together? | pick |
+| 62 | A Double Bond Left Over | unit | This is a piece of the rubber in a car tire: $\smiles{*CC=CCCC(C1=CC=CC=C1)CC=CC*}$. Mark its two monomers. | pick |
+| 63 | Tie the Chains Together | joins | The alkene $\smiles{C=CC1=CC=CC=C1}$ makes separate chains. A little of one of these turns them into a solid that no liquid dissolves. Which one? | pick |
+
+### 8. The Weaver (5)
 
 | # | Title | Idea | Prompt | Molecules | Answer |
 | --- | --- | --- | --- | --- | --- |
-| 54 | No Net Charge | ph | Two amino acids are joined here. Set the pH to the isoelectric point of the pair. | `[NH3+]CC(=O)N[C@@H](CCCC[NH3+])C(=O)O` | ph |
-| 55 | What Breaks a Coil | folds | Joined into the middle of a chain, one of these leaves a gap in the hydrogen bonds of an alpha helix. Which one? | `N[C@@H](CCC(N)=O)C(=O)O`, `N[C@@H](CC(C)C)C(=O)O`, `N1CCC[C@H]1C(=O)O`, `N[C@@H](C)C(=O)O` | pick |
-| 56 | One Bend in the Chain | link | Three sugars are joined by two glycosidic bonds. Mark the one that bends the chain. | `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@@H](O[C@H]3[C@H](O)[C@@H](O)[C@H](O)O[C@@H]3CO)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O` | pick |
-| 57 | Cutting the Thread | chain | An enzyme cuts DNA with water and a base. The oxygen opposite the water leaves. Draw the step. | `CCOP(=O)([O-])OC`, `O`, `CC1=CN=CN1` | arrows |
-| 58 | The Enzyme That Cleans Soil | known | A side chain of this enzyme takes a poison apart, and hydroxide then frees the enzyme. Draw all three steps. | `CCC(=O)[O-]`, `ClCCCl`, `[OH-]` | arrows |
+| 64 | No Net Charge | ph | Two amino acids are joined here. Set the pH to the isoelectric point of the pair. | `[NH3+]CC(=O)N[C@@H](CCCC[NH3+])C(=O)O` | ph |
+| 65 | Two Ends Made Alike | cross | Strong acid and an oxidant turn both ends of a sugar into $\ce{COOH}$. Mark every sugar whose product matches its own mirror image. |  | pick |
+| 66 | One Bend in the Chain | link | Three sugars are joined by two glycosidic bonds. Mark the one that bends the chain. | `OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@@H](O[C@H]3[C@H](O)[C@@H](O)[C@H](O)O[C@@H]3CO)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O` | pick |
+| 67 | Cutting the Thread | chain | An enzyme cuts DNA with water and a base. The oxygen opposite the water leaves. Draw the step. | `CCOP(=O)([O-])OC`, `O`, `CC1=CN=CN1` | arrows |
+| 68 | The Enzyme That Cleans Soil | known | A side chain of this enzyme takes a poison apart, and hydroxide then frees the enzyme. Draw all three steps. | `CCC(=O)[O-]`, `ClCCCl`, `[OH-]` | arrows |

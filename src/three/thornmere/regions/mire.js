@@ -9,6 +9,7 @@
  *   4 log hall      two trunks that fell side by side are its walls; rafters stand on their backs and carry turf
  *   5 spawn house   old window glass on a plinth of turf: warm, bright, and full of sown logs
  *   6 weaver lodge  leaning poles that cross fifteen metres up, hung with mats; a loom, and a pair of ropes laid round each other
+ *   and the pleated house, which came later (`later-rooms.js`)
  *
  * `buildMire` is a generator: it yields after every few parts, so the world can lay the region while the player drives up to it.
  */
@@ -27,6 +28,7 @@ import { mergeStatic } from '../../materials/pbr-kit.js';
 import { log, wall, segD, ropeGeometry } from './parts.js';
 import { sinew, sheet, hoop } from './roots.js';
 import { quilt, turf, bracket, cake, caps, stick } from './moss.js';
+import { LATER_ROOMS } from './later-rooms.js';
 
 const R0 = regionOf('s7-biochem');
 const CZ = ROOM.cz, TAU = Math.PI * 2;
@@ -397,6 +399,7 @@ const BUILD = {
   }
 };
 function* room(w, site) {
+  if (LATER_ROOMS[site.structure]) return yield* LATER_ROOMS[site.structure](w, site);
   const h = start(w, site.id, site.structure);
   yield* BUILD[site.structure](w, site, h.k, h);
   yield;

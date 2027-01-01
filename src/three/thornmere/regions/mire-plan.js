@@ -25,14 +25,15 @@ const BED = -1.6;
 
 /* ------------------------------------------------------------------ the stations */
 
-/** The six rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track]. */
+/** The seven rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track]. */
 const ROOMS = [
   ['s7-1', 's7-biochem@1', 'Station 1 - Amino Acids', 'moss-dome', [-31, -37], 1.25, [-13.5, -40], 'THM-37', 'deck', [[-14.6, -39.6]]],
   ['s7-2', 's7-biochem@2', 'Station 2 - Peptides and Proteins', 'root-lean', [16, -42.5], 1.3, [10, -17], 'THM-38', 'shelf', [[10.4, -18.6]]],
   ['s7-3', 's7-biochem@3', 'Station 3 - Sugars', 'shelf-house', [47.5, -12.5], 1.25, [27, -6], 'THM-39', 'desk', [[28.8, -6.6]]],
   ['s7-4', 's7-biochem@4', 'Station 4 - Fats and Membranes', 'log-hall', [35, 32.5], 1.3, [21, 18], 'THM-40', 'deck', [[22, 19]]],
   ['s7-5', 's7-biochem@5', 'Station 5 - Enzyme Mechanisms', 'spawn-house', [0, 44.5], 1.25, [0.5, 21], 'THM-41', 'shelf', [[0.5, 22.6]]],
-  ['s7-6', 's7-biochem@6', 'Station 6 - DNA and RNA', 'weaver-lodge', [8, 2], 1.35, [-14, 9.6], 'THM-42', 'desk', [[-12.6, 9.2]]]
+  ['s7-6', 's7-biochem@6', 'Station 6 - DNA and RNA', 'weaver-lodge', [8, 2], 1.35, [-14, 9.6], 'THM-42', 'desk', [[-12.6, 9.2]]],
+  ['s7-7', 's7-biochem@7', 'Station 7 - Polymers', 'pleated-house', [54.2, 20], 1.25, [37, 13.6], 'THM-49', 'deck', [[28.2, 8.6], [36.6, 13.5]]]
 ];
 export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure, at, top, looks, plate, skin, walk], i) => Object.freeze({
   id, questId, label, structure, at, top, face: unit(at, looks), plate, skin, stage: i + 1, walk
@@ -93,7 +94,7 @@ export function trunkAway(u, v, low = 3) {
 export const NURSED = Object.freeze([[0.1, 0.42, 'oldB'], [0.235, 0.5, 'oldA'], [0.36, 0.36, 'oldB'], [0.5, 0.47, 'oldA'], [0.62, 0.34, 'oldB'], [0.735, 0.43, 'oldB'], [0.88, 0.32, 'oldA']]);
 /** Living and dead, between the rooms and out in the tar: [kind, u, v, size]. */
 const WOOD = [
-  ['oldA', -48, 31, 0.8], ['oldB', -12, -56, 0.78], ['oldC', 54, 22, 0.62], ['oldB', 2, -31.6, 0.46], ['oldA', -23, -22.6, 0.44]
+  ['oldA', -48, 31, 0.8], ['oldB', -12, -56, 0.78], ['oldC', 70, 24, 0.9], ['oldB', 2, -31.6, 0.46], ['oldA', -23, -22.6, 0.44]
 ];
 const STEM = { oldA: 1.25, oldB: 1.0, oldC: 1.5, deadA: 0.85, deadB: 1.0 };
 /** Every tree of the region, as `Forest.stand` takes them: { kind, u, v, s, turn, tilt, r }, `r` the room its foot takes; `y` where it does not stand on the ground. */
@@ -106,7 +107,7 @@ export const TREES = Object.freeze([
 
 /** Where the moss has not met yet and the tar lies open: [u, v, radius]. The second is the pit the great trunk's roots came out of. */
 export const POOLS = Object.freeze([
-  [-49, 10.6, 3.0], [-39.4, 29.4, 3.5], [-11, -7, 3.6], [35, -46.5, 3.0], [42.6, 3.6, 2.5], [51.5, 20, 3.2], [-17.5, 52, 2.9], [-3.6, -45, 3.4], [-21, 22.6, 3.0], [-53, -24.6, 3.2]
+  [-49, 10.6, 3.0], [-39.4, 29.4, 3.5], [-11, -7, 3.6], [35, -46.5, 3.0], [42.6, 3.6, 2.5], [-17.5, 52, 2.9], [-3.6, -45, 3.4], [-21, 22.6, 3.0], [-53, -24.6, 3.2]
 ]);
 export const poolAway = (u, v) => Math.min(...POOLS.map(([x, y, r]) => { const du = u - x, dv = v - y, a = Math.atan2(dv, du); return Math.hypot(du, dv) - r * (1 + 0.15 * Math.sin(a * 2 + x) + 0.1 * Math.sin(a * 5 + y)); }));
 const beach = (y, t) => (t <= 0 ? BED : t >= 1 ? y : t < 0.24 ? lerp(BED, LAKE - 0.04, t / 0.24) : lerp(LAKE - 0.04, y, 0.45 * (t - 0.24) / 0.76 + 0.55 * smooth(0.24, 1, t)));

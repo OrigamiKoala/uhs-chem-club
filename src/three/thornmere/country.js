@@ -57,7 +57,7 @@ const FAR_SMALL = 80;
 const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
-const NEAR_CASE = 38, NEAR_LAMP = 50, CASE_BAND = 9;
+const NEAR_CASE = 38, NEAR_LAMP = 38, CASE_BAND = 9;
 /** The swamp's ground is drawn in full within this many metres of the player. */
 const FAR_SWAMP = 110;
 /** Its works stand whole while the player is this near the swamp's middle (m), and are the one low shape from beyond the second: the edge runs out of them between. */
@@ -511,7 +511,7 @@ export class Country {
     for (const m of w.worksDrawn?.movers || []) this.far(m.o, ENGINE_FAR, 8, eye);
     for (const q of w.worksDrawn?.details || []) this.far(q.o, DETAIL_FAR, 9, eye);
     for (const s of this.regions.values()) if (s.near && s.box) for (const d of s.details || []) standAt(d.o, eye, this.wholeTo(s, d.far * 1.22));
-    for (const r of this.roomFar) standAt(r.o, eye);
+    for (const r of this.roomFar) if (standAt(r.o, eye) && r.to && Math.hypot(eye.x - r.x, eye.z - r.z) > r.to) r.o.visible = false;
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.
     for (const s of this.regions.values()) if (s.shown) for (const o of s.near.userData.lotted || []) drawLots(o, eye, this.wholeTo(s, lotsFrom(o)));
@@ -550,10 +550,9 @@ export class Country {
       if (b.isEmpty() || o.name === 'pools') return;
       b.getCenter(c);
       const r = Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
-      // The gate of the fortress is a landmark: it goes only when it is a shade in the haze.
-      const landmark = Math.hypot(c.x - 44, c.z + 83) < 22 && b.max.y > 9;
+      // A room of the swamp, and the gate of the fortress, has a stand-in (`roomFar`) for when it is far off.
       const room = r < 26 ? this.roomFar.find(s => Math.hypot(s.x - c.x, s.z - c.z) < 14) : null;
-      const far = room ? FAR_ROOM : landmark ? 200 : r < 8 ? FAR_SMALL : FAR_PROP;
+      const far = room ? FAR_ROOM : r < 8 ? FAR_SMALL : FAR_PROP;
       out.push({ o, far, band: room ? ROOM_BAND : PROP_BAND });
     };
     for (const o of w.scene.children) take(o);

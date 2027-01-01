@@ -36,14 +36,15 @@ export const CROWN = Object.freeze([[-8, -3, 9.7, 1], [-9.6, -13, 9.5, 1], [-4.5
 
 /* ------------------------------------------------------------------ the stations */
 
-/** The six rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track]. */
+/** The seven rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track]. */
 const ROOMS = [
   ['s6-1', 's6-spectra@1', 'Station 1 - Mass Spectra', 'blasted-bole', [-40, 19.5], 3.3, [-25, 32], 'THM-31', 'deck', [[-25.4, 32.2]]],
   ['s6-2', 's6-spectra@2', 'Station 2 - Infrared Spectra', 'dug-house', [-33, -35.5], 4.4, [-36.6, -15], 'THM-32', 'shelf', [[-36.4, -15.4]]],
   ['s6-3', 's6-spectra@3', 'Station 3 - Carbon-13 NMR', 'pole-lodge', [-6.5, -44], 7.9, [-2.5, -26.6], 'THM-33', 'desk', [[-2.6, -26.8]]],
   ['s6-4', 's6-spectra@4', 'Station 4 - Proton NMR', 'horn-house', [35, -36], 7.4, [20.6, -27.6], 'THM-34', 'deck', [[21, -27.8]]],
   ['s6-5', 's6-spectra@5', 'Station 5 - Splitting', 'harp-house', [42.4, -0.5], 7.2, [25, -3.4], 'THM-35', 'shelf', [[25.6, -3.4]]],
-  ['s6-6', 's6-spectra@6', 'Station 6 - Combining Spectra', 'wire-loft', [10, -14], 11.1, [-2, 0], 'THM-36', 'desk', [[-1.6, -0.4]]]
+  ['s6-6', 's6-spectra@6', 'Station 6 - Chemical Tests', 'iron-vault', [41, 27], 5.9, [20, 28.4], 'THM-48', 'desk', [[21.4, 28.3], [28, 27.9]]],
+  ['s6-7', 's6-spectra@7', 'Station 7 - Combining Spectra', 'wire-loft', [10, -14], 11.1, [-2, 0], 'THM-36', 'desk', [[-1.6, -0.4]]]
 ];
 export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure, at, top, looks, plate, skin, walk], i) => Object.freeze({
   id, questId, label, structure, at, top, face: unit(at, looks), plate, skin, stage: i + 1, walk
@@ -72,7 +73,7 @@ const BURNED = [
   ['back', 'snagA', -21.5, -56, 0.84, 0.2, [-0.04, -0.06]],
   ['point', 'snagB', 2, 55.5, 0.98, 1.0, [0, 0.08]],
   ['brow', 'snagB', 20.4, -55.5, 0.86, 3.3, [0.05, -0.08]],
-  ['end', 'snagB', 58, 14, 0.92, 0.6, [0.1, 0.02]]
+  ['end', 'snagB', 62, 13, 0.92, 0.6, [0.1, 0.02]]
 ];
 /** Down by the shore the forest begins again: dead, then living, out in the tar. [kind, u, v, size] */
 const SHORE = [
@@ -92,7 +93,7 @@ export const TREES = Object.freeze([
 export const WIRES = Object.freeze([
   ['great', 0.62, 'west', 0.66], ['great', 0.58, 'south', 0.7], ['great', 0.66, 'fork', 0.68], ['great', 0.55, 'door', 0.68], ['great', 0.68, 'south', 0.8], ['great', 0.64, 'fork', 0.62],
   ['fork', 0.66, 'north', 0.6], ['north', 0.68, 'cliff', 0.62], ['cliff', 0.56, 'east', 0.64], ['east', 0.7, 'south', 0.62], ['south', 0.56, 'low', 0.6], ['west', 0.58, 'fork', 0.58], ['fork', 0.52, 'back', 0.6], ['south', 0.5, 'point', 0.6], ['north', 0.52, 'brow', 0.6], ['east', 0.56, 'end', 0.62],
-  ['great', 0.5, 's6-6'], ['fork', 0.44, 's6-6'], ['north', 0.44, 's6-6'], ['cliff', 0.48, 's6-6'], ['east', 0.46, 's6-6'], ['south', 0.44, 's6-6'],
+  ['great', 0.5, 's6-7'], ['fork', 0.44, 's6-7'], ['north', 0.44, 's6-7'], ['cliff', 0.48, 's6-7'], ['east', 0.46, 's6-7'], ['south', 0.44, 's6-7'],
   ['great', 0.4, 's6-1'], ['fork', 0.4, 's6-3'], ['cliff', 0.42, 's6-4'], ['east', 0.4, 's6-5'], ['west', 0.4, 's6-2']
 ]);
 

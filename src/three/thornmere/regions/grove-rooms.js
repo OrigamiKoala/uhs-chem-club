@@ -1,5 +1,5 @@
 /**
- * thornmere/regions/grove-rooms.js — The six rooms of the Tapped Grove. The host frame and what a room must keep clear are in
+ * thornmere/regions/grove-rooms.js — The first six rooms of the Tapped Grove (the other two, the tally house and the leaning roof, are in `later-rooms.js`). The host frame and what a room must keep clear are in
  * `stations.js`; what the rooms share is that each is a way of keeping the rain off without felling a giant, and no two do it alike:
  *
  *   great vat      a hooped oak vat sixteen metres across, long dry, with a door cut through its staves; casks racked round it by their hoops
@@ -48,7 +48,7 @@ function rack(k, g, [x, z], yaw, n, m, marks) {
   for (let j = 0; j < m; j++) { for (const d of [-0.28, 0.28]) k.box(b, [W + 0.28, 0.1, 0.1], M.timberDark, [0, 0.14 + j * 0.86, d]); for (let i = 0; i < n; i++) lyingCask(k, b, [(i - (n - 1) / 2) * step, 0.56 + j * 0.86, 0], 0, marks[j % marks.length]); }
 }
 /** Boards fanned in a ring round (0, z0): from radius r0 at y0 out to r1 at y1, lapped at their edges. */
-function fan(k, g, { n, r0, r1, y0, y1, t = 0.035, mats, turn = 0, z = CZ, rag = 0.1, skip = null }) {
+export function fan(k, g, { n, r0, r1, y0, y1, t = 0.035, mats, turn = 0, z = CZ, rag = 0.1, skip = null }) {
   for (let i = 0; i < n; i++) {
     const a = turn + (i / n) * TAU; if (skip?.(a)) continue; const da = Math.PI / n * 1.07, lift = (i % 2) * t * 0.7, o = r1 + (jit(i, r1) - 0.3) * rag, yo = y1 + (y0 - y1) * (r1 - o) / (r1 - r0 || 1), P = (r, s, y) => [Math.sin(a + s * da) * r / Math.cos(da), y + lift, z + Math.cos(a + s * da) * r / Math.cos(da)];
     const top = [P(r0, -1, y0), P(r0, 1, y0), P(o, 1, yo), P(o, -1, yo)], bot = top.map(([x, y, zz]) => [x, y - t, zz]), L = Math.hypot(r1 - r0, y1 - y0), pos = [], uv = [], idx = [], w = 2 * r1 * da, boards = Math.max(1, Math.round(w / 0.36)), u0 = 0.1265 + 0.2227 * Math.floor(jit(i, 3) * 9), v0 = jit(i, 5) * 5;

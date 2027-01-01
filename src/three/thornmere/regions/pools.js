@@ -8,6 +8,7 @@
  *   4 hull house      an old tar barge, clinker built, turned over on a boarded wall: the keel is the ridge, the ribs show inside
  *   5 bottle kiln     brick, banded with iron, drawn in to a chimney: where the panes are cooled as slowly as the maker likes
  *   6 pile house      on piles in the west pool, open to the tar all round, its floor the only thing between it and its own picture
+ *   and the pane house and the saw shed, which came later (`later-rooms.js`)
  *
  * `buildPools` is a generator: it yields after every few parts, so the world can lay the region while the player drives up to it. The trees
  * belong to the forest (`country.js` stands them from the plan); here there is only what stops a body at their feet.
@@ -24,6 +25,7 @@ import { stumpWall } from '../trunk.js';
 import { rng } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
 import { mesh, log, wall, fanRoof, segD, bentBoard, bentBeam, mirrored, ropeGeometry, board, boards, begin } from './parts.js';
+import { LATER_ROOMS } from './later-rooms.js';
 
 const { cyl, box, tree, limb } = shapes;
 const R0 = regionOf('s4-stereo');
@@ -563,7 +565,7 @@ export function* buildPools(shop) {
   const local = at => (lx, lz) => { const [x, z] = hostToWorld(at, lx, lz); return [x - R0.x, z - R0.z]; };
   let spin = null;
   for (const site of STATIONS) {
-    const host = yield* ROOMS[site.structure](shop, site);
+    const host = yield* (ROOMS[site.structure] || LATER_ROOMS[site.structure])(shop, site);
     const plan = REGION_HOSTS[site.id], u = plan.pos[0] - R0.x, v = plan.pos[1] - R0.z;
     host.group.position.set(u, feet(u, v), v);
     host.group.rotation.y = Math.atan2(plan.face[0], plan.face[1]);

@@ -2,7 +2,7 @@
  * site-rules.mjs — Two rules every Thornmere site is held to (`verify:chamber`, `docs/plans/thornmere-mega-world.md` section 3).
  *
  *   practice  few ideas, each worked several times on different molecules, and again in a later section. No stage is a copy of another.
- *   names     the big names (enolate, carbocation, ketone) are all taught, up to three a section. Single molecules are drawn, and the few
+ *   names     the big names (enolate, carbocation, ketone) are all taught, up to three new terms a section (four if it has more than ten stages). Single molecules are drawn, and the few
  *             that get a name come one at a time and are then used. One section is about names themselves (`naming: true`) and may use any, and so may one stage that
  *             starts from a name (`naming` on the stage).
  */

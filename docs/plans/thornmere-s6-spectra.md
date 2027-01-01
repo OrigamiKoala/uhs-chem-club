@@ -47,9 +47,17 @@ No person has played the site yet. Its region, the High Snags, was built after i
 - Solvent and reference signals are left off every sheet.
 - Exact masses, matching carbons and hydrogens, and E or Z of all 115 molecules on the site (wrong answers included) were compared with RDKit: none differ.
 
+## Added 2027-01-01: one section
+
+From `usnco-coverage-and-quest-plan.md` section 4.7. The site has eight sections and 61 stages.
+
+- **Chemical Tests** (station 6, the iron vault) comes before *Combining Spectra*: bromine, chromic acid, Tollens' reagent and iodine in base, then a test beside a sheet.
+- **The boss** now asks *Three Tests Say No* in place of *Where the Oxygen Is* (`archive/2027-01-01/thornmere-boss-stages/s6-spectra.js`).
+- Two practice problems are in the bank.
+
 ## Stages
 
-This table is written from the site's own files. Choice and number together: 3 of 54.
+This table is written from the site's own files. Choice and number together: 4 of 61 (2 choice, 2 number).
 
 ### 1. Mass Spectra (9)
 
@@ -117,25 +125,37 @@ This table is written from the site's own files. Choice and number together: 3 o
 | 40 | Which Side of the Double Bond? | spacing | practice | Which isomer gives this $\ce{^{1}H}$ spectrum? | `COC(=O)/C=C/C1=CC=CC=C1`, `C=C(C(=O)OC)C1=CC=CC=C1`, `COC(=O)/C=C\C1=CC=CC=C1` | Z against E and a third isomer | pick |  |
 | 41 | Seven Lines at 4.99 | place | practice | All four are $\ce{C5H10O2}$. Which one gives this $\ce{^{1}H}$ spectrum? | `COC(=O)C(C)C`, `CC(=O)OCCC`, `CC(=O)OC(C)C`, `CCOC(=O)CC` | two isomers with the same lines, told apart by place | pick |  |
 
-### 6. Combining Spectra (8)
+### 6. Chemical Tests (7). Words: Tollens' reagent
+
+| # | Title | Idea | Question | Form |
+| --- | --- | --- | --- | --- |
+| 42 | The Orange Goes | color | A few drops of bromine go into each of these, in the dark. In which one does the orange go at once? | pick |
+| 43 | Orange Turns to Green | color | Mark every one of these that turns chromic acid green. | pick |
+| 44 | A Silver Mirror | color | One of these coats the glass of its flask with silver when Tollens' reagent is added. Which one? | pick |
+| 45 | A Yellow Solid | color | Mark every one of these that gives a yellow solid with iodine in base. | pick |
+| 46 | Two Flasks, One Reagent | clues | Two flasks have lost their labels. Which one test tells them apart? | choice |
+| 47 | A Sheet and Two Tests | groups | All four are $\ce{C5H10O}$. The unknown gives this sheet, no mirror with Tollens' reagent, and a yellow solid with iodine in base. Which is it? | pick |
+| 48 | Three Tests, One Molecule | clues | $\ce{C4H8O}$ takes the orange from bromine, turns chromic acid green, and gives a yellow solid with iodine in base. Tollens' reagent does nothing. Draw it. | sketch |
+
+### 7. Combining Spectra (8)
 
 | # | Title | Idea | | Question | Molecules | What is different | Answer | Words |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 42 | What the Formula Allows | pieces | teach | All four are $\ce{C3H6O}$. Which one gives this infrared spectrum? | `CC(C)=O`, `C=CCO`, `C1COC1`, `CCC=O` | one pi bond or ring, by the infrared sheet | pick |  |
-| 43 | Three Signals Each | pieces | practice | All four are $\ce{C5H10O}$, and each gives three carbon signals. Which one gives both spectra? | `CCC(=O)CC`, `C1CCOCC1`, `CC(C)(C)C=O`, `OC1CCCC1` | four isomers with three carbon signals each | pick |  |
-| 44 | No Formula Given | pieces | practice | Draw the molecule that gives both of these spectra. | the unknown, `CCN(CC)CC` | nitrogen by an odd mass; no formula is given | draw the molecule |  |
-| 45 | Four Carbons and an Oxygen | fit | teach | Draw the molecule, $\ce{C4H10O}$, that gives both of these spectra. | the unknown, `CC(C)CO` | one group: an alcohol with a branch | draw the molecule |  |
-| 46 | A Ring and a Chain | fit | practice | Draw the molecule, $\ce{C8H10O}$, that gives these three spectra. | the unknown, `OCCC1=CC=CC=C1` | a ring with a chain | draw the molecule |  |
-| 47 | Two Oxygens Apart | fit | practice | Draw the molecule, $\ce{C9H10O2}$, that gives these three spectra. | the unknown, `CC(=O)C1=CC=C(OC)C=C1` | a ring with two groups | draw the molecule |  |
-| 48 | All Four Sheets | fit | practice | Draw the molecule that gives these four spectra. | the unknown, `CCOC(=O)C(C)Br` | an ester with bromine, all four sheets | draw the molecule |  |
-| 49 | Two Pieces of One Molecule | lost | practice | All three have a mass of 134. Which one gives this mass spectrum? | `CCC(=O)C1=CC=CC=C1`, `CC(=O)C1=CC=C(C)C=C1`, `CC(=O)CC1=CC=CC=C1` | two fragments that add up to the whole | pick |  |
+| 49 | What the Formula Allows | pieces | teach | All four are $\ce{C3H6O}$. Which one gives this infrared spectrum? | `CC(C)=O`, `C=CCO`, `C1COC1`, `CCC=O` | one pi bond or ring, by the infrared sheet | pick |  |
+| 50 | Three Signals Each | pieces | practice | All four are $\ce{C5H10O}$, and each gives three carbon signals. Which one gives both spectra? | `CCC(=O)CC`, `C1CCOCC1`, `CC(C)(C)C=O`, `OC1CCCC1` | four isomers with three carbon signals each | pick |  |
+| 51 | No Formula Given | pieces | practice | Draw the molecule that gives both of these spectra. | the unknown, `CCN(CC)CC` | nitrogen by an odd mass; no formula is given | draw the molecule |  |
+| 52 | Four Carbons and an Oxygen | fit | teach | Draw the molecule, $\ce{C4H10O}$, that gives both of these spectra. | the unknown, `CC(C)CO` | one group: an alcohol with a branch | draw the molecule |  |
+| 53 | A Ring and a Chain | fit | practice | Draw the molecule, $\ce{C8H10O}$, that gives these three spectra. | the unknown, `OCCC1=CC=CC=C1` | a ring with a chain | draw the molecule |  |
+| 54 | Two Oxygens Apart | fit | practice | Draw the molecule, $\ce{C9H10O2}$, that gives these three spectra. | the unknown, `CC(=O)C1=CC=C(OC)C=C1` | a ring with two groups | draw the molecule |  |
+| 55 | All Four Sheets | fit | practice | Draw the molecule that gives these four spectra. | the unknown, `CCOC(=O)C(C)Br` | an ester with bromine, all four sheets | draw the molecule |  |
+| 56 | Two Pieces of One Molecule | lost | practice | All three have a mass of 134. Which one gives this mass spectrum? | `CCC(=O)C1=CC=CC=C1`, `CC(=O)C1=CC=C(C)C=C1`, `CC(=O)CC1=CC=CC=C1` | two fragments that add up to the whole | pick |  |
 
-### 7. The Static (5)
+### 8. The Static (5)
 
 | # | Title | Idea | | Question | Molecules | What is different | Answer | Words |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 50 | The Mass of the Unknown | molmass | practice | The Static hides one molecule in four sheets. Mark its molecular ion. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its mass and its chlorine | mark a peak |  |
-| 51 | Where the Oxygen Is | groups | practice | Which of these groups does the infrared sheet show? | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its ester | choice |  |
-| 52 | Every Hydrogen Counted | areas | practice | The molecule has fewer than 15 hydrogens. How many does it have? | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its nine hydrogens | number |  |
-| 53 | Three Neighbors | neighbors | practice | Mark the signal of the hydrogens whose next carbon is a $\ce{CH3}$ group. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its ethyl group | mark a peak |  |
-| 54 | Name the Static | fit | practice | Draw the molecule that accounts for all four sheets. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its structure | draw the molecule |  |
+| 57 | The Mass of the Unknown | molmass | practice | The Static hides one molecule in four sheets. Mark its molecular ion. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its mass and its chlorine | mark a peak |  |
+| 58 | Three Tests Say No | clues |  | Chromic acid stays orange, Tollens' reagent stays clear, and $\ce{HCO3-}$ takes no proton. Which group gives both deep dips on this sheet? |  |  | choice |  |
+| 59 | Every Hydrogen Counted | areas | practice | The molecule has fewer than 15 hydrogens. How many does it have? | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its nine hydrogens | number |  |
+| 60 | Three Neighbors | neighbors | practice | Mark the signal of the hydrogens whose next carbon is a $\ce{CH3}$ group. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its ethyl group | mark a peak |  |
+| 61 | Name the Static | fit | practice | Draw the molecule that accounts for all four sheets. | the unknown, `CCOC(=O)C1=CC=C(Cl)C=C1` | its structure | draw the molecule |  |

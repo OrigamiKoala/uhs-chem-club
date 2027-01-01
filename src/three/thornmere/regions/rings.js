@@ -8,6 +8,7 @@
  *   4 wheel house   woven rods, tarred to the waist, under one great cone of thatch; a wheel turns slowly in its rafters
  *   5 great cask    a cask lying on its side, eighteen metres long, bound in iron, with a door in its head
  *   6 heart         the innermost wall, still carrying its tree: a cage of roots, and overhead the knot they made of each other
+ *   and the settling tower, which came later (`later-rooms.js`)
  *
  * `buildRings` is a generator: it yields after every few parts, so the world can lay the region while the player drives up to it.
  */
@@ -25,6 +26,7 @@ import { rng, noise3 } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
 import { log, wall, fanRoof, segD, bentBeam, ropeGeometry } from './parts.js';
 import { sinew, sheet, hoop } from './roots.js';
+import { LATER_ROOMS } from './later-rooms.js';
 
 const { tree } = shapes;
 const R0 = regionOf('s5-rings');
@@ -289,6 +291,7 @@ const BUILD = {
   }
 };
 function* room(w, site) {
+  if (LATER_ROOMS[site.structure]) return yield* LATER_ROOMS[site.structure](w, site);
   const h = start(w, site.id, site.structure);
   yield* BUILD[site.structure](w, site, h.k, h);
   yield;
@@ -402,7 +405,7 @@ function mossAt() {
   const r = rng(0x5e77), out = [], put = (x, y, z, L) => out.push({ x, y, z, L, w: L * (0.45 + r() * 0.3), turn: r() * 3.14 });
   for (const d of [87.5, 159, 17]) for (let i = 0; i < 7; i++) put(...(a => [Math.cos(a) * (MID + (i % 2 ? 0.3 : -0.3)), 8.5 - 30 * (a - d * Math.PI / 180) ** 2, Math.sin(a) * (MID + (i % 2 ? 0.3 : -0.3))])(d * Math.PI / 180 + (i - 3) * 0.034 + (r() - 0.5) * 0.02), 0.7 + r() * 1.1);
   for (const p of WALLS) if (p.ring === 2) for (let i = 0; i < (p.a1 - p.a0) * p.R / 2.1; i++) { const a = lerp(p.a0, p.a1, r()), d = p.R + (r() < 0.5 ? -1 : 1) * (0.9 + r() * 0.4), y = wallTop(p, a) * (0.62 + r() * 0.3) + 1.0; if (y > 3.6) put(Math.cos(a) * d, y, Math.sin(a) * d, Math.min(y - 2.4, 0.9 + r() * 1.5)); }
-  const floor = STATIONS[5].top; for (let i = 0; i < 42; i++) { const a = r() * TAU, y = 7.5 + r() * 7, d = y < 9 ? 8.4 : lerp(8.4, 4.4, (y - 9) / 5.5); put(Math.cos(a) * d, floor + y, Math.sin(a) * d, 1 + r() * 2.2); }
+  const floor = STATIONS.find(s => s.structure === 'heart').top; for (let i = 0; i < 42; i++) { const a = r() * TAU, y = 7.5 + r() * 7, d = y < 9 ? 8.4 : lerp(8.4, 4.4, (y - 9) / 5.5); put(Math.cos(a) * d, floor + y, Math.sin(a) * d, 1 + r() * 2.2); }
   return out;
 }
 
