@@ -21,15 +21,15 @@ import { session } from '../../session.js';
 import { glossaryFor, needsFor } from '../glossary/index.js';
 import { PRIMERS } from '../engine/primers.js';
 import { loadEngine } from './engine.js';
-import { createBench, act, keysFor, keysOn, displays, show as shown, levelRead, wareOf, under } from './bench.js';
+import { createBench, act, keysFor, keysOn, displays, show as shown, levelRead, wareOf, under, holds, kindOf } from './bench.js';
 import { places, standing, boxes, poised } from './layout.js';
 import { Grip, Tap, Shake, modeFor, plainKeys, reach, leverAt, CONTROLS, LEVER_PX, flowWord, tapFlow } from './gesture.js';
 import { Eye, around } from './eye.js';
-import { View2D } from './view2d.js';
+import { View2D, LEAN } from './view2d.js';
 import { paintLoupe, hasLoupe } from './loupe.js';
 import { Hands } from './hands.js';
 import { seedOf } from './samples.js';
-import { load as openBook, save as keepBook } from './store.js';
+import { load as openBook, save as keepBook, known, meet } from './store.js';
 
 const rich = t => renderMath(String(t || '')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const calm = () => { try { return localStorage.getItem('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -63,7 +63,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
         <div class="lab-title" data-title></div><p class="lab-prompt" data-text aria-live="polite"></p><div data-body></div><div data-say aria-live="polite"></div><div data-hints></div><div data-math></div></div>
         <div class="lab-tools"><div data-tools></div><button type="button" class="btn-primary quest-btn-sm" data-do="go">Submit</button></div></section>
       <div class="lab-hand" data-hand><canvas class="lab-loupe hidden" data-loupe aria-hidden="true"></canvas><div class="lab-said" data-note aria-live="polite"></div></div>
-      <div class="lab-keys hidden" data-keys role="group"></div><div class="lab-shelf" data-shelf role="group" aria-label="Everything on the bench"></div>
+      <div class="lab-tags" data-tags aria-hidden="true"></div><div class="lab-keys hidden" data-keys role="group"></div><div class="lab-shelf" data-shelf role="group" aria-label="Everything on the bench"></div>
       <section class="lab-data" data-data aria-label="Data table"></section>
     </div>`;
   const root = container.querySelector('.lab-root'); const el = n => root.querySelector(`[data-${n}]`); const key = n => root.querySelector(`[data-do="${n}"]`);
@@ -74,6 +74,20 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   function drop() { hand.held = null; hand.over = null; hand.tilt = 0; hand.at = null; grip = null; carrying = null; shutTap(); }
   function shutTap() { if (tap) { tap = null; hand.taps = {}; } }
   function redraw() { view?.set(bench, { ...hand, point: pointed() }, L); }
+  /** Names under the glass and the instruments not handled before, and on a vessel what is in it. A name goes once its sort of thing has been used. */
+  const tags = new Map();
+  function tag() {
+    if (!view || !L || !eye.now) return; const box = el('tags'); if (box.parentNode !== surface) surface.append(box); const now = new Map(); const met = known(); const k = eye.scale; const open = ['do', 'fault', 'predict', 'calc', 'report', 'answer'].includes(S().kind);
+    if (open) for (const q of [...Object.values(bench.tools), ...Object.values(bench.items)]) {
+      if (q.bottle || hand.held === q.id && (hand.at || hand.over)) continue; const inside = q.ware ? holds(bench, q) : ''; const text = inside || (!met.has(kindOf(q)) && !(q.ware && q.on) ? q.label : ''); if (!text || k < 2.6) continue; const p = q.ware ? standing(bench, L, q.id, hand) : L.ids[q.id]; if (!p) continue; const w = q.ware && wareOf(q); const lifted = q.ware && q.on;
+      now.set(q.id, { text, inside: Boolean(inside), x: p.x, y: lifted ? p.y + (w?.h || 1) + 1 : p.y, z: lifted ? p.z : p.z + (q.ware ? Math.min(3, w?.R || 2) : 4), up: Boolean(lifted), wide: lifted ? 16 : Math.max(8, (L.ids[q.id]?.half || 4) * 2 + 1.6) });
+    }
+    for (const [id, n] of tags) if (!now.has(id)) { n.remove(); tags.delete(id); }
+    for (const [id, q] of now) {
+      let n = tags.get(id); if (!n) { n = document.createElement('span'); box.append(n); tags.set(id, n); } if (n.words !== q.text) { n.words = q.text; n.innerHTML = renderMath(q.text); n.classList.toggle('is-inside', q.inside); }
+      const [x, y] = view.project(q.x, q.y, q.z); const at = `translate(-50%, ${q.up ? '-100%' : '0'}) translate(${x.toFixed(0)}px, ${(y + (q.up ? -4 : 5)).toFixed(0)}px)`; if (n.style.transform !== at) n.style.transform = at; const wide = `${Math.max(58, q.wide * k).toFixed(0)}px`; if (n.style.maxWidth !== wide) n.style.maxWidth = wide;
+    }
+  }
   const pointed = () => (LAB.guide === 'guided' && S().kind === 'do' && phase === 'work' ? LAB.steps[stepNow()]?.point || [] : []);
   const stepNow = () => { const k = LAB.steps.findIndex((q, n) => !reached(n)); return k < 0 ? LAB.steps.length : k; };
   let high = 0; const reached = n => n < high;
@@ -81,7 +95,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
   function climb() { for (const r of LAB.rows) if (r.auto) { const v = r.auto(bench); if (v !== null && v !== book.rows[r.id]) { book.rows = { ...book.rows, [r.id]: v }; keep(); data(); } } const was = high; while (high < LAB.steps.length && LAB.steps[high].done(bench, book.rows, sample)) high++; if (high !== was) soundscape.playCrtTick?.(); return high !== was; }
 
   function wide(jump = false) {
-    if (!L) return; const all = boxes(bench, L, hand); const narrow = eye.box.w < eye.box.h * 1.15; const w = narrow ? Math.min(L.width + 8, 62) : L.width + 10; const low = all.filter(b => !(bench.items[b.id] && wareOf(bench.items[b.id]).stand)); const top = Math.max(38, ...low.map(b => b.y + b.h)) + 3; eye.look({ x: 0, y: top / 2 - 2, w, h: top + 8 }, jump);
+    if (!L) return; const all = boxes(bench, L, hand); const w = phoneNow() ? Math.min(L.width + 6, eye.box.w / 4.3) : L.width + 8; const low = all.filter(b => !(bench.items[b.id] && wareOf(bench.items[b.id]).stand)); const top = Math.max(38, ...low.map(b => b.y + b.h - (L.ids[b.id]?.z < -10 ? L.ids[b.id].z * LEAN : 0))) + 3; const foot = phoneNow() ? 13 : 10; eye.look({ x: 0, y: (top - foot) / 2, w, h: top + foot }, jump);
   }
   function near() {
     const ids = [hand.held, hand.over].filter(Boolean); if (!ids.length || (carrying && !grip) || eye.calmAfter) { eye.calmAfter = false; wide(); return; } const all = boxes(bench, L, { ...hand, at: null, tilt: 0.7 }); const list = all.filter(b => ids.includes(b.id));
@@ -91,7 +105,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
 
   /** One act, and everything that follows from it on the screen. */
   function doit(action, quiet = false) {
-    let next; try { next = act(bench, action); } catch (e) { console.error(e); return false; } bench = next; note = bench.note || ''; if (bench.stop) { soundscape.playMissBuzzer?.(); stopHold(); }
+    let next; try { next = act(bench, action); } catch (e) { console.error(e); return false; } bench = next; note = bench.note || ''; for (const id of [action.a, action.b]) { const q = id && (bench.items[id] || bench.tools[id]); if (q && !q.bottle) meet(kindOf(q)); } if (bench.stop) { soundscape.playMissBuzzer?.(); stopHold(); }
     const m = bench.moved; if (m) view?.flow(m);
     const up = climb(); if (action.do === 'put' || action.do === 'home' || action.do === 'stand' || action.do === 'unstand') { hand.over = null; hand.tilt = 0; grip = null; } void quiet;
     redraw(); hands(); dataLive(); if (up) { steps(); } return !bench.stop;
@@ -342,12 +356,13 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
     const was = eye.W; if (eye.setGlass(W, H, { l, t, w: Math.max(80, R - l), h: Math.max(80, b - t) })) { view?.resize(W, H); if (view) view.dirty = true; if (!hand.held) wide(was <= 1); }
   }
   function tick(dt) {
-    if (dead || !view) return; if (eye.step(dt)) view.dirty = true; work(dt);
+    if (dead || !view) return; if (eye.step(dt)) view.dirty = true; work(dt); tag();
     if (replay) { replay.left -= dt; if (replay.left <= 0) { replay.left = 0.045; replay.step(); } }
   }
   /** The hand between two pictures: what it holds moves, tips and pours. */
   function work(dt) {
     if (carrying?.to && !grip && drag) follow(drag.x, drag.y, drag.shift); // a finger that has come to rest over something sends no more moves
+    if (carrying && !grip && drag?.far && !eye.calmAfter) { const b = eye.box; const edge = Math.min(46, b.w * 0.12); const go = drag.x < b.l + edge ? -1 : drag.x > b.l + b.w - edge ? 1 : 0; if (go && eye.now.w < L.width) { eye.push(go * dt * 45); follow(drag.x, drag.y, drag.shift); view.dirty = true; } } // what is carried to the edge brings the bench along
     if (!hand.held && !tap) return; if (!replay && working()) {
       if (drag && !drag.far) { const held = (performance.now() - drag.t0) / 1000; if (drag.squeeze && grip && held > 0.26) { if (grip.mode.kind === 'pipet') grip.signal = bench.items[hand.held].c.ml > 0.01 && !drag.drew ? -1 : (drag.drew = true, 1); else grip.slide(0.36 + (held - 0.26) * 0.14); } else if (drag.ctl?.lever && drag.open <= 0.03 && held > 0.4) openTap(drag.ctl.id, 0.08 + (held - 0.4) * 0.22); }
       if (grip) { const was = grip.tilt; const a = grip.step(dt, bench); hand.tilt = grip.tilt; if (a && !doit(a)) { grip.rest(); grip.tilt *= 0.5; if (carrying) { const id = carrying.id; drag = null; letGo(true); hand.held = id; } } else if (Math.abs(was - (grip?.tilt ?? 0)) > 1e-3) view.dirty = true; if (a && grip && /over the top|full|Nothing|empty|overflow/.test(note)) { /* said on the panel */ } }

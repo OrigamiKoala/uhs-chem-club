@@ -46,7 +46,7 @@ export const STAGES = [
     hints: ['Look at how each molecule joins a growing crystal: it has to fit.', 'Compare how much benzoic acid is in the flask with how little dirt there is.', 'If the cold water can still hold all of the dirt, none of it has to come out.'], reward: { text: 'Your guess is kept. The color of the crystals and their melting point will test it.' }
   },
   {
-    kind: 'do', title: 'Recrystallize', prompt: 'What mass of crystals comes back, and at what temperature do they melt?', open: { ask: '**Your choice:** how much water to use for $2\\ \\mathrm{g}$: $20$, $50$ or $150\\ \\mathrm{mL}$.' },
+    kind: 'do', title: 'Recrystallize', prompt: 'What mass of crystals comes back, and at what temperature do they melt?', open: { ask: '**Your choice:** $20$, $50$ or $150\\ \\mathrm{mL}$ of water for the $2\\ \\mathrm{g}$.' },
     hints: ['Look at how much benzoic acid water holds at $100\\ ^\\circ\\mathrm{C}$ and at $0\\ ^\\circ\\mathrm{C}$.', 'Compare the least water that dissolves $2\\ \\mathrm{g}$ hot with the amounts you can choose.', 'Every extra milliliter keeps some acid dissolved in the cold, so a little more than the least is best.'],
     reward: { text: 'White crystals grew as the water cooled and the brown stayed behind. This is **recrystallization**. Ethanol would have needed a condenser, because its vapor burns.' }
   },

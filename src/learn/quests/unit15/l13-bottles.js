@@ -9,7 +9,7 @@ const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export const LAB = {
   id: 'l13-bottles', guide: 'own', sample: seed => ({ order: new Draw(seed).shuffle(Object.keys(SIX)) }),
-  bench: p => ({ tools: ['paper'], shelf: [...p.order.map((id, n) => ({ id: LETTERS[n], label: `Bottle ${LETTERS[n]}`, short: LETTERS[n], kind: 'dropper-bottle', ware: 'bottle', perMl: perMl(SIX[id].ions) })), 'water'], glass: [1, 2, 3, 4, 5, 6].map(n => ({ id: `t${n}`, ware: 'tube', label: `Test tube ${n}` })) }),
+  bench: p => ({ tools: ['paper'], shelf: [...p.order.map((id, n) => ({ id: LETTERS[n], label: `Bottle ${LETTERS[n]}`, short: LETTERS[n], kind: 'dropper-bottle', ware: 'bottle', perMl: perMl(SIX[id].ions) })), 'water'], glass: [1, 2, 3, 4, 5, 6].map(n => ({ id: `t${n}`, ware: 'tube', label: `Test tube ${n}`, short: `${n}` })) }),
   ready: (s, book) => book.notes.length >= 3, notReady: 'Write down what you saw first: three notes at least.',
   model: ['Touch a drop of each bottle to the pH paper. One is strongly acidic, two are basic, and three are near $7$.', 'Add the acid to each of the two basic ones. The one that fizzes is $\\ce{Na2CO3}$, and the other is $\\ce{NH3}$.', 'Add the acid to each of the three that are near $7$. Only $\\ce{AgNO3}$ goes cloudy, with $\\ce{AgCl}$.', 'Two are left. Add $\\ce{Na2CO3}$ to each. The one that goes cloudy is $\\ce{BaCl2}$, with $\\ce{BaCO3}$, and the last is $\\ce{Na2SO4}$.'],
   rows: [], steps: [],

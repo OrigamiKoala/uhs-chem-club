@@ -56,9 +56,22 @@ export class View3D {
     for (let t = 0; t < L.tiers; t++) { this.shelf.add(mesh(moved(block(w, 1.8, SHELF.depth + 3, 0.25), 0, SHELF.y[t] - 0.9, SHELF.z - 1), this.M.shelf)); const s = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, 40), this.shadeSoft); s.position.set(5, SHELF.y[t] - 14, WALL + 0.3); this.shelf.add(s); const n = Math.max(2, Math.round(w / 55) + 1); for (let i = 0; i < n; i++) { const x = -w / 2 + 6 + (w - 12) * i / (n - 1); this.shelf.add(mesh(merged([moved(block(1.4, 9, 0.5, 0.1), x, SHELF.y[t] - 6.2, WALL + 0.6), moved(block(1.4, 0.5, 11, 0.1), x, SHELF.y[t] - 2.1, SHELF.z - 3), moved(rod(0.35, 11, 10), x, SHELF.y[t] - 6, SHELF.z - 5, -0.85)]), this.M.steel)); } }
   }
 
+  /** The tube rack and the pipet stands. */
+  setHolders(L) {
+    if (!this.holders) { this.holders = new THREE.Group(); this.root.add(this.holders); } for (const q of [...this.holders.children]) { q.geometry.dispose(); this.holders.remove(q); }
+    for (const h of L.holders) {
+      const add = (g, m) => { const q = mesh(g, m); q.position.set(h.x, 0, h.z); this.holders.add(q); }; const ring = (r, wall, y) => { const q = new THREE.TorusGeometry(r, wall, 10, 28, Math.PI * 1.55); q.rotateX(Math.PI / 2); q.rotateY(Math.PI * 0.72); q.translate(0, y, 0); return q; };
+      if (h.kind === 'pipet') { add(lathe([[0.01, 0.9], [3, 0.9], [3.5, 0.6], [3.6, 0.1], [3.5, 0]], 48), this.M.iron); add(merged([moved(rod(0.32, 25, 14), 0, 13, -2.4), moved(rod(0.22, 1.9, 10), 0, 23.4, -1.5, Math.PI / 2), moved(rod(0.22, 1.9, 10), 0, 8, -1.5, Math.PI / 2), ring(0.62, 0.14, 23.4), ring(0.62, 0.14, 8)]), this.M.steel); const p = this.pad(9, 9); p.position.set(h.x, 0.05, h.z); this.holders.add(p); }
+      else {
+        const plate = (y, t, open) => { const s = new THREE.Shape(); const w = h.w / 2; const d = 2.2; const r = 0.35; s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.quadraticCurveTo(w, -d, w, -d + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d); s.lineTo(-w + r, d); s.quadraticCurveTo(-w, d, -w, d - r); s.lineTo(-w, -d + r); s.quadraticCurveTo(-w, -d, -w + r, -d); if (open) for (const x of h.at) { const c = new THREE.Path(); c.absarc(x - h.x, 0, 1.12, 0, Math.PI * 2, true); s.holes.push(c); } const g = new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 20 }); g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g; };
+        add(merged([plate(0, 0.55, false), plate(3.4, 0.4, true), plate(7.6, 0.4, true), moved(block(0.5, 8, 4.4, 0.08), -h.w / 2 + 0.25, 4, 0), moved(block(0.5, 8, 4.4, 0.08), h.w / 2 - 0.25, 4, 0)]), this.M.case); const p = this.pad(h.w * 1.25, 9); p.position.set(h.x, 0.05, h.z); this.holders.add(p);
+      }
+    }
+  }
+
   /* ---------------------------------------------------------------- what stands on it */
 
-  set(s, hand, L) { this.s = s; this.hand = { ...hand }; if (L !== this.L) { this.L = L; this.setShelf(L); } this.place(); }
+  set(s, hand, L) { this.s = s; this.hand = { ...hand }; if (L !== this.L) { this.L = L; this.setShelf(L); this.setHolders(L); } this.place(); }
   place() {
     const { s, L } = this; for (const [id, q] of this.tools) if (!s.tools[id] || s.tools[id].kind !== q.userData.kind) { this.drop(q); this.tools.delete(id); } for (const [id, q] of this.items) if (!s.items[id] || s.items[id].ware !== q.userData.ware || Boolean(s.items[id].condenser) !== q.userData.cond) { this.drop(q); this.items.delete(id); }
     const faces = displays(s);

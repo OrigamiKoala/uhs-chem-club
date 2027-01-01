@@ -11,7 +11,7 @@ import { DYES_ON_PAPER, STRIP } from './plates.js';
 import { drawMathText } from '../../ui/math-canvas.js';
 import { stripMath } from '../../ui/math-strip.js';
 
-const INK = '#d9d2c4'; const DIM = '#8d867a'; const AMBER = '#e0a13a'; const PLATE = '#1c1b1d'; const LEAN = 0.34;
+const INK = '#d9d2c4'; const DIM = '#8d867a'; const AMBER = '#e0a13a'; const PLATE = '#1c1b1d'; export const LEAN = 0.34;
 export const css = (rgb, a = 1) => `rgba(${rgb.map(v => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(',')},${a})`;
 /** What a liquid looks like in a vessel this wide: [color, how solid it looks]. */
 export function liquidLook(look, cm = 4) { if (!look) return [[0.8, 0.86, 0.9], 0.2]; const rgb = look.rgb.map(v => Math.max(0.002, v) ** Math.max(1, cm * 0.55)); const dark = 1 - Math.min(...rgb); return [rgb.map(v => 0.03 + v * 0.9), 0.26 + 0.66 * Math.min(1, dark * 1.3)]; }
@@ -32,6 +32,7 @@ export class View2D {
     const far = this.project(-w, 0, -28); const near = this.project(w, 0, 22); const low = this.project(w, -4, 22); g.fillStyle = '#2a2826'; g.fillRect(far[0], far[1], near[0] - far[0], near[1] - far[1]); g.fillStyle = '#1b1a19'; g.fillRect(far[0], near[1], near[0] - far[0], low[1] - near[1]); g.strokeStyle = '#4a463f'; g.strokeRect(far[0], far[1], near[0] - far[0], low[1] - far[1]);
     const s0 = L.shelf.x - L.shelf.w / 2 - 5; const s1 = L.shelf.x + L.shelf.w / 2 + 5; for (let t = 0; t < L.tiers; t++) box(s0, SHELF.y[t] - 1.6, s1, SHELF.y[t], SHELF.z + SHELF.depth / 2, '#34302a'); if (L.tiers) for (const x of [s0 + 1, s1 - 1]) box(x - 0.7, 0, x + 0.7, SHELF.y[L.tiers - 1], SHELF.z, '#2b2824');
     const things = [...Object.values(s.tools).map(t => ({ t, p: L.ids[t.id] })), ...Object.values(s.items).map(i => ({ i, p: standing(s, L, i.id, this.hand) }))].sort((a, b) => a.p.z + (a.i ? (a.p.held ? 90 : a.p.inside ? -0.5 : a.i.on ? 8.1 : 0) : 0) - b.p.z - (b.i ? (b.p.held ? 90 : b.p.inside ? -0.5 : b.i.on ? 8.1 : 0) : 0));
+    for (const h of L.holders) { const [x, y] = this.project(h.x, 0, h.z); g.strokeStyle = '#6a655c'; g.fillStyle = '#3c3935'; g.lineWidth = Math.max(1, 0.3 * k); if (h.kind === 'rack') { for (const q of [0, 3.6, 7.8]) g.fillRect(x - h.w / 2 * k, y - (q + 0.5) * k, h.w * k, 0.5 * k); for (const q of [-1, 1]) g.fillRect(x + q * h.w / 2 * k - (q > 0 ? 0.5 * k : 0), y - 8.3 * k, 0.5 * k, 8.3 * k); } else { g.fillRect(x - 3.2 * k, y - 0.8 * k, 6.4 * k, 0.8 * k); g.beginPath(); g.moveTo(x - 1.6 * k, y - 0.8 * k); g.lineTo(x - 1.6 * k, y - 25 * k); for (const q of [8, 23.4]) { g.moveTo(x - 1.6 * k, y - q * k); g.lineTo(x + 0.6 * k, y - q * k); } g.stroke(); } }
     for (const q of things) { if (q.t) this.tool(q.t, q.p, k); else this.item(q.i, q.p, k); }
     if (this.stream) this.drip(k);
   }
@@ -43,13 +44,13 @@ export class View2D {
 
   item(i, p, k) {
     const { g } = this; const w = wareOf(i); const [x, y] = this.project(p.x, p.y, p.z); g.save(); g.translate(x, y); const R = w.R * k; const c = this.state(i.id);
-    if (i.ware === 'plate') { this.strip(i, k); g.restore(); if (c) this.mark(x - 4 * k, y - 11.4 * k, 8 * k, 11.8 * k, c); if (k > 4) this.tag(i.label, x, y + 13, c === AMBER); return; }
-    if (i.ware === 'sheet') { g.fillStyle = '#d8d2c2'; g.beginPath(); g.ellipse(0, -0.15 * k, 3.4 * k, 1.1 * k, 0, 0, 7); g.fill(); this.heap(i, 3 * k, k); g.restore(); if (c) this.mark(x - 3.8 * k, y - 2.4 * k, 7.6 * k, 3.6 * k, c); if (k > 4 && !i.on) this.tag(i.label, x, y + 1.1 * k + 12, c === AMBER); return; }
+    if (i.ware === 'plate') { this.strip(i, k); g.restore(); if (c) this.mark(x - 4 * k, y - 11.4 * k, 8 * k, 11.8 * k, c); return; }
+    if (i.ware === 'sheet') { g.fillStyle = '#d8d2c2'; g.beginPath(); g.ellipse(0, -0.15 * k, 3.4 * k, 1.1 * k, 0, 0, 7); g.fill(); this.heap(i, 3 * k, k); g.restore(); if (c) this.mark(x - 3.8 * k, y - 2.4 * k, 7.6 * k, 3.6 * k, c); return; }
     if (w.stand) { g.fillStyle = '#4c4a47'; g.fillRect(-5.5 * k, -1.2 * k, 11 * k, 1.2 * k); g.fillRect(-4.6 * k, -(w.lift + Math.min(58, w.h)) * k, 0.9 * k, (w.lift + Math.min(58, w.h)) * k); const arm = -(w.lift + (w.kind === 'sep' ? 13 : w.h * 0.55)) * k; g.fillRect(-4.6 * k, arm, 4.8 * k, 1 * k); g.translate(0, -w.lift * k); }
     if (p.tilt) { g.rotate(-p.tilt); }
     this.glass(i, w, k, p); g.restore();
     const top = w.stand ? w.lift + w.h : w.h; if (c && !p.held) { const wide = Math.max(R, 6) + 6; if (p.held) this.mark(x - wide * 1.6, y - w.h * k, wide * 3.2, w.h * k + 6, c); else this.mark(x - wide, y - top * k - 5, wide * 2, top * k + 9, c); }
-    if (!p.held && !i.on && k > 3.2) this.tag(i.short || i.label, x, y + 12, c === AMBER, p.half ? p.half * 2 + 1.4 : 9);
+    if (i.bottle && !p.held && !i.on && k > 3.2) this.tag(i.short || i.label, x, y + 12, c === AMBER, p.half ? p.half * 2 + 1.4 : 9);
   }
 
   glass(i, w, k, p) {
@@ -103,7 +104,7 @@ export class View2D {
       default: R(-3, 0, 6, 6);
     }
 const names = { balance: ['ZERO'], watch: ['START'], spectro: ['ZERO', '-', '+'] }[t.kind]; (CONTROLS[t.kind] || []).forEach((q, n) => { const [qx, qy] = this.project(p.x + q.x, p.y + q.y, p.z + q.z); if (q.knob) { g.fillStyle = '#1c1b1d'; g.strokeStyle = '#8d867a'; g.beginPath(); g.arc(qx, qy, 1.5 * k, 0, 7); g.fill(); g.stroke(); const a = -Math.PI / 2 + t.level * 1.1; g.strokeStyle = t.level ? AMBER : INK; g.lineWidth = Math.max(1.5, 0.25 * k); g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx + Math.cos(a) * 1.4 * k, qy + Math.sin(a) * 1.4 * k); g.stroke(); return; } const w = (t.kind === 'watch' ? 2.2 : q.r) * k; const h = 0.9 * k; g.fillStyle = '#57524a'; g.fillRect(qx - w * 0.9, qy - h, w * 1.8, h * 2); g.strokeStyle = '#8d867a'; g.strokeRect(qx - w * 0.9, qy - h, w * 1.8, h * 2); g.fillStyle = INK; g.font = `${Math.max(6, (names[n].length > 1 ? 0.95 : 1.5) * k)}px "JetBrains Mono", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(names[n], qx, qy + 0.5); g.textBaseline = 'alphabetic'; });
-    if (c) this.mark(X(-z.w) - 3, Y(z.h) - 4, z.w * 2 * k + 6, z.h * k + 8, c); if (k > 3.2) this.tag(t.label, x, y + 12, c === AMBER, z.w * 2 + 2);
+    if (c) this.mark(X(-z.w) - 3, Y(z.h) - 4, z.w * 2 * k + 6, z.h * k + 8, c);
   }
   drip(k) { const m = this.stream; const b = this.s.items[m.b]; const a = this.s.items[m.a]; if (!b || !a) return; const p = standing(this.s, this.L, m.b, this.hand); const w = wareOf(b); const top = p.y + (w.stand ? w.lift : 0) + w.h + 2; const [x, y0] = this.project(p.x, top, p.z); const to = (w.stand ? w.lift : 0) + p.y + (w.levelOf ? w.levelOf(b.c.ml) : 1); const [, y1] = this.project(p.x, to, p.z); const g = this.g; g.strokeStyle = m.verb === 'scoop' ? 'rgba(230,228,220,0.9)' : css(liquidLook(a.look || b.look, 2)[0], 0.8); g.lineWidth = m.ml > 2 ? 0.45 * k : m.ml > 0.1 ? 0.2 * k : 0.16 * k; g.setLineDash(m.ml <= 0.1 || m.verb === 'scoop' ? [3, 9] : []); g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke(); g.setLineDash([]); }
   dispose() { this.canvas.remove(); }

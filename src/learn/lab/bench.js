@@ -196,8 +196,21 @@ export function act(state, action) {
   const s = clone(state); s.note = ''; s.stop = null; s.moved = null;
   const { do: verb, a: aId, b: bId, n, v } = action; const a = s.items[aId] || s.tools[aId]; const b = s.items[bId] || s.tools[bId]; const f = DO[verb];
   if (!f || (aId && !a) || (bId && !b)) throw new Error(`lab: cannot do ${JSON.stringify(action)}`);
-  f(s, a, b, n, v, action); s.did[verb] = (s.did[verb] || 0) + 1; return s;
+  f(s, a, b, n, v, action); s.did[verb] = (s.did[verb] || 0) + 1; remember(s, verb, a, b); return s;
 }
+/** What has gone into each vessel, by the bottles it came from, for the label on it. Indicator drops are left out. */
+function remember(s, verb, a, b) {
+  const from = verb === 'draw' ? b : s.moved ? s.items[s.moved.a] : null; let to = verb === 'draw' ? a : s.moved ? s.items[s.moved.b] || Object.values(s.items).find(i => i.on === s.moved.b && !i.bottle) : null;
+  if (from && to && !to.bottle) { const more = from.bottle ? (from.kind === 'dropper' ? [] : [from.id]) : from.of || []; to.of = [...new Set([...(to.of || []), ...more])]; }
+  for (const i of Object.values(s.items)) if (i.of?.length && (i.c?.ml || 0) < 0.02 && !Object.values(i.c?.solid || {}).some(x => x > 1e-9) && !Object.values(i.c?.org || {}).some(x => x > 1e-4)) i.of = [];
+}
+/** What a vessel holds, in the words on the bottles; nothing for one that is empty. */
+export function holds(s, i) {
+  if (i.bottle || !i.of?.length) return i.mark || ''; const names = i.of.map(id => s.items[id]).filter(Boolean); const real = names.length > 1 ? names.filter(q => q.id !== 'water') : names; const word = q => (real.length > 1 ? (q.short || q.label).split(/,\s/)[0] : q.short || q.label);
+  const text = real.slice(0, 3).map(word).join(' + ') + (real.length > 3 ? ' + more' : ''); return i.mark ? `${i.mark}: ${text}` : text;
+}
+/** The sort of thing it is, which a student learns the name of once: 'beaker', 'buret', 'balance'. */
+export const kindOf = q => (q.ware ? (['plate', 'sheet'].includes(q.ware) ? q.ware : wareOf(q).kind) : q.kind);
 
 const DO = {
   put(s, a, b) { if (b.kind === 'hotplate' && b.level && unsafeHeat(a)) return halt(s, unsafeHeat(a)); if (b.kind === 'filter') b.passed = 0; seat(s, a, b.id); return s; },

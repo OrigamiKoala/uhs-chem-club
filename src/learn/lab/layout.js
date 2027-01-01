@@ -4,7 +4,7 @@
  * x runs right, y up from the worktop, z toward the person. Reagents stand on two shelves at the back, instruments behind, glass in front; what stands on an instrument
  * stands at its seat, and what is held hangs over the thing it is held over, tipped so its mouth is above it.
  */
-import { wareOf, under, isVessel } from './bench.js';
+import { wareOf, under, isVessel, TOOL_NAMES } from './bench.js';
 
 export const SHELF = { y: [27, 50], z: -21, depth: 9 };
 const BACK = -6; const FRONT = 10;
@@ -17,6 +17,14 @@ export const TOOL_SIZE = {
 const half = i => { if (i.bottle) return wareOf(i).R + 0.5; if (i.ware === 'plate') return 4.4; const w = wareOf(i); return w.kind === 'buret' || w.kind === 'sep' ? 8 : w.kind === 'pipet' ? 3.2 : w.R + 0.5; };
 const tall = i => !i.bottle && ['buret', 'sep'].includes(wareOf(i).kind);
 
+/** Places for the front row, clear of `zones` (the names and the funnel of the row behind): the widest first, each into the narrowest opening that takes it. */
+function clear(list, zones, end, gap) {
+  const open = []; let from = -2; for (const z of [...zones, { at: end + 2, half: 0 }]) { open.push({ from, to: z.at - z.half, in: [] }); from = z.at + z.half; } const room = o => o.to - o.from - o.in.reduce((s, q) => s + q.half * 2 + gap, 0); const at = {}; const over = [];
+  for (const q of [...list].sort((a, b) => b.half - a.half)) { const o = open.filter(o => room(o) >= q.half * 2).sort((a, b) => room(a) - room(b))[0]; if (o) o.in.push(q); else over.push(q); }
+  for (const o of open) { o.in.sort((a, b) => list.indexOf(a) - list.indexOf(b)); const spare = (o.to - o.from - o.in.reduce((s, q) => s + q.half * 2, 0)) / (o.in.length + 1); let x = o.from + spare; for (const q of o.in) { at[q.id] = x + q.half; x += q.half * 2 + spare; } }
+  let x = end + 2; for (const q of over) { at[q.id] = x + q.half; x += q.half * 2 + gap; } return { at, end: Math.max(end, over.length ? x - gap : 0) };
+}
+
 /** places(state) -> { ids: { id: { x, y, z, half, h } }, width } for a bench as it was set out (independent of where things have been moved). */
 export function places(s, narrow = false) {
   const out = {}; const gap = narrow ? 1.4 : 2; const row = (list, y, z, from = 0) => { let x = from; for (const q of list) { x += q.half; out[q.id] = { ...q, x, y, z }; x += q.half + gap; } return x - gap; };
@@ -26,9 +34,16 @@ export function places(s, narrow = false) {
   const glass = Object.values(s.items).filter(i => !i.bottle && !tall(i)).map(i => ({ id: i.id, half: half(i), h: i.ware === 'plate' ? 11 : wareOf(i).h }));
   // Tall stands have the left end of the bench to themselves, so nothing on the shelves is behind a buret; every other row sits in the middle of what is left.
   const total = list => list.reduce((t, q) => t + q.half * 2 + gap, 0);
-  const left = stands.length ? row(stands, 0, BACK) + gap : 0; const rows = [[shelf(0), SHELF.y[0], SHELF.z], [shelf(1), SHELF.y[1], SHELF.z], ...(!narrow && total(tools) + total(glass) < 92 ? [[[...tools, ...glass], 0, 2]] : [[tools, 0, BACK], [glass, 0, FRONT]])].map(([list, y, z]) => ({ list, end: row(list, y, z) })); const wide = Math.max(...rows.map(r => r.end), 44); const width = left + wide;
+  const left = stands.length ? row(stands, 0, BACK) + gap : 0; const one = total(tools) + total(glass) < (narrow ? 52 : 92);
+  // On a crowded bench the small instruments come forward and stand with the glass, and each thing in front stands where it hides no name and no funnel behind it.
+  const small = q => ['watch', 'paper', 'melt', 'probe'].includes(q.tool); const back = one ? [] : tools.filter(q => total(tools) < 60 || !small(q)); const front = one ? [...tools, ...glass] : [...glass, ...tools.filter(q => !back.includes(q))];
+  const rows = [[shelf(0), SHELF.y[0], SHELF.z], [shelf(1), SHELF.y[1], SHELF.z], ...(one ? [[front, 0, 2]] : [[back, 0, BACK]])].map(([list, y, z]) => ({ list, end: row(list, y, z) })); if (!one) { const span = clear(front, back.map(q => ({ at: out[q.id].x, half: q.tool === 'filter' ? q.half : Math.min(q.half, TOOL_NAMES[q.tool].length * 0.45 + 0.4) })), rows.at(-1).end, gap); for (const q of front) out[q.id] = { ...q, x: span.at[q.id], y: 0, z: FRONT }; rows.push({ list: front, end: rows.at(-1).end }); if (span.end > rows[2].end) rows[2].end = rows[3].end = span.end; }
+  const wide = Math.max(...rows.map(r => r.end), 44); const width = left + wide;
   for (const r of rows) for (const q of r.list) out[q.id].x += left + (wide - r.end) / 2 - width / 2; for (const q of stands) out[q.id].x -= width / 2;
-  return { ids: out, width, shelf: { x: left / 2, w: wide }, tiers: bottles.length > most ? 2 : bottles.length ? 1 : 0 };
+  // Round-bottomed tubes and pipets do not stand by themselves: a rack for the tubes, a stand for each pipet.
+  const tubes = Object.values(s.items).filter(i => i.ware === 'tube').map(i => out[i.id]); for (const q of tubes) q.y = 0.6; const holders = Object.values(s.items).filter(i => wareOf(i).kind === 'pipet').map(i => ({ kind: 'pipet', x: out[i.id].x, z: out[i.id].z }));
+  if (tubes.length) { const xs = tubes.map(q => q.x); holders.push({ kind: 'rack', x: (Math.min(...xs) + Math.max(...xs)) / 2, z: tubes[0].z, w: Math.max(...xs) - Math.min(...xs) + 4.4, at: xs }); }
+  return { ids: out, width, holders, shelf: { x: left / 2, w: wide }, tiers: bottles.length > most ? 2 : bottles.length ? 1 : 0 };
 }
 
 /** Where an item stands now: { x, y, z, tilt (radians, mouth toward -x) }, given what is held over what. */

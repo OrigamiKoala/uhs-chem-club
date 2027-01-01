@@ -3,14 +3,14 @@ import { Draw } from '../../lab/samples.js';
 import { mountLab } from '../../lab/mount.js';
 
 export const BUILDS_ON = ['unit15/l08-purify'];
-const pan = s => (s.items.paper.on !== 'balance' ? 'Put the paper on the balance first.' : null);
+const pan = s => (s.items.sheet.on !== 'balance' ? 'Put the paper on the balance first.' : null);
 
 export const LAB = {
   id: 'l15-mixture', guide: 'own', sample: seed => ({ part: new Draw(seed).between(0.38, 0.64, 3) }),
   bench: p => ({
     tools: ['balance', 'ice', 'filter', 'oven', 'melt', 'paper', 'watch'],
     shelf: ['water', { id: 'mix', label: 'The mixture', kind: 'jar', scoop: 0.5, organic: 'benzoic', rgb: [0.95, 0.95, 0.94], mix: { benzoic: p.part, naphthalene: 1 - p.part } }, { id: 'ether', label: 'Ether, flammable', kind: 'bottle', organic: 'ether' }, 'naoh-1', 'hcl-3'],
-    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'sep', ware: 'sep-125', label: 'Separatory funnel' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'flask', ware: 'flask-125', label: 'Flask' }, { id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' }, { id: 'paper', ware: 'sheet', label: 'Filter paper' }]
+    glass: [{ id: 'boat', ware: 'boat', label: 'Weighing boat' }, { id: 'sep', ware: 'sep-125', label: 'Separatory funnel' }, { id: 'beaker', ware: 'beaker-250', label: 'Beaker' }, { id: 'flask', ware: 'flask-125', label: 'Flask' }, { id: 'cylinder', ware: 'cylinder-50', label: 'Graduated cylinder' }, { id: 'sheet', ware: 'sheet', label: 'Filter paper' }]
   }),
   ready: (s, book) => book.notes.length >= 3, notReady: 'Your notebook needs the masses your answer will come from. Record them first.',
   model: ['Weigh about $2\\ \\mathrm{g}$ of the mixture. Dissolve it in $30\\ \\mathrm{mL}$ of ether in the separatory funnel.', 'Add $20\\ \\mathrm{mL}$ of $1\\ \\mathrm{M}$ $\\ce{NaOH}$, stopper, shake, and vent. Only the acid becomes an ion, and the ion goes to the water.', 'Run the lower layer, the water, into a beaker. Do it once more with $10\\ \\mathrm{mL}$ of $\\ce{NaOH}$.', 'Add $3\\ \\mathrm{M}$ $\\ce{HCl}$ to the beaker until the pH paper reads $2$ or below. The acid is neutral again and comes out as white crystals.', 'Cool it in ice, filter it onto a weighed paper, dry it, and weigh it.'],
@@ -19,11 +19,11 @@ export const LAB = {
   result: r => (r.dry - r.paper) / r.mass * 100, truth: p => p.part * 100, dp: 1,
   /** `fault`: too little acid added at the end, so much of the benzoic acid stays in the water as its ion. */
   *run(h, { fault = false } = {}) {
-    yield* h.weigh('mix', 'boat', 2, 0.05); h.record('mass'); yield* h.home('boat'); yield* h.put('paper', 'balance'); h.key('tare', 'balance'); h.s.tools.balance.tare = 0; h.record('paper'); yield* h.home('paper');
+    yield* h.weigh('mix', 'boat', 2, 0.05); h.record('mass'); yield* h.home('boat'); yield* h.put('sheet', 'balance'); h.key('tare', 'balance'); h.s.tools.balance.tare = 0; h.record('paper'); yield* h.home('sheet');
     h.key('tip', 'boat', 'sep', { v: 'dry' }); yield; yield* pourAll(h, 'ether', 'cylinder', 30); h.key('pour', 'cylinder', 'sep', { n: 1e3 }); yield; yield* h.put('beaker', 'sep');
     for (const ml of [20, 10]) { h.key('pour', 'naoh-1', 'sep', { n: ml }); yield; for (let k = 0; k < 2; k++) { h.key('shake', 'sep'); yield; h.key('vent', 'sep'); yield; } const low = () => h.item('sep').c.ml; for (let k = 0; k < 80 && low() > 0.06; k++) { h.key('tap', 'sep', null, { n: Math.min(low() * 0.7 + 0.03, 5) }); yield; } }
     yield* h.home('beaker'); if (fault) { h.key('pour', 'hcl-3', 'beaker', { n: 7.5 }); yield; } else for (let k = 0; k < 40 && h.item('beaker').look.pH > 2; k++) { h.key('pour', 'hcl-3', 'beaker', { n: 1 }); yield; }
-    yield* h.put('beaker', 'ice'); yield* h.wait(600); yield* h.home('beaker'); yield* h.put('paper', 'filter'); h.key('swirl', 'beaker'); h.key('filter', 'beaker', 'filter', { n: 1e3 }); yield; h.key('wash', 'water', 'filter', { n: 5 }); yield; yield* h.put('paper', 'oven'); for (let k = 0; k < 4; k++) { h.key('dry', 'oven', null, { n: 15 }); yield; } yield* h.put('paper', 'balance'); h.record('dry');
+    yield* h.put('beaker', 'ice'); yield* h.wait(600); yield* h.home('beaker'); yield* h.put('sheet', 'filter'); h.key('swirl', 'beaker'); h.key('filter', 'beaker', 'filter', { n: 1e3 }); yield; h.key('wash', 'water', 'filter', { n: 5 }); yield; yield* h.put('sheet', 'oven'); for (let k = 0; k < 4; k++) { h.key('dry', 'oven', null, { n: 15 }); yield; } yield* h.put('sheet', 'balance'); h.record('dry');
   }
 };
 
