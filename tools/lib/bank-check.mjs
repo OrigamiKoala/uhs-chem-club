@@ -67,6 +67,9 @@ function checkWorked(w, label, fail) {
       if (typeof s.calc !== 'string') { no(`${at}: number step has no calc`); return; }
       const got = evalCalc(s.calc);
       const tol = s.tol ?? 0.01;
+      if (typeof tol !== 'number' || !isFinite(tol) || tol < 0.002 || tol > 0.15) {
+        no(`${at}: tol (${tol}) must be a relative tolerance between 0.002 and 0.15`);
+      }
       if (!isFinite(got)) no(`${at}: calc "${s.calc}" cannot be evaluated`);
       else if (Math.abs(got - s.answer) > Math.abs(s.answer) * tol + 1e-12) no(`${at}: calc gives ${got}, the stored answer is ${s.answer}`);
     } else no(`${at}: kind must be choice or number`);

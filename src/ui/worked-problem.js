@@ -94,11 +94,11 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
     let input;
     if (step.kind === 'choice') {
       input = `<div class="bp-opts" role="group" aria-label="Answers">
-        ${step.options.map(o => {
+        ${step.options.map((o, idx) => {
           const right = shown && o.id === step.answer;
           const wrong = wrongPicks.includes(o.id);
           return `<button type="button" class="bp-opt${right ? ' is-right' : ''}${wrong ? ' is-wrong' : ''}" data-pick="${esc(o.id)}"${shown || wrong ? ' disabled' : ''}>
-            <span class="bp-opt-key" aria-hidden="true">${esc(o.id.toUpperCase())}</span><span>${renderMath(o.label)}</span>
+            <span class="bp-opt-key" aria-hidden="true">${String.fromCharCode(65 + idx)}</span><span>${renderMath(o.label)}</span>
           </button>`;
         }).join('')}
       </div>`;
@@ -106,7 +106,7 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
       input = `<div class="bp-entry">
         <label class="bp-field${shown ? ' is-right' : ''}">
           <span class="sr-only">Your answer${step.unit ? ` in ${esc(stripMath(step.unit))}` : ''}</span>
-          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="bp-input" id="bp-num" value="${esc(shown ? stripMath(answerText({ ...step, unit: '' })) : typed)}"${shown ? ' disabled' : ''}>
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="bp-input" id="bp-num" value="${esc(revealed ? stripMath(answerText({ ...step, unit: '' })) : typed)}"${shown ? ' disabled' : ''}>
           ${step.unit ? `<span class="bp-unit" aria-hidden="true">${renderMath(step.unit)}</span>` : ''}
         </label>
         ${shown ? '' : '<button type="button" class="btn-primary bp-check" id="bp-check">Check</button>'}

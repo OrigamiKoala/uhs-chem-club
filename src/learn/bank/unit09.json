@@ -1959,7 +1959,7 @@
             "answer": 0.003,
             "calc": "0.150*0.0200",
             "unit": "mol",
-            "tol": 5e-05,
+            "tol": 0.01,
             "hint": "Moles = concentration × volume in liters.",
             "explain": "$0.150\\,\\text{mol/L} \\times 0.0200\\,\\text{L}$ = 0.00300 mol."
           },
@@ -1969,7 +1969,7 @@
             "answer": 0.006,
             "calc": "2*0.150*0.0200",
             "unit": "mol",
-            "tol": 5e-05,
+            "tol": 0.01,
             "hint": "Each $\\ce{H2SO4}$ particle gives two $\\ce{H+}$.",
             "explain": "$2 \\times 0.00300\\,\\text{mol}$ = 0.00600 mol of $\\ce{H+}$."
           },
@@ -1979,7 +1979,7 @@
             "answer": 0.006,
             "calc": "2*0.150*0.0200",
             "unit": "mol",
-            "tol": 5e-05,
+            "tol": 0.01,
             "hint": "One $\\ce{OH-}$ uses up one $\\ce{H+}$.",
             "explain": "The moles of $\\ce{OH-}$ equal the moles of $\\ce{H+}$: 0.00600 mol."
           },
@@ -1989,7 +1989,7 @@
             "answer": 0.03,
             "calc": "0.00600/0.200",
             "unit": "L",
-            "tol": 0.0002,
+            "tol": 0.01,
             "hint": "Volume = moles / concentration.",
             "explain": "$\\frac{0.00600\\,\\text{mol}}{0.200\\,\\text{mol/L}}$ = 0.0300 L."
           },
@@ -1999,7 +1999,7 @@
             "answer": 30,
             "calc": "0.00600/0.200*1000",
             "unit": "mL",
-            "tol": 0.2,
+            "tol": 0.01,
             "hint": "There are 1000 mL in a liter.",
             "explain": "0.0300 L = 30.0 mL."
           }

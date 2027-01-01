@@ -177,7 +177,7 @@ async function bootstrapApp() {
         // missing player there is no evidence the token is dead — clearing on it
         // logged students out every time Apps Script hiccupped.
         session.clear();
-        if (window.location.hash !== '#/' && window.location.hash !== '#/demo') {
+        if (window.location.hash !== '#/' && window.location.hash !== '#/demo' && window.location.hash !== '#/info') {
           window.location.hash = '#/login';
         }
       } else if (boot.degraded) {

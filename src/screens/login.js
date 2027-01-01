@@ -28,7 +28,7 @@ export function renderLogin(container) {
 
         <form id="login-form" novalidate>
           <div class="form-group">
-            <label class="form-label" for="login-id">Email or Display Name</label>
+            <label class="form-label" for="login-id">Username</label>
             <input type="text" id="login-id" class="form-input"
                    required autocomplete="username" autocapitalize="off">
           </div>
@@ -88,7 +88,7 @@ export function renderLogin(container) {
     const password = container.querySelector('#login-pw').value;
 
     if (!identifier || !password) {
-      errorEl.innerHTML = '<span>Enter your name and password.</span>';
+      errorEl.innerHTML = '<span>Enter your username and password.</span>';
       errorEl.classList.remove('hidden');
       return;
     }
@@ -125,7 +125,7 @@ export function renderLogin(container) {
     } catch (err) {
       const isBadCreds = err.code === 'INVALID_CREDENTIALS';
       errorEl.innerHTML = `<span>${
-        isBadCreds ? 'That name or password is not right. Try again.' : (err.message || 'Sign-in failed.')
+        isBadCreds ? 'That username or password is not right. Try again.' : (err.message || 'Sign-in failed.')
       }</span>`;
       errorEl.classList.remove('hidden');
       submitBtn.disabled = false;

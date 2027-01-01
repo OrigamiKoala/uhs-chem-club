@@ -1162,7 +1162,7 @@
             "kind": "number",
             "answer": 1896,
             "calc": "78.99*24",
-            "tol": 5,
+            "tol": 0.01,
             "hint": "How many 12-neutron atoms are there? What is the mass of each one?",
             "explain": "$78.99 \\times 24 = 1896$."
           },
@@ -1171,7 +1171,7 @@
             "kind": "number",
             "answer": 250,
             "calc": "10*25",
-            "tol": 5,
+            "tol": 0.01,
             "hint": "Same method: find the number of 13-neutron atoms, and the mass of each one.",
             "explain": "$10.00 \\times 25 = 250.0$."
           },
@@ -1180,7 +1180,7 @@
             "kind": "number",
             "answer": 286.3,
             "calc": "11.01*26",
-            "tol": 5,
+            "tol": 0.01,
             "hint": "Same method again.",
             "explain": "$11.01 \\times 26 = 286.3$."
           },
@@ -1189,7 +1189,7 @@
             "kind": "number",
             "answer": 24.32,
             "calc": "(1896+250+286.3)/100",
-            "tol": 0.002,
+            "tol": 0.005,
             "hint": "The average mass is the total mass divided by the number of atoms.",
             "explain": "$\\frac{1896 + 250 + 286.3}{100}$ = 24.32, the mass printed for magnesium."
           },

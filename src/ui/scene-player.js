@@ -35,7 +35,7 @@ const CSS = `
   transition: background-color 90ms linear, border-color 90ms linear, color 90ms linear, transform 60ms linear; }
 #intro-bars .skip:hover { background-color: var(--plate-400); color: var(--text-bright); border-color: rgba(229, 155, 36, 0.45); }
 #intro-bars .skip:active { background-color: var(--plate-200); transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.65); }
-body.intro-playing :is(.touch-controls, .learn-walk-hud, .px-prompt, .px-stick, #npc-carry) { display: none; }
+body.intro-playing :is(.touch-controls, .learn-walk-hud, .px-prompt, .px-stick, #npc-carry, #fps-interact-prompt) { display: none !important; }
 body.intro-playing #npc-card { bottom: calc(9vh + 12px); }
 @media (max-height: 500px) { #intro-bars .bar { height: 34px; } #intro-bars .when { top: 44px; left: 16px; } #intro-bars .skip { bottom: 3px; } body.intro-playing #npc-card { bottom: 40px; } }
 #intro-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1002; }

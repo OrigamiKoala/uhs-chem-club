@@ -650,6 +650,11 @@
   margin-bottom: 0.6rem;
 }
 
+.lq-brief-head .tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .lq-brief-card .lq-modal-tx { margin-bottom: 0.9rem; }
 
 
@@ -1778,7 +1783,8 @@
   min-height: 40px;
 }
 
-.learn-walk-keys > .learn-sites-trigger {
+.learn-walk-keys > .learn-sites-trigger,
+.learn-walk-keys > [data-practice-world] {
   font-size: var(--fs-body);
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1789,7 +1795,8 @@
   color: var(--text-bright);
 }
 
-.learn-walk-keys > .learn-sites-trigger:hover {
+.learn-walk-keys > .learn-sites-trigger:hover,
+.learn-walk-keys > [data-practice-world]:hover {
   background: rgba(229, 155, 36, 0.28);
 }
 
@@ -3265,12 +3272,27 @@ body.touch-walking .lq-dock-bar {
 }
 
 .lq-practice-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
   text-align: left;
   padding: 0.75rem 1rem;
   width: 100%;
   min-height: 50px;
   font-size: var(--fs-body);
   line-height: 1.4;
+}
+.lq-practice-opt-key {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-durasteel);
+  font-family: var(--font-mono);
+  font-size: var(--fs-body-sm);
+  color: var(--text-secondary);
 }
 .lq-practice-opt-text {
   flex: 1 1 auto;
@@ -3381,8 +3403,8 @@ body.bench-deployed .modal-container .modal-card {
   width: min(430px, 44vw);
   max-width: 430px;
   margin: 0;
-  max-height: 100%;
-  overflow-y: auto;
+  max-height: none;
+  overflow: hidden;
   background: #141210;
   border: 1px solid var(--border-durasteel);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.85);
@@ -3400,7 +3422,7 @@ body.bench-deployed .modal-container:has(.bp-worked),
 body.bench-deployed .modal-container:has(.lq-practice-question),
 body.bench-deployed .modal-container.modal-fullscreen-practice {
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   background: #080706;
   padding: 2rem 1.5rem;
 }
@@ -3416,13 +3438,13 @@ body.bench-deployed .modal-container:has(.lq-practice-question) .modal-card,
 body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   width: min(900px, 94vw);
   max-width: 900px;
-  margin: 0 auto;
+  margin: auto;
   background: #141210;
   border: 1px solid var(--border-durasteel);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
   padding: 1.8rem 2rem;
-  max-height: 90vh;
-  overflow-y: auto;
+  max-height: none;
+  overflow: hidden;
 }
 
 /* ---- Worked Problem worksheet (.bp-worked) ---- */

@@ -1019,6 +1019,8 @@ body:has(.m-landing) .app-viewport {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   font-family: var(--font-mono);
   font-size: var(--fs-label);
   font-weight: 400;
