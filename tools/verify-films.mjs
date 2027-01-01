@@ -49,6 +49,12 @@ function mp4(file) {
 const stamps = readStamps();
 let bytes = 0, good = 0;
 for (const id of Object.keys(FILMS)) {
+  // Listed, and not filmed yet: the game shows the text card. Said on every run, so it is not forgotten.
+  if (FILMS[id].toMake) {
+    if (fs.existsSync(path.join(VIDEO_DIR, `${id}.mp4`))) fail(`${id}: it has been filmed, so take "toMake" off it in src/ui/cutscene/films.json`);
+    else console.log(`  warn ${id}: its briefing film has not been made; the game shows the text card. Write tools/briefing-films/films/${id}.py, then: ${make(id)}`);
+    continue;
+  }
   const file = path.join(VIDEO_DIR, `${id}.mp4`);
   const before = failures;
   if (!fs.existsSync(file)) { fail(`${id}: public/briefings/${id}.mp4 is missing. Make it: ${make(id)}`); continue; }

@@ -52,7 +52,8 @@ const ACT_TINT = {
   act1: [165, 150, 110],
   act2: [120, 150, 170],
   act3: [160, 110, 100],
-  act4: [190, 110, 60]
+  act4: [190, 110, 60],
+  aside: [168, 166, 150]
 };
 
 /**
@@ -75,7 +76,8 @@ export const WORLD_LOOK = {
   unit11:  { kind: 'storm',   base: '#7f8baa', dark: '#2c3347', star: 'cool', vein: '#d7b660' },
   unit12:  { kind: 'canyon',  base: '#84503d', dark: '#2c1810', star: 'warm' },
   unit13:  { kind: 'fen',     base: '#4a6c40', dark: '#16261a', star: 'cool' },
-  unit14:  { kind: 'crater',  base: '#4a2a1e', dark: '#120806', star: 'warm', vein: '#e0701e' }
+  unit14:  { kind: 'crater',  base: '#4a2a1e', dark: '#120806', star: 'warm', vein: '#e0701e' },
+  unit15:  { kind: 'moor',    base: '#6a6c48', dark: '#23241a', star: 'cool' }
 };
 
 const FALLBACK_LOOK = { kind: 'salt', base: '#9a9486', dark: '#3c3a34', star: 'warm' };

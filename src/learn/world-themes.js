@@ -60,7 +60,8 @@ export const WORLD_THEMES = {
   unit11: { hue: 228, sat: 26, accent: '#cbc4ee', sky: ['#273548', '#b6976e'], ground: '#3b4048', scene: 'storm', glow: '#d8d2ff', dimBy: 0.4 },
   unit12: { hue: 10, sat: 30, accent: '#d87866', sky: ['#2a1d1a', '#c08158'], ground: '#3a2a24', scene: 'canyon', dimBy: 0.35 },
   unit13: { hue: 78, sat: 14, accent: '#bdb98f', sky: ['#4b4f4e', '#b4b3a6'], ground: '#2a2b28', scene: 'swamp', dimBy: 0.55 },
-  unit14: { hue: 24, sat: 8, accent: '#ddb08c', sky: ['#687888', '#d8cfc2'], ground: '#5a524a', scene: 'reactor', glow: '#e4783e', dimBy: 0.6 }
+  unit14: { hue: 24, sat: 8, accent: '#ddb08c', sky: ['#687888', '#d8cfc2'], ground: '#5a524a', scene: 'reactor', glow: '#e4783e', dimBy: 0.6 },
+  unit15: { hue: 48, sat: 7, accent: '#d2c9a6', sky: ['#5f6f80', '#c4cbd0'], ground: '#4c4b3c', scene: 'assay', dimBy: 0.55 }
 };
 
 /** The SCOURED PLATE scale at the same lightness, in the world's hue. */
@@ -299,6 +300,17 @@ const SCENES = {
     const mid = `<defs><radialGradient id="rg"><stop offset="0" stop-color="${c.glow}" stop-opacity=".4"/><stop offset="1" stop-color="${c.glow}" stop-opacity="0"/></radialGradient></defs>`
       + `<ellipse cx="740" cy="${HORIZON - 40}" rx="220" ry="90" fill="url(#rg)"/>`;
     return { far, near, sky, mid };
+  },
+  // Touchstone: the long assay house with its glazed hall, its chimneys and the boiler stack, under the moor.
+  assay(r) {
+    const far = `M0 ${H} L0 ${HORIZON - 70} Q260 ${HORIZON - 190} 560 ${HORIZON - 110} T1100 ${HORIZON - 150} T1600 ${HORIZON - 80} L1600 ${H} Z`;
+    let near = rect(0, HORIZON + 20, W, H);
+    near += rect(420, HORIZON - 70, 640, 100);
+    near += `M400 ${HORIZON - 70} L440 ${HORIZON - 104} H1040 L1080 ${HORIZON - 70} Z`;
+    near += `M640 ${HORIZON - 104} V${HORIZON - 140} L740 ${HORIZON - 176} L840 ${HORIZON - 140} V${HORIZON - 104} Z`;
+    for (let i = 0; i < 4; i++) near += rect(480 + i * 46 + (i > 1 ? 340 : 0), HORIZON - 138 - Math.round(r() * 10), 15, 46);
+    near += `M1190 ${HORIZON + 20} L1198 ${HORIZON - 250} h22 L1228 ${HORIZON + 20} Z` + rect(1120, HORIZON - 30, 160, 60);
+    return { far, near };
   }
 };
 

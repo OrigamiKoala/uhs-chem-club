@@ -20,8 +20,9 @@ import * as quicklight from './crews/quicklight.js';
 import * as lodestone from './crews/lodestone.js';
 import * as thornmere from './crews/thornmere.js';
 import * as cinderhalo from './crews/cinderhalo.js';
+import * as touchstone from './crews/touchstone.js';
 
-const DATA = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo };
+const DATA = { tallow, lanternfall, ligar, bellows, ember, mirrowen, kettle, teeter, verdigris, brinewire, quicklight, lodestone, thornmere, cinderhalo, touchstone };
 
 export const CREW_WORLDS = Object.freeze([
   { key: 'tallow', worldId: 'unit01', module: 'tallow', className: 'TallowWorld' },
@@ -37,7 +38,8 @@ export const CREW_WORLDS = Object.freeze([
   { key: 'quicklight', worldId: 'unit11', module: 'quicklight', className: 'QuicklightWorld' },
   { key: 'lodestone', worldId: 'unit12', module: 'lodestone', className: 'LodestoneWorld' },
   { key: 'thornmere', worldId: 'unit13', module: 'thornmere', className: 'ThornmereWorld' },
-  { key: 'cinderhalo', worldId: 'unit14', module: 'cinderhalo', className: 'CinderHaloWorld' }
+  { key: 'cinderhalo', worldId: 'unit14', module: 'cinderhalo', className: 'CinderHaloWorld' },
+  { key: 'touchstone', worldId: 'unit15', module: 'touchstone', className: 'TouchstoneWorld' }
 ].map(w => ({ ...w, crew: DATA[w.key].CREW, posts: DATA[w.key].POSTS, tasks: DATA[w.key].TASKS })));
 
 /** A world's crew entry by world id ('unit02') or key ('lanternfall'). */

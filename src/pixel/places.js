@@ -29,7 +29,8 @@ export const PLACES = Object.freeze({
   quicklight: { kind: 'world', worldId: 'unit11', module: 'quicklight', className: 'QuicklightWorld', cell: 0.5, sources: worldSources('quicklight') },
   lodestone: { kind: 'world', worldId: 'unit12', module: 'lodestone', className: 'LodestoneWorld', cell: 0.5, sources: worldSources('lodestone') },
   thornmere: { kind: 'world', worldId: 'unit13', module: 'thornmere', className: 'ThornmereWorld', cell: 0.5, colours: 56, sources: worldSources('thornmere') },
-  cinderhalo: { kind: 'world', worldId: 'unit14', module: 'cinderhalo', className: 'CinderHaloWorld', cell: 0.5, sources: worldSources('cinderhalo') }
+  cinderhalo: { kind: 'world', worldId: 'unit14', module: 'cinderhalo', className: 'CinderHaloWorld', cell: 0.5, sources: worldSources('cinderhalo') },
+  touchstone: { kind: 'world', worldId: 'unit15', module: 'touchstone', className: 'TouchstoneWorld', cell: 0.5, colours: 56, sources: worldSources('touchstone') }
 });
 
 /** The place key for a Learn world id ('unit03' -> 'ligar'), 'erebus' for the campaign world, or null. */

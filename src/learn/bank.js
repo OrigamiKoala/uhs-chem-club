@@ -56,9 +56,10 @@ import unit11 from './bank/unit11.json' with { type: 'json' };
 import unit12 from './bank/unit12.json' with { type: 'json' };
 import unit13 from './bank/unit13.json' with { type: 'json' };
 import unit14 from './bank/unit14.json' with { type: 'json' };
+import unit15 from './bank/unit15.json' with { type: 'json' };
 import deepWorkedRaw from './bank/worked-deep.json' with { type: 'json' };
 
-export const BANKS = { unit01, unit02, unit03, unit04, unit05, unit06, unit07, unit08, unit09, unit10, unit11, unit12, unit13, unit14 };
+export const BANKS = { unit01, unit02, unit03, unit04, unit05, unit06, unit07, unit08, unit09, unit10, unit11, unit12, unit13, unit14, unit15 };
 export const DEEP_WORKED = deepWorkedRaw;
 
 const TIER_LABEL = {
