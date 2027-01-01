@@ -19,8 +19,9 @@
  *   kettle/works-plan.js   the rooms, the doors between them and the heaps outside: pure data, on `lib/workings.js`
  *   kettle/terrain.js      the one height field: a room's floor inside, the soda flat and the heaps outside
  *   kettle/works.js        the building built from the plan: floors, walls, roofs, the halls' steel, the crane
- *   kettle/stations.js     the ten hosts, each the machinery of one bay (host-plan.js says which, and where)
+ *   kettle/stations.js     the fourteen hosts, each the machinery of one bay (host-plan.js says which, and where)
  *   kettle/chemists.js     three of them: the acid stand, the filter house, the laboratory; `bay-parts.js` is what every bay is put together from
+ *   kettle/ion-rooms.js    four more, of the optional benches: the flame room, the analysis room, the metal store, the gas room
  *   kettle/plant.js        the furnace, its runner and stoves, the yard, the smoke
  *   kettle/grand/          the great works: the engine house, the works line, the ore bridge, the yards, the walls' fittings, the horizon
  *                          (index.js sets them down, kit.js is what they are made of; `docs/plans/kettle-grand-works.md`)
@@ -228,6 +229,9 @@ export class KettleWorld {
     M.cloth = std({ color: 0x6d7d84, roughness: 0.96, metalness: 0, side: THREE.DoubleSide });
     M.steelBright = std({ color: 0x8b8a86, roughness: 0.34, metalness: 0.9 });
     M.spillBlue = std({ color: 0x35607a, roughness: 0.85, metalness: 0, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    M.apron = std({ color: 0x2c2825, roughness: 0.62, metalness: 0, side: THREE.DoubleSide }); M.coatCloth = std({ color: 0x4a4031, roughness: 0.97, metalness: 0, side: THREE.DoubleSide });
+    M.scorch = std({ color: 0x0b0907, roughness: 1, metalness: 0, transparent: true, opacity: 0.17, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });   // laid over itself, size on size, so it has no edge
+    M.silver = std({ color: 0xb4b5b2, roughness: 0.46, metalness: 0.85 });   // aluminum and magnesium, cast
     M.spillDark = std({ color: 0x17150f, roughness: 0.22, metalness: 0, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     // Liquids are dark, opaque and still, with a scum on them.
     M.pool = scummed(std({ color: 0x3a3d34, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 }), 0x7a7462);
@@ -237,6 +241,9 @@ export class KettleWorld {
     M.cakeDry = skin('concrete', { drift: 0.2 }); M.cakeDry.color.setRGB(2.1, 3.5, 4.6);
     M.rinse = std({ color: 0x5d7a80, roughness: 0.08, metalness: 0, envMapIntensity: 1.2 });
     M.liquor = std({ color: 0xb4d2d8, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.4, depthWrite: false });
+    // Solutions and gases with a color of their own: nickel, cobalt, chromate, permanganate; chlorine, nitrogen dioxide.
+    const clear = (color, opacity) => std({ color, roughness: 0.06, metalness: 0, transparent: true, opacity, depthWrite: false });
+    M.solGreen = clear(0x10381f, 0.8); M.solPink = clear(0x6a1c2b, 0.74); M.solYellow = clear(0x8a5e06, 0.8); M.solPurple = clear(0x3a1240, 0.9); M.gasGreen = clear(0x84862a, 0.42); M.gasBrown = clear(0x4a1f06, 0.56);
     M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false });
     M.glassDark = std({ color: 0x0b100e, roughness: 0.12, metalness: 0.1 });
     // A window from the yard: a century of soot on old glass, the sky in what is left of its shine.

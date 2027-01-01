@@ -41,7 +41,7 @@ check(!heavy.length, 'none costs more than 9,000 triangles', `too heavy: ${heavy
 let caught = false; try { const A = labware({ mats: M, wood: M.cork, emit() {} }), B = labware({ mats: M, wood: M.cork, emit() {} }); A.at(1, 1, 1, () => B.crucible(0.05, {})); } catch { caught = true; }
 check(caught, 'a second set of labware used inside the frame of a first is refused (it would land at the origin)', 'a second set of labware used inside the frame of a first is let through, and its parts land at the origin');
 
-const FILES = ['src/three/kettle/chemists.js', 'src/three/mirrowen/water-lab.js', 'src/learn/table/kits/rig3d.js', 'src/learn/table/kits/matter-glass.js', 'src/learn/table/kits/pot-weigh.js'];
+const FILES = ['src/three/kettle/chemists.js', 'src/three/kettle/ion-rooms.js', 'src/learn/table/kits/lab-rigs.js', 'src/three/mirrowen/water-lab.js', 'src/learn/table/kits/rig3d.js', 'src/learn/table/kits/matter-glass.js', 'src/learn/table/kits/pot-weigh.js'];
 const raw = FILES.filter(f => /new THREE\.(Box|Cylinder)Geometry/.test(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')));
 check(!raw.length, 'the rooms and the instruments are built from the library, not from bare boxes and tubes', `bare boxes or tubes in: ${raw.join(', ')}`);
 

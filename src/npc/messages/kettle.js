@@ -163,6 +163,70 @@ export const MESSAGES = [
     signoff: 'Hana Ostrova'
   },
   {
+    id: 'unit07/q13-colors',
+    questKey: 'unit07/q13-colors',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Colors of Ions',
+    fromId: 'kettle-loader',
+    fromName: 'Nils Corran',
+    fromRole: 'Ore loader',
+    subject: 'It was barium',
+    body: [
+      'I told the clinic it was barium. They gave my cousin a sulfate to drink, so the barium left him as a solid and never got to his heart.',
+      'He came home last night and has already complained about the food.'
+    ],
+    signoff: 'Nils Corran'
+  },
+  {
+    id: 'unit07/q14-tests',
+    questKey: 'unit07/q14-tests',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Naming an Unknown',
+    fromId: 'kettle-assayer',
+    fromName: 'Hana Ostrova',
+    fromRole: 'Lab tester',
+    subject: 'What was on my floor',
+    body: [
+      'It was silver and barium, and no mercury. I had my hands in water up to the wrist for ten minutes when your answer came, and I could stop.',
+      'The silver is worth keeping. I filtered it out and put it in the safe with my notes.'
+    ],
+    signoff: 'Hana Ostrova'
+  },
+  {
+    id: 'unit07/q15-metals',
+    questKey: 'unit07/q15-metals',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Reactions of Metals',
+    fromId: 'kettle-boss',
+    fromName: 'Magda Rusk',
+    fromRole: 'Furnace boss',
+    subject: 'The night man is back',
+    body: [
+      'Three of those six bins were magnesium and aluminum. They have dry sand beside them now, and the hose is on the other wall.',
+      'He came in on Monday with both arms wrapped and read every card out loud before he sat down.'
+    ],
+    signoff: 'Magda Rusk'
+  },
+  {
+    id: 'unit07/q16-nonmetals',
+    questKey: 'unit07/q16-nonmetals',
+    worldId: 'unit07',
+    worldName: 'Kettle',
+    questTitle: 'Reactions of Nonmetals',
+    fromId: 'kettle-clerk',
+    fromName: 'Felix Ambry',
+    fromRole: 'Night clerk',
+    subject: 'The washroom is open again',
+    body: [
+      'It was chlorine. The scale remover was an acid, and I had stood there stirring it.',
+      'I cleared the cupboard and wrote on every bottle what it must never meet. The kids think the signs are funny, which means they read them.'
+    ],
+    signoff: 'Felix Ambry'
+  },
+  {
     id: 'unit07/boss-golem',
     questKey: 'unit07/boss-golem',
     worldId: 'unit07',

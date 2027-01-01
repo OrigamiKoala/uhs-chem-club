@@ -29,7 +29,7 @@ const LONE = Object.freeze({
   P: 0.46, I: 0.56
 });
 
-export const METALS = new Set(['Li', 'Na', 'K', 'Rb', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'Ga', 'Fe', 'Cu', 'Zn', 'Ag', 'Pb', 'Mn', 'Cr', 'Ni', 'Co', 'Sn', 'Hg', 'Au', 'Ti', 'La', 'Ce']);
+export const METALS = new Set(['Li', 'Na', 'K', 'Rb', 'Cs', 'Be', 'Mg', 'Ca', 'Sr', 'Ba', 'Al', 'Ga', 'Fe', 'Cu', 'Zn', 'Ag', 'Pb', 'Mn', 'Cr', 'Ni', 'Co', 'Sn', 'Hg', 'Au', 'Ti', 'La', 'Ce', 'Cd', 'Sc']);
 const NOBLE = new Set(['He', 'Ne', 'Ar', 'Kr', 'Xe']);
 
 /** The colour of each element (muted, to sit on the bench's dark glass; matches the flat pictures' inks). */
@@ -403,7 +403,7 @@ export function speciesKey(text) {
 
 const POLY = Object.freeze({
   NO3: -1, NO2: -1, OH: -1, SO4: -2, SO3: -2, CO3: -2, PO4: -3, HCO3: -1, HSO4: -1, ClO3: -1, ClO4: -1, MnO4: -1, CrO4: -2,
-  Cr2O7: -2, C2H3O2: -1, CH3COO: -1, CN: -1, H2PO4: -1, HPO4: -2, HS: -1, C2O4: -2
+  Cr2O7: -2, C2H3O2: -1, CH3COO: -1, CN: -1, H2PO4: -1, HPO4: -2, HS: -1, C2O4: -2, ClO: -1
 });
 const MONO = Object.freeze({ F: -1, Cl: -1, Br: -1, I: -1, O: -2, S: -2, N: -3, H: -1 });
 

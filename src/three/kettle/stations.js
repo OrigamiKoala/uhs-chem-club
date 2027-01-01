@@ -1,8 +1,9 @@
 /**
- * kettle/stations.js — The ten hosts: the working machinery of each bay of the works, and the bench built into it.
+ * kettle/stations.js — The fourteen hosts: the working machinery of each bay of the works, and the bench built into it.
  *
  * A bench on Kettle is not a bench on a plain. It stands in one room of the ironworks (`works-plan.js`): the stores, the
- * scale bay, the control cabin, the sump cellar, the charge bank, the tapping pit, the pickling hall, the filter house, the laboratory, the refining bay.
+ * scale bay, the control cabin, the sump cellar, the charge bank, the tapping pit, the pickling hall, the filter house, the laboratory, the refining bay,
+ * the flame room, the analysis room, the metal store, the gas room.
  * The ROOM (its floor, walls and roof) is the building's (`works.js`). The HOST is what the works put in that room, and
  * its bench, as ONE object: so the overlap rule (which exempts a body's own parts) lets the bench be bolted to the thing
  * it belongs to, and the bay contract (`bench-bay.js`) keeps the volume the plate, the instrument, the screens and the
@@ -31,6 +32,7 @@ import * as THREE from 'three';
 import { TINT } from './gear.js';
 import { start, finish, tank, drum, vessel, rack, bottle, carboy } from './bay-parts.js';
 import { buildAcidStand, buildFilterHouse, buildLaboratory } from './chemists.js';
+import { buildFlameRoom, buildAnalysisRoom, buildMetalStore, buildGasRoom } from './ion-rooms.js';
 
 export { buildKtBench } from './bay-parts.js';
 
@@ -471,5 +473,9 @@ export const HOST_BUILDERS = {
   'site-7': buildAcidStand,
   'site-11': buildFilterHouse,
   'site-10': buildLaboratory,
-  'site-9': buildRefiningBay
+  'site-9': buildRefiningBay,
+  'site-12': buildFlameRoom,
+  'site-13': buildAnalysisRoom,
+  'site-14': buildMetalStore,
+  'site-15': buildGasRoom
 };

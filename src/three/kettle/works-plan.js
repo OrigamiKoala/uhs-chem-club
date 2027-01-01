@@ -63,6 +63,12 @@ export const ROOMS = [
   // Between the nave, the cabin and the sump, entered from the cast house: what the washings leave is filtered and dried here. Beyond the pickling hall: the works' laboratory.
   { id: 'filter', kind: 'bay', rect: rect(-20, -6, -36, -22), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.26 },
   { id: 'laboratory', kind: 'bay', rect: rect(34, 46, 2, 14), floor: { y0: 0 }, top: 5.6, skin: 'brick', sky: 0.28 },
+  // The rooms of the four optional benches. East of the pickling hall and the stores, three in a row: the flame room, the analysis room, the gas room
+  // (each shares a roof height with its neighbour, so the cover mask holds a row as one box). West, between the refining bay and the sump: the metal store.
+  { id: 'flame', kind: 'bay', rect: rect(34, 46, 14, 28), floor: { y0: 0 }, top: 5.6, skin: 'brick', sky: 0.28 },
+  { id: 'analysis', kind: 'bay', rect: rect(28, 40, 28, 44), floor: { y0: 0 }, top: 5.2, skin: 'brick', sky: 0.26 },
+  { id: 'gas', kind: 'bay', rect: rect(40, 52, 28, 44), floor: { y0: 0 }, top: 5.2, skin: 'brick', sky: 0.26 },
+  { id: 'metals', kind: 'bay', rect: rect(-34, -20, -40, -28), floor: { y0: 0 }, top: 5.6, skin: 'brick', sky: 0.28 },
   { id: 'pit-ramp', kind: 'ramp', rect: rect(12, 26, -42, -38), floor: ramp('x', 12, 26, -2.2), top: 6, skin: 'concrete', sky: 0.26 },
   { id: 'pit-landing', kind: 'aisle', rect: rect(26, 30, -44, -38), floor: { y0: -2.2 }, top: 6, skin: 'concrete', sky: 0.26 },
   { id: 'pit', kind: 'bay', rect: rect(12, 30, -62, -44), floor: { y0: -2.2 }, top: 4.8, skin: 'firebrick', sky: 0.26 },
@@ -89,7 +95,11 @@ export const DOORS = [
   { a: 'charge-ramp', side: 'minZ', lo: 6, hi: 12, b: 'charge' },
   { a: 'foot', side: 'maxX', lo: 22, hi: 26, b: 'pickling', h: 3.8 },
   { a: 'pickling', side: 'maxX', lo: 8, hi: 12, b: 'laboratory', h: 3.4 },
+  { a: 'pickling', side: 'maxX', lo: 22, hi: 26, b: 'flame', h: 3.4 },
+  { a: 'stores', side: 'maxX', lo: 34, hi: 38, b: 'analysis', h: 3.4 },
+  { a: 'analysis', side: 'maxX', lo: 36, hi: 40, b: 'gas', h: 3.4 },
   { a: 'cast', side: 'maxZ', lo: -12, hi: -8, b: 'filter', h: 3.8 },
+  { a: 'filter', side: 'minX', lo: -33, hi: -29, b: 'metals', h: 3.4 },
   { a: 'cast', side: 'maxX', lo: -42, hi: -38, b: 'pit-ramp', h: 4 },
   { a: 'pit-ramp', side: 'maxX', lo: -42, hi: -38, b: 'pit-landing' },
   { a: 'pit-landing', side: 'minZ', lo: 26, hi: 30, b: 'pit' },
@@ -150,6 +160,22 @@ export function hillHeight(hill, x, z) {
 }
 
 /**
+ * The cover mask's boxes, neighbours made one where the two are exactly one box: the same floor, roof and share of sky, and the whole of a side
+ * between them. The mask holds twenty (`lib/cover.js`) and the works has more rooms than that.
+ */
+function joined(boxes) {
+  const same = (a, b) => Math.abs(a - b) < 0.1, out = boxes.map(b => ({ ...b, min: [...b.min], max: [...b.max], rooms: [b.id] }));
+  const pair = () => {
+    for (const a of out) for (const b of out) for (const [u, v] of [[0, 2], [2, 0]]) {
+      if (a !== b && a.sky === b.sky && same(a.min[1], b.min[1]) && same(a.max[1], b.max[1]) && same(a.max[u], b.min[u]) && same(a.min[v], b.min[v]) && same(a.max[v], b.max[v])) return [a, b, u];
+    }
+    return null;
+  };
+  for (let p = pair(); p; p = pair()) { const [a, b, u] = p; a.max[u] = b.max[u]; a.rooms.push(...b.rooms); out.splice(out.indexOf(b), 1); }
+  return out;
+}
+
+/**
  * @param {object} data the world's JSON (`works.volumes`, `works.hills`)
  */
 export function makeWorksPlan(data) {
@@ -190,7 +216,7 @@ export function makeWorksPlan(data) {
 
   /** The cover mask's boxes (the air of every room, to just inside its planes) and the openings the sun comes through. */
   function coverSpec() {
-    const boxes = work.coverBoxes(-0.04).map(b => ({ ...b, sky: work.byId.get(b.id).sky ?? 0 }));
+    const boxes = joined(work.coverBoxes(-0.04).map(b => ({ ...b, sky: work.byId.get(b.id).sky ?? 0 })));
     const openings = (data.works?.clerestory || []).map(c => {
       const r = work.byId.get(c.room).rect;
       return { axis: 'x', at: c.side === 'minX' ? r.minX : r.maxX, lo: [c.y0, c.lo], hi: [c.y1, c.hi], reach: c.reach };

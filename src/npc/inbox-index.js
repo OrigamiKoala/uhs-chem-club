@@ -699,6 +699,50 @@ export const INBOX_INDEX = Object.freeze([
     "subject": "Saved the mixed metal batch"
   },
   {
+    "id": "unit07/q13-colors",
+    "questKey": "unit07/q13-colors",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Colors of Ions",
+    "fromId": "kettle-loader",
+    "fromName": "Nils Corran",
+    "fromRole": "Ore loader",
+    "subject": "It was barium"
+  },
+  {
+    "id": "unit07/q14-tests",
+    "questKey": "unit07/q14-tests",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Naming an Unknown",
+    "fromId": "kettle-assayer",
+    "fromName": "Hana Ostrova",
+    "fromRole": "Lab tester",
+    "subject": "What was on my floor"
+  },
+  {
+    "id": "unit07/q15-metals",
+    "questKey": "unit07/q15-metals",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Reactions of Metals",
+    "fromId": "kettle-boss",
+    "fromName": "Magda Rusk",
+    "fromRole": "Furnace boss",
+    "subject": "The night man is back"
+  },
+  {
+    "id": "unit07/q16-nonmetals",
+    "questKey": "unit07/q16-nonmetals",
+    "worldId": "unit07",
+    "worldName": "Kettle",
+    "questTitle": "Reactions of Nonmetals",
+    "fromId": "kettle-clerk",
+    "fromName": "Felix Ambry",
+    "fromRole": "Night clerk",
+    "subject": "The washroom is open again"
+  },
+  {
     "id": "unit07/boss-golem",
     "questKey": "unit07/boss-golem",
     "worldId": "unit07",

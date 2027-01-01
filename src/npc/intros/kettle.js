@@ -84,5 +84,37 @@ export const INTROS = {
       'Somebody left a valve open and three lines ran into one tank. That’s a week of work.',
       'They want me to throw it out as waste. We’re still counting pennies for bricks, and there’s good metal in there.'
     ]
+  },
+  'q13-colors': {
+    who: 'kettle-loader', when: 'This morning',
+    event: { kind: 'flare', what: 'drum', color: 0x8ecf3e, core: 0xe6f7b0, soot: false },
+    tell: [
+      'A sack off my cart had no label. Some of it spilled by the burner and the whole flame went green.',
+      'My cousin swallowed a fair bit of that dust. The clinic keeps asking what was in it, and I can’t tell them.'
+    ]
+  },
+  'q14-tests': {
+    who: 'kettle-assayer',
+    event: { kind: 'spill', from: 'drum', n: 2, color: 0xb9cdd2, tint: 0xdfe8ea, r: 2.6 },
+    tell: [
+      'Two drums went over and ran together on my floor. It looks like plain water, and it isn’t.',
+      'I knelt in it before I saw the numbers on them. I need to know which metals are in there.'
+    ]
+  },
+  'q15-metals': {
+    who: 'kettle-boss', when: 'Last night',
+    event: { kind: 'burst', what: 'tank', steam: 0.9 },
+    tell: [
+      'A scrap bin caught fire and the night man did what anybody would. He put water on it.',
+      'He’s got burns up both arms. I’ve six more bins of scrap out there, and I don’t know which of them water makes worse.'
+    ]
+  },
+  'q16-nonmetals': {
+    who: 'kettle-clerk', when: 'This morning',
+    event: { kind: 'vat', from: 0xdfe6d0, to: 0xc6cc55, level: [0.45, 0.7], pour: { color: 0xe8e6da }, bubbles: 0.8 },
+    tell: [
+      'Bleach wasn’t shifting the scale in the wash tub, so I added the stuff we use for scale. It fizzed, and then I couldn’t breathe.',
+      'I got out on my knees. There’s a whole cupboard of bottles in there, and the day crew’s kids wash up in that room.'
+    ]
   }
 };

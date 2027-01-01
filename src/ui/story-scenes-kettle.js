@@ -19,6 +19,7 @@ import { Q5_SCENES } from './story-scenes-kettle-q5.js';
 import { Q8_SCENES } from './story-scenes-kettle-q8.js';
 import { Q9_SCENES } from './story-scenes-kettle-q9.js';
 import { NEW_SCENES } from './story-scenes-kettle-new.js';
+import { ION_SCENES } from './story-scenes-kettle-ions.js';
 import { BOSS_SCENES } from './story-scenes-kettle-boss.js';
 
 const fs = h => Math.max(11, h * 0.04);
@@ -290,5 +291,5 @@ function furnaceLedger(ctx, w, h, t) {
 export const KETTLE_SCENES = {
   'three-scoops': threeScoops,
   'furnace-ledger': furnaceLedger,
-  ...Q2_SCENES, ...Q3_SCENES, ...Q4_SCENES, ...Q5_SCENES, ...Q8_SCENES, ...Q9_SCENES, ...NEW_SCENES, ...BOSS_SCENES
+  ...Q2_SCENES, ...Q3_SCENES, ...Q4_SCENES, ...Q5_SCENES, ...Q8_SCENES, ...Q9_SCENES, ...NEW_SCENES, ...ION_SCENES, ...BOSS_SCENES
 };

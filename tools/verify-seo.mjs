@@ -77,7 +77,7 @@ for (const p of list) {
   }
   for (const [, src] of p.body.matchAll(/<img [^>]*src="([^"]+)"/g)) check(existsSync(join(root, 'public', src)), `${p.url} shows ${src}, which is not in public/.`);
   for (const img of p.body.match(/<img [^>]*>/g) || []) check(/alt="[^"]+"/.test(img) && /width=/.test(img) && /height=/.test(img), `${p.url} has a picture with no alt text or size.`);
-  check(!/katex-error|undefined|\[object|NaN/.test(p.body), `${p.url} has a formula or a value that did not come out.`);
+  check(!/katex-error|undefined|\[object|NaN(?!O)/.test(p.body), `${p.url} has a formula or a value that did not come out.`);
   // Checked line by line: the end of one paragraph and the start of the next are not one sentence.
   const lines = unescaped(p.body.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<\/(?:p|li|dd|dt|h\d|summary|figcaption)>/g, '\n').replace(/<[^>]+>/g, ''));
   const doubled = lines.match(/[^\n]{0,40}(?:(?<!\.)\.\.(?!\.)|[?!:;,]\.|\.[,;:]|,,|;;)/g) || [];

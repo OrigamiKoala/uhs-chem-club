@@ -122,7 +122,7 @@ export function buildPowerLine(w) {
         for (const q of [-0.7, 0.7]) { A.beam('steel', [s * 0.7, h, q], [s * r, h, 0], 0.14, {}); A.beam('steel', [s * 0.6, h + 1.7, q], [s * r, h + 0.06, 0], 0.12, {}); }
         for (const t of [0.35, 0.65]) A.beam('steel', [s * mix(0.7, r, t), h, 0], [s * mix(0.7, r, t), h + 1.7 * (1 - t), 0], 0.09, {});
         // The string of insulators, disc over disc, and the clamp the conductor lies in.
-        for (let k = 0; k < 6; k++) A.lathe('paintCream', [[0.05, 0], [0.19, -0.1], [0.19, -0.05], [0.05, 0.12]], 8, [s * r, h - 0.25 - k * 0.2, 0]);
+        for (let k = 0; k < 6; k++) A.lathe('paintCream', [[0.05, 0], [0.19, -0.1], [0.19, -0.05], [0.05, 0.12]], 5, [s * r, h - 0.25 - k * 0.2, 0]);
         A.rod('darkSteel', [s * r, h, 0], [s * r, h - 1.45, 0], 0.03, 5);
         tips.push([x + s * r * across[0], y + h - 1.45, z + s * r * across[1]]);
       }

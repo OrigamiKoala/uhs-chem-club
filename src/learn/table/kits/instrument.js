@@ -33,7 +33,13 @@ const SPECIES = {
   CH3COOH: ['#c9a877', 1.5], 'CH3COO-': ['#7f9a86', 1.4], 'NH4+': ['#8fa8d0', 1.2], 'F-': ['#a8c48a', 1.1], 'CN-': ['#8a7f9a', 1.2], HF: ['#c8d6a0', 1.2], 'Br-': ['#a0583c', 1.2], 'I-': ['#8a6a9a', 1.3], 'Pb 2+': ['#9a9fa6', 1.2],
   CaF2: ['#d9dcd2', 1.8], PbI2: ['#d8b024', 1.8], 'Zn 2+': ['#9fb0bd', 1.1], 'Fe 2+': ['#9dbb95', 1.1], 'Fe 3+': ['#c98a4a', 1.1], ZnS: ['#e8e4da', 1.8], FeS: ['#2f2c28', 1.8], 'Zn(OH)2': ['#e9e6de', 1.8], 'Zn(OH)4 2-': ['#a8b7c6', 1.6],
   'Cu 2+': ['#4f8fbf', 1.1], 'Cu(OH)2': ['#7fb0c8', 1.8], 'Cu(NH3)4 2+': ['#2f55a8', 1.8], 'Cu+': ['#c98a6a', 1.1], 'Ce 4+': ['#d8a23a', 1.2], 'Ce 3+': ['#c8c2b4', 1.2], 'Au(Cl)4-': ['#d8a832', 1.6], NO: ['#a08bb0', 1.1], 'Mn 2+': ['#d8b8b8', 1.1], 'OH-': ['#b8705a', 1.0],
-  'MnO4-': ['#8a3a78', 1.4], MnO2: ['#3a2f28', 1.6], 'Sn 2+': ['#a9adb0', 1.2], H2O2: ['#c98f6a', 1.3], Fe2O3: ['#9a4a2c', 1.8]
+  'MnO4-': ['#8a3a78', 1.4], MnO2: ['#3a2f28', 1.6], 'Sn 2+': ['#a9adb0', 1.2], H2O2: ['#c98f6a', 1.3], Fe2O3: ['#9a4a2c', 1.8],
+  // Kettle's descriptive benches: metals, their ions, their solids, and the nonmetals with what they make.
+  Li: ['#a9aaa6', 1.2], Na: ['#b9b6a8', 1.4], K: ['#aaa9b0', 1.6], Mg: ['#a8aeb2', 1.3], Al: ['#b4b8ba', 1.3], Zn: ['#8f9aa3', 1.3], Cu: ['#b8693a', 1.3], 'Li+': ['#c98a7a', 0.9], 'K+': ['#a58fb5', 1.1], 'Mg 2+': ['#b8c0b0', 1.0], 'Sr 2+': ['#c97a6a', 1.1],
+  'Ba 2+': ['#a9b48a', 1.3], 'Al 3+': ['#b4b8ba', 0.9], 'Cd 2+': ['#b0a58a', 1.1], 'Hg 2+': ['#9a9fa6', 1.2], 'Ni 2+': ['#7fae7a', 1.1], 'Co 2+': ['#c98a8e', 1.1], 'Ti 3+': ['#8d78a8', 1.1], 'Cr 3+': ['#6f8a86', 1.1], 'H+': ['#d8703a', 0.8], 'O 2-': ['#b0563a', 1.2], 'O2 2-': ['#b0563a', 1.4], 'O2-': ['#b0563a', 1.4],
+  'S 2-': ['#c9b04a', 1.4], 'HS-': ['#c9b04a', 1.2], BaSO4: ['#e9e4d8', 1.8], BaCO3: ['#ece6d8', 1.8], PbCl2: ['#e2dfe4', 1.8], PbSO4: ['#e6e2da', 1.8], Ag2O: ['#4a3a2e', 1.8], Ag2SO4: ['#e0dcd0', 1.8], 'Pb(OH)2': ['#e6e2da', 1.8], 'Mg(OH)2': ['#e9e6de', 1.8], 'Al(OH)3': ['#e9e6de', 1.7], 'Al(OH)4-': ['#b4c0c6', 1.6],
+  CuS: ['#25211e', 1.8], CdS: ['#d8a021', 1.8], MnS: ['#d8a8a0', 1.8], Mg3N2: ['#bdb878', 1.9], MgO: ['#ece8de', 1.7], CaO: ['#e4ddcc', 1.7], BaO: ['#e4ddcc', 1.7], N2: ['#6f8fb0', 1.1],
+  Br2: ['#a0583c', 1.3], I2: ['#6a4a7a', 1.4], HCl: ['#a8c46a', 1.1], HBr: ['#b5694a', 1.2], 'ClO-': ['#a8a04a', 1.3], 'ClO3-': ['#c9a050', 1.5], SOCl2: ['#b0a040', 1.6], SO2: ['#c9a050', 1.3], SO3: ['#c9a050', 1.4], H3PO3: ['#b0705a', 1.5], H2SO3: ['#c9a050', 1.5], NO2: ['#a0522c', 1.3], NH2Cl: ['#8fa84a', 1.3], NaCl: ['#ded9cd', 1.7], NaBr: ['#ded3c0', 1.7]
 };
 export const inkOfSpecies = f => (SPECIES[f] || ['#b8afa0', 1.3])[0];
 const sizeOf = f => (SPECIES[f] || ['#b8afa0', 1.3])[1];
@@ -47,6 +53,7 @@ function paintGlass(ctx, F, g, clock) {
     const y = g.y + g.h * (1 - g.piston);
     ctx.fillStyle = '#767c84'; ctx.fillRect(F.x(g.x), F.y(y - 2), F.len(g.w), F.len(2)); if (g.rod !== false) ctx.fillRect(F.x(g.x + g.w / 2 - 0.9), F.y(g.y - 2.4), F.len(1.8), F.len(Math.max(0, y - g.y + 0.6)));
   }
+  if (g.haze) { ctx.globalAlpha = 0.5 * (g.haze.k ?? 0.4) + 0.14; ctx.fillStyle = g.haze.tint; ctx.fillRect(F.x(g.x), F.y(g.y), F.len(g.w), F.len(g.h * (1 - level))); ctx.globalAlpha = 1; }
   const roof = g.piston != null ? 1 - g.piston + 0.01 : 0;
   const crowd = [];
   let base = 0;
@@ -69,13 +76,14 @@ function paintGlass(ctx, F, g, clock) {
 /** How far down the plate a glass's own middle stands: its front edge stops at the foot of its window, so nothing printed under it is hidden. */
 export const standAt = g => g.y + g.h * 0.57;
 
+const given = list => (list || []).filter(e => e.n > 0).map(({ f, phase, n, escape }) => ({ f, phase, n, ...(escape ? { escape } : {}) }));
 /** The same glass for `vessel-dress.js`: the footprint and height a vessel of that window has on the plate. */
 function vesselOf(g) {
   const side = Math.min(g.w, g.d ?? g.w, g.h * 0.86); const tall = Math.min(g.tall ?? g.h, 40);
   return {
     key: g.key, shape: g.shape || 'beaker', real: true, x: g.x + g.w / 2, y: standAt(g), w: side, d: side, h: tall * 0.86, sealed: Boolean(g.sealed), piston: g.piston ?? null, rod: g.rod, fit: g.fit, unit: g.unit,
-    sig: g.sig ?? JSON.stringify([g.key, g.contents, g.piston ?? 0, g.liquid ? 1 : 0]), tempC: g.tempC, contents: (g.contents || []).filter(e => e.n > 0).map(({ f, phase, n }) => ({ f, phase, n })),
-    liquid: g.liquid || null, solvent: g.liquid ? { n: g.water ?? 6 } : false
+    sig: g.sig ?? JSON.stringify([g.key, g.contents, g.piston ?? 0, g.liquid ? 1 : 0]), tempC: g.tempC, contents: given(g.contents),
+    ...(g.before ? { before: given(g.before), play: Boolean(g.play) } : {}), haze: g.haze || null, liquid: g.liquid || null, solvent: g.liquid ? { n: g.water ?? 6 } : false
   };
 }
 

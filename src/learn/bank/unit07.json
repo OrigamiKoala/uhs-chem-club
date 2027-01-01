@@ -759,6 +759,870 @@
       ],
       "answer": "b",
       "explanation": "The graph levels off when the $\\ce{Ba^2+}$ runs out. The last $10\\text{ mL}$ finds nothing to react with, so its $\\ce{SO4^2-}$ stays dissolved."
+    },
+    {
+      "id": "q13-colors#e1",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Sodium's flame is $589$ nm light. How much energy does $1.00$ mol of its photons carry?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$337$ kJ"
+        },
+        {
+          "id": "b",
+          "label": "$203$ kJ"
+        },
+        {
+          "id": "c",
+          "label": "$112$ kJ"
+        },
+        {
+          "id": "d",
+          "label": "$20.3$ kJ"
+        }
+      ],
+      "answer": "b",
+      "explanation": "One photon carries $\\frac{hc}{\\lambda} = 3.37 \\times 10^{-19}$ J, and $6.022 \\times 10^{23}$ of them carry $203$ kJ."
+    },
+    {
+      "id": "q13-colors#e2",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Equal volumes of two $0.20$ M solutions are mixed. Which pair stays clear?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{AgNO3}$ and $\\ce{KCl}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Pb(NO3)2}$ and $\\ce{Na2SO4}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{MgCl2}$ and $\\ce{KOH}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{NaOH}$ and $\\ce{BaCl2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Barium hydroxide is one of the few hydroxides that dissolve well. The others give $\\ce{AgCl}$, $\\ce{PbSO4}$ and $\\ce{Mg(OH)2}$."
+    },
+    {
+      "id": "q13-colors#e3",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which sulfate dissolves best in water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{CaSO4}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{SrSO4}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{BeSO4}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{BaSO4}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Sulfate is large, so it sits best beside a large metal ion. Beryllium is the smallest here, which makes its sulfate the easiest to pull apart."
+    },
+    {
+      "id": "q13-colors#e4",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Equal volumes of two $0.10$ M solutions are mixed. Which mixture conducts least?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ba(OH)2}$ and $\\ce{MgSO4}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Ba(OH)2}$ and $\\ce{Na2SO4}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{BaCl2}$ and $\\ce{MgSO4}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{NaOH}$ and $\\ce{MgSO4}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Here both products are solids, $\\ce{BaSO4}$ and $\\ce{Mg(OH)2}$, so almost no ions are left. Each of the others leaves a dissolved salt behind."
+    },
+    {
+      "id": "q13-colors#e5",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why is a solution of $\\ce{ZnSO4}$ colorless while one of $\\ce{CuSO4}$ is blue?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Zn^2+}$ has no $3d$ electrons at all, and $\\ce{Cu^2+}$ has nine of them"
+        },
+        {
+          "id": "b",
+          "label": "Sulfate takes the color away from zinc but not from copper"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Zn^2+}$ is much smaller than $\\ce{Cu^2+}$, so it absorbs no light"
+        },
+        {
+          "id": "d",
+          "label": "Every $3d$ place in $\\ce{Zn^2+}$ is filled, and one in $\\ce{Cu^2+}$ is empty"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$\\ce{Zn^2+}$ is $3d^{10}$ and $\\ce{Cu^2+}$ is $3d^9$. With every place filled, no electron can move within the sublevel, so no visible light is absorbed."
+    },
+    {
+      "id": "q13-colors#e6",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A white salt gives a colorless solution. Silver nitrate and sodium hydroxide each bring down a white solid, and sodium sulfate does not. Which salt is it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{BaCl2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{MgCl2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{KCl}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Mg(NO3)2}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The solid with silver means chloride. The solid with hydroxide rules out potassium and barium, and barium would also have fallen with sulfate."
+    },
+    {
+      "id": "q13-colors#e7",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$0.0500$ M $\\ce{Ba(OH)2}$ is run into $25.0$ mL of $0.0800$ M $\\ce{CuSO4}$. At what volume added is the conductivity lowest?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$40.0$ mL"
+        },
+        {
+          "id": "b",
+          "label": "$20.0$ mL"
+        },
+        {
+          "id": "c",
+          "label": "$80.0$ mL"
+        },
+        {
+          "id": "d",
+          "label": "$25.0$ mL"
+        }
+      ],
+      "answer": "a",
+      "explanation": "There are $2.00$ mmol of $\\ce{CuSO4}$, and one unit of $\\ce{Ba(OH)2}$ takes out both of its ions. $\\frac{2.00}{0.0500} = 40.0$ mL."
+    },
+    {
+      "id": "q13-colors#e8",
+      "quest": "q13-colors",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Lithium's flame is brightest at $671$ nm and barium's at $524$ nm. How do the two energy steps compare?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Lithium's is $1.28$ times as large"
+        },
+        {
+          "id": "b",
+          "label": "Barium's is $1.64$ times as large"
+        },
+        {
+          "id": "c",
+          "label": "Barium's is $1.28$ times as large"
+        },
+        {
+          "id": "d",
+          "label": "They are equal, as both are seen as light"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Energy goes as $\\frac{1}{\\lambda}$, so the ratio is $\\frac{671}{524} = 1.28$, and the shorter wavelength has the larger step."
+    },
+    {
+      "id": "q14-tests#e1",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A solution holds $\\ce{Ag+}$ and $\\ce{Ba^2+}$. Which reagent takes out silver and leaves barium dissolved?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Na2CO3}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{H2SO4}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{HCl}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{KNO3}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Chloride forms a solid with silver and none with barium. Carbonate takes both, sulfate takes barium, and nitrate takes neither."
+    },
+    {
+      "id": "q14-tests#e2",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Why is dilute acid added along with $\\ce{BaCl2}$ in a test for sulfate?",
+      "options": [
+        {
+          "id": "a",
+          "label": "It keeps barium carbonate, which is white as well, from forming"
+        },
+        {
+          "id": "b",
+          "label": "It makes barium sulfate dissolve, so that it can be seen more easily"
+        },
+        {
+          "id": "c",
+          "label": "It gives the sulfate ion a second negative charge"
+        },
+        {
+          "id": "d",
+          "label": "It removes chloride, which would also fall with barium"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Carbonate also gives a white solid with barium, but acid turns carbonate into $\\ce{CO2}$. Barium sulfate does not dissolve in dilute acid."
+    },
+    {
+      "id": "q14-tests#e3",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A dry mixture of $\\ce{AgCl}$ and $\\ce{PbCl2}$ has a mass of $0.565$ g. Hot water leaves $0.287$ g behind, and ammonia dissolves all of that. How many moles of $\\ce{Pb^2+}$ were there? ($\\ce{AgCl}$ $143.3$, $\\ce{PbCl2}$ $278.1$ g/mol)",
+      "options": [
+        {
+          "id": "a",
+          "label": "$2.00 \\times 10^{-3}$"
+        },
+        {
+          "id": "b",
+          "label": "$2.03 \\times 10^{-3}$"
+        },
+        {
+          "id": "c",
+          "label": "$1.94 \\times 10^{-3}$"
+        },
+        {
+          "id": "d",
+          "label": "$1.00 \\times 10^{-3}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Ammonia shows that the last $0.287$ g was $\\ce{AgCl}$. Hot water took $0.278$ g of $\\ce{PbCl2}$, which is $1.00 \\times 10^{-3}$ mol."
+    },
+    {
+      "id": "q14-tests#e4",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A colorless solution stays clear with $\\ce{HCl}$, with $\\ce{H2SO4}$, and with $\\ce{NaOH}$ added drop by drop to excess. Which ion could still be in it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ba^2+}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{K+}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Mg^2+}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Al^3+}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Potassium forms no solid with any of the three. Barium falls with sulfate, magnesium with hydroxide, and aluminum would have shown a solid before it cleared."
+    },
+    {
+      "id": "q14-tests#e5",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$0.400$ M $\\ce{NaOH}$ is run into $25.0$ mL of $0.0800$ M $\\ce{ZnCl2}$. What volume just brings all the zinc back into solution as $\\ce{Zn(OH)4^2-}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$20.0$ mL"
+        },
+        {
+          "id": "b",
+          "label": "$10.0$ mL"
+        },
+        {
+          "id": "c",
+          "label": "$15.0$ mL"
+        },
+        {
+          "id": "d",
+          "label": "$5.00$ mL"
+        }
+      ],
+      "answer": "a",
+      "explanation": "There are $2.00$ mmol of zinc, and each ends with four hydroxide ions. $\\frac{8.00}{0.400} = 20.0$ mL; the most solid was at $10.0$ mL."
+    },
+    {
+      "id": "q14-tests#e6",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which of these silver solids dissolves most easily in aqueous ammonia?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{AgBr}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{AgI}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{AgCl}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Ag2S}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Chloride is the hardest partner here for soft silver, so its solid is held together least well. Ammonia can take the silver from it."
+    },
+    {
+      "id": "q14-tests#e7",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{H2S}$ in $0.3$ M acid brings down $\\ce{CuS}$ and leaves $\\ce{Zn^2+}$ dissolved. What would bring the zinc down next, with the $\\ce{H2S}$ still there?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Adding more acid, to give the sulfide more hydrogen ions"
+        },
+        {
+          "id": "b",
+          "label": "Adding base until the solution is no longer acidic"
+        },
+        {
+          "id": "c",
+          "label": "Adding sodium chloride, to raise the chloride concentration"
+        },
+        {
+          "id": "d",
+          "label": "Adding potassium nitrate, to raise the nitrate concentration"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Base takes up hydrogen ions, so more $\\ce{H2S}$ turns into $\\ce{S^2-}$. Zinc sulfide needs that higher sulfide concentration."
+    },
+    {
+      "id": "q14-tests#e8",
+      "quest": "q14-tests",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A solution holds $\\ce{Ag+}$, $\\ce{Cu^2+}$ and $\\ce{Mg^2+}$. Which order takes them out one at a time?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H2S}$ in acid, then $\\ce{HCl}$, then $\\ce{NaOH}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{HCl}$, then $\\ce{NaOH}$, then $\\ce{H2S}$ in acid"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{NaOH}$, then $\\ce{HCl}$, then $\\ce{H2S}$ in acid"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{HCl}$, then $\\ce{H2S}$ in acid, then $\\ce{NaOH}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Chloride takes only silver, sulfide in acid then takes copper, and hydroxide takes magnesium. Sulfide first would take silver and copper together."
+    },
+    {
+      "id": "q15-metals#e1",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$0.230$ g of sodium ($22.99$ g/mol) reacts with plenty of water. What volume of hydrogen forms at $0$ °C and $1$ atm?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$224$ mL"
+        },
+        {
+          "id": "b",
+          "label": "$448$ mL"
+        },
+        {
+          "id": "c",
+          "label": "$56.0$ mL"
+        },
+        {
+          "id": "d",
+          "label": "$112$ mL"
+        }
+      ],
+      "answer": "d",
+      "explanation": "$0.0100$ mol of sodium gives up $0.0100$ mol of electrons, enough for $0.00500$ mol of $\\ce{H2}$. At $22.4$ L/mol that is $112$ mL."
+    },
+    {
+      "id": "q15-metals#e2",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$1.08$ g of aluminum ($26.98$ g/mol) dissolves in excess sodium hydroxide. How many moles of hydrogen form?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.0400$"
+        },
+        {
+          "id": "b",
+          "label": "$0.0600$"
+        },
+        {
+          "id": "c",
+          "label": "$0.0267$"
+        },
+        {
+          "id": "d",
+          "label": "$0.120$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "$0.0400$ mol of aluminum gives up $0.120$ mol of electrons, and each $\\ce{H2}$ takes two."
+    },
+    {
+      "id": "q15-metals#e3",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Calcium phosphide, $\\ce{Ca3P2}$, reacts with water as a nitride does. How much $\\ce{PH3}$ comes from $0.0200$ mol of it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.0400$ mol"
+        },
+        {
+          "id": "b",
+          "label": "$0.0200$ mol"
+        },
+        {
+          "id": "c",
+          "label": "$0.0600$ mol"
+        },
+        {
+          "id": "d",
+          "label": "$0.0133$ mol"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Each unit holds two phosphorus atoms, and each leaves as one $\\ce{PH3}$: $\\ce{Ca3P2 + 6 H2O -> 3 Ca(OH)2 + 2 PH3}$."
+    },
+    {
+      "id": "q15-metals#e4",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Calcium carbide, $\\ce{CaC2}$, holds the ion $\\ce{C2^2-}$. Which gas does it give with water?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{CH4}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{CO2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{C2H2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{H2}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "The ion takes two hydrogen ions from water and keeps its two carbon atoms together: $\\ce{CaC2 + 2 H2O -> Ca(OH)2 + C2H2}$."
+    },
+    {
+      "id": "q15-metals#e5",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A blue solution of sodium in liquid ammonia slowly loses its color as a gas comes off, leaving $\\ce{NaNH2}$. What became of the electrons?",
+      "options": [
+        {
+          "id": "a",
+          "label": "They went back to $\\ce{Na+}$, which left as sodium vapor"
+        },
+        {
+          "id": "b",
+          "label": "They went to hydrogen atoms of ammonia, which left as $\\ce{H2}$"
+        },
+        {
+          "id": "c",
+          "label": "They went to nitrogen atoms of ammonia, which left as $\\ce{N2}$"
+        },
+        {
+          "id": "d",
+          "label": "They left the solution as a stream of light"
+        }
+      ],
+      "answer": "b",
+      "explanation": "The reaction is $\\ce{2 Na + 2 NH3 -> 2 NaNH2 + H2}$. Hydrogen goes from $+1$ to $0$, just as it does when sodium meets water."
+    },
+    {
+      "id": "q15-metals#e6",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$1.282$ g of rubidium ($85.47$ g/mol) burns to $1.762$ g of solid. What is its formula?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Rb2O}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Rb2O2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{RbO3}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{RbO2}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "That is $0.0150$ mol of rubidium and $\\frac{0.480}{16.00} = 0.0300$ mol of oxygen atoms, two for each metal atom."
+    },
+    {
+      "id": "q15-metals#e7",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which hydroxide dissolves both in dilute acid and in strong base?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Mg(OH)2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Ca(OH)2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Be(OH)2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Fe(OH)2}$"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Beryllium's charge is packed into a very small ion, as aluminum's is, so it takes extra hydroxide and dissolves as $\\ce{Be(OH)4^2-}$."
+    },
+    {
+      "id": "q15-metals#e8",
+      "quest": "q15-metals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which metal is won by passing a current through its molten chloride?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Ca}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{Cu}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{Sn}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{Pb}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Calcium loses electrons too readily for carbon to win it from its ore. The other three are low enough in the activity series for carbon to do it."
+    },
+    {
+      "id": "q16-nonmetals#e1",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Bromine in hot base gives $\\ce{Br-}$ and $\\ce{BrO3-}$. How many $\\ce{Br2}$ molecules react for each $\\ce{BrO3-}$ that forms?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$3$"
+        },
+        {
+          "id": "b",
+          "label": "$5$"
+        },
+        {
+          "id": "c",
+          "label": "$6$"
+        },
+        {
+          "id": "d",
+          "label": "$1$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "One atom loses five electrons and five atoms gain one each. That is six bromine atoms, or three molecules."
+    },
+    {
+      "id": "q16-nonmetals#e2",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$0.0400$ mol of silver dissolves in dilute nitric acid, giving $\\ce{Ag+}$ and $\\ce{NO}$. How much $\\ce{NO}$ forms?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.0400$ mol"
+        },
+        {
+          "id": "b",
+          "label": "$0.0200$ mol"
+        },
+        {
+          "id": "c",
+          "label": "$0.0133$ mol"
+        },
+        {
+          "id": "d",
+          "label": "$0.120$ mol"
+        }
+      ],
+      "answer": "c",
+      "explanation": "Silver gives up $0.0400$ mol of electrons, and each nitrogen takes three on its way from $+5$ to $+2$."
+    },
+    {
+      "id": "q16-nonmetals#e3",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Which gas comes off when concentrated sulfuric acid meets solid $\\ce{NaCl}$?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{Cl2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{HCl}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{SO2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{H2S}$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Chloride holds its electrons too tightly for this acid to take, so it only gains a hydrogen ion. Bromide and iodide would also bring the sulfur down."
+    },
+    {
+      "id": "q16-nonmetals#e4",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "$\\ce{PBr3}$ is added to plenty of water. What forms?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{H3PO4}$ and $\\ce{HBr}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{PH3}$ and $\\ce{HBrO}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{H3PO3}$ and $\\ce{Br2}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{H3PO3}$ and $\\ce{HBr}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Water changes the partners and leaves the oxidation numbers alone. Phosphorus stays at $+3$ and bromine at $-1$."
+    },
+    {
+      "id": "q16-nonmetals#e5",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Bleach holding $0.0100$ mol of $\\ce{ClO-}$ is mixed with excess hydrochloric acid. How much $\\ce{Cl2}$ can form?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$0.0200$ mol"
+        },
+        {
+          "id": "b",
+          "label": "$0.00500$ mol"
+        },
+        {
+          "id": "c",
+          "label": "$0.0100$ mol"
+        },
+        {
+          "id": "d",
+          "label": "$0.0300$ mol"
+        }
+      ],
+      "answer": "c",
+      "explanation": "$\\ce{ClO- + Cl- + 2 H+ -> Cl2 + H2O}$: each $\\ce{ClO-}$ meets one $\\ce{Cl-}$ from the acid, and the two make one molecule."
+    },
+    {
+      "id": "q16-nonmetals#e6",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Copper dissolves in hot concentrated sulfuric acid, giving $\\ce{Cu^2+}$. Which gas comes off?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$\\ce{SO2}$"
+        },
+        {
+          "id": "b",
+          "label": "$\\ce{H2}$"
+        },
+        {
+          "id": "c",
+          "label": "$\\ce{SO3}$"
+        },
+        {
+          "id": "d",
+          "label": "$\\ce{O2}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": "Copper cannot give electrons to $\\ce{H+}$, so sulfur takes them and goes from $+6$ to $+4$. In $\\ce{SO3}$ the sulfur would still be $+6$."
+    },
+    {
+      "id": "q16-nonmetals#e7",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "A yellow powder burns with a blue flame to a colorless, choking gas that makes an acidic solution. Which element is it?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Phosphorus"
+        },
+        {
+          "id": "b",
+          "label": "Iodine"
+        },
+        {
+          "id": "c",
+          "label": "Carbon"
+        },
+        {
+          "id": "d",
+          "label": "Sulfur"
+        }
+      ],
+      "answer": "d",
+      "explanation": "Sulfur is yellow and burns to $\\ce{SO2}$. Phosphorus burns to a white solid, carbon is black, and iodine is a dark violet solid."
+    },
+    {
+      "id": "q16-nonmetals#e8",
+      "quest": "q16-nonmetals",
+      "tier": "olympiad",
+      "beyondAp": true,
+      "question": "Chlorine turns a solution of $\\ce{I-}$ brown. More chlorine takes the color away again as $\\ce{I2}$ becomes $\\ce{IO3-}$. How many $\\ce{Cl2}$ does each $\\ce{I2}$ need?",
+      "options": [
+        {
+          "id": "a",
+          "label": "$1$"
+        },
+        {
+          "id": "b",
+          "label": "$5$"
+        },
+        {
+          "id": "c",
+          "label": "$10$"
+        },
+        {
+          "id": "d",
+          "label": "$3$"
+        }
+      ],
+      "answer": "b",
+      "explanation": "Each iodine atom loses five electrons, so one $\\ce{I2}$ loses ten. Each $\\ce{Cl2}$ takes two."
     }
   ],
   "bench": {
@@ -2075,6 +2939,458 @@
           }
         ],
         "finish": "The mass lost was all water. Moles of water for each mole of dry solid gives the number in the formula."
+      }
+    },
+    "q13-colors": {
+      "problems": [
+        {
+          "id": "q13-colors#b1",
+          "quest": "q13-colors",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A solution has no color. A drop of it turns a flame pale violet, and silver nitrate gives no solid. Which salt is dissolved?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{KNO3}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{K2CrO4}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NaNO3}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{KCl}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The violet flame is potassium. A chromate would be yellow, and a chloride would bring down white $\\ce{AgCl}$."
+        },
+        {
+          "id": "q13-colors#b2",
+          "quest": "q13-colors",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which ion has no color in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{V^3+}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Cr^3+}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Sc^3+}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Fe^3+}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Scandium has 21 electrons, so $\\ce{Sc^3+}$ keeps none in $3d$. The other three have part-filled $3d$ sublevels, where light can move an electron."
+        }
+      ],
+      "worked": {
+        "id": "q13-colors#w",
+        "quest": "q13-colors",
+        "beyondAp": true,
+        "title": "Two solids from one addition",
+        "setup": "$0.0800$ M $\\ce{Ba(OH)2}$ is run into $40.0$ mL of $0.0500$ M $\\ce{MgSO4}$. Molar masses: $\\ce{BaSO4}$ $233.4$ g/mol, $\\ce{Mg(OH)2}$ $58.32$ g/mol.",
+        "steps": [
+          {
+            "say": "How many millimoles of $\\ce{MgSO4}$ are in the beaker?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "mmol",
+            "calc": "40.0*0.0500",
+            "hint": "Milliliters times moles per liter gives millimoles.",
+            "explain": "$40.0 \\times 0.0500 = 2.00$ mmol."
+          },
+          {
+            "say": "What volume added gives the lowest conductivity?",
+            "kind": "number",
+            "answer": 25,
+            "unit": "mL",
+            "calc": "40.0*0.0500/0.0800",
+            "hint": "One unit of $\\ce{Ba(OH)2}$ takes out one $\\ce{Mg^2+}$ and one $\\ce{SO4^2-}$.",
+            "explain": "$\\frac{2.00}{0.0800} = 25.0$ mL."
+          },
+          {
+            "say": "What mass of $\\ce{BaSO4}$ has formed by then?",
+            "kind": "number",
+            "answer": 0.467,
+            "unit": "g",
+            "calc": "2.00e-3*233.4",
+            "hint": "Every sulfate ion is in the solid.",
+            "explain": "$2.00 \\times 10^{-3} \\times 233.4 = 0.467$ g."
+          },
+          {
+            "say": "What mass of $\\ce{Mg(OH)2}$ has formed by then?",
+            "kind": "number",
+            "answer": 0.117,
+            "unit": "g",
+            "calc": "2.00e-3*58.32",
+            "hint": "Every magnesium ion is in the solid.",
+            "explain": "$2.00 \\times 10^{-3} \\times 58.32 = 0.117$ g."
+          },
+          {
+            "say": "What is $[\\ce{OH-}]$ once $30.0$ mL has been added?",
+            "kind": "number",
+            "answer": 0.0114,
+            "unit": "M",
+            "calc": "2*(30.0-25.0)*0.0800/(40.0+30.0)",
+            "hint": "Only what came after the lowest point stays dissolved, in the whole volume.",
+            "explain": "$\\frac{2 \\times 5.0 \\times 0.0800}{70.0} = 0.0114$ M."
+          }
+        ],
+        "finish": "When both products are solids, the meter finds the end of the reaction with no indicator."
+      }
+    },
+    "q14-tests": {
+      "problems": [
+        {
+          "id": "q14-tests#b1",
+          "quest": "q14-tests",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Sodium hydroxide is added drop by drop to a colorless solution. A white solid forms, and then dissolves as more is added. Which ion was there?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Mg^2+}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Al^3+}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Ca^2+}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Ba^2+}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Aluminum hydroxide takes one more hydroxide ion and dissolves as $\\ce{Al(OH)4-}$. Magnesium's stays solid, and barium's dissolves too well to form here."
+        },
+        {
+          "id": "q14-tests#b2",
+          "quest": "q14-tests",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "A colorless solution gives no solid with $\\ce{HCl}$ and a black one with $\\ce{H2S}$ in acid. Which ion was there?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Zn^2+}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Ag+}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Ba^2+}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Hg^2+}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Soft $\\ce{Hg^2+}$ falls with sulfide even in acid. Silver would have fallen with chloride, zinc waits for base, and barium sulfide dissolves."
+        }
+      ],
+      "worked": {
+        "id": "q14-tests#w",
+        "quest": "q14-tests",
+        "beyondAp": true,
+        "title": "Silver and aluminum in one sample",
+        "setup": "A $50.0$ mL sample holds $\\ce{Ag+}$ and $\\ce{Al^3+}$. $\\ce{HCl}$ brings down $0.215$ g of $\\ce{AgCl}$ ($143.3$ g/mol). The liquid is filtered and made neutral. From there, $10.0$ mL of $0.500$ M $\\ce{NaOH}$ brings a white solid down and just dissolves all of it again.",
+        "steps": [
+          {
+            "say": "What was $[\\ce{Ag+}]$ in the sample?",
+            "kind": "number",
+            "answer": 0.03,
+            "unit": "M",
+            "calc": "0.215/143.3/0.0500",
+            "hint": "Find the moles of silver chloride first.",
+            "explain": "$\\frac{0.215}{143.3} = 1.50 \\times 10^{-3}$ mol, in $0.0500$ L: $0.0300$ M."
+          },
+          {
+            "say": "How many millimoles of $\\ce{Al^3+}$ were there?",
+            "kind": "number",
+            "answer": 1.25,
+            "unit": "mmol",
+            "calc": "10.0*0.500/4",
+            "hint": "Each aluminum ion ends as $\\ce{Al(OH)4-}$.",
+            "explain": "$\\frac{10.0 \\times 0.500}{4} = 1.25$ mmol."
+          },
+          {
+            "say": "What was $[\\ce{Al^3+}]$ in the sample?",
+            "kind": "number",
+            "answer": 0.025,
+            "unit": "M",
+            "calc": "10.0*0.500/4/50.0",
+            "hint": "All of it came from the same $50.0$ mL.",
+            "explain": "$\\frac{1.25}{50.0} = 0.0250$ M."
+          },
+          {
+            "say": "At what volume of $\\ce{NaOH}$ was there the most solid?",
+            "kind": "number",
+            "answer": 7.5,
+            "unit": "mL",
+            "calc": "3*(10.0*0.500/4)/0.500",
+            "hint": "The solid holds three hydroxide ions for each aluminum.",
+            "explain": "$\\frac{3 \\times 1.25}{0.500} = 7.50$ mL."
+          },
+          {
+            "say": "What mass of $\\ce{Al(OH)3}$ ($78.00$ g/mol) was there at that point?",
+            "kind": "number",
+            "answer": 0.0975,
+            "unit": "g",
+            "calc": "1.25e-3*78.00",
+            "hint": "All the aluminum was in the solid.",
+            "explain": "$1.25 \\times 10^{-3} \\times 78.00 = 0.0975$ g."
+          }
+        ],
+        "finish": "A solid that forms and goes back gives the amount of metal twice: once at the most solid and once at the last of it."
+      }
+    },
+    "q15-metals": {
+      "problems": [
+        {
+          "id": "q15-metals#b1",
+          "quest": "q15-metals",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which metal burns in plenty of oxygen to a superoxide?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Li}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Na}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{Cs}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{Mg}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The largest alkali metal ions hold the large $\\ce{O2-}$ ion best. Lithium and magnesium give oxides, and sodium gives a peroxide."
+        },
+        {
+          "id": "q15-metals#b2",
+          "quest": "q15-metals",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which carbonate breaks down at the lowest temperature?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{BeCO3}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CaCO3}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{SrCO3}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{BaCO3}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "All four metal ions have the same charge, and beryllium's is the smallest. It pulls hardest on the carbonate beside it."
+        }
+      ],
+      "worked": {
+        "id": "q15-metals#w",
+        "quest": "q15-metals",
+        "beyondAp": true,
+        "title": "Magnesium burned in air",
+        "setup": "$1.459$ g of magnesium ($24.31$ g/mol) burns in air to a mixture of $\\ce{MgO}$ ($40.31$ g/mol) and $\\ce{Mg3N2}$ ($100.95$ g/mol). Water then sets free $8.00 \\times 10^{-3}$ mol of $\\ce{NH3}$.",
+        "steps": [
+          {
+            "say": "How many moles of magnesium burned?",
+            "kind": "number",
+            "answer": 0.06,
+            "unit": "mol",
+            "calc": "1.459/24.31",
+            "hint": "Divide the mass by the molar mass.",
+            "explain": "$\\frac{1.459}{24.31} = 0.0600$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{Mg3N2}$ formed?",
+            "kind": "number",
+            "answer": 0.004,
+            "unit": "mol",
+            "calc": "8.00e-3/2",
+            "hint": "Each unit holds two nitrogen atoms.",
+            "explain": "$\\frac{8.00 \\times 10^{-3}}{2} = 4.00 \\times 10^{-3}$ mol."
+          },
+          {
+            "say": "How many moles of magnesium went into $\\ce{Mg3N2}$?",
+            "kind": "number",
+            "answer": 0.012,
+            "unit": "mol",
+            "calc": "3*8.00e-3/2",
+            "hint": "Each unit holds three magnesium atoms.",
+            "explain": "$3 \\times 4.00 \\times 10^{-3} = 0.0120$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{MgO}$ formed?",
+            "kind": "number",
+            "answer": 0.048,
+            "unit": "mol",
+            "calc": "1.459/24.31-0.0120",
+            "hint": "The rest of the magnesium met oxygen.",
+            "explain": "$0.0600 - 0.0120 = 0.0480$ mol."
+          },
+          {
+            "say": "What was the mass of the mixture?",
+            "kind": "number",
+            "answer": 2.34,
+            "unit": "g",
+            "calc": "0.0480*40.31+4.00e-3*100.95",
+            "hint": "Add the two solids.",
+            "explain": "$0.0480 \\times 40.31 + 0.00400 \\times 100.95 = 2.34$ g. All oxide would have been $2.42$ g."
+          }
+        ],
+        "finish": "Magnesium burned in air gains less mass than it would in pure oxygen, and the ammonia tells how much less."
+      }
+    },
+    "q16-nonmetals": {
+      "problems": [
+        {
+          "id": "q16-nonmetals#b1",
+          "quest": "q16-nonmetals",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which oxide makes a basic solution in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{CO2}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{SO2}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{P4O10}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{CaO}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Calcium is a metal, so its oxide gives $\\ce{Ca(OH)2}$. The other three are nonmetal oxides, and each gives an acid."
+        },
+        {
+          "id": "q16-nonmetals#b2",
+          "quest": "q16-nonmetals",
+          "tier": "olympiad",
+          "beyondAp": true,
+          "question": "Which pair reacts when mixed in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{Br2}$ and $\\ce{NaCl}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{Cl2}$ and $\\ce{NaBr}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{I2}$ and $\\ce{NaBr}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{I2}$ and $\\ce{NaCl}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Chlorine draws electrons more strongly than bromine does, so it takes them from $\\ce{Br-}$. In the other three the halogen is below the one it meets."
+        }
+      ],
+      "worked": {
+        "id": "q16-nonmetals#w",
+        "quest": "q16-nonmetals",
+        "beyondAp": true,
+        "title": "One strip of copper, two strengths of acid",
+        "setup": "A $1.271$ g strip of copper ($63.55$ g/mol) dissolves completely in nitric acid. Concentrated acid gives $\\ce{NO2}$; dilute acid gives $\\ce{NO}$.",
+        "steps": [
+          {
+            "say": "How many moles of electrons does the copper give up?",
+            "kind": "number",
+            "answer": 0.04,
+            "unit": "mol",
+            "calc": "2*1.271/63.55",
+            "hint": "Each copper atom goes from $0$ to $+2$.",
+            "explain": "$\\frac{1.271}{63.55} \\times 2 = 0.0400$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{NO2}$ come from concentrated acid?",
+            "kind": "number",
+            "answer": 0.04,
+            "unit": "mol",
+            "calc": "2*1.271/63.55/1",
+            "hint": "Nitrogen goes from $+5$ to $+4$.",
+            "explain": "$\\frac{0.0400}{1} = 0.0400$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{NO}$ come from dilute acid?",
+            "kind": "number",
+            "answer": 0.0133,
+            "unit": "mol",
+            "calc": "2*1.271/63.55/3",
+            "hint": "Nitrogen goes from $+5$ to $+2$.",
+            "explain": "$\\frac{0.0400}{3} = 0.0133$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{HNO3}$ does the concentrated acid use up in all?",
+            "kind": "number",
+            "answer": 0.08,
+            "unit": "mol",
+            "calc": "4*1.271/63.55",
+            "hint": "$\\ce{Cu + 4 H+ + 2 NO3- -> Cu^2+ + 2 NO2 + 2 H2O}$, and two more $\\ce{NO3-}$ stay with the copper.",
+            "explain": "$4 \\times 0.0200 = 0.0800$ mol."
+          },
+          {
+            "say": "How many moles of $\\ce{HNO3}$ does the dilute acid use up in all?",
+            "kind": "number",
+            "answer": 0.0533,
+            "unit": "mol",
+            "calc": "8/3*1.271/63.55",
+            "hint": "$\\ce{3 Cu + 8 H+ + 2 NO3- -> 3 Cu^2+ + 2 NO + 4 H2O}$.",
+            "explain": "$\\frac{8}{3} \\times 0.0200 = 0.0533$ mol."
+          }
+        ],
+        "finish": "Dilute acid dissolves the same copper with less acid and less gas, because each nitrogen takes more electrons."
       }
     }
   }

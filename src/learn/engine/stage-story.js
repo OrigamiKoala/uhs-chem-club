@@ -82,6 +82,10 @@ export const STAGE_STORY = {
   'q11-leftover': { 1: 'Find out what is still in the treated rinse water before it reaches the town stream.' },
   'q10-formula': { 1: 'Work out what the black dust on the ore carts is made of.' },
   'q9-hsab': { 1: 'Separate the mixed dissolved metals out of the water tank.' },
+  'q13-colors': { 1: 'Name the metal in the sack that turned the flame green.' },
+  'q14-tests': { 1: 'Find out which metals were dissolved in the two drums that ran together.' },
+  'q15-metals': { 1: 'Work out which scrap metals water makes worse.' },
+  'q16-nonmetals': { 1: 'Find out which bottles in the washroom must never meet.' },
 
   /* ---- Unit 08 — Teeter (Equilibrium) ---- */
   'q1-both': { 1: 'Check whether anything is still happening inside the quiet salt pond.' },

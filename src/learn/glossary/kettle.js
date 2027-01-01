@@ -6,7 +6,7 @@
  * re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q8-kinds', 'q12-predict', 'q11-leftover', 'q10-formula', 'q9-hsab', 'boss-golem'];
+export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q8-kinds', 'q12-predict', 'q11-leftover', 'q10-formula', 'q9-hsab', 'q13-colors', 'q14-tests', 'q15-metals', 'q16-nonmetals', 'boss-golem'];
 
 export const TERMS = [
   { id: 'ionic-compound', term: 'ionic compound', gloss: 'a compound made of positive and negative ions held together, with no net charge', quest: 'q2-names', stage: 1, re: /\bionic compounds?\b/i },
@@ -67,7 +67,15 @@ export const TERMS = [
 
   { id: 'electron-cloud', term: 'electron cloud', gloss: 'the region around a nucleus where an ion\'s electrons sit', quest: 'q9-hsab', stage: 1, re: /\belectron clouds?\b/i },
   { id: 'hard-ion', term: 'hard ion', gloss: 'a small, often highly charged ion whose electron cloud keeps its shape near another charge', quest: 'q9-hsab', stage: 1, re: /\bhard ions?\b/i },
-  { id: 'soft-ion', term: 'soft ion', gloss: 'a large ion, or one with many outer electrons, whose electron cloud is easily pulled out of shape', quest: 'q9-hsab', stage: 1, re: /\bsoft ions?\b/i }
+  { id: 'soft-ion', term: 'soft ion', gloss: 'a large ion, or one with many outer electrons, whose electron cloud is easily pulled out of shape', quest: 'q9-hsab', stage: 1, re: /\bsoft ions?\b/i },
+
+  { id: 'flame-test', term: 'flame test', gloss: 'holding a salt in a hot flame and naming its metal from the color', quest: 'q13-colors', stage: 1, re: /\bflame tests?\b/i },
+  { id: 'qualitative-analysis', term: 'qualitative analysis', gloss: 'finding out which ions are in a sample, and not how much of each', quest: 'q14-tests', stage: 1, re: /\bqualitative analysis\b/i },
+  { id: 'peroxide', term: 'peroxide', gloss: 'a compound of the ion $\\ce{O2^2-}$, two oxygen atoms joined by a single bond', quest: 'q15-metals', stage: 2, re: /\bperoxides?\b/i },
+  { id: 'superoxide', term: 'superoxide', gloss: 'a compound of the ion $\\ce{O2-}$, two oxygen atoms sharing one extra electron', quest: 'q15-metals', stage: 2, re: /\bsuperoxides?\b/i },
+  { id: 'solvated-electron', term: 'solvated electron', gloss: 'an electron held among the molecules of a liquid and not by any one atom', quest: 'q15-metals', stage: 4, re: /\bsolvated electrons?\b/i },
+  { id: 'amphoteric', term: 'amphoteric', gloss: 'able to react with both acids and bases', quest: 'q15-metals', stage: 6, re: /\bamphoteric\b/i },
+  { id: 'disproportionation', term: 'disproportionation', gloss: 'one element going both up and down in oxidation number in the same reaction', quest: 'q16-nonmetals', stage: 3, re: /\bdisproportionat(?:ion|es?|ing)\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Kettle's play text (the Golem and the story keep their fiction). */

@@ -1087,6 +1087,50 @@ export const QUEST_STORY = {
     ],
     pin: 'Add sulfide: soft lead (Pb²⁺) drops out as a solid, while hard magnesium (Mg²⁺) stays dissolved.'
   },
+  'unit07/q13-colors': {
+    scene: 'flame-to-name',
+    role: 'Station Fix',
+    mystery: 'A sack with no label turned a flame green, and somebody swallowed the dust. What was in it?',
+    beats: [
+      { to: 0.3, say: 'Each metal holds its electrons at its own levels. An electron drops back, and the light it gives names the metal: yellow for sodium, violet for potassium, yellow-green for barium.' },
+      { to: 0.62, say: 'In water, color needs an electron with an empty place to move to. An empty or a full $3d$ sublevel gives none.' },
+      { to: 0.95, say: 'Group 2 sulfates dissolve less going down and hydroxides dissolve more. Barium is where sulfate holds on best, so sulfate takes barium out of water.' }
+    ],
+    pin: 'A flame names the metal, and a solid names its partner.'
+  },
+  'unit07/q14-tests': {
+    scene: 'one-at-a-time',
+    role: 'Station Fix',
+    mystery: 'Two drums ran together and the water looks clean. Which metals are dissolved in it?',
+    beats: [
+      { to: 0.32, say: 'Chloride goes in first and takes silver out as a white solid. Barium and the rest stay dissolved.' },
+      { to: 0.64, say: 'Sulfide in acid takes the soft ions next. Zinc stays dissolved, because acid leaves too few sulfide ions for it.' },
+      { to: 0.95, say: 'Make the water basic and zinc falls with sulfide too. Each solid is filtered off before the next reagent goes in.' }
+    ],
+    pin: 'The reagent that takes the fewest ions goes in first.'
+  },
+  'unit07/q15-metals': {
+    scene: 'metal-meets',
+    role: 'Station Fix',
+    mystery: 'Water made a metal fire worse. Which metals does water set off, and why?',
+    beats: [
+      { to: 0.32, say: 'An alkali metal gives its electrons to water, and hydrogen gas comes off. The lower its ionization energy, the faster it goes.' },
+      { to: 0.64, say: 'Hot magnesium takes nitrogen out of the air as well as oxygen. Water then turns the nitride into ammonia.' },
+      { to: 0.95, say: 'Aluminum dissolves even in strong base. Each atom gives up three electrons, so two atoms set free three molecules of hydrogen.' }
+    ],
+    pin: 'A metal that gives up electrons readily makes hydrogen from water, and hydrogen burns.'
+  },
+  'unit07/q16-nonmetals': {
+    scene: 'electrons-taken',
+    role: 'Station Fix',
+    mystery: 'Two cleaning products gave off a gas that nobody could breathe. What did they make?',
+    beats: [
+      { to: 0.32, say: 'Chlorine takes electrons from iodide. The chlorine becomes chloride and the iodide becomes iodine.' },
+      { to: 0.64, say: 'Nitrate in acid takes electrons from copper, which hydrogen ions cannot do. The nitrogen leaves as a gas.' },
+      { to: 0.95, say: 'Bleach holds hypochlorite and chloride. Acid brings the two together, and chlorine gas comes off.' }
+    ],
+    pin: 'Never let bleach meet an acid or ammonia.'
+  },
   'unit05/q1-flow': {
     scene: 'frost-manifold',
     role: 'Station Fix',

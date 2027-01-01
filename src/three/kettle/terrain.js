@@ -39,6 +39,7 @@ export function makeKettleField(data, plan) {
   const b = plan.bounds;
   const worksFlat = { minX: b.minX - 4, maxX: b.maxX + 4, minZ: b.minZ - 30, maxZ: b.maxZ + 6 };
   const discs = [{ x: data.spawn.pos[0], z: data.spawn.pos[2], r: 8, blend: 10 }];
+  discs.push({ x: 70, z: 52, r: 13, blend: 8 });   // the lime kilns' footing (`grand/ore.js`)
   if (pad) discs.push({ x: pad.pos[0], z: pad.pos[2], r: 13, blend: 8 });
 
   /** The flat's own swell, the heaps on it, and the mesas far off. */

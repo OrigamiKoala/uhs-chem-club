@@ -1,5 +1,5 @@
 /**
- * kettle/host-plan.js — What each of Kettle's ten hosts is, which room of the works it stands in, and where its plate is.
+ * kettle/host-plan.js — What each of Kettle's fourteen hosts is, which room of the works it stands in, and where its plate is.
  *
  * Pure data, no THREE: the layout generator, the world and `verify:kettle` all stand on this one table.
  *
@@ -67,6 +67,22 @@ export const HOST_PLAN = {
   'site-9': {
     questId: 'q9-hsab', label: 'Bench 10 - Hard–Soft Ions', title: 'Hard–Soft Ions', structure: 'refining-vat', kind: 'ionic', skin: 'deck', plate: 'KET-10',
     room: 'refining', pos: [-25, -46], face: [0, -1]
+  },
+  'site-12': {
+    questId: 'q13-colors', label: 'Bench 11 - Colors of Ions', title: 'Colors of Ions', structure: 'flame-room', kind: 'flames', skin: 'desk', plate: 'KET-11',
+    room: 'flame', pos: [42.6, 21], face: [-1, 0]
+  },
+  'site-13': {
+    questId: 'q14-tests', label: 'Bench 12 - Naming an Unknown', title: 'Naming an Unknown', structure: 'analysis-room', kind: 'tests', skin: 'desk', plate: 'KET-12',
+    room: 'analysis', pos: [34, 31.4], face: [0, 1]
+  },
+  'site-14': {
+    questId: 'q15-metals', label: 'Bench 13 - Reactions of Metals', title: 'Reactions of Metals', structure: 'metal-store', kind: 'metals', skin: 'deck', plate: 'KET-13',
+    room: 'metals', pos: [-30.6, -34], face: [1, 0]
+  },
+  'site-15': {
+    questId: 'q16-nonmetals', label: 'Bench 14 - Reactions of Nonmetals', title: 'Reactions of Nonmetals', structure: 'gas-room', kind: 'gases', skin: 'desk', plate: 'KET-14',
+    room: 'gas', pos: [48.6, 34], face: [-1, 0]
   }
 };
 
