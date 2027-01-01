@@ -5,7 +5,7 @@
  *      (a moved prop or bench in 3D without a re-bake would leave the pixel world walking the old layout).
  *      Re-bake with `node tools/gen-pixel-maps.mjs`.
  *   2. EVERYTHING IS WITHIN REACH ON THE BAKED WALK: on each world every bench, the boss's ground, the
- *      landing pad, every crew post and every side lead's spot; on Erebus every pylon and the lander; aboard,
+ *      Avalon's stair, every crew post and every side lead's spot; on Erebus every pylon and the lander; aboard,
  *      every station. The walk cells are the 3D walk's own flood from the spawn, so "within reach of a walk
  *      cell" is "reachable on foot".
  *   3. THE CREW WALK THEIR WHOLE SCHEDULE: every leg between two posts has a path on the baked walk that
@@ -37,6 +37,7 @@ const { PixelCrew } = await import('../src/pixel/crew.js');
 const { STATIONS, STATION_REACH, DECK_LABELS, CONSOLES } = await import('../src/pixel/ship-deck.js');
 const { shortName } = await import('../src/pixel/world-walk.js');
 const { SPRITE_GRIDS } = await import('../src/pixel/sprites.js');
+const { AVALON, shipOn, standShip, turnedRows } = await import('../src/pixel/avalon.js');
 const { textWidth, GLYPH_SET, placeLabels, labelBox, spriteBox } = await import('../src/pixel/font.js');
 const { crewWorld } = await import('../src/npc/crews.js');
 const { leadsFor } = await import('../src/npc/leads.js');
@@ -74,6 +75,21 @@ for (const [key, p] of Object.entries(PLACES)) {
   check(place.walkable(place.spawn[0], place.spawn[1]) || withinReach(place, place.spawn[0], place.spawn[1], 1), 'the spawn is on the walk');
 
   if (p.kind === 'ship') continue;
+  // The Avalon stands where it lands in 3D, and everything below is asked of the ground that is left: what can be walked to from its stair.
+  const ship = shipOn(key);
+  check(Boolean(ship), 'the Avalon has a landing spot (node tools/gen-avalon-sprites.mjs)');
+  if (!ship) continue;
+  const before = place.walk.reduce((s, v) => s + v, 0);
+  standShip(place, ship);
+  check(withinReach(place, ...ship.foot, 1), "the foot of the ship's stair is on the walk");
+  {
+    const from = place.nearestWalkable(...ship.foot, 3), been = new Uint8Array(place.w * place.h), todo = from ? [place.cellAt(...from)] : [];
+    for (const k of todo) been[k] = 1;
+    while (todo.length) { const k = todo.pop(), i = k % place.w; for (const n of [i > 0 ? k - 1 : -1, i < place.w - 1 ? k + 1 : -1, k - place.w, k + place.w]) if (n >= 0 && n < been.length && place.walk[n] && !been[n]) { been[n] = 1; todo.push(n); } }
+    const left = been.reduce((s, v) => s + v, 0);
+    check(left > before * 0.9, `the ship shuts nothing off (${(left / before * 100).toFixed(1)} % of the walk left)`);
+    place.walk.set(been);
+  }
   const data = key === 'erebus'
     ? JSON.parse(readFileSync(src('three/world-data/erebus.json'), 'utf8'))
     : world3dFor(p.worldId)?.data;
@@ -93,10 +109,6 @@ for (const [key, p] of Object.entries(PLACES)) {
     else if (q.arena === 'boss' && data.arena?.player) { if (!withinReach(place, ...xz(data.arena.player), 2.6)) benchMiss.push(`boss ${q.id}`); }
   }
   check(!benchMiss.length, `every bench is within reach${benchMiss.length ? ': not ' + benchMiss.join(', ') : ''}`);
-  const padLm = (data.landmarks || []).find(l => l.asset === 'landing-pad');
-  const pad = padLm ? xz(padLm.pos) : data.pad?.pos ? xz(data.pad.pos) : null;
-  check(!pad || withinReach(place, pad[0], pad[1], 7), 'the landing pad (the way aboard) is within reach');
-
   const cw = crewWorld(key);
   if (cw) {
     const postMiss = Object.entries(cw.posts).filter(([, q]) => !withinReach(place, q.pos[0], q.pos[1], 3)).map(([id]) => id);
@@ -211,7 +223,8 @@ console.log('\ncost\n');
   for (const [face, frames] of Object.entries(SPRITE_GRIDS.STRIDE)) frames.forEach((rows, i) => grids.push([`stride ${face} ${i}`, rows, SPRITE_GRIDS.BODY[face][0].length]));
   for (const [face, rows] of Object.entries(SPRITE_GRIDS.ATV)) grids.push([`ATV ${face}`, rows]);
   for (const [name, rows] of Object.entries(SPRITE_GRIDS.MARK)) grids.push([`marker ${name}`, rows]);
-  grids.push(['ship', SPRITE_GRIDS.SHIP_ROWS]);
+  for (const name of ['top', 'chart', 'chartDiagonal', 'side']) grids.push([`the Avalon, ${name}`, AVALON[name].rows]);
+  grids.push(['the Avalon, turned', turnedRows(AVALON.top, 1).rows]);
   const ragged = grids.filter(([, rows, w]) => rows.some(r => r.length !== (w || rows[0].length))).map(([n]) => n);
   check(!ragged.length, `every sprite grid is rectangular (${grids.length})${ragged.length ? ': not ' + ragged.join(', ') : ''}`);
 }
@@ -226,6 +239,7 @@ if (places.thornmere) {
   const gatesAt = open => Object.fromEntries(REGIONS.map(r => [r.id, { open, line: 'SHUT' }]));
   const wide = decodePlace(JSON.parse(raw)), shut = decodePlace(JSON.parse(raw));
   const on = thornmereMap(wide, gatesAt(true)), off = thornmereMap(shut, gatesAt(false));
+  for (const place of [wide, shut]) standShip(place, shipOn('thornmere'));
   const spawn = xz(data.spawn.pos);
   const out = data.sites.filter(s => s.region), at = s => xz(s.approachPos);
   const due = REGIONS.filter(r => r.built).reduce((n, r) => n + r.plan.STATIONS.length, 0);

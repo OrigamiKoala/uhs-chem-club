@@ -54,18 +54,24 @@ def blackout(K, dur):
     return k, update
 
 
+def airship(k):
+    """A rigid airship with every lamp out, built like the mail ship wrecked on the south plain (src/three/lanternfall/works/wreck.js): never the Avalon, which is the only ship of its kind."""
+    e = empty(k); m = k.mat('unlit', '#0b0d10', 0.6, 0.3); R = 8.4; L = 84
+    hull = lambda t: R * (max(0, 1 - ((0.3 - t) / 0.3) ** 2) ** 0.55 if t < 0.3 else max(0, 1 - ((t - 0.3) / 0.72) ** 2.1) ** 0.95)
+    k.lathe((0, 0, 0), [(hull(i / 40), L * (0.5 - i / 40)) for i in range(41)], m, seg=16, pitch=90, parent=e, smooth=False)
+    for s in (-1, 1):
+        k.box((s * 6.4, 0, -32), (9, 0.5, 11), m, parent=e); k.box((0, s * 6.4, -32), (0.5, 9, 11), m, parent=e)
+        for z in (-14, 8): k.box((s * 9.6, -4.6, z), (1.6, 1.8, 4.6), m, parent=e); k.box((s * 8.2, -3.4, z), (3, 0.25, 0.5), m, roll=s * 35, parent=e)
+    k.box((0, -9.2, 20), (2.6, 2.6, 9), m, parent=e); k.box((0, -7.9, 0), (1.2, 1.4, 44), m, parent=e)
+    return e
+
+
 def dark_ship(K, dur):
     """Something with no lights on crosses the aurora above the dead towers."""
     k = base(K); aurora(k, z=-640, y=170, h=460, wide=1900, power=2.0, colors=('#58d08e', '#6bc8a4', '#7a78c8'))
     T = ring(k, ((-20, 36),), 15); T[0](0)
-    S = k.craft('AVALON')
-    for o in S.children_recursive if hasattr(S, 'children_recursive') else []:
-        if o.type == 'LIGHT': o.hide_render = True
+    S = airship(k)
     a = k.person('crew-m103'); gy = k.ground_at(-7, 58, 14)
-    black = k.mat('unlit', '#0b0d10', 0.6, 0.6)
-    for o in [S] + list(S.children_recursive):
-        if o.type == 'MESH':
-            for i in range(len(o.data.materials)): o.data.materials[i] = black
     def update(t):
         k.place(S, (120 - 34 * t, 205 + 1.5 * t, -260), 270, 0, -4)
         a.pose((-7, gy, 58), 176, 'idle', t, bend={'Neck': (-24, 0, 0), 'Head': (-10, 0, 0)})

@@ -463,7 +463,8 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
     else if (!c) { const t = bench.tools[hand.held]; const home = L.ids[hand.held]; const w = t && WAND[t.kind]; let far = 0; if (w) for (const [q, v] of [['x', home.x + w[0]], ['y', home.y + w[1]], ['z', home.z + w[2]]]) { far = Math.max(far, Math.abs(v - at[q])); at[q] += (v - at[q]) * (eye.calm ? 1 : 1 - Math.exp(-dt * 13)); } if (far < 0.05) hand.at = null; }
     redraw();
   }
-  const loop = t => { if (dead) return; const dt = Math.min(0.12, clock ? (t - clock) / 1000 : 0.016); clock = t; tick(dt); if (view instanceof View2D) view.update(dt); raf = requestAnimationFrame(loop); };
+  // The next frame is asked for first: a fault in one of them is then one bad frame, and not a bench that never moves again.
+  const loop = t => { if (dead) return; raf = requestAnimationFrame(loop); const dt = Math.min(0.12, clock ? (t - clock) / 1000 : 0.016); clock = t; tick(dt); if (view instanceof View2D) view.update(dt); };
   const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (!dead && bench) { fit(); hands(); } }); sized?.observe(surface); for (const q of ['card', 'data']) sized?.observe(el(q)); off.push(() => sized?.disconnect());
 
   const ready = Promise.all([loadEngine(), flat ? null : import('./view3d.js')]).then(([, m]) => {

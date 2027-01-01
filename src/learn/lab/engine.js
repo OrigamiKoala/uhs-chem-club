@@ -106,11 +106,13 @@ function once(c, seconds, { cap, glass, room, bath, step, sealed }) {
     for (const q of s.species) { if (q.amount_mol > KEEP) { if (q.phase[0] === 'a' || q.phase === 'liquid') aq[q.id] = (aq[q.id] || 0) + q.amount_mol; else if (q.phase[0] === 's') solid[q.id] = (solid[q.id] || 0) + q.amount_mol; } }
     const layer = s.layers?.[0]; const spectrum = dyed(layer?.absorbance_per_cm?.map(v => (v > 1e-6 ? v : 0)) || null, aq, s.total_liquid_ml);
     const contents = { T: s.temperature_k, ml: s.total_liquid_ml, aq, solid };
-    return { contents, look: { ml: s.total_liquid_ml, pH: s.ph, T: s.temperature_k, rgb: throughLiquid(spectrum, 1), spectrum, solids: (s.solids || []).filter(q => q.mass_g > 2e-5).map(q => ({ id: q.species, g: q.mass_g, rgb: q.rgb })), gas } };
+    return { contents, look: { ml: s.total_liquid_ml, pH: s.ph, T: s.temperature_k, rgb: throughLiquid(spectrum, 1), spectrum, solids: (s.solids || []).filter(q => q.mass_g > 2e-5).map(q => ({ id: q.species, g: q.mass_g, rgb: q.rgb || SALTS[q.species]?.rgb || WHITE })), gas } };
   } finally { E.vessel_free(h); }
 }
 const parse = t => (typeof t === 'string' ? JSON.parse(t) : t);
-function solidsOf(solid) { return Object.entries(solid).filter(([, n]) => n > 1e-9).map(([id, n]) => ({ id, g: n * (MASS[id] || SALTS[id]?.M || 100), rgb: SALTS[id]?.rgb || null })); }
+/** A dry crystal that SALTS says nothing of is white, as the engine shows it wet. Never null: the built bench colors a heap by it. */
+const WHITE = [0.905, 0.905, 0.888];
+function solidsOf(solid) { return Object.entries(solid).filter(([, n]) => n > 1e-9).map(([id, n]) => ({ id, g: n * (MASS[id] || SALTS[id]?.M || 100), rgb: SALTS[id]?.rgb || WHITE })); }
 /** Grains the engine keeps no crystal for give their ions as soon as there is water. */
 function wetted(c) {
   if (!Object.keys(c.solid).some(id => SALTS[id])) return c;

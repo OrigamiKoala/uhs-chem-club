@@ -81,6 +81,11 @@ for (const key of named.length ? named : ALL) {
         const s = buildShipExterior(null);
         s.fitToGround?.(() => -2.2);
         s.group.name = 'AVALON';
+        // Filmed in flight: the legs and the stair have a name of their own, so a film can fold them away, and the hatch is shut.
+        s.group.traverse(o => { if (o.name === 'avalon-rig') o.userData.part = 'legs'; });
+        const { AIRLOCK_HATCH: H } = await import('/src/three/ship-rooms.js'), { OUT_X } = await import('/src/shared/avalon-shape.js');
+        let plate = null; s.group.traverse(o => { if (o.isMesh && o.material.name === 'avalon-plate') plate = o.material; });
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.1, H.h, H.w), plate); leaf.position.set(OUT_X + 0.01, H.y, H.z); leaf.userData.part = 'hatch'; s.group.add(leaf);
         scene.add(lander, s.group);
       } else {
         // The landing page holds the 3D stage back until the player leaves it, so ask for it here.
@@ -190,7 +195,7 @@ for (const key of named.length ? named : ALL) {
         if (why) { skipped[why] = (skipped[why] || 0) + 1; return; }
         let top = o;
         while (top.parent && top.parent !== scene && top.parent.name !== '') top = top.parent;
-        const owner = key === 'craft' ? (() => { let p = o; while (p.parent && p.parent !== scene) p = p.parent; return p.name; })() : (o.name || top.name || 'part');
+        const owner = key === 'craft' ? (() => { let p = o; while (p.parent && p.parent !== scene) p = p.parent; return o.userData.part ? `${p.name}-${o.userData.part}` : p.name; })() : (o.name || top.name || 'part');
         const name = `${owner}#${n++}`;
         if (!Array.isArray(o.material) && !planted.has(o) && lookOf(m, key, files)?.paint) {
           // Kept for the brush below: everything one material covers is painted together. Copies of one shape share the first one's paint.

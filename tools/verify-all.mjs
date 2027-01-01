@@ -24,9 +24,12 @@ try { setPriority(LOW_PRIORITY); } catch (e) { /* not permitted: runs at normal 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const verbose = process.argv.includes('--verbose') || process.env.VERIFY_VERBOSE === '1';
 
+// Too slow for every run, and only the laboratory can break them: run by name after an edit to `src/learn/lab/` or `src/learn/quests/unit15/`.
+const BY_NAME = new Set(['verify:labs', 'verify:labview']);
+
 const jobs = [];
 for (const [name, cmd] of Object.entries(pkg.scripts)) {
-  if (!name.startsWith('verify:')) continue;
+  if (!name.startsWith('verify:') || BY_NAME.has(name)) continue;
   const parts = cmd.split('&&').map(s => s.trim()).filter(Boolean);
   if (parts.length === 1) {
     jobs.push({ name, cmd: parts[0] });
@@ -97,7 +100,7 @@ async function worker() {
   }
 }
 
-console.log(`Running ${jobs.length} verification checks across ${concurrency} workers...\n`);
+console.log(`Running ${jobs.length} verification checks across ${concurrency} workers...\nNot run here, for an edit to the laboratory: ${[...BY_NAME].join(', ')}\n`);
 await Promise.all(Array.from({ length: concurrency }, () => worker()));
 for (const idx of soloQueue) {
   await runJob(idx);

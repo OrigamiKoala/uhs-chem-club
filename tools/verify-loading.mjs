@@ -32,7 +32,7 @@ const LEDGER = {
   'src/router.js': [2, 'enterShipScene: tryVoyage boarding (cheap, ship is built) and _drawRoute (deferred behind the plate by handleRoute)'],
   'src/learn/worlds3d.js': [15, 'w3d.enter wrappers; only called from route renders listed here'],
   'src/screens/learn-world.js': [3, 'route render (router plate) and the Quests list jump on the world already in view'],
-  'src/screens/learn-quest.js': [4, 'route render: router plate; bench module held with holdLoading'],
+  'src/screens/learn-quest.js': [5, 'route render: router plate; bench module held with holdLoading; 3D turned on at a bench (runWithLoading)'],
   'src/learn/fight/lab/lab.js': [1, 'a page of its own for the dev server (lab.html); no route opens it and the build leaves it out'],
   'src/three/voyage.js': [1, '_prepare: reached from router onLaunch (runWithLoading) or the queued request (runWithLoading)'],
   'src/three/stage.js': [18, 'enter*Scene bodies call worldFor; builtWorld only reads; _setupWebGL at boot (boot plate) and on 3D On (runWithLoading)']

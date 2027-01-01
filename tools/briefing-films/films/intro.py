@@ -32,7 +32,7 @@ def avalon(k):
     """The freighter in flight: legs up, ladder in. Returns (it, its length, its middle in game axes)."""
     A = k.craft('AVALON')
     for o in list(A.children):
-        if o.name.startswith(('AVALON#31', 'AVALON#32')): bpy.data.objects.remove(o)
+        if o.name.startswith('AVALON-legs'): bpy.data.objects.remove(o)
     bpy.context.view_layer.update(); C = [o.matrix_world @ Vector(c) for o in A.children if o.type == 'MESH' for c in o.bound_box]; lo, hi = [[f(c[i] for c in C) for i in range(3)] for f in (min, max)]; m = [(a + b) / 2 for a, b in zip(lo, hi)]
     return A, max(b - a for a, b in zip(lo, hi)), (m[0], m[2], -m[1])
 

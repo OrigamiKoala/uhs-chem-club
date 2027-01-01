@@ -11,6 +11,7 @@
  */
 
 import { hash, clamp, px, dot, pxLine } from './draw.js';
+import { AVALON } from './avalon.js';
 
 /** 4 x 4 ordered dither, 0..1: how two shades are mixed without a third colour. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
@@ -111,18 +112,8 @@ function drawRing(ctx, cx, cy, r, side) {
   }
 }
 
-const AVALON = [
-  '..........aa..........................',
-  '.EEEEe.bbbbbbbbbbb....................',
-  'DEEEEEebwwbwwbwwbbbbbb................',
-  '.DDDDDdbbbbbbbbbbbbbbbbbbbb...........',
-  '...ccccccoccoccocccccccccccbbbbb......',
-  '.EEEEecccccccccccccccccccccccccccbbbb.',
-  'DEEEEEeddddddddddddddddddddddddddd....',
-  '.DDDDDdddddddddddddddddd..............',
-  '.......dd......dd.....................'
-];
-const HULL = { a: '#d8d2c4', b: '#c3b8a2', c: '#958a77', d: '#5a5348', w: '#f5c76b', o: '#e59b24', E: '#8a8375', e: '#6b655a', D: '#4b463d' };
+/** The rows of the Avalon's picture its engines burn on. */
+const NOZZLE_ROWS = [3.35, 0.3].map(y => AVALON.side.at[1] - Math.round(y * 1.35) - 1);
 
 function stars(ctx, w, h, t, n) {
   for (let i = 0; i < n; i++) {
@@ -139,8 +130,8 @@ export function paintWorlds(ctx, w, h, t) {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if ((noise3(x * 0.022, y * 0.05 + x * 0.006, 4) - 0.5) * 1.6 > bayer(x, y)) dot(g, x, y, '#17141b');
   });
   stars(ctx, w, h, t, Math.round(w * 0.4));
-  const ship = -44 + ((t * 13) % (w + 130));
-  const sy = Math.round(h * 0.40 + Math.sin(t * 0.7) * 1.4);
+  const ship = -54 + ((t * 13) % (w + 140));
+  const sy = Math.round(h * 0.40 - 2 + Math.sin(t * 0.7) * 1.4);
   WORLDS.forEach((W, i) => {
     const r = Math.max(4, Math.round(h * W.r)), cx = Math.round(w * W.at), cy = Math.round(h * W.y);
     if (W.ring) drawRing(ctx, cx, cy, r, -1);
@@ -150,9 +141,9 @@ export function paintWorlds(ctx, w, h, t) {
     if (i === 3) {
       for (let k = 0; k < 26; k++) {
         const a = 1 - k / 26;
-        for (const row of [2, 6]) if (a * 0.9 > bayer(Math.round(ship) - k, sy + row + (Math.floor(t * 12) & 1))) dot(ctx, ship - 1 - k, sy + row, a > 0.8 ? '#fff0c4' : a > 0.5 ? '#f0a23a' : '#8a4a1c');
+        for (const row of NOZZLE_ROWS) if (a * 0.9 > bayer(Math.round(ship) - k, sy + row + (Math.floor(t * 12) & 1))) dot(ctx, ship - 1 - k, sy + row, a > 0.8 ? '#fff0c4' : a > 0.5 ? '#f0a23a' : '#8a4a1c');
       }
-      sprite(ctx, AVALON, HULL, Math.round(ship), sy);
+      sprite(ctx, AVALON.side.rows, AVALON.pal, Math.round(ship), sy);
     }
   });
 }

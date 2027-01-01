@@ -342,6 +342,12 @@ export function world3dFor(worldId) {
   return WORLDS_3D[worldId] || null;
 }
 
+/** The stage's key for a Learn world (`stage.loadWorld`), or null. */
+export function worldKeyFor(worldId) {
+  const w3d = world3dFor(worldId);
+  return w3d ? (w3d.key || String(w3d.worldName).toLowerCase()) : null;
+}
+
 /**
  * True when this client should walk this world rather than read its quest list.
  * T4 only: at T3 and below the Learn road is the screens it has always been,

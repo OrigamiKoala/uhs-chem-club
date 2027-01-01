@@ -2119,7 +2119,7 @@ export function buildCableMast(world) {
    ========================================================================== */
 
 /**
- * The landing apron: where the shuttle sets down, and the way off Ligar.
+ * The landing apron: where the Avalon sets down, and the way off Ligar.
  * A surface, not a body — everything on it stands ON it, and nothing stands
  * more than a hand or two above it.
  */

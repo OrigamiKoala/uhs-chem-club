@@ -10,12 +10,14 @@ hand and no outside service is used, so a film can be made again whenever its wo
 node tools/briefing-films/make.mjs --stale
 ```
 
-This remakes every film whose world, shot file or shot lengths changed since it was filmed, and leaves the rest alone.
+This remakes every film whose world, ship, shot file or shot lengths changed since it was filmed, and leaves the rest alone.
 One film takes about 40 minutes on an M2, so all sixteen take a night. `npm run verify:films` lists which films are out of date without making them.
-It only warns about a changed world, because a film is best made once the world is finished; `node tools/verify-films.mjs --strict` fails on it.
+It only warns about a changed world or ship, because a film is best made once the world is finished; `node tools/verify-films.mjs --strict` fails on it.
 
 "Changed" means the world's shape: the fingerprint of its static triangles that the light bake keeps in
-`public/lightmaps/<world>/manifest.json`. A retuned colour or texture does not count. To remake for one of those, name the
+`public/lightmaps/<world>/manifest.json`. A retuned colour or texture does not count. The ships are the game's two: the Avalon
+(`src/three/ship-exterior.js`) and its survey lander (`src/three/erebus/lander.js`); any edit to one marks the films it flies in.
+To remake for a colour, name the
 film and add `--fresh-world`:
 
 ```bash
@@ -97,7 +99,7 @@ node tools/briefing-films/make-loops.mjs learn --stills 1,5
 node tools/briefing-films/make-loops.mjs learn
 ```
 
-`--stale` remakes every loop whose shot file or entry changed, and it carries on from the last finished frame after a Ctrl-C.
+`--stale` remakes every loop whose shot file, entry or ship changed, and it carries on from the last finished frame after a Ctrl-C.
 A loop must end where it began: move things by whole turns over its length, or give it a `join` (seconds of cross-fade).
 The first `practice` render on a Mac spends several minutes building its shaders before the first frame.
 

@@ -9,6 +9,7 @@
 import { M4, clamp, mix, smooth, add3, sub3, mix3, cross, dot, norm, len, rng, track, program, target } from './gl.js';
 import * as S from './shaders.js';
 import { GLYPHS, KERN } from './glyphs.js';
+import { MAST_LAMP, NAV_LAMP } from '../shared/avalon-shape.js';
 import { buildShip, buildPerson, posePerson, buildShape, shardMesh, groundAt, GATE, NOZZLES, NAMEPLATE, SOLID_STRIDE, PERSON_PARTS } from './build.js';
 import { LAST, follow } from './pace.js';
 
@@ -301,8 +302,8 @@ export class Journey {
       this.glow(a, b, 1.05, .25, [2.0 * thrust, .92 * thrust, .34 * thrust], 1); this.glow(a, add3(a, HS, -L * .4), .6, .15, [1.5, 1.25, .9], 1); this.glow(a, a, 2.1, 2.1, [.75 * thrust, .34 * thrust, .12 * thrust]);
     }
     const blink = Math.max(0, Math.sin(t * 2.2)) ** 6;
-    this.glow(M4.at(SM, [-5.5, 4.1, 5]), M4.at(SM, [-5.5, 4.1, 5]), .5, .5, [1.2, .16, .1]); this.glow(M4.at(SM, [5.5, 4.1, 5]), M4.at(SM, [5.5, 4.1, 5]), .5, .5, [.3, .85, .2]);
-    this.glow(M4.at(SM, [.95, 8.25, -9.6]), M4.at(SM, [.95, 8.25, -9.6]), .7, .7, [1.4 * blink, .3 * blink, .15 * blink]);
+    const [nx, ny, nz] = NAV_LAMP, lamp = (q, r, c) => { const a = M4.at(SM, q); this.glow(a, a, r, r, c); };
+    lamp([-nx, ny, nz], .5, [1.2, .16, .1]); lamp([nx, ny, nz], .5, [.3, .85, .2]); lamp(MAST_LAMP, .7, [1.4 * blink, .3 * blink, .15 * blink]);
     // Far away it is one more star, brightening.
     const far = len(sub3(this.shipAt, this.eye)), star = smooth(90, 420, far) * smooth(.004, .06, p);
     if (star > 0 && p < 1) this.glow(this.shipAt, this.shipAt, far * .03, far * .03, [1.5 * star, 1.15 * star, .75 * star]);

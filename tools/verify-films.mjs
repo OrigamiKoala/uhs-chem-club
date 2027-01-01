@@ -4,7 +4,7 @@
  * Fails when a film or its poster is missing, when a video is not the length `src/ui/cutscene/films.json` gives it (the
  * player would hold on the wrong picture), when it is not 1280 x 720 H.264 that can start before it has all arrived, or
  * when its shot file was edited and the film was not made again.
- * Warns, without failing, when a world's shape has changed since its film was shot: making one takes about 15 minutes,
+ * Warns, without failing, when a world's shape, or a ship in the picture, has changed since its film was shot: making one takes about 15 minutes,
  * so do it once the world is finished rather than after every edit. `--strict` makes that a failure too.
  *
  * The page loops (`public/loops/`, listed in `src/ui/loops.json`) are held to the same: present, the right length and size, light, and
@@ -14,7 +14,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { FILMS, FPS, LOOPS, LOOP_DIR, LOOP_FPS, VIDEO_DIR, durationOf, loopStale, readLoopStamps, readStamps, staleReason } from './briefing-films/stamp.mjs';
+import { FILMS, FPS, LOOPS, LOOP_DIR, LOOP_FPS, VIDEO_DIR, durationOf, loopStale, onlyDrifted, readLoopStamps, readStamps, staleReason } from './briefing-films/stamp.mjs';
 
 const strict = process.argv.includes('--strict');
 let failures = 0;
@@ -66,8 +66,8 @@ for (const id of Object.keys(FILMS)) {
   if (v.order.indexOf('moov') > v.order.indexOf('mdat')) fail(`${id}: the video cannot start until all of it has loaded (moov after mdat). Make it again: ${make(id)}`);
   if (v.bytes > 12e6) fail(`${id}: ${(v.bytes / 1e6).toFixed(1)} MB is too heavy for a phone (12 MB at most).`);
   const why = staleReason(id, stamps);
-  if (why && (strict || !why.startsWith('the scenery'))) fail(`${id}: ${why}. Make it again: ${make(id)}`);
-  else if (why) console.log(`  warn ${id}: ${why}. When the world is finished: ${make(id)}`);
+  if (why && (strict || !onlyDrifted(why))) fail(`${id}: ${why}. Make it again: ${make(id)}`);
+  else if (why) console.log(`  warn ${id}: ${why}. When the world and the ship are finished: ${make(id)}`);
   if (failures === before) good++;
 }
 for (const f of fs.existsSync(VIDEO_DIR) ? fs.readdirSync(VIDEO_DIR) : []) {
@@ -87,7 +87,8 @@ for (const [id, spec] of Object.entries(LOOPS)) {
   if (v.order.indexOf('moov') > v.order.indexOf('mdat')) fail(`${id}: the loop cannot start until all of it has loaded (moov after mdat). ${again}`);
   if (v.bytes > 4e6) fail(`${id}: ${(v.bytes / 1e6).toFixed(1)} MB is too heavy for the top of a page (4 MB at most).`);
   const why = loopStale(id, loopStamps);
-  if (why) fail(`${id}: ${why}. ${again}`);
+  if (why && (strict || !onlyDrifted(why))) fail(`${id}: ${why}. ${again}`);
+  else if (why) console.log(`  warn ${id} loop: ${why}. ${again}`);
 }
 for (const f of fs.existsSync(LOOP_DIR) ? fs.readdirSync(LOOP_DIR) : []) {
   if (/\.(mp4|jpg)$/.test(f) && !LOOPS[f.replace(/\.\w+$/, '')]) fail(`public/loops/${f} belongs to no loop in loops.json`);

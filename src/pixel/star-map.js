@@ -12,7 +12,7 @@
 import { layoutSystems, layoutLanes, lookFor, GALAXY_W, GALAXY_H } from '../ui/galaxy-map.js';
 import { esc } from '../ui/layout.js';
 import { drawText, textWidth } from './font.js';
-import { shipHeading } from './sprites.js';
+import { shipHeading } from './avalon.js';
 import { pixelScale } from './game.js';
 
 const SHIP_AT = 'avalon_px_ship_at';
@@ -230,9 +230,7 @@ export function mountPixelStarMap(root, { nodes: raw, currentId = null, onAction
       px = sx(n.x) + radius() + 5; py = sy(n.y) - radius() - 4;
       img = shipHeading(0, -1);
     }
-    // At chart scale the Avalon is drawn at half its deck size: every other pixel.
-    const w = Math.ceil(img.width / 2), h = Math.ceil(img.height / 2);
-    ctx.drawImage(img, Math.round(px - w / 2), Math.round(py - h / 2), w, h);
+    ctx.drawImage(img, Math.round(px - img.width / 2), Math.round(py - img.height / 2));
   }
 
   function animate(now) {

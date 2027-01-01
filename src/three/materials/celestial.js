@@ -94,8 +94,27 @@ const SURFACES = {
     // Active vents: tiny, dim, only really visible on the night side.
     const vent = smoothstep(0.78, 0.9, ridge.add(base.mul(0.2)));
     return { col, emit: U.uColorD.mul(vent).mul(0.6) };
+  },
+  // Green country under broken cloud: A woodland, B grass, C bare high ground, D cloud.
+  temperate(n, U, OCT) {
+    const p = n.mul(2.3).add(U.uSeed).toVar();
+    const land = fbm3(p, OCT).toVar();
+    const detail = fbm3(p.mul(6.5), 4).toVar();
+    // Woods stand in the low ground and thin out into grass.
+    const col = mix(U.uColorA, U.uColorB, smoothstep(-0.25, 0.25, land.add(detail.mul(0.25)))).toVar();
+    const ridge = ridged3(p.mul(2.6), 5);
+    col.assign(mix(col, U.uColorC.mul(ridge.mul(0.3).add(0.75)), smoothstep(0.2, 0.45, land.add(detail.mul(0.1))).mul(0.8)));
+    col.mulAssign(detail.mul(0.25).add(0.9));
+    // Cloud drawn out along the latitudes and curled by the weather.
+    const q = vec3(n.x.mul(2.4), n.y.mul(4.6), n.z.mul(2.4)).add(U.uSeed.yzx).toVar();
+    const cloud = fbm3(q.add(fbm3(q.mul(1.6), 3).mul(0.7)), OCT);
+    col.assign(mix(col, U.uColorD, smoothstep(0.08, 0.42, cloud).mul(0.8)));
+    return { col, emit: vec3(0.0) };
   }
 };
+
+/** The surfaces a planet can have. */
+export const PLANET_KINDS = Object.freeze(Object.keys(SURFACES));
 
 const toLinear = (hex) => new THREE.Color(hex);
 
@@ -123,10 +142,12 @@ function celestialMaterial({ color, alpha, worldPos, uniforms: U, ...params }) {
 }
 
 /**
- * @param {'desert'|'gas'|'ice'|'volcanic'} kind
+ * @param {'desert'|'gas'|'ice'|'volcanic'|'temperate'} kind
  * @param {object} opts colors: [a,b,c,d] sRGB hex; atmo: sRGB hex; atmoStrength 0–1; seed; octaves
  */
 export function createPlanetMaterial(kind, opts = {}) {
+  // Said here, by name: inside the shader it is only logged, and the planet is drawn with no surface.
+  if (!SURFACES[kind]) throw new Error(`createPlanetMaterial: no surface called "${kind}" (${PLANET_KINDS.join(', ')})`);
   const [a, b, c, d] = opts.colors;
   const OCT = opts.octaves ?? 6;
   const U = {

@@ -1,7 +1,9 @@
 /**
- * build.js — every shape on the landing page, worked out in code: the Avalon (the same hull sections, cockpit and engines as
- * src/three/ship-exterior.js, in the same metres: +z the bow, -x the port side), the person, and the places the shards build.
+ * build.js — every shape on the landing page, worked out in code: the Avalon (the ship of the 3D worlds, part for part: both are built from
+ * src/shared/avalon-shape.js, in the same metres: +z the bow, -x the port side), the person, and the places the shards build.
  */
+import { AIRLOCK_HATCH } from '../three/ship-rooms.js';
+import { avalonParts, hullRing, KEYS, NAC, OUT_X } from '../shared/avalon-shape.js';
 import { M4, add3, sub3, mix3, cross, dot, norm, len, clamp, mix, smooth, rng } from './gl.js';
 
 const hex = h => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
@@ -49,107 +51,77 @@ class Solid {
   data() { return new Float32Array(this.v); }
 }
 
-const HULL = hex(0x8f897e), PLATE = hex(0x8c7552), ENG = hex(0x837b6d), DARK = hex(0x3f3d3a), STEEL = hex(0xa09b92), GLASS = hex(0x14181c), TARP = hex(0x74714e), CAN = hex(0x5a673f);
-export const NOZZLES = [[-6.85, .3, -17.9], [-6.85, 3.35, -17.9], [6.85, .3, -17.9], [6.85, 3.35, -17.9]];
-/** The flat of the port side the name lies on: x, the letters' foot, the middle of the line, metres to the em. */
-export const NAMEPLATE = [-6.17, 1.12, -3.15, 2.18];
-/** The ship's parts: 0 the frame, 1-4 the panels that lift away over the middle of the ship. */
+const HULL = hex(0x8f897e), DARK = hex(0x3f3d3a);
+/** The Avalon's materials (src/shared/avalon-shape.js) as this page paints them; the lit ones carry a glow. */
+export const PAINT = {
+  hull: [HULL], plate: [hex(0x8b7b61)], engine: [hex(0x837b6d)], dark: [DARK], steel: [hex(0xa09b92)], glass: [hex(0x14181c)], tarp: [hex(0x74714e)], can: [hex(0x5a673f)], hazard: [hex(0x8c6a2a)],
+  port: [hex(0xd8944a), .16], nozzle: [hex(0xe08a3c), .3], red: [hex(0xd04a30), .5], green: [hex(0x6fae3c), .5], amber: [hex(0xe0a040), .4]
+};
+export const NOZZLES = [-1, 1].flatMap(s => NAC.ys.map(y => [s * NAC.x, y, NAC.front - NAC.len]));
+/** The flat of the port side the name lies on, over the portholes: x, the letters' foot, the middle of the line, metres to the em. */
+export const NAMEPLATE = [-6.19, 2.2, -3.2, 1.72];
+/** The ship's parts: 0 the frame, 1-4 the panels that lift away over the middle of the ship: the roof aft and forward, the starboard side aft and forward. */
 export const SHIP_PARTS = 5;
+/** Where the panels part, along the ship. */
+const CUTS = [-10, -4.4, .8];
 
 export function buildShip() {
-  const g = new Solid();
-  const BODY = { W: 6.1, xTop: 5.2, yRidge: 4.85, yTop: 4.85, yCU: 4.3, yGT: 3.1, yGB: 2.9, gd: 0, yCL: -.45, xBot: 4.9, yBot: -1.15 };
-  const KEYS = [{ z: -12.6, ...BODY }, { z: 3.2, ...BODY },
-    { z: 5, W: 5.35, xTop: 3.6, yRidge: 5, yTop: 4.72, yCU: 4.05, yGT: 2.95, yGB: 2.25, gd: .28, yCL: -.3, xBot: 4.2, yBot: -1.15 },
-    { z: 9, W: 3.25, xTop: 1.9, yRidge: 4.15, yTop: 3.95, yCU: 3.45, yGT: 2.75, yGB: 2.15, gd: .26, yCL: .8, xBot: 2.2, yBot: .4 },
-    { z: 13, W: 1.8, xTop: .95, yRidge: 3.35, yTop: 3.2, yCU: 2.85, yGT: 2.5, yGB: 2, gd: .18, yCL: 1.3, xBot: 1.1, yBot: .95 },
-    { z: 16, W: .75, xTop: .35, yRidge: 2.75, yTop: 2.65, yCU: 2.45, yGT: 2.25, yGB: 1.95, gd: .02, yCL: 1.5, xBot: .42, yBot: 1.28 }];
-  const at = z => {
-    let i = 0; while (i < KEYS.length - 2 && z > KEYS[i + 1].z) i++;
-    const a = KEYS[i], b = KEYS[i + 1], t = clamp((z - a.z) / (b.z - a.z)), o = {};
-    for (const k in BODY) o[k] = mix(a[k], b[k], t);
-    return o;
+  const g = new Solid(), H = AIRLOCK_HATCH;
+  /** The panel a thing stands on, by its middle. */
+  const partAt = (x, y, z) => { const i = z < CUTS[0] || z > CUTS[2] ? 0 : z < CUTS[1] ? 1 : 2; return !i ? 0 : y > 4.6 ? i : x > OUT_X - .3 && x < 6.6 && y > -.5 ? i + 2 : 0; };
+  /** Do `f(from, to)` for a run along the ship, cut where the panels part. */
+  const cutUp = (x, y, z0, z1, f) => {
+    const at = [z0, ...CUTS.filter(c => c > z0 + .05 && c < z1 - .05 && (partAt(x, y, c - .01) || partAt(x, y, c + .01))), z1];
+    for (let i = 0; i < at.length - 1; i++) { g.part = partAt(x, y, (at[i] + at[i + 1]) / 2); f(at[i], at[i + 1]); } g.part = 0;
   };
-  /** Closed ring from a starboard half-profile: top middle, down the port side, up starboard. */
-  const ring = (h, z) => [[0, h[0][1], z], ...h.slice(1, -1).map(p => [-p[0], p[1], z]), [0, h[h.length - 1][1], z], ...h.slice(1, -1).reverse().map(p => [p[0], p[1], z])];
-  const hull = z => { const p = at(z); return ring([[0, p.yRidge], [p.xTop, p.yTop], [p.W, p.yCU], [p.W, p.yGT], [p.W - p.gd, p.yGT - .08], [p.W - p.gd, p.yGB + .08], [p.W, p.yGB], [p.W, p.yCL], [p.xBot, p.yBot], [0, p.yBot]], z); };
-  const cap = (r, back) => { const m = [0, (r[0][1] + r[r.length >> 1][1]) / 2, r[0][2]]; r.forEach((p, i) => { const q = r[(i + 1) % r.length]; back ? g.tri(m, q, p, HULL) : g.tri(m, p, q, HULL); }); };
-  const loft = (rs, col, part) => { for (let i = 0; i < rs.length - 1; i++) for (let k = 0; k < rs[i].length; k++) { const j = (k + 1) % rs[i].length; g.part = part ? part(i, k) : 0; g.sheet(rs[i][k], rs[i][j], rs[i + 1][j], rs[i + 1][k], col); } g.part = 0; };
-  /** A plate bolted to one face of a ring, standing `t` proud. */
-  const plate = (fn, k, u0, u1, za, zb, t, col, glow = 0) => {
-    const P = (u, z) => { const r = fn(z); return mix3(r[k], r[(k + 1) % r.length], u); };
-    const b = [P(u0, za), P(u1, za), P(u1, zb), P(u0, zb)], n = norm(cross(sub3(b[1], b[0]), sub3(b[3], b[0]))), c = [P(mix(u0, u1, .04), za + .06), P(mix(u0, u1, .96), za + .06), P(mix(u0, u1, .96), zb - .06), P(mix(u0, u1, .04), zb - .06)].map(p => add3(p, n, t));
-    g.quad(c[0], c[1], c[2], c[3], col, glow);
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; g.quad(b[i], b[j], c[j], c[i], col, 0); }
-  };
-  const both = (fn, k, ...a) => { const n = fn(4).length; plate(fn, k, ...a); const [u0, u1, ...r] = a; plate(fn, n - 1 - k, 1 - u1, 1 - u0, ...r); };
+  const cap = (r, back, c) => { const m = r.reduce((t, p) => t.map((v, i) => v + p[i] / r.length), [0, 0, 0]); r.forEach((p, i) => { const q = r[(i + 1) % r.length]; back ? g.tri(m, q, p, c) : g.tri(m, p, q, c); }); };
+  const mid = t => [0, 1, 2].map(i => t.reduce((n, c) => n + c.reduce((k, p) => k + p[i], 0) / 3, 0) / t.length);
 
   // The hull. Over the middle its roof and starboard side are separate panels, so the ship can open.
-  const zs = [-12.6, -10, -4.4, .8, 3.2, 5, 9, 13, 16], rs = zs.map(hull);
-  loft(rs, HULL, (i, k) => (i !== 1 && i !== 2) ? 0 : (k >= 16 || k <= 1) ? i : (k >= 11 && k <= 15) ? i + 2 : 0);
-  cap(rs[0], true); cap(rs[8], false);
-  for (const [a, b] of [[5, 9], [9, 13]]) {
-    const m = (a + b) / 2;
-    both(hull, 16, .08, .92, a + .3, m - .08, .08, PLATE); both(hull, 16, .08, .92, m + .08, b - .35, .08, HULL);
-    both(hull, 15, .1, .9, a + .45, b - .4, .07, a < 6 ? PLATE : HULL); both(hull, 11, .12, .9, a + .35, m - .1, .09, PLATE);
-    both(hull, 11, .12, .9, m + .1, b - .3, .09, a < 6 ? HULL : PLATE); both(hull, 17, .12, .8, a + .6, b - .6, .06, HULL);
+  const rs = [KEYS[0].z, ...CUTS, ...KEYS.slice(1).map(k => k.z)].map(hullRing), last = rs.length - 1;
+  for (let i = 0; i < last; i++) for (let k = 0; k < 18; k++) {
+    const j = (k + 1) % 18; g.part = (i !== 1 && i !== 2) ? 0 : (k >= 16 || k <= 1) ? i : (k >= 11 && k <= 15) ? i + 2 : 0;
+    g.sheet(rs[i][k], rs[i][j], rs[i + 1][j], rs[i + 1][k], HULL);
   }
-  // Cockpit.
-  const block = (K, half) => z => { let i = 0; while (i < K.length - 2 && z > K[i + 1][0]) i++; const a = K[i], b = K[i + 1], t = clamp((z - a[0]) / (b[0] - a[0])); return ring(half(mix(a[1], b[1], t), mix(a[2], b[2], t), mix(a[3], b[3], t)), z); };
-  const CK = [[.9, 3.3, 5.75, 4.6], [3.8, 3, 5.75, 4.6], [7.4, 1.3, 4.35, 3.8]], cock = block(CK, (W, t, b) => [[0, t + .05], [.55 * W, t], [W, t - .5], [W, b], [0, b]]);
-  const cr = CK.map(k => cock(k[0])); loft(cr, HULL); cap(cr[0], true);
-  const WIN = hex(0xe8a24a);
-  for (const [a, b] of [[1.3, 1.95], [2.1, 2.75], [2.9, 3.5]]) { both(cock, 6, .24, .8, a - .06, b + .06, .02, DARK); both(cock, 6, .32, .72, a, b, .04, WIN, .22); }
-  both(cock, 6, .34, .86, 3.95, 5.05, .02, DARK); both(cock, 6, .42, .78, 4.02, 4.98, .04, WIN, .22);
-  both(cock, 7, .06, .94, 3.95, 4.75, .02, DARK); both(cock, 7, .12, .88, 4.02, 4.68, .04, WIN, .22);
-  both(cock, 5, .1, .9, 1.1, 3.4, .06, PLATE);
-  g.box(DARK, .7, .24, 1.1, 0, 5.9, 2); g.cyl(DARK, [.2, 6, 1.8], [.2, 6.85, 1.8], .035, 5); g.cyl(DARK, [-.25, 6, 2.3], [-.25, 6.5, 2.3], .03, 5);
-  // The turret hump, on the after roof panel with the spine and the cargo.
-  g.part = 1;
-  const HP = [[-10, 2.1, 5.8, 4.8], [-9.4, 2.3, 5.95, 4.8], [-7.1, 2.3, 5.95, 4.8], [-6.2, 1.7, 5.5, 4.8]], hump = block(HP, (W, t, b) => [[0, t], [.6 * W, t], [W, t - .4], [W, b], [0, b]]);
-  const hr = HP.map(k => hump(k[0]));
-  for (let i = 0; i < 3; i++) for (let k = 0; k < 8; k++) g.quad(hr[i][k], hr[i][(k + 1) % 8], hr[i + 1][(k + 1) % 8], hr[i + 1][k], HULL);
-  for (const [i, back] of [[0, true], [3, false]]) { const p = g.part; cap(hr[i], back); g.part = p; }
-  g.cyl(DARK, [0, 5.9, -8.4], [0, 6.38, -8.4], 1.05, 8, .95); g.box(HULL, 1.1, .45, 1.3, 0, 6.57, -8.3); g.box(DARK, .5, .3, .35, 0, 6.57, -7.55);
-  for (const s of [-1, 1]) g.cyl(DARK, [s * .16, 6.57, -7.5], [s * .16, 6.57, -5.9], .06, 6);
-  g.cyl(DARK, [.95, 5.9, -9.6], [.95, 8.2, -9.6], .05, 5, .03);
-  for (let i = 0; i < 7; i++) g.box(DARK, 1.8, .3, .06, 3.4, 5, -5.2 - i * .3);
-  g.box(DARK, 1.4, .18, 2.2, -3.4, 4.94, -5.9);
-  g.part = 2;
-  for (const z of [-1.15, -3.3]) { g.box(TARP, 2, 1.1, 2, 1.6, 5.4, z); for (const r of [.5, -.5]) g.box(DARK, 2.04, .1, 2.1, 1.6, 5.42, z, r, 0, 0); }
-  for (const x of [-1.2, -1.85, -2.5]) g.cyl(CAN, [x, 4.85, -.4], [x, 5.75, -.4], .28, 9);
-  g.box(DARK, 1.2, .2, 1.2, -2.8, 4.95, -2.6);
-  // Flanks: strakes and panels. The port side is kept clear for the name.
-  for (const s of [1, -1]) {
-    for (const y of [.1, 3.95]) for (const [a, b, i] of [[-9.35, -4.45, 1], [-4.35, .75, 2], [.85, 2.95, 0]]) { g.part = s > 0 && i ? i + 2 : 0; g.box(DARK, .16, .14, b - a, s * 6.17, y, (a + b) / 2); }
-    if (s > 0) for (let c = 0; c < 8; c++) { const z = -8.6 + c * 1.54; g.part = z < -4.4 ? 3 : z < .8 ? 4 : 0; if (Math.abs(z + 4.4) < .7 || Math.abs(z - .8) < .7) continue; g.box(c % 3 ? PLATE : HULL, .07, 1.5, 1.35, 6.13, 1.14, z); if (c % 2) g.box(HULL, .07, .9, 1.35, 6.13, 3.5, z); else for (let k = 0; k < 5; k++) g.box(DARK, .1, .06, 1.2, 6.16, 3.15 + k * .16, z); }
-  }
-  g.part = 0;
-  // Belly, stern.
-  g.box(DARK, 2.6, .2, 13.6, 0, -1.25, -4.4);
-  for (const [x, z] of [[-2.8, -9], [2.8, -9], [-2.6, 2.4], [2.6, 2.4]]) g.box(DARK, 1.1, .22, 1.1, x, -1.26, z);
-  g.box(DARK, 3.6, 1.6, .14, 0, 2.1, -12.67);
-  for (let k = 0; k < 7; k++) g.box(HULL, 3.4, .08, .16, 0, 1.45 + k * .21, -12.76, .5, 0, 0);
-  // Chin guns.
-  for (const s of [1, -1]) { g.box(DARK, .68, .5, 3.4, s * 1.02, .55, 10.6, -.19, 0, 0); g.cyl(DARK, [s * 1.02, .82, 12], [s * 1.02, .82, 13.5], .14, 8); g.cyl(STEEL, [s * 1.02, .82, 13.5], [s * 1.02, .82, 16.5], .07, 6); }
+  g.part = 0; cap(rs[0], true, HULL); cap(rs[last], false, HULL);
+
+  // Everything on it. Round things are cut with fewer sides than in the worlds: nobody stands beside this one.
+  const V = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] };
+  const flat = (mat, pts, p, face) => {
+    const n = V[face], x = Math.abs(n[1]) ? [1, 0, 0] : cross([0, 1, 0], n), y = cross(n, x), at = ([a, b]) => add3(add3(p, x, a), y, b);
+    g.part = partAt(...p); for (let i = 1; i < pts.length - 1; i++) g.tri(at(pts[0]), at(pts[i]), at(pts[i + 1]), ...PAINT[mat]); g.part = 0;
+  };
+  avalonParts({
+    tris: (mat, t) => { g.part = partAt(...mid(t)); for (const [a, b, c] of t) g.tri(a, b, c, ...PAINT[mat]); g.part = 0; },
+    loft: (mat, r) => {
+      const [c] = PAINT[mat], n = r[0].length, z0 = r[0][0][2], z1 = r[r.length - 1][0][2];
+      // The spine runs on past the aft panel, so it is cut there; the hump goes up whole.
+      if (r.length === 2) { cutUp(0, 5, z0, z1, (a, b) => { const A = r[0].map(p => [p[0], p[1], a]), B = r[0].map(p => [p[0], p[1], b]); for (let k = 0; k < n; k++) g.quad(A[k], A[(k + 1) % n], B[(k + 1) % n], B[k], c); const q = g.part; cap(A, true, c); cap(B, false, c); g.part = q; }); return; }
+      g.part = partAt(0, 5, (z0 + z1) / 2); for (let i = 0; i < r.length - 1; i++) for (let k = 0; k < n; k++) g.quad(r[i][k], r[i][(k + 1) % n], r[i + 1][(k + 1) % n], r[i + 1][k], c);
+      cap(r[0], true, c); cap(r[r.length - 1], false, c); g.part = 0;
+    },
+    box: (mat, w, h, d, x, y, z, rx = 0, ry = 0, rz = 0) => { const one = (a, b) => g.box(PAINT[mat][0], w, h, b - a, x, y, (a + b) / 2, rx, ry, rz); rx || ry || rz ? (g.part = partAt(x, y, z), one(z - d / 2, z + d / 2), g.part = 0) : cutUp(x, y, z - d / 2, z + d / 2, one); },
+    rod: (mat, a, b, r, seg, r2 = r) => {
+      const one = (p, q) => g.cyl(PAINT[mat][0], p, q, r, Math.min(seg, 6), r2);
+      if (a[0] !== b[0] || a[1] !== b[1]) { g.part = partAt(...mix3(a, b, .5)); one(a, b); g.part = 0; return; }
+      const f = a[2] > b[2]; cutUp(a[0], a[1], f ? b[2] : a[2], f ? a[2] : b[2], (z0, z1) => one([a[0], a[1], f ? z1 : z0], [a[0], a[1], f ? z0 : z1]));
+    },
+    drum: (mat, r0, r1, h, seg, x, y, z, { rz = 0 } = {}) => { const d = rz ? [h / 2, 0, 0] : [0, h / 2, 0]; g.part = partAt(x, y, z); g.cyl(PAINT[mat][0], sub3([x, y, z], d), add3([x, y, z], d), r1, Math.min(seg, 8), r0); g.part = 0; },
+    ball: (mat, r, x, y, z) => { g.part = partAt(x, y, z); const [c, e] = PAINT[mat]; g.tube([x, y - r, z], [x, y + r, z], [[0, 0], [.25, r * .87], [.75, r * .87], [1, 0]], c, 6, e); g.part = 0; },
+    disc: (mat, r, seg, x, y, z, face) => flat(mat, Array.from({ length: Math.min(seg, 16) }, (_, i, { length: n } = { length: Math.min(seg, 16) }) => [Math.cos(i / n * 2 * Math.PI) * r, Math.sin(i / n * 2 * Math.PI) * r]), [x, y, z], face),
+    pane: (mat, w, h, x, y, z, face) => flat(mat, face === '-y' ? [[-h / 2, -w / 2], [h / 2, -w / 2], [h / 2, w / 2], [-h / 2, w / 2]] : [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], [x, y, z], face),
+    hoop: (mat, r, t, x, y, z, side) => { g.part = partAt(x, y, z); const e = [side * t, 0, 0]; g.tube([x, y, z], add3([x, y, z], e), [[0, r + t], [1, r + t * .4], [1, r - t * .4], [0, r - t]], PAINT[mat][0], 16); g.part = 0; },
+    lathe: (mat, profile, cx, cy) => g.tube([cx, cy, NAC.front], [cx, cy, NAC.front - 1], profile.map(([r, a]) => [a, r]), PAINT[mat][0], 22)
+  });
+  // The airlock hatch, shut: on the ground it stands open.
+  g.part = partAt(H.side * OUT_X, H.y, H.z); g.box(PAINT.plate[0], .1, H.h, H.w, OUT_X + .01, H.y, H.z); g.box(DARK, .06, .08, H.w, OUT_X + .07, H.y, H.z); g.part = 0;
+
   // Inside, seen when it opens: deck, ribs, the port wall's lamps.
   const DECK = hex(0x5d5a55);
-  g.box(DECK, 11.9, .1, 12.9, 0, 0, -4.6, 0, 0, 0, .03); g.box(DARK, 11.9, 4.7, .15, 0, 2.35, 1, 0, 0, 0, .03); g.box(DARK, 11.9, 4.7, .15, 0, 2.35, -10.2, 0, 0, 0, .03);
-  g.box(hex(0x55524e), .1, 4.6, 11, -5.97, 2.3, -4.6, 0, 0, 0, .03);
+  g.box(DECK, 11.9, .1, 12.9, 0, 0, -4.6, 0, 0, 0, .03); for (const z of [1, -10.2]) { g.box(DARK, 11.9, 4.3, .15, 0, 2.15, z, 0, 0, 0, .03); g.box(DARK, 10.3, .5, .15, 0, 4.55, z, 0, 0, 0, .03); } // stepped in under the roof's slope
+  g.box(hex(0x55524e), .1, 4.3, 11, -5.97, 2.15, -4.6, 0, 0, 0, .03);
   for (let i = 0; i < 6; i++) { const z = -9.4 + i * 1.95; g.box(DARK, .3, 4.3, .24, -5.8, 2.1, z, 0, 0, 0, .03); if (i < 5) { g.box(hex(0xf0b060), .06, .1, 1.3, -5.88, 3.7, z + .97, 0, 0, 0, .5); g.box(hex(0x7a7468), .4, 1.1, 1.4, -5.7, .7, z + .97, 0, 0, 0, .03); } }
   for (let i = 0; i < 9; i++) g.box(DARK, 11.8, .03, .05, 0, .06, -9.8 + i * 1.3);
-  // Engines, two a side.
-  const COWL = [[.55, 1.02], [.2, 1.05], [.04, 1.12], [0, 1.24], [.05, 1.34], [.2, 1.4], [.95, 1.4], [1, 1.47], [1.35, 1.47], [1.4, 1.4], [2.75, 1.4], [2.8, 1.46], [3.05, 1.46], [3.1, 1.4], [4.4, 1.4], [4.45, 1.47], [4.8, 1.47], [4.85, 1.4], [5.5, 1.4], [5.95, 1.3], [6.35, 1.12], [6.45, .96], [6.4, .8]];
-  const BELL = [[6.2, .8], [6.6, .84], [7.3, .93], [8.05, 1.04], [8.3, 1.08], [8.32, 1.01], [8.2, .95], [7.3, .78], [6.6, .5], [6.6, 0]];
-  for (const s of [-1, 1]) {
-    for (const y of [.3, 3.35]) {
-      const a = [s * 6.85, y, -9.6], b = [s * 6.85, y, -10.6];
-      g.tube(a, b, COWL, ENG, 22); g.tube(a, b, BELL, DARK, 18); g.tube(a, b, [[.95, 1.02], [.95, .34], [.7, .3], [.42, 0]], DARK, 16);
-      for (let k = 0; k < 3; k++) g.box(DARK, .06, 2, .08, s * 6.85, y, -10.4, 0, 0, k * Math.PI / 3);
-      g.box(ENG, .2, 1.1, 2.8, s * 8.23, y, -12.3);
-    }
-    g.box(HULL, 1.6, .5, 5.4, s * 6.9, 1.82, -12.6); g.box(DARK, .3, 4.6, 3.4, s * 6.15, 1.85, -11.8);
-  }
   return g.data();
 }
 

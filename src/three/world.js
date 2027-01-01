@@ -70,7 +70,7 @@ export class WorldScene {
     this.time = 0;
 
     this.field = makeHeightField(this.data);
-    // Twenty pylon lamps and the lander's bay, lit through three real lights:
+    // Twenty pylon lamps, lit through three real lights:
     // at 13.8 m between pylons that is the pylon underfoot and both of its
     // neighbours, and nothing further off shows a four-metre lamp anyway.
     this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
@@ -185,13 +185,12 @@ export class WorldScene {
     const c = Math.cos(lander.rotY), s = Math.sin(lander.rotY);
     // Ground under a point in the lander's own frame, relative to its origin.
     const groundAt = (lx, lz) => this.getTerrainHeight(gx + lx * c + lz * s, gz - lx * s + lz * c) - gy;
-    const { group, beaconMat, bayLamp } = buildLander({ groundAt });
+    const { group, beaconMat } = buildLander({ groundAt });
     group.position.set(gx, gy, gz);
     group.rotation.y = lander.rotY;
     this.landerBeacon = beaconMat;
     this.scene.add(group);
     group.updateMatrixWorld(true);
-    this.lampPool.add({ ...bayLamp, position: group.localToWorld(bayLamp.local.clone()) });
 
     this.colliders.push({ x: gx, z: gz, radius: 4.5 });
   }

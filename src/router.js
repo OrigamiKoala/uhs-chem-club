@@ -5,7 +5,7 @@
 import { session } from './session.js';
 import { stage } from './three/stage.js';
 import { closeModal } from './ui/modal.js';
-import { canWalk, world3dFor } from './learn/worlds3d.js';
+import { canWalk, world3dFor, worldKeyFor } from './learn/worlds3d.js';
 import { getWorld, getQuest } from './learn/curriculum.js';
 import { nextQuest } from './learn/progress.js';
 import { benchStatus, parseKey } from './learn/chamber/stations.js';
@@ -251,12 +251,6 @@ function voyageTargetFor(raw) {
     }
   }
   return { key, hash };
-}
-
-/** The voyage key of the Learn world a route stands on, or null. */
-function worldKeyFor(worldId) {
-  const w3d = world3dFor(worldId);
-  return w3d ? (w3d.key || String(w3d.worldName).toLowerCase()) : null;
 }
 
 /**

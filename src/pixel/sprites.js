@@ -9,6 +9,8 @@
  * side, side mirrored), a standing frame and two walking frames.
  */
 
+import { paintGrid } from './paint-grid.js';
+
 /* Slots: H hair, S skin, E eye, C suit, A suit trim, B belt and boots, L legs. '.' is empty. */
 const BODY = {
   down: [
@@ -61,47 +63,6 @@ const STRIDE = {
   up: [['.LL...L.', '.BB...B.'], ['.L...LL.', '.B...BB.']],
   side: [['.LL..LL.', '.BB..BB.'], ['..LLLL..', '..BBBB..']]
 };
-
-const OUTLINE = [14, 12, 14];
-
-const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-
-/** Paint a grid with `pal` (slot letter -> '#rrggbb'), outlined, into a canvas. `flip` mirrors it. */
-function paintGrid(rows, pal, { flip = false, outline = true } = {}) {
-  const gw = rows[0].length, gh = rows.length;
-  const pad = outline ? 1 : 0;
-  const W = gw + pad * 2, H = gh + pad * 2;
-  const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
-  const ctx = canvas.getContext('2d');
-  const img = ctx.createImageData(W, H);
-  const d = img.data;
-  const filled = new Uint8Array(W * H);
-  for (let y = 0; y < gh; y++) {
-    for (let x = 0; x < gw; x++) {
-      const ch = rows[y][flip ? gw - 1 - x : x];
-      if (ch === '.' || !pal[ch]) continue;
-      const [r, g, b] = hexRgb(pal[ch]);
-      const p = ((y + pad) * W + (x + pad));
-      d[p * 4] = r; d[p * 4 + 1] = g; d[p * 4 + 2] = b; d[p * 4 + 3] = 255;
-      filled[p] = 1;
-    }
-  }
-  if (outline) {
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const p = y * W + x;
-        if (filled[p]) continue;
-        const near = (x > 0 && filled[p - 1]) || (x < W - 1 && filled[p + 1]) || (y > 0 && filled[p - W]) || (y < H - 1 && filled[p + W]);
-        if (!near) continue;
-        d[p * 4] = OUTLINE[0]; d[p * 4 + 1] = OUTLINE[1]; d[p * 4 + 2] = OUTLINE[2]; d[p * 4 + 3] = 255;
-      }
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return canvas;
-}
 
 /* ------------------------------------------------------------------ people */
 
@@ -299,70 +260,5 @@ export function atvSprite(face) {
   return c;
 }
 
-/* ------------------------------------------------------------------ the Avalon, seen from above */
-
-const SHIP_ROWS = [
-  '.......TT.......',
-  '......TGGT......',
-  '.....TGGGGT.....',
-  '.....THHHHT.....',
-  '....THHHHHHT....',
-  '....THHHHHHT....',
-  '...THHHHHHHHT...',
-  '...THHDHHDHHT...',
-  '..THHHHHHHHHHT..',
-  '.WTHHHHHHHHHHTW.',
-  'WWTHHHDHHDHHHTWW',
-  'WWTHHHHHHHHHHTWW',
-  'WWTHHHHHHHHHHTWW',
-  '.WTHHHDHHDHHHTW.',
-  '..THHHHHHHHHHT..',
-  '..THHHHHHHHHHT..',
-  '...THHHHHHHHT...',
-  '...TEE.TT.EET...',
-  '....EE....EE....'
-];
-const SHIP_PAL = { T: '#5b5e66', H: '#9a9ea6', G: '#cfd9f2', D: '#3a3c42', W: '#6e7179', E: '#e59b24' };
-let shipCanvas = null;
-
-const shipScaled = new Map();
-
-/** The Avalon from above, nose up: 18 × 21 pixels with its outline, or `scale` times that (pixels doubled). */
-export function shipSprite(scale = 1) {
-  if (!shipCanvas) shipCanvas = paintGrid(SHIP_ROWS, SHIP_PAL);
-  if (scale === 1) return shipCanvas;
-  let c = shipScaled.get(scale);
-  if (!c) {
-    c = document.createElement('canvas');
-    c.width = shipCanvas.width * scale;
-    c.height = shipCanvas.height * scale;
-    const g = c.getContext('2d');
-    g.imageSmoothingEnabled = false;
-    g.drawImage(shipCanvas, 0, 0, c.width, c.height);
-    shipScaled.set(scale, c);
-  }
-  return c;
-}
-
-/** The Avalon turned to fly along (dx, dy) on the star map. Cached per eighth of a turn. */
-const turned = new Map();
-export function shipHeading(dx, dy) {
-  const step = Math.round(Math.atan2(dx, -dy) / (Math.PI / 4));
-  const k = ((step % 8) + 8) % 8;
-  let c = turned.get(k);
-  if (c) return c;
-  const src = shipSprite();
-  const S = Math.ceil(Math.hypot(src.width, src.height));
-  c = document.createElement('canvas');
-  c.width = S; c.height = S;
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.translate(S / 2, S / 2);
-  ctx.rotate(k * Math.PI / 4);
-  ctx.drawImage(src, -src.width / 2, -src.height / 2);
-  turned.set(k, c);
-  return c;
-}
-
 /** The raw grids, for `verify:pixel` (every row of a sprite the same width). */
-export const SPRITE_GRIDS = Object.freeze({ BODY, STRIDE, MARK, ATV, SHIP_ROWS });
+export const SPRITE_GRIDS = Object.freeze({ BODY, STRIDE, MARK, ATV });

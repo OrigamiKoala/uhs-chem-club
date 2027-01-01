@@ -21,12 +21,12 @@ import {
   markStage, markQuestComplete
 } from '../learn/progress.js';
 import { parseKey, benchStatus, benchFor, isBenchComplete, stationStart } from '../learn/chamber/stations.js';
-import { canWalk, world3dFor } from '../learn/worlds3d.js';
+import { canWalk, world3dFor, worldKeyFor } from '../learn/worlds3d.js';
 import { setBenchSite } from '../learn/engine/bench-host.js';
 import { benchIsBuilt } from '../learn/engine/instruments.js';
 import { BossArena, BOSS_ARENA_SPOTS, setActiveBossArena } from '../learn/engine/boss-arena.js';
 import { FlatArena } from '../learn/fight/flat.js';
-import { holdLoading } from '../ui/loading-screen.js';
+import { holdLoading, runWithLoading } from '../ui/loading-screen.js';
 import { worldThemeStyle } from '../learn/world-themes.js';
 
 /** The mounted game, so a navigation can tear it down. */
@@ -246,10 +246,18 @@ export function renderLearnQuest(container, params = {}) {
   const token = {};
   const was3D = tierManager.is3D();
   const unsubTier = tierManager.subscribe(() => {
-    if (!active || active.token !== token) return;
-    if (tierManager.is3D() === was3D) return;
-    const keepStage = typeof active.stageIndex === 'number' ? active.stageIndex : params.initialStage;
-    renderLearnQuest(container, { ...params, initialStage: keepStage, skipCaseOpen: true });
+    const again = () => {
+      if (!active || active.token !== token || tierManager.is3D() === was3D) return;
+      const keepStage = typeof active.stageIndex === 'number' ? active.stageIndex : params.initialStage;
+      renderLearnQuest(container, { ...params, initialStage: keepStage, skipCaseOpen: true });
+    };
+    // 3D turned on for the first time builds the renderer and fetches the world. A bench built before they are there has nothing to
+    // stand on, or is lit without its room: black metal and flat glass.
+    if (!was3D && tierManager.is3D() && (!stage.renderer || (canWalk(world.id) && !stage.worldLoaded(worldKeyFor(world.id))))) {
+      runWithLoading(async () => { await stage._setupWebGL(); if (canWalk(world.id)) await stage.loadWorld(worldKeyFor(world.id)); again(); });
+      return;
+    }
+    again();
   });
   active = { world: world.id, quest: quest.id, token, mounted: null, bossArena, stageIndex: params.initialStage, unsubTier };
 

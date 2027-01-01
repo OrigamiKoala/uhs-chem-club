@@ -41,23 +41,10 @@
 
 import * as THREE from "three";
 import * as BufferGeometryUtils from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { HULL, HULL_WINDOWS, AIRLOCK_HATCH } from "./ship-rooms.js";
+import { AIRLOCK_HATCH } from "./ship-rooms.js";
+import { OUT_X, BARREL_TIP_Z, STERN_Z, NAC, KEYS, F, hullRing, paramsAt, bottomAt, quadInto, avalonParts } from "../shared/avalon-shape.js";
 import { platedMetal, buildMaterial, texSize, mergeStatic, canvas2d, makeRng } from "./materials/pbr-kit.js";
 import { addDustCover } from "./erebus/surfaces.js";
-
-/** Outer face of the side plating, in ship-local metres. */
-const OUT_X = HULL.maxX + HULL.plate;               // 6.1
-/** The belly of the mid-body, and its roof. */
-const BELLY_Y = -1.15;
-const ROOF_Y = 4.85;
-/** The body's stern plate, and the blunt tip of the nose. */
-const STERN_Z = -12.6;
-const TIP_Z = 16.0;
-/** The chin guns reach a little past the tip. */
-const BARREL_TIP_Z = 16.55;
-
-/** Engine nacelles: two a side, stacked, their fronts level at `front`. */
-const NAC = { x: 6.85, ys: [0.3, 3.35], r: 1.4, band: 1.47, front: -9.6, len: 8.32 };
 
 /** Where the ramp meets the hull: the hatch sill, on the starboard plate. */
 export const HATCH_SILL = {
@@ -100,104 +87,16 @@ export const SHIP_FOOTPRINT = {
  */
 export const RAMP_FOOT = { x: OUT_X + RAMP_RUN + 0.9, z: AIRLOCK_HATCH.z };
 
-/* ------------------------------------------------------------ the hull loft */
-
-/*
- * The hull is ONE loft: a faceted cross-section, the same ten points a side
- * everywhere, whose parameters are keyed along z. From the stern to z 3.2 it
- * is the mid-body — the interior's own plate on the flanks, chamfered at the
- * roof and the belly. Forward of that it narrows and drops into the nose, a
- * channel opens down each flank, and the belly rises into a chin.
- *
- * Half-profile, starboard, top to bottom:
- *   ridge · top shoulder · upper chine · channel top · channel back wall (2)
- *   · channel bottom · lower chine · belly shoulder · keel
- */
-const BODY = {
-  W: OUT_X, xTop: 5.2, yRidge: ROOF_Y, yTop: ROOF_Y, yCU: 4.3,
-  yGT: 3.1, yGB: 2.9, gd: 0, yCL: -0.45, xBot: 4.9, yBot: BELLY_Y
-};
-const KEYS = [
-  { z: STERN_Z, ...BODY },
-  { z: 3.2, ...BODY },
-  { z: 5.0, W: 5.35, xTop: 3.6, yRidge: 5.0, yTop: 4.72, yCU: 4.05, yGT: 2.95, yGB: 2.25, gd: 0.28, yCL: -0.3, xBot: 4.2, yBot: BELLY_Y },
-  { z: 9.0, W: 3.25, xTop: 1.9, yRidge: 4.15, yTop: 3.95, yCU: 3.45, yGT: 2.75, yGB: 2.15, gd: 0.26, yCL: 0.8, xBot: 2.2, yBot: 0.4 },
-  { z: 13.0, W: 1.8, xTop: 0.95, yRidge: 3.35, yTop: 3.2, yCU: 2.85, yGT: 2.5, yGB: 2.0, gd: 0.18, yCL: 1.3, xBot: 1.1, yBot: 0.95 },
-  { z: TIP_Z, W: 0.75, xTop: 0.35, yRidge: 2.75, yTop: 2.65, yCU: 2.45, yGT: 2.25, yGB: 1.95, gd: 0.02, yCL: 1.5, xBot: 0.42, yBot: 1.28 }
-];
-const PARAMS = Object.keys(BODY);
-
-/** The hull's cross-section parameters at `z`, interpolated between keys. */
-function paramsAt(z) {
-  const zc = Math.max(KEYS[0].z, Math.min(KEYS[KEYS.length - 1].z, z));
-  let i = 0;
-  while (i < KEYS.length - 2 && zc > KEYS[i + 1].z) i++;
-  const a = KEYS[i], b = KEYS[i + 1];
-  const t = (zc - a.z) / (b.z - a.z);
-  const out = { z };
-  for (const k of PARAMS) out[k] = a[k] + (b[k] - a[k]) * t;
-  return out;
-}
-
-function halfProfile(p) {
-  return [
-    [0, p.yRidge], [p.xTop, p.yTop], [p.W, p.yCU], [p.W, p.yGT],
-    [p.W - p.gd, p.yGT - 0.08], [p.W - p.gd, p.yGB + 0.08], [p.W, p.yGB],
-    [p.W, p.yCL], [p.xBot, p.yBot], [0, p.yBot]
-  ];
-}
+/* ------------------------------------------------------------ triangle kit */
 
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
-/**
- * A closed ring from a starboard half-profile, counter-clockwise seen from the
- * bow: the top centre, down the port side, the bottom centre, up starboard.
- * For a half of n points the starboard point i sits at index 2(n-1) - i.
- */
-function ringFromHalf(h, z) {
-  const out = [V3(h[0][0], h[0][1], z)];
-  for (let i = 1; i < h.length - 1; i++) out.push(V3(-h[i][0], h[i][1], z));
-  out.push(V3(0, h[h.length - 1][1], z));
-  for (let i = h.length - 2; i >= 1; i--) out.push(V3(h[i][0], h[i][1], z));
-  return out;
-}
-
-const hullRing = z => ringFromHalf(halfProfile(paramsAt(z)), z);
-
-/** Starboard facets of the hull ring, by index (facet k runs ring[k] → ring[k+1]). */
-const F = { lowChamfer: 10, lowFlank: 11, chanLow: 12, chanBack: 13, chanTop: 14, upFlank: 15, chine: 16, top: 17 };
-
-/** The underside of the hull at (x, z): the belly, or its chamfer. */
-function bottomAt(x, z) {
-  const p = paramsAt(z);
-  const ax = Math.abs(x);
-  if (ax <= p.xBot) return p.yBot;
-  return p.yBot + (Math.min(ax, p.W) - p.xBot) / Math.max(1e-3, p.W - p.xBot) * (p.yCL - p.yBot);
-}
-
-/* ------------------------------------------------------------ triangle kit */
-
-function quadInto(tris, a, b, c, d) { tris.push([a, b, c], [a, c, d]); }
-
-/** A six-sided solid from a base quad and a top quad, both CCW seen from outside the top. */
-function hexaTris(b, t) {
-  const tris = [];
-  quadInto(tris, t[0], t[1], t[2], t[3]);
-  quadInto(tris, b[0], b[3], b[2], b[1]);
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    quadInto(tris, b[i], b[j], t[j], t[i]);
-  }
-  return tris;
-}
-
 /** Cap a ring (CCW in x/y) with a flat face whose normal points along ±z. */
 function capTris(ring, facing) {
-  const faces = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p.x, p.y)), []);
-  const e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  const faces = THREE.ShapeUtils.triangulateShape(ring.map(p => new THREE.Vector2(p[0], p[1])), []);
   return faces.map(([a, b, c]) => {
     const A = ring[a], B = ring[b], C = ring[c];
-    const nz = e1.subVectors(B, A).cross(e2.subVectors(C, A)).z;
+    const nz = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
     return nz * facing >= 0 ? [A, B, C] : [A, C, B];
   });
 }
@@ -221,40 +120,16 @@ function loftTris(rings, { capStart = true, capEnd = true, skip = null } = {}) {
   return tris;
 }
 
-/** The same triangles on the port side: mirrored in x, wound the other way. */
-function mirrorTris(tris) {
-  const m = p => V3(-p.x, p.y, p.z);
-  return tris.map(([a, b, c]) => [m(a), m(c), m(b)]);
-}
-
 /** Non-indexed geometry from triangles; flat normals, so every facet reads. */
 function triGeo(tris) {
   const pos = new Float32Array(tris.length * 9);
   let o = 0;
-  for (const t of tris) for (const p of t) { pos[o++] = p.x; pos[o++] = p.y; pos[o++] = p.z; }
+  for (const t of tris) for (const p of t) { pos[o++] = p[0]; pos[o++] = p[1]; pos[o++] = p[2]; }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(tris.length * 6), 2));
   g.computeVertexNormals();
   return g;
-}
-
-/**
- * A plate bolted to facet `k` of a ring function, covering u (across the
- * facet, 0…1) and z. It stands `t` proud, its top edge chamfered in by
- * `inset` metres, and its foot is sunk a centimetre so no seam shows.
- */
-function plateTris(ringFn, k, u0, u1, za, zb, t, inset = 0.05) {
-  const at = (u, z) => { const r = ringFn(z); return r[k].clone().lerp(r[(k + 1) % r.length], u); };
-  const base = [at(u0, za), at(u1, za), at(u1, zb), at(u0, zb)];
-  const n = new THREE.Vector3().subVectors(base[1], base[0])
-    .cross(new THREE.Vector3().subVectors(base[3], base[0])).normalize();
-  const width = base[0].distanceTo(base[1]) / Math.max(1e-3, u1 - u0);
-  const du = Math.min((u1 - u0) * 0.3, inset / Math.max(1e-3, width));
-  const dz = Math.min((zb - za) * 0.3, inset);
-  const top = [at(u0 + du, za + dz), at(u1 - du, za + dz), at(u1 - du, zb - dz), at(u0 + du, zb - dz)]
-    .map(p => p.addScaledVector(n, t));
-  return hexaTris(base.map(p => p.clone().addScaledVector(n, -0.012)), top);
 }
 
 /* ------------------------------------------------------------- UVs in metres */
@@ -409,7 +284,6 @@ export function buildShipExterior(M) {
   /** Triangles collected per material, turned into one mesh each at the end. */
   const T = new Map();
   const tri = (mat, tris) => { if (!T.has(mat)) T.set(mat, []); T.get(mat).push(...tris); };
-  const triBoth = (mat, tris) => { tri(mat, tris); tri(mat, mirrorTris(tris)); };
 
   const add = (geo, mat, opts = {}) => {
     const m = new THREE.Mesh(geo, mat);
@@ -434,8 +308,6 @@ export function buildShipExterior(M) {
     m.quaternion.setFromUnitVectors(up, d.normalize());
     return m;
   };
-  const rnd = makeRng(9127);
-
   /* ================================================================ HULL */
 
   /*
@@ -452,359 +324,84 @@ export function buildShipExterior(M) {
   const hatchSpan = 1;                       // ring interval hz0 → hz1
   tri(hullMat, loftTris(rings, { skip: (i, k) => i === hatchSpan && k === F.lowFlank }));
   {
-    const W = OUT_X, p = paramsAt(H.z);
+    const P = (x, y, z) => [x, y, z], W = OUT_X, p = paramsAt(H.z);
     const q = (a, b, c, d) => { const t = []; quadInto(t, a, b, c, d); return t; };
     // Plate below and above the opening.
-    tri(hullMat, q(V3(W, p.yCL, hz0), V3(W, hy0, hz0), V3(W, hy0, hz1), V3(W, p.yCL, hz1)));
-    tri(hullMat, q(V3(W, hy1, hz0), V3(W, p.yGB, hz0), V3(W, p.yGB, hz1), V3(W, hy1, hz1)));
+    tri(hullMat, q(P(W, p.yCL, hz0), P(W, hy0, hz0), P(W, hy0, hz1), P(W, p.yCL, hz1)));
+    tri(hullMat, q(P(W, hy1, hz0), P(W, p.yGB, hz0), P(W, p.yGB, hz1), P(W, hy1, hz1)));
     // The reveal: sill, head and the two jambs, facing into the opening.
     const R = REVEAL_X;
-    tri(darkMat, q(V3(R, hy0, hz0), V3(R, hy0, hz1), V3(W, hy0, hz1), V3(W, hy0, hz0)));
-    tri(darkMat, q(V3(R, hy1, hz0), V3(W, hy1, hz0), V3(W, hy1, hz1), V3(R, hy1, hz1)));
-    tri(darkMat, q(V3(R, hy0, hz0), V3(W, hy0, hz0), V3(W, hy1, hz0), V3(R, hy1, hz0)));
-    tri(darkMat, q(V3(R, hy0, hz1), V3(R, hy1, hz1), V3(W, hy1, hz1), V3(W, hy0, hz1)));
+    tri(darkMat, q(P(R, hy0, hz0), P(R, hy0, hz1), P(W, hy0, hz1), P(W, hy0, hz0)));
+    tri(darkMat, q(P(R, hy1, hz0), P(W, hy1, hz0), P(W, hy1, hz1), P(R, hy1, hz1)));
+    tri(darkMat, q(P(R, hy0, hz0), P(W, hy0, hz0), P(W, hy1, hz0), P(R, hy1, hz0)));
+    tri(darkMat, q(P(R, hy0, hz1), P(R, hy1, hz1), P(W, hy1, hz1), P(W, hy0, hz1)));
   }
 
-  /* ---- armour on the nose: plates on its facets, two tones ---- */
-  const noseSpans = [[5.0, 9.0], [9.0, 13.0]];
-  for (const [za, zb] of noseSpans) {
-    const mid = (za + zb) / 2;
-    triBoth(plateMat, plateTris(hullRing, F.chine, 0.08, 0.92, za + 0.3, mid - 0.08, 0.07, 0.06));
-    triBoth(hullMat, plateTris(hullRing, F.chine, 0.08, 0.92, mid + 0.08, zb - 0.35, 0.07, 0.06));
-    triBoth(zb < 10 ? hullMat : plateMat, plateTris(hullRing, F.upFlank, 0.1, 0.9, za + 0.45, zb - 0.4, 0.06, 0.04));
-    triBoth(plateMat, plateTris(hullRing, F.lowFlank, 0.12, 0.9, za + 0.35, mid - 0.1, 0.08, 0.07));
-    triBoth(za < 6 ? hullMat : plateMat, plateTris(hullRing, F.lowFlank, 0.12, 0.9, mid + 0.1, zb - 0.3, 0.08, 0.07));
-    triBoth(hullMat, plateTris(hullRing, F.top, 0.12, 0.8, za + 0.6, zb - 0.6, 0.05, 0.05));
-  }
-  // A pipe run along the back of each channel, on brackets.
-  {
-    const chanPt = z => {
-      const r = hullRing(z);
-      return r[F.chanBack].clone().lerp(r[F.chanBack + 1], 0.5).add(V3(0.09, 0, 0));
-    };
-    const pts = [5.4, 9.0, 12.6].map(chanPt);
-    for (const s of [1, -1]) {
-      const P = pts.map(p => V3(p.x * s, p.y, p.z));
-      for (let i = 0; i < P.length - 1; i++) cylBetween(darkMat, P[i], P[i + 1], 0.075, 8);
-      for (let z = 5.9; z < 12.4; z += 1.3) {
-        const c = chanPt(z);
-        box(darkMat, 0.16, 0.22, 0.1, s * (c.x - 0.02), c.y, z);
-      }
-    }
-  }
+  /* ================================================================ PARTS */
 
-  /* ---- chin guns and the sensor in the tip ---- */
-  for (const s of [1, -1]) {
-    const x0 = 0.68, x1 = 1.36, za = 8.9, zb = 12.3;
-    const topY = z => bottomAt(1.0, z) + 0.1;
-    const botY = z => bottomAt(1.0, z) - 0.36;
-    const b = [V3(x0, botY(za), za), V3(x1, botY(za), za), V3(x1, botY(zb), zb), V3(x0, botY(zb), zb)];
-    // Base CCW seen from below (outside the underside), top CCW seen from above.
-    const podTris = hexaTris(
-      [b[0], b[3], b[2], b[1]],
-      [V3(x0, topY(za), za), V3(x0, topY(zb), zb), V3(x1, topY(zb), zb), V3(x1, topY(za), za)]
-    );
-    tri(darkMat, s > 0 ? podTris : mirrorTris(podTris));
-    const by = (botY(zb) + bottomAt(1.0, zb)) / 2 - 0.06;
-    cylBetween(darkMat, V3(s * 1.02, by, zb - 0.3), V3(s * 1.02, by, 13.5), 0.13, 10);
-    cylBetween(steelMat, V3(s * 1.02, by, 13.5), V3(s * 1.02, by, 16.3), 0.065, 8);
-    cylBetween(darkMat, V3(s * 1.02, by, 16.3), V3(s * 1.02, by, BARREL_TIP_Z), 0.1, 8);
-  }
-  cylBetween(darkMat, V3(0, 1.62, TIP_Z - 0.1), V3(0, 1.62, TIP_Z + 0.42), 0.11, 10);
-  box(glassMat, 0.7, 0.16, 0.04, 0, 2.28, TIP_Z + 0.02);
-
-  /* ---- the cockpit: a raised faceted block where the nose meets the body ---- */
-  const cockHalf = (W, top, base) => [[0, top + 0.05], [0.55 * W, top], [W, top - 0.5], [W, base], [0, base]];
-  const COCK = [
-    { z: 0.9, W: 3.3, top: 5.75, base: 4.6 },
-    { z: 3.8, W: 3.0, top: 5.75, base: 4.6 },
-    { z: 7.4, W: 1.3, top: 4.35, base: 3.8 }
-  ];
-  const cockAt = z => {
-    let i = z <= COCK[1].z ? 0 : 1;
-    const a = COCK[i], b = COCK[i + 1];
-    const t = Math.max(0, Math.min(1, (z - a.z) / (b.z - a.z)));
-    const L = k => a[k] + (b[k] - a[k]) * t;
-    return ringFromHalf(cockHalf(L('W'), L('top'), L('base')), z);
+  /*
+   * Everything bolted to the skin, and the engines: `src/shared/avalon-shape.js` has the list, which the landing page's ship is built from too.
+   */
+  const MAT = {
+    hull: hullMat, plate: plateMat, engine: engineMat, dark: darkMat, steel: steelMat, glass: glassMat, tarp: tarpMat, can: canMat, hazard: hazardMat,
+    port: portGlowMat, nozzle: nozzleGlowMat, red: redLamp, green: greenLamp, amber: amberLamp
   };
-  tri(hullMat, loftTris(COCK.map(c => cockAt(c.z))));
-  // Cockpit ring: 0 top, 1-3 port, 4 keel, 5 base, 6 chine, 7 top shoulder (starboard).
-  // Slit ports down the chamfers, and a pair raked forward as a windscreen.
-  for (const [za, zb] of [[1.3, 1.95], [2.1, 2.75], [2.9, 3.5]]) {
-    triBoth(darkMat, plateTris(cockAt, 6, 0.26, 0.78, za - 0.05, zb + 0.05, 0.02, 0.0));
-    triBoth(glassMat, plateTris(cockAt, 6, 0.32, 0.72, za, zb, 0.035, 0.0));
-  }
-  triBoth(darkMat, plateTris(cockAt, 6, 0.36, 0.84, 3.95, 5.05, 0.02, 0.0));
-  triBoth(glassMat, plateTris(cockAt, 6, 0.42, 0.78, 4.0, 5.0, 0.035, 0.0));
-  triBoth(darkMat, plateTris(cockAt, 7, 0.08, 0.92, 3.95, 4.65, 0.02, 0.0));
-  triBoth(glassMat, plateTris(cockAt, 7, 0.12, 0.88, 4.0, 4.6, 0.035, 0.0));
-  // Armour over the cockpit sides, and a sensor blister on its roof.
-  triBoth(plateMat, plateTris(cockAt, 5, 0.1, 0.9, 1.1, 3.4, 0.06, 0.05));
-  triBoth(plateMat, plateTris(cockAt, 7, 0.15, 0.9, 1.2, 3.3, 0.05, 0.05));
-  box(darkMat, 0.7, 0.24, 1.1, 0, 5.9, 2.0);
-  cylBetween(darkMat, V3(0.2, 6.0, 1.8), V3(0.2, 6.65, 1.8), 0.03, 6);
-  cylBetween(darkMat, V3(-0.25, 6.0, 2.3), V3(-0.25, 6.4, 2.3), 0.025, 6);
-
-  /* ---- the dorsal spine and the turret hump aft ---- */
-  const prismZ = (profile, z0, z1) => loftTris([profile.map(([x, y]) => V3(x, y, z0)), profile.map(([x, y]) => V3(x, y, z1))]);
-  tri(hullMat, prismZ([[-1.0, ROOF_Y - 0.05], [1.0, ROOF_Y - 0.05], [0.72, ROOF_Y + 0.42], [-0.72, ROOF_Y + 0.42]], STERN_Z + 0.4, -4.8));
-  // Rib plates across the spine.
-  for (let z = -5.2; z > STERN_Z + 0.6; z -= 1.1) box(darkMat, 1.7, 0.36, 0.1, 0, ROOF_Y + 0.25, z);
-  const humpHalf = (W, top, base) => [[0, top], [0.6 * W, top], [W, top - 0.4], [W, base], [0, base]];
-  const HUMP = [
-    { z: -11.2, W: 1.8, top: 5.6 }, { z: -10.4, W: 2.3, top: 5.95 },
-    { z: -7.1, W: 2.3, top: 5.95 }, { z: -6.2, W: 1.7, top: 5.55 }
-  ];
-  tri(hullMat, loftTris(HUMP.map(h => ringFromHalf(humpHalf(h.W, h.top, ROOF_Y - 0.1), h.z))));
-  triBoth(plateMat, plateTris(z => ringFromHalf(humpHalf(2.3, 5.95, ROOF_Y - 0.1), z), 6, 0.1, 0.9, -10.2, -7.3, 0.05, 0.05));
-  // A squat turret on the hump: an eight-sided ring, a gun housing, twin barrels.
-  {
-    const tz = -8.6, ty = 5.95;
-    const ring = add(new THREE.CylinderGeometry(0.95, 1.05, 0.42, 8), darkMat);
-    ring.position.set(0, ty + 0.2, tz);
-    ring.rotation.y = Math.PI / 8;
-    box(hullMat, 1.1, 0.45, 1.3, 0, ty + 0.62, tz + 0.1);
-    box(darkMat, 0.5, 0.3, 0.35, 0, ty + 0.62, tz + 0.85);
-    for (const s of [-1, 1]) cylBetween(darkMat, V3(s * 0.16, ty + 0.62, tz + 0.9), V3(s * 0.16, ty + 0.62, tz + 2.5), 0.055, 8);
-    // The mast and its obstruction lamp; a whip beside it.
-    cylBetween(darkMat, V3(0.95, ty, -10.0), V3(0.95, ty + 2.3, -10.0), 0.05, 6, 0.03);
-    const lamp = add(new THREE.SphereGeometry(0.08, 8, 6), redLamp, { cast: false });
-    lamp.position.set(0.95, ty + 2.36, -10.0);
-    cylBetween(darkMat, V3(-1.0, ty - 0.1, -10.5), V3(-1.0, ty + 1.5, -10.5), 0.02, 5, 0.012);
-    box(darkMat, 0.5, 0.08, 0.5, -1.2, ty + 0.05, -7.6);
-  }
-
-  /* ---- deck cargo: two tarped crates with X-straps, a rack of canisters ---- */
-  for (const cz of [-1.15, -3.45]) {
-    const cx = 1.4, w = 2.0, h = 1.1, d = 2.05, y0 = ROOF_Y;
-    box(tarpMat, w, h, d, cx, y0 + h / 2, cz);
-    box(tarpMat, w + 0.12, 0.22, d + 0.12, cx, y0 + 0.11, cz);
-    // Folds where the tarp is pulled tight over the top edges.
-    box(tarpMat, w + 0.05, 0.08, 0.14, cx, y0 + h, cz - d / 2 + 0.06, 0.6, 0, 0);
-    box(tarpMat, w + 0.05, 0.08, 0.14, cx, y0 + h, cz + d / 2 - 0.06, -0.6, 0, 0);
-    const a = Math.atan2(h, d);
-    for (const sx of [1, -1]) {
-      // X across the long faces...
-      for (const r of [a, -a]) box(darkMat, 0.03, 0.1, Math.hypot(h, d) - 0.1, cx + sx * (w / 2 + 0.012), y0 + h / 2, cz, r, 0, 0);
-    }
-    // ...and over the top.
-    const b = Math.atan2(w, d);
-    for (const r of [b, -b]) box(darkMat, 0.1, 0.03, Math.hypot(w, d) - 0.15, cx, y0 + h + 0.012, cz, 0, r, 0);
-    // Tie-downs at the corners.
-    for (const [ox, oz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) box(darkMat, 0.16, 0.12, 0.16, cx + ox * (w / 2 + 0.1), y0 + 0.06, cz + oz * (d / 2 + 0.1));
-  }
-  for (const [x, z] of [[0.6, 0.38], [1.25, 0.38], [1.9, 0.38]]) {
-    const c = add(new THREE.CylinderGeometry(0.27, 0.27, 0.86, 12), canMat);
-    c.position.set(x, ROOF_Y + 0.43, z);
-    const cap = add(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 8), darkMat);
-    cap.position.set(x, ROOF_Y + 0.9, z);
-  }
-  box(darkMat, 2.1, 0.06, 0.08, 1.25, ROOF_Y + 0.62, 0.7);
-  box(darkMat, 2.1, 0.06, 0.08, 1.25, ROOF_Y + 0.62, 0.06);
-  const lying = add(new THREE.CylinderGeometry(0.24, 0.24, 1.0, 12), canMat);
-  lying.position.set(-0.9, ROOF_Y + 0.24, 0.35);
-  lying.rotation.z = Math.PI / 2;
-
-  /* ---- the roof: hatches, vents, a radiator bank ---- */
-  box(darkMat, 1.2, 0.12, 1.2, -2.8, ROOF_Y + 0.06, -2.0);
-  box(darkMat, 1.0, 0.1, 1.0, -2.8, ROOF_Y + 0.17, -2.0);
-  box(darkMat, 1.4, 0.18, 2.2, -3.4, ROOF_Y + 0.09, -5.6);
-  for (let i = 0; i < 7; i++) box(darkMat, 1.8, 0.3, 0.06, 3.4, ROOF_Y + 0.15, -5.2 - i * 0.3);
-  box(hullMat, 2.1, 0.08, 2.2, 3.4, ROOF_Y + 0.02, -6.1);
-  box(plateMat, 2.6, 0.06, 3.0, -3.3, ROOF_Y + 0.02, 1.6);
-
-  /* ---- the flanks: strakes, panels, vents, pipes ---- */
-  const hatchClear = z => z > H.z - 1.05 && z < H.z + 1.05;
-  const portClear = (z, y0, y1) => HULL_WINDOWS.some(w => {
-    const hw = (w.r ? w.r : w.w / 2) + 0.3, hh = (w.r ? w.r : w.h / 2) + 0.25;
-    return Math.abs(z - w.z) < hw + 0.7 && y1 > w.y - hh && y0 < w.y + hh;
-  });
-  const FLANK_Z0 = NAC.front + 0.25, FLANK_Z1 = 2.95;
-  for (const s of [1, -1]) {
-    const x = s * OUT_X;
-    // Rub strakes, broken round the hatch on the starboard side.
-    const runs = s > 0 ? [[FLANK_Z0, H.z - 0.95], [H.z + 0.95, FLANK_Z1]] : [[FLANK_Z0, FLANK_Z1]];
-    for (const [z0, z1] of runs) {
-      for (const y of [0.1, 3.95]) box(darkMat, 0.16, 0.14, z1 - z0, x + s * 0.07, y, (z0 + z1) / 2);
-    }
-    // Panels: two courses of plate, some missing, some vents.
-    const cols = 8, cw = (FLANK_Z1 - FLANK_Z0) / cols;
-    for (let c = 0; c < cols; c++) {
-      const z0 = FLANK_Z0 + c * cw + 0.06, z1 = z0 + cw - 0.12, zc = (z0 + z1) / 2;
-      for (const [y0, y1] of [[0.34, 1.92], [2.04, 3.8]]) {
-        if (s > 0 && (hatchClear(z0) || hatchClear(z1) || (z0 < H.z && z1 > H.z))) continue;
-        if (s < 0 && portClear(zc, y0, y1)) continue;
-        const roll = rnd();
-        if (roll < 0.14) continue;                     // a plate long gone
-        if (roll < 0.3) {
-          // A louvred vent: a dark recess with slats across it.
-          const vh = Math.min(0.9, y1 - y0 - 0.3), vw = Math.min(1.1, z1 - z0 - 0.2), vy = (y0 + y1) / 2;
-          box(darkMat, 0.08, vh + 0.12, vw + 0.12, x + s * 0.04, vy, zc);
-          for (let k = 0; k < 5; k++) box(hullMat, 0.1, 0.05, vw, x + s * 0.09, vy - vh / 2 + 0.1 + k * (vh - 0.2) / 4, zc, 0, 0, s * 0.5);
-          continue;
+  // Named for what reads the ship without drawing it (tools/lib/avalon-pixels.mjs).
+  for (const [name, m] of Object.entries(MAT)) m.name ||= `avalon-${name}`;
+  const LIT = new Set(['port', 'nozzle', 'red', 'green', 'amber']);
+  const FACE = { '+x': [0, Math.PI / 2], '-x': [0, -Math.PI / 2], '-y': [Math.PI / 2, 0], '+z': [0, 0], '-z': [0, Math.PI] };
+  const SEG = 32;
+  /** Something flat, looking the way `face` says. */
+  const flat = (mat, geo, x, y, z, face) => {
+    const m = add(geo, MAT[mat], { cast: false });
+    m.position.set(x, y, z);
+    m.rotation.set(...FACE[face], 0);
+  };
+  avalonParts({
+    tris: (mat, t) => tri(MAT[mat], t),
+    loft: (mat, r) => tri(MAT[mat], loftTris(r)),
+    box: (mat, ...at) => box(MAT[mat], ...at),
+    rod: (mat, ...at) => cylBetween(MAT[mat], ...at),
+    drum: (mat, r0, r1, h, seg, x, y, z, { ry = 0, rz = 0 } = {}) => {
+      const m = add(new THREE.CylinderGeometry(r0, r1, h, seg), MAT[mat]);
+      m.position.set(x, y, z);
+      m.rotation.set(0, ry, rz);
+    },
+    ball: (mat, r, x, y, z) => add(new THREE.SphereGeometry(r, 8, 6), MAT[mat], { cast: !LIT.has(mat) }).position.set(x, y, z),
+    disc: (mat, r, seg, x, y, z, face) => flat(mat, new THREE.CircleGeometry(r, seg), x, y, z, face),
+    pane: (mat, w, h, x, y, z, face) => flat(mat, new THREE.PlaneGeometry(w, h), x, y, z, face),
+    hoop: (mat, r, thick, x, y, z, side) => {
+      const m = add(new THREE.TorusGeometry(r, thick, 6, 18), MAT[mat]);
+      m.position.set(x, y, z);
+      m.rotation.y = side * Math.PI / 2;
+    },
+    lathe: (mat, profile, cx, cy, wrap) => {
+      const g = new THREE.LatheGeometry(profile.map(([r, a]) => new THREE.Vector2(r, a)), SEG, Math.PI, Math.PI * 2);
+      const tile = wrap && MAT[mat].userData.tile;
+      if (tile) {
+        // UVs in metres: u along the axis, v round the circumference, so rust
+        // streaks run down the sides of the cowling the way the rain ran.
+        const uv = g.attributes.uv, n = profile.length;
+        for (let i = 0; i <= SEG; i++) {
+          for (let j = 0; j < n; j++) uv.setXY(i * n + j, profile[j][1] / tile, (i / SEG) * Math.PI * 2 * NAC.r / tile);
         }
-        box(roll < 0.62 ? plateMat : hullMat, 0.06, y1 - y0, z1 - z0, x + s * 0.03, (y0 + y1) / 2, zc);
       }
+      g.rotateX(-Math.PI / 2);
+      g.translate(cx, cy, NAC.front);
+      add(g, MAT[mat], tile ? { keepUV: true } : {});
     }
-    // A pipe run under the upper strake, on brackets.
-    const pr = s > 0 ? [[FLANK_Z0 + 0.3, 2.4]] : [[FLANK_Z0 + 0.3, -7.2], [-5.6, 2.4]];
-    for (const [z0, z1] of pr) {
-      cylBetween(darkMat, V3(x + s * 0.2, 3.55, z0), V3(x + s * 0.2, 3.55, z1), 0.07, 8);
-      for (let z = z0 + 0.4; z < z1; z += 1.5) box(darkMat, 0.24, 0.1, 0.1, x + s * 0.12, 3.55, z);
-    }
-    // Service boxes low on the flank, forward.
-    box(darkMat, 0.3, 0.6, 1.0, x + s * 0.15, 0.95, 1.9);
-    box(darkMat, 0.22, 0.34, 0.6, x + s * 0.11, 1.5, 0.9);
-    cylBetween(darkMat, V3(x + s * 0.12, 0.65, 1.4), V3(x + s * 0.12, 0.65, -1.0), 0.045, 6);
-  }
+  });
 
-  /* ---- the belly: keel, housings ---- */
-  box(darkMat, 2.6, 0.2, 13.6, 0, BELLY_Y - 0.1, -4.4);
-  for (const [x, z] of [[-2.8, -9.0], [2.8, -9.0], [-2.6, 2.4], [2.6, 2.4], [0, -11.4]]) box(darkMat, 1.1, 0.22, 1.1, x, BELLY_Y - 0.11, z);
-  for (const s of [-1, 1]) {
-    const l = add(new THREE.CircleGeometry(0.12, 8), amberLamp, { cast: false });
-    l.position.set(s * 2.6, BELLY_Y - 0.225, 2.4);
-    l.rotation.x = Math.PI / 2;
-  }
-
-  /* ---- the stern plate, between the engines ---- */
-  {
-    const z = STERN_Z;
-    box(darkMat, 3.6, 1.6, 0.14, 0, 2.1, z - 0.07);
-    for (let k = 0; k < 7; k++) box(hullMat, 3.4, 0.08, 0.16, 0, 1.45 + k * 0.21, z - 0.16, 0.5, 0, 0);
-    box(darkMat, 1.3, 1.0, 0.18, -2.6, 0.2, z - 0.09);
-    box(darkMat, 1.3, 1.0, 0.18, 2.6, 0.2, z - 0.09);
-    box(plateMat, 2.2, 0.9, 0.08, 0, 0.1, z - 0.04);
-    box(plateMat, 4.4, 0.7, 0.08, 0, 3.8, z - 0.04);
-    for (const s of [-1, 1]) {
-      const l = add(new THREE.SphereGeometry(0.07, 8, 6), amberLamp, { cast: false });
-      l.position.set(s * 4.9, 4.6, z - 0.05);
-    }
-  }
-
-  /* ---- ports: the portholes on the port side ---- */
-  for (const w of HULL_WINDOWS) {
-    const x = w.side * (OUT_X + 0.012);
-    const geo = w.r ? new THREE.CircleGeometry(w.r, 18) : new THREE.PlaneGeometry(w.w, w.h);
-    const m = add(geo, portGlowMat, { cast: false });
-    m.position.set(x, w.y, w.z);
-    m.rotation.y = w.side * Math.PI / 2;
-    if (w.r) {
-      const rim = add(new THREE.TorusGeometry(w.r + 0.06, 0.06, 6, 18), darkMat);
-      rim.position.set(w.side * (OUT_X + 0.03), w.y, w.z);
-      rim.rotation.y = m.rotation.y;
-    } else {
-      // A slot: a frame of four bars round it.
-      const fx = w.side * (OUT_X + 0.04);
-      for (const s of [-1, 1]) {
-        box(darkMat, 0.08, 0.09, w.w + 0.18, fx, w.y + s * (w.h / 2 + 0.045), w.z);
-        box(darkMat, 0.08, w.h, 0.09, fx, w.y, w.z + s * (w.w / 2 + 0.045));
-      }
-    }
-  }
-
-  /* ---- navigation lamps: red to port, green to starboard ---- */
-  {
-    const p = paramsAt(5.0);
-    for (const [s, mat] of [[-1, redLamp], [1, greenLamp]]) {
-      const l = add(new THREE.SphereGeometry(0.1, 8, 6), mat, { cast: false });
-      l.position.set(s * (p.W + 0.02), p.yCU + 0.02, 5.0);
-    }
-  }
-
-  /* ---- the airlock hatch, from outside ---- */
+  /* ---- the lock seen through the open hatch ---- */
   {
     const glow = add(new THREE.PlaneGeometry(H.w, H.h), hatchGlowMat, { cast: false });
     glow.position.set(REVEAL_X, H.y, H.z);
     glow.rotation.y = Math.PI / 2;
-    // A surround proud of the plate, a sill plate for the stair to land on.
-    const fx = OUT_X + 0.11;
-    for (const s of [-1, 1]) box(darkMat, 0.22, H.h + 0.42, 0.18, fx, H.y + 0.05, H.z + s * (H.w / 2 + 0.09));
-    box(darkMat, 0.22, 0.2, H.w + 0.36, fx, hy1 + 0.1, H.z);
-    box(darkMat, 0.3, 0.08, H.w + 0.36, OUT_X + 0.15, hy0 - 0.04, H.z);
-    box(hazardMat, 0.02, 0.1, H.w + 0.3, OUT_X + 0.225, hy1 + 0.1, H.z);
-    // A hood over it, and the work lamp under the hood.
-    box(hullMat, 0.5, 0.07, H.w + 0.9, OUT_X + 0.25, hy1 + 0.42, H.z, 0, 0, -0.12);
-    box(darkMat, 0.14, 0.1, 0.4, OUT_X + 0.34, hy1 + 0.32, H.z);
-    const lens = add(new THREE.PlaneGeometry(0.34, 0.1), amberLamp, { cast: false });
-    lens.position.set(OUT_X + 0.34, hy1 + 0.268, H.z);
-    lens.rotation.x = Math.PI / 2;
-    // The cycle panel beside the hatch.
-    box(darkMat, 0.1, 0.45, 0.32, OUT_X + 0.05, 1.35, H.z + H.w / 2 + 0.55);
-    const key = add(new THREE.PlaneGeometry(0.06, 0.06), amberLamp, { cast: false });
-    key.position.set(OUT_X + 0.102, 1.48, H.z + H.w / 2 + 0.55);
-    key.rotation.y = Math.PI / 2;
   }
   const hatchLamp = {
     local: new THREE.Vector3(OUT_X + 0.7, H.y + H.h / 2 + 0.3, H.z),
     color: 0xffc27a, intensity: 1.6, distance: 9, decay: 1.6
   };
-
-  /* ============================================================== ENGINES */
-
-  /*
-   * A nacelle is lathed from one profile: in at the throat, round the lip,
-   * aft along a banded cowling, and in over the rear face. `a` is metres aft
-   * of the lip. The nozzle bell and the intake are lathed the same way in the
-   * dark, burnt plate.
-   */
-  const COWL = [
-    [1.02, 0.55], [1.05, 0.2], [1.12, 0.04], [1.24, 0.0], [1.34, 0.05], [1.40, 0.2],
-    [1.40, 0.95], [1.47, 1.0], [1.47, 1.35], [1.40, 1.4],
-    [1.40, 2.75], [1.46, 2.8], [1.46, 3.05], [1.40, 3.1],
-    [1.40, 4.4], [1.47, 4.45], [1.47, 4.8], [1.40, 4.85],
-    [1.40, 5.5], [1.30, 5.95], [1.12, 6.35], [0.96, 6.45], [0.86, 6.4]
-  ];
-  const BELL = [
-    [0.80, 6.2], [0.84, 6.6], [0.93, 7.3], [1.04, 8.05], [1.08, NAC.len - 0.02],
-    [1.01, NAC.len], [0.95, 8.2], [0.78, 7.3], [0.6, 6.7], [0.42, 6.5]
-  ];
-  const INTAKE = [[1.0, 0.95], [1.02, 0.5]];
-  const HUB = [[0.001, 0.42], [0.3, 0.72], [0.34, 0.95]];
-  const SEG = 32;
-  const lathe = (profile, cx, cy, { cylUV = 0 } = {}) => {
-    const g = new THREE.LatheGeometry(profile.map(([r, a]) => new THREE.Vector2(r, a)), SEG, Math.PI, Math.PI * 2);
-    if (cylUV) {
-      // UVs in metres: u along the axis, v round the circumference, so rust
-      // streaks run down the sides of the cowling the way the rain ran.
-      const uv = g.attributes.uv, n = profile.length;
-      for (let i = 0; i <= SEG; i++) {
-        for (let j = 0; j < n; j++) {
-          uv.setXY(i * n + j, profile[j][1] / cylUV, (i / SEG) * Math.PI * 2 * NAC.r / cylUV);
-        }
-      }
-    }
-    g.rotateX(-Math.PI / 2);
-    g.translate(cx, cy, NAC.front);
-    return g;
-  };
-  for (const s of [-1, 1]) {
-    const cx = s * NAC.x;
-    for (const cy of NAC.ys) {
-      add(lathe(COWL, cx, cy, { cylUV: engineMat.userData.tile }), engineMat, { keepUV: true });
-      add(lathe(BELL, cx, cy), darkMat);
-      add(lathe(INTAKE, cx, cy), darkMat);
-      add(lathe(HUB, cx, cy), darkMat);
-      const fan = add(new THREE.CircleGeometry(1.01, SEG), darkMat, { cast: false });
-      fan.position.set(cx, cy, NAC.front - 0.95);
-      // Stator vanes across the throat.
-      for (let k = 0; k < 3; k++) box(darkMat, 0.05, 2.0, 0.07, cx, cy, NAC.front - 0.8, 0, 0, k * Math.PI / 3);
-      const glow = add(new THREE.CircleGeometry(0.44, 20), nozzleGlowMat, { cast: false });
-      glow.position.set(cx, cy, NAC.front - 6.52);
-      glow.rotation.y = Math.PI;
-      // Actuators round the nozzle's neck.
-      for (let k = 0; k < 4; k++) {
-        const ang = Math.PI / 4 + k * Math.PI / 2;
-        const ux = Math.cos(ang), uy = Math.sin(ang);
-        cylBetween(steelMat, V3(cx + ux * 1.12, cy + uy * 1.12, NAC.front - 5.9), V3(cx + ux * 0.98, cy + uy * 0.98, NAC.front - 7.2), 0.05, 6);
-      }
-      // An access plate on the outboard side of the cowling.
-      box(engineMat, 0.2, 1.1, 2.8, cx + s * (NAC.r - 0.02), cy, NAC.front - 2.1 - (cy > 1 ? 0.3 : 1.6));
-    }
-    // The saddle between the two nacelles and the hull.
-    box(hullMat, 1.6, 0.5, 5.4, s * (OUT_X + 0.8), (NAC.ys[0] + NAC.ys[1]) / 2, NAC.front - 3.0);
-    box(darkMat, 0.3, 4.6, 3.4, s * (OUT_X + 0.05), 1.85, NAC.front - 2.2);
-  }
 
   /* ---- bake ---- */
   for (const [mat, tris] of T) add(triGeo(tris), mat);

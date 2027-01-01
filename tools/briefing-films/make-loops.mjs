@@ -14,7 +14,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setPriority } from 'node:os';
-import { LOOPS, LOOP_FPS as FPS, LOOP_DIR, LOOP_STAMPS, loopStamp, loopStale, readLoopStamps } from './stamp.mjs';
+import { LOOPS, LOOP_FPS as FPS, LOOP_DIR, LOOP_STAMPS, loopStamp, loopStale, readLoopStamps, craftShape, dropOldFrames } from './stamp.mjs';
 
 try { setPriority(10); } catch (e) { /* not permitted */ }
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -41,12 +41,19 @@ const run = (cmd, a, onLine) => new Promise((res, rej) => {
   c.on('close', (code, signal) => (code !== 0 ? rej(new Error(`${path.basename(cmd)} stopped with ${signal || `code ${code}`}\n${tail}`)) : res()));
 });
 
-// The Avalon is the game's own model. It is exported once, by make.mjs's exporter.
-const craft = path.join(WORK, 'glb', 'craft.glb');
-if (todo.includes('learn') && !fs.existsSync(craft)) {
+// The Avalon is the game's own model, exported again whenever its code has changed.
+const craft = path.join(WORK, 'glb', 'craft.glb'), mark = path.join(WORK, 'glb', 'craft.shape');
+if (todo.includes('learn') && !(fs.existsSync(craft) && fs.existsSync(mark) && fs.readFileSync(mark, 'utf8').trim() === craftShape())) {
   fs.mkdirSync(path.dirname(craft), { recursive: true });
-  const r = spawnSync(process.execPath, [path.join(here, 'export-worlds.mjs'), path.dirname(craft), 'craft'], { cwd: root, stdio: 'inherit' });
-  if (r.status) fail('the ship could not be exported: start a dev server on :3013 (npx vite --port 3013) and run this again');
+  const up = () => fetch(process.env.BASE || 'http://localhost:3013/').then(r => r.ok, () => false);
+  let server = null;
+  if (!(await up())) {
+    server = spawn('npx', ['vite', '--port', '3013', '--strictPort'], { cwd: root, stdio: 'ignore', detached: true });
+    for (let i = 0; i < 60 && !(await up()); i++) await new Promise(r => setTimeout(r, 500));
+  }
+  try { await run(process.execPath, [path.join(here, 'export-worlds.mjs'), path.dirname(craft), 'craft'], l => console.log(`  ${l}`)); }
+  finally { if (server) try { process.kill(-server.pid); } catch (e) { /* already gone */ } }
+  fs.writeFileSync(mark, craftShape());
 }
 
 if (opt('--scale') && !(+opt('--scale') > 0 && +opt('--scale') <= 1)) fail('--scale is a fraction of full size, such as 0.5');
@@ -59,6 +66,7 @@ for (const id of todo) {
   const out = path.join(WORK, stills ? 'stills' : 'frames', `loop-${id}`);
   const a = ['-b', '--factory-startup', '-P', path.join(here, 'render-loop.py'), '--', '--id', id, '--glb', path.join(WORK, 'glb'), '--out', out];
   for (const f of valued) if (opt(f)) a.push(f, opt(f));
+  if (!stills) { const gone = dropOldFrames(out, stamp); if (gone) console.log(`  ${gone} frames from before the last change thrown away`); }
   const total = Math.round(loop.dur * FPS);
   const join = Math.round(loop.join * FPS);
   let n = 0;

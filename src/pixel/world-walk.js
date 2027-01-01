@@ -5,13 +5,14 @@
  * world's own JSON, the same file the 3D world is built from. Benches are worked by walking up to them, as
  * in 3D ("Work at Bench 3 - ..."); a lamp stands over the next one, a tick over each finished one and a lock
  * over each that is still sealed, and an amber chevron at the screen's edge points to the next one while it
- * is out of view. The Avalon stands on the landing pad: walk up to it to go back aboard.
+ * is out of view. The Avalon stands where it lands in 3D: walk to the foot of its stair, or tap it, to go back aboard.
  */
 import { mountPixelGame } from './game.js';
 import { placeForWorld } from './places.js';
 import { PixelCrew } from './crew.js';
 import { PixelDamage, PixelIntro } from './intro-scene.js';
-import { marker, shipSprite } from './sprites.js';
+import { marker } from './sprites.js';
+import { shipOn, standShip, shipStanding } from './avalon.js';
 import { placeLabels } from './font.js';
 import { world3dFor, thornmereGates } from '../learn/worlds3d.js';
 import { isQuestComplete } from '../learn/progress.js';
@@ -28,13 +29,7 @@ export function hasPixelWorld(worldId) {
 
 const LAST_SITE = 'avalon_learn_last_site';
 
-/** Where the Avalon stands on a world: its landing pad. */
-function padOf(data) {
-  const lm = (data.landmarks || []).find(l => l.asset === 'landing-pad');
-  if (lm) return [lm.pos[0], lm.pos[2]];
-  if (data.pad?.pos) return [data.pad.pos[0], data.pad.pos[2]];
-  return null;
-}
+const toBridge = () => { window.location.hash = '#/bridge'; };
 
 const xz = p => [p[0], p[p.length - 1]];
 
@@ -51,6 +46,10 @@ async function mountWhenLoaded(host, key, build) {
   if (!host.isConnected) return null;
   return build(place);
 }
+
+/** Going back aboard: from the foot of the stair, or by tapping any of the ship. */
+const boarding = ship => ({ x: ship.foot[0], z: ship.foot[1], reach: 3.5, covers: ship.covers, label: 'Board the Avalon', act: toBridge });
+const shipLabel = ship => ({ x: ship.x, z: ship.box.minZ, text: 'Avalon', lift: 4 });
 
 /** What a bench is called on the map: 'Bench 7 - Photoelectron Spectroscopy' -> 'Bench 7' (the prompt gives the rest). */
 export function shortName(label) {
@@ -83,11 +82,13 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     let spawn = xz(data.spawn?.pos || data.spawn || place.spawn);
     let face = 'up';
     const back = fromSite && benches.find(b => b.site?.id === fromSite);
-    const pad = padOf(data);
+    const ship = shipOn(key);
     const country = key === 'thornmere' ? thornmereMap(place, thornmereGates()) : null;
     if (country) spawn = country.arrival;
+    standShip(place, ship);
+    if (!place.walkable(...spawn)) spawn = ship.foot;   // arriving where the ship now stands is arriving down its stair
     if (back) { spawn = back.at; face = 'up'; }
-    const damage = new PixelDamage(key, place, [xz(data.spawn?.pos || data.spawn || place.spawn), ...benches.map(b => b.at), ...(pad ? [pad] : [])]);
+    const damage = new PixelDamage(key, place, [xz(data.spawn?.pos || data.spawn || place.spawn), ...benches.map(b => b.at), ship.foot]);
     const crew = new PixelCrew(place, key, data, [...damage.items.values()].filter(e => e.solid).map(e => ({ x: e.x, z: e.z, radius: e.r })));
     crew.syncCarry();
     let game = null;
@@ -118,12 +119,12 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
       x: b.at[0], z: b.at[1], hitX: b.plate[0], hitZ: b.plate[1], reach: 2.6,
       label: `Work at ${b.label}`, act: () => open(b)
     }));
-    const padTarget = pad ? [{ x: pad[0], z: pad[1], reach: 7, label: 'Board the Avalon', act: () => { window.location.hash = '#/bridge'; } }] : [];
+    const aboard = boarding(ship);
 
-    // Bench names over the benches (the prompt gives the full name), and the ship's on the pad; 4 px a metre.
+    // Bench names over the benches (the prompt gives the full name), and the ship's above it; 4 px a metre.
     const names = placeLabels([
       ...benches.map(b => ({ x: b.plate[0], z: b.plate[1], text: shortName(b.label), lift: 22, b })),
-      ...(pad ? [{ x: pad[0], z: pad[1] + 5, text: 'Avalon', lift: 46 }] : []),
+      shipLabel(ship),
       ...(country ? country.names : [])
     ], 4);
 
@@ -131,12 +132,11 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
       place, cellPx: 2, spawn, face, speed: 6.75, runSpeed: 11.25,
       ariaLabel: `${world.world}. Arrow keys or WASD walk, E works at the bench in front of you.`,
       ride: country?.ride,
-      targets: () => [...benchTargets, ...padTarget, ...crew.targets(), ...(country ? country.targets() : [])],
+      targets: () => [...benchTargets, aboard, ...crew.targets(), ...(country ? country.targets() : [])],
       sprites: t => {
         const out = [...damage.sprites(), ...crew.sprites(), ...intro.sprites()];
         if (country) out.push(...country.sprites());
-        // Parked on the pad: 36 × 42 pixels is about 9 × 10 m at 4 pixels a metre, inside a 10 m pad.
-        if (pad) out.push({ x: pad[0], z: pad[1] + 5, img: shipSprite(2) });
+        out.push(shipStanding(ship));
         if (intro.view()) return out;
         const next = nextBench(world);
         for (const b of benches) {
@@ -192,6 +192,8 @@ export function mountErebusWalk(host, { cleared, nextIdx, deploy }) {
   const sites = erebusData.sites || [];
   const lander = (erebusData.landmarks || []).find(l => l.asset === 'lander');
   return mountWhenLoaded(host, 'erebus', place => {
+    const ship = shipOn('erebus');
+    standShip(place, ship);
     const spawn = lastPylon != null && sites[lastPylon] ? xz(sites[lastPylon].approachPos || sites[lastPylon].pos) : xz(erebusData.spawn.pos);
     const targets = sites.map((s, i) => {
       const at = xz(s.approachPos || s.pos), plate = xz(s.pos);
@@ -209,13 +211,16 @@ export function mountErebusWalk(host, { cleared, nextIdx, deploy }) {
         }
       };
     });
+    targets.push(boarding(ship));
+    // The survey lander by the first pylon goes back up to the ship, as in 3D.
     if (lander) {
       const p = xz(lander.pos);
-      targets.push({ x: p[0], z: p[1], reach: 8, label: 'Board the Avalon', act: () => { window.location.hash = '#/bridge'; } });
+      targets.push({ x: p[0], z: p[1], reach: 8, label: 'Board the survey lander', act: toBridge });
     }
     const names = placeLabels([
       ...sites.map((s, i) => ({ x: s.pos[0], z: s.pos[2], text: String(i + 1), lift: 24, i })),
-      ...(lander ? [{ x: lander.pos[0], z: lander.pos[2], text: 'Avalon', lift: 30 }] : [])
+      shipLabel(ship),
+      ...(lander ? [{ x: lander.pos[0], z: lander.pos[2], text: 'Survey lander', lift: 30 }] : [])
     ], 4);
     return mountPixelGame(host, {
       place, cellPx: 2, spawn, face: 'up', speed: 6.75, runSpeed: 11.25,
@@ -223,7 +228,7 @@ export function mountErebusWalk(host, { cleared, nextIdx, deploy }) {
       targets: () => targets,
       sprites: t => {
         const lit = cleared();
-        const out = [];
+        const out = [shipStanding(ship)];
         sites.forEach((s, i) => {
           const p = xz(s.pos);
           let img = null;

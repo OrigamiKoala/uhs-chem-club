@@ -5,18 +5,19 @@
  * small working craft built the way one is: a lofted hull of chamfered frames,
  * a glazed flight deck in the chin, two engine pods on pylons with intake lips
  * and nozzle bells burnt bronze by use, radiator fins along the spine, a sensor
- * mast, four articulated legs that each reach down to the ground under THEM
- * (the basin is not level here, so no two are the same length), and a bow ramp
- * lowered onto the sand toward where the player arrives.
+ * mast, and four articulated legs that each reach down to the ground under THEM
+ * (the basin is not level here, so no two are the same length).
+ *
+ * THE AVALON'S OWN SMALL CRAFT, and the only other ship there is: it is what comes
+ * down in most of the briefing films (`tools/briefing-films/`). The ship itself is
+ * `ship-exterior.js`.
  *
  * Everything stays inside a 4.3 m radius of the craft's centre, because the
  * first and last pylons' guy stakes stand five metres off it.
  */
 
 import * as THREE from 'three';
-import {
-  treadPlate, buildMaterial, texSize, boltLine, cableRun, hazardStripe, mergeStatic
-} from '../materials/pbr-kit.js';
+import { boltLine, cableRun, mergeStatic } from '../materials/pbr-kit.js';
 import { hullMaterial } from './surfaces.js';
 
 /**
@@ -124,7 +125,6 @@ export function buildLander({ groundAt = () => 0 } = {}) {
   const pistonMat = new THREE.MeshStandardMaterial({ color: 0xb8b2a8, roughness: 0.22, metalness: 1.0 });
   const rubberMat = new THREE.MeshStandardMaterial({ color: 0x191613, roughness: 0.95, metalness: 0.0 });
   const glassMat = new THREE.MeshStandardMaterial({ color: 0x14100d, roughness: 0.06, metalness: 0.35, envMapIntensity: 1.4 });
-  const treadMat = buildMaterial(treadPlate({ base: '#6a6254', seed: 12, weather: 0.8, size: texSize(256) }), { repeat: 1, roughness: 1.0 });
 
   /* ---- hull: frames from the tail (−z) to the nose (+z) ---- */
   const H0 = 1.55;                       // belly height above the pads' plane
@@ -283,41 +283,6 @@ export function buildLander({ groundAt = () => 0 } = {}) {
     group.add(ball);
   }
 
-  /* ---- bow ramp, lowered from under the flight deck onto the sand ---- */
-  const hinge = new THREE.Vector3(0, H0 + 0.02, 2.05);
-  const footZ = 5.35;
-  const foot = new THREE.Vector3(0, groundAt(0, footZ) + 0.05, footZ);
-  const rampLen = hinge.distanceTo(foot);
-  const rampGrp = new THREE.Group();
-  rampGrp.position.copy(hinge);
-  rampGrp.rotation.x = Math.atan2(hinge.y - foot.y, foot.z - hinge.z);
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, rampLen), treadMat);
-  deck.position.set(0, 0, rampLen / 2);
-  rampGrp.add(deck);
-  for (const s of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.22, rampLen), darkMat);
-    rail.position.set(s * 0.8, 0.06, rampLen / 2);
-    rampGrp.add(rail);
-    const stripe = hazardStripe(rampLen * 0.96, 0.08);
-    stripe.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
-    stripe.position.set(s * 0.64, 0.056, rampLen / 2);
-    rampGrp.add(stripe);
-  }
-  group.add(rampGrp);
-  // The rams that lowered it.
-  for (const s of [-1, 1]) {
-    const a = new THREE.Vector3(s * 0.55, H0 + 0.25, 1.6);
-    const b = hinge.clone().add(new THREE.Vector3(s * 0.55, 0, 0)).add(
-      new THREE.Vector3(0, -Math.sin(rampGrp.rotation.x), Math.cos(rampGrp.rotation.x)).multiplyScalar(1.1));
-    const ram = strut(cyl(0.05, 0.05, 1, 8, pistonMat), a, b);
-    ram.scale.y = a.distanceTo(b);
-    group.add(ram);
-  }
-  // The open hold behind the ramp: a dark bay with a lit strip.
-  const bay = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.05, 1.2), nozzleInMat);
-  bay.position.set(0, H0 + 0.05, 1.55);
-  group.add(bay);
-
   /* ---- lamps (the only lit things on it) ---- */
   const lampMat = new THREE.MeshBasicMaterial({ color: 0xffa640 });
   const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff5a2a });
@@ -331,16 +296,8 @@ export function buildLander({ groundAt = () => 0 } = {}) {
   beacon.position.set(0, H0 + 2.62, -3.3);
   beacon.userData.noMerge = true;
   group.add(beacon);
-  // The bay lamp is declared, not built: the world lights it from its lamp
-  // pool, because a PointLight standing here would be shaded on every pixel
-  // of the basin whether the player was near the lander or not.
-  const bayLamp = {
-    local: new THREE.Vector3(0, H0 + 0.6, 1.5),
-    color: 0xffb070, intensity: 1.6, distance: 4.5, decay: 2
-  };
-
   group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   mergeStatic(group);
 
-  return { group, beaconMat, bayLamp };
+  return { group, beaconMat };
 }

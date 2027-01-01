@@ -74,7 +74,7 @@ const FACE = [150, 146, 140];
 
 const floorTone = (c, ground, deck) => (deck ? mix(c, DECK, 0.72) : mul(mix(c, ground, 0.4), 1.08));
 /** What the whole place's paint is measured against: the mean colour of its floor, and how much darker blocked ground is drawn. */
-function toneOf({ w, h, walk, px, palette }, deck) {
+function toneOf({ w, h, walk: now, floor: walk = now, px, palette }, deck) {
   // A world's ground: the mean of what is walkable, to pull the floor toward.
   let ground = [0, 0, 0], n = 0;
   for (let k = 0; k < w * h; k++) if (walk[k]) { const c = palette[px[k]]; ground[0] += c[0]; ground[1] += c[1]; ground[2] += c[2]; n++; }
@@ -99,7 +99,7 @@ function toneOf({ w, h, walk, px, palette }, deck) {
  * top-down games draw it), a dark rim on the other sides. The floor just south of a wall is in its shadow.
  */
 export function paintPixels(place, cellPx, rect = null) {
-  const { w, h, walk, px, palette } = place;
+  const { w, h, px, palette } = place, walk = place.floor || place.walk;
   const { i0, j0, i1, j1 } = rect || { i0: 0, j0: 0, i1: w, j1: h };
   const W = (i1 - i0) * cellPx, H = (j1 - j0) * cellPx;
   const d = new Uint8ClampedArray(W * H * 4);

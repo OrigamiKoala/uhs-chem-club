@@ -17,7 +17,7 @@
  *   spawn [x, z], face   where the player starts
  *   speed, runSpeed      metres a second
  *   targets()            [{ x, z, reach, label, act }]: what [E] can use, read every frame; one with no `act`
- *                        only says its label
+ *                        only says its label; `covers(x, z)` says what else of the picture a tap on counts as a tap on it
  *   ride                 a vehicle (`thornmere.js`): while `on`, it sets the speed, where there is room, and what is drawn
  *   sprites()            [{ x, z, img, lift?, layer? }]: what stands on the map besides the player; one with `paint(ctx, sx, sy)`
  *                        and its reach `w, h` in place of `img` draws itself (the quests' damage, `intro-scene.js`)
@@ -305,6 +305,7 @@ export function mountPixelGame(root, opts) {
       const d = Math.hypot((t.hitX ?? t.x) - wx, (t.hitZ ?? t.z) - wz);
       if (d < Math.max(1.6, 14 / pxPerM) && d < hd) { hd = d; hit = t; }
     }
+    hit ||= (!ride?.on && opts.targets?.().find(t => t.act && t.covers?.(wx, wz))) || null;
     if (hit) {
       if (Math.hypot(hit.x - player.x, hit.z - player.z) <= (hit.reach || 2)) { path = null; hit.act(); return; }
       if (walkTo(hit.x, hit.z, hit)) return;

@@ -28,7 +28,8 @@ const THREE = await import('three');
 const { ShipInterior } = await import('../src/three/ship.js');
 const { AIRLOCK_HATCH, HULL, SHIP_BOUNDS } = await import('../src/three/ship-rooms.js');
 const X = await import('../src/three/ship-exterior.js');
-const { AIRLOCK_ROUTE } = await import('../src/three/voyage.js');
+const { AIRLOCK_ROUTE, DESTINATIONS } = await import('../src/three/voyage.js');
+const { PLANET_KINDS } = await import('../src/three/materials/celestial.js');
 const { TallowWorld } = await import('../src/three/tallow.js');
 const { LigarWorld } = await import('../src/three/ligar.js');
 const { LanternfallWorld } = await import('../src/three/lanternfall.js');
@@ -46,12 +47,17 @@ const { CinderHaloWorld } = await import('../src/three/cinderhalo.js');
 const { TouchstoneWorld } = await import('../src/three/touchstone.js');
 const { WorldScene } = await import('../src/three/world.js');
 const { MysterySite } = await import('../src/three/mystery/site.js');
+const { landingOf } = await import('./lib/avalon-landing.mjs');
+const flatLandings = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/pixel/avalon.json', import.meta.url), 'utf8')).landings;
 
 let failed = false;
 function check(cond, msg, detail = '') {
   if (cond) console.log(`  ok   ${msg}`);
   else { console.error(`  fail ${msg}${detail ? ` — ${detail}` : ''}`); failed = true; }
 }
+
+/* ------------------------------------------------------------- 0. the planets: a surface nobody wrote is only logged, from inside a shader */
+for (const d of Object.values(DESTINATIONS)) check(PLANET_KINDS.includes(d.planet?.kind) && d.planet.colors?.length === 4, `${d.name}: its planet has a surface (${d.planet?.kind})`);
 
 /* ------------------------------------------------------------- 1. the hatch */
 console.log('The airlock hatch\n');
@@ -93,6 +99,7 @@ for (const [name, key, W, bound] of [['Tallow', 'tallow', TallowWorld, 100], ['L
     for (const c of ms.colliders) world.colliders.push(c);
   }
   const L = X.solveLanding(world, X.landingPrefsFor(world));
+  check(JSON.stringify(flatLandings[key || 'erebus']) === JSON.stringify(landingOf(world)), `${name}: at 3D Off it stands on the same spot`, 'node tools/gen-avalon-sprites.mjs');
   const boxes = X.shipWorldColliders(L);
   const clashes = [];
   for (const b of boxes) for (const c of world.colliders) if (boxMeets(b, c)) clashes.push(c);

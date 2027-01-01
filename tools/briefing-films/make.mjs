@@ -3,7 +3,7 @@
  * make.mjs — make (or remake) briefing films: export the world, render the frames in Blender, encode the video, stamp it.
  *
  *   node tools/briefing-films/make.mjs unit07                    one film (about 10 minutes on an M2)
- *   node tools/briefing-films/make.mjs --stale                   every film whose world or shots changed since it was made
+ *   node tools/briefing-films/make.mjs --stale                   every film whose world, ship or shots changed since it was made
  *   node tools/briefing-films/make.mjs --all
  *   node tools/briefing-films/make.mjs unit07 --stills 1,3       look first: frames at 1 s and 3 s of each shot, no video
  *   node tools/briefing-films/make.mjs unit07 --stills 2 --shots 3 --scale 0.5
@@ -20,7 +20,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setPriority } from 'node:os';
-import { FILMS, FPS, VIDEO_DIR, STAMPS, stampFor, staleReason, readStamps, durationOf } from './stamp.mjs';
+import { FILMS, FPS, VIDEO_DIR, STAMPS, stampFor, staleReason, readStamps, durationOf, craftShape, dropOldFrames, markFrames } from './stamp.mjs';
 
 try { setPriority(10); } catch (e) { /* not permitted */ }
 
@@ -57,7 +57,7 @@ async function exportWorlds(id) {
   fs.mkdirSync(dir, { recursive: true });
   const need = [...new Set([...FILMS[id].worlds, 'craft'])].filter(w => {
     const mark = path.join(dir, `${w}.shape`);
-    return flag('--fresh-world') || !fs.existsSync(path.join(dir, `${w}.glb`)) || !fs.existsSync(path.join(dir, `${w}.looks.json`)) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8') !== shape(w));
+    return flag('--fresh-world') || !fs.existsSync(path.join(dir, `${w}.glb`)) || !fs.existsSync(path.join(dir, `${w}.looks.json`)) || (fs.existsSync(mark) && fs.readFileSync(mark, 'utf8').trim() !== shape(w));
   });
   if (!need.length) return;
   const base = process.env.BASE || 'http://localhost:3013/';
@@ -71,7 +71,7 @@ async function exportWorlds(id) {
   finally { if (server) try { process.kill(-server.pid); } catch (e) { /* already gone */ } }
   for (const w of need) fs.writeFileSync(path.join(dir, `${w}.shape`), shape(w));
 }
-const shape = w => stampFor({ worlds: [w], shots: [] }).world;
+const shape = w => w === 'craft' ? craftShape() : stampFor({ worlds: [w], shots: [] }).world;
 
 for (const id of todo) {
   const film = FILMS[id];
@@ -82,6 +82,9 @@ for (const id of todo) {
   const stamp = stampFor(film, id);
   const stills = opt('--stills');
   const out = path.join(WORK, stills ? 'stills' : 'frames', id);
+  // Frames a stopped render left are kept, unless the world, the ship or the shot has changed since.
+  if (!stills && !opt('--shots')) { const gone = dropOldFrames(out, stamp); if (gone) console.log(`  ${gone} frames from before the last change thrown away`); }
+  else if (!stills) markFrames(out, stamp);
   // Named shots are rendered again from scratch; otherwise frames already on disk are kept.
   if (!stills && opt('--shots')) for (const n of opt('--shots').split(',')) for (const f of fs.existsSync(out) ? fs.readdirSync(out) : []) if (f.startsWith(`s${n}_`)) fs.unlinkSync(path.join(out, f));
   // A film re-encoded from a few new shots still needs the frames of the others.
