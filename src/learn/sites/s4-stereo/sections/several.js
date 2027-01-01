@@ -38,6 +38,21 @@ export default {
       slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['b.C1'] } }]
     },
     {
+      idea: 'diast', title: 'Same Side, Opposite Side', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 2, cloud: false, naming: true,
+      lead: [{ text: 'On a ring, two groups on the same side are **cis** and two groups on opposite sides are **trans**. The word goes in front of the name. A ring cannot turn itself inside out, so the two are different molecules.', mols: { a: 'C[C@H]1CCC[C@H]1C', b: 'C[C@H]1CCC[C@@H]1C' }, view: D, stack: true, tags: { a: 'cis', b: 'trans' } }],
+      mols: { a: 'C[C@H]1CC[C@@H](O)C1', b: 'C[C@H]1CCC[C@@H]1O', c: 'C[C@H]1CC[C@H](O)C1', d: 'CC[C@H]1CC[C@H](O)C1' },
+      prompt: 'Which of these drawings shows trans-\u20603-\u2060methylcyclopentan-\u20601-\u2060ol?',
+      answer: { sites: ['c.C1'], exact: true },
+      misses: [
+        { when: has(['a.C1']), msg: 'The groups are on the right corners, but both point to the same side of the ring.' },
+        { when: has(['b.C1']), msg: 'There the two groups are on neighboring corners. The number 3 puts one corner between them.' },
+        { when: has(['d.C1']), msg: 'The branch in that one has two carbons. The name asks for methyl, which has one.' }
+      ],
+      hints: ['The carbon that holds $\\ce{OH}$ is carbon 1, so count round the ring from there.', 'Leave out the drawings with the wrong branch or the wrong corner.', 'Then compare the wedges: trans needs one group forward and one back.'],
+      reward: { text: 'A ring of five, $\\ce{OH}$ on corner 1, one carbon on corner 3, and the two on opposite sides. The mirror image of this drawing has the same name until R and S are added.' },
+      slips: [{ payload: { sites: ['a.C1'] } }, { payload: { sites: ['b.C1'] } }, { payload: { sites: ['d.C1'] } }]
+    },
+    {
       idea: 'rs', title: 'Two Names in One Molecule', kind: 'pick', touch: ['atom'], one: true, view: D, cloud: false,
       mols: { a: 'C[C@@H](O)[C@H](N)C(=O)O' }, after: { mols: { a: 'C[C@@H](O)[C@H](N)C(=O)O' }, cloud: false },
       prompt: 'This molecule is one of the parts proteins are built from. Which of its carbons is an R stereocenter?',

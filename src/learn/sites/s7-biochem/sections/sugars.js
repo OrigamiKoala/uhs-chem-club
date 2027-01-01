@@ -8,6 +8,8 @@ import { chairOf } from '../../../chamber/ring.js';
 
 const M = s => `$\\smiles{${s}}$`; const has = ids => p => ids.some(x => p.sites?.includes(x)); const from = (p, re) => p.arrows.some(a => re.test(a.from)); const to = (p, re) => p.arrows.some(a => re.test(a.to));
 const D = 'drawing';
+/** An open sugar as a Fischer projection, carbonyl at the top. */
+const flat = smiles => ({ smiles, fischer: Array.from({ length: smiles.replace(/[^C]/g, '').length }, (_, k) => `C${k + 1}`) });
 /** Open glucose, bent the way its ring will be, so that the arrows are short. */
 const GLUCOSE = { smiles: 'OC[C@@H](O)[C@@H](O)[C@H](O)[C@@H](O)C=O', wind: [['C1', 'C2', 'C3', 'C4', 150], ['C2', 'C3', 'C4', 'C5', 90], ['C3', 'C4', 'C5', 'C6', -80], ['C4', 'C5', 'C6', 'O6', -60], ['C1', 'C2', 'O2', 'O2h1', 60]] };
 const CHAIN = { smiles: 'OCCCCC=O', wind: [['O1', 'C1', 'C2', 'C3', -30], ['C1', 'C2', 'C3', 'C4', 100], ['C2', 'C3', 'C4', 'C5', -30], ['C3', 'C4', 'C5', 'O2', 80]] };
@@ -82,6 +84,39 @@ export default {
       hints: ['Look for the carbon with a double bond to oxygen, which is not at the end of this chain.', 'Count from it along the longer side of the chain.', 'A ring of five has four carbons and the oxygen that attacks.'],
       reward: { text: 'Four carbons and one oxygen make the ring. The two end carbons are both left outside it.' },
       slips: [{ payload: { arrows: [{ from: 'a.O1:lp', to: 'a.C5' }, { from: 'a.C5-a.O5', to: 'a.O5' }] } }, { payload: { arrows: [{ from: 'a.O2:lp', to: 'a.C5' }] } }]
+    },
+    {
+      idea: 'cross', title: 'Flatten a Sugar', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 2, cloud: false,
+      lead: [
+        { text: 'An open sugar is often drawn as a **Fischer projection**. The chain runs up and down with the carbonyl at the top. Every crossing is a carbon.', mols: { a: flat('O=C[C@H](O)CO') }, view: D },
+        { text: 'The rule of the drawing: bonds to the left and right point toward you, and bonds up and down point away. Both pictures show one molecule, and the second is turned to match the first.', mols: { a: flat('O=C[C@H](O)CO'), b: 'O=C[C@H](O)CO' }, view: D, stack: true }
+      ],
+      mols: { a: 'O=C[C@H](O)[C@H](O)CO', b: flat('O=C[C@H](O)[C@@H](O)CO'), c: flat('O=C[C@@H](O)[C@@H](O)CO'), d: flat('O=C[C@H](O)[C@H](O)CO') }, tags: { a: 'the sugar', b: '1', c: '2', d: '3' },
+      prompt: 'Which Fischer projection shows the sugar that is drawn with wedges?',
+      answer: { sites: ['d.O1'], exact: true },
+      misses: [
+        { when: has(['a.O1']), msg: 'That is the drawing with wedges itself. Mark one of the other three.' },
+        { when: has(['b.O1']), msg: 'One of the two stereocenters agrees there, and the other is reversed. That is a diastereomer.' },
+        { when: has(['c.O1']), msg: 'Both stereocenters are reversed there, so that is the mirror image.' }
+      ],
+      hints: ['Work out R or S for each stereocenter of the drawing with wedges.', 'In a Fischer projection the hydrogen is beside the chain and points toward you, so reverse the direction you read.', 'Both letters have to agree with the first drawing.'],
+      reward: { text: 'Both centers are R in the two drawings. In the flat one the hydrogens point toward you, so a path that looks counterclockwise is in fact R.' },
+      slips: [{ payload: { sites: ['b.O1'] } }, { payload: { sites: ['c.O1'] } }]
+    },
+    {
+      idea: 'cross', title: 'The Other Hand of Glucose', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 'fit', cloud: false,
+      lead: [{ text: 'The letters D and L name the two mirror forms of a sugar. Look at the lowest crossing: with its $\\ce{OH}$ on the right the sugar is D, and on the left it is L. Nearly all sugars in living things are D.', mols: { a: flat('O=C[C@@H](O)[C@H](O)[C@H](O)CO'), b: flat('O=C[C@H](O)[C@@H](O)[C@@H](O)CO') }, view: D, stack: 2, tags: { a: 'D', b: 'L' } }],
+      mols: { a: flat('O=C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO'), b: flat('O=C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)CO'), c: flat('O=C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)CO'), d: flat('O=C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)CO') }, tags: { a: 'D-glucose', b: '1', c: '2', d: '3' },
+      prompt: 'The first drawing is D-glucose. Which one is L-\u2060glucose?',
+      answer: { sites: ['d.O1'], exact: true },
+      misses: [
+        { when: has(['a.O1']), msg: 'That is D-glucose itself.' },
+        { when: has(['b.O1']), msg: 'That one is an L sugar, but only its lowest crossing is reversed. It is a diastereomer of glucose, a different sugar with its own name.' },
+        { when: has(['c.O1']), msg: 'Its lowest $\\ce{OH}$ is still on the right, so it is a D sugar.' }
+      ],
+      hints: ['D-glucose and L-glucose are enantiomers.', 'Compare each drawing with the first one, crossing by crossing.', 'In a mirror image every stereocenter is reversed, not only the lowest.'],
+      reward: { text: 'All four crossings are reversed. Reversing only the lowest one gives an L sugar too, but not the mirror image of glucose.' },
+      slips: [{ payload: { sites: ['b.O1'] } }, { payload: { sites: ['c.O1'] } }]
     },
     {
       idea: 'link', title: 'One Sugar on Another', kind: 'pick', touch: ['bond'], one: true, view: D,

@@ -60,6 +60,10 @@ export function smilesSvg(smiles) {
         ways.push(left ? Math.PI : 0);
       }
     }
+    if (A.one) { // a single electron, in the widest gap
+      let best = { d: -1, t: 0 }; for (let k = 0; k < 24; k++) { const t = -Math.PI / 2 + k / 24 * Math.PI * 2; const d = Math.min(9, ...ways.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 0.05) best = { d, t }; }
+      const r = lettered(n) ? 0.62 : 0.34; const cx = x + Math.cos(best.t) * r; const cy = y + Math.sin(best.t) * r; see(cx, cy, 0.12); out.push(`<circle class="mol-dot" cx="${n2(cx)}" cy="${n2(cy)}" r="0.1" fill="currentColor" stroke="none"/>`); ways.push(best.t);
+    }
     if (A.q) { // the charge, ringed as on the glass, goes in the corner furthest from the bonds and letters round it
       let best = { d: -1, t: 0 }; for (const t of [-0.8, -2.34, 0.8, 2.34, -Math.PI / 2, Math.PI / 2]) { const d = Math.min(9, ...ways.map(k => Math.abs(Math.atan2(Math.sin(t - k), Math.cos(t - k))))); if (d > best.d + 0.05) best = { d, t }; }
       const r = lettered(n) ? 0.74 : 0.46; const cx = x + Math.cos(best.t) * r; const cy = y + Math.sin(best.t) * r; see(cx, cy, 0.3); out.push(`<circle cx="${n2(cx)}" cy="${n2(cy)}" r="0.25" stroke-width="0.06"/>`); line([cx - 0.12, cy], [cx + 0.12, cy]); if (A.q > 0) line([cx, cy - 0.12], [cx, cy + 0.12]);

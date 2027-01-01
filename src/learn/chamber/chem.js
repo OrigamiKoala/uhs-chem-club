@@ -11,6 +11,10 @@
  * SITE IDS   what an arrow or a pick can touch: an atom 'nu.O1', its lone pairs 'nu.O1:lp', a bond 'sub.C1-sub.Br1' (either order).
  * ARROW      { from, to, via? }: `from` a lone pair or a bond, `to` an atom or a bond. `via` says which end of a bond keeps the pair when a
  *            bond's electrons go to an atom outside it (which carbon of C=C takes the hydrogen).
+ *
+ * ONE ELECTRON AT A TIME. A dot before the closing bracket is a single electron: `[Br.]`, `C[CH.]C`. Its atom carries `one: 1` and its site is
+ *            'x.Br1:e'. An arrow with `half: true` moves one electron, from a single electron or from a bond (`readHalf`). A new bond needs
+ *            one electron from each side, and a bond that breaks gives one to each. Pairs and single electrons never move in one step.
  */
 
 /** en: Pauling electronegativity. outer: outer electrons. pairs: the most electron pairs it holds. r: covalent radius (angstrom). */
@@ -43,7 +47,7 @@ export const ELEMENTS = Object.freeze({
 /* ------------------------------------------------------------------ SMILES */
 
 const BARE = /^(Cl|Br|B|C|N|O|P|S|F|I)/;
-const BRACKET = /^\[(\d+)?([A-Z][a-z]?)(@{0,2})(H\d*)?([+-]\d*|[+]+|[-]+)?\]/;
+const BRACKET = /^\[(\d+)?([A-Z][a-z]?)(@{0,2})(H\d*)?([+-]\d*|[+]+|[-]+)?(\.)?\]/;
 const ORDER = { '-': 1, '=': 2, '#': 3 };
 
 /**
@@ -59,11 +63,11 @@ export function parseSmiles(smiles) {
     bonds.push({ a, b, order: o || 1, ...(d ? { dir: d } : {}) });
     atoms[a].order.push(b); atoms[b].order.push(a);
   };
-  const add = (el, q, h, chir) => {
+  const add = (el, q, h, chir, one = false) => {
     if (!ELEMENTS[el]) bad(`no element ${el}`);
     counts[el] = (counts[el] || 0) + 1;
     const n = atoms.length;
-    atoms.push({ id: `${el}${counts[el]}`, el, q, h, chir: chir || null, order: [] });
+    atoms.push({ id: `${el}${counts[el]}`, el, q, h, chir: chir || null, order: [], ...(one ? { one: 1 } : {}) });
     if (prev >= 0) join(prev, n, order, dir);
     // A hydrogen written inside the brackets counts as the next neighbour in the winding order.
     if (h) atoms[n].hAt = atoms[n].order.length;
@@ -94,7 +98,7 @@ export function parseSmiles(smiles) {
       const sign = m[5] || '';
       const q = !sign ? 0 : /^[+-]\d+$/.test(sign) ? Number(sign) : (sign[0] === '+' ? 1 : -1) * sign.length;
       const h = m[4] ? (m[4].length > 1 ? Number(m[4].slice(1)) : 1) : 0;
-      add(m[2], q, h, m[3]); i += m[0].length;
+      add(m[2], q, h, m[3], Boolean(m[6])); i += m[0].length;
     } else if ((m = BARE.exec(rest))) { add(m[1], 0, -1); i += m[1].length; }
     else bad(/[a-z]/.test(c) ? `"${c}" is an aromatic atom; write the ring with double bonds` : `cannot read "${c}"`);
   }
@@ -145,7 +149,7 @@ export function mergeGraphs(named) {
 export const bondBetween = (g, a, b) => g.bonds.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)) || null;
 export const neighbours = (g, n) => g.bonds.filter(b => b.a === n || b.b === n).map(b => (b.a === n ? b.b : b.a));
 export const bondOrders = (g, n) => g.bonds.reduce((s, b) => s + (b.a === n || b.b === n ? b.order : 0), 0);
-/** Lone pairs on an atom: the outer electrons it has left after its share of each bond. A half pair (a radical) is not supported. */
+/** Lone pairs on an atom: the outer electrons it has left after its share of each bond. A radical's single electron is not one of them (`one`). */
 export function lonePairs(g, n) {
   const A = g.atoms[n];
   if (['Li', 'Na', 'K', 'Mg', 'Cr', 'Mn', 'Al'].includes(A.el)) return 0;
@@ -172,10 +176,10 @@ export function faultsOf(g) {
     const E = ELEMENTS[A.el]; const used = bondOrders(g, n);
     const left = E.outer - A.q - used;
     const name = E.name;
-    if (used > E.pairs || used + Math.max(0, Math.floor(left / 2)) > E.pairs) {
+    if (used > E.pairs || used + Math.max(0, Math.floor(left / 2)) + (A.one || 0) > E.pairs) {
       out.push(A.el === 'H' || A.el === 'D' ? 'That leaves a hydrogen with two bonds. A hydrogen has room for one.' : `That leaves ${article(name)} ${name} with ${used + Math.max(0, Math.floor(left / 2))} electron pairs. It has room for ${E.pairs}.`);
     } else if (left < 0) out.push(`That uses electrons ${article(name)} ${name} does not have.`);
-    else if (left % 2 && !['Cr', 'Mn', 'Mg', 'Al'].includes(A.el)) out.push(`That leaves ${article(name)} ${name} with an unpaired electron.`);
+    else if (left % 2 !== (A.one || 0) && !['Cr', 'Mn', 'Mg', 'Al'].includes(A.el)) out.push(`That leaves ${article(name)} ${name} with an unpaired electron.`);
   });
   return out;
 }
@@ -184,13 +188,14 @@ export const nameOf = (g, n) => ELEMENTS[g.atoms[n].el].name;
 
 /* ------------------------------------------------------------------ sites */
 
-/** A site id read into what it is, or null: { kind: 'atom' | 'lp' | 'bond', a, b? } with a and b places in `atoms`. */
+/** A site id read into what it is, or null: { kind: 'atom' | 'lp' | 'e' | 'bond', a, b? } with a and b places in `atoms`. */
 export function siteOf(g, id) {
   if (typeof id !== 'string') return null;
   if (id.endsWith(':lp')) {
     const a = indexOf(g, id.slice(0, -3));
     return a >= 0 && lonePairs(g, a) > 0 ? { kind: 'lp', a } : null;
   }
+  if (id.endsWith(':e')) { const a = indexOf(g, id.slice(0, -2)); return a >= 0 && g.atoms[a].one ? { kind: 'e', a } : null; }
   const whole = indexOf(g, id);
   if (whole >= 0) return { kind: 'atom', a: whole };
   const cut = id.indexOf('-');
@@ -202,7 +207,7 @@ export function siteOf(g, id) {
 export function siteId(g, s) {
   if (!s) return null;
   const id = n => g.atoms[n].id;
-  return s.kind === 'atom' ? id(s.a) : s.kind === 'lp' ? `${id(s.a)}:lp` : `${id(Math.min(s.a, s.b))}-${id(Math.max(s.a, s.b))}`;
+  return s.kind === 'atom' ? id(s.a) : s.kind === 'lp' || s.kind === 'e' ? `${id(s.a)}:${s.kind}` : `${id(Math.min(s.a, s.b))}-${id(Math.max(s.a, s.b))}`;
 }
 export const sameSite = (g, x, y) => siteId(g, siteOf(g, x)) !== null && siteId(g, siteOf(g, x)) === siteId(g, siteOf(g, y));
 
@@ -213,6 +218,7 @@ export const sameSite = (g, x, y) => siteId(g, siteOf(g, x)) !== null && siteId(
  * @returns {{ graph } | { error: string }} the new graph, or what an arrow says that cannot happen.
  */
 export function applyArrows(g, arrows) {
+  if (arrows.some(w => w.half)) return applyHalf(g, arrows);
   const next = { atoms: g.atoms.map(A => ({ ...A, order: [...A.order] })), bonds: g.bonds.map(b => ({ ...b })) };
   const q = (n, d) => { next.atoms[n].q += d; };
   const change = (a, b, d) => {
@@ -262,6 +268,71 @@ export function applyArrows(g, arrows) {
   const wrong = faultsOf(next);
   return wrong.length ? { error: wrong[0], graph: next } : { graph: next };
 }
+
+/* ------------------------------------------------------------------ one electron at a time */
+
+/**
+ * Half arrows read into what each electron does: { from, a, b?, side, to }. `side` is the atom the electron belongs to and `to` the atom it goes
+ * to meet, or `side` itself when it stays there alone. Or { error }.
+ */
+function readHalf(g, arrows) {
+  const out = []; const el = n => nameOf(g, n); const sites = arrows.map(w => [siteOf(g, w.from), siteOf(g, w.to)]);
+  /** The atom a single electron sets out for, whatever its arrow ends on: the atom, its own single electron, or the bond that joins the two. */
+  const aim = (x, t) => (t.kind !== 'bond' ? t.a : t.a === x ? t.b : t.b === x ? t.a : -1);
+  for (let k = 0; k < arrows.length; k++) {
+    const [s, t] = sites[k];
+    if (!s || !t) return { error: 'An arrow needs an electron to start from and a place to end.' };
+    if (!arrows[k].half) return { error: 'Pairs and single electrons do not move in one step.' };
+    if (s.kind === 'atom') return { error: `A half arrow starts at a single electron or at a bond. That ${el(s.a)} is an atom.` };
+    if (s.kind === 'lp' || t.kind === 'lp') return { error: 'The lone pairs stay whole in this step. Only single electrons and the electrons of bonds move.' };
+    if (s.kind === 'e') {
+      const to = aim(s.a, t); if (to < 0) return { error: 'A single electron can become part of a bond only if its own atom is at one end of it.' };
+      if (to === s.a) return { error: 'That arrow ends on the atom it started from, so nothing moves.' };
+      out.push({ from: siteId(g, s), side: s.a, to }); continue;
+    }
+    if (t.kind === 'bond') {
+      if (siteId(g, s) === siteId(g, t)) return { error: 'That arrow ends on the bond it started from, so nothing moves.' };
+      const side = [s.a, s.b].find(n => n === t.a || n === t.b); if (side === undefined) return { error: 'An electron can move to the next bond along, not to one that shares no atom with it.' };
+      out.push({ from: siteId(g, s), a: s.a, b: s.b, side, to: t.a === side ? t.b : t.a }); continue;
+    }
+    if (t.a === s.a || t.a === s.b) { out.push({ from: siteId(g, s), a: s.a, b: s.b, side: t.a, to: t.a }); continue; }
+    // To an atom outside the bond: the electron is that of the end which the other atom is reaching for.
+    const met = [s.a, s.b].find(n => sites.some(([x, y], j) => j !== k && x?.kind === 'e' && x.a === t.a && y && aim(x.a, y) === n)); const via = arrows[k].via ? indexOf(g, arrows[k].via) : -1;
+    out.push({ from: siteId(g, s), a: s.a, b: s.b, side: met ?? ([s.a, s.b].includes(via) ? via : nearerEnd(g, s, t.a)), to: t.a });
+  }
+  return { moves: out };
+}
+/** Move the single electrons the half arrows show, all in one step. Charges do not change. Returns as `applyArrows` does. */
+function applyHalf(g, arrows) {
+  const read = readHalf(g, arrows); if (read.error) return read; const { moves } = read; const free = g.atoms.map(A => A.one || 0); const gone = new Map(); const el = n => nameOf(g, n);
+  const next = { atoms: g.atoms.map(A => ({ ...A, order: [...A.order] })), bonds: g.bonds.map(b => ({ ...b })) }; let meet = [];
+  for (const m of moves) {
+    if (m.a === undefined) { if (!free[m.side]) return { error: 'Two arrows start from the same electron. One electron moves once.' }; free[m.side] -= 1; } else { const k = gone.get(m.from) || { a: m.a, b: m.b, n: new Map() }; k.n.set(m.side, (k.n.get(m.side) || 0) + 1); gone.set(m.from, k); if (k.n.get(m.side) > 1) return { error: `Each atom of a bond gives one of its two electrons. Two of your arrows take the one from the same ${el(m.side)}.` }; }
+    if (m.to === m.side) free[m.side] += 1; else meet.push(m);
+  }
+  for (const { a, b, n } of gone.values()) { if ((n.get(a) || 0) !== (n.get(b) || 0)) return { error: 'A bond is two electrons. You have moved one of them, so show where the other one goes.' }; bondBetween(next, a, b).order -= 1; }
+  const join = (a, b) => { let k = bondBetween(next, a, b); if (!k) { k = { a: Math.min(a, b), b: Math.max(a, b), order: 0 }; next.bonds.push(k); } k.order += 1; };
+  while (meet.length) {
+    const m = meet.shift(); const other = meet.find(o => o.side === m.to && o.to === m.side);
+    if (other) { meet = meet.filter(o => o !== other); join(m.side, m.to); continue; }
+    if (meet.every(o => o.to !== m.side || o.side !== m.to) && free[m.to] > 0) { free[m.to] -= 1; join(m.side, m.to); continue; }
+    return { error: `A new bond needs one electron from each atom. The electrons of that ${el(m.to)} are all still in the bonds and pairs it has.` };
+  }
+  const two = free.findIndex(k => k > 1); if (two >= 0) return { error: `That leaves ${article(el(two))} ${el(two)} with two single electrons.` };
+  next.bonds = next.bonds.filter(b => b.order > 0); for (const b of next.bonds) delete b.dir;
+  next.atoms.forEach((A, n) => { A.order = neighbours(next, n); if (free[n]) A.one = 1; else delete A.one; });
+  const wrong = faultsOf(next); return wrong.length ? { error: wrong[0], graph: next } : { graph: next };
+}
+/**
+ * Half arrows in the one way of writing them, so that the ways books draw one step compare equal: an electron that meets another may be shown
+ * going to the atom, to the other electron, or staying on its own atom. Pair arrows come back as they are.
+ */
+export function plainArrows(g, arrows) {
+  if (!arrows.some(w => w.half)) return arrows; const { moves } = readHalf(g, arrows); if (!moves) return arrows; const id = n => g.atoms[n].id; const met = m => moves.some(o => o !== m && o.side === m.to && o.to === m.side);
+  const kept = moves.filter((m, k) => !(m.a === undefined && moves.some((o, j) => j < k && o.a === undefined && o.side === m.to && o.to === m.side)));
+  return kept.map(m => ({ from: m.from, to: id(m.a !== undefined && met(m) ? m.side : m.to), half: true }));
+}
+
 /** With no `via`, the end of a double bond that takes the new atom is the one with more hydrogens (its partner takes the charge). */
 function nearerEnd(g, s, target) {
   const h = n => neighbours(g, n).filter(k => g.atoms[k].el === 'H' && k !== target).length;
@@ -276,7 +347,7 @@ function nearerEnd(g, s, target) {
  */
 function classesOf(g, { arrows = [], sites = [], ordered = false } = {}) {
   const n = g.atoms.length;
-  const label = g.atoms.map((A, k) => `${A.el}${A.q}|${lonePairs(g, k)}`);
+  const label = g.atoms.map((A, k) => `${A.el}${A.q}|${lonePairs(g, k)}${A.one ? '.' : ''}`);
   const links = g.atoms.map(() => []);
   for (const b of g.bonds) { links[b.a].push([b.b, `b${b.order}`]); links[b.b].push([b.a, `b${b.order}`]); }
   const tie = (node, k, how) => { links[node].push([k, how]); links[k].push([node, `${how}'`]); };

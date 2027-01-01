@@ -28,16 +28,17 @@ const BED = -1.6;
 
 /* ------------------------------------------------------------------ the stations */
 
-/** How far out the five outer rooms stand, each at its own angle (degrees, from east toward south). */
+/** How far out five of the outer rooms stand, each at its own angle (degrees, from east toward south). */
 const OUT = 44;
 /** [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track]. The last is in the middle. */
 const ROOMS = [
   ['s5-1', 's5-rings@1', 'Station 1 - Strain and Chairs', 'bent-house', polar(123, OUT), 1.6, [0, 0], 'THM-25', 'deck', [[1.4, 26.4], [-6.4, 23.3], [-13, 21.4], polar(123, 29.2)]],
   ['s5-2', 's5-rings@2', 'Station 2 - Aromatic Rings', 'crib-house', polar(57, OUT), 1.7, [0, 0], 'THM-26', 'shelf', [[11.6, 19.8], polar(57, 29.2)]],
-  ['s5-3', 's5-rings@3', 'Station 3 - Substitution', 'root-hall', polar(-25, OUT), 1.6, [0, 0], 'THM-27', 'desk', [[20.2, -8], polar(-25, 28.3)]],
-  ['s5-4', 's5-rings@4', 'Station 4 - Directing Groups', 'wheel-house', polar(270, OUT), 1.7, [0, 0], 'THM-28', 'shelf', [[0, -21.4], polar(270, 28.3)]],
-  ['s5-5', 's5-rings@5', 'Station 5 - Closing a Ring', 'great-cask', polar(205, OUT), 1.6, [0, 0], 'THM-29', 'deck', [[-19.9, -7], polar(205, 28.3)]],
-  ['s5-6', 's5-rings@6', 'Station 6 - Diels–Alder', 'heart', [0, 0], 2.1, [0, 10], 'THM-30', 'desk', [[3.2, 24.6], [0.8, 19], [0, 15.6]]]
+  ['s5-3', 's5-rings@3', 'Station 3 - Nitrogen Bases and Extraction', 'settling-tower', [45, 2], 1.6, [30, 6.4], 'THM-47', 'deck', [[29.4, 7], [33.4, 5.4]]],
+  ['s5-4', 's5-rings@4', 'Station 4 - Substitution', 'root-hall', polar(-25, OUT), 1.6, [0, 0], 'THM-27', 'desk', [[20.2, -8], polar(-25, 28.3)]],
+  ['s5-5', 's5-rings@5', 'Station 5 - Directing Groups', 'wheel-house', polar(270, OUT), 1.7, [0, 0], 'THM-28', 'shelf', [[0, -21.4], polar(270, 28.3)]],
+  ['s5-6', 's5-rings@6', 'Station 6 - Closing a Ring', 'great-cask', polar(205, OUT), 1.6, [0, 0], 'THM-29', 'deck', [[-19.9, -7], polar(205, 28.3)]],
+  ['s5-7', 's5-rings@7', 'Station 7 - Diels–Alder', 'heart', [0, 0], 2.1, [0, 10], 'THM-30', 'desk', [[3.2, 24.6], [0.8, 19], [0, 15.6]]]
 ];
 export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure, at, top, looks, plate, skin, walk], i) => Object.freeze({
   id, questId, label, structure, at, top, face: unit(at, looks), plate, skin, stage: i + 1, walk
@@ -95,20 +96,20 @@ export function wallAway(u, v) {
 export const HEART = Object.freeze({ kind: 'oldC', s: 1.16, foot: 16.4 });
 /** Living and dead, on the banks between the rooms and out in the tar beyond the last wall: [kind, degrees, metres out, size]. */
 const WOOD = [
-  ['oldB', 304, 48, 0.78], ['oldA', 238, 49, 0.82], ['oldB', 181, 48, 0.72], ['oldC', -3, 50, 0.7], ['oldA', 142, 51, 0.72],
+  ['oldB', 304, 48, 0.78], ['oldA', 238, 49, 0.82], ['oldB', 181, 48, 0.72], ['oldC', -4, 73, 0.9], ['oldA', 142, 51, 0.72],
   ['oldA', 78, 71, 0.95], ['oldA', 200, 72, 1.0], ['oldA', 292, 73, 0.95], ['deadB', 46, 72, 0.95]
 ];
 const STEM = { oldA: 1.25, oldB: 1.0, oldC: 1.5, deadA: 0.85, deadB: 1.0 };
 /** Every tree of the region, as `Forest.stand` takes them: { kind, u, v, s, turn, tilt, r }, `r` the room its foot takes; `y` where it does not stand on the ground. */
 export const TREES = Object.freeze([
-  { kind: HEART.kind, u: 0, v: 0, s: HEART.s, turn: 0.6, tilt: null, r: 0, y: STATIONS[5].top + HEART.foot },
+  { kind: HEART.kind, u: 0, v: 0, s: HEART.s, turn: 0.6, tilt: null, r: 0, y: STATIONS.find(s => s.structure === 'heart').top + HEART.foot },
   ...WOOD.map(([kind, deg, d, s], i) => { const [u, v] = polar(deg, d); return { kind, u, v, s, turn: i * 2.4, tilt: kind.startsWith('dead') ? [Math.sin(i) * 0.1, Math.cos(i * 1.7) * 0.1] : null, r: STEM[kind] * s * 1.5 }; })
 ].map(t => Object.freeze(t)));
 
 /* ------------------------------------------------------------------ the ground */
 
 /** Hollows where a smaller tree stood and nothing is left of it: the lake has come up into them. [u, v, radius] */
-export const HOLLOWS = Object.freeze([[-13.4, 14.6, 2.2], [31, -37, 3.4], [-29, -40, 3.0], [47, 3, 2.6], [-48, 5.4, 2.8]]);
+export const HOLLOWS = Object.freeze([[-13.4, 14.6, 2.2], [31, -37, 3.4], [-29, -40, 3.0], [-48, 5.4, 2.8]]);
 export const hollowAway = (u, v) => Math.min(...HOLLOWS.map(([x, y, r]) => { const du = u - x, dv = v - y, a = Math.atan2(dv, du); return Math.hypot(du, dv) - r * (1 + 0.16 * Math.sin(a * 3 + x) + 0.08 * Math.sin(a * 7 + y)); }));
 const beach = (y, t) => (t <= 0 ? BED : t >= 1 ? y : t < 0.24 ? lerp(BED, LAKE - 0.04, t / 0.24) : lerp(LAKE - 0.04, y, 0.45 * (t - 0.24) / 0.76 + 0.55 * smooth(0.24, 1, t)));
 

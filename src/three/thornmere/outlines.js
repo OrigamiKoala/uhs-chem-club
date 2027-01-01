@@ -12,11 +12,11 @@
 
 import * as THREE from 'three';
 import { REGIONS, REGION_HOSTS, landHeight } from './map-plan.js';
-import { HOST_PLAN, ROOM, TAR_LEVEL, HALLS, yardOf, yardToWorld } from './site-plan.js';
+import { ARENA, HOST_PLAN, ROOM, TAR_LEVEL, HALLS, yardOf, yardToWorld } from './site-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { TOWERS } from './works/lake.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
-import { shapes } from './plant.js';
+import { shapes, buildCarapaceGate } from './plant.js';
 import { rootGeometry } from './trunk.js';
 import { ropeGeometry } from './regions/parts.js';
 import { LIVING } from './trees.js';
@@ -27,6 +27,22 @@ import { STATIONS, ELDER } from './regions/grove-plan.js';
 
 const { cyl, box, tree, limb } = shapes;
 const no = false;
+
+/** The seven rooms that came later (`regions/later-rooms.js`), by their shapes from far off; `m` wears their walls, `top` their roofs. False for any other room. */
+function laterOutline(ctx, g, structure, x, y, z, yaw, m, top = m) {
+  // Plain drums, without a stock cylinder's rounded ends: nobody sees them from here.
+  const drum = (a, b, tall, mat, px, py, pz, n) => { const o = part(ctx, new THREE.CylinderGeometry(a, b, tall, n), mat, px, py, pz); g.add(o); return o; };
+  const turned = (o, by = 0) => { o.rotation.y = yaw + by; return o; };
+  if (structure === 'tally-house') { turned(drum(10.2, 10.2, 1.5, m, x, y + 0.6, z, 4), Math.PI / 4); turned(drum(0.4, 12.2, 5, top, x, y + 6.6, z, 4), Math.PI / 4); }
+  else if (structure === 'leaning-roof') { drum(8.9, 8.9, 2, m, x, y + 0.9, z, 10); drum(1.6, 9.8, 3.6, top, x, y + 5.8, z, 10); }
+  else if (structure === 'pane-house') { turned(box(ctx, g, 15.4, 5, 14.4, m, x, y + 2.4, z, no)); const o = box(ctx, g, 16, 2.4, 16, top, x, y + 5.4, z, no); o.rotation.order = 'YXZ'; o.rotation.set(-0.28, yaw, 0); }
+  else if (structure === 'saw-shed') { turned(box(ctx, g, 15.2, 5, 16.2, m, x, y + 2.4, z, no)); for (const s of [-1, 1]) { const o = box(ctx, g, 8.9, 0.3, 17.4, top, x + Math.cos(yaw) * s * 3.9, y + 6.8, z - Math.sin(yaw) * s * 3.9, no); o.rotation.order = 'YXZ'; o.rotation.set(0, yaw, -s * 0.385); } }
+  else if (structure === 'settling-tower') { drum(8.1, 8.4, 3, m, x, y + 1.4, z, 12); drum(8.8, 8.8, 4.2, m, x, y + 8, z, 11); drum(0.4, 9.3, 2.4, top, x, y + 11.2, z, 11); }
+  else if (structure === 'iron-vault') { const o = drum(7.8, 7.8, 15.9, m, x, y + 0.7, z, 11); o.rotation.set(Math.PI / 2, 0, -yaw); }
+  else if (structure === 'pleated-house') { drum(8.9, 8.9, 4.2, m, x, y + 2, z, 9); drum(1.5, 9.6, 3.6, top, x, y + 6, z, 9); drum(0.2, 2.1, 1.1, top, x, y + 9, z, 9); }
+  else return false;
+  return true;
+}
 
 const BODIES = {
   channels(ctx, g, r, at) {
@@ -51,6 +67,7 @@ const BODIES = {
     cyl(ctx, g, 1.2, 9.2, 6.4, M.barkDark, ...low('turf-house', 3.0), 16, no);
     cyl(ctx, g, 1.5, 8.4, 4.4, M.barkDark, ...low('canvas-house', 5.3), 14, no);
     cyl(ctx, g, 4.6, 7.0, 6.4, M.barkDark, ...low('bark-house', 3.1), 14, no);
+    for (const id of ['tally-house', 'leaning-roof']) { const p = at[id]; laterOutline(ctx, g, id, p.at[0], p.top, p.at[1], Math.atan2(p.face[0], p.face[1]), M.barkDark); }
     cyl(ctx, g, 5.0, 5.0, 0.2, M.barkDark, ELDER.u, 8.6, ELDER.v, 16, no);
   },
   pools(ctx, g, r, at) {
@@ -60,6 +77,7 @@ const BODIES = {
       if (h.region !== 's4-stereo') continue;
       const [cx, cz] = h.centre, y = Math.max(h.top, landHeight(cx, cz)), x = cx - at.x, z = cz - at.z, yaw = Math.atan2(h.face[0], h.face[1]);
       const turned = o => { o.rotation.y = yaw; return o; };
+      if (laterOutline(ctx, g, h.structure, x, y, z, yaw, M.timberDark, M.barkDark)) continue;
       if (h.structure === 'split-trunk') for (const q of [-1, 1]) cyl(ctx, g, 2.6, 4.2, 11.4, M.barkDark, x + h.face[1] * 5.2 * q, y + 5.4, z - h.face[0] * 5.2 * q, 10, no);
       else if (h.structure === 'cruck-store') turned(cyl(ctx, g, 0.6, 11, 9.8, M.timberDark, x, y + 4.8, z, 4, no)).rotation.y += Math.PI / 4;
       else if (h.structure === 'swing-house') { cyl(ctx, g, 6.8, 9.2, 8.6, M.timberDark, x, y + 4.2, z, 8, no); cyl(ctx, g, 0.4, 7.4, 3.2, M.barkDark, x, y + 10.3, z, 14, no); }
@@ -76,9 +94,10 @@ const BODIES = {
       const a = p.a0 + (p.a1 - p.a0) * (i + 0.5) / n, x = Math.cos(a), z = Math.sin(a), k = at.plan.wallTop(p, a) + 1.2, d = p.R + (i % 2 ? 1.4 : -1);
       root([[x * p.R, k, z * p.R], [x * (p.R + d) / 2, k * 0.5, z * (p.R + d) / 2], [x * (d + (i % 2 ? 1 : -0.6)), TAR_LEVEL - 0.6, z * (d + (i % 2 ? 1 : -0.6))]], 0.75, 1.5, i * 7 + p.seed);
     }
-    for (let i = 0; i < 13; i++) { const a = 1.57 + 0.3 + i / 12 * 5.68, x = Math.cos(a), z = Math.sin(a), y = at.plan.STATIONS[5].top; root([[x * 1.6, y + 18, z * 1.6], [x * 5.2, y + 13.4, z * 5.2], [x * 9.4, y + 4.6, z * 9.4], [x * 12.4, y - 1, z * 12.4]], 0.9, 1.1, i + 40); }
+    for (let i = 0; i < 13; i++) { const a = 1.57 + 0.3 + i / 12 * 5.68, x = Math.cos(a), z = Math.sin(a), y = at.plan.STATIONS.find(s => s.structure === 'heart').top; root([[x * 1.6, y + 18, z * 1.6], [x * 5.2, y + 13.4, z * 5.2], [x * 9.4, y + 4.6, z * 9.4], [x * 12.4, y - 1, z * 12.4]], 0.9, 1.1, i + 40); }
     for (const s of at.plan.STATIONS) {
       const [x, z] = s.at, y = s.top, yaw = Math.atan2(s.face[0], s.face[1]);
+      if (laterOutline(ctx, g, s.structure, x, y, z, yaw, M.barkDark)) continue;
       if (s.structure === 'bent-house') { cyl(ctx, g, 7.6, 9.4, 5, M.barkDark, x, y + 2.2, z, 10, no); cyl(ctx, g, 1.5, 7.6, 3.6, M.barkDark, x, y + 6.5, z, 10, no); }
       else if (s.structure === 'crib-house') for (const [r0, r1, h, c] of [[10, 10, 5.6, 2.6], [1.8, 10, 7.4, 9.1]]) cyl(ctx, g, r0, r1, h, M.barkDark, x, y + c, z, 6, no).rotation.y = yaw + Math.PI / 6;
       else if (s.structure === 'root-hall') { cyl(ctx, g, 9.2, 10, 6, M.barkDark, x, y + 2.8, z, 10, no); cyl(ctx, g, 1.8, 8.8, 5, M.barkDark, x, y + 8.2, z, 10, no); }
@@ -94,6 +113,7 @@ const BODIES = {
       if (h.region !== 's6-spectra') continue;
       const [cx, cz] = h.centre, y = Math.max(h.top, landHeight(cx, cz)), x = cx - at.x, z = cz - at.z;
       rooms[h.id] = [x, y, z];
+      if (laterOutline(ctx, g, h.structure, x, y, z, Math.atan2(h.face[0], h.face[1]), B)) continue;
       if (h.structure === 'blasted-bole') cyl(ctx, g, 8.6, 9.8, 6.8, B, x, y + 3.2, z, 14, no);
       else if (h.structure === 'dug-house') { cyl(ctx, g, 8.8, 12.4, 3.4, B, x, y + 1.6, z, 14, no); cyl(ctx, g, 1.8, 10, 2.6, B, x, y + 4.7, z, 14, no); }
       else if (h.structure === 'pole-lodge') { cyl(ctx, g, 0.5, 9.4, 12, B, x, y + 5.9, z, 14, no); cyl(ctx, g, 1.3, 0.3, 1.6, B, x, y + 12.6, z, 10, no); }
@@ -123,6 +143,7 @@ const BODIES = {
     }
     for (const s of STATIONS) {
       const [x, z] = s.at, y = s.top, yaw = Math.atan2(s.face[0], s.face[1]), back = d => [x - s.face[0] * d, z - s.face[1] * d];
+      if (laterOutline(ctx, g, s.structure, x, y, z, yaw, B)) continue;
       if (s.structure === 'moss-dome') { drum(8.4, 9.8, 5, B, x, y + 2.2, z, 9); drum(1.8, 8.4, 5, B, x, y + 7.1, z, 9); }
       else if (s.structure === 'root-lean') { const [u, v] = back(9), p = drum(9.4, 8, 1.6, B, u, y + 5.9, v, 9); p.rotation.set(Math.PI / 2, 0, -yaw); box(ctx, g, 17, 6, 15, B, x, y + 2.8, z, no).rotation.y = yaw; }
       else if (s.structure === 'shelf-house') { const [u, v] = back(12.4); drum(9, 9.2, 5, B, x, y + 2.4, z, 10); drum(10, 9, 1.4, M.fungus, x, y + 5.9, z, 10); drum(1.4, 3, 22, M.barkDark, u, y + 10.6, v, 10); }
@@ -144,10 +165,12 @@ export function buildOutline(ctx, region) {
   return g;
 }
 
-/** The swamp's six rooms as they are seen from far off, each on its own: [{ o, x, z }]. */
+/** The swamp's six rooms and the fortress's gate as they are seen from far off, each on its own: [{ o, x, z, to }], gone beyond `to` metres. */
 export function buildSwampOutlines(ctx) {
   const { M } = ctx, R = ROOM.r;
-  return Object.values(HOST_PLAN).map(h => {
+  const [gx, gz] = [ARENA.boss[0], ARENA.boss[2] - 9], gate = buildCarapaceGate(ctx, { plain: true });
+  gate.name = 'outline-gate'; gate.userData.phys = 'ambient'; gate.userData.colliders = []; gate.position.set(gx, landHeight(gx, gz), gz);
+  const rooms = Object.values(HOST_PLAN).map(h => {
     const g = new THREE.Group(); g.name = `outline-${h.structure}`; g.userData.phys = 'ambient';
     const [x, z] = h.centre, y = landHeight(x, z), [fx, fz] = h.face;
     if (h.structure === 'mirror-vault') tree(ctx, g, 3.2, 4.4, 24, M.barkV, x, y + 13, z, { seed: 3, flare: 1.1, cols: 18, rows: 8 }, no);
@@ -163,6 +186,7 @@ export function buildSwampOutlines(ctx) {
     if (own) { const n = door.geometry.attributes.position.count; door.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(0.12), 3)); }
     return { o: g, x, z };
   });
+  return [...rooms, { o: gate, x: gx, z: gz, to: 200 }];
 }
 
 /** The tar works round those rooms, seen from another region: its halls, chimneys, towers and tanks, one dark shape. */

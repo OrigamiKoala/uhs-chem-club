@@ -53,9 +53,10 @@ export function sticksOf(graph, p, bond) {
     from: a.map((v, k) => v + side[k] * s), to: b.map((v, k) => v + side[k] * s), r: STICK_R * (o > 1 ? 0.8 : 1) * Math.sqrt(Math.min(1, w))
   }));
 }
-/** A lone pair's two dots at its atom: places in the scene. */
+/** A lone pair's two dots at its atom, or the one dot of a single electron: places in the scene. */
 export function dotsOf(p, lone, out) {
   const c = [0, 1, 2].map(k => p[lone.a * 3 + k] + lone.dir[k] * out);
+  if (lone.one) return [c];
   let s = cross(lone.dir, Math.abs(lone.dir[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]); const m = Math.hypot(...s) || 1; s = s.map(v => v / m);
   return [-0.13, 0.13].map(t => c.map((v, k) => v + s[k] * t));
 }

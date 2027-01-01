@@ -21,6 +21,16 @@ Brief: `docs/prompts/thornmere-site.md`. Ideas and counts: `docs/plans/thornmere
 - [x] Live, layout, light bake, pixel map, docs, full verify, stills looked at (3D On: all 60 stages; 3D Off: 12 of them)
 - [ ] The owner plays it
 
+## Added 2027-01-01: two sections and two stages
+
+From `usnco-coverage-and-quest-plan.md` section 4.7. The site has nine sections and 78 stages.
+
+- **From a Name to a Structure** (station 2, the tally house) is the one section where names are the subject. The name is given and the student draws it or finds it; nobody is asked to name a molecule. A stage may use a taught name ending on a new molecule, which `verify:chamber` allows only where the stage says `naming: true`.
+- **More From the Next Carbon** (station 7, the leaning roof) follows *Enolates*: the enol, halogens, one added chain, addition to the far end, closing a ring, and a carbonyl turned into a double bond. Enamine and Wittig arrows are drawn in full.
+- **Two Esters, Two Ways Apart** is the last stage of *Acids, Esters, and Amides*.
+- **The boss** now asks *Which Bond Is New?* in place of *What Needs a Cover?* (`archive/2027-01-01/thornmere-boss-stages/s3-groups.js`).
+- Two practice problems for each new section are in the bank.
+
 ## Stages
 
 T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
@@ -38,7 +48,19 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 7 | takes a pair readily | P | Which carbon takes a pair most readily? | two ketones, one with three fluorines beside it | pick |
 | 8 | same in any size | P | **Ketone, ether, alcohol, amine, in that order** | a heart medicine with all four | rank |
 
-### 2 Adding to a Carbonyl (10). Words: Grignard reagent, acetal, imine
+### 2 From a Name to a Structure (7). Words: nitrile, anhydride, thiol
+
+| # | Title | Idea | Question | Form |
+| --- | --- | --- | --- | --- |
+| 1 | Read It in Parts | naming | Which of these molecules is pentan-3-one? | pick |
+| 2 | A Branch on the Chain | naming | Draw the molecule with this name: 4-methylpentan-2-one. | sketch |
+| 3 | Which Carbon Is Number 5? | family | This is 5-oxohexanoic acid. Which carbon does the number 5 stand for? | pick |
+| 4 | The Carbon That Counts | cousins | Draw the molecule with this name: 3-methylbutanenitrile. | sketch |
+| 5 | Two Acids, One Water Less | cousins | Which of these molecules is propanoic anhydride? | pick |
+| 6 | Sulfur in Place of Oxygen | cousins | Draw the molecule with this name: 3-methylcyclohexane-1-thiol. | sketch |
+| 7 | Five Parts in One Name | naming | Draw the molecule with this name: 3-ethyl-4-hydroxyhex-5-en-2-one. | sketch |
+
+### 3 Adding to a Carbonyl (10). Words: Grignard reagent, acetal, imine
 
 | # | Idea | | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- | --- |
@@ -53,7 +75,7 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 9 | nitrogen adds, water leaves | P | Remove the charge | the nitrogen has no hydrogen left to lose | arrows 3 |
 | 10 | adds | P | **Which two pieces make this alcohol?** | worked backward | choice, drawn |
 
-### 3 Acids, Esters, and Amides (8). Words: acid chloride, ester, amide
+### 4 Acids, Esters, and Amides (9). Words: acid chloride, ester, amide
 
 | # | Idea | | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- | --- |
@@ -64,9 +86,10 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 5 | add, then push out | P | Draw three steps | an alcohol and an acid, with strong acid to help | arrows, 3 steps |
 | 6 | acid helps (again) | P | Draw three steps | an acetal in a ring comes apart | arrows, 3 steps |
 | 7 | add, then push out | P | Draw three steps | carbon adds, pushes, and adds again | arrows, 3 steps |
-| 8 | better leaving, more reactive | P | **Which carbon does hydroxide attack in the end?** | an acid, an amide and an ester in one sweetener | pick |
+| 8 | readily |  | The ester on the right has to become an acid while the one on the left stays. Which treatment does it? | Two Esters, Two Ways Apart | choice |
+| 9 | better leaving, more reactive | P | **Which carbon does hydroxide attack in the end?** | an acid, an amide and an ester in one sweetener | pick |
 
-### 4 Oxidation and Reduction (9). Words: oxidation, reduction, hydride
+### 5 Oxidation and Reduction (9). Words: oxidation, reduction, hydride
 
 | # | Idea | | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- | --- |
@@ -80,7 +103,7 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 8 | nitrogen adds (again) | P | Draw three steps | then hydride adds to what formed | arrows, 3 steps |
 | 9 | strong and mild hydride | P | **One molecule, two flasks** | a ketone and an ester together | rank, molecules |
 
-### 5 Enolates (10). Words: enolate, aldol reaction, Claisen condensation
+### 6 Enolates (10). Words: enolate, aldol reaction, Claisen condensation
 
 | # | Idea | | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- | --- |
@@ -95,7 +118,22 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 9 | enolate pushes a group out | P | What is the product? | a longer chain: which carbon joins? | choice, drawn |
 | 10 | enolate attacks | P | **Which pair gives only one product?** | four pairs | choice, drawn |
 
-### 6 Reacting Only One Group (10). Words: chemoselectivity, protecting group
+### 7 More From the Next Carbon (10). Words: enol, Michael addition, Wittig reaction
+
+| # | Title | Idea | Question | Form |
+| --- | --- | --- | --- | --- |
+| 1 | The Other Form | enol | Draw the two steps by which acid turns this ketone into its enol. | arrows |
+| 2 | Bromine Meets an Enol | enol | Bromine reacts with this enol. Draw the step that makes the new bond, then the step that frees the carbonyl. | arrows |
+| 3 | An Acid That Needs Help | enol | This acid is warmed with bromine and a little $\ce{PBr3}$, then treated with water. Which carbon ends up holding a bromine? | pick |
+| 4 | Three Iodines and Out | addpush | Hydroxide takes this molecule apart, giving $\ce{CHI3}$. Draw the attack, the loss of the leaving group, and the proton transfer. | arrows |
+| 5 | Put a Chain On | alpha | Draw two steps: the base makes the enolate, and the enolate displaces bromide from the other molecule. | arrows |
+| 6 | In at the Far End | far | This enolate adds to the far end of the other molecule. Draw the arrows, all in one step. | arrows |
+| 7 | Nitrogen Does the Pushing | far | This nucleophile has no charge. Draw the arrows that join it to the far end of the ester, all in one step. | arrows |
+| 8 | A Second Ring | far | Base and $\smiles{C=CC(C)=O}$ turn one of these molecules into the others, one after another. Tap them in order. | rank |
+| 9 | Phosphorus Takes the Oxygen | adds | Draw two steps: both new bonds form, and then the ring of four comes apart into a C=C and a P=O. | arrows |
+| 10 | The Double Bond in One Place | adds | This ketone has to become $\smiles{C=C1CCC(C)CC1}$ and no other alkene. Which treatment does it? | choice |
+
+### 8 Reacting Only One Group (10). Words: chemoselectivity, protecting group
 
 | # | Idea | | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- | --- |
@@ -110,17 +148,17 @@ T teaches, P practices. Form: arrows, pick, rank, choice (drawn or worded).
 | 9 | order of steps | P | First to last | three reactions, four molecules | rank, molecules |
 | 10 | order of steps | P | **First to last** | four reactions, one cover | rank, molecules |
 
-### 7 The Sorter (5)
+### 9 The Sorter (5)
 
 | # | Idea | Question | Molecule, and what is different | Form |
 | --- | --- | --- | --- | --- |
 | 1 | enolate pushes a group out | Draw three steps | both esters are in one molecule, so a ring closes | arrows, 3 steps |
 | 2 | strong and mild hydride | Which carbons gain a hydrogen? | three carbonyls, plenty of the mild reagent | pick 2 |
 | 3 | faster first | Draw both steps | three groups, one nucleophile | arrows, 2 steps |
-| 4 | cover one group | Which atom has to be covered? | an OH, an ether, a double bond and an ester | pick |
+| 4 | far | A Michael addition joined two smaller molecules into this one. Tap the bond that formed. | Which Bond Is New? | pick |
 | 5 | order of steps | **Which plan makes this molecule?** | a ketone that has to come through unharmed | choice, worded |
 
-Choice stages: 7 of 60. Every other stage is answered on the molecule.
+Choice stages: 9 of 78. Every other stage is answered on the molecule.
 
 ## Decisions of wording
 

@@ -113,6 +113,27 @@ On the way in, the swamp's near rooms and the whole region are both close enough
 - **Roofs that come down low** (`ROOF_SKIN`, `skin` in `cover.js`): the mask that keeps the sun out of a round room left a black patch on the outside of its roof. Above that height a face that looks outward is in the day.
 - **Looks** (`growth-look.js`): deep moss from the ground's own photograph, so it runs on from the ground up a wall, and the zones, streaks and pores of bracket fungus. No picture was downloaded.
 
+## Seven more rooms (2027-01-01)
+
+Sites 3 to 7 gained seven sections, and each section has its own station. `regions/later-rooms.js` builds all seven; each region's builder asks it for the rooms it does not have itself.
+
+| Station | Room | Region | How it is built |
+| --- | --- | --- | --- |
+| THM-43, From a Name to a Structure | Tally house | Tapped Grove | A square hipped roof on sixteen posts, boarded to the waist; a cord of wooden tags for every tree |
+| THM-44, More From the Next Carbon | Leaning roof | Tapped Grove | Ten logs in a ring, each lying on the next, with nothing under their middle; walls of firewood laid in clay |
+| THM-45, One Electron at a Time | Pane house | Still Pools | One slope of roof over a front wall of resin panes |
+| THM-46, Alkynes and Cutting Double Bonds | Saw shed | Still Pools | Ribbed iron on king-post trusses over a great log sawn through |
+| THM-47, Nitrogen Bases and Extraction | Settling tower | Root Rings | A staved tank on twelve legs; the room is under it, and two pipes draw off its two layers |
+| THM-48, Chemical Tests | Iron vault | High Snags | Half a cylinder of ribbed iron on charred logs, with benches of glass from the shared labware |
+| THM-49, Polymers | Pleated house | Green Mire | Fourteen equal folds of board, moss in the valleys, chains hung from fold to fold |
+
+- **Materials.** Everything wears the photographed skins already in the swamp. No picture was added.
+- **Trees.** The stand of the Tapped Grove was not grown again: the trees in the way of the two rooms were taken out and the rest stand where they did. Two leaning pairs in the Still Pools, one tree in the Root Rings, one snag and one fallen log in the High Snags, and one tree and one pool in the Green Mire were moved or taken out.
+- **Station numbers.** A new station stands between two old ones, so the later ones in its region moved up: the wire loft is now `s6-7`, for example. Builders find a room by its `structure`, never by its number.
+- **Cost.** The limits did not change. To stay under them, the fortress's gate has a plain copy for when it is more than 85 m away (28k triangles had been drawn for it from the far side of the map), and a bench's small lamp and plate are drawn from 38 m, not 50.
+- The cover mask holds 16 boxes, not 14, and the pool keeps 34 lamps ready for a region, not 30. Ground is worked out five rows a step, not six.
+- **Floors.** A square room's corners reach further than a round room's floor did: the shore of the Tapped Grove and the west pool of the Still Pools stand back from them, and no rain lies under their roofs (`CORNERED` in `terrain.js`).
+
 ## The ATV, second pass (2026-12-27)
 
 The owner drove it: slow to answer, hard to steer, hardly faster than running, and parked out of sight.

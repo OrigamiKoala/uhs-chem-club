@@ -1,6 +1,6 @@
 /**
- * thornmere/regions/grove.js — The Tapped Grove, built from `grove-plan.js`: what the trunks wear (`grove-trunks.js`), the six rooms
- * (`grove-rooms.js`), and the works on the ground between them.
+ * thornmere/regions/grove.js — The Tapped Grove, built from `grove-plan.js`: what the trunks wear (`grove-trunks.js`), the eight rooms
+ * (`grove-rooms.js`, `later-rooms.js`), and the works on the ground between them.
  *
  *   sorting   casks in rows by the metal of their hoops, a tall beam balance, a board of tally pegs
  *   settling  three tubs stepped down from one another; a hollow half log on poles brings them what the Elder and the Watch tree give
@@ -20,6 +20,7 @@ import { noise3 } from '../../ember/kit.js';
 import { STATIONS, WORKS, TREES, WATCH, ELDER } from './grove-plan.js';
 import { land, lerp, sheet, cord, slack, chain, buildTrunks, buildHeights } from './grove-trunks.js';
 import { GROVE_ROOMS } from './grove-rooms.js';
+import { LATER_ROOMS } from './later-rooms.js';
 
 const R0 = regionOf('s3-groups');
 
@@ -149,7 +150,7 @@ export function* buildGrove(shop) {
   const k = worksKit(shop), solids = [], stems = [], forest = shop.world.forest, hosts = [];
   yield* buildTrunks(k, forest, solids, stems);
   for (const site of STATIONS) {
-    const host = yield* GROVE_ROOMS[site.structure](shop, site, stems), plan = REGION_HOSTS[site.id];
+    const host = yield* (GROVE_ROOMS[site.structure] || LATER_ROOMS[site.structure])(shop, site, stems), plan = REGION_HOSTS[site.id];
     host.group.position.set(plan.pos[0] - R0.x, land(plan.pos[0] - R0.x, plan.pos[1] - R0.z), plan.pos[1] - R0.z); host.group.rotation.y = Math.atan2(plan.face[0], plan.face[1]);
     const at = (lx, lz) => { const [x, z] = hostToWorld(plan, lx, lz); return [x - R0.x, z - R0.z]; };
     for (const c of host.colliders) {

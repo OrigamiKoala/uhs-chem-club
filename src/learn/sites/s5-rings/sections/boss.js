@@ -27,18 +27,19 @@ export default {
       slips: [{ payload: { sites: ['a.C4'] } }, { payload: { sites: ['a.C7'] } }, { payload: { sites: ['a.C9'] } }]
     },
     {
-      idea: 'huckel', title: 'Charged Rings', kind: 'pick', touch: ['molecule'], stack: 2, view: 'drawing',
-      mols: { a: 'C1=C[CH+]1', b: 'C1=C[CH+]C=C1', c: 'C1=CC=C[CH+]C=C1', d: 'C1=CC=C[CH-]C=C1', e: '[CH-]1C=CC=C[CH-]C=C1' },
-      prompt: 'Mark every ion here whose ring is aromatic.',
-      answer: { sites: ['a.C1', 'c.C1', 'e.C1'] },
+      idea: 'basic', title: 'Four Nitrogens, One Proton', kind: 'pick', touch: ['atom'], one: true, view: 'drawing', cloud: false,
+      mols: { a: 'CN1CCN(CC1)C(=O)C2=CC(N)=CN=C2' }, after: { mols: { a: 'C[NH+]1CCN(CC1)C(=O)C2=CC(N)=CN=C2' }, view: 'drawing' },
+      prompt: 'One proton is added to this molecule. Which nitrogen takes it?',
+      answer: { sites: ['a.N1'] },
       misses: [
-        { when: p => p.sites.includes('b.C1'), msg: 'One of those has two double bonds and an empty orbital, which makes four pi electrons.' },
-        { when: p => p.sites.includes('d.C1'), msg: 'One of those has three double bonds and a lone pair, which makes eight pi electrons.' },
-        { when: p => p.sites.length < 3 && p.sites.length > 0 && !p.sites.includes('e.C1'), msg: 'Those are right, but there are more. Count the ring of eight again, with both of its lone pairs.' }
+        { when: { site: 'a.N2' }, msg: 'That nitrogen is joined to a carbonyl carbon, so its pair is shared with the oxygen.' },
+        { when: { site: 'a.N3' }, msg: 'The pair of that nitrogen is spread into the ring beside it.' },
+        { when: { site: 'a.N4' }, msg: 'That pair does point outward and is free. But an sp² nitrogen holds its pair closer than an sp³ one.' },
+        { when: () => true, msg: 'That is not a nitrogen.' }
       ],
-      hints: ['Look at the charge on each ring to see whether that carbon has a lone pair or an empty orbital.', 'Compare the count for each ring with 2, 6 and 10.', 'A positive carbon adds no electrons to the count, and a negative one adds two.'],
-      reward: { text: 'They hold 2, 6 and 10 pi electrons. The other two hold 4 and 8.' },
-      slips: [{ payload: { sites: ['a.C1', 'b.C1', 'c.C1'] } }, { payload: { sites: ['a.C1', 'c.C1', 'd.C1', 'e.C1'] } }, { payload: { sites: ['a.C1', 'c.C1'] } }]
+      hints: ['Find the four nitrogens, and say what each is joined to.', 'Leave out every pair that is shared by resonance.', 'Two free pairs are left, and the nitrogens that hold them are hybridized differently.'],
+      reward: { text: 'Two of the pairs are shared by resonance, and one is held close on an sp² nitrogen. Only this one is both free and on an sp³ nitrogen.' },
+      slips: [{ payload: { sites: ['a.N4'] } }, { payload: { sites: ['a.N3'] } }, { payload: { sites: ['a.N2'] } }]
     },
     {
       idea: 'order', title: 'Three Groups on One Ring', kind: 'rank', touch: ['molecule'], stack: 2, view: 'drawing',

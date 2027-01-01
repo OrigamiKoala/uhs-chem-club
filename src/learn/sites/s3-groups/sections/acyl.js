@@ -138,6 +138,27 @@ export default {
       slips: [{ payload: { arrows: [{ from: 'p.C1-p.Mg1', to: 'a.C2' }, { from: 'a.C2-a.O1', to: 'a.O1' }] } }, { payload: { arrows: [{ from: 'p.C1-p.Mg1', to: 'a.C2' }] } }, { step: 1, payload: { arrows: [{ from: 'q.C1-q.Mg1', to: 'a.C2' }, { from: 'a.C2-a.O1', to: 'a.O1' }] } }]
     },
     {
+      idea: 'readily', title: 'Two Esters, Two Ways Apart', kind: 'choice', view: 'drawing',
+      lead: [{ text: 'Hydroxide takes an ester apart at the carbonyl carbon, so large groups nearby slow it down. Acid has a second way. Once the carbonyl oxygen has a proton, the other oxygen can keep its pair and leave a carbocation, if that one is stable enough.', mols: { a: 'CC(=O)OC(C)(C)C' }, view: 'drawing', mark: ['a.O2-a.C3'] }],
+      mols: { a: 'COC(=O)CCC(=O)OC(C)(C)C' }, after: { mols: { a: 'COC(=O)CCC(=O)O', b: 'CC(=C)C' }, view: 'drawing' },
+      prompt: 'The ester on the right has to become an acid while the one on the left stays. Which treatment does it?',
+      options: [
+        { id: 'oh', label: 'One portion of cold $\\ce{OH-}$' },
+        { id: 'plenty', label: 'Plenty of hot $\\ce{OH-}$' },
+        { id: 'dry', label: 'Strong acid with no water' },
+        { id: 'wet', label: 'Strong acid in plenty of hot water' }
+      ],
+      answer: { choice: 'dry' },
+      misses: [
+        { when: { choice: 'oh' }, msg: 'Hydroxide would attack the carbonyl with more room round it. Here that is the one on the left.' },
+        { when: { choice: 'plenty' }, msg: 'With that much, both esters come apart. The crowded one only takes longer.' },
+        { when: { choice: 'wet' }, msg: 'The ester on the right would come apart, but water could then add to the other carbonyl as well.' }
+      ],
+      hints: ['Look at the carbon on the far side of each single-bonded oxygen.', 'Compare the two carbocations that could form there, and how much room each carbonyl has.', 'The treatment has to use the way apart that only one of the two esters has.'],
+      reward: { text: 'The group on the right left as a tertiary carbocation, which lost a proton to become an alkene. A $\\ce{CH3}$ group cannot leave that way, and without water nothing else could happen to its ester.' },
+      slips: [{ payload: { choice: 'oh' } }, { payload: { choice: 'plenty' } }, { payload: { choice: 'wet' } }]
+    },
+    {
       idea: 'reactive', title: 'Three Carbonyls in a Sweetener', kind: 'pick', touch: ['atom'], one: true, view: 'drawing', cloud: false,
       mols: { a: 'NC(CC(=O)O)C(=O)NC(CC1=CC=CC=C1)C(=O)OC' },
       prompt: 'Hydroxide slowly takes this sweetener apart. At which carbonyl carbon is a group displaced first?',

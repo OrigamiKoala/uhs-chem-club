@@ -41,23 +41,28 @@ export const BIG_NAMES = {
   },
   's3-groups': {
     'families': ['aldehyde', 'ketone', 'ether'],
+    'names': ['nitrile', 'anhydride', 'thiol'],
     'carbonyls': ['Grignard reagent', 'acetal', 'imine'],
     'acyl': ['ester', 'amide', 'acid chloride'],
     'redox': ['oxidation', 'reduction', 'hydride'],
     'enolates': ['enolate', 'aldol reaction', 'Claisen condensation'],
+    'nextcarbon': ['enol', 'Michael addition', 'Wittig reaction'],
     'selective': ['chemoselectivity', 'protecting group']
   },
   's4-stereo': {
     'mirrors': ['chiral', 'stereocenter', 'enantiomer'],
-    'several': ['diastereomer', 'meso compound'],
+    'several': ['diastereomer', 'meso compound', 'cis and trans'],
     'rotation': ['conformation', 'E and Z'],
     'ends': ['regioselectivity', 'Markovnikov\'s rule', 'hydroboration'],
+    'radicals': ['radical', 'homolysis'],
     'control': ['kinetic product', 'thermodynamic product'],
-    'faces': ['syn', 'anti', 'epoxide']
+    'faces': ['syn', 'anti', 'epoxide'],
+    'cutting': ['alkyne', 'ozonolysis']
   },
   's5-rings': {
     'strain': ['axial', 'equatorial'],
     'aromatic': ['aromatic', 'benzene'],
+    'nitrogen': ['phenol', 'extraction'],
     'eas': ['electrophilic aromatic substitution', 'Friedel–Crafts reaction'],
     'directing': ['ortho', 'meta', 'para'],
     'diels-alder': ['diene', 'dienophile', 'Diels–Alder reaction']
@@ -67,15 +72,17 @@ export const BIG_NAMES = {
     'infrared': ['wavenumber'],
     'carbon': ['NMR', 'chemical shift'],
     'proton': ['integration'],
-    'splitting': ['splitting', 'coupling constant']
+    'splitting': ['splitting', 'coupling constant'],
+    'tests': ['Tollens\' reagent']
   },
   's7-biochem': {
     'amino': ['amino acid', 'side chain', 'isoelectric point'],
     'peptides': ['peptide bond', 'alpha helix', 'beta sheet'],
-    'sugars': ['anomer', 'glycosidic bond'],
+    'sugars': ['Fischer projection', 'anomer', 'glycosidic bond'],
     'lipids': ['triglyceride', 'phospholipid', 'bilayer'],
     'enzymes': ['active site', 'inhibitor'],
-    'nucleic': ['nucleotide', 'base pair']
+    'nucleic': ['nucleotide', 'base pair'],
+    'polymers': ['monomer', 'polymer', 'cross-link']
   }
 };
 

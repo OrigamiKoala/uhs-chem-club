@@ -7,7 +7,7 @@ that order. `s1-basics` is the example the others copy, so the owner plays it be
 ---
 
 You are building site **`{site}`** of Thornmere, the organic chemistry world of Avalon, a chemistry game for ages 12 to 17. The engine, the
-site's place in the world, its routes, its saving and its checks are built. You write the stages: 50 to 62 of them, most of them practice,
+site's place in the world, its routes, its saving and its checks are built. You write the stages: 50 to 80 of them, most of them practice,
 played on molecules by hand. Do the whole site in one run. Ask anything you need to know before you start; after that, stop only if the plan and `PRODUCT.md`
 contradict each other or a section cannot be taught with what the chamber can show.
 
@@ -104,7 +104,7 @@ new idea by cutting practice.
   the leaving group decides.
 - **A mechanism with a step skipped.** Draw proton transfers as their own step. Show the arrow that breaks a bond as well as the one that makes it.
 - **An unrealistic molecule.** Use compounds that exist and conditions that work. `[OH-]` beside a strong acid is not a real flask.
-- **One electron at a time.** The chamber moves pairs only. Do not fake a radical step with a pair.
+- **One electron at a time.** A radical step is drawn with half arrows (site 4, `sections/radicals.js`, shows how). Do not fake one with a pair.
 - **Several right answers.** The chamber treats matching hydrogens as equal. For any other second right answer, list it in `also`.
 - **Hidden places.** A place the answer needs must be reachable on a phone. `verify:chamber` fails it if it is not; add `turn` or change `place`.
 

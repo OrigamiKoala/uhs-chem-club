@@ -88,6 +88,6 @@ export function paintDrawing(ctx, eye, scene, { ink = '#fbf9f5', font = 'Quantic
   }
   for (const l of scene.lone) {
     const c = eye.project(l.at); const d = l.dir; const o = unit * 0.07;
-    ctx.fillStyle = PAIR; for (const t of [-1, 1]) { ctx.beginPath(); ctx.arc(c.x - d[1] * o * t, c.y - d[0] * o * t, Math.max(1.8, unit * 0.04), 0, TAU); ctx.fill(); }
+    ctx.fillStyle = PAIR; for (const t of l.one ? [0] : [-1, 1]) { ctx.beginPath(); ctx.arc(c.x - d[1] * o * t, c.y - d[0] * o * t, Math.max(1.8, unit * 0.04), 0, TAU); ctx.fill(); }
   }
 }

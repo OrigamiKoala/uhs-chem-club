@@ -57,18 +57,18 @@ function limb(ctx, a, b, r0, r1, mat, opts = {}) {
 }
 
 /** One scale: straight across the top, round at the foot, bowed outward, its rim turned back; four bolts along the top. Hangs from its origin. */
-export function scaleGeometry(w, h, r, thick = 0.045) {
-  const n = 6, m = 7, pos = [], uv = [], idx = [], u0 = r() * 3, v0 = r() * 3;
+export function scaleGeometry(w, h, r, thick = 0.045, plain = false) {
+  const n = plain ? 3 : 6, m = plain ? 4 : 7, pos = [], uv = [], idx = [], u0 = r() * 3, v0 = r() * 3;
   const edge = t => (t < 0.62 ? 1 : Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)));
-  for (let side = 0; side < 2; side++) for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+  for (let side = 0; side < (plain ? 1 : 2); side++) for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
     const t = 1 - (1 - j / m) ** 2.2, k = i / n * 2 - 1, x = k * w / 2 * Math.max(0.02, edge(t)), y = -t * h, rim = Math.max(Math.abs(k), t) ** 9;
     const z = 0.17 * (1 - k * k) + 0.05 * Math.sin(t * 3) - 0.05 * rim - side * thick;
     pos.push(x, y, z); uv.push(u0 + x, v0 + y);
   }
   const Q = (n + 1) * (m + 1);
-  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, c, b, b, c, d, Q + a, Q + b, Q + c, Q + b, Q + d, Q + c); }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, c, b, b, c, d); if (!plain) idx.push(Q + a, Q + b, Q + c, Q + b, Q + d, Q + c); }
   const rimAt = []; for (let j = 0; j <= m; j++) rimAt.push(j * (n + 1)); for (let i = 1; i <= n; i++) rimAt.push(m * (n + 1) + i); for (let j = m - 1; j >= 0; j--) rimAt.push(j * (n + 1) + n);
-  for (let i = 0; i < rimAt.length - 1; i++) { const a = rimAt[i], b = rimAt[i + 1]; idx.push(a, Q + a, b, b, Q + a, Q + b); }
+  if (!plain) for (let i = 0; i < rimAt.length - 1; i++) { const a = rimAt[i], b = rimAt[i + 1]; idx.push(a, Q + a, b, b, Q + a, Q + b); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g;
@@ -77,25 +77,26 @@ export function scaleGeometry(w, h, r, thick = 0.045) {
 /**
  * The gate of the Fifth's fortress, standing across the back of the last mound: two towers of stump, and between them a wall hung with
  * overlapping plates of armour, the Carapace. Its origin is the middle of the wall's foot; it faces +z.
+ * `plain` is the same gate for when it is far off: every plate where it was, each a few faces, in fewer materials.
  */
-export function buildCarapaceGate(ctx) {
-  const { M } = ctx;
+export function buildCarapaceGate(ctx, { plain = false } = {}) {
+  const { M } = ctx, dark = plain ? M.armourDark : M.darkSteel;
   const g = new THREE.Group();
   for (const s of [-1, 1]) {
-    tree(ctx, g, 2.6, 3.4, 13, M.barkV, s * 11.5, 6.5, 0, { seed: s > 0 ? 0x71 : 0x72, flare: 0.22 });
-    cyl(ctx, g, 3.0, 2.6, 1.2, M.darkSteel, s * 11.5, 13.4, 0, 12);
+    tree(ctx, g, 2.6, 3.4, 13, M.barkV, s * 11.5, 6.5, 0, { seed: s > 0 ? 0x71 : 0x72, flare: 0.22, ...(plain ? { cols: 18, rows: 5 } : {}) });
+    cyl(ctx, g, 3.0, 2.6, 1.2, dark, s * 11.5, 13.4, 0, 12);
   }
-  box(ctx, g, 20, 10.5, 1.6, M.barkDark, 0, 5.25, -0.6);
+  box(ctx, g, 20, 10.5, 1.6, plain ? dark : M.barkDark, 0, 5.25, -0.6);
   // The plates: scales of cast iron, each a shield as wide as a door, hung in courses from the top down so that every one laps the two below it.
   const r = rng(0x5ca1e);
   const W = 1.62, H = 1.9, rows = 8;
   for (let row = 0; row < rows; row++) for (let i = 0; i < 13; i++) {
     const x = (i - 6) * W * 0.93 + (row % 2 ? W * 0.465 : 0); if (Math.abs(x) > 9.6) continue;
-    const p = part(ctx, scaleGeometry(W * (0.97 + r() * 0.06), H * (0.96 + r() * 0.08), r), r() < 0.55 ? M.rusted : r() < 0.6 ? M.darkSteel : M.armourDark, x, 10.55 - (rows - 1 - row) * 1.24, 0.33 + r() * 0.03);
+    const p = part(ctx, scaleGeometry(W * (0.97 + r() * 0.06), H * (0.96 + r() * 0.08), r, 0.045, plain), r() < 0.55 ? M.rusted : r() < 0.6 ? dark : M.armourDark, x, 10.55 - (rows - 1 - row) * 1.24, 0.33 + r() * 0.03);
     p.rotation.set(-0.13 - r() * 0.05, (r() - 0.5) * 0.04, (r() - 0.5) * 0.06);
     g.add(p);
   }
-  box(ctx, g, 21, 0.7, 2.2, M.darkSteel, 0, 10.8, -0.5);
+  box(ctx, g, 21, 0.7, 2.2, dark, 0, 10.8, -0.5);
   g.userData.colliders = [];
   for (let x = -13; x <= 13; x += 1.6) g.userData.colliders.push({ x, z: -0.2, r: 1.3 });
   for (const s of [-1, 1]) g.userData.colliders.push({ x: s * 11.5, z: 0, r: 3.5 });

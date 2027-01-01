@@ -50,16 +50,18 @@ export const poolAway = (u, v) => Math.min(...POOLS.map(p => fromPool(p, u, v)))
 /* ------------------------------------------------------------------ the stations */
 
 /**
- * The six rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track].
- * The last stands on piles over the west pool: its floor is a deck (`HOUSE`).
+ * The eight rooms: [id, station key, label, builder, at, the floor's height there, looks at, plate, skin, walk from the track].
+ * The seventh stands on piles over the west pool: its floor is a deck (`HOUSE`).
  */
 const ROOMS = [
   ['s4-1', 's4-stereo@1', 'Station 1 - Mirror Images', 'split-trunk', [4, 43], 1.5, [6, 24], 'THM-19', 'deck', [[5.8, 27.4]]],
   ['s4-2', 's4-stereo@2', 'Station 2 - Several Centers', 'cruck-store', [-31, 27], 1.6, [-10, 31], 'THM-20', 'shelf', [[-10.4, 31.6], [-15.4, 30.2]]],
   ['s4-3', 's4-stereo@3', 'Station 3 - Rotation', 'swing-house', [36.5, 24], 1.7, [20, 14.6], 'THM-21', 'desk', [[22.4, 15.6]]],
   ['s4-4', 's4-stereo@4', 'Station 4 - Which End', 'hull-house', [24, -38], 1.5, [16.5, -22], 'THM-22', 'shelf', [[25.4, -7], [22.4, -15.4], [18.6, -23.4]]],
-  ['s4-5', 's4-stereo@5', 'Station 5 - Two Products', 'bottle-kiln', [-15, -42.5], 1.6, [-6, -28], 'THM-23', 'deck', [[1.6, 21], [-3, 15.4], [-3, -29.2]]],
-  ['s4-6', 's4-stereo@6', 'Station 6 - Which Face', 'pile-house', [-45, -12], 0.75, [-26, -7.5], 'THM-24', 'desk', [[-0.6, 22], [-12.4, 16.8], [-22.2, 8.8], [-26.4, -1.4], [-28.4, -7.6]]]
+  ['s4-5', 's4-stereo@5', 'Station 5 - One Electron at a Time', 'pane-house', [45.5, -36.5], 1.5, [43, -19], 'THM-45', 'shelf', [[42.4, -20.6]]],
+  ['s4-6', 's4-stereo@6', 'Station 6 - Two Products', 'bottle-kiln', [-15, -42.5], 1.6, [-6, -28], 'THM-23', 'deck', [[1.6, 21], [-3, 15.4], [-3, -29.2]]],
+  ['s4-7', 's4-stereo@7', 'Station 7 - Which Face', 'pile-house', [-45, -12], 0.75, [-26, -7.5], 'THM-24', 'desk', [[-0.6, 22], [-12.4, 16.8], [-22.2, 8.8], [-26.4, -1.4], [-28.4, -7.6]]],
+  ['s4-8', 's4-stereo@8', 'Station 8 - Alkynes and Cutting Double Bonds', 'saw-shed', [-41, -38], 1.5, [-28.6, -25], 'THM-46', 'deck', [[-0.6, 22], [-12.4, 16.8], [-22.2, 8.8], [-26.4, -1.4], [-27.4, -12], [-28.8, -22.4]]]
 ];
 export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure, at, top, looks, plate, skin, walk], i) => Object.freeze({
   id, questId, label, structure, at, top, face: unit(at, looks), plate, skin, stage: i + 1, walk
@@ -67,7 +69,8 @@ export const STATIONS = Object.freeze(ROOMS.map(([id, questId, label, structure,
 export const ROOM_FLAT = 10.2;
 const ROOM_FADE = 13.5;
 /** The house on piles: a round deck at `y`, `r` out to its edge, walls on it. */
-export const HOUSE = Object.freeze({ at: STATIONS[5].at, r: 9.9, y: STATIONS[5].top, face: STATIONS[5].face });
+const ON_PILES = STATIONS.find(s => s.structure === 'pile-house');
+export const HOUSE = Object.freeze({ at: ON_PILES.at, r: 9.9, y: ON_PILES.top, face: ON_PILES.face });
 
 /* ------------------------------------------------------------------ the tracks and the boardwalks */
 
@@ -99,8 +102,8 @@ export const onBridge = (b, u, v) => { const du = u - b.at[0], dv = v - b.at[1];
  */
 const PAIRS = [
   ['deadB', -3, -7, 0, 11.6, 1.42, 0.4],
-  ['deadA', 47.5, 3.5, 1.3, 4.8, 0.86, -0.42], ['deadB', -53, -33, 0.5, 6.2, 0.9, 0.5], ['deadA', -62, 12, 1.9, 5.4, 0.95, -0.5],
-  ['deadA', 4.8, -65, 0.15, 6.4, 1.02, 0.46], ['deadB', 46, -48, 2.3, 5.6, 0.86, -0.38], ['deadA', 63, 25, 1.2, 5.8, 0.98, 0.52],
+  ['deadA', 47.5, 3.5, 1.3, 4.8, 0.86, -0.42], ['deadB', -60, -34, 0.5, 6.2, 0.9, 0.5], ['deadA', -62, 12, 1.9, 5.4, 0.95, -0.5],
+  ['deadA', 4.8, -65, 0.15, 6.4, 1.02, 0.46], ['deadB', 62, -50, 2.3, 5.6, 0.86, -0.38], ['deadA', 63, 25, 1.2, 5.8, 0.98, 0.52],
   ['deadB', 0, 68, 0.1, 6.0, 0.9, -0.44], ['deadA', -53, 42, 2.4, 5.6, 0.9, 0.48], ['deadB', -32, -58, 2.7, 5.6, 0.92, -0.4]
 ];
 /** Living ones, on the land and out in the tar behind the rooms: [kind, u, v, size]. */
@@ -145,14 +148,17 @@ export function baseHeight(u, v) {
   return beach(h, (R - d) / 6.8);
 }
 
+/** The west pool's shore stands back from the saw shed's corner. */
+const SHED = STATIONS.find(s => s.structure === 'saw-shed');
 /** The pools cut into ground of height `y`. */
 export function carve(u, v, y) {
+  const keep = smooth(11, 14.5, Math.hypot(u - SHED.at[0], v - SHED.at[1])), whole = y;
   for (const p of POOLS) {
     if (Math.abs(u - p.u) > p.r + 7 || Math.abs(v - p.v) > p.r + 7) continue;
     const e = fromPool(p, u, v);
     if (e < BANK) y = Math.min(y, beach(y, (e + 0.6) / (BANK + 0.6)));
   }
-  return y;
+  return lerp(whole, y, keep);
 }
 
 /** Inside the house on piles, `pad` metres in from its deck's edge. */

@@ -7,6 +7,7 @@ import { stagesOf } from '../../chamber/site.js';
 import '../../chamber/energy.js';
 import strain from './sections/strain.js';
 import aromatic from './sections/aromatic.js';
+import nitrogen from './sections/nitrogen.js';
 import eas from './sections/eas.js';
 import directing from './sections/directing.js';
 import closing from './sections/closing.js';
@@ -21,6 +22,8 @@ export const SITE = {
     crowd: 'An axial group is crowded by the axial groups on its side, so the chair with the larger groups equatorial has lower energy.',
     huckel: 'A flat ring with 4n + 2 pi electrons spread all the way round has unusually low energy.',
     lonering: 'A lone pair counts among the pi electrons of a ring only when it lies above and below the ring.',
+    basic: 'A nitrogen is a stronger base the more freely it holds its lone pair.',
+    layers: 'Ions go into water and neutral molecules stay in ether, so a proton moves a molecule between the two.',
     eas: 'An aromatic ring gives a pair to a strong electrophile, then loses a proton from the same carbon and is aromatic again.',
     friedel: 'An acid chloride joins a ring once and keeps its chain, and a chloroalkane can do neither.',
     donors: 'A group that gives electrons to the ring speeds up substitution and directs it ortho and para.',
@@ -33,7 +36,7 @@ export const SITE = {
     cold: 'A low temperature keeps the product that forms fastest, and a high one leads to the product of lowest energy.'
   },
   names: [],
-  sections: [strain, aromatic, eas, directing, closing, dielsAlder, boss]
+  sections: [strain, aromatic, nitrogen, eas, directing, closing, dielsAlder, boss]
 };
 export const meta = { stageCount: stagesOf(SITE).length };
 export const mount = (container, ctx) => mountChamber(container, ctx, SITE);

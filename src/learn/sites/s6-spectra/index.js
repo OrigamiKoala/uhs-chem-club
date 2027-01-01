@@ -1,5 +1,5 @@
 /**
- * sites/s6-spectra — Site 6 of Thornmere, Spectroscopy: mass, infrared, carbon and hydrogen spectra, how hydrogens split each other, whole
+ * sites/s6-spectra — Site 6 of Thornmere, Spectroscopy: mass, infrared, carbon and hydrogen spectra, how hydrogens split each other, chemical tests, whole
  * unknowns from several spectra, and the Static. Stage plan and why it is in this order: `docs/plans/thornmere-s6-spectra.md`.
  */
 import { mountChamber } from '../../chamber/chamber.js';
@@ -11,6 +11,7 @@ import infrared from './sections/infrared.js';
 import carbon from './sections/carbon.js';
 import proton from './sections/proton.js';
 import splitting from './sections/splitting.js';
+import tests from './sections/tests.js';
 import combined from './sections/combined.js';
 import boss from './sections/boss.js';
 
@@ -28,11 +29,13 @@ export const SITE = {
     place: 'The chemical shift of a hydrogen says what its carbon is joined to.',
     neighbors: 'Hydrogens with n matching hydrogens on the next carbon give a signal of n + 1 lines.',
     spacing: 'Two sets of hydrogens that split each other have the same line spacing, and its size says how they are placed.',
+    color: 'A test shows a group by what it reacts with: a color goes, or a solid forms.',
+    clues: 'Each test rules some structures out, and the right tests together leave one.',
     pieces: 'Each spectrum rules pieces in or out, and only a structure that agrees with all of them is left.',
     fit: 'A structure is proven when it accounts for every signal of every spectrum.'
   },
   names: [],
-  sections: [mass, infrared, carbon, proton, splitting, combined, boss]
+  sections: [mass, infrared, carbon, proton, splitting, tests, combined, boss]
 };
 export const meta = { stageCount: stagesOf(SITE).length };
 export const mount = (container, ctx) => mountChamber(container, ctx, SITE);

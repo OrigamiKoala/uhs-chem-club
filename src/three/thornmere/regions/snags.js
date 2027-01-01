@@ -9,6 +9,7 @@
  *   4 horn house      a riveted iron drum under an iron dome; the dome turns, and a copper horn as long as a boat looks out of it
  *   5 harp house      two rounds of slender poles, twisted against each other like basketwork, and inside them the strings
  *   6 wire loft       on the summit: an eight-sided cabin, shutters up on every side, the wires gathered over its roof and led down to a rack
+ *   and the iron vault, which came later (`later-rooms.js`)
  *
  * `buildSnags` is a generator: it yields after every few parts, so the world can lay the region while the player drives up to it. The trunks
  * belong to the forest (`country.js` stands them from the plan); here are the bands and wires on them, and what stops a body at their feet.
@@ -26,6 +27,7 @@ import { SNAGS, stemOf } from '../burnt.js';
 import { rng, noise3 } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
 import { mesh, log, wall, fanRoof, segD, ropeGeometry, bentBeam, board, boards, begin, sheet, rivets, turned, coil } from './parts.js';
+import { LATER_ROOMS } from './later-rooms.js';
 
 const { limb } = shapes;
 const R0 = regionOf('s6-spectra');
@@ -143,7 +145,7 @@ function winch(k, g, M, seed) {
 /** Where the wires reach a room, in its own frame: the thing they are made fast to is built there. */
 const TIES = {
   's6-1': [[3.6, 10.6, CZ - 6.6]], 's6-2': [[0, 8.55, CZ]], 's6-3': [[0, 13.4, CZ]], 's6-4': [[8.95, 7.3, CZ - 2.2]], 's6-5': [[0, 11.35, CZ]],
-  's6-6': [-2, -1.2, -0.4, 0.4, 1.2, 2].map((x, i) => [x, 11.25, CZ + (i % 2 ? 0.5 : -0.5)])
+  's6-7': [-2, -1.2, -0.4, 0.4, 1.2, 2].map((x, i) => [x, 11.25, CZ + (i % 2 ? 0.5 : -0.5)])
 };
 
 const ROOMS = {
@@ -417,10 +419,10 @@ const ROOMS = {
     // Six pulleys on one shaft; each wire comes in over its own, down through the roof, and hangs in the rack with a weight on its end.
     k.cyl(g, [0.055, 0.055, 4.4, 12], M.darkSteel, [0, 10.7, CZ], [0, 0, Math.PI / 2]); for (const s of [-1, 1]) k.box(g, [0.14, 0.7, 0.2], M.rusted, [s * 2.1, 10.85, CZ]);
     const zr = CZ - 5.7;
-    TIES['s6-6'].forEach(([x], i) => {
+    TIES['s6-7'].forEach(([x], i) => {
       k.add(g, turned([[0.06, -0.06], [0.5, -0.07], [0.56, -0.08], [0.5, 0], [0.56, 0.08], [0.5, 0.07], [0.06, 0.06]], 26), M.rusted, [x, 10.7, CZ], [0, 0, Math.PI / 2]);
       const X = x * 1.25, low = 1.7 + 1.9 * jag(i, 7), m = 0.13 + 0.02 * (i % 3);
-      k.strut(g, [x, 11.2, CZ], TIES['s6-6'][i], 0.014, M.copper, 5); k.strut(g, [x, 10.7, CZ - 0.51], [X, 5.0, zr], 0.014, M.copper, 5); k.strut(g, [X, 5.0, zr], [X, low, zr], 0.014, M.copper, 5);
+      k.strut(g, [x, 11.2, CZ], TIES['s6-7'][i], 0.014, M.copper, 5); k.strut(g, [x, 10.7, CZ - 0.51], [X, 5.0, zr], 0.014, M.copper, 5); k.strut(g, [X, 5.0, zr], [X, low, zr], 0.014, M.copper, 5);
       k.cyl(g, [0.12, 0.12, 0.08, 18], M.brass, [X, 4.98, zr + 0.05], [Math.PI / 2, 0, 0], false); k.cyl(g, [m, m * 1.05, 0.44 + 0.1 * (i % 3), 18], i % 2 ? M.rusted : M.darkSteel, [X, low - 0.2, zr]); k.box(g, [0.16, 0.1, 0.012], M.brass, [X, low + 0.42, zr + 0.02], null, false);
     });
     yield;
@@ -537,7 +539,7 @@ function roomAt(u, v, taken) {
 /** A burned giant came down across the way out to the south; the track was sawn through it. Its two halves: [from the cut, to its end]. */
 const FALLEN = [
   { a: [16.6, 34.4], b: [6.6, 38.6], r: 1.25, r2: 1.45, seed: 0xc1 },
-  { a: [25.6, 31.2], b: [33.6, 28.4], r: 1.12, r2: 0.8, seed: 0xc2 }
+  { a: [25.4, 37.6], b: [30.6, 43.2], r: 1.12, r2: 0.8, seed: 0xc2 }
 ];
 /** The three horns on a post at the top, looking south-west: [u, v]. */
 const EARS = [-1.4, 11.6];
@@ -623,7 +625,7 @@ export function* buildSnags(shop) {
   const M = shop.M, k = light(kitFor(shop)), solids = [], hosts = [];
   let dome = null;
   for (const site of STATIONS) {
-    const host = yield* ROOMS[site.structure](shop, site);
+    const host = yield* (ROOMS[site.structure] || LATER_ROOMS[site.structure])(shop, site);
     const plan = REGION_HOSTS[site.id], u = plan.pos[0] - R0.x, v = plan.pos[1] - R0.z, at = (lx, lz) => { const [x, z] = hostToWorld(plan, lx, lz); return [x - R0.x, z - R0.z]; };
     host.group.position.set(u, land(u, v), v);
     host.group.rotation.y = Math.atan2(plan.face[0], plan.face[1]);

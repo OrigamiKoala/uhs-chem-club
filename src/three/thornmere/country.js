@@ -33,7 +33,7 @@ import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
 import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
-import { comesAt, standAt, standWhole, hasRing, makeDial, turnDial, SHUT, SLACK, LAP } from '../ring.js';
+import { comesAt, standAt, cutList, standWhole, hasRing, makeDial, turnDial, SHUT, SLACK, LAP } from '../ring.js';
 
 export const NEAR = 140;
 /**
@@ -57,7 +57,7 @@ const FAR_SMALL = 80;
 const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
-const NEAR_CASE = 38, NEAR_LAMP = 50, CASE_BAND = 9;
+const NEAR_CASE = 38, NEAR_LAMP = 38, CASE_BAND = 9;
 /** The swamp's ground is drawn in full within this many metres of the player. */
 const FAR_SWAMP = 110;
 /** Its works stand whole while the player is this near the swamp's middle (m), and are the one low shape from beyond the second: the edge runs out of them between. */
@@ -67,8 +67,10 @@ const LIGHT_WAIT = 6000;
 /** A room of the swamp, and a whole region in the haze. */
 const FAR_ROOM = 76, ROOM_BAND = 9;
 const FAR_HAZE = 330;
+/** The fortress gate from its middle to its furthest corner, and a step over. */
+const GATE_WIDE = 20;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
-const LAMP_SLOTS = 30;
+const LAMP_SLOTS = 34;
 
 const BUILDERS = { channels: buildChannels, grove: buildGrove, pools: buildPools, rings: buildRings, snags: buildSnags, mire: buildMire };
 
@@ -150,7 +152,7 @@ export class Country {
     world.scene.add(always);
     // Each room of the swamp has a stand-in for when it is far off, and the swamp's ground a coarser one for when all of it is.
     this.roomFar = buildSwampOutlines(world.ctx);
-    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; world.scene.add(r.o); comesAt(r.o, { at: FAR_ROOM, band: ROOM_BAND, side: -1 }); r.o.visible = false; }
+    for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; world.scene.add(r.o); comesAt(r.o, { at: FAR_ROOM, band: ROOM_BAND, side: -1 }); r.o.visible = false; if (r.to) r.o.traverse(m => { if (m.isMesh) cutList(m, FAR_ROOM + ROOM_BAND, r.to); }); }
     this.worksFar = buildWorksOutline(world.ctx);
     world.scene.add(this.worksFar);
     this.swampFar = this.groundMesh(world.own(buildGround('swamp', { step: 3 })), 'far-ground-swamp');
@@ -511,7 +513,8 @@ export class Country {
     for (const m of w.worksDrawn?.movers || []) this.far(m.o, ENGINE_FAR, 8, eye);
     for (const q of w.worksDrawn?.details || []) this.far(q.o, DETAIL_FAR, 9, eye);
     for (const s of this.regions.values()) if (s.near && s.box) for (const d of s.details || []) standAt(d.o, eye, this.wholeTo(s, d.far * 1.22));
-    for (const r of this.roomFar) standAt(r.o, eye);
+    // (The gate's is cut away at `to`, so once all of it lies beyond that it need not be drawn.)
+    for (const r of this.roomFar) standAt(r.o, eye, !r.to || Math.hypot(eye.x - r.x, eye.z - r.z) < r.to + GATE_WIDE);
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     // A region's small parts, once its walk has been read from the whole of it.
     for (const s of this.regions.values()) if (s.shown) for (const o of s.near.userData.lotted || []) drawLots(o, eye, this.wholeTo(s, lotsFrom(o)));
@@ -550,10 +553,9 @@ export class Country {
       if (b.isEmpty() || o.name === 'pools') return;
       b.getCenter(c);
       const r = Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
-      // The gate of the fortress is a landmark: it goes only when it is a shade in the haze.
-      const landmark = Math.hypot(c.x - 44, c.z + 83) < 22 && b.max.y > 9;
+      // A room of the swamp, and the gate of the fortress, has a stand-in (`roomFar`) for when it is far off.
       const room = r < 26 ? this.roomFar.find(s => Math.hypot(s.x - c.x, s.z - c.z) < 14) : null;
-      const far = room ? FAR_ROOM : landmark ? 200 : r < 8 ? FAR_SMALL : FAR_PROP;
+      const far = room ? FAR_ROOM : r < 8 ? FAR_SMALL : FAR_PROP;
       out.push({ o, far, band: room ? ROOM_BAND : PROP_BAND });
     };
     for (const o of w.scene.children) take(o);

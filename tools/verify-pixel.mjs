@@ -228,7 +228,8 @@ if (places.thornmere) {
   const on = thornmereMap(wide, gatesAt(true)), off = thornmereMap(shut, gatesAt(false));
   const spawn = xz(data.spawn.pos);
   const out = data.sites.filter(s => s.region), at = s => xz(s.approachPos);
-  check(out.length === 6 * REGIONS.filter(r => r.built).length, `every finished region has its six stations on the map (${out.length})`);
+  const due = REGIONS.filter(r => r.built).reduce((n, r) => n + r.plan.STATIONS.length, 0);
+  check(out.length === due, `every finished region has all its stations on the map (${out.length} of ${due})`);
   const walks = (place, s, from = spawn) => { const g = place.nearestWalkable(...at(s), 2.6); return g && findPath(place, ...from, ...g); };
   const lost = data.sites.filter(s => !walks(wide, s)).map(s => s.id);
   check(!lost.length, `every station (${data.sites.length}) is reached on foot with the gates open${lost.length ? ': not ' + lost.join(', ') : ''}`);

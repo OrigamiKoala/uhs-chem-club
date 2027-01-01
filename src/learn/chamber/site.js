@@ -20,7 +20,7 @@
  *            `mark: [ids]` rings places on it, and `mark: { id: 'text' }` names each one too. Never this stage's own molecule and answer together.
  *   after    { mols?, place?, view?, lobes?, tags?, play? }   what the chamber shows once a stage that draws no arrows is answered
  */
-import { applyArrows, symmetryBetween, siteOf, siteId, pieces } from './chem.js';
+import { applyArrows, plainArrows, symmetryBetween, siteOf, siteId, pieces } from './chem.js';
 import { buildScene, buildDrawing, react, become, dress, furnish } from './scene.js';
 
 /** A site's stages in one run, each knowing its section. */
@@ -55,11 +55,11 @@ export function advance(scene, arrows) {
  */
 export function adopt(stage, scene, drawn, step) {
   const lists = [stage.answer.steps[step], ...(stage.answer.also || []).map(a => a[step]).filter(Boolean)]; const g = scene.graph;
-  const key = ws => ws.map(w => `${siteId(g, siteOf(g, w.from))}>${siteId(g, siteOf(g, w.to))}`).sort().join('|');
+  const key = ws => plainArrows(g, ws).map(w => `${siteId(g, siteOf(g, w.from))}>${siteId(g, siteOf(g, w.to))}`).sort().join('|');
   const same = lists.find(ws => key(ws) === key(drawn)); if (same) return { scene, arrows: same };
-  const bare = ws => ({ arrows: ws.map(({ from, to }) => ({ from, to })) });
+  const bare = ws => ({ arrows: plainArrows(g, ws).map(({ from, to }) => ({ from, to })) });
   for (const ws of lists) {
-    if (ws.length !== drawn.length) continue;
+    if (!ws.some(w => w.half) && ws.length !== drawn.length) continue;
     const perm = symmetryBetween(g, bare(ws), bare(drawn)); if (!perm) continue;
     const ids = g.atoms.map(A => A.id); const atoms = g.atoms.map(A => ({ ...A })); perm.forEach((to, from) => { atoms[to].id = ids[from]; });
     const graph = { atoms, bonds: g.bonds };

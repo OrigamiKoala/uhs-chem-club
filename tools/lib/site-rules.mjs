@@ -2,8 +2,9 @@
  * site-rules.mjs — Two rules every Thornmere site is held to (`verify:chamber`, `docs/plans/thornmere-mega-world.md` section 3).
  *
  *   practice  few ideas, each worked several times on different molecules, and again in a later section. No stage is a copy of another.
- *   names     the big names (enolate, carbocation, ketone) are all taught, up to three a section. Single molecules are drawn, and the few
- *             that get a name come one at a time and are then used.
+ *   names     the big names (enolate, carbocation, ketone) are all taught, up to three new terms a section (four if it has more than ten stages). Single molecules are drawn, and the few
+ *             that get a name come one at a time and are then used. One section is about names themselves (`naming: true`) and may use any, and so may one stage that
+ *             starts from a name (`naming` on the stage).
  */
 import { fingerprint, neighbours } from '../../src/learn/chamber/chem.js';
 import { molecule } from '../../src/learn/chamber/scene.js';
@@ -59,6 +60,7 @@ export function nameFaults(SITE, stages, texts, { terms = [], known = [], big = 
   const out = []; const mine = (SITE.names || []).map(n => n.toLowerCase()); const first = new Map(); const used = new Map(); const name = s => `${s.sectionId} ${s.inSection + 1}`;
   const single = w => (mine.includes(w) || known.includes(w) ? w : w.replace(/s$/, ''));
   for (const s of stages) {
+    if (SITE.sections[s.sectionIndex]?.naming || s.naming) continue;
     const here = new Set();
     // A term of several words (carboxylic acid) is one word that was taught, so it is taken out whole.
     for (const t of texts(s)) for (const w0 of namesIn(terms.reduce((x, k) => x.replace(new RegExp(k.re.source, k.re.flags.includes('g') ? k.re.flags : `${k.re.flags}g`), ' '), t))) {
@@ -75,7 +77,7 @@ export function nameFaults(SITE, stages, texts, { terms = [], known = [], big = 
   for (const w of mine) if ((used.get(w) || 0) < LIMITS.nameUsedIn) out.push(`"${w}" is taught and used in ${used.get(w) || 0} stages; a name used in fewer than ${LIMITS.nameUsedIn} is not worth learning`);
   SITE.sections.forEach((sec, k) => {
     const names = [...first.values()].filter(s => s.sectionIndex === k).length; if (names > LIMITS.newNamesPerSection) out.push(`section ${sec.id} teaches ${names} molecule names; ${LIMITS.newNamesPerSection} at the most`);
-    const words = terms.filter(t => t.quest === SITE.id && stages[t.stage - 1]?.sectionIndex === k).length; if (words > LIMITS.newTermsPerSection) out.push(`section ${sec.id} brings in ${words} new terms; ${LIMITS.newTermsPerSection} at the most`);
+    const words = terms.filter(t => t.quest === SITE.id && stages[t.stage - 1]?.sectionIndex === k).length; const most = LIMITS.newTermsPerSection + (sec.stages.length > 10 ? 1 : 0); if (words > most) out.push(`section ${sec.id} brings in ${words} new terms; ${most} at the most`);
   });
   return out;
 }

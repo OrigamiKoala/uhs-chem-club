@@ -647,7 +647,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   parts are kept in 14 m lots and drawn only near the player (`region-kit.js` `SMALL`, `mergeSteps` `lots`, `drawLots`): one mesh whose index is rewritten and
   whose draw range shrinks, so it costs no extra draw. A mesh with nothing to draw is hidden, because WebGPU warns about an empty draw.
 - **The Tapped Grove (2026-12-22, `thornmere/regions/grove*.js`).** `grove-plan.js` places 41 living trees, the rooms and the works between them;
-  `grove-trunks.js` fits iron, cuts, cups and high floors to the trunks; `grove-rooms.js` has the six rooms; `grove.js` puts it together. The trees always
+  `grove-trunks.js` fits iron, cuts, cups and high floors to the trunks; `grove-rooms.js` has the first six rooms (`later-rooms.js` has the seven that came later in five of the regions); `grove.js` puts it together. The trees always
   stand: a plan's `standing(x, z)` is planted with the rest of the forest by `country.js`, whether the region is built or not. What is fitted to a trunk is
   shaped by the drawn stem itself (`Stem.skin(angle, height)`, read from the tree's own mesh, the light one on phones), so hoops and cuts lie on the bark. A
   thing hung from another names it in `userData.joins`, and the overlap check lets that one pair touch.
