@@ -313,6 +313,13 @@
             "lo": 32,
             "hi": 36,
             "h": 3.6
+          },
+          {
+            "side": "maxX",
+            "to": "analysis",
+            "lo": 34,
+            "hi": 38,
+            "h": 3.4
           }
         ]
       },
@@ -676,6 +683,13 @@
             "lo": 8,
             "hi": 12,
             "h": 3.4
+          },
+          {
+            "side": "maxX",
+            "to": "flame",
+            "lo": 22,
+            "hi": 26,
+            "h": 3.4
           }
         ]
       },
@@ -702,6 +716,13 @@
             "lo": -12,
             "hi": -8,
             "h": 3.8
+          },
+          {
+            "side": "minX",
+            "to": "metals",
+            "lo": -33,
+            "hi": -29,
+            "h": 3.4
           }
         ]
       },
@@ -727,6 +748,117 @@
             "to": "pickling",
             "lo": 8,
             "hi": 12,
+            "h": 3.4
+          }
+        ]
+      },
+      {
+        "id": "flame",
+        "kind": "bay",
+        "rect": {
+          "minX": 34,
+          "maxX": 46,
+          "minZ": 14,
+          "maxZ": 28
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 5.6,
+        "skin": "brick",
+        "sky": 0.28,
+        "roof": 5.6,
+        "openings": [
+          {
+            "side": "minX",
+            "to": "pickling",
+            "lo": 22,
+            "hi": 26,
+            "h": 3.4
+          }
+        ]
+      },
+      {
+        "id": "analysis",
+        "kind": "bay",
+        "rect": {
+          "minX": 28,
+          "maxX": 40,
+          "minZ": 28,
+          "maxZ": 44
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 5.2,
+        "skin": "brick",
+        "sky": 0.26,
+        "roof": 5.2,
+        "openings": [
+          {
+            "side": "minX",
+            "to": "stores",
+            "lo": 34,
+            "hi": 38,
+            "h": 3.4
+          },
+          {
+            "side": "maxX",
+            "to": "gas",
+            "lo": 36,
+            "hi": 40,
+            "h": 3.4
+          }
+        ]
+      },
+      {
+        "id": "gas",
+        "kind": "bay",
+        "rect": {
+          "minX": 40,
+          "maxX": 52,
+          "minZ": 28,
+          "maxZ": 44
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 5.2,
+        "skin": "brick",
+        "sky": 0.26,
+        "roof": 5.2,
+        "openings": [
+          {
+            "side": "minX",
+            "to": "analysis",
+            "lo": 36,
+            "hi": 40,
+            "h": 3.4
+          }
+        ]
+      },
+      {
+        "id": "metals",
+        "kind": "bay",
+        "rect": {
+          "minX": -34,
+          "maxX": -20,
+          "minZ": -40,
+          "maxZ": -28
+        },
+        "floor": {
+          "y0": 0
+        },
+        "top": 5.6,
+        "skin": "brick",
+        "sky": 0.28,
+        "roof": 5.6,
+        "openings": [
+          {
+            "side": "maxX",
+            "to": "filter",
+            "lo": -33,
+            "hi": -29,
             "h": 3.4
           }
         ]
@@ -1142,6 +1274,82 @@
       "structure": "refining-vat",
       "built": true,
       "room": "refining"
+    },
+    {
+      "id": "site-12",
+      "questId": "q13-colors",
+      "stage": 11,
+      "pos": [
+        42.6,
+        0,
+        21
+      ],
+      "approachPos": [
+        38,
+        1.6,
+        21
+      ],
+      "label": "Bench 11 - Colors of Ions",
+      "structure": "flame-room",
+      "built": true,
+      "room": "flame"
+    },
+    {
+      "id": "site-13",
+      "questId": "q14-tests",
+      "stage": 12,
+      "pos": [
+        34,
+        0,
+        31.4
+      ],
+      "approachPos": [
+        34,
+        1.6,
+        36
+      ],
+      "label": "Bench 12 - Naming an Unknown",
+      "structure": "analysis-room",
+      "built": true,
+      "room": "analysis"
+    },
+    {
+      "id": "site-14",
+      "questId": "q15-metals",
+      "stage": 13,
+      "pos": [
+        -30.6,
+        0,
+        -34
+      ],
+      "approachPos": [
+        -26,
+        1.6,
+        -34
+      ],
+      "label": "Bench 13 - Reactions of Metals",
+      "structure": "metal-store",
+      "built": true,
+      "room": "metals"
+    },
+    {
+      "id": "site-15",
+      "questId": "q16-nonmetals",
+      "stage": 14,
+      "pos": [
+        48.6,
+        0,
+        34
+      ],
+      "approachPos": [
+        44,
+        1.6,
+        34
+      ],
+      "label": "Bench 14 - Reactions of Nonmetals",
+      "structure": "gas-room",
+      "built": true,
+      "room": "gas"
     }
   ],
   "spawn": {
@@ -1277,6 +1485,54 @@
           1.2,
           -46
         ]
+      },
+      "site-12": {
+        "pos": [
+          38,
+          1.6,
+          21
+        ],
+        "lookAt": [
+          42.6,
+          1.2,
+          21
+        ]
+      },
+      "site-13": {
+        "pos": [
+          34,
+          1.6,
+          36
+        ],
+        "lookAt": [
+          34,
+          1.2,
+          31.4
+        ]
+      },
+      "site-14": {
+        "pos": [
+          -26,
+          1.6,
+          -34
+        ],
+        "lookAt": [
+          -30.6,
+          1.2,
+          -34
+        ]
+      },
+      "site-15": {
+        "pos": [
+          44,
+          1.6,
+          34
+        ],
+        "lookAt": [
+          48.6,
+          1.2,
+          34
+        ]
       }
     }
   },
@@ -1291,7 +1547,11 @@
       "site-7",
       "site-11",
       "site-10",
-      "site-9"
+      "site-9",
+      "site-12",
+      "site-13",
+      "site-14",
+      "site-15"
     ]
   },
   "tracks": []

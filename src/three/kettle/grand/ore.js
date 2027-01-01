@@ -104,13 +104,16 @@ export function buildConveyors(w) {
   return A.done();
 }
 
-/** THE LIME KILNS: two brick bottles where stone is burnt to the lime the furnace is charged with; a loading bank between them. */
+/** THE LIME KILNS: two brick bottles where stone is burnt to the lime the furnace is charged with; a loading bank between them.
+ * They stand between the scrap yard and the landing pad; the numbers below are in the kilns' own frame, `KILNS_AT` from the yard's. */
+const KILNS_AT = [28.6, 0, 27];
 export function buildKilns(w) {
   const A = new Rig(w, 'lime-kilns');
+  A.within(KILNS_AT, () => {
   for (const [i, z] of [19.6, 31.2].entries()) {
     const x = 41.4, R = 4.0, H = 14.5 - i * 1.4;
     A.lathe('wallConcrete', [[R + 0.35, -0.05], [R + 0.35, 0.5], [R + 0.05, 0.62]], 40, [x, 0, z]);
-    const prof = []; for (let k = 0; k <= 22; k++) { const t = k / 22; prof.push([t < 0.36 ? R + 0.05 - t * 0.4 : mix(R - 0.1, 1.15, Math.pow(Math.sin((t - 0.36) / 0.64 * Math.PI / 2), 1.25)), 0.6 + t * (H - 0.6)]); } prof.push([1.4, H + 0.05], [1.45, H + 0.35], [1.25, H + 0.5], [0.95, H + 0.5], [0.9, H - 0.8]);
+    const prof = []; for (const t of [0, 0.18, 0.36, 0.45, 0.54, 0.63, 0.72, 0.81, 0.9, 0.95, 1]) { prof.push([t < 0.36 ? R + 0.05 - t * 0.4 : mix(R - 0.1, 1.15, Math.pow(Math.sin((t - 0.36) / 0.64 * Math.PI / 2), 1.25)), 0.6 + t * (H - 0.6)]); } prof.push([1.4, H + 0.05], [1.45, H + 0.35], [1.25, H + 0.5], [0.95, H + 0.5], [0.9, H - 0.8]);
     A.lathe('brick', prof, 40, [x, 0, z]);
     for (const y of [1.4, 2.8, 4.2]) A.hoop('darkSteel', x, y, z, R - 0.0 - (y - 1.4) * 0.03 + 0.04, 0.12, 0.03, 40); for (const t of [0.5, 0.62, 0.74, 0.86]) { const y = 0.6 + t * (H - 0.6), r = mix(R - 0.1, 1.15, Math.pow(Math.sin((t - 0.36) / 0.64 * Math.PI / 2), 1.25)); A.hoop('darkSteel', x, y, z, r + 0.03, 0.1, 0.04, 34); }
     // Draw arches round its foot, ringed in firebrick, the burnt lime raked out of them; iron doors in two.
@@ -122,5 +125,6 @@ export function buildKilns(w) {
   A.heap('lime', 45.0, 0, 25.4, 2.2, 1.9, 1.7, { seed: 9 }); A.lumps('lime', 43.6, 0.05, 25.2, 2.0, 40, 0.2);
   for (const [px, pz] of [[38.2, 24.2], [42.2, 24.2], [38.2, 26.8], [42.2, 26.8]]) A.beam('timber', [px, 0, pz], [px, pz < 25 ? 3.2 : 2.7, pz], 0.2, { c: 0.02 }); A.corrugated('roofSheet', [42.7, 2.75, 27.3], [37.7, 2.75, 27.3], [0, 0.62, -3.6]); for (const pz of [24.2, 26.8]) A.beam('timber', [37.9, pz < 25 ? 3.2 : 2.7, pz], [42.5, pz < 25 ? 3.2 : 2.7, pz], [0.14, 0.2], {});
   A.box('oldIron', [1.4, 0.9, 1.2], [39.6, 0.75, 25.5], { c: 0.05 }); A.slab('rusted', [[-0.4, 1.2], [0.4, 1.2], [0.9, 2.0], [-0.9, 2.0]], 1.0, [39.6, 0, 25.5]); for (const s of [-1, 1]) A.within([39.6, 0.95, 25.5 + s * 0.82], () => A.wheel('oldIron', 0.62, { rim: 0.12, thick: 0.18, spokes: 6, n: 28 })); A.span('timber', 38.7, 40.5, 0, 0.3, 24.8, 26.2, { c: 0.02 });
+  });
   return A.done();
 }

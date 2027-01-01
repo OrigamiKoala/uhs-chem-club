@@ -29,6 +29,10 @@ import './pot-kinds.js';
 import './pot-predict.js';
 import './pot-weigh.js';
 import './pot-hsab.js';
+import './pot-colors.js';
+import './pot-tests.js';
+import './pot-metals.js';
+import './pot-nonmetals.js';
 
 export const POT_KIT_ID = 'pot';
 export const POT_BOUNDS = HEAT_BOUNDS;
@@ -76,8 +80,10 @@ export const POT_KIT = {
   piece3d,
   dress3d,
   settle,
+  // The tap cells of an instrument that declares them (`instrument.js`).
+  tapZones: (f, state) => fixtureHandler(f.kind)?.tapZones?.(f, state) || HEAT_KIT.tapZones?.(f, state) || [],
   // While a glass pours and reacts at 3D On, the plate is repainted so its readings appear once the glass has shown the reaction.
-  live: state => Boolean(HEAT_KIT.live?.(state)) || pourLive() || Object.values(state.fixtures || {}).some(f => f.props?.yieldView || f.props?.live || ['grains', 'ionmeet', 'gaslens'].includes(f.kind) || (f.kind === 'titrator' && f.props?.window)),
+  live: state => Boolean(HEAT_KIT.live?.(state)) || pourLive() || Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)) || Object.values(state.fixtures || {}).some(f => f.props?.yieldView || f.props?.live || ['grains', 'ionmeet', 'gaslens'].includes(f.kind) || (f.kind === 'titrator' && f.props?.window)),
   printed: p => (pieceDef(p.kind)?.printed ? pieceDef(p.kind).printed(p) : HEAT_KIT.printed(p))
 };
 

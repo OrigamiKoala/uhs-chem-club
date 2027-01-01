@@ -75,7 +75,8 @@ export const TOPICS = {
     description: "Naming compounds, balancing equations, net ionic equations, stoichiometry and reaction types: definitions and practice problems with explained answers.",
     questions: [
       'q2-names#b2', 'q2-names#b1', 'q3-change#b1', 'q4-balance#b1', 'q4-balance#b2', 'q5-ionic#b2',
-      'q6-stoich#b1', 'q6-stoich#e1', 'q8-kinds#b2', 'q8-kinds#b1', 'q12-predict#b1', 'q12-predict#b2', 'q11-leftover#b1', 'q11-leftover#b2', 'q10-formula#b1', 'q10-formula#b2', 'q9-hsab#b1'
+      'q6-stoich#b1', 'q6-stoich#e1', 'q8-kinds#b2', 'q8-kinds#b1', 'q12-predict#b1', 'q12-predict#b2', 'q11-leftover#b1', 'q11-leftover#b2', 'q10-formula#b1', 'q10-formula#b2', 'q9-hsab#b1',
+      'q13-colors#b1', 'q14-tests#b1', 'q15-metals#b1', 'q16-nonmetals#b1'
     ]
   },
   unit08: {

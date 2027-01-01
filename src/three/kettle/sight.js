@@ -1,7 +1,7 @@
 /**
  * kettle/sight.js — what can be seen from where the player stands, worked out through the doorways.
  *
- * The works is nineteen rooms and a yard, and brick stands between them. From the gate nobody sees the pickling line; from the pickling line nobody
+ * The works is twenty-three rooms and a yard, and brick stands between them. From the gate nobody sees the pickling line; from the pickling line nobody
  * sees the ore bridge. So what is fixed in a room is kept as that room's own meshes (`zone`), and once the player has moved the rooms are gone through
  * from the one they stand in: out of each doorway goes the wedge of view that fits through it, and whatever stands in no wedge is not drawn.
  *

@@ -126,7 +126,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit07-stoichiometry.js'
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
 {
   const benches = chartQuests.filter(q => !q.id.startsWith('boss'));
-  check(benches.length === 10, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not ten`);
+  check(benches.length === 14, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not fourteen`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = benches.filter(q => !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
@@ -163,7 +163,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   const strings = [world.name, world.place, world.oneLine, ...world.sites.map(s => s.label)];
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a player-facing string');
   // NO SIGN STANDS IN THE WORKS: nothing in the world's own modules letters a placard.
-  const lettered = ['kettle.js', 'kettle/works.js', 'kettle/stations.js', 'kettle/chemists.js', 'kettle/bay-parts.js', 'kettle/plant.js', 'kettle/kit.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
+  const lettered = ['kettle.js', 'kettle/works.js', 'kettle/stations.js', 'kettle/chemists.js', 'kettle/ion-rooms.js', 'kettle/bay-parts.js', 'kettle/plant.js', 'kettle/kit.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
   check(lettered.length === 0, 'no sign stands in the works (no module letters a placard)', `placards in: ${lettered.join(', ')}`);
 
   const inProp = world.landmarks.find(l => l.asset !== 'landing-pad' && dist(world.spawn.pos, l.pos) < l.radius + 0.5);
@@ -436,7 +436,10 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
     {
       const spec = plan.coverSpec();
       const bad = [];
-      if (spec.boxes.length !== plan.volumes.length) bad.push(`${spec.boxes.length} cover boxes for ${plan.volumes.length} rooms`);
+      // Neighbours of one height share a box (the mask holds twenty): every room still lies wholly in one, floor to roof, and no box covers any ground that is not a room's.
+      const into = v => spec.boxes.find(b => v.rect.minX >= b.min[0] - 0.05 && v.rect.maxX <= b.max[0] + 0.05 && v.rect.minZ >= b.min[2] - 0.05 && v.rect.maxZ <= b.max[2] + 0.05 && plan.floorRange(v)[0] >= b.min[1] && Math.abs(v.top + 0.3 - b.max[1]) < 0.02 && b.sky === (v.sky ?? 0));
+      for (const v of plan.volumes) if (!into(v)) bad.push(`${v.id} lies in no cover box of its own height and sky`);
+      for (const b of spec.boxes) { const held = plan.volumes.filter(v => into(v) === b), area = held.reduce((n, v) => n + (v.rect.maxX - v.rect.minX) * (v.rect.maxZ - v.rect.minZ), 0); if (Math.abs(area - (b.max[0] - b.min[0] + 0.08) * (b.max[2] - b.min[2] + 0.08)) > 0.5) bad.push(`the cover box of ${held.map(v => v.id).join(' and ')} reaches past them`); }
       if (!built.cover || built.cover.boxes.length !== spec.boxes.length) bad.push('the world did not set its cover mask from the plan');
       for (const site of world.sites) {
         const c = built.cover.at(site.approachPos[0], site.approachPos[1], site.approachPos[2]);

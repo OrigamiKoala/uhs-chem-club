@@ -32,7 +32,7 @@ import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3
 import { pourTimeline } from './pour-timeline.js';
 import { regroupLinks } from './regroup.js';
 import { TEXT_ANISO, sharpCanvas } from './text-res.js';
-import { glassMaterial, liquidMaterial, wallProfile, tankGeometry, volumeMarks } from './lab-glass.js';
+import { glassMaterial, liquidMaterial, gasMaterial, wallProfile, tankGeometry, volumeMarks } from './lab-glass.js';
 
 export { regroupLinks };
 
@@ -268,6 +268,20 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         surface.geometry.rotateX(-Math.PI / 2); surface.geometry.translate(0, levelY, 0);
       }
     }
+  };
+
+  /* --- a colored gas over the liquid (`haze`): chlorine, bromine, nitrogen dioxide. Its color is what the eye sees; its molecules fly in it. --- */
+  let hazeMesh = null; let hazeSig = '';
+  const setHaze = (look, from) => {
+    const on = Boolean(look) && !box;
+    if (!on) { if (hazeMesh) hazeMesh.visible = false; return; }
+    const to = Math.min(top * (look.to ?? 0.98), real && st.sealed ? Math.min(top, bodyTop) : top); const sig = `${from.toFixed(4)}|${to.toFixed(4)}`;
+    if (!hazeMesh) { hazeMesh = new THREE.Mesh(new THREE.BufferGeometry(), gasMaterial(THREE, own, { tint: look.tint, opacity: look.k ?? 0.4 })); hazeMesh.renderOrder = 2; group.add(hazeMesh); }
+    hazeMesh.visible = true; hazeMesh.material.color.set(look.tint); hazeMesh.material.opacity = look.k ?? 0.4; hazeMesh.material.emissive.set(look.tint); hazeMesh.material.emissiveIntensity = 0.22;
+    if (sig === hazeSig) return;
+    hazeSig = sig; hazeMesh.geometry.dispose();
+    const lp = []; for (let i = 0; i <= 18; i++) { const y = from + (to - from) * (i / 18); lp.push(new THREE.Vector2(Math.max(0.0001, inner(y) * 0.985), y)); }
+    hazeMesh.geometry = new THREE.LatheGeometry(lp, 40);
   };
 
   /* --- balls and sticks --- */
@@ -1043,6 +1057,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    *   before    the same, for what it held before a reaction; with `play: true` the change from before to contents is played
    *   sig       a label for this set-up; a new label is a new set-up (scatter afresh), the same label keeps every particle where it is
    *   liquid    { tint, level (0..1 of the inside height), cloudy, deep }  or null; a pure liquid with no `level` fills to fit its molecules
+   *   haze      { tint, k (0..1 how dense), to (a share of the height) }  a colored gas filling the room over the liquid, or null
    *   sealed    true puts on the lid or stopper
    *   piston    a share of the inside height: a plate at that height the gas is held under, in place of a lid
    *   rod       false: that plate is fixed where it stands, with no rod to move it
@@ -1084,6 +1099,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     liquidDeep = Boolean(spec.liquid?.deep);
     // A pour under way keeps its own level (it is rising); only a new set-up or a still glass takes the bench's level at once.
     if (fresh || !showing()) { st.level = lv; st.levelTarget = lv; setLiquid(st.level, st.liquidTint, st.cloudy); } else st.levelTarget = lv;
+    setHaze(spec.haze, Math.max(solidFloor, lv));
     const contentSig = JSON.stringify([spec.contents, spec.solvent, st.style]);
     if (!fresh) {
       if (contentSig !== st.contentSig && !st.pending) reconcile(spec, nowDescs, still);

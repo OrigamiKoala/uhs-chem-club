@@ -62,7 +62,7 @@ Fourteen worlds in road order (`unit01`…`unit14`): Tallow (atoms, table, mole)
 orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kettle, Teeter, Verdigris,
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
-(7 + `boss-crucible`), Mirrowen (9 + `boss-undertow`), Kettle (10 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
+(7 + `boss-crucible`), Mirrowen (9 + `boss-undertow`), Kettle (14 + `boss-golem`); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is seven chamber sites + `boss-carapace`, also in the chamber; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.
@@ -738,7 +738,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   wall puts its head over walkable floor (cover its plan with the collider); a host that sets `side` on `M.steel` changes every steel body; the water sheet is a grid that must skip
   every hull's body, because a hold's floor is below the water.
 - **Kettle** (`unit07`, `three/kettle.js` + `kettle/`, `tools/gen-kettle-layout.mjs`, `tools/verify-kettle.mjs`; site rebuilt 2026-11-13, `docs/archive/2026-11-26/plans/kettle-world.md` section 11): ONE IRONWORKS BUILDING.
-  `kettle/works-plan.js` (pure data on `lib/workings.js`) declares 19 rooms on a 2 m grid, the doors between them and two heaps outside; `terrain.js` is the one height field (a room's floor inside, the soda
+  `kettle/works-plan.js` (pure data on `lib/workings.js`) declares 23 rooms on a 2 m grid, the doors between them and two heaps outside; `terrain.js` is the one height field (a room's floor inside, the soda
   flat and the heaps outside; the terrain mesh is cut away under every room); `works.js` builds the shell (floors, walls `WALL_T` thick standing inside their own room, door headers, kerbs and railings, roofs;
   `phys: 'ground'`) and the fittings (stanchions, trusses, the crane, aisle lamps); `stations.js` furnishes one bay per bench (`host-plan.js` names the room, the plate and its facing; a builder is handed its room
   in the host frame); `plant.js` is the furnace behind the cast house, the track, and the stack's smoke (the heaps' plant and the far country are `kettle/grand/`'s). Floors: charge bank +3.2 m, control cabin +1.2, works floor 0, tapping
@@ -746,7 +746,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`lib/cover.js`) covers every room with a per-room sky residual; the sun comes in through the charge door and three louvred bands (`CLERESTORY`), which are real holes in the walls too; the iron in the runner
   (`M.iron`) is the one fire, a source in the three-light pool. Traps met: a ramp is entered only at its ends (a side door onto a graded floor is a ledge); a stanchion must not stand in a doorway (the frames'
   positions are listed, not stepped); the arena's 7 m ring must clear the spout's collider under the tap hole; the bench's own parts read as bay intrusions unless `bakeStatics` is stubbed as `verify:bench` does.
-  Ten benches (2026-12-30): `q12-predict` in the pickling room, `q11-leftover` in the filter house (`filter`, off the cast house, not the nave: a door there put the whole room in the view from the
+  Fourteen benches, four of them in `kettle/ion-rooms.js` (phase 6, at the end of this file). `q12-predict` in the pickling room, `q11-leftover` in the filter house (`filter`, off the cast house, not the nave: a door there put the whole room in the view from the
   gate) and `q10-formula` in the `laboratory` east of pickling. `kettle/sight.js` also puts away the benches of rooms that cannot be seen, and each host's glass is merged (`pourGlass`, `bay-parts.js`). The acid stand, the filter house and the laboratory are
   in `kettle/chemists.js`. A room's small parts (`userData.near`) are merged apart from its great ones and come in at a ring of 28 m (`comesAt`), so a doorway across the yard does not draw every bottle.
 - **Labware** (`three/labware.js`): bottles, open glass, burettes, balances, burners, stands, cupboards, tile, gas cylinders, spills and hung cloths, each made of its real parts at real size, in metres. A world gives
@@ -1467,3 +1467,20 @@ Six more, 8 stages each, two after the last bench of each of three worlds.
   hipped roof with a glazed lantern, shell `lantern`). `src/three/lib/lab-table.js` gathers a table of labware into one body for each material.
 - **Budgets.** Verdigris is allowed 970 draws and 2.1M triangles, Brinewire 800 and 1.47M, both within a few draws of what they cost now.
 - **Cover.** The mask holds twenty boxes: in Verdigris and Brinewire a room and its door share one.
+
+### The descriptive chemistry benches (phase 6, 2027-01-01)
+
+Four in Kettle, 8 stages each, optional and past AP.
+
+- **Benches.** `q13-colors` (flames, ions in water, powders: `kits/pot-colors.js`, `engine/reactdata-colors.js`), `q14-tests` (one reagent at a time, groups, gas tests:
+  `kits/pot-tests.js`, `engine/reactdata-tests.js`), `q15-metals` (what the metals make with oxygen, water and base, and how they are won: `kits/pot-metals.js`,
+  `engine/reactdata-metals.js`) and `q16-nonmetals` (halogens, ammonia, nitric acid, sulfur, bleach: `kits/pot-nonmetals.js`, `engine/reactdata-nonmetals.js`).
+  Every color, precipitate and product is a line of the data file; a kit only shows what the data says, and a check plays each bench against it (`tools/lib/kettle-ion-bench.mjs`).
+- **Parts.** `kits/lab-rigs.js` (racks, burners, flasks at 3D On, from `labware.js`), `kits/flame3d.js` (a burner's flame, colored by the metal in it), `kits/desc-parts.js`
+  (their flat drawings), `gasMaterial` in `engine/lab-glass.js` (a colored gas that fills its glass).
+- **Rooms** (`kettle/ion-rooms.js`): the flame room off the pickling hall, the analysis room off the stores and the gas room beyond it, the metal store off the filter house. The fume cupboard
+  and the sink are shared with the laboratory (`fumeCupboard`, `sinkBench` in `bay-parts.js`). `h.F` is a second set of labware with fewer faces, for what stands on shelves by the hundred; it has
+  its own frame, so it is placed by its own `F.at`.
+- **Cover.** 23 rooms in the mask's twenty boxes: `joined()` in `works-plan.js` makes one box of two neighbors with the same floor, roof and share of sky and a whole side between them.
+- **Moved to make room:** the lime kilns, now between the scrap yard and the landing pad (`KILNS_AT`), the firebrick and barrels, and the fans on the east wall.
+- **Budget.** The heaviest view costs 1,295k triangles of 1,300k. The next room in Kettle has to take something out of the yard first.

@@ -44,10 +44,10 @@ function run(A, a, b, y, list, step = 2.4) { let z = 0.18; for (const [key, r] o
 
 export function buildWalls(w) {
   const A = new Rig(w, 'wall-works');
-  // Stores and pickling, the east side. The acid house breathes through lead flues over the wall, drawn by a fan at each end.
-  on(A, w, 'stores', 'maxX', 32, () => { fan(A, 5.4); }); on(A, w, 'stores', 'maxX', 36, () => hose(A)); on(A, w, 'stores', 'maxX', 40, () => cases(A, 4.6)); on(A, w, 'stores', 'maxX', 28.9, () => buckets(A));
-  on(A, w, 'pickling', 'maxX', 22, () => fan(A, 6.7, { key: 'lag', y: 2.7, r: 0.5, duct: 0.28 })); on(A, w, 'pickling', 'maxX', 18, () => fan(A, 6.7, { key: 'lag', y: 2.7, r: 0.5, duct: 0.28 })); on(A, w, 'pickling', 'maxX', 15.4, () => { A.ladder('steel', 0, 0.2, 6.6, 0.22, 0, { hoops: 2.4 }); });
-  on(A, w, 'pickling', 'maxX', 20, () => run(A, -5.4, 5.4, 4.5, [['lag', 0.1], ['oldIron', 0.05], ['copper', 0.035]]));
+  // The east side: the gas room beyond the stores, the flame room beyond the pickling hall. What is given off in them leaves through lead flues over the wall, a fan to each.
+  on(A, w, 'gas', 'maxX', 32, () => { fan(A, 5.4); }); on(A, w, 'gas', 'maxX', 36, () => hose(A)); on(A, w, 'gas', 'maxX', 40, () => cases(A, 4.6)); on(A, w, 'gas', 'maxX', 28.9, () => buckets(A));
+  on(A, w, 'flame', 'maxX', 23.25, () => fan(A, 5.8, { key: 'lag', y: 2.7, r: 0.5, duct: 0.28 })); on(A, w, 'flame', 'maxX', 18.75, () => fan(A, 5.8, { key: 'lag', y: 2.7, r: 0.5, duct: 0.28 })); on(A, w, 'flame', 'maxX', 14.9, () => { A.ladder('steel', 0, 0.2, 6.6, 0.22, 0, { hoops: 2.4 }); });
+  on(A, w, 'flame', 'maxX', 21, () => run(A, -5.4, 5.4, 4.3, [['lag', 0.1], ['oldIron', 0.05], ['copper', 0.035]]));
   // The charge bank's long blank dado: a stair up to a door at the bank's own floor, the dust main and its cyclones, cases, a blind door.
   on(A, w, 'charge', 'maxX', -4, () => {
     const y = 3.2; A.box('caseDark', [1.2, 2.2, 0.06], [0, y + 1.1, 0.02], { solid: false }); A.within([-0.58, y + 0.02, 0.07], () => A.leaf(1.16, 2.2, { key: 'paintGreen' })); for (const s of [-1, 1]) A.box('wallConcrete', [0.18, 2.35, 0.2], [s * 0.7, y + 1.15, 0.06], {}); A.box('wallConcrete', [1.7, 0.26, 0.24], [0, y + 2.42, 0.08], {});

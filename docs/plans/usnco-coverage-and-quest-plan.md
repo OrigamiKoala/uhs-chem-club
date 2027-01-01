@@ -1,10 +1,12 @@
 # AP and USNCO coverage: what is missing, and the quests to add
 
-Written 2026-12-23, reworked 2026-12-30. Phases 1 and 2 are built; phases 3 to 7 are not started.
+Written 2026-12-23, reworked 2026-12-30. Phases 1, 2, 4 and 6 are built; phases 3, 5 and 7 are not started.
 
 **Phase 2 is built (2026-12-31):** MIR-3 is Mirrowen's `q10-closed` (9 stages), QUI-1 and QUI-3 are Quicklight's `q7-orders` (8) and `q9-paths` (9), and TEE-1 is Teeter's `q9-slope` (8). With phase 1 the game had 108 benches and 1,264 stages.
 
-**Phase 4 is built (2026-12-31), before phase 3:** TEE-2 and TEE-3 are Teeter's `q10-pressure` and `q11-select`, VER-1 and VER-2 are Verdigris's `q10-polyprotic` and `q11-solids`, and BRI-3 and BRI-4 are Brinewire's `q9-ladder` and `q10-meter`, 8 stages each. `q7` and `q8` in Brinewire are kept for phase 3. The game has 114 benches and 1,312 stages. Each bench has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
+**Phase 4 is built (2026-12-31), before phase 3:** TEE-2 and TEE-3 are Teeter's `q10-pressure` and `q11-select`, VER-1 and VER-2 are Verdigris's `q10-polyprotic` and `q11-solids`, and BRI-3 and BRI-4 are Brinewire's `q9-ladder` and `q10-meter`, 8 stages each. `q7` and `q8` in Brinewire are kept for phase 3. The game then had 114 benches and 1,312 stages. Each bench has a photographed room of its own. The three worlds' briefing films were not refilmed, by the owner's choice, so they do not show the new rooms.
+
+**Phase 6 is built (2027-01-01), before phases 3 and 5:** KET-4 to KET-7 are Kettle's `q13-colors`, `q14-tests`, `q15-metals` and `q16-nonmetals`, 8 stages each, with 40 olympiad practice questions. The game has 118 benches and 1,344 stages. Each bench has a photographed room of its own. Kettle's briefing film was not refilmed, by the owner's choice, so it does not show the new rooms, and it shows the lime kilns where they used to stand.
 
 **Phase 1 progress, 2026-12-31.**
 - Built: `q12-predict`, `q11-leftover`, `q10-formula` (Kettle) and `q11-measure` (Mirrowen), the two `q8-kinds` stages, the 29 single stages, and 86 AP practice questions.

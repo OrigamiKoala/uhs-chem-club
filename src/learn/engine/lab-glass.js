@@ -55,6 +55,17 @@ export function liquidMaterial(THREE, own = m => m, { tint, opacity }) {
   return m;
 }
 
+/** A colored gas filling the room over a liquid: thickest where the eye looks through the middle of the glass, gone at its edges. `tint` and `opacity` are set by the vessel. */
+export function gasMaterial(THREE, own = m => m, { tint, opacity }) {
+  const m = own(new THREE.MeshStandardMaterial({ color: tint, roughness: 1, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.FrontSide }));
+  m.userData.noBake = true; m.userData.noWorldCover = true;
+  addPatch(m, {
+    key: 'lab-gas', share: 'lab-gas',
+    color: c => { const through = clamp(dot(positionViewDirection, normalViewGeometry).abs(), 0, 1); return vec4(c.rgb, c.a.mul(through.pow(0.75))); }
+  });
+  return m;
+}
+
 /** A closed wall profile `[r, y]` (outer face up, over a round rim, inner face down to the floor) from the outer profile a vessel already has. */
 export function wallProfile(outer, wall, floor) {
   const top = outer[outer.length - 1]; const pts = outer.map(([r, y]) => [Math.max(0.0001, r), y]);

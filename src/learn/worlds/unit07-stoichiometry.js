@@ -18,7 +18,7 @@ export const UNIT_07 = {
   place: 'Foundry works',
   title: 'Stoichiometry and Reactions',
   line: 'Chemical equations, reaction types, and stoichiometry.',
-  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across ten benches and a furnace boss.',
+  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across ten benches and a furnace boss, with four optional benches on the reactions of ions, metals and nonmetals.',
 
   quests: [
     {
@@ -111,6 +111,50 @@ export const UNIT_07 = {
       status: 'live',
       optional: true,
       module: () => import('../quests/unit07/q9-hsab.js')
+    },
+    {
+      id: 'q13-colors',
+      title: 'Colors of Ions',
+      line: 'Name an ion from its flame, its color and the solids it forms.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit07/q13-colors.js')
+    },
+    {
+      id: 'q14-tests',
+      title: 'Naming an Unknown',
+      line: 'Find out which ions are in a solution, one solid at a time.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit07/q14-tests.js')
+    },
+    {
+      id: 'q15-metals',
+      title: 'Reactions of Metals',
+      line: 'Work out what a metal does with water, air, ammonia, acid and base.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit07/q15-metals.js')
+    },
+    {
+      id: 'q16-nonmetals',
+      title: 'Reactions of Nonmetals',
+      line: 'Work out what nonmetals and their compounds do from oxidation numbers.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      optional: true,
+      beyondAp: true,
+      module: () => import('../quests/unit07/q16-nonmetals.js')
     },
     {
       id: 'boss-golem',

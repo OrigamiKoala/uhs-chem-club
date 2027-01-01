@@ -25,7 +25,7 @@ export const POSTS = Object.freeze({
   'ionic-12': { pos: [-33.25, -6.25], look: [0, 0] },
   'change-13': { pos: [-11.75, 58.75], look: [0, 76] },
   'names-14': { pos: [35.75, 94.75], look: [0, 76] },
-  'names-15': { pos: [70.75, 59.75], look: [0, 76] },
+  'names-15': { pos: [61.75, 63.25], look: [0, 76] },
   'stoich-16': { pos: [19.75, -0.25], look: [0, 0] },
   'hsab-17': { pos: [-19.25, -44.75], look: [0, 76] },
   'change-18': { pos: [-26.25, 83.25], look: [0, 76] }
@@ -35,7 +35,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-boss', name: 'Magda Rusk', role: 'Furnace boss', model: 'crew-f101',
     bio: 'Locked out of her own foundry for a week while strangers ruined her bricks.',
-    helpsWith: ['q12-predict', 'boss-golem'],
+    helpsWith: ['q12-predict', 'q15-metals', 'boss-golem'],
     schedule: [
       { post: 'names-6', act: 'look', for: [20, 30] },
       { post: 'change-18', act: 'idle', for: [15, 25] },
@@ -48,6 +48,9 @@ export const CREW = Object.freeze([
         ['Aurelio and Felix barely slept all week. I won’t let my crew take the fall for someone else’s forged log.']
       ],
       afterBench: {
+        'q15-metals': [
+          ['Every scrap bin has a card on it now that says what puts it out. Water’s only on two of them.']
+        ],
         'q12-predict': [
           ['We emptied every drum in the order you gave us, and nobody got hurt.']
         ]
@@ -208,7 +211,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-loader', name: 'Nils Corran', role: 'Ore loader', model: 'crew-m103',
     bio: 'Shovels ore carts and caught black dust on deliveries that never came from here.',
-    helpsWith: ['q3-change', 'q10-formula'],
+    helpsWith: ['q3-change', 'q10-formula', 'q13-colors'],
     schedule: [
       { post: 'titrate-4', act: 'look', for: [20, 30] },
       { post: 'stoich-16', act: 'idle', for: [15, 25] },
@@ -226,6 +229,9 @@ export const CREW = Object.freeze([
         ],
         'q10-formula': [
           ['So the black dust is a different iron oxide from our red ore. Somebody else’s ore was riding in our carts.']
+        ],
+        'q13-colors': [
+          ['I hold a pinch of every unmarked sack in a flame before it goes on a cart. My cousin does the watching.']
         ]
       }
     },
@@ -265,7 +271,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-assayer', name: 'Hana Ostrova', role: 'Lab tester', model: 'lab-f153',
     bio: 'Locks spare lab notes in a safe after someone altered her ore records.',
-    helpsWith: ['q4-balance', 'q9-hsab'],
+    helpsWith: ['q4-balance', 'q9-hsab', 'q14-tests'],
     schedule: [
       { post: 'names-15', act: 'idle', for: [20, 30] },
       { post: 'names-2', act: 'idleShift', for: [15, 25] },
@@ -283,6 +289,9 @@ export const CREW = Object.freeze([
         ],
         'q9-hsab': [
           ['Pulling those mixed metals apart saved us from scrapping a whole week’s batch.']
+        ],
+        'q14-tests': [
+          ['I worked down the list, one reagent at a time. It’s slow, and I slept fine after it.']
         ]
       }
     },
@@ -322,7 +331,7 @@ export const CREW = Object.freeze([
   {
     id: 'kettle-clerk', name: 'Felix Ambry', role: 'Night clerk', model: 'town-m009',
     bio: 'Tore the real weight sheet out of his ledger to save Aurelio’s career.',
-    helpsWith: ['q2-names'],
+    helpsWith: ['q2-names', 'q16-nonmetals'],
     schedule: [
       { post: 'hsab-5', act: 'idleShift', for: [40, 60] },
       { post: 'hsab-17', act: 'look', for: [15, 25] },
@@ -338,6 +347,9 @@ export const CREW = Object.freeze([
       afterBench: {
         'q2-names': [
           ['Matching those smeared labels back to their real names saved my desk from a week of mix-ups.']
+        ],
+        'q16-nonmetals': [
+          ['Bleach has its own shelf now, on the far wall. I painted the line myself.']
         ]
       }
     },

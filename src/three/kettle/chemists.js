@@ -5,15 +5,10 @@
 
 import * as THREE from 'three';
 import { TINT } from './gear.js';
-import { start, finish, tank, drum, vessel, rack, bottle, carboy } from './bay-parts.js';
+import { start, finish, tank, drum, vessel, rack, bottle, carboy, chain, fumeCupboard, sinkBench } from './bay-parts.js';
 
 const H = Math.PI / 2;
 
-/** A chain of oval links from a to b, hanging. */
-function chain(L, mat, a, b, { link = 0.034, r = 0.0045 } = {}) {
-  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), n = Math.max(2, Math.round(A.distanceTo(B) / link)), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
-  for (let i = 0; i < n; i++) { const g = new THREE.TorusGeometry(link * 0.42, r, 5, 10); g.scale(0.72, 1.55, 1); if (i % 2) g.rotateY(H); g.applyQuaternion(q); L.add(mat, g, ...A.clone().lerp(B, (i + 0.5) / n).toArray()); }
-}
 /** Lumps of a wet solid spread on a tray `w` by `d`: an uneven bed with its edge fallen in. */
 function bed(L, mat, w, d, t, x, y, z, seed) {
   const N = 9, R = 11, g = new THREE.PlaneGeometry(w, d, N, R), p = g.attributes.position; g.rotateX(-H);
@@ -311,19 +306,10 @@ export function buildLaboratory(w) {
   L.bent(S.iron, [[mx - 0.86, 0.01, mz + 0.96], [mx - 0.85, 0.7, mz + 0.87], [mx - 0.845, 1.32, mz + 0.8]], 0.0085, 7, 10); L.ring(S.iron, 0.032, 0.007, mx - 0.845, 1.35, mz + 0.8, [0, 0.4, 0]); G.piece(g, 'bucket', mx - 0.55, 0, mz + 1.2, { ry: 0.5, scale: 0.78 }); G.heap(g, 0.17, 0.08, M.coal, mx - 0.55, 0.2, mz + 1.2, { lumps: 5, spill: -0.3 });
   h.solid(mx, mz + 0.1, 0.86, 0.95); h.round(mx - 0.55, mz + 1.2, 0.26);
 
-  // THE FUME CUPBOARD in the left corner: a sashed timber case on a cupboard, tiled at the back, its duct to the roof in flanged lengths.
-  const fx = room.x0 + 0.85, fz = room.z0 + 0.47, fd = 0.88, front = room.z0 + 0.02 + fd;
-  L.cupboards(fx - 0.76, fx + 0.76, room.z0 + 0.02, { d: fd, bays: 3, stone: M.stone });
-  for (const a of [-1, 1]) for (const z of [room.z0 + 0.07, front - 0.05]) L.board(0.07, 1.42, 0.07, fx + a * 0.72, 0.93 + 0.71, z, { grain: 'y', c: 0.006 });
-  L.slab(S.bisque, 1.38, 1.4, 0.012, fx, 1.64, room.z0 + 0.032, 0); L.tiles(M.tile, fx - 0.685, fx + 0.685, 0.935, 2.285, room.z0 + 0.038, { seed: 11, missing: 0.03 });
-  for (const a of [-1, 1]) { L.slab(S.glass, 0.004, 1.34, fd - 0.19, fx + a * 0.72, 1.63, (room.z0 + front) / 2 + 0.02, 0); L.board(0.05, 0.05, fd - 0.18, fx + a * 0.72, 0.96, (room.z0 + front) / 2 + 0.02, { grain: 'z' }); }
-  L.board(1.56, 0.09, fd + 0.05, fx, 2.385, (room.z0 + front) / 2 + 0.02, { grain: 'x', c: 0.012 }); L.board(1.5, 0.05, 0.03, fx, 2.45, front + 0.02, { grain: 'x', c: 0.01 }); L.board(1.37, 0.12, 0.05, fx, 2.28, front - 0.05, { grain: 'x' });
-  { const y = 1.44, hh = 0.8, z = front - 0.045; for (const q of [0, 1]) L.board(1.36, 0.055, 0.032, fx, y + q * hh, z, { grain: 'x' }); for (const a of [-1, 0, 1]) L.board(a ? 0.05 : 0.026, hh - 0.055, 0.032, fx + a * 0.655, y + hh / 2, z, { grain: 'y' }); L.slab(S.glass, 1.28, hh - 0.04, 0.003, fx, y + hh / 2, z, 0); for (const a of [-1, 1]) { L.at(fx + a * 0.4, y, z + 0.016, () => L.bent(S.brass, [[-0.04, 0, 0], [-0.034, 0, 0.026], [0.034, 0, 0.026], [0.04, 0, 0]], 0.005, 7, 12)); L.rod(S.sheet, [fx + a * 0.672, y + 0.03, z + 0.02], [fx + a * 0.672, 2.23, z + 0.02], 0.003, 6); } }
-  L.lathe(M.lag, [[0.24, 0], [0.24, 0.1], [0.16, 0.24], [0.16, room.top - 2.42]], fx, 2.43, fz - 0.08, { n: 24, r: 0.02 }); for (const y of [2.68, 3.6, 4.6]) L.lathe(M.darkSteel, L.soft([[0.158, 0], [0.2, 0], [0.2, 0.04], [0.158, 0.04]], 0.004), fx, y, fz - 0.08, { n: 24 });
-  for (const [a, y] of [[-0.55, 0.8], [0.55, 0.8]]) L.at(fx + a, y + 0.06, front + 0.03, () => { L.lathe(S.brass, L.soft([[0, 0], [0.02, 0], [0.02, 0.006], [0.009, 0.01], [0.009, 0.03], [0, 0.031]], 0.002), 0, 0, 0, { n: 14, rot: [H, 0, 0] }); L.slab(S.brass, 0.045, 0.012, 0.007, 0, 0, 0.032, 0.002); });
+  // THE FUME CUPBOARD in the left corner.
+  const fx = room.x0 + 0.85, fz = room.z0 + 0.47; fumeCupboard(h, fx);
   L.at(fx - 0.42, T, fz + 0.02, () => L.bottle({ h: 0.28, kind: 'amber' })); L.at(fx - 0.2, T, fz - 0.1, () => L.bottle({ h: 0.25, kind: 'amber' })); L.at(fx + 0.46, T, fz - 0.05, () => L.bottle({ h: 0.3, of: S.straw }));
   L.at(fx + 0.13, T, fz + 0.06, () => { L.tripod(0.17); L.bunsen({ h: 0.13 }); L.at(0, 0.173, 0, () => L.open('beaker', 0.15, { of: S.blue, level: 0.45 })); }); L.at(fx + 0.02, T + 0.0012, fz + 0.22, () => L.spill(M.spillDark, 0.07, 15));
-  h.solid(fx, fz, 0.8, 0.5);
 
   // THE BALANCE on its own stone, against the right wall: nothing that shakes the bench shakes this. Its weights, a covered dish, two samples waiting.
   const wx = room.x1 - 0.52, wz = 1.75;
@@ -334,19 +320,8 @@ export function buildLaboratory(w) {
   L.at(wx - 0.2, 0.881, wz + 0.68, { ry: 1.2 }, () => L.papers(2));
   h.solid(wx, wz, 0.42, 0.86);
 
-  // THE SINK, further down the same wall: a stoneware trough in its own bench under a swan-necked tap, a peg board of draining glass over it, carboys beside.
-  const sk = 4.95, back = room.x1 - 0.02;
-  L.at(back, 0, sk, { ry: -H }, () => {
-    const X = 1.15, d = 0.62; L.cupboards(-X, X, 0, { d, bays: 4, hollow: 0.22 });
-    for (const [a, b] of [[-X - 0.03, -0.62], [0.06, X + 0.03]]) L.slab(M.stone, b - a, 0.04, d + 0.045, (a + b) / 2, 0.91, (d + 0.045) / 2, 0.009); L.slab(M.stone, 0.68, 0.04, 0.13, -0.28, 0.91, 0.065, 0.006); L.slab(M.stone, 0.68, 0.04, 0.09, -0.28, 0.91, d, 0.009);
-    L.at(-0.28, 0.915, 0.354, () => L.sink(0.68, 0.46, 0.2)); L.at(-0.28, 0.93, 0.065, () => L.swanTap(0.36, { reach: 0.24 }));
-    L.slab(S.bisque, X * 2, 0.6, 0.008, 0, 1.23, 0.002, 0); L.tiles(M.tile, -X, X, 0.93, 1.53, 0.006, { seed: 23 });
-    L.board(1.0, 0.62, 0.025, 0.56, 1.27, 0.03, { grain: 'x' }); for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const x = 0.15 + c * 0.165, y = 1.04 + r * 0.19; L.rod(M.joinery, [x, y, 0.04], [x, y + 0.045, 0.15], 0.0065, 8); const n = (r * 5 + c * 3) % 7; if (n > 4) continue; L.at(x, y + 0.03 + (n % 2 ? 0.105 : 0.12), 0.125, { rot: [Math.PI - 0.32, 0, 0] }, () => (n === 0 ? L.open('conical', 0.13) : n === 1 ? L.open('beaker', 0.1) : n === 2 ? L.tube(0.15) : n === 3 ? L.open('round', 0.11) : L.funnel(0.04))); }
-    for (let i = 0; i < 8; i++) L.slab(M.joinery, 0.022, 0.008, 0.46, 0.16 + i * 0.045, 0.936, 0.32, 0.002); for (const z of [0.12, 0.52]) L.slab(M.joinery, 0.37, 0.007, 0.024, 0.318, 0.9335, z, 0.001); L.at(0.24, 0.94, 0.3, { rot: [Math.PI, 0, 0] }, () => L.at(0, -0.12, 0, () => L.open('beaker', 0.12))); L.at(0.4, 1.06, 0.24, { rot: [Math.PI, 0, 0] }, () => L.open('beaker', 0.12));
-    L.at(0.92, 0.93, 0.32, () => L.bottle({ h: 0.3, kind: 'green', stop: 'cork' })); L.at(0.74, 0.93, 0.42, () => L.cylinder(0.25)); L.at(-0.92, 0.93, 0.34, () => { L.slab(S.yellow, 0.095, 0.03, 0.06, 0, 0.015, 0, 0.011); L.rod(M.joinery, [-0.04, 0.012, 0.13], [0.09, 0.012, 0.16], 0.006, 8); L.rod(S.sheet, [0.09, 0.012, 0.16], [0.17, 0.012, 0.178], 0.013, 10, 0.016); }); L.at(-0.6, 0.86, d + 0.024, () => { L.rod(S.brass, [-0.18, 0, 0.02], [0.18, 0, 0.02], 0.005, 8); L.at(0, 0, 0.02, () => L.hung(M.cloth, 0.26, 0.42, 0.3, 4)); });
-  });
-  G.run(g, [[room.x1 - 0.1, room.top, sk - 0.55], [room.x1 - 0.1, 1.72, sk - 0.55], [room.x1 - 0.1, 1.72, sk - 0.31], [room.x1 - 0.1, 1.5, sk - 0.31]], 0.018, M.lag, { flanges: false });
-  h.solid(room.x1 - 0.36, sk, 0.38, 1.2);
+  // THE SINK, further down the same wall, carboys beside.
+  const sk = 4.95; sinkBench(h, sk);
   for (const [dz, s] of [[-1.62, 0.95], [1.6, 1]]) if (dz > 0) carboy(h, room.x1 - 0.42, 0, sk + dz, s); h.round(room.x1 - 0.42, sk + 1.6, 0.34);
 
   // The chemist's desk by the front wall: the day's sheets, a lamp, the stool pushed back; a chest of sample drawers with what would not fit in it on top.

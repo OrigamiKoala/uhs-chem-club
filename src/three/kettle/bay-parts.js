@@ -1,6 +1,6 @@
 /**
  * kettle/bay-parts.js — What every bay of the works is put together from: the bench and its cased instrument, the host's own frame and lamps, tanks,
- * vessels, racks, bottles. The ten hosts are in `stations.js` and `chemists.js`.
+ * vessels, racks, bottles. The fourteen hosts are in `stations.js`, `chemists.js` and `ion-rooms.js`.
  */
 
 import * as THREE from 'three';
@@ -11,6 +11,8 @@ import { ROOMS } from './works-plan.js';
 import { kitFor } from './kit.js';
 import { gearFor, TINT } from './gear.js';
 import { labware } from '../labware.js';
+
+const H = Math.PI / 2;
 
 /* ----------------------------------------------------------------- the bench */
 
@@ -40,6 +42,17 @@ const STANDS = {
     L.at(-0.06, 0, -0.06, () => { L.stand(0.5); L.ringArm(0.27, 0.1, 0.04); L.at(0, 0.215, 0.1, () => L.funnel(0.052, { paper: true, cake: M.blueSalt })); L.at(0, 0.021, 0.1, () => L.open('conical', 0.17, { of: M.pale, level: 0.35 })); }); L.at(0.2, 0, 0.04, () => L.washBottle(0.27)); L.at(-0.27, 0, 0.06, () => L.basin(0.07, { of: M.blueSalt }));
   },
   burette(L, M) { L.at(0, 0, -0.07, () => { L.stand(0.76); L.clamp(0.52, 0.1, 0.0085); L.at(0, 0.19, 0.1, () => L.burette(0.56, { of: M.pale })); L.at(0, 0.022, 0.1, () => L.open('conical', 0.16, { of: M.water, level: 0.35 })); }); },
+  flames(L, M) {                              // a burner, three salts in their dishes, the wire they are held in the flame on
+    L.at(-0.2, 0, -0.03, () => L.bunsen({ h: 0.19 })); [M.white, M.blueSalt, M.yellow].forEach((of, i) => L.at(0.02 + i * 0.15, 0, -0.06 + (i % 2) * 0.05, () => L.basin(0.062, { of, level: 0.7 })));
+    L.rod(M.glass, [-0.02, 0.006, 0.13], [0.16, 0.006, 0.16], 0.0045, 9); L.rod(M.nickel, [0.16, 0.006, 0.16], [0.24, 0.006, 0.173], 0.0009, 5); L.ring(M.nickel, 0.004, 0.0008, 0.244, 0.006, 0.174, [H, 0, 0], Math.PI * 2, 10);
+  },
+  metals(L, M) {                              // a metal kept under oil, the tongs it is lifted with, a crucible
+    L.at(-0.16, 0, -0.03, () => { L.bottle({ h: 0.26, r: 0.07, of: M.straw, full: 0.8, wideMouth: true, tag: false }); [[0, 0.03, 0], [0.024, 0.055, 0.012], [-0.022, 0.06, -0.01]].forEach(([x, y, z], i) => L.slab(M.nickel, 0.042, 0.03, 0.034, x, y, z, 0.006, [i * 0.4, i, i * 0.3])); });
+    L.at(0.08, 0, -0.04, () => { L.slab(M.bisque, 0.17, 0.03, 0.17, 0, 0.015, 0, 0.005); L.at(0, 0.03, 0, () => L.crucible(0.09, { of: M.white })); }); L.at(0.14, 0.004, 0.13, { ry: 0.25, s: 1.3 }, () => L.tongs());
+  },
+  gases(L, M) {                               // a stoppered flask of a heavy gas, and two bottles that are kept apart
+    L.at(-0.15, 0, -0.02, () => { L.ring(M.cork, 0.05, 0.013, 0, 0.013, 0); L.at(0, 0.014, 0, () => L.open('round', 0.25, { of: M.gasGreen, level: 0.96, stopper: true, marks: false })); }); L.at(0.1, 0, -0.05, () => L.bottle({ h: 0.27, kind: 'amber' })); L.at(0.26, 0, 0.02, () => L.bottle({ h: 0.23, kind: 'white' }));
+  },
   tests(L, M) { L.at(0, 0, 0, { s: 1.4 }, () => L.tubeRack(5, [{}, { of: M.water, level: 0.3 }, {}, { of: M.straw, level: 0.3 }, {}])); L.at(0.26, 0, 0.02, () => L.bunsen({ h: 0.17 })); }
 };
 
@@ -70,7 +83,7 @@ export function buildKtBench(ctx, { kind = 'heap', plate = 'KET-01', skin = 'she
 /** A host's lamps: bright enough to read the room and crew clearly at zero extra light cost. */
 const BAY_LAMP = { intensity: 28, distance: 22 };
 /** Rooms added beside others: a lamp reaches across its own room and no further. Sixteen is the most lamps that may reach one spot (`verify:shaders`). The pickling room has five lamps of its own, so the one over its bench lights the bench. */
-const LAMP_REACH = { filter: 13, laboratory: 11, pickling: 9 };
+const LAMP_REACH = { filter: 13, laboratory: 11, pickling: 9, flame: 10, analysis: 10, gas: 10, metals: 10 };
 
 export function start(w, siteId, name) {
   const k = kitFor(w);
@@ -90,8 +103,10 @@ export function start(w, siteId, name) {
   /** A body's footprint for the walk: a box by its centre and half sizes. */
   const solid = (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd });
   const round = (lx, lz, r) => colliders.push({ lx, lz, r });
-  const L = labware({ mats: { ...w.M, ...w.lab }, wood: w.M.joinery, detail: 0.75, emit: (geo, mat, cast) => { const m = G.mesh(g, geo, mat, 0, 0, 0, cast); if (geo.boundingSphere === null) geo.computeBoundingSphere(); if (geo.boundingSphere.radius < 0.62) m.userData.near = true; } });
-  return { k, G, L, M: w.M, S: w.lab, g, bench, colliders, room, hang, solid, round };
+  const glassware = detail => labware({ mats: { ...w.M, ...w.lab }, wood: w.M.joinery, detail, emit: (geo, mat, cast) => { const m = G.mesh(g, geo, mat, 0, 0, 0, cast); if (geo.boundingSphere === null) geo.computeBoundingSphere(); if (geo.boundingSphere.radius < 0.62) m.userData.near = true; } });
+  // `F` turns the same pieces in fewer faces, for what stands on shelves by the hundred.
+  const L = glassware(0.75), F = glassware(0.45);
+  return { k, G, L, F, M: w.M, S: w.lab, g, bench, colliders, room, hang, solid, round };
 }
 
 /** What a host has that is seen through (glass, liquids, stains), all of one kind drawn at once: no other pass may merge it. */
@@ -210,4 +225,40 @@ export function carboy(h, x, y, z, s = 1) {
     for (const dy of [0.075, 0.33]) L.lathe(S.iron, [[0.2945, dy - 0.012], [0.2965, dy - 0.012], [0.2965, dy + 0.012], [0.2945, dy + 0.012]], 0, 0, 0, { n: 28 });
     for (const q of [-1, 1]) L.bent(S.iron, [[q * 0.297, 0.33, -0.06], [q * 0.32, 0.4, -0.05], [q * 0.325, 0.42, 0], [q * 0.32, 0.4, 0.05], [q * 0.297, 0.33, 0.06]], 0.006, 6, 14);
   });
+}
+
+/** A chain of oval links from a to b, hanging. */
+export function chain(L, mat, a, b, { link = 0.034, r = 0.0045 } = {}) {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), n = Math.max(2, Math.round(A.distanceTo(B) / link)), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  for (let i = 0; i < n; i++) { const g = new THREE.TorusGeometry(link * 0.42, r, 5, 10); g.scale(0.72, 1.55, 1); if (i % 2) g.rotateY(H); g.applyQuaternion(q); L.add(mat, g, ...A.clone().lerp(B, (i + 0.5) / n).toArray()); }
+}
+
+/** A fume cupboard against the back wall, its middle at `fx`: a sashed timber case on a cupboard, tiled at the back, its duct to the roof in flanged lengths. What stands in it stands at 0.93. */
+export function fumeCupboard(h, fx) {
+  const { L, M, S, room } = h, fz = room.z0 + 0.47, fd = 0.88, front = room.z0 + 0.02 + fd;
+  L.cupboards(fx - 0.76, fx + 0.76, room.z0 + 0.02, { d: fd, bays: 3, stone: M.stone });
+  for (const a of [-1, 1]) for (const z of [room.z0 + 0.07, front - 0.05]) L.board(0.07, 1.42, 0.07, fx + a * 0.72, 0.93 + 0.71, z, { grain: 'y', c: 0.006 });
+  L.slab(S.bisque, 1.38, 1.4, 0.012, fx, 1.64, room.z0 + 0.032, 0); L.tiles(M.tile, fx - 0.685, fx + 0.685, 0.935, 2.285, room.z0 + 0.038, { seed: 11, missing: 0.03 });
+  for (const a of [-1, 1]) { L.slab(S.glass, 0.004, 1.34, fd - 0.19, fx + a * 0.72, 1.63, (room.z0 + front) / 2 + 0.02, 0); L.board(0.05, 0.05, fd - 0.18, fx + a * 0.72, 0.96, (room.z0 + front) / 2 + 0.02, { grain: 'z' }); }
+  L.board(1.56, 0.09, fd + 0.05, fx, 2.385, (room.z0 + front) / 2 + 0.02, { grain: 'x', c: 0.012 }); L.board(1.5, 0.05, 0.03, fx, 2.45, front + 0.02, { grain: 'x', c: 0.01 }); L.board(1.37, 0.12, 0.05, fx, 2.28, front - 0.05, { grain: 'x' });
+  { const y = 1.44, hh = 0.8, z = front - 0.045; for (const q of [0, 1]) L.board(1.36, 0.055, 0.032, fx, y + q * hh, z, { grain: 'x' }); for (const a of [-1, 0, 1]) L.board(a ? 0.05 : 0.026, hh - 0.055, 0.032, fx + a * 0.655, y + hh / 2, z, { grain: 'y' }); L.slab(S.glass, 1.28, hh - 0.04, 0.003, fx, y + hh / 2, z, 0); for (const a of [-1, 1]) { L.at(fx + a * 0.4, y, z + 0.016, () => L.bent(S.brass, [[-0.04, 0, 0], [-0.034, 0, 0.026], [0.034, 0, 0.026], [0.04, 0, 0]], 0.005, 7, 12)); L.rod(S.sheet, [fx + a * 0.672, y + 0.03, z + 0.02], [fx + a * 0.672, 2.23, z + 0.02], 0.003, 6); } }
+  L.lathe(M.lag, [[0.24, 0], [0.24, 0.1], [0.16, 0.24], [0.16, room.top - 2.42]], fx, 2.43, fz - 0.08, { n: 24, r: 0.02 }); for (const y of [2.68, 3.6, 4.6]) L.lathe(M.darkSteel, L.soft([[0.158, 0], [0.2, 0], [0.2, 0.04], [0.158, 0.04]], 0.004), fx, y, fz - 0.08, { n: 24 });
+  for (const [a, y] of [[-0.55, 0.8], [0.55, 0.8]]) L.at(fx + a, y + 0.06, front + 0.03, () => { L.lathe(S.brass, L.soft([[0, 0], [0.02, 0], [0.02, 0.006], [0.009, 0.01], [0.009, 0.03], [0, 0.031]], 0.002), 0, 0, 0, { n: 14, rot: [H, 0, 0] }); L.slab(S.brass, 0.045, 0.012, 0.007, 0, 0, 0.032, 0.002); });
+  h.solid(fx, fz, 0.8, 0.5);
+}
+
+/** A stoneware trough in its own bench under a swan-necked tap, against the right wall with its middle at z = `sk`, a peg board of draining glass over it. */
+export function sinkBench(h, sk) {
+  const { G, L, M, S, g, room } = h, back = room.x1 - 0.02;
+  L.at(back, 0, sk, { ry: -H }, () => {
+    const X = 1.15, d = 0.62; L.cupboards(-X, X, 0, { d, bays: 4, hollow: 0.22 });
+    for (const [a, b] of [[-X - 0.03, -0.62], [0.06, X + 0.03]]) L.slab(M.stone, b - a, 0.04, d + 0.045, (a + b) / 2, 0.91, (d + 0.045) / 2, 0.009); L.slab(M.stone, 0.68, 0.04, 0.13, -0.28, 0.91, 0.065, 0.006); L.slab(M.stone, 0.68, 0.04, 0.09, -0.28, 0.91, d, 0.009);
+    L.at(-0.28, 0.915, 0.354, () => L.sink(0.68, 0.46, 0.2)); L.at(-0.28, 0.93, 0.065, () => L.swanTap(0.36, { reach: 0.24 }));
+    L.slab(S.bisque, X * 2, 0.6, 0.008, 0, 1.23, 0.002, 0); L.tiles(M.tile, -X, X, 0.93, 1.53, 0.006, { seed: 23 });
+    L.board(1.0, 0.62, 0.025, 0.56, 1.27, 0.03, { grain: 'x' }); for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { const x = 0.15 + c * 0.165, y = 1.04 + r * 0.19; L.rod(M.joinery, [x, y, 0.04], [x, y + 0.045, 0.15], 0.0065, 8); const n = (r * 5 + c * 3) % 7; if (n > 4) continue; L.at(x, y + 0.03 + (n % 2 ? 0.105 : 0.12), 0.125, { rot: [Math.PI - 0.32, 0, 0] }, () => (n === 0 ? L.open('conical', 0.13) : n === 1 ? L.open('beaker', 0.1) : n === 2 ? L.tube(0.15) : n === 3 ? L.open('round', 0.11) : L.funnel(0.04))); }
+    for (let i = 0; i < 8; i++) L.slab(M.joinery, 0.022, 0.008, 0.46, 0.16 + i * 0.045, 0.936, 0.32, 0.002); for (const z of [0.12, 0.52]) L.slab(M.joinery, 0.37, 0.007, 0.024, 0.318, 0.9335, z, 0.001); L.at(0.24, 0.94, 0.3, { rot: [Math.PI, 0, 0] }, () => L.at(0, -0.12, 0, () => L.open('beaker', 0.12))); L.at(0.4, 1.06, 0.24, { rot: [Math.PI, 0, 0] }, () => L.open('beaker', 0.12));
+    L.at(0.92, 0.93, 0.32, () => L.bottle({ h: 0.3, kind: 'green', stop: 'cork' })); L.at(0.74, 0.93, 0.42, () => L.cylinder(0.25)); L.at(-0.92, 0.93, 0.34, () => { L.slab(S.yellow, 0.095, 0.03, 0.06, 0, 0.015, 0, 0.011); L.rod(M.joinery, [-0.04, 0.012, 0.13], [0.09, 0.012, 0.16], 0.006, 8); L.rod(S.sheet, [0.09, 0.012, 0.16], [0.17, 0.012, 0.178], 0.013, 10, 0.016); }); L.at(-0.6, 0.86, d + 0.024, () => { L.rod(S.brass, [-0.18, 0, 0.02], [0.18, 0, 0.02], 0.005, 8); L.at(0, 0, 0.02, () => L.hung(M.cloth, 0.26, 0.42, 0.3, 4)); });
+  });
+  G.run(g, [[room.x1 - 0.1, room.top, sk - 0.55], [room.x1 - 0.1, 1.72, sk - 0.55], [room.x1 - 0.1, 1.72, sk - 0.31], [room.x1 - 0.1, 1.5, sk - 0.31]], 0.018, M.lag, { flanges: false });
+  h.solid(room.x1 - 0.36, sk, 0.38, 1.2);
 }
