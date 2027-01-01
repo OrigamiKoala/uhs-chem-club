@@ -13,6 +13,7 @@ body.pixel-mode .lab-view { background: #0f0e10; }
 .lab-card.error-state { animation: lab-nudge 160ms linear; }
 @keyframes lab-nudge { 33% { transform: translateX(-3px); } 66% { transform: translateX(3px); } }
 .lab-title { font-family: var(--font-display); font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.45rem; }
+.lab-words-head { margin: 1.1rem 0 0.45rem; }
 .lab-prompt { font-size: var(--fs-body); line-height: 1.45; color: var(--text-bright); margin: 0 0 0.8rem; }
 .lab-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 0.6rem 1.1rem 0.8rem; border-top: 1px solid var(--border-durasteel); }
 .lab-tools > div { display: flex; gap: 6px; flex-wrap: wrap; }
