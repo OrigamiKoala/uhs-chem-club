@@ -911,6 +911,106 @@
           ],
           "answer": "c",
           "explanation": "Carbon on magnesium is a very strong base. It takes the nearest acidic proton before it can add to anything else."
+        },
+        {
+          "id": "s3-groups#b13",
+          "quest": "s3-groups",
+          "question": "What is the name of $\\smiles{CCC(C)CC=O}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "3-methylpentanal"
+            },
+            {
+              "id": "b",
+              "label": "3-methylpentan-1-one"
+            },
+            {
+              "id": "c",
+              "label": "4-methylpentanal"
+            },
+            {
+              "id": "d",
+              "label": "3-ethylbutanal"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The aldehyde carbon is number 1, and the longest chain that holds it has five carbons. The branch is on carbon 3."
+        },
+        {
+          "id": "s3-groups#b14",
+          "quest": "s3-groups",
+          "question": "Which molecule is 2-chlorobutanoic acid?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{ClCCCC(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(Cl)CC(=O)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC(Cl)C(=O)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(Cl)C(=O)O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The carbon of the acid is number 1, so chlorine stands on the carbon next to it. Four carbons make the chain."
+        },
+        {
+          "id": "s3-groups#b15",
+          "quest": "s3-groups",
+          "question": "Methoxide joins two molecules of $\\smiles{CCCC(=O)OC}$, and methanol leaves. What is the product after acid is added?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCC(=O)CCCC(=O)OC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC(=O)C(CC)C(=O)OC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCC(O)C(CC)C(=O)OC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCC(=O)OC(=O)CCC}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The carbon next to one carbonyl attacks the other ester, and methoxide leaves from there. What is left is a ketone with an ester two carbons along."
+        },
+        {
+          "id": "s3-groups#b16",
+          "quest": "s3-groups",
+          "question": "A Wittig reaction is to make $\\smiles{CC(C)=CC1CCCCC1}$. Which pair of molecules does it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)O}$ and $\\smiles{O=CC1CCCCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(C)=O}$ and $\\smiles{O=CC1CCCCC1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)Br}$ and $\\smiles{OCC1CCCCC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)=O}$ and $\\smiles{C[P+](C)(C)[CH-]C1CCCCC1}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Cut the C=C in two. One half was a carbonyl, and the other half was the carbon that phosphorus held."
         }
       ]
     },
@@ -1215,6 +1315,106 @@
           ],
           "answer": "b",
           "explanation": "In acid the oxygen of the ring is charged, and the more branched carbon holds more of that positive charge. The alcohol joins there."
+        },
+        {
+          "id": "s4-stereo#b13",
+          "quest": "s4-stereo",
+          "question": "Bromine and light put one bromine on $\\smiles{CC1CCCCC1}$. Which product is the main one?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{BrCC1CCCCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC1CCCCC1Br}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC1CCC(Br)CC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC1(Br)CCCCC1}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "A bromine atom takes the hydrogen that leaves the lowest radical. That is the one on the carbon with three carbon neighbors."
+        },
+        {
+          "id": "s4-stereo#b14",
+          "quest": "s4-stereo",
+          "question": "$\\ce{HBr}$ adds to $\\smiles{CC1=CCCCC1}$ with a peroxide present. Where does bromine end up?",
+          "options": [
+            {
+              "id": "a",
+              "label": "On the carbon of the C=C that has a hydrogen"
+            },
+            {
+              "id": "b",
+              "label": "On the carbon of the C=C that holds the $\\ce{CH3}$"
+            },
+            {
+              "id": "c",
+              "label": "On the $\\ce{CH3}$ group"
+            },
+            {
+              "id": "d",
+              "label": "On both carbons of the C=C"
+            }
+          ],
+          "answer": "a",
+          "explanation": "With a peroxide the bromine atom adds first. It joins the less crowded carbon and leaves the single electron on the more branched one."
+        },
+        {
+          "id": "s4-stereo#b15",
+          "quest": "s4-stereo",
+          "question": "Ozone and then zinc act on $\\smiles{CC=C1CCCC1}$. What forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(=O)O}$ and $\\smiles{O=C1CCCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCO}$ and $\\smiles{OC1CCCC1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC=O}$ and $\\smiles{O=C1CCCC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(=O)CCCCC=O}$ only"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The C=C is cut, and each of its carbons becomes a carbonyl. Zinc is mild, so the aldehyde stays an aldehyde."
+        },
+        {
+          "id": "s4-stereo#b16",
+          "quest": "s4-stereo",
+          "question": "Hydrogen is added to $\\smiles{CCCC#CC}$ on a poisoned metal. Which molecule forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC/C=C\\C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC/C=C/C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCCCC=C}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Both hydrogens come from the metal to one side, so the two chains end up on the same side. The poisoned metal stops at the alkene."
         }
       ]
     },
@@ -1519,6 +1719,56 @@
           ],
           "answer": "b",
           "explanation": "When both can go back, molecules keep crossing the hills in both directions. After a long time most are where the energy is lowest."
+        },
+        {
+          "id": "s5-rings#b13",
+          "quest": "s5-rings",
+          "question": "Which nitrogen of $\\smiles{NCCC1=CNC2=CC=CC=C12}$ takes a proton first?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one in the ring, because it already holds a hydrogen"
+            },
+            {
+              "id": "b",
+              "label": "Both at once, because both hold a lone pair"
+            },
+            {
+              "id": "c",
+              "label": "Neither, because the rings share both pairs"
+            },
+            {
+              "id": "d",
+              "label": "The one at the end of the chain, because its pair is free"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The pair of the nitrogen in the ring is part of the aromatic ring. The other nitrogen has single bonds only, and its pair is free."
+        },
+        {
+          "id": "s5-rings#b14",
+          "quest": "s5-rings",
+          "question": "An ether solution of $\\smiles{CCC1=CC=CC=C1C(=O)O}$ and $\\smiles{CCC1=CC=CC=C1O}$ is shaken with $\\ce{HCO3-}$ in water. What is in the water afterward?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The ion of the acid"
+            },
+            {
+              "id": "b",
+              "label": "The ions of both"
+            },
+            {
+              "id": "c",
+              "label": "The ion of the phenol"
+            },
+            {
+              "id": "d",
+              "label": "Neither of them"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{HCO3-}$ is strong enough to take the proton of a carboxylic acid, with a $\\mathrm{p}K_a$ near 4. A plain phenol, near 10, keeps its proton and stays in the ether."
         }
       ]
     },
@@ -1823,6 +2073,56 @@
           ],
           "answer": "a",
           "explanation": "The dip is a carbonyl, which leaves out the ring. Both aldehydes would show a hydrogen of area 1 above 9 ppm, so the ketone is left."
+        },
+        {
+          "id": "s6-spectra#b13",
+          "quest": "s6-spectra",
+          "question": "$\\ce{C4H10O}$ does not change the color of chromic acid. It gives one strong, wide dip near 3400 $\\text{cm}^{-1}$. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCO}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(C)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(C)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCOCC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The dip shows an $\\ce{OH}$, so the ether is out. Only an alcohol with no hydrogen on the carbon that holds oxygen leaves chromic acid orange."
+        },
+        {
+          "id": "s6-spectra#b14",
+          "quest": "s6-spectra",
+          "question": "Which one of these gives a silver mirror with Tollens' reagent but no yellow solid with iodine in base?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC=O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)=O}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The mirror needs an aldehyde. The yellow solid needs a $\\ce{CH3}$ on the carbonyl carbon, and among the aldehydes only the one with two carbons has it."
         }
       ]
     },
@@ -2127,6 +2427,56 @@
           ],
           "answer": "a",
           "explanation": "Without its proton that oxygen attacks the phosphate next to it, and the rest of the chain leaves. In DNA only a hydroxide from outside can attack, and the charge of the phosphate keeps it away."
+        },
+        {
+          "id": "s7-biochem#b13",
+          "quest": "s7-biochem",
+          "question": "A polymer has this repeat unit: $\\smiles{*CC(F)(F)*}$. What is its monomer?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(F)F}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{FC=CF}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{FC(F)=C(F)F}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C=C(F)F}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two carbons of the long chain make one unit. Put the pi bond back between them, and both fluorines are on the same carbon."
+        },
+        {
+          "id": "s7-biochem#b14",
+          "quest": "s7-biochem",
+          "question": "Fifty molecules of $\\smiles{NCCCCC(=O)O}$ join into one open chain. How many water molecules are given off?",
+          "options": [
+            {
+              "id": "a",
+              "label": "49"
+            },
+            {
+              "id": "b",
+              "label": "50"
+            },
+            {
+              "id": "c",
+              "label": "99"
+            },
+            {
+              "id": "d",
+              "label": "100"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Each new amide bond gives off one water. The first molecule needs no bond, and each of the other 49 adds one."
         }
       ]
     },

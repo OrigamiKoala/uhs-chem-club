@@ -1,7 +1,7 @@
 /**
  * Section 2, From a Name to a Structure. The one part of Thornmere where names are the subject (`naming`): a name is given and the molecule is
  * picked or drawn. No stage asks for a name. Names follow the 2013 IUPAC recommendations, with the number just before the ending it belongs to.
- * "Ethyl methyl sulfide" and its kind are the names still in everyday use.
+ * "Ethyl methyl sulfide" and its kind are the names still in everyday use. \u2060 after a hyphen keeps a name on one line.
  */
 const D = 'drawing';
 
@@ -16,7 +16,7 @@ export default {
         { text: 'A number stands just before the part it belongs to. Number the carbons from the end that gives the ending the lowest number. This is hexan-2-one: six carbons, with a ketone at carbon 2.', mols: { a: 'CC(=O)CCCC' }, view: D, mark: { 'a.C1': '1', 'a.C2': '2', 'a.C3': '3', 'a.C4': '4', 'a.C5': '5', 'a.C6': '6' } }
       ],
       mols: { a: 'CC(=O)CCC', b: 'CCCCC=O', c: 'CCC(=O)CC', d: 'CCC(=O)CCC' },
-      prompt: 'Which of these molecules is pentan-3-one?',
+      prompt: 'Which of these molecules is pentan-\u20603-\u2060one?',
       answer: { sites: ['c.C1'] },
       misses: [
         { when: { site: 'a.C1' }, msg: 'That is a ketone with five carbons, but its carbonyl is at carbon 2, counted from the nearer end.' },
@@ -33,7 +33,7 @@ export default {
         { text: 'A carbon group off the main chain is a branch. It stands in front of the name with an ending of its own: methyl for one carbon, ethyl for two, propyl for three. Its number is the carbon that holds it.', mols: { a: 'CC(O)C(CC)CC' }, view: D, tags: { a: '3-ethylpentan-2-ol' } },
         { text: 'Two or three branches of one kind are counted: di for two, tri for three. Each still has its number. A halogen is written the same way, as chloro or bromo.', mols: { a: 'CC(C)CC(C)C=O' }, view: D, tags: { a: '2,4-dimethylpentanal' } }
       ],
-      prompt: 'Draw the molecule with this name: 4-methylpentan-2-one.',
+      prompt: 'Draw the molecule with this name: 4-\u2060methylpentan-\u20602-\u2060one.',
       answer: { smiles: 'CC(=O)CC(C)C' },
       misses: [
         { when: p => ['CC(=O)C(C)CC', 'CCC(C)C(C)=O'].includes(p.smiles), msg: 'Your branch is at carbon 3. Count from the end nearer to the carbonyl, and move the branch one carbon along.' },
@@ -49,7 +49,7 @@ export default {
         { text: 'Only one group can have the ending. From first choice to last: carboxylic acid, aldehyde, ketone, alcohol, amine. The others go in front as prefixes: oxo for a C=O, hydroxy for OH, amino for an amine.', mols: { a: 'O=CCC(C)O' }, view: D, tags: { a: '3-hydroxybutanal' } }
       ],
       mols: { a: 'CC(=O)CCCC(=O)O' },
-      prompt: 'This is 5-oxohexanoic acid. Which carbon does the number 5 stand for?',
+      prompt: 'This is 5-\u2060oxohexanoic acid. Which carbon does the number 5 stand for?',
       answer: { sites: ['a.C2'] },
       misses: [
         { when: { site: 'a.C5' }, msg: 'That is the fifth carbon from the left. The numbers start from the group that has the ending.' },
@@ -66,7 +66,7 @@ export default {
       lead: [
         { text: 'A molecule with a triple bond from carbon to nitrogen, $\\smiles{*C#N}$, is a **nitrile**. Its name is the name of the whole chain with -nitrile after it. The carbon that holds nitrogen is in that chain, as carbon 1.', mols: { a: 'CCCC#N' }, view: D, tags: { a: 'butanenitrile' } }
       ],
-      prompt: 'Draw the molecule with this name: 3-methylbutanenitrile.',
+      prompt: 'Draw the molecule with this name: 3-\u2060methylbutanenitrile.',
       answer: { smiles: 'CC(C)CC#N' },
       misses: [
         { when: p => p.smiles.split('C').length - 1 === 6 && /N/.test(p.smiles), msg: 'Your drawing has six carbons. The carbon that holds nitrogen is already counted in "butane".' },
@@ -99,7 +99,7 @@ export default {
         { text: 'Sulfur stands right below oxygen and makes the same kinds of group. With sulfur in place of the oxygen of an alcohol the molecule is a **thiol**. With sulfur between two carbons, as in an ether, it is a **sulfide**.', mols: { a: 'CCS', b: 'CCSC' }, view: D, stack: true, tags: { a: 'ethanethiol', b: 'ethyl methyl sulfide' } },
         { text: 'When the main chain closes into a ring, cyclo goes in front of its name. Counting starts at the carbon that holds the ending, and goes round the way that gives the branch the lower number.', mols: { a: 'OC1CCCC1C' }, view: D, tags: { a: '2-methylcyclopentan-1-ol' } }
       ],
-      prompt: 'Draw the molecule with this name: 3-methylcyclohexane-1-thiol.',
+      prompt: 'Draw the molecule with this name: 3-\u2060methylcyclohexane-\u20601-\u2060thiol.',
       answer: { smiles: 'CC1CCCC(S)C1' },
       misses: [
         { when: p => /O/.test(p.smiles), msg: 'Your drawing has an oxygen. The ending says which atom stands in its place.' },
@@ -111,7 +111,7 @@ export default {
     },
     {
       idea: 'naming', title: 'Five Parts in One Name', kind: 'sketch',
-      prompt: 'Draw the molecule with this name: 3-ethyl-4-hydroxyhex-5-en-2-one.',
+      prompt: 'Draw the molecule with this name: 3-\u2060ethyl-\u20604-\u2060hydroxyhex-\u20605-\u2060en-\u20602-\u2060one.',
       answer: { smiles: 'CC(=O)C(CC)C(O)C=C' },
       misses: [
         { when: p => p.smiles && !/=C|C=/.test(p.smiles.replace(/=O|O=/g, '')), msg: 'Your drawing has no double bond between carbons. The "en" in the middle of the name asks for one, and the number before it says where it starts.' },

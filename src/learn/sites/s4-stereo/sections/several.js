@@ -41,7 +41,7 @@ export default {
       idea: 'diast', title: 'Same Side, Opposite Side', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 2, cloud: false, naming: true,
       lead: [{ text: 'On a ring, two groups on the same side are **cis** and two groups on opposite sides are **trans**. The word goes in front of the name. A ring cannot turn itself inside out, so the two are different molecules.', mols: { a: 'C[C@H]1CCC[C@H]1C', b: 'C[C@H]1CCC[C@@H]1C' }, view: D, stack: true, tags: { a: 'cis', b: 'trans' } }],
       mols: { a: 'C[C@H]1CC[C@@H](O)C1', b: 'C[C@H]1CCC[C@@H]1O', c: 'C[C@H]1CC[C@H](O)C1', d: 'CC[C@H]1CC[C@H](O)C1' },
-      prompt: 'Which of these drawings shows trans-3-methylcyclopentan-1-ol?',
+      prompt: 'Which of these drawings shows trans-\u20603-\u2060methylcyclopentan-\u20601-\u2060ol?',
       answer: { sites: ['c.C1'], exact: true },
       misses: [
         { when: has(['a.C1']), msg: 'The groups are on the right corners, but both point to the same side of the ring.' },

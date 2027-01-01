@@ -107,7 +107,7 @@ export default {
       idea: 'cross', title: 'The Other Hand of Glucose', kind: 'pick', touch: ['molecule'], one: true, view: D, stack: 'fit', cloud: false,
       lead: [{ text: 'The letters D and L name the two mirror forms of a sugar. Look at the lowest crossing: with its $\\ce{OH}$ on the right the sugar is D, and on the left it is L. Nearly all sugars in living things are D.', mols: { a: flat('O=C[C@@H](O)[C@H](O)[C@H](O)CO'), b: flat('O=C[C@H](O)[C@@H](O)[C@@H](O)CO') }, view: D, stack: 2, tags: { a: 'D', b: 'L' } }],
       mols: { a: flat('O=C[C@H](O)[C@@H](O)[C@H](O)[C@H](O)CO'), b: flat('O=C[C@H](O)[C@@H](O)[C@H](O)[C@@H](O)CO'), c: flat('O=C[C@H](O)[C@@H](O)[C@@H](O)[C@H](O)CO'), d: flat('O=C[C@@H](O)[C@H](O)[C@@H](O)[C@@H](O)CO') }, tags: { a: 'D-glucose', b: '1', c: '2', d: '3' },
-      prompt: 'The first drawing is D-glucose. Which one is L-glucose?',
+      prompt: 'The first drawing is D-glucose. Which one is L-\u2060glucose?',
       answer: { sites: ['d.O1'], exact: true },
       misses: [
         { when: has(['a.O1']), msg: 'That is D-glucose itself.' },
