@@ -39,10 +39,11 @@ import { UNIT_11 } from './worlds/unit11-kinetics.js';
 import { UNIT_12 } from './worlds/unit12-transition-metals.js';
 import { UNIT_13 } from './worlds/unit13-organic.js';
 import { UNIT_14 } from './worlds/unit14-nuclear-chemistry.js';
+import { UNIT_15 } from './worlds/unit15-laboratory.js';
 
 const WORLD_MODULES = [
   UNIT_01, UNIT_02, UNIT_03, UNIT_04, UNIT_05, UNIT_06, UNIT_07,
-  UNIT_08, UNIT_09, UNIT_10, UNIT_11, UNIT_12, UNIT_13, UNIT_14
+  UNIT_08, UNIT_09, UNIT_10, UNIT_11, UNIT_12, UNIT_13, UNIT_14, UNIT_15
 ];
 
 /**
@@ -50,11 +51,13 @@ const WORLD_MODULES = [
  * builder, not an engine: every quest module mounts itself (see quests/_template.js).
  *   chamber — a molecule to work by hand, in sections of stages (`chamber/`)
  *   bench   — a 3D workbench: glassware, balances, instruments
+ *   lab     — an experiment done by hand on a simulated bench (`lab/`); its quests say `play: 'lab'`
  *   field   — out on the surface of the world
  */
 export const ARENAS = {
   chamber: { id: 'chamber', label: 'Chamber' },
   bench: { id: 'bench', label: 'Lab bench' },
+  lab: { id: 'lab', label: 'Laboratory' },
   field: { id: 'field', label: 'Field survey' },
   boss: { id: 'boss', label: 'Boss encounter' }
 };

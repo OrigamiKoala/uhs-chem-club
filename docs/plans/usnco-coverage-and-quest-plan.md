@@ -39,7 +39,7 @@ skill's index of the 2023–2026 National exams (`PAST_SETUPS.md`: 240 Part I qu
   use an idea it teaches part of, and 85 (35%) need something it does not teach. Before Thornmere's sites 2 to 7 the first figure was 79.
 - **Four topics are strong** (atomic structure, thermodynamics, bonding, and now organic). **Three are weak**: stoichiometry and solutions, laboratory and
   descriptive chemistry, and kinetics.
-- **The plan is 35 new benches in ten worlds that exist, 29 single AP stages in benches that exist, one new world of 16 labs and a boss, and seven new sections and four single stages (59 stages) in Thornmere's sites.**
+- **The plan is 35 new benches in ten worlds that exist, 29 single AP stages in benches that exist, one new world of 16 labs, and seven new sections and four single stages (59 stages) in Thornmere's sites.**
 - **Kettle has the largest AP gap in content.** It never asks a student to predict what a reaction makes, and it leaves out precipitation when it lists the types of reaction. Precipitation is an AP requirement, and prediction is needed to write AP equations (section 3, "Kettle and the AP").
 - **Phase 1 is AP only:** four required benches and 31 single stages, 64 stages in all. Phase 2 is four benches that close 28 of the 240 USNCO questions.
 - **Knowledge is not the whole exam.** A student who finishes all of this will have met every syllabus idea. Doing well also takes speed over
@@ -500,7 +500,7 @@ All eight are optional. The AP course description says specific crystal structur
 **The cost this moves around.** Dropping two worlds saves their terrain, crews and films, but each of the 35 benches needs its own place built into a finished, photographed world: a spot in the layout, a host, a pixel re-bake and about ten wiring files. Checks that count sites (such as "nine sites" in
 `tools/verify-verdigris.mjs`) are updated with the bench. Refilm a world's briefing once, after its last new bench.
 
-### 4.6 New world: the laboratory (16 labs and a boss)
+### 4.6 New world: the laboratory (16 labs, no boss)
 
 *Working id `unit15`, last on the road and open from the start like every world.* Each lab asks one question about a real sample, and the student gets the answer by doing the work. Guidance fades in four steps.
 
@@ -547,7 +547,7 @@ The answer is a number for L14 and L15, a name for L13 and L16, and for L12 the 
 **How an answer is graded.** A number passes when it is close to the true value for that student's sample; the report gives the percent error. How close is set lab by lab from what careful work on the bench can reach. In L1 to L11 the arithmetic is checked against the student's own readings.
 Samples differ from student to student and from try to try, and readings carry a small honest scatter, so an answer cannot be passed on. The typed text stays on the student's own device and is not sent to the backend, so it does not follow them to another computer.
 
-**The boss** is a practical in five phases on one new sample: choose a method, prepare a solution, take the data, calculate, find the fault in another crew's result. As everywhere, the chemistry is untimed.
+**No boss.** This is the one world without one (the owner's decision, 2027-01-01): labs 12 to 16 are already a practical with no help, so the world ends on them.
 
 **What it cannot teach:** hands, the feel of glassware, and a plan judged by a person. Part III also scores the written plan, 5 points of 25 in the 2022 key; the game shows a model instead of a score. The README already says labs are needed besides the game; keep that line and update it.
 
@@ -628,7 +628,7 @@ Cumulative coverage counts a question as covered once the quest that closes it i
 | 4 | Equilibria: TEE-2, TEE-3, VER-1, VER-2, BRI-3, BRI-4 | 48 | 23 | 193 (80%) |
 | 5 | Structure: LAN-1, LAN-2, LIG-1 to LIG-5, LOD-3 | 65 | 25 | 218 (91%) |
 | 6 | Descriptive chemistry: KET-4 to KET-7 | 32 | 7, and 11 of the 24 Problem 5 equations | 225 (94%) |
-| 7 | Laboratory: L1 to L16 and the boss | 80 | 7, and the only practice for Part III | 232 (97%) |
+| 7 | Laboratory: L1 to L16 | 75 | 7, and the only practice for Part III | 232 (97%) |
 | Any time after 1 (**built 2027-01-01**) | Thornmere's new sections, *From a Name to a Structure* first | 59 | 8 | 240 |
 
 That is about 460 stages of new design, about two fifths of the size of the game today.
