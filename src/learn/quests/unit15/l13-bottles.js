@@ -48,3 +48,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You named six colorless liquids with no reagent but each other, using an acid you had found yourself to find the rest.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

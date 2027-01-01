@@ -108,3 +108,5 @@ export const STAGES = [
   }
 ];
 export const DEBRIEF = 'You titrated a known mass of KHP to learn the base, then used the base to learn the vinegar. Two runs agreed, so the number can be trusted.';
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

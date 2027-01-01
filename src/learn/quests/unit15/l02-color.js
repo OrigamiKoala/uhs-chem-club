@@ -84,3 +84,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You set the zero on a blank, chose the wavelength, and read a brass fitting off a line you made yourself.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

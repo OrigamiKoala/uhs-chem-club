@@ -65,6 +65,7 @@
     "verify:leads": "node tools/verify-leads.mjs",
     "verify:solids": "node tools/verify-solids.mjs",
     "verify:vessels": "node tools/verify-vessels.mjs",
+    "verify:labs": "node tools/verify-labs.mjs",
     "verify:labware": "node tools/verify-labware.mjs",
     "verify:loading": "node tools/verify-loading.mjs",
     "verify:voyage-load": "node tools/verify-voyage-load.mjs",

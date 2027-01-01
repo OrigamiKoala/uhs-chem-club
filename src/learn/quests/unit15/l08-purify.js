@@ -67,3 +67,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You dissolved a dirty solid in just enough hot water, let it crystallize slowly, and proved that it was clean by how sharply it melts.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

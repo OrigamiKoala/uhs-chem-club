@@ -65,3 +65,5 @@ export const STAGES = [
   }
 ];
 export const DEBRIEF = 'You dissolved a weighed piece of shell in more acid than it needed, then counted what was left. The difference was the calcium carbonate.';
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

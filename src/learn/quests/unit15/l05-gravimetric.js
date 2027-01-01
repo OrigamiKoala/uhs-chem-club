@@ -81,3 +81,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You turned dissolved sulfate into a solid with more barium than it needed, washed and dried it until its mass stopped changing, and weighed the answer.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

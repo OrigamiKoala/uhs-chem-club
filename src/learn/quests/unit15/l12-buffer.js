@@ -67,3 +67,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You picked the pair whose strength was nearest to the pH you were given, mixed it in the right ratio, and it held when acid and base went in.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

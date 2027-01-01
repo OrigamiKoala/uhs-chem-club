@@ -49,3 +49,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You gave an acid a charge, and it left the ether for the water. You took the charge away, and it came out as crystals you could weigh.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

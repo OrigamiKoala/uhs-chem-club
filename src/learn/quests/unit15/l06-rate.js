@@ -82,3 +82,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You logged a color as it faded, found which plot of it was straight, and used a second run to learn what the base does.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

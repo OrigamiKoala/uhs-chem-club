@@ -66,3 +66,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You set thiosulfate against iodate, let copper free iodine from iodide, and counted the copper by the iodine.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

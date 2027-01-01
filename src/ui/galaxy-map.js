@@ -859,6 +859,11 @@ export function drawPlanet(ctx, x, y, r, id, spin = 0) {
           patches(ctx, x, y, r, id, 9, '#7a9a55', 0.45, 0.28, spin);
           patches(ctx, x, y, r, id + 'g', 5, '#1f3a2c', 0.42, 0.3, spin);
           break;
+        case 'moor':
+          patches(ctx, x, y, r, id, 9, '#8d8a5c', 0.42, 0.3, spin);
+          patches(ctx, x, y, r, id + 'h', 6, '#4a3a44', 0.4, 0.24, spin);
+          patches(ctx, x, y, r, id + 'c', 4, '#c3c5bd', 0.3, 0.34, spin * 1.3);
+          break;
         case 'crater':
           patches(ctx, x, y, r, id, 7, look.vein, 0.55, 0.18, spin);
           patches(ctx, x, y, r, id + 'h', 7, '#0a0403', 0.52, 0.22, spin);

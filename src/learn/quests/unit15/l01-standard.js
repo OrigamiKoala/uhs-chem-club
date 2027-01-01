@@ -86,3 +86,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You weighed a salt, filled it to a ring, and carried a tenth of it into a second flask. Both labels now rest on numbers you recorded.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

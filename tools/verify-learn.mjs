@@ -301,6 +301,7 @@ function checkStageTable(q, mod) {
     fail(`${q.key}: STAGES has ${stages.length} entries but the chart says ${q.stageCount}`);
     return;
   }
+  if (q.play === 'lab') return; // graded from the student's own readings: `verify:labs`
   if (!Array.isArray(mod.SOLUTIONS) || typeof mod.stateFor !== 'function') {
     fail(`${q.key}: exports STAGES but no SOLUTIONS / stateFor — the grading is unchecked`);
     return;
@@ -1715,8 +1716,8 @@ async function checkDrawn(q, mod) {
       }
     }
     for (const q of quests) {
-      // A chamber site opens on lead cards of its own.
-      if (!q.module || q.key.includes('/boss-') || q.arena === 'chamber') continue;
+      // A chamber site opens on lead cards of its own, and a lab on its question.
+      if (!q.module || q.key.includes('/boss-') || q.arena === 'chamber' || q.play === 'lab') continue;
       const id = q.key.replace(/^.*\//, '');
       if (!STAGE_STORY[id] || !Object.keys(STAGE_STORY[id]).length) {
         // Not every bench needs a stake; the ones with none say so by name, so a new bench cannot slip through unread.

@@ -64,7 +64,7 @@ export function absorbanceAt(look, nm) {
 
 const tidy = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v > KEEP));
 export const emptyContents = (T = ROOM) => ({ T, ml: 0, aq: {}, solid: {} });
-export const isEmpty = c => !c || (c.ml < 0.0005 && !Object.values(c.solid || {}).some(v => v > 1e-8));
+export const isEmpty = c => !c || (c.ml < 0.0005 && !Object.values(c.solid || {}).some(v => v > 1e-8) && !Object.values(c.org || {}).some(v => v > 1e-8));
 
 /**
  * @param {object} c contents

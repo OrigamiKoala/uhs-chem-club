@@ -347,7 +347,7 @@ export function mountBench(container, ctx, { LAB, STAGES, DEBRIEF }) {
     const r = reach(bench, c.id, x, y, box); if (!r || r.id !== c.exit) c.exit = null; hand.point = r && r.id !== c.exit ? [r.id] : []; c.to = r && r.id !== c.exit ? r : null;
     const now = performance.now(); if (x !== c.px || y !== c.py) { c.v = Math.hypot(x - (c.px ?? x), y - (c.py ?? y)) / Math.max(4, now - (c.pt || now - 16)); c.px = x; c.py = y; c.pt = now; } else if (now - c.pt > 60) c.v = 0; if (c.to?.id !== c.cand) { c.cand = c.to?.id; c.since = now; }
     if (c.to && c.to.mode.kind !== 'place' && now - c.since > 90 && c.v < 0.25) { const b = box(c.to.id); hand.over = c.to.id; grip = new Grip(bench, c.id, c.to.id, c.to.mode); grip.lock(y, surface.clientHeight || 600); c.x0 = b.x; c.room = b.w + Math.max(70, 9 * b.k); if (Math.abs(x - b.x) > c.room) c.room = Math.abs(x - b.x) + 40; note = ''; near(); hands(); return; }
-    const u = view.unproject(x - c.dx, y - c.dy, 11); c.want = { x: u[0], y: Math.max(1, u[1]), z: 11, tilt: 0 }; const i = bench.items[c.id]; if (i && !i.bottle && shake.move(x, performance.now()) && i.c.ml > 0.2) { const k = keysOn(bench, c.id).find(q => q.id === 'swirl' || q.id === 'invert'); if (k) doit({ do: k.id, a: c.id }); }
+    const u = view.unproject(x - c.dx, y - c.dy, 11); c.want = { x: u[0], y: Math.max(1, u[1]), z: 11, tilt: 0 }; const i = bench.items[c.id]; if (i && !i.bottle && shake.move(x, performance.now()) && i.c.ml > 0.2) { const own = keysOn(bench, c.id); const k = own.find(q => q.id === 'swirl') || own.find(q => q.id === 'invert'); if (k) doit({ do: k.id, a: c.id }); }
     hands(); view.dirty = true;
   }
   /** Let go: what was poured stops, and the thing goes back, or stays where it was set down. */

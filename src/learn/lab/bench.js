@@ -131,7 +131,7 @@ export function keysFor(s, aId, bId) {
   const kb = W(b).kind; const ka = a.bottle ? null : W(a).kind;
   if (a.ware === 'plate' || b.ware === 'plate') return PLATE.keys(s, a, b);
   if (ka === 'lid') return [];
-  if (!a.bottle && ['buret', 'sep'].includes(kb) && isVessel(a) && !['pipet', 'buret', 'sep', 'cylinder'].includes(ka)) { const under = { id: 'put', label: 'Stand it under the tap' }; return isEmpty(a.c) || a.on === bId ? [under] : [under, ...pourKeys(b)]; }
+  if (!a.bottle && ['buret', 'sep'].includes(kb) && isVessel(a) && !['pipet', 'buret', 'sep', 'cylinder', 'boat'].includes(ka)) { const under = { id: 'put', label: 'Stand it under the tap' }; return isEmpty(a.c) || a.on === bId ? [under] : [under, ...pourKeys(b)]; }
   if (ka === 'pipet') {
     if (a.c.ml > 0.01) return b.bottle ? [] : [{ id: 'drain', label: 'Let it drain' }];
     return b.perMl || isVessel(b) ? [{ id: 'draw', label: 'Draw to the mark' }, { id: 'rinse-with', label: 'Rinse the pipet' }] : [];
@@ -177,7 +177,7 @@ export function keysOn(s, id) {
   if (k === 'volumetric') out.push({ id: 'invert', label: 'Stopper and invert' });
   if (k === 'pipet' && i.c.ml > 0.3) out.push({ id: 'coat', label: 'Rinse with this and empty' });
   if (i.ware === 'cuvette') out.push({ id: 'wipe', label: 'Wipe the sides' });
-  if (!isEmpty(i.c) && !['pipet', 'volumetric', 'cuvette', 'boat'].includes(k)) out.push({ id: 'swirl', label: 'Swirl' });
+  if (!isEmpty(i.c) && !['pipet', 'cuvette', 'boat'].includes(k) && !(k === 'volumetric' && i.c.ml > W(i).volumeTo(W(i).ring) * 0.9)) out.push({ id: 'swirl', label: 'Swirl' });   // near its ring a volumetric flask is turned over instead
   if (!isEmpty(i.c) && !['pipet', 'cuvette', 'boat'].includes(k) && i.ware !== 'cup' && (Math.abs(i.c.T - ROOM) > 1.5 || i.fizz || ['ice', 'hotplate'].includes(s.tools[i.on]?.kind))) out.push(...REST(s));
   if (!isEmpty(i.c) || i.film) out.push({ id: 'rinse', label: 'Empty and wash' });
   return out;

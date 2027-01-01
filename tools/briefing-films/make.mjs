@@ -36,7 +36,7 @@ const ids = args.filter((a, i) => !a.startsWith('--') && !valued.has(args[i - 1]
 for (const id of ids) if (!FILMS[id]) fail(`no film "${id}" (${Object.keys(FILMS).join(', ')})`);
 let todo = ids;
 if (flag('--all')) todo = Object.keys(FILMS);
-if (flag('--stale')) todo = Object.keys(FILMS).filter(id => staleReason(id, readStamps()));
+if (flag('--stale')) todo = Object.keys(FILMS).filter(id => !FILMS[id].toMake && staleReason(id, readStamps()));
 if (!todo.length) { console.log(flag('--stale') ? 'every film is current' : 'usage: node tools/briefing-films/make.mjs <film id ...> | --stale | --all'); process.exit(0); }
 
 function fail(msg) { console.error(msg); process.exit(1); }

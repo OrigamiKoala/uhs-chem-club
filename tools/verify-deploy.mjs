@@ -154,7 +154,7 @@ if (fs.existsSync(distDir)) {
   const pngs = files.map(rel).filter(f => /^lightmaps\/.*\.png$/.test(f));
   check('light maps are lossless WebP', pngs.length === 0, pngs.join(', '));
 
-  const js = walk(path.join(root, 'src')).filter(f => f.endsWith('.js')), OWN = new Set(['src/shared/packed-file.js', 'src/three/ship/light.js']);
+  const js = walk(path.join(root, 'src')).filter(f => f.endsWith('.js')), OWN = new Set(['src/shared/packed-file.js', 'src/three/ship/light.js', 'src/learn/lab/engine-glue.js'])   /* the last reads the laboratory engine's own .wasm */;
   const raw = js.filter(f => !OWN.has(path.relative(root, f)) && /\.arrayBuffer\(\)|loadAsync\([^)]*glb|FileLoader\(/.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(root, f));
   check('shape files are read through unpacked() (src/shared/packed-file.js)', raw.length === 0, raw.join(', '));
   const whole = b => b.buffer.slice(b.byteOffset, b.byteOffset + b.length), shapes = files.filter(f => /\.(bin|glb)$/.test(f)).sort((a, b) => fs.statSync(a).size - fs.statSync(b).size);

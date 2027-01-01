@@ -73,3 +73,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You timed four mixtures that differed in one thing at a time, and read two orders and an activation energy from how long each stayed clear.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

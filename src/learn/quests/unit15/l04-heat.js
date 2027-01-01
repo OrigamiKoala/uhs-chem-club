@@ -88,3 +88,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You measured the heat three salts trade with water, turned two of them into cents for a kilojoule, and saw what a missing lid costs.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

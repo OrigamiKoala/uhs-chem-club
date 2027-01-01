@@ -76,3 +76,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You chose a solvent that pulled three dyes apart, measured how far each went, and named the two in a drink by matching ratios.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

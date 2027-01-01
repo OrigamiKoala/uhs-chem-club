@@ -50,3 +50,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You found one molar mass from the gas a carbonate gave off and again from the acid it used, and the two pointed to the same name.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };

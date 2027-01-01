@@ -61,3 +61,5 @@ export const STAGES = [
 ];
 export const DEBRIEF = 'You diluted a drugstore bottle, titrated it with a purple liquid that is its own indicator, and found how much peroxide is left in it.';
 export const mount = (el, ctx) => mountLab(el, ctx, { LAB, STAGES, DEBRIEF });
+/** What the chart checks its stage count against. */
+export const meta = { stageCount: STAGES.length };
