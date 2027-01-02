@@ -374,18 +374,22 @@
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
         </button>
+        <a href="#/settings" id="hud-settings-btn" class="btn-chip btn-chip-icon hidden" title="Settings" aria-label="Settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </a>
         <div id="user-menu-wrap" class="relative">
           <button id="user-btn" class="btn-chip hidden">
             <span id="user-display-name">CREW</span>
           </button>
           <div id="user-dropdown" class="user-dropdown hidden">
-            <a href="#/quarters" class="dropdown-item">Crew</a>
-            <a href="#/settings" class="dropdown-item">Settings</a>
-            <a href="#/admin" id="admin-link" class="dropdown-item hidden">Admin</a>
-            <hr class="dropdown-divider">
             <button id="logout-btn" class="dropdown-item text-danger">Sign Out</button>
           </div>
         </div>
+        <a href="#/login" id="hud-signin-btn" class="btn-chip hidden">SIGN IN</a>
       </div>
     </div>
   </header>
@@ -540,7 +544,7 @@
         </div>
         <div class="landing-actions">
           <a href="#/info" class="landing-btn landing-btn-secondary">About</a>
-          <a href="#/register" class="landing-btn landing-btn-primary" id="sign-on-cta">Play</a>
+          <a href="#/play" class="landing-btn landing-btn-primary" id="sign-on-cta">Play</a>
         </div>
         <p class="landing-said">Explore the mysteries. Learn chemistry. Dismantle the guardians. Practice what you learn.</p>
         <span class="landing-cue" aria-hidden="true"></span>

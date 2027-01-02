@@ -26,7 +26,10 @@ const PUBLIC_ROUTES = new Set([
   'profile/get',
   'guild/feed',
   'events/current',
-  'demo/grade'
+  'demo/grade',
+  // A guest signing in or creating an account.
+  'auth/login',
+  'auth/register'
 ]);
 
 const QUEST_COMPLETE_ITEM = 'salvage_pylon_insulator';

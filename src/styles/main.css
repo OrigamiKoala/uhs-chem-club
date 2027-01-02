@@ -411,8 +411,14 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   flex-shrink: 0;
 }
 
+/* With no username button (guest, signed out) its empty wrapper would still take a second gap. */
+#user-menu-wrap:has(> #user-btn.hidden) {
+  display: none;
+}
+
 .btn-chip {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   gap: 0.35rem;
   background-color: var(--plate-300);
@@ -916,7 +922,9 @@ body:has(.m-landing) .hud::after,
 body:has(.m-landing) .hud-left,
 body:has(.m-landing) #hud-stats,
 body:has(.m-landing) #fullscreen-toggle,
-body:has(.m-landing) #user-menu-wrap {
+body:has(.m-landing) #user-menu-wrap,
+body:has(.m-landing) #hud-signin-btn,
+body:has(.m-landing) #hud-settings-btn {
   display: none !important;
 }
 

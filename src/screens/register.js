@@ -26,7 +26,7 @@ export function renderRegister(container) {
     stage.cameraRig.moveTo('cockpit');
   }
 
-  if (session.token && session.player) {
+  if (session.token && session.player && !session.isGuest) {
     window.location.hash = session.hasFlag('story_onboarding_completed') ? '#/bridge' : '#/onboarding';
     return;
   }
@@ -136,6 +136,8 @@ export function renderRegister(container) {
 
     try {
       const res = await api.register(displayName, password);
+      // A guest's save is parked on this device, not mixed into the account.
+      if (session.isGuest) session.clear();
       session.setToken(res.token);
 
       session.setUserData({

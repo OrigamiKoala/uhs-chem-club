@@ -14,7 +14,7 @@ export function renderLogin(container) {
     stage.cameraRig.moveTo('cockpit');
   }
 
-  if (session.token && session.player) {
+  if (session.token && session.player && !session.isGuest) {
     window.location.hash = '#/bridge';
     return;
   }
@@ -104,6 +104,8 @@ export function renderLogin(container) {
       if (res.salt) {
         localStorage.setItem('avalon_salt_' + idLc, res.salt);
       }
+      // A guest's save is parked on this device, not mixed into the account.
+      if (session.isGuest) session.clear();
       session.setToken(res.token);
       session.setUserData({
         player: res.player,

@@ -38,7 +38,7 @@ export function renderLanding(container) {
         ` : `
           <div class="landing-actions">
             <a href="#/info" class="landing-btn landing-btn-secondary">About</a>
-            <a href="#/register" class="landing-btn landing-btn-primary" id="sign-on-cta">Play</a>
+            <a href="#/play" class="landing-btn landing-btn-primary" id="sign-on-cta">Play</a>
           </div>
         `}
         <p class="landing-said">Explore the mysteries. Learn chemistry. Dismantle the guardians. Practice what you learn.</p>

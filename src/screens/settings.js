@@ -130,6 +130,8 @@ export function renderSettings(container) {
         </form>
       </section>
       `}
+
+      ${session.isAdmin ? '<a href="#/admin" class="btn-secondary" style="text-decoration: none;">Admin</a>' : ''}
     </div>
   `;
 

@@ -92,11 +92,11 @@ export const SITE_TOUR_STEPS = [
     section: 'bridge',
     route: '#/bridge',
     title: 'Rank, Inbox, 3D & Settings',
-    text: 'Competition XP, your level, and crew messages show up here. Flip between 3D and 2D if your device slows down, and open your name menu for Crew and Settings.',
+    text: 'Competition XP, your level, and crew messages show up here. Flip between 3D and 2D if your device slows down, and the gear opens Settings.',
     target: () => firstVisible(['.hud-right', '.hud-controls', '#gfx-tier-toggle']),
     pointerPath: rect => {
       const gfx = firstVisible(['#gfx-tier-toggle']);
-      const user = firstVisible(['#user-btn']);
+      const user = firstVisible(['#hud-settings-btn']);
       const pts = [];
       if (gfx) {
         const r = gfx.getBoundingClientRect();

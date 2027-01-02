@@ -426,6 +426,15 @@ export class Router {
       params = { path: raw };
     }
 
+    // Play, from the landing page: straight into the introduction as a guest, with no sign-in page on the way. Replaced, not
+    // pushed, so Back returns to the landing page.
+    if (raw === '/play') {
+      gameMode.autoEnter();
+      if (!session.token) session.startGuest();
+      window.location.replace(session.hasFlag('story_onboarding_completed') ? '#/bridge' : '#/onboarding');
+      return;
+    }
+
     // Auth gating
     if (routeDef.auth && !session.token) {
       window.location.hash = '#/login';
@@ -439,8 +448,8 @@ export class Router {
     // they have taken the screen back with the FULL key.
     if (routeDef.auth && session.token) gameMode.armOnNextGesture();
 
-    // Already signed in: redirect guest auth routes (/login, /register) to bridge
-    if (session.token && session.player && (raw === '/login' || raw === '/register')) {
+    // An account is signed in: /login and /register go to the bridge. A guest can open both.
+    if (session.token && session.player && !session.isGuest && (raw === '/login' || raw === '/register')) {
       window.location.hash = '#/bridge';
       return;
     }

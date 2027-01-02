@@ -220,9 +220,10 @@ function setupHud() {
   const mobileMenuUnread = document.getElementById('mobile-menu-unread');
 
   const userBtn = document.getElementById('user-btn');
+  const signinBtn = document.getElementById('hud-signin-btn');
   const userMenu = document.getElementById('user-dropdown');
   const userName = document.getElementById('user-display-name');
-  const adminLink = document.getElementById('admin-link');
+  const settingsBtn = document.getElementById('hud-settings-btn');
   const logoutBtn = document.getElementById('logout-btn');
 
   const tierToggle = document.getElementById('gfx-tier-toggle');
@@ -411,10 +412,12 @@ function setupHud() {
   // Subscribe to session changes to update HUD
   session.subscribe((s) => {
     updateSoundBtn();
+    signinBtn?.classList.toggle('hidden', !s.isGuest);
+    settingsBtn?.classList.toggle('hidden', !s.player);
     if (s.player) {
       navEl?.classList.remove('hidden');
       statsEl?.classList.remove('hidden');
-      userBtn?.classList.remove('hidden');
+      userBtn?.classList.toggle('hidden', s.isGuest);
       if (userName) userName.textContent = (s.player.display_name || 'CREW').toUpperCase();
 
       const totalXp = s.xp || 0;
@@ -423,7 +426,7 @@ function setupHud() {
       // Sync mobile sidebar profile
       mobileSidebarProfile?.classList.remove('hidden');
       mobileSidebarLogout?.classList.remove('hidden');
-      mobileSidebarLogin?.classList.add('hidden');
+      mobileSidebarLogin?.classList.toggle('hidden', !s.isGuest);
       const displayName = s.player.display_name || 'CREW';
       if (mobileSidebarName) mobileSidebarName.textContent = displayName.toUpperCase();
       if (mobileSidebarAvatar) mobileSidebarAvatar.textContent = (displayName[0] || 'C').toUpperCase();
@@ -482,11 +485,6 @@ function setupHud() {
       }
       if (mobileMenuUnread) {
         mobileMenuUnread.classList.toggle('hidden', unread === 0);
-      }
-
-      if (adminLink) {
-        if (s.isAdmin) adminLink.classList.remove('hidden');
-        else adminLink.classList.add('hidden');
       }
     } else {
       navEl?.classList.add('hidden');
